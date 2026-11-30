@@ -335,7 +335,8 @@ export class Sim2Session {
     const ctx = this.ctx, state = this.state
     const clock = p.clock ?? p.t
     // the game's clock: the fatigue ticks this play has passed, the men back from the bin
-    while (this.ticks < 20 && (this.ticks + 1) * 240 <= clock) this.tick()
+    // (a first half's added time is still the first half: the eleventh tick waits for the restart)
+    while (this.ticks < (ctx.seg ? 20 : 10) && (this.ticks + 1) * 240 <= clock) this.tick()
     // the minute as the record's clock reads it: the second it is in, held at 40 in a first half's
     // added time (the old engine's own whistle rule, live.ts clockTo)
     const half2 = ctx.seg >= 1 && p.kind !== 'halfTime'

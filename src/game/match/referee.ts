@@ -73,28 +73,25 @@ export interface Referee {
 const CARD_MEAN = 0.995
 
 const REF_PANEL: Referee[] = ([
-  { name: 'Luke Pearce', style: 'strict', scrum: 1.10, breakdown: 0.92, patience: 4, flow: 0.99, cards: 1.28 },
-  { name: 'Karl Dickson', style: 'fair', scrum: 1.00, breakdown: 1.06, patience: 5, flow: 1.03, cards: 1.00 },
-  { name: 'Matthew Carley', style: 'fair', scrum: 1.08, breakdown: 0.98, patience: 5, flow: 1.00, cards: 1.05 },
-  { name: 'Christophe Ridley', style: 'lenient', scrum: 0.90, breakdown: 1.10, patience: 7, flow: 1.04, cards: 0.60 },
-  { name: 'Angus Gardner', style: 'strict', scrum: 1.10, breakdown: 0.90, patience: 4, flow: 0.98, cards: 1.30 },
-  { name: 'Nika Amashukeli', style: 'fair', scrum: 1.08, breakdown: 1.00, patience: 5, flow: 1.01, cards: 1.02 },
-  { name: 'Andrea Piardi', style: 'fair', scrum: 0.94, breakdown: 1.04, patience: 6, flow: 1.02, cards: 0.92 },
-  { name: 'Paul Williams', style: 'strict', scrum: 1.06, breakdown: 0.94, patience: 4, flow: 0.99, cards: 1.24 },
-  { name: "Ben O'Keeffe", style: 'lenient', scrum: 0.92, breakdown: 1.08, patience: 7, flow: 1.04, cards: 0.58 },
-  { name: 'Nic Berry', style: 'fair', scrum: 1.02, breakdown: 1.02, patience: 5, flow: 1.01, cards: 0.98 },
-  { name: 'Hollie Davidson', style: 'fair', scrum: 0.96, breakdown: 0.96, patience: 6, flow: 1.00, cards: 1.06 },
-  { name: 'Andrew Brace', style: 'lenient', scrum: 0.88, breakdown: 1.06, patience: 7, flow: 1.03, cards: 0.64 },
-  { name: 'Pierre Brousset', style: 'strict', scrum: 1.10, breakdown: 0.94, patience: 4, flow: 0.98, cards: 1.26 },
+  { name: 'Owen Hartwell', style: 'strict', scrum: 1.10, breakdown: 0.92, patience: 4, flow: 0.99, cards: 1.28 },
+  { name: 'Callum Redfearn', style: 'fair', scrum: 1.00, breakdown: 1.06, patience: 5, flow: 1.03, cards: 1.00 },
+  { name: 'Miles Ashcombe', style: 'fair', scrum: 1.08, breakdown: 0.98, patience: 5, flow: 1.00, cards: 1.05 },
+  { name: 'Tobias Penhale', style: 'lenient', scrum: 0.90, breakdown: 1.10, patience: 7, flow: 1.04, cards: 0.60 },
+  { name: 'Declan Yarrow', style: 'strict', scrum: 1.10, breakdown: 0.90, patience: 4, flow: 0.98, cards: 1.30 },
+  { name: 'Luka Tsereli', style: 'fair', scrum: 1.08, breakdown: 1.00, patience: 5, flow: 1.01, cards: 1.02 },
+  { name: 'Matteo Brivio', style: 'fair', scrum: 0.94, breakdown: 1.04, patience: 6, flow: 1.02, cards: 0.92 },
+  { name: 'Rhys Colbourne', style: 'strict', scrum: 1.06, breakdown: 0.94, patience: 4, flow: 0.99, cards: 1.24 },
+  { name: 'Jonty Maclaren', style: 'lenient', scrum: 0.92, breakdown: 1.08, patience: 7, flow: 1.04, cards: 0.58 },
+  { name: 'Aaron Whitlock', style: 'fair', scrum: 1.02, breakdown: 1.02, patience: 5, flow: 1.01, cards: 0.98 },
+  { name: 'Isla Kerrigan', style: 'fair', scrum: 0.96, breakdown: 0.96, patience: 6, flow: 1.00, cards: 1.06 },
+  { name: 'Fergal Dunleavy', style: 'lenient', scrum: 0.88, breakdown: 1.06, patience: 7, flow: 1.03, cards: 0.64 },
+  { name: 'Julien Rochefort', style: 'strict', scrum: 1.10, breakdown: 0.94, patience: 4, flow: 0.98, cards: 1.26 },
   // FEMALE REFEREES (owner, 18 Oct 2026: "make sure female referees are in the
-  // game too"). Hollie Davidson was already here, hidden behind an initial, so
-  // the panel now names everyone in full. Sara Cox (England, the first woman
-  // to referee a men's Premiership match) and Aimee Barrett-Theron (South
-  // Africa) join her. Their dials are the owner's read (19 Oct 2026): Cox
-  // "strict and clear, similar to a Luke Pearce"; Barrett-Theron "more like a
-  // head teacher, not afraid to use a card".
-  { name: 'Sara Cox', style: 'strict', scrum: 1.08, breakdown: 0.93, patience: 4, flow: 0.99, cards: 1.24 },
-  { name: 'Aimee Barrett-Theron', style: 'strict', scrum: 1.04, breakdown: 0.94, patience: 4, flow: 0.98, cards: 1.30 },
+  // game too"). Three of the fifteen are women. EVERY NAME ON THIS PANEL IS
+  // INVENTED (owner, 30 Nov 2026: "use made up"): the dials and the order are
+  // unchanged, so refFor deals every fixture the same character as before.
+  { name: 'Hannah Stowell', style: 'strict', scrum: 1.08, breakdown: 0.93, patience: 4, flow: 0.99, cards: 1.24 },
+  { name: 'Thandi Marais', style: 'strict', scrum: 1.04, breakdown: 0.94, patience: 4, flow: 0.98, cards: 1.30 },
 ] as Referee[]).map((r, _i, all) => ({ ...r, cards: +(r.cards * CARD_MEAN / (all.reduce((t, x) => t + x.cards, 0) / all.length)).toFixed(3) }))
 
 /** The man (or woman) in the middle - fixed per fixture, big influence. */
@@ -111,9 +108,7 @@ export function refFor(fxId: number): Referee {
  * concedes the penalties - fewer against the home side, as many more against
  * the visitors - of up to 7%.
  *
- * IT IS THE GROUND'S, NOT THE REFEREE'S. The panel above carries real
- * officials' names, and a trait that says a named referee favours home sides
- * is a claim about a real person's integrity. So the lean is read off the
+ * IT IS THE GROUND'S, NOT THE REFEREE'S. The lean is read off the
  * occasion - the size of the ground, a derby, a knockout - and applies
  * whoever has the whistle; the briefing says it is the crowd.
  *

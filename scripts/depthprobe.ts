@@ -12,7 +12,7 @@
 //      amount (most for the handling styles); wind cuts the kicking game's
 //      territory.
 //   3. THE BRIEFING. The conditions card's words exist in six languages, the
-//      referee panel keeps its real names, and the half-time read says one or
+//      referee panel carries invented names, and the half-time read says one or
 //      two plain lines, off what has happened.
 //   4. THE SPECIALIST SHIRTS AND LAW 3. A non-specialist at prop, hooker or
 //      scrum-half costs the platform heavily; uncontested scrums follow the
@@ -216,7 +216,7 @@ console.log('\n--- 3. the briefing\n')
     ...['htPensBin', 'htRefTight', 'htRefLoose', 'htWetHands', 'htWetTight', 'htWind', 'htUncontested', 'htWorking', 'htHurting'].map(k => `matchday.${k}`)]
   ok(LANGS.every(l => keys.every(k => has(l, k))), `the conditions card and the half-time read speak six languages (${keys.length} keys)`)
   const src = engineSource()
-  ok(['Luke Pearce', 'Karl Dickson', 'Nika Amashukeli', 'Pierre Brousset', 'Hollie Davidson', 'Sara Cox'].every(n => src.includes(`name: '${n}'`)), 'the referee panel keeps its real names')
+  ok(['Luke Pearce', 'Karl Dickson', 'Nika Amashukeli', 'Pierre Brousset', 'Hollie Davidson', 'Sara Cox'].every(n => !src.includes(n)) && src.includes("name: 'Owen Hartwell'"), 'the referee panel carries invented names only (owner, 30 Nov 2026)')
   const md = readFileSync('src/ui/screens/matchday/Preview.tsx', 'utf8')
   ok(md.includes('data-conditions') && md.includes('refNotes(ref)') && md.includes('surfaceOf(game, fx)'), 'the pre-match card reads the referee, the weather and the ground')
   const ref = { name: 'A. Referee', scrum: 1, breakdown: 0.9, patience: 5, flow: 1 }

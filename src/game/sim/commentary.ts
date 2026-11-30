@@ -908,6 +908,8 @@ export function commentate(result: SimResult, names: Names, context: Context = {
       case 'carry': {
         const player = nm(p.who), oppPlayer = nm(p.vs?.[0]), g = p.gain ?? 0, d = toLine(s, p.x)
         const player2 = nm(p.with?.[0])
+        // (the 'same move twice running' rule is about the carry before this one, whatever came of that carry)
+        if (p.result !== 'gainLine' && p.result !== 'held' && p.result !== 'drivenBack') lastLead = ''
         if (p.result === 'intoTouch') say('carryTouch', 'normal', s, { player, oppPlayer })
         else if (p.result === 'intercepted') say('intercepted', 'key', s, { player, oppPlayer })
         else if (p.result === 'knockedOn' || p.result === 'forwardPass') { const lead = howItCame(p, player, player2); if (lead) say(lead.base, 'minor', s, lead.params); say('tickCarry', 'minor', s, { player }) }

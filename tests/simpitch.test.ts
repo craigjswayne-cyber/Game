@@ -327,7 +327,9 @@ describe('the stadium pitch plays the record', () => {
       const shown = feedFn(lines, sch)
       shownN += shown.length
       for (const x of shown) {
-        const a = sch[x.line.n], b = sch[x.line.n + 1]
+        // (a run line stands for several plays in fast forward: it is late only once the play after its LAST play is over)
+        const run = (x.line as commentary.Line & { run?: [number, number] }).run
+        const a = sch[x.line.n], b = sch[(run ? run[1] : x.line.n) + 1]
         // (overnight run: a pre-match line, `pre`, is said before the kick-off on purpose: the match screen shows
         // them through its pre-match sequence, the fixture card, the run-out and the team sheets)
         if (x.at < a.start - 1e-6 && !(x.line as commentary.Line & { pre?: boolean }).pre) faults.push(`seed ${seed} line at play ${x.line.n} (${x.line.key}) at ${x.at.toFixed(2)} s, before its play (${a.start.toFixed(2)} s)`)

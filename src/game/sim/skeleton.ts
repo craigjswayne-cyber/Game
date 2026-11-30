@@ -119,7 +119,7 @@ export const K = {
   // up to BREAK_SPAN metres, and one in BREAK_LONG_P runs on up to BREAK_LONG more; inside five metres
   // of the line the cover gets there ('heldShort'); a runner hauled down is isolated, so the next ruck
   // is turned over ISOLATED_TURN times as often
-  P_BREAK: 0.045, BREAK_MIN: 6, BREAK_SPAN: 20, BREAK_LONG_P: 0.35, BREAK_LONG: 50, ISOLATED_TURN: 2.2,
+  P_BREAK: 0.0405, BREAK_MIN: 6, BREAK_SPAN: 20, BREAK_LONG_P: 0.35, BREAK_LONG: 50, ISOLATED_TURN: 2.2,
   // first-phase ball off a won set piece and the first two phases after a turnover meet a defence not set
   LAUNCH_B: 4.0, LAUNCH_B_22: 13.0, LAUNCH_B_OWN: 1.5, TURN_B: 1.5, LAUNCH_SCRUM: 0.6,
   // on their line the defence infringes and counter-rucks more: phase after phase there ends in a penalty or a turnover
@@ -130,7 +130,7 @@ export const K = {
   // an interception on a wide carry: how often, and how often the man who took it is away
   P_INTERCEPT: 0.006, INTERCEPT_AWAY: 0.45,
   // the ruck
-  P_TURNOVER: 0.046, P_PEN_ATTACK: 0.0163, P_PEN_DEFENCE: 0.01, P_UNPLAYABLE: 0.004,
+  P_TURNOVER: 0.046, P_PEN_ATTACK: 0.0147, P_PEN_DEFENCE: 0.009, P_UNPLAYABLE: 0.004,
   // kicks
   // what kind of kick: from the own 22 a clearance to touch or a long one; from the rest of the own half a box
   // kick, a long one, an up-and-under or one to touch
@@ -1083,10 +1083,11 @@ export class MatchSim {
     // the corner or down the line: their own throw. Nobody kicks to touch from inside five metres.
     const corner = (): Next => {
       if (d <= 5) return tap()
-      const gain = Math.min(d - 5, 22 + rng() * 16)
+      // (the wind carries it or holds it up, as on every other kick)
+      const gain = Math.min(d - 5, (22 + rng() * 16) * (1 + K.WIND_KICK * this.wind(to)))
       const before = st.x
       st.x = this.adv(to, st.x, Math.max(2, gain)); st.y = st.y < 35 ? 0 : 70
-      this.emit('kick', to, 'penaltyToTouch', 'TOUCH', K.KICK_S, 0, { kick: 'touch', gain: r1(Math.abs(st.x - before)), who: W.kicker(to, false, pick), land: [r1(st.x), r1(st.y)], out: [r1(st.x), st.y < 35 ? -K.OUT_BY : 70 + K.OUT_BY] })
+      this.emit('kick', to, 'penaltyToTouch', 'TOUCH', K.KICK_S, 0, { kick: 'touch', gain: r1(Math.abs(st.x - before)), who: W.kicker(to, false, pick), land: [r1(st.x), r1(st.y)], out: [r1(st.x), st.y < 35 ? -K.OUT_BY : 70 + K.OUT_BY], ...this.windTag(to) })
       return { k: 'lineout', to }
     }
     const waitThen = (f: () => Next) => { this.wait(K.PENALTY_DEAD); st.penaltyOn = true; const n = f(); if (n.k !== 'scrum' && n.k !== 'lineout') st.penaltyOn = false; return n }
