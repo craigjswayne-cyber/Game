@@ -23,12 +23,12 @@
 //               what reaches the pitch (form is read shirt by shirt, morale
 //               as the XV's average).
 //   THE LETTER  A man the manager counts on (key, rotation or squad) whose
-//               mood has sat at 4 or under for six weeks running asks to
+//               mood has sat at 4 or under for four weeks running asks to
 //               leave, whatever his minutes. Rivals hear (ai.ts already
 //               treats a request as gettable). It is withdrawn when his mood
-//               is back to 5.5, and never by the team sheet alone. Three
+//               is back to 5.5, and never by the team sheet alone. Five
 //               mood letters can be open at once and no more: a room that
-//               has gone sour under a losing manager sends its three
+//               has gone sour under a losing manager sends its five
 //               loudest, and the rest wait for an answer to those.
 //   THE DRAG    From his third sour week, and for as long as a mood letter
 //               is in, his two best friends in the squad lose a little each
@@ -63,8 +63,10 @@ export const WAIT_FORM = 0.2
 const WAIT_FORM_FLOOR = 4
 /** A mood at or under this counts as a sour week. */
 export const SOUR = 4
-/** Sour weeks in a row before the letter. */
-export const SOUR_WEEKS = 6
+/** Sour weeks in a row before the letter. Six at first; at six a manager who
+ *  named the same XV all season heard from 1.6 men, and the owner asked for
+ *  more bite the same day, so four. */
+export const SOUR_WEEKS = 4
 /** His mood has to be back here for the letter to be withdrawn. */
 export const SETTLED = 5.5
 /** Sour weeks in a row before his friends feel it. */
@@ -74,8 +76,10 @@ export const DRAG = 0.12
 export const DRAG_FLOOR = 5
 /** How strong a bond has to be for his mood to travel along it. */
 export const DRAG_BOND = 30
-/** Mood letters that can be open at the club at once. */
-export const MAX_OPEN = 3
+/** Mood letters that can be open at the club at once. Three at first, which
+ *  was what held the count down (47 of 282 weeks spent at the cap); five lets
+ *  a manager who rotates nobody hear from about three men a season. */
+export const MAX_OPEN = 5
 
 /** His two best friends in the senior squad, strongest first. */
 function friendsOf(state: GameState, club: Club, p: Player): Player[] {

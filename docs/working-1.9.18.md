@@ -63,3 +63,10 @@ Measured after (moodimpactprobe, Northampton, 16 worlds):
 - The first cut used bonds.ts's CLOSE (50) for "friend" and the drag never ran: a first season seeds bonds up to 36 and none reaches 50. It also had no cap on open letters, and the manager who never picks a side took 7.3 mood letters a season.
 - bondsprobe's "has something to say" check needed a third fallback world (190). The three it asked all landed on nought once the mood rules re-dealt them; over 18 worlds the ledger told 21 stories before and 13 after, 0 to 3 a world both times.
 - Not run: autopilotprobe (108 worlds, about an hour).
+
+## The requests, turned up (owner, evening: "Fix those requests")
+Read as: the 2.0 a season was too soft. Sour weeks before a letter 6 -> 4, open letters at once 3 -> 5.
+
+- Four weeks on its own did almost nothing (1.6 -> 1.8 mood letters a season). The cap of three was the limit: 47 of 282 weeks were spent at it, because a letter stays open until the mood is put right. About 4.7 counted men a season reach four sour weeks; another 4.8 are prospects, who write no letter.
+- After both changes (16 worlds): the manager who names the same XV every week gets 3.0 requests a season (0.4 over minutes, 2.6 over mood), league points 52.5. The manager who never picks a side gets 5.1 (1.5 and 3.6).
+- The table above this section is the six-week, cap-of-three reading.
