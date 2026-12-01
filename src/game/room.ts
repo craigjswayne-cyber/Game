@@ -43,7 +43,7 @@
 // go through morale, squad trust and the bonds ledger; nothing reaches the
 // match engine except by the morale and cohesion paths it already reads.
 import type { Club, GameState, Player, PressItem, PressOption } from './model'
-import { absWeek, fmtMoney, logDecision } from './model'
+import { absWeek, contractYear, fmtMoney, logDecision } from './model'
 import { clamp, mulberry32, cmpStr } from './rng'
 import { tIn, type Vars } from './i18n'
 import { OFFICE_OUTLET, rememberAsk } from './office'
@@ -451,7 +451,7 @@ function resolveRenew(state: GameState, item: PressItem, opt: PressOption, p: Pl
     if (!res.ok) return { rk: 'room.renewBlocked', rv: { player: p.name, why: res.msg } }
     remember(state, { kind: 'renew-early', playerId: p.id, clubId: state.userClubId, payload: { name: p.name, wage }, sal: 1 })
     logDecision(state, 'room.decRenew', { player: p.name, wage: fmtMoney(wage) }, true)
-    return { rk: 'room.renewNowR', rv: { player: p.name, year: 2026 + p.contractEnds } }
+    return { rk: 'room.renewNowR', rv: { player: p.name, year: contractYear(p.contractEnds) } }
   }
   mood(p, p.pers === 'Loyal' ? -0.3 : p.pers === 'Mercenary' ? 0 : -0.15)
   if (!r.w.some(x => x.p === p.id)) r.w.push({ p: p.id, s: state.season })

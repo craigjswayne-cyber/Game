@@ -244,7 +244,8 @@ export function settleGameTime(state: GameState) {
     }
     // and the road back: minutes, actually given, withdraw the request
     // (not a request handed in over a broken handshake: that one stands)
-    if ((p.wantsOut ?? 0) > 0 && row.gap >= -2 && !requestLocked(p)) {
+    // (nor one handed in over his mood: that one goes when the mood does, restless.ts)
+    if ((p.wantsOut ?? 0) > 0 && row.gap >= -2 && !requestLocked(p) && p.reqWhy !== 'mood') {
       p.wantsOut = 0
       p.reqAns = 0   // the grievance is gone, and so is the answer to it
       state.news.push({

@@ -1,6 +1,7 @@
 import { testNoise } from './natnoise'
 import { talkbackWeek } from './talkback'
 import { leavingWeek } from './leaving'
+import { restlessWeek } from './restless'
 import { testConfDelta } from './nattest'
 import { noteWindowResult } from './natwin'
 import { dressingRoomAlerts } from './alerts'
@@ -2297,6 +2298,8 @@ If you go, your assistant takes your national side for the duration. Nobody prep
   if (!state.unemployed) aiPreContractPoach(state, rng)
   // and their own voice: a warning, then the announcement (1.9.14, leaving.ts)
   leavingWeek(state)
+  // the men waiting to go, the sour weeks, and what they cost (1.9.18, restless.ts)
+  restlessWeek(state)
   yield
   refreshVacancies(state, rng)
 

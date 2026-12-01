@@ -246,7 +246,7 @@ console.log('\n--- 6. renew now, or wait\n')
     const rs = R.players[star.id]
     const signed = rs.renewedSeason === R.season
     ok(signed ? rs.wage === quoted && rs.contractEnds > R.season : /room\.renewBlocked/.test(R.press.find(q => q.id === item.id)?.rk ?? ''),
-      signed ? `renewed: on the quoted wage, and past this summer (to ${2026 + rs.contractEnds})` : 'or blocked, with the reason said')
+      signed ? `renewed: on the quoted wage, and past this summer (to ${2027 + rs.contractEnds})` : 'or blocked, with the reason said')
     if (signed) ok(recall(R, { kind: 'renew-early', playerId: star.id }).length === 1, 'renewal remembered')
     answerPress(W, item.id, 1)
     ok(recall(W, { kind: 'renew-waited', playerId: star.id }).length === 1 && roomOf(W).w.some(x => x.p === star.id),

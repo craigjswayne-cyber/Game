@@ -3,7 +3,7 @@ import { hasSupporter } from '../../game/monetise'
 import { useDeferredValue, useMemo, useState, type ReactNode } from 'react'
 import { useVisitState } from '../visitState'
 import { useStore } from '../../store'
-import { ATTR_KEYS, clubCode, fmtMoney, fmtWage, POS_ORDER, seasonLabel, type Attrs, type Player, type Pos } from '../../game/model'
+import { ATTR_KEYS, clubCode, fmtMoney, fmtWage, POS_ORDER, contractYear, type Attrs, type Player, type Pos } from '../../game/model'
 import { fineAttr } from '../../game/attributes'
 import { counterIncomingOffer, renewalDemand, respondToOffer, windowOpen } from '../../game/ai'
 import { askingPrice } from '../../game/transferRules'
@@ -148,7 +148,7 @@ export default function Transfers() {
   const injuredMark = (p: Player) => p.injury && <> <Mark name="medical" color="var(--danger)" title={t('selection.injured')} /></>
   const CONTRACT_COLS: Col<Player>[] = [
     posCol, nameCol(injuredMark),
-    { id: 'until', head: t('search.colUntil'), align: 'right', cell: p => (p.clubId ? seasonLabel(p.contractEnds) : '-') },
+    { id: 'until', head: t('search.colUntil'), align: 'right', cell: p => (p.clubId ? contractYear(p.contractEnds) : '-') },
     { id: 'wage', head: t('search.colWage'), align: 'right', cell: p => fmtWage(p.wage) },
     {
       id: 'status', head: t('search.colStatus'), td: () => ({ className: 'muted' }),

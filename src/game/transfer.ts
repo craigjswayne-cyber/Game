@@ -3,7 +3,7 @@
 // its own deals through it; with it here rivalbids no longer imports ai, and
 // ai.ts re-exports executeTransfer for every existing caller.
 import type { GameState, Player } from './model'
-import { absWeek, addGrudge, fmtMoney, isMyClub } from './model'
+import { absWeek, addGrudge, contractYear, fmtMoney, isMyClub } from './model'
 import { tIn } from './i18n'
 import { offerSigning } from './records'
 import { transferReaction } from './terraces'
@@ -123,7 +123,7 @@ export function executeTransfer(state: GameState, p: Player, toClubId: string, f
   const k = from ? 'news.transferDone' : 'news.transferDoneFree'
   const v: Record<string, string | number> = {
     player: p.name, to: to.name,
-    fee: fmtMoney(fee), age: p.age, wage: fmtMoney(p.wage), until: 2026 + p.contractEnds,
+    fee: fmtMoney(fee), age: p.age, wage: fmtMoney(p.wage), until: contractYear(p.contractEnds),
   }
   if (from) v.from = from.name
   // SIGNINGS AROUND THE LEAGUE ARE RUCK'S (owner, 1.8.7): a move between two

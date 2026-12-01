@@ -220,6 +220,18 @@ export function fxDate(season: number, fx: { week: number; id: number; midweek?:
  */
 export const BASE_YEAR = 2026
 
+/**
+ * THE YEAR A CONTRACT RUNS OUT (1.9.18). contractEnds is the season a deal
+ * ends WITH, and a season ends in the summer of the year after it starts:
+ * season 0 is 2026-27, so a deal ending with it runs to June 2027. Every
+ * screen and story printed BASE_YEAR + contractEnds, the year that season
+ * STARTS, so each contract read a year short (a player: "a contract that ends
+ * 2027 actually ends in 2028"). One place for the sum, so it cannot drift.
+ */
+export function contractYear(contractEnds: number): number {
+  return BASE_YEAR + contractEnds + 1
+}
+
 export function seasonLabel(season: number): string {
   const y = BASE_YEAR + season
   return `${y}-${String((y + 1) % 100).padStart(2, '0')}`
