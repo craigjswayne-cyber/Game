@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../../store'
 import { scrollContentTo } from '../pageReset'
 import AttrGrid, { bestInShirt } from '../AttrGrid'
-import { POS_ORDER, SEASON_WEEKS, careerRows, kickRecord, fmtMoney, fmtWage, shownMoney, injuryDesc, type GameState, type Player, type Pos, type TrainingFocus, seasonLabel } from '../../game/model'
+import { POS_ORDER, SEASON_WEEKS, careerRows, kickRecord, fmtMoney, fmtWage, shownMoney, injuryDesc, type GameState, type Player, type Pos, type TrainingFocus, contractYear, seasonLabel } from '../../game/model'
 import { liveRivalBid } from '../../game/rivalbids'
 import { keepJoker, keepJokerTerms } from '../../game/joker'
 import { agreeFee, agreePreContract, askingPrice, callOffDeal, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, personalTermsDemand, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
@@ -450,7 +450,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         })()}
         {!natOnly && <span className="chip" title={t('player.wageTitle')}>{t('player.wage')} <b>{fmtWage(p.wage)}{t('common.perWeek')}</b></span>}
         {/* the month too (1.9.17, a player's report): every deal runs to the end of June */}
-        <span className="chip" title={t('player.contractToTitle')}>{t('player.contractTo')} <b>{new Intl.DateTimeFormat(localeTag(), { month: 'short', year: 'numeric' }).format(new Date(2026 + p.contractEnds, 5, 30))}</b></span>
+        <span className="chip" title={t('player.contractToTitle')}>{t('player.contractTo')} <b>{new Intl.DateTimeFormat(localeTag(), { month: 'short', year: 'numeric' }).format(new Date(contractYear(p.contractEnds), 5, 30))}</b></span>
         {(p.wantsDeal ?? 0) > 0 && <span className="chip" style={{ borderColor: 'var(--gold)', color: 'var(--gold)', fontWeight: 700 }}>
           {t('player.agentWantsTerms')}</span>}
         {(p.wantsOut ?? 0) > 0 && <span className="chip" style={{ borderColor: 'var(--text-negative)', color: 'var(--text-negative)', fontWeight: 700 }}
@@ -818,7 +818,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           <div className="card" data-joker-card style={{ ...acc('var(--gold)') }}>
             <div className="meta">{t('player.jokerCard', { hurt: hurt?.name ?? '' })}</div>
             <button className="btn gold block" data-joker-keep style={{ marginTop: 8 }} onClick={() => { setMsg(keepJoker(game, p.id).msg); touch() }}>
-              {t('player.jokerKeep', { wage: fmtWage(terms.wage), until: String(2026 + terms.until) })}
+              {t('player.jokerKeep', { wage: fmtWage(terms.wage), until: String(contractYear(terms.until)) })}
             </button>
           </div>
         )
@@ -971,7 +971,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                     <Glyph name={talkSigned ? 'pen' : 'talk'} /> {talkOutcome}
                   </div>
                   {talkSigned
-                    ? <div className="meta">{t('player.heIsOn', { wage: fmtWage(p.wage), year: String(2026 + p.contractEnds) })}</div>
+                    ? <div className="meta">{t('player.heIsOn', { wage: fmtWage(p.wage), year: String(contractYear(p.contractEnds)) })}</div>
                     : null}
                   <div className="btn-row" style={{ margin: '10px 0 0' }}>
                     {!talkSigned && (

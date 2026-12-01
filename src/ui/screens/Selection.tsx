@@ -11,6 +11,7 @@ import { DataTable, type Col } from '../DataTable'
 import { AvailTag, CondPct, FormPill, LoanKey, LoanName, PosBadge, SectionTitle, Stars } from '../components'
 import { benchSeats } from '../../game/bench'
 import { t } from '../../game/i18n'
+import { condBand } from '../../game/condition'
 import { IcoAttack, IcoChevron, IcoHandshake, IcoPack, IcoShield } from '../icons'
 import { rowNavTr } from '../rowNav'
 import { Veil } from '../Veil'
@@ -209,6 +210,10 @@ export default function SelectionPane() {
     )
   }
 
+  // starters in the tired band, for the one-line hint under the XV
+  const tiredXV = tac.lineup.slice(0, 15)
+    .filter(id => id != null && game.players[id] && condBand(game.players[id].cond) === 'tired').length
+
   const picker = () => {
     if (pickSlot == null) return null
     const pos = slotPos(pickSlot)
@@ -289,6 +294,17 @@ export default function SelectionPane() {
         {slotTable(XV_SLOTS.slice(0, 8).map((_, i) => i))}
         {slotTable(XV_SLOTS.slice(8).map((_, i) => 8 + i))}
       </div>
+      {/* WHY THEY ARE TIRED, SAID ONCE (1.9.18). A player: "I feel the players
+          tire too much, or maybe I didnt get the training setup right." The
+          numbers are meant: a full eighty empties a man and a week gives part
+          of it back, so the same XV cannot go every week. Nothing on the sheet
+          said so. Three or more starters in the tired band (condition.ts) and
+          the sheet now names the three ways out. */}
+      {tiredXV >= 3 && (
+        <div className="muted" data-tired-hint style={{ padding: '4px 14px 0' }}>
+          {t('selection.tiredHint', { n: tiredXV })}
+        </div>
+      )}
       {/* an unclaimed sheet is the assistant's, and the manager deserves to be
           told so BEFORE match day - the moment he touches a shirt this line
           goes away, because the sheet is his from then on */}

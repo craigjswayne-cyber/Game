@@ -5,6 +5,7 @@ import { kitCycle, kitHoops, kitPattern, kitQuarters, kitSleeves, kitTrim, type 
 import { hasHoopRow } from '../game/kits'
 import { t } from '../game/i18n'
 import { condBand } from '../game/condition'
+import { pendingDeal } from '../game/transferRules'
 import { Glyph } from './glyphs'
 import { rewardedCapped, showRewarded, type RewardedPlace } from '../game/monetise'
 // the store, for ClubLink's one job: opening a club. store.ts imports nothing
@@ -395,8 +396,20 @@ export function Mark({ name, color, title }: { name: string; color?: string; tit
 export function AvailTag({ p, g }: { p: Player; g: GameState }) {
   // `tag`, not `t`: t() is the translator
   const tag = availabilityTag(p, g.week)
-  if (!tag) return null
-  return <span style={{ color: tag.color, fontWeight: 700, fontSize: '0.6875rem' }}>{tag.txt}</span>
+  // SOLD, AND STILL HERE (1.9.18). A bid accepted while the window is shut is
+  // agreed, not done: he stays until it opens, and only his own page said so.
+  // A player sold a man, saw him still in the squad and on the team sheet, and
+  // reported the sale as lost. The word goes after whatever else is true of
+  // him (injured and sold are both worth knowing), on every list that shows
+  // availability.
+  const sold = pendingDeal(g, p.id)?.kind === 'sell'
+  if (!tag && !sold) return null
+  return (
+    <>
+      {tag && <span style={{ color: tag.color, fontWeight: 700, fontSize: '0.6875rem' }}>{tag.txt}</span>}
+      {sold && <span data-sold style={{ color: 'var(--gold)', fontWeight: 700, fontSize: '0.6875rem' }} title={t('common.soldTagTitle')}>{t('common.soldTag')}</span>}
+    </>
+  )
 }
 
 

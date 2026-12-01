@@ -16,7 +16,7 @@
 // sign six players over the cap. And a squad at its limit can still take one,
 // because the whole point is that a man who cannot play is filling a place.
 import { proBlocksSigning } from './prochallenge'
-import { fmtWage, type GameState, type Player } from './model'
+import { contractYear, fmtWage, type GameState, type Player } from './model'
 import { capBill, capBreak, embargoed, executeTransfer, renewalDemand, squadFull, squadFullMsg } from './ai'
 import { SQUAD_LIMIT, seniorsOf } from './transferRules'
 import { userWageBudget } from './grants'
@@ -166,7 +166,7 @@ export function keepJoker(state: GameState, jokerId: number): { ok: boolean; msg
   p.wage = wage
   p.contractEnds = until
   p.morale = Math.max(1, Math.min(10, p.morale + 1))
-  const v = { name: p.name, hurt: hurt?.name ?? '', wage: fmtWage(wage), year: 2026 + until }
+  const v = { name: p.name, hurt: hurt?.name ?? '', wage: fmtWage(wage), year: contractYear(until) }
   state.news.push({
     id: state.nextId++, week: state.week, season: state.season, type: 'contract', read: false,
     subject: `${p.name} stays on a full contract`,

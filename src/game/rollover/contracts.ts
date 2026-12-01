@@ -5,7 +5,7 @@ import { aiPayRate } from '../aiecon'
 import { playerWage } from '../attributes'
 import { endSeasonJokers } from '../joker'
 import { rememberDeparture } from '../memory'
-import { absWeek, BASE_YEAR, fmtMoney, type Club, type GameState, type Player } from '../model'
+import { absWeek, contractYear, fmtMoney, type Club, type GameState, type Player } from '../model'
 import { clamp, type Rng } from '../rng'
 
 export function handleContracts(state: GameState, rng: Rng, rooms: Map<string, number>) {
@@ -55,7 +55,7 @@ export function handleContracts(state: GameState, rng: Rng, rooms: Map<string, n
   if (freeMoves.length) {
     const one = freeMoves.length === 1
     const line = (m: typeof freeMoves[0]) =>
-      `${m.p.name} (${m.p.pos}, ${m.p.age}) to ${m.to.name} on ${fmtMoney(m.p.wage)}/week until ${BASE_YEAR + m.p.contractEnds}${m.from ? `, leaving ${m.from.short} watching a ${fmtMoney(m.p.value)} asset walk out the door` : ''}`
+      `${m.p.name} (${m.p.pos}, ${m.p.age}) to ${m.to.name} on ${fmtMoney(m.p.wage)}/week until ${contractYear(m.p.contractEnds)}${m.from ? `, leaving ${m.from.short} watching a ${fmtMoney(m.p.value)} asset walk out the door` : ''}`
     // the three biggest moves in full, the rest counted: a six-deal summer at
     // 130 characters a deal blew straight through the 800-character inbox
     // ceiling (19A) the first time the world dealt one - caught by
@@ -74,7 +74,7 @@ export function handleContracts(state: GameState, rng: Rng, rooms: Map<string, n
         men_l: JSON.stringify(shown.map(m => ({
           k: m.from ? 'news.freeManFrom' : 'news.freeMan',
           name: m.p.name, pos: m.p.pos, age: m.p.age, to: m.to.name,
-          wage: fmtMoney(m.p.wage), until: BASE_YEAR + m.p.contractEnds,
+          wage: fmtMoney(m.p.wage), until: contractYear(m.p.contractEnds),
           from: m.from?.short ?? '', value: fmtMoney(m.p.value),
         }))),
         rest_k: rest > 0 ? 'news.freeRest' : 'common.nothing', rest,

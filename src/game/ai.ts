@@ -4,7 +4,7 @@ import { proBlocksSigning } from './prochallenge'
 import { MARQUEE_SLOTS, capBill, capWage } from './cap'
 import { t, tIn, type Vars } from './i18n'
 import { userCap, userWageBudget } from './grants'
-import {absWeek, pledgeDue, addGrudge, fmtMoney, fmtWage, isMyClub } from './model'
+import {absWeek, contractYear, pledgeDue, addGrudge, fmtMoney, fmtWage, isMyClub } from './model'
 import { aiPayRate, aiWageRooms } from './aiecon'
 import { rivalsOf } from './rivalries'
 import { interestPremium, transferInterest } from './interest'
@@ -1107,12 +1107,12 @@ export function offerRenewalAt(state: GameState, playerId: number, offer: number
   state.news.push({
     id: state.nextId++, week: state.week, season: state.season, type: 'contract', read: false,
     subject: `${p.name} extends`,
-    body: `${p.name} has signed a new deal at ${user.name} worth ${fmtMoney(wage)}/week, running until ${2026 + p.contractEnds}.`,
+    body: `${p.name} has signed a new deal at ${user.name} worth ${fmtMoney(wage)}/week, running until ${contractYear(p.contractEnds)}.`,
     k: 'news.extends',
-    v: { player: p.name, club: user.name, wage: fmtMoney(wage), until: 2026 + p.contractEnds },
+    v: { player: p.name, club: user.name, wage: fmtMoney(wage), until: contractYear(p.contractEnds) },
     playerId: p.id,
   })
-  return { ok: true, msg: t('reply.signsUntil', { name: p.name, year: 2026 + p.contractEnds, wage: fmtWage(wage) }) }
+  return { ok: true, msg: t('reply.signsUntil', { name: p.name, year: contractYear(p.contractEnds), wage: fmtWage(wage) }) }
 }
 
 /**

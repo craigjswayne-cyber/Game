@@ -1,6 +1,6 @@
 import { useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useStore } from '../../store'
-import { facLevel, fmtMoney, fmtWage, operatingCost, pressAnswer, pressLabel, pressQuestion, weeklyCentral } from '../../game/model'
+import { contractYear, facLevel, fmtMoney, fmtWage, operatingCost, pressAnswer, pressLabel, pressQuestion, weeklyCentral } from '../../game/model'
 import type { GameState } from '../../game/model'
 import {
   CHARTER_SKU, buyOwnable, hasEntitlement,
@@ -405,7 +405,7 @@ export default function Finances() {
             <tr key={p.id}>
               <td className="name">{p.name}</td>
               <td className="num">{fmtWage(p.wage)}</td>
-              <td className="num">{2026 + p.contractEnds}</td>
+              <td className="num">{contractYear(p.contractEnds)}</td>
               <td className="num">{fmtMoney(p.value)}</td>
             </tr>
           ))}

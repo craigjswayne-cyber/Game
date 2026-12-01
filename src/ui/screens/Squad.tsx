@@ -5,7 +5,7 @@ import { useStore } from '../../store'
 import { NatSquad } from './Country'
 import { NatCampaign } from '../NatCampaign'
 import { nationName } from '../../game/nations'
-import { POS_ORDER, fmtMoney, fmtWage, type Player } from '../../game/model'
+import { POS_ORDER, contractYear, fmtMoney, fmtWage, type Player } from '../../game/model'
 import { starPlayerIds } from '../../game/analysis'
 import { SQUAD_LIMIT, seniorsOf } from '../../game/transferRules'
 import { AvailTag, condColour, LoanKey, LoanName, Mark, Nat, PosBadge, SectionTitle, Stars, StickyControls } from '../components'
@@ -236,7 +236,7 @@ export default function Squad() {
       {
         id: 'until', head: t('squad.colUntil'), width: 44, align: 'right', sort: 'until', ascFirst: true,
         td: p => ({ style: { fontWeight: 700, color: p.contractEnds <= game.season ? 'var(--danger)' : p.contractEnds === game.season + 1 ? 'var(--gold)' : undefined } }),
-        cell: p => 2026 + p.contractEnds,
+        cell: p => contractYear(p.contractEnds),
       },
       // A TRAFFIC LIGHT (owner, 27 Sep 2026: "red out of contract, amber
       // ending soon, green all good")
