@@ -16,6 +16,7 @@ import { chooseBetween, liveRivalBid, openRivalBid, rivalBidLine, rivalBidWon } 
 import { noteBlocked } from './arcbook'
 import { requestLocked } from './handshake'
 import { bidRefused, flattered } from './fallout'
+import { saleAgreedFelt } from './restless'
 import { isDeadlineWeek, nextOpening, nextWeek, openDate, windowOpen } from './window'
 
 import { FREE_RESALE, INK_WEEKS, SQUAD_LIMIT, askingPrice, embargoed, seniorsOf, freeDeal, pendingDeal, promisedElsewhere, squadFull } from './transferRules'
@@ -825,6 +826,8 @@ export function respondToOffer(state: GameState, offerId: number, accept: boolea
       ;(state.pendingDeals ??= []).push({
         id: state.nextId++, kind: 'sell', playerId: p.id, clubId: bidder.id, myClubId: state.userClubId,
         fee: o.fee, offerId: o.id, season: state.season, week: state.week,
+        // how the man himself takes it, from today (1.9.18, restless.ts)
+        felt: saleAgreedFelt(state, p, bidder),
       })
       return t('reply.saleAgreed', { player: p.name, club: bidder.name, fee: fmtMoney(o.fee), ...openDate(state) })
     }

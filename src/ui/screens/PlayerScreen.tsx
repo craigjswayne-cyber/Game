@@ -454,7 +454,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         {(p.wantsDeal ?? 0) > 0 && <span className="chip" style={{ borderColor: 'var(--gold)', color: 'var(--gold)', fontWeight: 700 }}>
           {t('player.agentWantsTerms')}</span>}
         {(p.wantsOut ?? 0) > 0 && <span className="chip" style={{ borderColor: 'var(--text-negative)', color: 'var(--text-negative)', fontWeight: 700 }}
-          title={t('player.transferRequestTitle')}>
+          title={t(p.reqWhy === 'mood' ? 'player.transferRequestMoodTitle' : 'player.transferRequestTitle')}>
           {t(requestLocked(p) ? 'player.transferRequestLocked' : 'player.transferRequest')}</span>}
         <span className="chip" title={t('player.moraleTitle')}>{t('player.morale')} <b>{moraleWord(p.morale)}</b></span>
         <span className="chip" title={t('player.fitnessTitle')}>{t('player.fitness')} <b>{Math.round(p.cond)}%</b></span>

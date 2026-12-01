@@ -42,3 +42,24 @@ A player's written feedback (four points) and the store detail the last three co
 - Happy over sour: +9.4 points a season (standard error 2.7), ahead in 15 of 16 worlds.
 - Left alone the squad averages 6.6 of 10. About 21 men a season spend at least a week unsettled (4.5 or under; the probe never rotates, so the fringe sit out), and 0.4 ask to leave.
 - A sale agreed while the window is shut changes nothing about the man until it completes: no mood change, no change in how he plays. The room's reaction (fallout.saleFelt) lands on the day he goes.
+
+## A mood that costs something (restless.ts, owner: "Both")
+Three rules at the manager's club only. No draws, stories through heldnews, the AI world's fingerprint unchanged.
+
+- Waiting to go. A sale agreed with the window shut lands on the man that day. Wanted out (unsettled, listed, not in the plans): mood +1. Had not asked: mood -1.2 (a loyal or professional man x1.3, a mercenary or ambitious one x0.6); until the window opens his mood is held at 5 or under and his form loses 0.2 a week down to 4.
+- The letter. A key, rotation or squad man with his mood at 4 or under for six weeks running asks to leave, whatever his minutes. Withdrawn when his mood is back to 5.5, never by the team sheet alone. Three mood letters open at once at most. The player page chip says which kind of request it is.
+- The drag. From his third sour week, and while a mood letter is in, his two best friends (a bond of 30 or more) lose 0.12 a week, down to 5 and no further. Said once a season per man.
+
+Measured after (moodimpactprobe, Northampton, 16 worlds):
+
+| | Before | After |
+|---|---|---|
+| Best XV every week: league points | 52.3 | 51.9 |
+| Best XV every week: requests to leave a season | 0.4 | 2.0 (0.4 over minutes, 1.6 over mood) |
+| Best XV every week: a sour mood reaching friends | never | 1.4 times a season |
+| Team sheet left to the game: requests to leave a season | not measured | 4.2 (1.8 over minutes, 2.4 over mood) |
+| Happy room over sour room | +9.4 points | +8.9 points |
+
+- The first cut used bonds.ts's CLOSE (50) for "friend" and the drag never ran: a first season seeds bonds up to 36 and none reaches 50. It also had no cap on open letters, and the manager who never picks a side took 7.3 mood letters a season.
+- bondsprobe's "has something to say" check needed a third fallback world (190). The three it asked all landed on nought once the mood rules re-dealt them; over 18 worlds the ledger told 21 stories before and 13 after, 0 to 3 a world both times.
+- Not run: autopilotprobe (108 worlds, about an hour).

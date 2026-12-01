@@ -302,6 +302,13 @@ export interface Player {
    *  who is still being left out months later, asks again. Cleared with
    *  wantsOut whenever the minutes make it right. */
   reqAns?: number
+  /** WHY the request went in, when it was his mood and not his minutes
+   *  (1.9.18, restless.ts): the team sheet alone does not withdraw this one. */
+  reqWhy?: 'mood'
+  /** Weeks running with his mood at 4 or under (restless.ts). */
+  lowWks?: number
+  /** The season his sour mood was last reported as reaching his friends. */
+  dragS?: number
   /** A request that cannot be withdrawn (handshake.ts): the id of the club he
    *  handed it in at after a broken promise of a start. Lapses when he leaves. */
   reqLock?: string
@@ -1190,6 +1197,9 @@ export interface PendingDeal {
   offerId?: number
   season: number
   week: number
+  /** How one of the manager's men took his own sale being agreed (1.9.18,
+   *  restless.ts): a move he wanted, or one he had not asked for. */
+  felt?: 'wanted' | 'unwanted'
 }
 
 export interface GameState {
