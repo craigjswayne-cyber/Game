@@ -120,6 +120,26 @@ First release.
 ```
 *(236 - and the French version is under `Nouveautés` in the French listing below)*
 
+### What's new (500 max) - v1.9.18, Play version code 81 (confirm 80 is accepted on the Console first)
+
+**en-GB, Play and App Store** (402)
+New from your feedback: the rest of your squad now sits under the 23 on the team sheet, in position order. Tap a name, then a shirt, to swap. A tired XV now tells you why and what to do. Moods matter more: players sold against their wishes sulk until they go, players left unhappy for weeks ask to leave, and their mood spreads to their friends. Fixed: contracts showed the year before they really end.
+
+**fr-FR, Play and App Store** (465)
+Nouveau, d'après vos retours : le reste de l'effectif s'affiche sous les 23 sur la feuille de match, par poste. Touchez un nom, puis un poste, pour échanger. Un XV fatigué vous dit pourquoi et quoi faire. Le moral compte davantage : un joueur vendu contre son gré fait la tête jusqu'à son départ, un joueur au plus bas depuis des semaines demande à partir, et son moral déteint sur ses amis. Corrigé : les contrats affichaient une année de moins que leur vraie fin.
+
+**es-ES, Play and App Store** (445)
+Nuevo, con vuestros comentarios: el resto de la plantilla aparece bajo los 23 en la alineación, por posición. Toca un nombre y luego una camiseta para cambiar. Un XV cansado te dice por qué y qué hacer. El ánimo pesa más: un jugador vendido contra su voluntad se enfurruña hasta que se va, uno que lleva semanas descontento pide salir, y su ánimo se contagia a sus amigos. Corregido: los contratos mostraban un año menos del que realmente duran.
+
+**it-IT, Play and App Store** (424)
+Novità, dai vostri commenti: il resto della rosa compare sotto i 23 nella formazione, per ruolo. Tocca un nome, poi una maglia, per il cambio. Un XV stanco ti dice perché e cosa fare. L'umore conta di più: un giocatore ceduto controvoglia tiene il muso finché non parte, uno scontento da settimane chiede di andare via, e il suo umore contagia gli amici. Corretto: i contratti mostravano un anno in meno della vera scadenza.
+
+**ja-JP, Play and App Store** (178)
+皆さんの声から：メンバー表の23人の下に、残りの選手をポジション順で表示。名前をタップし、次に背番号をタップすれば入れ替え。先発が疲れているときは、理由と対処法を表示。選手の気分がより重要に：望まない売却が決まった選手は退団まで沈み、何週間も不満な選手は移籍を志願し、その不満は親しい選手にも広がる。修正：契約満了の年が実際より1年早く表示されていた問題。
+
+**af, Play and App Store** (439)
+Nuut, uit julle terugvoer: die res van jou groep staan nou onder die 23 op die spanblad, in posisie-volgorde. Tik op 'n naam, dan op 'n trui, om te ruil. 'n Moeë XV sê nou hoekom en wat om te doen. Gemoed tel meer: 'n speler wat teen sy sin verkoop is, bly nors totdat hy gaan, een wat weke lank ongelukkig is vra om te gaan, en sy gemoed steek sy vriende aan. Reggestel: kontrakte het 'n jaar vroeër gewys as wanneer hulle werklik eindig.
+
 ### What's new (500 max) - v1.9.17, Play version code 80 (confirm 79 is accepted on the Console first)
 
 **en-GB, Play and App Store** (485)
