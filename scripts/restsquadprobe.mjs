@@ -4,8 +4,8 @@
 // match day squad is listed below the playing 23 in order of position to swop
 // out with". Not visible to a node probe, so this opens the game at phone sizes and asks the page:
 //
-//   1. Is the rest of the squad listed under the 23, in position order, with
-//      nobody from the 23 in it?
+//   1. Is the rest of the squad under the 23, shut until it is asked for and
+//      then in position order, with nobody from the 23 in it?
 //   2. Do two taps move a man: a name then a shirt, and a shirt then a name?
 //   3. A sale agreed and waiting on the window is said on the player's own
 //      page and nowhere on the sheet (owner, 1 Dec: "Sold should just be in
@@ -38,7 +38,11 @@ for (const width of [412, 360]) {
   await page.waitForTimeout(700)
   await page.locator('.tut-close .btn').click({ timeout: 4000 }).catch(() => {})
   await page.evaluate(() => window.rugbyStore.getState().go('squad'))
-  await page.waitForSelector('[data-rest-squad]')
+  await page.waitForSelector('[data-rest-toggle]')
+  // shut until asked for: one line and a count, then the list
+  ok(await page.locator('[data-rest-squad] tr[data-rest]').count() === 0, `${width}: the list is shut until it is asked for`)
+  await page.locator('[data-rest-toggle]').click()
+  await page.waitForSelector('[data-rest-squad] tr[data-rest]')
 
   const state = () => page.evaluate(() => {
     const g = window.rugbyStore.getState().game

@@ -70,3 +70,10 @@ Read as: the 2.0 a season was too soft. Sour weeks before a letter 6 -> 4, open 
 - Four weeks on its own did almost nothing (1.6 -> 1.8 mood letters a season). The cap of three was the limit: 47 of 282 weeks were spent at it, because a letter stays open until the mood is put right. About 4.7 counted men a season reach four sour weeks; another 4.8 are prospects, who write no letter.
 - After both changes (16 worlds): the manager who names the same XV every week gets 3.0 requests a season (0.4 over minutes, 2.6 over mood), league points 52.5. The manager who never picks a side gets 5.1 (1.5 and 3.6).
 - The table above this section is the six-week, cap-of-three reading.
+
+## The Gate after the merge (1 Dec, evening)
+The first Gate on main after the merge failed in every job. Two causes, both from this version:
+
+- `scripts/restsquadprobe.mjs` was in no suite list, so the orphan check stopped every engine shard in its first minute. It is in the BROWSER list now. `tacticsimpactprobe` and `moodimpactprobe` are measurements of 11 to 16 minutes and are in SLOW (the weekly soak), where they would otherwise have run in the engine shards against a 15 minute timeout.
+- The scroll audit: with the rest of the squad listed, the team sheet was 4.31 screenfuls deep in landscape against a limit of three. The list is now shut until asked for, behind a button with a count on the Replacements heading (a heading of its own still measured 3.07), and the choice is kept on the device. Shut, the page measures 2.97.
+- Not from this version: `natonlyui` timed out in browser shard 2 on the scheduled run of 30 Nov, before the merge.

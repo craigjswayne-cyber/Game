@@ -42,6 +42,24 @@ export default function SelectionPane() {
   const [sel, setSel] = useState<number | null>(null)
   /** a man picked up from the rest of the squad, waiting for a shirt (1.9.18) */
   const [selP, setSelP] = useState<number | null>(null)
+  /**
+   * SHUT UNTIL ASKED FOR (1.9.18, the Gate after the merge). Open, the list put
+   * the team sheet at 4.31 screenfuls in landscape against the scroll audit's
+   * three (owner, long before: "reduce scrolling across the whole game"). So
+   * it is a button with a count on the Replacements heading until it is opened, and the choice is kept on
+   * the device: the manager who wants his squad under the 23 opens it once.
+   */
+  const [restOpen, setRestOpen] = useState(() => {
+    try { return localStorage.getItem('rm-rest-open') === '1' } catch { return false }
+  })
+  const toggleRest = () => {
+    const v = !restOpen
+    setRestOpen(v)
+    setSelP(null)
+    try { localStorage.setItem('rm-rest-open', v ? '1' : '0') } catch { /* private mode: the choice lasts the visit */ }
+    // opened from a heading above it: bring the list to the manager
+    if (v) setTimeout(() => document.querySelector('[data-rest-squad]')?.scrollIntoView({ block: 'nearest' }), 0)
+  }
   /** the leadership job being filled: the armbands or a portfolio */
   const [roleSheet, setRoleSheet] = useState<'captain' | 'vice' | typeof PORTFOLIOS[number]['id'] | null>(null)
 
@@ -372,7 +390,14 @@ export default function SelectionPane() {
           filled the screen. Portrait keeps them in order. */}
       <div className="sel-split">
       <div>
-      <SectionTitle>{t('selection.replacements')}</SectionTitle>
+      {/* the way to the rest of the squad rides on this heading, so a shut list
+          costs the sheet no height at all (a line of its own put the page at
+          3.07 screenfuls against the scroll audit's three) */}
+      <SectionTitle right={rest.length > 0 ? (
+        <button className="btn ghost tiny" data-rest-toggle aria-expanded={restOpen} onClick={toggleRest}>
+          {restOpen ? t('selection.restHide') : t('selection.restShow', { n: rest.length })}
+        </button>
+      ) : undefined}>{t('selection.replacements')}</SectionTitle>
       <div className="xv-split xv-fixed">
         {slotTable(seats.slice(0, 4).map((_, i) => 15 + i))}
         {slotTable(seats.slice(4).map((_, i) => 19 + i))}
@@ -428,7 +453,7 @@ export default function SelectionPane() {
       </div>
       </div>
       </div>
-      {rest.length > 0 && (
+      {rest.length > 0 && restOpen && (
         <div data-rest-squad>
           <SectionTitle sub={t('selection.restSub')}>{t('selection.restOfSquad')}</SectionTitle>
           <div className="xv-split xv-fixed">

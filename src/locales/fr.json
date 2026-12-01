@@ -503,6 +503,8 @@
     "tiredHint": "Fatigue : {n} titulaires sont sous 68 %. Un match entier vide le réservoir et une semaine normale n'en rend qu'une partie : faites tourner, utilisez le banc ou choisissez une charge d'entraînement légère.",
     "restOfSquad": "Reste de l'effectif",
     "restSub": "touchez un nom, puis un poste",
+    "restShow": "Reste de l'effectif ({n})",
+    "restHide": "Masquer l'effectif",
     "untouched_w": "Feuille non modifiée : votre adjointe a composé cette équipe et personne ne la met à jour selon la forme ou la condition. Changez un poste et l'équipe devient la vôtre.",
     "untouchedPlan": "Feuille non modifiée : l'équipe est composée chaque semaine selon vos priorités de saison. Changez un poste et l'équipe devient la vôtre.",
     "planTitle": "Priorités de la saison",

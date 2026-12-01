@@ -490,6 +490,8 @@
   "tiredHint": "{n} of your starting XV are tired (under 68%). A full match empties the tank and a normal week only gives part of it back: rotate, use your bench, or set a Light training week.",
   "restOfSquad": "Rest of the squad",
   "restSub": "tap a name, then a shirt",
+  "restShow": "Rest of squad ({n})",
+  "restHide": "Hide squad",
   "untouchedPlan": "Untouched sheet: your assistant names this side each week to your season priorities. Change a shirt and it becomes your team.",
   "planTitle": "Season priorities",
   "planSub": "Ranked for the assistant and the board",

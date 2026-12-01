@@ -494,6 +494,8 @@
   "tiredHint": "Stanchezza: {n} titolari sono sotto il 68%. Una partita intera svuota il serbatoio e una settimana normale ne restituisce solo una parte: fai turnover, usa la panchina o scegli un carico di allenamento leggero.",
   "restOfSquad": "Resto della rosa",
   "restSub": "tocca un nome, poi una maglia",
+  "restShow": "Resto della rosa ({n})",
+  "restHide": "Nascondi rosa",
   "untouchedPlan": "Foglio intatto: la formazione viene scelta ogni settimana secondo le tue priorità stagionali. Cambia una maglia e diventa la tua squadra.",
   "planTitle": "Priorità della stagione",
   "planSub": "In ordine per lo staff e la dirigenza",
