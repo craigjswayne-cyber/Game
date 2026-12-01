@@ -2,13 +2,14 @@
 //
 // A player's feedback, 1 Dec 2026: "it would be cool if all the players in the
 // match day squad is listed below the playing 23 in order of position to swop
-// out with", and a man he sold "stayed in my squad". Neither is visible to a
-// node probe, so this opens the game at phone sizes and asks the page:
+// out with". Not visible to a node probe, so this opens the game at phone sizes and asks the page:
 //
 //   1. Is the rest of the squad listed under the 23, in position order, with
 //      nobody from the 23 in it?
 //   2. Do two taps move a man: a name then a shirt, and a shirt then a name?
-//   3. Does a sale agreed and waiting on the window show SOLD on the sheet?
+//   3. A sale agreed and waiting on the window is said on the player's own
+//      page and nowhere on the sheet (owner, 1 Dec: "Sold should just be in
+//      their profile not on the XV page").
 //   4. Do three tired starters bring up the one line that says why?
 //   5. Nothing wider than the screen at 412 and 360.
 //
@@ -84,7 +85,7 @@ for (const width of [412, 360]) {
     st.touch()
   })
   await page.waitForTimeout(200)
-  ok(await page.locator('.xv-split [data-sold]').count() === 1, `${width}: SOLD on the team sheet for an agreed sale`)
+  ok(await page.locator('[data-sold]').count() === 0, `${width}: an agreed sale puts no mark on the team sheet`)
   ok(await page.locator('[data-tired-hint]').count() === 1, `${width}: the tired line shows with four tired starters`)
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   ok(wide <= 0, `${width}: nothing wider than the screen (${wide}px over)`)
