@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useStore } from '../../store'
-import { XV_SLOTS, type Player, type Pos } from '../../game/model'
+import { POS_ORDER, XV_SLOTS, type Player, type Pos } from '../../game/model'
 import { availablePlayers } from '../../game/matchEngine'
 import { assistantSheet } from '../../game/seasonplan'
 import { userFixtureThisWeek } from '../../game/season'
@@ -40,6 +40,8 @@ export default function SelectionPane() {
   const touch = useStore(s => s.touch)
   const [pickSlot, setPickSlot] = useState<number | null>(null)
   const [sel, setSel] = useState<number | null>(null)
+  /** a man picked up from the rest of the squad, waiting for a shirt (1.9.18) */
+  const [selP, setSelP] = useState<number | null>(null)
   /** the leadership job being filled: the armbands or a portfolio */
   const [roleSheet, setRoleSheet] = useState<'captain' | 'vice' | typeof PORTFOLIOS[number]['id'] | null>(null)
 
@@ -86,12 +88,15 @@ export default function SelectionPane() {
     claim()
     setPickSlot(null)
     setSel(null)
+    setSelP(null)
     touch()
   }
 
   // Touch interaction: tap a player to pick him up, tap another slot
   // to swap the two; tap the same slot again for the full squad picker.
   const tapSlot = (slot: number) => {
+    // a man held from the rest of the squad takes the shirt that is tapped
+    if (selP != null) { setSlot(slot, selP); return }
     if (sel == null) { setSel(slot); return }
     if (sel === slot) { setSel(null); setPickSlot(slot); return }
     const a = tac.lineup[sel]
@@ -210,6 +215,52 @@ export default function SelectionPane() {
     )
   }
 
+  /**
+   * THE REST OF THE SQUAD, UNDER THE 23 (1.9.18).
+   *
+   * A player: "it would be cool if all the players in the match day squad is
+   * listed below the playing 23 in order of position to swop out with. Going
+   * to a seperate screen with sometimes a random order is not great." The
+   * picker sheet ranks the whole squad by how good each man is in the one
+   * shirt, which reads as no order at all to somebody looking for his spare
+   * hooker. So the men outside the 23 are listed here in position order, on
+   * the same grid as the sheet, and the same two taps move them: a name and
+   * then a shirt, or a shirt and then a name. The picker sheet is still one
+   * more tap on a held shirt away.
+   *
+   * A man who cannot play this week stays on the list with his reason beside
+   * him, dimmed and not tappable: a hooker missing from it with no word why is
+   * a worse answer than a hooker marked injured.
+   *
+   * The first team only. With the academy the list ran to 45 names on day one
+   * at Northampton; the scholars are still in the picker sheet.
+   */
+  const in23 = new Set(tac.lineup.filter((id): id is number => id != null))
+  const canPlay = new Set(availablePlayers(game, club.players).map(x => x.id))
+  const rest = club.players.map(id => game.players[id])
+    .filter((x): x is Player => !!x && !in23.has(x.id) && !x.onLoan && !x.acad)
+    .sort((a, b) => POS_ORDER.indexOf(a.pos) - POS_ORDER.indexOf(b.pos) || b.ca - a.ca)
+  const tapRest = (pid: number) => {
+    if (!canPlay.has(pid)) return
+    if (sel != null) { setSlot(sel, pid); return }
+    setSelP(selP === pid ? null : pid)
+  }
+  const REST_COLS: Col<Player>[] = [
+    { id: 'num', cell: () => '' },
+    { id: 'pos', cell: p => <PosBadge pos={p.pos} /> },
+    { id: 'name', className: 'name', cell: p => <><LoanName p={p} /> <AvailTag p={p} g={game} /></> },
+    { id: 'stars', className: 'xv-ab', cell: p => <Stars ca={p.ca} /> },
+    { id: 'form', cell: p => <FormPill v={p.form} trend={formTrend(p)} /> },
+    { id: 'cond', align: 'right', cell: p => <CondPct v={p.cond} /> },
+  ]
+  const restRow = (p: Player) => canPlay.has(p.id)
+    ? { ...rowNavTr(() => tapRest(p.id)), className: selP === p.id ? 'held-row' : undefined, 'data-rest': p.id }
+    : { style: { opacity: .55 }, 'data-rest': p.id, 'aria-disabled': true }
+  const restTable = (rows: Player[]) => (
+    <DataTable<Player> noHead cols={REST_COLS} rows={rows} rowKey={p => p.id} rowProps={restRow} />
+  )
+  const FWD_END = POS_ORDER.indexOf('SH')
+
   // starters in the tired band, for the one-line hint under the XV
   const tiredXV = tac.lineup.slice(0, 15)
     .filter(id => id != null && game.players[id] && condBand(game.players[id].cond) === 'tired').length
@@ -255,7 +306,8 @@ export default function SelectionPane() {
           one line"). The heading, the hint and the auto-pick share the row;
           .sub stays on one line and ellipsises. */}
       <SectionTitle
-        sub={sel != null ? t('selection.moving', { player: game.players[tac.lineup[sel] ?? -1]?.name ?? t('selection.emptySlot') }) : t('selection.tapTwo')}
+        sub={selP != null ? t('selection.moving', { player: game.players[selP]?.name ?? '' })
+          : sel != null ? t('selection.moving', { player: game.players[tac.lineup[sel] ?? -1]?.name ?? t('selection.emptySlot') }) : t('selection.tapTwo')}
         right={
           /* One auto-pick, not two. In-Form XV is gone at the user's request:
              two buttons that both silently rewrite the whole team sheet is one
@@ -376,6 +428,15 @@ export default function SelectionPane() {
       </div>
       </div>
       </div>
+      {rest.length > 0 && (
+        <div data-rest-squad>
+          <SectionTitle sub={t('selection.restSub')}>{t('selection.restOfSquad')}</SectionTitle>
+          <div className="xv-split xv-fixed">
+            {restTable(rest.filter(p => POS_ORDER.indexOf(p.pos) < FWD_END))}
+            {restTable(rest.filter(p => POS_ORDER.indexOf(p.pos) >= FWD_END))}
+          </div>
+        </div>
+      )}
       <SeasonPlanCard />
       {picker()}
       {roleSheetEl()}
