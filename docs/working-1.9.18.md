@@ -31,3 +31,14 @@ A player's written feedback (four points) and the store detail the last three co
 - Taking the analyst's plan: +6.2 (1.7), ahead in 17 of 24.
 - Tactics badly wrong: -11.0 (2.8), ahead in 4 of 24.
 - Not measured: what watching a match adds over an instant result (a person's substitutions and stoppage changes against the assistant's). The probe cannot play a watched match as a person would.
+
+## What the squad's mood is worth (moodimpactprobe, Northampton, 16 worlds, best XV every week)
+| Room | League points | Wins | Mean place |
+|---|---|---|---|
+| Sour: every senior pinned at 3 | 46.5 | 9.0 | 5.06 |
+| Left to run | 52.3 | 10.3 | 3.69 |
+| Happy: pinned at 9 | 55.9 | 11.3 | 2.94 |
+
+- Happy over sour: +9.4 points a season (standard error 2.7), ahead in 15 of 16 worlds.
+- Left alone the squad averages 6.6 of 10. About 21 men a season spend at least a week unsettled (4.5 or under; the probe never rotates, so the fringe sit out), and 0.4 ask to leave.
+- A sale agreed while the window is shut changes nothing about the man until it completes: no mood change, no change in how he plays. The room's reaction (fallout.saleFelt) lands on the day he goes.
