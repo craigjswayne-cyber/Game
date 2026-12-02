@@ -1834,6 +1834,8 @@
   "f_setpieceDesc": "Stronger scrum and lineout, a little less in attack.",
   "f_attack": "Attack",
   "f_attackDesc": "Sharper in attack, a little less in defence.",
+  "f_defence": "Defence",
+  "f_defenceDesc": "Tighter in defence, a little less in attack.",
   "set": "Set for this window. You can change it any time before the Test.",
   "none": "Nothing chosen yet: the side turns up on the union's usual routine.",
   "opensIn": {"one": "The next camp opens in {n} day. Choose its focus then.", "other": "The next camp opens in {n} days. Choose its focus then."},

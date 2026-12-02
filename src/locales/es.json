@@ -1867,6 +1867,8 @@
   "f_setpieceDesc": "Melé y touche más fuertes, un poco menos en ataque.",
   "f_attack": "Ataque",
   "f_attackDesc": "Más incisivo en ataque, un poco menos en defensa.",
+  "f_defence": "Defensa",
+  "f_defenceDesc": "Más sólido en defensa, un poco menos en ataque.",
   "set": "Elegido para esta ventana. Puedes cambiarlo hasta el test.",
   "none": "Nada elegido: el equipo sigue la rutina habitual de la federación.",
   "opensIn": {"one": "La próxima concentración abre dentro de {n} día. Elige entonces en qué trabajar.", "other": "La próxima concentración abre dentro de {n} días. Elige entonces en qué trabajar."},

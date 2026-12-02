@@ -1874,6 +1874,8 @@
     "f_setpieceDesc": "Mêlée et touche plus fortes, un peu moins en attaque.",
     "f_attack": "Attaque",
     "f_attackDesc": "Plus tranchant en attaque, un peu moins en défense.",
+    "f_defence": "Défense",
+    "f_defenceDesc": "Plus solide en défense, un peu moins en attaque.",
     "set": "Choisi pour cette fenêtre. Modifiable jusqu'au test.",
     "none": "Rien de choisi : l'équipe suit la routine habituelle de la fédération.",
     "opensIn": {"one": "Le prochain rassemblement ouvre dans {n} jour. Choisissez son axe à ce moment-là.", "other": "Le prochain rassemblement ouvre dans {n} jours. Choisissez son axe à ce moment-là."},

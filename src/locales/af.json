@@ -1832,6 +1832,8 @@
   "f_setpieceDesc": "Sterker skrum en lynstaan, effens minder in die aanval.",
   "f_attack": "Aanval",
   "f_attackDesc": "Skerper in die aanval, effens minder in die verdediging.",
+  "f_defence": "Verdediging",
+  "f_defenceDesc": "Stewiger in die verdediging, effens minder in die aanval.",
   "set": "Gekies vir hierdie venster. Jy kan dit enige tyd voor die toets verander.",
   "none": "Niks gekies nie: die span volg die unie se gewone roetine.",
   "opensIn": {"one": "Die volgende kamp open oor {n} dag. Kies dan waarop gefokus word.", "other": "Die volgende kamp open oor {n} dae. Kies dan waarop gefokus word."},

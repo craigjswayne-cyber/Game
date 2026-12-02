@@ -1058,7 +1058,7 @@ function migrateManagerAndNation(s: GameState): void {
   // 9.10's sent-home list: absent before it existed, and a damaged one is just dropped
   if (s.natSent != null && !Array.isArray(s.natSent)) delete s.natSent
   // the camp's focus (1.9.14): a malformed one is no focus, never a crash
-  if (s.natCamp != null && (typeof s.natCamp !== 'object' || !['fitness', 'setpiece', 'attack'].includes(s.natCamp.focus) ||
+  if (s.natCamp != null && (typeof s.natCamp !== 'object' || !['fitness', 'setpiece', 'attack', 'defence'].includes(s.natCamp.focus) ||
     ![s.natCamp.season, s.natCamp.start, s.natCamp.end].every(n => typeof n === 'number' && Number.isFinite(n)) || typeof s.natCamp.nat !== 'string')) delete s.natCamp
   // the Test game plan (1.9.14): a dial that is not a number reads as the
   // middle, a captain who is not a player is no captain

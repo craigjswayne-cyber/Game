@@ -1866,6 +1866,8 @@
   "f_setpieceDesc": "Mischia e touche più forti, un po' meno in attacco.",
   "f_attack": "Attacco",
   "f_attackDesc": "Più incisivi in attacco, un po' meno in difesa.",
+  "f_defence": "Difesa",
+  "f_defenceDesc": "Più solidi in difesa, un po' meno in attacco.",
   "set": "Scelto per questa finestra. Si può cambiare fino al test.",
   "none": "Nessuna scelta: la squadra segue la solita routine della federazione.",
   "opensIn": {"one": "Il prossimo raduno apre tra {n} giorno. Scegli allora su cosa lavorare.", "other": "Il prossimo raduno apre tra {n} giorni. Scegli allora su cosa lavorare."},
