@@ -125,20 +125,20 @@ First release.
 **en-GB, Play and App Store** (470)
 New from your feedback on Discord: ask the board for a bigger wage budget in the Boardroom, and a promoted club now gets one nearer its new division. Wage room on screen now matches the rule that decides a signing, and you are warned before an academy promotion takes you over. Lower-league sides are no longer out-coached before kick-off. A defence focus for national camps. Thirteen more South African players. A closed women's league now tells you so when you win it.
 
-**fr-FR, Play and App Store** (487)
-Nouveau, d'après vos retours sur Discord : demandez au conseil un budget salarial plus important, et un club promu en reçoit un plus proche de sa nouvelle division. La marge salariale affichée suit enfin la règle qui décide d'un recrutement, avec un avertissement avant qu'une promotion du centre de formation ne vous fasse dépasser. Les clubs des divisions inférieures ne sont plus dominés sur le coaching. Un axe défense pour les stages nationaux. Treize joueurs sud-africains de plus.
+**fr-FR, Play and App Store** (486)
+Nouveau, d'après vos retours sur Discord : demandez au conseil un budget salarial plus important, et un club promu en reçoit un plus proche de sa nouvelle division. La marge salariale affichée suit enfin la règle qui décide d'un recrutement, avec un avertissement avant qu'une promotion du centre de formation ne vous fasse dépasser. En divisions inférieures, l'adversaire n'est plus mieux entraîné d'office. Un axe défense pour les rassemblements. Treize joueurs sud-africains de plus.
 
 **es-ES, Play and App Store** (476)
-Nuevo, con vuestros comentarios en Discord: pide a la junta más presupuesto salarial, y un club ascendido recibe uno más cercano al de su nueva división. El margen salarial en pantalla coincide ya con la regla que decide un fichaje, con un aviso antes de que subir a un canterano te deje por encima. Los clubes de divisiones inferiores ya no salen en desventaja por los entrenadores. Un enfoque de defensa para las concentraciones nacionales. Trece jugadores sudafricanos más.
+Nuevo, con vuestros comentarios en Discord: pide a la junta más presupuesto salarial, y un club ascendido recibe uno más cercano al de su nueva división. El margen salarial en pantalla coincide ya con la regla que decide un fichaje, con un aviso antes de que subir a un canterano te deje por encima. Los clubes de categorías inferiores ya no salen en desventaja por los entrenadores. Un enfoque de defensa para las concentraciones nacionales. Trece jugadores sudafricanos más.
 
-**it-IT, Play and App Store** (465)
-Novità, dai vostri commenti su Discord: chiedi al consiglio più budget ingaggi, e un club promosso ne riceve uno più vicino a quello della nuova divisione. Il margine salariale a schermo ora segue la regola che decide un ingaggio, con un avviso prima che una promozione dall'accademia ti porti oltre il tetto. I club delle serie minori non partono più svantaggiati dagli allenatori. Un focus difesa per i raduni delle nazionali. Altri tredici giocatori sudafricani.
+**it-IT, Play and App Store** (470)
+Novità, dai vostri commenti su Discord: chiedi al consiglio più budget ingaggi, e un club promosso ne riceve uno più vicino a quello della nuova divisione. Il margine salariale a schermo ora segue la regola che decide un ingaggio, con un avviso prima che una promozione dall'Academy ti porti oltre il tetto. I club delle categorie inferiori non partono più svantaggiati dagli allenatori. Un focus difesa per i raduni delle nazionali. Altri tredici giocatori sudafricani.
 
 **ja-JP, Play and App Store** (215)
 Discordの皆さんの声から：取締役会に給与予算の増額を願い出られるように。昇格したクラブには新しいディビジョンに近い予算が与えられる。画面の給与の余裕が、補強の可否を決めるルールと同じ数え方に。アカデミーからの昇格で上限を超える前に警告を表示。下部リーグのクラブがコーチ陣の差で不利になる問題を修正。代表合宿にディフェンスのテーマを追加。南アフリカの選手を13人追加。昇格のない女子リーグで優勝したとき、その旨を伝えるように。
 
-**af, Play and App Store** (449)
-Nuut, uit julle terugvoer op Discord: vra die Raad vir 'n groter salarisbegroting, en 'n klub wat bevorder word, kry een nader aan sy nuwe afdeling. Die beskikbare salaris op die skerm volg nou die reël wat oor 'n ondertekening besluit, met 'n waarskuwing voordat 'n akademiebevordering jou oor die plafon stoot. Laerligaspanne word nie meer deur afrigting benadeel nie. 'n Verdedigingsfokus vir nasionale kampe. Dertien nog Suid-Afrikaanse spelers.
+**af, Play and App Store** (459)
+Nuut, uit julle terugvoer op Discord: vra die Raad vir 'n groter salarisbegroting, en 'n klub wat bevorder word, kry een nader aan sy nuwe afdeling. Die beskikbare salaris op die skerm volg nou die reël wat oor 'n ondertekening besluit, met 'n waarskuwing voordat 'n akademiebevordering jou oor die plafon stoot. Spanne in die laer ligas word nie meer deur afrigting benadeel nie. 'n Verdedigingsfokus vir nasionale kampe. Dertien nog Suid-Afrikaanse spelers.
 
 ### What's new (500 max) - v1.9.18, Play version code 81 (confirm 80 is accepted on the Console first)
 

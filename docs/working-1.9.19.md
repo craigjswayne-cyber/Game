@@ -33,7 +33,7 @@ None is in this project's code and none stops a build. `packaging/ios/scaffold.s
 - A national coach's backroom staff and a between-windows report on his players (a player asked for both). Features, not started.
 - Super Rygbi Cymru as a playable league (a player asked). It is ten clubs in 2026-27, not the eight he listed: his list leaves out RGC and Swansea. The United Rugby Championship he also asked for is already in the game as the United Provinces Championship.
 - The rest of intlaudit's work list: 19 men in seven other named squads, 14 Fijians, 6 Japanese and the women's lists. Libbok (Japan's second division) and de Klerk (the Cheetahs) play for clubs the game does not carry.
-- Translations of the new lines in French, Spanish, Italian, Japanese and Afrikaans were written in the session, not by a native proofreader.
+- The new lines in French, Spanish, Italian, Japanese and Afrikaans were written in the session and then checked term by term against the game's existing text in each language (owner: no proofreader for this round). Four terms were changed to the ones the game already uses: cantera, Academy, the league prize wording, rassemblement.
 
 ## Not run
 The full Gate (about two hours of engine probes and the browser harnesses). Run here: type check, lint, the 89 unit test files, fingerprint, orphancheck, i18nprobe, langparity, handbookprobe, wageroomprobe, boardroomprobe, staffprobe, dataaudit, namedup, intlaudit, squadname, squadshapeprobe, frontrowsquadprobe, and bandcheck in its quick form.
