@@ -1197,6 +1197,9 @@ export interface PendingDeal {
   offerId?: number
   season: number
   week: number
+  /** The length agreed at the table for a bought man, in seasons (1.9.18,
+   *  ai.buyTerm). Absent on a deal agreed before then: he signs for buyTerm. */
+  years?: number
   /** How one of the manager's men took his own sale being agreed (1.9.18,
    *  restless.ts): a move he wanted, or one he had not asked for. */
   felt?: 'wanted' | 'unwanted'
@@ -1246,6 +1249,13 @@ export interface GameState {
   day?: number
   managerName: string
   training: TrainingFocus
+  /** The man the last training report named best on the grass, and the
+   *  absolute week it said so (1.9.18, gossip.ts; read by authority.ts). */
+  trStar?: { id: number; at: number }
+  /** UNIT SESSIONS (1.9.18, season/training.ts sessionFocus): when set, the
+   *  forwards and the backs each work their own focus in place of the one
+   *  squad session above. Absent on every save that has not asked for it. */
+  unitFocus?: { fwd: TrainingFocus; bck: TrainingFocus }
   /** this week's match preparation - a short-term matchday emphasis,
    *  distinct from long-term training (which grows attributes) */
   matchPrep?: MatchPrep

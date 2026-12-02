@@ -224,6 +224,12 @@ export function healRetrains(s: GameState): void {
       : []
   }
   if (s.trainLoad !== undefined && !(['light', 'normal', 'hard'] as unknown[]).includes(s.trainLoad)) s.trainLoad = undefined
+  // unit sessions (1.9.18): two known focuses or nothing
+  {
+    const okFocus = (f: unknown) => (['balanced', 'scrum', 'lineout', 'attack', 'defence', 'fitness', 'kicking'] as unknown[]).includes(f)
+    const u = s.unitFocus as unknown
+    if (u !== undefined && (!u || typeof u !== 'object' || !okFocus((u as { fwd?: unknown }).fwd) || !okFocus((u as { bck?: unknown }).bck))) s.unitFocus = undefined
+  }
   if (s.trainLog !== undefined && (!s.trainLog || typeof s.trainLog !== 'object' || !num(s.trainLog.pts) || !num(s.trainLog.inj)
     || !(['light', 'normal', 'hard'] as unknown[]).includes(s.trainLog.load))) s.trainLog = undefined
 }

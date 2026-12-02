@@ -93,8 +93,44 @@ export default function Training() {
       {tab === 'plan' && <div style={{ padding: '12px 14px 0' }}><PreseasonPlan /></div>}
       {tab === 'camp' && <div style={{ padding: '12px 14px 0' }}><CampFocus /></div>}
       {tab === 'training' && <>
-      <SectionTitle sub={t('training.weeklyFocusSub')}>{t('training.weeklyFocus')}</SectionTitle>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 4, padding: '0 14px' }}>
+      {/* UNIT SESSIONS (1.9.18). A player asked to split the squad into
+          training groups; the owner chose forwards and backs. One button
+          splits the session, and the split is two rows of chips, because two
+          more lists of seven would have doubled a page the scroll audit
+          already watches. */}
+      <SectionTitle sub={t('training.weeklyFocusSub')} right={
+        <button className="btn ghost tiny" data-unit-toggle aria-pressed={!!game.unitFocus}
+          onClick={() => {
+            noteUse('training')
+            // splitting starts both units on what the squad was doing; joining
+            // goes back to the forwards' session, so neither tap changes the
+            // work until the manager chooses to
+            if (game.unitFocus) { game.training = game.unitFocus.fwd; game.unitFocus = undefined }
+            else game.unitFocus = { fwd: game.training, bck: game.training }
+            touch()
+          }}>{t(game.unitFocus ? 'training.unitOff' : 'training.unitOn')}</button>
+      }>{t('training.weeklyFocus')}</SectionTitle>
+      {game.unitFocus && (
+        <div data-unit-sessions>
+          {(['fwd', 'bck'] as const).map(u => (
+            <div key={u}>
+              <div className="fact-label" style={{ padding: '6px 16px 0' }}>{t(u === 'fwd' ? 'training.unitFwd' : 'training.unitBck')}</div>
+              <div className="preset-row" role="radiogroup" aria-label={t(u === 'fwd' ? 'training.unitFwd' : 'training.unitBck')} style={{ padding: '0 16px 4px' }}>
+                {FOCUSES.map(f => (
+                  <button key={f.id} type="button" className={`preset-chip${game.unitFocus![u] === f.id ? ' on' : ''}`} role="radio"
+                    aria-checked={game.unitFocus![u] === f.id} data-unit={u} data-focus={f.id}
+                    onClick={() => { if (game.unitFocus![u] !== f.id) noteUse('training'); game.unitFocus = { ...game.unitFocus!, [u]: f.id }; touch() }}>
+                    {t(f.name)}
+                  </button>
+                ))}
+              </div>
+              <div className="meta muted" style={{ padding: '0 16px' }}>{t(FOCUSES.find(f => f.id === game.unitFocus![u])!.desc)}</div>
+            </div>
+          ))}
+          <div className="meta muted" data-unit-rule style={{ padding: '8px 16px 0' }}>{t('training.unitRule')}</div>
+        </div>
+      )}
+      {!game.unitFocus && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 4, padding: '0 14px' }}>
         {FOCUSES.map(f => (
           <button key={f.id} className={`club-pick${game.training === f.id ? ' sel' : ''}`} style={{ margin: 0 }}
             onClick={() => { if (game.training !== f.id) noteUse('training'); game.training = f.id; touch() }}>
@@ -103,7 +139,7 @@ export default function Training() {
             <span className="muted" style={{ maxWidth: '52%', textAlign: 'right', fontSize: '0.6875rem' }}>{t(f.desc)}</span>
           </button>
         ))}
-      </div>
+      </div>}
       {/* THE LOAD (1.9.10, retrain.ts): the trade the focus never had */}
       <SectionTitle sub={t('training.loadSub')}>{t('training.loadTitle')}</SectionTitle>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 4, padding: '0 14px' }}>

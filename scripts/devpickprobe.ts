@@ -18,7 +18,7 @@
 //   a plan held by a man who has left is cleared on the next change.
 import { newGame } from '../src/game/newgame'
 import { activePlan, planCap } from '../src/game/season'
-import { FOCUS_MAX_AGE, FOCUS_SLOTS, focusBlock, focusIds, planBlock, planIds, setFocus, setPlan } from '../src/game/development'
+import { FOCUS_MAX_AGE, FOCUS_SLOTS, focusBlock, focusIds, focusSlots, planBlock, planIds, setFocus, setPlan } from '../src/game/development'
 import type { Player } from '../src/game/model'
 import { ok, done } from './lib/probe'
 
@@ -45,7 +45,15 @@ console.log('--- development focus')
   ok(focusIds(g).includes(pick.id), 'and the weekly roll reads him (focusIds, the list season.ts rolls)')
 
   // FIVE PLACES (owner, 1.8.1). The book fills at five and refuses a sixth.
-  ok(FOCUS_SLOTS === 5, `the book has five places (${FOCUS_SLOTS})`)
+  // AND MORE ON A BETTER PADDOCK (1.9.18): one for each level above 2, eight
+  // at most. Pinned at 2 here, where the five is still the whole book.
+  const paddock = (n: number) => { g.clubs[g.userClubId].facilities = { ...(g.clubs[g.userClubId].facilities ?? {}), paddock: n } }
+  paddock(5)
+  ok(focusSlots(g) === 8, `the best Training Paddock runs eight places (${focusSlots(g)})`)
+  paddock(0)
+  ok(focusSlots(g) === 5, `and no club runs fewer than five (${focusSlots(g)})`)
+  paddock(2)
+  ok(FOCUS_SLOTS === 5 && focusSlots(g) === 5, `the book has five places (${focusSlots(g)})`)
   const others = eligible.filter(p => p.id !== pick.id).slice(0, FOCUS_SLOTS)
   const fill = others.slice(0, FOCUS_SLOTS - 1)
   ok(fill.every(p => setFocus(g, p.id, true)), `${fill.length} more fill the ${FOCUS_SLOTS} places`)

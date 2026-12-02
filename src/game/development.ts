@@ -1,4 +1,5 @@
 import type { GameState, Player, TrainingFocus } from './model'
+import { facLevel } from './model'
 import { planCap } from './season/training'
 import { activeRetrains, retrainOf } from './retrain'
 
@@ -38,6 +39,18 @@ export const FOCUS_MAX_AGE = 26
  *  faster, not three who develop faster still. */
 export const FOCUS_SLOTS = 5
 
+/**
+ * THE PLACES GROW WITH THE BUILDING (1.9.18). A player, 2 Dec 2026: "pourquoi
+ * les limiter à 5? ... S'ils doivent être limités ce devrait être en fonction
+ * des installations ou des entraîneurs". Five is what a club runs on a
+ * Training Paddock of level 2 or under, and nobody loses a place they had.
+ * Each level above 2 is one more, so eight on the best paddock in the game.
+ * What a place is worth is unchanged (10% a week plus the assistant's badge).
+ */
+export function focusSlots(state: GameState): number {
+  return FOCUS_SLOTS + Math.max(0, Math.min(3, facLevel(state, 'paddock') - 2))
+}
+
 /** Why a man cannot carry a development focus, as a locale key, or null. */
 export function focusBlock(p: Player): string | null {
   if (p.age > FOCUS_MAX_AGE) return 'training.whyFocusAge'
@@ -60,7 +73,7 @@ const mine = (state: GameState, id: number) => state.players[id]?.clubId === sta
 /** The focus list as it counts: men still at the club, the first FOCUS_SLOTS
  *  (the weekly roll in season.ts reads this list). */
 export function focusIds(state: GameState): number[] {
-  return state.devFocus.filter(id => mine(state, id)).slice(0, FOCUS_SLOTS)
+  return state.devFocus.filter(id => mine(state, id)).slice(0, focusSlots(state))
 }
 
 /** Add or remove a man. Adding into a full book is refused (the screen says
@@ -73,7 +86,7 @@ export function setFocus(state: GameState, id: number, on: boolean): boolean {
     return true
   }
   const p = state.players[id]
-  if (!p || cur.includes(id) || focusBlock(p) || cur.filter(x => !focusBlock(state.players[x])).length >= FOCUS_SLOTS) return false
+  if (!p || cur.includes(id) || focusBlock(p) || cur.filter(x => !focusBlock(state.players[x])).length >= focusSlots(state)) return false
   // an entry that no longer qualifies gives its place up to a man who does
   state.devFocus = [...cur.filter(x => !focusBlock(state.players[x])), id]
   return true

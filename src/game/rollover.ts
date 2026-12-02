@@ -29,6 +29,7 @@ import { settleSponsorBonuses } from './sponsortalks'
 import { agePlayers, announceFarewell } from './rollover/ageing'
 import { challengeCheck, invinciblesCheck, seasonAwards, settleRecords, tryOfTheSeason, worldPlayerOfTheYear } from './rollover/awards'
 import { cupQualifiers, rebuildCompetitions, swapDivisions } from './rollover/competitions'
+import { applyStanding } from './standing'
 import { handleContracts } from './rollover/contracts'
 import { closeSeasonStats, reviewSights } from './rollover/development'
 import { boardReinvests, growGrounds, offerSponsorChoices, resetBudgets, settleBoardMoney, settlePrizeMoney } from './rollover/finance'
@@ -154,6 +155,10 @@ export function rebuildSeason(state: GameState) {
 
   // keep the free-agent pool from growing without bound over long careers
   pruneFreeAgents(state)
+
+  // the manager's club's name moves with the season it has had (standing.ts,
+  // 1.9.18), read off the final table before the divisions swap
+  applyStanding(state)
 
   // Promotion & relegation between each top flight and its second tier
   swapDivisions(state)

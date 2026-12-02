@@ -3,7 +3,7 @@ import { useStore } from '../../store'
 import type { Player, TrainingFocus } from '../../game/model'
 import { planCap, activePlan, activeEntry } from '../../game/season'
 import { isForward } from '../../game/bench'
-import { FOCUS_MAX_AGE, FOCUS_SLOTS, focusBlock, focusIds, planBlock, planIds, setFocus, setPlan, setPlan2 } from '../../game/development'
+import { FOCUS_MAX_AGE, focusBlock, focusIds, focusSlots, planBlock, planIds, setFocus, setPlan, setPlan2 } from '../../game/development'
 import { activeRetrains, retrainOf } from '../../game/retrain'
 import { monthKey } from '../../game/devproject'
 import { scoutPa } from '../../game/scout'
@@ -52,7 +52,7 @@ export default function DevelopmentPanel() {
 
   const focusOn = focusIds(game)
   const planOn = planIds(game)
-  const cap = view === 'focus' ? FOCUS_SLOTS : planCap(game)
+  const cap = view === 'focus' ? focusSlots(game) : planCap(game)
   // places that count: a focused man who no longer qualifies holds nothing
   // a retrain (retrain.ts) holds a plan place for its weeks
   const retraining = activeRetrains(game).length
@@ -81,7 +81,7 @@ export default function DevelopmentPanel() {
     <>
       <div className="tab-bar" style={{ marginTop: 6 }}>
         <button className={view === 'focus' ? 'active' : ''} onClick={() => { setView('focus'); setSaid(null) }}>
-          {t('training.devFocus')} <b>{focusOn.filter(id => !focusBlock(game.players[id])).length}/{FOCUS_SLOTS}</b>
+          {t('training.devFocus')} <b>{focusOn.filter(id => !focusBlock(game.players[id])).length}/{focusSlots(game)}</b>
         </button>
         <button className={view === 'plans' ? 'active' : ''} onClick={() => { setView('plans'); setSaid(null) }}>
           {t('training.personalPlans')} <b>{planOn.length + retraining}/{planCap(game)}</b>
@@ -94,7 +94,7 @@ export default function DevelopmentPanel() {
         <div className="fact-label">{t('training.whoQualifies')}</div>
         <div className="meta" style={{ fontSize: '0.75rem' }}>
           {view === 'focus'
-            ? t('training.focusRule', { age: FOCUS_MAX_AGE, cap: FOCUS_SLOTS })
+            ? t('training.focusRule', { age: FOCUS_MAX_AGE, cap: focusSlots(game) })
             : t('training.planRule', { cap })}
         </div>
       </div>

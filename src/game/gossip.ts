@@ -205,7 +205,21 @@ function trainingReport(state: GameState, rng: Rng) {
   const club = state.clubs[state.userClubId]
   const squad = club.players.map(id => state.players[id]).filter((p): p is Player => !!p && !p.injury && !p.acad)
   if (squad.length < 15) return
-  const star = [...squad].sort((a, b) => b.form - a.form)[0]
+  // THE REPORT AND THE OFFICE HAVE TO AGREE (1.9.18). A player, 2 Dec 2026:
+  // the press room had a man well below his standard and coasting through the
+  // review meetings, and the same week's training report named him best on
+  // the grass. The star is the man in the best form, and the incident
+  // (authority.ts) is one poor match, so a man in form who had a bad Saturday
+  // was both. Nobody the staff have flagged in the last three weeks, and
+  // nobody coming off a poor game, is the pick. No draw moves: the sort never
+  // used one.
+  const nowAbs = absWeek(state.season, state.week)
+  const flagged = new Set((state.incidents ?? [])
+    .filter(i => nowAbs - absWeek(i.season, i.week) <= 3).map(i => i.pid))
+  const praise = squad.filter(p => !flagged.has(p.id) && (p.lastR ?? 6) >= 4.6)
+  const star = [...(praise.length ? praise : squad)].sort((a, b) => b.form - a.form)[0]
+  // remembered for a fortnight, so the office does not flag him straight after (authority.ts)
+  state.trStar = { id: star.id, at: nowAbs }
   const pushing = [...squad]
     .filter(p => !club.tactic.lineup.slice(0, 15).includes(p.id) && p.form >= 6.5)
     .sort((a, b) => b.form - a.form)[0]

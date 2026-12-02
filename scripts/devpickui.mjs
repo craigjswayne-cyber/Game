@@ -39,8 +39,10 @@ page.on('pageerror', e => errors.push(String(e)))
 let fails = 0
 const ok = (c, what) => { console.log(`${c ? '  ok  ' : 'FAIL  '}${what}`); if (!c) fails++ }
 const G = fn => page.evaluate(fn)
-// development focus places: FOCUS_SLOTS in src/game/development.ts (was 3)
-const CAP = 5
+// development focus places: development.focusSlots. Five, plus one for each
+// Training Paddock level above 2 from 1.9.18, so it is read off this club's
+// own paddock once the career is running (it was a flat five, and three before)
+let CAP = 5
 const noSideScroll = async label => {
   const w = await G(() => ({ doc: document.documentElement.scrollWidth, vw: window.innerWidth }))
   ok(w.doc <= w.vw + 1, `${label}: no sideways scroll (${w.doc} in ${w.vw})`)
@@ -71,6 +73,7 @@ try {
     const p = hidden[hidden.length - 1]
     return { id: p.id, name: p.name, eligible: u27.filter(p => p.ca < p.pa).length }
   })
+  CAP = await G(() => { const g = window.rugbyStore.getState().game; return 5 + Math.max(0, Math.min(3, (g.clubs[g.userClubId].facilities?.paddock ?? 0) - 2)) })
   const rows0 = await page.locator('[data-dev-row]').count()
   console.log(`  ${pick.eligible} qualify for focus; ${rows0} rows listed; picking ${pick.name}, outside the old ten`)
   ok(rows0 >= pick.eligible && rows0 > 10, `every qualifying man is listed, not ten (${rows0})`)
