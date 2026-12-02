@@ -222,6 +222,56 @@ if [ -f "$PBX" ]; then
   echo "    iPhone and iPad (TARGETED_DEVICE_FAMILY = 1,2), no Mac or Vision"
 fi
 
+# ---- XCODE'S WARNINGS ABOUT OTHER PEOPLE'S CODE (1.9.19) ----
+#
+# Owner, with a screenshot of Xcode's issue list: "App 29 issues". None of
+# the 29 is in this project's code. They are warnings, not errors: the app
+# builds, uploads and passes review with all of them showing.
+#
+#   24 are "Double-quoted include in framework header". Capacitor's and
+#      Cordova's own headers include each other with quotes. The App target
+#      compiles them because PhaseBilling.m imports <Capacitor/Capacitor.h>,
+#      and Xcode grades them by the App target's setting. The headers are not
+#      ours to rewrite and `cap sync` would put them back, so the check is
+#      switched off for the App target: CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER.
+#   1  is an unused variable in @capacitor/filesystem 8.1.3
+#      (LegacyFilesystemImplementation.swift, `responseType`). Patched below
+#      the same way the AdMob plugin is patched above: one line, same call.
+#   4  are deprecations inside @capacitor-community/admob 8.1.0 (two banner
+#      sizes, two age-treatment properties). NOT patched: the replacements are
+#      new Google Mobile Ads API, nothing here can compile Swift to prove a
+#      rewrite, and a wrong guess breaks the adverts. They go when the plugin
+#      is upgraded, which needs a Mac and a test of every advert.
+#
+# Nothing here could be compiled on Linux. The pbxproj edit and the Swift
+# patch are both checked as text only; the proof is Xcode's issue list after
+# the next `./scaffold.sh`.
+echo "==> quieting Xcode's warnings about Capacitor's own headers"
+node -e '
+  const fs = require("fs")
+  const pbx = "ios/App/App.xcodeproj/project.pbxproj"
+  if (fs.existsSync(pbx)) {
+    let s = fs.readFileSync(pbx, "utf8")
+    if (s.includes("CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER")) {
+      s = s.replace(/CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;/g, "CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = NO;")
+      console.log("    quoted-include check already set: made sure it is NO")
+    } else {
+      const before = s
+      s = s.replace(/(\n([\t ]*)TARGETED_DEVICE_FAMILY = "1,2";)/g, "$1\n$2CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = NO;")
+      console.log(s === before ? "!! no TARGETED_DEVICE_FAMILY line to hang the setting on - set it by hand in Build Settings" : "    quoted-include check off for the App target")
+    }
+    fs.writeFileSync(pbx, s)
+  }
+  const f = "node_modules/@capacitor/filesystem/ios/Sources/FilesystemPlugin/LegacyFilesystemImplementation.swift"
+  if (!fs.existsSync(f)) { console.log("    filesystem plugin not found - nothing to patch"); process.exit(0) }
+  let t = fs.readFileSync(f, "utf8")
+  const was = "        let responseType = call.getString(\"responseType\", \"text\")"
+  const now = "        _ = call.getString(\"responseType\", \"text\") // PHASE: was an unused let (Xcode warning)"
+  if (t.includes(now)) console.log("    filesystem: already patched")
+  else if (t.includes(was)) { fs.writeFileSync(f, t.replace(was, now)); console.log("    filesystem: unused responseType no longer declared") }
+  else console.log("    filesystem: the line is gone upstream - nothing to patch")
+'
+
 # ---- STORE ESSENTIALS THE TEMPLATE LEAVES BLANK (1.8.17) ----
 #
 # Four things every upload needs that `cap add ios` does not provide, each of
