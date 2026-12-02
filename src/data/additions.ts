@@ -1144,12 +1144,68 @@ const M_AUDIT_FIJ_JPN: Record<string, RawPlayer[]> = {
   ],
 }
 
+// ---- 1.9.19: THE SOUTH AFRICAN LIST A PLAYER POSTED (Discord, 28 Nov 2026) ----
+//
+// A player listed fourteen men he could not find. Four were already in the
+// world at Cape Town (Roos, Dixon, Dayimani, Ackermann) and so was Porthen.
+// The other ten are below, each checked against a 2026-27 squad list that also
+// names men already in our data at that club (rule 5), plus the three men of
+// South Africa's named autumn squad (intl2026.ts) the world could not find at
+// a club we carry. Not added: Manie Libbok (Hanazono Kintetsu Liners, Japan's
+// second division) and Faf de Klerk (the Cheetahs), whose clubs are not in the
+// game.
+//
+// Ratings are standing in the league, as everywhere: a 19-year-old with a
+// handful of starts sits in the low 60s whatever is said of his future.
+const DISCORD_1919: Record<string, RawPlayer[]> = {
+  sharks: [
+    // rugby365, 'Sharks name 67-man squad ahead of new URC season' (Sep 2026),
+    // and RugbyPass, 'URC 2026/2027 squads rated: Sharks' for the positions.
+    // Julius: born 11 May 2004, the starting outside centre.
+    { name: 'Jurenzo Julius', pos: 'CE', age: 22, nat: 'RSA', q: 73 },
+    // Siyaya: "just turned 19" (Rugby World preview), full-back, has started at fly-half
+    { name: 'Zekhethelo Siyaya', pos: 'FB', alt: ['FH'], age: 19, nat: 'RSA', q: 65 },
+    // Bester: a wing who covers centre. Sources give his birth year as 2003 and 2004.
+    { name: 'Litelihle Bester', pos: 'WG', alt: ['CE'], age: 22, nat: 'RSA', q: 66 },
+    // Mnebelele: 20, signed from the Bulls, Junior Springbok captain 2026
+    { name: 'Esethu Mnebelele', pos: 'HK', age: 20, nat: 'RSA', q: 66 },
+    // Ethan Bester: AGE ESTIMATED
+    { name: 'Ethan Bester', pos: 'HK', age: 22, nat: 'RSA', q: 64 },
+    // In South Africa's 28 Oct 2026 squad with 8 caps; in the same Sharks list.
+    { name: 'Edwill van der Merwe', pos: 'WG', age: 30, nat: 'RSA', q: 78, intl: true },
+  ],
+  lions: [
+    // rugby365, 'New-look Lions ready for URC as 60-man squad is confirmed'
+    // (Sep 2026). Adams: 19, a centre (Rugby World's one to watch). Felix: the
+    // Junior Springboks' full-back, has worn 10 for them. Mpeku started on the
+    // wing against Leinster in round one: AGE ESTIMATED.
+    { name: 'Ethan Adams', pos: 'CE', age: 19, nat: 'RSA', q: 63 },
+    { name: 'Alzeadon Felix', pos: 'FB', alt: ['FH'], age: 20, nat: 'RSA', q: 60 },
+    { name: 'Kelly Mpeku', pos: 'WG', alt: ['CE'], age: 23, nat: 'RSA', q: 68 },
+  ],
+  stormers: [
+    // rugby365, 'Bok stars headline Stormers' 56-man squad' (Sep 2026), by
+    // position. All three are in South Africa's named autumn squad, uncapped.
+    // Ahmed: 20, fly-half who covers centre. Norton: 20, lock who covers the
+    // back row. Muller: 19, a centre, the youngest Stormer to debut.
+    { name: 'Yaqeen Ahmed', pos: 'FH', alt: ['CE'], age: 20, nat: 'RSA', q: 68 },
+    { name: 'Riley Norton', pos: 'LK', alt: ['FL'], age: 20, nat: 'RSA', q: 65 },
+    { name: 'Markus Muller', pos: 'CE', age: 19, nat: 'RSA', q: 63 },
+  ],
+  nevers: [
+    // RugbyPass's Nevers team sheets (he started on the wing at Oyonnax and
+    // Beziers, and his player page lists Brive v Nevers, 15 May 2026) and the
+    // club's squad list as Wikipedia carries it. Born 7 Feb 2002.
+    { name: 'Ebenezer Tshimanga', pos: 'WG', alt: ['CE'], age: 24, nat: 'RSA', q: 66 },
+  ],
+}
+
 /** The two tables as one: a club's earlier additions first, then its 2026-27
  *  ones. Keyed tables cannot repeat a key, which is why the window is its own
  *  table rather than a second `leinster:` inside the first. */
 export const EXTRA_PLAYERS: Record<string, RawPlayer[]> = (() => {
   const out: Record<string, RawPlayer[]> = {}
-  for (const table of [EARLIER, WINDOW_2627, ROUND3, INTL_1916, W_AUDIT_ITA_JPN_RSA_FRA, W_AUDIT_WAL_CAN_USA_IRE, M_AUDIT_FIJ_JPN]) {
+  for (const table of [EARLIER, WINDOW_2627, ROUND3, INTL_1916, W_AUDIT_ITA_JPN_RSA_FRA, W_AUDIT_WAL_CAN_USA_IRE, M_AUDIT_FIJ_JPN, DISCORD_1919]) {
     for (const [club, rows] of Object.entries(table)) out[club] = [...(out[club] ?? []), ...rows]
   }
   return out
