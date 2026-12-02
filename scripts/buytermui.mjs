@@ -1,4 +1,4 @@
-// Probe: the length of a bought man's deal, on the terms sheet (1.9.19).
+// Probe: the length of a bought man's deal, on the terms sheet (1.9.18).
 //
 // A player, 2 Dec 2026: "Concernant les contrats des joueurs achetés, pas de
 // possibilité de choisir le nombre d'années (comme pour les joueurs libres ou

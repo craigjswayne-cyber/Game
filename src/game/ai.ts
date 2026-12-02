@@ -410,7 +410,7 @@ export function personalTermsDemand(state: GameState, p: Player): number {
 }
 
 /**
- * HOW LONG A BOUGHT MAN SIGNS FOR (1.9.19). A player, 2 Dec 2026: "Concernant
+ * HOW LONG A BOUGHT MAN SIGNS FOR (1.9.18). A player, 2 Dec 2026: "Concernant
  * les contrats des joueurs achetés, pas de possibilité de choisir le nombre
  * d'années (comme pour les joueurs libres ou prolongations)". Every bought man
  * signed the length transfer.ts gave him: three seasons under thirty, two from

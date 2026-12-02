@@ -1,4 +1,4 @@
-// HOW LONG A BOUGHT MAN SIGNS FOR (1.9.19). A player: no way to choose the
+// HOW LONG A BOUGHT MAN SIGNS FOR (1.9.18). A player: no way to choose the
 // number of years for a bought man, as there is for free agents and renewals.
 import { describe, expect, it } from 'vitest'
 import { newGame } from '../src/game/newgame'

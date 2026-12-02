@@ -40,7 +40,7 @@ export const FOCUS_MAX_AGE = 26
 export const FOCUS_SLOTS = 5
 
 /**
- * THE PLACES GROW WITH THE BUILDING (1.9.19). A player, 2 Dec 2026: "pourquoi
+ * THE PLACES GROW WITH THE BUILDING (1.9.18). A player, 2 Dec 2026: "pourquoi
  * les limiter à 5? ... S'ils doivent être limités ce devrait être en fonction
  * des installations ou des entraîneurs". Five is what a club runs on a
  * Training Paddock of level 2 or under, and nobody loses a place they had.

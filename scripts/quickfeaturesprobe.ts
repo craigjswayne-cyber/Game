@@ -35,9 +35,9 @@ console.log('mentoring:\n')
   // Northampton's real Centre of Excellence opens at level 3+, so pin both
   // sides of the gate explicitly rather than assuming the club data
   g.clubs[g.userClubId].facilities = { ...(g.clubs[g.userClubId].facilities ?? {}), academy: 2 }
-  g.staff.academyCoach = 0 // the coach's badge is a place of its own from 1.9.19
+  g.staff.academyCoach = 0 // the coach's badge is a place of its own from 1.9.18
   ok(mentorCap(g) === 4, `cap is four as standard (got ${mentorCap(g)})`)
-  // THE BUILDING AND THE MAN WHO RUNS IT (1.9.19, a player: limits "en fonction
+  // THE BUILDING AND THE MAN WHO RUNS IT (1.9.18, a player: limits "en fonction
   // des installations ou des entraîneurs"). Level 5 is a second place and a
   // top-badge academy coach a third: seven at most.
   g.clubs[g.userClubId].facilities = { ...(g.clubs[g.userClubId].facilities ?? {}), academy: 5 }

@@ -77,3 +77,27 @@ The first Gate on main after the merge failed in every job. Two causes, both fro
 - `scripts/restsquadprobe.mjs` was in no suite list, so the orphan check stopped every engine shard in its first minute. It is in the BROWSER list now. `tacticsimpactprobe` and `moodimpactprobe` are measurements of 11 to 16 minutes and are in SLOW (the weekly soak), where they would otherwise have run in the engine shards against a 15 minute timeout.
 - The scroll audit: with the rest of the squad listed, the team sheet was 4.31 screenfuls deep in landscape against a limit of three. The list is now shut until asked for, behind a button with a count on the Replacements heading (a heading of its own still measured 3.07), and the choice is kept on the device. Shut, the page measures 2.97.
 - Not from this version: `natonlyui` timed out in browser shard 2 on the scheduled run of 30 Nov, before the merge.
+
+## A second player's report (2 Dec 2026)
+A second player's written report (French, 2 Dec). 1.9.18 had been merged the evening before and not built, so the owner kept it all in this version: "It should all be under 1.9.18 as that hasnt been uploaded yet". Built on the branch named v1.9.19 before that was said; the branch name is the only place the other number survives.
+
+### Fixed (three anomalies)
+- A lad here on loan could ask, in the press room, to be sent out on loan. A young loanee keeps his academy mark; `media.ts` now passes him over.
+- The office flagged a man as well below his standard the week the training report named him best on the grass. The report (`gossip.ts`) picks on form and the incident (`authority.ts`) on one poor match. The report now passes over anyone flagged in the last three weeks or coming off a poor game, and one bad match from a man with form of 7 or more raises no incident.
+- A man away with his country complained he was left out and the promise to play him broken (`memory.ts`, the old grudge): "has not played this week" was the whole test. Away, injured, banned or out on loan, it waits.
+
+### Built
+- **The length of a bought man's deal** (`ai.buyTerm`, `ai.buyTermsDemand`, the terms sheet). One, two or three seasons, as for free agents and renewals. His own choice is unchanged (three under thirty, two from thirty) and costs what it did; each season away from it costs 6%. A deal agreed with the window shut keeps its length (`PendingDeal.years`). `tests/buyterm.test.ts`, `scripts/buytermui.mjs`.
+- **A club's name moves with its results** (`standing.ts`, called in the rollover before the divisions swap). The manager's club only. Finish against the place its reputation predicts (+1 to +3, -1 to -2), a league title (+3 top flight, +1 second tier), the Continental Cup +3, the Shield +2, another cup +1; +6 at most and -3 at worst in a season, between 30 and 95. Perpignan, expected thirteenth, champions: 68 to 74. One board story says so. `tests/standing.test.ts`.
+  - Not done for the other 112 clubs: budgets, intakes and the buying rules all read reputation, and a world where winners grow every summer has not been measured.
+- **Places that grow with the building** (a player: limits "en fonction des installations ou des entraîneurs"). Nobody loses a place they had.
+  - Development focus: five, plus one for each Training Paddock level above 2 (eight at most). `development.focusSlots`.
+  - Personal plans: as before (two, the assistant's badge, the coaching route), plus one for each paddock level above 3. `planCap`.
+  - Mentoring: four, plus one at Centre of Excellence level 3, another at level 5, and one for an academy coach on the top badge (seven at most). `mentorCap`.
+  - The rule lines on the Development panel and Handbook answer 29 say so in all six languages. `devpickprobe`, `planprobe` and `quickfeaturesprobe` pin the building and check both ends.
+
+- **Unit sessions** (owner: "Lets go with A"). The squad session can be split so the forwards and the backs each work their own weekly focus (`season/training.ts sessionFocus`, `GameState.unitFocus`). Off, nothing moves: the same focus and the same single draw a man. On, each man's session is his unit's; the specialist coach, the paddock and the load count as before, a man on a personal plan follows his plan, and while the pre-season plan is doing its work the whole squad is on the plan's session. On the Training screen it is one button and two rows of chips. `tests/unitsessions.test.ts`, `scripts/unitsessionsui.mjs`.
+
+### Not in this version
+- A second, lighter session in the week and free-form groups (the rest of the player's last point). The owner chose unit sessions from three shapes offered; these two were the others.
+- Sponsor deal years and the wording of contract lengths (open since 1.9.18).

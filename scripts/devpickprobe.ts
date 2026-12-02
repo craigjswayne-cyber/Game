@@ -45,7 +45,7 @@ console.log('--- development focus')
   ok(focusIds(g).includes(pick.id), 'and the weekly roll reads him (focusIds, the list season.ts rolls)')
 
   // FIVE PLACES (owner, 1.8.1). The book fills at five and refuses a sixth.
-  // AND MORE ON A BETTER PADDOCK (1.9.19): one for each level above 2, eight
+  // AND MORE ON A BETTER PADDOCK (1.9.18): one for each level above 2, eight
   // at most. Pinned at 2 here, where the five is still the whole book.
   const paddock = (n: number) => { g.clubs[g.userClubId].facilities = { ...(g.clubs[g.userClubId].facilities ?? {}), paddock: n } }
   paddock(5)

@@ -52,7 +52,7 @@ const rate = (p: Player, seed: number, weeks = 4000) => {
 // ---- the cap is the assistant's badge (and the manager's route, 18B) -------
 {
   g.mgrOrigin = 'player'
-  // the paddock is a place of its own from 1.9.19 (one for each level above
+  // the paddock is a place of its own from 1.9.18 (one for each level above
   // 3): pinned at 3 here so the badge and the route are what is counted
   const fac = (n: number) => { g.clubs[g.userClubId].facilities = { ...(g.clubs[g.userClubId].facilities ?? {}), paddock: n } }
   g.staff.assistant = 0

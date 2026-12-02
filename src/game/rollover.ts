@@ -157,7 +157,7 @@ export function rebuildSeason(state: GameState) {
   pruneFreeAgents(state)
 
   // the manager's club's name moves with the season it has had (standing.ts,
-  // 1.9.19), read off the final table before the divisions swap
+  // 1.9.18), read off the final table before the divisions swap
   applyStanding(state)
 
   // Promotion & relegation between each top flight and its second tier

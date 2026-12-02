@@ -705,7 +705,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         <div className="card" style={{ ...acc('var(--gold)') }}>
           <h3 style={{ fontSize: '1rem' }}>{t('player.personalTerms', { fee: fmtMoney(termsFee) })}</h3>
           <div className="meta" style={{ margin: '4px 0' }}>{t('player.campOpensAt')}<b>{fmtWage(buyTermsDemand(game, p, buyYears ?? buyTerm(p)))}{t('common.perWeek')}</b>{t('player.campOpensRest')}</div>
-          {/* THE LENGTH OF THE DEAL (1.9.19). A player: no way to choose the
+          {/* THE LENGTH OF THE DEAL (1.9.18). A player: no way to choose the
               years for a bought man, as there is for a free agent or a
               renewal. The same three buttons, with what each length costs. */}
           <div className="fa-talks">

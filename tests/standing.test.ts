@@ -1,4 +1,4 @@
-// A CLUB'S NAME MOVES WITH ITS RESULTS (1.9.19). A player: Perpignan,
+// A CLUB'S NAME MOVES WITH ITS RESULTS (1.9.18). A player: Perpignan,
 // favourites for the drop, won the league and nobody would sign for them any
 // more readily than before.
 import { describe, expect, it } from 'vitest'

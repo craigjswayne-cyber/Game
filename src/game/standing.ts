@@ -1,4 +1,4 @@
-// ---- A CLUB'S NAME MOVES WITH ITS RESULTS (1.9.19) ----
+// ---- A CLUB'S NAME MOVES WITH ITS RESULTS (1.9.18) ----
 //
 // A player, 2 Dec 2026: "Concernant l'attractivité des clubs, je ne sais pas
 // quels en sont les paramètres mais surtout, évoluent-ils? Par exemple, je joue

@@ -69,7 +69,7 @@ export const REPORT_EVERY = 8
  * the club on to the next lot.
  */
 export function mentorCap(state: GameState): number {
-  // 1.9.19, a player: "Il devrait pouvoir y avoir autant de tutorats que de
+  // 1.9.18, a player: "Il devrait pouvoir y avoir autant de tutorats que de
   // joueurs seniors ... en fonction des installations ou des entraîneurs".
   // Not one a senior, but the building and the man who runs it now both
   // count: a second place at level 5, and one for an academy coach with the

@@ -40,7 +40,7 @@ let fails = 0
 const ok = (c, what) => { console.log(`${c ? '  ok  ' : 'FAIL  '}${what}`); if (!c) fails++ }
 const G = fn => page.evaluate(fn)
 // development focus places: development.focusSlots. Five, plus one for each
-// Training Paddock level above 2 from 1.9.19, so it is read off this club's
+// Training Paddock level above 2 from 1.9.18, so it is read off this club's
 // own paddock once the career is running (it was a flat five, and three before)
 let CAP = 5
 const noSideScroll = async label => {
