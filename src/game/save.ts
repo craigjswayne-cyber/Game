@@ -643,6 +643,7 @@ function migrateCollections(s: GameState): void {
     mrc: ['Major Rugby Competition', 'MRC'],
     mrcc: ['MRC Cup', 'MRC Cup'],
     natl1: ['English National One', 'National 1'],
+    cymru: ['Welsh Super Division', 'Welsh Super'],
     cc: ['Continental Cup', 'Continental Cup'],
     chc: ['Continental Shield', 'Continental Shield'],
     wc: ['World Championship', 'Worlds'],

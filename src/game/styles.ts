@@ -406,7 +406,7 @@ export const LEAGUE_LEAN: Record<string, Lean> = {
   top14: FRENCH, prod2: FRENCH, e1: FRENCH, e2: FRENCH,
   prem: ENGLISH, champ: ENGLISH, natl1: ENGLISH, pwr: ENGLISH,
   srp: SOUTHERN, pac: SOUTHERN,
-  urc: CELTIC, celt: CELTIC,
+  urc: CELTIC, celt: CELTIC, cymru: CELTIC,
   jl1: { atk: { width: 2, offload: 1.6, direct: 0.6, kick: 0.7 }, def: { blitz: 2.2, choke: 0.6 } },
   mrc: { atk: { direct: 1.8, width: 1.5, kick: 0.7 }, def: { man: 1.8, pendulum: 0.8 } },
 }

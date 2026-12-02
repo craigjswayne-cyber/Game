@@ -114,6 +114,9 @@ export const LEAGUE_TIER: Record<string, number> = {
   // Championship win weighs
   'w:champ': 2, 'w:e2': 2,
   natl1: 3,
+  // the Welsh Super Division (1.9.20): National One's money and loan gravity.
+  // It has nowhere to go up to: NO_ROAD_UP below keeps the dreams honest.
+  cymru: 3,
   // THE WOMEN'S TOP FLIGHTS ARE TOP FLIGHTS (1.9.4 audit). They were missing,
   // so leagueTier read every women's league as a second division: a club with
   // a big ground or two titles in the Premier was a 'fallen' giant to its own
@@ -124,6 +127,11 @@ export const LEAGUE_TIER: Record<string, number> = {
   'w:pwr': 1, 'w:pac': 1, 'w:e1': 1, 'w:celt': 1,
 }
 export const leagueTier = (leagueId?: string | null): number => LEAGUE_TIER[leagueId ?? ''] ?? 2
+
+/** Leagues below the top tier with no promotion out of them. The regions sit
+ *  above the Welsh Super Division and nobody is promoted into them, so a club
+ *  there is never offered a climb it cannot make (dream.ts). */
+export const NO_ROAD_UP = ['cymru']
 
 /** Who went through: the side with more points, or for a tie level after
  *  extra time, the side the try count or the kicks sent through (1.8.16). */

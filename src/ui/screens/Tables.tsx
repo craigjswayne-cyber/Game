@@ -11,7 +11,7 @@ import { rowNavTr } from '../rowNav'
 export default function Tables({ initial }: { initial?: string }) {
   const game = useStore(s => s.game)!
   const go = useStore(s => s.go)
-  const comps = ['prem', 'champ', 'natl1', 'top14', 'prod2', 'urc', 'srp', 'jl1', 'mrc', 'cc', 'chc'].filter(id => game.comps[id])
+  const comps = ['prem', 'champ', 'natl1', 'top14', 'prod2', 'urc', 'cymru', 'srp', 'jl1', 'mrc', 'cc', 'chc'].filter(id => game.comps[id])
   const userLeague = game.clubs[game.userClubId].leagueId
   const [compId, setCompId] = useState(initial ?? userLeague)
   const comp = game.comps[compId]

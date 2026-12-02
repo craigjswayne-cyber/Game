@@ -27,7 +27,7 @@
 // come through unchanged.
 import { newGame, LEAGUE_DEFS, W_OPENING_MONEY, openingBudget } from '../src/game/newgame'
 import { processWeekAndAdvance } from '../src/game/season'
-import { SEASON_WEEKS } from '../src/game/model'
+import { SEASON_WEEKS, leagueTier } from '../src/game/model'
 import type { GameState } from '../src/game/model'
 
 let fails = 0
@@ -42,7 +42,13 @@ const m = (n: number) => '£' + Math.round(n).toLocaleString('en-GB')
 function world(g: 'm' | 'w'): GameState {
   return newGame(LEAGUE_DEFS(g)[0].clubs[0].id, 'Parity', 99, undefined, 'coach', g)
 }
-const budgets = (g: GameState) => Object.values(g.clubs).map(c => c.budget)
+// LIKE FOR LIKE (1.9.19). The men's world has a third tier and the women's has
+// none: National One, and now the ten clubs of the Welsh Super Division, whose
+// arrival took the men's median from 1.0m to 0.9m and this probe from 117% to
+// 132% without a pound of anybody's opening money changing. The rule is about
+// the money a career opens on, so it is read where both worlds have clubs:
+// the top flights and the second divisions.
+const budgets = (g: GameState) => Object.values(g.clubs).filter(c => leagueTier(c.leagueId) <= 2).map(c => c.budget)
 
 // ---- the multiplier reaches the women's world and only the women's world ----
 {

@@ -253,6 +253,31 @@ has ever played in the league, is in `scripts/ipprobe.mjs`. As with Cardiff,
 "<City> RFC" can also be a real amateur club in the US; the risk is low and
 noted here rather than designed around.
 
+## Super Rygbi Cymru (cymru.ts) - added 1.9.20
+
+Ten clubs, the same ten for all three seasons of the real competition. The
+competition is the **Welsh Super Division** (short: Welsh Super).
+
+| Current | Proposed | Ground | Proposed ground |
+|---|---|---|---|
+| Aberavon RFC | keep | Talbot Athletic Ground | Talbot Athletic Field |
+| Bridgend Ravens | Bridgend RFC | Brewery Field | Brewery Fields |
+| Cardiff RFC | **Cardiff Athletic RFC** (short: Cardiff Ath) | Cardiff Arms Park | Cardiff Arms Field (the region's) |
+| Carmarthen Quins | Carmarthen RFC | Carmarthen Park | keep |
+| Ebbw Vale RFC | keep | Eugene Cross Park | Eugene Cross Field |
+| Llandovery RFC | keep | Church Bank | keep |
+| Newport RFC | **Newport Ambers RFC** (short: Ambers) | Newport Stadium | Spytty Park |
+| Pontypool RFC | keep | Pontypool Park | keep |
+| RGC 1404 | North Wales RFC (short: N Wales) | Parc Eirias | Eirias Field |
+| Swansea RFC | **Swansea Whites RFC** (short: Whites) | St Helen's | St Helena's (the region's) |
+
+**The three in bold are the Welsh collision this file flagged as an open
+question, now a real one**: the game named the regions Cardiff RFC, Newport
+RFC and Swansea RFC, and those are these clubs' real names. Each takes a
+flavour name, as London Caledonians did. They were chosen in the session, not
+by the owner. Grounds, capacities and colours are from general knowledge and
+have not been checked against a source.
+
 ## Competitions (v1.0.3)
 
 The league picker still carried the real competition marks after the club pass,

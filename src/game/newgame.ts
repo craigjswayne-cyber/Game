@@ -18,6 +18,7 @@ import { PROD2 } from '../data/leagues/prod2'
 import { JL1 } from '../data/leagues/jl1'
 import { MRC } from '../data/leagues/mrc'
 import { NATL1 } from '../data/leagues/natl1'
+import { CYMRU } from '../data/leagues/cymru'
 import { W_PWR } from '../data/leagues/w_pwr'
 import { W_PAC } from '../data/leagues/w_pac'
 import { W_E1 } from '../data/leagues/w_e1'
@@ -217,6 +218,9 @@ const M_LEAGUE_DEFS: () => LeagueDef[] = () => [
   { id: 'prod2', name: 'French Elite 2', short: 'Elite 2', double: true, playoffTeams: 6, clubs: PROD2 },
   { id: 'jl1', name: 'Japan Division One', short: 'Japan D1', double: true, playoffTeams: 4, clubs: JL1 },
   { id: 'natl1', name: 'English National One', short: 'National 1', double: true, playoffTeams: 0, clubs: NATL1 },
+  // the Welsh ten under the regions (1.9.20, data/leagues/cymru.ts): home and
+  // away, eighteen rounds, then the top four
+  { id: 'cymru', name: 'Welsh Super Division', short: 'Welsh Super', double: true, playoffTeams: 4, clubs: CYMRU },
   // LAST, so the leagues before it build exactly as they did (owner, 1.7.3:
   // "add USA MLR - call it Major Rugby Competition"). Six clubs, home and
   // away, the top four into semi-finals and a final, as the real league ran

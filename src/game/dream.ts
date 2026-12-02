@@ -27,7 +27,7 @@
  *      number: no bonus for chasing it, no penalty for ignoring it. It is a
  *      lens on the save, so it cannot move the fingerprint or the balance.
  */
-import { LEAGUE_TIER } from './model'
+import { LEAGUE_TIER, NO_ROAD_UP } from './model'
 import type { GameState } from './model'
 import { t, tIn, type Vars } from './i18n'
 import { W, genderOf, genderOfId, isWomensId, type Gender } from './gender'
@@ -172,7 +172,7 @@ export const DREAMS: DreamDef[] = [
     // only a club that is not already there can dream of getting there
     // Offered in the women's world from 1.9.20, when its second tiers were
     // given a way up (RELEGATES and LEAGUE_TIER, model/competition.ts).
-    applies: ctx => (LEAGUE_TIER[ctx.leagueId] ?? 1) > 1,
+    applies: ctx => (LEAGUE_TIER[ctx.leagueId] ?? 1) > 1 && !NO_ROAD_UP.includes(ctx.leagueId),
     progress: (state, clubId) => {
       const seasons = topFlightSeasons(state, clubId)
       const club = state.clubs[dreamClub(state, clubId)]
@@ -337,8 +337,8 @@ export const DREAMS: DreamDef[] = [
     retired: true,
     titleK: 'arc.dream.bottom', titleLowerK: 'arc.dream.bottomLower',
     titleVars: ctx => ({ club: ctx.clubName }),
-    // a club with somewhere to climb from; the women's leagues are ringfenced
-    applies: ctx => (LEAGUE_TIER[ctx.leagueId] ?? 1) > 1,
+    // a club with somewhere to climb from
+    applies: ctx => (LEAGUE_TIER[ctx.leagueId] ?? 1) > 1 && !NO_ROAD_UP.includes(ctx.leagueId),
     progress: (state, clubId) => {
       const club = dreamClub(state, clubId)
       const rows = (state.arc?.conduct ?? []).filter(r => r.c === club)

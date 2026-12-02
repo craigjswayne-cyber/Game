@@ -24,6 +24,17 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // REBASELINED for 1.9.20 (2 Dec 2026), for the WORLD, not the engine: the
+  // Welsh Super Division (data/leagues/cymru.ts) puts ten clubs and their
+  // players into the men's world, so every id after them moves and the
+  // fixture list re-deals. All six are different matches. The engine changes
+  // in 1.9.20 (a national side's assistants, the form book, prize money, the
+  // women's promotion) do not touch a men's Premier Division fixture: this
+  // probe passed on the 1.9.19 six with all of them in, before the league.
+  // The six before this were:
+  //   northampton 36-19 harlequins, sale 16-12 gloucester, newcastle 36-19 saracens,
+  //   bristol 57-10 leicester, exeter 19-68 bath, sale 12-29 northampton
+  //
   // REBASELINED for 1.9.19 (2 Dec 2026), for squad DATA, not the engine:
   // thirteen real South Africans added from a player's list (additions.ts,
   // DISCORD_1919: six at Durban, three at Johannesburg, three at Cape Town,
@@ -743,12 +754,12 @@ export const EXPECTED: string[] = [
   // bandcheck, eight worlds, 8,136 league games: points 49.8, tries 6.51,
   // home 53.8%, draws 1.8%, blowouts 9.0%, every band holds.
   // Four of six moved; sale-bristol and harlequins-leicester held.
-  'northampton 36-19 harlequins',
-  'sale 16-12 gloucester',
-  'newcastle 36-19 saracens',
-  'bristol 57-10 leicester',
-  'exeter 19-68 bath',
-  'sale 12-29 northampton',
+  'northampton 16-13 saracens',
+  'newcastle 13-21 bath',
+  'leicester 32-26 bristol',
+  'harlequins 28-31 gloucester',
+  'sale 37-36 exeter',
+  'newcastle 17-43 northampton',
 ]
 // REBASELINED for 1.8.2 depth (claude/182-depth), FIVE of six moved, and
 // WITHOUT a new draw on the shared stream: the match still takes the one draw
