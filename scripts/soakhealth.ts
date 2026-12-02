@@ -243,7 +243,7 @@ for (let season = 0; season < Number(process.env.SOAK_SEASONS ?? 20); season++) 
       if (n.subject.includes('Loan watch')) loanWatch++
       if (n.subject.includes('armband')) armbands++
       if (n.subject.includes('Dream debut') || n.subject.includes('grandkids')) debutNews++
-      if (n.subject.includes('LIONS:')) lionsNews++
+      if ((n.subject.includes('B&I TOUR:') || n.subject.includes('LIONS:'))) lionsNews++
       if (n.subject.includes('Lions come home')) lionsHomecomings++
       if (n.subject.includes('World champion') && n.subject.includes('building')) wcChampBeats++
       if (n.subject.includes('are watching you')) taps++
