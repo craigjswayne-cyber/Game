@@ -708,7 +708,8 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           {/* THE LENGTH OF THE DEAL (1.9.19). A player: no way to choose the
               years for a bought man, as there is for a free agent or a
               renewal. The same three buttons, with what each length costs. */}
-          <div className="fact-label">{t('player.faLength')}</div>
+          <div className="fa-talks">
+          <div className="fact-label" style={{ marginTop: 8 }}>{t('player.faLength')}</div>
           <div className="pp-opts" role="radiogroup" aria-label={t('player.faLength')}>
             {FREE_TERMS.map(y => (
               <button key={y} type="button" className={`pp-opt${(buyYears ?? buyTerm(p)) === y ? ' sel' : ''}`} role="radio" aria-checked={(buyYears ?? buyTerm(p)) === y} data-buy-term={y}
@@ -716,6 +717,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                 <b>{t('player.faYears', { n: y })}</b><small>{t('player.faAsks', { wage: fmtWage(buyTermsDemand(game, p, y)) })}</small>
               </button>
             ))}
+          </div>
           </div>
           {/* a rival that agreed the same fee (rivalbids.ts): who, and what they offer */}
           {(() => {
@@ -725,7 +727,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0' }}>
             <span className="fact-label" style={{ width: 84 }}>{t('player.wagePerWeek')}</span>
             <button className="btn ghost stepper" onClick={() => { setWage(wageDown(wage)) }}>−</button>
-            <b style={{ minWidth: 76, textAlign: 'center' }}>{fmtWage(wage)}</b>
+            <b data-buy-wage style={{ minWidth: 76, textAlign: 'center' }}>{fmtWage(wage)}</b>
             <button className="btn ghost stepper" onClick={() => { setWage(wage + wageStep(wage)) }}>+</button>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0' }}>

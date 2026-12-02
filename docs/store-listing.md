@@ -120,7 +120,27 @@ First release.
 ```
 *(236 - and the French version is under `Nouveautés` in the French listing below)*
 
-### What's new (500 max) - v1.9.18, Play version code 81 (confirm 80 is accepted on the Console first)
+### What's new (500 max) - v1.9.19, Play version code 81 (1.9.18 was never built; confirm 80 is accepted on the Console first)
+
+**en-GB, Play and App Store** (461)
+New from your feedback: your club's reputation now grows with results, so winning brings bigger names within reach. Choose the contract length when you buy a player. Better facilities and coaches give more development and mentoring places. The rest of your squad sits under the 23 on the team sheet: tap to swap. Moods matter more: unhappy players ask to leave and it spreads to their friends. Fixed: contracts showed a year early, and three press room mix-ups.
+
+**fr-FR, Play and App Store** (474)
+Nouveau, d'après vos retours : la réputation du club évolue avec les résultats, et gagner met de plus grands noms à portée. Choisissez la durée du contrat à l'achat d'un joueur. De meilleures installations et entraîneurs donnent plus de places de suivi et de tutorat. Le reste de l'effectif s'affiche sous les 23 : touchez pour échanger. Le moral compte davantage : un joueur malheureux demande à partir. Corrigé : années de contrat et trois incohérences en salle de presse.
+
+**es-ES, Play and App Store** (473)
+Nuevo, con vuestros comentarios: la reputación de tu club crece con los resultados, y ganar acerca nombres más grandes. Elige la duración del contrato al comprar un jugador. Mejores instalaciones y entrenadores dan más plazas de desarrollo y mentoría. El resto de la plantilla aparece bajo los 23: toca para cambiar. El ánimo pesa más: un jugador descontento pide salir, y se contagia a sus amigos. Corregido: los años de contrato y tres incoherencias en la sala de prensa.
+
+**it-IT, Play and App Store** (464)
+Novità, dai vostri commenti: la reputazione del tuo club cresce con i risultati, e vincere avvicina nomi più grandi. Scegli la durata del contratto quando compri un giocatore. Strutture e allenatori migliori danno più posti di sviluppo e tutoraggio. Il resto della rosa compare sotto i 23: tocca per il cambio. L'umore conta di più: un giocatore scontento chiede di andare via, e contagia gli amici. Corretto: gli anni di contratto e tre incoerenze in sala stampa.
+
+**ja-JP, Play and App Store** (182)
+皆さんの声から：クラブの評判が成績に応じて変化し、勝てば格上の選手も獲得圏内に。選手を買うときに契約年数を選べるように。施設とコーチが良いほど、育成フォーカスとメンター枠が増える。メンバー表の23人の下に残りの選手を表示、タップで入れ替え。選手の気分がより重要に：不満な選手は移籍を志願し、親しい選手にも広がる。修正：契約満了年の表示と、プレスルームの3つの矛盾。
+
+**af, Play and App Store** (455)
+Nuut, uit julle terugvoer: jou klub se reputasie groei nou met uitslae, en wen bring groter name binne bereik. Kies die kontraklengte wanneer jy 'n speler koop. Beter fasiliteite en afrigters gee meer ontwikkelings- en mentorplekke. Die res van jou groep staan onder die 23 op die spanblad: tik om te ruil. Gemoed tel meer: 'n ongelukkige speler vra om te gaan, en dit steek sy vriende aan. Reggestel: kontrakjare en drie teenstrydighede in die perskamer.
+
+### What's new (500 max) - v1.9.18, never built (superseded by 1.9.19), was to be Play version code 81 (confirm 80 is accepted on the Console first)
 
 **en-GB, Play and App Store** (402)
 New from your feedback: the rest of your squad now sits under the 23 on the team sheet, in position order. Tap a name, then a shirt, to swap. A tired XV now tells you why and what to do. Moods matter more: players sold against their wishes sulk until they go, players left unhappy for weeks ask to leave, and their mood spreads to their friends. Fixed: contracts showed the year before they really end.
