@@ -10,10 +10,10 @@ vi.stubGlobal('localStorage', {
 })
 
 describe('store review ask', () => {
-  it('first asks after eight competitive matches', () => {
-    expect(REVIEW_AFTER).toBe(8)
-    expect(reviewDue(7, { n: 0, at: 0 })).toBe(false)
-    expect(reviewDue(8, { n: 0, at: 0 })).toBe(true)
+  it('first asks after three competitive matches', () => {
+    expect(REVIEW_AFTER).toBe(3)
+    expect(reviewDue(2, { n: 0, at: 0 })).toBe(false)
+    expect(reviewDue(3, { n: 0, at: 0 })).toBe(true)
   })
   it('asks again 30 matches later, then 60 after that, then never', () => {
     expect(reviewDue(37, { n: 1, at: 8 })).toBe(false)
@@ -34,8 +34,8 @@ describe('store review ask', () => {
     for (let m = 0; m <= 400; m++) {
       if (reviewDue(m, readReview())) { markReviewAsked(m); asked.push(m) }
     }
-    expect(asked).toEqual([8, 38, 98])
-    expect(JSON.parse(store.get(REVIEW_KEY)!)).toEqual({ n: 3, at: 98 })
+    expect(asked).toEqual([3, 33, 93])
+    expect(JSON.parse(store.get(REVIEW_KEY)!)).toEqual({ n: 3, at: 93 })
   })
   it('a 1.9.3 player asked at eight and already far past it is asked once now, then after the last gap, then never', () => {
     store.clear()
