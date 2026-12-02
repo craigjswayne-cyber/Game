@@ -702,6 +702,7 @@
     "colDiff": "+/-",
     "playoffLine": "Top {n} : places de phases finales",
     "relegationLine": "Dernier : relégation",
+    "closedNote": "Personne ne monte ni ne descend de ce championnat. Le titre est la récompense.",
     "punditsPredicted": "Les pronostics vous voyaient finir {place}",
     "formPlayers_f": "Joueuses en forme"
   },
@@ -6226,6 +6227,8 @@
     "seasonBegins": "La présaison est terminée. Le conseil a fixé votre budget transferts à {budget}.",
     "upAndDownSubj": "Qui monte, qui descend",
     "upAndDown": "{rows_l}. Les calendriers de la saison prochaine sont redessinés autour d'eux.",
+    "closedChampionsSubj": "Championnes, et toujours là",
+    "closedChampions": "{club} est champion. Il n'y a pas de montée depuis ce championnat : chez les féminines, chaque championnat est fermé, et un club accède à l'élite par licence, pas en gagnant la division du dessous. Le titre, la prime et un meilleur rapport de force avec le conseil : voilà ce que valait la saison. Les mêmes clubs repartent la saison prochaine.",
     "barKept": "{kept} remporte le barrage {hi}-{lo} et conserve sa place en Premier Division. {stay} reste en bas",
     "barSurvivedSubj": "MAINTENU : {short} remporte le barrage",
     "barSurvived": "{line_k}. Maintenu, et sur votre propre terrain. Premiers mots du président après le match : « Plus jamais. »",

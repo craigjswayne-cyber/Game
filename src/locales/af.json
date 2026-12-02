@@ -678,6 +678,7 @@
   "colDiff": "+/-",
   "playoffLine": "Top {n}: uitspeelplekke",
   "relegationLine": "Onderste: degradering",
+  "closedNote": "Niemand gaan op of af uit hierdie liga nie. Die titel is die prys.",
   "punditsPredicted": "Kenners het jou getip om {place} te eindig"
  },
  "tactics": {
@@ -6057,6 +6058,8 @@
   "seasonBegins": "Voorseisoen is verby. Die Raad het jou oordragbegroting op {budget} vasgestel.",
   "upAndDownSubj": "Wie gaan op, wie gaan af",
   "upAndDown": "{rows_l}. Volgende seisoen se wedstrydprogramme word rondom hulle herteken.",
+  "closedChampionsSubj": "Kampioene, en ons bly hier",
+  "closedChampions": "{club} is kampioene. Daar is geen bevordering uit hierdie liga nie: elke liga in die vrouespel is gesluit, en 'n klub kom deur 'n lisensie in die topvlak, nie deur die afdeling daaronder te wen nie. Die titel, die prysgeld en 'n sterker hand by die Raad is wat die seisoen werd was. Dieselfde klubs begin volgende seisoen weer.",
   "barKept": "{kept} wen die degradasie-uitspeelwedstryd {hi}-{lo} en behou hul plek in die Premier-afdeling. {stay} bly onder",
   "barSurvivedSubj": "OORLEEF: {short} wen die uitspeelwedstryd",
   "barSurvived": "{line_k}. Oorleef, en dit op jou eie grond. Die voorsitter se eerste woorde daarna: \"Nooit weer nie.\"",

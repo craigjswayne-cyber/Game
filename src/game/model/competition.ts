@@ -86,6 +86,15 @@ export function finalVenue(state: GameState, compId: string): FinalVenue | null 
 // relegates to National One and the French Elite 14 swaps with Elite 2.
 export const RELEGATES = ['prem', 'champ', 'top14']
 
+/** Second tiers nobody goes up from: the women's game is closed at every
+ *  level (docs/womens-challenges.md, and the Handbook's promotion answer has
+ *  always said so). One list, read by the table's note and by the rollover's
+ *  story for a manager who wins one (1.9.19, a player who won the English
+ *  Women's Championship and was back in it: "Is promotion available in the
+ *  game or?"). The ids are gender.ts's W prefix written out, because this
+ *  file is below it. */
+export const CLOSED_SECOND = ['w:champ', 'w:e2']
+
 /** The pyramid by tier: 1 the top flights, 2 the second divisions, 3 National
  *  League One. Loan gravity reads it - how far down a move is decides who
  *  would actually make it. */

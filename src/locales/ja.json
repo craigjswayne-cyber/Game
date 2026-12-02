@@ -668,6 +668,7 @@
   "colDiff": "+/-",
   "playoffLine": "上位{n}：プレーオフ圏",
   "relegationLine": "最下位：降格",
+  "closedNote": "このリーグに昇格も降格もない。タイトルそのものが褒賞だ。",
   "punditsPredicted": "解説陣の予想は{place}"
  },
  "tactics": {
@@ -5860,6 +5861,8 @@
   "seasonBegins": "プレシーズンは終わった。取締役会は移籍予算を{budget}に設定した。",
   "upAndDownSubj": "昇格したのは、降格したのは",
   "upAndDown": "{rows_l}。来シーズンの日程表は、これに合わせて組み直される。",
+  "closedChampionsSubj": "優勝、そして同じ場所へ",
+  "closedChampions": "{club}が優勝した。このリーグからの昇格はない。女子ラグビーではどのリーグも閉じていて、トップリーグに入る道は下部リーグの優勝ではなくライセンスだ。タイトルと賞金、そして取締役会に対する発言力。それがこのシーズンの値打ちだった。来シーズンも同じクラブで始まる。",
   "barKept": "{kept}が入替戦を{hi}-{lo}で制し、プレミアディビジョン残留。{stay}は昇格ならず",
   "barSurvivedSubj": "残留：{short}が入替戦を制す",
   "barSurvived": "{line_k}。残留、しかもホームで決めた。試合後の会長の第一声は「二度とごめんだ」。",

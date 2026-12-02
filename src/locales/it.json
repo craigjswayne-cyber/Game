@@ -697,6 +697,7 @@
   "colDiff": "+/-",
   "playoffLine": "Prime {n}: zona playoff",
   "relegationLine": "In fondo: retrocessione",
+  "closedNote": "Nessuno sale o scende da questo campionato. Il titolo è il premio.",
   "punditsPredicted": "Gli esperti ti davano al {place} posto",
   "formPlayers_f": "Giocatrici in forma"
  },
@@ -6181,6 +6182,8 @@
   "seasonBegins": "La preparazione è finita. Il consiglio ha fissato il tuo budget mercato a {budget}.",
   "upAndDownSubj": "Chi sale, chi scende",
   "upAndDown": "{rows_l}. I calendari della prossima stagione vengono rifatti di conseguenza.",
+  "closedChampionsSubj": "Campionesse, e si resta qui",
+  "closedChampions": "{club} è campione. Da questo campionato non c'è promozione: nel rugby femminile ogni campionato è chiuso, e un club arriva nella massima serie per licenza, non vincendo la divisione di sotto. Il titolo, il premio in denaro e più peso con il consiglio: ecco quanto valeva la stagione. Gli stessi club ripartono la prossima stagione.",
   "barKept": "{kept} vince lo spareggio salvezza {hi}-{lo} e conserva il posto in Premier Division. {stay} resta giù",
   "barSurvivedSubj": "SALVEZZA: {short} vince lo spareggio",
   "barSurvived": "{line_k}. Salvi, e sul proprio campo. Le prime parole del presidente dopo la partita: «Mai più.»",

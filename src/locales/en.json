@@ -680,6 +680,7 @@
   "colDiff": "+/-",
   "playoffLine": "Top {n}: play-off places",
   "relegationLine": "Bottom: relegation",
+  "closedNote": "Nobody goes up or down from this league. The title is the prize.",
   "punditsPredicted": "Pundits tipped you to finish {place}"
  },
  "tactics": {
@@ -6044,6 +6045,8 @@
   "seasonBegins": "Pre-season is done. The board has set your transfer budget at {budget}.",
   "upAndDownSubj": "Who's up, who's down",
   "upAndDown": "{rows_l}. Next season's fixture lists get redrawn around them.",
+  "closedChampionsSubj": "Champions, and staying put",
+  "closedChampions": "{club} are champions. There is no promotion from this league: every league in the women's game is closed, and a club reaches the top flight by licence, not by winning the division below. The title, the prize money and a stronger hand with the board are what the season was worth. The same clubs start again next season.",
   "barKept": "{kept} win the relegation play-off {hi}-{lo} and keep their Premier Division place. {stay} stay down",
   "barSurvivedSubj": "SURVIVED: {short} win the play-off",
   "barSurvived": "{line_k}. Survival, and on your own ground. The chairman's first words afterwards: \"Never again.\"",

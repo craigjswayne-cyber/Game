@@ -701,6 +701,7 @@
   "colDiff": "+/-",
   "playoffLine": "Top {n}: puestos de playoff",
   "relegationLine": "Abajo: descenso",
+  "closedNote": "Nadie sube ni baja de esta liga. El título es el premio.",
   "punditsPredicted": "Los analistas te veían {place}",
   "formPlayers_f": "Jugadoras en forma"
  },
@@ -6144,6 +6145,8 @@
   "seasonBegins": "La pretemporada ha terminado. La junta ha fijado tu presupuesto de fichajes en {budget}.",
   "upAndDownSubj": "Quién sube, quién baja",
   "upAndDown": "{rows_l}. Los calendarios de la próxima temporada se redibujan en consecuencia.",
+  "closedChampionsSubj": "Campeonas, y sin moverse",
+  "closedChampions": "{club} es campeón. No hay ascenso desde esta liga: en el rugby femenino cada liga es cerrada, y un club llega a la máxima categoría por licencia, no por ganar la división de abajo. El título, el premio económico y más peso ante la junta es lo que valió la temporada. Los mismos clubes empiezan de nuevo la próxima temporada.",
   "barKept": "{kept} gana el playoff por la permanencia {hi}-{lo} y conserva su plaza en la Premier Division. {stay} se queda abajo",
   "barSurvivedSubj": "SALVADOS: {short} gana el playoff",
   "barSurvived": "{line_k}. Salvados, y en vuestro propio campo. Las primeras palabras del presidente después: «Nunca más».",

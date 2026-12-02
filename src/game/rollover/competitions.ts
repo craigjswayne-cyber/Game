@@ -3,7 +3,7 @@
 import { ensureAcademyLeague } from '../academy'
 import { genderOf } from '../gender'
 import { tIn, type Vars } from '../i18n'
-import { RELEGATES, tieWinner, worldCupSeasonFor, type GameState } from '../model'
+import { CLOSED_SECOND, RELEGATES, tieWinner, worldCupSeasonFor, type GameState } from '../model'
 import { LEAGUE_DEFS } from '../newgame'
 import type { Rng } from '../rng'
 import { buildChampionsCup, buildInternationals, buildLeague, buildMrcCup, buildWomensContinentalCup, buildWomensInternationals, schedulePreseason, sortTable } from '../schedule'
@@ -132,6 +132,24 @@ export function swapDivisions(state: GameState) {
           lo: bar ? Math.min(bar.homeScore, bar.awayScore) : 0,
         }
       })(),
+    })
+  }
+  // CHAMPIONS OF A LEAGUE NOBODY GOES UP FROM (1.9.19). The player who won the
+  // English Women's Championship found himself back in it with no word said,
+  // and asked whether promotion was in the game. It is not, in the women's
+  // world, by design, and the only place that said so was a Handbook answer.
+  // The manager who wins one is told on the day, once, in the board's voice.
+  for (const id of CLOSED_SECOND) {
+    const comp = state.comps[id]
+    if (!comp || state.unemployed) continue
+    const champ = comp.champion ?? sortTable(comp.table)[0]?.teamId
+    if (!champ || champ !== state.userClubId || !state.clubs[champ]) continue
+    const v = { club: state.clubs[champ].name }
+    state.news.push({
+      id: state.nextId++, week: state.week, season: state.season, type: 'board', read: false,
+      subject: tIn('en', 'news.closedChampionsSubj', v),
+      body: tIn('en', 'news.closedChampions', v),
+      k: 'news.closedChampions', v,
     })
   }
   if (swaps.length) {
