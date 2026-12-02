@@ -9,7 +9,8 @@
 // asks, the ask moves the budget and is heard once a season; an academy man's
 // page says what promoting him does to the wage budget before the button is
 // pressed; the Finances headroom is the rule's figure and says why it is not
-// the payroll's; a closed women's league says so under its table.
+// the payroll's; the women's top flight shows its relegation line (1.9.20:
+// 1.9.19 said the league was closed, and the owner then opened it).
 //
 // Run: npm run build && node scripts/wageaskui.mjs
 import { chromium } from 'playwright-core'
@@ -82,14 +83,13 @@ try {
     ok(/Wage headroom\s*\n?\s*[+−]£?0/.test(fin) || /Wage headroom[\s\S]{0,12}0/.test(fin), `${width}: and reads nil with the ceiling set at the bill, academy wages and all`)
     await page.close()
 
-    // ---- a closed league says so ----
-    const w = await career(width, 'w:lichfield', 'w')
+    // ---- the women's top flight has a trapdoor (1.9.20) ----
+    const w = await career(width, 'w:sale', 'w')
     const league = await w.evaluate(() => { const S = window.rugbyStore.getState(); const l = S.game.clubs[S.game.userClubId]?.leagueId; S.go('tables'); return l })
-    ok(league === 'w:champ', `${width}: a women's Championship career (${league})`)
-    await w.waitForSelector('[data-closed-note]', { timeout: 8000 })
-    ok(/Nobody goes up or down/i.test(await w.locator('[data-closed-note]').first().innerText()), `${width}: the table says nobody goes up or down`)
+    ok(league === 'w:pwr', `${width}: a women's Premier Division career (${league})`)
+    await w.waitForSelector('text=Bottom: relegation', { timeout: 8000 })
+    ok(await w.locator('[data-closed-note]').count() === 0, `${width}: the table shows the relegation line and no closed-league note`)
     ok(await over(w) <= 0, `${width}: the tables are no wider than the screen`)
-    if (width === 412) { await w.locator('[data-closed-note]').first().scrollIntoViewIfNeeded(); await w.screenshot({ path: '/tmp/wageaskui-closed.png' }) }
     await w.close()
   }
 } catch (e) {

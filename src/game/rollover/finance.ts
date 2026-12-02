@@ -10,7 +10,7 @@ import { offersFor, SLOTS } from '../commercial'
 import { tIn } from '../i18n'
 import { autoSelect, repairSheet } from '../matchEngine'
 import { OFFICE_OUTLET, roundMoney } from '../media'
-import { demandCeiling, FACILITY_INFO, facilityCost, fmtMoney, GROUND_TIERS, groundLevel, isMyClub, logDecision, MAX_FACILITY, MAX_FOLLOWING, SEASON_WEEKS, type Club, type FacilityId, type GameState } from '../model'
+import { demandCeiling, FACILITY_INFO, facilityCost, fmtMoney, GROUND_TIERS, groundLevel, isMyClub, leagueTier, logDecision, MAX_FACILITY, MAX_FOLLOWING, SEASON_WEEKS, type Club, type FacilityId, type GameState } from '../model'
 import { clamp, type Rng } from '../rng'
 import { sortTable } from '../schedule'
 import { ordinal } from './format'
@@ -77,6 +77,39 @@ export function boardReinvests(state: GameState) {
   logDecision(state, 'dec.boardReinvested', { amount: fmtMoney(spend) }, true)
 }
 
+/**
+ * PRIZE MONEY BY DIVISION (1.9.20, owner: "Scale it").
+ *
+ * It was the same in every league: 120k a place from the bottom and 1.5m for
+ * the title. Winning National One paid 3.18m into a division whose median
+ * club holds 66k, which is how a player came to be "sat on 8.9 mil" there
+ * with nowhere to spend it.
+ *
+ * What a mid-table club receives is NOT changed, in any league, and that is
+ * the constraint the shape is built round: an AI board budgets its wages on a
+ * mid-table share of the prize money (aiecon.ts PRIZE_PER_PLACE), and the
+ * lower leagues were tuned to pay their way on it (1.8.3). So below the top
+ * flight the money per place is smaller and the difference is paid to every
+ * club as a flat share: the pot is the same size, the spread from top to
+ * bottom is narrower, and the average club's cheque is the pound it was. Only
+ * the title bonus is new money taken out.
+ *
+ *            a place   flat share (14 clubs)   the title   champions of 14
+ *   tier 1    120k           none                1.5m          3.18m
+ *   tier 2     90k           225k                600k          2.09m
+ *   tier 3     60k           450k                250k          1.54m
+ */
+const PRIZE: Record<number, { place: number; title: number }> = {
+  1: { place: 120_000, title: 1_500_000 },
+  2: { place: 90_000, title: 600_000 },
+  3: { place: 60_000, title: 250_000 },
+}
+export function leaguePrize(leagueId: string, size: number, idx: number, champion: boolean): number {
+  const p = PRIZE[leagueTier(leagueId)] ?? PRIZE[2]
+  const flat = Math.round(((size + 1) / 2) * (PRIZE[1].place - p.place))
+  return Math.max(0, size - idx) * p.place + flat + (champion ? p.title : 0)
+}
+
 /** Prize money from the final tables, before they are wiped. Returns where
  *  every club finished, as a 0 (top) to 1 (bottom) share of its league. */
 export function settlePrizeMoney(state: GameState): Map<string, number> {
@@ -88,7 +121,7 @@ export function settlePrizeMoney(state: GameState): Map<string, number> {
       const club = state.clubs[teamId]
       if (!club) return
       if (order.length > 1) finishFrac.set(teamId, idx / (order.length - 1))
-      const prize = Math.max(0, (order.length - idx)) * 120_000 + (comp.champion === teamId ? 1_500_000 : 0)
+      const prize = leaguePrize(comp.id, order.length, idx, comp.champion === teamId)
       club.balance += prize
       if (teamId === state.userClubId) book(state, 'prize', prize)
     })

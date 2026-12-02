@@ -170,8 +170,8 @@ export const DREAMS: DreamDef[] = [
     titleK: 'dream.topflight', titleLowerK: 'dream.topflightLower',
     titleVars: ctx => ({ club: ctx.clubName }),
     // only a club that is not already there can dream of getting there
-    // Not offered in the women's world: its leagues are ringfenced (RELEGATES,
-    // model.ts), so a club below the top flight has no road up to dream of.
+    // Offered in the women's world from 1.9.20, when its second tiers were
+    // given a way up (RELEGATES and LEAGUE_TIER, model/competition.ts).
     applies: ctx => (LEAGUE_TIER[ctx.leagueId] ?? 1) > 1,
     progress: (state, clubId) => {
       const seasons = topFlightSeasons(state, clubId)
