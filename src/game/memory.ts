@@ -308,6 +308,12 @@ export function memoryWeek(state: GameState): void {
     const since = now - abs(e)
     if (!p || p.clubId !== user.id || since > 20) { if (since > 20 || !p) markPaid(e, 'grudge'); continue }
     // it comes back when he is left out again, six weeks or more after
+    // LEFT OUT, NOT AWAY (1.9.18). A player, 2 Dec 2026: a man away with his
+    // country complained he was out of the group and the promise to play him
+    // had not been kept. "Has not played this week" was the whole test, so
+    // an international window, an injury, a ban or a loan read as being
+    // dropped. He waits until he is here and fit and still not picked.
+    if (p.natSquad || p.injury || p.bans > 0 || p.onLoan) continue
     if (since < 6 || (p.lastWk ?? 0) >= state.week - 1 || !canTell(state)) continue
     markPaid(e, 'grudge')
     p.morale = clamp(p.morale - 0.5, 1, 10)

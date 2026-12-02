@@ -933,7 +933,11 @@ export function generatePress(state: GameState, rng: Rng) {
   }
 
   // an academy prospect wants a loan
-  const restless = squad.filter(p => p.acad && p.age <= 21 && p.pa >= 74 &&
+  // NOT A LAD WHO IS HERE ON ONE (1.9.18). A player, 2 Dec 2026: "un joueur
+  // demande à pouvoir partir en prêt alors que c'est déjà un joueur prêté par
+  // un autre club". A young loanee keeps his academy mark, so he passed every
+  // test here and asked the club borrowing him to lend him out.
+  const restless = squad.filter(p => p.acad && !p.loanFrom && p.age <= 21 && p.pa >= 74 &&
     p.stats.apps <= 3 && !p.injury && !p.onLoan && !committed.has(p.id) &&
     !askedRecently(state, p.id, 'loan') && state.week >= 8 && state.week <= 34)
   if (restless.length && rng() < 0.3) {
