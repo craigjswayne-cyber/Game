@@ -34,6 +34,7 @@ export function kickoffTank(c0: number): number {
 }
 import { applyCamp, applyNatPlan, applyTourStaff, natCaptain } from '../natcamp'
 import { clubCoaching } from './coaching'
+import { natCoachFactor } from '../natstaff'
 import { type SideCtx, aggPenRisk, fieldLineup, freshMods, personnelKey } from './side'
 
 /** WHAT THE SKY DOES TO THE UNITS (conditions.ts), one place for kick-off and
@@ -408,10 +409,13 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
   if (side.teamId !== state.userClubId || state.unemployed) {
     // flat within a league, scaled by the division (coaching.ts, 1.9.19)
     const coach = clubCoaching(state, side.teamId)
-    side.units.attack *= 1 + coach
-    side.units.defence *= 1 + coach
-    side.units.scrum *= 1 + coach * 0.9
-    side.units.lineout *= 1 + coach * 0.9
+    // the manager's own national side reads its three assistants (natstaff.ts,
+    // 1.9.20): 1 for every other side, and 1 for his until he changes one
+    const nf = (post: 'fwd' | 'atk' | 'def') => natCoachFactor(state, side.teamId, post)
+    side.units.attack *= 1 + coach * nf('atk')
+    side.units.defence *= 1 + coach * nf('def')
+    side.units.scrum *= 1 + coach * 0.9 * nf('fwd')
+    side.units.lineout *= 1 + coach * 0.9 * nf('fwd')
     side.units.kicking *= 1 + coach * 0.8
     side.goalBonus = (side.goalBonus ?? 0) + coach * 0.22
   }

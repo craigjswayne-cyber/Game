@@ -2060,6 +2060,13 @@ export interface GameState {
   } | null
   /** the squad the last window ended with: who is a recall, who was left out */
   natPrevSquad?: number[]
+  /** season*100+week of the last form book sent to a national coach
+   *  (natform.ts, 1.9.20): one letter a week at most */
+  natFormAt?: number
+  /** the national side's three assistants (natstaff.ts, 1.9.20). Absent until
+   *  a national coach first opens his coaching team: the engine reads a
+   *  missing one as the union's usual standard. */
+  natStaff?: import('../natstaff').NatStaff
   /** A nation whose coach left mid-window: the federation tops its camp up
    *  to the floor for its Tests (QA, 1.9.14). Cleared when the window closes. */
   natOrphan?: string | null

@@ -13,6 +13,7 @@ import { acc } from '../accent'
 import { planOpen, planThisSeason } from '../../game/preseasonplan'
 import { PreseasonPlan } from '../PreseasonPlan'
 import { CampFocus } from '../CampFocus'
+import { NatStaffCard } from '../NatStaff'
 import { campWindow } from '../../game/country'
 import { campFocus } from '../../game/natcamp'
 
@@ -91,7 +92,7 @@ export default function Training() {
         )}
       </div>
       {tab === 'plan' && <div style={{ padding: '12px 14px 0' }}><PreseasonPlan /></div>}
-      {tab === 'camp' && <div style={{ padding: '12px 14px 0' }}><CampFocus /></div>}
+      {tab === 'camp' && <div style={{ padding: '12px 14px 0' }}><CampFocus /><NatStaffCard /></div>}
       {tab === 'training' && <>
       {/* UNIT SESSIONS (1.9.18). A player asked to split the squad into
           training groups; the owner chose forwards and backs. One button

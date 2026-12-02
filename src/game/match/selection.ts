@@ -445,6 +445,8 @@ export function paperOverall(state: GameState, teamId: string, lineup: (number |
   const u = teamUnits(state, lineup).overall
   if (teamId !== state.userClubId || state.unemployed) {
     if (!state.clubs[teamId]) return u
+    // a national side has no club behind its name and is returned above; this
+    // is every other club, at its division's coaching
     return u * (1 + clubCoaching(state, teamId) * 0.93)
   }
   const st = state.staff

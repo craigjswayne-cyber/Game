@@ -1089,6 +1089,16 @@ function migrateManagerAndNation(s: GameState): void {
     if (v != null && (typeof v !== 'object' || !Number.isFinite(v.conf))) delete s.natWin.review
   }
   if (s.natPrevSquad != null && !Array.isArray(s.natPrevSquad)) delete s.natPrevSquad
+  // the national coaching team (1.9.20): a damaged one is dropped, and the
+  // engine reads its absence as the union's usual standard
+  if (s.natStaff != null) {
+    const ns = s.natStaff as { nat?: unknown; posts?: unknown; changed?: unknown }
+    const okPost = (c: unknown) => !!c && typeof c === 'object' && typeof (c as { name?: unknown }).name === 'string' && [1, 2, 3].includes((c as { tier?: unknown }).tier as number)
+    if (typeof ns !== 'object' || typeof ns.nat !== 'string' || !ns.posts || typeof ns.posts !== 'object'
+      || !Object.entries(ns.posts as Record<string, unknown>).every(([k, c]) => ['fwd', 'atk', 'def'].includes(k) && okPost(c))) delete s.natStaff
+    else if (ns.changed != null && typeof ns.changed !== 'object') delete ns.changed
+  }
+  if (s.natFormAt != null && typeof s.natFormAt !== 'number') delete s.natFormAt
   if (s.natTerm != null && (typeof s.natTerm !== 'object' || typeof s.natTerm.nat !== 'string' || !Number.isFinite(s.natTerm.rank) || !Number.isFinite(s.natTerm.since))) delete s.natTerm
   if (s.natUnveil != null && (typeof s.natUnveil !== 'object' || typeof s.natUnveil.nat !== 'string')) delete s.natUnveil
   // Pro challenges (1.9.14): damaged, the challenge is dropped, never a crash

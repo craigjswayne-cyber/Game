@@ -11,6 +11,7 @@ import { clamp, hashString, mulberry32, type Rng } from '../rng'
 import { tIn } from '../i18n'
 import { natStrength } from '../natrank'
 import { openNatWindow, reviewNatWindow } from '../natwin'
+import { natFormReport } from '../natform'
 
 // ------------------------------------------------------------------
 // Internationals
@@ -129,6 +130,12 @@ export function manageInternationals(state: GameState, rng: Rng) {
     // target when camp opens, its review when the window closes (above)
     if (state.natTeam && w.nations.includes(state.natTeam) && state.week === w.start && !assistantWindow(state, w)) openNatWindow(state, w)
     if (state.week === w.start && !(state.natEarly ?? '').split(',').includes(`${state.season}:${w.id}`)) callUps(state, w, rng)
+  }
+  // the form book (1.9.20, natform.ts): a monthly letter to a national coach
+  // on how his players are getting on, in the weeks he does not have them
+  if (state.natTeam) {
+    const nat = state.natTeam
+    natFormReport(state, wins.some(w => w.nations.includes(nat) && state.week >= w.start - 1 && state.week <= w.end + 1))
   }
 }
 
