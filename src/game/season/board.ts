@@ -2,6 +2,8 @@
 // weekly reaction to results and its reading of the table. Split out of
 // season.ts, which re-exports the public parts.
 import { proBlocksMoney } from '../prochallenge'
+import { capBill } from '../cap'
+import { SEASON_WEEKS } from '../model'
 import type { FacilityId, Fixture, GameState } from '../model'
 import { offerResult, offerRun } from '../records'
 import { book } from '../books'
@@ -327,6 +329,58 @@ export function requestFunds(state: GameState): string {
 export function honeymoonEnd(rep: number): number {
   const t = Math.max(0, Math.min(1, (rep - 50) / 38))
   return Math.round(32 - 20 * t)
+}
+
+/**
+ * THE BOARD IS ASKED FOR WAGES, NOT FOR FEES (1.9.19, two player reports).
+ *
+ * "I'm currently sat on 8.9 mil ... there's no option to get a higher budget
+ * from the board as you can only request transfer funds." The wage budget
+ * moved once a year, in the summer, to the bill plus 18% (rollover/finance.ts).
+ * A club with money in the bank and a squad at its ceiling had no door to
+ * knock on, and a manager who went over it by promoting from the academy
+ * could not renew anybody until the next summer.
+ *
+ * It is the club's own money, so the books decide and the board's faith only
+ * opens the door:
+ *   - confidence under 50 and the answer is no;
+ *   - the rise asked for is a quarter of the bill, or whatever takes the club
+ *     back under its ceiling plus 5% of the bill, whichever is more;
+ *   - the board will commit half the balance to a season of it, so the rise
+ *     is cut to what half the balance pays for over SEASON_WEEKS, and a club
+ *     that cannot fund a thousand a week is told the reserves will not carry
+ *     it.
+ * Once a season, yes or no, like the funds request and separate from it. A
+ * refusal over confidence costs two points of it; one over the reserves costs
+ * nothing, because the board is reading the books, not judging the man.
+ * Nothing drawn, and no AI club ever comes through here.
+ */
+export function wageAsk(state: GameState): { rise: number; why: 'ok' | 'confidence' | 'reserves' } {
+  const club = state.clubs[state.userClubId]
+  const bill = capBill(state, club)
+  const short = Math.max(0, bill - club.wageBudget)
+  const want = Math.ceil(Math.max(bill * 0.25, short + bill * 0.05) / 1_000) * 1_000
+  const afford = Math.floor((Math.max(0, club.balance) * 0.5) / SEASON_WEEKS / 1_000) * 1_000
+  if (club.boardConfidence < 50) return { rise: 0, why: 'confidence' }
+  const rise = Math.min(want, afford)
+  return rise >= 1_000 ? { rise, why: 'ok' } : { rise: 0, why: 'reserves' }
+}
+
+export function requestWages(state: GameState): string {
+  const club = state.clubs[state.userClubId]
+  if (!club || state.unemployed) return ''
+  if (proBlocksMoney(state)) return t('reply.proNoFunds') // Pro: Shoestring, Fire Sale
+  if (state.wageAskedSeason === state.season) return t('board.blockWagesSeason')
+  state.wageAskedSeason = state.season
+  const ask = wageAsk(state)
+  if (ask.why === 'ok') {
+    club.wageBudget += ask.rise
+    logDecision(state, 'dec.wagesApproved', { amount: fmtMoney(ask.rise) }, true)
+    return t('finances.boardBacksWages', { amount: fmtMoney(ask.rise) })
+  }
+  if (ask.why === 'confidence') club.boardConfidence = Math.max(0, club.boardConfidence - 2)
+  logDecision(state, 'dec.wagesDeclined', {}, false)
+  return t(ask.why === 'confidence' ? 'finances.boardDeclinesWages' : 'finances.boardNoReserves')
 }
 
 /** board confidence a week at a title favourite for a sheet the manager never claimed */

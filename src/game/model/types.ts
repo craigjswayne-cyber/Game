@@ -1530,6 +1530,9 @@ export interface GameState {
    *  once a season win or lose (engine-owned since v1.1.4; it was an untyped
    *  flag the Finances screen kept on the save) */
   fundsAskedSeason?: number
+  /** season the manager last asked the board for a bigger wage budget: once
+   *  a season, yes or no, and separate from the funds ask (1.9.19) */
+  wageAskedSeason?: number
   /** the manager's total match count (w+d+l) when Full Fitness last applied -
    *  the retreat refuses to book twice without a game played in between
    *  (v1.1.5; replaced the 3-a-season cap) */

@@ -1,5 +1,5 @@
 // Scouting knowledge: attributes of unscouted players show as ranges.
-import { userWageBudget } from './grants'
+import { wageRoom as wageRoomOf } from './cap'
 import { askingPrice } from './transferRules'
 import { playerValue } from './attributes'
 // Knowledge grows by shortlisting, playing against them, and via the
@@ -295,7 +295,7 @@ export function recruitmentMeeting(state: GameState): void {
     if (needs.length >= 3) break
     if (!needs.some(n => n.pos === pos)) needs.push({ pos, whyK: 'news.scoutWhyWeakest' })
   }
-  const wageRoom = userWageBudget(state, club) - club.players.reduce((s, id) => s + (state.players[id]?.wage ?? 0), 0)
+  const wageRoom = wageRoomOf(state, club)
   const picks: { p: Player; need: Need; fee: number }[] = []
   for (const need of needs.slice(0, 3)) {
     const cand = Object.values(state.players)

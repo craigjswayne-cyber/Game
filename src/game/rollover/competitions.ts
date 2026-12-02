@@ -74,6 +74,23 @@ export function swapDivisions(state: GameState) {
     state.clubs[down].rep = Math.max(44, state.clubs[down].rep - 4)
     state.clubs[up].leagueId = topId
     state.clubs[up].rep = Math.min(88, state.clubs[up].rep + 5)
+    // A PROMOTED CLUB BUDGETS FOR THE DIVISION IT IS GOING INTO (1.9.19,
+    // player report: "I've just taken Dings from Nat 1 to the Championship
+    // and there was barely any increase in the wage headroom"). The summer
+    // reset (finance.ts resetBudgets) only ever read the club's own bill, so
+    // a side went up on a third-tier ceiling: the median wage budget is 72k a
+    // week in National One and 119k in the Championship. The board now sets
+    // it at four fifths of the median of the clubs it is joining, if that is
+    // more than it has. Never lowered, nothing drawn, every promoted club.
+    {
+      const peers = topComp.teamIds.filter(id => id !== down && id !== up)
+        .map(id => state.clubs[id]?.wageBudget).filter((n): n is number => typeof n === 'number' && n > 0)
+        .sort((a, b) => a - b)
+      if (peers.length) {
+        const lift = Math.round((peers[Math.floor(peers.length / 2)] * 0.8) / 1_000) * 1_000
+        if (lift > state.clubs[up].wageBudget) state.clubs[up].wageBudget = lift
+      }
+    }
     if (up === state.userClubId) {
       state.celebration = {
         headline: tIn('en', 'cel.promoted', { short: state.clubs[up].short.toUpperCase() }),

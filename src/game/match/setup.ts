@@ -33,6 +33,7 @@ export function kickoffTank(c0: number): number {
   return raw >= TANK_FLOOR ? raw : TANK_FLOOR - (TANK_FLOOR - raw) * TANK_SOFT
 }
 import { applyCamp, applyNatPlan, applyTourStaff, natCaptain } from '../natcamp'
+import { clubCoaching } from './coaching'
 import { type SideCtx, aggPenRisk, fieldLineup, freshMods, personnelKey } from './side'
 
 /** WHAT THE SKY DOES TO THE UNITS (conditions.ts), one place for kick-off and
@@ -405,10 +406,8 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
   // still names it while he is out of work, and it played with neither his
   // staff nor anybody else's, a few per cent weaker than every other side.
   if (side.teamId !== state.userClubId || state.unemployed) {
-    const rep = state.clubs[side.teamId]?.rep ?? 60
-    // 0 at rep 40, 1 at rep 90, so the tilt is gentle and bounded at both ends
-    const tilt = clamp((rep - 40) / 50, 0, 1)
-    const coach = 0.026 + 0.014 * tilt
+    // flat within a league, scaled by the division (coaching.ts, 1.9.19)
+    const coach = clubCoaching(state, side.teamId)
     side.units.attack *= 1 + coach
     side.units.defence *= 1 + coach
     side.units.scrum *= 1 + coach * 0.9

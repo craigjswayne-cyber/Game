@@ -7,9 +7,10 @@ import type { Club, GameState, Player, Pos } from '../model'
 import { XV_SLOTS, chemKey } from '../model'
 import { bigMatchTemper, consistency, effAt } from '../attributes'
 import { nationName } from '../nations'
-import { clamp, mulberry32 } from '../rng'
+import { mulberry32 } from '../rng'
 import { seatsFor, splitFor, type BenchSplit } from '../bench'
 import { frontRowCover } from './referee'
+import { clubCoaching } from './coaching'
 
 /**
  * How many replacements a side may make in a match.
@@ -444,8 +445,7 @@ export function paperOverall(state: GameState, teamId: string, lineup: (number |
   const u = teamUnits(state, lineup).overall
   if (teamId !== state.userClubId || state.unemployed) {
     if (!state.clubs[teamId]) return u
-    const tilt = clamp(((state.clubs[teamId]?.rep ?? 60) - 40) / 50, 0, 1)
-    return u * (1 + (0.026 + 0.014 * tilt) * 0.93)
+    return u * (1 + clubCoaching(state, teamId) * 0.93)
   }
   const st = state.staff
   return st ? u * (1 + ((st.attack ?? 0) + (st.defence ?? 0)) * 0.016 * 0.46) : u

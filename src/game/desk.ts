@@ -49,7 +49,7 @@ import { userFixtureThisWeek, assistantFixtureThisWeek } from './season'
 import { opponentIn, softSpot } from './oppreport'
 import { devPhase } from './devproject'
 import { TL } from './devproject'
-import { userWageBudget } from './grants'
+import { wageRoom } from './cap'
 import { insolvencyRisk } from './insolvency'
 import { rankedComps, type RotIntent } from './seasonplan'
 import { recall } from './memory'
@@ -277,8 +277,8 @@ function devRow(state: GameState): DeskRow | null {
 function moneyRow(state: GameState): DeskRow | null {
   const club = state.clubs[state.userClubId]
   if (!club || state.unemployed) return null
-  const wages = club.players.reduce((s, id) => s + (state.players[id]?.wage ?? 0), 0)
-  const room = userWageBudget(state, club) - wages
+  // counted as the rule counts it (cap.ts wageRoom, 1.9.19)
+  const room = wageRoom(state, club)
   const risk = insolvencyRisk(state, club)
   // THE WAGE LINE IS SAID WHILE THE WINDOW IS OPEN (1.8.5). "Wage budget
   // full" sat on the desk in four weeks of five at a club living at the cap,
