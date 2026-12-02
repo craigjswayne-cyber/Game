@@ -83,7 +83,7 @@ A second player's written report (French, 2 Dec). 1.9.18 had been merged the eve
 
 ### Fixed (three anomalies)
 - A lad here on loan could ask, in the press room, to be sent out on loan. A young loanee keeps his academy mark; `media.ts` now passes him over.
-- The office flagged a man as well below his standard the week the training report named him best on the grass. The report (`gossip.ts`) picks on form and the incident (`authority.ts`) on one poor match. The report now passes over anyone flagged in the last three weeks or coming off a poor game, and one bad match from a man with form of 7 or more raises no incident.
+- The office flagged a man as well below his standard the week the training report named him best on the grass. The report (`gossip.ts`) picks on form and the incident (`authority.ts`) on one poor match. The report now passes over anyone flagged in the last three weeks or coming off a poor game, and the man it named in the last fortnight is not the one flagged (`GameState.trStar`). A first cut made a form of 7 or more excuse a poor match; it cut the incidents in a two-season walk from twelve to three and the pull request's Gate caught it through `bondsprobe` (the rooms that sour over ignored incidents stopped souring).
 - A man away with his country complained he was left out and the promise to play him broken (`memory.ts`, the old grudge): "has not played this week" was the whole test. Away, injured, banned or out on loan, it waits.
 
 ### Built

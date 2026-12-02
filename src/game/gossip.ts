@@ -218,6 +218,8 @@ function trainingReport(state: GameState, rng: Rng) {
     .filter(i => nowAbs - absWeek(i.season, i.week) <= 3).map(i => i.pid))
   const praise = squad.filter(p => !flagged.has(p.id) && (p.lastR ?? 6) >= 4.6)
   const star = [...(praise.length ? praise : squad)].sort((a, b) => b.form - a.form)[0]
+  // remembered for a fortnight, so the office does not flag him straight after (authority.ts)
+  state.trStar = { id: star.id, at: nowAbs }
   const pushing = [...squad]
     .filter(p => !club.tactic.lineup.slice(0, 15).includes(p.id) && p.form >= 6.5)
     .sort((a, b) => b.form - a.form)[0]

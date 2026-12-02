@@ -149,10 +149,16 @@ export function disciplineWeek(state: GameState) {
       .filter(p => !list.some(i => i.pid === p.id && now - (absWeek(i.season, i.week)) < 10))
     for (const p of candidates) {
       const sulky = (p.pers === 'Temperamental' || p.pers === 'Mercenary') && p.morale < 4.5
-      // one bad Saturday from a man in form is a bad Saturday, not a man "well
-      // below his own standard" (1.9.18: the same player was the training
-      // report's best that week). Under 7 for form, and the words fit him.
-      const poorWeek = (p.lastR ?? 6) < 4.6 && p.form < 7
+      // NOT THE MAN THE STAFF HAVE JUST PRAISED (1.9.18). A player: the office
+      // had a man well below his standard the week the training report named
+      // him best on the grass. The report now passes over anyone flagged
+      // (gossip.ts), and this is the other order: the man it named in the
+      // last fortnight is not the one the assistant closes the door about.
+      // (A first cut read "and his form is under 7" here, and it emptied the
+      // ledger: twelve incidents in two seasons became three, and the rooms
+      // that sour over them stopped souring. bondsprobe caught it.)
+      const praised = state.trStar?.id === p.id && now - state.trStar.at <= 2
+      const poorWeek = (p.lastR ?? 6) < 4.6 && !praised
       if (!sulky && !poorWeek) continue
       // base odds are LOW and flat: authority decides how an incident ENDS,
       // not how often the squad misbehaves - punishing the rookie twice over

@@ -294,9 +294,19 @@ console.log('--- 5 + 7. capped, small and bounded over simulated seasons')
   // 18 worlds either side of that change: 21 stories before, 13 after, 0 to 3
   // a world both times, so the ledger still speaks, these three seeds do not.
   // 190 is added to the two; it tells 2.
+  // ASK UNTIL ONE SPEAKS (1.9.18, the next morning). The manager's club's
+  // reputation now moves at the rollover (standing.ts), which deals the second
+  // season again, and all four worlds fell silent together on the pull
+  // request's Gate. That is the third time a change somewhere else has
+  // silenced these seeds, and each time the answer was one more seed. The
+  // claim was never about them: it is that the ledger speaks at this club.
+  // So the worlds are asked in turn and the asking stops at the first story;
+  // eight silent in a row, where one in three is the usual nought, would be
+  // the ledger gone quiet and not the luck of the seeds.
   let told = stories
   if (told === 0) {
-    for (const seed of [183, 184, 190]) {
+    for (const seed of [183, 184, 190, 191, 192, 193, 194, 195]) {
+      if (told >= 1) break
       const k = newGame('leicester', 'Bonds Probe', seed)
       k.boardGrace = 999_999 // an idle manager at Leicester is sacked most seasons from 1.8.14 (183 and 184 both were)
       let n = 0

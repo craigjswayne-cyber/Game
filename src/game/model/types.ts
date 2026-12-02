@@ -1249,6 +1249,9 @@ export interface GameState {
   day?: number
   managerName: string
   training: TrainingFocus
+  /** The man the last training report named best on the grass, and the
+   *  absolute week it said so (1.9.18, gossip.ts; read by authority.ts). */
+  trStar?: { id: number; at: number }
   /** UNIT SESSIONS (1.9.18, season/training.ts sessionFocus): when set, the
    *  forwards and the backs each work their own focus in place of the one
    *  squad session above. Absent on every save that has not asked for it. */
