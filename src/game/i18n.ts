@@ -432,7 +432,8 @@ function fill(text: string, vars?: Vars, lang: Lang = current): string {
  * as one.
  */
 let COMP_INDEX: Map<string, string> | null = null
-const TOUR_NAME = /^(Women's )?British & Irish Isles Tour of (.+)$/
+// (owner, 2 Dec 2026: the tour is the "B&I Tour"; a save from before still carries the older name, and is read the same)
+const TOUR_NAME = /^(Women's )?(?:British & Irish Isles|B&I) Tour of (.+)$/
 const TOUR_HOST: Record<string, string> = { 'New Zealand': 'NZL', 'South Africa': 'RSA', Australia: 'AUS' }
 function compIndex(): Map<string, string> {
   if (!COMP_INDEX) {
@@ -448,6 +449,8 @@ function compIndex(): Map<string, string> {
     // answered as the full name
     add('compShort', k => `compShort.${k}`)
     add('compName', k => `compName.${k}`)
+    // (the tour's short name before 2 Dec 2026, still in older saves)
+    if (!idx.has('Isles Tour')) idx.set('Isles Tour', 'compShort.islesTour')
     COMP_INDEX = idx
   }
   return COMP_INDEX

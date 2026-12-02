@@ -218,7 +218,7 @@ export function manageInternationals(state: GameState, rng: Rng) {
       }
       if (lionsCalls.length) {
         // the honour of a career deserves better than the generic list
-        const tour = isleTour(state)?.name ?? 'the Isles tour'
+        const tour = isleTour(state)?.name ?? 'the B&I tour'
         const names = lionsCalls.map(p => `${p.name}${(p.lions ?? 0) > 1 ? ` (tour number ${p.lions})` : ''}`).join(', ')
         state.news.push({
           id: state.nextId++, week: state.week, season: state.season, type: 'intl', read: false,
@@ -296,13 +296,13 @@ export function manageInternationals(state: GameState, rng: Rng) {
           subject: `The tourists come home${seriesWon ? ' as series winners' : ''}`,
           k: seriesWon ? 'news.lionsHomeWon' : 'news.lionsHome',
           v: {
-            tour: comp?.name ?? 'the Isles tour',
+            tour: comp?.name ?? 'the B&I tour',
             names: lionsHome.map(p => p.name).join(', '),
             him_k: lionsHome.length === 1 ? 'news.himOne' : 'news.himMany',
             come_k: lionsHome.length === 1 ? 'news.comesOne' : 'news.comeMany',
           },
           body: [
-            `Back in club colours after ${comp?.name ?? 'the Isles tour'}: ${lionsHome.map(p => p.name).join(', ')}.`,
+            `Back in club colours after ${comp?.name ?? 'the B&I tour'}: ${lionsHome.map(p => p.name).join(', ')}.`,
             seriesWon
               ? `A series win in the luggage, and the kind of standing money cannot buy. Expect ${lionsHome.length === 1 ? 'him' : 'them'} to walk taller here too.`
               : `Win or lose, a tour changes a player - ${lionsHome.length === 1 ? 'he comes' : 'they come'} back a bigger presence in this dressing room.`,

@@ -642,6 +642,8 @@ function migrateCollections(s: GameState): void {
     ['British & Irish Lions', 'British & Irish Isles XV'],
     ['British and Irish Lions', 'British & Irish Isles XV'],
     ['Northern Lions', 'British & Irish Isles XV'],
+    ['British & Irish Isles Tour', 'B&I Tour'],
+    ['Isles Tour', 'B&I Tour'],
     ['National League One', 'English National One'],
     ['Japan League One', 'Japan Division One'],
     ['Rugby World Cup', 'World Championship'],

@@ -500,8 +500,8 @@ function buildSummer(rng: Rng, state: GameState) {
     ].sort((a, b) => (a.country === host ? -1 : 1) - (b.country === host ? -1 : 1) || b.rep - a.rep)
     const midweek = provincial.slice(0, TOUR_PROVINCIAL)
     const comp: Competition = {
-      id: 'lions', name: `British & Irish Isles Tour of ${hostName}`,
-      short: 'Isles Tour', type: 'intl',
+      id: 'lions', name: `B&I Tour of ${hostName}`,
+      short: 'B&I Tour', type: 'intl',
       // the TABLE is the Test series - that is what the tour is judged on, and
       // what rollover.ts reads to decide whether the series was won
       teamIds: ['LIO', host], table: ['LIO', host].map(emptyRow), rounds: 3, playoffTeams: 0,
@@ -893,8 +893,8 @@ function buildWomensTour(state: GameState) {
   ].sort((a, b) => (a.country === host ? -1 : 1) - (b.country === host ? -1 : 1) || b.rep - a.rep)
     .slice(0, TOUR_PROVINCIAL)
   const comp: Competition = {
-    id: W + 'lions', name: `Women's British & Irish Isles Tour of ${hostName}`,
-    short: 'Isles Tour', type: 'intl',
+    id: W + 'lions', name: `Women's B&I Tour of ${hostName}`,
+    short: 'B&I Tour', type: 'intl',
     teamIds: ['LIO', host], table: ['LIO', host].map(emptyRow), rounds: 3, playoffTeams: 0,
     weeksByRound: TOUR_WEEKS, koWeeks: [], isNational: true,
   }
