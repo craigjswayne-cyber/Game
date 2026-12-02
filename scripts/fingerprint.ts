@@ -24,6 +24,19 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // REBASELINED for 1.9.19 (2 Dec 2026), for squad DATA, not the engine:
+  // thirteen real South Africans added from a player's list (additions.ts,
+  // DISCORD_1919: six at Durban, three at Johannesburg, three at Cape Town,
+  // one at Nevers). The world is dealt from the squads, so the fixture list
+  // re-deals and all six are different matches. Shown, not assumed: with
+  // every other 1.9.19 change in and additions.ts put back as it was, this
+  // probe passed on the old six. That includes the one engine change, the AI
+  // coaching baseline scaled by division (match/coaching.ts), which is x1.00
+  // in every top flight and so does not touch a Premier Division fixture.
+  // The six before this were:
+  //   bristol 21-24 bath, harlequins 24-27 leicester, sale 31-23 northampton,
+  //   saracens 44-3 newcastle, exeter 14-34 gloucester, harlequins 15-37 bristol
+  //
   // REBASELINED ONCE for 1.9.16 (21 Nov 2026), for the world and for two
   // deliberate engine changes, all measured:
   //   DATA. Real 2026 national squads and caps laid over a new world
@@ -730,12 +743,12 @@ export const EXPECTED: string[] = [
   // bandcheck, eight worlds, 8,136 league games: points 49.8, tries 6.51,
   // home 53.8%, draws 1.8%, blowouts 9.0%, every band holds.
   // Four of six moved; sale-bristol and harlequins-leicester held.
-  'bristol 21-24 bath',
-  'harlequins 24-27 leicester',
-  'sale 31-23 northampton',
-  'saracens 44-3 newcastle',
-  'exeter 14-34 gloucester',
-  'harlequins 15-37 bristol',
+  'northampton 36-19 harlequins',
+  'sale 16-12 gloucester',
+  'newcastle 36-19 saracens',
+  'bristol 57-10 leicester',
+  'exeter 19-68 bath',
+  'sale 12-29 northampton',
 ]
 // REBASELINED for 1.8.2 depth (claude/182-depth), FIVE of six moved, and
 // WITHOUT a new draw on the shared stream: the match still takes the one draw
