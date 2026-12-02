@@ -6,7 +6,7 @@ import AttrGrid, { bestInShirt } from '../AttrGrid'
 import { POS_ORDER, SEASON_WEEKS, careerRows, kickRecord, fmtMoney, fmtWage, shownMoney, injuryDesc, type GameState, type Player, type Pos, type TrainingFocus, contractYear, seasonLabel } from '../../game/model'
 import { liveRivalBid } from '../../game/rivalbids'
 import { keepJoker, keepJokerTerms } from '../../game/joker'
-import { agreeFee, agreePreContract, askingPrice, callOffDeal, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, personalTermsDemand, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
+import { agreeFee, agreePreContract, askingPrice, buyTerm, buyTermsDemand, callOffDeal, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, personalTermsDemand, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
 import { openDate } from '../../game/window'
 import { FormPill, InjuryMark, PosBadge, SectionTitle, Stars, TwoStep, RewardedButton, spotNote } from '../components'
 import { deskNat, natBarOf, natCallUp, natDrop, natWindow } from '../../game/country'
@@ -108,6 +108,8 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
   const [wageCounter, setWageCounter] = useState<number | null>(null)
   /** the length on the table in free-agent talks (1.9.14) */
   const [faYears, setFaYears] = useState(2)
+  /** the length on the table for a man being bought; null is his own choice (ai.buyTerm) */
+  const [buyYears, setBuyYears] = useState<number | null>(null)
   /** the length on the table when renewing one of his own men (1.9.17) */
   const [rnYears, setRnYears] = useState(2)
   const [compare, setCompare] = useState(false)
@@ -693,7 +695,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             const r = agreeFee(game, p.id, counter)
             noteUse('bid')
             setMsg(r.msg); setCounter(r.counter ?? null)
-            if (r.ok) { setTermsFee(counter); setWage(personalTermsDemand(game, p)); setSignOn(0); setPromiseMin(false) }
+            if (r.ok) { setTermsFee(counter); setWage(personalTermsDemand(game, p)); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
             touch()
           }}>{t('player.meetTheirPrice', { fee: fmtMoney(counter) })}</button>
         )}
@@ -702,7 +704,19 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
       {termsFee != null && (
         <div className="card" style={{ ...acc('var(--gold)') }}>
           <h3 style={{ fontSize: '1rem' }}>{t('player.personalTerms', { fee: fmtMoney(termsFee) })}</h3>
-          <div className="meta" style={{ margin: '4px 0' }}>{t('player.campOpensAt')}<b>{fmtWage(personalTermsDemand(game, p))}{t('common.perWeek')}</b>{t('player.campOpensRest')}</div>
+          <div className="meta" style={{ margin: '4px 0' }}>{t('player.campOpensAt')}<b>{fmtWage(buyTermsDemand(game, p, buyYears ?? buyTerm(p)))}{t('common.perWeek')}</b>{t('player.campOpensRest')}</div>
+          {/* THE LENGTH OF THE DEAL (1.9.19). A player: no way to choose the
+              years for a bought man, as there is for a free agent or a
+              renewal. The same three buttons, with what each length costs. */}
+          <div className="fact-label">{t('player.faLength')}</div>
+          <div className="pp-opts" role="radiogroup" aria-label={t('player.faLength')}>
+            {FREE_TERMS.map(y => (
+              <button key={y} type="button" className={`pp-opt${(buyYears ?? buyTerm(p)) === y ? ' sel' : ''}`} role="radio" aria-checked={(buyYears ?? buyTerm(p)) === y} data-buy-term={y}
+                onClick={() => { setBuyYears(y); setWage(buyTermsDemand(game, p, y)) }}>
+                <b>{t('player.faYears', { n: y })}</b><small>{t('player.faAsks', { wage: fmtWage(buyTermsDemand(game, p, y)) })}</small>
+              </button>
+            ))}
+          </div>
           {/* a rival that agreed the same fee (rivalbids.ts): who, and what they offer */}
           {(() => {
             const rb = liveRivalBid(game, p.id)
@@ -738,7 +752,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           <div className="btn-row" style={{ marginTop: 8 }}>
             <button className="btn ghost" onClick={() => { setTermsFee(null); setMsg(t('player.walkedAway')) }}>{t('player.walkAway')}</button>
             <button className="btn gold" style={{ flex: 1.6 }} onClick={() => {
-              const r = signOnTerms(game, p.id, termsFee, wage, signOn, promiseMin, asMarquee)
+              const r = signOnTerms(game, p.id, termsFee, wage, signOn, promiseMin, asMarquee, false, buyYears ?? buyTerm(p))
               setMsg(r.msg)
               if (r.ok) setTermsFee(null)
               touch()
@@ -1115,7 +1129,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                 const r = agreeFee(game, p.id, ask)
                 noteUse('bid')
                 setMsg(r.msg); setCounter(r.counter ?? null)
-                if (r.ok) { setTermsFee(ask); setWage(personalTermsDemand(game, p)); setSignOn(0); setPromiseMin(false) }
+                if (r.ok) { setTermsFee(ask); setWage(personalTermsDemand(game, p)); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
                 touch()
               }}>
                 {ask > game.clubs[game.userClubId].budget
@@ -1205,7 +1219,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                     const r = agreeFee(game, p.id, bid)
                     noteUse('bid')
                     setMsg(r.msg); setCounter(r.counter ?? null); setBidding(false)
-                    if (r.ok) { setTermsFee(bid); setWage(personalTermsDemand(game, p)); setSignOn(0); setPromiseMin(false) }
+                    if (r.ok) { setTermsFee(bid); setWage(personalTermsDemand(game, p)); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
                     touch()
                   }}>{t('player.submitBid')}</button>
                 </div>

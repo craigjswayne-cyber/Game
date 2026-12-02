@@ -1197,6 +1197,9 @@ export interface PendingDeal {
   offerId?: number
   season: number
   week: number
+  /** The length agreed at the table for a bought man, in seasons (1.9.19,
+   *  ai.buyTerm). Absent on a deal agreed before then: he signs for buyTerm. */
+  years?: number
   /** How one of the manager's men took his own sale being agreed (1.9.18,
    *  restless.ts): a move he wanted, or one he had not asked for. */
   felt?: 'wanted' | 'unwanted'

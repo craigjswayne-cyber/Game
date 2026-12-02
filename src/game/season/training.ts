@@ -37,7 +37,11 @@ const FOCUS_COACH: Record<string, keyof GameState['staff'] | null> = {
  *  level is the bandwidth, and a manager who came up through the coaching
  *  route (18B) runs one more himself. */
 export function planCap(state: GameState): number {
-  return 2 + (state.staff?.assistant ?? 0) + (state.mgrOrigin === 'coach' ? 1 : 0)
+  // and the Training Paddock, where the plans are worked: one more place for
+  // each level above 3 (1.9.19, a player: limits "en fonction des
+  // installations ou des entraîneurs"). Nobody loses a place they had.
+  const paddock = Math.max(0, Math.min(2, facLevel(state, 'paddock') - 3))
+  return 2 + (state.staff?.assistant ?? 0) + (state.mgrOrigin === 'coach' ? 1 : 0) + paddock
 }
 
 /** The plan a man is actually on, cap enforced at read time: newest

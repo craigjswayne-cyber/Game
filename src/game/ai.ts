@@ -409,6 +409,27 @@ export function personalTermsDemand(state: GameState, p: Player): number {
   return Math.round(playerWage(p.ca, p.age) * step * interestPremium(state, p) * talkPremium(state, p) * agentTermsLift(state, p) * unsettledTerms(p))
 }
 
+/**
+ * HOW LONG A BOUGHT MAN SIGNS FOR (1.9.19). A player, 2 Dec 2026: "Concernant
+ * les contrats des joueurs achetés, pas de possibilité de choisir le nombre
+ * d'années (comme pour les joueurs libres ou prolongations)". Every bought man
+ * signed the length transfer.ts gave him: three seasons under thirty, two from
+ * thirty on. That is still what he asks for, and what a one-tap bid signs; the
+ * terms sheet now offers the same one, two or three as a free agent's and a
+ * renewal's, and a length he would not have chosen costs 6% a year, exactly as
+ * it does there (renewalDemandFor).
+ */
+export function buyTerm(p: Player): 1 | 2 | 3 {
+  return p.age < 30 ? 3 : 2
+}
+
+/** What his camp opens at for a deal of this length. */
+export function buyTermsDemand(state: GameState, p: Player, years: number): number {
+  const base = personalTermsDemand(state, p)
+  const f = 1 + 0.06 * Math.abs(years - buyTerm(p))
+  return Math.max(Math.round((base * f) / 50) * 50, base)
+}
+
 /** Stage 1 of the 8D bid flow: agree the FEE only - nothing is signed
  *  until personal terms are done. */
 export function agreeFee(state: GameState, playerId: number, fee: number): { ok: boolean; msg: string; counter?: number } {
@@ -519,7 +540,7 @@ export function agreeFee(state: GameState, playerId: number, fee: number): { ok:
 /** Stage 2: personal terms. A signing bonus and a first-team promise both
  *  soften the wage his camp will take - the promise is a real pledge and
  *  he will hold you to it. */
-export function signOnTerms(state: GameState, playerId: number, fee: number, wage: number, signOn: number, promiseMinutes: boolean, asMarquee = false, completing = false): { ok: boolean; msg: string } {
+export function signOnTerms(state: GameState, playerId: number, fee: number, wage: number, signOn: number, promiseMinutes: boolean, asMarquee = false, completing = false, years?: number): { ok: boolean; msg: string } {
   if (!realMoney(fee, wage, signOn)) return notAFigure()
   if (state.unemployed) return noDesk()
   if (proBlocksSigning(state)) return { ok: false, msg: t('reply.proAcademy') } // Pro: Academy Only (prochallenge.ts)
@@ -568,7 +589,9 @@ export function signOnTerms(state: GameState, playerId: number, fee: number, wag
   const capMsg = asMarquee && marqueeSlots > 0 ? null : capBreak(state, user.id, wage, 0, marqueeSlots > 0)
   // the season's tally of men the cap kept out, for the board's letter (repute.ts)
   if (capMsg) { noteBlocked(state, p.id, 'cap'); return { ok: false, msg: capMsg } }
-  const demand = personalTermsDemand(state, p)
+  // the length on the table: his own choice unless the manager named one
+  const term = years === 1 || years === 2 || years === 3 ? years : buyTerm(p)
+  const demand = buyTermsDemand(state, p, term)
   const squadWages = capBill(state, user)
   if (squadWages + wage > userWageBudget(state, user)) {
     return { ok: false, msg: t('reply.wagesBreakBudget', { wage: fmtWage(wage) }) }
@@ -597,13 +620,15 @@ export function signOnTerms(state: GameState, playerId: number, fee: number, wag
   if (later) {
     ;(state.pendingDeals ??= []).push({
       id: state.nextId++, kind: 'buy', playerId: p.id, clubId: p.clubId, myClubId: user.id,
-      fee, wage, signOn, promise: promiseMinutes, marquee: asMarquee, season: state.season, week: state.week,
+      fee, wage, signOn, promise: promiseMinutes, marquee: asMarquee, years: term, season: state.season, week: state.week,
     })
     return { ok: true, msg: t('reply.dealAgreedBuy', { name: p.name, fee: fmtMoney(fee), ...openDate(state) }) }
   }
   executeTransfer(state, p, user.id, fee)
   if (rb && beat) rivalBidWon(state, p, rb, beat.why)
   p.wage = wage
+  // executeTransfer signs him for buyTerm; the length agreed at the table stands
+  p.contractEnds = state.season + term
   user.balance -= signOn
   // the bonus is transfer money: the check above was `fee + signOn <= budget`,
   // and only the fee came off it, so a large bonus was paid from the bank
@@ -1198,7 +1223,7 @@ export function settlePendingDeals(state: GameState): void {
     else if (d.kind === 'buy') {
       if (p.clubId !== d.clubId) why = t('reply.dealOffMoved', { name: p.name })
       else {
-        const r = signOnTerms(state, p.id, d.fee, d.wage ?? p.wage, d.signOn ?? 0, !!d.promise, !!d.marquee, true)
+        const r = signOnTerms(state, p.id, d.fee, d.wage ?? p.wage, d.signOn ?? 0, !!d.promise, !!d.marquee, true, d.years)
         ok = r.ok; why = r.msg
       }
     } else {
