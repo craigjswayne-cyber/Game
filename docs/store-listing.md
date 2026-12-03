@@ -122,27 +122,27 @@ First release.
 
 ### What's new (500 max) - v1.9.20, Play version code 83
 
-If 1.9.19 (code 82) was never uploaded, use the 1.9.19 text below and add the first sentence of this one.
+1.9.19 (code 82) was never uploaded (owner, 3 Dec 2026), so this is the text for everything in both.
 
-**en-GB, Play and App Store** (238)
-Tactics rebalanced: the five attack styles are now evenly matched, so playing wide is no longer a handicap and the kicking game is no longer the safe answer. Welsh Super Division grounds and squad ages corrected from the clubs' own pages.
+**en-GB, Play and App Store** (496)
+From your feedback: ask the board for a bigger wage budget. Key players no longer complain about games they could not have played. A player who stands out in a defeat gets a fair rating. The five attack styles are now evenly matched. Loans are capped at four and matched to your squad. Promotion and relegation in the women's leagues. Prize money by division. National coaches hire three assistants and get a monthly form report. New league: the Welsh Super Division, ten clubs with real players.
 
-**fr-FR, Play and App Store** (244)
-Tactiques rééquilibrées : les cinq styles d'attaque se valent désormais, le jeu au large n'est plus un handicap et le jeu au pied n'est plus la réponse évidente. Stades et âges de la Super Division galloise corrigés d'après les sites des clubs.
+**fr-FR, Play and App Store** (498)
+D'après vos retours : demandez au conseil un plus gros budget salarial. Les joueurs clés ne se plaignent plus de matchs qu'ils ne pouvaient pas jouer. Une note juste pour qui brille dans une défaite. Les cinq styles d'attaque se valent désormais. Quatre prêts au maximum, adaptés à votre effectif. Promotion et relégation chez les féminines. Primes selon la division. Les sélectionneurs nomment trois adjoints et reçoivent un point de forme mensuel. Nouveau : la Super Division galloise, dix clubs.
 
-**es-ES, Play and App Store** (246)
-Tácticas reequilibradas: los cinco estilos de ataque están ahora igualados, jugar abierto ya no es una desventaja y el juego al pie ya no es la respuesta segura. Estadios y edades de la Superdivisión galesa corregidos con los datos de los clubes.
+**es-ES, Play and App Store** (496)
+Con vuestros comentarios: pide a la junta más presupuesto salarial. Los jugadores clave ya no se quejan por partidos que no podían jugar. Quien destaca en una derrota recibe una nota justa. Los cinco estilos de ataque están ahora igualados. Máximo de cuatro cedidos, ajustados a tu plantilla. Ascensos y descensos en las ligas femeninas. Premios según la división. Los seleccionadores nombran tres ayudantes y reciben un informe mensual de forma. Nueva liga: la Superdivisión galesa, diez clubes.
 
-**it-IT, Play and App Store** (232)
-Tattiche riequilibrate: i cinque stili d'attacco ora si equivalgono, il gioco al largo non è più uno svantaggio e il gioco al piede non è più la risposta sicura. Stadi ed età della Super Divisione gallese corretti dai siti dei club.
+**it-IT, Play and App Store** (491)
+Dai vostri commenti: chiedi al consiglio più budget ingaggi. I giocatori chiave non si lamentano più per partite che non potevano giocare. Chi si distingue in una sconfitta riceve un voto giusto. I cinque stili d'attacco ora si equivalgono. Massimo quattro prestiti, adatti alla tua rosa. Promozioni e retrocessioni nei campionati femminili. Premi in base alla divisione. I ct nominano tre assistenti e ricevono un rapporto mensile sulla forma. Nuovo: la Super Divisione gallese, dieci club.
 
-**ja-JP, Play and App Store** (110)
-戦術バランスを調整：5つのアタックスタイルの強さが揃い、ワイド展開が不利になることも、キック主体が安全策になることもなくなった。ウェールズ・スーパーディビジョンのスタジアムと選手の年齢を各クラブの公式情報に合わせて修正。
+**ja-JP, Play and App Store** (235)
+皆さんの声から：取締役会に給与予算の増額を願い出られるように。主力選手が出場できなかった試合について不満を言う問題を修正。敗戦でも活躍した選手には正当な評価点が付く。5つのアタックスタイルの強さを揃えた。レンタルは同時に4人まで、自チームの実力に近い選手が対象に。女子リーグに昇格と降格を導入。賞金をディビジョンごとに調整。代表監督は3人のアシスタントを任命でき、毎月選手の近況報告が届く。新リーグ「ウェールズ・スーパーディビジョン」（実在選手を含む10クラブ）を追加。
 
-**af, Play and App Store** (244)
-Taktiek herbalanseer: die vyf aanvalstyle is nou gelyk, wye spel is nie meer 'n nadeel nie en die skopspel is nie meer die veilige antwoord nie. Walliese Superafdeling se velde en spelers se ouderdomme reggestel volgens die klubs se eie blaaie.
+**af, Play and App Store** (496)
+Uit julle terugvoer: vra die Raad vir 'n groter salarisbegroting. Sleutelspelers kla nie meer oor wedstryde wat hulle nie kon speel nie. 'n Speler wat in 'n nederlaag uitblink, kry 'n regverdige punt. Die vyf aanvalstyle is nou gelyk. Hoogstens vier spelers op lening, naby jou groep se vlak. Bevordering en degradering in die vroueligas. Prysgeld volgens afdeling. Nasionale afrigters stel drie assistente aan en kry 'n maandelikse vormverslag. Nuwe liga: die Walliese Superafdeling, tien klubs.
 
-### What's new (500 max) - v1.9.19, Play version code 82 (confirm 81 is accepted on the Console first)
+### What's new (500 max) - v1.9.19 (never uploaded; kept for the record), Play version code 82 (confirm 81 is accepted on the Console first)
 
 **en-GB, Play and App Store** (495)
 From your feedback: ask the board for a bigger wage budget. Key players no longer complain about games they could not have played. A player who stands out in a defeat gets a fair rating. Loans are capped at four and matched to your squad. Lower-league sides are no longer out-coached. Promotion and relegation in the women's leagues. Prize money by division. National coaches hire three assistants and get a monthly form report. New league: the Welsh Super Division, ten clubs with real players.
