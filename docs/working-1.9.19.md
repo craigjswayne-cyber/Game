@@ -46,3 +46,11 @@ None is in this project's code and none stops a build. `packaging/ios/scaffold.s
 
 ## Not run
 The full Gate (about two hours of engine probes and the browser harnesses). Run here: type check, lint, the 92 unit test files (655 tests), fingerprint, orphancheck, i18nprobe, langparity, handbookprobe, wageroomprobe, boardroomprobe, staffprobe, dataaudit, namedup, intlaudit, squadname, squadshapeprobe, frontrowsquadprobe, bandcheck in its quick form, econparity, worldparity, ipprobe, feedbackprobe, and the browser checks boardroomui and wageaskui (which now also opens the Welsh table and the national coaching card at 412 and 360 wide).
+
+## What CI caught after the first push (3 Dec, 00:10 to 01:00 UTC)
+Main was green; the branch failed eleven probes across five shards. Two were the game, the rest were probes.
+- **Game.** The board could deal the same three objectives two seasons running (`objectives.ts pickObjectives`): the walk moves on with the season but the pool changes size, and the two cancelled on the re-dealt world. If the hand is last season's, the last card is changed. A first hand is untouched.
+- **Game text.** Eighteen spaces before a colon in this version's French lines could wrap; they are non-breaking now (frenchprobe).
+- **Probes that pinned the old rules**: compaudit (prize money by division, women's promotion), careerloop (promotion is a dream in the women's Championship now, and not in the Welsh league).
+- **Probes that measured the whole world**: growthprobe (mean growth factor 0.9892 without the Welsh ten, 0.9772 with; the bar is 0.025) and gapprobe (its references are held against the world they were measured in, without the Welsh ten).
+- **Probes at the mercy of the deal**: facprobe (waits for three home games), injurysubprobe (answers a penalty that holds the final whistle), hiaswap (skips a stand-in who has already played, which the engine rightly refuses), awaymoraleprobe (the bar restated against the man with the grievance), tapplayprobe (240 paired matches, not 60; the right play is worth about 0.2 of a point a match over the wrong one, which is small).

@@ -125,6 +125,11 @@ console.log('--- the world mean: three seasons against the old curve')
   }
   const ps = Object.values(g.players).filter(p => p.clubId)
   const all = mean(ps.map(p => p.ca)), u23 = mean(ps.filter(p => p.age <= 23).map(p => p.ca))
+  // the same two means with the Welsh Super Division's ten clubs left out:
+  // what the 1.9.19 re-reference below is measured from
+  const notCy = ps.filter(p => g.clubs[p.clubId!]?.leagueId !== 'cymru')
+  const allNoCy = mean(notCy.map(p => p.ca)), u23NoCy = mean(notCy.filter(p => p.age <= 23).map(p => p.ca))
+  console.log(`  without the Welsh ten: ${allNoCy.toFixed(2)} and ${u23NoCy.toFixed(2)} (${ps.length - notCy.length} men there, mean ${mean(ps.filter(p => g.clubs[p.clubId!]?.leagueId === 'cymru').map(p => p.ca)).toFixed(2)})`)
   const hi18 = ps.reduce((s, p) => s + Object.values(p.a).filter(v => v >= 18).length, 0)
   /*  RE-REFERENCED in 1.8.1 (30 Sep 2026): the summer academy decision.
    *  AI clubs now release the first-year scholars their academy director
@@ -158,8 +163,14 @@ console.log('--- the world mean: three seasons against the old curve')
    *  under-23s by -1.64. The references move by exactly that, same band. */
   const ALL_REF = 59.32 - 0.10 - 0.85, U23_REF = 57.18 - 0.37 - 1.64
   console.log(`  S3: mean rating ${all.toFixed(2)} (old curve 59.32, now ${ALL_REF.toFixed(2)}), under-23s ${u23.toFixed(2)} (57.18, now ${U23_REF.toFixed(2)}), attributes of 18+ ${hi18} (265, with 1.8.13's data ${265 + 47})`)
-  ok(Math.abs(all - ALL_REF) <= 0.5, 'the world mean holds')
-  ok(Math.abs(u23 - U23_REF) <= 0.5, 'the under-23 mean holds')
+  /*  LIKE WITH LIKE (1.9.19). The Welsh Super Division put ten third-tier
+   *  clubs in the world: 728 men three seasons in, mean 49.70. They pull the
+   *  mean of everybody down by 0.70 (57.46) and of the under-23s by 0.31
+   *  (54.67) without anybody growing differently. The references were taken
+   *  from the world without them, so that is the world they are held
+   *  against: 58.16 and 54.98 on this seed, inside the band as before. */
+  ok(Math.abs(allNoCy - ALL_REF) <= 0.5, `the world mean holds (${allNoCy.toFixed(2)} without the Welsh ten)`)
+  ok(Math.abs(u23NoCy - U23_REF) <= 0.5, `the under-23 mean holds (${u23NoCy.toFixed(2)} without the Welsh ten)`)
   /*  RE-REFERENCED in 1.8.13 (7 Oct 2026): the ratings floors. 177 real
    *  internationals were raised to the floor their world ranking sets (the
    *  owner's PHASE Top 200 and Women's Top 100), nobody lowered. On this seed
