@@ -170,7 +170,7 @@ export const DREAMS: DreamDef[] = [
     titleK: 'dream.topflight', titleLowerK: 'dream.topflightLower',
     titleVars: ctx => ({ club: ctx.clubName }),
     // only a club that is not already there can dream of getting there
-    // Offered in the women's world from 1.9.20, when its second tiers were
+    // Offered in the women's world from 1.9.19, when its second tiers were
     // given a way up (RELEGATES and LEAGUE_TIER, model/competition.ts).
     applies: ctx => (LEAGUE_TIER[ctx.leagueId] ?? 1) > 1 && !NO_ROAD_UP.includes(ctx.leagueId),
     progress: (state, clubId) => {

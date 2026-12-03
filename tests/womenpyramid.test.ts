@@ -1,4 +1,4 @@
-// 1.9.20 (owner: "Yes relegation and promotion do this for the womens leagues
+// 1.9.19 (owner: "Yes relegation and promotion do this for the womens leagues
 // too"). The women's leagues were closed at every level; the English and
 // French tiers now swap their bottom club and champion each summer.
 import { describe, expect, it } from 'vitest'

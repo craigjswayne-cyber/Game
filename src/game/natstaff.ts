@@ -1,4 +1,4 @@
-// ---- A NATIONAL SIDE'S COACHING TEAM (1.9.20) ----
+// ---- A NATIONAL SIDE'S COACHING TEAM (1.9.19) ----
 //
 // A player coaching South Africa (Discord, 2 Dec 2026): "I don't think you
 // can hire coaches". He could not: Training & Staff is the club's, and the

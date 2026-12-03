@@ -1,4 +1,4 @@
-// 1.9.20: a national coach's three assistants (natstaff.ts) and the monthly
+// 1.9.19: a national coach's three assistants (natstaff.ts) and the monthly
 // form book (natform.ts). A player coaching South Africa asked for both.
 import { describe, expect, it } from 'vitest'
 import { newGame } from '../src/game/newgame'

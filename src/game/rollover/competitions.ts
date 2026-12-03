@@ -19,7 +19,7 @@ export function swapDivisions(state: GameState) {
     ['prem', 'champ', 'news.pyrPrem'],
     ['champ', 'natl1', 'news.pyrChamp'],
     ['top14', 'prod2', 'news.pyrTop14'],
-    // the women's world (1.9.20). A world only holds its own leagues, so a
+    // the women's world (1.9.19). A world only holds its own leagues, so a
     // men's career skips these two rows and a women's skips the three above.
     ['w:pwr', 'w:champ', 'news.pyrPrem'],
     ['w:e1', 'w:e2', 'news.pyrWE1'],

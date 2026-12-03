@@ -1,4 +1,4 @@
-// 1.9.20 (owner: "Scale it"): prize money by division, with a mid-table
+// 1.9.19 (owner: "Scale it"): prize money by division, with a mid-table
 // club's cheque left exactly where it was, because AI boards budget on it.
 import { describe, expect, it } from 'vitest'
 import { leaguePrize } from '../src/game/rollover/finance'

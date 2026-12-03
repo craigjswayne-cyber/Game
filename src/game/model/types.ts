@@ -2061,9 +2061,9 @@ export interface GameState {
   /** the squad the last window ended with: who is a recall, who was left out */
   natPrevSquad?: number[]
   /** season*100+week of the last form book sent to a national coach
-   *  (natform.ts, 1.9.20): one letter a week at most */
+   *  (natform.ts, 1.9.19): one letter a week at most */
   natFormAt?: number
-  /** the national side's three assistants (natstaff.ts, 1.9.20). Absent until
+  /** the national side's three assistants (natstaff.ts, 1.9.19). Absent until
    *  a national coach first opens his coaching team: the engine reads a
    *  missing one as the union's usual standard. */
   natStaff?: import('../natstaff').NatStaff

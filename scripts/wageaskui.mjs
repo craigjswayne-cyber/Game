@@ -9,8 +9,8 @@
 // asks, the ask moves the budget and is heard once a season; an academy man's
 // page says what promoting him does to the wage budget before the button is
 // pressed; the Finances headroom is the rule's figure and says why it is not
-// the payroll's; the women's top flight shows its relegation line (1.9.20:
-// 1.9.19 said the league was closed, and the owner then opened it).
+// the payroll's; the women's top flight shows its relegation line (the first
+// cut of 1.9.19 said the league was closed, and the owner then opened it).
 //
 // Run: npm run build && node scripts/wageaskui.mjs
 import { chromium } from 'playwright-core'
@@ -83,7 +83,7 @@ try {
     ok(/Wage headroom\s*\n?\s*[+−]£?0/.test(fin) || /Wage headroom[\s\S]{0,12}0/.test(fin), `${width}: and reads nil with the ceiling set at the bill, academy wages and all`)
     await page.close()
 
-    // ---- the women's top flight has a trapdoor (1.9.20) ----
+    // ---- the women's top flight has a trapdoor (1.9.19) ----
     const w = await career(width, 'w:sale', 'w')
     const league = await w.evaluate(() => { const S = window.rugbyStore.getState(); const l = S.game.clubs[S.game.userClubId]?.leagueId; S.go('tables'); return l })
     ok(league === 'w:pwr', `${width}: a women's Premier Division career (${league})`)
@@ -91,6 +91,27 @@ try {
     ok(await w.locator('[data-closed-note]').count() === 0, `${width}: the table shows the relegation line and no closed-league note`)
     ok(await over(w) <= 0, `${width}: the tables are no wider than the screen`)
     await w.close()
+
+    // ---- the Welsh Super Division is a league to play (1.9.19) ----
+    const c = await career(width, 'pontypool')
+    const cy = await c.evaluate(() => { const S = window.rugbyStore.getState(); const g = S.game; const l = g.clubs[g.userClubId]?.leagueId; S.go('tables'); return { l, n: g.comps[l]?.teamIds?.length ?? Object.values(g.clubs).filter(x => x.leagueId === l).length } })
+    ok(cy.l === 'cymru' && cy.n === 10, `${width}: a Welsh Super Division career, ten clubs (${cy.l}, ${cy.n})`)
+    await c.waitForSelector('text=Pontypool', { timeout: 8000 })
+    ok(await c.locator('text=Bottom: relegation').count() === 0, `${width}: its table has no relegation line`)
+    ok(await over(c) <= 0, `${width}: the Welsh table is no wider than the screen`)
+
+    // ---- a national coach's three assistants (1.9.19) ----
+    await c.evaluate(() => { const S = window.rugbyStore.getState(); S.game.natTeam = 'WAL'; S.touch(); S.go('country') })
+    await c.waitForSelector('[data-nat-staff]', { timeout: 8000 })
+    ok(await c.locator('[data-nat-post]').count() === 3, `${width}: Club & Country carries the three assistants`)
+    const chg = c.locator('[data-nat-change]').first()
+    const cb = await chg.boundingBox()
+    ok(cb && cb.height >= 44, `${width}: Change is a 44px target (${cb && Math.round(cb.height)})`)
+    await chg.click()
+    await c.waitForSelector('[data-nat-cand]')
+    ok(await c.locator('[data-nat-cand]').count() === 3, `${width}: three candidates for the post`)
+    ok(await over(c) <= 0, `${width}: Club & Country is no wider than the screen with the list open`)
+    await c.close()
   }
 } catch (e) {
   say('FAIL  ' + String(e).slice(0, 400)); fails++

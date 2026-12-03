@@ -24,13 +24,13 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
-  // REBASELINED for 1.9.20 (2 Dec 2026), for the WORLD, not the engine: the
+  // REBASELINED AGAIN for 1.9.19 (2 Dec 2026), for the WORLD, not the engine: the
   // Welsh Super Division (data/leagues/cymru.ts) puts ten clubs and their
   // players into the men's world, so every id after them moves and the
-  // fixture list re-deals. All six are different matches. The engine changes
-  // in 1.9.20 (a national side's assistants, the form book, prize money, the
+  // fixture list re-deals. All six are different matches. The later engine
+  // changes (a national side's assistants, the form book, prize money, the
   // women's promotion) do not touch a men's Premier Division fixture: this
-  // probe passed on the 1.9.19 six with all of them in, before the league.
+  // probe passed on the six below with all of them in, before the league.
   // The six before this were:
   //   northampton 36-19 harlequins, sale 16-12 gloucester, newcastle 36-19 saracens,
   //   bristol 57-10 leicester, exeter 19-68 bath, sale 12-29 northampton

@@ -505,7 +505,9 @@ export function buildFeedbackReport(i: FeedbackInput): string {
 
   if (i.career) {
     const c = i.career
-    out += 'CAREER\n'
+    // THIS SAVE ONLY (1.9.19): the counts at the top are every career played
+    // on the device, so a report read "seasons 5" over a single finish. Said.
+    out += 'THIS SAVE\n'
     out += `record ${c.w}-${c.d}-${c.l}, trophies ${c.trophies}, clubs ${c.clubs}\n`
     if (c.fin.length) out += 'finishes (pos/tier) ' + c.fin.map(f => `${f.pos}/${f.tier}`).join(', ') + '\n'
     out += `board ${c.board}, fans ${c.fans}, ${c.debt ? 'in debt' : 'in credit'}, squad ${c.squad}, ${c.pro ? 'Pro' : 'free'}\n\n`

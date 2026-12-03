@@ -27,9 +27,9 @@ and the packaging - is documented in `docs/monetisation.md`,
 
 ## What's in the game
 
-- **171 clubs in 15 leagues.** Nine in the men's game (the English, French,
-  United Provinces and Pacific top flights, Japan, the United States, and the
-  second and third tiers beneath them) and six in the women's game, built the
+- **181 clubs in 16 leagues.** Ten in the men's game (the English, French,
+  United Provinces and Pacific top flights, Japan, the United States, the
+  second and third tiers beneath them, and the Welsh Super Division) and six in the women's game, built the
   same way. Real players in the top flights, generated squads lower down.
 - **Competitions**: full league seasons with bonus points and play-offs, a
   16-club Continental Cup, and the Northern and Southern Championships and the

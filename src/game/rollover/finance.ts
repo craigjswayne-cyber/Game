@@ -78,7 +78,7 @@ export function boardReinvests(state: GameState) {
 }
 
 /**
- * PRIZE MONEY BY DIVISION (1.9.20, owner: "Scale it").
+ * PRIZE MONEY BY DIVISION (1.9.19, owner: "Scale it").
  *
  * It was the same in every league: 120k a place from the bottom and 1.5m for
  * the title. Winning National One paid 3.18m into a division whose median

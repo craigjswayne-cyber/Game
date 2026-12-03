@@ -410,7 +410,7 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
     // flat within a league, scaled by the division (coaching.ts, 1.9.19)
     const coach = clubCoaching(state, side.teamId)
     // the manager's own national side reads its three assistants (natstaff.ts,
-    // 1.9.20): 1 for every other side, and 1 for his until he changes one
+    // 1.9.19): 1 for every other side, and 1 for his until he changes one
     const nf = (post: 'fwd' | 'atk' | 'def') => natCoachFactor(state, side.teamId, post)
     side.units.attack *= 1 + coach * nf('atk')
     side.units.defence *= 1 + coach * nf('def')

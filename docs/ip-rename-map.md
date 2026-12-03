@@ -253,7 +253,7 @@ has ever played in the league, is in `scripts/ipprobe.mjs`. As with Cardiff,
 "<City> RFC" can also be a real amateur club in the US; the risk is low and
 noted here rather than designed around.
 
-## Super Rygbi Cymru (cymru.ts) - added 1.9.20
+## Super Rygbi Cymru (cymru.ts) - added 1.9.19
 
 Ten clubs, the same ten for all three seasons of the real competition. The
 competition is the **Welsh Super Division** (short: Welsh Super).

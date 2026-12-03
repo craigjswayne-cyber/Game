@@ -1090,7 +1090,7 @@ function migrateManagerAndNation(s: GameState): void {
     if (v != null && (typeof v !== 'object' || !Number.isFinite(v.conf))) delete s.natWin.review
   }
   if (s.natPrevSquad != null && !Array.isArray(s.natPrevSquad)) delete s.natPrevSquad
-  // the national coaching team (1.9.20): a damaged one is dropped, and the
+  // the national coaching team (1.9.19): a damaged one is dropped, and the
   // engine reads its absence as the union's usual standard
   if (s.natStaff != null) {
     const ns = s.natStaff as { nat?: unknown; posts?: unknown; changed?: unknown }

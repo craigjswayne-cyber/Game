@@ -122,23 +122,23 @@ First release.
 
 ### What's new (500 max) - v1.9.19, Play version code 82 (confirm 81 is accepted on the Console first)
 
-**en-GB, Play and App Store** (470)
-New from your feedback on Discord: ask the board for a bigger wage budget in the Boardroom, and a promoted club now gets one nearer its new division. Wage room on screen now matches the rule that decides a signing, and you are warned before an academy promotion takes you over. Lower-league sides are no longer out-coached before kick-off. A defence focus for national camps. Thirteen more South African players. A closed women's league now tells you so when you win it.
+**en-GB, Play and App Store** (487)
+New from your feedback on Discord: ask the board for a bigger wage budget, and a promoted club gets one nearer its new division. Wage room on screen now matches the signing rule. Lower-league sides are no longer out-coached before kick-off. Promotion and relegation in the women's leagues. Prize money scaled by division. National coaches hire three assistants and get a monthly form report. A new league to play: the Welsh Super Division, ten clubs. Thirteen more South African players.
 
-**fr-FR, Play and App Store** (486)
-Nouveau, d'après vos retours sur Discord : demandez au conseil un budget salarial plus important, et un club promu en reçoit un plus proche de sa nouvelle division. La marge salariale affichée suit enfin la règle qui décide d'un recrutement, avec un avertissement avant qu'une promotion du centre de formation ne vous fasse dépasser. En divisions inférieures, l'adversaire n'est plus mieux entraîné d'office. Un axe défense pour les rassemblements. Treize joueurs sud-africains de plus.
+**fr-FR, Play and App Store** (499)
+Nouveau, d'après vos retours sur Discord : demandez au conseil un budget salarial plus important, et un club promu en reçoit un plus proche de sa nouvelle division. En divisions inférieures, l'adversaire n'est plus mieux entraîné d'office. Promotion et relégation dans les championnats féminins. Primes de fin de saison selon la division. Les sélectionneurs nomment trois adjoints et reçoivent un point de forme mensuel. Nouveau : la Super Division galloise, dix clubs. Treize Sud-Africains de plus.
 
-**es-ES, Play and App Store** (476)
-Nuevo, con vuestros comentarios en Discord: pide a la junta más presupuesto salarial, y un club ascendido recibe uno más cercano al de su nueva división. El margen salarial en pantalla coincide ya con la regla que decide un fichaje, con un aviso antes de que subir a un canterano te deje por encima. Los clubes de categorías inferiores ya no salen en desventaja por los entrenadores. Un enfoque de defensa para las concentraciones nacionales. Trece jugadores sudafricanos más.
+**es-ES, Play and App Store** (487)
+Nuevo, con vuestros comentarios en Discord: pide a la junta más presupuesto salarial, y un club ascendido recibe uno más cercano al de su nueva división. Los clubes de categorías inferiores ya no salen en desventaja por los entrenadores. Ascensos y descensos en las ligas femeninas. Premios de final de temporada según la división. Los seleccionadores nombran tres ayudantes y reciben un informe mensual de forma. Nueva liga: la Superdivisión galesa, diez clubes. Trece sudafricanos más.
 
-**it-IT, Play and App Store** (470)
-Novità, dai vostri commenti su Discord: chiedi al consiglio più budget ingaggi, e un club promosso ne riceve uno più vicino a quello della nuova divisione. Il margine salariale a schermo ora segue la regola che decide un ingaggio, con un avviso prima che una promozione dall'Academy ti porti oltre il tetto. I club delle categorie inferiori non partono più svantaggiati dagli allenatori. Un focus difesa per i raduni delle nazionali. Altri tredici giocatori sudafricani.
+**it-IT, Play and App Store** (493)
+Novità, dai vostri commenti su Discord: chiedi al consiglio più budget ingaggi, e un club promosso ne riceve uno più vicino a quello della nuova divisione. I club delle categorie inferiori non partono più svantaggiati dagli allenatori. Promozioni e retrocessioni nei campionati femminili. Premi di fine stagione in base alla divisione. I ct nominano tre assistenti e ricevono un rapporto mensile sulla forma. Nuovo campionato: la Super Divisione gallese, dieci club. Altri tredici sudafricani.
 
-**ja-JP, Play and App Store** (215)
-Discordの皆さんの声から：取締役会に給与予算の増額を願い出られるように。昇格したクラブには新しいディビジョンに近い予算が与えられる。画面の給与の余裕が、補強の可否を決めるルールと同じ数え方に。アカデミーからの昇格で上限を超える前に警告を表示。下部リーグのクラブがコーチ陣の差で不利になる問題を修正。代表合宿にディフェンスのテーマを追加。南アフリカの選手を13人追加。昇格のない女子リーグで優勝したとき、その旨を伝えるように。
+**ja-JP, Play and App Store** (205)
+Discordの皆さんの声から：取締役会に給与予算の増額を願い出られるように。昇格したクラブには新しいディビジョンに近い予算が与えられる。下部リーグのクラブがコーチ陣の差で不利になる問題を修正。女子リーグに昇格と降格を導入。賞金をディビジョンごとに調整。代表監督は3人のコーチを任命でき、毎月選手の近況報告が届く。新リーグ「ウェールズ・スーパーディビジョン」（10クラブ）を追加。南アフリカの選手を13人追加。
 
-**af, Play and App Store** (459)
-Nuut, uit julle terugvoer op Discord: vra die Raad vir 'n groter salarisbegroting, en 'n klub wat bevorder word, kry een nader aan sy nuwe afdeling. Die beskikbare salaris op die skerm volg nou die reël wat oor 'n ondertekening besluit, met 'n waarskuwing voordat 'n akademiebevordering jou oor die plafon stoot. Spanne in die laer ligas word nie meer deur afrigting benadeel nie. 'n Verdedigingsfokus vir nasionale kampe. Dertien nog Suid-Afrikaanse spelers.
+**af, Play and App Store** (460)
+Nuut, uit julle terugvoer op Discord: vra die Raad vir 'n groter salarisbegroting, en 'n klub wat bevorder word, kry een nader aan sy nuwe afdeling. Spanne in die laer ligas word nie meer deur afrigting benadeel nie. Bevordering en degradering in die vroueligas. Prysgeld volgens afdeling. Nasionale afrigters stel drie assistente aan en kry 'n maandelikse vormverslag. 'n Nuwe liga: die Walliese Superafdeling, tien klubs. Dertien nog Suid-Afrikaanse spelers.
 
 ### What's new (500 max) - v1.9.18, Play version code 81 (confirm 80 is accepted on the Console first)
 
@@ -1809,7 +1809,7 @@ Clubs masculins et féminins
 ### Texte promotionnel (170)
 
 ```
-Libérez un joueur, il reviendra peut-être marquer contre vous. Gestion de rugby à XV : 171 clubs masculins et féminins, jouable hors ligne, sans compte.
+Libérez un joueur, il reviendra peut-être marquer contre vous. Gestion de rugby à XV : 181 clubs masculins et féminins, jouable hors ligne, sans compte.
 ```
 *(152)*
 
@@ -2039,7 +2039,7 @@ Clubes masculinos y femeninos
 ### Texto promocional (170)
 
 ```
-Da la baja a un jugador y puede que vuelva para marcarte un ensayo. Gestión de rugby XV a fondo: 171 clubes masculinos y femeninos, sin conexión y sin cuenta.
+Da la baja a un jugador y puede que vuelva para marcarte un ensayo. Gestión de rugby XV a fondo: 181 clubes masculinos y femeninos, sin conexión y sin cuenta.
 ```
 *(158)*
 
@@ -2130,7 +2130,7 @@ Club maschili e femminili
 ### Testo promozionale (170)
 
 ```
-Svincola un giocatore e magari tornerà a segnarti contro. Un manageriale di rugby a 15 profondo: 171 club tra maschile e femminile, giocabile offline, senza account.
+Svincola un giocatore e magari tornerà a segnarti contro. Un manageriale di rugby a 15 profondo: 181 club tra maschile e femminile, giocabile offline, senza account.
 ```
 *(165)*
 
@@ -2221,7 +2221,7 @@ PHASE: Rugby Manager
 ### プロモーションテキスト（170）
 
 ```
-放出した選手が、敵としてトライを決めに戻ってくるかもしれない。男女171クラブを収録した本格派のラグビー監督ゲーム。オフラインで遊べて、アカウントも不要です。
+放出した選手が、敵としてトライを決めに戻ってくるかもしれない。男女181クラブを収録した本格派のラグビー監督ゲーム。オフラインで遊べて、アカウントも不要です。
 ```
 *(79)*
 

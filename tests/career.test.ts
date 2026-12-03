@@ -79,7 +79,7 @@ describe('the women\'s top flights', () => {
   it('are top flights to leagueTier, and the second tiers keep their weight', () => {
     for (const id of TOP) expect(leagueTier(id)).toBe(1)
     expect(leagueTier('w:champ')).toBe(2)
-    // listed from 1.9.20: the women's second tiers were given promotion, so a
+    // listed from 1.9.19: the women's second tiers were given promotion, so a
     // club there can dream of the top flight and a win there weighs what a
     // men's Championship win weighs (0.6). Until then they were left off the
     // list on purpose, and this line held them off it.

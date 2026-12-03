@@ -1,4 +1,4 @@
-// 1.9.20: the Welsh Super Division (data/leagues/cymru.ts), added on a
+// 1.9.19: the Welsh Super Division (data/leagues/cymru.ts), added on a
 // player's request.
 import { describe, expect, it } from 'vitest'
 import { newGame } from '../src/game/newgame'

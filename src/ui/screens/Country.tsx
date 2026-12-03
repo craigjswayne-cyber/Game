@@ -116,7 +116,7 @@ export default function Country() {
       {/* a coach with no club has no Training screen, so the camp's focus is
           set here (QA, 1.9.14) */}
       {(game.unemployed || onTour) && <CampFocus />}
-      {/* his country's three assistants (1.9.20); the tour has its own office */}
+      {/* his country's three assistants (1.9.19); the tour has its own office */}
       {!onTour && <NatStaffCard />}
       <NatSquad />
       <NatEraCard />

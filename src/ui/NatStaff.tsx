@@ -8,7 +8,7 @@ import { Flag } from './flags'
 import { acc } from './accent'
 
 /**
- * THE NATIONAL COACHING TEAM (1.9.20, natstaff.ts). A player coaching South
+ * THE NATIONAL COACHING TEAM (1.9.19, natstaff.ts). A player coaching South
  * Africa: "I don't think you can hire coaches". Three assistants the union
  * pays for, each with a badge that lifts his part of the side's game in every
  * Test. One post open at a time: three names, a reason on any that will not
