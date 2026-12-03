@@ -93,6 +93,14 @@ export function loanTargets(state: GameState): Player[] {
       if (!loanFree(state, p)) return false
       const parent = state.clubs[p.clubId!]
       if (!parent || parent.rep < user.rep + 4) return false
+      // FROM ABOVE, WHERE THERE IS AN ABOVE (1.9.19). The 60 floor used to do
+      // this by accident: nobody in a third tier was rated 60, so a third-tier
+      // list was all Championship names. With the band matched to the
+      // borrower, ten of twelve came from bigger clubs in his own division
+      // (loanstep caught it), and a rival for the same table does not lend
+      // you a player. A top-flight club has nobody above and borrows from its
+      // own tier, as it did.
+      if (leagueTier(user.leagueId) > 1 && leagueTier(parent.leagueId) >= leagueTier(user.leagueId)) return false
       if (p.age > 23 || p.ca < lo || p.ca > hi) return false
       if (p.injury || p.natSquad) return false
       // LOAN GRAVITY (user, at Esher: "ive been able to loan some huge
@@ -260,7 +268,7 @@ export function loanIn(state: GameState, playerId: number, length: LoanLength = 
   if (!parent) return t('reply.unavailable')
   // the same count every signing reads, demoted seniors included (ai.ts)
   if (squadFull(state, user)) return squadFullMsg(state, user)
-  if (loansIn(state, user) >= MAX_LOANS_IN) return t('reply.loanLimit', { n: MAX_LOANS_IN })
+  if (loansIn(state, user) >= MAX_LOANS_IN) return t('reply.loanLimit')
   // A LOAN IS A SIGNING AS FAR AS THE RULES ARE CONCERNED (1.8.1). It walked
   // past the embargo, the salary cap and the wage budget, all three, so a club
   // barred from the market or pressed against the cap could borrow its way

@@ -7754,7 +7754,7 @@
   "loanCounterShare": "{club}は、給与の{share}%を負担するなら聞く耳を持ちそうです。",
   "loanCounterLength": "{club}はもっと長く出したい意向です。{len_k}ローンなら応じるでしょう。",
   "loanRefused": "{club}は即答で断りました。その条件では手放しません。",
-  "loanLimit": "すでに{n}人をレンタルで獲得している。クラブが同時に抱えられる上限だ。",
+  "loanLimit": "すでに4人をレンタルで獲得している。クラブが同時に抱えられる上限だ。",
   "loanRivalNo": "{club}はこちらのライバルだ。話し終える前に電話を切られた。",
   "loanBuyTooSoon": "まだ早い。{club}は売却の話をする前に、彼が実際に試合に出るところを見たがっている。",
   "loanBuyNotEarned": "まだだ。{club}はまず{player}がこちらで定期的に出場するのを見たがっている（出場数：{apps}/{n}）。",

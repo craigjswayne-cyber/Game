@@ -83,3 +83,11 @@ Real players at all ten clubs now: 144 added at Llandovery, Cardiff Athletic, Ab
 ### Not done
 - A SOLD mark on team lists (ruled out on 1 Dec).
 - Why a manager struggles in seasons two and three, beyond the game time bug.
+
+### What CI caught on the second push (3 Dec)
+Six probes, of which two were the game.
+- **Game.** The one-off heal that takes friendlies out of a save's counts ran in a new career too, when the first six matches were up. A new career is now marked as needing none.
+- **Game.** With the loan list matched to the borrower, ten of twelve names came from bigger clubs in the same division. A club with a division above it borrows only from above (loanstep).
+- **Game, a constant.** The travel mean was re-centred for ten Welsh clubs that live close together, 0.0778 to 0.0735 (venueprobe; the same remedy as 18 Oct). The fingerprint did not move.
+- **Wording.** "{n} players" in the loan limit message is "four players" (englishprobe).
+- **Probes at the mercy of the deal**: roomprobe (another man was really injured the same week), prochallengeprobe and its test (the 99s won the cup and lost the league final; the division is now made novices and only a league title is read), preseasonplan test (the sleepwalking manager was sacked), injuredquietprobe (seventeen weeks for the same nine matches).

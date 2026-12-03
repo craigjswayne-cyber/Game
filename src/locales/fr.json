@@ -8341,7 +8341,7 @@
     "loanCounterLength": "{club} veut le voir partir plus longtemps : un prêt {len_k} passerait.",
     "loanCounterLength_f": "{club} veut la voir partir plus longtemps : un prêt {len_k} passerait.",
     "loanRefused": "{club} refuse net. Pas à ces conditions.",
-    "loanLimit": "Vous avez déjà {n} joueurs en prêt, le maximum autorisé pour un club.",
+    "loanLimit": "Vous avez déjà quatre joueurs en prêt, le maximum autorisé pour un club.",
     "loanRivalNo": "{club} sont vos rivaux. Ils raccrochent avant la fin de votre phrase.",
     "loanBuyTooSoon": "Trop tôt. {club} veulent le voir jouer chez vous avant de parler de vente.",
     "loanBuyNotEarned": "Pas encore. {club} veulent d'abord voir {player} jouer régulièrement chez vous (matchs joués : {apps}/{n}).",

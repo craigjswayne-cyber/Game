@@ -673,9 +673,18 @@ if (!QUICK) {
     const uid = g.userClubId
     // a squad nobody in the league can live with: the goal is reached by the engine, not by writing the record
     for (const p of seniors(g)) { for (const k of Object.keys(p.a) as (keyof typeof p.a)[]) p.a[k] = 20; p.ca = 99; p.pa = 99 }
+    // ...and the division made novices (1.9.19). On a world re-dealt by new
+    // squad data the 99s won the European cup and lost the league final, and
+    // this block read the cup as the title it was waiting for: a cup does not
+    // complete a challenge (F-rule above), so it failed on a rule that held.
+    // The league is now beyond doubt, and only a league title counts below.
+    for (const c of Object.values(g.clubs)) {
+      if (c.id === uid || c.leagueId !== g.clubs[uid].leagueId) continue
+      for (const pid of c.players) { const q = g.players[pid]; if (!q || q.acad) continue; for (const k of Object.keys(q.a) as (keyof typeof q.a)[]) q.a[k] = 4; q.ca = 30 }
+    }
     toNextSeason(g)
-    const league = g.history.find(h => h.season === g.season - 1 && h.champion === uid)
-    if (!league && !g.mgr.trophies.length) { line('INFO', `E2E ${id}: the boosted side did not win anything on this seed, so the real-summer detection was not reached`); continue }
+    const league = g.history.find(h => h.season === g.season - 1 && h.champion === uid && g.comps[h.compId]?.type === 'league')
+    if (!league) { line('INFO', `E2E ${id}: the boosted side did not win anything on this seed, so the real-summer detection was not reached`); continue }
     verdict(g.proChallenge?.done === true && g.news.some(n => n.k === 'news.proDone') && (g.challengesDone ?? []).includes(`pro.${id}`) && !g.careerOver && !g.unemployed,
       `E2E ${id}: a title won on the pitch is detected and announced by the real summer`,
       `titles: ${g.history.filter(h => h.champion === uid).map(h => h.compId).join(',') || 'none'}; mgr trophies: ${g.mgr.trophies.map(x => x.compId).join(',')}; done=${g.proChallenge?.done}; celebration=${g.celebration?.hk ?? 'none'}`)

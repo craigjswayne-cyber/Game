@@ -8187,7 +8187,7 @@
   "loanCounterShare": "{club} sal luister as jy {share}% van sy salaris dra.",
   "loanCounterLength": "{club} wil hom langer uithê: hulle sal instem tot 'n leen {len_k}.",
   "loanRefused": "{club} wys dit reguit van die hand af. Hulle laat hom nie op daardie voorwaardes gaan nie.",
-  "loanLimit": "Jy het reeds {n} spelers op lening, die meeste wat 'n klub gelyktydig mag hê.",
+  "loanLimit": "Jy het reeds vier spelers op lening, die meeste wat 'n klub gelyktydig mag hê.",
   "loanRivalNo": "{club} is van jou mededingers. Hulle sit die foon neer voor jy die sin klaar het.",
   "loanBuyTooSoon": "Te vroeg. {club} wil hom eers 'n bietjie rugby vir jou sien speel voor hulle oor sy verkoop praat.",
   "loanBuyNotEarned": "Nog nie. {club} wil eers sien dat {player} gereeld vir jou speel (wedstryde tot dusver: {apps}/{n}).",

@@ -8203,7 +8203,7 @@
   "loanCounterShare": "Il {club} ci penserebbe se ti caricassi il {share}% dello stipendio.",
   "loanCounterLength": "Il {club} vuole che stia fuori più a lungo: accetterebbe un prestito {len_k}.",
   "loanRefused": "Il {club} rifiuta secco. Non lo lascia andare a queste condizioni.",
-  "loanLimit": "Hai già {n} giocatori in prestito, il massimo che un club può avere insieme.",
+  "loanLimit": "Hai già quattro giocatori in prestito, il massimo che un club può avere insieme.",
   "loanRefused_f": "Il {club} rifiuta secco. Non la lascia andare a queste condizioni.",
   "loanRivalNo": "{club} è un tuo rivale. Mettono giù prima che tu finisca la frase.",
   "loanBuyTooSoon": "Troppo presto. {club} vuole vederlo giocare da te prima di parlare di cessione.",

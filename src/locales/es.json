@@ -8148,7 +8148,7 @@
   "loanCounterShare": "El {club} escucharía si asumieras el {share}% de su salario.",
   "loanCounterLength": "El {club} quiere que salga más tiempo: aceptarían una cesión {len_k}.",
   "loanRefused": "El {club} lo rechaza de plano. No lo sueltan en esas condiciones.",
-  "loanLimit": "Ya tienes {n} jugadores cedidos, el máximo que un club puede tener a la vez.",
+  "loanLimit": "Ya tienes cuatro jugadores cedidos, el máximo que un club puede tener a la vez.",
   "loanRefused_f": "El {club} lo rechaza de plano. No la sueltan en esas condiciones.",
   "loanRivalNo": "{club} son rivales vuestros. Cuelgan antes de que termines la frase.",
   "loanBuyTooSoon": "Demasiado pronto. {club} quiere verlo jugar contigo antes de hablar de venderlo.",
