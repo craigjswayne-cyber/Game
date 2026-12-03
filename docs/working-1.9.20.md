@@ -17,3 +17,9 @@ The open points 1.9.19 left, each researched and closed or stated as it stands (
 - Ages at seven Welsh clubs are estimates (their sites print none).
 - North Wales' black and red is not checked against a source.
 - The five languages have not been read by a native speaker.
+
+## What CI caught
+Three probes, no game code.
+- **pyramidprobe** read a drawn barrage as an away win; it now asks the engine's own `tieWinner`.
+- **roomprobe**'s broken-promise scene: the signing was hurt for three of the eight weeks and the starter got his shirt back; the signing is kept fit and the starter off the bench.
+- **coachriftprobe** now reads the rift's pull after three weeks, before the two copies of a world diverge: lower in 32 of 32. Its twelve-week reading had needed rescuing four times.
