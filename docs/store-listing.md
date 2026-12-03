@@ -120,6 +120,28 @@ First release.
 ```
 *(236 - and the French version is under `Nouveautés` in the French listing below)*
 
+### What's new (500 max) - v1.9.20, Play version code 83
+
+If 1.9.19 (code 82) was never uploaded, use the 1.9.19 text below and add the first sentence of this one.
+
+**en-GB, Play and App Store** (238)
+Tactics rebalanced: the five attack styles are now evenly matched, so playing wide is no longer a handicap and the kicking game is no longer the safe answer. Welsh Super Division grounds and squad ages corrected from the clubs' own pages.
+
+**fr-FR, Play and App Store** (244)
+Tactiques rééquilibrées : les cinq styles d'attaque se valent désormais, le jeu au large n'est plus un handicap et le jeu au pied n'est plus la réponse évidente. Stades et âges de la Super Division galloise corrigés d'après les sites des clubs.
+
+**es-ES, Play and App Store** (246)
+Tácticas reequilibradas: los cinco estilos de ataque están ahora igualados, jugar abierto ya no es una desventaja y el juego al pie ya no es la respuesta segura. Estadios y edades de la Superdivisión galesa corregidos con los datos de los clubes.
+
+**it-IT, Play and App Store** (232)
+Tattiche riequilibrate: i cinque stili d'attacco ora si equivalgono, il gioco al largo non è più uno svantaggio e il gioco al piede non è più la risposta sicura. Stadi ed età della Super Divisione gallese corretti dai siti dei club.
+
+**ja-JP, Play and App Store** (110)
+戦術バランスを調整：5つのアタックスタイルの強さが揃い、ワイド展開が不利になることも、キック主体が安全策になることもなくなった。ウェールズ・スーパーディビジョンのスタジアムと選手の年齢を各クラブの公式情報に合わせて修正。
+
+**af, Play and App Store** (244)
+Taktiek herbalanseer: die vyf aanvalstyle is nou gelyk, wye spel is nie meer 'n nadeel nie en die skopspel is nie meer die veilige antwoord nie. Walliese Superafdeling se velde en spelers se ouderdomme reggestel volgens die klubs se eie blaaie.
+
 ### What's new (500 max) - v1.9.19, Play version code 82 (confirm 81 is accepted on the Console first)
 
 **en-GB, Play and App Store** (495)

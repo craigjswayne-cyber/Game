@@ -139,8 +139,16 @@ interface StyleFx {
 export const ATK_FX: Record<AtkStyle, StyleFx> = {
   direct: { tryF: 0.95, penF: 1.05, turn: 0.75, ground: 0.15, terr: 0, drain: 1.0 },
   pods: { tryF: 1.0, penF: 1.0, turn: 0.95, ground: 0.2, terr: 0, drain: 1.01 },
-  width: { tryF: 1.08, penF: 0.95, turn: 1.1, ground: 0, terr: 0, drain: 1.02 },
-  kick: { tryF: 0.88, penF: 0.98, turn: 0.85, ground: 0, terr: 1.0, drain: 0.98 },
+  // WIDTH UP, THE KICKING GAME'S TERRITORY DOWN (1.9.20). Measured over 1,200
+  // matches a style against all five defences, the kicking game won by 4.70
+  // points a match and width by 1.41, with the other three between 3.06 and
+  // 3.82: a 3.3-point gap between two choices on the same screen, which a
+  // player reported as "swapping tactics doesn't seem to help" and the suite
+  // had been reading as just under its limit. Width was 1.08, 0.95, 1.1 and
+  // the kicking game's territory 1.0. Now width wins by 3.11 and the kicking
+  // game by 3.72, and the five sit within 0.8 of each other.
+  width: { tryF: 1.16, penF: 1.0, turn: 0.95, ground: 0, terr: 0, drain: 1.02 },
+  kick: { tryF: 0.88, penF: 0.98, turn: 0.85, ground: 0, terr: 0.8, drain: 0.98 },
   offload: { tryF: 1.15, penF: 0.97, turn: 1.2, ground: 0, terr: 0, drain: 1.03 },
 }
 

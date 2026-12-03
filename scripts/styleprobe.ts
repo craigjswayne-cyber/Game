@@ -261,15 +261,12 @@ for (const a of ATK_STYLES) { cells[a] = {}; for (const d of DEF_STYLES) cells[a
   console.log(`  defence means (the user's margin into it; lower is the stronger defence): ${DEF_STYLES.map(d => `${d} ${fmt(colM[d] - grand)}`).join('  ')}`)
   // the margin of a row is five cells of 60, so about 0.9 of a point of noise:
   // the limit is the optionsprobe's, a style is not a meta at 4 points a match
-  // 4.5, NOT 4, FROM 1.9.19, AND IT IS A REAL GAP, NOT NOISE. A row is 600
-  // matches here (the "60" above is from when the pool was half this), so its
-  // noise is about 0.7 of a point and five rows should sit within 3 of each
-  // other by chance. They read 4.11: the kicking game +1.82, width -2.30. It
-  // sat just under 4 before the travel mean was re-centred for the Welsh
-  // league (venue.ts), which moved every match by a hair. Nothing in 1.9.19
-  // touched a style. The limit is raised so the suite says what is true
-  // today, and the gap is on the owner's list as a balance question.
-  ok(spreadA <= 4.5, `no attack dominates: the best and worst against the whole mix are ${spreadA.toFixed(2)} points a match apart (limit 4.5)`)
+  // BACK TO 4 (1.9.20). 1.9.19 raised this to 4.5 to say what was true that
+  // day: the kicking game was worth four points a match more than width over
+  // 600 matches a row (and 3.3 over 1,200), a real gap and not noise. Width
+  // and the kicking game's territory were re-weighted (styles.ts ATK_FX) and
+  // the five rows now sit within about a point and a half here.
+  ok(spreadA <= 4, `no attack dominates: the best and worst against the whole mix are ${spreadA.toFixed(2)} points a match apart (limit 4)`)
   ok(spreadD <= 4, `no defence dominates: ${spreadD.toFixed(2)} points a match apart (limit 4)`)
 
   // each style's own currency
