@@ -62,11 +62,16 @@ const TEMPLATE: Pos[] = [
   'WG', 'WG', 'WG', 'WG', 'FB', 'FB',
 ]
 
+// NINE MORE REAL MEN ARE LEFT OUT FOR THEIR NAMES (3 Dec 2026): a man of the
+// same name is already in the game. Llandovery's Rhodri Jones, Tom Pritchard,
+// Cameron Lewis and Ben Evans; Aberavon's Luke Davies, Rhys Thomas and Owen
+// Popple (Pontypool's sheet of 25 Sep has an Owen Popple too); Swansea's Jamie
+// Cox; Cardiff's Tom Williams.
 // one name per man across the whole competition
 const usedNames = new Set<string>()
 /** Names the lists above can deal that a real man already wears somewhere in
  *  the game (scripts/namedup.ts found them): never dealt. */
-const AVOID = new Set(['Iestyn Hopkins', 'Connor Phillips'])
+const AVOID = new Set(['Iestyn Hopkins', 'Connor Phillips', 'Ifan James'])
 
 /**
  * Real men at a club, by id. Only men a 2026-27 source names AT THAT CLUB,
@@ -86,7 +91,7 @@ const REAL: Record<string, RawPlayer[]> = {
   // number, with the region's allocated men marked. Positions are the shirts
   // they wore that night: 16 to 21 are read as hooker, loosehead, tighthead,
   // lock, back row and scrum-half, and 22 and 23 are left out because a
-  // number does not say which back they are. EVERY AGE IS AN ESTIMATE: 20 for
+  // number does not say which back they are. EVERY AGE IN THESE FOUR IS AN ESTIMATE: 20 for
   // an allocated region man, 25 for a club man, more for a captain or a
   // 150-game prop. Four men are left out because the name is already worn:
   // Newport's lock that night (Ebbw Vale's captain is also an Ethan Phillips),
@@ -184,6 +189,180 @@ const REAL: Record<string, RawPlayer[]> = {
     { name: 'Alfie Thomas', pos: 'LK', age: 25, nat: 'WAL', q: 43 },
     { name: 'Morgan Boobyer', pos: 'FL', age: 25, nat: 'WAL', q: 43 },
     { name: 'Nick Fisk Jones', pos: 'SH', age: 20, nat: 'WAL', q: 46 },
+  ],
+  // The club's own squad page (llandoveryrfc.co.uk/squad, read 3 Dec 2026):
+  // name, position and a number, read as his age (they run 20 to 35). The
+  // page says "prop" and "back row" and no more, so the props are dealt to
+  // the two sides in turn and two back-row men wear eight. The eight youngest
+  // (18 and 19) are left to the generator's academy.
+  llandovery: [
+    { name: 'Kian Abraham', pos: 'WG', age: 23, nat: 'WAL', q: 49 },
+    { name: 'Dylan Alford', pos: 'LK', age: 20, nat: 'WAL', q: 46 },
+    { name: 'Corey Baldwin', pos: 'CE', age: 28, nat: 'WAL', q: 56 },
+    { name: 'Ned Bennett', pos: 'WG', age: 24, nat: 'WAL', q: 52 },
+    { name: 'Thomas Curry', pos: 'FL', age: 30, nat: 'WAL', q: 52 },
+    { name: 'Dino Dallavalle', pos: 'LP', age: 31, nat: 'WAL', q: 52 },
+    { name: 'Cerith Davies', pos: 'FL', age: 22, nat: 'WAL', q: 49 },
+    { name: 'Jac Davies', pos: 'FB', age: 23, nat: 'WAL', q: 49 },
+    { name: 'Harri Doel', pos: 'CE', age: 26, nat: 'WAL', q: 54 },
+    { name: 'Griff Evans', pos: 'LK', age: 25, nat: 'WAL', q: 52 },
+    { name: 'Dan Gemine', pos: 'LK', age: 21, nat: 'WAL', q: 46 },
+    { name: 'Llyr Green', pos: 'TP', age: 28, nat: 'WAL', q: 52 },
+    { name: 'Harry Holden', pos: 'LK', age: 22, nat: 'WAL', q: 49 },
+    { name: 'Ioan Hughes', pos: 'FH', age: 28, nat: 'WAL', q: 52 },
+    { name: 'Jamie Hughes', pos: 'LP', age: 30, nat: 'WAL', q: 52 },
+    { name: 'Tom Hughes', pos: 'CE', age: 20, nat: 'WAL', q: 46 },
+    { name: 'Morgan Jones', pos: 'LK', age: 27, nat: 'WAL', q: 52 },
+    { name: 'Sion Jones', pos: 'HK', age: 28, nat: 'WAL', q: 52 },
+    { name: 'Rhodri Lewis', pos: 'SH', age: 22, nat: 'WAL', q: 49 },
+    { name: 'Jack Maynard', pos: 'FH', age: 32, nat: 'WAL', q: 54 },
+    { name: 'George McDonald', pos: 'SH', age: 23, nat: 'WAL', q: 49 },
+    { name: 'Llien Morgan', pos: 'WG', age: 23, nat: 'WAL', q: 49 },
+    { name: 'Tom Phillips', pos: 'TP', age: 20, nat: 'WAL', q: 46 },
+    { name: 'Lloyd Pike', pos: 'FL', age: 28, nat: 'WAL', q: 54 },
+    { name: 'Samuel Potter', pos: 'FH', age: 21, nat: 'WAL', q: 46 },
+    { name: 'Geraint Powell', pos: 'LK', age: 27, nat: 'WAL', q: 52 },
+    { name: 'Joseff Powell', pos: 'N8', age: 31, nat: 'WAL', q: 52 },
+    { name: 'Jac Pritchard', pos: 'LP', age: 20, nat: 'WAL', q: 46 },
+    { name: 'Lucca Setaro', pos: 'SH', age: 22, nat: 'WAL', q: 49 },
+    { name: 'Tiaan Sparrow', pos: 'N8', age: 21, nat: 'WAL', q: 46 },
+    { name: 'Finn Thomas', pos: 'HK', age: 22, nat: 'WAL', q: 49 },
+    { name: 'Harry Thomas', pos: 'HK', age: 21, nat: 'WAL', q: 46 },
+    { name: 'Teifi Thomas', pos: 'LP', age: 20, nat: 'WAL', q: 46 },
+    { name: 'Aaron Warren', pos: 'WG', age: 33, nat: 'WAL', q: 52 },
+    { name: 'Adam Warren', pos: 'CE', age: 35, nat: 'WAL', q: 54 },
+  ],
+  // Cardiff RFC's team at Pontypool, 26 Nov 2026 (cardiffrfc.com, 'Pontypool
+  // RFC - Cardiff RFC Team News'), by shirt number.
+  cardiffath: [
+    { name: 'Harry Fry', pos: 'LP', age: 25, nat: 'WAL', q: 54 },
+    { name: 'Alun Rees', pos: 'HK', age: 25, nat: 'WAL', q: 54 },
+    { name: 'Louis Fletcher', pos: 'TP', age: 25, nat: 'WAL', q: 54 },
+    { name: 'Craig Hudd', pos: 'LK', age: 30, nat: 'WAL', q: 55 },
+    { name: 'Sean Moore', pos: 'LK', age: 25, nat: 'WAL', q: 54 },
+    { name: 'Evan Rees', pos: 'FL', age: 25, nat: 'WAL', q: 54 },
+    { name: 'Alfie Prygodzicz', pos: 'FL', age: 25, nat: 'WAL', q: 54 },
+    { name: 'Nathan Hudd', pos: 'N8', age: 25, nat: 'WAL', q: 54 },
+    { name: 'Sion Davies', pos: 'SH', age: 25, nat: 'WAL', q: 54 },
+    { name: 'Lloyd Lucas', pos: 'FH', age: 25, nat: 'WAL', q: 54 },
+    { name: 'Rhys Cummings', pos: 'WG', age: 25, nat: 'WAL', q: 54 },
+    { name: 'Isaac Marsh', pos: 'CE', age: 25, nat: 'WAL', q: 54 },
+    { name: 'Joe Goodchild', pos: 'WG', age: 25, nat: 'WAL', q: 54 },
+    { name: 'Ben Coomer', pos: 'FB', age: 25, nat: 'WAL', q: 54 },
+    { name: 'Ethan Coombes', pos: 'HK', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Vinnay Cleak', pos: 'LP', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Tom Harper', pos: 'TP', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Sonny McCabe', pos: 'LK', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Kian Lloyd', pos: 'FL', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Ethan Lloyd', pos: 'SH', age: 28, nat: 'WAL', q: 52 },
+  ],
+  // The club's team to play Carmarthen, 24 Oct 2026 (aberavonrugby.co.uk,
+  // 'Team News: Aberavon v Carmarthen'): the XV by shirt and six replacements
+  // in the order named, read as 16 to 21.
+  aberavon: [
+    { name: 'Theo Malik', pos: 'LP', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Eli Cowan', pos: 'TP', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Lewis Marsh', pos: 'LK', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Evan Weston', pos: 'FL', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Elis Cox', pos: 'FL', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Elis Horgan', pos: 'SH', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Stef Jac Jones', pos: 'FH', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Frankie Jones', pos: 'WG', age: 30, nat: 'WAL', q: 51 },
+    { name: 'Garyn Smith', pos: 'CE', age: 25, nat: 'WAL', q: 50 },
+    { name: 'James Price', pos: 'CE', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Felix Gilbert', pos: 'WG', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Morgan Williams', pos: 'FB', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Callum Bolland', pos: 'HK', age: 25, nat: 'WAL', q: 46 },
+    { name: 'Saul Hurley', pos: 'LP', age: 25, nat: 'WAL', q: 46 },
+    { name: 'Tyler Murvai', pos: 'TP', age: 25, nat: 'WAL', q: 46 },
+    { name: 'Evan Hill', pos: 'LK', age: 25, nat: 'WAL', q: 46 },
+    { name: 'Brandon Owens', pos: 'FL', age: 25, nat: 'WAL', q: 46 },
+    { name: 'Ashton Evans', pos: 'SH', age: 25, nat: 'WAL', q: 46 },
+  ],
+  // Carmarthen's team at St Helen's, 27 Nov 2026 (carmarthenquinsrfc.co.uk,
+  // 'Team named for St Helen's clash'), by shirt number; the men the club
+  // marks as the west region's are 20.
+  carmarthen: [
+    { name: 'Ifan James', pos: 'LP', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Lewis Morgan', pos: 'HK', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Yestyn Cook', pos: 'TP', age: 20, nat: 'WAL', q: 50 },
+    { name: 'Iestyn Richards', pos: 'LK', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Lee Taylor', pos: 'LK', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Luca Giannini', pos: 'FL', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Joe Denman', pos: 'FL', age: 20, nat: 'WAL', q: 50 },
+    { name: 'Lewys Millin', pos: 'N8', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Alfie Luger', pos: 'SH', age: 20, nat: 'WAL', q: 50 },
+    { name: 'Madoc Evans', pos: 'FH', age: 20, nat: 'WAL', q: 50 },
+    { name: 'Eilir George', pos: 'WG', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Gabriel McDonald', pos: 'CE', age: 20, nat: 'WAL', q: 50 },
+    { name: 'Jayden Brown', pos: 'CE', age: 20, nat: 'WAL', q: 50 },
+    { name: 'Ifan Davies', pos: 'WG', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Iori Badham', pos: 'FB', age: 20, nat: 'WAL', q: 50 },
+    { name: 'Rhys Fawcett', pos: 'HK', age: 25, nat: 'WAL', q: 46 },
+    { name: 'Keanu Evans', pos: 'LP', age: 20, nat: 'WAL', q: 47 },
+    { name: 'Connor Allen', pos: 'TP', age: 25, nat: 'WAL', q: 46 },
+    { name: 'Gabe Cahsay', pos: 'LK', age: 20, nat: 'WAL', q: 47 },
+    { name: 'Ryan Bean', pos: 'FL', age: 25, nat: 'WAL', q: 46 },
+    { name: 'Shaun Evans', pos: 'SH', age: 29, nat: 'WAL', q: 48 },
+  ],
+  // Swansea RFC's team to face Carmarthen, 27 Nov 2026 (swansearfc.com), by
+  // shirt number.
+  swanseawh: [
+    { name: 'Tom Crockett', pos: 'LP', age: 25, nat: 'WAL', q: 49 },
+    { name: 'Ellis Fackrell', pos: 'TP', age: 25, nat: 'WAL', q: 49 },
+    { name: 'Theo Currie', pos: 'LK', age: 25, nat: 'WAL', q: 49 },
+    { name: 'Cai Arnold', pos: 'LK', age: 25, nat: 'WAL', q: 49 },
+    { name: 'Jake Roberts', pos: 'FL', age: 25, nat: 'WAL', q: 49 },
+    { name: 'Callum Bowden', pos: 'FL', age: 25, nat: 'WAL', q: 49 },
+    { name: 'Jacob Hopkins', pos: 'N8', age: 25, nat: 'WAL', q: 49 },
+    { name: 'Matthew Aubrey', pos: 'SH', age: 29, nat: 'WAL', q: 51 },
+    { name: 'Luke Scully', pos: 'FH', age: 25, nat: 'WAL', q: 49 },
+    { name: 'Mat Protheroe', pos: 'WG', age: 30, nat: 'WAL', q: 52 },
+    { name: 'Jack Hoskins', pos: 'CE', age: 25, nat: 'WAL', q: 49 },
+    { name: 'Joe Thomas', pos: 'CE', age: 25, nat: 'WAL', q: 49 },
+    { name: 'Liam Lloyd', pos: 'WG', age: 25, nat: 'WAL', q: 49 },
+    { name: 'Josh Phillips', pos: 'FB', age: 25, nat: 'WAL', q: 49 },
+    { name: 'Logan Lloyd', pos: 'HK', age: 25, nat: 'WAL', q: 45 },
+    { name: 'Morgan James', pos: 'LP', age: 25, nat: 'WAL', q: 45 },
+    { name: 'Cellan James', pos: 'TP', age: 25, nat: 'WAL', q: 45 },
+    { name: 'Chris Thompson', pos: 'LK', age: 25, nat: 'WAL', q: 45 },
+    { name: 'Ethan Fackrell', pos: 'FL', age: 25, nat: 'WAL', q: 45 },
+    { name: 'Iwan Temblett', pos: 'SH', age: 25, nat: 'WAL', q: 45 },
+  ],
+  // The north's own senior squad page (rgc.wales/teams/seniors, read 3 Dec
+  // 2026), which groups its men by position. "Back row" is all it says of
+  // six of them: four at flanker, two at eight.
+  rgc: [
+    { name: 'Gareth Parry', pos: 'LP', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Jessie Williams', pos: 'LP', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Osian Burt', pos: 'HK', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Jac Petch-Jones', pos: 'HK', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Rob Jones', pos: 'HK', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Patrick Nelson', pos: 'TP', age: 21, nat: 'WAL', q: 47 },
+    { name: 'Oliver Roe', pos: 'TP', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Pedr Jones', pos: 'TP', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Will Kellett', pos: 'LK', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Tal Taylor', pos: 'LK', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Harper Chamberlain', pos: 'LK', age: 20, nat: 'WAL', q: 44 },
+    { name: 'Sam Williams', pos: 'FL', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Dafydd Thirsk', pos: 'FL', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Celt Ffransis Roberts', pos: 'FL', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Morgan Dryhurst-Jones', pos: 'FL', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Huw Davies', pos: 'N8', age: 24, nat: 'WAL', q: 47 },
+    { name: 'Dylan Avery', pos: 'N8', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Tudur Jones', pos: 'SH', age: 20, nat: 'WAL', q: 44 },
+    { name: 'Niall Povall', pos: 'SH', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Billy McBryde', pos: 'FH', age: 29, nat: 'WAL', q: 54 },
+    { name: 'Osian Llewelyn', pos: 'CE', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Danny Cross', pos: 'CE', age: 27, nat: 'WAL', q: 46 },
+    { name: 'Delwyn Jones', pos: 'CE', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Louis Williams', pos: 'CE', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Afon Bagshaw', pos: 'CE', age: 26, nat: 'WAL', q: 49 },
+    { name: 'Gruff Llwyd', pos: 'WG', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Ieuan Cornelius', pos: 'WG', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Jac Williams', pos: 'WG', age: 20, nat: 'WAL', q: 44 },
+    { name: 'Sam Jones', pos: 'WG', age: 23, nat: 'WAL', q: 43 },
+    { name: 'Dion Jones', pos: 'FB', age: 23, nat: 'WAL', q: 47 },
   ],
 }
 

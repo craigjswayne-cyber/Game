@@ -20,6 +20,10 @@ let fails = 0
 const bad = (m: string) => { fails++; console.error('FAIL: ' + m) }
 
 const g = newGame('northampton', 'Haggle Probe', 12345)
+// the board is held off (1.9.19): this walk never picks a side, and on the
+// re-dealt world the manager was sacked inside the 24 weeks, so every offer
+// below was answered "You have no club to do that for"
+g.boardGrace = 999_999
 // into deadline week: a fee bid outside the transfer window is refused before
 // any haggling starts (1.8.1), and this probe is about the haggling
 for (let i = 0; i < 24; i++) processWeekAndAdvance(g)

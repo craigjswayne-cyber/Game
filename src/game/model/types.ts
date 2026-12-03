@@ -1822,6 +1822,8 @@ export interface GameState {
   /** absolute week the availability counter last ticked (see settleGameTime),
    *  so a double-called settle cannot count one match twice */
   availWeek?: number
+  /** this season's friendlies are out of every p.avail (gametime.ts, 1.9.19) */
+  availNoFr?: boolean
   /** THE ANNUAL (user: "there should be a forced page that says 'ready for a
    *  new season?'"). Stamped by the rollover with the season just finished;
    *  the UI routes Continue to the Annual page until its button clears it.

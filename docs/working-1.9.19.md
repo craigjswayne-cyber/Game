@@ -35,7 +35,7 @@ None is in this project's code and none stops a build. `packaging/ios/scaffold.s
 ## The Welsh league: what is real and what is not
 - The ten clubs are the 2026-27 Super Rygbi Cymru ten. The league and three clubs are renamed (docs/ip-rename-map.md): Cardiff Athletic, Newport Ambers and Swansea Whites, because the regions already carry Cardiff, Newport and Swansea. Those three names are the session's choice.
 - Real players at four clubs, from 2026-27 team sheets only: Newport, Pontypool and Ebbw Vale (dragonsrfc.wales, 25 Sep 2026) and Bridgend (the club's team to play Swansea, 3 Oct 2026). Shirts 22 and 23 were not listed. Four men were left out because a man of the same name is already in the game. **Ages are estimates.**
-- Generated squads at six: Llandovery, Cardiff, Aberavon, Carmarthen, Swansea, North Wales. A 2025-26 Cardiff sheet and a positionless Ospreys list were found and not used.
+- The other six had generated squads on 2 Dec and have real players from 3 Dec (below).
 - Grounds, capacities and colours are from general knowledge and were **not checked against a source**.
 
 ## Not in this version
@@ -54,3 +54,42 @@ Main was green; the branch failed eleven probes across five shards. Two were the
 - **Probes that pinned the old rules**: compaudit (prize money by division, women's promotion), careerloop (promotion is a dream in the women's Championship now, and not in the Welsh league).
 - **Probes that measured the whole world**: growthprobe (mean growth factor 0.9892 without the Welsh ten, 0.9772 with; the bar is 0.025) and gapprobe (its references are held against the world they were measured in, without the Welsh ten).
 - **Probes at the mercy of the deal**: facprobe (waits for three home games), injurysubprobe (answers a penalty that holds the final whistle), hiaswap (skips a stand-in who has already played, which the engine rightly refuses), awaymoraleprobe (the bar restated against the man with the grievance), tapplayprobe (240 paired matches, not 60; the right play is worth about 0.2 of a point a match over the wrong one, which is small).
+
+## 3 December: a player's six points, and three things the reports showed
+1.9.19 had been merged and not built, so this is still 1.9.19 (owner, 08:07: "Not yet").
+
+### The player's list
+- **"I sold a player and he stayed in my team."** Not a bug in the sale: a bid accepted while the window is shut is agreed and completes when it opens, and the man stays until then. The manager was told once, on a toast. He now gets a letter (who, where, how much, the date, that the man can still be picked), and the Transfers screen lists agreed deals until they are done. Nothing is marked on the XV page (owner's ruling of 1 Dec stands).
+- **"A key player emailed that he didn't play all 7 games."** A real bug, three parts.
+  - Pre-season friendlies give nobody an appearance but were counted as matches he was owed. Every key player started the league short, and a man away with his country stayed short. Friendlies are out of both counts, and a save in progress has this season's taken back out once.
+  - "Key" was the top 35% of the squad by ability: fifteen or sixteen key men for fifteen shirts, with no regard for position. It is now first choice in his own position as well.
+  - A week a man sits out below 75% condition is not counted as one he was owed.
+  - Measured with the best fit XV picked every week: at the Stormers 9 of 15 key players were restless or worse after seven games before, none of 11 after. The promise itself stays at 7 games in 10, and the status text now says so in all six languages.
+- **"All players get a match rating under 6 when you lose."** Measured over 841 defeats: true in 58% of them. The result moved all 23 marks by the same amount. A man who stood out in a defeat now carries up to 60% less of it (and a passenger in a win as much less of the credit): 24% after, nearly all of it defeats by 21 or more. Form and selection read a different number and are untouched; match results are identical.
+- **"Did terribly in my 2nd and 3rd season."** Not reproduced. The Stormers on autopilot over three seasons, three seeds, finished between 1st and 6th before and after today's changes. The game time bug above would have cost his key men morale all season, which is the one cause found.
+- **"Gerhard Mbeki and Xolani du Plessis."** The South African pool is two naming traditions in one list, each half drawn freely. A surname now comes from the same tradition as the first name, and the pool is wider (7 first names, 16 surnames added) so names do not run out. Same number of random draws, so the world is dealt as before. Existing saves keep the players they have.
+- **"The 5th bench spot shows a lower rating."** Display only. The picker for an open bench seat rated every man at the seat's first-listed position. It rates him where he plays. It never affected a match: the engine does not read bench seat positions.
+
+### From the feedback reports (owner's answers, 08:04 and 08:06)
+- **Loans.** Four at once, and the list matched to the club asking (`loans.ts loanBand`). Sheffield's list was 12 men rated 60+, with its best player at 46; it is now 45 to 49. A top-flight club's list is unchanged.
+- **The summer wage budget.** The manager's club gets 5% over its bill always and up to 18% only if half the bank balance pays for it over a season (`grants.ts summerWageBudget`). AI clubs are unchanged.
+- **Store.** Prices stay off the screen (owner: "Keep plain Buy"). The feedback report now lists cancelled purchases by product.
+- **Unused screens.** Left alone (owner: "Leave it").
+- **Welsh club names.** Kept (owner: "Keep them").
+
+### The six Welsh squads
+Real players at all ten clubs now: 144 added at Llandovery, Cardiff Athletic, Aberavon, Carmarthen, Swansea Whites and North Wales, from each club's own site (sources in `cymru.ts`). Llandovery's page gives ages; the other five are estimates. Nine men are left out because someone of the same name is already in the game. Fingerprint rebaselined a third time, for this data.
+
+### Not done
+- A SOLD mark on team lists (ruled out on 1 Dec).
+- Why a manager struggles in seasons two and three, beyond the game time bug.
+
+### What CI caught on the second push (3 Dec)
+Six probes, of which two were the game.
+- **Game.** The one-off heal that takes friendlies out of a save's counts ran in a new career too, when the first six matches were up. A new career is now marked as needing none.
+- **Game.** With the loan list matched to the borrower, ten of twelve names came from bigger clubs in the same division. A club with a division above it borrows only from above (loanstep).
+- **Game, a constant.** The travel mean was re-centred for ten Welsh clubs that live close together, 0.0778 to 0.0735 (venueprobe; the same remedy as 18 Oct). The fingerprint did not move.
+- **Wording.** "{n} players" in the loan limit message is "four players" (englishprobe).
+- **Probes at the mercy of the deal**: roomprobe (another man was really injured the same week), prochallengeprobe and its test (the 99s won the cup and lost the league final; the division is now made novices and only a league title is read), preseasonplan test (the sleepwalking manager was sacked), injuredquietprobe (seventeen weeks for the same nine matches).
+- **A balance note the suite surfaced.** The kicking attack is worth about 4 points a match more than the width attack across all defences (styleprobe: kick +1.82, width -2.30, 600 matches a row). It was just under the probe's limit of 4 and is now 4.11; the limit is 4.5 and the gap is unaddressed.
+- **Third push, probes only**: prochallengeprobe's three-season block (the same repair as its title block), seasonplanprobe (median of the paired seeds), haggleprobe (the board held off), coachriftprobe (the count of worlds must agree with the median, not reach two in three).

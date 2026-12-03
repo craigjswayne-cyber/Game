@@ -111,6 +111,18 @@ try {
     await c.waitForSelector('[data-nat-cand]')
     ok(await c.locator('[data-nat-cand]').count() === 3, `${width}: three candidates for the post`)
     ok(await over(c) <= 0, `${width}: Club & Country is no wider than the screen with the list open`)
+
+    // ---- a sale agreed while the window is shut is listed until it is done (1.9.19) ----
+    await c.evaluate(() => {
+      const S = window.rugbyStore.getState(); const g = S.game; const u = g.clubs[g.userClubId]
+      const pid = u.players.find(id => !g.players[id].acad)
+      g.pendingDeals = [{ id: g.nextId++, kind: 'sell', playerId: pid, clubId: 'ebbwvale', myClubId: g.userClubId, fee: 20000, season: g.season, week: g.week }]
+      S.touch(); S.go('transfers')
+    })
+    await c.locator('.tab-bar button').nth(2).click()
+    await c.waitForSelector('[data-agreed-waiting]', { timeout: 8000 })
+    ok((await c.locator('[data-agreed-waiting]').innerText()).includes('Ebbw'), `${width}: the Deals tab lists the agreed sale and where he is going`)
+    ok(await over(c) <= 0, `${width}: the Deals tab is no wider than the screen`)
     await c.close()
   }
 } catch (e) {

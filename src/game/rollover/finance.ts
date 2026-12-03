@@ -3,7 +3,7 @@
 // board mood, and the money the board promised the manager.
 import { aiTransferBudget } from '../aiecon'
 import { proBlocksMoney } from '../prochallenge'
-import { openingWageBudget } from '../grants'
+import { openingWageBudget, summerWageBudget } from '../grants'
 import { splitFor } from '../bench'
 import { book } from '../books'
 import { offersFor, SLOTS } from '../commercial'
@@ -251,7 +251,9 @@ export function resetBudgets(state: GameState, finishFrac: Map<string, number>, 
     // manager took, the line read nil. Each summer it is at least the opening
     // figure for the bill the club now pays; a budget already above that
     // (a squad sold down, a takeover's raise) is kept.
-    club.wageBudget = Math.max(club.wageBudget, openingWageBudget(state, club))
+    // ...and from 1.9.19 the manager's own answers to the bank, so spending to
+    // the line is no longer how the line moves (grants.ts summerWageBudget)
+    club.wageBudget = Math.max(club.wageBudget, isMyClub(state, club.id) ? summerWageBudget(state, club) : openingWageBudget(state, club))
     // the board injections bought this season stay spendable: whatever of
     // that cash is still in the account is the floor of next season's
     // allowance, not 15% of it (scripts/qa/p5_inject.ts, 1.6.3)

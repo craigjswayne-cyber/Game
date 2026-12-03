@@ -518,6 +518,9 @@ export function newGame(userClubId: string, managerName: string, seed: number, c
   resetIds(1)
 
   const state: GameState = {
+    // a career begun on 1.9.19 never had friendlies in a man's weeks owed
+    // (gametime.ts), so there is nothing to take back out of it
+    availNoFr: true,
     seed,
     gender,
     mgrGender,

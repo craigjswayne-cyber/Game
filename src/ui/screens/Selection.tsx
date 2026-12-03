@@ -305,7 +305,11 @@ export default function SelectionPane() {
                   style={tac.lineup.includes(p.id) ? { opacity: .55 } : undefined}>
                   <td><PosBadge pos={p.pos} /></td>
                   <td className="name">{p.name}{tac.lineup.includes(p.id) ? t('selection.selected') : ''}</td>
-                  <td><Stars ca={effAt(p, pos)} /></td>
+                  {/* an open seat rates each man where he plays, as the list is
+                      sorted: it showed him at the seat's first position, so a
+                      number eight read lower in the 20 shirt than on his own
+                      page (player report, 3 Dec 2026) */}
+                  <td><Stars ca={effAt(p, openSeat ? p.pos : pos)} /></td>
                   <td><FormPill v={p.form} trend={formTrend(p)} /></td>
                   <td className="num"><CondPct v={p.cond} /></td>
                 </tr>

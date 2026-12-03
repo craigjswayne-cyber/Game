@@ -854,7 +854,18 @@ export function respondToOffer(state: GameState, offerId: number, accept: boolea
         // how the man himself takes it, from today (1.9.18, restless.ts)
         felt: saleAgreedFelt(state, p, bidder),
       })
-      return t('reply.saleAgreed', { player: p.name, club: bidder.name, fee: fmtMoney(o.fee), ...openDate(state) })
+      // IN WRITING (1.9.19). The one line above was all a manager was told,
+      // on a toast, and the man then stayed in his squad for weeks: "I sold a
+      // player and he stayed in my team", twice from the same player (3 Dec
+      // 2026). A letter says when he goes and that he can be picked until
+      // then, and the Transfers screen lists the deal until it is done.
+      const v = { player: p.name, club: bidder.name, fee: fmtMoney(o.fee), ...openDate(state) }
+      state.news.push({
+        id: state.nextId++, week: state.week, season: state.season, type: 'transfer', read: false,
+        subject: tIn('en', 'news.saleAgreedSubj', v), body: tIn('en', 'news.saleAgreed', v),
+        k: 'news.saleAgreed', v, playerId: p.id,
+      })
+      return t('reply.saleAgreed', v)
     }
     o.status = 'accepted'
     executeTransfer(state, p, bidder.id, o.fee)

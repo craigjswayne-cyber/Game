@@ -122,23 +122,23 @@ First release.
 
 ### What's new (500 max) - v1.9.19, Play version code 82 (confirm 81 is accepted on the Console first)
 
-**en-GB, Play and App Store** (487)
-New from your feedback on Discord: ask the board for a bigger wage budget, and a promoted club gets one nearer its new division. Wage room on screen now matches the signing rule. Lower-league sides are no longer out-coached before kick-off. Promotion and relegation in the women's leagues. Prize money scaled by division. National coaches hire three assistants and get a monthly form report. A new league to play: the Welsh Super Division, ten clubs. Thirteen more South African players.
+**en-GB, Play and App Store** (495)
+From your feedback: ask the board for a bigger wage budget. Key players no longer complain about games they could not have played. A player who stands out in a defeat gets a fair rating. Loans are capped at four and matched to your squad. Lower-league sides are no longer out-coached. Promotion and relegation in the women's leagues. Prize money by division. National coaches hire three assistants and get a monthly form report. New league: the Welsh Super Division, ten clubs with real players.
 
-**fr-FR, Play and App Store** (499)
-Nouveau, d'après vos retours sur Discord : demandez au conseil un budget salarial plus important, et un club promu en reçoit un plus proche de sa nouvelle division. En divisions inférieures, l'adversaire n'est plus mieux entraîné d'office. Promotion et relégation dans les championnats féminins. Primes de fin de saison selon la division. Les sélectionneurs nomment trois adjoints et reçoivent un point de forme mensuel. Nouveau : la Super Division galloise, dix clubs. Treize Sud-Africains de plus.
+**fr-FR, Play and App Store** (491)
+D'après vos retours : demandez au conseil un budget salarial plus important. Les joueurs clés ne se plaignent plus de matchs qu'ils ne pouvaient pas jouer. Un joueur qui brille dans une défaite reçoit une note juste. Quatre prêts au maximum, adaptés au niveau de votre effectif. Promotion et relégation dans les championnats féminins. Primes selon la division. Les sélectionneurs nomment trois adjoints et reçoivent un point de forme mensuel. Nouveau : la Super Division galloise, dix clubs.
 
-**es-ES, Play and App Store** (487)
-Nuevo, con vuestros comentarios en Discord: pide a la junta más presupuesto salarial, y un club ascendido recibe uno más cercano al de su nueva división. Los clubes de categorías inferiores ya no salen en desventaja por los entrenadores. Ascensos y descensos en las ligas femeninas. Premios de final de temporada según la división. Los seleccionadores nombran tres ayudantes y reciben un informe mensual de forma. Nueva liga: la Superdivisión galesa, diez clubes. Trece sudafricanos más.
+**es-ES, Play and App Store** (476)
+Con vuestros comentarios: pide a la junta más presupuesto salarial. Los jugadores clave ya no se quejan por partidos que no podían jugar. Quien destaca en una derrota recibe una nota justa. Máximo de cuatro cedidos, ajustados al nivel de tu plantilla. Ascensos y descensos en las ligas femeninas. Premios según la división. Los seleccionadores nombran tres ayudantes y reciben un informe mensual de forma. Nueva liga: la Superdivisión galesa, diez clubes con jugadores reales.
 
-**it-IT, Play and App Store** (493)
-Novità, dai vostri commenti su Discord: chiedi al consiglio più budget ingaggi, e un club promosso ne riceve uno più vicino a quello della nuova divisione. I club delle categorie inferiori non partono più svantaggiati dagli allenatori. Promozioni e retrocessioni nei campionati femminili. Premi di fine stagione in base alla divisione. I ct nominano tre assistenti e ricevono un rapporto mensile sulla forma. Nuovo campionato: la Super Divisione gallese, dieci club. Altri tredici sudafricani.
+**it-IT, Play and App Store** (489)
+Dai vostri commenti: chiedi al consiglio più budget ingaggi. I giocatori chiave non si lamentano più per partite che non potevano giocare. Chi si distingue in una sconfitta riceve un voto giusto. Massimo quattro prestiti, adatti al livello della tua rosa. Promozioni e retrocessioni nei campionati femminili. Premi in base alla divisione. I ct nominano tre assistenti e ricevono un rapporto mensile sulla forma. Nuovo campionato: la Super Divisione gallese, dieci club con giocatori reali.
 
-**ja-JP, Play and App Store** (205)
-Discordの皆さんの声から：取締役会に給与予算の増額を願い出られるように。昇格したクラブには新しいディビジョンに近い予算が与えられる。下部リーグのクラブがコーチ陣の差で不利になる問題を修正。女子リーグに昇格と降格を導入。賞金をディビジョンごとに調整。代表監督は3人のコーチを任命でき、毎月選手の近況報告が届く。新リーグ「ウェールズ・スーパーディビジョン」（10クラブ）を追加。南アフリカの選手を13人追加。
+**ja-JP, Play and App Store** (216)
+皆さんの声から：取締役会に給与予算の増額を願い出られるように。主力選手が出場できなかった試合について不満を言う問題を修正。敗戦でも活躍した選手には正当な評価点が付く。レンタルは同時に4人まで、自チームの実力に近い選手が対象に。女子リーグに昇格と降格を導入。賞金をディビジョンごとに調整。代表監督は3人のアシスタントを任命でき、毎月選手の近況報告が届く。新リーグ「ウェールズ・スーパーディビジョン」（実在選手を含む10クラブ）を追加。
 
-**af, Play and App Store** (460)
-Nuut, uit julle terugvoer op Discord: vra die Raad vir 'n groter salarisbegroting, en 'n klub wat bevorder word, kry een nader aan sy nuwe afdeling. Spanne in die laer ligas word nie meer deur afrigting benadeel nie. Bevordering en degradering in die vroueligas. Prysgeld volgens afdeling. Nasionale afrigters stel drie assistente aan en kry 'n maandelikse vormverslag. 'n Nuwe liga: die Walliese Superafdeling, tien klubs. Dertien nog Suid-Afrikaanse spelers.
+**af, Play and App Store** (480)
+Uit julle terugvoer: vra die Raad vir 'n groter salarisbegroting. Sleutelspelers kla nie meer oor wedstryde wat hulle nie kon speel nie. 'n Speler wat in 'n nederlaag uitblink, kry 'n regverdige punt. Hoogstens vier spelers op lening, naby jou groep se vlak. Bevordering en degradering in die vroueligas. Prysgeld volgens afdeling. Nasionale afrigters stel drie assistente aan en kry 'n maandelikse vormverslag. Nuwe liga: die Walliese Superafdeling, tien klubs met regte spelers.
 
 ### What's new (500 max) - v1.9.18, Play version code 81 (confirm 80 is accepted on the Console first)
 

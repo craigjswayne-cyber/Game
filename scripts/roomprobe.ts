@@ -290,6 +290,11 @@ console.log('\n--- 7. the final week of an injury: rest, or bring him back early
   for (const q of g.press) if (!q.answered) q.answered = true
   const club = g.clubs[g.userClubId]
   const p = g.players[club.tactic.lineup[3]!]
+  // HE IS THE ONLY MAN A WEEK FROM FIT (1.9.19). The office brings one return
+  // a week, the best player first, and on a world re-dealt by new squad data
+  // a better man at the club was really injured and due back the same week:
+  // the scene went to him, rightly, and every check below read it as missing.
+  for (const id of club.players) { const q = g.players[id]; if (q && q.id !== p.id && q.injury?.until === g.week + 2) q.injury.until += 1 }
   p.injury = { desc: 'hamstring strain', dk: 'injury.hamstring', until: g.week + 2, weeks: 4 }
   p.stats.starts = Math.max(3, p.stats.starts)
   roomTidy(g)

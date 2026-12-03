@@ -158,7 +158,7 @@ const N: Record<string, [string[], string[]]> = {
   ITA: [['Marco', 'Luca', 'Matteo', 'Alessandro', 'Federico', 'Giovanni', 'Lorenzo', 'Tommaso', 'Riccardo', 'Davide', 'Paolo', 'Nicolo', 'Andrea', 'Emanuele', 'Filippo', 'Gabriele', 'Leonardo', 'Massimo', 'Pietro', 'Simone', 'Stefano', 'Vittorio', 'Cristian', 'Dario', 'Enrico', 'Fabio', 'Giulio', 'Michele', 'Roberto', 'Samuele', 'Tiziano', 'Valerio', 'Alberto', 'Claudio', 'Ludovico', 'Sergio'], ['Rossi', 'Ferrari', 'Esposito', 'Bianchi', 'Romano', 'Ricci', 'Marino', 'Greco', 'Conti', 'Gallo', 'Lamaro', 'Fusco', 'Bergamini', 'Sartorello', 'Vicenzi', 'Zanardelli', 'Poggiali', 'Mandruzzato', 'Beltrame', 'Cavagnoli', 'Doglioni', 'Frizzarin', 'Guidolin', 'Melandri', 'Pasqualin', 'Rigoni', 'Salvadori', 'Tessaro', 'Vignolo', 'Bordignon', 'Cerutti', 'Fadalti', 'Lorenzin', 'Mattiuzzo', 'Peracchia', 'Toniolo']],
   NZL: [['Kahu', 'Rieko', 'Caleb', 'Ethan', 'Josh', 'Liam', 'Quinn', 'Ruben', 'Tamati', 'Nikora', 'Beau', 'Finn', 'Manaia', 'Tane', 'Ihaia', 'Rawiri', 'Wiremu', 'Anaru', 'Kauri', 'Matiu', 'Nikau', 'Piripi', 'Rangi', 'Tipene', 'Hemi', 'Koro', 'Marama', 'Paora', 'Reon', 'Taika', 'Ari', 'Corban', 'Deacon', 'Jarrod', 'Kalem', 'Zane'], ['Williams', 'Tuipulotu', 'Ioane', 'Taylor', 'Parata', 'Ngatai', 'Havili', 'Walker-Leawere', 'McKenzie', 'Christie', 'Ratima', 'Sititi', 'Whangapirita', 'Te Kanawa', 'Hurunui', 'Papuni', 'Rakuraku', 'Tainui', 'Waipara', 'Kaipara', 'Mataiti', 'Ngawaka', 'Pouwhare', 'Rewiti', 'Tamaki', 'Wharekura', 'Ahipene', 'Hemara', 'Kohere', 'Manukau', 'Ohia', 'Paretutanganui', 'Rongonui', 'Tautari', 'Waitoa', 'Whitiora']],
   AUS: [['Lachlan', 'Angus', 'Noah', 'Cooper', 'Hunter', 'Riley', 'Jack', 'Tom', 'Darcy', 'Fraser', 'Kalani', 'Taj', 'Bailey', 'Brayden', 'Corey', 'Declan', 'Flynn', 'Jarrah', 'Kobe', 'Lincoln', 'Mackenzie', 'Nash', 'Oliver', 'Paddy', 'Rylan', 'Sonny', 'Tyson', 'Xavier', 'Beau', 'Clancy', 'Digger', 'Hamish', 'Jed', 'Koa', 'Marlon', 'Zeke'], ['Wilson', 'Kellaway', 'Gordon', 'Bell', 'Robertson', 'McReight', 'Tupou', 'Faessler', 'Lonergan', 'Hooper', 'Daugunu', 'Nasser', 'Barrandale', 'Cundy', 'Ellsworth', 'Fitchett', 'Halloran', 'Jerrick', 'Kilminster', 'Lidcombe', 'Marchant', 'Nunnery', 'Oldfield', 'Prendiville', 'Quirk', 'Ranleigh', 'Stapylton', 'Trundle', 'Vellacott', 'Warrender', 'Braddock', 'Chittick', 'Dunmore', 'Gawler', 'Hackworth', 'Ingleby']],
-  RSA: [['Jaco', 'Ruan', 'Johan', 'Pieter', 'Thabo', 'Sipho', 'Lukhanyo', 'Damian', 'Franco', 'Hendrik', 'Wandile', 'Kwagga', 'Marnus', 'Wian', 'Stefan', 'Coenie', 'Lizo', 'Mzwandile', 'Sibusiso', 'Tumelo', 'Aphiwe', 'Bongi', 'Ntokozo', 'Phepsi', 'Rynhardt', 'Schalk', 'Tiaan', 'Vincent', 'Werner', 'Zolani', 'Barend', 'Deon', 'Gerhard', 'Jurie', 'Kobus', 'Nardus'], ['van der Merwe', 'Botha', 'du Plessis', 'Nel', 'Mbeki', 'Steyn', 'Kriel', 'Venter', 'Mostert', 'Nkosi', 'Fourie', 'Marx', 'Oosthuizen', 'Grobbelaar', 'Swanepoel', 'Vermaak', 'Bezuidenhout', 'Nortje', 'Kleynhans', 'Labuschagne', 'Maritz', 'Odendaal', 'Pretorius', 'Radebe', 'Sithole', 'Terblanche', 'Uys', 'Viljoen', 'Zulu', 'Buthelezi', 'Dlamini', 'Erasmus', 'Gxoyiya', 'Hlongwane', 'Jantjies', 'Khumalo']],
+  RSA: [['Jaco', 'Ruan', 'Johan', 'Pieter', 'Thabo', 'Sipho', 'Lukhanyo', 'Damian', 'Franco', 'Hendrik', 'Wandile', 'Kwagga', 'Marnus', 'Wian', 'Stefan', 'Coenie', 'Lizo', 'Mzwandile', 'Sibusiso', 'Tumelo', 'Aphiwe', 'Bongi', 'Ntokozo', 'Phepsi', 'Rynhardt', 'Schalk', 'Tiaan', 'Vincent', 'Werner', 'Zolani', 'Barend', 'Deon', 'Gerhard', 'Jurie', 'Kobus', 'Nardus', 'Siyabonga', 'Lwazi', 'Andile', 'Bongani', 'Themba', 'Sandile', 'Kagiso'], ['van der Merwe', 'Botha', 'du Plessis', 'Nel', 'Mbeki', 'Steyn', 'Kriel', 'Venter', 'Mostert', 'Nkosi', 'Fourie', 'Marx', 'Oosthuizen', 'Grobbelaar', 'Swanepoel', 'Vermaak', 'Bezuidenhout', 'Nortje', 'Kleynhans', 'Labuschagne', 'Maritz', 'Odendaal', 'Pretorius', 'Radebe', 'Sithole', 'Terblanche', 'Uys', 'Viljoen', 'Zulu', 'Buthelezi', 'Dlamini', 'Erasmus', 'Gxoyiya', 'Hlongwane', 'Jantjies', 'Khumalo', 'Ndlovu', 'Mahlangu', 'Mokoena', 'Ngcobo', 'Mthembu', 'Zungu', 'Cele', 'Mkhize', 'Ntuli', 'Shabalala', 'Mazibuko', 'Gumede', 'Molefe', 'Tshabalala', 'Ngubane', 'Mabuza']],
   ARG: [['Santiago', 'Mateo', 'Joaquin', 'Tomas', 'Facundo', 'Bautista', 'Juan', 'Pedro', 'Gonzalo', 'Ignacio', 'Marcos', 'Lucio', 'Agustin', 'Benicio', 'Ciro', 'Dante', 'Emiliano', 'Franco', 'Gaspar', 'Ivan', 'Julian', 'Lautaro', 'Nahuel', 'Octavio', 'Ramiro', 'Simon', 'Thiago', 'Valentin', 'Alejo', 'Bruno', 'Cristobal', 'Dylan', 'Federico', 'Genaro', 'Lisandro', 'Nicanor'], ['Fernandez', 'Gonzalez', 'Rodriguez', 'Lopez', 'Martinez', 'Garcia', 'Sanchez', 'Moroni', 'Petti', 'Isa', 'Carreras', 'Mallia', 'Bordoy', 'Cavallero', 'Dellacqua', 'Echegaray', 'Ferrarotti', 'Gimenez', 'Ibarguren', 'Larrandart', 'Mendizabal', 'Nogues', 'Olivera', 'Pizzarello', 'Quaglia', 'Rubinstein', 'Solveyra', 'Tetaz', 'Ugalde', 'Vergallo', 'Ybarra', 'Zunino', 'Baravalle', 'Cordero', 'Deluca', 'Etchegoyen']],
   FIJ: [['Waisea', 'Semi', 'Josua', 'Viliame', 'Jiuta', 'Peni', 'Iosefo', 'Samu', 'Tevita', 'Ratu', 'Apisai', 'Eroni', 'Netani', 'Kalivati', 'Meli', 'Sireli', 'Taniela', 'Vuate', 'Amenoni', 'Bill', 'Ilaisa', 'Livai', 'Nemani', 'Rusiate', 'Saula', 'Tuidraki', 'Vilimoni', 'Aminiasi', 'Etonia', 'Isikeli', 'Manasa', 'Onisi', 'Salesi', 'Tomasi', 'Vueti', 'Wame'], ['Nayacalevu', 'Radradra', 'Tuisova', 'Mata', 'Ravouvou', 'Botitu', 'Masi', 'Kunavula', 'Tagitagivalu', 'Dolokoto', 'Ikanivere', 'Doge', 'Vosawai', 'Naikadawa', 'Cakaubalavu', 'Rabuli', 'Tikoduadua', 'Vunibaka', 'Bogileka', 'Delaibatiki', 'Kurimudu', 'Naivalurua', 'Qioniwasa', 'Ratulevu', 'Sereki', 'Tabualevu', 'Vakacegu', 'Waqanidrola', 'Bulivou', 'Cavubati', 'Mocevakaca', 'Rabaka', 'Senivutu', 'Tuinaceva', 'Vulaono', 'Yabaki']],
   SAM: [['Iosua', 'Malo', 'Sione', 'Tavita', 'Penieli', 'Faalelei', 'Manu', 'Alofa', 'Petelo', 'Lemi', 'Faasolo', 'Nofoaluma', 'Saveataugafa', 'Tuiletufuga', 'Vaea', 'Aiono', 'Fesuiaʻi', 'Levi', 'Muliaga', 'Peni', 'Saʻu', 'Tanielu', 'Uilisone', 'Vaiotu', 'Aleki', 'Fiso', 'Lauano', 'Netzler'], ['Tuilagi', 'Faleali’i', 'Leiua', 'Taefu', 'Malolo', 'Seuteni', 'Alaalatoa', 'Fidow', 'Lam', 'Motu', 'Tuiloma', 'Sagapolu', 'Faaleava', 'Pelesasa', 'Toomalatai', 'Vaifale', 'Aiolupotea', 'Faleolo', 'Mataʻafa', 'Papaliʻi', 'Salanoa', 'Tapelu', 'Uelese', 'Vailolo', 'Asiata', 'Fuimaono', 'Leaupepe', 'Nuʻuausala']],
@@ -301,6 +301,16 @@ const WF: Record<string, string[]> = {
   CAN: ['Alexa', 'Amelie', 'Brooklyn', 'Camryn', 'Chloe', 'Danika', 'Elowen', 'Emmeline', 'Genevieve', 'Greta', 'Harlow', 'Jaclyn', 'Kaia', 'Keira', 'Larissa', 'Maren', 'Marielle', 'Nadine', 'Noelle', 'Paige', 'Reese', 'Rowyn', 'Shae', 'Sloane', 'Tenille', 'Tessa', 'Willa', 'Wren'],
 }
 
+/** Nations whose pools hold two naming traditions: the first names and the
+ *  surnames of one of them. Everything else in the pool is the other. */
+const KIN: Record<string, { first: Set<string>; last: Set<string> }> = {
+  RSA: {
+    first: new Set(['Thabo', 'Sipho', 'Lukhanyo', 'Wandile', 'Lizo', 'Mzwandile', 'Sibusiso', 'Tumelo', 'Aphiwe', 'Bongi', 'Ntokozo', 'Phepsi', 'Zolani', 'Siyabonga', 'Lwazi', 'Andile', 'Bongani', 'Themba', 'Sandile', 'Kagiso',
+      'Anelisa', 'Ayanda', 'Babalwa', 'Chuma', 'Kegomoditswe', 'Lerato', 'Lindiwe', 'Mandisa', 'Nandi', 'Nokuthula', 'Nolwazi', 'Ntombi', 'Palesa', 'Refilwe', 'Rethabile', 'Sanele', 'Sindiswa', 'Thandeka', 'Thembi', 'Tshegofatso', 'Xoliswa', 'Zanele', 'Zinhle', 'Bulelwa', 'Karabo', 'Mbali', 'Nomvula']),
+    last: new Set(['Mbeki', 'Nkosi', 'Radebe', 'Sithole', 'Zulu', 'Buthelezi', 'Dlamini', 'Gxoyiya', 'Hlongwane', 'Khumalo', 'Ndlovu', 'Mahlangu', 'Mokoena', 'Ngcobo', 'Mthembu', 'Zungu', 'Cele', 'Mkhize', 'Ntuli', 'Shabalala', 'Mazibuko', 'Gumede', 'Molefe', 'Tshabalala', 'Ngubane', 'Mabuza']),
+  },
+}
+
 /**
  * A name for a generated player, in either game.
  *
@@ -313,17 +323,33 @@ export function regenName(rng: () => number, nat: string, taken?: Set<string>, g
   const pool = N[nat] ?? N.ENG
   const firsts = g === 'w' ? (WF[nat] ?? WF.ENG) : pool[0]
   const first = () => firsts[Math.floor(rng() * firsts.length)]
-  const last = () => pool[1][Math.floor(rng() * pool[1].length)]
-  let name = `${first()} ${last()}`
+  // A SURNAME FROM THE SAME COMMUNITY AS THE FIRST NAME (1.9.19). South
+  // Africa's pool is two naming traditions in one list, and drawing each half
+  // freely made "Gerhard Mbeki" and "Sibusiso du Plessis" (player report, 3
+  // Dec 2026). The surname is drawn from the half that goes with the first
+  // name. Still one draw each, so the number stream every seeded world is
+  // built on does not move; only what the draw lands on does.
+  const kin = KIN[nat]
+  const lastFor = (f: string) => {
+    const lasts = kin ? pool[1].filter(l => kin.last.has(l) === kin.first.has(f)) : pool[1]
+    return lasts[Math.floor(rng() * lasts.length)]
+  }
+  const full = () => { const f = first(); return `${f} ${lastFor(f)}` }
+  let name = full()
   if (!taken) return name
 
-  for (let i = 0; i < 30 && taken.has(name.toLowerCase()); i++) name = `${first()} ${last()}`
+  for (let i = 0; i < 30 && taken.has(name.toLowerCase()); i++) name = full()
   if (taken.has(name.toLowerCase())) {
     for (let i = 0; i < 30; i++) {
-      const a = last()
-      const b = last()
+      // (a nation with two traditions keeps the retry's draw order: first
+      // name last, as before, so the double-barrel is matched to it after)
+      const ra = rng(), rb = rng()
+      if (!kin && Math.floor(ra * pool[1].length) === Math.floor(rb * pool[1].length)) continue
+      const f = first()
+      const lasts = kin ? pool[1].filter(l => kin.last.has(l) === kin.first.has(f)) : pool[1]
+      const a = lasts[Math.floor(ra * lasts.length)], b = lasts[Math.floor(rb * lasts.length)]
       if (a === b) continue
-      const alt = `${first()} ${a}-${b}`
+      const alt = `${f} ${a}-${b}`
       if (!taken.has(alt.toLowerCase())) { name = alt; break }
     }
   }

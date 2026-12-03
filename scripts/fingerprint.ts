@@ -24,6 +24,16 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // REBASELINED A THIRD TIME for 1.9.19 (3 Dec 2026), for squad DATA again:
+  // real players at the six Welsh clubs that had none (cymru.ts: Llandovery,
+  // Cardiff Athletic, Aberavon, Carmarthen, Swansea Whites, North Wales), 144
+  // men from the clubs' own pages. The day's engine changes (game time, match
+  // marks, South African names, loans, the summer wage budget, the sale
+  // letter) were all in when this probe last passed on the six below; the
+  // squad data then moved it. The six before this were:
+  //   northampton 16-13 saracens, newcastle 13-21 bath, leicester 32-26 bristol,
+  //   harlequins 28-31 gloucester, sale 37-36 exeter, newcastle 17-43 northampton
+  //
   // REBASELINED AGAIN for 1.9.19 (2 Dec 2026), for the WORLD, not the engine: the
   // Welsh Super Division (data/leagues/cymru.ts) puts ten clubs and their
   // players into the men's world, so every id after them moves and the
@@ -754,12 +764,12 @@ export const EXPECTED: string[] = [
   // bandcheck, eight worlds, 8,136 league games: points 49.8, tries 6.51,
   // home 53.8%, draws 1.8%, blowouts 9.0%, every band holds.
   // Four of six moved; sale-bristol and harlequins-leicester held.
-  'northampton 16-13 saracens',
-  'newcastle 13-21 bath',
-  'leicester 32-26 bristol',
-  'harlequins 28-31 gloucester',
-  'sale 37-36 exeter',
-  'newcastle 17-43 northampton',
+  'harlequins 35-20 newcastle',
+  'saracens 24-20 gloucester',
+  'sale 21-53 bath',
+  'northampton 60-10 bristol',
+  'exeter 14-32 leicester',
+  'saracens 21-29 harlequins',
 ]
 // REBASELINED for 1.8.2 depth (claude/182-depth), FIVE of six moved, and
 // WITHOUT a new draw on the shared stream: the match still takes the one draw
