@@ -1,7 +1,7 @@
 // The loan-in market: borrow tomorrow's stars from the big clubs' benches.
 
 import { proBlocksSigning } from './prochallenge'
-import type { GameState, Player } from './model'
+import type { Club, GameState, Player } from './model'
 import { absWeek, SEASON_WEEKS, fmtWage, leagueTier } from './model'
 import { autoSelect } from './matchEngine'
 import { t, tIn, type Vars } from './i18n'
@@ -55,15 +55,45 @@ export function loanMarket(state: GameState, query = ''): Player[] {
   return [...listed, ...asked]
 }
 
+/**
+ * ---- HOW MANY, AND HOW GOOD (1.9.19) ----
+ *
+ * A feedback report read 52 loans against 28 bids, so it was measured. At
+ * Sheffield and Dings on day one all twelve men on the list were better than
+ * the club's best player (the list held nobody under 60; their best was 46 and
+ * 51), eleven of the twelve said yes at full wages, and nothing counted how
+ * many a club already had. A third-tier side could field half a team of
+ * borrowed men fifteen points better than its own.
+ *
+ * Four at once (owner, 3 Dec 2026: "Both limits"), and the list is matched to
+ * the club that is asking: from a little under its fifteenth man to a little
+ * over its best. For a top-flight club that is the old 60 to 80, unchanged.
+ */
+export const MAX_LOANS_IN = 4
+
+/** Players this club has in on loan now. */
+export function loansIn(state: GameState, club: Club | undefined): number {
+  return (club?.players ?? []).filter(id => !!state.players[id]?.loanFrom).length
+}
+
+/** The ability band a parent club will lend this club from. */
+export function loanBand(state: GameState, club: Club | undefined): [number, number] {
+  const cas = (club?.players ?? []).map(id => state.players[id]).filter(p => p && !p.acad).map(p => p.ca).sort((x, y) => y - x)
+  if (!cas.length) return [60, 80]
+  const lo = Math.min(60, (cas[14] ?? cas[cas.length - 1]) - 2)
+  return [lo, Math.min(80, Math.max(cas[0] + 3, lo + 8))]
+}
+
 /** Young talent parked on big-club benches, available for a season's loan. */
 export function loanTargets(state: GameState): Player[] {
   const user = state.clubs[state.userClubId]
+  const [lo, hi] = loanBand(state, user)
   return Object.values(state.players)
     .filter(p => {
       if (!loanFree(state, p)) return false
       const parent = state.clubs[p.clubId!]
       if (!parent || parent.rep < user.rep + 4) return false
-      if (p.age > 23 || p.ca < 60 || p.ca > 80) return false
+      if (p.age > 23 || p.ca < lo || p.ca > hi) return false
       if (p.injury || p.natSquad) return false
       // LOAN GRAVITY (user, at Esher: "ive been able to loan some huge
       // players... unrealistic that they would take such a step down. the odd
@@ -154,8 +184,9 @@ export function loanApproachable(state: GameState, p: Player): boolean {
   const user = state.clubs[state.userClubId]
   if (!user || !loanFree(state, p)) return false
   if (p.injury || p.natSquad) return false
-  // a development loan, so it is a young player or it is nothing
-  return p.age <= 23
+  // a development loan, so it is a young player or it is nothing, and not a
+  // man far above the squad he would join (loanBand, 1.9.19)
+  return p.age <= 23 && p.ca <= loanBand(state, user)[1]
 }
 
 /** Is this an unsolicited approach rather than a pick off the shop window? */
@@ -229,6 +260,7 @@ export function loanIn(state: GameState, playerId: number, length: LoanLength = 
   if (!parent) return t('reply.unavailable')
   // the same count every signing reads, demoted seniors included (ai.ts)
   if (squadFull(state, user)) return squadFullMsg(state, user)
+  if (loansIn(state, user) >= MAX_LOANS_IN) return t('reply.loanLimit', { n: MAX_LOANS_IN })
   // A LOAN IS A SIGNING AS FAR AS THE RULES ARE CONCERNED (1.8.1). It walked
   // past the embargo, the salary cap and the wage budget, all three, so a club
   // barred from the market or pressed against the cap could borrow its way

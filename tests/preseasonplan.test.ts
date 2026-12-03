@@ -20,6 +20,10 @@ describe('the season plan', () => {
 
   it('closes at the first league match, opens after the last game for next season, and carries over', () => {
     const g = newGame('leicester', 'Plan', 3)
+    // the board is held off: this walk never picks a side, and on a re-dealt
+    // world (1.9.19) the manager was sacked in the last week, which shuts the
+    // plan for a reason this test is not about
+    g.boardGrace = 999_999
     const s0 = g.season
     const mine = () => g.fixtures.filter(f => (f.homeId === g.userClubId || f.awayId === g.userClubId) && f.compId !== 'fr')
     const leaguePlayed = () => mine().some(f => f.compId === g.clubs[g.userClubId].leagueId && f.played)

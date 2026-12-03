@@ -83,6 +83,13 @@ export function blowFullTime(state: GameState, ctx: LiveCtx) {
   finalizeMatch(state, ctx)
 }
 
+/** How far a man's own afternoon has to stand apart from the result before
+ *  the result weighs less on his mark (1.9.19; the reasoning is at the use). */
+const STANDOUT_FROM = 6.0
+const PASSENGER_FROM = 6.0
+const STANDOUT_SPAN = 1.0
+const STANDOUT_SHARE = 0.6
+
 function finalizeMatch(state: GameState, ctx: LiveCtx) {
   const { fx, home, away, rng, detail, derby, isUser } = ctx
   fx.played = true
@@ -187,7 +194,19 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
       // the set-piece verdict lands on the eight who contested it, and on the
       // replacements who came into that contest, but never on a back
       const pack = FW_POS.has(p.pos) ? packEdge : 0
-      const r = clamp(r0 + team + pack + spread, 1, 10)
+      // NOT EVERY MAN IN A BEATEN SIDE HAD A BAD GAME (player report, 3 Dec
+      // 2026: "All players get a match rating under 6. Surely not every
+      // single one of them had a bad game"). Measured over 841 defeats, every
+      // man was under 6.0 in 58% of them, and in 95% of those lost by 21 or
+      // more: the result term moved all twenty-three by the same amount and
+      // was bigger than the difference between them. The man who stood out
+      // in a defeat now carries up to 60% less of it, and the passenger in a
+      // win as much less of the credit. `own`, which feeds form and so
+      // selection, is untouched, as it was.
+      const mine = r0 + spread
+      const apart = team < 0 ? clamp((mine - STANDOUT_FROM) / STANDOUT_SPAN, 0, 1)
+        : team > 0 ? clamp((PASSENGER_FROM - mine) / STANDOUT_SPAN, 0, 1) : 0
+      const r = clamp(r0 + team * (1 - STANDOUT_SHARE * apart) + pack + spread, 1, 10)
       // NOT IN `own`, for the same reason the team term is not: `own` feeds
       // FORM, form drives the auto-picked XV, and the set-piece verdict is a
       // collective one. The first cut of this did put it in form and the effect

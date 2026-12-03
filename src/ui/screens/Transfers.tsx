@@ -8,7 +8,7 @@ import { fineAttr } from '../../game/attributes'
 import { counterIncomingOffer, renewalDemand, respondToOffer, windowOpen } from '../../game/ai'
 import { askingPrice } from '../../game/transferRules'
 import { isDeadlineWeek, openDate, shutDate } from '../../game/window'
-import { LOAN_LENGTHS, LOAN_SHARES, loanHasOption, loanIn, loanMarket, loanTargets, type LoanLength } from '../../game/loans'
+import { LOAN_LENGTHS, LOAN_SHARES, loanHasOption, loanIn, loanMarket, loanTargets, loansIn, MAX_LOANS_IN, type LoanLength } from '../../game/loans'
 import { noteUse } from '../../game/usage'
 import { attrRange, knowledge, persKnown, reportStage, searchKey, seenValue, shownCa } from '../../game/scout'
 import { FormPill, Mark, Nat, PosBadge, SectionTitle, Stars, TwoStep } from '../components'
@@ -261,6 +261,9 @@ export default function Transfers() {
           .filter(Boolean)
           .filter(p => p.contractEnds <= game.season || (p.wantsDeal ?? 0) > 0)
           .sort((a, b) => b.ca - a.ca)
+        const waiting = (game.pendingDeals ?? [])
+          .filter(d => d.myClubId === game.userClubId && game.players[d.playerId])
+          .map(d => ({ d, p: game.players[d.playerId] }))
         const incoming = (game.preContracts ?? [])
           .filter(pc => pc.toClubId === game.userClubId)
           .map(pc => game.players[pc.playerId])
@@ -302,6 +305,27 @@ export default function Transfers() {
             {expiring.length > 0 && (
               <div className="muted" style={{ padding: '8px 14px', fontSize: '0.75rem' }}>
                 {t('transfers.renewNote')}
+              </div>
+            )}
+            {/* AGREED AND WAITING ON THE WINDOW (1.9.19): a sale agreed while it
+                is shut leaves the man in the squad until it opens, and this
+                was the screen a manager looked on to find out why */}
+            {waiting.length > 0 && (
+              <div data-agreed-waiting>
+                <SectionTitle sub={t('transfers.agreedWaitingSub')}>{t('transfers.agreedWaiting')}</SectionTitle>
+                {waiting.map(({ d, p }) => (
+                  <div key={d.id} className="row-item" {...rowNav(() => go('player', p.id))}
+                    style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', borderBottom: '1px solid var(--border)', cursor: 'pointer' }}>
+                    <PosBadge pos={p.pos} />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontWeight: 700 }}>{p.name}</div>
+                      <div className="muted" style={{ fontSize: '0.75rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {t(d.kind === 'sell' ? 'transfers.agreedSellLine' : 'transfers.agreedBuyLine', { club: game.clubs[d.clubId]?.short ?? '?', fee: fmtMoney(d.fee) })}
+                      </div>
+                    </div>
+                    <span className="chip" style={{ borderColor: 'var(--gold)', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 }}>{t('transfers.agreed')}</span>
+                  </div>
+                ))}
               </div>
             )}
             {incoming.length > 0 && (
@@ -430,7 +454,7 @@ export default function Transfers() {
       {/* "120 found (best 120)" said the cap twice and paid for it in width:
           the device matrix clipped "tap to bid" clean off at 360px. Once. */}
       <SectionTitle sub={deal === 'loan'
-        ? t('transfers.loanMarketSub2', { n: results.length })
+        ? t('transfers.loanMarketSub2', { n: results.length, have: loansIn(game, user), max: MAX_LOANS_IN })
         : t('transfers.marketSub', { n: results.length === 120 ? t('transfers.best120') : results.length })}>
         {t(deal === 'loan' ? 'transfers.loanMarket' : 'transfers.scoutTheMarket')}
       </SectionTitle>

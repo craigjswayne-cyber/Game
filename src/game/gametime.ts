@@ -24,7 +24,7 @@
 //   than merely spared.
 
 import type { Club, GameState, Player } from './model'
-import {absWeek } from './model'
+import { absWeek, XV_SLOTS } from './model'
 import { clamp } from './rng'
 import { tIn } from './i18n'
 import { REQUEST_ANSWER_WEEKS } from './chats'
@@ -41,8 +41,11 @@ interface StatusDef {
   share: number
 }
 
+/** Below this condition, a week he is left out of the 23 is rest, not a snub. */
+export const TOO_TIRED = 75
+
 export const STATUSES: StatusDef[] = [
-  { id: 'key', name: 'Key Player', desc: 'He starts unless he is injured. Sit him and he wants to know why.', share: 0.70 },
+  { id: 'key', name: 'Key Player', desc: 'He expects to play in 7 of every 10 games he is fit for. Resting him when he is tired does not count against you.', share: 0.70 },
   { id: 'rotation', name: 'Rotation', desc: 'In and out of the side, and he knows it. Roughly every other week.', share: 0.45 },
   { id: 'squad', name: 'Squad Player', desc: 'Cover and a bench shirt. A quarter of the matches keeps him happy.', share: 0.25 },
   { id: 'prospect', name: 'Prospect', desc: 'Learning his trade. A handful of appearances a season is progress.', share: 0.12 },
@@ -72,7 +75,20 @@ export function defaultStatus(state: GameState, club: Club, p: Player): SquadSta
   const better = squad.filter(x => x.ca > p.ca).length
   const rank = better / squad.length
   if (p.age <= 21 && p.ca < 70) return 'prospect'
-  if (rank <= 0.35) return 'key'
+  // KEY MEANS FIRST CHOICE IN HIS OWN SHIRT (1.9.19). The top 35% by ability
+  // was fifteen or sixteen "key players" for fifteen shirts, and it took no
+  // notice of position: a club with three good number eights had three men
+  // who each assumed they started. Measured at the Stormers and Harlequins
+  // with the best fit XV picked every week, nine and four of them were
+  // restless or worse after seven matches, one on no appearances at all
+  // (player report, 3 Dec 2026: a key player complaining he had not played
+  // every game). A key man is now in that top 35% AND among the best at his
+  // position for as many shirts as the position has; the next man is rotation.
+  if (rank <= 0.35) {
+    const shirts = XV_SLOTS.filter(sl => sl.pos === p.pos).length || 1
+    const ahead = squad.filter(x => x.pos === p.pos && (x.ca > p.ca || (x.ca === p.ca && x.id < p.id))).length
+    return ahead < shirts ? 'key' : 'rotation'
+  }
   if (rank <= 0.60) return 'rotation'
   if (rank <= 0.85) return 'squad'
   return 'prospect'
@@ -88,6 +104,12 @@ export function clubMatchesPlayed(state: GameState, clubId: string): number {
   let n = 0
   for (const fx of state.fixtures) {
     if (!fx.played || fx.week > state.week) continue
+    // NOT A FRIENDLY (1.9.19). Pre-season games give nobody an appearance
+    // (finalize.ts), and they were counted here and in the weeks a man was
+    // owed: every key player began the league two games short, and a man
+    // away with his country stayed there. The seven matches a player was
+    // told his key man had missed (report, 3 Dec 2026) were four.
+    if (fx.compId === 'fr') continue
     if (fx.homeId === clubId || fx.awayId === clubId) n++
   }
   return n
@@ -160,7 +182,17 @@ export function settleGameTime(state: GameState) {
   // currently on Test duty, who starts level rather than owed.
   const absWk = absWeek(state.season, state.week)
   const playedThisWeek = state.fixtures.some(f =>
-    f.played && f.week === state.week && (f.homeId === club.id || f.awayId === club.id))
+    f.played && f.week === state.week && f.compId !== 'fr' && (f.homeId === club.id || f.awayId === club.id))
+  // a save from before 1.9.19 has this season's friendlies in every count:
+  // taken back out once, and marked
+  if (!state.availNoFr) {
+    state.availNoFr = true
+    const fr = state.fixtures.filter(f => f.played && f.compId === 'fr' && f.week <= state.week && (f.homeId === club.id || f.awayId === club.id)).length
+    if (fr > 0) for (const id of club.players) {
+      const p = state.players[id]
+      if (p && p.avail != null) p.avail = Math.max(p.stats.apps, p.avail - fr)
+    }
+  }
   if (playedThisWeek && state.availWeek !== absWk) {
     state.availWeek = absWk
     for (const id of club.players) {
@@ -168,7 +200,14 @@ export function settleGameTime(state: GameState) {
       if (!p || p.acad) continue
       p.avail ??= p.natSquad ? p.stats.apps
         : Math.max(0, played - 1 - (p.injury ? Math.min(played - 1, p.injury.weeks ?? 0) : 0))
-      if (!p.injury && p.bans === 0 && !p.natSquad && !p.onLoan) p.avail += 1
+      // A MAN TOO TIRED TO PICK WAS NOT LEFT OUT BY CHOICE (1.9.19). Resting a
+      // man on his knees is what the fitness model asks for, and the ledger
+      // then billed the manager for it: "with the current way players tire it
+      // is not possible" (player report, 3 Dec 2026), and measured, first
+      // choices picked on fitness got 5 games in 12. A week he sat out below
+      // 75% condition is not counted as one he was owed.
+      const rested = p.cond < TOO_TIRED && !club.tactic.lineup.includes(p.id)
+      if (!p.injury && p.bans === 0 && !p.natSquad && !p.onLoan && !rested) p.avail += 1
     }
   }
   if (played < 6) return

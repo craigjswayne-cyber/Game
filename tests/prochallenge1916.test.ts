@@ -336,6 +336,16 @@ describe('Fire Sale: "Your five best players are sold before day one. The owners
   it('END TO END: a title won on the pitch is detected and announced by the real summer', () => {
     const g = started('firesale'); g.boardGrace = 999_999
     for (const p of seniors(g)) { for (const key of Object.keys(p.a) as (keyof typeof p.a)[]) p.a[key] = 20; p.ca = 99; p.pa = 99 }
+    // AND THE REST OF THE LEAGUE CANNOT PLAY (1.9.19). A side of 99s that
+    // nobody picks (this walk never names a team) went 15-3 and won the final
+    // on the seed this was written on, and 12-6 and lost it once new squad
+    // data re-dealt the world: the test was about the summer noticing a
+    // title, and it was resting on a play-off. Every other senior in the
+    // division is made a novice, so the title is not in doubt on any deal.
+    for (const c of Object.values(g.clubs)) {
+      if (c.id === uid || c.leagueId !== g.clubs[uid].leagueId) continue
+      for (const id of c.players) { const p = g.players[id]; if (!p || p.acad) continue; for (const key of Object.keys(p.a) as (keyof typeof p.a)[]) p.a[key] = 4; p.ca = 30 }
+    }
     toNextSeason(g)
     const won = g.history.some(h => h.champion === uid && g.comps[h.compId]?.type === 'league')
     expect(won, 'the boosted side wins its league on this seed').toBe(true)

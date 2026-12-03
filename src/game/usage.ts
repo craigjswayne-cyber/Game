@@ -165,6 +165,8 @@ export interface Usage {
   buys: Record<string, number>
   /** failed purchases by "product reason" (1.9.18), fixed words only */
   fails: Record<string, number>
+  /** Buy taps the player backed out of, by product (1.9.19) */
+  cancels?: Record<string, number>
 }
 
 export const USAGE_KEY = 'rm-use'
@@ -250,6 +252,7 @@ export function parseUsage(raw: string | null): Usage {
         : o.offered === true ? [1] : [],
       // a ledger from before 1.9.18 has neither: its failures stay uncounted
       buys: tally(o.buys, k => BUY_ID.test(k)),
+      cancels: tally(o.cancels, k => BUY_ID.test(k)),
       fails: tally(o.fails, k => { const [id, why, more] = k.split(' '); return more == null && BUY_ID.test(id ?? '') && BUY_WHY.test(why ?? '') }),
     }
   } catch { return freshUsage() }
@@ -398,6 +401,15 @@ export function noteUse(a: Action, perVisit = false): void {
 export function noteBuyTap(sku: string): void {
   const now = Date.now()
   update(u => withBuyTap(withTime(u, now), sku))
+}
+
+/** The player backed out of that purchase (1.9.19). Reports read "taps 2,
+ *  cancelled 2" with no way to tell which product people look at and leave:
+ *  the game shows no prices, so the payment sheet is where the price is. */
+export function noteBuyCancel(sku: string): void {
+  const now = Date.now()
+  const id = sku.replace(/^phase\./, '')
+  update(u => { const n = withTime(u, now); return BUY_ID.test(id) && Object.keys(n.cancels ?? {}).length < MAX_BUYS ? { ...n, cancels: bump(n.cancels ?? {}, id) } : n })
 }
 
 /** That purchase failed, and this is the store's kind of "no". */
@@ -555,13 +567,14 @@ export function buildFeedbackReport(i: FeedbackInput): string {
     }
     return ''
   }
-  let failed = '', tapped = ''
+  let failed = '', tapped = '', backed = ''
   if (i.store) {
     const room = REPORT_ROOM - head.length - out.length
     failed = fit('failed: ', u.fails, room)
     tapped = fit('tapped: ', u.buys, room - failed.length)
+    backed = fit('cancelled: ', u.cancels ?? {}, room - failed.length - tapped.length)
   }
-  return head + tapped + failed + out
+  return head + tapped + backed + failed + out
 }
 
 /** The main screens with no visits, in menu order. */
