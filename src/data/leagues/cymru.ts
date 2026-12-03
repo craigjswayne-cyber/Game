@@ -98,27 +98,29 @@ const REAL: Record<string, RawPlayer[]> = {
   // Ebbw Vale's tighthead Adam Williams and Bridgend's full-back Fraser Jones
   // (a generated man in the English Championship has each name), and
   // Pontypool's wing Marcus Jones (one at Tonbridge, same shirt and age).
+  // (ages at Newport are from the club's Current Squad page,
+  // blackandambers.co.uk/newport-squad, read 3 Dec 2026, where it gives one)
   newportamb: [
-    { name: 'Carwyn Penny', pos: 'FB', age: 25, nat: 'WAL', q: 52 },
+    { name: 'Carwyn Penny', pos: 'FB', age: 28, nat: 'WAL', q: 52 },
     { name: 'Brogan Leary', pos: 'WG', age: 20, nat: 'WAL', q: 55 },
-    { name: 'Chay Foster-Smith', pos: 'CE', age: 25, nat: 'WAL', q: 52 },
+    { name: 'Chay Foster-Smith', pos: 'CE', age: 31, nat: 'WAL', q: 52 },
     { name: 'Joe Westwood', pos: 'CE', age: 20, nat: 'WAL', q: 55 },
     { name: 'Fin Baker', pos: 'WG', age: 25, nat: 'WAL', q: 52 },
-    { name: 'Will Ford', pos: 'FH', age: 20, nat: 'WAL', q: 55 },
+    { name: 'Will Ford', pos: 'FH', age: 18, nat: 'WAL', q: 55 },
     { name: 'Lucus Welch', pos: 'SH', age: 25, nat: 'WAL', q: 52 },
-    { name: 'Ed Thompson', pos: 'LP', age: 25, nat: 'WAL', q: 52 },
-    { name: 'Wade Langley', pos: 'HK', age: 25, nat: 'WAL', q: 52 },
-    { name: 'Ollie Drake', pos: 'TP', age: 25, nat: 'WAL', q: 52 },
-    { name: 'Callum Bradburry', pos: 'LK', age: 25, nat: 'WAL', q: 52 },
+    { name: 'Ed Thompson', pos: 'LP', age: 27, nat: 'WAL', q: 52 },
+    { name: 'Wade Langley', pos: 'HK', age: 30, nat: 'WAL', q: 52 },
+    { name: 'Ollie Drake', pos: 'TP', age: 32, nat: 'WAL', q: 52 },
+    { name: 'Callum Bradbury', pos: 'LK', age: 29, nat: 'WAL', q: 52 },
     { name: 'Hunter Ward', pos: 'FL', age: 27, nat: 'WAL', q: 54 },
-    { name: 'Josh Reid', pos: 'FL', age: 25, nat: 'WAL', q: 52 },
+    { name: 'Josh Reid', pos: 'FL', age: 28, nat: 'WAL', q: 52 },
     { name: 'Cerrig Smith', pos: 'N8', age: 20, nat: 'WAL', q: 55 },
-    { name: 'Henry Palmer', pos: 'HK', age: 25, nat: 'WAL', q: 47 },
-    { name: 'Tom Workman', pos: 'LP', age: 25, nat: 'WAL', q: 47 },
-    { name: 'Nathan Davies', pos: 'TP', age: 20, nat: 'WAL', q: 50 },
-    { name: 'Nick Thomas', pos: 'LK', age: 20, nat: 'WAL', q: 50 },
-    { name: 'Tiehi Chatham', pos: 'FL', age: 20, nat: 'WAL', q: 50 },
-    { name: 'Dafydd Buckland', pos: 'SH', age: 25, nat: 'WAL', q: 47 },
+    { name: 'Henry Palmer', pos: 'HK', age: 31, nat: 'WAL', q: 47 },
+    { name: 'Tom Workman', pos: 'LP', age: 26, nat: 'WAL', q: 47 },
+    { name: 'Nathan Davies', pos: 'TP', age: 19, nat: 'WAL', q: 50 },
+    { name: 'Nick Thomas', pos: 'LK', age: 21, nat: 'WAL', q: 50 },
+    { name: 'Tiehi Chatham', pos: 'FL', age: 19, nat: 'WAL', q: 50 },
+    { name: 'Dafydd Buckland', pos: 'SH', age: 26, nat: 'WAL', q: 47 },
   ],
   pontypool: [
     { name: 'Carrick McDonough', pos: 'FB', age: 25, nat: 'WAL', q: 51 },
@@ -233,28 +235,29 @@ const REAL: Record<string, RawPlayer[]> = {
     { name: 'Adam Warren', pos: 'CE', age: 35, nat: 'WAL', q: 54 },
   ],
   // Cardiff RFC's team at Pontypool, 26 Nov 2026 (cardiffrfc.com, 'Pontypool
-  // RFC - Cardiff RFC Team News'), by shirt number.
+  // RFC - Cardiff RFC Team News'), by shirt number. Ages from the club's
+  // Current Squad page (read 3 Dec 2026) where it gives one.
   cardiffath: [
     { name: 'Harry Fry', pos: 'LP', age: 25, nat: 'WAL', q: 54 },
-    { name: 'Alun Rees', pos: 'HK', age: 25, nat: 'WAL', q: 54 },
-    { name: 'Louis Fletcher', pos: 'TP', age: 25, nat: 'WAL', q: 54 },
-    { name: 'Craig Hudd', pos: 'LK', age: 30, nat: 'WAL', q: 55 },
-    { name: 'Sean Moore', pos: 'LK', age: 25, nat: 'WAL', q: 54 },
-    { name: 'Evan Rees', pos: 'FL', age: 25, nat: 'WAL', q: 54 },
+    { name: 'Alun Rees', pos: 'HK', age: 34, nat: 'WAL', q: 54 },
+    { name: 'Louis Fletcher', pos: 'TP', age: 23, nat: 'WAL', q: 54 },
+    { name: 'Craig Hudd', pos: 'LK', age: 29, nat: 'WAL', q: 55 },
+    { name: 'Sean Moore', pos: 'LK', age: 29, nat: 'WAL', q: 54 },
+    { name: 'Evan Rees', pos: 'FL', age: 20, nat: 'WAL', q: 54 },
     { name: 'Alfie Prygodzicz', pos: 'FL', age: 25, nat: 'WAL', q: 54 },
-    { name: 'Nathan Hudd', pos: 'N8', age: 25, nat: 'WAL', q: 54 },
-    { name: 'Sion Davies', pos: 'SH', age: 25, nat: 'WAL', q: 54 },
-    { name: 'Lloyd Lucas', pos: 'FH', age: 25, nat: 'WAL', q: 54 },
-    { name: 'Rhys Cummings', pos: 'WG', age: 25, nat: 'WAL', q: 54 },
+    { name: 'Nathan Hudd', pos: 'N8', age: 29, nat: 'WAL', q: 54 },
+    { name: 'Sion Davies', pos: 'SH', age: 20, nat: 'WAL', q: 54 },
+    { name: 'Lloyd Lucas', pos: 'FH', age: 19, nat: 'WAL', q: 54 },
+    { name: 'Rhys Cummings', pos: 'WG', age: 19, nat: 'WAL', q: 54 },
     { name: 'Isaac Marsh', pos: 'CE', age: 25, nat: 'WAL', q: 54 },
-    { name: 'Joe Goodchild', pos: 'WG', age: 25, nat: 'WAL', q: 54 },
-    { name: 'Ben Coomer', pos: 'FB', age: 25, nat: 'WAL', q: 54 },
+    { name: 'Joe Goodchild', pos: 'WG', age: 28, nat: 'WAL', q: 54 },
+    { name: 'Ben Coomer', pos: 'FB', age: 18, nat: 'WAL', q: 54 },
     { name: 'Ethan Coombes', pos: 'HK', age: 25, nat: 'WAL', q: 50 },
     { name: 'Vinnay Cleak', pos: 'LP', age: 25, nat: 'WAL', q: 50 },
-    { name: 'Tom Harper', pos: 'TP', age: 25, nat: 'WAL', q: 50 },
-    { name: 'Sonny McCabe', pos: 'LK', age: 25, nat: 'WAL', q: 50 },
+    { name: 'Tom Harper', pos: 'TP', age: 29, nat: 'WAL', q: 50 },
+    { name: 'Sonny McCabe', pos: 'LK', age: 19, nat: 'WAL', q: 50 },
     { name: 'Kian Lloyd', pos: 'FL', age: 25, nat: 'WAL', q: 50 },
-    { name: 'Ethan Lloyd', pos: 'SH', age: 28, nat: 'WAL', q: 52 },
+    { name: 'Ethan Lloyd', pos: 'SH', age: 25, nat: 'WAL', q: 52 },
   ],
   // The club's team to play Carmarthen, 24 Oct 2026 (aberavonrugby.co.uk,
   // 'Team News: Aberavon v Carmarthen'): the XV by shirt and six replacements
@@ -412,6 +415,14 @@ const club = (
   players: withReal(genSquad(id, rep), REAL[id] ?? []),
 })
 
+// CAPACITIES CHECKED 3 Dec 2026 against Wikipedia's list of stadiums in Wales
+// by capacity and the clubs' own pages: Cardiff 12,125, Pontypool 8,800,
+// Ebbw Vale 8,000, Bridgend 8,000, Llandovery 3,000 and Carmarthen 3,000 stood.
+// Aberavon was 3,000 and is 8,000; Newport's stadium was 5,000 and is 3,246;
+// Colwyn Bay is 6,080. Swansea's ground reopened rebuilt in 2026 and sources
+// disagree (close to 7,000, WalesOnline; 8,396 planned): 7,000. Carmarthen's
+// colours were navy and gold and are red and gold (the kit maker's own post
+// on the 2026-27 shirt). The north's black and red is NOT checked.
 export const CYMRU: RawClub[] = [
   // Llandovery are the 2025-26 champions (WRU); Cardiff the side that tops
   // regular seasons (the club's own fixture note). The rest are ordered by
@@ -419,11 +430,11 @@ export const CYMRU: RawClub[] = [
   club('llandovery', 'Llandovery RFC', 'Llandovery', 'Llandovery', 'Church Bank', 3000, ['#c8102e', '#ffffff'], 49, 190_000),
   club('cardiffath', 'Cardiff Athletic RFC', 'Cardiff Ath', 'Cardiff', 'Cardiff Arms Field', 12125, ['#6cace4', '#0e0e0e'], 49, 200_000),
   club('ebbwvale', 'Ebbw Vale RFC', 'Ebbw Vale', 'Ebbw Vale', 'Eugene Cross Field', 8000, ['#c8102e', '#00843d'], 47, 170_000),
-  club('newportamb', 'Newport Ambers RFC', 'Ambers', 'Newport', 'Spytty Park', 5000, ['#0e0e0e', '#f2a900'], 47, 170_000),
+  club('newportamb', 'Newport Ambers RFC', 'Ambers', 'Newport', 'Spytty Park', 3246, ['#0e0e0e', '#f2a900'], 47, 170_000),
   club('pontypool', 'Pontypool RFC', 'Pontypool', 'Pontypool', 'Pontypool Park', 8800, ['#c8102e', '#0e0e0e'], 46, 165_000),
-  club('aberavon', 'Aberavon RFC', 'Aberavon', 'Port Talbot', 'Talbot Athletic Field', 3000, ['#c8102e', '#0e0e0e'], 45, 150_000),
-  club('carmarthen', 'Carmarthen RFC', 'Carmarthen', 'Carmarthen', 'Carmarthen Park', 3000, ['#12295c', '#f2a900'], 45, 150_000),
-  club('swanseawh', 'Swansea Whites RFC', 'Whites', 'Swansea', 'St Helena\'s', 5000, ['#ffffff', '#0e0e0e'], 44, 145_000),
+  club('aberavon', 'Aberavon RFC', 'Aberavon', 'Port Talbot', 'Talbot Athletic Field', 8000, ['#c8102e', '#0e0e0e'], 45, 150_000),
+  club('carmarthen', 'Carmarthen RFC', 'Carmarthen', 'Carmarthen', 'Carmarthen Park', 3000, ['#c8102e', '#f2a900'], 45, 150_000),
+  club('swanseawh', 'Swansea Whites RFC', 'Whites', 'Swansea', 'St Helena\'s', 7000, ['#ffffff', '#0e0e0e'], 44, 145_000),
   club('bridgend', 'Bridgend RFC', 'Bridgend', 'Bridgend', 'Brewery Fields', 8000, ['#12295c', '#ffffff'], 43, 135_000),
-  club('rgc', 'North Wales RFC', 'N Wales', 'Colwyn Bay', 'Eirias Field', 6000, ['#0e0e0e', '#c8102e'], 42, 130_000),
+  club('rgc', 'North Wales RFC', 'N Wales', 'Colwyn Bay', 'Eirias Field', 6080, ['#0e0e0e', '#c8102e'], 42, 130_000),
 ]
