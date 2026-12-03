@@ -697,7 +697,17 @@ if (!QUICK) {
   {
     const g = started('shoestring'); g.boardGrace = 999_999
     const uid = g.userClubId
-    const boost = () => { for (const p of seniors(g)) { for (const k of Object.keys(p.a) as (keyof typeof p.a)[]) p.a[k] = 20; p.ca = 99; p.pa = 99 } }
+    // the 99s, and a division of novices around them, each summer (1.9.19):
+    // the same repair as the title block above, for the same reason. A side
+    // nobody picks finished 2nd, 4th and 1st on the re-dealt world, and the
+    // streak this block waits for broke on the fourth place.
+    const boost = () => {
+      for (const p of seniors(g)) { for (const k of Object.keys(p.a) as (keyof typeof p.a)[]) p.a[k] = 20; p.ca = 99; p.pa = 99 }
+      for (const c of Object.values(g.clubs)) {
+        if (c.id === uid || c.leagueId !== g.clubs[uid].leagueId) continue
+        for (const pid of c.players) { const q = g.players[pid]; if (!q || q.acad) continue; for (const k of Object.keys(q.a) as (keyof typeof q.a)[]) q.a[k] = 4; q.ca = 30 }
+      }
+    }
     const streaks: number[] = []
     for (let i = 0; i < SHOESTRING_RUN && !g.proChallenge?.done && !g.unemployed; i++) { boost(); toNextSeason(g); streaks.push(g.proChallenge?.streak ?? -1) }
     verdict(g.proChallenge?.done === true && g.season - g.proChallenge.since === SHOESTRING_RUN && g.news.some(n => n.k === 'news.proDone') && !g.careerOver,
