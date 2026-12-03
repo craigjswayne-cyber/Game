@@ -643,6 +643,7 @@ function migrateCollections(s: GameState): void {
     mrc: ['Major Rugby Competition', 'MRC'],
     mrcc: ['MRC Cup', 'MRC Cup'],
     natl1: ['English National One', 'National 1'],
+    cymru: ['Welsh Super Division', 'Welsh Super'],
     cc: ['Continental Cup', 'Continental Cup'],
     chc: ['Continental Shield', 'Continental Shield'],
     wc: ['World Championship', 'Worlds'],
@@ -1058,7 +1059,7 @@ function migrateManagerAndNation(s: GameState): void {
   // 9.10's sent-home list: absent before it existed, and a damaged one is just dropped
   if (s.natSent != null && !Array.isArray(s.natSent)) delete s.natSent
   // the camp's focus (1.9.14): a malformed one is no focus, never a crash
-  if (s.natCamp != null && (typeof s.natCamp !== 'object' || !['fitness', 'setpiece', 'attack'].includes(s.natCamp.focus) ||
+  if (s.natCamp != null && (typeof s.natCamp !== 'object' || !['fitness', 'setpiece', 'attack', 'defence'].includes(s.natCamp.focus) ||
     ![s.natCamp.season, s.natCamp.start, s.natCamp.end].every(n => typeof n === 'number' && Number.isFinite(n)) || typeof s.natCamp.nat !== 'string')) delete s.natCamp
   // the Test game plan (1.9.14): a dial that is not a number reads as the
   // middle, a captain who is not a player is no captain
@@ -1089,6 +1090,16 @@ function migrateManagerAndNation(s: GameState): void {
     if (v != null && (typeof v !== 'object' || !Number.isFinite(v.conf))) delete s.natWin.review
   }
   if (s.natPrevSquad != null && !Array.isArray(s.natPrevSquad)) delete s.natPrevSquad
+  // the national coaching team (1.9.19): a damaged one is dropped, and the
+  // engine reads its absence as the union's usual standard
+  if (s.natStaff != null) {
+    const ns = s.natStaff as { nat?: unknown; posts?: unknown; changed?: unknown }
+    const okPost = (c: unknown) => !!c && typeof c === 'object' && typeof (c as { name?: unknown }).name === 'string' && [1, 2, 3].includes((c as { tier?: unknown }).tier as number)
+    if (typeof ns !== 'object' || typeof ns.nat !== 'string' || !ns.posts || typeof ns.posts !== 'object'
+      || !Object.entries(ns.posts as Record<string, unknown>).every(([k, c]) => ['fwd', 'atk', 'def'].includes(k) && okPost(c))) delete s.natStaff
+    else if (ns.changed != null && typeof ns.changed !== 'object') delete ns.changed
+  }
+  if (s.natFormAt != null && typeof s.natFormAt !== 'number') delete s.natFormAt
   if (s.natTerm != null && (typeof s.natTerm !== 'object' || typeof s.natTerm.nat !== 'string' || !Number.isFinite(s.natTerm.rank) || !Number.isFinite(s.natTerm.since))) delete s.natTerm
   if (s.natUnveil != null && (typeof s.natUnveil !== 'object' || typeof s.natUnveil.nat !== 'string')) delete s.natUnveil
   // Pro challenges (1.9.14): damaged, the challenge is dropped, never a crash

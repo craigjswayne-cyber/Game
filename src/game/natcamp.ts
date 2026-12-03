@@ -5,13 +5,16 @@
 // none: Training & Staff is the club's, and a Test side turned up having done
 // nothing anybody chose. Owner: a camp focus.
 //
-// While the window is open (country.ts natWindow) the coach picks one of three
-// for the camp: fitness, set pieces or attack. It is the club's match prep,
+// While the window is open (country.ts natWindow) the coach picks one of four
+// for the camp: fitness, set pieces, attack or defence. It is the club's match prep,
 // with the same sizes and the same trade, minus the briefing room (a camp
 // borrows a hotel, not your club's facilities):
 //   fitness    the side tires about 8% slower
 //   set pieces scrum and lineout +4%, attack -1%
 //   attack     attack +3.5%, defence -1%
+//   defence    defence +3.5%, attack -1% (1.9.19: the club's prep had it and
+//              the camp did not, and a player coaching South Africa asked
+//              how a national side is meant to be made better)
 // It lasts the window it was chosen in and no longer, so each camp is a fresh
 // decision. Nothing is drawn: a focus is a fact, read at kick-off.
 // Choosing one is country.ts setCampFocus, which knows the windows; this file
@@ -19,8 +22,8 @@
 import type { GameState } from './model'
 import { aggPenRisk, type SideCtx } from './match/side'
 
-export type CampFocus = 'fitness' | 'setpiece' | 'attack'
-export const CAMP_FOCI: CampFocus[] = ['fitness', 'setpiece', 'attack']
+export type CampFocus = 'fitness' | 'setpiece' | 'attack' | 'defence'
+export const CAMP_FOCI: CampFocus[] = ['fitness', 'setpiece', 'attack', 'defence']
 
 /**
  * THE SIDE HE IS COACHING THIS WEEK (1.9.16). On an Isles tour that is the
@@ -88,6 +91,7 @@ export function applyCamp(state: GameState, side: SideCtx): void {
   if (side.teamId !== coachedSide(state)) return
   switch (campFocus(state)) {
     case 'attack': side.units.attack *= 1.035; side.units.defence *= 0.99; break
+    case 'defence': side.units.defence *= 1.035; side.units.attack *= 0.99; break
     case 'setpiece': side.units.scrum *= 1.04; side.units.lineout *= 1.04; side.units.attack *= 0.99; break
     case 'fitness': side.drainF = 0.92; break
     default: break

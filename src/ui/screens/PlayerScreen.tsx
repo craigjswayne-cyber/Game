@@ -26,7 +26,7 @@ import { rewardedAvailable } from '../../game/monetise'
 import { LOAN_BUY_MIN_WEEKS, LOAN_EARN_APPS, loanBuy, loanBuyOffer, loanHasOption, loanOut, loanOutBoost, loanRecall, loanSendBack } from '../../game/loans'
 import { noteUse } from '../../game/usage'
 import { releaseBlock, releaseCost, releasePlayer } from '../../game/release'
-import { MARQUEE_SLOTS, marqueeOpen, swapMarquee, toggleMarquee } from '../../game/cap'
+import { MARQUEE_SLOTS, marqueeOpen, swapMarquee, toggleMarquee, wageRoom } from '../../game/cap'
 import { answerRequest, canAnswerRequest, canChat, chatBudget, armRoundPlayer, praisePlayer, warnPlayer } from '../../game/chats'
 import { requestLocked, startPromise } from '../../game/handshake'
 import { persName, posName, traitName, t, tIn, localeTag } from '../../game/i18n'
@@ -858,6 +858,22 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             }}>{t('player.recallFromLoan')}</button>
           </div>
         )
+      })()}
+      {/* SAID BEFORE THE BUTTON, NOT AFTER (1.9.19, player report: three men
+          up from the academy and the wage limit 3.8k in the red). An academy
+          man sits outside the wage budget and a first-team man does not, and
+          the button never said so: it re-prices him and adds him to the bill
+          with no check. It still does not refuse, because the manager may
+          mean it; it says what it costs. A returning senior never left the
+          bill, so there is nothing to say for him. */}
+      {mine && p.acad && !p.demoted && (() => {
+        const club = game.clubs[game.userClubId]
+        const over = club ? firstProWage(p.ca, p.age) - wageRoom(game, club) : 0
+        return over > 0 && Number.isFinite(over)
+          ? <div className="meta" data-promote-over style={{ margin: '6px 0', fontWeight: 700, color: 'var(--gold)' }}>
+              {t('player.promoteOverBudget', { wage: fmtWage(firstProWage(p.ca, p.age)), over: fmtWage(over) })}
+            </div>
+          : null
       })()}
       {mine && p.acad && (
         <button className="btn gold block" onClick={() => {

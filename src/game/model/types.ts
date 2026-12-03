@@ -1530,6 +1530,9 @@ export interface GameState {
    *  once a season win or lose (engine-owned since v1.1.4; it was an untyped
    *  flag the Finances screen kept on the save) */
   fundsAskedSeason?: number
+  /** season the manager last asked the board for a bigger wage budget: once
+   *  a season, yes or no, and separate from the funds ask (1.9.19) */
+  wageAskedSeason?: number
   /** the manager's total match count (w+d+l) when Full Fitness last applied -
    *  the retreat refuses to book twice without a game played in between
    *  (v1.1.5; replaced the 3-a-season cap) */
@@ -2019,7 +2022,7 @@ export interface GameState {
   natSent?: number[]
   /** THE CAMP'S FOCUS (1.9.14, natcamp.ts): what the national side works on
    *  in the window it was chosen for, which the window's own weeks bound. */
-  natCamp?: { nat: string; season: number; start: number; end: number; focus: 'fitness' | 'setpiece' | 'attack' } | null
+  natCamp?: { nat: string; season: number; start: number; end: number; focus: 'fitness' | 'setpiece' | 'attack' | 'defence' } | null
   /** THE TEST GAME PLAN (1.9.14, natcamp.ts): the national side's four dials
    *  and its captain, set on the Test preview and from the touchline. Every
    *  dial at 50 and no captain is exactly the engine before it existed. */
@@ -2057,6 +2060,13 @@ export interface GameState {
   } | null
   /** the squad the last window ended with: who is a recall, who was left out */
   natPrevSquad?: number[]
+  /** season*100+week of the last form book sent to a national coach
+   *  (natform.ts, 1.9.19): one letter a week at most */
+  natFormAt?: number
+  /** the national side's three assistants (natstaff.ts, 1.9.19). Absent until
+   *  a national coach first opens his coaching team: the engine reads a
+   *  missing one as the union's usual standard. */
+  natStaff?: import('../natstaff').NatStaff
   /** A nation whose coach left mid-window: the federation tops its camp up
    *  to the floor for its Tests (QA, 1.9.14). Cleared when the window closes. */
   natOrphan?: string | null

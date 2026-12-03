@@ -276,7 +276,7 @@ console.log('--- the career')
   g.mgr.trophies = [{ compId: 'prem', season: 1, clubId: 'bath' }]
   const snap = careerSnap(g, false)
   const r = report(readUsage(), { career: snap, prefs: { haptics: false, sound: true, night: true, text: 1.15 } })
-  ok(/CAREER\nrecord 30-2-14, trophies 1, clubs 1\n/.test(r), 'the record, the silverware and the clubs')
+  ok(/THIS SAVE\nrecord 30-2-14, trophies 1, clubs 1\n/.test(r), 'the record, the silverware and the clubs')
   ok(/finishes \(pos\/tier\) 4\/1, 1\/1\n/.test(r), 'the league finishes with their tier')
   ok(/board \d+, fans \d+, in (debt|credit), squad \d+, free\n/.test(r), 'the board, the terraces, the books, the squad and Pro')
   ok(/SETTINGS\nhaptics off, sound on, night on, text 115%\n/.test(r), 'and the settings')

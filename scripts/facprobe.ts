@@ -104,6 +104,11 @@ if (sc.capacity !== s2.clubs[s2.userClubId].capacity) bad('capacity changed on a
 const cap0 = sc.capacity
 // play a chunk of the season so there is a gate record, then ask again
 for (let i = 0; i < 12; i++) processWeekAndAdvance(s2)
+// THREE HOME GAMES, WHATEVER THE FIXTURE LIST DEALT (1.9.19). The board wants
+// three before it will judge a gate. A new league in the world re-dealt this
+// seed's list and twelve weeks held two; the rule had not changed.
+const homeGames = () => s2.fixtures.filter(f => f.played && f.homeId === sc.id && f.att && f.compId !== 'fr').length
+for (let i = 0; i < 8 && homeGames() < 3; i++) processWeekAndAdvance(s2)
 s2.facilityAskCooldown = 0
 sc.balance = 40_000_000
 // A FULL GROUND ON PURPOSE. This used to trust the seeded world to fill it,

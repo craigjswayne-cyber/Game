@@ -1,5 +1,5 @@
 import { windowOpen } from './window'
-import { userCap } from './grants'
+import { userCap, userWageBudget } from './grants'
 import { LEDGER_WEEKS, fmtMoney, fmtWage, type Club, type GameState, type Player } from './model'
 import { t } from './i18n'
 
@@ -427,6 +427,22 @@ export function capWage(_state: GameState, club: { marquee?: number[] }, p: Play
   // and still counts in full.
   if (p.loanFrom) return Math.round(p.wage * (p.loanShare ?? 0.5))
   return p.wage
+}
+
+/**
+ * WAGE ROOM, COUNTED THE WAY THE RULE COUNTS IT (1.9.19, player report: "the
+ * weekly wage limit set by the board is in the red by 3.8k").
+ *
+ * Every check that can refuse a signing, a loan or a renewal measures the
+ * wage budget against capBill: seniors only, marquee men and medical jokers
+ * outside it. Four screens measured it against the whole payroll instead,
+ * academy and marquee wages included (the Finances headroom row, the
+ * Transfers chip, the desk's money line and the scout's shortlist), so a club
+ * could read thousands in the red while the rule still had room, and a
+ * manager who named a marquee man saw nothing move. One reading now.
+ */
+export function wageRoom(state: GameState, club: Club): number {
+  return userWageBudget(state, club) - capBill(state, club)
 }
 
 /** The wage bill that counts against the cap - marquee men sit outside it. */

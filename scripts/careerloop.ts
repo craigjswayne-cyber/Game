@@ -178,8 +178,13 @@ console.log('\n--- 5. dreams a club can actually finish')
   ok(!offered('w:bathw', 'w:champ').includes('double'),
     'the women\'s Championship is not offered a double it can never enter the cup for')
   ok(offered('w:saracens', 'w:pwr').includes('double'), 'the top flight still is')
-  ok(!offered('w:bathw', 'w:champ').includes('topflight'),
-    'nor promotion, in a world whose leagues are ringfenced')
+  // PROMOTION IS A DREAM THERE NOW (1.9.19): the women's second tiers were
+  // given a way up, so the dream a club there could never finish can be
+  // finished. A league with no road up is still not offered it.
+  ok(offered('w:bathw', 'w:champ').includes('topflight'),
+    'promotion is offered where the champion goes up (the women\'s Championship, 1.9.19)')
+  ok(!offered('pontypool', 'cymru').includes('topflight'),
+    'and not in a league nobody goes up from (the Welsh Super Division)')
   const g = newGame('leicester', 'Probe', 777)
   const dynasty = DREAMS.find(d => d.id === 'dynasty')!
   g.mgr.finishes = [0, 1, 2].map(season => ({ season, leagueId: 'prem', pos: 1, clubId: 'leicester' }))

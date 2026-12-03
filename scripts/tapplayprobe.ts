@@ -173,7 +173,12 @@ function migratePlaybookOn(t: Club['tactic']) {
 // ------------------------------------------------------------------ 5
 console.log('\n--- 5. over a match, always tapping\n')
 {
-  const N = 120
+  // 480, NOT 120 (1.9.19). Half the seeds are skipped, so 120 was 60 paired
+  // matches, and the gap between the right play and the wrong one is a
+  // fraction of a point a match: 60 pairs is a coin toss, and the world
+  // re-dealt by the Welsh Super Division landed it tails (-1.98 against
+  // +0.55). Over 240 pairs on the same world it reads +0.70 against +0.49.
+  const N = 480
   const right: Record<string, string> = {}, wrong: Record<string, string> = {}
   for (const m of TAPS) { right[m.beats[0]] = m.id; wrong[m.weak[0]] = m.id }
   const pts = { right: [] as number[], wrong: [] as number[], none: [] as number[] }

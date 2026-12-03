@@ -11,7 +11,7 @@ import { canTownCollection } from '../../game/rewarded'
 import { staffWageBill } from '../../game/staff'
 import { OBJECTIVE_DEFS } from '../../game/objectives'
 import { demandedFinish } from '../../game/chairman'
-import { MARQUEE_SLOTS, capPosition, capWord, marqueeOpen } from '../../game/cap'
+import { MARQUEE_SLOTS, capBill, capPosition, capWord, marqueeOpen, wageRoom } from '../../game/cap'
 import { SectionTitle, RewardedButton, spotNote } from '../components'
 import { AdSlot } from '../AdSlot'
 import { IcoClock, IcoOpen, IcoTick } from '../icons'
@@ -187,8 +187,13 @@ export default function Finances() {
             {Number.isFinite(wb) && (
               <div className="ledger-row bs-strong">
                 <span className="lg-what">{t('finances.wageHeadroom')}</span>
-                {signed(wb - wages, fmtWage, t('common.perWeek'))}
+                {signed(wageRoom(game, club), fmtWage, t('common.perWeek'))}
               </div>
+            )}
+            {/* the headroom counts what the rule counts (cap.ts wageRoom): the
+                bill above is the whole payroll, so say why the two differ */}
+            {Number.isFinite(wb) && capBill(game, club) !== wages && (
+              <div className="meta" style={{ fontSize: '0.6875rem', padding: '2px 0 4px' }}>{t('finances.headroomNote')}</div>
             )}
             {cap.cap != null && <>
               <div className="ledger-row">

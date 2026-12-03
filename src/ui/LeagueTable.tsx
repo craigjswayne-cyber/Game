@@ -13,7 +13,7 @@ import { teamShort } from '../game/matchEngine'
 import { ClubLink, CrestT } from './components'
 import { ord, t } from '../game/i18n'
 
-import { RELEGATES } from '../game/model'
+import { CLOSED_SECOND, RELEGATES } from '../game/model'
 import { rowNavTr } from './rowNav'
 
 export default function LeagueTable({ compId, compact }: { compId: string; compact?: boolean }) {
@@ -25,6 +25,8 @@ export default function LeagueTable({ compId, compact }: { compId: string; compa
   const rows = sortTable(comp.table, tableRule(comp.id))
   const playoffLine = comp.playoffTeams
   const relegates = RELEGATES.includes(compId)
+  // a second tier with no way up says so under its own table (1.9.19)
+  const closed = CLOSED_SECOND.includes(compId)
 
   return (
     <>
@@ -75,11 +77,12 @@ export default function LeagueTable({ compId, compact }: { compId: string; compa
           })}
         </tbody>
       </table></div>
-      {!compact && (playoffLine || relegates || game.preds?.[game.userClubId] != null) && (
+      {!compact && (playoffLine || relegates || closed || game.preds?.[game.userClubId] != null) && (
         <div className="meta" style={{ padding: '4px 16px', fontSize: '0.75rem' }}>
           {playoffLine ? t('tables.playoffLine', { n: playoffLine }) : ''}
           {playoffLine && relegates ? ' · ' : ''}
           {relegates ? t('tables.relegationLine') : ''}
+          {closed && <div data-closed-note>{t('tables.closedNote')}</div>}
           {/* the prediction on a line of its own (owner, 27 Sep 2026) */}
           {comp.teamIds.includes(game.userClubId) && game.preds?.[game.userClubId] != null && (
             <div>{t('tables.punditsPredicted', { place: ord(game.preds[game.userClubId]) })}</div>

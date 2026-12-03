@@ -36,6 +36,7 @@ import { RELEGATES, SEASON_WEEKS, tieWinner, type Competition, type Fixture, typ
 import { applyToTable } from '../src/game/season/tables'
 import { emptyRow, sortTable, MRC_CUP } from '../src/game/schedule'
 import { adminPenalty } from '../src/game/insolvency'
+import { leaguePrize } from '../src/game/rollover/finance'
 import { sheetOf } from '../src/game/books'
 import { genderOf } from '../src/game/gender'
 import { ok, check, done } from './lib/probe'
@@ -237,7 +238,10 @@ function expectedPrize(g: GameState): number {
   if (!comp || comp.type !== 'league') return 0
   const order = sortTable(comp.table).map(r => r.teamId)
   const idx = order.indexOf(club.id)
-  return Math.max(0, order.length - idx) * 120_000 + (comp.champion === club.id ? 1_500_000 : 0)
+  // by division since 1.9.19 (rollover/finance.ts leaguePrize; the figures
+  // themselves are pinned in tests/prizetier.test.ts). This audit's claim is
+  // that the cheque is booked once and is the final table's.
+  return leaguePrize(club.leagueId, order.length, idx, comp.champion === club.id)
 }
 
 function play(run: Run) {
@@ -294,8 +298,18 @@ function play(run: Run) {
         const moved = Object.values(g.clubs).filter(c => leagueOf.get(c.id) !== c.leagueId)
         check(moved.length <= 6, `${tag0} season ${season}: only the swapped clubs changed league`, () => moved.map(c => `${c.id} ${leagueOf.get(c.id)}->${c.leagueId}`).join(', '))
       } else {
+        // THE WOMEN'S GAME GOES UP AND DOWN TOO (1.9.19). It was ringfenced
+        // and this audit said so. Bottom of each top flight for the champion
+        // of the tier below, automatically, and nobody else moves.
+        for (const [top, low] of [['w:pwr', 'w:champ'], ['w:e1', 'w:e2']] as const) {
+          if (!RELEGATES.includes(top) || !finals.get(top) || !finals.get(low)) continue
+          const down = finals.get(top)!.at(-1)!
+          const up = champs.get(low) ?? finals.get(low)![0]
+          check(g.clubs[down].leagueId === low, `${tag0} season ${season}: ${down} (bottom of ${top}) goes down`, () => `in ${g.clubs[down].leagueId}`)
+          check(g.clubs[up].leagueId === top, `${tag0} season ${season}: ${up} (${low} champion) goes up`, () => `in ${g.clubs[up].leagueId}`)
+        }
         const moved = Object.values(g.clubs).filter(c => leagueOf.get(c.id) !== c.leagueId)
-        check(moved.length === 0, `${tag0} season ${season}: the women's leagues are ringfenced`, () => moved.map(c => c.id).join(','))
+        check(moved.length <= 4, `${tag0} season ${season}: only the swapped clubs changed league in the women's world`, () => moved.map(c => `${c.id} ${leagueOf.get(c.id)}->${c.leagueId}`).join(', '))
       }
       // the new season is valid
       for (const comp of Object.values(g.comps)) {

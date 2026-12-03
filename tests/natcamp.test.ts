@@ -83,6 +83,18 @@ describe('the camp focus', () => {
     expect(cb.home.units.attack / ca.home.units.attack).toBeLessThan(1)
   })
 
+  it('defence is the mirror of attack: defence up, attack down (1.9.19)', () => {
+    const a = withEngland(37); intoWindow(a)
+    const b = withEngland(37); intoWindow(b)
+    expect(setCampFocus(b, 'defence')).toBe(true)
+    const ca = beginMatch(a, test(a), matchRng(a), false, 'ENG')
+    const cb = beginMatch(b, test(b), matchRng(b), false, 'ENG')
+    expect(cb.home.units.defence / ca.home.units.defence).toBeGreaterThan(1.01)
+    expect(cb.home.units.attack / ca.home.units.attack).toBeLessThan(1)
+    // and it survives a save
+    expect(migrate(JSON.parse(JSON.stringify(b))).natCamp?.focus).toBe('defence')
+  })
+
   it('fitness makes the national side tire more slowly', () => {
     const a = withEngland(35); intoWindow(a)
     const b = withEngland(35); intoWindow(b)

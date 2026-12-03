@@ -3,7 +3,7 @@
 import { ensureAcademyLeague } from '../academy'
 import { genderOf } from '../gender'
 import { tIn, type Vars } from '../i18n'
-import { RELEGATES, tieWinner, worldCupSeasonFor, type GameState } from '../model'
+import { CLOSED_SECOND, RELEGATES, tieWinner, worldCupSeasonFor, type GameState } from '../model'
 import { LEAGUE_DEFS } from '../newgame'
 import type { Rng } from '../rng'
 import { buildChampionsCup, buildInternationals, buildLeague, buildMrcCup, buildWomensContinentalCup, buildWomensInternationals, schedulePreseason, sortTable } from '../schedule'
@@ -19,6 +19,10 @@ export function swapDivisions(state: GameState) {
     ['prem', 'champ', 'news.pyrPrem'],
     ['champ', 'natl1', 'news.pyrChamp'],
     ['top14', 'prod2', 'news.pyrTop14'],
+    // the women's world (1.9.19). A world only holds its own leagues, so a
+    // men's career skips these two rows and a women's skips the three above.
+    ['w:pwr', 'w:champ', 'news.pyrPrem'],
+    ['w:e1', 'w:e2', 'news.pyrWE1'],
   ]
   // your own promotion or relegation is the story of the season and keeps its
   // own headline. The other divisions' movements are one round-up: three
@@ -74,6 +78,23 @@ export function swapDivisions(state: GameState) {
     state.clubs[down].rep = Math.max(44, state.clubs[down].rep - 4)
     state.clubs[up].leagueId = topId
     state.clubs[up].rep = Math.min(88, state.clubs[up].rep + 5)
+    // A PROMOTED CLUB BUDGETS FOR THE DIVISION IT IS GOING INTO (1.9.19,
+    // player report: "I've just taken Dings from Nat 1 to the Championship
+    // and there was barely any increase in the wage headroom"). The summer
+    // reset (finance.ts resetBudgets) only ever read the club's own bill, so
+    // a side went up on a third-tier ceiling: the median wage budget is 72k a
+    // week in National One and 119k in the Championship. The board now sets
+    // it at four fifths of the median of the clubs it is joining, if that is
+    // more than it has. Never lowered, nothing drawn, every promoted club.
+    {
+      const peers = topComp.teamIds.filter(id => id !== down && id !== up)
+        .map(id => state.clubs[id]?.wageBudget).filter((n): n is number => typeof n === 'number' && n > 0)
+        .sort((a, b) => a - b)
+      if (peers.length) {
+        const lift = Math.round((peers[Math.floor(peers.length / 2)] * 0.8) / 1_000) * 1_000
+        if (lift > state.clubs[up].wageBudget) state.clubs[up].wageBudget = lift
+      }
+    }
     if (up === state.userClubId) {
       state.celebration = {
         headline: tIn('en', 'cel.promoted', { short: state.clubs[up].short.toUpperCase() }),
@@ -115,6 +136,24 @@ export function swapDivisions(state: GameState) {
           lo: bar ? Math.min(bar.homeScore, bar.awayScore) : 0,
         }
       })(),
+    })
+  }
+  // CHAMPIONS OF A LEAGUE NOBODY GOES UP FROM (1.9.19). The player who won the
+  // English Women's Championship found himself back in it with no word said,
+  // and asked whether promotion was in the game. It is not, in the women's
+  // world, by design, and the only place that said so was a Handbook answer.
+  // The manager who wins one is told on the day, once, in the board's voice.
+  for (const id of CLOSED_SECOND) {
+    const comp = state.comps[id]
+    if (!comp || state.unemployed) continue
+    const champ = comp.champion ?? sortTable(comp.table)[0]?.teamId
+    if (!champ || champ !== state.userClubId || !state.clubs[champ]) continue
+    const v = { club: state.clubs[champ].name }
+    state.news.push({
+      id: state.nextId++, week: state.week, season: state.season, type: 'board', read: false,
+      subject: tIn('en', 'news.closedChampionsSubj', v),
+      body: tIn('en', 'news.closedChampions', v),
+      k: 'news.closedChampions', v,
     })
   }
   if (swaps.length) {

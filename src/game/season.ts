@@ -86,7 +86,7 @@ import { moveFans } from './fans'
 // processWeekAndAdvance, and re-exports everything it used to export so no
 // import anywhere changes.
 export { weekRng, matchRng } from './season/dice'
-export { requestFacility, expansionPlan, requestExpansion, askTheBoard, requestFunds, honeymoonEnd } from './season/board'
+export { requestFacility, expansionPlan, requestExpansion, askTheBoard, requestFunds, requestWages, wageAsk, honeymoonEnd } from './season/board'
 export { rebuildTable, applyAdminPenalties, KO_STAGES, isKnockoutTie, resolveKnockoutDraw } from './season/tables'
 export type { EtLine } from './season/tables'
 export { activeWindows } from './season/internationals'
