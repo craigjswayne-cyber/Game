@@ -4,7 +4,7 @@
 // The walk: a new career, the window shut, a fee and terms agreed through
 // the store for a man at another club; open his profile and hold it to
 // account: the agreed-deal card names the club, the fee and the opening date,
-// the fee buttons are gone, and Call the deal off ends it.
+// the fee buttons are gone, and there is no button to call it off (1.9.20).
 import { chromium } from 'playwright-core'
 import { done, startPreview } from './lib/preview.mjs'
 import { writeSync } from 'node:fs'
@@ -50,14 +50,14 @@ try {
   const card = await page.locator('[data-deal="buy"]').innerText().catch(() => '')
   ok(/Agreed: joins/.test(card) && /£/.test(card) && /Jan/.test(card), `his profile shows it: "${card.replace(/\s+/g, ' ').slice(0, 90)}"`)
   ok(await page.locator('button', { hasText: /Offer asking price/ }).count() === 0, 'and the fee buttons are gone')
-  await page.locator('button', { hasText: 'Call the deal off' }).click()
-  await page.waitForTimeout(300)
-  const gone = await page.evaluate(id => !(window.rugbyStore.getState().game.pendingDeals ?? []).some(d => d.playerId === id), deal.id)
-  ok(gone && await page.locator('[data-deal]').count() === 0, 'Call the deal off ends it and the card goes')
+  // 1.9.20, owner: an agreed transfer stands. There is no button to call it off.
+  ok(await page.locator('button', { hasText: /Call the deal off/ }).count() === 0, 'and there is no way to call it off')
+  const still = await page.evaluate(id => (window.rugbyStore.getState().game.pendingDeals ?? []).some(d => d.playerId === id), deal.id)
+  ok(still && await page.locator('[data-deal]').count() === 1, 'the deal and its card stay')
 } catch (e) {
   say('FAIL  ' + String(e).slice(0, 300)); fails++
 }
 await browser.close()
 server.stop()
-say(fails ? `DEAL CARD UI FAILED (${fails})` : 'DEAL CARD UI PASSED: an agreed transfer is on the profile, and can be called off')
+say(fails ? `DEAL CARD UI FAILED (${fails})` : 'DEAL CARD UI PASSED: an agreed transfer is on the profile, and it stands')
 done(fails)
