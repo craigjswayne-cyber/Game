@@ -23,3 +23,6 @@ Three probes, no game code.
 - **pyramidprobe** read a drawn barrage as an away win; it now asks the engine's own `tieWinner`.
 - **roomprobe**'s broken-promise scene: the signing was hurt for three of the eight weeks and the starter got his shirt back; the signing is kept fit and the starter off the bench.
 - **coachriftprobe** now reads the rift's pull after three weeks, before the two copies of a world diverge: lower in 32 of 32. Its twelve-week reading had needed rescuing four times.
+
+## Added on 4 Dec, after the screenshots
+- **An agreed transfer stands.** Owner, on seeing the sale letter: "You should not be able to call off an agreed transfer." The "Call the deal off" button is gone from the player page, `callOffDeal` is gone from the engine, and the sale letter no longer mentions a way out (six languages). This covers signings and sales agreed while the window is shut. A signing can still fall through on the day if the club cannot pay for it; that is the engine's rule, not the manager's choice. `dealwindowprobe` now checks there is no call-off.

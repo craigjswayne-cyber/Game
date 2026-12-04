@@ -6,7 +6,7 @@ import AttrGrid, { bestInShirt } from '../AttrGrid'
 import { POS_ORDER, SEASON_WEEKS, careerRows, kickRecord, fmtMoney, fmtWage, shownMoney, injuryDesc, type GameState, type Player, type Pos, type TrainingFocus, contractYear, seasonLabel } from '../../game/model'
 import { liveRivalBid } from '../../game/rivalbids'
 import { keepJoker, keepJokerTerms } from '../../game/joker'
-import { agreeFee, agreePreContract, askingPrice, buyTerm, buyTermsDemand, callOffDeal, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, personalTermsDemand, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
+import { agreeFee, agreePreContract, askingPrice, buyTerm, buyTermsDemand, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, personalTermsDemand, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
 import { openDate } from '../../game/window'
 import { FormPill, InjuryMark, PosBadge, SectionTitle, Stars, TwoStep, RewardedButton, spotNote } from '../components'
 import { deskNat, natBarOf, natCallUp, natDrop, natWindow } from '../../game/country'
@@ -474,7 +474,8 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
       {/* AN AGREED DEAL WAITING ON THE WINDOW (1.8.15, owner: "if a transfer is
           happening it should be added to their profile"). A signing or a sale
           agreed while the window was shut: who, for what, and the day it goes
-          through, with the way out. Nothing is paid until then. */}
+          through. Nothing is paid until then. An agreed deal stands: the
+          owner ruled on 4 Dec that the manager cannot call one off (1.9.20). */}
       {(() => {
         const d = pendingDeal(game, p.id)
         if (!d) return null
@@ -483,9 +484,6 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           <div className="card" data-deal={d.kind} style={{ ...acc('var(--gold)') }}>
             <div className="meta" style={{ fontWeight: 600 }}>
               {t('player.dealPendingBuy', { club: to?.short ?? '', fee: fmtMoney(d.fee), ...openDate(game) })}
-            </div>
-            <div className="btn-row" style={{ marginTop: 6 }}>
-              <button className="btn ghost" onClick={() => { setMsg(callOffDeal(game, p.id)); touch() }}>{t('player.dealCallOff')}</button>
             </div>
           </div>
         )
