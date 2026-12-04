@@ -3032,7 +3032,6 @@
   "3": "Dossier completo: numeri, carattere e temperamento tutti verificati."
  },
  "player": {
-  "dealCallOff": "Annulla l'accordo",
   "dealPendingBuy": "Accordo raggiunto: passa al {club} per {fee} all'apertura del mercato, {date}.",
   "transferRequestLocked": "Richiesta di cessione, definitiva",
   "promiseStartTitle": "Promesso in conferenza stampa: una maglia da titolare nella prossima partita. Senza, richiesta di trasferimento.",
@@ -5010,7 +5009,7 @@
   "dealDone": "Il mercato è aperto e l'accordo è stato completato. {why}",
   "dealDoneSubj": "Affare concluso: {name}",
   "saleAgreedSubj": "Cessione concordata: {player}",
-  "saleAgreed": "{player} passa al {club} per {fee} all'apertura del mercato, {date}. Fino a quel giorno resta nella tua rosa e può essere schierato. L'accordo è nella schermata Trasferimenti, e puoi annullarlo dalla scheda del giocatore.",
+  "saleAgreed": "{player} passa al {club} per {fee} all'apertura del mercato, {date}. Fino a quel giorno resta nella tua rosa e può essere schierato. L'accordo è nella schermata Trasferimenti.",
   "startVoid": "{player} non era a disposizione, quindi la maglia da titolare promessa non vale più.",
   "startVoidSubj": "Promessa sciolta: {player}",
   "promiseVoid": "{player} non era a disposizione per gran parte del periodo della promessa, quindi non vale più.",
@@ -8028,7 +8027,6 @@
   "acadReleased": "Svincolo dall'academy per {player}."
  },
  "reply": {
-  "dealCalledOff": "L'accordo per {name} è saltato. Non è stato pagato nulla.",
   "dealOffBuyerShort": "Il {club} non può più pagare la cifra.",
   "dealOffMoved": "{name} ha cambiato squadra dopo l'accordo.",
   "dealOffGone": "Il giocatore non è più disponibile.",

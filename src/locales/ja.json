@@ -2914,7 +2914,6 @@
   "3": "完全ファイル：数値・人柄・気性のすべてを検証済み。"
  },
  "player": {
-  "dealCallOff": "合意を取り消す",
   "dealPendingBuy": "合意済み：移籍ウィンドウが開く{date}に{fee}で{club}へ加入。",
   "transferRequestLocked": "移籍願提出済み（撤回なし）",
   "promiseStartTitle": "会見での約束：次の試合で先発。果たさなければ移籍願。",
@@ -4739,7 +4738,7 @@
   "dealDone": "移籍ウィンドウが開き、合意していた移籍が成立した。{why}",
   "dealDoneSubj": "移籍成立：{name}",
   "saleAgreedSubj": "売却合意：{player}",
-  "saleAgreed": "{player}は移籍ウィンドウが開く{date}に{fee}で{club}へ移籍する。その日まではチームに残り、試合にも起用できる。この合意は移籍画面に表示され、選手ページから取り消すこともできる。",
+  "saleAgreed": "{player}は移籍ウィンドウが開く{date}に{fee}で{club}へ移籍する。その日まではチームに残り、試合にも起用できる。この合意は移籍画面に表示され。",
   "startVoid": "{player}は出場できる状態になかったため、先発の約束は白紙になった。",
   "startVoidSubj": "約束は白紙に：{player}",
   "promiseVoid": "{player}は約束の期間の大半で出場できる状態になかったため、約束は白紙になった。",
@@ -7599,7 +7598,6 @@
   "acadReleased": "{player}をアカデミーから放出した。"
  },
  "reply": {
-  "dealCalledOff": "{name}との合意は取り消した。支払いは発生していない。",
   "dealOffBuyerShort": "{club}はもう移籍金を払えない。",
   "dealOffMoved": "合意後に{name}は別のクラブへ移った。",
   "dealOffGone": "その選手はもう獲得できない。",

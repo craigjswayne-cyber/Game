@@ -2986,7 +2986,6 @@
   "3": "Volle lêer: syfers, karakter en temperament almal bevestig."
  },
  "player": {
-  "dealCallOff": "Kanselleer die ooreenkoms",
   "dealPendingBuy": "Ooreengekom: sluit vir {fee} by {club} aan wanneer die venster op {date} oopgaan.",
   "transferRequestLocked": "Oordragversoek ingedien, finaal",
   "promiseStartTitle": "Belowe by die perskonferensie: 'n plek in die beginspan vir die volgende wedstryd. Geen begin nie, dan 'n oordragversoek.",
@@ -4922,7 +4921,7 @@
   "dealDone": "Die venster is oop en die ooreenkoms is afgehandel. {why}",
   "dealDoneSubj": "Ooreenkoms afgehandel: {name}",
   "saleAgreedSubj": "Verkoop ooreengekom: {player}",
-  "saleAgreed": "{player} sluit vir {fee} by {club} aan wanneer die venster op {date} oopgaan. Tot daardie dag is die speler nog in jou groep en kan gekies word. Die ooreenkoms staan op die Oordragte-skerm, en jy kan dit van die speler se blad af kanselleer.",
+  "saleAgreed": "{player} sluit vir {fee} by {club} aan wanneer die venster op {date} oopgaan. Tot daardie dag is die speler nog in jou groep en kan gekies word. Die ooreenkoms staan op die Oordragte-skerm.",
   "startVoid": "{player} was nie beskikbaar nie, so die beloofde plek in die beginspan geld nie meer nie.",
   "startVoidSubj": "Belofte vervalle: {player}",
   "promiseVoid": "{player} was vir die grootste deel van jou belofte nie beskikbaar nie, so dit geld nie meer nie.",
@@ -8021,7 +8020,6 @@
   "acadReleased": "{player} uit die akademie laat gaan."
  },
  "reply": {
-  "dealCalledOff": "Die ooreenkoms vir {name} is van die baan. Niks is betaal nie.",
   "dealOffBuyerShort": "{club} kan nie meer die fooi betaal nie.",
   "dealOffMoved": "{name} het sedert die ooreenkoms na 'n ander klub geskuif.",
   "dealOffGone": "Die speler is nie meer beskikbaar nie.",

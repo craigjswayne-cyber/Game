@@ -3048,7 +3048,6 @@
     "3": "Dossier complet : chiffres, caractère et tempérament tous vérifiés."
   },
   "player": {
-    "dealCallOff": "Annuler l'accord",
     "dealPendingBuy": "Accord conclu : rejoint {club} pour {fee} à l'ouverture du mercato, le {date}.",
     "transferRequestLocked": "Demande de transfert, définitive",
     "promiseStartTitle": "Promis en conférence de presse : une titularisation au prochain match. Sans elle, une demande de transfert.",
@@ -5064,7 +5063,7 @@
     "dealDone": "Le mercato est ouvert et l'accord a été finalisé. {why}",
     "dealDoneSubj": "Transfert finalisé : {name}",
     "saleAgreedSubj": "Vente conclue : {player}",
-    "saleAgreed": "{player} rejoindra {club} pour {fee} à l'ouverture du mercato, le {date}. D'ici là, il reste dans votre effectif et peut être aligné. L'accord figure sur l'écran Transferts, et vous pouvez l'annuler depuis la fiche du joueur.",
+    "saleAgreed": "{player} rejoindra {club} pour {fee} à l'ouverture du mercato, le {date}. D'ici là, il reste dans votre effectif et peut être aligné. L'accord figure sur l'écran Transferts.",
     "startVoid": "{player} n'était pas disponible, donc la titularisation promise ne tient plus.",
     "startVoidSubj": "Promesse levée : {player}",
     "promiseVoid": "{player} n'a pas été disponible pendant l'essentiel de la période promise, donc la promesse ne tient plus.",
@@ -8157,7 +8156,6 @@
     "acadReleased": "{player} libéré de l'académie."
   },
   "reply": {
-    "dealCalledOff": "L'accord pour {name} est annulé. Rien n'a été payé.",
     "dealOffBuyerShort": "{club} ne peut plus payer l'indemnité.",
     "dealOffMoved": "{name} a changé de club depuis l'accord.",
     "dealOffGone": "Le joueur n'est plus disponible.",

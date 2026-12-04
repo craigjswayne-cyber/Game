@@ -1266,13 +1266,3 @@ export function settlePendingDeals(state: GameState): void {
     })
   }
 }
-
-/** The manager calls off a deal he agreed. Nothing was paid, so nothing is owed. */
-export function callOffDeal(state: GameState, playerId: number): string {
-  const d = pendingDeal(state, playerId)
-  if (!d) return t('reply.offerGone')
-  state.pendingDeals = (state.pendingDeals ?? []).filter(x => x !== d)
-  const o = d.offerId != null ? state.offers.find(x => x.id === d.offerId) : null
-  if (o) o.status = 'rejected'
-  return t('reply.dealCalledOff', { name: state.players[playerId]?.name ?? '' })
-}
