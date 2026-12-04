@@ -1831,7 +1831,7 @@ Clubs masculins et féminins
 ### Texte promotionnel (170)
 
 ```
-Libérez un joueur, il reviendra peut-être marquer contre vous. Gestion de rugby à XV : 181 clubs masculins et féminins, jouable hors ligne, sans compte.
+Libérez un joueur, il reviendra peut-être marquer contre vous. Gestion de rugby à XV : 187 clubs masculins et féminins, jouable hors ligne, sans compte.
 ```
 *(152)*
 
@@ -2061,7 +2061,7 @@ Clubes masculinos y femeninos
 ### Texto promocional (170)
 
 ```
-Da la baja a un jugador y puede que vuelva para marcarte un ensayo. Gestión de rugby XV a fondo: 181 clubes masculinos y femeninos, sin conexión y sin cuenta.
+Da la baja a un jugador y puede que vuelva para marcarte un ensayo. Gestión de rugby XV a fondo: 187 clubes masculinos y femeninos, sin conexión y sin cuenta.
 ```
 *(158)*
 
@@ -2152,7 +2152,7 @@ Club maschili e femminili
 ### Testo promozionale (170)
 
 ```
-Svincola un giocatore e magari tornerà a segnarti contro. Un manageriale di rugby a 15 profondo: 181 club tra maschile e femminile, giocabile offline, senza account.
+Svincola un giocatore e magari tornerà a segnarti contro. Un manageriale di rugby a 15 profondo: 187 club tra maschile e femminile, giocabile offline, senza account.
 ```
 *(165)*
 
@@ -2243,7 +2243,7 @@ PHASE: Rugby Manager
 ### プロモーションテキスト（170）
 
 ```
-放出した選手が、敵としてトライを決めに戻ってくるかもしれない。男女181クラブを収録した本格派のラグビー監督ゲーム。オフラインで遊べて、アカウントも不要です。
+放出した選手が、敵としてトライを決めに戻ってくるかもしれない。男女187クラブを収録した本格派のラグビー監督ゲーム。オフラインで遊べて、アカウントも不要です。
 ```
 *(79)*
 
