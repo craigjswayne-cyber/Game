@@ -102,17 +102,24 @@ try {
   // a frame-by-frame watch inside the page: every line that carries
   // .try-flash, when it got it and lost it, and how it looked on the way
   await page.evaluate(() => {
-    const W = (globalThis.__tf = { lines: {}, maxAtOnce: 0, nonTry: 0, stop: false })
+    const W = (globalThis.__tf = { lines: {}, maxAtOnce: 0, nonTry: 0, stop: false, ks: [] })
     const t0 = performance.now()
     const frame = () => {
       const now = performance.now() - t0
+      // how far the feed has moved in the last 600ms. At Fast a beat is 400ms,
+      // so live play moves it one or two lines; a skip moves it many at once.
+      let top = -1
+      for (const el of document.querySelectorAll('.comm-line')) top = Math.max(top, Number(el.dataset.k))
+      W.ks.push([now, top])
+      while (W.ks.length && now - W.ks[0][0] > 600) W.ks.shift()
+      const jump = top - W.ks[0][1]
       const on = [...document.querySelectorAll('.comm-line.try-flash')]
       W.maxAtOnce = Math.max(W.maxAtOnce, on.length)
       for (const el of on) {
         const k = el.dataset.k
         if (!el.classList.contains('big')) W.nonTry++
         const cs = getComputedStyle(el)
-        const L = (W.lines[k] ??= { k, from: now, to: now, txt: el.textContent, inverted: null, fill: null })
+        const L = (W.lines[k] ??= { k, from: now, to: now, txt: el.textContent, inverted: null, fill: null, jump })
         L.to = now
         if (L.inverted == null && now - L.from > 60) {
           // the pair it should wear, resolved by the browser
@@ -148,7 +155,11 @@ try {
     await page.waitForTimeout(250)
   }
   const W = await page.evaluate(() => globalThis.__tf)
-  const lines = Object.values(W.lines)
+  // only the flashes that have run their course. The watch stops the moment
+  // the second has settled, and since the Welsh clubs joined (1.9.19) this
+  // match scores quickly enough for a third to be a few frames old by then:
+  // it read as "flashed 0ms" and failed three checks that it had not reached.
+  const lines = Object.values(W.lines).filter(L => L.after)
   for (const L of lines) say(`      line ${L.k}: flashed ${Math.round(L.to - L.from)}ms, inverted ${L.inverted} ${JSON.stringify(L.got)} want ${JSON.stringify(L.want)}, after ${JSON.stringify(L.after)}`)
   ok(lines.length > 0, `a try line flashed (${lines.length})`)
   ok(lines.every(L => L.inverted), 'while flashing it wears its colours the other way round')
@@ -158,7 +169,6 @@ try {
   ok(W.nonTry === 0, 'only score lines flash')
 
   // ---- skipping flashes nothing ----
-  const before = lines.length
   for (let i = 0; i < 60; i++) {
     if (await page.locator('text=Start Second Half').count()) break
     await answer()
@@ -170,9 +180,15 @@ try {
     await page.waitForTimeout(400)
   }
   await page.waitForSelector('text=Start Second Half', { timeout: 25000 })
-  const after = await page.evaluate(() => Object.keys(globalThis.__tf.lines).length)
+  // The rule in Live.tsx: a try flashes only when the ticker has just stepped
+  // onto it, never when the feed jumped over it. A skip stops for a sheet or
+  // a penalty call and play runs on at Fast until the button is live again,
+  // so a try scored in that gap flashes, and should. Counting every new flash
+  // against the skip failed on main on 4 Dec 2026 ("1 new"). What must never
+  // happen is a flash on a line the feed jumped to.
+  const jumped = await page.evaluate(() => Object.values(globalThis.__tf.lines).filter(l => l.jump > 3).map(l => `line ${l.k} after a jump of ${l.jump}`))
   const scored = await page.evaluate(() => document.querySelector('.scoreboard')?.textContent)
-  ok(after === before, `skipping to half time flashed nothing (${after - before} new, score ${scored?.replace(/\s+/g, ' ')})`)
+  ok(jumped.length === 0, `skipping to half time flashed nothing it jumped over (${jumped.join(', ') || 'none'}; score ${scored?.replace(/\s+/g, ' ')})`)
   await tapPast(page, 'text="Start Second Half"')
   await page.waitForSelector('.comm-line', { timeout: 5000 })
   await page.waitForTimeout(100)
