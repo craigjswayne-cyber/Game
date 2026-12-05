@@ -22,6 +22,7 @@ import { noteSpecialists, recomputeSideUnits } from './field'
 import { type SideCtx, type SideMods, layer, refPenPrice } from './side'
 import { mkSide, weatherUnits } from './setup'
 import { planDay } from './elements'
+import { canRearrange } from '../postpone'
 import { type LiveCtx, pushLine, userDials } from './live'
 
 export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: boolean, userTeamId: string | null = state.userClubId): LiveCtx {
@@ -430,6 +431,7 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   lateWithdrawal(state, ctx, away)
   ctx.hot = hotDay(state, fx, weather)
   ctx.sky = sky
+  armStorm(state, ctx)
   ctx.mud = weather === 'Rain' || weather === 'Snow' ? 0.25 * (1 - sky.drains) : weather === 'Damp' ? 0.1 * (1 - sky.drains) : 0
   ctx.koDials = userDials(state, ctx)
 
@@ -548,4 +550,23 @@ export function shirtNumber(side: SideCtx, id: number): number | undefined {
   if (n != null) return n
   const i = side.lineup.indexOf(id)
   return i >= 0 ? i + 1 : undefined
+}
+
+/**
+ * A STORM THAT ENDS IT (postpone.ts): only a fixture the calendar can move is
+ * ever abandoned. On a day the storm will void (before the hour), the season
+ * numbers of everyone who might play are kept, to be handed back. Exported so
+ * scripts/postponeprobe.ts can put a storm over a chosen fixture.
+ */
+export function armStorm(state: GameState, ctx: LiveCtx) {
+  const sky = ctx.sky
+  const fx = ctx.fx
+  if (!sky || sky.abandonTick < 0 || !canRearrange(state, fx)) return
+  ctx.abandonable = true
+  if (sky.abandonTick >= 15) return
+  ctx.statsSnap = new Map()
+  for (const id of new Set([...[fx.homeId, fx.awayId].flatMap(c => state.clubs[c]?.players ?? []), ...ctx.home.lineup, ...ctx.away.lineup])) {
+    const p = id != null ? state.players[id] : undefined
+    if (p && id != null) ctx.statsSnap.set(id, structuredClone(p.stats))
+  }
 }

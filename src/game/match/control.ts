@@ -13,7 +13,7 @@ import { MAX_SUBS, paperOverall, teamShort } from './selection'
 import { resolveDecision } from './scoring'
 import { COVER_ATT, COVER_DEF, applyBrief, benchTank, forcedSwitchCost, frontRowGap, isFrontRower, needsFrontRower, pickBenchSub, sendOnForInjury } from './subs'
 import { simTick } from './tick'
-import { blowFullTime, blowHalfTime } from './finalize'
+import { blowAbandoned, blowFullTime, blowHalfTime } from './finalize'
 import { cameOn, fieldChanged, recomputeSideUnits } from './field'
 import { type SideCtx, layer } from './side'
 import { type LiveCtx, pushLine, userDials } from './live'
@@ -72,6 +72,13 @@ export function stepTick(state: GameState, ctx: LiveCtx): 'play' | 'HT' | 'BRK' 
   // the dials the second half kicks off with, against the half-time read
   if (ctx.tick === 10 && ctx.htEv && !ctx.shDials) ctx.shDials = userDials(state, ctx)
   simTick(state, ctx, ctx.tick)
+  // ABANDONED (2.0, postpone.ts): the storm did not move on. The clock jumps to
+  // the end and the match is settled under the regulation, void or standing.
+  if (ctx.abandoned != null) {
+    ctx.tick = 20
+    blowAbandoned(state, ctx)
+    return 'FT'
+  }
   ctx.tick += 1
   aiTacticShift(state, ctx)
   // THE ASK IS THE LAST LINE OF THE TICK (1.9.15). It was written before the
