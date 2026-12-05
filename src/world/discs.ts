@@ -6,31 +6,37 @@
 import * as THREE from 'three'
 import type { Kit } from './kit'
 
-export const DISC_R = 2.3          // metres: big enough to read at phone size
-const DISC_H = 0.32
-
-const numberCache = new Map<string, THREE.CanvasTexture>()
-function numberTexture(n: number, kit: Kit): THREE.CanvasTexture {
-  const key = `${n}|${kit.fill}|${kit.ink}`
-  const hit = numberCache.get(key)
-  if (hit) return hit
-  const S = 128
-  const c = document.createElement('canvas'); c.width = c.height = S
-  const g = c.getContext('2d')!
-  g.fillStyle = kit.fill; g.fillRect(0, 0, S, S)
-  g.fillStyle = kit.ink
-  g.font = `700 ${n > 9 ? 66 : 78}px "Barlow Semi Condensed", "Barlow", system-ui, sans-serif`
-  g.textAlign = 'center'; g.textBaseline = 'middle'
-  g.fillText(String(n), S / 2, S / 2 + 5)
-  const t = new THREE.CanvasTexture(c)
-  t.colorSpace = THREE.SRGBColorSpace
-  numberCache.set(key, t)
-  return t
-}
-
 /** turns each number to read upright under the fixed camera (set by the view) */
 export let FACE_TURN = 0
 export function setFaceTurn(r: number) { FACE_TURN = r }
+
+export const DISC_R = 1.55          // metres: a puck, not a plate (5 Dec: "the discs look weird")
+const DISC_H = 0.5
+
+const numberCache = new Map<string, THREE.CanvasTexture>()
+/** the top of the puck, as in the working concept: an outer band in the
+ *  ring colour, a pale inner band, the kit colour in the middle with the
+ *  number. Drawn as one texture so the bands are crisp at any size. */
+function faceTexture(n: number, kit: Kit): THREE.CanvasTexture {
+  const key = `${n}|${kit.fill}|${kit.ring}|${kit.ink}`
+  const hit = numberCache.get(key)
+  if (hit) return hit
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S
+  const g = c.getContext('2d')!
+  const ring = (r: number, col: string) => { g.beginPath(); g.arc(S / 2, S / 2, r, 0, Math.PI * 2); g.fillStyle = col; g.fill() }
+  ring(128, kit.fill)
+  ring(112, '#f4efe4')
+  ring(98, kit.fill)
+  g.fillStyle = kit.ink
+  g.font = `700 ${n > 9 ? 104 : 120}px "Barlow Semi Condensed", "Barlow", system-ui, sans-serif`
+  g.textAlign = 'center'; g.textBaseline = 'middle'
+  g.fillText(String(n), S / 2, S / 2 + 8)
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.anisotropy = 4
+  numberCache.set(key, t)
+  return t
+}
 
 export interface Disc {
   group: THREE.Group
@@ -40,23 +46,26 @@ export interface Disc {
   num: number
 }
 
-const discGeo = new THREE.CylinderGeometry(DISC_R, DISC_R, DISC_H, 28)
-const ringGeo = new THREE.CylinderGeometry(DISC_R + 0.16, DISC_R + 0.16, DISC_H * 0.7, 28)
-const faceGeo = new THREE.CircleGeometry(DISC_R * 0.98, 28)
+const sideGeo = new THREE.CylinderGeometry(DISC_R, DISC_R * 1.06, DISC_H, 32, 1, true)
+const footGeo = new THREE.CylinderGeometry(DISC_R * 1.06, DISC_R * 1.06, 0.08, 32)
+const faceGeo = new THREE.CircleGeometry(DISC_R, 32)
 
+let stack = 0
 export function makeDisc(kit: Kit, num: number): Disc {
   const group = new THREE.Group()
-  const ringM = new THREE.MeshLambertMaterial({ color: kit.ring })
-  const fillM = new THREE.MeshLambertMaterial({ color: kit.fill })
-  const faceM = new THREE.MeshLambertMaterial({ map: numberTexture(num, kit) })
-  const ring = new THREE.Mesh(ringGeo, ringM); ring.position.y = DISC_H * 0.35; ring.castShadow = true
-  const body = new THREE.Mesh(discGeo, fillM); body.position.y = DISC_H / 2 + 0.06; body.castShadow = true
-  const face = new THREE.Mesh(faceGeo, faceM); face.rotation.set(-Math.PI / 2, 0, FACE_TURN); face.position.y = DISC_H + 0.065
-  group.add(ring, body, face)
+  const sideM = new THREE.MeshLambertMaterial({ color: kit.ring })
+  const faceM = new THREE.MeshLambertMaterial({ map: faceTexture(num, kit), polygonOffset: true, polygonOffsetFactor: -1 })
+  const side = new THREE.Mesh(sideGeo, sideM); side.position.y = DISC_H / 2; side.castShadow = true
+  const foot = new THREE.Mesh(footGeo, sideM); foot.position.y = 0.04; foot.castShadow = true
+  // each puck a hair higher than the last: two overlapping in a ruck never fight for the same pixels
+  const lift = (stack++ % 30) * 0.012
+  const face = new THREE.Mesh(faceGeo, faceM); face.rotation.set(-Math.PI / 2, 0, FACE_TURN); face.position.y = DISC_H + 0.01 + lift
+  side.scale.y = (DISC_H + lift) / DISC_H; side.position.y = (DISC_H + lift) / 2
+  group.add(foot, side, face)
   const d: Disc = {
     group, kit, num,
-    setNumber(n) { if (n !== d.num) { d.num = n; faceM.map = numberTexture(n, d.kit); faceM.needsUpdate = true } },
-    setKit(k) { d.kit = k; ringM.color.set(k.ring); fillM.color.set(k.fill); faceM.map = numberTexture(d.num, k); faceM.needsUpdate = true },
+    setNumber(n) { if (n !== d.num) { d.num = n; faceM.map = faceTexture(n, d.kit); faceM.needsUpdate = true } },
+    setKit(k) { d.kit = k; sideM.color.set(k.ring); faceM.map = faceTexture(d.num, k); faceM.needsUpdate = true },
   }
   return d
 }

@@ -27,7 +27,7 @@ interface Preset {
 
 const PRESETS: Record<LightLook, Preset> = {
   sun: {
-    sky: '#ffc08a', ground: '#4a3a2a', skyI: 0.7, sun: '#ffc48a', sunI: 3.6, sunDir: [-70, 26, 30],
+    sky: '#ffc89a', ground: '#4a3a2a', skyI: 0.95, sun: '#ffc48a', sunI: 3.6, sunDir: [-70, 26, 30],
     fog: '#d9774a', fogNear: 160, fogFar: 430, bg: ['#f39a55', '#b9553a'], lamps: 0.2, windows: 0.6, spots: 0, land: '#9c6538', apron: '#5f8a3a', pitch: '#ffffff',
   },
   flood: {

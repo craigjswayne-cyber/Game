@@ -57,9 +57,9 @@ function pitchTexture(): THREE.CanvasTexture {
   c.width = L * PX; c.height = W * PX
   const g = c.getContext('2d')!
   // mowing bands across the pitch, 5 m wide
-  for (let i = 0; i * 5 < L; i++) {
-    g.fillStyle = i % 2 ? '#4f8a35' : '#5e9c3f'
-    g.fillRect(i * 5 * PX, 0, 5 * PX + 1, W * PX)
+  for (let i = 0; i * 10 < L; i++) {
+    g.fillStyle = i % 2 ? '#62a046' : '#6dab4e'
+    g.fillRect(i * 10 * PX, 0, 10 * PX + 1, W * PX)
   }
   // in-goals a touch darker
   g.fillStyle = 'rgba(20,40,10,0.12)'
@@ -67,10 +67,10 @@ function pitchTexture(): THREE.CanvasTexture {
   // light grain so the grass is not flat paint
   const rnd = rngOf(7)
   for (let i = 0; i < 9000; i++) {
-    g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,220,0.05)' : 'rgba(0,30,0,0.06)'
+    g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,220,0.025)' : 'rgba(0,30,0,0.03)'
     g.fillRect(rnd() * c.width, rnd() * c.height, 3, 3)
   }
-  g.strokeStyle = 'rgba(255,255,255,0.92)'
+  g.strokeStyle = 'rgba(250,250,242,0.95)'
   g.lineWidth = 0.26 * PX
   const X = (m: number) => (m + IN_GOAL) * PX       // field metre (0 = try line) to pixels
   const line = (x1: number, y1: number, x2: number, y2: number, dash?: number[]) => {
@@ -85,7 +85,7 @@ function pitchTexture(): THREE.CanvasTexture {
   for (const m of [5, 95]) line(X(m), 5 * PX, X(m), (W - 5) * PX, [2, 3])
   // 5 m and 15 m from touch: dashes along the length
   for (const yy of [5, 15, W - 15, W - 5]) {
-    for (let m = 0; m <= 100; m += 5) line(X(m - 1), yy * PX, X(m + 1), yy * PX)
+    for (const m of [5, 22, 40, 50, 60, 78, 95]) line(X(m - 1.5), yy * PX, X(m + 1.5), yy * PX)
   }
   // the 5 m dashes are also marked short across each 22 and halfway
   g.setLineDash([])
