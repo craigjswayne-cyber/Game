@@ -67,7 +67,7 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
   const cam = sun.shadow.camera
   cam.left = -110; cam.right = 110; cam.top = 90; cam.bottom = -90; cam.near = 1; cam.far = 400
   sun.shadow.bias = -0.0006
-  sun.shadow.intensity = 0.62
+  sun.shadow.intensity = 0.48
   sun.shadow.normalBias = 0.4
   scene.add(sun, sun.target)
   const api: Lighting = {

@@ -56,7 +56,9 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 
 /* the moment: huge condensed type, confetti in green, white and gold */
 .moment { position: absolute; left: 0; right: 0; top: 38%; text-align: center; pointer-events: none; }
-.moment h1 { font-family: var(--display); font-weight: 700; font-size: 5.2rem; line-height: .9; letter-spacing: .02em; color: #fff; animation: pop .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+.moment h1 { font-family: var(--display); font-weight: 700; font-size: 5.2rem; line-height: .9; letter-spacing: .02em; color: #fff; animation: pop .5s cubic-bezier(.2, 1.4, .4, 1) both, out .35s ease-in 1.7s forwards; }
+.moment h1.theirs { font-size: 3.4rem; color: var(--text-2); }
+@keyframes out { to { opacity: 0; transform: scale(1.06) } }
 .moment .delta { font-family: var(--display); font-weight: 700; font-size: 1.6rem; color: var(--gold); animation: float 1.6s ease-out both; }
 @keyframes pop { from { transform: scale(.6); opacity: 0 } to { transform: none; opacity: 1 } }
 @keyframes float { from { transform: translateY(10px); opacity: 0 } 30% { opacity: 1 } to { transform: translateY(-26px); opacity: 0 } }

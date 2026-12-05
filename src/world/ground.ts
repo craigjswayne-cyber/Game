@@ -241,7 +241,7 @@ export function buildGround(spec: GroundSpec): Ground {
   const halfL = FIELD_L / 2 + IN_GOAL, halfW = FIELD_W / 2
 
   // the land the ground sits on: worn grass, then rougher ground beyond the fence
-  const land = new THREE.Mesh(new THREE.PlaneGeometry(420, 420, 1, 1), mat('#8c8a4c'))
+  const land = new THREE.Mesh(new THREE.PlaneGeometry(420, 420, 1, 1), mat('#a39a55'))
   land.rotation.x = -Math.PI / 2; land.position.y = -0.02; land.receiveShadow = true
   root.add(land)
   const apron = new THREE.Mesh(new THREE.PlaneGeometry((halfL + RUN_OFF) * 2, (halfW + RUN_OFF) * 2), mat('#6a8f3f'))

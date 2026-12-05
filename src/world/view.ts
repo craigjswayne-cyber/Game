@@ -31,6 +31,8 @@ export interface WorldView {
   setKits: (home: Kit, away: Kit) => void
   setNumbers: (home: number[], away: number[]) => void
   resize: (w: number, h: number) => void
+  /** pixels covered at the top (scoreboard) and bottom (cards, controls, ad) */
+  setBand: (top: number, bottom: number) => void
   /** frame-to-frame times in ms since the last call, for the speed check */
   takeFrameTimes: () => number[]
   dispose: () => void
@@ -69,7 +71,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   // the pitch runs corner to corner: turned under a fixed camera
   const tune = (() => { try { return new URLSearchParams(location.search) } catch { return new URLSearchParams() } })()
   const num = (k: string, d: number) => { const v = Number(tune.get(k)); return Number.isFinite(v) && tune.has(k) ? v : d }
-  const YAW = num('yaw', -0.95)
+  const YAW = num('yaw', -1.25)
   world.rotation.y = YAW
   scene.add(world)
 
@@ -97,18 +99,54 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   const camera = new THREE.PerspectiveCamera(num('fov', 26), 1, 10, 1200)
   const aim = new THREE.Vector3(0, 0, num('aimz', 0))
 
-  const resize = (w: number, h: number) => {
-    renderer.setSize(w, h, false)
-    camera.aspect = w / h
-    // frame the whole pitch whatever the shape of the panel: pull back for a narrow one
-    const dist = num('dist', 265) / Math.min(1, camera.aspect * 1.7)
-    const elev = num('elev', 0.98)   // radians above the horizon: high, but not straight down
+  // THE FRAMING: the whole pitch, try line to try line plus the in-goals, sits
+  // in the band left between the scoreboard and the commentary cards, never
+  // under them. The distance is found by projecting the pitch's corners, and
+  // the picture is slid so the pitch is centred in that band.
+  let size = { w: 1, h: 1 }, band = { top: 0, bottom: 0 }
+  const corners = (() => {
+    const hl = FIELD_L / 2 + 8, hw = FIELD_W / 2 + 1
+    return [[-hl, -hw], [hl, -hw], [-hl, hw], [hl, hw]].map(([x, z]) => new THREE.Vector3(x, 0, z))
+  })()
+  const project = (dist: number) => {
+    const elev = num('elev', 0.98)
     camera.position.set(0, Math.sin(elev) * dist, -Math.cos(elev) * dist + aim.z)
-    camera.lookAt(aim)
+    camera.lookAt(aim); camera.updateMatrixWorld(); camera.updateProjectionMatrix()
+    let x0 = 1, x1 = -1, y0 = 1, y1 = -1
+    for (const c of corners) {
+      const v = c.clone().applyMatrix4(world.matrixWorld).project(camera)
+      x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y)
+    }
+    return { x0, x1, y0, y1 }
+  }
+  const frameCamera = () => {
+    const { w, h } = size
+    camera.clearViewOffset()
+    camera.aspect = w / h
+    world.updateMatrixWorld(true)
+    const usable = Math.max(120, h - band.top - band.bottom)
+    // the pitch may use this share of the band and of the width
+    const wantH = (usable / h) * 2 * 0.98, wantW = 2 * 1.02
+    let lo = 60, hi = 900
+    for (let i = 0; i < 28; i++) {
+      const mid = (lo + hi) / 2, b = project(mid)
+      if (b.y1 - b.y0 > wantH || b.x1 - b.x0 > wantW) lo = mid; else hi = mid
+    }
+    const dist = num('dist', hi)
+    const b = project(dist)
+    // slide the picture: the pitch's centre to the band's centre
+    const pitchMid = ((1 - (b.y0 + b.y1) / 2) / 2) * h
+    const bandMid = band.top + usable / 2
+    const pitchMidX = ((b.x0 + b.x1) / 2 + 1) / 2 * w
+    camera.setViewOffset(w, h, Math.round(pitchMidX - w / 2), Math.round(pitchMid - bandMid), w, h)
     camera.updateProjectionMatrix()
-    // fog starts past the pitch, so only the far trees soften
     if (scene.fog instanceof THREE.Fog) { scene.fog.near = dist + 40; scene.fog.far = dist + 320 }
     fogBase = dist
+  }
+  const resize = (w: number, h: number) => {
+    renderer.setSize(w, h, false)
+    size = { w, h }
+    frameCamera()
   }
   let fogBase = 0
 
@@ -156,6 +194,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     setKits: (h, a) => { for (const d of home) d.setKit(h); for (const d of away) d.setKit(a) },
     setNumbers: (h, a) => { home.forEach((d, i) => d.setNumber(h[i] ?? i + 1)); away.forEach((d, i) => d.setNumber(a[i] ?? i + 1)) },
     resize,
+    setBand: (top, bottom) => { band = { top, bottom }; frameCamera() },
     takeFrameTimes: () => times.splice(0, times.length),
     dispose: () => { cancelAnimationFrame(raf); renderer.dispose() },
   }

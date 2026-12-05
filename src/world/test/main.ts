@@ -98,7 +98,13 @@ const view = createWorldView(
   kits, { lite: LITE })
 view.setLook(LOOK)
 const host = $('.world'); host.appendChild(view.canvas)
-const fit = () => view.resize(host.clientWidth, host.clientHeight)
+const fit = () => {
+  view.resize(host.clientWidth, host.clientHeight)
+  const top = $('.scorebug').getBoundingClientRect().bottom + 6
+  // room for two commentary cards above the controls, whatever is showing now
+  const controlsTop = $('.controls').getBoundingClientRect().top
+  view.setBand(top, host.clientHeight - controlsTop + 136)
+}
 new ResizeObserver(fit).observe(host); fit()
 
 // ---- score and commentary, read off the events up to the clock ----
@@ -125,17 +131,19 @@ function showLines(upTo: number) {
 
 // ---- the moment: big type, confetti, a floating gain ----
 const moment = $('.moment')
-function celebrate(word: string, delta: string) {
-  moment.innerHTML = `<h1>${word}</h1><div class="delta">${delta}</div>`
+function celebrate(word: string, delta: string, ours = true) {
+  moment.innerHTML = `<h1 class="${ours ? '' : 'theirs'}">${word}</h1>${ours ? `<div class="delta">${delta}</div>` : ''}`
+  if (!ours) { moment.querySelector('h1')!.addEventListener('animationend', e => { if ((e as AnimationEvent).animationName === 'out') moment.innerHTML = '' }); return }
   const colours = ['#34c06f', '#ffffff', '#e9be68']
   for (let i = 0; i < 34; i++) {
     const c = document.createElement('i'); c.className = 'conf'
     c.style.left = `${(i * 37) % 100}%`; c.style.background = colours[i % 3]
     c.style.animationDuration = `${1.6 + (i % 5) * 0.35}s`; c.style.animationDelay = `${(i % 7) * 0.05}s`
     root.querySelector('.match')!.appendChild(c)
-    setTimeout(() => c.remove(), 3500)
+    c.addEventListener('animationend', () => c.remove())
   }
-  setTimeout(() => { moment.innerHTML = '' }, 1900)
+  // the moment clears itself when its own fade ends (not on a wall-clock timer)
+  moment.querySelector('h1')!.addEventListener('animationend', e => { if ((e as AnimationEvent).animationName === 'out') moment.innerHTML = '' })
 }
 
 // ---- playback: each clip from the engine, one after another ----
@@ -166,8 +174,8 @@ function tick(now: number) {
         showLines(c.at)
         if (c.spec.kind === 'try' && celebrated !== ci) {
           celebrated = ci
-          const home = (c.spec.attackHome)
-          celebrate('TRY', home ? '+5' : '+5')
+          // your try gets the full moment; theirs is called, not celebrated
+          celebrate('TRY', '+5', c.spec.attackHome === (fx.homeId === CLUB))
         }
       } else if (t > 0.05) showLines(Math.max(0, c.at - 1))
     }
