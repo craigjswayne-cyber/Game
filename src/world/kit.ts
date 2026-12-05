@@ -1,0 +1,75 @@
+/**
+ * DISC COLOURS (2.0, owner 5 Dec 2026).
+ *
+ * Every side wears its real-life colours. The pitch is always green, and no
+ * team is ever drawn in the pitch's colour: "If green flip to secondary
+ * colour." So a club whose main colour is green plays in a disc filled with
+ * its second colour, with the green kept as the ring. When the two sides on
+ * the pitch still look alike, the away side swaps to its second colour too
+ * (the kit-clash rule from 25 Nov 2026: a colour swap, no away kits).
+ */
+
+export type Kit = { fill: string; ring: string; ink: string }
+
+function rgb(hex: string): [number, number, number] {
+  const h = hex.replace('#', '')
+  const n = h.length === 3 ? h.split('').map(c => c + c).join('') : h.slice(0, 6)
+  return [parseInt(n.slice(0, 2), 16), parseInt(n.slice(2, 4), 16), parseInt(n.slice(4, 6), 16)]
+}
+
+function hsl([r, g, b]: [number, number, number]): [number, number, number] {
+  const R = r / 255, G = g / 255, B = b / 255
+  const max = Math.max(R, G, B), min = Math.min(R, G, B), l = (max + min) / 2
+  if (max === min) return [0, 0, l]
+  const d = max - min, s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+  const h = max === R ? ((G - B) / d + (G < B ? 6 : 0)) : max === G ? (B - R) / d + 2 : (R - G) / d + 4
+  return [h * 60, s, l]
+}
+
+/** how far apart two colours look (the "redmean" weighting, 0 to about 765) */
+export function colourDistance(a: string, b: string): number {
+  const [r1, g1, b1] = rgb(a), [r2, g2, b2] = rgb(b)
+  const rm = (r1 + r2) / 2, dr = r1 - r2, dg = g1 - g2, db = b1 - b2
+  return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db)
+}
+
+/** a colour a player would call green: the pitch's family */
+export function isGreen(hex: string): boolean {
+  const [h, s, l] = hsl(rgb(hex))
+  return h >= 75 && h <= 185 && s >= 0.22 && l >= 0.1 && l <= 0.8
+}
+
+/** white or near-black, whichever reads on the fill */
+export function inkOn(fill: string): string {
+  const [r, g, b] = rgb(fill)
+  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#14201b' : '#ffffff'
+}
+
+/** the ring: the other kit colour, unless it vanishes against the fill */
+function ringFor(fill: string, other: string): string {
+  if (colourDistance(fill, other) > 120) return other
+  return inkOn(fill) === '#ffffff' ? '#ffffff' : '#14201b'
+}
+
+function kitOf(colors: [string, string]): Kit {
+  const [a, b] = colors
+  const fill = isGreen(a) && !isGreen(b) ? b : a
+  const other = fill === a ? b : a
+  return { fill, ring: ringFor(fill, other), ink: inkOn(fill) }
+}
+
+/** the two sides' discs for one match, home first */
+export function matchKits(home: [string, string], away: [string, string]): { home: Kit; away: Kit } {
+  const h = kitOf(home)
+  let a = kitOf(away)
+  if (colourDistance(h.fill, a.fill) < 140) {
+    // the away side changes: its second colour, unless that is green or the home colour too
+    const alt = away[1] === a.fill ? away[0] : away[1]
+    if (!isGreen(alt) && colourDistance(h.fill, alt) >= 140) a = { fill: alt, ring: ringFor(alt, a.fill), ink: inkOn(alt) }
+    else {
+      const plain = inkOn(h.fill) === '#ffffff' ? '#f4f1ea' : '#1b1f24'
+      a = { fill: plain, ring: a.fill, ink: inkOn(plain) }
+    }
+  }
+  return { home: h, away: a }
+}

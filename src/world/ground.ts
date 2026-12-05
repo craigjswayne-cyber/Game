@@ -1,0 +1,314 @@
+/**
+ * THE CLUB GROUND, BUILT IN CODE (2.0 technical test).
+ *
+ * Art direction: the Gemini working concept (5 Dec 2026). A real club ground
+ * in simple low-poly shapes, flat-shaded, seen from high up at an angle:
+ * clubhouse, terraces, a covered stand, floodlights, fences, telegraph poles
+ * and trees, in warm light with long shadows.
+ *
+ * Everything here is generated from the club's own data (capacity, kit
+ * colours, seed), so every club gets a ground that fits it without anyone
+ * painting 171 pictures. World units are metres: x runs along the pitch
+ * (0 at the home try line in the match feed, centred here), z across it, y up.
+ */
+import * as THREE from 'three'
+
+export const FIELD_L = 100     // try line to try line
+export const FIELD_W = 70
+export const IN_GOAL = 8
+export const RUN_OFF = 6       // grass between the dead-ball and touch lines and the fence
+
+export interface GroundSpec {
+  seed: number
+  capacity: number
+  seat: string          // home kit colour for seats and flags
+  trim: string          // second kit colour
+}
+
+function rngOf(seed: number) {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0
+    let t = a
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+const mat = (color: string | number, extra: Partial<THREE.MeshLambertMaterialParameters> = {}) =>
+  new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra })
+
+function box(w: number, h: number, d: number, m: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m)
+  mesh.position.set(x, y + h / 2, z)
+  mesh.castShadow = true
+  mesh.receiveShadow = true
+  return mesh
+}
+
+/** the pitch surface: mowing stripes and every line in its real place */
+function pitchTexture(): THREE.CanvasTexture {
+  const PX = 16                                    // pixels a metre
+  const L = FIELD_L + IN_GOAL * 2, W = FIELD_W
+  const c = document.createElement('canvas')
+  c.width = L * PX; c.height = W * PX
+  const g = c.getContext('2d')!
+  // mowing bands across the pitch, 5 m wide
+  for (let i = 0; i * 5 < L; i++) {
+    g.fillStyle = i % 2 ? '#5f8f3e' : '#679a44'
+    g.fillRect(i * 5 * PX, 0, 5 * PX + 1, W * PX)
+  }
+  // in-goals a touch darker
+  g.fillStyle = 'rgba(20,40,10,0.12)'
+  g.fillRect(0, 0, IN_GOAL * PX, W * PX); g.fillRect((L - IN_GOAL) * PX, 0, IN_GOAL * PX, W * PX)
+  // light grain so the grass is not flat paint
+  const rnd = rngOf(7)
+  for (let i = 0; i < 9000; i++) {
+    g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,220,0.05)' : 'rgba(0,30,0,0.06)'
+    g.fillRect(rnd() * c.width, rnd() * c.height, 3, 3)
+  }
+  g.strokeStyle = 'rgba(255,255,255,0.92)'
+  g.lineWidth = 0.18 * PX
+  const X = (m: number) => (m + IN_GOAL) * PX       // field metre (0 = try line) to pixels
+  const line = (x1: number, y1: number, x2: number, y2: number, dash?: number[]) => {
+    g.setLineDash(dash ? dash.map(d => d * PX) : []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke()
+  }
+  // touch-in-goal and dead-ball box, touchlines
+  g.strokeRect(g.lineWidth / 2, g.lineWidth / 2, c.width - g.lineWidth, c.height - g.lineWidth)
+  // try lines, 22s, halfway: solid
+  for (const m of [0, 22, 50, 78, 100]) line(X(m), 0, X(m), W * PX)
+  // 10 m lines: dashed; 5 m from each try line: dashed
+  for (const m of [40, 60]) line(X(m), 0, X(m), W * PX, [2.5, 2.5])
+  for (const m of [5, 95]) line(X(m), 5 * PX, X(m), (W - 5) * PX, [2, 3])
+  // 5 m and 15 m from touch: dashes along the length
+  for (const yy of [5, 15, W - 15, W - 5]) {
+    for (let m = 0; m <= 100; m += 5) line(X(m - 1), yy * PX, X(m + 1), yy * PX)
+  }
+  // the 5 m dashes are also marked short across each 22 and halfway
+  g.setLineDash([])
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 8
+  return tex
+}
+
+function posts(x: number): THREE.Group {
+  const grp = new THREE.Group()
+  const white = mat('#f1efe8')
+  const pad = mat('#2f6e3e')
+  for (const z of [-2.8, 2.8]) {
+    const up = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 13, 6), white)
+    up.position.set(x, 6.5, z); up.castShadow = true; grp.add(up)
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 2, 6), pad)
+    p.position.set(x, 1, z); p.castShadow = true; grp.add(p)
+  }
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 5.6, 6), white)
+  bar.rotation.x = Math.PI / 2; bar.position.set(x, 3, 0); bar.castShadow = true; grp.add(bar)
+  return grp
+}
+
+function tree(rnd: () => number, x: number, z: number, scale = 1): THREE.Group {
+  const grp = new THREE.Group()
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 3, 5), mat('#5a3f2b'))
+  trunk.position.y = 1.5; trunk.castShadow = true; grp.add(trunk)
+  const greens = ['#3f5f2a', '#4b6b2f', '#35552a', '#566f34']
+  const n = 2 + Math.floor(rnd() * 2)
+  for (let i = 0; i < n; i++) {
+    const r = 1.8 + rnd() * 1.4
+    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), mat(greens[Math.floor(rnd() * greens.length)]))
+    crown.position.set((rnd() - 0.5) * 1.6, 3.6 + i * 1.2 + rnd(), (rnd() - 0.5) * 1.6)
+    crown.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3)
+    crown.castShadow = true; crown.receiveShadow = true
+    grp.add(crown)
+  }
+  grp.position.set(x, 0, z); grp.scale.setScalar(scale)
+  return grp
+}
+
+/** stepped open terrace along one side, rows = how many steps */
+function terrace(len: number, rows: number, colour: string): THREE.Group {
+  const grp = new THREE.Group()
+  const conc = mat('#b8ab98'), crush = mat('#d9d2c4')
+  for (let r = 0; r < rows; r++) {
+    grp.add(box(len, 0.45 * (r + 1), 0.9, r % 2 ? conc : crush, 0, 0, r * 0.9))
+  }
+  // a back wall in the club colour, so the ground is theirs
+  grp.add(box(len, 0.45 * rows + 1.2, 0.3, mat(colour), 0, 0, rows * 0.9 + 0.1))
+  // crush barriers
+  for (let i = -len / 2 + 3; i < len / 2; i += 6) grp.add(box(0.1, 1, 0.1, mat('#6f6a63'), i, 0.45 * 3, 2.7))
+  return grp
+}
+
+/** covered seated stand: rows of seats in the club colour under a sloped roof */
+function coveredStand(len: number, rows: number, seat: string, trim: string): THREE.Group {
+  const grp = new THREE.Group()
+  const seatM = mat(seat), stepM = mat('#a39b8e'), steel = mat('#4d5257'), roofM = mat('#8e9399')
+  for (let r = 0; r < rows; r++) {
+    grp.add(box(len, 0.5 * (r + 1), 0.9, stepM, 0, 0, r * 0.9))
+    grp.add(box(len - 0.6, 0.35, 0.4, seatM, 0, 0.5 * (r + 1), r * 0.9 + 0.1))
+  }
+  const depth = rows * 0.9, h = 0.5 * rows
+  grp.add(box(len, h + 4.5, 0.4, mat('#cbc4b8'), 0, 0, depth + 0.2))
+  // roof: a thin slab, raised at the back, columns at the front
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(len + 1, 0.3, depth + 3), roofM)
+  roof.position.set(0, h + 4.2, depth / 2 - 0.8); roof.rotation.x = -0.12
+  roof.castShadow = true; roof.receiveShadow = true; grp.add(roof)
+  const fascia = box(len + 1, 0.9, 0.2, mat(trim), 0, h + 3.4, -2.2)
+  grp.add(fascia)
+  for (let i = -len / 2; i <= len / 2 + 0.01; i += len / 4) grp.add(box(0.25, h + 4, 0.25, steel, i, 0, -1.9))
+  return grp
+}
+
+function clubhouse(seat: string): THREE.Group {
+  const grp = new THREE.Group()
+  const wall = mat('#c9a57a'), roofM = mat('#6b4a3a'), win = new THREE.MeshLambertMaterial({ color: '#ffd58a', emissive: '#ffb347', emissiveIntensity: 0.25 })
+  grp.add(box(16, 5, 9, wall, 0, 0, 0))
+  // gable roof
+  const shape = new THREE.Shape([new THREE.Vector2(-5.2, 0), new THREE.Vector2(5.2, 0), new THREE.Vector2(0, 3.6)])
+  const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 17, bevelEnabled: false }), roofM)
+  roof.rotation.y = Math.PI / 2; roof.position.set(-8.5, 5, 0)
+  roof.castShadow = true; roof.receiveShadow = true; grp.add(roof)
+  // veranda facing the pitch
+  grp.add(box(16, 0.3, 3, mat('#8a6a4d'), 0, 3.6, -6))
+  for (const x of [-7.5, -2.5, 2.5, 7.5]) grp.add(box(0.25, 3.6, 0.25, mat('#8a6a4d'), x, 0, -7.3))
+  // windows on the pitch side, lit warm
+  for (const x of [-5.5, -2, 1.5, 5]) {
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.5), win)
+    w.position.set(x, 2.5, -4.51); w.rotation.y = Math.PI; grp.add(w)
+    w.userData.window = true
+  }
+  // a flag in the club colour
+  const pole = box(0.12, 9, 0.12, mat('#e8e6df'), 9.5, 0, -5)
+  grp.add(pole)
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.5), new THREE.MeshLambertMaterial({ color: seat, side: THREE.DoubleSide, flatShading: true }))
+  flag.position.set(10.75, 8.1, -5); flag.castShadow = true
+  flag.userData.flag = true
+  grp.add(flag)
+  return grp
+}
+
+function floodlight(): THREE.Group {
+  const grp = new THREE.Group()
+  const steel = mat('#5d6166')
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.35, 22, 6), steel)
+  mast.position.y = 11; mast.castShadow = true; grp.add(mast)
+  const head = box(3.2, 1.8, 0.5, steel, 0, 21.5, 0)
+  grp.add(head)
+  const lamp = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.4), new THREE.MeshBasicMaterial({ color: '#fff6d8' }))
+  lamp.position.set(0, 22.4, -0.26); lamp.rotation.y = Math.PI
+  lamp.userData.lamp = true
+  grp.add(lamp)
+  return grp
+}
+
+function fence(x1: number, z1: number, x2: number, z2: number, m: THREE.Material): THREE.Group {
+  const grp = new THREE.Group()
+  const len = Math.hypot(x2 - x1, z2 - z1)
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(len, 0.12, 0.08), m)
+  rail.position.set((x1 + x2) / 2, 1.05, (z1 + z2) / 2); rail.rotation.y = -Math.atan2(z2 - z1, x2 - x1)
+  rail.castShadow = true; grp.add(rail)
+  const rail2 = rail.clone(); rail2.position.y = 0.55; grp.add(rail2)
+  for (let s = 0; s <= len; s += 2.5) {
+    const k = s / len
+    const p = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.15, 0.1), m)
+    p.position.set(x1 + (x2 - x1) * k, 0.57, z1 + (z2 - z1) * k); p.castShadow = true; grp.add(p)
+  }
+  return grp
+}
+
+function telegraphPole(x: number, z: number): THREE.Group {
+  const grp = new THREE.Group()
+  const wood = mat('#5b4634')
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 10, 5), wood)
+  p.position.y = 5; p.castShadow = true; grp.add(p)
+  grp.add(box(2.2, 0.15, 0.15, wood, 0, 9.2, 0))
+  grp.position.set(x, 0, z)
+  return grp
+}
+
+export interface Ground {
+  root: THREE.Group
+  flags: THREE.Mesh[]
+  lamps: THREE.Mesh[]
+  windows: THREE.Mesh[]
+}
+
+/** the whole ground for one club. The pitch's centre is the origin. */
+export function buildGround(spec: GroundSpec): Ground {
+  const rnd = rngOf(spec.seed)
+  const root = new THREE.Group()
+  const halfL = FIELD_L / 2 + IN_GOAL, halfW = FIELD_W / 2
+
+  // the land the ground sits on: worn grass, then rougher ground beyond the fence
+  const land = new THREE.Mesh(new THREE.PlaneGeometry(420, 420, 1, 1), mat('#8c8a4c'))
+  land.rotation.x = -Math.PI / 2; land.position.y = -0.02; land.receiveShadow = true
+  root.add(land)
+  const apron = new THREE.Mesh(new THREE.PlaneGeometry((halfL + RUN_OFF) * 2, (halfW + RUN_OFF) * 2), mat('#6a8f3f'))
+  apron.rotation.x = -Math.PI / 2; apron.position.y = -0.01; apron.receiveShadow = true
+  root.add(apron)
+
+  const pitch = new THREE.Mesh(new THREE.PlaneGeometry(halfL * 2, halfW * 2),
+    new THREE.MeshLambertMaterial({ map: pitchTexture() }))
+  pitch.rotation.x = -Math.PI / 2; pitch.receiveShadow = true
+  root.add(pitch)
+
+  root.add(posts(-FIELD_L / 2), posts(FIELD_L / 2))
+
+  // perimeter fence, painted white
+  const fx = halfL + RUN_OFF - 1, fz = halfW + RUN_OFF - 1
+  const fm = mat('#e9e5da')
+  root.add(fence(-fx, -fz, fx, -fz, fm), fence(-fx, fz, fx, fz, fm), fence(-fx, -fz, -fx, fz, fm), fence(fx, -fz, fx, fz, fm))
+
+  // HOW BIG THE GROUND IS, from its capacity: a small club has a terrace and a
+  // clubhouse; a bigger one adds a covered stand, then terraces behind the posts
+  const cap = spec.capacity
+  const mainRows = cap > 12000 ? 16 : cap > 6000 ? 12 : cap > 2500 ? 8 : 0
+  const farRows = cap > 15000 ? 12 : cap > 4000 ? 8 : 5
+  const endRows = cap > 9000 ? 7 : 0
+
+  // far side (z positive, away from the camera): covered stand when big enough, else a terrace
+  if (mainRows) {
+    const s = coveredStand(FIELD_L * 0.7, mainRows, spec.seat, spec.trim)
+    s.position.set(0, 0, fz + 1.5); root.add(s)
+  } else {
+    const t = terrace(FIELD_L * 0.55, farRows, spec.seat); t.position.set(0, 0, fz + 1.5); root.add(t)
+  }
+  // near side (camera side): a low terrace with the clubhouse beside it
+  const near = terrace(FIELD_L * 0.45, Math.max(4, Math.round(farRows * 0.6)), spec.seat)
+  near.rotation.y = Math.PI; near.position.set(14, 0, -fz - 1.5); root.add(near)
+  const ch = clubhouse(spec.seat)
+  ch.position.set(-38, 0, -fz - 9); root.add(ch)
+  // behind each set of posts
+  if (endRows) for (const side of [-1, 1]) {
+    const t = terrace(FIELD_W * 0.7, endRows, spec.seat)
+    t.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2
+    t.position.set(side * (fx + 1.5), 0, 0); root.add(t)
+  }
+
+  // floodlights at the four corners
+  const lamps: THREE.Mesh[] = []
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    const f = floodlight()
+    f.position.set(sx * (fx + 3), 0, sz * (fz + 3))
+    f.lookAt(0, 0, 0); f.rotation.x = 0; f.rotation.z = 0
+    root.add(f)
+    f.traverse(o => { if ((o as THREE.Mesh).userData?.lamp) lamps.push(o as THREE.Mesh) })
+  }
+
+  // trees round the outside, a line of telegraph poles down the lane
+  for (let i = 0; i < 46; i++) {
+    const a = rnd() * Math.PI * 2
+    const rx = halfL + 24 + rnd() * 40, rz = halfW + 24 + rnd() * 30
+    const x = Math.cos(a) * rx, z = Math.sin(a) * rz
+    root.add(tree(rnd, x, z, 0.9 + rnd() * 0.7))
+  }
+  for (let i = -3; i <= 3; i++) root.add(telegraphPole(i * 24, -fz - 26))
+
+  const flags: THREE.Mesh[] = [], windows: THREE.Mesh[] = []
+  root.traverse(o => {
+    if ((o as THREE.Mesh).userData?.flag) flags.push(o as THREE.Mesh)
+    if ((o as THREE.Mesh).userData?.window) windows.push(o as THREE.Mesh)
+  })
+  return { root, flags, lamps, windows }
+}
