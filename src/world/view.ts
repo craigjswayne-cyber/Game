@@ -41,6 +41,9 @@ export interface WorldView {
   /** a windy day: flags and cloud shadows go faster (1 calm) */
   setWind: (k: number) => void
   setNumbers: (home: number[], away: number[]) => void
+  /** THE LIVE SCORE on the ground's screens and scoreboards (owner, 5 Dec: "the scoreboard
+   *  on the stadium screen should mirror the score"). Redrawn only when something changes. */
+  setScore: (homeShort: string, awayShort: string, homeScore: number, awayScore: number, minute: number) => void
   resize: (w: number, h: number) => void
   /** pixels covered at the top (scoreboard) and bottom (cards, controls, ad) */
   setBand: (top: number, bottom: number) => void
@@ -127,6 +130,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   ballShadow.rotation.x = -Math.PI / 2
   world.add(ballShadow)
   let active = true, wind = 1
+  let kitNow = kits
   const ref = makeRef(refColour(kits.home, kits.away)); world.add(ref.group)
 
   const camera = new THREE.PerspectiveCamera(num('fov', 36), 1, 10, 1200)
@@ -216,6 +220,8 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     const map = (clouds.material as THREE.MeshBasicMaterial).map!
     map.offset.set(t * 0.004 * wind, t * 0.0025 * wind)
     for (const f of g.flags) f.rotation.y = Math.sin(t * 2.1 * wind) * 0.25 * wind
+    // the LED boards roll on and a screen flashes after a try (only grounds that have them)
+    if (active && g.tick) g.tick(t)
     if (frame) {
       // KEEP THE DISCS READABLE IN A PILE: a ruck or a maul puts ten men in
       // two metres, and ten discs on top of each other is a blob. A few
@@ -275,7 +281,8 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
       const o = Math.min(0.95, Math.max(0, m) * 1.5)
       mudMat.opacity = o; mud.visible = o > 0.02
     },
-    setKits: (h, a) => { for (const d of home) d.setKit(h); for (const d of away) d.setKit(a); ref.setColour(refColour(h, a)) },
+    setScore: (hs, as, h, a, min) => g.setScore({ home: hs, away: as, h, a, min, hc: kitNow.home.fill, ac: kitNow.away.fill }),
+    setKits: (h, a) => { kitNow = { home: h, away: a }; for (const d of home) d.setKit(h); for (const d of away) d.setKit(a); ref.setColour(refColour(h, a)) },
     setNumbers: (h, a) => { home.forEach((d, i) => d.setNumber(h[i] ?? i + 1)); away.forEach((d, i) => d.setNumber(a[i] ?? i + 1)) },
     resize,
     setBand: (top, bottom) => { band = { top, bottom }; frameCamera() },

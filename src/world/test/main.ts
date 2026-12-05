@@ -17,6 +17,9 @@
  *   ?fx=N             the club's Nth home fixture of the season (0 the first),
  *                     for a winter afternoon rather than an August one
  *   ?minute=NN        start the match from that minute
+ *   ?boards=ai        the boards an AI club would carry (hashed partners) instead
+ *                     of the manager's own signed deals (the default: the home
+ *                     side here is the manager's club)
  *
  * THE DAY FOLLOWS THE MATCH (2.0 timeline): the light, the rain, the snow,
  * the fog, the floodlights and the mud all follow the engine's own plan for
@@ -37,6 +40,8 @@ import { matchStats } from '../../game/match/stats'
 import { floodsOf } from '../../game/match/elements'
 import { worldDay, pitchState } from '../season'
 import { tierOf, TIER_WORD, type PitchState } from '../ground'
+import { sponsorsFor } from '../sponsors'
+import { seedDeals } from '../../game/commercial'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { IcoPause, IcoPlay, IcoFastForward, IcoPeople } from '../../ui/icons'
@@ -93,6 +98,12 @@ const pitchDay = pitchState(g, { ...fx, week: Number(q.get('week')) || fx.week }
 // on the timeline the mud is its own layer that follows the rain, so the pitch starts clean of it
 const pitch = PITCH_PREVIEW ?? (TIMELINE ? { ...pitchDay, mud: 0 } : pitchDay)
 const kits = matchKits(homeClub.colors, awayClub.colors)
+// THE BOARDS: the manager's own deals when the home side is his club (newGame seeds them;
+// an older state without them gets the game's own inheritance), or an AI club's partners
+if (!g.deals) seedDeals(g)
+const SPONSORS = q.get('boards') === 'ai'
+  ? sponsorsFor(g, Object.keys(g.clubs).find(id => id !== g.userClubId && id !== fx.awayId) ?? fx.awayId)
+  : sponsorsFor(g, fx.homeId)
 
 const shirtOf = (pid?: number) => {
   if (pid == null) return undefined
@@ -190,7 +201,7 @@ aDot.style.background = kits.away.fill; aDot.style.borderColor = kits.away.ring
   ;($('.sb-poss i') as HTMLElement).style.background = statColours(kits).away
 }
 const view = createWorldView(
-  { seed: homeClub.name.length * 97 + 3, capacity: CAP, pitch, seat: homeClub.colors[0], trim: homeClub.colors[1],
+  { seed: homeClub.name.length * 97 + 3, capacity: CAP, pitch, seat: homeClub.colors[0], trim: homeClub.colors[1], sponsors: SPONSORS,
     // the real attendance where the engine has one, against the ground's capacity
     fill: Math.min(1, Math.max(0.25, (fx.att ?? homeClub.capacity * 0.7) / Math.max(1, homeClub.capacity))) },
   kits, { lite: LITE })
@@ -335,6 +346,8 @@ function showLines(upTo: number) {
   const [h, a] = scoreTo(upTo)
   $('.sb-score').textContent = `${h} – ${a}`
   $('.sb-clock b').textContent = `${events[upTo]?.min ?? 0}'`
+  // the ground's screens say exactly what the scorebug says
+  view.setScore(hName.textContent ?? '', aName.textContent ?? '', h, a, events[upTo]?.min ?? 0)
 }
 
 // ---- the moment: big type, confetti, a floating gain ----
@@ -561,7 +574,12 @@ Object.assign(window, {
     view, clips: clips.length, events: events.length, kits,
     kinds: clips.map(c => c.spec.kind), lens: clips.map(c => c.len), ats: clips.map(c => c.at),
     showLines: (i: number) => { shownTo = -1; showLines(i) },
-    seek: (i: number, time: number) => { enterClip(i % clips.length); t = time; tag.classList.remove('in'); view.setFrame(toFrame(clips[ci].spec, t)); driveSky(minuteNow(), 0, true) },
+    seek: (i: number, time: number) => {
+      enterClip(i % clips.length); t = time; tag.classList.remove('in'); view.setFrame(toFrame(clips[ci].spec, t)); driveSky(minuteNow(), 0, true)
+      // the scorebug and the screens as they stand at that point of the moment
+      const c = clips[ci]; shownTo = -1; showLines(t >= c.len ? c.at : Math.max(0, c.at - 1))
+    },
+    sponsors: SPONSORS,
     story: (i: number) => { mode = 'story'; storyAt = i; story(i); $('.match').classList.add('story-on'); driveSky(minuteNow(), 0, true) },
     /** hold the sky at a playing minute whatever is on screen (null lets it follow the match again) */
     minute: (m: number | null) => { pinned = m; driveSky(minuteNow(), 0, true) },

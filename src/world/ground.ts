@@ -14,6 +14,7 @@
 import * as THREE from 'three'
 import { K, profileOf, ringPath, straightPath, sweep, endCap, sweptCrowd, peopleAt, type PathPt, type TierSpec } from './tiers'
 import { bake } from './bake'
+import { makeBoardSet, makeScoreboard, type BoardFace, type BoardSet, type Scoreboard, type ScoreNow } from './boards'
 
 export const FIELD_L = 100     // try line to try line
 export const FIELD_W = 70
@@ -31,6 +32,8 @@ export interface GroundSpec {
   pitch?: PitchState
   /** force the level of the ground (a final or a Test at a neutral venue is 6); otherwise from the capacity */
   level?: Level
+  /** the names on the advertising boards (sponsors.ts sponsorsFor); none: the club's own colours */
+  sponsors?: string[]
 }
 
 /** THE PITCH ON THE DAY (owner, 5 Dec: "pitches to be in different
@@ -464,6 +467,11 @@ export interface Ground {
   flags: THREE.Mesh[]
   lamps: THREE.Mesh[]
   windows: THREE.Mesh[]
+  /** the live score on every scoreboard in the ground (redrawn only when it changes) */
+  setScore: (s: ScoreNow) => void
+  /** move what moves on its own: the LED boards and a screen flashing after a try.
+   *  Null when the ground has nothing that moves, so the render loop can skip it. */
+  tick: ((t: number) => void) | null
 }
 
 
@@ -522,19 +530,23 @@ function teaHut(seat: string, rnd: () => number): THREE.Group {
 }
 
 /** a village scoreboard: a green board on two legs, the numbers hung on hooks. Built facing -z. */
-function hookBoard(): THREE.Group {
+function hookBoard(face: Scoreboard): THREE.Group {
   const g = new THREE.Group()
   for (const x of [-1.6, 1.6]) g.add(box(0.18, 3, 0.18, mat('#5b4634'), x, 0, 0))
   g.add(box(4, 1.7, 0.14, mat('#244a33'), 0, 1.2, 0))
-  for (const x of [-1.2, -0.5, 0.5, 1.2]) g.add(box(0.5, 0.7, 0.04, mat('#f4f1ea'), x, 1.7, -0.09))
+  // the score as it stands, on the plates (boards.ts); a little bigger than life so it reads from the camera
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 3.9 / face.aspect), new THREE.MeshLambertMaterial({ map: face.tex, emissive: '#ffffff', emissiveMap: face.tex, emissiveIntensity: 0.25 }))
+  p.rotation.y = Math.PI; p.position.set(0, 2.05, -0.08); g.add(p)
   return g
 }
 
 /** the scoreboard hut on the bank, in the club colour */
-function scoreHut(seat: string): THREE.Group {
+function scoreHut(seat: string, face: Scoreboard): THREE.Group {
   const hut = new THREE.Group()
-  hut.add(box(6, 3.2, 3, mat('#3b3f44'), 0, 0, 0), box(6.4, 0.4, 3.4, mat(seat), 0, 3.2, 0), box(5, 1.6, 0.1, mat('#1d2226'), 0, 1.2, -1.55))
-  for (const x of [-1.6, -0.6, 0.6, 1.6]) hut.add(box(0.6, 0.9, 0.04, mat('#f2c14e'), x, 1.55, -1.62))
+  hut.add(box(6, 3.2, 3, mat('#3b3f44'), 0, 0, 0), box(6.4, 0.4, 3.4, mat(seat), 0, 3.2, 0), box(5.6, 1.9, 0.1, mat('#1d2226'), 0, 1.0, -1.55))
+  // the live figures (boards.ts), lit from inside like the old bulb boards
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 5.4 / face.aspect), new THREE.MeshBasicMaterial({ map: face.tex }))
+  p.rotation.y = Math.PI; p.position.set(0, 1.95, -1.61); hut.add(p)
   return hut
 }
 
@@ -550,19 +562,6 @@ function adBoards(len: number, seat: string, trim: string, rnd: () => number): T
     g.add(box(1.4 + rnd() * 1.6, 0.34, 0.04, mat(ink), x + (rnd() - 0.5), 0.28, -0.08))
   }
   return g
-}
-
-/** what the big screen shows: the two sides' colours and the score */
-function screenTexture(seat: string, trim: string): THREE.CanvasTexture {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 128
-  const g = c.getContext('2d')!
-  g.fillStyle = '#0b1320'; g.fillRect(0, 0, 256, 128)
-  g.fillStyle = seat; g.fillRect(10, 18, 70, 56)
-  g.fillStyle = trim; g.fillRect(176, 18, 70, 56)
-  g.fillStyle = '#f4f1ea'; g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.fillText('0 - 0', 128, 64)
-  g.fillStyle = '#9fb3c8'; g.fillRect(30, 92, 196, 8); g.fillRect(60, 106, 136, 6)
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
-  return t
 }
 
 /** a big screen on legs (legs 0: hung from a roof). Its face looks down the -z axis, tilted up to the camera. */
@@ -616,7 +615,11 @@ interface Swept {
   beams: number
   fins?: string; spacing?: number; upperSeat?: string
 }
-interface SweptOut { group: THREE.Group; edge: { x: number; z: number; nx: number; nz: number; y: number; w: number }[] }
+interface SweptOut {
+  group: THREE.Group; edge: { x: number; z: number; nx: number; nz: number; y: number; w: number }[]
+  /** along the front of the boxes, where an LED ribbon can run: its top, and whether there is room for one */
+  ribbon: (BoardFace & { y: number; ok: boolean })[]
+}
 
 function sweptStand(o: Swept): SweptOut {
   const group = new THREE.Group()
@@ -685,7 +688,12 @@ function sweptStand(o: Swept): SweptOut {
   }
   const people = sweptCrowd(o.path, i => profs[i], o.closed, o.fill, coatsOf(o.seat), o.rnd, o.spacing ?? 0.8)
   if (people) group.add(people)
-  return { group, edge }
+  // the ribbon sits along the top of the boxes, just proud of the fascia, facing the pitch
+  const ribbon = o.path.map((p, i) => {
+    const [d, y0, y1] = profs[i].boxes
+    return { x: p.x + p.nx * (d - 0.08), z: p.z + p.nz * (d - 0.08), fx: -p.nx, fz: -p.nz, y: y1 - 0.05, ok: y1 - y0 > 2.4 }
+  })
+  return { group, edge, ribbon }
 }
 
 const seats = (lower: number, extra: Partial<TierSpec> = {}): TierSpec => ({
@@ -740,17 +748,55 @@ export function buildGround(spec: GroundSpec): Ground {
   const S = spec.seat, T = spec.trim
   const spots: number[] = []                    // everyone stood on the ground, one instanced mesh at the end
   let push = 0                                  // how far the far side's buildings reach back
-  let screenTex: THREE.Texture | null = null
-  const screen = () => (screenTex ??= screenTexture(S, T))
+  // THE SCOREBOARDS show the live score (setScore below); until the match sets it, nil-nil
+  const scoreboards: Scoreboard[] = []
+  const blank: ScoreNow = { home: 'Home', away: 'Away', h: 0, a: 0, min: 0, hc: S, ac: T }
+  const live = (k: 'screen' | 'hook' | 'hut') => { const b = makeScoreboard(k, blank); scoreboards.push(b); return b }
+  let screenBoard: Scoreboard | null = null
+  const screen = () => (screenBoard ??= live('screen')).tex
+  // THE ADVERTISING BOARDS (boards.ts): the real sponsors, painted at a club, printed
+  // at a semi-pro ground, LED that rolls from one sponsor to the next at a stadium
+  const ads: BoardSet | null = spec.sponsors?.length ? makeBoardSet(spec.sponsors, L <= 2 ? 'painted' : L === 3 ? 'printed' : 'led') : null
+  /** the ribbon along the front of a stand's boxes, where the camera sees it */
+  const ribbon = (pts: SweptOut['ribbon'], closed: boolean) => {
+    if (!ads) return
+    // only the parts that face the camera (it sits off the +x end and the -z touchline)
+    const seen = pts.map(p => p.ok && p.fx * 0.9 - p.fz * 0.435 > 0.1)
+    let run: typeof pts = []
+    const flush = () => { if (run.length > 1) ads.strip(run, run[0].y - 1.85, 1.8); run = [] }
+    const n = pts.length + (closed ? 1 : 0)
+    for (let i = 0; i < n; i++) { const k = i % pts.length; if (seen[k]) run.push(pts[k]); else flush() }
+    flush()
+  }
   const add = (o: THREE.Object3D, x: number, z: number, ry = 0, s = 1) => { o.position.set(x, 0, z); o.rotation.y = ry; o.scale.setScalar(s); root.add(o); return o }
   const masts = (h: number, at: [number, number][]) => {
     for (const [x, z] of at) { const f = floodlight(h); f.position.set(x, 0, z); f.lookAt(0, 0, 0); f.rotation.x = 0; f.rotation.z = 0; root.add(f) }
   }
   const boards = () => {
-    add(adBoards(halfL * 2 - 6, S, T, rnd), 0, fz - 0.6)
+    // the near touchline and the near end sit under the camera: low plain boards, faces to the pitch
     add(adBoards(halfL * 2 - 6, S, T, rnd), 0, -fz + 0.6, Math.PI)
-    add(adBoards(FIELD_W - 4, S, T, rnd), -fx + 0.6, 0, Math.PI / 2)
-    add(adBoards(FIELD_W - 4, S, T, rnd), fx - 0.6, 0, -Math.PI / 2)
+    add(adBoards(FIELD_W - 4, S, T, rnd), fx - 0.6, 0, Math.PI / 2)
+    if (!ads) {
+      add(adBoards(halfL * 2 - 6, S, T, rnd), 0, fz - 0.6)
+      add(adBoards(FIELD_W - 4, S, T, rnd), -fx + 0.6, 0, -Math.PI / 2)
+      return
+    }
+    // CAMERA CARPETS: the camera sits high off the +x end, so an upright board on the
+    // far touchline is seen nearly edge on and its name is a sliver. The boards lean
+    // well back, the way the angled boards behind a TV try line do, so they face the
+    // camera, stay low (about a metre) and still carry a name big enough to read.
+    const h = 2.4
+    ads.run(-halfL, fz - 2.6, halfL, fz - 2.6, 0, -1, h, 0.05, 1.05, s => Math.abs(s - halfL) < 12)
+    // behind the far posts the camera looks straight at them, so they stand straighter
+    ads.run(-fx + 2.2, fz - 2, -fx + 2.2, -fz + 2, 1, 0, h, 0.05, 0.7)
+  }
+  /** a few hand-painted boards on legs along the far rail (and the far end), a village club's */
+  const painted = (xs: number[], ends: number[]) => {
+    if (!ads) return
+    let row = 0
+    // a sponsor's banner on a frame propped against the rail, leant back to the camera
+    for (const x of xs) ads.panel(x, fz - 1.4, 0, -1, 11, 11 / 8, 0.1, row++, 0.9)
+    for (const z of ends) ads.panel(-fx + 1.1, z, 1, 0, 11, 11 / 8, 0.1, row++, 0.6)
   }
   const path = (w: number, colour = '#b5ada0') => {
     root.add(flat((fx + w) * 2, w, colour, 0, fz + w / 2), flat((fx + w) * 2, w, colour, 0, -fz - w / 2),
@@ -764,7 +810,8 @@ export function buildGround(spec: GroundSpec): Ground {
     add(clubhouse(S), -24, fz + 17, 0, 1.2)
     add(portacabin(), 3, fz + 12)
     add(teaHut(S, rnd), 13, fz + 7)
-    add(hookBoard(), -halfL + 8, fz + 2.5)
+    add(hookBoard(live('hook')), -halfL + 8, fz + 2.5, -1.0, 1.3)   // turned to the camera
+    painted([-42, -26, 26, 42], [])
     masts(9, [[-30, fz + 1.5], [30, fz + 1.5]])           // two training lights on the far side
     // a few hundred stood along the rail in twos and threes, more by the clubhouse
     railPeople(spots, -halfL, fz, halfL, fz, 0, 1, 2, 0.25 + fill * 0.6, rnd, true)
@@ -784,7 +831,8 @@ export function buildGround(spec: GroundSpec): Ground {
     dugouts(fz + 1.4, 21)
     add(clubhouse(S), -42, fz + 16, 0, 1.3)
     add(teaHut(S, rnd), 26, fz + 7)
-    add(scoreHut(S), -halfL + 2, fz + 6, Math.PI)
+    add(scoreHut(S, live('hut')), -halfL + 2, fz + 6, -1.0)
+    painted([-50, -36, -6, 8, 36, 50], [-16, 16])
     masts(13, [[-fx + 1.5, -fz + 1.5], [fx - 1.5, -fz + 1.5], [-fx + 1.5, fz - 1.5], [fx - 1.5, fz - 1.5]])
     railPeople(spots, -halfL, -fz, halfL, -fz, 0, -1, 2, fill * 0.7, rnd)
     railPeople(spots, -halfL, fz, -17, fz, 0, 1, 2, fill * 0.55, rnd)
@@ -799,7 +847,7 @@ export function buildGround(spec: GroundSpec): Ground {
     add(terrace(72, 5, S, fill * 0.9, rnd), 0, -fz - 4.5, Math.PI)
     add(terrace(46, 4, S, fill * 0.8, rnd), -fx - 4.5, 0, -Math.PI / 2)
     add(clubhouse(S), -halfL - 22, fz + 17, 0, 1.4)
-    add(scoreHut(S), 44, fz + 6, Math.PI)
+    add(scoreHut(S, live('hut')), 44, fz + 6, -1.0)
     boards()
     masts(22, [[-fx - 2, -fz - 2], [fx + 2, -fz - 2], [-fx - 2, fz + 2], [fx + 2, fz + 2]])
     railPeople(spots, fx, -halfW, fx, halfW, 1, 0, 3, fill * 0.8, rnd)
@@ -828,6 +876,7 @@ export function buildGround(spec: GroundSpec): Ground {
       seat: S, trim: T, fill, rnd, roofColour: '#9aa0a6', beams: 3, fins: '#d9d4ca',
     })
     root.add(far.group)
+    ribbon(far.ribbon, false)
     const farEnd = sweptStand({
       path: straightPath(-fx - 4, fz - 2, -fx - 4, -fz + 2, -1, 0, 20), closed: false,
       spec: () => seats(16, { back: 5 }), roof: () => 1,
@@ -876,6 +925,7 @@ export function buildGround(spec: GroundSpec): Ground {
       fins: '#eceae4', spacing: 0.95, upperSeat: T,
     })
     root.add(bowl.group)
+    ribbon(bowl.ribbon, true)
     // inside the bowl the grass runs right up to the front row
     const surround = new THREE.Mesh(new THREE.PlaneGeometry((fx + 6) * 2, (fz + 6) * 2), apron.material)
     surround.rotation.x = -Math.PI / 2; surround.position.y = -0.012; surround.receiveShadow = true; root.add(surround)
@@ -897,7 +947,7 @@ export function buildGround(spec: GroundSpec): Ground {
     // two big screens hung from the roof edge either side of the far corner, where the camera sees them
     for (const [px, pz] of [[-48, fz + 20], [-fx - 20, -22]]) {
       const c = bowl.edge.reduce((b, e) => (Math.hypot(e.x - px, e.z - pz) < Math.hypot(b.x - px, b.z - pz) ? e : b))
-      const s = bigScreen(17, 7.5, 0, screen())
+      const s = bigScreen(17, 8.5, 0, screen())
       s.position.set(c.x - c.nx * 1.2, c.y - 9.5, c.z - c.nz * 1.2); faceCentre(s); root.add(s)
     }
     push = 44
@@ -1010,6 +1060,9 @@ export function buildGround(spec: GroundSpec): Ground {
     for (let i = 0; i < 30; i++) root.add(tree(rnd, -40 + rnd() * 180, -fz - 70 - rnd() * 60, 0.9 + rnd() * 0.5))
   }
 
+  // the boards: one mesh for every face, their frames baked with everything else
+  if (ads) root.add(ads.build(mat('#23272c')))
+
   // one draw per material for everything that never moves
   bake(root)
 
@@ -1018,5 +1071,15 @@ export function buildGround(spec: GroundSpec): Ground {
     if ((o as THREE.Mesh).userData?.flag) flags.push(o as THREE.Mesh)
     if ((o as THREE.Mesh).userData?.window) windows.push(o as THREE.Mesh)
   })
-  return { root, flags, lamps, windows, surfaces: { land: land.material as THREE.MeshLambertMaterial, apron: apron.material as THREE.MeshLambertMaterial, pitch: pitch.material as THREE.MeshLambertMaterial, foliage: FOLIAGE, roofs: ROOFS } }
+  const tick = (t: number) => {
+    ads?.update(t)
+    const now = performance.now()
+    for (const b of scoreboards) b.tick(now)
+  }
+  return {
+    root, flags, lamps, windows,
+    setScore: (s: ScoreNow) => { for (const b of scoreboards) b.set(s) },
+    // LED boards roll, and a big screen flashes after a try; anything else needs no tick
+    tick: (ads && L >= 4) || screenBoard ? tick : null,
+    surfaces: { land: land.material as THREE.MeshLambertMaterial, apron: apron.material as THREE.MeshLambertMaterial, pitch: pitch.material as THREE.MeshLambertMaterial, foliage: FOLIAGE, roofs: ROOFS } }
 }
