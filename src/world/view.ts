@@ -59,7 +59,7 @@ function cloudTexture(): THREE.CanvasTexture {
 
 export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit }, opts: { lite?: boolean } = {}): WorldView {
   const renderer = new THREE.WebGLRenderer({ antialias: !opts.lite, alpha: true, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.lite ? 1.25 : 2))
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.lite ? 1 : 2))
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFShadowMap
   renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -79,6 +79,8 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   world.add(g.root)
   world.updateMatrixWorld(true)
   const light = makeLighting(scene, g.lamps, g.windows, world, g.surfaces)
+  // the lighter mode for weaker phones: a coarser shadow map, the floodlight beams without shadows
+  if (opts.lite) light.sun.shadow.mapSize.set(1024, 1024)
 
   // drifting cloud shadows: a dark, soft texture slid slowly over the ground
   const clouds = new THREE.Mesh(new THREE.PlaneGeometry(420, 420),

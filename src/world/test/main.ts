@@ -88,6 +88,7 @@ root.innerHTML = `
 const $ = <T extends HTMLElement>(s: string) => root.querySelector(s) as T
 $('.sky').style.background = backdropCss(LOOK)
 $('.match').classList.add(`look-${LOOK}`)
+if (LITE) $('.match').classList.add('lite')
 const [hName, aName] = [$('.sb-team.home span'), $('.sb-team.away span')]
 hName.textContent = homeClub.short ?? homeClub.name; aName.textContent = awayClub.short ?? awayClub.name
 const [hDot, aDot] = [$('.sb-team.home .sb-dot'), $('.sb-team.away .sb-dot')]
@@ -194,6 +195,38 @@ function tick(now: number) {
   requestAnimationFrame(tick)
 }
 requestAnimationFrame(tick)
+
+// ---- THE SPEED CHECK: ten seconds of real frames on this phone, then a plain
+// verdict Craig can screenshot. 60 frames a second is smooth; under 40 the
+// lighter mode is offered. ----
+{
+  const chip = document.createElement('div')
+  chip.className = 'speed glass'
+  chip.textContent = 'Checking speed on this phone…'
+  root.querySelector('.match')!.appendChild(chip)
+  const gpu = (() => {
+    try {
+      const gl = view.canvas.getContext('webgl2') as WebGL2RenderingContext | null
+      const ext = gl?.getExtension('WEBGL_debug_renderer_info')
+      return ext && gl ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : 'graphics unknown'
+    } catch { return 'graphics unknown' }
+  })()
+  setTimeout(() => {
+    view.takeFrameTimes()
+    setTimeout(() => {
+      const ft = view.takeFrameTimes().filter(x => x > 0 && x < 500)
+      const s = [...ft].sort((a, b) => a - b)
+      const med = s[Math.floor(s.length / 2)] ?? 0, p95 = s[Math.floor(s.length * 0.95)] ?? 0
+      const fps = med ? Math.round(1000 / med) : 0
+      const slow = ft.filter(x => x > 33.4).length / Math.max(1, ft.length)
+      const verdict = fps >= 55 && slow < 0.05 ? 'Smooth' : fps >= 40 ? 'Fine' : 'Struggling'
+      chip.innerHTML = `<b>${verdict}: ${fps} fps</b><span>${Math.round(slow * 100)}% slow frames · p95 ${p95.toFixed(0)} ms${LITE ? ' · lite' : ''}</span><span>${screen.width}×${screen.height} @${devicePixelRatio} · ${gpu}</span>` +
+        (verdict === 'Struggling' && !LITE ? '<button type="button">Try lite mode</button>' : '') + '<button type="button" class="x" aria-label="Close">×</button>'
+      chip.querySelector('button:not(.x)')?.addEventListener('click', () => { q.set('lite', '1'); location.search = q.toString() })
+      chip.querySelector('.x')!.addEventListener('click', () => chip.remove())
+    }, 10000)
+  }, 3000)
+}
 
 root.querySelector('[data-act=pause]')!.addEventListener('click', () => { paused = !paused })
 root.querySelector('[data-act=speed]')!.addEventListener('click', () => { speed = speed >= 4 ? 1 : speed * 2 })
