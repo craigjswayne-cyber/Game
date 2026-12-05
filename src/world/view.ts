@@ -71,7 +71,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   // the pitch runs corner to corner: turned under a fixed camera
   const tune = (() => { try { return new URLSearchParams(location.search) } catch { return new URLSearchParams() } })()
   const num = (k: string, d: number) => { const v = Number(tune.get(k)); return Number.isFinite(v) && tune.has(k) ? v : d }
-  const YAW = num('yaw', 0.95)
+  const YAW = num('yaw', 1.12)
   world.rotation.y = YAW
   scene.add(world)
 
@@ -123,7 +123,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     return [[-hl, -hw], [hl, -hw], [-hl, hw], [hl, hw]].map(([x, z]) => new THREE.Vector3(x, 0, z))
   })()
   const project = (dist: number) => {
-    const elev = num('elev', 0.6)
+    const elev = num('elev', 0.58)
     camera.position.set(0, Math.sin(elev) * dist, -Math.cos(elev) * dist + aim.z)
     camera.lookAt(aim); camera.updateMatrixWorld(); camera.updateProjectionMatrix()
     let x0 = 1, x1 = -1, y0 = 1, y1 = -1
@@ -155,7 +155,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     const pitchMidX = ((b.x0 + b.x1) / 2 + 1) / 2 * w
     camera.setViewOffset(w, h, Math.round(pitchMidX - w / 2), Math.round(pitchMid - bandMid), w, h)
     camera.updateProjectionMatrix()
-    if (scene.fog instanceof THREE.Fog) { scene.fog.near = dist + 40; scene.fog.far = dist + 320 }
+    if (scene.fog instanceof THREE.Fog) { scene.fog.near = dist + 10; scene.fog.far = dist + 190 }   // the far land melts into the warm haze
     fogBase = dist
   }
   const resize = (w: number, h: number) => {
@@ -211,7 +211,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   return {
     canvas: renderer.domElement,
     setFrame: f => { frame = f },
-    setLook: l => { light.set(l); if (fogBase && scene.fog instanceof THREE.Fog) { scene.fog.near = fogBase + 40; scene.fog.far = fogBase + 320 } },
+    setLook: l => { light.set(l); if (fogBase && scene.fog instanceof THREE.Fog) { scene.fog.near = fogBase + 10; scene.fog.far = fogBase + 190 } },
     setKits: (h, a) => { for (const d of home) d.setKit(h); for (const d of away) d.setKit(a) },
     setNumbers: (h, a) => { home.forEach((d, i) => d.setNumber(h[i] ?? i + 1)); away.forEach((d, i) => d.setNumber(a[i] ?? i + 1)) },
     resize,

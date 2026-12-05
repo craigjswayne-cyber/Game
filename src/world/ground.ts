@@ -306,7 +306,7 @@ export function buildGround(spec: GroundSpec): Ground {
   root.add(apron)
 
   const pitch = new THREE.Mesh(new THREE.PlaneGeometry(halfL * 2, halfW * 2),
-    new THREE.MeshLambertMaterial({ map: pitchTexture() }))
+    new THREE.MeshLambertMaterial({ map: pitchTexture(), emissive: '#2a3a10', emissiveIntensity: 0.55 }))
   pitch.rotation.x = -Math.PI / 2; pitch.receiveShadow = true
   root.add(pitch)
 

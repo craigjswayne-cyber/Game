@@ -23,6 +23,18 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 .shafts { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
   background: radial-gradient(120% 70% at 0% 0%, rgba(255,150,70,.75) 0%, rgba(255,140,60,.25) 35%, rgba(255,140,60,0) 60%); }
 .look-flood .shafts, .look-wet .shafts { display: none; }
+/* THE GRADE (5 Dec, owner: "Concept still stronger. Lighting."): warm haze
+   at the top where the sun is, the corners and the bottom falling into
+   shadow, so the lit pitch is where the eye lands */
+.vignette { position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(95% 60% at 50% 55%, rgba(0,0,0,0) 60%, rgba(30,12,8,.38) 100%),
+    linear-gradient(180deg, rgba(255,175,95,.32) 0%, rgba(255,175,95,0) 28%, rgba(0,0,0,0) 75%, rgba(30,12,8,.32) 100%); }
+/* depth: the ground above and below the pitch softens, like the concept's lens */
+.focus { position: absolute; inset: 0; pointer-events: none; -webkit-backdrop-filter: blur(2.5px); backdrop-filter: blur(2.5px);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 30%, transparent 72%, #000 100%);
+  mask-image: linear-gradient(180deg, #000 0%, transparent 30%, transparent 72%, #000 100%); }
+.lite .focus, .lite .vignette { display: none; }
 /* rain: fine diagonal streaks drifting down, only in the wet look */
 .rain { position: absolute; inset: -40px; pointer-events: none; display: none; opacity: .32;
   background-image: repeating-linear-gradient(104deg, rgba(220,232,240,.0) 0 7px, rgba(220,232,240,.55) 7px 8px, rgba(220,232,240,0) 8px 23px);
@@ -73,7 +85,7 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 .hud { position: absolute; right: 8px; bottom: 58px; font: 11px/1.2 ui-monospace, monospace; color: #fff; background: rgba(0,0,0,.45); padding: 4px 6px; border-radius: 6px; pointer-events: none; }
 
 /* the speed check's verdict, for a screenshot */
-.speed { position: absolute; left: 12px; right: 12px; top: 112px; padding: 10px 14px; display: grid; gap: 2px; font-size: .9rem; color: var(--text-2); }
+.speed { position: absolute; left: 12px; right: 12px; top: 50%; padding: 10px 14px; display: grid; gap: 2px; font-size: .9rem; color: var(--text-2); }
 .speed b { font-family: var(--display); font-size: 1.15rem; color: var(--text); }
 .speed button { margin-top: 6px; justify-self: start; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(52,192,111,.65); background: transparent; color: var(--text); font: 700 .95rem var(--display); }
 .speed .x { position: absolute; top: 4px; right: 6px; margin: 0; border: 0; height: 32px; width: 32px; padding: 0; font-size: 1.3rem; }

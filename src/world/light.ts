@@ -27,8 +27,8 @@ interface Preset {
 
 const PRESETS: Record<LightLook, Preset> = {
   sun: {
-    sky: '#ffc89a', ground: '#4a3a2a', skyI: 0.95, sun: '#ffc48a', sunI: 3.6, sunDir: [-70, 26, 30],
-    fog: '#d9774a', fogNear: 160, fogFar: 430, bg: ['#f39a55', '#b9553a'], lamps: 0.2, windows: 0.6, spots: 0, land: '#9c6538', apron: '#5f8a3a', pitch: '#ffffff',
+    sky: '#ffc49a', ground: '#4a4060', skyI: 1.0, sun: '#ffc07a', sunI: 4.2, sunDir: [-55, 34, 150],
+    fog: '#f0955a', fogNear: 160, fogFar: 430, bg: ['#f39a55', '#b9553a'], lamps: 0.2, windows: 0.8, spots: 0, land: '#9a6440', apron: '#5a8238', pitch: '#ffffff',
   },
   flood: {
     sky: '#3c4f75', ground: '#0d130e', skyI: 0.28, sun: '#cfe0ff', sunI: 0.35, sunDir: [20, 60, 40],
@@ -65,11 +65,11 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
   scene.add(sky)
   const sun = new THREE.DirectionalLight('#ffffff', 1)
   sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
+  sun.shadow.mapSize.set(4096, 4096)
   const cam = sun.shadow.camera
-  cam.left = -110; cam.right = 110; cam.top = 90; cam.bottom = -90; cam.near = 1; cam.far = 400
+  cam.left = -150; cam.right = 150; cam.top = 130; cam.bottom = -130; cam.near = 1; cam.far = 520
   sun.shadow.bias = -0.0006
-  sun.shadow.intensity = 0.66
+  sun.shadow.intensity = 0.82
   sun.shadow.normalBias = 0.4
   scene.add(sun, sun.target)
   const api: Lighting = {
