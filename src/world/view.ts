@@ -7,8 +7,9 @@
  * corner to corner up the phone as in the working concept.
  */
 import * as THREE from 'three'
-import { buildGround, type GroundSpec, FIELD_L, FIELD_W } from './ground'
-import { makeLighting, type LightLook } from './light'
+import { buildGround, type GroundSpec, FIELD_L, FIELD_W, IN_GOAL } from './ground'
+import { mudTexture } from './mud'
+import { makeLighting, type LightLook, type SkyNow } from './light'
 import { makeDisc, makeBall, makeRef, DISC_R, setFaceTurn, type Disc } from './discs'
 import { refColour, type Kit } from './kit'
 
@@ -28,6 +29,12 @@ export interface WorldView {
   canvas: HTMLCanvasElement
   setFrame: (f: PitchFrame) => void
   setLook: (l: LightLook) => void
+  /** the day as it is now, laid over the look (null: the plain look) */
+  setSky: (s: SkyNow | null) => void
+  /** the backdrop to put behind the canvas for the light as it is now */
+  backdrop: () => string
+  /** the mud the rain has made, 0 none .. 1 a bog */
+  setMud: (m: number) => void
   setKits: (home: Kit, away: Kit) => void
   /** stop drawing while the pitch is hidden (stats and commentary showing) */
   setActive: (on: boolean) => void
@@ -92,6 +99,13 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   clouds.rotation.x = -Math.PI / 2; clouds.position.y = 0.05
   ;(clouds.material as THREE.MeshBasicMaterial).map!.repeat.set(2, 2)
   world.add(clouds)
+
+  // THE MUD: one see-through layer over the pitch, faded in as the rain works it up
+  const mudMat = new THREE.MeshLambertMaterial({ map: mudTexture(), transparent: true, opacity: 0, depthWrite: false,
+    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+  const mud = new THREE.Mesh(new THREE.PlaneGeometry(FIELD_L + IN_GOAL * 2, FIELD_W), mudMat)
+  mud.rotation.x = -Math.PI / 2; mud.position.y = 0.03; mud.receiveShadow = true; mud.visible = false
+  world.add(mud)
 
   setFaceTurn(num('face', Math.PI - YAW))
   const home: Disc[] = [], away: Disc[] = []
@@ -160,8 +174,15 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     const pitchMidX = ((b.x0 + b.x1) / 2 + 1) / 2 * w
     camera.setViewOffset(w, h, Math.round(pitchMidX - w / 2), Math.round(pitchMid - bandMid), w, h)
     camera.updateProjectionMatrix()
-    if (scene.fog instanceof THREE.Fog) { scene.fog.near = dist + 10; scene.fog.far = dist + 190 }   // the far land melts into the warm haze
     fogBase = dist
+    setFog()
+  }
+  // the far land melts into the warm haze; rain and fog bring it in over the stands, never over the pitch
+  const setFog = () => {
+    if (!fogBase || !(scene.fog instanceof THREE.Fog)) return
+    const h = light.haze
+    scene.fog.near = fogBase + 10 - h * 70
+    scene.fog.far = fogBase + 190 - h * 120
   }
   const resize = (w: number, h: number) => {
     renderer.setSize(w, h, false)
@@ -220,7 +241,14 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     setFrame: f => { frame = f },
     setActive: on => { active = on },
     setWind: k => { wind = k },
-    setLook: l => { light.set(l); if (fogBase && scene.fog instanceof THREE.Fog) { scene.fog.near = fogBase + 10; scene.fog.far = fogBase + 190 } },
+    setLook: l => { light.set(l); setFog() },
+    setSky: s => { light.setSky(s); setFog() },
+    backdrop: () => light.backdrop(),
+    setMud: m => {
+      // a thin film shows first; a bog is nearly solid in the worst places
+      const o = Math.min(0.95, Math.max(0, m) * 1.5)
+      mudMat.opacity = o; mud.visible = o > 0.02
+    },
     setKits: (h, a) => { for (const d of home) d.setKit(h); for (const d of away) d.setKit(a); ref.setColour(refColour(h, a)) },
     setNumbers: (h, a) => { home.forEach((d, i) => d.setNumber(h[i] ?? i + 1)); away.forEach((d, i) => d.setNumber(a[i] ?? i + 1)) },
     resize,

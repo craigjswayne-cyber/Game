@@ -15,10 +15,31 @@ import type { Surfaces } from './ground'
 export type LightLook = 'sun' | 'summer' | 'autumn' | 'frost' | 'snow' | 'flood' | 'wet' | 'golden'
 type Leaves = 'green' | 'summer' | 'autumn' | 'bare' | 'snow'
 
+/**
+ * THE DAY AS IT GOES (2.0 timeline, elements.ts): the season's look is how
+ * the afternoon starts, and this is laid over it as the match is played. All
+ * 0..1. `dayLight` is the engine's own daylight on the pitch (1 full day, 0
+ * dark), `floods` how much floodlight the ground has.
+ */
+export interface SkyNow {
+  dayLight: number
+  rain: number
+  snow: number
+  fog: number
+  floods: number
+  sunLow: number
+}
+
 export interface Lighting {
   sun: THREE.DirectionalLight
   sky: THREE.HemisphereLight
   set: (look: LightLook) => void
+  /** lay the day as it is now over the season's look; null goes back to the plain look */
+  setSky: (s: SkyNow | null) => void
+  /** the backdrop behind the ground as it is now, for the page's .sky element */
+  backdrop: () => string
+  /** how thick the air is now, 0 clear .. 1 thick fog: the view pulls the fog in by it */
+  haze: number
   look: LightLook
 }
 
@@ -79,6 +100,28 @@ export function backdropCss(look: LightLook): string {
   return `linear-gradient(180deg, ${a}, ${b})`
 }
 
+// ---- THE LIGHT THROUGH THE AFTERNOON ----
+// Three skies the season's look is blended towards: the low red sun as it
+// sets, the floodlit night after it, and a grey wet sky (darker at night).
+// Colours only, so a change is a few lerps and never a material rebuild.
+interface Tint { sky: string; ground: string; sun: string; fog: string; bg: [string, string] }
+const DUSK: Tint = { sky: '#e9a47e', ground: '#3e3450', sun: '#ff6a2e', fog: '#b0607a', bg: ['#4c4374', '#f08a52'] }
+const NIGHT: Tint = { sky: '#3c4f75', ground: '#0d130e', sun: '#c4d4ff', fog: '#0e1522', bg: ['#060b16', '#18233a'] }
+const RAIN: Tint = { sky: '#b4bec4', ground: '#3d4a37', sun: '#dfe6ea', fog: '#909ba1', bg: ['#99a4aa', '#6f7a80'] }
+const RAIN_NIGHT: Tint = { sky: '#334055', ground: '#0b0f0c', sun: '#aab8cc', fog: '#1a2129', bg: ['#0f141c', '#232c38'] }
+// the ground soaked: darker earth and grass, the pitch duller
+const SOAKED = { land: '#5c614d', apron: '#465d33', pitch: '#b9c4b6' }
+
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v))
+const smooth = (v: number) => { const x = clamp01(v); return x * x * (3 - 2 * x) }
+const tmpA = new THREE.Color(), tmpB = new THREE.Color()
+/** a preset colour, blended through the dusk, the night and the rain */
+function blend(base: string, dusk: string, night: string, rain: string, rainNight: string, d: number, n: number, r: number, out: THREE.Color) {
+  out.set(base).lerp(tmpA.set(dusk), d).lerp(tmpA.set(night), n)
+  tmpB.set(rain).lerp(tmpA.set(rainNight), n)
+  return out.lerp(tmpB, r)
+}
+
 // the trees through the year: each leaf keeps its own shade and moves with the season
 const AUTUMN = ['#c4692a', '#d08a2e', '#a8452a', '#b9a03a', '#8c5a2a']
 function leafColour(base: string, leaves: Leaves, i: number): string | null {
@@ -112,20 +155,73 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
   sun.shadow.intensity = 0.82
   sun.shadow.normalBias = 0.4
   scene.add(sun, sun.target)
+  let now: SkyNow | null = null
+  const bg = [new THREE.Color(), new THREE.Color()]
+  const lampOn = new THREE.Color('#fffbe8'), lampOff = new THREE.Color('#d9d4c4')
+  const lowDir = new THREE.Vector3(), dir = new THREE.Vector3()
+  const pitchGlow = surfaces?.pitch.emissiveIntensity ?? 0
+  // the colours, lights and air for the look as it stands, with the day laid over it
+  const apply = () => {
+    const p = PRESETS[api.look]
+    const s = now
+    // how far into dusk, into the night and into the wet the day has gone
+    const dl = s ? clamp01(s.dayLight) : 1
+    const n = s ? smooth((0.55 - dl) / 0.55) : 0
+    const d = s ? Math.max(smooth(1 - Math.abs(dl - 0.5) / 0.4), clamp01(s.sunLow) * 0.6) * (1 - n) * (1 - clamp01(s.rain)) : 0
+    const r = s ? clamp01(s.rain) * 0.85 : 0
+    const put = (out: THREE.Color, k: keyof Tint, i = 0) => {
+      const pick = (t: Tint) => (k === 'bg' ? t.bg[i] : t[k])
+      blend(pick(p), pick(DUSK), pick(NIGHT), pick(RAIN), pick(RAIN_NIGHT), d, n, r, out)
+    }
+    put(sky.color, 'sky'); put(sky.groundColor, 'ground'); put(sun.color, 'sun')
+    put(bg[0], 'bg', 0); put(bg[1], 'bg', 1)
+    // the sky light fades to a third at night and a little under cloud
+    sky.intensity = p.skyI * (1 - 0.68 * n) * (1 - 0.15 * r)
+    // the sun: lower and weaker as it sets, then only the moon; the rain takes most of it
+    const sunI = s ? Math.max(0.3, p.sunI * (1 - 0.45 * d) * (1 - n) + 0.3 * n) * (1 - 0.7 * r) : p.sunI
+    sun.intensity = sunI
+    dir.set(...p.sunDir).normalize()
+    lowDir.set(p.sunDir[0], Math.min(p.sunDir[1], 16), p.sunDir[2]).normalize()
+    dir.lerp(lowDir, d).lerp(tmpV.set(20, 60, 40).normalize(), n).normalize()
+    sun.position.copy(dir).multiplyScalar(220)
+    // THE FLOODLIGHTS come up as the daylight goes, as far as the ground has them
+    const lit = s ? clamp01(s.floods) * smooth((0.85 - dl) / 0.6) : 0
+    const spotI = s ? Math.max(p.spots * 0.35 * (1 - dl), 2500 * lit) : p.spots
+    const lampGlow = s ? Math.max(p.lamps * (1 - dl), lit) : p.lamps
+    for (const l of lamps) (l.material as THREE.MeshBasicMaterial).color.copy(lampOff).lerp(lampOn, smooth((lampGlow - 0.2) / 0.4))
+    for (const w of windows) (w.material as THREE.MeshLambertMaterial).emissiveIntensity = s ? p.windows + (1.4 - p.windows) * n : p.windows
+    for (const sp of spots) sp.intensity = spotI
+    // THE AIR: rain and fog pull the haze in; at night it goes dark
+    if (!(scene.fog instanceof THREE.Fog)) scene.fog = new THREE.Fog(p.fog, p.fogNear, p.fogFar)
+    put(scene.fog.color, 'fog')
+    api.haze = s ? Math.max(clamp01(s.fog), r * 0.35, clamp01(s.snow) * 0.4) : 0
+    if (s && s.fog > 0) scene.fog.color.lerp(tmpA.set(n > 0.5 ? '#2a3038' : '#c4c9cc'), clamp01(s.fog) * 0.6)
+    if (surfaces) {
+      // the ground itself only changes with the wet (the dusk and the night are in the lights);
+      // snow lies on it rather than soaking it
+      const wet = s && s.snow > 0 ? 0 : r
+      const soak = (out: THREE.Color, k: 'land' | 'apron' | 'pitch') => blend(p[k], p[k], p[k], SOAKED[k], SOAKED[k], 0, 0, wet, out)
+      soak(surfaces.land.color, 'land'); soak(surfaces.apron.color, 'apron'); soak(surfaces.pitch.color, 'pitch')
+      // the pitch's own glow eases off at night, so the floodlights do the work and the lines keep their edge
+      surfaces.pitch.emissiveIntensity = pitchGlow * (1 - 0.5 * n)
+    }
+  }
+  const tmpV = new THREE.Vector3()
   const api: Lighting = {
-    sun, sky, look: 'sun',
+    sun, sky, look: 'sun', haze: 0,
+    setSky(s) {
+      now = s ? { ...s } : null
+      apply()
+    },
+    backdrop() {
+      return `linear-gradient(180deg, #${bg[0].getHexString()}, #${bg[1].getHexString()})`
+    },
     set(look) {
       const p = PRESETS[look]
       api.look = look
-      sky.color.set(p.sky); sky.groundColor.set(p.ground); sky.intensity = p.skyI
-      sun.color.set(p.sun); sun.intensity = p.sunI
-      sun.position.set(...p.sunDir).normalize().multiplyScalar(220)
       scene.fog = new THREE.Fog(p.fog, p.fogNear, p.fogFar)
-      for (const l of lamps) (l.material as THREE.MeshBasicMaterial).color.set(p.lamps > 0.5 ? '#fffbe8' : '#d9d4c4')
-      for (const w of windows) (w.material as THREE.MeshLambertMaterial).emissiveIntensity = p.windows
-      for (const sp of spots) sp.intensity = p.spots
+      apply()
       if (surfaces) {
-        surfaces.land.color.set(p.land); surfaces.apron.color.set(p.apron); surfaces.pitch.color.set(p.pitch)
         surfaces.foliage.forEach((m, i) => {
           const c = leafColour(m.userData.base as string, p.leaves ?? 'green', i)
           // bare: the crowns go, the hedges stay as dark winter twigs
