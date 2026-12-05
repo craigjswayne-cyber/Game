@@ -419,6 +419,10 @@ const tag = $('.tag')
 const KIND_WORD: Record<string, string> = { TRY: 'Attack', CON: 'Conversion', PEN: 'Penalty kick', DG: 'Drop goal' }
 function enterClip(i: number) {
   mode = 'clip'; ci = i; t = 0; hold = 0
+  // A MOMENT STARTS CLEAN (owner, 5 Dec: "it cuts to a moment on pitch and the
+  // commentary from a previous moment is still on screen"): the old lines go as
+  // the pitch comes up, and this moment's own lines arrive when it happens
+  feed.innerHTML = ''
   $('.match').classList.remove('story-on'); view.setActive(true)
   const e = events[clips[i].at]
   const side = e?.teamId === fx.homeId ? (homeClub.short ?? homeClub.name) : (awayClub.short ?? awayClub.name)
@@ -645,7 +649,8 @@ Object.assign(window, {
       walk?.cancel()
       enterClip(i % clips.length); t = time; tag.classList.remove('in'); view.setFrame(toFrame(clips[ci].spec, t)); driveSky(minuteNow(), 0, true)
       // the scorebug and the screens as they stand at that point of the moment
-      const c = clips[ci]; shownTo = -1; showLines(t >= c.len ? c.at : Math.max(0, c.at - 1))
+      const c = clips[ci], given = c.spec.kind === 'try' ? clipTimeline(c.spec).banner : c.len
+      if (t >= given) { shownTo = -1; showLines(c.at) }   // before that the feed stays clear, as in play
     },
     sponsors: SPONSORS,
     story: (i: number) => { mode = 'story'; storyAt = i; story(i); $('.match').classList.add('story-on'); driveSky(minuteNow(), 0, true) },

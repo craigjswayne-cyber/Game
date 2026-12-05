@@ -141,8 +141,8 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
   background: linear-gradient(90deg, var(--hc) 0 var(--h), var(--ac) var(--h) 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
 .st-rows { display: grid; gap: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--glass-line); }
 .st-sub { font: 700 .8rem var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
-.st-feed { display: grid; gap: 8px; align-content: start; overflow: hidden; flex: 1; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
-.line { display: grid; grid-template-columns: 34px 1fr; gap: 6px; font-size: 1rem; line-height: 1.3; color: var(--text-2); }
+.st-feed { display: grid; gap: 8px; align-content: start; overflow: hidden; flex: 1; }
+.line { display: grid; grid-template-columns: 34px 1fr; gap: 6px; font-size: 1rem; line-height: 1.3; color: var(--text); }
 .line .min { font-family: var(--display); font-weight: 700; }
 .line.new { color: var(--text); animation: rise .35s cubic-bezier(.2, 0, 0, 1) both; }
 .line.key { color: var(--text); }
@@ -215,8 +215,9 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 .sb-crest svg { display: block; margin: 0 !important; }
 /* commentary in the teams' colours: a solid stripe and a wash of the colour */
 .card.team, .line.team { position: relative; }
-.card.team { border-left: 4px solid var(--tc); background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 34%, rgba(20,26,25,.9)) 0%, rgba(26,32,30,.86) 70%); }
-.line.team { padding-left: 10px; border-left: 3px solid var(--tc); background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 18%, transparent) 0%, transparent 75%); border-radius: 4px; }
+/* one fixed team colour across the whole card, not a wash fading into grey (owner, 5 Dec) */
+.card.team { border-left: 4px solid var(--tc); background: color-mix(in srgb, var(--tc) 30%, rgba(20,26,25,.92)); }
+.line.team { padding: 6px 8px 6px 10px; border-left: 3px solid var(--tc); background: color-mix(in srgb, var(--tc) 24%, rgba(20,26,25,.6)); border-radius: 4px; }
 /* the scorer's crest in the try sting */
 .sting { grid-template-columns: 10px auto 1fr auto; }
 .sting .crest { display: grid; place-items: center; padding-left: 14px; font-style: normal; }
