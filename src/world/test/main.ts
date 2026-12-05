@@ -676,7 +676,7 @@ requestAnimationFrame(tick)
 {
   const DAYS: [LightLook, string][] = [['', 'This match'], ['summer', 'Summer'], ['autumn', 'Autumn'], ['sun', 'Spring evening'], ['frost', 'Winter dusk'], ['snow', 'Snow'], ['wet', 'Rain'], ['flood', 'Night']] as never
   const sheet = document.createElement('div'); sheet.className = 'sheet glass'
-  const GROUNDS: [string, string][] = [['', `This club (${TIER_WORD[tierOf(homeClub.capacity)]})`], ['1500', TIER_WORD[1]], ['4000', TIER_WORD[2]], ['8000', TIER_WORD[3]], ['15000', TIER_WORD[4]], ['30000', TIER_WORD[5]], ['62000', TIER_WORD[6]]]
+  const GROUNDS: [string, string][] = [['', `This club (${TIER_WORD[tierOf(homeClub.capacity)]})`], ['1500', TIER_WORD[1]], ['4000', TIER_WORD[2]], ['7000', TIER_WORD[3]], ['12000', TIER_WORD[4]], ['20000', TIER_WORD[5]], ['62000', TIER_WORD[6]]]
   const PITCH_W: [string, string][] = [['', 'On the day'], ['pristine', 'Pristine'], ['good', 'Good'], ['worn', 'Worn'], ['muddy', 'Muddy'], ['artificial', 'Artificial']]
   const opt = (key: string, list: [string, string][]) => list.map(([k, w]) => `<button data-k="${key}" data-v="${k}" class="${(q.get(key) ?? '') === k ? 'on' : ''}">${w}</button>`).join('')
   sheet.innerHTML = `<b>Match day</b><span>The game picks all three from the club, the week and the weather. Try others:</span>` +

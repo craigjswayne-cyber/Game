@@ -947,6 +947,9 @@ function migrateClubColours(s: GameState): void {
     // first bundled pair rather than a colour written here (tokenlint)
     const fallback = bundledColours.get(c.id) ?? bundledColours.values().next().value
     if (!safeColours(c.colors) && fallback) c.colors = [...fallback] as [string, string]
+    // 2.0: a pair retired from the bundled data takes its new one (Saracens'
+    // black on near-black became black and gold, owner 5 Dec 2026)
+    if (Array.isArray(c.colors) && c.colors[0] === '#000000' && c.colors[1] === '#141414' && fallback && fallback[1] !== '#141414') c.colors = [...fallback] as [string, string]
   }
 
   for (const c of Object.values(s.clubs)) {

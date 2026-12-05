@@ -179,7 +179,7 @@ export const PREM_B: RawClub[] = [
     id: 'saracens', name: 'Sarries RFC', short: 'Sarries',
     city: 'London', country: 'ENG',
     stadium: 'Hendon Park', capacity: 10500,
-    colors: ['#000000', '#141414'],
+    colors: ['#000000', '#c9a227'],   // black and gold (owner, 5 Dec 2026): black on near-black could not show a ring or a trim
     rep: 85, budget: 4500000,
     players: [
       { name: 'Rhys Carre', pos: 'LP', age: 27, nat: 'WAL', q: 81, intl: true },

@@ -109,7 +109,7 @@ export const W_PWR: RawClub[] = [
     id: W + 'saracens', name: 'Sarries RFC', short: 'Sarries',
     city: 'London', country: 'ENG',
     stadium: 'Hendon Park', capacity: 5000,
-    colors: ['#000000', '#141414'],
+    colors: ['#000000', '#c9a227'],   // black and gold (owner, 5 Dec 2026): black on near-black could not show a ring or a trim
     rep: 87, budget: 375000,
     // 48 players: 50 from the sheet, less 2 who moved in 2026 (1.9.16); 11 carry a stated position and union.
     // 48 since 21 Nov 2026: Deborah Wills is in the Exeter block and Laetitia

@@ -12,6 +12,7 @@
  * (0 at the home try line in the match feed, centred here), z across it, y up.
  */
 import * as THREE from 'three'
+import { groundLevel } from '../game/model/facilities'
 import { paintMud } from './mud'
 import { K, profileOf, ringPath, straightPath, sweep, endCap, sweptCrowd, peopleAt, type PathPt, type TierSpec } from './tiers'
 import { bake } from './bake'
@@ -68,8 +69,11 @@ export interface PitchState {
 export type Level = 1 | 2 | 3 | 4 | 5 | 6
 /** kept for the callers that still say tier */
 export type Tier = Level
-export const tierOf = (capacity: number): Level =>
-  capacity < 2500 ? 1 : capacity < 5000 ? 2 : capacity < 10000 ? 3 : capacity < 20000 ? 4 : capacity < 40000 ? 5 : 6
+// ONE LADDER (owner, 5 Dec: yes to the 3D following the Infrastructure pips):
+// the ground's level is the game's own groundLevel (0 to 5 pips, from
+// GROUND_TIERS 1,500 / 3,000 / 6,000 / 9,000 / 15,000 / 32,000 seats) plus one,
+// so a stand bought on that screen moves the pips and the 3D ground together
+export const tierOf = (capacity: number): Level => (groundLevel(capacity) + 1) as Level
 export const levelOf = (spec: Pick<GroundSpec, 'capacity' | 'level'>): Level => spec.level ?? tierOf(spec.capacity)
 // the fixed camera sits off the +x end (bottom left on screen) and the -z touchline
 
