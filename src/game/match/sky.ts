@@ -52,7 +52,7 @@ export function applySky(state: GameState, ctx: LiveCtx, side: SideCtx) {
   const plan = ctx.sky, sky = ctx.skyAt
   if (!plan || !sky) return
   const home = side === ctx.home
-  const second = ctx.tick >= 10
+  const second = (ctx.skyTickNow ?? ctx.tick) >= 10
   const u = side.units
   // THE LIGHT. Below about four-fifths of a clear day the ball is harder to see
   if (sky.vis < 0.8) {
@@ -73,7 +73,7 @@ export function applySky(state: GameState, ctx: LiveCtx, side: SideCtx) {
   }
   // THE WIND, down the pitch: the side with it kicks its goals easier
   const w = sky.wind * plan.windAlong
-  if (w > 0.15) side.goalBonus += 0.03 * w * windFor(plan, home, second)
+  if (w > 0.15) side.goalBonus += 0.06 * w * windFor(plan, home, second)
   // THE COLD: frost or snow, and the old men in the side feel it first
   if (plan.frozen || sky.snow) {
     let n = 0, old = 0
@@ -86,19 +86,19 @@ export function applySky(state: GameState, ctx: LiveCtx, side: SideCtx) {
 export function windPush(ctx: LiveCtx): number {
   const plan = ctx.sky, sky = ctx.skyAt
   if (!plan || !sky) return 0
-  return 0.6 * sky.wind * plan.windAlong * windFor(plan, true, ctx.tick >= 10)
+  return 2.0 * sky.wind * plan.windAlong * windFor(plan, true, (ctx.skyTickNow ?? ctx.tick) >= 10)
 }
 
 /** what the sky does to the injury roll this tick */
 export function skyInjury(ctx: LiveCtx): number {
   const plan = ctx.sky
   if (!plan) return 1
-  return (plan.frozen ? 1.15 : 1) * (ctx.coldRestart === ctx.tick ? 1.3 : 1)
+  return (plan.frozen ? 1.15 : 1) * (ctx.coldRestart === (ctx.skyTickNow ?? ctx.tick) ? 1.3 : 1)
 }
 
 const q = (v: number, steps: number) => Math.round(v * steps)
-const keyOf = (ctx: LiveCtx, sky: Sky) =>
-  `${q(sky.vis < 0.8 ? sky.vis : 0.8, 10)}|${q(sky.sunLow, 4)}|${q(sky.fog, 4)}|${q(ctx.mud ?? 0, 8)}|${q(sky.wind, 6)}|${ctx.tick >= 10 ? 2 : 1}|${sky.snow ? 1 : 0}`
+const keyOf = (ctx: LiveCtx, sky: Sky, tick: number) =>
+  `${q(sky.vis < 0.8 ? sky.vis : 0.8, 10)}|${q(sky.sunLow, 4)}|${q(sky.fog, 4)}|${q(ctx.mud ?? 0, 8)}|${q(sky.wind, 6)}|${tick >= 10 ? 2 : 1}|${sky.snow ? 1 : 0}`
 
 /**
  * The top of every tick: move the sky on, rebuild what it changed, and say
@@ -107,6 +107,7 @@ const keyOf = (ctx: LiveCtx, sky: Sky) =>
 export function skyTick(state: GameState, ctx: LiveCtx, tick: number, min: number) {
   const plan = ctx.sky
   if (!plan) return
+  ctx.skyTickNow = tick
   const sky = plan.ticks[Math.min(19, tick)]
   const was = ctx.skyAt
   ctx.skyAt = sky
@@ -150,7 +151,7 @@ export function skyTick(state: GameState, ctx: LiveCtx, tick: number, min: numbe
   }
 
   // rebuild only when what the sky does to the units has moved
-  const key = `${w}|${keyOf(ctx, sky)}`
+  const key = `${w}|${keyOf(ctx, sky, tick)}`
   if (key !== ctx.skyKey) {
     ctx.skyKey = key
     recomputeSideUnits(state, ctx, ctx.home)

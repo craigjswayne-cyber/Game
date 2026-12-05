@@ -197,6 +197,7 @@ export interface LiveCtx {
   skySaid?: Record<string, number>
   mud?: number
   coldRestart?: number
+  skyTickNow?: number
 }
 
 /** The manager's four touchline dials, in LEVER_DIALS order: his club's
