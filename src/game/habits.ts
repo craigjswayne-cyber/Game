@@ -18,6 +18,9 @@
 //        such men leaks a little more in defence (not a card or a trait on
 //        screen: the visible Hot Head signature trait is a separate thing)
 //   md   relishes a heavy pitch: a little more in attack when it is wet
+//   wk   reads the wind (2.0): a goal kicker who knows how much to aim off,
+//        so a blowing day costs him less at the tee (and the rest a touch
+//        more, so the world's kicking in the wind is unchanged)
 //
 // EVERY EFFECT IS CENTRED ON THE WORLD. Each is written as a change from the
 // average side, which carries about 15 x the rate of each habit, so a side
@@ -34,13 +37,13 @@ import type { GameState, Player } from './model'
 import { mulberry32 } from './rng'
 import { readLevel } from './temperament'
 
-export interface Habits { lc: boolean; ck: boolean; pr: boolean; sh: boolean; dl: boolean; md: boolean }
+export interface Habits { lc: boolean; ck: boolean; pr: boolean; sh: boolean; dl: boolean; md: boolean; wk: boolean }
 
 const roll = (seed: number, id: number, salt: number) =>
   mulberry32((seed ^ Math.imul(id, salt)) >>> 0)()
 
 /** the share of men who carry each (its world rate) */
-export const HABIT_RATE: Record<keyof Habits, number> = { lc: 0.12, ck: 0.2, pr: 0.1, sh: 0.12, dl: 0.1, md: 0.12 }
+export const HABIT_RATE: Record<keyof Habits, number> = { lc: 0.12, ck: 0.2, pr: 0.1, sh: 0.12, dl: 0.1, md: 0.12, wk: 0.2 }
 
 /** Salts differ from attributes.ts and formtraits.ts so no habit tracks a tendency. */
 export function habits(seed: number, id: number): Habits {
@@ -51,6 +54,7 @@ export function habits(seed: number, id: number): Habits {
     sh: roll(seed, id, 0x3C6EF372) < HABIT_RATE.sh,
     dl: roll(seed, id, 0x7F4A7C15) < HABIT_RATE.dl,
     md: roll(seed, id, 0x1B873593) < HABIT_RATE.md,
+    wk: roll(seed, id, 0x68E31DA4) < HABIT_RATE.wk,
   }
 }
 
@@ -107,6 +111,15 @@ export function clutchKick(seed: number, kicker: Player | null, min: number, mar
   return habits(seed, kicker.id).ck ? 0.06 : -0.015
 }
 
+/** The kicker in the wind (2.0, match/elements.ts): how much easier a windy
+ *  day is at the tee for a man who reads it, `wind` 0 still to 1 a gale.
+ *  Centred: a fifth carry it, +0.04 at full wind for them, -0.01 for the rest. */
+export function windKick(seed: number, kicker: Player | null, wind: number): number {
+  if (!kicker || wind < 0.45) return 0
+  const k = (wind - 0.45) / 0.55
+  return (habits(seed, kicker.id).wk ? 0.04 : -0.01) * k
+}
+
 /**
  * What the staff can say about one of the manager's own men, and only once
  * they know him fully (temperament.ts readLevel 'full'): at most ONE line, an
@@ -119,6 +132,7 @@ export function habitHint(state: GameState, p: Player): string | null {
   const fwd = ['HK', 'LK', 'FL', 'N8'].includes(p.pos)
   if (h.lc && fwd) return 'player.hintThrow'
   if (h.ck && p.a.goa >= 12) return 'player.hintTee'
+  if (h.wk && p.a.goa >= 12) return 'player.hintWind'
   if (h.sh && !['LP', 'HK', 'TP', 'LK', 'FL', 'N8'].includes(p.pos)) return 'player.hintHold'
   if (h.md) return 'player.hintHeavy'
   if (h.pr) return 'player.hintWhistle'

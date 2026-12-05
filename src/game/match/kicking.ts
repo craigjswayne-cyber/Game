@@ -1,5 +1,6 @@
 // Goal kicking: the chance of a kick, its tally and the shot at goal. Split
 // out of matchEngine.ts.
+import { windKick } from '../habits'
 import { pressureKick } from './tension'
 import type { GameState, Player } from '../model'
 import { tIn } from '../i18n'
@@ -117,7 +118,7 @@ export function takePenaltyShot(state: GameState, ctx: LiveCtx, side: SideCtx, m
   // the mark (above): the manager's own is carried from the call, the AI's is read here
   const mark = penMark(ctx, side, ctx.penWide ?? penWide(ctx, side, min))
   ctx.penWide = undefined
-  const pPen = clamp(kickChance(state, kicker, 0.53, 54, ctx.goalPenalty ?? 0, side) + markAdj(mark) + clutchKick(state.seed, kicker, min, side.score - other.score), 0.3, 0.92)
+  const pPen = clamp(kickChance(state, kicker, 0.53, 54, ctx.goalPenalty ?? 0, side) + windKick(state.seed, kicker, ctx.skyAt?.wind ?? 0) + markAdj(mark) + clutchKick(state.seed, kicker, min, side.score - other.score), 0.3, 0.92)
   const penOver = rng() < pPen
   noteKick(ctx, side, penOver)
   // every kick taken, over or not (1.9.12). The shot clock above is not a
