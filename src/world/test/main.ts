@@ -115,9 +115,9 @@ const host = $('.world'); host.appendChild(view.canvas)
 const fit = () => {
   view.resize(host.clientWidth, host.clientHeight)
   const top = $('.scorebug').getBoundingClientRect().bottom + 6
-  // room for two commentary cards above the controls, whatever is showing now
+  // room for one commentary card above the controls; a second may sit over the near grass
   const controlsTop = $('.controls').getBoundingClientRect().top
-  view.setBand(top, host.clientHeight - controlsTop + 136)
+  view.setBand(top, host.clientHeight - controlsTop + 84)
 }
 new ResizeObserver(fit).observe(host); fit()
 

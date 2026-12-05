@@ -346,7 +346,7 @@ export function buildGround(spec: GroundSpec): Ground {
   // behind each set of posts
   if (endRows) for (const side of [-1, 1]) {
     const t = terrace(FIELD_W * 0.7, endRows, spec.seat, fill * 0.8, rnd)
-    t.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2
+    t.rotation.y = side < 0 ? -Math.PI / 2 : Math.PI / 2   // steps rise away from the pitch, facing it
     t.position.set(side * (fx + 1.5), 0, 0); root.add(t)
   }
 

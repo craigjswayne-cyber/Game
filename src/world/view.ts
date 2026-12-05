@@ -119,7 +119,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   // the picture is slid so the pitch is centred in that band.
   let size = { w: 1, h: 1 }, band = { top: 0, bottom: 0 }
   const corners = (() => {
-    const hl = FIELD_L / 2 + 2, hw = FIELD_W / 2
+    const hl = FIELD_L / 2 + 8, hw = FIELD_W / 2 + 1   // the whole pitch, in-goals included (owner, 5 Dec)
     return [[-hl, -hw], [hl, -hw], [-hl, hw], [hl, hw]].map(([x, z]) => new THREE.Vector3(x, 0, z))
   })()
   const project = (dist: number) => {
@@ -140,7 +140,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     world.updateMatrixWorld(true)
     const usable = Math.max(120, h - band.top - band.bottom)
     // the pitch may use this share of the band and of the width
-    const wantH = (usable / h) * 2 * 1.0, wantW = 2 * num('fitw', 1.26)
+    const wantH = (usable / h) * 2 * 0.97, wantW = 2 * num('fitw', 0.97)
     let lo = 60, hi = 900
     for (let i = 0; i < 28; i++) {
       const mid = (lo + hi) / 2, b = project(mid)
@@ -150,7 +150,8 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     const b = project(dist)
     // slide the picture: the pitch's centre to the band's centre
     const pitchMid = ((1 - (b.y0 + b.y1) / 2) / 2) * h
-    const bandMid = band.top + usable / 2
+    // a little below the middle: the ground behind the far touchline shows above it
+    const bandMid = band.top + usable * num('mid', 0.6)
     const pitchMidX = ((b.x0 + b.x1) / 2 + 1) / 2 * w
     camera.setViewOffset(w, h, Math.round(pitchMidX - w / 2), Math.round(pitchMid - bandMid), w, h)
     camera.updateProjectionMatrix()
