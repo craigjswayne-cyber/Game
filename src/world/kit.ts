@@ -82,3 +82,19 @@ export function refColour(home: Kit, away: Kit): string {
   // referee yellow first, as on TV; the next loud colour only if a kit is too close to it
   return options.find(c => score(c) >= 220) ?? options.reduce((best, c) => score(c) > score(best) ? c : best)
 }
+
+/** THE TEAMS' COLOURS IN THE STATS (owner, 5 Dec: "team colours should be in
+ *  the stats colours, or secondary if they clash"): each side's kit colour,
+ *  its second colour when the first would vanish on the dark glass, and the
+ *  away side's other colour (or white) when the two bars would look alike. */
+export function statColours(kits: { home: Kit; away: Kit }): { home: string; away: string } {
+  const lum = (hex: string) => { const [r, g, b] = rgb(hex); return 0.299 * r + 0.587 * g + 0.114 * b }
+  const onGlass = (k: Kit) => (lum(k.fill) >= 60 || lum(k.ring) < lum(k.fill) ? k.fill : k.ring)
+  const home = onGlass(kits.home)
+  let away = onGlass(kits.away)
+  if (colourDistance(home, away) < 130) {
+    const other = away === kits.away.fill ? kits.away.ring : kits.away.fill
+    away = colourDistance(home, other) >= 130 && lum(other) >= 60 ? other : colourDistance(home, '#f4f1ea') >= 130 ? '#f4f1ea' : '#8a96a3'
+  }
+  return { home, away }
+}

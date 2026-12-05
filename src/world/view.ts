@@ -201,9 +201,9 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   }
 
   let frame: PitchFrame | null = null
-  const sx = new Float32Array(30), sy = new Float32Array(30)
+  const sx = new Float32Array(30), sy = new Float32Array(30), ox = new Float32Array(30), oy = new Float32Array(30)
   // two discs closer than this (field metres) are eased apart: about three-quarters of a disc
-  const SPREAD = DISC_R * 2 * 0.86
+  const SPREAD = DISC_R * 2 * 0.8
   const times: number[] = []
   let last = performance.now()
   let raf = 0
@@ -225,16 +225,24 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
         const p = i < 15 ? frame.home[i] : frame.away[i - 15]
         sx[i] = p.x; sy[i] = p.y
       }
-      for (let pass = 0; pass < 8; pass++) for (let i = 0; i < 30; i++) for (let j = i + 1; j < 30; j++) {
+      for (let pass = 0; pass < 6; pass++) for (let i = 0; i < 30; i++) for (let j = i + 1; j < 30; j++) {
         if ((frame.aloft[i] ?? 0) > 0.3 || (frame.aloft[j] ?? 0) > 0.3) continue
         const dx = sx[j] - sx[i], dy = sy[j] - sy[i], dd = Math.hypot(dx, dy)
         if (dd >= SPREAD || dd === 0) continue
         const push = (SPREAD - dd) / 2 * 0.5, ux = dx / dd, uy = dy / dd
         sx[i] -= ux * push; sy[i] -= uy * push; sx[j] += ux * push; sy[j] += uy * push
       }
+      // the nudge is eased in and out over a few frames, never applied in one
+      // jump, so a disc drifts aside rather than twitching (owner, 5 Dec:
+      // "the discs move a bit weird now")
+      for (let i = 0; i < 30; i++) {
+        const p = i < 15 ? frame.home[i] : frame.away[i - 15]
+        ox[i] += (sx[i] - p.x - ox[i]) * 0.12
+        oy[i] += (sy[i] - p.y - oy[i]) * 0.12
+      }
       for (let i = 0; i < 15; i++) {
-        place(home[i], { x: sx[i], y: sy[i] }, frame.down[i] ?? 0, frame.aloft[i] ?? 0)
-        place(away[i], { x: sx[15 + i], y: sy[15 + i] }, frame.down[15 + i] ?? 0, frame.aloft[15 + i] ?? 0)
+        place(home[i], { x: frame.home[i].x + ox[i], y: frame.home[i].y + oy[i] }, frame.down[i] ?? 0, frame.aloft[i] ?? 0)
+        place(away[i], { x: frame.away[i].x + ox[15 + i], y: frame.away[i].y + oy[15 + i] }, frame.down[15 + i] ?? 0, frame.aloft[15 + i] ?? 0)
       }
       const bv = W(frame.ball.x, frame.ball.y)
       const carried = frame.carrier >= 0 && frame.lift < 0.3

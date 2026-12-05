@@ -28,7 +28,7 @@ import { newGame } from '../../game/newgame'
 import { beginMatch, playHalf } from '../../game/matchEngine'
 import { mulberry32 } from '../../game/rng'
 import { buildClip, momentAt, frameAt, clipLength, type ClipSpec } from '../../ui/HighlightClip'
-import { matchKits } from '../kit'
+import { statColours, matchKits } from '../kit'
 import { createWorldView, type PitchFrame } from '../view'
 import { backdropCss, type LightLook, type SkyNow } from '../light'
 import { clockWord, weatherAt, type DayPlan, type Sky } from '../../game/match/elements'
@@ -185,6 +185,9 @@ aDot.style.background = kits.away.fill; aDot.style.borderColor = kits.away.ring
   const [hp, ap] = st.possession.map(v => Math.round((v <= 1 ? v * 100 : v)))
   $('.sb-poss .h').textContent = `${hp}%`; $('.sb-poss .a').textContent = `${ap}%`
   ;($('.sb-poss b') as HTMLElement).style.width = `${hp}%`
+  // the possession bar in the two sides' own colours
+  ;($('.sb-poss b') as HTMLElement).style.background = statColours(kits).home
+  ;($('.sb-poss i') as HTMLElement).style.background = statColours(kits).away
 }
 const view = createWorldView(
   { seed: homeClub.name.length * 97 + 3, capacity: CAP, pitch, seat: homeClub.colors[0], trim: homeClub.colors[1],
@@ -385,9 +388,8 @@ function enterStory() {
   $('.match').classList.add('story-on')
   setTimeout(() => { if (mode === 'story') view.setActive(false) }, 600)   // no 3D drawn while it is hidden
 }
-// the brighter of a kit's two colours, so a navy side still shows on dark glass
-const lum = (h: string) => { const n = parseInt(h.slice(1), 16); return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) }
-const barCol = (k: { fill: string; ring: string }) => lum(k.fill) >= 70 || lum(k.ring) < lum(k.fill) ? k.fill : k.ring
+// each side's own colour for the bars (kit.ts statColours)
+const SC = statColours(kits)
 const statRows: [string, (e: MatchEvent) => boolean][] = [
   ['Tries', e => e.type === 'TRY'],
   ['Conversions', e => e.type === 'CON'],
@@ -401,7 +403,7 @@ function story(upTo: number) {
     const h = seen.filter(e => test(e) && e.teamId === fx.homeId).length
     const a = seen.filter(e => test(e) && e.teamId !== fx.homeId).length
     const share = h + a ? (h / (h + a)) * 100 : 50
-    return `<div class="st-row"><b>${h}</b><span>${label}<i style="--h:${share}%;--hc:${barCol(kits.home)};--ac:${barCol(kits.away)}"></i></span><b>${a}</b></div>`
+    return `<div class="st-row"><b>${h}</b><span>${label}<i style="--h:${share}%;--hc:${SC.home};--ac:${SC.away}"></i></span><b>${a}</b></div>`
   }).join('')
   const lines = seen.filter(e => e.text).slice(-5).reverse()
   $('.st-feed').innerHTML = lines.map((e, i) => `<div class="line${i === 0 ? ' new' : ''}${['TRY', 'PEN', 'CON', 'DG', 'YC'].includes(e.type) ? ' key' : ''}"><span class="min">${e.min}'</span><span>${e.text}</span></div>`).join('')
