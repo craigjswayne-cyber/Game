@@ -94,6 +94,18 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     home.push(h); away.push(a); world.add(h.group, a.group)
   }
   const ball = makeBall(); world.add(ball)
+  // the ball's own shadow straight beneath it, so its height always reads:
+  // it shrinks and fades as the ball climbs
+  const blobTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 64
+    const x = c.getContext('2d')!, gr = x.createRadialGradient(32, 32, 0, 32, 32, 32)
+    gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)')
+    x.fillStyle = gr; x.fillRect(0, 0, 64, 64)
+    return new THREE.CanvasTexture(c)
+  })()
+  const ballShadow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.8), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }))
+  ballShadow.rotation.x = -Math.PI / 2
+  world.add(ballShadow)
   const ref = makeRef(); world.add(ref)
 
   const camera = new THREE.PerspectiveCamera(num('fov', 26), 1, 10, 1200)
@@ -155,8 +167,8 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     d.group.position.set(v.x, aloft * 1.6, v.z)
     d.group.scale.setScalar(1 + 0.25 * aloft)
     d.group.rotation.x = 0
-    // a tackled man goes down: the disc tips and dims a little
-    d.group.rotation.z = down * 0.5
+    // a man on the ground: the disc tips a little, never so far the number stops reading
+    d.group.rotation.z = down * 0.18
   }
 
   let frame: PitchFrame | null = null
@@ -177,8 +189,14 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
       }
       const bv = W(frame.ball.x, frame.ball.y)
       const carried = frame.carrier >= 0 && frame.lift < 0.3
-      ball.position.set(bv.x, carried ? 0.75 : 0.35 + frame.lift, bv.z)
+      ball.position.set(bv.x, carried ? 1.0 : 0.6 + frame.lift, bv.z)
       ball.rotation.y = carried ? 0.6 : t * 6
+      ball.rotation.z = frame.lift > 0.5 ? t * 9 : 0   // end over end in flight
+      const air = carried ? 0 : frame.lift
+      ballShadow.visible = !carried
+      ballShadow.position.set(bv.x, 0.06, bv.z)
+      ballShadow.scale.setScalar(1 / (1 + air * 0.08))
+      ;(ballShadow.material as THREE.MeshBasicMaterial).opacity = 1 / (1 + air * 0.12)
       const rv = W(frame.ref.x, frame.ref.y)
       ref.position.set(rv.x, 0.13, rv.z)
     }

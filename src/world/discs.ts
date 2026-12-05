@@ -63,7 +63,7 @@ export function makeDisc(kit: Kit, num: number): Disc {
 
 /** the ball: a low-poly rugby ball, lifted off the ground in flight */
 export function makeBall(): THREE.Mesh {
-  const geo = new THREE.SphereGeometry(0.42, 10, 7)
+  const geo = new THREE.SphereGeometry(0.72, 10, 7)   // drawn bigger than life so it reads at phone size
   geo.scale(1.45, 1, 1)
   const ball = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: '#f6f2e8', flatShading: true }))
   ball.castShadow = true
