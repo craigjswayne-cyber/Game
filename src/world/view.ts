@@ -201,6 +201,9 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   }
 
   let frame: PitchFrame | null = null
+  const sx = new Float32Array(30), sy = new Float32Array(30)
+  // two discs closer than this (field metres) are eased apart: about three-quarters of a disc
+  const SPREAD = DISC_R * 2 * 0.86
   const times: number[] = []
   let last = performance.now()
   let raf = 0
@@ -214,9 +217,24 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     map.offset.set(t * 0.004 * wind, t * 0.0025 * wind)
     for (const f of g.flags) f.rotation.y = Math.sin(t * 2.1 * wind) * 0.25 * wind
     if (frame) {
+      // KEEP THE DISCS READABLE IN A PILE: a ruck or a maul puts ten men in
+      // two metres, and ten discs on top of each other is a blob. A few
+      // passes nudge overlapping discs apart (on screen only, the match is
+      // untouched) so each number shows; a lifted jumper is left where he is.
+      for (let i = 0; i < 30; i++) {
+        const p = i < 15 ? frame.home[i] : frame.away[i - 15]
+        sx[i] = p.x; sy[i] = p.y
+      }
+      for (let pass = 0; pass < 8; pass++) for (let i = 0; i < 30; i++) for (let j = i + 1; j < 30; j++) {
+        if ((frame.aloft[i] ?? 0) > 0.3 || (frame.aloft[j] ?? 0) > 0.3) continue
+        const dx = sx[j] - sx[i], dy = sy[j] - sy[i], dd = Math.hypot(dx, dy)
+        if (dd >= SPREAD || dd === 0) continue
+        const push = (SPREAD - dd) / 2 * 0.5, ux = dx / dd, uy = dy / dd
+        sx[i] -= ux * push; sy[i] -= uy * push; sx[j] += ux * push; sy[j] += uy * push
+      }
       for (let i = 0; i < 15; i++) {
-        place(home[i], frame.home[i], frame.down[i] ?? 0, frame.aloft[i] ?? 0)
-        place(away[i], frame.away[i], frame.down[15 + i] ?? 0, frame.aloft[15 + i] ?? 0)
+        place(home[i], { x: sx[i], y: sy[i] }, frame.down[i] ?? 0, frame.aloft[i] ?? 0)
+        place(away[i], { x: sx[15 + i], y: sy[15 + i] }, frame.down[15 + i] ?? 0, frame.aloft[15 + i] ?? 0)
       }
       const bv = W(frame.ball.x, frame.ball.y)
       const carried = frame.carrier >= 0 && frame.lift < 0.3

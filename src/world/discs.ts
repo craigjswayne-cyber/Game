@@ -11,7 +11,8 @@ export let FACE_TURN = 0
 export function setFaceTurn(r: number) { FACE_TURN = r }
 
 export const DISC_R = 1.85          // metres: a puck, not a plate (5 Dec: "the discs look weird")
-const DISC_H = 0.5
+const DISC_H = 0.36              // lower than a hockey puck: a counter on a board (owner, 5 Dec: "the discs look a bit odd")
+const BEVEL = 0.12
 
 const numberCache = new Map<string, THREE.CanvasTexture>()
 /** the top of the puck, as in the working concept: an outer band in the
@@ -24,11 +25,19 @@ function faceTexture(n: number, kit: Kit): THREE.CanvasTexture {
   const S = 256, c = document.createElement('canvas'); c.width = c.height = S
   const g = c.getContext('2d')!
   const ring = (r: number, col: string) => { g.beginPath(); g.arc(S / 2, S / 2, r, 0, Math.PI * 2); g.fillStyle = col; g.fill() }
-  ring(128, kit.fill)
-  ring(118, '#f4efe4')
-  ring(108, kit.fill)
+  // THE TOP, after the concept: the kit colour with a crisp white band set in
+  // from the edge, the number inside it, and a hairline of the second kit
+  // colour round the rim so two red sides still read as different clubs
+  // a white band vanishes on a white or pale kit: that side's band is its second colour
+  const fc = new THREE.Color(kit.fill)
+  const pale = 0.299 * fc.r + 0.587 * fc.g + 0.114 * fc.b > 0.72
+  const band = pale ? (kit.ring.toLowerCase() === kit.fill.toLowerCase() ? '#1b1f24' : kit.ring) : '#f6f3ec'
+  ring(128, kit.ring)
+  ring(123, kit.fill)
+  ring(107, band)
+  ring(91, kit.fill)
   g.fillStyle = kit.ink
-  g.font = `700 ${n > 9 ? 128 : 148}px "Barlow Semi Condensed", "Barlow", system-ui, sans-serif`
+  g.font = `700 ${n > 9 ? 104 : 124}px "Barlow Semi Condensed", "Barlow", system-ui, sans-serif`
   g.textAlign = 'center'; g.textBaseline = 'middle'
   g.fillText(String(n), S / 2, S / 2 + 8)
   const t = new THREE.CanvasTexture(c)
@@ -46,26 +55,33 @@ export interface Disc {
   num: number
 }
 
-const sideGeo = new THREE.CylinderGeometry(DISC_R, DISC_R * 1.06, DISC_H, 32, 1, true)
-const footGeo = new THREE.CylinderGeometry(DISC_R * 1.06, DISC_R * 1.06, 0.08, 32)
-const faceGeo = new THREE.CircleGeometry(DISC_R, 32)
+const TOP_R = DISC_R * 0.94
+const sideGeo = new THREE.CylinderGeometry(DISC_R, DISC_R, DISC_H, 40, 1, true)
+// the rounded shoulder from the side up to the face, so the edge catches the light
+const bevelGeo = new THREE.CylinderGeometry(TOP_R, DISC_R, BEVEL, 40, 1, true)
+const footGeo = new THREE.CircleGeometry(DISC_R, 40)
+const faceGeo = new THREE.CircleGeometry(TOP_R, 40)
+/** the side of the puck: the kit colour in shade, never black */
+const sideOf = (fill: string) => new THREE.Color(fill).lerp(new THREE.Color('#141414'), 0.38)
 
 let stack = 0
 export function makeDisc(kit: Kit, num: number): Disc {
   const group = new THREE.Group()
-  const sideM = new THREE.MeshLambertMaterial({ color: kit.ring })
+  const sideM = new THREE.MeshLambertMaterial({ color: sideOf(kit.fill) })
+  const bevelM = new THREE.MeshLambertMaterial({ color: new THREE.Color(kit.fill).lerp(new THREE.Color('#ffffff'), 0.08) })
   const faceM = new THREE.MeshLambertMaterial({ map: faceTexture(num, kit), polygonOffset: true, polygonOffsetFactor: -1 })
-  const side = new THREE.Mesh(sideGeo, sideM); side.position.y = DISC_H / 2; side.castShadow = true
-  const foot = new THREE.Mesh(footGeo, sideM); foot.position.y = 0.04; foot.castShadow = true
   // each puck a hair higher than the last: two overlapping in a ruck never fight for the same pixels
   const lift = (stack++ % 30) * 0.012
-  const face = new THREE.Mesh(faceGeo, faceM); face.rotation.set(-Math.PI / 2, 0, FACE_TURN); face.position.y = DISC_H + 0.01 + lift
-  side.scale.y = (DISC_H + lift) / DISC_H; side.position.y = (DISC_H + lift) / 2
-  group.add(foot, side, face)
+  const h = DISC_H + lift
+  const side = new THREE.Mesh(sideGeo, sideM); side.scale.y = h / DISC_H; side.position.y = h / 2; side.castShadow = true
+  const bevel = new THREE.Mesh(bevelGeo, bevelM); bevel.position.y = h + BEVEL / 2; bevel.castShadow = true
+  const foot = new THREE.Mesh(footGeo, sideM); foot.rotation.x = -Math.PI / 2; foot.position.y = 0.02
+  const face = new THREE.Mesh(faceGeo, faceM); face.rotation.set(-Math.PI / 2, 0, FACE_TURN); face.position.y = h + BEVEL + 0.005
+  group.add(foot, side, bevel, face)
   const d: Disc = {
     group, kit, num,
     setNumber(n) { if (n !== d.num) { d.num = n; faceM.map = faceTexture(n, d.kit); faceM.needsUpdate = true } },
-    setKit(k) { d.kit = k; sideM.color.set(k.ring); faceM.map = faceTexture(d.num, k); faceM.needsUpdate = true },
+    setKit(k) { d.kit = k; sideM.color.copy(sideOf(k.fill)); bevelM.color.set(k.fill).lerp(new THREE.Color('#ffffff'), 0.08); faceM.map = faceTexture(d.num, k); faceM.needsUpdate = true },
   }
   return d
 }
