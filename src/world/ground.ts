@@ -1450,9 +1450,7 @@ export function buildGround(spec: GroundSpec): Ground {
     // making their way in, rows of trees, a ring road, then the city and a park
     root.add(flat(270, 220, '#c4bba9', -6, 6, -0.015))   // under the apron, which stays the grass
     const crowdOut: number[] = []
-    // a pale wash over all of it takes the green down, then the patches
-    c.fillStyle = 'rgba(226,232,236,0.22)'; c.fillRect(0, 0, W2, H2)
-    for (let i = 0; i < 520; i++) {
+    for (let i = 0; i < 900; i++) {
       // in streams towards the turnstiles, thicker near the bowl
       const a = rnd() * Math.PI * 2, r = 1 + Math.pow(rnd(), 1.6) * 0.4
       const x = Math.cos(a) * (fx + 46) * r, z = Math.sin(a) * (fz + 44) * r
@@ -1534,17 +1532,23 @@ export function buildGround(spec: GroundSpec): Ground {
     const cv = document.createElement('canvas'); cv.width = W2; cv.height = H2
     const c = cv.getContext('2d')!
     let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-    for (let i = 0; i < 900; i++) {
-      const x = r() * W2, y = r() * H2
-      // how far from the worn middle: 0 down the centre of the field, 1 at the edges
-      const ex = Math.abs(x / W2 - 0.5) * 2, ey = Math.abs(y / H2 - 0.5) * 2
-      const edge = Math.max(ey, ex > 0.82 ? 1 : ex * 0.55)
-      if (r() > 0.12 + 0.6 * edge) continue
-      const rad = (3 + r() * 11) * (0.7 + 0.6 * edge)
+    // an even dusting over all of it takes the green down (owner, 5 Dec: patches
+    // were "too patchy"), building smoothly towards the touchlines and in-goals
+    c.fillStyle = 'rgba(236,241,245,0.34)'; c.fillRect(0, 0, W2, H2)
+    const side = c.createLinearGradient(0, 0, 0, H2)
+    side.addColorStop(0, 'rgba(244,247,250,0.55)'); side.addColorStop(0.16, 'rgba(244,247,250,0.12)')
+    side.addColorStop(0.84, 'rgba(244,247,250,0.12)'); side.addColorStop(1, 'rgba(244,247,250,0.55)')
+    c.fillStyle = side; c.fillRect(0, 0, W2, H2)
+    const ends = c.createLinearGradient(0, 0, W2, 0)
+    ends.addColorStop(0, 'rgba(244,247,250,0.5)'); ends.addColorStop(0.1, 'rgba(244,247,250,0)')
+    ends.addColorStop(0.9, 'rgba(244,247,250,0)'); ends.addColorStop(1, 'rgba(244,247,250,0.5)')
+    c.fillStyle = ends; c.fillRect(0, 0, W2, H2)
+    // and a few broad, soft drifts so it is not perfectly flat
+    for (let i = 0; i < 26; i++) {
+      const x = r() * W2, y = r() * H2, rad = 40 + r() * 70
       const gr = c.createRadialGradient(x, y, 0, x, y, rad)
-      const a = 0.22 + 0.38 * edge
-      gr.addColorStop(0, `rgba(246,249,252,${a})`); gr.addColorStop(0.6, `rgba(242,246,250,${a * 0.7})`); gr.addColorStop(1, 'rgba(240,244,248,0)')
-      c.fillStyle = gr; c.beginPath(); c.ellipse(x, y, rad * (1 + r() * 0.8), rad, r() * 3, 0, Math.PI * 2); c.fill()
+      gr.addColorStop(0, 'rgba(244,247,250,0.16)'); gr.addColorStop(1, 'rgba(244,247,250,0)')
+      c.fillStyle = gr; c.fillRect(x - rad, y - rad, rad * 2, rad * 2)
     }
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace
     const dust = new THREE.Mesh(new THREE.PlaneGeometry(halfL * 2, halfW * 2),
