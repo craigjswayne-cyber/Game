@@ -227,6 +227,38 @@ function telegraphPole(x: number, z: number): THREE.Group {
   return grp
 }
 
+function car(rnd: () => number): THREE.Group {
+  const grp = new THREE.Group()
+  const paints = ['#b8c4cc', '#2f3b47', '#8c2f2f', '#e6e2d8', '#3e5c46', '#5a6470', '#c9a24a']
+  const body = mat(paints[Math.floor(rnd() * paints.length)])
+  grp.add(box(4.2, 0.8, 1.8, body, 0, 0.25, 0))
+  grp.add(box(2.3, 0.6, 1.6, mat('#3a4652'), -0.2, 1.05, 0))
+  return grp
+}
+
+function house(rnd: () => number): THREE.Group {
+  const grp = new THREE.Group()
+  const walls = ['#d9c7a8', '#c79a7a', '#e3dccd', '#b98b6a']
+  const w = 7 + rnd() * 4, d = 6 + rnd() * 2
+  grp.add(box(w, 5, d, mat(walls[Math.floor(rnd() * walls.length)]), 0, 0, 0))
+  const shape = new THREE.Shape([new THREE.Vector2(-d / 2 - 0.3, 0), new THREE.Vector2(d / 2 + 0.3, 0), new THREE.Vector2(0, 2.8)])
+  const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: w + 0.6, bevelEnabled: false }), mat('#7a4a3c'))
+  roof.rotation.y = Math.PI / 2; roof.position.set(-w / 2 - 0.3, 5, 0); roof.castShadow = true; roof.receiveShadow = true
+  grp.add(roof)
+  return grp
+}
+
+/** a hedge line: a row of low lumpy blocks */
+function hedge(len: number, rnd: () => number): THREE.Group {
+  const grp = new THREE.Group()
+  const m = [mat('#4a6a2e'), mat('#56763a')]
+  for (let x = -len / 2; x < len / 2; x += 2.2) {
+    const h = 1.2 + rnd() * 0.6
+    grp.add(box(2.4, h, 1.8, m[Math.floor(rnd() * 2)], x, 0, (rnd() - 0.5) * 0.3))
+  }
+  return grp
+}
+
 export interface Ground {
   root: THREE.Group
   flags: THREE.Mesh[]
@@ -304,6 +336,34 @@ export function buildGround(spec: GroundSpec): Ground {
     root.add(tree(rnd, x, z, 0.9 + rnd() * 0.7))
   }
   for (let i = -3; i <= 3; i++) root.add(telegraphPole(i * 24, -fz - 26))
+
+  // THE CLUB AROUND THE PITCH: a lane, a car park by the clubhouse, hedgerows
+  // between the fields and a few houses, so the ground sits in a place
+  const lane = new THREE.Mesh(new THREE.PlaneGeometry(360, 7), mat('#7d776b'))
+  lane.rotation.x = -Math.PI / 2; lane.position.set(0, 0.01, -fz - 30); lane.receiveShadow = true; root.add(lane)
+  const park = new THREE.Mesh(new THREE.PlaneGeometry(34, 20), mat('#8f897c'))
+  park.rotation.x = -Math.PI / 2; park.position.set(-60, 0.01, -fz - 15); park.receiveShadow = true; root.add(park)
+  const cars = Math.min(26, 6 + Math.round(cap / 900))
+  for (let i = 0; i < cars; i++) {
+    const c = car(rnd)
+    c.position.set(-74 + (i % 8) * 4, 0, -fz - 9 - Math.floor(i / 8) * 7)
+    c.rotation.y = Math.PI / 2 + (rnd() - 0.5) * 0.1
+    root.add(c)
+  }
+  for (const [x, z, len, rot] of [[0, -fz - 36, 300, 0], [0, fz + 30, 300, 0], [-halfL - 30, 0, 200, Math.PI / 2], [halfL + 30, 0, 200, Math.PI / 2]] as const) {
+    const h = hedge(len, rnd); h.position.set(x, 0, z); h.rotation.y = rot; root.add(h)
+  }
+  for (let i = 0; i < 7; i++) {
+    const h = house(rnd)
+    h.position.set(-110 + i * 30 + rnd() * 8, 0, -fz - 48 - rnd() * 10)
+    h.rotation.y = (rnd() - 0.5) * 0.2
+    root.add(h)
+  }
+  // trees close in along the fence line too
+  for (let i = 0; i < 18; i++) {
+    const side = i % 2 ? 1 : -1
+    root.add(tree(rnd, -halfL - 14 + rnd() * (halfL * 2 + 28), side * (fz + 16 + rnd() * 8), 0.8 + rnd() * 0.5))
+  }
 
   const flags: THREE.Mesh[] = [], windows: THREE.Mesh[] = []
   root.traverse(o => {
