@@ -58,6 +58,9 @@ function kitOf(colors: [string, string]): Kit {
   return { fill, ring: ringFor(fill, other), ink: inkOn(fill) }
 }
 
+/** one side's disc on its own, before any clash with the other side is settled */
+export const discKit = (colors: [string, string]): Kit => kitOf(colors)
+
 /** the two sides' discs for one match, home first */
 export function matchKits(home: [string, string], away: [string, string]): { home: Kit; away: Kit } {
   const h = kitOf(home)

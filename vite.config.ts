@@ -109,6 +109,9 @@ export default defineConfig({
         // app chunk: vendor (react etc) and data (the squad database) change
         // far less often than game code
         manualChunks(id) {
+          // THREE.JS IS NEVER IN THE FIRST DOWNLOAD (2.0): only the ground on the
+          // Infrastructure screen uses it, through import(), so it is its own chunk
+          if (id.includes('/node_modules/three/')) return 'three'
           if (id.includes('node_modules')) return 'vendor'
           if (id.includes('/src/data/')) return 'data'
           // English is read by every career, including the engine's stored
