@@ -12,6 +12,8 @@
  * (0 at the home try line in the match feed, centred here), z across it, y up.
  */
 import * as THREE from 'three'
+import { K, profileOf, ringPath, straightPath, sweep, endCap, sweptCrowd, peopleAt, type PathPt, type TierSpec } from './tiers'
+import { bake } from './bake'
 
 export const FIELD_L = 100     // try line to try line
 export const FIELD_W = 70
@@ -27,6 +29,8 @@ export interface GroundSpec {
   fill?: number
   /** the state of the grass (pitchTexture) */
   pitch?: PitchState
+  /** force the level of the ground (a final or a Test at a neutral venue is 6); otherwise from the capacity */
+  level?: Level
 }
 
 /** THE PITCH ON THE DAY (owner, 5 Dec: "pitches to be in different
@@ -39,15 +43,23 @@ export interface PitchState {
   mud: number                        // 0 dry .. 1 churned
 }
 
-/** HOW BIG THE GROUND IS (owner, 5 Dec: "stadiums go from super basic all the
- *  way up"), from the capacity, so a ground grows when the club extends it. */
-export type Tier = 1 | 2 | 3 | 4 | 5
-export const tierOf = (capacity: number): Tier =>
-  capacity < 3000 ? 1 : capacity < 8000 ? 2 : capacity < 15000 ? 3 : capacity < 30000 ? 4 : 5
-/** which end of the ground is nearer the fixed camera (1: the +x end, bottom left on screen) */
-const NEAR_END = 1
+/** HOW BIG THE GROUND IS (owner, 5 Dec: "we need to really work on the 6
+ *  levels of stadiums. Stadium 1 should be a pitch with a border and a
+ *  dugout, very local rugby with a clubhouse. Stadium 6 should be an elite
+ *  international level stadium"). Six levels from the capacity, so a ground
+ *  grows when the club extends it; the game's clubs run from about 1,500 to
+ *  about 62,000. A final or a Test at a neutral venue can force level 6. */
+export type Level = 1 | 2 | 3 | 4 | 5 | 6
+/** kept for the callers that still say tier */
+export type Tier = Level
+export const tierOf = (capacity: number): Level =>
+  capacity < 2500 ? 1 : capacity < 5000 ? 2 : capacity < 10000 ? 3 : capacity < 20000 ? 4 : capacity < 40000 ? 5 : 6
+export const levelOf = (spec: Pick<GroundSpec, 'capacity' | 'level'>): Level => spec.level ?? tierOf(spec.capacity)
+// the fixed camera sits off the +x end (bottom left on screen) and the -z touchline
 
-export const TIER_WORD: Record<Tier, string> = { 1: 'Club field', 2: 'Community ground', 3: 'Club stadium', 4: 'Stadium', 5: 'Big stadium' }
+export const TIER_WORD: Record<Level, string> = {
+  1: 'Local club', 2: 'Small club', 3: 'Semi-pro ground', 4: 'Club stadium', 5: 'Large stadium', 6: 'International stadium',
+}
 
 function rngOf(seed: number) {
   let a = seed >>> 0
@@ -60,8 +72,16 @@ function rngOf(seed: number) {
   }
 }
 
-const mat = (color: string | number, extra: Partial<THREE.MeshLambertMaterialParameters> = {}) =>
-  new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra })
+// plain colours are shared, so a ground has a few dozen materials, not hundreds
+let MATS = new Map<string | number, THREE.MeshLambertMaterial>()
+const mat = (color: string | number, extra?: Partial<THREE.MeshLambertMaterialParameters>) => {
+  if (extra) return new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra })
+  let m = MATS.get(color)
+  if (!m) { m = new THREE.MeshLambertMaterial({ color, flatShading: true }); MATS.set(color, m) }
+  return m
+}
+/** one lamp glass for the whole ground: the light turns every lamp on with the tagged few */
+let LAMP = new THREE.MeshBasicMaterial({ color: '#fff6d8', side: THREE.DoubleSide })
 
 // WHAT THE SEASON CHANGES (owner, 5 Dec: "different seasons ... snow? summer?
 // winter?"): every leaf and every roof is drawn from these, so the light can
@@ -231,16 +251,6 @@ function crowd(len: number, rows: number, stepH: number, stepD: number, fill: nu
   return mesh
 }
 
-/** a club field's crowd: people stood along the rail, two or three deep, on the grass */
-function standing(len: number, fill: number, seat: string, rnd: () => number): THREE.Object3D {
-  return crowd(len, 3, 0, 0.7, Math.min(1, fill * 1.2), seat, rnd)
-}
-
-/** a little club stand: a few benches under a tin roof, open at the front */
-function smallStand(len: number, seat: string, trim: string, fill: number, rnd: () => number): THREE.Group {
-  return coveredStand(len, 4, seat, trim, fill, rnd)
-}
-
 /** a town block: a plain building with a flat roof, for the city round a big stadium */
 function block(rnd: () => number): THREE.Group {
   const grp = new THREE.Group()
@@ -249,10 +259,7 @@ function block(rnd: () => number): THREE.Group {
   grp.add(box(w, h, d, mat(walls[Math.floor(rnd() * walls.length)]), 0, 0, 0))
   grp.add(box(w + 0.4, 0.5, d + 0.4, roofOf('#6d6f72'), 0, h, 0))
   // rows of windows on the two faces that show
-  const glass = new THREE.MeshLambertMaterial({ color: '#3a4652', emissive: '#ffcf7a', emissiveIntensity: 0.15 })
-  for (let y = 3; y < h - 1.5; y += 3.2) {
-    const strip = new THREE.Mesh(new THREE.PlaneGeometry(w - 2, 1.1), glass); strip.position.set(0, y, -d / 2 - 0.02); strip.rotation.y = Math.PI; strip.userData.window = true; grp.add(strip)
-  }
+  for (let y = 3; y < h - 1.5; y += 3.2) grp.add(pane(w - 2, 1.1, 0, y, -d / 2 - 0.02))
   return grp
 }
 
@@ -271,34 +278,46 @@ function terrace(len: number, rows: number, colour: string, fill = 0, rnd: () =>
   return grp
 }
 
-/** covered seated stand: rows of seats in the club colour under a sloped roof */
-function coveredStand(len: number, rows: number, seat: string, trim: string, fill = 0, rnd: () => number = Math.random, lights = false): THREE.Group {
+/** covered seated stand: rows of seats in the club colour under a sloped roof.
+ *  roof false: an open seated stand (the side nearer the camera); seats false:
+ *  a covered terrace, people standing on bare steps. */
+function coveredStand(len: number, rows: number, seat: string, trim: string, fill = 0, rnd: () => number = Math.random, lights = false,
+  opts: { roof?: boolean; seats?: boolean } = {}): THREE.Group {
   const grp = new THREE.Group()
-  const seatM = mat(seat), stepM = mat('#a39b8e'), steel = mat('#4d5257'), roofM = roofOf('#8e9399')
+  const roofed = opts.roof !== false, seated = opts.seats !== false
+  const seatM = mat(seat), stepM = mat(seated ? '#a39b8e' : '#b8ab98'), stepM2 = mat('#d9d2c4'), steel = mat('#4d5257')
   for (let r = 0; r < rows; r++) {
-    grp.add(box(len, 0.5 * (r + 1), 0.9, stepM, 0, 0, r * 0.9))
-    grp.add(box(len - 0.6, 0.35, 0.4, seatM, 0, 0.5 * (r + 1), r * 0.9 + 0.1))
+    grp.add(box(len, 0.5 * (r + 1), 0.9, seated || r % 2 ? stepM : stepM2, 0, 0, r * 0.9))
+    if (seated) grp.add(box(len - 0.6, 0.35, 0.4, seatM, 0, 0.5 * (r + 1), r * 0.9 + 0.1))
   }
   const depth = rows * 0.9, h = 0.5 * rows
-  grp.add(box(len, h + 4.5, 0.4, mat('#cbc4b8'), 0, 0, depth + 0.2))
-  // roof: a thin slab, raised at the back, columns at the front
-  const roof = new THREE.Mesh(new THREE.BoxGeometry(len + 1, 0.3, depth + 3), roofM)
-  roof.position.set(0, h + 4.2, depth / 2 - 0.8); roof.rotation.x = -0.12
-  roof.castShadow = true; roof.receiveShadow = true; grp.add(roof)
-  const fascia = box(len + 1, 0.9, 0.2, mat(trim), 0, h + 3.4, -2.2)
-  grp.add(fascia)
-  // the roof's ribs, so a big roof from above reads as built, not as a grey slab
-  const rib = mat('#6f757c')
-  for (let i = -len / 2 + 3; i < len / 2; i += 6) {
-    const r = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, depth + 3), rib)
-    r.position.set(i, h + 4.42, depth / 2 - 0.8); r.rotation.x = -0.12; grp.add(r)
+  grp.add(box(len, h + (roofed ? 4.5 : 1.2), 0.4, roofed ? mat('#cbc4b8') : mat(seat), 0, 0, depth + 0.2))
+  // the side walls, so the stand reads as built, not as a slice
+  for (const sx of [-1, 1]) grp.add(box(0.4, h + (roofed ? 4.5 : 1), depth + 0.6, mat('#b9b2a6'), sx * (len / 2 + 0.2), 0, depth / 2 - 0.1))
+  if (roofed) {
+    // roof: a thin slab, raised at the back, columns at the front
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(len + 1, 0.3, depth + 3), roofOf('#8e9399'))
+    roof.position.set(0, h + 4.2, depth / 2 - 0.8); roof.rotation.x = -0.12
+    roof.castShadow = true; roof.receiveShadow = true; grp.add(roof)
+    grp.add(box(len + 1, 0.9, 0.2, mat(trim), 0, h + 3.4, -2.2))
+    // the roof's ribs, so a big roof from above reads as built, not as a grey slab
+    const rib = mat('#6f757c')
+    for (let i = -len / 2 + 3; i < len / 2; i += 6) {
+      const r = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, depth + 3), rib)
+      r.position.set(i, h + 4.42, depth / 2 - 0.8); r.rotation.x = -0.12; grp.add(r)
+    }
+    for (let i = -len / 2; i <= len / 2 + 0.01; i += len / Math.max(2, Math.round(len / 16))) grp.add(box(0.25, h + 4, 0.25, steel, i, 0, -1.9))
   }
-  for (let i = -len / 2; i <= len / 2 + 0.01; i += len / 4) grp.add(box(0.25, h + 4, 0.25, steel, i, 0, -1.9))
   if (fill > 0) grp.add(crowd(len - 0.6, rows, 0.5, 0.9, fill, seat, rnd))
   // a big ground lights the pitch from the roof: a strip of lamps along the front edge
-  if (lights) for (let i = -len / 2 + 4; i <= len / 2 - 4; i += 9) {
-    const lamp = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.7), new THREE.MeshBasicMaterial({ color: '#fff6d8', side: THREE.DoubleSide }))
-    lamp.position.set(i, h + 3.2, -2.35); lamp.rotation.x = -0.5; lamp.userData.lamp = true; grp.add(lamp)
+  if (lights && roofed) {
+    const strip = new THREE.Mesh(new THREE.PlaneGeometry(len - 4, 0.7), LAMP)
+    strip.position.set(0, h + 3.2, -2.35); strip.rotation.x = -0.5; grp.add(strip)
+    // two of them carry the real beams (each beam is a light the phone pays for)
+    for (const sx of [-0.3, 0.3]) {
+      const lamp = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.7), LAMP)
+      lamp.position.set(sx * len, h + 3.25, -2.4); lamp.rotation.x = -0.5; lamp.userData.lamp = true; grp.add(lamp)
+    }
   }
   return grp
 }
@@ -447,18 +466,249 @@ export interface Ground {
   windows: THREE.Mesh[]
 }
 
+
+// ---------------------------------------------------------------------------
+// THE THINGS ROUND THE PITCH, small club to big stadium
+
+const coatsOf = (seat: string) => [seat, seat, seat, '#2c3440', '#5a4a3a', '#7d8a94', '#e6e1d6', '#3d4f3a', '#8a3a2e']
+/** the lit glass of every window that is not the clubhouse's own */
+let GLASS = new THREE.MeshLambertMaterial({ color: '#3a4652', emissive: '#ffcf7a', emissiveIntensity: 0.3, side: THREE.DoubleSide })
+const pane = (w: number, h: number, x: number, y: number, z: number, ry = Math.PI) => {
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), GLASS); p.position.set(x, y, z); p.rotation.y = ry; p.userData.window = true; return p
+}
+/** turn something so its front (-z) looks at the middle of the pitch */
+const faceCentre = (o: THREE.Object3D) => { o.rotation.y = Math.atan2(o.position.x, o.position.z); return o }
+
+/** a dugout: a bench for the replacements under a little roof, open to the pitch. Built facing -z. */
+function dugout(seat: string, trim: string, rnd: () => number): THREE.Group {
+  const g = new THREE.Group()
+  g.add(box(6, 0.15, 2.1, mat('#8f897c'), 0, 0, 0))
+  g.add(box(6, 2.3, 0.15, mat('#2b3138'), 0, 0, 1))
+  for (const sx of [-1, 1]) g.add(box(0.12, 2.3, 2.1, mat('#e8e4da'), sx * 2.95, 0, 0))
+  const roof = box(6.4, 0.16, 2.5, mat(seat), 0, 2.3, -0.15); roof.rotation.x = 0.1; g.add(roof)
+  g.add(box(5.6, 0.45, 0.6, mat(trim), 0, 0.15, 0.55))
+  // the replacements, sat down in their tracksuits
+  const kit = [seat, '#1f2a36', seat, trim]
+  for (let i = 0; i < 4; i++) if (rnd() < 0.85) g.add(box(0.5, 0.85, 0.45, mat(kit[i]), -2.1 + i * 1.4, 0.6, 0.4))
+  return g
+}
+
+/** the changing rooms at a village club: a portacabin on blocks. Built facing -z. */
+function portacabin(): THREE.Group {
+  const g = new THREE.Group()
+  g.add(box(10, 0.4, 3.2, mat('#6d675e'), 0, 0, 0))
+  g.add(box(10, 2.6, 3.2, mat('#c9c4ae'), 0, 0.4, 0))
+  g.add(box(10.3, 0.22, 3.5, roofOf('#8d9088'), 0, 3.0, 0))
+  for (const x of [-3.4, -1.2, 3.4]) g.add(pane(1.5, 0.8, x, 2.15, -1.62))
+  g.add(box(1, 2.0, 0.08, mat('#4a5560'), 1.4, 0.4, -1.62))
+  g.add(box(1.4, 0.4, 1, mat('#8f897c'), 1.4, 0, -2.1))
+  return g
+}
+
+/** the tea hut: a timber shed with a hatch, a striped awning and a queue. Built facing -z. */
+function teaHut(seat: string, rnd: () => number): THREE.Group {
+  const g = new THREE.Group()
+  g.add(box(3.6, 2.6, 2.8, mat('#9b6b48'), 0, 0, 0))
+  const r = gable(3.6, 2.8, 1.3, roofOf('#5e4034')); r.position.y = 2.6; g.add(r)
+  g.add(pane(2.2, 0.9, 0, 1.65, -1.42))
+  g.add(box(3.4, 0.12, 0.6, mat('#e8e4da'), 0, 1.05, -1.65))
+  for (let i = 0; i < 3; i++) {
+    const a = box(1.2, 0.08, 1.3, mat(i % 2 ? '#f4f1ea' : seat), -1.2 + i * 1.2, 2.35, -2.0); a.rotation.x = -0.35; g.add(a)
+  }
+  const spots: number[] = []
+  for (let i = 0; i < 2 + Math.floor(rnd() * 4); i++) spots.push((rnd() - 0.5) * 1.4, 0, -2.8 - i * 0.8)
+  const q = peopleAt(spots, coatsOf(seat), rnd); if (q) g.add(q)
+  return g
+}
+
+/** a village scoreboard: a green board on two legs, the numbers hung on hooks. Built facing -z. */
+function hookBoard(): THREE.Group {
+  const g = new THREE.Group()
+  for (const x of [-1.6, 1.6]) g.add(box(0.18, 3, 0.18, mat('#5b4634'), x, 0, 0))
+  g.add(box(4, 1.7, 0.14, mat('#244a33'), 0, 1.2, 0))
+  for (const x of [-1.2, -0.5, 0.5, 1.2]) g.add(box(0.5, 0.7, 0.04, mat('#f4f1ea'), x, 1.7, -0.09))
+  return g
+}
+
+/** the scoreboard hut on the bank, in the club colour */
+function scoreHut(seat: string): THREE.Group {
+  const hut = new THREE.Group()
+  hut.add(box(6, 3.2, 3, mat('#3b3f44'), 0, 0, 0), box(6.4, 0.4, 3.4, mat(seat), 0, 3.2, 0), box(5, 1.6, 0.1, mat('#1d2226'), 0, 1.2, -1.55))
+  for (const x of [-1.6, -0.6, 0.6, 1.6]) hut.add(box(0.6, 0.9, 0.04, mat('#f2c14e'), x, 1.55, -1.62))
+  return hut
+}
+
+/** advertising boards along the rail, in the club colours with a sponsor's mark. Built along x, the faces to -z. */
+function adBoards(len: number, seat: string, trim: string, rnd: () => number): THREE.Group {
+  const g = new THREE.Group()
+  const cols = [seat, '#f4f1ea', trim, '#1f2a36', seat, '#e0b43a']
+  const n = Math.floor(len / 5)
+  for (let i = 0; i < n; i++) {
+    const x = -len / 2 + 2.5 + i * 5, c = cols[i % cols.length]
+    g.add(box(4.9, 0.9, 0.12, mat(c), x, 0, 0))
+    const ink = c === '#f4f1ea' || c === '#e0b43a' ? '#1f2a36' : '#f4f1ea'
+    g.add(box(1.4 + rnd() * 1.6, 0.34, 0.04, mat(ink), x + (rnd() - 0.5), 0.28, -0.08))
+  }
+  return g
+}
+
+/** what the big screen shows: the two sides' colours and the score */
+function screenTexture(seat: string, trim: string): THREE.CanvasTexture {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128
+  const g = c.getContext('2d')!
+  g.fillStyle = '#0b1320'; g.fillRect(0, 0, 256, 128)
+  g.fillStyle = seat; g.fillRect(10, 18, 70, 56)
+  g.fillStyle = trim; g.fillRect(176, 18, 70, 56)
+  g.fillStyle = '#f4f1ea'; g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.fillText('0 - 0', 128, 64)
+  g.fillStyle = '#9fb3c8'; g.fillRect(30, 92, 196, 8); g.fillRect(60, 106, 136, 6)
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace
+  return t
+}
+
+/** a big screen on legs (legs 0: hung from a roof). Its face looks down the -z axis, tilted up to the camera. */
+function bigScreen(w: number, h: number, legs: number, tex: THREE.Texture): THREE.Group {
+  const g = new THREE.Group(), panel = new THREE.Group()
+  const frame = mat('#23272c')
+  panel.add(box(w + 0.8, h + 0.8, 0.7, frame, 0, -h / 2 - 0.4, 0))
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex }))
+  face.rotation.y = Math.PI; face.position.set(0, 0, -0.36); panel.add(face)
+  panel.position.y = legs + h / 2 + 0.4; panel.rotation.x = 0.28
+  g.add(panel)
+  if (legs > 0) for (const x of [-w / 3, w / 3]) g.add(box(0.6, legs + 0.5, 0.6, frame, x, 0, 0.6))
+  return g
+}
+
+/** people stood along a line, on the side (ox, oz) away from the pitch: `deep` rows,
+ *  in clumps with gaps when it is a village crowd. Feet positions go into spots. */
+function railPeople(spots: number[], x1: number, z1: number, x2: number, z2: number, ox: number, oz: number,
+  deep: number, density: number, rnd: () => number, clumpy = false) {
+  const len = Math.hypot(x2 - x1, z2 - z1), n = Math.floor(len / 0.8)
+  const phase = rnd() * 10, freq = 0.18 + rnd() * 0.12
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n
+    const clump = clumpy ? Math.max(0, Math.sin(i * 0.8 * freq + phase)) ** 2 * 1.7 : 1
+    for (let r = 0; r < deep; r++) {
+      if (rnd() > density * clump * (1 - r * 0.22)) continue
+      const off = 0.8 + r * 0.7 + (rnd() - 0.5) * 0.25
+      spots.push(x1 + (x2 - x1) * t + (rnd() - 0.5) * 0.3 + ox * off, 0, z1 + (z2 - z1) * t + (rnd() - 0.5) * 0.3 + oz * off)
+    }
+  }
+}
+
+/** a flat strip of ground (concrete, tarmac, paving) */
+function flat(w: number, d: number, colour: string, x: number, z: number, y = 0.004): THREE.Mesh {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat(colour))
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true
+  return m
+}
+
+// ---------------------------------------------------------------------------
+// A BIG STAND, SWEPT (see tiers.ts): one side of a stadium, or the whole bowl
+
+interface Swept {
+  path: PathPt[]; closed: boolean
+  spec: (i: number) => TierSpec
+  /** how much of the stand's depth the roof covers at each point, 0..1 */
+  roof: (i: number) => number
+  seat: string; trim: string; fill: number; rnd: () => number
+  roofColour: string
+  /** how many lamps on the roof edge carry real beams */
+  beams: number
+  fins?: string; spacing?: number; upperSeat?: string
+}
+interface SweptOut { group: THREE.Group; edge: { x: number; z: number; nx: number; nz: number; y: number; w: number }[] }
+
+function sweptStand(o: Swept): SweptOut {
+  const group = new THREE.Group()
+  const profs = o.path.map((_, i) => profileOf(o.spec(i)))
+  const kinds = profs[0].kinds
+  // which strips belong to the upper tier, so it can take its own colour
+  const upperFrom = 2 + 2 * o.spec(0).lowerMax + 1
+  const col: Record<number, string> = { [K.Wall]: '#cfc8bb', [K.Riser]: '#a39b8e', [K.Seat]: o.seat, [K.Fascia]: o.trim, [K.Back]: '#bdb6aa' }
+  const bodyM = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })
+  const body = new THREE.Mesh(sweep(o.path, i => profs[i].pts, j => kinds[j] + (j >= upperFrom && kinds[j] === K.Seat ? 10 : 0),
+    k => k === 12 ? (o.upperSeat ?? o.seat) : col[k], o.closed), bodyM)
+  body.castShadow = true; body.receiveShadow = true; group.add(body)
+  if (!o.closed) for (const i of [0, o.path.length - 1]) {
+    const cap = new THREE.Mesh(endCap(o.path[i], profs[i].pts, '#b9b2a6'), bodyM); cap.castShadow = true; group.add(cap)
+  }
+  // the boxes: a band of lit glass between the tiers
+  const glass = new THREE.Mesh(sweep(o.path, i => {
+    const [d, y0, y1] = profs[i].boxes
+    return y1 - y0 > 1.6 ? [[d - 0.06, y0 + 0.7], [d - 0.06, y1 - 0.6]] : [[d, y0], [d, y0]]
+  }, () => 0, () => '#ffffff', o.closed), GLASS)
+  glass.userData.window = true; group.add(glass)
+
+  // the roof: a slab from the back wall out over the rows, its edge lifted a little
+  const W = o.path.map((_, i) => o.roof(i) * (profs[i].top[0] + 1.2))
+  const roofPts = (i: number): [number, number][] => {
+    const [dT, yT] = profs[i].top, w = W[i]
+    if (w < 0.3) return [[dT, yT], [dT, yT], [dT, yT], [dT, yT]]
+    return [[dT, yT - 0.2], [dT - w, yT - 0.2 + w * 0.06], [dT - w, yT + 0.7 + w * 0.06], [dT, yT + 0.9]]
+  }
+  const roof = new THREE.Mesh(sweep(o.path, roofPts, () => 0, () => '#ffffff', o.closed, true), roofOf(o.roofColour))
+  roof.castShadow = true; roof.receiveShadow = true; group.add(roof)
+  const edgeTop = (i: number, back: number) => { const r = roofPts(i); return r[2][1] + (r[3][1] - r[2][1]) * (back / Math.max(0.01, W[i])) }
+  // the roof-edge floodlights: a line of lamps along the top of the roof's front edge
+  const strip = new THREE.Mesh(sweep(o.path, i => {
+    const [dT] = profs[i].top, w = W[i]
+    if (w < 4) return [[dT, profs[i].top[1]], [dT, profs[i].top[1]]]
+    return [[dT - w + 0.5, edgeTop(i, 0.5) + 0.12], [dT - w + 2.6, edgeTop(i, 2.6) + 0.12]]
+  }, () => 0, () => '#ffffff', o.closed), LAMP)
+  group.add(strip)
+
+  const edge: SweptOut['edge'] = []
+  const steel = mat('#5d6369'), finM = o.fins ? mat(o.fins) : null
+  o.path.forEach((p, i) => {
+    const [dT, yT] = profs[i].top, w = W[i], ry = Math.atan2(p.nx, p.nz)
+    edge.push({ x: p.x + p.nx * (dT - w), z: p.z + p.nz * (dT - w), nx: p.nx, nz: p.nz, y: edgeTop(i, 0), w })
+    // the roof's trusses, so a big roof reads as built steel from above
+    if (w > 4 && i % 2 === 0) {
+      const rise = edgeTop(i, 0) - edgeTop(i, w)
+      const t = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.9, Math.hypot(w, rise)), steel)
+      t.position.set(p.x + p.nx * (dT - w / 2), (edgeTop(i, 0) + edgeTop(i, w)) / 2 + 0.4, p.z + p.nz * (dT - w / 2))
+      t.rotation.set(Math.atan2(rise, w), ry, 0, 'YXZ'); t.castShadow = true; group.add(t)
+    }
+    // the outside of the stand: tall fins, so the back wall is a facade
+    if (finM && i % 2 === 1) {
+      const f = new THREE.Mesh(new THREE.BoxGeometry(0.7, yT, 0.8), finM)
+      f.position.set(p.x + p.nx * (dT + 0.4), yT / 2, p.z + p.nz * (dT + 0.4)); f.rotation.y = ry; f.castShadow = true; group.add(f)
+    }
+  })
+  // the few lamps that carry real beams, spread along the lit edge
+  const lit = edge.map((e, i) => ({ e, i })).filter(x => x.e.w > 4)
+  for (let k = 0; k < Math.min(o.beams, lit.length); k++) {
+    const { e } = lit[Math.floor((k + 0.5) * lit.length / o.beams)]
+    const l = new THREE.Mesh(new THREE.PlaneGeometry(2, 1), LAMP)
+    l.position.set(e.x - e.nx * 0.2, e.y + 0.4, e.z - e.nz * 0.2); l.rotation.y = Math.atan2(e.nx, e.nz); l.userData.lamp = true
+    group.add(l)
+  }
+  const people = sweptCrowd(o.path, i => profs[i], o.closed, o.fill, coatsOf(o.seat), o.rnd, o.spacing ?? 0.8)
+  if (people) group.add(people)
+  return { group, edge }
+}
+
+const seats = (lower: number, extra: Partial<TierSpec> = {}): TierSpec => ({
+  front: 1.3, lower, lowerMax: Math.ceil(lower), riserL: 0.45, treadL: 0.85,
+  boxes: 0, upper: 0, upperMax: 0, riserU: 0.6, treadU: 0.85, back: 1.2, ...extra,
+})
+const smooth = (t: number) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x) }
+
 /** the whole ground for one club. The pitch's centre is the origin. */
 export function buildGround(spec: GroundSpec): Ground {
   const rnd = rngOf(spec.seed)
-  FOLIAGE = []; ROOFS = []           // this ground's own
+  // this ground's own materials
+  FOLIAGE = []; ROOFS = []; MATS = new Map()
+  LAMP = new THREE.MeshBasicMaterial({ color: '#fff6d8', side: THREE.DoubleSide })
+  GLASS = new THREE.MeshLambertMaterial({ color: '#3a4652', emissive: '#ffcf7a', emissiveIntensity: 0.3, side: THREE.DoubleSide })
   const root = new THREE.Group()
   const halfL = FIELD_L / 2 + IN_GOAL, halfW = FIELD_W / 2
 
   // the land the ground sits on: worn grass, then rougher ground beyond the fence
-  const land = new THREE.Mesh(new THREE.PlaneGeometry(420, 420, 1, 1), mat('#a39a55'))
+  const land = new THREE.Mesh(new THREE.PlaneGeometry(420, 420, 1, 1), new THREE.MeshLambertMaterial({ color: '#a39a55', flatShading: true }))
   land.rotation.x = -Math.PI / 2; land.position.y = -0.02; land.receiveShadow = true
   root.add(land)
-  const apron = new THREE.Mesh(new THREE.PlaneGeometry((halfL + RUN_OFF) * 2, (halfW + RUN_OFF) * 2), mat('#6a8f3f'))
+  const apron = new THREE.Mesh(new THREE.PlaneGeometry((halfL + RUN_OFF) * 2, (halfW + RUN_OFF) * 2), new THREE.MeshLambertMaterial({ color: '#6a8f3f', flatShading: true }))
   apron.rotation.x = -Math.PI / 2; apron.position.y = -0.01; apron.receiveShadow = true
   root.add(apron)
 
@@ -474,136 +724,294 @@ export function buildGround(spec: GroundSpec): Ground {
   const fm = mat('#e9e5da')
   root.add(fence(-fx, -fz, fx, -fz, fm), fence(-fx, fz, fx, fz, fm), fence(-fx, -fz, -fx, fz, fm), fence(fx, -fz, fx, fz, fm))
 
-  // HOW BIG THE GROUND IS (owner, 5 Dec: "from super basic all the way up"):
-  // five steps, by capacity. A club field is a rail, people stood on the grass,
-  // a tin-roofed stand and the clubhouse; a community ground adds a covered
-  // stand and a terrace; a club stadium terraces behind the posts; a stadium
-  // has covered stands on all four sides; a big stadium is a bowl lit from its
-  // roofs, in the middle of a town. The near touchline's stand is always low
-  // and open, so it never hides the near touchline from the camera.
-  const cap = spec.capacity
-  const tier = tierOf(cap)
+  // SIX LEVELS (owner, 5 Dec). Each is a real step up:
+  //  1 local club: a rope and rail, two dugouts, the clubhouse, a portacabin,
+  //    a tea hut, people along the rail and cars on the grass. No stands.
+  //  2 small club: a little covered stand, a hard path round the rail, short floodlights.
+  //  3 semi-pro: a proper main stand, a low terrace opposite, ad boards, four masts.
+  //  4 club stadium: stands both sides (the near one open), terraces behind the posts, a big screen.
+  //  5 large stadium: four stands, the far two roofed and lit from the roof, boxes in the main stand.
+  //  6 international: a double-tier bowl under a huge roof open over the pitch, a ring of
+  //    boxes, roof-edge lights, masts, two screens, a plaza and the city round it.
+  // The camera sits high off the +x end and the -z touchline, so whatever is there
+  // stays low and open (no roofs) and never hides the near touchline or in-goal.
+  const L = levelOf(spec)
   const fill = spec.fill ?? 0
   const S = spec.seat, T = spec.trim
+  const spots: number[] = []                    // everyone stood on the ground, one instanced mesh at the end
+  let push = 0                                  // how far the far side's buildings reach back
+  let screenTex: THREE.Texture | null = null
+  const screen = () => (screenTex ??= screenTexture(S, T))
+  const add = (o: THREE.Object3D, x: number, z: number, ry = 0, s = 1) => { o.position.set(x, 0, z); o.rotation.y = ry; o.scale.setScalar(s); root.add(o); return o }
+  const masts = (h: number, at: [number, number][]) => {
+    for (const [x, z] of at) { const f = floodlight(h); f.position.set(x, 0, z); f.lookAt(0, 0, 0); f.rotation.x = 0; f.rotation.z = 0; root.add(f) }
+  }
+  const boards = () => {
+    add(adBoards(halfL * 2 - 6, S, T, rnd), 0, fz - 0.6)
+    add(adBoards(halfL * 2 - 6, S, T, rnd), 0, -fz + 0.6, Math.PI)
+    add(adBoards(FIELD_W - 4, S, T, rnd), -fx + 0.6, 0, Math.PI / 2)
+    add(adBoards(FIELD_W - 4, S, T, rnd), fx - 0.6, 0, -Math.PI / 2)
+  }
+  const path = (w: number, colour = '#b5ada0') => {
+    root.add(flat((fx + w) * 2, w, colour, 0, fz + w / 2), flat((fx + w) * 2, w, colour, 0, -fz - w / 2),
+      flat(w, fz * 2, colour, -fx - w / 2, 0), flat(w, fz * 2, colour, fx + w / 2, 0))
+  }
+  const dugouts = (z: number, gap: number) => { add(dugout(S, T, rnd), -gap, z); add(dugout(S, T, rnd), gap, z) }
 
-  // far side (z positive, away from the camera)
-  const farRows = [0, 4, 8, 12, 16, 22][tier]
-  const farLen = [0, 26, 44, 54, 92, 132][tier]
-  const far = tier === 1 ? smallStand(farLen, S, T, fill, rnd) : coveredStand(farLen, farRows, S, T, fill, rnd, tier === 5)
-  far.position.set(tier >= 4 ? 0 : tier === 1 ? 8 : 24, 0, fz + 1.5); root.add(far)
-  const farDepth = farRows * 0.9 + 3
-  if (tier === 1) { const sc = standing(70, fill, S, rnd); sc.position.set(-10, 0, fz + 0.6); root.add(sc) }
-
-  // near side (camera side)
-  if (tier === 1) {
-    const sc = standing(90, fill, S, rnd); sc.rotation.y = Math.PI; sc.position.set(0, 0, -fz - 0.6); root.add(sc)
-  } else {
-    const rows = [0, 0, 5, 7, 9, 11][tier], len = [0, 0, 60, 82, 100, 124][tier]
-    const near = terrace(len, rows, S, fill * 0.9, rnd)
-    near.rotation.y = Math.PI; near.position.set(0, 0, -fz - 1.5); root.add(near)
-  }
-
-  // behind the posts
-  if (tier === 3) for (const side of [-1, 1]) {
-    const t = terrace(FIELD_W * 0.7, 7, S, fill * 0.8, rnd)
-    t.rotation.y = side < 0 ? -Math.PI / 2 : Math.PI / 2   // steps rise away from the pitch, facing it
-    t.position.set(side * (fx + 1.5), 0, 0); root.add(t)
-  }
-  if (tier >= 4) for (const side of [-1, 1]) {
-    const rows = tier === 5 ? 18 : 10
-    // the end nearer the camera is open (no roof), so it never covers the in-goal
-    const t = side === NEAR_END
-      ? terrace(tier === 5 ? FIELD_W + 14 : FIELD_W * 0.9, tier === 5 ? 12 : 8, S, fill * 0.9, rnd)
-      : coveredStand(tier === 5 ? FIELD_W + 14 : FIELD_W * 0.9, rows, S, T, fill * 0.9, rnd, tier === 5)
-    t.rotation.y = side < 0 ? -Math.PI / 2 : Math.PI / 2
-    t.position.set(side * (fx + 1.5), 0, tier === 5 ? 3 : 0); root.add(t)
-  }
-  // the clubhouse: by the far stand on a small ground, off behind it on a big one
-  if (tier <= 4) {
-    const ch = clubhouse(S)
-    ch.scale.setScalar(tier === 1 ? 1.2 : 1.5)
-    ch.position.set(tier === 4 ? -halfL - 34 : -44, 0, tier === 4 ? fz + 24 : fz + 15); root.add(ch)
-  }
-  // the scoreboard hut on the bank, in the club colour (a big ground's is on the roof)
-  if (tier <= 3) {
-    const hut = new THREE.Group()
-    hut.add(box(6, 3.2, 3, mat('#3b3f44'), 0, 0, 0), box(6.4, 0.4, 3.4, mat(S), 0, 3.2, 0), box(5, 1.6, 0.1, mat('#1d2226'), 0, 1.2, -1.55))
-    hut.position.set(-halfL + 4, 0, fz + 6); hut.rotation.y = Math.PI; root.add(hut)
-  }
-
-  // floodlights: short poles at a club field, masts at the corners, roof lights on a bowl
-  const lamps: THREE.Mesh[] = []
-  if (tier < 5) {
-    const h = [0, 13, 18, 22, 30][tier]
-    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-      const f = floodlight(h)
-      f.position.set(sx * (fx - 1.5), 0, sz * (fz - 1.5))
-      f.lookAt(0, 0, 0); f.rotation.x = 0; f.rotation.z = 0
-      root.add(f)
+  if (L === 1) {
+    // LOCAL CLUB: the rail, two dugouts, the clubhouse and what grows round it
+    dugouts(fz + 1.4, 9)
+    add(clubhouse(S), -24, fz + 17, 0, 1.2)
+    add(portacabin(), 3, fz + 12)
+    add(teaHut(S, rnd), 13, fz + 7)
+    add(hookBoard(), -halfL + 8, fz + 2.5)
+    masts(9, [[-30, fz + 1.5], [30, fz + 1.5]])           // two training lights on the far side
+    // a few hundred stood along the rail in twos and threes, more by the clubhouse
+    railPeople(spots, -halfL, fz, halfL, fz, 0, 1, 2, 0.25 + fill * 0.6, rnd, true)
+    railPeople(spots, -halfL, -fz, halfL, -fz, 0, -1, 2, 0.2 + fill * 0.5, rnd, true)
+    railPeople(spots, -fx, -halfW, -fx, halfW, -1, 0, 2, 0.15 + fill * 0.4, rnd, true)
+    // cars parked on the grass behind the far touchline, not quite in rows
+    const cars = 8 + Math.round(fill * 14)
+    for (let i = 0; i < cars; i++) {
+      const c = car(rnd)
+      c.position.set(24 + (i % 8) * 4.4 + (rnd() - 0.5), 0, fz + 9 + Math.floor(i / 8) * 7.5 + (rnd() - 0.5) * 1.5)
+      c.rotation.y = Math.PI / 2 + (rnd() - 0.5) * 0.35; root.add(c)
     }
+  } else if (L === 2) {
+    // SMALL CLUB: a little covered stand, a path round the rail, short floodlights
+    path(3)
+    add(coveredStand(30, 5, S, T, fill, rnd), 0, fz + 3.6)
+    dugouts(fz + 1.4, 21)
+    add(clubhouse(S), -42, fz + 16, 0, 1.3)
+    add(teaHut(S, rnd), 26, fz + 7)
+    add(scoreHut(S), -halfL + 2, fz + 6, Math.PI)
+    masts(13, [[-fx + 1.5, -fz + 1.5], [fx - 1.5, -fz + 1.5], [-fx + 1.5, fz - 1.5], [fx - 1.5, fz - 1.5]])
+    railPeople(spots, -halfL, -fz, halfL, -fz, 0, -1, 2, fill * 0.7, rnd)
+    railPeople(spots, -halfL, fz, -17, fz, 0, 1, 2, fill * 0.55, rnd)
+    railPeople(spots, 17, fz, halfL, fz, 0, 1, 2, fill * 0.55, rnd)
+    railPeople(spots, -fx, -halfW, -fx, halfW, -1, 0, 2, fill * 0.5, rnd)
+    railPeople(spots, fx, -halfW, fx, halfW, 1, 0, 1, fill * 0.4, rnd)
+  } else if (L === 3) {
+    // SEMI-PRO: a proper covered main stand, a low terrace opposite, ad boards, four masts
+    path(4)
+    add(coveredStand(64, 8, S, T, fill, rnd), 0, fz + 4)
+    dugouts(fz + 1.0, 8)
+    add(terrace(72, 5, S, fill * 0.9, rnd), 0, -fz - 4.5, Math.PI)
+    add(terrace(46, 4, S, fill * 0.8, rnd), -fx - 4.5, 0, -Math.PI / 2)
+    add(clubhouse(S), -halfL - 22, fz + 17, 0, 1.4)
+    add(scoreHut(S), 44, fz + 6, Math.PI)
+    boards()
+    masts(22, [[-fx - 2, -fz - 2], [fx + 2, -fz - 2], [-fx - 2, fz + 2], [fx + 2, fz + 2]])
+    railPeople(spots, fx, -halfW, fx, halfW, 1, 0, 3, fill * 0.8, rnd)
+    railPeople(spots, 33, fz, halfL, fz, 0, 1, 3, fill * 0.6, rnd)
+    railPeople(spots, -halfL, fz, -33, fz, 0, 1, 3, fill * 0.6, rnd)
+    push = 4
+  } else if (L === 4) {
+    // CLUB STADIUM: covered far stand, open seats on the near side, terraces at both ends
+    path(5, '#9d968b')
+    add(coveredStand(100, 14, S, T, fill, rnd), 0, fz + 4.5)
+    dugouts(fz + 1.0, 8)
+    add(coveredStand(100, 9, S, T, fill * 0.9, rnd, false, { roof: false }), 0, -fz - 4.5, Math.PI)
+    add(coveredStand(FIELD_W - 2, 10, S, T, fill * 0.9, rnd, false, { seats: false }), -fx - 4.5, 0, -Math.PI / 2)
+    add(terrace(FIELD_W - 2, 8, S, fill * 0.9, rnd), fx + 4.5, 0, Math.PI / 2)
+    boards()
+    masts(30, [[-fx - 8, -fz - 8], [fx + 8, -fz - 8], [-fx - 8, fz + 8], [fx + 8, fz + 8]])
+    faceCentre(add(bigScreen(12, 6, 5, screen()), -fx - 7, fz + 5))   // in the far corner, where the camera sees it
+    add(clubhouse(S), -halfL - 34, fz + 26, 0, 1.5)
+    push = 10
+  } else if (L === 5) {
+    // LARGE STADIUM: four stands, the far side two-tier with a row of boxes, the far two roofed and lit
+    path(6, '#9d968b')
+    const far = sweptStand({
+      path: straightPath(-60, fz + 4, 60, fz + 4, 0, 1, 30), closed: false,
+      spec: () => seats(12, { boxes: 3.6, upper: 11, upperMax: 11, back: 5.5 }), roof: () => 1,
+      seat: S, trim: T, fill, rnd, roofColour: '#9aa0a6', beams: 3, fins: '#d9d4ca',
+    })
+    root.add(far.group)
+    const farEnd = sweptStand({
+      path: straightPath(-fx - 4, fz - 2, -fx - 4, -fz + 2, -1, 0, 20), closed: false,
+      spec: () => seats(16, { back: 5 }), roof: () => 1,
+      seat: S, trim: T, fill: fill * 0.95, rnd, roofColour: '#9aa0a6', beams: 2, fins: '#d9d4ca',
+    })
+    root.add(farEnd.group)
+    root.add(sweptStand({
+      path: straightPath(60, -fz - 4, -60, -fz - 4, 0, -1, 30), closed: false, spec: () => seats(12), roof: () => 0,
+      seat: S, trim: T, fill: fill * 0.9, rnd, roofColour: '#9aa0a6', beams: 0,
+    }).group)
+    root.add(sweptStand({
+      path: straightPath(fx + 4, -fz + 2, fx + 4, fz - 2, 1, 0, 20), closed: false, spec: () => seats(9), roof: () => 0,
+      seat: S, trim: T, fill: fill * 0.9, rnd, roofColour: '#9aa0a6', beams: 0,
+    }).group)
+    dugouts(fz + 1.4, 8)
+    boards()
+    // screens in the two far corners, where the stands leave a gap
+    faceCentre(add(bigScreen(13, 6.5, 6, screen()), -fx - 8, fz + 8))
+    faceCentre(add(bigScreen(13, 6.5, 6, screen()), -fx - 8, -fz - 8))
+    // two masts in the open near corners light the side the roofs cannot
+    masts(32, [[fx + 9, -fz - 9], [fx + 9, fz + 9]])
+    push = 22
+  } else {
+    // INTERNATIONAL: one continuous double-tier bowl, the roof open over the pitch
+    const ring = ringPath(fx + 5, fz + 5, 14, 3)
+    // how much of each part the bowl has, by which way that part of it faces:
+    // the far side and far end full height and roofed; the near side the lower
+    // tier and a short upper tier, open; the near end a low single tier
+    const shape = ring.map(p => {
+      const farSide = smooth(p.nz), farEnd = smooth(-p.nx), nearSide = smooth(-p.nz), nearEnd = smooth(p.nx)
+      const up = Math.max(farSide, farEnd, 0.42 * nearSide * (1 - nearEnd))
+      // the roof covers the upper tier and the back of the lower one, so the boxes and both tiers still show
+      return { up, low: 1 - 0.4 * nearEnd, roof: 0.78 * Math.max(farSide, farEnd) }
+    })
+    const bowl = sweptStand({
+      path: ring, closed: true,
+      spec: i => {
+        const s = shape[i]
+        return {
+          front: 1.4, lower: 22 * s.low, lowerMax: 22, riserL: 0.46, treadL: 0.85,
+          boxes: 4.4 * Math.min(1, s.up * 4), upper: 20 * s.up, upperMax: 20, riserU: 0.62, treadU: 0.85,
+          back: 1.6 + 6.5 * s.roof,
+        }
+      },
+      roof: i => shape[i].roof, seat: S, trim: T, fill, rnd, roofColour: '#e2e4e6', beams: 8,
+      fins: '#eceae4', spacing: 0.95, upperSeat: T,
+    })
+    root.add(bowl.group)
+    // inside the bowl the grass runs right up to the front row
+    const surround = new THREE.Mesh(new THREE.PlaneGeometry((fx + 6) * 2, (fz + 6) * 2), apron.material)
+    surround.rotation.x = -Math.PI / 2; surround.position.y = -0.012; surround.receiveShadow = true; root.add(surround)
+    dugouts(fz + 1.6, 8)
+    boards()
+    // the masts that hold the roof: one at each roofed corner, cables down to the roof edge
+    const cables: number[] = []
+    const cornerEdge = (sx: number, sz: number) => bowl.edge.reduce((b, e) => (e.nx * sx + e.nz * sz > b.nx * sx + b.nz * sz ? e : b))
+    for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1]] as const) {
+      const c = cornerEdge(sx, sz)
+      const mx = c.x + c.nx * (c.w + 12), mz = c.z + c.nz * (c.w + 12), h = 78
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1.1, h, 6), mat('#eceae4'))
+      m.position.set(mx, h / 2, mz); m.castShadow = true; root.add(m)
+      for (const e of bowl.edge) if (e.w > 6 && Math.hypot(e.x - c.x, e.z - c.z) < 46 && rnd() < 0.5) cables.push(mx, h - 2, mz, e.x, e.y + 0.5, e.z)
+      cables.push(mx, h - 2, mz, mx + c.nx * 30, 0, mz + c.nz * 30)
+    }
+    const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(cables, 3))
+    root.add(new THREE.LineSegments(cg, new THREE.LineBasicMaterial({ color: '#3a3f44', transparent: true, opacity: 0.75 })))
+    // two big screens hung from the roof edge either side of the far corner, where the camera sees them
+    for (const [px, pz] of [[-48, fz + 20], [-fx - 20, -22]]) {
+      const c = bowl.edge.reduce((b, e) => (Math.hypot(e.x - px, e.z - pz) < Math.hypot(b.x - px, b.z - pz) ? e : b))
+      const s = bigScreen(17, 7.5, 0, screen())
+      s.position.set(c.x - c.nx * 1.2, c.y - 9.5, c.z - c.nz * 1.2); faceCentre(s); root.add(s)
+    }
+    push = 44
   }
+
+  // the clubhouse, the stands and the cars all stand on the ground; the crowd stood on the grass
+  const stood = peopleAt(spots, coatsOf(S), rnd)
+  if (stood) root.add(stood)
+
+  // floodlight lamps, wherever they ended up
+  const lamps: THREE.Mesh[] = []
   root.traverse(o => { if ((o as THREE.Mesh).userData?.lamp) lamps.push(o as THREE.Mesh) })
 
-  // everything beyond the far stand moves back as the stand grows
-  const push = Math.max(0, farDepth - 8)
-  // THE PLACE AROUND IT: fields, a lane and a few houses for a club; streets of
-  // buildings round a big stadium
-  if (tier <= 3) {
+  // THE PLACE AROUND IT: fields, a lane and a few houses for a club; a town round a
+  // stadium; a plaza and the city round the national stadium
+  if (L <= 3) {
     for (let i = 0; i < 46; i++) {
       const a = rnd() * Math.PI * 2
       const rx = halfL + 24 + rnd() * 40, rz = halfW + 24 + push + rnd() * 30
       root.add(tree(rnd, Math.cos(a) * rx, Math.sin(a) * rz, 0.9 + rnd() * 0.7))
     }
-    for (let i = -3; i <= 3; i++) root.add(telegraphPole(i * 24, fz + 28 + push))
+    for (let i = -3; i <= 3; i++) root.add(telegraphPole(i * 24, fz + 30 + push))
     const wire = new THREE.LineBasicMaterial({ color: '#2a2622', transparent: true, opacity: 0.7 })
     for (const dz of [-0.9, 0.9]) for (let i = -3; i < 3; i++) {
       const pts: THREE.Vector3[] = []
-      for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push(new THREE.Vector3(i * 24 + t * 24, 9.2 - Math.sin(Math.PI * t) * 0.9, fz + 28 + push + dz)) }
+      for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push(new THREE.Vector3(i * 24 + t * 24, 9.2 - Math.sin(Math.PI * t) * 0.9, fz + 30 + push + dz)) }
       root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wire))
     }
   }
-  const lane = new THREE.Mesh(new THREE.PlaneGeometry(360, tier >= 4 ? 12 : 7), mat(tier >= 4 ? '#5d5f61' : '#7d776b'))
-  lane.rotation.x = -Math.PI / 2; lane.position.set(0, 0.01, fz + 32 + push); lane.receiveShadow = true; root.add(lane)
-  const park = new THREE.Mesh(new THREE.PlaneGeometry(tier >= 4 ? 70 : 34, 20), mat(tier === 1 ? '#7f8f4a' : '#8f897c'))
-  park.rotation.x = -Math.PI / 2; park.position.set(tier >= 4 ? -halfL - 40 : -14, 0.01, fz + 16 + push); park.receiveShadow = true; root.add(park)
-  const cars = Math.min(tier >= 4 ? 60 : 26, 6 + Math.round(cap / 900))
-  for (let i = 0; i < cars; i++) {
-    const c = car(rnd)
-    const per = tier >= 4 ? 16 : 8
-    c.position.set((tier >= 4 ? -halfL - 72 : -28) + (i % per) * 4, 0, fz + 10 + push + Math.floor(i / per) * 7)
-    c.rotation.y = Math.PI / 2 + (rnd() - 0.5) * 0.1
-    root.add(c)
+  if (L <= 5) {
+    root.add(flat(360, L >= 4 ? 12 : 7, L >= 4 ? '#5d5f61' : '#7d776b', 0, fz + 34 + push, 0.01))
   }
-  if (tier <= 3) {
-    for (const [x, z, len, rot] of [[0, -fz - 36, 300, 0], [0, fz + 30 + push, 300, 0], [-halfL - 30, 0, 200, Math.PI / 2], [halfL + 30, 0, 200, Math.PI / 2]] as const) {
+  if (L >= 2 && L <= 3) {
+    // the car park off the far corner
+    root.add(flat(40, 18, '#8f897c', 48, fz + 20 + push, 0.01))
+    const cars = Math.min(24, 6 + Math.round(spec.capacity / 600))
+    for (let i = 0; i < cars; i++) {
+      const c = car(rnd)
+      c.position.set(31 + (i % 8) * 4.4, 0, fz + 14 + push + Math.floor(i / 8) * 6.5)
+      c.rotation.y = Math.PI / 2 + (rnd() - 0.5) * 0.1; root.add(c)
+    }
+  }
+  if (L === 4 || L === 5) {
+    root.add(flat(70, 20, '#8f897c', -halfL - 40, fz + 16 + push, 0.01))
+    for (let i = 0; i < 48; i++) {
+      const c = car(rnd)
+      c.position.set(-halfL - 72 + (i % 16) * 4, 0, fz + 10 + push + Math.floor(i / 16) * 7)
+      c.rotation.y = Math.PI / 2 + (rnd() - 0.5) * 0.1; root.add(c)
+    }
+  }
+  if (L <= 3) {
+    for (const [x, z, len, rot] of [[0, -fz - 36, 300, 0], [0, fz + 32 + push, 300, 0], [-halfL - 30, 0, 200, Math.PI / 2], [halfL + 30, 0, 200, Math.PI / 2]] as const) {
       const h = hedge(len, rnd); h.position.set(x, 0, z); h.rotation.y = rot; root.add(h)
     }
     for (let i = 0; i < 7; i++) {
       const h = house(rnd)
-      h.position.set(-110 + i * 30 + rnd() * 8, 0, fz + 46 + push + rnd() * 10)
+      h.position.set(-110 + i * 30 + rnd() * 8, 0, fz + 48 + push + rnd() * 10)
       h.rotation.y = (rnd() - 0.5) * 0.2
       root.add(h)
     }
     for (let i = 0; i < 18; i++) {
       const side = i % 2 ? 1 : -1
-      const z = side * (fz + 16 + rnd() * 8) + (side > 0 ? push : 0)
+      const z = side * (fz + 18 + rnd() * 8) + (side > 0 ? push : 0)
       root.add(tree(rnd, -halfL - 14 + rnd() * (halfL * 2 + 28), z, 0.8 + rnd() * 0.5))
     }
-  } else {
-    // the town: blocks along the streets behind the stands, a few street trees
-    for (let i = 0; i < (tier === 5 ? 22 : 12); i++) {
-      const b = block(rnd)
-      b.position.set(-150 + i * (300 / (tier === 5 ? 22 : 12)) + rnd() * 6, 0, fz + 52 + push + rnd() * 18)
+  } else if (L <= 5) {
+    // the town: houses on the edge of it for a club stadium, blocks round a big one
+    const n = L === 5 ? 20 : 10
+    for (let i = 0; i < n; i++) {
+      const b = L === 4 && i % 2 ? house(rnd) : block(rnd)
+      b.position.set(-150 + i * (300 / n) + rnd() * 6, 0, fz + 52 + push + rnd() * 18)
       root.add(b)
     }
-    for (const side of [-1, 1]) for (let i = 0; i < (tier === 5 ? 6 : 3); i++) {
+    for (const side of [-1, 1]) for (let i = 0; i < (L === 5 ? 5 : 3); i++) {
       const b = block(rnd)
-      b.position.set(side * (halfL + 50 + rnd() * 30), 0, -40 + i * 26)
+      b.position.set(side * (halfL + 52 + push * 0.6 + rnd() * 30), 0, -40 + i * 26)
       b.rotation.y = side * Math.PI / 2
       root.add(b)
     }
-    for (let i = 0; i < 16; i++) root.add(tree(rnd, -140 + i * 18, fz + 40 + push, 0.7))
+    for (let i = 0; i < 16; i++) root.add(tree(rnd, -140 + i * 18, fz + 44 + push, 0.7))
+  } else {
+    // THE NATIONAL STADIUM'S SURROUNDINGS: a wide paved plaza all round, people
+    // making their way in, rows of trees, a ring road, then the city and a park
+    root.add(flat(270, 220, '#c4bba9', -6, 6, -0.015))   // under the apron, which stays the grass
+    root.add(flat(300, 10, '#5d5f61', -6, 122, 0.01), flat(10, 250, '#5d5f61', -148, 6, 0.01))
+    const crowdOut: number[] = []
+    for (let i = 0; i < 900; i++) {
+      // in streams towards the turnstiles, thicker near the bowl
+      const a = rnd() * Math.PI * 2, r = 1 + Math.pow(rnd(), 1.6) * 0.4
+      const x = Math.cos(a) * (fx + 46) * r, z = Math.sin(a) * (fz + 44) * r
+      if (x > fx + 40 || z < -fz - 40) continue   // the camera's side stays quiet
+      crowdOut.push(x + (rnd() - 0.5) * 3, 0, z + (rnd() - 0.5) * 3)
+    }
+    const plaza = peopleAt(crowdOut, coatsOf(S), rnd)
+    if (plaza) root.add(plaza)
+    for (let i = 0; i < 22; i++) root.add(tree(rnd, -130 + i * 12, fz + 74, 0.75))
+    for (let i = 0; i < 12; i++) root.add(tree(rnd, -fx - 72, -60 + i * 12, 0.75))
+    // the city: blocks along the far side and behind the far end, taller ones further out
+    for (let i = 0; i < 18; i++) {
+      const b = block(rnd)
+      b.position.set(-170 + i * 19 + rnd() * 5, 0, fz + 100 + rnd() * 30)
+      b.scale.y = 1.2 + rnd() * 1.2; root.add(b)
+    }
+    for (let i = 0; i < 8; i++) {
+      const b = block(rnd)
+      b.position.set(-fx - 110 - rnd() * 20, 0, -70 + i * 22)
+      b.rotation.y = -Math.PI / 2; b.scale.y = 1.1 + rnd() * 1.2; root.add(b)
+    }
+    // a park on the near side, where the camera looks across it
+    for (let i = 0; i < 30; i++) root.add(tree(rnd, -40 + rnd() * 180, -fz - 70 - rnd() * 60, 0.9 + rnd() * 0.5))
   }
+
+  // one draw per material for everything that never moves
+  bake(root)
 
   const flags: THREE.Mesh[] = [], windows: THREE.Mesh[] = []
   root.traverse(o => {
