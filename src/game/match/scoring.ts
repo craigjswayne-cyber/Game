@@ -256,6 +256,8 @@ export function scoreTry(
     // swap after the draw, so the stream and the fingerprint are untouched.
     let conKey = CON_LINES[Math.floor(rng() * CON_LINES.length)]
     if (UNDER_POSTS.has(tryKey) && TOUCHLINE_CON.has(conKey)) conKey = 'comm.con4'
+    // and now and then it goes over off the upright (2.0), commentary dice only
+    if (ctx.detail && kicker && !UNDER_POSTS.has(tryKey) && ctx.crng() < 0.05) conKey = 'comm.conPostIn'
     pushLine(state, ctx, min + 1, 'CON', side, conKey,
       { player: kicker?.name ?? tIn('en', 'comm.theKicker') }, kicker?.id)
   } else {

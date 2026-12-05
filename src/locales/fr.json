@@ -7528,6 +7528,8 @@
     "penPost1": "La pénalité de {player} heurte le poteau et revient dans le jeu.",
     "penPost2": "Sur le montant ! {player} n'est pas passé loin.",
     "conPost": "La transformation de {player} effleure le poteau et reste à l'extérieur.",
+    "penPostIn": "{player} frappe... sur l'intérieur du poteau, et ça passe ! Trois points, et un grand soulagement.",
+    "conPostIn": "{player} touche le poteau, et le ballon passe. De la chance, mais ça compte.",
     "dropMiss6": "{player} tente le drop… sur le poteau !",
     "shotClock1": "Le chrono de tir est écoulé pour {player}. Mêlée pour {opp}, pas de tentative du tout.",
     "shotClock2": "Trop lent : les soixante secondes sont passées avant la frappe de {player}, et l'occasion s'envole.",

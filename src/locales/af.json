@@ -7384,6 +7384,8 @@
   "penPost1": "{player} se strafskop tref die paal en bons terug in die spel.",
   "penPost2": "Van die regop paal af! {player} is duime weg.",
   "conPost": "{player} se doelskop skuur die paal en bly uit.",
+  "penPostIn": "{player} skop... teen die binnekant van die paal, en oor! Drie punte, en 'n sug van verligting.",
+  "conPostIn": "{player} tref die paal, en dit val oor. Gelukkig, maar dit tel almal.",
   "dropMiss6": "{player} probeer 'n skepskop, en dit tref die paal!",
   "shotClock1": "Die skoptydklok het vir {player} uitgeloop. Skrum vir {opp}, en glad geen skop nie.",
   "shotClock2": "Te stadig: die sestig sekondes is verby voordat {player} skop, en die kans is weg.",

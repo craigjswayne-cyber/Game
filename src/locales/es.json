@@ -7371,6 +7371,8 @@
   "penPost1": "El golpe de castigo de {player} da en el poste y vuelve al campo.",
   "penPost2": "¡Al palo! A {player} le faltan centímetros.",
   "conPost": "La transformación de {player} roza el poste y se va fuera.",
+  "penPostIn": "{player} golpea... ¡en el interior del poste y entra! Tres puntos y un suspiro de alivio.",
+  "conPostIn": "{player} da en el poste y el balón cae dentro. Con suerte, pero cuenta igual.",
   "dropMiss6": "{player} intenta el drop... ¡al poste!",
   "shotClock1": "Se le ha acabado el reloj de tiro a {player}. Melé para {opp}, no hay patada.",
   "shotClock2": "Demasiado lento: se agotan los sesenta segundos antes de que {player} patee, y la ocasión se esfuma.",

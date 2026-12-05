@@ -434,7 +434,8 @@ function toFrame(spec: ClipSpec, time: number): PitchFrame {
   const f = frameAt(spec, time)
   const homeAtt = spec.attackHome
   const carrierIdx = f.carrying.findIndex(c => c > 0.5)
-  const air = spec.kind === 'kick' ? kickFlight(spec, time) : null
+  const at = clips.find(c => c.spec === spec)?.at
+  const air = spec.kind === 'kick' ? kickFlight(spec, time, at != null ? (events[at] as { k?: string }).k : undefined) : null
   return {
     ball: air ? air.ball : f.ball, lift: air ? air.lift : f.lift, ref: f.ref,
     home: homeAtt ? f.att : f.def, away: homeAtt ? f.def : f.att,
@@ -449,16 +450,31 @@ function toFrame(spec: ClipSpec, time: number): PitchFrame {
  *  Same strike, same moment and same line as the clip; here the ball climbs,
  *  crosses the posts at about six metres, well over the bar, and comes down
  *  in the in-goal behind them. Only the picture changes, never the result. */
-function kickFlight(spec: ClipSpec, time: number): { ball: { x: number; y: number }; lift: number } | null {
+function kickFlight(spec: ClipSpec, time: number, k?: string): { ball: { x: number; y: number }; lift: number } | null {
   const STRIKE = 0.9, U = 1.2                   // the bake's strike time; carry on a fifth past the posts
   const from = spec.finish, to = frameAt(spec, 99).ball
   const dist = Math.hypot(to.x - from.x, to.y - from.y)
   if (dist < 1) return null
   const flight = Math.max(1.5, dist / 24)       // the bake's own flight time
   if (time < STRIKE) return null
+  const line = to.x > 50 ? 100 : 0, dir = to.x > 50 ? 1 : -1
+  // OFF THE POST (owner, 5 Dec): the line says the upright was hit; the ball
+  // flies at the nearer post, meets it four metres up, and either drops over
+  // into the in-goal or bounces back out into the field of play
+  const post = k && /Post/.test(k) ? (/PostIn/.test(k) ? 'in' : 'out') : null
+  if (post) {
+    const side = (from.y >= 35 ? 1 : -1), py = 35 + side * 2.8
+    const u = (time - STRIKE) / flight
+    if (u <= 1) {
+      const x = from.x + (line - from.x) * u, y = from.y + (py - from.y) * u
+      return { ball: { x, y }, lift: 4 * u + 14 * u * (1 - u) }   // climbs, then meets the post at 4.6 m
+    }
+    const v = Math.min(1, (u - 1) / 0.45)                           // after the clang
+    if (post === 'in') return { ball: { x: line + dir * 5 * v, y: py - side * 2.2 * v }, lift: Math.max(0, 4 * (1 - v) + 1.5 * v * (1 - v)) }
+    return { ball: { x: line - dir * 9 * v, y: py + side * 4 * v }, lift: Math.max(0, 4 * (1 - v * v)) }
+  }
   const u = Math.min(U, (time - STRIKE) / flight)
   let x = from.x + (to.x - from.x) * u, y = from.y + (to.y - from.y) * u
-  const line = to.x > 50 ? 100 : 0, dir = to.x > 50 ? 1 : -1
   x = dir > 0 ? Math.min(x, line + 7) : Math.max(x, line - 7)
   y = Math.max(1, Math.min(69, y))
   const lift = u >= U ? 0 : 26 * u * (U - u)  // 5.2 m (+0.6) over the line, 9.4 m at the top

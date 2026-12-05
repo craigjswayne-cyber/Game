@@ -7414,6 +7414,8 @@
   "penPost1": "Il piazzato di {player} colpisce il palo e torna in campo.",
   "penPost2": "Sul montante! {player} ci va a un soffio.",
   "conPost": "La trasformazione di {player} sfiora il palo e resta fuori.",
+  "penPostIn": "{player} calcia... colpisce l'interno del palo, ed è dentro! Tre punti e un sospiro di sollievo.",
+  "conPostIn": "{player} prende il palo, e il pallone passa. Fortunato, ma conta lo stesso.",
   "dropMiss6": "{player} tenta il drop, ed è sul palo!",
   "shotClock1": "Il tempo per calciare è scaduto per {player}. Mischia per {opp} e niente calcio.",
   "shotClock2": "Troppo tempo: i sessanta secondi finiscono prima che {player} calci, e l'occasione sfuma.",

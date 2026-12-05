@@ -7765,6 +7765,8 @@
   "penPost1": "{player}'s penalty hits the post and bounces back into play.",
   "penPost2": "Off the upright! {player} is inches away.",
   "conPost": "{player}'s conversion clips the post and stays out.",
+  "penPostIn": "{player} strikes it... off the inside of the post, and over! Three points, and a sigh of relief.",
+  "conPostIn": "{player} hits the upright, and it drops over. Lucky, but they all count.",
   "dropMiss6": "{player} drops for goal, and it's off the post!",
   "shotClock1": "The shot clock has run out on {player}. Scrum to {opp}, and no kick at all.",
   "shotClock2": "Too slow: the sixty seconds are up before {player} kicks, and the chance is gone.",

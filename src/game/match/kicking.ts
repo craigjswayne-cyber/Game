@@ -143,6 +143,9 @@ export function takePenaltyShot(state: GameState, ctx: LiveCtx, side: SideCtx, m
     let line = PEN_LINES[Math.floor(rng() * PEN_LINES.length)]
     if ((!kicker || kicker.a.goa < 12) && PEN_LONG[line]) line = PEN_LONG[line]
     if (ctx.weather !== 'Rain' && ctx.weather !== 'Snow' && PEN_WET[line]) line = PEN_WET[line]
+    // now and then it goes in off the post (2.0, owner: "sometimes it hits and
+    // goes over"): words and picture only, on the commentary dice
+    if (detail && kicker && ctx.crng() < 0.05) line = 'comm.penPostIn'
     pushLine(state, ctx, min, 'PEN', side, line,
       { player: kicker?.name ?? tIn('en', 'comm.theKicker') }, kicker?.id)
     // restart, as after any score - AFTER the line, so the line is stamped
