@@ -187,6 +187,16 @@ export interface LiveCtx {
   /** a hot afternoon (1.8.16): legs go sooner and the referee calls water
    *  breaks at the quarters. Set at kick-off from the conditions, no draw. */
   hot?: boolean
+  /** THE DAY AS IT CHANGES (2.0, elements.ts): the timeline for the eighty
+   *  minutes, the sky this tick, the mud the rain has made so far, what the
+   *  commentary has already said about it, and the tick play restarted after
+   *  a storm. Absent on a match begun by an older build: one sky all day. */
+  sky?: import('./elements').DayPlan
+  skyAt?: import('./elements').Sky
+  skyKey?: string
+  skySaid?: Record<string, number>
+  mud?: number
+  coldRestart?: number
 }
 
 /** The manager's four touchline dials, in LEVER_DIALS order: his club's

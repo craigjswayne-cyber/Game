@@ -28,6 +28,7 @@ import { FLAVOR, FLAVOR_DERBY, FLAVOR_FUN, FLAVOR_GRASSROOTS, FLAVOR_PACIFIC, FL
 import { type LiveCtx, binUntil, pushLine, styledKick } from './live'
 import { drainEnergy, sideEnergy } from './energy'
 import { takePenaltyShot, penWide } from './kicking'
+import { skyTick, windPush, skyInjury } from './sky'
 
 /** Base try chance per tick at ratio 1. Was a flat 0.115 for the whole match;
  *  the last-quarter surge in simTick spends the difference, so the season's
@@ -164,6 +165,9 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     const acc = (s.setAcc ??= { scrum: 0, lineout: 0, breakdown: 0, n: 0 })
     acc.scrum += s.units.scrum; acc.lineout += s.units.lineout; acc.breakdown += s.units.breakdown; acc.n += 1
   }
+  // THE SKY MOVES ON (2.0, sky.ts): rain, light, wind, mud and the rest,
+  // before anything this tick is rolled
+  skyTick(state, ctx, tick, min)
   // a sin-binned front-rower is back and the cover with him: the scrum is a
   // contest again, the levelling his card ordered taken back off both packs
   if (ctx.uncontested && ctx.uncontestedUndo && liveFrontRowCover(state, home) && liveFrontRowCover(state, away)) {
@@ -264,7 +268,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
   // the line up the pitch, as far as the other side's defence lets it
   const windy = ctx.weather === 'Wind'
   const styPush = (styleTerr(home.sty, away.sty, windy) - styleTerr(away.sty, home.sty, windy)) * STYLE_PULL
-  const push = kickEdge * 7 + (rng() - 0.5) * 86 + (planOf(home).terr - planOf(away).terr) * ZONE_PULL + styPush
+  const push = kickEdge * 7 + (rng() - 0.5) * 86 + (planOf(home).terr - planOf(away).terr) * ZONE_PULL + styPush + windPush(ctx)
   ctx.field = clamp(ctx.field * 0.965 + 50 * 0.035 + push, 4, 96)
   // AND READ AGAIN AFTER THE LINE HAS MOVED. The push above is what a side
   // does FROM where it was; the scoring roll below happens WHERE IT ENDED UP,
@@ -749,7 +753,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // moved the strongest club in France from 1.83rd to 2.0th: a big squad
     // shrugged off a crisis. A fifth more knocks makes depth a decision.
     // Same draw, a different threshold.)
-    if (rng() < 0.043 * injuryF(side.sty, opp.sty, ctx.surface ?? 'hybrid')) {
+    if (rng() < 0.043 * injuryF(side.sty, opp.sty, ctx.surface ?? 'hybrid') * skyInjury(ctx)) {
       const ids = [...side.onPitch]
       const ps = ids.map(id => state.players[id]).filter(p => p && !p.injury)
       if (ps.length) {

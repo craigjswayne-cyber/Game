@@ -7,6 +7,7 @@ import { specialistGaps, teamShort, teamUnits } from './selection'
 import { colour } from './commentary'
 import { type SideCtx, fieldLineup, personnelKey } from './side'
 import { applyModifiers } from './setup'
+import { applySky } from './sky'
 import type { LiveCtx } from './live'
 
 /** Rebuild a side's unit strengths from its current lineup, tactics and conditions. */
@@ -15,6 +16,7 @@ export function recomputeSideUnits(state: GameState, ctx: LiveCtx, side: SideCtx
   // one kick-off dealt, because it is keyed on (seed, fixture, player)
   side.units = teamUnits(state, fieldLineup(side), { fxId: ctx.fx.id, big: !!ctx.fx.stage || ctx.derby, chemToday: ctx.chemToday, talk: side.talkF })
   applyModifiers(state, side, ctx.weather)
+  applySky(state, ctx, side)
   if (ctx.derby) side.cardRisk *= 1.35
   side.unitsKey = personnelKey(side)
 }

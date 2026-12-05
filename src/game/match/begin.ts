@@ -21,6 +21,7 @@ import { lateWithdrawal } from './incidents'
 import { noteSpecialists, recomputeSideUnits } from './field'
 import { type SideCtx, type SideMods, layer, refPenPrice } from './side'
 import { mkSide, weatherUnits } from './setup'
+import { planDay } from './elements'
 import { type LiveCtx, pushLine, userDials } from './live'
 
 export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: boolean, userTeamId: string | null = state.userClubId): LiveCtx {
@@ -40,6 +41,12 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   const surface: Surface = surfaceOf(state, fx)
   fx.weather = weather
   fx.derby = derby
+  // THE DAY AS A TIMELINE (2.0, elements.ts): the forecast is how it starts
+  const hostC = state.clubs[fx.homeId]
+  const sky = planDay(state, fx, weather, {
+    capacity: fx.venue?.capacity ?? hostC?.capacity ?? 20000, surface,
+    pitchLevel: hostC?.facilities?.pitch ?? 3,
+  })
   let goalPenalty = 0
   const ref = refFor(fx.id)
   for (const side of [home, away]) {
@@ -318,6 +325,18 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
     // of 25,849 at Welford Road for one, paying £730k at the gate - a bigger
     // payday than most league Saturdays, for a game that does not count.
     if (fx.compId === 'fr') interest *= 0.38
+    // THE WEATHER AT THE GATE (2.0): rain, snow and a bitter evening keep the
+    // walk-up crowd at home, and a small club lives on its walk-up; a big
+    // club's seats are sold to season-ticket holders who come anyway. A warm
+    // dry day brings a few more. (The rain at kick-off, off the timeline.)
+    {
+      const s0 = sky.ticks[0]
+      const walkUp = hostClub.capacity < 8000 ? 1 : hostClub.capacity < 20000 ? 0.6 : 0.3
+      const wetGate = s0.snow ? 0.14 : s0.rain >= 0.55 ? 0.1 : s0.rain >= 0.2 ? 0.04 : 0
+      const coldGate = sky.frozen ? 0.04 : 0
+      const fair = !s0.snow && s0.rain < 0.05 && s0.wind < 0.5 && !sky.frozen ? 0.02 : 0
+      interest *= 1 - (wetGate + coldGate) * walkUp + fair
+    }
     // a live count, never a round sell-out figure twice
     const jitter = Math.floor(rng() * Math.max(60, hostClub.capacity * 0.012))
     // seats you can actually shift: the smaller of the ground and the catchment
@@ -410,6 +429,8 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   lateWithdrawal(state, ctx, home)
   lateWithdrawal(state, ctx, away)
   ctx.hot = hotDay(state, fx, weather)
+  ctx.sky = sky
+  ctx.mud = weather === 'Rain' || weather === 'Snow' ? 0.25 * (1 - sky.drains) : weather === 'Damp' ? 0.1 * (1 - sky.drains) : 0
   ctx.koDials = userDials(state, ctx)
 
   // THE ANALYST'S HOMEWORK (pillar 2): an analyst-archetype dugout facing the
