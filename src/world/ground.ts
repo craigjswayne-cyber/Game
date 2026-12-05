@@ -120,7 +120,8 @@ function pitchTexture(st: PitchState): THREE.CanvasTexture {
   const Y = (m: number) => m * PX
 
   // the grass and its mowing bands: a top pitch striped hard, a rough one barely
-  const base = art ? [96, 168, 72] : [Math.round(112 - q * 14), Math.round(158 + q * 8), Math.round(66 + q * 4)]
+  // a well-kept pitch is a deep, watered green; a poorer one drier and yellower
+  const base = art ? [78, 150, 64] : [Math.round(96 - q * 16), Math.round(146 + q * 6), Math.round(58 + q * 2)]
   const band = art ? 6 : 6 + q * 12
   for (let i = 0; i * 10 < L; i++) {
     const k = i % 2 ? -band / 2 : band / 2

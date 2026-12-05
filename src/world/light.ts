@@ -58,8 +58,9 @@ interface Preset {
 
 const PRESETS: Record<LightLook, Preset> = {
   sun: {
-    sky: '#ffc49a', ground: '#4a4060', skyI: 1.0, sun: '#ffc07a', sunI: 4.2, sunDir: [-55, 34, 150],
-    fog: '#f0955a', fogNear: 160, fogFar: 430, bg: ['#f39a55', '#b9553a'], lamps: 0.2, windows: 0.8, spots: 0, land: '#9a6440', apron: '#5a8238', pitch: '#ffffff',
+    // a spring evening: warm, but golden rather than red (owner, 5 Dec: "spring evening is too red")
+    sky: '#ffd4a8', ground: '#4c4a58', skyI: 1.05, sun: '#ffd29a', sunI: 4.0, sunDir: [-55, 34, 150],
+    fog: '#e9b27e', fogNear: 160, fogFar: 430, bg: ['#f4bd82', '#b98a5e'], lamps: 0.2, windows: 0.8, spots: 0, land: '#8f7a52', apron: '#5a8238', pitch: '#f4f8ee',
   },
   flood: {
     sky: '#3c4f75', ground: '#0d130e', skyI: 0.28, sun: '#cfe0ff', sunI: 0.35, sunDir: [20, 60, 40],
@@ -70,8 +71,8 @@ const PRESETS: Record<LightLook, Preset> = {
     fog: '#9aa5ab', fogNear: 90, fogFar: 330, bg: ['#a9b4ba', '#7f8b91'], lamps: 0.5, windows: 0.6, spots: 0, land: '#666b55', apron: '#4a6236', pitch: '#b7c2b4',
   },
   summer: {
-    sky: '#cfe6ff', ground: '#6a7a48', skyI: 1.25, sun: '#fff4dc', sunI: 3.4, sunDir: [-30, 95, 60],
-    fog: '#c9dcea', fogNear: 190, fogFar: 520, bg: ['#8cc2ef', '#d8e9f2'], lamps: 0, windows: 0.2, spots: 0, land: '#8faa55', apron: '#6c9a3e', pitch: '#f6ffe8',
+    sky: '#cfe6ff', ground: '#6a7a48', skyI: 1.1, sun: '#fff1d6', sunI: 2.9, sunDir: [-30, 95, 60],
+    fog: '#c9dcea', fogNear: 190, fogFar: 520, bg: ['#8cc2ef', '#d8e9f2'], lamps: 0, windows: 0.2, spots: 0, land: '#7f9a4c', apron: '#5f8a38', pitch: '#b6c8a6',   // a watered summer pitch: deep green, not lime
     leaves: 'summer',
   },
   autumn: {
@@ -81,12 +82,12 @@ const PRESETS: Record<LightLook, Preset> = {
   },
   frost: {
     sky: '#c4cfe6', ground: '#4a4a56', skyI: 1.0, sun: '#ffd6a8', sunI: 3.2, sunDir: [-60, 30, 140],
-    fog: '#9a8fa6', fogNear: 150, fogFar: 420, bg: ['#7d88b0', '#e8a585'], lamps: 1, windows: 1.3, spots: 1500, land: '#a8a4a4', apron: '#7e9278', pitch: '#e4efe6',
+    fog: '#9a8fa6', fogNear: 150, fogFar: 420, bg: ['#7d88b0', '#e8a585'], lamps: 1, windows: 1.3, spots: 1500, land: '#a8a4a4', apron: '#7e9278', pitch: '#c4d0bf',
     leaves: 'bare',
   },
   snow: {
     sky: '#dfe7f0', ground: '#8f99a6', skyI: 1.25, sun: '#f2f6ff', sunI: 1.1, sunDir: [-30, 70, 40],
-    fog: '#d3dbe4', fogNear: 110, fogFar: 340, bg: ['#c9d3de', '#eef2f6'], lamps: 0.8, windows: 1.1, spots: 1400, land: '#f1f4f8', apron: '#e9eef2', pitch: '#d7e6d3',
+    fog: '#d3dbe4', fogNear: 110, fogFar: 340, bg: ['#c9d3de', '#eef2f6'], lamps: 0.8, windows: 1.1, spots: 1400, land: '#f1f4f8', apron: '#e9eef2', pitch: '#b9c9b5',
     leaves: 'snow', snowRoofs: true,
   },
   golden: {
@@ -244,6 +245,8 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
       const wet = s && s.snow > 0 ? 0 : r
       const soak = (out: THREE.Color, k: 'land' | 'apron' | 'pitch') => blend(p[k], p[k], p[k], SOAKED[k], SOAKED[k], 0, 0, wet, out)
       soak(surfaces.land.color, 'land'); soak(surfaces.apron.color, 'apron'); soak(surfaces.pitch.color, 'pitch')
+      // under lights at night the grass is a deep green, not a lit-up lime (owner, 5 Dec)
+      if (n > 0) surfaces.pitch.color.lerp(tmpA.set('#93a68c'), n * 0.55)
       // the pitch's own glow eases off at night, so the floodlights do the work and the lines keep their edge
       surfaces.pitch.emissiveIntensity = pitchGlow * (1 - 0.5 * n + 0.12 * lit)
     }

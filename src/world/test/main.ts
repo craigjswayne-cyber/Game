@@ -173,7 +173,8 @@ const $ = <T extends HTMLElement>(s: string) => root.querySelector(s) as T
 $('.sky').style.background = backdropCss(LOOK)
 $('.match').classList.add(`look-${LOOK}`)
 $('.sb-day').textContent = q.get('look') ? `Preview: ${({ sun: 'Spring evening', summer: 'Summer', autumn: 'Autumn', frost: 'Winter dusk', snow: 'Snow', wet: 'Rain', flood: 'Night', golden: 'Golden' } as Record<string, string>)[LOOK] ?? LOOK}` : day.words
-if (!day.rain) $('.match').classList.add('no-rain')
+// a chosen Rain preview always rains; on the match's own day only a raining sky does
+if (!day.rain && !q.get('look')) $('.match').classList.add('no-rain')
 if (day.wind) $('.match').classList.add('windy')
 if (TIMELINE) $('.match').classList.add('timeline')
 if (LITE) $('.match').classList.add('lite')
@@ -284,7 +285,7 @@ function driveSky(min: number, dt: number, snap = false) {
     const rainEl = $('.rain'), snowEl = $('.snowfall')
     const wet = next.snow > 0 ? 0 : next.rain
     rainEl.style.display = wet > 0.08 ? 'block' : 'none'
-    rainEl.style.opacity = String(0.1 + 0.32 * wet)
+    rainEl.style.opacity = String(0.2 + 0.5 * wet)
     snowEl.style.display = next.snow > 0.05 ? 'block' : 'none'
     snowEl.style.opacity = String(0.35 + 0.55 * next.snow)
     // the warm haze and the sun shafts go with the sun
