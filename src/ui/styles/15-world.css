@@ -66,7 +66,7 @@
 
 /* Results: a fixed score axis. See WeekResults for why three cells beat one. */
 .rs-h, .rs-a {
-  width: 30px; padding: 0; font-weight: 800;
+  width: 30px; padding: 0; font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .rs-h { text-align: right; }
@@ -118,7 +118,7 @@
 .test-reads li + li { margin-top: 2px; }
 .cap-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .cap-chip { min-height: 44px; padding: 6px 10px; font-weight: 600; }
-.cap-chip.sel { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); font-weight: 800; }
+.cap-chip.sel { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); font-weight: 700; }
 
 .walkout {
   position: fixed; inset: 0; z-index: 90;
@@ -186,7 +186,7 @@
 /* the window as a campaign (1.9.14, NatCampaign.tsx) */
 .nc-steps { list-style: none; margin: 8px 0 4px; padding: 0; display: flex; gap: 4px; }
 .nc-steps li { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; hyphens: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.6875rem; text-align: center; color: var(--text-muted); line-height: 1.2; }
-.nc-steps .nc-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-strong); display: grid; place-items: center; font-size: 0.6875rem; font-weight: 800; }
+.nc-steps .nc-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-strong); display: grid; place-items: center; font-size: 0.6875rem; font-weight: 700; }
 .nc-steps li.done { color: var(--text-secondary); }
 .nc-steps li.done .nc-dot { background: var(--text-positive); border-color: var(--text-positive); color: var(--canvas); }
 .nc-steps li.now { color: var(--text-primary); font-weight: 700; }

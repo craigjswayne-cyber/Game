@@ -199,7 +199,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
 }
 /* the chosen exit strategy and penalty instruction have to look chosen */
 .preset-chip.on {
-  background: var(--pick); color: var(--pick-ink); font-weight: 800;
+  background: var(--pick); color: var(--pick-ink); font-weight: 700;
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pick) 60%, var(--text-primary));
 }
 @media (orientation: landscape) and (min-width: 700px) {

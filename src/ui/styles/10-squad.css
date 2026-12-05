@@ -44,7 +44,7 @@
   padding: 0 14px 6px;
 }
 .fm-col-head {
-  font-family: var(--cond); font-size: 0.6875rem; font-weight: 800;
+  font-family: var(--cond); font-size: 0.6875rem; font-weight: 700;
   letter-spacing: 1px; text-transform: uppercase;
   color: var(--text-muted); padding: 4px 0 2px;
   border-bottom: 2px solid var(--border-strong);
@@ -68,7 +68,7 @@
 @media (max-width: 420px) { .fm-attr .fm-word { display: none; } }
 .fm-attr .fm-chip {
   min-width: 34px; text-align: center; padding: 1px 5px;
-  border-radius: 5px; font-family: var(--cond); font-size: 0.8125rem; font-weight: 800;
+  border-radius: 5px; font-family: var(--cond); font-size: 0.8125rem; font-weight: 700;
   color: var(--text-primary);
 }
 .fm-attr .fm-chip.hi { background: var(--primary); color: var(--on-primary); }
@@ -83,7 +83,7 @@
   display: flex; align-items: center; gap: 8px; padding: 3px 0;
 }
 .lead-row .lead-tag {
-  font-family: var(--cond); font-weight: 800; font-size: 0.8125rem;
+  font-family: var(--cond); font-weight: 700; font-size: 0.8125rem;
   min-width: 22px; text-align: center; color: var(--info);
 }
 /* a leadership job is a button that opens a sheet (owner: the native select
