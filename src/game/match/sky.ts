@@ -145,6 +145,12 @@ export function skyTick(state: GameState, ctx: LiveCtx, tick: number, min: numbe
   // LIGHTNING: the players are taken off; they rest, and they go cold
   if (sky.lightning) {
     say('comm.skyLightning')
+    // THE STORM THAT DOES NOT MOVE ON: play never restarts. The tick stops
+    // here (tick.ts) and the whistle is finalize.ts blowAbandoned's.
+    if (ctx.abandonable && plan.abandonTick === tick) {
+      ctx.abandoned = min
+      return
+    }
     for (const s of [ctx.home, ctx.away]) for (const id of s.onPitch) s.energy.set(id, Math.min(100, (s.energy.get(id) ?? 70) + 12))
     say('comm.skyResume')
     ctx.coldRestart = tick

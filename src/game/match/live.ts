@@ -198,6 +198,14 @@ export interface LiveCtx {
   mud?: number
   coldRestart?: number
   skyTickNow?: number
+  /** THE STORM THAT DOES NOT MOVE ON (2.0, postpone.ts). `abandonable`: this
+   *  fixture can be rearranged, so a storm may end it (any other match waits
+   *  the storm out). `abandoned`: the minute play stopped for good. `statsSnap`:
+   *  the season numbers of both squads at kick-off, kept only on a day the
+   *  storm will void, so a void match can hand back what it gave. */
+  abandonable?: boolean
+  abandoned?: number
+  statsSnap?: Map<number, import('../model').SeasonStats>
 }
 
 /** The manager's four touchline dials, in LEVER_DIALS order: his club's

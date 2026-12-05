@@ -718,6 +718,16 @@ export interface Fixture {
    *  place: set at creation by finalVenue(), it overrides the stadium line,
    *  the gate and home advantage */
   venue?: FinalVenue
+  /** CALLED OFF AND REARRANGED (2.0, postpone.ts): the week the fixture was
+   *  first meant to be played in. Set once, the first time it moves, so a game
+   *  called off twice still remembers its original Saturday. */
+  postponedFrom?: number
+  /** why it moved: a frozen pitch, a waterlogged one, or a storm that stopped
+   *  play for good before the hour (a void match, played again) */
+  postponedWhy?: 'frozen' | 'waterlogged' | 'lightning'
+  /** abandoned for lightning with the hour played: the score at that minute
+   *  is the result (RFU Regulation 13), and this is the minute */
+  abandonedAt?: number
 }
 
 /** A neutral showpiece ground for a final. */

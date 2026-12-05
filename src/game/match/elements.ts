@@ -74,11 +74,17 @@ export interface DayPlan {
   frozen: boolean
   /** how much the pitch drains: 1 artificial (no mud at all) .. 0 a bog */
   drains: number
+  /** the tick of a storm that does not move on, so play never restarts
+   *  (postpone.ts has the rule on what happens next); -1 on every other day */
+  abandonTick: number
   ticks: Sky[]
 }
 
-const hashOf = (state: GameState, fx: Pick<Fixture, 'id'>, salt: number) =>
-  mulberry32(((state.seed ^ Math.imul((fx.id | 0) + 7, salt) ^ Math.imul(state.season | 0, 0x2F3A9D1)) >>> 0) || 1)
+// a rearranged fixture (postpone.ts) is a new afternoon: its new week goes
+// into the hash, so a match voided by a storm does not meet the same storm
+const hashOf = (state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'postponedFrom'>, salt: number) =>
+  mulberry32(((state.seed ^ Math.imul((fx.id | 0) + 7 + (fx.postponedFrom != null ? Math.imul(fx.week | 0, 131) : 0), salt)
+    ^ Math.imul(state.season | 0, 0x2F3A9D1)) >>> 0) || 1)
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 
@@ -93,7 +99,7 @@ export function floodsOf(capacity: number): number {
  * which stays how the afternoon starts; `winter` 0 at the height of the
  * ground's summer to 1 in the depth of its winter.
  */
-export function planDay(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'homeId' | 'venue' | 'midweek' | 'compId'>,
+export function planDay(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'homeId' | 'venue' | 'midweek' | 'compId' | 'postponedFrom'>,
   weather: Weather, opts: { capacity: number; surface: 'grass' | 'hybrid' | 'artificial'; pitchLevel: number }): DayPlan {
   const home = state.clubs[fx.homeId]
   const v = fx.venue ? venueOf(fx.venue.city, undefined) : venueOf(home?.city, home?.country ?? fx.homeId)
@@ -155,6 +161,10 @@ export function planDay(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'hom
   // it but very rarely use it"): about one match in four hundred
   const stormDay = !snow && winter < 0.45 && rr() < 0.005
   let stormTick = stormDay ? 3 + Math.floor(rr() * 14) : -1
+  // about half the storms sit over the ground and do not move on: the match
+  // is abandoned (owner: lightning "super rare so include it but very rarely
+  // use it"). A hash of its own, so the rain's timeline is untouched.
+  const abandonTick = stormTick >= 0 && hashOf(state, fx, 0x1B873593)() < 0.5 ? stormTick : -1
 
   const ticks: Sky[] = []
   for (let t = 0; t < 20; t++) {
@@ -188,7 +198,7 @@ export function planDay(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'hom
     if (t === stormTick) { lightning = true; rain = Math.max(rain, 0.85); stormTick = -1 }
     ticks.push({ rain, snow, wind, fog, day, vis, sunLow, lightning, clock })
   }
-  return { ko, sunset, windDir, windAlong, sunEnd, floods, frozen, drains, ticks }
+  return { ko, sunset, windDir, windAlong, sunEnd, floods, frozen, drains, abandonTick, ticks }
 }
 
 /** The 1.9.20 weather word for one tick of the timeline, so every lever the
