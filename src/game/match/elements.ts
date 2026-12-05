@@ -91,7 +91,9 @@ const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 /** the floodlights a ground has, by its size: a club field has a few poles,
  *  a stadium is lit like day (the world view draws the same steps, ground.ts) */
 export function floodsOf(capacity: number): number {
-  return capacity < 3000 ? 0.45 : capacity < 8000 ? 0.68 : capacity < 15000 ? 0.84 : capacity < 30000 ? 0.94 : 1
+  // the six ground levels (world/ground.ts levelOf): training lights at a local
+  // club, poles at a small one, masts, then a stadium rig, then a Test ground's
+  return capacity < 2500 ? 0.35 : capacity < 5000 ? 0.55 : capacity < 10000 ? 0.75 : capacity < 20000 ? 0.88 : capacity < 40000 ? 0.95 : 1
 }
 
 /**
