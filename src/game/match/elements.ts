@@ -34,7 +34,7 @@
  * tick (territory, injuries, energy, the stoppage).
  */
 import type { Fixture, GameState, Weather } from '../model'
-import { SEASON_WEEKS, seasonStart } from '../model'
+import { SEASON_WEEKS, groundLevel, seasonStart } from '../model'
 import { mulberry32 } from '../rng'
 import { venueOf, climateOf } from '../geo'
 
@@ -90,12 +90,15 @@ const hashOf = (state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'postponedFr
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 
-/** the floodlights a ground has, by its size: a club field has a few poles,
- *  a stadium is lit like day (the world view draws the same steps, ground.ts) */
+/** the floodlights a ground has, by its level: a club field has a few poles,
+ *  a stadium is lit like day. The level is the Infrastructure screen's own
+ *  ladder (groundLevel, 1,500 / 3,000 / 6,000 / 9,000 / 15,000 / 32,000 seats),
+ *  the same one the world view draws (world/ground.ts tierOf). */
+const FLOODS = [0.35, 0.55, 0.75, 0.88, 0.95, 1] as const
 export function floodsOf(capacity: number): number {
-  // the six ground levels (world/ground.ts levelOf): training lights at a local
-  // club, poles at a small one, masts, then a stadium rig, then a Test ground's
-  return capacity < 2500 ? 0.35 : capacity < 5000 ? 0.55 : capacity < 10000 ? 0.75 : capacity < 20000 ? 0.88 : capacity < 40000 ? 0.95 : 1
+  // training lights at a local club, poles at a small one, masts, then a
+  // stadium rig, then a Test ground's
+  return FLOODS[Math.max(0, Math.min(FLOODS.length - 1, groundLevel(capacity)))]
 }
 
 /**
