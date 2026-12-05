@@ -12,6 +12,16 @@
  *   ?lite=1           the lighter mode for weaker phones
  *   ?speed=2          playback speed
  *   ?hud=1            frame times on screen
+ *   ?seed=NN          another world and another match (the day is hashed
+ *                     from the world's seed, so this is how to find other days)
+ *   ?fx=N             the club's Nth home fixture of the season (0 the first),
+ *                     for a winter afternoon rather than an August one
+ *   ?minute=NN        start the match from that minute
+ *
+ * THE DAY FOLLOWS THE MATCH (2.0 timeline): the light, the rain, the snow,
+ * the fog, the floodlights and the mud all follow the engine's own plan for
+ * the afternoon (elements.ts), minute by minute. Choosing a preview day,
+ * week or weather in the settings sheet keeps one fixed look instead.
  */
 import './test.css'
 import { newGame } from '../../game/newgame'
@@ -20,7 +30,8 @@ import { mulberry32 } from '../../game/rng'
 import { buildClip, momentAt, frameAt, clipLength, type ClipSpec } from '../../ui/HighlightClip'
 import { matchKits } from '../kit'
 import { createWorldView, type PitchFrame } from '../view'
-import { backdropCss, type LightLook } from '../light'
+import { backdropCss, type LightLook, type SkyNow } from '../light'
+import { clockWord, weatherAt, type DayPlan, type Sky } from '../../game/match/elements'
 import type { MatchEvent } from '../../game/model'
 import { matchStats } from '../../game/match/stats'
 import { worldDay, pitchState } from '../season'
@@ -43,17 +54,27 @@ const LITE = q.get('lite') === '1'
 let speed = Number(q.get('speed') ?? 1) || 1
 
 // ---- the match: the 1.9.20 engine, seeded, untouched ----
-const g = newGame(CLUB, 'World Test', 2026)
-const fx = g.fixtures.find(f => f.homeId === CLUB && g.clubs[f.awayId])!
-const ctx = beginMatch(g, fx, mulberry32(77), true)
+const SEED = Math.floor(Number(q.get('seed'))) || 0
+const g = newGame(CLUB, 'World Test', SEED || 2026)
+const homeFixtures = g.fixtures.filter(f => f.homeId === CLUB && g.clubs[f.awayId])
+const fx = homeFixtures[Math.floor(Number(q.get('fx'))) || 0] ?? homeFixtures[0]
+const ctx = beginMatch(g, fx, mulberry32(SEED || 77), true)
+// how the afternoon starts, before the match moves the sky on
+const startWeather = (ctx as unknown as { weather: import('../../game/model').Weather }).weather
+const startMud = (ctx as unknown as { mud?: number }).mud ?? 0
 playHalf(g, ctx); playHalf(g, ctx)
 const events: MatchEvent[] = ctx.events
 const homeClub = g.clubs[fx.homeId], awayClub = g.clubs[fx.awayId]
 // THE DAY: the engine's own weather for this fixture and where it falls in the
 // ground's year; ?week= and ?weather= try another day of the same match
 const live = ctx as unknown as { weather: import('../../game/model').Weather; hot?: boolean }
-const day = worldDay(g, { ...fx, week: Number(q.get('week')) || fx.week }, (q.get('weather') as typeof live.weather) || live.weather, live.hot)
-if (!LOOK) LOOK = day.look
+const day = worldDay(g, { ...fx, week: Number(q.get('week')) || fx.week }, (q.get('weather') as typeof live.weather) || startWeather, live.hot)
+// THE TIMELINE drives the world unless a preview asks for one fixed day
+const plan = (ctx as unknown as { sky?: DayPlan }).sky
+const TIMELINE = !!plan && !q.get('look') && !q.get('weather') && !q.get('week')
+// on the timeline the season gives the look underneath (summer, autumn,
+// winter dusk, snow) and the sky lays the rain and the light over it
+if (!LOOK) LOOK = TIMELINE ? worldDay(g, fx, startWeather === 'Snow' ? 'Snow' : 'Dry', live.hot).look : day.look
 // THE GROUND AND THE PITCH: the club's own, or ?cap= and ?pitch= to try others
 const CAP = Number(q.get('cap')) || homeClub.capacity
 const PITCHES: Record<string, PitchState> = {
@@ -63,7 +84,10 @@ const PITCHES: Record<string, PitchState> = {
   muddy: { quality: 1, surface: 'grass', wear: 0.9, mud: 0.9 },
   artificial: { quality: 4, surface: 'artificial', wear: 0, mud: 0 },
 }
-const pitch = PITCHES[q.get('pitch') ?? ''] ?? pitchState(g, { ...fx, week: Number(q.get('week')) || fx.week }, (q.get('weather') as typeof live.weather) || live.weather)
+const PITCH_PREVIEW = PITCHES[q.get('pitch') ?? '']
+const pitchDay = pitchState(g, { ...fx, week: Number(q.get('week')) || fx.week }, (q.get('weather') as typeof live.weather) || startWeather)
+// on the timeline the mud is its own layer that follows the rain, so the pitch starts clean of it
+const pitch = PITCH_PREVIEW ?? (TIMELINE ? { ...pitchDay, mud: 0 } : pitchDay)
 const kits = matchKits(homeClub.colors, awayClub.colors)
 
 const shirtOf = (pid?: number) => {
@@ -94,6 +118,7 @@ root.innerHTML = `
   <div class="shafts"></div>
   <div class="rain"></div>
   <div class="snowfall"></div>
+  <div class="flash"></div>
   <div class="grain"></div>
   <div class="scorebug glass">
     <div class="sb-row">
@@ -134,6 +159,7 @@ $('.match').classList.add(`look-${LOOK}`)
 $('.sb-day').textContent = q.get('look') ? `Preview: ${({ sun: 'Spring evening', summer: 'Summer', autumn: 'Autumn', frost: 'Winter dusk', snow: 'Snow', wet: 'Rain', flood: 'Night', golden: 'Golden' } as Record<string, string>)[LOOK] ?? LOOK}` : day.words
 if (!day.rain) $('.match').classList.add('no-rain')
 if (day.wind) $('.match').classList.add('windy')
+if (TIMELINE) $('.match').classList.add('timeline')
 if (LITE) $('.match').classList.add('lite')
 const [hName, aName] = [$('.sb-team.home span'), $('.sb-team.away span')]
 hName.textContent = homeClub.short ?? homeClub.name; aName.textContent = awayClub.short ?? awayClub.name
@@ -163,6 +189,115 @@ const view = createWorldView(
   kits, { lite: LITE })
 view.setLook(LOOK)
 view.setWind(day.wind ? 3 : 1)
+
+// ---- THE DAY AS THE MATCH IS PLAYED (2.0 timeline) ----
+// The engine's plan has one sky per four-minute tick; the world eases from
+// one to the next, so dusk comes on slowly and the rain sets in rather than
+// switching on. The mud is rebuilt tick by tick the way the engine builds it
+// (sky.ts), from where it stood at kick-off.
+const mudAt: number[] = []
+if (plan) {
+  let m = startMud
+  for (const sk of plan.ticks) {
+    m = Math.max(0, Math.min(1, m + sk.rain * (1 - plan.drains) * 0.07 - (sk.rain < 0.05 ? 0.006 : 0)))
+    mudAt.push(m)
+  }
+}
+const tickOf = (min: number) => Math.max(0, Math.min(19, Math.floor(min / 4)))
+/** the sky at a playing minute, eased between the two ticks either side of it */
+function skyAtMinute(min: number): { now: SkyNow; mud: number; sky: Sky; tick: number } {
+  const p = plan!
+  const t0 = tickOf(min), t1 = Math.min(19, t0 + 1), f = Math.max(0, Math.min(1, min / 4 - t0))
+  const a = p.ticks[t0], b = p.ticks[t1]
+  const mix = (x: number, y: number) => x + (y - x) * f
+  const storm = a.lightning
+  const rain = mix(a.rain, b.rain)
+  return {
+    now: {
+      // a storm overhead: the sky goes dark between the flashes
+      dayLight: mix(a.day, b.day) * (storm ? 0.45 : 1),
+      rain: a.snow ? rain * 0.45 : storm ? Math.max(rain, 0.95) : rain,
+      snow: a.snow ? rain : 0,
+      fog: mix(a.fog, b.fog),
+      floods: p.floods,
+      sunLow: mix(a.sunLow, b.sunLow),
+    },
+    mud: mix(mudAt[t0], mudAt[t1]),
+    sky: a, tick: t0,
+  }
+}
+/** what the scoreboard calls the sky this minute */
+function skyWord(sk: Sky, day: number): string {
+  if (sk.lightning) return 'Lightning'
+  const w = weatherAt(sk)
+  if (w === 'Snow') return 'Snow'
+  if (w === 'Rain') return day < 0.35 ? 'Rain under lights' : 'Rain'
+  if (w === 'Damp') return 'Drizzle'
+  if (sk.fog >= 0.3) return 'Fog'
+  if (w === 'Wind') return 'Windy'
+  if (day < 0.35) return 'Under lights'
+  if (day < 0.75) return 'Dusk'
+  if (sk.sunLow >= 0.3) return 'Low sun'
+  return 'Dry'
+}
+let skyCur: SkyNow | null = null, skyMud = -1, skyTickShown = -1, lastFlash = 0, windShown = -1, dayText = ''
+let pinned: number | null = null
+const flashEl = () => root.querySelector('.flash') as HTMLElement
+/** move the world to the day at this minute; `snap` jumps there, otherwise it eases (dt in real seconds) */
+function driveSky(min: number, dt: number, snap = false) {
+  if (!TIMELINE || !plan) return
+  const at = skyAtMinute(pinned ?? min)
+  const want = at.now
+  const k = snap || !skyCur ? 1 : Math.min(1, dt * 2.2)
+  let moved = false
+  const next = { ...(skyCur ?? want) }
+  for (const key of Object.keys(want) as (keyof SkyNow)[]) {
+    const v = next[key] + (want[key] - next[key]) * k
+    if (Math.abs(v - (skyCur?.[key] ?? -9)) > 0.0015) moved = true
+    next[key] = Math.abs(want[key] - v) < 0.001 ? want[key] : v
+  }
+  if (moved) {
+    skyCur = next
+    view.setSky(next)
+    const m = $('.match')
+    $('.sky').style.background = view.backdrop()
+    // rain streaks and snowflakes as heavy as the sky is
+    const rainEl = $('.rain'), snowEl = $('.snowfall')
+    const wet = next.snow > 0 ? 0 : next.rain
+    rainEl.style.display = wet > 0.08 ? 'block' : 'none'
+    rainEl.style.opacity = String(0.1 + 0.32 * wet)
+    snowEl.style.display = next.snow > 0.05 ? 'block' : 'none'
+    snowEl.style.opacity = String(0.35 + 0.55 * next.snow)
+    // the warm haze and the sun shafts go with the sun
+    const warm = Math.max(0, Math.min(1, (next.dayLight - 0.2) / 0.6)) * (1 - next.rain)
+    m.style.setProperty('--warm', warm.toFixed(3))
+    m.style.setProperty('--night', (1 - Math.max(0, Math.min(1, next.dayLight / 0.6))).toFixed(3))
+    $('.shafts').style.opacity = String(warm * (0.7 + 0.3 * next.sunLow))
+  }
+  if (Math.abs(at.mud - skyMud) > 0.004) { skyMud = at.mud; view.setMud(at.mud) }
+  const wind = Math.round(at.sky.wind * 10) / 10
+  if (wind !== windShown) {
+    windShown = wind
+    view.setWind(1 + wind * 2.5)
+    $('.match').classList.toggle('windy', at.sky.wind >= 0.62)
+  }
+  // LIGHTNING: a white flash, again every few seconds while the storm is overhead
+  const realNow = performance.now()
+  if (at.sky.lightning && (at.tick !== skyTickShown || realNow - lastFlash > 3800)) {
+    lastFlash = realNow
+    const f = flashEl(); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on')
+  }
+  skyTickShown = at.tick
+  // the scoreboard: the clock on the wall, then the sky (the interval is fifteen minutes)
+  const m = pinned ?? min
+  const text = `${clockWord(plan.ko + (m + (m >= 40 ? 15 : 0)) / 60)} · ${skyWord(at.sky, at.now.dayLight)}`
+  if (text !== dayText) { dayText = text; $('.sb-day').textContent = text }
+}
+/** the playing minute on screen: the moment's own minute, or where the story has got to */
+const minuteNow = () => {
+  const i = mode === 'clip' ? clips[Math.min(ci, clips.length - 1)]?.at ?? 0 : Math.min(storyAt, events.length - 1)
+  return events[Math.max(0, i)]?.min ?? 0
+}
 const host = $('.world'); host.appendChild(view.canvas)
 const fit = () => {
   view.resize(host.clientWidth, host.clientHeight)
@@ -219,6 +354,16 @@ function celebrate(word: string, delta: string, ours = true) {
 let ci = 0, t = 0, paused = false, hold = 0
 let mode: 'story' | 'clip' = 'story', storyAt = 0, acc = 0
 let lastNow = performance.now()
+// ?minute=NN: start the story at that minute, with the next moment after it queued
+{
+  const want = Number(q.get('minute'))
+  if (q.has('minute') && Number.isFinite(want)) {
+    const at = events.findIndex(e => e.min >= want)
+    storyAt = at < 0 ? events.length - 1 : at
+    const c = clips.findIndex(c => c.at >= storyAt)
+    ci = c < 0 ? clips.length : c
+  }
+}
 const STEP = 1.1                       // seconds a line of commentary stays on its own
 const tag = $('.tag')
 const KIND_WORD: Record<string, string> = { TRY: 'Attack', CON: 'Conversion', PEN: 'Penalty kick', DG: 'Drop goal' }
@@ -295,7 +440,9 @@ function kickFlight(spec: ClipSpec, time: number): { ball: { x: number; y: numbe
 
 let celebrated = -1
 function tick(now: number) {
-  const dt = Math.min(0.1, (now - lastNow) / 1000) * speed; lastNow = now
+  const realDt = Math.min(0.1, (now - lastNow) / 1000)
+  const dt = realDt * speed; lastNow = now
+  driveSky(minuteNow(), realDt)
   if (!paused && clips.length) {
     if (mode === 'story') {
       acc += dt
@@ -374,7 +521,7 @@ requestAnimationFrame(tick)
     }, 10000)
   }, 1500)
   // skip straight to the first moment, so the check is not waiting on the commentary
-  setTimeout(() => { if (mode === 'story' && ci < clips.length) { storyAt = clips[0].at; story(storyAt - 1); enterClip(0) } begin() }, 2500)
+  setTimeout(() => { if (mode === 'story' && ci < clips.length) { storyAt = clips[ci].at; story(storyAt - 1); enterClip(ci) } begin() }, 2500)
 }
 
 // THE SETTINGS PUCK, for this test: try every day on the same match
@@ -399,7 +546,8 @@ const setPaused = (p: boolean) => { paused = p; playBtn.innerHTML = p ? ICONS.pl
 playBtn.addEventListener('click', () => setPaused(!paused))
 // skip: straight to the next moment on the pitch
 root.querySelector('[data-act=speed]')!.addEventListener('click', () => { if (mode === 'story' && ci < clips.length) { storyAt = clips[ci].at; story(storyAt - 1); enterClip(ci) } else if (mode === 'clip') { t = clips[ci].len } })
-story(0); enterStory()
+story(storyAt); enterStory()
+driveSky(minuteNow(), 0, true)
 
 // for the speed check and screenshots
 Object.assign(window, {
@@ -407,8 +555,11 @@ Object.assign(window, {
     view, clips: clips.length, events: events.length, kits,
     kinds: clips.map(c => c.spec.kind), lens: clips.map(c => c.len), ats: clips.map(c => c.at),
     showLines: (i: number) => { shownTo = -1; showLines(i) },
-    seek: (i: number, time: number) => { enterClip(i % clips.length); t = time; tag.classList.remove('in'); view.setFrame(toFrame(clips[ci].spec, t)) },
-    story: (i: number) => { mode = 'story'; storyAt = i; story(i); $('.match').classList.add('story-on') },
+    seek: (i: number, time: number) => { enterClip(i % clips.length); t = time; tag.classList.remove('in'); view.setFrame(toFrame(clips[ci].spec, t)); driveSky(minuteNow(), 0, true) },
+    story: (i: number) => { mode = 'story'; storyAt = i; story(i); $('.match').classList.add('story-on'); driveSky(minuteNow(), 0, true) },
+    /** hold the sky at a playing minute whatever is on screen (null lets it follow the match again) */
+    minute: (m: number | null) => { pinned = m; driveSky(minuteNow(), 0, true) },
+    plan, mudAt, timeline: TIMELINE, minutes: clips.map(c => events[c.at]?.min ?? 0),
     pause: (p: boolean) => setPaused(p),
     look: (l: LightLook) => { view.setLook(l); $('.sky').style.background = backdropCss(l); const m = $('.match'); m.className = `match look-${l}` },
     day,
