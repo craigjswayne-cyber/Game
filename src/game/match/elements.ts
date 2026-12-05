@@ -46,6 +46,8 @@ export interface Sky {
   wind: number
   /** 0 clear .. 1 thick */
   fog: number
+  /** dew on the grass after dark on a still, dry evening: a greasy ball with no rain, 0 .. 1 */
+  dew?: number
   /** daylight on the pitch, 0 dark .. 1 full day (before the floodlights) */
   day: number
   /** what the players can actually see by: daylight or the floodlights, whichever is more */
@@ -195,10 +197,14 @@ export function planDay(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'hom
     } else rain = clamp(rain + (rr() - 0.55) * 0.12, 0.35, 1)
     wind = clamp(wind + (rw() - 0.5) * 0.12 + (rain > 0.6 ? 0.02 : 0), 0.05, 1)
     const fog = fogDay ? clamp((1 - day) * 0.9 + 0.2, 0, 0.9) : 0
+    // DEW: on a still, dry evening in spring or autumn the grass is wet within
+    // the hour after sunset, and the ball with it, rain or no rain
+    const still = wind < 0.35 && rain < 0.05 && !snow
+    const dew = still && winter > 0.2 && winter < 0.85 && climate !== 'tropical' ? clamp((clock - sunset - 0.2) / 1.3, 0, 1) : 0
     // a storm comes with heavy rain; play stops for it once
     let lightning = false
     if (t === stormTick) { lightning = true; rain = Math.max(rain, 0.85); stormTick = -1 }
-    ticks.push({ rain, snow, wind, fog, day, vis, sunLow, lightning, clock })
+    ticks.push({ rain, snow, wind, fog, dew, day, vis, sunLow, lightning, clock })
   }
   return { ko, sunset, windDir, windAlong, sunEnd, floods, frozen, drains, abandonTick, ticks }
 }

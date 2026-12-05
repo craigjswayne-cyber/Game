@@ -17,6 +17,7 @@ import { beginMatch, playHalf } from '../src/game/matchEngine'
 import { mulberry32 } from '../src/game/rng'
 import { ok, failures } from './lib/probe'
 
+let dewN = 0
 let n = 0, wetStart = 0, wetMin = 0, changed = 0, storms = 0, dusk = 0, frozen = 0, fog = 0, sun = 0
 let windHalfPts = 0, againstHalfPts = 0, windN = 0
 const kos: Record<string, number> = {}
@@ -39,6 +40,7 @@ for (const [club, seed] of [['leicester', 1], ['munster', 2], ['toulouse', 3], [
     if (plan.ticks.some(s => s.lightning)) storms++
     if (plan.ticks.some(s => s.vis < 0.7)) dusk++
     if (plan.frozen) frozen++
+    if (plan.ticks.some(s => (s.dew ?? 0) >= 0.4)) dewN++
     if (plan.ticks.some(s => s.fog > 0.3)) fog++
     if (plan.ticks.some(s => s.sunLow > 0.3)) sun++
     // the wind: points in each half by the side with it, on the windy days
@@ -54,7 +56,7 @@ for (const [club, seed] of [['leicester', 1], ['munster', 2], ['toulouse', 3], [
 }
 console.log(`  ${n} matches`)
 console.log(`  wet at kick-off ${(wetStart / n * 100).toFixed(1)}%   wet minutes ${(wetMin / n * 100).toFixed(1)}%   the sky changed mid-match ${(changed / n * 100).toFixed(1)}%`)
-console.log(`  storms ${storms} (${(storms / n * 100).toFixed(2)}%)   dusk ${(dusk / n * 100).toFixed(1)}%   frozen ${(frozen / n * 100).toFixed(1)}%   fog ${(fog / n * 100).toFixed(1)}%   low sun ${(sun / n * 100).toFixed(1)}%`)
+console.log(`  storms ${storms} (${(storms / n * 100).toFixed(2)}%)   dusk ${(dusk / n * 100).toFixed(1)}%   frozen ${(frozen / n * 100).toFixed(1)}%   fog ${(fog / n * 100).toFixed(1)}%   low sun ${(sun / n * 100).toFixed(1)}%   dew ${(dewN / n * 100).toFixed(1)}%`)
 console.log(`  kick-offs ${Object.entries(kos).sort().map(([k, v]) => `${k}: ${(v / n * 100).toFixed(0)}%`).join('  ')}`)
 console.log(`  windy days ${windN}: with the wind ${(windHalfPts / Math.max(1, windN)).toFixed(1)} pts a half, against ${(againstHalfPts / Math.max(1, windN)).toFixed(1)}`)
 

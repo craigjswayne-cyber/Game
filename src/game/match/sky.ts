@@ -64,6 +64,8 @@ export function applySky(state: GameState, ctx: LiveCtx, side: SideCtx) {
   if (sky.sunLow > 0 && inTheSun(plan, home, second)) u.defence *= 1 - 0.035 * sky.sunLow
   // FOG
   if (sky.fog > 0) u.kicking *= 1 - 0.07 * sky.fog
+  // DEW: a greasy ball on a dry evening, a touch of what rain does to hands
+  if ((sky.dew ?? 0) > 0) u.attack *= 1 - 0.03 * (sky.dew ?? 0)
   // MUD
   const mud = ctx.mud ?? 0
   if (mud > 0) {
@@ -98,7 +100,7 @@ export function skyInjury(ctx: LiveCtx): number {
 
 const q = (v: number, steps: number) => Math.round(v * steps)
 const keyOf = (ctx: LiveCtx, sky: Sky, tick: number) =>
-  `${q(sky.vis < 0.8 ? sky.vis : 0.8, 10)}|${q(sky.sunLow, 4)}|${q(sky.fog, 4)}|${q(ctx.mud ?? 0, 8)}|${q(sky.wind, 6)}|${tick >= 10 ? 2 : 1}|${sky.snow ? 1 : 0}`
+  `${q(sky.dew ?? 0, 4)}|${q(sky.vis < 0.8 ? sky.vis : 0.8, 10)}|${q(sky.sunLow, 4)}|${q(sky.fog, 4)}|${q(ctx.mud ?? 0, 8)}|${q(sky.wind, 6)}|${tick >= 10 ? 2 : 1}|${sky.snow ? 1 : 0}`
 
 /**
  * The top of every tick: move the sky on, rebuild what it changed, and say
@@ -140,6 +142,7 @@ export function skyTick(state: GameState, ctx: LiveCtx, tick: number, min: numbe
     say('comm.skySunLow', { team: state.clubs[into.teamId]?.short ?? state.clubs[into.teamId]?.name ?? '' })
   }
   if (was && was.fog < 0.3 && sky.fog >= 0.3) say('comm.skyFog')
+  if (was && (was.dew ?? 0) < 0.4 && (sky.dew ?? 0) >= 0.4 && !said['comm.skyDew']) say('comm.skyDew')
   if ((ctx.mud ?? 0) >= 0.45 && !said['comm.skyMud']) say('comm.skyMud')
 
   // LIGHTNING: the players are taken off; they rest, and they go cold
