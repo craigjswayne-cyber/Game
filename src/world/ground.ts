@@ -1523,39 +1523,8 @@ export function buildGround(spec: GroundSpec): Ground {
   // one draw per material for everything that never moves
   bake(root)
   bake(snow)
-  // SNOW LYING ON THE PITCH (owner, 5 Dec: "a bit [duller], patches of white on
-  // the pitch"): drifts of white that thin out where the game has been played,
-  // thick along the touchlines and in the in-goals, worn through down the middle.
-  // A see-through layer just above the grass, so the lines still read under it.
-  {
-    const W2 = 512, H2 = Math.round(512 * halfW / halfL)
-    const cv = document.createElement('canvas'); cv.width = W2; cv.height = H2
-    const c = cv.getContext('2d')!
-    let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647
-    // an even dusting over all of it takes the green down (owner, 5 Dec: patches
-    // were "too patchy"), building smoothly towards the touchlines and in-goals
-    c.fillStyle = 'rgba(236,241,245,0.34)'; c.fillRect(0, 0, W2, H2)
-    const side = c.createLinearGradient(0, 0, 0, H2)
-    side.addColorStop(0, 'rgba(244,247,250,0.55)'); side.addColorStop(0.16, 'rgba(244,247,250,0.12)')
-    side.addColorStop(0.84, 'rgba(244,247,250,0.12)'); side.addColorStop(1, 'rgba(244,247,250,0.55)')
-    c.fillStyle = side; c.fillRect(0, 0, W2, H2)
-    const ends = c.createLinearGradient(0, 0, W2, 0)
-    ends.addColorStop(0, 'rgba(244,247,250,0.5)'); ends.addColorStop(0.1, 'rgba(244,247,250,0)')
-    ends.addColorStop(0.9, 'rgba(244,247,250,0)'); ends.addColorStop(1, 'rgba(244,247,250,0.5)')
-    c.fillStyle = ends; c.fillRect(0, 0, W2, H2)
-    // and a few broad, soft drifts so it is not perfectly flat
-    for (let i = 0; i < 26; i++) {
-      const x = r() * W2, y = r() * H2, rad = 40 + r() * 70
-      const gr = c.createRadialGradient(x, y, 0, x, y, rad)
-      gr.addColorStop(0, 'rgba(244,247,250,0.16)'); gr.addColorStop(1, 'rgba(244,247,250,0)')
-      c.fillStyle = gr; c.fillRect(x - rad, y - rad, rad * 2, rad * 2)
-    }
-    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace
-    const dust = new THREE.Mesh(new THREE.PlaneGeometry(halfL * 2, halfW * 2),
-      new THREE.MeshLambertMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }))
-    dust.rotation.x = -Math.PI / 2; dust.position.y = 0.03; dust.receiveShadow = true
-    snow.add(dust)
-  }
+  // the pitch itself is kept clear of snow (owner, 5 Dec: "keep the pitch clear
+  // with snow"): the drifts and heaps lie round it, the grass only looks colder
   snow.visible = false
   root.add(snow)
 
