@@ -105,6 +105,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   scene.add(world)
 
   const g = buildGround(ground)
+  let snowLook = false, snowSky = false
   world.add(g.root)
   world.updateMatrixWorld(true)
   const light = makeLighting(scene, g.lamps, g.windows, world, g.surfaces)
@@ -316,8 +317,10 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     setFrame: f => { frame = f },
     setActive: on => { active = on },
     setWind: k => { wind = k },
-    setLook: l => { light.set(l); setFog() },
-    setSky: s => { light.setSky(s); setFog() },
+    // the snow lying on things (heaps in the corners, drifts on the roofs): shown for the
+    // snowy look, or once enough has fallen in the match itself
+    setLook: l => { light.set(l); setFog(); snowLook = l === 'snow'; g.setSnow(snowLook || snowSky) },
+    setSky: s => { light.setSky(s); setFog(); snowSky = (s?.snow ?? 0) > 0.45; g.setSnow(snowLook || snowSky) },
     backdrop: () => light.backdrop(),
     setMud: m => {
       // a thin film shows first; a bog is nearly solid in the worst places
