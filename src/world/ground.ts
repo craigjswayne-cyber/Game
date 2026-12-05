@@ -41,6 +41,13 @@ function rngOf(seed: number) {
 const mat = (color: string | number, extra: Partial<THREE.MeshLambertMaterialParameters> = {}) =>
   new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra })
 
+// WHAT THE SEASON CHANGES (owner, 5 Dec: "different seasons ... snow? summer?
+// winter?"): every leaf and every roof is drawn from these, so the light can
+// turn the trees, hedges and roofs with the time of year without a rebuild.
+let FOLIAGE: THREE.MeshLambertMaterial[] = [], ROOFS: THREE.MeshLambertMaterial[] = []
+const leaf = (color: string) => { const m = mat(color); m.userData.base = color; FOLIAGE.push(m); return m }
+const roofOf = (color: string) => { const m = mat(color); m.userData.base = color; ROOFS.push(m); return m }
+
 function box(w: number, h: number, d: number, m: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m)
   mesh.position.set(x, y + h / 2, z)
@@ -120,7 +127,7 @@ function tree(rnd: () => number, x: number, z: number, scale = 1): THREE.Group {
   const n = 2 + Math.floor(rnd() * 2)
   for (let i = 0; i < n; i++) {
     const r = 1.8 + rnd() * 1.4
-    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), mat(greens[Math.floor(rnd() * greens.length)]))
+    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 0), leaf(greens[Math.floor(rnd() * greens.length)]))
     crown.position.set((rnd() - 0.5) * 1.6, 3.6 + i * 1.2 + rnd(), (rnd() - 0.5) * 1.6)
     crown.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3)
     crown.castShadow = true; crown.receiveShadow = true
@@ -167,7 +174,7 @@ function terrace(len: number, rows: number, colour: string, fill = 0, rnd: () =>
 /** covered seated stand: rows of seats in the club colour under a sloped roof */
 function coveredStand(len: number, rows: number, seat: string, trim: string, fill = 0, rnd: () => number = Math.random): THREE.Group {
   const grp = new THREE.Group()
-  const seatM = mat(seat), stepM = mat('#a39b8e'), steel = mat('#4d5257'), roofM = mat('#8e9399')
+  const seatM = mat(seat), stepM = mat('#a39b8e'), steel = mat('#4d5257'), roofM = roofOf('#8e9399')
   for (let r = 0; r < rows; r++) {
     grp.add(box(len, 0.5 * (r + 1), 0.9, stepM, 0, 0, r * 0.9))
     grp.add(box(len - 0.6, 0.35, 0.4, seatM, 0, 0.5 * (r + 1), r * 0.9 + 0.1))
@@ -201,7 +208,7 @@ function gable(w: number, d: number, rise: number, m: THREE.Material): THREE.Mes
  *  facing -z: the pitch side. */
 function clubhouse(seat: string): THREE.Group {
   const grp = new THREE.Group()
-  const wall = mat('#cfa877'), trim = mat('#f0e6d2'), roofM = mat('#5e4034'), timber = mat('#7d5a42'), base = mat('#8f8578')
+  const wall = mat('#cfa877'), trim = mat('#f0e6d2'), roofM = roofOf('#5e4034'), timber = mat('#7d5a42'), base = mat('#8f8578')
   const lit = new THREE.MeshLambertMaterial({ color: '#ffd58a', emissive: '#ffb347', emissiveIntensity: 0.35 })
   // the hall
   grp.add(box(18, 0.6, 10, base, 0, 0, 0))
@@ -296,7 +303,7 @@ function house(rnd: () => number): THREE.Group {
   const w = 7 + rnd() * 4, d = 6 + rnd() * 2
   grp.add(box(w, 5, d, mat(walls[Math.floor(rnd() * walls.length)]), 0, 0, 0))
   const shape = new THREE.Shape([new THREE.Vector2(-d / 2 - 0.3, 0), new THREE.Vector2(d / 2 + 0.3, 0), new THREE.Vector2(0, 2.8)])
-  const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: w + 0.6, bevelEnabled: false }), mat('#7a4a3c'))
+  const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: w + 0.6, bevelEnabled: false }), roofOf('#7a4a3c'))
   roof.rotation.y = Math.PI / 2; roof.position.set(-w / 2 - 0.3, 5, 0); roof.castShadow = true; roof.receiveShadow = true
   grp.add(roof)
   return grp
@@ -305,7 +312,8 @@ function house(rnd: () => number): THREE.Group {
 /** a hedge line: a row of low lumpy blocks */
 function hedge(len: number, rnd: () => number): THREE.Group {
   const grp = new THREE.Group()
-  const m = [mat('#4a6a2e'), mat('#56763a')]
+  const m = [leaf('#4a6a2e'), leaf('#56763a')]
+  m.forEach(x => { x.userData.hedge = true })
   for (let x = -len / 2; x < len / 2; x += 2.2) {
     const h = 1.2 + rnd() * 0.6
     grp.add(box(2.4, h, 1.8, m[Math.floor(rnd() * 2)], x, 0, (rnd() - 0.5) * 0.3))
@@ -313,10 +321,15 @@ function hedge(len: number, rnd: () => number): THREE.Group {
   return grp
 }
 
+export interface Surfaces {
+  land: THREE.MeshLambertMaterial; apron: THREE.MeshLambertMaterial; pitch: THREE.MeshLambertMaterial
+  foliage: THREE.MeshLambertMaterial[]; roofs: THREE.MeshLambertMaterial[]
+}
+
 export interface Ground {
   root: THREE.Group
-  /** the surfaces the weather changes: land, apron, pitch */
-  surfaces: { land: THREE.MeshLambertMaterial; apron: THREE.MeshLambertMaterial; pitch: THREE.MeshLambertMaterial }
+  /** the surfaces the weather and the season change */
+  surfaces: Surfaces
   flags: THREE.Mesh[]
   lamps: THREE.Mesh[]
   windows: THREE.Mesh[]
@@ -325,6 +338,7 @@ export interface Ground {
 /** the whole ground for one club. The pitch's centre is the origin. */
 export function buildGround(spec: GroundSpec): Ground {
   const rnd = rngOf(spec.seed)
+  FOLIAGE = []; ROOFS = []           // this ground's own
   const root = new THREE.Group()
   const halfL = FIELD_L / 2 + IN_GOAL, halfW = FIELD_W / 2
 
@@ -443,5 +457,5 @@ export function buildGround(spec: GroundSpec): Ground {
     if ((o as THREE.Mesh).userData?.flag) flags.push(o as THREE.Mesh)
     if ((o as THREE.Mesh).userData?.window) windows.push(o as THREE.Mesh)
   })
-  return { root, flags, lamps, windows, surfaces: { land: land.material as THREE.MeshLambertMaterial, apron: apron.material as THREE.MeshLambertMaterial, pitch: pitch.material as THREE.MeshLambertMaterial } }
+  return { root, flags, lamps, windows, surfaces: { land: land.material as THREE.MeshLambertMaterial, apron: apron.material as THREE.MeshLambertMaterial, pitch: pitch.material as THREE.MeshLambertMaterial, foliage: FOLIAGE, roofs: ROOFS } }
 }

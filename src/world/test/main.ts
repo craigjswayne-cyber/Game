@@ -23,6 +23,7 @@ import { createWorldView, type PitchFrame } from '../view'
 import { backdropCss, type LightLook } from '../light'
 import type { MatchEvent } from '../../game/model'
 import { matchStats } from '../../game/match/stats'
+import { worldDay } from '../season'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { IcoPause, IcoPlay, IcoFastForward, IcoPeople } from '../../ui/icons'
@@ -36,7 +37,7 @@ const KICK_LABEL: Record<string, string> = { territory: 'Territory', contest: 'C
 
 const q = new URLSearchParams(location.search)
 const CLUB = q.get('club') ?? 'leicester'
-const LOOK = (q.get('look') ?? 'sun') as LightLook
+let LOOK = (q.get('look') ?? '') as LightLook
 const LITE = q.get('lite') === '1'
 let speed = Number(q.get('speed') ?? 1) || 1
 
@@ -47,6 +48,11 @@ const ctx = beginMatch(g, fx, mulberry32(77), true)
 playHalf(g, ctx); playHalf(g, ctx)
 const events: MatchEvent[] = ctx.events
 const homeClub = g.clubs[fx.homeId], awayClub = g.clubs[fx.awayId]
+// THE DAY: the engine's own weather for this fixture and where it falls in the
+// ground's year; ?week= and ?weather= try another day of the same match
+const live = ctx as unknown as { weather: import('../../game/model').Weather; hot?: boolean }
+const day = worldDay(g, { ...fx, week: Number(q.get('week')) || fx.week }, (q.get('weather') as typeof live.weather) || live.weather, live.hot)
+if (!LOOK) LOOK = day.look
 const kits = matchKits(homeClub.colors, awayClub.colors)
 
 const shirtOf = (pid?: number) => {
@@ -76,6 +82,7 @@ root.innerHTML = `
   <div class="vignette"></div>
   <div class="shafts"></div>
   <div class="rain"></div>
+  <div class="snowfall"></div>
   <div class="grain"></div>
   <div class="scorebug glass">
     <div class="sb-row">
@@ -83,7 +90,7 @@ root.innerHTML = `
       <div class="sb-score">0 – 0</div>
       <div class="sb-team away"><span></span><i class="sb-dot"></i></div>
     </div>
-    <div class="sb-clock">0'</div>
+    <div class="sb-clock"><b>0'</b><span class="sb-day"></span></div>
     <div class="sb-poss"><span class="h"></span><i><b></b></i><span class="a"></span></div>
     <div class="sb-label">Possession</div>
   </div>
@@ -113,6 +120,9 @@ root.innerHTML = `
 const $ = <T extends HTMLElement>(s: string) => root.querySelector(s) as T
 $('.sky').style.background = backdropCss(LOOK)
 $('.match').classList.add(`look-${LOOK}`)
+$('.sb-day').textContent = q.get('look') ? `Preview: ${({ sun: 'Spring evening', summer: 'Summer', autumn: 'Autumn', frost: 'Winter dusk', snow: 'Snow', wet: 'Rain', flood: 'Night', golden: 'Golden' } as Record<string, string>)[LOOK] ?? LOOK}` : day.words
+if (!day.rain) $('.match').classList.add('no-rain')
+if (day.wind) $('.match').classList.add('windy')
 if (LITE) $('.match').classList.add('lite')
 const [hName, aName] = [$('.sb-team.home span'), $('.sb-team.away span')]
 hName.textContent = homeClub.short ?? homeClub.name; aName.textContent = awayClub.short ?? awayClub.name
@@ -141,6 +151,7 @@ const view = createWorldView(
     fill: Math.min(1, Math.max(0.25, (fx.att ?? homeClub.capacity * 0.7) / Math.max(1, homeClub.capacity))) },
   kits, { lite: LITE })
 view.setLook(LOOK)
+view.setWind(day.wind ? 3 : 1)
 const host = $('.world'); host.appendChild(view.canvas)
 const fit = () => {
   view.resize(host.clientWidth, host.clientHeight)
@@ -170,7 +181,7 @@ function showLines(upTo: number) {
   feed.innerHTML = recent.map((e, i) => `<div class="card glass${e.type === 'TRY' || e.type === 'PEN' || e.type === 'YC' ? ' key' : ''}" style="animation-delay:${i * 60}ms"><span class="min">${e.min}'</span><span>${e.text}</span></div>`).join('')
   const [h, a] = scoreTo(upTo)
   $('.sb-score').textContent = `${h} – ${a}`
-  $('.sb-clock').textContent = `${events[upTo]?.min ?? 0}'`
+  $('.sb-clock b').textContent = `${events[upTo]?.min ?? 0}'`
 }
 
 // ---- the moment: big type, confetti, a floating gain ----
@@ -355,6 +366,19 @@ requestAnimationFrame(tick)
   setTimeout(() => { if (mode === 'story' && ci < clips.length) { storyAt = clips[0].at; story(storyAt - 1); enterClip(0) } begin() }, 2500)
 }
 
+// THE SETTINGS PUCK, for this test: try every day on the same match
+{
+  const DAYS: [LightLook, string][] = [['', 'This match'], ['summer', 'Summer'], ['autumn', 'Autumn'], ['sun', 'Spring evening'], ['frost', 'Winter dusk'], ['snow', 'Snow'], ['wet', 'Rain'], ['flood', 'Night']] as never
+  const sheet = document.createElement('div'); sheet.className = 'sheet glass'
+  sheet.innerHTML = `<b>Match day</b><span>The engine picks the day from the ground and the week. Try the others:</span><div class="days">${DAYS.map(([k, w]) => `<button data-look="${k}" class="${(q.get('look') ?? '') === k ? 'on' : ''}">${w}</button>`).join('')}</div>`
+  root.querySelector('.match')!.appendChild(sheet)
+  $('[data-act=settings]').addEventListener('click', () => sheet.classList.toggle('open'))
+  sheet.querySelectorAll<HTMLButtonElement>('[data-look]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.look!
+    if (k) q.set('look', k); else q.delete('look')
+    location.search = q.toString()
+  }))
+}
 const playBtn = $('[data-act=pause]')
 const setPaused = (p: boolean) => { paused = p; playBtn.innerHTML = p ? ICONS.play : ICONS.pause; playBtn.classList.toggle('stopped', p); playBtn.setAttribute('aria-label', p ? 'Play' : 'Pause') }
 playBtn.addEventListener('click', () => setPaused(!paused))
@@ -372,6 +396,7 @@ Object.assign(window, {
     story: (i: number) => { mode = 'story'; storyAt = i; story(i); $('.match').classList.add('story-on') },
     pause: (p: boolean) => setPaused(p),
     look: (l: LightLook) => { view.setLook(l); $('.sky').style.background = backdropCss(l); const m = $('.match'); m.className = `match look-${l}` },
+    day,
     celebrate,
   },
 })

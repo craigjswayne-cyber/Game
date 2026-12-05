@@ -31,6 +31,8 @@ export interface WorldView {
   setKits: (home: Kit, away: Kit) => void
   /** stop drawing while the pitch is hidden (stats and commentary showing) */
   setActive: (on: boolean) => void
+  /** a windy day: flags and cloud shadows go faster (1 calm) */
+  setWind: (k: number) => void
   setNumbers: (home: number[], away: number[]) => void
   resize: (w: number, h: number) => void
   /** pixels covered at the top (scoreboard) and bottom (cards, controls, ad) */
@@ -110,7 +112,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   const ballShadow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.8), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }))
   ballShadow.rotation.x = -Math.PI / 2
   world.add(ballShadow)
-  let active = true
+  let active = true, wind = 1
   const ref = makeRef(refColour(kits.home, kits.away)); world.add(ref.group)
 
   const camera = new THREE.PerspectiveCamera(num('fov', 36), 1, 10, 1200)
@@ -188,8 +190,8 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     if (times.length > 1200) times.splice(0, times.length - 1200)
     const t = now / 1000
     const map = (clouds.material as THREE.MeshBasicMaterial).map!
-    map.offset.set(t * 0.004, t * 0.0025)
-    for (const f of g.flags) f.rotation.y = Math.sin(t * 2.1) * 0.25
+    map.offset.set(t * 0.004 * wind, t * 0.0025 * wind)
+    for (const f of g.flags) f.rotation.y = Math.sin(t * 2.1 * wind) * 0.25 * wind
     if (frame) {
       for (let i = 0; i < 15; i++) {
         place(home[i], frame.home[i], frame.down[i] ?? 0, frame.aloft[i] ?? 0)
@@ -217,6 +219,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     canvas: renderer.domElement,
     setFrame: f => { frame = f },
     setActive: on => { active = on },
+    setWind: k => { wind = k },
     setLook: l => { light.set(l); if (fogBase && scene.fog instanceof THREE.Fog) { scene.fog.near = fogBase + 10; scene.fog.far = fogBase + 190 } },
     setKits: (h, a) => { for (const d of home) d.setKit(h); for (const d of away) d.setKit(a); ref.setColour(refColour(h, a)) },
     setNumbers: (h, a) => { home.forEach((d, i) => d.setNumber(h[i] ?? i + 1)); away.forEach((d, i) => d.setNumber(a[i] ?? i + 1)) },

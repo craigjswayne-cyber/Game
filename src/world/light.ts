@@ -1,11 +1,19 @@
 /**
- * THE FOUR LIGHT LOOKS (2.0 art direction): the same ground, the same models,
- * four moods. Low warm sun with long shadows is the default; floodlights for
- * evening kick-offs; grey and wet; golden for celebrations.
+ * THE LIGHT LOOKS (2.0 art direction): the same ground, the same models,
+ * different days. Low warm sun with long shadows is the default; floodlights
+ * for evening kick-offs; grey and wet; golden for celebrations.
+ *
+ * AND THE TIME OF YEAR (owner, 5 Dec: "different seasons and different points
+ * in the year? Snow? Summer? Winter?"): a bright high summer afternoon, an
+ * autumn evening with the trees turning, a winter dusk under the floodlights
+ * with frost on the ground and bare trees, and snow. Which one a match gets
+ * comes from the engine's own conditions for it (season.ts), never a dice.
  */
 import * as THREE from 'three'
+import type { Surfaces } from './ground'
 
-export type LightLook = 'sun' | 'flood' | 'wet' | 'golden'
+export type LightLook = 'sun' | 'summer' | 'autumn' | 'frost' | 'snow' | 'flood' | 'wet' | 'golden'
+type Leaves = 'green' | 'summer' | 'autumn' | 'bare' | 'snow'
 
 export interface Lighting {
   sun: THREE.DirectionalLight
@@ -23,6 +31,8 @@ interface Preset {
   spots: number              // floodlight beams on the pitch
   land: string; apron: string; pitch: string   // weather on the ground: tints
   windows: number
+  leaves?: Leaves            // the trees and hedges (green if not said)
+  snowRoofs?: boolean
 }
 
 const PRESETS: Record<LightLook, Preset> = {
@@ -38,6 +48,26 @@ const PRESETS: Record<LightLook, Preset> = {
     sky: '#b9c2c7', ground: '#3d4a37', skyI: 1.0, sun: '#dfe6ea', sunI: 0.9, sunDir: [-20, 70, -30],
     fog: '#9aa5ab', fogNear: 90, fogFar: 330, bg: ['#a9b4ba', '#7f8b91'], lamps: 0.5, windows: 0.6, spots: 0, land: '#666b55', apron: '#4a6236', pitch: '#b7c2b4',
   },
+  summer: {
+    sky: '#cfe6ff', ground: '#6a7a48', skyI: 1.25, sun: '#fff4dc', sunI: 3.4, sunDir: [-30, 95, 60],
+    fog: '#c9dcea', fogNear: 190, fogFar: 520, bg: ['#8cc2ef', '#d8e9f2'], lamps: 0, windows: 0.2, spots: 0, land: '#8faa55', apron: '#6c9a3e', pitch: '#f6ffe8',
+    leaves: 'summer',
+  },
+  autumn: {
+    sky: '#ffc49a', ground: '#4a4060', skyI: 1.0, sun: '#ffb86e', sunI: 3.9, sunDir: [-55, 30, 150],
+    fog: '#ec8f58', fogNear: 160, fogFar: 430, bg: ['#ef9450', '#a9503a'], lamps: 0.3, windows: 0.9, spots: 0, land: '#8f5c3c', apron: '#5c7c36', pitch: '#fffaf0',
+    leaves: 'autumn',
+  },
+  frost: {
+    sky: '#9fb3d6', ground: '#2a2f3d', skyI: 0.75, sun: '#ffcf9e', sunI: 1.4, sunDir: [-60, 14, 140],
+    fog: '#59658a', fogNear: 140, fogFar: 400, bg: ['#3d4a74', '#c7867a'], lamps: 1, windows: 1.3, spots: 1500, land: '#9a9aa2', apron: '#7e9278', pitch: '#e4efe6',
+    leaves: 'bare',
+  },
+  snow: {
+    sky: '#dfe7f0', ground: '#8f99a6', skyI: 1.25, sun: '#f2f6ff', sunI: 1.1, sunDir: [-30, 70, 40],
+    fog: '#d3dbe4', fogNear: 110, fogFar: 340, bg: ['#c9d3de', '#eef2f6'], lamps: 0.8, windows: 1.1, spots: 1400, land: '#f1f4f8', apron: '#e9eef2', pitch: '#d7e6d3',
+    leaves: 'snow', snowRoofs: true,
+  },
   golden: {
     sky: '#ffd99a', ground: '#5a5a30', skyI: 0.85, sun: '#ffd890', sunI: 2.3, sunDir: [-45, 50, -30],
     fog: '#f2b860', fogNear: 170, fogFar: 450, bg: ['#ffcf6e', '#e08a3c'], lamps: 0.4, windows: 0.5, spots: 0, land: '#a8944c', apron: '#6c8c3a', pitch: '#fff2d6',
@@ -49,8 +79,18 @@ export function backdropCss(look: LightLook): string {
   return `linear-gradient(180deg, ${a}, ${b})`
 }
 
+// the trees through the year: each leaf keeps its own shade and moves with the season
+const AUTUMN = ['#c4692a', '#d08a2e', '#a8452a', '#b9a03a', '#8c5a2a']
+function leafColour(base: string, leaves: Leaves, i: number): string | null {
+  if (leaves === 'green') return base
+  if (leaves === 'summer') return new THREE.Color(base).lerp(new THREE.Color('#7fa83a'), 0.35).getStyle()
+  if (leaves === 'autumn') return AUTUMN[i % AUTUMN.length]
+  if (leaves === 'snow') return i % 3 === 0 ? '#c9d2d8' : '#f2f5f8'
+  return null    // bare: no leaves at all
+}
+
 export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: THREE.Mesh[], parent: THREE.Object3D = scene,
-  surfaces?: { land: THREE.MeshLambertMaterial; apron: THREE.MeshLambertMaterial; pitch: THREE.MeshLambertMaterial }): Lighting {
+  surfaces?: Surfaces): Lighting {
   // one beam from each floodlight mast onto the pitch, off in daylight
   const spots: THREE.SpotLight[] = []
   for (const l of lamps) {
@@ -84,7 +124,16 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
       for (const l of lamps) (l.material as THREE.MeshBasicMaterial).color.set(p.lamps > 0.5 ? '#fffbe8' : '#d9d4c4')
       for (const w of windows) (w.material as THREE.MeshLambertMaterial).emissiveIntensity = p.windows
       for (const sp of spots) sp.intensity = p.spots
-      if (surfaces) { surfaces.land.color.set(p.land); surfaces.apron.color.set(p.apron); surfaces.pitch.color.set(p.pitch) }
+      if (surfaces) {
+        surfaces.land.color.set(p.land); surfaces.apron.color.set(p.apron); surfaces.pitch.color.set(p.pitch)
+        surfaces.foliage.forEach((m, i) => {
+          const c = leafColour(m.userData.base as string, p.leaves ?? 'green', i)
+          // bare: the crowns go, the hedges stay as dark winter twigs
+          m.visible = c !== null || m.userData.hedge === true
+          m.color.set(c ?? '#4a3f33')
+        })
+        for (const m of surfaces.roofs) m.color.set(p.snowRoofs ? '#f4f7fa' : m.userData.base as string)
+      }
     },
   }
   api.set('sun')
