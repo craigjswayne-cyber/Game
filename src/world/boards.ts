@@ -72,6 +72,22 @@ function drawBrand(g: CanvasRenderingContext2D, name: string, y: number, style: 
 
 export interface BoardFace { x: number; z: number; fx: number; fz: number }
 
+/** WHERE THE CAMERA LOOKS FROM, in the ground's own frame (owner, 5 Dec: "left
+ *  side advertising needs to be looked at, the angle it is at"). The fixed
+ *  camera sits off the +x end and the -z touchline (view.ts: the world turned
+ *  by yaw 1.12, the camera raised 0.85 rad). This is the unit direction from
+ *  the pitch towards it; boards lean back by tiltFor so every one of them,
+ *  on the far touchline, behind the far posts or in a corner, is turned to the
+ *  camera by the same rule and reads at the same consistent angle. */
+const YAW = 1.12, ELEV = 0.85
+export const TO_CAMERA = { x: Math.cos(ELEV) * Math.sin(YAW), y: Math.sin(ELEV), z: -Math.cos(ELEV) * Math.cos(YAW) }
+/** how far back (radians from upright) a board facing (fx, fz) should lean so it faces the
+ *  camera square on, kept between a nearly upright board and one lying nearly flat */
+export function tiltFor(fx: number, fz: number, min = 0.35, max = 1.2): number {
+  const across = TO_CAMERA.x * fx + TO_CAMERA.z * fz
+  return Math.max(min, Math.min(max, Math.atan2(TO_CAMERA.y, Math.max(0.01, across))))
+}
+
 export interface BoardSet {
   /** a board centred at (x, y0 + h/2, z), its face looking along (fx, fz), tilted back by `tilt` */
   panel: (x: number, z: number, fx: number, fz: number, w: number, h: number, y0: number, row: number, tilt?: number) => void

@@ -14,7 +14,9 @@
 import * as THREE from 'three'
 import { K, profileOf, ringPath, straightPath, sweep, endCap, sweptCrowd, peopleAt, type PathPt, type TierSpec } from './tiers'
 import { bake } from './bake'
-import { makeBoardSet, makeScoreboard, type BoardFace, type BoardSet, type Scoreboard, type ScoreNow } from './boards'
+import { makeBoardSet, makeScoreboard, tiltFor, type BoardFace, type BoardSet, type Scoreboard, type ScoreNow } from './boards'
+import * as PR from './props'
+import { bx, snowCap, snowDrift, snowHeap, type Parts } from './props'
 
 export const FIELD_L = 100     // try line to try line
 export const FIELD_W = 70
@@ -80,7 +82,7 @@ let MATS = new Map<string | number, THREE.MeshLambertMaterial>()
 const mat = (color: string | number, extra?: Partial<THREE.MeshLambertMaterialParameters>) => {
   if (extra) return new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra })
   let m = MATS.get(color)
-  if (!m) { m = new THREE.MeshLambertMaterial({ color, flatShading: true }); MATS.set(color, m) }
+  if (!m) { m = new THREE.MeshLambertMaterial({ color, flatShading: true }); m.userData.paint = true; MATS.set(color, m) }
   return m
 }
 /** one lamp glass for the whole ground: the light turns every lamp on with the tagged few */
@@ -91,7 +93,15 @@ let LAMP = new THREE.MeshBasicMaterial({ color: '#fff6d8', side: THREE.DoubleSid
 // turn the trees, hedges and roofs with the time of year without a rebuild.
 let FOLIAGE: THREE.MeshLambertMaterial[] = [], ROOFS: THREE.MeshLambertMaterial[] = []
 const leaf = (color: string) => { const m = mat(color); m.userData.base = color; FOLIAGE.push(m); return m }
-const roofOf = (color: string) => { const m = mat(color); m.userData.base = color; ROOFS.push(m); return m }
+const roofOf = (color: string) => { const m = mat(color); if (!m.userData.base) { m.userData.base = color; ROOFS.push(m) }; return m }
+/** the snow that lies on things: one material for every drift, heap and cap (shown by Ground.setSnow) */
+const snowMat = () => new THREE.MeshLambertMaterial({ color: '#f6f9fc', flatShading: true, side: THREE.DoubleSide })
+let SNOW = snowMat()
+/** the glazing in the stand roofs (both sides drawn: the swept bands wind either way round) */
+const roofLight = () => { const m = new THREE.MeshLambertMaterial({ color: '#c4ccd2', flatShading: true, side: THREE.DoubleSide }); m.userData.base = '#c4ccd2'; ROOFS.push(m); return m }
+let RLIGHT = new THREE.MeshLambertMaterial()
+/** the shared materials the props in props.ts draw from (set up afresh for each ground) */
+let P!: Parts
 
 function box(w: number, h: number, d: number, m: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m)
@@ -254,36 +264,31 @@ function crowd(len: number, rows: number, stepH: number, stepD: number, fill: nu
   return mesh
 }
 
-/** a town block: a plain building with a flat roof, for the city round a big stadium */
-function block(rnd: () => number): THREE.Group {
-  const grp = new THREE.Group()
-  const walls = ['#b9b2a6', '#9aa0a6', '#c9bfae', '#8d8478', '#a8a196']
-  const w = 12 + rnd() * 14, d = 10 + rnd() * 10, h = 8 + rnd() * 18
-  grp.add(box(w, h, d, mat(walls[Math.floor(rnd() * walls.length)]), 0, 0, 0))
-  grp.add(box(w + 0.4, 0.5, d + 0.4, roofOf('#6d6f72'), 0, h, 0))
-  // rows of windows on the two faces that show
-  for (let y = 3; y < h - 1.5; y += 3.2) grp.add(pane(w - 2, 1.1, 0, y, -d / 2 - 0.02))
-  return grp
-}
-
 /** stepped open terrace along one side, rows = how many steps */
 function terrace(len: number, rows: number, colour: string, fill = 0, rnd: () => number = Math.random): THREE.Group {
   const grp = new THREE.Group()
   const conc = mat('#b8ab98'), crush = mat('#d9d2c4')
   for (let r = 0; r < rows; r++) {
     grp.add(box(len, 0.45 * (r + 1), 0.9, r % 2 ? conc : crush, 0, 0, r * 0.9))
+    // snow lying along the front edge of every step
+    grp.add(snowCap(P, len - 0.4, 0.3, 0, 0.45 * (r + 1), r * 0.9 - 0.28, 0.1))
   }
   // a back wall in the club colour, so the ground is theirs
   grp.add(box(len, 0.45 * rows + 1.2, 0.3, mat(colour), 0, 0, rows * 0.9 + 0.1))
+  grp.add(snowCap(P, len, 0.35, 0, 0.45 * rows + 1.2, rows * 0.9 + 0.1, 0.14))
   // crush barriers
   for (let i = -len / 2 + 3; i < len / 2; i += 6) grp.add(box(0.1, 1, 0.1, mat('#6f6a63'), i, 0.45 * 3, 2.7))
+  // a snowy bank heaped against the front wall, where the stewards shovelled it
+  grp.add(snowDrift(P, -len / 2 + 1, -1.1, len / 2 - 1, -1.1, 1.2, 0.45))
   if (fill > 0) grp.add(crowd(len, rows, 0.45, 0.9, fill, colour, rnd))
   return grp
 }
 
 /** covered seated stand: rows of seats in the club colour under a sloped roof.
  *  roof false: an open seated stand (the side nearer the camera); seats false:
- *  a covered terrace, people standing on bare steps. */
+ *  a covered terrace, people standing on bare steps. The roof has its ribs,
+ *  rooflights and a gutter, a big one a lighting gantry under its front edge;
+ *  the back is clad and a stair tower stands at each end. */
 function coveredStand(len: number, rows: number, seat: string, trim: string, fill = 0, rnd: () => number = Math.random, lights = false,
   opts: { roof?: boolean; seats?: boolean } = {}): THREE.Group {
   const grp = new THREE.Group()
@@ -292,24 +297,52 @@ function coveredStand(len: number, rows: number, seat: string, trim: string, fil
   for (let r = 0; r < rows; r++) {
     grp.add(box(len, 0.5 * (r + 1), 0.9, seated || r % 2 ? stepM : stepM2, 0, 0, r * 0.9))
     if (seated) grp.add(box(len - 0.6, 0.35, 0.4, seatM, 0, 0.5 * (r + 1), r * 0.9 + 0.1))
+    // snow on the front edge of each step (and on the empty seats)
+    grp.add(snowCap(P, len - 0.6, seated ? 0.45 : 0.3, 0, 0.5 * (r + 1) + (seated ? 0.35 : 0), r * 0.9 + (seated ? 0.1 : -0.28), 0.1))
   }
   const depth = rows * 0.9, h = 0.5 * rows
-  grp.add(box(len, h + (roofed ? 4.5 : 1.2), 0.4, roofed ? mat('#cbc4b8') : mat(seat), 0, 0, depth + 0.2))
+  const wallH = h + (roofed ? 4.5 : 1.2)
+  grp.add(box(len, wallH, 0.4, roofed ? mat('#cbc4b8') : mat(seat), 0, 0, depth + 0.2))
   // the side walls, so the stand reads as built, not as a slice
   for (const sx of [-1, 1]) grp.add(box(0.4, h + (roofed ? 4.5 : 1), depth + 0.6, mat('#b9b2a6'), sx * (len / 2 + 0.2), 0, depth / 2 - 0.1))
+  // THE BACK: profiled cladding (upright ribs), a band in the club colour along the top
+  if (len >= 25) {
+    const rib = mat('#b9b2a6')
+    for (let x = -len / 2 + 1; x < len / 2; x += 2) grp.add(bx(0.18, wallH - 0.4, 0.14, rib, x, 0.2, depth + 0.46))
+    grp.add(bx(len, 0.7, 0.12, mat(trim), 0, wallH - 1.1, depth + 0.48))
+    // stair towers at the ends (and the middle of a long one), up to the back of the top row
+    const tx = len >= 80 ? [-len / 2 + 3, 0, len / 2 - 3] : [-len / 2 + 2.5, len / 2 - 2.5]
+    for (const x of tx) { const t = PR.stairTower(P, 4, 3.6, Math.max(4, wallH - 1.2), '#cbc4b8'); t.position.set(x, 0, depth + 2.3); t.rotation.y = Math.PI; grp.add(t) }
+  }
+  if (!roofed) grp.add(snowCap(P, len, 0.45, 0, wallH, depth + 0.2, 0.14))
   if (roofed) {
-    // roof: a thin slab, raised at the back, columns at the front
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(len + 1, 0.3, depth + 3), roofOf('#8e9399'))
-    roof.position.set(0, h + 4.2, depth / 2 - 0.8); roof.rotation.x = -0.12
-    roof.castShadow = true; roof.receiveShadow = true; grp.add(roof)
-    grp.add(box(len + 1, 0.9, 0.2, mat(trim), 0, h + 3.4, -2.2))
+    // the roof as one group, raised at the back: slab, ribs, rooflights, gutter, and its snow
+    const D = depth + 3
+    const roofG = new THREE.Group(); roofG.position.set(0, h + 4.2, depth / 2 - 0.8); roofG.rotation.x = -0.12; grp.add(roofG)
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(len + 1, 0.3, D), roofOf('#8e9399'))
+    slab.castShadow = true; slab.receiveShadow = true; roofG.add(slab)
     // the roof's ribs, so a big roof from above reads as built, not as a grey slab
-    const rib = mat('#6f757c')
+    const ribM = mat('#6f757c'), lightM = RLIGHT
     for (let i = -len / 2 + 3; i < len / 2; i += 6) {
-      const r = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, depth + 3), rib)
-      r.position.set(i, h + 4.42, depth / 2 - 0.8); r.rotation.x = -0.12; grp.add(r)
+      roofG.add(bx(0.5, 0.35, D, ribM, i, 0.08, 0))
+      // rooflights between the ribs: pale panels of glazing in the sheeting
+      if (i + 3 < len / 2 - 1) roofG.add(bx(1.6, 0.06, D * 0.32, lightM, i + 3, 0.14, -D * 0.12, false))
     }
+    // the gutter along the back, and the fascia in the trim colour along the front
+    roofG.add(bx(len + 1.2, 0.45, 0.45, steel, 0, -0.2, D / 2 + 0.1))
+    grp.add(box(len + 1, 0.9, 0.2, mat(trim), 0, h + 3.4, -2.2))
+    // snow: a cornice along the front edge, snow piled in the gutter, a skin over the sheeting
+    roofG.add(snowDrift(P, -len / 2, -D / 2 + 0.7, len / 2, -D / 2 + 0.7, 1.4, 0.45, 0.15))
+    roofG.add(snowDrift(P, -len / 2, D / 2 - 0.2, len / 2, D / 2 - 0.2, 1.2, 0.5, 0.15))
+    roofG.add(snowCap(P, len + 0.8, D - 0.6, 0, 0.2, 0, 0.1))
     for (let i = -len / 2; i <= len / 2 + 0.01; i += len / Math.max(2, Math.round(len / 16))) grp.add(box(0.25, h + 4, 0.25, steel, i, 0, -1.9))
+    // a big stand carries a lighting gantry under the front of its roof
+    if (len >= 60 && !lights) {
+      grp.add(bx(len - 6, 0.45, 0.45, steel, 0, h + 3.0, -1.4))
+      for (let x = -len / 2 + 5; x < len / 2 - 4; x += 6) {
+        const l = bx(1.0, 0.5, 0.12, LAMP, x, h + 2.45, -1.65, false); l.rotation.x = -0.6; grp.add(l)
+      }
+    }
   }
   if (fill > 0) grp.add(crowd(len - 0.6, rows, 0.5, 0.9, fill, seat, rnd))
   // a big ground lights the pitch from the roof: a strip of lamps along the front edge
@@ -422,14 +455,7 @@ function telegraphPole(x: number, z: number): THREE.Group {
   return grp
 }
 
-function car(rnd: () => number): THREE.Group {
-  const grp = new THREE.Group()
-  const paints = ['#b8c4cc', '#2f3b47', '#8c2f2f', '#e6e2d8', '#3e5c46', '#5a6470', '#c9a24a']
-  const body = mat(paints[Math.floor(rnd() * paints.length)])
-  grp.add(box(4.2, 0.8, 1.8, body, 0, 0.25, 0))
-  grp.add(box(2.3, 0.6, 1.6, mat('#3a4652'), -0.2, 1.05, 0))
-  return grp
-}
+const car = (rnd: () => number) => PR.car(P, rnd)
 
 function house(rnd: () => number): THREE.Group {
   const grp = new THREE.Group()
@@ -443,14 +469,16 @@ function house(rnd: () => number): THREE.Group {
   return grp
 }
 
-/** a hedge line: a row of low lumpy blocks */
-function hedge(len: number, rnd: () => number): THREE.Group {
+/** a hedge line: a row of low lumpy blocks, with snow along its top. gaps: [from, to] along it left open (a gate) */
+function hedge(len: number, rnd: () => number, gaps: [number, number][] = []): THREE.Group {
   const grp = new THREE.Group()
   const m = [leaf('#4a6a2e'), leaf('#56763a')]
   m.forEach(x => { x.userData.hedge = true })
   for (let x = -len / 2; x < len / 2; x += 2.2) {
+    if (gaps.some(([a, b]) => x + 1.2 > a && x - 1.2 < b)) continue
     const h = 1.2 + rnd() * 0.6
-    grp.add(box(2.4, h, 1.8, m[Math.floor(rnd() * 2)], x, 0, (rnd() - 0.5) * 0.3))
+    const z = (rnd() - 0.5) * 0.3
+    grp.add(box(2.4, h, 1.8, m[Math.floor(rnd() * 2)], x, 0, z), snowCap(P, 2.2, 1.5, x, h, z, 0.2))
   }
   return grp
 }
@@ -467,6 +495,11 @@ export interface Ground {
   flags: THREE.Mesh[]
   lamps: THREE.Mesh[]
   windows: THREE.Mesh[]
+  /** SNOW LYING (owner, 5 Dec: "piles of snow in the corners and on the roof of stands"):
+   *  show or hide the heaps in the corners, the banks along the lines and the fence,
+   *  the snow on the stand roofs, gutters and steps, on the cars and the props.
+   *  Hidden when built; the caller shows it with the snowy look. */
+  setSnow: (on: boolean) => void
   /** the live score on every scoreboard in the ground (redrawn only when it changes) */
   setScore: (s: ScoreNow) => void
   /** move what moves on its own: the LED boards and a screen flashing after a try.
@@ -494,6 +527,7 @@ function dugout(seat: string, trim: string, rnd: () => number): THREE.Group {
   g.add(box(6, 2.3, 0.15, mat('#2b3138'), 0, 0, 1))
   for (const sx of [-1, 1]) g.add(box(0.12, 2.3, 2.1, mat('#e8e4da'), sx * 2.95, 0, 0))
   const roof = box(6.4, 0.16, 2.5, mat(seat), 0, 2.3, -0.15); roof.rotation.x = 0.1; g.add(roof)
+  const sc = snowCap(P, 6.2, 2.3, 0, 2.5, -0.15, 0.14); sc.rotation.x = 0.1; g.add(sc)
   g.add(box(5.6, 0.45, 0.6, mat(trim), 0, 0.15, 0.55))
   // the replacements, sat down in their tracksuits
   const kit = [seat, '#1f2a36', seat, trim]
@@ -686,6 +720,57 @@ function sweptStand(o: Swept): SweptOut {
     l.position.set(e.x - e.nx * 0.2, e.y + 0.4, e.z - e.nz * 0.2); l.rotation.y = Math.atan2(e.nx, e.nz); l.userData.lamp = true
     group.add(l)
   }
+  // THE ROOF'S DETAIL: two bands of rooflights in the sheeting and a gutter along the back
+  const along = (i: number, f: number, up: number): [number, number] => {
+    const r = roofPts(i)
+    return [r[2][0] + (r[3][0] - r[2][0]) * f, r[2][1] + (r[3][1] - r[2][1]) * f + up]
+  }
+  const roofed = (i: number) => W[i] > 4
+  const flatAt = (i: number): [number, number] => [profs[i].top[0], profs[i].top[1]]
+  for (const [f0, f1] of [[0.22, 0.34], [0.58, 0.7]]) {
+    const band = new THREE.Mesh(sweep(o.path, i => roofed(i) ? [along(i, f0, 0.06), along(i, f1, 0.06)] : [flatAt(i), flatAt(i)],
+      () => 0, () => '#ffffff', o.closed), RLIGHT)
+    band.receiveShadow = true; group.add(band)
+  }
+  const gutter = new THREE.Mesh(sweep(o.path, i => {
+    const [dT, yT] = profs[i].top
+    if (W[i] < 0.3) return [[dT, yT], [dT, yT], [dT, yT], [dT, yT]]
+    return [[dT - 0.1, yT + 0.35], [dT + 0.4, yT + 0.35], [dT + 0.4, yT + 1.0], [dT - 0.1, yT + 1.0]]
+  }, () => 0, () => '#ffffff', o.closed, true), steel)
+  gutter.castShadow = true; group.add(gutter)
+  // stair towers against the back, at the ends of a straight stand and every so often round a bowl
+  const towerAt = o.closed ? o.path.map((_, i) => i).filter(i => i % 9 === 4) : [0, o.path.length - 1]
+  for (const i of towerAt) {
+    const p = o.path[i], [dT, yT] = profs[i].top
+    if (yT < 6) continue
+    const t = PR.stairTower(P, 4.5, 4, yT * 0.8, '#cfc8bb')
+    t.position.set(p.x + p.nx * (dT + 2.9), 0, p.z + p.nz * (dT + 2.9)); t.rotation.y = Math.atan2(-p.nx, -p.nz) + Math.PI
+    group.add(t)
+  }
+  // SNOW: a cornice along the roof's front edge, a drift in the gutter, and a line along
+  // the front edge of every row (where it settles on the step in front of the seats)
+  const snowSweep = (prof: (i: number) => [number, number][], closedProfile = false) => {
+    const m = new THREE.Mesh(sweep(o.path, prof, () => 0, () => '#ffffff', o.closed, closedProfile), SNOW)
+    m.userData.snow = true; m.receiveShadow = true; group.add(m)
+  }
+  snowSweep(i => {
+    if (!roofed(i)) return [flatAt(i), flatAt(i), flatAt(i)]
+    const a = along(i, 0.02, 0.02), b = along(i, 0.12, 0.02)
+    return [a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.4], b]
+  }, true)
+  snowSweep(i => {
+    const [dT, yT] = profs[i].top
+    if (W[i] < 0.3) return [[dT, yT], [dT, yT], [dT, yT]]
+    return [[dT - 1.4, yT + 0.95], [dT - 0.1, yT + 1.45], [dT - 0.1, yT + 0.92]]
+  }, true)
+  profs[0].kinds.forEach((k, j) => {
+    if (k !== K.Seat) return
+    snowSweep(i => {
+      const [d0, y0] = profs[i].pts[j], [d1] = profs[i].pts[j + 1]
+      if (d1 - d0 < 0.2) return [[d0, y0], [d0, y0]]
+      return [[d0 + 0.02, y0 + 0.05], [d0 + 0.32, y0 + 0.05]]
+    })
+  })
   const people = sweptCrowd(o.path, i => profs[i], o.closed, o.fill, coatsOf(o.seat), o.rnd, o.spacing ?? 0.8)
   if (people) group.add(people)
   // the ribbon sits along the top of the boxes, just proud of the fascia, facing the pitch
@@ -709,6 +794,7 @@ export function buildGround(spec: GroundSpec): Ground {
   FOLIAGE = []; ROOFS = []; MATS = new Map()
   LAMP = new THREE.MeshBasicMaterial({ color: '#fff6d8', side: THREE.DoubleSide })
   GLASS = new THREE.MeshLambertMaterial({ color: '#3a4652', emissive: '#ffcf7a', emissiveIntensity: 0.3, side: THREE.DoubleSide })
+  SNOW = snowMat(); RLIGHT = roofLight()
   const root = new THREE.Group()
   const halfL = FIELD_L / 2 + IN_GOAL, halfW = FIELD_W / 2
 
@@ -719,6 +805,7 @@ export function buildGround(spec: GroundSpec): Ground {
   const apron = new THREE.Mesh(new THREE.PlaneGeometry((halfL + RUN_OFF) * 2, (halfW + RUN_OFF) * 2), new THREE.MeshLambertMaterial({ color: '#6a8f3f', flatShading: true }))
   apron.rotation.x = -Math.PI / 2; apron.position.y = -0.01; apron.receiveShadow = true
   root.add(apron)
+  P = { mat, leaf, roofOf, glass: GLASS, lamp: LAMP, snow: SNOW, grass: apron.material as THREE.Material }
 
   const pitch = new THREE.Mesh(new THREE.PlaneGeometry(halfL * 2, halfW * 2),
     new THREE.MeshLambertMaterial({ map: pitchTexture(spec.pitch ?? { quality: 3, surface: 'grass', wear: 0.2, mud: 0 }), emissive: '#2a3a10', emissiveIntensity: 0.55 }))
@@ -782,21 +869,27 @@ export function buildGround(spec: GroundSpec): Ground {
       return
     }
     // CAMERA CARPETS: the camera sits high off the +x end, so an upright board on the
-    // far touchline is seen nearly edge on and its name is a sliver. The boards lean
-    // well back, the way the angled boards behind a TV try line do, so they face the
-    // camera, stay low (about a metre) and still carry a name big enough to read.
+    // far touchline is seen nearly edge on and its name is a sliver. Every board leans
+    // back by the same rule (tiltFor, boards.ts) until it faces the camera square on:
+    // the far touchline's lie back further (the camera looks along them), the ones
+    // behind the far posts stand straighter (it looks at them). Both stay inside the
+    // fence, clear of the touchline and the dead-ball line.
     const h = 3.2   // bigger, so the names carry (owner, 5 Dec)
-    ads.run(-halfL, fz - 3.2, halfL, fz - 3.2, 0, -1, h, 0.05, 1.05, s => Math.abs(s - halfL) < 12)
-    // behind the far posts the camera looks straight at them, so they stand straighter
-    ads.run(-fx + 2.6, fz - 2, -fx + 2.6, -fz + 2, 1, 0, h, 0.05, 0.7)
+    const side = tiltFor(0, -1), end = tiltFor(1, 0)
+    // the far touchline: from in-goal to in-goal, their feet 1.6 m off the touchline
+    ads.run(-halfL + 2, halfW + 1.6, halfL - 2, halfW + 1.6, 0, -1, h, 0.05, side)
+    // behind the far posts, their feet 1.8 m behind the dead-ball line
+    ads.run(-halfL - 1.8, halfW - 3, -halfL - 1.8, -halfW + 3, 1, 0, h, 0.05, end)
   }
   /** a few hand-painted boards on legs along the far rail (and the far end), a village club's */
   const painted = (xs: number[], ends: number[]) => {
     if (!ads) return
     let row = 0
-    // a sponsor's banner on a frame propped against the rail, leant back to the camera
-    for (const x of xs) ads.panel(x, fz - 1.8, 0, -1, 14, 14 / 8, 0.1, row++, 0.9)
-    for (const z of ends) ads.panel(-fx + 1.4, z, 1, 0, 14, 14 / 8, 0.1, row++, 0.6)
+    // a sponsor's banner on a frame propped against the rail, leant back to face the camera
+    const side = tiltFor(0, -1), end = tiltFor(1, 0)
+    // a little bigger than a real one (owner, 5 Dec: the left side has to read)
+    for (const x of xs) ads.panel(x, fz - 2.8, 0, -1, 18, 2.25, 0.1, row++, side)
+    for (const z of ends) ads.panel(-fx + 2.6, z, 1, 0, 18, 2.25, 0.1, row++, end)
   }
   const path = (w: number, colour = '#b5ada0') => {
     root.add(flat((fx + w) * 2, w, colour, 0, fz + w / 2), flat((fx + w) * 2, w, colour, 0, -fz - w / 2),
@@ -811,7 +904,7 @@ export function buildGround(spec: GroundSpec): Ground {
     add(portacabin(), 3, fz + 12)
     add(teaHut(S, rnd), 13, fz + 7)
     add(hookBoard(live('hook')), -halfL + 8, fz + 2.5, -1.0, 1.3)   // turned to the camera
-    painted([-42, -26, 26, 42], [])
+    painted([-45, -26, 26, 45], [])
     masts(9, [[-30, fz + 1.5], [30, fz + 1.5]])           // two training lights on the far side
     // a few hundred stood along the rail in twos and threes, more by the clubhouse
     railPeople(spots, -halfL, fz, halfL, fz, 0, 1, 2, 0.25 + fill * 0.6, rnd, true)
@@ -832,7 +925,7 @@ export function buildGround(spec: GroundSpec): Ground {
     add(clubhouse(S), -42, fz + 16, 0, 1.3)
     add(teaHut(S, rnd), 26, fz + 7)
     add(scoreHut(S, live('hut')), -halfL + 2, fz + 6, -1.0)
-    painted([-50, -36, -6, 8, 36, 50], [-16, 16])
+    painted([-48, -30, -8, 10, 30, 48], [-17, 17])
     masts(13, [[-fx + 1.5, -fz + 1.5], [fx - 1.5, -fz + 1.5], [-fx + 1.5, fz - 1.5], [fx - 1.5, fz - 1.5]])
     railPeople(spots, -halfL, -fz, halfL, -fz, 0, -1, 2, fill * 0.7, rnd)
     railPeople(spots, -halfL, fz, -17, fz, 0, 1, 2, fill * 0.55, rnd)
@@ -953,118 +1046,336 @@ export function buildGround(spec: GroundSpec): Ground {
     push = 44
   }
 
-  // the clubhouse, the stands and the cars all stand on the ground; the crowd stood on the grass
-  const stood = peopleAt(spots, coatsOf(S), rnd)
-  if (stood) root.add(stood)
-
-  // floodlight lamps, wherever they ended up
+  // floodlight lamps, wherever they ended up (only these carry beams; the street lamps just glow)
   const lamps: THREE.Mesh[] = []
   root.traverse(o => { if ((o as THREE.Mesh).userData?.lamp) lamps.push(o as THREE.Mesh) })
 
-  // THE PLACE AROUND IT: fields, a lane and a few houses for a club; a town round a
-  // stadium; a plaza and the city round the national stadium
+  // ---------------------------------------------------------------------------
+  // THE DETAIL ROUND THE GROUND (owner, 5 Dec: "everything around the stadiums
+  // needs finishing"). The camera sits high off the +x end and the -z
+  // touchline, so what it sees is the far side (+z, the left and top of the
+  // picture), the far end (-x, the top right) and the far side's +x corner (the
+  // left of the picture). That is where the detail goes; the near side and the
+  // near end stay plain, under the camera and the cards.
+  //
+  // Everything that would land on something else keeps out of its way: each
+  // piece reserves its patch, and the trees and houses scattered afterwards
+  // skip the reserved patches.
+  const keep: [number, number, number, number][] = []
+  const reserve = (x: number, z: number, w: number, d: number) => { keep.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]); }
+  const free = (x: number, z: number, pad = 4) => !keep.some(([a, b, c, d]) => x > a - pad && x < c + pad && z > b - pad && z < d + pad)
+  // the pitch, its run-off and whatever stands round it are never planted on
+  const bowlOut = L === 6 ? 44 : L === 5 ? 24 : L === 4 ? 18 : L === 3 ? 12 : L === 2 ? 10 : 4
+  reserve(0, 0, (fx + bowlOut) * 2, (fz + bowlOut) * 2)
+  const walk = 0.25 + fill * 0.75                 // how busy the ways in are (a training day: a few)
+  const flagRow = (x1: number, z1: number, x2: number, z2: number, n: number, ry: number, h = 9) => {
+    for (let i = 0; i < n; i++) {
+      const t = n > 1 ? i / (n - 1) : 0.5
+      add(PR.flagPole(P, i % 2 ? T : S, h, i % 2 ? S : T), x1 + (x2 - x1) * t, z1 + (z2 - z1) * t, ry)
+    }
+  }
+  const lampRow = (x1: number, z1: number, x2: number, z2: number, step: number, ry: number, h = 7) => {
+    const len = Math.hypot(x2 - x1, z2 - z1), n = Math.max(1, Math.floor(len / step))
+    for (let i = 0; i <= n; i++) add(PR.lampPost(P, h), x1 + (x2 - x1) * i / n, z1 + (z2 - z1) * i / n, ry)
+  }
+  const paving = (w: number, d: number, x: number, z: number, colour = '#b5ada0') => { root.add(PR.fl(w, d, mat(colour), x, z, 0.012)); reserve(x, z, w, d) }
+  /** a prop placed and its patch reserved */
+  const prop = (o: THREE.Object3D, x: number, z: number, ry: number, w: number, d: number) => { add(o, x, z, ry); reserve(x, z, w, d); return o }
+  /** the TV compound: the outside broadcast trucks in a row, dishes beside them (level 4 up) */
+  const tvCompound = (x: number, z: number, trucks: number, dishes: number) => {
+    paving(16 + dishes * 2, trucks * 5 + 4, x, z, '#8f897c')
+    for (let i = 0; i < trucks; i++) add(PR.obTruck(P, i % 2 ? '#1f2a36' : '#8c2f2f'), x - 3, z - (trucks - 1) * 2.5 + i * 5)
+    for (let i = 0; i < dishes; i++) add(PR.dish(P, 1.4 + (i % 2) * 0.5), x + 6 + (i % 2) * 2.2, z - (dishes - 1) * 1.8 + i * 3.6, 0.6)
+    gathering(spots, x, z + trucks * 2.5 + 1, 6, 1.5, Math.round(6 * walk), rnd)
+  }
+  const { gathering, walkers, queue } = PR
+  const vanColours = ['#c9a24a', '#8c2f2f', '#2f6e8c', '#e8e4da', '#3e5c46']
+  /** a fan zone: bars, burger vans, picnic benches and a crowd milling round them */
+  const fanZone = (x: number, z: number, w: number, d: number, bars: number, vans: number) => {
+    paving(w, d, x, z, '#c4bba9')
+    for (let i = 0; i < bars; i++) add(PR.barTent(P, 9, 6, S), x - w / 2 + 6 + i * 12, z + d / 2 - 4.5)
+    for (let i = 0; i < vans; i++) {
+      const vx = x + w / 2 - 4 - i * 7.5, vz = z + d / 2 - 2.5
+      add(PR.burgerVan(P, vanColours[i % vanColours.length]), vx, vz)
+      queue(spots, vx + 0.3, vz - 1.8, 0, -1, 2 + Math.round(rnd() * 4 * walk), rnd)
+    }
+    for (let i = 0; i < Math.floor(w / 6); i++) add(PR.picnicTable(P), x - w / 2 + 3 + i * 6, z - d / 2 + 3, 0)
+    gathering(spots, x, z, w / 2 - 1, d / 2 - 2, Math.round(w * d * 0.06 * walk), rnd)
+    lampRow(x - w / 2, z - d / 2, x + w / 2, z - d / 2, 12, Math.PI, 6)
+  }
+  /** turnstiles facing the way the fans come from (ry), the queue out in front of each door */
+  const gate = (x: number, z: number, doors: number, ry: number) => {
+    const g = PR.turnstiles(P, doors, S)
+    prop(g, x, z, ry, doors * 1.8 + 2, 5)
+    const fx2 = -Math.sin(ry), fz2 = -Math.cos(ry), rx = Math.cos(ry), rz = -Math.sin(ry)
+    for (let i = 0; i < doors; i++) {
+      const off = -(doors * 1.8 + 1.2) / 2 + 1.5 + i * 1.8
+      queue(spots, x + rx * off + fx2 * 2.6, z + rz * off + fz2 * 2.6, fx2, fz2, Math.round((1 + rnd() * 5) * walk), rnd)
+    }
+  }
+
+  // THE ROAD past the far side: a lane for a club, a street with a dashed middle
+  // for a small ground, a dual carriageway with its lanes marked round a stadium
+  const roadZ = L <= 3 ? fz + 38 + push : fz + 34 + push
+  if (L <= 5) {
+    const rw = L >= 4 ? 12 : 7
+    add(PR.road(P, 360, rw, L === 1 ? 1 : L <= 3 ? 2 : 4, L === 1 ? 0 : L <= 3 ? 2 : 3), 0, roadZ)
+    reserve(0, roadZ, 360, rw + 8)
+    if (L >= 2) { lampRow(-150, roadZ - rw / 2 - 1.2, 150, roadZ - rw / 2 - 1.2, L >= 4 ? 22 : 30, Math.PI); if (L >= 4) lampRow(-150, roadZ + rw / 2 + 1.2, 150, roadZ + rw / 2 + 1.2, 22, 0) }
+    // people coming along the pavement to the ground
+    walkers(spots, -120, roadZ - rw / 2 - 1.2, 110, roadZ - rw / 2 - 1.2, Math.round((L === 1 ? 10 : 40 + L * 12) * walk), 1.6, rnd)
+    // snow ploughed to the kerbs
+    for (const sz of [-1, 1]) for (let x = -160; x < 160; x += 24) root.add(snowDrift(P, x, roadZ + sz * (rw / 2 + 0.5), x + 16 + rnd() * 6, roadZ + sz * (rw / 2 + 0.5), 1.1, 0.4))
+  }
+
+  if (L === 1) {
+    // the village club: a gate off the lane, a gravel drive down to the cars,
+    // a path along behind the rail, the clubhouse lawn, the groundsman's shed
+    add(PR.fieldGate(P, 5), 40, fz + 32, 0)
+    root.add(PR.fl(5, 14, mat('#a89f8c'), 40, fz + 25))
+    reserve(40, fz + 25, 6, 16)
+    root.add(PR.fl(64, 1.8, mat('#b5ada0'), -8, fz + 4.2))
+    for (const x of [-31, -25.5, -20]) add(PR.picnicTable(P), x, fz + 6.4, 0)
+    gathering(spots, -25, fz + 6.4, 7, 1.4, Math.round(10 * walk), rnd)
+    prop(PR.shed(P), -48, fz + 12, 0, 10, 6)
+    add(PR.bikeRack(P, 4, rnd), -6, fz + 6.6, 0)
+    add(PR.bin(P), 17.5, fz + 5.2); add(PR.bin(P), -12, fz + 5.2)
+    add(PR.bench(P), 6, fz + 5.4, Math.PI)
+    lampRow(40, fz + 18, 40, fz + 30, 12, -Math.PI / 2, 5)
+    walkers(spots, 40, fz + 31, 40, fz + 18, Math.round(8 * walk), 2, rnd)
+    // the training pitch behind the far end, inside the hedge
+    prop(PR.trainingPitch(P, 40, 16, rnd), -77, 0, Math.PI / 2, 22, 46)
+  } else if (L === 2) {
+    // a small club: the car park with its bays, a gap in the hedge with the turnstiles,
+    // the shop and ticket office, a path in to the stand, the training pitch
+    prop(PR.carPark(P, 40, 18, 0.45 + fill * 0.45, rnd), 48, fz + 20, 0, 40, 18)
+    gate(16, fz + 28, 3, Math.PI)
+    flagRow(8, fz + 31, 24, fz + 31, 2, Math.PI / 2, 7)
+    prop(PR.clubShop(P, 10, S, T), 2, fz + 22, 0, 11, 8)
+    paving(3, 22, 21, fz + 16)
+    lampRow(21, fz + 8, 21, fz + 27, 10, -Math.PI / 2, 5)
+    add(PR.bikeRack(P, 5, rnd), 4, fz + 27.5, 0)
+    add(PR.bin(P), 23.5, fz + 12); add(PR.bin(P), 18.5, fz + 22)
+    walkers(spots, 21, fz + 6, 21, fz + 26, Math.round(16 * walk), 2.2, rnd)
+    queue(spots, 2 + 4.1, fz + 18, 0, -1, Math.round(4 * walk), rnd)
+    prop(PR.trainingPitch(P, 40, 16, rnd), -80, -2, Math.PI / 2, 22, 46)
+  } else if (L === 3) {
+    // a semi-pro ground: a palisade round it, turnstiles at the gate, the club shop,
+    // a burger van and a bar behind the stand, the away team's coach, a training pitch
+    prop(PR.carPark(P, 40, 18, 0.5 + fill * 0.45, rnd), 48, fz + 24, 0, 40, 18)
+    for (const [a, b] of [[-75, 4], [20, 75]]) add(PR.palisade(P, b - a), (a + b) / 2, fz + 33.5)
+    gate(12, fz + 29.5, 4, Math.PI)
+    flagRow(2, fz + 33, 22, fz + 33, 3, Math.PI / 2)
+    prop(PR.clubShop(P, 12, S, T), -4, fz + 22, 0, 13, 8)
+    add(PR.burgerVan(P, vanColours[0]), -20, fz + 19.5)
+    queue(spots, -19.7, fz + 17.7, 0, -1, Math.round(5 * walk), rnd)
+    prop(PR.barTent(P, 8, 6, S), -34, fz + 23, 0, 9, 12)
+    gathering(spots, -30, fz + 17, 10, 2.5, Math.round(26 * walk), rnd)
+    prop(PR.coach(P, '#2f3b47', T), -52, fz + 28, 0, 13, 4)
+    paving(4, 26, 12, fz + 15)
+    lampRow(16, fz + 15, 16, fz + 27, 12, -Math.PI / 2, 6)
+    for (const x of [-12, 6, 26]) add(PR.bin(P), x, fz + 17.5)
+    add(PR.bikeRack(P, 6, rnd), 28, fz + 28, 0)
+    walkers(spots, 12, fz + 4, 12, fz + 26, Math.round(22 * walk), 3, rnd)
+    prop(PR.trainingPitch(P, 44, 18, rnd), -90, -8, Math.PI / 2, 24, 50)
+  } else if (L === 4) {
+    // a club stadium: the TV compound and the coaches in the open corner on the left,
+    // turnstiles in the back of the main stand, the shop, a fan zone with bars and vans
+    tvCompound(68, fz + 26, 2, 3)
+    for (const [i, z] of [[0, fz + 24], [1, fz + 29]] as const) prop(PR.coach(P, i ? '#2f3b47' : '#e8e4da', i ? T : S), 38, z, 0, 13, 4)
+    gate(-25, fz + 24, 4, Math.PI); gate(18, fz + 24, 4, Math.PI)
+    paving(150, 7, 0, fz + 23.5, '#b5ada0')
+    prop(PR.clubShop(P, 14, S, T), 0, fz + 30, 0, 15, 8)
+    fanZone(-48, fz + 29, 28, 14, 1, 2)
+    flagRow(-20, fz + 34.5, 30, fz + 34.5, 6, Math.PI / 2)
+    walkers(spots, -60, fz + 21, 60, fz + 21, Math.round(60 * walk), 3, rnd)
+    // the car park and the training pitch beyond the far end
+    prop(PR.carPark(P, 40, 40, 0.55 + fill * 0.4, rnd), -114, 8, Math.PI / 2, 42, 42)
+    walkers(spots, -94, 8, -84, 8, Math.round(10 * walk), 8, rnd)
+    prop(PR.trainingPitch(P, 44, 26, rnd), -110, -52, 0, 52, 34)
+  } else if (L === 5) {
+    // a large stadium: the TV compound in the open corner, coaches, turnstiles all
+    // along the back of the main stand, a fan zone and the megastore behind it
+    tvCompound(82, fz + 28, 3, 4)
+    for (const [i, z] of [[0, fz + 31], [1, fz + 36]] as const) prop(PR.coach(P, i ? '#2f3b47' : '#e8e4da', i ? T : S), 48, z, 0, 13, 4)
+    for (const x of [-42, -14, 14]) gate(x, fz + 29, 5, Math.PI)
+    paving(130, 9, -6, fz + 29.5, '#b5ada0')
+    fanZone(-8, fz + 41, 56, 12, 2, 3)
+    prop(PR.clubShop(P, 16, S, T), -54, fz + 40, 0, 17, 9)
+    flagRow(-100, fz + 46, -64, fz + 46, 4, Math.PI / 2); flagRow(26, fz + 46, 66, fz + 46, 4, Math.PI / 2)
+    walkers(spots, -70, fz + 34, 70, fz + 34, Math.round(90 * walk), 4, rnd)
+    prop(PR.carPark(P, 70, 22, 0.6 + fill * 0.35, rnd), -112, fz + 35, 0, 70, 22)
+  }
+  else {
+    // the national stadium: the TV compound and the team coaches on the far side,
+    // turnstiles round the bowl, a fan zone, the megastore, flags and lamps on the plaza
+    tvCompound(52, 102, 3, 5)
+    for (const [i, z] of [[0, 97], [1, 102.5]] as const) prop(PR.coach(P, i ? '#2f3b47' : '#e8e4da', i ? T : S), 12, z, 0, 13, 4)
+    for (const x of [-72, -32]) gate(x, 91, 5, Math.PI)
+    for (const z of [-16, 16]) gate(-113, z, 5, Math.PI / 2)
+    fanZone(-82, 104, 50, 14, 2, 4)
+    prop(PR.clubShop(P, 18, S, T), -125, 46, -Math.PI / 2, 9, 19)
+    flagRow(-40, 111, 30, 111, 8, Math.PI / 2)
+    lampRow(-128, 88, 100, 88, 19, Math.PI, 7)
+    add(PR.road(P, 300, 10, 4, 3), -6, 122)
+    const side = PR.road(P, 250, 10, 4, 3); add(side, -148, 6, Math.PI / 2)
+    for (const x of [-60, 40]) add(PR.road(P, 80, 8, 2, 2), x, 168, Math.PI / 2)
+    for (let x = -150; x < 150; x += 24) root.add(snowDrift(P, x, 116.5, x + 16, 116.5, 1.1, 0.4), snowDrift(P, x, 127.5, x + 16, 127.5, 1.1, 0.4))
+  }
+
+  // the clubhouse, the stands and the cars all stand on the ground; the crowd stood on the grass
+  // (and everyone on the paths, in the queues and the fan zones), one instanced mesh
+
+  // THE PLACE AROUND IT: fields, a lane and houses for a club; terraced streets
+  // round a club stadium; blocks round a big one; the city round the national stadium
   if (L <= 3) {
+    reserve(0, roadZ, 360, 16)
     for (let i = 0; i < 46; i++) {
       const a = rnd() * Math.PI * 2
       const rx = halfL + 24 + rnd() * 40, rz = halfW + 24 + push + rnd() * 30
-      root.add(tree(rnd, Math.cos(a) * rx, Math.sin(a) * rz, 0.9 + rnd() * 0.7))
+      const x = Math.cos(a) * rx, z = Math.sin(a) * rz
+      if (free(x, z, 3)) root.add(tree(rnd, x, z, 0.9 + rnd() * 0.7))
     }
-    for (let i = -3; i <= 3; i++) root.add(telegraphPole(i * 24, fz + 30 + push))
+    const poleZ = roadZ - 8
+    for (let i = -3; i <= 3; i++) root.add(telegraphPole(i * 24, poleZ))
     const wire = new THREE.LineBasicMaterial({ color: '#2a2622', transparent: true, opacity: 0.7 })
     for (const dz of [-0.9, 0.9]) for (let i = -3; i < 3; i++) {
       const pts: THREE.Vector3[] = []
-      for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push(new THREE.Vector3(i * 24 + t * 24, 9.2 - Math.sin(Math.PI * t) * 0.9, fz + 30 + push + dz)) }
+      for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push(new THREE.Vector3(i * 24 + t * 24, 9.2 - Math.sin(Math.PI * t) * 0.9, poleZ + dz)) }
       root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wire))
     }
-  }
-  if (L <= 5) {
-    root.add(flat(360, L >= 4 ? 12 : 7, L >= 4 ? '#5d5f61' : '#7d776b', 0, fz + 34 + push, 0.01))
-  }
-  if (L >= 2 && L <= 3) {
-    // the car park off the far corner
-    root.add(flat(40, 18, '#8f897c', 48, fz + 20 + push, 0.01))
-    const cars = Math.min(24, 6 + Math.round(spec.capacity / 600))
-    for (let i = 0; i < cars; i++) {
-      const c = car(rnd)
-      c.position.set(31 + (i % 8) * 4.4, 0, fz + 14 + push + Math.floor(i / 8) * 6.5)
-      c.rotation.y = Math.PI / 2 + (rnd() - 0.5) * 0.1; root.add(c)
+    // the hedges round the fields, a gap where the way in is
+    const gaps: [number, number][] = L === 1 ? [[37, 43]] : L === 2 ? [[10, 22]] : [[6, 18]]
+    const hx = L === 1 ? 92 : L === 2 ? 96 : 106, top = roadZ - 6
+    for (const [x, z, len, rot, gp] of [[0, -fz - 36, 300, 0, []], [0, fz + 32 + push, 300, 0, gaps.map(([a, b]) => [a, b])],
+      [-hx, (top - 100) / 2, top + 100, Math.PI / 2, []], [halfL + 30, (top - 100) / 2, top + 100, Math.PI / 2, []]] as const) {
+      const h = hedge(len, rnd, gp as [number, number][]); h.position.set(x, 0, z); h.rotation.y = rot; root.add(h)
     }
-  }
-  if (L === 4 || L === 5) {
-    root.add(flat(70, 20, '#8f897c', -halfL - 40, fz + 16 + push, 0.01))
-    for (let i = 0; i < 48; i++) {
-      const c = car(rnd)
-      c.position.set(-halfL - 72 + (i % 16) * 4, 0, fz + 10 + push + Math.floor(i / 16) * 7)
-      c.rotation.y = Math.PI / 2 + (rnd() - 0.5) * 0.1; root.add(c)
-    }
-  }
-  if (L <= 3) {
-    for (const [x, z, len, rot] of [[0, -fz - 36, 300, 0], [0, fz + 32 + push, 300, 0], [-halfL - 30, 0, 200, Math.PI / 2], [halfL + 30, 0, 200, Math.PI / 2]] as const) {
-      const h = hedge(len, rnd); h.position.set(x, 0, z); h.rotation.y = rot; root.add(h)
-    }
-    for (let i = 0; i < 7; i++) {
-      const h = house(rnd)
-      h.position.set(-110 + i * 30 + rnd() * 8, 0, fz + 48 + push + rnd() * 10)
-      h.rotation.y = (rnd() - 0.5) * 0.2
-      root.add(h)
+    if (L === 1) {
+      // the village beyond the lane: houses with their gardens, and the church
+      prop(PR.church(P), -96, roadZ + 22, 0, 12, 24)
+      for (let i = 0; i < 8; i++) {
+        const x = -130 + i * 30 + rnd() * 8, z = roadZ + 14 + rnd() * 8
+        if (!free(x, z, 6)) continue
+        const h = house(rnd); h.position.set(x, 0, z); h.rotation.y = (rnd() - 0.5) * 0.2; root.add(h)
+        const g = hedge(9, rnd); g.position.set(x, 0, z - 6); root.add(g)
+      }
+    } else {
+      // a terraced street facing the ground across the road, a second one behind at a semi-pro ground
+      const rows = L === 3 ? [roadZ + 13, roadZ + 43] : [roadZ + 13]
+      if (L === 3) add(PR.road(P, 360, 6, 2, 1.5), 0, roadZ + 30)
+      for (const z of rows) for (const [x, n] of [[-112, 8], [-58, 9], [-6, 8], [44, 9], [98, 8]] as const) {
+        const r = PR.terracedRow(P, n, rnd); r.position.set(x, 0, z); root.add(r); reserve(x, z, n * 5.2, 20)
+      }
     }
     for (let i = 0; i < 18; i++) {
       const side = i % 2 ? 1 : -1
-      const z = side * (fz + 18 + rnd() * 8) + (side > 0 ? push : 0)
-      root.add(tree(rnd, -halfL - 14 + rnd() * (halfL * 2 + 28), z, 0.8 + rnd() * 0.5))
+      const x = -halfL - 14 + rnd() * (halfL * 2 + 28), z = side * (fz + 18 + rnd() * 8) + (side > 0 ? push : 0)
+      if (free(x, z, 3)) root.add(tree(rnd, x, z, 0.8 + rnd() * 0.5))
     }
   } else if (L <= 5) {
-    // the town: houses on the edge of it for a club stadium, blocks round a big one
-    const n = L === 5 ? 20 : 10
-    for (let i = 0; i < n; i++) {
-      const b = L === 4 && i % 2 ? house(rnd) : block(rnd)
-      b.position.set(-150 + i * (300 / n) + rnd() * 6, 0, fz + 52 + push + rnd() * 18)
-      root.add(b)
+    // terraced streets across the road from a club stadium; a city of blocks round a big one,
+    // with side streets running off the main road and trees along its pavement
+    for (let x = -150; x < 150; x += 20) if (free(x + 10, roadZ + 9.5, 2)) root.add(tree(rnd, x + 10, roadZ + 9.5, 0.6))
+    for (const x of [-90, 30]) { add(PR.road(P, 120, 7, 2, 2), x, roadZ + 66, Math.PI / 2); reserve(x, roadZ + 66, 12, 120) }
+    if (L === 4) {
+      add(PR.road(P, 360, 6, 2, 1.5), 0, roadZ + 30)
+      for (const z of [roadZ + 17, roadZ + 47]) for (const [x, n] of [[-124, 9], [-60, 10], [-4, 8], [60, 10], [122, 9]] as const) {
+        if (!free(x, z, 0)) continue
+        const r = PR.terracedRow(P, n, rnd); r.position.set(x, 0, z); root.add(r); reserve(x, z, n * 5.2, 20)
+      }
     }
-    for (const side of [-1, 1]) for (let i = 0; i < (L === 5 ? 5 : 3); i++) {
-      const b = block(rnd)
-      b.position.set(side * (halfL + 52 + push * 0.6 + rnd() * 30), 0, -40 + i * 26)
-      b.rotation.y = side * Math.PI / 2
-      root.add(b)
+    const rows = L === 4 ? [[roadZ + 78, 14, 30]] : [[roadZ + 22, 12, 30], [roadZ + 50, 16, 40], [roadZ + 80, 20, 50]]
+    for (const [z, h0, h1] of rows) for (let x = -170; x < 175; x += 26 + rnd() * 6) {
+      if (!free(x, z, 2)) continue
+      const b = PR.cityBlock(P, rnd, h0, h1); b.position.set(x, 0, z + (rnd() - 0.5) * 6); root.add(b); reserve(x, z, 26, 22)
     }
-    for (let i = 0; i < 16; i++) root.add(tree(rnd, -140 + i * 18, fz + 44 + push, 0.7))
+    // the blocks beyond the far end and off the near end
+    for (const sd of [-1, 1]) for (let z = -70; z < 60; z += 26) {
+      const x = sd * (halfL + 92 + rnd() * 10)
+      if (!free(x, z, 2)) continue
+      const b = PR.cityBlock(P, rnd, 10, L === 5 ? 40 : 26); b.position.set(x, 0, z); b.rotation.y = sd * Math.PI / 2; root.add(b); reserve(x, z, 24, 26)
+    }
   } else {
     // THE NATIONAL STADIUM'S SURROUNDINGS: a wide paved plaza all round, people
     // making their way in, rows of trees, a ring road, then the city and a park
     root.add(flat(270, 220, '#c4bba9', -6, 6, -0.015))   // under the apron, which stays the grass
-    root.add(flat(300, 10, '#5d5f61', -6, 122, 0.01), flat(10, 250, '#5d5f61', -148, 6, 0.01))
     const crowdOut: number[] = []
     for (let i = 0; i < 900; i++) {
       // in streams towards the turnstiles, thicker near the bowl
       const a = rnd() * Math.PI * 2, r = 1 + Math.pow(rnd(), 1.6) * 0.4
       const x = Math.cos(a) * (fx + 46) * r, z = Math.sin(a) * (fz + 44) * r
       if (x > fx + 40 || z < -fz - 40) continue   // the camera's side stays quiet
+      if (!free(x, z, 0.5) && Math.hypot(x / (fx + 44), z / (fz + 42)) > 1) continue
       crowdOut.push(x + (rnd() - 0.5) * 3, 0, z + (rnd() - 0.5) * 3)
     }
     const plaza = peopleAt(crowdOut, coatsOf(S), rnd)
     if (plaza) root.add(plaza)
     for (let i = 0; i < 22; i++) root.add(tree(rnd, -130 + i * 12, fz + 74, 0.75))
     for (let i = 0; i < 12; i++) root.add(tree(rnd, -fx - 72, -60 + i * 12, 0.75))
-    // the city: blocks along the far side and behind the far end, taller ones further out
-    for (let i = 0; i < 18; i++) {
-      const b = block(rnd)
-      b.position.set(-170 + i * 19 + rnd() * 5, 0, fz + 100 + rnd() * 30)
-      b.scale.y = 1.2 + rnd() * 1.2; root.add(b)
+    // the city: rows of blocks along the far side and behind the far end, taller further out
+    for (const [z, h0, h1] of [[152, 18, 60]] as const) for (let x = -175; x < 175; x += 24 + rnd() * 6) {
+      if (Math.abs(x + 60) < 10 || Math.abs(x - 40) < 10) continue   // the side streets
+      const b = PR.cityBlock(P, rnd, h0, h1); b.position.set(x, 0, z + (rnd() - 0.5) * 6); root.add(b)
     }
-    for (let i = 0; i < 8; i++) {
-      const b = block(rnd)
-      b.position.set(-fx - 110 - rnd() * 20, 0, -70 + i * 22)
-      b.rotation.y = -Math.PI / 2; b.scale.y = 1.1 + rnd() * 1.2; root.add(b)
+    for (let i = 0; i < 9; i++) {
+      const b = PR.cityBlock(P, rnd, 14, 50)
+      b.position.set(-fx - 115 - rnd() * 14, 0, -90 + i * 22); b.rotation.y = -Math.PI / 2; root.add(b)
     }
     // a park on the near side, where the camera looks across it
     for (let i = 0; i < 30; i++) root.add(tree(rnd, -40 + rnd() * 180, -fz - 70 - rnd() * 60, 0.9 + rnd() * 0.5))
   }
 
+  const stood = peopleAt(spots, coatsOf(S), rnd)
+  if (stood) root.add(stood)
+
+  // THE SNOW ON THE GROUND (owner, 5 Dec: "snow should have piles of snow in the
+  // corners and on the roof of stands"): the groundstaff have cleared the pitch,
+  // so it is heaped in the four corners of the run-off and banked along the
+  // touchlines and dead-ball lines, drifted against the fence on both sides of it.
+  {
+    // the heaps throw a shadow, so white on white still reads as a pile
+    const cast = (m: THREE.Mesh) => { m.castShadow = true; root.add(m) }
+    const heap = (x: number, z: number, r: number, h: number) => cast(snowHeap(P, r * (0.8 + rnd() * 0.4), h * (0.8 + rnd() * 0.4), r * (0.8 + rnd() * 0.4), x, z, 0, rnd() * 3))
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const cx = sx * (halfL + 2.8), cz = sz * (halfW + 2.6)
+      heap(cx, cz, 3.4, 2.0); heap(cx - sx * 2.2, cz + sz * 0.8, 2.4, 1.3); heap(cx + sx * 1.0, cz - sz * 2.6, 2.2, 1.1)
+    }
+    // banks along the touchlines and the dead-ball lines, in broken lengths
+    const bank = (x1: number, z1: number, x2: number, z2: number, w: number, h: number) => {
+      const len = Math.hypot(x2 - x1, z2 - z1), n = Math.max(1, Math.round(len / 9))
+      for (let i = 0; i < n; i++) {
+        const a = i / n + rnd() * 0.02, b = (i + 1) / n - 0.015 - rnd() * 0.03
+        cast(snowDrift(P, x1 + (x2 - x1) * a, z1 + (z2 - z1) * a, x1 + (x2 - x1) * b, z1 + (z2 - z1) * b, w * (0.8 + rnd() * 0.4), h * (0.7 + rnd() * 0.6)))
+      }
+    }
+    for (const sz of [-1, 1]) bank(-halfL + 4, sz * (halfW + 0.9), halfL - 4, sz * (halfW + 0.9), 1.3, 0.5)
+    for (const sx of [-1, 1]) bank(sx * (halfL + 0.9), -halfW + 4, sx * (halfL + 0.9), halfW - 4, 1.3, 0.5)
+    // drifts against the fence, inside and out
+    for (const s of [-0.7, 0.7]) {
+      bank(-fx, fz + s, fx, fz + s, 1.2, 0.45); bank(-fx, -fz + s, fx, -fz + s, 1.2, 0.45)
+      bank(-fx + s, -fz, -fx + s, fz, 1.2, 0.45); bank(fx + s, -fz, fx + s, fz, 1.2, 0.45)
+    }
+  }
+
   // the boards: one mesh for every face, their frames baked with everything else
   if (ads) root.add(ads.build(mat('#23272c')))
 
+  // THE SNOW LAYER: every cap, drift and heap lifted out into one group, baked
+  // apart from the rest and hidden until the snowy look shows it (setSnow)
+  const snow = new THREE.Group()
+  root.add(snow)
+  root.updateMatrixWorld(true)
+  const lying: THREE.Object3D[] = []
+  root.traverse(o => { if (o.userData.snow && o !== snow) lying.push(o) })
+  for (const o of lying) snow.attach(o)
+  root.remove(snow)
+
   // one draw per material for everything that never moves
   bake(root)
+  bake(snow)
+  snow.visible = false
+  root.add(snow)
 
   const flags: THREE.Mesh[] = [], windows: THREE.Mesh[] = []
   root.traverse(o => {
@@ -1076,10 +1387,14 @@ export function buildGround(spec: GroundSpec): Ground {
     const now = performance.now()
     for (const b of scoreboards) b.tick(now)
   }
-  return {
+  const ground: Ground = {
     root, flags, lamps, windows,
+    setSnow: (on: boolean) => { snow.visible = on },
     setScore: (s: ScoreNow) => { for (const b of scoreboards) b.set(s) },
     // LED boards roll, and a big screen flashes after a try; anything else needs no tick
     tick: (ads && L >= 4) || screenBoard ? tick : null,
     surfaces: { land: land.material as THREE.MeshLambertMaterial, apron: apron.material as THREE.MeshLambertMaterial, pitch: pitch.material as THREE.MeshLambertMaterial, foliage: FOLIAGE, roofs: ROOFS } }
+  // for the screenshots and the speed check in the dev build (world-test: __ground.setSnow(true))
+  if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __ground: Ground }).__ground = ground
+  return ground
 }
