@@ -34,6 +34,7 @@ import { backdropCss, type LightLook, type SkyNow } from '../light'
 import { clockWord, weatherAt, type DayPlan, type Sky } from '../../game/match/elements'
 import type { MatchEvent } from '../../game/model'
 import { matchStats } from '../../game/match/stats'
+import { floodsOf } from '../../game/match/elements'
 import { worldDay, pitchState } from '../season'
 import { tierOf, TIER_WORD, type PitchState } from '../ground'
 import { createElement } from 'react'
@@ -222,7 +223,7 @@ function skyAtMinute(min: number): { now: SkyNow; mud: number; sky: Sky; tick: n
       rain: a.snow ? rain * 0.45 : storm ? Math.max(rain, 0.95) : rain,
       snow: a.snow ? rain : 0,
       fog: mix(a.fog, b.fog),
-      floods: p.floods,
+      floods: q.get('cap') ? floodsOf(CAP) : p.floods,   // a previewed ground brings its own lights
       sunLow: mix(a.sunLow, b.sunLow),
     },
     mud: mix(mudAt[t0], mudAt[t1]),

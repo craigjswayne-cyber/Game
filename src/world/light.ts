@@ -132,17 +132,46 @@ function leafColour(base: string, leaves: Leaves, i: number): string | null {
   return null    // bare: no leaves at all
 }
 
+/** the beams' strength against the old narrow ones (wider, softer fall-off, one per quarter) */
+const SPOT_K = 0.27
+const spotWarm = new THREE.Color('#ffc98a'), spotWhite = new THREE.Color('#f3f7ff')
+
 export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: THREE.Mesh[], parent: THREE.Object3D = scene,
   surfaces?: Surfaces): Lighting {
-  // one beam from each floodlight mast onto the pitch, off in daylight
+  // THE FLOODLIGHTS LIGHT THE WHOLE PITCH (owner, 5 Dec: "the whole pitch
+  // needs to be lit up"). One wide beam per corner of the ground, however many
+  // lamps it has (a stadium's roof strip is dozens of lamps and would be dozens
+  // of lights): the lamps in each quarter are averaged into one beam, aimed
+  // into that quarter of the pitch, wide and soft enough to overlap the others,
+  // so the corners and the in-goals are lit as well as the middle.
   const spots: THREE.SpotLight[] = []
-  for (const l of lamps) {
-    const sp = new THREE.SpotLight('#fff3dc', 0, 260, 0.62, 0.65, 1.6)
-    const w = new THREE.Vector3(); l.getWorldPosition(w)
-    sp.position.copy(parent.worldToLocal(w.clone()))
-    sp.target.position.set(sp.position.x * 0.15, 0, sp.position.z * 0.15)
-    parent.add(sp, sp.target)
-    spots.push(sp)
+  {
+    const quarters = new Map<string, { p: THREE.Vector3; n: number }>()
+    for (const l of lamps) {
+      const w = parent.worldToLocal(l.getWorldPosition(new THREE.Vector3()))
+      const k = `${w.x >= 0 ? 1 : 0}${w.z >= 0 ? 1 : 0}`
+      const q = quarters.get(k) ?? { p: new THREE.Vector3(), n: 0 }
+      q.p.add(w); q.n++; quarters.set(k, q)
+    }
+    // every quarter gets a beam: a ground lit only from its far roofs still
+    // throws light onto the near half, from the mirror of the lamps it has
+    if (quarters.size) for (const k of ['00', '01', '10', '11']) {
+      if (quarters.has(k)) continue
+      const mx = quarters.get(`${k[0] === '1' ? 0 : 1}${k[1]}`), mz = quarters.get(`${k[0]}${k[1] === '1' ? 0 : 1}`)
+      const src = mx ?? mz ?? [...quarters.values()][0]
+      const p = src.p.clone().divideScalar(src.n)
+      if (mx) p.x = -p.x; else if (mz) p.z = -p.z; else { p.x = -p.x; p.z = -p.z }
+      quarters.set(k, { p, n: 1 })
+    }
+    for (const { p, n } of quarters.values()) {
+      p.divideScalar(n)
+      const sp = new THREE.SpotLight('#fff3dc', 0, 360, 1.15, 0.9, 1.25)
+      // lifted well above the pitch, so each beam falls steeply enough to reach its own corner and in-goal
+      sp.position.set(p.x * 1.05, Math.max(p.y + 14, 34), p.z * 1.05)
+      sp.target.position.set(Math.sign(p.x) * 24, 0, Math.sign(p.z) * 15)
+      parent.add(sp, sp.target)
+      spots.push(sp)
+    }
   }
   const sky = new THREE.HemisphereLight('#ffffff', '#444444', 1)
   scene.add(sky)
@@ -186,7 +215,12 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
     sun.position.copy(dir).multiplyScalar(220)
     // THE FLOODLIGHTS come up as the daylight goes, as far as the ground has them
     const lit = s ? clamp01(s.floods) * smooth((0.85 - dl) / 0.6) : 0
-    const spotI = s ? Math.max(p.spots * 0.35 * (1 - dl), 2500 * lit) : p.spots
+    // a club's few poles are dim and warm; an international stadium's rig is
+    // brilliant and white (owner, 5 Dec). Brightness goes with the square of
+    // the ground's lighting, colour from sodium orange to daylight white.
+    const fl = s ? clamp01(s.floods) : 1
+    const spotI = (s ? Math.max(p.spots * 0.35 * (1 - dl), 3000 * Math.pow(fl, 1.5) * lit) : p.spots) * SPOT_K
+    for (const sp of spots) sp.color.copy(spotWarm).lerp(spotWhite, fl * fl)
     const lampGlow = s ? Math.max(p.lamps * (1 - dl), lit) : p.lamps
     for (const l of lamps) (l.material as THREE.MeshBasicMaterial).color.copy(lampOff).lerp(lampOn, smooth((lampGlow - 0.2) / 0.4))
     for (const w of windows) (w.material as THREE.MeshLambertMaterial).emissiveIntensity = s ? p.windows + (1.4 - p.windows) * n : p.windows
@@ -203,7 +237,7 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
       const soak = (out: THREE.Color, k: 'land' | 'apron' | 'pitch') => blend(p[k], p[k], p[k], SOAKED[k], SOAKED[k], 0, 0, wet, out)
       soak(surfaces.land.color, 'land'); soak(surfaces.apron.color, 'apron'); soak(surfaces.pitch.color, 'pitch')
       // the pitch's own glow eases off at night, so the floodlights do the work and the lines keep their edge
-      surfaces.pitch.emissiveIntensity = pitchGlow * (1 - 0.5 * n)
+      surfaces.pitch.emissiveIntensity = pitchGlow * (1 - 0.5 * n + 0.35 * lit)
     }
   }
   const tmpV = new THREE.Vector3()
