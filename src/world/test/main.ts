@@ -95,7 +95,9 @@ hDot.style.background = kits.home.fill; hDot.style.borderColor = kits.home.ring
 aDot.style.background = kits.away.fill; aDot.style.borderColor = kits.away.ring
 
 const view = createWorldView(
-  { seed: homeClub.name.length * 97 + 3, capacity: homeClub.capacity, seat: homeClub.colors[0], trim: homeClub.colors[1] },
+  { seed: homeClub.name.length * 97 + 3, capacity: homeClub.capacity, seat: homeClub.colors[0], trim: homeClub.colors[1],
+    // the real attendance where the engine has one, against the ground's capacity
+    fill: Math.min(1, Math.max(0.25, (fx.att ?? homeClub.capacity * 0.7) / Math.max(1, homeClub.capacity))) },
   kits, { lite: LITE })
 view.setLook(LOOK)
 const host = $('.world'); host.appendChild(view.canvas)

@@ -23,6 +23,8 @@ export interface GroundSpec {
   capacity: number
   seat: string          // home kit colour for seats and flags
   trim: string          // second kit colour
+  /** how full the ground is, 0..1 (matchday crowd); 0 on a training day */
+  fill?: number
 }
 
 function rngOf(seed: number) {
@@ -126,8 +128,27 @@ function tree(rnd: () => number, x: number, z: number, scale = 1): THREE.Group {
   return grp
 }
 
+/** THE CROWD: people as tiny blocks on each step, in club colours and coats,
+ *  as one instanced mesh so a full stand costs one draw. fill is 0..1. */
+function crowd(len: number, rows: number, stepH: number, stepD: number, fill: number, seat: string, rnd: () => number): THREE.InstancedMesh {
+  const per = Math.floor(len / 0.75)
+  const max = per * rows
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.42, 0.9, 0.36), new THREE.MeshLambertMaterial({ flatShading: true }), max)
+  const coats = [seat, seat, '#2c3440', '#5a4a3a', '#7d8a94', '#e6e1d6', '#3d4f3a', '#8a3a2e']
+  const m = new THREE.Matrix4(), c = new THREE.Color()
+  let n = 0
+  for (let r = 0; r < rows; r++) for (let i = 0; i < per; i++) {
+    if (rnd() > fill) continue
+    m.makeTranslation(-len / 2 + 0.4 + i * 0.75 + (rnd() - 0.5) * 0.2, stepH * (r + 1) + 0.45, r * stepD + 0.35)
+    mesh.setMatrixAt(n, m); mesh.setColorAt(n, c.set(coats[Math.floor(rnd() * coats.length)])); n++
+  }
+  mesh.count = n
+  mesh.castShadow = false; mesh.receiveShadow = true
+  return mesh
+}
+
 /** stepped open terrace along one side, rows = how many steps */
-function terrace(len: number, rows: number, colour: string): THREE.Group {
+function terrace(len: number, rows: number, colour: string, fill = 0, rnd: () => number = Math.random): THREE.Group {
   const grp = new THREE.Group()
   const conc = mat('#b8ab98'), crush = mat('#d9d2c4')
   for (let r = 0; r < rows; r++) {
@@ -137,11 +158,12 @@ function terrace(len: number, rows: number, colour: string): THREE.Group {
   grp.add(box(len, 0.45 * rows + 1.2, 0.3, mat(colour), 0, 0, rows * 0.9 + 0.1))
   // crush barriers
   for (let i = -len / 2 + 3; i < len / 2; i += 6) grp.add(box(0.1, 1, 0.1, mat('#6f6a63'), i, 0.45 * 3, 2.7))
+  if (fill > 0) grp.add(crowd(len, rows, 0.45, 0.9, fill, colour, rnd))
   return grp
 }
 
 /** covered seated stand: rows of seats in the club colour under a sloped roof */
-function coveredStand(len: number, rows: number, seat: string, trim: string): THREE.Group {
+function coveredStand(len: number, rows: number, seat: string, trim: string, fill = 0, rnd: () => number = Math.random): THREE.Group {
   const grp = new THREE.Group()
   const seatM = mat(seat), stepM = mat('#a39b8e'), steel = mat('#4d5257'), roofM = mat('#8e9399')
   for (let r = 0; r < rows; r++) {
@@ -157,6 +179,7 @@ function coveredStand(len: number, rows: number, seat: string, trim: string): TH
   const fascia = box(len + 1, 0.9, 0.2, mat(trim), 0, h + 3.4, -2.2)
   grp.add(fascia)
   for (let i = -len / 2; i <= len / 2 + 0.01; i += len / 4) grp.add(box(0.25, h + 4, 0.25, steel, i, 0, -1.9))
+  if (fill > 0) grp.add(crowd(len - 0.6, rows, 0.5, 0.9, fill, seat, rnd))
   return grp
 }
 
@@ -300,22 +323,23 @@ export function buildGround(spec: GroundSpec): Ground {
   const mainRows = cap > 12000 ? 16 : cap > 6000 ? 12 : cap > 2500 ? 8 : 0
   const farRows = cap > 15000 ? 12 : cap > 4000 ? 8 : 5
   const endRows = cap > 9000 ? 7 : 0
+  const fill = spec.fill ?? 0
 
   // far side (z positive, away from the camera): covered stand when big enough, else a terrace
   if (mainRows) {
-    const s = coveredStand(FIELD_L * 0.7, mainRows, spec.seat, spec.trim)
+    const s = coveredStand(FIELD_L * 0.7, mainRows, spec.seat, spec.trim, fill, rnd)
     s.position.set(0, 0, fz + 1.5); root.add(s)
   } else {
-    const t = terrace(FIELD_L * 0.55, farRows, spec.seat); t.position.set(0, 0, fz + 1.5); root.add(t)
+    const t = terrace(FIELD_L * 0.55, farRows, spec.seat, fill, rnd); t.position.set(0, 0, fz + 1.5); root.add(t)
   }
   // near side (camera side): a low terrace with the clubhouse beside it
-  const near = terrace(FIELD_L * 0.45, Math.max(4, Math.round(farRows * 0.6)), spec.seat)
+  const near = terrace(FIELD_L * 0.45, Math.max(4, Math.round(farRows * 0.6)), spec.seat, fill * 0.9, rnd)
   near.rotation.y = Math.PI; near.position.set(14, 0, -fz - 1.5); root.add(near)
   const ch = clubhouse(spec.seat)
   ch.position.set(-38, 0, -fz - 9); root.add(ch)
   // behind each set of posts
   if (endRows) for (const side of [-1, 1]) {
-    const t = terrace(FIELD_W * 0.7, endRows, spec.seat)
+    const t = terrace(FIELD_W * 0.7, endRows, spec.seat, fill * 0.8, rnd)
     t.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2
     t.position.set(side * (fx + 1.5), 0, 0); root.add(t)
   }
