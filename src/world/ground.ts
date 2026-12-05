@@ -785,18 +785,18 @@ export function buildGround(spec: GroundSpec): Ground {
     // far touchline is seen nearly edge on and its name is a sliver. The boards lean
     // well back, the way the angled boards behind a TV try line do, so they face the
     // camera, stay low (about a metre) and still carry a name big enough to read.
-    const h = 2.4
-    ads.run(-halfL, fz - 2.6, halfL, fz - 2.6, 0, -1, h, 0.05, 1.05, s => Math.abs(s - halfL) < 12)
+    const h = 3.2   // bigger, so the names carry (owner, 5 Dec)
+    ads.run(-halfL, fz - 3.2, halfL, fz - 3.2, 0, -1, h, 0.05, 1.05, s => Math.abs(s - halfL) < 12)
     // behind the far posts the camera looks straight at them, so they stand straighter
-    ads.run(-fx + 2.2, fz - 2, -fx + 2.2, -fz + 2, 1, 0, h, 0.05, 0.7)
+    ads.run(-fx + 2.6, fz - 2, -fx + 2.6, -fz + 2, 1, 0, h, 0.05, 0.7)
   }
   /** a few hand-painted boards on legs along the far rail (and the far end), a village club's */
   const painted = (xs: number[], ends: number[]) => {
     if (!ads) return
     let row = 0
     // a sponsor's banner on a frame propped against the rail, leant back to the camera
-    for (const x of xs) ads.panel(x, fz - 1.4, 0, -1, 11, 11 / 8, 0.1, row++, 0.9)
-    for (const z of ends) ads.panel(-fx + 1.1, z, 1, 0, 11, 11 / 8, 0.1, row++, 0.6)
+    for (const x of xs) ads.panel(x, fz - 1.8, 0, -1, 14, 14 / 8, 0.1, row++, 0.9)
+    for (const z of ends) ads.panel(-fx + 1.4, z, 1, 0, 14, 14 / 8, 0.1, row++, 0.6)
   }
   const path = (w: number, colour = '#b5ada0') => {
     root.add(flat((fx + w) * 2, w, colour, 0, fz + w / 2), flat((fx + w) * 2, w, colour, 0, -fz - w / 2),

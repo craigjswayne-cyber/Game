@@ -10,7 +10,7 @@ import type { Kit } from './kit'
 export let FACE_TURN = 0
 export function setFaceTurn(r: number) { FACE_TURN = r }
 
-export const DISC_R = 1.85          // metres: a puck, not a plate (5 Dec: "the discs look weird")
+export const DISC_R = 2.1          // metres: a puck, not a plate (5 Dec: "the discs look weird")
 const DISC_H = 0.36              // lower than a hockey puck: a counter on a board (owner, 5 Dec: "the discs look a bit odd")
 const BEVEL = 0.12
 

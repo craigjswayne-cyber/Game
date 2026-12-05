@@ -30,7 +30,7 @@ import './test.css'
 import { newGame } from '../../game/newgame'
 import { beginMatch, playHalf } from '../../game/matchEngine'
 import { mulberry32 } from '../../game/rng'
-import { buildClip, momentAt, frameAt, clipLength, type ClipSpec } from '../../ui/HighlightClip'
+import { buildClip, momentAt, frameAt, clipLength, clipTimeline, type ClipSpec } from '../../ui/HighlightClip'
 import { statColours, matchKits } from '../kit'
 import { createWorldView, type PitchFrame } from '../view'
 import { backdropCss, type LightLook, type SkyNow } from '../light'
@@ -355,19 +355,23 @@ function showLines(upTo: number) {
 
 // ---- the moment: big type, confetti, a floating gain ----
 const moment = $('.moment')
-function celebrate(word: string, delta: string, ours = true) {
-  moment.innerHTML = `<h1 class="${ours ? '' : 'theirs'}">${word}</h1>${ours ? `<div class="delta">${delta}</div>` : ''}`
-  if (!ours) { moment.querySelector('h1')!.addEventListener('animationend', e => { if ((e as AnimationEvent).animationName === 'out') moment.innerHTML = '' }); return }
-  const colours = ['#34c06f', '#ffffff', '#e9be68']
-  for (let i = 0; i < 34; i++) {
-    const c = document.createElement('i'); c.className = 'conf'
-    c.style.left = `${(i * 37) % 100}%`; c.style.background = colours[i % 3]
-    c.style.animationDuration = `${1.6 + (i % 5) * 0.35}s`; c.style.animationDelay = `${(i % 7) * 0.05}s`
-    root.querySelector('.match')!.appendChild(c)
-    c.addEventListener('animationend', () => c.remove())
-  }
-  // the moment clears itself when its own fade ends (not on a wall-clock timer)
-  moment.querySelector('h1')!.addEventListener('animationend', e => { if ((e as AnimationEvent).animationName === 'out') moment.innerHTML = '' })
+/** THE TRY, CALLED LIKE A BROADCAST (owner, 5 Dec: the confetti "feels a
+ *  little cheesy and too AI ... find a more premium look"). No confetti: a
+ *  glass band wipes across in the scoring side's colour with a single sheen of
+ *  light, the scorer and the minute, the points for your side; the scoreboard
+ *  number lifts. Theirs gets the same band, quieter and with no points. */
+function celebrate(word: string, delta: string, ours = true, who?: { name?: string; min?: number; colour: string }) {
+  const col = who?.colour ?? '#34c06f'
+  moment.innerHTML = `<div class="sting ${ours ? 'ours' : 'theirs'}" style="--c:${col}">
+    <i class="bar"></i>
+    <div class="txt"><b>${word}</b>${who?.name ? `<span>${who.name}${who.min != null ? ` · ${who.min}'` : ''}</span>` : ''}</div>
+    ${ours ? `<em>${delta}</em>` : ''}
+    <i class="sheen"></i>
+  </div>`
+  const sb = $('.sb-score')
+  sb.classList.remove('pulse'); void sb.offsetWidth; sb.classList.add('pulse')
+  // it clears itself when its own exit ends (not on a wall-clock timer)
+  moment.querySelector('.sting')!.addEventListener('animationend', e => { if ((e as AnimationEvent).animationName === 'stingOut') moment.innerHTML = '' })
 }
 
 // ---- playback. THE PITCH ONLY COMES UP FOR A MOMENT (owner, 5 Dec: "when
@@ -487,15 +491,24 @@ function tick(now: number) {
         }
       } else {
         t += dt
+        // THE TRY IS GIVEN WHEN IT IS GROUNDED (owner, 5 Dec: "tries are scored
+        // and it takes a while for the referee to confirm"): the call, the score
+        // and the line go up as the ball is put down, or after the TMO's look
+        // where there is one (the clip's banner time), not when the clip ends
+        const given = c.spec.kind === 'try' ? clipTimeline(c.spec).banner : c.len
+        if (t >= given && celebrated !== ci) {
+          celebrated = ci
+          showLines(c.at)
+          if (c.spec.kind === 'try') {
+            const e = events[c.at], ours = c.spec.attackHome === (fx.homeId === CLUB)
+            const sc = statColours(kits)
+            celebrate('TRY', '+5', ours, { name: e?.playerName, min: e?.min, colour: c.spec.attackHome ? sc.home : sc.away })
+          }
+        }
         if (t >= c.len) {
           t = c.len; hold = 1.4
           showLines(c.at)
-          if (c.spec.kind === 'try' && celebrated !== ci) {
-            celebrated = ci
-            // your try gets the full moment; theirs is called, not celebrated
-            celebrate('TRY', '+5', c.spec.attackHome === (fx.homeId === CLUB))
-          }
-        } else if (t > 0.05) showLines(Math.max(0, c.at - 1))
+        } else if (t > 0.05 && t < given) showLines(Math.max(0, c.at - 1))
       }
       if (mode === 'clip') view.setFrame(toFrame(clips[Math.min(ci, clips.length - 1)].spec, t))
     }
