@@ -97,15 +97,17 @@ function pitchTexture(): THREE.CanvasTexture {
 
 function posts(x: number): THREE.Group {
   const grp = new THREE.Group()
-  const white = mat('#f1efe8')
-  const pad = mat('#2f6e3e')
+  // the sun sits behind the far stand, so the camera sees the shaded side of the posts;
+  // they glow a little so they read white whatever the light (owner, 5 Dec)
+  const white = mat('#f6f3ec', { emissive: '#e9e4d8', emissiveIntensity: 0.7 })
+  const pad = mat('#3f8a50', { emissive: '#2f6e3e', emissiveIntensity: 0.45 })
   for (const z of [-2.8, 2.8]) {
-    const up = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 13, 6), white)
+    const up = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.19, 13, 6), white)
     up.position.set(x, 6.5, z); up.castShadow = true; grp.add(up)
     const p = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 2, 6), pad)
     p.position.set(x, 1, z); p.castShadow = true; grp.add(p)
   }
-  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 5.6, 6), white)
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 5.6, 6), white)
   bar.rotation.x = Math.PI / 2; bar.position.set(x, 3, 0); bar.castShadow = true; grp.add(bar)
   return grp
 }
