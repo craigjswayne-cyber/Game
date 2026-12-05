@@ -261,6 +261,8 @@ function hedge(len: number, rnd: () => number): THREE.Group {
 
 export interface Ground {
   root: THREE.Group
+  /** the surfaces the weather changes: land, apron, pitch */
+  surfaces: { land: THREE.MeshLambertMaterial; apron: THREE.MeshLambertMaterial; pitch: THREE.MeshLambertMaterial }
   flags: THREE.Mesh[]
   lamps: THREE.Mesh[]
   windows: THREE.Mesh[]
@@ -370,5 +372,5 @@ export function buildGround(spec: GroundSpec): Ground {
     if ((o as THREE.Mesh).userData?.flag) flags.push(o as THREE.Mesh)
     if ((o as THREE.Mesh).userData?.window) windows.push(o as THREE.Mesh)
   })
-  return { root, flags, lamps, windows }
+  return { root, flags, lamps, windows, surfaces: { land: land.material as THREE.MeshLambertMaterial, apron: apron.material as THREE.MeshLambertMaterial, pitch: pitch.material as THREE.MeshLambertMaterial } }
 }

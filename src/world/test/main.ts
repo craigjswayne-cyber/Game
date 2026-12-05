@@ -62,6 +62,7 @@ root.innerHTML = `
   <div class="sky"></div>
   <div class="world"></div>
   <div class="shafts"></div>
+  <div class="rain"></div>
   <div class="grain"></div>
   <div class="scorebug glass">
     <div class="sb-row">

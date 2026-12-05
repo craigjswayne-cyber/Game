@@ -78,7 +78,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   const g = buildGround(ground)
   world.add(g.root)
   world.updateMatrixWorld(true)
-  const light = makeLighting(scene, g.lamps, g.windows, world)
+  const light = makeLighting(scene, g.lamps, g.windows, world, g.surfaces)
 
   // drifting cloud shadows: a dark, soft texture slid slowly over the ground
   const clouds = new THREE.Mesh(new THREE.PlaneGeometry(420, 420),

@@ -21,25 +21,26 @@ interface Preset {
   bg: [string, string]       // top and bottom of the backdrop gradient
   lamps: number              // floodlight glow, 0 off
   spots: number              // floodlight beams on the pitch
+  land: string; apron: string; pitch: string   // weather on the ground: tints
   windows: number
 }
 
 const PRESETS: Record<LightLook, Preset> = {
   sun: {
     sky: '#ffd2a8', ground: '#5a5a3a', skyI: 0.9, sun: '#ffd9ad', sunI: 3.0, sunDir: [-70, 30, 25],
-    fog: '#e9945a', fogNear: 160, fogFar: 430, bg: ['#f0a35f', '#c3653f'], lamps: 0.2, windows: 0.35, spots: 0,
+    fog: '#e9945a', fogNear: 160, fogFar: 430, bg: ['#f0a35f', '#c3653f'], lamps: 0.2, windows: 0.35, spots: 0, land: '#a39a55', apron: '#6a8f3f', pitch: '#ffffff',
   },
   flood: {
     sky: '#3c4f75', ground: '#0d130e', skyI: 0.28, sun: '#cfe0ff', sunI: 0.35, sunDir: [20, 60, 40],
-    fog: '#0e1522', fogNear: 120, fogFar: 380, bg: ['#0b1220', '#1c2840'], lamps: 1, windows: 1.4, spots: 3800,
+    fog: '#0e1522', fogNear: 120, fogFar: 380, bg: ['#0b1220', '#1c2840'], lamps: 1, windows: 1.4, spots: 3800, land: '#7d7a55', apron: '#56763a', pitch: '#ffffff',
   },
   wet: {
     sky: '#b9c2c7', ground: '#3d4a37', skyI: 1.0, sun: '#dfe6ea', sunI: 0.9, sunDir: [-20, 70, -30],
-    fog: '#9aa5ab', fogNear: 90, fogFar: 330, bg: ['#a9b4ba', '#7f8b91'], lamps: 0.5, windows: 0.6, spots: 0,
+    fog: '#9aa5ab', fogNear: 90, fogFar: 330, bg: ['#a9b4ba', '#7f8b91'], lamps: 0.5, windows: 0.6, spots: 0, land: '#666b55', apron: '#4a6236', pitch: '#b7c2b4',
   },
   golden: {
-    sky: '#ffd77a', ground: '#5a5a24', skyI: 1.2, sun: '#ffe0a0', sunI: 2.9, sunDir: [-45, 50, -30],
-    fog: '#f2b860', fogNear: 170, fogFar: 450, bg: ['#ffcf6e', '#e08a3c'], lamps: 0.4, windows: 0.5, spots: 0,
+    sky: '#ffd99a', ground: '#5a5a30', skyI: 0.85, sun: '#ffd890', sunI: 2.3, sunDir: [-45, 50, -30],
+    fog: '#f2b860', fogNear: 170, fogFar: 450, bg: ['#ffcf6e', '#e08a3c'], lamps: 0.4, windows: 0.5, spots: 0, land: '#a8944c', apron: '#6c8c3a', pitch: '#fff2d6',
   },
 }
 
@@ -48,7 +49,8 @@ export function backdropCss(look: LightLook): string {
   return `linear-gradient(180deg, ${a}, ${b})`
 }
 
-export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: THREE.Mesh[], parent: THREE.Object3D = scene): Lighting {
+export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: THREE.Mesh[], parent: THREE.Object3D = scene,
+  surfaces?: { land: THREE.MeshLambertMaterial; apron: THREE.MeshLambertMaterial; pitch: THREE.MeshLambertMaterial }): Lighting {
   // one beam from each floodlight mast onto the pitch, off in daylight
   const spots: THREE.SpotLight[] = []
   for (const l of lamps) {
@@ -82,6 +84,7 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
       for (const l of lamps) (l.material as THREE.MeshBasicMaterial).color.set(p.lamps > 0.5 ? '#fffbe8' : '#d9d4c4')
       for (const w of windows) (w.material as THREE.MeshLambertMaterial).emissiveIntensity = p.windows
       for (const sp of spots) sp.intensity = p.spots
+      if (surfaces) { surfaces.land.color.set(p.land); surfaces.apron.color.set(p.apron); surfaces.pitch.color.set(p.pitch) }
     },
   }
   api.set('sun')
