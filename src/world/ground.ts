@@ -183,30 +183,59 @@ function coveredStand(len: number, rows: number, seat: string, trim: string, fil
   return grp
 }
 
+/** a gable roof over a w x d footprint, ridge along x, its own overhang */
+function gable(w: number, d: number, rise: number, m: THREE.Material): THREE.Mesh {
+  const o = 0.6
+  const shape = new THREE.Shape([new THREE.Vector2(-d / 2 - o, 0), new THREE.Vector2(d / 2 + o, 0), new THREE.Vector2(0, rise)])
+  const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: w + o * 2, bevelEnabled: false }), m)
+  roof.rotation.y = Math.PI / 2; roof.position.x = -w / 2 - o
+  roof.castShadow = true; roof.receiveShadow = true
+  return roof
+}
+
+/** THE CLUBHOUSE (5 Dec, after the concept): the club's front room. A long
+ *  timber hall with a pitched roof, a cross wing, a covered veranda facing the
+ *  pitch with lit windows and a door, a chimney and the club flag. Built
+ *  facing -z: the pitch side. */
 function clubhouse(seat: string): THREE.Group {
   const grp = new THREE.Group()
-  const wall = mat('#c9a57a'), roofM = mat('#6b4a3a'), win = new THREE.MeshLambertMaterial({ color: '#ffd58a', emissive: '#ffb347', emissiveIntensity: 0.25 })
-  grp.add(box(16, 5, 9, wall, 0, 0, 0))
-  // gable roof
-  const shape = new THREE.Shape([new THREE.Vector2(-5.2, 0), new THREE.Vector2(5.2, 0), new THREE.Vector2(0, 3.6)])
-  const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 17, bevelEnabled: false }), roofM)
-  roof.rotation.y = Math.PI / 2; roof.position.set(-8.5, 5, 0)
-  roof.castShadow = true; roof.receiveShadow = true; grp.add(roof)
-  // veranda facing the pitch
-  grp.add(box(16, 0.3, 3, mat('#8a6a4d'), 0, 3.6, -6))
-  for (const x of [-7.5, -2.5, 2.5, 7.5]) grp.add(box(0.25, 3.6, 0.25, mat('#8a6a4d'), x, 0, -7.3))
-  // windows on the pitch side, lit warm
-  for (const x of [-5.5, -2, 1.5, 5]) {
-    const w = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.5), win)
-    w.position.set(x, 2.5, -4.51); w.rotation.y = Math.PI; grp.add(w)
-    w.userData.window = true
+  const wall = mat('#cfa877'), trim = mat('#f0e6d2'), roofM = mat('#5e4034'), timber = mat('#7d5a42'), base = mat('#8f8578')
+  const lit = new THREE.MeshLambertMaterial({ color: '#ffd58a', emissive: '#ffb347', emissiveIntensity: 0.35 })
+  // the hall
+  grp.add(box(18, 0.6, 10, base, 0, 0, 0))
+  grp.add(box(18, 4.4, 9, wall, 0, 0.6, 0.3))
+  const hall = gable(18, 9, 3.4, roofM); hall.position.y = 5; hall.position.z = 0.3; grp.add(hall)
+  // the cross wing at one end, a touch taller
+  grp.add(box(7, 5.6, 12, wall, 9.5, 0.6, 1.2))
+  const wingRoof = new THREE.Group(); grp.add(wingRoof)
+  {
+    const o = 0.6, d = 7, w = 12, rise = 3.6
+    const shape = new THREE.Shape([new THREE.Vector2(-d / 2 - o, 0), new THREE.Vector2(d / 2 + o, 0), new THREE.Vector2(0, rise)])
+    const r = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: w + o * 2, bevelEnabled: false }), roofM)
+    r.position.set(9.5, 6.2, 1.2 - w / 2 - o); r.castShadow = true; r.receiveShadow = true
+    wingRoof.add(r)
   }
-  // a flag in the club colour
-  const pole = box(0.12, 9, 0.12, mat('#e8e6df'), 9.5, 0, -5)
-  grp.add(pole)
-  const flag = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.5), new THREE.MeshLambertMaterial({ color: seat, side: THREE.DoubleSide, flatShading: true }))
-  flag.position.set(10.75, 8.1, -5); flag.castShadow = true
-  flag.userData.flag = true
+  // the veranda along the pitch side: deck, posts, a lean-to roof
+  grp.add(box(16, 0.35, 3.4, timber, -1, 0.6, -5.6))
+  for (const x of [-8.6, -4.6, -0.6, 3.4, 6.6]) grp.add(box(0.3, 3.3, 0.3, timber, x, 0.95, -7.1))
+  const lean = new THREE.Mesh(new THREE.BoxGeometry(17, 0.25, 4.2), roofM)
+  lean.position.set(-1, 4.35, -5.8); lean.rotation.x = 0.16; lean.castShadow = true; lean.receiveShadow = true
+  grp.add(lean)
+  grp.add(box(16, 0.8, 0.12, trim, -1, 1.0, -7.15))   // the veranda rail
+  // lit windows and the door on the pitch side; windows on the wing too
+  for (const x of [-7.2, -4.2, 0.8, 3.8]) {
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.6), lit); w.position.set(x, 2.9, -4.21); w.rotation.y = Math.PI; w.userData.window = true; grp.add(w)
+    grp.add(box(2.3, 0.18, 0.1, trim, x, 1.98, -4.25))
+  }
+  grp.add(box(1.6, 2.6, 0.12, mat('#5a3a2a'), -1.7, 0.6, -4.25))   // door
+  for (const z of [-2.5, 1.5, 5]) {
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.4), lit); w.position.set(9.5 - 3.51, 3.2, z); w.rotation.y = -Math.PI / 2; w.userData.window = true; grp.add(w)
+  }
+  // chimney and the club flag
+  grp.add(box(1.1, 3.4, 1.1, mat('#8a5a46'), -6, 6.5, 2))
+  grp.add(box(0.12, 10, 0.12, trim, -10.5, 0, -6.8))
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6), new THREE.MeshLambertMaterial({ color: seat, side: THREE.DoubleSide, flatShading: true }))
+  flag.position.set(-9.2, 9.1, -6.8); flag.castShadow = true; flag.userData.flag = true
   grp.add(flag)
   return grp
 }
@@ -336,9 +365,8 @@ export function buildGround(spec: GroundSpec): Ground {
   const near = terrace(FIELD_L * 0.45, Math.max(4, Math.round(farRows * 0.6)), spec.seat, fill * 0.9, rnd)
   near.rotation.y = Math.PI; near.position.set(14, 0, -fz - 1.5); root.add(near)
   const ch = clubhouse(spec.seat)
-  ch.scale.setScalar(1.7)
-  ch.rotation.y = Math.PI
-  ch.position.set(-14, 0, fz + 13); root.add(ch)
+  ch.scale.setScalar(1.5)
+  ch.position.set(-44, 0, fz + 15); root.add(ch)
   // the scoreboard hut on the bank, in the club colour
   const hut = new THREE.Group()
   hut.add(box(6, 3.2, 3, mat('#3b3f44'), 0, 0, 0), box(6.4, 0.4, 3.4, mat(spec.seat), 0, 3.2, 0), box(5, 1.6, 0.1, mat('#1d2226'), 0, 1.2, -1.55))
@@ -383,11 +411,11 @@ export function buildGround(spec: GroundSpec): Ground {
   const lane = new THREE.Mesh(new THREE.PlaneGeometry(360, 7), mat('#7d776b'))
   lane.rotation.x = -Math.PI / 2; lane.position.set(0, 0.01, fz + 32); lane.receiveShadow = true; root.add(lane)
   const park = new THREE.Mesh(new THREE.PlaneGeometry(34, 20), mat('#8f897c'))
-  park.rotation.x = -Math.PI / 2; park.position.set(-52, 0.01, fz + 16); park.receiveShadow = true; root.add(park)
+  park.rotation.x = -Math.PI / 2; park.position.set(-14, 0.01, fz + 16); park.receiveShadow = true; root.add(park)
   const cars = Math.min(26, 6 + Math.round(cap / 900))
   for (let i = 0; i < cars; i++) {
     const c = car(rnd)
-    c.position.set(-66 + (i % 8) * 4, 0, fz + 10 + Math.floor(i / 8) * 7)
+    c.position.set(-28 + (i % 8) * 4, 0, fz + 10 + Math.floor(i / 8) * 7)
     c.rotation.y = Math.PI / 2 + (rnd() - 0.5) * 0.1
     root.add(c)
   }
