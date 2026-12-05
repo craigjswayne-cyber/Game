@@ -121,6 +121,7 @@ export function blowAbandoned(state: GameState, ctx: LiveCtx) {
         if (left != null) p.cond = clamp(Math.min(p.cond, left + 14), 4, 100)
       }
     }
+    ctx.voided = true
     rearrange(state, fx, 'lightning')
     return
   }

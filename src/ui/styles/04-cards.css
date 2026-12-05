@@ -120,6 +120,20 @@ button.card { display: block; width: calc(100% - 28px); text-align: left; }
   background: color-mix(in srgb, var(--gold) 10%, var(--surface-1)); border-color: color-mix(in srgb, var(--gold) 38%, var(--border));
 }
 
+/* A match abandoned for lightning (2.0): the same quiet gold note as a
+   resumed match. Void, it carries a title and stands in for the verdict;
+   with the hour played it is one line over the normal review. */
+.abandon-card {
+  margin: 8px 12px 4px;
+  background: color-mix(in srgb, var(--gold) 10%, var(--surface-1)); border-color: color-mix(in srgb, var(--gold) 38%, var(--border));
+}
+.abandon-card b {
+  display: block; margin-bottom: 4px;
+  font-family: var(--cond); font-size: 1.25rem; font-weight: 800; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--text-primary);
+}
+.abandon-card .meta { font-size: 0.8125rem; line-height: 1.4; }
+
 /* ---- the broadcast card: half-time, the hour, full time (idea 5) ---- */
 .score-card { margin: 8px 14px; padding: 12px 14px 12px; animation: sc-in .35s ease-out both; }
 @keyframes sc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }

@@ -477,7 +477,7 @@ export function Live() {
           {/* A FRIENDLY HAS NO COMPETITION, and this line used to print the
               separator anyway: "57' ·  · 💨 Wind", with a hole where the name
               would be. The dot belongs to the thing after it. */}
-          {done ? t('matchday.fullTime') : atHalfTime ? t('matchday.halfTime') : atBreak ? t('matchday.breakSixty') : `${Math.min(80, min)}'`}
+          {done ? t(ctx.voided ? 'matchday.abandonedLabel' : 'matchday.fullTime') : atHalfTime ? t('matchday.halfTime') : atBreak ? t('matchday.breakSixty') : `${Math.min(80, min)}'`}
           {compLabel(game.comps[fixture.compId]?.short) ? ` · ${compLabel(game.comps[fixture.compId]?.short)}${fixture.stage ? ` ${stageName(fixture.stage)}` : ''}` : ''}
           {fixture.weather && fixture.weather !== 'Dry' ? <> · <Glyph name={WEATHER_ICON[fixture.weather]} /> {weatherWord(fixture.weather)}</> : ''}
           {fixture.att ? <> · <Glyph name="crowd" /> {fixture.att.toLocaleString(localeTag())}</> : ''}
@@ -627,7 +627,10 @@ export function Live() {
           exactly that against Loughborough and went away believing the game had
           changed a result behind his back. Level and still to be settled means
           no verdict yet; the stamp waits for the extra-time event. */}
-      {done && ctx.userSideId && !(isKnockoutTie(fixture) && hs === as && !fixture.decider) && (() => {
+      {/* NO STAMP FOR A VOID MATCH (2.0). Lightning before the hour voids the
+          match: it is rearranged and replayed from 0-0, so there is no
+          result to stamp. The abandoned card below says so instead. */}
+      {done && ctx.userSideId && !ctx.voided && !(isKnockoutTie(fixture) && hs === as && !fixture.decider) && (() => {
         const isHome = ctx.userSideId === fixture.homeId
         const us = isHome ? hs : as
         const them = isHome ? as : hs
@@ -936,7 +939,7 @@ export function Live() {
         })()}
         {done && (
           <>
-            <ScoreCard label={t('matchday.fullTime')} />
+            <ScoreCard label={t(ctx.voided ? 'matchday.abandonedLabel' : 'matchday.fullTime')} />
             {/* THE WAY ON COMES FIRST (owner, 1.8.8, iOS: "Continue button
                 should always be above match stats at end of game"). It was
                 the last thing on the page, under the verdict, the stats, the
@@ -945,25 +948,45 @@ export function Live() {
             <button className="btn gold block ft-continue" onClick={finishMatch}>
               {t('matchday.continueToResults')}
             </button>
-            <div className="review-grid">
-              <div>
-                <TestVerdict fxId={live.fixture.id} />
-                <MatchVerdict />
-                <MatchFindings />
+            {/* ABANDONED FOR LIGHTNING (2.0, finalize.ts blowAbandoned). Before
+                the hour the match is void: no verdict, no ratings and no
+                findings, because none of it counts. With the hour played the
+                score stands and the review is as normal, under one line that
+                says where play stopped. */}
+            {ctx.voided && (
+              <div className="card abandon-card" role="status" data-abandoned="void">
+                <b>{t('matchday.abandonedTitle')}</b>
+                <div className="meta">{t('matchday.abandonedVoid', { min: ctx.abandoned ?? min })}</div>
               </div>
+            )}
+            {!ctx.voided && ctx.fx.abandonedAt != null && (
+              <div className="card abandon-card stands" role="status" data-abandoned="stands">
+                <div className="meta">{t('matchday.abandonedStands', { min: ctx.fx.abandonedAt })}</div>
+              </div>
+            )}
+            <div className="review-grid">
+              {!ctx.voided && (
+                <div>
+                  <TestVerdict fxId={live.fixture.id} />
+                  <MatchVerdict />
+                  <MatchFindings />
+                </div>
+              )}
               <div>
                 <StatsPanel />
               </div>
             </div>
             <div className="btn-row" style={{ margin: '4px 14px' }}>
-              <button className="btn ghost" onClick={() => setShowRatings(!showRatings)}>
-                {t(showRatings ? 'matchday.hideRatings' : 'matchday.showRatings')}
-              </button>
+              {!ctx.voided && (
+                <button className="btn ghost" onClick={() => setShowRatings(!showRatings)}>
+                  {t(showRatings ? 'matchday.hideRatings' : 'matchday.showRatings')}
+                </button>
+              )}
               <button className="btn ghost" onClick={() => setShowLog(!showLog)}>
                 {showLog ? t('matchday.hideCommentary') : t('matchday.showCommentary', { n: shown.length })}
               </button>
             </div>
-            {showRatings && <RatingsPanel />}
+            {showRatings && !ctx.voided && <RatingsPanel />}
             {showLog && shown.map((e, i) => (
               <div key={i} className={`tick-event ${cls(e)}`}>
                 <span className="min">{e.min}'</span>
