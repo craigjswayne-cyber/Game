@@ -58,7 +58,7 @@ function pitchTexture(): THREE.CanvasTexture {
   const g = c.getContext('2d')!
   // mowing bands across the pitch, 5 m wide
   for (let i = 0; i * 5 < L; i++) {
-    g.fillStyle = i % 2 ? '#5f8f3e' : '#679a44'
+    g.fillStyle = i % 2 ? '#4f8a35' : '#5e9c3f'
     g.fillRect(i * 5 * PX, 0, 5 * PX + 1, W * PX)
   }
   // in-goals a touch darker
@@ -71,7 +71,7 @@ function pitchTexture(): THREE.CanvasTexture {
     g.fillRect(rnd() * c.width, rnd() * c.height, 3, 3)
   }
   g.strokeStyle = 'rgba(255,255,255,0.92)'
-  g.lineWidth = 0.18 * PX
+  g.lineWidth = 0.26 * PX
   const X = (m: number) => (m + IN_GOAL) * PX       // field metre (0 = try line) to pixels
   const line = (x1: number, y1: number, x2: number, y2: number, dash?: number[]) => {
     g.setLineDash(dash ? dash.map(d => d * PX) : []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke()
@@ -327,16 +327,22 @@ export function buildGround(spec: GroundSpec): Ground {
 
   // far side (z positive, away from the camera): covered stand when big enough, else a terrace
   if (mainRows) {
-    const s = coveredStand(FIELD_L * 0.7, mainRows, spec.seat, spec.trim, fill, rnd)
-    s.position.set(0, 0, fz + 1.5); root.add(s)
+    const s = coveredStand(FIELD_L * 0.5, mainRows, spec.seat, spec.trim, fill, rnd)
+    s.position.set(30, 0, fz + 1.5); root.add(s)
   } else {
-    const t = terrace(FIELD_L * 0.55, farRows, spec.seat, fill, rnd); t.position.set(0, 0, fz + 1.5); root.add(t)
+    const t = terrace(FIELD_L * 0.45, farRows, spec.seat, fill, rnd); t.position.set(30, 0, fz + 1.5); root.add(t)
   }
   // near side (camera side): a low terrace with the clubhouse beside it
   const near = terrace(FIELD_L * 0.45, Math.max(4, Math.round(farRows * 0.6)), spec.seat, fill * 0.9, rnd)
   near.rotation.y = Math.PI; near.position.set(14, 0, -fz - 1.5); root.add(near)
   const ch = clubhouse(spec.seat)
-  ch.position.set(-38, 0, -fz - 9); root.add(ch)
+  ch.scale.setScalar(1.7)
+  ch.rotation.y = Math.PI
+  ch.position.set(-14, 0, fz + 13); root.add(ch)
+  // the scoreboard hut on the bank, in the club colour
+  const hut = new THREE.Group()
+  hut.add(box(6, 3.2, 3, mat('#3b3f44'), 0, 0, 0), box(6.4, 0.4, 3.4, mat(spec.seat), 0, 3.2, 0), box(5, 1.6, 0.1, mat('#1d2226'), 0, 1.2, -1.55))
+  hut.position.set(-halfL + 4, 0, fz + 6); hut.rotation.y = Math.PI; root.add(hut)
   // behind each set of posts
   if (endRows) for (const side of [-1, 1]) {
     const t = terrace(FIELD_W * 0.7, endRows, spec.seat, fill * 0.8, rnd)
@@ -361,18 +367,27 @@ export function buildGround(spec: GroundSpec): Ground {
     const x = Math.cos(a) * rx, z = Math.sin(a) * rz
     root.add(tree(rnd, x, z, 0.9 + rnd() * 0.7))
   }
-  for (let i = -3; i <= 3; i++) root.add(telegraphPole(i * 24, -fz - 26))
+  for (let i = -3; i <= 3; i++) root.add(telegraphPole(i * 24, fz + 28))
+  // the wires between the poles, two lines sagging slightly
+  {
+    const wire = new THREE.LineBasicMaterial({ color: '#2a2622', transparent: true, opacity: 0.7 })
+    for (const dz of [-0.9, 0.9]) for (let i = -3; i < 3; i++) {
+      const pts: THREE.Vector3[] = []
+      for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push(new THREE.Vector3(i * 24 + t * 24, 9.2 - Math.sin(Math.PI * t) * 0.9, fz + 28 + dz)) }
+      root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wire))
+    }
+  }
 
   // THE CLUB AROUND THE PITCH: a lane, a car park by the clubhouse, hedgerows
   // between the fields and a few houses, so the ground sits in a place
   const lane = new THREE.Mesh(new THREE.PlaneGeometry(360, 7), mat('#7d776b'))
-  lane.rotation.x = -Math.PI / 2; lane.position.set(0, 0.01, -fz - 30); lane.receiveShadow = true; root.add(lane)
+  lane.rotation.x = -Math.PI / 2; lane.position.set(0, 0.01, fz + 32); lane.receiveShadow = true; root.add(lane)
   const park = new THREE.Mesh(new THREE.PlaneGeometry(34, 20), mat('#8f897c'))
-  park.rotation.x = -Math.PI / 2; park.position.set(-60, 0.01, -fz - 15); park.receiveShadow = true; root.add(park)
+  park.rotation.x = -Math.PI / 2; park.position.set(-52, 0.01, fz + 16); park.receiveShadow = true; root.add(park)
   const cars = Math.min(26, 6 + Math.round(cap / 900))
   for (let i = 0; i < cars; i++) {
     const c = car(rnd)
-    c.position.set(-74 + (i % 8) * 4, 0, -fz - 9 - Math.floor(i / 8) * 7)
+    c.position.set(-66 + (i % 8) * 4, 0, fz + 10 + Math.floor(i / 8) * 7)
     c.rotation.y = Math.PI / 2 + (rnd() - 0.5) * 0.1
     root.add(c)
   }
@@ -381,7 +396,7 @@ export function buildGround(spec: GroundSpec): Ground {
   }
   for (let i = 0; i < 7; i++) {
     const h = house(rnd)
-    h.position.set(-110 + i * 30 + rnd() * 8, 0, -fz - 48 - rnd() * 10)
+    h.position.set(-110 + i * 30 + rnd() * 8, 0, fz + 46 + rnd() * 10)
     h.rotation.y = (rnd() - 0.5) * 0.2
     root.add(h)
   }

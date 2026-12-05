@@ -6,7 +6,7 @@
 import * as THREE from 'three'
 import type { Kit } from './kit'
 
-export const DISC_R = 1.7          // metres: big enough to read at phone size
+export const DISC_R = 2.3          // metres: big enough to read at phone size
 const DISC_H = 0.32
 
 const numberCache = new Map<string, THREE.CanvasTexture>()

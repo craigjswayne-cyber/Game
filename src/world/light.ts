@@ -27,8 +27,8 @@ interface Preset {
 
 const PRESETS: Record<LightLook, Preset> = {
   sun: {
-    sky: '#ffd2a8', ground: '#5a5a3a', skyI: 0.9, sun: '#ffd9ad', sunI: 3.0, sunDir: [-70, 30, 25],
-    fog: '#e9945a', fogNear: 160, fogFar: 430, bg: ['#f0a35f', '#c3653f'], lamps: 0.2, windows: 0.35, spots: 0, land: '#a39a55', apron: '#6a8f3f', pitch: '#ffffff',
+    sky: '#ffc08a', ground: '#4a3a2a', skyI: 0.7, sun: '#ffc48a', sunI: 3.6, sunDir: [-70, 26, 30],
+    fog: '#d9774a', fogNear: 160, fogFar: 430, bg: ['#f39a55', '#b9553a'], lamps: 0.2, windows: 0.6, spots: 0, land: '#9c6538', apron: '#5f8a3a', pitch: '#ffffff',
   },
   flood: {
     sky: '#3c4f75', ground: '#0d130e', skyI: 0.28, sun: '#cfe0ff', sunI: 0.35, sunDir: [20, 60, 40],
@@ -69,7 +69,7 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
   const cam = sun.shadow.camera
   cam.left = -110; cam.right = 110; cam.top = 90; cam.bottom = -90; cam.near = 1; cam.far = 400
   sun.shadow.bias = -0.0006
-  sun.shadow.intensity = 0.48
+  sun.shadow.intensity = 0.66
   sun.shadow.normalBias = 0.4
   scene.add(sun, sun.target)
   const api: Lighting = {

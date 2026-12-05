@@ -71,7 +71,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   // the pitch runs corner to corner: turned under a fixed camera
   const tune = (() => { try { return new URLSearchParams(location.search) } catch { return new URLSearchParams() } })()
   const num = (k: string, d: number) => { const v = Number(tune.get(k)); return Number.isFinite(v) && tune.has(k) ? v : d }
-  const YAW = num('yaw', -1.25)
+  const YAW = num('yaw', 0.95)
   world.rotation.y = YAW
   scene.add(world)
 
@@ -110,7 +110,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   world.add(ballShadow)
   const ref = makeRef(); world.add(ref)
 
-  const camera = new THREE.PerspectiveCamera(num('fov', 26), 1, 10, 1200)
+  const camera = new THREE.PerspectiveCamera(num('fov', 36), 1, 10, 1200)
   const aim = new THREE.Vector3(0, 0, num('aimz', 0))
 
   // THE FRAMING: the whole pitch, try line to try line plus the in-goals, sits
@@ -119,11 +119,11 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   // the picture is slid so the pitch is centred in that band.
   let size = { w: 1, h: 1 }, band = { top: 0, bottom: 0 }
   const corners = (() => {
-    const hl = FIELD_L / 2 + 8, hw = FIELD_W / 2 + 1
+    const hl = FIELD_L / 2 + 2, hw = FIELD_W / 2
     return [[-hl, -hw], [hl, -hw], [-hl, hw], [hl, hw]].map(([x, z]) => new THREE.Vector3(x, 0, z))
   })()
   const project = (dist: number) => {
-    const elev = num('elev', 0.98)
+    const elev = num('elev', 0.6)
     camera.position.set(0, Math.sin(elev) * dist, -Math.cos(elev) * dist + aim.z)
     camera.lookAt(aim); camera.updateMatrixWorld(); camera.updateProjectionMatrix()
     let x0 = 1, x1 = -1, y0 = 1, y1 = -1
@@ -140,7 +140,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     world.updateMatrixWorld(true)
     const usable = Math.max(120, h - band.top - band.bottom)
     // the pitch may use this share of the band and of the width
-    const wantH = (usable / h) * 2 * 0.98, wantW = 2 * 1.02
+    const wantH = (usable / h) * 2 * 1.0, wantW = 2 * num('fitw', 1.26)
     let lo = 60, hi = 900
     for (let i = 0; i < 28; i++) {
       const mid = (lo + hi) / 2, b = project(mid)

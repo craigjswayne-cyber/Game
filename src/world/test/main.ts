@@ -22,6 +22,7 @@ import { matchKits } from '../kit'
 import { createWorldView, type PitchFrame } from '../view'
 import { backdropCss, type LightLook } from '../light'
 import type { MatchEvent } from '../../game/model'
+import { matchStats } from '../../game/match/stats'
 
 const q = new URLSearchParams(location.search)
 const CLUB = q.get('club') ?? 'leicester'
@@ -71,6 +72,8 @@ root.innerHTML = `
       <div class="sb-team away"><span></span><i class="sb-dot"></i></div>
     </div>
     <div class="sb-clock">0'</div>
+    <div class="sb-poss"><span class="h"></span><i><b></b></i><span class="a"></span></div>
+    <div class="sb-label">Possession</div>
   </div>
   <div class="spacer"></div>
   <div class="feed"></div>
@@ -95,6 +98,13 @@ const [hDot, aDot] = [$('.sb-team.home .sb-dot'), $('.sb-team.away .sb-dot')]
 hDot.style.background = kits.home.fill; hDot.style.borderColor = kits.home.ring
 aDot.style.background = kits.away.fill; aDot.style.borderColor = kits.away.ring
 
+// the engine's own possession figure for the match (1.9.20 matchStats)
+{
+  const st = matchStats(ctx as never) as unknown as { possession: [number, number] }
+  const [hp, ap] = st.possession.map(v => Math.round((v <= 1 ? v * 100 : v)))
+  $('.sb-poss .h').textContent = `${hp}%`; $('.sb-poss .a').textContent = `${ap}%`
+  ;($('.sb-poss b') as HTMLElement).style.width = `${hp}%`
+}
 const view = createWorldView(
   { seed: homeClub.name.length * 97 + 3, capacity: homeClub.capacity, seat: homeClub.colors[0], trim: homeClub.colors[1],
     // the real attendance where the engine has one, against the ground's capacity
