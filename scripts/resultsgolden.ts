@@ -52,5 +52,5 @@ if (process.argv.includes('--write')) {
   const gold = existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) as Record<string, string> : {}
   for (const k of Object.keys(gold)) ok(out[k] === gold[k], `${k} plays exactly as in 1.9.20`)
   ok(Object.keys(out).length === Object.keys(gold).length, 'the same matches and careers were played')
-  done('2.0 RESULTS CHECK', '2.0 plays every seeded match and career exactly as 1.9.20 did')
+  done('2.0 RESULTS CHECK', '2.0 plays every seeded match and career exactly as the recorded 2.0 baseline (re-recorded on purpose when the conditions engine changes results)')
 }
