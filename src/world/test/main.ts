@@ -45,6 +45,7 @@ import { seedDeals } from '../../game/commercial'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { IcoPause, IcoPlay, IcoFastForward, IcoPeople } from '../../ui/icons'
+import { Crest } from '../../ui/components'
 import { Glyph } from '../../ui/glyphs'
 import { createWalkout, previewIntl, type Walkout } from './walkout'
 
@@ -185,8 +186,13 @@ const [hName, aName] = [$('.sb-team.home span'), $('.sb-team.away span')]
 hName.textContent = homeClub.short ?? homeClub.name; aName.textContent = awayClub.short ?? awayClub.name
 {
   const mine = g.clubs[CLUB]
-  $('.status .subs').textContent = '⇄ Replacements 8/8'
-  $('.status .kick').textContent = `Kicking: ${KICK_LABEL[mine?.tactic?.kickStyle ?? 'balanced'] ?? 'Balanced'}`
+  $('.status .subs').textContent = '⇄ 8/8 subs'
+  // THE PLAN, not one dial (owner, 5 Dec: the kicking balance "should be more
+  // strategy"): how the side is set to play, read from the manager's own dials
+  const tac = mine?.tactic
+  const band = (v: number | undefined, lo: string, mid: string, hi: string) => (v ?? 50) < 38 ? lo : (v ?? 50) > 62 ? hi : mid
+  const plan = tac ? [band(tac.style, 'Forward-led', 'Balanced', 'Expansive'), band(tac.tempo, 'Patient', 'Steady', 'Fast'), band(tac.defLine, 'Drift', 'Hold', 'Blitz'), `Kick ${KICK_LABEL[tac.kickStyle ?? 'balanced'] ?? 'Balanced'}`] : ['Balanced']
+  $('.status .kick').textContent = `Plan: ${plan.join(' · ')}`
   $('.puck .badge').textContent = '8'
   $('.st-head .h').textContent = homeClub.short ?? homeClub.name
   $('.st-head .a').textContent = awayClub.short ?? awayClub.name
@@ -194,6 +200,12 @@ hName.textContent = homeClub.short ?? homeClub.name; aName.textContent = awayClu
 const [hDot, aDot] = [$('.sb-team.home .sb-dot'), $('.sb-team.away .sb-dot')]
 hDot.style.background = kits.home.fill; hDot.style.borderColor = kits.home.ring
 aDot.style.background = kits.away.fill; aDot.style.borderColor = kits.away.ring
+// THE CRESTS ON THE PAGE (owner, 5 Dec): the game's own club badges, in the scoreboard
+const crestOf = (club: typeof homeClub | undefined, size: number) => club ? ico(Crest as never, { club, size, mr: 0 }) : ''
+for (const [dot, club] of [[hDot, homeClub], [aDot, awayClub]] as const) {
+  const svg = crestOf(club, 30)
+  if (svg) { const w = document.createElement('i'); w.className = 'sb-crest'; w.innerHTML = svg; dot.replaceWith(w) }
+}
 
 // the engine's own possession figure for the match (1.9.20 matchStats)
 {
@@ -344,6 +356,11 @@ function scoreTo(i: number): [number, number] {
   return [h, a]
 }
 let shownTo = -1
+// EVERY LINE IN ITS TEAM'S COLOURS (owner, 5 Dec: "the commentary should be the
+// team colours like Football Manager"): a line about one side carries that
+// side's colour; a neutral line (the referee, the weather) stays plain glass
+const teamTint = (e: MatchEvent) => (e.teamId === fx.homeId || e.teamId === fx.awayId ? ' team' : '')
+const teamVar = (e: MatchEvent) => e.teamId === fx.homeId ? `--tc:${statColours(kits).home}` : e.teamId === fx.awayId ? `--tc:${statColours(kits).away}` : ''
 let walk: Walkout | undefined           // the walk-out, full time and the bench (walkout.ts)
 const feed = $('.feed')
 function showLines(upTo: number) {
@@ -351,7 +368,7 @@ function showLines(upTo: number) {
   shownTo = upTo
   walk?.passed(upTo)
   const recent = events.slice(0, upTo + 1).filter(e => e.text && e.type !== 'SUB').slice(-2)
-  feed.innerHTML = recent.map((e, i) => `<div class="card glass${e.type === 'TRY' || e.type === 'PEN' || e.type === 'YC' ? ' key' : ''}" style="animation-delay:${i * 60}ms"><span class="min">${e.min}'</span><span>${e.text}</span></div>`).join('')
+  feed.innerHTML = recent.map((e, i) => `<div class="card glass${e.type === 'TRY' || e.type === 'PEN' || e.type === 'YC' ? ' key' : ''}${teamTint(e)}" style="animation-delay:${i * 60}ms;${teamVar(e)}"><span class="min">${e.min}'</span><span>${e.text}</span></div>`).join('')
   const [h, a] = scoreTo(upTo)
   $('.sb-score').textContent = `${h} – ${a}`
   $('.sb-clock b').textContent = `${events[upTo]?.min ?? 0}'`
@@ -366,11 +383,11 @@ const moment = $('.moment')
  *  glass band wipes across in the scoring side's colour with a single sheen of
  *  light, the scorer and the minute, the points for your side; the scoreboard
  *  number lifts. Theirs gets the same band, quieter and with no points. */
-function celebrate(word: string, delta: string, ours = true, who?: { name?: string; min?: number; colour: string }) {
+function celebrate(word: string, delta: string, ours = true, who?: { name?: string; min?: number; colour: string; crest?: string }) {
   const col = who?.colour ?? '#34c06f'
   moment.innerHTML = `<div class="sting ${ours ? 'ours' : 'theirs'}" style="--c:${col}">
     <i class="bar"></i>
-    <div class="txt"><b>${word}</b>${who?.name ? `<span>${who.name}${who.min != null ? ` · ${who.min}'` : ''}</span>` : ''}</div>
+    ${who?.crest ? `<i class="crest">${who.crest}</i>` : ''}<div class="txt"><b>${word}</b>${who?.name ? `<span>${who.name}${who.min != null ? ` · ${who.min}'` : ''}</span>` : ''}</div>
     ${ours ? `<em>${delta}</em>` : ''}
     <i class="sheen"></i>
   </div>`
@@ -432,7 +449,7 @@ function story(upTo: number) {
     return `<div class="st-row"><b>${h}</b><span>${label}<i style="--h:${share}%;--hc:${SC.home};--ac:${SC.away}"></i></span><b>${a}</b></div>`
   }).join('')
   const lines = seen.filter(e => e.text).slice(-5).reverse()
-  $('.st-feed').innerHTML = lines.map((e, i) => `<div class="line${i === 0 ? ' new' : ''}${['TRY', 'PEN', 'CON', 'DG', 'YC'].includes(e.type) ? ' key' : ''}"><span class="min">${e.min}'</span><span>${e.text}</span></div>`).join('')
+  $('.st-feed').innerHTML = lines.map((e, i) => `<div class="line${i === 0 ? ' new' : ''}${['TRY', 'PEN', 'CON', 'DG', 'YC'].includes(e.type) ? ' key' : ''}${teamTint(e)}" style="${teamVar(e)}"><span class="min">${e.min}'</span><span>${e.text}</span></div>`).join('')
   shownTo = -1; showLines(upTo)
 }
 function toFrame(spec: ClipSpec, time: number): PitchFrame {
@@ -524,7 +541,7 @@ function tick(now: number) {
           if (c.spec.kind === 'try') {
             const e = events[c.at], ours = c.spec.attackHome === (fx.homeId === CLUB)
             const sc = statColours(kits)
-            celebrate('TRY', '+5', ours, { name: e?.playerName, min: e?.min, colour: c.spec.attackHome ? sc.home : sc.away })
+            celebrate('TRY', '+5', ours, { name: e?.playerName, min: e?.min, colour: c.spec.attackHome ? sc.home : sc.away, crest: crestOf(c.spec.attackHome ? homeClub : awayClub, 44) })
           }
         }
         if (t >= c.len) {
@@ -638,7 +655,7 @@ Object.assign(window, {
     pause: (p: boolean) => setPaused(p),
     look: (l: LightLook) => { view.setLook(l); $('.sky').style.background = backdropCss(l); const m = $('.match'); m.className = `match look-${l}` },
     day,
-    celebrate,
+    celebrate, crest: (home: boolean, size = 44) => crestOf(home ? homeClub : awayClub, size),
     /** pose the walk-out or full time at t seconds (pause first) */
     walkout: (t: number) => walk?.at('walkout', t), fulltime: (t: number) => walk?.at('fulltime', t), subs: () => walk?.subs(),
   },

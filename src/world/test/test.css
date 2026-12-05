@@ -206,3 +206,18 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 .sheet { max-height: calc(100% - 300px); overflow: auto; bottom: 140px; }
 .days button { height: 38px; border-radius: 19px; font-size: .9rem !important; padding: 0 6px; border: 1px solid var(--glass-line); background: rgba(255,255,255,.06); color: var(--text); font: 700 1rem var(--display); }
 .days button.on { border-color: var(--green); background: rgba(52,192,111,.18); }
+
+/* the crests in the scoreboard */
+.sb-crest { display: grid; place-items: center; width: 30px; flex: none; font-style: normal; }
+.sb-crest svg { display: block; margin: 0 !important; }
+/* commentary in the teams' colours: a solid stripe and a wash of the colour */
+.card.team, .line.team { position: relative; }
+.card.team { border-left: 4px solid var(--tc); background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 34%, rgba(20,26,25,.9)) 0%, rgba(26,32,30,.86) 70%); }
+.line.team { padding-left: 10px; border-left: 3px solid var(--tc); background: linear-gradient(90deg, color-mix(in srgb, var(--tc) 18%, transparent) 0%, transparent 75%); border-radius: 4px; }
+/* the scorer's crest in the try sting */
+.sting { grid-template-columns: 10px auto 1fr auto; }
+.sting .crest { display: grid; place-items: center; padding-left: 14px; font-style: normal; }
+.sting .crest svg { display: block; margin: 0 !important; filter: drop-shadow(0 2px 6px rgba(0,0,0,.45)); }
+.sting.theirs .crest svg { width: 34px; height: 37px; }
+/* the plan line: allowed to shrink on a narrow phone */
+.status .kick { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 76%; }
