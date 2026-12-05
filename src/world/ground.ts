@@ -362,8 +362,9 @@ export function buildGround(spec: GroundSpec): Ground {
     const t = terrace(FIELD_L * 0.45, farRows, spec.seat, fill, rnd); t.position.set(30, 0, fz + 1.5); root.add(t)
   }
   // near side (camera side): a low terrace with the clubhouse beside it
-  const near = terrace(FIELD_L * 0.45, Math.max(4, Math.round(farRows * 0.6)), spec.seat, fill * 0.9, rnd)
-  near.rotation.y = Math.PI; near.position.set(14, 0, -fz - 1.5); root.add(near)
+  // the near touchline: a long, low terrace close to the play, so the foreground is the ground, not open field
+  const near = terrace(FIELD_L * 0.82, Math.max(5, Math.round(farRows * 0.7)), spec.seat, fill * 0.9, rnd)
+  near.rotation.y = Math.PI; near.position.set(0, 0, -fz - 1.5); root.add(near)
   const ch = clubhouse(spec.seat)
   ch.scale.setScalar(1.5)
   ch.position.set(-44, 0, fz + 15); root.add(ch)
