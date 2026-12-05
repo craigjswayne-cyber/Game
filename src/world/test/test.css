@@ -69,7 +69,7 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
    1.9.20 icons, each on a glass puck like the players' discs, play in the
    middle and bigger, the touchline status in one quiet line above. */
 .controls { position: relative; margin: 6px 12px 8px; display: grid; gap: 6px; }
-.status { display: flex; justify-content: space-between; font: 700 .9rem var(--display); letter-spacing: .03em; color: var(--text-2); padding: 0 4px; }
+.status { display: flex; justify-content: space-between; font: 700 .9rem var(--display); letter-spacing: .03em; color: var(--text); padding: 0 4px; text-shadow: 0 1px 3px rgba(0,0,0,.7), 0 0 10px rgba(0,0,0,.45); }
 .dock { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border-radius: 40px;
   background: rgba(16, 20, 19, .55); border: 1px solid var(--glass-line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
 .puck { position: relative; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: var(--text);
