@@ -10,7 +10,7 @@ import type { Kit } from './kit'
 export let FACE_TURN = 0
 export function setFaceTurn(r: number) { FACE_TURN = r }
 
-export const DISC_R = 1.55          // metres: a puck, not a plate (5 Dec: "the discs look weird")
+export const DISC_R = 1.85          // metres: a puck, not a plate (5 Dec: "the discs look weird")
 const DISC_H = 0.5
 
 const numberCache = new Map<string, THREE.CanvasTexture>()
@@ -25,10 +25,10 @@ function faceTexture(n: number, kit: Kit): THREE.CanvasTexture {
   const g = c.getContext('2d')!
   const ring = (r: number, col: string) => { g.beginPath(); g.arc(S / 2, S / 2, r, 0, Math.PI * 2); g.fillStyle = col; g.fill() }
   ring(128, kit.fill)
-  ring(112, '#f4efe4')
-  ring(98, kit.fill)
+  ring(118, '#f4efe4')
+  ring(108, kit.fill)
   g.fillStyle = kit.ink
-  g.font = `700 ${n > 9 ? 104 : 120}px "Barlow Semi Condensed", "Barlow", system-ui, sans-serif`
+  g.font = `700 ${n > 9 ? 128 : 148}px "Barlow Semi Condensed", "Barlow", system-ui, sans-serif`
   g.textAlign = 'center'; g.textBaseline = 'middle'
   g.fillText(String(n), S / 2, S / 2 + 8)
   const t = new THREE.CanvasTexture(c)

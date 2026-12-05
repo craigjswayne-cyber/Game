@@ -123,7 +123,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     return [[-hl, -hw], [hl, -hw], [-hl, hw], [hl, hw]].map(([x, z]) => new THREE.Vector3(x, 0, z))
   })()
   const project = (dist: number) => {
-    const elev = num('elev', 0.58)
+    const elev = num('elev', 0.85)   // high enough that the numbers read face-on (owner, 5 Dec)
     camera.position.set(0, Math.sin(elev) * dist, -Math.cos(elev) * dist + aim.z)
     camera.lookAt(aim); camera.updateMatrixWorld(); camera.updateProjectionMatrix()
     let x0 = 1, x1 = -1, y0 = 1, y1 = -1
