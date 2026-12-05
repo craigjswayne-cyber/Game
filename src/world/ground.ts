@@ -244,7 +244,7 @@ function clubhouse(seat: string): THREE.Group {
 
 function floodlight(): THREE.Group {
   const grp = new THREE.Group()
-  const steel = mat('#5d6166')
+  const steel = mat('#8a8f95')
   const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.35, 22, 6), steel)
   mast.position.y = 11; mast.castShadow = true; grp.add(mast)
   const head = box(3.2, 1.8, 0.5, steel, 0, 21.5, 0)
@@ -381,11 +381,12 @@ export function buildGround(spec: GroundSpec): Ground {
     t.position.set(side * (fx + 1.5), 0, 0); root.add(t)
   }
 
-  // floodlights at the four corners
+  // floodlights at the four corners of the pitch, on the grass inside the fence,
+  // so they stand at the pitch rather than out in the car park (owner, 5 Dec)
   const lamps: THREE.Mesh[] = []
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
     const f = floodlight()
-    f.position.set(sx * (fx + 3), 0, sz * (fz + 3))
+    f.position.set(sx * (fx - 1.5), 0, sz * (fz - 1.5))
     f.lookAt(0, 0, 0); f.rotation.x = 0; f.rotation.z = 0
     root.add(f)
     f.traverse(o => { if ((o as THREE.Mesh).userData?.lamp) lamps.push(o as THREE.Mesh) })
