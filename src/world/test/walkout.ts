@@ -23,6 +23,7 @@
  */
 import './walkout.css'
 import type { PitchFrame, WorldView } from '../view'
+import { FIELD_W } from '../ground'
 import type { MatchEvent } from '../../game/model'
 import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natAnthem, natChallenge, natKit } from '../../data/natcolours'
 import { nationNameIn } from '../../game/nations'
@@ -177,7 +178,32 @@ export function createWalkout(d: WalkoutDeps): Walkout {
   let scene: 'walkout' | 'fulltime' | null = null, t = 0, stages: Stage[] = [], end = 0, settled: PitchFrame | null = null
   let captions: Caption[] = [], outTo = 0
   const sizes = new Float32Array(31)
-  const kickoffAt = () => { const f = d.kickoff(); return f }
+  // THE KICK-OFF LINE-UP (owner, 5 Dec: "players when they run out the tunnel
+  // dont go to where players would start for kick off"): they used to walk to the
+  // first highlight's opening frame, which is mid-play. Now the home side kicks
+  // off from its own half (low x): fourteen spread along a line a metre or two
+  // behind halfway, the 10 on the ball in the middle, the 15 sitting deep. The
+  // away side receives: the eight forwards in two pods past the ten-metre line,
+  // the 9 among them, the 10 behind, centres and wings fanned out, the 15 deep.
+  const kickoffAt = (): PitchFrame => {
+    const base = d.kickoff(), M = FIELD_W / 2
+    const line = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13]   // all but the 10 and the 15
+    const lane = [6, 63, 13, 56, 20, 49, 27, 43, 9, 60, 16, 53, 24]
+    const home: Pt[] = new Array(15)
+    line.forEach((slot, k) => { home[slot] = { x: 48.2 - (k % 2) * 0.6, y: lane[k] } })
+    home[9] = { x: 46.5, y: M }
+    home[14] = { x: 27, y: M + 4 }
+    const away: Pt[] = [
+      { x: 61, y: 22 }, { x: 61.5, y: 25.5 }, { x: 61, y: 29 },     // props and hooker, left pod
+      { x: 63, y: 44 }, { x: 63.5, y: 48 },                         // locks, right pod
+      { x: 62, y: 41 }, { x: 62, y: 51 }, { x: 64.5, y: 26 },       // flankers, 8
+      { x: 66, y: M + 1 },                                          // 9
+      { x: 73, y: M - 3 },                                          // 10
+      { x: 79, y: 9 }, { x: 71, y: 21 }, { x: 71, y: 50 },          // wing, centres
+      { x: 79, y: 61 }, { x: 88, y: M },                            // wing, 15
+    ]
+    return { ...base, home, away, ref: { x: 52, y: M + 9 } }
+  }
   const frameOf = (base: PitchFrame, pos: Pt[]): PitchFrame => ({
     ...base, home: pos.slice(0, 15), away: pos.slice(15, 30), ref: pos[30], carrier: -1, lift: 0,
     down: new Array(30).fill(0), aloft: new Array(30).fill(0),

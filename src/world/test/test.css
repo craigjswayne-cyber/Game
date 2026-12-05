@@ -10,6 +10,9 @@
   --green: #34c06f; --gold: #e9be68; --red: #f27a71; --blue: #5aa9e6;
   --display: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
   --body: 'Barlow', system-ui, sans-serif;
+  /* the crest reads these from the app's tokens; without them its gold ring and
+     white monogram fell back to black and every crest looked burnt */
+  --gold-fill: #e9be68; --prop-white: #f3f5f8;
 }
 * { box-sizing: border-box; margin: 0; }
 html, body, #root { height: 100%; }
