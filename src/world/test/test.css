@@ -23,6 +23,11 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 .shafts { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
   background: radial-gradient(120% 70% at 0% 0%, rgba(255,150,70,.75) 0%, rgba(255,140,60,.25) 35%, rgba(255,140,60,0) 60%); }
 .look-flood .shafts, .look-wet .shafts { display: none; }
+/* THE SUN, sitting low over the far stand on the left, where the light comes from */
+.sun { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity 1.2s ease;
+  background:
+    radial-gradient(circle at 7% 23%, rgba(255,251,232,1) 0, rgba(255,246,214,1) 1.6%, rgba(255,214,150,.85) 2.6%, rgba(255,180,100,.4) 6%, rgba(255,150,80,.12) 14%, rgba(255,140,70,0) 26%); }
+.look-flood .sun, .look-wet .sun, .lite .sun { display: none; }
 /* THE GRADE (5 Dec, owner: "Concept still stronger. Lighting."): warm haze
    at the top where the sun is, the corners and the bottom falling into
    shadow, so the lit pitch is where the eye lands */

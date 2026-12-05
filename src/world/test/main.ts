@@ -120,6 +120,7 @@ root.innerHTML = `
   <div class="focus"></div>
   <div class="vignette"></div>
   <div class="shafts"></div>
+  <div class="sun"></div>
   <div class="rain"></div>
   <div class="snowfall"></div>
   <div class="flash"></div>
@@ -280,6 +281,8 @@ function driveSky(min: number, dt: number, snap = false) {
     m.style.setProperty('--warm', warm.toFixed(3))
     m.style.setProperty('--night', (1 - Math.max(0, Math.min(1, next.dayLight / 0.6))).toFixed(3))
     $('.shafts').style.opacity = String(warm * (0.7 + 0.3 * next.sunLow))
+    // the sun itself, low over the far stand, while it is up and the sky is clear
+    $('.sun').style.opacity = String(Math.max(0, Math.min(1, warm * (0.55 + 0.45 * next.sunLow) * (1 - next.rain * 1.2) * (1 - next.fog))))
   }
   if (Math.abs(at.mud - skyMud) > 0.004) { skyMud = at.mud; view.setMud(at.mud) }
   const wind = Math.round(at.sky.wind * 10) / 10

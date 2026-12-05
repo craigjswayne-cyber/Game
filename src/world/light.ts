@@ -80,8 +80,8 @@ const PRESETS: Record<LightLook, Preset> = {
     leaves: 'autumn',
   },
   frost: {
-    sky: '#9fb3d6', ground: '#2a2f3d', skyI: 0.75, sun: '#ffcf9e', sunI: 1.4, sunDir: [-60, 14, 140],
-    fog: '#59658a', fogNear: 140, fogFar: 400, bg: ['#3d4a74', '#c7867a'], lamps: 1, windows: 1.3, spots: 1500, land: '#9a9aa2', apron: '#7e9278', pitch: '#e4efe6',
+    sky: '#c4cfe6', ground: '#4a4a56', skyI: 1.0, sun: '#ffd6a8', sunI: 3.2, sunDir: [-60, 30, 140],
+    fog: '#9a8fa6', fogNear: 150, fogFar: 420, bg: ['#7d88b0', '#e8a585'], lamps: 1, windows: 1.3, spots: 1500, land: '#a8a4a4', apron: '#7e9278', pitch: '#e4efe6',
     leaves: 'bare',
   },
   snow: {
@@ -105,7 +105,8 @@ export function backdropCss(look: LightLook): string {
 // sets, the floodlit night after it, and a grey wet sky (darker at night).
 // Colours only, so a change is a few lerps and never a material rebuild.
 interface Tint { sky: string; ground: string; sun: string; fog: string; bg: [string, string] }
-const DUSK: Tint = { sky: '#e9a47e', ground: '#3e3450', sun: '#ff6a2e', fog: '#b0607a', bg: ['#4c4374', '#f08a52'] }
+// a golden low sun rather than a purple gloom: warm sky light, a lifted ground
+const DUSK: Tint = { sky: '#ffc08a', ground: '#5a4a52', sun: '#ff9a4a', fog: '#c77a6a', bg: ['#6a5a86', '#f59a5a'] }
 const NIGHT: Tint = { sky: '#3c4f75', ground: '#0d130e', sun: '#c4d4ff', fog: '#0e1522', bg: ['#060b16', '#18233a'] }
 const RAIN: Tint = { sky: '#b4bec4', ground: '#3d4a37', sun: '#dfe6ea', fog: '#909ba1', bg: ['#99a4aa', '#6f7a80'] }
 const RAIN_NIGHT: Tint = { sky: '#334055', ground: '#0b0f0c', sun: '#aab8cc', fog: '#1a2129', bg: ['#0f141c', '#232c38'] }
@@ -134,7 +135,9 @@ function leafColour(base: string, leaves: Leaves, i: number): string | null {
 
 /** the beams' strength against the old narrow ones (wider, softer fall-off, one per quarter) */
 const SPOT_K = 0.27
-const spotWarm = new THREE.Color('#ffc98a'), spotWhite = new THREE.Color('#f3f7ff')
+// even the best rig is a warm white on grass, never blue-white (owner, 5 Dec:
+// "the bright pitch is too white, it needs to feel warm like a floodlit pitch")
+const spotWarm = new THREE.Color('#ffbf7a'), spotWhite = new THREE.Color('#ffe6bd')
 
 export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: THREE.Mesh[], parent: THREE.Object3D = scene,
   surfaces?: Surfaces): Lighting {
@@ -205,12 +208,17 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
     put(sky.color, 'sky'); put(sky.groundColor, 'ground'); put(sun.color, 'sun')
     put(bg[0], 'bg', 0); put(bg[1], 'bg', 1)
     // the sky light fades to a third at night and a little under cloud
-    sky.intensity = p.skyI * (1 - 0.68 * n) * (1 - 0.15 * r)
+    sky.intensity = p.skyI * (1 - 0.68 * n) * (1 - 0.15 * r) * (1 + 0.25 * d)
     // the sun: lower and weaker as it sets, then only the moon; the rain takes most of it
-    const sunI = s ? Math.max(0.3, p.sunI * (1 - 0.45 * d) * (1 - n) + 0.3 * n) * (1 - 0.7 * r) : p.sunI
+    // a low sun is still a bright sun (owner, 5 Dec: "on low sun it's hard to see
+    // the pitch"): golden, raking, and nearly as strong as the afternoon's
+    const sunI = s ? Math.max(0.3, p.sunI * (1 - 0.15 * d) * (1 - n) + 0.3 * n) * (1 - 0.7 * r) : p.sunI
     sun.intensity = sunI
     dir.set(...p.sunDir).normalize()
-    lowDir.set(p.sunDir[0], Math.min(p.sunDir[1], 16), p.sunDir[2]).normalize()
+    // low, but high enough that the stands' shadows do not swallow the pitch
+    // and swung round to come down the length of the ground from the left end,
+    // so it rakes across the grass instead of hiding behind the main stand
+    lowDir.set(-150, 62, 60).normalize()
     dir.lerp(lowDir, d).lerp(tmpV.set(20, 60, 40).normalize(), n).normalize()
     sun.position.copy(dir).multiplyScalar(220)
     // THE FLOODLIGHTS come up as the daylight goes, as far as the ground has them
@@ -219,7 +227,7 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
     // brilliant and white (owner, 5 Dec). Brightness goes with the square of
     // the ground's lighting, colour from sodium orange to daylight white.
     const fl = s ? clamp01(s.floods) : 1
-    const spotI = (s ? Math.max(p.spots * 0.35 * (1 - dl), 3000 * Math.pow(fl, 1.5) * lit) : p.spots) * SPOT_K
+    const spotI = (s ? Math.max(p.spots * 0.35 * (1 - dl), 1800 * Math.pow(fl, 1.5) * lit) : p.spots) * SPOT_K
     for (const sp of spots) sp.color.copy(spotWarm).lerp(spotWhite, fl * fl)
     const lampGlow = s ? Math.max(p.lamps * (1 - dl), lit) : p.lamps
     for (const l of lamps) (l.material as THREE.MeshBasicMaterial).color.copy(lampOff).lerp(lampOn, smooth((lampGlow - 0.2) / 0.4))
@@ -237,7 +245,7 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
       const soak = (out: THREE.Color, k: 'land' | 'apron' | 'pitch') => blend(p[k], p[k], p[k], SOAKED[k], SOAKED[k], 0, 0, wet, out)
       soak(surfaces.land.color, 'land'); soak(surfaces.apron.color, 'apron'); soak(surfaces.pitch.color, 'pitch')
       // the pitch's own glow eases off at night, so the floodlights do the work and the lines keep their edge
-      surfaces.pitch.emissiveIntensity = pitchGlow * (1 - 0.5 * n + 0.35 * lit)
+      surfaces.pitch.emissiveIntensity = pitchGlow * (1 - 0.5 * n + 0.12 * lit)
     }
   }
   const tmpV = new THREE.Vector3()
