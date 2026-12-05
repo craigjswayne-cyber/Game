@@ -35,3 +35,4 @@ android.keystore
 packaging/twa/app-release-*.a*
 packaging/twa/app-release-*.apk
 dist-world
+audit-shots/
