@@ -29,6 +29,7 @@ import { type DayPlan, type Sky, weatherAt } from './elements'
 import { recomputeSideUnits } from './field'
 import { type LiveCtx, pushLine } from './live'
 import type { SideCtx } from './side'
+import { teamShort } from './selection'
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 
@@ -119,7 +120,7 @@ export function skyTick(state: GameState, ctx: LiveCtx, tick: number, min: numbe
   const w = weatherAt(sky)
   const changed = w !== ctx.weather
   const said = (ctx.skySaid ??= {})
-  const say = (k: string, v?: Record<string, string | number>) => { if (!said[k] || tick - said[k] >= 5) { said[k] = tick; pushLine(state, ctx, min, 'SUB', null, k, v) } }
+  const say = (k: string, v?: Record<string, string | number>) => { if (said[k] == null || tick - said[k] >= 5) { said[k] = tick; pushLine(state, ctx, min, 'SUB', null, k, v) } }
   if (changed && tick > 0) {
     const wet = (x: string) => x === 'Rain' || x === 'Snow'
     if (wet(w) && !wet(ctx.weather)) say(ctx.weather === 'Damp' ? 'comm.skyRainHeavy' : 'comm.skyRainStart')
@@ -134,16 +135,16 @@ export function skyTick(state: GameState, ctx: LiveCtx, tick: number, min: numbe
   if (tick === 0 && plan.frozen) say('comm.skyFrozen')
   if ((tick === 0 || tick === 10) && sky.wind * plan.windAlong > 0.4) {
     const withIt = windFor(plan, true, tick >= 10) > 0 ? ctx.home : ctx.away
-    say(tick === 0 ? 'comm.skyWindFirst' : 'comm.skyWindSecond', { team: state.clubs[withIt.teamId]?.short ?? state.clubs[withIt.teamId]?.name ?? '' })
+    say(tick === 0 ? 'comm.skyWindFirst' : 'comm.skyWindSecond', { team: teamShort(state, withIt.teamId) })
   }
   if (was && was.day >= 0.75 && sky.day < 0.75) say(plan.floods < 0.6 ? 'comm.skyDarkPoor' : 'comm.skyLights')
   if (was && was.sunLow < 0.3 && sky.sunLow >= 0.3) {
     const into = inTheSun(plan, true, tick >= 10) ? ctx.home : ctx.away
-    say('comm.skySunLow', { team: state.clubs[into.teamId]?.short ?? state.clubs[into.teamId]?.name ?? '' })
+    say('comm.skySunLow', { team: teamShort(state, into.teamId) })
   }
   if (was && was.fog < 0.3 && sky.fog >= 0.3) say('comm.skyFog')
-  if (was && (was.dew ?? 0) < 0.4 && (sky.dew ?? 0) >= 0.4 && !said['comm.skyDew']) say('comm.skyDew')
-  if ((ctx.mud ?? 0) >= 0.45 && !said['comm.skyMud']) say('comm.skyMud')
+  if (was && (was.dew ?? 0) < 0.4 && (sky.dew ?? 0) >= 0.4 && said['comm.skyDew'] == null) say('comm.skyDew')
+  if ((ctx.mud ?? 0) >= 0.45 && said['comm.skyMud'] == null) say('comm.skyMud')
 
   // LIGHTNING: the players are taken off; they rest, and they go cold
   if (sky.lightning) {
