@@ -23,7 +23,8 @@ import { createWorldView, type PitchFrame } from '../view'
 import { backdropCss, type LightLook } from '../light'
 import type { MatchEvent } from '../../game/model'
 import { matchStats } from '../../game/match/stats'
-import { worldDay } from '../season'
+import { worldDay, pitchState } from '../season'
+import { tierOf, TIER_WORD, type PitchState } from '../ground'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { IcoPause, IcoPlay, IcoFastForward, IcoPeople } from '../../ui/icons'
@@ -53,6 +54,16 @@ const homeClub = g.clubs[fx.homeId], awayClub = g.clubs[fx.awayId]
 const live = ctx as unknown as { weather: import('../../game/model').Weather; hot?: boolean }
 const day = worldDay(g, { ...fx, week: Number(q.get('week')) || fx.week }, (q.get('weather') as typeof live.weather) || live.weather, live.hot)
 if (!LOOK) LOOK = day.look
+// THE GROUND AND THE PITCH: the club's own, or ?cap= and ?pitch= to try others
+const CAP = Number(q.get('cap')) || homeClub.capacity
+const PITCHES: Record<string, PitchState> = {
+  pristine: { quality: 5, surface: 'hybrid', wear: 0.05, mud: 0 },
+  good: { quality: 3, surface: 'grass', wear: 0.3, mud: 0 },
+  worn: { quality: 1, surface: 'grass', wear: 0.85, mud: 0 },
+  muddy: { quality: 1, surface: 'grass', wear: 0.9, mud: 0.9 },
+  artificial: { quality: 4, surface: 'artificial', wear: 0, mud: 0 },
+}
+const pitch = PITCHES[q.get('pitch') ?? ''] ?? pitchState(g, { ...fx, week: Number(q.get('week')) || fx.week }, (q.get('weather') as typeof live.weather) || live.weather)
 const kits = matchKits(homeClub.colors, awayClub.colors)
 
 const shirtOf = (pid?: number) => {
@@ -146,7 +157,7 @@ aDot.style.background = kits.away.fill; aDot.style.borderColor = kits.away.ring
   ;($('.sb-poss b') as HTMLElement).style.width = `${hp}%`
 }
 const view = createWorldView(
-  { seed: homeClub.name.length * 97 + 3, capacity: homeClub.capacity, seat: homeClub.colors[0], trim: homeClub.colors[1],
+  { seed: homeClub.name.length * 97 + 3, capacity: CAP, pitch, seat: homeClub.colors[0], trim: homeClub.colors[1],
     // the real attendance where the engine has one, against the ground's capacity
     fill: Math.min(1, Math.max(0.25, (fx.att ?? homeClub.capacity * 0.7) / Math.max(1, homeClub.capacity))) },
   kits, { lite: LITE })
@@ -370,12 +381,16 @@ requestAnimationFrame(tick)
 {
   const DAYS: [LightLook, string][] = [['', 'This match'], ['summer', 'Summer'], ['autumn', 'Autumn'], ['sun', 'Spring evening'], ['frost', 'Winter dusk'], ['snow', 'Snow'], ['wet', 'Rain'], ['flood', 'Night']] as never
   const sheet = document.createElement('div'); sheet.className = 'sheet glass'
-  sheet.innerHTML = `<b>Match day</b><span>The engine picks the day from the ground and the week. Try the others:</span><div class="days">${DAYS.map(([k, w]) => `<button data-look="${k}" class="${(q.get('look') ?? '') === k ? 'on' : ''}">${w}</button>`).join('')}</div>`
+  const GROUNDS: [string, string][] = [['', `This club (${TIER_WORD[tierOf(homeClub.capacity)]})`], ['1500', TIER_WORD[1]], ['5000', TIER_WORD[2]], ['12000', TIER_WORD[3]], ['24000', TIER_WORD[4]], ['50000', TIER_WORD[5]]]
+  const PITCH_W: [string, string][] = [['', 'On the day'], ['pristine', 'Pristine'], ['good', 'Good'], ['worn', 'Worn'], ['muddy', 'Muddy'], ['artificial', 'Artificial']]
+  const opt = (key: string, list: [string, string][]) => list.map(([k, w]) => `<button data-k="${key}" data-v="${k}" class="${(q.get(key) ?? '') === k ? 'on' : ''}">${w}</button>`).join('')
+  sheet.innerHTML = `<b>Match day</b><span>The game picks all three from the club, the week and the weather. Try others:</span>` +
+    `<em>Day</em><div class="days">${opt('look', DAYS)}</div><em>Ground</em><div class="days">${opt('cap', GROUNDS)}</div><em>Pitch</em><div class="days">${opt('pitch', PITCH_W)}</div>`
   root.querySelector('.match')!.appendChild(sheet)
   $('[data-act=settings]').addEventListener('click', () => sheet.classList.toggle('open'))
-  sheet.querySelectorAll<HTMLButtonElement>('[data-look]').forEach(b => b.addEventListener('click', () => {
-    const k = b.dataset.look!
-    if (k) q.set('look', k); else q.delete('look')
+  sheet.querySelectorAll<HTMLButtonElement>('[data-k]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.k!, v = b.dataset.v!
+    if (v) q.set(k, v); else q.delete(k)
     location.search = q.toString()
   }))
 }

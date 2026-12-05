@@ -15,6 +15,8 @@ import type { GameState, Fixture, Weather } from '../game/model'
 import { SEASON_WEEKS } from '../game/model'
 import { venueOf } from '../game/geo'
 import type { LightLook } from './light'
+import type { PitchState } from './ground'
+import { clubSurface } from '../game/conditions'
 
 export interface WorldDay {
   look: LightLook
@@ -49,4 +51,23 @@ export function worldDay(state: GameState, fx: Pick<Fixture, 'week' | 'homeId' |
   else if (time === 'Autumn') look = 'autumn'
   else look = 'sun'                                 // a spring evening: the concept's own light
   return { look, winter, words: `${time} · ${hot ? 'Hot' : WEATHER_WORD[weather]}`, rain: weather === 'Rain', wind: weather === 'Wind' }
+}
+
+/** THE PITCH ON THE DAY (owner, 5 Dec: "pitches to be in different
+ *  conditions"), from what the game already holds: the club's pitch facility
+ *  (0 to 5, which the board can fund), the real surface, how deep into the
+ *  winter it is (grass stops growing; the spring pitch has had the whole
+ *  winter on it) and the weather. A hybrid's fibres hold the grass together;
+ *  an artificial pitch does not wear or churn at all. Picture only. */
+export function pitchState(state: GameState, fx: Pick<Fixture, 'week' | 'homeId' | 'venue'>, weather: Weather): PitchState {
+  const club = state.clubs[fx.homeId]
+  const quality = fx.venue ? 5 : Math.max(0, Math.min(5, club?.facilities?.pitch ?? 2))
+  const surface = fx.venue ? 'hybrid' : club ? clubSurface(club) : 'grass'
+  const { winter, late } = winterOf(state, fx)
+  const season = Math.min(1, 0.12 + winter * 0.7 + (late ? 0.2 : 0))
+  const hold = surface === 'hybrid' ? 0.55 : 1
+  const wear = Math.max(0, Math.min(1, season * (1.15 - quality * 0.17) * hold))
+  const wet = weather === 'Rain' ? 0.85 : weather === 'Snow' ? 0.4 : weather === 'Damp' ? 0.35 : 0
+  const mud = Math.max(0, Math.min(1, wet * (0.45 + wear) * (1.1 - quality * 0.1) * hold))
+  return { quality, surface, wear, mud }
 }

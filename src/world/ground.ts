@@ -25,7 +25,29 @@ export interface GroundSpec {
   trim: string          // second kit colour
   /** how full the ground is, 0..1 (matchday crowd); 0 on a training day */
   fill?: number
+  /** the state of the grass (pitchTexture) */
+  pitch?: PitchState
 }
+
+/** THE PITCH ON THE DAY (owner, 5 Dec: "pitches to be in different
+ *  conditions"). From the game: the club's pitch facility (0 to 5), the real
+ *  surface (conditions.ts), how far into the winter we are and the weather. */
+export interface PitchState {
+  quality: number                    // 0 a rough club field .. 5 a bowling green
+  surface: 'grass' | 'hybrid' | 'artificial'
+  wear: number                       // 0 fresh .. 1 worn bare in the high-traffic places
+  mud: number                        // 0 dry .. 1 churned
+}
+
+/** HOW BIG THE GROUND IS (owner, 5 Dec: "stadiums go from super basic all the
+ *  way up"), from the capacity, so a ground grows when the club extends it. */
+export type Tier = 1 | 2 | 3 | 4 | 5
+export const tierOf = (capacity: number): Tier =>
+  capacity < 3000 ? 1 : capacity < 8000 ? 2 : capacity < 15000 ? 3 : capacity < 30000 ? 4 : 5
+/** which end of the ground is nearer the fixed camera (1: the +x end, bottom left on screen) */
+const NEAR_END = 1
+
+export const TIER_WORD: Record<Tier, string> = { 1: 'Club field', 2: 'Community ground', 3: 'Club stadium', 4: 'Stadium', 5: 'Big stadium' }
 
 function rngOf(seed: number) {
   let a = seed >>> 0
@@ -56,30 +78,82 @@ function box(w: number, h: number, d: number, m: THREE.Material, x = 0, y = 0, z
   return mesh
 }
 
-/** the pitch surface: mowing stripes and every line in its real place */
-function pitchTexture(): THREE.CanvasTexture {
+/** THE PITCH SURFACE: the grass as it is on the day, then every line in its
+ *  real place. A good pitch is crisp, even, sharply striped; a poor one is
+ *  patchy and faded; wear takes the grass off where the game is played
+ *  (the middle, in front of the posts, the scrum spots on the 22s, the
+ *  lineout channels); mud follows the wear; an artificial pitch never wears. */
+function pitchTexture(st: PitchState): THREE.CanvasTexture {
   const PX = 16                                    // pixels a metre
   const L = FIELD_L + IN_GOAL * 2, W = FIELD_W
   const c = document.createElement('canvas')
   c.width = L * PX; c.height = W * PX
   const g = c.getContext('2d')!
-  // mowing bands across the pitch, 5 m wide
+  const rnd = rngOf(7 + Math.round(st.quality * 13))
+  const q = Math.max(0, Math.min(5, st.quality)) / 5          // 0..1
+  const art = st.surface === 'artificial'
+  const wear = art ? 0 : st.wear, mud = art ? 0 : st.mud
+  const X = (m: number) => (m + IN_GOAL) * PX       // field metre (0 = try line) to pixels
+  const Y = (m: number) => m * PX
+
+  // the grass and its mowing bands: a top pitch striped hard, a rough one barely
+  const base = art ? [96, 168, 72] : [Math.round(112 - q * 14), Math.round(158 + q * 8), Math.round(66 + q * 4)]
+  const band = art ? 6 : 6 + q * 12
   for (let i = 0; i * 10 < L; i++) {
-    g.fillStyle = i % 2 ? '#62a046' : '#6dab4e'
+    const k = i % 2 ? -band / 2 : band / 2
+    g.fillStyle = `rgb(${base[0] + k * 0.6},${base[1] + k},${base[2] + k * 0.4})`
     g.fillRect(i * 10 * PX, 0, 10 * PX + 1, W * PX)
+  }
+  // a poor pitch is uneven: broad patches of paler, yellower and darker grass
+  const blotch = (x: number, y: number, r: number, col: string) => {
+    const gr = g.createRadialGradient(x, y, 0, x, y, r)
+    gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)'))
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill()
+  }
+  if (!art) for (let i = 0; i < Math.round((1 - q) * 70); i++) {
+    const r = (4 + rnd() * 10) * PX
+    blotch(rnd() * c.width, rnd() * c.height, r, rnd() < 0.55 ? `rgba(190,180,90,${0.10 + (1 - q) * 0.12})` : `rgba(30,60,20,${0.08 + (1 - q) * 0.10})`)
   }
   // in-goals a touch darker
   g.fillStyle = 'rgba(20,40,10,0.12)'
   g.fillRect(0, 0, IN_GOAL * PX, W * PX); g.fillRect((L - IN_GOAL) * PX, 0, IN_GOAL * PX, W * PX)
-  // light grain so the grass is not flat paint
-  const rnd = rngOf(7)
-  for (let i = 0; i < 9000; i++) {
-    g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,220,0.025)' : 'rgba(0,30,0,0.03)'
-    g.fillRect(rnd() * c.width, rnd() * c.height, 3, 3)
+
+  // WEAR, where the game is played. Each spot: field metres, size, how much it takes
+  if (wear > 0.02) {
+    const spots: [number, number, number, number][] = [
+      [50, 35, 9, 1], [22, 35, 6, 0.7], [78, 35, 6, 0.7], [5, 35, 7, 0.9], [95, 35, 7, 0.9],
+      [40, 30, 5, 0.6], [60, 40, 5, 0.6], [30, 22, 4, 0.4], [70, 48, 4, 0.4],
+    ]
+    for (let m = 8; m <= 92; m += 7) { spots.push([m, 8 + rnd() * 6, 2.4 + rnd() * 1.5, 0.55]); spots.push([m, W - 8 - rnd() * 6, 2.4 + rnd() * 1.5, 0.55]) }
+    for (const [mx, my, r, k] of spots) {
+      const a = wear * k
+      if (a < 0.05) continue
+      // the grass thins first (yellow), then goes (bare earth), and mud on top in the wet
+      blotch(X(mx + (rnd() - 0.5) * 3), Y(my + (rnd() - 0.5) * 3), r * 1.6 * PX, `rgba(170,150,80,${Math.min(0.55, a * 0.6)})`)
+      blotch(X(mx + (rnd() - 0.5) * 2), Y(my + (rnd() - 0.5) * 2), r * PX, `rgba(128,100,62,${Math.min(0.85, a * 0.95)})`)
+      if (mud > 0.05) blotch(X(mx), Y(my), r * 1.2 * PX, `rgba(72,52,34,${Math.min(0.85, mud * k)})`)
+    }
+    // studs: short scuffs across the worn ground
+    for (let i = 0; i < wear * 700; i++) {
+      const mx = 50 + (rnd() - 0.5) * 100 * (0.3 + rnd() * 0.7), my = 35 + (rnd() - 0.5) * W * 0.8
+      g.fillStyle = `rgba(110,86,52,${0.12 + wear * 0.2})`
+      g.fillRect(X(mx), Y(my), (0.6 + rnd()) * PX, 0.18 * PX)
+    }
   }
-  g.strokeStyle = 'rgba(250,250,242,0.95)'
+  // a wet pitch: a general darkening, standing water shining in the low spots
+  if (mud > 0.05) {
+    g.fillStyle = `rgba(40,50,25,${mud * 0.18})`; g.fillRect(0, 0, c.width, c.height)
+    for (let i = 0; i < mud * 10; i++) blotch(rnd() * c.width, rnd() * c.height, (2 + rnd() * 4) * PX, `rgba(200,215,220,${0.10 * mud})`)
+  }
+  // grain: an artificial pitch has its fine rubber crumb, grass its texture
+  for (let i = 0; i < 9000; i++) {
+    g.fillStyle = art ? (rnd() < 0.5 ? 'rgba(20,20,20,0.05)' : 'rgba(255,255,255,0.03)') : rnd() < 0.5 ? 'rgba(255,255,220,0.025)' : 'rgba(0,30,0,0.03)'
+    g.fillRect(rnd() * c.width, rnd() * c.height, art ? 2 : 3, art ? 2 : 3)
+  }
+
+  // THE LINES: freshly painted on a good pitch, tired on a poor one, smeared in mud
+  g.strokeStyle = `rgba(250,250,242,${Math.max(0.6, 0.98 - (1 - q) * 0.25 - mud * 0.2)})`
   g.lineWidth = 0.26 * PX
-  const X = (m: number) => (m + IN_GOAL) * PX       // field metre (0 = try line) to pixels
   const line = (x1: number, y1: number, x2: number, y2: number, dash?: number[]) => {
     g.setLineDash(dash ? dash.map(d => d * PX) : []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke()
   }
@@ -94,8 +168,9 @@ function pitchTexture(): THREE.CanvasTexture {
   for (const yy of [5, 15, W - 15, W - 5]) {
     for (const m of [5, 22, 40, 50, 60, 78, 95]) line(X(m - 1.5), yy * PX, X(m + 1.5), yy * PX)
   }
-  // the 5 m dashes are also marked short across each 22 and halfway
   g.setLineDash([])
+  // mud over the lines too, where the worst of it is
+  if (mud > 0.3) for (const [mx, my] of [[50, 35], [5, 35], [95, 35]]) blotch(X(mx), Y(my), 4 * PX, `rgba(72,52,34,${(mud - 0.3) * 0.6})`)
   const tex = new THREE.CanvasTexture(c)
   tex.colorSpace = THREE.SRGBColorSpace
   tex.anisotropy = 8
@@ -156,6 +231,31 @@ function crowd(len: number, rows: number, stepH: number, stepD: number, fill: nu
   return mesh
 }
 
+/** a club field's crowd: people stood along the rail, two or three deep, on the grass */
+function standing(len: number, fill: number, seat: string, rnd: () => number): THREE.Object3D {
+  return crowd(len, 3, 0, 0.7, Math.min(1, fill * 1.2), seat, rnd)
+}
+
+/** a little club stand: a few benches under a tin roof, open at the front */
+function smallStand(len: number, seat: string, trim: string, fill: number, rnd: () => number): THREE.Group {
+  return coveredStand(len, 4, seat, trim, fill, rnd)
+}
+
+/** a town block: a plain building with a flat roof, for the city round a big stadium */
+function block(rnd: () => number): THREE.Group {
+  const grp = new THREE.Group()
+  const walls = ['#b9b2a6', '#9aa0a6', '#c9bfae', '#8d8478', '#a8a196']
+  const w = 12 + rnd() * 14, d = 10 + rnd() * 10, h = 8 + rnd() * 18
+  grp.add(box(w, h, d, mat(walls[Math.floor(rnd() * walls.length)]), 0, 0, 0))
+  grp.add(box(w + 0.4, 0.5, d + 0.4, roofOf('#6d6f72'), 0, h, 0))
+  // rows of windows on the two faces that show
+  const glass = new THREE.MeshLambertMaterial({ color: '#3a4652', emissive: '#ffcf7a', emissiveIntensity: 0.15 })
+  for (let y = 3; y < h - 1.5; y += 3.2) {
+    const strip = new THREE.Mesh(new THREE.PlaneGeometry(w - 2, 1.1), glass); strip.position.set(0, y, -d / 2 - 0.02); strip.rotation.y = Math.PI; strip.userData.window = true; grp.add(strip)
+  }
+  return grp
+}
+
 /** stepped open terrace along one side, rows = how many steps */
 function terrace(len: number, rows: number, colour: string, fill = 0, rnd: () => number = Math.random): THREE.Group {
   const grp = new THREE.Group()
@@ -172,7 +272,7 @@ function terrace(len: number, rows: number, colour: string, fill = 0, rnd: () =>
 }
 
 /** covered seated stand: rows of seats in the club colour under a sloped roof */
-function coveredStand(len: number, rows: number, seat: string, trim: string, fill = 0, rnd: () => number = Math.random): THREE.Group {
+function coveredStand(len: number, rows: number, seat: string, trim: string, fill = 0, rnd: () => number = Math.random, lights = false): THREE.Group {
   const grp = new THREE.Group()
   const seatM = mat(seat), stepM = mat('#a39b8e'), steel = mat('#4d5257'), roofM = roofOf('#8e9399')
   for (let r = 0; r < rows; r++) {
@@ -187,8 +287,19 @@ function coveredStand(len: number, rows: number, seat: string, trim: string, fil
   roof.castShadow = true; roof.receiveShadow = true; grp.add(roof)
   const fascia = box(len + 1, 0.9, 0.2, mat(trim), 0, h + 3.4, -2.2)
   grp.add(fascia)
+  // the roof's ribs, so a big roof from above reads as built, not as a grey slab
+  const rib = mat('#6f757c')
+  for (let i = -len / 2 + 3; i < len / 2; i += 6) {
+    const r = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.35, depth + 3), rib)
+    r.position.set(i, h + 4.42, depth / 2 - 0.8); r.rotation.x = -0.12; grp.add(r)
+  }
   for (let i = -len / 2; i <= len / 2 + 0.01; i += len / 4) grp.add(box(0.25, h + 4, 0.25, steel, i, 0, -1.9))
   if (fill > 0) grp.add(crowd(len - 0.6, rows, 0.5, 0.9, fill, seat, rnd))
+  // a big ground lights the pitch from the roof: a strip of lamps along the front edge
+  if (lights) for (let i = -len / 2 + 4; i <= len / 2 - 4; i += 9) {
+    const lamp = new THREE.Mesh(new THREE.PlaneGeometry(4, 0.7), new THREE.MeshBasicMaterial({ color: '#fff6d8', side: THREE.DoubleSide }))
+    lamp.position.set(i, h + 3.2, -2.35); lamp.rotation.x = -0.5; lamp.userData.lamp = true; grp.add(lamp)
+  }
   return grp
 }
 
@@ -249,15 +360,16 @@ function clubhouse(seat: string): THREE.Group {
   return grp
 }
 
-function floodlight(): THREE.Group {
+function floodlight(h = 22): THREE.Group {
   const grp = new THREE.Group()
   const steel = mat('#8a8f95')
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.35, 22, 6), steel)
-  mast.position.y = 11; mast.castShadow = true; grp.add(mast)
-  const head = box(3.2, 1.8, 0.5, steel, 0, 21.5, 0)
+  const k = h / 22
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * k, 0.35 * k, h, 6), steel)
+  mast.position.y = h / 2; mast.castShadow = true; grp.add(mast)
+  const head = box(3.2 * k, 1.8 * k, 0.5, steel, 0, h - 0.5, 0)
   grp.add(head)
-  const lamp = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 1.4), new THREE.MeshBasicMaterial({ color: '#fff6d8' }))
-  lamp.position.set(0, 22.4, -0.26); lamp.rotation.y = Math.PI
+  const lamp = new THREE.Mesh(new THREE.PlaneGeometry(2.8 * k, 1.4 * k), new THREE.MeshBasicMaterial({ color: '#fff6d8' }))
+  lamp.position.set(0, h + 0.4 * k, -0.26); lamp.rotation.y = Math.PI
   lamp.userData.lamp = true
   grp.add(lamp)
   return grp
@@ -351,7 +463,7 @@ export function buildGround(spec: GroundSpec): Ground {
   root.add(apron)
 
   const pitch = new THREE.Mesh(new THREE.PlaneGeometry(halfL * 2, halfW * 2),
-    new THREE.MeshLambertMaterial({ map: pitchTexture(), emissive: '#2a3a10', emissiveIntensity: 0.55 }))
+    new THREE.MeshLambertMaterial({ map: pitchTexture(spec.pitch ?? { quality: 3, surface: 'grass', wear: 0.2, mud: 0 }), emissive: '#2a3a10', emissiveIntensity: 0.55 }))
   pitch.rotation.x = -Math.PI / 2; pitch.receiveShadow = true
   root.add(pitch)
 
@@ -362,94 +474,135 @@ export function buildGround(spec: GroundSpec): Ground {
   const fm = mat('#e9e5da')
   root.add(fence(-fx, -fz, fx, -fz, fm), fence(-fx, fz, fx, fz, fm), fence(-fx, -fz, -fx, fz, fm), fence(fx, -fz, fx, fz, fm))
 
-  // HOW BIG THE GROUND IS, from its capacity: a small club has a terrace and a
-  // clubhouse; a bigger one adds a covered stand, then terraces behind the posts
+  // HOW BIG THE GROUND IS (owner, 5 Dec: "from super basic all the way up"):
+  // five steps, by capacity. A club field is a rail, people stood on the grass,
+  // a tin-roofed stand and the clubhouse; a community ground adds a covered
+  // stand and a terrace; a club stadium terraces behind the posts; a stadium
+  // has covered stands on all four sides; a big stadium is a bowl lit from its
+  // roofs, in the middle of a town. The near touchline's stand is always low
+  // and open, so it never hides the near touchline from the camera.
   const cap = spec.capacity
-  const mainRows = cap > 12000 ? 16 : cap > 6000 ? 12 : cap > 2500 ? 8 : 0
-  const farRows = cap > 15000 ? 12 : cap > 4000 ? 8 : 5
-  const endRows = cap > 9000 ? 7 : 0
+  const tier = tierOf(cap)
   const fill = spec.fill ?? 0
+  const S = spec.seat, T = spec.trim
 
-  // far side (z positive, away from the camera): covered stand when big enough, else a terrace
-  if (mainRows) {
-    const s = coveredStand(FIELD_L * 0.5, mainRows, spec.seat, spec.trim, fill, rnd)
-    s.position.set(30, 0, fz + 1.5); root.add(s)
+  // far side (z positive, away from the camera)
+  const farRows = [0, 4, 8, 12, 16, 22][tier]
+  const farLen = [0, 26, 44, 54, 92, 132][tier]
+  const far = tier === 1 ? smallStand(farLen, S, T, fill, rnd) : coveredStand(farLen, farRows, S, T, fill, rnd, tier === 5)
+  far.position.set(tier >= 4 ? 0 : tier === 1 ? 8 : 24, 0, fz + 1.5); root.add(far)
+  const farDepth = farRows * 0.9 + 3
+  if (tier === 1) { const sc = standing(70, fill, S, rnd); sc.position.set(-10, 0, fz + 0.6); root.add(sc) }
+
+  // near side (camera side)
+  if (tier === 1) {
+    const sc = standing(90, fill, S, rnd); sc.rotation.y = Math.PI; sc.position.set(0, 0, -fz - 0.6); root.add(sc)
   } else {
-    const t = terrace(FIELD_L * 0.45, farRows, spec.seat, fill, rnd); t.position.set(30, 0, fz + 1.5); root.add(t)
+    const rows = [0, 0, 5, 7, 9, 11][tier], len = [0, 0, 60, 82, 100, 124][tier]
+    const near = terrace(len, rows, S, fill * 0.9, rnd)
+    near.rotation.y = Math.PI; near.position.set(0, 0, -fz - 1.5); root.add(near)
   }
-  // near side (camera side): a low terrace with the clubhouse beside it
-  // the near touchline: a long, low terrace close to the play, so the foreground is the ground, not open field
-  const near = terrace(FIELD_L * 0.82, Math.max(5, Math.round(farRows * 0.7)), spec.seat, fill * 0.9, rnd)
-  near.rotation.y = Math.PI; near.position.set(0, 0, -fz - 1.5); root.add(near)
-  const ch = clubhouse(spec.seat)
-  ch.scale.setScalar(1.5)
-  ch.position.set(-44, 0, fz + 15); root.add(ch)
-  // the scoreboard hut on the bank, in the club colour
-  const hut = new THREE.Group()
-  hut.add(box(6, 3.2, 3, mat('#3b3f44'), 0, 0, 0), box(6.4, 0.4, 3.4, mat(spec.seat), 0, 3.2, 0), box(5, 1.6, 0.1, mat('#1d2226'), 0, 1.2, -1.55))
-  hut.position.set(-halfL + 4, 0, fz + 6); hut.rotation.y = Math.PI; root.add(hut)
-  // behind each set of posts
-  if (endRows) for (const side of [-1, 1]) {
-    const t = terrace(FIELD_W * 0.7, endRows, spec.seat, fill * 0.8, rnd)
+
+  // behind the posts
+  if (tier === 3) for (const side of [-1, 1]) {
+    const t = terrace(FIELD_W * 0.7, 7, S, fill * 0.8, rnd)
     t.rotation.y = side < 0 ? -Math.PI / 2 : Math.PI / 2   // steps rise away from the pitch, facing it
     t.position.set(side * (fx + 1.5), 0, 0); root.add(t)
   }
+  if (tier >= 4) for (const side of [-1, 1]) {
+    const rows = tier === 5 ? 18 : 10
+    // the end nearer the camera is open (no roof), so it never covers the in-goal
+    const t = side === NEAR_END
+      ? terrace(tier === 5 ? FIELD_W + 14 : FIELD_W * 0.9, tier === 5 ? 12 : 8, S, fill * 0.9, rnd)
+      : coveredStand(tier === 5 ? FIELD_W + 14 : FIELD_W * 0.9, rows, S, T, fill * 0.9, rnd, tier === 5)
+    t.rotation.y = side < 0 ? -Math.PI / 2 : Math.PI / 2
+    t.position.set(side * (fx + 1.5), 0, tier === 5 ? 3 : 0); root.add(t)
+  }
+  // the clubhouse: by the far stand on a small ground, off behind it on a big one
+  if (tier <= 4) {
+    const ch = clubhouse(S)
+    ch.scale.setScalar(tier === 1 ? 1.2 : 1.5)
+    ch.position.set(tier === 4 ? -halfL - 34 : -44, 0, tier === 4 ? fz + 24 : fz + 15); root.add(ch)
+  }
+  // the scoreboard hut on the bank, in the club colour (a big ground's is on the roof)
+  if (tier <= 3) {
+    const hut = new THREE.Group()
+    hut.add(box(6, 3.2, 3, mat('#3b3f44'), 0, 0, 0), box(6.4, 0.4, 3.4, mat(S), 0, 3.2, 0), box(5, 1.6, 0.1, mat('#1d2226'), 0, 1.2, -1.55))
+    hut.position.set(-halfL + 4, 0, fz + 6); hut.rotation.y = Math.PI; root.add(hut)
+  }
 
-  // floodlights at the four corners of the pitch, on the grass inside the fence,
-  // so they stand at the pitch rather than out in the car park (owner, 5 Dec)
+  // floodlights: short poles at a club field, masts at the corners, roof lights on a bowl
   const lamps: THREE.Mesh[] = []
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-    const f = floodlight()
-    f.position.set(sx * (fx - 1.5), 0, sz * (fz - 1.5))
-    f.lookAt(0, 0, 0); f.rotation.x = 0; f.rotation.z = 0
-    root.add(f)
-    f.traverse(o => { if ((o as THREE.Mesh).userData?.lamp) lamps.push(o as THREE.Mesh) })
+  if (tier < 5) {
+    const h = [0, 13, 18, 22, 30][tier]
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const f = floodlight(h)
+      f.position.set(sx * (fx - 1.5), 0, sz * (fz - 1.5))
+      f.lookAt(0, 0, 0); f.rotation.x = 0; f.rotation.z = 0
+      root.add(f)
+    }
   }
+  root.traverse(o => { if ((o as THREE.Mesh).userData?.lamp) lamps.push(o as THREE.Mesh) })
 
-  // trees round the outside, a line of telegraph poles down the lane
-  for (let i = 0; i < 46; i++) {
-    const a = rnd() * Math.PI * 2
-    const rx = halfL + 24 + rnd() * 40, rz = halfW + 24 + rnd() * 30
-    const x = Math.cos(a) * rx, z = Math.sin(a) * rz
-    root.add(tree(rnd, x, z, 0.9 + rnd() * 0.7))
-  }
-  for (let i = -3; i <= 3; i++) root.add(telegraphPole(i * 24, fz + 28))
-  // the wires between the poles, two lines sagging slightly
-  {
+  // everything beyond the far stand moves back as the stand grows
+  const push = Math.max(0, farDepth - 8)
+  // THE PLACE AROUND IT: fields, a lane and a few houses for a club; streets of
+  // buildings round a big stadium
+  if (tier <= 3) {
+    for (let i = 0; i < 46; i++) {
+      const a = rnd() * Math.PI * 2
+      const rx = halfL + 24 + rnd() * 40, rz = halfW + 24 + push + rnd() * 30
+      root.add(tree(rnd, Math.cos(a) * rx, Math.sin(a) * rz, 0.9 + rnd() * 0.7))
+    }
+    for (let i = -3; i <= 3; i++) root.add(telegraphPole(i * 24, fz + 28 + push))
     const wire = new THREE.LineBasicMaterial({ color: '#2a2622', transparent: true, opacity: 0.7 })
     for (const dz of [-0.9, 0.9]) for (let i = -3; i < 3; i++) {
       const pts: THREE.Vector3[] = []
-      for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push(new THREE.Vector3(i * 24 + t * 24, 9.2 - Math.sin(Math.PI * t) * 0.9, fz + 28 + dz)) }
+      for (let k = 0; k <= 8; k++) { const t = k / 8; pts.push(new THREE.Vector3(i * 24 + t * 24, 9.2 - Math.sin(Math.PI * t) * 0.9, fz + 28 + push + dz)) }
       root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), wire))
     }
   }
-
-  // THE CLUB AROUND THE PITCH: a lane, a car park by the clubhouse, hedgerows
-  // between the fields and a few houses, so the ground sits in a place
-  const lane = new THREE.Mesh(new THREE.PlaneGeometry(360, 7), mat('#7d776b'))
-  lane.rotation.x = -Math.PI / 2; lane.position.set(0, 0.01, fz + 32); lane.receiveShadow = true; root.add(lane)
-  const park = new THREE.Mesh(new THREE.PlaneGeometry(34, 20), mat('#8f897c'))
-  park.rotation.x = -Math.PI / 2; park.position.set(-14, 0.01, fz + 16); park.receiveShadow = true; root.add(park)
-  const cars = Math.min(26, 6 + Math.round(cap / 900))
+  const lane = new THREE.Mesh(new THREE.PlaneGeometry(360, tier >= 4 ? 12 : 7), mat(tier >= 4 ? '#5d5f61' : '#7d776b'))
+  lane.rotation.x = -Math.PI / 2; lane.position.set(0, 0.01, fz + 32 + push); lane.receiveShadow = true; root.add(lane)
+  const park = new THREE.Mesh(new THREE.PlaneGeometry(tier >= 4 ? 70 : 34, 20), mat(tier === 1 ? '#7f8f4a' : '#8f897c'))
+  park.rotation.x = -Math.PI / 2; park.position.set(tier >= 4 ? -halfL - 40 : -14, 0.01, fz + 16 + push); park.receiveShadow = true; root.add(park)
+  const cars = Math.min(tier >= 4 ? 60 : 26, 6 + Math.round(cap / 900))
   for (let i = 0; i < cars; i++) {
     const c = car(rnd)
-    c.position.set(-28 + (i % 8) * 4, 0, fz + 10 + Math.floor(i / 8) * 7)
+    const per = tier >= 4 ? 16 : 8
+    c.position.set((tier >= 4 ? -halfL - 72 : -28) + (i % per) * 4, 0, fz + 10 + push + Math.floor(i / per) * 7)
     c.rotation.y = Math.PI / 2 + (rnd() - 0.5) * 0.1
     root.add(c)
   }
-  for (const [x, z, len, rot] of [[0, -fz - 36, 300, 0], [0, fz + 30, 300, 0], [-halfL - 30, 0, 200, Math.PI / 2], [halfL + 30, 0, 200, Math.PI / 2]] as const) {
-    const h = hedge(len, rnd); h.position.set(x, 0, z); h.rotation.y = rot; root.add(h)
-  }
-  for (let i = 0; i < 7; i++) {
-    const h = house(rnd)
-    h.position.set(-110 + i * 30 + rnd() * 8, 0, fz + 46 + rnd() * 10)
-    h.rotation.y = (rnd() - 0.5) * 0.2
-    root.add(h)
-  }
-  // trees close in along the fence line too
-  for (let i = 0; i < 18; i++) {
-    const side = i % 2 ? 1 : -1
-    root.add(tree(rnd, -halfL - 14 + rnd() * (halfL * 2 + 28), side * (fz + 16 + rnd() * 8), 0.8 + rnd() * 0.5))
+  if (tier <= 3) {
+    for (const [x, z, len, rot] of [[0, -fz - 36, 300, 0], [0, fz + 30 + push, 300, 0], [-halfL - 30, 0, 200, Math.PI / 2], [halfL + 30, 0, 200, Math.PI / 2]] as const) {
+      const h = hedge(len, rnd); h.position.set(x, 0, z); h.rotation.y = rot; root.add(h)
+    }
+    for (let i = 0; i < 7; i++) {
+      const h = house(rnd)
+      h.position.set(-110 + i * 30 + rnd() * 8, 0, fz + 46 + push + rnd() * 10)
+      h.rotation.y = (rnd() - 0.5) * 0.2
+      root.add(h)
+    }
+    for (let i = 0; i < 18; i++) {
+      const side = i % 2 ? 1 : -1
+      const z = side * (fz + 16 + rnd() * 8) + (side > 0 ? push : 0)
+      root.add(tree(rnd, -halfL - 14 + rnd() * (halfL * 2 + 28), z, 0.8 + rnd() * 0.5))
+    }
+  } else {
+    // the town: blocks along the streets behind the stands, a few street trees
+    for (let i = 0; i < (tier === 5 ? 22 : 12); i++) {
+      const b = block(rnd)
+      b.position.set(-150 + i * (300 / (tier === 5 ? 22 : 12)) + rnd() * 6, 0, fz + 52 + push + rnd() * 18)
+      root.add(b)
+    }
+    for (const side of [-1, 1]) for (let i = 0; i < (tier === 5 ? 6 : 3); i++) {
+      const b = block(rnd)
+      b.position.set(side * (halfL + 50 + rnd() * 30), 0, -40 + i * 26)
+      b.rotation.y = side * Math.PI / 2
+      root.add(b)
+    }
+    for (let i = 0; i < 16; i++) root.add(tree(rnd, -140 + i * 18, fz + 40 + push, 0.7))
   }
 
   const flags: THREE.Mesh[] = [], windows: THREE.Mesh[] = []
