@@ -10,7 +10,7 @@ import * as THREE from 'three'
 import { buildGround, type GroundSpec, FIELD_L, FIELD_W } from './ground'
 import { makeLighting, type LightLook } from './light'
 import { makeDisc, makeBall, makeRef, DISC_R, setFaceTurn, type Disc } from './discs'
-import type { Kit } from './kit'
+import { refColour, type Kit } from './kit'
 
 export interface PitchFrame {
   ball: { x: number; y: number }
@@ -29,6 +29,8 @@ export interface WorldView {
   setFrame: (f: PitchFrame) => void
   setLook: (l: LightLook) => void
   setKits: (home: Kit, away: Kit) => void
+  /** stop drawing while the pitch is hidden (stats and commentary showing) */
+  setActive: (on: boolean) => void
   setNumbers: (home: number[], away: number[]) => void
   resize: (w: number, h: number) => void
   /** pixels covered at the top (scoreboard) and bottom (cards, controls, ad) */
@@ -108,7 +110,8 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   const ballShadow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.8), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }))
   ballShadow.rotation.x = -Math.PI / 2
   world.add(ballShadow)
-  const ref = makeRef(); world.add(ref)
+  let active = true
+  const ref = makeRef(refColour(kits.home, kits.away)); world.add(ref.group)
 
   const camera = new THREE.PerspectiveCamera(num('fov', 36), 1, 10, 1200)
   const aim = new THREE.Vector3(0, 0, num('aimz', 0))
@@ -179,7 +182,9 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   let last = performance.now()
   let raf = 0
   const loop = (now: number) => {
-    times.push(now - last); last = now
+    // only frames that drew the ground count towards the speed check
+    if (active) times.push(now - last)
+    last = now
     if (times.length > 1200) times.splice(0, times.length - 1200)
     const t = now / 1000
     const map = (clouds.material as THREE.MeshBasicMaterial).map!
@@ -201,9 +206,9 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
       ballShadow.scale.setScalar(1 / (1 + air * 0.08))
       ;(ballShadow.material as THREE.MeshBasicMaterial).opacity = 1 / (1 + air * 0.12)
       const rv = W(frame.ref.x, frame.ref.y)
-      ref.position.set(rv.x, 0.13, rv.z)
+      ref.group.position.set(rv.x, 0, rv.z)
     }
-    renderer.render(scene, camera)
+    if (active) renderer.render(scene, camera)
     raf = requestAnimationFrame(loop)
   }
   raf = requestAnimationFrame(loop)
@@ -211,8 +216,9 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   return {
     canvas: renderer.domElement,
     setFrame: f => { frame = f },
+    setActive: on => { active = on },
     setLook: l => { light.set(l); if (fogBase && scene.fog instanceof THREE.Fog) { scene.fog.near = fogBase + 10; scene.fog.far = fogBase + 190 } },
-    setKits: (h, a) => { for (const d of home) d.setKit(h); for (const d of away) d.setKit(a) },
+    setKits: (h, a) => { for (const d of home) d.setKit(h); for (const d of away) d.setKit(a); ref.setColour(refColour(h, a)) },
     setNumbers: (h, a) => { home.forEach((d, i) => d.setNumber(h[i] ?? i + 1)); away.forEach((d, i) => d.setNumber(a[i] ?? i + 1)) },
     resize,
     setBand: (top, bottom) => { band = { top, bottom }; frameCamera() },

@@ -73,3 +73,12 @@ export function matchKits(home: [string, string], away: [string, string]): { hom
   }
   return { home: h, away: a }
 }
+
+/** the referee's puck: a loud colour that is far from both sides' kits and the
+ *  grass, so he stands out but never reads as a player (owner, 5 Dec) */
+export function refColour(home: Kit, away: Kit): string {
+  const options = ['#ffe11a', '#ff3fa4', '#19e3ff', '#ff7a12', '#b45cff']
+  const score = (c: string) => Math.min(...[home.fill, home.ring, away.fill, away.ring, '#62a046'].map(k => colourDistance(c, k)))
+  // referee yellow first, as on TV; the next loud colour only if a kit is too close to it
+  return options.find(c => score(c) >= 220) ?? options.reduce((best, c) => score(c) > score(best) ? c : best)
+}

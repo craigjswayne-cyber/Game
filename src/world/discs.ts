@@ -79,9 +79,36 @@ export function makeBall(): THREE.Mesh {
   return ball
 }
 
-/** the referee: a small plain pale disc with no number, so he never reads as a player */
-export function makeRef(): THREE.Mesh {
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.25, 20), new THREE.MeshLambertMaterial({ color: '#e9e4d6' }))
-  m.position.y = 0.13; m.castShadow = true
-  return m
+/** the referee: a puck just smaller than a player's, in a loud colour
+ *  picked against both kits (kit.ts refColour), lit from within so it stands
+ *  out in any light, with an R where a player has a number */
+export interface Ref { group: THREE.Group; setColour: (c: string) => void }
+function refFace(col: string): THREE.CanvasTexture {
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S
+  const g = c.getContext('2d')!
+  const ring = (r: number, f: string) => { g.beginPath(); g.arc(S / 2, S / 2, r, 0, Math.PI * 2); g.fillStyle = f; g.fill() }
+  ring(128, '#111417'); ring(116, col)
+  g.fillStyle = '#111417'
+  g.font = '700 140px "Barlow Semi Condensed", "Barlow", system-ui, sans-serif'
+  g.textAlign = 'center'; g.textBaseline = 'middle'
+  g.fillText('R', S / 2, S / 2 + 8)
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
+  return t
+}
+export function makeRef(colour: string): Ref {
+  const R = DISC_R * 0.95
+  const group = new THREE.Group()
+  const sideM = new THREE.MeshLambertMaterial({ color: colour, emissive: colour, emissiveIntensity: 0.6 })
+  const faceTex = refFace(colour)
+  const faceM = new THREE.MeshLambertMaterial({ map: faceTex, emissive: '#ffffff', emissiveMap: faceTex, emissiveIntensity: 0.45, polygonOffset: true, polygonOffsetFactor: -1 })
+  const side = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 1.06, DISC_H, 32, 1, true), sideM)
+  side.position.y = DISC_H / 2; side.castShadow = true
+  const face = new THREE.Mesh(new THREE.CircleGeometry(R, 32), faceM)
+  face.rotation.set(-Math.PI / 2, 0, FACE_TURN); face.position.y = DISC_H + 0.4
+  side.scale.y = (DISC_H + 0.39) / DISC_H; side.position.y = (DISC_H + 0.39) / 2
+  group.add(side, face)
+  return {
+    group,
+    setColour(c) { sideM.color.set(c); sideM.emissive.set(c); const t = refFace(c); faceM.map = t; faceM.emissiveMap = t; faceM.needsUpdate = true },
+  }
 }

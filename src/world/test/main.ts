@@ -23,6 +23,16 @@ import { createWorldView, type PitchFrame } from '../view'
 import { backdropCss, type LightLook } from '../light'
 import type { MatchEvent } from '../../game/model'
 import { matchStats } from '../../game/match/stats'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { IcoPause, IcoPlay, IcoFastForward, IcoPeople } from '../../ui/icons'
+import { Glyph } from '../../ui/glyphs'
+
+// the same five icons as the 1.9.20 match screen, drawn once as markup
+const ico = (c: () => unknown, props?: object) => renderToStaticMarkup(createElement(c as never, props as never))
+const ICONS = { play: ico(IcoPlay), pause: ico(IcoPause), skip: ico(IcoFastForward), squad: ico(IcoPeople),
+  chart: ico(Glyph as never, { name: 'chart' }), settings: ico(Glyph as never, { name: 'settings' }) }
+const KICK_LABEL: Record<string, string> = { territory: 'Territory', contest: 'Contest', attack: 'Attack', balanced: 'Balanced' }
 
 const q = new URLSearchParams(location.search)
 const CLUB = q.get('club') ?? 'leicester'
@@ -78,13 +88,23 @@ root.innerHTML = `
     <div class="sb-label">Possession</div>
   </div>
   <div class="spacer"></div>
+  <div class="story glass" aria-live="polite">
+    <div class="st-head"><span class="h"></span><b>Match stats</b><span class="a"></span></div>
+    <div class="st-rows"></div>
+    <div class="st-sub">Commentary</div>
+    <div class="st-feed"></div>
+  </div>
   <div class="feed"></div>
+  <div class="tag glass"></div>
   <div class="controls">
-    <div class="btn glass" data-act="back" aria-label="Back">&#x23EE;</div>
-    <div class="btn glass" data-act="speed" aria-label="Speed">&#x23E9;</div>
-    <div class="btn glass" data-act="pause" aria-label="Pause">&#x23F8;</div>
-    <div class="btn glass">Tactic</div>
-    <div class="btn glass primary">Replacements<small>8/8</small></div>
+    <div class="status"><span class="subs"></span><span class="kick"></span></div>
+    <div class="dock">
+      <button class="puck" data-act="squad" aria-label="Squad">${ICONS.squad}<i class="badge"></i></button>
+      <button class="puck" data-act="menu" aria-label="Match menu">${ICONS.chart}</button>
+      <button class="puck play" data-act="pause" aria-label="Pause">${ICONS.pause}</button>
+      <button class="puck" data-act="speed" aria-label="Skip ahead">${ICONS.skip}</button>
+      <button class="puck" data-act="settings" aria-label="Settings">${ICONS.settings}</button>
+    </div>
   </div>
   <div class="ad">50px banner ad</div>
   <div class="moment"></div>
@@ -96,6 +116,14 @@ $('.match').classList.add(`look-${LOOK}`)
 if (LITE) $('.match').classList.add('lite')
 const [hName, aName] = [$('.sb-team.home span'), $('.sb-team.away span')]
 hName.textContent = homeClub.short ?? homeClub.name; aName.textContent = awayClub.short ?? awayClub.name
+{
+  const mine = g.clubs[CLUB]
+  $('.status .subs').textContent = '⇄ Replacements 8/8'
+  $('.status .kick').textContent = `Kicking: ${KICK_LABEL[mine?.tactic?.kickStyle ?? 'balanced'] ?? 'Balanced'}`
+  $('.puck .badge').textContent = '8'
+  $('.st-head .h').textContent = homeClub.short ?? homeClub.name
+  $('.st-head .a').textContent = awayClub.short ?? awayClub.name
+}
 const [hDot, aDot] = [$('.sb-team.home .sb-dot'), $('.sb-team.away .sb-dot')]
 hDot.style.background = kits.home.fill; hDot.style.borderColor = kits.home.ring
 aDot.style.background = kits.away.fill; aDot.style.borderColor = kits.away.ring
@@ -162,40 +190,124 @@ function celebrate(word: string, delta: string, ours = true) {
   moment.querySelector('h1')!.addEventListener('animationend', e => { if ((e as AnimationEvent).animationName === 'out') moment.innerHTML = '' })
 }
 
-// ---- playback: each clip from the engine, one after another ----
+// ---- playback. THE PITCH ONLY COMES UP FOR A MOMENT (owner, 5 Dec: "when
+// pitch isn't showing it should be stats and commentary"). Between moments the
+// match is told the 1.9.20 way, line by line, over the stats as they stand at
+// that minute; the ground fades in for each highlight and out again after. ----
 let ci = 0, t = 0, paused = false, hold = 0
+let mode: 'story' | 'clip' = 'story', storyAt = 0, acc = 0
 let lastNow = performance.now()
+const STEP = 1.1                       // seconds a line of commentary stays on its own
+const tag = $('.tag')
+const KIND_WORD: Record<string, string> = { TRY: 'Attack', CON: 'Conversion', PEN: 'Penalty kick', DG: 'Drop goal' }
+function enterClip(i: number) {
+  mode = 'clip'; ci = i; t = 0; hold = 0
+  $('.match').classList.remove('story-on'); view.setActive(true)
+  const e = events[clips[i].at]
+  const side = e?.teamId === fx.homeId ? (homeClub.short ?? homeClub.name) : (awayClub.short ?? awayClub.name)
+  // every moment says what it is, so two kicks in a row never look like one kick twice
+  tag.innerHTML = `<b>${e?.min ?? 0}'</b><span>${side} · ${KIND_WORD[e?.type ?? ''] ?? (clips[i].spec.kind === 'kick' ? 'Kick at goal' : 'Attack')}</span>`
+  tag.classList.remove('in'); void tag.offsetWidth; tag.classList.add('in')
+}
+function enterStory() {
+  mode = 'story'; acc = STEP
+  $('.match').classList.add('story-on')
+  setTimeout(() => { if (mode === 'story') view.setActive(false) }, 600)   // no 3D drawn while it is hidden
+}
+// the brighter of a kit's two colours, so a navy side still shows on dark glass
+const lum = (h: string) => { const n = parseInt(h.slice(1), 16); return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) }
+const barCol = (k: { fill: string; ring: string }) => lum(k.fill) >= 70 || lum(k.ring) < lum(k.fill) ? k.fill : k.ring
+const statRows: [string, (e: MatchEvent) => boolean][] = [
+  ['Tries', e => e.type === 'TRY'],
+  ['Conversions', e => e.type === 'CON'],
+  ['Penalty goals', e => e.type === 'PEN'],
+  ['Drop goals', e => e.type === 'DG'],
+  ['Cards', e => e.type === 'YC' || e.type === 'RC'],
+]
+function story(upTo: number) {
+  const seen = events.slice(0, upTo + 1)
+  $('.st-rows').innerHTML = statRows.map(([label, test]) => {
+    const h = seen.filter(e => test(e) && e.teamId === fx.homeId).length
+    const a = seen.filter(e => test(e) && e.teamId !== fx.homeId).length
+    const share = h + a ? (h / (h + a)) * 100 : 50
+    return `<div class="st-row"><b>${h}</b><span>${label}<i style="--h:${share}%;--hc:${barCol(kits.home)};--ac:${barCol(kits.away)}"></i></span><b>${a}</b></div>`
+  }).join('')
+  const lines = seen.filter(e => e.text).slice(-5).reverse()
+  $('.st-feed').innerHTML = lines.map((e, i) => `<div class="line${i === 0 ? ' new' : ''}${['TRY', 'PEN', 'CON', 'DG', 'YC'].includes(e.type) ? ' key' : ''}"><span class="min">${e.min}'</span><span>${e.text}</span></div>`).join('')
+  shownTo = -1; showLines(upTo)
+}
 function toFrame(spec: ClipSpec, time: number): PitchFrame {
   const f = frameAt(spec, time)
   const homeAtt = spec.attackHome
   const carrierIdx = f.carrying.findIndex(c => c > 0.5)
+  const air = spec.kind === 'kick' ? kickFlight(spec, time) : null
   return {
-    ball: f.ball, lift: f.lift, ref: f.ref,
+    ball: air ? air.ball : f.ball, lift: air ? air.lift : f.lift, ref: f.ref,
     home: homeAtt ? f.att : f.def, away: homeAtt ? f.def : f.att,
     carrier: carrierIdx < 0 ? -1 : homeAtt ? carrierIdx : (carrierIdx + 15) % 30,
     down: homeAtt ? f.down : [...f.down.slice(15), ...f.down.slice(0, 15)],
     aloft: homeAtt ? f.aloft : [...f.aloft.slice(15), ...f.aloft.slice(0, 15)],
   }
 }
+/** A KICK AT GOAL IN 3D. The 1.9.20 clip draws the flight from above, so its
+ *  ball comes back to the grass at the posts: in 3D that rolls it under the
+ *  bar (owner, 5 Dec: "said the kick was successful but it didn't go over").
+ *  Same strike, same moment and same line as the clip; here the ball climbs,
+ *  crosses the posts at about six metres, well over the bar, and comes down
+ *  in the in-goal behind them. Only the picture changes, never the result. */
+function kickFlight(spec: ClipSpec, time: number): { ball: { x: number; y: number }; lift: number } | null {
+  const STRIKE = 0.9, U = 1.2                   // the bake's strike time; carry on a fifth past the posts
+  const from = spec.finish, to = frameAt(spec, 99).ball
+  const dist = Math.hypot(to.x - from.x, to.y - from.y)
+  if (dist < 1) return null
+  const flight = Math.max(1.5, dist / 24)       // the bake's own flight time
+  if (time < STRIKE) return null
+  const u = Math.min(U, (time - STRIKE) / flight)
+  let x = from.x + (to.x - from.x) * u, y = from.y + (to.y - from.y) * u
+  const line = to.x > 50 ? 100 : 0, dir = to.x > 50 ? 1 : -1
+  x = dir > 0 ? Math.min(x, line + 7) : Math.max(x, line - 7)
+  y = Math.max(1, Math.min(69, y))
+  const lift = u >= U ? 0 : 26 * u * (U - u)  // 5.2 m (+0.6) over the line, 9.4 m at the top
+  return { ball: { x, y }, lift }
+}
+
 let celebrated = -1
 function tick(now: number) {
   const dt = Math.min(0.1, (now - lastNow) / 1000) * speed; lastNow = now
   if (!paused && clips.length) {
-    const c = clips[ci]
-    if (hold > 0) { hold -= dt; if (hold <= 0) { ci = (ci + 1) % clips.length; t = 0; if (ci === 0) shownTo = -1 } }
-    else {
-      t += dt
-      if (t >= c.len) {
-        t = c.len; hold = 1.2
-        showLines(c.at)
-        if (c.spec.kind === 'try' && celebrated !== ci) {
-          celebrated = ci
-          // your try gets the full moment; theirs is called, not celebrated
-          celebrate('TRY', '+5', c.spec.attackHome === (fx.homeId === CLUB))
+    if (mode === 'story') {
+      acc += dt
+      if (acc >= STEP) {
+        acc = 0
+        const target = ci < clips.length ? clips[ci].at : events.length
+        if (storyAt < target) story(storyAt++)
+        else if (ci < clips.length) enterClip(ci)
+        else { ci = 0; storyAt = 0; shownTo = -1 }       // full time: round again
+      }
+    } else {
+      const c = clips[ci]
+      if (hold > 0) {
+        hold -= dt
+        if (hold <= 0) {
+          storyAt = c.at + 1; ci++
+          // straight on to the next moment when nothing happens in between (a try, then its kick)
+          if (ci < clips.length && clips[ci].at <= storyAt) enterClip(ci)
+          else enterStory()
         }
-      } else if (t > 0.05) showLines(Math.max(0, c.at - 1))
+      } else {
+        t += dt
+        if (t >= c.len) {
+          t = c.len; hold = 1.4
+          showLines(c.at)
+          if (c.spec.kind === 'try' && celebrated !== ci) {
+            celebrated = ci
+            // your try gets the full moment; theirs is called, not celebrated
+            celebrate('TRY', '+5', c.spec.attackHome === (fx.homeId === CLUB))
+          }
+        } else if (t > 0.05) showLines(Math.max(0, c.at - 1))
+      }
+      if (mode === 'clip') view.setFrame(toFrame(clips[Math.min(ci, clips.length - 1)].spec, t))
     }
-    view.setFrame(toFrame(c.spec, t))
   }
   const hud = root.querySelector('.hud') as HTMLElement | null
   if (hud && Math.floor(now / 500) !== Math.floor((now - 16) / 500)) {
@@ -223,7 +335,8 @@ requestAnimationFrame(tick)
       return ext && gl ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : 'graphics unknown'
     } catch { return 'graphics unknown' }
   })()
-  setTimeout(() => {
+  // measured over the pitch only, from the first moment it is up
+  const begin = () => setTimeout(() => {
     view.takeFrameTimes()
     setTimeout(() => {
       const ft = view.takeFrameTimes().filter(x => x > 0 && x < 500)
@@ -237,12 +350,17 @@ requestAnimationFrame(tick)
       chip.querySelector('button:not(.x)')?.addEventListener('click', () => { q.set('lite', '1'); location.search = q.toString() })
       chip.querySelector('.x')!.addEventListener('click', () => chip.remove())
     }, 10000)
-  }, 3000)
+  }, 1500)
+  // skip straight to the first moment, so the check is not waiting on the commentary
+  setTimeout(() => { if (mode === 'story' && ci < clips.length) { storyAt = clips[0].at; story(storyAt - 1); enterClip(0) } begin() }, 2500)
 }
 
-root.querySelector('[data-act=pause]')!.addEventListener('click', () => { paused = !paused })
-root.querySelector('[data-act=speed]')!.addEventListener('click', () => { speed = speed >= 4 ? 1 : speed * 2 })
-root.querySelector('[data-act=back]')!.addEventListener('click', () => { t = 0; hold = 0 })
+const playBtn = $('[data-act=pause]')
+const setPaused = (p: boolean) => { paused = p; playBtn.innerHTML = p ? ICONS.play : ICONS.pause; playBtn.classList.toggle('stopped', p); playBtn.setAttribute('aria-label', p ? 'Play' : 'Pause') }
+playBtn.addEventListener('click', () => setPaused(!paused))
+// skip: straight to the next moment on the pitch
+root.querySelector('[data-act=speed]')!.addEventListener('click', () => { if (mode === 'story' && ci < clips.length) { storyAt = clips[ci].at; story(storyAt - 1); enterClip(ci) } else if (mode === 'clip') { t = clips[ci].len } })
+story(0); enterStory()
 
 // for the speed check and screenshots
 Object.assign(window, {
@@ -250,8 +368,9 @@ Object.assign(window, {
     view, clips: clips.length, events: events.length, kits,
     kinds: clips.map(c => c.spec.kind), lens: clips.map(c => c.len), ats: clips.map(c => c.at),
     showLines: (i: number) => { shownTo = -1; showLines(i) },
-    seek: (i: number, time: number) => { ci = i % clips.length; t = time; hold = 0; view.setFrame(toFrame(clips[ci].spec, t)) },
-    pause: (p: boolean) => { paused = p },
+    seek: (i: number, time: number) => { enterClip(i % clips.length); t = time; tag.classList.remove('in'); view.setFrame(toFrame(clips[ci].spec, t)) },
+    story: (i: number) => { mode = 'story'; storyAt = i; story(i); $('.match').classList.add('story-on') },
+    pause: (p: boolean) => setPaused(p),
     look: (l: LightLook) => { view.setLook(l); $('.sky').style.background = backdropCss(l); const m = $('.match'); m.className = `match look-${l}` },
     celebrate,
   },
