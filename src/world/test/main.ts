@@ -54,10 +54,13 @@ const LITE = q.get('lite') === '1'
 let speed = Number(q.get('speed') ?? 1) || 1
 
 // ---- the match: the 1.9.20 engine, seeded, untouched ----
-const SEED = Math.floor(Number(q.get('seed'))) || 0
+// with no params the test opens on a winter evening that has it all: low sun,
+// rain arriving, dusk and rain under the lights (Leicester, seed 4, fixture 9)
+const plain = !q.get('club') && !q.get('seed') && !q.get('fx')
+const SEED = Math.floor(Number(q.get('seed'))) || (plain ? 4 : 0)
 const g = newGame(CLUB, 'World Test', SEED || 2026)
 const homeFixtures = g.fixtures.filter(f => f.homeId === CLUB && g.clubs[f.awayId])
-const fx = homeFixtures[Math.floor(Number(q.get('fx'))) || 0] ?? homeFixtures[0]
+const fx = homeFixtures[Math.floor(Number(q.get('fx'))) || (plain ? 9 : 0)] ?? homeFixtures[0]
 const ctx = beginMatch(g, fx, mulberry32(SEED || 77), true)
 // how the afternoon starts, before the match moves the sky on
 const startWeather = (ctx as unknown as { weather: import('../../game/model').Weather }).weather
