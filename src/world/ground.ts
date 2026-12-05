@@ -473,6 +473,12 @@ export interface Ground {
   /** move what moves on its own: the LED boards and a screen flashing after a try.
    *  Null when the ground has nothing that moves, so the render loop can skip it. */
   tick: ((t: number) => void) | null
+  /** WHERE THE PLAYERS COME FROM, in ground metres (x along the pitch, z across, the far
+   *  touchline +z): the mouth they come out of, which way it faces (0: towards the pitch, -z)
+   *  and the way in, from deep inside (the clubhouse door, the dark of the stand) to the mouth */
+  tunnel: { x: number; z: number; facing: number; path: { x: number; z: number }[] }
+  /** the replacements' seats in each side's dugout: the top of each seat, in ground metres */
+  benches: { home: THREE.Vector3[]; away: THREE.Vector3[] }
 }
 
 
@@ -488,17 +494,32 @@ const pane = (w: number, h: number, x: number, y: number, z: number, ry = Math.P
 /** turn something so its front (-z) looks at the middle of the pitch */
 const faceCentre = (o: THREE.Object3D) => { o.rotation.y = Math.atan2(o.position.x, o.position.z); return o }
 
-/** a dugout: a bench for the replacements under a little roof, open to the pitch. Built facing -z. */
-function dugout(seat: string, trim: string, rnd: () => number): THREE.Group {
-  const g = new THREE.Group()
-  g.add(box(6, 0.15, 2.1, mat('#8f897c'), 0, 0, 0))
-  g.add(box(6, 2.3, 0.15, mat('#2b3138'), 0, 0, 1))
-  for (const sx of [-1, 1]) g.add(box(0.12, 2.3, 2.1, mat('#e8e4da'), sx * 2.95, 0, 0))
-  const roof = box(6.4, 0.16, 2.5, mat(seat), 0, 2.3, -0.15); roof.rotation.x = 0.1; g.add(roof)
-  g.add(box(5.6, 0.45, 0.6, mat(trim), 0, 0.15, 0.55))
-  // the replacements, sat down in their tracksuits
-  const kit = [seat, '#1f2a36', seat, trim]
-  for (let i = 0; i < 4; i++) if (rnd() < 0.85) g.add(box(0.5, 0.85, 0.45, mat(kit[i]), -2.1 + i * 1.4, 0.6, 0.4))
+/** THE DUGOUT (5 Dec: "subs should also sit on the bench"): a pitch-side shelter
+ *  with two rows of seats, the back row raised, under a clear roof so the camera
+ *  sees the replacements sat inside. The replacements themselves are discs the
+ *  view puts on DUGOUT_SEATS. Built facing -z, 9.4 m wide and 3.6 m deep. */
+export const DUGOUT_SEATS: { x: number; y: number; z: number }[] = [
+  ...[-4.1, -1.37, 1.37, 4.1].map(x => ({ x, y: 1.0, z: 1.25 })),   // back row, raised
+  ...[-4.1, -1.37, 1.37, 4.1].map(x => ({ x, y: 0.47, z: -0.9 })),  // front row
+]
+/** how wide and deep the dugout is */
+export const DUGOUT_W = 11.8, DUGOUT_D = 4.2
+function dugout(seat: string, trim: string): THREE.Group {
+  const g = new THREE.Group(), W = DUGOUT_W, D = DUGOUT_D, hw = W / 2, hd = D / 2
+  const clear = mat('#cfe6f2', { transparent: true, opacity: 0.2, depthWrite: false })
+  const steel = mat('#3b4148')
+  g.add(box(W, 0.12, D, mat('#8f897c'), 0, 0, 0))
+  g.add(box(W, 2.7, 0.15, mat('#2b3138'), 0, 0, hd - 0.05))
+  // the raised step for the back row, and the two benches in the club's second colour
+  g.add(box(W - 0.2, 0.55, 1.7, mat('#9a948a'), 0, 0, hd - 0.95))
+  g.add(box(W - 0.4, 0.45, 0.7, mat(trim), 0, 0.55, 1.35))
+  g.add(box(W - 0.4, 0.47, 0.7, mat(trim), 0, 0, -0.75))
+  // the frame and the clear roof and sides
+  for (const sx of [-hw + 0.05, hw - 0.05]) for (const sz of [-hd + 0.05, hd - 0.1]) g.add(box(0.12, 2.9, 0.12, steel, sx, 0, sz))
+  for (const sx of [-1, 1]) g.add(box(0.06, 2.7, D - 0.1, clear, sx * (hw - 0.05), 0.1, 0))
+  g.add(box(W + 0.2, 0.08, D + 0.3, clear, 0, 2.9, -0.1))
+  // a thin strip of the club colour along the roof's front edge
+  g.add(box(W + 0.2, 0.22, 0.1, mat(seat), 0, 2.76, -hd - 0.2))
   return g
 }
 
@@ -703,6 +724,75 @@ const seats = (lower: number, extra: Partial<TierSpec> = {}): TierSpec => ({
 })
 const smooth = (t: number) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x) }
 
+// ---------------------------------------------------------------------------
+// THE TUNNEL (owner, 5 Dec: "there should be a tunnel when players run out at
+// the beginning of the game and then they head there at full time"). Every
+// level has the place the players come from, on the far touchline by halfway.
+
+const DARK = new THREE.MeshBasicMaterial({ color: '#07090b' })
+
+/** a strip of path from a to b, w wide, laid on the grass */
+function strip(ax: number, az: number, bx: number, bz: number, w: number, colour: string): THREE.Mesh {
+  const len = Math.hypot(bx - ax, bz - az)
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len + w * 0.6), mat(colour))
+  m.rotation.order = 'YXZ'; m.rotation.y = Math.atan2(bx - ax, bz - az); m.rotation.x = -Math.PI / 2
+  m.position.set((ax + bx) / 2, 0.014, (az + bz) / 2); m.receiveShadow = true
+  return m
+}
+
+/** the gate in the rail at a club ground: two posts capped in the club colour, the gate swung open */
+function gate(seat: string): THREE.Group {
+  const g = new THREE.Group(), white = mat('#f3efe6')
+  for (const sx of [-1, 1]) { g.add(box(0.24, 1.7, 0.24, white, sx * 2.1, 0, 0)); g.add(box(0.36, 0.16, 0.36, mat(seat), sx * 2.1, 1.7, 0)) }
+  const leaf = new THREE.Group(); leaf.position.set(2.1, 0, 0); leaf.rotation.y = -1.9
+  leaf.add(box(1.9, 0.1, 0.06, white, -1.0, 1.0, 0), box(1.9, 0.1, 0.06, white, -1.0, 0.5, 0), box(0.08, 0.7, 0.06, white, -1.9, 0.4, 0))
+  g.add(leaf)
+  return g
+}
+
+/** THE COVERED WALKWAY at a semi-pro ground: from the rail (local z 0) back to the
+ *  stand (z len), a flat roof in the club colour on posts, a dark door at the far end */
+function walkway(seat: string, trim: string, len: number): THREE.Group {
+  const g = new THREE.Group(), steel = mat('#4d5257')
+  g.add(strip(0, 0, 0, len, 3.4, '#5a5f63'))
+  for (let z = 0; z <= len + 0.01; z += len / 2) for (const sx of [-1.8, 1.8]) g.add(box(0.14, 2.6, 0.14, steel, sx, 0, z))
+  g.add(box(4.2, 0.16, len + 0.6, mat(seat), 0, 2.6, len / 2))
+  for (const sx of [-2.1, 2.1]) g.add(box(0.08, 0.36, len + 0.6, mat(trim), sx, 2.42, len / 2))
+  const door = box(3.2, 2.6, 1.2, DARK, 0, 0, len + 0.5); door.castShadow = false; g.add(door)
+  return g
+}
+
+/** THE TUNNEL MOUTH in a stand: a dark opening in a surround of the club colour,
+ *  its front at local z 0, the stand behind (+z). A canopy, the club's own
+ *  extending tunnel, runs out onto the apron for `canopy` metres. Built facing -z. */
+function tunnelMouth(seat: string, trim: string, canopy: number): THREE.Group {
+  const g = new THREE.Group(), club = mat(seat), stripe = mat(trim)
+  const hole = box(4.6, 3.1, 3.2, DARK, 0, 0, 1.0); hole.castShadow = false; g.add(hole)
+  for (const sx of [-1, 1]) g.add(box(1.0, 3.7, 1.7, club, sx * 2.8, 0, -0.1))
+  g.add(box(6.6, 1.2, 1.7, club, 0, 3.1, -0.1))
+  g.add(box(6.7, 0.2, 0.06, stripe, 0, 3.55, -0.98))
+  g.add(strip(0, -0.9, 0, -0.9 - Math.max(1.5, canopy - 0.4), 4.4, '#55606a'))
+  if (canopy > 0) {
+    // a half barrel in the club colour, ribbed in the second colour
+    const hood = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.7, canopy, 14, 1, true, -Math.PI / 2, Math.PI),
+      new THREE.MeshLambertMaterial({ color: seat, flatShading: true, side: THREE.DoubleSide }))
+    hood.rotation.x = -Math.PI / 2; hood.position.set(0, 0.35, -0.95 - canopy / 2); hood.castShadow = true; hood.receiveShadow = true
+    g.add(hood)
+    const n = Math.max(2, Math.round(canopy / 1.6))
+    for (let i = 0; i <= n; i++) {
+      const rib = new THREE.Mesh(new THREE.CylinderGeometry(2.76, 2.76, 0.22, 14, 1, true, -Math.PI / 2, Math.PI),
+        new THREE.MeshLambertMaterial({ color: trim, flatShading: true, side: THREE.DoubleSide }))
+      rib.rotation.x = -Math.PI / 2; rib.position.set(0, 0.35, -0.95 - (canopy * i) / n); g.add(rib)
+    }
+    // the dark throat a little way inside, so the hood reads as a way in, not a lid
+    const throat = new THREE.Mesh(new THREE.CircleGeometry(2.6, 14, 0, Math.PI), DARK)
+    throat.position.set(0, 0.35, -0.95 - canopy * 0.35); throat.rotation.y = Math.PI; g.add(throat)
+    // the skirt each side the hood stands on
+    for (const sx of [-1, 1]) g.add(box(0.2, 0.36, canopy, stripe, sx * 2.65, 0, -0.95 - canopy / 2))
+  }
+  return g
+}
+
 /** the whole ground for one club. The pitch's centre is the origin. */
 export function buildGround(spec: GroundSpec): Ground {
   const rnd = rngOf(spec.seed)
@@ -731,7 +821,8 @@ export function buildGround(spec: GroundSpec): Ground {
   // perimeter fence, painted white
   const fx = halfL + RUN_OFF - 1, fz = halfW + RUN_OFF - 1
   const fm = mat('#e9e5da')
-  root.add(fence(-fx, -fz, fx, -fz, fm), fence(-fx, fz, fx, fz, fm), fence(-fx, -fz, -fx, fz, fm), fence(fx, -fz, fx, fz, fm))
+  // the far side's rail is built at the end, with gaps for the tunnel and the dugouts
+  root.add(fence(-fx, -fz, fx, -fz, fm), fence(-fx, -fz, -fx, fz, fm), fence(fx, -fz, fx, fz, fm))
 
   // SIX LEVELS (owner, 5 Dec). Each is a real step up:
   //  1 local club: a rope and rail, two dugouts, the clubhouse, a portacabin,
@@ -786,8 +877,8 @@ export function buildGround(spec: GroundSpec): Ground {
     // far touchline is seen nearly edge on and its name is a sliver. The boards lean
     // well back, the way the angled boards behind a TV try line do, so they face the
     // camera, stay low (about a metre) and still carry a name big enough to read.
-    const h = 3.2   // bigger, so the names carry (owner, 5 Dec)
-    ads.run(-halfL, fz - 3.2, halfL, fz - 3.2, 0, -1, h, 0.05, 1.05, s => Math.abs(s - halfL) < 12)
+    const h = 3.2   // bigger, so the names carry (owner, 5 Dec); the gap is the tunnel and dugouts
+    ads.run(-halfL, fz - 3.2, halfL, fz - 3.2, 0, -1, h, 0.05, 1.05, s => Math.abs(s - halfL) < 16.5)
     // behind the far posts the camera looks straight at them, so they stand straighter
     ads.run(-fx + 2.6, fz - 2, -fx + 2.6, -fz + 2, 1, 0, h, 0.05, 0.7)
   }
@@ -803,12 +894,47 @@ export function buildGround(spec: GroundSpec): Ground {
     root.add(flat((fx + w) * 2, w, colour, 0, fz + w / 2), flat((fx + w) * 2, w, colour, 0, -fz - w / 2),
       flat(w, fz * 2, colour, -fx - w / 2, 0), flat(w, fz * 2, colour, fx + w / 2, 0))
   }
-  const dugouts = (z: number, gap: number) => { add(dugout(S, T, rnd), -gap, z); add(dugout(S, T, rnd), gap, z) }
+  // THE DUGOUTS sit inside the far rail, either side of the tunnel: the home side's
+  // towards the home try line (-x). Their seats are where the view sits the replacements.
+  const benches: Ground['benches'] = { home: [], away: [] }
+  const railGaps: [number, number][] = []          // stretches of the far rail left open
+  const keepOut: [number, number, number, number][] = []   // x0, x1, z0, z1 kept clear of people
+  const dugouts = (gap: number) => {
+    const z = fz - DUGOUT_D / 2 - 0.1
+    for (const [side, x] of [['home', -gap], ['away', gap]] as const) {
+      add(dugout(S, T), x, z)
+      for (let i = 0; i < 4; i++) rnd()   // the old dugout's draws, so the rest of the ground stays as it was
+      benches[side] = DUGOUT_SEATS.map(p => new THREE.Vector3(x + p.x, p.y, z + p.z))
+      railGaps.push([x - DUGOUT_W / 2 - 0.3, x + DUGOUT_W / 2 + 0.3])
+    }
+  }
+  let tunnel: Ground['tunnel'] = { x: 0, z: fz, facing: 0, path: [{ x: 0, z: fz + 4 }, { x: 0, z: fz - 0.8 }] }
+  /** a gate in the rail at x with a little path back to the clubhouse door (pts from the door out) */
+  const clubPath = (pts: [number, number][]) => {
+    const [gx] = pts[pts.length - 1]
+    add(gate(S), gx, fz)
+    for (let i = 0; i < pts.length - 1; i++) root.add(strip(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], 2.2, '#b9ab90'))
+    railGaps.push([gx - 2.0, gx + 2.0])
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [ax, az] = pts[i], [bx, bz] = pts[i + 1]
+      keepOut.push([Math.min(ax, bx) - 2.5, Math.max(ax, bx) + 2.5, Math.min(az, bz) - 2.5, Math.max(az, bz) + 2.5])
+    }
+    tunnel = { x: gx, z: fz - 0.8, facing: 0, path: [...pts.map(([x, z]) => ({ x, z })), { x: gx, z: fz - 0.8 }] }
+  }
+  /** the tunnel in a stand whose front is at z, its canopy reaching out onto the apron */
+  const standTunnel = (z: number, canopy: number) => {
+    add(tunnelMouth(S, T, canopy), 0, z)
+    const out = z - 0.95 - canopy
+    if (out < fz + 0.5) railGaps.push([-2.9, 2.9])
+    tunnel = { x: 0, z: out - 0.3, facing: 0, path: [{ x: 0, z: z + 1.6 }, { x: 0, z: out - 0.3 }] }
+  }
 
   if (L === 1) {
     // LOCAL CLUB: the rail, two dugouts, the clubhouse and what grows round it
-    dugouts(fz + 1.4, 9)
+    dugouts(9.5)
     add(clubhouse(S), -24, fz + 17, 0, 1.2)
+    // the clubhouse is the changing room: out of its door, down the path, through the gate
+    clubPath([[-26, fz + 10.4], [-26, fz + 7.6], [-10, fz + 6.5], [0, fz + 4.2], [0, fz]])
     add(portacabin(), 3, fz + 12)
     add(teaHut(S, rnd), 13, fz + 7)
     add(hookBoard(live('hook')), -halfL + 8, fz + 2.5, -1.0, 1.3)   // turned to the camera
@@ -829,11 +955,12 @@ export function buildGround(spec: GroundSpec): Ground {
     // SMALL CLUB: a little covered stand, a path round the rail, short floodlights
     path(3)
     add(coveredStand(30, 5, S, T, fill, rnd), 0, fz + 3.6)
-    dugouts(fz + 1.4, 21)
+    dugouts(27)
     add(clubhouse(S), -42, fz + 16, 0, 1.3)
+    clubPath([[-44.2, fz + 9], [-44.2, fz + 6.4], [-30, fz + 5.6], [-18.2, fz + 4.2], [-18.2, fz]])
     add(teaHut(S, rnd), 26, fz + 7)
     add(scoreHut(S, live('hut')), -halfL + 2, fz + 6, -1.0)
-    painted([-50, -36, -6, 8, 36, 50], [-16, 16])
+    painted([-52, -40, -6, 8, 40, 52], [-16, 16])
     masts(13, [[-fx + 1.5, -fz + 1.5], [fx - 1.5, -fz + 1.5], [-fx + 1.5, fz - 1.5], [fx - 1.5, fz - 1.5]])
     railPeople(spots, -halfL, -fz, halfL, -fz, 0, -1, 2, fill * 0.7, rnd)
     railPeople(spots, -halfL, fz, -17, fz, 0, 1, 2, fill * 0.55, rnd)
@@ -844,7 +971,10 @@ export function buildGround(spec: GroundSpec): Ground {
     // SEMI-PRO: a proper covered main stand, a low terrace opposite, ad boards, four masts
     path(4)
     add(coveredStand(64, 8, S, T, fill, rnd), 0, fz + 4)
-    dugouts(fz + 1.0, 8)
+    dugouts(9.5)
+    add(walkway(S, T, 3.6), 0, fz - 0.1)
+    railGaps.push([-2.2, 2.2])
+    tunnel = { x: 0, z: fz - 0.8, facing: 0, path: [{ x: 0, z: fz + 4.4 }, { x: 0, z: fz - 0.8 }] }
     add(terrace(72, 5, S, fill * 0.9, rnd), 0, -fz - 4.5, Math.PI)
     add(terrace(46, 4, S, fill * 0.8, rnd), -fx - 4.5, 0, -Math.PI / 2)
     add(clubhouse(S), -halfL - 22, fz + 17, 0, 1.4)
@@ -859,7 +989,8 @@ export function buildGround(spec: GroundSpec): Ground {
     // CLUB STADIUM: covered far stand, open seats on the near side, terraces at both ends
     path(5, '#9d968b')
     add(coveredStand(100, 14, S, T, fill, rnd), 0, fz + 4.5)
-    dugouts(fz + 1.0, 8)
+    dugouts(9.5)
+    standTunnel(fz + 4.05, 2.6)
     add(coveredStand(100, 9, S, T, fill * 0.9, rnd, false, { roof: false }), 0, -fz - 4.5, Math.PI)
     add(coveredStand(FIELD_W - 2, 10, S, T, fill * 0.9, rnd, false, { seats: false }), -fx - 4.5, 0, -Math.PI / 2)
     add(terrace(FIELD_W - 2, 8, S, fill * 0.9, rnd), fx + 4.5, 0, Math.PI / 2)
@@ -892,7 +1023,8 @@ export function buildGround(spec: GroundSpec): Ground {
       path: straightPath(fx + 4, -fz + 2, fx + 4, fz - 2, 1, 0, 20), closed: false, spec: () => seats(9), roof: () => 0,
       seat: S, trim: T, fill: fill * 0.9, rnd, roofColour: '#9aa0a6', beams: 0,
     }).group)
-    dugouts(fz + 1.4, 8)
+    dugouts(9.5)
+    standTunnel(fz + 4.2, 5)
     boards()
     // screens in the two far corners, where the stands leave a gap
     faceCentre(add(bigScreen(13, 6.5, 6, screen()), -fx - 8, fz + 8))
@@ -930,7 +1062,8 @@ export function buildGround(spec: GroundSpec): Ground {
     // inside the bowl the grass runs right up to the front row
     const surround = new THREE.Mesh(new THREE.PlaneGeometry((fx + 6) * 2, (fz + 6) * 2), apron.material)
     surround.rotation.x = -Math.PI / 2; surround.position.y = -0.012; surround.receiveShadow = true; root.add(surround)
-    dugouts(fz + 1.6, 8)
+    dugouts(9.5)
+    standTunnel(fz + 5.2, 6)
     boards()
     // the masts that hold the roof: one at each roofed corner, cables down to the roof edge
     const cables: number[] = []
@@ -955,6 +1088,18 @@ export function buildGround(spec: GroundSpec): Ground {
   }
 
   // the clubhouse, the stands and the cars all stand on the ground; the crowd stood on the grass
+  // nobody stands in the gate or on the players' path
+  for (let i = spots.length - 3; i >= 0; i -= 3) {
+    const x = spots[i], z = spots[i + 2]
+    if (keepOut.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) spots.splice(i, 3)
+  }
+  // the far rail, open where the tunnel and the dugouts are
+  {
+    const gaps = [...railGaps].sort((a, b) => a[0] - b[0])
+    let from = -fx
+    for (const [a, b] of gaps) { if (a > from + 0.5) root.add(fence(from, fz, a, fz, fm)); from = Math.max(from, b) }
+    if (fx > from + 0.5) root.add(fence(from, fz, fx, fz, fm))
+  }
   const stood = peopleAt(spots, coatsOf(S), rnd)
   if (stood) root.add(stood)
 
@@ -1078,7 +1223,7 @@ export function buildGround(spec: GroundSpec): Ground {
     for (const b of scoreboards) b.tick(now)
   }
   return {
-    root, flags, lamps, windows,
+    root, flags, lamps, windows, tunnel, benches,
     setScore: (s: ScoreNow) => { for (const b of scoreboards) b.set(s) },
     // LED boards roll, and a big screen flashes after a try; anything else needs no tick
     tick: (ads && L >= 4) || screenBoard ? tick : null,

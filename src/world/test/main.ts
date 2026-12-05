@@ -46,6 +46,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { IcoPause, IcoPlay, IcoFastForward, IcoPeople } from '../../ui/icons'
 import { Glyph } from '../../ui/glyphs'
+import { createWalkout, previewIntl, type Walkout } from './walkout'
 
 // the same five icons as the 1.9.20 match screen, drawn once as markup
 const ico = (c: () => unknown, props?: object) => renderToStaticMarkup(createElement(c as never, props as never))
@@ -71,6 +72,8 @@ const ctx = beginMatch(g, fx, mulberry32(SEED || 77), true)
 // how the afternoon starts, before the match moves the sky on
 const startWeather = (ctx as unknown as { weather: import('../../game/model').Weather }).weather
 const startMud = (ctx as unknown as { mud?: number }).mud ?? 0
+// the 23 of each side as they started, for the bench (walkout.ts)
+const startLineups = { home: [...ctx.home.lineup], away: [...ctx.away.lineup] }
 playHalf(g, ctx); playHalf(g, ctx)
 const events: MatchEvent[] = ctx.events
 const homeClub = g.clubs[fx.homeId], awayClub = g.clubs[fx.awayId]
@@ -341,10 +344,12 @@ function scoreTo(i: number): [number, number] {
   return [h, a]
 }
 let shownTo = -1
+let walk: Walkout | undefined           // the walk-out, full time and the bench (walkout.ts)
 const feed = $('.feed')
 function showLines(upTo: number) {
   if (upTo <= shownTo) return
   shownTo = upTo
+  walk?.passed(upTo)
   const recent = events.slice(0, upTo + 1).filter(e => e.text && e.type !== 'SUB').slice(-2)
   feed.innerHTML = recent.map((e, i) => `<div class="card glass${e.type === 'TRY' || e.type === 'PEN' || e.type === 'YC' ? ' key' : ''}" style="animation-delay:${i * 60}ms"><span class="min">${e.min}'</span><span>${e.text}</span></div>`).join('')
   const [h, a] = scoreTo(upTo)
@@ -486,7 +491,7 @@ function tick(now: number) {
   const realDt = Math.min(0.1, (now - lastNow) / 1000)
   const dt = realDt * speed; lastNow = now
   driveSky(minuteNow(), realDt)
-  if (!paused && clips.length) {
+  if (!paused && clips.length && !walk?.tick(dt)) {
     if (mode === 'story') {
       acc += dt
       if (acc >= STEP) {
@@ -494,7 +499,7 @@ function tick(now: number) {
         const target = ci < clips.length ? clips[ci].at : events.length
         if (storyAt < target) story(storyAt++)
         else if (ci < clips.length) enterClip(ci)
-        else { ci = 0; storyAt = 0; shownTo = -1 }       // full time: round again
+        else walk?.fullTime()                           // full time: off to the tunnel, then round again
       }
     } else {
       const c = clips[ci]
@@ -573,7 +578,7 @@ requestAnimationFrame(tick)
     }, 10000)
   }, 1500)
   // skip straight to the first moment, so the check is not waiting on the commentary
-  setTimeout(() => { if (mode === 'story' && ci < clips.length) { storyAt = clips[ci].at; story(storyAt - 1); enterClip(ci) } begin() }, 2500)
+  setTimeout(() => { if (mode === 'story' && ci < clips.length && !walk?.busy()) { storyAt = clips[ci].at; story(storyAt - 1); enterClip(ci) } begin() }, 2500)
 }
 
 // THE SETTINGS PUCK, for this test: try every day on the same match
@@ -597,8 +602,20 @@ const playBtn = $('[data-act=pause]')
 const setPaused = (p: boolean) => { paused = p; playBtn.innerHTML = p ? ICONS.play : ICONS.pause; playBtn.classList.toggle('stopped', p); playBtn.setAttribute('aria-label', p ? 'Play' : 'Pause') }
 playBtn.addEventListener('click', () => setPaused(!paused))
 // skip: straight to the next moment on the pitch
-root.querySelector('[data-act=speed]')!.addEventListener('click', () => { if (mode === 'story' && ci < clips.length) { storyAt = clips[ci].at; story(storyAt - 1); enterClip(ci) } else if (mode === 'clip') { t = clips[ci].len } })
+root.querySelector('[data-act=speed]')!.addEventListener('click', () => { if (walk?.skip()) return; if (mode === 'story' && ci < clips.length) { storyAt = clips[ci].at; story(storyAt - 1); enterClip(ci) } else if (mode === 'clip') { t = clips[ci].len } })
 story(storyAt); enterStory()
+// A TEST gets the anthems and any challenge: a fixture between two nations, or ?intl=NZL-ENG to preview one
+const intl = previewIntl(q.get('intl'), view, [hName, aName], [hDot, aDot])
+  ?? (!g.clubs[fx.homeId] && !g.clubs[fx.awayId] ? { home: fx.homeId, away: fx.awayId } : null)
+walk = createWalkout({
+  match: $('.match'), view, events, homeId: fx.homeId, intl,
+  names: { home: hName.textContent ?? '', away: aName.textContent ?? '' }, colours: intl?.colours ?? { home: SC.home, away: SC.away },
+  kickoff: () => toFrame(clips[Math.min(ci, clips.length - 1)].spec, 0),
+  lineups: startLineups, finals: { home: ctx.home.lineup, away: ctx.away.lineup },
+  onAt: { home: (ctx.home as { onAt?: Map<number, number> }).onAt, away: (ctx.away as { onAt?: Map<number, number> }).onAt },
+  enterStory, onLoop: () => { ci = 0; storyAt = 0; shownTo = -1 },
+})
+if (clips.length && !q.has('minute')) walk.start()
 driveSky(minuteNow(), 0, true)
 
 // for the speed check and screenshots
@@ -608,6 +625,7 @@ Object.assign(window, {
     kinds: clips.map(c => c.spec.kind), lens: clips.map(c => c.len), ats: clips.map(c => c.at),
     showLines: (i: number) => { shownTo = -1; showLines(i) },
     seek: (i: number, time: number) => {
+      walk?.cancel()
       enterClip(i % clips.length); t = time; tag.classList.remove('in'); view.setFrame(toFrame(clips[ci].spec, t)); driveSky(minuteNow(), 0, true)
       // the scorebug and the screens as they stand at that point of the moment
       const c = clips[ci]; shownTo = -1; showLines(t >= c.len ? c.at : Math.max(0, c.at - 1))
@@ -621,5 +639,7 @@ Object.assign(window, {
     look: (l: LightLook) => { view.setLook(l); $('.sky').style.background = backdropCss(l); const m = $('.match'); m.className = `match look-${l}` },
     day,
     celebrate,
+    /** pose the walk-out or full time at t seconds (pause first) */
+    walkout: (t: number) => walk?.at('walkout', t), fulltime: (t: number) => walk?.at('fulltime', t), subs: () => walk?.subs(),
   },
 })
