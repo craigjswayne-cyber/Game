@@ -41,6 +41,9 @@ import { floodsOf } from '../../game/match/elements'
 import { worldDay, pitchState } from '../season'
 import { tierOf, TIER_WORD, type PitchState } from '../ground'
 import { sponsorsFor } from '../sponsors'
+import { groundFor } from '../fromgame'
+import { FAC_IDS } from '../facilities'
+import type { FacilityId } from '../../game/model'
 import { seedDeals } from '../../game/commercial'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -217,11 +220,18 @@ for (const [dot, club] of [[hDot, homeClub], [aDot, awayClub]] as const) {
   ;($('.sb-poss b') as HTMLElement).style.background = statColours(kits).home
   ;($('.sb-poss i') as HTMLElement).style.background = statColours(kits).away
 }
-const view = createWorldView(
-  { seed: homeClub.name.length * 97 + 3, capacity: CAP, pitch, seat: homeClub.colors[0], trim: homeClub.colors[1], sponsors: SPONSORS,
-    // the real attendance where the engine has one, against the ground's capacity
-    fill: Math.min(1, Math.max(0.25, (fx.att ?? homeClub.capacity * 0.7) / Math.max(1, homeClub.capacity))) },
-  kits, { lite: LITE })
+// THE GROUND FROM THE GAME (fromgame.ts), the same function the Infrastructure screen uses;
+// ?cap= tries another size, ?fac=0..5 sets every facility, ?build=gym puts the builders on one
+const GROUND = groundFor(g, fx.homeId, {
+  fixture: fx, pitch, international: /^[A-Z]{3}-[A-Z]{3}$/i.test(q.get('intl') ?? ''),
+  // the real attendance where the engine has one, against the ground's capacity
+  fill: Math.min(1, Math.max(0.25, (fx.att ?? homeClub.capacity * 0.7) / Math.max(1, homeClub.capacity))),
+})
+if (q.get('cap')) GROUND.capacity = CAP
+GROUND.sponsors = SPONSORS
+if (q.get('fac') && GROUND.facilities) for (const id of FAC_IDS) GROUND.facilities[id] = Math.max(0, Math.min(5, Number(q.get('fac')) || 0))
+if (q.get('build')) GROUND.building = q.get('build') as FacilityId
+const view = createWorldView(GROUND, kits, { lite: LITE })
 view.setLook(LOOK)
 view.setWind(day.wind ? 3 : 1)
 

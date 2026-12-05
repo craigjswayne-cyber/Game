@@ -9,6 +9,7 @@ import { ESTATE_SKU, hasEntitlement, tillOpen } from '../../game/monetise'
 import { estateBuiltHere } from '../../game/grants'
 import { ord as ordUI, t, localeTag } from '../../game/i18n'
 import CampusMap from '../CampusMap'
+import GroundView from '../GroundView'
 import type { CampusId } from '../../game/campusPlots'
 import { Glyph } from '../glyphs'
 import { acc } from '../accent'
@@ -169,7 +170,10 @@ export default function Infrastructure() {
       {/* THE CAMPUS ITSELF, above the list. Owner, v1.6.6: "get it working so
           when you upgrade the map updates". Every tile is read from the live
           save, so the map is the estate rather than a picture of one. */}
-      <CampusMap game={game} onPick={pick} />
+      {/* 2.0: THE CLUB'S OWN GROUND IN 3D, built from this save, where the
+          map was; a bought facility rises in it. Without WebGL the 1.9.20
+          map is shown exactly as it was. */}
+      <GroundView game={game} onPick={pick} fallback={<CampusMap game={game} onPick={pick} />} />
       <SectionTitle sub={t('world.infFacilitiesSub')}>{t('world.infFacilities')}</SectionTitle>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 6 }}>
         {ids.map(fid => {
