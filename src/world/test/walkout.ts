@@ -173,7 +173,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
 
   // ---- the two scenes ----
   // a scene is a run of stages; each stage moves every disc from where the last one left it
-  interface Stage { at: number; legs: Leg[]; pulse?: Set<number> }
+  interface Stage { at: number; legs: Leg[]; pulse?: Set<number>; ball?: (local: number) => { ball: Pt; lift: number } }
   interface Caption { from: number; to: number; label: string; title: string }
   let scene: 'walkout' | 'fulltime' | null = null, t = 0, stages: Stage[] = [], end = 0, settled: PitchFrame | null = null
   let captions: Caption[] = [], outTo = 0
@@ -219,8 +219,11 @@ export function createWalkout(d: WalkoutDeps): Walkout {
       // the challenge: a stamp in time, every man together
       sizes[i] = a.k * (st.pulse?.has(i) ? 1 + 0.08 * Math.abs(Math.sin(local * 5.2)) : 1)
     }
-    view.setFrame(frameOf(settled!, pos))
-    view.setOverride({ scale: sizes, ball: false })
+    const f = frameOf(settled!, pos)
+    const b = st.ball?.(local)
+    if (b) { f.ball = b.ball; f.lift = b.lift }
+    view.setFrame(f)
+    view.setOverride({ scale: sizes, ball: !!b })
   }
   const show = (on: boolean) => {
     view.setActive(true)
@@ -335,6 +338,48 @@ export function createWalkout(d: WalkoutDeps): Walkout {
       const go = moveTo(places, 0.05, 1.6, 3.2)
       stages.push({ at, legs: go })
       at += doneAt(go) + 0.4
+    }
+    // THE KICK-OFF ITSELF (owner, 5 Dec: "every game should start with the tunnel
+    // and players see it and the game kick off before cutting back to the
+    // commentary"): a beat with the ball on the 10's boot, then a short, high,
+    // contestable kick past the ten-metre line. The chase line runs up under it,
+    // the receiving pod gathers, and the moment it comes down the story takes over.
+    {
+      const M = FIELD_W / 2
+      const from = [...ko.home, ...ko.away, ko.ref].map(p => ({ x: p.x, y: p.y }))
+      const tee = { x: ko.home[9].x + 1, y: ko.home[9].y }
+      const land = { x: 63.5, y: 24 }
+      const HOLD = 1.1, FLY = 2.5
+      const still: Leg[] = from.map(p => ({ route: [p, p], L: 0, s: 0, T: 1, size: () => 1 }))
+      stages.push({ at, legs: still, ball: () => ({ ball: tee, lift: 0 }) })
+      captions.push({ from: at, to: at + HOLD + FLY, label: 'Kick-off', title: `${d.names.home} get us under way` })
+      at += HOLD
+      const run = (p: Pt, to: Pt, s: number, T: number): Leg => { const route = [p, to]; return { route, L: lenOf(route), s, T, size: () => 1 } }
+      const kick: Leg[] = from.map((p, i) => {
+        if (i === 30) return run(p, { x: 56, y: M - 4 }, 0.2, FLY)                     // the referee follows it
+        if (i < 15) {
+          if (i === 14) return run(p, { x: p.x + 8, y: p.y - 3 }, 0.3, FLY)           // the 15 steps up
+          // the chase: up and across towards where it is coming down, the near men hardest
+          const near = Math.max(0, 1 - Math.abs(p.y - land.y) / 30)
+          const to = { x: Math.min(land.x - 3, p.x + 9 + 5 * near), y: p.y + (land.y - p.y) * (0.15 + 0.35 * near) }   // up to them, not through them
+          return run(p, to, i === 9 ? 0.15 : 0.05 + (i % 5) * 0.05, FLY + 0.2)
+        }
+        // the receivers: the men nearest the drop come under it, the rest hold their width
+        const dd = Math.hypot(p.x - land.x, p.y - land.y)
+        const k = dd < 12 ? 0.75 : dd < 22 ? 0.3 : 0.08
+        const to = { x: p.x + (land.x - p.x) * k, y: p.y + (land.y - p.y) * k }
+        return run(p, to, 0.25, FLY - 0.2)
+      })
+      const flight = (u: number) => {
+        const v = Math.min(1, Math.max(0, u / FLY))
+        if (u >= FLY) return { ball: land, lift: 1.6 }                              // taken at the top of the jump
+        return { ball: { x: tee.x + (land.x - tee.x) * v, y: tee.y + (land.y - tee.y) * v }, lift: 0.2 + 15 * 4 * v * (1 - v) + 1.4 * v }
+      }
+      stages.push({ at, legs: kick, ball: flight })
+      at += FLY + 0.7
+      // where they finished, so nothing jumps as the view hands over to the story
+      const ends = kick.map(g => g.route[g.route.length - 1])
+      settled = { ...ko, home: ends.slice(0, 15), away: ends.slice(15, 30), ref: ends[30], ball: land, lift: 1.6 }
     }
     end = at
   }
