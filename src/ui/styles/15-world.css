@@ -40,14 +40,14 @@
 }
 .dt-name {
   font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: .5px;
-  color: var(--prop-ink); text-shadow: 0 1px 2px rgba(0,0,0,.6);
+  color: var(--prop-ink); text-shadow: none;
   max-width: 86px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .dt-score {
   background: var(--info); color: var(--on-info);
   font-family: var(--cond); font-weight: 700; font-size: 0.6875rem;
   padding: 1px 10px; border-radius: 3px;
-  box-shadow: 0 1px 3px rgba(0,0,0,.35);
+  box-shadow: none;
 }
 .wknd-row .vs {
   background: var(--border-strong); color: var(--text-primary);

@@ -29,7 +29,7 @@
   overscroll-behavior-y: contain;
   border-radius: 16px 16px 0 0;
   padding-bottom: calc(var(--safe-area-inset-bottom) + 10px);
-  box-shadow: 0 -12px 40px rgba(0, 0, 0, .35);
+  box-shadow: none;
 }
 
 /* first-run welcome dialog */
@@ -53,7 +53,7 @@
   border-radius: 10px;
   padding: 20px 18px;
   max-width: 420px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+  box-shadow: none;
   font-size: 0.875rem; line-height: 1.6;
   /* four paragraphs of prose in a 360px-tall landscape viewport: without a
      ceiling and a scroller the last two paragraphs and the close button were
@@ -107,7 +107,7 @@
       color-mix(in srgb, var(--gold) 24%, var(--canvas)) 0%,
       color-mix(in srgb, var(--gold) 7%, var(--canvas)) 46%,
       var(--canvas) 88%);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, .5), inset 0 1px 0 color-mix(in srgb, var(--gold) 55%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold) 55%, transparent);
   display: flex; flex-direction: column; gap: 10px;
   max-height: calc(100vh - 32px - var(--safe-area-inset-top) - var(--safe-area-inset-bottom) - var(--ad-inset, 0px));
   max-height: calc(100dvh / var(--zoom, 1) - 32px - var(--safe-area-inset-top) - var(--safe-area-inset-bottom) - var(--ad-inset, 0px));
@@ -127,7 +127,7 @@
 .pro-head { display: flex; align-items: center; gap: 10px; }
 .pro-head h2 {
   margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: 1.4px; color: var(--gold);
-  text-shadow: 0 1px 6px color-mix(in srgb, var(--gold) 30%, transparent);
+  text-shadow: none;
 }
 .pro-ico { font-size: 1.5rem; color: var(--gold); display: inline-flex; }
 .pro-line { margin: 0; font-size: 0.875rem; line-height: 1.5; }
@@ -189,7 +189,7 @@
   position: relative; z-index: 2;
   background: var(--canvas);
   padding-bottom: 2px;
-  box-shadow: 0 6px 8px -6px rgba(0, 0, 0, .35);
+  box-shadow: none;
 }
 .sheet-head {
   display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
@@ -296,7 +296,7 @@
   border: 2px solid var(--gold);
   border-radius: 11px;
   padding: 18px 16px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, .55);
+  box-shadow: none;
 }
 .crash-box h2 { font-size: 1.125rem; font-weight: 700; color: var(--gold); margin: 0 0 8px; }
 .crash-box p { font-size: 0.8125rem; line-height: 1.55; margin: 0 0 10px; color: var(--text-secondary); }

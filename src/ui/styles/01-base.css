@@ -315,7 +315,7 @@ option { font: inherit; color: var(--text-primary); background-color: var(--surf
   font-family: var(--cond); font-size: 0.75rem; font-weight: 700; letter-spacing: .5px;
   background: var(--surface-3);
   color: var(--text-primary); border-radius: 4px; padding: 1.5px 5.5px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.15);
+  box-shadow: none;
 }
 .pos-badge.back { background: var(--border-strong); color: var(--text-primary); }
 .muted { color: var(--text-muted); font-size: 0.75rem; font-weight: 500; }

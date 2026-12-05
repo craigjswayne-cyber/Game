@@ -65,8 +65,15 @@ try {
         out.elements++
         const inWorld = el.closest('.world, .sky, .disc, canvas')
         if (!inWorld && !el.matches(':focus-visible')) {
-          if (cs.boxShadow !== 'none') out.shadows++
-          if (cs.textShadow !== 'none') out.shadows++
+          // a SHADOW is a layer with blur, or one thrown outside the box; a
+          // hairline keyline (0 0 0 1px) or an inset bar is a border, and stays
+          const real = v => v !== 'none' && v.split(/,(?![^(]*\))/).some(l => {
+            const n = (l.match(/-?\d*\.?\d+px/g) || []).map(parseFloat)
+            const [x = 0, y = 0, blur = 0] = n
+            return blur > 0 || (!/inset/.test(l) && (x !== 0 || y !== 0))
+          })
+          if (real(cs.boxShadow)) out.shadows++
+          if (real(cs.textShadow)) out.shadows++
           if (/gradient\(/.test(cs.backgroundImage)) out.gradients++
         }
         for (const f of cs.fontFamily.split(',')) { const n = f.trim().replace(/["']/g, ''); if (n) { out.fonts.add(n); break } }

@@ -13,12 +13,12 @@
   padding: 9px 13px;
   border-radius: 8px;
   text-align: center;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+  box-shadow: none;
 }
 .btn.gold {
   background: var(--primary);
   color: var(--on-primary);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+  box-shadow: none;
 }
 .btn.ghost {
   background: transparent;
@@ -163,7 +163,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
 .btn.spot-ad, .btn.ghost.spot-ad {
   background: var(--gold-fill); color: var(--on-gold-fill);
   border: 1.5px solid var(--gold-fill);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35);
+  box-shadow: none;
 }
 .btn.spot-ad:disabled { opacity: .7; }
 .btn.tiny.spot { padding: 0 8px; line-height: 15px; }

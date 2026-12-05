@@ -62,7 +62,7 @@
   color: var(--gold-fill);
   min-width: 84px;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 2px 12px rgba(227, 185, 46, .25);
+  text-shadow: none;
 }
 .scoreboard .minute {
   font-family: var(--cond); font-style: normal; font-weight: 700;
@@ -252,11 +252,11 @@
   letter-spacing: min(6px, 1.4vw); transform: rotate(-6deg); white-space: nowrap;
   padding: 4px min(26px, 5vw); border: 5px solid currentColor; border-radius: 10px;
   background: rgba(255, 255, 255, .88);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+  box-shadow: none;
 }
 .ft-stamp span {
   margin-top: 10px; font-family: var(--cond); font-size: 1.625rem; font-weight: 800;
-  color: var(--prop-ink); text-shadow: 0 2px 8px rgba(0, 0, 0, .6);
+  color: var(--prop-ink); text-shadow: none;
 }
 .ft-stamp.w b { color: var(--text-positive); }
 .ft-stamp.l b { color: var(--text-negative); }
@@ -339,7 +339,7 @@
   border: 1px solid rgba(0, 0, 0, .35);
   border-radius: 2px;
   /* the movement is on .momo-track above; this only draws the needle */
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .4);
+  box-shadow: none;
 }
 
 /* The tension band (v1.1.1): late AND close, and the scoreboard says so.
@@ -381,7 +381,7 @@
 .scoreboard .score { animation: score-pop .55s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes score-pop {
   0% { transform: scale(1); }
-  35% { transform: scale(1.22); text-shadow: 0 0 26px rgba(255, 255, 255, .55); }
+  35% { transform: scale(1.22); text-shadow: none; }
   100% { transform: scale(1); }
 }
 
@@ -560,7 +560,7 @@
 .celebrate-box h1 {
   font-family: var(--display); font-weight: 900; font-size: 1.875rem; letter-spacing: 2px;
   margin-top: 12px; line-height: 1.15;
-  text-shadow: 0 2px 24px rgba(227, 185, 46, .45);
+  text-shadow: none;
   animation: cel-pop .7s cubic-bezier(.2, 1.5, .4, 1) both .15s;
 }
 @keyframes cel-pop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
@@ -764,7 +764,7 @@
   position: relative; margin: 8px 10px 0; border-radius: 12px; overflow: hidden;
   /* the whole pitch, dead-ball line to dead-ball line (114 m by 70 m), locked */
   aspect-ratio: 114 / 70; background: var(--hl-surround);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 255, 255, .08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
   animation: hl-in .35s cubic-bezier(.2, 0, 0, 1) both;
 }
 @keyframes hl-in { from { opacity: 0; transform: translateY(8px) scale(.985); } }
@@ -774,7 +774,7 @@
   display: flex; flex-direction: column; align-items: center; gap: 1px;
   padding: 6px 18px 7px; border-radius: 10px; white-space: nowrap;
   background: rgba(10, 14, 12, .86); color: var(--prop-ink);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, .45);
+  box-shadow: none;
   animation: hl-banner .45s cubic-bezier(.2, .9, .3, 1.2) both;
 }
 .hl-banner b { font-family: var(--cond); font-weight: 800; font-size: 1.625rem; letter-spacing: 2px; line-height: 1; }
@@ -869,7 +869,7 @@
 }
 .app.tablet .tab-stats .live-stats { display: block; overflow: visible; margin: 0; }
 .app.tablet .tab-stats .live-stats .ls-row + .ls-row { border-top: 1px solid var(--border); }
-.mpanels.tele-mode { gap: 6px; padding: 8px 10px 10px; box-shadow: 0 -10px 30px rgba(0, 0, 0, .45); }
+.mpanels.tele-mode { gap: 6px; padding: 8px 10px 10px; box-shadow: none; }
 .tele tr.binned td { background: color-mix(in srgb, var(--prop-yellow) 12%, transparent); }
 
 /* ONE SCORE IN IT (1.9.16): the marker under the clock in a close Test. Gold

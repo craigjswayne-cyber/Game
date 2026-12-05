@@ -119,7 +119,7 @@
   width: var(--sm); height: calc(var(--sm) * .9);
   background: var(--studio-ink); color: var(--studio-paper);
   border-radius: calc(var(--sm) * .16);
-  box-shadow: 0 0 0 calc(var(--sm) * .045) var(--studio-paper), 0 3px 10px rgba(0, 0, 0, .35);
+  box-shadow: 0 0 0 calc(var(--sm) * .045) var(--studio-paper);
   font-family: var(--cond); font-weight: 800; line-height: .9;
   letter-spacing: -.02em; user-select: none;
 }

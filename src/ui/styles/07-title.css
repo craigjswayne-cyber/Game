@@ -29,9 +29,7 @@
       color-mix(in srgb, var(--gold) 26%, var(--canvas)) 0%,
       color-mix(in srgb, var(--gold) 8%, var(--canvas)) 46%,
       var(--canvas) 88%);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--gold) 55%, transparent),
-    0 3px 20px color-mix(in srgb, var(--gold) 16%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gold) 55%, transparent);
 }
 /* a solid gold edge down the left, the way a premium tile is banded */
 .store-hero::before {
@@ -44,7 +42,7 @@
 }
 .store-hero > div > div > div:first-child {
   color: var(--gold);
-  text-shadow: 0 1px 6px color-mix(in srgb, var(--gold) 30%, transparent);
+  text-shadow: none;
 }/* ================= Title screen ================= */
 /* THE TITLE SCREEN CLEARS THE STATUS BAR, AND NEVER CLIPS ITS OWN TOP.
    Two faults, one symptom - the wordmark cut off at the top of the phone
@@ -172,7 +170,7 @@
   font-size: 1.875rem; font-weight: 900; letter-spacing: 2px; line-height: 1;
   text-transform: uppercase;
   color: var(--gold-fill);
-  text-shadow: 0 2px 14px rgba(8, 12, 10, .7);
+  text-shadow: none;
 }
 .store-card .store-sub {
   margin-top: 7px;
@@ -191,10 +189,10 @@
 }
 @keyframes store-breathe {
   0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 0%, transparent); }
-  50% { box-shadow: 0 0 18px 2px color-mix(in srgb, var(--gold) 28%, transparent); }
+  50% { box-shadow: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .store-card { animation: none; box-shadow: 0 0 14px 1px color-mix(in srgb, var(--gold) 22%, transparent); }
+  .store-card { animation: none; box-shadow: none; }
 }
 .store-card .store-body {
   margin-top: 5px;
@@ -224,7 +222,7 @@
      Condensed since 21 Oct) */
   font-family: var(--title); font-size: 2.875rem; font-weight: 700;
   line-height: 1.02; letter-spacing: 1px;
-  text-shadow: 0 2px 20px rgba(159, 194, 232, .3);
+  text-shadow: none;
   letter-spacing: 4px;
 }
 .title-screen .tagline { font-family: var(--display); font-weight: 700; color: var(--text-secondary); margin-top: 8px; font-size: 1rem; }
@@ -251,7 +249,7 @@
 .club-color {
   width: 15px; height: 15px; border-radius: 4px;
   border: 1px solid rgba(0,0,0,.18); flex-shrink: 0;
-  box-shadow: inset 0 1px 1px rgba(255,255,255,.3);
+  box-shadow: none;
 }
 @media (orientation: landscape) and (min-width: 640px) {
   .app > .title-screen { grid-row: 1 / -1; grid-column: 1 / -1; }
@@ -309,7 +307,7 @@
   font-family: var(--sans); font-weight: 700; font-size: 1rem;
   padding: 11px 14px;
   display: flex; align-items: center;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+  text-shadow: none;
 }
 
 .challenge-card {
@@ -328,7 +326,7 @@
      reads as a bug. */
   background: var(--canvas);
   border-top: 1px solid var(--border);
-  box-shadow: 0 -6px 14px rgba(0, 0, 0, .10);
+  box-shadow: none;
 }
 
 /* ---- COMING FROM THE OLD VERSION (1.8.3, owner: "more premium looking") ---- */
@@ -338,7 +336,7 @@
   border-radius: 14px;
   background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02)), var(--surface-1);
   border: 1px solid var(--border);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .06);
+  box-shadow: none;
   text-align: left;
   display: flex; flex-direction: column; gap: 8px;
 }
@@ -720,7 +718,7 @@
   position: absolute; pointer-events: none; border-radius: 3px;
   background: linear-gradient(160deg, rgba(120, 190, 255, .35), rgba(60, 220, 140, .25));
   mix-blend-mode: screen; opacity: .5;
-  box-shadow: 0 0 calc(var(--k) * 90px) rgba(110, 180, 255, .35);
+  box-shadow: none;
   animation: intro-tv .9s steps(3, jump-none) infinite;
 }
 @keyframes intro-tv { 0% { opacity: .35; } 33% { opacity: .6; } 66% { opacity: .45; } 100% { opacity: .7; } }
@@ -756,7 +754,7 @@
 @keyframes intro-badge { from { opacity: 0; transform: translateY(-18px) scale(.8); } to { opacity: 1; transform: none; } }
 .intro-word, .intro-sub span {
   font-family: var(--cond); font-weight: 800; line-height: .9; letter-spacing: -.01em;
-  text-shadow: 0 4px 28px rgba(0, 0, 0, .7);
+  text-shadow: none;
 }
 .intro-word {
   margin-top: 14px; font-size: 4.75rem; color: var(--primary);
