@@ -25,7 +25,7 @@ import './walkout.css'
 import type { PitchFrame, WorldView } from '../view'
 import { FIELD_W } from '../ground'
 import type { MatchEvent } from '../../game/model'
-import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natAnthem, natChallenge, natKit } from '../../data/natcolours'
+import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natAnthem, natChallenge, natHymn, natKit } from '../../data/natcolours'
 import { nationNameIn } from '../../game/nations'
 import { ritualFormation, facingLine, RITUAL_FRONT, FACING_FRONT } from '../../ui/ritual'
 import { matchKits, statColours } from '../kit'
@@ -51,6 +51,8 @@ type Pt = { x: number; y: number }
 
 export interface WalkoutDeps {
   match: HTMLElement
+  /** the world's game: the women's sides keep their own rituals */
+  gender?: 'm' | 'w'
   view: WorldView
   events: MatchEvent[]
   homeId: string
@@ -117,9 +119,16 @@ function offset(p: Pt[], o: number): Pt[] {
 
 /** one disc's journey in a scene: it sets off at `s`, takes `T` seconds over the
  *  route, easing in and out, and is drawn at the size `size` gives for how far it has gone */
-interface Leg { route: Pt[]; L: number; s: number; T: number; size: (d: number, L: number) => number }
+interface Leg { route: Pt[]; L: number; s: number; T: number; size: (d: number, L: number) => number; v?: number }
 const legAt = (g: Leg, t: number) => {
-  const d = g.L * smooth((t - g.s) / g.T)
+  // a leg with a walking pace (single file down a club path) keeps the same
+  // speed as the man in front, so nobody overtakes on the path, and slows into
+  // his place over the last three metres
+  let d: number
+  if (g.v) {
+    const raw = Math.max(0, g.v * (t - g.s)), soft = Math.max(0, g.L - 3)
+    d = raw < soft ? raw : Math.min(g.L, soft + (g.L - soft) * Math.sin(Math.min(1, (raw - soft) / (2 * (g.L - soft) || 1)) * Math.PI / 2))
+  } else d = g.L * smooth((t - g.s) / g.T)
   return { p: along(g.route, d), k: g.size(d, g.L) }
 }
 
@@ -173,7 +182,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
 
   // ---- the two scenes ----
   // a scene is a run of stages; each stage moves every disc from where the last one left it
-  interface Stage { at: number; legs: Leg[]; pulse?: Set<number>; ball?: (local: number) => { ball: Pt; lift: number } }
+  interface Stage { at: number; legs: Leg[]; pulse?: Set<number>; gentle?: boolean; ball?: (local: number) => { ball: Pt; lift: number } }
   interface Caption { from: number; to: number; label: string; title: string }
   let scene: 'walkout' | 'fulltime' | null = null, t = 0, stages: Stage[] = [], end = 0, settled: PitchFrame | null = null
   let captions: Caption[] = [], outTo = 0
@@ -217,7 +226,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
       const a = legAt(st.legs[i], local)
       pos.push(a.p)
       // the challenge: a stamp in time, every man together
-      sizes[i] = a.k * (st.pulse?.has(i) ? 1 + 0.08 * Math.abs(Math.sin(local * 5.2)) : 1)
+      sizes[i] = a.k * (st.pulse?.has(i) ? (st.gentle ? 1 + 0.03 * Math.abs(Math.sin(local * 1.7 + i * 0.4)) : 1 + 0.08 * Math.abs(Math.sin(local * 5.2))) : 1)
     }
     const f = frameOf(settled!, pos)
     const b = st.ball?.(local)
@@ -235,7 +244,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
   // the chip and the card, built once
   const chip = document.createElement('div')
   chip.className = 'wo-chip glass'
-  chip.innerHTML = '<i></i><span>Teams are out</span>'
+  chip.innerHTML = '<i></i><span>Pre-match</span>'
   match.appendChild(chip)
   const card = document.createElement('div')
   card.className = 'ft-card'
@@ -270,14 +279,33 @@ export function createWalkout(d: WalkoutDeps): Walkout {
       const L = lenOf(route)
       return { route, L, s, T: Math.max(2.2, Math.min(4.2, L / 14 + 0.8)), size: grow }
     }
-    // each side comes out in shirt order, one to fifteen
-    const rank = (i: number) => i
-    for (let i = 0; i < 30; i++) {
-      const home = i < 15, slot = home ? i : i - 15
-      const lane = sideOf(home)
-      legs.push(legFor([...lane, firstStop(home, slot)], 0.9 + rank(slot) * 0.26))
+    // A CLUB GROUND (owner, 5 Dec: "at the local stadium when they come out the
+    // club house all players should come up the path"): the changing room is the
+    // clubhouse, and the path to the gate is one man wide, so they come down it in
+    // single file at a walking pace, the referee first, the home side, then the
+    // visitors, and only spread out once they are through the gate. A stand's
+    // tunnel is wide enough for the two sides to come out side by side.
+    const clubPath = tunnel.length > 2
+    if (clubPath) {
+      const PACE = 9, GAP = 3.8 / PACE   // metres a second (sped up), and a disc and a little apart
+      for (let i = 0; i < 30; i++) {
+        const home = i < 15, slot = home ? i : i - 15
+        const route = [...tunnel, firstStop(home, slot)]
+        const L = lenOf(route)
+        legs.push({ route, L, s: 0.9 + (i + (home ? 0 : 1)) * GAP, T: (L + 3) / PACE, size: grow, v: PACE })
+      }
+      const rr = [...tunnel, intl ? { x: 50, y: ANTHEM_Y } : ko.ref], rl = lenOf(rr)
+      legs.push({ route: rr, L: rl, s: 0, T: (rl + 3) / PACE, size: grow, v: PACE })
+    } else {
+      // each side comes out in shirt order, one to fifteen
+      const rank = (i: number) => i
+      for (let i = 0; i < 30; i++) {
+        const home = i < 15, slot = home ? i : i - 15
+        const lane = sideOf(home)
+        legs.push(legFor([...lane, firstStop(home, slot)], 0.9 + rank(slot) * 0.26))
+      }
+      legs.push(legFor([...tunnel, intl ? { x: 50, y: ANTHEM_Y } : ko.ref], 0))
     }
-    legs.push(legFor([...tunnel, intl ? { x: 50, y: ANTHEM_Y } : ko.ref], 0))
     const doneAt = (ls: Leg[]) => Math.max(...ls.map(g => g.s + g.T))
     stages = [{ at: 0, legs }]
     let at = doneAt(legs) + (intl ? 0.4 : 0.5)
@@ -300,7 +328,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
       }
       // THE CHALLENGE: the side laying it down in its own shape behind its ten-metre
       // line, the side facing it in a line behind halfway (both perform: both at their tens)
-      const perf = [intl.home, intl.away].map(c => natChallenge(c))
+      const perf = [intl.home, intl.away].map(c => natChallenge(c, d.gender))
       if (perf[0] || perf[1]) {
         const both = !!perf[0] && !!perf[1]
         const spotOf = (home: boolean, sp: { x: number; back: number }): Pt => ({ x: 50 + (home ? -sp.back : sp.back), y: sp.x })
@@ -332,6 +360,29 @@ export function createWalkout(d: WalkoutDeps): Walkout {
         captions.push({ from: at - 0.6, to: at + 4.6, label: `${who} · the challenge`, title: what })
         at += 4.8
         where = fwd
+      }
+      // THE HYMN (owner, 5 Dec 2026): a side that sings before a Test instead of
+      // laying down a challenge (the Fijiana) gathers in a circle in its own half,
+      // arms linked, and sways gently while it sings; the other side waits
+      const hymn = [intl.home, intl.away].map(c => natHymn(c, d.gender))
+      if (hymn[0] || hymn[1]) {
+        const ring = where.map((p, i) => {
+          if (i === 30) return p
+          const home = i < 15, slot = i % 15
+          if (!hymn[home ? 0 : 1]) return p
+          const a = (slot / 15) * Math.PI * 2
+          return { x: 50 + (home ? -16 : 16) + Math.cos(a) * 7, y: 35 + Math.sin(a) * 7 }
+        })
+        const gather = moveTo(ring, 0.03, 1.4, 2.6)
+        stages.push({ at, legs: gather })
+        at += doneAt(gather) + 0.2
+        const pulse = new Set<number>()
+        ring.forEach((_, i) => { if (i < 30 && hymn[i < 15 ? 0 : 1]) pulse.add(i) })
+        stages.push({ at, legs: ring.map(p => ({ route: [p, p], L: 0, s: 0, T: 4.4, size: () => 1 })), pulse, gentle: true })
+        const who = [intl.home, intl.away].filter((_, k) => hymn[k]).map(c => nationNameIn('en', c)).join(' and ')
+        captions.push({ from: at - 0.4, to: at + 4.4, label: `${who} · before kick-off`, title: 'A hymn, sung together' })
+        at += 4.6
+        where = ring
       }
       // and to their places for the first moment
       const places = [...ko.home, ...ko.away, ko.ref].map(p => ({ x: p.x, y: p.y }))

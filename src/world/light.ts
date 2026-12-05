@@ -64,7 +64,7 @@ const PRESETS: Record<LightLook, Preset> = {
   },
   flood: {
     sky: '#3c4f75', ground: '#0d130e', skyI: 0.28, sun: '#cfe0ff', sunI: 0.35, sunDir: [20, 60, 40],
-    fog: '#0e1522', fogNear: 120, fogFar: 380, bg: ['#0b1220', '#1c2840'], lamps: 1, windows: 1.4, spots: 3800, land: '#7d7a55', apron: '#56763a', pitch: '#ffffff',
+    fog: '#0e1522', fogNear: 120, fogFar: 380, bg: ['#0b1220', '#1c2840'], lamps: 1, windows: 1.4, spots: 1600, land: '#7d7a55', apron: '#56763a', pitch: '#ffffff',
   },
   wet: {
     sky: '#b9c2c7', ground: '#3d4a37', skyI: 1.0, sun: '#dfe6ea', sunI: 0.9, sunDir: [-20, 70, -30],
@@ -199,7 +199,8 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
     const s = now
     // how far into dusk, into the night and into the wet the day has gone
     const dl = s ? clamp01(s.dayLight) : 1
-    const n = s ? smooth((0.55 - dl) / 0.55) : 0
+    // the night look previewed on its own is full night, not a lit afternoon
+    const n = s ? smooth((0.55 - dl) / 0.55) : api.look === 'flood' ? 1 : 0
     const d = s ? Math.max(smooth(1 - Math.abs(dl - 0.5) / 0.4), clamp01(s.sunLow) * 0.6) * (1 - n) * (1 - clamp01(s.rain)) : 0
     const r = s ? clamp01(s.rain) * 0.85 : 0
     const put = (out: THREE.Color, k: keyof Tint, i = 0) => {
@@ -246,9 +247,20 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
       const soak = (out: THREE.Color, k: 'land' | 'apron' | 'pitch') => blend(p[k], p[k], p[k], SOAKED[k], SOAKED[k], 0, 0, wet, out)
       soak(surfaces.land.color, 'land'); soak(surfaces.apron.color, 'apron'); soak(surfaces.pitch.color, 'pitch')
       // under lights at night the grass is a deep green, not a lit-up lime (owner, 5 Dec)
-      if (n > 0) surfaces.pitch.color.lerp(tmpA.set('#93a68c'), n * 0.55)
-      // the pitch's own glow eases off at night, so the floodlights do the work and the lines keep their edge
-      surfaces.pitch.emissiveIntensity = pitchGlow * (1 - 0.5 * n + 0.12 * lit)
+      // UNDER FLOODLIGHTS (owner, 5 Dec: "night pitch is way too bright - needs to
+      // be more like floodlit"): the grass gives off almost nothing of its own at
+      // night, so it is only as bright as the lamps make it, deep green between
+      // the pools of light and no lime glow anywhere
+      if (n > 0) surfaces.pitch.color.lerp(tmpA.set('#6f8468'), n * 0.7)
+      // and beyond the floodlights the town and fields drop into the dark
+      if (n > 0) { surfaces.land.color.lerp(tmpA.set('#2a2c24'), n * 0.65); surfaces.apron.color.lerp(tmpA.set('#3a4a30'), n * 0.4) }
+      surfaces.pitch.emissiveIntensity = pitchGlow * (1 - 0.85 * n)
+      // WET GRASS SHINES (owner, 5 Dec: rain "needs to feel more damp"): a soaked
+      // pitch catches the light, a long soft glint towards the sun by day and a
+      // sheen under each floodlight by night; dry grass and snow do not
+      const sheen = s ? wet : api.look === 'wet' ? 0.85 : 0   // the rain look previewed on its own is wet
+      surfaces.pitch.specular.setScalar(0.34 * sheen * (0.6 + 0.4 * n))
+      surfaces.pitch.shininess = 18 + 22 * sheen
     }
   }
   const tmpV = new THREE.Vector3()

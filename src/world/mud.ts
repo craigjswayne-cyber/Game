@@ -19,37 +19,53 @@ export function mudTexture(): THREE.CanvasTexture {
   let seed = 41
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
   const X = (m: number) => (m + IN_GOAL) * PX, Y = (m: number) => m * PX
-  const blotch = (x: number, y: number, rx: number, ry: number, col: string) => {
-    g.save(); g.translate(x, y); g.scale(1, ry / rx)
-    const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx)
-    gr.addColorStop(0, col); gr.addColorStop(0.55, col.replace(/[\d.]+\)$/, (m) => `${parseFloat(m) * 0.7})`)); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)'))
-    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill(); g.restore()
-  }
-  // field metres, size, how much play the spot sees
-  const spots: [number, number, number, number][] = [
-    [50, 35, 10, 1], [22, 35, 6.5, 0.85], [78, 35, 6.5, 0.85], [4, 35, 7, 0.9], [96, 35, 7, 0.9],
-    [40, 30, 6, 0.7], [60, 40, 6, 0.7], [32, 24, 4.5, 0.5], [68, 46, 4.5, 0.5], [15, 38, 5, 0.6], [85, 32, 5, 0.6],
-  ]
-  for (let m = 8; m <= 92; m += 6) { spots.push([m, 6 + rnd() * 5, 2.6 + rnd() * 1.6, 0.6]); spots.push([m, W - 6 - rnd() * 5, 2.6 + rnd() * 1.6, 0.6]) }
-  for (const [mx, my, r, k] of spots) {
-    // each spot is a few overlapping smears, wider along the pitch than across it
-    for (let j = 0; j < 4; j++) {
-      const rx = r * (0.6 + rnd() * 0.7) * PX
-      blotch(X(mx + (rnd() - 0.5) * r), Y(my + (rnd() - 0.5) * r * 0.8), rx, rx * (0.55 + rnd() * 0.4),
-        `rgba(${68 + Math.round(rnd() * 16)},${48 + Math.round(rnd() * 10)},${30 + Math.round(rnd() * 8)},${(0.55 + rnd() * 0.35) * k})`)
-    }
-  }
-  // churn: stud marks and slides across the middle third and down the channels
-  for (let i = 0; i < 1400; i++) {
-    const mx = 50 + (rnd() - 0.5) * 100 * (0.25 + rnd() * 0.75), my = 35 + (rnd() - 0.5) * W * 0.85
-    g.fillStyle = `rgba(62,44,28,${0.18 + rnd() * 0.3})`
-    g.save(); g.translate(X(mx), Y(my)); g.rotate((rnd() - 0.5) * 0.8)
-    g.fillRect(0, 0, (0.8 + rnd() * 1.6) * PX, (0.16 + rnd() * 0.2) * PX); g.restore()
-  }
-  // standing water: a dull shine in the low spots
-  for (let i = 0; i < 14; i++) blotch(X(10 + rnd() * 80), Y(8 + rnd() * 54), (1.5 + rnd() * 3) * PX, (1 + rnd() * 2) * PX, 'rgba(170,185,190,0.28)')
+  paintMud(g, X, Y, PX, W, 1, rnd)
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
   t.anisotropy = 4
   return t
+}
+
+/** CHURNED MUD (owner, 5 Dec: "muddy pitch needs work"): ragged patches of
+ *  torn clods in mixed browns, stud scars along the line of play and, in the
+ *  worst of it, standing water. Where a wet game tears a pitch up: the strip up
+ *  the middle, worst at halfway, the lineout channels and in front of the posts.
+ *  Shared by the pitch (ground.ts) and the match's mud layer below. */
+export function paintMud(g: CanvasRenderingContext2D, X: (m: number) => number, Y: (m: number) => number, PX: number, W: number, mud: number, rnd: () => number) {
+  const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5
+  const BROWN = [[74, 54, 34], [92, 70, 44], [61, 45, 30], [104, 84, 56], [52, 40, 28]]
+  const patch = (mx: number, my: number, rx: number, ry: number, k: number) => {
+    const a = Math.min(1, mud * k)
+    if (a < 0.08) return
+    const n = Math.round(260 * a * (rx * ry) / 40)
+    for (let i = 0; i < n; i++) {
+      const u = gauss(), v = gauss()
+      const x = X(mx + u * rx), y = Y(my + v * ry)
+      const edge = Math.min(1, Math.hypot(u, v))
+      const [r0, g0, b0] = BROWN[Math.floor(rnd() * BROWN.length)]
+      g.fillStyle = `rgba(${r0},${g0},${b0},${(0.35 + 0.5 * a) * (1 - edge * 0.7)})`
+      g.beginPath(); g.ellipse(x, y, (0.25 + rnd() * 0.9) * PX, (0.12 + rnd() * 0.45) * PX, rnd() * Math.PI, 0, Math.PI * 2); g.fill()
+    }
+    // stud scars: short dark drags, mostly up and down the pitch (the line of play)
+    for (let i = 0; i < n * 0.35; i++) {
+      const x = X(mx + gauss() * rx * 0.8), y = Y(my + gauss() * ry * 0.8)
+      g.strokeStyle = `rgba(38,28,18,${0.25 + 0.35 * a})`; g.lineWidth = (0.08 + rnd() * 0.1) * PX
+      const ang = (rnd() - 0.5) * 0.9 + (rnd() < 0.5 ? 0 : Math.PI)
+      const len = (0.4 + rnd() * 1.2) * PX
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len * 0.6); g.stroke()
+    }
+    // standing water where it is worst: a thin grey sheen in ragged puddles
+    if (a > 0.45) for (let i = 0; i < 6 * a; i++) {
+      const x = X(mx + gauss() * rx * 0.5), y = Y(my + gauss() * ry * 0.5)
+      g.fillStyle = `rgba(170,182,186,${0.14 + 0.16 * (a - 0.45)})`
+      g.beginPath(); g.ellipse(x, y, (0.6 + rnd() * 1.6) * PX, (0.3 + rnd() * 0.7) * PX, rnd() * Math.PI, 0, Math.PI * 2); g.fill()
+    }
+  }
+  // the scrum and breakdown strip up the middle of the pitch, worst at halfway
+  for (let m = 8; m <= 92; m += 6) patch(m + (rnd() - 0.5) * 3, 35 + (rnd() - 0.5) * 10, 3.2 + rnd() * 2.2, 2.6 + rnd() * 2, 0.55 + 0.45 * (1 - Math.abs(m - 50) / 50))
+  patch(50, 35, 7, 5, 1.2)
+  // the lineout channels, both touchlines
+  for (let m = 12; m <= 88; m += 9) { patch(m + (rnd() - 0.5) * 4, 9 + rnd() * 3, 2.6, 2.4, 0.7); patch(m + (rnd() - 0.5) * 4, W - 9 - rnd() * 3, 2.6, 2.4, 0.7) }
+  // in front of each set of posts, where the goal-line rucks and the kickers go
+  patch(3, 35, 4.5, 6, 1); patch(97, 35, 4.5, 6, 1)
 }

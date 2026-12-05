@@ -14,6 +14,8 @@ import type { EvCause, SideCtx } from './side'
  *  tick, 20 ticks) so tactics changes and substitutions genuinely change
  *  what happens next, at any point in the game. */
 export interface LiveCtx {
+  /** 2.0: the away side is a grass side playing on an artificial pitch (a few more knocks) */
+  awayArt?: boolean
   fx: Fixture
   /** the salt of the styles' turnover hash (styleSalt), set on first use */
   stySalt?: number

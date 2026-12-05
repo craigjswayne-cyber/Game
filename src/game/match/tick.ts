@@ -755,7 +755,8 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // moved the strongest club in France from 1.83rd to 2.0th: a big squad
     // shrugged off a crisis. A fifth more knocks makes depth a decision.
     // Same draw, a different threshold.)
-    if (rng() < 0.043 * injuryF(side.sty, opp.sty, ctx.surface ?? 'hybrid') * skyInjury(ctx)) {
+    // (2.0: a visitor raised on grass, away on an artificial pitch, a tenth more)
+    if (rng() < 0.043 * injuryF(side.sty, opp.sty, ctx.surface ?? 'hybrid') * skyInjury(ctx) * (ctx.awayArt && side === ctx.away ? 1.1 : 1)) {
       const ids = [...side.onPitch]
       const ps = ids.map(id => state.players[id]).filter(p => p && !p.injury)
       if (ps.length) {

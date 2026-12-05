@@ -45,6 +45,8 @@ export interface WorldView {
   setActive: (on: boolean) => void
   /** a windy day: flags and cloud shadows go faster (1 calm) */
   setWind: (k: number) => void
+  /** RAIN LANDING: 0 dry .. 1 a downpour; small rings open and fade where drops hit the grass */
+  setRain: (r: number) => void
   setNumbers: (home: number[], away: number[]) => void
   /** THE LIVE SCORE on the ground's screens and scoreboards (owner, 5 Dec: "the scoreboard
    *  on the stadium screen should mirror the score"). Redrawn only when something changes. */
@@ -109,6 +111,18 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   world.add(g.root)
   world.updateMatrixWorld(true)
   const light = makeLighting(scene, g.lamps, g.windows, world, g.surfaces)
+  // THE RIPPLES (owner, 5 Dec: rain "is just lines ... make this feel more damp"):
+  // where the drops land, small rings open on the wet grass and fade, a few
+  // dozen at a time, all one instanced mesh, so a downpour costs one draw
+  const RIPPLES = opts.lite ? 60 : 140
+  const ripple = new THREE.InstancedMesh(new THREE.RingGeometry(0.42, 0.55, 20).rotateX(-Math.PI / 2),
+    new THREE.MeshBasicMaterial({ color: '#dfe8ee', transparent: true, opacity: 0.32, depthWrite: false }), RIPPLES)
+  ripple.frustumCulled = false
+  ripple.visible = false
+  const rippleAt = Array.from({ length: RIPPLES }, (_, i) => ({ x: 0, z: 0, born: -9, life: 0.55 + (i % 7) * 0.05 }))
+  const rm = new THREE.Matrix4(), rq = new THREE.Quaternion(), rs = new THREE.Vector3(), rp = new THREE.Vector3()
+  let rain = 0
+  world.add(ripple)
   // the lighter mode for weaker phones: a coarser shadow map, the floodlight beams without shadows
   if (opts.lite) light.sun.shadow.mapSize.set(1024, 1024)
 
@@ -247,6 +261,23 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     for (const f of g.flags) f.rotation.y = Math.sin(t * 2.1 * wind) * 0.25 * wind
     // the LED boards roll on and a screen flashes after a try (only grounds that have them)
     if (active && g.tick) g.tick(t)
+    if (ripple.visible && active) {
+      const live = Math.round(RIPPLES * rain)
+      for (let i = 0; i < RIPPLES; i++) {
+        const r = rippleAt[i]
+        let age = t - r.born
+        if (i < live && age > r.life + 0.15 + (i % 5) * 0.03) {
+          // a new drop somewhere on the pitch or just off it
+          r.x = (Math.random() - 0.5) * (FIELD_L + 2 * IN_GOAL + 6); r.z = (Math.random() - 0.5) * (FIELD_W + 6); r.born = t; age = 0
+        }
+        const k = i < live && age <= r.life ? age / r.life : -1
+        rs.setScalar(k < 0 ? 0.0001 : 0.25 + 1.1 * k)
+        rp.set(r.x, 0.05, r.z)
+        rm.compose(rp, rq, rs)
+        ripple.setMatrixAt(i, rm)
+      }
+      ripple.instanceMatrix.needsUpdate = true
+    }
     if (frame) {
       // KEEP THE DISCS READABLE IN A PILE: a ruck or a maul puts ten men in
       // two metres, and ten discs on top of each other is a blob. A few
@@ -317,6 +348,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     setFrame: f => { frame = f },
     setActive: on => { active = on },
     setWind: k => { wind = k },
+    setRain: r => { rain = Math.max(0, Math.min(1, r)); ripple.visible = rain > 0.05 },
     // the snow lying on things (heaps in the corners, drifts on the roofs): shown for the
     // snowy look, or once enough has fallen in the match itself
     setLook: l => { light.set(l); setFog(); snowLook = l === 'snow'; g.setSnow(snowLook || snowSky) },

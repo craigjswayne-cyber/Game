@@ -409,8 +409,12 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   // Nothing on grass or hybrid, nothing between two artificial grounds.
   else if (surface === 'artificial' && state.clubs[fx.awayId] && clubSurface(state.clubs[fx.awayId]) !== 'artificial') hfa *= ART_HOME
 
+  // THE VISITORS' LEGS ON PLASTIC (owner, 5 Dec 2026: "away games on artificial
+  // should increase injuries slightly"): a side raised on grass playing away on
+  // an artificial pitch picks up a few more knocks than the home side used to it
+  const awayArt = surface === 'artificial' && !!state.clubs[fx.awayId] && clubSurface(state.clubs[fx.awayId]) !== 'artificial'
   const ctx: LiveCtx = {
-    fx, home, away, rng, detail, weather, surface, derby, goalPenalty,
+    fx, home, away, rng, detail, weather, surface, derby, goalPenalty, awayArt,
     crng: mulberry32(((Math.imul(fx.id | 0, 2654435761) ^ Math.imul(state.season | 0, 40503) ^ 0x5eed) >>> 0) || 1),
     hfa,
     events: [], lastMin: 0,

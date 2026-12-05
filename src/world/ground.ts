@@ -12,6 +12,7 @@
  * (0 at the home try line in the match feed, centred here), z across it, y up.
  */
 import * as THREE from 'three'
+import { paintMud } from './mud'
 import { K, profileOf, ringPath, straightPath, sweep, endCap, sweptCrowd, peopleAt, type PathPt, type TierSpec } from './tiers'
 import { bake } from './bake'
 import { makeBoardSet, makeScoreboard, tiltFor, type BoardFace, type BoardSet, type Scoreboard, type ScoreNow } from './boards'
@@ -165,7 +166,6 @@ function pitchTexture(st: PitchState): THREE.CanvasTexture {
       // the grass thins first (yellow), then goes (bare earth), and mud on top in the wet
       blotch(X(mx + (rnd() - 0.5) * 3), Y(my + (rnd() - 0.5) * 3), r * 1.6 * PX, `rgba(170,150,80,${Math.min(0.55, a * 0.6)})`)
       blotch(X(mx + (rnd() - 0.5) * 2), Y(my + (rnd() - 0.5) * 2), r * PX, `rgba(128,100,62,${Math.min(0.85, a * 0.95)})`)
-      if (mud > 0.05) blotch(X(mx), Y(my), r * 1.2 * PX, `rgba(72,52,34,${Math.min(0.85, mud * k)})`)
     }
     // studs: short scuffs across the worn ground
     for (let i = 0; i < wear * 700; i++) {
@@ -174,10 +174,17 @@ function pitchTexture(st: PitchState): THREE.CanvasTexture {
       g.fillRect(X(mx), Y(my), (0.6 + rnd()) * PX, 0.18 * PX)
     }
   }
-  // a wet pitch: a general darkening, standing water shining in the low spots
+  // MUD (owner, 5 Dec: "muddy pitch needs work"). Not round blobs: churned
+  // ground with ragged edges, where a wet game actually tears a pitch up. The
+  // middle where the scrums go down, the lineout channels five to fifteen
+  // metres in from each touchline, the front of each set of posts, and the
+  // breakdown strip up the middle. Each patch is built from a few hundred
+  // small torn clods in mixed browns, stud scars dragged through it, and in
+  // the worst of it a skin of standing water that catches the light.
   if (mud > 0.05) {
-    g.fillStyle = `rgba(40,50,25,${mud * 0.18})`; g.fillRect(0, 0, c.width, c.height)
-    for (let i = 0; i < mud * 10; i++) blotch(rnd() * c.width, rnd() * c.height, (2 + rnd() * 4) * PX, `rgba(200,215,220,${0.10 * mud})`)
+    // the whole pitch goes darker and heavier first
+    g.fillStyle = `rgba(36,44,22,${mud * 0.22})`; g.fillRect(0, 0, c.width, c.height)
+    paintMud(g, X, Y, PX, W, mud, rnd)
   }
   // grain: an artificial pitch has its fine rubber crumb, grass its texture
   for (let i = 0; i < 9000; i++) {
@@ -485,7 +492,9 @@ function hedge(len: number, rnd: () => number, gaps: [number, number][] = []): T
 }
 
 export interface Surfaces {
-  land: THREE.MeshLambertMaterial; apron: THREE.MeshLambertMaterial; pitch: THREE.MeshLambertMaterial
+  land: THREE.MeshLambertMaterial; apron: THREE.MeshLambertMaterial
+  /** Phong, so wet grass can catch the sun and the floodlights (light.ts sets the shine) */
+  pitch: THREE.MeshPhongMaterial
   foliage: THREE.MeshLambertMaterial[]; roofs: THREE.MeshLambertMaterial[]
 }
 
@@ -899,7 +908,7 @@ export function buildGround(spec: GroundSpec): Ground {
   P = { mat, leaf, roofOf, glass: GLASS, lamp: LAMP, snow: SNOW, grass: apron.material as THREE.Material }
 
   const pitch = new THREE.Mesh(new THREE.PlaneGeometry(halfL * 2, halfW * 2),
-    new THREE.MeshLambertMaterial({ map: pitchTexture(spec.pitch ?? { quality: 3, surface: 'grass', wear: 0.2, mud: 0 }), emissive: '#2a3a10', emissiveIntensity: 0.55 }))
+    new THREE.MeshPhongMaterial({ map: pitchTexture(spec.pitch ?? { quality: 3, surface: 'grass', wear: 0.2, mud: 0 }), emissive: '#2a3a10', emissiveIntensity: 0.55, specular: '#000000', shininess: 26 }))
   pitch.rotation.x = -Math.PI / 2; pitch.receiveShadow = true
   root.add(pitch)
 
@@ -1544,7 +1553,7 @@ export function buildGround(spec: GroundSpec): Ground {
     setScore: (s: ScoreNow) => { for (const b of scoreboards) b.set(s) },
     // LED boards roll, and a big screen flashes after a try; anything else needs no tick
     tick: (ads && L >= 4) || screenBoard ? tick : null,
-    surfaces: { land: land.material as THREE.MeshLambertMaterial, apron: apron.material as THREE.MeshLambertMaterial, pitch: pitch.material as THREE.MeshLambertMaterial, foliage: FOLIAGE, roofs: ROOFS } }
+    surfaces: { land: land.material as THREE.MeshLambertMaterial, apron: apron.material as THREE.MeshLambertMaterial, pitch: pitch.material as THREE.MeshPhongMaterial, foliage: FOLIAGE, roofs: ROOFS } }
   // for the screenshots and the speed check in the dev build (world-test: __ground.setSnow(true))
   if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __ground: Ground }).__ground = ground
   return ground

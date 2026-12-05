@@ -28,7 +28,7 @@
  */
 import './test.css'
 import { newGame } from '../../game/newgame'
-import { beginMatch, playHalf } from '../../game/matchEngine'
+import { beginMatch, stepTick, resolveDecision } from '../../game/matchEngine'
 import { mulberry32 } from '../../game/rng'
 import { buildClip, momentAt, frameAt, clipLength, clipTimeline, type ClipSpec } from '../../ui/HighlightClip'
 import { statColours, matchKits } from '../kit'
@@ -53,7 +53,6 @@ import { createWalkout, previewIntl, type Walkout } from './walkout'
 const ico = (c: () => unknown, props?: object) => renderToStaticMarkup(createElement(c as never, props as never))
 const ICONS = { play: ico(IcoPlay), pause: ico(IcoPause), skip: ico(IcoFastForward), squad: ico(IcoPeople),
   chart: ico(Glyph as never, { name: 'chart' }), settings: ico(Glyph as never, { name: 'settings' }) }
-const KICK_LABEL: Record<string, string> = { territory: 'Territory', contest: 'Contest', attack: 'Attack', balanced: 'Balanced' }
 
 const q = new URLSearchParams(location.search)
 const CLUB = q.get('club') ?? 'leicester'
@@ -75,7 +74,25 @@ const startWeather = (ctx as unknown as { weather: import('../../game/model').We
 const startMud = (ctx as unknown as { mud?: number }).mud ?? 0
 // the 23 of each side as they started, for the bench (walkout.ts)
 const startLineups = { home: [...ctx.home.lineup], away: [...ctx.away.lineup] }
-playHalf(g, ctx); playHalf(g, ctx)
+// the match played exactly as playHalf plays it (control.ts playSegment, twice
+// over), with the tackle count read after every tick so the stats can show
+// tackles as the story reaches each line (owner, 5 Dec: "rather than cards in
+// stats - make it tackles?"). Reading a count changes nothing in the match.
+const TKL: { ev: number; h: number; a: number }[] = [{ ev: 0, h: 0, a: 0 }]
+const tklOf = (sd: { tackles?: Map<number, number> }) => [...(sd.tackles?.values() ?? [])].reduce((x, y) => x + y, 0)
+const segment = () => {
+  ;(ctx as { awaiting: unknown }).awaiting = null
+  for (;;) {
+    if (ctx.decision) resolveDecision(g, ctx, 'posts')
+    const r = stepTick(g, ctx)
+    TKL.push({ ev: ctx.events.length, h: tklOf(ctx.home), a: tklOf(ctx.away) })
+    if (ctx.decision) resolveDecision(g, ctx, 'posts')
+    if (r !== 'play') { (ctx as { awaiting: unknown }).awaiting = null; break }
+  }
+}
+for (let half = 0; half < 2; half++) { segment(); if (ctx.seg === 2) segment() }
+/** tackles each side had made by the time the story reaches event i */
+const tacklesTo = (i: number) => { let t = TKL[0]; for (const x of TKL) { if (x.ev <= i + 1) t = x; else break } return [t.h, t.a] as const }
 const events: MatchEvent[] = ctx.events
 const homeClub = g.clubs[fx.homeId], awayClub = g.clubs[fx.awayId]
 // THE DAY: the engine's own weather for this fixture and where it falls in the
@@ -136,7 +153,7 @@ root.innerHTML = `
   <div class="vignette"></div>
   <div class="shafts"></div>
   <div class="sun"></div>
-  <div class="rain"></div>
+  <canvas class="rain"></canvas><div class="mist"></div>
   <div class="snowfall"></div>
   <div class="flash"></div>
   <div class="grain"></div>
@@ -185,14 +202,10 @@ if (LITE) $('.match').classList.add('lite')
 const [hName, aName] = [$('.sb-team.home span'), $('.sb-team.away span')]
 hName.textContent = homeClub.short ?? homeClub.name; aName.textContent = awayClub.short ?? awayClub.name
 {
-  const mine = g.clubs[CLUB]
   $('.status .subs').textContent = '⇄ 8/8 subs'
-  // THE PLAN, not one dial (owner, 5 Dec: the kicking balance "should be more
-  // strategy"): how the side is set to play, read from the manager's own dials
-  const tac = mine?.tactic
-  const band = (v: number | undefined, lo: string, mid: string, hi: string) => (v ?? 50) < 38 ? lo : (v ?? 50) > 62 ? hi : mid
-  const plan = tac ? [band(tac.style, 'Forward-led', 'Balanced', 'Expansive'), band(tac.tempo, 'Patient', 'Steady', 'Fast'), band(tac.defLine, 'Drift', 'Hold', 'Blitz'), `Kick ${KICK_LABEL[tac.kickStyle ?? 'balanced'] ?? 'Balanced'}`] : ['Balanced']
-  $('.status .kick').textContent = `Plan: ${plan.join(' · ')}`
+  // owner, 5 Dec: "too much text down the bottom right for the plan": the ground's
+  // name instead; the plan is one tap away in Tactics
+  $('.status .kick').textContent = (fx.venue?.name ?? homeClub.stadium ?? '')
   $('.puck .badge').textContent = '8'
   $('.st-head .h').textContent = homeClub.short ?? homeClub.name
   $('.st-head .a').textContent = awayClub.short ?? awayClub.name
@@ -262,6 +275,7 @@ function skyAtMinute(min: number): { now: SkyNow; mud: number; sky: Sky; tick: n
   }
 }
 /** what the scoreboard calls the sky this minute */
+let rainNow = 0   // how hard it is raining now, for the falling rain (painted below)
 let skyCur: SkyNow | null = null, skyMud = -1, skyTickShown = -1, lastFlash = 0, windShown = -1, dayText = ''
 let pinned: number | null = null
 const flashEl = () => root.querySelector('.flash') as HTMLElement
@@ -287,7 +301,9 @@ function driveSky(min: number, dt: number, snap = false) {
     const rainEl = $('.rain'), snowEl = $('.snowfall')
     const wet = next.snow > 0 ? 0 : next.rain
     rainEl.style.display = wet > 0.08 ? 'block' : 'none'
-    rainEl.style.opacity = String(0.2 + 0.5 * wet)
+    rainNow = wet
+    view.setRain(wet)
+    $('.mist').style.opacity = String(Math.min(0.85, wet * 0.9))
     snowEl.style.display = next.snow > 0.05 ? 'block' : 'none'
     snowEl.style.opacity = String(0.35 + 0.55 * next.snow)
     // the warm haze and the sun shafts go with the sun
@@ -374,7 +390,7 @@ function feedTo(el: HTMLElement, rows: { k: number; html: string }[]) {
   }
 }
 const lineRow = (e: MatchEvent, k: number, cls: string) =>
-  ({ k, html: `<div data-k="${k}" class="${cls}${['TRY', 'PEN', 'CON', 'DG', 'YC', 'RC'].includes(e.type) ? ' key' : ''}${teamTint(e)}" style="${teamVar(e)}"><span class="min">${e.min}'</span><span>${e.text}</span></div>` })
+  ({ k, html: `<div data-k="${k}" class="${cls}${['TRY', 'PEN', 'CON', 'DG', 'YC', 'RC'].includes(e.type) ? ' key' : ''}${e.type === 'YC' ? ' yc' : e.type === 'RC' ? ' rc' : ''}${teamTint(e)}" style="${teamVar(e)}"><span class="min">${e.min}'</span><span>${e.type === 'YC' || e.type === 'RC' ? `<i class="card-chip" aria-hidden="true"></i><b class="card-word">${e.type === 'YC' ? 'Yellow card' : 'Red card'}</b> ` : ''}${e.text}</span></div>` })
 let walk: Walkout | undefined           // the walk-out, full time and the bench (walkout.ts)
 const feed = $('.feed')
 function showLines(upTo: number) {
@@ -428,7 +444,7 @@ let lastNow = performance.now()
     ci = c < 0 ? clips.length : c
   }
 }
-const STEP = 1.1                       // seconds a line of commentary stays on its own
+const STEP = 0.7                       // seconds a line of commentary stays on its own
 const tag = $('.tag')
 const KIND_WORD: Record<string, string> = { TRY: 'Attack', CON: 'Conversion', PEN: 'Penalty kick', DG: 'Drop goal' }
 function enterClip(i: number) {
@@ -451,18 +467,21 @@ function enterStory() {
 }
 // each side's own colour for the bars (kit.ts statColours)
 const SC = statColours(kits)
-const statRows: [string, (e: MatchEvent) => boolean][] = [
-  ['Tries', e => e.type === 'TRY'],
-  ['Conversions', e => e.type === 'CON'],
-  ['Penalty goals', e => e.type === 'PEN'],
-  ['Drop goals', e => e.type === 'DG'],
-  ['Cards', e => e.type === 'YC' || e.type === 'RC'],
+// counted from the events, or (tackles) read off the engine's own count
+type StatRow = [string, (seen: MatchEvent[], upTo: number) => readonly [number, number]]
+const byType = (test: (e: MatchEvent) => boolean) => (seen: MatchEvent[]) =>
+  [seen.filter(e => test(e) && e.teamId === fx.homeId).length, seen.filter(e => test(e) && e.teamId !== fx.homeId).length] as const
+const statRows: StatRow[] = [
+  ['Tries', byType(e => e.type === 'TRY')],
+  ['Conversions', byType(e => e.type === 'CON')],
+  ['Penalty goals', byType(e => e.type === 'PEN')],
+  ['Drop goals', byType(e => e.type === 'DG')],
+  ['Tackles', (_s, upTo) => tacklesTo(upTo)],
 ]
 function story(upTo: number) {
   const seen = events.slice(0, upTo + 1)
-  $('.st-rows').innerHTML = statRows.map(([label, test]) => {
-    const h = seen.filter(e => test(e) && e.teamId === fx.homeId).length
-    const a = seen.filter(e => test(e) && e.teamId !== fx.homeId).length
+  $('.st-rows').innerHTML = statRows.map(([label, count]) => {
+    const [h, a] = count(seen, upTo)
     const share = h + a ? (h / (h + a)) * 100 : 50
     return `<div class="st-row"><b>${h}</b><span>${label}<i style="--h:${share}%;--hc:${SC.home};--ac:${SC.away}"></i></span><b>${a}</b></div>`
   }).join('')
@@ -670,7 +689,7 @@ story(storyAt); enterStory()
 const intl = previewIntl(q.get('intl'), view, [hName, aName], [hDot, aDot])
   ?? (!g.clubs[fx.homeId] && !g.clubs[fx.awayId] ? { home: fx.homeId, away: fx.awayId } : null)
 walk = createWalkout({
-  match: $('.match'), view, events, homeId: fx.homeId, intl,
+  match: $('.match'), view, events, homeId: fx.homeId, intl, gender: q.has('women') || g.gender === 'w' ? 'w' : 'm',
   names: { home: hName.textContent ?? '', away: aName.textContent ?? '' }, colours: intl?.colours ?? { home: SC.home, away: SC.away },
   kickoff: () => toFrame(clips[Math.min(ci, clips.length - 1)].spec, 0),
   lineups: startLineups, finals: { home: ctx.home.lineup, away: ctx.away.lineup },
@@ -679,6 +698,46 @@ walk = createWalkout({
 })
 if (clips.length && !q.has('minute')) walk.start()
 driveSky(minuteNow(), 0, true)
+
+// THE RAIN, FALLING (owner, 5 Dec: "rain is just lines, research how to make
+// this feel more damp"). Drops in three depths: far ones short, faint and slow,
+// near ones long, soft and quick, all slanted by the wind and thinned out at
+// the top of the screen where the sky is. With the mist low over the ground,
+// the sheen on the grass and the rings where drops land (view.ts setRain), the
+// wet is in the air and on the pitch, not a pattern laid over the picture.
+{
+  const cv = $('.rain') as unknown as HTMLCanvasElement
+  const c2 = cv.getContext('2d')!
+  type Drop = { x: number; y: number; z: number }
+  const drops: Drop[] = Array.from({ length: 320 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random() }))
+  let last = performance.now()
+  const paint = (now: number) => {
+    requestAnimationFrame(paint)
+    const dt = Math.min(0.05, (now - last) / 1000); last = now
+    if (cv.style.display === 'none' || rainNow <= 0.05) return
+    const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1)
+    if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr) }
+    c2.setTransform(dpr, 0, 0, dpr, 0, 0)
+    c2.clearRect(0, 0, W, H)
+    const slant = 0.18 + 0.35 * (windShown > 0 ? windShown : 0)
+    const n = Math.round(drops.length * Math.min(1, 0.25 + rainNow))
+    c2.lineCap = 'round'
+    for (let i = 0; i < n; i++) {
+      const d = drops[i]
+      const sp = 0.9 + d.z * 1.6                 // screens a second
+      d.y += sp * dt; d.x += sp * dt * slant * 0.3
+      if (d.y > 1.05) { d.y = -0.05; d.x = Math.random() }
+      if (d.x > 1.05) d.x -= 1.1
+      const len = 10 + d.z * 26, x = d.x * W, y = d.y * H
+      c2.strokeStyle = `rgba(214,226,234,${(0.08 + 0.22 * d.z) * Math.min(1, 0.4 + rainNow)})`
+      c2.lineWidth = 0.6 + d.z * 1.1
+      c2.beginPath(); c2.moveTo(x, y); c2.lineTo(x - len * slant, y - len); c2.stroke()
+    }
+  }
+  requestAnimationFrame(paint)
+  // a chosen Rain preview rains from the start
+  if (q.get('look') === 'wet') { rainNow = 0.75; view.setRain(0.75); $('.mist').style.opacity = '0.6' }
+}
 
 // for the speed check and screenshots
 Object.assign(window, {

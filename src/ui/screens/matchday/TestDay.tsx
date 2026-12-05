@@ -10,6 +10,7 @@ import { useState } from 'react'
 import { useStore } from '../../../store'
 import { posName, t } from '../../../game/i18n'
 import { nationName, nationVars } from '../../../game/nations'
+import { genderOf } from '../../../game/gender'
 import { natRankOrder } from '../../../game/natrank'
 import { NAT_DIALS, natPlanOf } from '../../../game/natcamp'
 import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natAnthem, natChallenge, natKit } from '../../../data/natcolours'
@@ -216,7 +217,7 @@ export function WalkOut({ fx, nat, lineup, onDone, onCancel }: {
   const vsClub = !!game.clubs[fx.homeId] || !!game.clubs[fx.awayId]
   const sideName = (id: string) => game.clubs[id]?.name ?? nationName(id)
   // the visitors first, as the anthems go; both, where both lay one down
-  const challengers = vsClub ? [] : [fx.awayId, fx.homeId].filter(c => natChallenge(c))
+  const challengers = vsClub ? [] : [fx.awayId, fx.homeId].filter(c => natChallenge(c, genderOf(game)))
   const challenger = challengers.length === 1 ? challengers[0] : challengers.find(c => c !== nat) ?? challengers[0]
   const beats: ('out' | 'anthems' | 'challenge' | 'ko')[] = ['out', ...(vsClub ? [] : ['anthems' as const]), ...(challenger ? ['challenge' as const] : []), 'ko']
   const [i, setI] = useState(0)
@@ -287,10 +288,10 @@ export function WalkOut({ fx, nat, lineup, onDone, onCancel }: {
           return <>
             <h2>{t('walkout.challengeTitle')}</h2>
             <p>{both
-              ? t('walkout.bothChallenge', { a: nationName(fx.awayId), challengeA: natChallenge(fx.awayId)!, b: nationName(fx.homeId), challengeB: natChallenge(fx.homeId)! })
+              ? t('walkout.bothChallenge', { a: nationName(fx.awayId), challengeA: natChallenge(fx.awayId, genderOf(game))!, b: nationName(fx.homeId), challengeB: natChallenge(fx.homeId, genderOf(game))! })
               : challenger === nat
-                ? t('walkout.ourChallenge', { nat: nationName(nat), ...nationVars(nat), challenge: natChallenge(challenger)! })
-                : t('walkout.theirChallenge', { opp: nationName(challenger), challenge: natChallenge(challenger)! })}</p>
+                ? t('walkout.ourChallenge', { nat: nationName(nat), ...nationVars(nat), challenge: natChallenge(challenger, genderOf(game))! })
+                : t('walkout.theirChallenge', { opp: nationName(challenger), challenge: natChallenge(challenger, genderOf(game))! })}</p>
             <RitualPitch top={top} bottom={bottom} label={caps.join(' ')} />
             <div className="wo-ritual-cap" data-ritual-caption>
               {caps.map((c, k) => <p key={k} className="muted">{c}</p>)}

@@ -14,6 +14,9 @@ export interface NatColours {
   anthem: string | null
   /** the challenge laid down after the anthems, if this side has one */
   challenge?: string
+  /** the women's side's own pre-match ritual, where it differs from the men's:
+   *  null for none, or a hymn sung together in a circle (2.0, owner 5 Dec) */
+  women?: { challenge: string | null; hymn?: boolean }
 }
 
 export const NAT_COLOURS: Record<string, NatColours> = {
@@ -25,7 +28,8 @@ export const NAT_COLOURS: Record<string, NatColours> = {
   ARG: { kit: ['#75aadb', '#ffffff'], anthem: 'Himno Nacional Argentino' },
   SCO: { kit: ['#0e1e46', '#ffffff'], anthem: 'Flower of Scotland' },
   AUS: { kit: ['#ffcd00', '#00843d'], anthem: 'Advance Australia Fair' },
-  FIJ: { kit: ['#ffffff', '#111111'], anthem: 'God Bless Fiji', challenge: 'Cibi' },
+  // the Fijiana sing a hymn together in a circle before a Test, rather than the Cibi (owner, 5 Dec 2026)
+  FIJ: { kit: ['#ffffff', '#111111'], anthem: 'God Bless Fiji', challenge: 'Cibi', women: { challenge: null, hymn: true } },
   ITA: { kit: ['#0066cc', '#ffffff'], anthem: "Il Canto degli Italiani" },
   WAL: { kit: ['#d30731', '#ffffff'], anthem: 'Hen Wlad Fy Nhadau' },
   GEO: { kit: ['#8b1e3f', '#ffffff'], anthem: 'Tavisupleba' },
@@ -60,6 +64,12 @@ export function natKit(code: string): [string, string] | null {
 export function natAnthem(code: string): string | null {
   return NAT_COLOURS[code]?.anthem ?? null
 }
-export function natChallenge(code: string): string | null {
-  return NAT_COLOURS[code]?.challenge ?? null
+export function natChallenge(code: string, gender: 'm' | 'w' = 'm'): string | null {
+  const n = NAT_COLOURS[code]
+  if (gender === 'w' && n?.women) return n.women.challenge
+  return n?.challenge ?? null
+}
+/** a side that gathers to sing before kick-off instead of laying down a challenge */
+export function natHymn(code: string, gender: 'm' | 'w' = 'm'): boolean {
+  return gender === 'w' && !!NAT_COLOURS[code]?.women?.hymn
 }
