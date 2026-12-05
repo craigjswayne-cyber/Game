@@ -45,7 +45,7 @@ import { seedDeals } from '../../game/commercial'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { IcoPause, IcoPlay, IcoFastForward, IcoPeople } from '../../ui/icons'
-import { Crest } from '../../ui/components'
+import { Crest } from '../../ui/crest'
 import { Glyph } from '../../ui/glyphs'
 import { createWalkout, previewIntl, type Walkout } from './walkout'
 
