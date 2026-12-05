@@ -19,10 +19,12 @@
 }/* ================= Masthead ================= */
 .masthead {
   position: relative;
-  background:
-    radial-gradient(120% 180% at 15% -40%, color-mix(in srgb, var(--club1) 32%, transparent), transparent 55%),
-    var(--hero-gradient);
-  color: var(--on-hero);
+  /* 2.0: glass, no club-colour wash (the art bible: kit colour only as a dot or a disc) */
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  border-bottom: 1px solid var(--glass-line);
+  color: var(--text-primary);
   padding: calc(var(--safe-area-inset-top) + 10px) 16px 10px;
   flex-shrink: 0;
 }

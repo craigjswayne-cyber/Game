@@ -233,9 +233,7 @@
    day name is the biggest type on the screen. */
 .day-head {
   padding: 14px 16px 12px;
-  background:
-    radial-gradient(120% 200% at 12% -60%, color-mix(in srgb, var(--club1) 22%, transparent), transparent 60%),
-    linear-gradient(170deg, var(--surface-1), color-mix(in srgb, var(--surface-2) 60%, var(--surface-1)));
+  background: var(--glass);
   border-bottom: 1px solid var(--border);
 }
 .day-head .dh-day {

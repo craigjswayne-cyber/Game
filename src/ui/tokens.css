@@ -30,6 +30,12 @@
 
   /* surfaces: the five-step neutral ramp IS the elevation system */
   --canvas: #1a201e;
+  /* 2.0 GLASS (art bible): the interface is dark frosted glass over the
+     world, with no panel shadows. Until the world is behind it, it sits on
+     the canvas. */
+  --glass: rgba(26, 32, 30, 0.85);
+  --glass-line: rgba(240, 244, 242, 0.10);
+  --glass-blur: 14px;
   --surface-1: #242b29;
   --surface-2: #2e3634;
   --surface-3: #384240;

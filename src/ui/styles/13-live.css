@@ -12,10 +12,11 @@
 }/* ================= Match day ================= */
 .scoreboard {
   position: relative;
-  background:
-    radial-gradient(140% 200% at 50% -60%, color-mix(in srgb, var(--club1) 30%, transparent), transparent 60%),
-    var(--hero-gradient);
-  color: var(--on-hero);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  border-bottom: 1px solid var(--glass-line);
+  color: var(--text-primary);
   padding: calc(var(--safe-area-inset-top) + 14px) 16px 14px;
   text-align: center;
 }

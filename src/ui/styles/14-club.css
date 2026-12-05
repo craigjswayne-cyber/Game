@@ -176,7 +176,8 @@
   margin: 10px 14px 4px;
   padding: 12px 14px 13px;
   border-radius: 12px;
-  background: var(--hero-gradient);
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
   border: 1px solid rgba(201, 162, 39, .45);
   box-shadow: none;
   color: var(--on-hero);
