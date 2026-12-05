@@ -1,0 +1,454 @@
+/**
+ * THE WALK-OUT, FULL TIME AND THE BENCH (owner, 5 Dec 2026: "There should be a
+ * tunnel when players run out at the beginning of the game and then they head
+ * there at full time and disappear with the full time result showing." and
+ * "Subs should also sit on the bench.").
+ *
+ * Two short scripted scenes on the pitch, both drawn through the view's own
+ * setFrame, so nothing about how a highlight plays is changed:
+ *   the walk-out: the referee leads, the two sides follow him out of the
+ *   tunnel in two lines and fan out to their places for the first moment;
+ *   full time: everyone walks from where the last moment left them to the
+ *   tunnel and is gone, nearest first, under the full-time card.
+ * And the bench: the eight replacements sat in each dugout, a man coming on
+ * leaving his seat and the man he replaced sitting down in it as the story
+ * passes the change.
+ *
+ * A TEST (owner, 5 Dec: "When teams have a pre game ritual like the haka they
+ * should do this pre game, all internationals need them to line up for
+ * anthems"): the two XVs come out to two lines either side of halfway, facing
+ * the main stand, for the anthems (the visitors' first), then a side with a
+ * challenge lays it down in its own shape (ui/ritual.ts) behind its ten-metre
+ * line, the other side in a line behind halfway, before both go to their places.
+ */
+import './walkout.css'
+import type { PitchFrame, WorldView } from '../view'
+import type { MatchEvent } from '../../game/model'
+import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natAnthem, natChallenge, natKit } from '../../data/natcolours'
+import { nationNameIn } from '../../game/nations'
+import { ritualFormation, facingLine, RITUAL_FRONT, FACING_FRONT } from '../../ui/ritual'
+import { matchKits, statColours } from '../kit'
+
+/** the two nations of a Test (codes such as NZL), for the anthems and any challenge */
+export interface Intl { home: string; away: string; colours?: { home: string; away: string } }
+
+/** ?intl=NZL-ENG on the test page: the walk-out of a Test between those two
+ *  nations over this match (their kits, names and ceremony; the match itself
+ *  is still the club match underneath). Null when the parameter is absent. */
+export function previewIntl(param: string | null, view: WorldView, names: HTMLElement[], dots: HTMLElement[]): Intl | null {
+  const m = /^([A-Z]{3})-([A-Z]{3})$/.exec((param ?? '').toUpperCase())
+  if (!m) return null
+  const [home, away] = [m[1], m[2]]
+  const kits = matchKits(natKit(home) ?? NAT_KIT_FALLBACK, natKit(away) ?? NAT_KIT_FALLBACK_OPP)
+  view.setKits(kits.home, kits.away)
+  ;[home, away].forEach((c, i) => { names[i].textContent = nationNameIn('en', c) })
+  ;[kits.home, kits.away].forEach((k, i) => { dots[i].style.background = k.fill; dots[i].style.borderColor = k.ring })
+  return { home, away, colours: statColours(kits) }
+}
+
+type Pt = { x: number; y: number }
+
+export interface WalkoutDeps {
+  match: HTMLElement
+  view: WorldView
+  events: MatchEvent[]
+  homeId: string
+  names: { home: string; away: string }
+  /** each side's own colour for the card (kit.ts statColours) */
+  colours: { home: string; away: string }
+  /** where everyone stands for the first moment (its frame at t = 0) */
+  kickoff: () => PitchFrame
+  /** the 23 ids of each side as they started, and as they finished */
+  lineups: { home: (number | null)[]; away: (number | null)[] }
+  finals: { home: (number | null)[]; away: (number | null)[] }
+  /** the minute each replacement came on (the engine's own onAt) */
+  onAt: { home?: Map<number, number>; away?: Map<number, number> }
+  /** back to the story once the teams are out */
+  enterStory: () => void
+  /** full time is over: round again from the start */
+  onLoop: () => void
+  /** a Test: anthems, and a challenge where a side has one */
+  intl?: Intl | null
+}
+
+export interface Walkout {
+  /** begin the walk-out (the sides come out of the tunnel) */
+  start: () => void
+  /** move a scene on by dt match seconds; true while a scene owns the screen */
+  tick: (dt: number) => boolean
+  /** the last story line has gone: everyone off to the tunnel */
+  fullTime: () => void
+  /** the skip button: true when it skipped a scene */
+  skip: () => boolean
+  busy: () => boolean
+  /** drop a scene where it stands, with no hand-back (the test's seek) */
+  cancel: () => void
+  /** the story or a moment has reached this event: the bench as it stands then */
+  passed: (upTo: number) => void
+  /** pose a scene at time t, for screenshots (pause the match first) */
+  at: (scene: 'walkout' | 'fulltime', t: number) => void
+  /** every change of the match: at which event, which seat, who on and who off */
+  subs: () => { home: { at: number; seat: number; on: number; off: number }[]; away: { at: number; seat: number; on: number; off: number }[] }
+}
+
+// ---- small geometry ----
+const smooth = (t: number) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x) }
+const lenOf = (p: Pt[]) => { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y); return l }
+function along(p: Pt[], d: number): Pt {
+  for (let i = 1; i < p.length; i++) {
+    const l = Math.hypot(p[i].x - p[i - 1].x, p[i].y - p[i - 1].y)
+    if (d <= l || i === p.length - 1) {
+      const k = l > 0 ? Math.max(0, Math.min(1, d / l)) : 1
+      return { x: p[i - 1].x + (p[i].x - p[i - 1].x) * k, y: p[i - 1].y + (p[i].y - p[i - 1].y) * k }
+    }
+    d -= l
+  }
+  return p[p.length - 1]
+}
+/** the same line moved sideways by o metres (positive: to the right walking along it) */
+function offset(p: Pt[], o: number): Pt[] {
+  return p.map((q, i) => {
+    const a = p[Math.max(0, i - 1)], b = p[Math.min(p.length - 1, i + 1)]
+    const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1
+    return { x: q.x - (dy / l) * o, y: q.y + (dx / l) * o }
+  })
+}
+
+/** one disc's journey in a scene: it sets off at `s`, takes `T` seconds over the
+ *  route, easing in and out, and is drawn at the size `size` gives for how far it has gone */
+interface Leg { route: Pt[]; L: number; s: number; T: number; size: (d: number, L: number) => number }
+const legAt = (g: Leg, t: number) => {
+  const d = g.L * smooth((t - g.s) / g.T)
+  return { p: along(g.route, d), k: g.size(d, g.L) }
+}
+
+const PTS: Record<string, number> = { TRY: 5, CON: 2, PEN: 3, DG: 3 }
+
+export function createWalkout(d: WalkoutDeps): Walkout {
+  const { view, events, match } = d
+  const $ = (s: string) => match.querySelector(s) as HTMLElement | null
+  const tunnel = view.tunnel.path
+
+  // ---- THE BENCH OVER THE MATCH, worked out once from the engine's own record:
+  // a replacement who came on left his seat, and the man he replaced sat in it
+  // (subs.ts swaps the two in the lineup). Each change is tied to the event that
+  // reports it, so the bench changes as the story passes that line. ----
+  interface Change { at: number; seat: number; on: number; off: number }
+  const changes: { home: Change[]; away: Change[] } = { home: [], away: [] }
+  for (const side of ['home', 'away'] as const) {
+    const start = d.lineups[side], fin = d.finals[side], on = d.onAt[side]
+    if (!on) continue
+    for (let b = 15; b < start.length; b++) {
+      const p = start[b], off = fin[b]
+      if (p == null || off == null || off === p || !on.has(p)) continue
+      const m = on.get(p)!
+      let at = events.findIndex(e => e.playerId === p && e.type === 'SUB' && e.min >= m - 1)
+      if (at < 0) at = events.findIndex(e => e.min >= m)
+      changes[side].push({ at: at < 0 ? events.length - 1 : at, seat: b - 15, on: p, off })
+    }
+    changes[side].sort((a, b) => a.at - b.at)
+  }
+  const shirt = (side: 'home' | 'away', id: number) => d.lineups[side].indexOf(id) + 1
+  let benchKey = ''
+  const benchAt = (upTo: number) => {
+    const seats = { home: [16, 17, 18, 19, 20, 21, 22, 23], away: [16, 17, 18, 19, 20, 21, 22, 23] }
+    const field = { home: [] as number[], away: [] as number[] }
+    for (const side of ['home', 'away'] as const) {
+      const cur = d.lineups[side].slice(0, 15)
+      for (const c of changes[side]) {
+        if (c.at > upTo) break
+        seats[side][c.seat] = shirt(side, c.off)
+        const slot = cur.indexOf(c.off)
+        if (slot >= 0) cur[slot] = c.on
+      }
+      field[side] = cur.map((id, i) => (id != null ? shirt(side, id) : i + 1) || i + 1)
+    }
+    const key = JSON.stringify([seats, field])
+    if (key === benchKey) return
+    benchKey = key
+    view.setBench(seats.home, seats.away)
+    view.setNumbers(field.home, field.away)
+  }
+
+  // ---- the two scenes ----
+  // a scene is a run of stages; each stage moves every disc from where the last one left it
+  interface Stage { at: number; legs: Leg[]; pulse?: Set<number> }
+  interface Caption { from: number; to: number; label: string; title: string }
+  let scene: 'walkout' | 'fulltime' | null = null, t = 0, stages: Stage[] = [], end = 0, settled: PitchFrame | null = null
+  let captions: Caption[] = [], outTo = 0
+  const sizes = new Float32Array(31)
+  const kickoffAt = () => { const f = d.kickoff(); return f }
+  const frameOf = (base: PitchFrame, pos: Pt[]): PitchFrame => ({
+    ...base, home: pos.slice(0, 15), away: pos.slice(15, 30), ref: pos[30], carrier: -1, lift: 0,
+    down: new Array(30).fill(0), aloft: new Array(30).fill(0),
+  })
+  const pose = () => {
+    const pos: Pt[] = []
+    let st = stages[0]
+    for (const x of stages) if (x.at <= t) st = x
+    const local = t - st.at
+    for (let i = 0; i < 31; i++) {
+      const a = legAt(st.legs[i], local)
+      pos.push(a.p)
+      // the challenge: a stamp in time, every man together
+      sizes[i] = a.k * (st.pulse?.has(i) ? 1 + 0.08 * Math.abs(Math.sin(local * 5.2)) : 1)
+    }
+    view.setFrame(frameOf(settled!, pos))
+    view.setOverride({ scale: sizes, ball: false })
+  }
+  const show = (on: boolean) => {
+    view.setActive(true)
+    match.classList.remove('story-on')
+    match.classList.toggle('prematch', on && scene === 'walkout')
+    match.classList.toggle('fulltime', on && scene === 'fulltime')
+  }
+
+  // the chip and the card, built once
+  const chip = document.createElement('div')
+  chip.className = 'wo-chip glass'
+  chip.innerHTML = '<i></i><span>Teams are out</span>'
+  match.appendChild(chip)
+  const card = document.createElement('div')
+  card.className = 'ft-card'
+  match.appendChild(card)
+  // the anthem and the challenge, named under the scorebug
+  const cap = document.createElement('div')
+  cap.className = 'wo-cap glass'
+  match.appendChild(cap)
+  let capShown = ''
+
+  /** the walk-out: the referee first, then the two sides side by side, each
+   *  man to his place for the first moment */
+  function buildWalkout() {
+    const ko = kickoffAt()
+    settled = ko
+    captions = []
+    const legs: Leg[] = []
+    const intl = d.intl ?? null
+    // at a Test they come out to the anthem lines first: either side of halfway,
+    // facing the main stand, one to fifteen out from the middle, the referee between
+    const ANTHEM_Y = 49
+    const anthemSpot = (home: boolean, slot: number): Pt => ({ x: 50 + (home ? -1 : 1) * (3.6 + slot * 3.05), y: ANTHEM_Y })
+    const firstStop = (home: boolean, slot: number): Pt => intl ? anthemSpot(home, slot) : home ? ko.home[slot] : ko.away[slot]
+    const mouth = tunnel[tunnel.length - 1]
+    // home comes out on the home side of the tunnel (towards the home try line, low x)
+    const sideOf = (home: boolean) => {
+      const o = offset(tunnel, 1.7), lowX = o[o.length - 1].x < mouth.x
+      return home === lowX ? o : offset(tunnel, -1.7)
+    }
+    const grow = (dd: number) => 0.25 + 0.75 * smooth(dd / 4)
+    const legFor = (route: Pt[], s: number): Leg => {
+      const L = lenOf(route)
+      return { route, L, s, T: Math.max(2.2, Math.min(4.2, L / 14 + 0.8)), size: grow }
+    }
+    // each side comes out in shirt order, one to fifteen
+    const rank = (i: number) => i
+    for (let i = 0; i < 30; i++) {
+      const home = i < 15, slot = home ? i : i - 15
+      const lane = sideOf(home)
+      legs.push(legFor([...lane, firstStop(home, slot)], 0.9 + rank(slot) * 0.26))
+    }
+    legs.push(legFor([...tunnel, intl ? { x: 50, y: ANTHEM_Y } : ko.ref], 0))
+    const doneAt = (ls: Leg[]) => Math.max(...ls.map(g => g.s + g.T))
+    stages = [{ at: 0, legs }]
+    let at = doneAt(legs) + (intl ? 0.4 : 0.5)
+    outTo = at - 0.2
+    if (intl) {
+      let where: Pt[] = legs.map(g => g.route[g.route.length - 1])
+      const still = (): Leg[] => where.map(p => ({ route: [p, p], L: 0, s: 0, T: 1, size: () => 1 }))
+      const moveTo = (to: Pt[], stagger = 0.04, tMin = 1.4, tMax = 3): Leg[] => where.map((p, i) => {
+        const route = [p, to[i]], L = lenOf(route)
+        return { route, L, s: (i % 15) * stagger, T: Math.max(tMin, Math.min(tMax, L / 12 + 0.7)), size: () => 1 }
+      })
+      // THE ANTHEMS, the visitors' first; a side with none on file (the Lions) is not named
+      const anthems = [intl.away, intl.home].map(c => ({ c, a: natAnthem(c) })).filter(x => x.a)
+      if (anthems.length) {
+        stages.push({ at, legs: still() })
+        for (const { c, a } of anthems) {
+          captions.push({ from: at + 0.15, to: at + 3.0, label: `National anthem · ${nationNameIn('en', c)}`, title: a! })
+          at += 3.2
+        }
+      }
+      // THE CHALLENGE: the side laying it down in its own shape behind its ten-metre
+      // line, the side facing it in a line behind halfway (both perform: both at their tens)
+      const perf = [intl.home, intl.away].map(c => natChallenge(c))
+      if (perf[0] || perf[1]) {
+        const both = !!perf[0] && !!perf[1]
+        const spotOf = (home: boolean, sp: { x: number; back: number }): Pt => ({ x: 50 + (home ? -sp.back : sp.back), y: sp.x })
+        const shape = (home: boolean): Pt[] => {
+          const code = home ? intl.home : intl.away, mine = perf[home ? 0 : 1]
+          const spots = mine ? ritualFormation(code, 15, RITUAL_FRONT) : facingLine(15, both ? RITUAL_FRONT : FACING_FRONT)
+          // the shapes are drawn for men; a disc is wider than a man, so they open out a little
+          const front = spots[0]?.back ?? 0
+          return spots.map(sp => spotOf(home, { x: 35 + (sp.x - 35) * 1.3, back: mine ? front + (sp.back - front) * 1.35 : sp.back }))
+        }
+        const formed = [...shape(true), ...shape(false), { x: 50, y: 66 }]
+        const set = moveTo(formed)
+        stages.push({ at, legs: set })
+        at += doneAt(set) + 0.2
+        where = formed
+        // the challenge itself: the performers come forward a few metres, stamping in time
+        const pulse = new Set<number>()
+        const fwd = where.map((p, i) => {
+          if (i === 30) return p
+          const home = i < 15
+          if (!perf[home ? 0 : 1]) return p
+          pulse.add(i)
+          return { x: p.x + (home ? 3.2 : -3.2), y: p.y }
+        })
+        const perform: Leg[] = where.map((p, i) => ({ route: [p, fwd[i]], L: lenOf([p, fwd[i]]), s: 0.3, T: 4.2, size: () => 1 }))
+        stages.push({ at, legs: perform, pulse })
+        const who = [intl.home, intl.away].filter((_, k) => perf[k]).map(c => nationNameIn('en', c)).join(' and ')
+        const what = perf.filter(Boolean).map(x => x === 'haka' ? 'The haka' : `The ${x}`).join(' · ')
+        captions.push({ from: at - 0.6, to: at + 4.6, label: `${who} · the challenge`, title: what })
+        at += 4.8
+        where = fwd
+      }
+      // and to their places for the first moment
+      const places = [...ko.home, ...ko.away, ko.ref].map(p => ({ x: p.x, y: p.y }))
+      const go = moveTo(places, 0.05, 1.6, 3.2)
+      stages.push({ at, legs: go })
+      at += doneAt(go) + 0.4
+    }
+    end = at
+  }
+
+  /** full time: from wherever the last moment left them, nearest first, to the tunnel and in */
+  function buildFullTime() {
+    const from = view.getFrame() ?? kickoffAt()
+    settled = from
+    const all: Pt[] = [...from.home, ...from.away, from.ref].map(p => ({ x: p.x, y: p.y }))
+    const mouth = tunnel[tunnel.length - 1]
+    const back = [...tunnel].reverse()
+    const order = all.map((p, i) => ({ i, dd: Math.hypot(p.x - mouth.x, p.y - mouth.y) })).sort((a, b) => a.dd - b.dd)
+    const legs: Leg[] = new Array(31)
+    captions = []
+    order.forEach(({ i }, r) => {
+      // two files at the mouth, so they do not all funnel through one spot
+      const lane = offset(back, (r % 2 ? 1 : -1) * 1.5)
+      const route = [all[i], ...lane]
+      const L = lenOf(route)
+      // shrink over the last few metres: into the dark of the stand, or the clubhouse door
+      const fade = Math.min(6, L * 0.3)
+      legs[i] = { route, L, s: 0.6 + r * 0.17, T: Math.max(2.4, Math.min(5.4, L / 13 + 1)),
+        size: (dd, LL) => 1 - smooth((dd - (LL - fade)) / fade) }
+    })
+    stages = [{ at: 0, legs }]
+    end = Math.max(...legs.map(g => g.s + g.T)) + 2.2
+  }
+
+  function fillCard() {
+    let h = 0, a = 0
+    for (const e of events) { const p = PTS[e.type] ?? 0; if (e.teamId === d.homeId) h += p; else a += p }
+    const tries = (home: boolean) => {
+      const by = new Map<string, number[]>()
+      for (const e of events) {
+        if (e.type !== 'TRY' || (e.teamId === d.homeId) !== home) continue
+        const n = e.playerName ?? 'Penalty try'
+        by.set(n, [...(by.get(n) ?? []), e.min])
+      }
+      return [...by].map(([n, ms]) => `<li>${n} <b>${ms.map(m => `${m}'`).join(', ')}</b></li>`).join('') || '<li class="none">No tries</li>'
+    }
+    const verdict = h === a ? 'All square at the final whistle'
+      : `${h > a ? d.names.home : d.names.away} win by ${Math.abs(h - a)}`
+    card.style.setProperty('--hc', d.colours.home)
+    card.style.setProperty('--ac', d.colours.away)
+    card.innerHTML = `
+      <div class="ft-top"><span class="ft-pill">Full time</span><span class="ft-verdict">${verdict}</span></div>
+      <div class="ft-score">
+        <div class="ft-team home"><i></i><span>${d.names.home}</span></div>
+        <div class="ft-nums"><b class="${h >= a ? 'won' : ''}">${h}</b><em>–</em><b class="${a >= h ? 'won' : ''}">${a}</b></div>
+        <div class="ft-team away"><span>${d.names.away}</span><i></i></div>
+      </div>
+      <div class="ft-tries"><ul class="home">${tries(true)}</ul><span class="ft-ball" aria-hidden="true"></span><ul class="away">${tries(false)}</ul></div>`
+  }
+
+  function setScorebug(word: string) {
+    const b = $('.sb-clock b'); if (b) b.textContent = word
+  }
+
+  function finish() {
+    const was = scene
+    scene = null
+    view.setOverride(null)
+    chip.classList.remove('in')
+    card.classList.remove('in')
+    cap.classList.remove('in')
+    show(false)
+    if (was === 'walkout') {
+      if (settled) view.setFrame(settled)
+      d.enterStory()
+    } else if (was === 'fulltime') {
+      d.onLoop()
+      start()
+    }
+  }
+
+  function step() {
+    if (!scene) return
+    show(true)
+    pose()
+    if (scene === 'walkout') {
+      setScorebug('Kick-off')
+      chip.classList.toggle('in', t > 0.6 && t < outTo)
+      const c = captions.find(x => t >= x.from && t < x.to)
+      const key = c ? c.label + c.title : ''
+      if (key !== capShown) {
+        capShown = key
+        if (c) cap.innerHTML = `<span>${c.label}</span><b>${c.title}</b>`
+        cap.classList.toggle('in', !!c)
+      }
+    } else {
+      setScorebug('FT')
+      card.classList.toggle('in', t > 0.4 && t < end - 0.3)
+    }
+  }
+
+  function start() {
+    scene = 'walkout'; t = 0
+    benchKey = ''; benchAt(-1)
+    const sc = $('.sb-score'); if (sc) sc.textContent = '0 – 0'
+    buildWalkout()
+    step()
+  }
+
+  return {
+    start,
+    tick(dt) {
+      if (!scene) return false
+      t += dt
+      if (t >= end) { finish(); return false }
+      step()
+      return true
+    },
+    fullTime() {
+      if (scene) return
+      scene = 'fulltime'; t = 0
+      fillCard()
+      buildFullTime()
+      step()
+    },
+    skip() {
+      if (!scene) return false
+      finish()
+      return true
+    },
+    busy: () => scene != null,
+    cancel() {
+      if (!scene) return
+      scene = null
+      view.setOverride(null)
+      chip.classList.remove('in'); card.classList.remove('in'); cap.classList.remove('in'); capShown = ''
+      match.classList.remove('prematch', 'fulltime')
+    },
+    subs: () => changes,
+    passed: upTo => benchAt(upTo),
+    at(which, time) {
+      if (scene !== which) {
+        if (which === 'walkout') { scene = 'walkout'; buildWalkout() } else { scene = 'fulltime'; fillCard(); buildFullTime() }
+      }
+      t = Math.max(0, Math.min(end - 0.01, time))
+      step()
+    },
+  }
+}

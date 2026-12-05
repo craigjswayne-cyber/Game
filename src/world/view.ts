@@ -25,6 +25,11 @@ export interface PitchFrame {
   aloft: number[]
 }
 
+/** A SCRIPTED SCENE (the walk-out and full time): how big each disc is drawn,
+ *  0 gone .. 1 full size, for the thirty players (home 0-14, away 15-29) and the
+ *  referee (30), and whether the ball shows. The positions still come from setFrame. */
+export interface Scripted { scale: ArrayLike<number>; ball?: boolean }
+
 export interface WorldView {
   canvas: HTMLCanvasElement
   setFrame: (f: PitchFrame) => void
@@ -50,6 +55,16 @@ export interface WorldView {
   /** frame-to-frame times in ms since the last call, for the speed check */
   takeFrameTimes: () => number[]
   dispose: () => void
+  /** scripted sizes for the discs (null: every disc full size, as in a clip) */
+  setOverride: (o: Scripted | null) => void
+  /** THE BENCH: the shirt numbers sat in each side's dugout, in seat order (up to 8 each).
+   *  A seat whose number changes pops, so a man going on or coming off is seen. */
+  setBench: (home: number[], away: number[]) => void
+  /** the frame last drawn (where everyone was when the clip stopped) */
+  getFrame: () => PitchFrame | null
+  /** where the players come from, in field metres (x 0..100, y 0..70; the tunnel is
+   *  behind the far touchline, y > 70): the mouth and the way in, deep end first */
+  tunnel: { x: number; y: number; path: { x: number; y: number }[] }
 }
 
 /** field metres (x 0..100 home try line to away, y 0..70) to world */
@@ -116,6 +131,15 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     const h = makeDisc(kits.home, i + 1), a = makeDisc(kits.away, i + 1)
     home.push(h); away.push(a); world.add(h.group, a.group)
   }
+  // THE REPLACEMENTS: smaller discs sat on the dugout seats, numbers up to the camera
+  const BENCH_S = 0.7
+  const bench: { d: Disc; pop: number }[][] = (['home', 'away'] as const).map(side =>
+    g.benches[side].map((p, i) => {
+      const d = makeDisc(side === 'home' ? kits.home : kits.away, 16 + i)
+      d.group.position.copy(p); d.group.scale.setScalar(BENCH_S); world.add(d.group)
+      return { d, pop: -1 }
+    }))
+  let override: Scripted | null = null
   const ball = makeBall(); world.add(ball)
   // the ball's own shadow straight beneath it, so its height always reads:
   // it shrinks and fades as the ball climbs
@@ -262,6 +286,25 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
       ;(ballShadow.material as THREE.MeshBasicMaterial).opacity = 1 / (1 + air * 0.12)
       const rv = W(frame.ref.x, frame.ref.y)
       ref.group.position.set(rv.x, 0, rv.z)
+      // a scripted scene shrinks the discs going into the tunnel or coming out of it
+      const all = [...home, ...away]
+      for (let i = 0; i < 30; i++) {
+        const k = override ? Math.max(0, override.scale[i] ?? 1) : 1
+        all[i].group.visible = k > 0.02
+        if (k !== 1) all[i].group.scale.multiplyScalar(k)
+      }
+      const rk = override ? Math.max(0, override.scale[30] ?? 1) : 1
+      ref.group.visible = rk > 0.02; ref.group.scale.setScalar(rk)
+      const showBall = !override || override.ball !== false
+      ball.visible = showBall; if (!showBall) ballShadow.visible = false
+    }
+    // a seat that has just changed hands: the disc pops up out of the seat
+    for (const row of bench) for (const b of row) {
+      if (b.pop < 0) continue
+      const k = Math.min(1, (now - b.pop) / 420)
+      const back = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2)   // ease out with a little overshoot
+      b.d.group.scale.setScalar(BENCH_S * Math.max(0.01, back))
+      if (k >= 1) { b.pop = -1; b.d.group.scale.setScalar(BENCH_S) }
     }
     if (active) renderer.render(scene, camera)
     raf = requestAnimationFrame(loop)
@@ -282,7 +325,21 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
       mudMat.opacity = o; mud.visible = o > 0.02
     },
     setScore: (hs, as, h, a, min) => g.setScore({ home: hs, away: as, h, a, min, hc: kitNow.home.fill, ac: kitNow.away.fill }),
-    setKits: (h, a) => { kitNow = { home: h, away: a }; for (const d of home) d.setKit(h); for (const d of away) d.setKit(a); ref.setColour(refColour(h, a)) },
+    setKits: (h, a) => {
+      kitNow = { home: h, away: a }; for (const d of home) d.setKit(h); for (const d of away) d.setKit(a); ref.setColour(refColour(h, a))
+      for (const b of bench[0]) b.d.setKit(h)
+      for (const b of bench[1]) b.d.setKit(a)
+    },
+    setOverride: o => { override = o },
+    setBench: (h, a) => {
+      [h, a].forEach((nums, side) => bench[side].forEach((b, i) => {
+        const n = nums[i]
+        b.d.group.visible = n != null
+        if (n != null && n !== b.d.num) { b.d.setNumber(n); b.pop = performance.now() }
+      }))
+    },
+    getFrame: () => frame,
+    tunnel: { x: g.tunnel.x + FIELD_L / 2, y: g.tunnel.z + FIELD_W / 2, path: g.tunnel.path.map(p => ({ x: p.x + FIELD_L / 2, y: p.z + FIELD_W / 2 })) },
     setNumbers: (h, a) => { home.forEach((d, i) => d.setNumber(h[i] ?? i + 1)); away.forEach((d, i) => d.setNumber(a[i] ?? i + 1)) },
     resize,
     setBand: (top, bottom) => { band = { top, bottom }; frameCamera() },
