@@ -34,7 +34,7 @@ import { buildClip, momentAt, frameAt, clipLength, clipTimeline, type ClipSpec }
 import { statColours, matchKits } from '../kit'
 import { createWorldView, type PitchFrame } from '../view'
 import { backdropCss, type LightLook, type SkyNow } from '../light'
-import { clockWord, weatherAt, type DayPlan, type Sky } from '../../game/match/elements'
+import { type DayPlan, type Sky } from '../../game/match/elements'
 import type { MatchEvent } from '../../game/model'
 import { matchStats } from '../../game/match/stats'
 import { floodsOf } from '../../game/match/elements'
@@ -176,7 +176,7 @@ root.innerHTML = `
 const $ = <T extends HTMLElement>(s: string) => root.querySelector(s) as T
 $('.sky').style.background = backdropCss(LOOK)
 $('.match').classList.add(`look-${LOOK}`)
-$('.sb-day').textContent = q.get('look') ? `Preview: ${({ sun: 'Spring evening', summer: 'Summer', autumn: 'Autumn', frost: 'Winter dusk', snow: 'Snow', wet: 'Rain', flood: 'Night', golden: 'Golden' } as Record<string, string>)[LOOK] ?? LOOK}` : day.words
+$('.sb-day').textContent = ''
 // a chosen Rain preview always rains; on the match's own day only a raining sky does
 if (!day.rain && !q.get('look')) $('.match').classList.add('no-rain')
 if (day.wind) $('.match').classList.add('windy')
@@ -262,19 +262,6 @@ function skyAtMinute(min: number): { now: SkyNow; mud: number; sky: Sky; tick: n
   }
 }
 /** what the scoreboard calls the sky this minute */
-function skyWord(sk: Sky, day: number): string {
-  if (sk.lightning) return 'Lightning'
-  const w = weatherAt(sk)
-  if (w === 'Snow') return 'Snow'
-  if (w === 'Rain') return day < 0.35 ? 'Rain under lights' : 'Rain'
-  if (w === 'Damp') return 'Drizzle'
-  if (sk.fog >= 0.3) return 'Fog'
-  if (w === 'Wind') return 'Windy'
-  if (day < 0.35) return 'Under lights'
-  if (day < 0.75) return 'Dusk'
-  if (sk.sunLow >= 0.3) return 'Low sun'
-  return 'Dry'
-}
 let skyCur: SkyNow | null = null, skyMud = -1, skyTickShown = -1, lastFlash = 0, windShown = -1, dayText = ''
 let pinned: number | null = null
 const flashEl = () => root.querySelector('.flash') as HTMLElement
@@ -325,9 +312,9 @@ function driveSky(min: number, dt: number, snap = false) {
     const f = flashEl(); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on')
   }
   skyTickShown = at.tick
-  // the scoreboard: the clock on the wall, then the sky (the interval is fifteen minutes)
-  const m = pinned ?? min
-  const text = `${clockWord(plan.ko + (m + (m >= 40 ? 15 : 0)) / 60)} · ${skyWord(at.sky, at.now.dayLight)}`
+  // owner, 5 Dec: "I dont think low sun or anything needs to be mentioned": the
+  // world shows the weather, so the scoreboard only speaks when play stops for it
+  const text = at.sky.lightning ? 'Lightning' : ''
   if (text !== dayText) { dayText = text; $('.sb-day').textContent = text }
 }
 /** the playing minute on screen: the moment's own minute, or where the story has got to */
@@ -361,14 +348,41 @@ let shownTo = -1
 // side's colour; a neutral line (the referee, the weather) stays plain glass
 const teamTint = (e: MatchEvent) => (e.teamId === fx.homeId || e.teamId === fx.awayId ? ' team' : '')
 const teamVar = (e: MatchEvent) => e.teamId === fx.homeId ? `--tc:${statColours(kits).home}` : e.teamId === fx.awayId ? `--tc:${statColours(kits).away}` : ''
+/** THE FEED AS 1.9.20 HAS IT (owner, 5 Dec: "commentary is a bit jarring - needs
+ *  to be more like how 1.9.20 is"): oldest at the top, the new line arrives at the
+ *  foot, and the rows already there glide up by its height instead of the whole
+ *  list being redrawn. Rows are keyed by the event's index, so a line that stays
+ *  is never rebuilt. Same easing and time as feedGlide.ts. */
+function feedTo(el: HTMLElement, rows: { k: number; html: string }[]) {
+  const before = new Map<string, number>()
+  for (const c of Array.from(el.children) as HTMLElement[]) before.set(c.dataset.k!, c.getBoundingClientRect().top)
+  const want = new Set(rows.map(r => String(r.k)))
+  for (const c of Array.from(el.children) as HTMLElement[]) if (!want.has(c.dataset.k!)) c.remove()
+  const have = new Set((Array.from(el.children) as HTMLElement[]).map(c => c.dataset.k))
+  const fresh = rows.filter(r => !have.has(String(r.k)))
+  // a jump (a seek, a new story) is not a glide: draw the rows as they are
+  if (fresh.length > 2 || have.size === 0) { el.innerHTML = rows.map(r => r.html).join(''); return }
+  for (const r of fresh) el.insertAdjacentHTML('beforeend', r.html)
+  for (const c of Array.from(el.children) as HTMLElement[]) {
+    const was = before.get(c.dataset.k!)
+    if (was == null) { c.classList.add('arrive'); continue }
+    const dy = was - c.getBoundingClientRect().top
+    if (Math.abs(dy) < 0.5) continue
+    c.style.transition = 'none'; c.style.transform = `translateY(${dy}px)`
+    void c.offsetHeight
+    c.style.transition = 'transform 220ms cubic-bezier(.25, .1, .25, 1)'; c.style.transform = ''
+  }
+}
+const lineRow = (e: MatchEvent, k: number, cls: string) =>
+  ({ k, html: `<div data-k="${k}" class="${cls}${['TRY', 'PEN', 'CON', 'DG', 'YC', 'RC'].includes(e.type) ? ' key' : ''}${teamTint(e)}" style="${teamVar(e)}"><span class="min">${e.min}'</span><span>${e.text}</span></div>` })
 let walk: Walkout | undefined           // the walk-out, full time and the bench (walkout.ts)
 const feed = $('.feed')
 function showLines(upTo: number) {
   if (upTo <= shownTo) return
   shownTo = upTo
   walk?.passed(upTo)
-  const recent = events.slice(0, upTo + 1).filter(e => e.text && e.type !== 'SUB').slice(-2)
-  feed.innerHTML = recent.map((e, i) => `<div class="card glass${e.type === 'TRY' || e.type === 'PEN' || e.type === 'YC' ? ' key' : ''}${teamTint(e)}" style="animation-delay:${i * 60}ms;${teamVar(e)}"><span class="min">${e.min}'</span><span>${e.text}</span></div>`).join('')
+  const recent = events.slice(0, upTo + 1).map((e, k) => ({ e, k })).filter(x => x.e.text && x.e.type !== 'SUB').slice(-2)
+  feedTo(feed, recent.map(x => lineRow(x.e, x.k, 'card glass')))
   const [h, a] = scoreTo(upTo)
   $('.sb-score').textContent = `${h} – ${a}`
   $('.sb-clock b').textContent = `${events[upTo]?.min ?? 0}'`
@@ -452,12 +466,39 @@ function story(upTo: number) {
     const share = h + a ? (h / (h + a)) * 100 : 50
     return `<div class="st-row"><b>${h}</b><span>${label}<i style="--h:${share}%;--hc:${SC.home};--ac:${SC.away}"></i></span><b>${a}</b></div>`
   }).join('')
-  const lines = seen.filter(e => e.text).slice(-5).reverse()
-  $('.st-feed').innerHTML = lines.map((e, i) => `<div class="line${i === 0 ? ' new' : ''}${['TRY', 'PEN', 'CON', 'DG', 'YC'].includes(e.type) ? ' key' : ''}${teamTint(e)}" style="${teamVar(e)}"><span class="min">${e.min}'</span><span>${e.text}</span></div>`).join('')
+  const lines = seen.map((e, k) => ({ e, k })).filter(x => x.e.text).slice(-6)
+  feedTo($('.st-feed'), lines.map(x => lineRow(x.e, x.k, 'line')))
   shownTo = -1; showLines(upTo)
 }
-function toFrame(spec: ClipSpec, time: number): PitchFrame {
+/** SMOOTH RUNNING (owner, 5 Dec: "check how the discs move"). The recorded
+ *  highlight steers in snaps: measured over every clip of the test match, about
+ *  one sample in ten turned or braked harder than a man can (50-300 m/s² against
+ *  a real sprinter's 5-10). In 1.9.20's flat view that read as busy; on a 3D
+ *  pitch it reads as twitching. Each man (and the ball with him) is drawn at the
+ *  weighted average of where the recording has him across a short window centred
+ *  on now, so turns become curves and stops ease, with no lag behind the ball.
+ *  Only the picture changes: the clip and the match are untouched. */
+const SMOOTH = Math.max(0, Number(q.get('smooth') ?? 0.14))
+const KERNEL = [-1, -0.66, -0.33, 0, 0.33, 0.66, 1].map(u => ({ u, w: Math.exp(-u * u * 2.2) }))
+function smoothAt(spec: ClipSpec, time: number) {
   const f = frameAt(spec, time)
+  if (!SMOOTH) return f
+  const len = clipLength(spec)
+  const att = f.att.map(() => ({ x: 0, y: 0 })), def = f.def.map(() => ({ x: 0, y: 0 })), ball = { x: 0, y: 0 }
+  let W = 0
+  for (const { u, w } of KERNEL) {
+    const g = u === 0 ? f : frameAt(spec, Math.max(0, Math.min(len, time + u * SMOOTH)))
+    W += w
+    g.att.forEach((p, i) => { att[i].x += p.x * w; att[i].y += p.y * w })
+    g.def.forEach((p, i) => { def[i].x += p.x * w; def[i].y += p.y * w })
+    ball.x += g.ball.x * w; ball.y += g.ball.y * w
+  }
+  for (const p of [...att, ...def, ball]) { p.x /= W; p.y /= W }
+  // the ball in the air is drawn exactly as recorded (a pass, a kick): smoothing would bend its line
+  return { ...f, att, def, ball: f.lift > 0.3 ? f.ball : ball }
+}
+function toFrame(spec: ClipSpec, time: number): PitchFrame {
+  const f = smoothAt(spec, time)
   const homeAtt = spec.attackHome
   const carrierIdx = f.carrying.findIndex(c => c > 0.5)
   const at = clips.find(c => c.spec === spec)?.at
@@ -644,6 +685,7 @@ Object.assign(window, {
   __world: {
     view, clips: clips.length, events: events.length, kits,
     kinds: clips.map(c => c.spec.kind), lens: clips.map(c => c.len), ats: clips.map(c => c.at),
+    frameOf: (i: number, time: number) => toFrame(clips[i].spec, time),
     showLines: (i: number) => { shownTo = -1; showLines(i) },
     seek: (i: number, time: number) => {
       walk?.cancel()

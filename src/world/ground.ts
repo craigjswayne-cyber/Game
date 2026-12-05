@@ -1450,7 +1450,9 @@ export function buildGround(spec: GroundSpec): Ground {
     // making their way in, rows of trees, a ring road, then the city and a park
     root.add(flat(270, 220, '#c4bba9', -6, 6, -0.015))   // under the apron, which stays the grass
     const crowdOut: number[] = []
-    for (let i = 0; i < 900; i++) {
+    // a pale wash over all of it takes the green down, then the patches
+    c.fillStyle = 'rgba(226,232,236,0.22)'; c.fillRect(0, 0, W2, H2)
+    for (let i = 0; i < 520; i++) {
       // in streams towards the turnstiles, thicker near the bowl
       const a = rnd() * Math.PI * 2, r = 1 + Math.pow(rnd(), 1.6) * 0.4
       const x = Math.cos(a) * (fx + 46) * r, z = Math.sin(a) * (fz + 44) * r
@@ -1523,6 +1525,33 @@ export function buildGround(spec: GroundSpec): Ground {
   // one draw per material for everything that never moves
   bake(root)
   bake(snow)
+  // SNOW LYING ON THE PITCH (owner, 5 Dec: "a bit [duller], patches of white on
+  // the pitch"): drifts of white that thin out where the game has been played,
+  // thick along the touchlines and in the in-goals, worn through down the middle.
+  // A see-through layer just above the grass, so the lines still read under it.
+  {
+    const W2 = 512, H2 = Math.round(512 * halfW / halfL)
+    const cv = document.createElement('canvas'); cv.width = W2; cv.height = H2
+    const c = cv.getContext('2d')!
+    let seed = 7; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+    for (let i = 0; i < 900; i++) {
+      const x = r() * W2, y = r() * H2
+      // how far from the worn middle: 0 down the centre of the field, 1 at the edges
+      const ex = Math.abs(x / W2 - 0.5) * 2, ey = Math.abs(y / H2 - 0.5) * 2
+      const edge = Math.max(ey, ex > 0.82 ? 1 : ex * 0.55)
+      if (r() > 0.12 + 0.6 * edge) continue
+      const rad = (3 + r() * 11) * (0.7 + 0.6 * edge)
+      const gr = c.createRadialGradient(x, y, 0, x, y, rad)
+      const a = 0.22 + 0.38 * edge
+      gr.addColorStop(0, `rgba(246,249,252,${a})`); gr.addColorStop(0.6, `rgba(242,246,250,${a * 0.7})`); gr.addColorStop(1, 'rgba(240,244,248,0)')
+      c.fillStyle = gr; c.beginPath(); c.ellipse(x, y, rad * (1 + r() * 0.8), rad, r() * 3, 0, Math.PI * 2); c.fill()
+    }
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace
+    const dust = new THREE.Mesh(new THREE.PlaneGeometry(halfL * 2, halfW * 2),
+      new THREE.MeshLambertMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }))
+    dust.rotation.x = -Math.PI / 2; dust.position.y = 0.03; dust.receiveShadow = true
+    snow.add(dust)
+  }
   snow.visible = false
   root.add(snow)
 

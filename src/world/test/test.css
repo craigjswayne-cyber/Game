@@ -90,7 +90,7 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 .spacer { pointer-events: none; }
 
 .feed { position: relative; margin: 0 12px; display: grid; gap: 8px; }
-.card { padding: 10px 14px; display: grid; grid-template-columns: 34px 1fr; gap: 6px; font-size: 1rem; line-height: 1.3; animation: rise .35s cubic-bezier(.2, 0, 0, 1) both; }
+.card { padding: 10px 14px; display: grid; grid-template-columns: 34px 1fr; gap: 6px; font-size: 1rem; line-height: 1.3; }
 .card .min { font-family: var(--display); font-weight: 700; color: var(--text-2); }
 .card.key { border-color: rgba(233, 190, 104, .55); }
 @keyframes rise { from { transform: translateY(14px); opacity: 0 } to { transform: none; opacity: 1 } }
@@ -141,10 +141,12 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
   background: linear-gradient(90deg, var(--hc) 0 var(--h), var(--ac) var(--h) 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
 .st-rows { display: grid; gap: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--glass-line); }
 .st-sub { font: 700 .8rem var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
-.st-feed { display: grid; gap: 8px; align-content: start; overflow: hidden; flex: 1; }
+.st-feed { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; overflow: hidden; flex: 1; }
+.st-feed > *, .feed > * { flex-shrink: 0; will-change: transform; }
+.arrive { animation: arrive .22s cubic-bezier(.25, .1, .25, 1) both; }
+@keyframes arrive { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
 .line { display: grid; grid-template-columns: 34px 1fr; gap: 6px; font-size: 1rem; line-height: 1.3; color: var(--text); }
 .line .min { font-family: var(--display); font-weight: 700; }
-.line.new { color: var(--text); animation: rise .35s cubic-bezier(.2, 0, 0, 1) both; }
 .line.key { color: var(--text); }
 .line.key .min { color: var(--gold); }
 
@@ -200,6 +202,7 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 
 .sb-day { font-weight: 700; color: var(--text-2); opacity: .85; }
 .sb-day::before { content: '·'; margin-right: 8px; }
+.sb-day:empty { display: none; }
 /* the test's day picker, behind the settings puck */
 .sheet { position: absolute; left: 12px; right: 12px; bottom: 150px; padding: 14px; display: none; gap: 8px; color: var(--text-2); font-size: .9rem; z-index: 5; }
 .sheet.open { display: grid; }

@@ -87,7 +87,7 @@ const PRESETS: Record<LightLook, Preset> = {
   },
   snow: {
     sky: '#dfe7f0', ground: '#8f99a6', skyI: 1.25, sun: '#f2f6ff', sunI: 1.1, sunDir: [-30, 70, 40],
-    fog: '#d3dbe4', fogNear: 110, fogFar: 340, bg: ['#c9d3de', '#eef2f6'], lamps: 0.8, windows: 1.1, spots: 1400, land: '#f1f4f8', apron: '#e9eef2', pitch: '#b9c9b5',
+    fog: '#d3dbe4', fogNear: 110, fogFar: 340, bg: ['#c9d3de', '#eef2f6'], lamps: 0.8, windows: 1.1, spots: 1400, land: '#f1f4f8', apron: '#e9eef2', pitch: '#9eab9a',
     leaves: 'snow', snowRoofs: true,
   },
   golden: {
