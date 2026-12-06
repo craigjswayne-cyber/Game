@@ -243,9 +243,6 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
       continue
     }
     simMatch(state, fx, rng, false)
-    // VOID (postpone.ts): a storm stopped it before the hour and it has gone
-    // to a later week. Nothing to table, nobody's afternoon to report.
-    if (!fx.played) { yield; continue }
     // the manager's rearranged midweek game, run by the assistant while he
     // had the weekend one: a line in the inbox so he knows how it went
     if (mine && fx.midweek && fx.postponedFrom != null && isMyClub(state, fx.homeId) !== isMyClub(state, fx.awayId)) {

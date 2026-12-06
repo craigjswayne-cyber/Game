@@ -74,7 +74,6 @@ const fx = homeFixtures[Math.floor(Number(q.get('fx'))) || (plain ? 9 : 0)] ?? h
 const ctx = beginMatch(g, fx, mulberry32(SEED || 77), true)
 // how the afternoon starts, before the match moves the sky on
 const startWeather = (ctx as unknown as { weather: import('../../game/model').Weather }).weather
-const startMud = (ctx as unknown as { mud?: number }).mud ?? 0
 // the 23 of each side as they started, for the bench (walkout.ts)
 const startLineups = { home: [...ctx.home.lineup], away: [...ctx.away.lineup] }
 // the match played exactly as playHalf plays it (control.ts playSegment, twice
@@ -161,7 +160,6 @@ root.innerHTML = `
   <div class="sun"></div>
   <canvas class="rain"></canvas><div class="mist"></div>
   <div class="snowfall"></div>
-  <div class="flash"></div>
   <div class="grain"></div>
   <div class="scorebug glass">
     <div class="sb-row">
@@ -169,7 +167,7 @@ root.innerHTML = `
       <div class="sb-score">0 – 0</div>
       <div class="sb-team away"><span></span><i class="sb-dot"></i></div>
     </div>
-    <div class="sb-clock"><b>0'</b><span class="sb-day"></span></div>
+    <div class="sb-clock"><b>0'</b></div>
     <div class="sb-poss"><span class="h"></span><i><b></b></i><span class="a"></span></div>
     <div class="sb-label">Possession</div>
   </div>
@@ -199,7 +197,6 @@ root.innerHTML = `
 const $ = <T extends HTMLElement>(s: string) => root.querySelector(s) as T
 $('.sky').style.background = backdropCss(LOOK)
 $('.match').classList.add(`look-${LOOK}`)
-$('.sb-day').textContent = ''
 // a chosen Rain preview always rains; on the match's own day only a raining sky does
 if (!day.rain && !q.get('look')) $('.match').classList.add('no-rain')
 if (day.wind) $('.match').classList.add('windy')
@@ -254,44 +251,33 @@ view.setWind(day.wind ? 3 : 1)
 // ---- THE DAY AS THE MATCH IS PLAYED (2.0 timeline) ----
 // The engine's plan has one sky per four-minute tick; the world eases from
 // one to the next, so dusk comes on slowly and the rain sets in rather than
-// switching on. The mud is rebuilt tick by tick the way the engine builds it
-// (sky.ts), from where it stood at kick-off.
-const mudAt: number[] = []
-if (plan) {
-  let m = startMud
-  for (const sk of plan.ticks) {
-    m = Math.max(0, Math.min(1, m + sk.rain * (1 - plan.drains) * 0.07 - (sk.rain < 0.05 ? 0.006 : 0)))
-    mudAt.push(m)
-  }
-}
-const tickOf = (min: number) => Math.max(0, Math.min(19, Math.floor(min / 4)))
+// switching on. The mud is the engine's own, tick by tick (sky.ts keeps it).
+const mudAt: number[] = (ctx as unknown as { mudAt?: number[] }).mudAt ?? []
+// tick t is stamped minutes 4t+1 .. 4t+4 by the engine (tick.ts)
+const tickOf = (min: number) => Math.max(0, Math.min(19, Math.floor((min - 1) / 4)))
 /** the sky at a playing minute, eased between the two ticks either side of it */
 function skyAtMinute(min: number): { now: SkyNow; mud: number; sky: Sky; tick: number } {
   const p = plan!
-  const t0 = tickOf(min), t1 = Math.min(19, t0 + 1), f = Math.max(0, Math.min(1, min / 4 - t0))
+  const t0 = tickOf(min), t1 = Math.min(19, t0 + 1), f = Math.max(0, Math.min(1, (min - 1) / 4 - t0))
   const a = p.ticks[t0], b = p.ticks[t1]
   const mix = (x: number, y: number) => x + (y - x) * f
-  const storm = a.lightning
   const rain = mix(a.rain, b.rain)
   return {
     now: {
-      // a storm overhead: the sky goes dark between the flashes
-      dayLight: mix(a.day, b.day) * (storm ? 0.45 : 1),
-      rain: a.snow ? rain * 0.45 : storm ? Math.max(rain, 0.95) : rain,
+      dayLight: mix(a.day, b.day),
+      rain: a.snow ? rain * 0.45 : rain,
       snow: a.snow ? rain : 0,
       fog: mix(a.fog, b.fog),
       floods: q.get('cap') ? floodsOf(CAP) : p.floods,   // a previewed ground brings its own lights
       sunLow: mix(a.sunLow, b.sunLow),
     },
-    mud: mix(mudAt[t0], mudAt[t1]),
+    mud: mix(mudAt[t0] ?? 0, mudAt[t1] ?? mudAt[t0] ?? 0),
     sky: a, tick: t0,
   }
 }
-/** what the scoreboard calls the sky this minute */
 let rainNow = 0   // how hard it is raining now, for the falling rain (painted below)
-let skyCur: SkyNow | null = null, skyMud = -1, skyTickShown = -1, lastFlash = 0, windShown = -1, dayText = ''
+let skyCur: SkyNow | null = null, skyMud = -1, windShown = -1
 let pinned: number | null = null
-const flashEl = () => root.querySelector('.flash') as HTMLElement
 /** move the world to the day at this minute; `snap` jumps there, otherwise it eases (dt in real seconds) */
 function driveSky(min: number, dt: number, snap = false) {
   if (!TIMELINE || !plan) return
@@ -334,17 +320,6 @@ function driveSky(min: number, dt: number, snap = false) {
     view.setWind(1 + wind * 2.5)
     $('.match').classList.toggle('windy', at.sky.wind >= 0.62)
   }
-  // LIGHTNING: a white flash, again every few seconds while the storm is overhead
-  const realNow = performance.now()
-  if (at.sky.lightning && (at.tick !== skyTickShown || realNow - lastFlash > 3800)) {
-    lastFlash = realNow
-    const f = flashEl(); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on')
-  }
-  skyTickShown = at.tick
-  // owner, 5 Dec: "I dont think low sun or anything needs to be mentioned": the
-  // world shows the weather, so the scoreboard only speaks when play stops for it
-  const text = at.sky.lightning ? 'Lightning' : ''
-  if (text !== dayText) { dayText = text; $('.sb-day').textContent = text }
 }
 /** the playing minute on screen: the moment's own minute, or where the story has got to */
 const minuteNow = () => {

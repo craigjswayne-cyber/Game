@@ -722,12 +722,8 @@ export interface Fixture {
    *  first meant to be played in. Set once, the first time it moves, so a game
    *  called off twice still remembers its original Saturday. */
   postponedFrom?: number
-  /** why it moved: a frozen pitch, a waterlogged one, or a storm that stopped
-   *  play for good before the hour (a void match, played again) */
-  postponedWhy?: 'frozen' | 'waterlogged' | 'lightning'
-  /** abandoned for lightning with the hour played: the score at that minute
-   *  is the result (RFU Regulation 13), and this is the minute */
-  abandonedAt?: number
+  /** why it moved: a frozen pitch or a waterlogged one */
+  postponedWhy?: 'frozen' | 'waterlogged'
 }
 
 /** A neutral showpiece ground for a final. */

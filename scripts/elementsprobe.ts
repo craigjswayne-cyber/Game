@@ -7,7 +7,7 @@
  *   1. the same match replays the same (the timeline is hashed, not drawn)
  *   2. the share of wet minutes stays close to the 1.9.20 share of wet days,
  *      so the weather moves WHEN it rains, not how much
- *   3. lightning is very rare (owner: "super rare")
+ *   3. no lightning (taken out, owner 6 Dec 2026): every match runs its eighty minutes
  *   4. the wind is a real edge in the half you have it
  *
  * Run: npx tsx scripts/elementsprobe.ts
@@ -18,7 +18,7 @@ import { mulberry32 } from '../src/game/rng'
 import { ok, failures } from './lib/probe'
 
 let dewN = 0
-let n = 0, wetStart = 0, wetMin = 0, changed = 0, storms = 0, dusk = 0, frozen = 0, fog = 0, sun = 0
+let n = 0, wetStart = 0, wetMin = 0, changed = 0, short = 0, dusk = 0, frozen = 0, fog = 0, sun = 0
 let windHalfPts = 0, againstHalfPts = 0, windN = 0
 const kos: Record<string, number> = {}
 for (const [club, seed] of [['leicester', 1], ['munster', 2], ['toulouse', 3], ['crusaders', 4]] as const) {
@@ -37,7 +37,7 @@ for (const [club, seed] of [['leicester', 1], ['munster', 2], ['toulouse', 3], [
     wetMin += wetTicks / 20
     const words = new Set(plan.ticks.map(s => (s.snow || s.rain >= 0.55 ? 'w' : s.rain >= 0.2 ? 'd' : 'x')))
     if (words.size > 1) changed++
-    if (plan.ticks.some(s => s.lightning)) storms++
+    if (plan.ticks.length !== 20 || ctx.seg !== 3 || ctx.tick !== 20) short++
     if (plan.ticks.some(s => s.vis < 0.7)) dusk++
     if (plan.frozen) frozen++
     if (plan.ticks.some(s => (s.dew ?? 0) >= 0.4)) dewN++
@@ -56,7 +56,7 @@ for (const [club, seed] of [['leicester', 1], ['munster', 2], ['toulouse', 3], [
 }
 console.log(`  ${n} matches`)
 console.log(`  wet at kick-off ${(wetStart / n * 100).toFixed(1)}%   wet minutes ${(wetMin / n * 100).toFixed(1)}%   the sky changed mid-match ${(changed / n * 100).toFixed(1)}%`)
-console.log(`  storms ${storms} (${(storms / n * 100).toFixed(2)}%)   dusk ${(dusk / n * 100).toFixed(1)}%   frozen ${(frozen / n * 100).toFixed(1)}%   fog ${(fog / n * 100).toFixed(1)}%   low sun ${(sun / n * 100).toFixed(1)}%   dew ${(dewN / n * 100).toFixed(1)}%`)
+console.log(`  dusk ${(dusk / n * 100).toFixed(1)}%   frozen ${(frozen / n * 100).toFixed(1)}%   fog ${(fog / n * 100).toFixed(1)}%   low sun ${(sun / n * 100).toFixed(1)}%   dew ${(dewN / n * 100).toFixed(1)}%`)
 console.log(`  kick-offs ${Object.entries(kos).sort().map(([k, v]) => `${k}: ${(v / n * 100).toFixed(0)}%`).join('  ')}`)
 console.log(`  windy days ${windN}: with the wind ${(windHalfPts / Math.max(1, windN)).toFixed(1)} pts a half, against ${(againstHalfPts / Math.max(1, windN)).toFixed(1)}`)
 
@@ -70,7 +70,7 @@ console.log(`  windy days ${windN}: with the wind ${(windHalfPts / Math.max(1, w
   ok(c1.home.score === c2.home.score && c1.away.score === c2.away.score && c1.events.length === c2.events.length, 'the same match replays the same, sky and all')
 }
 ok(Math.abs(wetMin / n - wetStart / n) < 0.05, `wet minutes stay near the wet days (${(wetMin / n * 100).toFixed(1)}% v ${(wetStart / n * 100).toFixed(1)}%)`)
-ok(storms / n < 0.006, `lightning is very rare (${(storms / n * 100).toFixed(2)}%)`)
+ok(short === 0, `no lightning: every match runs its twenty ticks to full time (${short} cut short)`)
 ok(changed / n > 0.08, `the sky changes during a fair share of matches (${(changed / n * 100).toFixed(1)}%)`)
 ok(windN < 30 || windHalfPts > againstHalfPts, 'the side with the wind scores more in that half')
 if (failures()) process.exit(1)

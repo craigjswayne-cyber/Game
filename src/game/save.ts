@@ -28,6 +28,7 @@ import { migrateMemory } from './memory'
 import { migrateTacLoop } from './oppreport'
 import { migrateEvidence } from './evidence'
 import { migrateHistory } from './history'
+import { tIn } from './i18n'
 import { migrateArc } from './arcbook'
 import { canReachCup } from './dream'
 import { KNOCK_MAX_WEEKS } from './knock'
@@ -930,6 +931,30 @@ function migrateWorldRefs(s: GameState): void {
   }
 }
 
+/** LIGHTNING TAKEN OUT (2.0, owner 6 Dec 2026: "Pull that lightning
+ *  feature. Not needed."). A save from a 2.0 build that had it may hold a
+ *  fixture that was voided by a storm and rearranged, one whose score stood
+ *  after an abandonment, the inbox line that said so and the commentary of
+ *  the storm. The rearranged game stays where it is (it is simply a called-off
+ *  game now); the minute it stopped is forgotten, the inbox line gives the
+ *  weather as the reason and the storm's lines leave the match story. */
+const STORM_LINES = new Set(['comm.skyLightning', 'comm.skyResume', 'comm.skyAbandonVoid', 'comm.skyAbandonStands'])
+function migrateLightning(s: GameState): void {
+  for (const fx of s.fixtures ?? []) {
+    const old = fx as Omit<typeof fx, 'postponedWhy'> & { postponedWhy?: string; abandonedAt?: number }
+    if (old.postponedWhy === 'lightning') delete old.postponedWhy
+    delete old.abandonedAt
+    if (Array.isArray(fx.events)) fx.events = fx.events.filter(e => !STORM_LINES.has((e as { k?: string }).k ?? ''))
+  }
+  for (const n of s.news ?? []) {
+    if (n.k === 'news.postponed' && n.v?.why_k === 'news.ppStorm') {
+      n.v = { ...n.v, why_k: 'news.ppWeather' }
+      n.subject = tIn('en', 'news.postponedSubj', n.v)
+      n.body = tIn('en', 'news.postponed', n.v)
+    }
+  }
+}
+
 function migrateClubColours(s: GameState): void {
   // ---- CLUB COLOURS ARE COLOURS (1.8.18) ----
   // They go straight into inline CSS (club banners, the match-day bars, the
@@ -1719,6 +1744,7 @@ export function migrate(s: GameState): GameState {
   migrateIdCounter(s)
   migrateWorldRefs(s)
   migrateClubColours(s)
+  migrateLightning(s)
   migrateStandings(s)
   migrateManagerAndNation(s)
   migrateDialsAndRecords(s)

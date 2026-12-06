@@ -191,23 +191,16 @@ export interface LiveCtx {
   hot?: boolean
   /** THE DAY AS IT CHANGES (2.0, elements.ts): the timeline for the eighty
    *  minutes, the sky this tick, the mud the rain has made so far, what the
-   *  commentary has already said about it, and the tick play restarted after
-   *  a storm. Absent on a match begun by an older build: one sky all day. */
+   *  commentary has already said about it. Absent on a match begun by an
+   *  older build: one sky all day. */
   sky?: import('./elements').DayPlan
   skyAt?: import('./elements').Sky
   skyKey?: string
   skySaid?: Record<string, number>
   mud?: number
-  coldRestart?: number
+  /** the mud after each tick, for the world view (picture only) */
+  mudAt?: number[]
   skyTickNow?: number
-  /** THE STORM THAT DOES NOT MOVE ON (2.0, postpone.ts). `abandonable`: this
-   *  fixture can be rearranged, so a storm may end it (any other match waits
-   *  the storm out). `abandoned`: the minute play stopped for good. `statsSnap`:
-   *  the season numbers of both squads at kick-off, kept only on a day the
-   *  storm will void, so a void match can hand back what it gave. */
-  abandonable?: boolean
-  abandoned?: number
-  statsSnap?: Map<number, import('../model').SeasonStats>
 }
 
 /** The manager's four touchline dials, in LEVER_DIALS order: his club's

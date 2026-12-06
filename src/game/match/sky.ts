@@ -18,7 +18,6 @@
  *   the wind           down the pitch: territory and goal kicking for the
  *                      side that has it, the other way after half time
  *   frost              hard ground: more injuries, the old men feel it
- *   lightning          play stops; legs get some rest and go cold
  *
  * No draw on the match dice anywhere here (the timeline is hashed), and the
  * units are only rebuilt when what the sky does to them actually changes.
@@ -96,7 +95,7 @@ export function windPush(ctx: LiveCtx): number {
 export function skyInjury(ctx: LiveCtx): number {
   const plan = ctx.sky
   if (!plan) return 1
-  return (plan.frozen ? 1.15 : 1) * (ctx.coldRestart === (ctx.skyTickNow ?? ctx.tick) ? 1.3 : 1)
+  return plan.frozen ? 1.15 : 1
 }
 
 const q = (v: number, steps: number) => Math.round(v * steps)
@@ -116,6 +115,8 @@ export function skyTick(state: GameState, ctx: LiveCtx, tick: number, min: numbe
   ctx.skyAt = sky
   // the mud comes with the rain where the pitch cannot take it, and dries slowly
   ctx.mud = clamp((ctx.mud ?? 0) + sky.rain * (1 - plan.drains) * 0.07 - (sky.rain < 0.05 ? 0.006 : 0), 0, 1)
+  // kept by tick for the world view, so the picture reads the engine's own mud
+  ;(ctx.mudAt ??= [])[tick] = ctx.mud
 
   const w = weatherAt(sky)
   const changed = w !== ctx.weather
@@ -145,20 +146,6 @@ export function skyTick(state: GameState, ctx: LiveCtx, tick: number, min: numbe
   if (was && was.fog < 0.3 && sky.fog >= 0.3) say('comm.skyFog')
   if (was && (was.dew ?? 0) < 0.4 && (sky.dew ?? 0) >= 0.4 && said['comm.skyDew'] == null) say('comm.skyDew')
   if ((ctx.mud ?? 0) >= 0.45 && said['comm.skyMud'] == null) say('comm.skyMud')
-
-  // LIGHTNING: the players are taken off; they rest, and they go cold
-  if (sky.lightning) {
-    say('comm.skyLightning')
-    // THE STORM THAT DOES NOT MOVE ON: play never restarts. The tick stops
-    // here (tick.ts) and the whistle is finalize.ts blowAbandoned's.
-    if (ctx.abandonable && plan.abandonTick === tick) {
-      ctx.abandoned = min
-      return
-    }
-    for (const s of [ctx.home, ctx.away]) for (const id of s.onPitch) s.energy.set(id, Math.min(100, (s.energy.get(id) ?? 70) + 12))
-    say('comm.skyResume')
-    ctx.coldRestart = tick
-  }
 
   // rebuild only when what the sky does to the units has moved
   const key = `${w}|${keyOf(ctx, sky, tick)}`

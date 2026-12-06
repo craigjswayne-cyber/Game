@@ -27,11 +27,8 @@
  * share a week with a weekend one. If even that fails the game is played as
  * planned: the referee passes the pitch on a second look.
  *
- * THE STORM (sky.ts, finalize.ts). Lightning that does not move on ends the
- * match. RFU Regulation 13: abandoned with less than sixty minutes played, the
- * match is void and played again (rearranged exactly as above); with sixty or
- * more played, the score at that moment stands. Only fixtures this file can
- * rearrange are ever abandoned; any other match waits the storm out.
+ * (A storm that abandoned a match was in the first 2.0 cut and was taken out,
+ * owner 6 Dec 2026. Old saves are tidied on load, save.ts migrateLightning.)
  */
 import type { Fixture, GameState, Weather } from './model'
 import { SEASON_WEEKS } from './model'
@@ -42,7 +39,7 @@ import { groundYear, matchConditions, pitchLevelOf, surfaceOf } from './conditio
 import { planDay, type DayPlan } from './match/elements'
 import { tIn } from './i18n'
 
-export type CallOff = 'frozen' | 'waterlogged' | 'lightning'
+export type CallOff = 'frozen' | 'waterlogged'
 
 /** a fixture the calendar can move: a league round between two clubs, at a
  *  club's own ground, not yet played */
@@ -82,7 +79,7 @@ export function exposure(state: GameState, fx: Fixture): number {
  * a hash of the seed, the season, the fixture and the week it is to be played
  * in, so a rearranged game is inspected afresh on its new date.
  */
-export function inspectPitch(state: GameState, fx: Fixture): Exclude<CallOff, 'lightning'> | null {
+export function inspectPitch(state: GameState, fx: Fixture): CallOff | null {
   if (!canRearrange(state, fx)) return null
   const { winter } = groundYear(state, fx)
   if (winter < 0.7) return null
@@ -176,13 +173,12 @@ export function rearrange(state: GameState, fx: Fixture, why: CallOff): boolean 
   fx.homeScore = 0; fx.awayScore = 0; fx.homeTries = 0; fx.awayTries = 0
   fx.tableApplied = false
   delete fx.weather; delete fx.att; delete fx.events; delete fx.motm; delete fx.derby
-  delete fx.abandonedAt
   const mine = !state.unemployed && (fx.homeId === state.userClubId || fx.awayId === state.userClubId)
   if (mine) {
     const v = {
       home: state.clubs[fx.homeId]?.short ?? fx.homeId,
       away: state.clubs[fx.awayId]?.short ?? fx.awayId,
-      why_k: why === 'frozen' ? 'news.ppFrozen' : why === 'waterlogged' ? 'news.ppWater' : 'news.ppStorm',
+      why_k: why === 'frozen' ? 'news.ppFrozen' : 'news.ppWater',
       mid_k: slot.midweek ? 'news.ppMidweek' : 'news.ppWeekend',
     }
     state.news.push({
