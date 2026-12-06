@@ -50,6 +50,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { IcoPause, IcoPlay, IcoFastForward, IcoPeople } from '../../ui/icons'
 import { Crest } from '../../ui/crest'
 import { nationNameIn } from '../../game/nations'
+import { t as tr } from '../../game/i18n'
 import { Glyph } from '../../ui/glyphs'
 import { createWalkout, previewIntl, type Walkout } from './walkout'
 
@@ -191,13 +192,13 @@ root.innerHTML = `
     </div>
     <div class="sb-clock"><b>0'</b></div>
     <div class="sb-poss"><span class="h"></span><i><b></b></i><span class="a"></span></div>
-    <div class="sb-label">Possession</div>
+    <div class="sb-label">${tr('matchday.stPossession')}</div>
   </div>
   <div class="spacer"></div>
   <div class="story glass" aria-live="polite">
-    <div class="st-head"><span class="h"></span><b>Match stats</b><span class="a"></span></div>
+    <div class="st-head"><span class="h"></span><b>${tr('world.matchStats')}</b><span class="a"></span></div>
     <div class="st-rows"></div>
-    <div class="st-sub">Commentary</div>
+    <div class="st-sub">${tr('world.commentary')}</div>
     <div class="st-feed"></div>
   </div>
   <div class="feed"></div>
@@ -708,6 +709,12 @@ story(storyAt); enterStory()
 // A TEST gets the anthems and any challenge: a fixture between two nations, or ?intl=NZL-ENG to preview one
 const intl = previewIntl(q.get('intl'), view, [hName, aName], [hDot, aDot])
   ?? (!g.clubs[fx.homeId] && !g.clubs[fx.awayId] ? { home: fx.homeId, away: fx.awayId } : null)
+// LONG NAMES (review M-16): "NEW ZEALAND" or a long French or Afrikaans name used to be cut
+// to "NEW ZEA..." at 390 px; each name steps its type down until it fits, the ellipsis only
+// a last resort below 0.75rem
+for (const el of [hName, aName]) {
+  for (let rem = 1.15; el.scrollWidth > el.clientWidth + 1 && rem > 0.75; rem -= 0.05) el.style.fontSize = `${rem.toFixed(2)}rem`
+}
 walk = createWalkout({
   match: $('.match'), view, events, homeId: fx.homeId, intl, gender: q.has('women') || g.gender === 'w' ? 'w' : 'm',
   names: { home: hName.textContent ?? '', away: aName.textContent ?? '' }, colours: intl?.colours ?? { home: SC.home, away: SC.away },

@@ -17,6 +17,7 @@
  */
 import * as THREE from 'three'
 import { brandLook } from './sponsors'
+import { t as tr } from '../game/i18n'
 
 export const FONT = "'Barlow Semi Condensed', 'Barlow', 'Arial Narrow', system-ui, sans-serif"
 const CELL_W = 1024, CELL_H = 128
@@ -242,7 +243,8 @@ export function makeScoreboard(kind: BoardKind, first: ScoreNow): Scoreboard {
     if (kind === 'screen') {
       g.fillStyle = flashOn ? flashCol : '#0b1320'; g.fillRect(0, 0, W, H)
       if (flashOn) {
-        text('TRY!', W / 2, H / 2, 150, '#ffffff')
+        // the flash in the player's language (review M-16), squeezed to the screen if it is long
+        text(tr('world.scoreTry'), W / 2, H / 2, 150, '#ffffff', 'center', W - 40)
       } else {
         // the two sides in their colours, the score big between them, the clock under it
         g.fillStyle = s.hc; g.fillRect(14, 22, 150, 16)

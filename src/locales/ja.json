@@ -9963,5 +9963,16 @@
   "oneOff": "買い切りです。クラブでのキャリアは無料のままです。",
   "needNation": "続けるには国を選んでください。",
   "failed": "その国はこのゲームでテストマッチがありません。別の国を選んでください。"
+ },
+ "world": {
+  "matchStats": "試合スタッツ",
+  "commentary": "実況",
+  "scoreTry": "トライ！",
+  "hot": "猛暑",
+  "windy": "強風",
+  "summer": "夏",
+  "midwinter": "真冬",
+  "spring": "春",
+  "autumn": "秋"
  }
 }

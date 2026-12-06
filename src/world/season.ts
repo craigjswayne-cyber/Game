@@ -15,6 +15,7 @@ import type { GameState, Fixture, Weather } from '../game/model'
 import type { LightLook } from './light'
 import type { PitchState } from './ground'
 import { clubSurface, groundYear, pitchLevelOf } from '../game/conditions'
+import { t as tr } from '../game/i18n'
 
 export interface WorldDay {
   look: LightLook
@@ -32,7 +33,9 @@ export function winterOf(state: GameState, fx: Pick<Fixture, 'week' | 'homeId' |
   return { winter, late: phase > 0.5 }
 }
 
-const WEATHER_WORD: Record<Weather, string> = { Dry: 'Dry', Damp: 'Damp', Rain: 'Rain', Wind: 'Windy', Snow: 'Snow' }
+// the day's words in the player's language (review M-16): the match screen's own weather words
+const WEATHER_KEY: Record<Weather, string> = { Dry: 'matchday.wxDry', Damp: 'matchday.wxDamp', Rain: 'matchday.wxRain', Wind: 'world.windy', Snow: 'matchday.wxSnow' }
+const TIME_KEY = { Summer: 'world.summer', Midwinter: 'world.midwinter', Spring: 'world.spring', Autumn: 'world.autumn' } as const
 
 export function worldDay(state: GameState, fx: Pick<Fixture, 'week' | 'homeId' | 'venue'>, weather: Weather, hot = false): WorldDay {
   const { winter, late } = winterOf(state, fx)
@@ -44,7 +47,7 @@ export function worldDay(state: GameState, fx: Pick<Fixture, 'week' | 'homeId' |
   else if (time === 'Midwinter') look = 'frost'
   else if (time === 'Autumn') look = 'autumn'
   else look = 'sun'                                 // a spring evening: the concept's own light
-  return { look, winter, words: `${time} · ${hot ? 'Hot' : WEATHER_WORD[weather]}`, rain: weather === 'Rain', wind: weather === 'Wind' }
+  return { look, winter, words: `${tr(TIME_KEY[time])} · ${tr(hot ? 'world.hot' : WEATHER_KEY[weather])}`, rain: weather === 'Rain', wind: weather === 'Wind' }
 }
 
 /** THE PITCH ON THE DAY (owner, 5 Dec: "pitches to be in different

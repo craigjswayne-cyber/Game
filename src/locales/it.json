@@ -10499,5 +10499,16 @@
   "oneOff": "Acquisto unico. La carriera in un club resta gratuita.",
   "needNation": "Scegli un paese per continuare.",
   "failed": "Quel paese non gioca test in questo gioco. Scegline un altro."
+ },
+ "world": {
+  "matchStats": "Statistiche",
+  "commentary": "Telecronaca",
+  "scoreTry": "META!",
+  "hot": "Caldo",
+  "windy": "Ventoso",
+  "summer": "Estate",
+  "midwinter": "Pieno inverno",
+  "spring": "Primavera",
+  "autumn": "Autunno"
  }
 }

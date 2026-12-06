@@ -10444,5 +10444,16 @@
   "oneOff": "One-off purchase. The club career stays free.",
   "needNation": "Choose a country to carry on.",
   "failed": "That country has no Tests in this game. Choose another."
+ },
+ "world": {
+  "matchStats": "Match stats",
+  "commentary": "Commentary",
+  "scoreTry": "TRY!",
+  "hot": "Hot",
+  "windy": "Windy",
+  "summer": "Summer",
+  "midwinter": "Midwinter",
+  "spring": "Spring",
+  "autumn": "Autumn"
  }
 }
