@@ -579,6 +579,10 @@
   "friendlyPlay": "Nooi"
  },
  "medical": {
+  "n9Tired": "Moeg",
+  "n9Banned": "Geskors",
+  "n9Knocks": "Houe",
+  "n9Injured": "Beseer",
   "headPhysio": "Hooffisio",
   "reportTitle": "Mediese verslag: {who}",
   "recLight": "Te veel moeë of oorlaaide liggame. Neem dit hierdie week rustiger.",
@@ -2241,6 +2245,8 @@
   "sacked_w": "{name} het die klub verlaat. {cost} om haar kontrak te beëindig."
  },
  "training": {
+  "desc9Hide": "Versteek die besonderhede",
+  "desc9Show": "Wat elke keuse doen",
   "stageEarly": "Vroeë dae",
   "stageGrowing": "Groei",
   "stageFlourishing": "Floreer",
@@ -9730,6 +9736,10 @@
   "mateMoveBad": "{player} stap uit. Teen die middag weet die halwe groep wat jy gesê het."
  },
  "mood": {
+  "each9": "Elke speler",
+  "lift9": "Moet opgebeur word",
+  "steady9": "Kalm",
+  "upFor9": "Lus vir dit",
   "room": "Die kleedkamer",
   "roomSub": "hoe elke speler voor die praatjie voel",
   "summary": "{good} lus daarvoor · {ok} kalm · {low} moet opgebeur word",

@@ -595,6 +595,10 @@
     "friendlyPlay": "Inviter"
   },
   "medical": {
+    "n9Tired": "Fatigués",
+    "n9Banned": "Suspendus",
+    "n9Knocks": "Pépins",
+    "n9Injured": "Blessés",
     "headPhysio": "Kiné en chef",
     "reportTitle": "Rapport médical : {who}",
     "recLight": "Trop d'organismes fatigués ou surchargés. Levez le pied cette semaine.",
@@ -2291,6 +2295,8 @@
     "courseResitsLongOne_w": "{name} ne peut pas encore le repasser : elle a échoué récemment et la prochaine session est dans {n} semaine."
   },
   "training": {
+    "desc9Hide": "Masquer le détail",
+    "desc9Show": "Le détail de chaque option",
     "stageEarly": "Premiers pas",
     "stageGrowing": "Ça prend",
     "stageFlourishing": "En plein essor",
@@ -9861,6 +9867,10 @@
     "mateMoveBad": "{player} sort sans un mot de plus. Dans l'après-midi, la moitié de l'effectif sait ce que vous avez dit."
   },
   "mood": {
+    "each9": "Joueur par joueur",
+    "lift9": "À remonter",
+    "steady9": "Sereins",
+    "upFor9": "Motivés",
     "room": "Le vestiaire",
     "roomSub": "le moral de chacun avant la causerie",
     "summary": "{good} à fond · {ok} stables · {low} à remobiliser",

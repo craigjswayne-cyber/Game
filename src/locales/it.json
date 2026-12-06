@@ -590,6 +590,10 @@
   "friendlyPlay": "Invitare"
  },
  "medical": {
+  "n9Tired": "Stanchi",
+  "n9Banned": "Squalificati",
+  "n9Knocks": "Acciacchi",
+  "n9Injured": "Infortunati",
   "headPhysio": "Fisioterapista capo",
   "reportTitle": "Rapporto medico: {who}",
   "recLight": "Troppi fisici stanchi o sovraccarichi. Allenta questa settimana.",
@@ -2283,6 +2287,8 @@
   "courseGoldLong_w": "{name} ha già il brevetto oro. Non è rimasto nulla da sostenere."
  },
  "training": {
+  "desc9Hide": "Nascondi i dettagli",
+  "desc9Show": "Cosa fa ogni opzione",
   "stageEarly": "Primi giorni",
   "stageGrowing": "In crescita",
   "stageFlourishing": "In piena fioritura",
@@ -9681,6 +9687,10 @@
   "mateMoveBad": "{player} esce senza aggiungere altro. Nel pomeriggio mezza rosa sa cosa hai detto."
  },
  "mood": {
+  "each9": "Giocatore per giocatore",
+  "lift9": "Da rincuorare",
+  "steady9": "Tranquilli",
+  "upFor9": "Carichi",
   "room": "Lo spogliatoio",
   "roomSub": "lo stato d'animo della rosa prima del discorso",
   "summary": "{good} a mille · {ok} stabili · {low} da tirare su",

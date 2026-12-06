@@ -1,0 +1,51 @@
+/* 2.0 stage 9, batch two: Training and staff (Training.tsx).
+
+   A choice list (the week's focus, the load) is one panel of rows: a ring
+   that fills in the action colour on the chosen row, the name, and the
+   chosen row's line under it. Every other line is one tap away (.more9). */
+.pick9 { padding-top: 0; padding-bottom: 0; }
+.pick9-row { cursor: pointer; padding: 8px 0; }
+.pick9-row .grow { display: flex; flex-direction: column; gap: 1px; }
+.pick9-row .nm { font-weight: 500; font-size: 0.9375rem; }
+.pick9-row.sel .nm { font-weight: 700; color: var(--text-primary); }
+.pick9-d { white-space: normal; line-height: 1.3; }
+.pick9-dot {
+  flex: none; width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid var(--glass-line-2);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.pick9-row.sel .pick9-dot { border-color: var(--primary); }
+.pick9-row.sel .pick9-dot::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+.pick9 > .more9 { border-top: 1px solid var(--glass-line); }
+
+/* the backroom: one panel, a post to a row. The post and his figures on
+   the first line, his name and badge on the second, his three doors as
+   words along the foot. */
+.staff9 { padding-top: 0; padding-bottom: 0; }
+.staff9-row { padding: 12px 0 6px; }
+.staff9 .staff-card { gap: 2px; }
+.staff9 .staff-top .staff-cost { font-family: var(--cond); font-weight: 700; font-size: 0.875rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.staff9 .staff-name { font-family: var(--cond); font-size: 1.125rem; }
+.staff9 .staff-acts { gap: 0; margin: 0 -8px; }
+.staff9 .staff-acts > * {
+  flex: 0 1 auto; min-height: 44px !important; padding: 4px 8px !important; font-size: 0.8125rem !important;
+  background: none; border: 0; color: var(--primary);
+}
+.staff9 .staff-acts > .btn.gold { color: var(--primary); background: none; }
+.staff9 .staff-acts > .btn.gold:disabled { color: var(--text-muted); }
+.staff9 .staff-acts > *:first-child { margin-right: auto; color: var(--text-secondary); }
+.staff9 .staff-acts > *:only-child { margin-right: 0; margin-left: auto; color: var(--primary); }
+
+/* the season plan: the choices sit on the panel, not in boxes of their own;
+   the chosen one is lit like a segmented tab */
+.s9f .pp-opt { background: none; border: 0; border-radius: var(--radius-sm); min-height: 44px; }
+.s9f .pp-opt.sel { background: var(--glass-3); border: 0; outline: 0; }
+.s9f .pp-opt.sel b { color: var(--primary); }
+
+/* the development list: the rule folded, the unit filter a segmented strip,
+   Add as words in the action colour */
+.s9f .dev9-rule { padding-top: 0; padding-bottom: 0; }
+.s9f .filter-line > .filter-btn { background: none; border-color: transparent; color: var(--text-secondary); font-family: var(--cond); font-weight: 700; font-size: 0.875rem; }
+.s9f .filter-line > .filter-btn.on { background: var(--glass-3); border-color: transparent; color: var(--text-primary); }
+.s9f .card .btn.dev-act { background: none; border: 0; color: var(--primary); min-height: 44px; }
+.s9f .card .btn.dev-act:disabled { color: var(--text-muted); }

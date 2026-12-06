@@ -8,6 +8,7 @@ import { shownCa } from '../../game/scout'
 import { HEAD_INJURIES, canPlayThrough, flareChance, playThrough, restKnock, weeksLeft } from '../../game/knock'
 import { canPhysioFavour } from '../../game/rewarded'
 import { rewardedAvailable } from '../../game/monetise'
+import '../styles/s9-medical.css'
 import { PosBadge, SectionTitle, RewardedButton, spotNote, Stars } from '../components'
 import FullFitness from '../FullFitness'
 import { t } from '../../game/i18n'
@@ -109,13 +110,23 @@ export default function Medical() {
       {/* one line, a square bar flush to the edge (owner, round 2: "square
           left bars everywhere"). A vacant post keeps its wrap: that line is
           the only place the room says where to hire one. */}
-      <div className={'card med-staff' + (game.staff.physio === 0 ? ' wrap' : '')}>
-        <b>{game.staffPeople?.physio
-          ? t('medical.physioNamed', { name: game.staffPeople.physio.name })
-          : t('medical.headPhysio')}</b>
-        {game.staff.physio === 0
-          ? t('medical.physioVacant')
-          : t('medical.physioShorter', { pct: game.staff.physio * 12 })}
+      {/* THE ROOM AT A GLANCE (2.0 stage 9): the counts as big figures, the
+          physio's line under them. A vacant post still says where to hire. */}
+      <div className="p9 med9-top">
+        <div className="stats9">
+          <div><span className="lab9">{t('medical.n9Injured')}</span><b className={`big9${injured.length ? ' bad' : ''}`}>{injured.length}</b></div>
+          <div><span className="lab9">{t('medical.n9Knocks')}</span><b className={`big9${knocks.length ? ' gold' : ''}`}>{knocks.length}</b></div>
+          <div><span className="lab9">{t('medical.n9Banned')}</span><b className={`big9${banned.length ? ' bad' : ''}`}>{banned.length}</b></div>
+          <div><span className="lab9">{t('medical.n9Tired')}</span><b className={`big9${tired.length ? ' gold' : ''}`}>{tired.length}</b></div>
+        </div>
+        <div className={'med-staff med9-staff' + (game.staff.physio === 0 ? ' wrap' : '')}>
+          <b>{game.staffPeople?.physio
+            ? t('medical.physioNamed', { name: game.staffPeople.physio.name })
+            : t('medical.headPhysio')}</b>
+          {game.staff.physio === 0
+            ? t('medical.physioVacant')
+            : t('medical.physioShorter', { pct: game.staff.physio * 12 })}
+        </div>
       </div>
 
       {/* a search box is for a long list: under seven men it was a half-width

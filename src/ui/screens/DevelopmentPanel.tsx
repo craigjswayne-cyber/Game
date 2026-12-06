@@ -10,7 +10,6 @@ import { scoutPa } from '../../game/scout'
 import { SectionTitle } from '../components'
 import { IcoSearch } from '../icons'
 import { t } from '../../game/i18n'
-import { acc } from '../accent'
 
 /* the six programmes a man can be put on; balanced is the squad session */
 const KINDS: { id: TrainingFocus; name: string }[] = [
@@ -79,7 +78,7 @@ export default function DevelopmentPanel() {
 
   return (
     <>
-      <div className="tab-bar" style={{ marginTop: 6 }}>
+      <div className="tab-bar seg9" style={{ marginTop: 6 }}>
         <button className={view === 'focus' ? 'active' : ''} onClick={() => { setView('focus'); setSaid(null) }}>
           {t('training.devFocus')} <b>{focusOn.filter(id => !focusBlock(game.players[id])).length}/{focusSlots(game)}</b>
         </button>
@@ -90,14 +89,15 @@ export default function DevelopmentPanel() {
       <SectionTitle sub={free > 0 ? t('training.placesFree', { n: free, cap }) : t('training.placesNone', { cap })}>
         {t(view === 'focus' ? 'training.devFocus' : 'training.personalPlans')}
       </SectionTitle>
-      <div className="card" style={{ padding: '8px 10px', ...acc('var(--gold)') }}>
-        <div className="fact-label">{t('training.whoQualifies')}</div>
-        <div className="meta" style={{ fontSize: '0.75rem' }}>
+      {/* the rule is one tap away (2.0 stage 9): the list is what you came for */}
+      <details className="card d9 dev9-rule">
+        <summary className="more9">{t('training.whoQualifies')}</summary>
+        <div className="meta" style={{ fontSize: '0.8125rem', paddingBottom: 4 }}>
           {view === 'focus'
             ? t('training.focusRule', { age: FOCUS_MAX_AGE, cap: focusSlots(game) })
             : t('training.planRule', { cap })}
         </div>
-      </div>
+      </details>
       <div className="filter-line" style={{ marginBottom: 6 }}>
         <label className="inline-input" style={{ display: 'flex', alignItems: 'center', gap: 6, flex: '2 1 0' }}>
           <span style={{ width: 15, height: 15, display: 'inline-flex', flexShrink: 0, color: 'var(--text-muted)' }}><IcoSearch /></span>

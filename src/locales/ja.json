@@ -571,6 +571,10 @@
   "friendlyPlay": "招待"
  },
  "medical": {
+  "n9Tired": "疲労",
+  "n9Banned": "出場停止",
+  "n9Knocks": "打撲",
+  "n9Injured": "負傷",
   "headPhysio": "チーフフィジオ",
   "reportTitle": "メディカルレポート：{who}",
   "recLight": "疲労や負荷過多の選手が多すぎる。今週は軽めに。",
@@ -2192,6 +2196,8 @@
   "sacked": "{name}がクラブを去った。契約解除に{cost}。"
  },
  "training": {
+  "desc9Hide": "説明を隠す",
+  "desc9Show": "各項目の説明",
   "stageEarly": "始まったばかり",
   "stageGrowing": "成長中",
   "stageFlourishing": "開花",
@@ -9209,6 +9215,10 @@
   "mateMoveBad": "{player}はそのまま出ていった。午後には、チームの半分があなたの言葉を知っている。"
  },
  "mood": {
+  "each9": "選手ごと",
+  "lift9": "要激励",
+  "steady9": "平常心",
+  "upFor9": "やる気十分",
   "room": "ロッカールーム",
   "roomSub": "チームトーク前の各選手の気持ち",
   "summary": "やる気十分 {good} · 平常心 {ok} · 要鼓舞 {low}",

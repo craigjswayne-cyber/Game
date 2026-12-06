@@ -591,6 +591,10 @@
   "friendlyPlay": "Invitar"
  },
  "medical": {
+  "n9Tired": "Cansados",
+  "n9Banned": "Sancionados",
+  "n9Knocks": "Golpes",
+  "n9Injured": "Lesionados",
   "headPhysio": "Jefe de fisios",
   "reportTitle": "Informe médico: {who}",
   "recLight": "Demasiados cuerpos cansados o sobrecargados. Afloja esta semana.",
@@ -2277,6 +2281,8 @@
   "sacked": "{name} ha dejado el club. {cost} por rescindir su contrato."
  },
  "training": {
+  "desc9Hide": "Ocultar los detalles",
+  "desc9Show": "Qué hace cada opción",
   "stageEarly": "Primeros días",
   "stageGrowing": "Creciendo",
   "stageFlourishing": "Floreciendo",
@@ -9618,6 +9624,10 @@
   "mateMoveBad": "{player} se marcha sin más. Por la tarde, media plantilla sabe lo que has dicho."
  },
  "mood": {
+  "each9": "Jugador a jugador",
+  "lift9": "Necesitan ánimo",
+  "steady9": "Tranquilos",
+  "upFor9": "Con ganas",
   "room": "El vestuario",
   "roomSub": "cómo se siente cada cual antes de la charla",
   "summary": "{good} a tope · {ok} estables · {low} necesitan un empujón",

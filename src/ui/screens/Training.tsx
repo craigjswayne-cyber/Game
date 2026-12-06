@@ -7,6 +7,8 @@ import { BADGE_COL, EXAM_PASS_PCT, badgeLabel, appointBlock, appointStaff, backr
 import DevelopmentPanel from './DevelopmentPanel'
 import { Flag } from '../flags'
 import { SectionTitle, TwoStep } from '../components'
+import '../styles/s9-common.css'
+import '../styles/s9-training.css'
 import { t } from '../../game/i18n'
 import { Glyph } from '../glyphs'
 import { acc } from '../accent'
@@ -71,12 +73,14 @@ export default function Training() {
   const campTab = !!game.natTeam
   const [ttab, setTtab] = useState<'training' | 'staff' | 'cond' | 'plan' | 'camp'>('training')
   const tab = (ttab === 'plan' && !planTab) || (ttab === 'camp' && !campTab) ? 'training' : ttab
+  // the options' descriptions: the chosen one's always, every one's a tap away
+  const [allDesc, setAllDesc] = useState(false)
   const players = club.players.map(id => game.players[id]).filter(Boolean)
     .sort((a, b) => a.cond - b.cond)
 
   return (
     <>
-      <div className="tab-bar">
+      <div className="tab-bar seg9">
         <button className={tab === 'training' ? 'active' : ''} onClick={() => setTtab('training')}>{t('training.tabTraining')}</button>
         <button className={tab === 'staff' ? 'active' : ''} onClick={() => setTtab('staff')}>{t('training.tabStaff')}</button>
         <button className={tab === 'cond' ? 'active' : ''} onClick={() => setTtab('cond')}>{t('training.tabCondition')}</button>
@@ -91,7 +95,7 @@ export default function Training() {
           </button>
         )}
       </div>
-      {tab === 'plan' && <div style={{ padding: '12px 14px 0' }}><PreseasonPlan /></div>}
+      {tab === 'plan' && <div style={{ paddingTop: 4 }}><PreseasonPlan /></div>}
       {tab === 'camp' && <div style={{ padding: '12px 14px 0' }}><CampFocus /><NatStaffCard /></div>}
       {tab === 'training' && <>
       {/* UNIT SESSIONS (1.9.18). A player asked to split the squad into
@@ -131,27 +135,28 @@ export default function Training() {
           <div className="meta muted" data-unit-rule style={{ padding: '8px 16px 0' }}>{t('training.unitRule')}</div>
         </div>
       )}
-      {!game.unitFocus && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 4, padding: '0 14px' }}>
+      {!game.unitFocus && <div className="p9 pick9" role="radiogroup" aria-label={t('training.weeklyFocus')}>
         {FOCUSES.map(f => (
-          <button key={f.id} className={`club-pick${game.training === f.id ? ' sel' : ''}`} style={{ margin: 0 }}
+          <button key={f.id} role="radio" aria-checked={game.training === f.id} className={`row9 pick9-row${game.training === f.id ? ' sel' : ''}`}
             onClick={() => { if (game.training !== f.id) noteUse('training'); game.training = f.id; touch() }}>
-            <span style={{ fontSize: '1rem' }}>{game.training === f.id ? '●' : '○'}</span>
-            <span className="cname">{t(f.name)}</span>
-            <span className="muted" style={{ maxWidth: '52%', textAlign: 'right', fontSize: '0.6875rem' }}>{t(f.desc)}</span>
+            <span className="pick9-dot" aria-hidden="true" />
+            <span className="grow"><span className="nm">{t(f.name)}</span>
+              {(game.training === f.id || allDesc) && <span className="dim pick9-d">{t(f.desc)}</span>}</span>
           </button>
         ))}
       </div>}
       {/* THE LOAD (1.9.10, retrain.ts): the trade the focus never had */}
       <SectionTitle sub={t('training.loadSub')}>{t('training.loadTitle')}</SectionTitle>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 4, padding: '0 14px' }}>
+      <div className="p9 pick9" role="radiogroup" aria-label={t('training.loadTitle')}>
         {LOADS.map(l => (
-          <button key={l.id} className={`club-pick${loadOf(game) === l.id ? ' sel' : ''}`} style={{ margin: 0 }}
+          <button key={l.id} role="radio" aria-checked={loadOf(game) === l.id} className={`row9 pick9-row${loadOf(game) === l.id ? ' sel' : ''}`}
             onClick={() => { if (loadOf(game) !== l.id) noteUse('training'); game.trainLoad = l.id; touch() }}>
-            <span style={{ fontSize: '1rem' }}>{loadOf(game) === l.id ? '●' : '○'}</span>
-            <span className="cname">{t(l.name)}</span>
-            <span className="muted" style={{ maxWidth: '52%', textAlign: 'right', fontSize: '0.6875rem' }}>{t(l.desc)}</span>
+            <span className="pick9-dot" aria-hidden="true" />
+            <span className="grow"><span className="nm">{t(l.name)}</span>
+              {(loadOf(game) === l.id || allDesc) && <span className="dim pick9-d">{t(l.desc)}</span>}</span>
           </button>
         ))}
+        <button className="more9" aria-expanded={allDesc} onClick={() => setAllDesc(!allDesc)}>{t(allDesc ? 'training.desc9Hide' : 'training.desc9Show')}</button>
       </div>
       {game.trainLog && (
         <div className="meta muted train-log" style={{ padding: '6px 14px 0' }}>
@@ -223,7 +228,7 @@ function StaffPanel() {
       )}
       {/* the page's 12px gutter: the cards ran edge to edge of the glass
           (UI QA, 1.8.0) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(330px, 100%), 1fr))', gap: 6, padding: '0 12px' }}>
+      <div className="p9 staff9">
         {roles.map(role => {
           const info = STAFF_INFO[role]
           const p = game.staffPeople?.[role]
@@ -234,7 +239,7 @@ function StaffPanel() {
           const courseNo = p ? courseBlock(game, role) : null
           const said = msg?.role === role ? msg.text : null
           return (
-            <div className="card" key={role} style={{ margin: 0, padding: '8px 10px' }}>
+            <div className="staff9-row" key={role}>
               {/* A STAFF CARD IS THREE SHORT LINES (1.9.16). Owner: "backroom
                   staff, far too much space". The three buttons were stacked
                   down the right edge, 136px of card for two lines of words, so

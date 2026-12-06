@@ -1,0 +1,26 @@
+/* 2.0 stage 9, batch two: the Medical centre (Medical.tsx). The room's four
+   counts are the big figures; the physio's line sits under them; each man is
+   a row in one panel (s9-flat.css joins the cards), his time out the figure
+   on the right in its colour role, his buttons as words in the action colour. */
+.med9-top .stats9 { justify-content: space-between; gap: 10px 12px; }
+.med9-top .stats9 > div { flex: 1 1 0; }
+.med9-staff.med-staff {
+  background: none; border: 0; border-top: 1px solid var(--glass-line); padding: 10px 0 11px;
+  font-size: 0.8125rem;
+}
+.s9f .med-card { margin-top: 0; margin-bottom: 0; padding: 11px 14px; }
+.s9f .med-list { margin: 0 0 6px; }
+.s9f .med-list > .med-card:first-child { margin-top: 2px; }
+.s9f .med-list > .med-card:last-child { margin-bottom: 8px; }
+.s9f .med-name { font-size: 0.9375rem; }
+.s9f .med-pill {
+  background: none; border: 0; padding: 0; border-radius: 0;
+  font-family: var(--cond); font-size: 1.25rem; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums;
+}
+.s9f .med-acts { gap: 6px 4px; margin-top: 4px; }
+.s9f .med-acts .rowact { min-height: 44px; flex: 0 1 auto; min-width: 0; padding: 4px 6px; font-size: 0.8125rem; justify-content: flex-start; text-align: left; }
+.s9f .med-acts .rowact::after { inset: 0; }
+.s9f .med-acts .btn.gold { padding: 4px 12px; }
+.s9f .physio-row { border-top: 0; }
+.s9f .physio-row + .physio-row { border-top: 1px solid var(--glass-line); }
+.s9f .physio-report .med-pill { font-family: var(--cond); font-size: 0.875rem; }
