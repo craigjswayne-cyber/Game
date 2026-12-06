@@ -4237,6 +4237,10 @@
     "facStandBusy": "Les ouvriers sont sur la nouvelle tribune de {stadium}. Un projet à la fois."
   },
   "report": {
+    "n9How": "Comment fonctionne l'équipe espoirs",
+    "n9Place": "Classement",
+    "n9Strength": "Niveau",
+    "n9Scholars": "Espoirs",
     "trWhereWeStand": "Où nous en sommes",
     "trBestXV": "Meilleur XV",
     "trVerdict": "L'avis de l'adjoint",
@@ -5113,6 +5117,11 @@
     "unofficialBody_f": "PHASE : Rugby Manager n'est ni affilié, ni approuvé, ni sous licence d'une joueuse, d'un club, d'une ligue ou d'une fédération. Les noms de clubs sont réels ; les compétitions, les stades et les sponsors sont renommés ou inventés. Les noms des joueuses sont réels, utilisés pour identifier des personnes dans une base de données sportive et pour rien d'autre. Aucun écusson, maillot ou logo officiel n'est inclus."
   },
   "scouting": {
+    "tab9Scouts": "Recruteurs",
+    "tab9Players": "Joueurs",
+    "n9Shortlist": "Liste restreinte",
+    "n9InPerson": "En personne",
+    "n9Verdicts": "Avis",
     "known": "connu à {n} %",
     "empty": "Aucun avis pour l'instant. Envoyez le chef recruteur en mission, ou placez un joueur dans votre liste de suivi et les recruteurs ouvriront un dossier.",
     "seeAll": "Les {n} avis",

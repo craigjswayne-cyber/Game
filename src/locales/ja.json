@@ -3982,6 +3982,10 @@
   "facStandBusy": "業者は{stadium}の新スタンドに入っている。工事は一度にひとつだ。"
  },
  "report": {
+  "n9How": "アカデミーチームの仕組み",
+  "n9Place": "リーグ順位",
+  "n9Strength": "チーム力",
+  "n9Scholars": "アカデミー生",
   "trWhereWeStand": "現在地",
   "trBestXV": "ベストXV",
   "trVerdict": "アシスタントの見立て",
@@ -4791,6 +4795,11 @@
   "bridgeProducts": "ストアが価格を返した商品：{asked}件中{live}件"
  },
  "scouting": {
+  "tab9Scouts": "スカウト",
+  "tab9Players": "選手",
+  "n9Shortlist": "候補リスト",
+  "n9InPerson": "直接視察",
+  "n9Verdicts": "評価",
   "known": "把握度{n}%",
   "empty": "まだ評価はありません。チーフスカウトを遠征に出すか、選手をショートリストに入れれば、スカウトが調査を始めます。",
   "seeAll": "評価をすべて見る（{n}件）",

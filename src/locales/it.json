@@ -4184,6 +4184,10 @@
   "facStandBusy": "I muratori sono sulla nuova tribuna di {stadium}. Un progetto alla volta."
  },
  "report": {
+  "n9How": "Come funziona la squadra giovanile",
+  "n9Place": "Posizione",
+  "n9Strength": "Livello",
+  "n9Scholars": "Allievi",
   "trWhereWeStand": "A che punto siamo",
   "trBestXV": "Miglior XV",
   "trVerdict": "Il verdetto del vice",
@@ -5059,6 +5063,11 @@
   "unofficialBody_f": "PHASE: Rugby Manager non è affiliato, approvato o autorizzato da alcuna giocatrice, club, lega o federazione. I nomi dei club sono reali; competizioni, stadi e sponsor sono rinominati o inventati. I nomi delle giocatrici sono reali, usati per identificare persone in un database sportivo e per nient'altro. Non è incluso alcuno stemma, maglia o logo ufficiale."
  },
  "scouting": {
+  "tab9Scouts": "Osservatori",
+  "tab9Players": "Giocatori",
+  "n9Shortlist": "Lista ristretta",
+  "n9InPerson": "Di persona",
+  "n9Verdicts": "Giudizi",
   "known": "noto al {n}%",
   "empty": "Ancora nessun giudizio. Manda il capo degli osservatori in missione, oppure metti un giocatore nella tua lista e gli osservatori apriranno una scheda.",
   "seeAll": "Tutti i {n} giudizi",

@@ -4136,6 +4136,10 @@
   "facStandBusy": "The builders are on the new stand at {stadium}. One project at a time."
  },
  "report": {
+  "n9How": "How the academy side works",
+  "n9Place": "League place",
+  "n9Strength": "Strength",
+  "n9Scholars": "Scholars",
   "trWhereWeStand": "Where we stand",
   "trBestXV": "Best XV",
   "trVerdict": "The assistant's verdict",
@@ -4965,6 +4969,11 @@
   "bridgeProducts": "Products priced by the store: {live} of {asked}"
  },
  "scouting": {
+  "tab9Scouts": "Scouts",
+  "tab9Players": "Players",
+  "n9Shortlist": "Shortlist",
+  "n9InPerson": "In person",
+  "n9Verdicts": "Verdicts",
   "known": "{n}% known",
   "empty": "No verdicts yet. Send the chief scout out on a brief, or shortlist a player and the scouts will start a file.",
   "seeAll": "All {n} verdicts",

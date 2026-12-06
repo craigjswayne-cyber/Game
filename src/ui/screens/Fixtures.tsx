@@ -3,6 +3,9 @@ import { useStore } from '../../store'
 import { teamShort } from '../../game/matchEngine'
 import { MIDWEEK_OFF, fixtureDate, fxDate, tieWinner, weekDate, type Fixture, type MatchEvent } from '../../game/model'
 import { ClubLink, CrestT, SectionTitle } from '../components'
+import '../styles/s9-common.css'
+import '../styles/s9-tables.css'
+import '../styles/s9-fixtures.css'
 import { Disc } from '../Disc'
 import LeagueTable from '../LeagueTable'
 import { stageShort } from './Home'
@@ -61,11 +64,11 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
   // one filter, shown on both pages, because the alternative is a table page
   // that tells you to go to the other page to change which table you are on
   const chips = (
-    <div style={{ display: 'flex', gap: '8px 6px', padding: '0 14px 6px', flexWrap: 'wrap', alignItems: 'center' }}>
-      <button className="preset-chip" style={comp === 'ALL' ? undefined : { background: 'var(--surface-2)', color: 'var(--text-secondary)' }}
+    <div className="fx9-chips" role="radiogroup" aria-label={t('fixtures.colComp')}>
+      <button className={`fx9-chip${comp === 'ALL' ? ' on' : ''}`} role="radio" aria-checked={comp === 'ALL'}
         onClick={() => setComp('ALL')}>{t(page !== 'fixtures' ? 'fixtures.myLeague' : 'fixtures.allComps')}</button>
       {comps.map(cid => (
-        <button key={cid} className="preset-chip" style={comp === cid ? undefined : { background: 'var(--surface-2)', color: 'var(--text-secondary)' }}
+        <button key={cid} className={`fx9-chip${comp === cid ? ' on' : ''}`} role="radio" aria-checked={comp === cid}
           onClick={() => setComp(cid)}>{compLabel(game.comps[cid]?.short) ?? (cid === 'fr' ? t('common.friendly') : cid)}</button>
       ))}
       {/* Played and To Come are gone at the user's request. The list is in date
@@ -77,7 +80,7 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
 
   return (
     <>
-      <div className="tab-bar">
+      <div className="tab-bar seg9">
         <button className={page === 'fixtures' ? 'active' : ''} onClick={() => setPage('fixtures')}>{t('fixtures.tabFixtures')}</button>
         <button className={page === 'table' ? 'active' : ''} onClick={() => setPage('table')}>{t('fixtures.tabTable')}</button>
         {/* THE SEASON'S STATS (1.9.13, owner: "in its own section maybe in a
@@ -106,7 +109,7 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
           </SectionTitle>
           {chips}
           {tableComp && tableId
-            ? <LeagueTable compId={tableId} />
+            ? <div className="t9-panel fx9-table"><LeagueTable compId={tableId} /></div>
             : <div className="card"><div className="muted" style={{ padding: 12 }}>
                 {t('fixtures.knockoutNoTable')}
               </div></div>}
@@ -134,7 +137,7 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
       )}
       <SectionTitle sub={t('fixtures.playedOf', { played: mine.filter(f => f.played).length, total: mine.length })}>{t('fixtures.seasonFixtures')}</SectionTitle>
       {chips}
-      <div className="tblwrap"><table className="dtable">
+      <div className="tblwrap fx9-list"><table className="dtable">
         <thead><tr><th>{t('fixtures.colDate')}</th><th>{t('fixtures.colOpponent')}</th><th>{t('fixtures.colComp')}</th><th>{t('fixtures.colResult')}</th></tr></thead>
         <tbody>
           {fx.map(f => {

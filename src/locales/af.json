@@ -4141,6 +4141,10 @@
   "facStandBusy": "Die bouers is op die nuwe pawiljoen by {stadium}. Een projek op 'n slag."
  },
  "report": {
+  "n9How": "Hoe die akademiespan werk",
+  "n9Place": "Ligaplek",
+  "n9Strength": "Sterkte",
+  "n9Scholars": "Akademiespelers",
   "trWhereWeStand": "Waar ons staan",
   "trBestXV": "Beste XV",
   "trVerdict": "Die assistent se oordeel",
@@ -4972,6 +4976,11 @@
   "bridgeProducts": "Produkte waarvoor die winkel 'n prys gegee het: {live} van {asked}"
  },
  "scouting": {
+  "tab9Scouts": "Verkenners",
+  "tab9Players": "Spelers",
+  "n9Shortlist": "Kortlys",
+  "n9InPerson": "Persoonlik",
+  "n9Verdicts": "Uitsprake",
   "known": "{n}% bekend",
   "empty": "Nog geen uitsprake nie. Stuur die hooftalentsoeker op 'n opdrag, of sit 'n speler op jou kortlys en die talentsoekers begin 'n lêer.",
   "seeAll": "Al {n} uitsprake",

@@ -4172,6 +4172,10 @@
   "facStandBusy": "Los obreros están con la grada nueva de {stadium}. Un proyecto cada vez."
  },
  "report": {
+  "n9How": "Cómo funciona el equipo de cantera",
+  "n9Place": "Posición",
+  "n9Strength": "Nivel",
+  "n9Scholars": "Canteranos",
   "trWhereWeStand": "Dónde estamos",
   "trBestXV": "Mejor XV",
   "trVerdict": "El veredicto del ayudante",
@@ -5038,6 +5042,11 @@
   "unofficialBody_f": "PHASE: Rugby Manager no está afiliado, avalado ni licenciado por ninguna jugadora, club, liga u organismo. Los nombres de los clubes son reales; las competiciones, los estadios y los patrocinadores están renombrados o inventados. Los nombres de las jugadoras son reales, usados para identificar a personas en una base de datos deportiva y para nada más. No se incluye ningún escudo, camiseta ni logotipo oficial."
  },
  "scouting": {
+  "tab9Scouts": "Ojeadores",
+  "tab9Players": "Jugadores",
+  "n9Shortlist": "Lista corta",
+  "n9InPerson": "En persona",
+  "n9Verdicts": "Veredictos",
   "known": "{n} % conocido",
   "empty": "Todavía no hay veredictos. Manda al jefe de ojeadores de viaje, o añade un jugador a tu lista de seguimiento y los ojeadores le abrirán un expediente.",
   "seeAll": "Los {n} veredictos",

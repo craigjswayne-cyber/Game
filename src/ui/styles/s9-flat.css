@@ -106,3 +106,11 @@ details[open] > summary.more9::after { transform: rotate(90deg); }
 .p9 details > .tblwrap { margin-bottom: 8px; }
 /* a position is a word in the secondary ink, not a chip */
 .s9f .pos-badge, .s9f .pos-badge.back { background: none; border: 0; padding: 0; min-width: 0; color: var(--text-secondary); }
+/* a rating is a figure, not a box; elite keeps its gold */
+.s9f .ovr { outline: 0; min-width: 1.8em; font-family: var(--cond); font-size: 0.9375rem; }
+/* form is a figure in its colour role, not a filled chip */
+.s9f .form-pill { background: none !important; color: var(--text-primary) !important; padding: 0; min-width: 0; font-size: 0.9375rem; }
+.s9f .form-pill[style*="background: var(--text-positive)"] { color: var(--text-positive) !important; }
+.s9f .form-pill.mid { color: var(--text-secondary) !important; }
+.s9f .form-pill[style*="background: var(--text-negative)"] { color: var(--text-negative) !important; }
+.s9f .dtable th { background: transparent; }
