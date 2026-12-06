@@ -53,12 +53,9 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
         <button className={ctab === 'squad' ? 'active' : ''} onClick={() => setCtab('squad')}>{t('club.tabSquad')}</button>
         <button className={ctab === 'story' ? 'active' : ''} onClick={() => setCtab('story')}>{t('club.tabHistory')}</button>
       </div>
-      {ctab === 'club' && <div className="card" style={{ position: 'relative', overflow: 'hidden', paddingTop: 18 }}>
-        {/* the kit as a marker along the top: two flat colours, no gradient */}
-        <div aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 6, display: 'flex' }}>
-          <span style={{ flex: '65 1 0', background: club.colors[0] }} />
-          <span style={{ flex: '35 1 0', background: club.colors[1] }} />
-        </div>
+      {ctab === 'club' && <div className="card" style={{ position: 'relative', overflow: 'hidden' }}>
+        {/* the kit strip along the top went in 2.0 stage 4: the crest and the
+            shirt beside the name already carry the club's colours */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <Crest club={club} size={40} mr={10} />
           <h3 style={{ fontSize: '1.25rem', flex: 1 }}>{club.name}</h3>

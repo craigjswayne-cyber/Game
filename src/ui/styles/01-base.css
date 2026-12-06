@@ -383,4 +383,4 @@ h3 {
 /* A slider's reach is its own box, so the box is 44px tall. Inside a
    .slider-row the extra sits over the label and the readout, neither of
    which is a control, so the row keeps its height. */
-input[type=range] { height: 44px; }
+input[type=range] { height: 44px; background: transparent; accent-color: var(--primary); }

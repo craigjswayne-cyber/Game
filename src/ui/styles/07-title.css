@@ -508,14 +508,9 @@
   background: var(--glass);
   border-color: var(--glass-line);
 }
-/* the kit's two colours as a marker along the top: two halves, each its own
-   flat colour (kit colours only as team markers, never as a wash) */
-.club-tile::before, .club-tile::after {
-  content: '';
-  position: absolute; top: 0; height: 3.5px;
-}
-.club-tile::before { left: 0; right: 50%; background: var(--c1, var(--surface-3)); }
-.club-tile::after { left: 50%; right: 0; background: var(--c2, var(--border-strong)); }
+/* The kit strip along the top of each tile went in 2.0 stage 4: the crest
+   is the club's marker, in its own colours, and a second marker beside it
+   was decoration (the bible: every object earns its place). */
 .club-tile b {
   font-size: 0.75rem;
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
