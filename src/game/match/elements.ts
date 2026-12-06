@@ -34,9 +34,10 @@
  * tick (territory, injuries, energy, the stoppage).
  */
 import type { Fixture, GameState, Weather } from '../model'
-import { SEASON_WEEKS, groundLevel, seasonStart } from '../model'
+import { groundLevel, seasonStart } from '../model'
 import { mulberry32 } from '../rng'
-import { venueOf, climateOf } from '../geo'
+import { climateOf } from '../geo'
+import { groundYear } from '../conditions'
 
 export interface Sky {
   /** 0 dry .. 1 a downpour (snow when `snow`) */
@@ -108,13 +109,8 @@ export function floodsOf(capacity: number): number {
  */
 export function planDay(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'homeId' | 'venue' | 'midweek' | 'compId' | 'postponedFrom'>,
   weather: Weather, opts: { capacity: number; surface: 'grass' | 'hybrid' | 'artificial'; pitchLevel: number }): DayPlan {
-  const home = state.clubs[fx.homeId]
-  const v = fx.venue ? venueOf(fx.venue.city, undefined) : venueOf(home?.city, home?.country ?? fx.homeId)
-  const lat = v?.lat ?? 50
+  const { v, lat, winter } = groundYear(state, fx)
   const climate = v ? climateOf(v) : 'temperate'
-  const phase = (fx.week - 1) / Math.max(1, SEASON_WEEKS - 1)
-  const north = 0.5 - 0.5 * Math.cos(phase * 2 * Math.PI)
-  const winter = lat >= 0 ? north : 1 - north
 
   // ---- THE CLOCK ----
   const r0 = hashOf(state, fx, 0x6A09E667)

@@ -13,7 +13,7 @@ import { DEFAULT_LINEOUT, DEFAULT_SCRUM, playbookOf } from '../playbook'
 import { calledIds, callsOf } from '../moves'
 import { adaptMap, tallyCalls } from '../armsrace'
 import { rematchOf, withRematch, type Rematch } from '../rematch'
-import { ART_HOME, clubSurface, goalPenaltyOf, hotDay, matchConditions, surfaceOf, type Surface } from '../conditions'
+import { ART_HOME, clubSurface, goalPenaltyOf, hotDay, matchConditions, pitchLevelOf, surfaceOf, type Surface } from '../conditions'
 import { teamShort } from './selection'
 import { frontRowCover, homeCrowdLean, refFor } from './referee'
 import { dealTheDay } from './day'
@@ -46,7 +46,7 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   const hostC = state.clubs[fx.homeId]
   const sky = planDay(state, fx, weather, {
     capacity: fx.venue?.capacity ?? hostC?.capacity ?? 20000, surface,
-    pitchLevel: hostC?.facilities?.pitch ?? 3,
+    pitchLevel: pitchLevelOf(hostC),
   })
   let goalPenalty = 0
   const ref = refFor(fx.id)

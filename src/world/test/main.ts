@@ -118,7 +118,10 @@ const PITCHES: Record<string, PitchState> = {
   artificial: { quality: 4, surface: 'artificial', wear: 0, mud: 0 },
 }
 const PITCH_PREVIEW = PITCHES[q.get('pitch') ?? '']
-const pitchDay = pitchState(g, { ...fx, week: Number(q.get('week')) || fx.week }, (q.get('weather') as typeof live.weather) || startWeather)
+// ?intl=NZL-ENG previews a Test: a national stadium's pitch, not the club's
+const INTL_PREVIEW = /^[A-Z]{3}-[A-Z]{3}$/i.test(q.get('intl') ?? '')
+const pitchDay = pitchState(g, { ...fx, week: Number(q.get('week')) || fx.week }, (q.get('weather') as typeof live.weather) || startWeather,
+  { international: INTL_PREVIEW })
 // on the timeline the mud is its own layer that follows the rain, so the pitch starts clean of it
 const pitch = PITCH_PREVIEW ?? (TIMELINE ? { ...pitchDay, mud: 0 } : pitchDay)
 const kits = matchKits(homeClub.colors, awayClub.colors)
@@ -236,7 +239,7 @@ for (const [dot, club] of [[hDot, homeClub], [aDot, awayClub]] as const) {
 // THE GROUND FROM THE GAME (fromgame.ts), the same function the Infrastructure screen uses;
 // ?cap= tries another size, ?fac=0..5 sets every facility, ?build=gym puts the builders on one
 const GROUND = groundFor(g, fx.homeId, {
-  fixture: fx, pitch, international: /^[A-Z]{3}-[A-Z]{3}$/i.test(q.get('intl') ?? ''),
+  fixture: fx, pitch, international: INTL_PREVIEW,
   // the real attendance where the engine has one, against the ground's capacity
   fill: Math.min(1, Math.max(0.25, (fx.att ?? homeClub.capacity * 0.7) / Math.max(1, homeClub.capacity))),
 })
