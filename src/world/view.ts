@@ -141,7 +141,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   const clouds = new THREE.Mesh(new THREE.PlaneGeometry(420, 420),
     new THREE.MeshBasicMaterial({ map: cloudTexture(), transparent: true, opacity: 0.22, depthWrite: false }))
   clouds.rotation.x = -Math.PI / 2; clouds.position.y = 0.05
-  ;(clouds.material as THREE.MeshBasicMaterial).map!.repeat.set(2, 2)
+  ;(clouds.material).map!.repeat.set(2, 2)
   world.add(clouds)
 
   // THE MUD: one see-through layer over the pitch, faded in as the rain works it up
@@ -270,7 +270,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     last = now
     if (times.length > 1200) times.splice(0, times.length - 1200)
     const t = now / 1000
-    const map = (clouds.material as THREE.MeshBasicMaterial).map!
+    const map = (clouds.material).map!
     if (motion) {
       map.offset.set(t * 0.004 * wind, t * 0.0025 * wind)
       for (const f of g.flags) f.rotation.y = Math.sin(t * 2.1 * wind) * 0.25 * wind
@@ -331,7 +331,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
       ballShadow.visible = !carried
       ballShadow.position.set(bv.x, 0.06, bv.z)
       ballShadow.scale.setScalar(1 / (1 + air * 0.08))
-      ;(ballShadow.material as THREE.MeshBasicMaterial).opacity = 1 / (1 + air * 0.12)
+      ;(ballShadow.material).opacity = 1 / (1 + air * 0.12)
       W(frame.ref.x, frame.ref.y, rv)
       ref.group.position.set(rv.x, 0, rv.z)
       // a scripted scene shrinks the discs going into the tunnel or coming out of it

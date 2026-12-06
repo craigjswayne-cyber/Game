@@ -34,7 +34,7 @@ export function bake(root: THREE.Object3D): void {
     const key = `${paint ? 'paint' : m.uuid}|${mesh.castShadow ? 1 : 0}|${win ? 1 : 0}`
     let g = groups.get(key)
     if (!g) { g = { mat: paint ? paintMat! : m, shadow: mesh.castShadow, window: win, geos: [], meshes: [] }; groups.set(key, g) }
-    let geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()
+    const geo = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone()
     for (const name of Object.keys(geo.attributes)) if (name !== 'position' && name !== 'normal' && name !== 'color') geo.deleteAttribute(name)
     if (!(m as THREE.MeshLambertMaterial).vertexColors && geo.attributes.color) geo.deleteAttribute('color')
     if (!geo.attributes.normal) geo.computeVertexNormals()

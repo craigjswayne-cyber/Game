@@ -61,7 +61,7 @@ const q = new URLSearchParams(location.search)
 const CLUB = q.get('club') ?? 'leicester'
 let LOOK = (q.get('look') ?? '') as LightLook
 const LITE = q.get('lite') === '1'
-let speed = Number(q.get('speed') ?? 1) || 1
+const speed = Number(q.get('speed') ?? 1) || 1
 
 // ---- the match: the 1.9.20 engine, seeded, untouched ----
 // with no params the test opens on a winter evening that has it all: low sun,
@@ -225,13 +225,13 @@ for (const [dot, club] of [[hDot, homeClub], [aDot, awayClub]] as const) {
 
 // the engine's own possession figure for the match (1.9.20 matchStats)
 {
-  const st = matchStats(ctx as never) as unknown as { possession: [number, number] }
+  const st = matchStats(ctx) as unknown as { possession: [number, number] }
   const [hp, ap] = st.possession.map(v => Math.round((v <= 1 ? v * 100 : v)))
   $('.sb-poss .h').textContent = `${hp}%`; $('.sb-poss .a').textContent = `${ap}%`
-  ;($('.sb-poss b') as HTMLElement).style.width = `${hp}%`
+  $('.sb-poss b').style.width = `${hp}%`
   // the possession bar in the two sides' own colours
-  ;($('.sb-poss b') as HTMLElement).style.background = statColours(kits).home
-  ;($('.sb-poss i') as HTMLElement).style.background = statColours(kits).away
+  $('.sb-poss b').style.background = statColours(kits).home
+  $('.sb-poss i').style.background = statColours(kits).away
 }
 // THE GROUND FROM THE GAME (fromgame.ts), the same function the Infrastructure screen uses;
 // ?cap= tries another size, ?fac=0..5 sets every facility, ?build=gym puts the builders on one
@@ -379,7 +379,7 @@ function feedTo(el: HTMLElement, rows: { k: number; html: string }[]) {
 }
 const lineRow = (e: MatchEvent, k: number, cls: string) =>
   ({ k, html: `<div data-k="${k}" class="${cls}${['TRY', 'PEN', 'CON', 'DG', 'YC', 'RC'].includes(e.type) ? ' key' : ''}${e.type === 'YC' ? ' yc' : e.type === 'RC' ? ' rc' : ''}${teamTint(e)}" style="${teamVar(e)}"><span class="min">${e.min}'</span><span>${e.type === 'YC' || e.type === 'RC' ? `<i class="card-chip" aria-hidden="true"></i><b class="card-word">${e.type === 'YC' ? 'Yellow card' : 'Red card'}</b> ` : ''}${e.text}</span></div>` })
-let walk: Walkout | undefined           // the walk-out, full time and the bench (walkout.ts)
+let walk: Walkout | undefined = undefined   // set once the clips are ready below; the walk-out, full time and the bench (walkout.ts)
 const feed = $('.feed')
 function showLines(upTo: number) {
   if (upTo <= shownTo) return
@@ -604,7 +604,7 @@ function tick(now: number) {
       if (mode === 'clip') view.setFrame(toFrame(clips[Math.min(ci, clips.length - 1)].spec, t))
     }
   }
-  const hud = root.querySelector('.hud') as HTMLElement | null
+  const hud = root.querySelector<HTMLElement>('.hud')
   if (hud && Math.floor(now / 500) !== Math.floor((now - 16) / 500)) {
     const ft = (window as unknown as { __ft?: number[] }).__ft ?? []
     ft.push(...view.takeFrameTimes()); (window as unknown as { __ft?: number[] }).__ft = ft.slice(-240)
@@ -625,7 +625,7 @@ requestAnimationFrame(tick)
   root.querySelector('.match')!.appendChild(chip)
   const gpu = (() => {
     try {
-      const gl = view.canvas.getContext('webgl2') as WebGL2RenderingContext | null
+      const gl = view.canvas.getContext('webgl2')
       const ext = gl?.getExtension('WEBGL_debug_renderer_info')
       return ext && gl ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : 'graphics unknown'
     } catch { return 'graphics unknown' }
