@@ -975,7 +975,7 @@ export function buildGround(spec: GroundSpec): Ground {
   root.add(apron)
   // THE MOWING STRIPES carry on past the lines into the run-off, in step with the pitch's
   // ten-metre bands, as a groundsman mows it: the whole surround cut in one go
-  ;(apron.material as THREE.MeshLambertMaterial).map = stripes()
+  ;(apron.material).map = stripes()
   worldStripes(apron, halfL)
   P = { mat, leaf, roofOf, glass: GLASS, lamp: LAMP, snow: SNOW, grass: apron.material }
 
