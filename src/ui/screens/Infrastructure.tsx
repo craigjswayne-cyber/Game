@@ -5,7 +5,7 @@ import {
   type Club, type FacilityId, weeksBetween100 } from '../../game/model'
 import { expansionPlan, requestExpansion, requestFacility } from '../../game/season'
 import { SectionTitle } from '../components'
-import { ESTATE_SKU, hasEntitlement, tillOpen } from '../../game/monetise'
+import { ESTATE_SKU, GROUND_SKU, creditCount, hasEntitlement, tillOpen } from '../../game/monetise'
 import { estateBuiltHere } from '../../game/grants'
 import { setEstateStyle } from '../../game/estatestyle'
 import { ord as ordUI, t, localeTag } from '../../game/i18n'
@@ -102,13 +102,15 @@ export default function Infrastructure() {
           would be a second implementation of that, free to drift from the first
           the way the two heal doors nearly did. One till, one door, and this is
           a sign pointing at it. */}
-      {tillOpen() && !estateBuiltHere(game) && (
+      {/* OFF THE SHELF (owner, 6 Dec 2026): the sign now shows only to an old buyer
+          with a build still to use, the free first ground or a banked credit */}
+      {tillOpen() && !estateBuiltHere(game) && ((hasEntitlement(ESTATE_SKU) && (game.estateClubs ?? []).length === 0) || creditCount(GROUND_SKU) > 0) && (
         <button className="card" onClick={() => go('supporter')}
           style={{ ...acc('var(--gold)'), padding: '10px 12px', width: 'calc(100% - 24px)', boxSizing: 'border-box', textAlign: 'left', display: 'block' }}>
           <div className="fact-label">{t('store.estate')}</div>
           <div className="meta" style={{ marginTop: 2 }}>{t('store.estateLine')}</div>
           <div className="meta" style={{ marginTop: 6, color: 'var(--gold)', fontWeight: 700 }}>
-            {t(hasEntitlement(ESTATE_SKU) ? 'store.estateBuild' : 'store.title')}
+            {t('store.estateBuild')}
           </div>
         </button>
       )}
@@ -175,7 +177,7 @@ export default function Infrastructure() {
           map was; a bought facility rises in it. Without WebGL the 1.9.20
           map is shown exactly as it was. */}
       <GroundView game={game} onPick={pick} fallback={<CampusMap game={game} onPick={pick} />}
-        onStyle={st => { if (setEstateStyle(game, st)) touch() }} />
+        onStyle={st => { if (setEstateStyle(game, st)) touch() }} onStore={() => go('supporter')} />
       <SectionTitle sub={t('world.infFacilitiesSub')}>{t('world.infFacilities')}</SectionTitle>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 6 }}>
         {ids.map(fid => {

@@ -264,6 +264,12 @@ the kind of mistake that cannot be undone:
   a second ground had to be its own consumable product. `phase.estate` still
   covers the first ground and is still non-consumable; the two work as a pair.
 
+**2.0: `phase.estate` and `phase.ground` are off the shelf** (owner, 6 Dec 2026).
+The Estate's ground styles are part of Pro Manager now and the game no longer
+offers either product (`SELLABLE_SKUS`). Do not delete them: old buyers restore
+`phase.estate`, and a stray `phase.ground` receipt is still banked and builds.
+Whether to remove them from sale in App Store Connect is the owner's call.
+
 `scripts/moneyprobe.ts` holds the same split against `PhaseBilling.swift` and
 `Products.storekit`, so the code cannot drift from this table - but nothing can
 check what you typed into App Store Connect.

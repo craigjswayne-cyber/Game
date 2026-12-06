@@ -200,6 +200,9 @@ export default function Supporter() {
   const natOptions = game ? pickableNations(game) : NAT_TIERS
   const [natPick, setNatPick] = useState<string>(natOptions[0][0])
   const [pendingInj, setPendingInj] = useState<InjectTier[]>([])
+  // a ground credit banked before The Estate came off the shelf (6 Dec 2026),
+  // or a receipt for one still waiting at the store: it still builds
+  const [groundHeld, setGroundHeld] = useState(() => creditCount(GROUND_SKU) > 0)
   const say = (sku: string, text: string | null) => setMsgs(m => ({ ...m, [sku]: text }))
 
   // a heal paid for and not yet applied is surfaced here until it lands.
@@ -211,6 +214,7 @@ export default function Supporter() {
   useEffect(() => {
     void heldConsumables().then(skus => {
       setHealPending(skus.includes(HEAL_SKU))
+      setGroundHeld(skus.includes(GROUND_SKU))
       setPendingInj((Object.keys(INJECT_TIERS) as InjectTier[]).filter(tier => skus.includes(INJECT_SKUS[tier])))
     })
   }, [])
@@ -305,34 +309,23 @@ export default function Supporter() {
     } else say(SUPPORT_SKU, endingText(out))
   })
 
-  /* THE ESTATE AT A SECOND GROUND. Play sells a non-consumable exactly once,
-     so the repeat is its own consumable product - bought, spent, and the
-     buildings go up straight away at the club being managed today. Nothing is
-     cached in rm-ent: the receipt is the ground, and estateClubs remembers it. */
-  const buyGround = () => runFor(GROUND_SKU, async () => {
+  /* THE ESTATE AT A SECOND GROUND, FROM A BANKED CREDIT. The repeat (GROUND_SKU)
+     is no longer sold (owner, 6 Dec 2026: the Estate is off the shelf and its
+     ground styles are part of Pro Manager). A credit already banked, or a
+     receipt still waiting at the store, is honoured exactly as sold: it builds
+     the estate at the club being managed today. Nothing new is bought here.
+
+     ONE PAYMENT, ONE GROUND (12 Sep 2026): claimHeld banks any open receipt
+     first and the build spends exactly one credit, so a receipt can never
+     build twice. An unbuilt credit stays banked for the next club. */
+  const buildFromCredit = () => runFor(GROUND_SKU, async () => {
     if (!inCareer) { say(ESTATE_SKU, t('store.needCareer')); return }
     const owed = await claimHeld(GROUND_SKU)
     if (owed === 'stuck') { say(ESTATE_SKU, t('till.owedHeld')); return }
-    const out = owed === 'credit' ? 'owned' as const : await buyConsumable(GROUND_SKU)
-    if (out === 'owned') {
-      // ONE PAYMENT, ONE GROUND. This built the estate straight off the sale
-      // and then called creditTake, which did nothing at all: a closed sale
-      // leaves a RECEIPT and creditTake spends a CREDIT, and the credit only
-      // comes into existence when bankReceipts spends the receipt at the
-      // store. So the estate went up, the receipt stayed open, the next boot
-      // sweep banked it, and that banked credit built a SECOND estate at the
-      // next club the manager took. One £9.99 product, two grounds. Found by
-      // an external review of the purchase path, 12 Sep 2026.
-      //
-      // The heal and the injections never had this: both go through
-      // applyHealNow/landInjection, which bank first and check the credit is
-      // really there. This row now does the same thing in the same order.
-      if (owed !== 'credit') await bankReceipts(GROUND_SKU)
-      if (creditCount(GROUND_SKU) < 1) { say(ESTATE_SKU, t('till.owedHeld')); return }
-      // unbuilt stays banked for the next club
-      const spent = await spendCredit(GROUND_SKU, buildEstate)
-      say(ESTATE_SKU, spent === 'done' ? t('store.estateDone') : spent === 'refused' ? t('store.estateRefused') : spent === 'none' ? t('store.creditGone') : t('store.creditNotSpent'))
-    } else say(ESTATE_SKU, endingText(out))
+    if (owed !== 'credit') { setGroundHeld(false); say(ESTATE_SKU, t('store.creditGone')); return }
+    const spent = await spendCredit(GROUND_SKU, buildEstate)
+    setGroundHeld(creditCount(GROUND_SKU) > 0)
+    say(ESTATE_SKU, spent === 'done' ? t('store.estateDone') : spent === 'refused' ? t('store.estateRefused') : spent === 'none' ? t('store.creditGone') : t('store.creditNotSpent'))
   })
 
   /* EVERY PURCHASE PATH RELEASES ITS OWN ROW, WHATEVER HAPPENS.
@@ -480,28 +473,28 @@ export default function Supporter() {
         )}
       </Row>)
 
-  /* ONE ESTATE PER GROUND (v1.1.14). The row used to read one save-wide flag,
-     so the first build anywhere greyed the product out for the rest of the
-     career - the owner resigned, took a job at a club with poor facilities and
-     had no way to use or re-buy the thing he had paid for.
-     Three states now:
-       nothing owned            buy the Estate
-       owned, no ground built   build it here, free - this IS that purchase
-       owned, a ground built    buy the repeat (GROUND_SKU) for this ground
-     and if the estate already stands at THIS club, the row is done and sinks
-     to the foot of the shelf like every other finished product. */
+  /* THE ESTATE, OFF THE SHELF (owner, 6 Dec 2026). Its ground styles are part of
+     Pro Manager now, and nobody new can buy it: the row is gone for anyone who
+     never did. An old buyer still sees it, honoured exactly as sold:
+       owned, no ground built     build it here, free - this IS that purchase
+       a ground credit banked     build it here with the credit
+       anything else              owned, and done
+     A ground already built stays built (estateClubs), and going back to it is
+     free as ever. An owner who has moved on with no credit banked cannot buy
+     the repeat any more: the plan (estate-options.md) stops it, credits kept. */
   const builtHere = inCareer && !!game && estateBuiltHere(game)
   const groundsBuilt = (game?.estateClubs ?? []).length
   const canBuildFree = ownsEstate && inCareer && !!game && !builtHere && groundsBuilt === 0
-  const needsRepeat = ownsEstate && inCareer && !!game && !builtHere && groundsBuilt > 0
-  row('estate', ownsEstate && !canBuildFree && !needsRepeat,
+  const movedOn = inCareer && !!game && !builtHere && groundsBuilt > 0
+  const canUseCredit = groundHeld && inCareer && !!game && !builtHere && !canBuildFree
+  if (ownsEstate || canUseCredit) row('estate', !canBuildFree && !canUseCredit,
       <Row icon="build" title={t('store.estate')} line={t('store.estateLine')} msg={msgs[ESTATE_SKU]}
-        right={!ownsEstate
-          ? <BuyBtn sku={ESTATE_SKU} busy={isBusy(ESTATE_SKU)} onBuy={() => void buyNC(ESTATE_SKU)} />
-          : needsRepeat
-            ? <BuyBtn sku={GROUND_SKU} busy={isBusy(GROUND_SKU)} onBuy={() => void buyGround()} />
-            : canBuildFree ? undefined : <OwnedChip />}>
-        {needsRepeat && <div className="meta muted">{t('store.estateAgain')}</div>}
+        right={canBuildFree || canUseCredit ? undefined : <OwnedChip />}>
+        {movedOn && ownsEstate && <div className="meta muted">{t('store.estateAgain')}</div>}
+        {ownsEstate && <div className="meta muted">{t('store.estateStyles')}</div>}
+        {canUseCredit && (
+          <button className="btn gold block" disabled={isBusy(GROUND_SKU)} onClick={() => void buildFromCredit()}>{t('store.estateCredit')}</button>
+        )}
         {canBuildFree && (
           estateArm ? (
             <div className="btn-row">

@@ -24,6 +24,12 @@ import { capPosition } from '../src/game/cap'
 import { FACILITY_INFO, MAX_FACILITY, mgrReputation, type FacilityId, type GameState } from '../src/game/model'
 import { OBJECTIVE_DEFS } from '../src/game/objectives'
 import { ok, failures } from './lib/probe'
+import {
+  CONSUMABLE_SKUS, ESTATE_SKU, GROUND_SKU, NC_SKUS, PRO_INTRO_SKU, SELLABLE_SKUS, SUPPORTER_SKU,
+  claimHeld, creditAdd, creditCount, creditTake, grant, hasEntitlement,
+} from '../src/game/monetise'
+import { canChooseStyle, canKeepStyle, estateStyleOf, setEstateStyle, stylesOwned } from '../src/game/estatestyle'
+import { groundFor } from '../src/world/fromgame'
 
 
 console.log('--- 1. a fresh career has bought nothing\n')
@@ -350,6 +356,93 @@ console.log('\n--- 10. the International Stage APPOINTS, once per career, to the
     'AND the wage budget, which is the ceiling the negotiating table actually quotes')
   const rival = Object.values(g.clubs).find(c => c.id !== g.userClubId)!
   ok(Number.isFinite(userWageBudget(g, rival)), 'while every other club keeps its budget')
+}
+
+
+console.log('\n--- 11. the ground styles are part of Pro Manager, and The Estate is off the shelf (owner, 6 Dec 2026)\n')
+{
+  // a localStorage like the real one, and a till: the styles are only ever locked
+  // where Pro Manager can be bought (estatestyle.stylesOwned)
+  const mem = new Map<string, string>()
+  const G = globalThis as unknown as { localStorage?: Storage; rmBilling?: unknown }
+  const hadLS = G.localStorage
+  G.localStorage = {
+    getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => { mem.set(k, String(v)) },
+    removeItem: (k: string) => { mem.delete(k) }, clear: () => mem.clear(), key: () => null, get length() { return mem.size },
+  } as Storage
+  const fresh = () => { mem.clear(); delete G.rmBilling }
+  const till = () => { G.rmBilling = { buy: async () => 'cancelled', owned: async () => [], consume: async () => undefined } }
+
+  fresh()
+  ok(stylesOwned(), 'no till (the web build): the styles are open, because a lock nobody can lift is not an offer')
+
+  // ---- an unowned player can look but not keep ----
+  fresh(); till()
+  {
+    const g = newGame('northampton', 'Style Probe', 7120)
+    ok(!stylesOwned(), 'a till and no Pro Manager: the styles are not owned')
+    ok(canChooseStyle(g), 'but the chooser still opens, so every style can be previewed live')
+    ok(canKeepStyle('standard') && !canKeepStyle('brick') && !canKeepStyle('timber') && !canKeepStyle('concrete'),
+      'As built can be kept; brick, timber and concrete cannot')
+    ok(!setEstateStyle(g, 'brick') && g.clubs[g.userClubId].estateStyle === undefined,
+      'keeping brick without Pro Manager is refused and the save is untouched')
+    ok(setEstateStyle(g, 'standard'), 'As built is always free to keep')
+    // a style saved while Pro was owned is kept in the save, drawn only while it is owned
+    g.clubs[g.userClubId].estateStyle = 'timber'
+    ok(estateStyleOf(g, g.userClubId) === 'standard' && groundFor(g, g.userClubId).style === 'standard',
+      'a style already saved is drawn as built while Pro Manager is not owned')
+    ok(g.clubs[g.userClubId].estateStyle === 'timber', 'and the save still holds it, nothing deleted')
+    grant(SUPPORTER_SKU)
+    ok(estateStyleOf(g, g.userClubId) === 'timber' && groundFor(g, g.userClubId).style === 'timber',
+      'restore Pro Manager and the saved style is drawn again')
+  }
+
+  // ---- a Pro owner can keep (either Pro product) ----
+  for (const sku of [SUPPORTER_SKU, PRO_INTRO_SKU]) {
+    fresh(); till(); grant(sku)
+    const g = newGame('northampton', 'Style Probe', 7121)
+    ok(stylesOwned(), `${sku}: owns the styles`)
+    ok(setEstateStyle(g, 'brick') && g.clubs[g.userClubId].estateStyle === 'brick', `${sku}: keeps brick`)
+    ok(estateStyleOf(g, g.userClubId) === 'brick' && groundFor(g, g.userClubId).style === 'brick', `${sku}: and the ground is drawn in brick`)
+    ok(setEstateStyle(g, 'standard') && g.clubs[g.userClubId].estateStyle === undefined, `${sku}: back to As built clears the field`)
+  }
+
+  // ---- an old phase.estate owner can keep, for styles only ----
+  fresh(); till(); grant(ESTATE_SKU)
+  {
+    const g = newGame('northampton', 'Style Probe', 7122)
+    ok(hasEntitlement(ESTATE_SKU) && !hasEntitlement(SUPPORTER_SKU), 'an old Estate receipt restores, and is not Pro Manager')
+    ok(stylesOwned() && setEstateStyle(g, 'concrete') && estateStyleOf(g, g.userClubId) === 'concrete',
+      'but it owns the ground styles: concrete is kept and drawn')
+  }
+
+  // ---- the shelf, and old buyers honoured ----
+  ok(!SELLABLE_SKUS.includes(ESTATE_SKU) && !SELLABLE_SKUS.includes(GROUND_SKU), 'phase.estate and phase.ground are off the shelf')
+  ok((NC_SKUS as readonly string[]).includes(ESTATE_SKU) && CONSUMABLE_SKUS.includes(GROUND_SKU),
+    'but both stay in the catalogue, so a restore and a banked credit still work')
+
+  fresh(); till()
+  {
+    // an owner who built at his first club, moved on, and has one ground credit banked
+    const g = newGame('northampton', 'Style Probe', 7123)
+    const first = g.userClubId
+    grant(ESTATE_SKU)
+    ok(applyEstate(g), 'the free build at the first club, as sold')
+    g.userClubId = Object.keys(g.clubs).find(id => id !== first)!
+    ok(creditAdd(GROUND_SKU) && creditCount(GROUND_SKU) === 1, 'a phase.ground credit is banked')
+    ok(await claimHeld(GROUND_SKU) === 'credit', 'the till finds the banked credit, so nothing new is bought')
+    // the Store spends it as ui/purchase.spendCredit does: take, build, give back if refused
+    ok(creditTake(GROUND_SKU) && applyEstate(g), 'the banked credit still builds the estate at the new ground')
+    const fids = Object.keys(FACILITY_INFO) as FacilityId[]
+    ok(fids.every(f => (g.clubs[g.userClubId].facilities?.[f] ?? 0) === MAX_FACILITY) && estateBuiltHere(g),
+      'every facility at the new ground stands at its ceiling')
+    ok(creditCount(GROUND_SKU) === 0, 'and exactly one credit was spent')
+    ok(fids.every(f => (g.clubs[first].facilities?.[f] ?? 0) === MAX_FACILITY), 'the first ground stays built')
+  }
+
+  fresh()
+  if (hadLS) G.localStorage = hadLS
+  else delete G.localStorage
 }
 
 if (failures()) { console.error(`\nGRANT PROBE FAILED (${failures()})`); process.exit(1) }

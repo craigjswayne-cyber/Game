@@ -455,7 +455,10 @@ console.log('\n--- 12b. the credit bank: spends are banked, banks are drawn')
     consume: async () => {},
   }
   const h = await M.tillHealth()
-  ok(h.live === h.asked && h.asked >= 10, `every product answered (${h.live} of ${h.asked})`)
+  // eight since 6 Dec 2026: The Estate and its repeat came off the shelf (their
+  // ground styles are part of Pro Manager now), and Pro Manager itself is asked
+  // about only where adverts exist
+  ok(h.live === h.asked && h.asked >= 8, `every product answered (${h.live} of ${h.asked})`)
   ok(batched === 1 && singles === 0, `in ONE call to the store, not ${singles} single lookups (batched ${batched})`)
   // a store that offers some of them says how many, from the same one call
   g.rmBilling.detailsMany = async (skus: string[]) => { batched++; return skus.slice(0, 2).map(sku => ({ sku, price: '£1.00' })) }
@@ -1081,7 +1084,11 @@ console.log('\n--- 14. the StoreKit bridge and the native files behind it')
     `the test configuration names a British storefront, so its prices read in pounds (${kit.settings?._storefront ?? 'none'})`)
   const badPrice: string[] = []
   for (const p of kit.products as { productID: string; displayPrice: string }[]) {
-    if (!M.SELLABLE_SKUS.includes(p.productID) && p.productID !== M.PRO_INTRO_SKU) badPrice.push(`${p.productID} is in no catalogue`)
+    // off the shelf is not out of the catalogue: phase.estate and phase.ground
+    // (6 Dec 2026) are still restored and banked, so StoreKit testing keeps them
+    const known = M.SELLABLE_SKUS.includes(p.productID) || p.productID === M.PRO_INTRO_SKU ||
+      (M.NC_SKUS as readonly string[]).includes(p.productID) || M.CONSUMABLE_SKUS.includes(p.productID)
+    if (!known) badPrice.push(`${p.productID} is in no catalogue`)
     else if (!/^\d+\.\d\d$/.test(p.displayPrice ?? '')) badPrice.push(`${p.productID} priced "${p.displayPrice}"`)
   }
   ok(badPrice.length === 0,

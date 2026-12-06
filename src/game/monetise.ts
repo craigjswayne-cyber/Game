@@ -101,7 +101,9 @@ export const SUPPORT_SKU = 'phase.license'
 export const CHARTER_SKU = 'phase.uncapped'
 /** v1.1.4 (owner's overnight brief): every facility to its maximum, for a
  *  save that applies it. Charter-shaped: bought once, applied per save,
- *  stamped for good. */
+ *  stamped for good. OFF THE SHELF since 6 Dec 2026 (see SELLABLE_SKUS): an
+ *  owner keeps an unused free build, and owning it also owns the ground styles
+ *  that are otherwise part of Pro Manager (estatestyle.stylesOwned). */
 export const ESTATE_SKU = 'phase.estate'
 /** v1.1.4: the manager's name goes to the federations - an international
  *  job offer follows within weeks, in the career that makes the call. */
@@ -1142,10 +1144,16 @@ export async function pendingConsumables(): Promise<string[]> {
  *
  *  The prices themselves live in Play Console and App Store Connect, and are
  *  written down for whoever sets them in packaging/twa/README.md §4. */
+/*
+ *  THE ESTATE IS OFF THE SHELF (owner, 6 Dec 2026). Its ground styles are part of
+ *  Pro Manager now (estatestyle.ts), so phase.estate and phase.ground are no longer
+ *  sold. They stay in NC_SKUS and CONSUMABLE_SKUS, so a restore still brings an
+ *  old receipt back, a stray receipt is still banked, and a banked ground credit
+ *  can still build: existing buyers keep exactly what they paid for. */
 export const SELLABLE_SKUS: readonly string[] = [
-  SUPPORTER_SKU, SUPPORT_SKU, CHARTER_SKU, ESTATE_SKU, PINNACLE_SKU,
+  SUPPORTER_SKU, SUPPORT_SKU, CHARTER_SKU, PINNACLE_SKU,
   'phase.inject.s', 'phase.inject.m', 'phase.inject.l', 'phase.inject.xl',
-  HEAL_SKU, GROUND_SKU,
+  HEAL_SKU,
 ]
 
 /** The price to put on a button, and WHERE IT CAME FROM.

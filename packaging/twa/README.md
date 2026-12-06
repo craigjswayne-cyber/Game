@@ -163,6 +163,13 @@ first installed build showed (27 Aug).
 | `phase.heal` | Consumable | Full Fitness | $0.99 |
 | `phase.ground` | Consumable | The Estate, at the next ground | $9.99 |
 
+**2.0: `phase.estate` and `phase.ground` are off the shelf** (owner, 6 Dec 2026).
+The Estate's ground styles are part of Pro Manager now, and the game no longer
+offers either product (`SELLABLE_SKUS`). Do not delete them: old buyers restore
+`phase.estate`, and a stray `phase.ground` receipt is still banked and builds.
+Whether to deactivate them in Play Console is the owner's call; the game never
+asks to sell them either way.
+
 **`phase.ground` is new in v1.1.14 and has to be created before it will sell.**
 The Estate became one build per CLUB rather than one per save (owner: "when you
 move you have to purchase it again. if you go back to the same club though it

@@ -8,7 +8,7 @@ import type { SiteId } from '../world/facilities'
 import { groundFor } from '../world/fromgame'
 import { worldDay } from '../world/season'
 import { canDraw, liteOn, motionOn } from '../world/device'
-import { ESTATE_STYLES, canChooseStyle, estateStyleOf } from '../game/estatestyle'
+import { ESTATE_STYLES, canChooseStyle, canKeepStyle, estateStyleOf } from '../game/estatestyle'
 import './styles/groundview.css'
 
 /**
@@ -34,7 +34,7 @@ const seenKey = (g: GameState) => `rm-ground-seen:${g.seed}:${g.userClubId}`
 const readSeen = (g: GameState): Seen | null => { try { const s = localStorage.getItem(seenKey(g)); return s ? JSON.parse(s) as Seen : null } catch { return null } }
 const writeSeen = (g: GameState, s: Seen) => { try { localStorage.setItem(seenKey(g), JSON.stringify(s)) } catch { /* private mode: the reveal just plays again */ } }
 
-export default function GroundView({ game, onPick, fallback, onStyle }: {
+export default function GroundView({ game, onPick, fallback, onStyle, onStore }: {
   game: GameState
   onPick?: (fid: CampusId) => void
   /** what to show when the ground cannot be drawn: the 1.9.20 map */
@@ -42,6 +42,8 @@ export default function GroundView({ game, onPick, fallback, onStyle }: {
   /** THE ESTATE IN YOUR CLUB'S STYLE (game/estatestyle.ts): keep a chosen style. Given,
    *  and the manager can choose, the chooser shows under the picture */
   onStyle?: (style: EstateStyle) => void
+  /** the way to the Store, for a style that is part of Pro Manager and not yet owned */
+  onStore?: () => void
 }) {
   const [mode, setMode] = useState<'on' | 'off'>(() => (canDraw() ? 'on' : 'off'))
   const box = useRef<HTMLDivElement>(null)
@@ -171,9 +173,14 @@ export default function GroundView({ game, onPick, fallback, onStyle }: {
           ))}
         </div>
         <div className="gv-sheet-line">{t(`world.style${shown[0].toUpperCase()}${shown.slice(1)}Line`)}</div>
+        {/* PART OF PRO MANAGER (estatestyle.ts): anyone can look at every style in the
+            picture; As built is free, the others are kept with Pro Manager */}
+        {!canKeepStyle(shown) && <div className="gv-sheet-pro">{t('world.stylePro')}</div>}
         <div className="gv-sheet-acts">
           <button className="btn ghost" onClick={() => setPreview(null)}>{t('world.styleCancel')}</button>
-          <button className="btn gold" disabled={shown === styleNow} onClick={() => { onStyle?.(shown); setPreview(null) }}>{t('world.styleKeep')}</button>
+          {canKeepStyle(shown)
+            ? <button className="btn gold" disabled={shown === styleNow} onClick={() => { onStyle?.(shown); setPreview(null) }}>{t('world.styleKeep')}</button>
+            : <button className="btn gold" onClick={() => { setPreview(null); onStore?.() }}>{t('world.styleStore')}</button>}
         </div>
       </div>
     )}
