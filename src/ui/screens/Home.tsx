@@ -30,6 +30,7 @@ import { DeskCard, DeskTile, deskRows } from '../Desk'
 import { rowNav } from '../rowNav'
 import { acc } from '../accent'
 import { FirstSteps } from '../FirstSteps'
+import { surname } from '../../game/surname'
 
 
 /**
@@ -613,7 +614,7 @@ export default function Home() {
               {out.length === 0 && <div className="dash-line"><span className="muted">{t('home.cleanBill')}</span></div>}
               {out.slice(0, 4).map(p => (
                 <div key={p!.id} className="dash-line">
-                  <span className="dl-t" style={{ color: 'var(--text-negative)' }}>{p!.name.split(' ').slice(-1)[0]}</span>
+                  <span className="dl-t" style={{ color: 'var(--text-negative)' }}>{surname(p!.name)}</span>
                   <span className="muted">{t('common.weeksOut', { n: Math.max(1, p!.injury!.until - game.week) })}</span>
                 </div>
               ))}

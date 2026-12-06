@@ -21,6 +21,7 @@ import { rowNav, rowNavTr } from '../rowNav'
 import { DataTable, type Col, type SortState } from '../DataTable'
 import { Veil } from '../Veil'
 import { accLine } from '../accent'
+import { surname } from '../../game/surname'
 
 /** The classic search screen's views (1.8.0): which columns the table shows. */
 type SearchView = 'general' | 'contract' | 'physical' | 'setpiece' | 'handling' | 'mind'
@@ -407,7 +408,7 @@ export default function Transfers() {
             {lp && (
               <button className="btn ghost block" style={{ margin: '4px 14px 0', width: 'calc(100% - 28px)' }}
                 onClick={() => { setLoanDeal(null); go('player', lp.id) }}>
-                {t('tacticsScreen.openProfile', { name: lp.name.split(' ').slice(-1)[0] })}
+                {t('tacticsScreen.openProfile', { name: surname(lp.name) })}
               </button>
             )}
             {!gone && (

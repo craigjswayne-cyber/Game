@@ -7,6 +7,7 @@ import { leadRow, onesToWatch } from '../../game/scout'
 import { lastLeagueWeek, leagueRoundOf, roundXV } from '../../game/dreamxv'
 import { stageName } from './Home'
 import { rowNav, rowNavTr } from '../rowNav'
+import { surname } from '../../game/surname'
 
 /** Magazine-style Dream Team of the round + season leaderboards -
  *  straight off the rugby magazine's socials. */
@@ -39,7 +40,7 @@ export default function DreamTeam() {
     return (
       <div key={i} className="dt-tile" {...(p ? rowNav(() => go('player', p.id)) : {})}>
         {club ? <Jersey club={club} size={46} /> : <div style={{ width: 46, height: 33, opacity: .2 }}>-</div>}
-        <span className="dt-name">{slot.shirt}. {p ? p.name.split(' ').slice(-1)[0].toUpperCase() : '-'}</span>
+        <span className="dt-name">{slot.shirt}. {p ? surname(p.name).toUpperCase() : '-'}</span>
         <span className="dt-score">{p?.lastR?.toFixed(1) ?? ''}</span>
       </div>
     )

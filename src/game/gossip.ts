@@ -9,6 +9,7 @@ import { clamp, gauss, pick, shuffled, type Rng } from './rng'
 import { t, tIn, type Vars } from './i18n'
 import { nextTelling } from './tellings'
 import { JANUARY_SHUT, nextWeek, prevWeek, windowOpen as dealWeek } from './window'
+import { surname } from './surname'
 
 /** File a Wire story.
  *
@@ -125,7 +126,7 @@ export function reconcileFeud(state: GameState, index: number, rng: Rng): { ok: 
     a.morale = clamp(a.morale + 1.1, 1, 10)
     b.morale = clamp(b.morale + 1.1, 1, 10)
     wire(state, 'news.wPeaceBrokered',
-      { a: a.name.split(' ').slice(-1)[0], b: b.name.split(' ').slice(-1)[0] }, a.id)
+      { a: surname(a.name), b: surname(b.name) }, a.id)
     return { ok: true, msg: t('reply.riftHealed', { a: a.name, b: b.name }) }
   }
   // a failed intervention is worse than none: now the room knows he tried
@@ -159,7 +160,7 @@ function dressingRoomFallout(state: GameState, rng: Rng) {
       pa.morale = clamp(pa.morale + 0.8, 1, 10)
       pb.morale = clamp(pb.morale + 0.8, 1, 10)
       wire(state, voice(state, 21, ['news.wPeace1', 'news.wPeace2', 'news.wPeace3']),
-        { a: pa.name, b: pb.name, aLast: pa.name.split(' ').slice(-1)[0], bLast: pb.name.split(' ').slice(-1)[0] }, pa.id)
+        { a: pa.name, b: pb.name, aLast: surname(pa.name), bLast: surname(pb.name) }, pa.id)
     } else if (rng() < 0.25) {
       pa.morale = clamp(pa.morale - 0.4, 1, 10)
       pb.morale = clamp(pb.morale - 0.4, 1, 10)
@@ -191,7 +192,7 @@ function dressingRoomFallout(state: GameState, rng: Rng) {
       ])
       const flash = tIn('en', flashK)
       wire(state, 'news.wRift',
-        { a: a.name, b: b.name, aLast: a.name.split(' ').slice(-1)[0], bLast: b.name.split(' ').slice(-1)[0],
+        { a: a.name, b: b.name, aLast: surname(a.name), bLast: surname(b.name),
           flash, flash_k: flashK }, a.id)
       break
     }
@@ -271,12 +272,12 @@ function midweekMoment(state: GameState, rng: Rng) {
   } else if (roll < 0.5 && star) {
     star.morale = clamp(star.morale + 0.5, 1, 10)
     wire(state, voice(state, 28, ['news.wBoot1', 'news.wBoot2']),
-      { player: star.name, last: star.name.split(' ').slice(-1)[0] }, star.id)
+      { player: star.name, last: surname(star.name) }, star.id)
   } else if (roll < 0.7) {
     wire(state, voice(state, 29, ['news.wGround1', 'news.wGround2']), { stadium: club.stadium })
   } else if (roll < 0.85 && star) {
     wire(state, voice(state, 30, ['news.wAdvert1', 'news.wAdvert2']),
-      { player: star.name, last: star.name.split(' ').slice(-1)[0] }, star.id)
+      { player: star.name, last: surname(star.name) }, star.id)
   } else {
     const chef_k = `news.chef${1 + Math.floor(rng() * 4)}`
     wire(state, voice(state, 31, ['news.wChef1', 'news.wChef2']), { short: club.short, chef_k })
@@ -292,7 +293,7 @@ function sicknessSweep(state: GameState, rng: Rng) {
   const hit = shuffled(rng, squad).slice(0, 2 + Math.floor(rng() * 3))
   for (const p of hit) p.cond = clamp(p.cond - (12 + rng() * 10), 20, 100)
   wire(state, voice(state, 26, ['news.wBug1', 'news.wBug2', 'news.wBug3']),
-    { names: hit.map(p => p.name.split(' ').slice(-1)[0]).join(', ') })
+    { names: hit.map(p => surname(p.name)).join(', ') })
 }
 
 /** A takeover at the club that sacked him goes ahead while he is out of work,
@@ -579,7 +580,7 @@ function socialBuzz(state: GameState, rng: Rng) {
   const nine = squad.find(p => p.pos === 'SH')
   const other = pick(rng, clubs.filter(c => c.id !== club.id && c.rep >= club.rep - 8))
   const target = other ? [...other.players.map(id => state.players[id]).filter(Boolean)].sort((a, b) => b!.ca - a!.ca)[0] : null
-  const last = (p: Player) => p.name.split(' ').slice(-1)[0]
+  const last = (p: Player) => surname(p.name)
   const takes: Take[] = []
 
   if (star) takes.push(
@@ -737,10 +738,10 @@ function clubhouseTales(state: GameState, rng: Rng) {
   if (!tales.length) return
   const t = tales[(state.season * 11 + state.week * 7) % tales.length]
   wire(state, t[0], {
-    prop: prop?.name ?? '', propLast: prop ? prop.name.split(' ').slice(-1)[0] : '',
-    lock: lock?.name ?? '', lockLast: lock ? lock.name.split(' ').slice(-1)[0] : '',
+    prop: prop?.name ?? '', propLast: prop ? surname(prop.name) : '',
+    lock: lock?.name ?? '', lockLast: lock ? surname(lock.name) : '',
     nine: nine?.name ?? '', ten: ten?.name ?? '',
-    wing: wing?.name ?? '', wingLast: wing ? wing.name.split(' ').slice(-1)[0] : '',
+    wing: wing?.name ?? '', wingLast: wing ? surname(wing.name) : '',
   }, t[1])
 }
 

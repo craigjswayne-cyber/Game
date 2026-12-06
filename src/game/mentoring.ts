@@ -4,6 +4,7 @@ import { attrWeight } from './attributes'
 import { attrRoll, trainPoint } from './ageing'
 import { clamp, type Rng } from './rng'
 import { t, tIn } from './i18n'
+import { surname } from './surname'
 
 /**
  * ---- HOW WELL THE PAIR ACTUALLY GET ON ----
@@ -124,11 +125,11 @@ export function mentorGraduations(state: GameState) {
     const why = tIn('en', whyKey, { senior: s.name, age: k.age })
     state.news.push({
       id: state.nextId++, week: state.week, season: state.season, type: 'youth', read: false,
-      subject: `${k.name.split(' ').slice(-1)[0]} graduates from ${s.name.split(' ').slice(-1)[0]}'s wing`,
+      subject: `${surname(k.name)} graduates from ${surname(s.name)}'s wing`,
       body: `The pairing has run its course. ${why} ${s.name} shook his hand after training and the mentoring slot is free for the next one.`,
       k: 'news.mentGraduates',
       v: {
-        kid: k.name.split(' ').slice(-1)[0], seniorLast: s.name.split(' ').slice(-1)[0],
+        kid: surname(k.name), seniorLast: surname(s.name),
         senior: s.name, age: k.age, why_k: whyKey,
       },
       playerId: k.id,
@@ -232,7 +233,7 @@ function reasonOf(senior: Player, kid: Player): { key: string; vars: Record<stri
   const l = LEARNER[kid.pers] ?? 0.5
   const chem = chemistry(senior.pers, kid.pers)
   const gap = senior.age - kid.age
-  const last = senior.name.split(' ').slice(-1)[0]
+  const last = surname(senior.name)
   if (chem <= -0.1) return { key: 'training.reasonNever', vars: { sPers: senior.pers, kPers: kid.pers } }
   if (teach >= 0.85 && l >= 0.85) return { key: 'training.reasonBest', vars: { sPers: senior.pers.toLowerCase(), kPers: kid.pers.toLowerCase() } }
   if (teach < 0.4) return { key: 'training.reasonPoorTeacher', vars: { senior: last } }
@@ -511,10 +512,10 @@ export function mentorWeek(state: GameState, p: Player, rng: Rng) {
     p.pers = senior.pers
     state.news.push({
       id: state.nextId++, week: state.week, season: state.season, type: 'youth', read: false,
-      subject: `${p.name.split(' ').slice(-1)[0]} is turning into his mentor`,
+      subject: `${surname(p.name)} is turning into his mentor`,
       body: `The coaches have noticed it in the little things - the extras after training, the way he talks in the huddle. ${p.name} is starting to carry himself like ${senior.name}. Character: now ${senior.pers.toLowerCase()}.`,
       k: 'news.becomesMentor',
-      v: { player: p.name, last: p.name.split(' ').slice(-1)[0], mentor: senior.name },
+      v: { player: p.name, last: surname(p.name), mentor: senior.name },
       playerId: p.id,
     })
   }
@@ -544,10 +545,10 @@ export function startMentoring(state: GameState, seniorId: number, kidId: number
   state.mentors = [...(state.mentors ?? []), { senior: seniorId, kid: kidId, pers0: k.pers, since: absWeek(state.season, state.week), ca0: k.ca, taught: {}, grew: 0 }]
   state.news.push({
     id: state.nextId++, week: state.week, season: state.season, type: 'youth', read: true,
-    subject: `${s.name} takes ${k.name.split(' ').slice(-1)[0]} under his wing`,
+    subject: `${s.name} takes ${surname(k.name)} under his wing`,
     body: `The old pro and the academy kid: ${s.name} will mentor ${k.name} for the season - extras after training, lifts to the ground, the lot. This is how clubs pass themselves on.`,
     k: 'news.mentorStart',
-    v: { mentor: s.name, player: k.name, last: k.name.split(' ').slice(-1)[0] },
+    v: { mentor: s.name, player: k.name, last: surname(k.name) },
     playerId: k.id,
   })
   return null
@@ -574,13 +575,13 @@ export function mentorReports(state: GameState) {
     const k = state.players[mp.kid]
     if (!s || !k) continue
     const fit = mentorFit(s, k)
-    const last = k.name.split(' ').slice(-1)[0]
+    const last = surname(k.name)
     // THE REPORT FOLLOWS THE RELATIONSHIP (1.8.2), not the fit alone: a pair
     // is early days until it has had time, then growing, flourishing, settled
     // or not clicking (mentorStage). Settled is fine, and fine is not news.
     const weeks = pairWeeks(state, mp)
     const stage = mentorStage(s, k, weeks)
-    const base = { last, seniorLast: s.name.split(' ').slice(-1)[0], kid: k.name, senior: s.name, stage_k: STAGE_KEY[stage] }
+    const base = { last, seniorLast: surname(s.name), kid: k.name, senior: s.name, stage_k: STAGE_KEY[stage] }
     // nothing that says how the two are getting on before the month is up
     // (pairRevealed); the early-days note says only that it is early
     if (stage !== 'early' && !pairRevealed(state, mp)) continue
@@ -607,12 +608,12 @@ export function mentorReports(state: GameState) {
     } else if (stage === 'flourishing') {
       state.news.push({
         id: state.nextId++, week: state.week, season: state.season, type: 'youth', read: false,
-        subject: `${last} is thriving under ${s.name.split(' ').slice(-1)[0]}`,
+        subject: `${last} is thriving under ${surname(s.name)}`,
         body: `${tIn('en', fitKey(fit))}. ${fitReasonEn(s, k)} The academy coach says ${k.name} has started doing the unglamorous parts without being asked, `
           + `which is the bit you cannot coach. He is developing faster for it.`,
         k: 'news.mentThriving',
         v: {
-          last, seniorLast: s.name.split(' ').slice(-1)[0], kid: k.name,
+          last, seniorLast: surname(s.name), kid: k.name,
           fit_k: fitKey(fit), reason_k: reasonOf(s, k).key, ...reasonOf(s, k).vars, stage_k: base.stage_k,
         },
         playerId: k.id,
@@ -620,12 +621,12 @@ export function mentorReports(state: GameState) {
     } else if (stage === 'stalled') {
       state.news.push({
         id: state.nextId++, week: state.week, season: state.season, type: 'youth', read: false,
-        subject: `The ${s.name.split(' ').slice(-1)[0]} and ${last} pairing is not taking`,
+        subject: `The ${surname(s.name)} and ${last} pairing is not taking`,
         body: `${tIn('en', fitKey(fit))}. ${fitReasonEn(s, k)} ${k.name} is getting very little out of it. `
           + `Nothing has gone wrong between them; it simply is not working, and the season is long enough for a fresh start to pay.`,
         k: 'news.mentFailing',
         v: {
-          last, seniorLast: s.name.split(' ').slice(-1)[0], kid: k.name,
+          last, seniorLast: surname(s.name), kid: k.name,
           fit_k: fitKey(fit), reason_k: reasonOf(s, k).key, ...reasonOf(s, k).vars, stage_k: base.stage_k,
         },
         playerId: k.id,
@@ -641,7 +642,7 @@ export function mentorReports(state: GameState) {
     if (n < 2) continue
     const s = state.players[sid]
     if (!s) continue
-    const last = s.name.split(' ').slice(-1)[0]
+    const last = surname(s.name)
     state.news.push({
       id: state.nextId++, week: state.week, season: state.season, type: 'youth', read: false,
       subject: tIn('en', 'news.mentorSpreadSubj', { last }),

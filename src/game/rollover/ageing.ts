@@ -17,6 +17,7 @@ import { activePlan } from '../season/training'
 export const MINUTES_CENTRE = 0.015
 import { RIFT_DEV, riftDrag } from '../staffrift'
 import { forget } from './registry'
+import { surname } from '../surname'
 
 /**
  * How fast this player develops, as a multiplier on the annual growth roll.
@@ -375,7 +376,7 @@ export function agePlayers(state: GameState, rng: Rng, rooms?: Map<string, numbe
       state.players[heir.id] = heir
       club.players.push(heir.id)
       if (clubId === state.userClubId) {
-        heirBuzz.push({ heir, last: p.name.split(' ').slice(-1)[0], player: p.name })
+        heirBuzz.push({ heir, last: surname(p.name), player: p.name })
       }
     }
   }

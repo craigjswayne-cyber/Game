@@ -6,6 +6,7 @@ import { t } from '../game/i18n'
 import { visitsTo22, shirtNumber, type LiveCtx, type SideCtx } from '../game/matchEngine'
 import { moodOf } from './MoodTable'
 import { Veil } from './Veil'
+import { surname } from '../game/surname'
 
 /**
  * ---- THE MATCH MENU (1.8.0) ----
@@ -172,7 +173,7 @@ function Telemetry({ ctx, shown, opp }: { ctx: LiveCtx; shown: MatchEvent[]; opp
               <td className="tele-no"><span style={{ background: fill, color: ink }}>{shirt}</span></td>
               <td className="tele-pos">{pos}</td>
               <td className="tele-nm">
-                {p ? p.name.split(' ').slice(-1)[0] : '-'}
+                {p ? surname(p.name) : '-'}
                 {p && captain === p.id && <span className="tele-c" title={t('tele.captain')}>C</span>}
               </td>
               <td className="tele-bar-c">
@@ -254,7 +255,7 @@ function PlayerLines({ ctx, shown }: { ctx: LiveCtx; shown: MatchEvent[] }) {
             return (
               <tr key={p.id} className={s.onPitch.has(p.id) ? '' : 'off'}>
                 <td className="num shirt">{shirtNumber(s, p.id) ?? XV_SLOTS[slot].shirt}</td>
-                <td className="nm">{p.name.split(' ').slice(-1)[0]}</td>
+                <td className="nm">{surname(p.name)}</td>
                 <td className="num">{c.tries}</td><td className="num">{c.kicks}</td>
                 <td className="num">{c.cards}</td><td className="num">{tkl.get(p.id) ?? 0}</td>
                 <td className="num">{c.seen}</td>
