@@ -89,8 +89,10 @@ try {
       boardNumber: board ? getComputedStyle(board.querySelector('b')).color : null,
     }
   })
-  ok(!!chrome.masthead && chrome.masthead.image.includes('22, 82, 58'),
-    'the club header wears the hero gradient')
+  // 2.0 stage 4 (the Art Bible): no gradients on the interface. The club
+  // header is glass like every panel, its ink the reading ink.
+  ok(!!chrome.masthead && chrome.masthead.image === 'none' && chrome.masthead.ink === hex('f0f4f2'),
+    'the club header is glass with the reading ink, no gradient')
   ok(!!chrome.nav && !chrome.nav.image.includes('22, 82, 58') && !chrome.nav.image.includes('52, 192, 111'),
     'the bottom nav does not - the gradient is rationed to its two homes')
   ok(!!chrome.continueBtn && chrome.continueBtn.color === hex('34c06f') && chrome.continueBtn.ink === hex('070d0a'),
