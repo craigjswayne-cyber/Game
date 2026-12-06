@@ -12,13 +12,15 @@
  *   ?motion=1             the dust in the window light moves (off for a webdriver, as the match)
  *   ?cam=x,y,z,ax,ay,az,hfov   try a camera for the shot; window.__office.tune(shot, [..]) re-frames
  *   ?lite=1               the lighter mode
+ *   ?cap=7000             another size of ground outside the window
+ *   ?win=1&seat=x,y,z,ax,ay,az,fov   the window's view alone, from a trial seat
  *
  * window.__office carries the draw counts and the pins for the screenshots.
  */
 import './test.css'
 import { newGame } from '../../game/newgame'
 import { groundFor, officeFor } from '../fromgame'
-import { createOfficeView, windowView, setWindowSeat, tuneShot, type OfficeSpec, type OfficeStyle, type OfficeShot } from '../office'
+import { createOfficeView, windowView, OUT_ASPECT, setWindowSeat, tuneShot, type OfficeSpec, type OfficeStyle, type OfficeShot } from '../office'
 import type { LightLook } from '../light'
 
 const q = new URLSearchParams(location.search)
@@ -31,6 +33,8 @@ const look = (q.get('look') ?? 'autumn') as LightLook
 const spec: OfficeSpec = officeFor(g, { style: (q.get('style') ?? 'timber') as OfficeStyle, look, fresh: items === 'new' })
 // the window: the club's ground on a quiet weekday, nobody in it
 spec.ground = { ...groundFor(g, CLUB), fill: 0 }
+// ?cap=7000: another size of ground outside the window (the match page's presets)
+if (Number(q.get('cap')) > 0) spec.ground = { ...spec.ground, capacity: Number(q.get('cap')), level: undefined }
 if (items !== 'new') {
   // THE MOCKUPS' CAREER: a season in at Leicester (pages-2.0 save, week 9)
   const bath = g.clubs.bath
@@ -70,7 +74,7 @@ if (q.get('win') === '1') {
     const THREE = await import('three')
     const r = new THREE.WebGLRenderer({ antialias: true }); r.shadowMap.enabled = true; r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace
     r.setSize(host.clientWidth, host.clientHeight, false); host.appendChild(r.domElement)
-    const wv = windowView(r, spec.ground, look, 1280, 800)
+    const wv = windowView(r, spec.ground, look, 800, Math.round(800 / OUT_ASPECT))
     const sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
     sc.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: wv.texture })))
     r.render(sc, cam)

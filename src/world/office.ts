@@ -89,7 +89,7 @@ export interface OfficeView {
 const X0 = -2.05, X1 = 2.45, ZB = -1.9, ZF = 3.2, H = 2.75
 const WIN = { x0: -0.5, x1: 0.9, y0: 0.9, y1: 2.34 }     // the window opening
 /** the window's picture: the same shape as the opening, so no crop of it is stretched */
-const OUT_ASPECT = (WIN.x1 - WIN.x0) / (WIN.y1 - WIN.y0)
+export const OUT_ASPECT = (WIN.x1 - WIN.x0) / (WIN.y1 - WIN.y0)
 const DESK = { x: 0.2, z: -0.92, w: 1.76, d: 0.84, top: 0.76 }
 const SIDEBOARD = { x0: -1.86, x1: -0.66, d: 0.44, h: 0.84 }
 /** where the paper pitch lies on the desk (its centre) */
@@ -1143,9 +1143,12 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
 interface Seat { pos: [number, number, number]; at: [number, number, number]; fov: number }
 const SEATS: Record<Level, Seat> = {
   1: { pos: [FIELD_L / 2 + 10, 7, -FIELD_W / 2 - 9], at: [-10, -4, 12], fov: 50 },
-  2: { pos: [FIELD_L / 2 + 11, 9, -FIELD_W / 2 - 10], at: [-10, -3, 12], fov: 50 },
-  3: { pos: [FIELD_L / 2 + 12, 13, -FIELD_W / 2 - 12], at: [-10, 0, 12], fov: 52 },
-  4: { pos: [FIELD_L / 2 + 13, 18, -FIELD_W / 2 - 13], at: [-10, 4, 12], fov: 54 },
+  // 2 to 4 look a touch down and toward the far posts: the far stand, the posts and the lights sit
+  // whole in the top lights above the sash's transom (42% down the picture), inside the office
+  // shot's crop (its middle 70%), and the pitch fills the panes below
+  2: { pos: [FIELD_L / 2 + 14, 16, -FIELD_W / 2 - 15], at: [-22, -8, 10], fov: 42 },
+  3: { pos: [FIELD_L / 2 + 14, 18, -FIELD_W / 2 - 15], at: [-20, -9, 16], fov: 50 },
+  4: { pos: [FIELD_L / 2 + 16, 22, -FIELD_W / 2 - 17], at: [-24, -8, 8], fov: 46 },
   5: { pos: [FIELD_L / 2 + 14, 24, -FIELD_W / 2 - 15], at: [-8, 6, 10], fov: 56 },
   6: { pos: [FIELD_L / 2 + 22, 34, -FIELD_W / 2 - 22], at: [-8, 2, 10], fov: 56 },
 }
