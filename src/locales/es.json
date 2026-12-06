@@ -3069,6 +3069,14 @@
   "tabProfile": "Perfil",
   "tabAttributes": "Atributos",
   "tabCareer": "Trayectoria",
+  "tabNotes": "Notas",
+  "form": "Forma",
+  "avgShort": "Media",
+  "allAttrs": "Todos",
+  "starts": "Titular",
+  "summary": "En resumen",
+  "injuriesShort": "Lesiones",
+  "weeksOutShort": "Semanas de baja",
   "alsoPlays": " (también {pos})",
   "natLine": "{country} · {age} años",
   "international": " · Internacional",
@@ -10695,5 +10703,104 @@
   "momentTitle": "Nuevas jugadas ganadas",
   "momentBody": "{pack}: {moves} se suman a tu libro de jugadas.",
   "momentOk": "Entendido"
+ },
+ "help": {
+  "player": {
+   "ability": {
+    "title": "Nivel",
+    "body": "El nivel general de un jugador sobre 100, la cifra que decide la mayoría de los partidos. En jugadores de otros clubes es la estimación de tus ojeadores hasta que lo conocen bien.",
+    "example": "Ejemplo: 74? significa unos 74; los ojeadores siguen observándolo."
+   },
+   "form": {
+    "title": "Forma",
+    "body": "Una nota móvil sobre 10 de los últimos partidos. La tira muestra las diez últimas notas, de la más antigua a la más reciente.",
+    "example": "Ejemplo: 7,5 o más sale en verde; menos de 6, en rojo."
+   },
+   "fitness": {
+    "title": "Físico",
+    "body": "Lo frescas que están las piernas. Los partidos y el entrenamiento duro lo bajan; el descanso, las semanas de recuperación y el gimnasio lo devuelven.",
+    "example": "Ejemplo: por debajo del 70 % un jugador se hunde en el último cuarto."
+   },
+   "sharpness": {
+    "title": "Ritmo",
+    "body": "Ritmo de partido: cuánto rugby ha tenido un jugador últimamente. Quien vuelve de una lesión está en forma pero sin ritmo, y se nota hasta que llegan los minutos.",
+    "example": "Ejemplo: 100 % de físico y 50 % de ritmo es alguien que vuelve de una baja larga."
+   },
+   "morale": {
+    "title": "Moral",
+    "body": "Lo a gusto que está un jugador en el club. Los descontentos juegan peor y piden salir. La mueven los resultados, los minutos, las promesas cumplidas y una charla en el despacho.",
+    "example": "Ejemplo: un elogio por su forma la sube; una promesa rota la hunde."
+   },
+   "ceiling": {
+    "title": "Techo",
+    "body": "Lo bueno que puede llegar a ser un jugador, según tu cuerpo técnico o tus ojeadores. Es una estimación hasta los 23 más o menos, y cambia con el progreso, los minutos y la confianza.",
+    "example": "Ejemplo: 78-86 es una franja; se estrecha a medida que lo observan."
+   }
+  },
+  "finances": {
+   "wageCap": {
+    "title": "Presupuesto salarial",
+    "body": "Un tope semanal para lo que puede costar el primer equipo. Los jugadores de la academia quedan fuera. Por encima del tope el club no puede fichar ni renovar al alza.",
+    "example": "Ejemplo: 12k de margen son 12k más por semana antes de que la directiva diga no."
+   },
+   "marquee": {
+    "title": "Jugadores franquicia",
+    "body": "Dos jugadores que nombras y cuyo sueldo queda fuera del presupuesto salarial. Así conserva un club a una estrella que de otro modo no podría pagar.",
+    "example": "Ejemplo: nombra a un apertura de 30k por semana y recuperas 30k de margen."
+   },
+   "boardAim": {
+    "title": "Objetivo de la directiva",
+    "body": "Lo que la directiva espera esta temporada. Cumplirlo sube su confianza en ti; fallarlo la baja, y la confianza baja cuesta el puesto. La paciencia depende del club.",
+    "example": "Ejemplo: la confianza va de 0 a 100; si cae lo suficiente, te despiden."
+   }
+  },
+  "infra": {
+   "levels": {
+    "title": "Niveles de instalaciones",
+    "body": "Cada una de las nueve instalaciones va del nivel 0 al 5. Se lo pides a la directiva, que sopesa el precio, las reservas y su confianza en ti. Solo una obra a la vez.",
+    "example": "Ejemplo: el primer nivel tarda tres semanas en construirse; el último, doce."
+   }
+  },
+  "scouting": {
+   "knowledge": {
+    "title": "Conocimiento del jugador",
+    "body": "Lo bien que tus ojeadores conocen a un jugador, de 0 a 100. Sube al observarlo. Hasta que es alto, nivel y techo salen como franjas. A tus jugadores los conoces del todo.",
+    "example": "Ejemplo: un techo de 70-85 se queda en una cifra cuando crece el conocimiento."
+   }
+  },
+  "transfers": {
+   "loans": {
+    "title": "Cesiones",
+    "body": "Cede a los jóvenes que no van a tener minutos, o pide un refuerzo. Un jugador baja una división por jugar, rara vez dos. Los cedidos a tu club se van si cambias de puesto.",
+    "example": "Ejemplo: puedes tener cuatro jugadores cedidos a la vez."
+   }
+  },
+  "tactics": {
+   "setPiece": {
+    "title": "Llamadas de fases estáticas",
+    "body": "Las llamadas que usas mejoran cada semana; las que no usas empeoran. El trabajo de fases estáticas en la preparación lo acelera, y tu entrenador de melé pone el límite.",
+    "example": "Ejemplo: deja una llamada de touch un mes sin usar y vuelve oxidada."
+   }
+  },
+  "medical": {
+   "joker": {
+    "title": "Sustituto por lesión",
+    "body": "Cuando un jugador está de baja seis semanas o más, puedes fichar a un agente libre en su puesto. El sueldo queda fuera del presupuesto salarial, aunque el club lo paga igual.",
+    "example": "Ejemplo: el contrato acaba cuando el lesionado se recupera, o al final de la temporada."
+   }
+  },
+  "training": {
+   "prep": {
+    "title": "Preparación del partido",
+    "body": "El enfoque de la semana antes de un partido: ataque, defensa, fases estáticas, físico o recuperación. Da una pequeña ventaja en esa área, y la sala de análisis la aumenta.",
+    "example": "Ejemplo: con pocos días entre partidos, la recuperación devuelve físico."
+   }
+  }
+ },
+ "kit": {
+  "close": "Cerrar",
+  "level": "Nivel {n} de {max}",
+  "notes": "Notas",
+  "more": "Más"
  }
 }

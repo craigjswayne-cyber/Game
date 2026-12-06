@@ -26,6 +26,8 @@ const EN = JSON.parse(readFileSync(new URL('../src/locales/en.json', import.meta
 const openPlayer = async (page, id) => {
   await page.evaluate(pid => { const S = window.rugbyStore.getState(); S.touch(); S.go('player', pid) }, id)
   await page.waitForSelector('.tab-bar', { timeout: 6000 })
+  // the character card lives on the Notes tab since the 2.0 Player page
+  await page.click('.tab-bar >> text=Notes')
   await page.waitForTimeout(250)
 }
 
@@ -92,7 +94,7 @@ try {
   ok(!!opp, `another club has a man with a trait to test the gate on${opp ? ` (${opp.trait}, ${opp.pers})` : ''}`)
   if (opp) {
     await openPlayer(page, opp.id)
-    await page.click('.tab-bar >> text=Profile')
+    await page.click('.tab-bar >> text=Notes')
     await page.waitForTimeout(200)
     const text = await page.locator('[data-testid="char-card"]').innerText().catch(() => '')
     ok(text.length > 0, 'his page still has the card, saying what is not known')

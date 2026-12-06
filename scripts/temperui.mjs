@@ -39,10 +39,13 @@ async function career(page) {
   await page.waitForTimeout(600)
 }
 
-/** Open a player's page on the profile tab, and return the read card's text. */
+/** Open a player's page on the Notes tab, and return the read card's text. */
 async function openPlayer(page, id) {
   await page.evaluate(pid => { const s = window.rugbyStore.getState(); s.go('player', pid) }, id)
   await page.waitForTimeout(700)
+  // the read lives on the Notes tab since the 2.0 Player page
+  await page.click('.tab-bar button:has-text("Notes")').catch(() => {})
+  await page.waitForTimeout(200)
   // the temper card only: the 1.9.0 Character card wears its look (traitcard tests that one)
   return page.evaluate(() => document.querySelector('.temper-card:not(.char-card)')?.innerText ?? null)
 }

@@ -3091,6 +3091,14 @@
     "tabProfile": "Fiche",
     "tabAttributes": "Attributs",
     "tabCareer": "Carrière",
+    "tabNotes": "Notes",
+    "form": "Forme",
+    "avgShort": "Moy.",
+    "allAttrs": "Tout",
+    "starts": "Titulaire",
+    "summary": "En bref",
+    "injuriesShort": "Blessures",
+    "weeksOutShort": "Semaines d’arrêt",
     "alsoPlays": " (aussi {pos})",
     "natLine": "{country} · {age} ans",
     "international": " · International",
@@ -10944,5 +10952,104 @@
     "momentTitle": "Nouvelles combinaisons gagnées",
     "momentBody": "{pack} : {moves} rejoignent votre répertoire.",
     "momentOk": "Noté"
+  },
+  "help": {
+    "player": {
+      "ability": {
+        "title": "Niveau",
+        "body": "Le niveau général d'un joueur sur 100, le chiffre qui décide de la plupart des matchs. Pour les joueurs des autres clubs, c'est l'estimation de vos recruteurs tant qu'ils le connaissent mal.",
+        "example": "Exemple : 74? veut dire environ 74, les recruteurs l'observent encore."
+      },
+      "form": {
+        "title": "Forme",
+        "body": "Une note glissante sur 10 pour les derniers matchs. La bande montre les dix dernières notes, de la plus ancienne à la plus récente.",
+        "example": "Exemple : 7,5 et plus s'affiche en vert, moins de 6 en rouge."
+      },
+      "fitness": {
+        "title": "Condition",
+        "body": "La fraîcheur des jambes. Les matchs et les grosses séances la font baisser ; le repos, les semaines de récupération et la salle la font remonter.",
+        "example": "Exemple : sous 70 %, un joueur s'écroule dans le dernier quart d'heure."
+      },
+      "sharpness": {
+        "title": "Rythme",
+        "body": "Le rythme de match : combien de rugby un joueur a eu récemment. Au retour de blessure, on est en forme mais sans rythme, et cela se voit tant que les minutes manquent.",
+        "example": "Exemple : 100 % de condition et 50 % de rythme, c'est un retour de longue blessure."
+      },
+      "morale": {
+        "title": "Moral",
+        "body": "Le bien-être d'un joueur au club. Un joueur malheureux joue moins bien et demande à partir. Résultats, temps de jeu, promesses tenues et un mot au bureau le font bouger.",
+        "example": "Exemple : un compliment sur sa forme le relève ; une promesse rompue le plombe."
+      },
+      "ceiling": {
+        "title": "Plafond",
+        "body": "Le niveau qu'un joueur peut atteindre, selon votre staff ou vos recruteurs. C'est une estimation jusqu'à 23 ans environ, et elle bouge avec les progrès, le temps de jeu et la confiance.",
+        "example": "Exemple : 78-86 est une fourchette ; elle se resserre quand les recruteurs l'observent."
+      }
+    },
+    "finances": {
+      "wageCap": {
+        "title": "Masse salariale",
+        "body": "Un plafond hebdomadaire pour le coût de l'équipe première. Les joueurs du centre de formation n'y comptent pas. Au-dessus, le club ne peut ni recruter ni prolonger à la hausse.",
+        "example": "Exemple : 12k de marge, c'est 12k de plus par semaine avant le refus du conseil."
+      },
+      "marquee": {
+        "title": "Joueurs marquee",
+        "body": "Deux joueurs que vous désignez et dont le salaire sort de la masse salariale. C'est ainsi qu'un club garde une vedette qu'il ne pourrait pas se payer autrement.",
+        "example": "Exemple : désignez un ouvreur à 30k par semaine et 30k de marge reviennent."
+      },
+      "boardAim": {
+        "title": "Objectif du conseil",
+        "body": "Ce que le conseil attend cette saison. L'atteindre renforce sa confiance en vous ; le manquer en coûte, et une confiance basse coûte le poste. La patience dépend du club.",
+        "example": "Exemple : la confiance va de 0 à 100 ; trop basse, vous êtes remercié."
+      }
+    },
+    "infra": {
+      "levels": {
+        "title": "Niveaux des installations",
+        "body": "Chacune des neuf installations va du niveau 0 à 5. Vous demandez au conseil ; il pèse le prix, les réserves et sa confiance en vous. Un seul chantier à la fois.",
+        "example": "Exemple : le premier niveau prend trois semaines, le dernier douze."
+      }
+    },
+    "scouting": {
+      "knowledge": {
+        "title": "Connaissance du joueur",
+        "body": "Ce que vos recruteurs savent d'un joueur, de 0 à 100. Elle monte à force de l'observer. Tant qu'elle est basse, niveau et plafond sont des fourchettes. Vos joueurs sont connus à fond.",
+        "example": "Exemple : un plafond de 70-85 devient un seul chiffre quand la connaissance grandit."
+      }
+    },
+    "transfers": {
+      "loans": {
+        "title": "Prêts",
+        "body": "Prêtez les jeunes qui n'auront pas de temps de jeu, ou empruntez un renfort. Un joueur descend d'une division pour jouer, rarement de deux. Les joueurs prêtés repartent si vous changez de poste.",
+        "example": "Exemple : vous pouvez avoir quatre joueurs en prêt à la fois."
+      }
+    },
+    "tactics": {
+      "setPiece": {
+        "title": "Annonces de phases statiques",
+        "body": "Les annonces utilisées progressent chaque semaine ; celles qu'on n'utilise pas régressent. Le travail des phases statiques en préparation accélère tout, et votre entraîneur de la mêlée fixe la limite.",
+        "example": "Exemple : laissez une annonce en touche un mois et elle revient rouillée."
+      }
+    },
+    "medical": {
+      "joker": {
+        "title": "Joker médical",
+        "body": "Quand un joueur est absent six semaines ou plus, vous pouvez engager un joueur libre à son poste. Le salaire sort de la masse salariale, mais le club le paie quand même.",
+        "example": "Exemple : le contrat s'arrête quand le blessé est rétabli, ou en fin de saison."
+      }
+    },
+    "training": {
+      "prep": {
+        "title": "Préparation du match",
+        "body": "Le thème de la semaine avant un match : attaque, défense, phases statiques, physique ou récupération. Il donne un léger avantage dans ce domaine, que la salle d'analyse renforce.",
+        "example": "Exemple : après un délai court, la récupération rend plutôt de la condition."
+      }
+    }
+  },
+  "kit": {
+    "close": "Fermer",
+    "level": "Niveau {n} sur {max}",
+    "notes": "Notes",
+    "more": "Plus"
   }
 }

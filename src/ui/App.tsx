@@ -715,7 +715,10 @@ export default function App() {
       case 'inbox': return <Inbox />
       case 'offers': return <Offers focus={cur.param as number | undefined} />
       case 'squad': return <Squad />
-      case 'player': return <PlayerScreen playerId={cur.param as number} />
+      // keyed on the man (2.0): going straight from one player's page to
+      // another's used to keep the first page's state, so contract talks
+      // opened on one man were still open on the next
+      case 'player': return <PlayerScreen key={cur.param as number} playerId={cur.param as number} />
       case 'tactics': return <Tactics initial={cur.param as string | undefined} />
       case 'fixtures': return <Fixtures initial={cur.param as string | undefined} />
       case 'tables': return <Tables initial={cur.param as string | undefined} />
