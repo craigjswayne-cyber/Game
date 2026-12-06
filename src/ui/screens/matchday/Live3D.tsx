@@ -56,6 +56,11 @@ export function Live3D({ onFail }: { onFail: () => void }) {
   const setPref = (p: Partial<MatchPrefs>) => setPrefs(o => { const n = { ...o, ...p }; writeMatchPrefs(n); return n })
   const pace = useRef<number>(PACE[prefs.speed] ?? 1)
   pace.current = probePace || (PACE[prefs.speed] ?? 1)
+  // the highlight level, read by the screen as it draws each moment
+  const level = useRef(prefs.highlights)
+  level.current = prefs.highlights
+  // LARGE COMMENTARY (Match settings): the screen's own sizes; off, 1.9.20's smaller type
+  useEffect(() => { host.current?.classList.toggle('small-text', !prefs.bigText) }, [prefs.bigText])
   /** the screen is being let go (its own context loss is not a failure) */
   const leaving = useRef(false)
   const failRef = useRef(onFail)
@@ -78,6 +83,9 @@ export function Live3D({ onFail }: { onFail: () => void }) {
         screen.current = m.mountGameMatch({
           host: host.current, store: useStore as unknown as Parameters<typeof m.mountGameMatch>[0]['store'],
           lite: liteOn(), motion: motionOn(), speed: () => pace.current, ad,
+          level: () => level.current,
+          keyMoments: () => useStore.getState().liveMatch?.mode === 'highlights',
+          preTalkMsg: lm.preTalkMsg,
           // a match already under way (switched to from the classic screen) carries on from where he was
           from: lm.cursor > 0 ? lm.cursor : undefined,
           probe: typeof navigator !== 'undefined' && navigator.webdriver,
@@ -152,6 +160,21 @@ export function Live3D({ onFail }: { onFail: () => void }) {
                   data-speed={i} onClick={() => setPref({ speed: i as 0 | 1 | 2 })}>{t(k)}</button>
               ))}
             </div>
+            <div className="set-label">{t('matchday.tickerStops')}</div>
+            <div className="btn-row ms-seg">
+              <button className={`btn ${live.mode === 'full' ? 'gold' : 'ghost'}`} style={{ flex: 1 }} data-ticker="full"
+                onClick={() => useStore.getState().matchMode('full')}>{t('matchday.everyMinute')}</button>
+              <button className={`btn ${live.mode === 'highlights' ? 'gold' : 'ghost'}`} style={{ flex: 1 }} data-ticker="highlights"
+                onClick={() => useStore.getState().matchMode('highlights')}>{t('matchday.highlightsBtn')}</button>
+            </div>
+            <div className="set-label">{t('mset.highlights')}</div>
+            <div className="btn-row ms-seg">
+              <button className={`btn ${prefs.highlights === 'key' ? 'gold' : 'ghost'}`} style={{ flex: 1 }} data-hl="key"
+                title={t('mset.hlKeySub')} onClick={() => setPref({ highlights: 'key' })}>{t('mset.hlKey')}</button>
+              <button className={`btn ${prefs.highlights === 'extended' ? 'gold' : 'ghost'}`} style={{ flex: 1 }} data-hl="extended"
+                title={t('mset.hlExtendedSub')} onClick={() => setPref({ highlights: 'extended' })}>{t('mset.hlExtended')}</button>
+            </div>
+            <div className="ms-note">{t(prefs.highlights === 'key' ? 'mset.hlKeySub' : 'mset.hlExtendedSub')}</div>
             <div className="set-label">{t('world.mScreen')}</div>
             <div className="btn-row ms-seg">
               <button className="btn gold" style={{ flex: 1 }} data-screen="3d">{t('world.mScreen3d')}</button>
@@ -163,6 +186,8 @@ export function Live3D({ onFail }: { onFail: () => void }) {
           <div className="ms-toggles">
             <Toggle on={sound} onChange={() => setSound(toggleSound())}
               label={t('matchday.soundAndBuzz')} sub={t(sound ? 'matchday.soundOn' : 'matchday.soundOff')} />
+            <Toggle on={prefs.bigText} onChange={v => setPref({ bigText: v })}
+              label={t('mset.bigText')} sub={t('mset.bigTextSub')} />
           </div>
           <button className="btn gold block" style={{ marginTop: 10 }} onClick={() => { setSettings(false); resume() }}>
             {t(fullTime ? 'matchday.close' : 'matchday.backToMatch')}

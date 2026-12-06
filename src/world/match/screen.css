@@ -85,6 +85,14 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 .sb-dot { width: 12px; height: 12px; border-radius: 50%; flex: none; border: 2px solid; }
 .sb-score { font-family: var(--display); font-weight: 700; font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .sb-clock { display: flex; justify-content: center; gap: 8px; text-align: center; color: var(--text-2); font-family: var(--display); font-weight: 700; font-size: .95rem; margin-top: 4px; font-variant-numeric: tabular-nums; }
+/* the clock's row, with a side's cards either side of it, under its name (1.9.20 sb-cards) */
+.sb-mid { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; }
+.sb-cards { display: flex; gap: 8px; min-width: 0; overflow: hidden; margin-top: 4px; }
+.sb-cards.a { justify-content: flex-end; }
+.sb-card { display: inline-flex; align-items: center; gap: 4px; min-width: 0; font: 700 .75rem/1.2 var(--display); color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sb-card b { color: var(--text); font-weight: 700; }
+.sb-card i { flex: none; width: 8px; height: 11px; border-radius: 1.5px; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.sb-card.yc i { background: #f6c935; } .sb-card.rc i { background: #e0403a; }
 
 .spacer { pointer-events: none; }
 
@@ -208,10 +216,19 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 .lite .glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(26, 32, 30, 0.93); }
 .lite .grain, .lite .shafts { display: none; }
 
-.sb-poss { display: grid; grid-template-columns: 34px 1fr 34px; align-items: center; gap: 8px; margin-top: 8px; font: 700 .85rem var(--display); color: var(--text-2); }
+.sb-poss { display: grid; grid-template-columns: auto 34px 1fr 34px auto; align-items: center; gap: 8px; margin-top: 8px; font: 700 .85rem var(--display); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .sb-poss .a { text-align: right; }
-.sb-poss i { height: 6px; border-radius: 3px; background: var(--red); overflow: hidden; display: block; }
-.sb-poss b { display: block; height: 100%; background: var(--green); }
+.sb-bar { position: relative; display: block; }
+.sb-bar i { height: 6px; border-radius: 3px; background: var(--red); overflow: hidden; display: block; }
+.sb-bar b { display: block; height: 100%; background: var(--green); }
+/* the momentum needle (1.9.20 momo-needle): a hairline over the bar, toward the side on top */
+.sb-needle { position: absolute; top: -3px; bottom: -3px; left: 50%; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.45); transition: left .6s cubic-bezier(.25, .1, .25, 1); }
+/* penalties conceded in a row, quiet until the referee is running out of patience */
+.sb-pen { display: inline-flex; align-items: center; gap: 3px; font-size: .78rem; color: var(--text-2); }
+.sb-pen i { display: inline-flex; opacity: .7; } .sb-pen i svg { width: 11px; height: 11px; }
+.sb-pen.warn { color: var(--gold); } .sb-pen.limit { color: var(--red); }
+.sb-pen.warn i, .sb-pen.limit i { opacity: 1; }
 .sb-label { text-align: center; font-size: .75rem; color: var(--text-2); margin-top: 2px; }
 
 /* every row placed by hand, so the story panel can lie over the pitch rows */
@@ -269,7 +286,7 @@ html.still .sb-score.pulse-lead, html.still .scorebug.tense .sb-close::before { 
 html.still .sting .sheen { display: none; }
 html.still .wo-chip i { animation: none; }
 html.still .wo-chip, html.still .wo-cap, html.still .ft-card { transform: none; transition: opacity .2s linear; }
-html.still .line, html.still .card { transition: none; }
+html.still .line, html.still .card, html.still .sb-needle { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .rain { display: none !important; }
   .mist, .snowfall, .arrive, .sb-score.pulse, .wo-chip i { animation: none; }
@@ -294,8 +311,9 @@ html.still .line, html.still .card { transition: none; }
 :where(html.wide) .sb-team { font-size: 1rem; gap: 6px; }
 :where(html.wide) .sb-score { font-size: 1.6rem; }
 :where(html.wide) .sb-clock { font-size: .85rem; margin-top: 2px; }
-:where(html.wide) .sb-poss { margin-top: 5px; grid-template-columns: 30px 1fr 30px; font-size: .78rem; }
-:where(html.wide) .sb-poss i { height: 5px; }
+:where(html.wide) .sb-poss { margin-top: 5px; grid-template-columns: auto 30px 1fr 30px auto; gap: 6px; font-size: .78rem; }
+:where(html.wide) .sb-bar i { height: 5px; }
+:where(html.wide) .sb-card { font-size: .7rem; }
 :where(html.wide) .sb-label { font-size: .7rem; margin-top: 1px; }
 :where(html.wide) .sb-crest { width: 26px; }
 :where(html.wide) .sb-crest svg { width: 26px; height: auto; }
@@ -373,3 +391,22 @@ html.still .line, html.still .card { transition: none; }
 :where(html.wide) .scorebug.tense .sb-close { font-size: .76rem; padding: 1px 8px; }
 :where(html.wide) .sting.stop b, :where(html.wide) .sting.kick b { font-size: 1.45rem; }
 
+
+/* THE ROOM AFTER THE PRE-MATCH TALK (1.9.20 TalkReactions), in the stats' place */
+.st-react { display: flex; flex-direction: column; gap: 6px; max-height: 58%; min-height: 0; padding-bottom: 6px; border-bottom: 1px solid var(--glass-line); }
+.st-react[hidden] { display: none; }
+.sr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.sr-head div { display: grid; gap: 2px; }
+.sr-head b { font: 700 .85rem var(--display); letter-spacing: .06em; text-transform: uppercase; }
+.sr-head span, .sr-msg { font-size: .82rem; color: var(--text-2); }
+.sr-msg { margin: 0; }
+.sr-head button { flex: none; min-height: 32px; padding: 4px 12px; border-radius: 16px; border: 1px solid var(--glass-line); background: rgba(255,255,255,.06);
+  color: var(--text); font: 700 .82rem var(--display); }
+.st-react ul { list-style: none; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; gap: 2px; scrollbar-width: none; }
+.st-react ul::-webkit-scrollbar { display: none; }
+.st-react li { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center; font-size: .85rem; padding: 2px 0; }
+.st-react li.bench { color: var(--text-2); }
+.st-react li span:first-child { font: 700 .82rem var(--display); color: var(--text-2); text-align: right; font-variant-numeric: tabular-nums; }
+.st-react li i { font-style: normal; font-size: .78rem; color: var(--text-2); white-space: nowrap; }
+.st-react li i.up { color: var(--green); } .st-react li i.down { color: var(--red); }
+.st-rows[hidden] { display: none; }

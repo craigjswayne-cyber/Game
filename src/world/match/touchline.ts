@@ -43,6 +43,13 @@ import type { HtTone } from '../../game/teamtalk'
 import { surname } from '../../game/surname'
 import type { MatchEvent } from '../../game/model'
 import type { Runner, Stop } from './runner'
+import { BRIEF_BY_ID, briefForSeat, type Brief } from '../../game/bench'
+import { sortTable } from '../../game/schedule'
+import { IcoShirt, IcoBurst, IcoShield, IcoClock } from '../../ui/icons'
+
+/** a bench brief's icon (tacticsArt.tsx BriefIcon, without the component library it sits in) */
+const BRIEF_ICO = { shirt: IcoShirt, burst: IcoBurst, shield: IcoShield, clock: IcoClock }
+const briefIcon = (b: Brief) => { const k = BRIEF_BY_ID[b]?.icon ?? 'shirt'; return markup(BRIEF_ICO[k] ?? IcoShirt, undefined, `brief:${k}`) }
 
 const glyph = (name: string) => markup(Glyph as never, { name }, `glyph:${name}`)
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
@@ -287,6 +294,52 @@ export function createTouchline(d: TouchlineDeps): Touchline {
       <div class="tl-meta">${esc(t('matchday.penScore', { home: teamShort(g, mine.teamId), hs: mine.score, as: opp.score, away: teamShort(g, opp.teamId) }))}${esc(diff < 0 ? t('matchday.penBehind', { n: -diff }) : diff > 0 ? t('matchday.penAhead', { n: diff }) : t('matchday.penLevel'))}${esc(t('matchday.penMin', { min: ctx.lastMin }))}</div>
       <div class="tl-mark" data-pen-mark><b>${esc(markLine)}</b> ${esc(markWord)}</div>
       <div class="tl-options">${options.map(o => `<button type="button" class="tl-opt" data-pen="${o.id}"><i>${glyph(o.icon)}</i><span><b>${esc(o.name)}</b><em>${esc(o.desc)}</em></span></button>`).join('')}</div>`
+      + storyHtml(false) + tableHtml()
+  }
+
+  // ---- THE STORY SO FAR (1.9.20 Live.tsx, audit 20E): at a call, every score with the
+  // running total; at the intervals, who got the points (ScoreCard.tsx); and for a league
+  // afternoon the table around him as it stood at kick-off. Only the lines the story has told.
+  const told = () => ctx.events.slice(0, seen + 1)
+  const nameOf = (e: MatchEvent) => e.playerId != null ? g.players[e.playerId]?.name ?? e.playerName ?? teamShort(g, e.teamId ?? '') : e.playerName ?? teamShort(g, e.teamId ?? '')
+  const storyHtml = (interval: boolean) => {
+    const lines = told()
+    if (!interval) {
+      const scores = lines.filter(e => e.type === 'TRY' || e.type === 'PEN' || e.type === 'DG')
+      return `<div class="tl-story" data-story-so-far><em>${esc(t('matchday.storySoFar'))}</em>${scores.length ? scores.map(e =>
+        `<div class="tl-sline"><span>${Math.min(80, e.min)}'</span><span>${esc(nameOf(e))}</span><b>${e.homeScore}-${e.awayScore}</b></div>`).join('')
+        : `<p class="tl-meta">${esc(t('matchday.noScores'))}</p>`}</div>`
+    }
+    const side = (teamId: string) => {
+      const tries = new Map<string, number[]>(), kicks = new Map<string, { c: number; p: number; dg: number }>()
+      for (const e of lines) {
+        if (e.teamId !== teamId) continue
+        const full = e.playerId != null ? g.players[e.playerId]?.name : e.playerName
+        if (!full) continue
+        const who = surname(full)
+        if (e.type === 'TRY') tries.set(who, [...(tries.get(who) ?? []), Math.min(80, e.min)])
+        else if (e.type === 'CON' || e.type === 'PEN' || e.type === 'DG') {
+          const k = kicks.get(who) ?? { c: 0, p: 0, dg: 0 }
+          if (e.type === 'CON') k.c++; else if (e.type === 'PEN') k.p++; else k.dg++
+          kicks.set(who, k)
+        }
+      }
+      return `<div class="tl-scorers">${[...tries].map(([who, m]) => `<p><i>${glyph('ball')}</i>${esc(who)} <span>${m.map(x => `${x}'`).join(' ')}</span></p>`).join('')}${
+        [...kicks].map(([who, k]) => `<p><i>${glyph('posts')}</i>${esc(who)} <span>(${[k.c && `${k.c}c`, k.p && `${k.p}p`, k.dg && `${k.dg}dg`].filter(Boolean).join(', ')})</span></p>`).join('')}</div>`
+    }
+    const last = lines[lines.length - 1]
+    return `<div class="tl-story" data-story-so-far><em>${esc(t('matchday.storySoFar'))}</em>
+      <div class="tl-sc"><b>${esc(teamShort(g, ctx.fx.homeId))}</b><strong>${last?.homeScore ?? 0} – ${last?.awayScore ?? 0}</strong><b>${esc(teamShort(g, ctx.fx.awayId))}</b></div>
+      <div class="tl-sides">${side(ctx.fx.homeId)}${side(ctx.fx.awayId)}</div></div>`
+  }
+  const tableHtml = () => {
+    const comp = g.comps[ctx.fx.compId]
+    const order = comp?.type === 'league' && comp.id === g.clubs[g.userClubId]?.leagueId ? sortTable(comp.table) : null
+    const me = order ? order.findIndex(r => r.teamId === g.userClubId) : -1
+    if (!order || me < 0 || order[me].p <= 0) return ''
+    const from = Math.max(0, Math.min(me - 1, order.length - 4))
+    return `<div class="tl-story tl-table" data-as-it-stood><em>${esc(t('matchday.asItStood'))}</em>${order.slice(from, from + 4).map(r =>
+      `<div class="tl-sline${r.teamId === g.userClubId ? ' us' : ''}"><span>${order.indexOf(r) + 1}</span><span>${esc(teamShort(g, r.teamId))}</span><b>${esc(t('matchday.ptsShort', { n: r.pts }))}</b></div>`).join('')}</div>`
   }
 
   // ---- HALF TIME, THE HOUR, A PAUSE (Touchline.tsx TouchlinePanel) ----
@@ -298,6 +351,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     const title = t(which === 'HT' ? 'matchday.halfTimeTitle' : which === 'BRK' ? 'matchday.breakTitle' : 'matchday.pausedTitle')
     const notes = advice(mine).slice(0, 3)
     let html = `<div class="tl-head"><b>${esc(title)}</b></div>`
+    if (which !== 'paused') html += storyHtml(true)
     if (notes.length) html += `<div class="tl-notes"><em>${esc(t('matchday.assistantNotes'))}</em>${notes.map(n => `<p>${esc(n)}</p>`).join('')}</div>`
     if (which === 'HT') html += htWordHtml()
     if (which === 'HT') {
@@ -322,6 +376,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     html += `<em class="tl-label">${esc(t('matchday.replacementsLeft', { left, max: MAX_SUBS }))}</em>`
     html += `<button type="button" class="tl-wide" data-act="squad"${ctx.subsUsed >= MAX_SUBS ? ' disabled' : ''}>${glyph('team')}${esc(t(ctx.subsUsed >= MAX_SUBS ? 'matchday.allChangesUsed' : 'matchday.makeReplacements'))}</button>`
     html += eyeHtml(mine)
+    if (which !== 'paused') html += tableHtml()
     html += `<button type="button" class="tl-go" data-act="go">${esc(t(which === 'HT' ? 'matchday.startSecondHalf' : which === 'BRK' ? 'matchday.playFinalQuarter' : 'matchday.resumePlay'))}</button>`
     return html
   }
@@ -433,13 +488,17 @@ export function createTouchline(d: TouchlineDeps): Touchline {
         ${binned ? `<i class="flag yc" title="${esc(t('matchday.inTheBin'))}"></i>` : ''}${p.injury ? `<i class="flag med" title="${esc(t('matchday.injuredFlag'))}">${glyph('medical')}</i>` : ''}${!on && !binned && !p.injury ? `<i class="flag rc" title="${esc(t('matchday.sentOff'))}"></i>` : ''}
         ${r != null ? `<span class="rt">${r.toFixed(1)}</span>` : '<span class="rt"></span>'}<span class="nrg ${energyTone(e)}" title="${esc(condWord(e))}">${e}%</span></button>`
     }
-    html += `</div><div class="tl-col"><em>${esc(M.shirtPos ? t('matchday.benchCover', { pos: posName(M.shirtPos) }) : t('matchday.bench'))}</em>`
+    // THE BENCH AT THE FOOT OF THE SHEET (owner, 6 Dec 19:12: "bench should be down the bottom in-game")
+    html += `</div><div class="tl-col tl-bench"><em>${esc(M.shirtPos ? t('matchday.benchCover', { pos: posName(M.shirtPos) }) : t('matchday.bench'))}</em>`
     if (off && M.frShirt && M.benchSorted.length > 0 && (M.frOnly || !ctx.uncontested)) html += `<p class="tl-hint small">${esc(t(M.frOnly ? 'matchday.frOnlyNote' : 'matchday.frNoneNote'))}</p>`
     if (!M.benchSorted.length) html += `<p class="tl-hint small">${esc(t('matchday.benchEmpty'))}</p>`
     for (const p of M.benchSorted) {
       const dis = !off || (M.left <= 0 && !M.isFreeSwap && !M.isWait) || M.blocked(p)
+      // what he was told before kick-off, so the choice is informed (SquadSheet.tsx, F4)
+      const seat = mine.seatOf.get(p.id)
+      const brief = seat != null ? briefForSeat(g.clubs[mine.teamId], seat) : 'orders'
       html += `<button type="button" class="tl-row bench${off && M.covers(p) ? ' cover' : ''}" data-bench="${p.id}"${dis ? ' disabled' : ''}>
-        <span class="pos">${esc(p.pos)}</span><span class="nm" title="${esc(p.name)}">${esc(nm(p))}</span>${off && M.covers(p) ? `<i class="flag ok" title="${esc(t('matchday.naturalCover'))}">✓</i>` : ''}<span class="rt">${p.ca}</span></button>`
+        <span class="pos">${esc(p.pos)}</span><span class="nm" title="${esc(p.name)}">${esc(nm(p))}</span><span class="fl">${brief !== 'orders' ? `<i class="flag brief" data-brief="${brief}" title="${esc(t(BRIEF_BY_ID[brief].name))}">${briefIcon(brief)}</i>` : ''}${off && M.covers(p) ? `<i class="flag ok" title="${esc(t('matchday.naturalCover'))}">✓</i>` : ''}</span><span class="rt">${p.ca}</span></button>`
     }
     html += `</div></div>`
     html += sq.log.map(l => `<p class="tl-log">${esc(l)}</p>`).join('')
