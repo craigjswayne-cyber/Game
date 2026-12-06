@@ -3747,6 +3747,15 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "matchStats": "Wedstrydstatistiek",
+  "commentary": "Kommentaar",
+  "scoreTry": "DRIE!",
+  "hot": "Warm",
+  "windy": "Winderig",
+  "summer": "Somer",
+  "midwinter": "Middel van die winter",
+  "spring": "Lente",
+  "autumn": "Herfs",
   "dtLeadHow": "Leidrade is gerugte. Sit waarskynlike name op jou kortlys in die mark, rig die talentnetwerk op die liga of stuur die hooftalentsoeker uit, en hulle kom in fokus.",
   "agFirstList": "Huidige stand: die eerste lys verskyn binnekort",
   "agFoot": " · jou spelers uitgelig · tik op 'n naam om hom te verken",
@@ -10491,16 +10500,5 @@
   "oneOff": "Eenmalige aankoop. Die klubloopbaan bly gratis.",
   "needNation": "Kies 'n land om voort te gaan.",
   "failed": "Daardie land speel geen toetse in hierdie spel nie. Kies 'n ander een."
- },
- "world": {
-  "matchStats": "Wedstrydstatistiek",
-  "commentary": "Kommentaar",
-  "scoreTry": "DRIE!",
-  "hot": "Warm",
-  "windy": "Winderig",
-  "summer": "Somer",
-  "midwinter": "Middel van die winter",
-  "spring": "Lente",
-  "autumn": "Herfs"
  }
 }

@@ -3834,6 +3834,15 @@
     "short": "{dow_k} {d} {mon_k}"
   },
   "world": {
+    "matchStats": "Statistiques",
+    "commentary": "Commentaires",
+    "scoreTry": "ESSAI !",
+    "hot": "Chaud",
+    "windy": "Venteux",
+    "summer": "Été",
+    "midwinter": "Plein hiver",
+    "spring": "Printemps",
+    "autumn": "Automne",
     "dtLeadHow": "Les pistes sont des rumeurs. Ajoutez les noms probables à votre liste de suivi sur le marché, concentrez le réseau de recrutement sur le championnat ou envoyez le chef recruteur en mission, et elles se préciseront.",
     "agFirstList": "Classement actuel (la première liste paraît bientôt)",
     "agFoot": " · vos joueurs sont surlignés · touchez un nom pour l'observer",
@@ -10690,16 +10699,5 @@
     "oneOff": "Achat unique. La carrière en club reste gratuite.",
     "needNation": "Choisissez un pays pour continuer.",
     "failed": "Ce pays ne joue aucun test dans ce jeu. Choisissez-en un autre."
-  },
- "world": {
-  "matchStats": "Statistiques",
-  "commentary": "Commentaires",
-  "scoreTry": "ESSAI !",
-  "hot": "Chaud",
-  "windy": "Venteux",
-  "summer": "Été",
-  "midwinter": "Plein hiver",
-  "spring": "Printemps",
-  "autumn": "Automne"
- }
+  }
 }

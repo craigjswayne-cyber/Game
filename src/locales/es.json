@@ -3775,6 +3775,15 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "matchStats": "Estadísticas",
+  "commentary": "Comentarios",
+  "scoreTry": "¡ENSAYO!",
+  "hot": "Calor",
+  "windy": "Viento",
+  "summer": "Verano",
+  "midwinter": "Pleno invierno",
+  "spring": "Primavera",
+  "autumn": "Otoño",
   "dtLeadHow": "Las pistas son rumores. Añade a tu lista los nombres probables del mercado, centra la red de ojeadores en la liga o envía al jefe de ojeadores, y se irán aclarando.",
   "agFirstList": "Clasificación actual. La primera lista se publica en breve",
   "agFoot": " · tus jugadores destacados · toca un nombre para ojearlo",
@@ -10441,16 +10450,5 @@
   "oneOff": "Compra única. La carrera en un club sigue siendo gratis.",
   "needNation": "Elige un país para continuar.",
   "failed": "Ese país no juega tests en este juego. Elige otro."
- },
- "world": {
-  "matchStats": "Estadísticas",
-  "commentary": "Comentarios",
-  "scoreTry": "¡ENSAYO!",
-  "hot": "Calor",
-  "windy": "Viento",
-  "summer": "Verano",
-  "midwinter": "Pleno invierno",
-  "spring": "Primavera",
-  "autumn": "Otoño"
  }
 }

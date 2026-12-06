@@ -3784,6 +3784,15 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "matchStats": "Statistiche",
+  "commentary": "Telecronaca",
+  "scoreTry": "META!",
+  "hot": "Caldo",
+  "windy": "Ventoso",
+  "summer": "Estate",
+  "midwinter": "Pieno inverno",
+  "spring": "Primavera",
+  "autumn": "Autunno",
   "dtLeadHow": "Le piste sono voci. Metti in lista i nomi probabili sul mercato, concentra la rete di osservatori sul campionato o manda in missione il capo degli osservatori, e prenderanno forma.",
   "agFirstList": "Classifica attuale: la prima lista esce a breve",
   "agFoot": " · i tuoi giocatori evidenziati · tocca un nome per visionarlo",
@@ -10502,16 +10511,5 @@
   "oneOff": "Acquisto unico. La carriera in un club resta gratuita.",
   "needNation": "Scegli un paese per continuare.",
   "failed": "Quel paese non gioca test in questo gioco. Scegline un altro."
- },
- "world": {
-  "matchStats": "Statistiche",
-  "commentary": "Telecronaca",
-  "scoreTry": "META!",
-  "hot": "Caldo",
-  "windy": "Ventoso",
-  "summer": "Estate",
-  "midwinter": "Pieno inverno",
-  "spring": "Primavera",
-  "autumn": "Autunno"
  }
 }

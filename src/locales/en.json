@@ -3742,6 +3742,15 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "matchStats": "Match stats",
+  "commentary": "Commentary",
+  "scoreTry": "TRY!",
+  "hot": "Hot",
+  "windy": "Windy",
+  "summer": "Summer",
+  "midwinter": "Midwinter",
+  "spring": "Spring",
+  "autumn": "Autumn",
   "dtLeadHow": "Leads are rumours. Shortlist likely names in the market, focus the scouting network on the league or brief the chief scout, and they come into focus.",
   "agFirstList": "Current standings: the first list publishes shortly",
   "agFoot": " · your players highlighted · tap a name to scout him",
@@ -10447,16 +10456,5 @@
   "oneOff": "One-off purchase. The club career stays free.",
   "needNation": "Choose a country to carry on.",
   "failed": "That country has no Tests in this game. Choose another."
- },
- "world": {
-  "matchStats": "Match stats",
-  "commentary": "Commentary",
-  "scoreTry": "TRY!",
-  "hot": "Hot",
-  "windy": "Windy",
-  "summer": "Summer",
-  "midwinter": "Midwinter",
-  "spring": "Spring",
-  "autumn": "Autumn"
  }
 }
