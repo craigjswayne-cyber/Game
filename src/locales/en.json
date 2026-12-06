@@ -580,10 +580,9 @@
   "friendlyPlay": "Invite"
  },
  "medical": {
-  "n9Tired": "Tired",
-  "n9Banned": "Banned",
-  "n9Knocks": "Knocks",
-  "n9Injured": "Injured",
+  "n9AtRisk": "At risk",
+  "n9Doubtful": "Doubtful",
+  "n9Out": "Out",
   "headPhysio": "Head physio",
   "reportTitle": "Medical report: {who}",
   "recLight": "Too many tired or overloaded bodies. Ease off this week.",

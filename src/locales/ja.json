@@ -571,10 +571,9 @@
   "friendlyPlay": "招待"
  },
  "medical": {
-  "n9Tired": "疲労",
-  "n9Banned": "出場停止",
-  "n9Knocks": "打撲",
-  "n9Injured": "負傷",
+  "n9AtRisk": "要注意",
+  "n9Doubtful": "出場微妙",
+  "n9Out": "離脱",
   "headPhysio": "チーフフィジオ",
   "reportTitle": "メディカルレポート：{who}",
   "recLight": "疲労や負荷過多の選手が多すぎる。今週は軽めに。",

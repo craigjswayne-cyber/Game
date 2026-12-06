@@ -591,10 +591,9 @@
   "friendlyPlay": "Invitar"
  },
  "medical": {
-  "n9Tired": "Cansados",
-  "n9Banned": "Sancionados",
-  "n9Knocks": "Golpes",
-  "n9Injured": "Lesionados",
+  "n9AtRisk": "En riesgo",
+  "n9Doubtful": "Dudas",
+  "n9Out": "Bajas",
   "headPhysio": "Jefe de fisios",
   "reportTitle": "Informe médico: {who}",
   "recLight": "Demasiados cuerpos cansados o sobrecargados. Afloja esta semana.",

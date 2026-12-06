@@ -579,10 +579,9 @@
   "friendlyPlay": "Nooi"
  },
  "medical": {
-  "n9Tired": "Moeg",
-  "n9Banned": "Geskors",
-  "n9Knocks": "Houe",
-  "n9Injured": "Beseer",
+  "n9AtRisk": "In gevaar",
+  "n9Doubtful": "Twyfelagtig",
+  "n9Out": "Uit",
   "headPhysio": "Hooffisio",
   "reportTitle": "Mediese verslag: {who}",
   "recLight": "Te veel moeë of oorlaaide liggame. Neem dit hierdie week rustiger.",

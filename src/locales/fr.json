@@ -595,10 +595,9 @@
     "friendlyPlay": "Inviter"
   },
   "medical": {
-    "n9Tired": "Fatigués",
-    "n9Banned": "Suspendus",
-    "n9Knocks": "Pépins",
-    "n9Injured": "Blessés",
+    "n9AtRisk": "À risque",
+    "n9Doubtful": "Incertains",
+    "n9Out": "Absents",
     "headPhysio": "Kiné en chef",
     "reportTitle": "Rapport médical : {who}",
     "recLight": "Trop d'organismes fatigués ou surchargés. Levez le pied cette semaine.",

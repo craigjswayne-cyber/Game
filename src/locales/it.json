@@ -590,10 +590,9 @@
   "friendlyPlay": "Invitare"
  },
  "medical": {
-  "n9Tired": "Stanchi",
-  "n9Banned": "Squalificati",
-  "n9Knocks": "Acciacchi",
-  "n9Injured": "Infortunati",
+  "n9AtRisk": "A rischio",
+  "n9Doubtful": "In dubbio",
+  "n9Out": "Fuori",
   "headPhysio": "Fisioterapista capo",
   "reportTitle": "Rapporto medico: {who}",
   "recLight": "Troppi fisici stanchi o sovraccarichi. Allenta questa settimana.",

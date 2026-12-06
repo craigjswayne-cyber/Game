@@ -24,3 +24,10 @@
 .s9f .physio-row { border-top: 0; }
 .s9f .physio-row + .physio-row { border-top: 1px solid var(--glass-line); }
 .s9f .physio-report .med-pill { font-family: var(--cond); font-size: 0.875rem; }
+/* the way back: a thin bar, the done share of his lay-off in the action
+   colour, the rest the empty track */
+.med9-back { position: relative; height: 4px; margin: 8px 0 2px; border-radius: var(--radius-pill); background: var(--glass-3); overflow: hidden; }
+.med9-back > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--primary); border-radius: var(--radius-pill); }
+.s9f .med-head > svg.disc { flex: none; }
+.med9-jhead { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
+.med9-jhead .help-tip { padding: 0; }
