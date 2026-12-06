@@ -285,10 +285,32 @@ export function openingBudget(raw: number, leagueId: string): number {
  */
 export function wizardAim(defs: LeagueDef[], clubId: string, seed: number, challengeId?: string): string {
   void defs
+  return wizardPreview(clubId, seed, challengeId).aim
+}
+
+/** WHAT THE WIZARD SHOWS OF A CLUB, read off the career itself (QA, 6 Dec
+ *  2026): the board's aim, the transfer budget (a women's club's is its
+ *  opening money, not the raw figure: Barnsley read £42k in the wizard and
+ *  £357k on day one) and the squad's value as the Club screen sums it (the
+ *  built players, academy and all: Bath read £159m against £224m). Kept per
+ *  club, seed and challenge, so a club looked at twice is built once. */
+export interface WizardPreview { aim: string; budget: number; squadValue: number }
+const previews = new Map<string, WizardPreview>()
+export function wizardPreview(clubId: string, seed: number, challengeId?: string): WizardPreview {
+  const key = `${clubId}|${seed}|${challengeId ?? ''}`
+  const hit = previews.get(key)
+  if (hit) return hit
   const pid = peekPid()
   try {
     const g = newGame(clubId, '', seed, challengeId, 'coach', isWomensId(clubId) ? 'w' : 'm')
-    return boardTarget(g, clubId).text
+    const club = g.clubs[clubId]
+    const out: WizardPreview = {
+      aim: boardTarget(g, clubId).text,
+      budget: club?.budget ?? 0,
+      squadValue: (club?.players ?? []).reduce((s, id) => s + (g.players[id]?.value ?? 0), 0),
+    }
+    previews.set(key, out)
+    return out
   } finally {
     resetIds(pid)
   }

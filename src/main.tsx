@@ -123,7 +123,14 @@ void ensureLang(getLang()).finally(() => {
 // claim), so a long play session can run stale JS without knowing - offer a
 // one-tap refresh, but never force it: a reload mid-match would lose the
 // live match state.
-if ('serviceWorker' in navigator && !location.hostname.includes('localhost')) {
+// ONLY A BUILT GAME HAS A WORKER (QA, 6 Dec 2026). On the dev server, opened
+// on a phone by its LAN address, the worker cached the unhashed /src/ modules
+// cache-first and served old code after an edit. A dev page now removes any
+// worker an earlier visit left behind.
+if (import.meta.env.DEV && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(rs => { for (const r of rs) void r.unregister() }).catch(() => {})
+}
+if (import.meta.env.PROD && 'serviceWorker' in navigator && !location.hostname.includes('localhost')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').then((reg) => {
       // long sessions still hear about new deploys without a navigation

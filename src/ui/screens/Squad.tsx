@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useVisitState } from '../visitState'
-import { useNarrowPhone } from '../tablet'
+import { useCompactPhone, useNarrowPhone } from '../tablet'
 import { useStore } from '../../store'
 import { NatSquad } from './Country'
 import { NatCampaign } from '../NatCampaign'
@@ -85,6 +85,8 @@ export default function Squad() {
   const [side, setSide] = useVisitState<'club' | 'country'>('side', 'club')
 
   const narrow = useNarrowPhone()
+  // under 400px the name is the initial and the surname (components.tsx shortName)
+  const compact = useCompactPhone()
   const club = game.clubs[game.userClubId]
   const stars = useMemo(() => starPlayerIds(game, club.id), [game, club.id, game.week])
   // the ledger's denominator, computed once for the whole table (F18)
@@ -142,7 +144,7 @@ export default function Squad() {
         {/* red while he is away with his country (user: "if a player is on
             International duty they should have a red colour for their name") -
             one glance down the list shows who the Test window has taken */}
-        <LoanName p={p} className="nm" style={p.natSquad ? { color: 'var(--danger)', fontWeight: 700 } : undefined} />
+        <LoanName p={p} short={compact} className="nm" style={p.natSquad ? { color: 'var(--danger)', fontWeight: 700 } : undefined} />
         {club.captain === p.id && <b style={{ color: 'var(--gold)' }}>(C)</b>}
         {stars.has(p.id) && <Mark name="star" color="var(--gold)" />}
         <AvailTag p={p} g={game} />

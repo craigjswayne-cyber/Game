@@ -4,6 +4,7 @@ import { Flag } from './flags'
 import { t } from '../game/i18n'
 import { condBand } from '../game/condition'
 import { Glyph } from './glyphs'
+import { surname } from '../game/surname'
 import { rewardedCapped, showRewarded, type RewardedPlace } from '../game/monetise'
 // the store, for ClubLink's one job: opening a club. store.ts imports nothing
 // from ui/, so this direction is the only one and there is no cycle.
@@ -319,10 +320,20 @@ export function ClubStars({ rep, size = 12 }: { rep: number; size?: number }) {
       {Array.from({ length: 5 }, (_, i) => {
         const lit = i < full
         const isHalf = i === full && half
+        // a half is the next star half lit, not a "½" glyph in the middle of
+        // the row (QA, 6 Dec 2026: 1.5 read as "★½★★★")
+        if (isHalf) return (
+          <span key={i} style={{ display: 'inline-block', width: '1em', textAlign: 'center', position: 'relative', color: 'var(--text-muted)' }}>
+            ★
+            <span aria-hidden="true" style={{ position: 'absolute', left: 0, top: 0, width: '50%', overflow: 'hidden', color: 'var(--gold)', textAlign: 'left' }}>
+              <span style={{ display: 'inline-block', width: '1em', textAlign: 'center' }}>★</span>
+            </span>
+          </span>
+        )
         return (
           <span key={i} style={{ display: 'inline-block', width: '1em', textAlign: 'center',
-            color: lit || isHalf ? undefined : 'var(--text-muted)' }}>
-            {isHalf ? '½' : '★'}
+            color: lit ? undefined : 'var(--text-muted)' }}>
+            ★
           </span>
         )
       })}
@@ -365,13 +376,22 @@ export function availabilityTag(p: Player, week: number): { txt: string; color: 
  *  colour is a token (--loan) set for every theme and skin; the status stays
  *  in the text for a screen reader. `className` lets a table make it the one
  *  part of the row that gives way to an ellipsis. */
-export function LoanName({ p, className = '', style }: { p: Player; className?: string; style?: CSSProperties }) {
+export function LoanName({ p, className = '', style, short = false }: { p: Player; className?: string; style?: CSSProperties; short?: boolean }) {
   const loan = !!p.loanFrom
   return (
-    <span className={`${className}${loan ? ' nm-loan' : ''}`.trim() || undefined} style={style}>
-      {p.name}{loan && <span className="sr-only"> ({t('common.onLoanSr')})</span>}
+    <span className={`${className}${loan ? ' nm-loan' : ''}`.trim() || undefined} style={style} title={short ? p.name : undefined}>
+      {short ? shortName(p.name) : p.name}{loan && <span className="sr-only"> ({t('common.onLoanSr')})</span>}
     </span>
   )
+}
+
+/** "Charlie Ewels" as "C. Ewels", "Jack van Poortvliet" as "J. van
+ *  Poortvliet": the initial and the whole surname (surname.ts), for a table
+ *  too narrow for the full name (QA, 6 Dec 2026: at 384px the squad read
+ *  "Charlie Ew..." and "Sam Unde..."). A single name stays whole. */
+export function shortName(name: string): string {
+  const parts = (name ?? '').trim().split(/\s+/)
+  return parts.length < 2 ? name : `${parts[0][0]}. ${surname(name)}`
 }
 
 /** The one line under a table that explains the loan colour, shown only when

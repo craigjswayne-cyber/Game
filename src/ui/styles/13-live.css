@@ -249,27 +249,27 @@
      (2.0 stage 4: no gradients outside the world) */
 }
 .ft-stamp b {
-  /* sized to the phone, on one line: "MATCH NUL" at a flat 64px broke onto
-     two lines and ran off both edges of a 320 screen, and off a 412 one in
-     French (1.8.4 m12) */
-  font-family: var(--cond); font-size: min(64px, 13vw); font-weight: 700;
-  letter-spacing: min(6px, 1.4vw); transform: rotate(-6deg); white-space: nowrap; text-transform: uppercase;
-  padding: 4px min(26px, 5vw); border: 5px solid currentColor; border-radius: var(--radius);
-  background: var(--prop-white);
-
+  /* A QUIET BAND, NOT A STAMP (2.0 QA, 6 Dec 2026: the tilted, scaled-in
+     "VICTORY" sat over the controls and the result card; the art direction
+     asks for a calm band). Level, on glass, the verdict in the kit-free
+     result colour, one line at any width. */
+  font-family: var(--cond); font-size: min(34px, 8.5vw); font-weight: 700;
+  letter-spacing: min(3px, 0.8vw); white-space: nowrap; text-transform: uppercase;
+  padding: 8px min(28px, 6vw); border: 1px solid color-mix(in srgb, var(--text-primary) 10%, transparent);
+  border-radius: var(--radius); background: var(--glass, #1a201ed9);
 }
 .ft-stamp span {
-  margin-top: 10px; font-family: var(--cond); font-size: 1.625rem; font-weight: 700;
-  color: var(--prop-ink);
+  margin-top: 8px; font-family: var(--cond); font-size: 1.125rem; font-weight: 700;
+  color: var(--text-primary);
 }
 .ft-stamp.w b { color: var(--text-positive); }
 .ft-stamp.l b { color: var(--text-negative); }
 .ft-stamp.d b { color: var(--text-muted); }
 @keyframes ftstamp {
-  0% { opacity: 0; transform: scale(1.9); }
-  14% { opacity: 1; transform: scale(1); }
+  0% { opacity: 0; }
+  14% { opacity: 1; }
   72% { opacity: 1; }
-  100% { opacity: 0; transform: scale(.98); }
+  100% { opacity: 0; }
 }
 
 /* last-10-minutes possession strip with the momentum needle riding it */
@@ -279,10 +279,12 @@
 }
 .last10 .l10-label {
   font-family: var(--cond); letter-spacing: 1.2px; font-weight: 700; text-transform: uppercase;
-  color: var(--text-muted); white-space: nowrap;
+  color: var(--text-muted);
   /* a long label gives way before the away count does: the French one pushed
-     that count off a 320px screen and the match page scrolled sideways */
-  min-width: 0; overflow: hidden; text-overflow: ellipsis;
+     that count off a 320px screen and the match page scrolled sideways. It
+     wraps to a second line rather than losing its end to an ellipsis (2.0 QA:
+     "PENALTIES · POSSESSION LAST 10'" was cut at 384px) */
+  min-width: 0; overflow-wrap: anywhere; line-height: 1.15; text-align: center;
 }
 .last10 .l10-bar {
   /* at least a readable strip: at 320px the label took all but 10px (1.9.15) */

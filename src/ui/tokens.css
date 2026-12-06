@@ -582,7 +582,7 @@
   --gold: #7A5300;
   --gold-fill: #FFB800;
   --gold-tint: #FDF0D5;
-  --on-gold: #FFFFFF;
+  --on-gold: #1A1206;  /* dark ink on the gold: white was 1.7 to 2.4 to 1 (2.0 QA) */
   --on-gold-fill: #1f1708;
 
   --danger: #C22E20;
@@ -638,7 +638,7 @@
   --gold: #6E5210;
   --gold-fill: #C9A227;
   --gold-tint: #F7EDD4;
-  --on-gold: #FFFCFC;
+  --on-gold: #1A1206;  /* dark ink on the gold: white was 1.7 to 2.4 to 1 (2.0 QA) */
   --on-gold-fill: #1f1708;
 
   --danger: #B32E22;
@@ -685,7 +685,7 @@
   --gold: #6E5210;
   --gold-fill: #C9A227;
   --gold-tint: #F7EDD4;
-  --on-gold: #FFFDF8;
+  --on-gold: #1A1206;  /* dark ink on the gold: white was 1.7 to 2.4 to 1 (2.0 QA) */
   --on-gold-fill: #1f1708;
 
   --danger: #B32E22;
@@ -736,7 +736,7 @@
   --gold: #6B5010;
   --gold-fill: #C8A05A;
   --gold-tint: #F5EEDD;
-  --on-gold: #FFFFFF;
+  --on-gold: #1A1206;  /* dark ink on the gold: white was 1.7 to 2.4 to 1 (2.0 QA) */
   --on-gold-fill: #1f1708;
 
   --danger: #C1281F;
@@ -833,8 +833,9 @@ html[data-lite="on"] .app {
 /* MOTION OFF IN SETTINGS (device.ts setMotionPref, data-still). The phone's
    reduce-motion setting is honoured rule by rule across the styles; the
    game's own switch says the same once, here: nothing glides, pulses or
-   counts up, and everything still arrives in its final place. */
-html[data-still="on"] *,
+   counts up, and everything still arrives in its final place. The full-time
+   band keeps its hold-and-clear, which only fades. */
+html[data-still="on"] *:not(.ft-stamp),
 html[data-still="on"] *::before,
 html[data-still="on"] *::after {
   animation-duration: 1ms !important;

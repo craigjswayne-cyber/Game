@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { SectionTitle, Toggle } from '../components'
 import { introOn, setIntroOn } from '../Intro'
 import { hapticsOn, setHapticsOn } from '../audio'
-import { LANGS, getLang, t } from '../../game/i18n'
+import { LANGS, ensureLang, getLang, t } from '../../game/i18n'
 import { Glyph } from '../glyphs'
 import { adPrivacyAvailable, showAdPrivacy } from '../../game/monetise'
 import { liteGuess, litePref, motionPref, setLitePref, setMotionPref, type LitePref } from '../../world/device'
@@ -77,6 +77,7 @@ export default function Settings() {
   const [haptics, setHaptics] = useState(hapticsOn)
   const [motion, setMotion] = useState(motionPref)
   const [lite, setLite] = useState<LitePref>(litePref)
+  const [langMsg, setLangMsg] = useState<string | null>(null)
 
   return (
     <>
@@ -198,9 +199,17 @@ export default function Settings() {
         </div>
         <select className="inline-input lang-select" value={lang} aria-label={t('menu.language')}
           style={{ width: '100%', marginTop: 8, fontSize: '0.8125rem', padding: '6px 10px', lineHeight: 1.2 }}
-          onChange={ev => setLang(ev.target.value as typeof lang)}>
+          onChange={ev => {
+            const l = ev.target.value as typeof lang
+            setLangMsg(null)
+            setLang(l)
+            // offline, a language never fetched cannot load: say so rather than
+            // stay quietly in this one (QA, 6 Dec 2026)
+            void ensureLang(l).then(okd => { if (!okd) setLangMsg(t('settings.langOffline')) })
+          }}>
           {LANGS.map(l => <option key={l.code} value={l.code} lang={l.code}>{l.label}</option>)}
         </select>
+        {langMsg && <div className="meta" role="status" style={{ marginTop: 6, color: 'var(--danger)' }}>{langMsg}</div>}
       </div>
 
       {/* ---- advert privacy choices (1.8.11) ----
