@@ -3802,6 +3802,7 @@
   "infTheLeague": "Die liga",
   "infWorldClass": "Wêreldklas",
   "gvOpened": "Nou oop: {name}, vlak {n}",
+  "gvSeats": "Nou oop: {n} nuwe sitplekke by {name}",
   "gvSite": "Bouers op die terrein: {name}",
   "gvLabel": "Jou veld. Tik op 'n gebou om dit hieronder te vind.",
   "jbApplied": "Aansoek gedoen",

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FacilityId, GameState } from '../game/model'
-import { FACILITY_INFO } from '../game/model'
+import { FACILITY_INFO, groundLevel } from '../game/model'
 import type { CampusId } from '../game/campusPlots'
 import { t, localeTag } from '../game/i18n'
 import type { EstateView } from '../world/estate'
 import type { SiteId } from '../world/facilities'
 import { groundFor } from '../world/fromgame'
 import { worldDay } from '../world/season'
+import { liteOn, motionOn } from '../world/device'
 import './styles/groundview.css'
 
 /**
@@ -25,22 +26,24 @@ import './styles/groundview.css'
 
 const FACS = Object.keys(FACILITY_INFO) as FacilityId[]
 
-/** can this browser draw the ground at all */
+/** can this browser draw the ground at all. Asked once a session, and the
+ *  probe's context is given straight back: each visit used to leave one
+ *  open, and iOS kills the oldest when there are too many (review I-10). */
+let drawable: boolean | null = null
 function canDraw(): boolean {
+  if (drawable != null) return drawable
   try {
     const c = document.createElement('canvas')
-    return !!(c.getContext('webgl2') || c.getContext('webgl'))
-  } catch { return false }
-}
-const motionOn = () => document.documentElement.dataset.motion === 'on'
-  && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-/** a weaker phone: fewer pixels, coarser shadows, no antialiasing */
-const liteOn = () => {
-  const n = navigator as Navigator & { deviceMemory?: number }
-  return /[?&]lite=1\b/.test(location.search) || (n.deviceMemory ?? 8) <= 3 || (n.hardwareConcurrency ?? 8) <= 4
+    const gl = (c.getContext('webgl2') ?? c.getContext('webgl')) as WebGLRenderingContext | null
+    drawable = !!gl
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+  } catch { drawable = false }
+  return drawable
 }
 
-type Seen = { f: Record<string, number>; b: string | null }
+/** what has been seen: facility levels, the builders' site, and the seats
+ *  and the ground's level (absent on a record from before 2.0 fix I-8) */
+type Seen = { f: Record<string, number>; b: string | null; cap?: number; lvl?: number }
 const seenKey = (g: GameState) => `rm-ground-seen:${g.seed}:${g.userClubId}`
 const readSeen = (g: GameState): Seen | null => { try { const s = localStorage.getItem(seenKey(g)); return s ? JSON.parse(s) as Seen : null } catch { return null } }
 const writeSeen = (g: GameState, s: Seen) => { try { localStorage.setItem(seenKey(g), JSON.stringify(s)) } catch { /* private mode: the reveal just plays again */ } }
@@ -109,8 +112,14 @@ export default function GroundView({ game, onPick, fallback }: {
     if (before) {
       for (const id of FACS) if ((levels[id] ?? 0) > (before.f[id] ?? 0)) reveal.push(id)
       if (build && build !== before.b && !reveal.includes(build)) reveal.push(build)
+      // A STAND OPENS (review I-8): new seats get their line, and a ground
+      // that has gone up a level rises out of the grass like any building
+      const cap = club.capacity, lvl = groundLevel(cap)
+      const more = before.cap != null && cap > before.cap ? cap - before.cap : 0
+      if (before.lvl != null && lvl > before.lvl && !reveal.includes('stadium')) reveal.push('stadium')
       const opened = reveal.find(id => id !== build && id !== 'stadium') as FacilityId | undefined
       if (opened) text = t('world.gvOpened', { name: t(FACILITY_INFO[opened].name), n: levels[opened] })
+      else if (more > 0) text = t('world.gvSeats', { n: more.toLocaleString(localeTag()), name: club.stadium })
       else if (build && build !== before.b) text = t('world.gvSite', { name: siteName(build) })
     }
     try {
@@ -120,7 +129,7 @@ export default function GroundView({ game, onPick, fallback }: {
       if (r) v.resize(r.width, r.height)
       setBackdrop(v.backdrop())
     } catch { setMode('off'); return }
-    writeSeen(game, { f: levels, b: build })
+    writeSeen(game, { f: levels, b: build, cap: club.capacity, lvl: groundLevel(club.capacity) })
     if (text) setCaption({ text, key: Date.now() })
     // the dev build's hook for the screenshots and the budget check
     if (import.meta.env.DEV) (window as unknown as { __estate?: EstateView }).__estate = v

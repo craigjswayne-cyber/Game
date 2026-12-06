@@ -3797,6 +3797,7 @@
   "infTheLeague": "The League",
   "infWorldClass": "World class",
   "gvOpened": "Now open: {name}, level {n}",
+  "gvSeats": "Now open: {n} new seats at {name}",
   "gvSite": "Builders on site: {name}",
   "gvLabel": "Your ground. Tap a building to find it below.",
   "jbApplied": "Applied",

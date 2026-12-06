@@ -3830,6 +3830,7 @@
   "infTheLeague": "La liga",
   "infWorldClass": "De talla mundial",
   "gvOpened": "Ya abierto: {name}, nivel {n}",
+  "gvSeats": "Ya abiertas: {n} nuevas localidades en {name}",
   "gvSite": "Obras en marcha: {name}",
   "gvLabel": "Tu estadio. Toca un edificio para encontrarlo abajo.",
   "jbApplied": "Solicitado",

@@ -3645,6 +3645,7 @@
   "infTheLeague": "リーグ",
   "infWorldClass": "ワールドクラス",
   "gvOpened": "完成：{name}（レベル{n}）",
+  "gvSeats": "新たに{n}席がオープン：{name}",
   "gvSite": "工事中：{name}",
   "gvLabel": "あなたのグラウンド。建物をタップすると下の一覧に移動します。",
   "jbApplied": "応募済み",

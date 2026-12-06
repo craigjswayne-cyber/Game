@@ -3839,6 +3839,7 @@
   "infTheLeague": "Il campionato",
   "infWorldClass": "Livello mondiale",
   "gvOpened": "Ora aperto: {name}, livello {n}",
+  "gvSeats": "Ora aperti: {n} nuovi posti a {name}",
   "gvSite": "Cantiere aperto: {name}",
   "gvLabel": "Il tuo stadio. Tocca un edificio per trovarlo qui sotto.",
   "jbApplied": "Candidatura inviata",
