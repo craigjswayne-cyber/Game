@@ -137,7 +137,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
   const place = () => {
     const box = match.getBoundingClientRect()
     let top: number, bottom: number
-    if (matchMedia('(orientation: landscape)').matches) {
+    if (document.documentElement.classList.contains('wide')) {
       const side = match.querySelector('.side')!.getBoundingClientRect(), ad = match.querySelector('.ad')!.getBoundingClientRect()
       top = 8
       bottom = Math.round(box.bottom - ad.top + 6)

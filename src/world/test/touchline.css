@@ -8,7 +8,8 @@
 .tl[hidden] { display: none; }
 /* on a tall phone the sheet lies over the story: the story steps out of the way
    (a composited line could otherwise read through the glass) */
-@media (orientation: portrait) { .tl-open .story, .tl-open .feed { visibility: hidden; } }
+:where(html:not(.wide)) .tl-open .story, :where(html:not(.wide)) .tl-open .feed { visibility: hidden; }
+
 /* solid enough that the story under it never reads through, lite or not */
 .tl.glass, .lite .tl.glass { background: rgba(18, 23, 22, .97); }
 @keyframes tlIn { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
@@ -117,11 +118,11 @@ b.green, .nrg.green { background: var(--green); } b.amber, .nrg.amber { backgrou
 html.still .tl, html.still .tl-nudge, html.still .tl.nudge { animation: none; }
 @media (prefers-reduced-motion: reduce) { .tl, .tl-nudge, .tl.nudge { animation: none; } }
 
-@media (orientation: landscape) {
-  .tl { left: max(12px, env(safe-area-inset-left)); padding: 12px 14px 14px; gap: 8px; }
-  .tl-top { top: -12px; margin: -12px -14px 0; padding: 12px 14px 8px; }
-  .tl-options { grid-template-columns: 1fr 1fr 1fr; }
-  .tl-opt { grid-template-columns: 1fr; justify-items: start; gap: 8px; align-content: start; }
-  .tl-talks { grid-template-columns: 1fr 1fr 1fr; }
-  .tl-nudge { padding: 6px 12px; font-size: .82rem; }
-}
+/* on its side (html.wide) */
+:where(html.wide) .tl { left: max(12px, env(safe-area-inset-left)); padding: 12px 14px 14px; gap: 8px; }
+:where(html.wide) .tl-top { top: -12px; margin: -12px -14px 0; padding: 12px 14px 8px; }
+:where(html.wide) .tl-options { grid-template-columns: 1fr 1fr 1fr; }
+:where(html.wide) .tl-opt { grid-template-columns: 1fr; justify-items: start; gap: 8px; align-content: start; }
+:where(html.wide) .tl-talks { grid-template-columns: 1fr 1fr 1fr; }
+:where(html.wide) .tl-nudge { padding: 6px 12px; font-size: .82rem; }
+

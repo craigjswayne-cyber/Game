@@ -495,30 +495,71 @@ const minuteNow = () => {
 }
 const host = $('.world'); host.appendChild(view.canvas)
 /** A PHONE ON ITS SIDE (owner, 6 Dec: "when switching to horizontal it all went
- *  weird, zoomed out"). Wider than tall, the page is laid out for it (test.css):
+ *  weird, zoomed out"). Turned, the page is laid out for it (test.css, html.wide):
  *  the scorebug small in the top left, stats, commentary and the controls in a
  *  column on the right, and the pitch turned to run across the screen in the
- *  room left of that column, both sets of posts in view. The same CSS rule. */
-const WIDE = matchMedia('(orientation: landscape)')
+ *  room left of that column, both sets of posts in view.
+ *
+ *  THE FRAMING FOLLOWS WHAT IS ON SCREEN (owner, 6 Dec 09:55: "I switched to
+ *  write notes and then came back and it had zoomed out", and "it also zoomed out
+ *  just on its own"). Three things moved the camera that should not have: the
+ *  speed check's verdict (taller than its "Checking" line, and taller still with
+ *  its lite button) pushed the bottom of the pitch's band up whenever it arrived,
+ *  so the pitch shrank a few seconds in, or as the page came back from another
+ *  app; a page squeezed for a moment (a keyboard, the viewer's own bars, a
+ *  notification) went over to the sideways layout and framed the pitch in what
+ *  was left beside the column; and a measure taken while hidden or at no size at
+ *  all could stand. Now: the sideways layout is only for a phone that is itself
+ *  turned (screen.orientation, not the page's shape); the band is measured from
+ *  the status line, so the chip sits over the near grass without moving the
+ *  camera; sizes under 200 px and hidden pages are not measured; and the framing
+ *  is taken again, settled, whenever the page is shown or changes size. */
+function turned(): boolean | null {
+  const t = screen.orientation?.type
+  if (t) return t.startsWith('landscape')
+  const o = (window as unknown as { orientation?: number }).orientation
+  return typeof o === 'number' ? Math.abs(o) === 90 : null
+}
+const wideFor = (w: number, h: number) => w > h && (turned() ?? true)
+let wideNow = wideFor(innerWidth, innerHeight)
+document.documentElement.classList.toggle('wide', wideNow)
 const LAND_YAW = Number(q.get('lyaw')) || 0.12
+/** the smallest page worth framing for: anything less is a page on its way somewhere */
+const MIN_FIT = 200
+let fitKey = ''
 const fit = () => {
-  view.resize(host.clientWidth, host.clientHeight)
+  if (document.visibilityState === 'hidden') return
+  const box = host.getBoundingClientRect()
+  const w = Math.round(box.width), h = Math.round(box.height)
+  if (w < MIN_FIT || h < MIN_FIT) return
+  const wide = wideFor(w, h)
+  if (wide !== wideNow) { wideNow = wide; document.documentElement.classList.toggle('wide', wide) }
   fitNames()
   const sb = $('.scorebug').getBoundingClientRect()
-  const top = sb.bottom + 6
-  if (WIDE.matches) {
-    view.setYaw(LAND_YAW)
+  const top = Math.round(sb.bottom - box.top + 6)
+  let band: [number, number, number, number]
+  if (wide) {
     // the pitch in the room left of the column, under the scorebug and over the ad,
     // clear of the notch where the phone has one on that side (the scorebug's own inset)
     const side = $('.side').getBoundingClientRect(), ad = $('.ad').getBoundingClientRect()
-    view.setBand(top, host.clientHeight - ad.top + 6, Math.max(0, sb.left - 12), host.clientWidth - side.left + 6)
-    return
+    band = [top, Math.round(box.bottom - ad.top + 6), Math.round(Math.max(0, sb.left - box.left - 12)), Math.round(box.right - side.left + 6)]
+  } else {
+    // room for one commentary card above the controls; a second may sit over the near
+    // grass. From the status line, not the controls' top: the speed check's chip over it
+    // comes and goes, and the camera does not move for it
+    const statusTop = $('.controls .status').getBoundingClientRect().top - box.top
+    band = [top, Math.round(h - statusTop + 92), 0, 0]
   }
-  view.setYaw()
-  // room for one commentary card above the controls; a second may sit over the near grass
-  const controlsTop = $('.controls').getBoundingClientRect().top
-  view.setBand(top, host.clientHeight - controlsTop + 84)
+  const key = `${w}x${h} ${wide} ${band.join(',')}`
+  if (key === fitKey) return
+  fitKey = key
+  view.resize(w, h)
+  view.setYaw(wide ? LAND_YAW : undefined)
+  view.setBand(...band)
 }
+/** framed again once the page has settled: a burst of size changes is one change */
+let fitTimer = 0
+const fitSoon = () => { window.clearTimeout(fitTimer); fitTimer = window.setTimeout(() => requestAnimationFrame(fit), 90) }
 // LONG NAMES (review M-16): "NEW ZEALAND" or a long French or Afrikaans name used to be cut
 // to "NEW ZEA..." at 390 px; each name steps its type down until it fits, the ellipsis only
 // a last resort below 0.75rem. Measured again whenever the scorebug changes shape.
@@ -532,12 +573,19 @@ function fitNames() {
     for (let rem = 1.15; el.scrollWidth > el.clientWidth + 1 && rem > 0.75; rem -= 0.05) el.style.fontSize = `${rem.toFixed(2)}rem`
   }
 }
-// the controls grow while the speed check's chip is up, and shrink when it is closed;
-// turning the phone changes all of it (some phones report the turn before the new size)
+// any change of size or turn, the viewer's bars coming and going, and the page
+// coming back from another app (some phones report the turn before the new size)
 {
-  const ro = new ResizeObserver(fit); ro.observe(host); ro.observe($('.controls')); ro.observe($('.scorebug'))
-  WIDE.addEventListener('change', () => requestAnimationFrame(fit))
-  addEventListener('orientationchange', () => requestAnimationFrame(fit))
+  const ro = new ResizeObserver(fitSoon); ro.observe(host); ro.observe($('.controls')); ro.observe($('.scorebug'))
+  addEventListener('resize', fitSoon)
+  visualViewport?.addEventListener('resize', fitSoon)
+  screen.orientation?.addEventListener?.('change', fitSoon)
+  addEventListener('orientationchange', fitSoon)
+  // shown again: framed at once from what is there now, and again once it has settled
+  const back = () => { if (document.visibilityState !== 'hidden') { fitKey = ''; fit(); fitSoon() } }
+  document.addEventListener('visibilitychange', back)
+  addEventListener('pageshow', back)
+  addEventListener('focus', back)
 }
 fit()
 
@@ -584,6 +632,64 @@ const cardWord = (e: MatchEvent) => {
 }
 const lineRow = (e: MatchEvent, k: number, cls: string) =>
   ({ k, html: `<div data-k="${k}" class="${cls}${['TRY', 'PEN', 'CON', 'DG', 'YC', 'RC'].includes(e.type) || STOP_LINES.has(k) ? ' key' : ''}${tenseAt(k) ? ' late' : ''}${e.type === 'YC' ? ' yc' : e.type === 'RC' ? ' rc' : ''}${teamTint(e)}" style="${teamVar(e)}"><span class="min">${e.min}'</span><span>${e.type === 'YC' || e.type === 'RC' ? `<i class="card-chip" aria-hidden="true"></i>${cardWord(e)}` : ''}${e.text}</span></div>` })
+/** THE CARDS ON THE PITCH TELL THE MOMENT ON THE PITCH (owner, 6 Dec 09:55: "We still
+ *  have commentary notes on screen when they were 5-10 minutes previous. The
+ *  commentary notes need to be on screen but changing when on pitch action is shown
+ *  so it's clear what is happening"). The cards over the pitch hold the moment being
+ *  played and nothing older: its own build-up (the engine's lines since the moment
+ *  before it, and only from the last LEAD_MIN minutes), then its result. (They used
+ *  to hold only the scores and cards, so a 6' yellow card sat under an 11' try.) A conversion keeps its
+ *  try. With no build-up line to tell, a card says what is coming (an attack, a kick
+ *  at goal) so the card is up for the whole moment, not only once it is decided. */
+const LEAD_MIN = 3
+const BENCH_LINE = /^comm\.(sub[A-Z]|coach|shirtSwap)/
+/** the moment the cards are telling: the one on the pitch, or the last one reached */
+const momentFor = (upTo: number) => {
+  if (mode === 'clip' && clips[ci] && clips[ci].at <= upTo + 1) return ci
+  let j = -1
+  for (let k = 0; k < clips.length && clips[k].at <= upTo; k++) j = k
+  return j
+}
+function momentRows(upTo: number): { k: number; html: string }[] {
+  const j = momentFor(upTo)
+  // the play itself: the engine's running lines too (its 'SUB' lines), not the bench's
+  // or the coaches' (a replacement, a change of plan), which belong to the story
+  const shown = (k: number) => !!events[k]?.text && !BENCH_LINE.test(events[k].k ?? '')
+  if (j < 0) {
+    // before the first moment: the last line only, and only if it is recent
+    const k = upTo, e = events[k]
+    return e && shown(k) ? [lineRow(e, k, 'card glass')] : []
+  }
+  const c = clips[j], at = c.at, e = events[at]
+  // where this moment's own lines start: after the moment before it (a conversion
+  // keeps its try), and never more than LEAD_MIN minutes before it
+  const prev = clips[j - 1]
+  let from = prev ? prev.at + 1 : 0
+  const keepsTry = prev && c.spec.kind === 'kick' && prev.spec.kind === 'try' && events[at]?.type !== 'PEN' && events[at]?.type !== 'DG' && at - prev.at <= 2
+  if (keepsTry) from = prev.at
+  const minFrom = (e?.min ?? 0) - LEAD_MIN
+  const rows: { k: number; html: string }[] = []
+  for (let k = from; k <= upTo && k < events.length; k++) {
+    if (!shown(k)) continue
+    if (k < at && events[k].min < minFrom && !(keepsTry && k === prev.at)) continue
+    rows.push(lineRow(events[k], k, 'card glass'))
+  }
+  // nothing of its build-up to tell: say what is coming, in the side's colours
+  if (!rows.some(r => r.k < at)) rows.unshift(buildUpRow(j))
+  return rows.slice(-2)
+}
+/** the card that opens a moment with no build-up line: whose ball and what kind of moment */
+function buildUpRow(j: number): { k: number; html: string } {
+  const c = clips[j], e = events[c.at]
+  const sideId = sideIdOf(c.spec.attackHome), team = sideName(sideId)
+  const kicker = e?.teamId === sideId ? e.playerName ?? undefined : undefined
+  const drop = e?.type === 'DG' || /^comm\.(dg|drop)/i.test(e?.k ?? '')
+  const text = c.spec.kind !== 'kick' ? tr('world.buildAttack', { team })
+    : kicker ? tr(drop ? 'world.buildDrop' : 'world.buildKick', { player: kicker }) : tr('world.buildKickTeam', { team })
+  const fake = { min: e?.min ?? 0, type: 'BUILD', teamId: sideId, text } as unknown as MatchEvent
+  // keyed below every real line, so the real ones take its place as they arrive
+  return lineRow(fake, -1 - j, 'card glass build')
+}
 let walk: Walkout | undefined = undefined   // set once the clips are ready below; the walk-out, full time and the bench (walkout.ts)
 const feed = $('.feed')
 function showLines(upTo: number) {
@@ -591,16 +697,7 @@ function showLines(upTo: number) {
   shownTo = upTo
   walk?.passed(upTo)
   touch?.passed(upTo)
-  // only the moment on the pitch now: a line from an earlier moment goes when
-  // the next one starts (owner, 6 Dec: a try showed under the last kick's line)
-  // a conversion straight after its try is part of the try's moment
-  const ats = [...new Set(clips.map(c => c.at).filter(a => a <= upTo))]
-  const kindAt = (a: number) => clips.find(c => c.at === a)?.spec.kind
-  let p = ats.length - 2
-  if (p >= 0 && ats[p + 1] === ats[p] + 1 && kindAt(ats[p]) === 'try' && kindAt(ats[p + 1]) === 'kick') p--
-  const from = p >= 0 ? ats[p] + 1 : 0
-  const recent = events.slice(0, upTo + 1).map((e, k) => ({ e, k })).filter(x => x.k >= from && x.e.text && (x.e.type !== 'SUB' || STOP_LINES.has(x.k))).slice(-2)
-  feedTo(feed, recent.map(x => lineRow(x.e, x.k, 'card glass')))
+  feedTo(feed, momentRows(upTo))
   const [h, a] = scoreTo(upTo)
   $('.sb-score').textContent = `${h} – ${a}`
   $('.sb-clock b').textContent = `${events[upTo]?.min ?? 0}'`
@@ -683,6 +780,8 @@ function enterClip(i: number) {
   // the pitch comes up, and this moment's own lines arrive when it happens
   feed.innerHTML = ''
   $('.match').classList.remove('story-on'); view.setActive(true)
+  // and its own card goes up with it: the build-up, never an older line
+  shownTo = -1; showLines(Math.max(0, clips[i].at - 1))
   const e = events[clips[i].at]
   // (the side with the ball: a held-up line is the defence's, the moment the attack's)
   const side = sideName(clips[i].spec.kind === 'heldup' ? sideIdOf(clips[i].spec.attackHome) : e?.teamId === mfx.homeId ? mfx.homeId : mfx.awayId)
@@ -927,11 +1026,22 @@ requestAnimationFrame(tick)
       return ext && gl ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : 'graphics unknown'
     } catch { return 'graphics unknown' }
   })()
-  // measured over the pitch only, from the first moment it is up
+  // measured over the pitch only, from the first moment it is up. ONLY REAL FRAMES
+  // (owner's phone, 6 Dec 09:46: "Struggling: 0 fps" straight after load, 120 fps on
+  // the next): a page that is hidden draws nothing, so ten seconds of wall clock could
+  // hold no frames at all. The time while hidden is thrown away, a gap of half a second
+  // or more is not a frame, and the verdict waits for ten seconds of frames actually drawn.
+  const WANT_MS = 10000, MIN_FRAMES = 120
   const begin = () => setTimeout(() => {
     view.takeFrameTimes()
-    setTimeout(() => {
-      const ft = view.takeFrameTimes().filter(x => x > 0 && x < 500)
+    const ft: number[] = []
+    let drawn = 0
+    const poll = window.setInterval(() => {
+      const got = view.takeFrameTimes()
+      if (document.visibilityState === 'hidden') return
+      for (const x of got) if (x > 0 && x < 500) { ft.push(x); drawn += x }
+      if (drawn < WANT_MS || ft.length < MIN_FRAMES) return
+      window.clearInterval(poll)
       const s = [...ft].sort((a, b) => a - b)
       const med = s[Math.floor(s.length / 2)] ?? 0, p95 = s[Math.floor(s.length * 0.95)] ?? 0
       const fps = med ? Math.round(1000 / med) : 0
@@ -941,7 +1051,7 @@ requestAnimationFrame(tick)
         (verdict === 'Struggling' && !LITE ? '<button type="button">Try lite mode</button>' : '') + '<button type="button" class="x" aria-label="Close">×</button>'
       chip.querySelector('button:not(.x)')?.addEventListener('click', () => { q.set('lite', '1'); location.search = q.toString() })
       chip.querySelector('.x')!.addEventListener('click', () => chip.remove())
-    }, 10000)
+    }, 500)
   }, 1500)
   // skip straight to the first moment, so the check is not waiting on the commentary
   setTimeout(() => { if (mode === 'story' && !walk?.busy() && !touch?.busy() && htHold <= 0) while (ci >= clips.length && !runner.stop()) playOn(events.length + 20)

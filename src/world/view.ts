@@ -72,6 +72,8 @@ export interface WorldView {
    *  floodlights fall on the pitch exactly as they did; the numbers turn to stay upright.
    *  Nothing (undefined) is the turn the world was built with. */
   setYaw: (yaw?: number) => void
+  /** how the camera is framed now (size, band, distance, swing), for probes */
+  framing: () => { w: number; h: number; band: { top: number; bottom: number; left: number; right: number }; dist: number; swing: number }
   /** frame-to-frame times in ms since the last call, for the speed check */
   takeFrameTimes: () => number[]
   dispose: () => void
@@ -225,7 +227,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   // the picture is slid so the pitch is centred in that band.
   let size = { w: 1, h: 1 }, band = { top: 0, bottom: 0, left: 0, right: 0 }
   const corners = (() => {
-    const hl = FIELD_L / 2 + 8, hw = FIELD_W / 2 + 1   // the whole pitch, in-goals included (owner, 5 Dec)
+    const hl = FIELD_L / 2 + num('ingoal', 8), hw = FIELD_W / 2 + 1   // the whole pitch, in-goals included (owner, 5 Dec)
     return [[-hl, -hw], [hl, -hw], [-hl, hw], [hl, hw]].map(([x, z]) => new THREE.Vector3(x, 0, z))
   })()
   const look = new THREE.Vector3()
@@ -248,7 +250,12 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     const usable = Math.max(120, h - band.top - band.bottom)
     const across = Math.max(160, w - band.left - band.right)
     // the pitch may use this share of the band and of the width
-    const wantH = (usable / h) * 2 * 0.97, wantW = (across / w) * 2 * num('fitw', 0.97)
+    // A LITTLE CLOSER (owner, 6 Dec 09:59: "Zoom in a little bit so you can see the discs
+    // clearer"): the pitch is framed 13% bigger than the band, so the camera sits about
+    // that much nearer. What goes is the far corners of the in-goals at the ends and the
+    // stands; both try lines, both sets of posts and the play stay in the picture.
+    const close = num('close', 1.13)
+    const wantH = (usable / h) * 2 * 0.97 * close, wantW = (across / w) * 2 * num('fitw', 0.97) * close
     let lo = 60, hi = 900
     for (let i = 0; i < 28; i++) {
       const mid = (lo + hi) / 2, b = project(mid)
@@ -487,6 +494,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
       ref.turnFace(turn)
       frameCamera()
     },
+    framing: () => ({ w: size.w, h: size.h, band: { ...band }, dist: Math.round(fogBase * 10) / 10, swing: Math.round(swing * 1000) / 1000 }),
     takeFrameTimes: () => times.splice(0, times.length),
     // EVERYTHING GOES (review I-6): the ground, the discs, the canvases drawn
     // for the pitch, the boards, the clouds and the mud, every shadow map,

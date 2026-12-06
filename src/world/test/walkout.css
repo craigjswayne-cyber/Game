@@ -61,7 +61,7 @@
 .wo-cap b { font: 700 1.35rem/1.1 var(--display); letter-spacing: .02em; color: var(--text); }
 
 /* a phone on its side (test.css): the scenes' captions and the result sit over the pitch */
-@media (orientation: landscape) {
-  .wo-chip, .wo-cap { grid-column: 1; grid-row: 2; }
-  .ft-card { grid-column: 1; grid-row: 2; align-self: end; justify-self: center; width: min(460px, calc(100% - 24px)); margin: 0 0 8px; }
-}
+/* on its side (html.wide) */
+:where(html.wide) .wo-chip, :where(html.wide) .wo-cap { grid-column: 1; grid-row: 2; }
+:where(html.wide) .ft-card { grid-column: 1; grid-row: 2; align-self: end; justify-self: center; width: min(460px, calc(100% - 24px)); margin: 0 0 8px; }
+

@@ -278,65 +278,66 @@ html.still .line, html.still .card { transition: none; }
    commentary and the speed check in a column on the right that scrolls on its
    own, the controls at its foot under the right thumb; the ad under the pitch.
    Every edge clear of the notch, whichever side the phone is turned to. */
-@media (orientation: landscape) {
-  .match { --side: clamp(292px, 35vw, 340px);
+/* ON ITS SIDE: html.wide, set by main.ts when the phone itself is turned, not
+   whenever the page is briefly wider than tall (a keyboard, the viewer's bars) */
+:where(html.wide) .match { --side: clamp(292px, 35vw, 340px);
     grid-template-columns: minmax(0, 1fr) var(--side); grid-template-rows: auto minmax(0, 1fr) 50px; }
-  .scorebug { grid-column: 1; grid-row: 1; justify-self: start; width: min(360px, calc(100% - 24px));
+:where(html.wide) .scorebug { grid-column: 1; grid-row: 1; justify-self: start; width: min(360px, calc(100% - 24px));
     margin: max(8px, env(safe-area-inset-top)) 0 0 max(12px, env(safe-area-inset-left)); padding: 7px 12px 8px; }
-  .sb-team { font-size: 1rem; gap: 6px; }
-  .sb-score { font-size: 1.6rem; }
-  .sb-clock { font-size: .85rem; margin-top: 2px; }
-  .sb-poss { margin-top: 5px; grid-template-columns: 30px 1fr 30px; font-size: .78rem; }
-  .sb-poss i { height: 5px; }
-  .sb-label { font-size: .7rem; margin-top: 1px; }
-  .sb-crest { width: 26px; }
-  .sb-crest svg { width: 26px; height: auto; }
-  .spacer, .tag { grid-column: 1; grid-row: 2; }
-  .ad { grid-column: 1; grid-row: 3; padding-left: env(safe-area-inset-left); }
+:where(html.wide) .sb-team { font-size: 1rem; gap: 6px; }
+:where(html.wide) .sb-score { font-size: 1.6rem; }
+:where(html.wide) .sb-clock { font-size: .85rem; margin-top: 2px; }
+:where(html.wide) .sb-poss { margin-top: 5px; grid-template-columns: 30px 1fr 30px; font-size: .78rem; }
+:where(html.wide) .sb-poss i { height: 5px; }
+:where(html.wide) .sb-label { font-size: .7rem; margin-top: 1px; }
+:where(html.wide) .sb-crest { width: 26px; }
+:where(html.wide) .sb-crest svg { width: 26px; height: auto; }
+:where(html.wide) .spacer, :where(html.wide) .tag { grid-column: 1; grid-row: 2; }
+:where(html.wide) .ad { grid-column: 1; grid-row: 3; padding-left: env(safe-area-inset-left); }
 
-  .side { grid-column: 2; grid-row: 1 / 4; position: relative; min-height: 0; display: grid;
+:where(html.wide) .side { grid-column: 2; grid-row: 1 / 4; position: relative; min-height: 0; display: grid;
     grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 6px;
     padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) 0; }
-  .story, .feed { grid-column: 1; grid-row: 1; margin: 0; }
-  .story { padding: 10px 12px; gap: 7px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
-  .story::-webkit-scrollbar { display: none; }
-  .feed { align-self: end; }
-  .card { font-size: .92rem; padding: 8px 12px; }
-  .controls { grid-column: 1; grid-row: 2; margin: 0; gap: 5px; }
+:where(html.wide) .story, :where(html.wide) .feed { grid-column: 1; grid-row: 1; margin: 0; }
+:where(html.wide) .story { padding: 10px 12px; gap: 7px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+:where(html.wide) .story::-webkit-scrollbar { display: none; }
+:where(html.wide) .feed { align-self: end; }
+:where(html.wide) .card { font-size: .92rem; padding: 8px 12px; }
+:where(html.wide) .controls { grid-column: 1; grid-row: 2; margin: 0; gap: 5px; }
 
   /* the stats a little tighter, so the commentary has room under them */
-  .st-head { font-size: .78rem; }
-  .st-rows { gap: 3px; padding-bottom: 5px; }
-  .st-row { grid-template-columns: 22px 1fr 22px; gap: 6px; font-size: .95rem; }
-  .st-row span { gap: 2px; font-size: .78rem; }
-  .st-row i { height: 4px; }
-  .st-sub { font-size: .74rem; }
-  .st-feed { flex: 1 1 0; min-height: 4.6rem; gap: 6px; }
-  .line { font-size: .9rem; grid-template-columns: 30px 1fr; }
+:where(html.wide) .st-head { font-size: .78rem; }
+:where(html.wide) .st-rows { gap: 3px; padding-bottom: 5px; }
+:where(html.wide) .st-row { grid-template-columns: 22px 1fr 22px; gap: 6px; font-size: .95rem; }
+:where(html.wide) .st-row span { gap: 2px; font-size: .78rem; }
+:where(html.wide) .st-row i { height: 4px; }
+:where(html.wide) .st-sub { font-size: .74rem; }
+:where(html.wide) .st-feed { flex: 1 1 0; min-height: 4.6rem; gap: 6px; }
+:where(html.wide) .line { font-size: .9rem; grid-template-columns: 30px 1fr; }
 
   /* the dock across the column, every puck still a thumb's width */
-  .dock { padding: 5px 8px; }
-  .puck { width: 46px; height: 46px; }
-  .puck svg { width: 20px; height: 20px; }
-  .puck.play { width: 58px; height: 58px; margin-top: -12px; }
-  .puck.play svg { width: 26px; height: 26px; }
-  .status { font-size: .82rem; }
-  .speed { padding: 6px 12px; font-size: .82rem; }
-  .speed b { font-size: 1.02rem; }
+:where(html.wide) .dock { padding: 5px 8px; }
+:where(html.wide) .puck { width: 46px; height: 46px; }
+:where(html.wide) .puck svg { width: 20px; height: 20px; }
+:where(html.wide) .puck.play { width: 58px; height: 58px; margin-top: -12px; }
+:where(html.wide) .puck.play svg { width: 26px; height: 26px; }
+:where(html.wide) .status { font-size: .82rem; }
+:where(html.wide) .speed { padding: 6px 12px; font-size: .82rem; }
+:where(html.wide) .speed b { font-size: 1.02rem; }
   /* the verdict's small print one line each, so the column keeps room for the commentary */
-  .speed span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:where(html.wide) .speed span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* between moments the ground stays, resting behind the column, rather than going dark */
-  .story-on .world, .story-on .focus { opacity: .75; }
+:where(html.wide) .story-on .world, :where(html.wide) .story-on .focus { opacity: .75; }
 
-  .moment { right: var(--side); top: 44%; }
-  .sheet { left: max(12px, env(safe-area-inset-left)); right: calc(var(--side) + 6px); top: max(8px, env(safe-area-inset-top)); bottom: 8px; max-height: none; }
-  .hud { right: calc(var(--side) + 8px); bottom: 58px; }
-}
+:where(html.wide) .moment { right: var(--side); top: 44%; }
+:where(html.wide) .sheet { left: max(12px, env(safe-area-inset-left)); right: calc(var(--side) + 6px); top: max(8px, env(safe-area-inset-top)); bottom: 8px; max-height: none; }
+:where(html.wide) .hud { right: calc(var(--side) + 8px); bottom: 58px; }
+
 /* a short phone on its side (360 to 400 tall): the scorebug gives the pitch a little more height */
-@media (orientation: landscape) and (max-height: 400px) {
-  .scorebug { width: min(330px, calc(100% - 24px)); padding: 6px 11px 7px; }
-  .sb-label { display: none; }
+@media (max-height: 400px) {
+  :where(html.wide) .scorebug { width: min(330px, calc(100% - 24px)); padding: 6px 11px 7px; }
+  :where(html.wide) .sb-label { display: none; }
 }
 
 /* ---- A CLOSE FINISH (owner, 6 Dec 2026: "it was missing that tension") ----
@@ -360,8 +361,8 @@ html.still .line, html.still .card { transition: none; }
 /* HALF TIME: the stats hold, headed as such */
 .halftime .st-head b { color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .scorebug.tense .sb-close::before, .sb-score.pulse-lead { animation: none; } }
-@media (orientation: landscape) {
-  .scorebug.tense .sb-clock { font-size: 1rem; margin-top: 3px; }
-  .scorebug.tense .sb-close { font-size: .76rem; padding: 1px 8px; }
-  .sting.stop b, .sting.kick b { font-size: 1.45rem; }
-}
+/* on its side (html.wide) */
+:where(html.wide) .scorebug.tense .sb-clock { font-size: 1rem; margin-top: 3px; }
+:where(html.wide) .scorebug.tense .sb-close { font-size: .76rem; padding: 1px 8px; }
+:where(html.wide) .sting.stop b, :where(html.wide) .sting.kick b { font-size: 1.45rem; }
+
