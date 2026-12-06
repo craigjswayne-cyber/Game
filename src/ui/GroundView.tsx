@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { FacilityId, GameState } from '../game/model'
+import type { EstateStyle, FacilityId, GameState } from '../game/model'
 import { FACILITY_INFO, groundLevel } from '../game/model'
 import type { CampusId } from '../game/campusPlots'
 import { t, localeTag } from '../game/i18n'
@@ -8,6 +8,7 @@ import type { SiteId } from '../world/facilities'
 import { groundFor } from '../world/fromgame'
 import { worldDay } from '../world/season'
 import { canDraw, liteOn, motionOn } from '../world/device'
+import { ESTATE_STYLES, canChooseStyle, estateStyleOf } from '../game/estatestyle'
 import './styles/groundview.css'
 
 /**
@@ -33,11 +34,14 @@ const seenKey = (g: GameState) => `rm-ground-seen:${g.seed}:${g.userClubId}`
 const readSeen = (g: GameState): Seen | null => { try { const s = localStorage.getItem(seenKey(g)); return s ? JSON.parse(s) as Seen : null } catch { return null } }
 const writeSeen = (g: GameState, s: Seen) => { try { localStorage.setItem(seenKey(g), JSON.stringify(s)) } catch { /* private mode: the reveal just plays again */ } }
 
-export default function GroundView({ game, onPick, fallback }: {
+export default function GroundView({ game, onPick, fallback, onStyle }: {
   game: GameState
   onPick?: (fid: CampusId) => void
   /** what to show when the ground cannot be drawn: the 1.9.20 map */
   fallback: React.ReactNode
+  /** THE ESTATE IN YOUR CLUB'S STYLE (game/estatestyle.ts): keep a chosen style. Given,
+   *  and the manager can choose, the chooser shows under the picture */
+  onStyle?: (style: EstateStyle) => void
 }) {
   const [mode, setMode] = useState<'on' | 'off'>(() => (canDraw() ? 'on' : 'off'))
   const box = useRef<HTMLDivElement>(null)
@@ -54,7 +58,12 @@ export default function GroundView({ game, onPick, fallback }: {
   for (const id of FACS) levels[id] = club?.facilities?.[id] ?? 0
   // everything that changes the picture: the estate, the builders, the seats and the week (the light, the grass)
   const siteName = (id: SiteId) => (id === 'stadium' ? club?.stadium ?? '' : t(FACILITY_INFO[id].name))
-  const key = JSON.stringify([levels, build, club?.capacity, game.season, game.week, game.userClubId])
+  // THE STYLE CHOOSER: the style being looked at (null: the sheet is shut), shown in the
+  // picture until it is kept or the sheet is shut again
+  const [preview, setPreview] = useState<EstateStyle | null>(null)
+  const styleNow = estateStyleOf(game, game.userClubId)
+  const chooser = !!onStyle && canChooseStyle(game)
+  const key = JSON.stringify([levels, build, club?.capacity, game.season, game.week, game.userClubId, styleNow, preview])
 
   // start the renderer once, on demand
   useEffect(() => {
@@ -109,7 +118,9 @@ export default function GroundView({ game, onPick, fallback }: {
     }
     try {
       // the season's own light at this ground this week, on a dry day
-      v.rebuild(groundFor(game, game.userClubId, { reveal }), worldDay(game, { week: game.week, homeId: game.userClubId }, 'Dry').look)
+      const spec = groundFor(game, game.userClubId, { reveal })
+      if (preview) spec.style = preview
+      v.rebuild(spec, worldDay(game, { week: game.week, homeId: game.userClubId }, 'Dry').look)
       const r = box.current?.getBoundingClientRect()
       if (r) v.resize(r.width, r.height)
       setBackdrop(v.backdrop())
@@ -129,7 +140,9 @@ export default function GroundView({ game, onPick, fallback }: {
 
   if (mode === 'off' || !club) return <>{fallback}</>
   const siteLine = build ? t('world.gvSite', { name: siteName(build) }) : null
-  return (
+  const word = (st: EstateStyle) => t(`world.style${st[0].toUpperCase()}${st.slice(1)}`)
+  const shown = preview ?? styleNow
+  return (<>
     <div className="gv" ref={box} style={{ background: backdrop }}>
       <div className="gv-tag">
         <b>{club.stadium}</b>
@@ -140,6 +153,29 @@ export default function GroundView({ game, onPick, fallback }: {
           {caption?.text ?? siteLine}
         </div>
       )}
+      {chooser && !preview && (
+        <button className="gv-style" onClick={e => { e.stopPropagation(); setPreview(styleNow) }} aria-haspopup="dialog">
+          {t('world.styleOpen', { name: word(styleNow) })}
+        </button>
+      )}
     </div>
-  )
+    {chooser && preview && (
+      <div className="gv-sheet" role="dialog" aria-label={t('world.styleTitle')}>
+        <div className="gv-sheet-head">{t('world.styleTitle')}</div>
+        <div className="gv-sheet-sub">{t('world.styleSub')}</div>
+        <div className="gv-chips" role="radiogroup">
+          {ESTATE_STYLES.map(st => (
+            <button key={st} role="radio" aria-checked={shown === st} className={`gv-chip${shown === st ? ' on' : ''}`} onClick={() => setPreview(st)}>
+              {word(st)}
+            </button>
+          ))}
+        </div>
+        <div className="gv-sheet-line">{t(`world.style${shown[0].toUpperCase()}${shown.slice(1)}Line`)}</div>
+        <div className="gv-sheet-acts">
+          <button className="btn ghost" onClick={() => setPreview(null)}>{t('world.styleCancel')}</button>
+          <button className="btn gold" disabled={shown === styleNow} onClick={() => { onStyle?.(shown); setPreview(null) }}>{t('world.styleKeep')}</button>
+        </div>
+      </div>
+    )}
+  </>)
 }

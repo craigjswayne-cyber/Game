@@ -7,6 +7,7 @@ import { expansionPlan, requestExpansion, requestFacility } from '../../game/sea
 import { SectionTitle } from '../components'
 import { ESTATE_SKU, hasEntitlement, tillOpen } from '../../game/monetise'
 import { estateBuiltHere } from '../../game/grants'
+import { setEstateStyle } from '../../game/estatestyle'
 import { ord as ordUI, t, localeTag } from '../../game/i18n'
 import CampusMap from '../CampusMap'
 import GroundView from '../GroundView'
@@ -173,7 +174,8 @@ export default function Infrastructure() {
       {/* 2.0: THE CLUB'S OWN GROUND IN 3D, built from this save, where the
           map was; a bought facility rises in it. Without WebGL the 1.9.20
           map is shown exactly as it was. */}
-      <GroundView game={game} onPick={pick} fallback={<CampusMap game={game} onPick={pick} />} />
+      <GroundView game={game} onPick={pick} fallback={<CampusMap game={game} onPick={pick} />}
+        onStyle={st => { if (setEstateStyle(game, st)) touch() }} />
       <SectionTitle sub={t('world.infFacilitiesSub')}>{t('world.infFacilities')}</SectionTitle>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 6 }}>
         {ids.map(fid => {

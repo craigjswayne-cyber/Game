@@ -18,6 +18,7 @@
  */
 import * as THREE from 'three'
 import { bx, fl, snowCap, glassPane, STEEL, DARK, WHITE, OFFWHITE, type Parts } from './props'
+import { kitOf, cupola, clockFace, flatRoof, type EstateStyle } from './style'
 
 const CYL6 = new THREE.CylinderGeometry(0.5, 0.5, 1, 6).translate(0, 0.5, 0)
 const CYL8T = new THREE.CylinderGeometry(0.31, 0.5, 1, 8).translate(0, 0.5, 0)   // tapered, for masts
@@ -313,20 +314,50 @@ export interface ClubhouseOut {
  *  awning at the wall, so the people stood on it are seen from the stand. Hanging
  *  baskets along the awning, picnic tables on the deck, the club's name on a board
  *  along the roof (sign: the board's material, or none). Built facing -z. */
-export function clubhouse(P: Parts, seat: string, trim: string, lit: THREE.Material, sign: THREE.Material | null, rnd: () => number): ClubhouseOut {
+export function clubhouse(P: Parts, seat: string, trim: string, lit: THREE.Material, sign: THREE.Material | null, rnd: () => number, style?: EstateStyle): ClubhouseOut {
   const g = new THREE.Group()
-  const brick = P.mat(BRICK), cream = P.mat(CREAM), white = P.mat(WHITE), deck = P.mat(TIMBERDECK)
-  const slate = P.roofOf(SLATE), dark = P.mat('#2b2f33')
+  // IN THE CLUB'S STYLE (style.ts): the same building, the same deck and door, in brick
+  // with a clock on the ridge, in black boarding under dark tin, or in concrete under
+  // flat roofs. Standard is the cream boarding on its brick base, as built
+  const k = kitOf(style)
+  const flatTop = !!k && !k.pitched
+  const brick = P.mat(k ? k.base : BRICK), cream = P.mat(k ? k.wall : CREAM), white = P.mat(k ? k.trim : WHITE), deck = P.mat(TIMBERDECK)
+  const slate = P.roofOf(k ? k.roof : SLATE), dark = P.mat(k?.id === 'brick' ? k.trim : k?.id === 'timber' ? k.trim : k ? k.frame : '#2b2f33')
+  // the wing's ground floor: the brick base the standard and brick halls share; timber and concrete their own
+  const wingLow = k?.id === 'brick' ? P.mat(k.wall) : brick
+  // the bargeboards: white, oak on the black barn's gables in black, none under a flat roof
+  const barge = P.mat(k?.id === 'timber' ? k.fascia : k ? k.trim : WHITE)
   const people: number[] = []
   // THE HALL: x -13 to 6, z -3 to 6
   g.add(bx(19.2, 1.1, 9.2, brick, -3.5, 0, 1.5), bx(19, 3.4, 9, cream, -3.5, 1.1, 1.5))
-  g.add(PR_gable(19.8, 10.2, 3.4, slate, 4.5, -3.5, 1.5))
-  g.add(bx(19.9, 0.22, 0.25, white, -3.5, 4.3, -3.55), bx(19.9, 0.22, 0.25, white, -3.5, 4.3, 6.55))   // the bargeboards
+  if (flatTop) { const r = flatRoof(P, k, 19.2, 9.2, 4.5); r.position.set(-3.5, 0, 1.5); g.add(r) }
+  else {
+    g.add(PR_gable(19.8, 10.2, 3.4, slate, 4.5, -3.5, 1.5))
+    g.add(bx(19.9, 0.22, 0.25, barge, -3.5, 4.3, -3.55), bx(19.9, 0.22, 0.25, barge, -3.5, 4.3, 6.55))   // the bargeboards
+  }
+  if (k?.id === 'brick') {
+    // a stone string course along the hall, and the clock on its ridge, the time to the pitch
+    g.add(bx(19.3, 0.18, 9.3, P.mat(k.lines), -3.5, 4.0, 1.5, false))
+    g.add(cupola(P, k, 1.7, -7.2, 7.72, 1.5), clockFace(P, 0.56, -7.2, 9.0, 1.5 - 0.92))
+  }
+  if (k?.id === 'timber') {
+    // black weatherboarding: the boards' edges along the hall's front and the wing's, behind the glass
+    const edge = P.mat(k.lines)
+    for (let y = 1.4; y < 4.45; y += 0.34) g.add(bx(19, 0.07, 0.012, edge, -3.5, y, -3.006, false))
+    for (let y = 0.6; y < 7.15; y += 0.34) g.add(bx(7.2, 0.07, 0.012, edge, 9.5, y, y < 3.6 ? -5.006 : -4.906, false))
+  }
   // THE WING: two storeys, x 6 to 13, its gable to the pitch
-  g.add(bx(7.4, 3.6, 11.2, brick, 9.5, 0, 0.6), bx(7.2, 3.6, 11, cream, 9.5, 3.6, 0.6))
-  const wr = PR_gable(11.8, 8.2, 3.2, slate, 7.2, 0, 0); wr.rotation.y = Math.PI / 2; wr.position.set(9.5, 7.2, 0.6); g.add(wr)
-  // the club's crest in the gable's apex
-  g.add(bx(1.7, 1.7, 0.2, P.mat(seat), 9.5, 7.5, -4.95), bx(1.1, 1.1, 0.24, P.mat(trim), 9.5, 7.8, -4.98))
+  g.add(bx(7.4, 3.6, 11.2, k?.id === 'timber' || k?.id === 'concrete' ? cream : wingLow, 9.5, 0, 0.6), bx(7.2, 3.6, 11, cream, 9.5, 3.6, 0.6))
+  if (k && k.id !== 'brick') g.add(bx(7.6, 0.45, 11.4, brick, 9.5, 0, 0.6))
+  if (flatTop) {
+    const r = flatRoof(P, k, 7.4, 11.2, 7.2); r.position.set(9.5, 0, 0.6); g.add(r)
+    // the club's crest on the wing's face, under the fascia
+    g.add(bx(1.2, 1.2, 0.2, P.mat(seat), 9.5, 5.85, -5.08), bx(0.8, 0.8, 0.24, P.mat(trim), 9.5, 6.05, -5.1))
+  } else {
+    const wr = PR_gable(11.8, 8.2, 3.2, slate, 7.2, 0, 0); wr.rotation.y = Math.PI / 2; wr.position.set(9.5, 7.2, 0.6); g.add(wr)
+    // the club's crest in the gable's apex
+    g.add(bx(1.7, 1.7, 0.2, P.mat(seat), 9.5, 7.5, -4.95), bx(1.1, 1.1, 0.24, P.mat(trim), 9.5, 7.8, -4.98))
+  }
   // the committee room: lit windows, a door out to the balcony, the balcony on brackets
   for (const x of [7.6, 11.4]) g.add(litPane(lit, 1.5, 1.7, x, 4.9, -4.92))
   g.add(litPane(lit, 1.2, 2.3, 9.5, 4.6, -4.92))
@@ -371,10 +402,19 @@ export function clubhouse(P: Parts, seat: string, trim: string, lit: THREE.Mater
     people.push(x, 0.7, -7.4 + rnd() * 1.3)
   }
   for (let i = 0; i < 4; i++) people.push(-11.8 + rnd() * 7, 0.7, -4.2 + rnd() * 0.5)
-  // the chimney and the flue
-  g.add(bx(1.2, 3.6, 1.2, brick, -10.5, 5.6, 3.2), bx(0.5, 0.5, 0.5, P.mat('#6b4436'), -10.5, 9.2, 3.2))
+  // the chimney and the flue (a steel flue through a flat roof)
+  if (flatTop) g.add(bx(0.4, 1.8, 0.4, P.mat(STEEL), -10.5, 5.3, 3.2))
+  else g.add(bx(1.2, 3.6, 1.2, k?.id === 'brick' ? P.mat(k.wall) : brick, -10.5, 5.6, 3.2), bx(0.5, 0.5, 0.5, P.mat('#6b4436'), -10.5, 9.2, 3.2))
   // the club's name along the front of the roof, on a board in the club's colour
-  if (sign) {
+  if (sign && flatTop) {
+    // on a flat roof, the board stands on the fascia, leant back to the stand
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(14, 2.4), sign)
+    b.rotation.order = 'YXZ'; b.rotation.set(-0.32, Math.PI, 0)
+    b.position.set(-4.5, 5.35 + 1.2, -3.05 + 0.38)
+    b.userData.keep = true; b.receiveShadow = true
+    g.add(b)
+    for (const x of [-10, 1]) g.add(bx(0.16, 2.2, 0.16, P.mat(STEEL), x, 5.3, -2.3, false))
+  } else if (sign) {
     const b = new THREE.Mesh(new THREE.PlaneGeometry(14, 2.4), sign)
     // laid on the front roof slope (rise 3.4 over 5.1), reading up the slope from the pitch
     const a = Math.atan2(5.1, 3.4), k = 0.44
@@ -462,13 +502,14 @@ export function fiveBarGate(P: Parts, w = 3.8): THREE.Group {
  *  behind the posts, open at the front, a club-coloured fascia board along its edge.
  *  The roof's sheets show as ribs of two greys. Built facing -z, len along x; returns
  *  the feet of the people stood on its steps (x, y, z, local) for the ground's crowd. */
-export function standingShed(P: Parts, len: number, seat: string, trim: string, fill: number, rnd: () => number): { group: THREE.Group; people: number[] } {
+export function standingShed(P: Parts, len: number, seat: string, trim: string, fill: number, rnd: () => number, wall?: [string, string]): { group: THREE.Group; people: number[] } {
   const g = new THREE.Group(), people: number[] = []
   const conc = P.mat('#a39b8e'), concD = P.mat('#8f897c'), steel = P.mat('#3e4650')
   const steps = 3, tread = 1.0, rise = 0.32, D = steps * tread + 1.6
   for (let i = 0; i < steps; i++) g.add(bx(len, rise * (i + 1), tread, i % 2 ? conc : concD, 0, 0, -D / 2 + 1.2 + i * tread + tread / 2))
   // the back wall in profiled sheet: ribs in two greens, the club's colour along the top
-  const wallA = P.mat('#3f5a46'), wallB = P.mat('#4a6852')
+  // (in the club's style, wall: the style's own back wall and its ribs)
+  const wallA = P.mat(wall?.[0] ?? '#3f5a46'), wallB = P.mat(wall?.[1] ?? '#4a6852')
   for (let x = -len / 2; x < len / 2 - 0.01; x += 1.2) g.add(bx(1.2, 3.4, 0.14, Math.round(x / 1.2) % 2 ? wallA : wallB, x + 0.6, 0, D / 2))
   for (const s of [-1, 1]) g.add(bx(0.14, 3.4, D, wallA, s * len / 2, 0, 0))
   // the roof: corrugated sheets, two tones of galvanised grey, falling to the back

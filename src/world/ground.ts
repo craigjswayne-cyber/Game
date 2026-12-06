@@ -21,7 +21,8 @@ import { makeBoardSet, makeScoreboard, clubSign, tiltFor, type BoardFace, type B
 import * as PR from './props'
 import { bx, snowCap, snowDrift, snowHeap, type Parts } from './props'
 import type { FacilityId } from '../game/model'
-import { campus, shopFor, shopSize, lounge, loungeSize, buildingSite, towerCrane, CAMPUS_W, CAMPUS_D, noFacilities, type FacLevels, type Plot, type SiteId } from './facilities'
+import { campus, shopFor, shopSize, lounge, loungeSize, buildingSite, towerCrane, CAMPUS_W, CAMPUS_D, noFacilities, styledRailGate, styledTurnstiles, type FacLevels, type Plot, type SiteId } from './facilities'
+import { kitOf, standKit, STAND_STANDARD, type EstateStyle, type StandKit, type StyleKit } from './style'
 
 export const FIELD_L = 100     // try line to try line
 export const FIELD_W = 70
@@ -59,6 +60,10 @@ export interface GroundSpec {
   /** the club's name and three-letter code (the clubhouse sign, the letters picked out in the seats) */
   name?: string
   code?: string
+  /** HOW THE CLUB'S GROUND IS BUILT (style.ts, game/estatestyle.ts): the clubhouse, the
+   *  estate's buildings, the gate and the stands in brick, timber or concrete. Looks only.
+   *  Absent or 'standard': the ground as built. A neutral venue is always standard. */
+  style?: EstateStyle
 }
 
 /** THE PITCH ON THE DAY (owner, 5 Dec: "pitches to be in different
@@ -135,6 +140,9 @@ const roofLight = () => { const m = new THREE.MeshLambertMaterial({ color: '#c4c
 let RLIGHT = new THREE.MeshLambertMaterial()
 /** the shared materials the props in props.ts draw from (set up afresh for each ground) */
 let P!: Parts
+/** this ground's style (style.ts): the stands' colours, and the kit for the gate and the turnstiles (null: as built) */
+let SK: StandKit = STAND_STANDARD
+let STY: StyleKit | null = null
 
 function box(w: number, h: number, d: number, m: THREE.Material, x = 0, y = 0, z = 0): THREE.Mesh {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m)
@@ -336,24 +344,24 @@ function coveredStand(len: number, rows: number, seat: string, trim: string, fil
   }
   const depth = rows * 0.9, h = 0.5 * rows
   const wallH = h + (roofed ? 4.5 : 1.2)
-  grp.add(box(len, wallH, 0.4, roofed ? mat('#cbc4b8') : mat(seat), 0, 0, depth + 0.2))
+  grp.add(box(len, wallH, 0.4, roofed ? mat(SK.back) : mat(seat), 0, 0, depth + 0.2))
   // the side walls, so the stand reads as built, not as a slice
-  for (const sx of [-1, 1]) grp.add(box(0.4, h + (roofed ? 4.5 : 1), depth + 0.6, mat('#b9b2a6'), sx * (len / 2 + 0.2), 0, depth / 2 - 0.1))
+  for (const sx of [-1, 1]) grp.add(box(0.4, h + (roofed ? 4.5 : 1), depth + 0.6, mat(SK.side), sx * (len / 2 + 0.2), 0, depth / 2 - 0.1))
   // THE BACK: profiled cladding (upright ribs), a band in the club colour along the top
   if (len >= 25) {
-    const rib = mat('#b9b2a6')
-    for (let x = -len / 2 + 1; x < len / 2; x += 2) grp.add(bx(0.18, wallH - 0.4, 0.14, rib, x, 0.2, depth + 0.46))
+    const rib = mat(SK.rib)
+    for (let x = -len / 2 + 1; x < len / 2; x += SK.ribStep) grp.add(bx(SK.ribW, wallH - 0.4, 0.14, rib, x, 0.2, depth + 0.46))
     grp.add(bx(len, 0.7, 0.12, mat(trim), 0, wallH - 1.1, depth + 0.48))
     // stair towers at the ends (and the middle of a long one), up to the back of the top row
     const tx = len >= 80 ? [-len / 2 + 3, 0, len / 2 - 3] : [-len / 2 + 2.5, len / 2 - 2.5]
-    for (const x of tx) { const t = PR.stairTower(P, 4, 3.6, Math.max(4, wallH - 1.2), '#cbc4b8'); t.position.set(x, 0, depth + 2.3); t.rotation.y = Math.PI; grp.add(t) }
+    for (const x of tx) { const t = PR.stairTower(P, 4, 3.6, Math.max(4, wallH - 1.2), SK.tower); t.position.set(x, 0, depth + 2.3); t.rotation.y = Math.PI; grp.add(t) }
   }
   if (!roofed) grp.add(snowCap(P, len, 0.45, 0, wallH, depth + 0.2, 0.14))
   if (roofed) {
     // the roof as one group, raised at the back: slab, ribs, rooflights, gutter, and its snow
     const D = depth + 3
     const roofG = new THREE.Group(); roofG.position.set(0, h + 4.2, depth / 2 - 0.8); roofG.rotation.x = -0.12; grp.add(roofG)
-    const slab = new THREE.Mesh(new THREE.BoxGeometry(len + 1, 0.3, D), roofOf('#8e9399'))
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(len + 1, 0.3, D), roofOf(SK.roof))
     slab.castShadow = true; slab.receiveShadow = true; roofG.add(slab)
     // the roof's ribs, so a big roof from above reads as built, not as a grey slab
     const ribM = mat('#6f757c'), lightM = RLIGHT
@@ -688,13 +696,13 @@ function sweptStand(o: Swept): SweptOut {
   const kinds = profs[0].kinds
   // which strips belong to the upper tier, so it can take its own colour
   const upperFrom = 2 + 2 * o.spec(0).lowerMax + 1
-  const col: Record<number, string> = { [K.Wall]: '#cfc8bb', [K.Riser]: '#a39b8e', [K.Seat]: o.seat, [K.Fascia]: o.trim, [K.Back]: '#bdb6aa' }
+  const col: Record<number, string> = { [K.Wall]: SK.wall, [K.Riser]: '#a39b8e', [K.Seat]: o.seat, [K.Fascia]: o.trim, [K.Back]: SK.swBack }
   const bodyM = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide })
   const body = new THREE.Mesh(sweep(o.path, i => profs[i].pts, j => kinds[j] + (j >= upperFrom && kinds[j] === K.Seat ? 10 : 0),
     k => k === 12 ? (o.upperSeat ?? o.seat) : col[k], o.closed), bodyM)
   body.castShadow = true; body.receiveShadow = true; group.add(body)
   if (!o.closed) for (const i of [0, o.path.length - 1]) {
-    const cap = new THREE.Mesh(endCap(o.path[i], profs[i].pts, '#b9b2a6'), bodyM); cap.castShadow = true; group.add(cap)
+    const cap = new THREE.Mesh(endCap(o.path[i], profs[i].pts, SK.side), bodyM); cap.castShadow = true; group.add(cap)
   }
   // the boxes: a band of lit glass between the tiers
   const glass = new THREE.Mesh(sweep(o.path, i => {
@@ -722,7 +730,7 @@ function sweptStand(o: Swept): SweptOut {
   group.add(strip)
 
   const edge: SweptOut['edge'] = []
-  const steel = mat('#5d6369'), finM = o.fins ? mat(o.fins) : null
+  const steel = mat('#5d6369'), finM = o.fins ? mat(SK.fins ?? o.fins) : null
   o.path.forEach((p, i) => {
     const [dT, yT] = profs[i].top, w = W[i], ry = Math.atan2(p.nx, p.nz)
     edge.push({ x: p.x + p.nx * (dT - w), z: p.z + p.nz * (dT - w), nx: p.nx, nz: p.nz, y: edgeTop(i, 0), w })
@@ -770,7 +778,7 @@ function sweptStand(o: Swept): SweptOut {
   for (const i of towerAt) {
     const p = o.path[i], [dT, yT] = profs[i].top
     if (yT < 6) continue
-    const t = PR.stairTower(P, 4.5, 4, yT * 0.8, '#cfc8bb')
+    const t = PR.stairTower(P, 4.5, 4, yT * 0.8, SK === STAND_STANDARD ? '#cfc8bb' : SK.tower)
     t.position.set(p.x + p.nx * (dT + 2.9), 0, p.z + p.nz * (dT + 2.9)); t.rotation.y = Math.atan2(-p.nx, -p.nz) + Math.PI
     group.add(t)
   }
@@ -912,6 +920,7 @@ export function buildGround(spec: GroundSpec): Ground {
   LAMP = new THREE.MeshBasicMaterial({ color: '#fff6d8', side: THREE.DoubleSide })
   GLASS = new THREE.MeshLambertMaterial({ color: '#3a4652', emissive: '#ffcf7a', emissiveIntensity: 0.3, side: THREE.DoubleSide })
   SNOW = snowMat(); RLIGHT = roofLight()
+  SK = standKit(spec.style); STY = kitOf(spec.style)
   CLUBLIT = new THREE.MeshLambertMaterial({ color: '#ffd58a', emissive: '#ffb347', emissiveIntensity: 0.45 })
   FLOOD = new THREE.MeshBasicMaterial({ color: '#fff6d8' }); TREES = []
   const root = new THREE.Group()
@@ -1020,14 +1029,14 @@ export function buildGround(spec: GroundSpec): Ground {
   const shopAt = (x: number, z: number, ry = 0) => {
     const [w, d] = shopSize(F.shop)
     if (!w && site !== 'shop') return false
-    facAt('shop', shopFor(P, F.shop, S, T), x, z, ry, Math.max(w, 8), Math.max(d, 6))
+    facAt('shop', shopFor(P, F.shop, S, T, spec.style), x, z, ry, Math.max(w, 8), Math.max(d, 6))
     return w > 0
   }
   /** the function room beside the clubhouse (hospitality at a club ground) */
   const loungeAt = (x: number, z: number) => {
     const w = loungeSize(F.hospitality)
     if (!w && site !== 'hospitality') return
-    facAt('hospitality', lounge(P, F.hospitality, S, T), x - w / 2, z, 0, Math.max(w, 8), 9)
+    facAt('hospitality', lounge(P, F.hospitality, S, T, spec.style), x - w / 2, z, 0, Math.max(w, 8), 9)
   }
   const masts = (h: number, at: [number, number][]) => {
     // each pylon built the way a club of this size builds them (dress.ts), its lamps to the pitch
@@ -1087,7 +1096,7 @@ export function buildGround(spec: GroundSpec): Ground {
   /** a gate in the rail at x with a little path back to the clubhouse door (pts from the door out) */
   const clubPath = (pts: [number, number][]) => {
     const [gx] = pts[pts.length - 1]
-    add(railGate(S), gx, fz)
+    add(STY ? styledRailGate(P, STY, S) : railGate(S), gx, fz)
     for (let i = 0; i < pts.length - 1; i++) root.add(strip(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], 2.2, '#b9ab90'))
     railGaps.push([gx - 2.0, gx + 2.0])
     for (let i = 0; i < pts.length - 1; i++) {
@@ -1113,7 +1122,7 @@ export function buildGround(spec: GroundSpec): Ground {
   /** the clubhouse at (x, z), turned by ry towards the camera; its veranda's people join the crowd.
    *  Returns where its door, the lawn in front of the door and its steps are, in ground metres */
   const clubhouseAt = (x: number, z: number, ry: number, s = 1) => {
-    const c = DR.clubhouse(P, S, T, CLUBLIT, sign, cr)
+    const c = DR.clubhouse(P, S, T, CLUBLIT, sign, cr, spec.style)
     add(c.group, x, z, ry, s)
     const w = (lx: number, lz: number): [number, number] => [x + (lx * Math.cos(ry) + lz * Math.sin(ry)) * s, z + (-lx * Math.sin(ry) + lz * Math.cos(ry)) * s]
     for (let i = 0; i < c.people.length; i += 3) { const [px, pz] = w(c.people[i], c.people[i + 2]); spots.push(px, c.people[i + 1] * s, pz) }
@@ -1229,7 +1238,7 @@ export function buildGround(spec: GroundSpec): Ground {
     add(DR.clubFlag(P, S, T, 14, 5.2), -28, fz + 8, 2.03)
     // THE SHED behind the far posts: covered standing on three steps, its open front to the camera
     {
-      const sh = DR.standingShed(P, 46, S, T, Math.max(0.25, fill), cr)
+      const sh = DR.standingShed(P, 46, S, T, Math.max(0.25, fill), cr, STY ? [SK.back, SK.rib] : undefined)
       standTag(sh.group)
       const D = 4.6, x0 = -fx - 2.2 - D / 2
       add(sh.group, x0, 0, -Math.PI / 2)
@@ -1292,7 +1301,7 @@ export function buildGround(spec: GroundSpec): Ground {
     const far = sweptStand({
       path: straightPath(-60, fz + 4, 60, fz + 4, 0, 1, 30), closed: false,
       spec: () => seats(12, { boxes: 3.6, upper: 11, upperMax: 11, back: 5.5 }), roof: () => 1,
-      seat: S, trim: T, fill, rnd, roofColour: '#9aa0a6', beams: 3, fins: '#d9d4ca', coats: CROWD,
+      seat: S, trim: T, fill, rnd, roofColour: SK === STAND_STANDARD ? '#9aa0a6' : SK.roof, beams: 3, fins: '#d9d4ca', coats: CROWD,
       // HOSPITALITY: the box band glazed out from the middle, more of it with every level
       glazed: i => Math.abs(i / 30 - 0.5) <= (F.hospitality ? 0.1 + 0.08 * F.hospitality : -1),
     })
@@ -1305,7 +1314,7 @@ export function buildGround(spec: GroundSpec): Ground {
     const farEnd = sweptStand({
       path: straightPath(-fx - 4, fz - 2, -fx - 4, -fz + 2, -1, 0, 20), closed: false,
       spec: () => seats(16, { back: 5 }), roof: () => 1,
-      seat: S, trim: T, fill: fill * 0.95, rnd, roofColour: '#9aa0a6', beams: 2, fins: '#d9d4ca', coats: CROWD,
+      seat: S, trim: T, fill: fill * 0.95, rnd, roofColour: SK === STAND_STANDARD ? '#9aa0a6' : SK.roof, beams: 2, fins: '#d9d4ca', coats: CROWD,
       coatAt: AWAY ? (_x, z) => (z < -14 ? AWAY : null) : undefined,
     })
     root.add(farEnd.group)
@@ -1497,7 +1506,7 @@ export function buildGround(spec: GroundSpec): Ground {
   }
   /** turnstiles facing the way the fans come from (ry), the queue out in front of each door */
   const gate = (x: number, z: number, doors: number, ry: number) => {
-    const g = PR.turnstiles(P, doors, S)
+    const g = STY ? styledTurnstiles(P, STY, doors, S) : PR.turnstiles(P, doors, S)
     prop(g, x, z, ry, doors * 1.8 + 2, 5)
     const fx2 = -Math.sin(ry), fz2 = -Math.cos(ry), rx = Math.cos(ry), rz = -Math.sin(ry)
     for (let i = 0; i < doors; i++) {
@@ -1622,7 +1631,7 @@ export function buildGround(spec: GroundSpec): Ground {
   const campusX = [0, -70, -74, -78, -86, -98, -162][L], campusZ = -14
   if (club) {
     const cx = campusX - CAMPUS_D / 2
-    const c = campus(P, F, S, T, site === 'briefing' ? 'gym' : site)
+    const c = campus(P, F, S, T, site === 'briefing' ? 'gym' : site, spec.style)
     c.group.position.set(cx, 0, campusZ); c.group.rotation.y = -Math.PI / 2; root.add(c.group)
     // the campus's own frame turned a quarter: across it is +z, away from the ground is -x
     for (const p of c.local) plots.push({ id: p.id, x: cx - p.z, z: campusZ + p.x, w: p.d, d: p.w, built: p.built })

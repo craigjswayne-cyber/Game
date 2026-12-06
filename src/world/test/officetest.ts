@@ -50,6 +50,8 @@ const spec: OfficeSpec = officeFor(g, { style: (q.get('style') ?? 'timber') as O
 spec.ground = { ...groundFor(g, clubId), fill: 0 }
 // ?cap=7000: another size of ground outside the window (the match page's presets)
 if (Number(q.get('cap')) > 0) spec.ground = { ...spec.ground, capacity: Number(q.get('cap')), level: undefined }
+// ?gstyle=brick: the ground through the window in the club's style (style.ts)
+if (q.get('gstyle') && spec.ground) spec.ground = { ...spec.ground, style: q.get('gstyle') as NonNullable<OfficeSpec['ground']>['style'] }
 if (!SAVE && items !== 'new') {
   // THE MOCKUPS' CAREER: a season in at Leicester (pages-2.0 save, week 9)
   const bath = g.clubs.bath

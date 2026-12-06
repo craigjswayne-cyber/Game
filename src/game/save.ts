@@ -31,6 +31,7 @@ import { migrateHistory } from './history'
 import { tIn } from './i18n'
 import { migrateArc } from './arcbook'
 import { migrateBoardAim } from './chairman'
+import { isEstateStyle } from './estatestyle'
 import { canReachCup } from './dream'
 import { KNOCK_MAX_WEEKS } from './knock'
 
@@ -980,6 +981,9 @@ function migrateClubColours(s: GameState): void {
 
   for (const c of Object.values(s.clubs)) {
     if (!c || typeof c !== 'object') continue
+    // THE GROUND'S STYLE (2.0, estatestyle.ts): absent is the ground as built, and
+    // anything that is not one of the styles is dropped back to it
+    if (c.estateStyle != null && (!isEstateStyle(c.estateStyle) || c.estateStyle === 'standard')) delete c.estateStyle
     if (!Array.isArray(c.players)) c.players = []
     // a roster lists only men who say they play here: an id naming nobody, or
     // naming somebody whose club is now elsewhere (or nowhere, because the club
