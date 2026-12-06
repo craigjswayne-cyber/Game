@@ -4,7 +4,7 @@ import type { MatchEvent } from '../../game/model'
 import { MOVE_BY_ID, moveOfKey } from '../../game/moves'
 import { atkStyleOf, defStyleOf, tracksFor, type StyleDials } from '../clipPlays'
 import { trackFrame } from './plays'
-import { conversionBack, penaltyBack } from './goalkick'
+import { conversionBack, penaltyBack, kickEndOf } from './goalkick'
 import { attacksRight, secondHalfAt, type ClipKind, type ClipLabels, type ClipSpec, type ClipStyle } from './types'
 
 // ---------------------------------------------------------------- building
@@ -15,6 +15,9 @@ const isKick = (e: MatchEvent) =>
   // a drop goal that misses is a kick at goal too (1.8.0): late in a close
   // game it comes on in Key Moments like the one that goes over
   || /^comm\.dropMiss\d/.test(e.k ?? '')
+  // and one that hits an upright and stays out (owner, 6 Dec 2026): the line
+  // says the post was hit, so the picture shows it
+  || /^comm\.(penPost\d|conPost)$/.test(e.k ?? '')
 const isTryMoment = (e: MatchEvent) => e.type === 'TRY' || e.fx === 'NOTRY'
 
 /** a stable 0..1 from a number, so a clip replays identically */
@@ -169,7 +172,7 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
     // the engine's field position, which at that moment is where the move
     // that scored STARTED. Over 30 matches the missed ones were drawn 22 to
     // 42 m out (33 in the middle) and nowhere near the line of the try.
-    const con = e.type === 'CON' || e.k === 'comm.conWide'
+    const con = e.type === 'CON' || e.k === 'comm.conWide' || e.k === 'comm.conPost'
     // A CONVERSION IS TAKEN IN LINE WITH THE TRY (owner, 1.8.12: a maul try
     // in the corner had its kick drawn in front of the posts). The try's own
     // clip is worked out the same way the try was shown, and the kick goes
@@ -193,7 +196,7 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
       : 100 - penaltyBack(100 - up(e.fld ?? 72))
     return {
       kind, style: 'phases', attackHome, secondHalf, beats: [], finish: { x: toX(u), y, carrier: shirtOf(e.playerId) ?? 10 }, endLine: m, attNum: nums(attackHome), defNum: nums(!attackHome), ...styles,
-      kickGood: good, drop, label: good ? labels.good : labels.wide, att, def, misses: 0,
+      kickGood: good, kickEnd: kickEndOf(e), drop, label: good ? labels.good : labels.wide, att, def, misses: 0,
       sub: nameOf(e.playerId),
     }
   }

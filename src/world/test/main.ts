@@ -55,6 +55,7 @@ import { Crest } from '../../ui/crest'
 import { nationNameIn } from '../../game/nations'
 import { t as tr } from '../../game/i18n'
 import { Glyph } from '../../ui/glyphs'
+import { goalFlight, goalFlightTime, POST_HALF } from '../../ui/highlight/goalkick'
 import { createWalkout, previewIntl, pointsOf, type Walkout } from './walkout'
 import { testFixture } from './testmatch'
 import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natKit } from '../../data/natcolours'
@@ -630,51 +631,32 @@ function toFrame(spec: ClipSpec, time: number): PitchFrame {
   const f = smoothAt(spec, time)
   const homeAtt = spec.attackHome
   const carrierIdx = f.carrying.findIndex(c => c > 0.5)
-  const at = clips.find(c => c.spec === spec)?.at
-  const air = spec.kind === 'kick' ? kickFlight(spec, time, at != null ? (events[at] as { k?: string }).k : undefined) : null
+  const air = spec.kind === 'kick' ? kickFlight(spec, time) : null
   return {
-    ball: air ? air.ball : f.ball, lift: air ? air.lift : f.lift, ref: f.ref,
+    ball: air ? air.ball : f.ball, lift: air ? air.lift : f.lift, ref: f.ref, trail: air?.trail,
     home: homeAtt ? f.att : f.def, away: homeAtt ? f.def : f.att,
     carrier: carrierIdx < 0 ? -1 : homeAtt ? carrierIdx : (carrierIdx + 15) % 30,
     down: homeAtt ? f.down : [...f.down.slice(15), ...f.down.slice(0, 15)],
     aloft: homeAtt ? f.aloft : [...f.aloft.slice(15), ...f.aloft.slice(0, 15)],
   }
 }
-/** A KICK AT GOAL IN 3D. The 1.9.20 clip draws the flight from above, so its
- *  ball comes back to the grass at the posts: in 3D that rolls it under the
- *  bar (owner, 5 Dec: "said the kick was successful but it didn't go over").
- *  Same strike, same moment and same line as the clip; here the ball climbs,
- *  crosses the posts at about six metres, well over the bar, and comes down
- *  in the in-goal behind them. Only the picture changes, never the result. */
-function kickFlight(spec: ClipSpec, time: number, k?: string): { ball: { x: number; y: number }; lift: number } | null {
-  const STRIKE = 0.9, U = 1.2                   // the bake's strike time; carry on a fifth past the posts
-  const from = spec.finish, to = frameAt(spec, 99).ball
-  const dist = Math.hypot(to.x - from.x, to.y - from.y)
-  if (dist < 1) return null
-  const flight = Math.max(1.5, dist / 24)       // the bake's own flight time
+/** A KICK AT GOAL IN 3D (owner, 6 Dec 2026: "a successful kick must visibly
+ *  go over the crossbar AND between the posts"). The flight is the clip's own
+ *  (goalkick.ts goalFlight), measured against this ground's posts: uprights
+ *  5.6 m apart and a bar 3 m up (ground.ts posts). A good kick crosses the line
+ *  inside the uprights a metre and more over the bar; a miss passes outside an
+ *  upright, dips under the bar, or comes off a post, as the engine's line says.
+ *  Only the picture changes, never the result. */
+function kickFlight(spec: ClipSpec, time: number): { ball: { x: number; y: number }; lift: number; trail: { x: number; y: number; lift: number }[] } | null {
+  const STRIKE = 0.9                            // the bake's strike time
   if (time < STRIKE) return null
-  const line = to.x > 50 ? 100 : 0, dir = to.x > 50 ? 1 : -1
-  // OFF THE POST (owner, 5 Dec): the line says the upright was hit; the ball
-  // flies at the nearer post, meets it four metres up, and either drops over
-  // into the in-goal or bounces back out into the field of play
-  const post = k && /Post/.test(k) ? (/PostIn/.test(k) ? 'in' : 'out') : null
-  if (post) {
-    const side = (from.y >= 35 ? 1 : -1), py = 35 + side * 2.8
-    const u = (time - STRIKE) / flight
-    if (u <= 1) {
-      const x = from.x + (line - from.x) * u, y = from.y + (py - from.y) * u
-      return { ball: { x, y }, lift: 4 * u + 14 * u * (1 - u) }   // climbs, then meets the post at 4.6 m
-    }
-    const v = Math.min(1, (u - 1) / 0.45)                           // after the clang
-    if (post === 'in') return { ball: { x: line + dir * 5 * v, y: py - side * 2.2 * v }, lift: Math.max(0, 4 * (1 - v) + 1.5 * v * (1 - v)) }
-    return { ball: { x: line - dir * 9 * v, y: py + side * 4 * v }, lift: Math.max(0, 4 * (1 - v * v)) }
-  }
-  const u = Math.min(U, (time - STRIKE) / flight)
-  let x = from.x + (to.x - from.x) * u, y = from.y + (to.y - from.y) * u
-  x = dir > 0 ? Math.min(x, line + 7) : Math.max(x, line - 7)
-  y = Math.max(1, Math.min(69, y))
-  const lift = u >= U ? 0 : 26 * u * (U - u)  // 5.2 m (+0.6) over the line, 9.4 m at the top
-  return { ball: { x, y }, lift }
+  const end = spec.kickEnd ?? (spec.kickGood ? 'good' : 'wide'), right = attacksRight(spec)
+  const at = (s: number) => goalFlight(spec.finish, right, end, spec.endLine, s, POST_HALF)
+  const f = at(time - STRIKE)
+  // the last second of its flight, as a trace behind it, gone once it is down
+  const s0 = Math.max(0, time - STRIKE - 0.9), s1 = time - STRIKE
+  const trail = f.lift > 0.05 ? Array.from({ length: 24 }, (_, k) => at(s0 + (s1 - s0) * k / 23)) : []
+  return { ball: { x: f.x, y: f.y }, lift: f.lift, trail }
 }
 
 let celebrated = -1
@@ -879,6 +861,8 @@ Object.assign(window, {
     /** whose moment each clip is, and which way it runs on the picture (the ends change at half time) */
     homeAtt: clips.map(c => c.spec.attackHome), right: clips.map(c => attacksRight(c.spec)),
     frameOf: (i: number, time: number) => toFrame(clips[i].spec, time),
+    /** a kick at goal: the time the ball reaches the goal line, and how it ends */
+    kickCross: (i: number) => { const s = clips[i].spec; return s.kind !== 'kick' ? null : { t: 0.9 + goalFlightTime(s.finish, attacksRight(s), s.kickEnd ?? (s.kickGood ? 'good' : 'wide'), s.endLine, POST_HALF), end: s.kickEnd, from: s.finish } },
     showLines: (i: number) => { shownTo = -1; showLines(i) },
     seek: (i: number, time: number) => {
       walk?.cancel()

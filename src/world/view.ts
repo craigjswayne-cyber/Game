@@ -25,6 +25,11 @@ export interface PitchFrame {
   carrier: number
   down: number[]
   aloft: number[]
+  /** A KICK AT GOAL'S TRACE (owner, 6 Dec 2026: a good kick must be seen to go
+   *  over the bar and between the posts): where the ball has just been, oldest
+   *  first, in field metres with its lift, drawn as a faint line behind it so
+   *  its path through the posts reads from the fixed camera. Absent: none. */
+  trail?: { x: number; y: number; lift: number }[]
 }
 
 /** A SCRIPTED SCENE (the walk-out and full time): how big each disc is drawn,
@@ -174,6 +179,16 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     }))
   let override: Scripted | null = null
   const ball = makeBall(); world.add(ball)
+  // the trace behind a kick at goal: one thin line, fading towards its tail (vertex colours over the dark)
+  const TRAIL_N = 32
+  const trailPos = new Float32Array(TRAIL_N * 3), trailCol = new Float32Array(TRAIL_N * 3)
+  const trailGeo = new THREE.BufferGeometry()
+  trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3))
+  trailGeo.setAttribute('color', new THREE.BufferAttribute(trailCol, 3))
+  const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }))
+  trail.frustumCulled = false; trail.visible = false; trail.renderOrder = 2
+  world.add(trail)
+  const tv = new THREE.Vector3()
   // the ball's own shadow straight beneath it, so its height always reads:
   // it shrinks and fades as the ball climbs
   const blobTex = (() => {
@@ -369,6 +384,21 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
       ballShadow.position.set(bv.x, 0.06, bv.z)
       ballShadow.scale.setScalar(1 / (1 + air * 0.08))
       ;(ballShadow.material).opacity = 1 / (1 + air * 0.12)
+      const tr = frame.trail
+      trail.visible = !!tr && tr.length > 1
+      if (tr && tr.length > 1) {
+        const n = Math.min(TRAIL_N, tr.length), from = tr.length - n
+        for (let k = 0; k < n; k++) {
+          const q = tr[from + k]
+          W(q.x, q.y, tv)
+          trailPos[k * 3] = tv.x; trailPos[k * 3 + 1] = 0.6 + q.lift; trailPos[k * 3 + 2] = tv.z
+          // additive: black is nothing, so the tail fades into the picture
+          const a = 0.85 * (k / (n - 1)) ** 1.6
+          trailCol[k * 3] = a; trailCol[k * 3 + 1] = a; trailCol[k * 3 + 2] = a * 0.94
+        }
+        trailGeo.setDrawRange(0, n)
+        trailGeo.attributes.position.needsUpdate = true; trailGeo.attributes.color.needsUpdate = true
+      }
       W(frame.ref.x, frame.ref.y, rv)
       ref.group.position.set(rv.x, 0, rv.z)
       // a scripted scene shrinks the discs going into the tunnel or coming out of it

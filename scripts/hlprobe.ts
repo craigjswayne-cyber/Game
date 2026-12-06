@@ -278,10 +278,25 @@ ok(farRef.length === 0, `the referee is on the pitch and near the ball${farRef.l
 
 console.log('\n--- kicks and attacks\n')
 const kicks = specs.filter(s => s.kind === 'kick').map(s => s.spec)
-const atPosts = (s: ClipSpec) => { const b = frameAt(s, clipLength(s)).ball; return Math.abs(b.x - (attacksRight(s) ? 100 : 0)) < 0.5 }
-ok(kicks.every(atPosts), 'every kick ends at the posts')
-ok(kicks.every(s => { const b = frameAt(s, clipLength(s)).ball; return (Math.abs(b.y - 35) < 3) === !!s.kickGood }), 'a good kick goes between the posts and a wide one does not')
-ok(kicks.every(s => { const m = frameAt(s, 1.65); return m.lift > 5 }), 'the ball is in the air mid-kick')
+// THE FLIGHT AT THE GOAL LINE (owner, 6 Dec 2026: "a successful kick must
+// visibly go over the crossbar AND between the posts"): read as the ball
+// reaches the line (the clip's land), against the posts as the flat pitch draws
+// them (uprights at 31 and 39) and the bar 3 m up (lift is above a 0.6 m rest)
+const atLine = (s: ClipSpec) => frameAt(s, clipTimeline(s).land)
+const endOfKick = (s: ClipSpec) => s.kickEnd ?? (s.kickGood ? 'good' : 'wide')
+ok(kicks.every(s => Math.abs(atLine(s).ball.x - (attacksRight(s) ? 100 : 0)) < 0.6), 'every kick reaches the goal line')
+ok(kicks.every(s => {
+  const f = atLine(s), inside = Math.abs(f.ball.y - 35) < 4, over = f.lift + 0.6 > 3
+  const e = endOfKick(s)
+  return e === 'good' || e === 'postIn' ? inside && over : e === 'short' ? !over : e === 'wide' ? !inside : true
+}), 'a good kick crosses the line between the uprights and over the bar, and a miss does not')
+ok(kicks.filter(s => endOfKick(s) === 'postOut').every(s => {
+  const line = attacksRight(s) ? 100 : 0
+  for (let t = clipTimeline(s).land + 0.05; t < clipLength(s); t += 0.05) if (Math.abs(frameAt(s, t).ball.x - line) > 0.05 && (attacksRight(s) ? frameAt(s, t).ball.x > 100 : frameAt(s, t).ball.x < 0)) return false
+  return true
+}), 'a kick off the post and out never crosses the line')
+ok(kicks.filter(s => endOfKick(s) === 'good').every(s => { const b = frameAt(s, clipLength(s)).ball; return attacksRight(s) ? b.x > 100 : b.x < 0 }), 'a good kick comes down in the in-goal')
+ok(kicks.every(s => { const m = frameAt(s, 0.9 + (clipTimeline(s).land - 0.9) / 2); return m.lift > 3.5 }), 'the ball is in the air mid-kick')
 const attacks = specs.filter(s => s.kind === 'attack').map(s => s.spec)
 ok(attacks.every(s => !over(s)), 'an attack that did not score does not cross the line')
 ok(attacks.every(s => s.ending === 'saved' || s.ending === 'turnover'), `an attack ends with a try-saving tackle or the ball lost (${attacks.filter(s => s.ending === 'saved').length} saved, ${attacks.filter(s => s.ending === 'turnover').length} turned over)`)

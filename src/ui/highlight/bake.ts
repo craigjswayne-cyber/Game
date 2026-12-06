@@ -6,6 +6,10 @@ import { PAD } from './draw'
 import { bez, bezAlong, bezLen, clamp, lerp, type Pt, smooth } from './geometry'
 import { ATT, backAcross, type Chase, CHASE, DEF, FORWARD_CARRIERS, LINEOUT_ORDER, LINEOUT_Y, openSide, PODS, SCRUM_FORM, STYLE_PODS, TACKLERS, trackFrame } from './plays'
 import { attacksRight, type ClipSpec } from './types'
+import { goalFlight, goalFlightTime } from './goalkick'
+
+/** half the gap between the uprights as the flat pitch draws them (draw.ts: 31 to 39) */
+const DRAWN_POST_HALF = 4
 
 // ---------------------------------------------------------------- the bake
 
@@ -236,7 +240,7 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
   })
   const def = Array.from({ length: 15 }, (_, i) => {
     const p = c.kind === 'kick' && c.drop ? dropAt(i, 2)
-      : c.kind === 'kick' ? { x: fieldX(U(100) + d * 3), y: fieldY(22 + (i % 8) * 3.6) }
+      : c.kind === 'kick' ? { x: fieldX(U(100) + d * (i < 8 ? 3 : 5.5)), y: fieldY((i % 8) < 4 ? 15 + (i % 4) * 3.6 : 44 + (i % 4) * 3.6) }
       : theirs ? shapeAtt(i, start, -d) : shapeDef(i, start, d)
     return new Body(p.x, p.y)
   })
@@ -442,25 +446,33 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
 
   // =========================================================== a kick at goal
   if (c.kind === 'kick') {
-    const posts = { x: U(100), y: 35 + (c.kickGood ? 0 : (c.finish.y < 35 ? -1 : 1) * 5.2) }
-    const flight = Math.max(1.5, Math.hypot(posts.x - c.finish.x, posts.y - c.finish.y) / 24)
+    // THE SAME FLIGHT AS THE 3D PITCH (goalkick.ts goalFlight, owner 6 Dec
+    // 2026): a good kick crosses the line between the uprights and over the
+    // bar and comes down in the in-goal; a miss passes outside an upright,
+    // dips under the bar, or comes off a post, as the engine's line says.
+    // The flat pitch draws its uprights at 31 and 39 (draw.ts), so a post is
+    // hit where it is drawn there.
+    const kEnd = c.kickEnd ?? (c.kickGood ? 'good' : 'wide')
+    const right = d > 0
+    const flight = goalFlightTime(c.finish, right, kEnd, c.endLine, DRAWN_POST_HALF)
     land = 0.9 + flight; banner = land - 0.1; end = land + 1.7
     kicks.push(0.9)
     const kicker = c.finish.carrier - 1
     att[kicker].x = c.finish.x - d * 1.2; att[kicker].y = c.finish.y
     carrier = kicker
     return record(() => end, (t) => {
-      const k = smooth((t - 0.9) / flight)
-      ball.x = lerp(c.finish.x, posts.x, k); ball.y = lerp(c.finish.y, posts.y, k)
-      ball.lift = k > 0 && k < 1 ? Math.sin(Math.PI * k) * 9 : 0
+      const f = t < 0.9 ? { x: c.finish.x, y: c.finish.y, lift: 0 } : goalFlight(c.finish, right, kEnd, c.endLine, t - 0.9, DRAWN_POST_HALF)
+      ball.x = f.x; ball.y = f.y; ball.lift = f.lift
       carrier = t < 0.9 ? kicker : -1
       for (let i = 0; i < 15; i++) {
         if (i === kicker) { const kx = t < 0.9 ? c.finish.x - d * 1.2 : c.finish.x + d * 2; att[i].steer(kx, c.finish.y, 6, 10) }
         else if (c.drop) { const p = shapeAtt(i, ruckAt, d); att[i].steer(p.x, p.y, 3, A_PLAYER) }
         else { const p = { x: fieldX(c.finish.x - d * (8 + (i % 5) * 2.5)), y: fieldY(10 + i * 3.6) }; att[i].steer(p.x, p.y, V_PLAYER, A_PLAYER) }
         // a drop goal: they come up hard until it is struck, then turn to watch
+        // the defence waits behind its line either side of the posts, never
+        // under them, so the ball's path through them is clear to see
         const q = c.drop ? dropAt(i, t < 0.9 ? -2 : 0)
-          : { x: fieldX(U(100) + d * 3), y: fieldY(22 + (i % 8) * 3.6) }
+          : { x: fieldX(U(100) + d * (i < 8 ? 3 : 5.5)), y: fieldY((i % 8) < 4 ? 15 + (i % 4) * 3.6 : 44 + (i % 4) * 3.6) }
         def[i].steer(q.x, q.y, c.drop ? (t < 0.9 ? 7 : 2) : V_PLAYER, A_PLAYER)
       }
     })
