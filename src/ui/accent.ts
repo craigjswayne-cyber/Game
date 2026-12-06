@@ -15,10 +15,19 @@ export function acc(colour: string): CSSProperties {
   return { '--band': colour } as CSSProperties
 }
 
+/** The tint a colour role names, for a one-line note (2.0 stage 4: a token,
+ *  never a colour at a made-up strength). A colour with no tint of its own
+ *  sits on the next glass level. */
+const TINT: Record<string, string> = {
+  'var(--gold)': 'var(--gold-tint)', 'var(--gold-fill)': 'var(--gold-tint)',
+  'var(--danger)': 'var(--danger-tint)', 'var(--text-negative)': 'var(--danger-tint)',
+  'var(--primary)': 'var(--primary-tint)', 'var(--positive)': 'var(--primary-tint)', 'var(--text-positive)': 'var(--primary-tint)',
+}
+
 /** The same wash for a one-line note under a control (was a 3px stripe). */
 export function accLine(colour: string): CSSProperties {
   return {
-    background: `color-mix(in srgb, ${colour} 10%, transparent)`,
+    background: TINT[colour] ?? 'var(--glass-2)',
     borderRadius: 6,
     padding: '6px 8px',
   }

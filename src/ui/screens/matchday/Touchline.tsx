@@ -90,7 +90,7 @@ export function TouchlinePanel({ title, showTalk, onResume, resumeLabel }: {
     <div className="card" style={{ margin: '12px 0', ...acc('var(--gold)') }}>
       <h3 style={{ fontSize: '1rem' }}>{title}</h3>
       {advice.length > 0 && (
-        <div style={{ margin: '6px 0 2px', padding: '8px 10px', background: 'color-mix(in srgb, var(--gold) 14%, var(--surface-1))', borderRadius: 8 }}>
+        <div style={{ margin: '6px 0 2px', padding: '8px 10px', background: 'var(--gold-tint)', borderRadius: 8 }}>
           <div className="fact-label">{t('matchday.assistantNotes')}</div>
           {advice.slice(0, 3).map((a, i) => (
             <div key={i} className="meta" style={{ marginTop: 3 }}>{a}</div>

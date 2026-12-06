@@ -41,7 +41,7 @@
 .dtable tr:active td { background: var(--row-hover-bg); }
 .dtable.zebra tbody tr:nth-child(even) td { background: var(--wash); }
 .dtable.zebra tbody tr:nth-child(even).me td,
-.dtable.zebra tbody tr.me td { background: color-mix(in srgb, var(--club1) 9%, var(--surface-1)); }
+.dtable.zebra tbody tr.me td { background: transparent; }
 .dtable .num { text-align: right; }
 /* THE LAST COLUMN BREATHES. Points ended 3-6px from the screen edge - inside
    the viewport, so no probe called it clipped, but on a phone bezel it reads
@@ -150,17 +150,21 @@
    relegation red as INLINE backgrounds, and an inline style beats a stylesheet.
    A shadow is a different property, so a side that is both yours and in the
    playoffs keeps the gold and still gets the bar. */
+/* YOUR SIDE IS A DOT AND BOLD (2.0 stage 4, the Art Bible: kit colour only
+   as a marker). The club-colour wash, its hairlines and the green bar are
+   gone; the row reads in the full ink and bold, and a dot sits at the head
+   of it the way the disc does: your first kit colour, ringed in the second,
+   so a black or a white shirt still shows on the glass. */
 .dtable .me td {
-  background: color-mix(in srgb, var(--club1) 16%, var(--surface-1));
   color: var(--text-primary);
   font-weight: 700;
-  border-top: 1px solid color-mix(in srgb, var(--club1) 45%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--club1) 45%, transparent);
 }
 .dtable tr.me td:first-child { position: relative; }
 .dtable tr.me td:first-child::before {
-  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
-  background: var(--primary);
+  content: ''; position: absolute; left: 5px; top: 50%;
+  width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%;
+  background: var(--club1);
+  outline: 1.5px solid var(--club2); outline-offset: 0;
 }
 
 .th-sort { cursor: pointer; user-select: none; }

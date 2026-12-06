@@ -114,13 +114,7 @@
   --cond: var(--display);
   /* the masthead's screen title (1.9.4: Space Grotesk, then the display face) */
   --title: var(--display);
-  --club1: var(--primary);
-  --club2: var(--surface-1);
-  /* ink over an ARBITRARY club colour: white, as it always was. JS sets
-     --club1 per save but never --club1-ink, and the first token cut pointed
-     this at --on-primary - near-black at night - which painted Northampton's
-     shirt numbers black-on-black (1.1:1, caught by nightcontrast). */
-  --club1-ink: var(--prop-ink);
+  /* the club identity channels moved to tokens.css (2.0 stage 4) */
 }
 
 /* ============ Floodlit mode ============

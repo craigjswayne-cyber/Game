@@ -235,7 +235,7 @@ export default function Transfers() {
     <>
       <div className="chips" style={{
         position: 'sticky', top: 0, zIndex: 5, margin: 0, padding: '10px 14px 8px',
-        background: 'color-mix(in srgb, var(--canvas) 92%, transparent)', backdropFilter: 'blur(6px)',
+        background: 'var(--glass)', backdropFilter: 'blur(var(--glass-blur))',
         borderBottom: '1px solid var(--border)',
       }}>
         <span className="chip">{t('transfers.budget')} <b>{fmtMoney(user.budget)}</b></span>

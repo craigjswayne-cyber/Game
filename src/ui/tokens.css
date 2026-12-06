@@ -904,6 +904,17 @@ html[data-lite="on"] .app {
   --dg-them: #1d2733;
   --dg-them-edge: rgba(255, 255, 255, 0.6);
   --dg-move: #f2c200;
+  /* THE CLUB'S OWN COLOURS, as markers only (2.0 stage 4, the Art Bible:
+     kit colours appear as team markers - a dot, a disc, a bar - never as a
+     wash over the interface). JS sets the pair per save on the app root
+     (App.tsx clubVars); these are the defaults before a career exists. */
+  --club1: var(--primary);
+  --club2: var(--surface-1);
+  /* ink over an ARBITRARY club colour: white, as it always was. JS sets
+     --club1 per save but never --club1-ink, and the first token cut pointed
+     this at --on-primary - near-black at night - which painted Northampton's
+     shirt numbers black-on-black (1.1:1, caught by nightcontrast). */
+  --club1-ink: var(--prop-ink);
   /* a club with no kit on file, home and away */
   --kit-home: #2f8f55;
   --kit-away: #b33a3a;

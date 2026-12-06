@@ -226,7 +226,7 @@ export default function Infrastructure() {
           {ranked.map(c => {
             const g2 = estateGrade(c)
             return (
-              <tr key={c.id} style={c.id === club.id ? { background: 'color-mix(in srgb, var(--gold) 12%, transparent)' } : undefined}>
+              <tr key={c.id} className={c.id === club.id ? 'me' : undefined}>
                 <td className="name">{c.short}</td>
                 <td className="num">{g2.sum}/{g2.max}</td>
                 <td className="muted">{t(g2.label)}</td>

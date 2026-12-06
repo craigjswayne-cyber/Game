@@ -67,7 +67,7 @@ export default function Agency() {
             const mine = p.clubId === game.userClubId
             return (
               <tr key={p.id} {...rowNavTr(() => go('player', p.id))}
-                style={mine ? { background: 'color-mix(in srgb, var(--gold) 14%, transparent)' } : undefined}>
+                className={mine ? 'me' : undefined}>
                 <td className="num" style={{ fontWeight: 700 }}>{i + 1}</td>
                 <MoveCell from={prevIdx} to={i} compared={prev.length > 0} />
                 <td className="name" style={mine ? { fontWeight: 700 } : undefined}>

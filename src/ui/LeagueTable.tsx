@@ -57,11 +57,13 @@ export default function LeagueTable({ compId, compact }: { compId: string; compa
                 className={r.teamId === game.userClubId ? 'me' : ''}
                 {...rowNavTr(() => game.clubs[r.teamId] && go('club', r.teamId))}
                 style={{
-                  ...(inPlayoffs ? { background: 'color-mix(in srgb, var(--gold) 12%, transparent)' } : undefined),
-                  ...(goesDown ? { background: 'color-mix(in srgb, var(--text-negative) 10%, transparent)' } : undefined),
+                  // the zones are lines and the place in its colour, never a
+                  // wash over the row (2.0 stage 4): gold under the last
+                  // play-off place, red over the side going down
                   ...(playoffLine && i === playoffLine - 1 ? { borderBottom: '2px solid var(--gold)' } : undefined),
+                  ...(goesDown ? { borderTop: '2px solid var(--text-negative)' } : undefined),
                 }}>
-                <td className="num muted">{i + 1}</td>
+                <td className="num muted" style={inPlayoffs ? { color: 'var(--gold)' } : goesDown ? { color: 'var(--text-negative)' } : undefined}>{i + 1}</td>
                 <td className="name">
                   <CrestT g={game} teamId={r.teamId} size={17} /><ClubLink g={game} clubId={r.teamId}>{teamShort(game, r.teamId)}</ClubLink>
                 </td>
