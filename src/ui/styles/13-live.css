@@ -2,13 +2,13 @@
    Regrouped by component (1.9.4); within this file every rule keeps the
    order it had, and theme.css imports the files in cascade order.  */
 .attr .bar {
-  width: 52px; height: 4px; border-radius: 2px;
-  background: var(--surface-2);
+  width: 52px; height: 4px; border-radius: var(--radius-xs);
+  background: var(--glass-2);
   overflow: hidden; flex-shrink: 0;
 }
 .attr .bar i {
   display: block; height: 100%;
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
 }/* ================= Match day ================= */
 .scoreboard {
   position: relative;
@@ -47,7 +47,7 @@
      30px centred bar by clipping the rest */
   .scoreboard .tname .clubbar { flex: 0 0 100%; width: 100%; margin: 2px 0 0; clip-path: inset(0 calc(50% - 15px)); }
 }
-.scoreboard .tname .clubbar { display: block; width: 30px; height: 3px; border-radius: 2px; margin: 5px auto 0; }
+.scoreboard .tname .clubbar { display: block; width: 30px; height: 3px; border-radius: var(--radius-xs); margin: 5px auto 0; }
 .scoreboard .score {
   font-family: var(--cond);
   font-size: 1.6875rem; font-weight: 700; letter-spacing: 1px; line-height: 1;
@@ -76,7 +76,7 @@
 
 .ticker { padding: 4px 16px; }
 .tick-event {
-  display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border);
+  display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--glass-line);
   animation: flash-in .5s ease;
   font-size: 0.8125rem; font-weight: 500; color: var(--text-secondary);
   line-height: 1.45;
@@ -98,7 +98,7 @@
 .tick-event.card-r, .tick-event.inj { border-left: 4px solid var(--danger); margin: 0 -16px; padding: 9px 16px; }
 
 @keyframes flash-in {
-  0% { background-color: color-mix(in srgb, var(--gold) 55%, transparent); opacity: 0; }
+  0% { background-color: var(--gold); opacity: 0; }
   100% { background-color: transparent; opacity: 1; }
 }
 
@@ -214,9 +214,9 @@
 }
 .spec-tile {
   display: flex; flex-direction: column; gap: 3px;
-  background: var(--surface-1);
-  border: 1.5px solid var(--border);
-  border-radius: 9px;
+  background: var(--glass);
+  border: 1.5px solid var(--glass-line);
+  border-radius: var(--radius-sm);
   padding: 10px 11px;
   opacity: .55;
   filter: grayscale(.8);
@@ -230,11 +230,11 @@
   position: relative;
   height: 5px;
   margin: 7px 14px 2px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--dg-chalk-faint);
   overflow: visible;
 }
-.momo-fill { position: absolute; inset: 0; border-radius: 4px; opacity: .5; }
+.momo-fill { position: absolute; inset: 0; border-radius: var(--radius-xs); opacity: .5; }
 /* full-time stamp: one big honest moment at the whistle, then it clears */
 .ft-stamp {
   /* THE TOP OF THE SCREEN, AND SHORTER (1.9.3). It sat in the middle for
@@ -254,7 +254,7 @@
      French (1.8.4 m12) */
   font-family: var(--cond); font-size: min(64px, 13vw); font-weight: 900;
   letter-spacing: min(6px, 1.4vw); transform: rotate(-6deg); white-space: nowrap; text-transform: uppercase;
-  padding: 4px min(26px, 5vw); border: 5px solid currentColor; border-radius: 10px;
+  padding: 4px min(26px, 5vw); border: 5px solid currentColor; border-radius: var(--radius);
   background: var(--prop-white);
 
 }
@@ -286,7 +286,7 @@
 }
 .last10 .l10-bar {
   /* at least a readable strip: at 320px the label took all but 10px (1.9.15) */
-  position: relative; flex: 1; min-width: 72px; height: 8px; border-radius: 4px;
+  position: relative; flex: 1; min-width: 72px; height: 8px; border-radius: var(--radius-xs);
   /* CLIPPED ACROSS, OPEN UP AND DOWN (release audit 1.7.1). The needle's
      .momo-track is the whole bar wide and slides up to 94% of it sideways, so
      unclipped its box ran off the phone and the match page scrolled sideways
@@ -319,7 +319,7 @@
    The rounding lives on .l10-fills so scaleX cannot stretch a corner, and the
    needle stays outside that clip because it rides above the bar. */
 .last10 .l10-fills {
-  position: absolute; inset: 0; overflow: hidden; border-radius: 4px;
+  position: absolute; inset: 0; overflow: hidden; border-radius: var(--radius-xs);
 }
 .last10 .l10-home {
   position: absolute; inset: 0; opacity: .85;
@@ -341,7 +341,7 @@
   margin-left: -2px;
   background: var(--gold-fill);
   border: 1px solid var(--edge-dark);
-  border-radius: 2px;
+  border-radius: var(--radius-xs);
   /* the movement is on .momo-track above; this only draws the needle */
 
 }
@@ -357,7 +357,7 @@
 .skip-took {
   margin: 4px 12px 2px;
   padding: 3px 8px;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   border: 1px solid var(--gold);
   background: var(--gold-tint);
   color: var(--gold);
@@ -370,7 +370,7 @@
   text-transform: uppercase;
   margin: 4px 12px 2px;
   padding: 3px 8px;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   /* The scoreboard is the hero gradient, and gold on the hero gradient is
      always --gold-fill, never --gold: --gold goes deep brown in light mode
      and would vanish into it (see the .hero rule above). */
@@ -418,7 +418,7 @@
    the flight reads the same wherever on the field it was struck from. */
 
 .tick-event.tmo .txt { font-weight: 700; }
-.stat-bar { position: relative; display: block; height: 5px; border-radius: 3px; overflow: hidden; background: var(--border); }
+.stat-bar { position: relative; display: block; height: 5px; border-radius: var(--radius-xs); overflow: hidden; background: var(--glass-line); }
 /* each half grows out from its own end, one row after another; transform, so
    the fill runs on the compositor (motionprobe's rule for the strip) */
 .stat-bar i {
@@ -433,7 +433,7 @@
   position: absolute; bottom: 3px; z-index: 4;
   font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: .4px;
   background: var(--pitch-veil); color: var(--prop-yellow);
-  border: 1px solid var(--prop-yellow-deep); border-radius: 9px; padding: 1px 6px;
+  border: 1px solid var(--prop-yellow-deep); border-radius: var(--radius-sm); padding: 1px 6px;
   pointer-events: none;
 }
 
@@ -473,7 +473,7 @@
 }
 .comm-line {
   display: flex; gap: 10px; align-items: center;
-  padding: 8px 14px; border-radius: 10px;
+  padding: 8px 14px; border-radius: var(--radius);
   border-left: 4px solid transparent;
   font-size: 0.875rem; line-height: 1.4;
   color: var(--text-secondary);
@@ -485,7 +485,7 @@
   color: var(--info); flex-shrink: 0; min-width: 30px;
   font-variant-numeric: tabular-nums;
 }
-.comm-line.cur { min-height: 54px; background: var(--surface-1); border-left-color: var(--border-strong); color: var(--text-primary); }
+.comm-line.cur { min-height: 54px; background: var(--glass); border-left-color: var(--border-strong); color: var(--text-primary); }
 .comm-line.cur.fresh { animation: comm-in .22s cubic-bezier(.25, .1, .25, 1) backwards; }
 .comm-line.old { opacity: .62; }
 .comm-line.old.a2 { opacity: .42; }
@@ -568,7 +568,7 @@
 }
 @keyframes cel-pop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
 .confetti {
-  position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px;
+  position: absolute; top: -14px; width: 9px; height: 14px; border-radius: var(--radius-xs);
   animation-name: conf-fall; animation-timing-function: linear; animation-iteration-count: infinite;
 }
 @keyframes conf-fall {
@@ -596,7 +596,7 @@
   font-size: 0.6875rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
   color: var(--on-gold);
   background: var(--gold-fill);
-  border-radius: 3px; padding: 2px 5px;
+  border-radius: var(--radius-xs); padding: 2px 5px;
   /* may break onto two lines (1.9.3): with the menu icons back, French
      "Entraînement et staff" beside "commencez ici" no longer fit on one */
   flex-shrink: 1; white-space: normal; text-align: center; line-height: 1.15;
@@ -630,12 +630,12 @@
 
 .record-card .rating-run { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
 .record-card .rating-dot {
-  min-width: 30px; padding: 2px 4px; border-radius: 6px; text-align: center;
+  min-width: 30px; padding: 2px 4px; border-radius: var(--radius-sm); text-align: center;
   font-size: 0.6875rem; font-weight: 700; font-variant-numeric: tabular-nums;
-  background: var(--surface-3); color: var(--text-primary);
+  background: var(--glass-3); color: var(--text-primary);
 }
-.record-card .rating-dot.hi { background: color-mix(in srgb, var(--positive) 28%, var(--surface-3)); color: var(--text-positive); }
-.record-card .rating-dot.lo { background: color-mix(in srgb, var(--danger) 26%, var(--surface-3)); color: var(--text-negative); }
+.record-card .rating-dot.hi { background: var(--primary-tint); color: var(--text-positive); }
+.record-card .rating-dot.lo { background: var(--danger-tint); color: var(--text-negative); }
 
 /* ---- THE GAME PLAN KEEPS ITS COLOUR (v1.6.9) ----
    The zone pickers and the named defences roughly DOUBLED the number of
@@ -661,7 +661,7 @@
 @media (prefers-reduced-motion: reduce) { .ft-units > summary::before { transition: none; }
 }
 /* the full-time memory lines, under the two fixes (1.8.6) */
-.ft-context:not(:empty) { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--border); }
+.ft-context:not(:empty) { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--glass-line); }
 .ft-units { margin-top: 8px; }
 .ft-units > summary { text-transform: uppercase; letter-spacing: .5px; font-size: 0.75rem; }
 
@@ -684,7 +684,7 @@
 .mp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .mp-head b { font-family: var(--cond); font-size: 1rem; letter-spacing: 1px; text-transform: uppercase; }
 .mp-dots { display: flex; justify-content: center; gap: 6px; }
-.mp-dots button { width: 9px; height: 9px; min-width: 0; padding: 0; border-radius: 2px; border: none; background: var(--border-strong); }
+.mp-dots button { width: 9px; height: 9px; min-width: 0; padding: 0; border-radius: var(--radius-xs); border: none; background: var(--border-strong); }
 .mp-dots button.on { background: var(--text-primary); }
 .mp-body { overflow: auto; min-height: 0; flex: 1; }
 .mp-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
@@ -710,8 +710,8 @@
    under one of them. A row each - name, bar, figure - reads at any width. */
 .mp-zones { display: flex; flex-direction: column; gap: 12px; padding: 6px 4px; }
 .mp-zone { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr) 3.2em; align-items: center; gap: 10px; }
-.mp-zone .bar { height: 14px; border-radius: 3px; background: var(--border); overflow: hidden; }
-.mp-zone .bar i { display: block; height: 100%; border-radius: 3px; background: var(--primary); }
+.mp-zone .bar { height: 14px; border-radius: var(--radius-xs); background: var(--glass-line); overflow: hidden; }
+.mp-zone .bar i { display: block; height: 100%; border-radius: var(--radius-xs); background: var(--primary); }
 .mp-zone b { font-family: var(--cond); font-size: 1.125rem; text-align: right; font-variant-numeric: tabular-nums; }
 .mp-zone span { font-size: 0.8125rem; color: var(--text-muted); overflow-wrap: anywhere; }
 @media (orientation: portrait) {
@@ -740,7 +740,7 @@
 .settings-sheet .ms-seg { margin: 0 0 4px; }
 .settings-sheet .ms-toggles {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 16px;
-  margin: 10px 16px 0; padding-top: 8px; border-top: 1px solid var(--border);
+  margin: 10px 16px 0; padding-top: 8px; border-top: 1px solid var(--glass-line);
 }
 @media (min-width: 560px) { .settings-sheet .ms-toggles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
@@ -764,7 +764,7 @@
    for a highlight in the same place, the size of the stats panel it covers,
    and goes when the moment is done. */
 .hl-clip {
-  position: relative; margin: 8px 10px 0; border-radius: 12px; overflow: hidden;
+  position: relative; margin: 8px 10px 0; border-radius: var(--radius); overflow: hidden;
   /* the whole pitch, dead-ball line to dead-ball line (114 m by 70 m), locked */
   aspect-ratio: 114 / 70; background: var(--hl-surround);
   outline: 1px solid var(--glass-line); outline-offset: -1px;
@@ -775,7 +775,7 @@
 .hl-banner {
   position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center; gap: 1px;
-  padding: 6px 18px 7px; border-radius: 10px; white-space: nowrap;
+  padding: 6px 18px 7px; border-radius: var(--radius); white-space: nowrap;
   background: var(--pitch-veil); color: var(--prop-ink);
 
   animation: hl-banner .45s cubic-bezier(.2, .9, .3, 1.2) both;
@@ -792,27 +792,27 @@
    buttons. It may now give up height and scroll inside itself instead. */
 .live-wrap > .live-stats { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-bottom: 8px; }
 .live-stats {
-  margin: 8px 10px 0; padding: 6px 12px 8px; border-radius: 12px;
-  background: var(--surface-1); border: 1px solid var(--border);
+  margin: 8px 10px 0; padding: 6px 12px 8px; border-radius: var(--radius);
+  background: var(--glass); border: 1px solid var(--glass-line);
   animation: hl-in .3s ease-out both;
 }
 .ls-head {
   /* the title on its own row above the two names: in one row, long names
      ran into it with no gap ("NorthamptonLIVE STATS", owner's tablet) */
   display: grid; grid-template-columns: 1fr 1fr; align-items: center; column-gap: 8px; row-gap: 2px;
-  padding: 4px 0 6px; border-bottom: 1px solid var(--border);
+  padding: 4px 0 6px; border-bottom: 1px solid var(--glass-line);
   font-size: 0.8125rem; font-weight: 700; color: var(--text-primary);
 }
 .ls-head span { grid-row: 2; min-width: 0; overflow-wrap: anywhere; }
 .ls-head span:last-child { text-align: right; }
 .ls-head b { grid-column: 1 / -1; grid-row: 1; text-align: center; font-family: var(--cond); font-size: 0.75rem; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-muted); }
 .ls-row { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 10px; padding: 5px 0; }
-.ls-row + .ls-row { border-top: 1px solid var(--border); }
+.ls-row + .ls-row { border-top: 1px solid var(--glass-line); }
 .ls-row > b { font-family: var(--cond); font-size: 1rem; font-variant-numeric: tabular-nums; }
 .ls-row > b:last-child { text-align: right; }
 .ls-mid { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .ls-label { text-align: center; font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .6px; }
-.ls-bar { position: relative; display: flex; height: 5px; border-radius: 3px; overflow: hidden; background: var(--surface-2); }
+.ls-bar { position: relative; display: flex; height: 5px; border-radius: var(--radius-xs); overflow: hidden; background: var(--glass-2); }
 .ls-bar { gap: 2px; }
 .ls-bar i { display: block; height: 100%; transition: width .6s cubic-bezier(.2, 0, 0, 1); }
 .ms-note { grid-column: 1 / -1; font-size: 0.75rem; color: var(--text-muted); margin: -4px 0 4px; }
@@ -871,9 +871,9 @@
   clip: rect(0 0 0 0); white-space: nowrap;
 }
 .app.tablet .tab-stats .live-stats { display: block; overflow: visible; margin: 0; }
-.app.tablet .tab-stats .live-stats .ls-row + .ls-row { border-top: 1px solid var(--border); }
+.app.tablet .tab-stats .live-stats .ls-row + .ls-row { border-top: 1px solid var(--glass-line); }
 .mpanels.tele-mode { gap: 6px; padding: 8px 10px 10px;  }
-.tele tr.binned td { background: color-mix(in srgb, var(--prop-yellow) 12%, transparent); }
+.tele tr.binned td { background: var(--gold-tint); }
 
 /* ONE SCORE IN IT (1.9.16): the marker under the clock in a close Test. Gold
    on the hero gradient (the -fill form, as the penalty counts above use), and

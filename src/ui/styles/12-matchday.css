@@ -3,11 +3,11 @@
    order it had, and theme.css imports the files in cascade order.  */
 
 .team-dot {
-  display: inline-block; width: 9px; height: 9px; border-radius: 3px;
+  display: inline-block; width: 9px; height: 9px; border-radius: var(--radius-xs);
   margin-right: 7px; vertical-align: 0;
   border: 1px solid var(--edge-dark);
 }
-.modal .grab { width: 40px; height: 4.5px; background: var(--border-strong); border-radius: 3px; margin: 9px auto; }
+.modal .grab { width: 40px; height: 4.5px; background: var(--border-strong); border-radius: var(--radius-xs); margin: 9px auto; }
 @media (orientation: landscape) and (min-width: 640px) {
   /* the talk's reactions take the stage the same way: inside the main row,
      scrolling, two columns of players, never over the controls */
@@ -20,7 +20,7 @@
     display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px;
   }
 }
-.prob-row td { background: color-mix(in srgb, var(--danger) 14%, var(--surface-1)); }
+.prob-row td { background: var(--danger-tint); }
 
 /* The derby billing on the match-day card: its own line, its own colour,
    and it wraps like a sentence rather than trailing off the weather. */
@@ -53,13 +53,13 @@
    paragraph, because the point is that these are two discrete jobs. */
 .fix-row {
   display: flex; gap: 8px; align-items: flex-start;
-  padding: 5px 0; border-bottom: 1px solid var(--border);
+  padding: 5px 0; border-bottom: 1px solid var(--glass-line);
 }
 .fix-row:last-of-type { border-bottom: 0; }
 .fix-no {
   flex: 0 0 18px; height: 18px; margin-top: 1px;
   display: flex; align-items: center; justify-content: center;
-  border-radius: 5px; background: var(--surface-3); color: var(--text-primary);
+  border-radius: var(--radius-xs); background: var(--glass-3); color: var(--text-primary);
   font-family: var(--cond); font-size: 0.75rem; font-weight: 700;
 }
 
@@ -72,12 +72,12 @@
 .talk-mood.m-wary { color: var(--gold); }
 .talk-mood.m-impatient { color: var(--text-negative); }
 .talk-said {
-  margin-top: 6px; padding: 6px 10px; background: color-mix(in srgb, var(--gold) 10%, transparent); border-radius: 6px; padding: 6px 8px;
+  margin-top: 6px; padding: 6px 10px; background: var(--gold-tint); border-radius: var(--radius-sm); padding: 6px 8px;
   font-size: 0.8125rem; color: var(--text-secondary);
 }
 .talk-struct { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; }
 .talk-struct button {
-  min-height: 44px; padding: 6px 6px; border-radius: 8px; line-height: 1.2;
+  min-height: 44px; padding: 6px 6px; border-radius: var(--radius-sm); line-height: 1.2;
   border: 1px solid var(--border-strong); font-size: 0.7812rem; font-weight: 700;
   color: var(--text-secondary); background: transparent; white-space: normal;
 }
@@ -91,8 +91,8 @@
 .fix-grade {
   margin: 7px 0 0;
   padding: 6px 9px;
-  background: color-mix(in srgb, var(--gold) 10%, transparent); border-radius: 6px; padding: 6px 8px;
-  border-radius: 6px;
+  background: var(--gold-tint); border-radius: var(--radius-sm); padding: 6px 8px;
+  border-radius: var(--radius-sm);
   background: var(--gold-tint);
   font-size: 0.75rem; line-height: 1.4; color: var(--text-secondary);
 }
@@ -100,8 +100,8 @@
   border-left-color: var(--primary);
   background: var(--primary-tint);
 }
-.respect-line { margin-top: 6px; padding-left: 8px; background: color-mix(in srgb, var(--gold) 10%, transparent); border-radius: 6px; padding: 6px 8px; }
-.temper-card .bench-note { margin-top: 6px; padding-left: 8px; background: color-mix(in srgb, var(--gold) 10%, transparent); border-radius: 6px; padding: 6px 8px; }
+.respect-line { margin-top: 6px; padding-left: 8px; background: var(--gold-tint); border-radius: var(--radius-sm); padding: 6px 8px; }
+.temper-card .bench-note { margin-top: 6px; padding-left: 8px; background: var(--gold-tint); border-radius: var(--radius-sm); padding: 6px 8px; }
 .mood-table tr.bench td { opacity: .78; }
 /* ---- how the room took the talk (round 4, TalkReactions.tsx) ----
  * Every man, his reaction in words and a mood arrow, the classic manager
@@ -112,7 +112,7 @@
 .talk-react .tr-list { list-style: none; margin: 0; padding: 0; max-height: 46vh; max-height: calc(46dvh / var(--zoom, 1)); overflow-y: auto; }
 .talk-react .tr-list li {
   display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 6px;
-  padding: 3px 0; border-top: 1px solid var(--border);
+  padding: 3px 0; border-top: 1px solid var(--glass-line);
 }
 .talk-react .tr-list li.bench { opacity: .78; }
 .talk-react .tr-list .num { font-variant-numeric: tabular-nums; color: var(--text-muted); font-size: 0.75rem; }
@@ -121,13 +121,13 @@
 .tr-dir.down { border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--danger); }
 .tr-dir.flat { width: 8px; height: 2px; background: var(--text-muted); }
 .ctx-card {
-  background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
   padding: 7px 10px; margin: 0 14px 0; display: flex; gap: 10px; align-items: center;
   font: inherit; color: inherit; text-align: left; cursor: pointer; width: auto;
 }
 .news-split .ctx-card, .ctx-gutter .ctx-card { margin: 0; width: 100%; box-sizing: border-box; }
 .ctx-link:hover { border-color: var(--border-strong); }
-.ctx-link:active { background: var(--surface-2); }
+.ctx-link:active { background: var(--glass-2); }
 .ctx-name { flex: 1; min-width: 0; }
 .ctx-name b { display: block; font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ctx-name span { display: block; font-size: 0.75rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

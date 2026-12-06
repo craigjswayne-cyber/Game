@@ -142,7 +142,7 @@
 .store-card {
   position: relative;
   overflow: hidden;
-  background: color-mix(in srgb, var(--gold) 10%, var(--surface-1)); border-color: color-mix(in srgb, var(--gold) 38%, var(--border));
+  background: var(--glass); border-color: var(--gold);
   /* The scrim runs ACROSS, not down. title-bg.webp is a portrait photograph
      and this card is a wide strip, so `cover` crops it to one thin band: at
      76% that band is the desk itself - the mug, the notebook, the team sheet,
@@ -179,7 +179,7 @@
    2.0 stage 4: the glow went with every other shadow (the bible: no panel
    shadows, stillness by default). The gold edge alone marks the door. */
 .store-card {
-  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  border: 1px solid var(--gold);
 }
 .store-card .store-body {
   margin-top: 5px;
@@ -225,11 +225,11 @@
 .title-screen .lang-btn::after { content: ''; position: absolute; inset: -10px -2px; }
 .club-pick {
   display: flex; align-items: center; gap: 11px; width: 100%; text-align: left;
-  padding: 11px 16px; border-bottom: 1px solid var(--border);
+  padding: 11px 16px; border-bottom: 1px solid var(--glass-line);
   background: transparent;
 }
 .club-color {
-  width: 15px; height: 15px; border-radius: 4px;
+  width: 15px; height: 15px; border-radius: var(--radius-xs);
   border: 1px solid var(--edge-dark); flex-shrink: 0;
 
 }
@@ -239,11 +239,11 @@
   .title-screen h1 { font-size: 2.375rem; }
 }/* ============ Guided new-career wizard (stepped, one decision a screen) ============ */
 .step-meter {
-  width: 64px; height: 6px; border-radius: 3px;
+  width: 64px; height: 6px; border-radius: var(--radius-xs);
   background: var(--glass-line-2);
   overflow: hidden; flex-shrink: 0;
 }
-.step-meter i { display: block; height: 100%; background: var(--primary); border-radius: 3px; transition: width .3s ease; }
+.step-meter i { display: block; height: 100%; background: var(--primary); border-radius: var(--radius-xs); transition: width .3s ease; }
 
 .crumbs { display: flex; gap: 4px; margin-top: 9px; }
 .crumb {
@@ -269,9 +269,9 @@
 
 .tile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 10px 14px; }
 .tile {
-  background: var(--surface-1);
-  border: 1.5px solid var(--border);
-  border-radius: 9px;
+  background: var(--glass);
+  border: 1.5px solid var(--glass-line);
+  border-radius: var(--radius-sm);
   padding: 13px 8px;
   display: flex; flex-direction: column; align-items: center; gap: 5px;
   text-align: center;
@@ -294,7 +294,7 @@
 
 .challenge-card {
   display: flex; align-items: center; width: calc(100% - 28px);
-  background: color-mix(in srgb, var(--gold) 10%, var(--surface-1)); border-color: color-mix(in srgb, var(--gold) 38%, var(--border));
+  background: var(--glass); border-color: var(--gold);
 }
 
 .action-bar {
@@ -306,8 +306,9 @@
      screen of the game looked clipped rather than scrolled. Content passing
      behind a solid toolbar reads as intentional; content dissolving into one
      reads as a bug. */
-  background: var(--canvas);
-  border-top: 1px solid var(--border);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+  border-top: 1px solid var(--glass-line);
 
 }
 
@@ -315,9 +316,9 @@
 .import-hint {
   margin: 4px 0 0;
   padding: 16px 16px 8px;
-  border-radius: 14px;
+  border-radius: var(--radius);
   background: var(--glass);
-  border: 1px solid var(--border);
+  border: 1px solid var(--glass-line);
 
   text-align: left;
   display: flex; flex-direction: column; gap: 8px;
@@ -423,16 +424,16 @@
  * deep on one side only. */
 .game-pick {
   display: flex; gap: 4px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  background: var(--glass-2);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius);
   padding: 3px;
 }
 .game-pick button {
   flex: 1 1 0; min-width: 0;
   min-height: 44px;
   padding: 8px 6px;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   font-family: var(--sans);
   font-size: 0.8125rem; font-weight: 700;
   letter-spacing: .2px; line-height: 1.2;
@@ -504,8 +505,8 @@
 .club-tile {
   position: relative;
   overflow: hidden;
-  background: var(--surface-1);
-  border-color: var(--border);
+  background: var(--glass);
+  border-color: var(--glass-line);
 }
 /* the kit's two colours as a marker along the top: two halves, each its own
    flat colour (kit colours only as team markers, never as a wash) */
@@ -538,12 +539,12 @@
   outline: 2px solid var(--pick); outline-offset: -2px;
 }
 .tile.sel {
-  background: color-mix(in srgb, var(--pick) 26%, var(--surface-1));
+  background: var(--row-selected-bg);
 }
 /* selected is the same blue wash every other tile gets: no club colour in it, so
    picking a red club cannot look like picking a broken one */
 .club-tile.sel {
-  background: color-mix(in srgb, var(--pick) 26%, var(--surface-1));
+  background: var(--row-selected-bg);
 }
 /* and the words brighten with the box, so the change is legible even to someone
    who cannot pick the ring out from the border */
@@ -588,7 +589,7 @@
 .club-pick.sel {
   border-color: var(--pick);
   outline: 2px solid var(--pick); outline-offset: -2px;
-  background: color-mix(in srgb, var(--pick) 18%, var(--surface-1));
+  background: var(--row-selected-bg);
 }
 /* muted ink on the picked tint fell under 4.5:1 in every palette (AA pass) */
 .club-pick.sel .muted { color: var(--text-primary); }
@@ -700,7 +701,7 @@
 
 /* the telly: the framed match on the wall, glowing and flickering */
 .intro-tv {
-  position: absolute; pointer-events: none; border-radius: 3px;
+  position: absolute; pointer-events: none; border-radius: var(--radius-xs);
   background: linear-gradient(160deg, rgba(120, 190, 255, .35), rgba(60, 220, 140, .25));
   mix-blend-mode: screen; opacity: .5;
 
@@ -801,8 +802,8 @@ button.card.intl-start-card { display: block; width: 100%; box-sizing: border-bo
 .intl-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 0 14px 8px; }
 .intl-tile {
   display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 10px;
-  background: var(--surface-1); color: var(--text-primary); border: 1.5px solid var(--border); border-radius: 10px;
+  background: var(--glass); color: var(--text-primary); border: 1.5px solid var(--glass-line); border-radius: var(--radius);
   font: inherit; font-weight: 700; font-size: 0.875rem; text-align: left; cursor: pointer;
 }
 .intl-tile .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.intl-tile.sel { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface-1)); }
+.intl-tile.sel { border-color: var(--gold); background: var(--gold-tint); }

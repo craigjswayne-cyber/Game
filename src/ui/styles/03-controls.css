@@ -5,13 +5,13 @@
 /* ================= Buttons ================= */
 .btn {
   display: inline-block;
-  background: var(--surface-3);
+  background: var(--glass-3);
   color: var(--text-primary);
   font-weight: 700;
   font-size: 0.8125rem;
   letter-spacing: .3px;
   padding: 9px 13px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   text-align: center;
 
 }
@@ -23,7 +23,7 @@
 .btn.ghost {
   background: transparent;
   color: var(--primary);
-  border: 1.5px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  border: 1.5px solid var(--glass-line-2);
   box-shadow: none;
 }
 .btn.danger { background: var(--danger); color: var(--on-danger); }
@@ -43,9 +43,9 @@
 /* ================= Chips ================= */
 .chips { display: flex; flex-wrap: wrap; gap: 7px; padding: 10px 16px; }
 .chip {
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: 7px;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-sm);
   padding: 4.5px 9px;
   font-size: 0.6875rem;
   font-weight: 500;
@@ -64,9 +64,9 @@
 .slider-row input[type=range] { width: 100%; accent-color: var(--primary); }
 .inline-input {
   width: 100%; padding: 11px 12px;
-  border: 1.5px solid var(--border-strong); border-radius: 8px;
+  border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm);
   /* both halves of the pair, on the same rule, so neither can go missing */
-  background: var(--surface-1); color: var(--text-primary);
+  background: var(--glass); color: var(--text-primary);
   margin: 6px 0;
 }
 /* A field keeps a visible focus indicator (WCAG 2.4.7): it used to drop the
@@ -92,9 +92,9 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
 /* one-tap game plans */
 .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .preset-chip {
-  background: var(--surface-2);
+  background: var(--glass-2);
   color: var(--text-primary);
-  border-radius: 15px;
+  border-radius: var(--radius);
   padding: 6px 11px;
   /* 28px before. The full 44px is not available to a chip in either axis: six of
      them go across a 412px filter row, and a wrapped row has a live row of chips
@@ -147,7 +147,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
  * on anything under 44px, which is the tripwire that did not exist before. */
 .btn.tiny {
   padding: 3px 9px; font-size: 0.6875rem; letter-spacing: .6px;
-  border-radius: 6px; min-height: 0;
+  border-radius: var(--radius-sm); min-height: 0;
   position: relative;
 }
 .btn.tiny::after {
@@ -176,7 +176,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
    (tapsize, release audit 1.7.1). */
 .btn.rowact {
   padding: 6px 10px; font-size: 0.75rem; letter-spacing: .3px;
-  min-height: 36px; border-radius: 8px; position: relative;
+  min-height: 36px; border-radius: var(--radius-sm); position: relative;
 }
 .btn.rowact::after { content: ''; position: absolute; inset: -5px 0; }
 .lead-row .inline-input { margin: 0; flex: 1; min-width: 0; }
@@ -226,7 +226,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
 .lead-row .inline-input {
   width: auto; flex: 1; min-width: 0;
   padding: 3px 6px; margin: 0;
-  font-size: 0.75rem; border-width: 1px; border-radius: 6px;
+  font-size: 0.75rem; border-width: 1px; border-radius: var(--radius-sm);
 }
 .reader-acts .btn.tiny { white-space: nowrap; }
 @media (max-width: 599px) {
@@ -244,8 +244,8 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
    reader carries its own gutter, so the button spans it rather than insetting */
 .btn.block.offer-answer { width: 100%; margin: 14px 0 0; }
 .crash-btns .btn { flex: 1; min-width: 150px; padding: 12px 10px; font-size: 0.8125rem; }
-.crash-btns .btn.ghost { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 50%, transparent); }
-.save-warn-btns .btn.ghost { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+.crash-btns .btn.ghost { color: var(--gold); border-color: var(--gold); }
+.save-warn-btns .btn.ghost { color: var(--danger); border-color: var(--danger); }
 
 /* The transfer filters on one row of their own. Equal flex with min-width 0 so
    four controls divide whatever width there is instead of wrapping into three
@@ -308,7 +308,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
   display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px;
 }
 .opt-2x2 .preset-chip {
-  border-radius: 8px; padding: 8px 6px; text-align: center;
+  border-radius: var(--radius-sm); padding: 8px 6px; text-align: center;
   white-space: normal; line-height: 1.25;
 }
 
@@ -415,8 +415,8 @@ button.chip::before, .preset-chip::before { content: ''; position: absolute; ins
 .preset-chip.plan-empty { border-style: dashed; opacity: .85; }
 .loan-sheet .loan-deal .inline-input { padding: 9px 10px; width: 100%; }
 .zone-row .preset-chip {
-  background: color-mix(in srgb, var(--primary) 9%, var(--surface-2));
-  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+  background: var(--glass-2);
+  border: 1px solid var(--glass-line-2);
 }
 
 /* ---- the search screen's views (1.8.0, Transfers.tsx) ---- */
@@ -433,7 +433,7 @@ button.chip::before, .preset-chip::before { content: ''; position: absolute; ins
 .filter-sheet .btn-row {
   margin: 12px 0 0; padding: 10px 0 2px;
   /* Show stays in reach however tall the sheet gets */
-  position: sticky; bottom: 0; background: var(--canvas);
+  position: sticky; bottom: 0; background: var(--glass-3);
 }
 @media (orientation: landscape) and (max-height: 560px) {
 /* landscape: the phone is 412 tall, so the sheet goes wide instead of long,
@@ -453,8 +453,8 @@ button.chip::before, .preset-chip::before { content: ''; position: absolute; ins
 .toggle-label { font-weight: 700; font-size: 0.875rem; }
 .toggle-sub { font-size: 0.75rem; color: var(--text-muted); line-height: 1.35; }
 .toggle {
-  position: relative; flex: none; width: 46px; height: 26px; border-radius: 13px;
-  background: var(--surface-2); border: 1px solid var(--border-strong);
+  position: relative; flex: none; width: 46px; height: 26px; border-radius: var(--radius);
+  background: var(--glass-2); border: 1px solid var(--border-strong);
   transition: background-color .15s ease, border-color .15s ease;
 }
 .toggle i {

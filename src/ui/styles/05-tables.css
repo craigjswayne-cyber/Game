@@ -4,9 +4,9 @@
 .tblwrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  background: var(--surface-1);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  background: var(--glass);
+  border-top: 1px solid var(--glass-line);
+  border-bottom: 1px solid var(--glass-line);
 }
 .dtable { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
 .dtable th {
@@ -21,7 +21,9 @@
   text-align: left;
   padding: 9px 7px 7px;
   border-bottom: 2px solid var(--border-strong);
-  background: var(--surface-1);
+  /* the glass's own tone, solid: rows scroll under a sticky head, and words
+     over words do not read (2.0 stage 4) */
+  background: var(--glass-tone);
   position: sticky;
   top: 0;
   white-space: nowrap;
@@ -29,7 +31,7 @@
 }
 .dtable td {
   padding: 7px 6px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--glass-line);
   white-space: nowrap;
   font-weight: 500;
   color: var(--text-secondary);
@@ -37,7 +39,7 @@
 }
 .dtable td.name { color: var(--text-primary); font-weight: 600; font-size: 0.8125rem; max-width: 168px; overflow: hidden; text-overflow: ellipsis; }
 .dtable tr:active td { background: var(--row-hover-bg); }
-.dtable.zebra tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 45%, var(--surface-1)); }
+.dtable.zebra tbody tr:nth-child(even) td { background: var(--wash); }
 .dtable.zebra tbody tr:nth-child(even).me td,
 .dtable.zebra tbody tr.me td { background: color-mix(in srgb, var(--club1) 9%, var(--surface-1)); }
 .dtable .num { text-align: right; }
@@ -346,7 +348,7 @@
   width: auto; max-width: 148px;
   padding: 3px 6px; margin: 0;
   font-size: 0.75rem; font-weight: 700;
-  border-width: 1px; border-radius: 6px;
+  border-width: 1px; border-radius: var(--radius-sm);
 }
 @media (orientation: portrait) {
 
@@ -401,7 +403,7 @@
 .mood-table td.nm { font-weight: 600; white-space: nowrap; }
 .mood-table td.num { width: 26px; font-variant-numeric: tabular-nums; color: var(--text-muted); }
 .mood-chip {
-  display: inline-block; padding: 2px 8px; border-radius: 9px; font-size: 0.75rem;
+  display: inline-block; padding: 2px 8px; border-radius: var(--radius-sm); font-size: 0.75rem;
   border: 1.5px solid var(--border-strong); white-space: nowrap;
 }
 .mood-chip.good { border-color: var(--primary); background: var(--primary-tint); }
@@ -475,8 +477,8 @@
 .gt-pick::before {
   content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 24px;
   transform: translateY(-50%); pointer-events: none;
-  border: 1px solid var(--border-strong); border-radius: 6px;
-  background: var(--surface-1);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  background: var(--glass);
 }
 .gt-pick .gt-sel {
   position: relative; display: block;
@@ -553,16 +555,16 @@
 /* ---- everyone, or free agents: the first choice on the market (1.9.16, Transfers.tsx) ---- */
 .fa-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 14px 8px; }
 .fa-switch button {
-  min-height: 44px; padding: 6px 10px; border-radius: 10px; cursor: pointer;
-  background: var(--surface-1); color: var(--text-secondary); border: 1.5px solid var(--border);
+  min-height: 44px; padding: 6px 10px; border-radius: var(--radius); cursor: pointer;
+  background: var(--glass); color: var(--text-secondary); border: 1.5px solid var(--glass-line);
   font: inherit; font-weight: 700; font-size: 0.875rem;
 }
-.fa-switch button.on { color: var(--gold); border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--surface-1)); }
+.fa-switch button.on { color: var(--gold); border-color: var(--gold); background: var(--gold-tint); }
 
 /* the knockout rounds on the Nations screen (1.9.16): a heading a round, the beaten side dimmed */
 .ko-round { padding: 10px 16px 2px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.6875rem; color: var(--gold); }
 .ko-tie .ko-out { color: var(--text-muted); }
 [data-ko-round="F"] .dtable td { font-size: 1rem; padding-top: 12px; padding-bottom: 12px; }
 /* the letter from the four unions */
-.isles-invite { border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 8%, var(--surface-1)); }
+.isles-invite { border: 1px solid var(--gold); background: var(--glass); }
 .isles-invite-head { padding: 0 10px 6px; font-size: 1.25rem; font-weight: 700; line-height: 1.2; }

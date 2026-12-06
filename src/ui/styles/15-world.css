@@ -5,12 +5,12 @@
 /* ================= Dream Team of the round - magazine style ================= */
 .dt-board {
   margin: 10px 14px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   overflow: hidden;
-  background: var(--surface-3);
+  background: var(--glass-3);
 
 }
-.dt-board { background: var(--surface-2); }
+.dt-board { background: var(--glass-2); }
 .dt-head {
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   padding: 14px 10px 10px;
@@ -25,7 +25,7 @@
 .dt-head .dt-sub { font-size: 0.6875rem; text-transform: uppercase; }
 .dt-pitch {
   margin: 8px 12px 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--pitch-a);
   border: 2px solid var(--dg-chalk-soft);
   padding: 10px 4px 12px;
@@ -44,20 +44,20 @@
 .dt-score {
   background: var(--info); color: var(--on-info);
   font-family: var(--cond); font-weight: 700; font-size: 0.6875rem;
-  padding: 1px 10px; border-radius: 3px;
+  padding: 1px 10px; border-radius: var(--radius-xs);
 
 }
 .wknd-row .vs {
   background: var(--border-strong); color: var(--text-primary);
   font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: 1px;
-  padding: 4px 12px; border-radius: 5px;
+  padding: 4px 12px; border-radius: var(--radius-xs);
 }
 .rt-bar {
   display: block; width: 100%; height: 4px; margin: 4px 0 2px;
-  background: var(--border-strong); border-radius: 2px; overflow: hidden;
+  background: var(--border-strong); border-radius: var(--radius-xs); overflow: hidden;
 }
 .rt-bar i {
-  display: block; height: 100%; border-radius: 2px;
+  display: block; height: 100%; border-radius: var(--radius-xs);
   background: var(--pick);
 }
 .rt-bar { background: var(--border-strong); }
@@ -81,14 +81,14 @@
      token that does not exist in this stylesheet, so the fallback white was
      painted in both themes while the names followed --ink and went pale at
      night. See scripts/cssaudit.mjs, which now refuses a token nobody defines. */
-  background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
   font-size: 0.875rem;
   /* each ball arrives rather than appearing: the reveal is the point of the room */
   animation: draw-in .28s ease;
 }
 .draw-tie.ours { border-color: var(--gold); border-width: 2px; font-weight: 700; }
 .draw-num {
-  flex: 0 0 22px; height: 22px; border-radius: 11px;
+  flex: 0 0 22px; height: 22px; border-radius: var(--radius);
   background: var(--primary); color: var(--on-primary);
   font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
 }
@@ -96,7 +96,7 @@
 .draw-away { text-align: right; }
 .draw-v { color: var(--text-secondary); font-size: 0.75rem; }
 .draw-waiting { text-align: center; padding: 8px 0; }
-.draw-verdict { background: color-mix(in srgb, var(--gold) 10%, var(--surface-1)); border-color: color-mix(in srgb, var(--gold) 38%, var(--border)); }
+.draw-verdict { background: var(--glass); border-color: var(--gold); }
 .draw-next { margin-top: 10px; font-size: 1rem; }
 @keyframes draw-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .draw-verdict {
@@ -121,14 +121,14 @@
 .walkout {
   position: fixed; inset: 0; z-index: 90;
   display: flex; flex-direction: column;
-  background: var(--canvas);
+  background: var(--backdrop);
   padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px calc(env(safe-area-inset-bottom, 0px) + 14px);
   overflow-y: auto;
 }
 .walkout .wo-band {
-  height: 6px; border-radius: 3px; margin-bottom: 10px;
+  height: 6px; border-radius: var(--radius-xs); margin-bottom: 10px;
   position: relative; background: var(--wo-a);
-  outline: 1px solid var(--border); outline-offset: 0;
+  outline: 1px solid var(--glass-line); outline-offset: 0;
 }
 .walkout .wo-head { display: flex; align-items: center; justify-content: center; gap: 6px; font-family: var(--cond); font-size: 1rem; flex-wrap: wrap; }
 .walkout .wo-body { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; gap: 6px; }
@@ -136,13 +136,13 @@
 .walkout p { margin: 0; font-size: 0.9375rem; line-height: 1.45; color: var(--text-secondary); }
 .walkout .wo-pitch {
   margin: 14px auto 4px; padding: 14px 6px; width: 100%; max-width: 460px;
-  border-radius: 12px; background: var(--pitch-a);
+  border-radius: var(--radius); background: var(--pitch-a);
   outline: 1px solid var(--glass-line); outline-offset: -1px;
 }
 .walkout .wo-line { display: flex; justify-content: center; gap: 1px; }
 .walkout .wo-fig { width: 6%; max-width: 22px; height: auto; }
 .walkout .wo-anthems { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; font-size: 0.9375rem; color: var(--text-primary); }
-.walkout .wo-anthems li { padding: 8px 10px; border-radius: 8px; background: var(--surface-1); border: 1px solid var(--border); }
+.walkout .wo-anthems li { padding: 8px 10px; border-radius: var(--radius-sm); background: var(--glass); border: 1px solid var(--glass-line); }
 .walkout .wo-actions { padding-top: 10px; }
 .walkout .wo-actions .btn.block { width: 100%; min-height: 52px; font-size: 1.0625rem; margin: 0; }
 .walkout .wo-links { display: flex; justify-content: space-between; margin-top: 6px; }
@@ -195,7 +195,7 @@
 .nc-reveal { padding: 0 4px 6px; }
 .nc-reveal-row { padding: 6px 12px; }
 .nc-social { margin: 8px 12px 0; display: grid; gap: 6px; }
-.nc-post { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: var(--surface-2); }
+.nc-post { border: 1px solid var(--glass-line); border-radius: var(--radius); padding: 8px 10px; background: var(--glass-2); }
 .nc-post-who { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-secondary); }
 .nc-post-text { margin: 2px 0 4px; overflow-wrap: anywhere; }
 .nc-post-likes { font-size: 0.6875rem; color: var(--text-muted); }
@@ -203,14 +203,14 @@
 /* ---- the nation's colours, the unveiling, the era (1.9.14, NatOccasion.tsx) ---- */
 .nat-band { margin: 10px 14px 6px; }
 .nat-band .nb-stripe {
-  height: 8px; border-radius: 4px;
+  height: 8px; border-radius: var(--radius-xs);
   position: relative; background: var(--nb-a);
-  outline: 1px solid var(--border); outline-offset: 0;
+  outline: 1px solid var(--glass-line); outline-offset: 0;
 }
 .nat-band .nb-row { display: flex; align-items: center; gap: 10px; padding: 8px 2px 0; }
 .nat-band .nb-row b { font-family: var(--cond); font-size: 1.25rem; letter-spacing: .5px; color: var(--text-primary); }
 .nat-unveil {
-  position: fixed; inset: 0; z-index: 95; background: var(--canvas); overflow-y: auto;
+  position: fixed; inset: 0; z-index: 95; background: var(--backdrop); overflow-y: auto;
   display: flex; flex-direction: column;
   padding: calc(env(safe-area-inset-top, 0px) + 6px) 0 calc(env(safe-area-inset-bottom, 0px) + 14px);
 }
@@ -243,12 +243,12 @@
 .cap-chip .muted { margin-left: 6px; }
 
 /* the tour office (1.9.16): the Isles coach's three appointments */
-.tour-office .to-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); }
+.tour-office .to-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--glass-line); }
 .tour-office .to-role { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
 .tour-office .to-who { font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tour-office .to-btn { min-height: 44px; padding: 6px 12px; font-size: 0.8125rem; flex: none; }
-.tour-office .to-list { max-height: 268px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin: 0 0 8px; }
-.tour-office .to-pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 6px 10px; background: none; border: 0; border-top: 1px solid var(--border); color: inherit; font: inherit; font-size: 0.8125rem; text-align: left; }
+.tour-office .to-list { max-height: 268px; overflow-y: auto; border: 1px solid var(--glass-line); border-radius: var(--radius-sm); margin: 0 0 8px; }
+.tour-office .to-pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 6px 10px; background: none; border: 0; border-top: 1px solid var(--glass-line); color: inherit; font: inherit; font-size: 0.8125rem; text-align: left; }
 .tour-office .to-pick:first-child { border-top: 0; }
 .tour-office .to-pick.sel { border-left: 3px solid var(--gold); }
 .tour-office .to-pn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

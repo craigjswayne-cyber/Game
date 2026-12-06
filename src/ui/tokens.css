@@ -147,8 +147,8 @@
      glass sits over --backdrop, the canvas taken down towards black, so a
      panel reads as a lit pane and not as a grey box. */
   --glass-tone: var(--canvas);
-  --backdrop: color-mix(in srgb, var(--canvas) 52%, #000);
-  --backdrop-glow: color-mix(in srgb, var(--primary-tint) 70%, transparent);
+  --backdrop: color-mix(in srgb, var(--canvas) 45%, #000);
+  --backdrop-glow: var(--primary-tint);
 }
 
 /* ---------------- day ---------------- */
@@ -942,10 +942,13 @@ html[data-lite="on"] .app {
   --disc-shadow: rgba(0, 0, 20, 0.6);
 }
 
-/* ---------------- focus and disabled, as rules ---------------- */
+/* ---------------- focus and disabled, as rules ----------------
+   The focus ring outranks everything (2.0 stage 4): a selected tile or chip
+   now marks itself with an outline where it once had an inset shadow, and the
+   ring a keyboard user follows must never be lost under that. */
 :where(.app) :focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  outline: 2px solid var(--focus-ring) !important;
+  outline-offset: 2px !important;
 }
 :where(.app) button:disabled,
 :where(.app) .btn:disabled {

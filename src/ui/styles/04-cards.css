@@ -2,10 +2,13 @@
    Regrouped by component (1.9.4); within this file every rule keeps the
    order it had, and theme.css imports the files in cascade order.  */
 .store-hero .meta { color: var(--text-primary); }/* ================= Cards ================= */
+/* THE PANEL (2.0 stage 4): dark glass over the world, a 10% hairline, the
+   one radius, no shadow. The blur is what makes it glass rather than grey. */
 .card {
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius);
   margin: 9px 12px;
   padding: 11px 13px;
 
@@ -22,18 +25,18 @@ button.card { display: block; width: calc(100% - 28px); text-align: left; }
    class, plain, then muted. Text colours only, so every palette and skin
    carries it with its own tokens. */
 .ovr {
-  display: inline-block; min-width: 2.1em; padding: 1px 0; border-radius: 5px;
+  display: inline-block; min-width: 2.1em; padding: 1px 0; border-radius: var(--radius-xs);
   text-align: center; font-weight: 700; font-size: 0.8125rem; font-variant-numeric: tabular-nums;
   background: transparent; color: var(--text-primary);
   outline: 1px solid var(--border-strong); outline-offset: -1px;
 }
-.ovr-elite { color: var(--gold); outline: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); outline-offset: -1px; }
+.ovr-elite { color: var(--gold); outline: 1px solid var(--gold); outline-offset: -1px; }
 .ovr-good { color: var(--text-positive); }
 .ovr-low { color: var(--text-muted); }/* ================= Misc ================= */
 .form-pill {
   display: inline-block; min-width: 30px; text-align: center;
   font-family: var(--cond); font-size: 0.875rem; font-weight: 700;
-  border-radius: 5px; padding: 2px 5px; color: var(--club1-ink);
+  border-radius: var(--radius-xs); padding: 2px 5px; color: var(--club1-ink);
 
 }
 /* The form trend's arrow, left of the pill (components.tsx FormPill). The slot
@@ -57,7 +60,7 @@ button.card { display: block; width: calc(100% - 28px); text-align: left; }
 }
 .fact-grid span { font-size: 0.8125rem; font-weight: 600; }
 .form-pip {
-  width: 15px; height: 15px; border-radius: 3px;
+  width: 15px; height: 15px; border-radius: var(--radius-xs);
   font-size: 0.6875rem; font-weight: 700; line-height: 15px; color: var(--text-primary);
   display: inline-block; text-align: center;
 }
@@ -70,7 +73,7 @@ button.card { display: block; width: calc(100% - 28px); text-align: left; }
   position: relative;
   margin: 8px 14px;
   height: 430px;
-  border-radius: 10px;
+  border-radius: var(--radius);
   /* calm, flat green: the mowing stripes fought the chips (8B feedback).
      GRASS, NOT THE ACCENT: this was var(--primary), which is green on the
      default skin and nothing of the kind on the others - a cyan pitch on
@@ -116,7 +119,7 @@ button.card { display: block; width: calc(100% - 28px); text-align: left; }
    Resume, under the scoreboard, until it is pressed. */
 .resume-note {
   margin: 8px 12px 4px;
-  background: color-mix(in srgb, var(--gold) 10%, var(--surface-1)); border-color: color-mix(in srgb, var(--gold) 38%, var(--border));
+  background: var(--glass); border-color: var(--gold);
 }
 
 /* ---- the broadcast card: half-time, the hour, full time (idea 5) ---- */
@@ -267,9 +270,9 @@ button.card { display: block; width: calc(100% - 28px); text-align: left; }
 .who-chip {
   display: flex; flex-direction: row; align-items: baseline; gap: 5px;
   flex: 0 0 auto; white-space: nowrap;
-  background: var(--surface-2); border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--gold) 10%, transparent); border-radius: 6px; padding: 6px 8px;
-  border-radius: 7px; padding: 6px 10px; text-align: left;
+  background: var(--glass-2); border: 1px solid var(--glass-line);
+  background: var(--gold-tint); border-radius: var(--radius-sm); padding: 6px 8px;
+  border-radius: var(--radius-sm); padding: 6px 10px; text-align: left;
 
 }
 .who-chip b { font-size: 0.8125rem; color: var(--text-primary); }
@@ -452,7 +455,7 @@ button.card.challenge-card { width: 100%; }
   position: relative; align-self: center; cursor: pointer;
 }
 .help-q::after { content: ''; position: absolute; inset: -14px; }
-.help-q.on { background: var(--surface-3); color: var(--text-primary); border-color: var(--text-muted); }
+.help-q.on { background: var(--glass-3); color: var(--text-primary); border-color: var(--text-muted); }
 .help-text {
   flex-basis: 100%; display: block; margin-top: 4px;
   font: 500 0.8125rem/1.4 var(--sans); color: var(--text-secondary);
@@ -470,21 +473,24 @@ button.card.challenge-card { width: 100%; }
    the wash. The band runs edge to edge whatever the card's own padding:
    the card clips, and the title reaches 16px past both sides, more than
    any card's own padding. */
+/* 2.0 stage 4: no washes. A banded card is glass with its edge in the band's
+   colour; its title sits on the next glass level with a line of the colour
+   under it. Gold and red keep their solid title bands (below). */
 [style*="--band"] {
-  background: color-mix(in srgb, var(--band) 10%, var(--surface-1));
-  border-color: color-mix(in srgb, var(--band) 38%, var(--border));
+  background: var(--glass);
+  border-color: var(--band);
 }
 [style*="--band"]:has(> :is(h3, .fact-label):first-child) {
-  background: var(--surface-1);
-  border-color: color-mix(in srgb, var(--band) 30%, var(--border));
+  background: var(--glass);
+  border-color: var(--band);
   padding-top: 0;
   overflow: hidden;
 }
 [style*="--band"] > :is(h3, .fact-label):first-child {
   margin: 0 -16px 9px;
   padding: 8px 16px;
-  background: color-mix(in srgb, var(--band) 18%, var(--surface-2));
-  border-bottom: 1px solid color-mix(in srgb, var(--band) 30%, var(--border));
+  background: var(--glass-2);
+  border-bottom: 2px solid var(--band);
   color: var(--text-primary);
 }
 

@@ -22,7 +22,7 @@
 .world-layer {
   position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background:
-    radial-gradient(140% 55% at 50% -8%, var(--backdrop-glow), transparent 72%),
+    radial-gradient(130% 75% at 50% -12%, var(--backdrop-glow), transparent 75%),
     var(--backdrop);
 }/* ================= Masthead ================= */
 .masthead {
@@ -97,7 +97,7 @@
   padding: 8px 16px 9px;
   /* the button the whole game runs through, and it was 40px */
   min-height: 44px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 
   white-space: nowrap;
 }
@@ -173,9 +173,9 @@
   display: flex; gap: 2px;
   margin: 0 10px calc(var(--safe-area-inset-bottom) + var(--ad-inset, 0px) + 8px);
   padding: 5px;
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: 24px;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-pill);
   flex-shrink: 0;
 
 }
@@ -187,7 +187,7 @@
   font-weight: 600;
   letter-spacing: .2px;
   padding: 6px 2px 5px;
-  border-radius: 19px;
+  border-radius: var(--radius-pill);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -196,7 +196,7 @@
 }
 .bottom-nav button.active {
   color: var(--primary);
-  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  background: var(--glass-3);
 }
 .bottom-nav .nlbl {
   display: block; max-width: 100%; line-height: 1.15;
@@ -214,7 +214,7 @@
 
 .tab-bar {
   display: flex; overflow-x: auto;
-  background: var(--surface-1);
+  background: var(--glass);
   border-bottom: 2px solid var(--border-strong);
 
 }
@@ -272,12 +272,12 @@
     margin: 0;
     padding: calc(var(--safe-area-inset-top) + 6px) 5px 6px calc(var(--safe-area-inset-left) + 5px);
     border: none;
-    border-right: 1px solid var(--border);
+    border-right: 1px solid var(--glass-line);
     border-radius: 0;
 
     overflow-y: auto;
   }
-  .bottom-nav button { flex: 1 1 0; min-height: 44px; padding: 4px 0; font-size: 0.6875rem; justify-content: center; border-radius: 14px; }
+  .bottom-nav button { flex: 1 1 0; min-height: 44px; padding: 4px 0; font-size: 0.6875rem; justify-content: center; border-radius: var(--radius); }
   .bottom-nav .nlbl { display: none; }
 }
 
@@ -291,7 +291,7 @@
 .submenu {
   position: absolute; left: 0; top: 0; bottom: 0;
   width: min(260px, 70vw);
-  background: var(--surface-2);
+  background: var(--glass-2);
   border-right: 2px solid var(--border-strong);
 
   overflow-y: auto;
@@ -320,7 +320,7 @@
 .submenu-item .mbadge {
   background: var(--danger); color: var(--on-danger);
   font-size: 0.6875rem; font-weight: 700;
-  min-width: 17px; height: 17px; border-radius: 9px;
+  min-width: 17px; height: 17px; border-radius: var(--radius-sm);
   display: inline-flex; align-items: center; justify-content: center;
   padding: 0 4px;
 }
@@ -339,7 +339,7 @@
   position: sticky;
   top: 0;
   z-index: 6;
-  background: var(--surface-1);
+  background: var(--glass);
 
 }
 
@@ -506,12 +506,12 @@
 }
 .tab-feed {
   overflow-y: auto; min-height: 0;
-  background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
   padding: 4px 0;
 }
 .tab-stats {
   overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 10px;
-  background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius); padding: 8px 10px;
 }
 @media (prefers-reduced-motion: no-preference) {/* ================================================================
    THE MOTION LAYER (1.8.0). Owner: "Could we add subtle motion throughout
@@ -614,3 +614,12 @@ a.submenu-item { text-decoration: none; box-sizing: border-box; }
   .section-title { font-size: 1rem; }
 }
 .section-title > span:first-child { align-items: center; }
+
+/* THE GLASS THAT BLURS (2.0 stage 4). The panels a thumb meets first are
+   glass over the world: the nav, the slide-out menus, a tab strip and the
+   controls that ride along over a long list, where the rows passing under
+   them are what the blur softens. A panel inside one of these sits on glass
+   already and does not blur again. Weak phones get none (tokens.css). */
+.bottom-nav, .submenu, .sticky-controls, .tab-bar {
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+}

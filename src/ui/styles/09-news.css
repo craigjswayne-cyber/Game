@@ -6,7 +6,7 @@
 .news-item {
   display: block; width: 100%; text-align: left;
   padding: 12px 16px 11px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--glass-line);
   background: transparent;
 }
 .news-item .subj {
@@ -56,7 +56,7 @@
 .baro {
   display: flex; align-items: center; gap: 12px;
   margin: 12px 14px 4px; padding: 12px 14px;
-  background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
   --baro-c: var(--baro-neutral);
 }
 .baro.hostile { --baro-c: var(--baro-hostile); }
@@ -102,7 +102,7 @@
   color: var(--text-muted);
 }
 .wire-card { cursor: pointer; }
-.wire-card.unread { background: color-mix(in srgb, var(--gold) 10%, var(--surface-1)); border-color: color-mix(in srgb, var(--gold) 38%, var(--border)); }
+.wire-card.unread { background: var(--glass); border-color: var(--gold); }
 /* The body of a story, set as paragraphs. It used to be one pre-line block, which
    is why the news read as a wall: the engine writes stories in two and three parts
    and none of them had any air around them. */
@@ -119,9 +119,9 @@
   display: none;
   margin-top: 8px;
   padding: 7px 12px;
-  background: var(--surface-2);
+  background: var(--glass-2);
   color: var(--text-primary);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   font-size: 0.75rem; font-weight: 700; font-family: var(--sans);
   width: fit-content;
 }
@@ -144,7 +144,7 @@
 .news-item .subj { letter-spacing: 0; }
 
 /* the one line of the inbox that stays on Home: whether there is anything to read */
-.inbox-cue { background: color-mix(in srgb, var(--pick) 10%, var(--surface-1)); border-color: color-mix(in srgb, var(--pick) 38%, var(--border)); display: block; width: auto; text-align: left; }
+.inbox-cue { background: var(--glass); border-color: var(--pick); display: block; width: auto; text-align: left; }
 .inbox-cue h3 { font-size: 1rem; }
 
 /* ---- the inbox reader (feedback 10D) ------------------------------------
@@ -153,7 +153,7 @@
    sent looked exactly like the fifty-nine before it. */
 .reader-bar {
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-  padding: 6px 14px; border-bottom: 1px solid var(--border);
+  padding: 6px 14px; border-bottom: 1px solid var(--glass-line);
 }
 /* the pair wraps under itself rather than off the edge: "Respuestas
    pendientes (3)" beside "Siguiente sin leer" is 312px at 320 (1.8.4 m12) */
@@ -208,11 +208,11 @@
    lists, voices as quotes; the reader and the Wire share all three. */
 .news-facts {
   margin: 0 0 10px; padding: 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--glass-line);
 }
 .news-fact {
   display: flex; gap: 12px; align-items: baseline;
-  padding: 6px 0; border-bottom: 1px solid var(--border);
+  padding: 6px 0; border-bottom: 1px solid var(--glass-line);
   font-size: 0.875rem; line-height: 1.4;
 }
 .news-fact dt {
@@ -221,15 +221,15 @@
 }
 .news-fact dd { flex: 1 1 auto; min-width: 0; margin: 0; color: var(--text-primary); overflow-wrap: anywhere; }
 .news-fact dd::first-letter, .news-fact dt::first-letter { text-transform: uppercase; }
-.news-list { margin: 0 0 10px; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+.news-list { margin: 0 0 10px; padding: 0; list-style: none; border-top: 1px solid var(--glass-line); }
 .news-list li {
-  padding: 6px 0; border-bottom: 1px solid var(--border);
+  padding: 6px 0; border-bottom: 1px solid var(--glass-line);
   font-size: 0.875rem; line-height: 1.4; color: var(--text-primary);
 }
 .news-quotes { margin: 0 0 10px; }
 .news-quotes blockquote {
   margin: 0 0 6px; padding: 2px 0 2px 10px;
-  background: color-mix(in srgb, var(--gold) 10%, transparent); border-radius: 6px; padding: 6px 8px;
+  background: var(--gold-tint); border-radius: var(--radius-sm); padding: 6px 8px;
   font-size: 0.875rem; line-height: 1.5; font-style: italic; color: var(--text-secondary);
 }
 .wire-body .news-fact, .wire-body .news-list li, .wire-body .news-quotes blockquote { font-size: 0.875rem; }
@@ -248,7 +248,7 @@
 .upd-pill button {
   display: block;
   padding: 0.625rem 1.125rem; border-radius: 1.375rem; border: none;
-  background: var(--surface-2); color: var(--gold);
+  background: var(--glass-2); color: var(--gold);
   font-weight: 700; font-size: 0.875rem;
    cursor: pointer;
 }
@@ -282,14 +282,14 @@
   color: var(--text-secondary); white-space: nowrap; flex-shrink: 0;
 }
 .press-bar {
-  flex: 1; height: 5px; border-radius: 3px; overflow: hidden;
+  flex: 1; height: 5px; border-radius: var(--radius-xs); overflow: hidden;
   background: var(--glass-line-2);
   display: flex;
 }
 /* the home bar grows right-to-left so both fills meet at the label */
 .press-bar.home { justify-content: flex-end; }
 .press-fill {
-  height: 100%; border-radius: 3px;
+  height: 100%; border-radius: var(--radius-xs);
   transition: width 260ms ease-out;
 }
 @media (prefers-reduced-motion: reduce) { .press-fill { transition: none; }
@@ -297,7 +297,7 @@
 
 /* How a player took what was said in the office (talkback.ts, 1.7.3). */
 .news-item .took {
-  display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px;
+  display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: var(--radius-pill);
   font-size: 0.6875rem; font-weight: 700; letter-spacing: .3px;
   border: 1px solid currentColor;
 }
@@ -325,7 +325,7 @@
 .app.tablet .inbox-list {
   display: flex; flex-direction: column;
   position: sticky; top: 0; max-height: calc(100dvh / var(--zoom, 1) - 190px); overflow-y: auto;
-  border-right: 1px solid var(--border); padding: 4px 0;
+  border-right: 1px solid var(--glass-line); padding: 4px 0;
 }
 
 .inbox-li {
@@ -342,7 +342,7 @@
   display: flex; gap: 10px; padding: 7px 12px; font-size: 0.875rem; line-height: 1.35;
   border-left: 3px solid transparent; color: var(--text-secondary);
 }
-.feed-line + .feed-line { border-top: 1px solid var(--border); }
+.feed-line + .feed-line { border-top: 1px solid var(--glass-line); }
 .feed-line.newest { color: var(--text-primary); animation: feed-in .3s cubic-bezier(.2, 0, 0, 1); }
 .feed-line.big { border-left-color: var(--gold); color: var(--text-primary); font-weight: 700; }
 .feed-line.card-y { border-left-color: var(--prop-yellow-deep); }
