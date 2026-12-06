@@ -6,6 +6,7 @@ import { hapticsOn, setHapticsOn } from '../audio'
 import { LANGS, getLang, t } from '../../game/i18n'
 import { Glyph } from '../glyphs'
 import { adPrivacyAvailable, showAdPrivacy } from '../../game/monetise'
+import { liteGuess, litePref, motionPref, setLitePref, setMotionPref, type LitePref } from '../../world/device'
 
 /**
  * SETTINGS. Above Report a Bug in the manager's menu, because it is the page a
@@ -74,6 +75,8 @@ export default function Settings() {
   const setTextScale = useStore(s => s.setTextScale)
   const [intro, setIntro] = useState(introOn)
   const [haptics, setHaptics] = useState(hapticsOn)
+  const [motion, setMotion] = useState(motionPref)
+  const [lite, setLite] = useState<LitePref>(litePref)
 
   return (
     <>
@@ -143,6 +146,31 @@ export default function Settings() {
       <div className="card">
         <Toggle on={haptics} onChange={v => { setHapticsOn(v); setHaptics(v) }}
           label={t('settings.haptics')} sub={t('settings.hapticsLine')} />
+      </div>
+
+      {/* ---- motion and lighter graphics (2.0, QA 6 Dec 2026) ----
+          The art direction's "phone setting and game setting": motion off
+          stills the glides, count-ups and camera moves in the app and on the
+          ground; lighter graphics is the weak-phone path (fewer pixels,
+          simpler shadows, no blur behind panels), guessed by default and
+          now the player's to overrule either way. device.ts keeps both. */}
+      <div className="card">
+        <Toggle on={motion} onChange={v => { setMotionPref(v, typeof navigator !== 'undefined' && navigator.webdriver); setMotion(v) }}
+          label={t('settings.motion')} sub={t('settings.motionLine')} />
+      </div>
+      <div className="card lite-row">
+        <div style={{ fontWeight: 700, fontSize: '0.875rem' }}>{t('settings.lite')}</div>
+        <div className="meta" style={{ marginTop: 1 }}>{t('settings.liteLine')}</div>
+        <div className="btn-row" style={{ marginTop: 8 }} role="radiogroup" aria-label={t('settings.lite')}>
+          {(['auto', 'on', 'off'] as const).map(v => (
+            <button key={v} className={`btn lite-btn ${lite === v ? 'gold' : 'ghost'}`}
+              style={{ flex: 1 }} role="radio" aria-checked={lite === v}
+              onClick={() => { setLitePref(v); setLite(v) }}>
+              {t(v === 'auto' ? 'settings.liteAuto' : v === 'on' ? 'settings.liteOn' : 'settings.liteOff')}
+            </button>
+          ))}
+        </div>
+        {lite === 'auto' && <div className="meta" style={{ marginTop: 6 }}>{t(liteGuess() ? 'settings.liteGuessOn' : 'settings.liteGuessOff')}</div>}
       </div>
 
       {/* ---- the opening titles (1.8.0): on by default, off for good here ---- */}

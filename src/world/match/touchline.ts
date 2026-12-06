@@ -27,7 +27,7 @@ import { markup } from './markup'
 import { Glyph } from '../../ui/glyphs'
 import { t, posName } from '../../game/i18n'
 import {
-  MAX_SUBS, goalKicker, teamShort, refFor, isFrontRower, needsFrontRower, shirtNumber,
+  MAX_SUBS, goalKicker, teamShort, refFor, isFrontRower, needsFrontRower, shirtNumber, uncontestedNote,
   makeSubstitution, swapInjuryCover, coverInjury, swapShirts, undoSubstitution, applyTeamTalk, applyTacticsChange,
   type SideCtx, type LiveCtx,
 } from '../../game/matchEngine'
@@ -413,7 +413,8 @@ export function createTouchline(d: TouchlineDeps): Touchline {
       : M.left <= 0 ? t('matchday.hintNoneLeft') : t('matchday.hintTap')
     let html = `<div class="tl-top"><div class="tl-head"><b>${esc(m.title ?? t('matchday.matchDaySquad'))}</b><span>${esc(t('matchday.changesLeft', { n: M.left }))}</span></div>`
     if (m.hurtName) html += `<div class="tl-casualty">${glyph('medical')}<b>${esc(m.hurtName)}</b>${esc(t('matchday.casualty'))}${m.hurtDesc ? esc(t('matchday.casualtyDesc', { desc: m.hurtDesc })) : ''}</div>`
-    if (M.hurtP && ctx.uncontested) html += `<p class="tl-hint"><b>${esc(t('matchday.injUncontested'))}</b></p>`
+    const unc = M.hurtP ? uncontestedNote(g, ctx, mine) : null
+    if (unc) html += `<p class="tl-hint"><b>${esc(t(unc.k, unc.v))}</b></p>`
     html += `<p class="tl-hint">${m.note ? `${esc(m.note)} ` : ''}${esc(hint)}</p></div>`
     html += `<div class="tl-cols"><div class="tl-col"><em>${esc(t('matchday.onThePitch'))}</em>`
     for (const { shirt, p } of M.xv) {

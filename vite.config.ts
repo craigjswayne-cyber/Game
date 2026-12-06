@@ -1,7 +1,12 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import pkg from './package.json' with { type: 'json' }
-const { version } = pkg
+// THE VERSION THE APP SHOWS (2.0 QA, 6 Dec 2026): the 2.0 build called itself
+// v1.9.20, so a tester's report could not be told from a 1.9.20 one. The app
+// shows displayVersion where package.json has one; `version` stays the store's
+// last release, which Android's versionName and the landing page read, so no
+// store number moves until 2.0 is released.
+const version = (pkg as { displayVersion?: string }).displayVersion ?? pkg.version
 
 // This file compiles under tsconfig.node.json, which has no @types/node: the
 // project has never needed them and one string is not a reason to start. So the

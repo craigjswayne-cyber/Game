@@ -1,6 +1,7 @@
 // The phone's commentary feed: how many lines it keeps and how a new one glides in.
 
 import { useLayoutEffect, useRef } from 'react'
+import { reduceMotion } from '../../../world/device'
 
 /** How many lines the phone's commentary feed keeps in the DOM: the current
  *  one and enough older ones to fill the fixed box under its top fade. */
@@ -14,7 +15,7 @@ const GLIDE_MS = 220
 function glideOn(): boolean {
   try {
     return document.documentElement.dataset.motion === 'on'
-      && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      && !reduceMotion()
   } catch { return false }
 }
 

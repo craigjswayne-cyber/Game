@@ -830,6 +830,21 @@ html[data-lite="on"] .app {
   --glass-blur: 0px;
 }
 
+/* MOTION OFF IN SETTINGS (device.ts setMotionPref, data-still). The phone's
+   reduce-motion setting is honoured rule by rule across the styles; the
+   game's own switch says the same once, here: nothing glides, pulses or
+   counts up, and everything still arrives in its final place. */
+html[data-still="on"] *,
+html[data-still="on"] *::before,
+html[data-still="on"] *::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+
 /* ---------------- the ramps ----------------
    Future values are PICKED from these, not invented. Every existing
    token that shares the hue sits at its stop, so the ramp and the

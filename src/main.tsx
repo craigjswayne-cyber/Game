@@ -16,7 +16,7 @@ import { settleInSlices, useStore } from './store'
 import { ensureLang, getLang, t } from './game/i18n'
 import './ui/tokens.css'
 import './ui/theme.css'
-import { liteOn } from './world/device'
+import { applyMotion, liteOn } from './world/device'
 
 // the boundary sits outside App on purpose: a boundary can only catch what its
 // children throw, so anything inside App would go down with it.
@@ -38,9 +38,8 @@ noteShell()
 // measure layout and colour mid-frame and would read a card 6px low or half
 // faded; motionprobe turns it on with ?motion=1. The OS reduce-motion setting
 // still wins in theme.css.
-try {
-  if (/[?&]motion=1\b/.test(location.search) || !navigator.webdriver) document.documentElement.dataset.motion = 'on'
-} catch { /* no DOM */ }
+// The game's own motion switch (Settings) turns it off too (device.ts).
+try { applyMotion(!!navigator.webdriver) } catch { /* no DOM */ }
 // THE LIGHTER GLASS (2.0 stage 4): a phone the world code calls weak draws its
 // panels without the blur behind them (tokens.css, html[data-lite="on"])
 try {

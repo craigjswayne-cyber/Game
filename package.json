@@ -2,6 +2,7 @@
   "name": "phase-rugby-manager",
   "private": true,
   "version": "1.9.20",
+  "displayVersion": "2.0.0-dev",
   "type": "module",
   "scripts": {
     "dev": "vite",
