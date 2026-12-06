@@ -29,10 +29,11 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { bake } from './bake'
-import { buildGround, FIELD_L, FIELD_W, type GroundSpec } from './ground'
+import { buildGround, levelOf, FIELD_L, FIELD_W, type GroundSpec, type Level } from './ground'
 import { makeLighting, lookColours, type LightLook } from './light'
 import { discKit, type Kit } from './kit'
 import { disposeTree } from './dispose'
+import { motionOn } from './device'
 
 export type OfficeStyle = 'timber' | 'painted' | 'modern'
 export type OfficeShot = 'office' | 'title' | 'wall'
@@ -87,15 +88,19 @@ export interface OfficeView {
 // the camera side is +z, the floor y 0.
 const X0 = -2.05, X1 = 2.45, ZB = -1.9, ZF = 3.2, H = 2.75
 const WIN = { x0: -0.5, x1: 0.9, y0: 0.9, y1: 2.34 }     // the window opening
-/** the far plane outside the window that carries the view (metres, 4 m beyond the glass) */
-const OUT_W = 5.0, OUT_H = 4.6
+/** the window's picture: the same shape as the opening, so no crop of it is stretched */
+const OUT_ASPECT = (WIN.x1 - WIN.x0) / (WIN.y1 - WIN.y0)
 const DESK = { x: 0.2, z: -0.92, w: 1.76, d: 0.84, top: 0.76 }
 const SIDEBOARD = { x0: -1.86, x1: -0.66, d: 0.44, h: 0.84 }
+/** where the paper pitch lies on the desk (its centre) */
+const PITCH = { x: DESK.x + 0.17, z: DESK.z + 0.02, w: 0.66 }
+/** how far beyond the glass the window's picture hangs */
+const OUT_D = 6
 
 interface StyleSet {
   wall: string; dado: string; panel: string; skirting: string; floor: string[]; frame: string
   desk: string; deskEdge: string; leather: string; chairFrame: string; shade: string; metal: string
-  sideboard: string; ceiling: string; panelled: boolean; rug?: string
+  sideboard: string; ceiling: string; panelled: boolean; rug: string
 }
 const STYLES: Record<OfficeStyle, StyleSet> = {
   // a clubhouse office with history: oak panelling to the dado, plaster above, a walnut desk
@@ -108,7 +113,7 @@ const STYLES: Record<OfficeStyle, StyleSet> = {
   painted: {
     wall: '#56685c', dado: '#4a5b50', panel: '#52645a', skirting: '#e6e1d4', floor: ['#3b3f45', '#3b3f45'],
     frame: '#ece7dc', desk: '#8a6a4a', deskEdge: '#6c5038', leather: '#2c3a33', chairFrame: '#20262a', shade: '#e6e1d4', metal: '#9aa0a4',
-    sideboard: '#e6e1d4', ceiling: '#ece7dc', panelled: true,
+    sideboard: '#e6e1d4', ceiling: '#ece7dc', panelled: true, rug: '#6e4b3a',
   },
   // a new build: pale walls, black steel window, polished concrete, a white-oak desk on steel legs
   modern: {
@@ -118,14 +123,28 @@ const STYLES: Record<OfficeStyle, StyleSet> = {
   },
 }
 
-/** the camera rigs: where the eye is, where it looks, how wide */
-const SHOTS: Record<OfficeShot, { pos: [number, number, number]; at: [number, number, number]; fov: number }> = {
-  // from the doorway, a little above eye height: the empty chair, the desk, the window, the board and the shelf
-  office: { pos: [0.0, 2.08, 3.0], at: [-0.02, 1.2, -1.9], fov: 52 },
-  // from the chair: the desk close, the paper board on it, the ground through the window
-  title: { pos: [-0.3, 1.3, 0.16], at: [0.22, 0.84, -1.5], fov: 58 },
+/** THE CAMERA RIGS. A phone is tall and narrow, so each shot is set by how much it
+ *  shows across (hfov, degrees) at the shape it was composed for (ref, width / height).
+ *  A taller screen keeps the composition's top and shows more floor below ('top'), or
+ *  grows evenly ('centre'); a wider one shows more of the room at the sides.
+ *  crop: the part of the window's picture the opening frames from this seat
+ *  ([u centre, v bottom, v top] of the texture), so each shot carries its own sky. */
+interface ShotRig { pos: [number, number, number]; at: [number, number, number]; hfov: number; ref: number; anchor: 'top' | 'centre'; crop: [number, number, number] }
+const SHOTS: Record<OfficeShot, ShotRig> = {
+  // from the doorway, a step in: the desk and what is on it in the middle, the window above with the
+  // sky, the board on the left, the shirts on the right; the empty chair pushed in under the desk
+  office: { pos: [0.28, 1.86, 1.0], at: [0.12, 1.02, -1.6], hfov: 64, ref: 412 / 560, anchor: 'top', crop: [0.5, 0.16, 0.86] },
+  // from the chair: the window high with the sky, the far stand and the pitch; the paper board,
+  // the back page and the mug on the desk below, right of the title menu
+  title: { pos: [-0.2, 1.32, 0.28], at: [0.16, 0.98, -1.9], hfov: 56, ref: 412 / 790, anchor: 'top', crop: [0.5, 0.0, 1.0] },
   // the wall of earned things on its own (the Legacy screen's glimpse of the office)
-  wall: { pos: [1.05, 1.7, 0.55], at: [1.5, 1.62, -1.9], fov: 36 },
+  wall: { pos: [1.05, 1.7, 0.55], at: [1.5, 1.62, -1.9], hfov: 74, ref: 388 / 150, anchor: 'centre', crop: [0.5, 0.16, 0.86] },
+}
+/** for tuning from the test page: ?cam=x,y,z,ax,ay,az,hfov */
+export function tuneShot(s: OfficeShot, v: number[]) {
+  const r = SHOTS[s]
+  if (v.length >= 6) { r.pos = [v[0], v[1], v[2]]; r.at = [v[3], v[4], v[5]] }
+  if (v.length >= 7) r.hfov = v[6]
 }
 
 // ---------------------------------------------------------------------------
@@ -153,6 +172,8 @@ const R: Record<string, Region> = {
   ticket: { x: 856, y: 1420, w: 560, h: 260 },
   crest: { x: 856, y: 1680, w: 560, h: 300 },
   rim: { x: 1416, y: 1420, w: 120, h: 120 },
+  rug: { x: 1536, y: 1200, w: 512, h: 400 },
+  clock: { x: 1536, y: 1620, w: 320, h: 320 },
 }
 
 const DISPLAY = '"Barlow Semi Condensed", "Barlow", system-ui, sans-serif'
@@ -202,7 +223,7 @@ function lined(g: CanvasRenderingContext2D, x: number, y: number, w: number, row
   for (let i = 0; i < rows; i++) g.fillRect(x, y + i * gap, w * (i === rows - 1 ? 0.55 : 0.82 + rnd() * 0.18), h)
 }
 
-function paperAtlas(spec: OfficeSpec, kit: Kit): THREE.CanvasTexture {
+function paperAtlas(spec: OfficeSpec, kit: Kit, rug: string, night: boolean): THREE.CanvasTexture {
   const c = document.createElement('canvas'); c.width = c.height = ATLAS
   const g = c.getContext('2d')!
   const rnd = rng(7)
@@ -243,28 +264,33 @@ function paperAtlas(spec: OfficeSpec, kit: Kit): THREE.CanvasTexture {
     for (const s of shape) { const [x, y] = P(s); drawDisc(g, x, y, 30, kit, s.n) }
   })
 
-  // THE BACK PAGE: the last result as the paper had it
+  // THE BACK PAGE: the last result as the paper had it, the score the whole width of the page
   at(R.back, () => {
     const { w, h } = R.back
     g.fillStyle = '#ece6d8'; g.fillRect(0, 0, w, h)
-    g.fillStyle = ink; g.font = `700 30px ${DISPLAY}`; g.textAlign = 'left'
-    g.fillText('SPORT', 40, 52)
-    g.fillStyle = grey; g.font = `400 22px ${BODY}`; g.textAlign = 'right'
-    g.fillText(spec.lastResult?.date ?? '', w - 40, 52)
-    g.fillStyle = ink; g.fillRect(40, 66, w - 80, 4)
+    // the masthead: a dark band with the section in it
+    g.fillStyle = '#1d2124'; g.fillRect(0, 0, w, 74)
+    g.fillStyle = '#ece6d8'; g.font = `700 50px ${DISPLAY}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'
+    g.fillText('SPORT', 36, 56)
+    g.font = `500 28px ${BODY}`; g.textAlign = 'right'
+    g.fillText(spec.lastResult?.date ?? '', w - 36, 52)
     const r = spec.lastResult
-    g.textAlign = 'left'
+    g.textAlign = 'left'; g.fillStyle = ink
     if (r) {
-      g.font = `700 92px ${DISPLAY}`
-      g.fillText(`${r.home.toUpperCase()} ${r.hs}`, 40, 170)
-      g.fillText(`${r.away.toUpperCase()} ${r.as}`, 40, 262)
-      g.font = `700 36px ${DISPLAY}`; g.fillText(r.headline, 40, 320)
+      // the two clubs and the score, set as large as the page allows
+      const lines = [`${r.home.toUpperCase()} ${r.hs}`, `${r.away.toUpperCase()} ${r.as}`]
+      let fs = 170
+      g.font = `700 ${fs}px ${DISPLAY}`
+      const widest = Math.max(...lines.map(t => g.measureText(t).width))
+      fs = Math.min(170, Math.floor(fs * (w - 72) / widest))
+      g.font = `700 ${fs}px ${DISPLAY}`
+      g.fillText(lines[0], 36, 74 + fs * 0.92)
+      g.fillText(lines[1], 36, 74 + fs * 1.86)
+      const hy = 74 + fs * 1.86 + 64
+      g.fillStyle = '#b32a2a'; g.fillRect(36, hy - 44, 10, 52)
+      g.fillStyle = ink; g.font = `700 54px ${DISPLAY}`; g.fillText(r.headline.toUpperCase(), 62, hy)
+      for (let col = 0; col < 3; col++) lined(g, 36 + col * 300, hy + 40, 270, Math.max(2, Math.floor((h - hy - 56) / 24)), 24, '#6f6b63', rnd, 7)
     }
-    // the columns of the report, and a photograph of the ground in the corner
-    for (let col = 0; col < 3; col++) lined(g, 40 + col * 295, 352, 260, 9, 26, '#6f6b63', rnd, 6)
-    g.fillStyle = '#7d8a7a'; g.fillRect(w - 300, 120, 260, 190)
-    g.fillStyle = '#5e7a4a'; g.fillRect(w - 300, 230, 260, 80)
-    g.fillStyle = '#c9c2b2'; g.fillRect(w - 300, 190, 260, 40)
   })
 
   // THE TEAM SHEET: the XV, typed, on the clipboard
@@ -308,19 +334,25 @@ function paperAtlas(spec: OfficeSpec, kit: Kit): THREE.CanvasTexture {
   cuts.forEach((cut, i) => at(R[`cut${i}`], () => {
     const { w, h } = R.cut0
     g.fillStyle = i % 2 ? '#e8dfca' : '#ece4d0'; g.fillRect(0, 0, w, h)
-    g.fillStyle = grey; g.font = `400 18px ${BODY}`; g.textAlign = 'left'; g.fillText(cut.date, 28, 40)
-    g.fillStyle = ink; g.font = `700 44px ${DISPLAY}`
-    // the headline, wrapped
+    g.fillStyle = '#5a564e'; g.font = `500 24px ${BODY}`; g.textAlign = 'left'; g.fillText(cut.date, 26, 40)
+    g.fillStyle = ink; g.fillRect(26, 52, w - 52, 4)
+    // the headline, wrapped, as large as four lines allow (it has to read across the room)
     const words = cut.headline.toUpperCase().split(' ')
-    let line = '', y = 92
-    for (const wd of words) {
-      const t = line ? `${line} ${wd}` : wd
-      if (g.measureText(t).width > w - 56 && line) { g.fillText(line, 28, y); y += 46; line = wd } else line = t
+    const wrap = (fs: number) => {
+      g.font = `700 ${fs}px ${DISPLAY}`
+      const out: string[] = []; let line = ''
+      for (const wd of words) { const t = line ? `${line} ${wd}` : wd; if (g.measureText(t).width > w - 52 && line) { out.push(line); line = wd } else line = t }
+      if (line) out.push(line)
+      return out
     }
-    if (line) g.fillText(line, 28, y)
-    if (cut.sub) { g.font = `400 22px ${BODY}`; g.fillStyle = '#4a4740'; g.fillText(cut.sub, 28, y + 40) }
-    g.fillStyle = '#8f9a8a'; g.fillRect(28, y + 62, w - 56, 150)
-    lined(g, 28, y + 236, w - 56, Math.max(2, Math.floor((h - y - 260) / 24)), 24, '#7a766d', rnd, 5)
+    let fs = 78, ls = wrap(fs)
+    while ((ls.length > 4 || ls.some(l => g.measureText(l).width > w - 52)) && fs > 40) { fs -= 4; ls = wrap(fs) }
+    let y = 60 + fs
+    for (const l of ls) { g.fillText(l, 26, y); y += fs * 0.98 }
+    y -= fs * 0.98
+    if (cut.sub) { g.font = `500 30px ${BODY}`; g.fillStyle = '#3e3b35'; g.fillText(cut.sub, 26, y + 46); y += 46 }
+    g.fillStyle = '#8f9a8a'; g.fillRect(26, y + 24, w - 52, Math.max(40, Math.min(150, h - y - 120)))
+    lined(g, 26, y + 24 + Math.max(40, Math.min(150, h - y - 120)) + 24, w - 52, Math.max(2, Math.floor((h - y - 240) / 26)), 26, '#7a766d', rnd, 7)
   }))
 
   // THE RECORD GATE: the ticket from the biggest crowd of the era
@@ -343,6 +375,55 @@ function paperAtlas(spec: OfficeSpec, kit: Kit): THREE.CanvasTexture {
     drawCrest(g, w / 2, h / 2, h * 0.82, spec.club.colors, spec.club.code)
   })
   at(R.rim, () => { g.fillStyle = '#f2efe8'; g.fillRect(0, 0, R.rim.w, R.rim.h) })
+
+  // THE RUG: a worn wool rug, a border of two bands and a field of small lozenges
+  at(R.rug, () => {
+    const { w, h } = R.rug, base = new THREE.Color(rug)
+    const tone = (k: number) => '#' + base.clone().lerp(new THREE.Color(k < 0 ? '#000000' : '#f3e6cc'), Math.abs(k)).getHexString()
+    g.fillStyle = tone(0); g.fillRect(0, 0, w, h)
+    // the border: a dark outer band, a thin pale line, a patterned band, a thin line, the field
+    g.fillStyle = tone(-0.3); g.fillRect(10, 10, w - 20, h - 20)
+    g.fillStyle = tone(0.16); g.fillRect(22, 22, w - 44, h - 44)
+    g.fillStyle = tone(-0.12); g.fillRect(26, 26, w - 52, h - 52)
+    for (let x = 34; x < w - 34; x += 16) for (const y of [34, h - 42]) { g.fillStyle = tone(0.1); g.fillRect(x, y, 8, 8) }
+    for (let y = 50; y < h - 50; y += 16) for (const x of [34, w - 42]) { g.fillStyle = tone(0.1); g.fillRect(x, y, 8, 8) }
+    g.fillStyle = tone(0.16); g.fillRect(50, 50, w - 100, h - 100)
+    g.fillStyle = tone(0); g.fillRect(54, 54, w - 108, h - 108)
+    // the field: a quiet lattice of small lozenges, a medallion in the middle
+    for (let y = 78, r = 0; y < h - 66; y += 28, r++) for (let x = 80 + (r % 2) * 18; x < w - 70; x += 36) {
+      g.fillStyle = tone(-0.1)
+      g.beginPath(); g.moveTo(x, y - 7); g.lineTo(x + 6, y); g.lineTo(x, y + 7); g.lineTo(x - 6, y); g.closePath(); g.fill()
+    }
+    g.fillStyle = tone(-0.2); g.beginPath(); g.ellipse(w / 2, h / 2, 86, 60, 0, 0, Math.PI * 2); g.fill()
+    g.fillStyle = tone(-0.08); g.beginPath(); g.ellipse(w / 2, h / 2, 74, 50, 0, 0, Math.PI * 2); g.fill()
+    // the wool: a fine noise, and the wear in the middle where the chair goes
+    const id = g.getImageData(R.rug.x, R.rug.y, w, h)
+    for (let i = 0; i < id.data.length; i += 4) { const n = (rnd() - 0.5) * 18; id.data[i] += n; id.data[i + 1] += n; id.data[i + 2] += n }
+    g.putImageData(id, R.rug.x, R.rug.y)
+    const wear = g.createRadialGradient(w * 0.5, h * 0.62, 10, w * 0.5, h * 0.62, w * 0.34)
+    wear.addColorStop(0, 'rgba(240,225,200,.16)'); wear.addColorStop(1, 'rgba(240,225,200,0)')
+    g.fillStyle = wear; g.fillRect(0, 0, w, h)
+  })
+
+  // THE CLOCK'S FACE: the hours as marks, the club's code small under the twelve, the time of day
+  at(R.clock, () => {
+    const { w } = R.clock, c = w / 2
+    g.fillStyle = '#1d2124'; g.fillRect(0, 0, w, w)
+    g.fillStyle = '#f4f0e6'; g.beginPath(); g.arc(c, c, c - 4, 0, Math.PI * 2); g.fill()
+    g.fillStyle = ink
+    for (let i = 0; i < 60; i++) {
+      const a = i / 60 * Math.PI * 2, big = i % 5 === 0
+      g.save(); g.translate(c, c); g.rotate(a); g.fillRect(-(big ? 5 : 2), -c + 16, big ? 10 : 4, big ? 34 : 12); g.restore()
+    }
+    g.font = `700 30px ${DISPLAY}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#6a6458'
+    g.fillText(spec.club.code, c, c - 62)
+    // the time: a Monday morning in the day, the evening under the lights
+    const [hh, mm] = night ? [7, 40] : spec.look === 'golden' ? [4, 20] : [10, 8]
+    const hand = (a: number, len: number, wd: number, col: string) => { g.save(); g.translate(c, c); g.rotate(a); g.fillStyle = col; g.fillRect(-wd / 2, -len, wd, len + 22); g.restore() }
+    hand((hh + mm / 60) / 12 * Math.PI * 2, c * 0.5, 14, ink)
+    hand(mm / 60 * Math.PI * 2, c * 0.74, 9, ink)
+    g.fillStyle = '#b32a2a'; g.beginPath(); g.arc(c, c, 11, 0, Math.PI * 2); g.fill()
+  })
 
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
@@ -370,6 +451,9 @@ export interface OfficeScene {
   outside: THREE.Mesh
   sun: THREE.DirectionalLight
   chair: THREE.Object3D
+  /** the dust in the window's light (null on a night or a dull day) and how it moves */
+  motes: THREE.Points | null
+  drift: ((t: number) => void) | null
   dispose: () => void
 }
 
@@ -414,7 +498,6 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
       for (let x = X0, i = 0; x < X1; x += 0.9, i++) for (let z = ZB, j = 0; z < ZF; z += 0.9, j++)
         box(0.896, 0.03, 0.896, S.floor[(i + j * 2) % S.floor.length], x + 0.45, -0.03, z + 0.45)
     } else box(X1 - X0, 0.03, ZF - ZB, S.floor[0], (X0 + X1) / 2, -0.03, (ZB + ZF) / 2)
-    if (S.rug) box(2.3, 0.012, 1.9, S.rug, DESK.x, 0, -0.25)
     // the back wall in four pieces round the window, so the daylight comes through the hole
     const T = 0.16
     box(WIN.x0 - X0, H, T, S.wall, (X0 + WIN.x0) / 2, 0, ZB - T / 2)
@@ -446,8 +529,29 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
         box(ZF - ZB, 0.045, 0.04, S.panel, -s * (ZB + ZF) / 2, dado - 0.02, 0.02, g)
       }
     }
-    // a picture rail high on the walls, and the cornice
-    box(X1 - X0, 0.06, 0.05, spec.style === 'modern' ? S.wall : S.skirting === '#e6e1d4' ? '#e6e1d4' : S.dado, (X0 + X1) / 2, H - 0.06, ZB + 0.025)
+    // the skirting's moulded top, the picture rail and the cornice, round the three walls
+    const trim = spec.style === 'modern' ? S.wall : S.skirting === '#e6e1d4' ? '#e6e1d4' : S.dado
+    const plaster = shade(S.ceiling, -0.06), plaster2 = shade(S.ceiling, -0.14)
+    const along = (len: number, hgt: number, dep: number, c: string, y: number, out: number) => {
+      // the back wall run, and the two side walls' (turned)
+      box(len, hgt, dep, c, (X0 + X1) / 2, y, ZB + out)
+      for (const [x, sg] of [[X0, 1], [X1, -1]] as const) {
+        const g = new THREE.Group(); g.position.set(x, 0, 0); g.rotation.y = sg * Math.PI / 2; root.add(g)
+        box(ZF - ZB, hgt, dep, c, -sg * (ZB + ZF) / 2, y, out, g)
+      }
+    }
+    if (spec.style !== 'modern') {
+      along(X1 - X0, 0.022, 0.04, S.skirting, 0.12, 0.02)                 // the skirting's rounded top
+      along(X1 - X0, 0.035, 0.03, trim, H - 0.34, 0.015)                   // the picture rail
+      // the cornice: three steps out from the wall, deepest at the ceiling
+      along(X1 - X0, 0.03, 0.025, plaster2, H - 0.17, 0.012)
+      along(X1 - X0, 0.05, 0.06, plaster, H - 0.14, 0.03)
+      along(X1 - X0, 0.06, 0.1, S.ceiling, H - 0.09, 0.05)
+    } else {
+      // a new build: a shadow gap at the ceiling and a flush skirting with a steel edge
+      along(X1 - X0, 0.012, 0.03, '#2b2e30', 0.12, 0.016)
+      along(X1 - X0, 0.025, 0.012, shade(S.wall, -0.35), H - 0.035, 0.006)
+    }
   }
 
   // ---- THE WINDOW: frame, mullion and transom, the sill, the glass ----
@@ -476,14 +580,9 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
   }
   // THE OUTSIDE: a far plane carrying the ground (drawn by windowView into its texture)
   const outside = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#ffffff' }))
-  {
-    // far enough out that the two cameras see the ground move behind the window as a real view would
-    const D = 4
-    outside.scale.set(OUT_W, OUT_H, 1)
-    outside.position.set(0.55, 2.0, ZB - D)
-    outside.userData.keep = true
-    root.add(outside)
-  }
+  // each shot places it (placeOutside) so the opening frames that shot's part of the view
+  outside.userData.keep = true
+  root.add(outside)
 
   // ---- THE DESK ----
   const top = DESK.top
@@ -507,32 +606,37 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
       }
       box(w - 0.86, top - 0.25, 0.03, S.desk, x, 0.18, z - d / 2 + 0.04)
       // a leather writing inset on the top (timber and painted)
-      box(0.82, 0.004, 0.5, spec.style === 'timber' ? '#2a4a36' : '#3a3530', x + 0.05, top, z + 0.04)
+      box(0.8, 0.004, 0.52, spec.style === 'timber' ? '#2a4a36' : '#3a3530', PITCH.x, top, PITCH.z)
     }
   }
 
-  // ---- THE CHAIR: empty, turned a little from the desk. Its own group (baked apart): from the chair, it is not seen ----
+  // ---- THE CHAIR: empty, pushed in under the desk. A low-backed captain's chair, so from the door
+  // it sits below the desk's edge and the desk reads; from the chair (the title) it is not drawn ----
   const chair = new THREE.Group(); scene.add(chair)
   {
-    const g = chair; g.position.set(DESK.x - 0.42, 0, -0.12); g.rotation.y = 0.55
+    const g = chair; g.position.set(PITCH.x - 0.06, 0, DESK.z + DESK.d / 2 + 0.14); g.rotation.y = 0.16
     const Lth = S.leather, Fr = S.chairFrame
     // five-star base and the column
     for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2, arm = new THREE.Group(); arm.rotation.y = a; g.add(arm)
-      box(0.04, 0.035, 0.32, Fr, 0, 0.05, 0.16, arm)
-      const cst = mesh(new THREE.SphereGeometry(0.03, 6, 4), '#1a1a1a', arm); cst.position.set(0, 0.03, 0.31)
+      const a = (i / 5) * Math.PI * 2 + 0.3, arm = new THREE.Group(); arm.rotation.y = a; g.add(arm)
+      box(0.04, 0.035, 0.3, Fr, 0, 0.05, 0.15, arm)
+      const cst = mesh(new THREE.SphereGeometry(0.03, 6, 4), '#1a1a1a', arm); cst.position.set(0, 0.03, 0.29)
     }
-    const col = mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.36, 8), Fr, g); col.position.y = 0.26
+    const col = mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.34, 8), Fr, g); col.position.y = 0.25
     // the seat: a cushion with a rolled front edge
-    box(0.5, 0.09, 0.48, Lth, 0, 0.44, 0, g)
-    box(0.52, 0.03, 0.5, shade(Lth, -0.3), 0, 0.42, 0, g)
-    // the back, tall, buttoned (raised squares)
-    const back = new THREE.Group(); back.position.set(0, 0.52, 0.25); back.rotation.x = -0.12; g.add(back)
-    box(0.5, 0.5, 0.08, Lth, 0, 0, 0, back)
-    for (let r = 0; r < 2; r++) box(0.42, 0.012, 0.012, shade(Lth, -0.35), 0, 0.14 + r * 0.16, -0.045, back)
-    box(0.5, 0.07, 0.1, shade(Lth, 0.05), 0, 0.48, 0.0, back)
-    // arms
-    for (const sx of [-1, 1]) { box(0.06, 0.04, 0.4, Lth, sx * 0.28, 0.66, 0.0, g); box(0.035, 0.18, 0.035, Fr, sx * 0.28, 0.48, 0.05, g) }
+    box(0.48, 0.08, 0.46, Lth, 0, 0.42, 0, g)
+    box(0.5, 0.03, 0.48, shade(Lth, -0.3), 0, 0.4, 0, g)
+    // the low curved back of a captain's chair: a band round the seat's back half, arms at its ends
+    const n = 7
+    for (let i = 0; i < n; i++) {
+      const a = (i / (n - 1) - 0.5) * Math.PI * 0.95, rr = 0.25
+      const seg = box(0.13, 0.26, 0.06, Lth, Math.sin(a) * rr, 0.5, Math.cos(a) * rr * 0.92, g); seg.rotation.y = a
+    }
+    // the rail on top in the frame's wood
+    for (let i = 0; i < n; i++) {
+      const a = (i / (n - 1) - 0.5) * Math.PI * 0.95, rr = 0.255
+      const seg = box(0.135, 0.035, 0.08, Fr, Math.sin(a) * rr, 0.76, Math.cos(a) * rr * 0.92, g); seg.rotation.y = a
+    }
   }
 
   // ---- THE SIDEBOARD (the trophy shelf) and the whiteboard above it ----
@@ -584,7 +688,7 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
 
   // ---- PAPER: everything printed is one mesh on one canvas ----
   const paperGeos: THREE.BufferGeometry[] = []
-  const atlas = paperAtlas(spec, kit)
+  const atlas = paperAtlas(spec, kit, S.rug, night)
   const PAPER = new THREE.MeshLambertMaterial({ map: atlas })
   const tmpO = new THREE.Object3D()
   /** a printed plane w x h, region r, posed by (pos, rotation) */
@@ -596,16 +700,21 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
   // the whiteboard's face
   sheet(R.board, 1.1, 0.77, [(SIDEBOARD.x0 + SIDEBOARD.x1) / 2, 1.3 + 0.385, ZB + 0.026], [0, 0, 0])
 
+  // where things on the desk lie (x, z), set out so each reads on its own from the door
+  const BACK = { x: DESK.x - 0.42, z: DESK.z + 0.12, w: 0.46, rot: 0.14 }
+  const SHEET = { x: DESK.x + 0.73, z: DESK.z + 0.04, w: 0.28, rot: -0.16 }
+  const MUG = { x: DESK.x - 0.76, z: DESK.z + 0.3, r: 0.05, h: 0.115 }
   const anchors: Record<string, [number, number, number]> = {
     board: [(SIDEBOARD.x0 + SIDEBOARD.x1) / 2, 2.05, ZB],
     window: [0.2, 2.05, ZB],
     shelf: [-1.3, SIDEBOARD.h + 0.02, ZB + 0.24],
     wall: [1.34, 2.08, ZB],
     ticket: [1.34, 2.28, ZB],
-    sheet: [DESK.x + 0.55, top, DESK.z + 0.1],
-    pitch: [DESK.x + 0.02, top, DESK.z + 0.12],
-    back: [DESK.x - 0.5, top, DESK.z + 0.22],
-    mug: [DESK.x - 0.48, top + 0.1, DESK.z - 0.05],
+    sheet: [SHEET.x, top, SHEET.z],
+    pitch: [PITCH.x, top, PITCH.z],
+    back: [BACK.x, top, BACK.z],
+    mug: [MUG.x, top + MUG.h, MUG.z],
+    clock: [-1.26, 2.32, ZB],
     hook: [X1 - 0.02, 1.7, ZB + 0.55],
   }
 
@@ -613,50 +722,48 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
   const discsOn: { x: number; z: number; kit: Kit }[] = []
   {
     // the paper pitch, square to the chair, in the middle of the desk: blank pencil lines for a new career
-    const pw = 0.62, ph = pw * (R.pitch.h / R.pitch.w)
-    const pcx = DESK.x + 0.04, pcz = DESK.z + 0.08
-    sheet(R.pitch, pw, ph, [pcx, top + 0.008, pcz], [-Math.PI / 2, 0, 0.04])
+    const pw = PITCH.w, ph = pw * (R.pitch.h / R.pitch.w)
+    const pcx = PITCH.x, pcz = PITCH.z, turn = 0.03
+    sheet(R.pitch, pw, ph, [pcx, top + 0.007, pcz], [-Math.PI / 2, 0, turn])
     if (!spec.fresh) {
-    // the XV as pucks on it, in the formation, the attack going away from the chair
-    const shape = spec.formation ?? SHAPE
-    for (const s of shape) {
-      const fx = s.x - 0.5, fy = (0.06 + s.y * 0.88) - 0.5
-      // pitch along the paper's width (x), across it in depth; the paper is turned a touch
-      const lx = fx * (pw - 0.07), lz = fy * (ph - 0.07)
-      const c = Math.cos(0.04), sn = Math.sin(0.04)
-      discsOn.push({ x: pcx + lx * c + lz * sn, z: pcz - lx * sn + lz * c, kit })
-    }
-    // the team sheet on its clipboard, to the right
-    {
-      const cw = 0.24, ch = cw * (R.sheet.h / R.sheet.w)
-      const g = new THREE.Group(); g.position.set(DESK.x + 0.6, top, DESK.z + 0.08); g.rotation.y = -0.22; root.add(g)
-      box(cw + 0.03, 0.008, ch + 0.05, spec.style === 'modern' ? '#2b2e30' : '#7a5a3c', 0, 0, 0.01, g)
-      box(0.1, 0.018, 0.035, SILVER, 0, 0.008, -ch / 2 - 0.0, g)
-      g.updateMatrixWorld(true)
-      const geo = toRegion(new THREE.PlaneGeometry(cw, ch), R.sheet)
-      tmpO.position.set(0, 0.0095, 0.012); tmpO.rotation.set(-Math.PI / 2, 0, 0); tmpO.updateMatrix()
-      geo.applyMatrix4(tmpO.matrix); geo.applyMatrix4(g.matrixWorld); paperGeos.push(geo)
-    }
-    // the back page, folded once, to the left, at an angle
-    if (spec.lastResult) sheet(R.back, 0.36, 0.36 * (R.back.h / R.back.w), [DESK.x - 0.47, top + 0.009, DESK.z + 0.22], [-Math.PI / 2, 0, 0.34])
-    // a pen across the paper pitch's corner
-    const pen = mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.14, 8), '#16191c'); pen.rotation.set(Math.PI / 2, 0, 0); pen.rotation.order = 'YXZ'; pen.rotation.y = -0.7
-    pen.position.set(DESK.x + 0.36, top + 0.006, DESK.z + 0.26)
+      // the XV as pucks on it, in the formation, the attack going away from the chair
+      const shape = spec.formation ?? SHAPE
+      const c = Math.cos(turn), sn = Math.sin(turn)
+      for (const s of shape) {
+        const fx = s.x - 0.5, fy = (0.06 + s.y * 0.88) - 0.5
+        const lx = fx * (pw - 0.07), lz = fy * (ph - 0.07)
+        discsOn.push({ x: pcx + lx * c + lz * sn, z: pcz - lx * sn + lz * c, kit })
+      }
+      // the team sheet on its clipboard, to the right
+      {
+        const cw = SHEET.w, ch = cw * (R.sheet.h / R.sheet.w)
+        const g = new THREE.Group(); g.position.set(SHEET.x, top, SHEET.z); g.rotation.y = SHEET.rot; root.add(g)
+        box(cw + 0.03, 0.008, ch + 0.05, spec.style === 'modern' ? '#2b2e30' : '#7a5a3c', 0, 0, 0.01, g)
+        box(0.12, 0.02, 0.04, SILVER, 0, 0.008, -ch / 2, g)
+        g.updateMatrixWorld(true)
+        const geo = toRegion(new THREE.PlaneGeometry(cw, ch), R.sheet)
+        tmpO.position.set(0, 0.0095, 0.012); tmpO.rotation.set(-Math.PI / 2, 0, 0); tmpO.updateMatrix()
+        geo.applyMatrix4(tmpO.matrix); geo.applyMatrix4(g.matrixWorld); paperGeos.push(geo)
+      }
+      // the back page, folded once, to the left, turned to the chair
+      if (spec.lastResult) sheet(R.back, BACK.w, BACK.w * (R.back.h / R.back.w), [BACK.x, top + 0.004, BACK.z], [-Math.PI / 2, 0, BACK.rot])
+      // a pen by the team sheet
+      const pen = mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.15, 8), '#16191c'); pen.rotation.order = 'YXZ'; pen.rotation.set(Math.PI / 2, -0.5, 0)
+      pen.position.set(SHEET.x - 0.2, top + 0.006, SHEET.z + 0.2)
     }
   }
   // THE MUG: there on any day, the crest on it (a new career still has a mug)
   {
-    const mx = DESK.x - 0.5, mz = DESK.z - 0.08
-    const body = mesh(new THREE.CylinderGeometry(0.042, 0.039, 0.1, 22, 1, true), CERAMIC); body.position.set(mx, top + 0.05, mz)
+    const { x: mx, z: mz, r, h } = MUG, y0 = top + 0.006
+    const body = mesh(new THREE.CylinderGeometry(r, r * 0.93, h, 24, 1, true), CERAMIC); body.position.set(mx, y0 + h / 2, mz)
     ;(body.material).side = THREE.DoubleSide
-    const bottom = mesh(new THREE.CircleGeometry(0.039, 22), CERAMIC); bottom.rotation.x = -Math.PI / 2; bottom.position.set(mx, top + 0.001, mz)
-    const tea = mesh(new THREE.CircleGeometry(0.039, 22), '#3a2416'); tea.rotation.x = -Math.PI / 2; tea.position.set(mx, top + 0.082, mz)
-    const handle = mesh(new THREE.TorusGeometry(0.026, 0.007, 6, 12, Math.PI), CERAMIC); handle.rotation.z = -Math.PI / 2; handle.position.set(mx + 0.042, top + 0.05, mz)
-    handle.rotation.y = 0.6; handle.position.x = mx + 0.037; handle.position.z = mz + 0.02
-    // the crest band, printed on the side that faces the chair
-    const band = toRegion(new THREE.CylinderGeometry(0.0425, 0.0395, 0.075, 16, 1, true, -0.55 + 0.25, 1.1), R.crest)
-    tmpO.position.set(mx, top + 0.05, mz); tmpO.rotation.set(0, 0, 0); tmpO.updateMatrix(); band.applyMatrix4(tmpO.matrix)
-    // CylinderGeometry's u runs round from +z: the band faces the chair (+z)
+    const bottom = mesh(new THREE.CircleGeometry(r * 0.93, 24), CERAMIC); bottom.rotation.x = -Math.PI / 2; bottom.position.set(mx, y0 + 0.001, mz)
+    const tea = mesh(new THREE.CircleGeometry(r * 0.97, 24), '#3a2416'); tea.rotation.x = -Math.PI / 2; tea.position.set(mx, y0 + h * 0.82, mz)
+    const handle = mesh(new THREE.TorusGeometry(r * 0.62, r * 0.17, 6, 12, Math.PI), CERAMIC)
+    handle.rotation.set(0, 0.5, -Math.PI / 2); handle.position.set(mx + r * 0.9, y0 + h / 2, mz + r * 0.35)
+    // the crest band, printed on the side that faces the door and the chair (+z)
+    const band = toRegion(new THREE.CylinderGeometry(r * 1.012, r * 0.942, h * 0.74, 18, 1, true, -0.6, 1.2), R.crest)
+    tmpO.position.set(mx, y0 + h / 2, mz); tmpO.rotation.set(0, 0, 0); tmpO.updateMatrix(); band.applyMatrix4(tmpO.matrix)
     band.deleteAttribute('normal'); band.computeVertexNormals()
     paperGeos.push(band)
   }
@@ -676,7 +783,7 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
   // TROPHIES on the sideboard: a cup with handles, a plate on a stand, the big European cup
   const trophies = spec.fresh ? [] : (spec.trophies ?? []).slice(0, 4)
   const shelfY = SIDEBOARD.h, shelfZ = ZB + SIDEBOARD.d / 2 + 0.02
-  const trophySlots = [-1.6, -1.3, -1.02, -1.48].map((x, i) => ({ x, z: shelfZ + (i === 3 ? 0.1 : 0) }))
+  const trophySlots = [-1.5, -1.25, -1.0, -1.37].map((x, i) => ({ x, z: shelfZ + (i === 3 ? 0.1 : -0.02) }))
   trophies.forEach((t, i) => {
     const s = trophySlots[i], m = t.kind === 'plate' || t.kind === 'cup' ? SILVER : GOLD
     const plinth = spec.style === 'modern' ? '#1d2022' : '#2a1d15'
@@ -699,7 +806,7 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
   // CAPS: a velvet cap with a gold tassel for each national job, at the end of the sideboard
   const caps = spec.fresh ? [] : (spec.caps ?? []).slice(0, 2)
   caps.forEach((c, i) => {
-    const x = -0.8 - i * 0.02, z = shelfZ + 0.02 - i * 0.12, y = shelfY
+    const x = -0.8, z = shelfZ + 0.08, y = shelfY + i * 0.045
     const crown = mesh(new THREE.SphereGeometry(0.075, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), c.colour); crown.scale.y = 0.7; crown.position.set(x, y + 0.01, z)
     const peak = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.008, 12, 1, false, -0.9, 1.8), c.colour); peak.position.set(x, y + 0.008, z + 0.05)
     const braid = mesh(new THREE.TorusGeometry(0.074, 0.005, 4, 18), GOLD); braid.rotation.x = Math.PI / 2; braid.position.set(x, y + 0.012, z)
@@ -765,21 +872,119 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
     }
   }
 
-  // ARRANGE: faint chalk outlines where earned things will go
+  // ARRANGE: where earned things will go, only while arranging. On the wall a thin chalk line
+  // with corner ticks and the faintest wash inside; on the sideboard a soft lit plinth.
   if (spec.showSlots) {
-    const pts: number[] = []
-    const rect = (x: number, y: number, z: number, w: number, h: number, flat = false) => {
-      const c = flat ? [[x - w / 2, y, z - h / 2], [x + w / 2, y, z - h / 2], [x + w / 2, y, z + h / 2], [x - w / 2, y, z + h / 2]]
-        : [[x - w / 2, y, z], [x + w / 2, y, z], [x + w / 2, y + h, z], [x - w / 2, y + h, z]]
-      for (let i = 0; i < 4; i++) pts.push(...c[i], ...c[(i + 1) % 4])
+    const lineGeos: THREE.BufferGeometry[] = [], washGeos: THREE.BufferGeometry[] = [], glowGeos: THREE.BufferGeometry[] = []
+    const lw = 0.009, tick = 0.05
+    const quad = (list: THREE.BufferGeometry[], w: number, h: number, x: number, y: number, z: number, flat = false) => {
+      const q = new THREE.PlaneGeometry(w, h); q.deleteAttribute('normal')
+      if (flat) q.rotateX(-Math.PI / 2)
+      q.translate(x, y, z); list.push(q)
     }
-    trophySlots.slice(trophies.length, 3).forEach(s => rect(s.x, shelfY + 0.003, s.z, 0.2, 0.2, true))
-    shirtSlots.slice(shirts.length).forEach(s => rect(s.x, s.y, ZB + 0.01, 0.4, 0.58))
-    cutSlots.slice(cuts.length).forEach(s => rect(s.x, s.y, ZB + 0.01, 0.31, 0.38))
-    if (!spec.recordGate) rect(1.34, 2.2, ZB + 0.01, 0.36, 0.21)
-    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3))
-    const lines = new THREE.LineSegments(lg, new THREE.LineDashedMaterial({ color: '#34c06f', dashSize: 0.03, gapSize: 0.02, transparent: true, opacity: 0.9 }))
-    lines.computeLineDistances(); lines.userData.keep = true; root.add(lines)
+    const wallSlot = (x: number, y: number, w: number, h: number) => {
+      const z = ZB + 0.012, cy = y + h / 2
+      // the chalk line, a touch inside the frame's edge, and a bolder tick at each corner
+      for (const sy of [-1, 1]) quad(lineGeos, w, lw, x, cy + sy * (h / 2), z)
+      for (const sx of [-1, 1]) quad(lineGeos, lw, h, x + sx * (w / 2), cy, z)
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+        quad(lineGeos, tick, lw * 2.2, x + sx * (w / 2 - tick / 2 + lw), cy + sy * (h / 2), z + 0.001)
+        quad(lineGeos, lw * 2.2, tick, x + sx * (w / 2), cy + sy * (h / 2 - tick / 2 + lw), z + 0.001)
+      }
+      quad(washGeos, w, h, x, cy, z - 0.001)
+    }
+    const shelfSlot = (x: number, z: number) => {
+      const y = shelfY + 0.004, d = 0.18
+      for (const sz of [-1, 1]) quad(lineGeos, d, lw, x, y, z + sz * d / 2, true)
+      for (const sx of [-1, 1]) quad(lineGeos, lw, d, x + sx * d / 2, y, z, true)
+      quad(glowGeos, 0.3, 0.3, x, y - 0.001, z, true)
+      // the light rising off it, a soft column against the wall
+      quad(glowGeos, 0.26, 0.42, x, shelfY + 0.21, ZB + 0.01)
+    }
+    trophySlots.slice(trophies.length, 3).forEach(s => shelfSlot(s.x, s.z))
+    shirtSlots.slice(shirts.length).forEach(s => wallSlot(s.x, s.y, 0.4, 0.58))
+    cutSlots.slice(cuts.length).forEach(s => wallSlot(s.x, s.y, 0.31, 0.38))
+    if (!spec.recordGate) wallSlot(1.34, 2.2, 0.36, 0.21)
+    const glowTex = (() => {
+      const c = document.createElement('canvas'); c.width = c.height = 128
+      const g = c.getContext('2d')!, gr = g.createRadialGradient(64, 64, 4, 64, 64, 64)
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)')
+      g.fillStyle = gr; g.fillRect(0, 0, 128, 128)
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
+    })()
+    const add = (geos: THREE.BufferGeometry[], m: THREE.Material) => {
+      if (!geos.length) return
+      const o = new THREE.Mesh(mergeGeometries(geos, false), m); o.userData.keep = true; o.renderOrder = 2; root.add(o)
+    }
+    const chalk = night ? '#e8efe9' : '#f6f4ec'
+    add(lineGeos, new THREE.MeshBasicMaterial({ color: chalk, transparent: true, opacity: 0.88, depthWrite: false, toneMapped: false }))
+    add(washGeos, new THREE.MeshBasicMaterial({ color: '#f6f4ec', transparent: true, opacity: 0.07, depthWrite: false }))
+    add(glowGeos, new THREE.MeshBasicMaterial({ color: '#ffe7b0', map: glowTex, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }))
+  }
+
+  // THE RUG under the desk and the chair: the paper's rug, laid flat on the boards
+  sheet(R.rug, 2.4, 2.4 * (R.rug.h / R.rug.w), [PITCH.x, 0.006, -0.3], [-Math.PI / 2, 0, 0])
+
+  // ---- THE LIVED-IN THINGS ----
+  {
+    // books at the sideboard's end, between two brass bookends
+    const books = ['#2a3a5a', '#6a2a24', '#2f4a36', '#8a6a3a']
+    if (!spec.fresh) {
+      let bx = SIDEBOARD.x1 - 0.06
+      box(0.012, 0.16, 0.12, BRASS, bx + 0.01, SIDEBOARD.h, ZB + 0.12)
+      books.forEach(c => { const w = 0.032 + rnd() * 0.012, h = 0.2 + rnd() * 0.05; box(w, h, 0.17, c, bx - w / 2, SIDEBOARD.h, ZB + 0.12); bx -= w + 0.002 })
+      box(0.012, 0.16, 0.12, BRASS, bx - 0.008, SIDEBOARD.h, ZB + 0.12)
+    }
+
+    // THE RUGBY BALL on the sideboard's other end: a match ball on its end on a small stand
+    {
+      const bx = SIDEBOARD.x0 + 0.14, bz = shelfZ - 0.02
+      box(0.16, 0.035, 0.12, spec.style === 'modern' ? '#1d2022' : '#2a1d15', bx, shelfY, bz)
+      const ball = new THREE.Group(); ball.position.set(bx, shelfY + 0.035 + 0.135, bz); ball.rotation.set(0.12, 0.5, -0.22); root.add(ball)
+      const shell = mesh(new THREE.SphereGeometry(0.1, 16, 12), '#f1ede4', ball); shell.scale.set(0.95, 1.42, 0.95)
+      // the panels' seams and the club's colour in two bands near the points
+      for (const k of [0, 1]) { const sm = mesh(new THREE.TorusGeometry(0.1, 0.0035, 4, 28), '#9a958a', ball); sm.scale.set(0.955, 1.425, 0.955); sm.rotation.y = k * Math.PI / 2 }
+      const [c1, c2] = spec.club.colors
+      for (const sy of [-1, 1]) {
+        // a band on the ball's taper between y 0.07 and 0.1 (the shell's radius there, a hair out)
+        const band = mesh(new THREE.CylinderGeometry(sy > 0 ? 0.07 : 0.085, sy > 0 ? 0.085 : 0.07, 0.03, 18, 1, true), c1, ball); band.position.y = sy * 0.085
+        const thin = mesh(new THREE.CylinderGeometry(0.066, 0.066, 0.008, 18, 1, true), c2.toLowerCase() === '#ffffff' ? '#e9be68' : c2, ball); thin.position.y = sy * 0.106
+      }
+    }
+
+    // THE CLOCK above the board: a dark rim, the face from the paper
+    {
+      const cx = -1.26, cy = 2.32, r = 0.15
+      const rim = mesh(new THREE.CylinderGeometry(r + 0.016, r + 0.016, 0.05, 32), spec.style === 'painted' ? '#e6e1d4' : spec.style === 'modern' ? '#24272a' : '#2e1f15')
+      rim.rotation.x = Math.PI / 2; rim.position.set(cx, cy, ZB + 0.025)
+      const face = toRegion(new THREE.CircleGeometry(r, 32), R.clock)
+      face.translate(cx, cy, ZB + 0.052); paperGeos.push(face)
+    }
+
+    // THE KIT BAG on the floor against the wall, under the cuttings: a holdall in the club's colours
+    if (!spec.fresh) {
+      const [c1, c2] = spec.club.colors
+      const kb = new THREE.Group(); kb.position.set(1.62, 0, ZB + 0.3); kb.rotation.y = -0.18; root.add(kb)
+      const L = 0.62, D = 0.3
+      const body = mesh(new THREE.CylinderGeometry(D / 2, D / 2, L, 14), c1, kb); body.rotation.z = Math.PI / 2; body.position.y = D / 2; body.scale.set(1, 1, 0.92)
+      const end = shade(c1, -0.22)
+      for (const sx of [-1, 1]) { const e = mesh(new THREE.CylinderGeometry(D / 2 + 0.004, D / 2 + 0.004, 0.03, 14), end, kb); e.rotation.z = Math.PI / 2; e.position.set(sx * (L / 2 - 0.012), D / 2, 0); e.scale.set(1, 1, 0.92) }
+      // a stripe in the second colour along its length, the zip, and the handles over the top
+      const stripe = mesh(new THREE.CylinderGeometry(D / 2 + 0.003, D / 2 + 0.003, L - 0.08, 14, 1, true, Math.PI * 0.32, Math.PI * 0.36), c2.toLowerCase() === '#141414' ? '#3a3a3a' : c2, kb)
+      stripe.rotation.z = Math.PI / 2; stripe.position.y = D / 2; stripe.scale.set(1, 1, 0.92)
+      box(L - 0.1, 0.012, 0.02, '#1a1a1a', 0, D - 0.004, 0, kb)
+      for (const sx of [-1, 1]) { const hd = mesh(new THREE.TorusGeometry(0.07, 0.009, 5, 12, Math.PI), '#1a1a1a', kb); hd.position.set(sx * 0.06, D - 0.01, 0) }
+      // the club's name tag on the end
+      box(0.06, 0.08, 0.006, '#f1ede4', L / 2 - 0.05, D * 0.62, D / 2 * 0.92 + 0.004, kb)
+    }
+
+    // the radiator under the window: columns, the top and bottom rails, a valve and its pipe
+    const rx0 = WIN.x0 + 0.12, rx1 = WIN.x1 - 0.12, rcol = spec.style === 'modern' ? '#e8e6e1' : '#e6e1d4'
+    for (let x = rx0; x < rx1; x += 0.055) box(0.036, 0.52, 0.075, rcol, x, 0.2, ZB + 0.085)
+    box(rx1 - rx0 + 0.03, 0.035, 0.085, rcol, (rx0 + rx1) / 2 - 0.02, 0.2, ZB + 0.085)
+    box(rx1 - rx0 + 0.03, 0.035, 0.085, rcol, (rx0 + rx1) / 2 - 0.02, 0.685, ZB + 0.085)
+    const valve = mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.06, 10), spec.style === 'modern' ? '#c9ccce' : '#d2b67a'); valve.position.set(rx0 - 0.05, 0.26, ZB + 0.085)
+    box(0.02, 0.24, 0.02, rcol, rx0 - 0.05, 0.0, ZB + 0.085)
   }
 
   // the paper, folded into one mesh
@@ -788,17 +993,6 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
     const merged = mergeGeometries(paperGeos.map(gq => gq.index ? gq.toNonIndexed() : gq), false)
     const paper = new THREE.Mesh(merged, PAPER); paper.receiveShadow = true; paper.castShadow = false; paper.userData.keep = true
     root.add(paper)
-  }
-
-  // A FEW LIVED-IN THINGS: books on the sideboard's end, a radiator under the window
-  {
-    let bx = -0.62
-    const books = ['#2a3a5a', '#6a2a24', '#2f4a36', '#8a6a3a', '#3a3530']
-    if (!spec.fresh) books.forEach((c, i) => { const w = 0.03 + rnd() * 0.015, h = 0.2 + rnd() * 0.06; box(w, h, 0.17, c, bx - 0.25 - i * 0.045, SIDEBOARD.h, ZB + 0.12); bx -= w * 0.1 })
-    // the radiator
-    const rx0 = WIN.x0 + 0.15, rx1 = WIN.x1 - 0.15, rcol = spec.style === 'modern' ? '#e8e6e1' : '#e6e1d4'
-    for (let x = rx0; x < rx1; x += 0.055) box(0.035, 0.5, 0.07, rcol, x, 0.2, ZB + 0.08)
-    box(rx1 - rx0 + 0.04, 0.04, 0.08, rcol, (rx0 + rx1) / 2, 0.16, ZB + 0.08)
   }
 
   // every plain thing folded into one draw per material (the ground's own bake)
@@ -825,10 +1019,49 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
   lamp.position.copy(lampHead); lamp.target.position.set(lampHead.x + 0.5, top, lampHead.z + 0.3)
   scene.add(lamp, lamp.target)
   const glow = new THREE.PointLight('#ffb870', night ? 1.4 : 0.35, 3.2, 1.8); glow.position.copy(lampHead).add(new THREE.Vector3(0.1, 0.05, 0.25)); scene.add(glow)
+  // THE ROOM'S OWN LIGHT from the door side: a soft key over the desk so the things on it read,
+  // and a low warm pool over the rug so the floor is a floor and not a dark band
+  const key = new THREE.DirectionalLight(night ? '#ffd3a0' : '#fff0dc', night ? 0.12 : 0.7)
+  key.position.set(1.2, 3.0, 4.2); key.target.position.set(0.2, 0.7, -0.9); scene.add(key, key.target)
+  const pool = new THREE.PointLight(night ? '#ffb070' : '#ffe6c8', night ? 0.55 : 1.3, 4.2, 1.4)
+  pool.position.set(0.4, 1.5, 0.9); scene.add(pool)
+
+  // DUST IN THE WINDOW'S LIGHT: a few motes in the shaft of sun, drifting. Only on a day with sun
+  // in it, and only when the game's motion setting and the phone allow (the view decides)
+  let motes: THREE.Points | null = null, drift: ((t: number) => void) | null = null
+  if (!night && L.sunI >= 2) {
+    const N = 46, base = new Float32Array(N * 3), pos = new Float32Array(N * 3), ph = new Float32Array(N)
+    const dir = new THREE.Vector3().subVectors(sun.target.position, sun.position).normalize()
+    for (let i = 0; i < N; i++) {
+      const sx = WIN.x0 + 0.1 + rnd() * (WIN.x1 - WIN.x0 - 0.2), sy = WIN.y0 + 0.15 + rnd() * (WIN.y1 - WIN.y0 - 0.3)
+      const t = (0.15 + rnd() * 0.9) / Math.max(0.2, dir.z)
+      base.set([sx + dir.x * t, sy + dir.y * t, ZB + dir.z * t], i * 3); ph[i] = rnd() * 100
+    }
+    pos.set(base)
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+    const dot = (() => {
+      const c = document.createElement('canvas'); c.width = c.height = 32
+      const g = c.getContext('2d')!, gr = g.createRadialGradient(16, 16, 0, 16, 16, 16)
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32)
+      return new THREE.CanvasTexture(c)
+    })()
+    motes = new THREE.Points(geo, new THREE.PointsMaterial({ color: L.sun, map: dot, size: 0.012, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }))
+    motes.userData.keep = true; motes.frustumCulled = false; motes.visible = false; scene.add(motes)
+    drift = (t: number) => {
+      const s = t / 1000
+      for (let i = 0; i < N; i++) {
+        const p = ph[i]
+        pos[i * 3] = base[i * 3] + Math.sin(s * 0.11 + p) * 0.05
+        pos[i * 3 + 1] = base[i * 3 + 1] + Math.sin(s * 0.07 + p * 1.3) * 0.06
+        pos[i * 3 + 2] = base[i * 3 + 2] + Math.cos(s * 0.09 + p * 0.7) * 0.05
+      }
+      geo.attributes.position.needsUpdate = true
+    }
+  }
 
   scene.background = new THREE.Color('#1b1510')
   return {
-    scene, anchors, outside, sun, chair,
+    scene, anchors, outside, sun, chair, motes, drift,
     dispose: () => { disposeTree(scene); scene.clear() },
   }
 }
@@ -836,13 +1069,33 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
 // ---------------------------------------------------------------------------
 // THE VIEW FROM THE WINDOW: the club's own ground, drawn once into a texture
 
-/** where the office looks out from: up in the clubhouse behind the far end's corner,
- *  over the in-goal and down the pitch towards the far stand (ground metres) */
-const WINDOW_SEAT = { pos: new THREE.Vector3(FIELD_L / 2 + 14, 26, -FIELD_W / 2 - 15), at: new THREE.Vector3(-6, 4, 8), fov: 56 }
+/** WHERE THE OFFICE LOOKS OUT FROM, by the size of the ground: up in the clubhouse behind the
+ *  far end's corner, over the in-goal and down the pitch towards the far stand (ground metres).
+ *  A village club's clubhouse is low and close to the rail; an international stadium's office is
+ *  high in the corner of the bowl. Each is set so the picture has sky at the top, the far stand
+ *  (or the far hedge and the houses) across the middle, and the pitch below. */
+interface Seat { pos: [number, number, number]; at: [number, number, number]; fov: number }
+const SEATS: Record<Level, Seat> = {
+  1: { pos: [FIELD_L / 2 + 10, 7, -FIELD_W / 2 - 9], at: [-10, -4, 12], fov: 50 },
+  2: { pos: [FIELD_L / 2 + 11, 9, -FIELD_W / 2 - 10], at: [-10, -3, 12], fov: 50 },
+  3: { pos: [FIELD_L / 2 + 12, 13, -FIELD_W / 2 - 12], at: [-10, 0, 12], fov: 52 },
+  4: { pos: [FIELD_L / 2 + 13, 18, -FIELD_W / 2 - 13], at: [-10, 4, 12], fov: 54 },
+  5: { pos: [FIELD_L / 2 + 14, 24, -FIELD_W / 2 - 15], at: [-8, 6, 10], fov: 56 },
+  6: { pos: [FIELD_L / 2 + 22, 34, -FIELD_W / 2 - 22], at: [-8, 2, 10], fov: 56 },
+}
+let SEAT_OVERRIDE: Seat | null = null
 /** for tuning from the test page: ?seat=x,y,z,ax,ay,az,fov */
 export function setWindowSeat(v: number[]) {
-  if (v.length >= 6) { WINDOW_SEAT.pos.set(v[0], v[1], v[2]); WINDOW_SEAT.at.set(v[3], v[4], v[5]) }
-  if (v.length >= 7) WINDOW_SEAT.fov = v[6]
+  if (v.length >= 6) SEAT_OVERRIDE = { pos: [v[0], v[1], v[2]], at: [v[3], v[4], v[5]], fov: v[6] ?? 56 }
+}
+
+/** a soft round glow, for the floodlights' haloes in the window's picture */
+function haloTexture(): THREE.Texture {
+  const c = document.createElement('canvas'); c.width = c.height = 128
+  const g = c.getContext('2d')!, gr = g.createRadialGradient(64, 64, 0, 64, 64, 64)
+  gr.addColorStop(0, 'rgba(255,250,235,1)'); gr.addColorStop(0.12, 'rgba(255,244,214,.8)'); gr.addColorStop(0.4, 'rgba(210,225,255,.18)'); gr.addColorStop(1, 'rgba(160,190,255,0)')
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128)
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
 }
 
 export function windowView(renderer: THREE.WebGLRenderer, ground: GroundSpec | null, look: LightLook, w = 1024, h = 640): { texture: THREE.Texture; stats: { meshes: number; tris: number }; dispose: () => void } {
@@ -856,7 +1109,8 @@ export function windowView(renderer: THREE.WebGLRenderer, ground: GroundSpec | n
   const bgTex = new THREE.CanvasTexture(bgc); bgTex.colorSpace = THREE.SRGBColorSpace
   scene.background = bgTex
   let stats = { meshes: 0, tris: 0 }
-  const camera = new THREE.PerspectiveCamera(WINDOW_SEAT.fov, w / h, 2, 1600)
+  const seat = SEAT_OVERRIDE ?? SEATS[ground ? levelOf(ground) : 5]
+  const camera = new THREE.PerspectiveCamera(seat.fov, w / h, 2, 1600)
   if (ground) {
     const world = new THREE.Group(); scene.add(world)
     const gr = buildGround({ ...ground, fill: ground.fill ?? 0 })
@@ -866,10 +1120,22 @@ export function windowView(renderer: THREE.WebGLRenderer, ground: GroundSpec | n
     // a night look under the lights: the floodlights on, as at a match
     if (look === 'flood') light.setSky({ dayLight: 0, rain: 0, snow: 0, fog: 0, floods: 1, sunLow: 0 })
     gr.setSnow(look === 'snow'); gr.setLook?.(look)
-    camera.position.copy(WINDOW_SEAT.pos); camera.lookAt(WINDOW_SEAT.at)
-    const dist = camera.position.distanceTo(WINDOW_SEAT.at)
+    camera.position.set(...seat.pos); camera.lookAt(new THREE.Vector3(...seat.at))
+    const dist = camera.position.distanceTo(new THREE.Vector3(...seat.at))
     // the far town melts into the haze; at night the dark comes in closer, past the lit pitch
     if (scene.fog instanceof THREE.Fog) { scene.fog.near = dist + (look === 'flood' ? -10 : 10); scene.fog.far = dist + (look === 'flood' ? 150 : 260) }
+    // under the lights: a halo round every floodlight's lamps, so the picture has the glow in the dark sky
+    if (L.night && gr.lamps.length) {
+      const tex = haloTexture(), box3 = new THREE.Box3(), c = new THREE.Vector3(), sz = new THREE.Vector3()
+      for (const lm of gr.lamps) {
+        box3.setFromObject(lm); box3.getCenter(c); box3.getSize(sz)
+        const big = Math.max(sz.x, sz.y, sz.z)
+        for (const [k, op] of [[5, 0.95], [14, 0.32]] as const) {
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: '#ffffff', transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }))
+          sp.position.copy(c); sp.scale.setScalar(Math.max(4, big) * k * 0.5); scene.add(sp)
+        }
+      }
+    }
     scene.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh) { stats.meshes++; const g = m.geometry; const n = (g.index ? g.index.count : g.attributes.position.count) / 3; stats.tris += Math.round(n * ((o as THREE.InstancedMesh).isInstancedMesh ? (o as THREE.InstancedMesh).count : 1)) } })
   }
   const was = { tm: renderer.toneMapping }
@@ -887,8 +1153,9 @@ export function windowView(renderer: THREE.WebGLRenderer, ground: GroundSpec | n
 // THE VIEW: one renderer, a fixed camera, drawn when something changes (the
 // room is still: nothing in it moves, so it is not redrawn sixty times a second)
 
-export function createOfficeView(spec: OfficeSpec, opts: { shot?: OfficeShot; lite?: boolean } = {}): OfficeView {
+export function createOfficeView(spec: OfficeSpec, opts: { shot?: OfficeShot; lite?: boolean; motion?: boolean } = {}): OfficeView {
   const lite = !!opts.lite
+  const motion = opts.motion ?? motionOn()
   const renderer = new THREE.WebGLRenderer({ antialias: !lite, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1 : 2))
   renderer.shadowMap.enabled = true
@@ -898,27 +1165,62 @@ export function createOfficeView(spec: OfficeSpec, opts: { shot?: OfficeShot; li
   renderer.toneMappingExposure = 1.12
 
   const room = buildOffice(spec)
-  const win = windowView(renderer, spec.ground, spec.look, lite ? 640 : 1200, Math.round((lite ? 640 : 1200) * OUT_H / OUT_W))
+  // the window's picture, the opening's own shape, sharp enough for the title's close look
+  const tw = lite ? 640 : 1100
+  const win = windowView(renderer, spec.ground, spec.look, tw, Math.round(tw / OUT_ASPECT))
   const om = room.outside.material as THREE.MeshBasicMaterial
   om.map = win.texture
-  // the view is brighter than the room, as a real window is in the day; at night it is the lit pitch in the dark
-  om.color.setScalar(spec.look === 'flood' ? 0.62 : 1.12)
+  // the view is brighter than the room, as a real window is in the day; at night the lit ground in the dark
+  om.color.setScalar(spec.look === 'flood' ? 0.95 : 1.12)
   om.needsUpdate = true
   // after the ground's own pass the shadow maps must be drawn again for the room
   renderer.shadowMap.needsUpdate = true
 
-  const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 60)
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 80)
   let shot: OfficeShot = opts.shot ?? 'office'
   let size = { w: 1, h: 1 }
+  const deg = THREE.MathUtils.DEG2RAD
+  /** hang the window's picture so the opening, seen from this seat, frames the shot's crop of it */
+  const placeOutside = (c: THREE.Vector3, crop: [number, number, number]) => {
+    const zP = ZB - OUT_D, t = (zP - c.z) / (ZB - c.z)
+    const ax = c.x + (WIN.x0 - c.x) * t, bx = c.x + (WIN.x1 - c.x) * t
+    const ay = c.y + (WIN.y0 - c.y) * t, by = c.y + (WIN.y1 - c.y) * t
+    const [uc, v0, v1] = crop, uw = v1 - v0, u0 = uc - uw / 2
+    const W = (bx - ax) / uw, Hh = (by - ay) / (v1 - v0)
+    room.outside.scale.set(W, Hh, 1)
+    room.outside.position.set(ax - u0 * W + W / 2, ay - v0 * Hh + Hh / 2, zP)
+  }
   const frame = () => {
-    const s = SHOTS[shot]
-    camera.fov = s.fov
-    camera.aspect = size.w / size.h
+    const s = SHOTS[shot], a = size.w / size.h
+    const vref = 2 * Math.atan(Math.tan(s.hfov * deg / 2) / s.ref)
+    camera.clearViewOffset()
+    if (a >= s.ref) { camera.fov = vref / deg; camera.aspect = a }
+    else if (s.anchor === 'centre') { camera.fov = 2 * Math.atan(Math.tan(s.hfov * deg / 2) / a) / deg; camera.aspect = a }
+    else {
+      // taller than composed: keep the composition's top, the extra height is floor below
+      const hRef = size.w / s.ref, fullH = 2 * size.h - hRef
+      camera.fov = 2 * Math.atan(Math.tan(vref / 2) * fullH / hRef) / deg
+      camera.aspect = size.w / fullH
+      camera.setViewOffset(size.w, fullH, 0, fullH - size.h, size.w, size.h)
+    }
     camera.position.set(...s.pos); camera.lookAt(new THREE.Vector3(...s.at))
     camera.updateProjectionMatrix(); camera.updateMatrixWorld()
     room.chair.visible = shot !== 'title'
+    placeOutside(camera.position, s.crop)
+    if (room.motes) room.motes.visible = motion && shot !== 'wall'
   }
-  const render = () => { renderer.render(room.scene, camera) }
+  let drawn = { calls: 0, tris: 0 }
+  const render = () => { renderer.render(room.scene, camera); drawn = { calls: renderer.info.render.calls, tris: renderer.info.render.triangles } }
+  // the dust drifts only with motion on: a slow loop at thirty frames a second, nothing otherwise
+  let raf = 0, last = 0
+  if (motion && room.drift) {
+    const tick = (t: number) => {
+      raf = requestAnimationFrame(tick)
+      if (t - last < 33) return
+      last = t; room.drift!(t); render()
+    }
+    raf = requestAnimationFrame(tick)
+  }
   return {
     canvas: renderer.domElement,
     anchors: room.anchors,
@@ -932,8 +1234,8 @@ export function createOfficeView(spec: OfficeSpec, opts: { shot?: OfficeShot; li
     stats: () => {
       let meshes = 0, tris = 0
       room.scene.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh && o.visible) { meshes++; const g = m.geometry; tris += Math.round((g.index ? g.index.count : g.attributes.position.count) / 3 * ((o as THREE.InstancedMesh).isInstancedMesh ? (o as THREE.InstancedMesh).count : 1)) } })
-      return { meshes, tris, window: win.stats } as { meshes: number; tris: number }
+      return { meshes, tris, calls: drawn.calls, drawnTris: drawn.tris, window: win.stats } as { meshes: number; tris: number }
     },
-    dispose: () => { room.dispose(); win.dispose(); renderer.dispose(); renderer.forceContextLoss() },
+    dispose: () => { cancelAnimationFrame(raf); room.dispose(); win.dispose(); renderer.dispose(); renderer.forceContextLoss() },
   }
 }
