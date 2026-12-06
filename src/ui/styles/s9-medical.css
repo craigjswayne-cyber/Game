@@ -2,8 +2,6 @@
    counts are the big figures; the physio's line sits under them; each man is
    a row in one panel (s9-flat.css joins the cards), his time out the figure
    on the right in its colour role, his buttons as words in the action colour. */
-.med9-top .stats9 { justify-content: space-between; gap: 10px 12px; }
-.med9-top .stats9 > div { flex: 1 1 0; }
 .med9-staff.med-staff {
   background: none; border: 0; border-top: 1px solid var(--glass-line); padding: 10px 0 11px;
   font-size: 0.8125rem;
@@ -24,10 +22,8 @@
 .s9f .physio-row { border-top: 0; }
 .s9f .physio-row + .physio-row { border-top: 1px solid var(--glass-line); }
 .s9f .physio-report .med-pill { font-family: var(--cond); font-size: 0.875rem; }
-/* the way back: a thin bar, the done share of his lay-off in the action
-   colour, the rest the empty track */
-.med9-back { position: relative; height: 4px; margin: 8px 0 2px; border-radius: var(--radius-pill); background: var(--glass-3); overflow: hidden; }
-.med9-back > i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--primary); border-radius: var(--radius-pill); }
+/* the way back: the kit's bare bar, thin, under the complaint */
+.med9-back { margin: 8px 0 2px; }
 .s9f .med-head > svg.disc { flex: none; }
 .med9-jhead { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; }
-.med9-jhead .help-tip { padding: 0; }
+.med9-figs { padding: 4px 0 10px; }

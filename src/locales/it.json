@@ -10844,6 +10844,11 @@
    }
   },
   "medical": {
+   "lead": {
+    "title": "Fuori, in dubbio, a rischio",
+    "body": "Fuori: infortunati o squalificati. In dubbio: giocano con un acciacco, o rientrano senza ritmo. A rischio: segnalati dal fisio per gambe stanche o troppo carico.",
+    "example": "Esempio: chi rientra da uno stiramento al bicipite femorale resta in dubbio finché non ritrova il ritmo."
+   },
    "joker": {
     "title": "Sostituto per infortunio",
     "body": "Quando un giocatore è fuori sei settimane o più, puoi ingaggiare uno svincolato nel suo ruolo. L'ingaggio resta fuori dal monte ingaggi, ma il club lo paga comunque.",
@@ -10851,6 +10856,31 @@
    }
   },
   "training": {
+   "staff": {
+    "title": "Distintivi",
+    "body": "Ogni tecnico ha un distintivo: bronzo, argento o oro, a pallini. Un distintivo migliore fa meglio il lavoro. Valuta lo manda a un esame di un giorno per il successivo, superato circa tre volte su cinque.",
+    "example": "Esempio: un tecnico dei calci d'oro migliora i piazzati più di uno d'argento."
+   },
+   "plans": {
+    "title": "Piani personali",
+    "body": "Un giocatore con un piano segue il suo programma invece della seduta di squadra. Il tecnico specialista e il campo lo rendono più efficace; chi ha 23 anni o meno assorbe di più.",
+    "example": "Esempio: un'ala di 21 anni con un piano velocità e un tecnico d'attacco d'oro."
+   },
+   "dev": {
+    "title": "Focus di crescita",
+    "body": "Un giocatore di 26 anni o meno, sotto il suo potenziale, ha ogni settimana una possibilità in più di guadagnare un punto. Cresce col distintivo del vice; i posti col campo di allenamento.",
+    "example": "Esempio: con un vice d'argento la possibilità è del 18% a settimana."
+   },
+   "load": {
+    "title": "Carico di lavoro",
+    "body": "Le settimane dure insegnano di più e costano gambe e qualche acciacco; quelle leggere proteggono la forma e l'infermeria.",
+    "example": "Esempio: duro in una settimana senza partita, leggero prima di una gara di coppa."
+   },
+   "focus": {
+    "title": "Tema della settimana",
+    "body": "La seduta pende da una parte per la settimana: piccoli progressi in quell'area per tutti. Per reparti, avanti e trequarti lavorano ciascuno sul proprio; chi ha un piano personale segue il suo.",
+    "example": "Esempio: la touche nella settimana prima di una squadra che ruba palloni."
+   },
    "prep": {
     "title": "Preparazione della partita",
     "body": "Il tema della settimana prima di una partita: attacco, difesa, fasi statiche, condizione o recupero. Dà un piccolo vantaggio in quell'area, e la sala analisi lo aumenta.",

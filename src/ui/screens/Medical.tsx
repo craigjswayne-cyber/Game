@@ -3,15 +3,16 @@ import { useEffect, useState } from 'react'
 import { useStore } from '../../store'
 import { fmtMoney, fmtWage, inRedZone, injuryDesc, type Player } from '../../game/model'
 import { SPECIALIST_FEE, cottonWool, specialistConsult } from '../../game/medical'
-import { jokerCandidates, jokerFor, jokerOpen, jokerWage, signMedicalJoker, weeksOut } from '../../game/joker'
+import { jokerCandidates, jokerFor, jokerOpen, jokerWage, signMedicalJoker } from '../../game/joker'
 import { shownCa } from '../../game/scout'
 import { HEAD_INJURIES, canPlayThrough, flareChance, playThrough, restKnock, weeksLeft } from '../../game/knock'
 import { canPhysioFavour } from '../../game/rewarded'
 import { rewardedAvailable } from '../../game/monetise'
 import '../styles/s9-medical.css'
-import { HelpTip, PosBadge, SectionTitle, RewardedButton, spotNote, Stars } from '../components'
+import { PosBadge, SectionTitle, RewardedButton, spotNote, Stars } from '../components'
 import FullFitness from '../FullFitness'
 import { Disc } from '../Disc'
+import { Bar, Figure, FigureRow, Help } from '../kit/index'
 import { t } from '../../game/i18n'
 import { rowNav } from '../rowNav'
 import { Veil } from '../Veil'
@@ -95,7 +96,7 @@ export default function Medical() {
                 </div>
                 {info != null && <div className="med-info">{info}</div>}
                 {/* his way back: the share of the lay-off already done */}
-                {back != null && <div className="med9-back" role="img" aria-label={pill?.text}><i style={{ width: `${Math.round(back * 100)}%` }} /></div>}
+                {back != null && <Bar className="med9-back" value={back * 100} tone="action" title={pill?.text} />}
                 {extra && <div className="med-extra">{extra}</div>}
                 {acts.length > 0
                   ? <div className="med-acts">{acts}</div>
@@ -124,11 +125,11 @@ export default function Medical() {
       <div className="p9 med9-top">
         {/* three figures (MENUS-DIRECTION 6): out today, doubtful for the
             weekend, at risk on the physio's read */}
-        <div className="stats9">
-          <div><span className="lab9">{t('medical.n9Out')}</span><b className={`big9${outN ? ' bad' : ''}`}>{outN}</b></div>
-          <div><span className="lab9">{t('medical.n9Doubtful')}</span><b className={`big9${doubtN ? ' gold' : ''}`}>{doubtN}</b></div>
-          <div><span className="lab9">{t('medical.n9AtRisk')}</span><b className={`big9${riskN ? ' gold' : ''}`}>{riskN}</b></div>
-        </div>
+        <FigureRow className="med9-figs">
+          <Figure value={outN} label={t('medical.n9Out')} tone={outN ? 'danger' : undefined} size="lg" still help="medical.lead" />
+          <Figure value={doubtN} label={t('medical.n9Doubtful')} tone={doubtN ? 'gold' : undefined} size="lg" still />
+          <Figure value={riskN} label={t('medical.n9AtRisk')} tone={riskN ? 'gold' : undefined} size="lg" still />
+        </FigureRow>
         <div className={'med-staff med9-staff' + (game.staff.physio === 0 ? ' wrap' : '')}>
           <b>{game.staffPeople?.physio
             ? t('medical.physioNamed', { name: game.staffPeople.physio.name })
@@ -298,7 +299,7 @@ export default function Medical() {
           {/* the joker's rule is a "?" beside the title (MENUS-DIRECTION 4) */}
           <div className="med9-jhead">
             <h3 style={{ fontSize: '1rem', margin: '2px 0 6px' }}>{t('medical.jokerTitle', { hurt: jokerHurt.name })}</h3>
-            <HelpTip text={t('medical.jokerExplain', { n: weeksOut(game, jokerHurt), hurt: jokerHurt.name })} />
+            <Help id="medical.joker" />
           </div>
           {(() => {
             const pool = jokerCandidates(game, jokerHurt)

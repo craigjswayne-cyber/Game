@@ -10789,6 +10789,11 @@
    }
   },
   "medical": {
+   "lead": {
+    "title": "Out, doubtful, at risk",
+    "body": "Out: injured or banned. Doubtful: playing on a knock, or back from injury and short of sharpness. At risk: named on the physio's report for tired legs or a heavy season.",
+    "example": "Example: a man back from a hamstring strain is doubtful until he is sharp again."
+   },
    "joker": {
     "title": "Injury cover",
     "body": "When a player is out for six weeks or more, you may sign one free agent in that position. The wage sits outside the wage budget, though the club still pays it.",
@@ -10796,6 +10801,31 @@
    }
   },
   "training": {
+   "staff": {
+    "title": "Badges",
+    "body": "Each coach holds a badge: bronze, silver or gold, shown as pips. A better badge does the job better. Assess sends him on a day's exam for the next badge, passed about three times in five.",
+    "example": "Example: a gold kicking coach lifts goal kicking more than a silver one."
+   },
+   "plans": {
+    "title": "Personal plans",
+    "body": "A planned player works his own programme instead of the squad session. The matching specialist coach and the paddock make it bite more often; 23 and under take in the most.",
+    "example": "Example: a 21-year-old wing on a speed plan with a gold attack coach."
+   },
+   "dev": {
+    "title": "Development focus",
+    "body": "A player 26 or under and below his potential gets an extra chance of a rating point each week. The chance grows with your assistant's badge; places grow with the training paddock.",
+    "example": "Example: with a silver assistant the chance is 18% a week."
+   },
+   "load": {
+    "title": "Training load",
+    "body": "Harder weeks teach more and cost legs and the odd knock; lighter weeks protect fitness and the injury list.",
+    "example": "Example: Hard in a week with no match, Light before a cup tie."
+   },
+   "focus": {
+    "title": "Weekly focus",
+    "body": "The squad's session leans one way for the week: small gains in that area for everyone. Split by unit and forwards and backs each work their own focus; a man on a personal plan follows his plan.",
+    "example": "Example: Lineout for the week before a side that steals ball."
+   },
    "prep": {
     "title": "Match preparation",
     "body": "The week's focus before a match: attack, defence, set piece, fitness or recovery. It gives a small edge in that area, and the briefing suite makes the edge bigger.",

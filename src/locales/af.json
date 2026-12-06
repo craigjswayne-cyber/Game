@@ -10833,6 +10833,11 @@
    }
   },
   "medical": {
+   "lead": {
+    "title": "Uit, twyfelagtig, in gevaar",
+    "body": "Uit: beseer of geskors. Twyfelagtig: speel met 'n hou, of terug van 'n besering sonder skerpte. In gevaar: deur die fisio genoem vir moeë bene of 'n swaar seisoen.",
+    "example": "Voorbeeld: 'n speler terug van 'n dyspierbesering is twyfelagtig tot hy weer skerp is."
+   },
    "joker": {
     "title": "Beseringsdekking",
     "body": "Wanneer 'n speler ses weke of langer uit is, mag jy een vrye agent in daardie posisie teken. Die loon val buite die loonbegroting, al betaal die klub dit steeds.",
@@ -10840,6 +10845,31 @@
    }
   },
   "training": {
+   "staff": {
+    "title": "Kentekens",
+    "body": "Elke afrigter het 'n kenteken: brons, silwer of goud, as kolletjies gewys. 'n Beter kenteken doen die werk beter. Assesseer stuur hom vir 'n dag se eksamen vir die volgende een, omtrent drie keer uit vyf geslaag.",
+    "example": "Voorbeeld: 'n goue skopafrigter verbeter doelskop meer as 'n silwer een."
+   },
+   "plans": {
+    "title": "Persoonlike planne",
+    "body": "'n Speler op 'n plan volg sy eie program in plaas van die groepsessie. Die regte spesialisafrigter en die oefenveld laat dit meer gereeld werk; 23 en jonger trek die meeste daaruit.",
+    "example": "Voorbeeld: 'n vleuel van 21 op 'n spoedplan met 'n goue aanvalsafrigter."
+   },
+   "dev": {
+    "title": "Ontwikkelingsfokus",
+    "body": "'n Speler van 26 of jonger, onder sy potensiaal, kry elke week 'n ekstra kans op 'n puntjie. Die kans groei met jou assistent se kenteken; die plekke met die oefenveld.",
+    "example": "Voorbeeld: met 'n silwer assistent is die kans 18% per week."
+   },
+   "load": {
+    "title": "Oefenlading",
+    "body": "Harder weke leer meer en kos bene en die enkele hou; ligter weke beskerm fiksheid en die beseringslys.",
+    "example": "Voorbeeld: hard in 'n week sonder 'n wedstryd, lig voor 'n bekerwedstryd."
+   },
+   "focus": {
+    "title": "Weeklikse fokus",
+    "body": "Die oefensessie leun vir die week een kant toe: klein winste daar vir almal. Per eenheid werk voorspelers en agterspelers elk aan hul eie fokus; 'n speler op 'n persoonlike plan volg sy plan.",
+    "example": "Voorbeeld: lynstane die week voor 'n span wat bal steel."
+   },
    "prep": {
     "title": "Wedstrydvoorbereiding",
     "body": "Die week se fokus voor 'n wedstryd: aanval, verdediging, vaste fases, fiksheid of herstel. Dit gee 'n klein voordeel in daardie area, en die ontledingskamer maak dit groter.",
