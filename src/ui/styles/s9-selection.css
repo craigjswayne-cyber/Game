@@ -7,7 +7,7 @@
   --chalk: rgba(255, 255, 255, .5);
   position: relative;
   margin: 4px 12px 0;
-  aspect-ratio: 25 / 32;
+  aspect-ratio: 25 / 33;
   border-radius: var(--radius);
   overflow: hidden;
   background: #2b5128;
@@ -23,16 +23,18 @@
 .xvp-grass .g-dash { stroke-dasharray: 5 6; }
 .xvp-grass .g-bar { stroke: rgba(255, 255, 255, .85); stroke-width: 2.5; }
 .xvp-grass .g-post { fill: #f4f1ea; }
-/* the far end a shade darker: the field runs away from the seat */
+/* the far end in a little less light: the field runs away from the seat
+   and the stand's shadow lies across halfway. Light on the grass, kept
+   faint; it is not a panel and nothing sits behind it. */
 .xv-pitch::after {
   content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, .22), rgba(0, 0, 0, 0) 45%);
+  background: linear-gradient(to bottom, rgba(0, 0, 0, .14), rgba(0, 0, 0, 0) 38%);
 }
 
 /* one man: the disc's centre stands on his spot */
 .xvp-man {
   position: absolute; z-index: 1;
-  width: 82px; max-width: 24%;
+  width: 76px; max-width: 22%;
   transform: translate(-50%, -18px);
   display: flex; flex-direction: column; align-items: center; gap: 2px;
   background: none; border: 0; padding: 2px 0 4px; border-radius: var(--radius-sm);
