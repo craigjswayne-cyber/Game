@@ -19,7 +19,7 @@ import { InboxList } from './Inbox'
 import { formGuide, grudgeBetween, grudgeReason, fxDate, type Fixture, type GameState } from '../../game/model'
 import { natRankOrder } from '../../game/natrank'
 import { ord, t, compLabel } from '../../game/i18n'
-import { AdSlot } from '../AdSlot'
+import { AdPlaceMark } from '../FloorAd'
 import { tillOpen } from '../../game/monetise'
 import { NAT_SQUAD_FLOOR, deskNat, natWindow, weeksToSquad } from '../../game/country'
 import { canAnnounce } from '../../game/natwin'
@@ -681,7 +681,7 @@ export default function Home() {
       <a className="btn ghost block home-community" href={COMMUNITY_URL} target="_blank" rel="noopener noreferrer">
         <Glyph name="gossip" /> {t('menu.community')}
       </a>
-      <AdSlot place="home-foot" />
+      <AdPlaceMark place="home-foot" />
       <div className="spacer" />
     </>
   )

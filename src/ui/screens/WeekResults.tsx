@@ -5,7 +5,7 @@ import { leaguePos, parseResultsParam, sortTable } from '../../game/schedule'
 import { teamShort } from '../../game/matchEngine'
 import { CrestT, SectionTitle } from '../components'
 import { ord, t, compLabel } from '../../game/i18n'
-import { AdSlot } from '../AdSlot'
+import { AdPlaceMark } from '../FloorAd'
 import { rowNavTr } from '../rowNav'
 
 /** The full-time round-up: everyone else's scores and the table as it
@@ -116,7 +116,7 @@ export default function WeekResults({ param }: { param: string }) {
       <button className="btn gold block" style={{ margin: '12px 14px' }} onClick={back}>{t('week.wrBack')}</button>
       {/* below the button that leaves, so it can never sit between a tap and
           what the tap was for - and nothing at all in this build */}
-      <AdSlot place="results-foot" />
+      <AdPlaceMark place="results-foot" />
       <div className="spacer" />
     </>
   )

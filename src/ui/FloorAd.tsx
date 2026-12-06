@@ -1,45 +1,52 @@
 import { useEffect, useState, type RefObject } from 'react'
 import { AdSlot } from './AdSlot'
+import type { AdPlace } from '../game/monetise'
 
 /**
- * ---- A BANNER ON EVERY PAGE OF THE CAREER (owner, 22 Nov 2026, 1.9.17) ----
+ * ---- ONE ADVERT SLOT, UNDER THE NAV, ON EVERY PAGE (2.0 stage 4) ----
  *
- * "Can you add the ad slot to all pages outside of games and setup for non
- * pro players?" Until now a page carried a banner only if somebody had put an
- * AdSlot on it, fifteen pages out of forty.
+ * Craig, 5 Dec 2026: "One bottom slot under the nav on every screen". The
+ * eighteen named slots each page used to carry fold into this one, which the
+ * shell mounts once, after the bottom nav. It never moves.
  *
- * The shell mounts this once, under whatever page is showing. It stands down
- * when the page already has a slot of its own (those keep their own advert
- * unit), so there is never a second banner under the first, and when the page
- * says no: the press room marks itself `data-no-ad` while a journalist is
- * waiting on an answer (the owner's rule since 1.8.3), and the shop that
- * sells the adverts' removal does not carry one.
+ * THE PLACE NAMES STAY, because each is its own unit id in the shells and its
+ * own line in the reports. A page says which place it is with a marker
+ * (AdPlace, below) where its slot used to stand, and the one slot reads it: the
+ * Home page still reports as 'home-foot', a Fixtures tab as its own place, and
+ * a page that names none as 'page-foot'.
  *
- * WHERE IT SITS IS NOT DECIDED HERE. The packaged shell pins the banner to
- * the bottom of the screen under the menu bar, the same on every page; the
- * slot only tells it that this page carries one. A match and the menus before
- * a career are not drawn by the shell at all, so they never reach this.
- * A Pro manager sees none: AdSlot asks adsAllowed before anything mounts.
+ * IT STANDS DOWN where it always has: the press room marks itself `data-no-ad`
+ * while a journalist is waiting on an answer (the owner's rule since 1.8.3),
+ * and the shop that sells the adverts' removal does not carry one. A Pro
+ * manager sees none: AdSlot asks adsAllowed before anything mounts.
+ *
+ * WATCHED, NOT READ ONCE. A page arrives late (the screens are lazy), and a
+ * page changes under the same shell (a tab, an answered question). Neither
+ * re-renders the shell, so the page is watched for its marker.
  */
 const NEVER = new Set(['supporter'])
 
 export function FloorAd({ screen, main }: { screen: string; main: RefObject<HTMLElement | null> }) {
-  // assume the page has its own until it is seen not to: a banner that mounts
-  // and comes straight down again is a wasted request
-  const [own, setOwn] = useState(true)
-  // WATCHED, NOT READ ONCE. A page arrives late (the screens are lazy), and a
-  // page changes under the same shell: the Roles tab on Tactics has a slot and
-  // its other tabs do not, the press room's question is answered. Neither
-  // re-renders the shell, so the page is watched for the slot coming and going.
+  const [state, setState] = useState<{ place: AdPlace; off: boolean }>({ place: 'page-foot', off: true })
   useEffect(() => {
     const el = main.current
     if (!el) return
-    const read = () => setOwn(!!el.querySelector('.ad-slot:not([data-floor]), [data-no-ad]'))
+    const read = () => {
+      const off = !!el.querySelector('[data-no-ad]')
+      const mark = el.querySelector<HTMLElement>('[data-ad-place]')?.dataset.adPlace as AdPlace | undefined
+      setState(s => (s.off === off && s.place === (mark ?? 'page-foot')) ? s : { place: mark ?? 'page-foot', off })
+    }
     read()
     const mo = new MutationObserver(read)
     mo.observe(el, { childList: true, subtree: true })
     return () => mo.disconnect()
   }, [main, screen])
-  if (own || NEVER.has(screen)) return null
-  return <AdSlot place="page-foot" floor />
+  if (state.off || NEVER.has(screen)) return null
+  return <AdSlot key={state.place} place={state.place} floor />
+}
+
+/** Where a page's own slot used to stand: names the place the one slot under
+ *  the nav reports as while this page shows. Draws nothing. */
+export function AdPlaceMark({ place }: { place: AdPlace }) {
+  return <span data-ad-place={place} hidden />
 }

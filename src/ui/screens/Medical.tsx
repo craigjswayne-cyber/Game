@@ -1,4 +1,4 @@
-import { AdSlot } from '../AdSlot'
+import { AdPlaceMark } from '../FloorAd'
 import { useEffect, useState } from 'react'
 import { useStore } from '../../store'
 import { fmtMoney, fmtWage, inRedZone, injuryDesc, type Player } from '../../game/model'
@@ -266,7 +266,7 @@ export default function Medical() {
         info: <span className="gold" style={{ textTransform: 'uppercase' }}>{t(p.onLoan ? 'medical.onLoan' : 'medical.intlDuty')}</span>,
       }))}
       {/* the floor of the Medical Centre (owner, 1.9.17) */}
-      <AdSlot place="medical-foot" />
+      <AdPlaceMark place="medical-foot" />
       <div className="spacer" />
       {jokerHurt && (
         <Veil onClose={() => setJokerHurt(null)}>

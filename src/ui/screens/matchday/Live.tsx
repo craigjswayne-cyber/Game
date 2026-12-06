@@ -975,19 +975,20 @@ export function Live() {
         )}
       </div>
       )}
-      {/* THE MATCH BANNER: ONLY WHILE A HIGHLIGHT IS PLAYING (owner, 1.8.7,
-          from the iOS simulator). It used to be up for all of open play and
-          sat over the live stats - "It shouldnt be over stats or lineups" -
-          while under the pitch animation "it works really well". There is no
-          bottom nav here to make room for it, so it goes up only when the
-          highlight is the stage and comes down the moment the stats return.
+      {/* THE MATCH BANNER, AT THE FOOT OF THE MATCH (2.0 stage 4; Craig, 5 Dec
+          2026: one bottom slot on every screen including the live match, and
+          the advert never moves). It used to go up only while a highlight was
+          the stage (owner, 1.8.7: "It shouldnt be over stats or lineups"),
+          because the native banner sat over the stats. The column has kept its
+          own room clear of the banner since 1.8.9 (.live-wrap, --ad-inset), so
+          the banner now covers nothing and stays put through open play, the
+          stats and full time.
 
-          Still never at half time, the hour break, a penalty decision or full
-          time, nor while the squad sheet, the drawer, the settings or an
-          injury prompt is open: each of those is the game asking the manager
-          for something. Never on a tablet, where the stats sit beside the
-          feed under the pitch. A supporter never sees it at all. */}
-      {clip && !panelActive && !tablet && !done && !atHalfTime && !atBreak && !atDecision
+          It still comes down while the game is asking the manager for
+          something: half time, the hour break, a penalty decision, and the
+          squad sheet, the drawer, the settings or an injury prompt. A
+          supporter never sees it at all. */}
+      {!atHalfTime && !atBreak && !atDecision
         && !sheet && !drawer && !settings && !injury && <AdSlot place="match-foot" />}
     </div>
   )

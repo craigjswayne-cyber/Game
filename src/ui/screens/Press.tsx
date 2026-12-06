@@ -1,4 +1,4 @@
-import { AdSlot } from '../AdSlot'
+import { AdPlaceMark } from '../FloorAd'
 import { useState } from 'react'
 import { useStore } from '../../store'
 import { RewardedButton, spotNote as spotNoteFor, SectionTitle } from '../components'
@@ -124,7 +124,7 @@ export default function Press() {
         </>
       )}
       {/* a banner only while nobody is waiting on an answer (owner, 1.8.3) */}
-      {open.length === 0 ? <AdSlot place="press-foot" /> : <span data-no-ad hidden />}
+      {open.length === 0 ? <AdPlaceMark place="press-foot" /> : <span data-no-ad hidden />}
       <div className="spacer" />
     </>
   )

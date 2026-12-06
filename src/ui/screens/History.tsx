@@ -1,4 +1,4 @@
-import { AdSlot } from '../AdSlot'
+import { AdPlaceMark } from '../FloorAd'
 import { useStore } from '../../store'
 import { teamShort } from '../../game/matchEngine'
 import { seasonLabel } from '../../game/model'
@@ -42,7 +42,7 @@ export default function History() {
           ))}
         </tbody>
       </table></div>}
-      <AdSlot place="history-foot" />
+      <AdPlaceMark place="history-foot" />
       <div className="spacer" />
     </>
   )

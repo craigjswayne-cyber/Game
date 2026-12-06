@@ -15,7 +15,7 @@ import { analystClaim, analystRead, prepLabel, unitLabel } from '../../game/anal
 import { CrestT, SectionTitle } from '../components'
 import { ord, posName, t, compLabel } from '../../game/i18n'
 import { Glyph, newsGlyph } from '../glyphs'
-import { AdSlot } from '../AdSlot'
+import { AdPlaceMark } from '../FloorAd'
 import { acc } from '../accent'
 
 
@@ -98,7 +98,7 @@ export default function DayRoom() {
       {/* the floor under the week carries a banner (owner, 1.8.7, with a
           screenshot of the empty space under Continue). Below the button that
           walks on, so it never sits between a tap and what the tap was for. */}
-      <AdSlot place="week-foot" />
+      <AdPlaceMark place="week-foot" />
       <div className="spacer" />
     </>
   )

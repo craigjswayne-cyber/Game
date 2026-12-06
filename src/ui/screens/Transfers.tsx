@@ -1,4 +1,4 @@
-import { AdSlot } from '../AdSlot'
+import { AdPlaceMark } from '../FloorAd'
 import { hasSupporter } from '../../game/monetise'
 import { useDeferredValue, useMemo, useState, type ReactNode } from 'react'
 import { useVisitState } from '../visitState'
@@ -624,7 +624,7 @@ export default function Transfers() {
         </div>
       )}
       </>}
-      <AdSlot place="transfers-foot" />
+      <AdPlaceMark place="transfers-foot" />
       <div className="spacer" />
     </>
   )
