@@ -125,14 +125,17 @@ export function DiscScope({ colors, children }: { colors?: [string, string]; chi
   return <DiscSides.Provider value={{ us, them }}>{children}</DiscSides.Provider>
 }
 
-/** one man in a diagram: centre (x, y), radius r in the diagram's units */
-export function DiscDot({ x, y, r, side }: { x: number; y: number; r: number; side: 'us' | 'them' }) {
+/** one man in a diagram: centre (x, y), radius r in the diagram's units,
+ *  and (2.0 playbook) his shirt number on the face where the board has room */
+export function DiscDot({ x, y, r, side, num }: { x: number; y: number; r: number; side: 'us' | 'them'; num?: string }) {
   const k = useContext(DiscSides)[side]
   return (
     <g className="disc-dot" data-disc={side}>
       <circle cx={x} cy={y + r * 0.16} r={r} fill={shade(k.fill)} />
       <circle cx={x} cy={y} r={r} fill={k.ring} />
-      <circle cx={x} cy={y} r={r * 0.72} fill={k.fill} />
+      <circle cx={x} cy={y} r={r * (num ? 0.84 : 0.72)} fill={k.fill} />
+      {num && <text x={x} y={y} dy="0.36em" textAnchor="middle" fill={k.ink} className="disc-num"
+        fontSize={r * (num.length > 1 ? 0.95 : 1.15)} aria-hidden="true">{num}</text>}
     </g>
   )
 }
