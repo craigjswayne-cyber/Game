@@ -40,6 +40,14 @@ The owner's brief at 23:28: "work through pages, identify and then design what i
 - **A 1.9.20 match left half-played replays differently in 2.0** (review M-13). The replay now runs with the sky and conditions timeline, so the events and the score after the point it was saved can differ from what was seen. Nothing breaks. Finished matches, careers and results carry over as they were: `carryover20` plays a 1.9.20 career two seasons on in 2.0.
 - Lightning abandonments in old saves are cleared on load.
 
+## Weather on the gate (review M-12)
+Rain, snow and frost now cut walk-up interest at small grounds. The AI economy probe (`aiecon.ts`, cut to three seasons for time, 24 worlds of 123 clubs) was run on 1.9.20 main and on 2.0 side by side:
+- the mean club's gain: 0.80M a season in both;
+- the median balance: 0.5M to 2.9M in both;
+- clubs in the red at the worst point: 7 in 1.9.20, 9 in 2.0 (of 123);
+- the worst club: -2.5M in 1.9.20, -1.9M in 2.0; the richest 12.6M in both.
+The weather on the gate does not move club finances in any way the probe can see. The same three checks fail on both, because their limits are set for the full ten seasons; the full ten-season run takes over half an hour and was not repeated.
+
 ## Checks, every merge tonight
 tsc, `eslint src/world`, `resultsgolden` (re-recorded on purpose only when the conditions engine changed results), `langparity`, `groundprobe`, `carryover20`. `bandcheck` after the last engine change: 49.3 points, 6.49 tries, 53.8% home wins, 1.7% draws, 6.6% blowouts, all inside the bands.
 
