@@ -1,7 +1,8 @@
 // Probe: stage 8 of 2.0, interaction and feel, in a real browser.
 //
-//   1. The team sheet's one pitch (Selection.tsx, the stage 9 pitch of discs,
-//      with the drag from PickBoard.tsx), the default view: a disc dragged onto another
+//   1. The team sheet's one board (Selection.tsx, the stage 9 pitch of discs,
+//      with the drag from PickBoard.tsx), behind the Board switch; the list is
+//      the default (owner, 6 Dec: "Team sheet: I prefer 1.9.20"). A disc dragged onto another
 //      swaps the two men, a bench disc dragged onto a position brings him on
 //      and sends the starter to the bench, even when the two are a screen
 //      apart (the page scrolls under the carried disc); a drop on the grass
@@ -26,13 +27,13 @@ mkdirSync(SHOTS, { recursive: true })
 const server = await startPreview(0, 3000)
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM ?? '/opt/pw-browsers/chromium' })
 
-async function open(width, { list = false, motion = true } = {}) {
+async function open(width, { board = true, motion = true } = {}) {
   const page = await browser.newPage({ viewport: { width, height: 832 } })
   page.setDefaultTimeout(8000)
   await page.addInitScript(b => {
     localStorage.setItem('rm-night', '1'); localStorage.setItem('rm-lang', 'en')
-    if (b) localStorage.setItem('rm-sheet-view', 'list')
-  }, list)
+    if (b) localStorage.setItem('rm-sheet-view', 'board')
+  }, board)
   // the motion layer is off for an automated browser unless asked for (main.tsx)
   await page.goto(`${server.origin}/${motion ? '?motion=1' : ''}`)
   await page.waitForSelector('text=RUGBY', { timeout: 20000 })
@@ -141,6 +142,21 @@ const glide = async (page, a, b, steps = 10) => {
   await page.locator('[data-sheet-view]').click()
   await page.waitForSelector('[data-xv-pitch]')
   ok(true, 'and the switch brings the pitch back')
+  await page.close()
+}
+
+// ---- 1b. the list is the default ----
+{
+  const page = await open(384, { board: false })
+  await page.evaluate(() => window.rugbyStore.getState().go('squad'))
+  await page.waitForSelector('.xv-split')
+  ok(await page.locator('[data-xv-pitch], [data-xv-bench]').count() === 0, 'with nothing chosen the sheet opens on the list, as in 1.9.20')
+  ok(await page.locator('[data-sheet-view][aria-pressed="false"]').count() === 1, 'and the Board switch is not pressed')
+  const s0 = await sheet(page)
+  await page.locator('.xv-split .dtable tbody tr').nth(10).click()
+  await page.locator('.xv-split .dtable tbody tr').nth(13).click()
+  const s1 = await sheet(page)
+  ok(s1.l[10] === s0.l[13] && s1.l[13] === s0.l[10], 'two taps on the list swap the 11 and the 14')
   await page.close()
 }
 

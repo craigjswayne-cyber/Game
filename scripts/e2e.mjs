@@ -191,10 +191,8 @@ try {
   // Squad
   await page.click('.bottom-nav button[title="Hub"]')
   await page.click('.submenu-item >> text="Team"')
-  // Team opens on the sheet, its XV and bench on the pitch of discs (2.0)
-  await page.waitForSelector('[data-xv-pitch]')
-  await page.click('.tab-bar >> text=General info')
   await page.waitForSelector('.dtable')
+  await page.click('.tab-bar >> text=General info')
   await page.waitForTimeout(300)
   await shot('04-squad')
 

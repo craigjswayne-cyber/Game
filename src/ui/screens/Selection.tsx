@@ -70,18 +70,19 @@ export default function SelectionPane() {
     if (v) setTimeout(() => document.querySelector('[data-rest-squad]')?.scrollIntoView({ block: 'nearest' }), 0)
   }
   /**
-   * PITCH OR LIST (2.0, stages 8 and 9 together). The pitch is the default:
-   * the XV and the bench as discs, to tap or to drag (the drag is
-   * PickBoard.tsx). The list is the sheet as it has always been, and stays
-   * the accessible path. Both move men through the same two functions below.
-   * Kept on the device, like the rest list.
+   * LIST OR BOARD (2.0, stages 8 and 9 together). The list is the default,
+   * the 1.9.20 sheet (owner, 6 Dec: "Team sheet: I prefer 1.9.20"). The board
+   * is the XV and the bench as discs, to tap or to drag (the drag is
+   * PickBoard.tsx), behind the Board switch until it is redesigned. Both
+   * move men through the same two functions below. Kept on the device, like
+   * the rest list.
    */
   const [view, setView] = useState<'list' | 'pitch'>(() => {
-    try { return localStorage.getItem('rm-sheet-view') === 'list' ? 'list' : 'pitch' } catch { return 'pitch' }
+    try { return localStorage.getItem('rm-sheet-view') === 'board' ? 'pitch' : 'list' } catch { return 'list' }
   })
   const pickView = (v: 'list' | 'pitch') => {
     setView(v)
-    try { localStorage.setItem('rm-sheet-view', v) } catch { /* private mode: the choice lasts the visit */ }
+    try { localStorage.setItem('rm-sheet-view', v === 'pitch' ? 'board' : 'list') } catch { /* private mode: the choice lasts the visit */ }
   }
   /** the leadership job being filled: the armbands or a portfolio */
   const [roleSheet, setRoleSheet] = useState<'captain' | 'vice' | typeof PORTFOLIOS[number]['id'] | null>(null)
@@ -418,10 +419,10 @@ export default function SelectionPane() {
              his shirts by hand and the corrections are yours; hire a better
              assistant and his drafts sharpen. */
           <>
-          {/* one switch, pressed for the list: a pair of buttons pushed Best XV
+          {/* one switch, pressed for the board: a pair of buttons pushed Best XV
               onto a second line on a 384px phone */}
-          <button type="button" className="btn ghost tiny pick-view" data-sheet-view aria-pressed={view === 'list'}
-            onClick={() => pickView(view === 'list' ? 'pitch' : 'list')}>{t('selection.viewList')}</button>
+          <button type="button" className="btn ghost tiny pick-view" data-sheet-view aria-pressed={view === 'pitch'}
+            onClick={() => pickView(view === 'pitch' ? 'list' : 'pitch')}>{t('selection.viewBoard')}</button>
           <button className="btn gold tiny" onClick={() => {
             // and his draft follows the season plan (seasonplan.ts): with no
             // plan it is exactly the old assistant's pick
