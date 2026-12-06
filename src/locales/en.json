@@ -3774,6 +3774,8 @@
   "infAvgGate": " · {avg} average gate ({pct}% full)",
   "infBuilders": "Builders on site: opens in about {n} weeks",
   "infBuildersOne": "Builders on site: opens in about {n} week",
+  "infDoorShut": "The board turned down your last building request. It will hear another in about {n} weeks.",
+  "infDoorShutOne": "The board turned down your last building request. It will hear another in about {n} week.",
   "infCatchment": "Catchment: about {n} for a good game{rest}",
   "infColClub": "Club",
   "infColEstate": "Estate",

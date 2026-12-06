@@ -3816,6 +3816,8 @@
   "infAvgGate": " · {avg} spettatori di media ({pct}% pieno)",
   "infBuilders": "Cantiere aperto: pronto tra circa {n} settimane",
   "infBuildersOne": "Cantiere aperto: pronto tra circa {n} settimana",
+  "infDoorShut": "Il consiglio ha respinto la tua ultima richiesta di lavori. Ne ascolterà un'altra tra circa {n} settimane.",
+  "infDoorShutOne": "Il consiglio ha respinto la tua ultima richiesta di lavori. Ne ascolterà un'altra tra circa {n} settimana.",
   "infCatchment": "Bacino d'utenza: circa {n} per una partita che conta{rest}",
   "infColClub": "Club",
   "infColEstate": "Impianti",

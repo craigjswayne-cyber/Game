@@ -3779,6 +3779,8 @@
   "infAvgGate": " · gemiddelde hek {avg} ({pct}% vol)",
   "infBuilders": "Bouers op die terrein: open oor sowat {n} weke",
   "infBuildersOne": "Bouers op die terrein: open oor sowat {n} week",
+  "infDoorShut": "Die Raad het jou laaste bouversoek afgekeur. Hy sal oor sowat {n} weke na 'n volgende een luister.",
+  "infDoorShutOne": "Die Raad het jou laaste bouversoek afgekeur. Hy sal oor sowat {n} week na 'n volgende een luister.",
   "infCatchment": "Opvanggebied: sowat {n} vir 'n goeie wedstryd{rest}",
   "infColClub": "Klub",
   "infColEstate": "Terrein",

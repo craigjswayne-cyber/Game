@@ -3866,6 +3866,8 @@
     "infAvgGate": " · {avg} de moyenne ({pct} % de remplissage)",
     "infBuilders": "Chantier en cours : ouverture dans environ {n} semaines",
     "infBuildersOne": "Chantier en cours : ouverture dans environ {n} semaine",
+    "infDoorShut": "Le conseil a refusé votre dernière demande de travaux. Il en écoutera une autre dans environ {n} semaines.",
+    "infDoorShutOne": "Le conseil a refusé votre dernière demande de travaux. Il en écoutera une autre dans environ {n} semaine.",
     "infCatchment": "Bassin : environ {n} pour une belle affiche{rest}",
     "infColClub": "Club",
     "infColEstate": "Installations",
