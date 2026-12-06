@@ -105,20 +105,20 @@ try {
     const s = await page.evaluate(() => {
       const body = document.body.textContent ?? ''
       return {
-        ft: !!document.querySelector('.ft-stamp') || body.includes('Continue to Results'),
+        ft: !!document.querySelector('.ft-stamp') || body.includes('Continue to results'),
         call: body.includes('your call from the touchline'),
-        interval: /Start Second Half|Play the Final Quarter/.test(body),
+        interval: /Start second half|Play the final quarter/.test(body),
       }
     })
     if (s.ft) break
     if (s.call) await page.click('text=Take the Points').catch(() => {})
     else if (s.interval) {
-      await tapPast(page, 'text="Start Second Half"')
-        .catch(() => tapPast(page, 'text="Play the Final Quarter"').catch(() => {}))
+      await tapPast(page, 'text="Start second half"')
+        .catch(() => tapPast(page, 'text="Play the final quarter"').catch(() => {}))
     } else await page.click('.speed-controls [data-ctl=skip]').catch(() => {})
     await page.waitForTimeout(250)
   }
-  const ft = await page.evaluate(() => !!document.querySelector('.ft-stamp') || (document.body.textContent ?? '').includes('Continue to Results'))
+  const ft = await page.evaluate(() => !!document.querySelector('.ft-stamp') || (document.body.textContent ?? '').includes('Continue to results'))
   ok(ft, 'the match reached full time')
   const ftLine = await page.evaluate(() => (document.querySelector('[data-former-ft]')?.textContent ?? '').trim())
   if (ftLine) say(`  full time: ${ftLine}`)

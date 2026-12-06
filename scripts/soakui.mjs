@@ -469,8 +469,8 @@ try {
     }
 
     // ---- the screens that gate the week
-    if (has('Continue to Results')) {
-      await page.click('text=Continue to Results').catch(() => {})
+    if (has('Continue to results')) {
+      await page.click('text=Continue to results').catch(() => {})
       await page.waitForTimeout(300); continue
     }
     if (has('Back to the Dressing Room')) {
@@ -566,7 +566,7 @@ try {
     // button either, because the ticker is running. That is not a dead end, so
     // let it run - but on its own patience counter, because the week cannot
     // move while a match is on and the ordinary stuck detector would cry wolf.
-    if (v.live && !has('Continue to Results') && !has('Team Talk')) {
+    if (v.live && !has('Continue to results') && !has('Team Talk')) {
       livePatience++
       if (livePatience > 250) {
         flaw('FROZEN', `a live match sat for ${livePatience} looks without reaching an interval or full time`,

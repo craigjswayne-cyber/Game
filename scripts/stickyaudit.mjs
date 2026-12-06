@@ -207,13 +207,13 @@ try {
     await page.click('text="Take the Field"')
   } catch { /* a clean team sheet skips the ready-check */ }
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
-  for (const next of ['Start Second Half', 'Play the Final Quarter']) {
+  for (const next of ['Start second half', 'Play the final quarter']) {
     await skipTo(page, next.slice(2))
     await tapPast(page, `text=${next}`)
     await page.waitForTimeout(300)
   }
-  await skipTo(page, 'Continue to Results')
-  await page.click('text=Continue to Results')
+  await skipTo(page, 'Continue to results')
+  await page.click('text=Continue to results')
   await page.waitForSelector("text=This Week's Results", { timeout: 15000 })
   await check('week results')
 } catch (e) {

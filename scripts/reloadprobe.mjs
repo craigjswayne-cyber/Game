@@ -67,12 +67,12 @@ const snapshot = () => page.evaluate(() => {
     // has no "Change it" note because nobody has gone on yet. Its columns are
     // the sign either way (subsprobe drives the same two taps).
     hurt: body.includes('Change it before play restarts') || !!document.querySelector('.sheet-col'),
-    interval: /Start Second Half|Play the Final Quarter/.test(body),
+    interval: /Start second half|Play the final quarter/.test(body),
     // IS IT PAUSED? The first control is Play/Pause and it says so in
     // data-playing. Read rather than assumed, because pressing
     // it while the match is running would pause the thing this probe is driving.
     paused: document.querySelector('.speed-controls [data-ctl=play]')?.getAttribute('data-playing') === 'false',
-    finished: !!document.querySelector('.ft-stamp') || body.includes('Continue to Results'),
+    finished: !!document.querySelector('.ft-stamp') || body.includes('Continue to results'),
   }
 })
 
@@ -144,7 +144,7 @@ const drive = async (wants, ms, what) => {
     } else if (s.decision) {
       await page.locator('.btn', { hasText: 'Take the Points' }).first().click().catch(() => {})
     } else if (s.interval) {
-      await page.locator('.btn', { hasText: /Start Second Half|Play the Final Quarter/ })
+      await page.locator('.btn', { hasText: /Start second half|Play the final quarter/ })
         .first().click().catch(() => {})
     } else if (s.paused) {
       // PRESS PLAY, because a resumed match comes back paused and that is correct:

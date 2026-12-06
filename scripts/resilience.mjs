@@ -270,7 +270,7 @@ try {
   console.log(`  .. ready check: ${twin2}`)
   await page.waitForTimeout(1200)
   // FROM 1.8.15 INSTANT RESULT STOPS AT THE FULL-TIME CARD, and the week turns
-  // on Continue to Results - the same twin tap, on the button that turns it
+  // on Continue to results - the same twin tap, on the button that turns it
   const twin3 = await page.evaluate(() => {
     const b = document.querySelector('.ft-continue')
     if (!b) return 'no full-time card'

@@ -10,8 +10,8 @@
 // big button through the dressing room, and hold the screen to account:
 //
 //   the match is over and the week has not turned yet
-//   the full-time card is up: the score, Continue to Results, the coach's word
-//   Continue to Results turns the week and lands on the round-up
+//   the full-time card is up: the score, Continue to results, the coach's word
+//   Continue to results turns the week and lands on the round-up
 import { chromium } from 'playwright-core'
 import { done, startPreview } from './lib/preview.mjs'
 import { writeSync } from 'node:fs'
@@ -63,7 +63,7 @@ try {
   await page.waitForTimeout(300)
   const go = page.locator('button', { hasText: 'Let Him Take It' }).first()
   if (await go.count()) await go.click()
-  await page.waitForSelector('text=Continue to Results', { timeout: 15000 })
+  await page.waitForSelector('text=Continue to results', { timeout: 15000 })
 
   const at = await page.evaluate(() => {
     const st = window.rugbyStore.getState()
@@ -73,7 +73,7 @@ try {
   ok(at.live && at.seg === 3, 'the match has been played to the final whistle')
   ok(at.week === before.week, `the week has not turned under the full-time card (week ${at.week})`)
   ok(await page.locator('text=Full Time').count() > 0, 'the full-time scorecard is up')
-  ok(await page.locator('.ft-continue').count() === 1, 'Continue to Results is on the card')
+  ok(await page.locator('.ft-continue').count() === 1, 'Continue to results is on the card')
   const card = await page.locator('.review-grid').innerText().catch(() => '')
   ok(card.length > 200, `the coach's verdict and the match stats are on it (${card.length} characters)`)
 

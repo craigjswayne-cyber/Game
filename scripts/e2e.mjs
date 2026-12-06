@@ -92,13 +92,13 @@ async function playMatch(speech = 'Calm the nerves') {
     await page.click('text="Take the Field"')
   } catch { /* no modal - straight to the tunnel */ }
   await page.waitForSelector('.scoreboard', { timeout: 15000 })
-  await skipTo('Start Second Half')
-  await tapPast(page, 'text="Start Second Half"')
+  await skipTo('Start second half')
+  await tapPast(page, 'text="Start second half"')
   await page.waitForTimeout(300)
-  await skipTo('Play the Final Quarter')
-  await tapPast(page, 'text="Play the Final Quarter"')
+  await skipTo('Play the final quarter')
+  await tapPast(page, 'text="Play the final quarter"')
   await page.waitForTimeout(300)
-  await skipTo('Continue to Results')
+  await skipTo('Continue to results')
 }
 
 /**
@@ -364,7 +364,7 @@ try {
   await shot('09-matchday-preview')
   await playMatch()
   await shot('10-fulltime')
-  await page.click('text=Continue to Results')
+  await page.click('text=Continue to results')
   await page.waitForSelector('text=This Week\'s Results', { timeout: 10000 })
   await page.click('text=Back to the Dressing Room')
   await page.waitForTimeout(300)
@@ -405,7 +405,7 @@ try {
     const kick = page.locator('text="Kick Off"')
     if (await kick.count()) {
       await playMatch()
-      await page.click('text=Continue to Results')
+      await page.click('text=Continue to results')
       await page.waitForSelector("text=This Week's Results", { timeout: 10000 })
       await page.click('text=Back to the Dressing Room')
       await page.waitForTimeout(300)

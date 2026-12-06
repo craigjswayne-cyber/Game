@@ -154,23 +154,23 @@ try {
     const s = await page.evaluate(() => {
       const body = document.body.textContent ?? ''
       return {
-        ft: !!document.querySelector('.ft-stamp') || body.includes('Continue to Results'),
+        ft: !!document.querySelector('.ft-stamp') || body.includes('Continue to results'),
         call: body.includes('your call from the touchline'),
-        interval: /Start Second Half|Play the Final Quarter/.test(body),
+        interval: /Start second half|Play the final quarter/.test(body),
       }
     })
     if (s.ft) break
     if (s.call) await page.click('text=Take the Points').catch(() => {})
     else if (s.interval) {
-      if (!htWord && await page.locator('text="Start Second Half"').count()) {
+      if (!htWord && await page.locator('text="Start second half"').count()) {
         htWord = await page.evaluate(() => {
           const card = document.querySelector('[data-halftime-word]')
           if (!card) return { lines: [] }
           return { lines: [...card.querySelectorAll('.meta')].map(m => ({ tag: m.getAttribute('data-ht-tag'), text: (m.textContent ?? '').trim() })) }
         })
       }
-      await tapPast(page, 'text="Start Second Half"')
-        .catch(() => tapPast(page, 'text="Play the Final Quarter"').catch(() => {}))
+      await tapPast(page, 'text="Start second half"')
+        .catch(() => tapPast(page, 'text="Play the final quarter"').catch(() => {}))
     } else {
       await page.click('.speed-controls [data-ctl=skip]').catch(() => {})
     }
@@ -225,7 +225,7 @@ try {
   // nobody got hurt there is nothing to test and that is reported as skipped
   // rather than counted as a pass: a probe that quietly asserts nothing is worse
   // than no probe.
-  await page.click('text=Continue to Results').catch(() => {})
+  await page.click('text=Continue to results').catch(() => {})
   await page.waitForTimeout(600)
   await page.click('.bottom-nav button[title="Hub"]').catch(() => {})
   await page.waitForSelector('.submenu-item', { timeout: 10000 })

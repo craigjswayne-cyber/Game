@@ -148,13 +148,13 @@ try {
      'and not left, which is what made it judder')
 
   // play it out
-  await skipTo(page, 'Start Second Half')
-  await tapPast(page, 'text="Start Second Half"')
+  await skipTo(page, 'Start second half')
+  await tapPast(page, 'text="Start second half"')
   await page.waitForTimeout(300)
-  await skipTo(page, 'Play the Final Quarter')
-  await tapPast(page, 'text="Play the Final Quarter"')
+  await skipTo(page, 'Play the final quarter')
+  await tapPast(page, 'text="Play the final quarter"')
   await page.waitForTimeout(300)
-  await skipTo(page, 'Continue to Results')
+  await skipTo(page, 'Continue to results')
 
   // THE MOMENT. The stamp is mounted for as long as the match is done, so its
   // opacity is the only thing that says whether full time was announced at all.
