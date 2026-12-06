@@ -14,6 +14,18 @@ export function lastLeagueWeek(game: GameState, leagueId: string): number {
   return wk
 }
 
+/** THE ROUND, NOT THE WEEK (bug audit, 6 Dec 2026). The Dream Team's heading
+ *  printed the calendar week as the round, so the third round of a league
+ *  that starts in week 5 read "Round 7". The league's own round number for
+ *  the fixtures it played that week (Fixture.round counts from 0), or the
+ *  play-off stage when the week was a knockout one; null when the league did
+ *  not play that week. */
+export function leagueRoundOf(game: GameState, leagueId: string, week: number): { n: number } | { stage: string } | null {
+  const f = game.fixtures.find(x => x.compId === leagueId && x.week === week)
+  if (!f) return null
+  return f.stage ? { stage: f.stage } : { n: f.round + 1 }
+}
+
 /** One man per XV shirt, best rating first, each man used once. */
 export function roundXV(game: GameState, leagueId: string, week: number): { slot: typeof XV_SLOTS[number]; p: Player | null }[] {
   const pool = Object.values(game.players).filter(p =>
