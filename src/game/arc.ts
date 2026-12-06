@@ -12,7 +12,7 @@
  *   coachSacked / coachAppoint                   jobs.ts refreshVacancies
  *   coachStakes      stakes.ts matchStakes
  *   chairSwing       season.ts boardReaction
- *   demandedFinish   every reader of the board's aim for the manager's club
+ *   boardTarget      every reader of the board's target, for any club
  *   chairAskTilt     boardroom.ts boardRequests
  *   chairMemoRow     boardmemo.ts
  *   migrateArc       save.ts migrate

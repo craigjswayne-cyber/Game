@@ -16,6 +16,7 @@ import { expireDeals } from './commercial'
 import { genderOf } from './gender'
 import { punditPredictions } from './gossip'
 import { historyYearEnd } from './history'
+import { recordFinishes, setSeasonAim } from './chairman'
 import { identitySeasonEnd } from './identity'
 import { settleInsolvency } from './insolvency'
 import { returnLoanIn } from './loans'
@@ -85,6 +86,9 @@ export function rebuildSeason(state: GameState) {
   // hole for two versions - the favour (boardOwed) was the only part of the
   // reward that ever arrived.
   const { userFinishPos, userWonLeague, objBonus } = boardVerdict(state)
+  // where every club finished, for next season's board targets (chairman.ts),
+  // read while the final tables stand
+  recordFinishes(state)
 
   // the sponsors' performance bonuses (1.8.0) are read off the same final
   // tables, so they are paid here, before anything below wipes them
@@ -323,6 +327,9 @@ export function rebuildSeason(state: GameState) {
   // and the record books; the stamp routes Continue to the Annual page, whose
   // one button starts the campaign. Engine careers never read it.
   if (!state.unemployed) state.annual = { season: state.season - 1 }
+  // THE BOARD'S TARGET FOR THE NEW SEASON (chairman.ts), set once the
+  // budgets, the reputations and the leagues are what the season opens with
+  setSeasonAim(state)
 
   state.news.push({
     id: state.nextId++, week: 1, season: state.season, type: 'board', read: false,

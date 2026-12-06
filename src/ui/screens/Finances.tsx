@@ -10,7 +10,7 @@ import { endingText, type Ending } from '../purchase'
 import { canTownCollection } from '../../game/rewarded'
 import { staffWageBill } from '../../game/staff'
 import { OBJECTIVE_DEFS } from '../../game/objectives'
-import { demandedFinish } from '../../game/chairman'
+import { boardTarget } from '../../game/chairman'
 import { MARQUEE_SLOTS, capBill, capPosition, capWord, marqueeOpen, wageRoom } from '../../game/cap'
 import { SectionTitle, RewardedButton, spotNote } from '../components'
 import { AdSlot } from '../AdSlot'
@@ -678,7 +678,7 @@ export default function Finances() {
       </button>
       <SectionTitle>{t('finances.seasonObjectives')}</SectionTitle>
       <div className="card" style={{ marginTop: 6 }}>
-        <h3 style={{ fontSize: '1rem' }}>{t('finances.boardExpects', { objective: t(demandedFinish(game, club.id, game.comps[club.leagueId]?.table.length ?? 14).text) })}</h3>
+        <h3 style={{ fontSize: '1rem' }}>{t('finances.boardExpects', { objective: t(boardTarget(game, club.id).text) })}</h3>
         {(game.objectives ?? []).map(id => {
           const def = OBJECTIVE_DEFS.find(o => o.id === id)
           if (!def || !def.applies(game)) return null

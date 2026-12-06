@@ -47,7 +47,7 @@ import { hashString, mulberry32 } from './rng'
 import { ACAD_SHAPE, ACADEMY_SIZE, acadQuality, ensureAcademyLeague } from './academy'
 import { t, tIn } from './i18n'
 import { SQUAD_LIMIT, askingPrice, seniorsOf } from './transferRules'
-import { demandedFinish } from './chairman'
+import { boardTarget, setSeasonAim } from './chairman'
 
 export interface Challenge {
   id: string
@@ -271,7 +271,7 @@ export function openingBudget(raw: number, leagueId: string): number {
 
 /**
  * THE AIM THE WIZARD SHOWS, before a world exists (arc, 1.8.2). The board's
- * aim depends on the kind of job (chairman.ts demandedFinish), and the kind of
+ * aim depends on the kind of job (chairman.ts boardTarget), and the kind of
  * job reads budgets, grounds and facilities across the world. So the wizard
  * builds those same numbers, on the same seed the career will be started with,
  * and asks the same question the game will ask on day one. No rng is drawn.
@@ -289,11 +289,14 @@ export function wizardAim(defs: LeagueDef[], clubId: string, seed: number): stri
       clubs[rc.id] = club
     }
   }
-  const def = defs.find(d => d.clubs.some(c => c.id === clubId))
-  // a sketch of a world, holding only what demandedFinish reads: not a GameState
-  // by type, and never saved or simulated
-  const state = { seed, season: 0, week: 1, userClubId: clubId, clubs, history: [], comps: {}, mgr: { trophies: [], finishes: [] } } as unknown as GameState
-  return demandedFinish(state, clubId, def?.clubs.length ?? 14).text
+  // a sketch of a world, holding only what boardTarget reads: not a GameState
+  // by type, and never saved or simulated. Each league carries its own size
+  // and play-off places, which the ladder is built from (no team list, so the
+  // squads the sketch does not have are not ranked)
+  const comps: Record<string, unknown> = {}
+  for (const d of defs) comps[d.id] = { id: d.id, type: 'league', playoffTeams: d.playoffTeams, table: d.clubs.map(c => ({ teamId: c.id })) }
+  const state = { seed, season: 0, week: 1, userClubId: clubId, clubs, history: [], comps, fixtures: [], mgr: { trophies: [], finishes: [] } } as unknown as GameState
+  return boardTarget(state, clubId).text
 }
 
 /**
@@ -993,9 +996,11 @@ export function newGame(userClubId: string, managerName: string, seed: number, c
   // 1. the appointment
   // THE BOARD'S OWN WORDS (1.8.15): the letter read the club's stature on its
   // own scale ("a playoff push is expected") while the board, the desk and
-  // the Finances page read demandedFinish, so a first week could carry two
-  // different aims. One source now.
-  const aimK = demandedFinish(state, uc.id, state.comps[uc.leagueId]?.table.length ?? 14).text
+  // the Finances page read the board's own, so a first week could carry two
+  // different aims. One source now (chairman.ts boardTarget), stamped for the
+  // season here so it holds until May.
+  setSeasonAim(state)
+  const aimK = boardTarget(state, uc.id).text
   state.news.push({
     id: state.nextId++, week: 1, season: 0, type: 'board', read: false,
     subject: challenge ? `THE CHALLENGE: ${tIn('en', challenge.title)}` : `Welcome to ${uc.name}`,
@@ -1242,7 +1247,7 @@ function squadAssessment(state: GameState): NewsItem {
       + (thin.length
         ? `Short at ${thin.join(', ')} - one injury there and someone plays out of position.\n`
         : `Every position has cover.\n`)
-      + `Board expects you to ${tIn('en', demandedFinish(state, uc.id, state.comps[uc.leagueId]?.table.length ?? 14).text)}. Budget ${fmtMoney(uc.budget)}, wages ${fmtMoney(squad.reduce((s, p) => s + p.wage, 0))} a week.\n\n`
+      + `Board expects you to ${tIn('en', boardTarget(state, uc.id).text)}. Budget ${fmtMoney(uc.budget)}, wages ${fmtMoney(squad.reduce((s, p) => s + p.wage, 0))} a week.\n\n`
       + `I will have a read on the first opponent by Friday."`,
     k: 'news.squadRead',
     v: {
@@ -1250,7 +1255,7 @@ function squadAssessment(state: GameState): NewsItem {
       best: bestList,
       depth_k: thin.length ? 'news.depthThin' : 'news.depthFull',
       thin: thin.join(', '),
-      aim_k: demandedFinish(state, uc.id, state.comps[uc.leagueId]?.table.length ?? 14).text,
+      aim_k: boardTarget(state, uc.id).text,
       budget: fmtMoney(uc.budget), wages: fmtMoney(wages),
     },
   }

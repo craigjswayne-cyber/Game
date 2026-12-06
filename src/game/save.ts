@@ -30,6 +30,7 @@ import { migrateEvidence } from './evidence'
 import { migrateHistory } from './history'
 import { tIn } from './i18n'
 import { migrateArc } from './arcbook'
+import { migrateBoardAim } from './chairman'
 import { canReachCup } from './dream'
 import { KNOCK_MAX_WEEKS } from './knock'
 
@@ -1251,6 +1252,7 @@ function migrateDialsAndRecords(s: GameState): void {
   s.agency ??= { seniors: [], kids: [], best: {} }
   migrateMemory(s) // the manager's memory (memory.ts): an old save starts with an empty log
   migrateArc(s) // the career arc (arcbook.ts): made whole, never invented
+  migrateBoardAim(s) // the board's target (chairman.ts): the nearest rung to the aim the save was playing to
   // a graduate from before 1.8.2 learns which academy made him: his first
   // career row is the club he first played senior rugby for (a loan in his
   // first season would name the loan club; there is nothing better to read),

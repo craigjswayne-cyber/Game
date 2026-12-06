@@ -2,7 +2,7 @@
 // the awards dinner, and the board's verdict against its objective.
 import { proSeasonVerdict } from '../prochallenge'
 import { rivalVerdict } from '../boss'
-import { demandedFinish } from '../chairman'
+import { aimMet, boardTarget } from '../chairman'
 import { dreamState } from '../dream'
 import { tIn, type Vars } from '../i18n'
 import { boardPatience, fmtMoney, seasonLabel, type GameState, type NewsItem, type Player } from '../model'
@@ -223,11 +223,13 @@ export function boardVerdict(state: GameState): { userFinishPos: number; userWon
     if (comp) {
       const pos = sortTable(comp.table).findIndex(r => r.teamId === club.id) + 1
       state.mgr.finishes.push({ season: state.season, leagueId: club.leagueId, pos, clubId: club.id })
-      const obj = demandedFinish(state, club.id, comp.table.length)
+      const obj = boardTarget(state, club.id)
       const wonLeague = comp.champion === club.id
       userFinishPos = pos
       userWonLeague = wonLeague
-      const met = wonLeague || (pos > 0 && pos <= obj.pos)
+      // the league's champion has met any target; otherwise the rung is read
+      // as the league runs (a final reached, a place in the table)
+      const met = wonLeague || aimMet(state, club.id, obj, pos)
       proSeasonVerdict(state, met) // Shoestring's run of targets met (prochallenge.ts)
       // PATIENCE SCALES WITH STATURE (wave 2, same curve boardReaction and the
       // half-term check use). The trophy itself still lands the same flat +25

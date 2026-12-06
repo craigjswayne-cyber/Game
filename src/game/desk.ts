@@ -55,7 +55,7 @@ import { rankedComps, type RotIntent } from './seasonplan'
 import { recall } from './memory'
 import { windowOpen } from './ai'
 import { rivalCoach } from './rivalcoach'
-import { demandedFinish } from './chairman'
+import { boardTarget } from './chairman'
 import { atkName, defName, stylesOf } from './styles'
 import { deskQuestion } from './armsrace'
 import { rematchOf } from './rematch'
@@ -346,8 +346,7 @@ function seasonRow(state: GameState): DeskRow | null {
   if (!club || state.unemployed) return null
   const comp = state.comps[club.leagueId]
   if (!comp) return null
-  const n = comp.table.length || 14
-  const aim = demandedFinish(state, club.id, n)
+  const aim = boardTarget(state, club.id)
   const pos = leaguePos(comp.table, club.id)
   if (!pos) return { id: 'season', label: 'desk.season', go: { screen: 'tables' }, lines: [{ k: 'desk.seasonAim', v: { aim_k: aim.text } }] }
   const row = sortTable(comp.table).find(r => r.teamId === club.id)

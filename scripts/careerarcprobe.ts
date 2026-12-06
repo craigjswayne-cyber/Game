@@ -34,7 +34,7 @@
  */
 import { newGame } from '../src/game/newgame'
 import { processWeekAndAdvance } from '../src/game/season'
-import { SEASON_WEEKS, boardObjective, type Fixture, type GameState } from '../src/game/model'
+import { SEASON_WEEKS, type Fixture, type GameState } from '../src/game/model'
 import { migrate } from '../src/game/save'
 import { resignJob } from '../src/game/jobs'
 import { ensureLang, setManagerGender, tIn } from '../src/game/i18n'
@@ -42,7 +42,7 @@ import { ARC_OFF, arcOf, flushArcNews, migrateArc, type Conduct } from '../src/g
 import { coachAfterMatch, coachAppoint, coachAt, coachSacked, coachStakes, coachWeek, coachYearEnd, rivalCoach, RIVAL_AT } from '../src/game/rivalcoach'
 import { mgrTraits, reputeYearEnd, traitLine } from '../src/game/repute'
 import { offerCite } from '../src/game/jobs'
-import { boardSummer, chairAskTilt, chairMemoRow, chairSwing, chairWish, chairmanOf, CHAIR_TYPES, demandedFinish, jobProfile, type ChairType } from '../src/game/chairman'
+import { boardSummer, chairAskTilt, chairMemoRow, chairSwing, chairWish, chairmanOf, chooseAim, CHAIR_TYPES, jobProfile, standingAim, type ChairType } from '../src/game/chairman'
 import { ambitionsOf, ambitionsWeek, setAmbitions } from '../src/game/ambitions'
 import { buildEra, eraYearEnd, openEra } from '../src/game/erastory'
 import { identityInterestLift } from '../src/game/identity'
@@ -207,12 +207,20 @@ const keepBoard = (g: GameState) => {
   g.clubs.bedford.balance = -50_000
   ok(jobProfile(g, 'bedford') === 'troubled', 'a club in the red is a club in trouble')
   const nc = g.clubs.newcastle
-  const base = boardObjective(nc.rep, 10).pos, asked = demandedFinish(g, 'newcastle', 10).pos
-  ok(asked < base, `a newcomer's board asks for more than its stature would (${base} -> ${asked})`)
-  const dar = g.clubs.rosslyn
-  ok(demandedFinish(g, 'rosslyn', 14).pos < boardObjective(dar.rep, 14).pos, 'and so does a fallen giant\'s')
+  // the kind of job moves the rung the club's standing would ask for
+  const base = standingAim(g, nc.id).pos, asked = chooseAim(g, nc.id).pos
+  ok(asked < base, `a newcomer's board asks for more than its standing would (${base} -> ${asked})`)
+  // (on a mid-table standing: Roehampton's own reads third of fourteen, one
+  // rung under the league itself, and National One has no final to step up
+  // to, so the step up would be the title, which only the best squad is
+  // asked for. A smaller purse puts the same ground mid-table.)
+  const ros = g.clubs.rosslyn, keep = [ros.rep, ros.budget] as const
+  ros.rep = 40; ros.budget = 100_000
+  ok(jobProfile(g, 'rosslyn') === 'fallen' && chooseAim(g, 'rosslyn').pos < standingAim(g, 'rosslyn').pos,
+    `and so does a fallen giant's (${standingAim(g, 'rosslyn').rung} -> ${chooseAim(g, 'rosslyn').rung})`)
+  ;[ros.rep, ros.budget] = keep
   const acad = Object.values(g.clubs).find(c => c.players.length && jobProfile(g, c.id) === 'academy')
-  ok(!!acad && demandedFinish(g, acad.id, 12).pos >= boardObjective(acad.rep, 12).pos, `an academy club's board is more patient (${acad?.short})`)
+  ok(!!acad && chooseAim(g, acad.id).pos >= standingAim(g, acad.id).pos, `an academy club's board is more patient (${acad?.short})`)
 }
 
 // ---- 4. chairman types, felt in the right direction ----
