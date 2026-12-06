@@ -2,7 +2,8 @@ import type { CSSProperties, ReactNode } from 'react'
 import type { Club, GameState } from '../game/model'
 import { BRIEF_BY_ID, benchSeats, briefForSeat, isForward, type Brief } from '../game/bench'
 import { t } from '../game/i18n'
-import { Jersey, PosBadge } from './components'
+import { PosBadge } from './components'
+import { Disc, DiscDot } from './Disc'
 import { IcoBreak, IcoBurst, IcoClock, IcoLineout, IcoRecharge, IcoShield, IcoShirt, IcoStopwatch } from './icons'
 import { surname } from '../game/surname'
 
@@ -46,9 +47,9 @@ const soft = (w = 0.8): CSSProperties => ({ fill: 'none', stroke: 'var(--dg-chal
 
 /** a player, seen from above */
 const Us = ({ x, y, r = 3 }: { x: number; y: number; r?: number }) =>
-  <circle cx={x} cy={y} r={r} style={st('var(--dg-us)', 'var(--dg-us-edge)', 0.6)} />
+  <DiscDot x={x} y={y} r={r} side="us" />
 const Them = ({ x, y, r = 3 }: { x: number; y: number; r?: number }) =>
-  <circle cx={x} cy={y} r={r} style={st('var(--dg-them)', 'var(--dg-them-edge)', 0.7)} />
+  <DiscDot x={x} y={y} r={r} side="them" />
 /** the man the call is about */
 const Key = ({ x, y, r = 4.6, dashed }: { x: number; y: number; r?: number; dashed?: boolean }) =>
   <circle cx={x} cy={y} r={r} style={{ fill: 'none', stroke: 'var(--dg-move)', strokeWidth: 1.3, strokeDasharray: dashed ? '1.6 1.6' : undefined }} />
@@ -365,7 +366,7 @@ export function TheReplacements({ game, club }: { game: GameState; club: Club })
             const fw = p ? isForward(p.pos) : isForward(seat.pos[0])
             return (
               <div key={i} role="listitem" className={`b23-seat${fw ? ' fw' : ''}`}>
-                <span className="b23-kit"><Jersey club={club} size={24} /><span className="b23-num">{seat.shirt}</span></span>
+                <Disc club={club} num={seat.shirt} size={30} />
                 <span className="b23-sname">{p ? surname(p.name) : t('tacticsScreen.b23Empty')}</span>
                 {p && <PosBadge pos={p.pos} />}
                 <span className={`b23-brief${b === 'orders' ? '' : ' on'}`}>

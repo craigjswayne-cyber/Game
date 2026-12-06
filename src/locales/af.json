@@ -167,6 +167,8 @@
   "startCareer": "Begin loopbaan"
  },
  "common": {
+  "discShirt": "Trui {n}",
+  "discReferee": "Skeidsregter",
   "howThisWorks": "Hoe dit werk",
   "a": "U",
   "banTag": "SKORS {n}",

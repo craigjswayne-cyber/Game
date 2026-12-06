@@ -9,6 +9,7 @@ import SeasonPlanCard from '../SeasonPlanCard'
 import { effAt } from '../../game/attributes'
 import { DataTable, type Col } from '../DataTable'
 import { AvailTag, CondPct, FormPill, LoanKey, LoanName, PosBadge, SectionTitle, Stars } from '../components'
+import { Disc } from '../Disc'
 import { benchSeats } from '../../game/bench'
 import { t } from '../../game/i18n'
 import { condBand } from '../../game/condition'
@@ -147,7 +148,7 @@ export default function SelectionPane() {
   // forwards' and backs' tables up as one grid)
   const slotPlayer = (slot: number) => { const pid = tac.lineup[slot]; return pid != null ? game.players[pid] : null }
   const SLOT_COLS: Col<number>[] = [
-    { id: 'num', align: 'right', td: () => ({ style: { fontFamily: 'var(--cond)', fontWeight: 700 } }), cell: slot => (slot < 15 ? XV_SLOTS[slot].shirt : seats[slot - 15].shirt) },
+    { id: 'num', align: 'right', td: () => ({ className: 'has-disc' }), cell: slot => <Disc club={club} num={slot < 15 ? XV_SLOTS[slot].shirt : seats[slot - 15].shirt} size={22} /> },
     { id: 'pos', cell: slot => <PosBadge pos={slotPos(slot)} /> },
     {
       id: 'name', className: 'name',

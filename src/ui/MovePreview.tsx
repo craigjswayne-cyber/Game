@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { MOVE_BY_ID } from '../game/moves'
 import { FLIGHT, TRACKS, trackAt, type K } from './clipPlays'
 import { MoveDiagram } from './tacticsArt'
+import { DiscDot } from './Disc'
 
 /**
  * A MOVE, PLAYED ON A LOOP (1.8.2, owner: "Playbook - needs GIF/animated
@@ -211,11 +212,11 @@ export default function MovePreview({ id }: { id: string }) {
           strokeWidth: (role === plan.finisher ? 0.8 : 0.4) * u, opacity: role === plan.finisher ? 0.75 : 0.35,
         }} />
       ))}
-      {plan.them(t).map(([x, y], i) => <circle key={i} cx={y} cy={-x} r={2 * u} style={st('var(--dg-them)', 'var(--dg-them-edge)', 0.35 * u)} />)}
+      {plan.them(t).map(([x, y], i) => <DiscDot key={i} x={y} y={-x} r={2 * u} side="them" />)}
       {plan.roles.map(r => {
         const [x, y] = plan.at(r, t)
         return <g key={r}>
-          <circle cx={y} cy={-x} r={2 * u} style={st('var(--dg-us)', 'var(--dg-us-edge)', 0.35 * u)} />
+          <DiscDot x={y} y={-x} r={2 * u} side="us" />
           {r === plan.finisher && <circle cx={y} cy={-x} r={3.3 * u} style={{ fill: 'none', stroke: 'var(--dg-move)', strokeWidth: 0.6 * u }} />}
         </g>
       })}

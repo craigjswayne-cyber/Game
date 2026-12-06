@@ -168,6 +168,8 @@
   "gameMen_f": "選手子の大会"
  },
  "common": {
+  "discShirt": "背番号{n}",
+  "discReferee": "レフェリー",
   "howThisWorks": "使い方",
   "a": "A",
   "banTag": "出停{n}",

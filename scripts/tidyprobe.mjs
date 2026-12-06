@@ -67,11 +67,13 @@ try {
   await page.evaluate(() => window.rugbyStore.getState().go('tactics'))
   await page.waitForSelector('.form-chip')
   const chips = await page.evaluate(() => [...document.querySelectorAll('.form-chip')].map(c => ({
-    rim: getComputedStyle(c.querySelector('.fc-kit')).filter,
+    // the shared disc (Disc.tsx, 2.0) took the jersey's place: its soft
+    // contact shadow is the lift the jersey's rim used to give
+    rim: c.querySelector('svg.disc') ? getComputedStyle(c.querySelector('svg.disc')).filter : '',
     label: getComputedStyle(c.querySelector('.fc-name')).backgroundColor,
   })))
   ok(chips.length === 15, `fifteen shirts on the pitch (${chips.length})`)
-  ok(chips.every(c => /rgba\(255, 255, 255, 0\.95\)/.test(c.rim)), 'every shirt has a light rim round its outline')
+  ok(chips.every(c => /drop-shadow/.test(c.rim)), 'every man is a disc with its soft shadow')
   ok(chips.every(c => c.label !== 'rgba(0, 0, 0, 0)'), 'every name sits on a dark label')
   await page.locator('.form-pitch, .form-chip >> nth=0').first().scrollIntoViewIfNeeded()
   await page.screenshot({ path: `${SHOTS}/roles.png` })

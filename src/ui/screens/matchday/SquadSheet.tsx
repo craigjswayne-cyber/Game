@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../../../store'
 import { MAX_SUBS, isFrontRower, needsFrontRower, type SideCtx, shirtNumber } from '../../../game/matchEngine'
+import { Disc, fixtureKits } from '../../Disc'
 import { fieldLineup } from '../../../game/match/side'
 import { XV_SLOTS, type Player, type Pos } from '../../../game/model'
 import { BRIEF_BY_ID, briefForSeat } from '../../../game/bench'
@@ -86,6 +87,7 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
 
   const ctx = live.ctx
   const mine = ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away
+  const myKit = fixtureKits(game, ctx.home.teamId, ctx.away.teamId)[mine === ctx.home ? 'home' : 'away'] ?? undefined
   // the law allows MAX_SUBS; the bench may hold fewer fit men than that
   const lawLeft = MAX_SUBS - ctx.subsUsed
 
@@ -267,7 +269,7 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
                   }
                   setOffId(offId === p.id ? null : p.id)
                 }}>
-                <span className="sh-num">{shirt}</span>
+                <span className="sh-num has-disc"><Disc kit={myKit} num={shirt} size={22} /></span>
                 {/* the position, not just the shirt (Round 27, user: "it
                     should have their positions"). The bench column has always
                     said what a man is; the pitch column made you know the

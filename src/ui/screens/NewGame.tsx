@@ -5,7 +5,8 @@ import { dreamsFor, dreamTitle, type DreamContext } from '../../game/dream'
 import { setAmbitions } from '../../game/ambitions'
 import { COACHING_STYLES } from '../../game/tactics'
 import type { RawClub } from '../../data/types'
-import { ClubStars, Crest, Jersey } from '../components'
+import { ClubStars, Crest } from '../components'
+import { Disc } from '../Disc'
 import { playerValue } from '../../game/attributes'
 import { fmtMoney, seasonLabel } from '../../game/model'
 import { t, localeTag, compLabel } from '../../game/i18n'
@@ -349,7 +350,7 @@ export default function NewGame() {
                 <div className="club-banner" style={{ background: club.colors[0], color: 'var(--prop-ink)' }}>
                   <Crest club={club} size={22} mr={8} />
                   <span style={{ flex: 1 }}>{club.name}</span>
-                  <Jersey club={club} size={46} />
+                  <Disc club={club} size={34} />
                 </div>
                 <div className="fact-grid">
                   <div><label>{t('wizard.reputation')}</label><ClubStars rep={club.rep} /></div>

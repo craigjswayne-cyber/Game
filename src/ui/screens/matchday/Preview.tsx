@@ -16,7 +16,7 @@ import { fuzzedCa } from '../../../game/scout'
 import type { SliderKey } from '../../../game/tactics'
 import { ord, posName, t, compLabel } from '../../../game/i18n'
 import { subjectVar } from '../../../game/gender'
-import { CrestT, Jersey, PosBadge, SectionTitle, Stars, RewardedButton, spotNote, availabilityTag } from '../../components'
+import { CrestT, PosBadge, SectionTitle, Stars, RewardedButton, spotNote, availabilityTag } from '../../components'
 import { stageName } from '../Home'
 import { MoodTable } from '../../MoodTable'
 import { talkSetting } from '../../../game/teamtalk'
@@ -33,6 +33,7 @@ import { WEATHER_ICON, weatherWord } from './weather'
 import { Veil } from '../../Veil'
 import { acc, accLine } from '../../accent'
 import { surname } from '../../../game/surname'
+import { Disc, fixtureKits } from '../../Disc'
 
 /**
  * ---- THE BRIEFING IS A PAGE, NOT A DOSSIER (1.9.16) ----
@@ -85,6 +86,8 @@ export function Preview({ fxId }: { fxId: number }) {
   const isHome = fx.homeId === game.userClubId
   const opp = isHome ? fx.awayId : fx.homeId
   const club = game.clubs[game.userClubId]
+  const kits = fixtureKits(game, fx.homeId, fx.awayId)
+  const myKit = (isHome ? kits.home : kits.away) ?? undefined
   // `tac`, not `t`: t() is the translator (src/game/i18n.ts)
   const tac = club.tactic
 
@@ -454,7 +457,7 @@ export function Preview({ fxId }: { fxId: number }) {
     return (
       <tr key={slot} {...rowNavTr(() => tapSlot(slot))}
         className={`${prob ? 'prob-row' : ''}${sel === slot ? ' held-row' : ''}`}>
-        <td className="num" style={{ fontFamily: 'var(--cond)', fontWeight: 700, width: 26 }}>{shirt}</td>
+        <td className="num has-disc" style={{ width: 26 }}><Disc kit={myKit} colors={club.colors} num={shirt} size={22} /></td>
         <td style={{ width: 38 }}><PosBadge pos={pos} /></td>
         <td className="name">
           {p ? p.name : <span className="muted">{t('matchday.tapToPick')}</span>}
@@ -581,9 +584,9 @@ export function Preview({ fxId }: { fxId: number }) {
         <div className="card center mday-head">
           <div className="mday-badges" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 4 }}>
             <CrestT g={game} teamId={fx.homeId} size={38} />
-            {game.clubs[fx.homeId] && <Jersey club={game.clubs[fx.homeId]} size={54} />}
+            {kits.home && <Disc kit={kits.home} size={40} />}
             <span style={{ fontFamily: 'var(--cond)', fontWeight: 700, fontSize: '1rem', color: 'var(--text-muted)', letterSpacing: 2 }}>{t('matchday.vs')}</span>
-            {game.clubs[fx.awayId] && <Jersey club={game.clubs[fx.awayId]} size={54} />}
+            {kits.away && <Disc kit={kits.away} size={40} />}
             <CrestT g={game} teamId={fx.awayId} size={38} />
           </div>
           <div className="mday-facts">

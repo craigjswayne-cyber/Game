@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { useVisitState } from '../visitState'
 import { useStore } from '../../store'
 import { CHEM_SLOTS, careerRows, chemKey, chemTier, fmtMoney, grudgeReason, POS_ORDER, seasonLabel } from '../../game/model'
-import { Crest, FormPill, Jersey, Nat, PosBadge, SectionTitle, Stars } from '../components'
+import { Crest, FormPill, Nat, PosBadge, SectionTitle, Stars } from '../components'
+import { Disc } from '../Disc'
 import { nationName } from '../../game/nations'
 import { squadValue, starPlayerIds } from '../../game/analysis'
 import { activeFeuds, reconcileChance, reconcileFeud } from '../../game/gossip'
@@ -59,7 +60,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <Crest club={club} size={40} mr={10} />
           <h3 style={{ fontSize: '1.25rem', flex: 1 }}>{club.name}</h3>
-          <Jersey club={club} size={52} />
+          <Disc club={club} size={40} />
         </div>
         <div className="meta">{t('club.cityLine', { city: club.city, country: nationName(club.country), league: compLabel(league?.name) ?? '' })}</div>
         <div className="meta">{t('club.stadiumLine', { stadium: club.stadium, capacity: club.capacity.toLocaleString(localeTag()) })}</div>

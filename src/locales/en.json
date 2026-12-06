@@ -167,6 +167,8 @@
   "startCareer": "Start career"
  },
  "common": {
+  "discShirt": "Shirt {n}",
+  "discReferee": "Referee",
   "howThisWorks": "How this works",
   "a": "A",
   "banTag": "BAN {n}",
