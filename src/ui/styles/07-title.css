@@ -104,12 +104,12 @@
   background:
     radial-gradient(120% 90% at 50% -20%, var(--primary-tint), transparent 60%),
     linear-gradient(to bottom,
-      rgba(8, 12, 10, 0.62) 0%,
-      rgba(8, 12, 10, 0.44) 22%,
-      rgba(8, 12, 10, 0.40) 44%,
-      rgba(8, 12, 10, 0.58) 58%,
-      rgba(8, 12, 10, 0.88) 74%,
-      rgba(8, 12, 10, 0.92) 100%),
+      color-mix(in srgb, var(--art-shade) 62%, transparent) 0%,
+      color-mix(in srgb, var(--art-shade) 44%, transparent) 22%,
+      color-mix(in srgb, var(--art-shade) 40%, transparent) 44%,
+      color-mix(in srgb, var(--art-shade) 58%, transparent) 58%,
+      color-mix(in srgb, var(--art-shade) 88%, transparent) 74%,
+      color-mix(in srgb, var(--art-shade) 92%, transparent) 100%),
     url('../title-bg.webp') 6% center / cover no-repeat,
     var(--canvas);
 }
@@ -161,9 +161,9 @@
      be a photograph. */
   background:
     linear-gradient(100deg,
-      rgba(8, 12, 10, 0.94) 0%,
-      rgba(8, 12, 10, 0.88) 44%,
-      rgba(8, 12, 10, 0.58) 100%),
+      color-mix(in srgb, var(--art-shade) 94%, transparent) 0%,
+      color-mix(in srgb, var(--art-shade) 88%, transparent) 44%,
+      color-mix(in srgb, var(--art-shade) 58%, transparent) 100%),
     url('../title-bg.webp') center 76% / cover no-repeat,
     var(--canvas);
 }
@@ -172,12 +172,12 @@
   font-size: 1.875rem; font-weight: 900; letter-spacing: 2px; line-height: 1;
   text-transform: uppercase;
   color: var(--gold-fill);
-  text-shadow: 0 2px 14px rgba(8, 12, 10, .7);
+  text-shadow: 0 2px 14px color-mix(in srgb, var(--art-shade) 70%, transparent);
 }
 .store-card .store-sub {
   margin-top: 7px;
   font-weight: 700; font-size: 0.875rem; line-height: 1.3;
-  color: rgba(255, 255, 255, .95);
+  color: var(--on-art);
 }
 /* MORE OBVIOUS (v1.2.5, a friend of the owner's could not find the shop). The
    card was a dark strip with one gold word on it, which reads as a heading
@@ -199,7 +199,7 @@
 .store-card .store-body {
   margin-top: 5px;
   font-size: 0.75rem; line-height: 1.45;
-  color: rgba(255, 255, 255, .74);
+  color: var(--on-art-soft);
 }
 @media (prefers-reduced-data: reduce) {
 /* Same bargain as the title screen: the photograph is decoration, and a metered
@@ -250,7 +250,7 @@
 }
 .club-color {
   width: 15px; height: 15px; border-radius: 4px;
-  border: 1px solid rgba(0,0,0,.18); flex-shrink: 0;
+  border: 1px solid var(--edge-dark); flex-shrink: 0;
   box-shadow: inset 0 1px 1px rgba(255,255,255,.3);
 }
 @media (orientation: landscape) and (min-width: 640px) {
@@ -260,7 +260,7 @@
 }/* ============ Guided new-career wizard (stepped, one decision a screen) ============ */
 .step-meter {
   width: 64px; height: 6px; border-radius: 3px;
-  background: rgba(255, 255, 255, .15);
+  background: var(--glass-line-2);
   overflow: hidden; flex-shrink: 0;
 }
 .step-meter i { display: block; height: 100%; background: var(--primary); border-radius: 3px; transition: width .3s ease; }
@@ -271,8 +271,8 @@
   font-family: var(--cond);
   font-size: 0.75rem; font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
   text-align: center;
-  color: rgba(255, 255, 255, .35);
-  background: rgba(255, 255, 255, .06);
+  color: var(--text-muted);
+  background: var(--wash);
   padding: 6px 2px;
   clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%, 8px 50%);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -782,12 +782,12 @@
 .intro-sound {
   position: absolute; z-index: 3; left: 16px; bottom: calc(var(--safe-area-inset-bottom) + 14px);
   width: 44px; height: 44px; border-radius: 50%; font-size: 1.25rem; cursor: pointer;
-  background: rgba(0, 0, 0, .5); border: 1px solid rgba(255, 255, 255, .35); color: var(--studio-paper);
+  background: var(--pitch-veil); border: 1px solid var(--dg-chalk-soft); color: var(--studio-paper);
 }
 .intro-skip {
   position: absolute; z-index: 3; bottom: calc(var(--safe-area-inset-bottom) + 26px); left: 0; right: 0;
   text-align: center; font-size: 0.6875rem; letter-spacing: 2px; text-transform: uppercase;
-  color: rgba(255, 255, 255, .55); opacity: 0; animation: intro-fade .5s ease-out 1.2s forwards; pointer-events: none;
+  color: var(--on-art-faint); opacity: 0; animation: intro-fade .5s ease-out 1.2s forwards; pointer-events: none;
 }
 @media (min-width: 700px) {
   .intro-word { font-size: 6.875rem; }

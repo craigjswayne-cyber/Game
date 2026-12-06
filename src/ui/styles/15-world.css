@@ -29,7 +29,7 @@
   background:
     linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.1)),
     repeating-linear-gradient(180deg, var(--pitch-a) 0 42px, var(--pitch-b) 42px 84px);
-  border: 2px solid rgba(255, 255, 255, .5);
+  border: 2px solid var(--dg-chalk-soft);
   padding: 10px 4px 12px;
 }
 .dt-row { display: flex; justify-content: space-evenly; margin: 2px 0; }
@@ -164,8 +164,8 @@
 .walkout .wo-ritual { padding: 6px; overflow: hidden; }
 .walkout .wo-ritual svg { display: block; width: 100%; height: auto; }
 .walkout .wo-ritual text { font-family: var(--cond); }
-.walkout .wo-rit-mark { stroke: rgba(255,255,255,.4); stroke-width: .3; }
-.walkout .wo-rit-ten { stroke: rgba(255,255,255,.25); stroke-dasharray: 1.4 1.4; }
+.walkout .wo-rit-mark { stroke: var(--dg-chalk-soft); stroke-width: .3; }
+.walkout .wo-rit-ten { stroke: var(--dg-chalk-faint); stroke-dasharray: 1.4 1.4; }
 .walkout .wo-ritual-cap { display: grid; gap: 2px; }
 .walkout .wo-ritual-cap p { font-size: 0.8125rem; }
 @media (prefers-reduced-motion: no-preference) {
@@ -232,16 +232,16 @@
 
 /* the anthems: one line each side of halfway, facing the main stand (1.9.14) */
 .walkout .wo-anthem-line { position: relative; padding: 26px 6px 6px; }
-.walkout .wo-anthem-line .wo-mark { position: absolute; top: 0; bottom: 20px; width: 0; border-left: 2px solid rgba(255,255,255,.4); }
+.walkout .wo-anthem-line .wo-mark { position: absolute; top: 0; bottom: 20px; width: 0; border-left: 2px solid var(--dg-chalk-soft); }
 .walkout .wo-anthem-line .wo-half { left: 50%; }
-.walkout .wo-anthem-line .wo-ten { border-left-style: dashed; border-left-color: rgba(255,255,255,.25); }
+.walkout .wo-anthem-line .wo-ten { border-left-style: dashed; border-left-color: var(--dg-chalk-faint); }
 .walkout .wo-anthem-line .wo-ten-l { left: 30%; }
 .walkout .wo-anthem-line .wo-ten-r { left: 70%; }
 .walkout .wo-anthem-line .wo-row { position: relative; display: flex; justify-content: space-between; gap: 6px; }
 .walkout .wo-anthem-line .wo-side { flex: 1 1 0; min-width: 0; }
 .walkout .wo-anthem-line .wo-line { gap: 0; }
 .walkout .wo-anthem-line .wo-fig { width: calc(100% / 15); max-width: 14px; }
-.walkout .wo-stand-label { position: relative; margin-top: 8px; padding-top: 4px; border-top: 2px solid rgba(255,255,255,.4); font-size: 0.6875rem; letter-spacing: 1px; text-transform: uppercase; color: var(--on-hero-soft); }
+.walkout .wo-stand-label { position: relative; margin-top: 8px; padding-top: 4px; border-top: 2px solid var(--dg-chalk-soft); font-size: 0.6875rem; letter-spacing: 1px; text-transform: uppercase; color: var(--on-hero-soft); }
 .cap-chip .muted { margin-left: 6px; }
 
 /* the tour office (1.9.16): the Isles coach's three appointments */

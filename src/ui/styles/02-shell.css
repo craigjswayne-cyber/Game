@@ -13,9 +13,17 @@
      var(--text-primary) with light-theme values, so night-mode descendants relying on
      inheritance would otherwise get the light theme's near-black ink */
   color: var(--text-primary);
+  /* clear: the panels are glass and what shows between them is the world
+     layer below (2.0 stage 4) */
+  background: transparent;
+}
+/* the world under the glass, until the 3D world arrives (App.tsx Overlays).
+   The one place outside the 3D code a gradient is allowed: it is the world. */
+.world-layer {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
-    var(--canvas);
-  box-shadow: 0 0 60px rgba(0, 0, 0, .35);
+    radial-gradient(140% 55% at 50% -8%, var(--backdrop-glow), transparent 72%),
+    var(--backdrop);
 }/* ================= Masthead ================= */
 .masthead {
   position: relative;
@@ -274,7 +282,7 @@
 /* ================= FM-style slide-out sub-menus ================= */
 .submenu-veil {
   position: fixed; inset: 0; z-index: 120;
-  background: rgba(6, 25, 18, .45);
+  background: var(--scrim);
   animation: veil-in .15s ease;
 }
 @keyframes veil-in { from { opacity: 0; } to { opacity: 1; } }
@@ -294,7 +302,7 @@
   font-weight: 700; font-size: 1rem; letter-spacing: 1.5px; text-transform: uppercase;
   color: var(--gold);
   padding: calc(var(--safe-area-inset-top) + 16px) 18px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, .1);
+  border-bottom: 1px solid var(--glass-line);
 }
 .submenu-item {
   display: flex; align-items: center; gap: 12px;
@@ -303,9 +311,9 @@
   color: var(--text-primary);
   font-family: var(--sans);
   font-size: 0.875rem; font-weight: 600;
-  border-bottom: 1px solid rgba(255, 255, 255, .06);
+  border-bottom: 1px solid var(--glass-line);
 }
-.submenu-item:active { background: rgba(255, 255, 255, .08); }
+.submenu-item:active { background: var(--wash); }
 .submenu-item .mico { font-size: 1.25rem; width: 24px; text-align: center; display: inline-flex; align-items: center; justify-content: center; color: var(--text-secondary, currentColor); }
 .submenu-item .mbadge {
   background: var(--danger); color: var(--on-danger);
@@ -449,8 +457,8 @@
      there is telling the truth. A mask rather than an overlay element, so it
      needs no markup and cannot be scrolled away with the content. */
   .tab-bar {
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
-    mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+    -webkit-mask-image: linear-gradient(90deg, var(--mask) calc(100% - 26px), transparent);
+    mask-image: linear-gradient(90deg, var(--mask) calc(100% - 26px), transparent);
   }
 
   /* THE TYPE LADDER, one step down across the board. The user asked for smaller
@@ -468,7 +476,7 @@
   padding: 7px 14px 8px;
   font-size: 0.75rem; line-height: 1.4;
   color: var(--gold);
-  border-bottom: 1px solid rgba(255, 255, 255, .08);
+  border-bottom: 1px solid var(--glass-line);
 }
 
 /* Every direct child of a masthead row must be allowed to shrink. App's own

@@ -284,6 +284,11 @@ function Sacked() {
 function Overlays() {
   return (
     <>
+      {/* THE WORLD LAYER (2.0 stage 4). Every panel is glass over the world;
+          until the 3D world arrives (stages 5 to 7) this is what the glass sits
+          on: the canvas taken down towards black with a faint floodlit haze at
+          the top. Fixed, behind everything, never takes a tap. */}
+      <div className="world-layer" data-world="" aria-hidden="true" />
       <SaveWarning />
       <WeekWarning />
       <TurningVeil />

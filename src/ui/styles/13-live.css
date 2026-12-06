@@ -227,7 +227,7 @@
   height: 5px;
   margin: 7px 14px 2px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, .12);
+  background: var(--dg-chalk-faint);
   overflow: visible;
 }
 .momo-fill { position: absolute; inset: 0; border-radius: 4px; opacity: .5; }
@@ -251,7 +251,7 @@
   font-family: var(--cond); font-size: min(64px, 13vw); font-weight: 900;
   letter-spacing: min(6px, 1.4vw); transform: rotate(-6deg); white-space: nowrap; text-transform: uppercase;
   padding: 4px min(26px, 5vw); border: 5px solid currentColor; border-radius: 10px;
-  background: rgba(255, 255, 255, .88);
+  background: var(--prop-white);
   box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
 }
 .ft-stamp span {
@@ -275,7 +275,7 @@
 }
 .last10 .l10-label {
   font-family: var(--cond); letter-spacing: 1.2px; font-weight: 700; text-transform: uppercase;
-  color: rgba(255, 255, 255, .55); white-space: nowrap;
+  color: var(--on-art-faint); white-space: nowrap;
   /* a long label gives way before the away count does: the French one pushed
      that count off a 320px screen and the match page scrolled sideways */
   min-width: 0; overflow: hidden; text-overflow: ellipsis;
@@ -290,8 +290,8 @@
      clip, not hidden, on x alone: the needle still stands proud of the bar
      above and below, and nothing becomes a scroll container. */
   overflow-x: clip; overflow-y: visible;
-  background: rgba(255, 255, 255, .1);
-  border: 1px solid rgba(0, 0, 0, .25);
+  background: var(--dg-chalk-faint);
+  border: 1px solid var(--edge-dark);
 }
 /* THE BAR AND THE NEEDLE MOVE ON THE COMPOSITOR, NOT THE MAIN THREAD.
    Reported by a closed-testing tester on 13 Sep 2026: "the graphs/charts that
@@ -329,14 +329,14 @@
   position: absolute; inset: 0; pointer-events: none;
   transition: transform .9s cubic-bezier(.45, .05, .35, 1);
 }
-.last10 .l10-pens { color: rgba(255, 255, 255, .7); font-weight: 600; white-space: nowrap; }
+.last10 .l10-pens { color: var(--on-art-soft); font-weight: 600; white-space: nowrap; }
 .last10 .l10-pens b { font-family: var(--cond); font-size: 0.75rem; }
 .momo-needle {
   position: absolute; top: -2.5px; left: 0;
   width: 4px; height: 12px;
   margin-left: -2px;
   background: var(--gold-fill);
-  border: 1px solid rgba(0, 0, 0, .35);
+  border: 1px solid var(--edge-dark);
   border-radius: 2px;
   /* the movement is on .momo-track above; this only draws the needle */
   box-shadow: 0 1px 4px rgba(0, 0, 0, .4);
@@ -428,8 +428,8 @@
 .bin-chip {
   position: absolute; bottom: 3px; z-index: 4;
   font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: .4px;
-  background: rgba(20, 20, 10, .68); color: var(--prop-yellow);
-  border: 1px solid rgba(255, 225, 77, .5); border-radius: 9px; padding: 1px 6px;
+  background: var(--pitch-veil); color: var(--prop-yellow);
+  border: 1px solid var(--prop-yellow-deep); border-radius: 9px; padding: 1px 6px;
   pointer-events: none;
 }
 
@@ -459,8 +459,8 @@
   position: relative; overflow: hidden;
   height: clamp(96px, 17vh, 150px); height: clamp(96px, calc(17dvh / var(--zoom, 1)), 150px);
   /* the older lines fade out over the top edge rather than being cut */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26px);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 26px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, var(--mask) 26px);
+  mask-image: linear-gradient(to bottom, transparent 0, var(--mask) 26px);
 }
 .comm-list {
   position: absolute; left: 0; right: 0; bottom: 0;
@@ -622,7 +622,7 @@
 .sc-pct { margin-left: auto; }
 .sc-star, .sc-cup {
   margin-top: 8px; font-size: 0.75rem; line-height: 1.35; color: var(--on-hero-soft);
-  border-top: 1px solid rgba(255, 255, 255, .1); padding-top: 7px;
+  border-top: 1px solid var(--glass-line); padding-top: 7px;
 }
 .sc-cup { color: var(--gold-fill); font-weight: 700; }
 
@@ -774,13 +774,13 @@
   position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center; gap: 1px;
   padding: 6px 18px 7px; border-radius: 10px; white-space: nowrap;
-  background: rgba(10, 14, 12, .86); color: var(--prop-ink);
+  background: var(--pitch-veil); color: var(--prop-ink);
   box-shadow: 0 4px 16px rgba(0, 0, 0, .45);
   animation: hl-banner .45s cubic-bezier(.2, .9, .3, 1.2) both;
 }
 .hl-banner b { font-family: var(--cond); font-weight: 800; font-size: 1.625rem; letter-spacing: 2px; line-height: 1; }
 .hl-banner span { font-size: 0.8125rem; font-weight: 600; opacity: .92; }
-.hl-banner.review, .hl-banner.notry, .hl-banner.heldup { background: rgba(10, 14, 12, .9); color: var(--gold-fill); }
+.hl-banner.review, .hl-banner.notry, .hl-banner.heldup { background: var(--pitch-veil); color: var(--gold-fill); }
 .hl-banner.miss { color: var(--hl-miss); }
 @keyframes hl-banner { from { opacity: 0; transform: translate(-50%, 10px) scale(.9); } }
 

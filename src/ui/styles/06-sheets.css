@@ -40,7 +40,7 @@
    scripts/textscale.mjs. Auto margins keep the top edge reachable and the
    veil scrolls the rest. */
 .tut-veil {
-  position: fixed; inset: 0; background: rgba(6, 35, 26, .7); z-index: 90;
+  position: fixed; inset: 0; background: var(--scrim); z-index: 90;
   display: flex; align-items: center; justify-content: center; overflow-y: auto;
   /* clear of the phone's own bars (owner, 1.8.3: the box sat up under the
      status bar and ran down behind the gesture bar on Android, where env()
@@ -304,7 +304,7 @@
 .crash-err {
   font-family: ui-monospace, monospace; font-size: 0.75rem; line-height: 1.4;
   white-space: pre-wrap; word-break: break-word;
-  background: rgba(0, 0, 0, .35); border-radius: 7px;
+  background: var(--glass-2); border-radius: 7px;
   padding: 9px 10px; margin: 0 0 12px; color: var(--danger);
   max-height: 28vh; max-height: calc(28dvh / var(--zoom, 1)); overflow-y: auto;
 }

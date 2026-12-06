@@ -355,8 +355,8 @@
      412px screen the squad and market tables are all wider than the screen, and
      without an edge there is nothing to say the columns continue. */
   .tblwrap {
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
-    mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+    -webkit-mask-image: linear-gradient(90deg, var(--mask) calc(100% - 20px), transparent);
+    mask-image: linear-gradient(90deg, var(--mask) calc(100% - 20px), transparent);
   }
   /* except the ones that now fit: a fade promising more columns to the right of
      a table that ends at the screen edge is a lie, and it dimmed the last column

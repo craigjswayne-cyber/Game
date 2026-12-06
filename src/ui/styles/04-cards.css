@@ -99,7 +99,7 @@ button.card { display: block; width: calc(100% - 28px); text-align: left; }
     url('../tactics-pitch.webp');
   background-size: cover;
   background-position: center top;
-  border: 1px solid rgba(0, 0, 0, .3);
+  border: 1px solid var(--edge-dark);
   box-shadow: inset 0 2px 14px rgba(0, 0, 20, .25);
   overflow: hidden;
 }
@@ -227,11 +227,11 @@ button.card { display: block; width: calc(100% - 28px); text-align: left; }
   /* halfway and the 22 run down the pitch now, not across it */
   .form-pitch::before {
     left: 40%; right: auto; top: 0; bottom: 0;
-    border-top: none; border-left: 1px dashed rgba(255, 255, 255, .16);
+    border-top: none; border-left: 1px dashed var(--dg-chalk-faint);
   }
   .form-pitch::after {
     left: 5%; right: auto; top: 0; bottom: 0;
-    border-top: none; border-left: 1px solid rgba(255, 255, 255, .2);
+    border-top: none; border-left: 1px solid var(--dg-chalk-faint);
   }
 
 /* ---- landscape density trim (feedback 9-5) -----------------------------

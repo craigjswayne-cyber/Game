@@ -5,7 +5,7 @@
 .team-dot {
   display: inline-block; width: 9px; height: 9px; border-radius: 3px;
   margin-right: 7px; vertical-align: 0;
-  border: 1px solid rgba(0,0,0,.15);
+  border: 1px solid var(--edge-dark);
 }
 .modal .grab { width: 40px; height: 4.5px; background: var(--border-strong); border-radius: 3px; margin: 9px auto; }
 @media (orientation: landscape) and (min-width: 640px) {
