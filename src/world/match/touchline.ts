@@ -27,7 +27,7 @@ import { markup } from './markup'
 import { Glyph } from '../../ui/glyphs'
 import { t, posName } from '../../game/i18n'
 import {
-  MAX_SUBS, goalKicker, teamShort, refFor, isFrontRower, needsFrontRower, shirtNumber,
+  MAX_SUBS, goalKicker, teamShort, refFor, isFrontRower, needsFrontRower, shirtNumber, uncontestedNote,
   makeSubstitution, swapInjuryCover, coverInjury, swapShirts, undoSubstitution, applyTeamTalk, applyTacticsChange,
   type SideCtx, type LiveCtx,
 } from '../../game/matchEngine'
@@ -413,8 +413,13 @@ export function createTouchline(d: TouchlineDeps): Touchline {
       : M.left <= 0 ? t('matchday.hintNoneLeft') : t('matchday.hintTap')
     let html = `<div class="tl-top"><div class="tl-head"><b>${esc(m.title ?? t('matchday.matchDaySquad'))}</b><span>${esc(t('matchday.changesLeft', { n: M.left }))}</span></div>`
     if (m.hurtName) html += `<div class="tl-casualty">${glyph('medical')}<b>${esc(m.hurtName)}</b>${esc(t('matchday.casualty'))}${m.hurtDesc ? esc(t('matchday.casualtyDesc', { desc: m.hurtDesc })) : ''}</div>`
-    if (M.hurtP && ctx.uncontested) html += `<p class="tl-hint"><b>${esc(t('matchday.injUncontested'))}</b></p>`
+    const unc = M.hurtP ? uncontestedNote(g, ctx, mine) : null
+    if (unc) html += `<p class="tl-hint"><b>${esc(t(unc.k, unc.v))}</b></p>`
     html += `<p class="tl-hint">${m.note ? `${esc(m.note)} ` : ''}${esc(hint)}</p></div>`
+    // two men with one surname (Ollie and Lewis Chessum) get their initials (QA, 6 Dec 2026)
+    const sn = new Map<string, number>()
+    for (const p of [...M.xv.map(x => x.p), ...M.benchSorted]) sn.set(surname(p.name), (sn.get(surname(p.name)) ?? 0) + 1)
+    const nm = (p: Player) => (sn.get(surname(p.name)) ?? 0) > 1 ? `${p.name.trim()[0]}. ${surname(p.name)}` : surname(p.name)
     html += `<div class="tl-cols"><div class="tl-col"><em>${esc(t('matchday.onThePitch'))}</em>`
     for (const { shirt, p } of M.xv) {
       const on = mine.onPitch.has(p.id)
@@ -424,7 +429,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
       const canFree = sq.freeLeft && p.id === m.freeCoverId
       const dis = p.id === M.waitP?.id ? false : !!M.waitP || !on || (M.lawLeft <= 0 && !canFree)
       html += `<button type="button" class="tl-row${sq.offId === p.id ? ' armed' : ''}" data-xv="${p.id}"${dis ? ' disabled' : ''}>
-        <span class="n">${shirt}</span><span class="pos">${esc(p.pos)}</span><span class="nm" title="${esc(p.name)}">${esc(surname(p.name))}</span>
+        <span class="n">${shirt}</span><span class="pos">${esc(p.pos)}</span><span class="nm" title="${esc(p.name)}">${esc(nm(p))}</span>
         ${binned ? `<i class="flag yc" title="${esc(t('matchday.inTheBin'))}"></i>` : ''}${p.injury ? `<i class="flag med" title="${esc(t('matchday.injuredFlag'))}">${glyph('medical')}</i>` : ''}${!on && !binned && !p.injury ? `<i class="flag rc" title="${esc(t('matchday.sentOff'))}"></i>` : ''}
         ${r != null ? `<span class="rt">${r.toFixed(1)}</span>` : '<span class="rt"></span>'}<span class="nrg ${energyTone(e)}" title="${esc(condWord(e))}">${e}%</span></button>`
     }
@@ -434,7 +439,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     for (const p of M.benchSorted) {
       const dis = !off || (M.left <= 0 && !M.isFreeSwap && !M.isWait) || M.blocked(p)
       html += `<button type="button" class="tl-row bench${off && M.covers(p) ? ' cover' : ''}" data-bench="${p.id}"${dis ? ' disabled' : ''}>
-        <span class="pos">${esc(p.pos)}</span><span class="nm" title="${esc(p.name)}">${esc(surname(p.name))}</span>${off && M.covers(p) ? `<i class="flag ok" title="${esc(t('matchday.naturalCover'))}">✓</i>` : ''}<span class="rt">${p.ca}</span></button>`
+        <span class="pos">${esc(p.pos)}</span><span class="nm" title="${esc(p.name)}">${esc(nm(p))}</span>${off && M.covers(p) ? `<i class="flag ok" title="${esc(t('matchday.naturalCover'))}">✓</i>` : ''}<span class="rt">${p.ca}</span></button>`
     }
     html += `</div></div>`
     html += sq.log.map(l => `<p class="tl-log">${esc(l)}</p>`).join('')

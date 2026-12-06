@@ -188,6 +188,24 @@ for (const spelling of ['token', 'purchaseToken', 'silent'] as Spelling[]) {
      'and the value landed in the bank: one heal credit, waiting for a career to collect it')
 }
 
+// ---- THE ESTATE IS OFF THE SHELF, AND ITS BUYERS ARE STILL HONOURED (6 Dec 2026) ----
+// phase.ground is no longer sold, but a receipt for one left open by an older
+// build is still a paid ground: the sweep spends it and banks the credit, so the
+// Store's "build it here with your banked credit" has something to build with.
+{
+  mem.clear()
+  ok(!SELLABLE_SKUS.includes('phase.estate') && !SELLABLE_SKUS.includes('phase.ground'),
+     'phase.estate and phase.ground are no longer on the shelf')
+  ok(CONSUMABLE_SKUS.includes('phase.ground'), 'but phase.ground is still a consumable the till knows')
+  const play = stubPlay('consume', 'token', [
+    { itemId: 'phase.ground', purchaseToken: 'stale-ground' },
+  ])
+  await playBridge()
+  await new Promise(r => setTimeout(r, 20))
+  ok(play.spent().includes('phase.ground'), 'a ground receipt left open is spent by the sweep, off the shelf or not')
+  ok(creditCount('phase.ground') === 1, 'and banked as one ground credit, still there to build')
+}
+
 // ---- A CONSUME THAT FAILS THE FIRST FEW TIMES STILL LANDS THE SALE ----
 //
 // Order GPA.3306-2919-4643-97851: paid at 19:03:45 on 1 Sept 2026, refunded at

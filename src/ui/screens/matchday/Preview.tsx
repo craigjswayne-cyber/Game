@@ -236,7 +236,7 @@ export function Preview({ fxId }: { fxId: number }) {
       if ((at as readonly number[]).includes(val as number)) {
         const n = val as number
         const what = label === 'apps' ? t('matchday.msApps', { ord: ord(n) })
-          : label === 'tries' ? t('matchday.msTry', { n: n + 1, mark: n + 1 === 50 ? 50 : 100 })
+          : label === 'tries' ? t('matchday.msTry', { mark: n + 1 === 50 ? 50 : 100 })
           : t('matchday.msPts', { mark: n < 990 ? 500 : 1000 })
         warnings.push({ level: 'note', text: t('matchday.warnMilestone', { player: pl.name, what }) })
         break

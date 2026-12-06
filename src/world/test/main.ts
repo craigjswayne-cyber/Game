@@ -25,7 +25,7 @@ import { newGame } from '../../game/newgame'
 import { beginMatch } from '../../game/matchEngine'
 import { mulberry32 } from '../../game/rng'
 import type { Weather } from '../../game/model'
-import { liteOn, motionOn } from '../device'
+import { liteOn, motionOn, motionPref } from '../device'
 import { testFixture } from './testmatch'
 import { createRunner } from '../match/runner'
 import { mountMatchScreen } from '../match/screen'
@@ -41,7 +41,7 @@ const CLUB = ((c: string) => (WOMEN_TEST && !c.startsWith('w:') ? `w:${c}` : c))
 // the phone's reduce-motion setting always wins (device.ts motionOn). Off:
 // no falling rain beyond the wet look, no glides, no pulsing; the walk-out
 // still plays.
-if (q.get('motion') === '1' || (q.get('motion') !== '0' && !navigator.webdriver)) document.documentElement.dataset.motion = 'on'
+if ((q.get('motion') === '1' || (q.get('motion') !== '0' && !navigator.webdriver)) && motionPref()) document.documentElement.dataset.motion = 'on'
 else delete document.documentElement.dataset.motion
 
 // ---- the match: the 1.9.20 engine, seeded, untouched ----

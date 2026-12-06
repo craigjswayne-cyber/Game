@@ -5,6 +5,7 @@ import { bakeOf, frameAt } from './bake'
 import { drawField, FIELD_W, isLight, PAD, readInk, refereeColour } from './draw'
 import { clamp, type Pt } from './geometry'
 import type { ClipSpec } from './types'
+import { reduceMotion } from '../../world/device'
 
 // ---------------------------------------------------------------- the component
 
@@ -30,7 +31,7 @@ export function HighlightClip({ spec, speed = 1, paused, onReveal, onDone }: {
     if (!cv) return
     const tl = bakeOf(spec).tl
     let raf = 0, clock = 0, lastNow = performance.now(), revealed = 0, landed = false, finished = false, reviewing = false, isDown = false
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const reduce = reduceMotion()
     const ink = readInk()
     const refKit = refereeColour([...spec.att, ...spec.def], [ink.refPink, ink.refOrange, ink.refCyan])
 

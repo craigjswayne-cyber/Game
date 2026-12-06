@@ -923,8 +923,10 @@ export default function App() {
                 It is hidden rather than wired up, because wiring it up would
                 hand the gate back its original problem: two quick taps at the
                 end of a season would show the Annual and dismiss it in the same
-                gesture, which is the accident the page exists to prevent. */}
-            {cur.screen !== 'annual' && (() => {
+                gesture, which is the accident the page exists to prevent.
+                The sacking sheet the same (QA, 6 Dec 2026: ten taps on a live
+                looking Continue while "You are out" waited for an answer). */}
+            {cur.screen !== 'annual' && !game.sacked && (() => {
               // THE LABEL READS THE GATE, so Continue never refuses in silence.
               // deskBlock is the one predicate: continueWeek acts on it and this
               // draws it, which is what stops a gated tap looking like a frozen

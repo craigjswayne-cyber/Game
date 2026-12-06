@@ -150,6 +150,11 @@ export interface LiveCtx {
    *  that cannot cover the front row, or mid-match when the last trained
    *  loosehead, hooker or tighthead goes off. Read before ordering them twice. */
   uncontested?: boolean
+  /** the side or sides whose front row ran out (team ids), so a touchline
+   *  sheet says whose shortage it was rather than blaming the manager's own
+   *  bench for the other side's (QA, 6 Dec 2026). Absent on a match begun
+   *  before it was kept. */
+  uncontestedBy?: string[]
   /** a penalty just kicked to touch: whose throw the lineout is (commentary) */
   touchThrow?: { teamId: string; min: number } | null
   /** the levelling factors a sin-bin ordered, kept so the scrum can be

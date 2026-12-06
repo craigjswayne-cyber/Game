@@ -1,5 +1,5 @@
 import { AdPlaceMark } from '../FloorAd'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useVisitState } from '../visitState'
 import { noteStep } from '../../game/firststeps'
 import { planSlots, useStore } from '../../store'
@@ -84,9 +84,9 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
   const storeTouch = useStore(s => s.touch)
   // every change on this board goes through here, so the feedback report's
   // count is one line: once per visit, so a dragged slider is one change
-  const touch = () => { noteUse('tactics', true); storeTouch() }
-  // a visit here is the first season checklist's "set a game plan" (firststeps.ts)
-  useEffect(() => { if (noteStep(game, 'plan')) storeTouch() }, [game, storeTouch])
+  // and the first change made here is the first season checklist's "set your
+  // game plan" (firststeps.ts): a look is not a plan (QA, 6 Dec 2026)
+  const touch = () => { noteUse('tactics', true); noteStep(game, 'plan'); storeTouch() }
   const [ttab, setTtab] = useVisitState<TTab>('ttab', TTABS.includes(initial as TTab) ? initial as TTab : 'tactics')
   const [spSub, setSpSubState] = useState<SpSub>(readSpSub)
   const [planSub, setPlanSubState] = useState<PlanSub>(readPlanSub)

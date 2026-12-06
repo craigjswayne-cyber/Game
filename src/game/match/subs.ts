@@ -290,6 +290,7 @@ export function checkFrontRow(state: GameState, ctx: LiveCtx, side: SideCtx, min
   layer(home, 'scrum', homeF)
   layer(away, 'scrum', awayF)
   ctx.uncontested = true
+  ctx.uncontestedBy = [side.teamId]
   ctx.uncontestedUndo = cause === 'yellow' ? { home: homeF, away: awayF } : null
   pushLine(state, ctx, min, 'SUB', side, 'comm.uncontestedNow', { team: teamShort(state, side.teamId), player: lost.name }, lost.id)
   // an injured man nobody came on for has already left the side a man short
@@ -598,4 +599,20 @@ export function sendOnForInjury(state: GameState, ctx: LiveCtx, side: SideCtx, p
   checkFrontRow(state, ctx, side, min, p, 'injury', !!sub)
   fieldChanged(state, ctx, side, min)
   side.lastInj = { hurtId: p.id, coverId: sub && !back ? sub.id : null, upTo: ctx.events.length }
+}
+
+/**
+ * WHOSE SHORTAGE IT IS, for the injury sheet (QA, 6 Dec 2026). The sheet read
+ * the match-wide flag and told the manager "nobody left is trained for the
+ * front row" while his own tighthead sat unused on the bench: the other side
+ * had run out. Null when the scrum is still contested; our own shortage gets
+ * the old line; the other side's names them. A match begun before the side
+ * was recorded reads our own bench instead.
+ */
+export function uncontestedNote(state: GameState, ctx: LiveCtx, mine: SideCtx): { k: string; v?: Record<string, string> } | null {
+  if (!ctx.uncontested) return null
+  const opp = mine === ctx.home ? ctx.away : ctx.home
+  const ours = ctx.uncontestedBy ? ctx.uncontestedBy.includes(mine.teamId) : !liveFrontRowCover(state, mine)
+  if (ours) return { k: 'matchday.injUncontested' }
+  return { k: 'matchday.injUncontestedOpp', v: { team: teamShort(state, opp.teamId) } }
 }

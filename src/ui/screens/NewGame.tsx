@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../../store'
-import { CHALLENGES, LEAGUE_DEFS, mediaVerdict, challengesFor, resolveSquads, wizardAim } from '../../game/newgame'
+import { CHALLENGES, LEAGUE_DEFS, mediaVerdict, challengesFor, resolveSquads, wizardAim, wizardPreview, type WizardPreview } from '../../game/newgame'
 import { dreamsFor, dreamTitle, type DreamContext } from '../../game/dream'
 import { setAmbitions } from '../../game/ambitions'
 import { COACHING_STYLES } from '../../game/tactics'
 import type { RawClub } from '../../data/types'
 import { ClubStars, Crest } from '../components'
 import { Disc } from '../Disc'
-import { playerValue } from '../../game/attributes'
 import { fmtMoney, seasonLabel } from '../../game/model'
 import { t, localeTag, compLabel } from '../../game/i18n'
 import { Glyph } from '../glyphs'
@@ -17,6 +16,7 @@ import { PRO_CHALLENGE_IDS, PRO_SEASONS, startProChallenge, type ProChallengeId 
 import { SLOTS as SAVE_SLOTS, slotName } from './Saves'
 import { rowNav } from '../rowNav'
 import { acc } from '../accent'
+import { reduceMotion } from '../../world/device'
 
 // Guided setup: STEP x OF 4, breadcrumbs, tile grids,
 // a club detail panel, and a persistent bottom action bar.
@@ -86,7 +86,10 @@ export default function NewGame() {
   // the free game keeps one career (monetise.saveSlotLimit): at the limit a
   // new career replaces one, it never takes an empty slot
   const limited = saveSlotLimit() < SAVE_SLOTS.length
-  const atLimit = (saves ?? []).length >= saveSlotLimit()
+  // with four slots, an imported career is a fifth key and does not fill one
+  // (QA, 6 Dec 2026: "all four in use" with Slot D empty); the free game's one
+  // career can be an import, so there it counts
+  const atLimit = limited ? (saves ?? []).length >= saveSlotLimit() : SAVE_SLOTS.every(sl => usedSlots.has(sl))
   const freeSlot = atLimit ? null : !usedSlots.has(activeSlot) ? activeSlot : SAVE_SLOTS.find(sl => !usedSlots.has(sl)) ?? null
   // the tiles to replace from: the four slots, and an imported career too,
   // so a free player whose one career is an import can still replace it
@@ -101,6 +104,26 @@ export default function NewGame() {
     ? defs.flatMap(d => d.clubs).find(c => c.id === clubId) ?? null
     : null
   const challenge = challengeId ? CHALLENGES.find(c => c.id === challengeId) : null
+  // the board's objective on the summary: the very career about to start,
+  // built once on its own seed and challenge (newgame.ts wizardAim)
+  // the budget and squad value on the club card, from the same career: built
+  // a moment after the tap, so the tile lights at once and the figures follow
+  const [preview, setPreview] = useState<(WizardPreview & { id: string }) | null>(null)
+  useEffect(() => {
+    if (!clubId) return
+    const id = setTimeout(() => setPreview({ id: clubId, ...wizardPreview(clubId, seed, challengeId ?? undefined) }), 30)
+    return () => clearTimeout(id)
+  }, [clubId, seed, challengeId])
+  const pv = preview && preview.id === clubId ? preview : null
+  // the club's card comes into view when a tile is picked: at 384px it opens
+  // below ten tiles with only its header showing (QA, 6 Dec 2026)
+  useEffect(() => {
+    if (step !== 1 || !clubId) return
+    const id = setTimeout(() => document.querySelector('.wiz-split .detail-panel')?.scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' }), 60)
+    return () => clearTimeout(id)
+  }, [step, clubId])
+  const aimKey = useMemo(() => (step === 3 && clubId ? wizardAim(defs, clubId, seed, challengeId ?? undefined) : ''),
+    [step, clubId, defs, seed, challengeId])
 
   /* THE DREAM (design review, wave 1): the last thing the wizard asks is the
      only thing it asks about YOU. What is offered depends on the club - a
@@ -151,7 +174,7 @@ export default function NewGame() {
     : t('wizard.needSlot')
 
   const next = () => {
-    if (step < 3) { setStep(step + 1); return }
+    if (step < 3) { if (step === 2) setName(n => capitaliseName(n.trim())); setStep(step + 1); return }
     if (!club || !targetSlot) return
     useStore.getState().setSlot(targetSlot)
     // The origin tiles (18B's "Your Story") were cut at the user's request:
@@ -354,12 +377,12 @@ export default function NewGame() {
                 </div>
                 <div className="fact-grid">
                   <div><label>{t('wizard.reputation')}</label><ClubStars rep={club.rep} /></div>
-                  <div><label>{t('wizard.finances')}</label><span style={{ color: finances(club.budget)[1], fontWeight: 700 }}>{t(finances(club.budget)[0])}</span></div>
+                  <div><label>{t('wizard.finances')}</label><span style={{ color: finances(pv?.budget ?? club.budget)[1], fontWeight: 700 }}>{pv ? t(finances(pv.budget)[0]) : '…'}</span></div>
                   <div><label>{t('wizard.starPlayer')}</label><span>{starPlayer?.name}</span></div>
                   <div><label>{t('wizard.stadium')}</label><span>{club.stadium} · {club.capacity.toLocaleString(localeTag())}</span></div>
                   <div><label>{t('wizard.mediaVerdict')}</label><span>{mediaVerdict(club, league ?? defs.find(d => d.clubs.some(c => c.id === club.id))!)}</span></div>
-                  <div><label>{t('wizard.transferBudget')}</label><span>{fmtMoney(club.budget)}</span></div>
-                  <div><label>{t('wizard.squadValue')}</label><span>{fmtMoney(squad.reduce((s, p) => s + playerValue(p.q, p.age, p.q), 0))}</span></div>
+                  <div><label>{t('wizard.transferBudget')}</label><span>{pv ? fmtMoney(pv.budget) : '…'}</span></div>
+                  <div><label>{t('wizard.squadValue')}</label><span>{pv ? fmtMoney(pv.squadValue) : '…'}</span></div>
                   <div><label>{t('wizard.squadSize')}</label><span>{squad.length}</span></div>
                 </div>
               </div>
@@ -393,7 +416,9 @@ export default function NewGame() {
                 // a name starts with a capital, whatever the keyboard did (owner,
                 // 18 Oct 2026): the first letter of each word, the rest as typed,
                 // so an inner capital such as McAllister's survives
-                value={name} onChange={e => setName(capitaliseName(e.target.value))}
+                maxLength={NAME_MAX}
+                value={name} onChange={e => setName(capitaliseFirst(e.target.value))}
+                onBlur={() => setName(n => capitaliseName(n))}
                 onFocus={e => {
                   // keep the field visible above the software keyboard
                   const el = e.target
@@ -422,7 +447,7 @@ export default function NewGame() {
           <>
             <div className="wizard-hint">{t('wizard.allSet')}</div>
             {saves != null && (freeSlot ? (
-              <div className="meta muted" style={{ margin: '0 0 8px' }}>{t('wizard.savesTo', { slot: slotName(freeSlot) })}</div>
+              <div className="meta muted" style={{ margin: '0 16px 8px' }}>{t('wizard.savesTo', { slot: slotName(freeSlot) })}</div>
             ) : (
               <div className="card">
                 <label className="fact-label">{t(limited ? 'wizard.slotsFreeFull' : 'wizard.slotsFull')}</label>
@@ -451,7 +476,7 @@ export default function NewGame() {
                 <div><label>{t('wizard.season')}</label><span>{seasonLabel(0)}</span></div>
                 {challenge && <div><label>{t('wizard.challenge')}</label><span>{t(challenge.title)}</span></div>}
                 {proId && <div><label>{t('wizard.challenge')}</label><span>{t(`pro.${proId}`)}</span></div>}
-                <div><label>{t('wizard.objective')}</label><span>{(() => { const s = t(wizardAim(defs, club.id, seed)); return s.charAt(0).toLocaleUpperCase(localeTag()) + s.slice(1) })()}</span></div>
+                <div><label>{t('wizard.objective')}</label><span>{(() => { const s = t(aimKey); return s.charAt(0).toLocaleUpperCase(localeTag()) + s.slice(1) })()}</span></div>
               </div>
             </div>
             <div className="card">
@@ -484,7 +509,25 @@ export default function NewGame() {
   )
 }
 
-/** Upper-case the first letter of every word, leaving the rest as typed. */
+/** The longest manager's name the game takes (QA, 6 Dec 2026: 64 letters
+ *  wrapped to three lines on the summary, Profile and Club). */
+export const NAME_MAX = 30
+/** Words that stay as typed after the first: "van der Merwe", "de Villiers",
+ *  "the Third" (QA, 6 Dec 2026). */
+const NAME_SMALL = new Set(['van', 'von', 'der', 'den', 'de', 'del', 'della', 'des', 'du', 'di', 'da', 'dos', 'das', 'le', 'la', 'les', 'ten', 'ter', 'the', 'of', 'and', 'y', 'e'])
+/** Upper-case the first letter of every word, leaving the rest as typed; a
+ *  particle after the first word keeps its small letter. Applied when the
+ *  field is left and on Confirm; while typing only the first letter is
+ *  raised, so "van" is not turned into "Van" a letter at a time. */
 export function capitaliseName(s: string): string {
-  return s.replace(/(^|[\s-])(\p{Ll})/gu, (_, sep: string, ch: string) => sep + ch.toLocaleUpperCase(localeTag()))
+  let first = true
+  return s.replace(/(^|[\s-])([^\s-]+)/gu, (_, sep: string, word: string) => {
+    const keep = !first && NAME_SMALL.has(word)
+    first = false
+    return sep + (keep ? word : word.replace(/^\p{Ll}/u, ch => ch.toLocaleUpperCase(localeTag())))
+  })
+}
+/** While typing: only the very first letter is raised. */
+export function capitaliseFirst(s: string): string {
+  return s.replace(/^(\s*)(\p{Ll})/u, (_, sp: string, ch: string) => sp + ch.toLocaleUpperCase(localeTag()))
 }

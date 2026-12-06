@@ -14,7 +14,9 @@ import { startPreview } from './lib/preview.mjs'
 // silently diverge from what the title screen shows
 import { readFileSync } from 'node:fs'
 import { ok, failures } from './lib/probe.mjs'
-const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+// the version the app shows: displayVersion while a release is in the works
+const version = pkg.displayVersion ?? pkg.version
 
 const server = await startPreview(0, 2500)
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM ?? '/opt/pw-browsers/chromium' })

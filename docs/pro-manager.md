@@ -16,6 +16,13 @@ card), `src/game/monetise.ts` (products, entitlement, prices),
 
 * No adverts.
 * Three skins only Pro managers get (Midnight, Heritage, Stealth).
+* The ground styles (6 Dec 2026, owner): Brick, Timber or Concrete for the
+  club's buildings, chosen on the Club infrastructure picture
+  (`src/game/estatestyle.ts`). As built stays free, and anyone can preview
+  every style live; keeping one needs Pro Manager. A kept style stays in the
+  save and is drawn only while Pro Manager is owned. Old buyers of
+  `phase.estate` own the styles too. The Estate itself is off the shelf
+  (`SELLABLE_SKUS`); its buyers keep what they paid for.
 * Four career save slots (1.9.2). A free player has one; one who already
   had more before 1.9.2 keeps every career playable (`monetise.saveSlotLimit`,
   `PRO_SAVE_SLOTS`). The web build and the paid edition keep four.
@@ -179,15 +186,15 @@ variants. English copy:
 | --- | --- |
 | title | PRO MANAGER |
 | firstLine | The whole game is free, and it stays free. Pro Manager is an optional extra. |
-| benefitAds / benefitSkins / benefitSlots / benefitBack | No adverts / Three skins only Pro managers get / Four career save slots / Backs an independent game |
+| benefitAds / benefitSkins / benefitGround / benefitSlots / benefitBack | No adverts / Three skins only Pro managers get / Ground styles: brick, timber or concrete / Four career save slots / Backs an independent game |
 | buy / free | Become Pro / Continue Free |
 | laterFine | Nothing about the rugby changes. You can become Pro later from the Store. |
 | offerTag | ONE-TIME OFFER |
 | offerLine | Pro Manager at a lower price, offered this once. Bought once, yours for good. |
 | offerFine | This price is shown once. Continue Free keeps your game exactly as it is, and Pro stays in the Store at its usual price. |
 | off / usually | {n}% OFF / Usually {price} |
-| reminderLine | Pro Manager takes the adverts away, adds three skins and gives you four save slots. It's in the Store whenever you want it. |
-| done | You are a Pro Manager. Thank you for backing the game. The three skins are waiting in Settings. |
+| reminderLine | Pro Manager takes the adverts away, adds three skins and the ground styles, and gives you four save slots. It's in the Store whenever you want it. |
+| done | You're a Pro Manager. Thanks for backing the game. The three skins are in Settings, and the ground styles are in Club infrastructure. |
 
 Layout: a centred card, max 380px wide, 16px gutters, scrolls inside itself
 on a short screen, clear of the safe areas and the advert inset. Both buttons
@@ -219,7 +226,8 @@ already seen them can buy from the Store at any time.
 
 > PHASE: Rugby Manager is free to play in full. "Pro Manager" is a single
 > optional non-consumable that removes adverts, unlocks three cosmetic
-> skins and raises the save slots from one career to four; it changes
+> skins and three cosmetic building styles for the player's ground, and
+> raises the save slots from one career to four; it changes
 > nothing about how a match or a season plays. It is sold in two ways: the
 > regular product (phase.supporter) on the in-game Store (Hub > Store), and
 > a one-time lower-priced product (phase.supporter.intro) offered once, after
@@ -239,7 +247,7 @@ Do not change `phase.supporter` or its price.
    **One-time products** > **Create one-time product**.
 2. Product ID: `phase.supporter.intro` (permanent; cannot be changed).
 3. Name: `Pro Manager (one-time offer)`.
-   Description: `Pro Manager at a one-time lower price: no adverts, three skins only Pro managers get and four career save slots. Nothing about the rugby changes.`
+   Description: `Pro Manager at a one-time lower price: no adverts, three skins only Pro managers get, ground styles for your club's buildings and four career save slots. Nothing about the rugby changes.`
 4. Purchase option: one **Buy** option, **not** a rental, and do not mark it
    consumable (the app never consumes it: it is acknowledged on purchase and
    stays owned, exactly like `phase.supporter`).
@@ -259,8 +267,8 @@ Do not change `phase.supporter` or its price.
    $1.19 against $1.99); check the per-storefront prices the same way.
 4. Localisation (English (U.K.) and others as wished): display name
    `Pro Manager (one-time offer)`, description `No adverts, three skins
-   only Pro managers get and four career save slots, at a one-time lower
-   price.`
+   only Pro managers get, ground styles for your club's buildings and four
+   career save slots, at a one-time lower price.`
 5. Review information: a screenshot of the offer card
    (`pro-offer-en-412x915.png`) and the review notes from section 7.
 6. Add it to the next app version submission (a first IAP must be submitted

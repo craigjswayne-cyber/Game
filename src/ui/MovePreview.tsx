@@ -3,6 +3,7 @@ import { MOVE_BY_ID } from '../game/moves'
 import { FLIGHT, TRACKS, trackAt, type K } from './clipPlays'
 import { MoveDiagram } from './tacticsArt'
 import { DiscDot } from './Disc'
+import { reduceMotion } from '../world/device'
 
 /**
  * A MOVE, PLAYED ON A LOOP (1.8.2, owner: "Playbook - needs GIF/animated
@@ -148,8 +149,7 @@ export function planFor(id: string): Plan | null {
   return { roles, at, ball, them, finisher, T, view, trails, passes }
 }
 
-const reducedMotion = () =>
-  typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const reducedMotion = () => typeof window !== 'undefined' && reduceMotion()
 
 const st = (fill: string, stroke: string, w: number): CSSProperties => ({ fill, stroke, strokeWidth: w })
 
@@ -162,7 +162,7 @@ export default function MovePreview({ id }: { id: string }) {
   useEffect(() => {
     const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)')
     if (!mq) return
-    const on = () => setReduce(mq.matches)
+    const on = () => setReduce(reducedMotion())
     mq.addEventListener?.('change', on)
     return () => mq.removeEventListener?.('change', on)
   }, [])

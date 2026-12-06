@@ -26,7 +26,9 @@ function youSaid(item: PressItem): string {
   const answer = speech(pressAnswer(item))
   const reaction = prose(pressReaction(item))
   if (!answer) return reaction ? `${t('world.prNoAnswer')} ${reaction}` : t('world.prNoAnswer')
-  if (reaction) return t('world.prYouSaid', { answer, reaction })
+  // an answer that already ends in a full stop inside its quotes does not
+  // get a second one after them (QA, 6 Dec 2026: "My door's open.”.")
+  if (reaction) return t('world.prYouSaid', { answer, reaction }).replace(/([.!?…][”"’»」』]?)[.。](?=\s)/u, '$1')
   // no reaction filed: the line ends on the answer. Cut where the reaction
   // would go and drop whatever joined it (a colon, a full stop, a bracket),
   // since each language joins the two its own way
