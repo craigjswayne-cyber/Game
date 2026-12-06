@@ -196,9 +196,9 @@ export const BOARD_SPOTS: [number, number][] = [
   [0.25, 0.075], [0.5, 0.075], [0.75, 0.075], // 1 2 3
   [0.385, 0.205], [0.615, 0.205], // 4 5
   [0.17, 0.335], [0.83, 0.335], [0.5, 0.375], // 6 7 8
-  [0.4, 0.505], [0.64, 0.56], // 9 10
-  [0.1, 0.745], [0.36, 0.705], [0.64, 0.705], [0.9, 0.745], // 11 12 13 14
-  [0.5, 0.825], // 15
+  [0.4, 0.5], [0.64, 0.55], // 9 10
+  [0.13, 0.73], [0.375, 0.69], [0.625, 0.69], [0.87, 0.73], // 11 12 13 14
+  [0.5, 0.8], // 15
 ]
 
 /** The field drawn a few degrees off flat, from a seat behind the posts: the
@@ -224,7 +224,7 @@ const across = (v: number, u0 = 0, u1 = 1) => {
  * board of any size.
  */
 export function BoardGrass() {
-  const STRIPES = 12, TRY = 0.93
+  const STRIPES = 12, TRY = 0.94
   const quad = (v0: number, v1: number) => {
     const a = boardAt(0, v0), b = boardAt(1, v0), c = boardAt(1, v1), d = boardAt(0, v1)
     return `${a.x},${a.y} ${b.x},${b.y} ${c.x},${c.y} ${d.x},${d.y}`
@@ -245,11 +245,11 @@ export function BoardGrass() {
         <polyline points={[boardAt(0, 0), boardAt(0, 1)].map(p => `${p.x},${p.y}`).join(' ')} />
         <polyline points={[boardAt(1, 0), boardAt(1, 1)].map(p => `${p.x},${p.y}`).join(' ')} />
         <line {...across(0.018)} />
-        <line {...across(0.65)} />
+        <line {...across(0.64)} />
         <line {...across(TRY)} />
         <line {...across(0.995)} />
         <line {...across(0.165)} className="g-dash" />
-        {[0.018, 0.65, TRY].flatMap(v => ticks.map(u => tick(u, v, `${u}-${v}`)))}
+        {[0.018, 0.64, TRY].flatMap(v => ticks.map(u => tick(u, v, `${u}-${v}`)))}
         <line x1={post(0.465).x} y1={post(0.465).y} x2={post(0.535).x} y2={post(0.535).y} className="g-bar" />
       </g>
       <g className="g-post">

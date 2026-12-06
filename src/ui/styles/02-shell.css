@@ -344,8 +344,12 @@
   position: sticky;
   top: 0;
   z-index: 6;
-  background: var(--glass);
-
+  /* SOLID, NOT GLASS (6 Dec 2026). At 85 to 97% the rows scrolling under it
+     showed through as faded type behind the tabs and the squad count, which
+     read as a fault, not as glass. The pane's own colour, opaque, with a
+     hairline where the list passes under it. */
+  background: var(--glass-tone);
+  border-bottom: 1px solid var(--glass-line);
 }
 
 /* a section's own action, on the section's own heading row */
@@ -621,10 +625,10 @@ a.submenu-item { text-decoration: none; box-sizing: border-box; }
 .section-title > span:first-child { align-items: center; }
 
 /* THE GLASS THAT BLURS (2.0 stage 4). The panels a thumb meets first are
-   glass over the world: the nav, the slide-out menus, a tab strip and the
-   controls that ride along over a long list, where the rows passing under
-   them are what the blur softens. A panel inside one of these sits on glass
+   glass over the world: the nav, the slide-out menus and a tab strip. The
+   controls that ride along over a long list are solid (above), so they do
+   not blur. A panel inside one of these sits on glass
    already and does not blur again. Weak phones get none (tokens.css). */
-.bottom-nav, .submenu, .sticky-controls, .tab-bar {
+.bottom-nav, .submenu, .tab-bar {
   -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
 }
