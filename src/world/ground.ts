@@ -100,6 +100,13 @@ function rngOf(seed: number) {
 
 // plain colours are shared, so a ground has a few dozen materials, not hundreds
 let MATS = new Map<string | number, THREE.MeshLambertMaterial>()
+/** THE STANDS RISE WITH THE GROUND (bug audit, 6 Dec 2026). Every stand,
+ *  terrace and shed, and the letters in the seats, carries the reveal's
+ *  'stadium' tag (userData.fac), so when a bought stand lifts the ground a
+ *  level the estate view raises the whole of the new ground out of the grass
+ *  as it does a facility. `stand` tells them from the builders' crane, which
+ *  wears the same tag while the work is on. */
+const standTag = <T extends THREE.Object3D>(o: T): T => { o.userData.fac = 'stadium'; o.userData.stand = true; return o }
 const mat = (color: string | number, extra?: Partial<THREE.MeshLambertMaterialParameters>) => {
   if (extra) return new THREE.MeshLambertMaterial({ color, flatShading: true, ...extra })
   let m = MATS.get(color)
@@ -307,6 +314,7 @@ interface Pocket { from: number; to: number; coats: string[] }
 /** stepped open terrace along one side, rows = how many steps */
 function terrace(len: number, rows: number, colour: string, fill = 0, rnd: () => number = Math.random, pocket?: Pocket): THREE.Group {
   const grp = new THREE.Group()
+  standTag(grp)
   const conc = mat('#b8ab98'), crush = mat('#d9d2c4')
   for (let r = 0; r < rows; r++) {
     grp.add(box(len, 0.45 * (r + 1), 0.9, r % 2 ? conc : crush, 0, 0, r * 0.9))
@@ -332,6 +340,7 @@ function terrace(len: number, rows: number, colour: string, fill = 0, rnd: () =>
 function coveredStand(len: number, rows: number, seat: string, trim: string, fill = 0, rnd: () => number = Math.random, lights = false,
   opts: { roof?: boolean; seats?: boolean; boxes?: number; pocket?: Pocket } = {}): THREE.Group {
   const grp = new THREE.Group()
+  standTag(grp)
   const roofed = opts.roof !== false, seated = opts.seats !== false
   const seatM = mat(seat), stepM = mat(seated ? '#a39b8e' : '#b8ab98'), stepM2 = mat('#d9d2c4'), steel = mat('#4d5257')
   for (let r = 0; r < rows; r++) {
@@ -681,6 +690,8 @@ interface SweptOut {
 
 function sweptStand(o: Swept): SweptOut {
   const group = new THREE.Group()
+  // a stand is the ground itself, raised with the level (standTag)
+  standTag(group)
   const profs = o.path.map((_, i) => profileOf(o.spec(i)))
   const kinds = profs[0].kinds
   // which strips belong to the upper tier, so it can take its own colour
@@ -1120,7 +1131,8 @@ export function buildGround(spec: GroundSpec): Ground {
     if (!text) return
     const out = seatLetters(ax, az, bx2, bz, nx, nz, rows, text, -1, 0, nz > 0 ? 1 : -1, pxW)
     // a club whose second colour is pale against the seats gets its first colour's dark twin instead
-    for (const [geo, c] of [[out.letters, T], [out.stripes, T]] as const) if (geo) { const m = new THREE.Mesh(geo, mat(c)); m.receiveShadow = true; root.add(m) }
+    // the letters are in the seats, so they rise with them
+    for (const [geo, c] of [[out.letters, T], [out.stripes, T]] as const) if (geo) { const m = new THREE.Mesh(geo, mat(c)); m.receiveShadow = true; root.add(standTag(m)) }
   }
   /** spectators in knots of two to six along a rail at z, on the side `out` (people talk in groups at a club) */
   const knots = (x0: number, x1: number, z: number, out: number, n: number) => {
@@ -1192,6 +1204,7 @@ export function buildGround(spec: GroundSpec): Ground {
     // THE SHED behind the far posts: covered standing on three steps, its open front to the camera
     {
       const sh = DR.standingShed(P, 46, S, T, Math.max(0.25, fill), cr)
+      standTag(sh.group)
       const D = 4.6, x0 = -fx - 2.2 - D / 2
       add(sh.group, x0, 0, -Math.PI / 2)
       for (let i = 0; i < sh.people.length; i += 3) spots.push(x0 - sh.people[i + 2], sh.people[i + 1], sh.people[i])
@@ -1862,7 +1875,10 @@ export function buildGround(spec: GroundSpec): Ground {
   if (spec.reveal?.length) {
     const want = new Set(spec.reveal)
     const found: THREE.Object3D[] = []
-    root.traverse(o => { if (o.userData.fac && want.has(o.userData.fac as SiteId) && o !== pitch) found.push(o) })
+    // while the builders are on the ground the new stand is not up yet: the
+    // crane rises, the stands stay as they are (standTag)
+    const standsToo = site !== 'stadium'
+    root.traverse(o => { if (o.userData.fac && want.has(o.userData.fac as SiteId) && o !== pitch && (standsToo || !o.userData.stand)) found.push(o) })
     for (const o of found) {
       // a tagged piece inside another tagged piece goes with its parent
       if (found.some(p => p !== o && p.getObjectById(o.id))) continue
