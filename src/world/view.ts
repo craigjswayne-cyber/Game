@@ -161,8 +161,21 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   world.add(clouds)
 
   // THE MUD: one see-through layer over the pitch, faded in as the rain works it up
-  const mudMat = new THREE.MeshLambertMaterial({ map: mudTexture(), transparent: true, opacity: 0, depthWrite: false,
+  // the mud spreads from the worst of it (mud.ts: the wear field is the layer's alpha
+  // map, shown above a threshold that falls as the match's mud rises), and it shines
+  // where the water sits
+  // (drawn the first time the match has any mud: a dry afternoon never pays for it)
+  const mudNow = { value: 0 }
+  const mudMat = new THREE.MeshPhongMaterial({
+    specular: '#000000', shininess: 28, transparent: true, depthWrite: false,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+  mudMat.onBeforeCompile = sh => {
+    sh.uniforms.uMud = mudNow
+    sh.fragmentShader = 'uniform float uMud;\n' + sh.fragmentShader.replace('#include <alphamap_fragment>',
+      '#include <alphamap_fragment>\n\t{ float th = 1.0 - uMud * 0.8;\n'
+      + '\tdiffuseColor.a = smoothstep( th - 0.1, th + 0.06, diffuseColor.a ) * 0.95 * ( 1.0 - 0.5 * texture2D( alphaMap, vAlphaMapUv ).r ); }')
+  }
+  mudMat.customProgramCacheKey = () => 'mud-spread'
   const mud = new THREE.Mesh(new THREE.PlaneGeometry(FIELD_L + IN_GOAL * 2, FIELD_W), mudMat)
   mud.rotation.x = -Math.PI / 2; mud.position.y = 0.03; mud.receiveShadow = true; mud.visible = false
   light.groundLit(mudMat)
@@ -420,9 +433,14 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     setSun: s => { light.setSun(s); redraw = true },
     backdrop: () => light.backdrop(),
     setMud: m => {
-      // a thin film shows first; a bog is nearly solid in the worst places
-      const o = Math.min(0.95, Math.max(0, m) * 1.5)
-      mudMat.opacity = o; mud.visible = o > 0.02
+      // the worst of it first, spreading outwards as the rain works the pitch up
+      mudNow.value = Math.min(1, Math.max(0, m)); mud.visible = mudNow.value > 0.02
+      if (mud.visible && !mudMat.map) {
+        const t = mudTexture()
+        mudMat.map = t.map; mudMat.alphaMap = t.field; mudMat.specularMap = t.sheen; mudMat.needsUpdate = true
+      }
+      mudMat.specular.setScalar(0.32 * mudNow.value)
+      redraw = true
     },
     setScore: (hs, as, h, a, min) => g.setScore({ home: hs, away: as, h, a, min, hc: kitNow.home.fill, ac: kitNow.away.fill }),
     setKits: (h, a) => {

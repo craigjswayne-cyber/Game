@@ -298,13 +298,15 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
   // shadows' shapes stay the real ones, only the sunlit grass is as bright as it looks.
   const groundBoost = { value: 1 }
   const groundLit = (m: THREE.Material) => {
-    m.onBeforeCompile = sh => {
+    const prev = m.onBeforeCompile.bind(m), prevKey = m.customProgramCacheKey.bind(m)
+    m.onBeforeCompile = (sh, r) => {
+      prev(sh, r)
       sh.uniforms.uSunBoost = groundBoost
       sh.fragmentShader = 'uniform float uSunBoost;\n' + sh.fragmentShader.replace('#include <lights_fragment_begin>',
         THREE.ShaderChunk.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );',
           'getDirectionalLightInfo( directionalLight, directLight );\n\t\tdirectLight.color *= uSunBoost;'))
     }
-    m.customProgramCacheKey = () => 'ground-sun'
+    m.customProgramCacheKey = () => `${prevKey()}|ground-sun`
     m.needsUpdate = true
   }
   if (surfaces) for (const m of [surfaces.pitch, surfaces.apron, surfaces.land]) groundLit(m)
@@ -396,8 +398,12 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
       // pitch catches the light, a long soft glint towards the sun by day and a
       // sheen under each floodlight by night; dry grass and snow do not
       const sheen = s ? wet : api.look === 'wet' ? 0.85 : 0   // the rain look previewed on its own is wet
-      surfaces.pitch.specular.setScalar(0.34 * sheen * (0.6 + 0.4 * n))
-      surfaces.pitch.shininess = 18 + 22 * sheen
+      // A MUDDY PITCH shines in its mud even between showers, most in its puddles; its
+      // sheen map (mud.ts) keeps the grass itself dull, so the rain's sheen is lifted to match
+      const mudded = (surfaces.pitch.userData.mud as number | undefined) ?? 0
+      const rainSheen = 0.34 * sheen * (0.6 + 0.4 * n) * (surfaces.pitch.specularMap ? 1.5 : 1)
+      surfaces.pitch.specular.setScalar(Math.max(rainSheen, 0.26 * mudded))
+      surfaces.pitch.shininess = 18 + 22 * Math.max(sheen, mudded)
     }
   }
   const api: Lighting = {
