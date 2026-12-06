@@ -53,12 +53,12 @@ export function writeMatchPrefs(p: MatchPrefs) {
 
 /** THE SCREEN CHANGED MID-MATCH (Match settings on either screen): the match day
  *  screen swaps one for the other on the line he had read */
-const screenWatchers = new Set<() => void>()
+const screenWatchers = new Set<(screen: MatchScreenPref) => void>()
 export function setMatchScreen(screen: MatchScreenPref) {
   writeMatchPrefs({ ...readMatchPrefs(), screen })
-  for (const f of screenWatchers) f()
+  for (const f of screenWatchers) f(screen)
 }
-export function onMatchScreen(fn: () => void): () => void {
+export function onMatchScreen(fn: (screen: MatchScreenPref) => void): () => void {
   screenWatchers.add(fn)
   return () => { screenWatchers.delete(fn) }
 }

@@ -18,7 +18,7 @@ export default function MatchDay() {
   // classic screen for a match the assistant has already played (Instant Result's
   // full-time card) and whenever the ground cannot be drawn or fetched.
   const [classic, setClassic] = useState(() => readMatchPrefs().screen === 'classic' || !canDraw())
-  useEffect(() => onMatchScreen(() => setClassic(readMatchPrefs().screen === 'classic' || !canDraw())), [])
+  useEffect(() => onMatchScreen(screen => setClassic(screen === 'classic' || !canDraw())), [])
 
   // ONE DECISION POINT, OR THE SCREEN LIES.
   //

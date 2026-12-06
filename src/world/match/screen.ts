@@ -44,8 +44,7 @@ import { sponsorsFor } from '../sponsors'
 import { groundFor } from '../fromgame'
 import { FAC_IDS } from '../facilities'
 import { seedDeals } from '../../game/commercial'
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { markup } from './markup'
 import { IcoPause, IcoPlay, IcoFastForward, IcoPeople } from '../../ui/icons'
 import { Crest } from '../../ui/crest'
 import { nationNameIn } from '../../game/nations'
@@ -59,7 +58,7 @@ import type { Runner } from './runner'
 import { createTouchline, type Touchline, type TouchActions } from './touchline'
 
 // the same five icons as the 1.9.20 match screen, drawn once as markup
-const ico = (c: () => unknown, props?: object) => renderToStaticMarkup(createElement(c as never, props as never))
+const ico = (c: () => unknown, props?: object) => markup(c, props)
 const ICONS = { play: ico(IcoPlay), pause: ico(IcoPause), skip: ico(IcoFastForward), squad: ico(IcoPeople),
   chart: ico(Glyph as never, { name: 'chart' }), settings: ico(Glyph as never, { name: 'settings' }) }
 

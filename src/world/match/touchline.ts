@@ -23,8 +23,7 @@
  * coverInjury, swapShirts, undoSubstitution, applyTeamTalk and
  * applyTacticsChange. The words are 1.9.20's own keys.
  */
-import { createElement } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
+import { markup } from './markup'
 import { Glyph } from '../../ui/glyphs'
 import { t, posName } from '../../game/i18n'
 import {
@@ -45,7 +44,7 @@ import { surname } from '../../game/surname'
 import type { MatchEvent } from '../../game/model'
 import type { Runner, Stop } from './runner'
 
-const glyph = (name: string) => renderToStaticMarkup(createElement(Glyph as never, { name } as never))
+const glyph = (name: string) => markup(Glyph as never, { name }, `glyph:${name}`)
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
 /** The assistant's word for how much a man has left (SquadSheet.tsx condWord). */

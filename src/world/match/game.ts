@@ -70,6 +70,9 @@ export function storeRunner(api: MatchStore): Runner {
   const st = () => api.getState()
   const ctx = st().liveMatch!.ctx
   const tkl: Snap[] = [{ ev: 0, h: 0, a: 0, ph: 0, pa: 0 }]
+  // a match already under way (switched to from the classic screen): the counts as
+  // they stand, so the stats and the possession carry on rather than start at nothing
+  if (ctx.tick > 0) tkl.push({ ev: Math.max(0, ctx.events.length - 1), h: tklOf(ctx.home), a: tklOf(ctx.away), ph: ctx.home.poss, pa: ctx.away.poss })
   const snap = () => tkl.push({ ev: ctx.events.length, h: tklOf(ctx.home), a: tklOf(ctx.away), ph: ctx.home.poss, pa: ctx.away.poss })
   let ver = 0
   const stop = (): Stop | null => {

@@ -72,12 +72,31 @@ function swCacheName() {
       // taken the page, so they were never in its cache, and an update's new
       // cache dropped the rest: offline, once the browser's own cache let them
       // go, the titles fell back to the phone's sans. 22 files, about 400 KB.
-      const assets = (await readdir(`${outDir}/assets`).catch(() => [] as string[]))
-        // NOT THREE.JS (2.0, review I-7): three-*.js and the estate-*.js that
-        // loads it are only for the ground on the Infrastructure screen. A new
-        // install would otherwise download 580 KB in the background whether or
-        // not the player ever opens it; the fetch handler caches them on first use.
-        .filter(f => /\.(js|css|woff2)$/.test(f) && !/^[a-z]{2}-/.test(f) && !/^(three|estate)-/.test(f))
+      const files = await readdir(`${outDir}/assets`).catch(() => [] as string[])
+      // NOT THREE.JS (2.0, review I-7), NOR ANYTHING THAT LOADS IT. three-*.js
+      // and the world code are only for the ground (the Infrastructure screen
+      // and, since stage 6, the match screen). A new install would otherwise
+      // download them in the background whether or not the player ever opens
+      // either; the fetch handler caches them on first use. Read off the built
+      // chunks themselves: every chunk that imports three-*.js, or imports one
+      // that does, and so on (the chunk names are the bundler's to choose, and
+      // the world code is shared between the two screens' chunks).
+      const statics = new Map<string, string[]>()
+      for (const f of files.filter(x => x.endsWith('.js'))) {
+        const code = await readFile(`${outDir}/assets/${f}`, 'utf8')
+        // from"./x.js" and import"./x.js"; a lazy import("./x.js") is a door, not a load
+        statics.set(f, [...code.matchAll(/(?:from|import)\s*["']\.\/([^"']+\.js)["']/g)].map(m => m[1]))
+      }
+      const world = new Set(files.filter(f => /^three-/.test(f)))
+      for (let grew = true; grew;) {
+        grew = false
+        for (const [f, deps] of statics) if (!world.has(f) && deps.some(d => world.has(d))) { world.add(f); grew = true }
+      }
+      // and the first download never carries it: an index that loads three is a broken split
+      const boot = [...world].find(f => /^index-/.test(f))
+      if (boot) throw new Error(`sw-cache-name: ${boot} loads three.js at boot`)
+      const assets = files
+        .filter(f => /\.(js|css|woff2)$/.test(f) && !/^[a-z]{2}-/.test(f) && !world.has(f))
         .map(f => `./assets/${f}`)
       await writeFile(file, src
         .replace(/const CACHE = '[^']*'/, `const CACHE = '${name}'`)

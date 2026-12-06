@@ -196,7 +196,7 @@ try {
   await page.waitForTimeout(3000)
   await shot(page, '13-before-reload')
   const before = await page.evaluate(() => { const lm = window.rugbyStore.getState().liveMatch; return { id: lm.fixture.id, h: lm.ctx.home.score, a: lm.ctx.away.score, week: window.rugbyStore.getState().game.week } })
-  await page.reload()
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 })
   await page.waitForFunction(() => { const s = window.rugbyStore?.getState(); return s && s.game && !s.liveMatch && !s.resuming }, null, { timeout: 60000 })
   await page.waitForTimeout(1500)
   await shot(page, '14-after-reload')
