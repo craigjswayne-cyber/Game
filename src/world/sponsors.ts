@@ -11,12 +11,24 @@
  * they hold all season and change at the rollover.
  *
  * The game has no competition title sponsors, so none is added.
+ *
+ * THE DEALS FIRST, AND THE INVENTED NAMES ONLY FOR A GAP (bug audit, 6 Dec
+ * 2026). The manager's run always took one or two invented partners on top
+ * of the signed deals, so a club with all four slots sold still showed brands
+ * it had never signed, and the stadium sponsor went up last as a bare place
+ * name. The boards now carry the save's deals in the order a ground shows
+ * them (the shirt, the stadium, the kit, the sleeve), the stadium sponsor
+ * as the ground's name ("Stanmoor Stadium"), and the generated names fill
+ * only the boards the deals do not.
  */
 import type { GameState } from '../game/model'
 import { NAMES, hash, type SlotId } from '../game/commercial'
 
-/** the order the manager's deals go up: the front of the shirt first */
-const ORDER: SlotId[] = ['shirt', 'kit', 'sleeve', 'naming']
+/** the order the manager's deals go up: the front of the shirt, then the
+ *  name over the ground, then the kit maker and the sleeve */
+const ORDER: SlotId[] = ['shirt', 'naming', 'kit', 'sleeve']
+/** how many different names a run of boards carries before it repeats */
+export const BOARD_NAMES = 4
 /** the brands a board can carry (the naming list is place names, not brands) */
 const POOL = [...NAMES.shirt, ...NAMES.kit, ...NAMES.sleeve]
 
@@ -37,13 +49,15 @@ export function sponsorsFor(state: GameState, clubId: string): string[] {
     for (const slot of ORDER) {
       const d = state.deals[slot]
       // a slot whose term has run and nobody has signed is an empty board, not an old name
-      if (d && d.until >= state.season && !mine.includes(d.sponsor)) mine.push(d.sponsor)
+      if (!d || d.until < state.season || d.from > state.season) continue
+      // naming rights buy the ground's name, so that is what the board says
+      const name = slot === 'naming' ? `${d.sponsor} Stadium` : d.sponsor
+      if (!mine.includes(name)) mine.push(name)
     }
-    // one or two local partners fill the run, so the boards are never one name over and over
-    const extra = 1 + (hash(state.seed, `${key}|extra`) % 2)
-    return [...mine, ...pick(state.seed, `${key}|filler`, Math.max(extra, 4 - mine.length), mine)]
+    // invented local partners only for the boards the deals leave empty
+    return [...mine, ...pick(state.seed, `${key}|filler`, Math.max(0, BOARD_NAMES - mine.length), mine)]
   }
-  const n = 4 + (hash(state.seed, `${key}|n`) % 3)
+  const n = BOARD_NAMES + (hash(state.seed, `${key}|n`) % 3)
   return pick(state.seed, key, n, [])
 }
 
