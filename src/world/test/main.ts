@@ -450,7 +450,15 @@ function showLines(upTo: number) {
   if (upTo <= shownTo) return
   shownTo = upTo
   walk?.passed(upTo)
-  const recent = events.slice(0, upTo + 1).map((e, k) => ({ e, k })).filter(x => x.e.text && x.e.type !== 'SUB').slice(-2)
+  // only the moment on the pitch now: a line from an earlier moment goes when
+  // the next one starts (owner, 6 Dec: a try showed under the last kick's line)
+  // a conversion straight after its try is part of the try's moment
+  const ats = [...new Set(clips.map(c => c.at).filter(a => a <= upTo))]
+  const kindAt = (a: number) => clips.find(c => c.at === a)?.spec.kind
+  let p = ats.length - 2
+  if (p >= 0 && ats[p + 1] === ats[p] + 1 && kindAt(ats[p]) === 'try' && kindAt(ats[p + 1]) === 'kick') p--
+  const from = p >= 0 ? ats[p] + 1 : 0
+  const recent = events.slice(0, upTo + 1).map((e, k) => ({ e, k })).filter(x => x.k >= from && x.e.text && x.e.type !== 'SUB').slice(-2)
   feedTo(feed, recent.map(x => lineRow(x.e, x.k, 'card glass')))
   const [h, a] = scoreTo(upTo)
   $('.sb-score').textContent = `${h} – ${a}`
