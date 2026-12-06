@@ -31,7 +31,7 @@
  */
 import './test.css'
 import { newGame } from '../../game/newgame'
-import { beginMatch, stepTick, resolveDecision } from '../../game/matchEngine'
+import { beginMatch } from '../../game/matchEngine'
 import { mulberry32 } from '../../game/rng'
 import { buildClip, momentAt, frameAt, clipLength, clipTimeline, attacksRight, secondHalfAt, type ClipSpec } from '../../ui/HighlightClip'
 import { statColours, matchKits, testColours } from '../kit'
@@ -58,6 +58,8 @@ import { Glyph } from '../../ui/glyphs'
 import { createWalkout, previewIntl, pointsOf, type Walkout } from './walkout'
 import { testFixture } from './testmatch'
 import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natKit } from '../../data/natcolours'
+import { createRunner } from './runner'
+import { createTouchline, type Touchline } from './touchline'
 
 // the same five icons as the 1.9.20 match screen, drawn once as markup
 const ico = (c: () => unknown, props?: object) => renderToStaticMarkup(createElement(c as never, props as never))
@@ -102,25 +104,16 @@ const ctx = beginMatch(g, mfx, mulberry32(SEED || 77), true)
 const startWeather = (ctx as unknown as { weather: import('../../game/model').Weather }).weather
 // the 23 of each side as they started, for the bench (walkout.ts)
 const startLineups = { home: [...ctx.home.lineup], away: [...ctx.away.lineup] }
-// the match played exactly as playHalf plays it (control.ts playSegment, twice
-// over), with the tackle count read after every tick so the stats can show
-// tackles as the story reaches each line (owner, 5 Dec: "rather than cards in
-// stats - make it tackles?"). Reading a count changes nothing in the match.
-const TKL: { ev: number; h: number; a: number; ph: number; pa: number }[] = [{ ev: 0, h: 0, a: 0, ph: 0, pa: 0 }]
-const tklOf = (sd: { tackles?: Map<number, number> }) => [...(sd.tackles?.values() ?? [])].reduce((x, y) => x + y, 0)
-const segment = () => {
-  ;(ctx as { awaiting: unknown }).awaiting = null
-  for (;;) {
-    if (ctx.decision) resolveDecision(g, ctx, 'posts')
-    const r = stepTick(g, ctx)
-    // and the possession each side has piled up so far (the engine's own running sums,
-    // which matchStats turns into the full-time figure), so the bar fills as the match does
-    TKL.push({ ev: ctx.events.length, h: tklOf(ctx.home), a: tklOf(ctx.away), ph: ctx.home.poss, pa: ctx.away.poss })
-    if (ctx.decision) resolveDecision(g, ctx, 'posts')
-    if (r !== 'play') { (ctx as { awaiting: unknown }).awaiting = null; break }
-  }
-}
-for (let half = 0; half < 2; half++) { segment(); if (ctx.seg === 2) segment() }
+// THE MATCH AS IT IS PLAYED (runner.ts, 2.0 parity): the engine is stepped as the
+// story needs it and stops wherever 1.9.20 stops for the manager (a kickable
+// penalty, a man down, half time, the hour), so his answers change what is played
+// next. ?auto=1 hands the whole match to the assistant up front, as this page used
+// to; a Test between two nations has nobody to ask. The tackle count and the
+// possession are read after every tick (runner.tkl), which changes nothing.
+const WATCHED = !!ctx.userSideId && !q.has('auto')
+const runner = createRunner(g, ctx, { watched: WATCHED })
+if (!WATCHED) runner.finish()
+const TKL = runner.tkl
 /** tackles each side had made by the time the story reaches event i */
 const tickTo = (i: number) => { let t = TKL[0]; for (const x of TKL) { if (x.ev <= i + 1) t = x; else break } return t }
 const tacklesTo = (i: number) => { const t = tickTo(i); return [t.h, t.a] as const }
@@ -183,7 +176,14 @@ const shirtOf = (pid?: number) => {
 }
 const labels = { try: 'TRY', review: 'TMO', notry: 'NO TRY', good: 'GOOD', wide: 'WIDE', turnover: 'TURNOVER', saved: 'TRY SAVER', heldup: 'HELD UP' }
 const clips: { at: number; spec: ClipSpec; len: number }[] = []
-for (let i = 0; i < events.length; i++) {
+/** the moments are drawn as the engine plays them: up to two lines short of the
+ *  last (a moment reads the two lines after it), or all of them once the match
+ *  is waiting on the manager or over */
+let builtTo = 0
+function buildClips() {
+  const end = runner.stop() ? events.length : events.length - 2
+  for (; builtTo < end; builtTo++) {
+  const i = builtTo
   const kind = momentAt(events, i, mfx.homeId, 'extended')
   if (!kind) continue
   const spec = buildClip(events, i, kind, mfx.homeId, shirtOf,
@@ -191,7 +191,17 @@ for (let i = 0; i < events.length; i++) {
     pid => (pid != null ? g.players[pid]?.name : undefined),
     (home, shirt) => { const id = (home ? ctx.home : ctx.away).lineup[shirt - 1]; return id != null ? g.players[id]?.a.pac : undefined })
   clips.push({ at: i, spec, len: clipLength(spec) })
+  }
 }
+/** play on until the story has n lines to tell (or the match stops), and draw its moments */
+const playOn = (n: number) => { runner.fill(n); buildClips() }
+/** the assistant plays the rest (a probe that seeks, ?auto=1): every moment is then known */
+const whole = () => { if (runner.stop() !== 'FT') runner.finish(); buildClips() }
+// ?minute=NN: the assistant has the match up to that minute
+if (q.has('minute') && Number.isFinite(Number(q.get('minute')))) runner.finish(Number(q.get('minute')))
+// the opening lines only: the engine stays a few lines ahead of the story, as
+// 1.9.20's stays one tick ahead of its ticker, so a change at kick-off counts from kick-off
+playOn(4)
 
 // ---- the screen ----
 const root = document.getElementById('root')!
@@ -252,11 +262,10 @@ if (LITE) $('.match').classList.add('lite')
 const [hName, aName] = [$('.sb-team.home span'), $('.sb-team.away span')]
 hName.textContent = sideName(mfx.homeId); aName.textContent = sideName(mfx.awayId)
 {
-  $('.status .subs').textContent = '⇄ 8/8 subs'
+  // the replacements left and the badge are the touchline's (touchline.ts status)
   // owner, 5 Dec: "too much text down the bottom right for the plan": the ground's
   // name instead; the plan is one tap away in Tactics
   $('.status .kick').textContent = INTL_CODES ? `${nationNameIn('en', INTL_CODES[1])} · Test` : (fx.venue?.name ?? homeClub.stadium ?? '')
-  $('.puck .badge').textContent = '8'
   $('.st-head .h').textContent = sideName(mfx.homeId)
   $('.st-head .a').textContent = sideName(mfx.awayId)
 }
@@ -488,6 +497,7 @@ function showLines(upTo: number) {
   if (upTo <= shownTo) return
   shownTo = upTo
   walk?.passed(upTo)
+  touch?.passed(upTo)
   // only the moment on the pitch now: a line from an earlier moment goes when
   // the next one starts (owner, 6 Dec: a try showed under the last kick's line)
   // a conversion straight after its try is part of the try's moment
@@ -682,11 +692,13 @@ function tick(now: number) {
   const realDt = Math.min(0.1, (now - lastNow) / 1000)
   const dt = realDt * speed; lastNow = now
   driveSky(minuteNow(), realDt)
-  if (!paused && clips.length && !walk?.tick(dt)) {
+  if (!paused && !walk?.tick(dt)) {
     if (mode === 'story') {
       acc += dt
       if (acc >= STEP) {
         acc = 0
+        // the engine plays on as far as the story needs (runner.ts)
+        playOn(storyAt + 4)
         const target = ci < clips.length ? clips[ci].at : events.length
         // THE ENDS CHANGE (owner, 6 Dec 2026): the first line of the second
         // half, told or played, waits for the second-half kick-off at the
@@ -697,7 +709,9 @@ function tick(now: number) {
           walk?.secondHalf()
         } else if (storyAt < target) story(storyAt++)
         else if (ci < clips.length) enterClip(ci)
-        else walk?.fullTime()                           // full time: off to the tunnel, then round again
+        // everything played has been told: the match waits on the manager (touchline.ts)
+        else if (touch?.atStop(runner.stop())) { /* paused until he answers */ }
+        else if (runner.stop() === 'FT') walk?.fullTime()   // full time: off to the tunnel, then round again
       }
     } else {
       const c = clips[ci]
@@ -776,7 +790,8 @@ requestAnimationFrame(tick)
     }, 10000)
   }, 1500)
   // skip straight to the first moment, so the check is not waiting on the commentary
-  setTimeout(() => { if (mode === 'story' && ci < clips.length && !walk?.busy()) { storyAt = clips[ci].at; story(storyAt - 1); enterClip(ci) } begin() }, 2500)
+  setTimeout(() => { if (mode === 'story' && !walk?.busy() && !touch?.busy()) while (ci >= clips.length && !runner.stop()) playOn(events.length + 20)
+    if (mode === 'story' && ci < clips.length && !walk?.busy() && !touch?.busy()) { storyAt = clips[ci].at; story(storyAt - 1); enterClip(ci) } begin() }, 2500)
 }
 
 // THE SETTINGS PUCK, for this test: try every day on the same match
@@ -798,9 +813,22 @@ requestAnimationFrame(tick)
 }
 const playBtn = $('[data-act=pause]')
 const setPaused = (p: boolean) => { paused = p; playBtn.innerHTML = p ? ICONS.play : ICONS.pause; playBtn.classList.toggle('stopped', p); playBtn.setAttribute('aria-label', p ? 'Play' : 'Pause') }
-playBtn.addEventListener('click', () => setPaused(!paused))
-// skip: straight to the next moment on the pitch
-root.querySelector('[data-act=speed]')!.addEventListener('click', () => { if (walk?.skip()) return; if (mode === 'story' && ci < clips.length) { storyAt = clips[ci].at; story(storyAt - 1); enterClip(ci) } else if (mode === 'clip') { t = clips[ci].len } })
+// Play answers the touchline first: at half time it restarts the match, and a
+// call that is the manager's to make stays on screen (touchline.ts onPlay)
+playBtn.addEventListener('click', () => { if (touch?.onPlay()) return; setPaused(!paused) })
+// skip: straight to the next moment on the pitch, but never past a call that is the manager's
+root.querySelector('[data-act=speed]')!.addEventListener('click', () => {
+  if (walk?.skip() || touch?.busy()) return
+  if (mode === 'story') {
+    while (ci >= clips.length && !runner.stop()) playOn(events.length + 20)
+    if (ci < clips.length && clips[ci].at >= storyAt) { storyAt = clips[ci].at; story(storyAt - 1); enterClip(ci) }
+    else if (runner.stop()) { storyAt = events.length; ci = clips.length; story(storyAt - 1) }
+  } else if (mode === 'clip') { t = clips[ci].len }
+})
+// THE TOUCHLINE (touchline.ts): the penalty call, half time, the hour, the squad
+let touch: Touchline | undefined = undefined
+touch = createTouchline({ g, runner, match: $('.match'), pause: setPaused, changed: () => { buildClips(); touch?.status() } })
+$('[data-act=squad]').addEventListener('click', () => touch?.openSquad())
 story(storyAt); enterStory()
 // A TEST gets the anthems and any challenge: a fixture between two nations, or ?intl=NZL-ENG to preview one
 const intl = previewIntl(q.get('intl'), view, [hName, aName], [hDot, aDot])
@@ -813,12 +841,16 @@ walk = createWalkout({
   match: $('.match'), view, events, homeId: mfx.homeId, intl, gender: q.has('women') || g.gender === 'w' ? 'w' : 'm',
   names: { home: hName.textContent ?? '', away: aName.textContent ?? '' }, colours: TC ? SC : intl?.colours ?? { home: SC.home, away: SC.away },
   bands: TC ? { home: TC.home.fill, away: TC.away.fill } : undefined,
-  kickoff: () => toFrame(clips[Math.min(ci, clips.length - 1)].spec, 0),
+  // the kick-off line-up is drawn over a frame; before the first moment is played there is no
+  // clip to borrow one from, so a still one: the ball on the halfway spot, nobody down
+  kickoff: () => clips.length ? toFrame(clips[Math.min(ci, clips.length - 1)].spec, 0)
+    : { ball: { x: 47, y: 35 }, lift: 0, ref: { x: 52, y: 44 }, home: [], away: [], carrier: -1, down: new Array<number>(30).fill(0), aloft: new Array<number>(30).fill(0) },
   lineups: startLineups, finals: { home: ctx.home.lineup, away: ctx.away.lineup },
-  onAt: { home: (ctx.home as { onAt?: Map<number, number> }).onAt, away: (ctx.away as { onAt?: Map<number, number> }).onAt },
+  // read as the match is played: the engine makes each map at the side's first change
+  onAt: { get home() { return ctx.home.onAt }, get away() { return ctx.away.onAt } },
   enterStory, onLoop: () => { ci = 0; storyAt = 0; shownTo = -1; restarted = false },
 })
-if (clips.length && !q.has('minute')) walk.start()
+if (!q.has('minute')) walk.start()
 driveSky(minuteNow(), 0, true)
 
 // THE RAIN, FALLING (owner, 5 Dec: "rain is just lines, research how to make
@@ -874,13 +906,15 @@ driveSky(minuteNow(), 0, true)
 // for the speed check and screenshots
 Object.assign(window, {
   __world: {
-    view, clips: clips.length, events: events.length, kits,
-    kinds: clips.map(c => c.spec.kind), lens: clips.map(c => c.len), ats: clips.map(c => c.at),
+    // what a probe reads about the whole match has the assistant play the rest first (whole)
+    view, get clips() { whole(); return clips.length }, get events() { whole(); return events.length }, kits,
+    get kinds() { whole(); return clips.map(c => c.spec.kind) }, get lens() { whole(); return clips.map(c => c.len) }, get ats() { whole(); return clips.map(c => c.at) },
     /** whose moment each clip is, and which way it runs on the picture (the ends change at half time) */
-    homeAtt: clips.map(c => c.spec.attackHome), right: clips.map(c => attacksRight(c.spec)),
-    frameOf: (i: number, time: number) => toFrame(clips[i].spec, time),
+    get homeAtt() { whole(); return clips.map(c => c.spec.attackHome) }, get right() { whole(); return clips.map(c => attacksRight(c.spec)) },
+    frameOf: (i: number, time: number) => { whole(); return toFrame(clips[i].spec, time) },
     showLines: (i: number) => { shownTo = -1; showLines(i) },
     seek: (i: number, time: number) => {
+      whole()
       walk?.cancel()
       enterClip(i % clips.length); t = time; tag.classList.remove('in'); view.setFrame(toFrame(clips[ci].spec, t)); driveSky(minuteNow(), 0, true)
       // the scorebug and the screens as they stand at that point of the moment
@@ -888,10 +922,10 @@ Object.assign(window, {
       if (t >= given) { shownTo = -1; showLines(c.at) }   // before that the feed stays clear, as in play
     },
     sponsors: SPONSORS,
-    story: (i: number) => { mode = 'story'; storyAt = i; story(i); $('.match').classList.add('story-on'); driveSky(minuteNow(), 0, true) },
+    story: (i: number) => { whole(); mode = 'story'; storyAt = i; story(i); $('.match').classList.add('story-on'); driveSky(minuteNow(), 0, true) },
     /** hold the sky at a playing minute whatever is on screen (null lets it follow the match again) */
     minute: (m: number | null) => { pinned = m; driveSky(minuteNow(), 0, true) },
-    plan, mudAt, timeline: TIMELINE, minutes: clips.map(c => events[c.at]?.min ?? 0),
+    plan, mudAt, timeline: TIMELINE, get minutes() { whole(); return clips.map(c => events[c.at]?.min ?? 0) },
     pause: (p: boolean) => setPaused(p),
     look: (l: LightLook) => { view.setLook(l); $('.sky').style.background = backdropCss(l); const m = $('.match'); m.className = `match look-${l}` },
     day,
@@ -904,10 +938,11 @@ Object.assign(window, {
       $('.sb-score').textContent = '0 – 0'; showPossession(-1)
       view.setScore(hName.textContent ?? '', aName.textContent ?? '', 0, 0, 0); walk?.at('walkout', t)
     },
-    fulltime: (t: number) => { const last = events.length - 1; shownTo = -1; showLines(last); showPossession(last); walk?.at('fulltime', t) },
+    fulltime: (t: number) => { whole(); const last = events.length - 1; shownTo = -1; showLines(last); showPossession(last); walk?.at('fulltime', t) },
     /** pose the second-half kick-off at t seconds (pause first): from the last
      *  first-half moment's last frame, the score as it stood at half time */
     restart: (t: number) => {
+      whole()
       let ht = events.length - 1
       while (ht > 0 && secondHalfAt(events[ht].min)) ht--
       shownTo = -1; showLines(ht); showPossession(ht); restarted = true
@@ -918,5 +953,19 @@ Object.assign(window, {
       walk?.at('restart', t)
     },
     subs: () => walk?.subs(),
+    /** THE TOUCHLINE FOR PROBES (2.0 parity): what the match is waiting on, the
+     *  call answered as a tap would answer it, and the lines told from i on */
+    touch: {
+      stop: () => runner.stop(),
+      busy: () => !!touch?.busy(),
+      at: () => storyAt,
+      decide: (c: 'posts' | 'corner' | 'tap') => document.querySelector<HTMLButtonElement>(`[data-pen="${c}"]`)?.click(),
+      lines: (from: number) => events.slice(from).map(e => ({ min: e.min, type: e.type, team: e.teamId, text: e.text, k: e.k })),
+      length: () => events.length,
+      /** the story jumps to the end of what is played (the next call comes up at once) */
+      toStop: () => { walk?.cancel(); while (!runner.stop()) playOn(events.length + 20); mode = 'story'; storyAt = events.length; ci = clips.length; restarted = restarted || secondHalfAt(events[storyAt - 1]?.min ?? 0); story(storyAt - 1); $('.match').classList.add('story-on') },
+      energy: () => { const mine = ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away; return [...mine.onPitch].map(id => ({ id, e: Math.round(mine.energy.get(id) ?? 0) })) },
+      subsUsed: () => ctx.subsUsed,
+    },
   },
 })

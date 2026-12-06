@@ -1,0 +1,642 @@
+/**
+ * THE TOUCHLINE ON THE 2.0 PAGE (2.0 parity, owner 6 Dec 2026: "Study what's
+ * in 1.9.20 in-game and make sure we aren't missing anything like the make
+ * penalty choices etc. Players tiring etc etc").
+ *
+ * Everything the 1.9.20 match screen asks of the manager, in the 2.0 glass:
+ *
+ *   - the kickable penalty (Panels.tsx DecisionPanel): the mark, the kicker,
+ *     posts, corner or tap, and the match waits for the answer;
+ *   - half time and the hour (Touchline.tsx TouchlinePanel): the assistant's
+ *     notes, his half-time word, the team talk and how the room took it, the
+ *     quick game plans and the four dials, replacements and his eye on who is
+ *     tiring, and the restart;
+ *   - the match-day squad (SquadSheet.tsx): the XV with each man's condition,
+ *     rating and flags, the bench with natural cover first, tap one then the
+ *     other, swap two shirts, take it all back, the front-row law;
+ *   - an injury or a head check stops the game and the sheet opens on him, as
+ *     1.9.20 does, and the match waits for a name where the engine waits.
+ *
+ * The logic is 1.9.20's, line for line where it decides anything, and every
+ * answer reaches the engine through the call the 1.9.20 store makes
+ * (store/slices/match.ts): resolveDecision, makeSubstitution, swapInjuryCover,
+ * coverInjury, swapShirts, undoSubstitution, applyTeamTalk and
+ * applyTacticsChange. The words are 1.9.20's own keys.
+ */
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { Glyph } from '../../ui/glyphs'
+import { t, posName } from '../../game/i18n'
+import {
+  MAX_SUBS, goalKicker, teamShort, refFor, isFrontRower, needsFrontRower, shirtNumber,
+  makeSubstitution, swapInjuryCover, coverInjury, swapShirts, undoSubstitution, applyTeamTalk, applyTacticsChange,
+  type SideCtx,
+} from '../../game/matchEngine'
+import { fieldLineup } from '../../game/match/side'
+import { penMark, markAdj } from '../../game/match/kicking'
+import { XV_SLOTS, type GameState, type Player, type Pos } from '../../game/model'
+import { injuryDesc } from '../../game/model/text'
+import { PRESETS, SLIDER_INFO, sliderReadout } from '../../game/tactics'
+import { halfTimeHints } from '../../game/conditions'
+import { LEVERS, buildEvidence, halfSides, htEvidence, type WhyCause } from '../../game/evidence'
+import type { HtTone } from '../../game/teamtalk'
+import { surname } from '../../game/surname'
+import type { MatchEvent } from '../../game/model'
+import type { Runner, Stop } from './runner'
+import './touchline.css'
+
+const glyph = (name: string) => renderToStaticMarkup(createElement(Glyph as never, { name } as never))
+const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
+
+/** The assistant's word for how much a man has left (SquadSheet.tsx condWord). */
+export function condWord(e: number): string {
+  return t(e >= 85 ? 'matchday.cwFresh' : e >= 70 ? 'matchday.cwGoingWell' : e >= 55 ? 'matchday.cwBlowing'
+    : e >= 40 ? 'matchday.cwTiring' : e >= 25 ? 'matchday.cwEmpty' : 'matchday.cwSpent')
+}
+/** green, amber, red on the same breaks as the words (SquadSheet.tsx energyTone) */
+export const energyTone = (e: number): 'green' | 'amber' | 'red' => e >= 70 ? 'green' : e >= 40 ? 'amber' : 'red'
+
+/** Replacements the manager can still make (SquadSheet.tsx usableChanges). */
+export function usableChanges(g: GameState, side: SideCtx, subsUsed: number): number {
+  const fit = side.lineup.slice(15).filter(id => {
+    const p = id != null ? g.players[id] : null
+    return !!p && !p.injury && !side.onPitch.has(p.id) && !side.ratings.has(p.id)
+  }).length
+  return Math.max(0, Math.min(MAX_SUBS - subsUsed, fit))
+}
+
+/** who the 1.9.20 sheet was opened for: an injury, a head check, a man the match waits on */
+interface SquadMode {
+  title?: string
+  hurtName?: string
+  hurtDesc?: string
+  hurtId?: number
+  note?: string
+  freeCoverId?: number
+  waitId?: number
+  mustDecide?: boolean
+}
+type View =
+  | { kind: 'decision' }
+  | { kind: 'board'; which: 'HT' | 'BRK' | 'paused' }
+  | { kind: 'squad'; mode: SquadMode }
+
+export interface TouchlineDeps {
+  g: GameState
+  runner: Runner
+  /** the page's .match */
+  match: HTMLElement
+  pause: (p: boolean) => void
+  /** the engine has new lines or a changed side: the story reads it again */
+  changed: () => void
+}
+export interface Touchline {
+  /** the story has told everything played: open whatever the match is waiting on */
+  atStop: (s: Stop | null) => boolean
+  /** the story has reached line i: injuries and head checks stop the game; tiring men are flagged */
+  passed: (i: number) => void
+  /** the Squad puck */
+  openSquad: () => void
+  /** the Play puck: true when the touchline answered it */
+  onPlay: () => boolean
+  /** a sheet is up */
+  busy: () => boolean
+  /** the status line and the squad badge, as the side stands */
+  status: () => void
+  /** after the walk-out replays the match: nothing more to ask */
+  reset: (i: number) => void
+}
+
+export function createTouchline(d: TouchlineDeps): Touchline {
+  const { g, runner, match } = d
+  const ctx = runner.ctx
+  const host = document.createElement('div')
+  host.className = 'tl glass'
+  host.setAttribute('role', 'dialog')
+  host.hidden = true
+  match.appendChild(host)
+  const nudge = document.createElement('button')
+  nudge.type = 'button'
+  nudge.className = 'tl-nudge glass'
+  nudge.hidden = true
+  match.querySelector('.controls')?.prepend(nudge)
+
+  const mineOf = (): SideCtx | null => !ctx.userSideId ? null : ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away
+  const isClubMatch = () => ctx.userSideId === g.userClubId
+  const stack: View[] = []
+  let view: View | null = null
+  /** lines the touchline has already read (injuries, head checks) */
+  let seen = -1
+  const queue: SquadMode[] = []
+  const flagged = new Set<number>()
+  let nudgeTimer = 0
+
+  // ---- where the sheet sits: between the scorebug and the controls on a
+  // tall phone; over the pitch, left of the stats column, on its side ----
+  // (as tall as what it holds, never taller than the room)
+  const place = () => {
+    const box = match.getBoundingClientRect()
+    let top: number, bottom: number
+    if (matchMedia('(orientation: landscape)').matches) {
+      const side = match.querySelector('.side')!.getBoundingClientRect(), ad = match.querySelector('.ad')!.getBoundingClientRect()
+      top = 8
+      bottom = Math.round(box.bottom - ad.top + 6)
+      host.style.setProperty('--tl-right', `${Math.round(box.right - side.left + 6)}px`)
+    } else {
+      const sb = match.querySelector('.scorebug')!.getBoundingClientRect(), ctl = match.querySelector('.controls')!.getBoundingClientRect()
+      top = Math.round(sb.bottom - box.top + 8)
+      bottom = Math.round(box.bottom - ctl.top + 6)
+      host.style.setProperty('--tl-right', '12px')
+    }
+    host.style.setProperty('--tl-top', `${top}px`)
+    host.style.setProperty('--tl-max', `${Math.max(160, Math.round(box.height - top - bottom))}px`)
+  }
+  new ResizeObserver(() => { if (view) place() }).observe(match)
+
+  // ---- the assistant's whisper (Touchline.tsx): who is gassed, who is
+  // struggling, who is on thin ice ----
+  const advice = (mine: SideCtx): string[] => {
+    const out: string[] = []
+    const bench = mine.lineup.slice(15).map(id => id != null ? g.players[id] : null)
+      .filter(p => p && !p.injury && !mine.onPitch.has(p.id) && !mine.ratings.has(p.id))
+    if (ctx.subsUsed < 5) {
+      const tired = [...mine.onPitch].map(id => ({ p: g.players[id], e: mine.energy.get(id) ?? 100 }))
+        .filter(x => x.p && x.e < 38).sort((a, b) => a.e - b.e)
+      for (const { p, e } of tired.slice(0, 2)) {
+        const cover = bench.find(b => b && (b.pos === p.pos || b.alt.includes(p.pos)))
+        out.push(cover
+          ? t('matchday.adviceTiredCover', { player: p.name, word: condWord(e), cover: cover.name, pos: posName(p.pos) })
+          : t('matchday.adviceTired', { player: p.name, word: condWord(e) }))
+      }
+    }
+    const min = ctx.tick * 4
+    if (min >= 45) {
+      const poor = [...mine.ratings.entries()].map(([id, r]) => ({ p: g.players[id], r }))
+        .filter(x => x.p && mine.onPitch.has(x.p.id) && x.r < 4.6).sort((a, b) => a.r - b.r)[0]
+      if (poor) out.push(t('matchday.advicePoor', { player: poor.p.name, rating: poor.r.toFixed(1) }))
+    }
+    // only the lines the story has told: the engine is a tick or so ahead of them
+    for (const e of ctx.events.slice(0, seen + 1)) {
+      if (e.type === 'YC' && e.playerId != null && mine.onPitch.has(e.playerId) && (mine.yellowUntil.get(e.playerId) ?? 0) <= min) {
+        const p = g.players[e.playerId]
+        if (p) out.push(t('matchday.adviceCard', { player: p.name }))
+        break
+      }
+    }
+    return out
+  }
+
+  // ---- open, close, draw ----
+  const show = (v: View) => {
+    if (view) stack.push(view)
+    view = v
+    if (v.kind === 'squad') initSquad(v.mode)
+    d.pause(true)
+    nudge.hidden = true
+    host.hidden = false
+    match.classList.add('tl-open')
+    place()
+    draw()
+    host.scrollTop = 0
+  }
+  const close = (resume: boolean) => {
+    view = stack.pop() ?? null
+    if (view) { draw(); return }
+    host.hidden = true
+    host.innerHTML = ''
+    match.classList.remove('tl-open')
+    status()
+    // a man the touchline still owes a sheet (two hurt in one passage of play)
+    const next = queue.shift()
+    if (next) { show({ kind: 'squad', mode: next }); return }
+    if (resume) d.pause(false)
+  }
+  const draw = () => {
+    if (!view) return
+    host.dataset.view = view.kind === 'board' ? view.which : view.kind
+    host.innerHTML = view.kind === 'decision' ? decisionHtml() : view.kind === 'board' ? boardHtml(view.which) : squadHtml()
+    status()
+  }
+
+  // ---- THE KICKABLE PENALTY (Panels.tsx DecisionPanel) ----
+  const decisionHtml = () => {
+    const mine = mineOf()!
+    const opp = mine === ctx.home ? ctx.away : ctx.home
+    const diff = mine.score - opp.score
+    const kicker = goalKicker(g, mine)
+    const dc = ctx.decision
+    const mark = penMark(ctx, mine, dc?.wide ?? 0, dc?.fld ?? ctx.field)
+    const acrossM = Math.round(Math.abs(mark.wide))
+    const adj = markAdj(mark)
+    const markLine = t(acrossM < 5 ? 'matchday.penMarkFront' : mark.wide < 0 ? 'matchday.penMarkLeft' : 'matchday.penMarkRight', { dist: mark.dist, wide: acrossM })
+    const markWord = t(adj >= 0.04 ? 'matchday.penMarkEasy' : adj <= -0.1 ? 'matchday.penMarkHard' : 'matchday.penMarkFair')
+    const options = [
+      { id: 'posts', icon: 'posts', name: t('matchday.optPosts'),
+        desc: t(adj <= -0.1 ? 'matchday.optPostsDHard' : diff < 0 && diff >= -3 ? 'matchday.optPostsDLead' : 'matchday.optPostsD',
+          { kicker: kicker ? kicker.name : t('matchday.yourKicker') }) },
+      { id: 'corner', icon: 'attack', name: t('matchday.optCorner'), desc: t('matchday.optCornerD') },
+      { id: 'tap', icon: 'bolt', name: t('matchday.optTap'), desc: t('matchday.optTapD') },
+    ]
+    return `<div class="tl-head"><b>${esc(t('matchday.penCall'))}</b></div>
+      <div class="tl-meta">${esc(t('matchday.penScore', { home: teamShort(g, mine.teamId), hs: mine.score, as: opp.score, away: teamShort(g, opp.teamId) }))}${esc(diff < 0 ? t('matchday.penBehind', { n: -diff }) : diff > 0 ? t('matchday.penAhead', { n: diff }) : t('matchday.penLevel'))}${esc(t('matchday.penMin', { min: ctx.lastMin }))}</div>
+      <div class="tl-mark" data-pen-mark><b>${esc(markLine)}</b> ${esc(markWord)}</div>
+      <div class="tl-options">${options.map(o => `<button type="button" class="tl-opt" data-pen="${o.id}"><i>${glyph(o.icon)}</i><span><b>${esc(o.name)}</b><em>${esc(o.desc)}</em></span></button>`).join('')}</div>`
+  }
+
+  // ---- HALF TIME, THE HOUR, A PAUSE (Touchline.tsx TouchlinePanel) ----
+  /** what a dial row says when its name is tapped */
+  let explain = ''
+  const boardHtml = (which: 'HT' | 'BRK' | 'paused') => {
+    const mine = mineOf()!
+    const club = g.clubs[g.userClubId]
+    const title = t(which === 'HT' ? 'matchday.halfTimeTitle' : which === 'BRK' ? 'matchday.breakTitle' : 'matchday.pausedTitle')
+    const notes = advice(mine).slice(0, 3)
+    let html = `<div class="tl-head"><b>${esc(title)}</b></div>`
+    if (notes.length) html += `<div class="tl-notes"><em>${esc(t('matchday.assistantNotes'))}</em>${notes.map(n => `<p>${esc(n)}</p>`).join('')}</div>`
+    if (which === 'HT') html += htWordHtml()
+    if (which === 'HT') {
+      if (!ctx.talkUsed) {
+        const talks: [HtTone, string][] = [['calm', 'matchday.talkCalm'], ['faith', 'matchday.talkFaith'], ['praise', 'matchday.talkPraise'],
+          ['fire', 'matchday.talkFire'], ['demand', 'matchday.talkDemand'], ['criticise', 'matchday.talkCriticise']]
+        html += `<em class="tl-label">${esc(t('matchday.teamTalk'))}</em><div class="tl-talks">${talks.map(([k, l]) => `<button type="button" class="tl-pill" data-talk="${k}">${esc(t(l))}</button>`).join('')}</div>`
+      } else html += reactionsHtml(mine)
+    }
+    if (isClubMatch() && club) {
+      html += `<em class="tl-label">${esc(t('matchday.quickPlans'))}</em><div class="tl-chips">${PRESETS.map(p => `<button type="button" class="tl-chip" data-preset="${p.id}" title="${esc(t(p.desc))}"><i>${glyph(p.icon)}</i>${esc(t(p.name))}</button>`).join('')}</div>`
+      html += `<em class="tl-label">${esc(t('matchday.inMatchTactics'))} <span>${esc(t('matchday.tapAName'))}</span></em><div class="tl-dials">${SLIDER_INFO.map(s => `<label class="tl-dial" data-dial="${s.key}"><span data-explain="${s.key}">${esc(t(s.label))}</span><input type="range" min="0" max="100" value="${club.tactic[s.key]}" aria-label="${esc(t(s.label))}" aria-valuetext="${club.tactic[s.key]}: ${esc(sliderReadout(s.key, club.tactic[s.key]))}"><b>${club.tactic[s.key]}</b></label>`).join('')}</div>`
+      html += `<p class="tl-explain"${explain ? '' : ' hidden'}>${esc(explain)}</p>`
+    }
+    const left = usableChanges(g, mine, ctx.subsUsed)
+    html += `<em class="tl-label">${esc(t('matchday.replacementsLeft', { left, max: MAX_SUBS }))}</em>`
+    html += `<button type="button" class="tl-wide" data-act="squad"${ctx.subsUsed >= MAX_SUBS ? ' disabled' : ''}>${glyph('team')}${esc(t(ctx.subsUsed >= MAX_SUBS ? 'matchday.allChangesUsed' : 'matchday.makeReplacements'))}</button>`
+    html += eyeHtml(mine)
+    html += `<button type="button" class="tl-go" data-act="go">${esc(t(which === 'HT' ? 'matchday.startSecondHalf' : which === 'BRK' ? 'matchday.playFinalQuarter' : 'matchday.resumePlay'))}</button>`
+    return html
+  }
+  /** THE ASSISTANT'S WORD AT HALF TIME (Panels.tsx HalfTimeWord) */
+  const htWordHtml = () => {
+    const ev = buildEvidence(g, ctx)
+    if (!ev) return ''
+    const [mine, opp] = halfSides(ev)
+    const lines = halfTimeHints(refFor(ctx.fx.id), ctx.weather, mine, opp, !!ctx.uncontested, htEvidence(ev))
+    if (!lines.length) return ''
+    const hurt = lines.find(l => l.tag === 'hurt')
+    const lever = isClubMatch() && hurt?.cause ? LEVERS[hurt.cause as WhyCause] : undefined
+    const info = lever ? SLIDER_INFO.find(s => s.key === lever.dial) : undefined
+    return `<div class="tl-word" data-halftime-word="${lines.length}"><em>${esc(t('matchday.htWord'))}</em>${lines.map(l =>
+      `<p>${l.tag ? `<b class="${l.tag === 'work' ? 'up' : 'down'}">${esc(t(l.tag === 'work' ? 'matchday.htWorking' : 'matchday.htHurting'))}</b> ` : ''}${esc(t(l.k, l.v))}</p>`).join('')}${
+      lever && info ? `<button type="button" class="tl-chip" data-lever="${lever.dial}"><i>${glyph('tactics')}</i>${esc(t(lever.dir < 0 ? 'matchday.htLeverDown' : 'matchday.htLeverUp', { dial_k: info.label, n: g.clubs[g.userClubId].tactic[lever.dial] }))}</button>` : ''}</div>`
+  }
+  /** HOW THEY TOOK IT (TalkReactions.tsx), the room after the talk */
+  const reactionsHtml = (mine: SideCtx) => {
+    const reads = ctx.htReads ?? []
+    if (!reads.length) return talkMsg ? `<p class="tl-meta">${esc(talkMsg)}</p>` : ''
+    const up = reads.filter(r => r.dir > 0).length, down = reads.filter(r => r.dir < 0).length
+    const shirt = (pid: number) => { const i = mine.lineup.indexOf(pid); return i < 0 ? '' : i < 15 ? String(XV_SLOTS[i].shirt) : String(i + 1) }
+    return `<div class="tl-room" data-talk-reactions="${reads.length}"><em>${esc(t('tt.reactions'))}</em>${talkMsg ? `<p class="tl-meta">${esc(talkMsg)}</p>` : ''}
+      <p class="tl-sum">${esc(t('tt.summary', { up, flat: reads.length - up - down, down }))}</p>
+      <ul>${reads.map(r => { const p = g.players[r.pid]; return p ? `<li><span>${shirt(r.pid)}</span><span>${esc(p.name)}</span><i class="${r.dir > 0 ? 'up' : r.dir < 0 ? 'down' : 'flat'}">${esc(t(r.k))}</i></li>` : '' }).join('')}</ul></div>`
+  }
+  /** THE ASSISTANT'S EYE (SquadSheet.tsx EnergyBars): the six with least left */
+  const eyeHtml = (mine: SideCtx) => {
+    const rows = mine.lineup.slice(0, 15).map(id => id != null ? g.players[id] : null)
+      .filter((p): p is Player => !!p && mine.onPitch.has(p.id))
+      .map(p => ({ p, e: mine.energy.get(p.id) ?? 70 })).sort((a, b) => a.e - b.e).slice(0, 6)
+    return `<div class="tl-eye"><em>${esc(t('matchday.assistantsEye'))}</em>${rows.map(({ p, e }) =>
+      `<div class="tl-bar"><span>${esc(p.name)}</span><i><b class="${energyTone(e)}" style="width:${Math.round(e)}%"></b></i><span><b>${Math.round(e)}%</b> ${esc(condWord(e))}</span></div>`).join('')}</div>`
+  }
+  let talkMsg = ''
+
+  // ---- THE MATCH-DAY SQUAD (SquadSheet.tsx) ----
+  let sq = { mode: {} as SquadMode, offId: null as number | null, freeLeft: false, decided: false, log: [] as string[], made: 0 }
+  const waiting = (m: SquadMode) => m.waitId != null && !!ctx.injWait?.some(w => w.hurtId === m.waitId)
+  const initSquad = (mode: SquadMode) => {
+    const mine = mineOf()!
+    const coverOn = mode.freeCoverId != null && mine.onPitch.has(mode.freeCoverId) && fieldLineup(mine).slice(0, 15).includes(mode.freeCoverId)
+    sq = { mode, offId: mode.waitId != null && waiting(mode) ? mode.waitId : coverOn ? mode.freeCoverId! : null, freeLeft: coverOn, decided: false, log: [], made: 0 }
+  }
+  /** everything the sheet decides with, worked out as 1.9.20 works it out */
+  const squadModel = () => {
+    const mine = mineOf()!
+    const m = sq.mode
+    const lawLeft = MAX_SUBS - ctx.subsUsed
+    const worn = fieldLineup(mine)
+    const xv = worn.slice(0, 15).map((id, i) => ({
+      shirt: (id != null ? shirtNumber(mine, id) : undefined) ?? i + 1, p: id != null ? g.players[id] : null,
+    })).filter((r): r is { shirt: number; p: Player } => !!r.p)
+    const fresh = mine.lineup.slice(15).map(id => (id != null ? g.players[id] : null))
+      .filter((p): p is Player => !!p && !p.injury && !mine.onPitch.has(p.id) && !mine.ratings.has(p.id))
+    const waitP = m.waitId != null && waiting(m) ? g.players[m.waitId] : null
+    // with the bench spent, a replaced front-rower may come back on for an injured one (Law 3.35)
+    const bench = fresh.length || !waitP || !isFrontRower(waitP) ? fresh : mine.lineup.slice(15)
+      .map(id => (id != null ? g.players[id] : null))
+      .filter((p): p is Player => !!p && !p.injury && !mine.onPitch.has(p.id) && mine.ratings.has(p.id) && isFrontRower(p)
+        && !mine.binned.has(p.id) && !mine.sentOff?.has(p.id))
+    const left = Math.min(lawLeft, bench.length)
+    const off = sq.offId != null ? g.players[sq.offId] : null
+    const offSlot = sq.offId != null ? worn.indexOf(sq.offId) : -1
+    const shirtPos: Pos | null = off ? (offSlot >= 0 && offSlot < 15 ? XV_SLOTS[offSlot].pos : off.pos) : null
+    const covers = (p: Player) => !!shirtPos && (p.pos === shirtPos || p.alt.includes(shirtPos))
+    const benchSorted = [...bench].sort((a, b) => Number(covers(b)) - Number(covers(a)) || b.ca - a.ca)
+    const isFreeSwap = sq.freeLeft && sq.offId != null && sq.offId === m.freeCoverId
+    const frShirt = offSlot >= 0 && offSlot <= 2
+    const frOnly = off ? needsFrontRower(g, mine, off.id, isFreeSwap ? off.id : undefined) : false
+    const blocked = (p: Player) => frOnly && !isFrontRower(p)
+    const hurtP = m.hurtId != null ? g.players[m.hurtId] : null
+    const isWait = !!waitP && sq.offId === waitP.id
+    const coverOn = m.freeCoverId != null && mine.onPitch.has(m.freeCoverId)
+    const settled = m.waitId != null ? !waiting(m) : !m.mustDecide || sq.decided || !sq.freeLeft
+    return { mine, lawLeft, xv, waitP, bench, benchSorted, left, off, shirtPos, covers, isFreeSwap, frShirt, frOnly, blocked, hurtP, isWait, coverOn, settled }
+  }
+  const squadHtml = () => {
+    const M = squadModel()
+    const { mine, off } = M
+    const m = sq.mode
+    // A WAIT WITH NOBODY TO SEND ON: the engine plays on a man short, as the hint says
+    if (M.waitP && M.bench.length === 0 && m.waitId != null) { coverInjury(g, ctx, m.waitId, null); d.changed() }
+    const hint = M.hurtP && !M.coverOn && M.bench.length === 0 ? t('matchday.injNoCover')
+      : M.isFreeSwap && off ? t('matchday.hintFree', { player: off.name })
+      : M.isWait && off ? t('matchday.hintWait', { player: off.name })
+      : off ? t('matchday.hintArmed', { player: off.name })
+      : M.left <= 0 ? t('matchday.hintNoneLeft') : t('matchday.hintTap')
+    let html = `<div class="tl-top"><div class="tl-head"><b>${esc(m.title ?? t('matchday.matchDaySquad'))}</b><span>${esc(t('matchday.changesLeft', { n: M.left }))}</span></div>`
+    if (m.hurtName) html += `<div class="tl-casualty">${glyph('medical')}<b>${esc(m.hurtName)}</b>${esc(t('matchday.casualty'))}${m.hurtDesc ? esc(t('matchday.casualtyDesc', { desc: m.hurtDesc })) : ''}</div>`
+    if (M.hurtP && ctx.uncontested) html += `<p class="tl-hint"><b>${esc(t('matchday.injUncontested'))}</b></p>`
+    html += `<p class="tl-hint">${m.note ? `${esc(m.note)} ` : ''}${esc(hint)}</p></div>`
+    html += `<div class="tl-cols"><div class="tl-col"><em>${esc(t('matchday.onThePitch'))}</em>`
+    for (const { shirt, p } of M.xv) {
+      const on = mine.onPitch.has(p.id)
+      const e = Math.round(mine.energy.get(p.id) ?? 70)
+      const r = mine.ratings.get(p.id)
+      const binned = (mine.yellowUntil.get(p.id) ?? 0) > ctx.tick * 4
+      const canFree = sq.freeLeft && p.id === m.freeCoverId
+      const dis = p.id === M.waitP?.id ? false : !!M.waitP || !on || (M.lawLeft <= 0 && !canFree)
+      html += `<button type="button" class="tl-row${sq.offId === p.id ? ' armed' : ''}" data-xv="${p.id}"${dis ? ' disabled' : ''}>
+        <span class="n">${shirt}</span><span class="pos">${esc(p.pos)}</span><span class="nm" title="${esc(p.name)}">${esc(surname(p.name))}</span>
+        ${binned ? `<i class="flag yc" title="${esc(t('matchday.inTheBin'))}"></i>` : ''}${p.injury ? `<i class="flag med" title="${esc(t('matchday.injuredFlag'))}">${glyph('medical')}</i>` : ''}${!on && !binned && !p.injury ? `<i class="flag rc" title="${esc(t('matchday.sentOff'))}"></i>` : ''}
+        ${r != null ? `<span class="rt">${r.toFixed(1)}</span>` : '<span class="rt"></span>'}<span class="nrg ${energyTone(e)}" title="${esc(condWord(e))}">${e}%</span></button>`
+    }
+    html += `</div><div class="tl-col"><em>${esc(M.shirtPos ? t('matchday.benchCover', { pos: posName(M.shirtPos) }) : t('matchday.bench'))}</em>`
+    if (off && M.frShirt && M.benchSorted.length > 0 && (M.frOnly || !ctx.uncontested)) html += `<p class="tl-hint small">${esc(t(M.frOnly ? 'matchday.frOnlyNote' : 'matchday.frNoneNote'))}</p>`
+    if (!M.benchSorted.length) html += `<p class="tl-hint small">${esc(t('matchday.benchEmpty'))}</p>`
+    for (const p of M.benchSorted) {
+      const dis = !off || (M.left <= 0 && !M.isFreeSwap && !M.isWait) || M.blocked(p)
+      html += `<button type="button" class="tl-row bench${off && M.covers(p) ? ' cover' : ''}" data-bench="${p.id}"${dis ? ' disabled' : ''}>
+        <span class="pos">${esc(p.pos)}</span><span class="nm" title="${esc(p.name)}">${esc(surname(p.name))}</span>${off && M.covers(p) ? `<i class="flag ok" title="${esc(t('matchday.naturalCover'))}">✓</i>` : ''}<span class="rt">${p.ca}</span></button>`
+    }
+    html += `</div></div>`
+    html += sq.log.map(l => `<p class="tl-log">${esc(l)}</p>`).join('')
+    const undo = ctx.subStack ?? (ctx.lastSub ? [ctx.lastSub] : [])
+    if (undo.length) html += `<button type="button" class="tl-wide" data-act="undo" data-take-back>${esc(t('matchday.takeBackAll'))}</button>`
+    if (m.mustDecide && !M.settled) html += `<p class="tl-log warn">${esc(t(M.waitP ? 'matchday.mustDecideWait' : 'matchday.mustDecide'))}</p>`
+    const fromBoard = stack.length > 0
+    html += `<div class="tl-foot">${!fromBoard && !m.mustDecide && isClubMatch() ? `<button type="button" class="tl-pill" data-act="tactics">${esc(t('matchday.tacticsBtn'))}</button>` : ''}
+      <button type="button" class="tl-go" data-act="done"${M.settled ? '' : ' disabled'}>${esc(sq.made ? t('matchday.doneChanges', { n: sq.made }) : t(M.settled ? 'matchday.backToMatch' : 'matchday.nameFirst'))}</button></div>`
+    return html
+  }
+  const log = (s: string) => { if (s) sq.log = [s, ...sq.log].slice(0, MAX_SUBS) }
+  const tapXv = (id: number) => {
+    const M = squadModel()
+    const p = g.players[id]
+    if (!p) return
+    const on = M.mine.onPitch.has(p.id)
+    const canFree = sq.freeLeft && p.id === sq.mode.freeCoverId
+    // the man the match is waiting on can always be armed again
+    if (p.id === M.waitP?.id) { sq.offId = p.id; return }
+    // re-tapping the assistant's man means "he stays": a decision, not a change
+    if (canFree && sq.offId === p.id) {
+      sq.freeLeft = false; sq.decided = true; sq.offId = null
+      log(t('matchday.keepsShirt', { player: p.name }))
+      return
+    }
+    // a second man on the pitch is a positional switch: free, burns nothing
+    if (sq.offId != null && sq.offId !== p.id && !M.isFreeSwap && M.mine.onPitch.has(sq.offId) && on) {
+      log(swapShirts(g, ctx, sq.offId, p.id))
+      sq.decided = true; sq.offId = null
+      d.changed()
+      return
+    }
+    sq.offId = sq.offId === p.id ? null : p.id
+  }
+  const tapBench = (id: number) => {
+    const M = squadModel()
+    const inP = g.players[id]
+    if (sq.offId == null || !inP || M.blocked(inP)) return
+    if (M.isWait && M.waitP) {
+      // free, like every injury replacement; the engine has the last word
+      const msg = coverInjury(g, ctx, M.waitP.id, inP.id)
+      d.changed()
+      if (msg) { log(msg); return }
+      log(t('touch.takesShirtInstead', { on: inP.name, off: M.waitP.name }))
+      sq.made++; sq.decided = true; sq.offId = null
+      return
+    }
+    const msg = M.isFreeSwap ? swapInjuryCover(g, ctx, sq.offId, inP.id) : makeSubstitution(g, ctx, sq.offId, inP.id)
+    d.changed()
+    // a refused change changes nothing here either
+    if (!M.mine.onPitch.has(inP.id)) { log(msg); return }
+    if (M.isFreeSwap) sq.freeLeft = false
+    log(msg)
+    sq.made++; sq.decided = true; sq.offId = null
+  }
+  const undoAll = () => {
+    const stackU = [...(ctx.subStack ?? (ctx.lastSub ? [ctx.lastSub] : []))].reverse()
+    const before = ctx.subsUsed
+    const msgs = stackU.map(u => undoSubstitution(g, ctx, u.inId))
+    sq.log = [...msgs.reverse(), ...sq.log].slice(0, MAX_SUBS)
+    sq.made = Math.max(0, sq.made - (before - ctx.subsUsed))
+    sq.offId = null
+    d.changed()
+  }
+  /** leaving the sheet commits this stoppage's changes (store commitSubs) */
+  const commitSubs = () => {
+    if (!(ctx.subStack?.length || ctx.lastSub)) return
+    ctx.subStack = []
+    ctx.lastSub = null
+  }
+
+  // ---- taps ----
+  host.addEventListener('click', ev => {
+    const el = (ev.target as HTMLElement).closest<HTMLElement>('button, [data-explain]')
+    if (!el || !view || (el as HTMLButtonElement).disabled) return
+    if (el.dataset.pen) {
+      runner.decide(el.dataset.pen as 'posts' | 'corner' | 'tap')
+      d.changed()
+      close(true)
+      return
+    }
+    if (el.dataset.talk) {
+      talkMsg = applyTeamTalk(g, ctx, el.dataset.talk as HtTone)
+      draw()
+      return
+    }
+    if (el.dataset.preset) {
+      const p = PRESETS.find(x => x.id === el.dataset.preset)
+      const club = g.clubs[g.userClubId]
+      if (p && club) {
+        club.tactic.style = p.values.style; club.tactic.tempo = p.values.tempo
+        club.tactic.kicking = p.values.kicking; club.tactic.aggression = p.values.aggression
+        applyTacticsChange(g, ctx)
+        explain = `${t(p.name)}: ${t(p.desc)}`
+        draw()
+      }
+      return
+    }
+    if (el.dataset.explain) {
+      const key = el.dataset.explain as typeof SLIDER_INFO[number]['key']
+      const info = SLIDER_INFO.find(s => s.key === key)!
+      explain = `${t(info.label)}: ${sliderReadout(key, g.clubs[g.userClubId].tactic[key])}`
+      const p = host.querySelector<HTMLElement>('.tl-explain')
+      if (p) { p.textContent = explain; p.hidden = false }
+      return
+    }
+    if (el.dataset.lever) {
+      const row = host.querySelector<HTMLElement>(`[data-dial="${el.dataset.lever}"]`)
+      if (row) {
+        row.scrollIntoView({ block: 'center', behavior: 'smooth' })
+        row.classList.add('ring')
+        window.setTimeout(() => row.classList.remove('ring'), 1600)
+      }
+      return
+    }
+    if (el.dataset.xv) { tapXv(Number(el.dataset.xv)); draw(); return }
+    if (el.dataset.bench) { tapBench(Number(el.dataset.bench)); draw(); return }
+    const act = el.dataset.act
+    if (act === 'squad') { show({ kind: 'squad', mode: {} }); return }
+    if (act === 'tactics') { commitSubs(); view = { kind: 'board', which: 'paused' }; explain = ''; draw(); host.scrollTop = 0; return }
+    if (act === 'undo') { undoAll(); draw(); return }
+    if (act === 'done') { commitSubs(); close(true); return }
+    if (act === 'go') {
+      if (view.kind === 'board' && view.which !== 'paused') runner.resume()
+      explain = ''
+      close(true)
+      d.changed()
+    }
+  })
+  // the dials move the side as they are dragged; the board is not redrawn under the thumb
+  host.addEventListener('input', ev => {
+    const input = ev.target as HTMLInputElement
+    const row = input.closest<HTMLElement>('[data-dial]')
+    const club = g.clubs[g.userClubId]
+    if (!row || !club) return
+    const key = row.dataset.dial as typeof SLIDER_INFO[number]['key']
+    club.tactic[key] = Number(input.value)
+    applyTacticsChange(g, ctx)
+    row.querySelector('b')!.textContent = input.value
+    input.setAttribute('aria-valuetext', `${input.value}: ${sliderReadout(key, club.tactic[key])}`)
+  })
+  nudge.addEventListener('click', () => { nudge.hidden = true; openSquad() })
+
+  // ---- the stops ----
+  const userInj = (e: MatchEvent) => !!ctx.userSideId && e.teamId === ctx.userSideId && e.playerId != null
+  /** the sheet 1.9.20 opens when one of his men goes down (Live.tsx) */
+  const injuryMode = (i: number): SquadMode | null => {
+    const e = ctx.events[i]
+    if (!e || !userInj(e)) return null
+    const mine = mineOf()!
+    const hurt = g.players[e.playerId!]
+    if (!hurt) return null
+    // the match waits for him (1.9.1): nobody has gone on yet
+    const w = ctx.injWait?.find(x => x.hurtId === hurt.id)
+    if (w && hurt.injury) {
+      return { title: t('matchday.injOff', { player: hurt.name }), hurtName: hurt.name, hurtId: hurt.id,
+        hurtDesc: t('matchday.injDesc', { desc: injuryDesc(hurt.injury), n: hurt.injury.weeks ?? 0 }), waitId: hurt.id, mustDecide: true }
+    }
+    // a head check: the assistant's stand-in is on, and it is the manager's call
+    if (e.k === 'comm.hiaLedAway' || e.k === 'comm.hiaMouthguard') {
+      const h = mine.hia && mine.hia.pid === hurt.id ? mine.hia : null
+      return { title: t('matchday.hiaOff', { player: hurt.name }), hurtName: hurt.name, hurtId: hurt.id, hurtDesc: t('matchday.hiaDesc'),
+        freeCoverId: h?.subId, note: h ? t('matchday.hiaNote') : undefined, mustDecide: true }
+    }
+    if (e.type !== 'INJ' || !hurt.injury) return null
+    const li = mine.lastInj && mine.lastInj.hurtId === hurt.id ? mine.lastInj : null
+    return { title: t('matchday.injOff', { player: hurt.name }), hurtName: hurt.name, hurtId: hurt.id,
+      hurtDesc: t('matchday.injDesc', { desc: injuryDesc(hurt.injury), n: hurt.injury.weeks ?? 0 }),
+      freeCoverId: li?.coverId ?? undefined, note: li?.coverId != null ? t('matchday.injNote') : undefined, mustDecide: true }
+  }
+  const passed = (i: number) => {
+    if (!mineOf()) return
+    for (let k = seen + 1; k <= i && k < ctx.events.length; k++) {
+      seen = k
+      // the whistle has gone: nobody can come on now
+      if (ctx.seg === 3) continue
+      const mode = injuryMode(k)
+      if (mode) {
+        if (view) queue.push(mode)
+        else show({ kind: 'squad', mode })
+      }
+    }
+    tiring()
+    status()
+  }
+  /** a man drops below what the assistant mentions (38, Touchline.tsx): say so once, over the controls */
+  const tiring = () => {
+    const mine = mineOf()
+    if (!mine || view || ctx.subsUsed >= 5 || ctx.seg === 3) return
+    const bench = mine.lineup.slice(15).map(id => id != null ? g.players[id] : null)
+      .filter(p => p && !p.injury && !mine.onPitch.has(p.id) && !mine.ratings.has(p.id))
+    for (const id of mine.onPitch) {
+      const e = mine.energy.get(id) ?? 100
+      const p = g.players[id]
+      if (!p || e >= 38 || flagged.has(id)) continue
+      flagged.add(id)
+      const cover = bench.find(b => b && (b.pos === p.pos || b.alt.includes(p.pos)))
+      nudge.innerHTML = `<em>${esc(t('matchday.assistantNotes'))}</em><span>${esc(cover
+        ? t('matchday.adviceTiredCover', { player: p.name, word: condWord(e), cover: cover.name, pos: posName(p.pos) })
+        : t('matchday.adviceTired', { player: p.name, word: condWord(e) }))}</span>`
+      nudge.hidden = false
+      window.clearTimeout(nudgeTimer)
+      nudgeTimer = window.setTimeout(() => { nudge.hidden = true }, 7000)
+      return
+    }
+  }
+  const atStop = (s: Stop | null) => {
+    if (!s || s === 'FT' || view || !mineOf()) return false
+    if (s === 'decision') { show({ kind: 'decision' }); return true }
+    if (s === 'inj') {
+      const w = ctx.injWait![0]
+      const mode = injuryMode(w.at) ?? { waitId: w.hurtId, mustDecide: true }
+      show({ kind: 'squad', mode: { ...mode, waitId: w.hurtId, mustDecide: true } })
+      return true
+    }
+    explain = ''
+    show({ kind: 'board', which: s })
+    return true
+  }
+  const openSquad = () => {
+    if (!mineOf() || ctx.seg === 3) return
+    if (view) return
+    show({ kind: 'squad', mode: {} })
+  }
+  const onPlay = () => {
+    if (!view) return false
+    if (view.kind === 'board' && view.which !== 'paused' && !stack.length) {
+      runner.resume(); explain = ''; close(true); d.changed()
+      return true
+    }
+    if (view.kind === 'squad' && !stack.length && squadModel().settled) { commitSubs(); close(true); return true }
+    if (view.kind === 'board' && view.which === 'paused') { close(true); return true }
+    // a call that is his to make: the sheet stays, and says so
+    host.classList.remove('nudge'); void host.offsetWidth; host.classList.add('nudge')
+    return true
+  }
+  const status = () => {
+    const mine = mineOf()
+    const subs = match.querySelector<HTMLElement>('.status .subs'), badge = match.querySelector<HTMLElement>('.puck .badge')
+    if (!mine) { if (subs) subs.textContent = ''; if (badge) badge.hidden = true; return }
+    const left = usableChanges(g, mine, ctx.subsUsed)
+    if (subs) subs.textContent = `⇄ ${t('mstatus.subs', { left, max: MAX_SUBS })}`
+    if (badge) {
+      badge.textContent = String(left)
+      // amber while a man is out on his feet and there is someone to send on
+      const tired = [...mine.onPitch].some(id => (mine.energy.get(id) ?? 100) < 38)
+      badge.classList.toggle('warn', tired && left > 0)
+    }
+  }
+  status()
+  return {
+    atStop, passed, openSquad, onPlay, status,
+    busy: () => !!view,
+    reset: (i: number) => { seen = Math.max(seen, i) },
+  }
+}
