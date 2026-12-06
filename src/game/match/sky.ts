@@ -18,7 +18,6 @@
  *   the wind           down the pitch: territory and goal kicking for the
  *                      side that has it, the other way after half time
  *   frost              hard ground: more injuries, the old men feel it
- *   lightning          play stops; legs get some rest and go cold
  *
  * No draw on the match dice anywhere here (the timeline is hashed), and the
  * units are only rebuilt when what the sky does to them actually changes.
@@ -29,6 +28,7 @@ import { type DayPlan, type Sky, weatherAt } from './elements'
 import { recomputeSideUnits } from './field'
 import { type LiveCtx, pushLine } from './live'
 import type { SideCtx } from './side'
+import { teamShort } from './selection'
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 
@@ -95,7 +95,7 @@ export function windPush(ctx: LiveCtx): number {
 export function skyInjury(ctx: LiveCtx): number {
   const plan = ctx.sky
   if (!plan) return 1
-  return (plan.frozen ? 1.15 : 1) * (ctx.coldRestart === (ctx.skyTickNow ?? ctx.tick) ? 1.3 : 1)
+  return plan.frozen ? 1.15 : 1
 }
 
 const q = (v: number, steps: number) => Math.round(v * steps)
@@ -115,11 +115,13 @@ export function skyTick(state: GameState, ctx: LiveCtx, tick: number, min: numbe
   ctx.skyAt = sky
   // the mud comes with the rain where the pitch cannot take it, and dries slowly
   ctx.mud = clamp((ctx.mud ?? 0) + sky.rain * (1 - plan.drains) * 0.07 - (sky.rain < 0.05 ? 0.006 : 0), 0, 1)
+  // kept by tick for the world view, so the picture reads the engine's own mud
+  ;(ctx.mudAt ??= [])[tick] = ctx.mud
 
   const w = weatherAt(sky)
   const changed = w !== ctx.weather
   const said = (ctx.skySaid ??= {})
-  const say = (k: string, v?: Record<string, string | number>) => { if (!said[k] || tick - said[k] >= 5) { said[k] = tick; pushLine(state, ctx, min, 'SUB', null, k, v) } }
+  const say = (k: string, v?: Record<string, string | number>) => { if (said[k] == null || tick - said[k] >= 5) { said[k] = tick; pushLine(state, ctx, min, 'SUB', null, k, v) } }
   if (changed && tick > 0) {
     const wet = (x: string) => x === 'Rain' || x === 'Snow'
     if (wet(w) && !wet(ctx.weather)) say(ctx.weather === 'Damp' ? 'comm.skyRainHeavy' : 'comm.skyRainStart')
@@ -134,30 +136,16 @@ export function skyTick(state: GameState, ctx: LiveCtx, tick: number, min: numbe
   if (tick === 0 && plan.frozen) say('comm.skyFrozen')
   if ((tick === 0 || tick === 10) && sky.wind * plan.windAlong > 0.4) {
     const withIt = windFor(plan, true, tick >= 10) > 0 ? ctx.home : ctx.away
-    say(tick === 0 ? 'comm.skyWindFirst' : 'comm.skyWindSecond', { team: state.clubs[withIt.teamId]?.short ?? state.clubs[withIt.teamId]?.name ?? '' })
+    say(tick === 0 ? 'comm.skyWindFirst' : 'comm.skyWindSecond', { team: teamShort(state, withIt.teamId) })
   }
   if (was && was.day >= 0.75 && sky.day < 0.75) say(plan.floods < 0.6 ? 'comm.skyDarkPoor' : 'comm.skyLights')
   if (was && was.sunLow < 0.3 && sky.sunLow >= 0.3) {
     const into = inTheSun(plan, true, tick >= 10) ? ctx.home : ctx.away
-    say('comm.skySunLow', { team: state.clubs[into.teamId]?.short ?? state.clubs[into.teamId]?.name ?? '' })
+    say('comm.skySunLow', { team: teamShort(state, into.teamId) })
   }
   if (was && was.fog < 0.3 && sky.fog >= 0.3) say('comm.skyFog')
-  if (was && (was.dew ?? 0) < 0.4 && (sky.dew ?? 0) >= 0.4 && !said['comm.skyDew']) say('comm.skyDew')
-  if ((ctx.mud ?? 0) >= 0.45 && !said['comm.skyMud']) say('comm.skyMud')
-
-  // LIGHTNING: the players are taken off; they rest, and they go cold
-  if (sky.lightning) {
-    say('comm.skyLightning')
-    // THE STORM THAT DOES NOT MOVE ON: play never restarts. The tick stops
-    // here (tick.ts) and the whistle is finalize.ts blowAbandoned's.
-    if (ctx.abandonable && plan.abandonTick === tick) {
-      ctx.abandoned = min
-      return
-    }
-    for (const s of [ctx.home, ctx.away]) for (const id of s.onPitch) s.energy.set(id, Math.min(100, (s.energy.get(id) ?? 70) + 12))
-    say('comm.skyResume')
-    ctx.coldRestart = tick
-  }
+  if (was && (was.dew ?? 0) < 0.4 && (sky.dew ?? 0) >= 0.4 && said['comm.skyDew'] == null) say('comm.skyDew')
+  if ((ctx.mud ?? 0) >= 0.45 && said['comm.skyMud'] == null) say('comm.skyMud')
 
   // rebuild only when what the sky does to the units has moved
   const key = `${w}|${keyOf(ctx, sky, tick)}`

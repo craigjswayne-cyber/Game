@@ -231,6 +231,8 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
   pitchInspections(state)
   const thisWeek = state.fixtures.filter(f => f.week === state.week && !f.played)
   let simmedUserFx: Fixture | null = null
+  // his club's rearranged midweek game, when the loop played it (postpone.ts)
+  let midweekMine: Fixture | null = null
   for (const fx of thisWeek) {
     const mine = isMyClub(state, fx.homeId) || isMyClub(state, fx.awayId) ||
       (state.natTeam != null && (fx.homeId === state.natTeam || fx.awayId === state.natTeam ||
@@ -243,9 +245,6 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
       continue
     }
     simMatch(state, fx, rng, false)
-    // VOID (postpone.ts): a storm stopped it before the hour and it has gone
-    // to a later week. Nothing to table, nobody's afternoon to report.
-    if (!fx.played) { yield; continue }
     // the manager's rearranged midweek game, run by the assistant while he
     // had the weekend one: a line in the inbox so he knows how it went
     if (mine && fx.midweek && fx.postponedFrom != null && isMyClub(state, fx.homeId) !== isMyClub(state, fx.awayId)) {
@@ -269,8 +268,10 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
         fx.tableApplied = true
       }
     }
-    // (a rearranged midweek game beside his weekend one is not his afternoon)
+    // (a rearranged midweek game beside his weekend one is not his afternoon;
+    // it is counted below, as the assistant's Wednesday)
     if (mine && !(fx.midweek && fx.postponedFrom != null)) simmedUserFx = fx
+    else if (mine && isMyClub(state, fx.homeId) !== isMyClub(state, fx.awayId)) midweekMine = fx
     // a breath for the screen after every match in the world (weekSteps)
     yield
   }
@@ -1314,6 +1315,28 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
       { comp_k: comp?.short ? 'news.grudgeCompNamed' : 'news.grudgeCup', comp: comp?.short ?? '' })
   }
 
+  // ---- THE ASSISTANT'S WEDNESDAY (2.0, review I-3) ----
+  // A rearranged league game played midweek beside his weekend one was put on
+  // the table and nowhere else: the board, the terraces and the club's memory
+  // never saw it, so a loss cost league points with no consequence. It counts
+  // now, before the weekend's afternoon below because it came first in the
+  // week, exactly as the assistant's Saturday does: the board and the fans
+  // react, the club's history files it, and his own W-D-L is left alone
+  // because the touchline was the assistant's (the inbox line says so).
+  //
+  // KNOWN ORDER (review I-4, accepted for 2.0): the loop above simulates the
+  // Wednesday after the manager has already played Saturday live, so
+  // Saturday's knocks and tired legs reach the midweek side. Playing it at the
+  // week's opening instead would move it onto other dice and shift results;
+  // this keeps the engine as it is.
+  const weekendMine = state.fixtures.some(f => f !== midweekMine && f.week === state.week && f.played &&
+    !(f.compId === 'fr' && f.devSide) && (isMyClub(state, f.homeId) || isMyClub(state, f.awayId)))
+  if (midweekMine && weekendMine && !state.unemployed) {
+    boardReaction(state, midweekMine, true)
+    afterClubMatch(state, midweekMine)
+    scoutOpponent(state, midweekMine.homeId === state.userClubId ? midweekMine.awayId : midweekMine.homeId)
+  }
+
   // The user's match, whoever played it.
   //
   // Watched through MatchDay it arrives here `played && !tableApplied`, so the
@@ -1332,6 +1355,9 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
      (state.natTeam != null && (f.homeId === state.natTeam || f.awayId === state.natTeam ||
        (islesCoach(state) && (f.homeId === 'LIO' || f.awayId === 'LIO'))))))
     ?? simmedUserFx
+    // the rearranged midweek game when it is his only game of the week: that
+    // is his afternoon, in full
+    ?? (midweekMine && !weekendMine ? midweekMine : null)
   if (userFx) {
     // A sacked manager's old club still plays every week, and the fixture
     // still carries his old id - but the afternoon is not his. Reading it

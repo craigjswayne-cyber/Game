@@ -12,11 +12,9 @@
  * here draws a number or changes a result.
  */
 import type { GameState, Fixture, Weather } from '../game/model'
-import { SEASON_WEEKS } from '../game/model'
-import { venueOf } from '../game/geo'
 import type { LightLook } from './light'
 import type { PitchState } from './ground'
-import { clubSurface } from '../game/conditions'
+import { clubSurface, groundYear, pitchLevelOf } from '../game/conditions'
 
 export interface WorldDay {
   look: LightLook
@@ -28,14 +26,10 @@ export interface WorldDay {
   wind: boolean
 }
 
-/** the ground's year: the same sum conditions.ts uses */
+/** the ground's year: the game's own sum (conditions.ts groundYear) */
 export function winterOf(state: GameState, fx: Pick<Fixture, 'week' | 'homeId' | 'venue'>): { winter: number; late: boolean } {
-  const home = state.clubs[fx.homeId]
-  const v = fx.venue ? venueOf(fx.venue.city, undefined) : venueOf(home?.city, home?.country ?? fx.homeId)
-  const lat = v?.lat ?? 50
-  const phase = (fx.week - 1) / Math.max(1, SEASON_WEEKS - 1)
-  const north = 0.5 - 0.5 * Math.cos(phase * 2 * Math.PI)
-  return { winter: lat >= 0 ? north : 1 - north, late: phase > 0.5 }
+  const { winter, phase } = groundYear(state, fx)
+  return { winter, late: phase > 0.5 }
 }
 
 const WEATHER_WORD: Record<Weather, string> = { Dry: 'Dry', Damp: 'Damp', Rain: 'Rain', Wind: 'Windy', Snow: 'Snow' }
@@ -59,10 +53,14 @@ export function worldDay(state: GameState, fx: Pick<Fixture, 'week' | 'homeId' |
  *  winter it is (grass stops growing; the spring pitch has had the whole
  *  winter on it) and the weather. A hybrid's fibres hold the grass together;
  *  an artificial pitch does not wear or churn at all. Picture only. */
-export function pitchState(state: GameState, fx: Pick<Fixture, 'week' | 'homeId' | 'venue'>, weather: Weather): PitchState {
+export function pitchState(state: GameState, fx: Pick<Fixture, 'week' | 'homeId' | 'venue'>, weather: Weather,
+  opts: { international?: boolean } = {}): PitchState {
   const club = state.clubs[fx.homeId]
-  const quality = fx.venue ? 5 : Math.max(0, Math.min(5, club?.facilities?.pitch ?? 2))
-  const surface = fx.venue ? 'hybrid' : club ? clubSurface(club) : 'grass'
+  // a named venue, a Test or a side with no club ground (a nation) plays on
+  // a national stadium's pitch: the best there is, and hybrid
+  const venue = !!fx.venue || !!opts.international || !club
+  const quality = venue ? 5 : Math.max(0, Math.min(5, pitchLevelOf(club)))
+  const surface = venue ? 'hybrid' : clubSurface(club)
   const { winter, late } = winterOf(state, fx)
   const season = Math.min(1, 0.12 + winter * 0.7 + (late ? 0.2 : 0))
   const hold = surface === 'hybrid' ? 0.55 : 1

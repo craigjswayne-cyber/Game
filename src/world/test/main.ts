@@ -43,6 +43,7 @@ import { tierOf, TIER_WORD, type PitchState } from '../ground'
 import { sponsorsFor } from '../sponsors'
 import { groundFor } from '../fromgame'
 import { FAC_IDS } from '../facilities'
+import { liteOn, motionOn } from '../device'
 import type { FacilityId } from '../../game/model'
 import { seedDeals } from '../../game/commercial'
 import { createElement } from 'react'
@@ -60,8 +61,18 @@ const ICONS = { play: ico(IcoPlay), pause: ico(IcoPause), skip: ico(IcoFastForwa
 const q = new URLSearchParams(location.search)
 const CLUB = q.get('club') ?? 'leicester'
 let LOOK = (q.get('look') ?? '') as LightLook
-const LITE = q.get('lite') === '1'
-let speed = Number(q.get('speed') ?? 1) || 1
+// a weaker phone, as the app judges it (device.ts), or ?lite=1
+const LITE = liteOn()
+// THE MOTION SETTING (review I-11), on the same rule as the app (main.tsx):
+// on for people, off for automated browsers, ?motion=1 or ?motion=0 to choose;
+// the phone's reduce-motion setting always wins (device.ts motionOn). Off:
+// no falling rain beyond the wet look, no glides, no pulsing; the walk-out
+// still plays.
+if (q.get('motion') === '1' || (q.get('motion') !== '0' && !navigator.webdriver)) document.documentElement.dataset.motion = 'on'
+else delete document.documentElement.dataset.motion
+const MOTION = motionOn()
+document.documentElement.classList.toggle('still', !MOTION)
+const speed = Number(q.get('speed') ?? 1) || 1
 
 // ---- the match: the 1.9.20 engine, seeded, untouched ----
 // with no params the test opens on a winter evening that has it all: low sun,
@@ -74,7 +85,6 @@ const fx = homeFixtures[Math.floor(Number(q.get('fx'))) || (plain ? 9 : 0)] ?? h
 const ctx = beginMatch(g, fx, mulberry32(SEED || 77), true)
 // how the afternoon starts, before the match moves the sky on
 const startWeather = (ctx as unknown as { weather: import('../../game/model').Weather }).weather
-const startMud = (ctx as unknown as { mud?: number }).mud ?? 0
 // the 23 of each side as they started, for the bench (walkout.ts)
 const startLineups = { home: [...ctx.home.lineup], away: [...ctx.away.lineup] }
 // the match played exactly as playHalf plays it (control.ts playSegment, twice
@@ -118,7 +128,10 @@ const PITCHES: Record<string, PitchState> = {
   artificial: { quality: 4, surface: 'artificial', wear: 0, mud: 0 },
 }
 const PITCH_PREVIEW = PITCHES[q.get('pitch') ?? '']
-const pitchDay = pitchState(g, { ...fx, week: Number(q.get('week')) || fx.week }, (q.get('weather') as typeof live.weather) || startWeather)
+// ?intl=NZL-ENG previews a Test: a national stadium's pitch, not the club's
+const INTL_PREVIEW = /^[A-Z]{3}-[A-Z]{3}$/i.test(q.get('intl') ?? '')
+const pitchDay = pitchState(g, { ...fx, week: Number(q.get('week')) || fx.week }, (q.get('weather') as typeof live.weather) || startWeather,
+  { international: INTL_PREVIEW })
 // on the timeline the mud is its own layer that follows the rain, so the pitch starts clean of it
 const pitch = PITCH_PREVIEW ?? (TIMELINE ? { ...pitchDay, mud: 0 } : pitchDay)
 const kits = matchKits(homeClub.colors, awayClub.colors)
@@ -158,7 +171,6 @@ root.innerHTML = `
   <div class="sun"></div>
   <canvas class="rain"></canvas><div class="mist"></div>
   <div class="snowfall"></div>
-  <div class="flash"></div>
   <div class="grain"></div>
   <div class="scorebug glass">
     <div class="sb-row">
@@ -166,7 +178,7 @@ root.innerHTML = `
       <div class="sb-score">0 – 0</div>
       <div class="sb-team away"><span></span><i class="sb-dot"></i></div>
     </div>
-    <div class="sb-clock"><b>0'</b><span class="sb-day"></span></div>
+    <div class="sb-clock"><b>0'</b></div>
     <div class="sb-poss"><span class="h"></span><i><b></b></i><span class="a"></span></div>
     <div class="sb-label">Possession</div>
   </div>
@@ -196,7 +208,6 @@ root.innerHTML = `
 const $ = <T extends HTMLElement>(s: string) => root.querySelector(s) as T
 $('.sky').style.background = backdropCss(LOOK)
 $('.match').classList.add(`look-${LOOK}`)
-$('.sb-day').textContent = ''
 // a chosen Rain preview always rains; on the match's own day only a raining sky does
 if (!day.rain && !q.get('look')) $('.match').classList.add('no-rain')
 if (day.wind) $('.match').classList.add('windy')
@@ -225,18 +236,18 @@ for (const [dot, club] of [[hDot, homeClub], [aDot, awayClub]] as const) {
 
 // the engine's own possession figure for the match (1.9.20 matchStats)
 {
-  const st = matchStats(ctx as never) as unknown as { possession: [number, number] }
+  const st = matchStats(ctx) as unknown as { possession: [number, number] }
   const [hp, ap] = st.possession.map(v => Math.round((v <= 1 ? v * 100 : v)))
   $('.sb-poss .h').textContent = `${hp}%`; $('.sb-poss .a').textContent = `${ap}%`
-  ;($('.sb-poss b') as HTMLElement).style.width = `${hp}%`
+  $('.sb-poss b').style.width = `${hp}%`
   // the possession bar in the two sides' own colours
-  ;($('.sb-poss b') as HTMLElement).style.background = statColours(kits).home
-  ;($('.sb-poss i') as HTMLElement).style.background = statColours(kits).away
+  $('.sb-poss b').style.background = statColours(kits).home
+  $('.sb-poss i').style.background = statColours(kits).away
 }
 // THE GROUND FROM THE GAME (fromgame.ts), the same function the Infrastructure screen uses;
 // ?cap= tries another size, ?fac=0..5 sets every facility, ?build=gym puts the builders on one
 const GROUND = groundFor(g, fx.homeId, {
-  fixture: fx, pitch, international: /^[A-Z]{3}-[A-Z]{3}$/i.test(q.get('intl') ?? ''),
+  fixture: fx, pitch, international: INTL_PREVIEW,
   // the real attendance where the engine has one, against the ground's capacity
   fill: Math.min(1, Math.max(0.25, (fx.att ?? homeClub.capacity * 0.7) / Math.max(1, homeClub.capacity))),
 })
@@ -244,51 +255,40 @@ if (q.get('cap')) GROUND.capacity = CAP
 GROUND.sponsors = SPONSORS
 if (q.get('fac') && GROUND.facilities) for (const id of FAC_IDS) GROUND.facilities[id] = Math.max(0, Math.min(5, Number(q.get('fac')) || 0))
 if (q.get('build')) GROUND.building = q.get('build') as FacilityId
-const view = createWorldView(GROUND, kits, { lite: LITE })
+const view = createWorldView(GROUND, kits, { lite: LITE, motion: MOTION })
 view.setLook(LOOK)
 view.setWind(day.wind ? 3 : 1)
 
 // ---- THE DAY AS THE MATCH IS PLAYED (2.0 timeline) ----
 // The engine's plan has one sky per four-minute tick; the world eases from
 // one to the next, so dusk comes on slowly and the rain sets in rather than
-// switching on. The mud is rebuilt tick by tick the way the engine builds it
-// (sky.ts), from where it stood at kick-off.
-const mudAt: number[] = []
-if (plan) {
-  let m = startMud
-  for (const sk of plan.ticks) {
-    m = Math.max(0, Math.min(1, m + sk.rain * (1 - plan.drains) * 0.07 - (sk.rain < 0.05 ? 0.006 : 0)))
-    mudAt.push(m)
-  }
-}
-const tickOf = (min: number) => Math.max(0, Math.min(19, Math.floor(min / 4)))
+// switching on. The mud is the engine's own, tick by tick (sky.ts keeps it).
+const mudAt: number[] = (ctx as unknown as { mudAt?: number[] }).mudAt ?? []
+// tick t is stamped minutes 4t+1 .. 4t+4 by the engine (tick.ts)
+const tickOf = (min: number) => Math.max(0, Math.min(19, Math.floor((min - 1) / 4)))
 /** the sky at a playing minute, eased between the two ticks either side of it */
 function skyAtMinute(min: number): { now: SkyNow; mud: number; sky: Sky; tick: number } {
   const p = plan!
-  const t0 = tickOf(min), t1 = Math.min(19, t0 + 1), f = Math.max(0, Math.min(1, min / 4 - t0))
+  const t0 = tickOf(min), t1 = Math.min(19, t0 + 1), f = Math.max(0, Math.min(1, (min - 1) / 4 - t0))
   const a = p.ticks[t0], b = p.ticks[t1]
   const mix = (x: number, y: number) => x + (y - x) * f
-  const storm = a.lightning
   const rain = mix(a.rain, b.rain)
   return {
     now: {
-      // a storm overhead: the sky goes dark between the flashes
-      dayLight: mix(a.day, b.day) * (storm ? 0.45 : 1),
-      rain: a.snow ? rain * 0.45 : storm ? Math.max(rain, 0.95) : rain,
+      dayLight: mix(a.day, b.day),
+      rain: a.snow ? rain * 0.45 : rain,
       snow: a.snow ? rain : 0,
       fog: mix(a.fog, b.fog),
       floods: q.get('cap') ? floodsOf(CAP) : p.floods,   // a previewed ground brings its own lights
       sunLow: mix(a.sunLow, b.sunLow),
     },
-    mud: mix(mudAt[t0], mudAt[t1]),
+    mud: mix(mudAt[t0] ?? 0, mudAt[t1] ?? mudAt[t0] ?? 0),
     sky: a, tick: t0,
   }
 }
-/** what the scoreboard calls the sky this minute */
 let rainNow = 0   // how hard it is raining now, for the falling rain (painted below)
-let skyCur: SkyNow | null = null, skyMud = -1, skyTickShown = -1, lastFlash = 0, windShown = -1, dayText = ''
+let skyCur: SkyNow | null = null, skyMud = -1, windShown = -1
 let pinned: number | null = null
-const flashEl = () => root.querySelector('.flash') as HTMLElement
 /** move the world to the day at this minute; `snap` jumps there, otherwise it eases (dt in real seconds) */
 function driveSky(min: number, dt: number, snap = false) {
   if (!TIMELINE || !plan) return
@@ -310,7 +310,7 @@ function driveSky(min: number, dt: number, snap = false) {
     // rain streaks and snowflakes as heavy as the sky is
     const rainEl = $('.rain'), snowEl = $('.snowfall')
     const wet = next.snow > 0 ? 0 : next.rain
-    rainEl.style.display = wet > 0.08 ? 'block' : 'none'
+    rainEl.style.display = MOTION && wet > 0.08 ? 'block' : 'none'
     rainNow = wet
     view.setRain(wet)
     $('.mist').style.opacity = String(Math.min(0.85, wet * 0.9))
@@ -331,17 +331,6 @@ function driveSky(min: number, dt: number, snap = false) {
     view.setWind(1 + wind * 2.5)
     $('.match').classList.toggle('windy', at.sky.wind >= 0.62)
   }
-  // LIGHTNING: a white flash, again every few seconds while the storm is overhead
-  const realNow = performance.now()
-  if (at.sky.lightning && (at.tick !== skyTickShown || realNow - lastFlash > 3800)) {
-    lastFlash = realNow
-    const f = flashEl(); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on')
-  }
-  skyTickShown = at.tick
-  // owner, 5 Dec: "I dont think low sun or anything needs to be mentioned": the
-  // world shows the weather, so the scoreboard only speaks when play stops for it
-  const text = at.sky.lightning ? 'Lightning' : ''
-  if (text !== dayText) { dayText = text; $('.sb-day').textContent = text }
 }
 /** the playing minute on screen: the moment's own minute, or where the story has got to */
 const minuteNow = () => {
@@ -386,8 +375,9 @@ function feedTo(el: HTMLElement, rows: { k: number; html: string }[]) {
   for (const c of Array.from(el.children) as HTMLElement[]) if (!want.has(c.dataset.k!)) c.remove()
   const have = new Set((Array.from(el.children) as HTMLElement[]).map(c => c.dataset.k))
   const fresh = rows.filter(r => !have.has(String(r.k)))
-  // a jump (a seek, a new story) is not a glide: draw the rows as they are
-  if (fresh.length > 2 || have.size === 0) { el.innerHTML = rows.map(r => r.html).join(''); return }
+  // a jump (a seek, a new story) is not a glide, and with motion off nothing
+  // glides: draw the rows as they are
+  if (fresh.length > 2 || have.size === 0 || !MOTION) { el.innerHTML = rows.map(r => r.html).join(''); return }
   for (const r of fresh) el.insertAdjacentHTML('beforeend', r.html)
   for (const c of Array.from(el.children) as HTMLElement[]) {
     const was = before.get(c.dataset.k!)
@@ -401,7 +391,7 @@ function feedTo(el: HTMLElement, rows: { k: number; html: string }[]) {
 }
 const lineRow = (e: MatchEvent, k: number, cls: string) =>
   ({ k, html: `<div data-k="${k}" class="${cls}${['TRY', 'PEN', 'CON', 'DG', 'YC', 'RC'].includes(e.type) ? ' key' : ''}${e.type === 'YC' ? ' yc' : e.type === 'RC' ? ' rc' : ''}${teamTint(e)}" style="${teamVar(e)}"><span class="min">${e.min}'</span><span>${e.type === 'YC' || e.type === 'RC' ? `<i class="card-chip" aria-hidden="true"></i><b class="card-word">${e.type === 'YC' ? 'Yellow card' : 'Red card'}</b> ` : ''}${e.text}</span></div>` })
-let walk: Walkout | undefined           // the walk-out, full time and the bench (walkout.ts)
+let walk: Walkout | undefined = undefined   // set once the clips are ready below; the walk-out, full time and the bench (walkout.ts)
 const feed = $('.feed')
 function showLines(upTo: number) {
   if (upTo <= shownTo) return
@@ -431,10 +421,13 @@ function celebrate(word: string, delta: string, ours = true, who?: { name?: stri
     ${ours ? `<em>${delta}</em>` : ''}
     <i class="sheen"></i>
   </div>`
+  const sting = moment.querySelector('.sting')!
+  // with motion off the band simply shows and goes, and the score does not lift
+  if (!MOTION) { window.setTimeout(() => { if (moment.contains(sting)) moment.innerHTML = '' }, 2800); return }
   const sb = $('.sb-score')
   sb.classList.remove('pulse'); void sb.offsetWidth; sb.classList.add('pulse')
   // it clears itself when its own exit ends (not on a wall-clock timer)
-  moment.querySelector('.sting')!.addEventListener('animationend', e => { if ((e as AnimationEvent).animationName === 'stingOut') moment.innerHTML = '' })
+  sting.addEventListener('animationend', e => { if ((e as AnimationEvent).animationName === 'stingOut') moment.innerHTML = '' })
 }
 
 // ---- playback. THE PITCH ONLY COMES UP FOR A MOMENT (owner, 5 Dec: "when
@@ -456,6 +449,7 @@ let lastNow = performance.now()
 }
 const STEP = 0.7                       // seconds a line of commentary stays on its own
 const tag = $('.tag')
+let tagTimer = 0
 const KIND_WORD: Record<string, string> = { TRY: 'Attack', CON: 'Conversion', PEN: 'Penalty kick', DG: 'Drop goal' }
 function enterClip(i: number) {
   mode = 'clip'; ci = i; t = 0; hold = 0
@@ -469,6 +463,8 @@ function enterClip(i: number) {
   // every moment says what it is, so two kicks in a row never look like one kick twice
   tag.innerHTML = `<b>${e?.min ?? 0}'</b><span>${side} · ${KIND_WORD[e?.type ?? ''] ?? (clips[i].spec.kind === 'kick' ? 'Kick at goal' : 'Attack')}</span>`
   tag.classList.remove('in'); void tag.offsetWidth; tag.classList.add('in')
+  // with motion off the tag has no animation to fade it, so a timer does
+  if (!MOTION) { window.clearTimeout(tagTimer); tagTimer = window.setTimeout(() => tag.classList.remove('in'), 2600) }
 }
 function enterStory() {
   mode = 'story'; acc = STEP
@@ -626,7 +622,7 @@ function tick(now: number) {
       if (mode === 'clip') view.setFrame(toFrame(clips[Math.min(ci, clips.length - 1)].spec, t))
     }
   }
-  const hud = root.querySelector('.hud') as HTMLElement | null
+  const hud = root.querySelector<HTMLElement>('.hud')
   if (hud && Math.floor(now / 500) !== Math.floor((now - 16) / 500)) {
     const ft = (window as unknown as { __ft?: number[] }).__ft ?? []
     ft.push(...view.takeFrameTimes()); (window as unknown as { __ft?: number[] }).__ft = ft.slice(-240)
@@ -647,7 +643,7 @@ requestAnimationFrame(tick)
   root.querySelector('.match')!.appendChild(chip)
   const gpu = (() => {
     try {
-      const gl = view.canvas.getContext('webgl2') as WebGL2RenderingContext | null
+      const gl = view.canvas.getContext('webgl2')
       const ext = gl?.getExtension('WEBGL_debug_renderer_info')
       return ext && gl ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : 'graphics unknown'
     } catch { return 'graphics unknown' }
@@ -720,6 +716,10 @@ driveSky(minuteNow(), 0, true)
   const c2 = cv.getContext('2d')!
   type Drop = { x: number; y: number; z: number }
   const drops: Drop[] = Array.from({ length: 320 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random() }))
+  // THREE DEPTHS, ONE STROKE EACH (review M-7): far, middle and near drops are
+  // each gathered into one path with one colour and one width, so a downpour
+  // is three draw calls a frame, not one per drop
+  const BANDS = 3
   let last = performance.now()
   const paint = (now: number) => {
     requestAnimationFrame(paint)
@@ -732,16 +732,22 @@ driveSky(minuteNow(), 0, true)
     const slant = 0.18 + 0.35 * (windShown > 0 ? windShown : 0)
     const n = Math.round(drops.length * Math.min(1, 0.25 + rainNow))
     c2.lineCap = 'round'
-    for (let i = 0; i < n; i++) {
-      const d = drops[i]
-      const sp = 0.9 + d.z * 1.6                 // screens a second
-      d.y += sp * dt; d.x += sp * dt * slant * 0.3
-      if (d.y > 1.05) { d.y = -0.05; d.x = Math.random() }
-      if (d.x > 1.05) d.x -= 1.1
-      const len = 10 + d.z * 26, x = d.x * W, y = d.y * H
-      c2.strokeStyle = `rgba(214,226,234,${(0.08 + 0.22 * d.z) * Math.min(1, 0.4 + rainNow)})`
-      c2.lineWidth = 0.6 + d.z * 1.1
-      c2.beginPath(); c2.moveTo(x, y); c2.lineTo(x - len * slant, y - len); c2.stroke()
+    for (let band = 0; band < BANDS; band++) {
+      const z = (band + 0.5) / BANDS
+      c2.strokeStyle = `rgba(214,226,234,${((0.08 + 0.22 * z) * Math.min(1, 0.4 + rainNow)).toFixed(3)})`
+      c2.lineWidth = 0.6 + z * 1.1
+      c2.beginPath()
+      for (let i = 0; i < n; i++) {
+        const d = drops[i]
+        if (Math.min(BANDS - 1, Math.floor(d.z * BANDS)) !== band) continue
+        const sp = 0.9 + d.z * 1.6                 // screens a second
+        d.y += sp * dt; d.x += sp * dt * slant * 0.3
+        if (d.y > 1.05) { d.y = -0.05; d.x = Math.random() }
+        if (d.x > 1.05) d.x -= 1.1
+        const len = 10 + d.z * 26, x = d.x * W, y = d.y * H
+        c2.moveTo(x, y); c2.lineTo(x - len * slant, y - len)
+      }
+      c2.stroke()
     }
   }
   requestAnimationFrame(paint)

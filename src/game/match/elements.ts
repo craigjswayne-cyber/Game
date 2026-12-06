@@ -4,8 +4,9 @@
  * Owner, 5 Dec 2026: "think of all the circumstances that could be faced and
  * build those into the game with implications. It should be complex. A game
  * could start light and low winter sun in the winter but by the end finish
- * dark and raining. Random rain happens in games too. Lightning also very
- * occasionally."
+ * dark and raining. Random rain happens in games too." (Lightning was in the
+ * first cut and was taken out, owner 6 Dec 2026: "Pull that lightning
+ * feature. Not needed.")
  *
  * 1.9.20 gave each fixture one sky for eighty minutes (conditions.ts). That
  * sky is still the forecast and still how the afternoon STARTS; this module
@@ -24,7 +25,6 @@
  *                one side has it in the first half and the other in the second
  *   fog          on still winter evenings
  *   frost        hard ground on the coldest dry days
- *   lightning    very occasionally, in summer rain: play is stopped
  *
  * DETERMINISTIC AND OFF THE SHARED DICE. Everything here is a hash of the
  * world's seed, the season and the fixture, exactly as conditions.ts draws the
@@ -34,9 +34,10 @@
  * tick (territory, injuries, energy, the stoppage).
  */
 import type { Fixture, GameState, Weather } from '../model'
-import { SEASON_WEEKS, seasonStart } from '../model'
+import { groundLevel, seasonStart } from '../model'
 import { mulberry32 } from '../rng'
-import { venueOf, climateOf } from '../geo'
+import { climateOf } from '../geo'
+import { groundYear } from '../conditions'
 
 export interface Sky {
   /** 0 dry .. 1 a downpour (snow when `snow`) */
@@ -54,8 +55,6 @@ export interface Sky {
   vis: number
   /** the sun low and in somebody's eyes, 0 .. 1 */
   sunLow: number
-  /** a storm overhead this tick: play stops */
-  lightning: boolean
   /** the clock time this tick starts, hours (15.5 = half past three) */
   clock: number
 }
@@ -76,26 +75,26 @@ export interface DayPlan {
   frozen: boolean
   /** how much the pitch drains: 1 artificial (no mud at all) .. 0 a bog */
   drains: number
-  /** the tick of a storm that does not move on, so play never restarts
-   *  (postpone.ts has the rule on what happens next); -1 on every other day */
-  abandonTick: number
   ticks: Sky[]
 }
 
 // a rearranged fixture (postpone.ts) is a new afternoon: its new week goes
-// into the hash, so a match voided by a storm does not meet the same storm
+// into the hash, so a called-off match does not meet the same sky again
 const hashOf = (state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'postponedFrom'>, salt: number) =>
   mulberry32(((state.seed ^ Math.imul((fx.id | 0) + 7 + (fx.postponedFrom != null ? Math.imul(fx.week | 0, 131) : 0), salt)
     ^ Math.imul(state.season | 0, 0x2F3A9D1)) >>> 0) || 1)
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 
-/** the floodlights a ground has, by its size: a club field has a few poles,
- *  a stadium is lit like day (the world view draws the same steps, ground.ts) */
+/** the floodlights a ground has, by its level: a club field has a few poles,
+ *  a stadium is lit like day. The level is the Infrastructure screen's own
+ *  ladder (groundLevel, 1,500 / 3,000 / 6,000 / 9,000 / 15,000 / 32,000 seats),
+ *  the same one the world view draws (world/ground.ts tierOf). */
+const FLOODS = [0.35, 0.55, 0.75, 0.88, 0.95, 1] as const
 export function floodsOf(capacity: number): number {
-  // the six ground levels (world/ground.ts levelOf): training lights at a local
-  // club, poles at a small one, masts, then a stadium rig, then a Test ground's
-  return capacity < 2500 ? 0.35 : capacity < 5000 ? 0.55 : capacity < 10000 ? 0.75 : capacity < 20000 ? 0.88 : capacity < 40000 ? 0.95 : 1
+  // training lights at a local club, poles at a small one, masts, then a
+  // stadium rig, then a Test ground's
+  return FLOODS[Math.max(0, Math.min(FLOODS.length - 1, groundLevel(capacity)))]
 }
 
 /**
@@ -105,13 +104,8 @@ export function floodsOf(capacity: number): number {
  */
 export function planDay(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'homeId' | 'venue' | 'midweek' | 'compId' | 'postponedFrom'>,
   weather: Weather, opts: { capacity: number; surface: 'grass' | 'hybrid' | 'artificial'; pitchLevel: number }): DayPlan {
-  const home = state.clubs[fx.homeId]
-  const v = fx.venue ? venueOf(fx.venue.city, undefined) : venueOf(home?.city, home?.country ?? fx.homeId)
-  const lat = v?.lat ?? 50
+  const { v, lat, winter } = groundYear(state, fx)
   const climate = v ? climateOf(v) : 'temperate'
-  const phase = (fx.week - 1) / Math.max(1, SEASON_WEEKS - 1)
-  const north = 0.5 - 0.5 * Math.cos(phase * 2 * Math.PI)
-  const winter = lat >= 0 ? north : 1 - north
 
   // ---- THE CLOCK ----
   const r0 = hashOf(state, fx, 0x6A09E667)
@@ -161,14 +155,6 @@ export function planDay(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'hom
   const pClear = weather === 'Rain' || weather === 'Snow' ? 0.035 : 0.075
   // fog: still winter afternoons into evening, never in rain or a breeze
   const fogDay = !snow && weather !== 'Rain' && weather !== 'Wind' && winter > 0.6 && climate === 'temperate' && rr() < 0.05 * winter
-  // lightning: summer rain, and very rarely (owner: "super rare so include
-  // it but very rarely use it"): about one match in four hundred
-  const stormDay = !snow && winter < 0.45 && rr() < 0.005
-  let stormTick = stormDay ? 3 + Math.floor(rr() * 14) : -1
-  // about half the storms sit over the ground and do not move on: the match
-  // is abandoned (owner: lightning "super rare so include it but very rarely
-  // use it"). A hash of its own, so the rain's timeline is untouched.
-  const abandonTick = stormTick >= 0 && hashOf(state, fx, 0x1B873593)() < 0.5 ? stormTick : -1
 
   const ticks: Sky[] = []
   for (let t = 0; t < 20; t++) {
@@ -201,12 +187,9 @@ export function planDay(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'hom
     // the hour after sunset, and the ball with it, rain or no rain
     const still = wind < 0.35 && rain < 0.05 && !snow
     const dew = still && winter > 0.2 && winter < 0.85 && climate !== 'tropical' ? clamp((clock - sunset - 0.2) / 1.3, 0, 1) : 0
-    // a storm comes with heavy rain; play stops for it once
-    let lightning = false
-    if (t === stormTick) { lightning = true; rain = Math.max(rain, 0.85); stormTick = -1 }
-    ticks.push({ rain, snow, wind, fog, dew, day, vis, sunLow, lightning, clock })
+    ticks.push({ rain, snow, wind, fog, dew, day, vis, sunLow, clock })
   }
-  return { ko, sunset, windDir, windAlong, sunEnd, floods, frozen, drains, abandonTick, ticks }
+  return { ko, sunset, windDir, windAlong, sunEnd, floods, frozen, drains, ticks }
 }
 
 /** The 1.9.20 weather word for one tick of the timeline, so every lever the

@@ -52,7 +52,7 @@ export function groundFor(state: GameState, clubId: string, opts: GroundOpts = {
   const neutral = !!venue || !!opts.international || !club
   const capacity = venue?.capacity ?? (opts.international || !club ? TEST_CAPACITY : club.capacity)
   const fx = opts.fixture ?? { week: state.week, homeId: clubId, venue }
-  const pitch = opts.pitch ?? pitchState(state, fx, opts.weather ?? 'Dry')
+  const pitch = opts.pitch ?? pitchState(state, fx, opts.weather ?? 'Dry', { international: !!opts.international })
   const att = opts.fixture?.att
   const fill = opts.fill ?? (att != null ? Math.min(1, Math.max(0.25, att / Math.max(1, capacity))) : 0)
   const colors = club?.colors ?? ['#f4f1ea', '#1b1f24']

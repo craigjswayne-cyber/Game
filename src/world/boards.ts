@@ -212,7 +212,8 @@ export interface Scoreboard {
   tick: (now: number) => boolean
 }
 
-const short3 = (s: string) => s.toUpperCase().slice(0, 12)
+// a side's name on a board: upper case, at most twelve letters (the space a board has)
+const boardName = (s: string) => s.toUpperCase().slice(0, 12)
 
 export function makeScoreboard(kind: BoardKind, first: ScoreNow): Scoreboard {
   const W = kind === 'screen' ? 512 : kind === 'hook' ? 384 : 512, H = kind === 'screen' ? 256 : kind === 'hook' ? 160 : 160
@@ -235,8 +236,8 @@ export function makeScoreboard(kind: BoardKind, first: ScoreNow): Scoreboard {
         // the two sides in their colours, the score big between them, the clock under it
         g.fillStyle = s.hc; g.fillRect(14, 22, 150, 16)
         g.fillStyle = s.ac; g.fillRect(W - 164, 22, 150, 16)
-        text(short3(s.home), 89, 82, 54, '#f4f1ea', 'center', 150)
-        text(short3(s.away), W - 89, 82, 54, '#f4f1ea', 'center', 150)
+        text(boardName(s.home), 89, 82, 54, '#f4f1ea', 'center', 150)
+        text(boardName(s.away), W - 89, 82, 54, '#f4f1ea', 'center', 150)
         text(`${s.h}`, 89, 168, 112, '#ffffff')
         text(`${s.a}`, W - 89, 168, 112, '#ffffff')
         text('–', W / 2, 160, 90, '#9fb3c8')
@@ -246,8 +247,8 @@ export function makeScoreboard(kind: BoardKind, first: ScoreNow): Scoreboard {
     } else if (kind === 'hook') {
       // the village board: green, the numbers on white plates hung on hooks
       g.fillStyle = '#244a33'; g.fillRect(0, 0, W, H)
-      text(short3(s.home), W * 0.27, 30, 34, '#f4f1ea', 'center', W * 0.44)
-      text(short3(s.away), W * 0.73, 30, 34, '#f4f1ea', 'center', W * 0.44)
+      text(boardName(s.home), W * 0.27, 30, 34, '#f4f1ea', 'center', W * 0.44)
+      text(boardName(s.away), W * 0.73, 30, 34, '#f4f1ea', 'center', W * 0.44)
       for (const [x, v] of [[W * 0.27, s.h], [W * 0.73, s.a]] as const) {
         g.fillStyle = '#f4f1ea'; g.fillRect(x - 70, 58, 140, 92)
         text(`${v}`, x, 106, 84, '#14171a')
@@ -255,8 +256,8 @@ export function makeScoreboard(kind: BoardKind, first: ScoreNow): Scoreboard {
     } else {
       // the hut: black panel, amber figures
       g.fillStyle = '#14181c'; g.fillRect(0, 0, W, H)
-      text(short3(s.home), W * 0.2, 46, 44, '#e9e4d8', 'center', W * 0.34)
-      text(short3(s.away), W * 0.8, 46, 44, '#e9e4d8', 'center', W * 0.34)
+      text(boardName(s.home), W * 0.2, 46, 44, '#e9e4d8', 'center', W * 0.34)
+      text(boardName(s.away), W * 0.8, 46, 44, '#e9e4d8', 'center', W * 0.34)
       text(`${s.h}`, W * 0.2, 112, 84, '#f2c14e')
       text(`${s.a}`, W * 0.8, 112, 84, '#f2c14e')
       text(`${s.min}'`, W / 2, 100, 46, '#d8d2c4')

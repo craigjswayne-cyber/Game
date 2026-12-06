@@ -15,6 +15,15 @@ const DISC_H = 0.36              // lower than a hockey puck: a counter on a boa
 const BEVEL = 0.12
 
 const numberCache = new Map<string, THREE.CanvasTexture>()
+/** how many world views are open; the cache is freed when the last one closes */
+let users = 0
+export function retainDiscs(): void { users++ }
+export function releaseDiscs(): void {
+  users = Math.max(0, users - 1)
+  if (users > 0) return
+  for (const t of numberCache.values()) t.dispose()
+  numberCache.clear()
+}
 /** the top of the puck, as in the working concept: an outer band in the
  *  ring colour, a pale inner band, the kit colour in the middle with the
  *  number. Drawn as one texture so the bands are crisp at any size. */

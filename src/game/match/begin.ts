@@ -13,7 +13,7 @@ import { DEFAULT_LINEOUT, DEFAULT_SCRUM, playbookOf } from '../playbook'
 import { calledIds, callsOf } from '../moves'
 import { adaptMap, tallyCalls } from '../armsrace'
 import { rematchOf, withRematch, type Rematch } from '../rematch'
-import { ART_HOME, clubSurface, goalPenaltyOf, hotDay, matchConditions, surfaceOf, type Surface } from '../conditions'
+import { ART_HOME, clubSurface, goalPenaltyOf, hotDay, matchConditions, pitchLevelOf, surfaceOf, type Surface } from '../conditions'
 import { teamShort } from './selection'
 import { frontRowCover, homeCrowdLean, refFor } from './referee'
 import { dealTheDay } from './day'
@@ -22,7 +22,6 @@ import { noteSpecialists, recomputeSideUnits } from './field'
 import { type SideCtx, type SideMods, layer, refPenPrice } from './side'
 import { mkSide, weatherUnits } from './setup'
 import { planDay } from './elements'
-import { canRearrange } from '../postpone'
 import { type LiveCtx, pushLine, userDials } from './live'
 
 export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: boolean, userTeamId: string | null = state.userClubId): LiveCtx {
@@ -46,7 +45,7 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   const hostC = state.clubs[fx.homeId]
   const sky = planDay(state, fx, weather, {
     capacity: fx.venue?.capacity ?? hostC?.capacity ?? 20000, surface,
-    pitchLevel: hostC?.facilities?.pitch ?? 3,
+    pitchLevel: pitchLevelOf(hostC),
   })
   let goalPenalty = 0
   const ref = refFor(fx.id)
@@ -435,7 +434,6 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   lateWithdrawal(state, ctx, away)
   ctx.hot = hotDay(state, fx, weather)
   ctx.sky = sky
-  armStorm(state, ctx)
   ctx.mud = weather === 'Rain' || weather === 'Snow' ? 0.25 * (1 - sky.drains) : weather === 'Damp' ? 0.1 * (1 - sky.drains) : 0
   ctx.koDials = userDials(state, ctx)
 
@@ -556,21 +554,3 @@ export function shirtNumber(side: SideCtx, id: number): number | undefined {
   return i >= 0 ? i + 1 : undefined
 }
 
-/**
- * A STORM THAT ENDS IT (postpone.ts): only a fixture the calendar can move is
- * ever abandoned. On a day the storm will void (before the hour), the season
- * numbers of everyone who might play are kept, to be handed back. Exported so
- * scripts/postponeprobe.ts can put a storm over a chosen fixture.
- */
-export function armStorm(state: GameState, ctx: LiveCtx) {
-  const sky = ctx.sky
-  const fx = ctx.fx
-  if (!sky || sky.abandonTick < 0 || !canRearrange(state, fx)) return
-  ctx.abandonable = true
-  if (sky.abandonTick >= 15) return
-  ctx.statsSnap = new Map()
-  for (const id of new Set([...[fx.homeId, fx.awayId].flatMap(c => state.clubs[c]?.players ?? []), ...ctx.home.lineup, ...ctx.away.lineup])) {
-    const p = id != null ? state.players[id] : undefined
-    if (p && id != null) ctx.statsSnap.set(id, structuredClone(p.stats))
-  }
-}

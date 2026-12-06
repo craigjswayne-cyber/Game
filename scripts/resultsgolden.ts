@@ -4,11 +4,13 @@
 //
 // This plays seeded careers and seeded detailed matches, hashes everything
 // that decides how the game plays (scores, every commentary line, tables,
-// money, squads), and compares the hashes with scripts/resultsgolden.json,
-// which was written from the untouched 1.9.20 engine.
+// money, squads), and compares the hashes with scripts/resultsgolden.json.
+// That file was first written from the untouched 1.9.20 engine; it is now the
+// 2.0 baseline, re-recorded on purpose whenever the conditions engine changes
+// results (and only after bandcheck.ts passes).
 //
 //   npx vite-node scripts/resultsgolden.ts          check against the golden file
-//   npx vite-node scripts/resultsgolden.ts --write  rewrite it (only on 1.9.20 code)
+//   npx vite-node scripts/resultsgolden.ts --write  re-record the 2.0 baseline (bandcheck first)
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { newGame } from '../src/game/newgame'
@@ -48,9 +50,9 @@ if (process.argv.includes('--write')) {
   writeFileSync(FILE, JSON.stringify(out, null, 2) + '\n')
   console.log(`wrote ${Object.keys(out).length} hashes`)
 } else {
-  ok(existsSync(FILE), 'the 1.9.20 golden file exists')
+  ok(existsSync(FILE), 'the 2.0 baseline file exists')
   const gold = existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) as Record<string, string> : {}
-  for (const k of Object.keys(gold)) ok(out[k] === gold[k], `${k} plays exactly as in 1.9.20`)
+  for (const k of Object.keys(gold)) ok(out[k] === gold[k], `${k} plays exactly as the recorded 2.0 baseline`)
   ok(Object.keys(out).length === Object.keys(gold).length, 'the same matches and careers were played')
   done('2.0 RESULTS CHECK', '2.0 plays every seeded match and career exactly as the recorded 2.0 baseline (re-recorded on purpose when the conditions engine changes results)')
 }

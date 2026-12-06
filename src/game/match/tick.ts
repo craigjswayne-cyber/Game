@@ -168,8 +168,6 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
   // THE SKY MOVES ON (2.0, sky.ts): rain, light, wind, mud and the rest,
   // before anything this tick is rolled
   skyTick(state, ctx, tick, min)
-  // a storm has ended the match (sky.ts): nothing more is played or rolled
-  if (ctx.abandoned != null) return
   // a sin-binned front-rower is back and the cover with him: the scrum is a
   // contest again, the levelling his card ordered taken back off both packs
   if (ctx.uncontested && ctx.uncontestedUndo && liveFrontRowCover(state, home) && liveFrontRowCover(state, away)) {

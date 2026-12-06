@@ -20,6 +20,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { SiteId } from './facilities'
 import { buildGround, FIELD_L, FIELD_W, IN_GOAL, TIER_WORD, type Ground, type GroundSpec, type Level } from './ground'
 import { makeLighting, type LightLook, type Lighting } from './light'
+import { disposeTree } from './dispose'
 
 export interface EstateView {
   canvas: HTMLCanvasElement
@@ -69,14 +70,9 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean } = {}
   // what the camera has to keep in the picture: the pitch, the stands round it and the campus
   let frameBox = new THREE.Box3()
 
-  const disposeScene = () => {
-    scene.traverse(o => {
-      const m = o as THREE.Mesh
-      if (m.geometry) m.geometry.dispose()
-      const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : []
-      for (const mt of mats) { (mt as THREE.MeshLambertMaterial).map?.dispose(); mt.dispose() }
-    })
-  }
+  // the whole scene, lights' shadow maps included (a rebuild after each
+  // purchase used to leave the old sun's 2048 square behind, review M-9)
+  const disposeScene = () => disposeTree(scene)
 
   const frame = () => {
     const { w, h } = size
@@ -159,7 +155,7 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean } = {}
       g = buildGround(spec)
       world.add(g.root)
       world.updateMatrixWorld(true)
-      light = makeLighting(scene, g.lamps, g.windows, world, g.surfaces)
+      light = makeLighting(scene, g.lamps, g.windows, world, g.surfaces, { lite: opts.lite })
       look = lookNow
       light.set(look)
       g.setSnow(look === 'snow'); g.setLook?.(look)

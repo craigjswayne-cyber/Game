@@ -21,7 +21,6 @@ import type { SimResult } from './lines'
 import { type LiveCtx, pushLine, userDials } from './live'
 import { FW_POS, teamRatingTerm } from './energy'
 import { matchToll } from '../condition'
-import { findSlot, rearrange } from '../postpone'
 
 /**
  * Simulate the next 4-minute tick. Returns what the clock hit:
@@ -81,51 +80,6 @@ export function blowFullTime(state: GameState, ctx: LiveCtx) {
   ctx.injWait = undefined
   ctx.seg = 3
   ctx.awaiting = null
-  finalizeMatch(state, ctx)
-}
-
-/**
- * ABANDONED FOR LIGHTNING (2.0, postpone.ts). RFU Regulation 13: with sixty
- * minutes or more played the score at that moment is the result, and the
- * match is settled as any other (the minutes each man played stop at the
- * storm). Under sixty the match is void: nothing from it counts in a table,
- * a result or a man's season numbers, which are handed back from the
- * kick-off copy; the injuries happened and stand, and so do the legs it cost
- * and any ban a red card earned. The fixture is then rearranged like a
- * called-off one. If the calendar has no later date for it the score stands
- * after all, which is what a competition does with a game it cannot replay.
- */
-export function blowAbandoned(state: GameState, ctx: LiveCtx) {
-  const min = ctx.abandoned ?? 80
-  ctx.heldWhistle = null
-  ctx.injWait = undefined
-  ctx.decision = null
-  ctx.askLine = null
-  ctx.seg = 3
-  ctx.awaiting = null
-  const fx = ctx.fx
-  const v = {
-    home: teamShort(state, fx.homeId), away: teamShort(state, fx.awayId),
-    hs: ctx.home.score, ascore: ctx.away.score, min,
-  }
-  if (min < 60 && findSlot(state, fx)) {
-    pushLine(state, ctx, min, 'FT', null, 'comm.skyAbandonVoid', v)
-    for (const side of [ctx.home, ctx.away]) {
-      for (const id of side.ratings.keys()) {
-        const p = state.players[id]
-        if (!p) continue
-        const snap = ctx.statsSnap?.get(id)
-        if (snap) p.stats = snap
-        // the minutes he did play are in his legs
-        const left = side.energy.get(id)
-        if (left != null) p.cond = clamp(Math.min(p.cond, left + 14), 4, 100)
-      }
-    }
-    rearrange(state, fx, 'lightning')
-    return
-  }
-  pushLine(state, ctx, min, 'SUB', null, 'comm.skyAbandonStands', v)
-  fx.abandonedAt = min
   finalizeMatch(state, ctx)
 }
 
@@ -330,7 +284,7 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
         // A man who got on at all has played at least a minute of it.
         const started = (side.starters ?? new Set(side.lineup.slice(0, 15))).has(pid)
         if (started) p.stats.starts += 1
-        p.stats.mins += Math.max(1, Math.round(minutesPlayed(side, pid, ctx.abandoned ?? 80)))
+        p.stats.mins += Math.max(1, Math.round(minutesPlayed(side, pid, 80)))
         p.stats.ratingSum += r
         // the tackles the engine counted for him (field.ts), onto his season
         // (1.9.12). Read from a map the match already holds: no draw.

@@ -10,7 +10,9 @@ import * as THREE from 'three'
 import { buildGround, type GroundSpec, FIELD_L, FIELD_W, IN_GOAL } from './ground'
 import { mudTexture } from './mud'
 import { makeLighting, type LightLook, type SkyNow } from './light'
-import { makeDisc, makeBall, makeRef, DISC_R, setFaceTurn, type Disc } from './discs'
+import { makeDisc, makeBall, makeRef, DISC_R, setFaceTurn, retainDiscs, releaseDiscs, type Disc } from './discs'
+import { disposeTree } from './dispose'
+import { liteOn, motionOn } from './device'
 import { refColour, type Kit } from './kit'
 
 export interface PitchFrame {
@@ -69,8 +71,9 @@ export interface WorldView {
   tunnel: { x: number; y: number; path: { x: number; y: number }[] }
 }
 
-/** field metres (x 0..100 home try line to away, y 0..70) to world */
-const W = (x: number, y: number) => new THREE.Vector3(x - FIELD_L / 2, 0, y - FIELD_W / 2)
+/** field metres (x 0..100 home try line to away, y 0..70) to world; `into`
+ *  reuses a vector (the render loop calls this thirty times a frame) */
+const W = (x: number, y: number, into = new THREE.Vector3()) => into.set(x - FIELD_L / 2, 0, y - FIELD_W / 2)
 
 function cloudTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas'); c.width = c.height = 512
@@ -88,9 +91,18 @@ function cloudTexture(): THREE.CanvasTexture {
   return t
 }
 
-export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit }, opts: { lite?: boolean } = {}): WorldView {
-  const renderer = new THREE.WebGLRenderer({ antialias: !opts.lite, alpha: true, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.lite ? 1 : 2))
+/**
+ * `lite` and `motion` default to what the phone and the game's settings say
+ * (device.ts). With motion off the picture still shows everything, it just
+ * does not move for its own sake: no ripples, drifting cloud or waving flags,
+ * discs set straight down rather than eased, a bench seat swapped without a pop.
+ */
+export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit }, opts: { lite?: boolean; motion?: boolean } = {}): WorldView {
+  const lite = opts.lite ?? liteOn()
+  const motion = opts.motion ?? motionOn()
+  retainDiscs()
+  const renderer = new THREE.WebGLRenderer({ antialias: !lite, alpha: true, powerPreference: 'high-performance' })
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1 : 2))
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFShadowMap
   renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -110,11 +122,11 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   let snowLook = false, snowSky = false
   world.add(g.root)
   world.updateMatrixWorld(true)
-  const light = makeLighting(scene, g.lamps, g.windows, world, g.surfaces)
+  const light = makeLighting(scene, g.lamps, g.windows, world, g.surfaces, { lite })
   // THE RIPPLES (owner, 5 Dec: rain "is just lines ... make this feel more damp"):
   // where the drops land, small rings open on the wet grass and fade, a few
   // dozen at a time, all one instanced mesh, so a downpour costs one draw
-  const RIPPLES = opts.lite ? 60 : 140
+  const RIPPLES = lite ? 60 : 140
   const ripple = new THREE.InstancedMesh(new THREE.RingGeometry(0.42, 0.55, 20).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ color: '#dfe8ee', transparent: true, opacity: 0.32, depthWrite: false }), RIPPLES)
   ripple.frustumCulled = false
@@ -123,14 +135,13 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   const rm = new THREE.Matrix4(), rq = new THREE.Quaternion(), rs = new THREE.Vector3(), rp = new THREE.Vector3()
   let rain = 0
   world.add(ripple)
-  // the lighter mode for weaker phones: a coarser shadow map, the floodlight beams without shadows
-  if (opts.lite) light.sun.shadow.mapSize.set(1024, 1024)
+  // (the lighter mode's coarser shadow map is set in makeLighting)
 
   // drifting cloud shadows: a dark, soft texture slid slowly over the ground
   const clouds = new THREE.Mesh(new THREE.PlaneGeometry(420, 420),
     new THREE.MeshBasicMaterial({ map: cloudTexture(), transparent: true, opacity: 0.22, depthWrite: false }))
   clouds.rotation.x = -Math.PI / 2; clouds.position.y = 0.05
-  ;(clouds.material as THREE.MeshBasicMaterial).map!.repeat.set(2, 2)
+  ;(clouds.material).map!.repeat.set(2, 2)
   world.add(clouds)
 
   // THE MUD: one see-through layer over the pitch, faded in as the rain works it up
@@ -234,8 +245,9 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   }
   let fogBase = 0
 
+  const pv = new THREE.Vector3()
   const place = (d: Disc, p: { x: number; y: number }, down: number, aloft: number) => {
-    const v = W(p.x, p.y)
+    const v = W(p.x, p.y, pv)
     d.group.position.set(v.x, aloft * 1.6, v.z)
     d.group.scale.setScalar(1 + 0.25 * aloft)
     d.group.rotation.x = 0
@@ -249,6 +261,8 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   // two discs closer than this (field metres) are eased apart: about three-quarters of a disc
   const SPREAD = DISC_R * 2 * 0.8
   const times: number[] = []
+  const all = [...home, ...away]
+  const bv = new THREE.Vector3(), rv = new THREE.Vector3()
   let last = performance.now()
   let raf = 0
   const loop = (now: number) => {
@@ -258,9 +272,11 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     last = now
     if (times.length > 1200) times.splice(0, times.length - 1200)
     const t = now / 1000
-    const map = (clouds.material as THREE.MeshBasicMaterial).map!
-    map.offset.set(t * 0.004 * wind, t * 0.0025 * wind)
-    for (const f of g.flags) f.rotation.y = Math.sin(t * 2.1 * wind) * 0.25 * wind
+    const map = (clouds.material).map!
+    if (motion) {
+      map.offset.set(t * 0.004 * wind, t * 0.0025 * wind)
+      for (const f of g.flags) f.rotation.y = Math.sin(t * 2.1 * wind) * 0.25 * wind
+    }
     // the LED boards roll on and a screen flashes after a try (only grounds that have them)
     if (active && g.tick) g.tick(t)
     if (ripple.visible && active) {
@@ -317,7 +333,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
         place(home[i], { x: frame.home[i].x + ox[i], y: frame.home[i].y + oy[i] }, frame.down[i] ?? 0, frame.aloft[i] ?? 0)
         place(away[i], { x: frame.away[i].x + ox[15 + i], y: frame.away[i].y + oy[15 + i] }, frame.down[15 + i] ?? 0, frame.aloft[15 + i] ?? 0)
       }
-      const bv = W(frame.ball.x, frame.ball.y)
+      W(frame.ball.x, frame.ball.y, bv)
       const carried = frame.carrier >= 0 && frame.lift < 0.3
       ball.position.set(bv.x, carried ? 1.0 : 0.6 + frame.lift, bv.z)
       ball.rotation.y = carried ? 0.6 : t * 6
@@ -326,11 +342,10 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
       ballShadow.visible = !carried
       ballShadow.position.set(bv.x, 0.06, bv.z)
       ballShadow.scale.setScalar(1 / (1 + air * 0.08))
-      ;(ballShadow.material as THREE.MeshBasicMaterial).opacity = 1 / (1 + air * 0.12)
-      const rv = W(frame.ref.x, frame.ref.y)
+      ;(ballShadow.material).opacity = 1 / (1 + air * 0.12)
+      W(frame.ref.x, frame.ref.y, rv)
       ref.group.position.set(rv.x, 0, rv.z)
       // a scripted scene shrinks the discs going into the tunnel or coming out of it
-      const all = [...home, ...away]
       for (let i = 0; i < 30; i++) {
         const k = override ? Math.max(0, override.scale[i] ?? 1) : 1
         all[i].group.visible = k > 0.02
@@ -344,7 +359,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     // a seat that has just changed hands: the disc pops up out of the seat
     for (const row of bench) for (const b of row) {
       if (b.pop < 0) continue
-      const k = Math.min(1, (now - b.pop) / 420)
+      const k = motion ? Math.min(1, (now - b.pop) / 420) : 1
       const back = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2)   // ease out with a little overshoot
       b.d.group.scale.setScalar(BENCH_S * Math.max(0.01, back))
       if (k >= 1) { b.pop = -1; b.d.group.scale.setScalar(BENCH_S) }
@@ -359,7 +374,8 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     setFrame: f => { frame = f },
     setActive: on => { active = on },
     setWind: k => { wind = k },
-    setRain: r => { rain = Math.max(0, Math.min(1, r)); ripple.visible = rain > 0.05 },
+    // with motion off the wet is the sheen on the grass alone (light.ts), no rings
+    setRain: r => { rain = Math.max(0, Math.min(1, r)); ripple.visible = motion && rain > 0.05 },
     // the snow lying on things (heaps in the corners, drifts on the roofs): shown for the
     // snowy look, or once enough has fallen in the match itself
     setLook: l => { light.set(l); setFog(); snowLook = l === 'snow'; g.setSnow(snowLook || snowSky); g.setLook?.(l) },
@@ -390,7 +406,20 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     resize,
     setBand: (top, bottom) => { band = { top, bottom }; frameCamera() },
     takeFrameTimes: () => times.splice(0, times.length),
-    dispose: () => { cancelAnimationFrame(raf); renderer.dispose() },
+    // EVERYTHING GOES (review I-6): the ground, the discs, the canvases drawn
+    // for the pitch, the boards, the clouds and the mud, every shadow map,
+    // and the GL context itself, so a view per match never piles up contexts
+    // (mobile Safari drops them at about sixteen). The shirt numbers are
+    // freed when the last view closes.
+    dispose: () => {
+      cancelAnimationFrame(raf)
+      disposeTree(scene)
+      blobTex.dispose()
+      scene.clear()
+      renderer.dispose()
+      renderer.forceContextLoss()
+      releaseDiscs()
+    },
   }
 }
 

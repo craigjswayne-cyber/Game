@@ -141,7 +141,7 @@ const SPOT_K = 0.27
 const spotWarm = new THREE.Color('#ffbf7a'), spotWhite = new THREE.Color('#ffe6bd')
 
 export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: THREE.Mesh[], parent: THREE.Object3D = scene,
-  surfaces?: Surfaces): Lighting {
+  surfaces?: Surfaces, opts: { lite?: boolean } = {}): Lighting {
   // THE FLOODLIGHTS LIGHT THE WHOLE PITCH (owner, 5 Dec: "the whole pitch
   // needs to be lit up"). One wide beam per corner of the ground, however many
   // lamps it has (a stadium's roof strip is dozens of lamps and would be dozens
@@ -181,7 +181,10 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
   scene.add(sky)
   const sun = new THREE.DirectionalLight('#ffffff', 1)
   sun.castShadow = true
-  sun.shadow.mapSize.set(4096, 4096)
+  // 2048 square (16 MB) is sharp enough at the match camera's distance; a
+  // weaker phone (device.ts liteOn) gets 1024. 4096 cost 64 MB every frame.
+  const SHADOW = opts.lite ? 1024 : 2048
+  sun.shadow.mapSize.set(SHADOW, SHADOW)
   const cam = sun.shadow.camera
   cam.left = -150; cam.right = 150; cam.top = 130; cam.bottom = -130; cam.near = 1; cam.far = 520
   sun.shadow.bias = -0.0006
@@ -234,7 +237,10 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
     const lampGlow = s ? Math.max(p.lamps * (1 - dl), lit) : p.lamps
     for (const l of lamps) (l.material as THREE.MeshBasicMaterial).color.copy(lampOff).lerp(lampOn, smooth((lampGlow - 0.2) / 0.4))
     for (const w of windows) (w.material as THREE.MeshLambertMaterial).emissiveIntensity = s ? p.windows + (1.4 - p.windows) * n : p.windows
-    for (const sp of spots) sp.intensity = spotI
+    // a beam at nothing is left out of the scene altogether: even at zero a
+    // light sits in every material's light loop, all afternoon on a phone.
+    // Three.js rebuilds the shaders once when the beams come on at dusk.
+    for (const sp of spots) { sp.intensity = spotI; sp.visible = spotI > 0 }
     // THE AIR: rain and fog pull the haze in; at night it goes dark
     if (!(scene.fog instanceof THREE.Fog)) scene.fog = new THREE.Fog(p.fog, p.fogNear, p.fogFar)
     put(scene.fog.color, 'fog')

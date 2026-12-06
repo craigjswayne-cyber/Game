@@ -21,6 +21,7 @@
  * challenge lays it down in its own shape (ui/ritual.ts) behind its ten-metre
  * line, the other side in a line behind halfway, before both go to their places.
  */
+import { motionOn } from '../device'
 import './walkout.css'
 import type { PitchFrame, WorldView } from '../view'
 import { FIELD_W } from '../ground'
@@ -136,7 +137,9 @@ const PTS: Record<string, number> = { TRY: 5, CON: 2, PEN: 3, DG: 3 }
 
 export function createWalkout(d: WalkoutDeps): Walkout {
   const { view, events, match } = d
-  const $ = (s: string) => match.querySelector(s) as HTMLElement | null
+  // read once a walk-out: the game's motion setting and the phone's (device.ts)
+  const MOTION = motionOn()
+  const $ = (s: string) => match.querySelector<HTMLElement>(s)
   const tunnel = view.tunnel.path
 
   // ---- THE BENCH OVER THE MATCH, worked out once from the engine's own record:
@@ -198,7 +201,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
     const base = d.kickoff(), M = FIELD_W / 2
     const line = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13]   // all but the 10 and the 15
     const lane = [6, 63, 13, 56, 20, 49, 27, 43, 9, 60, 16, 53, 24]
-    const home: Pt[] = new Array(15)
+    const home = new Array<Pt>(15)
     line.forEach((slot, k) => { home[slot] = { x: 48.2 - (k % 2) * 0.6, y: lane[k] } })
     home[9] = { x: 46.5, y: M }
     home[14] = { x: 27, y: M + 4 }
@@ -215,7 +218,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
   }
   const frameOf = (base: PitchFrame, pos: Pt[]): PitchFrame => ({
     ...base, home: pos.slice(0, 15), away: pos.slice(15, 30), ref: pos[30], carrier: -1, lift: 0,
-    down: new Array(30).fill(0), aloft: new Array(30).fill(0),
+    down: new Array<number>(30).fill(0), aloft: new Array<number>(30).fill(0),
   })
   const pose = () => {
     const pos: Pt[] = []
@@ -226,7 +229,8 @@ export function createWalkout(d: WalkoutDeps): Walkout {
       const a = legAt(st.legs[i], local)
       pos.push(a.p)
       // the challenge: a stamp in time, every man together
-      sizes[i] = a.k * (st.pulse?.has(i) ? (st.gentle ? 1 + 0.03 * Math.abs(Math.sin(local * 1.7 + i * 0.4)) : 1 + 0.08 * Math.abs(Math.sin(local * 5.2))) : 1)
+      // with motion off (device.ts) the walk-out plays without the pulse
+      sizes[i] = a.k * (MOTION && st.pulse?.has(i) ? (st.gentle ? 1 + 0.03 * Math.abs(Math.sin(local * 1.7 + i * 0.4)) : 1 + 0.08 * Math.abs(Math.sin(local * 5.2))) : 1)
     }
     const f = frameOf(settled!, pos)
     const b = st.ball?.(local)
@@ -443,7 +447,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
     const mouth = tunnel[tunnel.length - 1]
     const back = [...tunnel].reverse()
     const order = all.map((p, i) => ({ i, dd: Math.hypot(p.x - mouth.x, p.y - mouth.y) })).sort((a, b) => a.dd - b.dd)
-    const legs: Leg[] = new Array(31)
+    const legs = new Array<Leg>(31)
     captions = []
     order.forEach(({ i }, r) => {
       // two files at the mouth, so they do not all funnel through one spot

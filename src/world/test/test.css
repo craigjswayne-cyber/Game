@@ -42,10 +42,6 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 .timeline .vignette { background:
     radial-gradient(95% 60% at 50% 55%, rgba(0,0,0,0) 60%, rgba(8,10,18,calc(.38 + .22 * var(--night, 0))) 100%),
     linear-gradient(180deg, rgba(255,195,125,calc(.26 * var(--warm, 1))) 0%, rgba(255,175,95,0) 28%, rgba(0,0,0,0) 75%, rgba(8,10,18,.32) 100%); }
-/* lightning: a white flash, a flicker, then the dark again */
-.flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(120% 80% at 60% 0%, #ffffff 0%, #e6ecff 55%, #c9d4f0 100%); }
-.flash.on { animation: flash 1.1s ease-out; }
-@keyframes flash { 0% { opacity: .9 } 7% { opacity: .08 } 13% { opacity: .65 } 32% { opacity: 0 } 100% { opacity: 0 } }
 /* depth: the ground above and below the pitch softens, like the concept's lens */
 .focus { position: absolute; inset: 0; pointer-events: none; -webkit-backdrop-filter: blur(2.5px); backdrop-filter: blur(2.5px);
   -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 30%, transparent 72%, #000 100%);
@@ -203,9 +199,6 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 .scorebug, .spacer, .feed, .controls, .ad, .story, .tag { grid-column: 1; }
 .scorebug { grid-row: 1; } .spacer { grid-row: 2; } .feed { grid-row: 3; } .controls { grid-row: 4; } .ad { grid-row: 5; }
 
-.sb-day { font-weight: 700; color: var(--text-2); opacity: .85; }
-.sb-day::before { content: '·'; margin-right: 8px; }
-.sb-day:empty { display: none; }
 /* the test's day picker, behind the settings puck */
 .sheet { position: absolute; left: 12px; right: 12px; bottom: 150px; padding: 14px; display: none; gap: 8px; color: var(--text-2); font-size: .9rem; z-index: 5; }
 .sheet.open { display: grid; }
@@ -240,3 +233,22 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 .card-word { font-family: var(--display); letter-spacing: .02em; }
 .line.yc, .card.yc { border-left-color: #f6c935 !important; }
 .line.rc, .card.rc { border-left-color: #e0403a !important; }
+
+/* MOTION OFF (review I-11): the game's motion setting off, or the phone's
+   reduce-motion setting on (main.ts sets html.still from device.ts motionOn).
+   The picture keeps everything it says; it stops moving for its own sake. No
+   falling rain (the wet look stays: the sheen, the mist, the dark sky), no
+   drifting mist or snow, no glides, no pulsing, no sweeping bands. */
+html.still .rain { display: none !important; }
+html.still .mist, html.still .snowfall { animation: none; }
+html.still .arrive, html.still .sb-score.pulse { animation: none; }
+html.still .tag.in { animation: none; opacity: 1; }
+html.still .sting, html.still .sting b, html.still .sting em { animation: none; }
+html.still .sting .sheen { display: none; }
+html.still .wo-chip i { animation: none; }
+html.still .wo-chip, html.still .wo-cap, html.still .ft-card { transform: none; transition: opacity .2s linear; }
+html.still .line, html.still .card { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rain { display: none !important; }
+  .mist, .snowfall, .arrive, .sb-score.pulse, .wo-chip i { animation: none; }
+}
