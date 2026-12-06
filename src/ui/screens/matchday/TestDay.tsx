@@ -13,7 +13,7 @@ import { nationName, nationVars } from '../../../game/nations'
 import { genderOf } from '../../../game/gender'
 import { natRankOrder } from '../../../game/natrank'
 import { NAT_DIALS, natPlanOf } from '../../../game/natcamp'
-import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natAnthem, natChallenge, natKit } from '../../../data/natcolours'
+import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natAnthem, natChallenge, natHymn, natKit } from '../../../data/natcolours'
 import { SLIDER_INFO, sliderReadout } from '../../../game/tactics'
 import { effAt } from '../../../game/attributes'
 import { XV_SLOTS, type Fixture } from '../../../game/model'
@@ -219,7 +219,10 @@ export function WalkOut({ fx, nat, lineup, onDone, onCancel }: {
   // the visitors first, as the anthems go; both, where both lay one down
   const challengers = vsClub ? [] : [fx.awayId, fx.homeId].filter(c => natChallenge(c, genderOf(game)))
   const challenger = challengers.length === 1 ? challengers[0] : challengers.find(c => c !== nat) ?? challengers[0]
-  const beats: ('out' | 'anthems' | 'challenge' | 'ko')[] = ['out', ...(vsClub ? [] : ['anthems' as const]), ...(challenger ? ['challenge' as const] : []), 'ko']
+  // THE HYMN (review M-17): a side that sings before a Test instead of laying down a
+  // challenge (the Fijiana) gets its own moment, as on the 3D walk-out, not nothing
+  const singers = vsClub ? [] : [fx.awayId, fx.homeId].filter(c => natHymn(c, genderOf(game)))
+  const beats: ('out' | 'anthems' | 'challenge' | 'hymn' | 'ko')[] = ['out', ...(vsClub ? [] : ['anthems' as const]), ...(challenger ? ['challenge' as const] : []), ...(singers.length ? ['hymn' as const] : []), 'ko']
   const [i, setI] = useState(0)
   const beat = beats[i]
   const myKit = natKit(nat) ?? NAT_KIT_FALLBACK
@@ -298,6 +301,10 @@ export function WalkOut({ fx, nat, lineup, onDone, onCancel }: {
             </div>
           </>
         })()}
+        {beat === 'hymn' && <>
+          <h2>{t('walkout.hymnTitle')}</h2>
+          {singers.map(c => <p key={c}>{c === nat ? t('walkout.ourHymn', { nat: nationName(c) }) : t('walkout.theirHymn', { opp: nationName(c) })}</p>)}
+        </>}
         {beat === 'ko' && <>
           <h2>{t('walkout.koTitle')}</h2>
           <p>{t('walkout.koLine', { nat: nationName(nat), ...nationVars(nat) })}</p>
