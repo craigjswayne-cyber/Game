@@ -263,11 +263,11 @@ for (const c of CONFIGS) {
     try {
       await go('matchday')
       await page.evaluate(() => { window.rugbyStore.setState({ lastAdvanceAt: 0 }) })
-      const ko = page.locator('text="Kick Off"').first()
+      const ko = page.locator('text="Kick off"').first()
       if (await ko.count()) {
         await ko.click()
         if (await page.locator('.talk-modal').count()) { await shot(`${c.id}-talk-modal`, false); await page.click('.talk-modal .speech-tile >> nth=0') }
-        try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"') } catch {}
+        try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"') } catch {}
         await page.waitForSelector('.scoreboard', { timeout: 15000 })
         await page.waitForTimeout(2500)
         await shot(`${c.id}-live`, false); await note(`${c.id}-live`)

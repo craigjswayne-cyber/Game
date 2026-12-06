@@ -30,7 +30,7 @@ await page.addInitScript(() => localStorage.setItem('rm-night', '1'))
 let fails = 0
 let wrappers = 0
 
-/** The dressing room opens when Kick Off is pressed (feedback 9-1), so this
+/** The dressing room opens when Kick off is pressed (feedback 9-1), so this
  *  should never fire on a plain screen walk - but it stays as a guard, and the
  *  button text is now the one the modal actually has. The old version looked for
  *  'Say nothing for now', which the modal has never said, and the click was
@@ -189,22 +189,22 @@ try {
   // Continue walks the week a day at a time now, so getting to kick-off is a few
   // taps through the day bulletins
   for (let tap = 0; tap < 8; tap++) {
-    if (await page.locator('text=Kick Off').count()) break
+    if (await page.locator('text=Kick off').count()) break
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(450)
   }
-  await page.waitForSelector('text=Kick Off', { timeout: 20000 })
+  await page.waitForSelector('text=Kick off', { timeout: 20000 })
   await clearTalk()
   await check('match day')
-  await page.locator('text="Kick Off"').first().click()
-  // Kick Off opens the dressing room; the speech carries on down the tunnel
+  await page.locator('text="Kick off"').first().click()
+  // Kick off opens the dressing room; the speech carries on down the tunnel
   try {
     await page.locator('.talk-modal').waitFor({ timeout: 3000 })
     await page.click('.talk-modal .speech-tile >> nth=0')
   } catch { /* no dressing room */ }
   try {
-    await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"')
+    await page.locator('text="Take the field"').waitFor({ timeout: 2500 })
+    await page.click('text="Take the field"')
   } catch { /* a clean team sheet skips the ready-check */ }
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   for (const next of ['Start second half', 'Play the final quarter']) {

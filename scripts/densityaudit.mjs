@@ -155,7 +155,7 @@ try {
   await page.click('.submenu-item >> text=Tactics')
   await page.waitForSelector('.tab-bar')
   await measure('tactics: roles')
-  for (const [tab, label] of [['Prep', 'match prep'], ['Game Plan', 'game plan']]) {
+  for (const [tab, label] of [['Prep', 'match prep'], ['Game plan', 'game plan']]) {
     await page.click(`.tab-bar >> text=${tab}`)
     await measure(`tactics: ${label}`)
   }

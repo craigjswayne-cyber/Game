@@ -137,7 +137,7 @@ try {
     if (await cont.count() === 0) break
     await cont.first().click()
     await page.waitForTimeout(220)
-    if (await page.locator('text=Kick Off').count() > 0) break
+    if (await page.locator('text=Kick off').count() > 0) break
   }
   ok(errs.length === 0, `no page error walking a women's career${errs.length ? `: ${errs.slice(0, 3).join(' | ')}` : ''}`)
 } catch (e) {

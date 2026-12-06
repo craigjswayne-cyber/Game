@@ -31,7 +31,7 @@ await page.addInitScript(() => {
 let fails = 0
 const ok = (c, what) => { console.log(`${c ? '  ok  ' : 'FAIL  '}${what}`); if (!c) fails++ }
 const clear = async () => {
-  if (await page.locator('text=Take the Points').count()) await tapPast(page, 'text=Take the Points')
+  if (await page.locator('text=Take the points').count()) await tapPast(page, 'text=Take the points')
   if (await page.locator('.sheet-row.armed').count()) { await page.locator('.sheet-row.armed').first().click(); await page.waitForTimeout(150) }
   const sheet = page.locator('.modal-veil .btn.gold:enabled').first()
   if (await sheet.count() && !(await page.locator('.mpanels').count())) await sheet.click()
@@ -78,10 +78,10 @@ try {
 
   // ---- match ----
   await page.click('.bottom-nav button[title="Home"]').catch(() => {})
-  for (let k = 0; k < 8; k++) { if (await page.locator('text="Kick Off"').count()) break; await page.click('.continue-btn'); await page.waitForTimeout(450) }
-  await page.locator('text="Kick Off"').first().click()
+  for (let k = 0; k < 8; k++) { if (await page.locator('text="Kick off"').count()) break; await page.click('.continue-btn'); await page.waitForTimeout(450) }
+  await page.locator('text="Kick off"').first().click()
   await page.locator('.talk-modal').waitFor({ timeout: 5000 }); await page.click('.talk-modal .speech-tile >> nth=0')
-  try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"') } catch {}
+  try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"') } catch {}
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   const kits = await page.evaluate(() => {
     const s = window.rugbyStore.getState()

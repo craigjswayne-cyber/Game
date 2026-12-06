@@ -75,11 +75,11 @@ try {
   await page.click('.bottom-nav button[title="Home"]').catch(() => {})
   await page.waitForSelector('.continue-btn', { timeout: 15000 })
   for (let tap = 0; tap < 40; tap++) {
-    if (await page.locator('text=Kick Off').count()) break
+    if (await page.locator('text=Kick off').count()) break
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(400)
   }
-  ok(await page.locator('text=Kick Off').count() > 0, 'Continue walked to the matchday')
+  ok(await page.locator('text=Kick off').count() > 0, 'Continue walked to the matchday')
   await page.evaluate(() => window.rugbyStore.getState().go('matchday'))
   await page.waitForTimeout(800)
   // the card is on the preview's briefing tab
@@ -92,14 +92,14 @@ try {
   ok(!(await page.evaluate(() => document.body.innerText)).includes('Old Boys'), 'and no Old Boys card')
 
   // ---- play it ------------------------------------------------------------------
-  await page.locator('button:has-text("Kick Off")').first().click().catch(() => {})
+  await page.locator('button:has-text("Kick off")').first().click().catch(() => {})
   await page.locator('.talk-modal').waitFor({ timeout: 3000 })
     .then(() => page.click('.talk-modal .speech-tile >> text=Calm the nerves')).catch(() => {})
-  await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    .then(() => page.click('text="Take the Field"')).catch(() => {})
+  await page.locator('text="Take the field"').waitFor({ timeout: 2500 })
+    .then(() => page.click('text="Take the field"')).catch(() => {})
   // selling Pollock left a hole in the XV: the gate offers to repair the sheet
-  await page.locator('text="Fix It & Take the Field"').waitFor({ timeout: 2500 })
-    .then(() => page.click('text="Fix It & Take the Field"')).catch(() => {})
+  await page.locator('text="Fix it & take the field"').waitFor({ timeout: 2500 })
+    .then(() => page.click('text="Fix it & take the field"')).catch(() => {})
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   for (let i = 0; i < 200; i++) {
     const s = await page.evaluate(() => {
@@ -111,7 +111,7 @@ try {
       }
     })
     if (s.ft) break
-    if (s.call) await page.click('text=Take the Points').catch(() => {})
+    if (s.call) await page.click('text=Take the points').catch(() => {})
     else if (s.interval) {
       await tapPast(page, 'text="Start second half"')
         .catch(() => tapPast(page, 'text="Play the final quarter"').catch(() => {}))

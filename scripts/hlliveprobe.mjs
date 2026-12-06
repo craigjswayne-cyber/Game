@@ -48,10 +48,10 @@ try {
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'S'); await page.click('.speech-tile >> text=Forward Dominance')
   await page.click('.action-bar >> text=Confirm'); await page.click('text="Start Career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 }); await page.click('.tut-close .btn')
-  for (let tap = 0; tap < 8; tap++) { if (await page.locator('text="Kick Off"').count()) break; await page.click('.continue-btn'); await page.waitForTimeout(450) }
-  await page.locator('text="Kick Off"').first().click()
+  for (let tap = 0; tap < 8; tap++) { if (await page.locator('text="Kick off"').count()) break; await page.click('.continue-btn'); await page.waitForTimeout(450) }
+  await page.locator('text="Kick off"').first().click()
   await page.locator('.talk-modal').waitFor({ timeout: 5000 }); await page.click('.talk-modal .speech-tile >> nth=0')
-  try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"') } catch {}
+  try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"') } catch {}
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
 
   // wait for a clip, answering any touchline call on the way
@@ -64,14 +64,14 @@ try {
   let seen = false, why = ''
   let last = -1, still = 0
   for (;;) {
-    if (await page.locator('text=Take the Points').count()) await page.click('text=Take the Points').catch(() => {})
+    if (await page.locator('text=Take the points').count()) await page.click('text=Take the points').catch(() => {})
     // AN INJURY STOPS PLAY UNTIL A REPLACEMENT IS NAMED (the shirt has to be
     // filled). The two taps reloadprobe and subsprobe use: arm a man who is
     // on, take a bench option, back to the match.
     if (await page.locator('text=Play is stopped until somebody takes').count()) {
       await page.locator('.sheet-col >> nth=0').locator('.sheet-row:not([disabled])').first().click({ timeout: 3000 }).catch(() => {})
       await page.locator('.sheet-col >> nth=1').locator('.sheet-row:not([disabled])').first().click({ timeout: 3000 }).catch(() => {})
-      await page.locator('.btn', { hasText: /Back to the Match|Done|Close/ }).first().click({ timeout: 3000 }).catch(() => {})
+      await page.locator('.btn', { hasText: /Back to the match|Done|Close/ }).first().click({ timeout: 3000 }).catch(() => {})
     }
     seen = await page.locator('.hl-clip').count() > 0
     if (seen) break

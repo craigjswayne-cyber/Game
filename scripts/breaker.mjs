@@ -148,14 +148,14 @@ try {
   await tap('.bottom-nav button[title="Hub"]')
   await tap('.submenu-item >> text="Team"')
   await page.waitForSelector('.xv-split', { timeout: 8000 })
-  // tap a slot twice to open the picker, then Clear Slot, for every XV row
+  // tap a slot twice to open the picker, then Clear slot, for every XV row
   let cleared = 0
   for (let i = 0; i < 15; i++) {
     const row = page.locator('.xv-split .dtable tbody tr').nth(i)
     if (!(await row.count())) continue
     await row.click({ timeout: 1200 }).catch(() => {})
     await row.click({ timeout: 1200 }).catch(() => {})
-    const clear = page.locator('.modal .btn >> text=Clear Slot')
+    const clear = page.locator('.modal .btn >> text=Clear slot')
     if (await clear.count()) { await clear.first().click().catch(() => {}); cleared++ }
     else await page.keyboard.press('Escape').catch(() => {})
   }
@@ -168,17 +168,17 @@ try {
   await tap('.bottom-nav button[title="Home"]')
   for (let i = 0; i < 30; i++) await tap('.continue-btn')
   ok(await alive(), 'the app survived thirty taps on Continue')
-  atKick = await page.locator('text="Kick Off"').count() > 0
+  atKick = await page.locator('text="Kick off"').count() > 0
   note(`reached kick-off: ${atKick}`)
   })
 
   // ---- 4. into a match, then reload it out from under itself --------------
   await step('mid-match reload', async () => {
   if (atKick) {
-    await tap('text="Kick Off"')
+    await tap('text="Kick off"')
     await page.locator('.talk-modal').waitFor({ timeout: 6000 }).catch(() => {})
     await tap('.talk-modal .speech-tile >> nth=0')
-    await tap('text="Take the Field"')
+    await tap('text="Take the field"')
     await page.waitForSelector('.scoreboard', { timeout: 20000 }).catch(() => {})
     // let a few minutes run, then reload
     await tap('.speed-controls .btn >> nth=0')

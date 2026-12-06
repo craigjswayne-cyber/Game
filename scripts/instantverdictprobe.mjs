@@ -1,4 +1,4 @@
-// Probe: Instant Result stops at the full-time card (1.8.15).
+// Probe: Instant result stops at the full-time card (1.8.15).
 //
 // Found in the release hardening play-through: a manager who let the assistant
 // take the match went straight from the match screen to the round-up, so the
@@ -6,7 +6,7 @@
 // two fixes and the marking of last week's homework. Watching was the only way
 // to learn why a result went the way it did.
 //
-// The walk: start a career, set this competition to Instant Result, press the
+// The walk: start a career, set this competition to Instant result, press the
 // big button through the dressing room, and hold the screen to account:
 //
 //   the match is over and the week has not turned yet
@@ -42,11 +42,11 @@ try {
   await page.click('.tut-close .btn')
 
   for (let tap = 0; tap < 10; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(450)
   }
-  await page.waitForSelector('text="Kick Off"', { timeout: 20000 })
+  await page.waitForSelector('text="Kick off"', { timeout: 20000 })
 
   const before = await page.evaluate(() => {
     const st = window.rugbyStore.getState()
@@ -57,11 +57,11 @@ try {
     return { week: g.week, season: g.season, fx: fx.id }
   })
   await page.waitForTimeout(200)
-  await page.locator('button', { hasText: /Instant Result/ }).first().click()
+  await page.locator('button', { hasText: /Instant result/ }).first().click()
   await page.waitForTimeout(300)
   if (await page.locator('.talk-modal .speech-tile').count()) await page.click('.talk-modal .speech-tile >> nth=0')
   await page.waitForTimeout(300)
-  const go = page.locator('button', { hasText: 'Let Him Take It' }).first()
+  const go = page.locator('button', { hasText: 'Let him take it' }).first()
   if (await go.count()) await go.click()
   await page.waitForSelector('text=Continue to results', { timeout: 15000 })
 

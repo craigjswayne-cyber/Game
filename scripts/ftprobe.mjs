@@ -31,7 +31,7 @@ page.on('pageerror', e => errors.push(String(e.message ?? e)))
 await page.addInitScript(() => localStorage.setItem('rm-night', '1'))
 
 const answer = async () => {
-  for (const label of ['Take the Points', 'Kick for the Corner', 'Scrum']) {
+  for (const label of ['Take the points', 'Kick for the Corner', 'Scrum']) {
     const b = page.locator(`button:has-text("${label}")`)
     if (await b.count()) { await b.first().click().catch(() => {}); await page.waitForTimeout(200); return true }
   }
@@ -69,15 +69,15 @@ try {
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   for (let tap = 0; tap < 12; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break
     const rej = page.locator('.btn.danger >> text=Reject')
     if (await rej.count()) { await rej.first().click(); await page.waitForTimeout(200); continue }
     // a turning week covers the button for a moment: try again next tap
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(450)
   }
-  await page.locator('text="Kick Off"').first().click()
+  await page.locator('text="Kick off"').first().click()
   try { await page.locator('.talk-modal').waitFor({ timeout: 3000 }); await page.click('.talk-modal .speech-tile >> nth=0') } catch {}
-  try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"') } catch {}
+  try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"') } catch {}
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
 
   // ---- skip to full time ----
@@ -87,7 +87,7 @@ try {
     if (await page.locator('.sheet-col').first().isVisible().catch(() => false)) {
       await page.locator('.sheet-col >> nth=0').locator('.sheet-row:not([disabled])').first().click({ timeout: 3000 }).catch(() => {})
       await page.locator('.sheet-col >> nth=1').locator('.sheet-row:not([disabled])').first().click({ timeout: 3000 }).catch(() => {})
-      await page.locator('.btn', { hasText: /Back to the Match|Done|Close/ }).first().click({ timeout: 3000 }).catch(() => {})
+      await page.locator('.btn', { hasText: /Back to the match|Done|Close/ }).first().click({ timeout: 3000 }).catch(() => {})
       continue
     }
     if (await answer()) continue

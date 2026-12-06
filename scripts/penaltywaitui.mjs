@@ -30,14 +30,14 @@ try {
   await page.waitForTimeout(700)
   await page.locator('.tut-close .btn').click({ timeout: 4000 }).catch(() => {})
   for (let tap = 0; tap < 12; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(450)
   }
-  await page.locator('text="Kick Off"').first().click({ timeout: 20000 })
+  await page.locator('text="Kick off"').first().click({ timeout: 20000 })
   await page.locator('.talk-modal').waitFor({ timeout: 6000 })
   await page.click('.talk-modal .speech-tile >> nth=0')
-  await page.locator('text="Take the Field"').click({ timeout: 2500 }).catch(() => {})
+  await page.locator('text="Take the field"').click({ timeout: 2500 }).catch(() => {})
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
 
   const S = () => page.evaluate(() => { const lm = window.rugbyStore.getState().liveMatch; return lm && { dec: !!lm.ctx.decision, cursor: lm.cursor, n: lm.ctx.events.length, seg: lm.ctx.seg, awaiting: lm.ctx.awaiting, playing: lm.playing } })

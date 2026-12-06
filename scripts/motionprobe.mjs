@@ -67,20 +67,20 @@ try {
 
   // walk to the first kick-off
   for (let i = 0; i < 40; i++) {
-    if (await page.locator('text=Kick Off').count()) break
+    if (await page.locator('text=Kick off').count()) break
     if (await page.locator('text=On to the Week').count()) { await page.click('text=On to the Week'); continue }
     if (await page.locator('text="Next Story"').count()) { await page.click('text="Next Story"'); continue }
     await page.click('.continue-btn')
     await page.waitForTimeout(160)
   }
-  await page.locator('text="Kick Off"').first().click()
+  await page.locator('text="Kick off"').first().click()
   try {
     await page.locator('.talk-modal').waitFor({ timeout: 3000 })
     await page.click('.talk-modal .speech-tile >> text=Calm the nerves')
   } catch { /* a talk was already given */ }
   try {
-    await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"')
+    await page.locator('text="Take the field"').waitFor({ timeout: 2500 })
+    await page.click('text="Take the field"')
   } catch { /* clean sheet, no ready check */ }
   await page.waitForSelector('.scoreboard', { timeout: 15000 })
 

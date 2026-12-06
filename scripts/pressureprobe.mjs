@@ -29,9 +29,9 @@ try {
     await page.click('.tile >> text=Northampton'); await page.waitForSelector('text=Star Player'); await page.click('.action-bar >> text=Confirm')
     await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Pressure'); await page.click('.speech-tile >> text=Forward Dominance'); await page.click('.action-bar >> text=Confirm')
     await page.click('text="Start Career"'); await page.waitForSelector('.tut-box', { timeout: 20000 }); await page.click('.tut-close .btn')
-    for (let t = 0; t < 10 && !(await page.locator('text="Kick Off"').count()); t++) { await page.click('.continue-btn'); await page.waitForTimeout(400) }
-    await page.locator('text="Kick Off"').first().click(); await page.click('.talk-modal .speech-tile >> nth=0')
-    try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"') } catch {}
+    for (let t = 0; t < 10 && !(await page.locator('text="Kick off"').count()); t++) { await page.click('.continue-btn'); await page.waitForTimeout(400) }
+    await page.locator('text="Kick off"').first().click(); await page.click('.talk-modal .speech-tile >> nth=0')
+    try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"') } catch {}
     await page.waitForSelector('.momo-track', { timeout: 20000 })
     for (const momo of [1, -1]) {
       const sw = await page.evaluate(async (m) => {

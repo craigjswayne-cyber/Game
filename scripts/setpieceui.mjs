@@ -108,7 +108,7 @@ async function playbook(page, label) {
   await view(page, 'calls'); await view(page, 'moves')
   ok(await page.locator('.mv-preview').count() === 0 && await page.locator('.mv-card .mv-hint').count() === 1,
     `${label}: nothing is previewed until a move is tapped`)
-  // EVERY SLOT TAKES A TAP (round 6, owner: "I can't tap Open-Play Call"):
+  // EVERY SLOT TAKES A TAP (round 6, owner: "I can't tap Open-play call"):
   // the slots were disabled while empty. Five of them now, none disabled; an
   // empty one shows the moves that fit it, and the one picked goes straight in
   const calls = await page.$$eval('.mv-callchip', bs => bs.map(b => `${b.dataset.call}${b.disabled ? '-' : '+'}`).join())
@@ -117,7 +117,7 @@ async function playbook(page, label) {
   const shapeList = await page.$$eval('.mv-chips:not(.mv-mix) [data-move]', bs => bs.map(b => b.dataset.move).join())
   ok(await page.locator('.mv-callchip[data-call="shape"][aria-pressed="true"]').count() === 1
     && await page.locator('.mv-want[data-want="shape"]').count() === 1 && shapeList === 'mv_1331,mv_242,mv_backdoor',
-    `${label}: tapping the empty Open-Play Call shows the moves that fit it (${shapeList})`)
+    `${label}: tapping the empty Open-play call shows the moves that fit it (${shapeList})`)
   if (process.env.OWNER_SHOTS) await page.screenshot({ path: `${process.env.OWNER_SHOTS}/${label}-openplay-slot-tapped.png` })
   await page.click('.mv-card [data-move="mv_242"]')
   ok(await page.locator('.mv-preview[data-pick="mv_242"]').count() === 1 && await page.locator('.mv-card [data-act="put"][data-slot="shape"]').count() === 1,

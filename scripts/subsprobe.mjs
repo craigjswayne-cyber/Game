@@ -49,17 +49,17 @@ try {
   // handful of taps rather than one. This probe still pressed it once and then
   // waited twenty seconds for a button that was several days away.
   for (let tap = 0; tap < 8; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(450)
   }
-  await page.waitForSelector('text="Kick Off"', { timeout: 20000 })
-  await page.locator('text="Kick Off"').first().click()
+  await page.waitForSelector('text="Kick off"', { timeout: 20000 })
+  await page.locator('text="Kick off"').first().click()
   await page.locator('.talk-modal').waitFor({ timeout: 5000 })
   await page.click('.talk-modal .speech-tile >> nth=0')
   try {
-    await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"')
+    await page.locator('text="Take the field"').waitFor({ timeout: 2500 })
+    await page.click('text="Take the field"')
   } catch { /* clean sheet */ }
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
 
@@ -77,14 +77,14 @@ try {
 
   // ---- the settings sheet holds speed and sound
   await tapPast(page, '.speed-controls .btn >> nth=-1')  // settings is the last button on the row
-  await page.waitForSelector('text=Match Settings', { timeout: 5000 })
+  await page.waitForSelector('text=Match settings', { timeout: 5000 })
   ok(await page.locator('text=Commentary speed').count() > 0, 'settings sheet has the speed control')
   ok(await page.locator('.modal .btn >> text=Fast').count() > 0, 'settings sheet has the Fast speed')
   await tapPast(page, '.modal .btn >> text=Fast')
   ok(await page.locator('.modal .btn.gold >> text=Fast').count() > 0, 'the chosen speed is marked')
-  await tapPast(page, '.modal >> text=Back to the Match')
+  await tapPast(page, '.modal >> text=Back to the match')
   await page.waitForTimeout(300)
-  ok(await page.locator('text=Match Settings').count() === 0, 'settings sheet closes')
+  ok(await page.locator('text=Match settings').count() === 0, 'settings sheet closes')
 
   // ---- half time: the squad sheet, several changes in one visit
   // Both Play and Skip are disabled while the match waits on a touchline call,
@@ -96,7 +96,7 @@ try {
   // seconds between answering the first and reaching the break.
   const settle = async () => {
     try {
-      await page.locator('.btn').filter({ hasText: 'Take the Points' }).first().click({ timeout: 1500 })
+      await page.locator('.btn').filter({ hasText: 'Take the points' }).first().click({ timeout: 1500 })
       await page.waitForTimeout(300)
       return true
     } catch { return false }
@@ -245,7 +245,7 @@ try {
     const state = await page.evaluate(() => ({
       controls: [...document.querySelectorAll('.speed-controls .btn')]
         .map(b => `${b.getAttribute('aria-label') ?? ''}${b.disabled ? '(off)' : ''}`),
-      panels: ['Start second half', 'Take the Points', 'Full Time', 'Match Review', 'Continue to results']
+      panels: ['Start second half', 'Take the points', 'Full Time', 'Match Review', 'Continue to results']
         .filter(t => document.body.innerText.includes(t)),
       veil: document.querySelector('.modal-veil h3')?.textContent ?? null,
     }))
@@ -278,7 +278,7 @@ try {
       return {
         seg: lm?.ctx.seg, playing: lm?.playing, done: lm?.done,
         awaiting: lm?.ctx.awaiting ?? null, decision: !!lm?.ctx.decision,
-        panels: ['Start second half', 'Play the final quarter', 'Take the Points', 'Continue to results']
+        panels: ['Start second half', 'Play the final quarter', 'Take the points', 'Continue to results']
           .filter(t => document.body.innerText.includes(t)),
       }
     })
@@ -289,10 +289,10 @@ try {
   // run passed three-for-three alone. Every sibling wait on a match
   // milestone in this file already allows 20s; this one was the outlier.
   await page.waitForSelector('text=Start second half', { timeout: 20000 })
-  ok(await page.locator('text=Match-Day Squad').count() > 0, 'half-time offers the match-day squad')
+  ok(await page.locator('text=Match-day squad').count() > 0, 'half-time offers the match-day squad')
   ok(await page.locator('select').count() === 0, 'the quick-sub dropdowns are gone')
 
-  await tapPast(page, 'text=Match-Day Squad')
+  await tapPast(page, 'text=Match-day squad')
   await page.waitForSelector('.squad-sheet', { timeout: 5000 })
   const rows = await page.locator('.sheet-col >> nth=0').locator('.sheet-row').count()
   ok(rows === 15, `the XV is listed in full (${rows} rows)`)
@@ -521,7 +521,7 @@ try {
   // still at half-time: the control row must say what it will do, and do it
   const playCap = (await page.locator('.speed-controls .btn').first().getAttribute('aria-label') ?? '').trim()
   console.log(`  half-time play button is named "${playCap}"`)
-  ok(/Second Half/.test(playCap), 'at half-time the play button names the restart')
+  ok(/Second half/.test(playCap), 'at half-time the play button names the restart')
   ok(await press(page.locator('.speed-controls .btn').first()), 'the play button could be pressed, answering any touchline call first')
   await page.waitForTimeout(900)
   const resumed = await page.evaluate(() => (document.querySelector('.minute')?.textContent ?? '').trim())
@@ -536,7 +536,7 @@ try {
   if (/60' Break/.test(resumed)) {
     const brkCap = (await page.locator('.speed-controls .btn').first().getAttribute('aria-label') ?? '').trim()
     console.log(`  60' break play button is named "${brkCap}"`)
-    ok(/Final Quarter/.test(brkCap), "at the 60' break the play button names the restart")
+    ok(/Final quarter/.test(brkCap), "at the 60' break the play button names the restart")
     ok(await press(page.locator('.speed-controls .btn').first()), 'the play button could be pressed, answering any touchline call first')
     await page.waitForTimeout(900)
     const after60 = await page.evaluate(() => (document.querySelector('.minute')?.textContent ?? '').trim())

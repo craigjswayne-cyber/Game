@@ -170,7 +170,7 @@ try {
   // Three views since 1.8.2 (the segmented control, [data-sp-sub]), so each
   // is opened and measured: the control's own buttons, the calls, the moves'
   // chips, and the kicking tiles and goal-kicker rows
-  await page.click('.tab-bar >> text=Set Piece')
+  await page.click('.tab-bar >> text=Set piece')
   await page.waitForSelector('[data-sp-sub]')
   for (const [v, sel] of [['calls', '.sp-call'], ['moves', '.mv-card'], ['kicking', '.kick-btn']]) {
     await page.click(`[data-sp-sub="${v}"]`)

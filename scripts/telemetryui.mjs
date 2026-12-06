@@ -42,7 +42,7 @@ const ok = (c, what) => { console.log(`${c ? '  ok  ' : 'FAIL  '}${what}`); if (
 
 const settle = async () => {
   try {
-    await page.locator('.btn').filter({ hasText: 'Take the Points' }).first().click({ timeout: 1200 })
+    await page.locator('.btn').filter({ hasText: 'Take the points' }).first().click({ timeout: 1200 })
     await page.waitForTimeout(300)
     return true
   } catch { return false }
@@ -121,12 +121,12 @@ try {
 
   // ---- TO THE MATCH
   for (let tap = 0; tap < 8; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(450)
   }
-  await page.locator('text="Kick Off"').first().click()
+  await page.locator('text="Kick off"').first().click()
   await page.locator('.talk-modal').waitFor({ timeout: 5000 }); await page.click('.talk-modal .speech-tile >> nth=0')
-  try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"') } catch {}
+  try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"') } catch {}
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
 
   // skip to half time, so the bars have drained and the bench has moved

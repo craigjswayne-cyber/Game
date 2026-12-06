@@ -36,8 +36,8 @@ const ok = (c: boolean, what: string) => {
 // names something else is fine, but it has to be added here too, which is the
 // moment to check the thing is really called that.
 const CONTROLS = [
-  'Selection', 'Tactics', 'Roles tab', 'Set Piece', 'Bench', 'Prep', 'Game Plan',
-  'Match-Day Squad', 'Style', 'Tempo', 'Kicking', 'Physicality',
+  'Selection', 'Tactics', 'Roles tab', 'Set piece', 'Bench', 'Prep', 'Game plan',
+  'Match-day squad', 'Style', 'Tempo', 'Kicking', 'Physicality',
   'leadership group', 'preset', 'Club Infrastructure',
 ]
 

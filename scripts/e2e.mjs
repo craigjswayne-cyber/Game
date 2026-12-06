@@ -78,8 +78,8 @@ const clearWire = async () => {
 
 /** Play a full interactive match from the preview screen. */
 async function playMatch(speech = 'Calm the nerves') {
-  await page.locator('text="Kick Off"').first().click()
-  // Kick Off opens the dressing room first now (feedback 9-1: "the team talk
+  await page.locator('text="Kick off"').first().click()
+  // Kick off opens the dressing room first now (feedback 9-1: "the team talk
   // should come as you press kick off"), and choosing a speech in there is what
   // carries on down the tunnel.
   try {
@@ -88,8 +88,8 @@ async function playMatch(speech = 'Calm the nerves') {
   } catch { /* no dressing room - a talk was already given */ }
   // a clean team sheet skips the ready-check modal entirely
   try {
-    await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"')
+    await page.locator('text="Take the field"').waitFor({ timeout: 2500 })
+    await page.click('text="Take the field"')
   } catch { /* no modal - straight to the tunnel */ }
   await page.waitForSelector('.scoreboard', { timeout: 15000 })
   await skipTo('Start second half')
@@ -115,9 +115,9 @@ async function skipTo(label) {
       // arm a man who is on, then take a bench option, then close the sheet
       await page.locator('.sheet-col >> nth=0').locator('.sheet-row:not([disabled])').first().click({ timeout: 3000 }).catch(() => {})
       await page.locator('.sheet-col >> nth=1').locator('.sheet-row:not([disabled])').first().click({ timeout: 3000 }).catch(() => {})
-      await page.locator('.btn', { hasText: /Back to the Match|Done|Close/ }).first().click({ timeout: 3000 }).catch(() => {})
-    } else if (await page.locator('.btn', { hasText: 'Take the Points' }).first().isVisible().catch(() => false)) {
-      await page.locator('.btn', { hasText: 'Take the Points' }).first().click().catch(() => {})
+      await page.locator('.btn', { hasText: /Back to the match|Done|Close/ }).first().click({ timeout: 3000 }).catch(() => {})
+    } else if (await page.locator('.btn', { hasText: 'Take the points' }).first().isVisible().catch(() => false)) {
+      await page.locator('.btn', { hasText: 'Take the points' }).first().click().catch(() => {})
     } else {
       await page.click('.speed-controls [data-ctl=skip]', { timeout: 2000 }).catch(() => {})
     }
@@ -225,10 +225,10 @@ try {
   await page.click('.submenu-item >> text=Tactics')
   await page.waitForSelector('.form-pitch')
   await shot('06-tactics')
-  await page.click('.tab-bar >> text=Game Plan')
+  await page.click('.tab-bar >> text=Game plan')
   // THE GAME PLAN OPENS ON THE STYLES (1.8.2): five attacks and five
   // defences, drawn. Picking one must stick, and the dials it set must be on
-  // the Fine Tune view, which is where Quick Game Plans now live.
+  // the Fine Tune view, which is where Quick game plans now live.
   await page.waitForSelector('[data-plan-sub="styles"]')
   await page.click('[data-style="width"]')
   await page.click('[data-style="blitz"]')
@@ -239,14 +239,14 @@ try {
     ok(card.join() === 'width,blitz', `each picker explains the style it has picked (${card.join(', ')})`)
   }
   await page.click('[data-plan-sub="tune"]')
-  await page.waitForSelector('text=Quick Game Plans')
+  await page.waitForSelector('text=Quick game plans')
   await shot('06b-game-plan-tune')
   await page.click('[data-plan-sub="styles"]')
   await shot('06c-game-plan-styles')
   // the opposition read and its counter plan live on the Prep tab since 1.6.5
   // (the game plan tab was three screenfuls deep with them)
   await page.click('.tab-bar >> text=Prep')
-  await page.waitForSelector('text=Match Preparation')
+  await page.waitForSelector('text=Match preparation')
 
   // THE COUNTER PLAN SAYS IT IS SET (owner, v1.1.15: "again when pressing set
   // the counter plan it actions but doesnt become unclickable"). Since 1.8.3
@@ -353,20 +353,20 @@ try {
     await clearOffers()
     const day = await page.evaluate(() => document.querySelector('.day-head .dh-day')?.textContent ?? null)
     if (day) { bulletins.push(day); continue }
-    if (await page.locator('text=Kick Off').count()) break
+    if (await page.locator('text=Kick off').count()) break
     // not a bulletin and not the match: something else took the screen
     if (label === 'Matchday') break
   }
   console.log(`walked to kick-off through: ${bulletins.length ? bulletins.join(' > ') : '(no bulletins)'}`)
   if (!bulletins.length) throw new Error('Continue reached the match without a single day bulletin')
   if (new Set(bulletins).size !== bulletins.length) throw new Error(`a day repeated itself: ${bulletins.join(', ')}`)
-  await page.waitForSelector('text=Kick Off', { timeout: 15000 })
+  await page.waitForSelector('text=Kick off', { timeout: 15000 })
   await shot('09-matchday-preview')
   await playMatch()
   await shot('10-fulltime')
   await page.click('text=Continue to results')
   await page.waitForSelector('text=This Week\'s Results', { timeout: 10000 })
-  await page.click('text=Back to the Dressing Room')
+  await page.click('text=Back to the dressing room')
   await page.waitForTimeout(300)
   await shot('11-wire-story')
   await clearOffers()
@@ -402,12 +402,12 @@ try {
     await page.waitForTimeout(500)
     await clearOffers()
     await clearWire()
-    const kick = page.locator('text="Kick Off"')
+    const kick = page.locator('text="Kick off"')
     if (await kick.count()) {
       await playMatch()
       await page.click('text=Continue to results')
       await page.waitForSelector("text=This Week's Results", { timeout: 10000 })
-      await page.click('text=Back to the Dressing Room')
+      await page.click('text=Back to the dressing room')
       await page.waitForTimeout(300)
       await clearOffers()
     await clearWire()

@@ -139,10 +139,10 @@ const drive = async (wants, ms, what) => {
         .first().click({ timeout: 3000 }).catch(() => {})
       await page.locator('.sheet-col >> nth=1').locator('.sheet-row:not([disabled])')
         .first().click({ timeout: 3000 }).catch(() => {})
-      await page.locator('.btn', { hasText: /Back to the Match|Done|Close/ })
+      await page.locator('.btn', { hasText: /Back to the match|Done|Close/ })
         .first().click({ timeout: 3000 }).catch(() => {})
     } else if (s.decision) {
-      await page.locator('.btn', { hasText: 'Take the Points' }).first().click().catch(() => {})
+      await page.locator('.btn', { hasText: 'Take the points' }).first().click().catch(() => {})
     } else if (s.interval) {
       await page.locator('.btn', { hasText: /Start second half|Play the final quarter/ })
         .first().click().catch(() => {})
@@ -179,15 +179,15 @@ try {
   await page.click('.tut-close .btn')
 
   for (let tap = 0; tap < 10; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(450)
   }
-  await page.waitForSelector('text="Kick Off"', { timeout: 20000 })
-  await page.locator('text="Kick Off"').first().click()
+  await page.waitForSelector('text="Kick off"', { timeout: 20000 })
+  await page.locator('text="Kick off"').first().click()
   await page.locator('.talk-modal').waitFor({ timeout: 6000 }).catch(() => {})
   await page.click('.talk-modal .speech-tile >> nth=1').catch(() => {})
-  await page.locator('text="Take the Field"').click({ timeout: 3000 }).catch(() => {})
+  await page.locator('text="Take the field"').click({ timeout: 3000 }).catch(() => {})
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
 
   // Into the second half, past a touchline call and past half-time, so the

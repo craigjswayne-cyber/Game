@@ -166,14 +166,14 @@ try {
       // the match itself: the pitch takes the width, and nothing hangs off it
       await page.click('.bottom-nav button[title="Home"]').catch(() => {})
       for (let tap = 0; tap < 8; tap++) {
-        if (await page.locator('text="Kick Off"').count()) break
+        if (await page.locator('text="Kick off"').count()) break
         await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
         await page.waitForTimeout(450)
       }
-      await page.locator('text="Kick Off"').first().click()
+      await page.locator('text="Kick off"').first().click()
       await page.locator('.talk-modal').waitFor({ timeout: 5000 })
       await page.click('.talk-modal .speech-tile >> nth=0')
-      try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"') } catch { /* clean sheet */ }
+      try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"') } catch { /* clean sheet */ }
       await page.waitForSelector('.scoreboard', { timeout: 20000 })
       // TABLET ROUND (owner, 9 Oct 2026): "you can't see the commentary when it
       // shows the team and their mood unless you press Got it". The room's
@@ -190,8 +190,8 @@ try {
       if (room.react) await tapPast(page, '.talk-react .tr-head .btn')
       await page.waitForTimeout(4000)
       // a touchline call takes the pitch's place, as on a phone: answer it
-      for (let k = 0; k < 3 && await page.locator('text=Take the Points').count(); k++) {
-        await tapPast(page, 'text=Take the Points')
+      for (let k = 0; k < 3 && await page.locator('text=Take the points').count(); k++) {
+        await tapPast(page, 'text=Take the points')
         await page.waitForTimeout(2500)
       }
       // 1.8.0: no always-on pitch. The tablet deck is the stage between

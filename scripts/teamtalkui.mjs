@@ -42,7 +42,7 @@ const audit = async (sel) => page.evaluate(([sel, W]) => {
   }
 }, [sel, W])
 
-/** a fresh career on `pg`, walked to the Kick Off button */
+/** a fresh career on `pg`, walked to the Kick off button */
 const toKickOff = async (pg, name) => {
   await pg.goto(`${server.origin}/`)
   await pg.waitForSelector('text=RUGBY', { timeout: 15000 })
@@ -60,11 +60,11 @@ const toKickOff = async (pg, name) => {
   await pg.waitForSelector('.tut-box', { timeout: 15000 })
   await pg.click('.tut-close .btn')
   for (let tap = 0; tap < 8; tap++) {
-    if (await pg.locator('text="Kick Off"').count()) break
+    if (await pg.locator('text="Kick off"').count()) break
     await pg.click('.continue-btn')
     await pg.waitForTimeout(450)
   }
-  await pg.waitForSelector('text="Kick Off"', { timeout: 20000 })
+  await pg.waitForSelector('text="Kick off"', { timeout: 20000 })
 }
 
 try {
@@ -84,12 +84,12 @@ try {
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   for (let tap = 0; tap < 8; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(450)
   }
-  await page.waitForSelector('text="Kick Off"', { timeout: 20000 })
-  await page.locator('text="Kick Off"').first().click()
+  await page.waitForSelector('text="Kick off"', { timeout: 20000 })
+  await page.locator('text="Kick off"').first().click()
 
   // ---- 1. the room before the talk
   await page.locator('.talk-modal').waitFor({ timeout: 5000 })
@@ -108,8 +108,8 @@ try {
   // ---- 2. give it, and see how every man took it
   await page.click('.talk-modal .speech-tile >> text=I believe in you')
   try {
-    await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"')
+    await page.locator('text="Take the field"').waitFor({ timeout: 2500 })
+    await page.click('text="Take the field"')
   } catch { /* clean sheet */ }
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   await page.evaluate(() => {
@@ -150,7 +150,7 @@ try {
     await page.waitForTimeout(250)
   }
   await page.waitForSelector('text=Start second half', { timeout: 15000 })
-  const htBtns = page.locator('.panel-area .card >> .fact-label:has-text("Team Talk") + div button')
+  const htBtns = page.locator('.panel-area .card >> .fact-label:has-text("Team talk") + div button')
   const labels = await htBtns.allInnerTexts()
   console.log(`  half-time tones: ${labels.join(' | ')}`)
   ok(labels.length === 6, `six half-time tones (${labels.length})`)
@@ -177,12 +177,12 @@ try {
   await toKickOff(p2, 'Silent')
   // four silences already behind this room: the deepest the habit goes
   await p2.evaluate(() => { window.rugbyStore.getState().game.preTalkLog = 'NNNN' })
-  await p2.locator('text="Kick Off"').first().click()
+  await p2.locator('text="Kick off"').first().click()
   await p2.locator('.talk-modal').waitFor({ timeout: 5000 })
   await p2.click('.talk-modal >> text=Say nothing. Straight out.')
   try {
-    await p2.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await p2.click('text="Take the Field"')
+    await p2.locator('text="Take the field"').waitFor({ timeout: 2500 })
+    await p2.click('text="Take the field"')
   } catch { /* clean sheet */ }
   await p2.waitForSelector('.scoreboard', { timeout: 20000 })
   await p2.evaluate(() => {

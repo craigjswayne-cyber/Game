@@ -96,7 +96,7 @@ try {
   await page.click('.submenu-item >> text=Tactics')
   await page.waitForSelector('.tab-bar')
   await measure('tactics: roles')
-  for (const [tab, label] of [['Bench', 'bench'], ['Prep', 'match prep'], ['Game Plan', 'game plan']]) {
+  for (const [tab, label] of [['Bench', 'bench'], ['Prep', 'match prep'], ['Game plan', 'game plan']]) {
     await page.click(`.tab-bar >> text=${tab}`)
     await measure(`tactics: ${label}`)
   }
@@ -113,7 +113,7 @@ try {
   // portrait phone as well, since the tab is laid out differently in each.
   // The portrait rows are added at the end of the walk (setPieceViews below)
   // so the landscape session is not resized under the screens after it.
-  await page.click('.tab-bar >> text=Set Piece')
+  await page.click('.tab-bar >> text=Set piece')
   await page.waitForSelector('[data-sp-sub]')
   const spViews = await page.$$eval('[data-sp-sub]', bs => bs.map(b => b.dataset.spSub))
   if (spViews.length !== 3) console.error(`SCROLL AUDIT: expected three set piece views, found ${spViews.length}`)
@@ -185,7 +185,7 @@ try {
   await page.setViewportSize({ width: 412, height: 915 })
   await page.evaluate(() => window.rugbyStore.getState().go('tactics'))
   await page.waitForSelector('.tab-bar')
-  await page.click('.tab-bar >> text=Set Piece')
+  await page.click('.tab-bar >> text=Set piece')
   await page.waitForSelector('[data-sp-sub]')
   for (const v of await page.$$eval('[data-sp-sub]', bs => bs.map(b => b.dataset.spSub))) {
     await page.click(`[data-sp-sub="${v}"]`)

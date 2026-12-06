@@ -22,7 +22,7 @@
 //     through, to the last point and the last injury
 //   the week turns ONCE: reopening again, or dying half way through the
 //     play-out and reopening, changes nothing and plays nothing twice
-//   and Kick Off and the assistant do not touch the fixture again
+//   and Kick off and the assistant do not touch the fixture again
 //
 // It drives the REAL STORE through the real load path - the career slot and
 // the live-match record written to the save database, the game wiped from
@@ -270,7 +270,7 @@ async function play(seed: number, plan: { at: Point; door: Door } | null): Promi
     const again = st.getState().game!
     ok(resultSig(again, fxId, side) === sig && again.news.filter(n => n.k === 'news.playedOut').length <= 1,
       'and opened again, it is the same career: nothing played twice, the week turned once')
-    // Kick Off and the assistant never reach this fixture again
+    // Kick off and the assistant never reach this fixture again
     const nextFx = userMatchThisWeek(again)
     ok(!nextFx || nextFx.id !== fxId, 'and the fixture is not on offer again')
   }

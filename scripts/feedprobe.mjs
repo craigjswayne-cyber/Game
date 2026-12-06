@@ -55,10 +55,10 @@ async function toMatch(reduced) {
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'S'); await page.click('.speech-tile >> text=Forward Dominance')
   await page.click('.action-bar >> text=Confirm'); await page.click('text="Start Career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 }); await page.click('.tut-close .btn')
-  for (let tap = 0; tap < 8; tap++) { if (await page.locator('text="Kick Off"').count()) break; await page.click('.continue-btn'); await page.waitForTimeout(450) }
-  await page.locator('text="Kick Off"').first().click()
+  for (let tap = 0; tap < 8; tap++) { if (await page.locator('text="Kick off"').count()) break; await page.click('.continue-btn'); await page.waitForTimeout(450) }
+  await page.locator('text="Kick off"').first().click()
   await page.locator('.talk-modal').waitFor({ timeout: 5000 }); await page.click('.talk-modal .speech-tile >> nth=0')
-  try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"') } catch {}
+  try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"') } catch {}
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   // past the talk's reactions, so the stats are on the stage
   for (let i = 0; i < 40; i++) {

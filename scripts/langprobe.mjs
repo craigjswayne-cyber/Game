@@ -416,14 +416,14 @@ try {
   await page.waitForSelector('.routine-grid')
   const routines = await page.locator('.routine-grid .speech-tile b').allInnerTexts()
   say(`  set-piece calls: ${routines.slice(0, 4).join(' | ')}`)
-  ok(!routines.some(r => /^(Front Ball|Middle Jump|Hold And Feed|Hard Shove)$/i.test(r)), 'the set-piece playbook is French')
+  ok(!routines.some(r => /^(Front ball|Middle jump|Hold and feed|Hard shove)$/i.test(r)), 'the set-piece playbook is French')
 
   // the bench splits and finisher briefs, from game/bench.ts
   await page.locator('.tab-bar button', { hasText: 'Banc' }).click()
   await page.waitForSelector('.routine-grid')
   const splits = await page.locator('.routine-grid .speech-tile b').allInnerTexts()
   say(`  bench splits: ${splits.join(' | ')}`)
-  ok(!splits.some(x => /^(Five and Three|Six and Two|Four and Four)$/i.test(x)), 'the bench splits are French')
+  ok(!splits.some(x => /^(Five and three|Six and two|Four and four)$/i.test(x)), 'the bench splits are French')
 
   // the week's preparation, from game/analyst.ts
   await page.locator('.tab-bar button', { hasText: 'Prépa' }).click()
@@ -448,7 +448,7 @@ try {
   say(`  first dial: "${sliderText.replace(/\s+/g, ' ').trim().slice(0, 90)}"`)
   ok(!/Forwards \/ pick-and-go|Expansive \/ wide/i.test(sliderText), 'the dials are French')
   const planText = await page.locator('.content').innerText()
-  const engleft = ['All-Out Attack', 'Shut Up Shop', 'Keep It Tight', 'Kick the Corners', 'With the Ball', 'Without the Ball']
+  const engleft = ['All-out attack', 'Shut up shop', 'Keep it tight', 'Kick the corners', 'With the ball', 'Without the ball']
     .filter(w => planText.includes(w))
   ok(engleft.length === 0, `no English game plan left${engleft.length ? ': ' + engleft.join(', ') : ''}`)
 
@@ -511,8 +511,8 @@ try {
     await page.locator('.tab-bar button', { hasText: 'Avant-match' }).click()
     await page.waitForTimeout(400)
     const brief = await page.locator('main.content').innerText()
-    const briefEng = ['The Stakes', 'The Whistle', 'The Finishers', 'Head to Head', "Assistant's Game Plan",
-      'The Opposite Number', 'Danger Man', 'The book on them', 'Partnerships', 'has the appointment']
+    const briefEng = ['The stakes', 'The Whistle', 'The finishers', 'Head to head', "Assistant's game plan",
+      'The opposite number', 'Danger man', 'The book on them', 'Partnerships', 'has the appointment']
       .filter(w => brief.includes(w))
     ok(briefEng.length === 0, `no English left in the briefing${briefEng.length ? ': ' + briefEng.join(', ') : ''}`)
     ok(/Face à face|Mêlée|Touche/i.test(brief), 'and the head-to-head bars are French')
@@ -530,7 +530,7 @@ try {
     }
     if (await page.locator('.modal .btn.gold').count() && !(await page.locator('.live-wrap').count())) {
       const ready = await page.locator('.modal').innerText()
-      ok(!/Are you ready for the game\?|Not Yet|Take the Field/i.test(ready), 'the ready check is French')
+      ok(!/Are you ready for the game\?|Not yet|Take the field/i.test(ready), 'the ready check is French')
       await page.locator('.modal .btn.gold').click()
       await page.waitForTimeout(600)
     }
@@ -590,8 +590,8 @@ try {
         say(`  full time: "${stamp.trim()}"`)
         ok(/VICTOIRE|DÉFAITE|MATCH NUL/i.test(stamp), 'the full-time stamp is French')
         const report = await page.locator('.panel-area').innerText()
-        const ftEng = ["Coach's Verdict", 'The Unit Battles', 'Star Player', 'Match Stats',
-          'Continue to results', 'Player ratings', 'The Two Fixes', 'The Fix']
+        const ftEng = ["Coach's verdict", 'The unit battles', 'Star player', 'Match stats',
+          'Continue to results', 'Player ratings', 'The two fixes', 'The fix']
           .filter(w => report.includes(w))
         ok(ftEng.length === 0, `no English left in the full-time report${ftEng.length ? ': ' + ftEng.join(', ') : ''}`)
       }

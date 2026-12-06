@@ -50,17 +50,17 @@ await page.waitForSelector('.filter-line')
 await shot('transfers')
 await page.click('.bottom-nav button[title="Home"]').catch(() => {})
 for (let tap = 0; tap < 8; tap++) {
-  if (await page.locator('text="Kick Off"').count()) break
+  if (await page.locator('text="Kick off"').count()) break
   await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
   await page.waitForTimeout(450)
 }
-await page.locator('text="Kick Off"').first().click()
+await page.locator('text="Kick off"').first().click()
 await page.locator('.talk-modal').waitFor({ timeout: 5000 })
 await page.click('.talk-modal .speech-tile >> nth=0')
-try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"') } catch { /* clean sheet */ }
+try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"') } catch { /* clean sheet */ }
 await page.waitForSelector('.scoreboard', { timeout: 20000 })
 await page.waitForTimeout(9000)
-for (let k = 0; k < 3 && await page.locator('text=Take the Points').count(); k++) { await page.click('text=Take the Points'); await page.waitForTimeout(2500) }
+for (let k = 0; k < 3 && await page.locator('text=Take the points').count(); k++) { await page.click('text=Take the points'); await page.waitForTimeout(2500) }
 await shot('match')
 
 await browser.close()

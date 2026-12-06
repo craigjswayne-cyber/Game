@@ -15,7 +15,7 @@
 //     luck (about +-0.23 tries), but the engine's numbers are exact.
 //   IS IT A META? Over 240 full matches (common random numbers: the same
 //     fixture, state and dice, only the option differs, played the way the
-//     Instant Result plays them), no option moves the average margin by more
+//     Instant result plays them), no option moves the average margin by more
 //     than 4 points a match. If one did, every career would end up there.
 //     The full outcome table is printed for anyone tuning.
 //     HOW SURE THAT LINE IS. The margins are paired, but a plan that moves the
@@ -89,7 +89,7 @@ function play(set: Partial<Tactic>, opp: Partial<Tactic> = {}): Stats {
     // measure it as a side that has drilled it, not one calling it cold
     const pb = playbookOf(h.clubs[me])
     for (const id of [set.lineoutCall, set.scrumCall]) if (id) pb.drilled[id] = 100
-    // played exactly as the Instant Result plays the manager's match: the
+    // played exactly as the Instant result plays the manager's match: the
     // live engine, with the assistant making the changes
     const ctx = beginMatch(h, f, mulberry32(DICE + i * 13), true, me)
     ctx.assistantSubs = true

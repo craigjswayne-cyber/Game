@@ -1,6 +1,6 @@
 // Probe: no screen in the game ever shows a dictionary key to a human.
 //
-// The owner scrolled to Without the Ball on the Tactics screen and found
+// The owner scrolled to Without the ball on the Tactics screen and found
 // "tactics.sliderDefLineLo" where a label should be (25 Aug, live). The cause
 // was ordinary: DEF_SLIDER_INFO's strings became KEYS during the translation
 // sweep, and one of the two render sites was never wrapped in t(). Its sibling

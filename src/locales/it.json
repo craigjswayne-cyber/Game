@@ -2180,7 +2180,7 @@
   "planSave": "Salva come piano {n}",
   "planSaveTitle": "Salva le impostazioni attuali: cursori, difesa, chiamate delle fasi statiche, piazzatori e uscite.",
   "planLoad": "Piano {n}",
-  "planOverTitle": "Sostituisci il Piano {n} con le impostazioni attuali",
+  "planOverTitle": "Sostituisci il piano {n} con le impostazioni attuali",
   "byZone": "Cosa fai e dove",
   "byZoneSub": "i tuoi 22, centrocampo, i loro 22",
   "zone_own22": "Nei tuoi 22",

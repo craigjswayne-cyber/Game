@@ -1,7 +1,7 @@
 // The injury-wait sheet (1.9.1) opens over the match whenever the manager's
 // own man goes down, and nothing under it can be tapped until he names a
 // replacement. A harness that taps a match button (Start second half, Play the
-// Final Quarter) meets it at random, so it answers the sheet first, as a
+// Final quarter) meets it at random, so it answers the sheet first, as a
 // manager would: the man the match is waiting on, then each tappable bench
 // row until one is taken, then back to the match.
 
@@ -42,8 +42,8 @@ export async function skipTo(page, label, timeout = 40000) {
   while (Date.now() < until) {
     if (await page.locator(`text=${label}`).first().isVisible().catch(() => false)) return
     if (await page.locator('.squad-sheet').count()) await answerSheet(page)
-    else if (await page.locator('.btn', { hasText: 'Take the Points' }).first().isVisible().catch(() => false)) {
-      await page.locator('.btn', { hasText: 'Take the Points' }).first().click().catch(() => {})
+    else if (await page.locator('.btn', { hasText: 'Take the points' }).first().isVisible().catch(() => false)) {
+      await page.locator('.btn', { hasText: 'Take the points' }).first().click().catch(() => {})
     } else await page.click('.speed-controls [data-ctl=skip]', { timeout: 2000 }).catch(() => {})
     await page.waitForTimeout(250)
   }

@@ -5,16 +5,16 @@
 // listed the injured man, promised he would be auto-replaced at kick-off, and
 // let you wave the team through blind. Now a bad warning blocks the tunnel -
 // the one button that proceeds APPLIES the assistant's re-pick to the actual
-// team sheet first, so the change is made in front of you, and Not Yet goes
+// team sheet first, so the change is made in front of you, and Not yet goes
 // back to fix it by hand.
 //
 // The walk: start a career, injure the starting loosehead through the store
 // handle (match morning, no natural walk can stage this on demand), press
-// Kick Off, and hold the modal to account:
+// Kick off, and hold the modal to account:
 //
 //   it says the team cannot kick off as it is (plain words since round 23 -
 //     the old line was "an unfit shirt cannot be sent out")
-//   the only way forward carries the fix ("Fix It &" on the button)
+//   the only way forward carries the fix ("Fix it &" on the button)
 //   taking it CHANGES THE TEAM SHEET: the injured man is out of the lineup
 //     before the scoreboard exists, not silently patched inside the engine
 //   and the match then plays normally
@@ -48,11 +48,11 @@ try {
 
   // walk to match day
   for (let tap = 0; tap < 10; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(450)
   }
-  await page.waitForSelector('text="Kick Off"', { timeout: 20000 })
+  await page.waitForSelector('text="Kick off"', { timeout: 20000 })
 
   // match morning: the starting loosehead pulls up in the warm-up - and so
   // does a man on the bench, because the gate has to hold for all 23 (round
@@ -80,7 +80,7 @@ try {
   })
   say(`  injured the starting loosehead: ${hurt.name}, and on the bench: ${hurt.benchName}; loaned out from the bench: ${hurt.loanName}`)
 
-  await page.locator('text="Kick Off"').first().click()
+  await page.locator('text="Kick off"').first().click()
   await page.locator('.talk-modal').waitFor({ timeout: 5000 })
   await page.click('.talk-modal .speech-tile >> nth=0')
   await page.locator('.modal .btn.gold').waitFor({ timeout: 5000 })
@@ -93,7 +93,7 @@ try {
     `and so is the bench man out on loan (${hurt.loanName})`)
   const goldLabel = await page.locator('.modal .btn.gold').innerText()
   say(`  the way forward reads: "${goldLabel.trim()}"`)
-  ok(/Fix It &/i.test(goldLabel), 'the only way forward carries the fix')
+  ok(/Fix it &/i.test(goldLabel), 'the only way forward carries the fix')
 
   await page.locator('.modal .btn.gold').click()
   await page.waitForSelector('.scoreboard', { timeout: 15000 })

@@ -69,18 +69,18 @@ async function sweep(label, height, stopAt, width = 412) {
     await page.click('.tut-close .btn')
 
     for (let tap = 0; tap < 10; tap++) {
-      if (await page.locator('text="Kick Off"').count()) break
+      if (await page.locator('text="Kick off"').count()) break
       // a turning week covers the button for a moment: try again next tap
       await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
       await page.waitForTimeout(450)
     }
-    await page.waitForSelector('text="Kick Off"', { timeout: 20000 })
-    await page.locator('text="Kick Off"').first().click()
+    await page.waitForSelector('text="Kick off"', { timeout: 20000 })
+    await page.locator('text="Kick off"').first().click()
     await page.locator('.talk-modal').waitFor({ timeout: 5000 })
     await page.click('.talk-modal .speech-tile >> nth=0')
     try {
-      await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-      await page.click('text="Take the Field"')
+      await page.locator('text="Take the field"').waitFor({ timeout: 2500 })
+      await page.click('text="Take the field"')
     } catch { /* clean sheet */ }
     await page.waitForSelector('.scoreboard', { timeout: 20000 })
 
@@ -96,8 +96,8 @@ async function sweep(label, height, stopAt, width = 412) {
         // yours first"), so a loop that only presses Skip sits at the same minute
         // until it gives up - which is why this probe timed out twice without
         // ever reporting anything. Answer the call, then carry on.
-        if (await page.locator('.btn', { hasText: 'Take the Points' }).count()) {
-          await page.locator('.btn', { hasText: 'Take the Points' }).first().click().catch(() => {})
+        if (await page.locator('.btn', { hasText: 'Take the points' }).count()) {
+          await page.locator('.btn', { hasText: 'Take the points' }).first().click().catch(() => {})
           await page.waitForTimeout(300)
           continue
         }
@@ -127,7 +127,7 @@ async function sweep(label, height, stopAt, width = 412) {
     ok(await reachPanel(stopAt), `the ${stopAt === 'HT' ? 'half-time' : 'break'} panel is reached`)
 
     // open the match-day squad the way a manager does
-    const openBtn = page.locator('.ticker.panel-area button', { hasText: 'Match-Day Squad' })
+    const openBtn = page.locator('.ticker.panel-area button', { hasText: 'Match-day squad' })
     if (!(await openBtn.count())) { ok(false, 'the panel offers a way into the match-day squad'); return }
     // an injury stop at the same moment opens the injury-wait sheet first
     // (1.9.1), which greys every row but the ones that answer it. That is not

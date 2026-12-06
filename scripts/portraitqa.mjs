@@ -253,7 +253,7 @@ try {
   // most likely thing to be truncated on 412px. Measured like any other page.
   let sawBulletin = false
   for (let tap = 0; tap < 8 && !sawBulletin; tap++) {
-    if (await page.locator('text=Kick Off').count()) break
+    if (await page.locator('text=Kick off').count()) break
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(450)
     const head = await page.evaluate(() => {

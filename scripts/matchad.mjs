@@ -68,10 +68,10 @@ const answer = async () => {
   if (await page.locator('text=Play is stopped until somebody takes').count()) {
     await page.locator('.sheet-col >> nth=0').locator('.sheet-row:not([disabled])').first().click({ timeout: 3000 }).catch(() => {})
     await page.locator('.sheet-col >> nth=1').locator('.sheet-row:not([disabled])').first().click({ timeout: 3000 }).catch(() => {})
-    await page.locator('.btn', { hasText: /Back to the Match|Done|Close/ }).first().click({ timeout: 3000 }).catch(() => {})
+    await page.locator('.btn', { hasText: /Back to the match|Done|Close/ }).first().click({ timeout: 3000 }).catch(() => {})
     return true
   }
-  for (const label of ['Take the Points', 'Kick for the Corner', 'Scrum']) {
+  for (const label of ['Take the points', 'Kick for the Corner', 'Scrum']) {
     const b = page.locator(`button:has-text("${label}")`)
     if (await b.count()) { await b.first().click().catch(() => {}); await page.waitForTimeout(200); return true }
   }
@@ -109,7 +109,7 @@ try {
   // reads Continue on the bulletin days and Matchday on the day of the game.
   let weekSeen = 0, weekWithSlot = 0
   for (let tap = 0; tap < 10; tap++) {
-    if (await page.locator('text=Kick Off').count()) break
+    if (await page.locator('text=Kick off').count()) break
     if (await page.locator('.day-next').count()) { weekSeen++; if (await slotUp()) weekWithSlot++ }
     for (const label of ['On to the Week', 'Next Story', 'Get On With The Week']) {
       const b = page.locator(`text=${label}`)
@@ -122,18 +122,18 @@ try {
     await cont.click()
     await page.waitForTimeout(450)
   }
-  await page.waitForSelector('text=Kick Off', { timeout: 20000 })
+  await page.waitForSelector('text=Kick off', { timeout: 20000 })
   ok(weekSeen > 0 && weekWithSlot === weekSeen, `the floor of the week carries a banner (${weekWithSlot} of ${weekSeen} days)`)
 
-  await page.locator('text="Kick Off"').first().click()
+  await page.locator('text="Kick off"').first().click()
   try {
     await page.locator('.talk-modal').waitFor({ timeout: 3000 })
     ok(!(await slotUp()), 'no banner over the dressing-room team talk')
     await page.click('.talk-modal .speech-tile >> text=Calm the nerves')
   } catch { /* no dressing room */ }
   try {
-    await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"')
+    await page.locator('text="Take the field"').waitFor({ timeout: 2500 })
+    await page.click('text="Take the field"')
   } catch { /* straight down the tunnel */ }
 
   await page.waitForSelector('.scoreboard', { timeout: 20000 })

@@ -16,7 +16,7 @@ const errors = []
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
 page.on('pageerror', e => errors.push(String(e)))
 
-/** The dressing room opens when Kick Off is pressed (feedback 9-1), so this
+/** The dressing room opens when Kick off is pressed (feedback 9-1), so this
  *  should never fire on a plain screen walk - but it stays as a guard, and the
  *  button text is now the one the modal actually has. The old version looked for
  *  'Say nothing for now', which the modal has never said, and the click was
@@ -270,16 +270,16 @@ try {
   // on - tap through the bulletins (in the dark, which is the point of this run)
   // until Matchday takes over.
   for (let tap = 0; tap < 8; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(450)
     const day = await page.evaluate(() => document.querySelector('.day-head .dh-day')?.textContent ?? null)
     if (day) await shot(`06z-day-${day.toLowerCase()}`)
   }
-  await page.waitForSelector('text="Kick Off"', { timeout: 15000 })
+  await page.waitForSelector('text="Kick off"', { timeout: 15000 })
   await shot('07-matchday')
-  await page.locator('text="Kick Off"').first().click()
-  // Kick Off opens the dressing room first now, and the speech is what carries
+  await page.locator('text="Kick off"').first().click()
+  // Kick off opens the dressing room first now, and the speech is what carries
   // on down the tunnel
   try {
     await page.locator('.talk-modal').waitFor({ timeout: 3000 })
@@ -287,8 +287,8 @@ try {
     await page.click('.talk-modal .speech-tile >> nth=0')
   } catch { /* no dressing room */ }
   try {
-    await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"')
+    await page.locator('text="Take the field"').waitFor({ timeout: 2500 })
+    await page.click('text="Take the field"')
   } catch { /* straight to the tunnel */ }
   await page.waitForSelector('.scoreboard', { timeout: 15000 })
   await page.waitForTimeout(1500)

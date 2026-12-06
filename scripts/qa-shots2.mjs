@@ -31,7 +31,7 @@ try {
   if (await veil.count()) { await shot('t0-tutorial'); await veil.click() }
   // tactics: match prep
   await page.click('text=Roles')
-  await page.waitForSelector('text=Match Preparation', { timeout: 8000 })
+  await page.waitForSelector('text=Match preparation', { timeout: 8000 })
   await page.click('text=Set-Piece Work')
   await page.waitForTimeout(400)
   await shot('t1-matchprep')

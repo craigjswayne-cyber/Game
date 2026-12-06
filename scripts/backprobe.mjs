@@ -199,15 +199,15 @@ try {
   // the walk into a match, taken from reloadprobe, which has driven it for
   // longer than this probe has existed
   for (let tap = 0; tap < 12; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(500)
   }
-  await page.waitForSelector('text="Kick Off"', { timeout: 20000 })
-  await page.locator('text="Kick Off"').first().click()
+  await page.waitForSelector('text="Kick off"', { timeout: 20000 })
+  await page.locator('text="Kick off"').first().click()
   await page.locator('.talk-modal').waitFor({ timeout: 6000 }).catch(() => {})
   await page.click('.talk-modal .speech-tile >> nth=1').catch(() => {})
-  await page.locator('text="Take the Field"').click({ timeout: 3000 }).catch(() => {})
+  await page.locator('text="Take the field"').click({ timeout: 3000 }).catch(() => {})
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   await page.waitForTimeout(2500)
 

@@ -107,8 +107,8 @@ try {
 
   // ---- the walk-out ----
   await S(() => { const g = window.rugbyStore.getState().game; g.viewPref = { ...(g.viewPref ?? {}) } })
-  await page.locator('button', { hasText: /Kick Off/i }).first().click()
-  await page.locator('button:has-text("Take the Field")').click({ timeout: 4000 })
+  await page.locator('button', { hasText: /Kick off/i }).first().click()
+  await page.locator('button:has-text("Take the field")').click({ timeout: 4000 })
   await page.waitForSelector('[data-walkout="out"]', { timeout: 4000 })
   ok((await page.locator('[data-walkout] .wo-body p').first().textContent()).includes('leads England out'), 'the captain leads England out of the tunnel')
   await shot('walkout')

@@ -1,7 +1,7 @@
 // The injury replacement is the manager's call (feedback 9-3).
 //
 // The engine has to fill the hole itself the moment a man goes down: the same
-// code runs for fourteen AI sides and for Instant Result. So swapInjuryCover
+// code runs for fourteen AI sides and for Instant result. So swapInjuryCover
 // exists to let the UI undo the assistant's pick, free of charge, at the moment
 // of the injury. This checks the rules it has to obey, because "free" is exactly
 // the kind of thing that quietly becomes "five free changes a match".

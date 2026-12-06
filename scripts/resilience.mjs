@@ -238,7 +238,7 @@ try {
   const weekBefore = await weekNow()
   await page.click('.continue-btn')          // into the pre-match hub
   await page.waitForTimeout(350)
-  await page.click('.continue-btn')          // Kick Off: opens the dressing room
+  await page.click('.continue-btn')          // Kick off: opens the dressing room
   await page.waitForSelector('.talk-modal', { timeout: 8000 })
   // hand it to the assistant so the match resolves in one go
   const chip = page.locator('.preset-chip', { hasText: 'Assistant' }).first()
@@ -261,7 +261,7 @@ try {
   // the ready check only appears when the sheet has warnings on it; same trick
   const twin2 = await page.evaluate(() => {
     const b = [...document.querySelectorAll('button')]
-      .find(x => /Let Him Take It|Take the Field/.test(x.innerText))
+      .find(x => /Let him take it|Take the field/.test(x.innerText))
     if (!b) return 'no ready check'
     b.click()
     b.click()

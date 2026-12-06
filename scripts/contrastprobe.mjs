@@ -175,7 +175,7 @@ async function sweep(label, { night, systemScheme }) {
     await page.click('.bottom-nav button[title="Hub"]')
     await page.click('.submenu-item >> text=Tactics')
     await page.waitForSelector('.tab-bar', { timeout: 8000 })
-    for (const tab of ['Roles', 'Set Piece']) {
+    for (const tab of ['Roles', 'Set piece']) {
       if (!(await page.locator(`.tab-bar >> text=${tab}`).count())) continue
       await page.click(`.tab-bar >> text=${tab}`)
       await page.waitForTimeout(450)

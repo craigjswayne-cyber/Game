@@ -51,7 +51,7 @@ const answer = async () => {
   // an injury, or since 1.9.2 a head assessment, stops the match until the
   // manager names who goes on (the seeded match has an HIA in the first half)
   if (await page.locator('.squad-sheet').count()) { await answerSheet(page); return true }
-  for (const label of ['Take the Points', 'Kick for the Corner', 'Scrum']) {
+  for (const label of ['Take the points', 'Kick for the Corner', 'Scrum']) {
     const b = page.locator(`button:has-text("${label}")`)
     if (await b.count()) { await b.first().click().catch(() => {}); await page.waitForTimeout(200); return true }
   }
@@ -75,7 +75,7 @@ try {
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   for (let tap = 0; tap < 10; tap++) {
-    if (await page.locator('text=Kick Off').count()) break
+    if (await page.locator('text=Kick off').count()) break
     for (const label of ['On to the Week', 'Next Story', 'Get On With The Week']) {
       const b = page.locator(`text=${label}`)
       if (await b.count()) { await b.first().click(); await page.waitForTimeout(200) }
@@ -87,15 +87,15 @@ try {
     await cont.click()
     await page.waitForTimeout(450)
   }
-  await page.waitForSelector('text=Kick Off', { timeout: 20000 })
-  await page.locator('text="Kick Off"').first().click()
+  await page.waitForSelector('text=Kick off', { timeout: 20000 })
+  await page.locator('text="Kick off"').first().click()
   try {
     await page.locator('.talk-modal').waitFor({ timeout: 3000 })
     await page.click('.talk-modal .speech-tile >> text=Calm the nerves')
   } catch { /* no dressing room */ }
   try {
-    await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"')
+    await page.locator('text="Take the field"').waitFor({ timeout: 2500 })
+    await page.click('text="Take the field"')
   } catch { /* straight down the tunnel */ }
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
 

@@ -540,9 +540,10 @@ export function Preview({ fxId }: { fxId: number }) {
           )}
           <div className="btn-row" style={{ marginTop: 12 }}>
             <button className="btn ghost" onClick={() => setConfirm(false)}>{t('matchday.notYet')}</button>
-            {/* the gold button's label keeps the exact 'Take the Field' text
-                inside it because that substring is what a tap looks for -
-                scripts/i18nprobe.ts pins the English value for the same reason */}
+            {/* the gold button's label keeps the 'Take the field' words
+                inside it because that is what a tap looks for (scripts/i18nprobe.ts
+                pins the English value). After the "Fix it & " prefix the label
+                runs on in sentence case, so its first letter drops to lower case */}
             <button className="btn gold" style={{ flex: 1.5, fontSize: '1rem' }}
               onClick={() => {
                 if (hasBad && fixedLineup) { tac.lineup = fixedLineup; touch() }
@@ -550,7 +551,10 @@ export function Preview({ fxId }: { fxId: number }) {
                 if (view === 'instant') instantResult(speech ?? undefined, true)
                 else kickOff(speech ?? undefined, view)
               }}>
-              {hasBad && fixedLineup ? t('matchday.fixItPrefix') : ''}{t(view === 'instant' ? 'matchday.letHimTakeIt' : 'matchday.takeField')}
+              {(() => {
+                const go = t(view === 'instant' ? 'matchday.letHimTakeIt' : 'matchday.takeField')
+                return hasBad && fixedLineup ? t('matchday.fixItPrefix') + go.charAt(0).toLowerCase() + go.slice(1) : go
+              })()}
             </button>
           </div>
         </div>

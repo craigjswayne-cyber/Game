@@ -115,7 +115,7 @@ try {
   // ---- a real match, to full time -----------------------------------------
   //
   // Continue walks the week a day at a time, so reaching Saturday is a handful of
-  // taps rather than one, and Kick Off opens the dressing room before the tunnel.
+  // taps rather than one, and Kick off opens the dressing room before the tunnel.
   // The first version of this probe tapped a generic ".action-bar button" and got
   // nowhere near a pitch.
   // Leave the menu by USING it. Tapping the rail's Home button while the submenu
@@ -128,20 +128,20 @@ try {
 
   const walk = []
   for (let tap = 0; tap < 10; tap++) {
-    if (await page.locator('text=Kick Off').count()) break
+    if (await page.locator('text=Kick off').count()) break
     walk.push((await page.locator('.continue-btn').innerText().catch(() => '?')).trim())
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(500)
   }
   say(`\nContinue taps: ${walk.join(' > ') || '(none)'}`)
-  ok(await page.locator('text=Kick Off').count() > 0, 'Continue walked the week to a matchday')
+  ok(await page.locator('text=Kick off').count() > 0, 'Continue walked the week to a matchday')
 
-  await page.locator('text="Kick Off"').first().click().catch(() => {})
+  await page.locator('text="Kick off"').first().click().catch(() => {})
   // the dressing room, then the ready check: both optional depending on the sheet
   await page.locator('.talk-modal').waitFor({ timeout: 3000 })
     .then(() => page.click('.talk-modal .speech-tile >> text=Calm the nerves')).catch(() => {})
-  await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    .then(() => page.click('text="Take the Field"')).catch(() => {})
+  await page.locator('text="Take the field"').waitFor({ timeout: 2500 })
+    .then(() => page.click('text="Take the field"')).catch(() => {})
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   ok(true, 'reached the pitch')
 
@@ -160,7 +160,7 @@ try {
       }
     })
     if (s.ft) break
-    if (s.call) await page.click('text=Take the Points').catch(() => {})
+    if (s.call) await page.click('text=Take the points').catch(() => {})
     else if (s.interval) {
       if (!htWord && await page.locator('text="Start second half"').count()) {
         htWord = await page.evaluate(() => {
@@ -180,7 +180,7 @@ try {
   // ---- the two fixes, on screen -------------------------------------------
   const verdict = await page.evaluate(() => {
     const card = [...document.querySelectorAll('.card')]
-      .find(c => (c.textContent ?? '').includes("Coach's Verdict"))
+      .find(c => (c.textContent ?? '').includes("Coach's verdict"))
     if (!card) return null
     const rows = [...card.querySelectorAll('.fix-row')].map(r => ({
       no: (r.querySelector('.fix-no')?.textContent ?? '').trim(),
@@ -190,8 +190,8 @@ try {
     const txt = card.textContent ?? ''
     return {
       rows,
-      heading: /The Two Fixes|The Fix/.test(txt),
-      unitsBelow: txt.indexOf('The Unit Battles') > txt.indexOf('Coach'),
+      heading: /The two fixes|The fix/.test(txt),
+      unitsBelow: txt.indexOf('The unit battles') > txt.indexOf('Coach'),
       pcts: [...txt.matchAll(/(\d+)% won/g)].map(m => Number(m[1])),
     }
   })

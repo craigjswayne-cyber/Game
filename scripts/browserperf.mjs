@@ -59,14 +59,14 @@ async function run(port) {
   await page.waitForSelector('.bottom-nav')
   // walk to the first match (reloadprobe's walk)
   for (let tap = 0; tap < 14; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(600)
   }
-  await page.locator('text="Kick Off"').first().click()
+  await page.locator('text="Kick off"').first().click()
   await page.locator('.talk-modal').waitFor({ timeout: 8000 }).catch(() => {})
   await page.click('.talk-modal .speech-tile >> nth=1').catch(() => {})
-  await page.locator('text="Take the Field"').click({ timeout: 4000 }).catch(() => {})
+  await page.locator('text="Take the field"').click({ timeout: 4000 }).catch(() => {})
   await page.waitForSelector('.scoreboard')
   await page.waitForTimeout(1500)
   out.match = await page.evaluate(() => new Promise(res => {

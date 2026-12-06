@@ -3,7 +3,7 @@
 #
 # There are sixty-odd harnesses in here and for months the habit was to run about
 # twenty of them. That is how subsprobe sat broken for two rounds (it pressed
-# Continue once and waited for a Kick Off button that was several days away, after
+# Continue once and waited for a Kick off button that was several days away, after
 # Continue went day by day) and how staffprobe sat failing on an assertion about
 # six-week courses that had not existed for a while. Neither was in the per-round
 # list, so "the suite is green" meant "the third of it I ran is green".

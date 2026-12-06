@@ -73,7 +73,7 @@ try {
   await page.evaluate(async () => {
     // drive a whole season the way a real thumb would, at machine speed: clear
     // the desk, Continue through the day flow, and hand any matchday to the
-    // assistant's Instant Result. Stops the moment the rollover stamps annual.
+    // assistant's Instant result. Stops the moment the rollover stamps annual.
     // 900 was sized before the desk gate existed. Continue spends taps on the
     // desk now - one to hand the unread pile to the reader and, in v1.1.12,
     // one more to leave it - so a 44-week season costs more iterations than it

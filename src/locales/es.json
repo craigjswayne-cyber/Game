@@ -1655,7 +1655,7 @@
    "other": "A UN ENSAYO · QUEDAN {n} MINUTOS"
   },
   "testBench": "Banquillo del Test",
-  "testMatch": "Test Match: {nat}",
+  "testMatch": "Test match: {nat}",
   "tourMatch": "Partido de gira: {nat}",
   "testSquadSub": "toda la convocatoria del Test",
   "theAngle": "El enfoque:",
@@ -2177,7 +2177,7 @@
   "planSave": "Guardar como plan {n}",
   "planSaveTitle": "Guarda los ajustes actuales: mandos, defensa, jugadas de fases estáticas, pateadores y salidas.",
   "planLoad": "Plan {n}",
-  "planOverTitle": "Reemplazar el Plan {n} con los ajustes actuales",
+  "planOverTitle": "Reemplazar el plan {n} con los ajustes actuales",
   "byZone": "Qué haces y dónde",
   "byZoneSub": "tu 22, medio campo, su 22",
   "zone_own22": "En tus 22",
