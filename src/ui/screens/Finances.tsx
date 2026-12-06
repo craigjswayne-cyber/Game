@@ -1003,14 +1003,26 @@ function BoardDecisions() {
       {/* WHAT WAS DECIDED, ONE LINE EACH (owner, 1.8.3: "too much text on
           here"). The question and the reaction were the story of the choice;
           once it is made, the page only needs the choice and its figure. */}
+      {/* A DECISION WITH NO ANSWER ON IT IS SAID ONCE (bug audit, 6 Dec
+          2026). An item can be settled with nothing filed against it (the UI
+          sweep, scripts/uiqa.mjs, marks every question answered to walk the
+          weeks; an old or hand-mended save can do the same), and the camp and
+          the season's pitch then printed "Decided. No answer given." twice,
+          the same empty line once per question. Answered rows keep one line
+          each; the ones with nothing to show share a single line. */}
       {done.length > 0 && (
         <div className="card board-done">
-          {done.map(item => (
+          {done.filter(item => optionParts(pressAnswer(item)).main).map(item => (
             <div key={item.id} className="board-done-row">
-              <b>{t('finances.boardDecided')}</b> {optionParts(pressAnswer(item)).main || t('world.prNoAnswer')}
+              <b>{t('finances.boardDecided')}</b> {optionParts(pressAnswer(item)).main}
               {optionParts(pressAnswer(item)).detail && <span className="opt-detail"> {optionParts(pressAnswer(item)).detail}</span>}
             </div>
           ))}
+          {done.some(item => !optionParts(pressAnswer(item)).main) && (
+            <div className="board-done-row">
+              <b>{t('finances.boardDecided')}</b> {t('world.prNoAnswer')}
+            </div>
+          )}
         </div>
       )}
     </>
