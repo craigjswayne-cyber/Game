@@ -588,7 +588,7 @@ function portacabin(): THREE.Group {
 }
 
 /** the tea hut: a timber shed with a hatch, a striped awning and a queue. Built facing -z. */
-function teaHut(seat: string, rnd: () => number): THREE.Group {
+function teaHut(seat: string, rnd: () => number, open = true): THREE.Group {
   const g = new THREE.Group()
   g.add(box(3.6, 2.6, 2.8, mat('#9b6b48'), 0, 0, 0))
   const r = gable(3.6, 2.8, 1.3, roofOf('#5e4034')); r.position.y = 2.6; g.add(r)
@@ -599,7 +599,8 @@ function teaHut(seat: string, rnd: () => number): THREE.Group {
   }
   const spots: number[] = []
   for (let i = 0; i < 2 + Math.floor(rnd() * 4); i++) spots.push((rnd() - 0.5) * 1.4, 0, -2.8 - i * 0.8)
-  const q = peopleAt(spots, coatsOf(seat), rnd); if (q) g.add(q)
+  // the queue only on a day people come (an empty ground's hut has nobody at its hatch)
+  const q = open ? peopleAt(spots, coatsOf(seat), rnd) : null; if (q) g.add(q)
   return g
 }
 
@@ -1179,7 +1180,7 @@ export function buildGround(spec: GroundSpec): Ground {
     // the clubhouse is the changing room: out of its door, down the lawn, through the gate
     clubPath([ch.door, ch.out, [-4, fz + 6.5], [0, fz + 4.2], [0, fz]])
     add(portacabin(), 31, fz + 11)
-    add(teaHut(S, rnd), 20, fz + 6.5)
+    add(teaHut(S, rnd, fill > 0), 20, fz + 6.5)
     for (let i = 0; i < 12; i++) rnd()
     scoreBox(5, fz + 8, 1.3)
     add(DR.clubFlag(P, S, T, 13, 5.2), -1, fz + 13, 2.03)   // the flag square to the camera
@@ -1198,7 +1199,7 @@ export function buildGround(spec: GroundSpec): Ground {
     const ch = clubhouseAt(-39, fz + 22, -0.45, 1.15)
     loungeAt(-56, fz + 24)
     clubPath([ch.door, ch.out, [-18.2, fz + 5.6], [-18.2, fz + 4.2], [-18.2, fz]])
-    add(teaHut(S, rnd), 26, fz + 7)
+    add(teaHut(S, rnd, fill > 0), 26, fz + 7)
     scoreBox(-56, fz + 7, 1.3)
     add(DR.clubFlag(P, S, T, 14, 5.2), -28, fz + 8, 2.03)
     // THE SHED behind the far posts: covered standing on three steps, its open front to the camera
@@ -1713,7 +1714,7 @@ export function buildGround(spec: GroundSpec): Ground {
       if (!free(x, z, 0.5) && Math.hypot(x / (fx + 44), z / (fz + 42)) > 1) continue
       crowdOut.push(x + (rnd() - 0.5) * 3, 0, z + (rnd() - 0.5) * 3)
     }
-    const plaza = peopleAt(crowdOut, coatsOf(S, T), rnd, 1.45)
+    const plaza = fill > 0 ? peopleAt(crowdOut, coatsOf(S, T), rnd, 1.45) : null
     if (plaza) root.add(plaza)
     for (let i = 0; i < 22; i++) root.add(tree(rnd, -130 + i * 12, fz + 74, 0.75))
     for (let i = 0; i < 12; i++) root.add(tree(rnd, -fx - 72, -60 + i * 12, 0.75))
@@ -1804,6 +1805,11 @@ export function buildGround(spec: GroundSpec): Ground {
   // everyone stood on the ground is the size of a person (a crowd sat in a stand is drawn
   // shorter, the way it reads from the camera)
   const standH = 1.45
+  // AN EMPTY GROUND IS EMPTY (owner, 6 Dec): fill 0 is the office window and the
+  // Infrastructure view, and nobody at all stands about in it, not the knots at the rail
+  // by the car park, the people at the open boots, the clubhouse deck or the ways in.
+  // The layout above is drawn the same; only the people go
+  if (fill <= 0) spots.length = 0
   // UMBRELLAS on a wet day at the grounds where people stand in the open: a third of
   // them up, in black, navy, the club's colours and the odd golf umbrella (shown by setLook)
   if (L <= 3) {
