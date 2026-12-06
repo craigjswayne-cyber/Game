@@ -311,6 +311,9 @@
   "memSetWorse": "Bajón en {unit_k} en los últimos {m} partidos: balón propio perdido, del {a}% al {b}%"
  },
  "home": {
+  "ko": "Saque inicial {time}",
+  "sceneLabel": "{stadium}, tu estadio ahora mismo",
+  "sceneDoors": "Tu club",
   "daysTo": "{n} días",
   "standing": "de {n} · {pts} pts",
   "thisWeek": "Esta semana",

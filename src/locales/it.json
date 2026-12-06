@@ -310,6 +310,9 @@
   "memSetWorse": "Negli ultimi {m} incontri la tua {unit_k} è peggiorata: palla propria persa dal {a}% al {b}%"
  },
  "home": {
+  "ko": "Calcio d’inizio {time}",
+  "sceneLabel": "{stadium}, il tuo stadio in questo momento",
+  "sceneDoors": "Il tuo club",
   "daysTo": "{n} giorni",
   "standing": "su {n} · {pts} pt",
   "thisWeek": "Questa settimana",
