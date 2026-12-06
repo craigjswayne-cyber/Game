@@ -123,10 +123,11 @@
   align-self: flex-start;
   font-size: 0.6875rem; font-weight: 700; letter-spacing: 1.2px;
   color: var(--gold); border: 1px solid var(--gold); border-radius: 4px; padding: 2px 7px;
+  text-transform: uppercase;
 }
 .pro-head { display: flex; align-items: center; gap: 10px; }
 .pro-head h2 {
-  margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: 1.4px; color: var(--gold);
+  margin: 0; font-size: 1.25rem; font-weight: 700; letter-spacing: 1.4px; color: var(--gold); text-transform: uppercase;
   text-shadow: 0 1px 6px color-mix(in srgb, var(--gold) 30%, transparent);
 }
 .pro-ico { font-size: 1.5rem; color: var(--gold); display: inline-flex; }

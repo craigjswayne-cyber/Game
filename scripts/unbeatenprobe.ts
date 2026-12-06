@@ -97,7 +97,7 @@ const stamp = (g: GameState, clubId: string, results: ('W' | 'L' | 'D' | 'FRW')[
   stamp(g, 'northampton', new Array(16).fill('W') as 'W'[])
   invinciblesCheck(g)
   ok(g.news.some(n => n.subject.includes('THE INVINCIBLES')), 'a 16-0-0 season is crowned')
-  ok(g.celebration?.headline === 'THE INVINCIBLES', 'and gets the full-screen moment')
+  ok(g.celebration?.headline === 'The invincibles', 'and gets the full-screen moment')
 
   const h = newGame('northampton', 'Run', 31)
   stamp(h, 'northampton', [...new Array(15).fill('W'), 'L'] as ('W' | 'L')[])
