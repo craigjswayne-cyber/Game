@@ -233,3 +233,22 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 .card-word { font-family: var(--display); letter-spacing: .02em; }
 .line.yc, .card.yc { border-left-color: #f6c935 !important; }
 .line.rc, .card.rc { border-left-color: #e0403a !important; }
+
+/* MOTION OFF (review I-11): the game's motion setting off, or the phone's
+   reduce-motion setting on (main.ts sets html.still from device.ts motionOn).
+   The picture keeps everything it says; it stops moving for its own sake. No
+   falling rain (the wet look stays: the sheen, the mist, the dark sky), no
+   drifting mist or snow, no glides, no pulsing, no sweeping bands. */
+html.still .rain { display: none !important; }
+html.still .mist, html.still .snowfall { animation: none; }
+html.still .arrive, html.still .sb-score.pulse { animation: none; }
+html.still .tag.in { animation: none; opacity: 1; }
+html.still .sting, html.still .sting b, html.still .sting em { animation: none; }
+html.still .sting .sheen { display: none; }
+html.still .wo-chip i { animation: none; }
+html.still .wo-chip, html.still .wo-cap, html.still .ft-card { transform: none; transition: opacity .2s linear; }
+html.still .line, html.still .card { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rain { display: none !important; }
+  .mist, .snowfall, .arrive, .sb-score.pulse, .wo-chip i { animation: none; }
+}

@@ -43,6 +43,7 @@ import { tierOf, TIER_WORD, type PitchState } from '../ground'
 import { sponsorsFor } from '../sponsors'
 import { groundFor } from '../fromgame'
 import { FAC_IDS } from '../facilities'
+import { liteOn, motionOn } from '../device'
 import type { FacilityId } from '../../game/model'
 import { seedDeals } from '../../game/commercial'
 import { createElement } from 'react'
@@ -60,7 +61,17 @@ const ICONS = { play: ico(IcoPlay), pause: ico(IcoPause), skip: ico(IcoFastForwa
 const q = new URLSearchParams(location.search)
 const CLUB = q.get('club') ?? 'leicester'
 let LOOK = (q.get('look') ?? '') as LightLook
-const LITE = q.get('lite') === '1'
+// a weaker phone, as the app judges it (device.ts), or ?lite=1
+const LITE = liteOn()
+// THE MOTION SETTING (review I-11), on the same rule as the app (main.tsx):
+// on for people, off for automated browsers, ?motion=1 or ?motion=0 to choose;
+// the phone's reduce-motion setting always wins (device.ts motionOn). Off:
+// no falling rain beyond the wet look, no glides, no pulsing; the walk-out
+// still plays.
+if (q.get('motion') === '1' || (q.get('motion') !== '0' && !navigator.webdriver)) document.documentElement.dataset.motion = 'on'
+else delete document.documentElement.dataset.motion
+const MOTION = motionOn()
+document.documentElement.classList.toggle('still', !MOTION)
 const speed = Number(q.get('speed') ?? 1) || 1
 
 // ---- the match: the 1.9.20 engine, seeded, untouched ----
@@ -244,7 +255,7 @@ if (q.get('cap')) GROUND.capacity = CAP
 GROUND.sponsors = SPONSORS
 if (q.get('fac') && GROUND.facilities) for (const id of FAC_IDS) GROUND.facilities[id] = Math.max(0, Math.min(5, Number(q.get('fac')) || 0))
 if (q.get('build')) GROUND.building = q.get('build') as FacilityId
-const view = createWorldView(GROUND, kits, { lite: LITE })
+const view = createWorldView(GROUND, kits, { lite: LITE, motion: MOTION })
 view.setLook(LOOK)
 view.setWind(day.wind ? 3 : 1)
 
@@ -299,7 +310,7 @@ function driveSky(min: number, dt: number, snap = false) {
     // rain streaks and snowflakes as heavy as the sky is
     const rainEl = $('.rain'), snowEl = $('.snowfall')
     const wet = next.snow > 0 ? 0 : next.rain
-    rainEl.style.display = wet > 0.08 ? 'block' : 'none'
+    rainEl.style.display = MOTION && wet > 0.08 ? 'block' : 'none'
     rainNow = wet
     view.setRain(wet)
     $('.mist').style.opacity = String(Math.min(0.85, wet * 0.9))
@@ -364,8 +375,9 @@ function feedTo(el: HTMLElement, rows: { k: number; html: string }[]) {
   for (const c of Array.from(el.children) as HTMLElement[]) if (!want.has(c.dataset.k!)) c.remove()
   const have = new Set((Array.from(el.children) as HTMLElement[]).map(c => c.dataset.k))
   const fresh = rows.filter(r => !have.has(String(r.k)))
-  // a jump (a seek, a new story) is not a glide: draw the rows as they are
-  if (fresh.length > 2 || have.size === 0) { el.innerHTML = rows.map(r => r.html).join(''); return }
+  // a jump (a seek, a new story) is not a glide, and with motion off nothing
+  // glides: draw the rows as they are
+  if (fresh.length > 2 || have.size === 0 || !MOTION) { el.innerHTML = rows.map(r => r.html).join(''); return }
   for (const r of fresh) el.insertAdjacentHTML('beforeend', r.html)
   for (const c of Array.from(el.children) as HTMLElement[]) {
     const was = before.get(c.dataset.k!)
@@ -409,10 +421,13 @@ function celebrate(word: string, delta: string, ours = true, who?: { name?: stri
     ${ours ? `<em>${delta}</em>` : ''}
     <i class="sheen"></i>
   </div>`
+  const sting = moment.querySelector('.sting')!
+  // with motion off the band simply shows and goes, and the score does not lift
+  if (!MOTION) { window.setTimeout(() => { if (moment.contains(sting)) moment.innerHTML = '' }, 2800); return }
   const sb = $('.sb-score')
   sb.classList.remove('pulse'); void sb.offsetWidth; sb.classList.add('pulse')
   // it clears itself when its own exit ends (not on a wall-clock timer)
-  moment.querySelector('.sting')!.addEventListener('animationend', e => { if ((e as AnimationEvent).animationName === 'stingOut') moment.innerHTML = '' })
+  sting.addEventListener('animationend', e => { if ((e as AnimationEvent).animationName === 'stingOut') moment.innerHTML = '' })
 }
 
 // ---- playback. THE PITCH ONLY COMES UP FOR A MOMENT (owner, 5 Dec: "when
@@ -434,6 +449,7 @@ let lastNow = performance.now()
 }
 const STEP = 0.7                       // seconds a line of commentary stays on its own
 const tag = $('.tag')
+let tagTimer = 0
 const KIND_WORD: Record<string, string> = { TRY: 'Attack', CON: 'Conversion', PEN: 'Penalty kick', DG: 'Drop goal' }
 function enterClip(i: number) {
   mode = 'clip'; ci = i; t = 0; hold = 0
@@ -447,6 +463,8 @@ function enterClip(i: number) {
   // every moment says what it is, so two kicks in a row never look like one kick twice
   tag.innerHTML = `<b>${e?.min ?? 0}'</b><span>${side} · ${KIND_WORD[e?.type ?? ''] ?? (clips[i].spec.kind === 'kick' ? 'Kick at goal' : 'Attack')}</span>`
   tag.classList.remove('in'); void tag.offsetWidth; tag.classList.add('in')
+  // with motion off the tag has no animation to fade it, so a timer does
+  if (!MOTION) { window.clearTimeout(tagTimer); tagTimer = window.setTimeout(() => tag.classList.remove('in'), 2600) }
 }
 function enterStory() {
   mode = 'story'; acc = STEP
@@ -698,6 +716,10 @@ driveSky(minuteNow(), 0, true)
   const c2 = cv.getContext('2d')!
   type Drop = { x: number; y: number; z: number }
   const drops: Drop[] = Array.from({ length: 320 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random() }))
+  // THREE DEPTHS, ONE STROKE EACH (review M-7): far, middle and near drops are
+  // each gathered into one path with one colour and one width, so a downpour
+  // is three draw calls a frame, not one per drop
+  const BANDS = 3
   let last = performance.now()
   const paint = (now: number) => {
     requestAnimationFrame(paint)
@@ -710,16 +732,22 @@ driveSky(minuteNow(), 0, true)
     const slant = 0.18 + 0.35 * (windShown > 0 ? windShown : 0)
     const n = Math.round(drops.length * Math.min(1, 0.25 + rainNow))
     c2.lineCap = 'round'
-    for (let i = 0; i < n; i++) {
-      const d = drops[i]
-      const sp = 0.9 + d.z * 1.6                 // screens a second
-      d.y += sp * dt; d.x += sp * dt * slant * 0.3
-      if (d.y > 1.05) { d.y = -0.05; d.x = Math.random() }
-      if (d.x > 1.05) d.x -= 1.1
-      const len = 10 + d.z * 26, x = d.x * W, y = d.y * H
-      c2.strokeStyle = `rgba(214,226,234,${(0.08 + 0.22 * d.z) * Math.min(1, 0.4 + rainNow)})`
-      c2.lineWidth = 0.6 + d.z * 1.1
-      c2.beginPath(); c2.moveTo(x, y); c2.lineTo(x - len * slant, y - len); c2.stroke()
+    for (let band = 0; band < BANDS; band++) {
+      const z = (band + 0.5) / BANDS
+      c2.strokeStyle = `rgba(214,226,234,${((0.08 + 0.22 * z) * Math.min(1, 0.4 + rainNow)).toFixed(3)})`
+      c2.lineWidth = 0.6 + z * 1.1
+      c2.beginPath()
+      for (let i = 0; i < n; i++) {
+        const d = drops[i]
+        if (Math.min(BANDS - 1, Math.floor(d.z * BANDS)) !== band) continue
+        const sp = 0.9 + d.z * 1.6                 // screens a second
+        d.y += sp * dt; d.x += sp * dt * slant * 0.3
+        if (d.y > 1.05) { d.y = -0.05; d.x = Math.random() }
+        if (d.x > 1.05) d.x -= 1.1
+        const len = 10 + d.z * 26, x = d.x * W, y = d.y * H
+        c2.moveTo(x, y); c2.lineTo(x - len * slant, y - len)
+      }
+      c2.stroke()
     }
   }
   requestAnimationFrame(paint)

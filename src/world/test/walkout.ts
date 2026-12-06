@@ -21,6 +21,7 @@
  * challenge lays it down in its own shape (ui/ritual.ts) behind its ten-metre
  * line, the other side in a line behind halfway, before both go to their places.
  */
+import { motionOn } from '../device'
 import './walkout.css'
 import type { PitchFrame, WorldView } from '../view'
 import { FIELD_W } from '../ground'
@@ -136,6 +137,8 @@ const PTS: Record<string, number> = { TRY: 5, CON: 2, PEN: 3, DG: 3 }
 
 export function createWalkout(d: WalkoutDeps): Walkout {
   const { view, events, match } = d
+  // read once a walk-out: the game's motion setting and the phone's (device.ts)
+  const MOTION = motionOn()
   const $ = (s: string) => match.querySelector<HTMLElement>(s)
   const tunnel = view.tunnel.path
 
@@ -226,7 +229,8 @@ export function createWalkout(d: WalkoutDeps): Walkout {
       const a = legAt(st.legs[i], local)
       pos.push(a.p)
       // the challenge: a stamp in time, every man together
-      sizes[i] = a.k * (st.pulse?.has(i) ? (st.gentle ? 1 + 0.03 * Math.abs(Math.sin(local * 1.7 + i * 0.4)) : 1 + 0.08 * Math.abs(Math.sin(local * 5.2))) : 1)
+      // with motion off (device.ts) the walk-out plays without the pulse
+      sizes[i] = a.k * (MOTION && st.pulse?.has(i) ? (st.gentle ? 1 + 0.03 * Math.abs(Math.sin(local * 1.7 + i * 0.4)) : 1 + 0.08 * Math.abs(Math.sin(local * 5.2))) : 1)
     }
     const f = frameOf(settled!, pos)
     const b = st.ball?.(local)
