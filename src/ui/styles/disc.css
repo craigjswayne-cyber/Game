@@ -5,10 +5,12 @@ svg.disc {
   display: inline-block; flex: none; vertical-align: middle; overflow: visible;
   filter: drop-shadow(0 calc(var(--disc-size, 28px) * .05) calc(var(--disc-size, 28px) * .06) rgba(0, 0, 0, .45));
 }
-svg.disc .disc-num {
+svg.disc .disc-num, .disc-dot .disc-num {
   font-family: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
   font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.5px;
 }
+/* a diagram's units are not pixels: a pixel of tracking there is half a digit */
+.disc-dot .disc-num { letter-spacing: 0; }
 
 /* where a disc took the place of a number chip or a shirt, the chip's own
    box goes (the old rules stay in the screen files for now) */

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { MOVE_BY_ID } from '../game/moves'
 import { FLIGHT, TRACKS, trackAt, type K } from './clipPlays'
-import { MoveDiagram } from './tacticsArt'
+import { MOVE_DIAGRAMS, MoveDiagram } from './tacticsArt'
 import { DiscDot } from './Disc'
 import { reduceMotion } from '../world/device'
 
@@ -151,6 +151,11 @@ export function planFor(id: string): Plan | null {
 
 const reducedMotion = () => typeof window !== 'undefined' && reduceMotion()
 
+/** the number on a man's disc: the move's roles are shirts, but for the two
+ *  wings, who are named by side (the board runs the move to the right, so
+ *  the wing it goes to wears 14 and the far one 11) */
+const shirtOf = (role: string) => role === 'W' ? '14' : role === 'FW' ? '11' : role
+
 const st = (fill: string, stroke: string, w: number): CSSProperties => ({ fill, stroke, strokeWidth: w })
 
 export default function MovePreview({ id }: { id: string }) {
@@ -189,10 +194,15 @@ export default function MovePreview({ id }: { id: string }) {
     return () => { stop(); io?.disconnect() }
   }, [plan, reduce])
 
-  if (!plan || reduce) return <MoveDiagram id={id} />
+  // under reduced motion the whiteboard picture, or for a move with none
+  // drawn by hand (a pack move) the board itself, still, at the moment the
+  // ball comes out, with every line it will run already chalked on
+  if (!plan) return <MoveDiagram id={id} />
+  if (reduce && MOVE_DIAGRAMS.includes(id)) return <MoveDiagram id={id} />
+  const now = reduce ? 0 : t
 
   const [vx, vy, vw, vh] = plan.view
-  const b = plan.ball(t)
+  const b = plan.ball(now)
   // sizes in hundredths of the frame's width, so a man is the same size on
   // the screen in a wide move and in a tight red-zone one
   const u = vw / 100
@@ -200,7 +210,7 @@ export default function MovePreview({ id }: { id: string }) {
   for (let y = Math.floor(vy / 5) * 5; y < vy + vh; y += 5) stripes.push(y)
   return (
     <svg ref={ref} className="dg mv-anim" viewBox={`${vx} ${vy} ${vw} ${vh}`} aria-hidden="true" focusable="false"
-      data-preview={id} data-t={t.toFixed(1)}>
+      data-preview={id} data-t={now.toFixed(1)} data-still={reduce ? '1' : undefined}>
       {stripes.map(y => (
         <rect key={y} x={vx} y={y} width={vw} height={5.05} style={{ fill: Math.round(y / 5) % 2 ? 'var(--hl-grass-b)' : 'var(--hl-grass-a)' }} />
       ))}
@@ -212,12 +222,21 @@ export default function MovePreview({ id }: { id: string }) {
           strokeWidth: (role === plan.finisher ? 0.8 : 0.4) * u, opacity: role === plan.finisher ? 0.75 : 0.35,
         }} />
       ))}
-      {plan.them(t).map(([x, y], i) => <DiscDot key={i} x={y} y={-x} r={2 * u} side="them" />)}
+      {/* THE PASSES, chalked on as a coach draws them (2.0): every one the
+          move makes, dashed, the one in the air now a little brighter */}
+      {plan.passes.map((p, i) => {
+        const live = now >= p.t0 && now <= p.t1
+        return <line key={`p${i}`} x1={p.p0[1]} y1={-p.p0[0]} x2={p.p1[1]} y2={-p.p1[0]} style={{
+          stroke: 'var(--dg-chalk)', strokeWidth: 0.3 * u, strokeDasharray: `${0.9 * u} ${0.9 * u}`,
+          strokeLinecap: 'round', opacity: live ? 0.85 : 0.35,
+        }} />
+      })}
+      {plan.them(now).map(([x, y], i) => <DiscDot key={i} x={y} y={-x} r={2 * u} side="them" />)}
       {plan.roles.map(r => {
-        const [x, y] = plan.at(r, t)
+        const [x, y] = plan.at(r, now)
         return <g key={r}>
-          <DiscDot x={y} y={-x} r={2 * u} side="us" />
-          {r === plan.finisher && <circle cx={y} cy={-x} r={3.3 * u} style={{ fill: 'none', stroke: 'var(--dg-move)', strokeWidth: 0.6 * u }} />}
+          <DiscDot x={y} y={-x} r={2.9 * u} side="us" num={shirtOf(r)} />
+          {r === plan.finisher && <circle cx={y} cy={-x} r={4.1 * u} style={{ fill: 'none', stroke: 'var(--dg-move)', strokeWidth: 0.6 * u }} />}
         </g>
       })}
       <ellipse cx={b.p[1]} cy={-b.p[0]} rx={1.3 * u * (1 + b.air * 0.8)} ry={0.85 * u * (1 + b.air * 0.8)}

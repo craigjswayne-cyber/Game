@@ -58,6 +58,7 @@ import type { Attrs, Club, GameState, Tactic } from './model'
 import { playbookOf } from './playbook'
 import { standing } from './authority'
 import { clamp } from './rng'
+import { earnedMoves, packMoveUsable } from './movepacks'
 
 export type MoveGroup = 'shape' | 'strike'
 /** where a tick is launched from. 'tap' is never a launch of its own: it is
@@ -245,7 +246,60 @@ export const MOVES: Move[] = [
   }),
 ]
 
-export const MOVE_BY_ID: Record<string, Move> = Object.fromEntries(MOVES.map(m => [m.id, m]))
+// ---- THE PACK MOVES (2.0, movepacks.ts) -------------------------------------
+//
+// Moves that are EARNED, a pack at a time, rather than in the library from
+// the start. They are written exactly as the moves above, and the engine
+// reads them the same way, but they are kept out of MOVES: nothing that walks
+// the library (an AI club's drilling, the balance of the four traits, the
+// list on the Playbook) meets them until the manager has earned the pack, and
+// an AI coach never calls one (callsOf). MOVE_BY_ID knows them all, so a
+// saved playbook that holds one is read, and simply not called while the
+// MOVE_PACKS flag is off or the pack is not earned.
+//
+// The attack coach's notebook (the example pack). Between them the three beat
+// and are beaten by the same three traits once each, so the pack keeps the
+// library's balance.
+export const PACK_MOVES: Move[] = [
+  // The skip pass: the 10 throws long over the 12, who runs a hard decoy
+  // line, to the 13, who draws the last man and gives to the wing. A narrow
+  // line has nobody out there; a rush is on the 13 before the ball is.
+  mv('mv_skip', 'strike', ['lineout', 'scrum'], {
+    needs: [{ shirts: [10], attrs: ['pas', 'vis'] }, { shirts: [13], attrs: ['pas'] }, { shirts: [11, 14], attrs: ['pac'] }],
+    beats: ['narrow'], weak: ['rush'], peak: 0.15, tell: 1.0, tempo: 1.0, risk: 1.1,
+  }),
+  // The dummy switch: the 10 runs across, the 13 cuts back on the switch
+  // line and the rushing defence bites on him, and the 10 keeps it and gives
+  // to the full-back arriving outside. A drift is not fooled by the cut.
+  mv('mv_dummyswitch', 'strike', ['lineout', 'scrum'], {
+    needs: [{ shirts: [10], attrs: ['han', 'dec'] }, { shirts: [13], attrs: ['agi'] }, { shirts: [15], attrs: ['pac'] }],
+    beats: ['rush'], weak: ['drift'], peak: 0.16, tell: 0.8, tempo: 1.0, risk: 1.1,
+  }),
+  // The short-side overload: off a scrum near the touch the 9 goes blind, the
+  // full-back joins him and the blind wing, three on two. A drifting line has
+  // left the short side light; a narrow one has its back row there.
+  mv('mv_shortside', 'strike', ['scrum'], {
+    needs: [{ shirts: [9], attrs: ['pas', 'dec'] }, { shirts: [15], attrs: ['pac'] }, { shirts: [11, 14], attrs: ['pac'] }],
+    beats: ['drift'], weak: ['narrow'], peak: 0.15, tell: 0.9, tempo: 1.02, risk: 1.0,
+  }),
+]
+const PACK_IDS = new Set(PACK_MOVES.map(m => m.id))
+/** a move that comes in a pack rather than in the library */
+export const isPackMove = (id: string | undefined): boolean => !!id && PACK_IDS.has(id)
+
+export const MOVE_BY_ID: Record<string, Move> = Object.fromEntries([...MOVES, ...PACK_MOVES].map(m => [m.id, m]))
+
+/** The moves the manager can see and call: the library, and the moves of
+ *  every pack he has earned (MOVE_PACKS flag on). */
+export function movesFor(state: GameState): Move[] {
+  const extra = earnedMoves(state).map(id => MOVE_BY_ID[id]).filter((m): m is Move => !!m)
+  return extra.length ? [...MOVES, ...extra] : MOVES
+}
+
+/** a call the manager may make: any move in the library, a pack move only
+ *  from a pack he has earned with the flag on */
+const usable = (state: GameState, id: string | undefined): boolean =>
+  !!id && (!PACK_IDS.has(id) || packMoveUsable(state, id))
 export const DEF_TRAITS: DefTrait[] = ['rush', 'drift', 'narrow', 'wide']
 
 /**
@@ -311,16 +365,20 @@ export function callsOf(state: GameState, club: Club | undefined): MoveCalls {
   if (!club) return {}
   if (club.id === state.userClubId) {
     const tac = club.tactic
-    const main = isStrike(tac.moveMain) ? tac.moveMain : undefined
-    const alt = isStrike(tac.moveAlt) && tac.moveAlt !== main ? tac.moveAlt : undefined
+    // (a pack move counts only from a pack he has earned with the flag on:
+    // off, a pack move in a slot is no call, and the slot plays as empty)
+    const main = isStrike(tac.moveMain) && usable(state, tac.moveMain) ? tac.moveMain : undefined
+    const alt = isStrike(tac.moveAlt) && usable(state, tac.moveAlt) && tac.moveAlt !== main ? tac.moveAlt : undefined
     return {
       main, alt,
       mix: main && alt ? mixOf(tac) / 100 : undefined,
-      shape: valid(tac.moveShape, 'open'),
-      red: isRedCall(tac.moveRed) ? tac.moveRed : undefined,
-      pen: isPenCall(tac.movePen) ? tac.movePen : undefined,
+      shape: usable(state, tac.moveShape) ? valid(tac.moveShape, 'open') : undefined,
+      red: isRedCall(tac.moveRed) && usable(state, tac.moveRed) ? tac.moveRed : undefined,
+      pen: isPenCall(tac.movePen) && usable(state, tac.movePen) ? tac.movePen : undefined,
     }
   }
+  // (an AI coach calls his philosophy's moves and nothing else: never a pack
+  // move, so the flag changes no result outside the manager's own matches)
   const ph = club.philosophy ? PH_MOVES[club.philosophy] : undefined
   return ph ? { ...ph } : {}
 }
@@ -401,7 +459,9 @@ export function drillMovesWeek(state: GameState, club: Club, emphasisAttack: boo
   const called = new Set(calledIds(callsOf(state, club)))
   const auth = user ? standing(state).familiarity : 1
   const up = ((emphasisAttack ? 2.2 : 1.0) + coach * 0.45) * auth
-  for (const m of MOVES) {
+  // the library for every club; the manager's earned pack moves for him alone
+  // (none with the MOVE_PACKS flag off, so every club drills as it did)
+  for (const m of user ? movesFor(state) : MOVES) {
     const cur = drilledOf(state, club, m.id)
     const ceiling = Math.min(98, 72 + coach * 6 + (emphasisAttack ? 8 : 0) - (m.tell <= 0.7 ? 6 : 0))
     pb.drilled[m.id] = called.has(m.id)
@@ -600,6 +660,8 @@ export const MOVE_MAKER: Record<string, number> = {
   mv_decoy: 10, mv_blind: 9, mv_inside: 10, mv_strike13: 13,
   mv_wingin: 10, mv_width: 10, mv_peel: 2, mv_maulswitch: 2, mv_tap: 9, mv_crashswing: 12,
   mv_loop9: 9, mv_crosskick: 10, mv_grubber: 10, mv_tapspread: 10, mv_tapgo: 8,
+  // the pack moves (movepacks.ts)
+  mv_skip: 10, mv_dummyswitch: 10, mv_shortside: 9,
 }
 
 /** The move's name as the commentary says it, lower case mid-sentence

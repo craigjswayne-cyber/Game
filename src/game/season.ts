@@ -55,6 +55,7 @@ import { rebuildSeason, rollIntakeClass } from './rollover'
 import { setUpForUser } from './oppcoach'
 import { drillWeek } from './playbook'
 import { drillMovesWeek } from './moves'
+import { notePackSeason, packsWeek } from './movepacks'
 import { settleJokers } from './joker'
 import { settleKnocks } from './knock'
 import { expireLoans, loanOutBoost, loanTargets } from './loans'
@@ -2510,6 +2511,9 @@ If you go, your assistant takes your national side for the duration. Nobody prep
     // the summer cap audit happens on the old season's wage bill, before the
     // rollover moves anybody on (F6)
     auditCaps(state)
+    // the season's style, for the move packs' style rules (movepacks.ts;
+    // nothing with the MOVE_PACKS flag off)
+    notePackSeason(state)
     yield
     rebuildSeason(state)
     // a window in the new season's first week has no week before it
@@ -2575,4 +2579,7 @@ If you go, your assistant takes your national side for the duration. Nobody prep
   }
   // the counter the save carries, after every mint this week made (1.6.4)
   state.pidNext = peekPid()
+  // any move pack the career has now earned (movepacks.ts): read off the
+  // career, no draw, and nothing at all with the MOVE_PACKS flag off
+  packsWeek(state)
 }

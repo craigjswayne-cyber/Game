@@ -1,13 +1,20 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Club, GameState } from '../game/model'
-import { MOVES, MOVE_BY_ID, isPenCall, isRedCall, isStrike, mixOf, type Move } from '../game/moves'
+import { MOVE_BY_ID, isPackMove, isPenCall, isRedCall, isStrike, mixOf, movesFor, type Move } from '../game/moves'
+import {
+  MOVE_PACKS, markPacksSeen, movePacksOn, packEarned, packsWeek, ruleProgress, ruleText, unseenPacks, type MovePack,
+} from '../game/movepacks'
+import { seasonLabel } from '../game/model'
 import { t } from '../game/i18n'
+import { useStore } from '../store'
 import { HelpTip, SectionTitle } from './components'
 import MovePreview from './MovePreview'
+import { acc } from './accent'
+import { FAMILIES, coachRead, familyOf, riskLines, whenLine, whoLine } from './moveNotes'
 
 /**
  * THE PLAYBOOK, on the Set Piece tab's Moves view (1.8.1 moves, 1.8.2
- * playbook, game/moves.ts and game/armsrace.ts).
+ * playbook, game/moves.ts and game/armsrace.ts; redrawn for 2.0).
  *
  * Five slots: the base shape for open phases, the primary and the secondary
  * strike off first-phase ball, the red-zone play for their 22, and (round 6,
@@ -17,21 +24,29 @@ import MovePreview from './MovePreview'
  * view.
  *
  * PREVIEW, THEN PICK THE SLOT (owner: "You should be able to select which of
- * the moves goes where, like the main menu save option"): the slots sit
- * compactly at the top; under them the moves; tap one and it plays on a loop
- * (MovePreview, the highlight clip's own runs) with one line on what it does.
- * "Add to playbook" opens the slots as a list in the save-slot picker's look,
- * each saying what it holds now; one the move cannot go in is there but
- * greyed, and a tap on any other puts the move there, replacing what was. A
- * move already in the playbook offers "Remove from playbook" instead. How
- * well the side knows a move is not shown at all: familiarity, and what a
- * half-learnt move costs on the day, are left to the matches to teach (owner).
+ * the moves goes where, like the main menu save option"): the slots sit at
+ * the top as the board's five rows; under them the moves, by family; tap one
+ * and it plays on a loop on the tactics board (MovePreview, the highlight
+ * clip's own runs), with what it is for, when it works, what it risks, who
+ * runs it and what the assistant makes of it this week (moveNotes.ts).
+ * "Add to playbook" opens the slots as a list in the save-slot picker's
+ * look, each saying what it holds now; one the move cannot go in is there
+ * but greyed, and a tap on any other puts the move there, replacing what
+ * was. A move already in the playbook offers "Remove from playbook" instead.
+ * How well the side knows a move is not shown at all: familiarity, and what
+ * a half-learnt move costs on the day, are left to the matches to teach
+ * (owner).
  *
- * EVERY SLOT TAKES A TAP (round 6, owner: "I can't tap Open-Play Call"). The
- * slot buttons were disabled while empty, and a new career's are all empty,
- * so the first one anybody tried did nothing at all. Now a filled slot
- * previews its move, and an empty one narrows the moves below to the ones
- * that fit it; the move picked from there goes straight in with one tap.
+ * EVERY SLOT TAKES A TAP (round 6, owner: "I can't tap Open-Play Call"). A
+ * filled slot previews its move, and an empty one narrows the moves below to
+ * the ones that fit it; the move picked from there goes straight in with one
+ * tap.
+ *
+ * MOVE PACKS (2.0, game/movepacks.ts; behind the MOVE_PACKS flag): under the
+ * moves, the packs. A locked one says what earns it in plain words, and
+ * nothing else: no price, no timer. An earned one's moves are in the list
+ * above with the rest, and the first time the Playbook opens after one is
+ * earned a quiet card at the top says so.
  */
 
 type Slot = 'shape' | 'main' | 'alt' | 'red' | 'pen'
@@ -46,16 +61,27 @@ const SLOTS: SlotDef[] = [
 ]
 const MIXES: [number, string][] = [[80, 'moves.mixLean'], [67, 'moves.mixTwo'], [50, 'moves.mixEven']]
 
-export default function MovesSection({ club, touch }: { game: GameState; club: Club; touch: () => void }) {
+const packOf = (id: string): MovePack | undefined => MOVE_PACKS.find(p => p.moves.includes(id))
+
+export default function MovesSection({ game, club, touch }: { game: GameState; club: Club; touch: () => void }) {
   const [pick, setPick] = useState<string | null>(null)
   const [choosing, setChoosing] = useState(false)
   /** the empty slot last tapped: the moves below are the ones that fit it */
   const [want, setWant] = useState<Slot | null>(null)
+  // the packs' own bookkeeping is saved, but it is not a change to the plan,
+  // so it goes through the store's touch and not the board's
+  const save = useStore(s => s.touch)
+  // a coach hired this morning earns his pack now, not at the end of the week
+  useEffect(() => { if (packsWeek(game).length) save() }, [game, save])
+  const fresh = unseenPacks(game)
+
   const wantS = want ? SLOTS.find(s => s[0] === want) ?? null : null
   const tac = club.tactic
+  const all = movesFor(game)
+  const known = new Set(all.map(m => m.id))
   const current = (key: SlotKey, fits: (m: Move) => boolean) => {
     const id = tac[key]
-    return id && MOVE_BY_ID[id] && fits(MOVE_BY_ID[id]) ? id : null
+    return id && MOVE_BY_ID[id] && known.has(id) && fits(MOVE_BY_ID[id]) ? id : null
   }
   const inBook = new Set(SLOTS.map(([, , k, f]) => current(k, f)).filter((x): x is string => !!x))
 
@@ -84,18 +110,33 @@ export default function MovesSection({ club, touch }: { game: GameState; club: C
     setPick(null)
     setChoosing(false)
   }
-  const shown = wantS ? MOVES.filter(wantS[3]) : MOVES
+  const shown = wantS ? all.filter(wantS[3]) : all
+  const read = m ? coachRead(game, club, m.id) : null
+  const mPack = m && isPackMove(m.id) ? packOf(m.id) : undefined
 
   return <>
+    {fresh.length > 0 && (
+      <div className="card pk-moment" style={acc('var(--gold)')} role="status" data-pack-moment={fresh.map(p => p.id).join(' ')}>
+        <div className="fact-label">{t('packs.momentTitle')}</div>
+        {fresh.map(p => (
+          <div key={p.id} className="pk-moment-line">
+            {t('packs.momentBody', { pack: t(p.name), moves: p.moves.map(id => t(MOVE_BY_ID[id]?.name ?? id)).join(', ') })}
+          </div>
+        ))}
+        <button className="btn ghost pk-ok" data-act="pack-seen" onClick={() => { markPacksSeen(game); save() }}>{t('packs.momentOk')}</button>
+      </div>
+    )}
+
     <SectionTitle sub={t('moves.headingSub')}>{t('moves.heading')}</SectionTitle>
     <div className="card mv-card" data-choosing={choosing ? '1' : undefined}>
+      {/* THE FIVE SLOTS, as the board's rows: what each holds, at a glance */}
       <div className="mv-calls">
         {SLOTS.map(s => {
           const [slot, heading, k, f] = s
           const c = current(k, f)
           const on = c ? c === pick : want === slot
           return (
-            <button key={slot} className={`preset-chip mv-callchip${on ? ' on' : ''}`}
+            <button key={slot} className={`preset-chip mv-callchip${on ? ' on' : ''}${c ? ' filled' : ''}`}
               data-call={slot} data-filled={c ?? ''} aria-pressed={on}
               onClick={() => tapSlot(s, c)}>
               <b>{t(heading)}</b>
@@ -113,11 +154,22 @@ export default function MovesSection({ club, touch }: { game: GameState; club: C
       </div>}
 
       {m ? <div className="mv-preview" data-pick={m.id}>
-        <MovePreview id={m.id} />
-        <div className="sp-txt">
+        <div className="mv-board"><MovePreview id={m.id} /></div>
+        <div className="mv-head">
           <b>{t(m.name)}</b>
-          <span className="d">{t(m.desc)}</span>
+          {inBook.has(m.id) && <span className="mv-intag">{t('plays.inBook')}</span>}
         </div>
+        {mPack && <span className="mv-from" data-from-pack={mPack.id}>{t('plays.fromPack', { pack: t(mPack.name) })}</span>}
+        <dl className="mv-facts">
+          <div><dt>{t('plays.labDoes')}</dt><dd>{t(m.desc)}</dd></div>
+          <div><dt>{t('plays.labWhen')}</dt><dd>{whenLine(m)}</dd></div>
+          <div><dt>{t('plays.labRisk')}</dt><dd>{[...riskLines(m), t('plays.riskDrill')].join(' ')}</dd></div>
+          <div><dt>{t('plays.labWho')}</dt><dd>{whoLine(m)}</dd></div>
+          {read && <div className="mv-coach" data-coach={read.tone}>
+            <dt>{t('plays.labCoach')}</dt>
+            <dd>{read.fit}{read.vs ? ` ${read.vs}` : ''} <b>{read.verdict}</b></dd>
+          </div>}
+        </dl>
         {inBook.has(m.id)
           ? <button className="btn ghost block" data-act="remove" onClick={remove}>{t('moves.remove')}</button>
           : wantS && wantS[3](m) && !choosing
@@ -150,14 +202,64 @@ export default function MovesSection({ club, touch }: { game: GameState; club: C
         <span className="meta">{t('moves.pickFor', { slot: t(wantS[1]) })}</span>
         <button className="preset-chip" data-act="all" onClick={() => setWant(null)}>{t('moves.showAll')}</button>
       </div>}
-      <div className="preset-row mv-chips">
-        {shown.map(o => (
-          <button key={o.id} className={`preset-chip${pick === o.id ? ' on' : ''}${inBook.has(o.id) ? ' mv-in' : ''}`}
-            aria-pressed={pick === o.id} data-move={o.id} onClick={() => choose(o.id)}>
-            {t(o.name)}
-          </button>
-        ))}
+      {/* THE MOVES, BY FAMILY: the shapes, the strikes, the plays for their
+          line and the quick taps, each a row with what it beats */}
+      <div className="mv-chips mv-families">
+      {FAMILIES.map(([fam, label]) => {
+        const rows = shown.filter(o => familyOf(o) === fam)
+        if (!rows.length) return null
+        return (
+          <div key={fam} className="mv-family" data-family={fam}>
+            <div className="fact-label mv-famlabel">{t(label)}</div>
+            <div className="mv-list">
+              {rows.map(o => (
+                <button key={o.id} className={`mv-row${pick === o.id ? ' on' : ''}${inBook.has(o.id) ? ' mv-in' : ''}`}
+                  aria-pressed={pick === o.id} data-move={o.id} onClick={() => choose(o.id)}>
+                  <b>{t(o.name)}</b>
+                  <span>{whenLine(o)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )
+      })}
       </div>
+    </div>
+
+    {movePacksOn() && <PacksList game={game} />}
+  </>
+}
+
+/** The packs: earned ones say when, locked ones what earns them. */
+function PacksList({ game }: { game: GameState }) {
+  return <>
+    <SectionTitle sub={t('packs.headingSub')}>{t('packs.heading')}</SectionTitle>
+    <div className="pk-list" data-packs>
+      {MOVE_PACKS.map(p => {
+        const got = packEarned(game, p.id)
+        const when = game.movePacks?.packs[p.id]?.got
+        const prog = got ? null : ruleProgress(game, p.rule)
+        return (
+          <div key={p.id} className={`card pk-card${got ? ' earned' : ' locked'}`} data-pack={p.id} data-earned={got ? '1' : '0'}>
+            <div className="pk-top">
+              <b>{t(p.name)}</b>
+              <span className="pk-state">{t(got ? 'packs.earned' : 'packs.locked')}</span>
+            </div>
+            <div className="meta">{t(p.desc)}</div>
+            <div className="pk-moves">
+              <span className="fact-label">{t('packs.labMoves')}</span>
+              <span>{p.moves.map(id => t(MOVE_BY_ID[id]?.name ?? id)).join(' · ')}</span>
+            </div>
+            {got
+              ? <div className="meta pk-rule">{t('packs.earnedIn', { season: seasonLabel(when?.season ?? game.season) })}</div>
+              : <div className="pk-rule">
+                <span className="fact-label">{t('packs.labToEarn')}</span>
+                <span>{t('packs.sentence', { text: ruleText(p.rule) })}</span>
+                {prog && <span className="meta">{prog}</span>}
+              </div>}
+          </div>
+        )
+      })}
     </div>
   </>
 }

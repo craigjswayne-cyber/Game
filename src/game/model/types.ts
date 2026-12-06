@@ -2093,6 +2093,10 @@ export interface GameState {
    *  a national coach first opens his coaching team: the engine reads a
    *  missing one as the union's usual standard. */
   natStaff?: import('../natstaff').NatStaff
+  /** MOVE PACKS (2.0, movepacks.ts): the packs of new moves this career has
+   *  been shown and earned, and its seasons' styles for the style rules.
+   *  Absent until the MOVE_PACKS flag is on and a week is played. */
+  movePacks?: import('../movepacks').MovePacksState
   /** A nation whose coach left mid-window: the federation tops its camp up
    *  to the floor for its Tests (QA, 1.9.14). Cleared when the window closes. */
   natOrphan?: string | null
