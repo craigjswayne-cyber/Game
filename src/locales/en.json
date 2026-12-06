@@ -307,6 +307,9 @@
   "memSetWorse": "Your {unit_k} has slipped over the last {m} matches: own ball lost, {a}% to {b}%"
  },
  "home": {
+  "ko": "Kick-off {time}",
+  "sceneLabel": "{stadium}, your ground as it is now",
+  "sceneDoors": "Your club",
   "daysTo": "{n} days",
   "standing": "of {n} · {pts} pts",
   "thisWeek": "This week",

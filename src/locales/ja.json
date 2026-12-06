@@ -308,6 +308,9 @@
   "memSetWorse": "直近{m}試合で{unit_k}が悪化：自軍ボールの喪失率{a}%から{b}%へ"
  },
  "home": {
+  "ko": "キックオフ {time}",
+  "sceneLabel": "{stadium}、今のあなたのグラウンド",
+  "sceneDoors": "あなたのクラブ",
   "daysTo": "あと{n}日",
   "standing": "/ {n}チーム · 勝点{pts}",
   "thisWeek": "今週",

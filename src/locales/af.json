@@ -307,6 +307,9 @@
   "memSetWorse": "Jou {unit_k} het die afgelope {m} wedstryde verswak: eie bal verloor, van {a}% tot {b}%"
  },
  "home": {
+  "ko": "Afskop {time}",
+  "sceneLabel": "{stadium}, jou veld soos dit nou is",
+  "sceneDoors": "Jou klub",
   "daysTo": "{n} dae",
   "standing": "van {n} · {pts} pte",
   "thisWeek": "Hierdie week",

@@ -516,6 +516,9 @@ export interface Ground {
   /** the pieces kept apart for the reveal (spec.reveal), each in its own group
    *  standing on y 0, so the screen can raise it; the pitch's reveal is the pitch itself */
   reveals: { id: SiteId; obj: THREE.Object3D }[]
+  /** THE WAYS IN (the Home scene's matchday crowd): every path the ground has people
+   *  walking along, from (x1, z1) to (x2, z2), `spread` metres wide, in ground metres */
+  approaches: { x1: number; z1: number; x2: number; z2: number; spread: number }[]
   /** the level the ground was built at */
   level: Level
 }
@@ -1489,7 +1492,14 @@ export function buildGround(spec: GroundSpec): Ground {
     for (let i = 0; i < dishes; i++) add(PR.dish(P, 1.4 + (i % 2) * 0.5), x + 6 + (i % 2) * 2.2, z - (dishes - 1) * 1.8 + i * 3.6, 0.6)
     gathering(spots, x, z + trucks * 2.5 + 1, 6, 1.5, Math.round(6 * walk), rnd)
   }
-  const { gathering, walkers, queue } = PR
+  const { gathering, queue } = PR
+  /** people on their way, and the way itself kept (Ground.approaches) so the Home scene can
+   *  walk a matchday crowd along the same paths; draws exactly what PR.walkers drew */
+  const approaches: Ground['approaches'] = []
+  const walkers = (sp: number[], x1: number, z1: number, x2: number, z2: number, n: number, spread: number, r: () => number) => {
+    approaches.push({ x1, z1, x2, z2, spread })
+    PR.walkers(sp, x1, z1, x2, z2, n, spread, r)
+  }
   const vanColours = ['#c9a24a', '#8c2f2f', '#2f6e8c', '#e8e4da', '#3e5c46']
   /** a fan zone: bars, burger vans, picnic benches and a crowd milling round them */
   const fanZone = (x: number, z: number, w: number, d: number, bars: number, vans: number) => {
@@ -1957,7 +1967,7 @@ export function buildGround(spec: GroundSpec): Ground {
     for (const b of scoreboards) b.tick(now)
   }
   const ground: Ground = {
-    root, flags, lamps, windows, tunnel, benches, plots, reveals, level: L,
+    root, flags, lamps, windows, tunnel, benches, plots, reveals, approaches, level: L,
     setSnow: (on: boolean) => { snow.visible = on },
     setLook: (look: string) => { leaves.visible = look === 'autumn'; frost.visible = look === 'frost'; wetLook = look === 'wet'; umbrellas.visible = wetLook || rainNow > 0.3 },
     setRain: (r: number) => { rainNow = r; umbrellas.visible = wetLook || rainNow > 0.3 },

@@ -313,6 +313,9 @@
     "memSetWorse": "Votre {unit_k} recule sur les {m} derniers matchs : ballons perdus sur votre introduction, de {a} % à {b} %"
   },
   "home": {
+    "ko": "Coup d’envoi {time}",
+    "sceneLabel": "{stadium}, votre stade en ce moment",
+    "sceneDoors": "Votre club",
     "daysTo": "{n} jours",
     "standing": "sur {n} · {pts} pts",
     "thisWeek": "Cette semaine",
