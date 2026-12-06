@@ -2280,6 +2280,9 @@
   "sacked": "{name} ha dejado el club. {cost} por rescindir su contrato."
  },
  "training": {
+  "n9LastLoad": "Carga anterior",
+  "n9Hurt": "Lesionados",
+  "n9Gains": "Mejoras",
   "desc9Hide": "Ocultar los detalles",
   "desc9Show": "Qué hace cada opción",
   "stageEarly": "Primeros días",

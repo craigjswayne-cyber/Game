@@ -7,7 +7,8 @@ import { FOCUS_MAX_AGE, focusBlock, focusIds, focusSlots, planBlock, planIds, se
 import { activeRetrains, retrainOf } from '../../game/retrain'
 import { monthKey } from '../../game/devproject'
 import { scoutPa } from '../../game/scout'
-import { SectionTitle } from '../components'
+import { DiscRow, Section } from '../kit/index'
+import { surname } from '../../game/surname'
 import { IcoSearch } from '../icons'
 import { t } from '../../game/i18n'
 
@@ -86,18 +87,14 @@ export default function DevelopmentPanel() {
           {t('training.personalPlans')} <b>{planOn.length + retraining}/{planCap(game)}</b>
         </button>
       </div>
-      <SectionTitle sub={free > 0 ? t('training.placesFree', { n: free, cap }) : t('training.placesNone', { cap })}>
-        {t(view === 'focus' ? 'training.devFocus' : 'training.personalPlans')}
-      </SectionTitle>
-      {/* the rule is one tap away (2.0 stage 9): the list is what you came for */}
-      <details className="card d9 dev9-rule">
-        <summary className="more9">{t('training.whoQualifies')}</summary>
-        <div className="meta" style={{ fontSize: '0.8125rem', paddingBottom: 4 }}>
-          {view === 'focus'
-            ? t('training.focusRule', { age: FOCUS_MAX_AGE, cap: focusSlots(game) })
-            : t('training.planRule', { cap })}
-        </div>
-      </details>
+      {/* the rule behind the heading's "?", the places as its reading, and
+          the men already chosen as their discs (2.0 menus) */}
+      <Section title={t(view === 'focus' ? 'training.devFocus' : 'training.personalPlans')} help={view === 'focus' ? 'training.dev' : 'training.plans'}
+        right={free > 0 ? t('training.placesFree', { n: free, cap }) : t('training.placesNone', { cap })} />
+      {chosen.length > 0 && (
+        <DiscRow className="dev9-chosen" size={32}
+          items={chosen.map(p => ({ id: p.id, name: p.name, colors: club.colors, num: p.pos, caption: surname(p.name) }))} />
+      )}
       <div className="filter-line" style={{ marginBottom: 6 }}>
         <label className="inline-input" style={{ display: 'flex', alignItems: 'center', gap: 6, flex: '2 1 0' }}>
           <span style={{ width: 15, height: 15, display: 'inline-flex', flexShrink: 0, color: 'var(--text-muted)' }}><IcoSearch /></span>

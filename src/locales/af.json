@@ -2244,6 +2244,9 @@
   "sacked_w": "{name} het die klub verlaat. {cost} om haar kontrak te beëindig."
  },
  "training": {
+  "n9LastLoad": "Vorige lading",
+  "n9Hurt": "Seer in oefening",
+  "n9Gains": "Wins verlede week",
   "desc9Hide": "Versteek die besonderhede",
   "desc9Show": "Wat elke keuse doen",
   "stageEarly": "Vroeë dae",

@@ -2294,6 +2294,9 @@
     "courseResitsLongOne_w": "{name} ne peut pas encore le repasser : elle a échoué récemment et la prochaine session est dans {n} semaine."
   },
   "training": {
+    "n9LastLoad": "Charge passée",
+    "n9Hurt": "Blessés",
+    "n9Gains": "Progrès",
     "desc9Hide": "Masquer le détail",
     "desc9Show": "Le détail de chaque option",
     "stageEarly": "Premiers pas",

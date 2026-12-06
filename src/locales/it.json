@@ -2286,6 +2286,9 @@
   "courseGoldLong_w": "{name} ha già il brevetto oro. Non è rimasto nulla da sostenere."
  },
  "training": {
+  "n9LastLoad": "Carico scorso",
+  "n9Hurt": "Infortunati",
+  "n9Gains": "Progressi",
   "desc9Hide": "Nascondi i dettagli",
   "desc9Show": "Cosa fa ogni opzione",
   "stageEarly": "Primi giorni",

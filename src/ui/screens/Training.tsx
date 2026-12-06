@@ -3,12 +3,13 @@ import { useStore } from '../../store'
 import { STAFF_INFO, fmtMoney, fmtWage, injuryDesc, type TrainLoad, type TrainingFocus, weeksBetween100 } from '../../game/model'
 import { activeRetrains, loadOf, oddsWord, retrainProgress, stopRetrain } from '../../game/retrain'
 import { noteUse } from '../../game/usage'
-import { BADGE_COL, EXAM_PASS_PCT, badgeLabel, appointBlock, appointStaff, backroomFund, courseBlock, courseFee, sackCost, sackStaff, sendToCourse, staffCandidates, staffInterest, type StaffRole } from '../../game/staff'
+import { badgeLabel, appointBlock, appointStaff, backroomFund, courseBlock, courseFee, sackCost, sackStaff, sendToCourse, staffCandidates, staffInterest, type StaffRole } from '../../game/staff'
 import DevelopmentPanel from './DevelopmentPanel'
 import { Flag } from '../flags'
 import { SectionTitle, TwoStep } from '../components'
 import '../styles/s9-common.css'
 import '../styles/s9-training.css'
+import { Figure, FigureRow, Pips, Section, Sheet } from '../kit/index'
 import { t } from '../../game/i18n'
 import { Glyph } from '../glyphs'
 import { acc } from '../accent'
@@ -103,7 +104,16 @@ export default function Training() {
           splits the session, and the split is two rows of chips, because two
           more lists of seven would have doubled a page the scroll audit
           already watches. */}
-      <SectionTitle sub={t('training.weeklyFocusSub')} right={
+      {/* LAST WEEK IN FIGURES (2.0 menus): what the session gave and what it
+          cost, where the line under the load used to say it */}
+      {game.trainLog && (
+        <Sheet className="tr9-sheet"><FigureRow>
+          <Figure value={game.trainLog.pts} label={t('training.n9Gains')} still size="lg" />
+          <Figure value={game.trainLog.inj} label={t('training.n9Hurt')} tone={game.trainLog.inj ? 'danger' : undefined} still size="lg" />
+          <Figure value={t(LOADS.find(l => l.id === game.trainLog!.load)!.name)} label={t('training.n9LastLoad')} />
+        </FigureRow></Sheet>
+      )}
+      <Section title={t('training.weeklyFocus')} help="training.focus" right={
         <button className="btn ghost tiny" data-unit-toggle aria-pressed={!!game.unitFocus}
           onClick={() => {
             noteUse('training')
@@ -114,7 +124,7 @@ export default function Training() {
             else game.unitFocus = { fwd: game.training, bck: game.training }
             touch()
           }}>{t(game.unitFocus ? 'training.unitOff' : 'training.unitOn')}</button>
-      }>{t('training.weeklyFocus')}</SectionTitle>
+      } />
       {game.unitFocus && (
         <div data-unit-sessions>
           {(['fwd', 'bck'] as const).map(u => (
@@ -132,7 +142,6 @@ export default function Training() {
               <div className="meta muted" style={{ padding: '0 16px' }}>{t(FOCUSES.find(f => f.id === game.unitFocus![u])!.desc)}</div>
             </div>
           ))}
-          <div className="meta muted" data-unit-rule style={{ padding: '8px 16px 0' }}>{t('training.unitRule')}</div>
         </div>
       )}
       {!game.unitFocus && <div className="p9 pick9" role="radiogroup" aria-label={t('training.weeklyFocus')}>
@@ -146,7 +155,7 @@ export default function Training() {
         ))}
       </div>}
       {/* THE LOAD (1.9.10, retrain.ts): the trade the focus never had */}
-      <SectionTitle sub={t('training.loadSub')}>{t('training.loadTitle')}</SectionTitle>
+      <Section title={t('training.loadTitle')} help="training.load" />
       <div className="p9 pick9" role="radiogroup" aria-label={t('training.loadTitle')}>
         {LOADS.map(l => (
           <button key={l.id} role="radio" aria-checked={loadOf(game) === l.id} className={`row9 pick9-row${loadOf(game) === l.id ? ' sel' : ''}`}
@@ -158,11 +167,6 @@ export default function Training() {
         ))}
         <button className="more9" aria-expanded={allDesc} onClick={() => setAllDesc(!allDesc)}>{t(allDesc ? 'training.desc9Hide' : 'training.desc9Show')}</button>
       </div>
-      {game.trainLog && (
-        <div className="meta muted train-log" style={{ padding: '6px 14px 0' }}>
-          {t('training.lastWeek', { load_k: LOADS.find(l => l.id === game.trainLog!.load)!.name, pts: game.trainLog.pts, inj: game.trainLog.inj })}
-        </div>
-      )}
       <RetrainPanel />
       {/* every player who qualifies, not the ten or twelve the chips used to
           show (owner, 1.8.0); the rules live in game/development.ts */}
@@ -215,7 +219,7 @@ function StaffPanel() {
   const roles = Object.keys(STAFF_INFO) as StaffRole[]
   return (
     <>
-      <SectionTitle sub={t('training.backroomStaffSub', { pct: EXAM_PASS_PCT })}>{t('training.backroomStaff')}</SectionTitle>
+      <Section title={t('training.backroomStaff')} help="training.staff" />
       {/* THE BOARD'S FUND, IF THERE IS ONE (boardroom.ts). It is spent before
           the club's own balance, so without a line here a manager would see
           a coach he could not afford last week become affordable and have no
@@ -259,7 +263,7 @@ function StaffPanel() {
                   {p ? (
                     <>
                       <h3 className="staff-name">
-                        <Flag code={p.nat} /> <span className="nm">{p.name}</span> <b style={{ color: BADGE_COL[p.tier], fontSize: '0.75rem' }}>{badgeLabel(p.tier).toUpperCase()}</b>
+                        <Flag code={p.nat} /> <span className="nm">{p.name}</span> <Pips n={p.tier} of={3} tone={p.tier >= 3 ? 'gold' : undefined} label={badgeLabel(p.tier)} />
                       </h3>
                       {p.course && <div className="meta" style={{ fontSize: '0.6875rem', color: 'var(--gold)', fontWeight: 700 }}>
                         {t(weeksLeft === 1 ? 'training.onCourseOne' : 'training.onCourse', { badge: badgeLabel(p.course.toTier).toLowerCase(), n: weeksLeft })}
@@ -321,7 +325,7 @@ function StaffPanel() {
                   <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, borderTop: '1px solid var(--border)', paddingTop: 5, marginTop: 5 }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: '0.8125rem', fontWeight: 700 }}>
-                        <Flag code={c.nat} /> {c.name} <span style={{ color: BADGE_COL[c.tier], fontSize: '0.6875rem' }}>{badgeLabel(c.tier).toUpperCase()}</span>
+                        <Flag code={c.nat} /> {c.name} <Pips n={c.tier} of={3} tone={c.tier >= 3 ? 'gold' : undefined} label={badgeLabel(c.tier)} />
                       </div>
                       <div className="meta" style={{ fontSize: '0.6875rem' }}>
                         {t('training.candLine', { age: c.age, wage: fmtWage(c.wage), fee: fmtMoney(c.fee) })}

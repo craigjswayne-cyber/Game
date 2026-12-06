@@ -50,3 +50,14 @@
 .s9f .card .btn.dev-act { background: none; border: 0; color: var(--primary); min-height: 44px; }
 .s9f .card .btn.dev-act:disabled { color: var(--text-muted); }
 .staff9 .staff-acts > * { min-width: 52px; }
+
+/* 2.0 menus: last week as figures, the kit's headings, the chosen men as
+   discs over the development list */
+.tr9-sheet { margin-top: 8px; }
+.s9f .k-sec { margin-left: 14px; margin-right: 14px; }
+.dev9-chosen { margin: 2px 14px 8px; }
+.staff-name .k-pips, .staff9 .k-pips { width: 40px; flex: none; margin-left: 6px; }
+/* a kit heading standing alone on the page (not in a sheet) opens the
+   section under it, so it carries no rule above and a short gap below */
+.s9f > .k-sec:not(.k-notes) { border-top: 0; padding: 12px 0 0; }
+.s9f > .k-sec:not(.k-notes) > .k-h { margin-bottom: 2px; }

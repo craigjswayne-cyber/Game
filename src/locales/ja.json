@@ -2195,6 +2195,9 @@
   "sacked": "{name}がクラブを去った。契約解除に{cost}。"
  },
  "training": {
+  "n9LastLoad": "先週の強度",
+  "n9Hurt": "練習で負傷",
+  "n9Gains": "先週の伸び",
   "desc9Hide": "説明を隠す",
   "desc9Show": "各項目の説明",
   "stageEarly": "始まったばかり",
