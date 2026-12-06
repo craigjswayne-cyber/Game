@@ -26,6 +26,8 @@ import { pitchState } from './season'
 import { discKit, type Kit } from './kit'
 import { hashString } from '../game/rng'
 import { clubCode } from '../game/model/club'
+import type { OfficeSpec, OfficeStyle, OfficeTrophy } from './office'
+import type { LightLook } from './light'
 
 export interface GroundOpts {
   /** the fixture being played here (its week, its venue, its attendance) */
@@ -83,4 +85,52 @@ export function groundFor(state: GameState, clubId: string, opts: GroundOpts = {
 export function clubKit(state: GameState, clubId: string): Kit | null {
   const c = state.clubs[clubId]
   return c ? discKit(c.colors) : null
+}
+
+// ---------------------------------------------------------------------------
+// THE OFFICE FROM THE GAME (office.ts). Read only, like groundFor: the club,
+// its ground for the window, the XV, the last result, and what the career has
+// earned (trophies, a shirt per club managed, cuttings from the ledger, Test
+// caps, the record gate). A career with none of them has a bare desk.
+
+
+const SEASON = (s: number) => `${2025 + s}-${String((26 + s) % 100).padStart(2, '0')}`
+
+export function officeFor(state: GameState, opts: { style?: OfficeStyle; look?: LightLook; fresh?: boolean } = {}): OfficeSpec {
+  const id = state.userClubId
+  const club = state.clubs[id]
+  const name = (cid: string) => state.clubs[cid]?.short ?? cid
+  // the XV as picked, by name
+  const sheet = (club.tactic?.lineup ?? []).slice(0, 15).map(pid => (pid != null ? state.players[pid]?.name ?? '' : ''))
+  // the last match the club played
+  const last = [...state.fixtures].filter(f => f.played && (f.homeId === id || f.awayId === id))
+    .sort((a, b) => b.week - a.week)[0]
+  const won = last ? (last.homeId === id ? last.homeScore > last.awayScore : last.awayScore > last.homeScore) : false
+  const trophies: OfficeTrophy[] = (state.mgr?.trophies ?? []).map(t => {
+    const comp = state.comps[t.compId]
+    const kind: OfficeTrophy['kind'] = /eur|champ|chal/i.test(t.compId) ? 'europe' : comp?.type === 'league' ? 'league' : 'cup'
+    return { kind, name: comp?.name ?? t.compId, season: SEASON(t.season) }
+  })
+  // a shirt for every club the manager has run: the trophies' and the finishes' clubs, and this one
+  const clubs = [...new Set([id, ...(state.mgr?.finishes ?? []).map(f => f.clubId), ...(state.mgr?.trophies ?? []).map(t => t.clubId)].filter((c): c is string => !!c && !!state.clubs[c]))]
+  const fresh = opts.fresh ?? (!last && !trophies.length && !(state.ledger ?? []).length)
+  return {
+    style: opts.style ?? 'timber',
+    look: opts.look ?? 'sun',
+    club: { name: club.name, short: club.short, code: clubCode(club.short), colors: club.colors },
+    ground: groundFor(state, id),
+    fresh,
+    teamSheet: sheet.some(Boolean) ? sheet : undefined,
+    lastResult: last ? {
+      home: name(last.homeId), away: name(last.awayId), hs: last.homeScore, as: last.awayScore,
+      headline: won ? 'Held on at the death' : 'Beaten, but not by much',
+      date: `Week ${last.week}`,
+    } : undefined,
+    trophies,
+    shirts: clubs.map(c => ({ club: state.clubs[c].short, colors: state.clubs[c].colors })),
+    cuttings: (state.ledger ?? []).slice(-3).reverse().map(e => ({ headline: String(e.v.opp ?? e.v.ground ?? e.k.replace(/^news\.ledger/, '')), date: `${SEASON(e.season)} · week ${e.week}` })),
+    caps: (state.natHistory ?? []).map(n => ({ nation: n.nat, colour: '#1d2a5a' })),
+    recordGate: state.gateRecord ? { att: state.gateRecord.att, opp: name(state.gateRecord.oppId), date: SEASON(state.gateRecord.season) } : undefined,
+    jacket: true,
+  }
 }

@@ -96,6 +96,13 @@ const PRESETS: Record<LightLook, Preset> = {
   },
 }
 
+/** THE LOOK'S OWN COLOURS, for a scene lit by the same day without a ground in it
+ *  (office.ts: the office takes its window light and sky from the look outside) */
+export function lookColours(look: LightLook): { sky: string; ground: string; skyI: number; sun: string; sunI: number; bg: [string, string]; night: boolean } {
+  const p = PRESETS[look]
+  return { sky: p.sky, ground: p.ground, skyI: p.skyI, sun: p.sun, sunI: p.sunI, bg: p.bg, night: look === 'flood' }
+}
+
 export function backdropCss(look: LightLook): string {
   const [a, b] = PRESETS[look].bg
   return `linear-gradient(180deg, ${a}, ${b})`
