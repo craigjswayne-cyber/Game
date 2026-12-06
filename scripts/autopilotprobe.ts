@@ -218,7 +218,7 @@ ok(posn('optimise') < posn('sleepwalk'),
 // ... at a minnow, survival buys years of goodwill" only means something if
 // the identical sleepwalk performance produces a genuinely different fate.
 //
-// GIANT = Bath (rep 88, boardObjective "win the title") - the highest-rep
+// GIANT = Bath (rep 88, asked to win the league: chairman.ts boardTarget) - the highest-rep
 // club in the Premiership, so the effect lands exactly where the review's own
 // example lives. MINNOW = Esher (rep 38, "stay clear of the bottom two") -
 // the National League One club the loan-realism wave already used as its
@@ -376,8 +376,9 @@ ok(minnowSleep.filter(r => r.sacked).length === 0,
 // 25, NOT 35 (1.8.1). The minnow's survival aim was written as twelfth,
 // which in Esher's twelve-club league IS the bottom: the aim could not be
 // missed, so the board's three table reviews pulled a bottom-placed Esher
-// toward 70 as if it were on target. boardObjective now reads the league's
-// size (clear of the bottom two is tenth of twelve), and a sleepwalking
+// toward 70 as if it were on target. The aim then read the league's size
+// (clear of the bottom two, tenth of twelve; since the 2.0 ladder the
+// survival rung is one off the foot, eleventh of twelve), and a sleepwalking
 // Esher that finishes in the bottom two is, correctly, below its aim. On
 // the 36 seeds, undoing only that line: worst 37 against 31, mean 53.2
 // against 49.3 (+3.9 +-0.5 paired). 1.8.0 bottomed at 36 with the aim that
