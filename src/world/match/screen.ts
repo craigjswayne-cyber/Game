@@ -56,11 +56,18 @@ import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natKit } from '../../data/natco
 import type { LiveCtx } from '../../game/matchEngine'
 import type { Runner } from './runner'
 import { createTouchline, type Touchline, type TouchActions } from './touchline'
+import { isHighlight } from '../../game/highlights'
+import { refFor } from '../../game/match/referee'
+import { surname } from '../../game/surname'
+import { XV_SLOTS } from '../../game/model'
+
+const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
 // the same five icons as the 1.9.20 match screen, drawn once as markup
 const ico = (c: () => unknown, props?: object) => markup(c, props)
 const ICONS = { play: ico(IcoPlay), pause: ico(IcoPause), skip: ico(IcoFastForward), squad: ico(IcoPeople),
-  chart: ico(Glyph as never, { name: 'chart' }), settings: ico(Glyph as never, { name: 'settings' }) }
+  chart: ico(Glyph as never, { name: 'chart' }), settings: ico(Glyph as never, { name: 'settings' }),
+  warning: ico(Glyph as never, { name: 'warning' }) }
 
 export interface MatchScreenOpts {
   /** where the screen is built (its .match goes in here) */
@@ -103,6 +110,15 @@ export interface MatchScreenOpts {
   from?: number
   /** window.__match3d for the game's probes: what the match waits on, and a jump to it */
   probe?: boolean
+  /** MATCH SETTINGS (1.9.20 parity), read as the story is told: which moments bring
+   *  the pitch up ('key' tries and the almosts, 'extended' kicks and breaks too; the
+   *  test page shows every one), and whether the story stops on every line or only
+   *  on the moments that matter (store matchMode, highlights.ts isHighlight) */
+  level?: () => 'key' | 'extended'
+  keyMoments?: () => boolean
+  /** what the dressing room heard before kick-off (store liveMatch.preTalkMsg), shown
+   *  with the room's reactions for the opening minutes */
+  preTalkMsg?: string | null
 }
 
 export interface MatchScreen {
@@ -205,11 +221,13 @@ const ftLine = () => { const i = events.findIndex(e => e.type === 'FT'); return 
  *  last (a moment reads the two lines after it), or all of them once the match
  *  is waiting on the manager or over */
 let builtTo = 0
+/** the highlight level in Match settings (the test page shows every moment) */
+const levelNow = () => o.level?.() ?? 'extended'
 function buildClips() {
   const end = Math.min(ftLine(), runner.stop() ? events.length : events.length - 2)
   for (; builtTo < end; builtTo++) {
   const i = builtTo
-  const kind = momentAt(events, i, mfx.homeId, 'extended')
+  const kind = momentAt(events, i, mfx.homeId, levelNow())
   if (!kind) continue
   const spec = buildClip(events, i, kind, mfx.homeId, shirtOf,
     { home: [kits.home.fill, kits.home.ring], away: [kits.away.fill, kits.away.ring] }, labels,
@@ -351,14 +369,15 @@ root.innerHTML = `
       <div class="sb-score">0 – 0</div>
       <div class="sb-team away"><span></span><i class="sb-dot"></i></div>
     </div>
-    <div class="sb-clock"><b>0'</b><span class="sb-close"></span></div>
-    <div class="sb-poss"><span class="h"></span><i><b></b></i><span class="a"></span></div>
-    <div class="sb-label">${tr('matchday.stPossession')}</div>
+    <div class="sb-mid" data-sb-cards><div class="sb-cards h"></div><div class="sb-clock"><b>0'</b><span class="sb-close"></span></div><div class="sb-cards a"></div></div>
+    <div class="sb-poss"><span class="sb-pen hp" title="${tr('matchday.pensTitle')}"><i aria-hidden="true">${ICONS.warning}</i><b>0</b></span><span class="h"></span><span class="sb-bar" title="${tr('matchday.ballTitle')}"><i><b></b></i><u class="sb-needle" aria-hidden="true"></u></span><span class="a"></span><span class="sb-pen ap" title="${tr('matchday.pensTitle')}"><b>0</b><i aria-hidden="true">${ICONS.warning}</i></span></div>
+    <div class="sb-label">${tr('world.pensPoss')}</div>
   </div>
   <div class="spacer"></div>
   <div class="side">
   <div class="story glass" aria-live="polite">
     <div class="st-head"><span class="h"></span><b>${tr('world.matchStats')}</b><span class="a"></span></div>
+    <div class="st-react" data-talk-reactions hidden></div>
     <div class="st-rows"></div>
     <div class="st-sub">${tr('world.commentary')}</div>
     <div class="st-feed"></div>
@@ -415,14 +434,57 @@ for (const [dot, club] of [[hDot, homeClub], [aDot, awayClub]] as const) {
 const showPossession = (upTo: number) => {
   const [hp, ap] = possessionTo(upTo)
   $('.sb-poss .h').textContent = `${hp}%`; $('.sb-poss .a').textContent = `${ap}%`
-  $('.sb-poss b').style.width = `${hp}%`
+  $('.sb-bar b').style.width = `${hp}%`
+  showDiscipline(upTo)
 }
-$('.sb-poss b').style.background = TC ? TC.home.fill : SC.home
-$('.sb-poss i').style.background = TC ? TC.away.fill : SC.away
+/** THE REFEREE'S PATIENCE AND THE MOMENTUM (1.9.20 parity, the classic screen's last10
+ *  row): the penalties each side has conceded in a row either side of the bar, quiet
+ *  until gold one short of the referee's limit and red at it, and the momentum needle
+ *  over the bar. Both as they stood when the story reached line i (runner.ts Snap). */
+const binAt = refFor(mfx.id).patience
+function showDiscipline(upTo: number) {
+  const s = tickTo(upTo)
+  for (const [el, n] of [[$('.sb-pen.hp'), s.ch ?? 0], [$('.sb-pen.ap'), s.ca ?? 0]] as const) {
+    el.querySelector('b')!.textContent = String(n)
+    el.classList.toggle('warn', n === binAt - 1)
+    el.classList.toggle('limit', n >= binAt)
+  }
+  $('.sb-needle').style.left = `${(50 + (s.mo ?? 0) * 44).toFixed(1)}%`
+}
+/** CARDS ON THE SCOREBOARD (1.9.20 parity, 1.9.17's sb-cards): who is in the bin and
+ *  the minutes he has left, and who has been sent off, under his side's name. Read off
+ *  the lines the story has told, so it never runs ahead of the commentary. */
+function showCards(upTo: number) {
+  const min = events[upTo]?.min ?? 0
+  const over = upTo >= ftLine()
+  const cards = (teamId: string) => {
+    const out: { id: number; who: string; red: boolean; left: number }[] = []
+    for (let k = 0; k <= upTo && k < events.length; k++) {
+      const e = events[k]
+      if (e.teamId !== teamId || e.playerId == null || (e.type !== 'YC' && e.type !== 'RC')) continue
+      const who = surname(g.players[e.playerId]?.name ?? e.playerName ?? '')
+      const i = out.findIndex(c => c.id === e.playerId)
+      if (i >= 0) out.splice(i, 1)
+      if (e.type === 'RC') out.push({ id: e.playerId, who, red: true, left: 0 })
+      else if (!over && e.min + 10 > min) out.push({ id: e.playerId, who, red: false, left: e.min + 10 - min })
+    }
+    return out.map(c => `<span class="sb-card ${c.red ? 'rc' : 'yc'}" title="${tr(c.red ? 'matchday.sentOff' : 'matchday.inTheBin')}"><i role="img" aria-label="${tr(c.red ? 'matchday.sentOff' : 'matchday.inTheBin')}"></i>${c.who}${c.red ? '' : ` <b>${c.left}'</b>`}</span>`).join('')
+  }
+  const h = cards(mfx.homeId), a = cards(mfx.awayId)
+  // in the clock's row, either side of it, so a card never makes the scorebug taller
+  // (the camera's band is measured from it)
+  const box = $('.sb-mid')
+  if (box.dataset.k === h + '|' + a) return
+  box.dataset.k = h + '|' + a
+  $('.sb-cards.h').innerHTML = h
+  $('.sb-cards.a').innerHTML = a
+}
+$('.sb-bar b').style.background = TC ? TC.home.fill : SC.home
+$('.sb-bar i').style.background = TC ? TC.away.fill : SC.away
 // a nation's shirt too dark for the glass is ringed in its second colour, as its dot is
 if (TC) {
-  if (TC.home.edge !== TC.home.fill) $('.sb-poss b').style.boxShadow = `inset 0 0 0 1px ${TC.home.edge}`
-  if (TC.away.edge !== TC.away.fill) $('.sb-poss i').style.boxShadow = `inset 0 0 0 1px ${TC.away.edge}`
+  if (TC.home.edge !== TC.home.fill) $('.sb-bar b').style.boxShadow = `inset 0 0 0 1px ${TC.home.edge}`
+  if (TC.away.edge !== TC.away.fill) $('.sb-bar i').style.boxShadow = `inset 0 0 0 1px ${TC.away.edge}`
 }
 // THE GROUND FROM THE GAME (fromgame.ts), the same function the Infrastructure screen uses;
 // ?cap= tries another size, ?fac=0..5 sets every facility, ?build=gym puts the builders on one
@@ -739,18 +801,24 @@ function buildUpRow(j: number): { k: number; html: string } {
 }
 let walk: Walkout | undefined = undefined   // set once the clips are ready below; the walk-out, full time and the bench (walkout.ts)
 const feed = $('.feed')
-function showLines(upTo: number) {
-  if (upTo <= shownTo) return
-  shownTo = upTo
+/** the story has got as far as line i: the bench, the touchline's stops and the host hear of it */
+function passTo(upTo: number) {
   walk?.passed(upTo)
   touch?.passed(upTo)
   o.onPassed?.(upTo)
+}
+function showLines(upTo: number) {
+  if (upTo <= shownTo) return
+  shownTo = upTo
+  passTo(upTo)
   feedTo(feed, momentRows(upTo))
   const [h, a] = scoreTo(upTo)
   $('.sb-score').textContent = `${h} – ${a}`
   fitNames()
   $('.sb-clock b').textContent = `${events[upTo]?.min ?? 0}'`
   showClose(upTo)
+  showCards(upTo)
+  showDiscipline(upTo)
   // the ground's screens say exactly what the scorebug says
   view.setScore(hName.textContent ?? '', aName.textContent ?? '', h, a, events[upTo]?.min ?? 0)
   // a hiding: the losing side's supporters drift home from the hour (crowd.ts)
@@ -830,11 +898,27 @@ let lastNow = performance.now()
   }
 }
 const STEP = 0.7                       // seconds a line of commentary stays on its own
+const keyNow = () => !!o.keyMoments?.()
+/** how many times key moments has passed over quiet lines (for the probes) */
+let keySkips = 0
+/** line i opens the second half (the half-time hold comes before it) */
+const halfAhead = (i: number) => !restarted && i > 0 && i < events.length && secondHalfAt(events[i].min) && !secondHalfAt(events[i - 1].min)
+/** the next line from i worth stopping on before `end` (highlights.ts, as 1.9.20's ticker
+ *  reads it), never past the half-time whistle; `end` when there is none */
+function nextKey(i: number, end: number): number {
+  for (let k = i; k < end; k++) {
+    if (halfAhead(k)) return k
+    if (isHighlight(events, k, mfx.homeId)) return k
+  }
+  return end
+}
 const tag = $('.tag')
 let tagTimer = 0
 const KIND_WORD: Record<string, string> = { TRY: 'world.mAttack', CON: 'world.kickCon', PEN: 'world.mPenKick', DG: 'world.kickDrop' }
 function enterClip(i: number) {
   mode = 'clip'; ci = i; t = 0; hold = 0
+  // the match has moved on: the room's reactions have had their moment
+  preSeen = true
   // A MOMENT STARTS CLEAN (owner, 5 Dec: "it cuts to a moment on pitch and the
   // commentary from a previous moment is still on screen"): the old lines go as
   // the pitch comes up, and this moment's own lines arrive when it happens
@@ -868,7 +952,28 @@ const statRows: StatRow[] = [
   [tr('world.stDrops'), byType(e => e.type === 'DG')],
   [tr('matchday.stTackles'), (_s, upTo) => tacklesTo(upTo)],
 ]
+/** HOW THE ROOM TOOK THE PRE-MATCH TALK (1.9.20 parity, TalkReactions.tsx): in the
+ *  stats' place for the opening twenty minutes, until he waves it away or the first
+ *  moment comes up on the pitch */
+let preSeen = false
+const preReads = ctx.preReads ?? []
+function showReactions(upTo: number) {
+  const on = !preSeen && preReads.length > 0 && (events[upTo]?.min ?? 0) < 20 && upTo < ftLine()
+  const box = $('.st-react')
+  $('.st-rows').hidden = on
+  if (!on) { if (!box.hidden) { box.hidden = true; box.innerHTML = '' } return }
+  if (!box.hidden) return
+  const mine = ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away
+  const shirt = (pid: number) => { const i = mine.lineup.indexOf(pid); return i < 0 ? '' : i < 15 ? String(XV_SLOTS[i].shirt) : String(i + 1) }
+  const up = preReads.filter(r => r.dir > 0).length, down = preReads.filter(r => r.dir < 0).length
+  box.innerHTML = `<div class="sr-head"><div><b>${esc(tr('tt.reactions'))}</b><span>${esc(tr('tt.summary', { up, flat: preReads.length - up - down, down }))}</span></div>`
+    + `<button type="button" data-act="pre-seen">${esc(tr('tt.gotIt'))}</button></div>`
+    + (o.preTalkMsg ? `<p class="sr-msg">${esc(o.preTalkMsg)}</p>` : '')
+    + `<ul>${preReads.map(r => { const p = g.players[r.pid]; return p ? `<li${mine.lineup.indexOf(r.pid) >= 15 ? ' class="bench"' : ''}><span>${shirt(r.pid)}</span><span>${esc(p.name)}</span><i class="${r.dir > 0 ? 'up' : r.dir < 0 ? 'down' : 'flat'}">${esc(tr(r.k))}</i></li>` : '' }).join('')}</ul>`
+  box.hidden = false
+}
 function story(upTo: number) {
+  showReactions(upTo)
   const seen = events.slice(0, upTo + 1)
   $('.st-rows').innerHTML = statRows.map(([label, count]) => {
     const [h, a] = count(seen, upTo)
@@ -1021,8 +1126,22 @@ function tick(now: number) {
         if (!restarted && next > 0 && next < events.length && secondHalfAt(events[next].min) && !secondHalfAt(events[next - 1].min)) {
           restarted = true
           halfTime()
-        } else if (storyAt < target) story(storyAt++)
-        else if (ci < clips.length) enterClip(ci)
+        } else if (storyAt < target) {
+          // KEY MOMENTS (Match settings, 1.9.20's Highlights ticker): straight on to the
+          // next line worth stopping on, or to the moment itself. The lines between are
+          // still passed, so an injury among them stops the match as it would have
+          const k = keyNow() ? nextKey(storyAt, target) : storyAt
+          if (k > storyAt) {
+            keySkips++
+            // the stats, the score and the scoreboard as they stand at the last line passed over
+            story(k - 1)
+            storyAt = k
+            // a sheet opened for a line passed over (an injury): the story waits on it
+            if (touch?.busy()) { acc = 0 }
+            else if (k < target && !halfAhead(k)) story(storyAt++)
+            else acc = STEP
+          } else story(storyAt++)
+        } else if (ci < clips.length) enterClip(ci)
         // the first half is told and the engine waits at half time: the hold, and the panel over it
         else if (!restarted && runner.stop() === 'HT') { restarted = true; halfTime() }
         // everything played has been told: the match waits on the manager (touchline.ts)
@@ -1159,6 +1278,10 @@ touch = createTouchline({ g, runner, actions: o.actions, match: $('.match'), pau
 // the match menu: the game's own (line-ups, the room, who did what)
 if (o.onMenu) { const f = o.onMenu; $('[data-act=menu]').addEventListener('click', () => f()) }
 $('[data-act=squad]').addEventListener('click', () => touch?.openSquad())
+$('.st-react').addEventListener('click', ev => {
+  if (!(ev.target as HTMLElement).closest('[data-act=pre-seen]')) return
+  preSeen = true; showReactions(storyAt)
+})
 story(storyAt); enterStory()
 // A TEST gets the anthems and any challenge: a fixture between two nations, or ?intl=NZL-ENG to preview one
 const intl = previewIntl(q.get('intl'), view, [hName, aName], [hDot, aDot])
@@ -1336,6 +1459,9 @@ if (o.probe) {
     half: () => htHold > 0,
     toStop: () => { walk?.cancel(); while (!runner.stop()) playOn(events.length + 20); clearHalfTime(); mode = 'story'; storyAt = events.length; ci = clips.length; restarted = restarted || secondHalfAt(events[storyAt - 1]?.min ?? 0); story(storyAt - 1); $('.match').classList.add('story-on') },
     clips: () => clips.length,
+    keySkips: () => keySkips,
+    /** the kinds of moment drawn so far (the highlight level decides them) */
+    kinds: () => clips.map(c => c.spec.kind),
   }
   undo.push(() => { delete w.__match3d })
 }

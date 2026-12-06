@@ -16,6 +16,8 @@ import { rowNavTr } from '../../rowNav'
 import { SPEECHES, type SpeechId, ViewPicker } from './prematch'
 import { Veil } from '../../Veil'
 import { acc } from '../../accent'
+import { readMatchPrefs } from '../../matchPrefs'
+import { canDraw } from '../../../world/device'
 import { AnalystReport, NatCaptain, NatPlanDials, WalkOut } from './TestDay'
 import { NatBand } from '../../NatOccasion'
 
@@ -259,6 +261,9 @@ export function NationPreview({ fxId }: { fxId: number }) {
               onClick={() => {
                 setConfirm(false)
                 if (view === 'instant') instantResult(speech ?? undefined, true)
+                // THE GROUND HAS ITS OWN WALK-OUT AND ANTHEMS (2.0): a Test watched on it goes
+                // straight there; the 1.9.20 walk-out sheet is for the classic screen only
+                else if (readMatchPrefs().screen === '3d' && canDraw()) kickOff(speech ?? undefined, view)
                 else setWalk(true)
               }}>
               {t(view === 'instant' ? 'matchday.letHimTakeIt' : 'matchday.takeField')}

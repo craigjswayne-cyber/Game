@@ -25,7 +25,7 @@ import touchlineCss from './touchline.css?inline'
 import type { GameState, Fixture } from '../../game/model'
 import type { LiveCtx } from '../../game/matchEngine'
 import type { HtTone } from '../../game/teamtalk'
-import type { Runner, Snap, Stop } from './runner'
+import { snapOf, type Runner, type Snap, type Stop } from './runner'
 import type { TouchActions } from './touchline'
 import { mountMatchScreen, type MatchScreen } from './screen'
 import { feel } from '../../ui/audio'
@@ -64,8 +64,6 @@ export function shadowCss(css: string): string {
     .replace(/html\.wide /g, ':host(.wide) ')
 }
 
-const tklOf = (sd: { tackles?: Map<number, number> }) => [...(sd.tackles?.values() ?? [])].reduce((x, y) => x + y, 0)
-
 /** the engine through the store: the same stops as runner.ts createRunner */
 export function storeRunner(api: MatchStore): Runner {
   const st = () => api.getState()
@@ -73,8 +71,8 @@ export function storeRunner(api: MatchStore): Runner {
   const tkl: Snap[] = [{ ev: 0, h: 0, a: 0, ph: 0, pa: 0 }]
   // a match already under way (switched to from the classic screen): the counts as
   // they stand, so the stats and the possession carry on rather than start at nothing
-  if (ctx.tick > 0) tkl.push({ ev: Math.max(0, ctx.events.length - 1), h: tklOf(ctx.home), a: tklOf(ctx.away), ph: ctx.home.poss, pa: ctx.away.poss })
-  const snap = () => tkl.push({ ev: ctx.events.length, h: tklOf(ctx.home), a: tklOf(ctx.away), ph: ctx.home.poss, pa: ctx.away.poss })
+  if (ctx.tick > 0) tkl.push({ ...snapOf(ctx), ev: Math.max(0, ctx.events.length - 1) })
+  const snap = () => tkl.push(snapOf(ctx))
   let ver = 0
   const stop = (): Stop | null => {
     if (ctx.decision && ctx.seg < 3) return 'decision'
@@ -142,6 +140,10 @@ export interface GameMatchOpts {
   from?: number
   /** window.__match3d for the probes */
   probe?: boolean
+  /** Match settings: the highlight level and the key-moments ticker, read as the story is told */
+  level?: () => 'key' | 'extended'
+  keyMoments?: () => boolean
+  preTalkMsg?: string | null
 }
 
 export function mountGameMatch(o: GameMatchOpts): MatchScreen {
@@ -164,6 +166,8 @@ export function mountGameMatch(o: GameMatchOpts): MatchScreen {
     + '.puck.play { background: radial-gradient(circle at 50% 38%, var(--m3d-play-lit) 0%, var(--m3d-play-deep) 75%); }'
     + '.puck.play.stopped { background: radial-gradient(circle at 50% 38%, var(--m3d-stop-lit) 0%, var(--m3d-stop-deep) 75%); }'
     + '.lite .glass { background: color-mix(in srgb, var(--m3d-tone) 93%, transparent); } .lite .dock { background: var(--m3d-dock-solid); }'
+    // Large commentary off (Match settings): 1.9.20's smaller commentary type
+    + ':host(.small-text) .card, :host(.small-text) .line { font-size: .875rem; }'
     + '.no-ad { grid-template-rows: auto 1fr auto auto max(6px, env(safe-area-inset-bottom)); } .no-ad .ad { display: none; }'
   shadow.appendChild(style)
   const root = document.createElement('div')
@@ -178,6 +182,7 @@ export function mountGameMatch(o: GameMatchOpts): MatchScreen {
     fx: lm.fixture, mfx: lm.fixture, startLineups,
     startWeather: lm.fixture.weather,
     from: o.from, probe: o.probe,
+    level: o.level, keyMoments: o.keyMoments, preTalkMsg: o.preTalkMsg,
     lite: o.lite, motion: o.motion, speed: o.speed,
     ad: o.ad ? '' : null,
     onSettings: o.onSettings, onMenu: o.onMenu, onFullTime: o.onFullTime, onPassed: o.onPassed,

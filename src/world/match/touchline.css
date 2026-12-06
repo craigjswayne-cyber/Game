@@ -85,11 +85,17 @@ b.green, .nrg.green { background: var(--green); } b.amber, .nrg.amber { backgrou
 .tl-casualty svg { width: 16px; height: 16px; color: var(--red); }
 .tl-hint { font-size: .84rem; line-height: 1.35; color: var(--text-2); }
 .tl-hint.small { font-size: .78rem; }
-.tl-cols { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+.tl-cols { display: grid; grid-template-columns: 1fr; gap: 10px; }
+/* the bench under the XV, two to a row (owner, 6 Dec 19:12) */
+.tl-col.tl-bench { grid-template-columns: 1fr 1fr; column-gap: 6px; }
+.tl-col.tl-bench > :not(.tl-row) { grid-column: 1 / -1; }
 .tl-col { display: grid; gap: 3px; align-content: start; min-width: 0; }
 .tl-row { display: grid; grid-template-columns: 18px 22px minmax(0, 1fr) auto auto auto; align-items: center; gap: 4px; min-height: 34px; padding: 3px 6px; border-radius: 8px;
   border: 1px solid transparent; background: rgba(255,255,255,.04); color: var(--text); font: 400 .8rem var(--body); text-align: left; cursor: pointer; }
 .tl-row.bench { grid-template-columns: 22px minmax(0, 1fr) auto auto; }
+.tl-row .fl { display: inline-flex; align-items: center; gap: 4px; }
+.tl-row .flag.brief { display: inline-flex; color: var(--text-2); }
+.tl-row .flag.brief svg { width: 13px; height: 13px; color: var(--text-2); }
 .tl-row .n { font: 700 .8rem var(--display); color: var(--text-2); text-align: right; }
 .tl-row .pos { font: 700 .66rem var(--display); color: var(--text-2); letter-spacing: .03em; }
 .tl-row .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -126,3 +132,21 @@ html.still .tl, html.still .tl-nudge, html.still .tl.nudge { animation: none; }
 :where(html.wide) .tl-talks { grid-template-columns: 1fr 1fr 1fr; }
 :where(html.wide) .tl-nudge { padding: 6px 12px; font-size: .82rem; }
 
+
+/* THE STORY SO FAR at a stoppage (1.9.20 Live.tsx and ScoreCard.tsx) */
+.tl-story { display: grid; gap: 3px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid var(--glass-line); }
+.tl-sline { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.tl-sline span:first-child { color: var(--text-2); font: 700 .82rem var(--display); }
+.tl-sline b { font: 700 .9rem var(--display); }
+.tl-sline.us { font-weight: 700; }
+.tl-sc { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 2px 0; }
+.tl-sc b { font: 700 .9rem var(--display); text-transform: uppercase; letter-spacing: .03em; }
+.tl-sc b:last-child { text-align: right; }
+.tl-sc strong { font: 700 1.35rem var(--display); font-variant-numeric: tabular-nums; }
+.tl-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tl-scorers { display: grid; gap: 2px; align-content: start; }
+.tl-sides .tl-scorers:last-child { text-align: right; }
+.tl-sides .tl-scorers:last-child p { justify-content: flex-end; }
+.tl-scorers p { display: flex; align-items: center; gap: 5px; font-size: .82rem; margin: 0; }
+.tl-scorers p span { color: var(--text-2); }
+.tl-scorers i { display: inline-flex; color: var(--text-2); } .tl-scorers i svg { width: 12px; height: 12px; }

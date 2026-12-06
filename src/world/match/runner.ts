@@ -22,8 +22,16 @@ import { stepTick, resolveDecision, openDressingRoom, type LiveCtx } from '../..
 import type { GameState } from '../../game/model'
 
 export type Stop = 'decision' | 'inj' | 'HT' | 'BRK' | 'FT'
-/** the tackles and possession each side had after each tick, for the stats */
-export interface Snap { ev: number; h: number; a: number; ph: number; pa: number }
+/** the tackles and possession each side had after each tick, for the stats; and
+ *  the penalties each has conceded in a row and the momentum (ctx.momo), for the
+ *  scoreboard, so it reads them as the story stands rather than as the engine does */
+export interface Snap { ev: number; h: number; a: number; ph: number; pa: number; ch?: number; ca?: number; mo?: number }
+
+/** the snapshot of a side pair after a tick (both runners take the same one) */
+export function snapOf(ctx: LiveCtx): Snap {
+  return { ev: ctx.events.length, h: tklOf(ctx.home), a: tklOf(ctx.away), ph: ctx.home.poss, pa: ctx.away.poss,
+    ch: ctx.home.consPens, ca: ctx.away.consPens, mo: ctx.momo }
+}
 
 export interface Runner {
   ctx: LiveCtx
@@ -47,7 +55,7 @@ const tklOf = (sd: { tackles?: Map<number, number> }) => [...(sd.tackles?.values
 
 export function createRunner(g: GameState, ctx: LiveCtx, opts: { watched: boolean }): Runner {
   const tkl: Snap[] = [{ ev: 0, h: 0, a: 0, ph: 0, pa: 0 }]
-  const snap = () => tkl.push({ ev: ctx.events.length, h: tklOf(ctx.home), a: tklOf(ctx.away), ph: ctx.home.poss, pa: ctx.away.poss })
+  const snap = () => tkl.push(snapOf(ctx))
   let ver = 0
   if (opts.watched && ctx.userSideId) {
     // as 1.9.20's kickOff: he is watching, so his injuries wait for his pick,
