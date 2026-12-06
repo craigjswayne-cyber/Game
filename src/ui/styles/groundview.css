@@ -52,3 +52,22 @@ html[data-motion='on'] .gv-sheet { animation: gv-in 260ms cubic-bezier(0.2, 0.7,
 .gv-sheet-pro { font-size: 0.75rem; font-weight: 700; color: var(--gold); margin-top: 4px; }
 .gv-sheet-acts { display: flex; gap: 8px; margin-top: 8px; }
 .gv-sheet-acts .btn { flex: 1; min-height: 44px; }
+
+/* THE ESTATE FROM ABOVE (Infrastructure, owner 6 Dec 2026): a taller card for the high camera,
+   the whole estate in it with the panel for the picked building under it */
+/* the picked building's ring, and the light shade over what is not picked or not in the filter */
+.gv-mark { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.gv-shade { fill: var(--scrim); fill-opacity: 0.55; }
+.gv-ring { fill: var(--gold); fill-opacity: 0.1; stroke: var(--gold); stroke-width: 2; stroke-linejoin: round; }
+/* from above: the caption at the top (the style button keeps the bottom corner), the picked
+   building's name over its ring */
+.gv.gv-over { height: clamp(290px, 92vw, 520px); }
+.gv-over .gv-cap-top { top: 10px; bottom: auto; right: 10px; }
+.gv-over .gv-style { top: auto; bottom: 10px; }
+.gv-label {
+  position: absolute; z-index: 1; pointer-events: none; transform: translate(-50%, -100%);
+  padding: 2px 7px; font-size: 0.6875rem; font-weight: 700; color: var(--text-primary); white-space: nowrap;
+  max-width: 60%; overflow: hidden; text-overflow: ellipsis;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius-sm);
+}
+.gv-label.below { transform: translate(-50%, 0); }

@@ -1,0 +1,41 @@
+/* THE INFRASTRUCTURE SCREEN, THE ESTATE FROM ABOVE (owner, 6 Dec 2026): the filter row
+   under the picture and the glass panel for the picked building. Colours are the roles
+   only: gold for the level and the value, the action button as everywhere else. */
+.inf-filter {
+  display: flex; gap: 6px; overflow-x: auto; padding: 0 12px 8px; margin-top: -2px;
+  scrollbar-width: none;
+}
+.inf-filter::-webkit-scrollbar { display: none; }
+.inf-filter button {
+  flex: 0 0 auto; min-height: 40px; padding: 6px 12px;
+  font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); white-space: nowrap;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius-sm);
+}
+.inf-filter button.on { color: var(--text-primary); border-color: var(--primary); outline: 1px solid var(--primary); outline-offset: -2px; }
+
+.inf-panel { padding: 10px 12px 12px; scroll-margin-bottom: 96px; }
+.inf-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.inf-head h3 { margin: 0; font-family: var(--display); font-weight: 700; font-size: 1.0625rem; line-height: 1.2; min-width: 0; }
+.inf-pips { display: inline-flex; gap: 4px; flex-shrink: 0; }
+.inf-pips i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--gold); box-sizing: border-box; }
+.inf-pips i.on { background: var(--gold); }
+.inf-sub { font-size: 0.6875rem; color: var(--gold); font-weight: 700; margin: 1px 0 4px; font-variant-numeric: tabular-nums; }
+.inf-small { font-size: 0.6875rem; }
+.inf-next { display: grid; grid-template-columns: 64px 1fr; gap: 8px; align-items: baseline; margin-top: 6px; font-size: 0.75rem; line-height: 1.35; color: var(--text-primary); }
+.inf-next .fact-label { margin: 0; }
+.inf-estate { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-top: 6px; }
+.inf-estate b { color: var(--gold); font-size: 0.8125rem; }
+.inf-builders { margin-top: 6px; font-size: 0.6875rem; font-weight: 700; color: var(--gold); }
+.inf-top { margin-top: 8px; font-size: 0.8125rem; font-weight: 700; color: var(--gold); }
+.inf-buy {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
+}
+.inf-cost { display: flex; flex-direction: column; min-width: 0; }
+.inf-cost b { font-family: var(--display); font-weight: 700; font-size: 1.0625rem; color: var(--gold); font-variant-numeric: tabular-nums; }
+.inf-cost span { font-size: 0.6875rem; color: var(--text-secondary); }
+.inf-buy .btn { padding: 5px 12px; font-size: 0.75rem; line-height: 1.25; min-height: 44px; flex-shrink: 0; }
+.inf-btn-sub { font-size: 0.6875rem; font-weight: 500; }
+.inf-reply { font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+.inf-rowpick { all: unset; cursor: pointer; font: inherit; color: inherit; }
+.inf-rowpick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

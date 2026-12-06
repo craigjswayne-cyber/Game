@@ -17,7 +17,7 @@
  */
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import type { SiteId } from './facilities'
+import type { Plot, SiteId } from './facilities'
 import { buildGround, FIELD_L, FIELD_W, IN_GOAL, TIER_WORD, type Ground, type GroundSpec, type Level } from './ground'
 import { makeLighting, type LightLook, type Lighting } from './light'
 import { disposeTree } from './dispose'
@@ -30,6 +30,11 @@ export interface EstateView {
   rebuild: (spec: GroundSpec, look: LightLook) => void
   /** the facility under a point on the canvas (CSS pixels), if any */
   pick: (x: number, y: number) => SiteId | null
+  /** where a facility's plot falls on the canvas (CSS pixels): its outline as seen, for the
+   *  selection ring and the dimming round it; null when it has no plot in this ground */
+  hull: (id: SiteId) => [number, number][] | null
+  /** the middle of a facility's plot on the canvas (CSS pixels), for a quiet label or a probe's tap */
+  centre: (id: SiteId) => [number, number] | null
   /** the backdrop to put behind the canvas for the light */
   backdrop: () => string
   level: () => Level
@@ -47,6 +52,11 @@ export interface EstateView {
 const tune = (() => { try { return new URLSearchParams(location.search) } catch { return new URLSearchParams() } })()
 const num = (k: string, d: number) => { const v = Number(tune.get(k)); return import.meta.env.DEV && tune.has(k) && Number.isFinite(v) ? v : d }
 const YAW = num('gyaw', -0.45), ELEV = num('gelev', 0.78), FOV = num('gfov', 30)
+// THE ESTATE FROM ABOVE (Infrastructure, owner 6 Dec 2026: "built around the stadiums"): a high,
+// near top-down look over the whole estate for that screen only, the ground's length turned to
+// run up the phone so the training campus sits above the stadium and the picture fills a tall
+// card. Tilted a little off the vertical so a building still shows a wall and reads as its form.
+const OVER_YAW = num('oyaw', Math.PI / 2 + 0.12), OVER_ELEV = num('oelev', 1.2), OVER_FOV = num('ofov', 24)
 const ease = (t: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3)
 // how tall a built plot counts as for a tap (the frame keeps 6 m for them; roofs and
 // floodlit frames of the bigger buildings reach a little higher)
@@ -63,7 +73,9 @@ function convexHull(pts: [number, number][]): [number, number][] {
   return lo.slice(0, -1).concat(hi.slice(0, -1))
 }
 
-export function createEstateView(opts: { lite?: boolean; motion?: boolean } = {}): EstateView {
+export function createEstateView(opts: { lite?: boolean; motion?: boolean; overhead?: boolean } = {}): EstateView {
+  const over = !!opts.overhead
+  const yaw = over ? OVER_YAW : YAW, elev = over ? OVER_ELEV : ELEV
   const renderer = new THREE.WebGLRenderer({ antialias: !opts.lite, alpha: true, powerPreference: opts.lite ? 'low-power' : 'high-performance' })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, opts.lite ? 1 : 2))
   renderer.shadowMap.enabled = true
@@ -71,7 +83,7 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean } = {}
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.05
-  const camera = new THREE.PerspectiveCamera(FOV, 1, 10, 1600)
+  const camera = new THREE.PerspectiveCamera(over ? OVER_FOV : FOV, 1, 10, 2400)
 
   let scene = new THREE.Scene()
   let world = new THREE.Group()
@@ -83,6 +95,8 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean } = {}
   let look: LightLook = 'sun'
   // what the camera has to keep in the picture: the pitch, the stands round it and the campus
   let frameBox = new THREE.Box3()
+  /** the stands round the pitch, as a plot ('stadium'), set on each rebuild */
+  let bowl: Plot | null = null
 
   // the whole scene, lights' shadow maps included (a rebuild after each
   // purchase used to leave the old sun's 2048 square behind, review M-9)
@@ -97,7 +111,7 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean } = {}
     const pts: THREE.Vector3[] = []
     for (const x of [frameBox.min.x, frameBox.max.x]) for (const z of [frameBox.min.z, frameBox.max.z]) for (const y of [0, frameBox.max.y]) pts.push(new THREE.Vector3(x, y, z))
     const fit = (dist: number) => {
-      camera.position.set(aim.x, Math.sin(ELEV) * dist, aim.z - Math.cos(ELEV) * dist)
+      camera.position.set(aim.x, Math.sin(elev) * dist, aim.z - Math.cos(elev) * dist)
       camera.lookAt(aim); camera.updateMatrixWorld(); camera.updateProjectionMatrix()
       let x0 = 1, x1 = -1, y0 = 1, y1 = -1
       for (const p of pts) {
@@ -107,14 +121,16 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean } = {}
       return { x0, x1, y0, y1 }
     }
     world.updateMatrixWorld(true)
-    let lo = 40, hi = 1400
+    let lo = 40, hi = 2000
+    // from above the whole estate is the picture, edge to edge but for a thin margin
+    const fx = over ? 1.9 : 1.94, fy = over ? 1.9 : 1.82
     for (let i = 0; i < 26; i++) {
       const mid = (lo + hi) / 2, b = fit(mid)
-      if (b.x1 - b.x0 > 1.94 || b.y1 - b.y0 > 1.82) lo = mid; else hi = mid
+      if (b.x1 - b.x0 > fx || b.y1 - b.y0 > fy) lo = mid; else hi = mid
     }
     const b = fit(hi)
     // centre what is framed, a touch low so the sky band above the far side breathes
-    const ox = ((b.x0 + b.x1) / 2) * w / 2, oy = -((b.y0 + b.y1) / 2) * h / 2 + h * 0.03
+    const ox = ((b.x0 + b.x1) / 2) * w / 2, oy = -((b.y0 + b.y1) / 2) * h / 2 + (over ? 0 : h * 0.03)
     camera.setViewOffset(w, h, Math.round(ox), Math.round(oy), w, h)
     camera.updateProjectionMatrix()
     if (scene.fog instanceof THREE.Fog) { scene.fog.near = hi + 40; scene.fog.far = hi + 420 }
@@ -152,6 +168,34 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean } = {}
     else if (!busy) anim = null
   }
 
+  /** every plot, the bowl last (it is only ever the answer where nothing smaller is) */
+  const allPlots = (): Plot[] => (g ? (bowl ? [...g.plots, bowl] : g.plots) : [])
+  /** a plot seen as a box on the canvas, CSS pixels */
+  const plotHull = (p: Plot): [number, number][] => {
+    const h = p.built && p.id !== 'pitch' && p.id !== 'hospitality' && p.id !== 'stadium' ? PICK_H : 0
+    const v = new THREE.Vector3(), pts: [number, number][] = []
+    for (const py of h ? [0, h] : [0]) {
+      for (const [px, pz] of [[p.x - p.w / 2, p.z - p.d / 2], [p.x + p.w / 2, p.z - p.d / 2], [p.x + p.w / 2, p.z + p.d / 2], [p.x - p.w / 2, p.z + p.d / 2]]) {
+        v.set(px, py, pz).applyMatrix4(world.matrixWorld).project(camera)
+        pts.push([(v.x + 1) / 2 * size.w, (1 - v.y) / 2 * size.h])
+      }
+    }
+    return convexHull(pts)
+  }
+  const inHull = (hull: [number, number][], x: number, y: number) => {
+    let inside = false
+    for (let i = 0, j = hull.length - 1; i < hull.length; j = i++) {
+      const [xi, yi] = hull[i], [xj, yj] = hull[j]
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside
+    }
+    return inside
+  }
+  const hullArea = (hull: [number, number][]) => {
+    let area = 0
+    for (let i = 0, j = hull.length - 1; i < hull.length; j = i++) area += (hull[j][0] + hull[i][0]) * (hull[j][1] - hull[i][1])
+    return Math.abs(area) / 2
+  }
+
   const api: EstateView = {
     canvas: renderer.domElement,
     resize: (w, h) => {
@@ -164,7 +208,7 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean } = {}
       raf = 0; anim = null
       disposeScene()
       scene = new THREE.Scene()
-      world = new THREE.Group(); world.rotation.y = YAW; scene.add(world)
+      world = new THREE.Group(); world.rotation.y = yaw; scene.add(world)
       const motion = opts.motion !== false
       g = buildGround(spec)
       world.add(g.root)
@@ -186,12 +230,16 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean } = {}
       const hl = FIELD_L / 2 + IN_GOAL + 6, hw = FIELD_W / 2 + 6
       const standOut = [0, 4, 10, 16, 22, 30, 44][g.level]
       frameBox.expandByPoint(new THREE.Vector3(-hl - standOut, 0, -hw - standOut * 0.4))
-      frameBox.expandByPoint(new THREE.Vector3(hl, 18, hw + standOut))
+      frameBox.expandByPoint(new THREE.Vector3(over ? hl + standOut : hl, 18, hw + standOut))
       for (const p of g.plots) {
-        if (p.id === 'pitch' || !p.built) continue
+        // from above every plot is in the picture, an empty one too, so each can be tapped
+        if (p.id === 'pitch' || (!p.built && !over)) continue
         frameBox.expandByPoint(new THREE.Vector3(p.x - p.w / 2, 0, p.z - p.d / 2))
         frameBox.expandByPoint(new THREE.Vector3(p.x + p.w / 2, 6, p.z + p.d / 2))
       }
+      // THE GROUND ITSELF as a plot, for a tap on the stands and for its ring: the pitch with
+      // its stands round it, as far out as this level's stands reach
+      bowl = { id: 'stadium', x: 0, z: standOut * 0.3, w: (hl + standOut) * 2, d: hw * 2 + standOut * 1.4, built: false }
       frame()
       // THE REVEAL
       if (motion && g.reveals.length) {
@@ -219,31 +267,29 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean } = {}
       // project each plot as a box, not just its footprint, and take the smallest one the
       // point falls in: a tap on a building's roof or upper floors sits above its footprint
       // on screen and used to miss (review M-11). Buildings on the campus stand up to about
-      // the height the frame keeps for them; the pitch and the plots inside the stands are flat
+      // the height the frame keeps for them; the pitch and the plots inside the stands are flat.
+      // The stands themselves (the bowl) are the biggest, so they win only where nothing else is
       let best: { id: SiteId; area: number } | null = null
-      const v = new THREE.Vector3()
-      for (const p of g.plots) {
-        const h = p.built && p.id !== 'pitch' && p.id !== 'hospitality' && p.id !== 'stadium' ? PICK_H : 0
-        const pts: [number, number][] = []
-        for (const py of h ? [0, h] : [0]) {
-          for (const [px, pz] of [[p.x - p.w / 2, p.z - p.d / 2], [p.x + p.w / 2, p.z - p.d / 2], [p.x + p.w / 2, p.z + p.d / 2], [p.x - p.w / 2, p.z + p.d / 2]]) {
-            v.set(px, py, pz).applyMatrix4(world.matrixWorld).project(camera)
-            pts.push([(v.x + 1) / 2 * size.w, (1 - v.y) / 2 * size.h])
-          }
-        }
-        const hull = convexHull(pts)
-        let inside = false
-        for (let i = 0, j = hull.length - 1; i < hull.length; j = i++) {
-          const [xi, yi] = hull[i], [xj, yj] = hull[j]
-          if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside
-        }
-        if (!inside) continue
-        let area = 0
-        for (let i = 0, j = hull.length - 1; i < hull.length; j = i++) area += (hull[j][0] + hull[i][0]) * (hull[j][1] - hull[i][1])
-        area = Math.abs(area) / 2
+      for (const p of allPlots()) {
+        const hull = plotHull(p)
+        if (!inHull(hull, x, y)) continue
+        const area = hullArea(hull)
         if (!best || area < best.area) best = { id: p.id, area }
       }
       return best?.id ?? null
+    },
+    hull: id => {
+      // a facility can have more than one plot (the builders' site beside it): the outline round all of them
+      const ps = allPlots().filter(p => p.id === id)
+      if (!ps.length) return null
+      return ps.length === 1 ? plotHull(ps[0]) : convexHull(ps.flatMap(plotHull))
+    },
+    centre: id => {
+      const h = api.hull(id)
+      if (!h?.length) return null
+      let x = 0, y = 0
+      for (const [px, py] of h) { x += px; y += py }
+      return [x / h.length, y / h.length]
     },
     backdrop: () => light?.backdrop() ?? 'transparent',
     level: () => g?.level ?? 1,

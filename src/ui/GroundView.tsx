@@ -34,9 +34,19 @@ const seenKey = (g: GameState) => `rm-ground-seen:${g.seed}:${g.userClubId}`
 const readSeen = (g: GameState): Seen | null => { try { const s = localStorage.getItem(seenKey(g)); return s ? JSON.parse(s) as Seen : null } catch { return null } }
 const writeSeen = (g: GameState, s: Seen) => { try { localStorage.setItem(seenKey(g), JSON.stringify(s)) } catch { /* private mode: the reveal just plays again */ } }
 
-export default function GroundView({ game, onPick, fallback, onStyle, onStore }: {
+/** a plot's outline on the canvas, as an SVG polygon's points */
+const pts = (h: [number, number][]) => h.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
+
+export default function GroundView({ game, onPick, fallback, onStyle, onStore, overhead, selected, lit }: {
   game: GameState
   onPick?: (fid: CampusId) => void
+  /** THE ESTATE FROM ABOVE (Infrastructure, owner 6 Dec 2026): the high, near top-down camera
+   *  over the whole estate, in a taller card */
+  overhead?: boolean
+  /** the facility picked: ringed on the picture, everything else a shade darker */
+  selected?: CampusId | null
+  /** the facilities the filter row is showing (null: all of them); the rest a shade darker */
+  lit?: CampusId[] | null
   /** what to show when the ground cannot be drawn: the 1.9.20 map */
   fallback: React.ReactNode
   /** THE ESTATE IN YOUR CLUB'S STYLE (game/estatestyle.ts): keep a chosen style. Given,
@@ -54,6 +64,18 @@ export default function GroundView({ game, onPick, fallback, onStyle, onStore }:
   const [backdrop, setBackdrop] = useState('transparent')
   // bumped when the renderer has arrived, so the first build runs
   const [ready, setReady] = useState(0)
+  // where each facility falls on the canvas, measured after every build and resize
+  const [marks, setMarks] = useState<{ w: number; h: number; at: Partial<Record<CampusId, [number, number][]>> }>({ w: 1, h: 1, at: {} })
+  const measure = () => {
+    const v = view.current, r = box.current?.getBoundingClientRect()
+    if (!v || !r) return
+    const at: Partial<Record<CampusId, [number, number][]>> = {}
+    // the briefing room is inside the performance building: its ring is that building's
+    for (const id of [...FACS, 'stadium'] as CampusId[]) { const h = v.hull(id === 'briefing' ? 'gym' : id); if (h && h.length > 2) at[id] = h }
+    setMarks({ w: r.width, h: r.height, at })
+  }
+  const measureRef = useRef(measure)
+  measureRef.current = measure
   const club = game.clubs[game.userClubId]
   const build: SiteId | null = game.facilityBuild?.id ?? (game.stadiumBuild ? 'stadium' : null)
   const levels: Record<string, number> = {}
@@ -73,7 +95,7 @@ export default function GroundView({ game, onPick, fallback, onStyle, onStore }:
     let dead = false
     import('../world/estate').then(m => {
       if (dead || !box.current) return
-      const v = m.createEstateView({ lite: liteOn(), motion: motionOn() })
+      const v = m.createEstateView({ lite: liteOn(), motion: motionOn(), overhead })
       view.current = v
       v.canvas.className = 'gv-canvas'
       v.canvas.setAttribute('role', 'img')
@@ -86,7 +108,7 @@ export default function GroundView({ game, onPick, fallback, onStyle, onStore }:
         const id = v.pick(e.clientX - r.left, e.clientY - r.top)
         if (id) pickRef.current?.(id)
       })
-      const ro = new ResizeObserver(() => { const r = box.current?.getBoundingClientRect(); if (r) v.resize(r.width, r.height) })
+      const ro = new ResizeObserver(() => { const r = box.current?.getBoundingClientRect(); if (r) { v.resize(r.width, r.height); measureRef.current() } })
       ro.observe(box.current)
       ;(v as EstateView & { ro?: ResizeObserver }).ro = ro
       setReady(n => n + 1)
@@ -126,6 +148,7 @@ export default function GroundView({ game, onPick, fallback, onStyle, onStore }:
       const r = box.current?.getBoundingClientRect()
       if (r) v.resize(r.width, r.height)
       setBackdrop(v.backdrop())
+      measure()
     } catch { setMode('off'); return }
     writeSeen(game, { f: levels, b: build, cap: club.capacity, lvl: groundLevel(club.capacity) })
     if (text) setCaption({ text, key: Date.now() })
@@ -144,16 +167,54 @@ export default function GroundView({ game, onPick, fallback, onStyle, onStore }:
   const siteLine = build ? t('world.gvSite', { name: siteName(build) }) : null
   const word = (st: EstateStyle) => t(`world.style${st[0].toUpperCase()}${st.slice(1)}`)
   const shown = preview ?? styleNow
+  // THE PICKED BUILDING AND THE FILTER on the picture: a ring round the one picked and a
+  // light shade over everything the filter is not showing (or, with no filter, everything
+  // but the one picked). Drawn over the canvas, so the ground is never rebuilt for a tap.
+  const ring = selected ? marks.at[selected] : undefined
+  const clear = (lit ?? (selected ? [selected] : null))
+  const shade = !!clear && mode === 'on' && ready > 0
   return (<>
-    <div className="gv" ref={box} style={{ background: backdrop }}>
+    <div className={`gv${overhead ? ' gv-over' : ''}`} ref={box} style={{ background: backdrop }}>
+      {(shade || ring) && (
+        <svg className="gv-mark" viewBox={`0 0 ${marks.w} ${marks.h}`} preserveAspectRatio="none" aria-hidden="true">
+          {shade && <>
+            <defs>
+              <mask id="gv-hole" maskUnits="userSpaceOnUse" x="0" y="0" width={marks.w} height={marks.h}>
+                <rect width={marks.w} height={marks.h} fill="white" />
+                {clear!.map(id => marks.at[id] && <polygon key={id} points={pts(marks.at[id]!)} fill="black" />)}
+              </mask>
+            </defs>
+            <rect className="gv-shade" width={marks.w} height={marks.h} mask="url(#gv-hole)" />
+          </>}
+          {ring && <polygon className="gv-ring" points={pts(ring)} />}
+        </svg>
+      )}
       {/* the box is not empty while the world code arrives (QA, 6 Dec 2026) */}
       {ready === 0 && <div className="gv-wait" aria-hidden="true">{t('world.gvLoading')}</div>}
-      <div className="gv-tag">
-        <b>{club.stadium}</b>
-        <span>{t('world.infSeats', { n: club.capacity.toLocaleString(localeTag()) })}</span>
-      </div>
+      {/* from above the panel under the picture names the ground; the tag would sit on the campus */}
+      {!overhead && (
+        <div className="gv-tag">
+          <b>{club.stadium}</b>
+          <span>{t('world.infSeats', { n: club.capacity.toLocaleString(localeTag()) })}</span>
+        </div>
+      )}
+      {/* the picked building's name, small and quiet, just above its ring (the ground and
+          its pitch need no name: the ring round them is the whole middle of the picture) */}
+      {overhead && ring && selected && selected !== 'stadium' && selected !== 'pitch' && (() => {
+        const top = Math.min(...ring.map(q => q[1])), xs = ring.map(q => q[0])
+        const x = (Math.min(...xs) + Math.max(...xs)) / 2
+        // under the ring when the top of the picture is taken (its edge, or the caption there)
+        const below = top < ((caption || siteLine) ? 84 : 30)
+        const y = below ? Math.max(...ring.map(q => q[1])) + 4 : top - 4
+        return (
+          <div className={`gv-label${below ? ' below' : ''}`} aria-hidden="true"
+            style={{ left: Math.max(60, Math.min(marks.w - 60, x)), top: Math.max(4, Math.min(marks.h - 24, y)) }}>
+            {siteName(selected)}
+          </div>
+        )
+      })()}
       {(caption || siteLine) && (
-        <div className={`gv-cap${caption ? ' gv-new' : ''}`} key={caption?.key ?? 'site'} aria-live="polite">
+        <div className={`gv-cap${caption ? ' gv-new' : ''}${overhead ? ' gv-cap-top' : ''}`} key={caption?.key ?? 'site'} aria-live="polite">
           {caption?.text ?? siteLine}
         </div>
       )}
