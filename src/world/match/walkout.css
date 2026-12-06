@@ -2,6 +2,8 @@
 
 /* while a scene plays the commentary steps aside: the pitch is the story */
 .prematch .feed, .fulltime .feed, .prematch .story, .fulltime .story { opacity: 0; pointer-events: none; }
+/* and the assistant's whisper about a tired man waits: nobody can come on in the tunnel */
+.prematch .tl-nudge, .fulltime .tl-nudge { display: none; }
 
 /* "Teams are out": a quiet pill under the scorebug */
 .wo-chip { grid-column: 1; grid-row: 2; align-self: start; justify-self: center; margin-top: 10px; z-index: 6;

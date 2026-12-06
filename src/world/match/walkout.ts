@@ -22,7 +22,6 @@
  * line, the other side in a line behind halfway, before both go to their places.
  */
 import { motionOn } from '../device'
-import './walkout.css'
 import type { PitchFrame, WorldView } from '../view'
 import { FIELD_W } from '../ground'
 import type { MatchEvent } from '../../game/model'

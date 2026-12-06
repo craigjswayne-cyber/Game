@@ -100,6 +100,10 @@ export interface MatchScreenOpts {
   onPassed?: (i: number) => void
   /** the weather as the afternoon started, before the engine moved the sky on */
   startWeather?: Weather
+  /** the line the story starts from (a match already under way): no walk-out */
+  from?: number
+  /** window.__match3d for the game's probes: what the match waits on, and a jump to it */
+  probe?: boolean
 }
 
 export interface MatchScreen {
@@ -592,15 +596,27 @@ undo.push(() => window.clearTimeout(fitTimer))
 // LONG NAMES (review M-16): "NEW ZEALAND" or a long French or Afrikaans name used to be cut
 // to "NEW ZEA..." at 390 px; each name steps its type down until it fits, the ellipsis only
 // a last resort below 0.75rem. Measured again whenever the scorebug changes shape.
-let namesAt = -1
+// THE SCORE TAKES ITS ROOM TOO (stage 6): "34 – 10" between NORTHAMPTON and CONNACHT
+// left each name 68 px at 384, so the names are fitted again whenever the score's width
+// changes, and a name still too long at 0.75rem closes its letter-spacing and steps on
+// to 0.66rem before the ellipsis.
+let namesAt: number | string = -1
 function fitNames() {
-  const w = $('.scorebug').clientWidth
-  if (w === namesAt) return
-  namesAt = w
+  const key = `${$('.scorebug').clientWidth}|${$('.sb-score').textContent?.length ?? 0}`
+  if (key === namesAt) return
+  namesAt = key
   for (const el of [$('.sb-team.home span'), $('.sb-team.away span')]) {
-    el.style.fontSize = ''
-    for (let rem = 1.15; el.scrollWidth > el.clientWidth + 1 && rem > 0.75; rem -= 0.05) el.style.fontSize = `${rem.toFixed(2)}rem`
+    el.style.fontSize = ''; el.style.letterSpacing = ''
+    for (let rem = 1.15; el.scrollWidth > el.clientWidth && rem > 0.75; rem -= 0.05) el.style.fontSize = `${rem.toFixed(2)}rem`
+    if (el.scrollWidth > el.clientWidth) el.style.letterSpacing = '0'
+    for (let rem = 0.75; el.scrollWidth > el.clientWidth && rem > 0.66; rem -= 0.03) el.style.fontSize = `${rem.toFixed(2)}rem`
   }
+}
+// and again once the faces have arrived: measured in the fallback face, a long name
+// fitted and then overflowed when Barlow came in at its own width
+if (document.fonts) {
+  void document.fonts.ready.then(() => { if (alive) { namesAt = -1; fitNames() } })
+  on(document.fonts, 'loadingdone', () => { namesAt = -1; fitNames() })
 }
 // any change of size or turn, the viewer's bars coming and going, and the page
 // coming back from another app (some phones report the turn before the new size)
@@ -731,6 +747,7 @@ function showLines(upTo: number) {
   feedTo(feed, momentRows(upTo))
   const [h, a] = scoreTo(upTo)
   $('.sb-score').textContent = `${h} – ${a}`
+  fitNames()
   $('.sb-clock b').textContent = `${events[upTo]?.min ?? 0}'`
   showClose(upTo)
   // the ground's screens say exactly what the scorebug says
@@ -800,6 +817,13 @@ let lastNow = performance.now()
     const at = events.findIndex(e => e.min >= want)
     storyAt = at < 0 ? events.length - 1 : at
     restarted = want > 40
+    const c = clips.findIndex(c => c.at >= storyAt)
+    ci = c < 0 ? clips.length : c
+  } else if (o.from && events.length) {
+    // the game's screen opened on a match already under way (switched to from the
+    // classic screen): the story carries on from the line he had read
+    storyAt = Math.min(o.from, events.length - 1)
+    restarted = secondHalfAt(events[Math.max(0, storyAt - 1)].min)
     const c = clips.findIndex(c => c.at >= storyAt)
     ci = c < 0 ? clips.length : c
   }
@@ -1156,7 +1180,7 @@ walk = createWalkout({
   enterStory, onLoop: () => { clearHalfTime(); ci = 0; storyAt = 0; shownTo = -1; restarted = false },
   onFullTime: o.onFullTime,
 })
-if (!q.has('minute')) walk.start()
+if (!q.has('minute') && !o.from) walk.start()
 driveSky(minuteNow(), 0, true)
 
 // THE RAIN, FALLING (owner, 5 Dec: "rain is just lines, research how to make
@@ -1297,6 +1321,23 @@ if (o.testPage) Object.assign(window, {
     roar: (r: number) => view.setRoar(r),
   },
 })
+
+// THE GAME'S PROBES (scripts/live3dprobe.mjs): what the match is waiting on, how far
+// the story has got, and the story jumped to the next stop (the next call comes up at once)
+if (o.probe) {
+  const w = window as unknown as { __match3d?: unknown }
+  w.__match3d = {
+    stop: () => runner.stop(),
+    at: () => storyAt,
+    length: () => events.length,
+    mode: () => mode,
+    busy: () => !!touch?.busy() || !!walk?.busy(),
+    half: () => htHold > 0,
+    toStop: () => { walk?.cancel(); while (!runner.stop()) playOn(events.length + 20); clearHalfTime(); mode = 'story'; storyAt = events.length; ci = clips.length; restarted = restarted || secondHalfAt(events[storyAt - 1]?.min ?? 0); story(storyAt - 1); $('.match').classList.add('story-on') },
+    clips: () => clips.length,
+  }
+  undo.push(() => { delete w.__match3d })
+}
 
 return {
   pause: (p: boolean) => { held = p },

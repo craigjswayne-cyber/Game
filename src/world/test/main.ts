@@ -19,6 +19,8 @@
  *   ?boards=ai ?cap= ?pitch= ?fill= ?fac= ?build= ?week= ?weather=
  */
 import '../match/screen.css'
+import '../match/walkout.css'
+import '../match/touchline.css'
 import { newGame } from '../../game/newgame'
 import { beginMatch } from '../../game/matchEngine'
 import { mulberry32 } from '../../game/rng'

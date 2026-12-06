@@ -7,7 +7,7 @@ import type { EstateView } from '../world/estate'
 import type { SiteId } from '../world/facilities'
 import { groundFor } from '../world/fromgame'
 import { worldDay } from '../world/season'
-import { liteOn, motionOn } from '../world/device'
+import { canDraw, liteOn, motionOn } from '../world/device'
 import './styles/groundview.css'
 
 /**
@@ -25,21 +25,6 @@ import './styles/groundview.css'
  */
 
 const FACS = Object.keys(FACILITY_INFO) as FacilityId[]
-
-/** can this browser draw the ground at all. Asked once a session, and the
- *  probe's context is given straight back: each visit used to leave one
- *  open, and iOS kills the oldest when there are too many (review I-10). */
-let drawable: boolean | null = null
-function canDraw(): boolean {
-  if (drawable != null) return drawable
-  try {
-    const c = document.createElement('canvas')
-    const gl = (c.getContext('webgl2') ?? c.getContext('webgl')) as WebGLRenderingContext | null
-    drawable = !!gl
-    gl?.getExtension('WEBGL_lose_context')?.loseContext()
-  } catch { drawable = false }
-  return drawable
-}
 
 /** what has been seen: facility levels, the builders' site, and the seats
  *  and the ground's level (absent on a record from before 2.0 fix I-8) */

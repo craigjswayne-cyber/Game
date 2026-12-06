@@ -416,6 +416,24 @@ export const matchSlice = (set: SetState, get: GetState) => ({
     get().noteProgress()
   },
 
+  /** ONE TICK OF THE ENGINE, FOR THE 2.0 MATCH SCREEN (world/match/game.ts).
+   *  The step advanceLive and simAhead take, stepTick once, held where they are
+   *  held (an interval, a kickable penalty, a man down and waiting, full time),
+   *  a tie level at the whistle settled as they settle it, and the progress
+   *  written for a resume. The 2.0 screen tells the match while the engine
+   *  stays a few lines ahead of it, as 1.9.20's ticker does, so it steps the
+   *  engine itself, a tick at a time, and reads each tick's tackles and
+   *  possession for its stats; the cursor is the story's (matchCursor). */
+  liveStep: () => {
+    const { game, liveMatch } = get()
+    if (!game || !liveMatch) return
+    const { ctx } = liveMatch
+    if (ctx.awaiting || ctx.seg === 3 || ctx.decision || ctx.injWait?.length) return
+    const r = stepTick(game, ctx)
+    if (r === 'FT' && !ctx.decision) settleKnockout(game, ctx)
+    get().noteProgress()
+  },
+
   /** Fast-forward the rest of the current period (to HT, 60' or FT).
    *  Pending penalty calls default to taking the points. */
   skipToBreak: () => {

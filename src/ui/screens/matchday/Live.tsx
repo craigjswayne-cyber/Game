@@ -16,7 +16,8 @@ import { matchSfx, soundOn, toggleSound } from '../../audio'
 import { TalkReactions } from '../../TalkReactions'
 import { MatchPanels } from '../../MatchPanels'
 import { useTablet } from '../../tablet'
-import { readMatchPrefs, writeMatchPrefs, type MatchPrefs } from '../../matchPrefs'
+import { readMatchPrefs, writeMatchPrefs, setMatchScreen, type MatchPrefs } from '../../matchPrefs'
+import { canDraw } from '../../../world/device'
 import { AdSlot } from '../../AdSlot'
 import { HighlightClip, buildClip, nextMoment, tokenColor, type ClipSpec } from '../../HighlightClip'
 import { sortTable } from '../../../game/schedule'
@@ -852,6 +853,17 @@ export function Live() {
                 title={t('mset.hlExtendedSub')} onClick={() => setPref({ highlights: 'extended' })}>{t('mset.hlExtended')}</button>
             </div>
             <div className="ms-note">{t(prefs.highlights === 'key' ? 'mset.hlKeySub' : 'mset.hlExtendedSub')}</div>
+            {/* THE GROUND OR THIS SCREEN (2.0): offered only where the ground can be drawn,
+                and taken up from the line he has read (MatchDay.tsx swaps the two) */}
+            {canDraw() && !done && <>
+              <div className="set-label">{t('world.mScreen')}</div>
+              <div className="btn-row ms-seg">
+                <button className="btn ghost" style={{ flex: 1 }} data-screen="3d"
+                  onClick={() => { setSettings(false); matchCursor(cursor, false); setMatchScreen('3d') }}>{t('world.mScreen3d')}</button>
+                <button className="btn gold" style={{ flex: 1 }} data-screen="classic">{t('world.mScreenClassic')}</button>
+              </div>
+              <div className="ms-note">{t('world.mScreenSub')}</div>
+            </>}
           </div>
           <div className="ms-toggles">
             {/* One switch, and it has to name everything it turns off. The

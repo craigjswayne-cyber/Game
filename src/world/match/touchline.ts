@@ -38,12 +38,12 @@ import { XV_SLOTS, type GameState, type Player, type Pos } from '../../game/mode
 import { injuryDesc } from '../../game/model/text'
 import { PRESETS, SLIDER_INFO, sliderReadout } from '../../game/tactics'
 import { halfTimeHints } from '../../game/conditions'
+import { natPlanOf, NAT_DIALS } from '../../game/natcamp'
 import { LEVERS, buildEvidence, halfSides, htEvidence, type WhyCause } from '../../game/evidence'
 import type { HtTone } from '../../game/teamtalk'
 import { surname } from '../../game/surname'
 import type { MatchEvent } from '../../game/model'
 import type { Runner, Stop } from './runner'
-import './touchline.css'
 
 const glyph = (name: string) => renderToStaticMarkup(createElement(Glyph as never, { name } as never))
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
@@ -227,6 +227,12 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     return out
   }
 
+  /** the dials the board moves: the club's, or at a Test the national plan's */
+  const dialsOf = (): Record<typeof SLIDER_INFO[number]['key'], number> => {
+    const plan = !isClubMatch() ? natPlanOf(g) : null
+    return plan ?? g.clubs[g.userClubId].tactic
+  }
+
   // ---- open, close, draw ----
   const show = (v: View) => {
     if (view) stack.push(view)
@@ -301,6 +307,12 @@ export function createTouchline(d: TouchlineDeps): Touchline {
           ['fire', 'matchday.talkFire'], ['demand', 'matchday.talkDemand'], ['criticise', 'matchday.talkCriticise']]
         html += `<em class="tl-label">${esc(t('matchday.teamTalk'))}</em><div class="tl-talks">${talks.map(([k, l]) => `<button type="button" class="tl-pill" data-talk="${k}">${esc(t(l))}</button>`).join('')}</div>`
       } else html += reactionsHtml(mine)
+    }
+    // A TEST HAS A TOUCHLINE TOO (Touchline.tsx, 1.9.14): the national plan's four dials
+    const plan = !isClubMatch() && g.natTeam && mine.teamId === g.natTeam ? natPlanOf(g) : null
+    if (plan) {
+      html += `<em class="tl-label">${esc(t('testday.plan'))} <span>${esc(t('matchday.tapAName'))}</span></em><div class="tl-dials">${NAT_DIALS.map(k => { const s = SLIDER_INFO.find(x => x.key === k)!; return `<label class="tl-dial" data-dial="${k}" data-nat-dial="${k}"><span data-explain="${k}">${esc(t(s.label))}</span><input type="range" min="0" max="100" value="${plan[k]}" aria-label="${esc(t(s.label))}" aria-valuetext="${plan[k]}: ${esc(sliderReadout(k, plan[k]))}"><b>${plan[k]}</b></label>` }).join('')}</div>`
+      html += `<p class="tl-explain"${explain ? '' : ' hidden'}>${esc(explain)}</p>`
     }
     if (isClubMatch() && club) {
       html += `<em class="tl-label">${esc(t('matchday.quickPlans'))}</em><div class="tl-chips">${PRESETS.map(p => `<button type="button" class="tl-chip" data-preset="${p.id}" title="${esc(t(p.desc))}"><i>${glyph(p.icon)}</i>${esc(t(p.name))}</button>`).join('')}</div>`
@@ -522,7 +534,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     if (el.dataset.explain) {
       const key = el.dataset.explain as typeof SLIDER_INFO[number]['key']
       const info = SLIDER_INFO.find(s => s.key === key)!
-      explain = `${t(info.label)}: ${sliderReadout(key, g.clubs[g.userClubId].tactic[key])}`
+      explain = `${t(info.label)}: ${sliderReadout(key, dialsOf()[key])}`
       const p = host.querySelector<HTMLElement>('.tl-explain')
       if (p) { p.textContent = explain; p.hidden = false }
       return
@@ -554,13 +566,13 @@ export function createTouchline(d: TouchlineDeps): Touchline {
   host.addEventListener('input', ev => {
     const input = ev.target as HTMLInputElement
     const row = input.closest<HTMLElement>('[data-dial]')
-    const club = g.clubs[g.userClubId]
-    if (!row || !club) return
+    if (!row) return
     const key = row.dataset.dial as typeof SLIDER_INFO[number]['key']
-    club.tactic[key] = Number(input.value)
+    const dials = dialsOf()
+    dials[key] = Number(input.value)
     A.tactics()
     row.querySelector('b')!.textContent = input.value
-    input.setAttribute('aria-valuetext', `${input.value}: ${sliderReadout(key, club.tactic[key])}`)
+    input.setAttribute('aria-valuetext', `${input.value}: ${sliderReadout(key, dials[key])}`)
   })
   nudge.addEventListener('click', () => { nudge.hidden = true; openSquad() })
 
