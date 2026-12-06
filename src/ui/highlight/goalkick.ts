@@ -89,12 +89,12 @@ function goalTarget(from: { x: number; y: number }, right: boolean, end: KickEnd
   // so either reads at a glance from any angle the camera has
   const y = end === 'good' || end === 'short' ? 35 + (a - 0.5) * 2.2
     : end === 'wide' ? 35 + (b < 0.5 ? -1 : 1) * (half + 1.8 + 1.8 * a)
-    : end === 'postIn' ? 35 + near * (half - 0.35)
+    : end === 'postIn' ? 35 + near * (half - 0.3)
     : 35 + near * (half + 0.1)
   // height over the line, above the ball's resting height: clear of the bar
   // by a metre and more on a good or wide kick, under it on a short one, and
   // on the upright itself above the bar off a post
-  const lift = end === 'short' ? 1.2 : end === 'postIn' ? 3.6 : end === 'postOut' ? 3.1 + a
+  const lift = end === 'short' ? 1.2 : end === 'postIn' ? 4.4 : end === 'postOut' ? 3.1 + a
     : 3.4 + Math.min(3.6, dist * 0.07)
   return { x, y, lift }
 }
@@ -125,11 +125,15 @@ export function goalFlight(from: { x: number; y: number }, right: boolean, end: 
   }
   // off the post: the upright stands on the goal line, so the ball stops there
   // and goes off it
-  const w = Math.min(1, (u - 1) * T / 0.55)
   const side = tg.y > 35 ? 1 : -1
   if (end === 'postIn') {
-    // off the inside of the upright, still above the bar, and down behind it between the posts
-    return { x: tg.x + dir * 4 * w, y: tg.y - side * 1.6 * w, lift: Math.max(0, tg.lift * (1 - w * w)) }
+    // off the inside of the upright and plainly over (owner, 6 Dec: "make it
+    // more obvious"): it kicks in towards the middle, carries on rising a
+    // little, crosses well inside the posts and high over the bar, and only
+    // then drops into the in-goal, so it can never read as bouncing out
+    const w = Math.min(1, (u - 1) * T / 1.0)
+    const rise = 1.4 * Math.sin(Math.min(1, w * 1.6) * Math.PI / 2) * (1 - w)
+    return { x: tg.x + dir * 7 * w, y: tg.y - (tg.y - 35) * Math.min(1, w * 1.4), lift: Math.max(0, tg.lift * (1 - w * w * w) + rise) }
   }
   // back off the upright into the field of play, away from the posts
   const v = Math.min(1, (u - 1) * T / 0.8)
