@@ -11,7 +11,8 @@
  *
  *   const labels = mountSlotLabels(layer, view)   // after view.resize, labels.update()
  *
- * The layer is an element laid exactly over the view's canvas.
+ * The layer is an element laid exactly over the view's canvas. With key: false only the
+ * numbers go on the room, for a screen that lists the lines in its own glass.
  */
 import type { OfficeView } from './office'
 import { t } from '../game/i18n'
@@ -34,7 +35,7 @@ const CSS = `
   border: 1px solid rgba(233, 190, 104, 0.55); font: 700 10.5px/1 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
 `
 
-export function mountSlotLabels(layer: HTMLElement, view: OfficeView, opts: { lite?: boolean; bottom?: number } = {}): { update: () => void; dispose: () => void } {
+export function mountSlotLabels(layer: HTMLElement, view: OfficeView, opts: { lite?: boolean; bottom?: number; key?: boolean } = {}): { update: () => void; dispose: () => void } {
   if (!document.getElementById('office-slots-css')) {
     const st = document.createElement('style'); st.id = 'office-slots-css'; st.textContent = CSS; document.head.appendChild(st)
   }
@@ -44,8 +45,9 @@ export function mountSlotLabels(layer: HTMLElement, view: OfficeView, opts: { li
     const el = document.createElement('div'); el.className = 'office-slot-n'; el.textContent = String(i + 1); el.dataset.slot = s.key
     root.appendChild(el); return el
   })
-  // the key, in the open floor below the desk
-  if (view.slots.length) {
+  // the key, in the open floor below the desk (the game's office screen lists the lines in its
+  // own panel instead, key: false, so the room carries one piece of glass)
+  if (view.slots.length && opts.key !== false) {
     const key = document.createElement('div'); key.className = `office-slot-key${opts.lite ? ' lite' : ''}`
     key.style.bottom = `${opts.bottom ?? 16}px`
     const h = document.createElement('h3'); h.textContent = t('office.slotsTitle')

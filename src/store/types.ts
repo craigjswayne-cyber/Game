@@ -25,6 +25,8 @@ export type Screen =
   | 'about' | 'supporter'
   // the scouting department's own page, under Training and Staff (owner)
   | 'scouting'
+  // the manager's office, in 3D (2.0): reached from the Club page and Legacy
+  | 'office'
 
 export interface NavEntry {
   screen: Screen

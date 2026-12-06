@@ -34,13 +34,17 @@ import { makeLighting, lookColours, type LightLook } from './light'
 import { discKit, type Kit } from './kit'
 import { disposeTree } from './dispose'
 import { motionOn } from './device'
+import { resolvePlaces, type ItemKind, type PlaceKind, type PlacedItem } from '../game/officeplaces'
 
 export type OfficeStyle = 'timber' | 'painted' | 'modern'
 export type OfficeShot = 'office' | 'title' | 'wall'
 
-export interface OfficeTrophy { kind: 'league' | 'cup' | 'europe' | 'plate'; name: string; season: string }
-export interface OfficeShirt { club: string; colors: [string, string] }
-export interface OfficeCutting { headline: string; sub?: string; date: string }
+/** EVERY EARNED THING can carry its id and the place the manager chose for it (officeplaces.ts):
+ *  a place id, or 'off' for taken down. Without a place it is put up in the room's own order */
+interface Placed { id?: string; place?: string }
+export interface OfficeTrophy extends Placed { kind: 'league' | 'cup' | 'europe' | 'plate'; name: string; season: string }
+export interface OfficeShirt extends Placed { club: string; colors: [string, string] }
+export interface OfficeCutting extends Placed { headline: string; sub?: string; date: string }
 /** a finished season, as a book on the shelf: the club's colours, the season and the finish on the spine */
 export interface OfficeSeason { season: number; label: string; text: string; colors: [string, string]; trophy?: boolean }
 /** WHAT FILLS EACH EMPTY PLACE, in the reader's language (fromgame.ts slotLabelsFor). A place
@@ -61,6 +65,9 @@ export interface OfficeSlotLabels {
 export interface OfficeSlot { key: string; label: string; at: [number, number, number]; corners: [number, number, number][]
   /** the brass plaque under the place, where its number goes in the glass */
   plaque: [number, number, number] }
+/** A PLACE FOR AN EARNED THING (officeplaces.ts), for the arrange screen's taps: its kind, the
+ *  thing in it (its id) or null, and its outline in the room */
+export interface OfficePlace { id: string; kind: PlaceKind; item: string | null; corners: [number, number, number][] }
 /** a book taken from the shelf: the season (the first, for a volume of several) and every season in it */
 export interface SeasonPick { season: number; seasons: number[]; text: string }
 
@@ -84,8 +91,8 @@ export interface OfficeSpec {
   shirts?: OfficeShirt[]
   cuttings?: OfficeCutting[]
   /** Test caps, one per national job held, in the nation's colours */
-  caps?: { nation: string; colour: string; trim?: string }[]
-  recordGate?: { att: number; opp: string; date: string }
+  caps?: ({ nation: string; colour: string; trim?: string } & Placed)[]
+  recordGate?: { att: number; opp: string; date: string } & Placed
   /** the club jacket, hung on the coat hook as an object (never worn by anyone) */
   jacket?: boolean
   /** faint outlines where earned things will go (the arrange screen) */
@@ -109,6 +116,11 @@ export interface OfficeView {
   stats: () => { meshes: number; tris: number }
   /** the empty places and their lines (only with showSlots); pin() puts them on the screen */
   slots: OfficeSlot[]
+  /** every place for an earned thing, full or empty, and what is in it (the arrange screen) */
+  places: OfficePlace[]
+  /** build the room again from a new spec (style, jacket, placings, showSlots), the window's
+   *  picture kept: the look and the ground stay as the view was made with */
+  rebuild: (spec: OfficeSpec) => void
   /** A BOOK TAKEN FROM THE SHELF: called with the season when a spine is tapped, so the app can
    *  open that season's Annual page. Set it after the view is made; null for none */
   onSeason: ((pick: SeasonPick) => void) | null
@@ -140,8 +152,8 @@ const TICKET_X = 1.24
 const CASE = { x0: 1.2, x1: 1.98, d: 0.3, h: 0.9, shelf: 0.46 }
 /** the books' widths: a season, and a volume of several folded together */
 const BOOK_W = 0.046, VOL_W = 0.07
-/** the caps' place at the sideboard's end */
-const CAP_AT = { x: -0.8 }
+/** the caps' place on the sideboard, in the front row at the left (the right end is behind the desk lamp from the door) */
+const CAP_AT = { x: -1.62 }
 /** how far beyond the glass the window's picture hangs */
 const OUT_D = 6
 
@@ -517,6 +529,8 @@ export interface OfficeScene {
   chair: THREE.Object3D
   /** the empty places and their lines (with showSlots) */
   slots: OfficeSlot[]
+  /** every place for an earned thing and what is in it */
+  places: OfficePlace[]
   /** the books on the shelf, each with its box in the room, for a tap */
   spines: { pick: SeasonPick; min: THREE.Vector3; max: THREE.Vector3 }[]
   /** the dust in the window's light (null on a night or a dull day) and how it moves */
@@ -873,12 +887,33 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
   }
 
   // ---- THE EARNED THINGS ----
-  // TROPHIES on the sideboard: a cup with handles, a plate on a stand, the big European cup
-  const trophies = spec.fresh ? [] : (spec.trophies ?? []).slice(0, 4)
+  // Every earned thing has a place of its kind (officeplaces.ts): the manager's choice, or the
+  // room's own order. Five places on the sideboard for the trophies and the caps, two big frames
+  // for the shirts, four small ones for the cuttings and the record gate ticket.
   const shelfY = SIDEBOARD.h, shelfZ = ZB + SIDEBOARD.d / 2 + 0.02
   const trophySlots = [-1.5, -1.25, -1.0, -1.37].map((x, i) => ({ x, z: shelfZ + (i === 3 ? 0.1 : -0.02) }))
-  trophies.forEach((t, i) => {
-    const s = trophySlots[i], m = t.kind === 'plate' || t.kind === 'cup' ? SILVER : GOLD
+  const PLACE_AT: Record<string, { x: number; y: number; z: number }> = {
+    'shelf-1': { ...trophySlots[0], y: shelfY }, 'shelf-2': { ...trophySlots[1], y: shelfY }, 'shelf-3': { ...trophySlots[2], y: shelfY },
+    // the fifth in the front row too, clear of the desk lamp, which hides the sideboard's far end from the door
+    'shelf-4': { ...trophySlots[3], y: shelfY }, 'shelf-5': { x: CAP_AT.x, z: shelfZ + 0.1, y: shelfY },
+    // the shirts and the cuttings sit a step in from the corner, which is the coat hook's
+    'frame-1': { x: 1.24, y: 1.5, z: ZB }, 'frame-2': { x: 1.7, y: 1.5, z: ZB },
+    'small-1': { x: 1.13, y: 1.0, z: ZB }, 'small-2': { x: 1.46, y: 1.0, z: ZB }, 'small-3': { x: 1.79, y: 1.0, z: ZB },
+    // the record gate ticket's own place, over the first shirt
+    'small-4': { x: TICKET_X, y: 2.2, z: ZB },
+  }
+  const earned = (kind: ItemKind, list: Placed[] | undefined) => (spec.fresh ? [] : list ?? []).map((x, i): PlacedItem & { i: number } => ({ id: x.id ?? `${kind}:${i}`, kind, place: x.place, i }))
+  const all = [
+    ...earned('trophy', spec.trophies), ...earned('cap', spec.caps), ...earned('shirt', spec.shirts),
+    // the paper has room for three cuttings
+    ...earned('cutting', spec.cuttings?.slice(0, 3)), ...earned('ticket', spec.recordGate ? [spec.recordGate] : []),
+  ]
+  const placed = resolvePlaces(all).at
+  const where = (kind: ItemKind) => all.filter(x => x.kind === kind && placed.has(x.id)).map(x => ({ i: x.i, id: x.id, p: PLACE_AT[placed.get(x.id)!] }))
+  // TROPHIES on the sideboard: a cup with handles, a plate on a stand, the big European cup
+  const trophies = where('trophy')
+  trophies.forEach(({ i, p: s }) => {
+    const t = spec.trophies![i], m = t.kind === 'plate' || t.kind === 'cup' ? SILVER : GOLD
     const plinth = spec.style === 'modern' ? '#1d2022' : '#2a1d15'
     box(0.14, 0.06, 0.14, plinth, s.x, shelfY, s.z)
     if (t.kind === 'plate') {
@@ -896,11 +931,12 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
     }
     if (t.kind === 'league') { const lid = mesh(new THREE.ConeGeometry(0.05 * big, 0.08 * big, 10), m); lid.position.set(s.x, shelfY + 0.06 + 0.34 * big, s.z) }
   })
-  // CAPS: a velvet cap with a gold tassel for each national job, at the end of the sideboard, in
-  // the nation's colours: the crown in the shirt's, the peak in the second
-  const caps = spec.fresh ? [] : (spec.caps ?? []).slice(0, 2)
-  caps.forEach((c, i) => {
-    const x = CAP_AT.x, z = shelfZ + 0.08, y = shelfY + i * 0.045
+  // CAPS: a velvet cap with a gold tassel for each national job, in the nation's colours: the
+  // crown in the shirt's, the peak in the second. In the sideboard's front row unless moved
+  const caps = where('cap')
+  caps.forEach(({ i, p: s }) => {
+    const c = spec.caps![i]
+    const x = s.x, z = Math.min(s.z + 0.06, shelfZ + 0.1), y = shelfY
     const crown = mesh(new THREE.SphereGeometry(0.075, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), c.colour); crown.scale.y = 0.7; crown.position.set(x, y + 0.01, z)
     const peak = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.008, 12, 1, false, -0.9, 1.8), c.trim ?? c.colour); peak.position.set(x, y + 0.008, z + 0.05)
     const braid = mesh(new THREE.TorusGeometry(0.074, 0.005, 4, 18), GOLD); braid.rotation.x = Math.PI / 2; braid.position.set(x, y + 0.012, z)
@@ -916,16 +952,14 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
     return s
   })()
   const shirtGeo = new THREE.ExtrudeGeometry(shirtShape, { depth: 0.012, bevelEnabled: false })
-  const shirts = spec.fresh ? [] : (spec.shirts ?? []).slice(0, 2)
   const frameAt = (x: number, y: number, w: number, h: number, mount: string) => {
     const F = spec.style === 'modern' ? '#1d2022' : spec.style === 'painted' ? '#e6e1d4' : '#2e1f15'
     box(w, h, 0.03, F, x, y, ZB + 0.015)
     box(w - 0.05, h - 0.05, 0.01, mount, x, y + 0.025, ZB + 0.032)
   }
-  // the shirts and the cuttings sit a step in from the corner, which is the coat hook's
-  const shirtSlots = [{ x: 1.24, y: 1.5 }, { x: 1.7, y: 1.5 }]
-  shirts.forEach((sh, i) => {
-    const s = shirtSlots[i]
+  const shirts = where('shirt')
+  shirts.forEach(({ i, p: s }) => {
+    const sh = spec.shirts![i]
     frameAt(s.x, s.y, 0.4, 0.58, '#ece7dc')
     const [c1, c2] = sh.colors
     const body = mesh(shirtGeo, c1); body.position.set(s.x, s.y + 0.3, ZB + 0.04); body.scale.setScalar(0.85)
@@ -933,19 +967,40 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
     band.castShadow = false
     const collar = box(0.1, 0.022, 0.004, c2, s.x, s.y + 0.44, ZB + 0.054); collar.castShadow = false
   })
-  // CUTTINGS and the ticket: small frames under the shirts
-  const cutSlots = [{ x: 1.13, y: 1.0 }, { x: 1.46, y: 1.0 }, { x: 1.79, y: 1.0 }]
-  const cuts = spec.fresh ? [] : (spec.cuttings ?? []).slice(0, 3)
-  cuts.forEach((_, i) => {
-    const s = cutSlots[i], w = 0.26, h = 0.33
-    frameAt(s.x, s.y, w + 0.05, h + 0.05, '#ece7dc')
-    sheet(R[`cut${i}`], w - 0.03, h - 0.03, [s.x, s.y + 0.025 + h / 2, ZB + 0.039], [0, 0, 0])
+  // CUTTINGS and the ticket: small frames. A cutting stands upright; the ticket lies long, in
+  // the middle of a cutting's height when it hangs in a cutting's place
+  const CUT = { w: 0.31, h: 0.38 }, TK = { w: 0.36, h: 0.28 * (R.ticket.h / R.ticket.w) + 0.08 }
+  const ticketY = (id: string, y: number) => (id === 'small-4' ? y : y + (CUT.h - TK.h) / 2)
+  const cuts = where('cutting')
+  cuts.forEach(({ i, p: s }) => {
+    const w = 0.26, h = 0.33
+    // a cutting in the ticket's place hangs from the same top line as the ticket would
+    const y = s === PLACE_AT['small-4'] ? s.y + TK.h - CUT.h + 0.02 : s.y
+    frameAt(s.x, y, w + 0.05, h + 0.05, '#ece7dc')
+    sheet(R[`cut${i}`], w - 0.03, h - 0.03, [s.x, y + 0.025 + h / 2, ZB + 0.039], [0, 0, 0])
   })
-  if (!spec.fresh && spec.recordGate) {
-    const x = TICKET_X, y = 2.2, w = 0.28, h = w * (R.ticket.h / R.ticket.w)
+  const tickets = where('ticket')
+  tickets.forEach(({ p: s }) => {
+    const key = Object.keys(PLACE_AT).find(k => PLACE_AT[k] === s)!
+    const x = s.x, y = ticketY(key, s.y), w = 0.28, h = w * (R.ticket.h / R.ticket.w)
     frameAt(x, y, w + 0.08, h + 0.08, '#20262a')
     sheet(R.ticket, w, h, [x, y + 0.04 + h / 2, ZB + 0.039], [0, 0, 0.04])
+  })
+  // every place's outline in the room, for the arrange screen's taps and for the empty ones' chalk
+  const PLACE_BOX: Record<PlaceKind, (id: string) => { w: number; h: number }> = {
+    shelf: () => ({ w: 0.2, h: 0.36 }),
+    frame: () => ({ w: 0.4, h: 0.58 }),
+    small: id => (id === 'small-4' ? { w: TK.w, h: TK.h } : { w: CUT.w, h: CUT.h }),
   }
+  const inPlace = new Map([...placed].map(([item, place]) => [place, item]))
+  const places: OfficePlace[] = Object.entries(PLACE_AT).map(([id, p]) => {
+    const kind: PlaceKind = id.startsWith('shelf') ? 'shelf' : id.startsWith('frame') ? 'frame' : 'small'
+    const { w, h } = PLACE_BOX[kind](id)
+    const corners: [number, number, number][] = kind === 'shelf'
+      ? [[p.x - w / 2, shelfY, p.z + 0.09], [p.x + w / 2, shelfY, p.z + 0.09], [p.x + w / 2, shelfY + h, ZB + 0.01], [p.x - w / 2, shelfY + h, ZB + 0.01]]
+      : [[p.x - w / 2, p.y, ZB + 0.012], [p.x + w / 2, p.y, ZB + 0.012], [p.x + w / 2, p.y + h, ZB + 0.012], [p.x - w / 2, p.y + h, ZB + 0.012]]
+    return { id, kind, item: inPlace.get(id) ?? null, corners }
+  })
 
   // THE COAT HOOK in the corner, and the club jacket on it as a thing hung up (never worn)
   {
@@ -956,7 +1011,7 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
       const k = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.07, 6), BRASS); k.rotation.x = Math.PI / 2; k.position.set(hx + dx, hy, ZB + 0.06)
       const tip = mesh(new THREE.SphereGeometry(0.013, 6, 4), BRASS); tip.position.set(hx + dx, hy + 0.004, ZB + 0.095)
     }
-    if (spec.jacket && !spec.fresh) {
+    if (spec.jacket) {
       // the club jacket on its hanger, face on: shoulders, the body, the placket and collar in the second colour
       const [c1, c2] = spec.club.colors
       const js = new THREE.Shape([[-0.05, 0.03], [0.05, 0.03], [0.21, -0.04], [0.245, -0.13], [0.235, -0.7], [-0.235, -0.7], [-0.245, -0.13], [-0.21, -0.04]].map(([x, y]) => new THREE.Vector2(x, y)))
@@ -1065,7 +1120,7 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
   // with corner ticks and the faintest wash inside; on the sideboard a soft lit plinth. Each
   // empty place carries a small brass plaque, and its line (what fills it, from the game's own
   // goals) goes up in the slots list for the screen to lay over the room in the glass. A place
-  // with nothing honest to wait for is not outlined.
+  // with nothing honest to wait for has no plaque.
   const slots: OfficeSlot[] = []
   if (spec.showSlots) {
     const lineGeos: THREE.BufferGeometry[] = [], washGeos: THREE.BufferGeometry[] = [], glowGeos: THREE.BufferGeometry[] = []
@@ -1104,15 +1159,26 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
       box(0.1, 0.022, 0.004, plaque, x, shelfY - 0.03, ZB + SIDEBOARD.d + 0.017)
       slots.push({ key, label, at: [x, shelfY + 0.16, z], plaque: [x, shelfY - 0.019, ZB + SIDEBOARD.d + 0.02], corners: [[x - 0.13, shelfY, z], [x + 0.13, shelfY, z], [x + 0.13, shelfY + 0.36, ZB + 0.01], [x - 0.13, shelfY + 0.36, ZB + 0.01]] })
     }
-    // the trophies' places: as many as there are honest goals for them (all three without lines)
-    const tl = lab.trophies
-    trophySlots.slice(trophies.length, 3).slice(0, tl ? tl.length : 3).forEach((s, i) => shelfSlot(`trophy${i}`, tl?.[i], s.x, s.z))
-    // the cap's place, at the sideboard's end, while the career has none
-    if (!caps.length && lab.cap) shelfSlot('cap', lab.cap, CAP_AT.x, shelfZ + 0.04)
-    if (spec.fresh || !spec.recordGate) wallSlot('ticket', lab.ticket, TICKET_X, 2.2, 0.36, 0.21)
-    shirtSlots.slice(shirts.length).forEach((s, i) => wallSlot(`shirt${shirts.length + i}`, lab.shirts?.[shirts.length + i], s.x, s.y, 0.4, 0.58))
-    const cl = lab.cuttings
-    cutSlots.slice(cuts.length).slice(0, cl ? cl.length : 3).forEach((s, i) => wallSlot(`cutting${i}`, cl?.[i], s.x, s.y, 0.31, 0.38))
+    // EVERY EMPTY PLACE IS OUTLINED while arranging, since any of them can take a thing of its
+    // kind. The plain lines go on the empty places in order: the cap's on the sideboard's end
+    // while the career has none, the trophies' on the others; the ticket's over the first shirt
+    // while there is no record gate; the shirts' and the cuttings' on the rest
+    const empty = (kind: PlaceKind) => places.filter(pl => pl.kind === kind && !pl.item).map(pl => pl.id)
+    const lines = new Map<string, string>()
+    const give = (ids: string[], ls: string[] | undefined) => ids.forEach((id, j) => { if (ls?.[j]) lines.set(id, ls[j]) })
+    const shelfFree = empty('shelf')
+    if (!all.some(x => x.kind === 'cap') && lab.cap && shelfFree.includes('shelf-5')) lines.set('shelf-5', lab.cap)
+    give(shelfFree.filter(id => !lines.has(id)), lab.trophies)
+    give(empty('frame'), lab.shirts?.slice(all.filter(x => x.kind === 'shirt').length))
+    const smallFree = empty('small')
+    if (!spec.recordGate && lab.ticket && smallFree.includes('small-4')) lines.set('small-4', lab.ticket)
+    give(smallFree.filter(id => id !== 'small-4'), lab.cuttings)
+    for (const pl of places) {
+      if (pl.item) continue
+      const p = PLACE_AT[pl.id], { w, h } = PLACE_BOX[pl.kind](pl.id)
+      if (pl.kind === 'shelf') shelfSlot(pl.id, lines.get(pl.id), p.x, p.z)
+      else wallSlot(pl.id, lines.get(pl.id), p.x, p.y, w, h)
+    }
     const glowTex = (() => {
       const c = document.createElement('canvas'); c.width = c.height = 128
       const g = c.getContext('2d')!, gr = g.createRadialGradient(64, 64, 4, 64, 64, 64)
@@ -1292,7 +1358,7 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
 
   scene.background = new THREE.Color('#1b1510')
   return {
-    scene, anchors, outside, sun, chair, motes, drift, slots, spines,
+    scene, anchors, outside, sun, chair, motes, drift, slots, spines, places,
     dispose: () => { disposeTree(scene); scene.clear(); spineTex?.dispose() },
   }
 }
@@ -1398,15 +1464,18 @@ export function createOfficeView(spec: OfficeSpec, opts: { shot?: OfficeShot; li
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.12
 
-  const room = buildOffice(spec)
+  let room = buildOffice(spec)
   // the window's picture, the opening's own shape, sharp enough for the title's close look
   const tw = lite ? 640 : 1100
   const win = windowView(renderer, spec.ground, spec.look, tw, Math.round(tw / OUT_ASPECT))
-  const om = room.outside.material as THREE.MeshBasicMaterial
-  om.map = win.texture
-  // the view is brighter than the room, as a real window is in the day; at night the lit ground in the dark
-  om.color.setScalar(spec.look === 'flood' ? 0.95 : 1.12)
-  om.needsUpdate = true
+  const glaze = (r: OfficeScene) => {
+    const om = r.outside.material as THREE.MeshBasicMaterial
+    om.map = win.texture
+    // the view is brighter than the room, as a real window is in the day; at night the lit ground in the dark
+    om.color.setScalar(spec.look === 'flood' ? 0.95 : 1.12)
+    om.needsUpdate = true
+  }
+  glaze(room)
   // after the ground's own pass the shadow maps must be drawn again for the room
   renderer.shadowMap.needsUpdate = true
 
@@ -1460,7 +1529,9 @@ export function createOfficeView(spec: OfficeSpec, opts: { shot?: OfficeShot; li
   // A BOOK TAKEN FROM THE SHELF: a tap on a spine (its box in the room), or failing that the spine
   // nearest the tap within a finger's width, since a book is a few pixels wide from the door
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hitAt = new THREE.Vector3()
-  const centre = (sp: OfficeScene['spines'][number]) => new THREE.Vector3().addVectors(sp.min, sp.max).multiplyScalar(0.5)
+  // the middle of the spine's face, where the eye and the finger find the book (the middle of its box
+  // lies behind the face, and from the door the ray to it passes through the book beside it)
+  const centre = (sp: OfficeScene['spines'][number]) => new THREE.Vector3((sp.min.x + sp.max.x) / 2, (sp.min.y + sp.max.y) / 2, sp.max.z)
   const project = (v: THREE.Vector3) => { const p = v.clone().project(camera); return { x: (p.x + 1) / 2 * size.w, y: (1 - p.y) / 2 * size.h } }
   const seasonAt = (x: number, y: number): SeasonPick | null => {
     if (!room.spines.length) return null
@@ -1489,11 +1560,22 @@ export function createOfficeView(spec: OfficeSpec, opts: { shot?: OfficeShot; li
   canvas.addEventListener('pointerup', onUp)
   const view: OfficeView = {
     canvas,
-    slots: room.slots,
+    get slots() { return room.slots },
+    get places() { return room.places },
+    // THE ROOM AGAIN, the window kept: a new style, the jacket, a thing moved. The ground outside
+    // is drawn once per view, so only the room is built again (the same light and the same ground)
+    rebuild: next => {
+      const old = room
+      ;(old.outside.material as THREE.MeshBasicMaterial).map = null
+      room = buildOffice({ ...next, look: spec.look, ground: spec.ground })
+      glaze(room); old.dispose()
+      renderer.shadowMap.needsUpdate = true
+      frame(); render()
+    },
     onSeason: null,
     seasonAt,
     seasonPins: () => room.spines.map(sp => ({ ...sp.pick, ...project(centre(sp)) })),
-    anchors: room.anchors,
+    get anchors() { return room.anchors },
     resize: (w, h) => { size = { w, h }; renderer.setSize(w, h, false); frame(); render() },
     setShot: s => { shot = s; frame(); render() },
     pin: p => {

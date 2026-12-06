@@ -35,10 +35,12 @@ import type { OfficeSpec, OfficeStyle, OfficeTrophy, OfficeSlotLabels } from './
 import type { LightLook } from './light'
 import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natKit } from '../data/natcolours'
 import { seasonLabel } from '../game/model/calendar'
-import { t, ord, compLabel } from '../game/i18n'
+import { t, ord, compLabel, localeTag } from '../game/i18n'
 import { dreamState } from '../game/dream'
 import { rivalsOf } from '../game/rivalries'
 import { estateStyleOf } from '../game/estatestyle'
+import { normaliseOffice, resolvePlaces, type ItemKind, type OfficePrefs } from '../game/officeplaces'
+import { nationName } from '../game/nations'
 
 export interface GroundOpts {
   /** the fixture being played here (its week, its venue, its attendance) */
@@ -191,7 +193,10 @@ export function slotLabelsFor(state: GameState): OfficeSlotLabels {
   }
 }
 
-export function officeFor(state: GameState, opts: { style?: OfficeStyle; look?: LightLook; fresh?: boolean } = {}): OfficeSpec {
+/** the save's office (state.office): style, jacket and the manager's placings, healed */
+export const officePrefs = (state: GameState): OfficePrefs => normaliseOffice(state.office)
+
+export function officeFor(state: GameState, opts: { style?: OfficeStyle; look?: LightLook; fresh?: boolean; jacket?: boolean } = {}): OfficeSpec {
   const id = state.userClubId
   const club = state.clubs[id]
   const name = (cid: string) => state.clubs[cid]?.short ?? cid
@@ -202,18 +207,22 @@ export function officeFor(state: GameState, opts: { style?: OfficeStyle; look?: 
     .sort((a, b) => b.week - a.week)[0]
   const us = last ? (last.homeId === id ? last.homeScore : last.awayScore) : 0
   const them = last ? (last.homeId === id ? last.awayScore : last.homeScore) : 0
+  const prefs = officePrefs(state)
+  const place = (id: string) => prefs.placements[id]
+  // the newest silver first: when the sideboard is full, the latest trophy is the one on show
   const trophies: OfficeTrophy[] = (state.mgr?.trophies ?? []).map(tr => {
     const comp = state.comps[tr.compId]
     const kind: OfficeTrophy['kind'] = /eur|champ|chal/i.test(tr.compId) ? 'europe' : comp?.type === 'league' ? 'league' : 'cup'
-    return { kind, name: comp?.name ?? tr.compId, season: seasonLabel(tr.season) }
-  })
+    const id = `trophy:${tr.compId}:${tr.season}`
+    return { id, place: place(id), kind, name: compLabel(comp?.name ?? t(`compName.${tr.compId.replace(':', '_')}`)), season: seasonLabel(tr.season) }
+  }).reverse()
   // a shirt for every club the manager has run: the trophies' and the finishes' clubs, and this one
   const clubs = [...new Set([id, ...(state.mgr?.finishes ?? []).map(f => f.clubId), ...(state.mgr?.trophies ?? []).map(tr => tr.clubId)].filter((c): c is string => !!c && !!state.clubs[c]))]
   const fresh = opts.fresh ?? (!last && !trophies.length && !(state.ledger ?? []).length)
   // a cap for every national side coached: the finished stints, and the one in hand
   const nats = [...new Set([...(state.natHistory ?? []).map(n => n.nat), ...(state.natTeam ? [state.natTeam] : [])])]
   return {
-    style: opts.style ?? 'timber',
+    style: opts.style ?? prefs.style,
     look: opts.look ?? 'sun',
     club: { name: club.name, short: club.short, code: clubCode(club.short), colors: club.colors },
     ground: groundFor(state, id),
@@ -225,13 +234,16 @@ export function officeFor(state: GameState, opts: { style?: OfficeStyle; look?: 
       date: t('office.backDate', { n: last.week }),
     } : undefined,
     trophies,
-    shirts: clubs.map(c => ({ club: state.clubs[c].short, colors: state.clubs[c].colors })),
+    shirts: clubs.map(c => ({ id: `shirt:${c}`, place: place(`shirt:${c}`), club: state.clubs[c].short, colors: state.clubs[c].colors })),
     // the ledger's own line, in the reader's language (the news filed it in English)
-    cuttings: (state.ledger ?? []).slice(-3).reverse().map(e => ({ headline: t(e.k, e.v), date: t('office.cutDate', { season: seasonLabel(e.season), n: e.week }) })),
+    cuttings: (state.ledger ?? []).slice(-3).reverse().map(e => {
+      const id = `cut:${e.k}:${e.season}:${e.week}`
+      return { id, place: place(id), headline: t(e.k, e.v), date: t('office.cutDate', { season: seasonLabel(e.season), n: e.week }) }
+    }),
     // each in the nation's own colours (data/natcolours.ts), the women's side as the men's
-    caps: nats.map(n => { const k = natKit(n.replace(/^w:/, '')) ?? NAT_KIT_FALLBACK; return { nation: n, colour: k[0], trim: k[1] } }),
-    recordGate: state.gateRecord ? { att: state.gateRecord.att, opp: name(state.gateRecord.oppId), date: seasonLabel(state.gateRecord.season) } : undefined,
-    jacket: true,
+    caps: nats.map(n => { const k = natKit(n.replace(/^w:/, '')) ?? NAT_KIT_FALLBACK; return { id: `cap:${n}`, place: place(`cap:${n}`), nation: n, colour: k[0], trim: k[1] } }),
+    recordGate: state.gateRecord ? { id: 'ticket', place: place('ticket'), att: state.gateRecord.att, opp: name(state.gateRecord.oppId), date: seasonLabel(state.gateRecord.season) } : undefined,
+    jacket: opts.jacket ?? prefs.jacket,
     // a book for every season finished, in the colours of the club it was at
     seasons: (state.mgr?.finishes ?? []).map(f => {
       const c = state.clubs[f.clubId ?? id] ?? club
@@ -241,4 +253,27 @@ export function officeFor(state: GameState, opts: { style?: OfficeStyle; look?: 
     }),
     slotLabels: slotLabelsFor(state),
   }
+}
+
+/** AN EARNED THING, as the office screen lists it: its id (the save's key for its place), its
+ *  kind, a plain name and a second line, and where it is now (a place id, or null: not on show) */
+export interface OfficeItem { id: string; kind: ItemKind; name: string; line: string; place: string | null }
+
+/** everything the career has earned for the room, in the room's own order, and where each sits */
+export function officeItemsFor(spec: OfficeSpec): OfficeItem[] {
+  if (spec.fresh) return []
+  const out: OfficeItem[] = []
+  for (const tr of spec.trophies ?? []) out.push({ id: tr.id!, kind: 'trophy', name: tr.name, line: tr.season, place: null })
+  for (const c of spec.caps ?? []) out.push({ id: c.id!, kind: 'cap', name: t('office.itemCap', { nation: nationName(c.nation.replace(/^w:/, '')) }), line: '', place: null })
+  for (const sh of spec.shirts ?? []) out.push({ id: sh.id!, kind: 'shirt', name: t('office.itemShirt', { club: sh.club }), line: '', place: null })
+  for (const c of (spec.cuttings ?? []).slice(0, 3)) out.push({ id: c.id!, kind: 'cutting', name: c.headline, line: c.date, place: null })
+  if (spec.recordGate) out.push({ id: 'ticket', kind: 'ticket', name: t('office.itemTicket'), line: t('office.itemTicketLine', { n: spec.recordGate.att.toLocaleString(localeTag()), opp: spec.recordGate.opp }), place: null })
+  const { at } = resolvePlaces(out.map(x => ({ id: x.id, kind: x.kind, place: placeOf(spec, x.id) })))
+  for (const x of out) x.place = at.get(x.id) ?? null
+  return out
+}
+/** the place the spec carries for a thing (the save's choice), if any */
+function placeOf(spec: OfficeSpec, id: string): string | undefined {
+  const all: { id?: string; place?: string }[] = [...spec.trophies ?? [], ...spec.caps ?? [], ...spec.shirts ?? [], ...(spec.cuttings ?? []).slice(0, 3), ...(spec.recordGate ? [spec.recordGate] : [])]
+  return all.find(x => x.id === id)?.place
 }
