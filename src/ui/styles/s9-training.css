@@ -49,3 +49,4 @@
 .s9f .filter-line > .filter-btn.on { background: var(--glass-3); border-color: transparent; color: var(--text-primary); }
 .s9f .card .btn.dev-act { background: none; border: 0; color: var(--primary); min-height: 44px; }
 .s9f .card .btn.dev-act:disabled { color: var(--text-muted); }
+.staff9 .staff-acts > * { min-width: 52px; }

@@ -103,7 +103,7 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
           <SectionTitle sub={tableComp?.champion
             ? t('fixtures.champions', { club: teamShort(game, tableComp.champion) })
             : tableComp?.table.some(r => r.p > 0)
-              ? t('fixtures.roundsPlayed', { n: Math.max(...tableComp.table.map(r => r.p)) })
+              ? t('tables.roundsPlayed', { n: Math.max(...tableComp.table.map(r => r.p)) })
               : t('fixtures.noGamesYet')}>
             {compLabel(tableComp?.name) ?? t('fixtures.leagueTable')}
           </SectionTitle>
