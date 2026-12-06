@@ -814,6 +814,14 @@ Object.assign(window, {
     day,
     celebrate, crest: (home: boolean, size = 44) => crestOf(home ? homeClub : awayClub, size),
     /** pose the walk-out or full time at t seconds (pause first) */
-    walkout: (t: number) => walk?.at('walkout', t), fulltime: (t: number) => walk?.at('fulltime', t), subs: () => walk?.subs(),
+    // each posed as play reaches it: the scorebug, the possession and the ground's screens
+    // nil-nil at the walk-out and at the last line of the match at full time, then the
+    // scene itself (which puts Kick-off or FT on the clock)
+    walkout: (t: number) => {
+      $('.sb-score').textContent = '0 – 0'; showPossession(-1)
+      view.setScore(hName.textContent ?? '', aName.textContent ?? '', 0, 0, 0); walk?.at('walkout', t)
+    },
+    fulltime: (t: number) => { const last = events.length - 1; shownTo = -1; showLines(last); showPossession(last); walk?.at('fulltime', t) },
+    subs: () => walk?.subs(),
   },
 })

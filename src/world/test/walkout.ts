@@ -524,9 +524,13 @@ export function createWalkout(d: WalkoutDeps): Walkout {
         if (c) cap.innerHTML = `<span>${c.label}</span><b>${c.title}</b>`
         cap.classList.toggle('in', !!c)
       }
+      card.classList.remove('in')
     } else {
       setScorebug('FT')
       card.classList.toggle('in', t > 0.4 && t < end - 0.3)
+      // no pre-match pill or anthem line once it is over (a pose can come straight from the walk-out)
+      chip.classList.remove('in')
+      if (capShown) { capShown = ''; cap.classList.remove('in') }
     }
   }
 
