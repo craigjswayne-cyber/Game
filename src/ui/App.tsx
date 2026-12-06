@@ -584,7 +584,16 @@ export default function App() {
   const onTour = !!game && islesCoach(game)
     && game.week >= TOUR_WEEKS[0] - 1 && game.week <= TOUR_WEEKS[TOUR_WEEKS.length - 1]
   const worn = onTour ? 'tour' : skin
-  const appClass = `app${tablet ? ' tablet' : ''}${night ? ' night' : ''}${worn !== 'default' ? ` skin-${worn}` : ''}`
+  // THE LIVE MATCH STAYS AT NIGHT (2.0, the Art Bible: day mode is the pale
+  // panel "wherever it works; screens that would lose contrast stay night").
+  // The match is played over the floodlit ground and its glass, team-colour
+  // lines and pitch labels are made for a dark pane: a pale one over the
+  // ground loses them. So while a match is on, the app wears the night half
+  // of whichever skin is chosen, and day comes back at the final whistle's
+  // Continue. The setting itself is untouched.
+  const live = useStore(s => !!s.liveMatch)
+  const nightWorn = night || (live && cur.screen === 'matchday')
+  const appClass = `app${tablet ? ' tablet' : ''}${nightWorn ? ' night' : ''}${worn !== 'default' ? ` skin-${worn}` : ''}`
 
   // NO DESK, NO DESK SCREENS (19E). Resigning or getting sacked sets
   // unemployed but leaves the nav trail - and the resume-where feature
