@@ -246,6 +246,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   let fogBase = 0
 
   const pv = new THREE.Vector3()
+  const pp = { x: 0, y: 0 }
   const place = (d: Disc, p: { x: number; y: number }, down: number, aloft: number) => {
     const v = W(p.x, p.y, pv)
     d.group.position.set(v.x, aloft * 1.6, v.z)
@@ -329,9 +330,12 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
         mx1[i] += (sx[i] - p.x - mx1[i]) * ease; my1[i] += (sy[i] - p.y - my1[i]) * ease
         ox[i] += (mx1[i] - ox[i]) * ease; oy[i] += (my1[i] - oy[i]) * ease
       }
+      // one scratch point for every disc, not a new object for each of the 30 a frame (review M-6)
       for (let i = 0; i < 15; i++) {
-        place(home[i], { x: frame.home[i].x + ox[i], y: frame.home[i].y + oy[i] }, frame.down[i] ?? 0, frame.aloft[i] ?? 0)
-        place(away[i], { x: frame.away[i].x + ox[15 + i], y: frame.away[i].y + oy[15 + i] }, frame.down[15 + i] ?? 0, frame.aloft[15 + i] ?? 0)
+        pp.x = frame.home[i].x + ox[i]; pp.y = frame.home[i].y + oy[i]
+        place(home[i], pp, frame.down[i] ?? 0, frame.aloft[i] ?? 0)
+        pp.x = frame.away[i].x + ox[15 + i]; pp.y = frame.away[i].y + oy[15 + i]
+        place(away[i], pp, frame.down[15 + i] ?? 0, frame.aloft[15 + i] ?? 0)
       }
       W(frame.ball.x, frame.ball.y, bv)
       const carried = frame.carrier >= 0 && frame.lift < 0.3
