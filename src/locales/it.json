@@ -10527,5 +10527,28 @@
   "oneOff": "Acquisto unico. La carriera in un club resta gratuita.",
   "needNation": "Scegli un paese per continuare.",
   "failed": "Quel paese non gioca test in questo gioco. Scegline un altro."
+ },
+ "office": {
+  "backWonClose": "Tenuto fino alla fine",
+  "backWon": "Una buona giornata di lavoro",
+  "backWonBig": "Partita senza storia",
+  "backDrawn": "Pari e patta",
+  "backLostClose": "Battuti, ma di poco",
+  "backLost": "Inferiori in giornata",
+  "backLostBig": "Un lungo pomeriggio",
+  "backDate": "Settimana {n}",
+  "cutDate": "{season} · settimana {n}",
+  "slotLeague": "Campioni: {comp}",
+  "slotCup": "Vincitori: {comp}",
+  "slotDream": "Il sogno: {dream}",
+  "slotCap": "Un cap in un test match",
+  "slotShirtFirst": "Una prima partita in panchina",
+  "slotShirtNext": "Il prossimo club che allenerai",
+  "slotFirstAway": "Una prima vittoria in trasferta",
+  "slotFirstDerby": "Una prima vittoria in un derby",
+  "slotUnbeaten": "{n} partite di campionato senza sconfitte",
+  "slotRecordGate": "Un pubblico record in casa",
+  "spine": "{season} · {finish}",
+  "slotsTitle": "Cosa andrà in ogni posto"
  }
 }

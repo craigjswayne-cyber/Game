@@ -9991,5 +9991,28 @@
   "oneOff": "買い切りです。クラブでのキャリアは無料のままです。",
   "needNation": "続けるには国を選んでください。",
   "failed": "その国はこのゲームでテストマッチがありません。別の国を選んでください。"
+ },
+ "office": {
+  "backWonClose": "最後まで守り切った",
+  "backWon": "よい仕事ぶり",
+  "backWonBig": "大差の快勝",
+  "backDrawn": "痛み分け",
+  "backLostClose": "惜敗",
+  "backLost": "力負けの一日",
+  "backLostBig": "長い午後",
+  "backDate": "第{n}週",
+  "cutDate": "{season} · 第{n}週",
+  "slotLeague": "{comp} 優勝",
+  "slotCup": "{comp} 優勝",
+  "slotDream": "夢: {dream}",
+  "slotCap": "テストマッチのキャップ",
+  "slotShirtFirst": "初めての指揮試合",
+  "slotShirtNext": "次に率いるクラブ",
+  "slotFirstAway": "アウェーでの初勝利",
+  "slotFirstDerby": "ダービーでの初勝利",
+  "slotUnbeaten": "リーグ戦{n}試合無敗",
+  "slotRecordGate": "ホームでの観客動員記録",
+  "spine": "{season} · {finish}",
+  "slotsTitle": "それぞれの場所に入るもの"
  }
 }

@@ -41,6 +41,28 @@ export type OfficeShot = 'office' | 'title' | 'wall'
 export interface OfficeTrophy { kind: 'league' | 'cup' | 'europe' | 'plate'; name: string; season: string }
 export interface OfficeShirt { club: string; colors: [string, string] }
 export interface OfficeCutting { headline: string; sub?: string; date: string }
+/** a finished season, as a book on the shelf: the club's colours, the season and the finish on the spine */
+export interface OfficeSeason { season: number; label: string; text: string; colors: [string, string]; trophy?: boolean }
+/** WHAT FILLS EACH EMPTY PLACE, in the reader's language (fromgame.ts slotLabelsFor). A place
+ *  with no line has nothing honest to say it waits for, and is not outlined */
+export interface OfficeSlotLabels {
+  /** the empty trophy places on the sideboard, in order */
+  trophies?: string[]
+  /** the cap's place, while the career has none */
+  cap?: string
+  /** by the shirt's place: the first (only empty on a new career), the second */
+  shirts?: string[]
+  /** the empty cutting places, in order */
+  cuttings?: string[]
+  /** the record gate ticket's place */
+  ticket?: string
+}
+/** an empty place, outlined, and the plain line that says what fills it */
+export interface OfficeSlot { key: string; label: string; at: [number, number, number]; corners: [number, number, number][]
+  /** the brass plaque under the place, where its number goes in the glass */
+  plaque: [number, number, number] }
+/** a book taken from the shelf: the season (the first, for a volume of several) and every season in it */
+export interface SeasonPick { season: number; seasons: number[]; text: string }
 
 export interface OfficeSpec {
   style: OfficeStyle
@@ -61,13 +83,17 @@ export interface OfficeSpec {
   trophies?: OfficeTrophy[]
   shirts?: OfficeShirt[]
   cuttings?: OfficeCutting[]
-  /** Test caps, one per national job held */
-  caps?: { nation: string; colour: string }[]
+  /** Test caps, one per national job held, in the nation's colours */
+  caps?: { nation: string; colour: string; trim?: string }[]
   recordGate?: { att: number; opp: string; date: string }
   /** the club jacket, hung on the coat hook as an object (never worn by anyone) */
   jacket?: boolean
   /** faint outlines where earned things will go (the arrange screen) */
   showSlots?: boolean
+  /** what fills each empty place; with showSlots, each outline carries its line */
+  slotLabels?: OfficeSlotLabels
+  /** every finished season, oldest first: a book each on the shelf behind the desk */
+  seasons?: OfficeSeason[]
 }
 
 export interface OfficeView {
@@ -81,6 +107,15 @@ export interface OfficeView {
   render: () => void
   dispose: () => void
   stats: () => { meshes: number; tris: number }
+  /** the empty places and their lines (only with showSlots); pin() puts them on the screen */
+  slots: OfficeSlot[]
+  /** A BOOK TAKEN FROM THE SHELF: called with the season when a spine is tapped, so the app can
+   *  open that season's Annual page. Set it after the view is made; null for none */
+  onSeason: ((pick: SeasonPick) => void) | null
+  /** the books on the screen, for a probe or a pointer laid over the scene */
+  seasonPins: () => (SeasonPick & { x: number; y: number })[]
+  /** the book at a point on the canvas (CSS pixels), or null */
+  seasonAt: (x: number, y: number) => SeasonPick | null
 }
 
 // ---------------------------------------------------------------------------
@@ -99,6 +134,14 @@ const PITCH = { x: DESK.x + 0.17, z: DESK.z + 0.02, w: 0.66 }
 // shot at 412 wide); the record ticket sits over the first shirt
 const HOOK = { x: 2.2, y: 1.95 }
 const TICKET_X = 1.24
+/** THE BOOKCASE behind the desk, right of it, under the cuttings: a low case of two shelves that
+ *  carries a book for every season finished (the shelf's capacity is by width, not count). Clear of
+ *  the desk's end, so from the door both shelves read over it */
+const CASE = { x0: 1.2, x1: 1.98, d: 0.3, h: 0.9, shelf: 0.46 }
+/** the books' widths: a season, and a volume of several folded together */
+const BOOK_W = 0.046, VOL_W = 0.07
+/** the caps' place at the sideboard's end */
+const CAP_AT = { x: -0.8 }
 /** how far beyond the glass the window's picture hangs */
 const OUT_D = 6
 
@@ -352,17 +395,22 @@ function paperAtlas(spec: OfficeSpec, kit: Kit, rug: string, night: boolean): TH
     g.fillStyle = i % 2 ? '#e8dfca' : '#ece4d0'; g.fillRect(0, 0, w, h)
     g.fillStyle = '#5a564e'; g.font = `500 24px ${BODY}`; g.textAlign = 'left'; g.fillText(cut.date, 26, 40)
     g.fillStyle = ink; g.fillRect(26, 52, w - 52, 4)
-    // the headline, wrapped, as large as four lines allow (it has to read across the room)
-    const words = cut.headline.toUpperCase().split(' ')
+    // the headline, wrapped, as large as the cutting allows (it has to read across the room). The
+    // ledger's line is a sentence or two in the reader's language: Japanese has no spaces, so it
+    // breaks between characters
+    const text = cut.headline.toUpperCase()
+    const cjk = /[\u3000-\u9fff\uff00-\uffef]/.test(text)
+    const words = cjk ? [...text] : text.split(' ')
     const wrap = (fs: number) => {
       g.font = `700 ${fs}px ${DISPLAY}`
       const out: string[] = []; let line = ''
-      for (const wd of words) { const t = line ? `${line} ${wd}` : wd; if (g.measureText(t).width > w - 52 && line) { out.push(line); line = wd } else line = t }
+      for (const wd of words) { const t = line ? (cjk ? line + wd : `${line} ${wd}`) : wd; if (g.measureText(t).width > w - 52 && line) { out.push(line); line = wd } else line = t }
       if (line) out.push(line)
       return out
     }
     let fs = 78, ls = wrap(fs)
-    while ((ls.length > 4 || ls.some(l => g.measureText(l).width > w - 52)) && fs > 40) { fs -= 4; ls = wrap(fs) }
+    const rows = (f: number) => (f >= 56 ? 4 : f >= 44 ? 5 : 7)
+    while ((ls.length > rows(fs) || ls.some(l => g.measureText(l).width > w - 52)) && fs > 30) { fs -= 4; ls = wrap(fs) }
     let y = 60 + fs
     for (const l of ls) { g.fillText(l, 26, y); y += fs * 0.98 }
     y -= fs * 0.98
@@ -467,6 +515,10 @@ export interface OfficeScene {
   outside: THREE.Mesh
   sun: THREE.DirectionalLight
   chair: THREE.Object3D
+  /** the empty places and their lines (with showSlots) */
+  slots: OfficeSlot[]
+  /** the books on the shelf, each with its box in the room, for a tap */
+  spines: { pick: SeasonPick; min: THREE.Vector3; max: THREE.Vector3 }[]
   /** the dust in the window's light (null on a night or a dull day) and how it moves */
   motes: THREE.Points | null
   drift: ((t: number) => void) | null
@@ -756,6 +808,7 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
     mug: [MUG.x, top + MUG.h, MUG.z],
     clock: [-1.26, 2.32, ZB],
     hook: [HOOK.x, HOOK.y, ZB + 0.06],
+    books: [(CASE.x0 + CASE.x1) / 2, CASE.shelf + 0.2, ZB + CASE.d],
   }
 
   // ---- THE DESK TOP: the paper pitch with the XV on it, the team sheet, the back page, the mug, a pen ----
@@ -843,12 +896,13 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
     }
     if (t.kind === 'league') { const lid = mesh(new THREE.ConeGeometry(0.05 * big, 0.08 * big, 10), m); lid.position.set(s.x, shelfY + 0.06 + 0.34 * big, s.z) }
   })
-  // CAPS: a velvet cap with a gold tassel for each national job, at the end of the sideboard
+  // CAPS: a velvet cap with a gold tassel for each national job, at the end of the sideboard, in
+  // the nation's colours: the crown in the shirt's, the peak in the second
   const caps = spec.fresh ? [] : (spec.caps ?? []).slice(0, 2)
   caps.forEach((c, i) => {
-    const x = -0.8, z = shelfZ + 0.08, y = shelfY + i * 0.045
+    const x = CAP_AT.x, z = shelfZ + 0.08, y = shelfY + i * 0.045
     const crown = mesh(new THREE.SphereGeometry(0.075, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), c.colour); crown.scale.y = 0.7; crown.position.set(x, y + 0.01, z)
-    const peak = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.008, 12, 1, false, -0.9, 1.8), c.colour); peak.position.set(x, y + 0.008, z + 0.05)
+    const peak = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.008, 12, 1, false, -0.9, 1.8), c.trim ?? c.colour); peak.position.set(x, y + 0.008, z + 0.05)
     const braid = mesh(new THREE.TorusGeometry(0.074, 0.005, 4, 18), GOLD); braid.rotation.x = Math.PI / 2; braid.position.set(x, y + 0.012, z)
     const tassel = mesh(new THREE.ConeGeometry(0.012, 0.05, 6), GOLD); tassel.position.set(x + 0.05, y + 0.04, z + 0.03); tassel.rotation.z = -0.6
   })
@@ -918,17 +972,112 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
     }
   }
 
+
+  // ---- THE SEASONS ON THE SHELF (proposal 14): the bookcase, and a book for every season ----
+  // Cloth spines in the colours of the club the season was at, the season and the finish on
+  // them, gold lettering for a season that put silver on the sideboard. Oldest at the left of the
+  // top shelf, on along it and then the lower one. A long career folds its oldest seasons into
+  // volumes of five (then ten, then twenty-five) so the case never overflows; a new career's
+  // shelf is empty. Every spine's face is one canvas and one mesh: one more draw, however many.
+  const spines: { pick: SeasonPick; min: THREE.Vector3; max: THREE.Vector3 }[] = []
+  let spineTex: THREE.CanvasTexture | null = null
+  {
+    const { x0, x1, d, h, shelf } = CASE, cx = (x0 + x1) / 2, z = ZB + d / 2
+    const wood = spec.style === 'painted' ? '#e6e1d4' : S.sideboard, edge = shade(wood, -0.18), back = shade(wood, -0.32)
+    const T = 0.022
+    box(x1 - x0, 0.06, d - 0.02, edge, cx, 0, z)                              // the plinth
+    box(T, h - 0.06, d, wood, x0 + T / 2, 0.06, z); box(T, h - 0.06, d, wood, x1 - T / 2, 0.06, z)
+    box(x1 - x0 - 2 * T, h - 0.06, 0.01, back, cx, 0.06, ZB + 0.006)         // the back board
+    box(x1 - x0 + 0.02, 0.03, d + 0.02, wood, cx, h - 0.03, z)                // the top
+    box(x1 - x0 - 2 * T, 0.024, d - 0.01, wood, cx, 0.06, z)                  // the bottom shelf
+    box(x1 - x0 - 2 * T, 0.024, d - 0.01, wood, cx, shelf, z)                 // the middle shelf
+    for (const y of [0.084, shelf + 0.024]) box(x1 - x0 - 2 * T, 0.008, 0.006, edge, cx, y - 0.008, ZB + d - 0.003)
+    const books = spec.fresh ? [] : spec.seasons ?? []
+    // fold the oldest into volumes until the books fit the two shelves
+    const room = 2 * (x1 - x0 - 2 * T - 0.03)
+    type Book = { first: OfficeSeason; last: OfficeSeason; all: OfficeSeason[] }
+    let shelved: Book[] = books.map(b => ({ first: b, last: b, all: [b] }))
+    const width = (bs: Book[]) => bs.reduce((a, b) => a + (b.all.length > 1 ? VOL_W : BOOK_W) + 0.002, 0)
+    for (const size of [5, 10, 25, 50]) {
+      if (width(shelved) <= room) break
+      // keep as many recent seasons single as fit beside volumes of this size
+      for (let keep = books.length; keep >= 0; keep--) {
+        const old = books.slice(0, books.length - keep), vols: Book[] = []
+        for (let i = 0; i < old.length; i += size) { const all = old.slice(i, i + size); vols.push({ first: all[0], last: all[all.length - 1], all }) }
+        const trial = [...vols, ...books.slice(books.length - keep).map(b => ({ first: b, last: b, all: [b] }))]
+        if (width(trial) <= room) { shelved = trial; break }
+      }
+    }
+    if (shelved.length) {
+      // the spines' faces: a cell each on one canvas, the cloth, the head and tail bands, the lettering
+      const CW = 64, ROW = 512, perRow = 32
+      const cv = document.createElement('canvas'); cv.width = CW * perRow; cv.height = ROW * Math.ceil(shelved.length / perRow)
+      const g = cv.getContext('2d')!
+      const faceGeos: THREE.BufferGeometry[] = []
+      const rows = [shelf + 0.024 + 0.001, 0.06 + 0.024 + 0.001]
+      let row = 0, bx = x0 + T + 0.015, by = rows[0]
+      shelved.forEach((b, i) => {
+        const vol = b.all.length > 1
+        const bw = vol ? VOL_W : BOOK_W
+        if (bx + bw > x1 - T - 0.01 && row === 0) { row = 1; bx = x0 + T + 0.015; by = rows[1] }
+        // each book its own height, the same every time for the same season
+        const k = ((b.first.season * 2654435761) >>> 0) / 4294967296
+        const bh = (vol ? 0.32 : 0.28) + k * 0.025, bd = 0.2 + k * 0.03
+        const [c1, c2raw] = b.last.colors
+        const c2 = c2raw.toLowerCase() === c1.toLowerCase() ? shade(c1, 0.4) : c2raw
+        box(bw - 0.002, bh, bd, shade(c1, -0.12), bx + bw / 2, by, ZB + 0.02 + bd / 2)
+        // the cell: the cloth in the first colour, bands in the second, the words down the spine
+        const cx0 = (i % perRow) * CW, cy0 = Math.floor(i / perRow) * ROW, ch = Math.min(ROW, Math.round(CW * bh / bw))
+        g.fillStyle = c1; g.fillRect(cx0, cy0, CW, ch)
+        g.fillStyle = c2; g.fillRect(cx0, cy0 + ch * 0.05, CW, ch * 0.035); g.fillRect(cx0, cy0 + ch * 0.91, CW, ch * 0.035)
+        const lum = (() => { const c = new THREE.Color(c1); return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b })()
+        const gold = b.all.some(x => x.trophy)
+        g.fillStyle = gold ? (lum > 0.6 ? '#8a6a24' : '#e9be68') : lum > 0.6 ? '#1d2124' : '#f1ead8'
+        const words = vol ? `${b.first.label.slice(0, 4)}-${b.last.label.slice(-2)}` : b.first.text
+        g.save(); g.translate(cx0 + CW / 2, cy0 + ch / 2); g.rotate(Math.PI / 2)
+        let fs = vol ? 38 : 34
+        g.font = `700 ${fs}px ${DISPLAY}`
+        while (g.measureText(words).width > ch * 0.78 && fs > 16) { fs -= 2; g.font = `700 ${fs}px ${DISPLAY}` }
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(words, 0, 1); g.restore()
+        const face = new THREE.PlaneGeometry(bw - 0.004, bh)
+        const uv = face.attributes.uv
+        for (let j = 0; j < uv.count; j++) uv.setXY(j, (cx0 + uv.getX(j) * CW) / cv.width, 1 - (cy0 + (1 - uv.getY(j)) * ch) / cv.height)
+        face.translate(bx + bw / 2, by + bh / 2, ZB + 0.02 + bd + 0.0015)
+        faceGeos.push(face)
+        spines.push({
+          pick: { season: b.first.season, seasons: b.all.map(x => x.season), text: words },
+          min: new THREE.Vector3(bx, by, ZB + 0.02), max: new THREE.Vector3(bx + bw, by + bh, ZB + 0.02 + bd),
+        })
+        bx += bw + 0.002
+      })
+      spineTex = new THREE.CanvasTexture(cv); spineTex.colorSpace = THREE.SRGBColorSpace; spineTex.anisotropy = 8
+      const faces = new THREE.Mesh(mergeGeometries(faceGeos, false), new THREE.MeshLambertMaterial({ map: spineTex }))
+      faces.receiveShadow = true; faces.userData.keep = true; root.add(faces)
+    }
+    // a few plain binders lie at the lower shelf's right end while the seasons leave it room
+    if (!spec.fresh && spines.every(sp => sp.min.y > shelf)) {
+      let x = x1 - T - 0.02
+      for (const c of ['#22262a', '#3a3f36', '#22262a']) { box(0.05, 0.3, 0.24, c, x - 0.025, 0.085, ZB + 0.03 + 0.12); x -= 0.054 }
+    }
+  }
+
   // ARRANGE: where earned things will go, only while arranging. On the wall a thin chalk line
-  // with corner ticks and the faintest wash inside; on the sideboard a soft lit plinth.
+  // with corner ticks and the faintest wash inside; on the sideboard a soft lit plinth. Each
+  // empty place carries a small brass plaque, and its line (what fills it, from the game's own
+  // goals) goes up in the slots list for the screen to lay over the room in the glass. A place
+  // with nothing honest to wait for is not outlined.
+  const slots: OfficeSlot[] = []
   if (spec.showSlots) {
     const lineGeos: THREE.BufferGeometry[] = [], washGeos: THREE.BufferGeometry[] = [], glowGeos: THREE.BufferGeometry[] = []
     const lw = 0.009, tick = 0.05
+    const lab = spec.slotLabels ?? {}
+    const plaque = '#b9934e'
     const quad = (list: THREE.BufferGeometry[], w: number, h: number, x: number, y: number, z: number, flat = false) => {
       const q = new THREE.PlaneGeometry(w, h); q.deleteAttribute('normal')
       if (flat) q.rotateX(-Math.PI / 2)
       q.translate(x, y, z); list.push(q)
     }
-    const wallSlot = (x: number, y: number, w: number, h: number) => {
+    const wallSlot = (key: string, label: string | undefined, x: number, y: number, w: number, h: number) => {
       const z = ZB + 0.012, cy = y + h / 2
       // the chalk line, a touch inside the frame's edge, and a bolder tick at each corner
       for (const sy of [-1, 1]) quad(lineGeos, w, lw, x, cy + sy * (h / 2), z)
@@ -938,19 +1087,32 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
         quad(lineGeos, lw * 2.2, tick, x + sx * (w / 2), cy + sy * (h / 2 - tick / 2 + lw), z + 0.001)
       }
       quad(washGeos, w, h, x, cy, z - 0.001)
+      if (!label) return
+      // the plaque: a small brass plate screwed to the wall under the outline
+      box(Math.min(0.14, w * 0.5), 0.032, 0.006, plaque, x, y - 0.05, ZB + 0.003)
+      slots.push({ key, label, at: [x, cy, z], plaque: [x, y - 0.034, ZB + 0.006], corners: [[x - w / 2, y, z], [x + w / 2, y, z], [x + w / 2, y + h, z], [x - w / 2, y + h, z]] })
     }
-    const shelfSlot = (x: number, z: number) => {
+    const shelfSlot = (key: string, label: string | undefined, x: number, z: number) => {
       const y = shelfY + 0.004, d = 0.18
       for (const sz of [-1, 1]) quad(lineGeos, d, lw, x, y, z + sz * d / 2, true)
       for (const sx of [-1, 1]) quad(lineGeos, lw, d, x + sx * d / 2, y, z, true)
       quad(glowGeos, 0.3, 0.3, x, y - 0.001, z, true)
       // the light rising off it, a soft column against the wall
       quad(glowGeos, 0.26, 0.42, x, shelfY + 0.21, ZB + 0.01)
+      if (!label) return
+      // the plaque: a small brass plate on the sideboard's front edge, under the place
+      box(0.1, 0.022, 0.004, plaque, x, shelfY - 0.03, ZB + SIDEBOARD.d + 0.017)
+      slots.push({ key, label, at: [x, shelfY + 0.16, z], plaque: [x, shelfY - 0.019, ZB + SIDEBOARD.d + 0.02], corners: [[x - 0.13, shelfY, z], [x + 0.13, shelfY, z], [x + 0.13, shelfY + 0.36, ZB + 0.01], [x - 0.13, shelfY + 0.36, ZB + 0.01]] })
     }
-    trophySlots.slice(trophies.length, 3).forEach(s => shelfSlot(s.x, s.z))
-    shirtSlots.slice(shirts.length).forEach(s => wallSlot(s.x, s.y, 0.4, 0.58))
-    cutSlots.slice(cuts.length).forEach(s => wallSlot(s.x, s.y, 0.31, 0.38))
-    if (!spec.recordGate) wallSlot(TICKET_X, 2.2, 0.36, 0.21)
+    // the trophies' places: as many as there are honest goals for them (all three without lines)
+    const tl = lab.trophies
+    trophySlots.slice(trophies.length, 3).slice(0, tl ? tl.length : 3).forEach((s, i) => shelfSlot(`trophy${i}`, tl?.[i], s.x, s.z))
+    // the cap's place, at the sideboard's end, while the career has none
+    if (!caps.length && lab.cap) shelfSlot('cap', lab.cap, CAP_AT.x, shelfZ + 0.04)
+    if (spec.fresh || !spec.recordGate) wallSlot('ticket', lab.ticket, TICKET_X, 2.2, 0.36, 0.21)
+    shirtSlots.slice(shirts.length).forEach((s, i) => wallSlot(`shirt${shirts.length + i}`, lab.shirts?.[shirts.length + i], s.x, s.y, 0.4, 0.58))
+    const cl = lab.cuttings
+    cutSlots.slice(cuts.length).slice(0, cl ? cl.length : 3).forEach((s, i) => wallSlot(`cutting${i}`, cl?.[i], s.x, s.y, 0.31, 0.38))
     const glowTex = (() => {
       const c = document.createElement('canvas'); c.width = c.height = 128
       const g = c.getContext('2d')!, gr = g.createRadialGradient(64, 64, 4, 64, 64, 64)
@@ -973,14 +1135,8 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
 
   // ---- THE LIVED-IN THINGS ----
   {
-    // books at the sideboard's end, between two brass bookends
-    const books = ['#2a3a5a', '#6a2a24', '#2f4a36', '#8a6a3a']
-    if (!spec.fresh) {
-      let bx = SIDEBOARD.x1 - 0.06
-      box(0.012, 0.16, 0.12, BRASS, bx + 0.01, SIDEBOARD.h, ZB + 0.12)
-      books.forEach(c => { const w = 0.032 + rnd() * 0.012, h = 0.2 + rnd() * 0.05; box(w, h, 0.17, c, bx - w / 2, SIDEBOARD.h, ZB + 0.12); bx -= w + 0.002 })
-      box(0.012, 0.16, 0.12, BRASS, bx - 0.008, SIDEBOARD.h, ZB + 0.12)
-    }
+    // (the books that stood at the sideboard's end live on the bookcase now, a book a season;
+    // the sideboard's end is the caps')
 
     // THE RUGBY BALL on the sideboard's other end: a match ball on its end on a small stand
     {
@@ -1007,14 +1163,14 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
       face.translate(cx, cy, ZB + 0.052); paperGeos.push(face)
     }
 
-    // THE KIT BAG on the floor in the corner, under the jacket: a rugby holdall in the club's
+    // THE KIT BAG on the floor in the corner, under the jacket, stood end on beside the bookcase: a rugby holdall in the club's
     // colours. A long bag with a flat base and a rounded top, end panels in the second colour
     // with a darker piping round them, the zip along the top with its pull, two carry handles
     // that run down the sides as webbing straps, a side pocket and the club's name tag
     if (!spec.fresh) {
       const [c1, c2raw] = spec.club.colors
       const c2 = c2raw.toLowerCase() === c1.toLowerCase() ? shade(c1, 0.45) : c2raw
-      const kb = new THREE.Group(); kb.position.set(HOOK.x - 0.1, 0, ZB + 0.24); kb.rotation.y = 0.08; root.add(kb)
+      const kb = new THREE.Group(); kb.position.set(HOOK.x + 0.03, 0, ZB + 0.42); kb.rotation.y = -Math.PI / 2 + 0.1; root.add(kb)
       const L = 0.66, D = 0.3, Hh = 0.29, rt = 0.11, rb = 0.03
       // the profile across the bag (depth by height), flat-bottomed, rounded over the top
       const prof = (d: number, h: number, r1: number, r0: number) => {
@@ -1136,8 +1292,8 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
 
   scene.background = new THREE.Color('#1b1510')
   return {
-    scene, anchors, outside, sun, chair, motes, drift,
-    dispose: () => { disposeTree(scene); scene.clear() },
+    scene, anchors, outside, sun, chair, motes, drift, slots, spines,
+    dispose: () => { disposeTree(scene); scene.clear(); spineTex?.dispose() },
   }
 }
 
@@ -1301,8 +1457,42 @@ export function createOfficeView(spec: OfficeSpec, opts: { shot?: OfficeShot; li
     }
     raf = requestAnimationFrame(tick)
   }
-  return {
-    canvas: renderer.domElement,
+  // A BOOK TAKEN FROM THE SHELF: a tap on a spine (its box in the room), or failing that the spine
+  // nearest the tap within a finger's width, since a book is a few pixels wide from the door
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hitAt = new THREE.Vector3()
+  const centre = (sp: OfficeScene['spines'][number]) => new THREE.Vector3().addVectors(sp.min, sp.max).multiplyScalar(0.5)
+  const project = (v: THREE.Vector3) => { const p = v.clone().project(camera); return { x: (p.x + 1) / 2 * size.w, y: (1 - p.y) / 2 * size.h } }
+  const seasonAt = (x: number, y: number): SeasonPick | null => {
+    if (!room.spines.length) return null
+    ndc.set(x / size.w * 2 - 1, -(y / size.h) * 2 + 1)
+    ray.setFromCamera(ndc, camera)
+    let best: SeasonPick | null = null, bestD = Infinity
+    for (const sp of room.spines) {
+      if (ray.ray.intersectBox(new THREE.Box3(sp.min, sp.max), hitAt)) { const d = hitAt.distanceTo(camera.position); if (d < bestD) { bestD = d; best = sp.pick } }
+    }
+    if (best) return best
+    let near = 22
+    for (const sp of room.spines) { const p = project(centre(sp)); const d = Math.hypot(p.x - x, p.y - y); if (d < near) { near = d; best = sp.pick } }
+    return best
+  }
+  const canvas = renderer.domElement
+  let down: { x: number; y: number } | null = null
+  const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY } }
+  const onUp = (e: PointerEvent) => {
+    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) { down = null; return }
+    down = null
+    const r = canvas.getBoundingClientRect()
+    const pick = seasonAt((e.clientX - r.left) * size.w / Math.max(1, r.width), (e.clientY - r.top) * size.h / Math.max(1, r.height))
+    if (pick) view.onSeason?.(pick)
+  }
+  canvas.addEventListener('pointerdown', onDown)
+  canvas.addEventListener('pointerup', onUp)
+  const view: OfficeView = {
+    canvas,
+    slots: room.slots,
+    onSeason: null,
+    seasonAt,
+    seasonPins: () => room.spines.map(sp => ({ ...sp.pick, ...project(centre(sp)) })),
     anchors: room.anchors,
     resize: (w, h) => { size = { w, h }; renderer.setSize(w, h, false); frame(); render() },
     setShot: s => { shot = s; frame(); render() },
@@ -1316,6 +1506,10 @@ export function createOfficeView(spec: OfficeSpec, opts: { shot?: OfficeShot; li
       room.scene.traverse(o => { const m = o as THREE.Mesh; if (m.isMesh && o.visible) { meshes++; const g = m.geometry; tris += Math.round((g.index ? g.index.count : g.attributes.position.count) / 3 * ((o as THREE.InstancedMesh).isInstancedMesh ? (o as THREE.InstancedMesh).count : 1)) } })
       return { meshes, tris, calls: drawn.calls, drawnTris: drawn.tris, window: win.stats } as { meshes: number; tris: number }
     },
-    dispose: () => { cancelAnimationFrame(raf); room.dispose(); win.dispose(); renderer.dispose(); renderer.forceContextLoss() },
+    dispose: () => {
+      cancelAnimationFrame(raf); canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointerup', onUp)
+      room.dispose(); win.dispose(); renderer.dispose(); renderer.forceContextLoss()
+    },
   }
+  return view
 }

@@ -10472,5 +10472,28 @@
   "oneOff": "One-off purchase. The club career stays free.",
   "needNation": "Choose a country to carry on.",
   "failed": "That country has no Tests in this game. Choose another."
+ },
+ "office": {
+  "backWonClose": "Held on at the death",
+  "backWon": "A good day's work",
+  "backWonBig": "Ran away with it",
+  "backDrawn": "Honours even",
+  "backLostClose": "Beaten, but not by much",
+  "backLost": "Second best on the day",
+  "backLostBig": "A long afternoon",
+  "backDate": "Week {n}",
+  "cutDate": "{season} · week {n}",
+  "slotLeague": "{comp} champions",
+  "slotCup": "{comp} winners",
+  "slotDream": "The dream: {dream}",
+  "slotCap": "A Test cap",
+  "slotShirtFirst": "A first match in charge",
+  "slotShirtNext": "The next club you manage",
+  "slotFirstAway": "A first win away from home",
+  "slotFirstDerby": "A first derby win",
+  "slotUnbeaten": "{n} unbeaten in the league",
+  "slotRecordGate": "A record home crowd",
+  "spine": "{season} · {finish}",
+  "slotsTitle": "What fills each place"
  }
 }
