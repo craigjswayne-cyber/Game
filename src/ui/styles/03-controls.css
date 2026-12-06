@@ -13,12 +13,12 @@
   padding: 9px 13px;
   border-radius: 8px;
   text-align: center;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+
 }
 .btn.gold {
   background: var(--primary);
   color: var(--on-primary);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+
 }
 .btn.ghost {
   background: transparent;
@@ -163,7 +163,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
 .btn.spot-ad, .btn.ghost.spot-ad {
   background: var(--gold-fill); color: var(--on-gold-fill);
   border: 1.5px solid var(--gold-fill);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35);
+
 }
 .btn.spot-ad:disabled { opacity: .7; }
 .btn.tiny.spot { padding: 0 8px; line-height: 15px; }
@@ -200,7 +200,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
 /* the chosen exit strategy and penalty instruction have to look chosen */
 .preset-chip.on {
   background: var(--pick); color: var(--pick-ink); font-weight: 800;
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pick) 60%, var(--text-primary));
+  outline: 2px solid color-mix(in srgb, var(--pick) 60%, var(--text-primary)); outline-offset: -2px;
 }
 @media (orientation: landscape) and (min-width: 700px) {
   .brief-row .preset-row { margin-top: 0; flex: 1; justify-content: flex-end; }
@@ -210,7 +210,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
 .mv-want .preset-chip { flex: none; min-height: 36px; margin: 0; }
 .mv-chips .preset-chip { min-height: 36px; }
 /* a move already in the playbook */
-.mv-chips .preset-chip.mv-in { box-shadow: inset 0 0 0 1.5px var(--gold); }
+.mv-chips .preset-chip.mv-in { outline: 1.5px solid var(--gold); outline-offset: -1.5px; }
 .prep-plans .preset-row { margin-top: 0; }
 .plan-opt .opt-main { font-size: 0.875rem; font-weight: 700; line-height: 1.25; }
 /* the grey line on the picked one's wash takes the secondary ink, so it reads */
@@ -490,7 +490,7 @@ a.btn { text-decoration: none; }
    card. The Save buttons on Game Status, Export Career, the depth chart's
    names and the Copy button on Report a Bug all showed as bare text. A
    hairline gives them back their edge; night is untouched. */
-.app:not(.night) .btn:not(.gold):not(.ghost):not(.danger) { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.app:not(.night) .btn:not(.gold):not(.ghost):not(.danger) { outline: 1px solid var(--border-strong); outline-offset: -1px; }
 
 /* The development list's Add / Remove: 29px of box on a 52px row, which
    geosweep failed at every phone size. The box keeps its size; the reach

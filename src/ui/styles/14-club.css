@@ -4,17 +4,22 @@
 .boot-splash .bs-rule { width: 64px; border: none; border-top: 2px solid var(--text-primary); margin: 16px auto; }
 .boot-splash .bs-word {
   font-family: var(--display); font-size: 2.875rem; font-weight: 900; line-height: 1.02;
-  letter-spacing: 4px; text-shadow: 0 2px 20px rgba(159, 194, 232, .3);
+  letter-spacing: 4px;
 }
 .boot-splash .bs-word b { color: var(--primary); font-weight: 900; }
 .boot-splash .bs-load {
   width: 120px; height: 3px; margin-top: 22px; border-radius: 2px;
-  background: linear-gradient(90deg, transparent, var(--primary), transparent) 0 0 / 50% 100% no-repeat,
-    color-mix(in srgb, var(--text-primary) 14%, transparent);
+  position: relative; overflow: hidden;
+  background: var(--glass-line-2);
+}
+/* the loading bar: a flat green stroke sliding along the track */
+.boot-splash .bs-load::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%;
+  background: var(--primary); border-radius: 2px;
   animation: bs-sweep 1.2s ease-in-out infinite;
 }
-@keyframes bs-sweep { from { background-position: -60px 0, 0 0; } to { background-position: 180px 0, 0 0; } }
-@media (prefers-reduced-motion: reduce) { .boot-splash .bs-load { animation: none; background-position: 30px 0, 0 0; } }
+@keyframes bs-sweep { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .boot-splash .bs-load::after { animation: none; transform: translateX(75%); } }
 
 /* a dressing-room rift and the button that might end it (10H) */
 .rift-row { padding: 5px 0; border-bottom: 1px solid var(--border); }
@@ -116,7 +121,7 @@
 .bal-gl.zero { color: var(--text-secondary); font-weight: 800; }
 .bal-dot {
   position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
-  background: var(--primary); box-shadow: 0 0 0 2px var(--surface-1); pointer-events: none;
+  background: var(--primary); outline: 2px solid var(--surface-1); outline-offset: 0; pointer-events: none;
 }
 .bal-dot.neg { background: var(--danger); }
 .bal-pill {
@@ -176,10 +181,9 @@
   margin: 10px 14px 4px;
   padding: 12px 14px 13px;
   border-radius: 12px;
-  background: var(--hero-gradient);
+  background: var(--glass);
   border: 1px solid var(--glass-line);
-  box-shadow: 0 6px 22px rgba(0, 0, 0, .3);
-  color: var(--on-hero);
+  color: var(--text-primary);
 }
 
 /* ---- the store release -------------------------------------------------- */
@@ -279,7 +283,7 @@ button.marquee-row { width: 100%; justify-content: space-between; align-items: c
 .career-over p { color: var(--text-secondary); line-height: 1.5; margin: 0 0 8px; }
 .career-over .btn.block { width: 100%; min-height: 48px; margin-left: 0; margin-right: 0; }
 .pro-badge { display: inline-block; font-size: 0.625rem; font-weight: 800; letter-spacing: 1px; padding: 2px 6px; border-radius: 4px; background: var(--primary); color: var(--on-primary); vertical-align: 2px; margin-left: 6px; }
-.pro-card.sel { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.pro-card.sel { border-color: var(--gold); outline: 1px solid var(--gold); outline-offset: -1px; }
 
 /* ---- a backroom staff card: three short lines (1.9.16, Training.tsx) ---- */
 .staff-card { display: flex; flex-direction: column; gap: 5px; }

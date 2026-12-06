@@ -54,10 +54,11 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
         <button className={ctab === 'story' ? 'active' : ''} onClick={() => setCtab('story')}>{t('club.tabHistory')}</button>
       </div>
       {ctab === 'club' && <div className="card" style={{ position: 'relative', overflow: 'hidden', paddingTop: 18 }}>
-        <div style={{
-          position: 'absolute', top: 0, left: 0, right: 0, height: 6,
-          background: `linear-gradient(90deg, ${club.colors[0]} 0 65%, ${club.colors[1]} 65% 100%)`,
-        }} />
+        {/* the kit as a marker along the top: two flat colours, no gradient */}
+        <div aria-hidden="true" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 6, display: 'flex' }}>
+          <span style={{ flex: '65 1 0', background: club.colors[0] }} />
+          <span style={{ flex: '35 1 0', background: club.colors[1] }} />
+        </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <Crest club={club} size={40} mr={10} />
           <h3 style={{ fontSize: '1.25rem', flex: 1 }}>{club.name}</h3>

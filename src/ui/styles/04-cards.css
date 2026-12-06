@@ -25,16 +25,16 @@ button.card { display: block; width: calc(100% - 28px); text-align: left; }
   display: inline-block; min-width: 2.1em; padding: 1px 0; border-radius: 5px;
   text-align: center; font-weight: 700; font-size: 0.8125rem; font-variant-numeric: tabular-nums;
   background: transparent; color: var(--text-primary);
-  box-shadow: inset 0 0 0 1px var(--border-strong);
+  outline: 1px solid var(--border-strong); outline-offset: -1px;
 }
-.ovr-elite { color: var(--gold); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent); }
+.ovr-elite { color: var(--gold); outline: 1px solid color-mix(in srgb, var(--gold) 55%, transparent); outline-offset: -1px; }
 .ovr-good { color: var(--text-positive); }
 .ovr-low { color: var(--text-muted); }/* ================= Misc ================= */
 .form-pill {
   display: inline-block; min-width: 30px; text-align: center;
   font-family: var(--cond); font-size: 0.875rem; font-weight: 700;
   border-radius: 5px; padding: 2px 5px; color: var(--club1-ink);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.2);
+
 }
 /* The form trend's arrow, left of the pill (components.tsx FormPill). The slot
    keeps its width when there is no arrow, so the pills line up down a column,
@@ -93,14 +93,13 @@ button.card { display: block; width: calc(100% - 28px); text-align: left; }
      jerseys have to read against it, so the grass is held back rather than
      shown off. --pitch-a stays underneath as the colour a skin can repaint
      and as what shows if the image has not arrived yet. */
-  background-color: var(--pitch-a);
-  background-image:
-    linear-gradient(var(--pitch-scrim), var(--pitch-scrim)),
-    url('../tactics-pitch.webp');
+  background-color: var(--pitch-dim);
+  background-image: url('../tactics-pitch.webp');
+  background-blend-mode: multiply;
   background-size: cover;
   background-position: center top;
   border: 1px solid var(--edge-dark);
-  box-shadow: inset 0 2px 14px rgba(0, 0, 20, .25);
+
   overflow: hidden;
 }
 .form-chip {
@@ -110,7 +109,7 @@ button.card { display: block; width: calc(100% - 28px); text-align: left; }
   display: flex; flex-direction: column; align-items: center; gap: 1px;
   padding: 2px;
   background: none; border: 0;
-  color: var(--on-hero);
+  color: var(--on-art);
 }
 
 /* A match brought back by a reload or a reopened save (1.8.2): one line and

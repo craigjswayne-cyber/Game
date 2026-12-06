@@ -155,7 +155,11 @@
   border-top: 1px solid color-mix(in srgb, var(--club1) 45%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--club1) 45%, transparent);
 }
-.dtable tr.me td:first-child { box-shadow: inset 3px 0 0 var(--primary); }
+.dtable tr.me td:first-child { position: relative; }
+.dtable tr.me td:first-child::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--primary);
+}
 
 .th-sort { cursor: pointer; user-select: none; }
 /* The sort control is a real button inside the header cell (WCAG 2.1.1), dressed
@@ -172,7 +176,13 @@
 /* lineup tap-to-swap: the player you're "holding" */
 .dtable tr.held-row td {
   background: var(--row-selected-bg) !important;
-  box-shadow: inset 3px 0 0 var(--row-selected-border);
+}
+/* the held row's bar down its left edge: a drawn line on the first cell, so
+   no column changes width while a player is held (2.0 stage 4: not a shadow) */
+.dtable tr.held-row td:first-child { position: relative; }
+.dtable tr.held-row td:first-child::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--row-selected-border);
 }
 .stat-bar i.a { right: 0; transform-origin: right center; }
 

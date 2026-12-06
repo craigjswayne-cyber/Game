@@ -62,7 +62,7 @@ export default function Infrastructure() {
     })
   }
   const ring = (fid: CampusId) => focus === fid
-    ? { boxShadow: '0 0 0 2px var(--gold)' }
+    ? { outline: '2px solid var(--gold)', outlineOffset: 0 }
     : undefined
   const club = game.clubs[game.userClubId]
   const abs = game.season * 100 + game.week

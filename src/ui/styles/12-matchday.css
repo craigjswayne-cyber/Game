@@ -81,7 +81,7 @@
   border: 1px solid var(--border-strong); font-size: 0.7812rem; font-weight: 700;
   color: var(--text-secondary); background: transparent; white-space: normal;
 }
-.talk-struct button.on { border-color: var(--primary); color: var(--text-primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.talk-struct button.on { border-color: var(--primary); color: var(--text-primary); outline: 1px solid var(--primary); outline-offset: -1px; }
 .talk-struct button:disabled { opacity: .4; }
 .talk-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
 
@@ -135,7 +135,7 @@
 .resp-needed { white-space: nowrap; }
 .ctx-gutter { padding: 0 14px; }
 .app.tablet .inbox-panes .ctx-gutter { padding: 0 0 0 0; }
-.app:not(.night) .fix-no { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.app:not(.night) .fix-no { outline: 1px solid var(--border-strong); outline-offset: -1px; }
 .talk-said,
 .fix-grade,
 .respect-line,

@@ -432,7 +432,7 @@ export function Preview({ fxId }: { fxId: number }) {
           <span>{mine.toFixed(1)}</span><b style={{ color: 'var(--info)' }}>{label}</b><span>{theirs.toFixed(1)}</span>
         </div>
         <div style={{ height: 8, background: 'var(--border-strong)', borderRadius: 4, overflow: 'hidden', display: 'flex' }}>
-          <div style={{ width: `${pct}%`, background: 'var(--club1)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.15)' }} />
+          <div style={{ width: `${pct}%`, background: 'var(--club1)' }} />
           <div style={{ flex: 1, background: game.clubs[opp]?.colors[0] ?? 'var(--gold)', opacity: .85 }} />
         </div>
       </div>

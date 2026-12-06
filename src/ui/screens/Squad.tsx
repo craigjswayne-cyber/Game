@@ -46,14 +46,20 @@ function FitRing({ v }: { v: number }) {
   const c = condColour(v)
   const band = condBand(v)
   const state = t(band === 'fit' ? 'squad.fitFully' : band === 'knock' ? 'squad.fitKnock' : 'squad.fitUnfit')
+  // drawn in SVG (2.0 stage 4): a pie of the fitness on the dial, inside a
+  // fine rim, with no gradient and no shadow. A circle of radius 3 stroked 6
+  // wide fills to its centre, so the dash is the share of the pie.
+  const arc = 2 * Math.PI * 3
   return (
     <span role="img" aria-label={t('squad.fitLabel', { state, pct: Math.round(v) })}
-      title={t('squad.fitTitle', { pct: Math.round(v) })} style={{
-        display: 'inline-block', width: 11, height: 11, borderRadius: '50%',
-        verticalAlign: -1,
-        background: `conic-gradient(${c} ${(pct * 3.6).toFixed(0)}deg, var(--surface-3) 0)`,
-        boxShadow: 'inset 0 0 0 1px var(--border-strong)',
-      }} />
+      title={t('squad.fitTitle', { pct: Math.round(v) })}
+      style={{ display: 'inline-block', width: 11, height: 11, verticalAlign: -1, lineHeight: 0 }}>
+      <svg viewBox="0 0 12 12" width={11} height={11} aria-hidden="true">
+        <circle cx={6} cy={6} r={5.5} fill="var(--surface-3)" stroke="var(--border-strong)" strokeWidth={1} />
+        <circle cx={6} cy={6} r={3} fill="none" stroke={c} strokeWidth={6}
+          strokeDasharray={`${(arc * pct / 100).toFixed(2)} ${arc.toFixed(2)}`} transform="rotate(-90 6 6)" />
+      </svg>
+    </span>
   )
 }
 

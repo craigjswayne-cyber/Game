@@ -98,12 +98,15 @@
      night they are the hero band and the bright primary on it; the day block
      repaints both. Role references, not hexes, so every skin's own hero,
      surface and primary come through on the same element. */
-  --mast-bg: var(--hero-gradient);
-  --mast-glow: 32%;
-  --mast-edge: transparent;
-  --on-mast: var(--on-hero);
-  --on-mast-soft: var(--on-hero-soft);
-  --mast-ink-shadow: 0 1px 0 rgba(0, 0, 0, .35);
+  /* 2.0 stage 4: the masthead is glass like every other panel, so it takes
+     the reading inks; the hero band, the club glow and the ink shadow went
+     with the gradients and shadows. The names stay for the skins. */
+  --mast-bg: var(--glass);
+  --mast-glow: 0%;
+  --mast-edge: var(--glass-line);
+  --on-mast: var(--text-primary);
+  --on-mast-soft: var(--text-secondary);
+  --mast-ink-shadow: none;
   --continue-bg: var(--primary);
   --on-continue: var(--on-primary);
   --continue-edge: transparent;
@@ -115,6 +118,10 @@
      v1.8.2: "make the opacity low so the players are still clear"), and the
      night skin needs more of a veil over it than the day one. */
   --pitch-scrim: rgba(4, 12, 8, 0.52);
+  /* the same veil as a multiply, so the tactics pitch needs no gradient to
+     be held back (2.0 stage 4): the photograph times this grey is the
+     photograph under --pitch-scrim, near enough */
+  --pitch-dim: #7a7e7c;
   --on-danger: #2b0e0b;
   /* the solid red of a danger card's title band (1.9.4, owner: the Danger
      Man band "more of a red"), with white ink at 5.2:1; one value in every
@@ -190,9 +197,9 @@
      with the reading inks, the club's colour a faint wash, and Continue the
      primary's tint with the pressed shade for ink, ringed in the primary.
      The pairs are asserted by scripts/skinprobe.ts in every day palette. */
-  --mast-bg: var(--surface-1);
-  --mast-glow: 10%;
-  --mast-edge: var(--border);
+  --mast-bg: var(--glass);
+  --mast-glow: 0%;
+  --mast-edge: var(--glass-line);
   --on-mast: var(--text-primary);
   --on-mast-soft: var(--text-secondary);
   --mast-ink-shadow: none;
@@ -203,6 +210,7 @@
   --pitch-a: #2e7a52;
   --pitch-b: #2a7050;
   --pitch-scrim: rgba(6, 18, 12, 0.34);
+  --pitch-dim: #a9adab;
   --on-danger: #ffffff;
   --on-info: #ffffff;
   /* THE PRESS BAROMETER (1.8.0, Press.tsx): the five moods of the press
@@ -928,6 +936,10 @@ html[data-lite="on"] .app {
   --pitch-veil: rgba(10, 14, 12, 0.88);
   --pitch-veil-soft: rgba(8, 12, 18, 0.6);
   --art-shade: #080c0a;
+  /* the disc's own rim and soft contact shadow (the bible keeps them) */
+  --disc-rim: rgba(255, 255, 255, 0.95);
+  --disc-glow: rgba(255, 255, 255, 0.28);
+  --disc-shadow: rgba(0, 0, 20, 0.6);
 }
 
 /* ---------------- focus and disabled, as rules ---------------- */

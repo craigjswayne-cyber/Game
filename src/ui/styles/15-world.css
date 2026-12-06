@@ -26,9 +26,7 @@
 .dt-pitch {
   margin: 8px 12px 14px;
   border-radius: 8px;
-  background:
-    linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.1)),
-    repeating-linear-gradient(180deg, var(--pitch-a) 0 42px, var(--pitch-b) 42px 84px);
+  background: var(--pitch-a);
   border: 2px solid var(--dg-chalk-soft);
   padding: 10px 4px 12px;
 }
@@ -40,14 +38,14 @@
 }
 .dt-name {
   font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: .5px;
-  color: var(--prop-ink); text-shadow: 0 1px 2px rgba(0,0,0,.6);
+  color: var(--prop-ink);
   max-width: 86px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .dt-score {
   background: var(--info); color: var(--on-info);
   font-family: var(--cond); font-weight: 700; font-size: 0.6875rem;
   padding: 1px 10px; border-radius: 3px;
-  box-shadow: 0 1px 3px rgba(0,0,0,.35);
+
 }
 .wknd-row .vs {
   background: var(--border-strong); color: var(--text-primary);
@@ -60,7 +58,7 @@
 }
 .rt-bar i {
   display: block; height: 100%; border-radius: 2px;
-  background: linear-gradient(90deg, var(--pick), color-mix(in srgb, var(--pick) 55%, var(--primary)));
+  background: var(--pick);
 }
 .rt-bar { background: var(--border-strong); }
 
@@ -118,7 +116,7 @@
 .test-reads li + li { margin-top: 2px; }
 .cap-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .cap-chip { min-height: 44px; padding: 6px 10px; font-weight: 600; }
-.cap-chip.sel { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); font-weight: 800; }
+.cap-chip.sel { border-color: var(--gold); outline: 1px solid var(--gold); outline-offset: -1px; font-weight: 800; }
 
 .walkout {
   position: fixed; inset: 0; z-index: 90;
@@ -129,8 +127,8 @@
 }
 .walkout .wo-band {
   height: 6px; border-radius: 3px; margin-bottom: 10px;
-  background: linear-gradient(90deg, var(--wo-a) 0 50%, var(--wo-b) 50% 100%);
-  box-shadow: 0 0 0 1px var(--border);
+  position: relative; background: var(--wo-a);
+  outline: 1px solid var(--border); outline-offset: 0;
 }
 .walkout .wo-head { display: flex; align-items: center; justify-content: center; gap: 6px; font-family: var(--cond); font-size: 1rem; flex-wrap: wrap; }
 .walkout .wo-body { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; gap: 6px; }
@@ -139,7 +137,7 @@
 .walkout .wo-pitch {
   margin: 14px auto 4px; padding: 14px 6px; width: 100%; max-width: 460px;
   border-radius: 12px; background: var(--pitch-a);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+  outline: 1px solid var(--glass-line); outline-offset: -1px;
 }
 .walkout .wo-line { display: flex; justify-content: center; gap: 1px; }
 .walkout .wo-fig { width: 6%; max-width: 22px; height: auto; }
@@ -206,8 +204,8 @@
 .nat-band { margin: 10px 14px 6px; }
 .nat-band .nb-stripe {
   height: 8px; border-radius: 4px;
-  background: linear-gradient(90deg, var(--nb-a) 0 50%, var(--nb-b) 50% 100%);
-  box-shadow: 0 0 0 1px var(--border);
+  position: relative; background: var(--nb-a);
+  outline: 1px solid var(--border); outline-offset: 0;
 }
 .nat-band .nb-row { display: flex; align-items: center; gap: 10px; padding: 8px 2px 0; }
 .nat-band .nb-row b { font-family: var(--cond); font-size: 1.25rem; letter-spacing: .5px; color: var(--text-primary); }
@@ -252,6 +250,13 @@
 .tour-office .to-list { max-height: 268px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin: 0 0 8px; }
 .tour-office .to-pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 6px 10px; background: none; border: 0; border-top: 1px solid var(--border); color: inherit; font: inherit; font-size: 0.8125rem; text-align: left; }
 .tour-office .to-pick:first-child { border-top: 0; }
-.tour-office .to-pick.sel { box-shadow: inset 3px 0 0 var(--gold); }
+.tour-office .to-pick.sel { border-left: 3px solid var(--gold); }
 .tour-office .to-pn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tour-office .to-px { flex: none; color: var(--gold); font-weight: 700; font-size: 0.75rem; }
+
+/* the second colour of a two-colour band: its own flat half (2.0 stage 4) */
+.walkout .wo-band::after, .nat-band .nb-stripe::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 50%; right: 0;
+}
+.walkout .wo-band::after { background: var(--wo-b); border-radius: 0 3px 3px 0; }
+.nat-band .nb-stripe::after { background: var(--nb-b); border-radius: 0 4px 4px 0; }

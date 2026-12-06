@@ -20,18 +20,11 @@
    and that difference is most of why this one reads as the premium thing. */
 .store-hero {
   position: relative;
-  border: 1.5px solid color-mix(in srgb, var(--gold) 72%, transparent);
-  background:
-    repeating-linear-gradient(135deg,
-      color-mix(in srgb, var(--gold) 11%, transparent) 0 2px,
-      transparent 2px 6px),
-    linear-gradient(158deg,
-      color-mix(in srgb, var(--gold) 26%, var(--canvas)) 0%,
-      color-mix(in srgb, var(--gold) 8%, var(--canvas)) 46%,
-      var(--canvas) 88%);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--gold) 55%, transparent),
-    0 3px 20px color-mix(in srgb, var(--gold) 16%, transparent);
+  /* 2.0 stage 4: glass with a gold edge and a gold band, no weave and no
+     wash (the bible: no gradients on panels). Gold is the value colour, so
+     the one premium thing in the shop still reads as the one in gold. */
+  border: 1.5px solid var(--gold);
+  background: var(--glass-2);
 }
 /* a solid gold edge down the left, the way a premium tile is banded */
 .store-hero::before {
@@ -39,12 +32,12 @@
   position: absolute;
   left: 0; top: 0; bottom: 0;
   width: 4px;
-  border-radius: 10px 0 0 10px;
-  background: linear-gradient(to bottom, var(--gold-fill), color-mix(in srgb, var(--gold) 35%, transparent));
+  border-radius: var(--radius) 0 0 var(--radius);
+  background: var(--gold-fill);
 }
 .store-hero > div > div > div:first-child {
   color: var(--gold);
-  text-shadow: 0 1px 6px color-mix(in srgb, var(--gold) 30%, transparent);
+
 }/* ================= Title screen ================= */
 /* THE TITLE SCREEN CLEARS THE STATUS BAR, AND NEVER CLIPS ITS OWN TOP.
    Two faults, one symptom - the wordmark cut off at the top of the phone
@@ -65,9 +58,9 @@
   justify-content: center;
   justify-content: safe center;
   overflow-y: auto;
-  background:
-    radial-gradient(120% 90% at 50% -20%, var(--primary-tint), transparent 60%),
-    var(--canvas);
+  /* clear: the world layer (or, at night on the title, the desk) shows
+     through (2.0 stage 4) */
+  background: transparent;
   color: var(--text-primary); text-align: center;
   padding: calc(var(--safe-area-inset-top) + 28px) 24px calc(var(--safe-area-inset-bottom) + 24px);
 }
@@ -100,7 +93,9 @@
  *
  * The canvas colour sits underneath the whole stack, so a browser that cannot
  * decode webp gets exactly the old screen. */
-.app.night .title-screen {
+.title-art { display: none; }
+.app.night .title-art {
+  display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background:
     radial-gradient(120% 90% at 50% -20%, var(--primary-tint), transparent 60%),
     linear-gradient(to bottom,
@@ -116,7 +111,7 @@
 @media (prefers-reduced-data: reduce) {
 
 /* Decoration, and a metered connection should not pay for it. */
-  .app.night .title-screen {
+  .app.night .title-art {
     background:
       radial-gradient(120% 90% at 50% -20%, var(--primary-tint), transparent 60%),
       var(--canvas);
@@ -159,20 +154,16 @@
      where the text is and lifted where it is not: near-opaque under the word,
      thinning to just over half by the right edge, where the photograph gets to
      be a photograph. */
-  background:
-    linear-gradient(100deg,
-      color-mix(in srgb, var(--art-shade) 94%, transparent) 0%,
-      color-mix(in srgb, var(--art-shade) 88%, transparent) 44%,
-      color-mix(in srgb, var(--art-shade) 58%, transparent) 100%),
-    url('../title-bg.webp') center 76% / cover no-repeat,
-    var(--canvas);
+  /* 2.0 stage 4: the photograph and its scrim went (no gradients on a
+     panel). The card is the shop's door in gold on glass. */
+  background: var(--glass);
 }
 .store-card .store-word {
   font-family: var(--display);
   font-size: 1.875rem; font-weight: 900; letter-spacing: 2px; line-height: 1;
   text-transform: uppercase;
   color: var(--gold-fill);
-  text-shadow: 0 2px 14px color-mix(in srgb, var(--art-shade) 70%, transparent);
+
 }
 .store-card .store-sub {
   margin-top: 7px;
@@ -184,17 +175,11 @@
    rather than a door. A gold edge all the way round, not just the left, and a
    slow breathing glow say "this is a button" without shouting - the glow is a
    box-shadow so the photograph underneath is untouched, and it stops for
-   anyone who has asked their phone to reduce motion. */
+   anyone who has asked their phone to reduce motion.
+   2.0 stage 4: the glow went with every other shadow (the bible: no panel
+   shadows, stillness by default). The gold edge alone marks the door. */
 .store-card {
   border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
-  animation: store-breathe 3.2s ease-in-out infinite;
-}
-@keyframes store-breathe {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gold) 0%, transparent); }
-  50% { box-shadow: 0 0 18px 2px color-mix(in srgb, var(--gold) 28%, transparent); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .store-card { animation: none; box-shadow: 0 0 14px 1px color-mix(in srgb, var(--gold) 22%, transparent); }
 }
 .store-card .store-body {
   margin-top: 5px;
@@ -205,11 +190,6 @@
 /* Same bargain as the title screen: the photograph is decoration, and a metered
    connection should not pay for it. Without it the tile is no longer dark, so
    the text goes back to the tokens that are tuned for the theme's own ground. */
-  .store-card {
-    background:
-      linear-gradient(120deg, color-mix(in srgb, var(--gold) 20%, transparent), transparent 72%),
-      var(--canvas);
-  }
   .store-card .store-word { color: var(--gold); text-shadow: none; }
   .store-card .store-sub { color: var(--text-primary); }
   .store-card .store-body { color: var(--text-muted); }
@@ -224,7 +204,7 @@
      Condensed since 21 Oct) */
   font-family: var(--title); font-size: 2.875rem; font-weight: 700;
   line-height: 1.02; letter-spacing: 1px;
-  text-shadow: 0 2px 20px rgba(159, 194, 232, .3);
+
   letter-spacing: 4px;
 }
 .title-screen .tagline { font-family: var(--display); font-weight: 700; color: var(--text-secondary); margin-top: 8px; font-size: 1rem; text-transform: uppercase; }
@@ -251,7 +231,7 @@
 .club-color {
   width: 15px; height: 15px; border-radius: 4px;
   border: 1px solid var(--edge-dark); flex-shrink: 0;
-  box-shadow: inset 0 1px 1px rgba(255,255,255,.3);
+
 }
 @media (orientation: landscape) and (min-width: 640px) {
   .app > .title-screen { grid-row: 1 / -1; grid-column: 1 / -1; }
@@ -309,7 +289,7 @@
   font-family: var(--sans); font-weight: 700; font-size: 1rem;
   padding: 11px 14px;
   display: flex; align-items: center;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+
 }
 
 .challenge-card {
@@ -328,7 +308,7 @@
      reads as a bug. */
   background: var(--canvas);
   border-top: 1px solid var(--border);
-  box-shadow: 0 -6px 14px rgba(0, 0, 0, .10);
+
 }
 
 /* ---- COMING FROM THE OLD VERSION (1.8.3, owner: "more premium looking") ---- */
@@ -336,9 +316,9 @@
   margin: 4px 0 0;
   padding: 16px 16px 8px;
   border-radius: 14px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02)), var(--surface-1);
+  background: var(--glass);
   border: 1px solid var(--border);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .06);
+
   text-align: left;
   display: flex; flex-direction: column; gap: 8px;
 }
@@ -397,7 +377,7 @@
    "selection squares arent consistent"). An inset ring says the same thing
    inside the tile's own edges. */
 .tile.sel {
-  box-shadow: inset 0 0 0 2px var(--row-selected-border);
+  outline: 2px solid var(--row-selected-border); outline-offset: -2px;
 }
 /* a long club name should truncate, not set the tile's width for everyone */
 .tile b {
@@ -527,18 +507,21 @@
   background: var(--surface-1);
   border-color: var(--border);
 }
-.club-tile::before {
+/* the kit's two colours as a marker along the top: two halves, each its own
+   flat colour (kit colours only as team markers, never as a wash) */
+.club-tile::before, .club-tile::after {
   content: '';
-  position: absolute; top: 0; left: 0; right: 0; height: 3.5px;
-  background: linear-gradient(90deg, var(--c1, var(--surface-3)) 0%, var(--c1, var(--surface-3)) 50%, var(--c2, var(--border-strong)) 50%, var(--c2, var(--border-strong)) 100%);
+  position: absolute; top: 0; height: 3.5px;
 }
+.club-tile::before { left: 0; right: 50%; background: var(--c1, var(--surface-3)); }
+.club-tile::after { left: 50%; right: 0; background: var(--c2, var(--border-strong)); }
 .club-tile b {
   font-size: 0.75rem;
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .club-tile.sel {
   border-color: var(--gold);
-  box-shadow: inset 0 0 0 2px var(--row-selected-border);
+  outline: 2px solid var(--row-selected-border); outline-offset: -2px;
 }
 @media (orientation: landscape) and (min-width: 640px) {
   /* short screen: the crest and the name, nothing else, two rows for a league */
@@ -552,7 +535,7 @@
 .tile.sel,
 .club-tile.sel {
   border-color: var(--pick);
-  box-shadow: inset 0 0 0 2px var(--pick);
+  outline: 2px solid var(--pick); outline-offset: -2px;
 }
 .tile.sel {
   background: color-mix(in srgb, var(--pick) 26%, var(--surface-1));
@@ -604,7 +587,7 @@
    family as every other selectable box */
 .club-pick.sel {
   border-color: var(--pick);
-  box-shadow: inset 0 0 0 2px var(--pick);
+  outline: 2px solid var(--pick); outline-offset: -2px;
   background: color-mix(in srgb, var(--pick) 18%, var(--surface-1));
 }
 /* muted ink on the picked tint fell under 4.5:1 in every palette (AA pass) */
@@ -677,13 +660,13 @@
      settled at about a quarter black once the lamp caught; it now settles
      near two-thirds, and a band behind the lockup deepens as the title lands
      (::after, 2.2 s), so the room is seen first and the words win after. */
-  background: radial-gradient(120% 90% at 50% 30%, rgba(0, 0, 0, .55), rgba(0, 0, 0, .85));
+  background: radial-gradient(120% 90% at 50% 30%, color-mix(in srgb, var(--mask) 55%, transparent), color-mix(in srgb, var(--mask) 85%, transparent));
   animation: intro-flicker 1.2s steps(1, end) both;
 }
 .intro-dark::after {
   content: ''; position: absolute; inset: 0;
   background: linear-gradient(to bottom,
-    rgba(0, 0, 0, .35) 0%, rgba(0, 0, 0, .78) 14%, rgba(0, 0, 0, .82) 58%, rgba(0, 0, 0, .3) 78%, rgba(0, 0, 0, .15) 88%, rgba(0, 0, 0, .6) 100%);
+    color-mix(in srgb, var(--mask) 35%, transparent) 0%, color-mix(in srgb, var(--mask) 78%, transparent) 14%, color-mix(in srgb, var(--mask) 82%, transparent) 58%, color-mix(in srgb, var(--mask) 30%, transparent) 78%, color-mix(in srgb, var(--mask) 15%, transparent) 88%, color-mix(in srgb, var(--mask) 60%, transparent) 100%);
   opacity: 0;
   animation: intro-band .8s ease-out 2.2s forwards;
 }
@@ -720,7 +703,7 @@
   position: absolute; pointer-events: none; border-radius: 3px;
   background: linear-gradient(160deg, rgba(120, 190, 255, .35), rgba(60, 220, 140, .25));
   mix-blend-mode: screen; opacity: .5;
-  box-shadow: 0 0 calc(var(--k) * 90px) rgba(110, 180, 255, .35);
+
   animation: intro-tv .9s steps(3, jump-none) infinite;
 }
 @keyframes intro-tv { 0% { opacity: .35; } 33% { opacity: .6; } 66% { opacity: .45; } 100% { opacity: .7; } }
@@ -752,11 +735,11 @@
 .intro-badge {
   opacity: 0; animation: intro-badge .7s cubic-bezier(.2, 0, 0, 1) 2.6s forwards;
 }
-.intro-badge svg { display: block; filter: drop-shadow(0 6px 22px rgba(0, 0, 0, .6)); }
+.intro-badge svg { display: block; }
 @keyframes intro-badge { from { opacity: 0; transform: translateY(-18px) scale(.8); } to { opacity: 1; transform: none; } }
 .intro-word, .intro-sub span {
   font-family: var(--cond); font-weight: 800; line-height: .9; letter-spacing: -.01em;
-  text-shadow: 0 4px 28px rgba(0, 0, 0, .7);
+
 }
 .intro-word {
   margin-top: 14px; font-size: 4.75rem; color: var(--primary);

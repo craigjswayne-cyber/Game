@@ -441,7 +441,7 @@ export function Live() {
     const plain = !cls(e)
     return {
       background: kitInk(fill).fill, color: kitInk(fill).ink,
-      boxShadow: `inset 0 0 0 1px ${edge ?? 'var(--border-strong)'}`,
+      outline: `1px solid ${edge ?? 'var(--border-strong)'}`, outlineOffset: -1,
       ...(plain ? { borderLeftColor: edge ?? fill } : {}),
     }
   }

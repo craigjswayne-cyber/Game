@@ -20,16 +20,15 @@
 /* the world under the glass, until the 3D world arrives (App.tsx Overlays).
    The one place outside the 3D code a gradient is allowed: it is the world. */
 .world-layer {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background:
     radial-gradient(140% 55% at 50% -8%, var(--backdrop-glow), transparent 72%),
     var(--backdrop);
 }/* ================= Masthead ================= */
 .masthead {
   position: relative;
-  background:
-    radial-gradient(120% 180% at 15% -40%, color-mix(in srgb, var(--club1) var(--mast-glow), transparent), transparent 55%),
-    var(--mast-bg);
+  background: var(--mast-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
   color: var(--on-mast);
   /* day mode's paper header needs an edge against the canvas; night's is
      transparent (tokens.css --mast-edge) */
@@ -51,7 +50,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-shadow: var(--mast-ink-shadow);
+
 }
 .masthead .date {
   font-family: var(--cond);
@@ -99,10 +98,10 @@
   /* the button the whole game runs through, and it was 40px */
   min-height: 44px;
   border-radius: 6px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 6px rgba(0, 0, 0, .35);
+
   white-space: nowrap;
 }
-.continue-btn:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 1px 2px rgba(0,0,0,.3); }
+.continue-btn:active { transform: translateY(1px);  }
 
 /* ================= Content ================= */
 .content {
@@ -178,7 +177,7 @@
   border: 1px solid var(--border);
   border-radius: 24px;
   flex-shrink: 0;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .32);
+
 }
 .bottom-nav button {
   flex: 1 1 0; min-width: 0;
@@ -235,10 +234,13 @@
   color: var(--text-muted);
   white-space: nowrap;
   letter-spacing: .2px;
+  /* the tab you are on is underlined in the action colour: a border, so the
+     mark is a line and not a shadow (2.0 stage 4) */
+  border-bottom: 3px solid transparent;
 }
 .tab-bar button.active {
   color: var(--text-primary);
-  box-shadow: inset 0 -3px 0 var(--primary);
+  border-bottom-color: var(--primary);
 }
 @media (orientation: landscape) and (min-width: 640px) {/* ================================================================
    LANDSCAPE - the handheld-manager format: left icon rail, wide content,
@@ -272,7 +274,7 @@
     border: none;
     border-right: 1px solid var(--border);
     border-radius: 0;
-    box-shadow: 4px 0 18px rgba(0, 0, 0, .22);
+
     overflow-y: auto;
   }
   .bottom-nav button { flex: 1 1 0; min-height: 44px; padding: 4px 0; font-size: 0.6875rem; justify-content: center; border-radius: 14px; }
@@ -291,7 +293,7 @@
   width: min(260px, 70vw);
   background: var(--surface-2);
   border-right: 2px solid var(--border-strong);
-  box-shadow: 12px 0 40px rgba(0, 0, 0, .45);
+
   overflow-y: auto;
   padding-bottom: var(--safe-area-inset-bottom);
   animation: submenu-in .18s ease;
@@ -338,7 +340,7 @@
   top: 0;
   z-index: 6;
   background: var(--surface-1);
-  box-shadow: 0 4px 8px -7px rgba(0, 0, 0, .55);
+
 }
 
 /* a section's own action, on the section's own heading row */
@@ -392,7 +394,7 @@
   color: var(--text-primary);
   font-family: var(--sans, system-ui, sans-serif);
   font-size: 0.75rem; line-height: 1.45;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, .4);
+
 }
 .save-warn > div:first-child { flex: 1; min-width: 190px; }
 .save-warn b { color: var(--danger); }

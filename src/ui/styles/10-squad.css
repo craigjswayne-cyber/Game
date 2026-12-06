@@ -211,8 +211,8 @@
 .med-acts .rowact::after { inset: -7px 0; }
 
 /* the contract traffic light on the squad table */
-.status-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: middle; box-shadow: 0 0 0 2px color-mix(in srgb, var(--surface-1) 70%, transparent); }
-.app:not(.night) .depth-man { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.status-dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: middle; outline: 2px solid var(--glass-tone); outline-offset: 0; }
+.app:not(.night) .depth-man { outline: 1px solid var(--border-strong); outline-offset: -1px; }
 .dev-card {
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;

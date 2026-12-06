@@ -12,18 +12,20 @@
 }/* ================= Match day ================= */
 .scoreboard {
   position: relative;
-  background:
-    radial-gradient(140% 200% at 50% -60%, color-mix(in srgb, var(--club1) 30%, transparent), transparent 60%),
-    var(--hero-gradient);
-  color: var(--on-hero);
+  /* glass, not the club wash or the hero band (2.0 stage 4): the two kits
+     show as the bars along the foot, which is where the bible puts them */
+  background: var(--glass);
+  border-bottom: 1px solid var(--glass-line);
+  color: var(--text-primary);
   padding: calc(var(--safe-area-inset-top) + 14px) 16px 14px;
   text-align: center;
 }
-.scoreboard::after {
+.scoreboard::before, .scoreboard::after {
   content: '';
-  position: absolute; left: 0; right: 0; bottom: 0; height: 3px;
-  background: linear-gradient(90deg, var(--home-c, var(--gold)) 0 50%, var(--away-c, var(--gold)) 50% 100%);
+  position: absolute; bottom: 0; height: 3px;
 }
+.scoreboard::before { left: 0; right: 50%; background: var(--home-c, var(--gold)); }
+.scoreboard::after { left: 50%; right: 0; background: var(--away-c, var(--gold)); }
 .scoreboard .teams { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .scoreboard .tname {
   font-family: var(--sans);
@@ -58,16 +60,18 @@
      nightcontrast does sweep daylight, so the reason this survived is not the
      theme: text over a GRADIENT was skipped outright, and match day was not on
      the tour at all. Both closed - that sweep now drives a real kick-off and
-     measures this element, and fails at 1:1 if it is ever set back. */
-  color: var(--gold-fill);
+     measures this element, and fails at 1:1 if it is ever set back.
+     2.0 stage 4: the scoreboard is glass now, and a key number is the text
+     ink (the bible), so the score reads in --text-primary in every mode. */
+  color: var(--text-primary);
   min-width: 84px;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 2px 12px rgba(227, 185, 46, .25);
+
 }
 .scoreboard .minute {
   font-family: var(--cond); font-style: normal; font-weight: 700;
   letter-spacing: .8px; text-transform: uppercase;
-  font-size: 0.75rem; color: var(--on-hero-soft); margin-top: 6px; letter-spacing: .5px;
+  font-size: 0.75rem; color: var(--text-secondary); margin-top: 6px; letter-spacing: .5px;
 }
 
 .ticker { padding: 4px 16px; }
@@ -85,7 +89,7 @@
   color: var(--text-muted); min-width: 30px; text-align: right; flex-shrink: 0;
 }
 .tick-event.big {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 16%, transparent), transparent 70%);
+  background: var(--gold-tint);
   margin: 0 -16px; padding: 11px 16px;
   border-left: 4px solid var(--gold);
 }
@@ -241,8 +245,8 @@
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   pointer-events: none;
   animation: ftstamp 2s ease-out forwards;
-  /* a dark veil so the stamp never fights the pitch behind it */
-  background: radial-gradient(ellipse at center, rgba(6, 12, 24, .5) 0%, rgba(6, 12, 24, .26) 48%, rgba(6, 12, 24, 0) 74%);
+  /* the stamp carries its own white ground, so no veil is drawn round it
+     (2.0 stage 4: no gradients outside the world) */
 }
 .ft-stamp b {
   /* sized to the phone, on one line: "MATCH NUL" at a flat 64px broke onto
@@ -252,11 +256,11 @@
   letter-spacing: min(6px, 1.4vw); transform: rotate(-6deg); white-space: nowrap; text-transform: uppercase;
   padding: 4px min(26px, 5vw); border: 5px solid currentColor; border-radius: 10px;
   background: var(--prop-white);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
+
 }
 .ft-stamp span {
   margin-top: 10px; font-family: var(--cond); font-size: 1.625rem; font-weight: 800;
-  color: var(--prop-ink); text-shadow: 0 2px 8px rgba(0, 0, 0, .6);
+  color: var(--prop-ink);
 }
 .ft-stamp.w b { color: var(--text-positive); }
 .ft-stamp.l b { color: var(--text-negative); }
@@ -339,7 +343,7 @@
   border: 1px solid var(--edge-dark);
   border-radius: 2px;
   /* the movement is on .momo-track above; this only draws the needle */
-  box-shadow: 0 1px 4px rgba(0, 0, 0, .4);
+
 }
 
 /* The tension band (v1.1.1): late AND close, and the scoreboard says so.
@@ -354,9 +358,9 @@
   margin: 4px 12px 2px;
   padding: 3px 8px;
   border-radius: 5px;
-  border: 1px solid color-mix(in srgb, var(--gold-fill) 35%, transparent);
-  background: color-mix(in srgb, var(--gold-fill) 10%, transparent);
-  color: var(--gold-fill);
+  border: 1px solid var(--gold);
+  background: var(--gold-tint);
+  color: var(--gold);
   font-size: 0.6875rem; line-height: 1.35;
   text-align: center;
   overflow-wrap: break-word;
@@ -370,9 +374,9 @@
   /* The scoreboard is the hero gradient, and gold on the hero gradient is
      always --gold-fill, never --gold: --gold goes deep brown in light mode
      and would vanish into it (see the .hero rule above). */
-  border: 1px solid color-mix(in srgb, var(--gold-fill) 55%, transparent);
-  background: color-mix(in srgb, var(--gold-fill) 14%, transparent);
-  color: var(--gold-fill);
+  border: 1px solid var(--gold);
+  background: var(--gold-tint);
+  color: var(--gold);
   font-family: var(--cond); font-weight: 700;
   font-size: 0.6875rem; letter-spacing: 1.2px;
   text-align: center;
@@ -382,7 +386,7 @@
 .scoreboard .score { animation: score-pop .55s cubic-bezier(.2, 1.6, .4, 1); }
 @keyframes score-pop {
   0% { transform: scale(1); }
-  35% { transform: scale(1.22); text-shadow: 0 0 26px rgba(255, 255, 255, .55); }
+  35% { transform: scale(1.22);  }
   100% { transform: scale(1); }
 }
 
@@ -513,7 +517,7 @@
   animation: comm-in .22s cubic-bezier(.25, .1, .25, 1) backwards, try-flash 1s linear;
 }
 @keyframes try-flash {
-  0%, 80% { background-color: var(--flash-bg); color: var(--flash-fg); box-shadow: inset 0 0 0 1px var(--flash-fg); }
+  0%, 80% { background-color: var(--flash-bg); color: var(--flash-fg); outline: 1px solid var(--flash-fg); outline-offset: -1px; }
 }
 /* the minute flashes with its line. A try line's minute is gold, and an old
    line's gold minute stayed gold while the line behind it went white for
@@ -550,9 +554,7 @@
 .celebrate-veil {
   position: fixed; inset: 0; z-index: 200;
   display: flex; align-items: center; justify-content: center;
-  background:
-    radial-gradient(120% 100% at 50% 0%, rgba(227, 185, 46, .18), transparent 55%),
-    rgba(6, 12, 26, .93);
+  background: var(--pitch-veil);
   cursor: pointer;
   animation: cel-in .5s ease both;
 }
@@ -561,7 +563,7 @@
 .celebrate-box h1 {
   font-family: var(--display); font-weight: 900; font-size: 1.875rem; letter-spacing: 2px;
   margin-top: 12px; line-height: 1.15; text-transform: uppercase;
-  text-shadow: 0 2px 24px rgba(227, 185, 46, .45);
+
   animation: cel-pop .7s cubic-bezier(.2, 1.5, .4, 1) both .15s;
 }
 @keyframes cel-pop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
@@ -607,7 +609,7 @@
 }
 .sc-pos {
   font-family: var(--cond); font-size: 1.625rem; font-weight: 700; line-height: .95;
-  text-align: right; color: var(--on-hero); flex-shrink: 0;
+  text-align: right; color: var(--text-primary); flex-shrink: 0;
 }
 .sc-pos span {
   display: block; font-size: 0.6875rem; letter-spacing: 1.2px; font-weight: 700;
@@ -616,15 +618,15 @@
 .sc-row {
   display: flex; gap: 14px; margin-top: 10px;
   font-family: var(--cond); font-size: 0.75rem; letter-spacing: .6px;
-  color: var(--on-hero-soft); text-transform: uppercase;
+  color: var(--text-secondary); text-transform: uppercase;
 }
-.sc-row b { font-family: var(--sans); font-size: 1rem; color: var(--on-hero); margin-right: 3px; }
+.sc-row b { font-family: var(--sans); font-size: 1rem; color: var(--text-primary); margin-right: 3px; }
 .sc-pct { margin-left: auto; }
 .sc-star, .sc-cup {
-  margin-top: 8px; font-size: 0.75rem; line-height: 1.35; color: var(--on-hero-soft);
+  margin-top: 8px; font-size: 0.75rem; line-height: 1.35; color: var(--text-secondary);
   border-top: 1px solid var(--glass-line); padding-top: 7px;
 }
-.sc-cup { color: var(--gold-fill); font-weight: 700; }
+.sc-cup { color: var(--gold); font-weight: 700; }
 
 .record-card .rating-run { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
 .record-card .rating-dot {
@@ -765,7 +767,7 @@
   position: relative; margin: 8px 10px 0; border-radius: 12px; overflow: hidden;
   /* the whole pitch, dead-ball line to dead-ball line (114 m by 70 m), locked */
   aspect-ratio: 114 / 70; background: var(--hl-surround);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 255, 255, .08);
+  outline: 1px solid var(--glass-line); outline-offset: -1px;
   animation: hl-in .35s cubic-bezier(.2, 0, 0, 1) both;
 }
 @keyframes hl-in { from { opacity: 0; transform: translateY(8px) scale(.985); } }
@@ -775,7 +777,7 @@
   display: flex; flex-direction: column; align-items: center; gap: 1px;
   padding: 6px 18px 7px; border-radius: 10px; white-space: nowrap;
   background: var(--pitch-veil); color: var(--prop-ink);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, .45);
+
   animation: hl-banner .45s cubic-bezier(.2, .9, .3, 1.2) both;
 }
 .hl-banner b { font-family: var(--cond); font-weight: 800; font-size: 1.625rem; letter-spacing: 2px; line-height: 1; }
@@ -824,7 +826,7 @@
 .speed-controls .ctl-ico { display: inline-flex; align-items: center; justify-content: center; }
 .speed-controls .ctl-ico svg { width: 22px; height: 22px; }
 .celebrate-ico { font-size: 4rem; line-height: 1; color: var(--gold); }
-.app:not(.night) .record-card .rating-dot { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.app:not(.night) .record-card .rating-dot { outline: 1px solid var(--border-strong); outline-offset: -1px; }
 .tick-event,
 .comm-line {
   border-top-left-radius: 0;
@@ -870,7 +872,7 @@
 }
 .app.tablet .tab-stats .live-stats { display: block; overflow: visible; margin: 0; }
 .app.tablet .tab-stats .live-stats .ls-row + .ls-row { border-top: 1px solid var(--border); }
-.mpanels.tele-mode { gap: 6px; padding: 8px 10px 10px; box-shadow: 0 -10px 30px rgba(0, 0, 0, .45); }
+.mpanels.tele-mode { gap: 6px; padding: 8px 10px 10px;  }
 .tele tr.binned td { background: color-mix(in srgb, var(--prop-yellow) 12%, transparent); }
 
 /* ONE SCORE IN IT (1.9.16): the marker under the clock in a close Test. Gold
@@ -881,7 +883,7 @@
 @media (prefers-reduced-motion: reduce) { .tense-band.test { animation: none; } }
 
 /* cards on the live scoreboard (1.9.17): binned men with minutes left, reds */
-.scoreboard .sb-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; font-size: 0.6875rem; color: var(--on-hero-soft); }
+.scoreboard .sb-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; font-size: 0.6875rem; color: var(--text-secondary); }
 .scoreboard .sb-cards > div { display: flex; flex-wrap: wrap; gap: 2px 8px; min-width: 0; }
 .scoreboard .sb-cards > div:last-child { justify-content: flex-end; }
 .scoreboard .sb-card { white-space: nowrap; }
