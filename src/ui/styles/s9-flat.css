@@ -114,3 +114,7 @@ details[open] > summary.more9::after { transform: rotate(90deg); }
 .s9f .form-pill.mid { color: var(--text-secondary) !important; }
 .s9f .form-pill[style*="background: var(--text-negative)"] { color: var(--text-negative) !important; }
 .s9f .dtable th { background: transparent; }
+/* the crest with the kit disc tucked under its corner: one mark for a club
+   wherever the batch-two screens name one */
+.crest9 { position: relative; display: inline-flex; flex: none; line-height: 0; }
+.crest9 > svg.disc { position: absolute; right: -9px; bottom: -4px; }

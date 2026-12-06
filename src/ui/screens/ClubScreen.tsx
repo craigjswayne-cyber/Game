@@ -3,6 +3,8 @@ import { useState } from 'react'
 import { useVisitState } from '../visitState'
 import { useStore } from '../../store'
 import { CHEM_SLOTS, careerRows, chemKey, chemTier, fmtMoney, grudgeReason, POS_ORDER, seasonLabel } from '../../game/model'
+import '../styles/s9-common.css'
+import '../styles/s9-club.css'
 import { Crest, FormPill, Nat, PosBadge, SectionTitle, Stars } from '../components'
 import { Disc } from '../Disc'
 import { nationName } from '../../game/nations'
@@ -49,19 +51,29 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
 
   return (
     <>
-      <div className="tab-bar">
+      <div className="tab-bar seg9">
         <button className={ctab === 'club' ? 'active' : ''} onClick={() => setCtab('club')}>{t('club.tabClub')}</button>
         <button className={ctab === 'squad' ? 'active' : ''} onClick={() => setCtab('squad')}>{t('club.tabSquad')}</button>
         <button className={ctab === 'story' ? 'active' : ''} onClick={() => setCtab('story')}>{t('club.tabHistory')}</button>
       </div>
-      {ctab === 'club' && <div className="card" style={{ position: 'relative', overflow: 'hidden' }}>
-        {/* the kit strip along the top went in 2.0 stage 4: the crest and the
-            shirt beside the name already carry the club's colours */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <Crest club={club} size={40} mr={10} />
-          <h3 style={{ fontSize: '1.25rem', flex: 1 }}>{club.name}</h3>
-          <Disc club={club} size={40} />
+      {ctab === 'club' && <div className="card cl9-head">
+        {/* THE CLUB AT A GLANCE (2.0 stage 9): the crest with the kit disc
+            under its corner, the name, three figures; every other line about
+            the club one tap away */}
+        <div className="cl9-id">
+          <span className="crest9"><Crest club={club} size={52} mr={0} /><Disc club={club} size={22} /></span>
+          <div className="cl9-name">
+            <h3>{club.name}</h3>
+            <div className="meta">{compLabel(league?.name) ?? ''}</div>
+          </div>
         </div>
+        <div className="stats9 cl9-stats">
+          <div><span className="lab9">{t('club.reputation')}</span><b className="big9">{club.rep}</b></div>
+          <div><span className="lab9">{t('club.squad')}</span><b className="big9">{players.length}</b></div>
+          <div><span className="lab9">{t('club.squadValue')}</span><b className="big9 gold">{fmtMoney(squadValue(game, club.id))}</b></div>
+        </div>
+        <details className="d9 cl9-more">
+        <summary className="more9">{t('club.more9')}</summary>
         <div className="meta">{t('club.cityLine', { city: club.city, country: nationName(club.country), league: compLabel(league?.name) ?? '' })}</div>
         <div className="meta">{t('club.stadiumLine', { stadium: club.stadium, capacity: club.capacity.toLocaleString(localeTag()) })}</div>
         <div className="meta">{t('club.headCoach', { name: club.id === game.userClubId ? game.managerName : club.coach ?? t('club.vacant') })}</div>
@@ -120,15 +132,12 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
             </div>
           )
         })()}
-        <div className="badge-row" style={{ marginTop: 6, flexWrap: 'wrap' }}>
-          <span className="chip">{t('club.reputation')} <b>{club.rep}</b></span>
+        <div className="badge-row cl9-chips">
           {club.id === game.userClubId && (() => {
             const m = game.fanMood ?? 60
             const word = t(m >= 80 ? 'club.fanBouncing' : m >= 62 ? 'club.fanBehind' : m >= 45 ? 'club.fanWatching' : m >= 30 ? 'club.fanRestless' : 'club.fanMutinous')
             return <span className="chip" style={{ color: m >= 62 ? 'var(--text-positive)' : m <= 30 ? 'var(--text-negative)' : undefined }}>{t('club.fans')} <FanFace mood={m} label={word} /> <b>{word}</b></span>
           })()}
-          <span className="chip">{t('club.squad')} <b>{players.length}</b></span>
-          <span className="chip">{t('club.squadValue')} <b>{fmtMoney(squadValue(game, club.id))}</b></span>
           {club.id !== game.userClubId && (() => {
             const rec = game.vsBook?.[club.id]
             if (!rec || rec.w + rec.d + rec.l === 0) return null
@@ -147,6 +156,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
             return star ? <span className="chip">{t('club.star')} <b>{star.name}</b></span> : null
           })()}
         </div>
+        </details>
       </div>}
       {/* ---- the History tab is never blank ----
           Everything on this page was conditional on something a new career does
@@ -253,30 +263,33 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                 should be in club information on the hub menu"). Its confidence
                 in you used to sit on Finances, a screen away from the doors
                 you knock on. */}
-            <SectionTitle sub={`${Math.round(club.boardConfidence)}%`}>{t('finances.boardConfidence')}</SectionTitle>
-            <div style={{ margin: '8px 14px', height: 10, background: 'var(--border-strong)', borderRadius: 5 }}>
-              <div style={{
-                width: `${club.boardConfidence}%`, height: '100%', borderRadius: 5,
-                background: club.boardConfidence > 60 ? 'var(--primary)' : club.boardConfidence > 30 ? 'var(--gold-fill)' : 'var(--danger)',
-              }} />
+            <div className="p9 bd9-conf">
+              <div className="p9-sec">
+                <div className="bd9-row">
+                  <div className="bd9-fig">
+                    <span className="lab9">{t('finances.boardConfidence')}</span>
+                    <b className={`big9${club.boardConfidence > 60 ? ' good' : club.boardConfidence > 30 ? ' gold' : ' bad'}`}>{Math.round(club.boardConfidence)}%</b>
+                  </div>
+                  <div className="bd9-word">
+                    {t(club.boardConfidence > 75 ? 'finances.boardDelighted'
+                      : club.boardConfidence > 50 ? 'finances.boardSatisfied'
+                      : club.boardConfidence > 30 ? 'finances.boardExpectsBetter'
+                      : 'finances.boardImpatient')}
+                  </div>
+                </div>
+                <div className="bd9-bar"><i className={club.boardConfidence > 60 ? 'good' : club.boardConfidence > 30 ? 'gold' : 'bad'} style={{ width: `${club.boardConfidence}%` }} /></div>
+              </div>
+              {/* THE CHAIRMAN'S WISH (chairman.ts): the one thing the man in the
+                  chair wants this season, judged in May */}
+              {(() => {
+                const wish = chairWish(game)
+                return wish ? <div className="p9-sec meta bd9-wish">{t('arc.chairWish', { wish_k: `arc.wish.${wish}` })}</div> : null
+              })()}
             </div>
-            <div className="muted" style={{ padding: '4px 14px 10px' }}>
-              {t(club.boardConfidence > 75 ? 'finances.boardDelighted'
-                : club.boardConfidence > 50 ? 'finances.boardSatisfied'
-                : club.boardConfidence > 30 ? 'finances.boardExpectsBetter'
-                : 'finances.boardImpatient')}
-            </div>
-            {/* THE CHAIRMAN'S WISH (chairman.ts): the one thing the man in the
-                chair wants this season, judged in May. What kind of man he is
-                is never said; what he asks for says it. */}
-            {(() => {
-              const wish = chairWish(game)
-              return wish ? <div className="meta" style={{ padding: '0 14px 10px' }}>{t('arc.chairWish', { wish_k: `arc.wish.${wish}` })}</div> : null
-            })()}
             <SectionTitle sub={t('board.roomSub')}>{t('board.room')}</SectionTitle>
-            <div style={{ padding: '0 14px' }}>
+            <div className="p9 bd9-asks">
               {asks.map(a => (
-                <div key={a.id} className="card" style={{ margin: '0 0 6px', padding: '8px 10px' }}>
+                <div key={a.id} className="bd9-ask">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                     <div style={{ minWidth: 0 }}>
                       <h3 style={{ fontSize: '0.875rem', margin: 0 }}>{t(`board.ask_${a.id}`)}</h3>
@@ -329,7 +342,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
               {(() => {
                 const askedW = game.wageAskedSeason === game.season
                 return (
-                  <div className="card" data-ask-wages style={{ margin: '0 0 6px', padding: '8px 10px' }}>
+                  <div className="bd9-ask" data-ask-wages>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                       <div style={{ minWidth: 0 }}>
                         <h3 style={{ fontSize: '0.875rem', margin: 0 }}>{t('board.ask_wages')}</h3>
@@ -541,7 +554,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
       const shown = sqTab === 'acad' ? acads : firsts
       return <>
       <SectionTitle sub={t('club.squadSub')}>{t('club.tabSquad')}</SectionTitle>
-      <div className="tab-bar">
+      <div className="tab-bar seg9">
         <button className={sqTab === 'first' ? 'active' : ''} onClick={() => setSqTab('first')}>{t('club.firstTeam', { n: firsts.length })}</button>
         <button className={sqTab === 'acad' ? 'active' : ''} onClick={() => setSqTab('acad')}>{t('club.academy', { n: acads.length })}</button>
       </div>
