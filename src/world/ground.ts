@@ -35,6 +35,11 @@ export interface GroundSpec {
   trim: string          // second kit colour
   /** the visiting side's first colour: their supporters' pocket in the away end (level 3 up) */
   away?: string
+  /** A TEST (fromgame.ts): the host nation's shirt and second colour. The home crowd
+   *  wears them whatever colour the national stadium's seats are, and the visitors'
+   *  supporters (away) are spread through the ground as well as massed in the away
+   *  end. A Test is always level 6. Absent at a club match. */
+  fans?: [string, string]
   /** how full the ground is, 0..1 (matchday crowd); 0 on a training day */
   fill?: number
   /** the state of the grass (pitchTexture) */
@@ -534,6 +539,10 @@ export interface Ground {
 
 /** a home crowd: mostly the club's colours (shirts, scarves), the rest in winter coats */
 const coatsOf = (seat: string, trim?: string) => [seat, seat, seat, seat, trim ?? seat, '#2c3440', '#5a4a3a', '#7d8a94', '#e6e1d6', '#3d4f3a', '#8a3a2e']
+/** A TEST CROWD: mostly the host nation's shirts, a share of the visitors' in theirs
+ *  spread through it, and fewer coats than a winter club crowd (a Test is dressed for) */
+const testCoats = (fans: [string, string], away?: string) =>
+  [fans[0], fans[0], fans[0], fans[0], fans[0], fans[0], fans[1], fans[1], ...(away ? [away, away] : []), '#2c3440', '#5a4a3a', '#7d8a94', '#e6e1d6']
 /** the visitors' pocket: their colour, and coats */
 const awayCoats = (away: string) => [away, away, away, away, '#2c3440', '#5a4a3a', '#e6e1d6']
 /** the lit glass of every window that is not the clubhouse's own */
@@ -683,6 +692,8 @@ interface Swept {
   glazed?: (i: number) => boolean
   /** the away supporters' pocket, by where a seat is */
   coatAt?: CoatAt
+  /** what the crowd wears, where it is not the seats' colours (a Test: testCoats) */
+  coats?: string[]
 }
 interface SweptOut {
   group: THREE.Group; edge: { x: number; z: number; nx: number; nz: number; y: number; w: number }[]
@@ -808,7 +819,7 @@ function sweptStand(o: Swept): SweptOut {
       return [[d0 + 0.02, y0 + 0.05], [d0 + 0.32, y0 + 0.05]]
     })
   })
-  const people = sweptCrowd(o.path, i => profs[i], o.closed, o.fill, coatsOf(o.seat, o.trim), o.rnd, o.spacing ?? 0.8, o.coatAt)
+  const people = sweptCrowd(o.path, i => profs[i], o.closed, o.fill, o.coats ?? coatsOf(o.seat, o.trim), o.rnd, o.spacing ?? 0.8, o.coatAt)
   if (people) group.add(people)
   // the ribbon sits along the top of the boxes, just proud of the fascia, facing the pitch
   const ribbon = o.path.map((p, i) => {
@@ -970,6 +981,8 @@ export function buildGround(spec: GroundSpec): Ground {
   // THE AWAY END (level 3 up): the visitors' supporters in a block of their own colours,
   // in the corner of the far end nearest the near touchline (top right of the picture)
   const AWAY = spec.away && L >= 3 ? awayCoats(spec.away) : null
+  // the crowd's clothes: the seats' colours at a club, the two nations' at a Test
+  const CROWD = spec.fans ? testCoats(spec.fans, spec.away) : coatsOf(S, T)
   const endPocket: Pocket | undefined = AWAY ? { from: 0.02, to: 0.3, coats: AWAY } : undefined
   /** where the TV gantry sits on the main stand's roof (level 3 up): its deck's centre, ground metres */
   let gantry: { x: number; y: number; z: number; w: number } | null = null
@@ -1291,7 +1304,7 @@ export function buildGround(spec: GroundSpec): Ground {
     const far = sweptStand({
       path: straightPath(-60, fz + 4, 60, fz + 4, 0, 1, 30), closed: false,
       spec: () => seats(12, { boxes: 3.6, upper: 11, upperMax: 11, back: 5.5 }), roof: () => 1,
-      seat: S, trim: T, fill, rnd, roofColour: '#9aa0a6', beams: 3, fins: '#d9d4ca',
+      seat: S, trim: T, fill, rnd, roofColour: '#9aa0a6', beams: 3, fins: '#d9d4ca', coats: CROWD,
       // HOSPITALITY: the box band glazed out from the middle, more of it with every level
       glazed: i => Math.abs(i / 30 - 0.5) <= (F.hospitality ? 0.1 + 0.08 * F.hospitality : -1),
     })
@@ -1304,18 +1317,18 @@ export function buildGround(spec: GroundSpec): Ground {
     const farEnd = sweptStand({
       path: straightPath(-fx - 4, fz - 2, -fx - 4, -fz + 2, -1, 0, 20), closed: false,
       spec: () => seats(16, { back: 5 }), roof: () => 1,
-      seat: S, trim: T, fill: fill * 0.95, rnd, roofColour: '#9aa0a6', beams: 2, fins: '#d9d4ca',
+      seat: S, trim: T, fill: fill * 0.95, rnd, roofColour: '#9aa0a6', beams: 2, fins: '#d9d4ca', coats: CROWD,
       coatAt: AWAY ? (_x, z) => (z < -14 ? AWAY : null) : undefined,
     })
     root.add(farEnd.group)
     root.add(sweptStand({
       path: straightPath(60, -fz - 4, -60, -fz - 4, 0, -1, 30), closed: false, spec: () => seats(12), roof: () => 0,
-      seat: S, trim: T, fill: fill * 0.9, rnd, roofColour: '#9aa0a6', beams: 0,
+      seat: S, trim: T, fill: fill * 0.9, rnd, roofColour: '#9aa0a6', beams: 0, coats: CROWD,
     }).group)
     letterStand(58, -fz - 4, -58, -fz - 4, 0, -1, seatRows(profileOf(seats(12)), seats(12), 'lower'), 1.05)
     root.add(sweptStand({
       path: straightPath(fx + 4, -fz + 2, fx + 4, fz - 2, 1, 0, 20), closed: false, spec: () => seats(9), roof: () => 0,
-      seat: S, trim: T, fill: fill * 0.9, rnd, roofColour: '#9aa0a6', beams: 0,
+      seat: S, trim: T, fill: fill * 0.9, rnd, roofColour: '#9aa0a6', beams: 0, coats: CROWD,
     }).group)
     // THE CORNERS FILLED IN (6 Dec: the bowl looked gappy): a low quarter of seats in each
     // corner, from the end of one stand round to the next, all four in one sweep (the
@@ -1340,7 +1353,7 @@ export function buildGround(spec: GroundSpec): Ground {
       }
       root.add(sweptStand({
         path: cornerPath, closed: false, spec: i => cornerSpec[i], roof: () => 0,
-        seat: S, trim: T, fill: fill * 0.9, rnd, roofColour: '#9aa0a6', beams: 0,
+        seat: S, trim: T, fill: fill * 0.9, rnd, roofColour: '#9aa0a6', beams: 0, coats: CROWD,
       }).group)
     }
     dugouts(9.5)
@@ -1374,7 +1387,7 @@ export function buildGround(spec: GroundSpec): Ground {
           back: 1.6 + 6.5 * s.roof,
         }
       },
-      roof: i => shape[i].roof, seat: S, trim: T, fill, rnd, roofColour: '#e2e4e6', beams: 8,
+      roof: i => shape[i].roof, seat: S, trim: T, fill, rnd, roofColour: '#e2e4e6', beams: 8, coats: CROWD,
       fins: '#eceae4', spacing: 0.95, upperSeat: T,
       coatAt: AWAY ? (x, z) => (x < -fx - 1 && z < -12 ? AWAY : null) : undefined,
       // HOSPITALITY: the ring of boxes glazed round from the middle of the far side
@@ -1743,7 +1756,7 @@ export function buildGround(spec: GroundSpec): Ground {
       if (!free(x, z, 0.5) && Math.hypot(x / (fx + 44), z / (fz + 42)) > 1) continue
       crowdOut.push(x + (rnd() - 0.5) * 3, 0, z + (rnd() - 0.5) * 3)
     }
-    const plaza = fill > 0 ? peopleAt(crowdOut, coatsOf(S, T), rnd, 1.45) : null
+    const plaza = fill > 0 ? peopleAt(crowdOut, CROWD, rnd, 1.45) : null
     if (plaza) root.add(plaza)
     for (let i = 0; i < 22; i++) root.add(tree(rnd, -130 + i * 12, fz + 74, 0.75))
     for (let i = 0; i < 12; i++) root.add(tree(rnd, -fx - 72, -60 + i * 12, 0.75))
@@ -1849,7 +1862,7 @@ export function buildGround(spec: GroundSpec): Ground {
       for (const m of DR.umbrella(P, ucol[Math.floor(ur() * ucol.length)], spots[i], spots[i + 1] + standH + 0.32, spots[i + 2], (ur() - 0.5) * 0.4)) root.add(m)
     }
   }
-  const stood = peopleAt(spots, coatsOf(S, T), rnd, standH)
+  const stood = peopleAt(spots, CROWD, rnd, standH)
   if (stood) root.add(stood)
 
   // THE SNOW ON THE GROUND (owner, 5 Dec: "snow should have piles of snow in the

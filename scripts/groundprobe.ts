@@ -14,7 +14,8 @@
  *   4. THE COLOURS: no side's disc too close to the pitch green, and no pair of
  *      league opponents still alike once the kit-clash rule has run (kit.ts)
  *   5. a Test and a neutral final are level 6, and a club's own facilities reach
- *      its spec unchanged
+ *      its spec unchanged; a Test's crowd is in the two nations' colours, with no
+ *      club's colours in the ground (the game's own fixture and the test page's)
  *
  * It reports; it changes no data. Hard failures are only the things the
  * ground itself promises (every spec builds, the levels are right, a Test is
@@ -30,6 +31,7 @@ import { levelOf, tierOf, TIER_WORD, type Level } from '../src/world/ground'
 import { discKit, matchKits, colourDistance, isGreen } from '../src/world/kit'
 import { FAC_IDS } from '../src/world/facilities'
 import { ok, done } from './lib/probe'
+import { natKit } from '../src/data/natcolours'
 
 const ALL = process.argv.includes('--all')
 const LEVELS: Level[] = [1, 2, 3, 4, 5, 6]
@@ -129,6 +131,22 @@ for (const gender of ['m', 'w'] as Gender[]) {
   // ---- a Test and a neutral final ----
   const any = clubs[0].id
   ok(levelOf(groundFor(g, any, { international: true })) === 6, `${tag}: a Test is played at a level 6 ground`)
+  // A REAL TEST from the season's own fixtures (two nations, no club): the crowd in the two
+  // nations' colours and no club's colours anywhere in the ground; the test page's ?intl=
+  // (a club fixture under a Test's colours) builds the same ground
+  const test = g.fixtures.find(f => !g.clubs[f.homeId] && !g.clubs[f.awayId] && natKit(f.homeId) && natKit(f.awayId))
+  if (test) {
+    const t = groundFor(g, test.homeId, { fixture: test, international: true })
+    const clubCols = new Set(clubs.flatMap(c => c.colors.map(x => x.toLowerCase())))
+    ok(levelOf(t) === 6 && !t.facilities && !t.name, `${tag}: a Test (${test.homeId} v ${test.awayId}) is level 6 with no club's estate or name`)
+    ok(t.fans?.join() === natKit(test.homeId)!.join() && t.away === natKit(test.awayId)![0],
+      `${tag}: the Test's crowd wears the host's colours with the visitors' among it`)
+    ok(!clubCols.has(t.seat.toLowerCase()) && !clubCols.has(t.trim.toLowerCase()), `${tag}: the Test's seats and boards carry no club's colours`)
+    const club = g.fixtures.find(f => g.clubs[f.homeId] && g.clubs[f.awayId])!
+    const page = groundFor(g, club.homeId, { fixture: club, international: true, nations: { home: test.homeId, away: test.awayId } })
+    ok(JSON.stringify({ ...page, pitch: 0, fill: 0 }) === JSON.stringify({ ...t, pitch: 0, fill: 0 }), `${tag}: the test page's Test builds the same ground as the game's`)
+    ok(!groundFor(g, club.homeId, { fixture: club }).fans, `${tag}: a club match keeps its club crowd`)
+  } else ok(false, `${tag}: a Test fixture to check`)
   const fin = groundFor(g, any, { venue: { name: 'Neutral', city: 'London', capacity: 82_000 } })
   ok(levelOf(fin) === 6 && !fin.facilities, `${tag}: a neutral final is level 6 with no club's estate round it`)
   // the builders: the manager's club shows its site, nobody else's does

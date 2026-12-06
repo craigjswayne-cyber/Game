@@ -258,8 +258,11 @@ $('.sb-poss b').style.background = statColours(kits).home
 $('.sb-poss i').style.background = statColours(kits).away
 // THE GROUND FROM THE GAME (fromgame.ts), the same function the Infrastructure screen uses;
 // ?cap= tries another size, ?fac=0..5 sets every facility, ?build=gym puts the builders on one
+// ?intl=: the club match is played under a Test's colours, so the ground is the host's
+// national stadium with the two nations' supporters in it, as a real Test's is (fromgame.ts)
 const GROUND = groundFor(g, fx.homeId, {
   fixture: fx, pitch, international: INTL_PREVIEW,
+  nations: INTL_CODES ? { home: INTL_CODES[1], away: INTL_CODES[2] } : undefined,
   // the real attendance where the engine has one, against the ground's capacity
   fill: Math.min(1, Math.max(0.25, (fx.att ?? homeClub.capacity * 0.7) / Math.max(1, homeClub.capacity))),
 })
@@ -715,6 +718,8 @@ story(storyAt); enterStory()
 // A TEST gets the anthems and any challenge: a fixture between two nations, or ?intl=NZL-ENG to preview one
 const intl = previewIntl(q.get('intl'), view, [hName, aName], [hDot, aDot])
   ?? (!g.clubs[fx.homeId] && !g.clubs[fx.awayId] ? { home: fx.homeId, away: fx.awayId } : null)
+// and the stats panel names the two nations too, not the clubs underneath
+if (INTL_CODES) { $('.st-head .h').textContent = hName.textContent; $('.st-head .a').textContent = aName.textContent }
 // LONG NAMES (review M-16): "NEW ZEALAND" or a long French or Afrikaans name used to be cut
 // to "NEW ZEA..." at 390 px; each name steps its type down until it fits, the ellipsis only
 // a last resort below 0.75rem
