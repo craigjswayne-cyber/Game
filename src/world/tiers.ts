@@ -153,7 +153,7 @@ export function endCap(p: PathPt, prof: [number, number][], colour: THREE.ColorR
 /** THE CROWD ON A SWEPT STAND: one instanced block per person along every row
  *  that is there, spaced so a full bowl stays within a phone's budget. */
 export function sweptCrowd(path: PathPt[], prof: (i: number) => Profile, closedPath: boolean, fill: number, coats: string[],
-  rnd: () => number, spacing = 0.8): THREE.InstancedMesh | null {
+  rnd: () => number, spacing = 0.8, coatAt?: CoatAt): THREE.InstancedMesh | null {
   if (fill <= 0) return null
   const spots: number[] = []
   const nSeg = closedPath ? path.length : path.length - 1
@@ -172,21 +172,51 @@ export function sweptCrowd(path: PathPt[], prof: (i: number) => Profile, closedP
       }
     }
   }
-  return peopleAt(spots, coats, rnd)
+  return peopleAt(spots, coats, rnd, 0.9, coatAt)
+}
+
+/** where the crowd changes colour: the away end's pocket of visiting supporters.
+ *  Given a person's feet (ground metres), the coats to draw from there, or null for the usual */
+export type CoatAt = (x: number, z: number) => string[] | null
+
+/** ONE PERSON: a block with only the faces a camera ever sees. Both cameras that
+ *  look at a ground (the match seat, the estate view) sit off the -z side, one
+ *  each end, so nobody's underside or +z face is ever on screen: 8 triangles, not 12. */
+function personGeo(h: number): THREE.BufferGeometry {
+  const geo = new THREE.BoxGeometry(0.46, h, 0.4)
+  // faces in order +x, -x, +y, -y, +z, -z: drop -y and +z
+  const idx = Array.from(geo.index!.array); idx.splice(18, 12); geo.setIndex(idx)
+  return geo
 }
 
 /** people at given feet positions (x, y, z triples), one instanced mesh */
-export function peopleAt(spots: number[], coats: string[], rnd: () => number, h = 0.9): THREE.InstancedMesh | null {
+export function peopleAt(spots: number[], coats: string[], rnd: () => number, h = 0.9, coatAt?: CoatAt): THREE.InstancedMesh | null {
   const n = spots.length / 3
   if (!n) return null
-  // a block with no underside: nobody sees the soles of the crowd's feet
-  const geo = new THREE.BoxGeometry(0.46, h, 0.4)
-  const idx = Array.from(geo.index!.array); idx.splice(18, 6); geo.setIndex(idx)
-  const mesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ flatShading: true }), n)
+  const mesh = new THREE.InstancedMesh(personGeo(h), new THREE.MeshLambertMaterial({ flatShading: true }), n)
   const m = new THREE.Matrix4(), c = new THREE.Color()
   for (let i = 0; i < n; i++) {
-    m.makeTranslation(spots[i * 3], spots[i * 3 + 1] + h / 2, spots[i * 3 + 2])
-    mesh.setMatrixAt(i, m); mesh.setColorAt(i, c.set(coats[Math.floor(rnd() * coats.length)]))
+    const x = spots[i * 3], z = spots[i * 3 + 2]
+    m.makeTranslation(x, spots[i * 3 + 1] + h / 2, z)
+    const list = coatAt?.(x, z) ?? coats
+    mesh.setMatrixAt(i, m); mesh.setColorAt(i, c.set(list[Math.floor(rnd() * list.length)]))
+  }
+  mesh.castShadow = false; mesh.receiveShadow = true
+  return mesh
+}
+
+/** THE PEOPLE AT WORK ON A MATCHDAY (stewards in hi-vis, photographers crouched
+ *  behind the dead-ball line, ball kids, police, programme sellers): each its own
+ *  colour and height, all in one instanced mesh. figs: x, y, z, height per person. */
+export function figuresAt(figs: number[], colours: string[]): THREE.InstancedMesh | null {
+  const n = figs.length / 4
+  if (!n) return null
+  const mesh = new THREE.InstancedMesh(personGeo(1), new THREE.MeshLambertMaterial({ flatShading: true }), n)
+  const m = new THREE.Matrix4(), c = new THREE.Color()
+  for (let i = 0; i < n; i++) {
+    const h = figs[i * 4 + 3]
+    m.makeScale(1, h, 1).setPosition(figs[i * 4], figs[i * 4 + 1] + h / 2, figs[i * 4 + 2])
+    mesh.setMatrixAt(i, m); mesh.setColorAt(i, c.set(colours[i]))
   }
   mesh.castShadow = false; mesh.receiveShadow = true
   return mesh

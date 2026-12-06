@@ -249,7 +249,12 @@ export function car(P: Parts, rnd: () => number): THREE.Group {
   g.add(bx(4.2, 0.8, 1.8, P.mat(PAINTS[Math.floor(rnd() * PAINTS.length)]), 0, 0.25, 0))
   g.add(bx(2.3, 0.6, 1.6, P.mat('#3a4652'), -0.2, 1.05, 0))
   g.add(snowCap(P, 2.2, 1.5, -0.2, 1.68, 0, 0.14), snowCap(P, 1.2, 1.6, 1.4, 1.08, 0, 0.1))
+  // FROST on the roof and the windscreen on a winter dusk (shown by the ground's setLook)
+  g.add(frostOn(P, 2.25, 1.55, -0.2, 1.65), frostOn(P, 1.3, 1.7, 1.45, 1.05))
   return g
+}
+const frostOn = (P: Parts, w: number, d: number, x: number, y: number) => {
+  const o = bx(w, 0.03, d, P.mat('#dfe7ee'), x, y, 0, false); o.userData.frost = true; return o
 }
 
 /** a team coach along x, the front at -x */

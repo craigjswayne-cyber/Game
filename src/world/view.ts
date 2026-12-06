@@ -351,7 +351,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     setRain: r => { rain = Math.max(0, Math.min(1, r)); ripple.visible = rain > 0.05 },
     // the snow lying on things (heaps in the corners, drifts on the roofs): shown for the
     // snowy look, or once enough has fallen in the match itself
-    setLook: l => { light.set(l); setFog(); snowLook = l === 'snow'; g.setSnow(snowLook || snowSky) },
+    setLook: l => { light.set(l); setFog(); snowLook = l === 'snow'; g.setSnow(snowLook || snowSky); g.setLook?.(l) },
     setSky: s => { light.setSky(s); setFog(); snowSky = (s?.snow ?? 0) > 0.45; g.setSnow(snowLook || snowSky) },
     backdrop: () => light.backdrop(),
     setMud: m => {

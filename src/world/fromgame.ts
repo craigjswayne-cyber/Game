@@ -28,7 +28,7 @@ import { hashString } from '../game/rng'
 
 export interface GroundOpts {
   /** the fixture being played here (its week, its venue, its attendance) */
-  fixture?: Pick<Fixture, 'week' | 'homeId' | 'venue' | 'att'>
+  fixture?: Pick<Fixture, 'week' | 'homeId' | 'venue' | 'att'> & { awayId?: string }
   /** the weather on the day (the pitch's mud); dry if not given */
   weather?: Weather
   /** how full the ground is, 0..1; from the fixture's attendance, or empty on a training day */
@@ -63,6 +63,8 @@ export function groundFor(state: GameState, clubId: string, opts: GroundOpts = {
     level: neutral ? 6 : undefined,
     seat: colors[0],
     trim: colors[1],
+    // the visitors' supporters wear their side's first colour
+    away: opts.fixture?.awayId ? state.clubs[opts.fixture.awayId]?.colors[0] : undefined,
     fill,
     pitch,
     sponsors: sponsorsFor(state, neutral ? `venue:${venue?.name ?? clubId}` : clubId),
