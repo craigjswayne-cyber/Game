@@ -375,7 +375,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     setActive: on => { active = on },
     setWind: k => { wind = k },
     // with motion off the wet is the sheen on the grass alone (light.ts), no rings
-    setRain: r => { rain = Math.max(0, Math.min(1, r)); ripple.visible = motion && rain > 0.05 },
+    setRain: r => { rain = Math.max(0, Math.min(1, r)); ripple.visible = motion && rain > 0.05; g.setRain?.(rain) },
     // the snow lying on things (heaps in the corners, drifts on the roofs): shown for the
     // snowy look, or once enough has fallen in the match itself
     setLook: l => { light.set(l); setFog(); snowLook = l === 'snow'; g.setSnow(snowLook || snowSky); g.setLook?.(l) },

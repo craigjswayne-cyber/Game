@@ -14,7 +14,7 @@
 import * as THREE from 'three'
 import { groundLevel } from '../game/model/facilities'
 import { paintMud } from './mud'
-import { K, profileOf, ringPath, straightPath, sweep, endCap, sweptCrowd, peopleAt, figuresAt, seatLetters, seatRows, type CoatAt, type PathPt, type TierSpec, type SeatRow } from './tiers'
+import { K, profileOf, ringPath, straightPath, sweep, endCap, sweptCrowd, peopleAt, seatLetters, seatRows, type CoatAt, type PathPt, type TierSpec, type SeatRow } from './tiers'
 import * as DR from './dress'
 import { bake } from './bake'
 import { makeBoardSet, makeScoreboard, clubSign, tiltFor, type BoardFace, type BoardSet, type Scoreboard, type ScoreNow } from './boards'
@@ -1727,9 +1727,6 @@ export function buildGround(spec: GroundSpec): Ground {
   // ground is laid out exactly as it was.
   {
     const dr = rngOf(spec.seed ^ 0x0d7e55)
-    const figs: number[] = [], figCols: string[] = []
-    const HIVIS = '#cdd23f', POLICE = '#c9d03a'
-    const fig = (x: number, z: number, col: string, h = 1.4, y = 0) => { figs.push(x, y, z, h * (0.94 + dr() * 0.12)); figCols.push(col) }
     const busy = fill > 0
     // THE FOURTEEN FLAGS along the touchlines; none by the far side's tunnel or gate, out of the players' way
     root.add(DR.touchFlags(P, FIELD_L / 2, halfW, IN_GOAL, L === 1 ? '#c8372d' : S, [tunnel.x]))
@@ -1745,42 +1742,15 @@ export function buildGround(spec: GroundSpec): Ground {
       const t = DR.scaffoldTower(P, L === 3 ? 6 : 8); t.position.set(-fx - (L === 3 ? 4 : 2.5), 0, L === 3 ? -27 : -fz - 1.5); faceCentre(t); root.add(t)
     }
 
-    if (busy && L >= 3) {
-      // STEWARDS in hi-vis, facing the crowd along the front of every stand the camera sees
-      const farZ = L === 3 ? fz + 1.4 : L === 6 ? fz + 3 : fz + 2.1
-      const xs = L >= 5 ? [-52, -36, -20, 20, 36, 52] : [-46, -28, 28, 46]
-      for (const x of xs) fig(x, farZ, HIVIS)
-      for (const x of L >= 5 ? [-44, -22, 0, 22, 44] : [-36, -12, 12, 36]) fig(x, L === 6 ? -fz - 3 : -fz - 2.2, HIVIS)
-      for (const z of [-22, 0, 22]) fig(L === 6 ? -fx - 3 : -fx - 2.2, z, HIVIS)
-      if (L >= 4) for (const z of [-18, 18]) fig(L === 6 ? fx + 3 : fx + 2.2, z, HIVIS)
-      // PHOTOGRAPHERS crouched behind the far dead-ball line, either side of the posts, a few in orange bibs
-      const pz = L === 3 ? [-14, -10.5, 9, 12.5] : L === 4 ? [-19, -15, -11, 10, 14, 18] : [-25, -19, -15, -11, 10, 14, 18, 23]
-      for (const z of pz) {
-        const k = dr()
-        fig(-halfL - 0.45 - dr() * 0.2, z + (dr() - 0.5) * 0.6, k < 0.35 ? '#d9822b' : k < 0.7 ? '#e8e4da' : '#8a9096', 0.95)
-      }
-      // the ball kids in the club's second colour, out beyond the 22s on both touchlines
-      for (const x of [-38, 38]) { fig(x, halfW + 0.6, T, 1.1); fig(x + 4, -halfW - 1.0, T, 1.1) }
-      // a physio and a water carrier stood at each dugout's end
-      for (const x of [-9.5 - DUGOUT_W / 2 - 0.9, 9.5 + DUGOUT_W / 2 + 0.9]) fig(x, fz - 1.4, x < 0 ? S : T)
-      // programme sellers by the ways in
-      if (L === 3) { add(DR.programmeStand(P, S), 4, fz + 25.5, 0); fig(4, fz + 26.3, S) }
-    }
+    // NO CHARACTERS (owner, 6 Dec: "people shouldn't be in the game", keep the crowd
+    // only): no stewards, photographers, ball kids, physios or programme sellers
+    if (busy && L === 3) add(DR.programmeStand(P, S), 4, fz + 25.5, 0)
 
     // A VILLAGE OR SMALL CLUB'S OWN: the line marker by the shed, tackle bags by the
     // changing rooms, dogs on leads at the rail
     if (L <= 2) {
       if (L === 1) { add(DR.lineMarker(P), -27, fz + 4, 0.4); add(DR.kitPile(P, T), 13, fz + 15, 0) }
       else { add(DR.lineMarker(P), -12, fz + 9, 0.3); add(DR.kitPile(P, T), -28, fz + 6, 0) }
-      // dogs at the feet of a few of the people along the near and far rails
-      const rail: number[] = []
-      for (let i = 0; i < spots.length; i += 3) if (Math.abs(Math.abs(spots[i + 2]) - fz) < 3.5 && Math.abs(spots[i]) < halfL && Math.abs(spots[i] - tunnel.x) > 7) rail.push(i)
-      for (let k = 0; k < Math.min(rail.length, L === 1 ? 7 : 5); k++) {
-        const i = rail[Math.floor(dr() * rail.length)]
-        const d = DR.dog(P, dr), out = Math.sign(spots[i + 2])
-        d.position.set(spots[i] + 0.55, 0, spots[i + 2] + out * 0.45); d.rotation.y = (dr() - 0.5) * 1.2 + (dr() < 0.5 ? Math.PI : 0); root.add(d)
-      }
-      if (L === 2 && busy) fig(13, fz + 25, HIVIS)
     }
 
     // THE CONCOURSE behind the near end at a club stadium and up (bottom of the picture):
@@ -1803,26 +1773,16 @@ export function buildGround(spec: GroundSpec): Ground {
         for (const z of kz) gathering(spots, backX + 4.5, z + 4, 2.6, 3.4, Math.round(26 * fill), dr)
         gathering(spots, backX + 3.5, 8, 2.4, 6, Math.round(30 * fill), dr)
         walkers(spots, backX + 2.5, -span - 4, backX + 2.5, span + 4, Math.round(44 * fill), 2.2, dr)
-        add(DR.programmeStand(P, S), backX + 5, 18, Math.PI / 2); fig(backX + 5.8, 18, S)
-        for (const z of [-10, 4, 16]) fig(backX + 2.2, z, HIVIS)
+        add(DR.programmeStand(P, S), backX + 5, 18, Math.PI / 2)
       }
       if (L >= 5) {
-        // the police: a van or two parked along the concourse, officers beside them
+        // a police van or two parked along the concourse (vehicles only: no figures)
         const vx = backX + 9.5
         for (let i = 0; i < (L === 6 ? 2 : 1); i++) {
           const vz = (L === 6 ? 5 : 8) + i * 7.2, v = DR.policeVan(P); v.position.set(vx, 0, vz); v.rotation.y = Math.PI / 2; root.add(v)
-          fig(vx - 1.7, vz - 1.5, POLICE); fig(vx - 1.9, vz + 0.6, POLICE); fig(vx - 2.6, vz - 0.4, POLICE)
-        }
-        if (L === 6) for (let i = 0; i < 2; i++) {
-          // mounted police: two horses walking the concourse, the riders up in hi-vis
-          const hx = backX + 4 + i * 1.4, hz = -10 + i * 2.6
-          const h = DR.policeHorse(P); h.position.set(hx, 0, hz); h.rotation.y = 0.3; root.add(h)
-          fig(hx + 0.05, hz + 0.1, POLICE, 1.0, 1.75)
         }
       }
     }
-    const crew = figuresAt(figs, figCols)
-    if (crew) root.add(crew)
 
     // THE SEASON ON THE GROUND: leaves under the trees in autumn (shown by setLook)
     for (let i = 0; i < TREES.length; i += 3) for (const m of DR.leafLitter(P, TREES[i], TREES[i + 1], 3.6 * TREES[i + 2], dr, 22)) root.add(m)

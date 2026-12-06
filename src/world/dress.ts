@@ -118,12 +118,12 @@ export function floodMast(P: Parts, h: number, level: number, lit: THREE.Materia
 // ---------------------------------------------------------------------------
 // THE BROADCAST
 
-/** a camera on its tripod with its operator, the lens to -z */
+/** a camera on its tripod, the lens to -z (no operator: no characters, owner 6 Dec) */
 function camera(P: Parts, g: THREE.Group, x: number, y: number, z: number, crew: string) {
   const dark = P.mat('#22262b')
   for (const sx of [-0.25, 0.25]) g.add(bx(0.05, 1.1, 0.05, dark, x + sx, y, z))
   g.add(bx(0.4, 0.42, 0.9, P.mat('#d9d6cf'), x, y + 1.1, z), bx(0.28, 0.28, 0.6, dark, x, y + 1.17, z - 0.7))
-  g.add(bx(0.48, 1.65, 0.36, P.mat(crew), x + 0.15, y, z + 0.85), bx(0.3, 0.26, 0.3, P.mat('#c99a7a'), x + 0.15, y + 1.65, z + 0.85))
+  void crew
 }
 
 /** THE TV GANTRY on the front of a stand roof (6 Dec: it read as a dark box): a steel
