@@ -26,7 +26,8 @@ import { endDealEarly, offersFor, SLOTS, type SlotId } from '../src/game/commerc
 import { bookEvent, bookedThisWeek, CLOSE_EVENTS, eventOpen } from '../src/game/closeseason'
 import { insolvencyWarning } from '../src/game/insolvency'
 import { requestFacility } from '../src/game/season'
-import { absWeek, boardObjective, fmtMoney, SEASON_WEEKS, type GameState, type Player } from '../src/game/model'
+import { absWeek, fmtMoney, RELEGATES, SEASON_WEEKS, type GameState, type Player } from '../src/game/model'
+import { aimLadder } from '../src/game/chairman'
 import { t, tIn } from '../src/game/i18n'
 import { openDate } from '../src/game/window'
 import { ok, done } from './lib/probe'
@@ -365,8 +366,15 @@ console.log('--- the war chest and the survival aim fit the club')
 {
   ok(warChest(62_000) < 62_000 && warChest(62_000) > 0, `a £62k budget is offered ${warChest(62_000)}, not more than its budget`)
   ok(warChest(2_000_000) === 250_000 && warChest(900_000) === 100_000, 'a big budget is offered what it always was')
-  ok(boardObjective(60, 12).pos === 10 && boardObjective(60, 10).pos === 8 && boardObjective(60).pos === 12,
-    'clear of the bottom two means tenth of twelve, eighth of ten, twelfth of fourteen')
+  // the survival rung is a place in this league: one off its foot, whatever
+  // its size, and "relegation" only where the league relegates (2.0 ladder)
+  const g0 = newGame('bath', 'Ladder', 4242)
+  const leagues = Object.values(g0.comps).filter(c => c.type === 'league' && Object.values(g0.clubs).some(k => k.leagueId === c.id))
+  const bad = leagues.filter(c => {
+    const foot = aimLadder(g0, c.id).at(-1)!
+    return foot.rung !== 'survive' || foot.pos !== c.table.length - 1 || (foot.text === 'arc.aimSurvive') !== RELEGATES.includes(c.id)
+  })
+  ok(leagues.length >= 10 && bad.length === 0, `staying up means one off the foot of each of ${leagues.length} leagues (${bad.map(c => c.id).join(' ') || 'all right'})`)
 }
 
 done('CLUB DESK PROBE', 'every door on the desk asks the same questions', { blank: false })

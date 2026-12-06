@@ -14,7 +14,7 @@ import { logDecision } from '../model'
 import { clamp } from '../rng'
 import { askBoard, type BoardAsk } from '../boardroom'
 import { historyWeight } from '../history'
-import { chairSwing, demandedFinish } from '../chairman'
+import { boardTarget, chairSwing } from '../chairman'
 import { t, tIn } from '../i18n'
 import { runSpotlight } from './training'
 import { mgrMilestones } from './news'
@@ -594,7 +594,7 @@ export function boardReaction(state: GameState, fx: Fixture, delegated = false) 
   const heat = fx.derby || grudgeBetween(state, fx.homeId, fx.awayId) ? 1.7 : historyWeight(state, fx)
   // A BIG CLUB'S TERRACES DO NOT LOWER THEIR SIGHTS (owner, 1.8.14: "the fans
   // should be aggressive on piling on the pressure for results"). The board
-  // now reads its squad before it sets the aim (chairman.ts demandedFinish);
+  // now reads its squad before it sets the aim (chairman.ts boardTarget);
   // the support reads the badge. From reputation 80 a draw is a defeat's
   // little brother (it costs double) and the campaign starts sooner
   // (terraces.ts). A defeat costs what it always did: mood also sets the home
@@ -669,7 +669,7 @@ export function boardReadsTheTable(state: GameState, lean = 1) {
   if (posNow <= 0) return
   const tableLen = comp.table.length
   // the aim for the kind of job this is (chairman.ts), not stature alone
-  const objPos = Math.min(demandedFinish(state, club.id, tableLen).pos, tableLen)
+  const objPos = Math.min(boardTarget(state, club.id).pos, tableLen)
   const devFrac = (posNow - objPos) / Math.max(1, tableLen - 1)
   const patience = boardPatience(club.rep)
   const floor = clamp(30 - patience * 14, 2, 26)

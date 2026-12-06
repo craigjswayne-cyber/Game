@@ -1136,8 +1136,8 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
     // table position, so a title-favourite sitting 5th of 10 and a bottom-half
     // club sitting 5th of 10 got the SAME 62% target - "second is a crisis at
     // a giant" cannot exist on a formula that cannot tell a giant from a
-    // minnow. The target now measures distance from boardObjective(rep)'s own
-    // expected finish - 70 is dead-on-target, and it moves 108 points across
+    // minnow. The target now measures distance from the place the board's
+    // own target asks for (chairman.ts boardTarget) - 70 is dead-on-target, and it moves 108 points across
     // the table's spread either side rather than the old 54, so a genuine
     // title favourite sliding to mid-table lands in real crisis territory
     // (clamped 20-96, never a mathematically impossible confidence). The

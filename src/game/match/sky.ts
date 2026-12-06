@@ -38,9 +38,17 @@ export function windFor(plan: DayPlan, home: boolean, secondHalf: boolean): numb
   return d
 }
 
-/** the side looking into the low sun when the high ball comes down */
-function inTheSun(plan: DayPlan, home: boolean, secondHalf: boolean): boolean {
-  return (plan.sunEnd === 1) === (home !== secondHalf)
+/** the end of the ground this side attacks in this half: the home side
+ *  attacks plan.homeFirst in the first half, the away side the other end, and
+ *  both turn round at half time */
+export function endAttacked(plan: Pick<DayPlan, 'homeFirst'>, home: boolean, secondHalf: boolean): 1 | -1 {
+  return ((plan.homeFirst ?? 1) * (home ? 1 : -1) * (secondHalf ? -1 : 1)) as 1 | -1
+}
+
+/** the side looking into the low sun when the high ball comes down: whichever
+ *  side attacks the end of the ground the sun sets behind, in this half */
+export function inTheSun(plan: Pick<DayPlan, 'homeFirst' | 'sunEnd'>, home: boolean, secondHalf: boolean): boolean {
+  return endAttacked(plan, home, secondHalf) === plan.sunEnd
 }
 
 /**

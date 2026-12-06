@@ -134,20 +134,9 @@ export function closeNatTenure(state: GameState) {
   state.natKeepAsk = null
 }
 
-/** The board's stated aim for the season, from club stature. */
-/** `text` is an i18n key: screens t() it, the board's letters tIn('en', …) it. */
-/** The board's main aim, and the finish that meets it. `teams` is the size of
- *  the club's league. "Clear of the bottom two" is a place in a table, and it
- *  was written as 12, which is only true of a fourteen-club league: in a league
- *  of twelve, twelfth IS the bottom and still "met" the survival aim, and in a
- *  league of ten it could not be missed at all (1.8.1). Callers without a table
- *  get fourteen, which is the figure it always was. */
-export function boardObjective(rep: number, teams = 14): { text: string; pos: number } {
-  if (rep >= 87) return { text: 'objectives.boardTitle', pos: 1 }
-  if (rep >= 80) return { text: 'objectives.boardPlayoffs', pos: 6 }
-  if (rep >= 72) return { text: 'objectives.boardTopHalf', pos: 7 }
-  return { text: 'objectives.boardSurvive', pos: Math.max(1, Math.round(teams) - 2) }
-}
+// The board's target for the season is chairman.ts boardTarget: one ladder,
+// read the same way by every screen and letter (2.0). The stature-only
+// boardObjective that stood here is gone.
 
 /**
  * How thin a boardroom's patience is, scaled by the club's own stature.

@@ -16,7 +16,7 @@ import { historyLeaveJob, historyTakeJob } from './history'
 import { arcAfterMove, arcBeforeMove, arcLeaveJob } from './arc'
 import { coachAppoint, coachSacked } from './rivalcoach'
 import { mgrTraits, traitLine, type Trait } from './repute'
-import { jobProfile, type JobProfile } from './chairman'
+import { jobProfile, setSeasonAim, type JobProfile } from './chairman'
 import { fileHeldNews } from './heldnews'
 import { openingWageBudget } from './grants'
 
@@ -584,6 +584,7 @@ function takeJob(state: GameState, clubId: string): string {
       v: { manager: state.managerName, club: club.name, stadium: club.stadium, budget: fmtMoney(club.budget) },
     })
     arcAfterMove(state) // and a new one opened
+    setSeasonAim(state) // the new board's target for what is left of the season (chairman.ts)
     return t('world.jbHired', { club: club.name })
   }
 }

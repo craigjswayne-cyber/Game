@@ -25,7 +25,8 @@
 
 import type { GameState } from './model'
 import { proBlocksMoney } from './prochallenge'
-import {absWeek, SEASON_WEEKS, boardObjective, fmtMoney, logDecision, operatingCost } from './model'
+import {absWeek, SEASON_WEEKS, fmtMoney, logDecision, operatingCost } from './model'
+import { boardTarget } from './chairman'
 import { leaguePos } from './schedule'
 import { t, tIn } from './i18n'
 
@@ -245,10 +246,12 @@ export function debtWeek(state: GameState): void {
   const upkeep = Math.max(1, operatingCost(state))
   const depth = Math.min(10, -club.balance / upkeep)
   // A BOARD READS THE TABLE AS WELL AS THE BANK (1.8.14): a side on course for
-  // the finish it was asked for buys half the patience back
+  // the finish it was asked for buys half the patience back. The target the
+  // board actually set (chairman.ts boardTarget), not stature on its own,
+  // which asked a different question from the rest of the boardroom (2.0)
   const comp = state.comps[club.leagueId]
   const pos = leaguePos(comp?.table, club.id)
-  const onCourse = pos > 0 && pos <= boardObjective(club.rep, comp?.table?.length ?? 14).pos
+  const onCourse = pos > 0 && pos <= boardTarget(state, club.id).pos
   const bite = Math.min(DEBT_MAX_WEEKLY, DEBT_BITE * weeks * (0.5 + depth / 4)) * (onCourse ? 0.5 : 1)
   club.boardConfidence = Math.max(0, club.boardConfidence - bite)
 

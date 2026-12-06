@@ -430,7 +430,7 @@ for (const id of ['academy', 'shoestring', 'firesale'] as ProChallengeId[]) {
 // only presses Continue (the board held off, as careerloop.ts does), with a
 // counterfactual cloned at each summer.
 // =========================================================================
-import { demandedFinish } from '../src/game/chairman'
+import { aimMet, boardTarget } from '../src/game/chairman'
 
 /** Run to the first week of the next season. Returns the state as it stood
  *  one week before the season turned. */
@@ -584,10 +584,10 @@ if (!QUICK) {
       verdict(room === 0, `S9 summer ${summer}: wage room at week 1 of the new season is nil`, `wage budget ${c.wageBudget}, bill ${capBill(g, c)}, room ${room}/wk (without the challenge: ${userWageBudget(ctl, cc) - capBill(ctl, cc)}/wk); seniors ${seniors(g).length}`)
       // the board's verdict feeds the run
       const preClub = pre.clubs[uid]
-      const obj = demandedFinish(pre, uid, pre.comps[preClub.leagueId].table.length)
+      const obj = boardTarget(pre, uid)
       const fin = g.mgr.finishes[g.mgr.finishes.length - 1]
       const won = g.history.some(h => h.season === pre.season && h.compId === preClub.leagueId && h.champion === uid)
-      const met = won || (fin.pos > 0 && fin.pos <= obj.pos)
+      const met = won || aimMet(pre, uid, obj, fin.pos)
       const streak = g.proChallenge?.streak ?? -1
       const expect = met ? streakBefore + 1 : 0
       verdict(g.proChallenge?.done ? streakBefore + 1 >= SHOESTRING_RUN : streak === expect, `S10 summer ${summer}: the run of targets counts this season's verdict`,

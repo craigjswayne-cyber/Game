@@ -1436,6 +1436,16 @@ export interface GameState {
   natOffer?: { nat: string; week: number } | null
   /** the board's secondary season objectives (evaluated at rollover) */
   objectives?: string[]
+  /** THE BOARD'S TARGET FOR THE SEASON (2.0, owner 6 Dec 2026), one rung of
+   *  the ladder in chairman.ts: club, season, league and rung. Set when the
+   *  season opens and when a job is taken, so it holds all year; chairman.ts
+   *  boardTarget is the only reader. Absent on a save from before, which the
+   *  load sets to the nearest rung of the aim it was playing to. */
+  boardAim?: { c: string; s: number; l: string; r: string }
+  /** where every league club finished last season: league, place, league
+   *  size (the rollover writes it before the tables are wiped). The board
+   *  reads it when it sets a target. */
+  lastFinish?: Record<string, { l: string; p: number; n: number }>
   /** pundits' preseason predicted finishing positions for the user's league */
   preds?: Record<string, number>
   /** weekly balance snapshots for the finances season chart */

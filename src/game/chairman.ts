@@ -18,9 +18,9 @@
  *   minnow     one of the smallest clubs in its league: survival is the job
  *   steady     everything else
  *
- * It moves the board's stated aim one step up or down the ladder (the title,
- * the top two, the top four, the play-offs, the top half, survival, not
- * bottom), and each profile has one standing demand judged every summer.
+ * It moves the board's target one rung up or down the ladder (the league,
+ * the final, the play-offs, the top four or six, staying up: see boardTarget),
+ * and each profile has one standing demand judged every summer.
  *
  * THE CHAIRMAN is hidden and never shown as a stat. Each club's chair is one
  * of four kinds of man, fixed per club and save (a takeover seats a new one):
@@ -42,8 +42,8 @@
  * and by a few points at most.
  */
 import type { Club, GameState } from './model'
-import { boardObjective, leagueTier } from './model'
-import { leaguePos } from './schedule'
+import { RELEGATES, leagueTier } from './model'
+import { leaguePos, sortTable } from './schedule'
 import { isWomensId } from './gender'
 import { ARC_OFF, arcHash, arcOf, type Conduct } from './arcbook'
 import type { BoardAsk } from './boardroom'
@@ -115,74 +115,259 @@ export function chairmanOf(state: GameState, clubId: string): ChairType {
 
 // ---------------------------------------------------------------- demands ---
 
-/** The board's aims, best first. `pos` is the finish that meets each. */
-function ladder(teams: number): { text: string; pos: number }[] {
-  const n = Math.max(2, Math.round(teams))
-  return [
-    { text: 'objectives.boardTitle', pos: 1 },
-    { text: 'arc.aimTop2', pos: 2 },
-    { text: 'arc.aimTop4', pos: 4 },
-    { text: 'objectives.boardPlayoffs', pos: 6 },
-    { text: 'objectives.boardTopHalf', pos: 7 },
-    { text: 'objectives.boardSurvive', pos: Math.max(1, n - 2) },
-    { text: 'arc.aimNotBottom', pos: Math.max(1, n - 1) },
-  ].map(r => ({ ...r, pos: Math.min(r.pos, n) }))
+/**
+ * ---- ONE LADDER OF TARGETS (2.0, owner 6 Dec 2026) ----
+ *
+ * "It should vary - winners, finalists, top 4, top 6, stay clear of
+ * relegation." Before this the board's aim came from three places that
+ * disagreed: a stature ladder with a play-off rung at sixth in leagues whose
+ * play-offs take four, the treasury reading that ladder raw, and an ambitious
+ * chairman who always wanted the top four. Now there is one ladder, built
+ * from each league's own format, and one reader of it, boardTarget, which the
+ * board, the treasury, the Finances screen, the desk, the letters and the
+ * chairman all call.
+ *
+ * THE RUNGS, best first, as each league really runs:
+ *
+ *   win        win the league: the champion, which in a league with play-offs
+ *              is the side that wins the final
+ *   final      reach the final: only where the league has one
+ *   playoffs   reach the play-offs: the league's own number of places (four,
+ *              six or eight); a two-team play-off IS the final
+ *   top4       finish in the top four: where four is not the play-off line
+ *   top6       finish in the top six: where six is not the play-off line, and
+ *              only above the play-off line (not in an eight-team play-off)
+ *   survive    stay clear of relegation, in a league that relegates; in a
+ *              league that does not, stay off the bottom of the table
+ *
+ * So the Premier Division (play-offs four) reads win, final, play-offs, top
+ * six, survive; the Elite 14 (six) win, final, top four, play-offs, survive;
+ * the UPC (eight) win, final, top four, play-offs, stay off the bottom;
+ * National One (no play-offs, no final) win, top four, top six, survive.
+ *
+ * HOW A CLUB'S TARGET IS CHOSEN, once a season (see chooseAim): where the club
+ * stands in its own league on reputation and on budget, blended with where it
+ * finished last season, picks the rung that standing should reach. The kind
+ * of job (jobProfile) moves it one rung, and a board that has looked at its
+ * squad asks one rung less of a squad that ranks well below the target.
+ */
+export type AimRung = 'win' | 'final' | 'playoffs' | 'top4' | 'top6' | 'survive'
+export interface BoardAim { rung: AimRung; text: string; pos: number }
+
+/** The league's shape, from its own data: size and play-off places. */
+function leagueShape(state: GameState, leagueId: string): { n: number; p: number; relegates: boolean } {
+  const comp = state.comps[leagueId] as { table?: unknown[]; teamIds?: string[]; playoffTeams?: number } | undefined
+  const n = Math.max(2, comp?.table?.length || comp?.teamIds?.length
+    || Object.values(state.clubs).filter(c => c.leagueId === leagueId && c.players.length > 0).length || 14)
+  return { n, p: comp?.playoffTeams ?? 0, relegates: RELEGATES.includes(leagueId) }
+}
+
+/** The rungs a league has, best first, each with the place that meets it. */
+export function aimLadder(state: GameState, leagueId: string): BoardAim[] {
+  const { n, p, relegates } = leagueShape(state, leagueId)
+  const foot = n - 1
+  const out: BoardAim[] = [{ rung: 'win', text: 'arc.aimWin', pos: 1 }]
+  if (p >= 2) out.push({ rung: 'final', text: 'arc.aimFinal', pos: 2 })
+  const mid: BoardAim[] = []
+  if (p > 2) mid.push({ rung: 'playoffs', text: `arc.aimPlayoffs${p}`, pos: p })
+  if (p !== 4) mid.push({ rung: 'top4', text: 'arc.aimTop4', pos: 4 })
+  if (p !== 6 && p < 6) mid.push({ rung: 'top6', text: 'arc.aimTop6', pos: 6 })
+  mid.sort((a, b) => a.pos - b.pos)
+  for (const r of mid) if (r.pos < foot && r.pos > out[out.length - 1].pos) out.push(r)
+  out.push({ rung: 'survive', text: relegates ? 'arc.aimSurvive' : 'arc.aimNotBottom', pos: Math.max(1, foot) })
+  return out
+}
+
+/** The ladder's rung nearest a finishing place (a tie goes to the easier). */
+export function nearestRung(ladder: BoardAim[], pos: number): BoardAim {
+  let best = ladder[0]
+  for (const r of ladder) if (Math.abs(r.pos - pos) <= Math.abs(best.pos - pos)) best = r
+  return best
+}
+
+/** A place in a league of `n`, on last season's finish: the same league read
+ *  straight (scaled if it changed size), a club that came up from below
+ *  expected near the foot, one that came down expected near the top. */
+function lastPlace(state: GameState, clubId: string, leagueId: string, n: number): number | null {
+  const lf = state.lastFinish?.[clubId]
+  if (!lf || lf.p <= 0) return null
+  if (lf.l === leagueId) return 1 + (lf.p - 1) * (n - 1) / Math.max(1, lf.n - 1)
+  const was = leagueTier(lf.l), now = leagueTier(leagueId)
+  if (was > now) return n - 1
+  if (was < now) return 2
+  return null
+}
+
+/** Where the club stands in its league on paper: its place by reputation and
+ *  by budget, averaged, blended with where it finished last season. */
+export function standingPlace(state: GameState, clubId: string): number {
+  const club = state.clubs[clubId]
+  if (!club) return 14
+  const league = Object.values(state.clubs).filter(c => c.leagueId === club.leagueId && c.players.length > 0)
+  const { n } = leagueShape(state, club.leagueId)
+  const rank = (f: (c: Club) => number) => 1 + league.filter(c => c.id !== clubId && f(c) > f(club)).length
+  const paper = (rank(c => c.rep) + rank(c => c.budget)) / 2
+  const last = lastPlace(state, clubId, club.leagueId, n)
+  return last == null ? paper : paper * 0.6 + last * 0.4
+}
+
+/** The rung a club's standing alone asks for: the best rung whose place the
+ *  standing reaches. */
+export function standingAim(state: GameState, clubId: string): BoardAim {
+  const club = state.clubs[clubId]
+  const ladder = aimLadder(state, club?.leagueId ?? '')
+  const at = standingPlace(state, clubId)
+  return ladder.find(r => r.pos >= at - 0.25) ?? ladder[ladder.length - 1]
 }
 
 const SHIFT: Record<JobProfile, number> = { giant: -1, fallen: -1, newcomer: -1, academy: 1, troubled: 1, minnow: 0, steady: 0 }
 
 /**
- * What this board demands of the manager this season: the stature aim of
- * boardObjective, one step up or down for the kind of job it is. Every
- * reader of the aim for the manager's own club comes through here.
+ * The target this board would set this club today: the standing's rung, one
+ * rung up or down for the kind of job it is, and one easier for a squad that
+ * is not up to it. Read live; the season's own target is stamped from it
+ * (setSeasonAim) so it holds all year.
  */
-export function demandedFinish(state: GameState, clubId: string, teams = 14): { text: string; pos: number } {
+export function chooseAim(state: GameState, clubId: string): BoardAim {
   const club = state.clubs[clubId]
-  const base = boardObjective(club?.rep ?? 60, teams)
-  if (ARC_OFF.on || !club) return nameAim(state, clubId, base, teams)
-  const steps = ladder(teams)
-  const i = steps.findIndex(s => s.text === base.text)
-  if (i < 0) return base
+  const base = standingAim(state, clubId)
+  if (ARC_OFF.on || !club) return base
+  const steps = aimLadder(state, club.leagueId)
+  const i = steps.findIndex(s => s.rung === base.rung)
   let j = Math.max(0, Math.min(steps.length - 1, i + SHIFT[profileOf(state, clubId)]))
   // A BOARD THAT HAS LOOKED AT ITS OWN SQUAD (owner, 1.8.14: "expect a bit
-  // less"). Stature alone set the aim, so Leicester's board asked a new man
-  // for the top four with the eighth-best squad in a league of ten, and a
-  // manager who changed nothing was sacked in six first seasons of eight.
-  // When the aim is in the top half and the squad ranks two or more places
-  // below it, the aim drops one step: Leicester's top four becomes the
-  // playoffs, Northampton's title (third-best squad) the top two. Only the
-  // top half, so a newcomer's new-money ambition at the foot of the table
-  // stands. The terraces do not lower theirs (season.ts, terraces.ts).
-  // AND A TITLE IS ONLY DEMANDED OF THE BEST SQUAD (1.8.15). From 1.8.14 a new
-  // man at a giant wins the league about a quarter of the time, so a board
-  // asking Bath (the second-best squad) for the title asked for a three-in-four
-  // failure: an engaged manager's board there fell into crisis in 9 seasons of
-  // 36 and its lowest point averaged 35, against 4 and 48 on 1.8.13
-  // (autopilotprobe). The second-best squad is asked for the top two.
+  // less"). When the aim is in the top half and the squad ranks two or more
+  // places below it, the aim drops one rung; and a title is only demanded of
+  // the best squad (1.8.15: the second-best squad asked for the title was
+  // asked for a three-in-four failure). The terraces do not lower theirs
+  // (season.ts, terraces.ts).
+  const n = leagueShape(state, club.leagueId).n
   const rank = squadRank(state, clubId)
-  const short = rank != null && ((steps[j].pos <= teams / 2 && rank - steps[j].pos >= 2) || (steps[j].pos === 1 && rank > 1))
+  const short = rank != null && ((steps[j].pos <= n / 2 && rank - steps[j].pos >= 2) || (steps[j].pos === 1 && rank > 1))
   if (short) j = Math.min(steps.length - 1, j + 1)
-  return nameAim(state, clubId, j === i ? base : steps[j], teams)
+  return steps[j]
 }
 
 /**
- * THE WORDS SAY THE NUMBER (1.8.15). Two rungs of the ladder carry fixed
- * places, sixth for the playoffs and seventh for the top half, which are only
- * those things in a fourteen-club league. In the ten-club Premier Division the
- * board said "finish in the top half" and marked seventh as met, so the desk
- * counted places off an aim nobody could see, and the same club was told it
- * faced a playoff push, the top half and relegation in its first week. The
- * place stays (it is the balance); the words now name it when the league's
- * own shape does not.
+ * THE BOARD'S TARGET: the one reader. For the manager's own club it is the
+ * season's stamped rung (setSeasonAim), so it does not move with a signing
+ * or a run of form; for any other club, or a season not yet stamped, it is
+ * what the board would set today. `pos` is the place that meets it, which is
+ * what the table is read against during the season.
  */
-function nameAim(state: GameState, clubId: string, aim: { text: string; pos: number }, teams: number): { text: string; pos: number } {
-  const n = Math.max(2, Math.round(teams))
-  if (aim.pos >= n) return aim
-  const lg = state.comps[state.clubs[clubId]?.leagueId ?? '']
-  const playoffs = (lg as { playoffTeams?: number } | undefined)?.playoffTeams ?? 0
-  if (aim.text === 'objectives.boardPlayoffs' && playoffs !== aim.pos && (aim.pos === 6 || aim.pos === 7)) return { ...aim, text: `arc.aimTop${aim.pos}` }
-  if (aim.text === 'objectives.boardTopHalf' && Math.floor(n / 2) !== aim.pos && (aim.pos === 6 || aim.pos === 7)) return { ...aim, text: `arc.aimTop${aim.pos}` }
-  return aim
+export function boardTarget(state: GameState, clubId: string): BoardAim {
+  const club = state.clubs[clubId]
+  const a = state.boardAim
+  if (club && a && a.c === clubId && a.s === state.season && a.l === club.leagueId) {
+    const ladder = aimLadder(state, club.leagueId)
+    const hit = ladder.find(r => r.rung === a.r)
+    if (hit) return hit
+  }
+  return chooseAim(state, clubId)
+}
+
+/** Stamps the season's target for the manager's club: at a new career, at
+ *  each new season and when a job is taken. */
+export function setSeasonAim(state: GameState): void {
+  const club = state.clubs[state.userClubId]
+  if (state.unemployed || !club) return
+  state.boardAim = { c: club.id, s: state.season, l: club.leagueId, r: chooseAim(state, club.id).rung }
+}
+
+/** Did the club meet this target? Read at the year end, before the fixtures
+ *  are wiped: the league's champion wins it, a finalist reaches the final,
+ *  and every other rung is a place in the table. */
+export function aimMet(state: GameState, clubId: string, aim: BoardAim, pos: number): boolean {
+  const club = state.clubs[clubId]
+  const comp = state.comps[club?.leagueId ?? '']
+  if (!club || !comp) return false
+  const champ = comp.champion === clubId || (!comp.playoffTeams && pos === 1)
+  if (aim.rung === 'win') return champ
+  if (aim.rung === 'final') return champ || state.fixtures.some(f => f.compId === comp.id && f.stage === 'F' && (f.homeId === clubId || f.awayId === clubId))
+  return pos > 0 && pos <= aim.pos
+}
+
+/** The best rung this season reached, as an index on the ladder (the
+ *  ladder's length when not even the last was met). */
+function rungReached(state: GameState, clubId: string, pos: number): number {
+  const club = state.clubs[clubId]
+  const ladder = aimLadder(state, club?.leagueId ?? '')
+  const i = ladder.findIndex(r => aimMet(state, clubId, r, pos))
+  return i < 0 ? ladder.length : i
+}
+
+/** Where every league club finished, for next season's targets. Called by the
+ *  rollover while the final tables stand. */
+export function recordFinishes(state: GameState): void {
+  const out: Record<string, { l: string; p: number; n: number }> = {}
+  for (const comp of Object.values(state.comps)) {
+    if (!comp || comp.type !== 'league' || !Array.isArray(comp.table) || comp.table.length < 2) continue
+    const order = sortTable(comp.table).map(r => r.teamId)
+    // the clubs whose league this is (an academy league's sides are not)
+    order.forEach((id, i) => { if (state.clubs[id]?.leagueId === comp.id) out[id] = { l: comp.id, p: comp.champion === id ? 1 : i + 1, n: order.length } })
+  }
+  state.lastFinish = out
+}
+
+/**
+ * THE AIM A SAVE FROM BEFORE WAS PLAYING TO (load, once). The old board read
+ * a seven-step ladder from stature: the title, the top two, the top four,
+ * sixth, seventh, clear of the bottom two, off the bottom. The season in
+ * progress keeps the target its manager was given, moved to the nearest rung
+ * of the new ladder, rather than a new one sprung on him mid-year.
+ */
+export function legacyAimPos(state: GameState, clubId: string): number {
+  const club = state.clubs[clubId]
+  const n = leagueShape(state, club?.leagueId ?? '').n
+  const steps = [1, 2, 4, 6, 7, Math.max(1, n - 2), Math.max(1, n - 1)].map(p => Math.min(p, n))
+  const rep = club?.rep ?? 60
+  const i = rep >= 87 ? 0 : rep >= 80 ? 3 : rep >= 72 ? 4 : 5
+  if (ARC_OFF.on || !club) return steps[i]
+  let j = Math.max(0, Math.min(steps.length - 1, i + SHIFT[profileOf(state, clubId)]))
+  const rank = squadRank(state, clubId)
+  if (rank != null && ((steps[j] <= n / 2 && rank - steps[j] >= 2) || (steps[j] === 1 && rank > 1))) j = Math.min(steps.length - 1, j + 1)
+  return steps[j]
+}
+
+/** The old aim keys a save may carry in its letters, and the place each meant
+ *  (the survival rungs counted from the foot of the league). */
+const LEGACY_AIM_KEYS: Record<string, number> = {
+  'objectives.boardTitle': 1, 'arc.aimTop2': 2, 'objectives.boardPlayoffs': 6,
+  'objectives.boardTopHalf': 7, 'arc.aimTop7': 7, 'objectives.boardSurvive': -2,
+}
+
+/** save.ts migrate: a save from before the ladder. The season in progress
+ *  gets the nearest rung to the aim it was playing to, and every letter that
+ *  names an old aim names the nearest rung instead (the old keys are gone).
+ *  Runs once: a save with a stamped target has nothing to move. */
+export function migrateBoardAim(state: GameState): void {
+  if (state.boardAim) return
+  const club = state.unemployed ? null : state.clubs[state.userClubId]
+  const lgId = club?.leagueId ?? 'prem'
+  const ladder = aimLadder(state, lgId)
+  const n = leagueShape(state, lgId).n
+  if (club) state.boardAim = { c: club.id, s: state.season, l: club.leagueId, r: nearestRung(ladder, legacyAimPos(state, club.id)).rung }
+  const swap: Record<string, string> = {}
+  for (const [k, p] of Object.entries(LEGACY_AIM_KEYS)) swap[k] = nearestRung(ladder, p < 0 ? n + p : p).text
+  const fix = (v: unknown): unknown => {
+    if (typeof v === 'string') {
+      if (swap[v]) return swap[v]
+      if (v.includes('"objectives.board') || v.includes('"arc.aimTop')) {
+        let s = v
+        for (const [k, to] of Object.entries(swap)) s = s.split(`"${k}"`).join(`"${to}"`)
+        return s
+      }
+      return v
+    }
+    if (Array.isArray(v)) { for (let i = 0; i < v.length; i++) v[i] = fix(v[i]); return v }
+    if (v && typeof v === 'object') { for (const k of Object.keys(v)) (v as Record<string, unknown>)[k] = fix((v as Record<string, unknown>)[k]); return v }
+    return v
+  }
+  // the letters, the review and the annals are where an aim is ever written down
+  for (const k of ['news', 'review', 'annals', 'inbox'] as const) {
+    const box = (state as unknown as Record<string, unknown>)[k]
+    if (box) fix(box)
+  }
 }
 
 /** Where a club's squad stands in its league on paper: the mean current
@@ -224,7 +409,7 @@ export function chairAskTilt(state: GameState, ask: BoardAsk): number {
 
 const WISHES: Record<ChairType, [string, string]> = {
   stability: ['steady', 'black'],
-  ambition: ['silver', 'topfour'],
+  ambition: ['silver', 'beyond'],
   youth: ['debuts', 'homegrown'],
   commercial: ['crowd', 'profit'],
 }
@@ -248,7 +433,7 @@ function wishMet(state: GameState, wish: string, row: { pos: number; deb: number
   switch (wish) {
     case 'steady': {
       const prev = [...state.mgr.finishes].reverse().find(f => f.clubId === club.id && f.season === state.season - 1)
-      const aim = demandedFinish(state, club.id, comp?.table.length ?? 14).pos
+      const aim = boardTarget(state, club.id).pos
       // progress is a climb; standing still counts only where the board
       // wanted him to be. "pos <= prev" read last of twelve, twice, as
       // "steady progress up the table, and got it" (1.8.5 career QA)
@@ -257,7 +442,17 @@ function wishMet(state: GameState, wish: string, row: { pos: number; deb: number
     case 'black': return club.balance - (state.injectedThisSeason ?? 0) >= 0 && drift >= 0
     case 'silver': return state.mgr.trophies.some(x => x.season === state.season) ||
       state.fixtures.some(f => f.stage === 'F' && f.played && (f.homeId === club.id || f.awayId === club.id))
-    case 'topfour': return pos > 0 && pos <= 4
+    // ONE RUNG ABOVE THE BOARD'S OWN TARGET (2.0, owner 6 Dec 2026). The
+    // ambitious chairman wanted the top four whatever the board had asked,
+    // so at a club told to stay up he wanted a play-off place and at a giant
+    // told to win the league he wanted less than his own board. He now reads
+    // the same ladder and wants one rung better (the league itself, when the
+    // board already asks for it).
+    case 'beyond': {
+      const ladder = aimLadder(state, club.leagueId)
+      const i = ladder.findIndex(r => r.rung === boardTarget(state, club.id).rung)
+      return pos > 0 && rungReached(state, club.id, pos) <= Math.max(0, i - 1)
+    }
     case 'debuts': return (row?.deb ?? 0) >= 3
     case 'homegrown': return club.players.map(id => state.players[id])
       .filter(p => p && !p.acad && p.homegrown && p.stats.apps >= 8).length >= 3
@@ -287,8 +482,8 @@ function profileDemand(state: GameState, prof: JobProfile, row: { pos: number; d
     case 'academy':
       return (row?.deb ?? 0) >= 2 ? { k: 'arc.demAcademyKept', d: 2 } : (row?.deb ?? 0) === 0 ? { k: 'arc.demAcademyIdle', d: -2 } : null
     case 'newcomer': {
-      const aim = demandedFinish(state, club.id, comp?.table.length ?? 14).pos
-      return pos > 0 && pos <= aim ? { k: 'arc.demNewcomerMet', d: 2 } : pos > 0 ? { k: 'arc.demNewcomerMissed', d: -3 } : null
+      const met = aimMet(state, club.id, boardTarget(state, club.id), pos)
+      return pos > 0 && met ? { k: 'arc.demNewcomerMet', d: 2 } : pos > 0 ? { k: 'arc.demNewcomerMissed', d: -3 } : null
     }
     case 'troubled': {
       const books = state.books && state.books.clubId === club.id ? state.books : null
