@@ -305,6 +305,7 @@ function crowd(len: number, rows: number, stepH: number, stepD: number, fill: nu
   }
   mesh.count = n
   mesh.castShadow = false; mesh.receiveShadow = true
+  mesh.userData.crowd = true
   return mesh
 }
 
@@ -1134,6 +1135,29 @@ export function buildGround(spec: GroundSpec): Ground {
     // a club whose second colour is pale against the seats gets its first colour's dark twin instead
     // the letters are in the seats, so they rise with them
     for (const [geo, c] of [[out.letters, T], [out.stripes, T]] as const) if (geo) { const m = new THREE.Mesh(geo, mat(c)); m.receiveShadow = true; root.add(standTag(m)) }
+    // THE LETTERED SEATS SELL LAST (6 Dec): at an ordinary gate the crowd sat over the letters
+    // and the name was a speckle. Those seats fill only once the rest of the ground is nearly
+    // full, so the name reads at a normal crowd and is covered at a sell-out
+    if (fill > 0 && fill < 1) {
+      const keep = Math.max(0, Math.min(1, (fill - 0.75) / 0.25))
+      const mw = new THREE.Matrix4(), mi = new THREE.Matrix4(), v = new THREE.Vector3(), c = new THREE.Color()
+      root.updateMatrixWorld(true)
+      root.traverse(o => {
+        const im = o as THREE.InstancedMesh
+        if (!im.isInstancedMesh || !im.userData.crowd) return
+        mw.copy(im.matrixWorld)
+        let n = 0
+        for (let i = 0; i < im.count; i++) {
+          im.getMatrixAt(i, mi); v.setFromMatrixPosition(mi).applyMatrix4(mw)
+          // the same seats stay empty every build: a hash of the seat, not the layout's stream
+          const h = Math.abs(Math.sin(i * 12.9898 + 78.233) * 43758.5453) % 1
+          if (h >= keep && out.on(v.x, v.y, v.z)) continue
+          if (n !== i) { im.setMatrixAt(n, mi); if (im.instanceColor) { im.getColorAt(i, c); im.setColorAt(n, c) } }
+          n++
+        }
+        if (n !== im.count) { im.count = n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true }
+      })
+    }
   }
   /** spectators in knots of two to six along a rail at z, on the side `out` (people talk in groups at a club) */
   const knots = (x0: number, x1: number, z: number, out: number, n: number) => {

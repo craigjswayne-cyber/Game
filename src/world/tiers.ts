@@ -202,6 +202,7 @@ export function peopleAt(spots: number[], coats: string[], rnd: () => number, h 
     mesh.setMatrixAt(i, m); mesh.setColorAt(i, c.set(list[Math.floor(rnd() * list.length)]))
   }
   mesh.castShadow = false; mesh.receiveShadow = true
+  mesh.userData.crowd = true
   return mesh
 }
 
@@ -265,7 +266,7 @@ export interface SeatRow { d0: number; d1: number; y: number }
  * Returns the geometry of the letters and of the stripes (null where there is none).
  */
 export function seatLetters(ax: number, az: number, bx: number, bz: number, nx: number, nz: number, rows: SeatRow[],
-  text: string, readX: number, readZ: number, top: 1 | -1, pxW: number): { letters: THREE.BufferGeometry | null; stripes: THREE.BufferGeometry | null } {
+  text: string, readX: number, readZ: number, top: 1 | -1, pxW: number): { letters: THREE.BufferGeometry | null; stripes: THREE.BufferGeometry | null; on: (x: number, y: number, z: number) => boolean } {
   const len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len
   const forward = ux * readX + uz * readZ >= 0
   const R = rows.length
@@ -304,7 +305,19 @@ export function seatLetters(ax: number, az: number, bx: number, bz: number, nx: 
     if (!pts.length) return null
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.computeVertexNormals(); return g
   }
-  return { letters: geo(lp), stripes: geo(sp) }
+  /** whether a seat at (x, y, z), ground metres, is one the letters are painted on */
+  const on = (x: number, y: number, z: number) => {
+    if (!(w > 0 && w < len - 2)) return false
+    const dx = x - ax, dz = z - az, sAt = dx * ux + dz * uz, dAt = dx * nx + dz * nz
+    const c = Math.floor(forward ? (sAt - s0) / pxW : (len - s0 - sAt) / pxW)
+    if (c < 0 || c >= grid.cols) return false
+    for (let fr = 0; fr < 7; fr++) for (let k = 0; k < per; k++) {
+      const row = rowAt(first + fr * per + k)
+      if (row && dAt >= row.d0 - 0.1 && dAt <= row.d1 + 0.1 && Math.abs(y - row.y) < 1.2) return grid.on(c, fr)
+    }
+    return false
+  }
+  return { letters: geo(lp), stripes: geo(sp), on }
 }
 
 /** the seat rows of a profile, for seatLetters: the lower tier, or the upper */
