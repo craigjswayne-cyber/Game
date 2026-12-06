@@ -26,6 +26,10 @@
 /* a band of each side's colour along the top edge */
 .ft-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 4px;
   background: linear-gradient(90deg, var(--hc) 0 50%, var(--ac) 50% 100%); }
+/* a Test: the two shirts, each over a line of its readable colour (a black shirt reads on the glass) */
+.ft-card.edged::before { background:
+  linear-gradient(90deg, var(--hb) 0 50%, var(--ab) 50% 100%) top / 100% 3px no-repeat,
+  linear-gradient(90deg, var(--hc) 0 50%, var(--ac) 50% 100%); }
 .ft-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 2px; }
 .ft-pill { font: 700 .78rem var(--display); letter-spacing: .14em; text-transform: uppercase; color: #1b1609;
   background: var(--gold); border-radius: 6px; padding: 3px 8px 2px; }

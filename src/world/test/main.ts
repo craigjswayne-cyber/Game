@@ -17,6 +17,9 @@
  *   ?fx=N             the club's Nth home fixture of the season (0 the first),
  *                     for a winter afternoon rather than an August one
  *   ?minute=NN        start the match from that minute
+ *   ?intl=NZL-ENG     a Test between those two nations instead of the club match:
+ *                     their own squads, kits, crowd and ceremony (testmatch.ts);
+ *                     add ?women=1 for the women's game
  *   ?boards=ai        the boards an AI club would carry (hashed partners) instead
  *                     of the manager's own signed deals (the default: the home
  *                     side here is the manager's club)
@@ -31,7 +34,7 @@ import { newGame } from '../../game/newgame'
 import { beginMatch, stepTick, resolveDecision } from '../../game/matchEngine'
 import { mulberry32 } from '../../game/rng'
 import { buildClip, momentAt, frameAt, clipLength, clipTimeline, type ClipSpec } from '../../ui/HighlightClip'
-import { statColours, matchKits } from '../kit'
+import { statColours, matchKits, testColours } from '../kit'
 import { createWorldView, type PitchFrame } from '../view'
 import { backdropCss, type LightLook, type SkyNow } from '../light'
 import { type DayPlan, type Sky } from '../../game/match/elements'
@@ -53,6 +56,8 @@ import { nationNameIn } from '../../game/nations'
 import { t as tr } from '../../game/i18n'
 import { Glyph } from '../../ui/glyphs'
 import { createWalkout, previewIntl, type Walkout } from './walkout'
+import { testFixture } from './testmatch'
+import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natKit } from '../../data/natcolours'
 
 // the same five icons as the 1.9.20 match screen, drawn once as markup
 const ico = (c: () => unknown, props?: object) => renderToStaticMarkup(createElement(c as never, props as never))
@@ -60,7 +65,12 @@ const ICONS = { play: ico(IcoPlay), pause: ico(IcoPause), skip: ico(IcoFastForwa
   chart: ico(Glyph as never, { name: 'chart' }), settings: ico(Glyph as never, { name: 'settings' }) }
 
 const q = new URLSearchParams(location.search)
-const CLUB = q.get('club') ?? 'leicester'
+// ?intl=NZL-ENG plays a Test between those two nations (testmatch.ts); with ?women=1
+// it is the women's game, so the world is the women's and the squads are its players
+const INTL_CODES = /^([A-Z]{3})-([A-Z]{3})$/.exec((q.get('intl') ?? '').toUpperCase())
+const INTL_PREVIEW = !!INTL_CODES
+const WOMEN_TEST = INTL_PREVIEW && q.has('women')
+const CLUB = ((c: string) => (WOMEN_TEST && !c.startsWith('w:') ? `w:${c}` : c))(q.get('club') ?? 'leicester')
 let LOOK = (q.get('look') ?? '') as LightLook
 // a weaker phone, as the app judges it (device.ts), or ?lite=1
 const LITE = liteOn()
@@ -80,10 +90,14 @@ const speed = Number(q.get('speed') ?? 1) || 1
 // rain arriving, dusk and rain under the lights (Leicester, seed 4, fixture 9)
 const plain = !q.get('club') && !q.get('seed') && !q.get('fx')
 const SEED = Math.floor(Number(q.get('seed'))) || (plain ? 4 : 0)
-const g = newGame(CLUB, 'World Test', SEED || 2026)
+const g = newGame(CLUB, 'World Test', SEED || 2026, undefined, 'coach', WOMEN_TEST ? 'w' : 'm')
 const homeFixtures = g.fixtures.filter(f => f.homeId === CLUB && g.clubs[f.awayId])
+// the club's fixture gives the day and the ground; the match on it is that fixture, or
+// under ?intl a Test between the two nations on the same day (testmatch.ts), with
+// each federation's own squad and the engine's own Test path
 const fx = homeFixtures[Math.floor(Number(q.get('fx'))) || (plain ? 9 : 0)] ?? homeFixtures[0]
-const ctx = beginMatch(g, fx, mulberry32(SEED || 77), true)
+const mfx = INTL_CODES ? testFixture(g, INTL_CODES[1], INTL_CODES[2], fx) : fx
+const ctx = beginMatch(g, mfx, mulberry32(SEED || 77), true)
 // how the afternoon starts, before the match moves the sky on
 const startWeather = (ctx as unknown as { weather: import('../../game/model').Weather }).weather
 // the 23 of each side as they started, for the bench (walkout.ts)
@@ -134,16 +148,24 @@ const PITCHES: Record<string, PitchState> = {
   artificial: { quality: 4, surface: 'artificial', wear: 0, mud: 0 },
 }
 const PITCH_PREVIEW = PITCHES[q.get('pitch') ?? '']
-// ?intl=NZL-ENG previews a Test: a national stadium's pitch, not the club's
-const INTL_CODES = /^([A-Z]{3})-([A-Z]{3})$/.exec((q.get('intl') ?? '').toUpperCase())
-const INTL_PREVIEW = !!INTL_CODES
+// ?intl=NZL-ENG is a Test: a national stadium's pitch, not the club's
 // and the day is the two nations', not the club's: no club crests, no club partners on
 // the boards and not the club's ground name on the status line (review M-15)
 const pitchDay = pitchState(g, { ...fx, week: Number(q.get('week')) || fx.week }, (q.get('weather') as typeof live.weather) || startWeather,
   { international: INTL_PREVIEW })
 // on the timeline the mud is its own layer that follows the rain, so the pitch starts clean of it
 const pitch = PITCH_PREVIEW ?? (TIMELINE ? { ...pitchDay, mud: 0 } : pitchDay)
-const kits = matchKits(homeClub.colors, awayClub.colors)
+// a Test is played in the two nations' kits, so the bars and the commentary are theirs too
+const kits = INTL_CODES
+  ? matchKits(natKit(INTL_CODES[1]) ?? NAT_KIT_FALLBACK, natKit(INTL_CODES[2]) ?? NAT_KIT_FALLBACK_OPP)
+  : matchKits(homeClub.colors, awayClub.colors)
+/** a Test's two colours a side (kit.ts testColours): the shirt as the fill, and an edge
+ *  in its second colour where the shirt is too dark for the glass; null for a club match */
+const TC = INTL_CODES ? testColours(kits) : null
+/** each side's readable colour: the club rule (statColours), or a nation's edge */
+const SC = TC ? { home: TC.home.edge, away: TC.away.edge } : statColours(kits)
+/** a side's name on the page: the club's short name, or the nation's */
+const sideName = (id: string) => g.clubs[id] ? (g.clubs[id].short ?? g.clubs[id].name) : nationNameIn('en', id)
 // THE BOARDS: the manager's own deals when the home side is his club (newGame seeds them;
 // an older state without them gets the game's own inheritance), or an AI club's partners
 if (!g.deals) seedDeals(g)
@@ -162,9 +184,9 @@ const shirtOf = (pid?: number) => {
 const labels = { try: 'TRY', review: 'TMO', notry: 'NO TRY', good: 'GOOD', wide: 'WIDE', turnover: 'TURNOVER', saved: 'TRY SAVER', heldup: 'HELD UP' }
 const clips: { at: number; spec: ClipSpec; len: number }[] = []
 for (let i = 0; i < events.length; i++) {
-  const kind = momentAt(events, i, fx.homeId, 'extended')
+  const kind = momentAt(events, i, mfx.homeId, 'extended')
   if (!kind) continue
-  const spec = buildClip(events, i, kind, fx.homeId, shirtOf,
+  const spec = buildClip(events, i, kind, mfx.homeId, shirtOf,
     { home: [kits.home.fill, kits.home.ring], away: [kits.away.fill, kits.away.ring] }, labels,
     pid => (pid != null ? g.players[pid]?.name : undefined),
     (home, shirt) => { const id = (home ? ctx.home : ctx.away).lineup[shirt - 1]; return id != null ? g.players[id]?.a.pac : undefined })
@@ -226,15 +248,15 @@ if (day.wind) $('.match').classList.add('windy')
 if (TIMELINE) $('.match').classList.add('timeline')
 if (LITE) $('.match').classList.add('lite')
 const [hName, aName] = [$('.sb-team.home span'), $('.sb-team.away span')]
-hName.textContent = homeClub.short ?? homeClub.name; aName.textContent = awayClub.short ?? awayClub.name
+hName.textContent = sideName(mfx.homeId); aName.textContent = sideName(mfx.awayId)
 {
   $('.status .subs').textContent = '⇄ 8/8 subs'
   // owner, 5 Dec: "too much text down the bottom right for the plan": the ground's
   // name instead; the plan is one tap away in Tactics
   $('.status .kick').textContent = INTL_CODES ? `${nationNameIn('en', INTL_CODES[1])} · Test` : (fx.venue?.name ?? homeClub.stadium ?? '')
   $('.puck .badge').textContent = '8'
-  $('.st-head .h').textContent = homeClub.short ?? homeClub.name
-  $('.st-head .a').textContent = awayClub.short ?? awayClub.name
+  $('.st-head .h').textContent = sideName(mfx.homeId)
+  $('.st-head .a').textContent = sideName(mfx.awayId)
 }
 const [hDot, aDot] = [$('.sb-team.home .sb-dot'), $('.sb-team.away .sb-dot')]
 hDot.style.background = kits.home.fill; hDot.style.borderColor = kits.home.ring
@@ -254,12 +276,17 @@ const showPossession = (upTo: number) => {
   $('.sb-poss .h').textContent = `${hp}%`; $('.sb-poss .a').textContent = `${ap}%`
   $('.sb-poss b').style.width = `${hp}%`
 }
-$('.sb-poss b').style.background = statColours(kits).home
-$('.sb-poss i').style.background = statColours(kits).away
+$('.sb-poss b').style.background = TC ? TC.home.fill : SC.home
+$('.sb-poss i').style.background = TC ? TC.away.fill : SC.away
+// a nation's shirt too dark for the glass is ringed in its second colour, as its dot is
+if (TC) {
+  if (TC.home.edge !== TC.home.fill) $('.sb-poss b').style.boxShadow = `inset 0 0 0 1px ${TC.home.edge}`
+  if (TC.away.edge !== TC.away.fill) $('.sb-poss i').style.boxShadow = `inset 0 0 0 1px ${TC.away.edge}`
+}
 // THE GROUND FROM THE GAME (fromgame.ts), the same function the Infrastructure screen uses;
 // ?cap= tries another size, ?fac=0..5 sets every facility, ?build=gym puts the builders on one
-// ?intl=: the club match is played under a Test's colours, so the ground is the host's
-// national stadium with the two nations' supporters in it, as a real Test's is (fromgame.ts)
+// ?intl=: a Test, so the ground is the host's national stadium with the two
+// nations' supporters in it, as a real Test's is (fromgame.ts)
 const GROUND = groundFor(g, fx.homeId, {
   fixture: fx, pitch, international: INTL_PREVIEW,
   nations: INTL_CODES ? { home: INTL_CODES[1], away: INTL_CODES[2] } : undefined,
@@ -372,7 +399,7 @@ function scoreTo(i: number): [number, number] {
   let h = 0, a = 0
   for (let k = 0; k <= i && k < events.length; k++) {
     const e = events[k], p = pts[e.type] ?? 0
-    if (e.teamId === fx.homeId) h += p; else a += p
+    if (e.teamId === mfx.homeId) h += p; else a += p
   }
   return [h, a]
 }
@@ -380,8 +407,10 @@ let shownTo = -1
 // EVERY LINE IN ITS TEAM'S COLOURS (owner, 5 Dec: "the commentary should be the
 // team colours like Football Manager"): a line about one side carries that
 // side's colour; a neutral line (the referee, the weather) stays plain glass
-const teamTint = (e: MatchEvent) => (e.teamId === fx.homeId || e.teamId === fx.awayId ? ' team' : '')
-const teamVar = (e: MatchEvent) => e.teamId === fx.homeId ? `--tc:${statColours(kits).home}` : e.teamId === fx.awayId ? `--tc:${statColours(kits).away}` : ''
+const teamTint = (e: MatchEvent) => (e.teamId === mfx.homeId || e.teamId === mfx.awayId ? ' team' : '')
+// a Test tints the line in the shirt and edges it in the readable colour (kit.ts testColours)
+const tcOf = (side: 'home' | 'away') => TC ? `--tc:${TC[side].fill};--te:${TC[side].edge}` : `--tc:${SC[side]}`
+const teamVar = (e: MatchEvent) => e.teamId === mfx.homeId ? tcOf('home') : e.teamId === mfx.awayId ? tcOf('away') : ''
 /** THE FEED AS 1.9.20 HAS IT (owner, 5 Dec: "commentary is a bit jarring - needs
  *  to be more like how 1.9.20 is"): oldest at the top, the new line arrives at the
  *  foot, and the rows already there glide up by its height instead of the whole
@@ -484,7 +513,7 @@ function enterClip(i: number) {
   feed.innerHTML = ''
   $('.match').classList.remove('story-on'); view.setActive(true)
   const e = events[clips[i].at]
-  const side = e?.teamId === fx.homeId ? (homeClub.short ?? homeClub.name) : (awayClub.short ?? awayClub.name)
+  const side = sideName(e?.teamId === mfx.homeId ? mfx.homeId : mfx.awayId)
   // every moment says what it is, so two kicks in a row never look like one kick twice
   tag.innerHTML = `<b>${e?.min ?? 0}'</b><span>${side} · ${KIND_WORD[e?.type ?? ''] ?? (clips[i].spec.kind === 'kick' ? 'Kick at goal' : 'Attack')}</span>`
   tag.classList.remove('in'); void tag.offsetWidth; tag.classList.add('in')
@@ -496,12 +525,10 @@ function enterStory() {
   $('.match').classList.add('story-on')
   setTimeout(() => { if (mode === 'story') view.setActive(false) }, 600)   // no 3D drawn while it is hidden
 }
-// each side's own colour for the bars (kit.ts statColours)
-const SC = statColours(kits)
 // counted from the events, or (tackles) read off the engine's own count
 type StatRow = [string, (seen: MatchEvent[], upTo: number) => readonly [number, number]]
 const byType = (test: (e: MatchEvent) => boolean) => (seen: MatchEvent[]) =>
-  [seen.filter(e => test(e) && e.teamId === fx.homeId).length, seen.filter(e => test(e) && e.teamId !== fx.homeId).length] as const
+  [seen.filter(e => test(e) && e.teamId === mfx.homeId).length, seen.filter(e => test(e) && e.teamId !== mfx.homeId).length] as const
 const statRows: StatRow[] = [
   ['Tries', byType(e => e.type === 'TRY')],
   ['Conversions', byType(e => e.type === 'CON')],
@@ -514,7 +541,10 @@ function story(upTo: number) {
   $('.st-rows').innerHTML = statRows.map(([label, count]) => {
     const [h, a] = count(seen, upTo)
     const share = h + a ? (h / (h + a)) * 100 : 50
-    return `<div class="st-row"><b>${h}</b><span>${label}<i style="--h:${share}%;--hc:${SC.home};--ac:${SC.away}"></i></span><b>${a}</b></div>`
+    // each side's own colour for the bars (kit.ts statColours, or a Test's shirts with their edges)
+    const bar = TC ? `class="edged" style="--h:${share}%;--hc:${TC.home.fill};--ac:${TC.away.fill};--he:${TC.home.edge};--ae:${TC.away.edge}"`
+      : `style="--h:${share}%;--hc:${SC.home};--ac:${SC.away}"`
+    return `<div class="st-row"><b>${h}</b><span>${label}<i ${bar}></i></span><b>${a}</b></div>`
   }).join('')
   const lines = seen.map((e, k) => ({ e, k })).filter(x => x.e.text).slice(-6)
   feedTo($('.st-feed'), lines.map(x => lineRow(x.e, x.k, 'line')))
@@ -636,8 +666,7 @@ function tick(now: number) {
           showLines(c.at)
           if (c.spec.kind === 'try') {
             const e = events[c.at], ours = c.spec.attackHome === (fx.homeId === CLUB)
-            const sc = statColours(kits)
-            celebrate('TRY', '+5', ours, { name: e?.playerName, min: e?.min, colour: c.spec.attackHome ? sc.home : sc.away, crest: crestOf(c.spec.attackHome ? homeClub : awayClub, 44) })
+            celebrate('TRY', '+5', ours, { name: e?.playerName, min: e?.min, colour: c.spec.attackHome ? SC.home : SC.away, crest: crestOf(c.spec.attackHome ? homeClub : awayClub, 44) })
           }
         }
         if (t >= c.len) {
@@ -720,7 +749,7 @@ root.querySelector('[data-act=speed]')!.addEventListener('click', () => { if (wa
 story(storyAt); enterStory()
 // A TEST gets the anthems and any challenge: a fixture between two nations, or ?intl=NZL-ENG to preview one
 const intl = previewIntl(q.get('intl'), view, [hName, aName], [hDot, aDot])
-  ?? (!g.clubs[fx.homeId] && !g.clubs[fx.awayId] ? { home: fx.homeId, away: fx.awayId } : null)
+  ?? (!g.clubs[mfx.homeId] && !g.clubs[mfx.awayId] ? { home: mfx.homeId, away: mfx.awayId } : null)
 // and the stats panel names the two nations too, not the clubs underneath
 if (INTL_CODES) { $('.st-head .h').textContent = hName.textContent; $('.st-head .a').textContent = aName.textContent }
 // LONG NAMES (review M-16): "NEW ZEALAND" or a long French or Afrikaans name used to be cut
@@ -730,8 +759,9 @@ for (const el of [hName, aName]) {
   for (let rem = 1.15; el.scrollWidth > el.clientWidth + 1 && rem > 0.75; rem -= 0.05) el.style.fontSize = `${rem.toFixed(2)}rem`
 }
 walk = createWalkout({
-  match: $('.match'), view, events, homeId: fx.homeId, intl, gender: q.has('women') || g.gender === 'w' ? 'w' : 'm',
-  names: { home: hName.textContent ?? '', away: aName.textContent ?? '' }, colours: intl?.colours ?? { home: SC.home, away: SC.away },
+  match: $('.match'), view, events, homeId: mfx.homeId, intl, gender: q.has('women') || g.gender === 'w' ? 'w' : 'm',
+  names: { home: hName.textContent ?? '', away: aName.textContent ?? '' }, colours: TC ? SC : intl?.colours ?? { home: SC.home, away: SC.away },
+  bands: TC ? { home: TC.home.fill, away: TC.away.fill } : undefined,
   kickoff: () => toFrame(clips[Math.min(ci, clips.length - 1)].spec, 0),
   lineups: startLineups, finals: { home: ctx.home.lineup, away: ctx.away.lineup },
   onAt: { home: (ctx.home as { onAt?: Map<number, number> }).onAt, away: (ctx.away as { onAt?: Map<number, number> }).onAt },

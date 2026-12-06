@@ -34,9 +34,9 @@ import { matchKits, statColours } from '../kit'
 /** the two nations of a Test (codes such as NZL), for the anthems and any challenge */
 export interface Intl { home: string; away: string; colours?: { home: string; away: string } }
 
-/** ?intl=NZL-ENG on the test page: the walk-out of a Test between those two
- *  nations over this match (their kits, names and ceremony; the match itself
- *  is still the club match underneath). Null when the parameter is absent. */
+/** ?intl=NZL-ENG on the test page: a Test between those two nations (their
+ *  kits, names and ceremony; the match itself is played between their squads,
+ *  testmatch.ts). Null when the parameter is absent. */
 export function previewIntl(param: string | null, view: WorldView, names: HTMLElement[], dots: HTMLElement[]): Intl | null {
   const m = /^([A-Z]{3})-([A-Z]{3})$/.exec((param ?? '').toUpperCase())
   if (!m) return null
@@ -60,6 +60,8 @@ export interface WalkoutDeps {
   names: { home: string; away: string }
   /** each side's own colour for the card (kit.ts statColours) */
   colours: { home: string; away: string }
+  /** a Test's shirt colours for the band along the card's top (the colours above are the readable ones) */
+  bands?: { home: string; away: string }
   /** where everyone stands for the first moment (its frame at t = 0) */
   kickoff: () => PitchFrame
   /** the 23 ids of each side as they started, and as they finished */
@@ -479,6 +481,8 @@ export function createWalkout(d: WalkoutDeps): Walkout {
       : `${h > a ? d.names.home : d.names.away} win by ${Math.abs(h - a)}`
     card.style.setProperty('--hc', d.colours.home)
     card.style.setProperty('--ac', d.colours.away)
+    // a Test's band is the two shirts, a dark one edged in its readable colour (walkout.css)
+    if (d.bands) { card.classList.add('edged'); card.style.setProperty('--hb', d.bands.home); card.style.setProperty('--ab', d.bands.away) }
     card.innerHTML = `
       <div class="ft-top"><span class="ft-pill">Full time</span><span class="ft-verdict">${verdict}</span></div>
       <div class="ft-score">

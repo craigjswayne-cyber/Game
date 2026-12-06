@@ -90,6 +90,21 @@ export function refColour(home: Kit, away: Kit): string {
  *  the stats colours, or secondary if they clash"): each side's kit colour,
  *  its second colour when the first would vanish on the dark glass, and the
  *  away side's other colour (or white) when the two bars would look alike. */
+/** A TEST'S COLOURS ON THE DARK GLASS (review, 6 Dec 2026). The club rule
+ *  above swaps a dark first colour for the second and then, when the two sides
+ *  read alike, falls back to plain white or grey: New Zealand (black) against
+ *  England (white) came out white against grey, neither of them England's.
+ *  A Test keeps each nation's own shirt colour as the fill, as the scorebug's
+ *  dot does, and a shirt too dark for the glass carries its second colour as
+ *  the edge round it, again as the dot does with its ring. The two fills never
+ *  read alike: matchKits has already changed the away shirt if they would.
+ *  `edge` is the side's readable colour, for lines, type and stripes. */
+export function testColours(kits: { home: Kit; away: Kit }): { home: { fill: string; edge: string }; away: { fill: string; edge: string } } {
+  const lum = (hex: string) => { const [r, g, b] = rgb(hex); return 0.299 * r + 0.587 * g + 0.114 * b }
+  const side = (k: Kit) => ({ fill: k.fill, edge: lum(k.fill) >= 60 || lum(k.ring) < lum(k.fill) ? k.fill : k.ring })
+  return { home: side(kits.home), away: side(kits.away) }
+}
+
 export function statColours(kits: { home: Kit; away: Kit }): { home: string; away: string } {
   const lum = (hex: string) => { const [r, g, b] = rgb(hex); return 0.299 * r + 0.587 * g + 0.114 * b }
   const onGlass = (k: Kit) => (lum(k.fill) >= 60 || lum(k.ring) < lum(k.fill) ? k.fill : k.ring)

@@ -138,6 +138,10 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 .st-row span { display: grid; gap: 4px; text-align: center; font: 400 .85rem var(--body); color: var(--text-2); }
 .st-row i { height: 5px; border-radius: 3px; display: block;
   background: linear-gradient(90deg, var(--hc) 0 var(--h), var(--ac) var(--h) 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+/* a Test: each nation's shirt, a dark one ringed in its second colour (kit.ts testColours) */
+.st-row i.edged { background:
+  linear-gradient(90deg, var(--hc) 0 var(--h), var(--ac) var(--h) 100%) center / calc(100% - 2px) 3px no-repeat,
+  linear-gradient(90deg, var(--he) 0 var(--h), var(--ae) var(--h) 100%); }
 .st-rows { display: grid; gap: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--glass-line); }
 .st-sub { font: 700 .8rem var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
 .st-feed { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; overflow: hidden; flex: 1; }
@@ -217,8 +221,8 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 /* commentary in the teams' colours: a solid stripe and a wash of the colour */
 .card.team, .line.team { position: relative; }
 /* one fixed team colour across the whole card, not a wash fading into grey (owner, 5 Dec) */
-.card.team { border-left: 4px solid var(--tc); background: color-mix(in srgb, var(--tc) 30%, rgba(20,26,25,.92)); }
-.line.team { padding: 6px 8px 6px 10px; border-left: 3px solid var(--tc); background: color-mix(in srgb, var(--tc) 24%, rgba(20,26,25,.6)); border-radius: 4px; }
+.card.team { border-left: 4px solid var(--te, var(--tc)); background: color-mix(in srgb, var(--tc) 30%, rgba(20,26,25,.92)); }
+.line.team { padding: 6px 8px 6px 10px; border-left: 3px solid var(--te, var(--tc)); background: color-mix(in srgb, var(--tc) 24%, rgba(20,26,25,.6)); border-radius: 4px; }
 /* the scorer's crest in the try sting */
 .sting { grid-template-columns: 10px auto 1fr auto; }
 .sting .crest { display: grid; place-items: center; padding-left: 14px; font-style: normal; }
