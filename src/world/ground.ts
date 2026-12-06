@@ -1239,6 +1239,11 @@ export function buildGround(spec: GroundSpec): Ground {
     railPeople(spots, -halfL, fz, -33, fz, 0, 1, 3, fill * 0.6, rnd)
     // cars along the near side behind the terrace, the hedge and its gate beyond
     nearSide(-fz - 14, false)
+    // THE NEAR END (6 Dec): a low open terrace behind the near posts, three steps and the club's
+    // back wall, so the ground is finished all the way round when it is seen from the far side.
+    // Low enough to leave the camera's view of the near in-goal open; drawn from a stream of its
+    // own, so the rest of the ground is laid out as it was
+    add(terrace(46, 3, S, fill * 0.7, rngOf(spec.seed ^ 0x3e4d)), fx + 4.5, 0, Math.PI / 2)
     push = 4
   } else if (L === 4) {
     // CLUB STADIUM: covered far stand, open seats on the near side, terraces at both ends
