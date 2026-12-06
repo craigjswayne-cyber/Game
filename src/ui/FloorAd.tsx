@@ -32,8 +32,11 @@ export function FloorAd({ screen, main }: { screen: string; main: RefObject<HTML
     const el = main.current
     if (!el) return
     const read = () => {
-      const off = !!el.querySelector('[data-no-ad]')
+      // a page that names its place carries the advert; the no-advert mark
+      // stands down a page that names none, as it always stood down the
+      // shell's floor slot and never a page's own
       const mark = el.querySelector<HTMLElement>('[data-ad-place]')?.dataset.adPlace as AdPlace | undefined
+      const off = !mark && !!el.querySelector('[data-no-ad]')
       setState(s => (s.off === off && s.place === (mark ?? 'page-foot')) ? s : { place: mark ?? 'page-foot', off })
     }
     read()

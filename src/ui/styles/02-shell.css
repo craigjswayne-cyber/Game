@@ -17,6 +17,10 @@
      layer below (2.0 stage 4) */
   background: transparent;
 }
+/* By day there is no world under the glass yet, only the pale canvas, so the
+   app paints it itself: a light page is never left over the night ground the
+   body keeps before a theme class exists */
+.app:not(.night) { background: var(--canvas); }
 /* the world under the glass, until the 3D world arrives (App.tsx Overlays).
    The one place outside the 3D code a gradient is allowed: it is the world. */
 .world-layer {
@@ -196,7 +200,8 @@
 }
 .bottom-nav button.active {
   color: var(--primary);
-  background: var(--glass-3);
+  /* the pill is the ink at 10%, the hairline's own strength (2.0 stage 4) */
+  background: var(--glass-line);
 }
 .bottom-nav .nlbl {
   display: block; max-width: 100%; line-height: 1.15;

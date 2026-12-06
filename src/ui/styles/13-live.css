@@ -231,7 +231,7 @@
   height: 5px;
   margin: 7px 14px 2px;
   border-radius: var(--radius-xs);
-  background: var(--dg-chalk-faint);
+  background: var(--glass-line-2);
   overflow: visible;
 }
 .momo-fill { position: absolute; inset: 0; border-radius: var(--radius-xs); opacity: .5; }
@@ -279,7 +279,7 @@
 }
 .last10 .l10-label {
   font-family: var(--cond); letter-spacing: 1.2px; font-weight: 700; text-transform: uppercase;
-  color: var(--on-art-faint); white-space: nowrap;
+  color: var(--text-muted); white-space: nowrap;
   /* a long label gives way before the away count does: the French one pushed
      that count off a 320px screen and the match page scrolled sideways */
   min-width: 0; overflow: hidden; text-overflow: ellipsis;
@@ -294,7 +294,7 @@
      clip, not hidden, on x alone: the needle still stands proud of the bar
      above and below, and nothing becomes a scroll container. */
   overflow-x: clip; overflow-y: visible;
-  background: var(--dg-chalk-faint);
+  background: var(--glass-line-2);
   border: 1px solid var(--edge-dark);
 }
 /* THE BAR AND THE NEEDLE MOVE ON THE COMPOSITOR, NOT THE MAIN THREAD.
@@ -333,7 +333,7 @@
   position: absolute; inset: 0; pointer-events: none;
   transition: transform .9s cubic-bezier(.45, .05, .35, 1);
 }
-.last10 .l10-pens { color: var(--on-art-soft); font-weight: 500; white-space: nowrap; }
+.last10 .l10-pens { color: var(--text-secondary); font-weight: 500; white-space: nowrap; }
 .last10 .l10-pens b { font-family: var(--cond); font-size: 0.75rem; }
 .momo-needle {
   position: absolute; top: -2.5px; left: 0;
