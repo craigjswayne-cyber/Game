@@ -3622,6 +3622,8 @@
   "infAvgGate": " · 平均入場者{avg}人（{pct}%埋まる）",
   "infBuilders": "工事中。完成まで約{n}週間",
   "infBuildersOne": "工事中。完成まで約{n}週間",
+  "infDoorShut": "取締役会は前回の建設要請を却下した。次の要請を聞くのは約{n}週間後。",
+  "infDoorShutOne": "取締役会は前回の建設要請を却下した。次の要請を聞くのは約{n}週間後。",
   "infCatchment": "商圏：好カードなら約{n}人{rest}",
   "infColClub": "クラブ",
   "infColEstate": "施設",

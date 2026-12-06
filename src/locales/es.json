@@ -3807,6 +3807,8 @@
   "infAvgGate": " · {avg} de entrada media ({pct}% de aforo)",
   "infBuilders": "Obras en marcha: abre en unas {n} semanas",
   "infBuildersOne": "Obras en marcha: abre en más o menos {n} semana",
+  "infDoorShut": "La junta rechazó tu última petición de obras. Escuchará otra dentro de unas {n} semanas.",
+  "infDoorShutOne": "La junta rechazó tu última petición de obras. Escuchará otra dentro de más o menos {n} semana.",
   "infCatchment": "Público potencial: unos {n} en un buen partido{rest}",
   "infColClub": "Club",
   "infColEstate": "Complejo",

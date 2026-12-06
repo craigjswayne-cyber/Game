@@ -120,6 +120,28 @@ First release.
 ```
 *(236 - and the French version is under `Nouveautés` in the French listing below)*
 
+### What's new (500 max) - v1.9.21, Play version code 84
+
+83 (1.9.20) was uploaded to both stores on 4 Dec 2026. One change, from a Discord report of 6 Dec.
+
+**en-GB, Play and App Store** (272)
+From your feedback: when the board turns down a building request, the Infrastructure screen now tells you how many weeks until it will hear another. The request buttons are switched off until then, so you can no longer lose the board's confidence by asking again too soon.
+
+**fr-FR, Play and App Store** (288)
+D'après vos retours : quand le conseil refuse une demande de travaux, l'écran Infrastructures indique désormais dans combien de semaines il en écoutera une autre. Les boutons de demande sont désactivés d'ici là : vous ne pouvez plus perdre la confiance du conseil en redemandant trop tôt.
+
+**es-ES, Play and App Store** (313)
+Con vuestros comentarios: cuando la junta rechaza una petición de obras, la pantalla de Infraestructuras indica ahora cuántas semanas faltan para que escuche otra. Los botones de petición quedan desactivados hasta entonces, así que ya no puedes perder la confianza de la junta por volver a pedir demasiado pronto.
+
+**it-IT, Play and App Store** (302)
+Dai vostri commenti: quando il consiglio respinge una richiesta di lavori, la schermata Infrastrutture ora indica tra quante settimane ne ascolterà un'altra. I pulsanti di richiesta restano disattivati fino ad allora, così non puoi più perdere la fiducia del consiglio chiedendo di nuovo troppo presto.
+
+**ja-JP, Play and App Store** (101)
+皆さんの声から：取締役会に建設要請を却下されたとき、次の要請を聞いてもらえるまでの週数を施設画面に表示するように。それまで要請ボタンは押せなくなり、早すぎる再要請で取締役会の信頼を失うことがなくなった。
+
+**af, Play and App Store** (264)
+Uit julle terugvoer: wanneer die Raad 'n bouversoek afkeur, wys die Infrastruktuur-skerm nou oor hoeveel weke hy na 'n volgende een sal luister. Die versoekknoppies is tot dan afgeskakel, so jy kan nie meer die Raad se vertroue verloor deur te gou weer te vra nie.
+
 ### What's new (500 max) - v1.9.20, Play version code 83
 
 1.9.19 (code 82) was never uploaded (owner, 3 Dec 2026), so this is the text for everything in both.

@@ -73,6 +73,18 @@ export default function Infrastructure() {
   const standBuild = game.stadiumBuild ?? null
   const standWeeks = standBuild ? Math.max(1, weeksBetween100(standBuild.done, abs)) : 0
   const busy = game.facilityBuild != null || standBuild != null
+  // THE DOOR IS SHUT, AND THE SCREEN SAYS SO (1.9.21, a player on Discord:
+  // "sat on 1.8 mil in the bank ... the board isn't letting me upgrade the
+  // training field or any other amenities"). A refusal closes the boardroom to
+  // every building request for eight weeks, and asking inside that window is
+  // pressing the board: the first press halves its confidence. The buttons
+  // looked exactly as they did before the refusal, so a manager who was told
+  // no on one building and tried the next paid for it without being told
+  // there was a price. Now the request buttons are off until the door reopens
+  // and a line says when. A building the chairman has already granted is not
+  // a request (requestFacility), so its button stays live.
+  const doorShut = !game.unemployed && (game.facilityAskCooldown ?? 0) > abs
+  const doorWeeks = doorShut ? Math.max(1, weeksBetween100(game.facilityAskCooldown ?? abs, abs)) : 0
   const ids = Object.keys(FACILITY_INFO) as FacilityId[]
 
   // where the estate ranks in your own league - the only comparison that stings
@@ -151,7 +163,7 @@ export default function Infrastructure() {
           )}
           {groundLevel(club.capacity) < GROUND_TIERS.length - 1 && (
           <button className="btn gold" style={{ padding: '5px 10px', fontSize: '0.75rem', lineHeight: 1.25, minHeight: 44 }}
-            disabled={club.capacity >= 82_000 || club.capacity >= demandCeiling(club) * 0.95 || plan.seats < 100 || busy}
+            disabled={club.capacity >= 82_000 || club.capacity >= demandCeiling(club) * 0.95 || plan.seats < 100 || busy || doorShut}
             onClick={() => { setMsg({ key: 'expand', text: requestExpansion(game) }); touch() }}>
             {t('world.infAskExpand')}<br />
             <span style={{ fontSize: '0.6875rem', fontWeight: 600 }}>{t('world.infSeatsCost', { seats: plan.seats.toLocaleString(localeTag()), cost: fmtMoney(plan.cost) })}</span>
@@ -163,6 +175,11 @@ export default function Infrastructure() {
             {msg.text}
           </div>
         )}
+        {doorShut && (
+          <div className="meta" data-door-shut style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--gold)', marginTop: 6, paddingTop: 6, borderTop: '1px solid var(--border)' }}>
+            {t(doorWeeks === 1 ? 'world.infDoorShutOne' : 'world.infDoorShut', { n: doorWeeks })}
+          </div>
+        )}
       </div>
 
       {itab === 'ours' && <>
@@ -171,6 +188,13 @@ export default function Infrastructure() {
           save, so the map is the estate rather than a picture of one. */}
       <CampusMap game={game} onPick={pick} />
       <SectionTitle sub={t('world.infFacilitiesSub')}>{t('world.infFacilities')}</SectionTitle>
+      {/* said again here: the refusal is given in this list, a screen below the
+          stand card, and that is where the manager is looking when it lands */}
+      {doorShut && (
+        <div className="card" data-door-shut-list style={{ margin: '0 0 6px', padding: '8px 10px', fontSize: '0.8125rem', fontWeight: 700, color: 'var(--gold)' }}>
+          {t(doorWeeks === 1 ? 'world.infDoorShutOne' : 'world.infDoorShut', { n: doorWeeks })}
+        </div>
+      )}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 6 }}>
         {ids.map(fid => {
           const info = FACILITY_INFO[fid]
@@ -195,7 +219,7 @@ export default function Infrastructure() {
                 </div>
                 {!building && lvl < MAX_FACILITY && (
                   <button className="btn gold" style={{ padding: '5px 9px', fontSize: '0.6875rem', lineHeight: 1.25, flexShrink: 0, minHeight: 44 }}
-                    disabled={busy}
+                    disabled={busy || (doorShut && !(game.boardGrant ?? []).includes(fid))}
                     onClick={() => { setMsg({ key: fid, text: requestFacility(game, fid) }); touch() }}>
                     {t('world.infAskBoard')}<br />
                     <span style={{ fontSize: '0.6875rem', fontWeight: 600 }}>{t('world.infLevelCost', { n: lvl + 1, cost: fmtMoney(cost) })}</span>
