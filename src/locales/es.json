@@ -10466,5 +10466,28 @@
   "oneOff": "Compra única. La carrera en un club sigue siendo gratis.",
   "needNation": "Elige un país para continuar.",
   "failed": "Ese país no juega tests en este juego. Elige otro."
+ },
+ "office": {
+  "backWonClose": "Aguantaron hasta el final",
+  "backWon": "Un buen día de trabajo",
+  "backWonBig": "Sin discusión",
+  "backDrawn": "Tablas",
+  "backLostClose": "Derrota, pero por poco",
+  "backLost": "Inferiores ese día",
+  "backLostBig": "Una tarde muy larga",
+  "backDate": "Semana {n}",
+  "cutDate": "{season} · semana {n}",
+  "slotLeague": "Campeones: {comp}",
+  "slotCup": "Ganadores: {comp}",
+  "slotDream": "El sueño: {dream}",
+  "slotCap": "Un cap de test",
+  "slotShirtFirst": "Un primer partido al mando",
+  "slotShirtNext": "El próximo club que dirijas",
+  "slotFirstAway": "Una primera victoria fuera de casa",
+  "slotFirstDerby": "Una primera victoria en un derbi",
+  "slotUnbeaten": "{n} partidos invictos en la liga",
+  "slotRecordGate": "Una entrada récord en casa",
+  "spine": "{season} · {finish}",
+  "slotsTitle": "Lo que ocupará cada sitio"
  }
 }

@@ -30,9 +30,13 @@ import { pitchState } from './season'
 import { discKit, type Kit } from './kit'
 import { hashString } from '../game/rng'
 import { clubCode } from '../game/model/club'
-import type { OfficeSpec, OfficeStyle, OfficeTrophy } from './office'
+import type { OfficeSpec, OfficeStyle, OfficeTrophy, OfficeSlotLabels } from './office'
 import type { LightLook } from './light'
 import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natKit } from '../data/natcolours'
+import { seasonLabel } from '../game/model/calendar'
+import { t, ord, compLabel } from '../game/i18n'
+import { dreamState } from '../game/dream'
+import { rivalsOf } from '../game/rivalries'
 
 export interface GroundOpts {
   /** the fixture being played here (its week, its venue, its attendance) */
@@ -119,10 +123,69 @@ export function clubKit(state: GameState, clubId: string): Kit | null {
 // THE OFFICE FROM THE GAME (office.ts). Read only, like groundFor: the club,
 // its ground for the window, the XV, the last result, and what the career has
 // earned (trophies, a shirt per club managed, cuttings from the ledger, Test
-// caps, the record gate). A career with none of them has a bare desk.
+// caps, the record gate, a book for every season finished). A career with none
+// of them has a bare desk. Every word in the room is in the reader's language.
 
+/** THE BACK PAGE'S HEADLINE, from the score: the margin and which way it went.
+ *  A draw is a draw, and a hiding is not "not by much" */
+export function backHeadline(us: number, them: number): string {
+  const m = us - them
+  if (m === 0) return t('office.backDrawn')
+  if (m > 0) return t(m <= 5 ? 'office.backWonClose' : m >= 20 ? 'office.backWonBig' : 'office.backWon')
+  return t(-m <= 7 ? 'office.backLostClose' : -m >= 20 ? 'office.backLostBig' : 'office.backLost')
+}
 
-const SEASON = (s: number) => `${2025 + s}-${String((26 + s) % 100).padStart(2, '0')}`
+/** the dreams that are about silverware, and the competitions each one stands for */
+const TROPHY_DREAMS: Record<string, string[]> = { europe: ['cc'], double: ['league', 'cc'], dynasty: ['league'], league: ['league'], immortal: [] }
+/** the dreams that are about a national side: they name the cap's place */
+const TEST_DREAMS = new Set(['world', 'intl'])
+
+/** WHAT FILLS EACH EMPTY PLACE (proposal 7): the goals the game already keeps,
+ *  in plain words. The league and the cups the club is entered in, a title
+ *  counted as legacy.ts counts them, the dream if it is about silverware or a
+ *  Test side, the ledger's firsts not yet had, the record gate. No numbers
+ *  still to go, no timers: only what earns the place. */
+export function slotLabelsFor(state: GameState): OfficeSlotLabels {
+  const id = state.userClubId
+  const club = state.clubs[id]
+  const m = state.mgr
+  const compName = (cid: string) => compLabel(state.comps[cid]?.name ?? t(`compName.${cid.replace(':', '_')}`))
+  const covered = new Set<string>()
+  const trophies: string[] = []
+  // the dream first, when it is about silverware and not yet done
+  const dream = dreamState(state)
+  if (dream && !dream.progress.done && TROPHY_DREAMS[dream.def.id]) {
+    trophies.push(t('office.slotDream', { dream: t(dream.def.titleLowerK, dream.titleV) }))
+    for (const c of TROPHY_DREAMS[dream.def.id]) covered.add(c === 'league' ? club?.leagueId ?? '' : c)
+  }
+  // the league: its title, or the next one as legacy.ts's horizon puts it
+  if (club?.leagueId && !covered.has(club.leagueId)) {
+    const titles = m.finishes.filter(f => m.trophies.some(x => x.compId === f.leagueId && x.season === f.season)).length
+    trophies.push(titles ? t('legacy.hzNthTitle', { n: ord(titles + 1) }) : t('office.slotLeague', { comp: compName(club.leagueId) }))
+  }
+  // the cups the club is entered in this season and has not won
+  for (const c of Object.values(state.comps)) {
+    if (c.type !== 'cup' || covered.has(c.id) || !c.teamIds?.includes(id)) continue
+    if (m.trophies.some(x => x.compId === c.id)) continue
+    trophies.push(t('office.slotCup', { comp: compName(c.id) }))
+  }
+  // the cap: a national side, or the dream that is about one
+  const cap = dream && !dream.progress.done && TEST_DREAMS.has(dream.def.id)
+    ? t('office.slotDream', { dream: t(dream.def.titleLowerK, dream.titleV) }) : t('office.slotCap')
+  // the ledger's firsts this career has not had yet (season/news.ts writes them)
+  const had = (k: string, at?: string) => (state.ledger ?? []).some(e => e.k === k && (at == null || String(e.v.at) === at))
+  const cuttings: string[] = []
+  if (!had('news.ledgerFirstAway')) cuttings.push(t('office.slotFirstAway'))
+  if (rivalsOf(id).length && !had('news.ledgerFirstDerby')) cuttings.push(t('office.slotFirstDerby'))
+  for (const n of [10, 20]) if (!had('news.ledgerUnbeaten', String(n))) cuttings.push(t('office.slotUnbeaten', { n }))
+  return {
+    trophies,
+    cap,
+    shirts: [t('office.slotShirtFirst'), t('office.slotShirtNext')],
+    cuttings,
+    ticket: t('office.slotRecordGate'),
+  }
+}
 
 export function officeFor(state: GameState, opts: { style?: OfficeStyle; look?: LightLook; fresh?: boolean } = {}): OfficeSpec {
   const id = state.userClubId
@@ -133,15 +196,18 @@ export function officeFor(state: GameState, opts: { style?: OfficeStyle; look?: 
   // the last match the club played
   const last = [...state.fixtures].filter(f => f.played && (f.homeId === id || f.awayId === id))
     .sort((a, b) => b.week - a.week)[0]
-  const won = last ? (last.homeId === id ? last.homeScore > last.awayScore : last.awayScore > last.homeScore) : false
-  const trophies: OfficeTrophy[] = (state.mgr?.trophies ?? []).map(t => {
-    const comp = state.comps[t.compId]
-    const kind: OfficeTrophy['kind'] = /eur|champ|chal/i.test(t.compId) ? 'europe' : comp?.type === 'league' ? 'league' : 'cup'
-    return { kind, name: comp?.name ?? t.compId, season: SEASON(t.season) }
+  const us = last ? (last.homeId === id ? last.homeScore : last.awayScore) : 0
+  const them = last ? (last.homeId === id ? last.awayScore : last.homeScore) : 0
+  const trophies: OfficeTrophy[] = (state.mgr?.trophies ?? []).map(tr => {
+    const comp = state.comps[tr.compId]
+    const kind: OfficeTrophy['kind'] = /eur|champ|chal/i.test(tr.compId) ? 'europe' : comp?.type === 'league' ? 'league' : 'cup'
+    return { kind, name: comp?.name ?? tr.compId, season: seasonLabel(tr.season) }
   })
   // a shirt for every club the manager has run: the trophies' and the finishes' clubs, and this one
-  const clubs = [...new Set([id, ...(state.mgr?.finishes ?? []).map(f => f.clubId), ...(state.mgr?.trophies ?? []).map(t => t.clubId)].filter((c): c is string => !!c && !!state.clubs[c]))]
+  const clubs = [...new Set([id, ...(state.mgr?.finishes ?? []).map(f => f.clubId), ...(state.mgr?.trophies ?? []).map(tr => tr.clubId)].filter((c): c is string => !!c && !!state.clubs[c]))]
   const fresh = opts.fresh ?? (!last && !trophies.length && !(state.ledger ?? []).length)
+  // a cap for every national side coached: the finished stints, and the one in hand
+  const nats = [...new Set([...(state.natHistory ?? []).map(n => n.nat), ...(state.natTeam ? [state.natTeam] : [])])]
   return {
     style: opts.style ?? 'timber',
     look: opts.look ?? 'sun',
@@ -151,14 +217,24 @@ export function officeFor(state: GameState, opts: { style?: OfficeStyle; look?: 
     teamSheet: sheet.some(Boolean) ? sheet : undefined,
     lastResult: last ? {
       home: name(last.homeId), away: name(last.awayId), hs: last.homeScore, as: last.awayScore,
-      headline: won ? 'Held on at the death' : 'Beaten, but not by much',
-      date: `Week ${last.week}`,
+      headline: backHeadline(us, them),
+      date: t('office.backDate', { n: last.week }),
     } : undefined,
     trophies,
     shirts: clubs.map(c => ({ club: state.clubs[c].short, colors: state.clubs[c].colors })),
-    cuttings: (state.ledger ?? []).slice(-3).reverse().map(e => ({ headline: String(e.v.opp ?? e.v.ground ?? e.k.replace(/^news\.ledger/, '')), date: `${SEASON(e.season)} · week ${e.week}` })),
-    caps: (state.natHistory ?? []).map(n => ({ nation: n.nat, colour: '#1d2a5a' })),
-    recordGate: state.gateRecord ? { att: state.gateRecord.att, opp: name(state.gateRecord.oppId), date: SEASON(state.gateRecord.season) } : undefined,
+    // the ledger's own line, in the reader's language (the news filed it in English)
+    cuttings: (state.ledger ?? []).slice(-3).reverse().map(e => ({ headline: t(e.k, e.v), date: t('office.cutDate', { season: seasonLabel(e.season), n: e.week }) })),
+    // each in the nation's own colours (data/natcolours.ts), the women's side as the men's
+    caps: nats.map(n => { const k = natKit(n.replace(/^w:/, '')) ?? NAT_KIT_FALLBACK; return { nation: n, colour: k[0], trim: k[1] } }),
+    recordGate: state.gateRecord ? { att: state.gateRecord.att, opp: name(state.gateRecord.oppId), date: seasonLabel(state.gateRecord.season) } : undefined,
     jacket: true,
+    // a book for every season finished, in the colours of the club it was at
+    seasons: (state.mgr?.finishes ?? []).map(f => {
+      const c = state.clubs[f.clubId ?? id] ?? club
+      const label = seasonLabel(f.season)
+      return { season: f.season, label, text: t('office.spine', { season: label, finish: ord(f.pos) }), colors: c.colors,
+        trophy: (state.mgr?.trophies ?? []).some(tr => tr.season === f.season) }
+    }),
+    slotLabels: slotLabelsFor(state),
   }
 }

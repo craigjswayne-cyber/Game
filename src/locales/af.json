@@ -10516,5 +10516,28 @@
   "oneOff": "Eenmalige aankoop. Die klubloopbaan bly gratis.",
   "needNation": "Kies 'n land om voort te gaan.",
   "failed": "Daardie land speel geen toetse in hierdie spel nie. Kies 'n ander een."
+ },
+ "office": {
+  "backWonClose": "Tot die einde vasgehou",
+  "backWon": "'n Goeie dag se werk",
+  "backWonBig": "Maklik gewen",
+  "backDrawn": "Gelykop",
+  "backLostClose": "Verloor, maar nie met veel nie",
+  "backLost": "Tweede beste op die dag",
+  "backLostBig": "'n Lang middag",
+  "backDate": "Week {n}",
+  "cutDate": "{season} · week {n}",
+  "slotLeague": "Kampioene: {comp}",
+  "slotCup": "Wenners: {comp}",
+  "slotDream": "Die droom: {dream}",
+  "slotCap": "'n Toetspet",
+  "slotShirtFirst": "'n Eerste wedstryd in beheer",
+  "slotShirtNext": "Die volgende klub wat jy bestuur",
+  "slotFirstAway": "'n Eerste oorwinning weg van die huis",
+  "slotFirstDerby": "'n Eerste derby-oorwinning",
+  "slotUnbeaten": "{n} onoorwonne in die liga",
+  "slotRecordGate": "'n Rekordskare tuis",
+  "spine": "{season} · {finish}",
+  "slotsTitle": "Wat elke plek sal vul"
  }
 }
