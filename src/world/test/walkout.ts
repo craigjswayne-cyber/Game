@@ -156,6 +156,14 @@ export function createWalkout(d: WalkoutDeps): Walkout {
   // reports it, so the bench changes as the story passes that line. ----
   interface Change { at: number; seat: number; on: number; off: number }
   const changes: { home: Change[]; away: Change[] } = { home: [], away: [] }
+  // WORKED OUT AGAIN AS THE MATCH IS PLAYED (2.0 parity, runner.ts): the engine
+  // now plays as the story is told, so a change the manager makes at the 50th
+  // minute is not in the record until then
+  let changesAt = -1
+  const workChanges = () => {
+  if (changesAt === events.length) return
+  changesAt = events.length
+  changes.home = []; changes.away = []
   for (const side of ['home', 'away'] as const) {
     const start = d.lineups[side], fin = d.finals[side], on = d.onAt[side]
     if (!on) continue
@@ -169,9 +177,11 @@ export function createWalkout(d: WalkoutDeps): Walkout {
     }
     changes[side].sort((a, b) => a.at - b.at)
   }
+  }
   const shirt = (side: 'home' | 'away', id: number) => d.lineups[side].indexOf(id) + 1
   let benchKey = ''
   const benchAt = (upTo: number) => {
+    workChanges()
     const seats = { home: [16, 17, 18, 19, 20, 21, 22, 23], away: [16, 17, 18, 19, 20, 21, 22, 23] }
     const field = { home: [] as number[], away: [] as number[] }
     for (const side of ['home', 'away'] as const) {
