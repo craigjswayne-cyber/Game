@@ -137,13 +137,21 @@ export function chairmanOf(state: GameState, clubId: string): ChairType {
  *   top4       finish in the top four: where four is not the play-off line
  *   top6       finish in the top six: where six is not the play-off line, and
  *              only above the play-off line (not in an eight-team play-off)
+ *   tophalf    finish in the top half: where half the league sits two or
+ *              more places below the rungs above
+ *   topN       finish in the top eight, ten, twelve...: one rung half-way
+ *              between those and survival, where that gap is five places or
+ *              more (QA, 6 Dec 2026: without the two, half of most leagues
+ *              were asked only to stay up)
  *   survive    stay clear of relegation, in a league that relegates; in a
  *              league that does not, stay off the bottom of the table
  *
- * So the Premier Division (play-offs four) reads win, final, play-offs, top
- * six, survive; the Elite 14 (six) win, final, top four, play-offs, survive;
- * the UPC (eight) win, final, top four, play-offs, stay off the bottom;
- * National One (no play-offs, no final) win, top four, top six, survive.
+ * So the Premier Division (play-offs four, ten clubs) reads win, final,
+ * play-offs, top six, survive; the Elite 14 (six) win, final, top four,
+ * play-offs, top ten, survive; the URC (eight, sixteen clubs) win, final, top
+ * four, play-offs, top twelve, stay off the bottom; Pro D2 (six, sixteen) win,
+ * final, top four, play-offs, top half, top twelve, survive; National One (no
+ * play-offs, no final) win, top four, top six, top ten, survive.
  *
  * HOW A CLUB'S TARGET IS CHOSEN, once a season (see chooseAim): where the club
  * stands in its own league on reputation and on budget, blended with where it
@@ -151,7 +159,7 @@ export function chairmanOf(state: GameState, clubId: string): ChairType {
  * of job (jobProfile) moves it one rung, and a board that has looked at its
  * squad asks one rung less of a squad that ranks well below the target.
  */
-export type AimRung = 'win' | 'final' | 'playoffs' | 'top4' | 'top6' | 'survive'
+export type AimRung = 'win' | 'final' | 'playoffs' | 'top4' | 'top6' | 'tophalf' | 'top8' | 'top10' | 'top12' | 'top14' | 'top16' | 'survive'
 export interface BoardAim { rung: AimRung; text: string; pos: number }
 
 /** The league's shape, from its own data: size and play-off places. */
@@ -174,9 +182,24 @@ export function aimLadder(state: GameState, leagueId: string): BoardAim[] {
   if (p !== 6 && p < 6) mid.push({ rung: 'top6', text: 'arc.aimTop6', pos: 6 })
   mid.sort((a, b) => a.pos - b.pos)
   for (const r of mid) if (r.pos < foot && r.pos > out[out.length - 1].pos) out.push(r)
+  // THE MIDDLE OF THE TABLE (QA, 6 Dec 2026). With nothing between the last
+  // of those and survival, a league of fourteen or sixteen asked half its
+  // clubs, some of them sixth or seventh on paper, only to stay up. A top
+  // half rung where the half sits two or more places below the last rung,
+  // and one "top eight / ten / twelve..." rung half-way to the foot where
+  // that gap is still five places or more.
+  let last = out[out.length - 1].pos
+  const half = Math.floor(n / 2)
+  if (half >= last + 2 && half <= foot - 2) { out.push({ rung: 'tophalf', text: 'arc.aimTopHalf', pos: half }); last = half }
+  if (foot - last >= 5) {
+    const centre = (last + foot) / 2
+    const pick = TOP_N.filter(x => x >= last + 2 && x <= foot - 2).sort((a, b) => Math.abs(a - centre) - Math.abs(b - centre))[0]
+    if (pick) out.push({ rung: `top${pick}` as AimRung, text: `arc.aimTop${pick}`, pos: pick })
+  }
   out.push({ rung: 'survive', text: relegates ? 'arc.aimSurvive' : 'arc.aimNotBottom', pos: Math.max(1, foot) })
   return out
 }
+const TOP_N = [8, 10, 12, 14, 16] as const
 
 /** The ladder's rung nearest a finishing place (a tie goes to the easier). */
 export function nearestRung(ladder: BoardAim[], pos: number): BoardAim {

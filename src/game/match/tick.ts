@@ -174,6 +174,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     layer(home, 'scrum', 1 / ctx.uncontestedUndo.home)
     layer(away, 'scrum', 1 / ctx.uncontestedUndo.away)
     ctx.uncontested = false
+    ctx.uncontestedBy = undefined
     ctx.uncontestedUndo = null
     pushLine(state, ctx, min, 'SUB', null, 'comm.contestedAgain')
   }

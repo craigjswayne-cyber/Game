@@ -9,7 +9,7 @@ import { seasonLabel } from '../../game/model'
 import { Flag } from '../flags'
 import { endingText } from '../purchase'
 import { SLOTS as SAVE_SLOTS, slotName } from './Saves'
-import { capitaliseName } from './NewGame'
+import { NAME_MAX, capitaliseFirst, capitaliseName } from './NewGame'
 
 /**
  * ---- START AS AN INTERNATIONAL COACH (1.9.16, game/intlstart.ts) ----
@@ -63,7 +63,7 @@ export default function IntlStart() {
       setOwned(true)
     }
     useStore.getState().setSlot(targetSlot)
-    if (!startIntl(nat, name.trim())) setMsg(t('intl.failed'))
+    if (!startIntl(nat, capitaliseName(name.trim()))) setMsg(t('intl.failed'))
   }
 
   return (
@@ -109,7 +109,8 @@ export default function IntlStart() {
         <div className="card">
           <label className="fact-label" htmlFor="intl-name">{t('wizard.yourName')}</label>
           <input id="intl-name" className="inline-input" placeholder={t('wizard.namePlaceholder')} autoCapitalize="words"
-            value={name} onChange={e => setName(capitaliseName(e.target.value))} style={{ width: '100%', boxSizing: 'border-box' }} />
+            maxLength={NAME_MAX} value={name} onChange={e => setName(capitaliseFirst(e.target.value))}
+            onBlur={() => setName(n => capitaliseName(n))} style={{ width: '100%', boxSizing: 'border-box' }} />
         </div>
 
         {saves != null && (freeSlot ? (

@@ -144,6 +144,8 @@ export default function GroundView({ game, onPick, fallback, onStyle }: {
   const shown = preview ?? styleNow
   return (<>
     <div className="gv" ref={box} style={{ background: backdrop }}>
+      {/* the box is not empty while the world code arrives (QA, 6 Dec 2026) */}
+      {ready === 0 && <div className="gv-wait" aria-hidden="true">{t('world.gvLoading')}</div>}
       <div className="gv-tag">
         <b>{club.stadium}</b>
         <span>{t('world.infSeats', { n: club.capacity.toLocaleString(localeTag()) })}</span>

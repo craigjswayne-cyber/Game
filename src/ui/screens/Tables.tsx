@@ -32,7 +32,7 @@ export default function Tables({ initial }: { initial?: string }) {
         {/* Manager and Jobs are gone from this row (owner, round 4): Legacy
             is on the manager's own menu and Jobs has its own World item */}
       </div>
-      <SectionTitle sub={comp.champion ? t('fixtures.champions', { club: teamShort(game, comp.champion) }) : undefined}>{comp.name}</SectionTitle>
+      <SectionTitle sub={comp.champion ? t('fixtures.champions', { club: teamShort(game, comp.champion) }) : undefined}>{compLabel(comp.name)}</SectionTitle>
       {/* the table itself lives in ../LeagueTable so that the copy on Fixtures &
           Results is the same table rather than a second one */}
       <LeagueTable compId={compId} />

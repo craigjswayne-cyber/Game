@@ -18,7 +18,7 @@ export const FACILITY_INFO: Record<FacilityId, { name: string; icon: string; des
   // more. Built as a facility rather than a new system because the estate
   // already handles levels, costs, board requests and weekly upkeep, and a
   // second parallel mechanism for buildings would be the same thing twice.
-  hospitality: { name: 'Hospitality & Boxes', icon: 'hospitality', desc: 'Corporate boxes and lounges: every home crowd is worth more at the gate.', base: 460_000 },
+  hospitality: { name: 'facilities.hospitality', icon: 'hospitality', desc: 'facilities.hospitalityDesc', base: 460_000 },
 }
 export const facilityCost = (info: { base: number }, level: number) => info.base * (level + 1)
 

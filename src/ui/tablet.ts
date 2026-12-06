@@ -30,6 +30,22 @@ export function useTablet(): boolean {
   return on
 }
 
+/** A PHONE UNDER 400px (QA, 6 Dec 2026): the owner's S25 Ultra is 384
+ *  across, and there the squad's name column is about 85px, so a table that
+ *  asks shows the initial and the surname rather than half a full name. */
+const COMPACT_Q = '(max-width: 399px)'
+export function useCompactPhone(): boolean {
+  const [on, setOn] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(COMPACT_Q).matches)
+  useEffect(() => {
+    const mq = window.matchMedia?.(COMPACT_Q)
+    if (!mq) return
+    const f = () => setOn(mq.matches)
+    mq.addEventListener?.('change', f)
+    return () => mq.removeEventListener?.('change', f)
+  }, [])
+  return on
+}
+
 /** A PHONE UNDER 360px (1.9.8): the narrowest Androids are 320 across, and a
  *  table laid out for 360 leaves the name column too thin there to hold the
  *  fitness ring, the name and (C) (scripts/loannameui.mjs). A screen that

@@ -498,6 +498,7 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   noteSpecialists(state, ctx, away)
   if (uncontested) {
     ctx.uncontested = true
+    ctx.uncontestedBy = [...(!homeFR.legal ? [fx.homeId] : []), ...(!awayFR.legal ? [fx.awayId] : [])]
     const short = !homeFR.legal
       ? teamShort(state, fx.homeId)
       : teamShort(state, fx.awayId)

@@ -5,6 +5,7 @@ import { introSound, introUnlocked, soundOn, unlockAudio } from './audio'
 import titleArt from './title-bg.webp'
 import { preloadAllArt } from './artPreload'
 import { Glyph } from './glyphs'
+import { reduceMotion } from '../world/device'
 
 /**
  * ---- THE OPENING TITLES (1.8.0) ----
@@ -77,7 +78,7 @@ function shouldPlay(): boolean {
   const forced = typeof location !== 'undefined' && /[?&]intro=1\b/.test(location.search)
   if (forced) return true
   if (typeof navigator !== 'undefined' && navigator.webdriver) return false
-  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false
+  if (typeof window !== 'undefined' && reduceMotion()) return false
   return introOn()
 }
 

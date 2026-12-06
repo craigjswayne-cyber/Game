@@ -11,13 +11,19 @@ import { acc } from '../accent'
 export const SLOTS = ['slot1', 'slot2', 'slot3', 'slot4']
 /* keys, not words - t()d wherever a slot is named */
 const SLOT_NAMES: Record<string, string> = { slot1: 'world.svSlotA', slot2: 'world.svSlotB', slot3: 'world.svSlotC', slot4: 'world.svSlotD' }
-export const slotName = (slot: string) => (SLOT_NAMES[slot] ? t(SLOT_NAMES[slot]) : slot)
+/** An imported career's key ("imported", "imported-2") reads as words, not
+ *  the raw key (QA, 6 Dec 2026: a tile labelled "imported"). */
+export const slotName = (slot: string) => {
+  if (SLOT_NAMES[slot]) return t(SLOT_NAMES[slot])
+  const imp = /^imported(?:-(\d+))?$/.exec(slot)
+  return imp ? t('world.svSlotImported', { n: imp[1] ?? '1' }) : slot
+}
 
 /** Game Status: multi-slot save & load, FM style. */
 export default function Saves() {
   const game = useStore(s => s.game)!
   const saveSlot = useStore(s => s.saveSlot)
-  const { setGame, setSlot } = useStore.getState()
+  const { setGame } = useStore.getState()
   const [saves, setSaves] = useState<SaveMeta[]>([])
   const [msg, setMsg] = useState<string | null>(null)
   const [confirmDel, setConfirmDel] = useState<string | null>(null)
@@ -50,8 +56,12 @@ export default function Saves() {
       setMsg(t('world.svCouldNotSave', { slot: slotName(slot), why }))
       return
     }
-    setSlot(slot)
-    setMsg(t('world.svSavedTo', { slot: slotName(slot) }))
+    // A BACKUP STAYS A BACKUP (QA, 6 Dec 2026): saving to another slot made
+    // that copy the live career and left the slot played from as the stale
+    // one, the opposite of what this page says. Play carries on where it was;
+    // the copy sits in the slot it was saved to.
+    if (slot === saveSlot) setMsg(t('world.svSavedTo', { slot: slotName(slot) }))
+    else setMsg(t('world.svBackupTo', { slot: slotName(slot), live: slotName(saveSlot) }))
     refresh()
   }
 
@@ -150,7 +160,11 @@ export default function Saves() {
   const doImport = (file: File) => {
     if (atLimit) { setMsg(t('world.svFreeLimit')); return }
     if (file.size > IMPORT_MAX_BYTES) { setMsg(t('world.svNotASave')); return }
-    file.text().then(txt => {
+    // A SIGN OF LIFE (QA, 6 Dec 2026): an 11 MB 1.9.20 career takes seconds
+    // to check and bring up to date, all on the main thread, so the line is
+    // put up first and the work starts once it has painted
+    setMsg(t('world.svImporting'))
+    file.text().then(txt => new Promise<string>(res => setTimeout(() => res(txt), 60))).then(txt => {
       // THE SAME BAR AS LOADING (1.8.1). A shape sniff for "is this a save at
       // all", then loadGame's own bar (isPlayable) after migrate: an import
       // skipped that once, so a damaged file was written to a slot and opened,

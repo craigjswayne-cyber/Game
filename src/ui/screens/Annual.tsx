@@ -85,7 +85,9 @@ export default function Annual() {
           touch()
           back()
         }}>
-          {t('week.annualStart', { label: seasonLabel(game.season) })}
+          {/* a review opened weeks into the season (a 1.9.20 save that carried
+              the stamp, QA 6 Dec 2026) goes back to it, not "start" it */}
+          {t(game.week > 1 ? 'week.annualBack' : 'week.annualStart', { label: seasonLabel(game.season) })}
         </button>
       </div>
       <div className="spacer" />

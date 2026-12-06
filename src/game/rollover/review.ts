@@ -30,7 +30,10 @@ export function rivalYearVerdict(state: GameState) {
 export function managerSeasonReview(state: GameState) {
   if (!state.unemployed) {
     const uid = state.userClubId
-    const uf = state.fixtures.filter(f => f.played && (f.homeId === uid || f.awayId === uid))
+    // the season's record, friendlies left out (QA, 6 Dec 2026: the review's
+    // header read 8W 0D 21L beside a league record of 8W 0D 18L, the three
+    // pre-season games counted in one and not the other)
+    const uf = state.fixtures.filter(f => f.played && f.compId !== 'fr' && (f.homeId === uid || f.awayId === uid))
     let w = 0, d = 0, l = 0
     let best: { diff: number; line: string } | null = null
     for (const f of uf) {

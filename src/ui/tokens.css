@@ -961,3 +961,19 @@ html[data-lite="on"] .app {
   background: var(--disabled-bg);
   box-shadow: none;
 }
+
+/* MOTION OFF IN SETTINGS (device.ts setMotionPref, data-still). The phone's
+   reduce-motion setting is honoured rule by rule across the styles; the
+   game's own switch says the same once, here: nothing glides, pulses or
+   counts up, and everything still arrives in its final place. The full-time
+   band keeps its hold-and-clear, which only fades. */
+html[data-still="on"] *:not(.ft-stamp),
+html[data-still="on"] *::before,
+html[data-still="on"] *::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
