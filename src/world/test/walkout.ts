@@ -84,8 +84,9 @@ export interface Walkout {
   tick: (dt: number) => boolean
   /** the last story line has gone: everyone off to the tunnel */
   fullTime: () => void
-  /** the story has reached the second half: the sides have changed ends and
-   *  the visitors kick off it (Law 12), back to the story when it comes down */
+  /** the story has reached the second half (after the half-time stats): the
+   *  pitch cuts to both sides in place at their new ends, the visitors kick
+   *  off (Law 12), back to the story when it comes down */
   secondHalf: () => void
   /** the skip button: true when it skipped a scene */
   skip: () => boolean
@@ -474,24 +475,17 @@ export function createWalkout(d: WalkoutDeps): Walkout {
     return at
   }
 
-  /** the second half: from wherever the last moment of the first left them,
-   *  everyone to the kick-off at the ends they have changed to, and the
-   *  visitors get it going again */
+  /** THE SECOND HALF IS A CUT (owner, 6 Dec 2026: "do not show the teams
+   *  walking to swap ends"): the half-time stats have been held on screen
+   *  (main.ts), and the pitch comes back with both sides already in their
+   *  kick-off places at the ends they have changed to, and the visitors get
+   *  it going again (Law 12) */
   function buildRestart() {
     const ko = kickoffAt(false)
-    const from = view.getFrame() ?? ko
-    settled = from
+    settled = ko
     captions = []
-    const all: Pt[] = [...from.home, ...from.away, from.ref].map(p => ({ x: p.x, y: p.y }))
-    const to: Pt[] = [...ko.home, ...ko.away, ko.ref]
-    const tee = { x: ko.away[9].x + 1, y: ko.away[9].y }
-    const legs: Leg[] = all.map((p, i) => {
-      const route = [p, to[i]], L = lenOf(route)
-      return { route, L, s: (i % 15) * 0.04, T: Math.max(1.6, Math.min(3.4, L / 14 + 0.8)), size: () => 1 }
-    })
-    stages = [{ at: 0, legs, ball: () => ({ ball: tee, lift: 0 }) }]
-    const at = Math.max(...legs.map(g => g.s + g.T)) + 0.3
-    end = kickOff(ko, false, at, 'Second half', `${d.names.away} get it going again`)
+    stages = []
+    end = kickOff(ko, false, 0, 'Second half', `${d.names.away} get it going again`)
   }
 
   /** full time: from wherever the last moment left them, nearest first, to the tunnel and in */

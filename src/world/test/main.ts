@@ -33,7 +33,7 @@ import './test.css'
 import { newGame } from '../../game/newgame'
 import { beginMatch } from '../../game/matchEngine'
 import { mulberry32 } from '../../game/rng'
-import { buildClip, momentAt, frameAt, clipLength, clipTimeline, attacksRight, secondHalfAt, type ClipSpec } from '../../ui/HighlightClip'
+import { buildClip, lateAndClose, momentAt, frameAt, clipLength, clipTimeline, attacksRight, secondHalfAt, type ClipSpec } from '../../ui/HighlightClip'
 import { statColours, matchKits, testColours } from '../kit'
 import { createWorldView, type PitchFrame } from '../view'
 import { backdropCss, type LightLook, type SkyNow } from '../light'
@@ -55,6 +55,7 @@ import { Crest } from '../../ui/crest'
 import { nationNameIn } from '../../game/nations'
 import { t as tr } from '../../game/i18n'
 import { Glyph } from '../../ui/glyphs'
+import { goalFlight, goalFlightTime, POST_HALF } from '../../ui/highlight/goalkick'
 import { createWalkout, previewIntl, pointsOf, type Walkout } from './walkout'
 import { testFixture } from './testmatch'
 import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natKit } from '../../data/natcolours'
@@ -192,6 +193,7 @@ function buildClips() {
     (home, shirt) => { const id = (home ? ctx.home : ctx.away).lineup[shirt - 1]; return id != null ? g.players[id]?.a.pac : undefined })
   clips.push({ at: i, spec, len: clipLength(spec) })
   }
+  readMoments()
 }
 /** play on until the story has n lines to tell (or the match stops), and draw its moments */
 const playOn = (n: number) => { runner.fill(n); buildClips() }
@@ -199,6 +201,105 @@ const playOn = (n: number) => { runner.fill(n); buildClips() }
 const whole = () => { if (runner.stop() !== 'FT') runner.finish(); buildClips() }
 // ?minute=NN: the assistant has the match up to that minute
 if (q.has('minute') && Number.isFinite(Number(q.get('minute')))) runner.finish(Number(q.get('minute')))
+
+// ---- WHAT EACH MOMENT MEANS, read off the engine's own lines ----
+/** the side that did not have the ball in a clip: the one that stopped it */
+const sideIdOf = (home: boolean) => home ? mfx.homeId : mfx.awayId
+/** A TRY STOPPED (owner, 6 Dec 2026: "highlight a last-man tackle or
+ *  try-saving tackle"). Only what the engine says happened: held up over the
+ *  line (its heldUp lines name the man underneath it; the maul's names the
+ *  side), the clip builder's attack in the 22 that ended in the full-back's
+ *  try-saving tackle (named when the defence's next line names the tackler),
+ *  the ball won back on the line, or a try ruled out upstairs. `line` is the
+ *  commentary line that says so, shown with the moment as a key line. */
+interface Stop { word: string; name: string; home: boolean; line: number }
+const STOP_TACKLE = /^comm\.(defHit\d|defSet\d+)$/
+const STOP_TURN = /^comm\.(flav3|flav16|pbpRuck\d+|interceptCaught\d|howler[35])$/
+/** an attack line that itself says the carrier was stopped at the line */
+const STOPPED_SHORT = /^comm\.(pbpRed(2|4|6|8|10)|interceptCaught\d)$/
+function stopOf(c: { at: number; spec: ClipSpec }): Stop | null {
+  const e = events[c.at], defHome = !c.spec.attackHome, defId = sideIdOf(defHome)
+  /** the defence's own line just after the attack, when it says how it was stopped */
+  const told = (re: RegExp, anySide = false) => {
+    for (let k = c.at + 1; k <= Math.min(events.length - 1, c.at + 3); k++) {
+      const x = events[k]
+      if (['TRY', 'PEN', 'CON', 'DG', 'HT', 'FT', 'BRK'].includes(x.type)) break
+      if ((anySide || x.teamId === defId) && re.test(x.k ?? '')) return { name: x.teamId === defId ? x.playerName : undefined, line: k }
+    }
+    return null
+  }
+  if (c.spec.kind === 'heldup') return { word: tr('world.stopHeldUp'), name: e.playerName ?? sideName(defId), home: defHome, line: c.at }
+  if (c.spec.kind === 'notry') return { word: tr('world.stopNoTry'), name: sideName(defId), home: defHome, line: c.at }
+  // an attack in the 22 that did not score is only called a stop when the
+  // engine's lines say the defence stopped it: never on a penalty or a free kick
+  if (c.spec.kind === 'attack' && (c.spec.ending === 'saved' || STOPPED_SHORT.test(e.k ?? ''))) {
+    const who = told(STOP_TACKLE)
+    if (!who && !STOPPED_SHORT.test(e.k ?? '')) return null
+    return { word: tr('world.stopTackle'), name: who?.name ?? sideName(defId), home: defHome, line: who?.line ?? c.at }
+  }
+  if (c.spec.kind === 'attack' && c.spec.ending === 'turnover') {
+    const who = told(STOP_TURN, true)
+    if (!who) return null
+    return { word: tr('world.stopTurnover'), name: who.name ?? sideName(defId), home: defHome, line: who.line }
+  }
+  return null
+}
+/** the score after line i */
+function scoreTo(i: number): [number, number] {
+  let h = 0, a = 0
+  for (let k = 0; k <= i && k < events.length; k++) {
+    const e = events[k], p = pointsOf(e)
+    if (e.teamId === mfx.homeId) h += p; else a += p
+  }
+  return [h, a]
+}
+/** CLOSE AND LATE (owner, 6 Dec 2026: a game within one score "was missing that
+ *  tension"): the last ten minutes with seven points or fewer in it, the same
+ *  test the clip builder uses to bring late kicks and attacks into Key Moments */
+const tenseAt = (i: number) => {
+  const e = events[i]
+  if (!e || e.min < 70 || e.type === 'FT') return false
+  const [h, a] = scoreTo(i)
+  return Math.abs(h - a) <= 7
+}
+/** who leads after line i: 1 home, -1 away, 0 level */
+const leadAt = (i: number) => Math.sign(scoreTo(i)[0] - scoreTo(i)[1])
+/** a late score that changes who leads, or levels it (the hour on): the side now ahead, or 0 */
+const leadChange = (i: number): number | null => {
+  const e = events[i]
+  if (!e || e.min < 60 || !pointsOf(e) || i === 0) return null
+  const before = leadAt(i - 1), now = leadAt(i)
+  return before !== now ? now : null
+}
+/** A TIGHT CALL: the TMO's look, a ruling of held up or no try, and a late
+ *  penalty at goal from inside the 22 in a close game, when the engine has one */
+const tightOf = (c: { at: number; spec: ClipSpec }) => {
+  if (c.spec.reviewLine != null || c.spec.kind === 'heldup' || c.spec.kind === 'notry') return true
+  const e = events[c.at]
+  const pen = e.type === 'PEN' || /^comm\.(penWide|penWideNamed|penPost\d|penPostIn)$/.test(e.k ?? '')
+  const line = attacksRight(c.spec) ? 100 : 0
+  return c.spec.kind === 'kick' && pen && Math.abs(c.spec.finish.x - line) <= 22 && lateAndClose(events, c.at)
+}
+/** WHAT EACH MOMENT MEANS, AS THE MATCH GROWS (2.0 parity): the moments are drawn
+ *  while the engine plays (buildClips), so their stops and tight calls are read as
+ *  each one is drawn. A stop reads up to three lines after its moment; until those
+ *  are played (or the match is over) it is read again on the next draw. */
+const stops: (Stop | null)[] = [], tights: boolean[] = []
+/** the lines that tell a try being stopped, called like a score (item 4, 6 Dec) */
+const STOP_LINES = new Set<number>()
+let readTo = 0
+function readMoments() {
+  const over = runner.stop() === 'FT'
+  for (let j = readTo; j < clips.length; j++) {
+    const c = clips[j]
+    stops[j] = stopOf(c)
+    tights[j] = tightOf(c)
+    // settled once the lines a stop can read are all played
+    if (j === readTo && (over || events.length > c.at + 3)) readTo = j + 1
+  }
+  STOP_LINES.clear()
+  for (const x of stops) if (x) STOP_LINES.add(x.line)
+}
 // the opening lines only: the engine stays a few lines ahead of the story, as
 // 1.9.20's stays one tick ahead of its ticker, so a change at kick-off counts from kick-off
 playOn(4)
@@ -222,7 +323,7 @@ root.innerHTML = `
       <div class="sb-score">0 – 0</div>
       <div class="sb-team away"><span></span><i class="sb-dot"></i></div>
     </div>
-    <div class="sb-clock"><b>0'</b></div>
+    <div class="sb-clock"><b>0'</b><span class="sb-close"></span></div>
     <div class="sb-poss"><span class="h"></span><i><b></b></i><span class="a"></span></div>
     <div class="sb-label">${tr('matchday.stPossession')}</div>
   </div>
@@ -441,14 +542,6 @@ function fitNames() {
 fit()
 
 // ---- score and commentary, read off the events up to the clock ----
-function scoreTo(i: number): [number, number] {
-  let h = 0, a = 0
-  for (let k = 0; k <= i && k < events.length; k++) {
-    const e = events[k], p = pointsOf(e)
-    if (e.teamId === mfx.homeId) h += p; else a += p
-  }
-  return [h, a]
-}
 let shownTo = -1
 // EVERY LINE IN ITS TEAM'S COLOURS (owner, 5 Dec: "the commentary should be the
 // team colours like Football Manager"): a line about one side carries that
@@ -490,7 +583,7 @@ const cardWord = (e: MatchEvent) => {
   return (e.text ?? '').toLowerCase().startsWith(w.toLowerCase()) ? '' : `<b class="card-word">${w}</b> `
 }
 const lineRow = (e: MatchEvent, k: number, cls: string) =>
-  ({ k, html: `<div data-k="${k}" class="${cls}${['TRY', 'PEN', 'CON', 'DG', 'YC', 'RC'].includes(e.type) ? ' key' : ''}${e.type === 'YC' ? ' yc' : e.type === 'RC' ? ' rc' : ''}${teamTint(e)}" style="${teamVar(e)}"><span class="min">${e.min}'</span><span>${e.type === 'YC' || e.type === 'RC' ? `<i class="card-chip" aria-hidden="true"></i>${cardWord(e)}` : ''}${e.text}</span></div>` })
+  ({ k, html: `<div data-k="${k}" class="${cls}${['TRY', 'PEN', 'CON', 'DG', 'YC', 'RC'].includes(e.type) || STOP_LINES.has(k) ? ' key' : ''}${tenseAt(k) ? ' late' : ''}${e.type === 'YC' ? ' yc' : e.type === 'RC' ? ' rc' : ''}${teamTint(e)}" style="${teamVar(e)}"><span class="min">${e.min}'</span><span>${e.type === 'YC' || e.type === 'RC' ? `<i class="card-chip" aria-hidden="true"></i>${cardWord(e)}` : ''}${e.text}</span></div>` })
 let walk: Walkout | undefined = undefined   // set once the clips are ready below; the walk-out, full time and the bench (walkout.ts)
 const feed = $('.feed')
 function showLines(upTo: number) {
@@ -506,38 +599,58 @@ function showLines(upTo: number) {
   let p = ats.length - 2
   if (p >= 0 && ats[p + 1] === ats[p] + 1 && kindAt(ats[p]) === 'try' && kindAt(ats[p + 1]) === 'kick') p--
   const from = p >= 0 ? ats[p] + 1 : 0
-  const recent = events.slice(0, upTo + 1).map((e, k) => ({ e, k })).filter(x => x.k >= from && x.e.text && x.e.type !== 'SUB').slice(-2)
+  const recent = events.slice(0, upTo + 1).map((e, k) => ({ e, k })).filter(x => x.k >= from && x.e.text && (x.e.type !== 'SUB' || STOP_LINES.has(x.k))).slice(-2)
   feedTo(feed, recent.map(x => lineRow(x.e, x.k, 'card glass')))
   const [h, a] = scoreTo(upTo)
   $('.sb-score').textContent = `${h} – ${a}`
   $('.sb-clock b').textContent = `${events[upTo]?.min ?? 0}'`
+  showClose(upTo)
   // the ground's screens say exactly what the scorebug says
   view.setScore(hName.textContent ?? '', aName.textContent ?? '', h, a, events[upTo]?.min ?? 0)
 }
 
+/** THE CLOSE FINISH ON THE SCOREBUG: "3 points in it" (or all square) beside a
+ *  bigger clock, and the crowd up on its feet, in the last ten minutes of a
+ *  game within seven points; gone when it is not (or after full time) */
+let roarBurst = 0
+function showClose(upTo: number) {
+  const on = tenseAt(upTo)
+  $('.scorebug').classList.toggle('tense', on)
+  const [h, a] = scoreTo(upTo), m = Math.abs(h - a)
+  $('.sb-close').textContent = !on ? '' : m === 0 ? tr('world.closeLevel') : m === 1 ? tr('world.closeOne') : tr('world.closePoints', { n: m })
+  view.setRoar(on ? 0.45 : 0)
+}
+
 // ---- the moment: big type, confetti, a floating gain ----
 const moment = $('.moment')
-/** THE TRY, CALLED LIKE A BROADCAST (owner, 5 Dec: the confetti "feels a
- *  little cheesy and too AI ... find a more premium look"). No confetti: a
- *  glass band wipes across in the scoring side's colour with a single sheen of
- *  light, the scorer and the minute, the points for your side; the scoreboard
- *  number lifts. Theirs gets the same band, quieter and with no points. */
-function celebrate(word: string, delta: string, ours = true, who?: { name?: string; min?: number; colour: string; crest?: string }) {
-  const col = who?.colour ?? '#34c06f'
-  moment.innerHTML = `<div class="sting ${ours ? 'ours' : 'theirs'}" style="--c:${col}">
-    <i class="bar"></i>
-    ${who?.crest ? `<i class="crest">${who.crest}</i>` : ''}<div class="txt"><b>${word}</b>${who?.name ? `<span>${who.name}${who.min != null ? ` · ${who.min}'` : ''}</span>` : ''}</div>
-    ${ours ? `<em>${delta}</em>` : ''}
+/** a side's badge for the band: the club's crest, or for a Test the nation's
+ *  two colours as a disc (no crest is drawn for a nation) */
+const badgeOf = (home: boolean, size = 44) => {
+  const crest = crestOf(home ? homeClub : awayClub, size)
+  if (crest) return crest
+  const k = home ? kits.home : kits.away
+  return `<i class="ndot" style="background:${k.fill};border-color:${k.ring}"></i>`
+}
+/** THE BAND, CALLED LIKE A BROADCAST (owner, 5 Dec: the confetti "feels a
+ *  little cheesy and too AI"; 6 Dec: no points figure and no stripe). A glass
+ *  band with a single sheen of light: the side's badge, the word, and who did
+ *  it with the minute. Ours is bigger; theirs quieter. `note` is a small line
+ *  over the word (a late lead change); `kind` styles a stopped try or a kick. */
+function celebrate(word: string, ours = true, who?: { name?: string; min?: number; home: boolean; note?: string; kind?: 'stop' | 'kick'; lead?: boolean }) {
+  moment.innerHTML = `<div class="sting ${ours ? 'ours' : 'theirs'}${who?.kind ? ` ${who.kind}` : ''}${who?.lead ? ' lead' : ''}">
+    ${who ? `<i class="crest">${badgeOf(who.home, ours ? 44 : 36)}</i>` : ''}<div class="txt">${who?.note ? `<small>${who.note}</small>` : ''}<b>${word}</b>${who?.name ? `<span>${who.name}${who.min != null ? ` · ${who.min}'` : ''}</span>` : ''}</div>
     <i class="sheen"></i>
   </div>`
   const sting = moment.querySelector('.sting')!
   // with motion off the band simply shows and goes, and the score does not lift
-  if (!MOTION) { window.setTimeout(() => { if (moment.contains(sting)) moment.innerHTML = '' }, 2800); return }
+  if (!MOTION) { window.setTimeout(() => { if (moment.contains(sting)) moment.innerHTML = '' }, who?.lead ? 3400 : 2800); return }
   const sb = $('.sb-score')
-  sb.classList.remove('pulse'); void sb.offsetWidth; sb.classList.add('pulse')
+  sb.classList.remove('pulse', 'pulse-lead'); void sb.offsetWidth; sb.classList.add(who?.lead ? 'pulse-lead' : 'pulse')
   // it clears itself when its own exit ends (not on a wall-clock timer)
   sting.addEventListener('animationend', e => { if ((e as AnimationEvent).animationName === 'stingOut') moment.innerHTML = '' })
 }
+/** what the band says for a lead changing late: "Saracens lead", or level */
+const leadNote = (side: number) => side === 0 ? tr('world.leadLevel') : tr('world.leadNow', { team: side > 0 ? hName.textContent ?? '' : aName.textContent ?? '' })
 
 // ---- playback. THE PITCH ONLY COMES UP FOR A MOMENT (owner, 5 Dec: "when
 // pitch isn't showing it should be stats and commentary"). Between moments the
@@ -571,9 +684,11 @@ function enterClip(i: number) {
   feed.innerHTML = ''
   $('.match').classList.remove('story-on'); view.setActive(true)
   const e = events[clips[i].at]
-  const side = sideName(e?.teamId === mfx.homeId ? mfx.homeId : mfx.awayId)
+  // (the side with the ball: a held-up line is the defence's, the moment the attack's)
+  const side = sideName(clips[i].spec.kind === 'heldup' ? sideIdOf(clips[i].spec.attackHome) : e?.teamId === mfx.homeId ? mfx.homeId : mfx.awayId)
   // every moment says what it is, so two kicks in a row never look like one kick twice
-  tag.innerHTML = `<b>${e?.min ?? 0}'</b><span>${side} · ${KIND_WORD[e?.type ?? ''] ?? (clips[i].spec.kind === 'kick' ? 'Kick at goal' : 'Attack')}</span>`
+  tag.innerHTML = `<b>${e?.min ?? 0}'</b><span>${side} · ${KIND_WORD[e?.type ?? ''] ?? (clips[i].spec.kind === 'kick' ? 'Kick at goal' : 'Attack')}</span>${tights[i] ? `<i class="tight">${tr('world.tightCall')}</i>` : ''}`
+  tag.classList.toggle('is-tight', tights[i])
   tag.classList.remove('in'); void tag.offsetWidth; tag.classList.add('in')
   // with motion off the tag has no animation to fade it, so a timer does
   if (!MOTION) { window.clearTimeout(tagTimer); tagTimer = window.setTimeout(() => tag.classList.remove('in'), 2600) }
@@ -640,62 +755,102 @@ function toFrame(spec: ClipSpec, time: number): PitchFrame {
   const f = smoothAt(spec, time)
   const homeAtt = spec.attackHome
   const carrierIdx = f.carrying.findIndex(c => c > 0.5)
-  const at = clips.find(c => c.spec === spec)?.at
-  const air = spec.kind === 'kick' ? kickFlight(spec, time, at != null ? (events[at] as { k?: string }).k : undefined) : null
+  const air = spec.kind === 'kick' ? kickFlight(spec, time) : null
   return {
-    ball: air ? air.ball : f.ball, lift: air ? air.lift : f.lift, ref: f.ref,
+    ball: air ? air.ball : f.ball, lift: air ? air.lift : f.lift, ref: f.ref, trail: air?.trail,
     home: homeAtt ? f.att : f.def, away: homeAtt ? f.def : f.att,
     carrier: carrierIdx < 0 ? -1 : homeAtt ? carrierIdx : (carrierIdx + 15) % 30,
     down: homeAtt ? f.down : [...f.down.slice(15), ...f.down.slice(0, 15)],
     aloft: homeAtt ? f.aloft : [...f.aloft.slice(15), ...f.aloft.slice(0, 15)],
   }
 }
-/** A KICK AT GOAL IN 3D. The 1.9.20 clip draws the flight from above, so its
- *  ball comes back to the grass at the posts: in 3D that rolls it under the
- *  bar (owner, 5 Dec: "said the kick was successful but it didn't go over").
- *  Same strike, same moment and same line as the clip; here the ball climbs,
- *  crosses the posts at about six metres, well over the bar, and comes down
- *  in the in-goal behind them. Only the picture changes, never the result. */
-function kickFlight(spec: ClipSpec, time: number, k?: string): { ball: { x: number; y: number }; lift: number } | null {
-  const STRIKE = 0.9, U = 1.2                   // the bake's strike time; carry on a fifth past the posts
-  const from = spec.finish, to = frameAt(spec, 99).ball
-  const dist = Math.hypot(to.x - from.x, to.y - from.y)
-  if (dist < 1) return null
-  const flight = Math.max(1.5, dist / 24)       // the bake's own flight time
+/** A KICK AT GOAL IN 3D (owner, 6 Dec 2026: "a successful kick must visibly
+ *  go over the crossbar AND between the posts"). The flight is the clip's own
+ *  (goalkick.ts goalFlight), measured against this ground's posts: uprights
+ *  5.6 m apart and a bar 3 m up (ground.ts posts). A good kick crosses the line
+ *  inside the uprights a metre and more over the bar; a miss passes outside an
+ *  upright, dips under the bar, or comes off a post, as the engine's line says.
+ *  Only the picture changes, never the result. */
+function kickFlight(spec: ClipSpec, time: number): { ball: { x: number; y: number }; lift: number; trail: { x: number; y: number; lift: number }[] } | null {
+  const STRIKE = 0.9                            // the bake's strike time
   if (time < STRIKE) return null
-  const line = to.x > 50 ? 100 : 0, dir = to.x > 50 ? 1 : -1
-  // OFF THE POST (owner, 5 Dec): the line says the upright was hit; the ball
-  // flies at the nearer post, meets it four metres up, and either drops over
-  // into the in-goal or bounces back out into the field of play
-  const post = k && /Post/.test(k) ? (/PostIn/.test(k) ? 'in' : 'out') : null
-  if (post) {
-    const side = (from.y >= 35 ? 1 : -1), py = 35 + side * 2.8
-    const u = (time - STRIKE) / flight
-    if (u <= 1) {
-      const x = from.x + (line - from.x) * u, y = from.y + (py - from.y) * u
-      return { ball: { x, y }, lift: 4 * u + 14 * u * (1 - u) }   // climbs, then meets the post at 4.6 m
-    }
-    const v = Math.min(1, (u - 1) / 0.45)                           // after the clang
-    if (post === 'in') return { ball: { x: line + dir * 5 * v, y: py - side * 2.2 * v }, lift: Math.max(0, 4 * (1 - v) + 1.5 * v * (1 - v)) }
-    return { ball: { x: line - dir * 9 * v, y: py + side * 4 * v }, lift: Math.max(0, 4 * (1 - v * v)) }
-  }
-  const u = Math.min(U, (time - STRIKE) / flight)
-  let x = from.x + (to.x - from.x) * u, y = from.y + (to.y - from.y) * u
-  x = dir > 0 ? Math.min(x, line + 7) : Math.max(x, line - 7)
-  y = Math.max(1, Math.min(69, y))
-  const lift = u >= U ? 0 : 26 * u * (U - u)  // 5.2 m (+0.6) over the line, 9.4 m at the top
-  return { ball: { x, y }, lift }
+  const end = spec.kickEnd ?? (spec.kickGood ? 'good' : 'wide'), right = attacksRight(spec)
+  const at = (s: number) => goalFlight(spec.finish, right, end, spec.endLine, s, POST_HALF)
+  const f = at(time - STRIKE)
+  // the last second of its flight, as a trace behind it, gone once it is down
+  const s0 = Math.max(0, time - STRIKE - 0.9), s1 = time - STRIKE
+  const trail = f.lift > 0.05 ? Array.from({ length: 24 }, (_, k) => at(s0 + (s1 - s0) * k / 23)) : []
+  return { ball: { x: f.x, y: f.y }, lift: f.lift, trail }
 }
 
+/** HALF TIME: how long the stats are held, in match seconds */
+const HT_HOLD = 4.5
+let htHold = 0
+/** the hold is the manager's: it lasts until he starts the second half (touchline.ts) */
+let htWait = false
+/** HALF TIME, BOTH WAYS (2.0 parity with the 6 Dec cut): the story holds on the stats
+ *  headed Half time. When the manager is watching, the engine has stopped for him
+ *  and the touchline's half-time panel (talks, tactics, replacements) opens over the
+ *  held stats; the cut to the second-half kick-off comes when he starts it. A match
+ *  the assistant plays (?auto=1, a Test) holds for a few seconds and cuts. */
+function halfTime() {
+  htHold = HT_HOLD
+  htWait = runner.stop() === 'HT' && !!touch?.atStop('HT')
+  // nobody to ask: the engine plays on, the hold is timed
+  if (!htWait && runner.stop() === 'HT') { runner.resume(); buildClips() }
+  mode = 'story'
+  feed.innerHTML = ''; tag.classList.remove('in'); moment.innerHTML = ''
+  $('.match').classList.add('story-on', 'halftime')
+  $('.st-head b').textContent = tr('world.halfTime')
+  $('.sb-clock b').textContent = tr('world.halfTimeShort')
+  setTimeout(() => { if (htHold > 0) view.setActive(false) }, 600)
+}
+/** the half-time hold is over (or dropped by a seek): the stats are headed as usual again */
+function clearHalfTime() {
+  htHold = 0; htWait = false
+  $('.match').classList.remove('halftime')
+  $('.st-head b').textContent = tr('world.matchStats')
+}
+function endHalfTime() {
+  clearHalfTime()
+  walk?.secondHalf()
+}
 let celebrated = -1
+/** the moment is given: its lines, its score and its band */
+function callMoment(i: number) {
+  const c = clips[i], e = events[c.at], st = stops[i]
+  showLines(Math.max(c.at, st?.line ?? -1))
+  const ourHome = fx.homeId === CLUB
+  const lead = leadChange(c.at)
+  if (c.spec.kind === 'try') {
+    celebrate('TRY', c.spec.attackHome === ourHome, { name: e?.playerName ?? undefined, min: e?.min, home: c.spec.attackHome,
+      note: lead != null ? leadNote(lead) : undefined, lead: lead != null })
+  } else if (st) {
+    celebrate(st.word, st.home === ourHome, { name: st.name, min: e?.min, home: st.home, kind: 'stop' })
+  } else if (c.spec.kind === 'kick' && lead != null && pointsOf(e)) {
+    // a late kick that changes who leads gets its band too
+    celebrate(tr(e.type === 'DG' ? 'world.kickDrop' : e.type === 'CON' ? 'world.kickCon' : 'world.kickPen'), c.spec.attackHome === ourHome,
+      { name: e?.playerName ?? undefined, min: e?.min, home: c.spec.attackHome, note: leadNote(lead), kind: 'kick', lead: true })
+  }
+  // the crowd: a roar for a score or a stop when it is close and late
+  if (tenseAt(c.at) && (pointsOf(e) || st)) roarBurst = lead != null ? 3.2 : 2.2
+}
 function tick(now: number) {
   const realDt = Math.min(0.1, (now - lastNow) / 1000)
   const dt = realDt * speed; lastNow = now
   driveSky(minuteNow(), realDt)
+  if (roarBurst > 0) { roarBurst -= dt; view.setRoar(roarBurst > 0 ? 1 : tenseAt(Math.max(0, shownTo)) ? 0.45 : 0) }
   if (!paused && !walk?.tick(dt)) {
-    if (mode === 'story') {
+    if (htHold > 0) {
+      // HALF TIME (owner, 6 Dec 2026): the stats held on screen, then a cut to
+      // the second-half kick-off with the sides already at their new ends; while
+      // the manager has the half-time panel open the hold waits for him
+      if (htWait) { if (runner.stop() !== 'HT') endHalfTime() }
+      else { htHold -= dt; if (htHold <= 0) endHalfTime() }
+    } else if (mode === 'story') {
       acc += dt
-      if (acc >= STEP) {
+      // the closing minutes of a close game are told a little slower, each line given its moment
+      if (acc >= (tenseAt(storyAt) ? STEP * 1.45 : STEP)) {
         acc = 0
         // the engine plays on as far as the story needs (runner.ts)
         playOn(storyAt + 4)
@@ -706,9 +861,11 @@ function tick(now: number) {
         const next = storyAt < target ? storyAt : target
         if (!restarted && next > 0 && next < events.length && secondHalfAt(events[next].min) && !secondHalfAt(events[next - 1].min)) {
           restarted = true
-          walk?.secondHalf()
+          halfTime()
         } else if (storyAt < target) story(storyAt++)
         else if (ci < clips.length) enterClip(ci)
+        // the first half is told and the engine waits at half time: the hold, and the panel over it
+        else if (!restarted && runner.stop() === 'HT') { restarted = true; halfTime() }
         // everything played has been told: the match waits on the manager (touchline.ts)
         else if (touch?.atStop(runner.stop())) { /* paused until he answers */ }
         else if (runner.stop() === 'FT') walk?.fullTime()   // full time: off to the tunnel, then round again
@@ -729,19 +886,16 @@ function tick(now: number) {
         // and it takes a while for the referee to confirm"): the call, the score
         // and the line go up as the ball is put down, or after the TMO's look
         // where there is one (the clip's banner time), not when the clip ends
-        const given = c.spec.kind === 'try' ? clipTimeline(c.spec).banner : c.len
+        const given = c.spec.kind === 'try' || stops[ci] ? clipTimeline(c.spec).banner : c.len
         if (t >= given && celebrated !== ci) {
           celebrated = ci
-          showLines(c.at)
-          if (c.spec.kind === 'try') {
-            const e = events[c.at], ours = c.spec.attackHome === (fx.homeId === CLUB)
-            celebrate('TRY', '+5', ours, { name: e?.playerName, min: e?.min, colour: c.spec.attackHome ? SC.home : SC.away, crest: crestOf(c.spec.attackHome ? homeClub : awayClub, 44) })
-          }
+          callMoment(ci)
         }
         if (t >= c.len) {
           t = c.len; hold = 1.4
           showLines(c.at)
         } else if (t > 0.05 && t < given) showLines(Math.max(0, c.at - 1))
+        // (a stop's own line arrives with its band, not before)
       }
       if (mode === 'clip') view.setFrame(toFrame(clips[Math.min(ci, clips.length - 1)].spec, t))
     }
@@ -790,8 +944,8 @@ requestAnimationFrame(tick)
     }, 10000)
   }, 1500)
   // skip straight to the first moment, so the check is not waiting on the commentary
-  setTimeout(() => { if (mode === 'story' && !walk?.busy() && !touch?.busy()) while (ci >= clips.length && !runner.stop()) playOn(events.length + 20)
-    if (mode === 'story' && ci < clips.length && !walk?.busy() && !touch?.busy()) { storyAt = clips[ci].at; story(storyAt - 1); enterClip(ci) } begin() }, 2500)
+  setTimeout(() => { if (mode === 'story' && !walk?.busy() && !touch?.busy() && htHold <= 0) while (ci >= clips.length && !runner.stop()) playOn(events.length + 20)
+    if (mode === 'story' && ci < clips.length && !walk?.busy() && !touch?.busy() && htHold <= 0) { storyAt = clips[ci].at; story(storyAt - 1); enterClip(ci) } begin() }, 2500)
 }
 
 // THE SETTINGS PUCK, for this test: try every day on the same match
@@ -816,9 +970,11 @@ const setPaused = (p: boolean) => { paused = p; playBtn.innerHTML = p ? ICONS.pl
 // Play answers the touchline first: at half time it restarts the match, and a
 // call that is the manager's to make stays on screen (touchline.ts onPlay)
 playBtn.addEventListener('click', () => { if (touch?.onPlay()) return; setPaused(!paused) })
-// skip: straight to the next moment on the pitch, but never past a call that is the manager's
+// skip: straight to the next moment on the pitch, but never past a call that is the manager's;
+// a timed half-time hold cuts to the second-half kick-off
 root.querySelector('[data-act=speed]')!.addEventListener('click', () => {
   if (walk?.skip() || touch?.busy()) return
+  if (htHold > 0) { if (!htWait) endHalfTime(); return }
   if (mode === 'story') {
     while (ci >= clips.length && !runner.stop()) playOn(events.length + 20)
     if (ci < clips.length && clips[ci].at >= storyAt) { storyAt = clips[ci].at; story(storyAt - 1); enterClip(ci) }
@@ -848,7 +1004,7 @@ walk = createWalkout({
   lineups: startLineups, finals: { home: ctx.home.lineup, away: ctx.away.lineup },
   // read as the match is played: the engine makes each map at the side's first change
   onAt: { get home() { return ctx.home.onAt }, get away() { return ctx.away.onAt } },
-  enterStory, onLoop: () => { ci = 0; storyAt = 0; shownTo = -1; restarted = false },
+  enterStory, onLoop: () => { clearHalfTime(); ci = 0; storyAt = 0; shownTo = -1; restarted = false },
 })
 if (!q.has('minute')) walk.start()
 driveSky(minuteNow(), 0, true)
@@ -908,21 +1064,27 @@ Object.assign(window, {
   __world: {
     // what a probe reads about the whole match has the assistant play the rest first (whole)
     view, get clips() { whole(); return clips.length }, get events() { whole(); return events.length }, kits,
+    /** the first line of the second half */
+    get firstSecond() { whole(); return events.findIndex(e => secondHalfAt(e.min)) },
     get kinds() { whole(); return clips.map(c => c.spec.kind) }, get lens() { whole(); return clips.map(c => c.len) }, get ats() { whole(); return clips.map(c => c.at) },
     /** whose moment each clip is, and which way it runs on the picture (the ends change at half time) */
     get homeAtt() { whole(); return clips.map(c => c.spec.attackHome) }, get right() { whole(); return clips.map(c => attacksRight(c.spec)) },
     frameOf: (i: number, time: number) => { whole(); return toFrame(clips[i].spec, time) },
+    /** a kick at goal: the time the ball reaches the goal line, and how it ends */
+    kickCross: (i: number) => { whole(); const s = clips[i].spec; return s.kind !== 'kick' ? null : { t: 0.9 + goalFlightTime(s.finish, attacksRight(s), s.kickEnd ?? (s.kickGood ? 'good' : 'wide'), s.endLine, POST_HALF), end: s.kickEnd, from: s.finish } },
     showLines: (i: number) => { shownTo = -1; showLines(i) },
     seek: (i: number, time: number) => {
       whole()
-      walk?.cancel()
+      walk?.cancel(); clearHalfTime()
       enterClip(i % clips.length); t = time; tag.classList.remove('in'); view.setFrame(toFrame(clips[ci].spec, t)); driveSky(minuteNow(), 0, true)
       // the scorebug and the screens as they stand at that point of the moment
       const c = clips[ci], given = c.spec.kind === 'try' ? clipTimeline(c.spec).banner : c.len
       if (t >= given) { shownTo = -1; showLines(c.at) }   // before that the feed stays clear, as in play
     },
     sponsors: SPONSORS,
-    story: (i: number) => { whole(); mode = 'story'; storyAt = i; story(i); $('.match').classList.add('story-on'); driveSky(minuteNow(), 0, true) },
+    story: (i: number) => { whole(); walk?.cancel(); clearHalfTime(); mode = 'story'; storyAt = i
+      // the next moment and the half as they stand at that line, so play carries on from there
+      { const c = clips.findIndex(x => x.at >= i); ci = c < 0 ? clips.length : c; restarted = secondHalfAt(events[Math.min(i, events.length - 1)].min) } story(i); $('.match').classList.add('story-on'); driveSky(minuteNow(), 0, true) },
     /** hold the sky at a playing minute whatever is on screen (null lets it follow the match again) */
     minute: (m: number | null) => { pinned = m; driveSky(minuteNow(), 0, true) },
     plan, mudAt, timeline: TIMELINE, get minutes() { whole(); return clips.map(c => events[c.at]?.min ?? 0) },
@@ -945,7 +1107,7 @@ Object.assign(window, {
       whole()
       let ht = events.length - 1
       while (ht > 0 && secondHalfAt(events[ht].min)) ht--
-      shownTo = -1; showLines(ht); showPossession(ht); restarted = true
+      shownTo = -1; showLines(ht); showPossession(ht); restarted = true; clearHalfTime()
       if (!walk?.busy()) {
         const last = [...clips].reverse().find(c => c.at <= ht)
         if (last) view.setFrame(toFrame(last.spec, last.len))
@@ -967,5 +1129,20 @@ Object.assign(window, {
       energy: () => { const mine = ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away; return [...mine.onPitch].map(id => ({ id, e: Math.round(mine.energy.get(id) ?? 0) })) },
       subsUsed: () => ctx.subsUsed,
     },
+    /** hold the half-time stats (pause first): the story at the last first-half line */
+    halftime: () => {
+      whole(); walk?.cancel()
+      let ht = events.length - 1
+      while (ht > 0 && secondHalfAt(events[ht].min)) ht--
+      storyAt = ht + 1; story(ht); restarted = true; halfTime()
+    },
+    /** the moment's band as play gives it (pause and seek first) */
+    callMoment: (i: number) => callMoment(i),
+    /** when the moment is given (its band and its lines), in clip seconds */
+    givenAt: (i: number) => { whole(); return clips[i].spec.kind === 'try' || stops[i] ? clipTimeline(clips[i].spec).banner : clips[i].len },
+    get stops() { whole(); return stops.map(x => x && { ...x }) }, get tights() { whole(); return [...tights] },
+    /** line indexes where the game is close and late */
+    get tense() { whole(); return events.map((_, i) => tenseAt(i)) },
+    roar: (r: number) => view.setRoar(r),
   },
 })

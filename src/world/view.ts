@@ -25,6 +25,11 @@ export interface PitchFrame {
   carrier: number
   down: number[]
   aloft: number[]
+  /** A KICK AT GOAL'S TRACE (owner, 6 Dec 2026: a good kick must be seen to go
+   *  over the bar and between the posts): where the ball has just been, oldest
+   *  first, in field metres with its lift, drawn as a faint line behind it so
+   *  its path through the posts reads from the fixed camera. Absent: none. */
+  trail?: { x: number; y: number; lift: number }[]
 }
 
 /** A SCRIPTED SCENE (the walk-out and full time): how big each disc is drawn,
@@ -47,6 +52,10 @@ export interface WorldView {
   setActive: (on: boolean) => void
   /** a windy day: flags and cloud shadows go faster (1 calm) */
   setWind: (k: number) => void
+  /** THE CROWD ON ITS FEET (owner, 6 Dec 2026: a close finish "was missing that
+   *  tension"): 0 sat, 1 a roar. The stands lift and bob a little and the flags
+   *  go faster; with motion off nothing moves. */
+  setRoar: (r: number) => void
   /** RAIN LANDING: 0 dry .. 1 a downpour; small rings open and fade where drops hit the grass */
   setRain: (r: number) => void
   setNumbers: (home: number[], away: number[]) => void
@@ -129,6 +138,10 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   let snowLook = false, snowSky = false
   world.add(g.root)
   world.updateMatrixWorld(true)
+  // the crowd's own meshes (ground.ts marks them), each with where it sits, for the roar
+  const crowds: { o: THREE.Object3D; y: number; ph: number }[] = []
+  g.root.traverse(o => { if (o.userData.crowd) crowds.push({ o, y: o.position.y, ph: crowds.length * 1.7 }) })
+  let roar = 0, roarNow = 0
   const light = makeLighting(scene, g.lamps, g.windows, world, g.surfaces, { lite })
   // THE RIPPLES (owner, 5 Dec: rain "is just lines ... make this feel more damp"):
   // where the drops land, small rings open on the wet grass and fade, a few
@@ -174,6 +187,16 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     }))
   let override: Scripted | null = null
   const ball = makeBall(); world.add(ball)
+  // the trace behind a kick at goal: one thin line, fading towards its tail (vertex colours over the dark)
+  const TRAIL_N = 32
+  const trailPos = new Float32Array(TRAIL_N * 3), trailCol = new Float32Array(TRAIL_N * 3)
+  const trailGeo = new THREE.BufferGeometry()
+  trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3))
+  trailGeo.setAttribute('color', new THREE.BufferAttribute(trailCol, 3))
+  const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending }))
+  trail.frustumCulled = false; trail.visible = false; trail.renderOrder = 2
+  world.add(trail)
+  const tv = new THREE.Vector3()
   // the ball's own shadow straight beneath it, so its height always reads:
   // it shrinks and fades as the ball climbs
   const blobTex = (() => {
@@ -298,7 +321,13 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     const map = (clouds.material).map!
     if (motion) {
       map.offset.set(t * 0.004 * wind, t * 0.0025 * wind)
-      for (const f of g.flags) f.rotation.y = Math.sin(t * 2.1 * wind) * 0.25 * wind
+      // the roar eases in and out; the stands bob, each block a little out of step
+      roarNow += (roar - roarNow) * Math.min(1, frameDt * 2.5)
+      const fl = wind * (1 + 1.4 * roarNow)
+      for (const f of g.flags) f.rotation.y = Math.sin(t * 2.1 * fl) * 0.25 * Math.max(wind, 1 + roarNow)
+      if (roarNow > 0.01 || crowds.some(c => c.o.position.y !== c.y)) {
+        for (const c of crowds) c.o.position.y = c.y + (roarNow > 0.01 ? roarNow * (0.08 + 0.16 * Math.abs(Math.sin(t * 5.2 + c.ph))) : 0)
+      }
     }
     // the LED boards roll on and a screen flashes after a try (only grounds that have them)
     if (active && g.tick) g.tick(t)
@@ -369,6 +398,21 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
       ballShadow.position.set(bv.x, 0.06, bv.z)
       ballShadow.scale.setScalar(1 / (1 + air * 0.08))
       ;(ballShadow.material).opacity = 1 / (1 + air * 0.12)
+      const tr = frame.trail
+      trail.visible = !!tr && tr.length > 1
+      if (tr && tr.length > 1) {
+        const n = Math.min(TRAIL_N, tr.length), from = tr.length - n
+        for (let k = 0; k < n; k++) {
+          const q = tr[from + k]
+          W(q.x, q.y, tv)
+          trailPos[k * 3] = tv.x; trailPos[k * 3 + 1] = 0.6 + q.lift; trailPos[k * 3 + 2] = tv.z
+          // additive: black is nothing, so the tail fades into the picture
+          const a = 0.85 * (k / (n - 1)) ** 1.6
+          trailCol[k * 3] = a; trailCol[k * 3 + 1] = a; trailCol[k * 3 + 2] = a * 0.94
+        }
+        trailGeo.setDrawRange(0, n)
+        trailGeo.attributes.position.needsUpdate = true; trailGeo.attributes.color.needsUpdate = true
+      }
       W(frame.ref.x, frame.ref.y, rv)
       ref.group.position.set(rv.x, 0, rv.z)
       // a scripted scene shrinks the discs going into the tunnel or coming out of it
@@ -400,6 +444,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     setFrame: f => { frame = f },
     setActive: on => { active = on },
     setWind: k => { wind = k },
+    setRoar: r => { roar = motion ? Math.max(0, Math.min(1, r)) : 0 },
     // with motion off the wet is the sheen on the grass alone (light.ts), no rings
     setRain: r => { rain = Math.max(0, Math.min(1, r)); ripple.visible = motion && rain > 0.05; g.setRain?.(rain) },
     // the snow lying on things (heaps in the corners, drifts on the roofs): shown for the

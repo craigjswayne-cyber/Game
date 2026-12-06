@@ -1,6 +1,7 @@
 // What a highlight clip is: its kind, its style, and the spec it is played from.
 
 import type { AtkStyle, DefStyle } from '../clipPlays'
+import type { KickEnd } from './goalkick'
 
 /** 'heldup' (1.9.1): a maul driven over the line and held up, no try */
 export type ClipKind = 'try' | 'review' | 'notry' | 'kick' | 'attack' | 'heldup'
@@ -26,6 +27,10 @@ export interface ClipSpec {
   reviewLine?: number
   reviewLabel?: string
   kickGood?: boolean
+  /** how the kick ends, off the engine's line (goalkick.ts kickEndOf): over,
+   *  off a post and over, off a post and out, short or wide. Absent: good or
+   *  wide as kickGood says */
+  kickEnd?: KickEnd
   /** a drop goal, made or missed (1.8.0): struck in open play with the
    *  defence rushing him, not a place kick with them behind the posts */
   drop?: boolean
