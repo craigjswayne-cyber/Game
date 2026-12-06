@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import '../styles/infra.css'
 import { useStore } from '../../store'
 import {
-  FACILITY_INFO, GROUND_TIERS, MAX_FACILITY, demandCeiling, estateGrade, facilityCost, fmtMoney, groundLevel,
+  FACILITY_INFO, GROUND_TIERS, MAX_FACILITY, buildWeeks, demandCeiling, estateGrade, facilityCost, fmtMoney, groundBuildWeeks, groundLevel,
   type Club, type FacilityId, weeksBetween100 } from '../../game/model'
 import { expansionPlan, requestExpansion, requestFacility } from '../../game/season'
 import { SectionTitle } from '../components'
@@ -14,6 +15,7 @@ import GroundView from '../GroundView'
 import type { CampusId } from '../../game/campusPlots'
 import { Glyph } from '../glyphs'
 import { acc } from '../accent'
+import { motionOn } from '../../world/device'
 
 /** What each level actually buys, in the manager's language. */
 const EFFECT: Record<FacilityId, (lvl: number) => string> = {
@@ -33,6 +35,29 @@ const EFFECT: Record<FacilityId, (lvl: number) => string> = {
 }
 
 const pips = (lvl: number) => '●'.repeat(lvl) + '○'.repeat(MAX_FACILITY - lvl)
+
+/** THE LEVEL AS FIVE PIPS for the panel: drawn, so they are the same size in every language */
+function Pips({ n }: { n: number }) {
+  return (
+    <span className="inf-pips" role="img" aria-label={t('world.infLevelOf', { n })}>
+      {Array.from({ length: MAX_FACILITY }, (_, i) => <i key={i} className={i < n ? 'on' : undefined} />)}
+    </span>
+  )
+}
+
+/** what each of the six grounds is, by the stage the pips show */
+const GROUND_WORD = ['world.infGround0', 'world.infGround1', 'world.infGround2', 'world.infGround3', 'world.infGround4', 'world.infGround5']
+
+/** THE FILTER ROW (owner, 6 Dec 2026): the estate by what it is for */
+type Filter = 'all' | 'training' | 'fitness' | 'youth' | 'ground'
+const FILTERS: { id: Filter; label: string; ids: CampusId[] }[] = [
+  { id: 'all', label: 'world.infFilterAll', ids: [] },
+  { id: 'training', label: 'world.infFilterTraining', ids: ['pitch', 'paddock', 'kicking', 'briefing'] },
+  { id: 'fitness', label: 'world.infFilterFitness', ids: ['gym', 'recovery'] },
+  { id: 'youth', label: 'world.infFilterYouth', ids: ['academy'] },
+  { id: 'ground', label: 'world.infFilterGround', ids: ['stadium', 'hospitality', 'shop'] },
+]
+const filterOf = (f: Filter) => FILTERS.find(x => x.id === f)!
 
 /**
  * The Club Infrastructure page (user request): the ground and every facility
@@ -54,17 +79,29 @@ export default function Infrastructure() {
   // the nice half of this page and the buttons are all in the list below it,
   // so a plot that did nothing when you pressed it read as broken. It scrolls
   // the card into view and rings it in gold until you touch something else.
-  const [focus, setFocus] = useState<CampusId | null>(null)
-  const pick = (fid: CampusId) => {
+  // 2.0, THE ESTATE FROM ABOVE (owner, 6 Dec 2026): a tap on a building picks it; the
+  // panel under the picture shows it, the picture rings it. The ground is picked to begin
+  // with, so its seats and its expansion are where they always were, first on the page.
+  const [focus, setFocus] = useState<CampusId>('stadium')
+  const [filter, setFilter] = useState<Filter>('all')
+  const pick = (fid: CampusId, from: 'map' | 'list' = 'map') => {
     setFocus(fid)
-    // rAF: on the first paint of the tab the cards may not be laid out yet
+    // a building the filter is hiding brings the whole estate back
+    if (filter !== 'all' && !filterOf(filter).ids.includes(fid)) setFilter('all')
+    // rAF: on the first paint of the tab the panel may not be laid out yet. A tap on the
+    // picture leaves the page where it is unless the panel is off the bottom of the screen;
+    // a tap on a row in the list goes back up to the picture, the panel under it
     requestAnimationFrame(() => {
-      document.getElementById(`fac-${fid}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      const behavior = motionOn() ? 'smooth' : 'auto'
+      if (from === 'list') { document.querySelector('.gv, .campus-frame')?.scrollIntoView({ behavior, block: 'start' }); return }
+      const el = document.getElementById('inf-panel')
+      if (el && el.getBoundingClientRect().top > window.innerHeight - 140) el.scrollIntoView({ behavior, block: 'nearest' })
     })
   }
   const ring = (fid: CampusId) => focus === fid
     ? { outline: '2px solid var(--gold)', outlineOffset: 0 }
     : undefined
+  const shown = (fid: CampusId) => filter === 'all' || filterOf(filter).ids.includes(fid)
   const club = game.clubs[game.userClubId]
   const abs = game.season * 100 + game.week
   const grade = estateGrade(club)
@@ -83,6 +120,109 @@ export default function Infrastructure() {
   const rank = ranked.findIndex(c => c.id === club.id) + 1
   // ordUI, because ordinals are a language rather than a suffix (i18n.ts)
   const ord = ordUI(rank)
+
+  // ---- THE PANEL UNDER THE PICTURE (owner, 6 Dec 2026) ----
+  // The picked building: its name, its level as five pips, what this level gives and what
+  // the next would, and the way to it (the cost, the builders' weeks and the board, exactly
+  // the door the list below uses). The board's answer shows here when it was asked here.
+  const gl = groundLevel(club.capacity)
+  const topGround = gl >= GROUND_TIERS.length - 1
+  const stadiumPanel = (
+    <div className="card inf-panel" id="inf-panel" aria-live="polite">
+      <div className="inf-head">
+        <h3>{club.stadium}</h3>
+        <Pips n={gl} />
+      </div>
+      <div className="inf-sub">{t('world.infLevelOf', { n: gl })} · {t(GROUND_WORD[gl])}</div>
+      <div className="meta">
+        {t('world.infSeats', { n: club.capacity.toLocaleString(localeTag()) })}
+        {plan.played >= 1 && t('world.infAvgGate', { avg: plan.avg.toLocaleString(localeTag()), pct: Math.round(plan.fill * 100) })}
+      </div>
+      {/* the board will not build seats it cannot sell, so say out loud
+          how many this club could shift on its name alone */}
+      <div className="meta inf-small">
+        {t('world.infCatchment', {
+          n: demandCeiling(club).toLocaleString(localeTag()),
+          rest: club.capacity >= demandCeiling(club) * 0.95
+            ? t('world.infHoldsAll')
+            : t('world.infMoreThanHolds', { n: (demandCeiling(club) - club.capacity).toLocaleString(localeTag()) }),
+        })}
+      </div>
+      <div className="inf-estate">
+        <span className="fact-label">{t('world.infEstate')}</span>
+        <b>{t(grade.label)}</b>
+        <span className="meta inf-small">{t('world.infRankLine', { sum: grade.sum, max: grade.max, ord, n: peers.length })}</span>
+      </div>
+      {!topGround && (
+        <div className="inf-next">
+          <span className="fact-label">{t('world.infNextLevel', { n: plan.nextLevel })}</span>
+          <span>{t(GROUND_WORD[plan.nextLevel])}</span>
+        </div>
+      )}
+      {standBuild && (
+        <div className="inf-builders">
+          {t(standWeeks === 1 ? 'world.infBuildersOne' : 'world.infBuilders', { n: standWeeks })}
+          {' '}({standBuild.seats.toLocaleString(localeTag())})
+        </div>
+      )}
+      {topGround ? <div className="inf-top">{t('world.infWorldClass')}</div> : (
+        <div className="inf-buy">
+          <div className="inf-cost">
+            <b>{fmtMoney(plan.cost)}</b>
+            <span>{t('world.infBuildWeeks', { n: groundBuildWeeks(plan.nextLevel) })}</span>
+          </div>
+          <button className="btn gold"
+            disabled={club.capacity >= 82_000 || club.capacity >= demandCeiling(club) * 0.95 || plan.seats < 100 || busy}
+            onClick={() => { setMsg({ key: 'expand', text: requestExpansion(game) }); touch() }}>
+            {t('world.infAskExpand')}<br />
+            <span className="inf-btn-sub">{t('world.infSeatsCost', { seats: plan.seats.toLocaleString(localeTag()), cost: fmtMoney(plan.cost) })}</span>
+          </button>
+        </div>
+      )}
+      {msg?.key === 'expand' && <div className="inf-reply">{msg.text}</div>}
+    </div>
+  )
+  const facilityPanel = (fid: FacilityId) => {
+    const info = FACILITY_INFO[fid]
+    const lvl = club.facilities?.[fid] ?? 0
+    const building = game.facilityBuild?.id === fid ? game.facilityBuild : null
+    const weeksLeft = building ? Math.max(1, weeksBetween100(building.done, abs)) : 0
+    const now = lvl === 0 && fid !== 'pitch' ? t('world.infNothing') : EFFECT[fid](lvl)
+    return (
+      <div className="card inf-panel" id="inf-panel" aria-live="polite">
+        <div className="inf-head">
+          <h3>{t(info.name)}</h3>
+          <Pips n={lvl} />
+        </div>
+        <div className="inf-sub">{t('world.infLevelOf', { n: lvl })}</div>
+        <div className="inf-next">
+          <span className="fact-label">{t('world.infNow')}</span>
+          <span>{now}</span>
+        </div>
+        {lvl < MAX_FACILITY && (
+          <div className="inf-next">
+            <span className="fact-label">{t('world.infNextLevel', { n: lvl + 1 })}</span>
+            <span>{EFFECT[fid](lvl + 1)}</span>
+          </div>
+        )}
+        {building && <div className="inf-builders">{t(weeksLeft === 1 ? 'world.infBuildersOne' : 'world.infBuilders', { n: weeksLeft })}</div>}
+        {lvl >= MAX_FACILITY ? <div className="inf-top">{t('world.infWorldClass')}</div> : !building && (
+          <div className="inf-buy">
+            <div className="inf-cost">
+              <b>{fmtMoney(facilityCost(info, lvl))}</b>
+              <span>{t('world.infBuildWeeks', { n: buildWeeks(lvl + 1) })}</span>
+            </div>
+            <button className="btn gold" disabled={busy}
+              onClick={() => { setMsg({ key: `panel-${fid}`, text: requestFacility(game, fid) }); touch() }}>
+              {t('world.infAskBoard')}<br />
+              <span className="inf-btn-sub">{t('world.infLevelCost', { n: lvl + 1, cost: fmtMoney(facilityCost(info, lvl)) })}</span>
+            </button>
+          </div>
+        )}
+        {msg?.key === `panel-${fid}` && <div className="inf-reply">{msg.text}</div>}
+      </div>
+    )
+  }
 
   return (
     <>
@@ -115,7 +255,9 @@ export default function Infrastructure() {
         </button>
       )}
 
-      <div className="card" id="fac-stadium" style={{ ...acc('var(--gold)'), padding: '8px 12px', ...ring('stadium') }}>
+      {/* the ground's card as it was, at the head of the league table; on our estate the
+          same figures and the same button are in the panel under the picture */}
+      {itab === 'league' && <div className="card" id="fac-stadium" style={{ ...acc('var(--gold)'), padding: '8px 12px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
           <div>
             {/* THE GROUND IS A LADDER TOO (owner, v1.6.8): six grounds from a
@@ -167,7 +309,7 @@ export default function Infrastructure() {
             {msg.text}
           </div>
         )}
-      </div>
+      </div>}
 
       {itab === 'ours' && <>
       {/* THE CAMPUS ITSELF, above the list. Owner, v1.6.6: "get it working so
@@ -175,12 +317,27 @@ export default function Infrastructure() {
           save, so the map is the estate rather than a picture of one. */}
       {/* 2.0: THE CLUB'S OWN GROUND IN 3D, built from this save, where the
           map was; a bought facility rises in it. Without WebGL the 1.9.20
-          map is shown exactly as it was. */}
-      <GroundView game={game} onPick={pick} fallback={<CampusMap game={game} onPick={pick} />}
+          map is shown exactly as it was. Owner, 6 Dec 2026: seen from above,
+          the buildings round the stadium, a tap on one showing it below. */}
+      <GroundView game={game} onPick={pick} fallback={<CampusMap game={game} onPick={pick} />} overhead
+        selected={focus} lit={filter === 'all' ? null : filterOf(filter).ids}
         onStyle={st => { if (setEstateStyle(game, st)) touch() }} onStore={() => go('supporter')} />
+      <div className="inf-filter" role="toolbar" aria-label={t('world.infFilterLabel')}>
+        {FILTERS.map(f => (
+          <button key={f.id} className={filter === f.id ? 'on' : undefined} aria-pressed={filter === f.id}
+            onClick={() => {
+              setFilter(f.id)
+              // the panel follows the filter: the picked building stays if it is in it, else the first that is
+              if (f.id !== 'all' && !f.ids.includes(focus)) setFocus(f.ids[0])
+            }}>
+            {t(f.label)}
+          </button>
+        ))}
+      </div>
+      {focus === 'stadium' ? stadiumPanel : facilityPanel(focus)}
       <SectionTitle sub={t('world.infFacilitiesSub')}>{t('world.infFacilities')}</SectionTitle>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 6 }}>
-        {ids.map(fid => {
+        {ids.filter(fid => shown(fid)).map(fid => {
           const info = FACILITY_INFO[fid]
           const lvl = club.facilities?.[fid] ?? 0
           const cost = facilityCost(info, lvl)
@@ -190,8 +347,11 @@ export default function Infrastructure() {
             <div className="card" key={fid} id={`fac-${fid}`} style={{ margin: 0, padding: '8px 10px', ...ring(fid) }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                 <div style={{ minWidth: 0 }}>
+                  {/* A TAP ON THE NAME picks it too, ringing it in the picture and opening it in the panel */}
                   <h3 style={{ fontSize: '0.875rem', margin: 0 }}>
-                    <Glyph name={info.icon} /> {t(info.name)} <span style={{ color: 'var(--gold)', letterSpacing: 1 }}>{pips(lvl)}</span>
+                    <button className="inf-rowpick" onClick={() => pick(fid, 'list')}>
+                      <Glyph name={info.icon} /> {t(info.name)}
+                    </button> <span style={{ color: 'var(--gold)', letterSpacing: 1 }}>{pips(lvl)}</span>
                   </h3>
                   <div className="meta" style={{ fontSize: '0.6875rem' }}>{t(info.desc)}</div>
                   <div className="meta" style={{ fontSize: '0.6875rem', fontWeight: 700 }}>
