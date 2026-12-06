@@ -9,6 +9,8 @@
  *                         (the mockups' Leicester at week 9), or a long one
  *   ?slots=1              outline the empty places for earned things
  *   ?grain=0              without the film grain
+ *   ?motion=1             the dust in the window light moves (off for a webdriver, as the match)
+ *   ?cam=x,y,z,ax,ay,az,hfov   try a camera for the shot; window.__office.tune(shot, [..]) re-frames
  *   ?lite=1               the lighter mode
  *
  * window.__office carries the draw counts and the pins for the screenshots.
@@ -16,7 +18,7 @@
 import './test.css'
 import { newGame } from '../../game/newgame'
 import { groundFor, officeFor } from '../fromgame'
-import { createOfficeView, windowView, setWindowSeat, type OfficeSpec, type OfficeStyle, type OfficeShot } from '../office'
+import { createOfficeView, windowView, setWindowSeat, tuneShot, type OfficeSpec, type OfficeStyle, type OfficeShot } from '../office'
 import type { LightLook } from '../light'
 
 const q = new URLSearchParams(location.search)
@@ -55,6 +57,9 @@ if (q.get('ticket') === '0') spec.recordGate = undefined
 // the paper is printed in the game's faces: wait for them before the room is built
 void Promise.all([document.fonts.load('700 40px "Barlow Semi Condensed"'), document.fonts.load('400 20px "Barlow"')]).then(start)
 function start() {
+if (q.get('motion') === '1' || (q.get('motion') !== '0' && !navigator.webdriver)) document.documentElement.dataset.motion = 'on'
+else delete document.documentElement.dataset.motion
+if (q.get('cam')) tuneShot(SHOT, q.get('cam')!.split(',').map(Number))
 const root = document.getElementById('root')!
 root.innerHTML = `<div class="match office-test"><div class="world"></div>${q.get('grain') === '0' ? '' : '<div class="grain"></div>'}</div>`
 const host = root.querySelector('.world') as HTMLElement
@@ -77,5 +82,5 @@ const view = createOfficeView(spec, { shot: SHOT, lite: q.get('lite') === '1' })
 host.appendChild(view.canvas)
 const fit = () => view.resize(host.clientWidth, host.clientHeight)
 new ResizeObserver(fit).observe(host); fit()
-Object.assign(window, { __office: { view, spec, ready: true, pins: () => Object.fromEntries(Object.entries(view.anchors).map(([k, p]) => [k, view.pin(p)])) } })
+Object.assign(window, { __office: { view, spec, ready: true, tune: (s: OfficeShot, v: number[]) => { tuneShot(s, v); view.setShot(s) }, pins: () => Object.fromEntries(Object.entries(view.anchors).map(([k, p]) => [k, view.pin(p)])) } })
 }
