@@ -136,6 +136,9 @@ const legAt = (g: Leg, t: number) => {
 }
 
 const PTS: Record<string, number> = { TRY: 5, CON: 2, PEN: 3, DG: 3 }
+/** an event's points: a penalty try is a try with nobody credited, worth seven and
+ *  never converted (match/incidents.ts), so it counted five and the score ran two short */
+export const pointsOf = (e: MatchEvent) => e.type === 'TRY' && e.playerId == null ? 7 : PTS[e.type] ?? 0
 
 export function createWalkout(d: WalkoutDeps): Walkout {
   const { view, events, match } = d
@@ -467,7 +470,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
 
   function fillCard() {
     let h = 0, a = 0
-    for (const e of events) { const p = PTS[e.type] ?? 0; if (e.teamId === d.homeId) h += p; else a += p }
+    for (const e of events) { const p = pointsOf(e); if (e.teamId === d.homeId) h += p; else a += p }
     const tries = (home: boolean) => {
       const by = new Map<string, number[]>()
       for (const e of events) {

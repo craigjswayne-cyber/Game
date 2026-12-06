@@ -55,7 +55,7 @@ import { Crest } from '../../ui/crest'
 import { nationNameIn } from '../../game/nations'
 import { t as tr } from '../../game/i18n'
 import { Glyph } from '../../ui/glyphs'
-import { createWalkout, previewIntl, type Walkout } from './walkout'
+import { createWalkout, previewIntl, pointsOf, type Walkout } from './walkout'
 import { testFixture } from './testmatch'
 import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natKit } from '../../data/natcolours'
 
@@ -394,11 +394,10 @@ const fit = () => {
 fit()
 
 // ---- score and commentary, read off the events up to the clock ----
-const pts: Record<string, number> = { TRY: 5, CON: 2, PEN: 3, DG: 3 }
 function scoreTo(i: number): [number, number] {
   let h = 0, a = 0
   for (let k = 0; k <= i && k < events.length; k++) {
-    const e = events[k], p = pts[e.type] ?? 0
+    const e = events[k], p = pointsOf(e)
     if (e.teamId === mfx.homeId) h += p; else a += p
   }
   return [h, a]
