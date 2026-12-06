@@ -596,6 +596,9 @@
     "friendlyPlay": "Inviter"
   },
   "medical": {
+    "n9AtRisk": "À risque",
+    "n9Doubtful": "Incertains",
+    "n9Out": "Absents",
     "headPhysio": "Kiné en chef",
     "reportTitle": "Rapport médical : {who}",
     "recLight": "Trop d'organismes fatigués ou surchargés. Levez le pied cette semaine.",
@@ -2292,6 +2295,11 @@
     "courseResitsLongOne_w": "{name} ne peut pas encore le repasser : elle a échoué récemment et la prochaine session est dans {n} semaine."
   },
   "training": {
+    "n9LastLoad": "Charge passée",
+    "n9Hurt": "Blessés",
+    "n9Gains": "Progrès",
+    "desc9Hide": "Masquer le détail",
+    "desc9Show": "Le détail de chaque option",
     "stageEarly": "Premiers pas",
     "stageGrowing": "Ça prend",
     "stageFlourishing": "En plein essor",
@@ -2821,6 +2829,7 @@
     "noMarquee_f": "Aucune joueuse hors plafond désignée. Ouvrez une fiche de joueuse et utilisez le bouton hors plafond pour sortir son salaire du calcul."
   },
   "club": {
+    "more9": "À propos du club",
     "tabClub": "Le club",
     "tabSquad": "Effectif",
     "tabHistory": "Histoire",
@@ -4240,6 +4249,10 @@
     "facStandBusy": "Les ouvriers sont sur la nouvelle tribune de {stadium}. Un projet à la fois."
   },
   "report": {
+    "n9How": "Comment fonctionne l'équipe espoirs",
+    "n9Place": "Classement",
+    "n9Strength": "Niveau",
+    "n9Scholars": "Espoirs",
     "trWhereWeStand": "Où nous en sommes",
     "trBestXV": "Meilleur XV",
     "trVerdict": "L'avis de l'adjoint",
@@ -5116,6 +5129,11 @@
     "unofficialBody_f": "PHASE : Rugby Manager n'est ni affilié, ni approuvé, ni sous licence d'une joueuse, d'un club, d'une ligue ou d'une fédération. Les noms de clubs sont réels ; les compétitions, les stades et les sponsors sont renommés ou inventés. Les noms des joueuses sont réels, utilisés pour identifier des personnes dans une base de données sportive et pour rien d'autre. Aucun écusson, maillot ou logo officiel n'est inclus."
   },
   "scouting": {
+    "tab9Scouts": "Recruteurs",
+    "tab9Players": "Joueurs",
+    "n9Shortlist": "Liste restreinte",
+    "n9InPerson": "En personne",
+    "n9Verdicts": "Avis",
     "known": "connu à {n} %",
     "empty": "Aucun avis pour l'instant. Envoyez le chef recruteur en mission, ou placez un joueur dans votre liste de suivi et les recruteurs ouvriront un dossier.",
     "seeAll": "Les {n} avis",
@@ -9870,6 +9888,10 @@
     "mateMoveBad": "{player} sort sans un mot de plus. Dans l'après-midi, la moitié de l'effectif sait ce que vous avez dit."
   },
   "mood": {
+    "each9": "Joueur par joueur",
+    "lift9": "À remonter",
+    "steady9": "Sereins",
+    "upFor9": "Motivés",
     "room": "Le vestiaire",
     "roomSub": "le moral de chacun avant la causerie",
     "summary": "{good} à fond · {ok} stables · {low} à remobiliser",
@@ -10964,5 +10986,134 @@
     "momentTitle": "Nouvelles combinaisons gagnées",
     "momentBody": "{pack} : {moves} rejoignent votre répertoire.",
     "momentOk": "Noté"
+  },
+  "help": {
+    "player": {
+      "ability": {
+        "title": "Niveau",
+        "body": "Le niveau général d'un joueur sur 100, le chiffre qui décide de la plupart des matchs. Pour les joueurs des autres clubs, c'est l'estimation de vos recruteurs tant qu'ils le connaissent mal.",
+        "example": "Exemple : 74? veut dire environ 74, les recruteurs l'observent encore."
+      },
+      "form": {
+        "title": "Forme",
+        "body": "Une note glissante sur 10 pour les derniers matchs. La bande montre les dix dernières notes, de la plus ancienne à la plus récente.",
+        "example": "Exemple : 7,5 et plus s'affiche en vert, moins de 6 en rouge."
+      },
+      "fitness": {
+        "title": "Condition",
+        "body": "La fraîcheur des jambes. Les matchs et les grosses séances la font baisser ; le repos, les semaines de récupération et la salle la font remonter.",
+        "example": "Exemple : sous 70 %, un joueur s'écroule dans le dernier quart d'heure."
+      },
+      "sharpness": {
+        "title": "Rythme",
+        "body": "Le rythme de match : combien de rugby un joueur a eu récemment. Au retour de blessure, on est en forme mais sans rythme, et cela se voit tant que les minutes manquent.",
+        "example": "Exemple : 100 % de condition et 50 % de rythme, c'est un retour de longue blessure."
+      },
+      "morale": {
+        "title": "Moral",
+        "body": "Le bien-être d'un joueur au club. Un joueur malheureux joue moins bien et demande à partir. Résultats, temps de jeu, promesses tenues et un mot au bureau le font bouger.",
+        "example": "Exemple : un compliment sur sa forme le relève ; une promesse rompue le plombe."
+      },
+      "ceiling": {
+        "title": "Plafond",
+        "body": "Le niveau qu'un joueur peut atteindre, selon votre staff ou vos recruteurs. C'est une estimation jusqu'à 23 ans environ, et elle bouge avec les progrès, le temps de jeu et la confiance.",
+        "example": "Exemple : 78-86 est une fourchette ; elle se resserre quand les recruteurs l'observent."
+      }
+    },
+    "finances": {
+      "wageCap": {
+        "title": "Masse salariale",
+        "body": "Un plafond hebdomadaire pour le coût de l'équipe première. Les joueurs du centre de formation n'y comptent pas. Au-dessus, le club ne peut ni recruter ni prolonger à la hausse.",
+        "example": "Exemple : 12k de marge, c'est 12k de plus par semaine avant le refus du conseil."
+      },
+      "marquee": {
+        "title": "Joueurs marquee",
+        "body": "Deux joueurs que vous désignez et dont le salaire sort de la masse salariale. C'est ainsi qu'un club garde une vedette qu'il ne pourrait pas se payer autrement.",
+        "example": "Exemple : désignez un ouvreur à 30k par semaine et 30k de marge reviennent."
+      },
+      "boardAim": {
+        "title": "Objectif du conseil",
+        "body": "Ce que le conseil attend cette saison. L'atteindre renforce sa confiance en vous ; le manquer en coûte, et une confiance basse coûte le poste. La patience dépend du club.",
+        "example": "Exemple : la confiance va de 0 à 100 ; trop basse, vous êtes remercié."
+      }
+    },
+    "infra": {
+      "levels": {
+        "title": "Niveaux des installations",
+        "body": "Chacune des neuf installations va du niveau 0 à 5. Vous demandez au conseil ; il pèse le prix, les réserves et sa confiance en vous. Un seul chantier à la fois.",
+        "example": "Exemple : le premier niveau prend trois semaines, le dernier douze."
+      }
+    },
+    "scouting": {
+      "knowledge": {
+        "title": "Connaissance du joueur",
+        "body": "Ce que vos recruteurs savent d'un joueur, de 0 à 100. Elle monte à force de l'observer. Tant qu'elle est basse, niveau et plafond sont des fourchettes. Vos joueurs sont connus à fond.",
+        "example": "Exemple : un plafond de 70-85 devient un seul chiffre quand la connaissance grandit."
+      }
+    },
+    "transfers": {
+      "loans": {
+        "title": "Prêts",
+        "body": "Prêtez les jeunes qui n'auront pas de temps de jeu, ou empruntez un renfort. Un joueur descend d'une division pour jouer, rarement de deux. Les joueurs prêtés repartent si vous changez de poste.",
+        "example": "Exemple : vous pouvez avoir quatre joueurs en prêt à la fois."
+      }
+    },
+    "tactics": {
+      "setPiece": {
+        "title": "Annonces de phases statiques",
+        "body": "Les annonces utilisées progressent chaque semaine ; celles qu'on n'utilise pas régressent. Le travail des phases statiques en préparation accélère tout, et votre entraîneur de la mêlée fixe la limite.",
+        "example": "Exemple : laissez une annonce en touche un mois et elle revient rouillée."
+      }
+    },
+    "medical": {
+      "lead": {
+        "title": "Absents, incertains, à risque",
+        "body": "Absents : blessés ou suspendus. Incertains : jouent avec un pépin, ou reviennent de blessure sans rythme. À risque : cités par le kiné pour jambes lourdes ou saison chargée.",
+        "example": "Exemple : un joueur de retour d'une déchirure aux ischios reste incertain jusqu'à retrouver le rythme."
+      },
+      "joker": {
+        "title": "Joker médical",
+        "body": "Quand un joueur est absent six semaines ou plus, vous pouvez engager un joueur libre à son poste. Le salaire sort de la masse salariale, mais le club le paie quand même.",
+        "example": "Exemple : le contrat s'arrête quand le blessé est rétabli, ou en fin de saison."
+      }
+    },
+    "training": {
+      "staff": {
+        "title": "Badges",
+        "body": "Chaque coach a un badge : bronze, argent ou or, en points. Un meilleur badge fait mieux le travail. Évaluer l'envoie à un examen d'un jour pour le badge suivant, réussi environ trois fois sur cinq.",
+        "example": "Exemple : un coach de buteurs or fait plus progresser les tirs qu'un argent."
+      },
+      "plans": {
+        "title": "Programmes perso",
+        "body": "Un joueur en programme suit son propre travail au lieu de la séance collective. L'entraîneur spécialisé et le terrain le rendent plus efficace ; les 23 ans et moins en profitent le plus.",
+        "example": "Exemple : un ailier de 21 ans en programme vitesse avec un coach d'attaque or."
+      },
+      "dev": {
+        "title": "Suivi de progression",
+        "body": "Un joueur de 26 ans ou moins, sous son potentiel, a chaque semaine une chance de plus de gagner un point. La chance grandit avec le badge de l'adjoint ; les places avec le terrain d'entraînement.",
+        "example": "Exemple : avec un adjoint argent, la chance est de 18 % par semaine."
+      },
+      "load": {
+        "title": "Charge d'entraînement",
+        "body": "Les semaines dures font plus progresser mais coûtent des jambes et quelques pépins ; les semaines légères protègent la forme et l'infirmerie.",
+        "example": "Exemple : dure une semaine sans match, légère avant un match de coupe."
+      },
+      "focus": {
+        "title": "Thème de la semaine",
+        "body": "La séance penche d'un côté pour la semaine : petits progrès dans ce domaine pour tous. Par unité, avants et arrières ont chacun leur thème ; un joueur en programme perso suit le sien.",
+        "example": "Exemple : la touche la semaine avant un adversaire qui vole des ballons."
+      },
+      "prep": {
+        "title": "Préparation du match",
+        "body": "Le thème de la semaine avant un match : attaque, défense, phases statiques, physique ou récupération. Il donne un léger avantage dans ce domaine, que la salle d'analyse renforce.",
+        "example": "Exemple : après un délai court, la récupération rend plutôt de la condition."
+      }
+    }
+  },
+  "kit": {
+    "close": "Fermer",
+    "level": "Niveau {n} sur {max}",
+    "notes": "Notes",
+    "more": "Plus"
   }
 }

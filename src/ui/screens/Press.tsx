@@ -11,6 +11,7 @@ import { bandOf, currentMood, effectLines, moodRoom, pressWhy, type Baro } from 
 import type { GameState, PressItem } from '../../game/model'
 import { t } from '../../game/i18n'
 import { OptionLabel } from '../OptionLabel'
+import '../styles/s9-press.css'
 import { prose, speech } from '../../game/quotes'
 
 /* THE QUESTIONS AND THE ANSWERS STAY AS THEY WERE ASKED. A press item is written
@@ -64,18 +65,18 @@ export default function Press() {
         <div className="muted" style={{ padding: 14 }}>{t(game.unemployed && game.natTeam ? 'world.prQuietNat' : 'world.prQuiet')}</div>
       )}
       {open.map(item => (
-        <div key={item.id}>
+        <div key={item.id} className="p9 pr9-item">
           <div className="press-outlet">
             {item.outlet === OFFICE_OUTLET ? t('world.prOffice') : t('world.prAsks', { outlet: item.outlet })}
           </div>
           <div className="press-q">{prose(pressQuestion(item))}</div>
           {item.playerId != null && game.players[item.playerId] && (
-            <button className="muted" style={{ padding: '0 14px 8px', minHeight: 40, fontWeight: 500, color: 'var(--info)' }}
+            <button className="muted pr9-view" style={{ minHeight: 44, fontWeight: 500, color: 'var(--info)' }}
               onClick={() => go('player', item.playerId!)}>
               {t('world.prView', { player: game.players[item.playerId].name })}
             </button>
           )}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '0 14px 14px' }}>
+          <div className="pr9-opts">
             {item.options.map((o, i) => (
               <button key={i} className="btn ghost" style={{ textAlign: 'left' }}
                 onClick={() => answer(item.id, i)}>
@@ -94,7 +95,6 @@ export default function Press() {
             )}
             {spotNote?.id === item.id && <div className="meta muted" style={{ fontSize: '0.75rem' }}>{spotNote.text}</div>}
           </div>
-          <hr style={{ border: 'none', borderTop: '2px solid var(--border-strong)', margin: '0 14px' }} />
         </div>
       ))}
       {past.length > 0 && (

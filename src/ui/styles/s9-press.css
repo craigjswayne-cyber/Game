@@ -1,0 +1,19 @@
+/* 2.0 stage 9, batch two: the Press room (Press.tsx). The barometer is one
+   panel; each question waiting is one panel: who asks, the question in the
+   body face, then the answers as rows of words in the action colour with a
+   hairline between, no box round each. */
+.s9f .baro { margin: 8px 12px; }
+.s9f .baro-title { text-transform: none; letter-spacing: 0; font-family: var(--cond); font-size: 0.8125rem; color: var(--text-secondary); }
+.s9f .baro-word { font-family: var(--cond); font-size: 1.75rem; }
+.pr9-item { padding: 0 14px; }
+.pr9-item > * + * { border-top: 0; }
+.pr9-item .press-outlet { padding: 12px 0 3px; text-transform: none; letter-spacing: 0; font-family: var(--cond); font-size: 0.8125rem; }
+.pr9-item .press-q { padding: 2px 0 10px; font-size: 1.0625rem; }
+.pr9-item .pr9-view { display: block; padding: 0; margin: -4px 0 4px; background: none; border: 0; }
+.pr9-opts { display: flex; flex-direction: column; margin: 0 -14px; }
+.pr9-opts > .btn {
+  display: flex; align-items: center; min-height: 52px; margin: 0; padding: 10px 14px;
+  border: 0; border-top: 1px solid var(--glass-line); border-radius: 0; background: none;
+  text-align: left; white-space: normal; line-height: 1.35; font-size: 0.9375rem; color: var(--primary);
+}
+.pr9-opts > .meta { padding: 0 14px 10px; }

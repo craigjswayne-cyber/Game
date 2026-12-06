@@ -591,6 +591,9 @@
   "friendlyPlay": "Invitare"
  },
  "medical": {
+  "n9AtRisk": "A rischio",
+  "n9Doubtful": "In dubbio",
+  "n9Out": "Fuori",
   "headPhysio": "Fisioterapista capo",
   "reportTitle": "Rapporto medico: {who}",
   "recLight": "Troppi fisici stanchi o sovraccarichi. Allenta questa settimana.",
@@ -2284,6 +2287,11 @@
   "courseGoldLong_w": "{name} ha già il brevetto oro. Non è rimasto nulla da sostenere."
  },
  "training": {
+  "n9LastLoad": "Carico scorso",
+  "n9Hurt": "Infortunati",
+  "n9Gains": "Progressi",
+  "desc9Hide": "Nascondi i dettagli",
+  "desc9Show": "Cosa fa ogni opzione",
   "stageEarly": "Primi giorni",
   "stageGrowing": "In crescita",
   "stageFlourishing": "In piena fioritura",
@@ -2808,6 +2816,7 @@
   "noMarquee_f": "Nessuna giocatrice marquee designata. Apri una giocatrice e usa il pulsante marquee per togliere il suo ingaggio dal conteggio."
  },
  "club": {
+  "more9": "Il club",
   "tabClub": "Il club",
   "tabSquad": "Rosa",
   "tabHistory": "Storia",
@@ -4187,6 +4196,10 @@
   "facStandBusy": "I muratori sono sulla nuova tribuna di {stadium}. Un progetto alla volta."
  },
  "report": {
+  "n9How": "Come funziona la squadra giovanile",
+  "n9Place": "Posizione",
+  "n9Strength": "Livello",
+  "n9Scholars": "Allievi",
   "trWhereWeStand": "A che punto siamo",
   "trBestXV": "Miglior XV",
   "trVerdict": "Il verdetto del vice",
@@ -5062,6 +5075,11 @@
   "unofficialBody_f": "PHASE: Rugby Manager non è affiliato, approvato o autorizzato da alcuna giocatrice, club, lega o federazione. I nomi dei club sono reali; competizioni, stadi e sponsor sono rinominati o inventati. I nomi delle giocatrici sono reali, usati per identificare persone in un database sportivo e per nient'altro. Non è incluso alcuno stemma, maglia o logo ufficiale."
  },
  "scouting": {
+  "tab9Scouts": "Osservatori",
+  "tab9Players": "Giocatori",
+  "n9Shortlist": "Lista ristretta",
+  "n9InPerson": "Di persona",
+  "n9Verdicts": "Giudizi",
   "known": "noto al {n}%",
   "empty": "Ancora nessun giudizio. Manda il capo degli osservatori in missione, oppure metti un giocatore nella tua lista e gli osservatori apriranno una scheda.",
   "seeAll": "Tutti i {n} giudizi",
@@ -9690,6 +9708,10 @@
   "mateMoveBad": "{player} esce senza aggiungere altro. Nel pomeriggio mezza rosa sa cosa hai detto."
  },
  "mood": {
+  "each9": "Giocatore per giocatore",
+  "lift9": "Da rincuorare",
+  "steady9": "Tranquilli",
+  "upFor9": "Carichi",
   "room": "Lo spogliatoio",
   "roomSub": "lo stato d'animo della rosa prima del discorso",
   "summary": "{good} a mille · {ok} stabili · {low} da tirare su",
@@ -10776,5 +10798,134 @@
   "momentTitle": "Nuove giocate guadagnate",
   "momentBody": "{pack}: {moves} entrano nel tuo playbook.",
   "momentOk": "Ricevuto"
+ },
+ "help": {
+  "player": {
+   "ability": {
+    "title": "Abilità",
+    "body": "Il livello complessivo di un giocatore su 100, il numero che decide la maggior parte delle partite. Per i giocatori di altri club è la stima dei tuoi osservatori finché non lo conoscono bene.",
+    "example": "Esempio: 74? vuol dire circa 74; gli osservatori lo stanno ancora seguendo."
+   },
+   "form": {
+    "title": "Forma",
+    "body": "Un voto mobile su 10 per le ultime partite. La striscia mostra gli ultimi dieci voti, dal più vecchio al più recente.",
+    "example": "Esempio: da 7,5 in su è verde, sotto il 6 è rosso."
+   },
+   "fitness": {
+    "title": "Condizione",
+    "body": "Quanto sono fresche le gambe. Partite e allenamenti duri la abbassano; riposo, settimane di recupero e palestra la riportano su.",
+    "example": "Esempio: sotto il 70% un giocatore crolla nell'ultimo quarto."
+   },
+   "sharpness": {
+    "title": "Brillantezza",
+    "body": "Il ritmo partita: quanto rugby ha giocato di recente. Chi rientra da un infortunio è in condizione ma non brillante, e si vede finché non arrivano i minuti.",
+    "example": "Esempio: 100% di condizione e 50% di brillantezza è un rientro da un lungo stop."
+   },
+   "morale": {
+    "title": "Morale",
+    "body": "Quanto un giocatore sta bene nel club. Chi è scontento gioca peggio e chiede di andare via. Lo muovono risultati, minuti, promesse mantenute e due parole in ufficio.",
+    "example": "Esempio: un elogio per la forma lo alza; una promessa non mantenuta lo affonda."
+   },
+   "ceiling": {
+    "title": "Potenziale",
+    "body": "Quanto può diventare forte un giocatore, secondo lo staff o gli osservatori. È una stima fino ai 23 anni circa, e cambia con i progressi, i minuti e la fiducia.",
+    "example": "Esempio: 78-86 è una fascia; si restringe man mano che lo osservano."
+   }
+  },
+  "finances": {
+   "wageCap": {
+    "title": "Monte ingaggi",
+    "body": "Un tetto settimanale al costo della prima squadra. I giocatori dell'accademia ne restano fuori. Sopra il tetto il club non può ingaggiare nessuno né rinnovare al rialzo.",
+    "example": "Esempio: 12k di margine sono 12k in più a settimana prima del no del consiglio."
+   },
+   "marquee": {
+    "title": "Giocatori marquee",
+    "body": "Due giocatori che scegli e il cui ingaggio resta fuori dal monte ingaggi. Così un club tiene una stella che altrimenti non potrebbe permettersi.",
+    "example": "Esempio: nomina marquee un'apertura da 30k a settimana e tornano 30k di margine."
+   },
+   "boardAim": {
+    "title": "Obiettivo del consiglio",
+    "body": "Ciò che il consiglio si aspetta in questa stagione. Centrarlo alza la sua fiducia in te; mancarlo la abbassa, e la fiducia bassa costa il posto. La pazienza dipende dal club.",
+    "example": "Esempio: la fiducia va da 0 a 100; se scende troppo, sei esonerato."
+   }
+  },
+  "infra": {
+   "levels": {
+    "title": "Livelli delle strutture",
+    "body": "Ognuna delle nove strutture va dal livello 0 al 5. Chiedi al consiglio, che pesa il prezzo, le riserve e la sua fiducia in te. Un solo cantiere alla volta.",
+    "example": "Esempio: il primo livello richiede tre settimane, l'ultimo dodici."
+   }
+  },
+  "scouting": {
+   "knowledge": {
+    "title": "Conoscenza del giocatore",
+    "body": "Quanto i tuoi osservatori conoscono un giocatore, da 0 a 100. Sale mentre lo seguono. Finché è bassa, abilità e potenziale sono fasce. I tuoi giocatori li conosci del tutto.",
+    "example": "Esempio: un potenziale di 70-85 diventa un solo numero quando la conoscenza cresce."
+   }
+  },
+  "transfers": {
+   "loans": {
+    "title": "Prestiti",
+    "body": "Presta i giovani che non avranno minuti, o prendi un rinforzo. Un giocatore scende di una divisione per giocare, di rado di due. Chi è in prestito da te torna a casa se cambi panchina.",
+    "example": "Esempio: puoi avere quattro giocatori in prestito alla volta."
+   }
+  },
+  "tactics": {
+   "setPiece": {
+    "title": "Chiamate sulle fasi statiche",
+    "body": "Le chiamate che usi migliorano ogni settimana; quelle che non usi peggiorano. Il lavoro sulle fasi statiche in preparazione accelera tutto, e l'allenatore della mischia fissa il limite.",
+    "example": "Esempio: lascia ferma una chiamata in touche per un mese e torna arrugginita."
+   }
+  },
+  "medical": {
+   "lead": {
+    "title": "Fuori, in dubbio, a rischio",
+    "body": "Fuori: infortunati o squalificati. In dubbio: giocano con un acciacco, o rientrano senza ritmo. A rischio: segnalati dal fisio per gambe stanche o troppo carico.",
+    "example": "Esempio: chi rientra da uno stiramento al bicipite femorale resta in dubbio finché non ritrova il ritmo."
+   },
+   "joker": {
+    "title": "Sostituto per infortunio",
+    "body": "Quando un giocatore è fuori sei settimane o più, puoi ingaggiare uno svincolato nel suo ruolo. L'ingaggio resta fuori dal monte ingaggi, ma il club lo paga comunque.",
+    "example": "Esempio: il contratto finisce quando l'infortunato è guarito, o a fine stagione."
+   }
+  },
+  "training": {
+   "staff": {
+    "title": "Distintivi",
+    "body": "Ogni tecnico ha un distintivo: bronzo, argento o oro, a pallini. Un distintivo migliore fa meglio il lavoro. Valuta lo manda a un esame di un giorno per il successivo, superato circa tre volte su cinque.",
+    "example": "Esempio: un tecnico dei calci d'oro migliora i piazzati più di uno d'argento."
+   },
+   "plans": {
+    "title": "Piani personali",
+    "body": "Un giocatore con un piano segue il suo programma invece della seduta di squadra. Il tecnico specialista e il campo lo rendono più efficace; chi ha 23 anni o meno assorbe di più.",
+    "example": "Esempio: un'ala di 21 anni con un piano velocità e un tecnico d'attacco d'oro."
+   },
+   "dev": {
+    "title": "Focus di crescita",
+    "body": "Un giocatore di 26 anni o meno, sotto il suo potenziale, ha ogni settimana una possibilità in più di guadagnare un punto. Cresce col distintivo del vice; i posti col campo di allenamento.",
+    "example": "Esempio: con un vice d'argento la possibilità è del 18% a settimana."
+   },
+   "load": {
+    "title": "Carico di lavoro",
+    "body": "Le settimane dure insegnano di più e costano gambe e qualche acciacco; quelle leggere proteggono la forma e l'infermeria.",
+    "example": "Esempio: duro in una settimana senza partita, leggero prima di una gara di coppa."
+   },
+   "focus": {
+    "title": "Tema della settimana",
+    "body": "La seduta pende da una parte per la settimana: piccoli progressi in quell'area per tutti. Per reparti, avanti e trequarti lavorano ciascuno sul proprio; chi ha un piano personale segue il suo.",
+    "example": "Esempio: la touche nella settimana prima di una squadra che ruba palloni."
+   },
+   "prep": {
+    "title": "Preparazione della partita",
+    "body": "Il tema della settimana prima di una partita: attacco, difesa, fasi statiche, condizione o recupero. Dà un piccolo vantaggio in quell'area, e la sala analisi lo aumenta.",
+    "example": "Esempio: con pochi giorni tra due partite, il recupero restituisce condizione."
+   }
+  }
+ },
+ "kit": {
+  "close": "Chiudi",
+  "level": "Livello {n} di {max}",
+  "notes": "Note",
+  "more": "Altro"
  }
 }

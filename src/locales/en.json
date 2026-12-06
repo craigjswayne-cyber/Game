@@ -581,6 +581,9 @@
   "friendlyPlay": "Invite"
  },
  "medical": {
+  "n9AtRisk": "At risk",
+  "n9Doubtful": "Doubtful",
+  "n9Out": "Out",
   "headPhysio": "Head physio",
   "reportTitle": "Medical report: {who}",
   "recLight": "Too many tired or overloaded bodies. Ease off this week.",
@@ -2244,6 +2247,11 @@
   "sacked_w": "{name} has left the club. {cost} to end her contract."
  },
  "training": {
+  "n9LastLoad": "Last week's load",
+  "n9Hurt": "Hurt in training",
+  "n9Gains": "Gains last week",
+  "desc9Hide": "Hide the details",
+  "desc9Show": "What each option does",
   "stageEarly": "Early days",
   "stageGrowing": "Growing",
   "stageFlourishing": "Flourishing",
@@ -2764,6 +2772,7 @@
   "noMarquee_f": "No marquee players named. Open a player and use the marquee button to take her wage out of the calculation."
  },
  "club": {
+  "more9": "About the club",
   "tabClub": "The club",
   "tabSquad": "Squad",
   "tabHistory": "History",
@@ -4139,6 +4148,10 @@
   "facStandBusy": "The builders are on the new stand at {stadium}. One project at a time."
  },
  "report": {
+  "n9How": "How the academy side works",
+  "n9Place": "League place",
+  "n9Strength": "Strength",
+  "n9Scholars": "Scholars",
   "trWhereWeStand": "Where we stand",
   "trBestXV": "Best XV",
   "trVerdict": "The assistant's verdict",
@@ -4968,6 +4981,11 @@
   "bridgeProducts": "Products priced by the store: {live} of {asked}"
  },
  "scouting": {
+  "tab9Scouts": "Scouts",
+  "tab9Players": "Players",
+  "n9Shortlist": "Shortlist",
+  "n9InPerson": "In person",
+  "n9Verdicts": "Verdicts",
   "known": "{n}% known",
   "empty": "No verdicts yet. Send the chief scout out on a brief, or shortlist a player and the scouts will start a file.",
   "seeAll": "All {n} verdicts",
@@ -9697,6 +9715,10 @@
   "mateMoveBad": "{player} walks out. What you said has gone round half the squad by the afternoon."
  },
  "mood": {
+  "each9": "Each player",
+  "lift9": "Need lifting",
+  "steady9": "Steady",
+  "upFor9": "Up for it",
   "room": "The room",
   "roomSub": "how each player feels before the talk",
   "summary": "{good} up for it · {ok} steady · {low} need lifting",
@@ -10721,5 +10743,134 @@
   "momentTitle": "New moves earned",
   "momentBody": "{pack}: {moves} join your playbook.",
   "momentOk": "Noted"
+ },
+ "help": {
+  "player": {
+   "ability": {
+    "title": "Ability",
+    "body": "A player's overall standard out of 100, and the one number that decides most matches. For players at other clubs it is your scouts' estimate until they know the player well.",
+    "example": "Example: 74? means about 74, and the scouts are still watching."
+   },
+   "form": {
+    "title": "Form",
+    "body": "A rolling mark out of 10 for recent matches. The strip shows the last ten ratings, oldest first.",
+    "example": "Example: 7.5 and above shows green, under 6 shows red."
+   },
+   "fitness": {
+    "title": "Fitness",
+    "body": "How fresh the legs are. Matches and hard training take it down; rest, recovery weeks and the gym bring it back.",
+    "example": "Example: below 70% a player tires badly in the last quarter."
+   },
+   "sharpness": {
+    "title": "Sharpness",
+    "body": "Match rhythm: how much rugby a player has had lately. Someone back from injury is fit but not sharp, and it shows until the minutes come.",
+    "example": "Example: 100% fit and 50% sharp is a player just back from a long layoff."
+   },
+   "morale": {
+    "title": "Morale",
+    "body": "How happy a player is at the club. Unhappy players play worse and ask to leave. Results, minutes, kept promises and a word in the office all move it.",
+    "example": "Example: praise for good form lifts it; a broken promise sinks it."
+   },
+   "ceiling": {
+    "title": "Ceiling",
+    "body": "How good a player could become, as your staff or scouts read it. It is an estimate until about 23, and it can move with progress, minutes and confidence.",
+    "example": "Example: 78-86 is a band; it narrows as the scouts watch."
+   }
+  },
+  "finances": {
+   "wageCap": {
+    "title": "Wage budget",
+    "body": "A weekly ceiling on what the first team can cost. Academy players sit outside it. Over the ceiling the club cannot sign anyone or renew a deal on a rise.",
+    "example": "Example: wage room 12k means 12k a week more before the board says no."
+   },
+   "marquee": {
+    "title": "Marquee players",
+    "body": "Two players you name whose wages sit outside the wage budget. It is how a club keeps one star it could not otherwise afford.",
+    "example": "Example: name a 30k a week fly-half as marquee and 30k of room comes back."
+   },
+   "boardAim": {
+    "title": "Board aim",
+    "body": "What the board expects this season. Meeting it lifts their confidence in you; missing it costs confidence, and low confidence costs the job. Patience depends on the club.",
+    "example": "Example: confidence runs 0 to 100; let it fall far enough and you are sacked."
+   }
+  },
+  "infra": {
+   "levels": {
+    "title": "Facility levels",
+    "body": "Each of the nine facilities runs from level 0 to 5. You ask the board; they weigh the price against the reserves and their confidence in you. One project runs at a time.",
+    "example": "Example: the first level takes three weeks to build, the last twelve."
+   }
+  },
+  "scouting": {
+   "knowledge": {
+    "title": "Scouting knowledge",
+    "body": "How well your scouts know a player, from 0 to 100. It rises as they watch. Until it is high, ability and ceiling show as ranges. Your own players are fully known.",
+    "example": "Example: a ceiling of 70-85 narrows to one number as knowledge grows."
+   }
+  },
+  "transfers": {
+   "loans": {
+    "title": "Loans",
+    "body": "Lend out young players who will not get minutes, or borrow cover. A player drops one division for game time, rarely two. Players on loan to you go home if you change jobs.",
+    "example": "Example: you can have four players in on loan at once."
+   }
+  },
+  "tactics": {
+   "setPiece": {
+    "title": "Set-piece calls",
+    "body": "Calls you use improve each week; calls you do not use get worse. Set-piece work in Prep speeds this up, and your scrum coach sets the limit.",
+    "example": "Example: leave a lineout call alone for a month and it comes back rusty."
+   }
+  },
+  "medical": {
+   "lead": {
+    "title": "Out, doubtful, at risk",
+    "body": "Out: injured or banned. Doubtful: playing on a knock, or back from injury and short of sharpness. At risk: named on the physio's report for tired legs or a heavy season.",
+    "example": "Example: a man back from a hamstring strain is doubtful until he is sharp again."
+   },
+   "joker": {
+    "title": "Injury cover",
+    "body": "When a player is out for six weeks or more, you may sign one free agent in that position. The wage sits outside the wage budget, though the club still pays it.",
+    "example": "Example: the deal ends when the injured player is fit, or at the end of the season."
+   }
+  },
+  "training": {
+   "staff": {
+    "title": "Badges",
+    "body": "Each coach holds a badge: bronze, silver or gold, shown as pips. A better badge does the job better. Assess sends him on a day's exam for the next badge, passed about three times in five.",
+    "example": "Example: a gold kicking coach lifts goal kicking more than a silver one."
+   },
+   "plans": {
+    "title": "Personal plans",
+    "body": "A planned player works his own programme instead of the squad session. The matching specialist coach and the paddock make it bite more often; 23 and under take in the most.",
+    "example": "Example: a 21-year-old wing on a speed plan with a gold attack coach."
+   },
+   "dev": {
+    "title": "Development focus",
+    "body": "A player 26 or under and below his potential gets an extra chance of a rating point each week. The chance grows with your assistant's badge; places grow with the training paddock.",
+    "example": "Example: with a silver assistant the chance is 18% a week."
+   },
+   "load": {
+    "title": "Training load",
+    "body": "Harder weeks teach more and cost legs and the odd knock; lighter weeks protect fitness and the injury list.",
+    "example": "Example: Hard in a week with no match, Light before a cup tie."
+   },
+   "focus": {
+    "title": "Weekly focus",
+    "body": "The squad's session leans one way for the week: small gains in that area for everyone. Split by unit and forwards and backs each work their own focus; a man on a personal plan follows his plan.",
+    "example": "Example: Lineout for the week before a side that steals ball."
+   },
+   "prep": {
+    "title": "Match preparation",
+    "body": "The week's focus before a match: attack, defence, set piece, fitness or recovery. It gives a small edge in that area, and the briefing suite makes the edge bigger.",
+    "example": "Example: on a short turnaround, recovery buys back condition instead."
+   }
+  }
+ },
+ "kit": {
+  "close": "Close",
+  "level": "Level {n} of {max}",
+  "notes": "Notes",
+  "more": "More"
  }
 }

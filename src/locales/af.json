@@ -580,6 +580,9 @@
   "friendlyPlay": "Nooi"
  },
  "medical": {
+  "n9AtRisk": "In gevaar",
+  "n9Doubtful": "Twyfelagtig",
+  "n9Out": "Uit",
   "headPhysio": "Hooffisio",
   "reportTitle": "Mediese verslag: {who}",
   "recLight": "Te veel moeë of oorlaaide liggame. Neem dit hierdie week rustiger.",
@@ -2242,6 +2245,11 @@
   "sacked_w": "{name} het die klub verlaat. {cost} om haar kontrak te beëindig."
  },
  "training": {
+  "n9LastLoad": "Vorige lading",
+  "n9Hurt": "Seer in oefening",
+  "n9Gains": "Wins verlede week",
+  "desc9Hide": "Versteek die besonderhede",
+  "desc9Show": "Wat elke keuse doen",
   "stageEarly": "Vroeë dae",
   "stageGrowing": "Groei",
   "stageFlourishing": "Floreer",
@@ -2762,6 +2770,7 @@
   "noMarquee_f": "Geen hoofspelers benoem nie. Maak 'n speler oop en gebruik die hoofspeler-knoppie om haar salaris uit die berekening te haal."
  },
  "club": {
+  "more9": "Oor die klub",
   "tabClub": "Die klub",
   "tabSquad": "Span",
   "tabHistory": "Geskiedenis",
@@ -4144,6 +4153,10 @@
   "facStandBusy": "Die bouers is op die nuwe pawiljoen by {stadium}. Een projek op 'n slag."
  },
  "report": {
+  "n9How": "Hoe die akademiespan werk",
+  "n9Place": "Ligaplek",
+  "n9Strength": "Sterkte",
+  "n9Scholars": "Akademiespelers",
   "trWhereWeStand": "Waar ons staan",
   "trBestXV": "Beste XV",
   "trVerdict": "Die assistent se oordeel",
@@ -4975,6 +4988,11 @@
   "bridgeProducts": "Produkte waarvoor die winkel 'n prys gegee het: {live} van {asked}"
  },
  "scouting": {
+  "tab9Scouts": "Verkenners",
+  "tab9Players": "Spelers",
+  "n9Shortlist": "Kortlys",
+  "n9InPerson": "Persoonlik",
+  "n9Verdicts": "Uitsprake",
   "known": "{n}% bekend",
   "empty": "Nog geen uitsprake nie. Stuur die hooftalentsoeker op 'n opdrag, of sit 'n speler op jou kortlys en die talentsoekers begin 'n lêer.",
   "seeAll": "Al {n} uitsprake",
@@ -9739,6 +9757,10 @@
   "mateMoveBad": "{player} stap uit. Teen die middag weet die halwe groep wat jy gesê het."
  },
  "mood": {
+  "each9": "Elke speler",
+  "lift9": "Moet opgebeur word",
+  "steady9": "Kalm",
+  "upFor9": "Lus vir dit",
   "room": "Die kleedkamer",
   "roomSub": "hoe elke speler voor die praatjie voel",
   "summary": "{good} lus daarvoor · {ok} kalm · {low} moet opgebeur word",
@@ -10765,5 +10787,134 @@
   "momentTitle": "Nuwe bewegings verdien",
   "momentBody": "{pack}: {moves} sluit by jou spelboek aan.",
   "momentOk": "Reg so"
+ },
+ "help": {
+  "player": {
+   "ability": {
+    "title": "Vermoë",
+    "body": "'n Speler se algehele standaard uit 100, en die een syfer wat die meeste wedstryde beslis. Vir spelers by ander klubs is dit jou verkenners se skatting totdat hulle die speler goed ken.",
+    "example": "Voorbeeld: 74? beteken omtrent 74, en die verkenners kyk nog."
+   },
+   "form": {
+    "title": "Vorm",
+    "body": "'n Lopende punt uit 10 vir onlangse wedstryde. Die strook wys die laaste tien punte, die oudste eerste.",
+    "example": "Voorbeeld: 7,5 en hoër wys groen, onder 6 wys rooi."
+   },
+   "fitness": {
+    "title": "Fiksheid",
+    "body": "Hoe vars die bene is. Wedstryde en harde oefening bring dit af; rus, herstelweke en die gimnasium bring dit terug.",
+    "example": "Voorbeeld: onder 70% raak 'n speler erg moeg in die laaste kwart."
+   },
+   "sharpness": {
+    "title": "Skerpte",
+    "body": "Wedstrydritme: hoeveel rugby 'n speler onlangs gehad het. Iemand wat van 'n besering terugkom is fiks maar nie skerp nie, en dit wys totdat die minute kom.",
+    "example": "Voorbeeld: 100% fiks en 50% skerp is 'n speler pas terug ná 'n lang besering."
+   },
+   "morale": {
+    "title": "Moreel",
+    "body": "Hoe gelukkig 'n speler by die klub is. Ongelukkige spelers speel swakker en vra om te gaan. Uitslae, minute, beloftes wat gehou word en 'n woord in die kantoor skuif dit.",
+    "example": "Voorbeeld: lof vir goeie vorm lig dit; 'n gebroke belofte laat dit sak."
+   },
+   "ceiling": {
+    "title": "Plafon",
+    "body": "Hoe goed 'n speler kan word, soos jou personeel of verkenners dit lees. Dit is 'n skatting tot omtrent 23, en dit kan skuif met vordering, minute en selfvertroue.",
+    "example": "Voorbeeld: 78-86 is 'n band; dit word nouer soos die verkenners kyk."
+   }
+  },
+  "finances": {
+   "wageCap": {
+    "title": "Loonbegroting",
+    "body": "'n Weeklikse perk op wat die eerste span mag kos. Akademiespelers val daarbuite. Bo die perk kan die klub niemand teken of 'n kontrak met 'n verhoging hernu nie.",
+    "example": "Voorbeeld: loonruimte van 12k beteken 12k per week meer voordat die raad nee sê."
+   },
+   "marquee": {
+    "title": "Marquee-spelers",
+    "body": "Twee spelers wat jy benoem en wie se lone buite die loonbegroting val. So hou 'n klub een ster wat hy andersins nie kon bekostig nie.",
+    "example": "Voorbeeld: benoem 'n losskakel van 30k per week en 30k se ruimte kom terug."
+   },
+   "boardAim": {
+    "title": "Die raad se mikpunt",
+    "body": "Wat die raad hierdie seisoen verwag. Haal dit en hul vertroue in jou styg; mis dit en dit kos vertroue, en lae vertroue kos die pos. Geduld hang van die klub af.",
+    "example": "Voorbeeld: vertroue loop van 0 tot 100; laat dit ver genoeg val en jy word afgedank."
+   }
+  },
+  "infra": {
+   "levels": {
+    "title": "Fasiliteitsvlakke",
+    "body": "Elk van die nege fasiliteite loop van vlak 0 tot 5. Jy vra die raad; hulle weeg die prys teen die reserwes en hul vertroue in jou. Een projek loop op 'n slag.",
+    "example": "Voorbeeld: die eerste vlak neem drie weke om te bou, die laaste twaalf."
+   }
+  },
+  "scouting": {
+   "knowledge": {
+    "title": "Verkenningskennis",
+    "body": "Hoe goed jou verkenners 'n speler ken, van 0 tot 100. Dit styg soos hulle kyk. Totdat dit hoog is, wys vermoë en plafon as bande. Jou eie spelers ken jy ten volle.",
+    "example": "Voorbeeld: 'n plafon van 70-85 word een syfer soos die kennis groei."
+   }
+  },
+  "transfers": {
+   "loans": {
+    "title": "Lenings",
+    "body": "Leen jong spelers uit wat nie minute gaan kry nie, of leen dekking. 'n Speler sak een afdeling vir speeltyd, selde twee. Spelers wat by jou geleen is gaan huis toe as jy van pos verander.",
+    "example": "Voorbeeld: jy kan vier spelers op 'n slag in leen."
+   }
+  },
+  "tactics": {
+   "setPiece": {
+    "title": "Vaste-fase-oproepe",
+    "body": "Oproepe wat jy gebruik verbeter elke week; oproepe wat jy nie gebruik nie word swakker. Vaste-fase-werk in voorbereiding versnel dit, en jou skrumafrigter stel die perk.",
+    "example": "Voorbeeld: los 'n lynstaanoproep 'n maand lank en dit kom verroes terug."
+   }
+  },
+  "medical": {
+   "lead": {
+    "title": "Uit, twyfelagtig, in gevaar",
+    "body": "Uit: beseer of geskors. Twyfelagtig: speel met 'n hou, of terug van 'n besering sonder skerpte. In gevaar: deur die fisio genoem vir moeë bene of 'n swaar seisoen.",
+    "example": "Voorbeeld: 'n speler terug van 'n dyspierbesering is twyfelagtig tot hy weer skerp is."
+   },
+   "joker": {
+    "title": "Beseringsdekking",
+    "body": "Wanneer 'n speler ses weke of langer uit is, mag jy een vrye agent in daardie posisie teken. Die loon val buite die loonbegroting, al betaal die klub dit steeds.",
+    "example": "Voorbeeld: die kontrak eindig wanneer die beseerde speler fiks is, of aan die einde van die seisoen."
+   }
+  },
+  "training": {
+   "staff": {
+    "title": "Kentekens",
+    "body": "Elke afrigter het 'n kenteken: brons, silwer of goud, as kolletjies gewys. 'n Beter kenteken doen die werk beter. Assesseer stuur hom vir 'n dag se eksamen vir die volgende een, omtrent drie keer uit vyf geslaag.",
+    "example": "Voorbeeld: 'n goue skopafrigter verbeter doelskop meer as 'n silwer een."
+   },
+   "plans": {
+    "title": "Persoonlike planne",
+    "body": "'n Speler op 'n plan volg sy eie program in plaas van die groepsessie. Die regte spesialisafrigter en die oefenveld laat dit meer gereeld werk; 23 en jonger trek die meeste daaruit.",
+    "example": "Voorbeeld: 'n vleuel van 21 op 'n spoedplan met 'n goue aanvalsafrigter."
+   },
+   "dev": {
+    "title": "Ontwikkelingsfokus",
+    "body": "'n Speler van 26 of jonger, onder sy potensiaal, kry elke week 'n ekstra kans op 'n puntjie. Die kans groei met jou assistent se kenteken; die plekke met die oefenveld.",
+    "example": "Voorbeeld: met 'n silwer assistent is die kans 18% per week."
+   },
+   "load": {
+    "title": "Oefenlading",
+    "body": "Harder weke leer meer en kos bene en die enkele hou; ligter weke beskerm fiksheid en die beseringslys.",
+    "example": "Voorbeeld: hard in 'n week sonder 'n wedstryd, lig voor 'n bekerwedstryd."
+   },
+   "focus": {
+    "title": "Weeklikse fokus",
+    "body": "Die oefensessie leun vir die week een kant toe: klein winste daar vir almal. Per eenheid werk voorspelers en agterspelers elk aan hul eie fokus; 'n speler op 'n persoonlike plan volg sy plan.",
+    "example": "Voorbeeld: lynstane die week voor 'n span wat bal steel."
+   },
+   "prep": {
+    "title": "Wedstrydvoorbereiding",
+    "body": "Die week se fokus voor 'n wedstryd: aanval, verdediging, vaste fases, fiksheid of herstel. Dit gee 'n klein voordeel in daardie area, en die ontledingskamer maak dit groter.",
+    "example": "Voorbeeld: met min dae tussen wedstryde koop herstel eerder kondisie terug."
+   }
+  }
+ },
+ "kit": {
+  "close": "Maak toe",
+  "level": "Vlak {n} van {max}",
+  "notes": "Notas",
+  "more": "Meer"
  }
 }

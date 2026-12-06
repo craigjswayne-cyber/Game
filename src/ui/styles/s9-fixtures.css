@@ -1,0 +1,18 @@
+/* 2.0 stage 9, batch two: Fixtures (Fixtures.tsx). The competition filter
+   is a row of words, the chosen one lit like a segmented tab; the table sits
+   on the same pane of glass as Competitions (s9-tables.css); the results
+   in the display face. */
+.fx9-chips {
+  display: flex; flex-wrap: nowrap; gap: 2px; margin: 2px 12px 6px; overflow-x: auto;
+  scrollbar-width: none;
+}
+.fx9-chips::-webkit-scrollbar { display: none; }
+.fx9-chip {
+  flex: 0 0 auto; min-height: 44px; padding: 6px 11px; border: 0; border-radius: var(--radius-sm);
+  background: none; color: var(--text-secondary); cursor: pointer;
+  font-family: var(--cond); font-weight: 700; font-size: 0.875rem; white-space: nowrap;
+}
+.fx9-chip.on { background: var(--glass-3); color: var(--text-primary); }
+.fx9-table { margin-top: 2px; }
+.fx9-list td:last-child { font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.fx9-list .dtable td { padding-top: 9px; padding-bottom: 9px; }
