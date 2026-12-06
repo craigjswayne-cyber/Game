@@ -36,7 +36,6 @@ import { createWorldView, type PitchFrame } from '../view'
 import { backdropCss, type LightLook, type SkyNow } from '../light'
 import { type DayPlan, type Sky } from '../../game/match/elements'
 import type { MatchEvent } from '../../game/model'
-import { matchStats } from '../../game/match/stats'
 import { floodsOf } from '../../game/match/elements'
 import { worldDay, pitchState } from '../season'
 import { tierOf, TIER_WORD, type PitchState } from '../ground'
@@ -50,6 +49,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { IcoPause, IcoPlay, IcoFastForward, IcoPeople } from '../../ui/icons'
 import { Crest } from '../../ui/crest'
+import { nationNameIn } from '../../game/nations'
 import { Glyph } from '../../ui/glyphs'
 import { createWalkout, previewIntl, type Walkout } from './walkout'
 
@@ -91,21 +91,26 @@ const startLineups = { home: [...ctx.home.lineup], away: [...ctx.away.lineup] }
 // over), with the tackle count read after every tick so the stats can show
 // tackles as the story reaches each line (owner, 5 Dec: "rather than cards in
 // stats - make it tackles?"). Reading a count changes nothing in the match.
-const TKL: { ev: number; h: number; a: number }[] = [{ ev: 0, h: 0, a: 0 }]
+const TKL: { ev: number; h: number; a: number; ph: number; pa: number }[] = [{ ev: 0, h: 0, a: 0, ph: 0, pa: 0 }]
 const tklOf = (sd: { tackles?: Map<number, number> }) => [...(sd.tackles?.values() ?? [])].reduce((x, y) => x + y, 0)
 const segment = () => {
   ;(ctx as { awaiting: unknown }).awaiting = null
   for (;;) {
     if (ctx.decision) resolveDecision(g, ctx, 'posts')
     const r = stepTick(g, ctx)
-    TKL.push({ ev: ctx.events.length, h: tklOf(ctx.home), a: tklOf(ctx.away) })
+    // and the possession each side has piled up so far (the engine's own running sums,
+    // which matchStats turns into the full-time figure), so the bar fills as the match does
+    TKL.push({ ev: ctx.events.length, h: tklOf(ctx.home), a: tklOf(ctx.away), ph: ctx.home.poss, pa: ctx.away.poss })
     if (ctx.decision) resolveDecision(g, ctx, 'posts')
     if (r !== 'play') { (ctx as { awaiting: unknown }).awaiting = null; break }
   }
 }
 for (let half = 0; half < 2; half++) { segment(); if (ctx.seg === 2) segment() }
 /** tackles each side had made by the time the story reaches event i */
-const tacklesTo = (i: number) => { let t = TKL[0]; for (const x of TKL) { if (x.ev <= i + 1) t = x; else break } return [t.h, t.a] as const }
+const tickTo = (i: number) => { let t = TKL[0]; for (const x of TKL) { if (x.ev <= i + 1) t = x; else break } return t }
+const tacklesTo = (i: number) => { const t = tickTo(i); return [t.h, t.a] as const }
+/** each side's share of the ball by the time the story reaches event i (50/50 before a tick is played) */
+const possessionTo = (i: number) => { const t = tickTo(i), tot = t.ph + t.pa; return tot ? [Math.round(t.ph / tot * 100), 100 - Math.round(t.ph / tot * 100)] as const : [50, 50] as const }
 const events: MatchEvent[] = ctx.events
 const homeClub = g.clubs[fx.homeId], awayClub = g.clubs[fx.awayId]
 // THE DAY: the engine's own weather for this fixture and where it falls in the
@@ -129,7 +134,10 @@ const PITCHES: Record<string, PitchState> = {
 }
 const PITCH_PREVIEW = PITCHES[q.get('pitch') ?? '']
 // ?intl=NZL-ENG previews a Test: a national stadium's pitch, not the club's
-const INTL_PREVIEW = /^[A-Z]{3}-[A-Z]{3}$/i.test(q.get('intl') ?? '')
+const INTL_CODES = /^([A-Z]{3})-([A-Z]{3})$/.exec((q.get('intl') ?? '').toUpperCase())
+const INTL_PREVIEW = !!INTL_CODES
+// and the day is the two nations', not the club's: no club crests, no club partners on
+// the boards and not the club's ground name on the status line (review M-15)
 const pitchDay = pitchState(g, { ...fx, week: Number(q.get('week')) || fx.week }, (q.get('weather') as typeof live.weather) || startWeather,
   { international: INTL_PREVIEW })
 // on the timeline the mud is its own layer that follows the rain, so the pitch starts clean of it
@@ -138,9 +146,12 @@ const kits = matchKits(homeClub.colors, awayClub.colors)
 // THE BOARDS: the manager's own deals when the home side is his club (newGame seeds them;
 // an older state without them gets the game's own inheritance), or an AI club's partners
 if (!g.deals) seedDeals(g)
-const SPONSORS = q.get('boards') === 'ai'
-  ? sponsorsFor(g, Object.keys(g.clubs).find(id => id !== g.userClubId && id !== fx.awayId) ?? fx.awayId)
-  : sponsorsFor(g, fx.homeId)
+const SPONSORS = INTL_CODES
+  // a Test: the national stadium's own partners (the same names for that host every season)
+  ? sponsorsFor(g, `nation:${INTL_CODES[1]}`)
+  : q.get('boards') === 'ai'
+    ? sponsorsFor(g, Object.keys(g.clubs).find(id => id !== g.userClubId && id !== fx.awayId) ?? fx.awayId)
+    : sponsorsFor(g, fx.homeId)
 
 const shirtOf = (pid?: number) => {
   if (pid == null) return undefined
@@ -219,7 +230,7 @@ hName.textContent = homeClub.short ?? homeClub.name; aName.textContent = awayClu
   $('.status .subs').textContent = '⇄ 8/8 subs'
   // owner, 5 Dec: "too much text down the bottom right for the plan": the ground's
   // name instead; the plan is one tap away in Tactics
-  $('.status .kick').textContent = (fx.venue?.name ?? homeClub.stadium ?? '')
+  $('.status .kick').textContent = INTL_CODES ? `${nationNameIn('en', INTL_CODES[1])} · Test` : (fx.venue?.name ?? homeClub.stadium ?? '')
   $('.puck .badge').textContent = '8'
   $('.st-head .h').textContent = homeClub.short ?? homeClub.name
   $('.st-head .a').textContent = awayClub.short ?? awayClub.name
@@ -228,22 +239,22 @@ const [hDot, aDot] = [$('.sb-team.home .sb-dot'), $('.sb-team.away .sb-dot')]
 hDot.style.background = kits.home.fill; hDot.style.borderColor = kits.home.ring
 aDot.style.background = kits.away.fill; aDot.style.borderColor = kits.away.ring
 // THE CRESTS ON THE PAGE (owner, 5 Dec): the game's own club badges, in the scoreboard
-const crestOf = (club: typeof homeClub | undefined, size: number) => club ? ico(Crest as never, { club, size, mr: 0 }) : ''
+const crestOf = (club: typeof homeClub | undefined, size: number) => club && !INTL_CODES ? ico(Crest as never, { club, size, mr: 0 }) : ''
 for (const [dot, club] of [[hDot, homeClub], [aDot, awayClub]] as const) {
   const svg = crestOf(club, 30)
   if (svg) { const w = document.createElement('i'); w.className = 'sb-crest'; w.innerHTML = svg; dot.replaceWith(w) }
 }
 
-// the engine's own possession figure for the match (1.9.20 matchStats)
-{
-  const st = matchStats(ctx) as unknown as { possession: [number, number] }
-  const [hp, ap] = st.possession.map(v => Math.round((v <= 1 ? v * 100 : v)))
+// the possession bar, in the two sides' own colours; story() fills it as the match is told,
+// from the engine's own running sums, so it reads 50/50 at kick-off and the full-time
+// figure (1.9.20 matchStats) at the end, not the final figure from the start (review M-15)
+const showPossession = (upTo: number) => {
+  const [hp, ap] = possessionTo(upTo)
   $('.sb-poss .h').textContent = `${hp}%`; $('.sb-poss .a').textContent = `${ap}%`
   $('.sb-poss b').style.width = `${hp}%`
-  // the possession bar in the two sides' own colours
-  $('.sb-poss b').style.background = statColours(kits).home
-  $('.sb-poss i').style.background = statColours(kits).away
 }
+$('.sb-poss b').style.background = statColours(kits).home
+$('.sb-poss i').style.background = statColours(kits).away
 // THE GROUND FROM THE GAME (fromgame.ts), the same function the Infrastructure screen uses;
 // ?cap= tries another size, ?fac=0..5 sets every facility, ?build=gym puts the builders on one
 const GROUND = groundFor(g, fx.homeId, {
@@ -495,6 +506,7 @@ function story(upTo: number) {
   }).join('')
   const lines = seen.map((e, k) => ({ e, k })).filter(x => x.e.text).slice(-6)
   feedTo($('.st-feed'), lines.map(x => lineRow(x.e, x.k, 'line')))
+  showPossession(upTo)
   shownTo = -1; showLines(upTo)
 }
 /** SMOOTH RUNNING (owner, 5 Dec: "check how the discs move"). The recorded
