@@ -48,6 +48,20 @@ const tune = (() => { try { return new URLSearchParams(location.search) } catch 
 const num = (k: string, d: number) => { const v = Number(tune.get(k)); return import.meta.env.DEV && tune.has(k) && Number.isFinite(v) ? v : d }
 const YAW = num('gyaw', -0.45), ELEV = num('gelev', 0.78), FOV = num('gfov', 30)
 const ease = (t: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3)
+// how tall a built plot counts as for a tap (the frame keeps 6 m for them; roofs and
+// floodlit frames of the bigger buildings reach a little higher)
+const PICK_H = 9
+
+/** the convex hull of a handful of screen points (monotone chain), anticlockwise */
+function convexHull(pts: [number, number][]): [number, number][] {
+  const s = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1])
+  if (s.length < 3) return s
+  const cross = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+  const lo: [number, number][] = [], hi: [number, number][] = []
+  for (const p of s) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p) }
+  for (let i = s.length - 1; i >= 0; i--) { const p = s[i]; while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p) }
+  return lo.slice(0, -1).concat(hi.slice(0, -1))
+}
 
 export function createEstateView(opts: { lite?: boolean; motion?: boolean } = {}): EstateView {
   const renderer = new THREE.WebGLRenderer({ antialias: !opts.lite, alpha: true, powerPreference: opts.lite ? 'low-power' : 'high-performance' })
@@ -201,21 +215,31 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean } = {}
     },
     pick: (x, y) => {
       if (!g) return null
-      // project each plot's corners and take the smallest plot the point falls in
+      // project each plot as a box, not just its footprint, and take the smallest one the
+      // point falls in: a tap on a building's roof or upper floors sits above its footprint
+      // on screen and used to miss (review M-11). Buildings on the campus stand up to about
+      // the height the frame keeps for them; the pitch and the plots inside the stands are flat
       let best: { id: SiteId; area: number } | null = null
       const v = new THREE.Vector3()
       for (const p of g.plots) {
-        const quad = [[p.x - p.w / 2, p.z - p.d / 2], [p.x + p.w / 2, p.z - p.d / 2], [p.x + p.w / 2, p.z + p.d / 2], [p.x - p.w / 2, p.z + p.d / 2]].map(([px, pz]) => {
-          v.set(px, 0, pz).applyMatrix4(world.matrixWorld).project(camera)
-          return [(v.x + 1) / 2 * size.w, (1 - v.y) / 2 * size.h]
-        })
+        const h = p.built && p.id !== 'pitch' && p.id !== 'hospitality' && p.id !== 'stadium' ? PICK_H : 0
+        const pts: [number, number][] = []
+        for (const py of h ? [0, h] : [0]) {
+          for (const [px, pz] of [[p.x - p.w / 2, p.z - p.d / 2], [p.x + p.w / 2, p.z - p.d / 2], [p.x + p.w / 2, p.z + p.d / 2], [p.x - p.w / 2, p.z + p.d / 2]]) {
+            v.set(px, py, pz).applyMatrix4(world.matrixWorld).project(camera)
+            pts.push([(v.x + 1) / 2 * size.w, (1 - v.y) / 2 * size.h])
+          }
+        }
+        const hull = convexHull(pts)
         let inside = false
-        for (let i = 0, j = 3; i < 4; j = i++) {
-          const [xi, yi] = quad[i], [xj, yj] = quad[j]
+        for (let i = 0, j = hull.length - 1; i < hull.length; j = i++) {
+          const [xi, yi] = hull[i], [xj, yj] = hull[j]
           if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside
         }
         if (!inside) continue
-        const area = Math.abs((quad[0][0] - quad[2][0]) * (quad[1][1] - quad[3][1]) - (quad[1][0] - quad[3][0]) * (quad[0][1] - quad[2][1])) / 2
+        let area = 0
+        for (let i = 0, j = hull.length - 1; i < hull.length; j = i++) area += (hull[j][0] + hull[i][0]) * (hull[j][1] - hull[i][1])
+        area = Math.abs(area) / 2
         if (!best || area < best.area) best = { id: p.id, area }
       }
       return best?.id ?? null
