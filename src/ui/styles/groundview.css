@@ -22,3 +22,31 @@
 html[data-motion='on'] .gv-new { animation: gv-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes gv-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { html[data-motion='on'] .gv-new { animation: none; } }
+
+/* THE ESTATE IN YOUR CLUB'S STYLE (game/estatestyle.ts): the button on the picture
+   opens a small glass sheet under it; each style shows in the picture as it is chosen */
+.gv-style {
+  position: absolute; top: 10px; right: 10px; z-index: 2; min-height: 36px;
+  padding: 6px 10px; font-size: 0.75rem; font-weight: 700; color: var(--text-primary);
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1);
+}
+.gv-sheet {
+  margin: -4px 12px 10px; padding: 10px 12px 12px;
+  background: var(--glass); color: var(--text-primary);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-line); border-radius: var(--radius);
+}
+html[data-motion='on'] .gv-sheet { animation: gv-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { html[data-motion='on'] .gv-sheet { animation: none; } }
+.gv-sheet-head { font-family: var(--display); font-weight: 700; font-size: 0.9375rem; }
+.gv-sheet-sub { font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px; line-height: 1.35; }
+.gv-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+.gv-chip {
+  min-height: 44px; padding: 6px 4px; font-size: 0.75rem; font-weight: 700; color: var(--text-primary);
+  background: var(--glass-2); border: 1px solid var(--glass-line); border-radius: var(--radius-sm);
+}
+.gv-chip.on { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.gv-sheet-line { font-size: 0.75rem; color: var(--text-secondary); margin-top: 8px; min-height: 2.7em; line-height: 1.35; }
+.gv-sheet-acts { display: flex; gap: 8px; margin-top: 8px; }
+.gv-sheet-acts .btn { flex: 1; min-height: 44px; }

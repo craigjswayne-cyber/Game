@@ -39,7 +39,7 @@ import type { Fixture, GameState, MatchEvent, Weather, FacilityId } from '../../
 import { eventText } from '../../game/model/text'
 import { floodsOf } from '../../game/match/elements'
 import { worldDay, pitchState } from '../season'
-import { tierOf, TIER_WORD, type PitchState } from '../ground'
+import { tierOf, TIER_WORD, type PitchState, type GroundSpec } from '../ground'
 import { sponsorsFor } from '../sponsors'
 import { groundFor } from '../fromgame'
 import { FAC_IDS } from '../facilities'
@@ -440,6 +440,8 @@ if (q.get('fill')) GROUND.fill = Math.max(0, Math.min(1, Number(q.get('fill'))))
 GROUND.sponsors = SPONSORS
 if (q.get('fac') && GROUND.facilities) for (const id of FAC_IDS) GROUND.facilities[id] = Math.max(0, Math.min(5, Number(q.get('fac')) || 0))
 if (q.get('build')) GROUND.building = q.get('build') as FacilityId
+// ?style=brick|timber|concrete: the ground in the club's style (style.ts)
+if (q.get('style') && !INTL_PREVIEW && GROUND.facilities) GROUND.style = q.get('style') as GroundSpec['style']
 const view = createWorldView(GROUND, kits, { lite: LITE, motion: MOTION })
 undo.push(() => view.dispose())
 view.setLook(LOOK)

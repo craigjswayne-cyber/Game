@@ -5,4 +5,5 @@
  */
 const scene = new URLSearchParams(location.search).get('scene')
 if (scene === 'office' || scene === 'title' || scene === 'wall') void import('./officetest')
+else if (scene === 'estate') void import('./estatetest')
 else void import('./main')

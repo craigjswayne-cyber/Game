@@ -542,7 +542,15 @@ export interface Club {
   playbook?: Playbook
   /** bricks and mortar: levels 0-5 per facility, set from the club's standing */
   facilities?: Partial<Record<FacilityId, number>>
+  /** HOW THE GROUND IS BUILT (2.0, The Estate in your club's style, estatestyle.ts):
+   *  brick, timber or concrete for the clubhouse, the estate's buildings, the gate
+   *  and the stands. Looks only: nothing the engine, the books or the board reads.
+   *  Absent: the ground as built (standard), which every save before it reads as. */
+  estateStyle?: EstateStyle
 }
+
+/** the architecture a club's ground is built in (estatestyle.ts) */
+export type EstateStyle = 'standard' | 'brick' | 'timber' | 'concrete'
 
 export interface Tactic {
   style: number      // 0 forwards-oriented .. 100 expansive

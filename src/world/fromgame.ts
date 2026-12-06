@@ -15,6 +15,7 @@
  *                    kit.ts (a green first colour plays in the second; the
  *                    pitch is always green): discKit below
  *   sponsors         sponsors.ts sponsorsFor
+ *   style            Club.estateStyle (game/estatestyle.ts): how the ground is built
  *   pitch            season.ts pitchState, from the pitch facility
  *   a Test or a final at a neutral venue: level 6, the venue's seats, no campus
  *   a Test's crowd   the two nations' colours (data/natcolours.ts), never a club's:
@@ -37,6 +38,7 @@ import { seasonLabel } from '../game/model/calendar'
 import { t, ord, compLabel } from '../game/i18n'
 import { dreamState } from '../game/dream'
 import { rivalsOf } from '../game/rivalries'
+import { estateStyleOf } from '../game/estatestyle'
 
 export interface GroundOpts {
   /** the fixture being played here (its week, its venue, its attendance) */
@@ -110,6 +112,8 @@ export function groundFor(state: GameState, clubId: string, opts: GroundOpts = {
     // the clubhouse sign and the letters in the seats: the club's own, none at a neutral venue
     name: neutral ? undefined : club.short,
     code: neutral ? undefined : clubCode(club.short),
+    // how the club built it (game/estatestyle.ts): a neutral venue is as built
+    style: neutral ? undefined : estateStyleOf(state, clubId),
   }
 }
 
