@@ -206,13 +206,20 @@ console.log('\n--- 5. in daylight the masthead and Continue follow the mode, and
 {
   const day = blockOf('.app.day,\n.app:not(.night)')
   const night = blockOf(':root,\n.app.night')
-  ok(day['--mast-bg'] === 'var(--surface-1)' && day['--continue-bg'] === 'var(--primary-tint)',
-    'the day block paints the masthead as a surface and Continue as the primary tint')
-  ok(night['--mast-bg'] === 'var(--hero-gradient)' && night['--continue-bg'] === 'var(--primary)',
-    'and night keeps the hero band and the bright primary')
-  const resolve = (tok: Record<string, string>, v: string | undefined): string | undefined => {
+  // 2.0 stage 4: the masthead is glass like every panel. Glass is its mode's
+  // tone at 85% (tokens.css), the surface by day and the canvas at night, and
+  // is measured here as that tone, the way the browser probes read any ground
+  // over half opaque. Continue keeps the primary's tint by day and the bright
+  // primary at night.
+  ok(day['--mast-bg'] === 'var(--glass)' && day['--glass-tone'] === 'var(--surface-1)' && day['--continue-bg'] === 'var(--primary-tint)',
+    'the day block paints the masthead as day glass (the surface) and Continue as the primary tint')
+  ok(night['--mast-bg'] === 'var(--glass)' && night['--glass-tone'] === 'var(--canvas)' && night['--continue-bg'] === 'var(--primary)',
+    'and night paints it as night glass (the canvas) with the bright primary')
+  const resolve = (tok: Record<string, string>, v: string | undefined, depth = 0): string | undefined => {
     const m = /^var\((--[a-z0-9-]+)\)$/.exec(v ?? '')
-    return m ? (tok[m[1]] ?? day[m[1]]) : v
+    if (!m || depth > 4) return v
+    const name = m[1] === '--glass' ? '--glass-tone' : m[1]
+    return resolve(tok, tok[name] ?? day[name], depth + 1)
   }
   const DAYS: [string, string][] = [['default (day)', '.app.day,\n.app:not(.night)'],
     ...PALETTES.filter(([n]) => n.endsWith('(day)'))]
