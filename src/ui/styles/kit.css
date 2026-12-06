@@ -264,3 +264,31 @@ button.k-mark:focus-visible { outline: 2px solid var(--focus-ring); outline-offs
 .k-track { overflow: visible; }
 .k-track > i { overflow: hidden; }
 .k-tick { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text-primary); }
+.k-scene-foot { display: flex; flex-direction: column; gap: 8px; }
+
+/* ---- notes: the closed section at the end of a screen ---- */
+.k-notes > summary { list-style: none; cursor: pointer; min-height: 44px; margin: -14px 0; align-items: center; }
+.k-notes > summary::-webkit-details-marker { display: none; }
+.k-notes > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
+.k-notes-v { font-size: 1rem; color: var(--text-secondary); }
+.k-notes[open] .k-notes-v { transform: rotate(90deg); }
+.k-notes-b { padding-top: 18px; font-size: 0.875rem; line-height: 1.45; color: var(--text-primary); }
+.k-notes-b p + p { margin-top: 8px; }
+
+/* ---- the band: a moment, as the match shows one ---- */
+.k-band {
+  display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin: 9px 12px;
+  background: var(--glass); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-line); border-radius: var(--radius);
+}
+.k-band-t { display: flex; flex-direction: column; min-width: 0; }
+.k-band-t b {
+  font-family: var(--display); font-weight: 700; font-size: 1.75rem; line-height: 1;
+  text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-primary); overflow-wrap: anywhere;
+}
+.k-band.gold .k-band-t b { color: var(--gold); }
+.k-band.danger .k-band-t b { color: var(--text-negative); }
+.k-band-t span { margin-top: 3px; font-size: 0.875rem; color: var(--text-secondary); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='on'] .k-band { animation: k-pop-in .3s cubic-bezier(.2, 0, 0, 1) backwards; }
+}

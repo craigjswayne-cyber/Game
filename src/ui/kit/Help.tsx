@@ -106,6 +106,7 @@ export function Help({ id, mode = 'popover', className }: HelpProps) {
         <HelpButton open={open} onToggle={() => { if (open) close(true); else setOpen(true) }} />
       </span>
       {open && host && createPortal(
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- a tap inside the panel must not reach a tappable row the mark sits in; the panel's own controls are buttons
         <div ref={pop} id={uid} className={`k-pop${mode === 'sheet' ? ' sheet' : ''}`} role="dialog" aria-labelledby={`${uid}-t`}
           tabIndex={-1} data-help-panel={id} style={mode === 'sheet' ? undefined : at}
           onClick={e => e.stopPropagation()}
