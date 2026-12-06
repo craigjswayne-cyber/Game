@@ -5,6 +5,7 @@ import { teamShort } from '../../../game/matchEngine'
 import { t } from '../../../game/i18n'
 import { CrestT } from '../../components'
 import { Glyph } from '../../glyphs'
+import { surname } from '../../../game/surname'
 
 /**
  * THE BROADCAST CARD (owner, 25 Sep 2026, idea 5): half-time, the hour and
@@ -31,7 +32,7 @@ export function ScoreCard({ label, story = false }: { label: string; story?: boo
       if (e.teamId !== teamId) continue
       const full = e.playerId != null ? game.players[e.playerId]?.name : e.playerName
       if (!full) continue
-      const who = full.split(' ').slice(-1)[0]
+      const who = surname(full)
       if (e.type === 'TRY') tries.set(who, [...(tries.get(who) ?? []), Math.min(80, e.min)])
       else if (e.type === 'CON' || e.type === 'PEN' || e.type === 'DG') {
         // counted, in the scoreline's own shorthand (2c, 1p, 1dg), not a row of emoji

@@ -151,7 +151,7 @@ try {
     if (await answer()) continue
     const n = await page.evaluate(() => Object.values(globalThis.__tf.lines).filter(l => l.after).length)
     if (n >= 2) break
-    if (await page.locator('text=Start Second Half').count()) break
+    if (await page.locator('text=Start second half').count()) break
     await page.waitForTimeout(250)
   }
   const W = await page.evaluate(() => globalThis.__tf)
@@ -170,7 +170,7 @@ try {
 
   // ---- skipping flashes nothing ----
   for (let i = 0; i < 60; i++) {
-    if (await page.locator('text=Start Second Half').count()) break
+    if (await page.locator('text=Start second half').count()) break
     await answer()
     // skip only between flashes, so one already running does not count
     if (!(await page.locator('.comm-line.try-flash').count())) {
@@ -179,7 +179,7 @@ try {
     }
     await page.waitForTimeout(400)
   }
-  await page.waitForSelector('text=Start Second Half', { timeout: 25000 })
+  await page.waitForSelector('text=Start second half', { timeout: 25000 })
   // The rule in Live.tsx: a try flashes only when the ticker has just stepped
   // onto it, never when the feed jumped over it. A skip stops for a sheet or
   // a penalty call and play runs on at Fast until the button is live again,
@@ -189,7 +189,7 @@ try {
   const jumped = await page.evaluate(() => Object.values(globalThis.__tf.lines).filter(l => l.jump > 3).map(l => `line ${l.k} after a jump of ${l.jump}`))
   const scored = await page.evaluate(() => document.querySelector('.scoreboard')?.textContent)
   ok(jumped.length === 0, `skipping to half time flashed nothing it jumped over (${jumped.join(', ') || 'none'}; score ${scored?.replace(/\s+/g, ' ')})`)
-  await tapPast(page, 'text="Start Second Half"')
+  await tapPast(page, 'text="Start second half"')
   await page.waitForSelector('.comm-line', { timeout: 5000 })
   await page.waitForTimeout(100)
   ok((await page.locator('.comm-line.try-flash').count()) === 0, 'coming back from half time does not replay old flashes')
@@ -226,8 +226,8 @@ try {
   let still = null, staged = false
   for (let i = 0; i < 600 && !still; i++) {
     if (await answer()) continue
-    if (await page.locator('text=Play the Final Quarter').count()) await tapPast(page, 'text="Play the Final Quarter"')
-    if (await page.locator('text=Continue to Results').count()) break
+    if (await page.locator('text=Play the final quarter').count()) await tapPast(page, 'text="Play the final quarter"')
+    if (await page.locator('text=Continue to results').count()) break
     still = await measure(false)
     if (!still) await page.waitForTimeout(100)
   }

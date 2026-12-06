@@ -22,6 +22,7 @@ import { Glyph, FanFace } from '../glyphs'
 import { buildEra } from '../../game/erastory'
 import { EraCard } from '../EraCard'
 import { rowNav, rowNavTr } from '../rowNav'
+import { surname } from '../../game/surname'
 
 export default function ClubScreen({ clubId }: { clubId: string }) {
   const game = useStore(s => s.game)!
@@ -459,7 +460,6 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
         // partnerships can still have two men who have stopped speaking
         const rifts = clubId === game.userClubId ? activeFeuds(game) : []
         if (!feuds.length && !duos.length && !rifts.length) return null
-        const surname = (n: string) => n.split(' ').slice(-1)[0]
         return (
           <>
             {/* Dressing-room rifts, and something you can do about them (10H).

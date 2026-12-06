@@ -32,6 +32,7 @@ import { SPEECHES, type SpeechId, ViewPicker } from './prematch'
 import { WEATHER_ICON, weatherWord } from './weather'
 import { Veil } from '../../Veil'
 import { acc, accLine } from '../../accent'
+import { surname } from '../../../game/surname'
 
 /**
  * ---- THE BRIEFING IS A PAGE, NOT A DOSSIER (1.9.16) ----
@@ -993,7 +994,6 @@ export function Preview({ fxId }: { fxId: number }) {
             return { key: label[i], a, b, g, tier: chemTier(g) }
           }).filter(Boolean) as { key: string; a: Player; b: Player; g: number; tier: string }[]
           if (!rows.length) return null
-          const surname = (n: string) => n.split(' ').slice(-1)[0]
           return (
             <>
               <details className="card brief-fold">

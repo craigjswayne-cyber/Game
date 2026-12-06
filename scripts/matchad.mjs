@@ -183,30 +183,30 @@ try {
   }
 
   // ---- half time ----
-  await skip('Start Second Half')
-  await page.waitForSelector('text=Start Second Half', { timeout: 25000 })
+  await skip('Start second half')
+  await page.waitForSelector('text=Start second half', { timeout: 25000 })
   await page.waitForTimeout(400)
   ok(!(await slotUp()), 'no banner at half time')
 
   // an injury in the last minutes before the break is answered first
   await answer()
-  await tapPast(page, 'text="Start Second Half"')
+  await tapPast(page, 'text="Start second half"')
   await page.waitForTimeout(500)
 
   // ---- the hour break ----
-  await skip('Play the Final Quarter')
-  await page.waitForSelector('text=Play the Final Quarter', { timeout: 25000 })
+  await skip('Play the final quarter')
+  await page.waitForSelector('text=Play the final quarter', { timeout: 25000 })
   await page.waitForTimeout(400)
   ok(!(await slotUp()), 'no banner at the hour break')
 
   // an injury in the last minutes before the break is answered first
   await answer()
-  await tapPast(page, 'text="Play the Final Quarter"')
+  await tapPast(page, 'text="Play the final quarter"')
   await page.waitForTimeout(500)
 
   // ---- full time ----
-  await skip('Continue to Results')
-  await page.waitForSelector('text=Continue to Results', { timeout: 25000 })
+  await skip('Continue to results')
+  await page.waitForSelector('text=Continue to results', { timeout: 25000 })
   await page.waitForTimeout(400)
   ok(!(await slotUp()), 'and none at full time')
 

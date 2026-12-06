@@ -39,6 +39,7 @@ import { OFFICE_OUTLET, askedRecently, isBoardroom, rememberAsk } from './office
 import { activeFeuds } from './gossip'
 import { remember, type MemoryKind } from './memory'
 import { fileHeldNews, type HeldStory } from './heldnews'
+import { surname } from './surname'
 
 /** [a, b, strength, flags] with a < b. flags: 1 = rift announced, 2 = bond noted. */
 export type Pair = [number, number, number, number]
@@ -106,7 +107,7 @@ function note(state: GameState, ev: BondNote): void {
 const h = (seed: number, a: number, b: number, salt: number) =>
   mulberry32((seed ^ Math.imul(a + 1, 2654435761) ^ Math.imul(b + 7, 40503) ^ Math.imul(salt, 97)) >>> 0)()
 
-const last = (n: string) => n.split(' ').slice(-1)[0]
+const last = surname
 const r1 = (x: number) => Math.round(x * 10) / 10
 
 function find(bs: BondState, a: number, b: number): Pair | undefined {

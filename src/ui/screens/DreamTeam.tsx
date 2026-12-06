@@ -4,8 +4,10 @@ import { teamShort } from '../../game/matchEngine'
 import { ClubLink, Jersey, SectionTitle } from '../components'
 import { t, compLabel } from '../../game/i18n'
 import { leadRow, onesToWatch } from '../../game/scout'
-import { lastLeagueWeek, roundXV } from '../../game/dreamxv'
+import { lastLeagueWeek, leagueRoundOf, roundXV } from '../../game/dreamxv'
+import { stageName } from './Home'
 import { rowNav, rowNavTr } from '../rowNav'
+import { surname } from '../../game/surname'
 
 /** Magazine-style Dream Team of the round + season leaderboards -
  *  straight off the rugby magazine's socials. */
@@ -20,6 +22,8 @@ export default function DreamTeam() {
   // which the day room's card reads too, so the two cannot disagree)
   const lastWeek = useMemo(() => lastLeagueWeek(game, leagueId), [game, leagueId])
   const xv = useMemo(() => roundXV(game, leagueId, lastWeek), [game, leagueId, lastWeek])
+  // the league's round, not the calendar week it fell in (dreamxv.leagueRoundOf)
+  const round = lastWeek ? leagueRoundOf(game, leagueId, lastWeek) : null
 
   // THE SEASON'S BOARDS MOVED (1.9.13, owner: "top tacklers appear but goal
   // kickers are in a different place ... should be in its own section"): the
@@ -36,7 +40,7 @@ export default function DreamTeam() {
     return (
       <div key={i} className="dt-tile" {...(p ? rowNav(() => go('player', p.id)) : {})}>
         {club ? <Jersey club={club} size={46} /> : <div style={{ width: 46, height: 33, opacity: .2 }}>-</div>}
-        <span className="dt-name">{slot.shirt}. {p ? p.name.split(' ').slice(-1)[0].toUpperCase() : '-'}</span>
+        <span className="dt-name">{slot.shirt}. {p ? surname(p.name).toUpperCase() : '-'}</span>
         <span className="dt-score">{p?.lastR?.toFixed(1) ?? ''}</span>
       </div>
     )
@@ -53,7 +57,7 @@ export default function DreamTeam() {
         <div className="dt-head">
           <span className="dt-league">{compLabel(comp?.name)?.toLocaleUpperCase()}</span>
           <span className="dt-title">{t('world.dtTitle')}</span>
-          <span className="dt-sub">{lastWeek ? t('world.dtGameweek', { n: lastWeek }) : t('world.dtNoRugby')}</span>
+          <span className="dt-sub">{!round ? t('world.dtNoRugby') : 'stage' in round ? stageName(round.stage).toLocaleUpperCase() : t('world.dtGameweek', { n: round.n })}</span>
         </div>
         {lastWeek > 0 && (
           <div className="dt-pitch">

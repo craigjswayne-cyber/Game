@@ -155,7 +155,7 @@ try {
   // a half-time with the panel still revealing its last lines: let the
   // cursor reach the break so the screen is still
   for (let w = 0; w < 60; w++) {
-    if (await page.locator('text=Start Second Half').count()) break
+    if (await page.locator('text=Start second half').count()) break
     await settle(); await clearInjury(); await page.waitForTimeout(500)
   }
   ok(ht, 'the match reached half time')

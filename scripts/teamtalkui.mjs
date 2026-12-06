@@ -149,7 +149,7 @@ try {
     }
     await page.waitForTimeout(250)
   }
-  await page.waitForSelector('text=Start Second Half', { timeout: 15000 })
+  await page.waitForSelector('text=Start second half', { timeout: 15000 })
   const htBtns = page.locator('.panel-area .card >> .fact-label:has-text("Team Talk") + div button')
   const labels = await htBtns.allInnerTexts()
   console.log(`  half-time tones: ${labels.join(' | ')}`)

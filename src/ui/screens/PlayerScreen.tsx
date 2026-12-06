@@ -44,6 +44,7 @@ const TL_KEYS: [number, string][] = [
 ]
 import ScoutReportCard from '../ScoutReport'
 import { acc } from '../accent'
+import { surname } from '../../game/surname'
 
 /** Set by the scout report's Make an offer (Scouting.tsx): the page opens
  *  scrolled to the deal, once. */
@@ -535,7 +536,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         </div>
       )}
       {ptab === 'attrs' && <>
-      <SectionTitle sub={compare && rival ? t('player.attrsSubCompare', { name: rival.name.split(' ').slice(-1)[0] }) : t('player.attrsSub')}>{t('player.attributes')}</SectionTitle>
+      <SectionTitle sub={compare && rival ? t('player.attrsSubCompare', { name: surname(rival.name) }) : t('player.attrsSub')}>{t('player.attributes')}</SectionTitle>
       <AttrGrid game={game} p={p} rival={compare ? rival : null} />
       {/* HIS RATING IN OTHER SHIRTS (player report, 1.9.8: "pouvoir
           visualiser dans l'onglet caractéristiques d'un joueur ses niveaux
@@ -989,7 +990,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         <>
           {negotiating && (
             <div className="card">
-              <h3>{t('player.contractTalks', { name: p.name.split(' ').slice(-1)[0] })}</h3>
+              <h3>{t('player.contractTalks', { name: surname(p.name) })}</h3>
               {/* THE TALKS ANSWER THEMSELVES, IN THE CARD.
                   The outcome used to go only to the message card at the top of
                   this page, so meeting a player's asking wage looked like nothing
@@ -1286,7 +1287,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             }
             return (
               <div className="card fa-talks" data-fa-talks>
-                <h3>{t('player.contractTalks', { name: p.name.split(' ').slice(-1)[0] })}</h3>
+                <h3>{t('player.contractTalks', { name: surname(p.name) })}</h3>
                 {talkOutcome ? (
                   <>
                     <div className="sheet-casualty" data-fa-outcome style={{ borderLeftColor: 'var(--text-negative)' }}>

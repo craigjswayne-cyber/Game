@@ -34,6 +34,7 @@ import { MatchVerdict } from './Verdict'
 import { FEED_ROWS, useFeedGlide } from './feedGlide'
 import { WEATHER_ICON, weatherWord } from './weather'
 import { Veil } from '../../Veil'
+import { surname } from '../../../game/surname'
 
 // ------------------------------------------------------------------
 // Live match
@@ -492,7 +493,7 @@ export function Live() {
             const out: { id: number; who: string; red: boolean; left: number }[] = []
             for (const e of shown) {
               if (e.teamId !== teamId || e.playerId == null || (e.type !== 'YC' && e.type !== 'RC')) continue
-              const who = (game.players[e.playerId]?.name ?? e.playerName ?? '').split(' ').slice(-1)[0]
+              const who = surname(game.players[e.playerId]?.name ?? e.playerName ?? '')
               const i = out.findIndex(c => c.id === e.playerId)
               if (i >= 0) out.splice(i, 1)
               if (e.type === 'RC') out.push({ id: e.playerId, who, red: true, left: 0 })

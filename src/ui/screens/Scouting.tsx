@@ -35,6 +35,7 @@ import AttrGrid, { bestInShirt } from '../AttrGrid'
 import { offerFocus, tabFocus } from './PlayerScreen'
 import { rowNav } from '../rowNav'
 import { Veil } from '../Veil'
+import { surname } from '../../game/surname'
 
 /** The verdict's colour, the same ladder the old table used. */
 const gradeColour = (g: number) =>
@@ -225,7 +226,7 @@ export function ScoutSheet({ playerId, onClose }: { playerId: number; onClose: (
             <span className="fact-label">{t('player.attributes')}</span>
             {best && (
               <button className={`btn tiny ${compare ? 'gold' : 'ghost'}`} onClick={() => setCompare(!compare)} aria-pressed={compare}>
-                {t(compare ? 'scouting.comparing' : 'scouting.compare', { name: best.name.split(' ').slice(-1)[0] })}
+                {t(compare ? 'scouting.comparing' : 'scouting.compare', { name: surname(best.name) })}
               </button>
             )}
           </div>

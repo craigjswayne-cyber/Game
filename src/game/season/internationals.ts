@@ -12,6 +12,7 @@ import { tIn } from '../i18n'
 import { natStrength } from '../natrank'
 import { openNatWindow, reviewNatWindow } from '../natwin'
 import { natFormReport } from '../natform'
+import { surname } from '../surname'
 
 // ------------------------------------------------------------------
 // Internationals
@@ -365,11 +366,11 @@ function callUps(state: GameState, w: Window, _rng: Rng): void {
       const names = lionsCalls.map(p => `${p.name}${(p.lions ?? 0) > 1 ? ` (tour number ${p.lions})` : ''}`).join(', ')
       state.news.push({
         id: state.nextId++, week: state.week, season: state.season, type: 'intl', read: false,
-        subject: `THE TOUR: ${lionsCalls.length === 1 ? lionsCalls[0].name.split(' ').slice(-1)[0] : `${lionsCalls.length} of yours`} make the tour`,
+        subject: `THE TOUR: ${lionsCalls.length === 1 ? surname(lionsCalls[0].name) : `${lionsCalls.length} of yours`} make the tour`,
         k: (state.season * 5 + state.week * 3) % 2 === 0 ? 'news.lionsCallA' : 'news.lionsCallB',
         v: {
           n: lionsCalls.length, names, tour,
-          who: lionsCalls.length === 1 ? lionsCalls[0].name.split(' ').slice(-1)[0] : String(lionsCalls.length),
+          who: lionsCalls.length === 1 ? surname(lionsCalls[0].name) : String(lionsCalls.length),
           subj_k: lionsCalls.length === 1 ? 'news.lionsSubjOne' : 'news.lionsSubjMany',
           is_k: lionsCalls.length === 1 ? 'news.isOne' : 'news.isMany',
           he_k: lionsCalls.length === 1 ? 'news.heOne' : 'news.heMany',

@@ -148,7 +148,7 @@ try {
   // interval means leaveInterval(true): straight past the panel under test.
   const atHalfTime = async () =>
     await page.evaluate(() => window.rugbyStore.getState().liveMatch?.ctx?.awaiting === 'HT').catch(() => false) ||
-    await page.locator('text=Start Second Half').count() > 0
+    await page.locator('text=Start second half').count() > 0
   let skipped = false
   for (let attempt = 0; attempt < 40 && !skipped; attempt++) {
     // Already there? Then do not press Skip. At an interval Skip means
@@ -222,7 +222,7 @@ try {
     // starved under whole-suite load. In the second case the match is sitting
     // AT half-time right now, and Play at a break means leaveInterval(true) -
     // restart and run on to the next one. That is precisely how this probe
-    // ended a run at seg 3, done, "Continue to Results": a skip that had
+    // ended a run at seg 3, done, "Continue to results": a skip that had
     // worked, a confirmation that timed out, and this fallback walking the
     // match through half-time, through the 60' break and out the far side.
     //
@@ -245,7 +245,7 @@ try {
     const state = await page.evaluate(() => ({
       controls: [...document.querySelectorAll('.speed-controls .btn')]
         .map(b => `${b.getAttribute('aria-label') ?? ''}${b.disabled ? '(off)' : ''}`),
-      panels: ['Start Second Half', 'Take the Points', 'Full Time', 'Match Review', 'Continue to Results']
+      panels: ['Start second half', 'Take the Points', 'Full Time', 'Match Review', 'Continue to results']
         .filter(t => document.body.innerText.includes(t)),
       veil: document.querySelector('.modal-veil h3')?.textContent ?? null,
     }))
@@ -278,7 +278,7 @@ try {
       return {
         seg: lm?.ctx.seg, playing: lm?.playing, done: lm?.done,
         awaiting: lm?.ctx.awaiting ?? null, decision: !!lm?.ctx.decision,
-        panels: ['Start Second Half', 'Play the Final Quarter', 'Take the Points', 'Continue to Results']
+        panels: ['Start second half', 'Play the final quarter', 'Take the Points', 'Continue to results']
           .filter(t => document.body.innerText.includes(t)),
       }
     })
@@ -288,7 +288,7 @@ try {
   // suite (a dozen probes sharing the box) 8s timed out once while the same
   // run passed three-for-three alone. Every sibling wait on a match
   // milestone in this file already allows 20s; this one was the outlier.
-  await page.waitForSelector('text=Start Second Half', { timeout: 20000 })
+  await page.waitForSelector('text=Start second half', { timeout: 20000 })
   ok(await page.locator('text=Match-Day Squad').count() > 0, 'half-time offers the match-day squad')
   ok(await page.locator('select').count() === 0, 'the quick-sub dropdowns are gone')
 

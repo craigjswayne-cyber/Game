@@ -23,6 +23,7 @@ import { FREE_RESALE, INK_WEEKS, SQUAD_LIMIT, askingPrice, embargoed, seniorsOf,
 
 import { executeTransfer, realMoney } from './transfer'
 import { aiShoppingTarget } from './aishop'
+import { surname } from './surname'
 
 export { capWage, capBill } from './cap'
 export { executeTransfer } from './transfer'
@@ -793,7 +794,7 @@ export function counterIncomingOffer(state: GameState, offerId: number): string 
   if (rng() < 0.6) {
     o.fee = newFee
     o.raised = true
-    return t('reply.bidderRaises', { club: bidder.short, fee: fmtMoney(newFee), last: p.name.split(' ').slice(-1)[0] })
+    return t('reply.bidderRaises', { club: bidder.short, fee: fmtMoney(newFee), last: surname(p.name) })
   }
   o.status = 'rejected'
   return t('reply.bidderWalks', { club: bidder.short })

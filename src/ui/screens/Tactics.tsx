@@ -27,6 +27,7 @@ import { atkName, defName, stylesOf } from '../../game/styles'
 import { rowNavTr } from '../rowNav'
 import { Veil } from '../Veil'
 import { acc, accLine } from '../accent'
+import { surname } from '../../game/surname'
 
 /** The Tactics screen: HOW the side plays. Roles on a pitch, the set-piece
  *  playbook, the bench shape, the week's preparation and the game plan.
@@ -209,7 +210,7 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
           {p && (
             <button className="btn ghost block" style={{ marginTop: 8 }}
               onClick={() => { setRoleSlot(null); go('player', p.id) }}>
-              {t('tacticsScreen.openProfile', { name: p.name.split(' ').slice(-1)[0] })}
+              {t('tacticsScreen.openProfile', { name: surname(p.name) })}
             </button>
           )}
         </div>
@@ -285,7 +286,7 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
                   <Jersey club={club} size={38} />
                   <span className="fc-num">{XV_SLOTS[i].shirt}</span>
                 </span>
-                <span className="fc-name">{p ? p.name.split(' ').slice(-1)[0] : '-'}</span>
+                <span className="fc-name">{p ? surname(p.name) : '-'}</span>
                 <span className="fc-role">{role ? t(role.short) : XV_SLOTS[i].pos}</span>
               </button>
             )

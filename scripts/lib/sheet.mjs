@@ -1,6 +1,6 @@
 // The injury-wait sheet (1.9.1) opens over the match whenever the manager's
 // own man goes down, and nothing under it can be tapped until he names a
-// replacement. A harness that taps a match button (Start Second Half, Play the
+// replacement. A harness that taps a match button (Start second half, Play the
 // Final Quarter) meets it at random, so it answers the sheet first, as a
 // manager would: the man the match is waiting on, then each tappable bench
 // row until one is taken, then back to the match.

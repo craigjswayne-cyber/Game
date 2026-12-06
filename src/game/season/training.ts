@@ -16,6 +16,7 @@ import { canBeMentored, mentorWeek } from '../mentoring'
 import { recoveryShift } from '../condition'
 import { LOAD, loadOf, retrainOf, settleRetrains } from '../retrain'
 import { tIn, type Vars } from '../i18n'
+import { surname } from '../surname'
 
 // ------------------------------------------------------------------
 // Training & recovery
@@ -162,10 +163,10 @@ export function weeklyTraining(state: GameState, rng: Rng) {
         k2.morale = clamp(k2.morale - 0.5, 1, 10)
         state.news.push({
           id: state.nextId++, week: state.week, season: state.season, type: 'youth', read: false,
-          subject: `${k2.name.split(' ').slice(-1)[0]} loses his mentor`,
+          subject: `${surname(k2.name)} loses his mentor`,
           body: `With ${s2 ? s2.name : 'his mentor'} gone, ${k2.name} is training alone again. The academy coach will keep an eye on him - but it isn't the same.`,
           k: 'news.mentorLost',
-          v: { kid: k2.name, last: k2.name.split(' ').slice(-1)[0], mentor: s2 ? s2.name : tIn('en', 'news.hisMentor') },
+          v: { kid: k2.name, last: surname(k2.name), mentor: s2 ? s2.name : tIn('en', 'news.hisMentor') },
           playerId: k2.id,
         })
       }

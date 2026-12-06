@@ -20,9 +20,12 @@
 .masthead {
   position: relative;
   background:
-    radial-gradient(120% 180% at 15% -40%, color-mix(in srgb, var(--club1) 32%, transparent), transparent 55%),
-    var(--hero-gradient);
-  color: var(--on-hero);
+    radial-gradient(120% 180% at 15% -40%, color-mix(in srgb, var(--club1) var(--mast-glow), transparent), transparent 55%),
+    var(--mast-bg);
+  color: var(--on-mast);
+  /* day mode's paper header needs an edge against the canvas; night's is
+     transparent (tokens.css --mast-edge) */
+  border-bottom: 1px solid var(--mast-edge);
   padding: calc(var(--safe-area-inset-top) + 10px) 16px 10px;
   flex-shrink: 0;
 }
@@ -40,7 +43,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, .35);
+  text-shadow: var(--mast-ink-shadow);
 }
 .masthead .date {
   font-family: var(--cond);
@@ -49,16 +52,17 @@
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 1px;
-  color: var(--on-hero-soft);
+  color: var(--on-mast-soft);
   letter-spacing: .4px;
   white-space: nowrap;
   margin-top: 1px;
 }
 .back-btn {
-  /* --on-hero, not --text-primary: the masthead gradient does not flip with
-     the theme, so day mode painted this chevron near-black on bottle green at
-     1.85:1 - the second most used control in the app. */
-  color: var(--on-hero);
+  /* the masthead's own ink (--on-mast), not --text-primary: at night the
+     masthead is the hero band, and day mode once painted this chevron
+     near-black on bottle green at 1.85:1 - the second most used control in
+     the app. The two now flip together. */
+  color: var(--on-mast);
   font-size: 1.625rem;
   line-height: 1;
   padding: 2px 10px 6px 0;
@@ -75,8 +79,9 @@
 
 /* ================= Continue ================= */
 .continue-btn {
-  background: var(--primary);
-  color: var(--on-primary);
+  background: var(--continue-bg);
+  color: var(--on-continue);
+  border: 1px solid var(--continue-edge);
   font-family: var(--cond);
   font-weight: 700;
   font-size: 1rem;

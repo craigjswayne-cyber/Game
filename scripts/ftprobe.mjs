@@ -10,7 +10,7 @@
 // On a 393x852 phone:
 //   the title screen's box runs to the bottom edge, and no advert room is
 //     held on it (there is no slot there);
-//   at full time, Continue to Results sits ABOVE the match stats and inside
+//   at full time, Continue to results sits ABOVE the match stats and inside
 //     the viewport without scrolling;
 //   with --ad-inset forced to 60px (a banner's worth), the match column ends
 //     above it: scrolled to the end, no button, link or dropdown has any part
@@ -91,7 +91,7 @@ try {
       continue
     }
     if (await answer()) continue
-    for (const label of ['Start Second Half', 'Play the Final Quarter']) {
+    for (const label of ['Start second half', 'Play the final quarter']) {
       const b = page.locator(`text=${label}`)
       if (await b.count()) await b.first().click({ timeout: 3000 }).catch(() => {})
     }
@@ -107,10 +107,10 @@ try {
     const stats = document.querySelector('.review-grid')?.getBoundingClientRect()
     return { top: c.top, bottom: c.bottom, h: innerHeight, statsTop: stats?.top ?? null, text: document.querySelector('.ft-continue').textContent }
   })
-  ok(/^Continue to Results/.test(ft.text), `the full-time button reads Continue to Results ("${ft.text}")`)
+  ok(/^Continue to results/.test(ft.text), `the full-time button reads Continue to results ("${ft.text}")`)
   ok(ft.statsTop != null && ft.bottom <= ft.statsTop, `and sits above the match stats (button foot ${Math.round(ft.bottom)}, stats from ${Math.round(ft.statsTop)})`)
   ok(ft.top >= 0 && ft.bottom <= ft.h, `on screen without scrolling (${Math.round(ft.top)}-${Math.round(ft.bottom)} of ${ft.h})`)
-  ok((await page.locator('button:has-text("Continue to Results")').count()) === 1, 'and there is exactly one of it')
+  ok((await page.locator('button:has-text("Continue to results")').count()) === 1, 'and there is exactly one of it')
 
   // ---- a banner's worth of room at the foot ----
   const BAND = 60
@@ -147,7 +147,7 @@ try {
   // the button works
   await page.click('.ft-continue')
   await page.waitForTimeout(800)
-  ok(await page.evaluate(() => !document.querySelector('.ft-continue')), 'and Continue to Results carries on with the game')
+  ok(await page.evaluate(() => !document.querySelector('.ft-continue')), 'and Continue to results carries on with the game')
 } catch (e) {
   ok(false, `walk broke: ${String(e.message ?? e).split('\n')[0]}`)
 }

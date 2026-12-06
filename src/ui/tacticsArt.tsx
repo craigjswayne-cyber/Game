@@ -4,6 +4,7 @@ import { BRIEF_BY_ID, benchSeats, briefForSeat, isForward, type Brief } from '..
 import { t } from '../game/i18n'
 import { Jersey, PosBadge } from './components'
 import { IcoBreak, IcoBurst, IcoClock, IcoLineout, IcoRecharge, IcoShield, IcoShirt, IcoStopwatch } from './icons'
+import { surname } from '../game/surname'
 
 /* ---- THE SET PIECE AND THE BENCH, DRAWN (1.8.0) ----
  *
@@ -346,8 +347,6 @@ export const PREP_ICON = { attack: IcoBreak, defence: IcoShield, setpiece: IcoLi
 // ---------------------------------------------------------------------------
 // The replacements: the eight on the bench and what each has been told
 // ---------------------------------------------------------------------------
-
-const surname = (name: string) => name.split(' ').slice(-1)[0]
 
 /** The eight seats, each with its man and his brief. The fifteen drawn on
  *  grass beside them went (owner, round 5: "the graphic isn't needed"): the
