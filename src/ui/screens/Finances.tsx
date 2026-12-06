@@ -1,6 +1,7 @@
 import { useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useStore } from '../../store'
 import { contractYear, facLevel, fmtMoney, fmtWage, operatingCost, pressAnswer, pressLabel, pressQuestion, weeklyCentral } from '../../game/model'
+import { CountUp } from '../CountUp'
 import type { GameState } from '../../game/model'
 import {
   CHARTER_SKU, buyOwnable, hasEntitlement,
@@ -141,8 +142,8 @@ export default function Finances() {
           carries the full sheet below instead, so it does not say it twice. */}
       {ftab !== 'money' && (
         <div className="chips">
-          <span className="chip">{t('finances.cashInBank')} <b style={{ color: club.balance < 0 ? 'var(--text-negative)' : undefined }}>{fmtMoney(club.balance)}</b></span>
-          <span className="chip">{t('finances.transferLeft')} <b>{fmtMoney(club.budget)}</b></span>
+          <span className="chip">{t('finances.cashInBank')} <b style={{ color: club.balance < 0 ? 'var(--text-negative)' : undefined }}><CountUp value={club.balance} format={fmtMoney} memo={`bal:${game.seed}`} /></b></span>
+          <span className="chip">{t('finances.transferLeft')} <b><CountUp value={club.budget} format={fmtMoney} memo={`budget:${game.seed}`} /></b></span>
           <span className="chip">{t('finances.wageBill')} <b>{fmtWage(wages)}{t('common.perWeek')}</b></span>
         </div>
       )}
@@ -162,7 +163,9 @@ export default function Finances() {
       <div className="fin-cols"><div className="fin-col">
       <div className="card bs-cash">
         <div className="fact-label">{t('finances.cashInBank')}</div>
-        <div className={`bs-cash-amt${club.balance < 0 ? ' neg' : ''}`}>{fmtMoney(club.balance)}</div>
+        {/* the bank counts on from the figure this visit last showed (stage 8,
+            CountUp.tsx): back from a week with a home gate, the gate goes in */}
+        <div className={`bs-cash-amt${club.balance < 0 ? ' neg' : ''}`}><CountUp value={club.balance} format={fmtMoney} memo={`bal:${game.seed}`} /></div>
       </div>
       {(() => {
         const wb = userWageBudget(game, club)
@@ -174,7 +177,7 @@ export default function Finances() {
           <div className="card bs">
             <div className="ledger-row">
               <span className="lg-what">{t('finances.transferLeft')}</span>
-              <span className="lg-amt">{fmtMoney(club.budget)}</span>
+              <span className="lg-amt"><CountUp value={club.budget} format={fmtMoney} memo={`budget:${game.seed}`} /></span>
             </div>
             <div className="ledger-row">
               <span className="lg-what">{t('finances.wageBill')}</span>
@@ -521,28 +524,28 @@ export default function Finances() {
                     <div className="fact-label" style={{ marginTop: 8 }}>{t('finances.talkOnTable')}</div>
                     <div className="ledger-row">
                       <span className="lg-what">{t('finances.talkGuaranteed')}</span>
-                      <span className="lg-amt">{fmtWage(terms.weekly)}{t('common.perWeek')} · {years(talk.years)}</span>
+                      <span className="lg-amt"><CountUp value={terms.weekly} format={fmtWage} />{t('common.perWeek')} · {years(talk.years)}</span>
                     </div>
                     {terms.perf && <>
                       <div className="ledger-row">
                         <span className="lg-what">{t('finances.bonusLeague', { n: terms.perf.target })}</span>
-                        <span className="lg-amt">{fmtMoney(terms.perf.league)}</span>
+                        <span className="lg-amt"><CountUp value={terms.perf.league} format={fmtMoney} /></span>
                       </div>
                       <div className="ledger-row">
                         <span className="lg-what">{t('finances.bonusTitle')}</span>
-                        <span className="lg-amt">{fmtMoney(terms.perf.title)}</span>
+                        <span className="lg-amt"><CountUp value={terms.perf.title} format={fmtMoney} /></span>
                       </div>
                       <div className="ledger-row">
                         <span className="lg-what">{t('finances.bonusFinal')}</span>
-                        <span className="lg-amt">{fmtMoney(terms.perf.final)}</span>
+                        <span className="lg-amt"><CountUp value={terms.perf.final} format={fmtMoney} /></span>
                       </div>
                       <div className="ledger-row">
                         <span className="lg-what">{t('finances.bonusTries', { n: terms.perf.target })}</span>
-                        <span className="lg-amt">{fmtMoney(terms.perf.tries)}</span>
+                        <span className="lg-amt"><CountUp value={terms.perf.tries} format={fmtMoney} /></span>
                       </div>
                       <div className="ledger-row bs-sub">
                         <span className="lg-what">{t('finances.talkBonusMax')}</span>
-                        <span className="lg-amt">{fmtMoney(terms.perf.league + terms.perf.title + terms.perf.final + terms.perf.tries)}</span>
+                        <span className="lg-amt"><CountUp value={terms.perf.league + terms.perf.title + terms.perf.final + terms.perf.tries} format={fmtMoney} /></span>
                       </div>
                     </>}
                     {talk.clause !== 'none' && talk.structure === 'flat' && (

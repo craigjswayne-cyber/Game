@@ -5,6 +5,8 @@ import { ord, t, compLabel } from '../../game/i18n'
 import { Glyph } from '../glyphs'
 import { seasonTurn } from '../../game/turning'
 import { acc } from '../accent'
+import { CountUp } from '../CountUp'
+import type { ReactNode } from 'react'
 
 /** How far each cup run went. The review is written into the save at the
  *  rollover in English (rollover.ts), so it is put into words here: a French
@@ -37,7 +39,7 @@ export default function SeasonReview() {
     : r.league.predicted && r.league.pos < r.league.predicted ? t('legacy.srHeadAbove')
     : r.league.predicted && r.league.pos > r.league.predicted ? t('legacy.srHeadBelow')
     : t('legacy.srHeadLedger')
-  const row = (label: string, value: string, strong = false) => (
+  const row = (label: string, value: ReactNode, strong = false) => (
     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', borderBottom: '1px solid var(--border)', fontSize: '0.8125rem' }}>
       <span style={{ color: 'var(--text-secondary)' }}>{label}</span>
       <b style={strong ? { color: 'var(--info)' } : undefined}>{value}</b>
@@ -71,10 +73,11 @@ export default function SeasonReview() {
             </div>
           </div>
           <div className="sc-row">
-            <span><b>{r.overall.w}</b>{t('common.w')}</span>
-            <span><b>{r.overall.d}</b>{t('common.d')}</span>
-            <span><b>{r.overall.l}</b>{t('common.l')}</span>
-            <span className="sc-pct"><b>{r.overall.m ? Math.round((r.overall.w / r.overall.m) * 100) : 0}%</b>{t('legacy.srWon')}</span>
+            {/* the year's record counts up as the card opens (stage 8) */}
+            <span><b><CountUp value={r.overall.w} from={0} align="center" /></b>{t('common.w')}</span>
+            <span><b><CountUp value={r.overall.d} from={0} align="center" /></b>{t('common.d')}</span>
+            <span><b><CountUp value={r.overall.l} from={0} align="center" /></b>{t('common.l')}</span>
+            <span className="sc-pct"><b><CountUp value={r.overall.m ? Math.round((r.overall.w / r.overall.m) * 100) : 0} from={0} align="center" format={v => `${v}%`} /></b>{t('legacy.srWon')}</span>
           </div>
           {(r.topTries || r.topPoints) && (
             <div className="sc-star">
@@ -159,7 +162,7 @@ export default function SeasonReview() {
 
         <SectionTitle sub={t('legacy.srBusinessSub')}>{t('legacy.srTheBusiness')}</SectionTitle>
         <div className="card">
-          {row(t('legacy.srSeasonFinances'), `${r.balanceDelta >= 0 ? '+' : '−'}${fmtMoney(Math.abs(r.balanceDelta))}`, r.balanceDelta >= 0)}
+          {row(t('legacy.srSeasonFinances'), <>{r.balanceDelta >= 0 ? '+' : '−'}<CountUp value={Math.abs(r.balanceDelta)} from={0} format={fmtMoney} /></>, r.balanceDelta >= 0)}
           {row(t('legacy.srBoardAtFullTime'), `${Math.round(r.confidence)}%`)}
         </div>
 

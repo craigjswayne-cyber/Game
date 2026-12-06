@@ -1,0 +1,42 @@
+/* COUNT-UPS AND THE SCORE LIFT (2.0 stage 8, CountUp.tsx).
+   Tabular figures so a running figure never jiggles; while it runs, the final
+   figure holds the box in transparent ink and the running one sits over it. */
+.cu { font-variant-numeric: tabular-nums; }
+.cu-run { position: relative; display: inline-block; white-space: nowrap; }
+.cu-run .cu-final { color: transparent; }
+.cu-run .cu-live {
+  position: absolute; inset: 0; display: flex; align-items: baseline;
+  justify-content: flex-end; white-space: nowrap; pointer-events: none;
+}
+.cu-run[data-align="center"] .cu-live { justify-content: center; }
+.cu-run[data-align="start"] .cu-live { justify-content: flex-start; }
+
+/* a score that has just moved lifts once: up a few pixels and back, 320 ms */
+.lift { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="on"] .lift-on { animation: m-lift .32s cubic-bezier(.2, 0, 0, 1); }
+  /* the full-time card's score lifts as its count lands */
+  [data-motion="on"] .lift-on.lift-late { animation-delay: .45s; animation-fill-mode: backwards; }
+}
+@keyframes m-lift { 45% { transform: translateY(-5px); } }
+
+/* ---- PANELS THAT OPEN IN PLACE (stage 8) ----
+   The art direction: panels slide or fade 200 to 350 ms, soft ease-out, and
+   nothing moves without a reason. Screens, sheets and the home cards already
+   arrive (02-shell, 06-sheets, 04-cards). These are the panels a tap opens
+   inside a page, which used to appear from nowhere: the rest of the squad,
+   the board and its bench when the view is switched, a sponsor's talks, the
+   bid and the personal terms, the free-agent talks, the ratings at full
+   time, and the tutorial's card. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="on"] :is([data-rest-squad], .pick-board, .pb-bench, .talk, [data-bid-card], [data-terms], [data-fa-talks], [data-ratings], .tut-box) {
+    animation: m-reveal .26s cubic-bezier(.2, 0, 0, 1) backwards;
+  }
+  /* the hub's slide-out menu: was .18s plain ease; into the range, eased out */
+  [data-motion="on"] .submenu { animation: submenu-in .24s cubic-bezier(.2, 0, 0, 1); }
+  [data-motion="on"] .submenu-veil { animation: veil-in .2s ease-out; }
+}
+@keyframes m-reveal { from { opacity: 0; transform: translateY(6px); } }
+/* the broadcast card's arrival (04-cards .score-card) answers to the game's
+   motion setting too, not only to the phone's */
+html:not([data-motion="on"]) .score-card { animation: none; }

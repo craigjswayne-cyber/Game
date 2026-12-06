@@ -164,7 +164,7 @@ export function Live() {
 
   // whistles & haptics on key events (skip when fast-forwarding)
   useEffect(() => {
-    if (last && speedIdx < 2 && playing) matchSfx(last.fx === 'NOTRY' ? 'NOTRY' : last.type)
+    if (last && speedIdx < 2 && playing) matchSfx(last.fx === 'NOTRY' ? 'NOTRY' : last.type, !ctx.userSideId || last.teamId === ctx.userSideId)
   }, [cursor])
 
   // A serious injury stops the clock and opens the match-day squad (feedback
@@ -949,7 +949,7 @@ export function Live() {
         })()}
         {done && (
           <>
-            <ScoreCard label={t('matchday.fullTime')} />
+            <ScoreCard label={t('matchday.fullTime')} count />
             {/* THE WAY ON COMES FIRST (owner, 1.8.8, iOS: "Continue button
                 should always be above match stats at end of game"). It was
                 the last thing on the page, under the verdict, the stats, the

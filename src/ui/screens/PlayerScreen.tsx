@@ -45,6 +45,8 @@ const TL_KEYS: [number, string][] = [
 import ScoutReportCard from '../ScoutReport'
 import { acc } from '../accent'
 import { surname } from '../../game/surname'
+import { CountUp } from '../CountUp'
+import { feel } from '../audio'
 
 /** Set by the scout report's Make an offer (Scouting.tsx): the page opens
  *  scrolled to the deal, once. */
@@ -701,7 +703,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
       </div>}
 
       {termsFee != null && (
-        <div className="card" style={{ ...acc('var(--gold)') }}>
+        <div className="card" data-terms style={{ ...acc('var(--gold)') }}>
           <h3 style={{ fontSize: '1rem' }}>{t('player.personalTerms', { fee: fmtMoney(termsFee) })}</h3>
           <div className="meta" style={{ margin: '4px 0' }}>{t('player.campOpensAt')}<b>{fmtWage(buyTermsDemand(game, p, buyYears ?? buyTerm(p)))}{t('common.perWeek')}</b>{t('player.campOpensRest')}</div>
           {/* THE LENGTH OF THE DEAL (1.9.18). A player: no way to choose the
@@ -755,7 +757,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             <button className="btn gold" style={{ flex: 1.6 }} onClick={() => {
               const r = signOnTerms(game, p.id, termsFee, wage, signOn, promiseMin, asMarquee, false, buyYears ?? buyTerm(p))
               setMsg(r.msg)
-              if (r.ok) setTermsFee(null)
+              if (r.ok) { setTermsFee(null); feel('signing') }
               touch()
             }}>{t('player.agreeTerms')}</button>
           </div>
@@ -1133,7 +1135,8 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             ? <>
               {p.contractEnds <= game.season && game.week >= 25 && !(game.preContracts ?? []).some(x => x.playerId === p.id) && (
                 <button className="btn gold block" onClick={() => {
-                  setMsg(agreePreContract(game, p.id).msg); touch()
+                  const r = agreePreContract(game, p.id)
+                  setMsg(r.msg); if (r.ok) feel('signing'); touch()
                 }}>
                   {t('player.agreePreContract')}
                 </button>
@@ -1201,7 +1204,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
               </button>
             </>
             : (
-              <div className="card">
+              <div className="card" data-bid-card>
                 <h3 style={{ fontSize: '1rem' }}>{t('player.yourOffer', { club: club.short })}</h3>
                 <div className="meta">{t('player.askAndBudget', { ask: fmtMoney(ask), budget: fmtMoney(game.clubs[game.userClubId].budget) })}</div>
                 {floorPrice(game, p) < ask - feeSteps(ask)[0] && (
@@ -1217,7 +1220,8 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                     columns that cannot outgrow the card. scripts/bidprobe.mjs
                     measures it at 360, the narrowest phone supported. */}
                 <div className="bid-step">
-                  <b className="bid-amt">{fmtMoney(bid)}</b>
+                  {/* the fee runs to each step (stage 8): quick, a third of a second */}
+                  <b className="bid-amt"><CountUp value={bid} format={fmtMoney} ms={300} align="center" /></b>
                   {/* steps sized to the asking price, and a minus that can only
                       go down (1.9.16, bidstep.ts): minus 100k on a 30k man used
                       to RAISE the bid to 100k */}
@@ -1281,7 +1285,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             const offer = (wage: number) => {
               const r = offerFreeAgent(game, p.id, wage, faYears)
               noteUse('bid') // a signing, as a transfer bid is
-              if (r.ok) { setNegotiating(false); setTalkOutcome(null); setWageCounter(null); setMsg(r.msg) }
+              if (r.ok) { setNegotiating(false); setTalkOutcome(null); setWageCounter(null); setMsg(r.msg); feel('signing') }
               else { setTalkOutcome(r.msg); setWageCounter(r.counter ?? null) }
               touch()
             }

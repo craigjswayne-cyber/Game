@@ -22,6 +22,7 @@ import { DataTable, type Col, type SortState } from '../DataTable'
 import { Veil } from '../Veil'
 import { accLine } from '../accent'
 import { surname } from '../../game/surname'
+import { feel } from '../audio'
 
 /** The classic search screen's views (1.8.0): which columns the table shows. */
 type SearchView = 'general' | 'contract' | 'physical' | 'setpiece' | 'handling' | 'mind'
@@ -440,7 +441,7 @@ export default function Transfers() {
                     setMsg({ key: `loan:${loanDeal.id}`, text })
                     // 'Loan made' in the feedback report: a loan that happened, not every
                     // offer tapped and refused (1.9.13, report #2 read 24 attempts as 24 loans)
-                    if (game.players[loanDeal.id]?.loanFrom) noteUse('loan')
+                    if (game.players[loanDeal.id]?.loanFrom) { noteUse('loan'); feel('signing') }
                     touch()
                   }}>
                   {t('transfers.loanOffer')}

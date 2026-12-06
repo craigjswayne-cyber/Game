@@ -6,6 +6,7 @@ import { t } from '../../../game/i18n'
 import { CrestT } from '../../components'
 import { Glyph } from '../../glyphs'
 import { surname } from '../../../game/surname'
+import { CountUp, LiftIn } from '../../CountUp'
 
 /**
  * THE BROADCAST CARD (owner, 25 Sep 2026, idea 5): half-time, the hour and
@@ -17,7 +18,7 @@ import { surname } from '../../../game/surname'
  * Everything on it is read from the events; nothing is computed that the
  * engine did not say.
  */
-export function ScoreCard({ label, story = false }: { label: string; story?: boolean }) {
+export function ScoreCard({ label, story = false, count = false }: { label: string; story?: boolean; count?: boolean }) {
   const game = useStore(s => s.game)!
   const live = useStore(s => s.liveMatch)!
   const { fixture, ctx } = live
@@ -53,7 +54,11 @@ export function ScoreCard({ label, story = false }: { label: string; story?: boo
       <div className="sc-head">{label}</div>
       <div className="sc-teams">
         <div className="sc-team"><CrestT g={game} teamId={fixture.homeId} size={34} /><span>{teamShort(game, fixture.homeId)}</span></div>
-        <div className="sc-score">{hs}<i>–</i>{as}</div>
+        {/* at full time the score counts up from nil and lifts once as it
+            lands (stage 8, CountUp.tsx); off with motion off */}
+        <div className="sc-score">{count
+          ? <LiftIn><CountUp value={hs} from={0} align="end" /><i>–</i><CountUp value={as} from={0} align="start" /></LiftIn>
+          : <>{hs}<i>–</i>{as}</>}</div>
         <div className="sc-team"><CrestT g={game} teamId={fixture.awayId} size={34} /><span>{teamShort(game, fixture.awayId)}</span></div>
       </div>
       {/* at a stoppage this IS the story so far (audit 20E), and says so */}

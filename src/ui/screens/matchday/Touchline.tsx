@@ -14,6 +14,7 @@ import { rowNav } from '../../rowNav'
 import { condWord, EnergyBars, SquadSheet, usableChanges } from './SquadSheet'
 import { StatsPanel } from './Stats'
 import { acc } from '../../accent'
+import { feel } from '../../audio'
 
 /** The touchline panel: team talk (HT only), tactics with plain-English
  *  readouts and one-tap presets, and substitutions with energy bars. */
@@ -104,7 +105,7 @@ export function TouchlinePanel({ title, showTalk, onResume, resumeLabel }: {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 6 }}>
             {talks.map(([k, label]) => (
               <button key={k} className="btn ghost" style={{ fontSize: '0.8125rem', padding: '9px 6px' }}
-                onClick={() => teamTalk(k)}>{t(label)}</button>
+                onClick={() => { teamTalk(k); feel('decision') }}>{t(label)}</button>
             ))}
           </div>
         </>

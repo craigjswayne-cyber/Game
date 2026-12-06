@@ -4,6 +4,7 @@ import { useStore } from '../../../store'
 import { t } from '../../../game/i18n'
 import { PosBadge } from '../../components'
 import { Glyph } from '../../glyphs'
+import { CountUp } from '../../CountUp'
 
 /** Post-match player ratings for the user's side, FM style. */
 export function RatingsPanel() {
@@ -23,7 +24,7 @@ export function RatingsPanel() {
     .filter(x => x.p)
     .sort((a, b) => b.r - a.r)
   return (
-    <div className="card" style={{ margin: '0 0 12px' }}>
+    <div className="card" data-ratings style={{ margin: '0 0 12px' }}>
       <h3 style={{ fontSize: '0.875rem' }}>{t('matchday.yourRatings')}</h3>
       <table className="dtable"><tbody>
         {rows.map(({ p, r }) => (
@@ -31,7 +32,8 @@ export function RatingsPanel() {
             <td><PosBadge pos={p!.pos} /></td>
             <td className="name">{p!.name}{ctx.motmId === p!.id ? <> <Glyph name="star" /></> : ''}</td>
             <td className="num" style={{ fontWeight: 700, color: r >= 7.5 ? 'var(--text-positive)' : r < 5.5 ? 'var(--text-negative)' : undefined }}>
-              {Math.min(10, Math.max(1, r)).toFixed(1)}
+              {/* counts up as the panel opens (stage 8), under a second */}
+              <CountUp value={Math.min(10, Math.max(1, r))} from={0} exact format={v => v.toFixed(1)} />
             </td>
           </tr>
         ))}

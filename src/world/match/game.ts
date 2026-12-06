@@ -28,6 +28,7 @@ import type { HtTone } from '../../game/teamtalk'
 import type { Runner, Snap, Stop } from './runner'
 import type { TouchActions } from './touchline'
 import { mountMatchScreen, type MatchScreen } from './screen'
+import { feel } from '../../ui/audio'
 
 /** the store actions the screen uses, as the app's store has them */
 export interface MatchStore {
@@ -95,7 +96,7 @@ export function storeRunner(api: MatchStore): Runner {
   }
   return {
     ctx, tkl, fill, stop,
-    decide: c => { const m = st().decide(c); ver++; return m },
+    decide: c => { const m = st().decide(c); ver++; feel('decision'); return m },
     resume: () => { st().startSecondHalf(); ver++ },
     // the assistant has the rest, as Skip has it in 1.9.20 (every kickable penalty at the posts, noted)
     finish: () => {
@@ -113,7 +114,7 @@ export function storeRunner(api: MatchStore): Runner {
 export function storeActions(api: MatchStore): TouchActions {
   const st = () => api.getState()
   return {
-    talk: tone => { st().teamTalk(tone); return st().liveMatch?.talkMsg ?? '' },
+    talk: tone => { st().teamTalk(tone); feel('decision'); return st().liveMatch?.talkMsg ?? '' },
     sub: (a, b) => st().halfTimeSub(a, b),
     coverSwap: (a, b) => st().injuryCover(a, b),
     injPick: (h, b) => st().injuryPick(h, b),

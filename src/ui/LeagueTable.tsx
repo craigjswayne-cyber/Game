@@ -15,6 +15,7 @@ import { ord, t } from '../game/i18n'
 
 import { CLOSED_SECOND, RELEGATES } from '../game/model'
 import { rowNavTr } from './rowNav'
+import { CountUp } from './CountUp'
 
 export default function LeagueTable({ compId, compact }: { compId: string; compact?: boolean }) {
   const game = useStore(s => s.game)!
@@ -73,7 +74,10 @@ export default function LeagueTable({ compId, compact }: { compId: string; compa
                 <td className="num">{r.l}</td>
                 <td className="num">{r.pf - r.pa}</td>
                 <td className="num">{r.bp}</td>
-                <td className="num" style={{ fontWeight: 700 }}>{r.pts}</td>
+                {/* the points count on from what this visit last showed
+                    (stage 8, CountUp.tsx): open the table after a win and
+                    the four go on in front of you */}
+                <td className="num" style={{ fontWeight: 700 }}><CountUp value={r.pts} memo={`pts:${game.seed}:${game.season}:${compId}:${r.teamId}`} /></td>
               </tr>
             )
           })}

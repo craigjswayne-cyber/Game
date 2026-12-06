@@ -39,6 +39,7 @@ import { TurningVeil } from './TurningVeil'
 import { VisitContext, noteScroll, scrollFor } from './visitState'
 import { Veil } from './Veil'
 import { resetPage, watchTypingZoom } from './pageReset'
+import { feel } from './audio'
 
 /* A SCREEN WHOSE FILE IS GONE RELOADS THE GAME ONCE (1.9.1 re-audit). After
    a new build replaces the old one, a tab still running the old build asks
@@ -176,6 +177,9 @@ function Celebration() {
   // a big moment: the one-time Pro price may be offered once, after it
   // (1.9.14, profunnel.ts proMoment; device state, nothing in the save)
   useEffect(() => { if (game?.celebration) writeFunnel(proMoment(readFunnel())) }, [game?.celebration])
+  // and a touch in the hand as it lands (stage 8): a trophy, a promotion, a
+  // challenge done. Once per moment, not on every redraw.
+  useEffect(() => { if (game?.celebration) feel('trophy') }, [game?.celebration])
   if (!game?.celebration) return null
   const cel = game.celebration
   return (

@@ -97,7 +97,7 @@ export function Live3D({ onFail }: { onFail: () => void }) {
             passed = i
             // the whistles and the buzz for what has just happened (1.9.20 plays the last line's)
             const e = lm2.ctx.events[i]
-            if (e && i - from <= 3) matchSfx(e.fx === 'NOTRY' ? 'NOTRY' : e.type)
+            if (e && i - from <= 3) matchSfx(e.fx === 'NOTRY' ? 'NOTRY' : e.type, !lm2.ctx.userSideId || e.teamId === lm2.ctx.userSideId)
             // the story's place, so a reload comes back to the line he had read
             if (i + 1 > lm2.cursor) s.matchCursor(i + 1, true)
           },
@@ -190,7 +190,7 @@ export function Live3D({ onFail }: { onFail: () => void }) {
       {/* FULL TIME: the side has gone down the tunnel; the 1.9.20 review, and the way on first */}
       {fullTime && (
         <div className="m3d-ft" role="region" aria-label={t('matchday.fullTime')}>
-          <ScoreCard label={t('matchday.fullTime')} />
+          <ScoreCard label={t('matchday.fullTime')} count />
           <button className="btn gold block ft-continue" onClick={() => useStore.getState().finishMatch()}>
             {t('matchday.continueToResults')}
           </button>
