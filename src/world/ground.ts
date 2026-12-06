@@ -940,7 +940,7 @@ export function buildGround(spec: GroundSpec): Ground {
   const apron = new THREE.Mesh(new THREE.PlaneGeometry((halfL + RUN_OFF) * 2, (halfW + RUN_OFF) * 2), new THREE.MeshLambertMaterial({ color: '#6a8f3f', flatShading: true }))
   apron.rotation.x = -Math.PI / 2; apron.position.y = -0.01; apron.receiveShadow = true
   root.add(apron)
-  P = { mat, leaf, roofOf, glass: GLASS, lamp: LAMP, snow: SNOW, grass: apron.material as THREE.Material }
+  P = { mat, leaf, roofOf, glass: GLASS, lamp: LAMP, snow: SNOW, grass: apron.material }
 
   const pitch = new THREE.Mesh(new THREE.PlaneGeometry(halfL * 2, halfW * 2),
     new THREE.MeshPhongMaterial({ map: pitchTexture(spec.pitch ?? { quality: 3, surface: 'grass', wear: 0.2, mud: 0 }), emissive: '#2a3a10', emissiveIntensity: 0.55, specular: '#000000', shininess: 26 }))
@@ -1659,7 +1659,7 @@ export function buildGround(spec: GroundSpec): Ground {
   if (spec.reveal?.length) {
     const want = new Set(spec.reveal)
     const found: THREE.Object3D[] = []
-    root.traverse(o => { if (o.userData.fac && want.has(o.userData.fac) && o !== pitch) found.push(o) })
+    root.traverse(o => { if (o.userData.fac && want.has(o.userData.fac as SiteId) && o !== pitch) found.push(o) })
     for (const o of found) {
       // a tagged piece inside another tagged piece goes with its parent
       if (found.some(p => p !== o && p.getObjectById(o.id))) continue
@@ -1694,7 +1694,7 @@ export function buildGround(spec: GroundSpec): Ground {
     setScore: (s: ScoreNow) => { for (const b of scoreboards) b.set(s) },
     // LED boards roll, and a big screen flashes after a try; anything else needs no tick
     tick: (ads && L >= 4) || screenBoard ? tick : null,
-    surfaces: { land: land.material as THREE.MeshLambertMaterial, apron: apron.material as THREE.MeshLambertMaterial, pitch: pitch.material as THREE.MeshPhongMaterial, foliage: FOLIAGE, roofs: ROOFS } }
+    surfaces: { land: land.material, apron: apron.material, pitch: pitch.material, foliage: FOLIAGE, roofs: ROOFS } }
   // for the screenshots and the speed check in the dev build (world-test: __ground.setSnow(true))
   if (import.meta.env.DEV && typeof window !== 'undefined') (window as unknown as { __ground: Ground }).__ground = ground
   return ground
