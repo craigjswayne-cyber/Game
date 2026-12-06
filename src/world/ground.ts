@@ -13,7 +13,7 @@
  */
 import * as THREE from 'three'
 import { groundLevel } from '../game/model/facilities'
-import { paintMud } from './mud'
+import { wornLayer } from './mud'
 import { K, profileOf, ringPath, straightPath, sweep, endCap, sweptCrowd, peopleAt, seatLetters, seatRows, type CoatAt, type PathPt, type TierSpec, type SeatRow } from './tiers'
 import * as DR from './dress'
 import { bake } from './bake'
@@ -160,7 +160,6 @@ function pitchTexture(st: PitchState): THREE.CanvasTexture {
   const art = st.surface === 'artificial'
   const wear = art ? 0 : st.wear, mud = art ? 0 : st.mud
   const X = (m: number) => (m + IN_GOAL) * PX       // field metre (0 = try line) to pixels
-  const Y = (m: number) => m * PX
 
   // the grass and its mowing bands: a top pitch striped hard, a rough one barely
   // a well-kept pitch is a deep, watered green; a poorer one drier and yellower
@@ -185,39 +184,13 @@ function pitchTexture(st: PitchState): THREE.CanvasTexture {
   g.fillStyle = 'rgba(20,40,10,0.12)'
   g.fillRect(0, 0, IN_GOAL * PX, W * PX); g.fillRect((L - IN_GOAL) * PX, 0, IN_GOAL * PX, W * PX)
 
-  // WEAR, where the game is played. Each spot: field metres, size, how much it takes
-  if (wear > 0.02) {
-    const spots: [number, number, number, number][] = [
-      [50, 35, 9, 1], [22, 35, 6, 0.7], [78, 35, 6, 0.7], [5, 35, 7, 0.9], [95, 35, 7, 0.9],
-      [40, 30, 5, 0.6], [60, 40, 5, 0.6], [30, 22, 4, 0.4], [70, 48, 4, 0.4],
-    ]
-    for (let m = 8; m <= 92; m += 7) { spots.push([m, 8 + rnd() * 6, 2.4 + rnd() * 1.5, 0.55]); spots.push([m, W - 8 - rnd() * 6, 2.4 + rnd() * 1.5, 0.55]) }
-    for (const [mx, my, r, k] of spots) {
-      const a = wear * k
-      if (a < 0.05) continue
-      // the grass thins first (yellow), then goes (bare earth), and mud on top in the wet
-      blotch(X(mx + (rnd() - 0.5) * 3), Y(my + (rnd() - 0.5) * 3), r * 1.6 * PX, `rgba(170,150,80,${Math.min(0.55, a * 0.6)})`)
-      blotch(X(mx + (rnd() - 0.5) * 2), Y(my + (rnd() - 0.5) * 2), r * PX, `rgba(128,100,62,${Math.min(0.85, a * 0.95)})`)
-    }
-    // studs: short scuffs across the worn ground
-    for (let i = 0; i < wear * 700; i++) {
-      const mx = 50 + (rnd() - 0.5) * 100 * (0.3 + rnd() * 0.7), my = 35 + (rnd() - 0.5) * W * 0.8
-      g.fillStyle = `rgba(110,86,52,${0.12 + wear * 0.2})`
-      g.fillRect(X(mx), Y(my), (0.6 + rnd()) * PX, 0.18 * PX)
-    }
-  }
-  // MUD (owner, 5 Dec: "muddy pitch needs work"). Not round blobs: churned
-  // ground with ragged edges, where a wet game actually tears a pitch up. The
-  // middle where the scrums go down, the lineout channels five to fifteen
-  // metres in from each touchline, the front of each set of posts, and the
-  // breakdown strip up the middle. Each patch is built from a few hundred
-  // small torn clods in mixed browns, stud scars dragged through it, and in
-  // the worst of it a skin of standing water that catches the light.
-  if (mud > 0.05) {
-    // the whole pitch goes darker and heavier first
-    g.fillStyle = `rgba(36,44,22,${mud * 0.22})`; g.fillRect(0, 0, c.width, c.height)
-    paintMud(g, X, Y, PX, W, mud, rnd)
-  }
+  // a wet, heavy pitch is darker and duller all over before any of it goes to mud
+  if (mud > 0.05) { g.fillStyle = `rgba(36,44,22,${mud * 0.22})`; g.fillRect(0, 0, c.width, c.height) }
+  // WEAR AND MUD (mud.ts, owner 6 Dec: "muddy pitch needs more work"): the grass
+  // thinning and the soil showing through where the game is played, ragged at the
+  // edges, dark and wet in the mud, standing water in the worst of it
+  const worn = wornLayer({ wear, mud })
+  if (worn) { g.imageSmoothingEnabled = true; g.drawImage(worn.overlay, 0, 0, c.width, c.height); worn.scars(g, PX) }
   // grain: an artificial pitch has its fine rubber crumb, grass its texture
   for (let i = 0; i < 9000; i++) {
     g.fillStyle = art ? (rnd() < 0.5 ? 'rgba(20,20,20,0.05)' : 'rgba(255,255,255,0.03)') : rnd() < 0.5 ? 'rgba(255,255,220,0.025)' : 'rgba(0,30,0,0.03)'
@@ -242,11 +215,13 @@ function pitchTexture(st: PitchState): THREE.CanvasTexture {
     for (const m of [5, 22, 40, 50, 60, 78, 95]) line(X(m - 1.5), yy * PX, X(m + 1.5), yy * PX)
   }
   g.setLineDash([])
-  // mud over the lines too, where the worst of it is
-  if (mud > 0.3) for (const [mx, my] of [[50, 35], [5, 35], [95, 35]]) blotch(X(mx), Y(my), 4 * PX, `rgba(72,52,34,${(mud - 0.3) * 0.6})`)
+  // the lines where they cross the mud: smeared, half their paint showing
+  if (worn) { g.globalAlpha = 0.5; g.drawImage(worn.overlay, 0, 0, c.width, c.height); g.globalAlpha = 1 }
   const tex = new THREE.CanvasTexture(c)
   tex.colorSpace = THREE.SRGBColorSpace
   tex.anisotropy = 8
+  // and where the wet shines: in the mud and the puddles, not on the grass
+  if (worn?.sheen) tex.userData.sheen = new THREE.CanvasTexture(worn.sheen)
   return tex
 }
 
@@ -298,6 +273,8 @@ function crowd(len: number, rows: number, stepH: number, stepD: number, fill: nu
   const mesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ flatShading: true }), max)
   const coats = coatsOf(seat)
   const m = new THREE.Matrix4(), c = new THREE.Color()
+  // which instances are the visitors' (crowd.ts: they stay when the home fans drift away)
+  const away = pocket ? new Uint8Array(max) : null
   let n = 0
   for (let r = 0; r < rows; r++) for (let i = 0; i < per; i++) {
     if (rnd() > fill) continue
@@ -306,9 +283,11 @@ function crowd(len: number, rows: number, stepH: number, stepD: number, fill: nu
     const f = (x + len / 2) / len
     const list = pocket && f > pocket.from && f < pocket.to && (f > pocket.from + 0.03 && f < pocket.to - 0.03 || i % 2) ? pocket.coats : coats
     m.makeTranslation(x, stepH * (r + 1) + 0.45, r * stepD + 0.35)
+    if (away && list === pocket!.coats) away[n] = 1
     mesh.setMatrixAt(n, m); mesh.setColorAt(n, c.set(list[Math.floor(rnd() * list.length)])); n++
   }
   mesh.count = n
+  mesh.userData.away = away
   mesh.castShadow = false; mesh.receiveShadow = true
   mesh.userData.crowd = true
   return mesh
@@ -954,6 +933,11 @@ export function buildGround(spec: GroundSpec): Ground {
   const pitch = new THREE.Mesh(new THREE.PlaneGeometry(halfL * 2, halfW * 2),
     new THREE.MeshPhongMaterial({ map: pitchTexture(spec.pitch ?? { quality: 3, surface: 'grass', wear: 0.2, mud: 0 }), emissive: '#2a3a10', emissiveIntensity: 0.55, specular: '#000000', shininess: 26 }))
   pitch.rotation.x = -Math.PI / 2; pitch.receiveShadow = true
+  // a muddy pitch shines in its mud and its puddles, not on its grass (light.ts sets how much)
+  {
+    const pm = pitch.material, sheen = pm.map?.userData.sheen as THREE.Texture | undefined
+    if (sheen) { pm.specularMap = sheen; pm.userData.mud = spec.pitch?.mud ?? 0 }
+  }
   root.add(pitch)
 
   root.add(posts(-FIELD_L / 2), posts(FIELD_L / 2))
@@ -1165,7 +1149,11 @@ export function buildGround(spec: GroundSpec): Ground {
           // the same seats stay empty every build: a hash of the seat, not the layout's stream
           const h = Math.abs(Math.sin(i * 12.9898 + 78.233) * 43758.5453) % 1
           if (h >= keep && out.on(v.x, v.y, v.z)) continue
-          if (n !== i) { im.setMatrixAt(n, mi); if (im.instanceColor) { im.getColorAt(i, c); im.setColorAt(n, c) } }
+          if (n !== i) {
+            im.setMatrixAt(n, mi); if (im.instanceColor) { im.getColorAt(i, c); im.setColorAt(n, c) }
+            const aw = im.userData.away as Uint8Array | null | undefined
+            if (aw) aw[n] = aw[i]
+          }
           n++
         }
         if (n !== im.count) { im.count = n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true }
@@ -1757,7 +1745,8 @@ export function buildGround(spec: GroundSpec): Ground {
       crowdOut.push(x + (rnd() - 0.5) * 3, 0, z + (rnd() - 0.5) * 3)
     }
     const plaza = fill > 0 ? peopleAt(crowdOut, CROWD, rnd, 1.45) : null
-    if (plaza) root.add(plaza)
+    // on their way in: they are not part of the crowd that drifts home (crowd.ts)
+    if (plaza) { plaza.userData.outside = true; root.add(plaza) }
     for (let i = 0; i < 22; i++) root.add(tree(rnd, -130 + i * 12, fz + 74, 0.75))
     for (let i = 0; i < 12; i++) root.add(tree(rnd, -fx - 72, -60 + i * 12, 0.75))
     // the city: rows of blocks along the far side and behind the far end, taller further out

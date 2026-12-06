@@ -9,7 +9,8 @@
 import * as THREE from 'three'
 import { buildGround, type GroundSpec, FIELD_L, FIELD_W, IN_GOAL } from './ground'
 import { mudTexture } from './mud'
-import { makeLighting, type LightLook, type SkyNow } from './light'
+import { makeCrowdDrain, type CrowdDrain } from './crowd'
+import { makeLighting, type LightLook, type SkyNow, type SunNow } from './light'
 import { makeDisc, makeBall, makeRef, DISC_R, setFaceTurn, retainDiscs, releaseDiscs, type Disc } from './discs'
 import { disposeTree } from './dispose'
 import { liteOn, motionOn } from './device'
@@ -43,6 +44,9 @@ export interface WorldView {
   setLook: (l: LightLook) => void
   /** the day as it is now, laid over the look (null: the plain look) */
   setSky: (s: SkyNow | null) => void
+  /** THE SUN WHERE IT REALLY IS (light.ts sunAt): hours to sunset now, how far into the
+   *  winter and the end it sets behind (+1 the end home attacks first). null: the look's own */
+  setSun: (s: SunNow | null) => void
   /** the backdrop to put behind the canvas for the light as it is now */
   backdrop: () => string
   /** the mud the rain has made, 0 none .. 1 a bog */
@@ -74,6 +78,11 @@ export interface WorldView {
   setYaw: (yaw?: number) => void
   /** how the camera is framed now (size, band, distance, swing), for probes */
   framing: () => { w: number; h: number; band: { top: number; bottom: number; left: number; right: number }; dist: number; swing: number }
+  /** THE CROWD DRIFTING HOME (owner, 6 Dec): how many of each side's supporters have
+   *  left, 0..1 (crowd.ts crowdDrain gives it from the score and the minute). A number
+   *  is the home fans alone. Back rows and stand ends first, in groups; costs nothing
+   *  per frame, and the instance buffers are written only when it changes. */
+  setCrowdDrain: (d: CrowdDrain | number) => void
   /** frame-to-frame times in ms since the last call, for the speed check */
   takeFrameTimes: () => number[]
   dispose: () => void
@@ -167,10 +176,24 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   world.add(clouds)
 
   // THE MUD: one see-through layer over the pitch, faded in as the rain works it up
-  const mudMat = new THREE.MeshLambertMaterial({ map: mudTexture(), transparent: true, opacity: 0, depthWrite: false,
+  // the mud spreads from the worst of it (mud.ts: the wear field is the layer's alpha
+  // map, shown above a threshold that falls as the match's mud rises), and it shines
+  // where the water sits
+  // (drawn the first time the match has any mud: a dry afternoon never pays for it)
+  const mudNow = { value: 0 }
+  const mudMat = new THREE.MeshPhongMaterial({
+    specular: '#000000', shininess: 28, transparent: true, depthWrite: false,
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+  mudMat.onBeforeCompile = sh => {
+    sh.uniforms.uMud = mudNow
+    sh.fragmentShader = 'uniform float uMud;\n' + sh.fragmentShader.replace('#include <alphamap_fragment>',
+      '#include <alphamap_fragment>\n\t{ float th = 1.0 - uMud * 0.8;\n'
+      + '\tdiffuseColor.a = smoothstep( th - 0.1, th + 0.06, diffuseColor.a ) * 0.95 * ( 1.0 - 0.5 * texture2D( alphaMap, vAlphaMapUv ).r ); }')
+  }
+  mudMat.customProgramCacheKey = () => 'mud-spread'
   const mud = new THREE.Mesh(new THREE.PlaneGeometry(FIELD_L + IN_GOAL * 2, FIELD_W), mudMat)
   mud.rotation.x = -Math.PI / 2; mud.position.y = 0.03; mud.receiveShadow = true; mud.visible = false
+  light.groundLit(mudMat)
   world.add(mud)
 
   setFaceTurn(num('face', Math.PI - YAW))
@@ -188,6 +211,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
       return { d, pop: -1 }
     }))
   let override: Scripted | null = null
+  let drainer: ((d: CrowdDrain) => void) | null = null
   const ball = makeBall(); world.add(ball)
   // the trace behind a kick at goal: one thin line, fading towards its tail (vertex colours over the dark)
   const TRAIL_N = 32
@@ -458,11 +482,17 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     // snowy look, or once enough has fallen in the match itself
     setLook: l => { light.set(l); setFog(); snowLook = l === 'snow'; g.setSnow(snowLook || snowSky); g.setLook?.(l) },
     setSky: s => { light.setSky(s); setFog(); snowSky = (s?.snow ?? 0) > 0.45; g.setSnow(snowLook || snowSky) },
+    setSun: s => { light.setSun(s); redraw = true },
     backdrop: () => light.backdrop(),
     setMud: m => {
-      // a thin film shows first; a bog is nearly solid in the worst places
-      const o = Math.min(0.95, Math.max(0, m) * 1.5)
-      mudMat.opacity = o; mud.visible = o > 0.02
+      // the worst of it first, spreading outwards as the rain works the pitch up
+      mudNow.value = Math.min(1, Math.max(0, m)); mud.visible = mudNow.value > 0.02
+      if (mud.visible && !mudMat.map) {
+        const t = mudTexture()
+        mudMat.map = t.map; mudMat.alphaMap = t.field; mudMat.specularMap = t.sheen; mudMat.needsUpdate = true
+      }
+      mudMat.specular.setScalar(0.32 * mudNow.value)
+      redraw = true
     },
     setScore: (hs, as, h, a, min) => g.setScore({ home: hs, away: as, h, a, min, hc: kitNow.home.fill, ac: kitNow.away.fill }),
     setKits: (h, a) => {
@@ -471,6 +501,14 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
       for (const b of bench[1]) b.d.setKit(a)
     },
     setOverride: o => { override = o },
+    setCrowdDrain: d => {
+      const want = typeof d === 'number' ? { home: d, away: 0 } : d
+      // who leaves when is worked out the first time anybody does
+      if (!drainer && want.home <= 0 && want.away <= 0) return
+      drainer ??= makeCrowdDrain(g.root, ground.seed)
+      drainer(want)
+      redraw = true
+    },
     setBench: (h, a) => {
       [h, a].forEach((nums, side) => bench[side].forEach((b, i) => {
         const n = nums[i]

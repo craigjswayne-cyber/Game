@@ -36,6 +36,7 @@ import { mulberry32 } from '../../game/rng'
 import { buildClip, lateAndClose, momentAt, frameAt, clipLength, clipTimeline, attacksRight, secondHalfAt, type ClipSpec } from '../../ui/HighlightClip'
 import { statColours, matchKits, testColours } from '../kit'
 import { createWorldView, type PitchFrame } from '../view'
+import { crowdDrain } from '../crowd'
 import { backdropCss, type LightLook, type SkyNow } from '../light'
 import { type DayPlan, type Sky } from '../../game/match/elements'
 import type { MatchEvent } from '../../game/model'
@@ -449,6 +450,7 @@ let pinned: number | null = null
 function driveSky(min: number, dt: number, snap = false) {
   if (!TIMELINE || !plan) return
   const at = skyAtMinute(pinned ?? min)
+  view.setSun({ toSet: plan.sunset - at.sky.clock - ((pinned ?? min) - 1 - at.tick * 4) / 60, winter: day.winter, end: plan.sunEnd * (plan.homeFirst ?? 1) })
   const want = at.now
   const k = snap || !skyCur ? 1 : Math.min(1, dt * 2.2)
   let moved = false
@@ -704,6 +706,8 @@ function showLines(upTo: number) {
   showClose(upTo)
   // the ground's screens say exactly what the scorebug says
   view.setScore(hName.textContent ?? '', aName.textContent ?? '', h, a, events[upTo]?.min ?? 0)
+  // a hiding: the losing side's supporters drift home from the hour (crowd.ts)
+  view.setCrowdDrain(crowdDrain(h, a, events[upTo]?.min ?? 0))
 }
 
 /** THE CLOSE FINISH ON THE SCOREBUG: "3 points in it" (or all square) beside a
