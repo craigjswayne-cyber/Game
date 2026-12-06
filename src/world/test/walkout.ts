@@ -84,6 +84,9 @@ export interface Walkout {
   tick: (dt: number) => boolean
   /** the last story line has gone: everyone off to the tunnel */
   fullTime: () => void
+  /** the story has reached the second half: the sides have changed ends and
+   *  the visitors kick off it (Law 12), back to the story when it comes down */
+  secondHalf: () => void
   /** the skip button: true when it skipped a scene */
   skip: () => boolean
   busy: () => boolean
@@ -92,7 +95,7 @@ export interface Walkout {
   /** the story or a moment has reached this event: the bench as it stands then */
   passed: (upTo: number) => void
   /** pose a scene at time t, for screenshots (pause the match first) */
-  at: (scene: 'walkout' | 'fulltime', t: number) => void
+  at: (scene: 'walkout' | 'fulltime' | 'restart', t: number) => void
   /** every change of the match: at which event, which seat, who on and who off */
   subs: () => { home: { at: number; seat: number; on: number; off: number }[]; away: { at: number; seat: number; on: number; off: number }[] }
 }
@@ -192,7 +195,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
   // a scene is a run of stages; each stage moves every disc from where the last one left it
   interface Stage { at: number; legs: Leg[]; pulse?: Set<number>; gentle?: boolean; ball?: (local: number) => { ball: Pt; lift: number } }
   interface Caption { from: number; to: number; label: string; title: string }
-  let scene: 'walkout' | 'fulltime' | null = null, t = 0, stages: Stage[] = [], end = 0, settled: PitchFrame | null = null
+  let scene: 'walkout' | 'fulltime' | 'restart' | null = null, t = 0, stages: Stage[] = [], end = 0, settled: PitchFrame | null = null
   let captions: Caption[] = [], outTo = 0
   const sizes = new Float32Array(31)
   // THE KICK-OFF LINE-UP (owner, 5 Dec: "players when they run out the tunnel
@@ -202,15 +205,21 @@ export function createWalkout(d: WalkoutDeps): Walkout {
   // behind halfway, the 10 on the ball in the middle, the 15 sitting deep. The
   // away side receives: the eight forwards in two pods past the ten-metre line,
   // the 9 among them, the 10 behind, centres and wings fanned out, the 15 deep.
-  const kickoffAt = (): PitchFrame => {
+  //
+  // THE SECOND HALF (owner, 6 Dec 2026: "the two sides should change ends at
+  // half time"). The side that did not kick off the first half kicks off the
+  // second (Law 12), and the ends have changed: the home side now defends the
+  // high-x line, so the visitors kick off from the low-x half towards it. The
+  // shape is the same, the sides in it swapped: `homeKicks` false.
+  const kickoffAt = (homeKicks = true): PitchFrame => {
     const base = d.kickoff(), M = FIELD_W / 2
     const line = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13]   // all but the 10 and the 15
     const lane = [6, 63, 13, 56, 20, 49, 27, 43, 9, 60, 16, 53, 24]
-    const home = new Array<Pt>(15)
-    line.forEach((slot, k) => { home[slot] = { x: 48.2 - (k % 2) * 0.6, y: lane[k] } })
-    home[9] = { x: 46.5, y: M }
-    home[14] = { x: 27, y: M + 4 }
-    const away: Pt[] = [
+    const kick = new Array<Pt>(15)
+    line.forEach((slot, k) => { kick[slot] = { x: 48.2 - (k % 2) * 0.6, y: lane[k] } })
+    kick[9] = { x: 46.5, y: M }
+    kick[14] = { x: 27, y: M + 4 }
+    const recv: Pt[] = [
       { x: 61, y: 22 }, { x: 61.5, y: 25.5 }, { x: 61, y: 29 },     // props and hooker, left pod
       { x: 63, y: 44 }, { x: 63.5, y: 48 },                         // locks, right pod
       { x: 62, y: 41 }, { x: 62, y: 51 }, { x: 64.5, y: 26 },       // flankers, 8
@@ -219,7 +228,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
       { x: 79, y: 9 }, { x: 71, y: 21 }, { x: 71, y: 50 },          // wing, centres
       { x: 79, y: 61 }, { x: 88, y: M },                            // wing, 15
     ]
-    return { ...base, home, away, ref: { x: 52, y: M + 9 } }
+    return { ...base, home: homeKicks ? kick : recv, away: homeKicks ? recv : kick, ref: { x: 52, y: M + 9 } }
   }
   const frameOf = (base: PitchFrame, pos: Pt[]): PitchFrame => ({
     ...base, home: pos.slice(0, 15), away: pos.slice(15, 30), ref: pos[30], carrier: -1, lift: 0,
@@ -246,7 +255,8 @@ export function createWalkout(d: WalkoutDeps): Walkout {
   const show = (on: boolean) => {
     view.setActive(true)
     match.classList.remove('story-on')
-    match.classList.toggle('prematch', on && scene === 'walkout')
+    // (the second-half kick-off clears the feed and the story the same way)
+    match.classList.toggle('prematch', on && (scene === 'walkout' || scene === 'restart'))
     match.classList.toggle('fulltime', on && scene === 'fulltime')
   }
 
@@ -399,49 +409,79 @@ export function createWalkout(d: WalkoutDeps): Walkout {
       stages.push({ at, legs: go })
       at += doneAt(go) + 0.4
     }
-    // THE KICK-OFF ITSELF (owner, 5 Dec: "every game should start with the tunnel
-    // and players see it and the game kick off before cutting back to the
-    // commentary"): a beat with the ball on the 10's boot, then a short, high,
-    // contestable kick past the ten-metre line. The chase line runs up under it,
-    // the receiving pod gathers, and the moment it comes down the story takes over.
-    {
-      const M = FIELD_W / 2
-      const from = [...ko.home, ...ko.away, ko.ref].map(p => ({ x: p.x, y: p.y }))
-      const tee = { x: ko.home[9].x + 1, y: ko.home[9].y }
-      const land = { x: 63.5, y: 24 }
-      const HOLD = 1.1, FLY = 2.5
-      const still: Leg[] = from.map(p => ({ route: [p, p], L: 0, s: 0, T: 1, size: () => 1 }))
-      stages.push({ at, legs: still, ball: () => ({ ball: tee, lift: 0 }) })
-      captions.push({ from: at, to: at + HOLD + FLY, label: 'Kick-off', title: `${d.names.home} get us under way` })
-      at += HOLD
-      const run = (p: Pt, to: Pt, s: number, T: number): Leg => { const route = [p, to]; return { route, L: lenOf(route), s, T, size: () => 1 } }
-      const kick: Leg[] = from.map((p, i) => {
-        if (i === 30) return run(p, { x: 56, y: M - 4 }, 0.2, FLY)                     // the referee follows it
-        if (i < 15) {
-          if (i === 14) return run(p, { x: p.x + 8, y: p.y - 3 }, 0.3, FLY)           // the 15 steps up
-          // the chase: up and across towards where it is coming down, the near men hardest
-          const near = Math.max(0, 1 - Math.abs(p.y - land.y) / 30)
-          const to = { x: Math.min(land.x - 3, p.x + 9 + 5 * near), y: p.y + (land.y - p.y) * (0.15 + 0.35 * near) }   // up to them, not through them
-          return run(p, to, i === 9 ? 0.15 : 0.05 + (i % 5) * 0.05, FLY + 0.2)
-        }
-        // the receivers: the men nearest the drop come under it, the rest hold their width
-        const dd = Math.hypot(p.x - land.x, p.y - land.y)
-        const k = dd < 12 ? 0.75 : dd < 22 ? 0.3 : 0.08
-        const to = { x: p.x + (land.x - p.x) * k, y: p.y + (land.y - p.y) * k }
-        return run(p, to, 0.25, FLY - 0.2)
-      })
-      const flight = (u: number) => {
-        const v = Math.min(1, Math.max(0, u / FLY))
-        if (u >= FLY) return { ball: land, lift: 1.6 }                              // taken at the top of the jump
-        return { ball: { x: tee.x + (land.x - tee.x) * v, y: tee.y + (land.y - tee.y) * v }, lift: 0.2 + 15 * 4 * v * (1 - v) + 1.4 * v }
-      }
-      stages.push({ at, legs: kick, ball: flight })
-      at += FLY + 0.7
-      // where they finished, so nothing jumps as the view hands over to the story
-      const ends = kick.map(g => g.route[g.route.length - 1])
-      settled = { ...ko, home: ends.slice(0, 15), away: ends.slice(15, 30), ref: ends[30], ball: land, lift: 1.6 }
-    }
+    at = kickOff(ko, true, at, 'Kick-off', `${d.names.home} get us under way`)
     end = at
+  }
+
+  /**
+   * THE KICK-OFF ITSELF (owner, 5 Dec: "every game should start with the tunnel
+   * and players see it and the game kick off before cutting back to the
+   * commentary"): a beat with the ball on the 10's boot, then a short, high,
+   * contestable kick past the ten-metre line. The chase line runs up under it,
+   * the receiving pod gathers, and the moment it comes down the story takes over.
+   * Played from `ko` with the kicking side `homeKicks`; pushed onto the stages
+   * from `at`, and returns when it is over.
+   */
+  function kickOff(ko: PitchFrame, homeKicks: boolean, at: number, label: string, title: string): number {
+    const M = FIELD_W / 2
+    const kicker = homeKicks ? ko.home : ko.away
+    const kicks = (i: number) => i < 30 && (i < 15) === homeKicks
+    const from = [...ko.home, ...ko.away, ko.ref].map(p => ({ x: p.x, y: p.y }))
+    const tee = { x: kicker[9].x + 1, y: kicker[9].y }
+    const land = { x: 63.5, y: 24 }
+    const HOLD = 1.1, FLY = 2.5
+    const still: Leg[] = from.map(p => ({ route: [p, p], L: 0, s: 0, T: 1, size: () => 1 }))
+    stages.push({ at, legs: still, ball: () => ({ ball: tee, lift: 0 }) })
+    captions.push({ from: at, to: at + HOLD + FLY, label, title })
+    at += HOLD
+    const run = (p: Pt, to: Pt, s: number, T: number): Leg => { const route = [p, to]; return { route, L: lenOf(route), s, T, size: () => 1 } }
+    const kick: Leg[] = from.map((p, i) => {
+      if (i === 30) return run(p, { x: 56, y: M - 4 }, 0.2, FLY)                     // the referee follows it
+      if (kicks(i)) {
+        const slot = i % 15
+        if (slot === 14) return run(p, { x: p.x + 8, y: p.y - 3 }, 0.3, FLY)         // the 15 steps up
+        // the chase: up and across towards where it is coming down, the near men hardest
+        const near = Math.max(0, 1 - Math.abs(p.y - land.y) / 30)
+        const to = { x: Math.min(land.x - 3, p.x + 9 + 5 * near), y: p.y + (land.y - p.y) * (0.15 + 0.35 * near) }   // up to them, not through them
+        return run(p, to, slot === 9 ? 0.15 : 0.05 + (slot % 5) * 0.05, FLY + 0.2)
+      }
+      // the receivers: the men nearest the drop come under it, the rest hold their width
+      const dd = Math.hypot(p.x - land.x, p.y - land.y)
+      const k = dd < 12 ? 0.75 : dd < 22 ? 0.3 : 0.08
+      const to = { x: p.x + (land.x - p.x) * k, y: p.y + (land.y - p.y) * k }
+      return run(p, to, 0.25, FLY - 0.2)
+    })
+    const flight = (u: number) => {
+      const v = Math.min(1, Math.max(0, u / FLY))
+      if (u >= FLY) return { ball: land, lift: 1.6 }                              // taken at the top of the jump
+      return { ball: { x: tee.x + (land.x - tee.x) * v, y: tee.y + (land.y - tee.y) * v }, lift: 0.2 + 15 * 4 * v * (1 - v) + 1.4 * v }
+    }
+    stages.push({ at, legs: kick, ball: flight })
+    at += FLY + 0.7
+    // where they finished, so nothing jumps as the view hands over to the story
+    const ends = kick.map(g => g.route[g.route.length - 1])
+    settled = { ...ko, home: ends.slice(0, 15), away: ends.slice(15, 30), ref: ends[30], ball: land, lift: 1.6 }
+    return at
+  }
+
+  /** the second half: from wherever the last moment of the first left them,
+   *  everyone to the kick-off at the ends they have changed to, and the
+   *  visitors get it going again */
+  function buildRestart() {
+    const ko = kickoffAt(false)
+    const from = view.getFrame() ?? ko
+    settled = from
+    captions = []
+    const all: Pt[] = [...from.home, ...from.away, from.ref].map(p => ({ x: p.x, y: p.y }))
+    const to: Pt[] = [...ko.home, ...ko.away, ko.ref]
+    const tee = { x: ko.away[9].x + 1, y: ko.away[9].y }
+    const legs: Leg[] = all.map((p, i) => {
+      const route = [p, to[i]], L = lenOf(route)
+      return { route, L, s: (i % 15) * 0.04, T: Math.max(1.6, Math.min(3.4, L / 14 + 0.8)), size: () => 1 }
+    })
+    stages = [{ at: 0, legs, ball: () => ({ ball: tee, lift: 0 }) }]
+    const at = Math.max(...legs.map(g => g.s + g.T)) + 0.3
+    end = kickOff(ko, false, at, 'Second half', `${d.names.away} get it going again`)
   }
 
   /** full time: from wherever the last moment left them, nearest first, to the tunnel and in */
@@ -508,7 +548,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
     card.classList.remove('in')
     cap.classList.remove('in')
     show(false)
-    if (was === 'walkout') {
+    if (was === 'walkout' || was === 'restart') {
       if (settled) view.setFrame(settled)
       d.enterStory()
     } else if (was === 'fulltime') {
@@ -521,9 +561,10 @@ export function createWalkout(d: WalkoutDeps): Walkout {
     if (!scene) return
     show(true)
     pose()
-    if (scene === 'walkout') {
-      setScorebug('Kick-off')
-      chip.classList.toggle('in', t > 0.6 && t < outTo)
+    if (scene === 'walkout' || scene === 'restart') {
+      setScorebug(scene === 'walkout' ? 'Kick-off' : '2nd half')
+      // the pre-match pill is the walk-out's alone
+      chip.classList.toggle('in', scene === 'walkout' && t > 0.6 && t < outTo)
       const c = captions.find(x => t >= x.from && t < x.to)
       const key = c ? c.label + c.title : ''
       if (key !== capShown) {
@@ -565,6 +606,12 @@ export function createWalkout(d: WalkoutDeps): Walkout {
       buildFullTime()
       step()
     },
+    secondHalf() {
+      if (scene) return
+      scene = 'restart'; t = 0
+      buildRestart()
+      step()
+    },
     skip() {
       if (!scene) return false
       finish()
@@ -582,7 +629,9 @@ export function createWalkout(d: WalkoutDeps): Walkout {
     passed: upTo => benchAt(upTo),
     at(which, time) {
       if (scene !== which) {
-        if (which === 'walkout') { scene = 'walkout'; buildWalkout() } else { scene = 'fulltime'; fillCard(); buildFullTime() }
+        if (which === 'walkout') { scene = 'walkout'; buildWalkout() }
+        else if (which === 'restart') { scene = 'restart'; buildRestart() }
+        else { scene = 'fulltime'; fillCard(); buildFullTime() }
       }
       t = Math.max(0, Math.min(end - 0.01, time))
       step()

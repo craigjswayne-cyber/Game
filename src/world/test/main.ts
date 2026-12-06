@@ -33,7 +33,7 @@ import './test.css'
 import { newGame } from '../../game/newgame'
 import { beginMatch, stepTick, resolveDecision } from '../../game/matchEngine'
 import { mulberry32 } from '../../game/rng'
-import { buildClip, momentAt, frameAt, clipLength, clipTimeline, type ClipSpec } from '../../ui/HighlightClip'
+import { buildClip, momentAt, frameAt, clipLength, clipTimeline, attacksRight, secondHalfAt, type ClipSpec } from '../../ui/HighlightClip'
 import { statColours, matchKits, testColours } from '../kit'
 import { createWorldView, type PitchFrame } from '../view'
 import { backdropCss, type LightLook, type SkyNow } from '../light'
@@ -489,6 +489,8 @@ function celebrate(word: string, delta: string, ours = true, who?: { name?: stri
 // that minute; the ground fades in for each highlight and out again after. ----
 let ci = 0, t = 0, paused = false, hold = 0
 let mode: 'story' | 'clip' = 'story', storyAt = 0, acc = 0
+/** the second-half kick-off has been played this time round */
+let restarted = false
 let lastNow = performance.now()
 // ?minute=NN: start the story at that minute, with the next moment after it queued
 {
@@ -496,6 +498,7 @@ let lastNow = performance.now()
   if (q.has('minute') && Number.isFinite(want)) {
     const at = events.findIndex(e => e.min >= want)
     storyAt = at < 0 ? events.length - 1 : at
+    restarted = want > 40
     const c = clips.findIndex(c => c.at >= storyAt)
     ci = c < 0 ? clips.length : c
   }
@@ -639,7 +642,14 @@ function tick(now: number) {
       if (acc >= STEP) {
         acc = 0
         const target = ci < clips.length ? clips[ci].at : events.length
-        if (storyAt < target) story(storyAt++)
+        // THE ENDS CHANGE (owner, 6 Dec 2026): the first line of the second
+        // half, told or played, waits for the second-half kick-off at the
+        // other end (walkout.ts); the clips turn round with it (attacksRight)
+        const next = storyAt < target ? storyAt : target
+        if (!restarted && next > 0 && next < events.length && secondHalfAt(events[next].min) && !secondHalfAt(events[next - 1].min)) {
+          restarted = true
+          walk?.secondHalf()
+        } else if (storyAt < target) story(storyAt++)
         else if (ci < clips.length) enterClip(ci)
         else walk?.fullTime()                           // full time: off to the tunnel, then round again
       }
@@ -764,7 +774,7 @@ walk = createWalkout({
   kickoff: () => toFrame(clips[Math.min(ci, clips.length - 1)].spec, 0),
   lineups: startLineups, finals: { home: ctx.home.lineup, away: ctx.away.lineup },
   onAt: { home: (ctx.home as { onAt?: Map<number, number> }).onAt, away: (ctx.away as { onAt?: Map<number, number> }).onAt },
-  enterStory, onLoop: () => { ci = 0; storyAt = 0; shownTo = -1 },
+  enterStory, onLoop: () => { ci = 0; storyAt = 0; shownTo = -1; restarted = false },
 })
 if (clips.length && !q.has('minute')) walk.start()
 driveSky(minuteNow(), 0, true)
@@ -824,6 +834,8 @@ Object.assign(window, {
   __world: {
     view, clips: clips.length, events: events.length, kits,
     kinds: clips.map(c => c.spec.kind), lens: clips.map(c => c.len), ats: clips.map(c => c.at),
+    /** whose moment each clip is, and which way it runs on the picture (the ends change at half time) */
+    homeAtt: clips.map(c => c.spec.attackHome), right: clips.map(c => attacksRight(c.spec)),
     frameOf: (i: number, time: number) => toFrame(clips[i].spec, time),
     showLines: (i: number) => { shownTo = -1; showLines(i) },
     seek: (i: number, time: number) => {
@@ -851,6 +863,18 @@ Object.assign(window, {
       view.setScore(hName.textContent ?? '', aName.textContent ?? '', 0, 0, 0); walk?.at('walkout', t)
     },
     fulltime: (t: number) => { const last = events.length - 1; shownTo = -1; showLines(last); showPossession(last); walk?.at('fulltime', t) },
+    /** pose the second-half kick-off at t seconds (pause first): from the last
+     *  first-half moment's last frame, the score as it stood at half time */
+    restart: (t: number) => {
+      let ht = events.length - 1
+      while (ht > 0 && secondHalfAt(events[ht].min)) ht--
+      shownTo = -1; showLines(ht); showPossession(ht); restarted = true
+      if (!walk?.busy()) {
+        const last = [...clips].reverse().find(c => c.at <= ht)
+        if (last) view.setFrame(toFrame(last.spec, last.len))
+      }
+      walk?.at('restart', t)
+    },
     subs: () => walk?.subs(),
   },
 })
