@@ -258,3 +258,74 @@ html.still .line, html.still .card { transition: none; }
   .rain { display: none !important; }
   .mist, .snowfall, .arrive, .sb-score.pulse, .wo-chip i { animation: none; }
 }
+
+/* THE SIDE COLUMN: on a tall phone it is no box at all (display: contents), so
+   the stats, the cards and the controls sit in the page's own rows as before */
+.side { display: contents; }
+
+/* A PHONE ON ITS SIDE (owner, 6 Dec: "when switching to horizontal it all went
+   weird, zoomed out"). Wider than tall: the pitch is the picture, turned to run
+   across the screen (main.ts fit); the scorebug small in the top left; stats,
+   commentary and the speed check in a column on the right that scrolls on its
+   own, the controls at its foot under the right thumb; the ad under the pitch.
+   Every edge clear of the notch, whichever side the phone is turned to. */
+@media (orientation: landscape) {
+  .match { --side: clamp(292px, 35vw, 340px);
+    grid-template-columns: minmax(0, 1fr) var(--side); grid-template-rows: auto minmax(0, 1fr) 50px; }
+  .scorebug { grid-column: 1; grid-row: 1; justify-self: start; width: min(360px, calc(100% - 24px));
+    margin: max(8px, env(safe-area-inset-top)) 0 0 max(12px, env(safe-area-inset-left)); padding: 7px 12px 8px; }
+  .sb-team { font-size: 1rem; gap: 6px; }
+  .sb-score { font-size: 1.6rem; }
+  .sb-clock { font-size: .85rem; margin-top: 2px; }
+  .sb-poss { margin-top: 5px; grid-template-columns: 30px 1fr 30px; font-size: .78rem; }
+  .sb-poss i { height: 5px; }
+  .sb-label { font-size: .7rem; margin-top: 1px; }
+  .sb-crest { width: 26px; }
+  .sb-crest svg { width: 26px; height: auto; }
+  .spacer, .tag { grid-column: 1; grid-row: 2; }
+  .ad { grid-column: 1; grid-row: 3; padding-left: env(safe-area-inset-left); }
+
+  .side { grid-column: 2; grid-row: 1 / 4; position: relative; min-height: 0; display: grid;
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 6px;
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) 0; }
+  .story, .feed { grid-column: 1; grid-row: 1; margin: 0; }
+  .story { padding: 10px 12px; gap: 7px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .story::-webkit-scrollbar { display: none; }
+  .feed { align-self: end; }
+  .card { font-size: .92rem; padding: 8px 12px; }
+  .controls { grid-column: 1; grid-row: 2; margin: 0; gap: 5px; }
+
+  /* the stats a little tighter, so the commentary has room under them */
+  .st-head { font-size: .78rem; }
+  .st-rows { gap: 3px; padding-bottom: 5px; }
+  .st-row { grid-template-columns: 22px 1fr 22px; gap: 6px; font-size: .95rem; }
+  .st-row span { gap: 2px; font-size: .78rem; }
+  .st-row i { height: 4px; }
+  .st-sub { font-size: .74rem; }
+  .st-feed { flex: 1 1 0; min-height: 4.6rem; gap: 6px; }
+  .line { font-size: .9rem; grid-template-columns: 30px 1fr; }
+
+  /* the dock across the column, every puck still a thumb's width */
+  .dock { padding: 5px 8px; }
+  .puck { width: 46px; height: 46px; }
+  .puck svg { width: 20px; height: 20px; }
+  .puck.play { width: 58px; height: 58px; margin-top: -12px; }
+  .puck.play svg { width: 26px; height: 26px; }
+  .status { font-size: .82rem; }
+  .speed { padding: 6px 12px; font-size: .82rem; }
+  .speed b { font-size: 1.02rem; }
+  /* the verdict's small print one line each, so the column keeps room for the commentary */
+  .speed span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* between moments the ground stays, resting behind the column, rather than going dark */
+  .story-on .world, .story-on .focus { opacity: .75; }
+
+  .moment { right: var(--side); top: 44%; }
+  .sheet { left: max(12px, env(safe-area-inset-left)); right: calc(var(--side) + 6px); top: max(8px, env(safe-area-inset-top)); bottom: 8px; max-height: none; }
+  .hud { right: calc(var(--side) + 8px); bottom: 58px; }
+}
+/* a short phone on its side (360 to 400 tall): the scorebug gives the pitch a little more height */
+@media (orientation: landscape) and (max-height: 400px) {
+  .scorebug { width: min(330px, calc(100% - 24px)); padding: 6px 11px 7px; }
+  .sb-label { display: none; }
+}

@@ -217,6 +217,7 @@ root.innerHTML = `
     <div class="sb-label">${tr('matchday.stPossession')}</div>
   </div>
   <div class="spacer"></div>
+  <div class="side">
   <div class="story glass" aria-live="polite">
     <div class="st-head"><span class="h"></span><b>${tr('world.matchStats')}</b><span class="a"></span></div>
     <div class="st-rows"></div>
@@ -224,7 +225,6 @@ root.innerHTML = `
     <div class="st-feed"></div>
   </div>
   <div class="feed"></div>
-  <div class="tag glass"></div>
   <div class="controls">
     <div class="status"><span class="subs"></span><span class="kick"></span></div>
     <div class="dock">
@@ -235,6 +235,8 @@ root.innerHTML = `
       <button class="puck" data-act="settings" aria-label="Settings">${ICONS.settings}</button>
     </div>
   </div>
+  </div>
+  <div class="tag glass"></div>
   <div class="ad">50px banner ad</div>
   <div class="moment"></div>
   ${q.get('hud') ? '<div class="hud"></div>' : ''}
@@ -382,15 +384,51 @@ const minuteNow = () => {
   return events[Math.max(0, i)]?.min ?? 0
 }
 const host = $('.world'); host.appendChild(view.canvas)
+/** A PHONE ON ITS SIDE (owner, 6 Dec: "when switching to horizontal it all went
+ *  weird, zoomed out"). Wider than tall, the page is laid out for it (test.css):
+ *  the scorebug small in the top left, stats, commentary and the controls in a
+ *  column on the right, and the pitch turned to run across the screen in the
+ *  room left of that column, both sets of posts in view. The same CSS rule. */
+const WIDE = matchMedia('(orientation: landscape)')
+const LAND_YAW = Number(q.get('lyaw')) || 0.12
 const fit = () => {
   view.resize(host.clientWidth, host.clientHeight)
-  const top = $('.scorebug').getBoundingClientRect().bottom + 6
+  fitNames()
+  const sb = $('.scorebug').getBoundingClientRect()
+  const top = sb.bottom + 6
+  if (WIDE.matches) {
+    view.setYaw(LAND_YAW)
+    // the pitch in the room left of the column, under the scorebug and over the ad,
+    // clear of the notch where the phone has one on that side (the scorebug's own inset)
+    const side = $('.side').getBoundingClientRect(), ad = $('.ad').getBoundingClientRect()
+    view.setBand(top, host.clientHeight - ad.top + 6, Math.max(0, sb.left - 12), host.clientWidth - side.left + 6)
+    return
+  }
+  view.setYaw()
   // room for one commentary card above the controls; a second may sit over the near grass
   const controlsTop = $('.controls').getBoundingClientRect().top
   view.setBand(top, host.clientHeight - controlsTop + 84)
 }
-// the controls grow while the speed check's chip is up, and shrink when it is closed
-{ const ro = new ResizeObserver(fit); ro.observe(host); ro.observe($('.controls')) }
+// LONG NAMES (review M-16): "NEW ZEALAND" or a long French or Afrikaans name used to be cut
+// to "NEW ZEA..." at 390 px; each name steps its type down until it fits, the ellipsis only
+// a last resort below 0.75rem. Measured again whenever the scorebug changes shape.
+let namesAt = -1
+function fitNames() {
+  const w = $('.scorebug').clientWidth
+  if (w === namesAt) return
+  namesAt = w
+  for (const el of [$('.sb-team.home span'), $('.sb-team.away span')]) {
+    el.style.fontSize = ''
+    for (let rem = 1.15; el.scrollWidth > el.clientWidth + 1 && rem > 0.75; rem -= 0.05) el.style.fontSize = `${rem.toFixed(2)}rem`
+  }
+}
+// the controls grow while the speed check's chip is up, and shrink when it is closed;
+// turning the phone changes all of it (some phones report the turn before the new size)
+{
+  const ro = new ResizeObserver(fit); ro.observe(host); ro.observe($('.controls')); ro.observe($('.scorebug'))
+  WIDE.addEventListener('change', () => requestAnimationFrame(fit))
+  addEventListener('orientationchange', () => requestAnimationFrame(fit))
+}
 fit()
 
 // ---- score and commentary, read off the events up to the clock ----
@@ -761,12 +799,8 @@ const intl = previewIntl(q.get('intl'), view, [hName, aName], [hDot, aDot])
   ?? (!g.clubs[mfx.homeId] && !g.clubs[mfx.awayId] ? { home: mfx.homeId, away: mfx.awayId } : null)
 // and the stats panel names the two nations too, not the clubs underneath
 if (INTL_CODES) { $('.st-head .h').textContent = hName.textContent; $('.st-head .a').textContent = aName.textContent }
-// LONG NAMES (review M-16): "NEW ZEALAND" or a long French or Afrikaans name used to be cut
-// to "NEW ZEA..." at 390 px; each name steps its type down until it fits, the ellipsis only
-// a last resort below 0.75rem
-for (const el of [hName, aName]) {
-  for (let rem = 1.15; el.scrollWidth > el.clientWidth + 1 && rem > 0.75; rem -= 0.05) el.style.fontSize = `${rem.toFixed(2)}rem`
-}
+// the names are the nations' now: fit them again (fitNames, above)
+namesAt = -1; fitNames()
 walk = createWalkout({
   match: $('.match'), view, events, homeId: mfx.homeId, intl, gender: q.has('women') || g.gender === 'w' ? 'w' : 'm',
   names: { home: hName.textContent ?? '', away: aName.textContent ?? '' }, colours: TC ? SC : intl?.colours ?? { home: SC.home, away: SC.away },
