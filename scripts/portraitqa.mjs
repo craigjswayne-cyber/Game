@@ -148,7 +148,7 @@ try {
   ok(s.root === 'dark' || s.meta != null,
     'the page declares a colour scheme, so the browser will not force-dark it into grey')
 
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await report('wizard: competition')
@@ -177,15 +177,15 @@ try {
     return t
   }
   await trailAt('after picking a club')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Portrait')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
   const finalTrail = await trailAt('on the summary')
   ok(finalTrail.some(c => /Northampton/i.test(c.text)),
     `the club is named in full on the last step (${finalTrail.map(c => c.text).join(' | ')})`)
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav', { timeout: 15000 })
@@ -203,17 +203,17 @@ try {
   await report('tactics: pitch')
 
   await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Fixtures & Results')
+  await page.click('.submenu-item >> text=Fixtures & results')
   await page.waitForTimeout(500)
   await report('fixtures')
 
   // ---- THE LOUDEST BUTTON ON THE SCREEN, WHEREVER IT IS DRAWN --------------
   //
-  // Owner, v1.1.13, of Match Day: "kick off is still left?" - and it was.
+  // Owner, v1.1.13, of Match day: "kick off is still left?" - and it was.
   //
   // Portrait wraps the masthead onto two rows, and the rules that stretch the
   // control across row two only ever reached the APP masthead, whose moon and
-  // Continue sit inside a .mast-ctl group. Match Day builds its own masthead
+  // Continue sit inside a .mast-ctl group. Match day builds its own masthead
   // with the button as a direct child of the row, so it wrapped at its natural
   // width and sat hard against the left edge while every other screen's
   // Continue ran the full width. Two screens, one control, two places for the
@@ -301,7 +301,7 @@ try {
 
   // ---- the transfer filters on one line
   await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Transfer Centre')
+  await page.click('.submenu-item >> text=Transfer centre')
   await page.waitForSelector('.filter-line', { timeout: 8000 })
   const fr = await page.evaluate(() => {
     const rows = [...document.querySelectorAll('.filter-line')].map(row => {
@@ -365,7 +365,7 @@ try {
   await page.waitForSelector('.tab-bar', { timeout: 8000 })
   // 'Selection' is the team sheet pane (25B) - it has no thead, so the
   // heading law skips it and the four tables carry the check
-  for (const view of ['Selection', 'General Info', 'Stats', 'Game Time', 'Contracts']) {
+  for (const view of ['Selection', 'General info', 'Stats', 'Game time', 'Contracts']) {
     await page.click(`.tab-bar >> text=${view}`)
     await page.waitForTimeout(300)
     const t = await page.evaluate(() => {
@@ -411,7 +411,7 @@ try {
 
   // ---- the score column has one axis
   await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Fixtures & Results')
+  await page.click('.submenu-item >> text=Fixtures & results')
   await page.waitForTimeout(400)
   const sc = await page.evaluate(() => {
     const d = [...document.querySelectorAll('.rs-d')]

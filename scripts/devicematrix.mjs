@@ -135,18 +135,18 @@ for (const dev of DEVICES) {
     await page.goto(`${server.origin}/`)
     await page.waitForSelector('text=RUGBY', { timeout: 15000 })
 
-    await page.click('text=New Career')
+    await page.click('text=New career')
     await page.waitForSelector('text=English Premier Division')
     await page.click('text=English Premier Division')
     await page.waitForSelector('.club-tile')
     await report(page, dev.name, 'wizard: club pick')
     await page.click('.tile >> text=Northampton')
-    await page.waitForSelector('text=Star Player')
+    await page.waitForSelector('text=Star player')
     await page.click('.action-bar >> text=Confirm')
     await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Matrix')
-    await page.click('.speech-tile >> text=Forward Dominance')
+    await page.click('.speech-tile >> text=Forward dominance')
     await page.click('.action-bar >> text=Confirm')
-    await page.click('text="Start Career"')
+    await page.click('text="Start career"')
     await page.waitForSelector('.tut-box', { timeout: 15000 })
     await page.click('.tut-close .btn')
     await page.waitForSelector('.bottom-nav', { timeout: 15000 })
@@ -188,12 +188,12 @@ for (const dev of DEVICES) {
     }
 
     await page.click('.bottom-nav button[title="Hub"]')
-    await page.click('.submenu-item >> text=Fixtures & Results')
+    await page.click('.submenu-item >> text=Fixtures & results')
     await page.waitForTimeout(500)
     await report(page, dev.name, 'fixtures')
 
     await page.click('.bottom-nav button[title="Hub"]')
-    await page.click('.submenu-item >> text=Transfer Centre')
+    await page.click('.submenu-item >> text=Transfer centre')
     await page.waitForSelector('.filter-line', { timeout: 8000 })
     const measureSpread = () => page.evaluate(() =>
       [...document.querySelectorAll('.filter-line')].map(row => {

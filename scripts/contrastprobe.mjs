@@ -122,12 +122,12 @@ async function sweep(label, { night, systemScheme }) {
   try {
     await page.goto(`${server.origin}/`)
     await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-    await page.click('text=New Career')
+    await page.click('text=New career')
     await page.waitForSelector('[data-league="prem"]')
     await page.click('[data-league="prem"]')
     await page.waitForSelector('.club-tile')
     await page.click('.tile >> text=Northampton')
-    await page.waitForSelector('text=Star Player')
+    await page.waitForSelector('text=Star player')
     await page.click('.action-bar >> text=Confirm')
 
     // THE FIRST FIELD IN THE GAME. He could not see his own name in it.
@@ -136,9 +136,9 @@ async function sweep(label, { night, systemScheme }) {
     await page.fill(nameSel, 'A. Gaffer')
     report('the manager-name field', await measure())
 
-    await page.click('.speech-tile >> text=Forward Dominance')
+    await page.click('.speech-tile >> text=Forward dominance')
     await page.click('.action-bar >> text=Confirm')
-    await page.click('text="Start Career"')
+    await page.click('text="Start career"')
     await page.waitForSelector('.tut-box', { timeout: 15000 })
     await page.click('.tut-close .btn')
     await page.waitForSelector('.bottom-nav', { timeout: 15000 })
@@ -157,11 +157,11 @@ async function sweep(label, { night, systemScheme }) {
     // of buttons), so it too is measured for the record and reports none.
     for (const [where, menu, item, ...then] of [
       ['the leadership card and selection', 'Hub', 'Team'],
-      ['the game-time ledger', 'Hub', 'Team', '.tab-bar >> text=Game Time'],
-      ['the mentoring picker', 'Hub', 'Training & Staff'],
-      ['the medical search', 'Hub', 'Medical Centre'],
-      ['the transfer filters', 'Hub', 'Transfer Centre'],
-      ['the handbook search', 'Manager', "The Manager's Handbook"],
+      ['the game-time ledger', 'Hub', 'Team', '.tab-bar >> text=Game time'],
+      ['the mentoring picker', 'Hub', 'Training & staff'],
+      ['the medical search', 'Hub', 'Medical centre'],
+      ['the transfer filters', 'Hub', 'Transfer centre'],
+      ['the handbook search', 'Manager', "The manager's handbook"],
     ]) {
       await page.click(`.bottom-nav button[title="${menu}"]`)
       await page.waitForSelector('.submenu-item', { timeout: 8000 })

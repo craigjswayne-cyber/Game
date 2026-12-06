@@ -69,7 +69,7 @@ try {
   await S(() => { const st = window.rugbyStore.getState(); st.go('country'); st.touch() }); await page.waitForTimeout(500)
   ok(await page.locator('[data-nat-campaign] [data-step]').count() === 5, 'the campaign card shows the window\'s five steps')
   ok(await page.locator('[data-nc-target]').count() === 1, 'and the union\'s target')
-  ok(await page.locator('[data-nat-era]').count() === 1, 'the era card is on Club & Country')
+  ok(await page.locator('[data-nat-era]').count() === 1, 'the era card is on Club & country')
   await shot('campaign')
   await page.locator('[data-nc-announce]').click()
   await page.waitForSelector('[data-nc-reveal]', { timeout: 3000 })
@@ -91,7 +91,7 @@ try {
       for (const o of g.offers) if (o.status === 'pending' && o.forUser) o.status = 'rejected'
       window.rugbyStore.setState({ lastAdvanceAt: 0 }); st.continueWeek() })
     await page.waitForTimeout(350)
-    for (const b of ['On to the Week', 'Next Story', 'Matchday']) if (await page.locator(`text="${b}"`).count()) { await page.click(`text="${b}"`).catch(() => {}); await page.waitForTimeout(250) }
+    for (const b of ['On to the week', 'Next story', 'Matchday']) if (await page.locator(`text="${b}"`).count()) { await page.click(`text="${b}"`).catch(() => {}); await page.waitForTimeout(250) }
   }
   ok(await page.locator('text=YOUR TEST XV').count() > 0, 'the Test preview opens')
   ok(await page.locator('[data-nat-band]').count() === 1, 'under the nation\'s band')

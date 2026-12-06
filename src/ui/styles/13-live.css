@@ -249,7 +249,7 @@
      two lines and ran off both edges of a 320 screen, and off a 412 one in
      French (1.8.4 m12) */
   font-family: var(--cond); font-size: min(64px, 13vw); font-weight: 900;
-  letter-spacing: min(6px, 1.4vw); transform: rotate(-6deg); white-space: nowrap;
+  letter-spacing: min(6px, 1.4vw); transform: rotate(-6deg); white-space: nowrap; text-transform: uppercase;
   padding: 4px min(26px, 5vw); border: 5px solid currentColor; border-radius: 10px;
   background: rgba(255, 255, 255, .88);
   box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
@@ -274,7 +274,7 @@
   margin: 6px 12px 2px; font-size: 0.6875rem;
 }
 .last10 .l10-label {
-  font-family: var(--cond); letter-spacing: 1.2px; font-weight: 700;
+  font-family: var(--cond); letter-spacing: 1.2px; font-weight: 700; text-transform: uppercase;
   color: rgba(255, 255, 255, .55); white-space: nowrap;
   /* a long label gives way before the away count does: the French one pushed
      that count off a 320px screen and the match page scrolled sideways */
@@ -363,6 +363,7 @@
 }
 
 .tense-band {
+  text-transform: uppercase;
   margin: 4px 12px 2px;
   padding: 3px 8px;
   border-radius: 5px;
@@ -559,7 +560,7 @@
 .celebrate-box { text-align: center; color: var(--text-primary); padding: 24px; max-width: 560px; }
 .celebrate-box h1 {
   font-family: var(--display); font-weight: 900; font-size: 1.875rem; letter-spacing: 2px;
-  margin-top: 12px; line-height: 1.15;
+  margin-top: 12px; line-height: 1.15; text-transform: uppercase;
   text-shadow: 0 2px 24px rgba(227, 185, 46, .45);
   animation: cel-pop .7s cubic-bezier(.2, 1.5, .4, 1) both .15s;
 }

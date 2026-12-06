@@ -134,17 +134,17 @@ const check = async (name) => {
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY')
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Tap Size')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box')
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')
@@ -184,7 +184,7 @@ try {
   await check('Finances')
 
   // THE TREATMENT ROOM WITH SOMEBODY IN IT (release audit 1.7.1). The walk
-  // above reaches no screen where the Medical Centre's row controls exist -
+  // above reaches no screen where the Medical centre's row controls exist -
   // nobody is hurt in week one - so the specialist, the physio favour, "play
   // through it", "sign a medical joker" and "rest instead" had never once been
   // measured, and all of them were ~20px tall in a wrapping row. Seeded here:

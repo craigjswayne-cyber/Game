@@ -25,10 +25,10 @@ try {
     await page.addInitScript(() => localStorage.setItem('rm-night', '1'))
     await page.goto(`${server.origin}/`)
     await page.waitForSelector('text=RUGBY', { timeout: 20000 })
-    await page.click('text=New Career'); await page.click('text=English Premier Division'); await page.waitForSelector('.club-tile')
-    await page.click('.tile >> text=Northampton'); await page.waitForSelector('text=Star Player'); await page.click('.action-bar >> text=Confirm')
-    await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Pressure'); await page.click('.speech-tile >> text=Forward Dominance'); await page.click('.action-bar >> text=Confirm')
-    await page.click('text="Start Career"'); await page.waitForSelector('.tut-box', { timeout: 20000 }); await page.click('.tut-close .btn')
+    await page.click('text=New career'); await page.click('text=English Premier Division'); await page.waitForSelector('.club-tile')
+    await page.click('.tile >> text=Northampton'); await page.waitForSelector('text=Star player'); await page.click('.action-bar >> text=Confirm')
+    await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Pressure'); await page.click('.speech-tile >> text=Forward dominance'); await page.click('.action-bar >> text=Confirm')
+    await page.click('text="Start career"'); await page.waitForSelector('.tut-box', { timeout: 20000 }); await page.click('.tut-close .btn')
     for (let t = 0; t < 10 && !(await page.locator('text="Kick off"').count()); t++) { await page.click('.continue-btn'); await page.waitForTimeout(400) }
     await page.locator('text="Kick off"').first().click(); await page.click('.talk-modal .speech-tile >> nth=0')
     try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"') } catch {}

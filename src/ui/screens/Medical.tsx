@@ -263,7 +263,7 @@ export default function Medical() {
       }))}
 
       {section(t('medical.awayFromClub'), t('medical.awayFromClubSub'), away, p => ({
-        info: <span className="gold">{t(p.onLoan ? 'medical.onLoan' : 'medical.intlDuty')}</span>,
+        info: <span className="gold" style={{ textTransform: 'uppercase' }}>{t(p.onLoan ? 'medical.onLoan' : 'medical.intlDuty')}</span>,
       }))}
       {/* the floor of the Medical Centre (owner, 1.9.17) */}
       <AdSlot place="medical-foot" />

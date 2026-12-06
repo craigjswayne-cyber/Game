@@ -11,7 +11,7 @@
 //   a man the old Training screen could not show (outside the ten for focus,
 //     the twelve for plans) is found by the search, picked, and takes;
 //   the free places are printed, and a full book says so on the row;
-//   the Training screen's Club tab signposts mentoring to the Team Report,
+//   the Training screen's Club tab signposts mentoring to the Team report,
 //     which opens on its Mentoring tab; a young player is chosen, every
 //     eligible mentor is listed with position, leadership, caps and what he
 //     teaches (never the fit or a forecast: round 4 made a pairing a gamble
@@ -40,7 +40,7 @@ let fails = 0
 const ok = (c, what) => { console.log(`${c ? '  ok  ' : 'FAIL  '}${what}`); if (!c) fails++ }
 const G = fn => page.evaluate(fn)
 // development focus places: development.focusSlots. Five, plus one for each
-// Training Paddock level above 2 from 1.9.18, so it is read off this club's
+// Training paddock level above 2 from 1.9.18, so it is read off this club's
 // own paddock once the career is running (it was a flat five, and three before)
 let CAP = 5
 const noSideScroll = async label => {
@@ -52,11 +52,11 @@ const go = (screen, param) => page.evaluate(([s, p]) => window.rugbyStore.getSta
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=New Career'); await page.click('text=English Premier Division')
+  await page.click('text=New career'); await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile'); await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player'); await page.click('.action-bar >> text=Confirm')
-  await page.fill('input[placeholder="e.g. A. Gaffer"]', 'S'); await page.click('.speech-tile >> text=Forward Dominance')
-  await page.click('.action-bar >> text=Confirm'); await page.click('text="Start Career"')
+  await page.waitForSelector('text=Star player'); await page.click('.action-bar >> text=Confirm')
+  await page.fill('input[placeholder="e.g. A. Gaffer"]', 'S'); await page.click('.speech-tile >> text=Forward dominance')
+  await page.click('.action-bar >> text=Confirm'); await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 }); await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav', { timeout: 15000 })
 
@@ -105,7 +105,7 @@ try {
   await noSideScroll('development focus')
 
   // ---- personal plans ----
-  await page.locator('.tab-bar button', { hasText: 'Personal Plans' }).click()
+  await page.locator('.tab-bar button', { hasText: 'Personal plans' }).click()
   await page.waitForTimeout(150)
   const deep = await G(() => {
     const g = window.rugbyStore.getState().game
@@ -131,13 +131,13 @@ try {
   ok(acadRow > 0, `the men who do not qualify can be shown, each with why (${acadRow} academy rows)`)
   await noSideScroll('personal plans')
 
-  // ---- mentoring: the Team Report, the pairing ----
+  // ---- mentoring: the Team report, the pairing ----
   // The Training screen's Club tab (a signpost to mentoring and the estate)
-  // is gone (owner, round 4: "isn't needed"); mentoring lives on the Team Report.
+  // is gone (owner, round 4: "isn't needed"); mentoring lives on the Team report.
   ok(await page.locator('.tab-bar button', { hasText: /^Club$/ }).count() === 0, 'the Training screen has no Club tab')
   await G(() => window.rugbyStore.getState().go('report', 'mentoring'))
   await page.waitForSelector('[data-kid]')
-  ok(await G(() => window.rugbyStore.getState().nav.at(-1)?.screen) === 'report', 'mentoring opens on the Team Report')
+  ok(await G(() => window.rugbyStore.getState().nav.at(-1)?.screen) === 'report', 'mentoring opens on the Team report')
   ok(await page.locator('.tab-bar button.active', { hasText: 'Mentoring' }).count() === 1, 'on its Mentoring tab')
   await page.screenshot({ path: `${SHOTS}/mentoring-empty-412.png`, fullPage: true })
   const kid = await page.locator('[data-kid]').first().getAttribute('data-kid')
@@ -161,7 +161,7 @@ try {
   await page.waitForSelector('[data-pair]')
   const pairs = await G(() => (window.rugbyStore.getState().game.mentors ?? []).map(m => ({ ...m })))
   ok(pairs.length === 1 && String(pairs[0].kid) === kid && String(pairs[0].senior) === mentor && pairs[0].since != null,
-    'the pairing is made from the Team Report, with its ledger open')
+    'the pairing is made from the Team report, with its ledger open')
   ok(/Too early to tell/.test(await page.locator('[data-pair]').first().innerText()), 'and its card says only that it is too early to tell')
   await page.screenshot({ path: `${SHOTS}/mentoring-paired-412.png`, fullPage: true })
   await noSideScroll('mentoring')
@@ -197,7 +197,7 @@ try {
   await page.waitForSelector('[data-dev-row]')
   await page.screenshot({ path: `${SHOTS}/focus-360.png` })
   await noSideScroll('development focus at 360')
-  await page.locator('.tab-bar button', { hasText: 'Personal Plans' }).click()
+  await page.locator('.tab-bar button', { hasText: 'Personal plans' }).click()
   await page.waitForTimeout(150)
   await page.screenshot({ path: `${SHOTS}/plans-360.png` })
   await noSideScroll('personal plans at 360')
@@ -212,5 +212,5 @@ if (errors.length) {
   for (const e of [...new Set(errors)]) console.error('  ' + e)
   fails += errors.length
 }
-console.log(fails ? `\nDEV PICK UI FAILED (${fails})` : '\nDEV PICK UI PASSED: any qualifying man can be picked, mentoring lives on the Team Report, and all of it survives a reload')
+console.log(fails ? `\nDEV PICK UI FAILED (${fails})` : '\nDEV PICK UI PASSED: any qualifying man can be picked, mentoring lives on the Team report, and all of it survives a reload')
 process.exit(fails ? 1 : 0)

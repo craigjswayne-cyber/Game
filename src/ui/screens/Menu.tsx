@@ -153,7 +153,7 @@ export default function Menu() {
           "French"): somebody hunting for their language is scanning for the
           word they would use for it. */}
       <div className="lang-row" style={{ marginTop: 32, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-        <span className="muted" style={{ fontSize: '0.75rem', letterSpacing: 1 }}>{t('menu.language')}</span>
+        <span className="muted" style={{ fontSize: '0.75rem', letterSpacing: 1, textTransform: 'uppercase' }}>{t('menu.language')}</span>
         {/* a dropdown, not a button row (owner, v1.2.0: "languages to be a
             drop down menu"): five names no longer fit across a phone, and a
             native select is the one control every platform renders well at

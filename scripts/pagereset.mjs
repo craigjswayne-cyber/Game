@@ -16,10 +16,10 @@ const page = await context.newPage()
 const errs = []
 page.on('pageerror', e => errs.push(e.message))
 await page.goto(server.origin + '/')
-await page.click('text=New Career'); await page.click('text=English Premier Division')
+await page.click('text=New career'); await page.click('text=English Premier Division')
 await page.click('.tile >> text=Leicester'); await page.click('.action-bar >> text=Confirm')
 await page.fill('input[placeholder="e.g. A. Gaffer"]', 'T'); await page.click('.action-bar >> text=Confirm')
-await page.click('text="Start Career"')
+await page.click('text="Start career"')
 await page.locator('.tut-box').or(page.locator('.bottom-nav')).first().waitFor({ timeout: 20000 })
 if (await page.locator('.tut-box').count()) await page.click('.tut-close .btn')
 
@@ -59,7 +59,7 @@ await page.waitForTimeout(500)
 const onAttrs = await page.evaluate(() => ({
   tab: document.querySelector('.tab-bar button.active')?.textContent,
   attrs: !!document.querySelector('.fm-attrs'),
-  title: document.querySelector('.masthead')?.textContent?.includes('Player Profile'),
+  title: document.querySelector('.masthead')?.textContent?.includes('Player profile'),
 }))
 ok(onAttrs.title && onAttrs.tab === 'Attributes' && onAttrs.attrs, `and it opens his page on the Attributes tab (${JSON.stringify(onAttrs)})`)
 

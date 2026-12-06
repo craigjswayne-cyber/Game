@@ -153,7 +153,7 @@ console.log(`promise: "${t('pro.academyDesc', { n: PRO_SEASONS.academy })}"`)
         startProChallenge(g, 'academy')
         g.clubs[uid].budget = 50_000_000; g.clubs[uid].wageBudget *= 3; g.players[p.id].loanOpt = true as never
         const r = loanBuy(g, p.id)
-        line('INFO', `A6 loanBuy has no Academy Only guard of its own (${r.ok ? 'it BOUGHT a loanee with the challenge on' : `refused here: ${r.k}`}); unreachable in play because the club starts with ${loanees.length} loanees and loanIn is blocked`)
+        line('INFO', `A6 loanBuy has no Academy only guard of its own (${r.ok ? 'it BOUGHT a loanee with the challenge on' : `refused here: ${r.k}`}); unreachable in play because the club starts with ${loanees.length} loanees and loanIn is blocked`)
         shown = true
         break
       }
@@ -513,7 +513,7 @@ if (!QUICK) {
       verdict(a.outside.length > 0 && b.outside.length === 0,
         'A14 the summer board top-up of a short squad (20 seniors) brings no outside player in',
         `control: ${a.outside.length} outside arrivals (${a.board} "Board signing" letters); challenge: ${b.outside.length} outside, ${b.kidsSenior.length} generated young pros on senior deals, ${b.kidsAcad.length} academy intake`)
-      line('INFO', `under Academy Only the board fills the short squad with ${b.kidsSenior.length} newly generated 19-20 year-olds on senior contracts (rollover/squads.ts): not from outside, but not from the manager's academy either`,
+      line('INFO', `under Academy only the board fills the short squad with ${b.kidsSenior.length} newly generated 19-20 year-olds on senior contracts (rollover/squads.ts): not from outside, but not from the manager's academy either`,
         b.kidsSenior.slice(0, 6).map(p => `${p.pos} ${p.age}y ca${p.ca}`).join(', '))
     }
     toNextSeason(g, watch)
@@ -572,7 +572,7 @@ if (!QUICK) {
       const ctl = clone(pre); ctl.proChallenge = null
       finishSeason(ctl)
       const c = g.clubs[uid], cc = ctl.clubs[uid]
-      // and the same summer under the other no-board-money rule (Fire Sale's flag), which does not halve:
+      // and the same summer under the other no-board-money rule (Fire sale's flag), which does not halve:
       // the purse the board sets before Shoestring's cut, with the objective bonus withheld in both
       const twin = clone(pre); twin.proChallenge = { ...twin.proChallenge!, id: 'firesale' }
       finishSeason(twin)
@@ -713,7 +713,7 @@ if (!QUICK) {
     verdict(g.proChallenge?.done === true && g.season - g.proChallenge.since === SHOESTRING_RUN && g.news.some(n => n.k === 'news.proDone') && !g.careerOver,
       'E2E shoestring: three targets met on the pitch, detected and announced at the third real summer, not before', `streak by summer: ${streaks.join(',')}; done=${g.proChallenge?.done}; finishes=${g.mgr.finishes.map(f => f.pos).join(',')}; celebration=${g.celebration?.hk ?? 'none'}`)
   }
-  // the Fire Sale money, at other clubs
+  // the Fire sale money, at other clubs
   console.log('\n=== FIRE SALE MONEY AT OTHER CLUBS ===')
   for (const [club, seed] of (process.env.MORE ?? 'bath:7,ealing:13,toulouse:29').split(',').map(x => x.split(':') as [string, string])) {
     let base: GameState

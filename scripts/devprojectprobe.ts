@@ -4,7 +4,7 @@
  * Owner's "mastery" brief for development: hidden learning traits the coaches
  * discover, a plan with a primary and a secondary programme whose weeks are
  * uneven, growth driven by minutes, confidence, the right shirt, the side's
- * style, mentoring, the staff and the Centre of Excellence, a ceiling that
+ * style, mentoring, the staff and the Centre of excellence, a ceiling that
  * drifts with a man's seasons, estimates that update in words and never show
  * the number, and a timeline on the player screen. All of it is
  * game/devproject.ts, hooked into season.ts (the week), rollover.ts (the
@@ -17,7 +17,7 @@
  *      without moving the rating; a programme on the quick group lands more
  *      often than one on the slow group; the tempo moves growth by age.
  *   2. THE DRIVERS pull the right way and are bounded: minutes, confidence
- *      (and form), position, style fit, the Centre of Excellence; the week's
+ *      (and form), position, style fit, the Centre of excellence; the week's
  *      multiplier never leaves 0.6..1.45 and its spells average one; the
  *      world's young men average one; a heavy load is a heavy load.
  *   3. CEILINGS DRIFT WITHIN BOUNDS. A stalled season lowers, a breakthrough
@@ -172,10 +172,10 @@ console.log('--- 2. the drivers pull the right way, and are bounded')
     Object.assign(tc, keep)
     ok(good === 1 && bad === -1, 'style fit: an expansive side suits a quick handler, a forward-oriented one leans on his slow set piece')
   } else ok(false, 'found a quick handler who is slow at the set piece')
-  // the Centre of Excellence, for an under-21
+  // the Centre of excellence, for an under-21
   const coe = (lvl: number) => { h.clubs[h.userClubId].facilities = { ...h.clubs[h.userClubId].facilities, academy: lvl }; return driveParts(h, at({})).coe }
   const c0 = coe(0), c5 = coe(5)
-  ok(c5 > 0 && c0 < 0, `the Centre of Excellence: level 0 ${c0.toFixed(3)}, level 5 ${c5.toFixed(3)} a week`)
+  ok(c5 > 0 && c0 < 0, `the Centre of excellence: level 0 ${c0.toFixed(3)}, level 5 ${c5.toFixed(3)} a week`)
   // bounds: every combination
   let lowest = 9, highest = 0
   for (const ratings of [[3, 3, 3], [10, 10, 10]]) for (const lastWk of [19, 2]) for (const lvl of [0, 5]) for (const age of [17, 20, 23]) {
@@ -306,7 +306,7 @@ console.log('--- 4. estimates update, and never expose the truth')
   h.staff.assistant = 3
   h.clubs[h.userClubId].facilities = { ...h.clubs[h.userClubId].facilities, academy: 3 }
   ok(youthPaMargin(h, { ...k, age: 18 } as Player) < youthPaMargin(g, { ...k, age: 18 } as Player) || youthPaMargin(g, { ...k, age: 18 } as Player) === 1,
-    'a good assistant and Centre of Excellence see further')
+    'a good assistant and Centre of excellence see further')
   const before = scoutPa(h, k)
   k.pa = Math.min(99, k.pa + 4)
   ok(scoutPa(h, k) > before, 'when the ceiling moves, the estimate follows it')

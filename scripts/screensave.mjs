@@ -17,14 +17,14 @@
 //   a till with no advert bridge locks no skin behind a product it never sells
 //   a file that is shaped like a save but has nothing to play is refused on
 //     import, the same as on load
-//   the title screen's Load Career list asks before it deletes a career
+//   the title screen's Load career list asks before it deletes a career
 //   a match left mid-play is still going when the game reopens, and says so
 //     (1.8.2, tester note 1.4: no more closing the game on a losing match)
 //
 // and the four the owner added for 1.8.1:
 //
 //   the Discord link is off the title screen, at the foot of Home and on the
-//     manager's menu under Main Menu, a plain link opened in a new tab
+//     manager's menu under Main menu, a plain link opened in a new tab
 //   the pre-match choice no longer promises "every minute"
 //   the goal kickers are two rows that open a sheet, like the leadership card
 //   the About page's contact mail opens with the game's name as its subject
@@ -45,16 +45,16 @@ const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM 
 async function career(page, club = 'Leicester') {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click(`.tile >> text=${club}`)
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Save Tester')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav', { timeout: 15000 })
@@ -90,7 +90,7 @@ try {
     const rows = await page.locator('.submenu .submenu-item').evaluateAll(els => els.map(e => ({ tag: e.tagName, text: e.textContent.trim(), href: e.getAttribute('href') })))
     const i = rows.findIndex(r => /Discord/.test(r.text))
     ok(i > 0 && rows[i].tag === 'A' && rows[i].href === 'https://discord.gg/kJg5NdsRnq', `the manager's menu has it as a link (${rows[i]?.tag} ${rows[i]?.href})`)
-    ok(i > 0 && /Main Menu/.test(rows[i - 1].text), `directly under ${rows[i - 1]?.text}`)
+    ok(i > 0 && /Main menu/.test(rows[i - 1].text), `directly under ${rows[i - 1]?.text}`)
     await page.mouse.click(400, 450)
     await page.waitForTimeout(200)
   }
@@ -280,9 +280,9 @@ try {
 
   say('\n--- the title screen asks before deleting')
   await page.evaluate(() => window.rugbyStore.getState().toTitle())
-  await page.waitForSelector('text=Load Career', { timeout: 10000 })
+  await page.waitForSelector('text=Load career', { timeout: 10000 })
   ok(await page.locator('.title-screen a[href*="discord"]').count() === 0, 'the title screen no longer carries the Discord link')
-  await page.click('text=Load Career')
+  await page.click('text=Load career')
   await page.waitForTimeout(300)
   const cross = page.locator('.title-screen .btn.danger').first()
   const count0 = await page.locator('.title-screen .btn.danger').count()

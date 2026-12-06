@@ -1,5 +1,5 @@
 // Probe: changing a marquee player (1.9.14, player feedback: "Not sure if an
-// issue or user error, but I can't change my Marquee Players"). Every career
+// issue or user error, but I can't change my Marquee players"). Every career
 // starts with both slots filled (cap.ts names the two biggest wages), and a
 // player page with both taken showed nothing at all. Now: it says both are
 // taken and offers the swap with either; the swap moves the slot; the Finances
@@ -32,10 +32,10 @@ try {
   await page.waitForTimeout(300)
   const after = await S(() => { const g = window.rugbyStore.getState().game; return g.clubs[g.userClubId].marquee })
   ok(after.includes(st.other) && !after.includes(st.marquee[0]) && after.length === 2, 'the swap puts this player in the first slot and takes the other out')
-  ok(await page.locator('.btn:has-text("Marquee Player: tap to remove")').count() === 1, 'and the page now offers to remove him')
+  ok(await page.locator('.btn:has-text("Marquee player: tap to remove")').count() === 1, 'and the page now offers to remove him')
   // the Finances list opens the player
   await S(() => window.rugbyStore.getState().go('finances'))
-  await page.locator('button:has-text("Cap & Squad"), button:has-text("Cap")').first().click({ timeout: 4000 })
+  await page.locator('button:has-text("Cap & squad"), button:has-text("Cap")').first().click({ timeout: 4000 })
   const row = page.locator('[data-marquee-row]').first()
   await row.waitFor({ timeout: 4000 })
   const rid = Number(await row.getAttribute('data-marquee-row'))

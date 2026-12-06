@@ -51,20 +51,20 @@ for (const night of [true, false]) {
   try {
     await page.goto(`${server.origin}/`)
     await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-    await page.click('text=New Career')
+    await page.click('text=New career')
     await page.click('text=English Premier Division')
     await page.waitForSelector('.club-tile')
     await page.click('.tile >> text=Northampton')
-    await page.waitForSelector('text=Star Player')
+    await page.waitForSelector('text=Star player')
     await page.click('.action-bar >> text=Confirm')
     const nameSel = 'input[placeholder="e.g. A. Gaffer"]'
     await page.waitForSelector(nameSel)
     let bare = await unnamed(page)
     ok(bare.length === 0, `${theme}: the manager-name step names every field${bare.length ? ': ' + bare[0] : ''}`)
     await page.fill(nameSel, 'Key Board')
-    await page.click('.speech-tile >> text=Forward Dominance')
+    await page.click('.speech-tile >> text=Forward dominance')
     await page.click('.action-bar >> text=Confirm')
-    await page.click('text="Start Career"')
+    await page.click('text="Start career"')
     await page.waitForSelector('.tut-box', { timeout: 15000 })
     await page.click('.tut-close .btn')
     await page.waitForSelector('.bottom-nav')
@@ -80,8 +80,8 @@ for (const night of [true, false]) {
     await page.click('.bottom-nav button[title="Hub"]')
     await page.click('.submenu-item >> text="Team"')
     // the Team screen opens on Selection, whose rows pick a shirt; the
-    // General Info list is the one whose rows open a player
-    await page.click('.tab-bar >> text=General Info')
+    // General info list is the one whose rows open a player
+    await page.click('.tab-bar >> text=General info')
     await page.waitForSelector('.dtable tbody tr[data-row-nav]')
     const rows = await page.locator('.dtable tbody tr[data-row-nav][tabindex="0"]').count()
     ok(rows >= 15, `${theme}: squad rows are rows a keyboard opens, in the tab order (${rows})`)
@@ -112,7 +112,7 @@ for (const night of [true, false]) {
     await page.waitForTimeout(300)
     ok(await screen(page) === 'player', `${theme}: Enter on the row opens the player (${await screen(page)})`)
     await page.evaluate(() => window.rugbyStore.getState().go('squad'))
-    await page.click('.tab-bar >> text=General Info')
+    await page.click('.tab-bar >> text=General info')
     await page.waitForSelector('.dtable th.th-sort')
 
     // 2. a sortable header from the keyboard

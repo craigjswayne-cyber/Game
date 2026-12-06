@@ -209,23 +209,23 @@ for (const { code, label } of LANGS) {
 
 // ---- English is a test selector as well as a string -----------------------
 //
-// Forty browser harnesses find buttons with text=New Career and the like. If a
+// Forty browser harnesses find buttons with text=New career and the like. If a
 // tidy-up ever rewords the English side of the dictionary, those go red with a
 // timeout and no clue why - so the handful the harnesses depend on are pinned.
 {
   const PINNED: [string, string][] = [
-    ['menu.newCareer', 'New Career'],
-    ['menu.loadCareer', 'Load Career'],
+    ['menu.newCareer', 'New career'],
+    ['menu.loadCareer', 'Load career'],
     ['nav.home', 'Home'],
     ['titles.squad', 'Team'],
-    ['groups.handbook', "The Manager's Handbook"],
-    ['groups.bug', 'Report a Bug'],
+    ['groups.handbook', "The manager's handbook"],
+    ['groups.bug', 'Report a bug'],
     // the new-career wizard, which every browser harness walks through before
     // it can measure anything at all
     ['wizard.confirm', 'Confirm'],
-    ['wizard.startCareer', 'Start Career'],
+    ['wizard.startCareer', 'Start career'],
     ['wizard.namePlaceholder', 'e.g. A. Gaffer'],
-    ['wizard.starPlayer', 'Star Player'],
+    ['wizard.starPlayer', 'Star player'],
     ['selection.bestXV', 'Best XV'],
     ['tacticsScreen.tabPrep', 'Prep'],
     ['tacticsScreen.tabPlan', 'Game plan'],
@@ -246,7 +246,7 @@ for (const { code, label } of LANGS) {
     ['matchday.spdFast', 'Fast'],
     ['matchday.stakes', 'The stakes'],
     ['matchday.storySoFar', 'The story so far'],
-    ['dayroom.treatmentRoom', 'Treatment Room'],
+    ['dayroom.treatmentRoom', 'Treatment room'],
   ]
   for (const [k, want] of PINNED) {
     ok(tIn('en', k) === want, `en.${k} is still "${want}" (browser harnesses select on it)`)

@@ -24,7 +24,7 @@
  * the card names the reason it actually hit.
  *
  * This probe stays because the property is worth holding whatever the cause:
- * a heal bought from the Medical Centre mends the squad AND the table shows it,
+ * a heal bought from the Medical centre mends the squad AND the table shows it,
  * without navigating away and back.
  *
  * Run: node scripts/healrefresh.mjs
@@ -42,17 +42,17 @@ const page = await browser.newPage({ viewport: { width: 412, height: 915 }, devi
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Heal Test')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForTimeout(500)
@@ -76,8 +76,8 @@ try {
   ok(hurtNames.length === 4, `four men are in the treatment room (${hurtNames.join(', ')})`)
 
   await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Medical Centre')
-  await page.waitForSelector('text=Treatment Room')
+  await page.click('.submenu-item >> text=Medical centre')
+  await page.waitForSelector('text=Treatment room')
   const before = await page.locator('main').innerText()
   const listedBefore = hurtNames.filter(n => before.includes(n))
   ok(listedBefore.length === 4, `all four are named on the table (${listedBefore.length}/4)`)

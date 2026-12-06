@@ -8,7 +8,7 @@
 // slower than this box):
 //
 //   launch   navigation to the title screen painted (cold: fresh context)
-//   career   Start Career tapped to Home on screen
+//   career   Start career tapped to Home on screen
 //   match    the live match: requestAnimationFrame deltas over 8 s of full
 //            mode - mean, p95, share of frames over 33 ms - and long tasks
 import { chromium } from 'playwright-core'
@@ -40,19 +40,19 @@ async function run(port) {
   const out = {}
   let t = Date.now()
   await page.goto(`http://localhost:${port}/`)
-  await page.waitForSelector('text=New Career')
+  await page.waitForSelector('text=New career')
   out.launch = Date.now() - t
   out.fcp = await page.evaluate(() => Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? -1))
   // LAUNCH_ONLY=1: many cheap samples of the one number that varies most
   if (process.env.LAUNCH_ONLY) { await ctx.close(); out.match = {}; out.career = NaN; return out }
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.click('text=English Premier Division')
   await page.click('.tile >> text=Leicester')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Perf')
   await page.click('.action-bar >> text=Confirm')
   t = Date.now()
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box')
   out.career = Date.now() - t
   await page.click('.tut-close .btn')

@@ -122,7 +122,7 @@ console.log('\n--- E: cancels a purchase; stays free, cadence unchanged')
   ok(!d.pro && d.f.firstPromptShown && !d.f.firstOfferShown, 'a cancelled sheet grants nothing and spends nothing else')
   d.match(true)
   ok(d.safe(false) === 'offer', 'the offer still follows the first competitive match')
-  // cancels the offer's sheet too, then Continue Free
+  // cancels the offer's sheet too, then Continue free
   d.f = proOfferAnswered(d.f, false)
   let n = 0
   for (let i = 0; i < 10; i++) { d.match(true); if (d.safe(false)) n++ }

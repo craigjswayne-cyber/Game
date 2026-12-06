@@ -109,17 +109,17 @@ try {
   step('measuring title')
   rows.push(['title', await both(page)])
 
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Colour Gaffer')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('text=Welcome to Northampton', { timeout: 15000 })
@@ -139,7 +139,7 @@ try {
   for (const [item, label, anchor] of [
     ['Team', 'squad', '.dtable'],
     ['Tactics', 'tactics', '.tab-bar'],
-    ['Club Information', 'club', 'text=DRESSING ROOM'],
+    ['Club information', 'club', 'text=DRESSING ROOM'],
   ]) {
     await page.click('.bottom-nav button[title="Hub"]')
     await page.click(`.submenu-item >> text=${item}`)

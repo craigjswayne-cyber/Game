@@ -60,20 +60,20 @@ async function phone(mode) {
   const errs = []
   page.on('pageerror', e => errs.push(e.message))
   await page.goto(`${server.origin}/`)
-  await page.waitForSelector('text=New Career')
-  await page.click('text=New Career')
+  await page.waitForSelector('text=New career')
+  await page.click('text=New career')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.locator('.tut-box').or(page.locator('.bottom-nav')).first().waitFor()
   if (await page.locator('.tut-box').count()) await page.click('.tut-close .btn')
   await page.evaluate(() => window.rugbyStore.getState().go('saves'))
-  await page.waitForSelector('text=Export Career')
+  await page.waitForSelector('text=Export career')
   return { ctx, page, errs }
 }
 
@@ -88,7 +88,7 @@ try {
     // the career on screen offers no Delete: the next autosave wrote it back (1.9.5)
     const active = page.locator('.card', { hasText: 'ACTIVE' }).first()
     ok(await active.count() === 1 && await active.locator('button', { hasText: 'Delete' }).count() === 0, 'the active save has no Delete button')
-    await page.click('button:has-text("Export Career")')
+    await page.click('button:has-text("Export career")')
     await page.waitForTimeout(800)
     const r = await page.evaluate(() => ({ files: globalThis.__files, shared: globalThis.__shared, uid: window.rugbyStore.getState().game.userClubId, week: window.rugbyStore.getState().game.week }))
     const names = Object.keys(r.files)
@@ -107,7 +107,7 @@ try {
   say('--- the shell: two quick taps')
   {
     const { ctx, page } = await phone('slow')
-    await page.click('button:has-text("Export Career")')
+    await page.click('button:has-text("Export career")')
     await page.click('button:has-text("Send a copy")', { force: true }).catch(() => {})
     await page.waitForTimeout(1800)
     const r = await page.evaluate(() => ({ writes: globalThis.__writes, shared: globalThis.__shared.length }))
@@ -129,7 +129,7 @@ try {
   say('--- the shell: the write fails')
   {
     const { ctx, page } = await phone('nowrite')
-    await page.click('button:has-text("Export Career")')
+    await page.click('button:has-text("Export career")')
     await page.waitForTimeout(800)
     const m = await msg(page)
     ok(!/exported\. keep the file safe/i.test(m), 'never "exported" for a file that was not written')
@@ -140,7 +140,7 @@ try {
   say('--- the shell: the disk fills part way through')
   {
     const { ctx, page } = await phone('noappend')
-    await page.click('button:has-text("Export Career")')
+    await page.click('button:has-text("Export career")')
     await page.waitForTimeout(800)
     const m = await msg(page)
     const shared = await page.evaluate(() => globalThis.__shared.length)
@@ -165,7 +165,7 @@ try {
       return { mgr: g.managerName, uid: g.userClubId, season: g.season, week: g.week, cash: c.balance ?? c.finances?.balance ?? null,
         squad: c.players.length, comps: Object.keys(g.comps).sort().join(','), fixtures: g.fixtures.length, players: Object.keys(g.players).length }
     })
-    await page.click('button:has-text("Export Career")')
+    await page.click('button:has-text("Export career")')
     await page.waitForTimeout(800)
     const text = await page.evaluate(() => Object.values(globalThis.__files)[0])
     const second = JSON.parse(text); second.managerName = 'Second Gaffer'
@@ -178,7 +178,7 @@ try {
     })
     ok(JSON.stringify(got) === JSON.stringify(want), `the imported career is the exported one: manager, club, date, money, squad, competitions (${got.mgr}, ${got.players} players)`)
     await page.evaluate(() => window.rugbyStore.getState().go('saves'))
-    await page.waitForSelector('text=Export Career')
+    await page.waitForSelector('text=Export career')
     await page.setInputFiles('input[type=file]', { name: 'second.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(second)) })
     await page.waitForFunction(() => window.rugbyStore.getState().saveSlot === 'imported-2', null, { timeout: 15000 }).catch(() => {})
     const slots = await page.evaluate(async () => {
@@ -191,9 +191,9 @@ try {
     ok(slots.slot === 'imported-2' && slots.imported2 === 'Second Gaffer', `a second import gets its own slot (${slots.slot})`)
     ok(slots.imported === want.mgr, `and the first imported career is still there, untouched (${slots.imported})`)
     await page.evaluate(() => window.rugbyStore.getState().go('saves'))
-    await page.waitForSelector('text=Other Saves')
+    await page.waitForSelector('text=Other saves')
     const other = await page.locator('.content').innerText()
-    ok(/imported\b/.test(other) && /imported-2/.test(other), 'both are listed under Other Saves, ready to load')
+    ok(/imported\b/.test(other) && /imported-2/.test(other), 'both are listed under Other saves, ready to load')
     ok(errs.length === 0, `no page errors${errs.length ? ': ' + errs[0] : ''}`)
     await ctx.close()
   }
@@ -203,7 +203,7 @@ try {
     const { ctx, page } = await phone(null)
     const [dl] = await Promise.all([
       page.waitForEvent('download', { timeout: 5000 }).catch(() => null),
-      page.click('button:has-text("Export Career")'),
+      page.click('button:has-text("Export career")'),
     ])
     ok(!!dl && /\.json$/.test(dl.suggestedFilename()), 'Export still downloads a file in a browser')
     await ctx.close()

@@ -1,7 +1,7 @@
 /**
  * ---- RECENT COVERAGE MEANS RECENT ----
  *
- * The owner's screenshot of the Press Room was taken in week 8 of 2025-26 and
+ * The owner's screenshot of the Press room was taken in week 8 of 2025-26 and
  * carried answers from 30 August and 23 August under a heading that says RECENT
  * COVERAGE. "tidy the press room up - remove anything older than 2 weeks".
  *

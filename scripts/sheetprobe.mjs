@@ -128,7 +128,7 @@ async function sheetChecks(page, label) {
   ok(m.close === m.cash, `${label}: the sheet closes on the cash in the bank (${m.close} = ${m.cash})`)
   ok(m.rangeBelow !== false, `${label}: the treasury slider sits below the sheet`)
   ok(m.overflow <= 0, `${label}: nothing wider than the screen (${m.overflow}px over)`)
-  ok(!/Board Confidence/i.test(m.text), `${label}: the board confidence meter is not on Finances`)
+  ok(!/Board confidence/i.test(m.text), `${label}: the board confidence meter is not on Finances`)
 }
 
 try {
@@ -169,7 +169,7 @@ try {
     })
     await goTab(page, 1)
     const deals = await page.evaluate(() => document.body.innerText)
-    ok(/Shirt Sleeve/i.test(deals), 'the sleeve slot is on the commercial tab')
+    ok(/Shirt sleeve/i.test(deals), 'the sleeve slot is on the commercial tab')
     ok(!EMOJI.test(deals), 'no emoji on the commercial tab')
     const neg = page.locator('button', { hasText: 'Negotiate' }).first()
     ok(await neg.count() > 0, 'an open slot offers sponsors to negotiate with')
@@ -209,7 +209,7 @@ try {
     await goTab(page, 3)
     await shots(page, 'board-412', 3)
     const board = await page.evaluate(() => document.body.innerText)
-    ok(!/Board Confidence/i.test(board), 'the board tab no longer carries the confidence meter')
+    ok(!/Board confidence/i.test(board), 'the board tab no longer carries the confidence meter')
     ok(!EMOJI.test(board), 'no emoji on the board tab (the objectives are marked with icons)')
     await page.close()
   }

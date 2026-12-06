@@ -10,7 +10,7 @@
 //     coach's verdict, with the unit battle rows still below them.
 //
 //   THE INJURY BADGE CLEARS ONCE THE PAGE IS VIEWED (13E). Standing on the
-//     Medical Centre has to make the red dot go away and keep it away, which is a
+//     Medical centre has to make the red dot go away and keep it away, which is a
 //     round trip through the rail that no unit test can make.
 //
 // The verdict half needs a finished match, so this plays one for real. Skip is
@@ -36,28 +36,28 @@ await page.addInitScript(() => localStorage.setItem('rm-night', '1'))
 // for a local preview and turns every dead end into a fast, visible failure.
 page.setDefaultTimeout(4000)
 
-// Scouting sits directly under Training & Staff (owner, 1.8.17: "make it a
+// Scouting sits directly under Training & staff (owner, 1.8.17: "make it a
 // page underneath training and staff")
 const WANT = [
-  'Team', 'Team Report', 'Tactics', 'Academy', 'Training & Staff', 'Scouting',
-  'Medical Centre', 'Fixtures & Results', 'Finances', 'Transfer Centre',
-  'Club Infrastructure', 'Club Information',
+  'Team', 'Team report', 'Tactics', 'Academy', 'Training & staff', 'Scouting',
+  'Medical centre', 'Fixtures & results', 'Finances', 'Transfer centre',
+  'Club infrastructure', 'Club information',
 ]
 
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 20000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Hub Probe')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 20000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav', { timeout: 20000 })
@@ -70,7 +70,7 @@ try {
   // The label sits after the icon glyph and a badge count can trail it, so the
   // rendered text is matched against the expected names rather than compared
   // outright. LONGEST MATCH FIRST: the first cut of this took the first hit and
-  // reported "Team Report" as "Team", which failed a row that was actually right.
+  // reported "Team report" as "Team", which failed a row that was actually right.
   const byLength = [...WANT].sort((a, b) => b.length - a.length)
   const labels = items.map(t => byLength.find(w => t.includes(w)) ?? t)
   say(`\nHub menu as rendered:\n  ${labels.join('\n  ')}\n`)
@@ -85,7 +85,7 @@ try {
   //
   // Eleven equal rows and no order of business, found in the studio audit. Its
   // own suggestion was to HIDE the bottom of the list until week four, which is
-  // wrong: pre-season is when a manager wants the Transfer Centre most. So the
+  // wrong: pre-season is when a manager wants the Transfer centre most. So the
   // list stays whole and three rows are marked.
   //
   // The window is NOT a week count. It was, and the user was still being told
@@ -100,10 +100,10 @@ try {
       .map(el => (el.textContent ?? '').replace(/\s+/g, ' ').replace('start here', '').trim()))
     say(`  marked as the first jobs: ${marked.join(', ') || '(none)'}`)
     ok(marked.length === 3, `exactly three rows are marked (found ${marked.length})`)
-    for (const want of ['Tactics', 'Team', 'Training & Staff']) {
+    for (const want of ['Tactics', 'Team', 'Training & staff']) {
       ok(marked.some(m => m.includes(want)), `${want} is one of them`)
     }
-    ok(!marked.some(m => /Team Report/.test(m)), 'and Team Report is not, despite sharing a word with Team')
+    ok(!marked.some(m => /Team report/.test(m)), 'and Team report is not, despite sharing a word with Team')
     ok(await page.locator('.submenu-note').count() === 1, 'with one line above the list saying what the marks mean')
     // a badge on the longest label is the case that overflows
     const over = await page.evaluate(() => [...document.querySelectorAll('.submenu-item')]
@@ -121,7 +121,7 @@ try {
   // Leave the menu by USING it. Tapping the rail's Home button while the submenu
   // is open lands on the overlay, the .catch() swallows the miss, and the walk
   // then hunts for a Continue button on a screen that is still the menu.
-  await page.click('.submenu-item >> text=Fixtures & Results')
+  await page.click('.submenu-item >> text=Fixtures & results')
   await page.waitForSelector('.tblwrap, .dtable', { timeout: 10000 })
   await page.click('.bottom-nav button[title="Home"]')
   await page.waitForSelector('.continue-btn', { timeout: 15000 })
@@ -231,7 +231,7 @@ try {
   await page.waitForSelector('.submenu-item', { timeout: 10000 })
   const badgeOf = () => page.evaluate(() => {
     const row = [...document.querySelectorAll('.submenu-item')]
-      .find(el => (el.textContent ?? '').includes('Medical Centre'))
+      .find(el => (el.textContent ?? '').includes('Medical centre'))
     const b = row?.querySelector('.mbadge')
     return b ? Number((b.textContent ?? '0').trim()) || 0 : 0
   })
@@ -239,7 +239,7 @@ try {
   if (!before) {
     say('  skip  nobody was injured in that match, so the badge had nothing to show')
   } else {
-    await page.click('.submenu-item >> text=Medical Centre')
+    await page.click('.submenu-item >> text=Medical centre')
     await page.waitForTimeout(700)
     await page.click('.bottom-nav button[title="Hub"]')
     await page.waitForSelector('.submenu-item', { timeout: 10000 })

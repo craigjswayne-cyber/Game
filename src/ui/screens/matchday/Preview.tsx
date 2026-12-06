@@ -460,8 +460,8 @@ export function Preview({ fxId }: { fxId: number }) {
           {p ? p.name : <span className="muted">{t('matchday.tapToPick')}</span>}
           {/* the squad list's own short tags, in the player's language: the
               sheet printed the internal code ("INTL DUTY") in all six */}
-          {prob && p && <span style={{ color: 'var(--text-negative)', fontSize: '0.6875rem', fontWeight: 700 }}> {prob === 'GONE' ? t('common.goneTag') : availabilityTag(p, game.week)?.txt ?? PROB_WORD[prob] ?? prob}</span>}
-          {!prob && p && (p.rust ?? 0) > 0 && <span style={{ color: 'var(--gold)', fontSize: '0.6875rem', fontWeight: 700 }}> {t('matchday.rusty')}</span>}
+          {prob && p && <span style={{ color: 'var(--text-negative)', fontSize: '0.6875rem', fontWeight: 700, textTransform: 'uppercase' }}> {prob === 'GONE' ? t('common.goneTag') : availabilityTag(p, game.week)?.txt ?? PROB_WORD[prob] ?? prob}</span>}
+          {!prob && p && (p.rust ?? 0) > 0 && <span style={{ color: 'var(--gold)', fontSize: '0.6875rem', fontWeight: 700, textTransform: 'uppercase' }}> {t('matchday.rusty')}</span>}
         </td>
         {/* no rating here before kick-off (1.9.4, owner): the Team tab's
             Starting XV is where ratings live; this sheet is names and fitness */}

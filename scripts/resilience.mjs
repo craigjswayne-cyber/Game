@@ -95,17 +95,17 @@ async function mutate(body) {
 async function newCareer(name) {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', name)
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
 }
 
 try {
@@ -227,7 +227,7 @@ try {
   for (let i = 0; i < 60 && idle < 8; i++) {
     const label = (await page.textContent('.continue-btn').catch(() => '')) ?? ''
     if (/Matchday/i.test(label)) { reachedMatch = true; break }
-    const reader = page.locator('button', { hasText: /Next Story|On to the Week/ }).first()
+    const reader = page.locator('button', { hasText: /Next story|On to the week/ }).first()
     const before = await weekNow()
     if (await reader.count()) await reader.click().catch(() => {})
     else await page.click('.continue-btn').catch(() => {})
@@ -308,14 +308,14 @@ try {
       return window.__realTx.call(this, names, mode, ...rest)
     }
   })
-  // Save / Load's explicit save, not Continue: week one is a match week, so
+  // Save / load's explicit save, not Continue: week one is a match week, so
   // Continue goes to the dressing room rather than writing a save, and this is
   // the second place a failed write used to disappear (Saves.doSave awaited
   // saveGame with no catch, so it showed neither a success nor an error).
   await page.click('.bottom-nav button[title="Manager"]')
   await page.waitForSelector('.submenu')
-  await page.click('.submenu-item >> text=Save / Load Game')
-  await page.waitForSelector('text=Save Slots', { timeout: 8000 })
+  await page.click('.submenu-item >> text=Save / load game')
+  await page.waitForSelector('text=Save slots', { timeout: 8000 })
   await page.click('button.slot-act >> text=/^Save$/ >> nth=0')
   await page.waitForSelector('.save-warn', { timeout: 20000 })
   check(/Could not save/.test(await page.textContent('.card') ?? ''), 'and the Saves screen says so where you asked for the save')
@@ -352,7 +352,7 @@ try {
   await page.click('.bottom-nav button[title="Jobs"]')
   await page.waitForTimeout(300)
   const jobInk = (await page.textContent('.content').catch(() => '')) ?? ''
-  check(jobInk.trim().length > 12, `the Job Centre renders (${jobInk.trim().length} chars)`)
+  check(jobInk.trim().length > 12, `the Job centre renders (${jobInk.trim().length} chars)`)
   for (const group of ['Manager', 'World']) {
     await page.click(`.bottom-nav button[title="${group}"]`).catch(() => {})
     const items = await page.locator('.submenu-item').count()
@@ -399,7 +399,7 @@ try {
   // He was right, and it was a fix eating its own feature. A reload should not
   // cost a manager his place, so the app bookmarks the screen he was on. But it
   // honoured that bookmark on a COLD START too, which walked straight past the
-  // title screen - past New Career, past Load Career, and past the Continue tile
+  // title screen - past New career, past Load career, and past the Continue tile
   // that exists precisely to make this one tap.
   //
   // The two cases are told apart by sessionStorage, which survives a refresh of
@@ -422,8 +422,8 @@ try {
   check(await page.locator('.continue-tile').count() === 1,
     'opening the game cold stops on the title screen, with Continue offered')
   const titleInk = (await page.textContent('.title-screen').catch(() => '')) ?? ''
-  check(/New Career/.test(titleInk), 'and New Career is on it')
-  check(/Load Career/.test(titleInk), 'and Load Career is on it')
+  check(/New career/.test(titleInk), 'and New career is on it')
+  check(/Load career/.test(titleInk), 'and Load career is on it')
   check(await page.locator('.bottom-nav').count() === 0,
     'and it has NOT walked into the save on its own')
   // and Continue is genuinely one tap back in

@@ -46,7 +46,7 @@ for (const seed of [4242, 90210]) {
     `one reminder per rollover and no more (${nudges.length} for ${seasonsReached})`)
   ok([...perSeason.values()].every(c => c === 1), 'never twice in the same season')
   // NO TIPS IN NEWS (1.8.2, owner, d241765): a story no longer ends on a
-  // sentence pointing at a screen ("Game Status has an Export Career
+  // sentence pointing at a screen ("Game status has an Export career
   // button..."); one whose business is done elsewhere carries a tap to that
   // screen instead (NewsBody.tsx NEWS_GO). So the reminder says what to do,
   // and the tap under it is the way there, onto the screen with the button.
@@ -55,7 +55,7 @@ for (const seed of [4242, 90210]) {
   const newsBody = readFileSync('src/ui/NewsBody.tsx', 'utf8')
   const saves = readFileSync('src/ui/screens/Saves.tsx', 'utf8')
   ok(/backItUp: \['saves'\]/.test(newsBody) && /onClick=\{doExport\}>\{t\('world\.svExport'\)\}/.test(saves),
-    'and it carries a tap to the Save / Load screen, where the Export Career button is')
+    'and it carries a tap to the Save / load screen, where the Export career button is')
   // it must not be a gossip item: those never reach the inbox
   ok(nudges.every(n => n.type !== 'gossip'), 'filed where the manager will actually see it')
   // and the season it names is the one just finished, not the one starting.

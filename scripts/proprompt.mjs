@@ -96,11 +96,11 @@ async function phone({ billing = true, ads = true, owns = [], prices = { 'phase.
 
 async function startCareer(page) {
   await page.goto(URL)
-  await page.locator('text=New Career').or(page.locator('.bottom-nav')).first().waitFor()
+  await page.locator('text=New career').or(page.locator('.bottom-nav')).first().waitFor()
   // a device with a career reopens it, and the reopening can land a moment
   // after the title first paints - on a slow CI runner well after the 1.2s
   // this used to wait (1.8.8 run 37355664315: the career opened over the
-  // title and "New Career" was gone). So step back to the title until the
+  // title and "New career" was gone). So step back to the title until the
   // title has held for a whole second. Held means the TITLE is the screen:
   // toTitle() keeps a loaded career in memory, so "no career loaded" never
   // came true on a device with a save and the loop always ran its full ten
@@ -112,12 +112,12 @@ async function startCareer(page) {
   }
   await page.waitForSelector('text=RUGBY')
   await page.evaluate(() => window.rugbyStore.getState().setLang('en'))
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
@@ -126,7 +126,7 @@ async function startCareer(page) {
   // will start another. Pick the first career offered.
   const replace = page.locator('.card:has-text("Your free save slot is in use") .speech-tile:not([disabled])')
   if (await replace.count()) await replace.first().click()
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.locator('.tut-box').or(page.locator('.bottom-nav')).first().waitFor({ timeout: 20000 })
   // the tutorial is a modal: no card may open over it
   if (await page.locator('.tut-box').count()) {
@@ -205,7 +205,7 @@ try {
           ok(/later from the Store/.test(text), 'and says Pro can be bought later from the Store')
           const b = await page.locator('.pro-card .pro-btn').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height, t: e.textContent } }))
           ok(b.length === 2 && b.every(x => x.h >= 40) && Math.abs(b[0].w - b[1].w) < 1,
-            `Become Pro and Continue Free are the same size, both 40px or more (${b.map(x => `${x.t} ${Math.round(x.w)}x${Math.round(x.h)}`).join(', ')})`)
+            `Become Pro and Continue free are the same size, both 40px or more (${b.map(x => `${x.t} ${Math.round(x.w)}x${Math.round(x.h)}`).join(', ')})`)
         }
         if (k === 'offer') {
           ok(/ONE-TIME OFFER/.test(text) && /£1\.19/.test(text) && /40% OFF/.test(text) && /Usually £1\.99/.test(text),
@@ -213,8 +213,8 @@ try {
           ok(await page.locator('.pro-card').getAttribute('data-sku') === 'phase.supporter.intro', 'and it sells the intro product')
         }
         if (k === 'reminder') ok(!/ONE-TIME/.test(text) && /£1\.99/.test(text), 'a reminder is the light card at the normal price')
-        await tap(page, 'Continue Free')
-        ok(await page.locator('.pro-card').count() === 0, `Continue Free closes the ${k} card in one tap`)
+        await tap(page, 'Continue free')
+        ok(await page.locator('.pro-card').count() === 0, `Continue free closes the ${k} card in one tap`)
         // one card per flow: nothing else on this Home
         ok(await card(page, 1500) === null, `nothing follows the ${k} card in the same flow`)
       }
@@ -280,7 +280,7 @@ try {
     ok(/Yours/.test(await page.locator('.card', { hasText: 'Pro Manager' }).first().innerText()), 'the Store row reads Yours')
     // F
     await page.reload()
-    await page.locator('text=New Career').or(page.locator('.bottom-nav')).first().waitFor()
+    await page.locator('text=New career').or(page.locator('.bottom-nav')).first().waitFor()
     if (!(await page.locator('.bottom-nav').count())) { await page.click('text=Continue').catch(() => {}); await page.waitForSelector('.bottom-nav') }
     ok((await ent(page)).includes('phase.supporter'), 'F: after a reload, still Pro')
     const c = await playOne(page)
@@ -327,7 +327,7 @@ try {
     await tap(page, 'Become Pro')
     await page.waitForSelector('.pro-card >> text=Nothing was charged')
     ok(!(await ent(page)).length && !(await page.evaluate(() => window.rugbyStore.getState().supporter)), 'cancelled: nothing granted')
-    await tap(page, 'Continue Free')
+    await tap(page, 'Continue free')
     let c = await playOne(page)
     while (c === 'fr') c = await playOne(page)
     // a purchase message was on screen moments ago: the card defers...
@@ -341,8 +341,8 @@ try {
     await tap(page, 'Become Pro')
     await page.waitForSelector('.pro-card .pro-msg')
     ok(!(await ent(page)).length, 'pending: stays free until the store confirms')
-    await tap(page, 'Continue Free')
-    ok((await ledger(page)).firstOfferDeclined, 'Continue Free after it declines the offer')
+    await tap(page, 'Continue free')
+    ok((await ledger(page)).firstOfferDeclined, 'Continue free after it declines the offer')
     ok(errs.length === 0, `no page errors${errs.length ? ': ' + errs[0] : ''}`)
     await ctx.close()
   }
@@ -370,7 +370,7 @@ try {
     const text = await cardText(page)
     ok(/£1\.99/.test(text) && !/ONE-TIME|OFF|Usually/.test(text), 'at the normal price, with no one-time or discount wording')
     ok(await page.locator('.pro-card').getAttribute('data-sku') === 'phase.supporter', 'selling the normal product')
-    await tap(page, 'Continue Free')
+    await tap(page, 'Continue free')
     const f = await ledger(page)
     ok(!f.firstOfferShown && !f.firstOfferDeclined && f.offerDueAt === 11, 'and the one-time offer is not spent')
     await ctx.close()

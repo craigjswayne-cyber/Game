@@ -5,7 +5,7 @@
 // holding both a Test and a club match, then checks: the Home hero is the
 // Test and names the assistant's club match under it; the Squad screen has a
 // Club | Country switch whose Country side is the window squad with call-up
-// and drop; Training & Staff has a Country tab with the camp focus, and a
+// and drop; Training & staff has a Country tab with the camp focus, and a
 // choice is stored for this window.
 // FA_SHOT=<dir> also writes screenshots.
 import { chromium } from 'playwright-core'
@@ -83,7 +83,7 @@ if (OUT) await page.screenshot({ path: OUT + '/dual_squad.png' })
 await page.locator('[data-side="club"]').click(); await page.waitForTimeout(200)
 ok(await page.locator('.tab-bar button:has-text("Selection")').count() === 1, 'and Club takes it back to the club squad')
 await page.evaluate(() => window.rugbyStore.getState().go('training')); await page.waitForTimeout(500)
-ok(await page.locator('[data-tab="camp"]').count() === 1, 'Training & Staff has a Country tab')
+ok(await page.locator('[data-tab="camp"]').count() === 1, 'Training & staff has a Country tab')
 await page.locator('[data-tab="camp"]').click(); await page.waitForTimeout(200)
 ok(await page.locator('[data-camp="open"] [data-camp-focus]').count() === 4, 'with the camp open, four focuses (defence joined in 1.9.19)')
 await page.locator('[data-camp-focus="setpiece"]').click(); await page.waitForTimeout(200)

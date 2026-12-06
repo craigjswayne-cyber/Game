@@ -88,7 +88,7 @@ async function walk(page, dir) {
   await page.waitForSelector('.dtable')
   await page.waitForTimeout(400)
   await shot('3-teamsheet')
-  // General Info, second since Depth moved to the Team Report (round 4)
+  // General info, second since Depth moved to the Team report (round 4)
   await page.locator('.tab-bar button').nth(1).click()
   await page.waitForTimeout(500)
   await shot('4-squad')

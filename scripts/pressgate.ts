@@ -13,11 +13,11 @@ import { isBoardroom } from '../src/game/media'
  * It is hard now, on every step. THAT IS THE DANGEROUS VERSION AND THIS PROBE
  * EXISTS BECAUSE OF IT: a hard hold shipped once before and scripts/soakui.mjs
  * found the consequence inside one season - 60 taps without the week moving,
- * stuck on the Press Room. A gate that cannot be cleared is not a gate, it is a
+ * stuck on the Press room. A gate that cannot be cleared is not a gate, it is a
  * bricked save, and this is the difference between the two:
  *
  *   1. every question that can HOLD the week can also be ANSWERED - it has
- *      options, and the Press Room shows every unanswered question rather than
+ *      options, and the Press room shows every unanswered question rather than
  *      only this week's, so nothing can hold from off-screen;
  *   2. answering clears the hold;
  *   3. the room empties in a bounded number of answers, so a season opening

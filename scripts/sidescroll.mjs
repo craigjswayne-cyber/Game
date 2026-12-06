@@ -41,7 +41,7 @@ const overflowOn = async (page, where, tabsOnly = false) => {
     }
     // and the page itself must never run sideways
     const doc = document.documentElement
-    // AND NO HEADING CUT SHORT (1.9.4): Game Time's Due column is 34px, and
+    // AND NO HEADING CUT SHORT (1.9.4): Game time's Due column is 34px, and
     // the Italian ATTESE and Afrikaans VERWAG were clipped to ATTES and VERWA
     // against the next heading. A heading that does not fit is a column
     // nobody can name.
@@ -89,27 +89,27 @@ try {
       if (tab != null) { await p.locator('.tab-bar button').nth(tab).click().catch(() => {}); await p.waitForTimeout(300) }
       await overflowOn(p, `${lang} ${where}`, tabsOnly)
     }
-    await at('agency', 'Senior Rankings')
+    await at('agency', 'Senior rankings')
     await at('agency', 'Wonderkids', 1)
-    await at('dreamteam', 'Team of the Week')
+    await at('dreamteam', 'Team of the week')
     await at('tables', 'Competitions')
-    await at('transfers', 'Transfer Centre')
+    await at('transfers', 'Transfer centre')
     await at('squad', 'Squad')
     // the four player tables behind the team sheet (1.9.4, DataTable)
-    await at('squad', 'Squad General Info', 1)
+    await at('squad', 'Squad General info', 1)
     await at('squad', 'Squad Stats', 2)
-    await at('squad', 'Squad Game Time', 3)
+    await at('squad', 'Squad Game time', 3)
     await at('squad', 'Squad Contracts', 4)
     await at('finances', 'Finances')
     // the other tab bars, and the narrowest phone (1.9.5): the overlap showed
     // on every screen with a long strip, and on the short ones at 320 wide
     await at('nations', 'Nations')
     await at('handbook', 'Handbook')
-    await at('report', 'Team Report')
+    await at('report', 'Team report')
     await at('tactics', 'Tactics')
     await at('training', 'Training')
     await p.setViewportSize({ width: 320, height: 640 })
-    for (const [sc, name] of [['tables', 'Competitions'], ['squad', 'Squad'], ['finances', 'Finances'], ['report', 'Team Report'], ['tactics', 'Tactics'], ['training', 'Training'], ['dreamteam', 'Dream Team']]) {
+    for (const [sc, name] of [['tables', 'Competitions'], ['squad', 'Squad'], ['finances', 'Finances'], ['report', 'Team report'], ['tactics', 'Tactics'], ['training', 'Training'], ['dreamteam', 'Dream Team']]) {
       await at(sc, `${name} at 320`, null, true)
     }
     await p.close()

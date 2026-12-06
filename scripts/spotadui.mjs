@@ -3,7 +3,7 @@
 // free with ad text just leave it distinct with gold box and remove favour too").
 //
 // History:
-// Owner, 1.8.9, from the Player Profile on Android: "Ask the agency should be
+// Owner, 1.8.9, from the Player profile on Android: "Ask the agency should be
 // gold and black like the store. (Free with ad) should be the actual wording."
 // RewardedButton (components.tsx) is the one component behind every such
 // button, so this opens one of them, the agency's file on another club's
@@ -49,16 +49,16 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Spot Probe')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')

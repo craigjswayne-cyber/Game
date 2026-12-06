@@ -1,6 +1,6 @@
 // ---- THE ASSISTANT'S WORD ON A THIN POSITION (owner, round 4) ----
 //
-// The depth chart moved to the Team Report and stopped flagging thin
+// The depth chart moved to the Team report and stopped flagging thin
 // positions on screen. The assistant says it instead: one short inbox message
 // naming the position, once per spell of thinness. This holds it to that:
 //
@@ -126,7 +126,7 @@ ok(!/thin|depth-warn|warn'/.test(chart.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
 const en = JSON.parse(readFileSync('src/locales/en.json', 'utf8'))
 ok(!en.squad.depthThin && !en.squad.depthThinFront, 'and its warning lines are gone from the dictionary')
 const squad = readFileSync('src/ui/screens/Squad.tsx', 'utf8')
-ok(!/DepthPane|'depth'/.test(squad) && /DepthPane/.test(readFileSync('src/ui/screens/TeamReport.tsx', 'utf8')), 'the chart is on the Team Report, not the Team tabs')
+ok(!/DepthPane|'depth'/.test(squad) && /DepthPane/.test(readFileSync('src/ui/screens/TeamReport.tsx', 'utf8')), 'the chart is on the Team report, not the Team tabs')
 
 // owner, round 7: the back row is one unit. Two flankers out with a fit
 // number 8 and a fit flanker left is not a message about either position.

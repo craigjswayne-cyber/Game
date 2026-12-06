@@ -1,6 +1,6 @@
 // Round 4 tidy (owner): screenshots and checks for the five requests at a
-// phone's portrait size. Game Time and Contracts carry no footnote, the depth
-// chart is on the Team Report, the bug page scrolls to its send button at
+// phone's portrait size. Game time and Contracts carry no footnote, the depth
+// chart is on the Team report, the bug page scrolls to its send button at
 // 390x844 and 360x640, and World has Jobs while Competitions does not.
 import { chromium } from 'playwright-core'
 import { startPreview } from './lib/preview.mjs'
@@ -32,7 +32,7 @@ try {
   await go(p, 'squad'); await p.waitForTimeout(400)
   const st = await tabs(p)
   ok(!st.some(x => /depth/i.test(x)), `Team tabs have no Depth (${st.join(', ')})`)
-  for (const [name, label] of [['gametime', 'Game Time'], ['contracts', 'Contracts']]) {
+  for (const [name, label] of [['gametime', 'Game time'], ['contracts', 'Contracts']]) {
     await p.locator('.content .tab-bar button', { hasText: label }).click()
     await p.waitForTimeout(400)
     await toBottom(p); await p.waitForTimeout(200)
@@ -42,10 +42,10 @@ try {
   }
   await go(p, 'report'); await p.waitForTimeout(400)
   const rt = await tabs(p)
-  ok(rt.some(x => /depth/i.test(x)), `Team Report has a Depth tab (${rt.join(', ')})`)
+  ok(rt.some(x => /depth/i.test(x)), `Team report has a Depth tab (${rt.join(', ')})`)
   await p.locator('.content .tab-bar button', { hasText: 'Depth' }).click()
   await p.waitForTimeout(400)
-  ok(await p.locator('.depth-chart .depth-row').count() >= 10, 'Team Report shows the depth chart')
+  ok(await p.locator('.depth-chart .depth-row').count() >= 10, 'Team report shows the depth chart')
   await shot(p, 'report-depth')
   await go(p, 'tables'); await p.waitForTimeout(400)
   const ct = await tabs(p)

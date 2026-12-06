@@ -9,9 +9,9 @@
 //   the team sheet's star column wandered between the forwards and the backs
 //   the moods in the room before the talk ran off the card, cut mid-word
 //   the Academy had a blank masthead
-//   the Roll of Honour drew a table header over no rows
+//   the Roll of honour drew a table header over no rows
 //   the handbook's search box had no gutter
-//   the Team of the Week stacked headings over empty boards, and its Ones to
+//   the Team of the week stacked headings over empty boards, and its Ones to
 //     Watch led with a bare age that read as a rank
 //   a season year printed as "2,029"
 //   the Mor heading on the squad table was cut off
@@ -43,8 +43,8 @@ const tab = async (i) => { await page.locator('.content .tab-bar button').nth(i)
 
 try {
   await page.goto(`${server.origin}/`)
-  await page.waitForSelector('text=New Career', { timeout: 15000 })
-  await page.click('text=New Career')
+  await page.waitForSelector('text=New career', { timeout: 15000 })
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   // ---- the challenge cards line up with the league list above them
   const edges = await page.evaluate(() => {
@@ -55,9 +55,9 @@ try {
   ok(edges.card > 0 && Math.abs(edges.card - edges.list) <= 2, `challenge cards end where the league list ends (${edges.card} vs ${edges.list})`)
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile'); await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player'); await page.click('.action-bar >> text=Confirm')
-  await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Probe'); await page.click('.speech-tile >> text=Forward Dominance')
-  await page.click('.action-bar >> text=Confirm'); await page.click('text="Start Career"')
+  await page.waitForSelector('text=Star player'); await page.click('.action-bar >> text=Confirm')
+  await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Probe'); await page.click('.speech-tile >> text=Forward dominance')
+  await page.click('.action-bar >> text=Confirm'); await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 }); await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')
   // a few weeks, so the tables have a tenth place and the squads have form
@@ -114,10 +114,10 @@ try {
   const acTitle = await page.evaluate(() => document.querySelector('.masthead h1')?.textContent?.trim() ?? '')
   ok(acTitle.length > 0, `the Academy's masthead has a title ("${acTitle}")`)
 
-  // ---- the Roll of Honour: no header over no rows
+  // ---- the Roll of honour: no header over no rows
   await go('history')
   const roll = await page.evaluate(() => ({ rows: document.querySelectorAll('.content tbody tr').length, heads: document.querySelectorAll('.content thead').length }))
-  ok(roll.rows > 0 || roll.heads === 0, `Roll of Honour: no column header without a row under it (${roll.rows} rows, ${roll.heads} headers)`)
+  ok(roll.rows > 0 || roll.heads === 0, `Roll of honour: no column header without a row under it (${roll.rows} rows, ${roll.heads} headers)`)
 
   // ---- the handbook's search box keeps the gutter
   await go('handbook')
@@ -126,7 +126,7 @@ try {
   const mh = await page.evaluate(() => { const b = document.querySelector('.masthead .back-btn')?.getBoundingClientRect(); const h = document.querySelector('.masthead h1')?.getBoundingClientRect(); return b && h ? Math.abs((b.top + b.bottom) / 2 - (h.top + h.bottom) / 2) : 99 })
   ok(mh < 12, `a long masthead title stays on the back arrow's row (${Math.round(mh)}px apart)`)
 
-  // ---- Team of the Week: no heading over an empty board, no bare age column
+  // ---- Team of the week: no heading over an empty board, no bare age column
   await go('dreamteam')
   const dtTabs = await page.locator('.content .tab-bar button').count()
   let emptyHeads = 0, bareAge = 0
@@ -145,8 +145,8 @@ try {
     })
     emptyHeads += r.empty; bareAge += r.bare
   }
-  ok(dtTabs > 0 && emptyHeads === 0, `Team of the Week: no section heading over an empty board, across ${dtTabs} leagues (${emptyHeads})`)
-  ok(bareAge === 0, `Team of the Week: Ones to Watch carries the age with the position, not as a bare first column (${bareAge} rows)`)
+  ok(dtTabs > 0 && emptyHeads === 0, `Team of the week: no section heading over an empty board, across ${dtTabs} leagues (${emptyHeads})`)
+  ok(bareAge === 0, `Team of the week: Ones to watch carries the age with the position, not as a bare first column (${bareAge} rows)`)
 
   // ---- a year is never written as a quantity
   await go('finances')
@@ -162,9 +162,9 @@ try {
   const genIdx = sqTabs.findIndex(x => /general/i.test(x))
   if (genIdx >= 0) await tab(genIdx)
   const heads = await page.evaluate(() => [...document.querySelectorAll('.content table.fit thead th')].filter(th => th.scrollWidth > th.clientWidth + 1).map(th => th.textContent))
-  ok(heads.length === 0, `squad General Info: no column heading cut off${heads.length ? ` (${heads.join(', ')})` : ''}`)
+  ok(heads.length === 0, `squad General info: no column heading cut off${heads.length ? ` (${heads.join(', ')})` : ''}`)
   const over = await page.evaluate(() => [...document.querySelectorAll('.content table.fit tbody td')].filter(td => td.getBoundingClientRect().right > window.innerWidth + 1).length)
-  ok(over === 0, `squad General Info: nothing past the right edge (${over} cells)`)
+  ok(over === 0, `squad General info: nothing past the right edge (${over} cells)`)
 
   // ---- the staff cards keep the page gutter
   await go('training')

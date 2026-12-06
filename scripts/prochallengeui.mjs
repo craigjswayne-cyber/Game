@@ -21,7 +21,7 @@ const shot = async n => { if (OUT) { await page.waitForTimeout(500); await page.
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 20000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('[data-pro-challenges]', { timeout: 8000 })
   ok(await page.locator('[data-pro-challenges] [data-pro]').count() === 3, 'the new-career screen offers three Pro challenges')
   await page.locator('[data-pro-challenges]').scrollIntoViewIfNeeded(); await shot('wizard')
@@ -36,13 +36,13 @@ try {
   ok(true, 'the profile step shows the challenge accepted')
   await shot('banner')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Pro Test')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForTimeout(1500)
   await page.locator('.tut-close .btn').click({ timeout: 4000 }).catch(() => {})
   const st = await page.evaluate(() => { const g = window.rugbyStore.getState().game; return { pro: g.proChallenge, letter: g.news.some(n => n.k === 'news.proStartSold'), club: g.userClubId } })
-  ok(st.pro?.id === 'firesale' && st.pro?.clubId === st.club, `the career starts under Fire Sale (${JSON.stringify(st.pro)})`)
+  ok(st.pro?.id === 'firesale' && st.pro?.clubId === st.club, `the career starts under Fire sale (${JSON.stringify(st.pro)})`)
   ok(st.letter, 'with a letter naming who was sold')
   // the deadline passes
   await page.evaluate(() => { const st = window.rugbyStore.getState(); const g = st.game; g.unemployed = true; g.careerOver = { k: 'over.proFailed', v: { title_k: 'pro.firesale', n: 4 } }; st.touch() })
@@ -51,19 +51,19 @@ try {
   ok(await page.locator('[data-co-new]').count() === 1 && await page.locator('[data-co-menu]').count() === 1, 'with a new career and the main menu as the only ways out')
   await shot('over')
   await page.locator('[data-co-menu]').click()
-  await page.waitForSelector('text=New Career', { timeout: 4000 })
+  await page.waitForSelector('text=New career', { timeout: 4000 })
   // AND THE MENU IS REALLY THERE (QA, 1.9.14): the card used to stay drawn
-  // over the title, so "New Career" was in the page but under the card. Held
+  // over the title, so "New career" was in the page but under the card. Held
   // as what a tap would land on, not as what the DOM contains.
   ok(await page.locator('[data-career-over]').count() === 0, 'Main menu takes the card down')
   const top = await page.evaluate(() => {
-    const el = [...document.querySelectorAll('button, .btn, a')].find(e => /New Career/.test(e.textContent ?? ''))
+    const el = [...document.querySelectorAll('button, .btn, a')].find(e => /New career/.test(e.textContent ?? ''))
     if (!el) return 'none'
     const r = el.getBoundingClientRect()
     const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
     return hit && (hit === el || el.contains(hit)) ? 'yes' : 'covered'
   })
-  ok(top === 'yes', `and a tap on New Career lands on it (${top})`)
+  ok(top === 'yes', `and a tap on New career lands on it (${top})`)
   // back into the finished career: the card is there again, and its other
   // button opens the wizard with the card gone
   await page.evaluate(() => window.rugbyStore.getState().home())

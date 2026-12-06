@@ -21,8 +21,8 @@
   padding: 3px 14px;
 }
 .dt-head .dt-league { font-size: 0.6875rem; }
-.dt-head .dt-title { font-size: 1.375rem; letter-spacing: 4px; padding: 4px 20px; }
-.dt-head .dt-sub { font-size: 0.6875rem; }
+.dt-head .dt-title { font-size: 1.375rem; letter-spacing: 4px; padding: 4px 20px; text-transform: uppercase; }
+.dt-head .dt-sub { font-size: 0.6875rem; text-transform: uppercase; }
 .dt-pitch {
   margin: 8px 12px 14px;
   border-radius: 8px;

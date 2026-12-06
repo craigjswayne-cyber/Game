@@ -20,7 +20,7 @@
 //            sets of padding to show one number.
 //
 // A screen with too little content to judge is marked ~ and left out of the
-// average: no amount of tightening fills a Press Room nobody has visited yet.
+// average: no amount of tightening fills a Press room nobody has visited yet.
 import { chromium } from 'playwright-core'
 import { startPreview } from './lib/preview.mjs'
 
@@ -124,17 +124,17 @@ const measure = async (name) => {
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Density')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForTimeout(400)
@@ -143,7 +143,7 @@ try {
   await page.click('.bottom-nav button[title="Hub"]')
   await page.click('.submenu-item >> text="Team"')
   await page.waitForSelector('.dtable')
-  await page.click('.tab-bar >> text=General Info')
+  await page.click('.tab-bar >> text=General info')
   await page.waitForTimeout(300)
   await measure('squad')
   await page.click('.dtable tbody tr >> nth=0')
@@ -160,17 +160,17 @@ try {
     await measure(`tactics: ${label}`)
   }
   // THE GAME PLAN TAB, IN TWO (1.8.2): the styles view opens and is measured
-  // above; the dials behind Fine Tune are a page of their own
+  // above; the dials behind Fine tune are a page of their own
   await page.click('[data-plan-sub="tune"]')
   await measure('tactics: game plan fine tune')
   await page.click('[data-plan-sub="styles"]')
 
   for (const [item, label] of [
-    ['Team Report', 'team report'], ['Medical Centre', 'medical centre'],
-    ['Fixtures & Results', 'fixtures'], ['Finances', 'finances'],
-    ['Transfer Centre', 'transfers'],
-    ['Training & Staff', 'training'], ['Club Infrastructure', 'infrastructure'],
-    ['Club Information', 'club information'],
+    ['Team report', 'team report'], ['Medical centre', 'medical centre'],
+    ['Fixtures & results', 'fixtures'], ['Finances', 'finances'],
+    ['Transfer centre', 'transfers'],
+    ['Training & staff', 'training'], ['Club infrastructure', 'infrastructure'],
+    ['Club information', 'club information'],
   ]) {
     await page.click('.bottom-nav button[title="Hub"]')
     await page.click(`.submenu-item >> text=${item}`)
@@ -178,7 +178,7 @@ try {
   }
 
   // the press room sits under Manager, not the hub
-  for (const [item, label] of [['Press Room', 'press room']]) {
+  for (const [item, label] of [['Press room', 'press room']]) {
     await page.click('.bottom-nav button[title="Manager"]')
     await page.click(`.submenu-item >> text=${item}`)
     await measure(label)
@@ -186,9 +186,9 @@ try {
 
   for (const [item, label] of [
     // The Rugby Wire is merged into News and off this menu now
-    ['Team of the Week', 'team of the week'],
-    ['Scouting Agency', 'scouting agency'], ['Competitions', 'competitions'],
-    ['International Rugby', 'international rugby'], ['Roll of Honour', 'roll of honour'],
+    ['Team of the week', 'team of the week'],
+    ['Scouting agency', 'scouting agency'], ['Competitions', 'competitions'],
+    ['International rugby', 'international rugby'], ['Roll of honour', 'roll of honour'],
   ]) {
     await page.click('.bottom-nav button[title="World"]')
     await page.click(`.submenu-item >> text=${item}`)

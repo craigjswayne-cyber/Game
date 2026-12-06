@@ -1,4 +1,4 @@
-// The Annual is a real gate (round 25C).
+// The annual is a real gate (round 25C).
 //
 // User: "when a season is complete - there should be a forced page that says
 // 'ready for a new season?' Records of the last season should be backed up."
@@ -47,20 +47,20 @@ const step = async (what, fn) => {
 try {
   await page.goto(`${server.origin}/`)
   await step('title screen appears', () => page.waitForSelector('text=RUGBY', { timeout: 15000 }))
-  await step('tap New Career', () => page.click('text=New Career', { timeout: 15000 }))
+  await step('tap New career', () => page.click('text=New career', { timeout: 15000 }))
   await step('league list appears', () => page.waitForSelector('text=English Premier Division', { timeout: 15000 }))
   await step('tap Gallagher Premiership', () => page.click('text=English Premier Division', { timeout: 15000 }))
   await step('club tiles appear', () => page.waitForSelector('.club-tile', { timeout: 15000 }))
   await step('tap Northampton', () => page.click('.tile >> text=Northampton', { timeout: 15000 }))
-  await step('squad preview appears', () => page.waitForSelector('text=Star Player', { timeout: 15000 }))
+  await step('squad preview appears', () => page.waitForSelector('text=Star player', { timeout: 15000 }))
   await step('confirm the club', () => page.click('.action-bar >> text=Confirm', { timeout: 15000 }))
   await step('name field appears', () => page.waitForSelector('input[placeholder="e.g. A. Gaffer"]', { timeout: 15000 }))
   await step('type a manager name', () => page.fill('input[placeholder="e.g. A. Gaffer"]', 'Annual'))
-  await step('origin tiles appear', () => page.waitForSelector('.speech-tile >> text=Forward Dominance', { timeout: 15000 }))
-  await step('pick an origin', () => page.click('.speech-tile >> text=Forward Dominance', { timeout: 15000 }))
+  await step('origin tiles appear', () => page.waitForSelector('.speech-tile >> text=Forward dominance', { timeout: 15000 }))
+  await step('pick an origin', () => page.click('.speech-tile >> text=Forward dominance', { timeout: 15000 }))
   await step('confirm the manager', () => page.click('.action-bar >> text=Confirm', { timeout: 15000 }))
-  await step('start button appears', () => page.waitForSelector('text="Start Career"', { timeout: 15000 }))
-  await step('tap Start Career', () => page.click('text="Start Career"', { timeout: 15000 }))
+  await step('start button appears', () => page.waitForSelector('text="Start career"', { timeout: 15000 }))
+  await step('tap Start career', () => page.click('text="Start career"', { timeout: 15000 }))
   await step('tutorial appears', () => page.waitForSelector('.tut-box', { timeout: 15000 }))
   await step('close the tutorial', () => page.click('.tut-close .btn', { timeout: 15000 }))
   await step('the game is up', () => page.waitForSelector('.bottom-nav', { timeout: 15000 }))

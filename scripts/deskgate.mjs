@@ -52,17 +52,17 @@ const state = () => page.evaluate(() => {
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 20000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Desk Probe')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 20000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.continue-btn', { timeout: 20000 })
@@ -141,7 +141,7 @@ try {
     // rather than serving one story per tap, so the reader's own button is
     // what makes progress while it is up
     if (s.screen === 'wire') {
-      await page.locator('button', { hasText: /Next Story|On to the Week/ }).first().click().catch(() => {})
+      await page.locator('button', { hasText: /Next story|On to the week/ }).first().click().catch(() => {})
       await page.waitForTimeout(220)
       continue
     }
@@ -160,7 +160,7 @@ try {
   //
   // The first draft of the gate held the week until every question was
   // answered, and soakui found the consequence in one season: 60 taps without
-  // the week moving, stuck on the Press Room at season 2 week 1, where the
+  // the week moving, stuck on the Press room at season 2 week 1, where the
   // expectations question and the pre-season camp decision both sit in
   // state.press. A manager who does not realise a question is REQUIRED cannot
   // tell a gate from a bricked save.

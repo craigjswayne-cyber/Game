@@ -7,7 +7,7 @@
 // and never in the same match flow as a Pro Manager card; it shows the whole
 // report; Email is a mailto to the studio,
 // Copy puts the report on the clipboard, Not now puts it away in one tap and
-// it does not come back by itself; Report a Bug opens it again any time.
+// it does not come back by itself; Report a bug opens it again any time.
 //
 // Automated browsers do not get the automatic card (FeedbackPrompt.tsx, the
 // same rule as the opening titles), so this asks for it with ?feedback=1. A
@@ -71,21 +71,21 @@ async function phone({ store = false, pro = null, use = null } = {}) {
 
 async function startCareer(page, url = ON) {
   await page.goto(url)
-  await page.locator('text=New Career').or(page.locator('.bottom-nav')).first().waitFor()
+  await page.locator('text=New career').or(page.locator('.bottom-nav')).first().waitFor()
   await page.waitForTimeout(1200)
   if (await page.evaluate(() => !!window.rugbyStore.getState().game)) await page.evaluate(() => window.rugbyStore.getState().toTitle())
   await page.waitForSelector('text=RUGBY')
   await page.evaluate(() => window.rugbyStore.getState().setLang('en'))
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer Probe')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.locator('.tut-box').or(page.locator('.bottom-nav')).first().waitFor({ timeout: 20000 })
   if (await page.locator('.tut-box').count()) await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')
@@ -285,7 +285,7 @@ try {
     await page.evaluate(() => window.rugbyStore.getState().go('bug'))
     await page.waitForSelector('.fb-open')
     await page.locator('.fb-open').click()
-    ok(await fbCard(page, 2000), 'Report a Bug opens it again any time')
+    ok(await fbCard(page, 2000), 'Report a bug opens it again any time')
     const report2 = await page.locator('.fb-card .fb-report').textContent()
     ok(/Report a bug \d/.test(report2) && Number(/weeks\s+(\d+)\n/.exec(report2)?.[1]) > u.weeks, 'an updated report: the bug page and the later weeks counted')
     const side = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
@@ -312,7 +312,7 @@ try {
     const p1 = await proCard(page, 4000)
     await page.waitForTimeout(2500)
     ok(p1 && await page.locator('.fb-card').count() === 0, 'a Pro reminder is due: the Pro card, and no feedback card with it')
-    if (p1) await page.locator('.pro-card button', { hasText: 'Continue Free' }).click()
+    if (p1) await page.locator('.pro-card button', { hasText: 'Continue free' }).click()
     await page.waitForTimeout(250)
     ok(!(await fbCard(page, 3500)), 'nor once the Pro card is put away: same match flow')
     await page.evaluate(() => window.rugbyStore.getState().go('fixtures'))

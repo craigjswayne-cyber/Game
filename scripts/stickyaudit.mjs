@@ -116,24 +116,24 @@ const manager = async (item, label) => {
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Sticky Audit')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
 
   await page.click('.bottom-nav button[title="Hub"]')
   await page.click('.submenu-item >> text="Team"')
   await page.waitForSelector('.dtable')
-  await page.click('.tab-bar >> text=General Info')
+  await page.click('.tab-bar >> text=General info')
   await page.waitForTimeout(300)
   await check('squad')
   await page.click('.dtable tbody tr >> nth=0')
@@ -151,37 +151,37 @@ try {
   await check('tactics roles')
 
   // the widest tables in the game live behind tabs, so the tabs get walked too
-  await club('Team Report', 'team report')
+  await club('Team report', 'team report')
   for (const t of ['Best XV']) {
     await page.click(`.tab-bar >> text=${t}`)
     await check(`team report: ${t.toLowerCase()}`)
   }
-  await club('Transfer Centre', 'transfers: market')
+  await club('Transfer centre', 'transfers: market')
   for (const t of ['Scouting', 'Deals']) {
     await page.click(`.tab-bar >> text=${t}`)
     await check(`transfers: ${t.toLowerCase()}`)
   }
 
   for (const [item, label] of [
-    ['Training & Staff', 'training'],
-    ['Medical Centre', 'medical'],
-    ['Fixtures & Results', 'fixtures'],
+    ['Training & staff', 'training'],
+    ['Medical centre', 'medical'],
+    ['Fixtures & results', 'fixtures'],
     ['Finances', 'finances'],
-    ['Club Infrastructure', 'infrastructure'],
-    ['Club Information', 'club information'],
+    ['Club infrastructure', 'infrastructure'],
+    ['Club information', 'club information'],
   ]) await club(item, label)
 
   for (const [item, label] of [
-    ['Team of the Week', 'team of the week'],
-    ['Scouting Agency', 'agency'],
+    ['Team of the week', 'team of the week'],
+    ['Scouting agency', 'agency'],
     ['Competitions', 'competitions'],
-    ['International Rugby', 'nations'],
-    ['Roll of Honour', 'roll of honour'],
+    ['International rugby', 'nations'],
+    ['Roll of honour', 'roll of honour'],
   ]) await world(item, label)
 
   for (const [item, label] of [
-    ['Manager Profile', 'manager profile'],
-    ['Manager Legacy', 'manager legacy'],
+    ['Manager profile', 'manager profile'],
+    ['Manager legacy', 'manager legacy'],
   ]) await manager(item, label)
 
   // and the two that only exist once a match has been played: the match-day

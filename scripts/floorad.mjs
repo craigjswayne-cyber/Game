@@ -27,16 +27,16 @@ const mounted = (place) => page.evaluate(p => globalThis.__mounts.includes(p), p
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Floor Test')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
 
@@ -66,7 +66,7 @@ try {
 
   await page.click('.bottom-nav >> text=Manager')
   await page.waitForTimeout(300)
-  await page.locator('text=Press Room').first().click()
+  await page.locator('text=Press room').first().click()
   await page.waitForTimeout(500)
   const waiting = await page.locator('.press-outlet').count()
   const press = await mounted('press-foot')
@@ -79,7 +79,7 @@ try {
   await page.waitForTimeout(300)
   await page.locator('text=Finances').first().click()
   await page.waitForTimeout(400)
-  for (const tab of ['Finances', 'Commercial', 'Cap & Squad', 'The Board']) {
+  for (const tab of ['Finances', 'Commercial', 'Cap & squad', 'The board']) {
     const b = page.locator(`.tab-bar button:has-text("${tab}")`)
     if (!(await b.count())) { ok(false, `no ${tab} tab found`); continue }
     await b.first().click()

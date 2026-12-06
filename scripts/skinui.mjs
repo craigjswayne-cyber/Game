@@ -22,9 +22,9 @@ const ok = (c, what) => { console.log(`${c ? '  ok  ' : ' FAIL '} ${what}`); if 
 const say = (s) => console.log(s)
 
 const SKINS = [
-  { key: 'midnight', label: 'Tactical Midnight', canvas: 'rgb(11, 19, 32)' },
-  { key: 'heritage', label: 'Heritage Gold', canvas: 'rgb(24, 24, 26)' },
-  { key: 'stealth', label: 'OLED Stealth', canvas: 'rgb(0, 0, 0)' },
+  { key: 'midnight', label: 'Tactical midnight', canvas: 'rgb(11, 19, 32)' },
+  { key: 'heritage', label: 'Heritage gold', canvas: 'rgb(24, 24, 26)' },
+  { key: 'stealth', label: 'OLED stealth', canvas: 'rgb(0, 0, 0)' },
 ]
 
 /** The career walk, and the road to Settings - both needed twice now that
@@ -32,16 +32,16 @@ const SKINS = [
 const start = async (page) => {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY')
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')
@@ -88,31 +88,31 @@ try {
   // a career, because the manager menu only exists inside one
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY')
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')
 
   // ---- 1. the door, where it was asked for ----
-  say('\n--- 1. Settings is in the manager menu, above Report a Bug')
+  say('\n--- 1. Settings is in the manager menu, above Report a bug')
   await page.locator('.bottom-nav button[data-group]').nth(1).click()
   await page.waitForSelector('.submenu')
   await page.waitForTimeout(400)
   const items = await page.locator('.submenu-item').allInnerTexts()
   const iSet = items.findIndex(t => /Settings/i.test(t))
-  const iBug = items.findIndex(t => /Report a Bug/i.test(t))
+  const iBug = items.findIndex(t => /Report a bug/i.test(t))
   ok(iSet >= 0, 'there is a Settings item in the manager menu')
-  ok(iBug >= 0, 'and Report a Bug is still there')
-  ok(iSet >= 0 && iBug >= 0 && iSet < iBug, `Settings sits ABOVE Report a Bug (${iSet} < ${iBug})`)
+  ok(iBug >= 0, 'and Report a bug is still there')
+  ok(iSet >= 0 && iBug >= 0 && iSet < iBug, `Settings sits ABOVE Report a bug (${iSet} < ${iBug})`)
 
   await page.locator('.submenu-item', { hasText: 'Settings' }).click()
   // screens load on demand (1.9.1): wait for Settings, not the frame around it
@@ -287,7 +287,7 @@ try {
     ok(!/skin-/.test((await free.locator('.app').first().getAttribute('class')) ?? ''),
       'a saved skin from before does not paint without the entitlement')
     ok((await free.locator('.skin-card').count()) === 4, 'all four are still shown, so there is something to want')
-    const locked = free.locator('.skin-card', { hasText: 'OLED Stealth' })
+    const locked = free.locator('.skin-card', { hasText: 'OLED stealth' })
     ok(/PRO/.test(await locked.innerText()), 'the three carry a PRO mark')
     ok((await free.locator('.skin-swatches').count()) === 4, 'and their colours are still on show')
 

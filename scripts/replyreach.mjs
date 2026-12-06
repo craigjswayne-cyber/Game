@@ -1,6 +1,6 @@
 // The reply lands where the thumb is - the rest of the long-list screens.
 //
-// hireprobe.mjs fixed this on the Backroom Staff market after live feedback
+// hireprobe.mjs fixed this on the Backroom staff market after live feedback
 // ("no matter what I press when in market he won't sign and no reason?"). The
 // bug is a CLASS, not one screen: a row action calls an engine function that
 // returns a sentence, and the screen puts that sentence somewhere other than
@@ -57,17 +57,17 @@ const sightings = (needle) => page.evaluate((n) => {
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 20000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Reply Probe')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text=Start Career')
+  await page.click('text=Start career')
   await page.waitForSelector('.tut-box', { timeout: 20000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.masthead', { timeout: 20000 })

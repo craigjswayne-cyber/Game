@@ -27,16 +27,16 @@ const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM 
 const startCareer = async (page) => {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY')
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')
@@ -44,8 +44,8 @@ const startCareer = async (page) => {
 
 const openSaves = async (page) => {
   await page.click('.bottom-nav button[title="Manager"]')
-  await page.click('.submenu-item >> text=Save / Load Game')
-  await page.waitForSelector('text=Save Slots')
+  await page.click('.submenu-item >> text=Save / load game')
+  await page.waitForSelector('text=Save slots')
 }
 
 try {
@@ -112,13 +112,13 @@ try {
     await openSaves(page)
     ok(await page.locator('.btn.gold', { hasText: 'Send a copy' }).count() === 0,
       'no share button is offered where the browser cannot take a file')
-    ok(await page.locator('.btn', { hasText: 'Export Career' }).count() === 1,
+    ok(await page.locator('.btn', { hasText: 'Export career' }).count() === 1,
       'and Export is still there, which is the fallback that always works')
 
     // and Export really produces a file
     const [download] = await Promise.all([
       page.waitForEvent('download', { timeout: 8000 }).catch(() => null),
-      page.locator('.btn', { hasText: 'Export Career' }).click(),
+      page.locator('.btn', { hasText: 'Export career' }).click(),
     ])
     ok(!!download, 'Export writes a file to the device')
     if (download) ok(/^phase-rugby-.*\.json$/.test(download.suggestedFilename()),

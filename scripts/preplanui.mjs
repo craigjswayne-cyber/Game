@@ -1,7 +1,7 @@
 // Probe: the season plan on Home (1.9.14, preseasonplan.ts). Player feedback:
 // "Be good have a preseason focus choose how you will play that season &
 // practice set play". In pre-season week 1 the card is on Home; choosing an
-// attack, a defence, a lineout and scrum call, Set-Piece Work and a training
+// attack, a defence, a lineout and scrum call, Set-piece work and a training
 // focus and pressing Set writes each of them where its own screen reads it;
 // the card folds to one line with Change; and it is gone once the season starts.
 import { chromium } from 'playwright-core'
@@ -41,7 +41,7 @@ try {
   await page.waitForTimeout(300)
   const g = await G()
   ok(g.atk === 'width' && g.def === 'drift', `Backs sets the styles on Tactics (${g.atk}, ${g.def})`)
-  ok(g.training === 'scrum' && g.prep === 'setpiece', `Set pieces sets the training focus and Set-Piece Work (${g.training}, ${g.prep})`)
+  ok(g.training === 'scrum' && g.prep === 'setpiece', `Set pieces sets the training focus and Set-piece work (${g.training}, ${g.prep})`)
   ok(g.plan?.season != null, 'the plan is kept for this season')
   ok(await page.locator('.preplan[data-preplan="set"]').count() === 1, 'the card folds to one line')
   await page.locator('.preplan[data-preplan="set"] .btn').click()

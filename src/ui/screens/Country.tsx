@@ -280,7 +280,7 @@ export function NatSquad() {
         {(p.caps ?? 0) === 0 && <span className="muted">{t('legacy.coUncapped')}</span>}
         {/* the reason he is near the top, said out loud rather than implied by
             the sort order (owner: "recommended/in form at top") */}
-        {!inSquad && !bar && inForm(p) && <span style={{ color: 'var(--text-positive)', fontWeight: 700 }}> {t('legacy.coInForm')}</span>}
+        {!inSquad && !bar && inForm(p) && <span style={{ color: 'var(--text-positive)', fontWeight: 700, textTransform: 'uppercase' }}> {t('legacy.coInForm')}</span>}
       </td>
       <td className="muted">{p.clubId ? <ClubLink g={game} clubId={p.clubId} /> : ''}</td>
       <td style={{ width: 64, textAlign: 'right' }}>

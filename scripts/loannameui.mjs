@@ -1,7 +1,7 @@
 // Probe: in the squad tables a loan man's NAME is coloured, every name keeps
 // to one line, and the marks beside it stay in view.
 //
-// Owner, 1.8.9, Team > General Info on Android: "Messy names over two lines.
+// Owner, 1.8.9, Team > General info on Android: "Messy names over two lines.
 // If loan make their name a different colour (be mindful of skins
 // available)." So the LOAN word after a name is gone, a loaned-in man's name
 // is in --loan (a token set for every theme and skin), a short key under the
@@ -10,8 +10,8 @@
 // fitness ring, (C) and the star still shown.
 //
 // The seam is the live store: one squad man is made a loan signing and given
-// a long name, another a long name and the captaincy, then General Info,
-// Stats, Game Time and Contracts are read at 320, 360 and 412px wide, under
+// a long name, another a long name and the captaincy, then General info,
+// Stats, Game time and Contracts are read at 320, 360 and 412px wide, under
 // night, day and the three Pro skins.
 //
 // Run: node scripts/loannameui.mjs   (needs a fresh npm run build)
@@ -34,16 +34,16 @@ const CAPTAIN = 'Bartholomew Montgomery-Smythe'
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Loan Probe')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')
@@ -89,7 +89,7 @@ try {
     }
   }, [LOANER, CAPTAIN])
 
-  const TABS = ['General Info', 'Stats', 'Game Time', 'Contracts']
+  const TABS = ['General info', 'Stats', 'Game time', 'Contracts']
   const setApp = (add, remove) => page.evaluate(([a, r]) => { const el = document.querySelector('.app'); r.forEach(x => el.classList.remove(x)); a.forEach(x => el.classList.add(x)) }, [add, remove])
   for (const w of [320, 360, 412]) {
     await page.setViewportSize({ width: w, height: 800 })
@@ -104,8 +104,8 @@ try {
       ok(r.ringIn && r.capIn, `${where}: the fitness ring and (C) stay inside the cell`)
       ok(r.key === 'Highlighted names are on loan' && r.keyVisible, `${where}: the key under the table explains it ("${r.key}")`)
       ok(r.over <= 0, `${where}: no sideways scroll (${r.over})`)
-      if (process.env.SHOT && tab === 'General Info') await page.screenshot({ path: `${process.env.SHOT}/loan-${w}.png` })
-      if (w === 320 && tab === 'General Info') {
+      if (process.env.SHOT && tab === 'General info') await page.screenshot({ path: `${process.env.SHOT}/loan-${w}.png` })
+      if (w === 320 && tab === 'General info') {
         ok(r.loanCut === true, 'a long name gives way to an ellipsis at 320px rather than a second line')
         ok(r.srText.includes('on loan'), `and a screen reader still hears "${r.srText.trim()}"`)
       }
@@ -113,7 +113,7 @@ try {
   }
   // the colour is distinct in every palette the game can wear
   await page.setViewportSize({ width: 393, height: 852 })
-  await page.click('.tab-bar button:has-text("General Info")')
+  await page.click('.tab-bar button:has-text("General info")')
   for (const [name, add] of [['day', ['day']], ['midnight', ['skin-midnight']], ['heritage', ['skin-heritage']], ['stealth', ['skin-stealth']], ['midnight day', ['skin-midnight', 'day']], ['heritage day', ['skin-heritage', 'day']], ['stealth day', ['skin-stealth', 'day']]]) {
     await setApp(add, add.includes('day') ? ['night'] : [])
     await page.waitForTimeout(80)

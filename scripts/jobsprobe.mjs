@@ -39,28 +39,28 @@ const pile = () => page.evaluate(() => {
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Jobs')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
 
-  // ---- into the Job Centre. The submenu veil swallows taps meant for the rail
+  // ---- into the Job centre. The submenu veil swallows taps meant for the rail
   // underneath it, so the rail button opens the group and the group item is what
   // gets clicked - never the rail again while the veil is up.
   const openJobs = async () => {
     // a World item since round 4 (it was on the manager's menu)
     await page.click('.bottom-nav button[title="World"]')
     await page.waitForSelector('.submenu', { timeout: 5000 })
-    await page.click('.submenu >> text=Job Centre')
+    await page.click('.submenu >> text=Job centre')
     await page.waitForSelector('text=Vacancies', { timeout: 5000 })
   }
   await openJobs()

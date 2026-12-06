@@ -105,12 +105,12 @@ try {
   await step('wizard', async () => {
     await page.goto(`${server.origin}/`)
     await page.waitForSelector('text=RUGBY', { timeout: 20000 })
-    await tap('text=New Career', 3)                      // triple tap
+    await tap('text=New career', 3)                      // triple tap
     await page.waitForSelector('text=English Premier Division', { timeout: 8000 })
     await tap('text=English Premier Division', 2)
     await page.waitForSelector('.club-tile', { timeout: 8000 })
     await tap('.tile >> text=Northampton', 2)
-    await page.waitForSelector('text=Star Player', { timeout: 8000 })
+    await page.waitForSelector('text=Star player', { timeout: 8000 })
     await tap('.action-bar >> text=Confirm', 3)          // spam confirm
 
     await page.waitForSelector(NAME_SEL, { timeout: 8000 })
@@ -130,9 +130,9 @@ try {
       await page.waitForTimeout(300)
     }
     await fillIf(NAME_SEL, 'The Breaker')
-    await tap('.speech-tile >> text=Forward Dominance', 2)
+    await tap('.speech-tile >> text=Forward dominance', 2)
     await tap('.action-bar >> text=Confirm', 2)
-    await tap('text="Start Career"', 3)
+    await tap('text="Start career"', 3)
     await page.waitForSelector('.tut-box', { timeout: 25000 })
     // the injected markup must be text, not markup: one script tag is Vite's
     const injected = await page.evaluate(() =>
@@ -190,7 +190,7 @@ try {
     const after = await page.evaluate(() => ({
       alive: !!document.querySelector('.app'),
       onMatch: !!document.querySelector('.scoreboard'),
-      onTitle: (document.body.textContent ?? '').includes('New Career'),
+      onTitle: (document.body.textContent ?? '').includes('New career'),
       hasContinue: !!document.querySelector('.continue-btn'),
       text: (document.body.textContent ?? '').replace(/\s+/g, ' ').slice(0, 120),
     }))
@@ -208,7 +208,7 @@ try {
   // ---- 5. saves --------------------------------------------------------
   await step('saves', async () => {
   await tap('.bottom-nav button[title="Manager"]')
-  await tap('.submenu-item >> text=Save / Load Game')
+  await tap('.submenu-item >> text=Save / load game')
   await page.waitForTimeout(900)
   const slots = await page.locator('.card button, .btn').count()
   note(`save screen offers ${slots} buttons`)
@@ -223,7 +223,7 @@ try {
   // ---- 6 and 7. money and contracts, with hostile numbers ----------------
   await step('money', async () => {
   await tap('.bottom-nav button[title="Hub"]')
-  await tap('.submenu-item >> text=Transfer Centre')
+  await tap('.submenu-item >> text=Transfer centre')
   await page.waitForTimeout(900)
   // The Transfers screen's own tab is deals and expiring contracts, not a market
   // of buyable men: the first .dtable row there led nowhere, which is why the
@@ -242,7 +242,7 @@ try {
     // harness congratulating itself for doing nothing: on a rival's player page
     // the fee and wage boxes only exist once a bid is under way, and on your own
     // man only once contract talks are open. So open them first.
-    for (const label of ['Offer asking price', 'Open Contract Talks', 'Make an Offer', 'Bid']) {
+    for (const label of ['Offer asking price', 'Open contract talks', 'Make an Offer', 'Bid']) {
       const b = page.locator('.btn', { hasText: label })
       if (await b.count()) { await b.first().click({ timeout: 1500 }).catch(() => {}); await page.waitForTimeout(600) }
     }
@@ -272,13 +272,13 @@ try {
   await tap('.bottom-nav button[title="Hub"]')
   await tap('.submenu-item >> text="Team"')
   await page.waitForTimeout(700)
-  await tap('.tab-bar >> text=General Info')
+  await tap('.tab-bar >> text=General info')
   await page.waitForTimeout(400)
   const mine = page.locator('.dtable tbody tr').first()
   if (await mine.count()) {
     await mine.click().catch(() => {})
     await page.waitForTimeout(600)
-    const talks = page.locator('.btn', { hasText: 'Open Contract Talks' })
+    const talks = page.locator('.btn', { hasText: 'Open contract talks' })
     if (await talks.count()) {
       await talks.first().click().catch(() => {})
       await page.waitForTimeout(500)
@@ -307,13 +307,13 @@ try {
   // ---- 8. every screen, twice, both orientations -------------------------
   await step('navigation', async () => {
   const MENUS = [
-    ['Hub', ['Tactics', 'Team', 'Team Report', 'Training & Staff', 'Medical Centre',
-      'Fixtures & Results', 'Finances', 'Transfer Centre', 'Academy',
-      'Club Infrastructure', 'Club Information']],
-    ['Manager', ['Manager Profile', 'Press Room', 'Manager Legacy',
-      "The Manager's Handbook", 'Save / Load Game']],
-    // the Job Centre is a World item since round 4
-    ['World', ['Job Centre']],
+    ['Hub', ['Tactics', 'Team', 'Team report', 'Training & staff', 'Medical centre',
+      'Fixtures & results', 'Finances', 'Transfer centre', 'Academy',
+      'Club infrastructure', 'Club information']],
+    ['Manager', ['Manager profile', 'Press room', 'Manager legacy',
+      "The manager's handbook", 'Save / load game']],
+    // the Job centre is a World item since round 4
+    ['World', ['Job centre']],
   ]
   for (const size of [{ width: 412, height: 732 }, { width: 844, height: 390 }]) {
     await page.setViewportSize(size)
