@@ -166,7 +166,7 @@
 
   --text-primary: #14201b;
   --text-secondary: #4e5a55;
-  --text-muted: #5f6a65;
+  --text-muted: #5a6560;
 
   --primary: #0f7a43;
   --primary-hover: #0c6438;
@@ -231,89 +231,95 @@
 }
 
 /* ==================================================================
-   SKINS (v1.2.1, owner: "Skins should be available so you customise the
-   game colours"). Three of them, chosen in Settings, each a complete
-   swap of the same role tokens the two built-in modes use - so a skin
-   cannot reach a component the system does not already own, and rule 1
-   (no hex outside this file) still holds.
+   THE 2.0 SKINS (Art Bible, "Skins, day and night").
 
-   THEY COME AFTER day AND night ON PURPOSE. `.app.night` and
-   `.app.day` carry the same specificity as `.app.skin-*`, so the later
-   block wins and a skin overrides whichever mode is underneath it. The
-   floodlight toggle keeps working; a skin simply outranks it.
+   A skin changes the glass and the six interface roles and nothing else:
+   never the world, the kits, the pitch or the light. Each skin maps the
+   six roles one to one, in both modes:
 
-   WHERE THE BRIEF AND THE GAME DISAGREED, THE GAME WON - AND IT IS
-   WRITTEN DOWN. Three of the supplied values could not ship as given:
+     role       token             Default  Midnight  Heritage    Stealth  Tour
+     text       --text-primary    chalk    cool      ivory       white    rose white
+     secondary  --text-secondary  grey     steel     warm grey   grey     dusk
+     action     --primary         green    cyan      old gold    white    jersey rose
+     value      --gold            gold     amber     champagne   brass    gold
+     danger     --danger          red      coral     red         red      orange
+     info       --info            blue     violet    steel blue  blue     sky
 
-     - Heritage's #8C1D2A is 1.73:1 on its own card, so it cannot be
-       text. It is a SURFACE colour and is used as one: it is the header
-       gradient, carrying #F4F1EA at 8.01:1. The interactive accent is
-       its text-safe twin, #E06D7B.
-     - Stealth's #7C7C80 secondary text measured 4.09:1 on #1C1C1E,
-       under the 4.5 AA floor the brief asked for. Lifted to #9A9AA0.
-     - Stealth named ONE highlight (#E63946) for a game that needs two
-       roles: value/attention and loss/risk. Painted with one colour a
-       price and a defeat look identical. The red stays exactly as
-       given for alerts and losses (as --danger-fill, and #EC5C66 as
-       its text-safe twin); a low-saturation amber carries value.
+   Everything else a block declares is derived from those six and the glass:
+   the hover, pressed and tint shades of the action, the inks that sit on a
+   filled role, the surface ramp the older components still read, the focus
+   ring, and --positive (a win stays green whatever the action colour is, so
+   the form guide reads at a glance in every skin).
 
-   Every pair is asserted by scripts/skinprobe.ts, which fails the build
-   rather than trusting this comment.
+   THE GLASS. --glass-tone is the colour of the pane; the levels, the
+   hairline and the blur are built from it in the aliases block, so a skin
+   that names its tone gets three glass levels of its own colour. At night
+   the tone is the canvas; by day it is surface-1, the pale frosted panel.
+   OLED Stealth is the one skin that also sets the strength: black glass,
+   nearly opaque and with no blur, so the panel lights no pixels and the GPU
+   does no work behind it.
+
+   DEFAULT keeps the values of the night and day blocks above exactly
+   (paletteqa pins them). Tour is never chosen: the game puts it on by itself
+   for the weeks of the secret tour job (App.tsx) and takes it off after.
+
+   Pro Manager owns Midnight, Heritage and Stealth (src/store/skins.ts,
+   skinLocked); nothing here changes who can wear what.
+
+   SPECIFICITY. `.app.skin-*` (0,2,0) sits after `.app.night` and
+   `.app:not(.night)` at the same weight, so it wins over either mode; each
+   daylight block answers to `.app.day.skin-*` and `.app:not(.night).skin-*`
+   (0,3,0), which outrank both. The second selector on every block is the
+   swatch row in Settings, which has to paint a palette it is only offering;
+   a preview scoped to `.app.skin-x` would inherit what the app is wearing.
+
+   Every pair is measured by scripts/skinprobe.ts, including the six roles
+   on all three glass levels, and it fails the build rather than trusting
+   this comment.
    ================================================================== */
 
-/* Each block answers to TWO selectors. The first is the app root, where a
-   skin repaints the game. The second is the swatch strip in Settings, which
-   has to render a palette it is only OFFERING - a preview scoped to
-   `.app.skin-x` would inherit whatever the app is wearing and paint all four
-   cards identically, which is exactly what the first build of that page did.
-   Both selectors carry the same specificity as `.app.night`, and both sit
-   after it, so either wins where it applies. */
-
-/* The built-in palette, for the preview strip ONLY. The Clubhouse card has
-   no skin class to wear - it IS the absence of one - so without this its
-   swatches inherit whatever the app is currently painted in and offer
-   burgundy as "the green and gold the game was built in". These six are
-   night's own values, and the strip shows nothing else. */
+/* The built-in palette, for the swatch row ONLY. The Default card has no
+   skin class to wear (it is the absence of one), so its colours are spelled
+   out here or the row would offer whatever the app is painted in. These are
+   the night and day blocks' own values. */
 .skin-swatches.skin-default {
-  --canvas: #1a201e;
-  --surface-1: #242b29;
+  --glass-tone: #1a201e;
+  --text-primary: #f0f4f2;
+  --text-secondary: #b3bdb9;
   --primary: #34c06f;
-  --positive: #34c06f;
-  --danger: #f27a71;
   --gold: #e9be68;
+  --danger: #f27a71;
+  --info: #5aa9e6;
 }
-/* and the same six in daylight, for the same reason: the Clubhouse card has
-   no skin class to wear in either mode, so both have to be spelled out or the
-   strip offers night's greens to somebody reading in the sun. These are the
-   `.app.day` block's own values. */
 .skin-swatches.skin-default.day {
-  --canvas: #f1f4f1;
-  --surface-1: #ffffff;
+  --glass-tone: #ffffff;
+  --text-primary: #14201b;
+  --text-secondary: #4e5a55;
   --primary: #0f7a43;
-  --positive: #0f7a43;
-  --danger: #c0362c;
   --gold: #7a5a12;
+  --danger: #c0362c;
+  --info: #185fa5;
 }
 
 /* ---------------- Tactical Midnight ----------------
-   Navy and electric cyan. Cyan is the ACTIONABLE colour here; green is
-   kept for won/positive so the win-loss column reads at a glance, which
-   is the one thing the brief said must survive every skin. */
+   Deep navy glass and electric cyan: the gantry view. Cyan is the action;
+   green stays for a win and amber for value. */
 .app.skin-midnight,
 .skin-swatches.skin-midnight {
   color-scheme: dark;
 
-  --canvas: #0B1320;
-  --surface-1: #162032;
-  --surface-2: #1E2A40;
+  --glass-tone: #0B1424;
+  --canvas: #0B1424;
+  --surface-1: #152034;
+  --surface-2: #1D2A40;
   --surface-3: #26344E;
-  --border: #253148;
+  --border: #24314A;
   --border-strong: #3A4A6B;
   --focus-ring: #00C2FF;
 
-  --text-primary: #FFFFFF;
+  --text-primary: #EEF2F8;
   --text-secondary: #A3AEC2;
-  --text-muted: #8C99AF;
+  --text-muted: #97A3B8;
 
   --primary: #00C2FF;
   --primary-hover: #5AD5FF;
@@ -334,7 +340,6 @@
   --info: #A78BFA;
 
   --hero-gradient: linear-gradient(135deg, #0E2036, #12578C);
-
   --on-hero: #FFFFFF;
   --on-hero-soft: #B9C9DF;
   --scrim: rgba(2, 7, 15, 0.7);
@@ -346,161 +351,91 @@
 }
 
 /* ---------------- Heritage Gold ----------------
-   Oatmeal on near-black, deep burgundy in the header, brass for value.
-   Editorial rather than technical - the broadsheet to Midnight's
-   broadcast graphics. */
-/* ---- THE TOUR SKIN ----
-   Owner, 7 Sep: "Skins change to a red version (make sure its readable) kit is
-   red jersey."
-
-   THIS ONE IS NOT FOR SALE AND NOT CHOSEN. The other three are Pro Manager's
-   and live in Settings; this one the game puts on by itself for the weeks a
-   manager is coaching the Isles XV, and takes off again when he comes home. It
-   outranks the chosen skin for the duration, which is the point: the tour
-   should not look like an ordinary June.
-
-   AND IT HAD TO BE READABLE, which is why the red that carries text is not the
-   red on the jersey. #C8102E is the shirt; against a near-black canvas it holds
-   about 4.4:1 against white, so it is fine as a FILL and wrong as a text colour
-   at small sizes. --primary is therefore a lifted red (#F2707E) that clears the
-   contrast probes, and the shirt red is kept for --primary-pressed, the hero
-   gradient and the fills - exactly the split the heritage skin already makes
-   between its brief's burgundy and the text-safe twin of it. */
-.app.skin-tour,
-.skin-swatches.skin-tour {
-  color-scheme: dark;
-
-  --canvas: #16090C;
-  --surface-1: #210E12;
-  --surface-2: #2B1318;
-  --surface-3: #35181E;
-  --border: #3A1A20;
-  --border-strong: #5A2730;
-  --focus-ring: #F2707E;
-
-  --text-primary: #FBEFF0;
-  --text-secondary: #C8A5AA;
-  --text-muted: #B4949A;
-
-  /* the text-safe twin of the jersey red */
-  --primary: #F2707E;
-  --primary-hover: #F98C97;
-  --primary-pressed: #C8102E;
-  --primary-tint: #331319;
-  --on-primary: #1B0509;
-  --on-primary-pressed: #FFF4F5;
-
-  --gold: #E0B15C;
-  --gold-fill: #E0B15C;
-  --gold-tint: #33270F;
-  --on-gold: #1A1206;
-  --on-gold-fill: #1f1708;
-
-  --danger: #FF9A8E;
-  --danger-fill: #FFB3A6;
-  --danger-tint: #3A1C18;
-
-  --info: #90BEE2;
-
-  /* the jersey, deepened at the light end (WCAG pass): the masthead's soft
-     ink and the live score have to read on the lightest stop, and on the
-     shirt red itself they measured 3.9:1 and 2.4:1. The shirt red stays as
-     --primary-pressed. */
-  --hero-gradient: linear-gradient(135deg, #7A0A1C, #9C0C24);
-
-  --on-hero: #FFF4F5;
-  --on-hero-soft: #F0C9CE;
-  --scrim: rgba(10, 4, 6, 0.70);
-  --on-danger: #2B0E0B;
-  --on-info: #0B1620;
-
-  --positive: #5BDD95;
-  --on-positive: #06170E;
-}
-
+   Warm charcoal glass, like the cloth of a club blazer, with the badge's
+   old gold as the action and programme ivory for the type. Gold leads: the
+   action is the deep old gold and value the paler champagne of a printed
+   programme's foil, so the two golds part by weight, not by hue. */
 .app.skin-heritage,
 .skin-swatches.skin-heritage {
   color-scheme: dark;
 
-  --canvas: #18181A;
-  --surface-1: #232326;
-  --surface-2: #2C2C30;
-  --surface-3: #35353A;
-  --border: #34343A;
-  --border-strong: #4C4C55;
-  --focus-ring: #E06D7B;
+  --glass-tone: #1D1A16;
+  --canvas: #1D1A16;
+  --surface-1: #27231E;
+  --surface-2: #302B25;
+  --surface-3: #3A342D;
+  --border: #38322A;
+  --border-strong: #514839;
+  --focus-ring: #D9A441;
 
-  --text-primary: #F4F1EA;
-  --text-secondary: #ABA59E;
-  --text-muted: #A09A92;
+  --text-primary: #F3ECDD;
+  --text-secondary: #BDB2A0;
+  --text-muted: #ADA290;
 
-  /* the text-safe twin of the brief's burgundy - see the note above */
-  --primary: #E06D7B;
-  --primary-hover: #EA8391;
-  --primary-pressed: #8C1D2A;
-  --primary-tint: #2E1C20;
-  --on-primary: #1B0A0D;
-  --on-primary-pressed: #F4F1EA;
+  --primary: #D9A441;
+  --primary-hover: #E6B95E;
+  --primary-pressed: #A87A22;
+  --primary-tint: #33291A;
+  --on-primary: #1A1206;
 
-  --gold: #D8A24A;
-  --gold-fill: #D8A24A;
-  --gold-tint: #2F2617;
+  --gold: #EBD9A8;
+  --gold-fill: #EBD9A8;
+  --gold-tint: #34301F;
   --on-gold: #1A1206;
   --on-gold-fill: #1f1708;
 
-  --danger: #EF6C63;
+  --danger: #F2776F;
   --danger-fill: #FF9D8F;
-  --danger-tint: #33201E;
+  --danger-tint: #36201D;
 
-  --info: #7FB0D8;
+  --info: #9AB6D8;
 
-  /* the brief's burgundy, in the role it can actually hold */
-  --hero-gradient: linear-gradient(135deg, #5E1220, #8C1D2A);
-
-  --on-hero: #F4F1EA;
-  --on-hero-soft: #E7CBCF;
-  --scrim: rgba(10, 10, 11, 0.68);
+  --hero-gradient: linear-gradient(135deg, #2A241C, #3B3123);
+  --on-hero: #F3ECDD;
+  --on-hero-soft: #D8CDB8;
+  --scrim: rgba(12, 10, 8, 0.7);
   --on-danger: #2B0E0B;
   --on-info: #0B1620;
 
-  --positive: #4ED88C;
+  --positive: #5ACB8A;
   --on-positive: #06170E;
 }
 
 /* ---------------- OLED Stealth ----------------
-   True black, so the panel simply does not light those pixels, and one
-   near-white accent. The only chromatic notes are the ones that carry
-   meaning: won, lost, and worth money. */
+   Black glass with no blur, and one white action. On an OLED screen a
+   black pixel is an unlit one, so this is the battery skin. The only
+   colours are the ones that carry meaning: won, lost, value and info. */
 .app.skin-stealth,
 .skin-swatches.skin-stealth {
   color-scheme: dark;
 
+  --glass-tone: #000000;
+  --glass: color-mix(in srgb, var(--glass-tone) 94%, transparent);
+  --glass-blur: 0px;
   --canvas: #000000;
-  --surface-1: #1C1C1E;
-  --surface-2: #262629;
-  --surface-3: #303034;
-  --border: #2E2E32;
-  --border-strong: #48484E;
-  --focus-ring: #E5E5EA;
+  --surface-1: #161618;
+  --surface-2: #202023;
+  --surface-3: #2A2A2E;
+  --border: #2A2A2E;
+  --border-strong: #46464C;
+  --focus-ring: #FFFFFF;
 
-  --text-primary: #FFFFFF;
+  --text-primary: #EBEBEB;
   --text-secondary: #A8A8AE;
   --text-muted: #98989C;
 
-  --primary: #E5E5EA;
-  --primary-hover: #F2F2F5;
+  --primary: #FFFFFF;
+  --primary-hover: #E5E5EA;
   --primary-pressed: #C7C7CC;
-  --primary-tint: #1F1F22;
+  --primary-tint: #1A1A1C;
   --on-primary: #0A0A0B;
 
-  /* value, kept off the red so a price and a defeat cannot be confused */
   --gold: #C8A05A;
   --gold-fill: #C8A05A;
   --gold-tint: #241C0E;
   --on-gold: #170F03;
   --on-gold-fill: #1f1708;
 
-  /* the brief's #E63946 kept exactly, as the fill; text uses its twin */
   --danger: #EC5C66;
   --danger-fill: #E63946;
   --danger-tint: #2E1417;
@@ -508,7 +443,6 @@
   --info: #8FB8D8;
 
   --hero-gradient: linear-gradient(135deg, #0A0A0B, #26262A);
-
   --on-hero: #FFFFFF;
   --on-hero-soft: #B9B9BF;
   --scrim: rgba(0, 0, 0, 0.75);
@@ -519,217 +453,191 @@
   --on-positive: #06170E;
 }
 
+/* ---------------- Tour ----------------
+   Deep red glass for the weeks of the secret tour job. Owner, 7 Sep:
+   "Skins change to a red version (make sure its readable)". The jersey red
+   #C8102E is a fill and the pressed shade; the action is its lifted rose,
+   which clears AA as text. Danger moves to orange so a warning never reads
+   as the action. */
+.app.skin-tour,
+.skin-swatches.skin-tour {
+  color-scheme: dark;
+
+  --glass-tone: #2A0C12;
+  --canvas: #2A0C12;
+  --surface-1: #35121A;
+  --surface-2: #401720;
+  --surface-3: #4B1C27;
+  --border: #4A1B25;
+  --border-strong: #6A2A36;
+  --focus-ring: #F57A87;
+
+  --text-primary: #FBEFF0;
+  --text-secondary: #D1AEB3;
+  --text-muted: #C9A6AC;
+
+  --primary: #F57A87;
+  --primary-hover: #F98C97;
+  --primary-pressed: #C8102E;
+  --primary-tint: #3D141C;
+  --on-primary: #1B0509;
+  --on-primary-pressed: #FFF4F5;
+
+  --gold: #E8B860;
+  --gold-fill: #E8B860;
+  --gold-tint: #3A2A12;
+  --on-gold: #1A1206;
+  --on-gold-fill: #1f1708;
+
+  --danger: #FFA27A;
+  --danger-fill: #FFB394;
+  --danger-tint: #3F2018;
+
+  --info: #9CC3E6;
+
+  --hero-gradient: linear-gradient(135deg, #7A0A1C, #9C0C24);
+  --on-hero: #FFF4F5;
+  --on-hero-soft: #F0C9CE;
+  --scrim: rgba(10, 4, 6, 0.70);
+  --on-danger: #2B0E0B;
+  --on-info: #0B1620;
+
+  --positive: #5BDD95;
+  --on-positive: #06170E;
+}
+
 /* ==================================================================
-   THE SKINS IN DAYLIGHT (v1.2.3).
-
-   Owner: "night/day mode is useless on new skins, fix this so it still
-   works with the colours but has a light mode version."
-
-   He is right, and the cause is one line of the block above: a skin is
-   a COMPLETE token set at `.app.skin-*`, which carries the same
-   specificity as `.app.day` and sits after it. So choosing a skin did
-   not merely outrank the floodlight - it silenced it. The button still
-   toggled a class, and nothing on screen moved.
-
-   The fix is a second palette per skin, at `.app.day.skin-*` (0,3,0),
-   which outranks both the skin's night block (0,2,0) and plain day.
-   `.app:not(.night).skin-*` is the same weight and covers the spelling
-   the store used before the toggle moved to adding .day - the note at
-   the top of this file explains why both spellings are answered.
-
-   Each is the SAME skin in daylight, not a different one: Midnight
-   keeps navy and cyan, Heritage keeps burgundy and brass, Stealth keeps
-   its monochrome and its single red. What changes is which end of each
-   ramp the ink comes from.
-
-   All three were measured before they were written - scripts/skinprobe.ts
-   now walks the light variant of every skin as well as the dark, so
-   there are six palettes under the 4.5:1 floor rather than three.
-
-   ONE HAPPY ACCIDENT IS WORTH RECORDING. Heritage's brief supplied
-   #8C1D2A and the night block could not use it as text: 1.73:1 on its
-   own card, so it became the header gradient instead. On paper it is
-   8.6:1, so daylight Heritage gives the owner's own burgundy back as
-   the interactive colour it was meant to be.
+   THE SKINS IN DAYLIGHT. The same skin on a pale frosted panel with dark
+   type: the ink comes from the dark end of each role's ramp, the glass from
+   the pale end of the skin's own tint. Screens that would lose contrast in
+   daylight (the live match, over the floodlit ground) stay at night by
+   themselves (App.tsx), in whichever skin is worn.
    ================================================================== */
 
 /* ---------------- Tactical Midnight, daylight ----------------
-   Broadcast graphics printed rather than lit: the same navy, the same
-   cyan, taken from the dark end of their ramps so they read as ink. */
+   Broadcast graphics printed rather than lit: a cool blue-white pane, navy
+   type, the cyan taken down to an ink. */
 .app.day.skin-midnight,
 .app:not(.night).skin-midnight,
 .skin-swatches.skin-midnight.day {
   color-scheme: light;
 
-  --canvas: #EDF1F7;
-  --surface-1: #FFFFFF;
+  --glass-tone: #F6F9FD;
+  --canvas: #E9EEF6;
+  --surface-1: #F6F9FD;
   --surface-2: #E1E8F2;
-  --surface-3: #FFFFFF;
+  --surface-3: #F6F9FD;
   --border: #D2DBE8;
   --border-strong: #A9B6C9;
-  --focus-ring: #00647F;
+  --focus-ring: #00627D;
 
   --text-primary: #0B1320;
   --text-secondary: #44546B;
-  --text-muted: #5A6980;
+  --text-muted: #53627A;
 
-  --primary: #00647F;
+  --primary: #00627D;
   --primary-hover: #00516A;
   --primary-pressed: #003F53;
   --primary-tint: #DEF0F6;
   --on-primary: #FFFFFF;
 
-  --gold: #7A5300;
+  --gold: #734E00;
   --gold-fill: #FFB800;
   --gold-tint: #FDF0D5;
   --on-gold: #FFFFFF;
   --on-gold-fill: #1f1708;
 
-  --danger: #C22E20;
+  --danger: #BB2C1F;
   --danger-fill: #FF9D8F;
   --danger-tint: #FBE7E4;
 
   --info: #5B34C4;
 
-  /* the hero keeps the night gradient: it is a dark band by design, and
-     the masthead reads white on it in either mode */
   --hero-gradient: linear-gradient(135deg, #0E2036, #12578C);
-
   --on-hero: #FFFFFF;
   --on-hero-soft: #B9C9DF;
   --scrim: rgba(11, 19, 32, 0.45);
   --on-danger: #FFFFFF;
   --on-info: #FFFFFF;
 
-  --positive: #0F7A43;
+  --positive: #0C6F3C;
   --on-positive: #FFFFFF;
 }
 
 /* ---------------- Heritage Gold, daylight ----------------
-   The broadsheet on actual newsprint. Burgundy comes off the header and
-   onto the page as the interactive colour - see the note above. */
-/* The tour skin in daylight. Same rule as the dark one: the jersey red carries
-   fills and the hero, and a DARKER red carries text, because #C8102E on a near
-   white surface is 5.6:1 and the lifted red used at night would be 2.4:1 and
-   illegible. "make sure its readable" cuts both ways. */
-.app.day.skin-tour,
-.app:not(.night).skin-tour,
-.skin-swatches.skin-tour.day {
-  color-scheme: light;
-
-  --canvas: #FAF3F4;
-  --surface-1: #FFFCFC;
-  --surface-2: #F2E4E6;
-  --surface-3: #FFFCFC;
-  --border: #E4D0D3;
-  --border-strong: #BE9AA0;
-  --focus-ring: #A80C26;
-
-  --text-primary: #1D1416;
-  --text-secondary: #4E3B3E;
-  --text-muted: #61494D;
-
-  --primary: #A80C26;
-  --primary-hover: #8C0A20;
-  --primary-pressed: #6E0819;
-  --primary-tint: #FBE3E6;
-  --on-primary: #FFFCFC;
-
-  --gold: #6E5210;
-  --gold-fill: #C9A227;
-  --gold-tint: #F7EDD4;
-  --on-gold: #FFFCFC;
-  --on-gold-fill: #1f1708;
-
-  --danger: #B32E22;
-  --danger-fill: #E8897E;
-  --danger-tint: #F8E5E2;
-
-  --info: #1D5A8A;
-
-  --hero-gradient: linear-gradient(135deg, #7A0A1C, #9C0C24);
-
-  --on-hero: #FFF4F5;
-  --on-hero-soft: #F0C9CE;
-  --scrim: rgba(29, 20, 22, 0.45);
-  --on-danger: #FFFCFC;
-  --on-info: #FFFCFC;
-
-  --positive: #186B3C;
-  --on-positive: #FFFCFC;
-}
-
+   The match programme itself: cream paper, black print, the badge gold as
+   a deep ink and on the filled buttons. */
 .app.day.skin-heritage,
 .app:not(.night).skin-heritage,
 .skin-swatches.skin-heritage.day {
   color-scheme: light;
 
-  --canvas: #F4F1EA;
-  --surface-1: #FFFDF8;
-  --surface-2: #EBE6DA;
-  --surface-3: #FFFDF8;
-  --border: #DED7C8;
-  --border-strong: #B6AC97;
-  --focus-ring: #8C1D2A;
+  --glass-tone: #FCF8EF;
+  --canvas: #F1EBDD;
+  --surface-1: #FCF8EF;
+  --surface-2: #EDE6D6;
+  --surface-3: #FCF8EF;
+  --border: #DED5C2;
+  --border-strong: #B5AA92;
+  --focus-ring: #6E4D08;
 
-  --text-primary: #1B1815;
-  --text-secondary: #4F483E;
-  --text-muted: #635B4E;
+  --text-primary: #1C1814;
+  --text-secondary: #51493D;
+  --text-muted: #5E5446;
 
-  --primary: #8C1D2A;
-  --primary-hover: #73161F;
-  --primary-pressed: #5C1119;
-  --primary-tint: #F6E3E4;
-  --on-primary: #FFFDF8;
+  --primary: #6E4D08;
+  --primary-hover: #5C4006;
+  --primary-pressed: #4A3304;
+  --primary-tint: #F4EAD2;
+  --on-primary: #FFFBF2;
 
-  --gold: #6E5210;
-  --gold-fill: #C9A227;
+  --gold: #82540F;
+  --gold-fill: #E3C77E;
   --gold-tint: #F7EDD4;
-  --on-gold: #FFFDF8;
+  --on-gold: #FFFBF2;
   --on-gold-fill: #1f1708;
 
-  --danger: #B32E22;
+  --danger: #B02A22;
   --danger-fill: #E8897E;
   --danger-tint: #F8E5E2;
 
   --info: #1D5A8A;
 
-  --hero-gradient: linear-gradient(135deg, #5E1220, #8C1D2A);
-
-  --on-hero: #F4F1EA;
-  --on-hero-soft: #E7CBCF;
-  --scrim: rgba(27, 24, 21, 0.45);
-  --on-danger: #FFFDF8;
-  --on-info: #FFFDF8;
+  --hero-gradient: linear-gradient(135deg, #2A241C, #3B3123);
+  --on-hero: #F3ECDD;
+  --on-hero-soft: #D8CDB8;
+  --scrim: rgba(28, 24, 20, 0.45);
+  --on-danger: #FFFBF2;
+  --on-info: #FFFBF2;
 
   --positive: #186B3C;
-  --on-positive: #FFFDF8;
+  --on-positive: #FFFBF2;
 }
 
 /* ---------------- OLED Stealth, daylight ----------------
-   Stealth's whole idea is that the interface gets out of the way, and
-   in daylight that means paper-white with graphite type. Its one red
-   stays exactly the red the brief named. */
+   White glass, still with no blur, and the white action turned to black
+   ink: the same monochrome from the other end. */
 .app.day.skin-stealth,
 .app:not(.night).skin-stealth,
 .skin-swatches.skin-stealth.day {
   color-scheme: light;
 
+  --glass-tone: #FFFFFF;
   --canvas: #F2F2F4;
   --surface-1: #FFFFFF;
   --surface-2: #E6E6E9;
   --surface-3: #FFFFFF;
   --border: #DCDCE0;
   --border-strong: #B0B0B6;
-  --focus-ring: #3F3F46;
+  --focus-ring: #111113;
 
   --text-primary: #0A0A0B;
   --text-secondary: #4A4A50;
-  --text-muted: #5E5E65;
+  --text-muted: #5A5A61;
 
-  --primary: #3F3F46;
-  --primary-hover: #27272C;
-  --primary-pressed: #18181B;
+  --primary: #111113;
+  --primary-hover: #2A2A2E;
+  --primary-pressed: #000000;
   --primary-tint: #E8E8EC;
   --on-primary: #FFFFFF;
 
@@ -746,7 +654,6 @@
   --info: #2F5FA8;
 
   --hero-gradient: linear-gradient(135deg, #0A0A0B, #26262A);
-
   --on-hero: #FFFFFF;
   --on-hero-soft: #B9B9BF;
   --scrim: rgba(10, 10, 11, 0.5);
@@ -755,6 +662,57 @@
 
   --positive: #15703E;
   --on-positive: #FFFFFF;
+}
+
+/* ---------------- Tour, daylight ----------------
+   A pale rose pane; the jersey red becomes a deep crimson ink, because the
+   night rose would be 2.4:1 on paper. Danger is a rust orange, apart from
+   the action as at night. */
+.app.day.skin-tour,
+.app:not(.night).skin-tour,
+.skin-swatches.skin-tour.day {
+  color-scheme: light;
+
+  --glass-tone: #FFF6F7;
+  --canvas: #F8ECED;
+  --surface-1: #FFF6F7;
+  --surface-2: #F2E2E4;
+  --surface-3: #FFF6F7;
+  --border: #E4D0D3;
+  --border-strong: #BE9AA0;
+  --focus-ring: #A30B24;
+
+  --text-primary: #1D1416;
+  --text-secondary: #4E3B3E;
+  --text-muted: #5C454A;
+
+  --primary: #A30B24;
+  --primary-hover: #8C0A20;
+  --primary-pressed: #6E0819;
+  --primary-tint: #FBE3E6;
+  --on-primary: #FFFCFC;
+
+  --gold: #6E5210;
+  --gold-fill: #C9A227;
+  --gold-tint: #F7EDD4;
+  --on-gold: #FFFCFC;
+  --on-gold-fill: #1f1708;
+
+  --danger: #A03A10;
+  --danger-fill: #E8977E;
+  --danger-tint: #F8E7E0;
+
+  --info: #1D5A8A;
+
+  --hero-gradient: linear-gradient(135deg, #7A0A1C, #9C0C24);
+  --on-hero: #FFF4F5;
+  --on-hero-soft: #F0C9CE;
+  --scrim: rgba(29, 20, 22, 0.45);
+  --on-danger: #FFFCFC;
+  --on-info: #FFFCFC;
+
+  --positive: #186B3C;
+  --on-positive: #FFFCFC;
 }
 
 /* ---------------- semantic aliases ----------------
@@ -816,6 +774,42 @@
   --radius: 12px;
   --radius-pill: 999px;
 }
+
+/* THE 3D MATCH SCREEN WEARS THE SKIN (2.0 skins). Its panels live in a shadow
+   root (src/world/match/game.ts) with its own short names for the colours, so
+   these hand it the interface: the glass, the two reading inks and the four
+   colour roles. Custom properties are inherited into a shadow root, and these
+   are computed here on the app, so they arrive already in the worn skin. The
+   values below them are the screen's own, which the default keeps exactly;
+   only a skin derives the play button and the dock from its own colours. The
+   world under the glass, the kits and the light are not touched. */
+:root, .app {
+  --m3d-glass: var(--glass);
+  --m3d-line: var(--glass-line);
+  --m3d-text: var(--text-primary);
+  --m3d-text-2: var(--text-secondary);
+  --m3d-action: var(--primary);
+  --m3d-value: var(--gold);
+  --m3d-danger: var(--danger);
+  --m3d-info: var(--info);
+  --m3d-blur: 14px;
+  --m3d-tone: var(--glass-tone);
+  --m3d-dock: rgba(16, 20, 19, 0.55);
+  --m3d-dock-solid: rgba(16, 20, 19, 0.92);
+  --m3d-play-lit: #2f8f58;
+  --m3d-play-deep: #1d5c39;
+  --m3d-stop-lit: #b89040;
+  --m3d-stop-deep: #7c5f22;
+}
+.app[class*="skin-"] {
+  --m3d-dock: color-mix(in srgb, var(--glass-tone) 55%, transparent);
+  --m3d-dock-solid: color-mix(in srgb, var(--glass-tone) 92%, transparent);
+  --m3d-play-lit: color-mix(in srgb, var(--primary) 52%, #000);
+  --m3d-play-deep: color-mix(in srgb, var(--primary) 30%, #000);
+  --m3d-stop-lit: color-mix(in srgb, var(--gold) 56%, #000);
+  --m3d-stop-deep: color-mix(in srgb, var(--gold) 34%, #000);
+}
+.app.skin-stealth { --m3d-blur: 0px; }
 
 /* THE LIGHTER GLASS FOR WEAK PHONES. A blur behind every panel is the most
    expensive thing on a cheap Android's GPU, so a phone the world code calls

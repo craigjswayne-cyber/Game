@@ -107,6 +107,26 @@
   border-radius: var(--radius-xs);
   border: 1px solid var(--glass-line);
 }
+/* the glass leads the row and is twice as wide: it is the pane every other
+   colour sits on */
+.skin-swatches i.sw-glass { flex: 2; }
+
+/* ---- Settings: day and night (2.0) ----
+   Two choices side by side, the chosen one marked the way a chosen skin card
+   is: the action's edge and tint. */
+.mode-pick { display: flex; gap: 8px; margin-top: 10px; }
+.mode-opt {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-line);
+  background: var(--glass-2);
+  color: var(--text-primary);
+  font-family: var(--cond); font-weight: 700; font-size: 0.9375rem;
+  cursor: pointer;
+}
+.mode-opt.on { border-color: var(--primary); background: var(--primary-tint); }
 .settings-sheet .ms-rows .set-label { margin-left: 2px; }
 
 /* ---- THE STUDIO MARK (1.8.0, components.tsx StudioMark) ----

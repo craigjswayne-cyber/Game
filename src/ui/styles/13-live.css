@@ -894,7 +894,7 @@
    only the app's sheets sit over it: the match menu and the match settings
    (the modal veil, z 50), and full time, which rises from the foot of the
    screen once the sides have gone down the tunnel. */
-.m3d { position: fixed; inset: 0; z-index: 40; background: #1a201e; }
+.m3d { position: fixed; inset: 0; z-index: 40; background: var(--canvas); }
 .m3d-host { position: absolute; inset: 0; }
 .m3d-ad { position: absolute; left: 0; right: 0; bottom: 0; height: 50px; z-index: 1; }
 .m3d-ft {

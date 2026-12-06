@@ -238,6 +238,91 @@ console.log('\n--- 5. in daylight the masthead and Continue follow the mode, and
   }
 }
 
+console.log('\n--- 6. the 2.0 skins: the six roles on the glass they are read on')
+// 2.0 stage 4 put every panel on glass: the tone at 85% over the world, with
+// two lighter levels for nesting (tokens.css, the aliases block). The pairs
+// above measure the old opaque surfaces; these measure what the eye meets
+// now. Until the 3D world sits under every screen the glass lies over
+// --backdrop, the canvas taken 55% towards black at night and the canvas
+// itself by day, so that is the ground the panes are composited on here, the
+// same way the browser probes read any ground that is not fully opaque.
+//
+// A skin changes the glass and the six interface roles and nothing else (Art
+// Bible): text, secondary, action, value, danger and info, mapped one to
+// one. So each palette must name all six and the glass tone, no two of the
+// six may be the same colour, and none may repaint the world.
+{
+  const hex = (h: string) => { const n = h.replace('#', ''); return [0, 2, 4].map(i => parseInt(n.slice(i, i + 2), 16)) }
+  const toHex = (c: number[]) => '#' + c.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('')
+  const mix = (a: number[], b: number[], t: number) => a.map((v, i) => v * (1 - t) + b[i] * t)
+  const over = (fg: number[], alpha: number, bg: number[]) => fg.map((v, i) => v * alpha + bg[i] * (1 - alpha))
+  const ROLES: [string, string][] = [['text', '--text-primary'], ['secondary', '--text-secondary'], ['action', '--primary'],
+    ['value', '--gold'], ['danger', '--danger'], ['info', '--info']]
+  const INKS = ['--text-primary', '--text-secondary', '--text-muted']
+  const MARKS = ['--primary', '--gold', '--danger', '--info', '--positive']
+  // the world, the kits and the light belong to the ground, not to a skin
+  const WORLD = /^--(pitch|kit|club|prop|dg-|hl-|disc|studio|art-|on-art|pitch-veil|edge-dark|mask)/
+  const night = blockOf(':root,\n.app.night')
+  const day = blockOf('.app.day,\n.app:not(.night)')
+  const ALL: [string, string][] = [...BUILT_IN, ...PALETTES]
+  for (const [name, sel] of ALL) {
+    const isDay = name.endsWith('(day)')
+    const builtIn = name.startsWith('default')
+    // a day skin block sits on top of its night block, which still applies
+    const nightOf = isDay && !builtIn ? blockOf(sel.replace('.app.day.', '.app.')) : {}
+    const tok: Record<string, string> = { ...(isDay ? day : night), ...nightOf, ...blockOf(sel) }
+    const tone = builtIn ? (isDay ? tok['--surface-1'] : tok['--canvas']) : tok['--glass-tone']
+    if (!builtIn) {
+      ok(!!tone && tone.startsWith('#'), `${name}: names its glass tone (${tone ?? 'missing'})`)
+      const world = Object.keys(blockOf(sel)).filter(k => WORLD.test(k))
+      ok(world.length === 0, `${name}: leaves the world, the kits and the light alone (${world.join(', ') || 'none declared'})`)
+    }
+    if (!tone?.startsWith('#')) continue
+    const roles = ROLES.map(([, k]) => (tok[k] ?? '').toLowerCase())
+    ok(roles.every(r => r.startsWith('#')) && new Set(roles).size === 6,
+      `${name}: six roles, one colour each (${ROLES.map(([r], i) => `${r} ${roles[i]}`).join(', ')})`)
+    // stealth sets its own strength; everything else is the bible's 85%
+    const alpha = /94%/.test(tok['--glass'] ?? '') ? 0.94 : 0.85
+    const back = isDay ? hex(tok['--canvas']) : mix(hex(tok['--canvas']), [0, 0, 0], 0.55)
+    const ink = hex(tok['--text-primary'])
+    const g1 = over(hex(tone), alpha, back)
+    const g2 = over(mix(hex(tone), ink, 0.06), 0.88, g1)
+    const g3 = over(mix(hex(tone), ink, 0.12), 0.92, g1)
+    const levels: [string, number[]][] = [['glass', g1], ['glass-2', g2], ['glass-3', g3]]
+    let worst = { what: '', r: 99 }
+    for (const [lvl, bg] of levels) {
+      for (const k of [...INKS, ...MARKS]) {
+        const c = tok[k] ?? (k === '--positive' ? tok['--primary'] : undefined)
+        if (!c?.startsWith('#')) continue
+        const r = ratio(c, toHex(bg))
+        // the built-in pair's colours are pinned by paletteqa and were tuned
+        // before the glass: on the third level (a pressed or selected thing,
+        // which carries the reading ink) they are reported, not held
+        const held = !(builtIn && lvl === 'glass-3' && MARKS.includes(k))
+        if (held && r < worst.r) worst = { what: `${k} on ${lvl}`, r }
+        if (r < 4.5) {
+          if (held) ok(false, `${name}: ${k} ${c} on ${lvl} ${toHex(bg)} = ${r}:1, under 4.5`)
+          else console.log(`  note  ${name}: ${k} ${c} on ${lvl} ${toHex(bg)} = ${r}:1 (pinned built-in value)`)
+        }
+      }
+    }
+    ok(worst.r >= 4.5, `${name}: on the glass, worst is ${worst.what} at ${worst.r}:1`)
+  }
+  // the swatch row in Settings paints each palette in its own scope, so each
+  // swatch block must carry the glass tone and all six roles itself
+  for (const s of [...SKINS, 'tour']) {
+    for (const d of ['', '.day']) {
+      const sel = `.skin-swatches.skin-${s}${d}`
+      const at = css.indexOf(sel + (s === 'default' ? ' {' : ''))
+      const tok = s === 'default' ? blockOf(sel + ' {') : {}
+      const fromSkin = s === 'default' ? tok : { ...blockOf(d ? `.app.day.skin-${s}` : `.app.skin-${s}`) }
+      const need = ['--glass-tone', ...ROLES.map(([, k]) => k)]
+      const gaps = need.filter(k => !fromSkin[k])
+      ok(at >= 0 && gaps.length === 0, `the swatch row can paint ${s}${d ? ' by day' : ' at night'} (${gaps.join(', ') || 'glass and six roles'})`)
+    }
+  }
+}
+
 console.log(fails === 0
   ? '\nSKIN PROBE PASSED: three bought skins and the tour skin, in daylight and at night, every one readable'
   : `\nSKIN PROBE FAILED: ${fails}`)

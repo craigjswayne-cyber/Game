@@ -32,7 +32,7 @@ What moved, and why:
 - Tour hero gradient end `#C8102E` -> `#9C0C24` in both modes. The shirt red
   stays as `--primary-pressed`; the soft ink was 3.9:1 on it and the live
   score 2.4:1.
-- `--text-muted`: night `#8b958f` -> `#a5afa9`, day `#6b7671` -> `#5f6a65`;
+- `--text-muted`: night `#8b958f` -> `#a5afa9`, day `#6b7671` -> `#5f6a65`, then `#5a6560` in 2.0 so it clears 4.5:1 on the third glass level;
   Midnight `#7F8CA3` -> `#8C99AF`, Heritage `#948E86` -> `#A09A92`, Stealth
   `#8A8A8E` -> `#98989C` (each was 4.0 to 4.4:1 on the raised home card), with
   each skin's `--text-secondary` lifted to stay above its muted.

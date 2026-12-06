@@ -153,6 +153,16 @@ export function mountGameMatch(o: GameMatchOpts): MatchScreen {
   style.textContent = shadowCss(screenCss) + shadowCss(walkoutCss) + shadowCss(touchlineCss)
     // the host fills the screen it is given and nothing outside it
     + ':host { display: block; position: relative; height: 100%; overflow: hidden; contain: strict; }'
+    // the skin (2.0): the screen's colour names read the app's tokens, which
+    // are inherited into the shadow root (tokens.css, the --m3d- block). The
+    // default skin resolves to the very values screen.css names.
+    + ':host { --glass: var(--m3d-glass); --glass-line: var(--m3d-line); --text: var(--m3d-text); --text-2: var(--m3d-text-2);'
+    + ' --green: var(--m3d-action); --gold: var(--m3d-value); --red: var(--m3d-danger); --blue: var(--m3d-info); }'
+    + '.glass { -webkit-backdrop-filter: blur(var(--m3d-blur)) saturate(1.1); backdrop-filter: blur(var(--m3d-blur)) saturate(1.1); }'
+    + '.dock { background: var(--m3d-dock); -webkit-backdrop-filter: blur(var(--m3d-blur)); backdrop-filter: blur(var(--m3d-blur)); }'
+    + '.puck.play { background: radial-gradient(circle at 50% 38%, var(--m3d-play-lit) 0%, var(--m3d-play-deep) 75%); }'
+    + '.puck.play.stopped { background: radial-gradient(circle at 50% 38%, var(--m3d-stop-lit) 0%, var(--m3d-stop-deep) 75%); }'
+    + '.lite .glass { background: color-mix(in srgb, var(--m3d-tone) 93%, transparent); } .lite .dock { background: var(--m3d-dock-solid); }'
     + '.no-ad { grid-template-rows: auto 1fr auto auto max(6px, env(safe-area-inset-bottom)); } .no-ad .ad { display: none; }'
   shadow.appendChild(style)
   const root = document.createElement('div')
