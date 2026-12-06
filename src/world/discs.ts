@@ -60,6 +60,8 @@ export interface Disc {
   group: THREE.Group
   setNumber: (n: number) => void
   setKit: (k: Kit) => void
+  /** turn the number to read upright from a camera that has swung round (view.ts setYaw) */
+  turnFace: (r: number) => void
   kit: Kit
   num: number
 }
@@ -91,6 +93,7 @@ export function makeDisc(kit: Kit, num: number): Disc {
     group, kit, num,
     setNumber(n) { if (n !== d.num) { d.num = n; faceM.map = faceTexture(n, d.kit); faceM.needsUpdate = true } },
     setKit(k) { d.kit = k; sideM.color.copy(sideOf(k.fill)); bevelM.color.set(k.fill).lerp(new THREE.Color('#ffffff'), 0.08); faceM.map = faceTexture(d.num, k); faceM.needsUpdate = true },
+    turnFace(r) { face.rotation.z = r },
   }
   return d
 }
@@ -107,7 +110,7 @@ export function makeBall(): THREE.Mesh {
 /** the referee: a puck just smaller than a player's, in a loud colour
  *  picked against both kits (kit.ts refColour), lit from within so it stands
  *  out in any light, with an R where a player has a number */
-export interface Ref { group: THREE.Group; setColour: (c: string) => void }
+export interface Ref { group: THREE.Group; setColour: (c: string) => void; turnFace: (r: number) => void }
 function refFace(col: string): THREE.CanvasTexture {
   const S = 256, c = document.createElement('canvas'); c.width = c.height = S
   const g = c.getContext('2d')!
@@ -135,5 +138,6 @@ export function makeRef(colour: string): Ref {
   return {
     group,
     setColour(c) { sideM.color.set(c); sideM.emissive.set(c); const t = refFace(c); faceM.map = t; faceM.emissiveMap = t; faceM.needsUpdate = true },
+    turnFace(r) { face.rotation.z = r },
   }
 }
