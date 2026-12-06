@@ -148,6 +148,10 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
           })()}
         </div>
       </div>}
+      {/* THE MANAGER'S OFFICE (2.0): the room the career fills, one door from the club page */}
+      {ctab === 'club' && club.id === game.userClubId && !game.unemployed && (
+        <div style={{ padding: '2px 12px 4px' }}><button className="btn ghost block" onClick={() => go('office')}>{t('office.open')}</button></div>
+      )}
       {/* ---- the History tab is never blank ----
           Everything on this page was conditional on something a new career does
           not have yet: no trophies, nobody near 100 appearances, no record gate,

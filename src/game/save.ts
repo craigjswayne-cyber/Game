@@ -35,6 +35,7 @@ import { migrateBoardAim } from './chairman'
 import { isEstateStyle } from './estatestyle'
 import { canReachCup } from './dream'
 import { KNOCK_MAX_WEEKS } from './knock'
+import { normaliseOffice } from './officeplaces'
 
 // NOT renamed with the game. This string is the key every existing save lives
 // under, so changing it to 'fab-rugby' would not rename anything - it would point
@@ -1773,6 +1774,8 @@ export function migrate(s: GameState): GameState {
   migrateKickCounts(s)
   migrateTackleCounts(s)
   healLoanTerms(s)
+  // 2.0: the office kept with the career; an older save is timber with everything placed on its own
+  s.office = normaliseOffice(s.office)
   return s
 }
 

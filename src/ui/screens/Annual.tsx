@@ -20,11 +20,13 @@ const NATION_CODE = /^[A-Z]{3}$/
  * (game.annual) is set by the rollover and cleared only by the button below,
  * so Continue cannot wander into August by accident.
  */
-export default function Annual() {
+export default function Annual({ season: past }: { season?: number } = {}) {
   const game = useStore(s => s.game)!
   const back = useStore(s => s.back)
   const touch = useStore(s => s.touch)
-  const season = game.annual?.season ?? game.season - 1
+  // A PAST SEASON, READ ONLY (2.0: a book taken from the office's shelf): its page as it
+  // was, and the one door out is Back, which leaves the between-seasons stamp alone
+  const season = past ?? game.annual?.season ?? game.season - 1
   const honours = game.history.filter(h => h.season === season)
   // A COMPETITION BY ITS NAME, EVEN AFTER ROLLOVER (QA, 1.9.15). The season's
   // competitions are rebuilt before the Annual is read, so a Test series or a
@@ -78,7 +80,9 @@ export default function Annual() {
       )}
 
       <div style={{ padding: '14px 14px 0' }}>
-        <button className="btn gold block" onClick={() => {
+        {past != null ? (
+          <button className="btn ghost block" onClick={back}>{t('common.backLabel')}</button>
+        ) : <button className="btn gold block" onClick={() => {
           // the one door out: clear the stamp and pop back onto the new
           // season's Monday, which landOnNextWeek left underneath this page
           game.annual = undefined
@@ -88,7 +92,7 @@ export default function Annual() {
           {/* a review opened weeks into the season (a 1.9.20 save that carried
               the stamp, QA 6 Dec 2026) goes back to it, not "start" it */}
           {t(game.week > 1 ? 'week.annualBack' : 'week.annualStart', { label: seasonLabel(game.season) })}
-        </button>
+        </button>}
       </div>
       <div className="spacer" />
     </>

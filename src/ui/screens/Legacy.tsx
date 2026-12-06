@@ -23,6 +23,7 @@ export default function Legacy() {
   const game = useStore(s => s.game)!
   const refocusDream = useStore(s => s.refocusDream)
   const touch = useStore(s => s.touch)
+  const go = useStore(s => s.go)
   const [confirmRetire, setConfirmRetire] = useState(false)
   const [retireMsg, setRetireMsg] = useState<string | null>(null)
   const club = game.clubs[game.userClubId]
@@ -65,6 +66,10 @@ export default function Legacy() {
           </div>
         )}
       </div>
+      {/* THE MANAGER'S OFFICE (2.0): what the career has earned, in the room */}
+      {!game.unemployed && (
+        <div style={{ padding: '2px 12px 4px' }}><button className="btn ghost block" onClick={() => go('office')}>{t('office.open')}</button></div>
+      )}
 
       {(() => {
         const d = dreamState(game)
