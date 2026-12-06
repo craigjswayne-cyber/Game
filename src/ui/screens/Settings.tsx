@@ -29,8 +29,8 @@ import { adPrivacyAvailable, showAdPrivacy } from '../../game/monetise'
  */
 
 /** The four choices, in the order they are offered. Every one of them is a
- *  PAIR from v1.2.3 - a night palette and a daylight one - so the floodlight
- *  switch below means the same thing whichever is chosen. */
+ *  PAIR from v1.2.3 - a night palette and a daylight one - so the day and
+ *  night choice above means the same thing whichever is chosen. */
 const SKIN_KEYS: Record<Skin, { name: string; line: string }> = {
   default: { name: 'settings.skinDefault', line: 'settings.skinDefaultLine' },
   midnight: { name: 'settings.skinMidnight', line: 'settings.skinMidnightLine' },
@@ -38,22 +38,24 @@ const SKIN_KEYS: Record<Skin, { name: string; line: string }> = {
   stealth: { name: 'settings.skinStealth', line: 'settings.skinStealthLine' },
 }
 
-/** A row of the colours that carry meaning, drawn in the skin being offered.
- *  Five swatches, because five is what the eye can compare at a glance: the
- *  page behind, a card on it, the button, a win and a loss.
+/** The skin being offered, in the seven colours a 2.0 skin owns: its glass and
+ *  the six interface roles (text, secondary, action, value, danger, info),
+ *  left to right. A skin changes those and nothing else, so this row is the
+ *  whole of what changes.
  *
- *  It carries the floodlight state too (v1.2.3): every skin has a daylight
- *  palette now, so a preview that always drew the night one would be showing
- *  a player in daylight a set of colours they would not get. */
+ *  It carries the mode too (v1.2.3): every skin has a daylight palette, so a
+ *  preview that always drew the night one would show a player in daylight a
+ *  set of colours they would not get. */
 function Swatches({ skin, night }: { skin: Skin; night: boolean }) {
   return (
     <div className={`skin-swatches skin-${skin}${night ? '' : ' day'}`} aria-hidden="true">
-      <i style={{ background: 'var(--canvas)' }} />
-      <i style={{ background: 'var(--surface-1)' }} />
+      <i className="sw-glass" style={{ background: 'var(--glass-tone)' }} />
+      <i style={{ background: 'var(--text-primary)' }} />
+      <i style={{ background: 'var(--text-secondary)' }} />
       <i style={{ background: 'var(--primary)' }} />
-      <i style={{ background: 'var(--positive)' }} />
-      <i style={{ background: 'var(--danger)' }} />
       <i style={{ background: 'var(--gold)' }} />
+      <i style={{ background: 'var(--danger)' }} />
+      <i style={{ background: 'var(--info)' }} />
     </div>
   )
 }
@@ -78,6 +80,28 @@ export default function Settings() {
   return (
     <>
       <SectionTitle sub={t('settings.sub')}>{t('settings.title')}</SectionTitle>
+
+      {/* ---- day and night (2.0) ----
+          The switch lived in the header until 1.9.2 (owner, 18 Oct 2026:
+          "Move to settings") and only here since. It leads the page now,
+          because the skin cards below draw their swatches in the mode chosen
+          here. Two choices said in words rather than one button that says
+          the opposite of where you are. Night is the default; the live match
+          stays at night whichever is chosen (App.tsx), and the line says so. */}
+      <div className="card">
+        <div style={{ fontWeight: 700, fontSize: '0.875rem' }}>{t('settings.mode')}</div>
+        <div className="meta" style={{ marginTop: 1 }}>{t('settings.modeLine')}</div>
+        <div className="mode-pick" role="group" aria-label={t('settings.mode')}>
+          {([true, false] as const).map(n => (
+            <button key={n ? 'night' : 'day'} type="button" className={`mode-opt${night === n ? ' on' : ''}`}
+              data-mode={n ? 'night' : 'day'} aria-pressed={night === n}
+              onClick={() => { if (night !== n) toggleNight() }}>
+              <Glyph name={n ? 'moon' : 'sun'} />
+              <span>{t(n ? 'settings.modeNight' : 'settings.modeDay')}</span>
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* ---- the skins ---- */}
       <div className="card">
@@ -113,31 +137,6 @@ export default function Settings() {
           {t('settings.skinProCta')}
         </button>
       )}
-
-      {/* ---- floodlights: the same switch as the title bar, said in words ----
-          The icon in the header is quicker once you know what it is; this is
-          where somebody who does not goes looking.
-
-          It was hidden behind `skin === 'default'` in v1.2.1, on the reasoning
-          that each skin was a dark palette with no daylight twin. That was
-          true and it was still the wrong call: hiding the switch did not stop
-          the header icon toggling the class, so on a skin the button was live
-          and did nothing (owner, v1.2.3: "night/day mode is useless on new
-          skins"). Every skin has a daylight twin now - see the second half of
-          tokens.css - so the switch is offered on all four and works on all
-          four. */}
-      <div className="card">
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span className="row-ico" style={{ fontSize: '1.25rem' }}><Glyph name={night ? 'moon' : 'sun'} /></span>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontWeight: 700, fontSize: '0.875rem' }}>{t('settings.floodlights')}</div>
-            <div className="meta" style={{ marginTop: 1 }}>{t(night ? 'settings.floodOn' : 'settings.floodOff')}</div>
-          </div>
-        </div>
-        <button className="btn ghost block" style={{ marginTop: 8 }} onClick={toggleNight}>
-          {t(night ? 'settings.goDay' : 'settings.goNight')}
-        </button>
-      </div>
 
       {/* ---- haptics (1.9.13): the buzz on its own switch, audio.ts ---- */}
       <div className="card">

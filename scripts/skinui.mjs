@@ -22,9 +22,10 @@ const ok = (c, what) => { console.log(`${c ? '  ok  ' : ' FAIL '} ${what}`); if 
 const say = (s) => console.log(s)
 
 const SKINS = [
-  { key: 'midnight', label: 'Tactical midnight', canvas: 'rgb(11, 19, 32)' },
-  { key: 'heritage', label: 'Heritage gold', canvas: 'rgb(24, 24, 26)' },
-  { key: 'stealth', label: 'OLED stealth', canvas: 'rgb(0, 0, 0)' },
+  // product names, so they keep their capitals (2.0 skins brief)
+  { key: 'midnight', label: 'Tactical Midnight', canvas: '#0b1424' },
+  { key: 'heritage', label: 'Heritage Gold', canvas: '#1d1a16' },
+  { key: 'stealth', label: 'OLED Stealth', canvas: '#000000' },
 ]
 
 /** The career walk, and the road to Settings - both needed twice now that
@@ -134,9 +135,10 @@ try {
        `card ${i + 1}: ${Math.round(b?.width ?? 0)}x${Math.round(b?.height ?? 0)}px, tappable`)
     ok(b !== null && b.x >= 0 && b.x + b.width <= vw + 1,
        `card ${i + 1} sits inside the ${vw}px screen (right edge ${Math.round((b?.x ?? 0) + (b?.width ?? 0))})`)
-    // the swatch strip is the preview - six colours, all painted
+    // the swatch strip is the preview: the glass and the six roles a 2.0
+    // skin owns (text, secondary, action, value, danger, info)
     const sw = await cards.nth(i).locator('.skin-swatches i').count()
-    ok(sw === 6, `card ${i + 1} shows its palette (${sw} swatches)`)
+    ok(sw === 7, `card ${i + 1} shows its glass and six roles (${sw} swatches)`)
   }
 
   // ---- 3. choosing one actually repaints the game ----
@@ -148,8 +150,8 @@ try {
     ok((cls ?? '').includes(`skin-${s.key}`), `${s.label}: the app wears skin-${s.key}`)
     const canvas = await page.evaluate(() =>
       getComputedStyle(document.querySelector('.app')).getPropertyValue('--canvas').trim())
-    ok(canvas.toLowerCase() === s.canvas || canvas.toUpperCase().startsWith('#'),
-       `${s.label}: --canvas resolves (${canvas})`)
+    ok(canvas.toLowerCase().replace(/^#([0-9a-f])([0-9a-f])([0-9a-f])$/, '#$1$1$2$2$3$3') === s.canvas,
+       `${s.label}: --canvas is the skin's glass (${canvas})`)
     // the words on the page are still readable against what is behind them
     const seen = await page.locator('.content').innerText()
     ok(seen.length > 40, `${s.label}: the page still has its text (${seen.length} chars)`)
@@ -195,10 +197,15 @@ try {
   const isNight = () => page.evaluate(() => document.querySelector('.app')?.classList.contains('night') ?? false)
   const setNight = async (want) => {
     if (await isNight() === want) return
-    await page.locator('.card', { hasText: 'Floodlights' }).locator('.btn').click()
+    await page.locator(`.mode-opt[data-mode="${want ? 'night' : 'day'}"]`).click()
     await page.waitForFunction(w => document.querySelector('.app')?.classList.contains('night') === w, want, { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(100)
   }
+  // 2.0: day and night live in Settings and nowhere else. The masthead
+  // holds the back arrow and Continue, and no light switch.
+  ok(await page.locator('.masthead button:not(.back-btn):not(.continue-btn)').count() === 0,
+    'the masthead has no day or night switch: it is in Settings')
+  ok(await page.locator('.mode-opt').count() === 2, 'Settings offers night and day as two choices')
   for (const s of [...SKINS, { key: 'default', label: 'Clubhouse' }]) {
     await page.locator('.skin-card', { hasText: s.label }).click()
     if (s.key !== 'default') {
@@ -233,8 +240,8 @@ try {
   await page.waitForTimeout(250)
   const back = await page.locator('.app').first().getAttribute('class')
   ok(!/skin-/.test(back ?? ''), `back to the built-in palette (${back})`)
-  ok(/Floodlights/i.test(await page.locator('.content').innerText()),
-     'and the floodlight switch is there, as it is on every skin now')
+  ok(/Day and night/i.test(await page.locator('.content').innerText()),
+     'and the day and night choice is there, as it is on every skin now')
 
   // ---- 5b. SAVED GAME PLANS ARE NO LONGER A PRO PERK ----
   // It was three free and six with Pro, and the owner cut it to two for
@@ -287,7 +294,7 @@ try {
     ok(!/skin-/.test((await free.locator('.app').first().getAttribute('class')) ?? ''),
       'a saved skin from before does not paint without the entitlement')
     ok((await free.locator('.skin-card').count()) === 4, 'all four are still shown, so there is something to want')
-    const locked = free.locator('.skin-card', { hasText: 'OLED stealth' })
+    const locked = free.locator('.skin-card', { hasText: 'OLED Stealth' })
     ok(/PRO/.test(await locked.innerText()), 'the three carry a PRO mark')
     ok((await free.locator('.skin-swatches').count()) === 4, 'and their colours are still on show')
 
