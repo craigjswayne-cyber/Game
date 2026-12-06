@@ -298,6 +298,8 @@ function crowd(len: number, rows: number, stepH: number, stepD: number, fill: nu
   const mesh = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ flatShading: true }), max)
   const coats = coatsOf(seat)
   const m = new THREE.Matrix4(), c = new THREE.Color()
+  // which instances are the visitors' (crowd.ts: they stay when the home fans drift away)
+  const away = pocket ? new Uint8Array(max) : null
   let n = 0
   for (let r = 0; r < rows; r++) for (let i = 0; i < per; i++) {
     if (rnd() > fill) continue
@@ -306,9 +308,11 @@ function crowd(len: number, rows: number, stepH: number, stepD: number, fill: nu
     const f = (x + len / 2) / len
     const list = pocket && f > pocket.from && f < pocket.to && (f > pocket.from + 0.03 && f < pocket.to - 0.03 || i % 2) ? pocket.coats : coats
     m.makeTranslation(x, stepH * (r + 1) + 0.45, r * stepD + 0.35)
+    if (away && list === pocket!.coats) away[n] = 1
     mesh.setMatrixAt(n, m); mesh.setColorAt(n, c.set(list[Math.floor(rnd() * list.length)])); n++
   }
   mesh.count = n
+  mesh.userData.away = away
   mesh.castShadow = false; mesh.receiveShadow = true
   mesh.userData.crowd = true
   return mesh
@@ -1165,7 +1169,11 @@ export function buildGround(spec: GroundSpec): Ground {
           // the same seats stay empty every build: a hash of the seat, not the layout's stream
           const h = Math.abs(Math.sin(i * 12.9898 + 78.233) * 43758.5453) % 1
           if (h >= keep && out.on(v.x, v.y, v.z)) continue
-          if (n !== i) { im.setMatrixAt(n, mi); if (im.instanceColor) { im.getColorAt(i, c); im.setColorAt(n, c) } }
+          if (n !== i) {
+            im.setMatrixAt(n, mi); if (im.instanceColor) { im.getColorAt(i, c); im.setColorAt(n, c) }
+            const aw = im.userData.away as Uint8Array | null | undefined
+            if (aw) aw[n] = aw[i]
+          }
           n++
         }
         if (n !== im.count) { im.count = n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true }
@@ -1757,7 +1765,8 @@ export function buildGround(spec: GroundSpec): Ground {
       crowdOut.push(x + (rnd() - 0.5) * 3, 0, z + (rnd() - 0.5) * 3)
     }
     const plaza = fill > 0 ? peopleAt(crowdOut, CROWD, rnd, 1.45) : null
-    if (plaza) root.add(plaza)
+    // on their way in: they are not part of the crowd that drifts home (crowd.ts)
+    if (plaza) { plaza.userData.outside = true; root.add(plaza) }
     for (let i = 0; i < 22; i++) root.add(tree(rnd, -130 + i * 12, fz + 74, 0.75))
     for (let i = 0; i < 12; i++) root.add(tree(rnd, -fx - 72, -60 + i * 12, 0.75))
     // the city: rows of blocks along the far side and behind the far end, taller further out

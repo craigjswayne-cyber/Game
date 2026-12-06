@@ -9,6 +9,7 @@
 import * as THREE from 'three'
 import { buildGround, type GroundSpec, FIELD_L, FIELD_W, IN_GOAL } from './ground'
 import { mudTexture } from './mud'
+import { makeCrowdDrain, type CrowdDrain } from './crowd'
 import { makeLighting, type LightLook, type SkyNow } from './light'
 import { makeDisc, makeBall, makeRef, DISC_R, setFaceTurn, retainDiscs, releaseDiscs, type Disc } from './discs'
 import { disposeTree } from './dispose'
@@ -63,6 +64,11 @@ export interface WorldView {
    *  floodlights fall on the pitch exactly as they did; the numbers turn to stay upright.
    *  Nothing (undefined) is the turn the world was built with. */
   setYaw: (yaw?: number) => void
+  /** THE CROWD DRIFTING HOME (owner, 6 Dec): how many of each side's supporters have
+   *  left, 0..1 (crowd.ts crowdDrain gives it from the score and the minute). A number
+   *  is the home fans alone. Back rows and stand ends first, in groups; costs nothing
+   *  per frame, and the instance buffers are written only when it changes. */
+  setCrowdDrain: (d: CrowdDrain | number) => void
   /** frame-to-frame times in ms since the last call, for the speed check */
   takeFrameTimes: () => number[]
   dispose: () => void
@@ -173,6 +179,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
       return { d, pop: -1 }
     }))
   let override: Scripted | null = null
+  let drainer: ((d: CrowdDrain) => void) | null = null
   const ball = makeBall(); world.add(ball)
   // the ball's own shadow straight beneath it, so its height always reads:
   // it shrinks and fades as the ball climbs
@@ -419,6 +426,14 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
       for (const b of bench[1]) b.d.setKit(a)
     },
     setOverride: o => { override = o },
+    setCrowdDrain: d => {
+      const want = typeof d === 'number' ? { home: d, away: 0 } : d
+      // who leaves when is worked out the first time anybody does
+      if (!drainer && want.home <= 0 && want.away <= 0) return
+      drainer ??= makeCrowdDrain(g.root, ground.seed)
+      drainer(want)
+      redraw = true
+    },
     setBench: (h, a) => {
       [h, a].forEach((nums, side) => bench[side].forEach((b, i) => {
         const n = nums[i]

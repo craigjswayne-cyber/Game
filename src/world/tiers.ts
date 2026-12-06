@@ -195,14 +195,19 @@ export function peopleAt(spots: number[], coats: string[], rnd: () => number, h 
   if (!n) return null
   const mesh = new THREE.InstancedMesh(personGeo(h), new THREE.MeshLambertMaterial({ flatShading: true }), n)
   const m = new THREE.Matrix4(), c = new THREE.Color()
+  // which instances are the visitors' pocket (crowd.ts keeps them in their seats)
+  const away = coatAt ? new Uint8Array(n) : null
   for (let i = 0; i < n; i++) {
     const x = spots[i * 3], z = spots[i * 3 + 2]
     m.makeTranslation(x, spots[i * 3 + 1] + h / 2, z)
-    const list = coatAt?.(x, z) ?? coats
+    const theirs = coatAt?.(x, z)
+    if (theirs && away) away[i] = 1
+    const list = theirs ?? coats
     mesh.setMatrixAt(i, m); mesh.setColorAt(i, c.set(list[Math.floor(rnd() * list.length)]))
   }
   mesh.castShadow = false; mesh.receiveShadow = true
   mesh.userData.crowd = true
+  mesh.userData.away = away
   return mesh
 }
 
