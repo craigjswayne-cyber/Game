@@ -56,7 +56,8 @@ const YAW = num('gyaw', -0.45), ELEV = num('gelev', 0.78), FOV = num('gfov', 30)
 // near top-down look over the whole estate for that screen only, the ground's length turned to
 // run up the phone so the training campus sits above the stadium and the picture fills a tall
 // card. Tilted a little off the vertical so a building still shows a wall and reads as its form.
-const OVER_YAW = num('oyaw', Math.PI / 2 + 0.12), OVER_ELEV = num('oelev', 1.2), OVER_FOV = num('ofov', 24)
+// Square to the plan (estateplan.ts), so its rows and paths run straight across the picture.
+const OVER_YAW = num('oyaw', Math.PI / 2), OVER_ELEV = num('oelev', 1.1), OVER_FOV = num('ofov', 24)
 const ease = (t: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3)
 // how tall a built plot counts as for a tap (the frame keeps 6 m for them; roofs and
 // floodlit frames of the bigger buildings reach a little higher)
@@ -210,7 +211,8 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean; overh
       scene = new THREE.Scene()
       world = new THREE.Group(); world.rotation.y = yaw; scene.add(world)
       const motion = opts.motion !== false
-      g = buildGround(spec)
+      // from above, the estate plan: the ground in the middle, every facility on the ring round it
+      g = buildGround(over ? { ...spec, plan: true } : spec)
       world.add(g.root)
       world.updateMatrixWorld(true)
       light = makeLighting(scene, g.lamps, g.windows, world, g.surfaces, { lite: opts.lite })
@@ -220,7 +222,8 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean; overh
       // the shadow reaches the campus too, coarser on a weak phone
       const sh = light.sun.shadow
       sh.mapSize.set(opts.lite ? 1024 : 2048, opts.lite ? 1024 : 2048)
-      const reach = g.level === 6 ? 260 : 190
+      const pl = g.plan
+      const reach = pl ? Math.max(-pl.x0, pl.x1, -pl.z0, pl.z1) + 10 : g.level === 6 ? 260 : 190
       // the shadow camera is fitted to this box from the sun's direction (light.ts)
       light.shadowBox.min.set(-reach, -1, -reach); light.shadowBox.max.set(reach, 60, reach)
       light.set(look)
@@ -229,9 +232,15 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean; overh
       frameBox = new THREE.Box3()
       const hl = FIELD_L / 2 + IN_GOAL + 6, hw = FIELD_W / 2 + 6
       const standOut = [0, 4, 10, 16, 22, 30, 44][g.level]
-      frameBox.expandByPoint(new THREE.Vector3(-hl - standOut, 0, -hw - standOut * 0.4))
-      frameBox.expandByPoint(new THREE.Vector3(over ? hl + standOut : hl, 18, hw + standOut))
-      for (const p of g.plots) {
+      if (pl) {
+        // the estate plan: the whole of it, edge to edge
+        frameBox.expandByPoint(new THREE.Vector3(pl.x0, 0, pl.z0))
+        frameBox.expandByPoint(new THREE.Vector3(pl.x1, 0, pl.z1))
+      } else {
+        frameBox.expandByPoint(new THREE.Vector3(-hl - standOut, 0, -hw - standOut * 0.4))
+        frameBox.expandByPoint(new THREE.Vector3(over ? hl + standOut : hl, 18, hw + standOut))
+      }
+      for (const p of pl ? [] : g.plots) {
         // from above every plot is in the picture, an empty one too, so each can be tapped
         if (p.id === 'pitch' || (!p.built && !over)) continue
         frameBox.expandByPoint(new THREE.Vector3(p.x - p.w / 2, 0, p.z - p.d / 2))
@@ -239,7 +248,9 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean; overh
       }
       // THE GROUND ITSELF as a plot, for a tap on the stands and for its ring: the pitch with
       // its stands round it, as far out as this level's stands reach
-      bowl = { id: 'stadium', x: 0, z: standOut * 0.3, w: (hl + standOut) * 2, d: hw * 2 + standOut * 1.4, built: false }
+      bowl = pl
+        ? { id: 'stadium', x: (pl.stadium.x0 + pl.stadium.x1) / 2, z: (pl.stadium.z0 + pl.stadium.z1) / 2, w: pl.stadium.x1 - pl.stadium.x0, d: pl.stadium.z1 - pl.stadium.z0, built: false }
+        : { id: 'stadium', x: 0, z: standOut * 0.3, w: (hl + standOut) * 2, d: hw * 2 + standOut * 1.4, built: false }
       frame()
       // THE REVEAL
       if (motion && g.reveals.length) {
