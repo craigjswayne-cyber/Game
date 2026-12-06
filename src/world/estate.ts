@@ -162,7 +162,7 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean } = {}
       light = makeLighting(scene, g.lamps, g.windows, world, g.surfaces)
       look = lookNow
       light.set(look)
-      g.setSnow(look === 'snow')
+      g.setSnow(look === 'snow'); g.setLook?.(look)
       // the shadow reaches the campus too, coarser on a weak phone
       const sh = light.sun.shadow
       sh.mapSize.set(opts.lite ? 1024 : 2048, opts.lite ? 1024 : 2048)
