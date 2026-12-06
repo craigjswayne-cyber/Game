@@ -73,7 +73,11 @@ function swCacheName() {
       // cache dropped the rest: offline, once the browser's own cache let them
       // go, the titles fell back to the phone's sans. 22 files, about 400 KB.
       const assets = (await readdir(`${outDir}/assets`).catch(() => [] as string[]))
-        .filter(f => /\.(js|css|woff2)$/.test(f) && !/^[a-z]{2}-/.test(f))
+        // NOT THREE.JS (2.0, review I-7): three-*.js and the estate-*.js that
+        // loads it are only for the ground on the Infrastructure screen. A new
+        // install would otherwise download 580 KB in the background whether or
+        // not the player ever opens it; the fetch handler caches them on first use.
+        .filter(f => /\.(js|css|woff2)$/.test(f) && !/^[a-z]{2}-/.test(f) && !/^(three|estate)-/.test(f))
         .map(f => `./assets/${f}`)
       await writeFile(file, src
         .replace(/const CACHE = '[^']*'/, `const CACHE = '${name}'`)
