@@ -67,13 +67,13 @@ for (const width of [412, 360]) {
   const out = s.lineup[0]
   await page.locator(`[data-rest-squad] tr[data-rest="${incoming}"]`).click()
   ok(await page.locator(`[data-rest-squad] tr[data-rest="${incoming}"].held-row`).count() === 1, `${width}: a tapped name is held`)
-  await page.locator('.xv-split tbody tr').first().click()
+  await page.locator('[data-xv-pitch] [data-slot="0"]').click()
   s = await state(); rest = await restIds()
   ok(s.lineup[0] === incoming, `${width}: name then shirt puts him in the 1 shirt`)
   ok(rest.includes(out) && !rest.includes(incoming), `${width}: the man he replaced is on the rest list, and he is off it`)
 
   // a shirt, then a name
-  await page.locator('.xv-split tbody tr').first().click()
+  await page.locator('[data-xv-pitch] [data-slot="0"]').click()
   await page.locator(`[data-rest-squad] tr[data-rest="${out}"]`).click()
   s = await state()
   ok(s.lineup[0] === out, `${width}: shirt then name puts the first man back`)
@@ -94,7 +94,7 @@ for (const width of [412, 360]) {
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   ok(wide <= 0, `${width}: nothing wider than the screen (${wide}px over)`)
   await page.evaluate(() => window.scrollTo(0, 0))
-  await page.locator('.xv-split').first().scrollIntoViewIfNeeded()
+  await page.locator('[data-xv-pitch]').scrollIntoViewIfNeeded()
   await page.screenshot({ path: `${SHOTS}/sheet-${width}.png` })
   await page.close()
 }

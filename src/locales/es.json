@@ -311,6 +311,9 @@
   "memSetWorse": "Bajón en {unit_k} en los últimos {m} partidos: balón propio perdido, del {a}% al {b}%"
  },
  "home": {
+  "daysTo": "{n} días",
+  "standing": "de {n} · {pts} pts",
+  "thisWeek": "Esta semana",
   "jobCentre": "La oficina de empleo",
   "clubJobsOpen": {
    "one": "{n} puesto en un club disponible. Acéptalo junto a tu selección, o sigue como estás.",
@@ -487,12 +490,15 @@
   "depthInjured_f": "lesionada"
  },
  "selection": {
+  "heldHint": "Toca otra camiseta para cambiar",
+  "heldList": "Lista de la plantilla",
+  "heldCancel": "Cancelar",
+  "pitchNums": "nivel {ab}, forma {form}, forma física {cond}%",
   "startingXV": "XV titular",
   "bestXV": "Mejor XV",
   "tapTwo": "toca dos para intercambiar",
   "dragTwo": "arrastra para cambiar",
-  "viewBoard": "Pizarra",
-  "boardMan": "{shirt}, {pos}, {name}",
+  "viewList": "Lista",
   "moving": "moviendo a {player}",
   "emptySlot": "hueco libre",
   "tapToSelect": "- toca para elegir -",
@@ -559,7 +565,6 @@
   "allComps": "Todas",
   "leagueTable": "Clasificación",
   "champions": "Campeón: {club}",
-  "roundsPlayed": "{n} jornadas disputadas",
   "noGamesYet": "aún no se ha jugado",
   "knockoutNoTable": "Esta competición es por eliminatorias, así que no hay clasificación que mostrar. Elige una liga arriba.",
   "thisWeekend": "Este fin de semana",
@@ -669,6 +674,9 @@
   "listLabel": "Mensajes"
  },
  "tables": {
+  "roundsPlayed": {"one": "{n} jornada jugada", "other": "{n} jornadas jugadas"},
+  "thisRound": "Este fin de semana",
+  "nextRound": "Próxima jornada",
   "internationals": "Internacionales",
   "honours": "Palmarés",
   "knockoutStages": "Eliminatorias",

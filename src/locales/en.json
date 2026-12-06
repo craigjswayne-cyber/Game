@@ -307,6 +307,9 @@
   "memSetWorse": "Your {unit_k} has slipped over the last {m} matches: own ball lost, {a}% to {b}%"
  },
  "home": {
+  "daysTo": "{n} days",
+  "standing": "of {n} · {pts} pts",
+  "thisWeek": "This week",
   "jobCentre": "The job centre",
   "clubJobsOpen": {
    "one": "{n} club job available. Take one alongside your country, or carry on as you are.",
@@ -481,12 +484,15 @@
   "statusFringeDesc_f": "She has been told where she stands. She expects nothing and may want out."
  },
  "selection": {
+  "heldHint": "Tap another shirt to swap",
+  "heldList": "Squad list",
+  "heldCancel": "Cancel",
+  "pitchNums": "ability {ab}, form {form}, fitness {cond}%",
   "startingXV": "Starting XV",
   "bestXV": "Best XV",
   "tapTwo": "tap two to swap",
   "dragTwo": "drag discs to swap",
-  "viewBoard": "Board",
-  "boardMan": "{shirt}, {pos}, {name}",
+  "viewList": "List",
   "moving": "moving {player}",
   "emptySlot": "empty slot",
   "tapToSelect": "- tap to select -",
@@ -548,7 +554,6 @@
   "allComps": "All comps",
   "leagueTable": "League table",
   "champions": "Champions: {club}",
-  "roundsPlayed": "{n} rounds played",
   "noGamesYet": "no games played yet",
   "knockoutNoTable": "This competition is a knockout, so there is no table to show. Pick a league above.",
   "thisWeekend": "This weekend",
@@ -653,6 +658,9 @@
   "listLabel": "Messages"
  },
  "tables": {
+  "roundsPlayed": {"one": "{n} round played", "other": "{n} rounds played"},
+  "thisRound": "This weekend",
+  "nextRound": "Next round",
   "internationals": "Internationals",
   "honours": "Honours",
   "knockoutStages": "Knockout stages",

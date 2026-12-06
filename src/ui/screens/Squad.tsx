@@ -285,7 +285,7 @@ export default function Squad() {
       {/* the tabs and the chips ride along with the scroll: a 38-man table is
           four screenfuls, and the controls used to sail off the top of it */}
       <StickyControls>
-      <div className="tab-bar">
+      <div className="tab-bar seg9">
         {/* THE PICK COMES FIRST. This tab spent one era as "Selection" (a
             read-only table that shared its name with the real picker on
             another screen) and one as "Overview" (the same table,

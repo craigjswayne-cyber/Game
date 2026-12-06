@@ -147,11 +147,13 @@ try {
   await step('empty sheet', async () => {
   await tap('.bottom-nav button[title="Hub"]')
   await tap('.submenu-item >> text="Team"')
-  await page.waitForSelector('.xv-split', { timeout: 8000 })
+  // the XV stands on the pitch, the default view since the stage 8 and 9 merge
+  await page.waitForSelector('[data-xv-pitch]', { timeout: 8000 })
   // tap a slot twice to open the picker, then Clear slot, for every XV row
   let cleared = 0
   for (let i = 0; i < 15; i++) {
-    const row = page.locator('.xv-split .dtable tbody tr').nth(i)
+    // the XV stands on the pitch since 2.0 stage 9: one button per shirt
+    const row = page.locator(`[data-xv-pitch] [data-slot="${i}"]`)
     if (!(await row.count())) continue
     await row.click({ timeout: 1200 }).catch(() => {})
     await row.click({ timeout: 1200 }).catch(() => {})

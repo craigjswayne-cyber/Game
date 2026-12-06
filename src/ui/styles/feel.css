@@ -25,11 +25,11 @@
    nothing moves without a reason. Screens, sheets and the home cards already
    arrive (02-shell, 06-sheets, 04-cards). These are the panels a tap opens
    inside a page, which used to appear from nowhere: the rest of the squad,
-   the board and its bench when the view is switched, a sponsor's talks, the
+   the pitch and its bench when the view is switched, a sponsor's talks, the
    bid and the personal terms, the free-agent talks, the ratings at full
    time, and the tutorial's card. */
 @media (prefers-reduced-motion: no-preference) {
-  [data-motion="on"] :is([data-rest-squad], .pick-board, .pb-bench, .talk, [data-bid-card], [data-terms], [data-fa-talks], [data-ratings], .tut-box) {
+  [data-motion="on"] :is([data-rest-squad], [data-xv-pitch], [data-xv-bench], .talk, [data-bid-card], [data-terms], [data-fa-talks], [data-ratings], .tut-box) {
     animation: m-reveal .26s cubic-bezier(.2, 0, 0, 1) backwards;
   }
   /* the hub's slide-out menu: was .18s plain ease; into the range, eased out */

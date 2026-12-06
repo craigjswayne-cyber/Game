@@ -31,6 +31,9 @@ import { rowNav } from '../rowNav'
 import { acc } from '../accent'
 import { FirstSteps } from '../FirstSteps'
 import { surname } from '../../game/surname'
+import { dayAbbr, fixtureDayOff, MIDWEEK_OFF, monthName, seasonStart } from '../../game/model/calendar'
+import { dayHasSomething, today, type DayIndex } from '../../game/days'
+import '../styles/s9-home.css'
 
 
 /**
@@ -283,17 +286,26 @@ export default function Home() {
           other card is a compact tile in the status grid below it, each still
           a button to the door it always opened, and the gold edge is kept for
           the hero while something waits on him (Desk.tsx). */}
-      <DeskCard desk={desk} hero match={testFx ? (
-        <div className="desk-match" data-desk-test {...rowNav(() => go('country'))} style={{ borderLeftColor: 'var(--gold)' }}>
-          <div className="desk-mhead">
-            <div className="meta" style={{ textTransform: 'uppercase', letterSpacing: 1, fontSize: '0.6875rem' }}>
+      {/* THE TOP OF HOME (2.0 stage 9, the Home mockup): the next match as
+          its own glass panel, what is waiting on the manager under it, and the
+          week's days under that. One hero, as before: the three panels share
+          the [data-home-hero] the probes find. Everything the old desk match
+          block said is still said, in the same order of importance. */}
+      <div className="h9-top" data-home-hero>
+      {testFx ? (
+        <div className="card h9-match desk-match" data-desk-test {...rowNav(() => go('country'))}>
+          <div className="h9-mhead">
+            <span className="h9-label">
               {t('home.yourTest')}{compLabel(game.comps[testFx.compId]?.name) ? ` · ${compLabel(game.comps[testFx.compId]?.name)}` : ''}{testFx.stage ? ` · ${stageName(testFx.stage)}` : ''}
-            </div>
+            </span>
+            <DaysTo game={game} fx={testFx} />
           </div>
-          <h3 className="fx-line">
-            <Flag code={testFx.homeId} size={20} /> {game.clubs[testFx.homeId]?.name ?? nationName(testFx.homeId)} {t('common.v')} <Flag code={testFx.awayId} size={20} /> {game.clubs[testFx.awayId]?.name ?? nationName(testFx.awayId)}
+          <h3 className="fx-line h9-teams">
+            <span className="h9-side"><Flag code={testFx.homeId} size={24} /><span className="h9-name">{game.clubs[testFx.homeId]?.name ?? nationName(testFx.homeId)}</span></span>
+            <span className="h9-v">{t('common.v')}</span>
+            <span className="h9-side away"><span className="h9-name">{game.clubs[testFx.awayId]?.name ?? nationName(testFx.awayId)}</span><Flag code={testFx.awayId} size={24} /></span>
           </h3>
-          <div className="meta">
+          <div className="h9-where">
             {fxDate(game.season, testFx)}{testFx.venue ? t('home.atNeutral') : testFx.homeId === game.natTeam || testFx.homeId === 'LIO' ? t('home.atHome') : t('home.atAway')}
           </div>
           <div className="desk-hook"><b>{t('home.testHook')}</b></div>
@@ -304,49 +316,51 @@ export default function Home() {
           )}
         </div>
       ) : fx ? (
-        <div className="desk-match" {...rowNav(() => go(assistants ? 'country' : 'squad'))} style={{
-          borderLeftColor: assistants ? 'var(--border-strong)' : game.clubs[fx.homeId === club.id ? fx.awayId : fx.homeId]?.colors[0] ?? 'var(--gold)',
-        }}>
-          <div className="desk-mhead">
-            <div className="meta" style={{ textTransform: 'uppercase', letterSpacing: 1, fontSize: '0.6875rem' }}>
+        <div className="card h9-match desk-match" data-home-match {...rowNav(() => go(assistants ? 'country' : 'squad'))}>
+          <div className="h9-mhead">
+            <span className="h9-label">
               {t(assistants ? 'home.assistantMatch' : 'home.nextMatch')} · {compLabel(comp?.name) ?? (fx.compId === 'fr' ? t('common.clubFriendly') : '')}{fx.stage ? ` · ${stageName(fx.stage)}` : ''}
-            </div>
-            {/* the run the club is on, which had a card of its own with the hook */}
-            {hook.streak && <span className="chip" style={{ fontWeight: 700, color: hook.winless ? 'var(--text-negative)' : undefined }}>{hook.streak}</span>}
+            </span>
+            <DaysTo game={game} fx={fx} />
           </div>
-          {/* a class, not an inline font-size: inline wins over any media query,
-              so portrait could not shrink this and "Northampton v La Rochelle"
-              lost 20px off the end of the opponent's name at 412px */}
-          <h3 className="fx-line">
-            <CrestT g={game} teamId={fx.homeId} size={20} />{teamShort(game, fx.homeId)} {t('common.v')} <CrestT g={game} teamId={fx.awayId} size={20} />{teamShort(game, fx.awayId)}
+          {/* the crests ride outside the names, as on a programme cover; a
+              long pair wraps under itself rather than losing letters */}
+          <h3 className="fx-line h9-teams">
+            <span className="h9-side"><CrestT g={game} teamId={fx.homeId} size={30} mr={0} /><span className="h9-name">{teamShort(game, fx.homeId)}</span></span>
+            <span className="h9-v">{t('common.v')}</span>
+            <span className="h9-side away"><span className="h9-name">{teamShort(game, fx.awayId)}</span><CrestT g={game} teamId={fx.awayId} size={30} mr={0} /></span>
           </h3>
-          <div className="meta">
+          <div className="h9-where">
             {fx.venue?.name ?? game.clubs[fx.homeId]?.stadium ?? t('common.neutralVenue')} · {fxDate(game.season, fx)}
             {fx.venue ? t('home.atNeutral') : fx.homeId === club.id ? t('home.atHome') : t('home.atAway')}
           </div>
-          {/* why this week matters, which had that card too */}
-          {hook.hook && <div className="desk-hook"><b>{hook.hook}</b></div>}
-          {/* WHAT THIS MATCH MEANS. The engine has always known - the table
-              maths, the boardroom, the grudge, the man one try short of fifty -
-              and never said it at the one moment it lands. One line, the loudest
-              true thing, and nothing at all when there is nothing to say. */}
+          {/* why this week matters, and the run the club is on */}
+          {(hook.hook || hook.streak) && (
+            <div className="desk-hook">
+              {hook.hook && <b>{hook.hook}</b>}
+              {hook.streak && <span className="chip h9-streak" style={{ color: hook.winless ? 'var(--text-negative)' : undefined }}>{hook.streak}</span>}
+            </div>
+          )}
+          {/* WHAT THIS MATCH MEANS: the loudest true thing, this week only */}
           {isThisWeek && (() => {
             const bill = matchStakes(game, fx)
-            return bill ? (
-              <div className="desk-stakes">{bill}</div>
-            ) : null
+            return bill ? <div className="desk-stakes">{bill}</div> : null
           })()}
           {/* the analyst's one line on them, this week only (oppreport.ts) */}
           {desk.match?.analyst && (
-            <div className="meta desk-analyst">{deskText(desk.match.analyst)}</div>
+            <div className="desk-analyst h9-analyst">{deskText(desk.match.analyst)}</div>
           )}
           {(assistants || !isThisWeek) && (
             <div className="muted" style={{ marginTop: 6 }}>
               {assistants ? t('home.assistantTakesIt') : t('home.noMatchWeek')}
             </div>
           )}
+          <StandingRow game={game} />
         </div>
-      ) : <BlankWeek hook={hook} />} />
+      ) : null}
+      <DeskCard desk={desk} hero inner match={!testFx && !fx ? <BlankWeek hook={hook} /> : null} />
+      <DayRail game={game} fx={testFx ?? (isThisWeek ? fx : undefined)} />
+      </div>
       {/* the first season's checklist, under the week's business and above
           the readouts, until it is done or skipped (firststeps.ts) */}
       <FirstSteps />
@@ -782,4 +796,72 @@ function weekHook(game: GameState, fx: Fixture | undefined): { hook: string | nu
   }
   const streak = unbeaten >= 3 ? t('home.unbeaten', { n: unbeaten }) : winless >= 3 ? t('home.winless', { n: winless }) : null
   return { hook, streak, winless: winless >= 3 }
+}
+
+
+/** The day a fixture kicks off, counted from the Monday of week 1 (Saturday is
+ *  day 5 of a week, as days.ts and calendar.ts both have it). */
+const fxDayNo = (fx: Fixture) => (fx.week - 1) * 7 + 5 + (fx.midweek ? MIDWEEK_OFF : fixtureDayOff(fx.id))
+
+/** How long until kick-off, in gold at the top right of the match panel. */
+function DaysTo({ game, fx }: { game: GameState; fx: Fixture }) {
+  const n = fxDayNo(fx) - ((game.week - 1) * 7 + today(game))
+  if (n < 0) return null
+  return <span className="h9-days" data-days={n}>{n === 0 ? t('matchday.mdTitle') : n === 1 ? t('dayroom.tomorrow') : t('home.daysTo', { n })}</span>
+}
+
+/** Where the club stands: the league place, the last five, the board. The
+ *  form tile and the board tile below still open their screens; this is the
+ *  glance (2.0 Home mockup). */
+function StandingRow({ game }: { game: GameState }) {
+  const club = game.clubs[game.userClubId]
+  const table = game.comps[club.leagueId]?.table
+  const pos = leaguePos(table, club.id)
+  const row = table?.find(r => r.teamId === club.id)
+  const recent = formGuide(game, club.id)
+  return (
+    <div className="h9-stand" data-home-standing>
+      {pos > 0 && row && (
+        <span className="h9-pos"><b>{ord(pos)}</b> {t('home.standing', { n: table!.length, pts: row.pts })}</span>
+      )}
+      {recent.length > 0 && (
+        <span className="h9-form" aria-label={t('home.wForm')}>
+          {recent.map((r, i) => <span key={i} className={`h9-chip ${r}`}>{t(r === 'W' ? 'common.w' : r === 'L' ? 'common.l' : 'common.d')}</span>)}
+        </span>
+      )}
+      <span className="h9-board">{t('home.wBoard')} <b>{Math.round(club.boardConfidence)}%</b></span>
+    </div>
+  )
+}
+
+/** The week, Monday to Sunday: today lit, the match day ringed in gold with
+ *  the opponent's crest, a dot on a day with something to read. A readout,
+ *  not a control: Continue walks the days. */
+function DayRail({ game, fx }: { game: GameState; fx?: Fixture }) {
+  const day = today(game)
+  const start = seasonStart(game.season)
+  const base = (game.week - 1) * 7
+  const matchNo = fx ? fxDayNo(fx) - base : -1
+  const club = game.clubs[game.userClubId]
+  const opp = fx ? (fx.homeId === club.id ? fx.awayId : fx.awayId === club.id ? fx.homeId : null) : null
+  const days = [0, 1, 2, 3, 4, 5, 6].map(i => new Date(start + (base + i - 5) * 86400000))
+  return (
+    <ol className="card h9-rail" data-day-rail aria-label={t('home.thisWeek')}>
+      {days.map((d, i) => {
+        const isMatch = i === matchNo
+        const cls = `h9-day${i === day ? ' today' : ''}${i < day ? ' past' : ''}${isMatch ? ' match' : ''}`
+        return (
+          <li key={i} className={cls} aria-current={i === day ? 'date' : undefined}
+            aria-label={`${dayAbbr(d.getUTCDay())} ${d.getUTCDate()} ${monthName(d.getUTCMonth())}${isMatch ? ` · ${t('matchday.mdTitle')}` : ''}`}>
+            <span className="h9-dname" aria-hidden="true">{dayAbbr(d.getUTCDay())}</span>
+            <span className="h9-dnum" aria-hidden="true">{d.getUTCDate()}</span>
+            <span className="h9-dmark" aria-hidden="true">
+              {isMatch && opp ? <CrestT g={game} teamId={opp} size={13} mr={0} />
+                : i > day && i <= 5 && dayHasSomething(game, i as DayIndex) ? <i className="h9-dot" /> : null}
+            </span>
+          </li>
+        )
+      })}
+    </ol>
+  )
 }

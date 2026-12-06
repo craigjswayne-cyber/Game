@@ -35,6 +35,8 @@ import { isBoardroom } from '../../game/media'
 import { INJECT_TIERS, injectionsLeft, userWageBudget, type InjectTier } from '../../game/grants'
 import { acc, accLine } from '../accent'
 import { proBlocksMoney } from '../../game/prochallenge'
+import '../styles/s9-common.css'
+import '../styles/s9-finances.css'
 import { FAN_CAUSES } from '../../game/fans'
 
 export default function Finances() {
@@ -132,7 +134,7 @@ export default function Finances() {
           </>
         )
       })()}
-      <div className="tab-bar">
+      <div className="tab-bar seg9">
         <button className={ftab === 'money' ? 'active' : ''} onClick={() => setFtab('money')}>{t('finances.tabFinances')}</button>
         <button className={ftab === 'deals' ? 'active' : ''} onClick={() => setFtab('deals')}>{t('finances.tabCommercial')}</button>
         <button className={ftab === 'cap' ? 'active' : ''} onClick={() => setFtab('cap')}>{t('finances.tabCapSquad')}</button>
@@ -161,53 +163,62 @@ export default function Finances() {
           chart, treasury and earners measured 4.15 screenfuls at 844x390);
           display:contents in portrait, where it is one list top to bottom */}
       <div className="fin-cols"><div className="fin-col">
-      <div className="card bs-cash">
-        <div className="fact-label">{t('finances.cashInBank')}</div>
-        {/* the bank counts on from the figure this visit last showed (stage 8,
-            CountUp.tsx): back from a week with a home gate, the gate goes in */}
-        <div className={`bs-cash-amt${club.balance < 0 ? ' neg' : ''}`}><CountUp value={club.balance} format={fmtMoney} memo={`bal:${game.seed}`} /></div>
-      </div>
+      {/* THE TOP OF THE SHEET (2.0 stage 9, the Finances mockup): the cash in
+          gold, big, with the transfer budget beside it; then the week's wages
+          drawn against the budget and the cap, every figure the old list
+          carried still written under the bar. */}
       {(() => {
         const wb = userWageBudget(game, club)
         const cap = capPosition(game, club.id)
         const signed = (v: number, fmt: (x: number) => string, suffix = '') => (
           <span className={`lg-amt ${v < 0 ? 'bs-neg' : 'bs-pos'}`}>{v < 0 ? '−' : '+'}{fmt(Math.abs(v))}{suffix}</span>
         )
+        // the bar: the bill against whichever of budget and cap is higher
+        const top = Math.max(wages, Number.isFinite(wb) ? wb : 0, cap.cap ?? 0) || 1
+        const pct = (v: number) => `${Math.min(100, Math.max(0, v / top * 100)).toFixed(1)}%`
         return (
-          <div className="card bs">
-            <div className="ledger-row">
-              <span className="lg-what">{t('finances.transferLeft')}</span>
-              <span className="lg-amt"><CountUp value={club.budget} format={fmtMoney} memo={`budget:${game.seed}`} /></span>
-            </div>
-            <div className="ledger-row">
-              <span className="lg-what">{t('finances.wageBill')}</span>
-              <span className="lg-amt">{fmtWage(wages)}{t('common.perWeek')}</span>
-            </div>
-            <div className="ledger-row">
-              <span className="lg-what">{t('finances.wageBudget')}</span>
-              <span className="lg-amt">{Number.isFinite(wb) ? `${fmtWage(wb)}${t('common.perWeek')}` : t('finances.noLimit')}</span>
-            </div>
-            {Number.isFinite(wb) && (
-              <div className="ledger-row bs-strong">
-                <span className="lg-what">{t('finances.wageHeadroom')}</span>
-                {signed(wageRoom(game, club), fmtWage, t('common.perWeek'))}
+          <div className="card f9-top" data-fin-top>
+            <div className="f9-cashrow">
+              <div className="bs-cash">
+                <div className="f9-l">{t('finances.cashInBank')}</div>
+                {/* the bank counts on from the figure this visit last showed (stage 8,
+                    CountUp.tsx): back from a week with a home gate, the gate goes in */}
+                <div className={`bs-cash-amt f9-cash${club.balance < 0 ? ' neg' : ''}`}><CountUp value={club.balance} format={fmtMoney} memo={`bal:${game.seed}`} /></div>
               </div>
-            )}
-            {/* the headroom counts what the rule counts (cap.ts wageRoom): the
-                bill above is the whole payroll, so say why the two differ */}
-            {Number.isFinite(wb) && capBill(game, club) !== wages && (
-              <div className="meta" style={{ fontSize: '0.6875rem', padding: '2px 0 4px' }}>{t('finances.headroomNote')}</div>
-            )}
-            {cap.cap != null && <>
-              <div className="ledger-row">
-                <span className="lg-what">{t('finances.salaryCapRow')}</span>
-                <span className="lg-amt">{fmtWage(cap.cap)}{t('common.perWeek')}</span>
+              <div className="f9-budget">
+                <div className="f9-l">{t('finances.transferLeft')}</div>
+                <div className="f9-big n9"><CountUp value={club.budget} format={fmtMoney} memo={`budget:${game.seed}`} /></div>
               </div>
-              <div className="ledger-row bs-strong">
-                <span className="lg-what">{t('finances.capHeadroom')}</span>
-                {signed(cap.headroom, fmtWage, t('common.perWeek'))}
+            </div>
+            <div className="f9-wages">
+              <div className="f9-whead">
+                <span className="f9-h">{t('finances.wageBill')}</span>
+                {Number.isFinite(wb) && (
+                  <span className="f9-room">{t('finances.wageHeadroom')} {signed(wageRoom(game, club), fmtWage, t('common.perWeek'))}</span>
+                )}
               </div>
-            </>}
+              <div className="f9-bar" role="img" aria-label={`${t('finances.wageBill')} ${fmtWage(wages)}${t('common.perWeek')}`}>
+                <i className="f9-fill" style={{ width: pct(wages) }} />
+                {Number.isFinite(wb) && <i className="f9-tick budget" style={{ left: pct(wb) }} />}
+                {cap.cap != null && <i className="f9-tick cap" style={{ left: pct(cap.cap) }} />}
+              </div>
+              <div className="f9-keys">
+                <span><b className="n9">{fmtWage(wages)}</b>{t('common.perWeek')}</span>
+                <span className="f9-k budget">{t('finances.wageBudget')} <b className="n9">{Number.isFinite(wb) ? `${fmtWage(wb)}${t('common.perWeek')}` : t('finances.noLimit')}</b></span>
+                {cap.cap != null && <span className="f9-k cap">{t('finances.salaryCapRow')} <b className="n9">{fmtWage(cap.cap)}{t('common.perWeek')}</b></span>}
+              </div>
+              {/* the headroom counts what the rule counts (cap.ts wageRoom): the
+                  bill above is the whole payroll, so say why the two differ */}
+              {Number.isFinite(wb) && capBill(game, club) !== wages && (
+                <div className="meta f9-note">{t('finances.headroomNote')}</div>
+              )}
+              {cap.cap != null && (
+                <div className="ledger-row bs-strong f9-caproom">
+                  <span className="lg-what">{t('finances.capHeadroom')}</span>
+                  {signed(cap.headroom, fmtWage, t('common.perWeek'))}
+                </div>
+              )}
+            </div>
           </div>
         )
       })()}

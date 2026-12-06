@@ -1,44 +1,28 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { XV_SLOTS, type Player, type Pos } from '../game/model'
-import type { benchSeats } from '../game/bench'
-import { surname } from '../game/surname'
-import { t } from '../game/i18n'
 import { Disc } from './Disc'
 import { feel } from './audio'
 import './styles/pickboard.css'
 
 /**
- * THE TEAM SHEET AS A BOARD (2.0, stage 8: interaction and feel).
+ * DRAG A DISC ON THE TEAM SHEET (2.0, stage 8: interaction and feel; since
+ * the stage 9 merge, the drag for Selection's one pitch).
  *
- * The starting fifteen on the pitch the Tactics screen draws (the same
- * .form-pitch and the same spots, so the two boards never disagree) and the
- * eight on the bench under it, all as the shared disc. Drag a disc onto
- * another to swap the two men, or from the bench onto a position.
+ * The pitch and the bench themselves are drawn by Selection.tsx (the stage 9
+ * pitch of discs). This file is the drag: a disc carried onto another swaps
+ * the two men, bench onto a position included.
  *
  * NOTHING HERE DECIDES WHO MAY PLAY WHERE. A drop calls the sheet's own swap
- * (Selection.tsx swapSlots, the same move two taps make), so the board obeys
+ * (Selection.tsx swapSlots, the same move two taps make), so a drag obeys
  * exactly the rules the list does, front-row cover included, and the list
- * stays the accessible path: the board's discs are buttons too, and a tap,
- * a second tap, works as it does in the list.
+ * stays the accessible path.
  *
  * Dragging is pointer events, so mouse, finger and pen are one path. A press
  * becomes a drag after it has moved a few pixels; a press that does not move
  * is a tap. The discs carry touch-action: none so a drag that starts on a
- * disc is not taken for a scroll; the grass between them still scrolls.
+ * disc is not taken for a scroll; a finger on a name or the grass between
+ * them still scrolls the page.
  */
-
-/** the Tactics board's spots (Tactics.tsx SPOTS): x across, y up the field.
- *  One change: the 8 and the 9 sit a point further apart, because here the
- *  8's position tag touched the 9's disc, and a disc you are about to drag
- *  must be clear of its neighbour. */
-const SPOTS: [number, number][] = [
-  [22, 9], [50, 9], [78, 9],
-  [36, 20], [64, 20],
-  [14, 32], [86, 32], [50, 32],
-  [50, 47], [30, 58],
-  [12, 78], [46, 64], [66, 72], [88, 80], [50, 90],
-]
 
 /** how far a press travels before it is a drag, in CSS pixels */
 const DRAG_FROM = 8
@@ -180,73 +164,6 @@ export function useDiscDrag(onSwap: (a: number, b: number) => void, ghostOf: (sl
     : null
 
   return { bind, from, over, ghost }
-}
-
-interface BoardProps {
-  club: { colors: [string, string] }
-  lineup: (number | null)[]
-  players: Record<number, Player>
-  slotPos: (slot: number) => Pos
-  /** the slot held by a first tap, as the list holds it */
-  held: number | null
-  onTap: (slot: number) => void
-  drag: DiscDrag
-}
-
-/** one man on the board: his disc, his surname, his position */
-function Man({ slot, shirt, p, pos, club, held, drag, onTap, style, className }: {
-  slot: number; shirt: number; p: Player | null; pos: Pos; club: { colors: [string, string] }
-  held: boolean; drag: DiscDrag; onTap: (slot: number) => void; style?: CSSProperties; className: string
-}) {
-  // a man who has just arrived in this shirt (a swap, a drop) fades in; the
-  // board opening is not an arrival, so nothing moves then
-  const first = useRef(p?.id)
-  const arrived = p?.id !== first.current
-  const lifted = drag.from === slot
-  const target = drag.over === slot
-  const name = p ? surname(p.name) : t('selection.emptySlot')
-  return (
-    <button type="button" className={`${className} pb-man${held ? ' held' : ''}${lifted ? ' lifted' : ''}${target ? ' target' : ''}${p ? '' : ' empty'}`}
-      style={style} {...drag.bind(slot)} onClick={() => onTap(slot)}
-      aria-pressed={held}
-      aria-label={t('selection.boardMan', { shirt, pos, name })}>
-      <Disc club={club} num={shirt} size={30} label="" />
-      <span key={p?.id ?? 'none'} className={`fc-name${arrived ? ' pb-new' : ''}`}>{name}</span>
-      <span className="fc-role">{pos}</span>
-    </button>
-  )
-}
-
-/** The starting fifteen on the pitch. */
-export function PitchBoard({ club, lineup, players, slotPos, held, onTap, drag }: BoardProps) {
-  return (
-    <div className="form-pitch pick-board" data-pick-board role="group" aria-label={t('selection.startingXV')}>
-      {SPOTS.map(([x, y], i) => {
-        const id = lineup[i]
-        return (
-          <Man key={i} slot={i} shirt={XV_SLOTS[i].shirt} p={id != null ? players[id] ?? null : null}
-            pos={slotPos(i)} club={club} held={held === i} drag={drag} onTap={onTap} className="form-chip"
-            style={{ '--fx': `${x}%`, '--fy': `${y}%` } as CSSProperties} />
-        )
-      })}
-    </div>
-  )
-}
-
-/** The eight on the bench, four and four as the list has them. */
-export function BenchBoard({ club, lineup, players, slotPos, held, onTap, drag, seats }: BoardProps & { seats: ReturnType<typeof benchSeats> }) {
-  return (
-    <div className="pb-bench" data-pick-bench role="group" aria-label={t('selection.replacements')}>
-      {seats.map((s, k) => {
-        const slot = 15 + k
-        const id = lineup[slot]
-        return (
-          <Man key={slot} slot={slot} shirt={s.shirt} p={id != null ? players[id] ?? null : null}
-            pos={slotPos(slot)} club={club} held={held === slot} drag={drag} onTap={onTap} className="form-chip pb-seat" />
-        )
-      })}
-    </div>
-  )
 }
 
 /** what the finger carries: the disc, a touch larger */

@@ -1,0 +1,20 @@
+/* 2.0 stage 9: News (Inbox.tsx), to the News mockup. The reader stays one
+   story at a time with its arrows (the owner cut the list on a phone, 19D);
+   the bar is a strip of glass and the story sits on a pane of its own, its
+   headline in the display face. */
+.reader-bar.i9-bar {
+  margin: 8px 12px 0; padding: 5px 6px; gap: 6px;
+  background: var(--glass-2); border: 1px solid var(--glass-line); border-radius: var(--radius);
+}
+.i9-bar .reader-pos { font-size: 0.8125rem; letter-spacing: 0; text-transform: none; color: var(--text-secondary); }
+.reader.i9-reader {
+  position: relative; margin: 8px 12px 0; padding: 12px 15px 10px;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+}
+.reader.i9-reader > .when {
+  font-size: 0.8125rem; letter-spacing: 0; text-transform: none; color: var(--text-secondary);
+}
+.i9-reader > .when .byline { letter-spacing: .02em; }
+.reader.i9-reader > h2 { font-family: var(--cond); font-weight: 700; font-size: 1.5rem; line-height: 1.12; margin: 4px 0 9px; }
+.i9-reader p { font-size: 0.9375rem; }

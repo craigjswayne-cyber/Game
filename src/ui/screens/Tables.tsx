@@ -6,7 +6,9 @@ import { ClubLink, CrestT, SectionTitle } from '../components'
 import LeagueTable from '../LeagueTable'
 import { stageName } from './Home'
 import { t, compLabel } from '../../game/i18n'
-import { rowNavTr } from '../rowNav'
+import { rowNav, rowNavTr } from '../rowNav'
+import '../styles/s9-common.css'
+import '../styles/s9-tables.css'
 
 export default function Tables({ initial }: { initial?: string }) {
   const game = useStore(s => s.game)!
@@ -21,7 +23,7 @@ export default function Tables({ initial }: { initial?: string }) {
 
   return (
     <>
-      <div className="tab-bar">
+      <div className="tab-bar seg9">
         {comps.map(id => (
           <button key={id} className={id === compId ? 'active' : ''} onClick={() => setCompId(id)}>
             {compLabel(game.comps[id].short)}
@@ -32,10 +34,17 @@ export default function Tables({ initial }: { initial?: string }) {
         {/* Manager and Jobs are gone from this row (owner, round 4): Legacy
             is on the manager's own menu and Jobs has its own World item */}
       </div>
-      <SectionTitle sub={comp.champion ? t('fixtures.champions', { club: teamShort(game, comp.champion) }) : undefined}>{comp.name}</SectionTitle>
+      {/* ONE PANE OF GLASS FOR THE TABLE (2.0 stage 9, the Competitions
+          mockup): the competition's name, how far it has gone, the table and
+          its legend, then the round coming up. */}
+      <div className="t9-panel" data-t9-table>
+      <SectionTitle sub={comp.champion ? t('fixtures.champions', { club: teamShort(game, comp.champion) })
+        : roundsPlayed(comp) > 0 ? t('tables.roundsPlayed', { n: roundsPlayed(comp) }) : undefined}>{comp.name}</SectionTitle>
       {/* the table itself lives in ../LeagueTable so that the copy on Fixtures &
           Results is the same table rather than a second one */}
       <LeagueTable compId={compId} />
+      <NextRound compId={compId} />
+      </div>
       <Leaders compId={compId} />
       {ko.length > 0 && (
         <>
@@ -89,5 +98,43 @@ function Leaders({ compId }: { compId: string }) {
       {block(t('tables.topPointsScorers'), points, p => String(p.stats.points))}
       {rated.length > 0 && block(t('tables.formPlayers'), rated, p => (p.stats.ratingSum / p.stats.apps).toFixed(2))}
     </>
+  )
+}
+
+/** Rounds gone: the most games any side in the table has played. */
+function roundsPlayed(comp: { table?: { p: number }[] }): number {
+  return Math.max(0, ...(comp.table ?? []).map(r => r.p))
+}
+
+/** The league's next round, home side right-aligned against the away side,
+ *  your own match in the full ink (2.0 Competitions mockup, "This weekend").
+ *  Knockout ties keep their own list below. */
+function NextRound({ compId }: { compId: string }) {
+  const game = useStore(s => s.game)!
+  const go = useStore(s => s.go)
+  const next = game.fixtures.filter(f => f.compId === compId && !f.played && !f.stage)
+  if (!next.length) return null
+  const wk = Math.min(...next.map(f => f.week))
+  const round = next.filter(f => f.week === wk).sort((a, b) => a.id - b.id)
+  const me = game.userClubId
+  return (
+    <div className="t9-round" data-t9-round>
+      <div className="t9-rhead">
+        <span>{wk === game.week ? t('tables.thisRound') : t('tables.nextRound')}</span>
+        <span className="muted">{fxDate(game.season, round[0])}</span>
+      </div>
+      {round.map(f => {
+        const mine = f.homeId === me || f.awayId === me
+        return (
+          <div key={f.id} className={`t9-fx${mine ? ' me' : ''}`} {...rowNav(() => go('fixtures'))}>
+            <span className="t9-h">{teamShort(game, f.homeId)}</span>
+            <CrestT g={game} teamId={f.homeId} size={18} mr={0} />
+            <span className="t9-v">{t('common.v')}</span>
+            <CrestT g={game} teamId={f.awayId} size={18} mr={0} />
+            <span className="t9-a">{teamShort(game, f.awayId)}</span>
+          </div>
+        )
+      })}
+    </div>
   )
 }

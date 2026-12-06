@@ -1,0 +1,22 @@
+/* 2.0 stage 9: the player's card (PlayerScreen.tsx), to the Player mockup.
+   His disc in his club's kit, his name in the display face, and his ability
+   as the one big figure. */
+.p9-hero { padding: 13px 14px 12px; }
+.p9-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.p9-who { min-width: 0; }
+.p9-name.p9-name {
+  font-family: var(--cond); font-weight: 700; font-size: 1.625rem; line-height: 1.05;
+  margin: 0 0 3px; overflow-wrap: anywhere;
+}
+.p9-inj {
+  display: flex; align-items: center; margin: 2px 0 4px -6px;
+  color: var(--text-negative); font-weight: 700; font-size: 0.8125rem;
+}
+.p9-line { margin-top: 2px; font-size: 0.8125rem; }
+.p9-hero .p9-club { color: var(--info); font-weight: 500; margin-top: 3px; padding: 0; background: none; border: 0; text-align: left; }
+.p9-ab { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.p9-abn { font-size: 2.75rem; line-height: .95; color: var(--text-primary); }
+.p9-q { font-size: 1rem; color: var(--text-secondary); margin-left: 1px; }
+.p9-abl { font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; color: var(--text-secondary); }
+.p9-form { margin-top: 3px; }
+.p9-story { margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--glass-line); }

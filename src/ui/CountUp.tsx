@@ -75,7 +75,9 @@ export function useCountUp(value: number, { from, memo, ms = DEFAULT_MS }: Count
     return () => cancelAnimationFrame(raf)
   }, [value, memo, ms])
 
-  return shown
+  // with motion off the figure is the figure from the first render: waiting
+  // for the effect above drew one frame of the old figure as a count
+  return motionOn() ? shown : value
 }
 
 export interface CountUpProps extends CountOpts {

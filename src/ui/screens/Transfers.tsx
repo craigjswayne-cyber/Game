@@ -23,6 +23,9 @@ import { Veil } from '../Veil'
 import { accLine } from '../accent'
 import { surname } from '../../game/surname'
 import { feel } from '../audio'
+import { Disc } from '../Disc'
+import '../styles/s9-common.css'
+import '../styles/s9-transfers.css'
 
 /** The classic search screen's views (1.8.0): which columns the table shows. */
 type SearchView = 'general' | 'contract' | 'physical' | 'setpiece' | 'handling' | 'mind'
@@ -142,7 +145,13 @@ export default function Transfers() {
     key: msort, desc: mdesc,
     onSort: k => { if (msort === k) setMdesc(!mdesc); else { setMsort(k as typeof msort); setMdesc(false) } },
   }
-  const posCol: Col<Player> = { id: 'pos', head: t('squad.colPos'), cell: p => <PosBadge pos={p.pos} /> }
+  // THE POSITION ON A DISC IN HIS CLUB'S KIT (2.0 stage 9, the Transfers
+  // mockup): the one place a club's colour belongs, and it says at a glance
+  // whose man he is. A free agent wears the plain counter.
+  const posCol: Col<Player> = {
+    id: 'pos', head: t('squad.colPos'), td: () => ({ className: 'has-disc x9-pos' }),
+    cell: p => <Disc colors={p.clubId ? game.clubs[p.clubId]?.colors : undefined} num={p.pos} size={30} label={posName(p.pos)} />,
+  }
   const nameCol = (extra?: (p: Player) => ReactNode): Col<Player> => ({
     id: 'name', head: t('squad.colName'), className: 'name', sort: 'name', ascFirst: true,
     td: p => ({ title: p.name }),
@@ -181,7 +190,7 @@ export default function Transfers() {
     { id: 'club', head: t('transfers.colClub'), td: () => ({ className: 'muted' }), cell: p => (p.clubId ? clubCode(game.clubs[p.clubId]?.short ?? '') : '-') }, // a dash, not the words "Free agent" (1.9.16): they made this the widest column and pushed Value off a phone
     { id: 'ca', head: t('transfers.colAbility'), sort: 'ca', cell: p => { const ca = shownCa(game, p); return <><Stars ca={ca} />{ca != null && knowledge(game, p) < 95 && !hasSupporter() && <span className="muted">?</span>}</> } },
     { id: 'form', head: t('transfers.colForm'), align: 'right', sort: 'form', narrowHide: true, cell: p => <FormPill v={p.form} /> },
-    { id: 'value', head: t('squad.colValue'), align: 'right', sort: 'value', cell: p => fmtMoney(seenValue(game, p)) },
+    { id: 'value', head: t('squad.colValue'), align: 'right', sort: 'value', td: () => ({ className: 'x9-val' }), cell: p => fmtMoney(seenValue(game, p)) },
   ]
 
   const results = useMemo(() => {
@@ -234,23 +243,19 @@ export default function Transfers() {
   const freeCount = Object.values(game.players).filter(p => !p.clubId).length
   return (
     <>
-      <div className="chips" style={{
-        position: 'sticky', top: 0, zIndex: 5, margin: 0, padding: '10px 14px 8px',
-        background: 'var(--glass)', backdropFilter: 'blur(var(--glass-blur))',
-        borderBottom: '1px solid var(--border)',
-      }}>
-        <span className="chip">{t('transfers.budget')} <b>{fmtMoney(user.budget)}</b></span>
-        <span className="chip">{t('transfers.wageRoom')} <b>{Number.isFinite(userWageBudget(game, user)) ? `${fmtWage(Math.max(0, wageRoom(game, user)))}${t('common.perWeek')}` : t('finances.noLimit')}</b></span>
-        <span className="chip" style={{
-          color: windowOpen(game.week) ? 'var(--text-positive)' : 'var(--text-muted)',
-          fontWeight: 700,
-        }}>
+      {/* the money and the window, held at the top while the list scrolls
+          (2.0 stage 9: one strip of glass, the window in the info blue when
+          shut and the action green when open) */}
+      <div className="chips x9-top" data-x9-top>
+        <span className="chip">{t('transfers.budget')} <b className="n9">{fmtMoney(user.budget)}</b></span>
+        <span className="chip">{t('transfers.wageRoom')} <b className="n9">{Number.isFinite(userWageBudget(game, user)) ? `${fmtWage(Math.max(0, wageRoom(game, user)))}${t('common.perWeek')}` : t('finances.noLimit')}</b></span>
+        <span className={`chip x9-window${windowOpen(game.week) ? ' open' : ''}`}>
           {!windowOpen(game.week) ? t('transfers.windowClosed', openDate(game))
             : t(isDeadlineWeek(game.week) ? 'transfers.deadlineWindow' : 'transfers.windowOpen', shutDate(game))}
         </span>
       </div>
 
-      <div className="tab-bar">
+      <div className="tab-bar seg9">
         <button className={xtab === 'market' ? 'active' : ''} onClick={() => setXtab('market')}>{t('transfers.tabMarket')}</button>
         <button className={xtab === 'scouting' ? 'active' : ''} onClick={() => setXtab('scouting')}>{t('transfers.tabScouting')}</button>
         <button className={xtab === 'deals' ? 'active' : ''} onClick={() => setXtab('deals')}>{t('transfers.tabDeals')}</button>
@@ -609,7 +614,7 @@ export default function Transfers() {
           {t('transfers.noMatches', { listedHint: listedOnly ? t('transfers.listedHint') : '' })}
         </div>
       ) : (
-        <div className="tblwrap">
+        <div className="tblwrap x9-market">
           <DataTable<Player> className="codefirst" rows={pageRows} rowKey={p => p.id}
             rowProps={p => rowNavTr(() => openRow(p.id))}
             focusKey="tr" sort={msortState} cols={view === 'general' ? GENERAL_COLS : view === 'contract' ? CONTRACT_COLS : attrCols(view)} />

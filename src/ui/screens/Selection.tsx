@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../../store'
 import { POS_ORDER, XV_SLOTS, type Player, type Pos } from '../../game/model'
 import { availablePlayers } from '../../game/matchEngine'
@@ -8,7 +8,10 @@ import { formTrend } from '../../game/formtraits'
 import SeasonPlanCard from '../SeasonPlanCard'
 import { effAt } from '../../game/attributes'
 import { DataTable, type Col } from '../DataTable'
-import { AvailTag, CondPct, FormPill, LoanKey, LoanName, PosBadge, SectionTitle, Stars } from '../components'
+import { AvailTag, availabilityTag, CondPct, FormPill, LoanKey, LoanName, PosBadge, SectionTitle, Stars } from '../components'
+import { surname } from '../../game/surname'
+import '../styles/s9-common.css'
+import '../styles/s9-selection.css'
 import { Disc } from '../Disc'
 import { benchSeats } from '../../game/bench'
 import { t } from '../../game/i18n'
@@ -16,7 +19,7 @@ import { condBand } from '../../game/condition'
 import { IcoAttack, IcoChevron, IcoHandshake, IcoPack, IcoShield } from '../icons'
 import { rowNavTr } from '../rowNav'
 import { Veil } from '../Veil'
-import { BenchBoard, GhostDisc, PitchBoard, useDiscDrag } from '../PickBoard'
+import { GhostDisc, useDiscDrag } from '../PickBoard'
 
 /* Keys, not words: this array is built once at module load and the language
    can change afterwards. The English wording is in src/locales/en.json. */
@@ -26,6 +29,10 @@ const PORTFOLIOS = [
   { id: 'attack' as const, icon: <IcoAttack />, name: 'selection.pfAttack' },
   { id: 'culture' as const, icon: <IcoHandshake />, name: 'selection.pfCulture' },
 ]
+
+/** Where the fifteen stand on the pitch, front row first: slot indexes
+ *  (shirt minus one), one array per line across the field. */
+const PITCH_ROWS: number[][] = [[0, 1, 2], [3, 4], [5, 7, 6], [8, 9], [11, 12], [10, 14, 13]]
 
 /**
  * The team-picking pane: Starting XV, Replacements, Leadership.
@@ -63,15 +70,16 @@ export default function SelectionPane() {
     if (v) setTimeout(() => document.querySelector('[data-rest-squad]')?.scrollIntoView({ block: 'nearest' }), 0)
   }
   /**
-   * BOARD OR LIST (2.0, stage 8). The board is the sheet as discs on the
-   * Tactics pitch, to drag (PickBoard.tsx); the list is the sheet as it has
-   * always been, and stays the accessible path. Both move men through the
-   * same two functions below. Kept on the device, like the rest list.
+   * PITCH OR LIST (2.0, stages 8 and 9 together). The pitch is the default:
+   * the XV and the bench as discs, to tap or to drag (the drag is
+   * PickBoard.tsx). The list is the sheet as it has always been, and stays
+   * the accessible path. Both move men through the same two functions below.
+   * Kept on the device, like the rest list.
    */
-  const [view, setView] = useState<'list' | 'board'>(() => {
-    try { return localStorage.getItem('rm-sheet-view') === 'board' ? 'board' : 'list' } catch { return 'list' }
+  const [view, setView] = useState<'list' | 'pitch'>(() => {
+    try { return localStorage.getItem('rm-sheet-view') === 'list' ? 'list' : 'pitch' } catch { return 'pitch' }
   })
-  const pickView = (v: 'list' | 'board') => {
+  const pickView = (v: 'list' | 'pitch') => {
     setView(v)
     try { localStorage.setItem('rm-sheet-view', v) } catch { /* private mode: the choice lasts the visit */ }
   }
@@ -165,8 +173,13 @@ export default function SelectionPane() {
   }
 
   const shirtOf = (slot: number) => slot < 15 ? XV_SLOTS[slot].shirt : seats[slot - 15].shirt
+  /** one drag for the pitch and the bench, dropping through swapSlots */
   const drag = useDiscDrag(swapSlots, slot => <GhostDisc club={club} shirt={shirtOf(slot)} />)
-  const boardProps = { club, lineup: tac.lineup, players: game.players, slotPos, held: sel, onTap: tapSlot, drag }
+  /** the sheet as last drawn: a man who was not in his shirt then has just
+   *  arrived (a swap or a drop) and his name fades in; opening the screen is
+   *  not an arrival, so nothing moves then */
+  const drawn = useRef<(number | null)[]>(tac.lineup.slice())
+  useEffect(() => { drawn.current = tac.lineup.slice() })
 
   // the team sheet's six columns, one definition for the XV and the bench
   // (SIX PINNED COLUMNS, v1.2.8: the c-* widths in the stylesheet line the
@@ -187,6 +200,40 @@ export default function SelectionPane() {
     { id: 'form', cell: slot => { const p = slotPlayer(slot); return p && <FormPill v={p.form} trend={formTrend(p)} /> } },
     { id: 'cond', align: 'right', cell: slot => { const p = slotPlayer(slot); return p ? <CondPct v={p.cond} /> : '' } },
   ]
+  /** One man on the pitch or the bench: his disc, his name, and the old row's
+   *  numbers. A tap holds him; the disc can be dragged onto another shirt. */
+  const pitchMan = (slot: number) => {
+    const p = slotPlayer(slot)
+    const shirt = shirtOf(slot)
+    const arrived = !!p && drawn.current[slot] !== p.id
+    const problem = !!p && (!!p.injury || p.bans > 0 || !!p.natSquad || p.clubId !== club.id)
+    const cap = !!p && club.captain === p.id
+    const ab = p ? Math.round(effAt(p, slotPos(slot))) : null
+    const label = p
+      ? [t('common.discShirt', { n: shirt }), p.name, cap ? t('selection.captain') : '', slotPos(slot),
+        t('selection.pitchNums', { ab: ab ?? '', form: p.form.toFixed(1), cond: Math.round(p.cond) })].filter(Boolean).join(', ')
+      : `${t('common.discShirt', { n: shirt })}, ${t('selection.emptySlot')}`
+    return (
+      <button key={slot} type="button"
+        className={`xvp-man${sel === slot ? ' held' : ''}${problem ? ' prob' : ''}${drag.from === slot ? ' lifted' : ''}${drag.over === slot ? ' target' : ''}`}
+        data-slot={slot} aria-pressed={sel === slot} aria-label={label}
+        {...drag.bind(slot)} onClick={() => tapSlot(slot)}>
+        <span className="xvp-disc" aria-hidden="true">
+          {p ? <Disc club={club} num={shirt} size={34} label="" /> : <span className="xvp-empty">{shirt}</span>}
+        </span>
+        <span key={p?.id ?? 'none'} className={`xvp-name${arrived ? ' pb-new' : ''}`} aria-hidden="true">
+          {p ? <LoanName p={{ ...p, name: surname(p.name) }} /> : <span className="muted">{t('selection.emptySlot')}</span>}
+          {cap && <b className="xvp-cap"> C</b>}
+        </span>
+        {p && (
+          <span className="xvp-nums" aria-hidden="true">
+            <b>{ab}</b><FormPill v={p.form} trend={formTrend(p)} /><CondPct v={p.cond} />
+          </span>
+        )}
+        {p && availabilityTag(p, game.week) && <span className="xvp-tag" aria-hidden="true"><AvailTag p={p} g={game} /></span>}
+      </button>
+    )
+  }
   const slotRow = (slot: number) => {
     const p = slotPlayer(slot)
     const problem = p && (p.injury || p.bans > 0 || p.natSquad || p.clubId !== club.id)
@@ -356,7 +403,7 @@ export default function SelectionPane() {
       <SectionTitle
         sub={selP != null ? t('selection.moving', { player: game.players[selP]?.name ?? '' })
           : sel != null ? t('selection.moving', { player: game.players[tac.lineup[sel] ?? -1]?.name ?? t('selection.emptySlot') })
-          : t(view === 'board' ? 'selection.dragTwo' : 'selection.tapTwo')}
+          : t(view === 'pitch' ? 'selection.dragTwo' : 'selection.tapTwo')}
         right={
           /* One auto-pick, not two. In-Form XV is gone at the user's request:
              two buttons that both silently rewrite the whole team sheet is one
@@ -371,10 +418,10 @@ export default function SelectionPane() {
              his shirts by hand and the corrections are yours; hire a better
              assistant and his drafts sharpen. */
           <>
-          {/* one switch, pressed for the board: a pair of buttons pushed Best XV
+          {/* one switch, pressed for the list: a pair of buttons pushed Best XV
               onto a second line on a 384px phone */}
-          <button type="button" className="btn ghost tiny pick-view" data-sheet-view aria-pressed={view === 'board'}
-            onClick={() => pickView(view === 'board' ? 'list' : 'board')}>{t('selection.viewBoard')}</button>
+          <button type="button" className="btn ghost tiny pick-view" data-sheet-view aria-pressed={view === 'list'}
+            onClick={() => pickView(view === 'list' ? 'pitch' : 'list')}>{t('selection.viewList')}</button>
           <button className="btn gold tiny" onClick={() => {
             // and his draft follows the season plan (seasonplan.ts): with no
             // plan it is exactly the old assistant's pick
@@ -397,12 +444,42 @@ export default function SelectionPane() {
           widths in each - so from the 10 shirt down everything stepped right.
           table-layout: fixed with the same colgroup in both makes them one
           grid; the name column takes what is left. */}
-      {view === 'board' ? <PitchBoard {...boardProps} /> : (
+      {view === 'list' ? (
         <div className="xv-split xv-fixed">
           {slotTable(XV_SLOTS.slice(0, 8).map((_, i) => i))}
           {slotTable(XV_SLOTS.slice(8).map((_, i) => 8 + i))}
         </div>
-      )}
+      ) : <>
+      {/* THE XV ON A PITCH (2.0, the team sheet mockup). The fifteen stand
+          where they play, each a disc in the club's kit, and each label
+          carries everything the old list's row did: the name, the armband,
+          his ability in this shirt, his form and his fitness, and why he
+          might not be able to play. A tap holds him; a second shirt swaps the
+          two; the held shirt tapped again opens the squad list. Or drag a
+          disc onto another shirt, here or on the bench (stage 8): the drop
+          goes through swapSlots, the same move two taps make. */}
+      <div className="xv-pitch" data-xv-pitch role="group" aria-label={t('selection.startingXV')}>
+        {PITCH_ROWS.map((row, ri) => (
+          <div key={ri} className={`xvp-row n${row.length}`}>
+            {row.map(slot => pitchMan(slot))}
+          </div>
+        ))}
+      </div>
+      {sel != null && (() => {
+        const p = slotPlayer(sel)
+        return (
+          <div className="xv-held" data-xv-held>
+            <Disc club={club} num={shirtOf(sel)} size={30} />
+            <span className="xvh-who">
+              <b>{p ? p.name : t('selection.emptySlot')}</b>
+              <span className="muted">{t('selection.heldHint')}</span>
+            </span>
+            <button className="btn ghost tiny" onClick={() => { setPickSlot(sel); setSel(null) }}>{t('selection.heldList')}</button>
+            <button className="btn ghost tiny" onClick={() => setSel(null)}>{t('selection.heldCancel')}</button>
+          </div>
+        )
+      })()}
+      </>}
       {/* WHY THEY ARE TIRED, SAID ONCE (1.9.18). A player: "I feel the players
           tire too much, or maybe I didnt get the training setup right." The
           numbers are meant: a full eighty empties a man and a week gives part
@@ -437,7 +514,17 @@ export default function SelectionPane() {
           {restOpen ? t('selection.restHide') : t('selection.restShow', { n: rest.length })}
         </button>
       ) : undefined}>{t('selection.replacements')}</SectionTitle>
-      {view === 'board' ? <BenchBoard {...boardProps} seats={seats} /> : (
+      {view === 'pitch' ? (
+        /* the eight on the bench as discs, four and four as the list has
+           them, so a man can be dragged from here onto a position */
+        <div className="xv-pitch xv-bench" data-xv-bench role="group" aria-label={t('selection.replacements')}>
+          {[seats.slice(0, 4), seats.slice(4)].map((half, hi) => (
+            <div key={hi} className={`xvp-row n${half.length}`}>
+              {half.map((_, k) => pitchMan(15 + hi * 4 + k))}
+            </div>
+          ))}
+        </div>
+      ) : (
         <div className="xv-split xv-fixed">
           {slotTable(seats.slice(0, 4).map((_, i) => 15 + i))}
           {slotTable(seats.slice(4).map((_, i) => 19 + i))}

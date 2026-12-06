@@ -1,33 +1,25 @@
-/* THE TEAM SHEET AS A BOARD (2.0 stage 8, PickBoard.tsx). The pitch is the
-   Tactics board's (.form-pitch, .form-chip in 04-cards and 11-tactics); this
-   adds the bench under it and the states a drag needs. */
-.pick-board { margin-bottom: 6px; }
-.pb-man {
-  touch-action: none; -webkit-user-select: none; user-select: none;
-  -webkit-touch-callout: none; cursor: grab;
-}
-.pb-man svg.disc { border-radius: 50%; }
-.pb-man.empty svg.disc { opacity: .45; }
-.pb-man.empty .fc-name { color: var(--text-secondary); font-weight: 500; }
-/* held by a first tap: the same pick colour the list's held row wears */
-.pb-man.held svg.disc { box-shadow: 0 0 0 2px var(--pick); }
-.pb-man.held .fc-name { background: var(--pick); color: var(--pick-ink); outline-color: transparent; }
-/* carried: the disc left behind is a faint mark of where he came from */
-.pb-man.lifted { opacity: .35; }
-/* the shirt under the finger */
-.pb-man.target svg.disc { box-shadow: 0 0 0 2px var(--gold); }
-.pb-man.target .fc-name { outline: 1px solid var(--gold); }
+/* THE TEAM SHEET'S DRAG (2.0 stage 8, PickBoard.tsx), on the stage 9 pitch
+   of discs (s9-selection.css). The pitch is Selection's; this adds the bench
+   as discs under it and the states a drag needs. */
 
-/* the bench: four and four, as the list has it */
-.pb-bench {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 4px;
-  margin: 6px 14px 4px; padding: 8px 4px;
-  background: var(--glass-2); border: 1px solid var(--border); border-radius: var(--radius);
-}
-.pb-bench .form-chip.pb-seat {
-  position: static; transform: none; width: auto; min-width: 0; margin: 0 auto;
-  max-width: 100%;
-}
+/* the disc is the handle: a finger that lands on it carries the man, a
+   finger on the name or the grass between scrolls the page. A mouse or a
+   pen can carry him from anywhere on the button. */
+.xvp-man { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.xvp-man .xvp-disc { touch-action: none; cursor: grab; }
+.xvp-man svg.disc { border-radius: 50%; }
+/* carried: the disc left behind is a faint mark of where he came from */
+.xvp-man.lifted, .xvp-man.lifted:active { opacity: .35; background: none; }
+/* the shirt under the finger */
+.xvp-man.target .xvp-disc { outline: 2px solid var(--gold); outline-offset: 0; }
+.xvp-man.target .xvp-name { color: var(--gold); }
+
+/* the bench: four and four, as the list has it, on its own pane, clear of
+   the reach of the Rest of squad button above it (tapsize) */
+.xv-pitch.xv-bench { margin-top: 6px; padding: 8px 4px 6px; gap: 6px; }
+.xv-pitch.xv-bench::before, .xv-pitch.xv-bench::after { content: none; }
+.xvp-row.n4 { justify-content: space-between; }
+.xvp-row.n4 .xvp-man { flex: 0 1 25%; max-width: 25%; }
 
 /* the disc in the hand, drawn at the finger and a little above it so the
    thumb does not hide it */
@@ -37,13 +29,13 @@
   filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .5));
 }
 
-/* the board switch beside Best XV: a ghost tiny button, lit when pressed */
+/* the list switch beside Best XV: a ghost tiny button, lit when pressed */
 .btn.tiny.pick-view { margin-right: 6px; }
 .btn.tiny.pick-view[aria-pressed="true"] { background: var(--glass-3, var(--glass-2)); color: var(--text-primary); border-color: var(--text-secondary); }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-motion="on"] .pb-man svg.disc { transition: box-shadow .2s ease-out; }
+  [data-motion="on"] .xvp-man .xvp-disc { transition: outline-color .2s ease-out; }
   /* a man arriving in a shirt (a swap or a drop) fades in, 240 ms */
-  [data-motion="on"] .pb-man .fc-name.pb-new { animation: m-pb-in .24s cubic-bezier(.2, 0, 0, 1) backwards; }
+  [data-motion="on"] .xvp-man .xvp-name.pb-new { animation: m-pb-in .24s cubic-bezier(.2, 0, 0, 1) backwards; }
 }
 @keyframes m-pb-in { from { opacity: 0; transform: translateY(3px); } }

@@ -308,6 +308,9 @@
   "memSetWorse": "直近{m}試合で{unit_k}が悪化：自軍ボールの喪失率{a}%から{b}%へ"
  },
  "home": {
+  "daysTo": "あと{n}日",
+  "standing": "/ {n}チーム · 勝点{pts}",
+  "thisWeek": "今週",
   "jobCentre": "求人センター",
   "clubJobsOpen": {
    "one": "クラブの求人が{n}件ある。代表と兼任するか、このまま続けよう。",
@@ -475,12 +478,15 @@
   "depthNobody": "このポジションを務められる選手がいません。"
  },
  "selection": {
+  "heldHint": "別の背番号をタップして入れ替え",
+  "heldList": "選手一覧",
+  "heldCancel": "キャンセル",
+  "pitchNums": "能力 {ab}、調子 {form}、コンディション {cond}%",
   "startingXV": "先発XV",
   "bestXV": "ベストXV",
   "tapTwo": "2人タップで入れ替え",
   "dragTwo": "ドラッグで入れ替え",
-  "viewBoard": "ボード",
-  "boardMan": "{shirt}、{pos}、{name}",
+  "viewList": "リスト",
   "moving": "{player}を移動中",
   "emptySlot": "空き枠",
   "tapToSelect": "- タップして選択 -",
@@ -539,7 +545,6 @@
   "allComps": "全大会",
   "leagueTable": "リーグ順位表",
   "champions": "王者：{club}",
-  "roundsPlayed": "{n}節消化",
   "noGamesYet": "まだ試合なし",
   "knockoutNoTable": "この大会はノックアウト方式なので、見せられる順位表がない。上でリーグを選ぼう。",
   "thisWeekend": "今週末",
@@ -641,6 +646,9 @@
   "listLabel": "メッセージ"
  },
  "tables": {
+  "roundsPlayed": {"one": "{n}節消化", "other": "{n}節消化"},
+  "thisRound": "今週末",
+  "nextRound": "次節",
   "internationals": "国際試合",
   "honours": "タイトル",
   "knockoutStages": "ノックアウトステージ",

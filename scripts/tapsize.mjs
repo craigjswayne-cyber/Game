@@ -159,8 +159,14 @@ try {
   // and the densest screens
   await page.click('.bottom-nav button[title="Hub"]')
   await page.click('.submenu-item >> text="Team"')
-  await page.waitForSelector('.dtable')
+  // the team sheet opens on its pitch of discs; the list is one switch away
+  await page.waitForSelector('[data-xv-pitch]')
   await check('Team')
+  await page.click('[data-sheet-view]')
+  await page.waitForSelector('.xv-split .dtable')
+  await check('Team list')
+  await page.click('[data-sheet-view]')
+  await page.waitForSelector('[data-xv-pitch]')
 
   await page.click('.bottom-nav button[title="Hub"]')
   await page.click('.submenu-item >> text=Tactics')

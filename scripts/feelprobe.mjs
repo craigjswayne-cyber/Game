@@ -1,6 +1,7 @@
 // Probe: stage 8 of 2.0, interaction and feel, in a real browser.
 //
-//   1. The team sheet as a board (PickBoard.tsx): a disc dragged onto another
+//   1. The team sheet's one pitch (Selection.tsx, the stage 9 pitch of discs,
+//      with the drag from PickBoard.tsx), the default view: a disc dragged onto another
 //      swaps the two men, a bench disc dragged onto a position brings him on
 //      and sends the starter to the bench, even when the two are a screen
 //      apart (the page scrolls under the carried disc); a drop on the grass
@@ -9,7 +10,7 @@
 //   2. The count-ups (CountUp.tsx): the bank runs from the figure it showed to
 //      the new one in under a second, in a box the width of the final figure,
 //      and lands exactly; with the game's motion off it does not run at all.
-//   3. Nothing wider than the screen with the board up, at 384 and 360.
+//   3. Nothing wider than the screen with the pitch up, at 384 and 360.
 //
 // Screenshots go to $SHOTS (default: /tmp/feelprobe).
 //
@@ -25,13 +26,13 @@ mkdirSync(SHOTS, { recursive: true })
 const server = await startPreview(0, 3000)
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM ?? '/opt/pw-browsers/chromium' })
 
-async function open(width, { board = true, motion = true } = {}) {
+async function open(width, { list = false, motion = true } = {}) {
   const page = await browser.newPage({ viewport: { width, height: 832 } })
   page.setDefaultTimeout(8000)
   await page.addInitScript(b => {
     localStorage.setItem('rm-night', '1'); localStorage.setItem('rm-lang', 'en')
-    if (b) localStorage.setItem('rm-sheet-view', 'board')
-  }, board)
+    if (b) localStorage.setItem('rm-sheet-view', 'list')
+  }, list)
   // the motion layer is off for an automated browser unless asked for (main.tsx)
   await page.goto(`${server.origin}/${motion ? '?motion=1' : ''}`)
   await page.waitForSelector('text=RUGBY', { timeout: 20000 })
@@ -46,21 +47,23 @@ const sheet = page => page.evaluate(() => {
   return { l: [...t.lineup], mine: !!t.userPicked }
 })
 const centre = async (page, slot) => {
-  const b = await page.locator(`[data-board-slot="${slot}"] svg.disc`).boundingBox()
+  const b = await page.locator(`[data-board-slot="${slot}"] .xvp-disc`).boundingBox()
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
 }
 const glide = async (page, a, b, steps = 10) => {
   for (let i = 1; i <= steps; i++) await page.mouse.move(a.x + (b.x - a.x) * i / steps, a.y + (b.y - a.y) * i / steps)
 }
 
-// ---- 1. the board ----
+// ---- 1. the pitch ----
 {
   const page = await open(384)
   await page.evaluate(() => window.rugbyStore.getState().go('squad'))
-  await page.waitForSelector('[data-pick-board]')
-  ok(await page.locator('[data-pick-board] [data-board-slot]').count() === 15, 'fifteen discs on the pitch')
-  ok(await page.locator('[data-pick-bench] [data-board-slot]').count() === 8, 'eight on the bench')
-  await page.locator('[data-pick-board]').scrollIntoViewIfNeeded()
+  await page.waitForSelector('[data-xv-pitch]')
+  ok(await page.locator('[data-xv-pitch]').count() === 1, 'one pitch, not two')
+  ok(await page.locator('[data-xv-pitch] [data-board-slot]').count() === 15, 'fifteen discs on the pitch')
+  ok(await page.locator('[data-xv-bench] [data-board-slot]').count() === 8, 'eight on the bench')
+  ok(await page.locator('.xv-split').count() === 0, 'the list is not drawn beside it')
+  await page.locator('[data-xv-pitch]').scrollIntoViewIfNeeded()
 
   let s0 = await sheet(page)
   let a = await centre(page, 0), b = await centre(page, 2)
@@ -77,7 +80,7 @@ const glide = async (page, a, b, steps = 10) => {
   ok(await page.locator('.modal').count() === 0, 'a drag opens no sheet')
 
   // the bench onto the front row, a screen apart
-  await page.locator('[data-pick-bench]').scrollIntoViewIfNeeded()
+  await page.locator('[data-xv-bench]').scrollIntoViewIfNeeded()
   s0 = await sheet(page)
   a = await centre(page, 15)
   await page.mouse.move(a.x, a.y); await page.mouse.down()
@@ -98,11 +101,15 @@ const glide = async (page, a, b, steps = 10) => {
   s0 = await sheet(page)
   a = await centre(page, 4)
   await page.mouse.move(a.x, a.y); await page.mouse.down()
-  await glide(page, a, { x: a.x + 30, y: a.y + 22 }, 5)
+  // the grass at the touchline beside the locks: the pair stand in from the edge
+  const pitch = await page.locator('[data-xv-pitch]').boundingBox()
+  const grass = { x: pitch.x + 8, y: a.y }
+  ok(await page.evaluate(({ x, y }) => !document.elementFromPoint(x, y)?.closest('[data-board-slot]'), grass), 'the drop point is grass, not a shirt')
+  await glide(page, a, grass, 5)
   await page.mouse.up()
   ok(JSON.stringify((await sheet(page)).l) === JSON.stringify(s0.l), 'a drop on the grass changes nothing')
 
-  // two taps, the accessible path, on the board as in the list
+  // two taps, the accessible path, on the pitch as in the list
   s0 = await sheet(page)
   await page.locator('[data-board-slot="10"]').click()
   ok(await page.locator('[data-board-slot="10"].held').count() === 1, 'a tapped disc is held')
@@ -111,9 +118,11 @@ const glide = async (page, a, b, steps = 10) => {
   ok(s1.l[10] === s0.l[13] && s1.l[13] === s0.l[10], 'two taps swap the 11 and the 14')
   // a second tap on the same disc is the picker, as in the list
   await page.locator('[data-board-slot="9"]').click()
+  ok(await page.locator('[data-xv-held]').count() === 1, 'a held disc is named under the pitch')
   await page.locator('[data-board-slot="9"]').click()
   ok(await page.locator('.veil, [role="dialog"]').count() > 0, 'a disc tapped twice opens the picker')
   await page.keyboard.press('Escape')
+  await page.waitForTimeout(300)
 
   // the list is the same sheet
   await page.evaluate(() => window.scrollTo(0, 0))
@@ -126,7 +135,12 @@ const glide = async (page, a, b, steps = 10) => {
     const g = window.rugbyStore.getState().game
     return g.clubs[g.userClubId].tactic.lineup.slice(0, 15).map(id => id != null ? g.players[id]?.name ?? '' : '')
   })
-  ok(names.every((n, i) => listIds[i]?.includes(n)), 'the list shows the men the board put there')
+  ok(names.every((n, i) => listIds[i]?.includes(n)), 'the list shows the men the pitch put there')
+  ok(await page.locator('[data-xv-pitch], [data-xv-bench]').count() === 0, 'and the list replaces the pitch rather than sitting under it')
+  ok(await page.evaluate(() => localStorage.getItem('rm-sheet-view')) === 'list', 'the choice is kept on the device')
+  await page.locator('[data-sheet-view]').click()
+  await page.waitForSelector('[data-xv-pitch]')
+  ok(true, 'and the switch brings the pitch back')
   await page.close()
 }
 
@@ -170,15 +184,15 @@ for (const motion of [true, false]) {
 for (const width of [384, 360]) {
   const page = await open(width)
   await page.evaluate(() => window.rugbyStore.getState().go('squad'))
-  await page.waitForSelector('[data-pick-board]')
+  await page.waitForSelector('[data-xv-pitch]')
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-  ok(wide <= 0, `${width}: nothing wider than the screen with the board up (${wide}px over)`)
+  ok(wide <= 0, `${width}: nothing wider than the screen with the pitch up (${wide}px over)`)
   const head = await page.evaluate(() => document.querySelector('[data-sheet-view]').closest('.section-title').getBoundingClientRect().height)
-  ok(head <= 50, `${width}: the Starting XV heading stays one line with the board switch in it (${Math.round(head)}px)`)
-  await page.screenshot({ path: `${SHOTS}/board-${width}.png` })
+  ok(head <= 50, `${width}: the Starting XV heading stays one line with the list switch in it (${Math.round(head)}px)`)
+  await page.screenshot({ path: `${SHOTS}/pitch-${width}.png` })
   await page.close()
 }
 
 await browser.close()
 await server.stop?.()
-done('FEEL PROBE', 'the board swaps through the sheet\'s own move, and the count-ups run, land and stand still with motion off', { exit: true })
+done('FEEL PROBE', 'the pitch swaps through the sheet\'s own move, and the count-ups run, land and stand still with motion off', { exit: true })
