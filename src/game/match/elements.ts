@@ -35,7 +35,7 @@
  */
 import type { Fixture, GameState, Weather } from '../model'
 import { groundLevel, seasonStart } from '../model'
-import { mulberry32 } from '../rng'
+import { hashString, mulberry32 } from '../rng'
 import { climateOf } from '../geo'
 import { groundYear } from '../conditions'
 
@@ -67,8 +67,14 @@ export interface DayPlan {
   windDir: 1 | -1
   /** how much of the wind runs down the pitch rather than across it, 0..1 */
   windAlong: number
-  /** +1: the sun sets behind the home try line, so the side attacking it looks into it (first half: home) */
+  /** THE END OF THE GROUND the sun sets behind, +1 or -1. Fixed for the ground
+   *  (its orientation does not change from week to week): the same end at
+   *  every match there. Whoever attacks that end in a half looks into it. */
   sunEnd: 1 | -1
+  /** the end the home side attacks in the first half (the toss), +1 or -1; it
+   *  turns round at half time. A plan saved before 2.0 review M-1 has none and
+   *  reads as +1, which is exactly how it was played. */
+  homeFirst?: 1 | -1
   /** the floodlights: 0 none .. 1 a stadium's */
   floods: number
   /** the ground is hard with frost */
@@ -135,7 +141,16 @@ export function planDay(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'hom
   const windAlong = 0.35 + rw() * 0.65
   const exposed = Math.abs(lat) >= 40 ? 0.05 : 0
   let wind = weather === 'Wind' ? 0.68 + rw() * 0.25 : clamp(0.12 + rw() * 0.3 + winter * 0.12 + exposed, 0, 0.55)
-  const sunEnd: 1 | -1 = rw() < 0.5 ? 1 : -1
+  // THE SUN'S END IS THE GROUND'S (review M-1, owner 6 Dec 2026: "tie it to
+  // one end of the ground"). It was a coin per fixture, so the end the sun
+  // went down behind had nothing to do with the ground it went down over. Now
+  // each ground has its own end, from the ground and nothing else (a neutral
+  // final's venue, else the home side's ground), and the toss decides which
+  // end the home side attacks first: whichever side attacks the sun's end in
+  // a half has it in their eyes, home or away. The toss takes the draw the
+  // old coin took, so the wind's gusts that follow are drawn as before.
+  const homeFirst: 1 | -1 = rw() < 0.5 ? 1 : -1
+  const sunEnd: 1 | -1 = ((hashString(`sun|${fx.venue?.name ?? fx.homeId}`) >>> 16) & 1) ? 1 : -1
 
   // ---- FROST, DRAINAGE ----
   const rf = hashOf(state, fx, 0x510E527F)
@@ -189,7 +204,7 @@ export function planDay(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'hom
     const dew = still && winter > 0.2 && winter < 0.85 && climate !== 'tropical' ? clamp((clock - sunset - 0.2) / 1.3, 0, 1) : 0
     ticks.push({ rain, snow, wind, fog, dew, day, vis, sunLow, clock })
   }
-  return { ko, sunset, windDir, windAlong, sunEnd, floods, frozen, drains, ticks }
+  return { ko, sunset, windDir, windAlong, sunEnd, homeFirst, floods, frozen, drains, ticks }
 }
 
 /** The 1.9.20 weather word for one tick of the timeline, so every lever the
