@@ -134,22 +134,31 @@ const STYLES: Record<OfficeStyle, StyleSet> = {
  *  grows evenly ('centre'); a wider one shows more of the room at the sides.
  *  crop: the part of the window's picture the opening frames from this seat
  *  ([u centre, v bottom, v top] of the texture), so each shot carries its own sky. */
-interface ShotRig { pos: [number, number, number]; at: [number, number, number]; hfov: number; ref: number; anchor: 'top' | 'centre'; crop: [number, number, number] }
+interface ShotRig { pos: [number, number, number]; at: [number, number, number]; hfov: number; ref: number; anchor: 'top' | 'centre'; crop: [number, number, number]
+  /** A PHONE ON ITS SIDE (owner, 6 Dec): wider than tall, the tall composition would
+   *  have to spread its height across the whole width (a fish-eye room). The shot is
+   *  set again for a wide screen instead: its own seat and aim, framed by how much it
+   *  shows across, so the same things are in it at a natural angle. */
+  wide?: { pos: [number, number, number]; at: [number, number, number]; hfov: number } }
 const SHOTS: Record<OfficeShot, ShotRig> = {
   // from the doorway, a step in: the desk and what is on it in the middle, the window above with the
   // sky, the board on the left, the shirts and the coat hook with the jacket on the right; the empty
   // chair pushed in under the desk. A little further back and wider than first composed, so the
   // whole back wall reads at 412 wide (the second shirt and the hook used to fall outside it)
-  office: { pos: [0.44, 1.8, 1.4], at: [0.36, 0.94, -1.6], hfov: 69, ref: 412 / 560, anchor: 'top', crop: [0.5, 0.16, 0.86] },
+  office: { pos: [0.44, 1.8, 1.4], at: [0.36, 0.94, -1.6], hfov: 69, ref: 412 / 560, anchor: 'top', crop: [0.5, 0.16, 0.86],
+    // on its side: the whole back wall across the screen, board to bag, the desk below the window
+    wide: { pos: [0.4, 1.75, 1.45], at: [0.4, 1.2, -1.6], hfov: 92 } },
   // from the chair: the window high with the sky, the far stand and the pitch; the paper board,
   // the back page and the mug on the desk below, right of the title menu
-  title: { pos: [-0.2, 1.32, 0.28], at: [0.16, 0.98, -1.9], hfov: 56, ref: 412 / 790, anchor: 'top', crop: [0.5, 0.0, 1.0] },
+  title: { pos: [-0.2, 1.32, 0.28], at: [0.16, 0.98, -1.9], hfov: 56, ref: 412 / 790, anchor: 'top', crop: [0.5, 0.0, 1.0],
+    // on its side: back from the chair a little, the window and its sky whole, the back page and the mug below
+    wide: { pos: [-0.2, 1.38, 0.75], at: [0.12, 1.12, -1.9], hfov: 84 } },
   // the wall of earned things on its own (the Legacy screen's glimpse of the office)
   wall: { pos: [1.05, 1.7, 0.55], at: [1.5, 1.62, -1.9], hfov: 74, ref: 388 / 150, anchor: 'centre', crop: [0.5, 0.16, 0.86] },
 }
 /** for tuning from the test page: ?cam=x,y,z,ax,ay,az,hfov */
-export function tuneShot(s: OfficeShot, v: number[]) {
-  const r = SHOTS[s]
+export function tuneShot(s: OfficeShot, v: number[], wide = false) {
+  const r = wide ? (SHOTS[s].wide ??= { pos: [...SHOTS[s].pos], at: [...SHOTS[s].at], hfov: SHOTS[s].hfov }) : SHOTS[s]
   if (v.length >= 6) { r.pos = [v[0], v[1], v[2]]; r.at = [v[3], v[4], v[5]] }
   if (v.length >= 7) r.hfov = v[6]
 }
@@ -1263,7 +1272,9 @@ export function createOfficeView(spec: OfficeSpec, opts: { shot?: OfficeShot; li
     const s = SHOTS[shot], a = size.w / size.h
     const vref = 2 * Math.atan(Math.tan(s.hfov * deg / 2) / s.ref)
     camera.clearViewOffset()
-    if (a >= s.ref) { camera.fov = vref / deg; camera.aspect = a }
+    const wide = a > 1 ? s.wide : undefined
+    if (wide) { camera.fov = 2 * Math.atan(Math.tan(wide.hfov * deg / 2) / a) / deg; camera.aspect = a }
+    else if (a >= s.ref) { camera.fov = vref / deg; camera.aspect = a }
     else if (s.anchor === 'centre') { camera.fov = 2 * Math.atan(Math.tan(s.hfov * deg / 2) / a) / deg; camera.aspect = a }
     else {
       // taller than composed: keep the composition's top, the extra height is floor below
@@ -1272,7 +1283,7 @@ export function createOfficeView(spec: OfficeSpec, opts: { shot?: OfficeShot; li
       camera.aspect = size.w / fullH
       camera.setViewOffset(size.w, fullH, 0, fullH - size.h, size.w, size.h)
     }
-    camera.position.set(...s.pos); camera.lookAt(new THREE.Vector3(...s.at))
+    camera.position.set(...(wide ?? s).pos); camera.lookAt(new THREE.Vector3(...(wide ?? s).at))
     camera.updateProjectionMatrix(); camera.updateMatrixWorld()
     room.chair.visible = shot !== 'title'
     placeOutside(camera.position, s.crop)

@@ -11,6 +11,7 @@
  *   ?grain=0              without the film grain
  *   ?motion=1             the dust in the window light moves (off for a webdriver, as the match)
  *   ?cam=x,y,z,ax,ay,az,hfov   try a camera for the shot; window.__office.tune(shot, [..]) re-frames
+ *   ?wcam=x,y,z,ax,ay,az,hfov  the same for the shot on a phone on its side (wider than tall)
  *   ?lite=1               the lighter mode
  *   ?cap=7000             another size of ground outside the window
  *   ?win=1&seat=x,y,z,ax,ay,az,fov   the window's view alone, from a trial seat
@@ -64,6 +65,8 @@ function start() {
 if (q.get('motion') === '1' || (q.get('motion') !== '0' && !navigator.webdriver)) document.documentElement.dataset.motion = 'on'
 else delete document.documentElement.dataset.motion
 if (q.get('cam')) tuneShot(SHOT, q.get('cam')!.split(',').map(Number))
+// ?wcam=: the same for the shot on a phone on its side
+if (q.get('wcam')) tuneShot(SHOT, q.get('wcam')!.split(',').map(Number), true)
 const root = document.getElementById('root')!
 root.innerHTML = `<div class="match office-test"><div class="world"></div>${q.get('grain') === '0' ? '' : '<div class="grain"></div>'}</div>`
 const host = root.querySelector('.world') as HTMLElement

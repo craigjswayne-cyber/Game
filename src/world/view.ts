@@ -54,8 +54,15 @@ export interface WorldView {
    *  on the stadium screen should mirror the score"). Redrawn only when something changes. */
   setScore: (homeShort: string, awayShort: string, homeScore: number, awayScore: number, minute: number) => void
   resize: (w: number, h: number) => void
-  /** pixels covered at the top (scoreboard) and bottom (cards, controls, ad) */
-  setBand: (top: number, bottom: number) => void
+  /** pixels covered at the top (scoreboard) and bottom (cards, controls, ad), and on a
+   *  wide screen at the sides (the right-hand column of stats and controls) */
+  setBand: (top: number, bottom: number, left?: number, right?: number) => void
+  /** THE TURN OF THE PITCH under the camera, radians (1.12 on a tall phone: corner to
+   *  corner up the screen; less on a wide one, so it runs across it). The camera swings
+   *  round the ground rather than the ground turning, so the sun, the shadows and the
+   *  floodlights fall on the pitch exactly as they did; the numbers turn to stay upright.
+   *  Nothing (undefined) is the turn the world was built with. */
+  setYaw: (yaw?: number) => void
   /** frame-to-frame times in ms since the last call, for the speed check */
   takeFrameTimes: () => number[]
   dispose: () => void
@@ -185,20 +192,24 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
 
   const camera = new THREE.PerspectiveCamera(num('fov', 36), 1, 10, 1200)
   const aim = new THREE.Vector3(0, 0, num('aimz', 0))
+  /** how far the camera has swung round the ground from where the world was built for (setYaw) */
+  let swing = 0
+  const up = new THREE.Vector3(0, 1, 0)
 
   // THE FRAMING: the whole pitch, try line to try line plus the in-goals, sits
   // in the band left between the scoreboard and the commentary cards, never
   // under them. The distance is found by projecting the pitch's corners, and
   // the picture is slid so the pitch is centred in that band.
-  let size = { w: 1, h: 1 }, band = { top: 0, bottom: 0 }
+  let size = { w: 1, h: 1 }, band = { top: 0, bottom: 0, left: 0, right: 0 }
   const corners = (() => {
     const hl = FIELD_L / 2 + 8, hw = FIELD_W / 2 + 1   // the whole pitch, in-goals included (owner, 5 Dec)
     return [[-hl, -hw], [hl, -hw], [-hl, hw], [hl, hw]].map(([x, z]) => new THREE.Vector3(x, 0, z))
   })()
+  const look = new THREE.Vector3()
   const project = (dist: number) => {
     const elev = num('elev', 0.85)   // high enough that the numbers read face-on (owner, 5 Dec)
-    camera.position.set(0, Math.sin(elev) * dist, -Math.cos(elev) * dist + aim.z)
-    camera.lookAt(aim); camera.updateMatrixWorld(); camera.updateProjectionMatrix()
+    camera.position.set(0, Math.sin(elev) * dist, -Math.cos(elev) * dist + aim.z).applyAxisAngle(up, swing)
+    camera.lookAt(look.copy(aim).applyAxisAngle(up, swing)); camera.updateMatrixWorld(); camera.updateProjectionMatrix()
     let x0 = 1, x1 = -1, y0 = 1, y1 = -1
     for (const c of corners) {
       const v = c.clone().applyMatrix4(world.matrixWorld).project(camera)
@@ -212,8 +223,9 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     camera.aspect = w / h
     world.updateMatrixWorld(true)
     const usable = Math.max(120, h - band.top - band.bottom)
+    const across = Math.max(160, w - band.left - band.right)
     // the pitch may use this share of the band and of the width
-    const wantH = (usable / h) * 2 * 0.97, wantW = 2 * num('fitw', 0.97)
+    const wantH = (usable / h) * 2 * 0.97, wantW = (across / w) * 2 * num('fitw', 0.97)
     let lo = 60, hi = 900
     for (let i = 0; i < 28; i++) {
       const mid = (lo + hi) / 2, b = project(mid)
@@ -224,13 +236,23 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     // slide the picture: the pitch's centre to the band's centre
     const pitchMid = ((1 - (b.y0 + b.y1) / 2) / 2) * h
     // a little below the middle: the ground behind the far touchline shows above it
-    const bandMid = band.top + usable * num('mid', 0.6)
+    let bandMid = band.top + usable * num('mid', 0.6)
+    // a wide screen's band is short: the pitch kept whole inside it, in-goals and all
+    if (band.left || band.right) {
+      const half = ((b.y1 - b.y0) / 4) * h
+      bandMid = Math.max(band.top + half, Math.min(h - band.bottom - half, bandMid))
+    }
     const pitchMidX = ((b.x0 + b.x1) / 2 + 1) / 2 * w
-    camera.setViewOffset(w, h, Math.round(pitchMidX - w / 2), Math.round(pitchMid - bandMid), w, h)
+    const acrossMid = band.left + across / 2
+    camera.setViewOffset(w, h, Math.round(pitchMidX - acrossMid), Math.round(pitchMid - bandMid), w, h)
     camera.updateProjectionMatrix()
     fogBase = dist
     setFog()
+    // drawn again even while the ground is resting (stats and commentary up): a
+    // turned phone clears the canvas, and the picture behind the column must follow
+    redraw = true
   }
+  let redraw = false
   // the far land melts into the warm haze; rain and fog bring it in over the stands, never over the pitch
   const setFog = () => {
     if (!fogBase || !(scene.fog instanceof THREE.Fog)) return
@@ -368,7 +390,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
       b.d.group.scale.setScalar(BENCH_S * Math.max(0.01, back))
       if (k >= 1) { b.pop = -1; b.d.group.scale.setScalar(BENCH_S) }
     }
-    if (active) renderer.render(scene, camera)
+    if (active || redraw) { renderer.render(scene, camera); redraw = false }
     raf = requestAnimationFrame(loop)
   }
   raf = requestAnimationFrame(loop)
@@ -408,7 +430,18 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     tunnel: { x: g.tunnel.x + FIELD_L / 2, y: g.tunnel.z + FIELD_W / 2, path: g.tunnel.path.map(p => ({ x: p.x + FIELD_L / 2, y: p.z + FIELD_W / 2 })) },
     setNumbers: (h, a) => { home.forEach((d, i) => d.setNumber(h[i] ?? i + 1)); away.forEach((d, i) => d.setNumber(a[i] ?? i + 1)) },
     resize,
-    setBand: (top, bottom) => { band = { top, bottom }; frameCamera() },
+    setBand: (top, bottom, left = 0, right = 0) => { band = { top, bottom, left, right }; frameCamera() },
+    setYaw: yaw => {
+      const want = yaw == null ? 0 : YAW - yaw
+      if (Math.abs(want - swing) < 1e-4) return
+      swing = want
+      // every number on the field and the bench, and the referee's, upright again
+      const turn = num('face', Math.PI - YAW) + swing
+      setFaceTurn(turn)
+      for (const d of [...all, ...bench.flat().map(b => b.d)]) d.turnFace(turn)
+      ref.turnFace(turn)
+      frameCamera()
+    },
     takeFrameTimes: () => times.splice(0, times.length),
     // EVERYTHING GOES (review I-6): the ground, the discs, the canvases drawn
     // for the pitch, the boards, the clouds and the mud, every shadow map,
