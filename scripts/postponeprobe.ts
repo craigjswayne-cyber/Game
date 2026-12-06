@@ -136,6 +136,12 @@ ok(shortMatch === 0, `no match is stopped before eighty minutes (${shortMatch})`
   ok(!!moved, `forced: a late-season postponement goes in as a midweek game (week ${moved?.postponedFrom} to ${moved?.week})`)
   ok(!!moved?.played && !!moved.tableApplied, 'forced: the midweek game is played and tabled')
   ok(g.news.some(n => n.k === 'news.ppPlayed'), 'forced: the manager hears how the assistant\'s midweek game went')
+  // the assistant's Wednesday counts for the club (season.ts, review I-3): the
+  // tenure's book holds every competitive game the club played, midweek too
+  const ten = g.hist?.tenures?.find(t => t.clubId === g.userClubId && t.to == null)
+  const booked = ten ? ten.w + ten.d + ten.l : -1
+  const playedHere = g.fixtures.filter(f => f.played && f.compId !== 'fr' && !f.devSide && (f.homeId === g.userClubId || f.awayId === g.userClubId)).length
+  ok(booked === playedHere, `forced: the club's book counts the midweek game too (${booked} booked, ${playedHere} played)`)
   ok(threeAWeek(g) === 0 && validateCalendar(calWorld(g)).length === 0, 'forced: still no club with three games a week, and the calendar holds')
 }
 
