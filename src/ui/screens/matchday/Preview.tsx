@@ -8,7 +8,7 @@ import {
   teamShort, teamUnits, paperOverall, rosterOf, assistantJudgement, autoSelect, availablePlayers, refFor, refNotes, homeCrowdLean, frontRowCover,
   repairSheet,
 } from '../../../game/matchEngine'
-import { MIDWEEK_OFF, CHEM_SLOTS, XV_SLOTS, careerRows, chemKey, chemTier, fixtureDate, fixtureDayOff, grudgeBetween, inRedZone, type Player, type Pos } from '../../../game/model'
+import { MIDWEEK_OFF, CHEM_SLOTS, XV_SLOTS, careerRows, chemKey, chemTier, fixtureDate, fixtureDayOff, formGuide, grudgeBetween, inRedZone, type Player, type Pos } from '../../../game/model'
 import { BRIEF_BY_ID, SPLIT_BY_ID, benchSeats, briefForSeat, splitFor } from '../../../game/bench'
 import { matchConditions, surfKey, surfaceNote, surfaceOf, wxEffectKey } from '../../../game/conditions'
 import { effAt } from '../../../game/attributes'
@@ -588,11 +588,13 @@ export function Preview({ fxId }: { fxId: number }) {
             <div className="md9-side">
               <span className="md9-crest"><CrestT g={game} teamId={fx.homeId} size={52} mr={0} />{kits.home && <Disc kit={kits.home} size={22} />}</span>
               <span className="md9-name">{teamShort(game, fx.homeId)}</span>
+              <Form9 r={game.clubs[fx.homeId] ? formGuide(game, fx.homeId) : []} />
             </div>
             <span className="md9-v">{t('matchday.vs')}</span>
             <div className="md9-side">
               <span className="md9-crest"><CrestT g={game} teamId={fx.awayId} size={52} mr={0} />{kits.away && <Disc kit={kits.away} size={22} />}</span>
               <span className="md9-name">{teamShort(game, fx.awayId)}</span>
+              <Form9 r={game.clubs[fx.awayId] ? formGuide(game, fx.awayId) : []} />
             </div>
           </div>
           <div className="mday-facts md9-facts">
@@ -765,8 +767,12 @@ export function Preview({ fxId }: { fxId: number }) {
               {danger && (
                 <div className="card" style={{ ...acc('var(--danger)') }}>
                   <div className="fact-label">{t('matchday.dangerMan')}</div>
-                  <div className="meta">
-                    <b>{danger.name}</b>{t('matchday.dangerBody', { pos: danger.pos, club: oppClub?.short ?? t('matchday.theyShort') })}
+                  {/* the man himself as his disc, in the kit he will wear */}
+                  <div className="md9-danger">
+                    {(fx.homeId === game.userClubId ? kits.away : kits.home) && <Disc kit={(fx.homeId === game.userClubId ? kits.away : kits.home)!} num={danger.pos} size={36} label={danger.pos} />}
+                    <div className="meta">
+                      <b>{danger.name}</b>{t('matchday.dangerBody', { pos: danger.pos, club: oppClub?.short ?? t('matchday.theyShort') })}
+                    </div>
                   </div>
                 </div>
               )}
@@ -1134,5 +1140,16 @@ export function Preview({ fxId }: { fxId: number }) {
         </Veil>
       )}
     </>
+  )
+}
+
+/** The last five results under a crest (2.0 menus): a letter each in its
+ *  colour role, oldest first, no boxes. Silent before a side has played. */
+function Form9({ r }: { r: ('W' | 'L' | 'D')[] }) {
+  if (!r.length) return null
+  return (
+    <span className="md9-form" aria-label={t('home.wForm')}>
+      {r.map((x, i) => <b key={i} className={x}>{t(x === 'W' ? 'common.w' : x === 'L' ? 'common.l' : 'common.d')}</b>)}
+    </span>
   )
 }

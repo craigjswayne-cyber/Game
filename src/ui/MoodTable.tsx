@@ -1,4 +1,5 @@
 import type { GameState, Player } from '../game/model'
+import { Figure, FigureRow, Notes, Sheet } from './kit/index'
 import { t } from '../game/i18n'
 import { baseState, roomMood, type TalkSetting } from '../game/teamtalk'
 
@@ -65,17 +66,14 @@ export function MoodTable({ game, lineup, room, fold }: { game: GameState; lineu
     </div>
   )
   if (fold) return (
-    <div className="p9 mood9">
-      <div className="stats9">
-        <div><span className="lab9">{t('mood.upFor9')}</span><b className={`big9${counts.good ? ' good' : ''}`}>{counts.good}</b></div>
-        <div><span className="lab9">{t('mood.steady9')}</span><b className="big9">{counts.ok}</b></div>
-        <div><span className="lab9">{t('mood.lift9')}</span><b className={`big9${counts.low ? ' bad' : ''}`}>{counts.low}</b></div>
-      </div>
-      <details className="d9">
-        <summary className="more9">{t('mood.each9')}</summary>
-        {table}
-      </details>
-    </div>
+    <Sheet className="mood9">
+      <FigureRow>
+        <Figure value={counts.good} label={t('mood.upFor9')} still size="lg" />
+        <Figure value={counts.ok} label={t('mood.steady9')} still size="lg" />
+        <Figure value={counts.low} label={t('mood.lift9')} tone={counts.low ? 'danger' : undefined} still size="lg" />
+      </FigureRow>
+      <Notes title={t('mood.each9')}>{table}</Notes>
+    </Sheet>
   )
   return (
     <div className="mood-wrap">
