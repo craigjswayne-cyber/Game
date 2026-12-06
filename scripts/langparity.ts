@@ -85,6 +85,29 @@ for (const lang of ['fr', 'es', 'it', 'ja', 'af']) {
   if (errs.length) for (const e of errs.slice(0, 8)) console.log(`        ${e}`)
 }
 
+// a section written twice in one file loads as the last copy only, and every
+// label in the first copy shows as its raw key (6 Dec 2026, the world section)
+for (const lang of ['en', 'fr', 'es', 'it', 'ja', 'af']) {
+  const raw = readFileSync(`src/locales/${lang}.json`, 'utf8')
+  // the keys of the outer object, read by depth so indentation does not matter
+  const top: string[] = []
+  let depth = 0, i = 0
+  while (i < raw.length) {
+    const c = raw[i]
+    if (c === '"') {
+      let j = i + 1
+      while (raw[j] !== '"') j += raw[j] === '\\' ? 2 : 1
+      if (depth === 1 && /^\s*:/.test(raw.slice(j + 1, j + 4))) top.push(raw.slice(i + 1, j))
+      i = j + 1; continue
+    }
+    if (c === '{' || c === '[') depth++
+    else if (c === '}' || c === ']') depth--
+    i++
+  }
+  const twice = [...new Set(top.filter((k, i) => top.indexOf(k) !== i))]
+  ok(twice.length === 0, `${lang}: every section written once${twice.length ? ` - twice: ${twice.join(', ')}` : ''}`)
+}
+
 console.log(fails === 0
   ? '\nLANG PARITY PASSED: six languages, one game'
   : `\nLANG PARITY FAILED: ${fails}`)
