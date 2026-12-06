@@ -61,7 +61,7 @@ html[data-motion='on'] .gv-sheet { animation: gv-in 260ms cubic-bezier(0.2, 0.7,
 .gv-ring { fill: var(--gold); fill-opacity: 0.1; stroke: var(--gold); stroke-width: 2; stroke-linejoin: round; }
 /* from above: the caption at the top (the style button keeps the bottom corner), the picked
    building's name over its ring */
-.gv.gv-over { height: clamp(290px, 92vw, 520px); }
+.gv.gv-over { height: clamp(280px, 85vw, 500px); }
 .gv-over .gv-cap-top { top: 10px; bottom: auto; right: 10px; }
 .gv-over .gv-style { top: auto; bottom: 10px; }
 .gv-label {

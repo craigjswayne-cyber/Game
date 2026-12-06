@@ -22,6 +22,7 @@ import * as PR from './props'
 import { bx, snowCap, snowDrift, snowHeap, type Parts } from './props'
 import type { FacilityId } from '../game/model'
 import { campus, shopFor, shopSize, lounge, loungeSize, buildingSite, towerCrane, CAMPUS_W, CAMPUS_D, noFacilities, styledRailGate, styledTurnstiles, type FacLevels, type Plot, type SiteId } from './facilities'
+import { estatePlan, type PlanOut } from './estateplan'
 import { kitOf, standKit, STAND_STANDARD, type EstateStyle, type StandKit, type StyleKit } from './style'
 
 export const FIELD_L = 100     // try line to try line
@@ -64,6 +65,11 @@ export interface GroundSpec {
    *  estate's buildings, the gate and the stands in brick, timber or concrete. Looks only.
    *  Absent or 'standard': the ground as built. A neutral venue is always standard. */
   style?: EstateStyle
+  /** THE ESTATE PLAN (Infrastructure, owner 6 Dec 2026): the ground in the middle with
+   *  every facility on a ring round it (estateplan.ts), for the overhead view only. The
+   *  streets, the lanes and the car rows round the ground are left out, and the shop, the
+   *  function room, the clubhouse and the training campus stand on the ring instead. */
+  plan?: boolean
 }
 
 /** THE PITCH ON THE DAY (owner, 5 Dec: "pitches to be in different
@@ -518,6 +524,9 @@ export interface Ground {
   reveals: { id: SiteId; obj: THREE.Object3D }[]
   /** the level the ground was built at */
   level: Level
+  /** THE ESTATE PLAN (spec.plan): how far the whole plan reaches and how far the ground in
+   *  the middle of it does, in ground metres */
+  plan?: PlanOut
 }
 
 
@@ -985,6 +994,8 @@ export function buildGround(spec: GroundSpec): Ground {
   const F: FacLevels = club ? { ...noFacilities(), ...spec.facilities }
     : { ...noFacilities(), shop: [0, 0, 2, 3, 4, 5, 5][L], hospitality: [0, 0, 0, 2, 3, 4, 5][L] }
   const site = spec.building ?? null
+  // THE ESTATE PLAN: the ground alone in the middle, its facilities on the ring (estateplan.ts)
+  const PLAN = !!spec.plan && club
   const plots: Plot[] = []
   const spots: number[] = []                    // everyone stood on the ground, one instanced mesh at the end
   let push = 0                                  // how far the far side's buildings reach back
@@ -1022,20 +1033,21 @@ export function buildGround(spec: GroundSpec): Ground {
   /** the main stand's boxes: their plot, and the builders behind the stand while they go in */
   const facStand = (stand: THREE.Object3D, len: number, rows: number) => {
     const z = stand.position.z + rows * 0.9
+    if (PLAN) return
     plots.push({ id: 'hospitality', x: 0, z, w: len * 0.6, d: 6 })
     if (site === 'hospitality') { const h = new THREE.Group(); h.userData.fac = 'hospitality'; h.add(buildingSite(P, len * 0.5, 6, S, true)); add(h, 0, z + 6) }
   }
   /** the club shop at its level (nothing at nought); its plot reserved */
   const shopAt = (x: number, z: number, ry = 0) => {
     const [w, d] = shopSize(F.shop)
-    if (!w && site !== 'shop') return false
+    if (PLAN || (!w && site !== 'shop')) return false
     facAt('shop', shopFor(P, F.shop, S, T, spec.style), x, z, ry, Math.max(w, 8), Math.max(d, 6))
     return w > 0
   }
   /** the function room beside the clubhouse (hospitality at a club ground) */
   const loungeAt = (x: number, z: number) => {
     const w = loungeSize(F.hospitality)
-    if (!w && site !== 'hospitality') return
+    if (PLAN || (!w && site !== 'hospitality')) return
     facAt('hospitality', lounge(P, F.hospitality, S, T, spec.style), x - w / 2, z, 0, Math.max(w, 8), 9)
   }
   const masts = (h: number, at: [number, number][]) => {
@@ -1097,7 +1109,7 @@ export function buildGround(spec: GroundSpec): Ground {
   const clubPath = (pts: [number, number][]) => {
     const [gx] = pts[pts.length - 1]
     add(STY ? styledRailGate(P, STY, S) : railGate(S), gx, fz)
-    for (let i = 0; i < pts.length - 1; i++) root.add(strip(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], 2.2, '#b9ab90'))
+    for (let i = 0; i < pts.length - 1 && !PLAN; i++) root.add(strip(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], 2.2, '#b9ab90'))
     railGaps.push([gx - 2.0, gx + 2.0])
     for (let i = 0; i < pts.length - 1; i++) {
       const [ax, az] = pts[i], [bx, bz] = pts[i + 1]
@@ -1123,9 +1135,10 @@ export function buildGround(spec: GroundSpec): Ground {
    *  Returns where its door, the lawn in front of the door and its steps are, in ground metres */
   const clubhouseAt = (x: number, z: number, ry: number, s = 1) => {
     const c = DR.clubhouse(P, S, T, CLUBLIT, sign, cr, spec.style)
-    add(c.group, x, z, ry, s)
+    // on the plan the clubhouse stands on the ring with the function room (estateplan.ts)
+    if (!PLAN) add(c.group, x, z, ry, s)
     const w = (lx: number, lz: number): [number, number] => [x + (lx * Math.cos(ry) + lz * Math.sin(ry)) * s, z + (-lx * Math.sin(ry) + lz * Math.cos(ry)) * s]
-    for (let i = 0; i < c.people.length; i += 3) { const [px, pz] = w(c.people[i], c.people[i + 2]); spots.push(px, c.people[i + 1] * s, pz) }
+    for (let i = 0; i < c.people.length && !PLAN; i += 3) { const [px, pz] = w(c.people[i], c.people[i + 2]); spots.push(px, c.people[i + 1] * s, pz) }
     early.push([x, z, 34 * s, 30 * s])
     return { door: w(...c.door), out: w(c.door[0], -8.6), steps: w(...c.steps) }
   }
@@ -1181,6 +1194,7 @@ export function buildGround(spec: GroundSpec): Ground {
    *  lane behind them, the hedge with a five-bar gate where the lane comes in, and people in
    *  knots at the rail with their dogs */
   const nearSide = (rowZ: number, rail = true) => {
+    if (PLAN) return
     const row = DR.carRow(P, -54, 58, rowZ, 2.75, cr, x => cr() > 0.42 + fill * 0.6 || Math.abs(x - 22) < 2)
     root.add(row.group)
     for (const [bx0, bz] of row.boots) for (let j = 0; j < 1 + Math.floor(cr() * 3); j++) spots.push(bx0 + (cr() - 0.5) * 1.6, 0, bz - 4.6 + cr() * 0.8)
@@ -1305,8 +1319,8 @@ export function buildGround(spec: GroundSpec): Ground {
       // HOSPITALITY: the box band glazed out from the middle, more of it with every level
       glazed: i => Math.abs(i / 30 - 0.5) <= (F.hospitality ? 0.1 + 0.08 * F.hospitality : -1),
     })
-    plots.push({ id: 'hospitality', x: 0, z: fz + 20, w: 60, d: 10 })
-    if (site === 'hospitality') { const h = new THREE.Group(); h.userData.fac = 'hospitality'; h.add(buildingSite(P, 40, 6, S, true)); add(h, 0, fz + 40) }
+    if (!PLAN) plots.push({ id: 'hospitality', x: 0, z: fz + 20, w: 60, d: 10 })
+    if (site === 'hospitality' && !PLAN) { const h = new THREE.Group(); h.userData.fac = 'hospitality'; h.add(buildingSite(P, 40, 6, S, true)); add(h, 0, fz + 40) }
     root.add(far.group)
     ribbon(far.ribbon, false)
     { const sp = seats(12, { boxes: 3.6, upper: 11, upperMax: 11, back: 5.5 }); letterStand(-58, fz + 4, 58, fz + 4, 0, 1, seatRows(profileOf(sp), sp, 'lower'), 1.05) }
@@ -1390,8 +1404,8 @@ export function buildGround(spec: GroundSpec): Ground {
       // HOSPITALITY: the ring of boxes glazed round from the middle of the far side
       glazed: i => F.hospitality > 0 && Math.acos(Math.max(-1, Math.min(1, ring[i].nz))) <= Math.PI * (0.1 + 0.18 * F.hospitality),
     })
-    plots.push({ id: 'hospitality', x: 0, z: fz + 30, w: 70, d: 12 })
-    if (site === 'hospitality') { const h = new THREE.Group(); h.userData.fac = 'hospitality'; h.add(buildingSite(P, 40, 6, S, true)); add(h, 0, fz + 60) }
+    if (!PLAN) plots.push({ id: 'hospitality', x: 0, z: fz + 30, w: 70, d: 12 })
+    if (site === 'hospitality' && !PLAN) { const h = new THREE.Group(); h.userData.fac = 'hospitality'; h.add(buildingSite(P, 40, 6, S, true)); add(h, 0, fz + 60) }
     root.add(bowl.group)
     ribbon(bowl.ribbon, true)
     {
@@ -1518,7 +1532,7 @@ export function buildGround(spec: GroundSpec): Ground {
   // THE ROAD past the far side: a lane for a club, a street with a dashed middle
   // for a small ground, a dual carriageway with its lanes marked round a stadium
   const roadZ = L <= 3 ? fz + 38 + push : fz + 34 + push
-  if (L <= 5) {
+  if (L <= 5 && !PLAN) {
     const rw = L >= 4 ? 12 : 7
     add(PR.road(P, 360, rw, L === 1 ? 1 : L <= 3 ? 2 : 4, L === 1 ? 0 : L <= 3 ? 2 : 3), 0, roadZ)
     reserve(0, roadZ, 360, rw + 8)
@@ -1529,7 +1543,9 @@ export function buildGround(spec: GroundSpec): Ground {
     for (const sz of [-1, 1]) for (let x = -160; x < 160; x += 24) root.add(snowDrift(P, x, roadZ + sz * (rw / 2 + 0.5), x + 16 + rnd() * 6, roadZ + sz * (rw / 2 + 0.5), 1.1, 0.4))
   }
 
-  if (L === 1) {
+  if (PLAN) {
+    // on the plan the ways in are the ring's (estateplan.ts)
+  } else if (L === 1) {
     // the village club: a gate off the lane, a gravel drive down to the cars,
     // a path along behind the rail, the clubhouse lawn, the groundsman's shed
     add(PR.fieldGate(P, 5), 40, fz + 32, 0)
@@ -1629,7 +1645,7 @@ export function buildGround(spec: GroundSpec): Ground {
   // THE TRAINING CAMPUS beyond the far end (facilities.ts), a club's own ground only:
   // the performance building, the academy, the kicking area and the training pitches
   const campusX = [0, -70, -74, -78, -86, -98, -162][L], campusZ = -14
-  if (club) {
+  if (club && !PLAN) {
     const cx = campusX - CAMPUS_D / 2
     const c = campus(P, F, S, T, site === 'briefing' ? 'gym' : site, spec.style)
     c.group.position.set(cx, 0, campusZ); c.group.rotation.y = -Math.PI / 2; root.add(c.group)
@@ -1669,7 +1685,9 @@ export function buildGround(spec: GroundSpec): Ground {
 
   // THE PLACE AROUND IT: fields, a lane and houses for a club; terraced streets
   // round a club stadium; blocks round a big one; the city round the national stadium
-  if (L <= 3) {
+  if (PLAN) {
+    // on the plan the green, the paths and the trees round the ground are the ring's
+  } else if (L <= 3) {
     reserve(0, roadZ, 360, 16)
     for (let i = 0; i < 46; i++) {
       const a = rnd() * Math.PI * 2
@@ -1842,6 +1860,32 @@ export function buildGround(spec: GroundSpec): Ground {
     for (let i = 0; i < TREES.length; i += 3) for (const m of DR.leafLitter(P, TREES[i], TREES[i + 1], 3.6 * TREES[i + 2], dr, 22)) root.add(m)
   }
 
+  // THE ESTATE PLAN (Infrastructure, owner 6 Dec 2026): every facility on a ring round the
+  // ground, in the same places at every club. The ring is fitted round what has been built
+  // so far (the ground and its stands), so it is laid last; drawn from a stream of its own
+  let planOut: PlanOut | undefined
+  if (PLAN) {
+    root.remove(land)
+    root.updateMatrixWorld(true)
+    const box = new THREE.Box3().setFromObject(root)
+    root.add(land)
+    // the plan's lawn lies over it; the land drops well below, so the two never flicker
+    land.position.y = -0.6
+    const pr = rngOf(spec.seed ^ 0x9a1a7e)
+    const out = estatePlan(P, F, S, T, site, spec.style, { x0: box.min.x, x1: box.max.x, z0: box.min.z, z1: box.max.z }, {
+      tree: (x, z, k) => tree(pr, x, z, k),
+      flat: (w, d, colour, x, z, y) => flat(w, d, colour, x, z, y),
+      clubhouse: () => DR.clubhouse(P, S, T, CLUBLIT, sign, cr, spec.style).group,
+      rnd: pr,
+    })
+    root.add(out.group)
+    plots.push(...out.plots)
+    planOut = out.extent
+    // the land reaches past the plan's edge on every side, however big the plan
+    const reach = Math.max(-out.extent.x0, out.extent.x1, -out.extent.z0, out.extent.z1)
+    land.scale.setScalar(Math.max(1, reach * 2.6 / 560))
+  }
+
   // everyone stood on the ground is the size of a person (a crowd sat in a stand is drawn
   // shorter, the way it reads from the camera)
   const standH = 1.45
@@ -1957,7 +2001,7 @@ export function buildGround(spec: GroundSpec): Ground {
     for (const b of scoreboards) b.tick(now)
   }
   const ground: Ground = {
-    root, flags, lamps, windows, tunnel, benches, plots, reveals, level: L,
+    root, flags, lamps, windows, tunnel, benches, plots, reveals, level: L, plan: planOut,
     setSnow: (on: boolean) => { snow.visible = on },
     setLook: (look: string) => { leaves.visible = look === 'autumn'; frost.visible = look === 'frost'; wetLook = look === 'wet'; umbrellas.visible = wetLook || rainNow > 0.3 },
     setRain: (r: number) => { rainNow = r; umbrellas.visible = wetLook || rainNow > 0.3 },
