@@ -360,7 +360,7 @@ export function clubhouse(P: Parts, seat: string, trim: string, lit: THREE.Mater
   const blooms = ['#d9437a', '#f2c94c', '#e86a3a', '#f4f1ea', '#b04ad0']
   for (let x = -11.8; x <= 5; x += 3.4) {
     g.add(bx(0.04, 0.6, 0.04, dark, x, 3.3, -4.3), bx(0.75, 0.5, 0.75, P.mat('#4b6b2f'), x, 2.85, -4.3))
-    for (let k = 0; k < 3; k++) g.add(bx(0.32, 0.28, 0.32, P.mat(blooms[(Math.floor(x * 7) + k) % blooms.length]), x - 0.25 + k * 0.25, 3.2, -4.3 + (k - 1) * 0.2, false))
+    for (let k = 0; k < 3; k++) g.add(bx(0.32, 0.28, 0.32, P.mat(blooms[(((Math.floor(x * 7) + k) % blooms.length) + blooms.length) % blooms.length]), x - 0.25 + k * 0.25, 3.2, -4.3 + (k - 1) * 0.2, false))
   }
   for (const x of [-3.4, 0.2]) g.add(bx(0.8, 0.6, 0.8, P.mat('#7d5a42'), x, 0, -9.4), bx(0.9, 0.35, 0.9, P.mat('#d9437a'), x, 0.6, -9.4, false))
   // picnic tables on the deck and people stood about on it, at the rail

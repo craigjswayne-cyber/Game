@@ -403,8 +403,14 @@ function feedTo(el: HTMLElement, rows: { k: number; html: string }[]) {
     c.style.transition = 'transform 220ms cubic-bezier(.25, .1, .25, 1)'; c.style.transform = ''
   }
 }
+/** the card's word in bold before the line, unless the line already opens with it
+ *  ("Yellow card for Dan Kelly" read "Yellow card Yellow card for Dan Kelly") */
+const cardWord = (e: MatchEvent) => {
+  const w = e.type === 'YC' ? 'Yellow card' : 'Red card'
+  return (e.text ?? '').toLowerCase().startsWith(w.toLowerCase()) ? '' : `<b class="card-word">${w}</b> `
+}
 const lineRow = (e: MatchEvent, k: number, cls: string) =>
-  ({ k, html: `<div data-k="${k}" class="${cls}${['TRY', 'PEN', 'CON', 'DG', 'YC', 'RC'].includes(e.type) ? ' key' : ''}${e.type === 'YC' ? ' yc' : e.type === 'RC' ? ' rc' : ''}${teamTint(e)}" style="${teamVar(e)}"><span class="min">${e.min}'</span><span>${e.type === 'YC' || e.type === 'RC' ? `<i class="card-chip" aria-hidden="true"></i><b class="card-word">${e.type === 'YC' ? 'Yellow card' : 'Red card'}</b> ` : ''}${e.text}</span></div>` })
+  ({ k, html: `<div data-k="${k}" class="${cls}${['TRY', 'PEN', 'CON', 'DG', 'YC', 'RC'].includes(e.type) ? ' key' : ''}${e.type === 'YC' ? ' yc' : e.type === 'RC' ? ' rc' : ''}${teamTint(e)}" style="${teamVar(e)}"><span class="min">${e.min}'</span><span>${e.type === 'YC' || e.type === 'RC' ? `<i class="card-chip" aria-hidden="true"></i>${cardWord(e)}` : ''}${e.text}</span></div>` })
 let walk: Walkout | undefined = undefined   // set once the clips are ready below; the walk-out, full time and the bench (walkout.ts)
 const feed = $('.feed')
 function showLines(upTo: number) {

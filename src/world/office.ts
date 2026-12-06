@@ -1228,7 +1228,7 @@ export function createOfficeView(spec: OfficeSpec, opts: { shot?: OfficeShot; li
   const renderer = new THREE.WebGLRenderer({ antialias: !lite, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1 : 2))
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.type = THREE.PCFShadowMap   // PCFSoftShadowMap is gone from three r18x: it warned and fell back to this anyway
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.12
