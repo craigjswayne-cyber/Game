@@ -94,6 +94,11 @@ const DESK = { x: 0.2, z: -0.92, w: 1.76, d: 0.84, top: 0.76 }
 const SIDEBOARD = { x0: -1.86, x1: -0.66, d: 0.44, h: 0.84 }
 /** where the paper pitch lies on the desk (its centre) */
 const PITCH = { x: DESK.x + 0.17, z: DESK.z + 0.02, w: 0.66 }
+// THE COAT HOOK: a peg board on the back wall in the right-hand corner, so the jacket hangs
+// face on to the door and the office shot carries it (it used to sit on the side wall, out of
+// shot at 412 wide); the record ticket sits over the first shirt
+const HOOK = { x: 2.2, y: 1.95 }
+const TICKET_X = 1.24
 /** how far beyond the glass the window's picture hangs */
 const OUT_D = 6
 
@@ -132,8 +137,10 @@ const STYLES: Record<OfficeStyle, StyleSet> = {
 interface ShotRig { pos: [number, number, number]; at: [number, number, number]; hfov: number; ref: number; anchor: 'top' | 'centre'; crop: [number, number, number] }
 const SHOTS: Record<OfficeShot, ShotRig> = {
   // from the doorway, a step in: the desk and what is on it in the middle, the window above with the
-  // sky, the board on the left, the shirts on the right; the empty chair pushed in under the desk
-  office: { pos: [0.28, 1.86, 1.0], at: [0.12, 1.02, -1.6], hfov: 64, ref: 412 / 560, anchor: 'top', crop: [0.5, 0.16, 0.86] },
+  // sky, the board on the left, the shirts and the coat hook with the jacket on the right; the empty
+  // chair pushed in under the desk. A little further back and wider than first composed, so the
+  // whole back wall reads at 412 wide (the second shirt and the hook used to fall outside it)
+  office: { pos: [0.44, 1.8, 1.4], at: [0.36, 0.94, -1.6], hfov: 69, ref: 412 / 560, anchor: 'top', crop: [0.5, 0.16, 0.86] },
   // from the chair: the window high with the sky, the far stand and the pitch; the paper board,
   // the back page and the mug on the desk below, right of the title menu
   title: { pos: [-0.2, 1.32, 0.28], at: [0.16, 0.98, -1.9], hfov: 56, ref: 412 / 790, anchor: 'top', crop: [0.5, 0.0, 1.0] },
@@ -610,8 +617,9 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
     }
   }
 
-  // ---- THE CHAIR: empty, pushed in under the desk. A low-backed captain's chair, so from the door
-  // it sits below the desk's edge and the desk reads; from the chair (the title) it is not drawn ----
+  // ---- THE CHAIR: empty, pushed in under the desk. A low-backed captain's chair (a task chair in
+  // the modern room), so from the door the desk reads over it; from the chair (the title) it is
+  // not drawn ----
   const chair = new THREE.Group(); scene.add(chair)
   {
     const g = chair; g.position.set(PITCH.x - 0.06, 0, DESK.z + DESK.d / 2 + 0.14); g.rotation.y = 0.16
@@ -623,19 +631,42 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
       const cst = mesh(new THREE.SphereGeometry(0.03, 6, 4), '#1a1a1a', arm); cst.position.set(0, 0.03, 0.29)
     }
     const col = mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.34, 8), Fr, g); col.position.y = 0.25
-    // the seat: a cushion with a rolled front edge
-    box(0.48, 0.08, 0.46, Lth, 0, 0.42, 0, g)
-    box(0.5, 0.03, 0.48, shade(Lth, -0.3), 0, 0.4, 0, g)
-    // the low curved back of a captain's chair: a band round the seat's back half, arms at its ends
-    const n = 7
-    for (let i = 0; i < n; i++) {
-      const a = (i / (n - 1) - 0.5) * Math.PI * 0.95, rr = 0.25
-      const seg = box(0.13, 0.26, 0.06, Lth, Math.sin(a) * rr, 0.5, Math.cos(a) * rr * 0.92, g); seg.rotation.y = a
-    }
-    // the rail on top in the frame's wood
-    for (let i = 0; i < n; i++) {
-      const a = (i / (n - 1) - 0.5) * Math.PI * 0.95, rr = 0.255
-      const seg = box(0.135, 0.035, 0.08, Fr, Math.sin(a) * rr, 0.76, Math.cos(a) * rr * 0.92, g); seg.rotation.y = a
+    if (spec.style === 'modern') {
+      // THE MODERN ROOM'S CHAIR: a task chair, not a captain's. A moulded seat on its gas lift, a
+      // mesh back on a curved frame (mid height, so from the door the desk still reads over it),
+      // a lumbar band, and loop arms with soft pads
+      const mesh2 = '#3a3e42', pad = '#26292c'
+      box(0.5, 0.07, 0.48, Lth, 0, 0.42, 0, g)
+      box(0.46, 0.02, 0.44, shade(Lth, 0.12), 0, 0.49, -0.01, g)
+      box(0.2, 0.04, 0.2, Fr, 0, 0.38, 0, g)                       // the mechanism under the seat
+      const back = new THREE.Group(); back.position.set(0, 0.5, 0.25); back.rotation.x = 0.12; g.add(back)
+      // the frame: two uprights curving in at the top, a top bar, and the mesh between them
+      for (const sx of [-1, 1]) { const u = box(0.03, 0.42, 0.035, Fr, sx * 0.215, 0.02, 0, back); u.rotation.z = sx * -0.05 }
+      box(0.44, 0.035, 0.04, Fr, 0, 0.43, 0, back)
+      box(0.4, 0.4, 0.012, mesh2, 0, 0.04, 0.004, back)
+      box(0.4, 0.07, 0.03, pad, 0, 0.12, -0.012, back)               // the lumbar band
+      // the spine from the mechanism up to the back
+      const sp = box(0.05, 0.16, 0.03, Fr, 0, 0.36, 0.22, g); sp.rotation.x = 0.35
+      // loop arms: a post up from the seat, the pad along the top
+      for (const sx of [-1, 1]) {
+        box(0.03, 0.2, 0.04, Fr, sx * 0.255, 0.46, 0.06, g)
+        box(0.06, 0.025, 0.24, pad, sx * 0.255, 0.66, 0.02, g)
+      }
+    } else {
+      // the seat: a cushion with a rolled front edge
+      box(0.48, 0.08, 0.46, Lth, 0, 0.42, 0, g)
+      box(0.5, 0.03, 0.48, shade(Lth, -0.3), 0, 0.4, 0, g)
+      // the low curved back of a captain's chair: a band round the seat's back half, arms at its ends
+      const n = 7
+      for (let i = 0; i < n; i++) {
+        const a = (i / (n - 1) - 0.5) * Math.PI * 0.95, rr = 0.25
+        const seg = box(0.13, 0.26, 0.06, Lth, Math.sin(a) * rr, 0.5, Math.cos(a) * rr * 0.92, g); seg.rotation.y = a
+      }
+      // the rail on top in the frame's wood
+      for (let i = 0; i < n; i++) {
+        const a = (i / (n - 1) - 0.5) * Math.PI * 0.95, rr = 0.255
+        const seg = box(0.135, 0.035, 0.08, Fr, Math.sin(a) * rr, 0.76, Math.cos(a) * rr * 0.92, g); seg.rotation.y = a
+      }
     }
   }
 
@@ -708,14 +739,14 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
     board: [(SIDEBOARD.x0 + SIDEBOARD.x1) / 2, 2.05, ZB],
     window: [0.2, 2.05, ZB],
     shelf: [-1.3, SIDEBOARD.h + 0.02, ZB + 0.24],
-    wall: [1.34, 2.08, ZB],
-    ticket: [1.34, 2.28, ZB],
+    wall: [TICKET_X, 2.08, ZB],
+    ticket: [TICKET_X, 2.28, ZB],
     sheet: [SHEET.x, top, SHEET.z],
     pitch: [PITCH.x, top, PITCH.z],
     back: [BACK.x, top, BACK.z],
     mug: [MUG.x, top + MUG.h, MUG.z],
     clock: [-1.26, 2.32, ZB],
-    hook: [X1 - 0.02, 1.7, ZB + 0.55],
+    hook: [HOOK.x, HOOK.y, ZB + 0.06],
   }
 
   // ---- THE DESK TOP: the paper pitch with the XV on it, the team sheet, the back page, the mug, a pen ----
@@ -828,7 +859,8 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
     box(w, h, 0.03, F, x, y, ZB + 0.015)
     box(w - 0.05, h - 0.05, 0.01, mount, x, y + 0.025, ZB + 0.032)
   }
-  const shirtSlots = [{ x: 1.34, y: 1.5 }, { x: 1.84, y: 1.5 }]
+  // the shirts and the cuttings sit a step in from the corner, which is the coat hook's
+  const shirtSlots = [{ x: 1.24, y: 1.5 }, { x: 1.7, y: 1.5 }]
   shirts.forEach((sh, i) => {
     const s = shirtSlots[i]
     frameAt(s.x, s.y, 0.4, 0.58, '#ece7dc')
@@ -839,7 +871,7 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
     const collar = box(0.1, 0.022, 0.004, c2, s.x, s.y + 0.44, ZB + 0.054); collar.castShadow = false
   })
   // CUTTINGS and the ticket: small frames under the shirts
-  const cutSlots = [{ x: 1.17, y: 1.0 }, { x: 1.51, y: 1.0 }, { x: 1.85, y: 1.0 }]
+  const cutSlots = [{ x: 1.13, y: 1.0 }, { x: 1.46, y: 1.0 }, { x: 1.79, y: 1.0 }]
   const cuts = spec.fresh ? [] : (spec.cuttings ?? []).slice(0, 3)
   cuts.forEach((_, i) => {
     const s = cutSlots[i], w = 0.26, h = 0.33
@@ -847,28 +879,33 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
     sheet(R[`cut${i}`], w - 0.03, h - 0.03, [s.x, s.y + 0.025 + h / 2, ZB + 0.039], [0, 0, 0])
   })
   if (!spec.fresh && spec.recordGate) {
-    const x = 1.34, y = 2.2, w = 0.28, h = w * (R.ticket.h / R.ticket.w)
+    const x = TICKET_X, y = 2.2, w = 0.28, h = w * (R.ticket.h / R.ticket.w)
     frameAt(x, y, w + 0.08, h + 0.08, '#20262a')
     sheet(R.ticket, w, h, [x, y + 0.04 + h / 2, ZB + 0.039], [0, 0, 0.04])
   }
 
-  // THE COAT HOOK by the door, and the club jacket on it as a thing hung up
+  // THE COAT HOOK in the corner, and the club jacket on it as a thing hung up (never worn)
   {
-    const hx = X1 - 0.01, hz = ZB + 0.55
-    box(0.03, 0.06, 0.3, spec.style === 'modern' ? '#1d2022' : S.dado, hx - 0.015, 1.68, hz)
-    for (const dz of [-0.08, 0.08]) { const k = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.08, 6), BRASS); k.rotation.z = Math.PI / 2; k.position.set(hx - 0.06, 1.72, hz + dz) }
+    const hx = HOOK.x, hy = HOOK.y
+    // the peg board: a short rail in the room's trim with two brass pegs
+    box(0.34, 0.07, 0.025, spec.style === 'modern' ? '#1d2022' : S.dado, hx - 0.06, hy - 0.035, ZB + 0.0125)
+    for (const dx of [-0.13, 0]) {
+      const k = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.07, 6), BRASS); k.rotation.x = Math.PI / 2; k.position.set(hx + dx, hy, ZB + 0.06)
+      const tip = mesh(new THREE.SphereGeometry(0.013, 6, 4), BRASS); tip.position.set(hx + dx, hy + 0.004, ZB + 0.095)
+    }
     if (spec.jacket && !spec.fresh) {
-      // the club jacket on its hanger: shoulders, the body, the placket and collar in the second colour
+      // the club jacket on its hanger, face on: shoulders, the body, the placket and collar in the second colour
       const [c1, c2] = spec.club.colors
       const js = new THREE.Shape([[-0.05, 0.03], [0.05, 0.03], [0.21, -0.04], [0.245, -0.13], [0.235, -0.7], [-0.235, -0.7], [-0.245, -0.13], [-0.21, -0.04]].map(([x, y]) => new THREE.Vector2(x, y)))
-      const jg = new THREE.Group(); jg.position.set(hx - 0.07, 1.74, hz); jg.rotation.y = -Math.PI / 2; root.add(jg)
+      const jg = new THREE.Group(); jg.position.set(hx, hy - 0.05, ZB + 0.075); jg.scale.setScalar(0.9); root.add(jg)
       const body = mesh(new THREE.ExtrudeGeometry(js, { depth: 0.07, bevelEnabled: false }), c1, jg); body.position.z = -0.035
       const dark = shade(c1, -0.25)
       for (const sx of [-1, 1]) { const sl = box(0.012, 0.52, 0.004, dark, sx * 0.165, -0.68, 0.037, jg); sl.castShadow = false }
       const plk = box(0.022, 0.62, 0.004, c2, 0, -0.68, 0.038, jg); plk.castShadow = false
       const vee = new THREE.Shape([[-0.06, 0.02], [0.06, 0.02], [0.012, -0.12], [-0.012, -0.12]].map(([x, y]) => new THREE.Vector2(x, y)))
       const col = mesh(new THREE.ExtrudeGeometry(vee, { depth: 0.006, bevelEnabled: false }), c2, jg); col.position.z = 0.036; col.castShadow = false
-      const hanger = mesh(new THREE.TorusGeometry(0.03, 0.005, 4, 10, Math.PI), BRASS, jg); hanger.position.set(0, 0.03, 0)
+      // the hanger's hook over the right-hand peg (the other is free)
+      const hanger = mesh(new THREE.TorusGeometry(0.03, 0.005, 4, 10, Math.PI), BRASS, jg); hanger.position.set(0, 0.05, 0)
     }
   }
 
@@ -904,7 +941,7 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
     trophySlots.slice(trophies.length, 3).forEach(s => shelfSlot(s.x, s.z))
     shirtSlots.slice(shirts.length).forEach(s => wallSlot(s.x, s.y, 0.4, 0.58))
     cutSlots.slice(cuts.length).forEach(s => wallSlot(s.x, s.y, 0.31, 0.38))
-    if (!spec.recordGate) wallSlot(1.34, 2.2, 0.36, 0.21)
+    if (!spec.recordGate) wallSlot(TICKET_X, 2.2, 0.36, 0.21)
     const glowTex = (() => {
       const c = document.createElement('canvas'); c.width = c.height = 128
       const g = c.getContext('2d')!, gr = g.createRadialGradient(64, 64, 4, 64, 64, 64)
@@ -961,21 +998,50 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
       face.translate(cx, cy, ZB + 0.052); paperGeos.push(face)
     }
 
-    // THE KIT BAG on the floor against the wall, under the cuttings: a holdall in the club's colours
+    // THE KIT BAG on the floor in the corner, under the jacket: a rugby holdall in the club's
+    // colours. A long bag with a flat base and a rounded top, end panels in the second colour
+    // with a darker piping round them, the zip along the top with its pull, two carry handles
+    // that run down the sides as webbing straps, a side pocket and the club's name tag
     if (!spec.fresh) {
-      const [c1, c2] = spec.club.colors
-      const kb = new THREE.Group(); kb.position.set(1.62, 0, ZB + 0.3); kb.rotation.y = -0.18; root.add(kb)
-      const L = 0.62, D = 0.3
-      const body = mesh(new THREE.CylinderGeometry(D / 2, D / 2, L, 14), c1, kb); body.rotation.z = Math.PI / 2; body.position.y = D / 2; body.scale.set(1, 1, 0.92)
-      const end = shade(c1, -0.22)
-      for (const sx of [-1, 1]) { const e = mesh(new THREE.CylinderGeometry(D / 2 + 0.004, D / 2 + 0.004, 0.03, 14), end, kb); e.rotation.z = Math.PI / 2; e.position.set(sx * (L / 2 - 0.012), D / 2, 0); e.scale.set(1, 1, 0.92) }
-      // a stripe in the second colour along its length, the zip, and the handles over the top
-      const stripe = mesh(new THREE.CylinderGeometry(D / 2 + 0.003, D / 2 + 0.003, L - 0.08, 14, 1, true, Math.PI * 0.32, Math.PI * 0.36), c2.toLowerCase() === '#141414' ? '#3a3a3a' : c2, kb)
-      stripe.rotation.z = Math.PI / 2; stripe.position.y = D / 2; stripe.scale.set(1, 1, 0.92)
-      box(L - 0.1, 0.012, 0.02, '#1a1a1a', 0, D - 0.004, 0, kb)
-      for (const sx of [-1, 1]) { const hd = mesh(new THREE.TorusGeometry(0.07, 0.009, 5, 12, Math.PI), '#1a1a1a', kb); hd.position.set(sx * 0.06, D - 0.01, 0) }
-      // the club's name tag on the end
-      box(0.06, 0.08, 0.006, '#f1ede4', L / 2 - 0.05, D * 0.62, D / 2 * 0.92 + 0.004, kb)
+      const [c1, c2raw] = spec.club.colors
+      const c2 = c2raw.toLowerCase() === c1.toLowerCase() ? shade(c1, 0.45) : c2raw
+      const kb = new THREE.Group(); kb.position.set(HOOK.x - 0.1, 0, ZB + 0.24); kb.rotation.y = 0.08; root.add(kb)
+      const L = 0.66, D = 0.3, Hh = 0.29, rt = 0.11, rb = 0.03
+      // the profile across the bag (depth by height), flat-bottomed, rounded over the top
+      const prof = (d: number, h: number, r1: number, r0: number) => {
+        const sh = new THREE.Shape(), x0 = -d / 2, x1 = d / 2
+        sh.moveTo(x0 + r0, 0); sh.lineTo(x1 - r0, 0); sh.quadraticCurveTo(x1, 0, x1, r0)
+        sh.lineTo(x1, h - r1); sh.quadraticCurveTo(x1, h, x1 - r1, h); sh.lineTo(x0 + r1, h)
+        sh.quadraticCurveTo(x0, h, x0, h - r1); sh.lineTo(x0, r0); sh.quadraticCurveTo(x0, 0, x0 + r0, 0)
+        return sh
+      }
+      const bodyGeo = new THREE.ExtrudeGeometry(prof(D, Hh, rt, rb), { depth: L - 0.05, bevelEnabled: false, curveSegments: 5 })
+      bodyGeo.translate(0, 0, -(L - 0.05) / 2); bodyGeo.rotateY(Math.PI / 2)
+      mesh(bodyGeo, c1, kb)
+      // the end panels, a touch proud of the body, ringed with piping
+      const pipe = shade(c1, -0.35)
+      for (const sx of [-1, 1]) {
+        const ring = new THREE.ExtrudeGeometry(prof(D + 0.016, Hh + 0.012, rt + 0.006, rb), { depth: 0.012, bevelEnabled: false, curveSegments: 5 })
+        ring.translate(0, -0.004, -0.006); ring.rotateY(Math.PI / 2)
+        const rg = mesh(ring, pipe, kb); rg.position.x = sx * (L / 2 - 0.03)
+        const panel = new THREE.ExtrudeGeometry(prof(D + 0.004, Hh + 0.004, rt, rb), { depth: 0.024, bevelEnabled: false, curveSegments: 5 })
+        panel.translate(0, 0, -0.012); panel.rotateY(Math.PI / 2)
+        const pn = mesh(panel, c2, kb); pn.position.x = sx * (L / 2 - 0.012)
+      }
+      // the zip along the top, its teeth dark, and the pull hanging off it
+      box(L - 0.12, 0.008, 0.018, '#1a1a1a', 0, Hh - 0.002, 0, kb)
+      const pull = box(0.014, 0.004, 0.04, '#c9ccce', L / 2 - 0.12, Hh + 0.004, 0.03, kb); pull.castShadow = false
+      // the two carry handles: webbing straps down both sides and under, looped up over the zip
+      for (const sx of [-0.13, 0.13]) {
+        for (const sz of [-1, 1]) box(0.038, Hh - rt + 0.01, 0.006, pipe, sx, 0, sz * (D / 2 + 0.002), kb)
+        const hd = mesh(new THREE.TorusGeometry(0.075, 0.01, 5, 12, Math.PI), pipe, kb)
+        hd.rotation.y = Math.PI / 2; hd.position.set(sx, Hh - 0.03, 0)
+      }
+      // the side pocket on the face to the room, in the second colour, with its own zip
+      box(0.3, 0.12, 0.012, c2, 0, 0.06, D / 2 + 0.004, kb)
+      box(0.26, 0.006, 0.004, '#1a1a1a', 0, 0.165, D / 2 + 0.011, kb)
+      // the club's name tag on its strap
+      box(0.05, 0.07, 0.006, '#f1ede4', -0.2, 0.08, D / 2 + 0.012, kb)
     }
 
     // the radiator under the window: columns, the top and bottom rails, a valve and its pipe
