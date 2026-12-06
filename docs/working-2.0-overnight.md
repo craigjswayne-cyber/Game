@@ -48,6 +48,12 @@ Rain, snow and frost now cut walk-up interest at small grounds. The AI economy p
 - the worst club: -2.5M in 1.9.20, -1.9M in 2.0; the richest 12.6M in both.
 The weather on the gate does not move club finances in any way the probe can see. The same three checks fail on both, because their limits are set for the full ten seasons; the full ten-season run takes over half an hour and was not repeated.
 
+## Caught at 06:00
+- **Raw labels on Nations, Agency and Infrastructure.** The M-16 change (0fe943a, 01:40) added a second `world` section to every language file, and the second replaced the first on load: 240 labels showed as keys such as `world.natTrc`. The new words now sit inside the original section. `langparity` now fails any file that writes a section twice, and fails all six of tonight's broken files.
+
+## Stage 4 pass mark
+`scripts/foundationaudit.mjs` walks 124 screens and tabs (night mode, English) in about 70 seconds and counts what the Art Bible rules out. Today's baseline is in `docs/foundation-baseline.md`: 4,693 in all (1,289 shadows, 214 gradients, 964 colours off the token list, 61 fonts, 2,165 weights other than 400, 500 and 700). The squad tabs are the worst screens; `05-tables.css` is the worst file. Stage 4 passes at zero.
+
 ## Checks, every merge tonight
 tsc, `eslint src/world`, `resultsgolden` (re-recorded on purpose only when the conditions engine changed results), `langparity`, `groundprobe`, `carryover20`. `bandcheck` after the last engine change: 49.3 points, 6.49 tries, 53.8% home wins, 1.7% draws, 6.6% blowouts, all inside the bands.
 
