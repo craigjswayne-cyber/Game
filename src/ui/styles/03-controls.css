@@ -5,25 +5,25 @@
 /* ================= Buttons ================= */
 .btn {
   display: inline-block;
-  background: var(--surface-3);
+  background: var(--glass-3);
   color: var(--text-primary);
   font-weight: 700;
   font-size: 0.8125rem;
   letter-spacing: .3px;
   padding: 9px 13px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   text-align: center;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+
 }
 .btn.gold {
   background: var(--primary);
   color: var(--on-primary);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45);
+
 }
 .btn.ghost {
   background: transparent;
   color: var(--primary);
-  border: 1.5px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  border: 1.5px solid var(--glass-line-2);
   box-shadow: none;
 }
 .btn.danger { background: var(--danger); color: var(--on-danger); }
@@ -43,9 +43,9 @@
 /* ================= Chips ================= */
 .chips { display: flex; flex-wrap: wrap; gap: 7px; padding: 10px 16px; }
 .chip {
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: 7px;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-sm);
   padding: 4.5px 9px;
   font-size: 0.6875rem;
   font-weight: 500;
@@ -64,9 +64,9 @@
 .slider-row input[type=range] { width: 100%; accent-color: var(--primary); }
 .inline-input {
   width: 100%; padding: 11px 12px;
-  border: 1.5px solid var(--border-strong); border-radius: 8px;
+  border: 1.5px solid var(--border-strong); border-radius: var(--radius-sm);
   /* both halves of the pair, on the same rule, so neither can go missing */
-  background: var(--surface-1); color: var(--text-primary);
+  background: var(--glass); color: var(--text-primary);
   margin: 6px 0;
 }
 /* A field keeps a visible focus indicator (WCAG 2.4.7): it used to drop the
@@ -92,9 +92,9 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
 /* one-tap game plans */
 .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .preset-chip {
-  background: var(--surface-2);
+  background: var(--glass-2);
   color: var(--text-primary);
-  border-radius: 15px;
+  border-radius: var(--radius);
   padding: 6px 11px;
   /* 28px before. The full 44px is not available to a chip in either axis: six of
      them go across a 412px filter row, and a wrapped row has a live row of chips
@@ -125,7 +125,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
   flex-wrap: wrap; align-items: center;
 }
 .filter-note {
-  font-family: var(--sans); font-size: 0.6875rem; font-weight: 600;
+  font-family: var(--sans); font-size: 0.6875rem; font-weight: 500;
   letter-spacing: .2px; color: var(--text-muted);
   margin-left: auto; text-align: right;
 }
@@ -147,7 +147,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
  * on anything under 44px, which is the tripwire that did not exist before. */
 .btn.tiny {
   padding: 3px 9px; font-size: 0.6875rem; letter-spacing: .6px;
-  border-radius: 6px; min-height: 0;
+  border-radius: var(--radius-sm); min-height: 0;
   position: relative;
 }
 .btn.tiny::after {
@@ -163,7 +163,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
 .btn.spot-ad, .btn.ghost.spot-ad {
   background: var(--gold-fill); color: var(--on-gold-fill);
   border: 1.5px solid var(--gold-fill);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35);
+
 }
 .btn.spot-ad:disabled { opacity: .7; }
 .btn.tiny.spot { padding: 0 8px; line-height: 15px; }
@@ -176,7 +176,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
    (tapsize, release audit 1.7.1). */
 .btn.rowact {
   padding: 6px 10px; font-size: 0.75rem; letter-spacing: .3px;
-  min-height: 36px; border-radius: 8px; position: relative;
+  min-height: 36px; border-radius: var(--radius-sm); position: relative;
 }
 .btn.rowact::after { content: ''; position: absolute; inset: -5px 0; }
 .lead-row .inline-input { margin: 0; flex: 1; min-width: 0; }
@@ -186,7 +186,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
 }
 .btn,
 .preset-chip {
-  font-weight: 600;
+  font-weight: 500;
 }
 .btn { letter-spacing: 0.5px; font-weight: 700; }
 
@@ -199,8 +199,8 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
 }
 /* the chosen exit strategy and penalty instruction have to look chosen */
 .preset-chip.on {
-  background: var(--pick); color: var(--pick-ink); font-weight: 800;
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pick) 60%, var(--text-primary));
+  background: var(--pick); color: var(--pick-ink); font-weight: 700;
+  outline: 2px solid color-mix(in srgb, var(--pick) 60%, var(--text-primary)); outline-offset: -2px;
 }
 @media (orientation: landscape) and (min-width: 700px) {
   .brief-row .preset-row { margin-top: 0; flex: 1; justify-content: flex-end; }
@@ -210,7 +210,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
 .mv-want .preset-chip { flex: none; min-height: 36px; margin: 0; }
 .mv-chips .preset-chip { min-height: 36px; }
 /* a move already in the playbook */
-.mv-chips .preset-chip.mv-in { box-shadow: inset 0 0 0 1.5px var(--gold); }
+.mv-chips .preset-chip.mv-in { outline: 1.5px solid var(--gold); outline-offset: -1.5px; }
 .prep-plans .preset-row { margin-top: 0; }
 .plan-opt .opt-main { font-size: 0.875rem; font-weight: 700; line-height: 1.25; }
 /* the grey line on the picked one's wash takes the secondary ink, so it reads */
@@ -226,7 +226,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
 .lead-row .inline-input {
   width: auto; flex: 1; min-width: 0;
   padding: 3px 6px; margin: 0;
-  font-size: 0.75rem; border-width: 1px; border-radius: 6px;
+  font-size: 0.75rem; border-width: 1px; border-radius: var(--radius-sm);
 }
 .reader-acts .btn.tiny { white-space: nowrap; }
 @media (max-width: 599px) {
@@ -244,8 +244,8 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
    reader carries its own gutter, so the button spans it rather than insetting */
 .btn.block.offer-answer { width: 100%; margin: 14px 0 0; }
 .crash-btns .btn { flex: 1; min-width: 150px; padding: 12px 10px; font-size: 0.8125rem; }
-.crash-btns .btn.ghost { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 50%, transparent); }
-.save-warn-btns .btn.ghost { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+.crash-btns .btn.ghost { color: var(--gold); border-color: var(--gold); }
+.save-warn-btns .btn.ghost { color: var(--danger); border-color: var(--danger); }
 
 /* The transfer filters on one row of their own. Equal flex with min-width 0 so
    four controls divide whatever width there is instead of wrapping into three
@@ -308,7 +308,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
   display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px;
 }
 .opt-2x2 .preset-chip {
-  border-radius: 8px; padding: 8px 6px; text-align: center;
+  border-radius: var(--radius-sm); padding: 8px 6px; text-align: center;
   white-space: normal; line-height: 1.25;
 }
 
@@ -415,8 +415,8 @@ button.chip::before, .preset-chip::before { content: ''; position: absolute; ins
 .preset-chip.plan-empty { border-style: dashed; opacity: .85; }
 .loan-sheet .loan-deal .inline-input { padding: 9px 10px; width: 100%; }
 .zone-row .preset-chip {
-  background: color-mix(in srgb, var(--primary) 9%, var(--surface-2));
-  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+  background: var(--glass-2);
+  border: 1px solid var(--glass-line-2);
 }
 
 /* ---- the search screen's views (1.8.0, Transfers.tsx) ---- */
@@ -425,7 +425,7 @@ button.chip::before, .preset-chip::before { content: ''; position: absolute; ins
    are on, and the View menu. Everything else sits in a bottom sheet with a
    label beside each control, so nothing on the page is a dropdown whose only
    label is its own placeholder. */
-.filter-line > .filter-btn { flex: 1 1 0; min-width: 0; text-align: center; cursor: pointer; font-weight: 600; }
+.filter-line > .filter-btn { flex: 1 1 0; min-width: 0; text-align: center; cursor: pointer; font-weight: 500; }
 .filter-line > .filter-btn.on { background: var(--primary-tint); border-color: var(--primary); color: var(--primary); }
 .filter-sheet { padding: 0 16px calc(var(--safe-area-inset-bottom) + 12px); }
 .filter-sheet h3 { margin: 2px 0 10px; }
@@ -433,7 +433,7 @@ button.chip::before, .preset-chip::before { content: ''; position: absolute; ins
 .filter-sheet .btn-row {
   margin: 12px 0 0; padding: 10px 0 2px;
   /* Show stays in reach however tall the sheet gets */
-  position: sticky; bottom: 0; background: var(--canvas);
+  position: sticky; bottom: 0; background: var(--glass-3);
 }
 @media (orientation: landscape) and (max-height: 560px) {
 /* landscape: the phone is 412 tall, so the sheet goes wide instead of long,
@@ -453,8 +453,8 @@ button.chip::before, .preset-chip::before { content: ''; position: absolute; ins
 .toggle-label { font-weight: 700; font-size: 0.875rem; }
 .toggle-sub { font-size: 0.75rem; color: var(--text-muted); line-height: 1.35; }
 .toggle {
-  position: relative; flex: none; width: 46px; height: 26px; border-radius: 13px;
-  background: var(--surface-2); border: 1px solid var(--border-strong);
+  position: relative; flex: none; width: 46px; height: 26px; border-radius: var(--radius);
+  background: var(--glass-2); border: 1px solid var(--border-strong);
   transition: background-color .15s ease, border-color .15s ease;
 }
 .toggle i {
@@ -490,7 +490,7 @@ a.btn { text-decoration: none; }
    card. The Save buttons on Game Status, Export Career, the depth chart's
    names and the Copy button on Report a Bug all showed as bare text. A
    hairline gives them back their edge; night is untouched. */
-.app:not(.night) .btn:not(.gold):not(.ghost):not(.danger) { box-shadow: inset 0 0 0 1px var(--border-strong); }
+.app:not(.night) .btn:not(.gold):not(.ghost):not(.danger) { outline: 1px solid var(--border-strong); outline-offset: -1px; }
 
 /* The development list's Add / Remove: 29px of box on a 52px row, which
    geosweep failed at every phone size. The box keeps its size; the reach

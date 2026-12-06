@@ -13,15 +13,26 @@
      var(--text-primary) with light-theme values, so night-mode descendants relying on
      inheritance would otherwise get the light theme's near-black ink */
   color: var(--text-primary);
+  /* clear: the panels are glass and what shows between them is the world
+     layer below (2.0 stage 4) */
+  background: transparent;
+}
+/* By day there is no world under the glass yet, only the pale canvas, so the
+   app paints it itself: a light page is never left over the night ground the
+   body keeps before a theme class exists */
+.app:not(.night) { background: var(--canvas); }
+/* the world under the glass, until the 3D world arrives (App.tsx Overlays).
+   The one place outside the 3D code a gradient is allowed: it is the world. */
+.world-layer {
+  position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background:
-    var(--canvas);
-  box-shadow: 0 0 60px rgba(0, 0, 0, .35);
+    radial-gradient(130% 75% at 50% -12%, var(--backdrop-glow), transparent 75%),
+    var(--backdrop);
 }/* ================= Masthead ================= */
 .masthead {
   position: relative;
-  background:
-    radial-gradient(120% 180% at 15% -40%, color-mix(in srgb, var(--club1) var(--mast-glow), transparent), transparent 55%),
-    var(--mast-bg);
+  background: var(--mast-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
   color: var(--on-mast);
   /* day mode's paper header needs an edge against the canvas; night's is
      transparent (tokens.css --mast-edge) */
@@ -43,7 +54,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-shadow: var(--mast-ink-shadow);
+
 }
 .masthead .date {
   font-family: var(--cond);
@@ -90,11 +101,11 @@
   padding: 8px 16px 9px;
   /* the button the whole game runs through, and it was 40px */
   min-height: 44px;
-  border-radius: 6px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 2px 6px rgba(0, 0, 0, .35);
+  border-radius: var(--radius-sm);
+
   white-space: nowrap;
 }
-.continue-btn:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 1px 2px rgba(0,0,0,.3); }
+.continue-btn:active { transform: translateY(1px);  }
 
 /* ================= Content ================= */
 .content {
@@ -148,7 +159,7 @@
   font-family: var(--sans);
   font-style: normal;
   font-size: 0.6875rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: .3px;
   color: var(--text-muted);
   text-align: right;
@@ -166,21 +177,21 @@
   display: flex; gap: 2px;
   margin: 0 10px calc(var(--safe-area-inset-bottom) + var(--ad-inset, 0px) + 8px);
   padding: 5px;
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: 24px;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-pill);
   flex-shrink: 0;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .32);
+
 }
 .bottom-nav button {
   flex: 1 1 0; min-width: 0;
   position: relative;
   color: var(--text-muted);
   font-size: 0.6875rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: .2px;
   padding: 6px 2px 5px;
-  border-radius: 19px;
+  border-radius: var(--radius-pill);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -189,7 +200,8 @@
 }
 .bottom-nav button.active {
   color: var(--primary);
-  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  /* the pill is the ink at 10%, the hairline's own strength (2.0 stage 4) */
+  background: var(--glass-line);
 }
 .bottom-nav .nlbl {
   display: block; max-width: 100%; line-height: 1.15;
@@ -207,7 +219,7 @@
 
 .tab-bar {
   display: flex; overflow-x: auto;
-  background: var(--surface-1);
+  background: var(--glass);
   border-bottom: 2px solid var(--border-strong);
 
 }
@@ -227,10 +239,13 @@
   color: var(--text-muted);
   white-space: nowrap;
   letter-spacing: .2px;
+  /* the tab you are on is underlined in the action colour: a border, so the
+     mark is a line and not a shadow (2.0 stage 4) */
+  border-bottom: 3px solid transparent;
 }
 .tab-bar button.active {
   color: var(--text-primary);
-  box-shadow: inset 0 -3px 0 var(--primary);
+  border-bottom-color: var(--primary);
 }
 @media (orientation: landscape) and (min-width: 640px) {/* ================================================================
    LANDSCAPE - the handheld-manager format: left icon rail, wide content,
@@ -262,28 +277,28 @@
     margin: 0;
     padding: calc(var(--safe-area-inset-top) + 6px) 5px 6px calc(var(--safe-area-inset-left) + 5px);
     border: none;
-    border-right: 1px solid var(--border);
+    border-right: 1px solid var(--glass-line);
     border-radius: 0;
-    box-shadow: 4px 0 18px rgba(0, 0, 0, .22);
+
     overflow-y: auto;
   }
-  .bottom-nav button { flex: 1 1 0; min-height: 44px; padding: 4px 0; font-size: 0.6875rem; justify-content: center; border-radius: 14px; }
+  .bottom-nav button { flex: 1 1 0; min-height: 44px; padding: 4px 0; font-size: 0.6875rem; justify-content: center; border-radius: var(--radius); }
   .bottom-nav .nlbl { display: none; }
 }
 
 /* ================= FM-style slide-out sub-menus ================= */
 .submenu-veil {
   position: fixed; inset: 0; z-index: 120;
-  background: rgba(6, 25, 18, .45);
+  background: var(--scrim);
   animation: veil-in .15s ease;
 }
 @keyframes veil-in { from { opacity: 0; } to { opacity: 1; } }
 .submenu {
   position: absolute; left: 0; top: 0; bottom: 0;
   width: min(260px, 70vw);
-  background: var(--surface-2);
+  background: var(--glass-2);
   border-right: 2px solid var(--border-strong);
-  box-shadow: 12px 0 40px rgba(0, 0, 0, .45);
+
   overflow-y: auto;
   padding-bottom: var(--safe-area-inset-bottom);
   animation: submenu-in .18s ease;
@@ -294,7 +309,7 @@
   font-weight: 700; font-size: 1rem; letter-spacing: 1.5px; text-transform: uppercase;
   color: var(--gold);
   padding: calc(var(--safe-area-inset-top) + 16px) 18px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, .1);
+  border-bottom: 1px solid var(--glass-line);
 }
 .submenu-item {
   display: flex; align-items: center; gap: 12px;
@@ -302,15 +317,15 @@
   padding: 13px 18px;
   color: var(--text-primary);
   font-family: var(--sans);
-  font-size: 0.875rem; font-weight: 600;
-  border-bottom: 1px solid rgba(255, 255, 255, .06);
+  font-size: 0.875rem; font-weight: 500;
+  border-bottom: 1px solid var(--glass-line);
 }
-.submenu-item:active { background: rgba(255, 255, 255, .08); }
+.submenu-item:active { background: var(--wash); }
 .submenu-item .mico { font-size: 1.25rem; width: 24px; text-align: center; display: inline-flex; align-items: center; justify-content: center; color: var(--text-secondary, currentColor); }
 .submenu-item .mbadge {
   background: var(--danger); color: var(--on-danger);
   font-size: 0.6875rem; font-weight: 700;
-  min-width: 17px; height: 17px; border-radius: 9px;
+  min-width: 17px; height: 17px; border-radius: var(--radius-sm);
   display: inline-flex; align-items: center; justify-content: center;
   padding: 0 4px;
 }
@@ -329,8 +344,8 @@
   position: sticky;
   top: 0;
   z-index: 6;
-  background: var(--surface-1);
-  box-shadow: 0 4px 8px -7px rgba(0, 0, 0, .55);
+  background: var(--glass);
+
 }
 
 /* a section's own action, on the section's own heading row */
@@ -350,7 +365,7 @@
 .bottom-nav button,
 .tab-bar button,
 .submenu-item {
-  font-weight: 600;
+  font-weight: 500;
 }
 .tab-bar button { letter-spacing: 0.2px; }
 .section-title { font-weight: 700; }
@@ -384,7 +399,7 @@
   color: var(--text-primary);
   font-family: var(--sans, system-ui, sans-serif);
   font-size: 0.75rem; line-height: 1.45;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, .4);
+
 }
 .save-warn > div:first-child { flex: 1; min-width: 190px; }
 .save-warn b { color: var(--danger); }
@@ -449,8 +464,8 @@
      there is telling the truth. A mask rather than an overlay element, so it
      needs no markup and cannot be scrolled away with the content. */
   .tab-bar {
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
-    mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+    -webkit-mask-image: linear-gradient(90deg, var(--mask) calc(100% - 26px), transparent);
+    mask-image: linear-gradient(90deg, var(--mask) calc(100% - 26px), transparent);
   }
 
   /* THE TYPE LADDER, one step down across the board. The user asked for smaller
@@ -468,7 +483,7 @@
   padding: 7px 14px 8px;
   font-size: 0.75rem; line-height: 1.4;
   color: var(--gold);
-  border-bottom: 1px solid rgba(255, 255, 255, .08);
+  border-bottom: 1px solid var(--glass-line);
 }
 
 /* Every direct child of a masthead row must be allowed to shrink. App's own
@@ -496,12 +511,12 @@
 }
 .tab-feed {
   overflow-y: auto; min-height: 0;
-  background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
   padding: 4px 0;
 }
 .tab-stats {
   overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 10px;
-  background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius); padding: 8px 10px;
 }
 @media (prefers-reduced-motion: no-preference) {/* ================================================================
    THE MOTION LAYER (1.8.0). Owner: "Could we add subtle motion throughout
@@ -604,3 +619,12 @@ a.submenu-item { text-decoration: none; box-sizing: border-box; }
   .section-title { font-size: 1rem; }
 }
 .section-title > span:first-child { align-items: center; }
+
+/* THE GLASS THAT BLURS (2.0 stage 4). The panels a thumb meets first are
+   glass over the world: the nav, the slide-out menus, a tab strip and the
+   controls that ride along over a long list, where the rows passing under
+   them are what the blur softens. A panel inside one of these sits on glass
+   already and does not blur again. Weak phones get none (tokens.css). */
+.bottom-nav, .submenu, .sticky-controls, .tab-bar {
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+}

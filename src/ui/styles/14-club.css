@@ -3,28 +3,33 @@
    order it had, and theme.css imports the files in cascade order.  */
 .boot-splash .bs-rule { width: 64px; border: none; border-top: 2px solid var(--text-primary); margin: 16px auto; }
 .boot-splash .bs-word {
-  font-family: var(--display); font-size: 2.875rem; font-weight: 900; line-height: 1.02;
-  letter-spacing: 4px; text-shadow: 0 2px 20px rgba(159, 194, 232, .3);
+  font-family: var(--display); font-size: 2.875rem; font-weight: 700; line-height: 1.02;
+  letter-spacing: 4px;
 }
-.boot-splash .bs-word b { color: var(--primary); font-weight: 900; }
+.boot-splash .bs-word b { color: var(--primary); font-weight: 700; }
 .boot-splash .bs-load {
-  width: 120px; height: 3px; margin-top: 22px; border-radius: 2px;
-  background: linear-gradient(90deg, transparent, var(--primary), transparent) 0 0 / 50% 100% no-repeat,
-    color-mix(in srgb, var(--text-primary) 14%, transparent);
+  width: 120px; height: 3px; margin-top: 22px; border-radius: var(--radius-xs);
+  position: relative; overflow: hidden;
+  background: var(--glass-line-2);
+}
+/* the loading bar: a flat green stroke sliding along the track */
+.boot-splash .bs-load::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%;
+  background: var(--primary); border-radius: var(--radius-xs);
   animation: bs-sweep 1.2s ease-in-out infinite;
 }
-@keyframes bs-sweep { from { background-position: -60px 0, 0 0; } to { background-position: 180px 0, 0 0; } }
-@media (prefers-reduced-motion: reduce) { .boot-splash .bs-load { animation: none; background-position: 30px 0, 0 0; } }
+@keyframes bs-sweep { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .boot-splash .bs-load::after { animation: none; transform: translateX(75%); } }
 
 /* a dressing-room rift and the button that might end it (10H) */
-.rift-row { padding: 5px 0; border-bottom: 1px solid var(--border); }
+.rift-row { padding: 5px 0; border-bottom: 1px solid var(--glass-line); }
 .rift-row:last-of-type { border-bottom: 0; }
 
 /* The weekly ledger on Finances: a what and an amount, right-aligned so the
    money reads as a column. */
 .ledger-row {
   display: flex; align-items: baseline; gap: 8px;
-  padding: 4px 0; border-top: 1px solid var(--border);
+  padding: 4px 0; border-top: 1px solid var(--glass-line);
   font-family: var(--sans); font-size: 0.8125rem;
 }
 .ledger-row:first-child { border-top: none; }
@@ -49,18 +54,18 @@
   .fin-col { display: block; min-width: 0; } }
 .bs-cash { text-align: left; }
 .bs-cash-amt {
-  font-family: var(--cond); font-weight: 800; font-size: 2.375rem; line-height: 1.05;
+  font-family: var(--cond); font-weight: 700; font-size: 2.375rem; line-height: 1.05;
   font-variant-numeric: tabular-nums; color: var(--text-primary); margin-top: 2px;
 }
 .bs-cash-amt.neg { color: var(--text-negative); }
 .bs .ledger-row { padding: 7px 0; font-size: 0.875rem; }
 .bs .ledger-row .lg-amt { text-align: right; }
 .bs-head {
-  font-size: 0.6875rem; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
-  color: var(--text-muted); padding: 12px 0 2px; border-top: 1px solid var(--border);
+  font-size: 0.6875rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+  color: var(--text-muted); padding: 12px 0 2px; border-top: 1px solid var(--glass-line);
 }
 .ledger-row.bs-sub { border-top: 1px solid var(--border-strong); }
-.ledger-row.bs-sub .lg-what { color: var(--text-primary); font-weight: 600; }
+.ledger-row.bs-sub .lg-what { color: var(--text-primary); font-weight: 500; }
 .ledger-row.bs-strong .lg-what { color: var(--text-primary); font-weight: 700; }
 .ledger-row.bs-net { border-top: 2px solid var(--border-strong); margin-top: 6px; padding-top: 9px; }
 .ledger-row.bs-close { border-top: 3px double var(--border-strong); }
@@ -69,14 +74,14 @@
 .bs-pos { color: var(--text-positive); }
 .bs-neg { color: var(--text-negative); }
 .bs-note { margin-top: 6px; }
-.bs-seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 8px; overflow: hidden; }
+.bs-seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; }
 .bs-seg button {
   min-height: 36px; padding: 6px 10px; font-size: 0.75rem; font-weight: 700;
   color: var(--text-muted); background: transparent; position: relative;
 }
 /* the 44px tap floor without a 44px-tall pill (tapsize, geosweep) */
 .bs-seg button::after { content: ''; position: absolute; inset: -4px 0; }
-.bs-seg button.on { background: var(--surface-3); color: var(--text-primary); }
+.bs-seg button.on { background: var(--glass-3); color: var(--text-primary); }
 
 /* THE SEASON'S CASH (Finances, BalanceChart). One line over the balance at
    the end of each settled week, from the figure the books opened on, against
@@ -86,9 +91,9 @@
    on the left, clear of the start value. */
 .bal-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .bal-head > div:first-child { flex-shrink: 0; }
-.bal-cap { white-space: nowrap; font-size: 0.6875rem; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase; color: var(--text-muted); }
+.bal-cap { white-space: nowrap; font-size: 0.6875rem; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: var(--text-muted); }
 .bal-now {
-  font-family: var(--cond); font-weight: 800; font-size: 1.875rem; line-height: 1.05;
+  font-family: var(--cond); font-weight: 700; font-size: 1.875rem; line-height: 1.05;
   font-variant-numeric: tabular-nums; color: var(--text-primary); margin-top: 2px;
 }
 .bal-now.neg { color: var(--text-negative); }
@@ -98,7 +103,7 @@
 .bal-plot { position: relative; padding-left: 38px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: crosshair; }
 .bal-area { position: relative; height: 132px; margin: 22px 0 0; }
 .bal-area svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.bal-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+.bal-grid { stroke: var(--glass-line); stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
 .bal-zero { stroke: var(--text-muted); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .bal-cross { stroke: var(--border-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .bal-fill { fill: var(--primary); fill-opacity: .14; stroke: none; }
@@ -110,19 +115,19 @@
 .bal-line.neg { stroke: var(--danger); }
 .bal-gl {
   position: absolute; left: -38px; width: 32px; transform: translateY(-50%);
-  font-size: 0.6875rem; font-weight: 600; color: var(--text-muted); text-align: right;
+  font-size: 0.6875rem; font-weight: 500; color: var(--text-muted); text-align: right;
   font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none;
 }
-.bal-gl.zero { color: var(--text-secondary); font-weight: 800; }
+.bal-gl.zero { color: var(--text-secondary); font-weight: 700; }
 .bal-dot {
   position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
-  background: var(--primary); box-shadow: 0 0 0 2px var(--surface-1); pointer-events: none;
+  background: var(--primary); outline: 2px solid var(--glass-tone); outline-offset: 0; pointer-events: none;
 }
 .bal-dot.neg { background: var(--danger); }
 .bal-pill {
   position: absolute; transform: translateY(calc(-100% - 7px)); white-space: nowrap; pointer-events: none;
   font-size: 0.6875rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-primary);
-  background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px;
+  background: var(--glass-2); border: 1px solid var(--glass-line); border-radius: var(--radius-sm); padding: 1px 6px;
 }
 .bal-pill.below { transform: translateY(7px); }
 .bal-pill.end { translate: -100% 0; }
@@ -131,12 +136,12 @@
 .bal-x { position: relative; height: 18px; margin-top: 5px; }
 .bal-x span {
   position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap;
-  font-size: 0.6875rem; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums;
+  font-size: 0.6875rem; font-weight: 500; color: var(--text-muted); font-variant-numeric: tabular-nums;
 }
 .bal-x span.first { transform: none; }
-.bal-x span.last { transform: translateX(-100%); color: var(--text-secondary); font-weight: 800; }
+.bal-x span.last { transform: translateX(-100%); color: var(--text-secondary); font-weight: 700; }
 .bal-note { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 0.75rem; color: var(--text-secondary); }
-.bal-key { display: inline-block; width: 14px; height: 3px; border-radius: 2px; background: var(--primary); }
+.bal-key { display: inline-block; width: 14px; height: 3px; border-radius: var(--radius-xs); background: var(--primary); }
 .bal-key.neg { background: var(--danger); }
 .obj-mark { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; }
 .obj-mark svg { width: 18px; height: 18px; display: block; }/* ================= Salary cap bar (F6) ================= */
@@ -148,7 +153,7 @@
   position: relative; height: 12px; margin-top: 8px;
   /* the same track the rating bars use: a dark wash on a dark ground would leave
      the empty part of the bar invisible, so the theme has to say it outright */
-  background: var(--border-strong); border-radius: 6px; overflow: hidden;
+  background: var(--border-strong); border-radius: var(--radius-sm); overflow: hidden;
 }
 
 .cap-fill { height: 100%; background: var(--primary); transition: width .25s ease; }
@@ -175,11 +180,10 @@
 .season-card {
   margin: 10px 14px 4px;
   padding: 12px 14px 13px;
-  border-radius: 12px;
-  background: var(--hero-gradient);
-  border: 1px solid rgba(201, 162, 39, .45);
-  box-shadow: 0 6px 22px rgba(0, 0, 0, .3);
-  color: var(--on-hero);
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  color: var(--text-primary);
 }
 
 /* ---- the store release -------------------------------------------------- */
@@ -200,14 +204,14 @@
    Owner: "It should have a list and you click in for a scout report." One
    line a man, nothing in it wraps: the badge, the name over his age and club,
    then a fixed-width rating column. The name gives way, never the rating. */
-.scout-list { border-top: 1px solid var(--border); }
+.scout-list { border-top: 1px solid var(--glass-line); }
 .scout-row {
   display: flex; align-items: center; gap: 10px; width: 100%;
   padding: 9px 14px; min-height: 52px;
-  background: none; border: 0; border-bottom: 1px solid var(--border);
+  background: none; border: 0; border-bottom: 1px solid var(--glass-line);
   color: var(--text-primary); text-align: left; font: inherit; cursor: pointer;
 }
-.scout-row:active { background: var(--surface-2); }
+.scout-row:active { background: var(--glass-2); }
 .scout-row-who { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .scout-row-who b, .scout-row-who .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .scout-row-who b { font-size: 0.875rem; }
@@ -238,7 +242,7 @@
   margin-inline: auto;
 }
 .mp-table td.neg { color: var(--text-negative); }
-.med-info .neg { color: var(--text-negative); font-weight: 600; }
+.med-info .neg { color: var(--text-negative); font-weight: 500; }
 
 /* Finances: decided board questions, one line each (1.8.3) */
 .board-done { display: flex; flex-direction: column; gap: 8px; font-size: 0.875rem; }
@@ -273,13 +277,13 @@
 button.marquee-row { width: 100%; justify-content: space-between; align-items: center; min-height: 44px; background: none; border-left: 0; border-right: 0; border-bottom: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 
 /* the end of a career (1.9.14, CareerOver.tsx) */
-.career-over { position: fixed; inset: 0; z-index: 99; background: var(--canvas); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
+.career-over { position: fixed; inset: 0; z-index: 99; background: var(--backdrop); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
 .career-over .co-box { max-width: 440px; width: 100%; margin: 0; }
 .career-over h1 { font-family: var(--cond); font-size: 1.75rem; margin: 4px 0 8px; color: var(--text-primary); }
 .career-over p { color: var(--text-secondary); line-height: 1.5; margin: 0 0 8px; }
 .career-over .btn.block { width: 100%; min-height: 48px; margin-left: 0; margin-right: 0; }
-.pro-badge { display: inline-block; font-size: 0.625rem; font-weight: 800; letter-spacing: 1px; padding: 2px 6px; border-radius: 4px; background: var(--primary); color: var(--on-primary); vertical-align: 2px; margin-left: 6px; }
-.pro-card.sel { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.pro-badge { display: inline-block; font-size: 0.625rem; font-weight: 700; letter-spacing: 1px; padding: 2px 6px; border-radius: var(--radius-xs); background: var(--primary); color: var(--on-primary); vertical-align: 2px; margin-left: 6px; }
+.pro-card.sel { border-color: var(--gold); outline: 1px solid var(--gold); outline-offset: -1px; }
 
 /* ---- a backroom staff card: three short lines (1.9.16, Training.tsx) ---- */
 .staff-card { display: flex; flex-direction: column; gap: 5px; }

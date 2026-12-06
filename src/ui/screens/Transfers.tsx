@@ -1,4 +1,4 @@
-import { AdSlot } from '../AdSlot'
+import { AdPlaceMark } from '../FloorAd'
 import { hasSupporter } from '../../game/monetise'
 import { useDeferredValue, useMemo, useState, type ReactNode } from 'react'
 import { useVisitState } from '../visitState'
@@ -235,7 +235,7 @@ export default function Transfers() {
     <>
       <div className="chips" style={{
         position: 'sticky', top: 0, zIndex: 5, margin: 0, padding: '10px 14px 8px',
-        background: 'color-mix(in srgb, var(--canvas) 92%, transparent)', backdropFilter: 'blur(6px)',
+        background: 'var(--glass)', backdropFilter: 'blur(var(--glass-blur))',
         borderBottom: '1px solid var(--border)',
       }}>
         <span className="chip">{t('transfers.budget')} <b>{fmtMoney(user.budget)}</b></span>
@@ -381,7 +381,7 @@ export default function Transfers() {
                   <button className="btn danger" onClick={() => { setMsg({ key: `offer:${o.id}`, text: respondToOffer(game, o.id, false) }); touch() }}>{t('transfers.reject')}</button>
                 </div>
                 {msg?.key === `offer:${o.id}` && (
-                  <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 600, marginTop: 6 }}>{msg.text}</div>
+                  <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 500, marginTop: 6 }}>{msg.text}</div>
                 )}
               </div>
             )
@@ -624,7 +624,7 @@ export default function Transfers() {
         </div>
       )}
       </>}
-      <AdSlot place="transfers-foot" />
+      <AdPlaceMark place="transfers-foot" />
       <div className="spacer" />
     </>
   )

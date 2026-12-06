@@ -62,7 +62,7 @@ export default function Infrastructure() {
     })
   }
   const ring = (fid: CampusId) => focus === fid
-    ? { boxShadow: '0 0 0 2px var(--gold)' }
+    ? { outline: '2px solid var(--gold)', outlineOffset: 0 }
     : undefined
   const club = game.clubs[game.userClubId]
   const abs = game.season * 100 + game.week
@@ -155,12 +155,12 @@ export default function Infrastructure() {
             disabled={club.capacity >= 82_000 || club.capacity >= demandCeiling(club) * 0.95 || plan.seats < 100 || busy}
             onClick={() => { setMsg({ key: 'expand', text: requestExpansion(game) }); touch() }}>
             {t('world.infAskExpand')}<br />
-            <span style={{ fontSize: '0.6875rem', fontWeight: 600 }}>{t('world.infSeatsCost', { seats: plan.seats.toLocaleString(localeTag()), cost: fmtMoney(plan.cost) })}</span>
+            <span style={{ fontSize: '0.6875rem', fontWeight: 500 }}>{t('world.infSeatsCost', { seats: plan.seats.toLocaleString(localeTag()), cost: fmtMoney(plan.cost) })}</span>
           </button>
           )}
         </div>
         {msg?.key === 'expand' && (
-          <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 600, marginTop: 6, paddingTop: 6, borderTop: '1px solid var(--border)' }}>
+          <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 500, marginTop: 6, paddingTop: 6, borderTop: '1px solid var(--border)' }}>
             {msg.text}
           </div>
         )}
@@ -202,13 +202,13 @@ export default function Infrastructure() {
                     disabled={busy}
                     onClick={() => { setMsg({ key: fid, text: requestFacility(game, fid) }); touch() }}>
                     {t('world.infAskBoard')}<br />
-                    <span style={{ fontSize: '0.6875rem', fontWeight: 600 }}>{t('world.infLevelCost', { n: lvl + 1, cost: fmtMoney(cost) })}</span>
+                    <span style={{ fontSize: '0.6875rem', fontWeight: 500 }}>{t('world.infLevelCost', { n: lvl + 1, cost: fmtMoney(cost) })}</span>
                   </button>
                 )}
                 {lvl >= MAX_FACILITY && <span className="meta" style={{ flexShrink: 0, color: 'var(--gold)', fontWeight: 700 }}>{t('world.infWorldClass')}</span>}
               </div>
               {msg?.key === fid && (
-                <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 600, marginTop: 4, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
+                <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 500, marginTop: 4, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
                   {msg.text}
                 </div>
               )}
@@ -226,7 +226,7 @@ export default function Infrastructure() {
           {ranked.map(c => {
             const g2 = estateGrade(c)
             return (
-              <tr key={c.id} style={c.id === club.id ? { background: 'color-mix(in srgb, var(--gold) 12%, transparent)' } : undefined}>
+              <tr key={c.id} className={c.id === club.id ? 'me' : undefined}>
                 <td className="name">{c.short}</td>
                 <td className="num">{g2.sum}/{g2.max}</td>
                 <td className="muted">{t(g2.label)}</td>

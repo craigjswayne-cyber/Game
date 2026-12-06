@@ -22,7 +22,7 @@
    over a number, not a prompt over a box the player has to type into. */
 .bug-label {
   display: block;
-  font-size: 0.6875rem; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
+  font-size: 0.6875rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
   color: var(--text-secondary);
   margin-bottom: 6px;
 }
@@ -42,7 +42,7 @@
 .bug-msg {
   margin: 10px 0 0;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--primary-tint);
   color: var(--text-primary);
   font-size: 0.8125rem;
@@ -61,9 +61,9 @@
   max-height: calc(46dvh / var(--zoom, 1));
   overflow: auto;
   -webkit-overflow-scrolling: touch;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  background: var(--glass-2);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-sm);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.75rem;
   line-height: 1.45;
@@ -91,7 +91,7 @@
   display: block;
   width: calc(100% - 28px);
   text-align: left;
-  border: 1px solid var(--border);
+  border: 1px solid var(--glass-line);
   cursor: pointer;
 }
 .skin-card.on {
@@ -104,8 +104,8 @@
   display: block;
   flex: 1;
   height: 16px;
-  border-radius: 3px;
-  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--glass-line);
 }
 .settings-sheet .ms-rows .set-label { margin-left: 2px; }
 
@@ -119,16 +119,16 @@
   width: var(--sm); height: calc(var(--sm) * .9);
   background: var(--studio-ink); color: var(--studio-paper);
   border-radius: calc(var(--sm) * .16);
-  box-shadow: 0 0 0 calc(var(--sm) * .045) var(--studio-paper), 0 3px 10px rgba(0, 0, 0, .35);
-  font-family: var(--cond); font-weight: 800; line-height: .9;
+  outline: calc(var(--sm) * .045) solid var(--studio-paper); outline-offset: 0;
+  font-family: var(--cond); font-weight: 700; line-height: .9;
   letter-spacing: -.02em; user-select: none;
 }
-.studio-mark b { font-size: calc(var(--sm) * .3); font-weight: 800; }
+.studio-mark b { font-size: calc(var(--sm) * .3); font-weight: 700; }
 .studio-mark i {
   display: flex; align-items: center; gap: calc(var(--sm) * .05); width: 82%;
   font-style: normal; font-size: calc(var(--sm) * .2); line-height: 1; margin: calc(var(--sm) * .01) 0;
 }
-.studio-mark i span { flex: 1; height: max(1px, calc(var(--sm) * .035)); background: currentColor; border-radius: 1px; }
+.studio-mark i span { flex: 1; height: max(1px, calc(var(--sm) * .035)); background: currentColor; border-radius: var(--radius-xs); }
 .studio-foot { margin-top: 22px; display: flex; justify-content: center; opacity: .92; }
 .ideas-discord { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; text-decoration: none; }
 .bug-ideas > .ideas-discord { margin: 2px 0 12px; width: 100%; }

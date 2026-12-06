@@ -154,7 +154,7 @@ export function NationPreview({ fxId }: { fxId: number }) {
             const p = pid != null ? game.players[pid] : null
             return (
               <tr key={i} {...rowNavTr(() => tapSlot(i))} className={sel === i ? 'held-row' : undefined}>
-                <td className="num" style={{ fontFamily: 'monospace', fontWeight: 700 }}>{s.shirt}</td>
+                <td className="num" style={{ fontFamily: 'var(--cond)', fontWeight: 700 }}>{s.shirt}</td>
                 <td><PosBadge pos={s.pos} /></td>
                 <td className="name">{p?.name ?? <span className="muted">{t('matchday.tapToPick')}</span>}{p && <InjuryMark p={p} week={game.week} />}</td>
                 <td>{p && <Stars ca={effAt(p, s.pos)} />}</td>
@@ -170,7 +170,7 @@ export function NationPreview({ fxId }: { fxId: number }) {
             const p = pid != null ? game.players[pid] : null
             return (
               <tr key={slot} {...rowNavTr(() => tapSlot(slot))} className={sel === slot ? 'held-row' : undefined}>
-                <td className="num" style={{ fontFamily: 'monospace', fontWeight: 700 }}>{s.shirt}</td>
+                <td className="num" style={{ fontFamily: 'var(--cond)', fontWeight: 700 }}>{s.shirt}</td>
                 <td><PosBadge pos={s.pos[0]} /></td>
                 <td className="name">{p?.name ?? <span className="muted">{t('matchday.tapToPick')}</span>}{p && <InjuryMark p={p} week={game.week} />}</td>
                 <td>{p && <Stars ca={effAt(p, s.pos[0])} />}</td>

@@ -98,12 +98,15 @@
      night they are the hero band and the bright primary on it; the day block
      repaints both. Role references, not hexes, so every skin's own hero,
      surface and primary come through on the same element. */
-  --mast-bg: var(--hero-gradient);
-  --mast-glow: 32%;
-  --mast-edge: transparent;
-  --on-mast: var(--on-hero);
-  --on-mast-soft: var(--on-hero-soft);
-  --mast-ink-shadow: 0 1px 0 rgba(0, 0, 0, .35);
+  /* 2.0 stage 4: the masthead is glass like every other panel, so it takes
+     the reading inks; the hero band, the club glow and the ink shadow went
+     with the gradients and shadows. The names stay for the skins. */
+  --mast-bg: var(--glass);
+  --mast-glow: 0%;
+  --mast-edge: var(--glass-line);
+  --on-mast: var(--text-primary);
+  --on-mast-soft: var(--text-secondary);
+  --mast-ink-shadow: none;
   --continue-bg: var(--primary);
   --on-continue: var(--on-primary);
   --continue-edge: transparent;
@@ -115,6 +118,10 @@
      v1.8.2: "make the opacity low so the players are still clear"), and the
      night skin needs more of a veil over it than the day one. */
   --pitch-scrim: rgba(4, 12, 8, 0.52);
+  /* the same veil as a multiply, so the tactics pitch needs no gradient to
+     be held back (2.0 stage 4): the photograph times this grey is the
+     photograph under --pitch-scrim, near enough */
+  --pitch-dim: #7a7e7c;
   --on-danger: #2b0e0b;
   /* the solid red of a danger card's title band (1.9.4, owner: the Danger
      Man band "more of a red"), with white ink at 5.2:1; one value in every
@@ -131,6 +138,17 @@
   --baro-warm: var(--primary);
   --baro-adoring: var(--primary);
   --baro-stir: var(--info);
+
+  /* GLASS (2.0 stage 4, the Art Bible): panels are dark glass over the
+     world. The tone is the bible's #1a201e, which is the night canvas; the
+     levels, the hairline and the blur are built from it in the aliases
+     block below, so every skin that names its own canvas gets glass of its
+     own colour without a line of its own. Until the 3D world arrives the
+     glass sits over --backdrop, the canvas taken down towards black, so a
+     panel reads as a lit pane and not as a grey box. */
+  --glass-tone: var(--canvas);
+  --backdrop: color-mix(in srgb, var(--canvas) 45%, #000);
+  --backdrop-glow: var(--primary-tint);
 }
 
 /* ---------------- day ---------------- */
@@ -179,9 +197,9 @@
      with the reading inks, the club's colour a faint wash, and Continue the
      primary's tint with the pressed shade for ink, ringed in the primary.
      The pairs are asserted by scripts/skinprobe.ts in every day palette. */
-  --mast-bg: var(--surface-1);
-  --mast-glow: 10%;
-  --mast-edge: var(--border);
+  --mast-bg: var(--glass);
+  --mast-glow: 0%;
+  --mast-edge: var(--glass-line);
   --on-mast: var(--text-primary);
   --on-mast-soft: var(--text-secondary);
   --mast-ink-shadow: none;
@@ -192,6 +210,7 @@
   --pitch-a: #2e7a52;
   --pitch-b: #2a7050;
   --pitch-scrim: rgba(6, 18, 12, 0.34);
+  --pitch-dim: #a9adab;
   --on-danger: #ffffff;
   --on-info: #ffffff;
   /* THE PRESS BAROMETER (1.8.0, Press.tsx): the five moods of the press
@@ -203,6 +222,12 @@
   --baro-warm: var(--primary);
   --baro-adoring: var(--primary);
   --baro-stir: var(--info);
+
+  /* day glass is the pale frosted panel the bible asks for: the white
+     surface at the same strength, over the day canvas */
+  --glass-tone: var(--surface-1);
+  --backdrop: var(--canvas);
+  --backdrop-glow: color-mix(in srgb, var(--primary-tint) 80%, transparent);
 }
 
 /* ==================================================================
@@ -765,6 +790,44 @@
      banned - it composites to an unaudited colour. */
   --disabled-text: var(--text-muted);
   --disabled-bg: var(--surface-2);
+
+  /* ---- the glass levels (2.0 stage 4) ----
+     --glass       a panel on the world: cards, sheets, the masthead, the nav
+     --glass-2     a panel inside a panel: a row, a tile, a chip, a table head
+     --glass-3     the third level: a selected or pressed thing inside that
+     Each is a touch lighter than the one under it, which is how nesting reads
+     now that the shadows and the surface ramp are gone. The hairline is the
+     ink at 10%, which at night is the bible's 10% white and by day a fine dark
+     edge. --wash is the ink at 6%, for a row being pressed or a zebra stripe.
+     Only --glass blurs; the levels inside it sit on glass already. */
+  --glass: color-mix(in srgb, var(--glass-tone) 85%, transparent);
+  --glass-2: color-mix(in srgb, color-mix(in srgb, var(--glass-tone), var(--text-primary) 6%) 88%, transparent);
+  --glass-3: color-mix(in srgb, color-mix(in srgb, var(--glass-tone), var(--text-primary) 12%) 92%, transparent);
+  --glass-line: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  --glass-line-2: color-mix(in srgb, var(--text-primary) 18%, transparent);
+  --wash: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  --glass-blur: 16px;
+
+  /* ---- one radius scale ----
+     Panels take --radius; things inside a panel take --radius-sm; marks and
+     badges --radius-xs; pills and dots --radius-pill. Nothing else. */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-pill: 999px;
+}
+
+/* THE LIGHTER GLASS FOR WEAK PHONES. A blur behind every panel is the most
+   expensive thing on a cheap Android's GPU, so a phone the world code calls
+   weak (src/world/device.ts liteOn, which main.tsx writes to the page as
+   data-lite) gets no blur and glass solid enough to read without it. Every
+   skin and both modes follow, because only the strength changes. */
+html[data-lite="on"],
+html[data-lite="on"] .app {
+  --glass: color-mix(in srgb, var(--glass-tone) 97%, transparent);
+  --glass-2: color-mix(in srgb, var(--glass-tone), var(--text-primary) 6%);
+  --glass-3: color-mix(in srgb, var(--glass-tone), var(--text-primary) 12%);
+  --glass-blur: 0px;
 }
 
 /* ---------------- the ramps ----------------
@@ -841,6 +904,17 @@
   --dg-them: #1d2733;
   --dg-them-edge: rgba(255, 255, 255, 0.6);
   --dg-move: #f2c200;
+  /* THE CLUB'S OWN COLOURS, as markers only (2.0 stage 4, the Art Bible:
+     kit colours appear as team markers - a dot, a disc, a bar - never as a
+     wash over the interface). JS sets the pair per save on the app root
+     (App.tsx clubVars); these are the defaults before a career exists. */
+  --club1: var(--primary);
+  --club2: var(--surface-1);
+  /* ink over an ARBITRARY club colour: white, as it always was. JS sets
+     --club1 per save but never --club1-ink, and the first token cut pointed
+     this at --on-primary - near-black at night - which painted Northampton's
+     shirt numbers black-on-black (1.1:1, caught by nightcontrast). */
+  --club1-ink: var(--prop-ink);
   /* a club with no kit on file, home and away */
   --kit-home: #2f8f55;
   --kit-away: #b33a3a;
@@ -855,12 +929,37 @@
   /* the update pill's drop shadow (main.tsx, .upd-pill): it floats on the
      body over whatever screen is open, outside .app and its surfaces */
   --pill-shadow: rgba(0, 0, 0, 0.45);
+  /* 2.0 stage 4: the last stray values in the style files, given names.
+     --mask is the opaque end of a fade mask (only its alpha is read).
+     --edge-dark is the fine dark edge round a kit swatch or a crest, so a
+     white shirt still has a shape on a pale panel. --dg-chalk-faint is the
+     faintest pitch line. The --on-art inks are for words laid on a
+     photograph or the pitch (the title desk, the store card, the match),
+     which is dark in both modes. --pitch-veil is the dark pane a label or a
+     banner stands on over the pitch, and --art-shade the night-blue-black a
+     photograph is darkened with. */
+  --mask: #000000;
+  --edge-dark: rgba(0, 0, 0, 0.25);
+  --dg-chalk-faint: rgba(255, 255, 255, 0.18);
+  --on-art: #ffffff;
+  --on-art-soft: rgba(255, 255, 255, 0.74);
+  --on-art-faint: rgba(255, 255, 255, 0.55);
+  --pitch-veil: rgba(10, 14, 12, 0.88);
+  --pitch-veil-soft: rgba(8, 12, 18, 0.6);
+  --art-shade: #080c0a;
+  /* the disc's own rim and soft contact shadow (the bible keeps them) */
+  --disc-rim: rgba(255, 255, 255, 0.95);
+  --disc-glow: rgba(255, 255, 255, 0.28);
+  --disc-shadow: rgba(0, 0, 20, 0.6);
 }
 
-/* ---------------- focus and disabled, as rules ---------------- */
+/* ---------------- focus and disabled, as rules ----------------
+   The focus ring outranks everything (2.0 stage 4): a selected tile or chip
+   now marks itself with an outline where it once had an inset shadow, and the
+   ring a keyboard user follows must never be lost under that. */
 :where(.app) :focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
+  outline: 2px solid var(--focus-ring) !important;
+  outline-offset: 2px !important;
 }
 :where(.app) button:disabled,
 :where(.app) .btn:disabled {

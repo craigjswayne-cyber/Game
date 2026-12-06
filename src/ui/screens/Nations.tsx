@@ -32,12 +32,12 @@ function TestRankings({ game }: { game: GameState }) {
             const prevIdx = prevOrder.indexOf(code)
             const mine = game.natTeam === code
             return (
-              <tr key={code} style={mine ? { background: 'color-mix(in srgb, var(--gold) 14%, transparent)' } : undefined}>
+              <tr key={code} className={mine ? 'me' : undefined}>
                 <td className="num" style={{ fontWeight: 700 }}>{i + 1}</td>
                 {/* a nation missing from the last table is not a new
                     entry, only one the table had not ranked yet */}
                 <MoveCell from={prevIdx < 0 ? i : prevIdx} to={i} compared={prevOrder.length > 0} />
-                <td className="name" style={mine ? { fontWeight: 800 } : undefined}>
+                <td className="name" style={mine ? { fontWeight: 700 } : undefined}>
                   <Flag code={code} /> {nationName(code)}{mine ? t('world.agYou') : ''}
                 </td>
                 {/* the gap to the screen's edge is .natranks' last-child
@@ -189,7 +189,7 @@ export default function Nations() {
                     {rows(pool).map((r, i) => {
                       const q = through.size ? through.has(r.teamId) : i < (nc ? 1 : 2)
                       return (
-                        <tr key={r.teamId} style={game.natTeam === r.teamId ? { background: 'color-mix(in srgb, var(--gold) 14%, transparent)' } : undefined}>
+                        <tr key={r.teamId} className={game.natTeam === r.teamId ? 'me' : undefined}>
                           <td className="num muted" style={q ? { color: 'var(--text-positive)', fontWeight: 700 } : undefined}>{i + 1}</td>
                           <td className="name"><Flag code={r.teamId} /> {nationName(r.teamId)}</td>
                           <td className="num">{r.p}</td>
@@ -216,7 +216,7 @@ export default function Nations() {
                       const hw = f.played && f.homeScore > f.awayScore, aw = f.played && f.awayScore > f.homeScore
                       const mine = !!game.natTeam && (f.homeId === game.natTeam || f.awayId === game.natTeam)
                       return (
-                        <tr key={f.id} style={mine ? { background: 'color-mix(in srgb, var(--gold) 14%, transparent)' } : undefined}>
+                        <tr key={f.id} className={mine ? 'me' : undefined}>
                           <td className="name ko-tie">
                             <span className={f.played && !hw ? 'ko-out' : ''}>{side(f.homeId)}</span> <span className="muted">{t('common.v')}</span> <span className={f.played && !aw ? 'ko-out' : ''}>{sideR(f.awayId)}</span>
                           </td>

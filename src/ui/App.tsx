@@ -284,6 +284,11 @@ function Sacked() {
 function Overlays() {
   return (
     <>
+      {/* THE WORLD LAYER (2.0 stage 4). Every panel is glass over the world;
+          until the 3D world arrives (stages 5 to 7) this is what the glass sits
+          on: the canvas taken down towards black with a faint floodlit haze at
+          the top. Fixed, behind everything, never takes a tap. */}
+      <div className="world-layer" data-world="" aria-hidden="true" />
       <SaveWarning />
       <WeekWarning />
       <TurningVeil />
@@ -930,9 +935,6 @@ export default function App() {
       </header>
       <main className="content" data-screen={cur.screen} ref={mainRef} onScroll={e => noteScroll(cur, e.currentTarget.scrollTop)}>
         <VisitContext.Provider value={cur}><Suspense fallback={null}>{screen()}</Suspense></VisitContext.Provider>
-        {/* every page of the career carries a banner for a manager who is not
-            Pro (owner, 1.9.17); a page with its own slot keeps its own */}
-        <FloorAd screen={cur.screen} main={mainRef} />
       </main>
       <nav className="bottom-nav">
         {/* The order the user asked for, top to bottom: news, home, the hub,
@@ -979,6 +981,9 @@ export default function App() {
           </>
         )}
       </nav>
+      {/* THE ONE ADVERT SLOT (2.0 stage 4, Craig 5 Dec): under the nav on every
+          page of the career, for a manager who is not Pro (FloorAd.tsx) */}
+      <FloorAd screen={cur.screen} main={mainRef} />
 
       {menu && (
         <Veil onClose={() => setMenu(null)} className="submenu-veil" boxClassName="submenu">

@@ -136,19 +136,21 @@ export function Intro() {
   return (
     <div ref={el} className={`intro${leaving ? ' leaving' : ''}`} onClick={skip} role="presentation" data-testid="intro"
       style={{ '--art': `url(${titleArt})`, '--k': k } as CSSProperties}>
-      <div className="intro-room">
-        <div className="intro-art" />
+      {/* the intro is the title desk, the world's first scene: its light is the
+          world's, so it carries the world mark (2.0 stage 4) */}
+      <div className="intro-room" data-world="">
+        <div className="intro-art" data-world="" />
         {k > 0 && (
           <>
-            <div className="intro-tv" style={{ left: tv.left, top: tv.top, width: SPOT.tv.w * ART.w * k, height: SPOT.tv.h * ART.h * k }} />
-            <div className="intro-lamp" style={{ left: lamp.left, top: lamp.top }} />
+            <div className="intro-tv" data-world="" style={{ left: tv.left, top: tv.top, width: SPOT.tv.w * ART.w * k, height: SPOT.tv.h * ART.h * k }} />
+            <div className="intro-lamp" data-world="" style={{ left: lamp.left, top: lamp.top }} />
             <div className="intro-steam" style={{ left: mug.left, top: mug.top }}>
-              <i /><i /><i />
+              <i data-world="" /><i data-world="" /><i data-world="" />
             </div>
           </>
         )}
       </div>
-      <div className="intro-dark" />
+      <div className="intro-dark" data-world="" />
       <div className="intro-lockup">
         <div className="intro-badge"><BrandMark size={84} /></div>
         <div className="intro-word">PHASE</div>

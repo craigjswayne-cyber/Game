@@ -5,12 +5,12 @@
 /* ================= Dream Team of the round - magazine style ================= */
 .dt-board {
   margin: 10px 14px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   overflow: hidden;
-  background: var(--surface-3);
+  background: var(--glass-3);
 
 }
-.dt-board { background: var(--surface-2); }
+.dt-board { background: var(--glass-2); }
 .dt-head {
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   padding: 14px 10px 10px;
@@ -25,11 +25,9 @@
 .dt-head .dt-sub { font-size: 0.6875rem; text-transform: uppercase; }
 .dt-pitch {
   margin: 8px 12px 14px;
-  border-radius: 8px;
-  background:
-    linear-gradient(180deg, rgba(255,255,255,.08), rgba(0,0,0,.1)),
-    repeating-linear-gradient(180deg, var(--pitch-a) 0 42px, var(--pitch-b) 42px 84px);
-  border: 2px solid rgba(255, 255, 255, .5);
+  border-radius: var(--radius-sm);
+  background: var(--pitch-a);
+  border: 2px solid var(--dg-chalk-soft);
   padding: 10px 4px 12px;
 }
 .dt-row { display: flex; justify-content: space-evenly; margin: 2px 0; }
@@ -40,33 +38,33 @@
 }
 .dt-name {
   font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: .5px;
-  color: var(--prop-ink); text-shadow: 0 1px 2px rgba(0,0,0,.6);
+  color: var(--prop-ink);
   max-width: 86px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .dt-score {
   background: var(--info); color: var(--on-info);
   font-family: var(--cond); font-weight: 700; font-size: 0.6875rem;
-  padding: 1px 10px; border-radius: 3px;
-  box-shadow: 0 1px 3px rgba(0,0,0,.35);
+  padding: 1px 10px; border-radius: var(--radius-xs);
+
 }
 .wknd-row .vs {
   background: var(--border-strong); color: var(--text-primary);
   font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: 1px;
-  padding: 4px 12px; border-radius: 5px;
+  padding: 4px 12px; border-radius: var(--radius-xs);
 }
 .rt-bar {
   display: block; width: 100%; height: 4px; margin: 4px 0 2px;
-  background: var(--border-strong); border-radius: 2px; overflow: hidden;
+  background: var(--border-strong); border-radius: var(--radius-xs); overflow: hidden;
 }
 .rt-bar i {
-  display: block; height: 100%; border-radius: 2px;
-  background: linear-gradient(90deg, var(--pick), color-mix(in srgb, var(--pick) 55%, var(--primary)));
+  display: block; height: 100%; border-radius: var(--radius-xs);
+  background: var(--pick);
 }
 .rt-bar { background: var(--border-strong); }
 
 /* Results: a fixed score axis. See WeekResults for why three cells beat one. */
 .rs-h, .rs-a {
-  width: 30px; padding: 0; font-weight: 800;
+  width: 30px; padding: 0; font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 .rs-h { text-align: right; }
@@ -83,14 +81,14 @@
      token that does not exist in this stylesheet, so the fallback white was
      painted in both themes while the names followed --ink and went pale at
      night. See scripts/cssaudit.mjs, which now refuses a token nobody defines. */
-  background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
   font-size: 0.875rem;
   /* each ball arrives rather than appearing: the reveal is the point of the room */
   animation: draw-in .28s ease;
 }
 .draw-tie.ours { border-color: var(--gold); border-width: 2px; font-weight: 700; }
 .draw-num {
-  flex: 0 0 22px; height: 22px; border-radius: 11px;
+  flex: 0 0 22px; height: 22px; border-radius: var(--radius);
   background: var(--primary); color: var(--on-primary);
   font-size: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: center;
 }
@@ -98,7 +96,7 @@
 .draw-away { text-align: right; }
 .draw-v { color: var(--text-secondary); font-size: 0.75rem; }
 .draw-waiting { text-align: center; padding: 8px 0; }
-.draw-verdict { background: color-mix(in srgb, var(--gold) 10%, var(--surface-1)); border-color: color-mix(in srgb, var(--gold) 38%, var(--border)); }
+.draw-verdict { background: var(--glass); border-color: var(--gold); }
 .draw-next { margin-top: 10px; font-size: 1rem; }
 @keyframes draw-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .draw-verdict {
@@ -117,20 +115,20 @@
 .test-reads { margin: 6px 0 0; padding-left: 18px; font-size: 0.8125rem; line-height: 1.45; color: var(--text-secondary); }
 .test-reads li + li { margin-top: 2px; }
 .cap-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.cap-chip { min-height: 44px; padding: 6px 10px; font-weight: 600; }
-.cap-chip.sel { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); font-weight: 800; }
+.cap-chip { min-height: 44px; padding: 6px 10px; font-weight: 500; }
+.cap-chip.sel { border-color: var(--gold); outline: 1px solid var(--gold); outline-offset: -1px; font-weight: 700; }
 
 .walkout {
   position: fixed; inset: 0; z-index: 90;
   display: flex; flex-direction: column;
-  background: var(--canvas);
+  background: var(--backdrop);
   padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px calc(env(safe-area-inset-bottom, 0px) + 14px);
   overflow-y: auto;
 }
 .walkout .wo-band {
-  height: 6px; border-radius: 3px; margin-bottom: 10px;
-  background: linear-gradient(90deg, var(--wo-a) 0 50%, var(--wo-b) 50% 100%);
-  box-shadow: 0 0 0 1px var(--border);
+  height: 6px; border-radius: var(--radius-xs); margin-bottom: 10px;
+  position: relative; background: var(--wo-a);
+  outline: 1px solid var(--glass-line); outline-offset: 0;
 }
 .walkout .wo-head { display: flex; align-items: center; justify-content: center; gap: 6px; font-family: var(--cond); font-size: 1rem; flex-wrap: wrap; }
 .walkout .wo-body { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; gap: 6px; }
@@ -138,13 +136,13 @@
 .walkout p { margin: 0; font-size: 0.9375rem; line-height: 1.45; color: var(--text-secondary); }
 .walkout .wo-pitch {
   margin: 14px auto 4px; padding: 14px 6px; width: 100%; max-width: 460px;
-  border-radius: 12px; background: var(--pitch-a);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+  border-radius: var(--radius); background: var(--pitch-a);
+  outline: 1px solid var(--glass-line); outline-offset: -1px;
 }
 .walkout .wo-line { display: flex; justify-content: center; gap: 1px; }
 .walkout .wo-fig { width: 6%; max-width: 22px; height: auto; }
 .walkout .wo-anthems { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; font-size: 0.9375rem; color: var(--text-primary); }
-.walkout .wo-anthems li { padding: 8px 10px; border-radius: 8px; background: var(--surface-1); border: 1px solid var(--border); }
+.walkout .wo-anthems li { padding: 8px 10px; border-radius: var(--radius-sm); background: var(--glass); border: 1px solid var(--glass-line); }
 .walkout .wo-actions { padding-top: 10px; }
 .walkout .wo-actions .btn.block { width: 100%; min-height: 52px; font-size: 1.0625rem; margin: 0; }
 .walkout .wo-links { display: flex; justify-content: space-between; margin-top: 6px; }
@@ -164,8 +162,8 @@
 .walkout .wo-ritual { padding: 6px; overflow: hidden; }
 .walkout .wo-ritual svg { display: block; width: 100%; height: auto; }
 .walkout .wo-ritual text { font-family: var(--cond); }
-.walkout .wo-rit-mark { stroke: rgba(255,255,255,.4); stroke-width: .3; }
-.walkout .wo-rit-ten { stroke: rgba(255,255,255,.25); stroke-dasharray: 1.4 1.4; }
+.walkout .wo-rit-mark { stroke: var(--dg-chalk-soft); stroke-width: .3; }
+.walkout .wo-rit-ten { stroke: var(--dg-chalk-faint); stroke-dasharray: 1.4 1.4; }
 .walkout .wo-ritual-cap { display: grid; gap: 2px; }
 .walkout .wo-ritual-cap p { font-size: 0.8125rem; }
 @media (prefers-reduced-motion: no-preference) {
@@ -186,7 +184,7 @@
 /* the window as a campaign (1.9.14, NatCampaign.tsx) */
 .nc-steps { list-style: none; margin: 8px 0 4px; padding: 0; display: flex; gap: 4px; }
 .nc-steps li { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; hyphens: auto; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.6875rem; text-align: center; color: var(--text-muted); line-height: 1.2; }
-.nc-steps .nc-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-strong); display: grid; place-items: center; font-size: 0.6875rem; font-weight: 800; }
+.nc-steps .nc-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-strong); display: grid; place-items: center; font-size: 0.6875rem; font-weight: 700; }
 .nc-steps li.done { color: var(--text-secondary); }
 .nc-steps li.done .nc-dot { background: var(--text-positive); border-color: var(--text-positive); color: var(--canvas); }
 .nc-steps li.now { color: var(--text-primary); font-weight: 700; }
@@ -197,7 +195,7 @@
 .nc-reveal { padding: 0 4px 6px; }
 .nc-reveal-row { padding: 6px 12px; }
 .nc-social { margin: 8px 12px 0; display: grid; gap: 6px; }
-.nc-post { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: var(--surface-2); }
+.nc-post { border: 1px solid var(--glass-line); border-radius: var(--radius); padding: 8px 10px; background: var(--glass-2); }
 .nc-post-who { font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text-secondary); }
 .nc-post-text { margin: 2px 0 4px; overflow-wrap: anywhere; }
 .nc-post-likes { font-size: 0.6875rem; color: var(--text-muted); }
@@ -205,14 +203,14 @@
 /* ---- the nation's colours, the unveiling, the era (1.9.14, NatOccasion.tsx) ---- */
 .nat-band { margin: 10px 14px 6px; }
 .nat-band .nb-stripe {
-  height: 8px; border-radius: 4px;
-  background: linear-gradient(90deg, var(--nb-a) 0 50%, var(--nb-b) 50% 100%);
-  box-shadow: 0 0 0 1px var(--border);
+  height: 8px; border-radius: var(--radius-xs);
+  position: relative; background: var(--nb-a);
+  outline: 1px solid var(--glass-line); outline-offset: 0;
 }
 .nat-band .nb-row { display: flex; align-items: center; gap: 10px; padding: 8px 2px 0; }
 .nat-band .nb-row b { font-family: var(--cond); font-size: 1.25rem; letter-spacing: .5px; color: var(--text-primary); }
 .nat-unveil {
-  position: fixed; inset: 0; z-index: 95; background: var(--canvas); overflow-y: auto;
+  position: fixed; inset: 0; z-index: 95; background: var(--backdrop); overflow-y: auto;
   display: flex; flex-direction: column;
   padding: calc(env(safe-area-inset-top, 0px) + 6px) 0 calc(env(safe-area-inset-bottom, 0px) + 14px);
 }
@@ -232,26 +230,33 @@
 
 /* the anthems: one line each side of halfway, facing the main stand (1.9.14) */
 .walkout .wo-anthem-line { position: relative; padding: 26px 6px 6px; }
-.walkout .wo-anthem-line .wo-mark { position: absolute; top: 0; bottom: 20px; width: 0; border-left: 2px solid rgba(255,255,255,.4); }
+.walkout .wo-anthem-line .wo-mark { position: absolute; top: 0; bottom: 20px; width: 0; border-left: 2px solid var(--dg-chalk-soft); }
 .walkout .wo-anthem-line .wo-half { left: 50%; }
-.walkout .wo-anthem-line .wo-ten { border-left-style: dashed; border-left-color: rgba(255,255,255,.25); }
+.walkout .wo-anthem-line .wo-ten { border-left-style: dashed; border-left-color: var(--dg-chalk-faint); }
 .walkout .wo-anthem-line .wo-ten-l { left: 30%; }
 .walkout .wo-anthem-line .wo-ten-r { left: 70%; }
 .walkout .wo-anthem-line .wo-row { position: relative; display: flex; justify-content: space-between; gap: 6px; }
 .walkout .wo-anthem-line .wo-side { flex: 1 1 0; min-width: 0; }
 .walkout .wo-anthem-line .wo-line { gap: 0; }
 .walkout .wo-anthem-line .wo-fig { width: calc(100% / 15); max-width: 14px; }
-.walkout .wo-stand-label { position: relative; margin-top: 8px; padding-top: 4px; border-top: 2px solid rgba(255,255,255,.4); font-size: 0.6875rem; letter-spacing: 1px; text-transform: uppercase; color: var(--on-hero-soft); }
+.walkout .wo-stand-label { position: relative; margin-top: 8px; padding-top: 4px; border-top: 2px solid var(--dg-chalk-soft); font-size: 0.6875rem; letter-spacing: 1px; text-transform: uppercase; color: var(--on-hero-soft); }
 .cap-chip .muted { margin-left: 6px; }
 
 /* the tour office (1.9.16): the Isles coach's three appointments */
-.tour-office .to-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--border); }
+.tour-office .to-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--glass-line); }
 .tour-office .to-role { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
 .tour-office .to-who { font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tour-office .to-btn { min-height: 44px; padding: 6px 12px; font-size: 0.8125rem; flex: none; }
-.tour-office .to-list { max-height: 268px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin: 0 0 8px; }
-.tour-office .to-pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 6px 10px; background: none; border: 0; border-top: 1px solid var(--border); color: inherit; font: inherit; font-size: 0.8125rem; text-align: left; }
+.tour-office .to-list { max-height: 268px; overflow-y: auto; border: 1px solid var(--glass-line); border-radius: var(--radius-sm); margin: 0 0 8px; }
+.tour-office .to-pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 6px 10px; background: none; border: 0; border-top: 1px solid var(--glass-line); color: inherit; font: inherit; font-size: 0.8125rem; text-align: left; }
 .tour-office .to-pick:first-child { border-top: 0; }
-.tour-office .to-pick.sel { box-shadow: inset 3px 0 0 var(--gold); }
+.tour-office .to-pick.sel { border-left: 3px solid var(--gold); }
 .tour-office .to-pn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tour-office .to-px { flex: none; color: var(--gold); font-weight: 700; font-size: 0.75rem; }
+
+/* the second colour of a two-colour band: its own flat half (2.0 stage 4) */
+.walkout .wo-band::after, .nat-band .nb-stripe::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 50%; right: 0;
+}
+.walkout .wo-band::after { background: var(--wo-b); border-radius: 0 3px 3px 0; }
+.nat-band .nb-stripe::after { background: var(--nb-b); border-radius: 0 4px 4px 0; }

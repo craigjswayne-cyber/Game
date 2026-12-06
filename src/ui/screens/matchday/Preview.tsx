@@ -432,7 +432,7 @@ export function Preview({ fxId }: { fxId: number }) {
           <span>{mine.toFixed(1)}</span><b style={{ color: 'var(--info)' }}>{label}</b><span>{theirs.toFixed(1)}</span>
         </div>
         <div style={{ height: 8, background: 'var(--border-strong)', borderRadius: 4, overflow: 'hidden', display: 'flex' }}>
-          <div style={{ width: `${pct}%`, background: 'var(--club1)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.15)' }} />
+          <div style={{ width: `${pct}%`, background: 'var(--club1)' }} />
           <div style={{ flex: 1, background: game.clubs[opp]?.colors[0] ?? 'var(--gold)', opacity: .85 }} />
         </div>
       </div>
@@ -454,7 +454,7 @@ export function Preview({ fxId }: { fxId: number }) {
     return (
       <tr key={slot} {...rowNavTr(() => tapSlot(slot))}
         className={`${prob ? 'prob-row' : ''}${sel === slot ? ' held-row' : ''}`}>
-        <td className="num" style={{ fontFamily: 'monospace', fontWeight: 700, width: 26 }}>{shirt}</td>
+        <td className="num" style={{ fontFamily: 'var(--cond)', fontWeight: 700, width: 26 }}>{shirt}</td>
         <td style={{ width: 38 }}><PosBadge pos={pos} /></td>
         <td className="name">
           {p ? p.name : <span className="muted">{t('matchday.tapToPick')}</span>}
@@ -529,12 +529,12 @@ export function Preview({ fxId }: { fxId: number }) {
             </div>
           )}
           {hasBad && fixedLineup && (
-            <div className="meta" style={{ marginTop: 8, textAlign: 'center', color: 'var(--text-negative)', fontWeight: 600 }}>
+            <div className="meta" style={{ marginTop: 8, textAlign: 'center', color: 'var(--text-negative)', fontWeight: 500 }}>
               {t('matchday.fixItNote')}
             </div>
           )}
           {hasBad && !fixedLineup && (
-            <div className="meta" style={{ marginTop: 8, textAlign: 'center', color: 'var(--text-negative)', fontWeight: 600 }}>
+            <div className="meta" style={{ marginTop: 8, textAlign: 'center', color: 'var(--text-negative)', fontWeight: 500 }}>
               {t('matchday.crisisNote')}
             </div>
           )}
@@ -614,7 +614,7 @@ export function Preview({ fxId }: { fxId: number }) {
         {(() => {
           const bill = matchStakes(game, fx)
           return bill ? (
-            <div className="card" style={{ ...acc('var(--gold)'), fontWeight: 600 }}>{bill}</div>
+            <div className="card" style={{ ...acc('var(--gold)'), fontWeight: 500 }}>{bill}</div>
           ) : null
         })()}
 
@@ -1005,7 +1005,7 @@ export function Preview({ fxId }: { fxId: number }) {
                 {rows.map(r => (
                   <div key={r.key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0', borderBottom: '1px solid var(--border)', fontSize: '0.8125rem' }}>
                     <span><span style={{ color: 'var(--text-muted)', fontFamily: 'var(--cond)', textTransform: 'uppercase', letterSpacing: .5, fontSize: '0.6875rem' }}>{r.key}</span> · {surname(r.a.name)} & {surname(r.b.name)}</span>
-                    <span style={{ color: r.g >= 25 ? 'var(--text-positive)' : r.g < 5 ? 'var(--text-negative)' : 'var(--text-secondary)', fontWeight: 600 }}>
+                    <span style={{ color: r.g >= 25 ? 'var(--text-positive)' : r.g < 5 ? 'var(--text-negative)' : 'var(--text-secondary)', fontWeight: 500 }}>
                       {t('matchday.partTogether', { n: r.g, tier: r.tier })}
                     </span>
                   </div>

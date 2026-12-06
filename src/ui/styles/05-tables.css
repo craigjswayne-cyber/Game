@@ -4,9 +4,9 @@
 .tblwrap {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  background: var(--surface-1);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  background: var(--glass);
+  border-top: 1px solid var(--glass-line);
+  border-bottom: 1px solid var(--glass-line);
 }
 .dtable { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
 .dtable th {
@@ -21,7 +21,9 @@
   text-align: left;
   padding: 9px 7px 7px;
   border-bottom: 2px solid var(--border-strong);
-  background: var(--surface-1);
+  /* the glass's own tone, solid: rows scroll under a sticky head, and words
+     over words do not read (2.0 stage 4) */
+  background: var(--glass-tone);
   position: sticky;
   top: 0;
   white-space: nowrap;
@@ -29,17 +31,17 @@
 }
 .dtable td {
   padding: 7px 6px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--glass-line);
   white-space: nowrap;
   font-weight: 500;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
-.dtable td.name { color: var(--text-primary); font-weight: 600; font-size: 0.8125rem; max-width: 168px; overflow: hidden; text-overflow: ellipsis; }
+.dtable td.name { color: var(--text-primary); font-weight: 500; font-size: 0.8125rem; max-width: 168px; overflow: hidden; text-overflow: ellipsis; }
 .dtable tr:active td { background: var(--row-hover-bg); }
-.dtable.zebra tbody tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 45%, var(--surface-1)); }
+.dtable.zebra tbody tr:nth-child(even) td { background: var(--wash); }
 .dtable.zebra tbody tr:nth-child(even).me td,
-.dtable.zebra tbody tr.me td { background: color-mix(in srgb, var(--club1) 9%, var(--surface-1)); }
+.dtable.zebra tbody tr.me td { background: transparent; }
 .dtable .num { text-align: right; }
 /* THE LAST COLUMN BREATHES. Points ended 3-6px from the screen edge - inside
    the viewport, so no probe called it clipped, but on a phone bezel it reads
@@ -148,14 +150,22 @@
    relegation red as INLINE backgrounds, and an inline style beats a stylesheet.
    A shadow is a different property, so a side that is both yours and in the
    playoffs keeps the gold and still gets the bar. */
+/* YOUR SIDE IS A DOT AND BOLD (2.0 stage 4, the Art Bible: kit colour only
+   as a marker). The club-colour wash, its hairlines and the green bar are
+   gone; the row reads in the full ink and bold, and a dot sits at the head
+   of it the way the disc does: your first kit colour, ringed in the second,
+   so a black or a white shirt still shows on the glass. */
 .dtable .me td {
-  background: color-mix(in srgb, var(--club1) 16%, var(--surface-1));
   color: var(--text-primary);
   font-weight: 700;
-  border-top: 1px solid color-mix(in srgb, var(--club1) 45%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--club1) 45%, transparent);
 }
-.dtable tr.me td:first-child { box-shadow: inset 3px 0 0 var(--primary); }
+.dtable tr.me td:first-child { position: relative; }
+.dtable tr.me td:first-child::before {
+  content: ''; position: absolute; left: 5px; top: 50%;
+  width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%;
+  background: var(--club1);
+  outline: 1.5px solid var(--club2); outline-offset: 0;
+}
 
 .th-sort { cursor: pointer; user-select: none; }
 /* The sort control is a real button inside the header cell (WCAG 2.1.1), dressed
@@ -172,7 +182,13 @@
 /* lineup tap-to-swap: the player you're "holding" */
 .dtable tr.held-row td {
   background: var(--row-selected-bg) !important;
-  box-shadow: inset 3px 0 0 var(--row-selected-border);
+}
+/* the held row's bar down its left edge: a drawn line on the first cell, so
+   no column changes width while a player is held (2.0 stage 4: not a shadow) */
+.dtable tr.held-row td:first-child { position: relative; }
+.dtable tr.held-row td:first-child::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--row-selected-border);
 }
 .stat-bar i.a { right: 0; transform-origin: right center; }
 
@@ -324,7 +340,7 @@
 .dtable td.name, .dtable th { letter-spacing: -0.1px; }
 .dtable td { font-weight: 500; }
 /* a name is the one thing in the row you read rather than scan */
-.dtable td.name { font-weight: 600; letter-spacing: -0.15px; }
+.dtable td.name { font-weight: 500; letter-spacing: -0.15px; }
 .brief-who .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---- the game-time ledger's status picker (F18) --------------------------
@@ -336,7 +352,7 @@
   width: auto; max-width: 148px;
   padding: 3px 6px; margin: 0;
   font-size: 0.75rem; font-weight: 700;
-  border-width: 1px; border-radius: 6px;
+  border-width: 1px; border-radius: var(--radius-sm);
 }
 @media (orientation: portrait) {
 
@@ -355,8 +371,8 @@
      412px screen the squad and market tables are all wider than the screen, and
      without an edge there is nothing to say the columns continue. */
   .tblwrap {
-    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
-    mask-image: linear-gradient(90deg, #000 calc(100% - 20px), transparent);
+    -webkit-mask-image: linear-gradient(90deg, var(--mask) calc(100% - 20px), transparent);
+    mask-image: linear-gradient(90deg, var(--mask) calc(100% - 20px), transparent);
   }
   /* except the ones that now fit: a fade promising more columns to the right of
      a table that ends at the screen edge is a lie, and it dimmed the last column
@@ -388,10 +404,10 @@
 /* ---- the room before the team talk (1.8.0, MoodTable.tsx) ---- */
 .mood-wrap { padding: 0 14px 8px; }
 .mood-sum { font-size: 0.75rem; color: var(--text-muted); margin: 2px 0 6px; }
-.mood-table td.nm { font-weight: 600; white-space: nowrap; }
+.mood-table td.nm { font-weight: 500; white-space: nowrap; }
 .mood-table td.num { width: 26px; font-variant-numeric: tabular-nums; color: var(--text-muted); }
 .mood-chip {
-  display: inline-block; padding: 2px 8px; border-radius: 9px; font-size: 0.75rem;
+  display: inline-block; padding: 2px 8px; border-radius: var(--radius-sm); font-size: 0.75rem;
   border: 1.5px solid var(--border-strong); white-space: nowrap;
 }
 .mood-chip.good { border-color: var(--primary); background: var(--primary-tint); }
@@ -410,7 +426,7 @@
 }
 .mood-fold > summary::-webkit-details-marker { display: none; }
 .mood-fold .mood-wrap { padding: 0 0 6px; }
-.talk-react .tr-list .nm { font-weight: 600; font-size: 0.8125rem; overflow-wrap: anywhere; line-height: 1.25; }
+.talk-react .tr-list .nm { font-weight: 500; font-size: 0.8125rem; overflow-wrap: anywhere; line-height: 1.25; }
 .talk-react .mood-chip { display: inline-flex; align-items: center; gap: 5px; }
 .mp-table td.nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
 .mp-grid col.c-shirt { width: 30px; }
@@ -465,8 +481,8 @@
 .gt-pick::before {
   content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 24px;
   transform: translateY(-50%); pointer-events: none;
-  border: 1px solid var(--border-strong); border-radius: 6px;
-  background: var(--surface-1);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  background: var(--glass);
 }
 .gt-pick .gt-sel {
   position: relative; display: block;
@@ -543,16 +559,16 @@
 /* ---- everyone, or free agents: the first choice on the market (1.9.16, Transfers.tsx) ---- */
 .fa-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 14px 8px; }
 .fa-switch button {
-  min-height: 44px; padding: 6px 10px; border-radius: 10px; cursor: pointer;
-  background: var(--surface-1); color: var(--text-secondary); border: 1.5px solid var(--border);
+  min-height: 44px; padding: 6px 10px; border-radius: var(--radius); cursor: pointer;
+  background: var(--glass); color: var(--text-secondary); border: 1.5px solid var(--glass-line);
   font: inherit; font-weight: 700; font-size: 0.875rem;
 }
-.fa-switch button.on { color: var(--gold); border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--surface-1)); }
+.fa-switch button.on { color: var(--gold); border-color: var(--gold); background: var(--gold-tint); }
 
 /* the knockout rounds on the Nations screen (1.9.16): a heading a round, the beaten side dimmed */
 .ko-round { padding: 10px 16px 2px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.6875rem; color: var(--gold); }
 .ko-tie .ko-out { color: var(--text-muted); }
 [data-ko-round="F"] .dtable td { font-size: 1rem; padding-top: 12px; padding-bottom: 12px; }
 /* the letter from the four unions */
-.isles-invite { border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 8%, var(--surface-1)); }
+.isles-invite { border: 1px solid var(--gold); background: var(--glass); }
 .isles-invite-head { padding: 0 10px 6px; font-size: 1.25rem; font-weight: 700; line-height: 1.2; }

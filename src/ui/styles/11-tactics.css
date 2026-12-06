@@ -3,7 +3,7 @@
    order it had, and theme.css imports the files in cascade order.  */
 .slider-row .lbls { display: flex; justify-content: space-between; font-size: 0.6875rem; font-weight: 500; color: var(--text-muted); margin-bottom: 3px; }
 .slider-row .lbls b { color: var(--primary); font-family: var(--cond); font-size: 0.875rem; text-transform: uppercase; letter-spacing: .8px; }
-.club-pick .cname { font-weight: 650; flex: 1; font-size: 0.875rem; }/* ================= Pre-match: speeches & ready check ================= */
+.club-pick .cname { font-weight: 500; flex: 1; font-size: 0.875rem; }/* ================= Pre-match: speeches & ready check ================= */
 .speech-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -11,9 +11,9 @@
 }
 .speech-tile {
   display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
-  background: var(--surface-1);
-  border: 1.5px solid var(--border);
-  border-radius: 9px;
+  background: var(--glass);
+  border: 1.5px solid var(--glass-line);
+  border-radius: var(--radius-sm);
   padding: 10px 11px;
   text-align: left;
 
@@ -32,13 +32,15 @@
    that lifts it, the name sits on a dark label and the role on a gold tag, as
    a broadcast graphic does, so they read whatever the grass or the kit is
    doing. */
-.form-chip .fc-kit {
-  position: relative; display: block; line-height: 0;
+.form-chip .fc-kit { position: relative; display: block; line-height: 0; }
+/* the rim and the contact shadow belong to the shirt itself, which is the
+   board's counter and keeps its shadow (the bible's disc rule) */
+.form-chip .fc-kit svg {
   filter:
-    drop-shadow(0 0 .6px rgba(255, 255, 255, .95))
-    drop-shadow(0 0 .6px rgba(255, 255, 255, .95))
-    drop-shadow(0 0 5px rgba(255, 255, 255, .28))
-    drop-shadow(0 2px 3px rgba(0, 0, 20, .6));
+    drop-shadow(0 0 .6px var(--disc-rim))
+    drop-shadow(0 0 .6px var(--disc-rim))
+    drop-shadow(0 0 5px var(--disc-glow))
+    drop-shadow(0 2px 3px var(--disc-shadow));
 }
 /* ON A PRINTED PANEL, because the number has to read on a white kit and on a
    black one. A bare white numeral was measured on Leicester's shirt and
@@ -47,24 +49,24 @@
   position: absolute; left: 50%; top: 46%;
   transform: translate(-50%, -50%);
   min-width: 15px; padding: 0 3px;
-  border-radius: 4px;
-  background: rgba(8, 12, 18, .58);
-  font-family: var(--cond); font-size: 0.75rem; font-weight: 800; line-height: 15px;
-  text-align: center; color: var(--on-hero);
+  border-radius: var(--radius-xs);
+  background: var(--pitch-veil-soft);
+  font-family: var(--cond); font-size: 0.75rem; font-weight: 700; line-height: 15px;
+  text-align: center; color: var(--on-art);
   pointer-events: none;
 }
 .form-chip .fc-name {
   font-size: 0.6875rem; font-weight: 700; max-width: 76px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  margin-top: 2px; padding: 1px 5px; border-radius: 4px;
-  background: rgba(8, 12, 18, .78);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .14);
+  margin-top: 2px; padding: 1px 5px; border-radius: var(--radius-xs);
+  background: var(--pitch-veil);
+  outline: 1px solid var(--dg-chalk-faint); outline-offset: 0;
   line-height: 14px;
 }
 .form-chip .fc-role {
-  font-family: var(--cond); font-size: 0.6875rem; font-weight: 800;
+  font-family: var(--cond); font-size: 0.6875rem; font-weight: 700;
   letter-spacing: 1px; color: var(--on-gold);
-  padding: 0 4px; border-radius: 3px; line-height: 12px;
+  padding: 0 4px; border-radius: var(--radius-xs); line-height: 12px;
   background: var(--gold-fill);
 }
 
@@ -83,7 +85,7 @@
      you cannot read is worse than one more swipe. The class stays so the markup
      and the reasoning stay together. */
   .sel-split { display: block; } }
-.lead-sheet tr.sel td { background: color-mix(in srgb, var(--gold) 14%, transparent); }
+.lead-sheet tr.sel td { background: var(--gold-tint); }
 @media (orientation: landscape) and (min-width: 640px) {
   .talk-modal .speech-grid {
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -94,14 +96,14 @@
 .game-pick button.sel {
   background: var(--row-selected-bg);
   color: var(--primary);
-  box-shadow: inset 0 0 0 1.5px var(--row-selected-border);
+  outline: 1.5px solid var(--row-selected-border); outline-offset: -1.5px;
 }
 .speech-tile.sel {
   border-color: var(--pick);
-  box-shadow: inset 0 0 0 2px var(--pick);
+  outline: 2px solid var(--pick); outline-offset: -2px;
 }
 .speech-tile.sel {
-  background: color-mix(in srgb, var(--pick) 26%, var(--surface-1));
+  background: var(--row-selected-bg);
 }
 .speech-tile.sel b { color: var(--text-primary); }
 .speech-tile.sel b { color: var(--text-primary); }
@@ -109,7 +111,7 @@
 .speech-tile.sel::after {
   content: '✓';
   position: absolute; top: 3px; right: 5px;
-  font-size: 0.6875rem; font-weight: 800; line-height: 1;
+  font-size: 0.6875rem; font-weight: 700; line-height: 1;
   color: var(--pick-ink);
   background: var(--pick);
   border-radius: 50%;
@@ -132,7 +134,7 @@
    readable without a modal per player. */
 .brief-list { padding: 3px 14px; display: grid; gap: 4px; }
 .brief-row {
-  background: var(--surface-2); border-radius: 8px; padding: 5px 8px;
+  background: var(--glass-2); border-radius: var(--radius-sm); padding: 5px 8px;
 
 }
 @media (orientation: landscape) and (min-width: 700px) {
@@ -144,7 +146,7 @@
 
 .brief-who { display: flex; align-items: center; gap: 6px; font-size: 0.8125rem; }
 .brief-who .num {
-  font-family: monospace; font-weight: 700; min-width: 18px;
+  font-family: var(--cond); font-weight: 700; min-width: 18px;
   color: var(--text-secondary); font-size: 0.75rem;
 }
 
@@ -156,7 +158,7 @@
    it was 112px wide and a lineout's jumper was a four-pixel dot. The
    four-way calls (exit, kick, penalty) are two by two, like the grid they
    replaced. */
-.dg { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 6px; }
+.dg { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: var(--radius-sm); }
 .routine-grid.sp-routines { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .sp-call { align-items: stretch; gap: 6px; padding: 7px; }
 .sp-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 0 2px 2px; }
@@ -205,7 +207,7 @@
 .st-body b { font-size: 0.8438rem; color: var(--text-primary); }
 .st-body .st-tag { font-size: 0.7188rem; font-weight: 700; color: var(--text-secondary); }
 .st-body .d { font-size: 0.7188rem; color: var(--text-muted); line-height: 1.4; }
-.st-body .mv-warn { color: var(--text-negative); font-weight: 600; }
+.st-body .mv-warn { color: var(--text-negative); font-weight: 500; }
 @media (min-width: 700px) {
   .routine-grid.st-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
   .st-body { grid-template-columns: minmax(0, 240px) minmax(0, 1fr); } }
@@ -230,7 +232,7 @@
 .mv-want { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .mv-callchip {
   display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
-  border-radius: 10px; min-height: 44px; text-align: left; min-width: 0;
+  border-radius: var(--radius); min-height: 44px; text-align: left; min-width: 0;
 }
 .mv-callchip b { font-size: 0.6875rem; line-height: 1.2; }
 .mv-callchip span { font-size: 0.6875rem; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
@@ -247,7 +249,7 @@
 .mv-slots { display: flex; flex-direction: column; gap: 6px; }
 .mv-slots .mv-slot {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  min-height: 44px; padding: 6px 12px; background: var(--surface-3); text-align: left;
+  min-height: 44px; padding: 6px 12px; background: var(--glass-3); text-align: left;
 }
 .mv-slots .mv-slot b { font-size: 0.7812rem; flex: none; }
 .mv-slots .mv-slot span { font-size: 0.6875rem; opacity: .8; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -260,23 +262,23 @@
 .b23-kit {
   position: relative; display: block; line-height: 0;
   padding: 3px; border-radius: 50%;
-  background: rgba(8, 12, 18, .55);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .35);
+  background: var(--pitch-veil-soft);
+  outline: 1px solid var(--dg-chalk-soft); outline-offset: 0;
 }
-.b23-seat .b23-kit { background: var(--surface-3); box-shadow: 0 0 0 1px var(--border-strong); }
+.b23-seat .b23-kit { background: var(--glass-3); outline: 1px solid var(--border-strong); outline-offset: 0; }
 .b23-num {
   position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
-  padding: 0 2px; border-radius: 3px; background: rgba(8, 12, 18, .58);
-  font-family: var(--cond); font-size: 0.6875rem; font-weight: 800; line-height: 12px; color: var(--on-hero);
+  padding: 0 2px; border-radius: var(--radius-xs); background: var(--pitch-veil-soft);
+  font-family: var(--cond); font-size: 0.6875rem; font-weight: 700; line-height: 12px; color: var(--on-art);
 }
-.b23-bench { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+.b23-bench { background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius); padding: 8px; }
 .b23-seats {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 6px;
   padding-bottom: 8px; border-bottom: 4px solid var(--border-strong);
 }
 .b23-seat {
   display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0;
-  padding: 6px 2px; border-radius: 8px; background: var(--surface-2); text-align: center;
+  padding: 6px 2px; border-radius: var(--radius-sm); background: var(--glass-2); text-align: center;
 }
 .b23-sname { font-size: 0.6875rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .b23-brief { display: inline-flex; align-items: center; gap: 3px; font-size: 0.6875rem; line-height: 1.2; color: var(--text-muted); }
@@ -292,7 +294,7 @@
 
 /* the bench's clock: the two rules the engine keeps, on the eighty minutes */
 .bclock { margin-top: 8px; }
-.bclock-bar { position: relative; height: 10px; margin: 6px 10px 0; border-radius: 5px; background: var(--surface-2); }
+.bclock-bar { position: relative; height: 10px; margin: 6px 10px 0; border-radius: var(--radius-xs); background: var(--glass-2); }
 .bclock-late { position: absolute; left: 80%; right: 0; top: 0; bottom: 0; border-radius: 0 5px 5px 0; background: var(--gold-fill); }
 .bclock-ht { position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: var(--border-strong); }
 .bclock-mark { position: absolute; left: 80%; top: -4px; bottom: -4px; width: 2px; background: var(--gold); }
@@ -318,7 +320,7 @@
 .prep-ico {
   display: flex; align-items: center; justify-content: center;
   width: 34px; height: 34px; border-radius: 50%;
-  background: var(--surface-2); color: var(--text-secondary);
+  background: var(--glass-2); color: var(--text-secondary);
 }
 .prep-ico svg { width: 20px; height: 20px; }
 .prep-card.sel .prep-ico { background: var(--pick); color: var(--pick-ink); }
@@ -332,7 +334,7 @@
 .prep-tag {
   position: absolute; top: -7px; right: 8px;
   font-size: 0.6875rem; font-weight: 700; letter-spacing: .4px; text-transform: uppercase;
-  padding: 1px 6px; border-radius: 8px;
+  padding: 1px 6px; border-radius: var(--radius-sm);
   background: var(--gold-fill, var(--gold)); color: var(--on-gold);
 }
 @media (min-width: 700px) {
@@ -345,19 +347,19 @@
 .plan-stack { display: flex; flex-direction: column; gap: 6px; }
 .plan-opt {
   display: flex; align-items: center; width: 100%; min-height: 48px; padding: 8px 12px;
-  text-align: left; border-radius: 10px; border: 1px solid var(--border);
-  background: var(--surface-2); color: var(--text-primary); cursor: pointer;
+  text-align: left; border-radius: var(--radius); border: 1px solid var(--glass-line);
+  background: var(--glass-2); color: var(--text-primary); cursor: pointer;
 }
 .plan-opt:active { background: var(--row-hover-bg); }
 .plan-opt.on {
-  border-color: var(--pick); box-shadow: inset 0 0 0 2px var(--pick);
-  background: color-mix(in srgb, var(--pick) 26%, var(--surface-1));
+  border-color: var(--pick); outline: 2px solid var(--pick); outline-offset: -2px;
+  background: var(--row-selected-bg);
 }
 .prep-plans .prep-line { margin: 6px 2px 0; }
 .prep-info {
   width: 26px; height: 26px; border-radius: 50%;
   display: inline-flex; align-items: center; justify-content: center;
-  border: 1.5px solid var(--border-strong); background: var(--surface-1); color: var(--text-secondary);
+  border: 1.5px solid var(--border-strong); background: var(--glass); color: var(--text-secondary);
   font-family: var(--sans); font-weight: 700; font-style: italic; font-size: 0.875rem; line-height: 1;
 }
 .prep-info.on { background: var(--pick); color: var(--pick-ink); border-color: var(--pick); }

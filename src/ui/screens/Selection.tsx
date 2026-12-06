@@ -147,7 +147,7 @@ export default function SelectionPane() {
   // forwards' and backs' tables up as one grid)
   const slotPlayer = (slot: number) => { const pid = tac.lineup[slot]; return pid != null ? game.players[pid] : null }
   const SLOT_COLS: Col<number>[] = [
-    { id: 'num', align: 'right', td: () => ({ style: { fontFamily: 'monospace', fontWeight: 700 } }), cell: slot => (slot < 15 ? XV_SLOTS[slot].shirt : seats[slot - 15].shirt) },
+    { id: 'num', align: 'right', td: () => ({ style: { fontFamily: 'var(--cond)', fontWeight: 700 } }), cell: slot => (slot < 15 ? XV_SLOTS[slot].shirt : seats[slot - 15].shirt) },
     { id: 'pos', cell: slot => <PosBadge pos={slotPos(slot)} /> },
     {
       id: 'name', className: 'name',

@@ -1,4 +1,4 @@
-import { AdSlot } from '../AdSlot'
+import { AdPlaceMark } from '../FloorAd'
 import { TwoStep } from '../components'
 import { NewsBody, NewsGo, plainNews } from '../NewsBody'
 import { useEffect, useRef, useState } from 'react'
@@ -210,7 +210,7 @@ export default function Inbox() {
         <div className="muted" style={{ padding: 14 }}>
           {t('inbox.emptyReader', { days: RECALL_DAYS })}
         </div>
-        <AdSlot place="news-foot" />
+        <AdPlaceMark place="news-foot" />
       </>
     )
   }
@@ -288,7 +288,7 @@ export default function Inbox() {
           too". The reader is one story and its arrows again; the cue still
           serves the unread queue in order. */}
       {/* the floor under the story carries a banner (owner, 1.8.3) */}
-      <AdSlot place="news-foot" />
+      <AdPlaceMark place="news-foot" />
       <div className="spacer" />
     </>
   )

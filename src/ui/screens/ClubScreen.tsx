@@ -53,11 +53,9 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
         <button className={ctab === 'squad' ? 'active' : ''} onClick={() => setCtab('squad')}>{t('club.tabSquad')}</button>
         <button className={ctab === 'story' ? 'active' : ''} onClick={() => setCtab('story')}>{t('club.tabHistory')}</button>
       </div>
-      {ctab === 'club' && <div className="card" style={{ position: 'relative', overflow: 'hidden', paddingTop: 18 }}>
-        <div style={{
-          position: 'absolute', top: 0, left: 0, right: 0, height: 6,
-          background: `linear-gradient(90deg, ${club.colors[0]} 0 65%, ${club.colors[1]} 65% 100%)`,
-        }} />
+      {ctab === 'club' && <div className="card" style={{ position: 'relative', overflow: 'hidden' }}>
+        {/* the kit strip along the top went in 2.0 stage 4: the crest and the
+            shirt beside the name already carry the club's colours */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <Crest club={club} size={40} mr={10} />
           <h3 style={{ fontSize: '1.25rem', flex: 1 }}>{club.name}</h3>
@@ -316,7 +314,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                     )}
                   </div>
                   {boardMsg?.id === a.id && (
-                    <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 600, marginTop: 4, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
+                    <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 500, marginTop: 4, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
                       {boardMsg.text}
                     </div>
                   )}
@@ -347,7 +345,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                       )}
                     </div>
                     {boardMsg?.id === 'wages' && (
-                      <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 600, marginTop: 4, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
+                      <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 500, marginTop: 4, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
                         {boardMsg.text}
                       </div>
                     )}

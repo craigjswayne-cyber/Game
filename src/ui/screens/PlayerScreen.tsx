@@ -179,7 +179,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
               {p.intl ? t('player.international') : ''}{p.youth ? t('player.academyGrad') : ''}
             </div>
             {club && (
-              <button className="meta club-link" style={{ color: 'var(--info)', fontWeight: 600, marginTop: 2 }}
+              <button className="meta club-link" style={{ color: 'var(--info)', fontWeight: 500, marginTop: 2 }}
                 onClick={() => go('club', club.id)}>
                 {club.name} ›
               </button>
@@ -483,7 +483,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         const to = d.kind === 'buy' ? game.clubs[game.userClubId] : game.clubs[d.clubId]
         return (
           <div className="card" data-deal={d.kind} style={{ ...acc('var(--gold)') }}>
-            <div className="meta" style={{ fontWeight: 600 }}>
+            <div className="meta" style={{ fontWeight: 500 }}>
               {t('player.dealPendingBuy', { club: to?.short ?? '', fee: fmtMoney(d.fee), ...openDate(game) })}
             </div>
           </div>

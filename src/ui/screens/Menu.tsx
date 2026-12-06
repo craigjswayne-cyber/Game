@@ -35,6 +35,9 @@ export default function Menu() {
 
   return (
     <div className="title-screen">
+      {/* the title desk at night, the world under the title until the 3D
+          desk arrives (2.0 stage 4); 07-title.css .title-art */}
+      <div className="title-art" data-world="" aria-hidden="true" />
       <BrandMark size={60} />
       <hr className="rules" />
       {/* three lines, as the key art sets it (owner: "Phase Rugby Manager

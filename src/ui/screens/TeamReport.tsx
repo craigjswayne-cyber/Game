@@ -1,4 +1,4 @@
-import { AdSlot } from '../AdSlot'
+import { AdPlaceMark } from '../FloorAd'
 import { useVisitState } from '../visitState'
 import { useStore } from '../../store'
 import { fmtMoney, XV_SLOTS, type Player } from '../../game/model'
@@ -119,7 +119,7 @@ export default function TeamReport({ initial }: { initial?: string }) {
       <div className="tblwrap"><table className="dtable"><tbody>
         {bestXi.map(({ slot, p }, i) => (
           <tr key={i} {...(p ? rowNav(() => go('player', p.id)) : {})}>
-            <td className="num" style={{ fontFamily: 'monospace', fontWeight: 700 }}>{slot.shirt}</td>
+            <td className="num" style={{ fontFamily: 'var(--cond)', fontWeight: 700 }}>{slot.shirt}</td>
             <td><PosBadge pos={slot.pos} /></td>
             <td className="name">{p?.name ?? '-'}</td>
             <td>{p && <Stars ca={effAt(p, slot.pos)} />}</td>
@@ -128,7 +128,7 @@ export default function TeamReport({ initial }: { initial?: string }) {
       </tbody></table></div>
       </>}
       {/* the floor of every Team Report tab carries a banner (owner, 1.9.17) */}
-      <AdSlot place="report-foot" />
+      <AdPlaceMark place="report-foot" />
       <div className="spacer" />
     </>
   )

@@ -27,56 +27,19 @@
    number - scores, ratings, fitness, money, league tables - and
    proportional digits make those columns wobble.
 ------------------------------------------------------------------- */
-@font-face {
-  font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 500; font-display: swap;
-  src: url('../fonts/barlow-semi-condensed-latin-500-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 500; font-display: swap;
-  src: url('../fonts/barlow-semi-condensed-latin-ext-500-normal.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 600; font-display: swap;
-  src: url('../fonts/barlow-semi-condensed-latin-600-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 600; font-display: swap;
-  src: url('../fonts/barlow-semi-condensed-latin-ext-600-normal.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 700; font-display: swap;
-  src: url('../fonts/barlow-semi-condensed-latin-700-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 700; font-display: swap;
-  src: url('../fonts/barlow-semi-condensed-latin-ext-700-normal.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 800; font-display: swap;
-  src: url('../fonts/barlow-semi-condensed-latin-800-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 800; font-display: swap;
-  src: url('../fonts/barlow-semi-condensed-latin-ext-800-normal.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 900; font-display: swap;
-  src: url('../fonts/barlow-semi-condensed-latin-900-normal.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 900; font-display: swap;
-  src: url('../fonts/barlow-semi-condensed-latin-ext-900-normal.woff2') format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
+/* THREE FACES, NOTHING HEAVIER (2.0 stage 4, the Art Bible: "Barlow Semi
+   Condensed Bold for headings, scores, numbers, moments; Barlow for body.
+   Bold is the heaviest weight"). The game ships Barlow 400 and 500 and Barlow
+   Semi Condensed 700, and every weight the style sheets ask for lands on one
+   of them:
+     Barlow 400, 500                  body text, as it always was
+     Barlow 600 to 900                the Semi Condensed Bold file: bold words
+                                      in a sentence or a table are set in the
+                                      bible's bold face, not a heavier Barlow
+     Barlow Semi Condensed 400, 500   the Barlow files, so a light condensed
+                                      label reads as body text
+     Barlow Semi Condensed 600 to 900 the Semi Condensed Bold file
+   Six files where there were twenty-two. */
 @font-face {
   font-family: 'Barlow'; font-style: normal; font-weight: 400; font-display: swap;
   src: url('../fonts/barlow-latin-400-normal.woff2') format('woff2');
@@ -98,43 +61,43 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Barlow'; font-style: normal; font-weight: 600; font-display: swap;
-  src: url('../fonts/barlow-latin-600-normal.woff2') format('woff2');
+  font-family: 'Barlow'; font-style: normal; font-weight: 600 900; font-display: swap;
+  src: url('../fonts/barlow-semi-condensed-latin-700-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Barlow'; font-style: normal; font-weight: 600; font-display: swap;
-  src: url('../fonts/barlow-latin-ext-600-normal.woff2') format('woff2');
+  font-family: 'Barlow'; font-style: normal; font-weight: 600 900; font-display: swap;
+  src: url('../fonts/barlow-semi-condensed-latin-ext-700-normal.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Barlow'; font-style: normal; font-weight: 700; font-display: swap;
-  src: url('../fonts/barlow-latin-700-normal.woff2') format('woff2');
+  font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('../fonts/barlow-latin-400-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Barlow'; font-style: normal; font-weight: 700; font-display: swap;
-  src: url('../fonts/barlow-latin-ext-700-normal.woff2') format('woff2');
+  font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 400; font-display: swap;
+  src: url('../fonts/barlow-latin-ext-400-normal.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Barlow'; font-style: normal; font-weight: 800; font-display: swap;
-  src: url('../fonts/barlow-latin-800-normal.woff2') format('woff2');
+  font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 500; font-display: swap;
+  src: url('../fonts/barlow-latin-500-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Barlow'; font-style: normal; font-weight: 800; font-display: swap;
-  src: url('../fonts/barlow-latin-ext-800-normal.woff2') format('woff2');
+  font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 500; font-display: swap;
+  src: url('../fonts/barlow-latin-ext-500-normal.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Barlow'; font-style: normal; font-weight: 900; font-display: swap;
-  src: url('../fonts/barlow-latin-900-normal.woff2') format('woff2');
+  font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 600 900; font-display: swap;
+  src: url('../fonts/barlow-semi-condensed-latin-700-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
-  font-family: 'Barlow'; font-style: normal; font-weight: 900; font-display: swap;
-  src: url('../fonts/barlow-latin-ext-900-normal.woff2') format('woff2');
+  font-family: 'Barlow Semi Condensed'; font-style: normal; font-weight: 600 900; font-display: swap;
+  src: url('../fonts/barlow-semi-condensed-latin-ext-700-normal.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
@@ -151,13 +114,7 @@
   --cond: var(--display);
   /* the masthead's screen title (1.9.4: Space Grotesk, then the display face) */
   --title: var(--display);
-  --club1: var(--primary);
-  --club2: var(--surface-1);
-  /* ink over an ARBITRARY club colour: white, as it always was. JS sets
-     --club1 per save but never --club1-ink, and the first token cut pointed
-     this at --on-primary - near-black at night - which painted Northampton's
-     shirt numbers black-on-black (1.1:1, caught by nightcontrast). */
-  --club1-ink: var(--prop-ink);
+  /* the club identity channels moved to tokens.css (2.0 stage 4) */
 }
 
 /* ============ Floodlit mode ============
@@ -175,12 +132,12 @@ html, body, #root { height: 100%; }
 .turning-veil {
   position: fixed; inset: 0; z-index: 9000; display: flex; align-items: flex-end; justify-content: center;
   padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
-  background: color-mix(in srgb, var(--canvas) 35%, transparent); cursor: progress;
+  background: var(--wash); cursor: progress;
 }
 .turning-veil-label {
   font-family: var(--cond); font-weight: 700; font-size: 1rem; letter-spacing: 0.04em;
-  color: var(--text-primary); background: var(--surface-2); border: 1px solid var(--border-strong);
-  border-radius: 999px; padding: 0.625rem 1.25rem;
+  color: var(--text-primary); background: var(--glass-2); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill); padding: 0.625rem 1.25rem;
 }
 @media (prefers-reduced-motion: no-preference) {
   .turning-veil { animation: turning-in .15s ease-out .12s backwards; }
@@ -196,8 +153,8 @@ html, body, #root { height: 100%; }
   padding: calc(var(--safe-area-inset-top, 0px) + 28px) 24px calc(var(--safe-area-inset-bottom, 0px) + 24px);
   background:
     radial-gradient(120% 90% at 50% -20%, var(--primary-tint), transparent 60%),
-    linear-gradient(to bottom, rgba(8, 12, 10, 0.62) 0%, rgba(8, 12, 10, 0.44) 22%, rgba(8, 12, 10, 0.40) 44%,
-      rgba(8, 12, 10, 0.58) 58%, rgba(8, 12, 10, 0.88) 74%, rgba(8, 12, 10, 0.92) 100%),
+    linear-gradient(to bottom, color-mix(in srgb, var(--art-shade) 62%, transparent) 0%, color-mix(in srgb, var(--art-shade) 44%, transparent) 22%, color-mix(in srgb, var(--art-shade) 40%, transparent) 44%,
+      color-mix(in srgb, var(--art-shade) 58%, transparent) 58%, color-mix(in srgb, var(--art-shade) 88%, transparent) 74%, color-mix(in srgb, var(--art-shade) 92%, transparent) 100%),
     url('../title-bg.webp') 6% center / cover no-repeat,
     var(--canvas);
 }
@@ -253,6 +210,9 @@ body {
   font-feature-settings: 'tnum' 1;
 }
 
+/* bold is 700 and nothing heavier (2.0 stage 4): the browser's own "bolder"
+   would take a bold word inside a bold row to 900 */
+b, strong, th { font-weight: 700; }
 button { font: inherit; border: none; background: none; cursor: pointer; color: inherit; }
 /* Form controls take the theme's ink, always, explicitly.
  *
@@ -305,17 +265,17 @@ option { font: inherit; color: var(--text-primary); background-color: var(--surf
 .bottom-nav .dot {
   position: absolute; top: -3px; right: -9px;
   background: var(--danger);
-  color: var(--on-danger); font-size: 0.6875rem; font-weight: 800;
-  min-width: 15px; height: 15px; border-radius: 8px;
+  color: var(--on-danger); font-size: 0.6875rem; font-weight: 700;
+  min-width: 15px; height: 15px; border-radius: var(--radius-sm);
   display: flex; align-items: center; justify-content: center; padding: 0 4px;
-  border: 1.5px solid var(--surface-1);
+  border: 1.5px solid var(--glass-tone);
 }
 .pos-badge {
   display: inline-block;
   font-family: var(--cond); font-size: 0.75rem; font-weight: 700; letter-spacing: .5px;
-  background: var(--surface-3);
-  color: var(--text-primary); border-radius: 4px; padding: 1.5px 5.5px;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.15);
+  background: var(--glass-3);
+  color: var(--text-primary); border-radius: var(--radius-xs); padding: 1.5px 5.5px;
+
 }
 .pos-badge.back { background: var(--border-strong); color: var(--text-primary); }
 .muted { color: var(--text-muted); font-size: 0.75rem; font-weight: 500; }
@@ -419,8 +379,8 @@ h3 {
    the same white as the row under it, so LK and HK lost their box while FH
    and WG kept theirs. And the grey form band carried white figures on a light
    grey. Both keep their night look. */
-.app:not(.night) .pos-badge:not(.back) { background: var(--surface-2); }
+.app:not(.night) .pos-badge:not(.back) { background: var(--glass-2); }
 /* A slider's reach is its own box, so the box is 44px tall. Inside a
    .slider-row the extra sits over the label and the readout, neither of
    which is a control, so the row keeps its height. */
-input[type=range] { height: 44px; }
+input[type=range] { height: 44px; background: transparent; accent-color: var(--primary); }

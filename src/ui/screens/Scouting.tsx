@@ -399,7 +399,7 @@ function ScoutCommission() {
                 <button key={m} className="btn gold" style={{ flex: '1 1 0', minWidth: 0, padding: '9px 4px', fontSize: '0.75rem', lineHeight: 1.25 }}
                   onClick={() => { setMsg(commissionScout(game, pos, m, { maxAge: maxAge || undefined, maxFee: maxFee || undefined, aim: aim === 'any' ? undefined : aim })); touch() }}>
                   {t('transfers.months', { n: m })}<br />
-                  <span style={{ fontSize: '0.6875rem', fontWeight: 600 }}>{fmtMoney(searchFee(m, Math.max(1, tier)))}</span>
+                  <span style={{ fontSize: '0.6875rem', fontWeight: 500 }}>{fmtMoney(searchFee(m, Math.max(1, tier)))}</span>
                 </button>
               ))}
             </div>
