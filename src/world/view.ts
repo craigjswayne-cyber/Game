@@ -10,7 +10,7 @@ import * as THREE from 'three'
 import { buildGround, type GroundSpec, FIELD_L, FIELD_W, IN_GOAL } from './ground'
 import { mudTexture } from './mud'
 import { makeCrowdDrain, type CrowdDrain } from './crowd'
-import { makeLighting, type LightLook, type SkyNow } from './light'
+import { makeLighting, type LightLook, type SkyNow, type SunNow } from './light'
 import { makeDisc, makeBall, makeRef, DISC_R, setFaceTurn, retainDiscs, releaseDiscs, type Disc } from './discs'
 import { disposeTree } from './dispose'
 import { liteOn, motionOn } from './device'
@@ -39,6 +39,9 @@ export interface WorldView {
   setLook: (l: LightLook) => void
   /** the day as it is now, laid over the look (null: the plain look) */
   setSky: (s: SkyNow | null) => void
+  /** THE SUN WHERE IT REALLY IS (light.ts sunAt): hours to sunset now, how far into the
+   *  winter and the end it sets behind (+1 the end home attacks first). null: the look's own */
+  setSun: (s: SunNow | null) => void
   /** the backdrop to put behind the canvas for the light as it is now */
   backdrop: () => string
   /** the mud the rain has made, 0 none .. 1 a bog */
@@ -162,6 +165,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
   const mud = new THREE.Mesh(new THREE.PlaneGeometry(FIELD_L + IN_GOAL * 2, FIELD_W), mudMat)
   mud.rotation.x = -Math.PI / 2; mud.position.y = 0.03; mud.receiveShadow = true; mud.visible = false
+  light.groundLit(mudMat)
   world.add(mud)
 
   setFaceTurn(num('face', Math.PI - YAW))
@@ -413,6 +417,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     // snowy look, or once enough has fallen in the match itself
     setLook: l => { light.set(l); setFog(); snowLook = l === 'snow'; g.setSnow(snowLook || snowSky); g.setLook?.(l) },
     setSky: s => { light.setSky(s); setFog(); snowSky = (s?.snow ?? 0) > 0.45; g.setSnow(snowLook || snowSky) },
+    setSun: s => { light.setSun(s); redraw = true },
     backdrop: () => light.backdrop(),
     setMud: m => {
       // a thin film shows first; a bog is nearly solid in the worst places

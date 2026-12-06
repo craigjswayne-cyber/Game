@@ -177,8 +177,9 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean } = {}
       const sh = light.sun.shadow
       sh.mapSize.set(opts.lite ? 1024 : 2048, opts.lite ? 1024 : 2048)
       const reach = g.level === 6 ? 260 : 190
-      sh.camera.left = -reach; sh.camera.right = reach; sh.camera.top = reach; sh.camera.bottom = -reach; sh.camera.far = 700
-      sh.camera.updateProjectionMatrix()
+      // the shadow camera is fitted to this box from the sun's direction (light.ts)
+      light.shadowBox.min.set(-reach, -1, -reach); light.shadowBox.max.set(reach, 60, reach)
+      light.set(look)
       if (opts.lite) renderer.shadowMap.type = THREE.BasicShadowMap
       // what to keep in the picture: the pitch with its stands and every plot
       frameBox = new THREE.Box3()

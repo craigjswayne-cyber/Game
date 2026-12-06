@@ -349,6 +349,7 @@ let pinned: number | null = null
 function driveSky(min: number, dt: number, snap = false) {
   if (!TIMELINE || !plan) return
   const at = skyAtMinute(pinned ?? min)
+  view.setSun({ toSet: plan.sunset - at.sky.clock - ((pinned ?? min) - 1 - at.tick * 4) / 60, winter: day.winter, end: plan.sunEnd * (plan.homeFirst ?? 1) })
   const want = at.now
   const k = snap || !skyCur ? 1 : Math.min(1, dt * 2.2)
   let moved = false
