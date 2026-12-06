@@ -1,3 +1,86 @@
+# Skins (2.0)
+
+Five palettes, each with a night and a day half. A skin changes the glass and
+the six interface roles and nothing else: never the world, the kits, the pitch
+or the light (Art Bible, "Skins, day and night"). The colours live in
+`src/ui/tokens.css`, the only file allowed to hold a hex; `scripts/skinprobe.ts`
+measures every pair and fails the build under WCAG AA.
+
+| Skin | Who wears it | Glass (night / day) | Action (night / day) |
+|---|---|---|---|
+| Default (the Clubhouse card) | everyone | `#1a201e` / `#ffffff` | green `#34c06f` / `#0f7a43` |
+| Tactical Midnight | Pro Manager | deep navy `#0B1424` / `#F6F9FD` | cyan `#00C2FF` / `#00627D` |
+| Heritage Gold | Pro Manager | warm charcoal `#1D1A16` / programme cream `#FCF8EF` | old gold `#D9A441` / `#6E4D08` |
+| OLED Stealth | Pro Manager | black `#000000`, 94%, no blur / white, no blur | white `#FFFFFF` / black `#111113` |
+| Tour | the game, during the secret tour job only | deep red `#2A0C12` / pale rose `#FFF6F7` | jersey rose `#F57A87` / crimson `#A30B24` |
+
+Ownership is unchanged: `src/store/skins.ts` (`skinLocked`, `effectiveSkin`)
+keeps the three paid skins for Pro Manager where there is a store to buy it,
+and App.tsx puts Tour on by itself for the tour weeks. Skin names are product
+names and keep their capitals; fr, es, it and af use the English names, as they
+do for Pro Manager, and ja keeps its katakana.
+
+## The six roles, one to one
+
+| Role | Token | Default | Midnight | Heritage | Stealth | Tour |
+|---|---|---|---|---|---|---|
+| text | `--text-primary` | `#f0f4f2` | `#EEF2F8` | `#F3ECDD` | `#EBEBEB` | `#FBEFF0` |
+| secondary | `--text-secondary` | `#b3bdb9` | `#A3AEC2` | `#BDB2A0` | `#A8A8AE` | `#D1AEB3` |
+| action | `--primary` | `#34c06f` | `#00C2FF` | `#D9A441` | `#FFFFFF` | `#F57A87` |
+| value | `--gold` | `#e9be68` | `#FFB800` | `#EBD9A8` | `#C8A05A` | `#E8B860` |
+| danger | `--danger` | `#f27a71` | `#FF7A6E` | `#F2776F` | `#EC5C66` | `#FFA27A` |
+| info | `--info` | `#5aa9e6` | `#A78BFA` | `#9AB6D8` | `#8FB8D8` | `#9CC3E6` |
+
+Night values shown; the day half of each block in tokens.css holds the same
+six as dark inks. Everything else a skin block declares (hover, pressed and
+tint shades, the inks on a filled role, the surface ramp older components still
+read, the focus ring, `--positive`) is derived from these. A win stays green in
+every skin through `--positive`, so the form guide reads at a glance even where
+the action is cyan or white.
+
+Two judgement calls, both written beside the blocks:
+
+- **Heritage Gold is gold-led**, so the action is the badge's old gold and
+  value is the paler champagne of a programme's foil. The two golds part by
+  weight rather than hue. Danger stays a clear red so a price never reads as a
+  loss.
+- **Tour's danger is orange**, not red, because its action is already the
+  jersey red. A warning must never read as the button.
+
+## Day and night
+
+The choice lives in Settings (top of the page, two buttons: Night and Day) and
+nowhere else; the header switch went in 1.9.2. Day is the pale frosted panel
+with dark type: each skin's glass tone becomes its pale surface. Night is the
+default.
+
+The live match stays at night whatever is chosen (App.tsx): it is played over
+the floodlit ground, and its glass, team-colour lines and labels are made for a
+dark pane. It wears the night half of the chosen skin, including on the 3D
+match screen, whose shadow root reads the app's tokens through the `--m3d-`
+block in tokens.css.
+
+## How it is held
+
+- `scripts/skinprobe.ts`: every pair on the old surfaces, the focus ring, the
+  masthead by day, and (section 6) the six roles on all three glass levels over
+  the backdrop, in every palette; that each palette names its glass and six
+  distinct roles; that no skin declares a world, kit or light token; and that
+  the Settings swatch row can paint every palette in its own scope.
+- `scripts/skinui.mjs`: the Settings page, the swatches (glass and six roles),
+  choosing and reloading a skin, day and night on every skin, the Pro lock.
+- `scripts/paletteqa.mjs`: the Default values are exactly as they were.
+- `scripts/nightcontrast.mjs`, `scripts/contrastprobe.mjs`: every screen in
+  every palette and both modes, measured in the browser.
+- `scripts/foundationaudit.mjs` reads a swatch in Settings in the scope of the
+  skin it offers, so the swatch row is no longer counted as stray colour.
+
+## History
+
+The 1.x notes follow: three skins in v1.2.1, their daylight halves in v1.2.3,
+and Tour in 1.5. The values in the tables below are the 1.x ones and are kept
+for the record; tokens.css is the source.
+
 # Skins (v1.2.1, daylight added v1.2.3)
 
 Three palettes, chosen in Settings (manager menu, above Report a Bug). Each is

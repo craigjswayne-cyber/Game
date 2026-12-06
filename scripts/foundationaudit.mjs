@@ -108,23 +108,38 @@ const MEASURE = ({ scope, shellOnly, rules }) => {
 
   // the token palette, as the page resolves it right now (at the root and on
   // the app, whose class picks the mode)
-  const palette = []
-  const hosts = [document.body, document.querySelector('.app')].filter(Boolean)
-  for (const host of hosts) {
+  const paletteAt = (host) => {
+    const out = []
     const wrap = document.createElement('div'); wrap.style.color = 'rgb(1, 2, 3)'
     const probe = document.createElement('div'); wrap.appendChild(probe); host.appendChild(wrap)
     for (const n of TOKENS) {
       probe.style.color = `var(${n})`
       const c = getComputedStyle(probe).color
-      if (c !== 'rgb(1, 2, 3)') palette.push(rgbaOf(c))
+      if (c !== 'rgb(1, 2, 3)') out.push(rgbaOf(c))
       probe.style.color = ''
-      probe.style.backgroundImage = `var(${n})`; palette.push(...coloursIn(getComputedStyle(probe).backgroundImage)); probe.style.backgroundImage = ''
-      probe.style.boxShadow = `var(${n})`; palette.push(...coloursIn(getComputedStyle(probe).boxShadow)); probe.style.boxShadow = ''
+      probe.style.backgroundImage = `var(${n})`; out.push(...coloursIn(getComputedStyle(probe).backgroundImage)); probe.style.backgroundImage = ''
+      probe.style.boxShadow = `var(${n})`; out.push(...coloursIn(getComputedStyle(probe).boxShadow)); probe.style.boxShadow = ''
     }
     wrap.remove()
+    return out
   }
+  const palette = []
+  const hosts = [document.body, document.querySelector('.app')].filter(Boolean)
+  for (const host of hosts) palette.push(...paletteAt(host))
   const near = (c, t) => Math.abs(c[0] - t[0]) <= CH_TOL && Math.abs(c[1] - t[1]) <= CH_TOL && Math.abs(c[2] - t[2]) <= CH_TOL && Math.abs(c[3] - t[3]) <= ALPHA_TOL
-  const isToken = (c) => palette.some(t => t && near(c, t))
+  // A SKIN SWATCH IS READ IN ITS OWN SCOPE. The skin cards in Settings paint
+  // the palette each skin offers, from that skin's own tokens: the strip
+  // carries the skin's class (tokens.css, the second selector on every skin
+  // block), so its colours are token values, just not the ones the app is
+  // wearing. Inside a strip, the strip's own resolved palette counts too.
+  const scoped = new Map()
+  const scopeOf = (el) => {
+    const sw = el?.closest?.('.skin-swatches')
+    if (!sw) return null
+    if (!scoped.has(sw)) scoped.set(sw, paletteAt(sw))
+    return scoped.get(sw)
+  }
+  const isToken = (c, el) => palette.some(t => t && near(c, t)) || !!scopeOf(el)?.some(t => t && near(c, t))
   const focusRing = (() => { const w = hosts.at(-1); const p = document.createElement('i'); p.style.color = 'var(--focus-ring)'; w.appendChild(p); const c = rgbaOf(getComputedStyle(p).color); p.remove(); return c })()
 
   // ---- where a value comes from: the style rules, flattened once ----------------
@@ -266,18 +281,18 @@ const MEASURE = ({ scope, shellOnly, rules }) => {
     if (bi && bi.includes('gradient(') && !el.matches(WORLD)) hit('gradient', bi.slice(0, 90), el, 'background-image', pseudo)
     // colours
     const bg = rgbaOf(cs.getPropertyValue('background-color'))
-    if (bg && bg[3] > 0.01 && !isToken(bg)) hit('colour', `background ${hex(bg)}`, el, 'background-color', pseudo)
+    if (bg && bg[3] > 0.01 && !isToken(bg, el)) hit('colour', `background ${hex(bg)}`, el, 'background-color', pseudo)
     for (const side of ['top', 'right', 'bottom', 'left']) {
       if (parseFloat(cs.getPropertyValue(`border-${side}-width`)) <= 0) continue
       const st = cs.getPropertyValue(`border-${side}-style`)
       if (st === 'none' || st === 'hidden') continue
       const bc = rgbaOf(cs.getPropertyValue(`border-${side}-color`))
-      if (bc && bc[3] > 0.01 && !isToken(bc)) { hit('colour', `border ${hex(bc)}`, el, `border-${side}-color`, pseudo); break }
+      if (bc && bc[3] > 0.01 && !isToken(bc, el)) { hit('colour', `border ${hex(bc)}`, el, `border-${side}-color`, pseudo); break }
     }
     const texty = pseudo ? /^["']./.test(cs.getPropertyValue('content')) : ownText(el)
     if (texty) {
       const c = rgbaOf(cs.getPropertyValue('color'))
-      if (c && c[3] > 0.01 && !isToken(c)) hit('colour', `text ${hex(c)}`, el, 'color', pseudo)
+      if (c && c[3] > 0.01 && !isToken(c, el)) hit('colour', `text ${hex(c)}`, el, 'color', pseudo)
       const fam = cs.getPropertyValue('font-family').split(',')[0].trim().replace(/^["']|["']$/g, '')
       if (!FONTS.includes(fam)) hit('font', fam, el, 'font-family', pseudo)
       const w = cs.getPropertyValue('font-weight')
@@ -715,7 +730,7 @@ for (const u of unreachable) md.push(`- ${u.name}: ${u.why}`)
 if (fatal) md.push(`- The walk stopped early: ${fatal}`)
 if (pageErrors.length) { md.push(''); md.push(`Page errors during the walk: ${[...new Set(pageErrors)].slice(0, 5).map(e => `\`${esc(e)}\``).join('; ')}.`) }
 md.push('')
-md.push('Only the night palette and English are read. Day mode and the skins wait on stage 1 (see the stage 4 plan, step 5).')
+md.push('Only the night palette and English are read here. Day mode and the skins are held by scripts/skinprobe.ts, nightcontrast.mjs and paletteqa.mjs. A skin swatch in Settings is read in the scope of the skin it offers, because that is the palette it paints.')
 md.push('')
 const report = md.join('\n')
 
