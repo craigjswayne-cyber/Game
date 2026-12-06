@@ -6,6 +6,7 @@ import { effAt } from '../../game/attributes'
 import { assistantAdvice, squadValue, starPlayerIds } from '../../game/analysis'
 import { leaguePos } from '../../game/schedule'
 import { PosBadge, SectionTitle, Stars } from '../components'
+import { Disc } from '../Disc'
 import { t } from '../../game/i18n'
 import MentoringPanel from './MentoringPanel'
 import DepthPane from './DepthChart'
@@ -119,7 +120,7 @@ export default function TeamReport({ initial }: { initial?: string }) {
       <div className="tblwrap"><table className="dtable"><tbody>
         {bestXi.map(({ slot, p }, i) => (
           <tr key={i} {...(p ? rowNav(() => go('player', p.id)) : {})}>
-            <td className="num" style={{ fontFamily: 'monospace', fontWeight: 700 }}>{slot.shirt}</td>
+            <td className="num has-disc"><Disc club={club} num={slot.shirt} size={22} /></td>
             <td><PosBadge pos={slot.pos} /></td>
             <td className="name">{p?.name ?? '-'}</td>
             <td>{p && <Stars ca={effAt(p, slot.pos)} />}</td>

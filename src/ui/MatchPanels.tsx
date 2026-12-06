@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { useStore } from '../store'
 import { XV_SLOTS, type MatchEvent, type Player } from '../game/model'
-import { luma } from './kit'
 import { t } from '../game/i18n'
 import { visitsTo22, shirtNumber, type LiveCtx, type SideCtx } from '../game/matchEngine'
 import { moodOf } from './MoodTable'
 import { Veil } from './Veil'
 import { surname } from '../game/surname'
+import { Disc, fixtureKits } from './Disc'
 
 /**
  * ---- THE MATCH MENU (1.8.0) ----
@@ -118,12 +118,8 @@ const unitOfPos = (pos: string | undefined): Unit =>
 function Telemetry({ ctx, shown, opp }: { ctx: LiveCtx; shown: MatchEvent[]; opp: boolean }) {
   const game = useStore(s => s.game)!
   const s = opp ? theirsOf(ctx, game.userClubId) : mineOf(ctx, game.userClubId)
-  // the kit: --club1 is the manager's club on the match screen (App.tsx), so
-  // his own club reads the token and anybody else reads their own first colour
-  const kit = game.clubs[s.teamId]?.colors
-  const fill = s.teamId === game.userClubId ? 'var(--club1)' : kit?.[0] ?? 'var(--primary)'
-  // white or near-black on the shirt, whichever reads: a club colour is data
-  const ink = kit?.[0] ? (luma(kit[0]) > 150 ? 'var(--prop-ink-dark)' : 'var(--prop-ink)') : 'var(--on-primary)'
+  // the kit: the shared disc in the colours this side wears today (the
+  // match's own clash rule, Disc.tsx fixtureKits)
   const reds = new Set<number>(), hurt = new Set<number>()
   for (const e of shown) {
     if (e.playerId == null) continue
@@ -131,6 +127,7 @@ function Telemetry({ ctx, shown, opp }: { ctx: LiveCtx; shown: MatchEvent[]; opp
     if (e.type === 'INJ') hurt.add(e.playerId)
   }
   const captain = game.clubs[s.teamId]?.captain
+  const sideKit = fixtureKits(game, ctx.home.teamId, ctx.away.teamId)[s === ctx.home ? 'home' : 'away'] ?? undefined
   return (
     <table className="tele" data-side={opp ? 'them' : 'us'}>
       <colgroup>
@@ -170,7 +167,7 @@ function Telemetry({ ctx, shown, opp }: { ctx: LiveCtx; shown: MatchEvent[]; opp
           const cls = [slot === 15 ? 'bench-first' : '', gone ? 'off' : '', binned ? 'binned' : ''].filter(Boolean).join(' ')
           return (
             <tr key={slot} className={cls || undefined} data-pid={p?.id}>
-              <td className="tele-no"><span style={{ background: fill, color: ink }}>{shirt}</span></td>
+              <td className="tele-no has-disc"><Disc kit={sideKit} num={shirt} size={22} /></td>
               <td className="tele-pos">{pos}</td>
               <td className="tele-nm">
                 {p ? surname(p.name) : '-'}

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useStore } from '../../store'
 import { teamShort } from '../../game/matchEngine'
-import { ClubLink, Jersey, SectionTitle } from '../components'
+import { ClubLink, SectionTitle } from '../components'
+import { Disc } from '../Disc'
 import { t, compLabel } from '../../game/i18n'
 import { leadRow, onesToWatch } from '../../game/scout'
 import { lastLeagueWeek, leagueRoundOf, roundXV } from '../../game/dreamxv'
@@ -39,8 +40,8 @@ export default function DreamTeam() {
     const club = p?.clubId ? game.clubs[p.clubId] : null
     return (
       <div key={i} className="dt-tile" {...(p ? rowNav(() => go('player', p.id)) : {})}>
-        {club ? <Jersey club={club} size={46} /> : <div style={{ width: 46, height: 33, opacity: .2 }}>-</div>}
-        <span className="dt-name">{slot.shirt}. {p ? surname(p.name).toUpperCase() : '-'}</span>
+        {club ? <Disc club={club} num={slot.shirt} size={36} /> : <div style={{ width: 36, height: 36, opacity: .2 }}>-</div>}
+        <span className="dt-name">{p ? surname(p.name).toUpperCase() : '-'}</span>
         <span className="dt-score">{p?.lastR?.toFixed(1) ?? ''}</span>
       </div>
     )

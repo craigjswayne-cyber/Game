@@ -171,6 +171,8 @@
     "starPlayer_f": "Joueuse vedette"
   },
   "common": {
+    "discShirt": "Maillot {n}",
+    "discReferee": "Arbitre",
     "howThisWorks": "Comment ça marche",
     "a": "E",
     "banTag": "SUSP {n}",

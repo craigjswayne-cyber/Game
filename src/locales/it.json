@@ -170,6 +170,8 @@
   "startCareer": "Inizia la carriera"
  },
  "common": {
+  "discShirt": "Maglia {n}",
+  "discReferee": "Arbitro",
   "howThisWorks": "Come funziona",
   "a": "T",
   "banTag": "SQ {n}",

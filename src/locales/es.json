@@ -170,6 +170,8 @@
   "startCareer": "Empezar carrera"
  },
  "common": {
+  "discShirt": "Camiseta {n}",
+  "discReferee": "Árbitro",
   "howThisWorks": "Cómo funciona",
   "a": "V",
   "banTag": "SANC {n}",

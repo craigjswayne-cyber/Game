@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useStore } from '../../store'
 import { teamShort } from '../../game/matchEngine'
 import { MIDWEEK_OFF, fixtureDate, fxDate, tieWinner, weekDate, type Fixture, type MatchEvent } from '../../game/model'
-import { ClubLink, CrestT, Jersey, SectionTitle } from '../components'
+import { ClubLink, CrestT, SectionTitle } from '../components'
+import { Disc } from '../Disc'
 import LeagueTable from '../LeagueTable'
 import { stageShort } from './Home'
 import { t, compLabel } from '../../game/i18n'
@@ -124,9 +125,9 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
                name in a colour and keep the v in the middle"). The YOUR MATCH pill
                replaced the V, so your row was the one row with no v in it. */
             <div key={f.id} className={`wknd-row${f.homeId === me || f.awayId === me ? ' yours' : ''}`}>
-              <span className={`side${f.homeId === me ? ' mine' : ''}`}>{game.clubs[f.homeId] && <Jersey club={game.clubs[f.homeId]} size={36} />} <ClubLink g={game} clubId={f.homeId}>{teamShort(game, f.homeId)}</ClubLink></span>
+              <span className={`side${f.homeId === me ? ' mine' : ''}`}>{game.clubs[f.homeId] && <Disc club={game.clubs[f.homeId]} size={26} />} <ClubLink g={game} clubId={f.homeId}>{teamShort(game, f.homeId)}</ClubLink></span>
               <span className="vs">{t('fixtures.vs')}</span>
-              <span className={`side right${f.awayId === me ? ' mine' : ''}`}><ClubLink g={game} clubId={f.awayId}>{teamShort(game, f.awayId)}</ClubLink> {game.clubs[f.awayId] && <Jersey club={game.clubs[f.awayId]} size={36} />}</span>
+              <span className={`side right${f.awayId === me ? ' mine' : ''}`}><ClubLink g={game} clubId={f.awayId}>{teamShort(game, f.awayId)}</ClubLink> {game.clubs[f.awayId] && <Disc club={game.clubs[f.awayId]} size={26} />}</span>
             </div>
           ))}
         </div>
