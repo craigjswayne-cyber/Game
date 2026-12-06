@@ -101,7 +101,13 @@ export function refColour(home: Kit, away: Kit): string {
  *  `edge` is the side's readable colour, for lines, type and stripes. */
 export function testColours(kits: { home: Kit; away: Kit }): { home: { fill: string; edge: string }; away: { fill: string; edge: string } } {
   const lum = (hex: string) => { const [r, g, b] = rgb(hex); return 0.299 * r + 0.587 * g + 0.114 * b }
-  const side = (k: Kit) => ({ fill: k.fill, edge: lum(k.fill) >= 60 || lum(k.ring) < lum(k.fill) ? k.fill : k.ring })
+  // a shirt too dark for the glass panel is lifted to a mid tone, so a black
+  // side still reads as a bar against the panel and against a white side
+  const lift = (hex: string) => { const [r, g, b] = rgb(hex); const m = (v: number) => Math.round(v + (255 - v) * 0.36).toString(16).padStart(2, '0'); return `#${m(r)}${m(g)}${m(b)}` }
+  const side = (k: Kit) => {
+    if (lum(k.fill) < 40) { const f = lift(k.fill); return { fill: f, edge: f } }
+    return { fill: k.fill, edge: lum(k.fill) >= 60 || lum(k.ring) < lum(k.fill) ? k.fill : k.ring }
+  }
   return { home: side(kits.home), away: side(kits.away) }
 }
 
