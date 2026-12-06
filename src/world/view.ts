@@ -52,6 +52,10 @@ export interface WorldView {
   setActive: (on: boolean) => void
   /** a windy day: flags and cloud shadows go faster (1 calm) */
   setWind: (k: number) => void
+  /** THE CROWD ON ITS FEET (owner, 6 Dec 2026: a close finish "was missing that
+   *  tension"): 0 sat, 1 a roar. The stands lift and bob a little and the flags
+   *  go faster; with motion off nothing moves. */
+  setRoar: (r: number) => void
   /** RAIN LANDING: 0 dry .. 1 a downpour; small rings open and fade where drops hit the grass */
   setRain: (r: number) => void
   setNumbers: (home: number[], away: number[]) => void
@@ -134,6 +138,10 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   let snowLook = false, snowSky = false
   world.add(g.root)
   world.updateMatrixWorld(true)
+  // the crowd's own meshes (ground.ts marks them), each with where it sits, for the roar
+  const crowds: { o: THREE.Object3D; y: number; ph: number }[] = []
+  g.root.traverse(o => { if (o.userData.crowd) crowds.push({ o, y: o.position.y, ph: crowds.length * 1.7 }) })
+  let roar = 0, roarNow = 0
   const light = makeLighting(scene, g.lamps, g.windows, world, g.surfaces, { lite })
   // THE RIPPLES (owner, 5 Dec: rain "is just lines ... make this feel more damp"):
   // where the drops land, small rings open on the wet grass and fade, a few
@@ -313,7 +321,13 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     const map = (clouds.material).map!
     if (motion) {
       map.offset.set(t * 0.004 * wind, t * 0.0025 * wind)
-      for (const f of g.flags) f.rotation.y = Math.sin(t * 2.1 * wind) * 0.25 * wind
+      // the roar eases in and out; the stands bob, each block a little out of step
+      roarNow += (roar - roarNow) * Math.min(1, frameDt * 2.5)
+      const fl = wind * (1 + 1.4 * roarNow)
+      for (const f of g.flags) f.rotation.y = Math.sin(t * 2.1 * fl) * 0.25 * Math.max(wind, 1 + roarNow)
+      if (roarNow > 0.01 || crowds.some(c => c.o.position.y !== c.y)) {
+        for (const c of crowds) c.o.position.y = c.y + (roarNow > 0.01 ? roarNow * (0.08 + 0.16 * Math.abs(Math.sin(t * 5.2 + c.ph))) : 0)
+      }
     }
     // the LED boards roll on and a screen flashes after a try (only grounds that have them)
     if (active && g.tick) g.tick(t)
@@ -430,6 +444,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     setFrame: f => { frame = f },
     setActive: on => { active = on },
     setWind: k => { wind = k },
+    setRoar: r => { roar = motion ? Math.max(0, Math.min(1, r)) : 0 },
     // with motion off the wet is the sheen on the grass alone (light.ts), no rings
     setRain: r => { rain = Math.max(0, Math.min(1, r)); ripple.visible = motion && rain > 0.05; g.setRain?.(rain) },
     // the snow lying on things (heaps in the corners, drifts on the roofs): shown for the

@@ -27,6 +27,9 @@ const hash = (n: number) => { const s = Math.sin(n * 12.9898 + 78.233) * 43758.5
 const STYLE: Record<string, ClipStyle> = {
   'comm.try4': 'maul', 'comm.tryPackDrive': 'maul', 'comm.tryMaulRumbles': 'maul', 'comm.tryWet5': 'maul',
   'comm.maulHeldUp': 'maul',
+  // held up over the line in open play (incidents.ts heldUpTick): played as the
+  // close-range drive the clip knows how to hold up, the ball never grounded
+  'comm.heldUp1': 'maul', 'comm.heldUp2': 'maul', 'comm.heldUp3': 'maul',
   'comm.try13': 'intercept', 'comm.try14': 'chip', 'comm.try8': 'grubber', 'comm.tryWet1': 'grubber',
   'comm.try2': 'crossfield',
   // a charge-down called by the engine (matchEngine chargeDown, 1.8.0): the
@@ -92,7 +95,7 @@ export function momentAt(events: MatchEvent[], i: number, homeId: string, level:
   if (e.fx === 'NOTRY') return 'notry'
   // THE ALMOST (1.9.1, owner: "occasionally it should be held up and no try
   // scored ... shown in animation as an almost chance"): always on, like a try
-  if (e.k === 'comm.maulHeldUp') return 'heldup'
+  if (e.k === 'comm.maulHeldUp' || /^comm\.heldUp\d$/.test(e.k ?? '')) return 'heldup'
   if (level !== 'extended' && !lateAndClose(events, i)) return null
   if (isKick(e)) return 'kick'
   // into the opposition 22 from outside it, and no try in the next two lines
@@ -297,7 +300,8 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
     fy = Math.max(5, Math.min(65, y + sd * openTr.finish * tf.scP))
   }
   const shirt = shirtOf(e.playerId)
-  const scorer = style === 'maul' ? (shirt && shirt <= 8 ? shirt : 2)
+  // (a held-up line names the defender underneath it, never the man driving)
+  const scorer = kind === 'heldup' ? 8 : style === 'maul' ? (shirt && shirt <= 8 ? shirt : 2)
     : style === 'crossfield' ? (shirt === 11 || shirt === 14 ? shirt : 14)
     : shirt ?? (hash(m) < 0.5 ? 14 : 11)
   // an attack that did not score ends as it did: the ball lost if the next
