@@ -101,6 +101,10 @@ export default function NewGame() {
     ? defs.flatMap(d => d.clubs).find(c => c.id === clubId) ?? null
     : null
   const challenge = challengeId ? CHALLENGES.find(c => c.id === challengeId) : null
+  // the board's objective on the summary: the very career about to start,
+  // built once on its own seed and challenge (newgame.ts wizardAim)
+  const aimKey = useMemo(() => (step === 3 && clubId ? wizardAim(defs, clubId, seed, challengeId ?? undefined) : ''),
+    [step, clubId, defs, seed, challengeId])
 
   /* THE DREAM (design review, wave 1): the last thing the wizard asks is the
      only thing it asks about YOU. What is offered depends on the club - a
@@ -451,7 +455,7 @@ export default function NewGame() {
                 <div><label>{t('wizard.season')}</label><span>{seasonLabel(0)}</span></div>
                 {challenge && <div><label>{t('wizard.challenge')}</label><span>{t(challenge.title)}</span></div>}
                 {proId && <div><label>{t('wizard.challenge')}</label><span>{t(`pro.${proId}`)}</span></div>}
-                <div><label>{t('wizard.objective')}</label><span>{(() => { const s = t(wizardAim(defs, club.id, seed)); return s.charAt(0).toLocaleUpperCase(localeTag()) + s.slice(1) })()}</span></div>
+                <div><label>{t('wizard.objective')}</label><span>{(() => { const s = t(aimKey); return s.charAt(0).toLocaleUpperCase(localeTag()) + s.slice(1) })()}</span></div>
               </div>
             </div>
             <div className="card">

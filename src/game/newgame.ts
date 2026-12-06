@@ -25,7 +25,7 @@ import { W_E1 } from '../data/leagues/w_e1'
 import { W_CELT } from '../data/leagues/w_celt'
 import { W_E2 } from '../data/leagues/w_e2'
 import { W_CHAMP } from '../data/leagues/w_champ'
-import { W, type Gender, staffGender } from './gender'
+import { W, type Gender, isWomensId, staffGender } from './gender'
 import { INTL_2026 } from '../data/intl2026'
 import type { Club, GameState, MgrOrigin, NewsItem, Player, Pos } from './model'
 import { buildPlayer, playerValue, resetIds , repriceAcademies, peekPid } from './attributes'
@@ -270,33 +270,28 @@ export function openingBudget(raw: number, leagueId: string): number {
 }
 
 /**
- * THE AIM THE WIZARD SHOWS, before a world exists (arc, 1.8.2). The board's
- * aim depends on the kind of job (chairman.ts boardTarget), and the kind of
- * job reads budgets, grounds and facilities across the world. So the wizard
- * builds those same numbers, on the same seed the career will be started with,
- * and asks the same question the game will ask on day one. No rng is drawn.
+ * THE AIM THE WIZARD SHOWS, before the career exists (arc, 1.8.2). The board's
+ * aim reads the kind of job, which reads budgets, grounds and facilities
+ * across the world, and then the squads, which a board ranks before it asks
+ * for a title (chairman.ts chooseAim). The squads' abilities are drawn from
+ * the career's own seed, so no sketch can know them: a sketch without them
+ * promised Bath the league and the career then asked for the final, and told
+ * Ulster the play-offs and then asked them to stay off the bottom (QA, 6 Dec
+ * 2026: 21 of 187 clubs). So the wizard builds the very career it is about to
+ * start, on the same seed and challenge, and reads the aim stamped on day one.
+ * The player id counter is put back afterwards, so a career already open in
+ * memory is untouched. `defs` is kept for the callers; the career reads its
+ * own.
  */
-export function wizardAim(defs: LeagueDef[], clubId: string, seed: number): string {
-  const clubs: Record<string, Club> = {}
-  for (const def of defs) {
-    for (const rc of def.clubs) {
-      const budget = openingBudget(rc.budget, def.id)
-      const club = {
-        id: rc.id, rep: rc.rep, leagueId: def.id, capacity: rc.capacity, capacity0: rc.capacity,
-        budget, balance: Math.round(budget * 0.6), players: rc.players.length ? [0] : [],
-      } as Club
-      club.facilities = initFacilities(club, seed)
-      clubs[rc.id] = club
-    }
+export function wizardAim(defs: LeagueDef[], clubId: string, seed: number, challengeId?: string): string {
+  void defs
+  const pid = peekPid()
+  try {
+    const g = newGame(clubId, '', seed, challengeId, 'coach', isWomensId(clubId) ? 'w' : 'm')
+    return boardTarget(g, clubId).text
+  } finally {
+    resetIds(pid)
   }
-  // a sketch of a world, holding only what boardTarget reads: not a GameState
-  // by type, and never saved or simulated. Each league carries its own size
-  // and play-off places, which the ladder is built from (no team list, so the
-  // squads the sketch does not have are not ranked)
-  const comps: Record<string, unknown> = {}
-  for (const d of defs) comps[d.id] = { id: d.id, type: 'league', playoffTeams: d.playoffTeams, table: d.clubs.map(c => ({ teamId: c.id })) }
-  const state = { seed, season: 0, week: 1, userClubId: clubId, clubs, history: [], comps, fixtures: [], mgr: { trophies: [], finishes: [] } } as unknown as GameState
-  return boardTarget(state, clubId).text
 }
 
 /**

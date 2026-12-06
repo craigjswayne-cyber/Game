@@ -36,7 +36,11 @@ for (const c of leagues) {
   const L = aimLadder(g, c.id)
   const n = c.table.length, p = c.playoffTeams
   console.log(`  ${c.id.padEnd(9)} ${String(n).padStart(2)} clubs, play-offs ${p}: ${L.map(r => `${r.rung}@${r.pos}`).join('  ')}`)
-  ok(L.length >= 3 && L.length <= 5, `${c.id}: three to five rungs (${L.length})`)
+  // three to seven: the owner's five, plus a top half and one "top ten" style
+  // rung where a big league would otherwise jump from the play-offs to
+  // survival (QA, 6 Dec 2026)
+  ok(L.length >= 3 && L.length <= 7, `${c.id}: three to seven rungs (${L.length})`)
+  ok(L.length < 2 || L.at(-1)!.pos - L.at(-2)!.pos <= Math.max(4, Math.ceil(n / 3)), `${c.id}: no gap of more than a third of the league above survival`)
   ok(L.every((r, i) => i === 0 || r.pos > L[i - 1].pos), `${c.id}: each rung asks for less than the one above it`)
   ok(L[0].rung === 'win' && L.at(-1)!.rung === 'survive' && L.at(-1)!.pos === n - 1, `${c.id}: the league at the top, one off the foot at the bottom`)
   ok(L.some(r => r.rung === 'final') === p >= 2, `${c.id}: a final rung only where there is a final`)
@@ -55,6 +59,7 @@ for (const club of Object.values(g.clubs)) {
 }
 console.log(`  ${JSON.stringify(tally)}`)
 for (const r of ['win', 'final', 'playoffs', 'top4', 'top6', 'survive']) ok((tally[r] ?? 0) > 0, `some board asks its club to ${tIn('en', aimLadder(g, r === 'playoffs' || r === 'final' ? 'prem' : r === 'top4' ? 'top14' : 'prem').find(x => x.rung === r)?.text ?? r)} (${tally[r] ?? 0})`)
+ok(Object.entries(tally).some(([r, k]) => /^top(half|\d+)$/.test(r) && r !== 'top4' && r !== 'top6' && k > 0), 'some board asks for a mid-table finish (top half, top ten and the like)')
 const prem = Object.values(g.clubs).filter(c => c.leagueId === 'prem')
 const premRungs = new Set(prem.map(c => chooseAim(g, c.id).rung))
 ok(premRungs.size >= 3, `the Premier Division alone asks for ${premRungs.size} different things (${[...premRungs].join(', ')})`)
