@@ -22,7 +22,7 @@
  *
  * window.__office carries the draw counts and the pins for the screenshots.
  */
-import './test.css'
+import '../match/screen.css'
 import { newGame } from '../../game/newgame'
 import { migrate } from '../../game/save'
 import { ensureLang, setLang, type Lang } from '../../game/i18n'
