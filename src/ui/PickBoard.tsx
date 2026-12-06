@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import { createPortal } from 'react-dom'
 import { Disc } from './Disc'
 import { feel } from './audio'
+import { discKit, inkOn, testColours, type Kit } from '../world/kit'
 import './styles/pickboard.css'
 
 /**
@@ -168,5 +169,93 @@ export function useDiscDrag(onSwap: (a: number, b: number) => void, ghostOf: (sl
 
 /** what the finger carries: the disc, a touch larger */
 export function GhostDisc({ club, shirt }: { club: { colors: [string, string] }; shirt: number }) {
-  return <Disc club={club} num={shirt} size={38} label="" />
+  return <Disc kit={boardKit(club.colors)} num={shirt} size={38} label="" />
+}
+
+/**
+ * THE BOARD'S DISC (2.0 board redesign, 6 Dec 2026). The club's own disc
+ * (kit.ts discKit), except that a shirt too dark to read on the grass is
+ * lifted to a mid tone, the way the Test colours lift a black side on the
+ * glass (kit.ts testColours). The ring and the number follow the new face.
+ */
+export function boardKit(colors: [string, string]): Kit {
+  const k = discKit(colors)
+  const fill = testColours({ home: k, away: k }).home.fill
+  return fill === k.fill ? k : { fill, ring: k.ring, ink: inkOn(fill) }
+}
+
+/**
+ * WHERE THE FIFTEEN STAND (the board redesign). Field units: u across from
+ * the left touchline (0 to 1), v down from halfway (0) to the dead-ball line
+ * (1). The side defends the try line at the foot and attacks up the page:
+ * front row, locks, back row with the 8 behind his flankers, 9 and a deeper
+ * 10, the centres, the wings wide and the 15 last. Index is the slot (shirt
+ * minus one).
+ */
+export const BOARD_SPOTS: [number, number][] = [
+  [0.25, 0.075], [0.5, 0.075], [0.75, 0.075], // 1 2 3
+  [0.385, 0.205], [0.615, 0.205], // 4 5
+  [0.17, 0.335], [0.83, 0.335], [0.5, 0.375], // 6 7 8
+  [0.4, 0.505], [0.64, 0.56], // 9 10
+  [0.1, 0.745], [0.36, 0.705], [0.64, 0.705], [0.9, 0.745], // 11 12 13 14
+  [0.5, 0.825], // 15
+]
+
+/** The field drawn a few degrees off flat, from a seat behind the posts: the
+ *  far end (halfway) a touch narrower than the near one. In percent of the
+ *  board, for the grass and the men alike, so a man stands on his line. */
+const TOUCH = 92, NEAR = 1, FAR = 0.9
+export function boardAt(u: number, v: number): { x: number; y: number } {
+  const s = FAR + (NEAR - FAR) * v
+  return { x: 50 + (u - 0.5) * TOUCH * s, y: v * 100 }
+}
+
+/** the field's markings across at depth v, from touch to touch */
+const across = (v: number, u0 = 0, u1 = 1) => {
+  const a = boardAt(u0, v), b = boardAt(u1, v)
+  return { x1: a.x, y1: a.y, x2: b.x, y2: b.y }
+}
+
+/**
+ * The grass under the fifteen: mown stripes, chalk at halfway, the ten-metre
+ * dashes, the 22, the try line and the posts, and the
+ * dead-ball area beyond. Flat colour, no figures; the men are the discs drawn
+ * over it. Drawn in percent with a stroke that keeps its width, so it fits a
+ * board of any size.
+ */
+export function BoardGrass() {
+  const STRIPES = 12, TRY = 0.93
+  const quad = (v0: number, v1: number) => {
+    const a = boardAt(0, v0), b = boardAt(1, v0), c = boardAt(1, v1), d = boardAt(0, v1)
+    return `${a.x},${a.y} ${b.x},${b.y} ${c.x},${c.y} ${d.x},${d.y}`
+  }
+  const ticks = [0.071, 0.214, 0.786, 0.929]
+  const tick = (u: number, v: number, k: string) => {
+    const a = boardAt(u, v - 0.012), b = boardAt(u, v + 0.012)
+    return <line key={k} x1={a.x} y1={a.y} x2={b.x} y2={b.y} />
+  }
+  const post = (u: number) => boardAt(u, TRY)
+  return (
+    <svg className="xvp-grass" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      {Array.from({ length: STRIPES }, (_, i) => (
+        <polygon key={i} points={quad(i / STRIPES, (i + 1) / STRIPES)} className={i % 2 ? 'g-b' : 'g-a'} />
+      ))}
+      <polygon points={quad(TRY, 1)} className="g-ingoal" />
+      <g className="g-chalk">
+        <polyline points={[boardAt(0, 0), boardAt(0, 1)].map(p => `${p.x},${p.y}`).join(' ')} />
+        <polyline points={[boardAt(1, 0), boardAt(1, 1)].map(p => `${p.x},${p.y}`).join(' ')} />
+        <line {...across(0.018)} />
+        <line {...across(0.65)} />
+        <line {...across(TRY)} />
+        <line {...across(0.995)} />
+        <line {...across(0.165)} className="g-dash" />
+        {[0.018, 0.65, TRY].flatMap(v => ticks.map(u => tick(u, v, `${u}-${v}`)))}
+        <line x1={post(0.465).x} y1={post(0.465).y} x2={post(0.535).x} y2={post(0.535).y} className="g-bar" />
+      </g>
+      <g className="g-post">
+        <circle cx={post(0.465).x} cy={post(0.465).y} r="0.9" />
+        <circle cx={post(0.535).x} cy={post(0.535).y} r="0.9" />
+      </g>
+    </svg>
+  )
 }

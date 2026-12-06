@@ -1,6 +1,6 @@
 /* THE TEAM SHEET'S DRAG (2.0 stage 8, PickBoard.tsx), on the stage 9 pitch
-   of discs (s9-selection.css). The pitch is Selection's; this adds the bench
-   as discs under it and the states a drag needs. */
+   of discs (s9-selection.css). The pitch and the bench are Selection's; this
+   adds the states a drag needs. */
 
 /* the disc is the handle: a finger that lands on it carries the man, a
    finger on the name or the grass between scrolls the page. A mouse or a
@@ -11,15 +11,9 @@
 /* carried: the disc left behind is a faint mark of where he came from */
 .xvp-man.lifted, .xvp-man.lifted:active { opacity: .35; background: none; }
 /* the shirt under the finger */
-.xvp-man.target .xvp-disc { outline: 2px solid var(--gold); outline-offset: 0; }
-.xvp-man.target .xvp-name { color: var(--gold); }
-
-/* the bench: four and four, as the list has it, on its own pane, clear of
-   the reach of the Rest of squad button above it (tapsize) */
-.xv-pitch.xv-bench { margin-top: 6px; padding: 8px 4px 6px; gap: 6px; }
-.xv-pitch.xv-bench::before, .xv-pitch.xv-bench::after { content: none; }
-.xvp-row.n4 { justify-content: space-between; }
-.xvp-row.n4 .xvp-man { flex: 0 1 25%; max-width: 25%; }
+.xvp-man.target .xvp-disc { outline: 2px solid #e9be68; outline-offset: 2px; }
+.xvp-man.target .xvp-name { color: #e9be68; }
+.xv-bench .xvp-man.target .xvp-name { color: var(--gold); }
 
 /* the disc in the hand, drawn at the finger and a little above it so the
    thumb does not hide it */

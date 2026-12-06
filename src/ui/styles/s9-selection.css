@@ -1,70 +1,143 @@
-/* 2.0 stage 9: the team sheet on a pitch (Selection.tsx). The fifteen stand
-   where they play on a pane of glass with the field chalked faintly on it;
-   the club colour is on the discs and nowhere else. */
+/* THE TEAM SHEET'S BOARD (Selection.tsx, behind the Board switch; the list
+   is the default). Redesigned 6 Dec 2026: the fifteen on a field seen a few
+   degrees off flat from behind the posts, each a disc in the club's kit with
+   his surname and a hairline of fitness. The grass is the world, not glass:
+   flat colour, mown stripes, chalk. No card sits on it. */
 .xv-pitch {
+  --chalk: rgba(255, 255, 255, .5);
   position: relative;
-  margin: 4px 12px 6px;
-  padding: 10px 4px 8px;
-  border: 1px solid var(--glass-line);
+  margin: 4px 12px 0;
+  aspect-ratio: 25 / 32;
   border-radius: var(--radius);
-  background: var(--glass-2);
-  display: flex; flex-direction: column; gap: 0;
+  overflow: hidden;
+  background: #2b5128;
+  border: 1px solid var(--glass-line);
+  isolation: isolate;
 }
-/* the halfway line and the 22, chalked: two hairlines and nothing else */
-.xv-pitch::before, .xv-pitch::after {
-  content: ''; position: absolute; left: 10px; right: 10px; height: 0;
-  border-top: 1px dashed var(--glass-line); pointer-events: none;
+.xvp-grass { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.xvp-grass .g-a { fill: #3a7034; }
+.xvp-grass .g-b { fill: #3f7839; }
+.xvp-grass .g-ingoal { fill: #346630; }
+.xvp-grass .g-chalk { stroke: var(--chalk); stroke-width: 1.25; fill: none; vector-effect: non-scaling-stroke; }
+.xvp-grass .g-chalk * { vector-effect: non-scaling-stroke; }
+.xvp-grass .g-dash { stroke-dasharray: 5 6; }
+.xvp-grass .g-bar { stroke: rgba(255, 255, 255, .85); stroke-width: 2.5; }
+.xvp-grass .g-post { fill: #f4f1ea; }
+/* the far end a shade darker: the field runs away from the seat */
+.xv-pitch::after {
+  content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(0, 0, 0, .22), rgba(0, 0, 0, 0) 45%);
 }
-.xv-pitch::before { top: 36%; }
-.xv-pitch::after { top: 62%; }
-.xvp-row { display: flex; justify-content: space-evenly; position: relative; z-index: 1; }
-.xvp-row.n2 { padding: 0 12%; justify-content: space-around; }
+
+/* one man: the disc's centre stands on his spot */
 .xvp-man {
-  flex: 0 1 33%; min-width: 0; max-width: 33%;
-  display: flex; flex-direction: column; align-items: center; gap: 1px;
-  background: none; border: 0; padding: 2px 2px 3px; border-radius: var(--radius-sm);
-  color: var(--text-primary); font: inherit; cursor: pointer;
+  position: absolute; z-index: 1;
+  width: 82px; max-width: 24%;
+  transform: translate(-50%, -18px);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: none; border: 0; padding: 2px 0 4px; border-radius: var(--radius-sm);
+  color: #f4f6f5; font: inherit; cursor: pointer;
 }
-.xvp-man:active { background: var(--wash); }
-.xvp-disc { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
-/* the held man: a ring in the action colour round his disc */
-.xvp-man.held .xvp-disc { outline: 2px solid var(--primary); outline-offset: 0; }
+.xvp-man:active { background: rgba(0, 0, 0, .14); }
+.xvp-disc { position: relative; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; }
+.xvp-disc svg.disc { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .45)); }
 .xvp-empty {
-  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
-  border: 1.5px dashed var(--text-secondary); color: var(--text-secondary);
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  border: 1.5px dashed rgba(255, 255, 255, .7); color: rgba(255, 255, 255, .85);
   font-family: var(--cond); font-weight: 700; font-variant-numeric: tabular-nums;
 }
 .xvp-name {
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-family: var(--cond); font-weight: 700; font-size: 0.875rem; line-height: 1.15;
+  font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; line-height: 1.1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .75), 0 0 6px rgba(0, 0, 0, .35);
 }
-.xvp-man.prob .xvp-name { color: var(--text-negative); }
-.xvp-cap { color: var(--gold); }
-.xvp-nums {
-  display: inline-flex; align-items: center; gap: 5px;
-  font-family: var(--cond); font-size: 0.75rem; font-variant-numeric: tabular-nums;
-  color: var(--text-secondary);
+.xvp-man:not(:has(.disc)) .xvp-name { font-weight: 600; opacity: .85; }
+/* the loan colour is a glass colour; on grass a loan man reads in white */
+.xv-pitch .xvp-name .nm-loan { color: inherit; }
+
+/* fitness: a hairline under the name, full when he is fresh */
+.xvp-cond {
+  width: 30px; height: 3px; border-radius: 2px; overflow: hidden;
+  background: rgba(0, 0, 0, .38);
 }
-.xvp-nums > b { color: var(--text-primary); font-weight: 700; }
-.xvp-nums .form-pill { font-size: 0.6875rem; padding: 0 3px; min-width: 0; }
-.xvp-nums .ft-arrow { width: 8px; }
-.xvp-nums .cond-pct { font-weight: 700; }
-.xvp-tag { line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xvp-cond > i { display: block; height: 100%; border-radius: inherit; background: #f0f4f2; }
+.xvp-cond.knock > i { background: var(--gold, #e9be68); }
+.xvp-cond.tired > i { background: #f27a71; }
+
+/* the armband, gold on the disc's shoulder */
+.xvp-cap {
+  position: absolute; left: -5px; top: -3px;
+  width: 14px; height: 14px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #e9be68; color: #14201b;
+  font-family: var(--cond); font-weight: 700; font-size: 0.5625rem; line-height: 1;
+}
+/* out of position: his own position, in gold, on the other shoulder */
+.xvp-off {
+  display: inline-grid; place-items: center;
+  height: 14px; min-width: 18px; padding: 0 3px; border-radius: 4px;
+  background: rgba(16, 20, 18, .88); color: #e9be68; border: 1px solid rgba(233, 190, 104, .7);
+  font-family: var(--cond); font-weight: 700; font-size: 0.5625rem; line-height: 1; letter-spacing: .02em;
+}
+.xvp-disc .xvp-off { position: absolute; right: -14px; top: -4px; }
+/* cannot play: the disc ringed in red, the reason under the name */
+.xvp-man.prob .xvp-disc { box-shadow: 0 0 0 2px #f27a71; }
+.xvp-man.prob .xvp-disc svg.disc { opacity: .7; }
+.xvp-why {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 0 4px; border-radius: 4px; line-height: 14px; height: 14px;
+  background: rgba(16, 20, 18, .88); color: #f27a71;
+  font-family: var(--cond); font-weight: 700; font-size: 0.625rem;
+}
+
+/* the held man: a white ring on the grass */
+.xvp-man.held .xvp-disc { outline: 2px solid #ffffff; outline-offset: 2px; }
+
+/* the key under the pitch, only when a flag is up */
+.xv-key {
+  display: flex; flex-wrap: wrap; gap: 4px 14px;
+  margin: 6px 14px 0; font-size: 0.75rem; color: var(--text-secondary);
+}
+.xv-key > span { display: inline-flex; align-items: center; gap: 6px; }
+.xvk-ring { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 2px #f27a71; }
+
+/* the bench: a strip of four and four under the pitch, on the page itself,
+   divided by hairlines and nothing else */
+.xv-bench {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 2px 12px 4px;
+  border-top: 1px solid var(--glass-line); border-bottom: 1px solid var(--glass-line);
+}
+.xv-bench .xvp-man {
+  position: relative; width: auto; max-width: none; transform: none;
+  padding: 8px 2px 7px; border-radius: 0; color: var(--text-primary);
+}
+.xv-bench .xvp-man:nth-child(-n + 4) { border-bottom: 1px solid var(--glass-line); }
+.xv-bench .xvp-man:active { background: var(--wash); }
+.xv-bench .xvp-name { text-shadow: none; }
+.xv-bench .xvp-empty { border-color: var(--text-secondary); color: var(--text-secondary); }
+.xv-bench .xvp-cond { background: var(--glass-line-2); }
+.xv-bench .xvp-cond > i { background: var(--primary); }
+.xv-bench .xvp-cond.knock > i { background: var(--gold); }
+.xv-bench .xvp-cond.tired > i { background: var(--text-negative); }
+.xv-bench .xvp-man.held .xvp-disc { outline-color: var(--primary); }
 
 /* the held man, said in words under the pitch, with the two ways out */
 .xv-held {
   display: flex; align-items: center; gap: 8px;
-  margin: 0 12px 6px; padding: 7px 10px;
+  margin: 6px 12px 4px; padding: 7px 10px;
   border: 1px solid var(--glass-line); border-radius: var(--radius);
   background: var(--glass);
   -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
 }
-.xvh-who { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.xvh-who { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
 .xvh-who b { font-family: var(--cond); font-size: 0.9375rem; overflow-wrap: anywhere; }
+.xvh-nums { font-size: 0.75rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .xvh-who .muted { font-size: 0.75rem; }
 .xv-held .btn { flex: none; }
 
-/* a tablet or a landscape phone has the width for a wider field */
+/* a tablet or a landscape phone: the field keeps a phone's proportions */
 @media (min-width: 640px) {
-  .xv-pitch { max-width: 560px; margin-left: auto; margin-right: auto; }
+  .xv-pitch, .xv-bench { max-width: 460px; margin-left: auto; margin-right: auto; }
+  .xv-held, .xv-key { max-width: 460px; margin-left: auto; margin-right: auto; }
 }

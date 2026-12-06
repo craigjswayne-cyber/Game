@@ -19,7 +19,7 @@ import { condBand } from '../../game/condition'
 import { IcoAttack, IcoChevron, IcoHandshake, IcoPack, IcoShield } from '../icons'
 import { rowNavTr } from '../rowNav'
 import { Veil } from '../Veil'
-import { GhostDisc, useDiscDrag } from '../PickBoard'
+import { BOARD_SPOTS, BoardGrass, boardAt, boardKit, GhostDisc, useDiscDrag } from '../PickBoard'
 
 /* Keys, not words: this array is built once at module load and the language
    can change afterwards. The English wording is in src/locales/en.json. */
@@ -29,10 +29,6 @@ const PORTFOLIOS = [
   { id: 'attack' as const, icon: <IcoAttack />, name: 'selection.pfAttack' },
   { id: 'culture' as const, icon: <IcoHandshake />, name: 'selection.pfCulture' },
 ]
-
-/** Where the fifteen stand on the pitch, front row first: slot indexes
- *  (shirt minus one), one array per line across the field. */
-const PITCH_ROWS: number[][] = [[0, 1, 2], [3, 4], [5, 7, 6], [8, 9], [11, 12], [10, 14, 13]]
 
 /**
  * The team-picking pane: Starting XV, Replacements, Leadership.
@@ -201,37 +197,60 @@ export default function SelectionPane() {
     { id: 'form', cell: slot => { const p = slotPlayer(slot); return p && <FormPill v={p.form} trend={formTrend(p)} /> } },
     { id: 'cond', align: 'right', cell: slot => { const p = slotPlayer(slot); return p ? <CondPct v={p.cond} /> : '' } },
   ]
-  /** One man on the pitch or the bench: his disc, his name, and the old row's
-   *  numbers. A tap holds him; the disc can be dragged onto another shirt. */
+  /** the board's disc: the club's, a dark shirt lifted to read on grass */
+  const kit = boardKit(club.colors)
+  /** A man out of his position: not his own and not one of his others. An
+   *  open bench seat takes anybody, so nobody is out of position in one. */
+  const outOfPos = (slot: number, p: Player): boolean => {
+    if (slot < 15) { const pos = XV_SLOTS[slot].pos; return p.pos !== pos && !p.alt.includes(pos) }
+    const seat = seats[slot - 15]
+    if (seat.open) return false
+    return !seat.pos.includes(p.pos) && !seat.pos.some(x => p.alt.includes(x))
+  }
+  /** cannot play this week: injured, banned, away with his country, or gone */
+  const unfit = (p: Player) => !!p.injury || p.bans > 0 || !!p.natSquad || p.clubId !== club.id
+  /**
+   * ONE MAN ON THE BOARD (the board redesign, 6 Dec 2026). A marker, not a
+   * card: his disc, his surname, and a hairline of fitness under it. Two
+   * flags, plain: out of position puts his own position in gold on the disc;
+   * cannot play rings the disc in red and says why under the name. The rest
+   * of the old row (ability, form, the fitness figure) is read aloud and
+   * shown in the held bar. A tap holds him; the disc can be dragged onto
+   * another shirt, here or on the bench.
+   */
   const pitchMan = (slot: number) => {
     const p = slotPlayer(slot)
     const shirt = shirtOf(slot)
     const arrived = !!p && drawn.current[slot] !== p.id
-    const problem = !!p && (!!p.injury || p.bans > 0 || !!p.natSquad || p.clubId !== club.id)
+    const problem = !!p && unfit(p)
+    const off = !!p && outOfPos(slot, p)
     const cap = !!p && club.captain === p.id
     const ab = p ? Math.round(effAt(p, slotPos(slot))) : null
+    const tag = p && problem ? availabilityTag(p, game.week)?.txt ?? t('selection.boardUnfit') : null
+    const band = p ? condBand(p.cond) : null
     const label = p
       ? [t('common.discShirt', { n: shirt }), p.name, cap ? t('selection.captain') : '', slotPos(slot),
+        off ? t('selection.boardPlays', { pos: p.pos }) : '', problem ? t('selection.boardUnfit') : '',
         t('selection.pitchNums', { ab: ab ?? '', form: p.form.toFixed(1), cond: Math.round(p.cond) })].filter(Boolean).join(', ')
       : `${t('common.discShirt', { n: shirt })}, ${t('selection.emptySlot')}`
+    const at = slot < 15 ? boardAt(...BOARD_SPOTS[slot]) : null
     return (
       <button key={slot} type="button"
-        className={`xvp-man${sel === slot ? ' held' : ''}${problem ? ' prob' : ''}${drag.from === slot ? ' lifted' : ''}${drag.over === slot ? ' target' : ''}`}
+        className={`xvp-man${sel === slot ? ' held' : ''}${problem ? ' prob' : ''}${off ? ' off' : ''}${drag.from === slot ? ' lifted' : ''}${drag.over === slot ? ' target' : ''}`}
+        style={at ? { left: `${at.x}%`, top: `${at.y}%` } : undefined}
         data-slot={slot} aria-pressed={sel === slot} aria-label={label}
         {...drag.bind(slot)} onClick={() => tapSlot(slot)}>
         <span className="xvp-disc" aria-hidden="true">
-          {p ? <Disc club={club} num={shirt} size={34} label="" /> : <span className="xvp-empty">{shirt}</span>}
+          {p ? <Disc kit={kit} num={shirt} size={32} label="" /> : <span className="xvp-empty">{shirt}</span>}
+          {cap && <b className="xvp-cap">C</b>}
+          {off && <b className="xvp-off">{p!.pos}</b>}
         </span>
         <span key={p?.id ?? 'none'} className={`xvp-name${arrived ? ' pb-new' : ''}`} aria-hidden="true">
-          {p ? <LoanName p={{ ...p, name: surname(p.name) }} /> : <span className="muted">{t('selection.emptySlot')}</span>}
-          {cap && <b className="xvp-cap"> C</b>}
+          {p ? <LoanName p={{ ...p, name: surname(p.name) }} /> : t('selection.emptySlot')}
         </span>
-        {p && (
-          <span className="xvp-nums" aria-hidden="true">
-            <b>{ab}</b><FormPill v={p.form} trend={formTrend(p)} /><CondPct v={p.cond} />
-          </span>
-        )}
-        {p && availabilityTag(p, game.week) && <span className="xvp-tag" aria-hidden="true"><AvailTag p={p} g={game} /></span>}
+        {p && (tag
+          ? <span className="xvp-why" aria-hidden="true">{tag}</span>
+          : <span className={`xvp-cond ${band}`} aria-hidden="true"><i style={{ width: `${Math.max(6, Math.min(100, p.cond))}%` }} /></span>)}
       </button>
     )
   }
@@ -396,6 +415,33 @@ export default function SelectionPane() {
     )
   }
 
+  /** the two notes under the XV: tired starters, an untouched sheet. Under
+   *  the list as in 1.9.20; under the bench on the board, so the bench sits
+   *  straight under the pitch. */
+  const hints = () => <>
+      {/* WHY THEY ARE TIRED, SAID ONCE (1.9.18). A player: "I feel the players
+          tire too much, or maybe I didnt get the training setup right." The
+          numbers are meant: a full eighty empties a man and a week gives part
+          of it back, so the same XV cannot go every week. Nothing on the sheet
+          said so. Three or more starters in the tired band (condition.ts) and
+          the sheet now names the three ways out. */}
+      {tiredXV >= 3 && (
+        <div className="muted" data-tired-hint style={{ padding: '4px 14px 0' }}>
+          {t('selection.tiredHint', { n: tiredXV })}
+        </div>
+      )}
+      {/* an unclaimed sheet is the assistant's, and the manager deserves to be
+          told so BEFORE match day - the moment he touches a shirt this line
+          goes away, because the sheet is his from then on */}
+      {!tac.userPicked && (
+        <div className="muted" style={{ padding: '4px 14px 0' }}>
+          {/* with a season plan he does update it, every week (seasonplan.ts) */}
+          {game.seasonPlan ? t('selection.untouchedPlan')
+            : t('selection.untouched', { g: game.staffPeople?.assistant?.g ?? 'm' })}
+        </div>
+      )}
+  </>
+
   return (
     <>
       {/* One line, all of it (user: "starting xv and best xv should be all on
@@ -451,28 +497,39 @@ export default function SelectionPane() {
           {slotTable(XV_SLOTS.slice(8).map((_, i) => 8 + i))}
         </div>
       ) : <>
-      {/* THE XV ON A PITCH (2.0, the team sheet mockup). The fifteen stand
-          where they play, each a disc in the club's kit, and each label
-          carries everything the old list's row did: the name, the armband,
-          his ability in this shirt, his form and his fitness, and why he
-          might not be able to play. A tap holds him; a second shirt swaps the
-          two; the held shirt tapped again opens the squad list. Or drag a
-          disc onto another shirt, here or on the bench (stage 8): the drop
-          goes through swapSlots, the same move two taps make. */}
+      {/* THE XV ON A PITCH (the board redesign, 6 Dec 2026). The fifteen
+          stand where they play on a field seen from behind the posts, each a
+          disc in the club's kit with his surname and his fitness under it.
+          A tap holds him; a second shirt swaps the two; the held shirt tapped
+          again opens the squad list. Or drag a disc onto another shirt, here
+          or on the bench (PickBoard.tsx): the drop goes through swapSlots,
+          the same move two taps make. */}
       <div className="xv-pitch" data-xv-pitch role="group" aria-label={t('selection.startingXV')}>
-        {PITCH_ROWS.map((row, ri) => (
-          <div key={ri} className={`xvp-row n${row.length}`}>
-            {row.map(slot => pitchMan(slot))}
-          </div>
-        ))}
+        <BoardGrass />
+        {XV_SLOTS.map((_, slot) => pitchMan(slot))}
       </div>
+      {(() => {
+        // the key, only when there is something on the board to explain
+        const men = tac.lineup.map((id, slot) => ({ slot, p: id != null ? game.players[id] : null }))
+        const off = men.find(m => m.p && outOfPos(m.slot, m.p))?.p
+        const bad = men.some(m => m.p && unfit(m.p))
+        if (!off && !bad) return null
+        return (
+          <div className="xv-key" data-xv-key>
+            {off && <span><b className="xvp-off">{off.pos}</b>{t('selection.boardOutPos')}</span>}
+            {bad && <span><b className="xvk-ring" />{t('selection.boardUnfit')}</span>}
+          </div>
+        )
+      })()}
       {sel != null && (() => {
         const p = slotPlayer(sel)
+        const pos = slotPos(sel)
         return (
           <div className="xv-held" data-xv-held>
-            <Disc club={club} num={shirtOf(sel)} size={30} />
+            <Disc kit={kit} num={shirtOf(sel)} size={30} />
             <span className="xvh-who">
-              <b>{p ? p.name : t('selection.emptySlot')}</b>
+              <b>{p ? p.name : t('selection.emptySlot')} <PosBadge pos={pos} /></b>
+              {p && <span className="xvh-nums">{t('selection.pitchNums', { ab: Math.round(effAt(p, pos)), form: p.form.toFixed(1), cond: Math.round(p.cond) })}</span>}
               <span className="muted">{t('selection.heldHint')}</span>
             </span>
             <button className="btn ghost tiny" onClick={() => { setPickSlot(sel); setSel(null) }}>{t('selection.heldList')}</button>
@@ -481,27 +538,7 @@ export default function SelectionPane() {
         )
       })()}
       </>}
-      {/* WHY THEY ARE TIRED, SAID ONCE (1.9.18). A player: "I feel the players
-          tire too much, or maybe I didnt get the training setup right." The
-          numbers are meant: a full eighty empties a man and a week gives part
-          of it back, so the same XV cannot go every week. Nothing on the sheet
-          said so. Three or more starters in the tired band (condition.ts) and
-          the sheet now names the three ways out. */}
-      {tiredXV >= 3 && (
-        <div className="muted" data-tired-hint style={{ padding: '4px 14px 0' }}>
-          {t('selection.tiredHint', { n: tiredXV })}
-        </div>
-      )}
-      {/* an unclaimed sheet is the assistant's, and the manager deserves to be
-          told so BEFORE match day - the moment he touches a shirt this line
-          goes away, because the sheet is his from then on */}
-      {!tac.userPicked && (
-        <div className="muted" style={{ padding: '4px 14px 0' }}>
-          {/* with a season plan he does update it, every week (seasonplan.ts) */}
-          {game.seasonPlan ? t('selection.untouchedPlan')
-            : t('selection.untouched', { g: game.staffPeople?.assistant?.g ?? 'm' })}
-        </div>
-      )}
+      {view === 'list' && hints()}
       {/* the bench and the armband sit side by side in landscape: stacked,
           they were a screenful of scrolling below a team sheet that already
           filled the screen. Portrait keeps them in order. */}
@@ -516,14 +553,11 @@ export default function SelectionPane() {
         </button>
       ) : undefined}>{t('selection.replacements')}</SectionTitle>
       {view === 'pitch' ? (
-        /* the eight on the bench as discs, four and four as the list has
-           them, so a man can be dragged from here onto a position */
-        <div className="xv-pitch xv-bench" data-xv-bench role="group" aria-label={t('selection.replacements')}>
-          {[seats.slice(0, 4), seats.slice(4)].map((half, hi) => (
-            <div key={hi} className={`xvp-row n${half.length}`}>
-              {half.map((_, k) => pitchMan(15 + hi * 4 + k))}
-            </div>
-          ))}
+        /* the eight on the bench, a strip of four and four under the pitch
+           (owner: the bench at the bottom), so a man can be dragged from
+           here onto a position */
+        <div className="xv-bench" data-xv-bench role="group" aria-label={t('selection.replacements')}>
+          {seats.map((_, k) => pitchMan(15 + k))}
         </div>
       ) : (
         <div className="xv-split xv-fixed">
@@ -532,6 +566,7 @@ export default function SelectionPane() {
         </div>
       )}
       <LoanKey show={tac.lineup.some(id => id != null && !!game.players[id]?.loanFrom)} />
+      {view === 'pitch' && hints()}
       </div>
       <div>
       <SectionTitle sub={t('selection.leadershipSub')}>{t('selection.leadership')}</SectionTitle>
