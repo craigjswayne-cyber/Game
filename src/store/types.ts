@@ -204,6 +204,8 @@ export interface Store {
   /** Simulate the next stretch of the live match without revealing any of it,
    *  so the match screen can see a try coming and play its build-up (1.8.0). */
   simAhead: () => void
+  /** one engine tick for the 2.0 match screen, held where advanceLive holds */
+  liveStep: () => void
   skipToBreak: () => void
   decide: (choice: 'posts' | 'corner' | 'tap') => string
   matchCursor: (cursor: number, playing: boolean) => void

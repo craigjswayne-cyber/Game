@@ -13,13 +13,28 @@
  *   speed       the commentary pace, 0 Slow, 1 Normal, 2 Fast (owner, 1.8.8:
  *               "I selected fast for in game commentary but it doesn't
  *               remember next time I play it"). Normal until one is chosen.
+ *   screen      the 2.0 screen, the club's own ground ('3d'), or the 1.9.20
+ *               one ('classic'), which is also what a phone without WebGL
+ *               gets (device.ts canDraw). Automated browsers get the classic
+ *               screen unless a probe asks with ?match=3d, as they get no
+ *               highlights unless one asks with ?hl=1: the probes time the
+ *               ticker, and the classic screen is the one they were written
+ *               for. ?match=classic or ?match=3d chooses for this page.
  *
  * The overlay and condition-ring switches belonged to the always-on pitch and
  * went with it.
  */
-export type MatchPrefs = { highlights: 'key' | 'extended'; bigText: boolean; speed: 0 | 1 | 2 }
+export type MatchScreenPref = '3d' | 'classic'
+export type MatchPrefs = { highlights: 'key' | 'extended'; bigText: boolean; speed: 0 | 1 | 2; screen: MatchScreenPref }
 const KEY = 'phase.matchPrefs'
-const DEFAULTS: MatchPrefs = { highlights: 'key', bigText: true, speed: 1 }
+const DEFAULTS: MatchPrefs = { highlights: 'key', bigText: true, speed: 1, screen: '3d' }
+/** ?match=3d or ?match=classic, for this page only */
+function screenParam(): MatchScreenPref | null {
+  try { const m = /[?&]match=(3d|classic)\b/.exec(location.search); return m ? m[1] as MatchScreenPref : null } catch { return null }
+}
+function screenDefault(): MatchScreenPref {
+  try { return navigator.webdriver ? 'classic' : DEFAULTS.screen } catch { return DEFAULTS.screen }
+}
 
 export function readMatchPrefs(): MatchPrefs {
   try {
@@ -28,9 +43,22 @@ export function readMatchPrefs(): MatchPrefs {
       highlights: raw.highlights === 'extended' ? 'extended' : 'key',
       bigText: typeof raw.bigText === 'boolean' ? raw.bigText : DEFAULTS.bigText,
       speed: raw.speed === 0 || raw.speed === 2 ? raw.speed : DEFAULTS.speed,
+      screen: screenParam() ?? (raw.screen === 'classic' || raw.screen === '3d' ? raw.screen : screenDefault()),
     }
-  } catch { return { ...DEFAULTS } }
+  } catch { return { ...DEFAULTS, screen: screenParam() ?? screenDefault() } }
 }
 export function writeMatchPrefs(p: MatchPrefs) {
   try { localStorage.setItem(KEY, JSON.stringify(p)) } catch { /* private mode */ }
+}
+
+/** THE SCREEN CHANGED MID-MATCH (Match settings on either screen): the match day
+ *  screen swaps one for the other on the line he had read */
+const screenWatchers = new Set<(screen: MatchScreenPref) => void>()
+export function setMatchScreen(screen: MatchScreenPref) {
+  writeMatchPrefs({ ...readMatchPrefs(), screen })
+  for (const f of screenWatchers) f(screen)
+}
+export function onMatchScreen(fn: (screen: MatchScreenPref) => void): () => void {
+  screenWatchers.add(fn)
+  return () => { screenWatchers.delete(fn) }
 }

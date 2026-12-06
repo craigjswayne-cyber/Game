@@ -22,12 +22,12 @@
  * line, the other side in a line behind halfway, before both go to their places.
  */
 import { motionOn } from '../device'
-import './walkout.css'
 import type { PitchFrame, WorldView } from '../view'
 import { FIELD_W } from '../ground'
 import type { MatchEvent } from '../../game/model'
 import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natAnthem, natChallenge, natHymn, natKit } from '../../data/natcolours'
 import { nationNameIn } from '../../game/nations'
+import { t as tr, getLang } from '../../game/i18n'
 import { ritualFormation, facingLine, RITUAL_FRONT, FACING_FRONT } from '../../ui/ritual'
 import { matchKits, statColours } from '../kit'
 
@@ -71,8 +71,10 @@ export interface WalkoutDeps {
   onAt: { home?: Map<number, number>; away?: Map<number, number> }
   /** back to the story once the teams are out */
   enterStory: () => void
-  /** full time is over: round again from the start */
+  /** full time is over: round again from the start (the test page) */
   onLoop: () => void
+  /** full time is over and there is no going round again: the host takes it from here (the game) */
+  onFullTime?: () => void
   /** a Test: anthems, and a challenge where a side has one */
   intl?: Intl | null
 }
@@ -138,6 +140,9 @@ const legAt = (g: Leg, t: number) => {
   } else d = g.L * smooth((t - g.s) / g.T)
   return { p: along(g.route, d), k: g.size(d, g.L) }
 }
+
+/** two names, or one */
+const joinNames = (names: string[]) => names.length > 1 ? tr('world.woBoth', { a: names[0], b: names[1] }) : names[0] ?? ''
 
 const PTS: Record<string, number> = { TRY: 5, CON: 2, PEN: 3, DG: 3 }
 /** an event's points: a penalty try is a try with nobody credited, worth seven and
@@ -274,7 +279,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
   // the chip and the card, built once
   const chip = document.createElement('div')
   chip.className = 'wo-chip glass'
-  chip.innerHTML = '<i></i><span>Pre-match</span>'
+  chip.innerHTML = `<i></i><span>${tr('world.woPreMatch')}</span>`
   match.appendChild(chip)
   const card = document.createElement('div')
   card.className = 'ft-card'
@@ -352,7 +357,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
       if (anthems.length) {
         stages.push({ at, legs: still() })
         for (const { c, a } of anthems) {
-          captions.push({ from: at + 0.15, to: at + 3.0, label: `National anthem · ${nationNameIn('en', c)}`, title: a! })
+          captions.push({ from: at + 0.15, to: at + 3.0, label: tr('world.woAnthem', { nation: nationNameIn(getLang(), c) }), title: a! })
           at += 3.2
         }
       }
@@ -385,9 +390,9 @@ export function createWalkout(d: WalkoutDeps): Walkout {
         })
         const perform: Leg[] = where.map((p, i) => ({ route: [p, fwd[i]], L: lenOf([p, fwd[i]]), s: 0.3, T: 4.2, size: () => 1 }))
         stages.push({ at, legs: perform, pulse })
-        const who = [intl.home, intl.away].filter((_, k) => perf[k]).map(c => nationNameIn('en', c)).join(' and ')
-        const what = perf.filter(Boolean).map(x => x === 'haka' ? 'The haka' : `The ${x}`).join(' · ')
-        captions.push({ from: at - 0.6, to: at + 4.6, label: `${who} · the challenge`, title: what })
+        const who = joinNames([intl.home, intl.away].filter((_, k) => perf[k]).map(c => nationNameIn(getLang(), c)))
+        const what = perf.filter(Boolean).map(x => tr('world.woRitual', { name: String(x) })).join(' · ')
+        captions.push({ from: at - 0.6, to: at + 4.6, label: tr('world.woChallenge', { who }), title: what })
         at += 4.8
         where = fwd
       }
@@ -409,8 +414,8 @@ export function createWalkout(d: WalkoutDeps): Walkout {
         const pulse = new Set<number>()
         ring.forEach((_, i) => { if (i < 30 && hymn[i < 15 ? 0 : 1]) pulse.add(i) })
         stages.push({ at, legs: ring.map(p => ({ route: [p, p], L: 0, s: 0, T: 4.4, size: () => 1 })), pulse, gentle: true })
-        const who = [intl.home, intl.away].filter((_, k) => hymn[k]).map(c => nationNameIn('en', c)).join(' and ')
-        captions.push({ from: at - 0.4, to: at + 4.4, label: `${who} · before kick-off`, title: 'A hymn, sung together' })
+        const who = joinNames([intl.home, intl.away].filter((_, k) => hymn[k]).map(c => nationNameIn(getLang(), c)))
+        captions.push({ from: at - 0.4, to: at + 4.4, label: tr('world.woBeforeKo', { who }), title: tr('world.woHymn') })
         at += 4.6
         where = ring
       }
@@ -420,7 +425,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
       stages.push({ at, legs: go })
       at += doneAt(go) + 0.4
     }
-    at = kickOff(ko, true, at, 'Kick-off', `${d.names.home} get us under way`)
+    at = kickOff(ko, true, at, tr('world.woKickOff'), tr('world.woUnderWay', { team: d.names.home }))
     end = at
   }
 
@@ -485,7 +490,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
     settled = ko
     captions = []
     stages = []
-    end = kickOff(ko, false, 0, 'Second half', `${d.names.away} get it going again`)
+    end = kickOff(ko, false, 0, tr('matchday.secondHalf'), tr('world.woGoingAgain', { team: d.names.away }))
   }
 
   /** full time: from wherever the last moment left them, nearest first, to the tunnel and in */
@@ -519,19 +524,19 @@ export function createWalkout(d: WalkoutDeps): Walkout {
       const by = new Map<string, number[]>()
       for (const e of events) {
         if (e.type !== 'TRY' || (e.teamId === d.homeId) !== home) continue
-        const n = e.playerName ?? 'Penalty try'
+        const n = e.playerName ?? tr('world.woPenTry')
         by.set(n, [...(by.get(n) ?? []), e.min])
       }
-      return [...by].map(([n, ms]) => `<li>${n} <b>${ms.map(m => `${m}'`).join(', ')}</b></li>`).join('') || '<li class="none">No tries</li>'
+      return [...by].map(([n, ms]) => `<li>${n} <b>${ms.map(m => `${m}'`).join(', ')}</b></li>`).join('') || `<li class="none">${tr('world.woNoTries')}</li>`
     }
-    const verdict = h === a ? 'All square at the final whistle'
-      : `${h > a ? d.names.home : d.names.away} win by ${Math.abs(h - a)}`
+    const verdict = h === a ? tr('world.woLevel')
+      : tr('world.woWinBy', { team: h > a ? d.names.home : d.names.away, n: Math.abs(h - a) })
     card.style.setProperty('--hc', d.colours.home)
     card.style.setProperty('--ac', d.colours.away)
     // a Test's band is the two shirts, a dark one edged in its readable colour (walkout.css)
     if (d.bands) { card.classList.add('edged'); card.style.setProperty('--hb', d.bands.home); card.style.setProperty('--ab', d.bands.away) }
     card.innerHTML = `
-      <div class="ft-top"><span class="ft-pill">Full time</span><span class="ft-verdict">${verdict}</span></div>
+      <div class="ft-top"><span class="ft-pill">${tr('matchday.fullTime')}</span><span class="ft-verdict">${verdict}</span></div>
       <div class="ft-score">
         <div class="ft-team home"><i></i><span>${d.names.home}</span></div>
         <div class="ft-nums"><b class="${h >= a ? 'won' : ''}">${h}</b><em>–</em><b class="${a >= h ? 'won' : ''}">${a}</b></div>
@@ -556,6 +561,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
       if (settled) view.setFrame(settled)
       d.enterStory()
     } else if (was === 'fulltime') {
+      if (d.onFullTime) { d.onFullTime(); return }
       d.onLoop()
       start()
     }
@@ -566,7 +572,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
     show(true)
     pose()
     if (scene === 'walkout' || scene === 'restart') {
-      setScorebug(scene === 'walkout' ? 'Kick-off' : '2nd half')
+      setScorebug(tr(scene === 'walkout' ? 'world.woKickOff' : 'world.woSecondShort'))
       // the pre-match pill is the walk-out's alone
       chip.classList.toggle('in', scene === 'walkout' && t > 0.6 && t < outTo)
       const c = captions.find(x => t >= x.from && t < x.to)
@@ -578,7 +584,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
       }
       card.classList.remove('in')
     } else {
-      setScorebug('FT')
+      setScorebug(tr('world.woFtShort'))
       card.classList.toggle('in', t > 0.4 && t < end - 0.3)
       // no pre-match pill or anthem line once it is over (a pose can come straight from the walk-out)
       chip.classList.remove('in')

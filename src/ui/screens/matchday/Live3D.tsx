@@ -1,0 +1,234 @@
+// The 2.0 match screen: the club's own ground, the walk-out, the moments on the pitch.
+
+import { useEffect, useRef, useState } from 'react'
+import { useStore } from '../../../store'
+import { t } from '../../../game/i18n'
+import { tieWinner, eventText } from '../../../game/model'
+import { isKnockoutTie } from '../../../game/season'
+import { adBridge, adsAllowed } from '../../../game/monetise'
+import { liteOn, motionOn } from '../../../world/device'
+import type { MatchScreen } from '../../../world/match/screen'
+import { TestVerdict } from '../../TestVerdict'
+import { MatchFindings } from '../../OppReport'
+import { MatchPanels } from '../../MatchPanels'
+import { AdSlot } from '../../AdSlot'
+import { Toggle } from '../../components'
+import { Veil } from '../../Veil'
+import { matchSfx, soundOn, toggleSound } from '../../audio'
+import { readMatchPrefs, writeMatchPrefs, setMatchScreen, type MatchPrefs } from '../../matchPrefs'
+import { RatingsPanel } from './Ratings'
+import { ScoreCard } from './ScoreCard'
+import { StatsPanel } from './Stats'
+import { MatchVerdict } from './Verdict'
+
+/**
+ * THE MATCH IN THE GROUND (2.0 stage 6). The screen the test page built
+ * (world/match/screen.ts), on the game's own live match: the store steps the
+ * engine and takes every answer (world/match/game.ts), so a result, a save and
+ * a reload are what they were on the 1.9.20 screen (Live.tsx), which is still
+ * here for a phone that cannot draw the ground or a manager who picks it.
+ *
+ * This component is the frame: the shadow host the screen is drawn in, and the
+ * app's own sheets over it (the match menu, the match settings, and full time
+ * with the 1.9.20 verdict, findings, stats and ratings, and Continue).
+ *
+ * Three.js and the world code are fetched when it mounts; if that fails, or the
+ * ground cannot be drawn, it hands over to the classic screen (onFail).
+ */
+
+/** the story's pace for each of the three commentary speeds (matchPrefs.speed) */
+const PACE = [0.7, 1, 1.6] as const
+/** a probe's own pace (?m3dspeed=6), so a match is not three real minutes */
+const probePace = (() => { try { return Number(/[?&]m3dspeed=([\d.]+)/.exec(location.search)?.[1]) || 0 } catch { return 0 } })()
+
+export function Live3D({ onFail }: { onFail: () => void }) {
+  const live = useStore(s => s.liveMatch)!
+  useStore(s => s.tick)
+  const host = useRef<HTMLDivElement>(null)
+  const screen = useRef<MatchScreen | null>(null)
+  const [fullTime, setFullTime] = useState(false)
+  const [menu, setMenu] = useState(false)
+  const [settings, setSettings] = useState(false)
+  const [showLog, setShowLog] = useState(false)
+  const [showRatings, setShowRatings] = useState(false)
+  const [sound, setSound] = useState(soundOn())
+  const [prefs, setPrefs] = useState(readMatchPrefs)
+  const setPref = (p: Partial<MatchPrefs>) => setPrefs(o => { const n = { ...o, ...p }; writeMatchPrefs(n); return n })
+  const pace = useRef<number>(PACE[prefs.speed] ?? 1)
+  pace.current = probePace || (PACE[prefs.speed] ?? 1)
+  /** the screen is being let go (its own context loss is not a failure) */
+  const leaving = useRef(false)
+  const failRef = useRef(onFail)
+  failRef.current = onFail
+  const ad = adsAllowed('match-foot') && !!adBridge()
+
+  // the screen, once: everything after this is the store and the screen talking
+  useEffect(() => {
+    let dead = false
+    leaving.current = false
+    if (import.meta.env.DEV) console.info('[match] the ground screen mounts')
+    /** the last line the story has passed, for the whistles and the cursor */
+    let passed = -1
+    import('../../../world/match/game').then(m => {
+      if (dead || !host.current) return
+      const st = useStore.getState()
+      const lm = st.liveMatch
+      if (!lm) return
+      try {
+        screen.current = m.mountGameMatch({
+          host: host.current, store: useStore as unknown as Parameters<typeof m.mountGameMatch>[0]['store'],
+          lite: liteOn(), motion: motionOn(), speed: () => pace.current, ad,
+          // a match already under way (switched to from the classic screen) carries on from where he was
+          from: lm.cursor > 0 ? lm.cursor : undefined,
+          probe: typeof navigator !== 'undefined' && navigator.webdriver,
+          onSettings: () => { screen.current?.pause(true); setSettings(true) },
+          onMenu: () => { screen.current?.pause(true); setMenu(true) },
+          onFullTime: () => {
+            const s = useStore.getState()
+            const n = s.liveMatch?.ctx.events.length ?? 0
+            s.matchCursor(n, false)
+            setFullTime(true)
+          },
+          onPassed: i => {
+            const s = useStore.getState()
+            const lm2 = s.liveMatch
+            if (!lm2 || i <= passed) return
+            const from = passed
+            passed = i
+            // the whistles and the buzz for what has just happened (1.9.20 plays the last line's)
+            const e = lm2.ctx.events[i]
+            if (e && i - from <= 3) matchSfx(e.fx === 'NOTRY' ? 'NOTRY' : e.type)
+            // the story's place, so a reload comes back to the line he had read
+            if (i + 1 > lm2.cursor) s.matchCursor(i + 1, true)
+          },
+        })
+      } catch (err) {
+        console.warn('[match] the ground could not be drawn, using the classic screen', err)
+        failRef.current()
+      }
+    }).catch(err => {
+      if (dead) return
+      console.warn('[match] the ground could not be fetched, using the classic screen', err)
+      failRef.current()
+    })
+    return () => { dead = true; leaving.current = true; screen.current?.dispose(); screen.current = null }
+  }, [])
+
+  // a lost drawing context (a phone that runs out of graphics memory) is a fallback too
+  useEffect(() => {
+    const el = host.current
+    if (!el) return
+    const lost = (e: Event) => {
+      if (leaving.current || (e.target as HTMLElement)?.tagName !== 'CANVAS') return
+      console.warn('[match] the ground lost its drawing context, using the classic screen')
+      failRef.current()
+    }
+    el.shadowRoot?.addEventListener('webglcontextlost', lost, true)
+    el.addEventListener('webglcontextlost', lost, true)
+    return () => { el.shadowRoot?.removeEventListener('webglcontextlost', lost, true); el.removeEventListener('webglcontextlost', lost, true) }
+  })
+
+  const { ctx, fixture } = live
+  const resume = () => screen.current?.pause(false)
+  const last = ctx.events[ctx.events.length - 1]
+  const hs = last?.homeScore ?? 0, as = last?.awayScore ?? 0
+
+  return (
+    <div className="m3d">
+      <div className="m3d-host" ref={host} data-m3d />
+      {ad && !fullTime && <div className="m3d-ad"><AdSlot place="match-foot" /></div>}
+
+      {menu && <MatchPanels onClose={() => { setMenu(false); resume() }} />}
+
+      {settings && (
+        <Veil onClose={() => { setSettings(false); resume() }} boxClassName="modal settings-sheet">
+          <div className="grab" />
+          <h3 style={{ fontSize: '1rem', margin: '2px 16px 8px' }}>{t('matchday.matchSettings')}</h3>
+          <div className="ms-rows">
+            <div className="set-label">{t('matchday.commentarySpeed')}</div>
+            <div className="btn-row ms-seg">
+              {(['matchday.spdSlow', 'matchday.spdNormal', 'matchday.spdFast'] as const).map((k, i) => (
+                <button key={k} className={`btn ${i === prefs.speed ? 'gold' : 'ghost'}`} style={{ flex: 1 }}
+                  data-speed={i} onClick={() => setPref({ speed: i as 0 | 1 | 2 })}>{t(k)}</button>
+              ))}
+            </div>
+            <div className="set-label">{t('world.mScreen')}</div>
+            <div className="btn-row ms-seg">
+              <button className="btn gold" style={{ flex: 1 }} data-screen="3d">{t('world.mScreen3d')}</button>
+              <button className="btn ghost" style={{ flex: 1 }} data-screen="classic"
+                onClick={() => { setSettings(false); setMatchScreen('classic') }}>{t('world.mScreenClassic')}</button>
+            </div>
+            <div className="ms-note">{t('world.mScreenSub')}</div>
+          </div>
+          <div className="ms-toggles">
+            <Toggle on={sound} onChange={() => setSound(toggleSound())}
+              label={t('matchday.soundAndBuzz')} sub={t(sound ? 'matchday.soundOn' : 'matchday.soundOff')} />
+          </div>
+          <button className="btn gold block" style={{ marginTop: 10 }} onClick={() => { setSettings(false); resume() }}>
+            {t(fullTime ? 'matchday.close' : 'matchday.backToMatch')}
+          </button>
+        </Veil>
+      )}
+
+      {/* the 1.9.20 stamp, over the top of the screen for two seconds (outside the sheet: its
+          blur would make it the box the stamp is fixed to) */}
+      {fullTime && <>
+        {ctx.userSideId && !(isKnockoutTie(fixture) && hs === as && !fixture.decider) && (() => {
+          const isHome = ctx.userSideId === fixture.homeId
+          const us = isHome ? hs : as, them = isHome ? as : hs
+          const dec = us === them && fixture.decider && fixture.homeScore === fixture.awayScore ? fixture.decider : null
+          const won = dec ? tieWinner(fixture) === ctx.userSideId : us > them
+          const lost = dec ? !won : us < them
+          return (
+            <div className={`ft-stamp ${won ? 'w' : lost ? 'l' : 'd'}`}>
+              <b>{t(won ? 'matchday.victory' : lost ? 'matchday.defeat' : 'matchday.drawn')}</b>
+              {dec && <span>{hs} - {as} {t(dec.by === 'tries' ? 'matchday.onTries' : 'matchday.onKicks')}</span>}
+            </div>
+          )
+        })()}
+      </>}
+      {/* FULL TIME: the side has gone down the tunnel; the 1.9.20 review, and the way on first */}
+      {fullTime && (
+        <div className="m3d-ft" role="region" aria-label={t('matchday.fullTime')}>
+          <ScoreCard label={t('matchday.fullTime')} />
+          <button className="btn gold block ft-continue" onClick={() => useStore.getState().finishMatch()}>
+            {t('matchday.continueToResults')}
+          </button>
+          <div className="review-grid">
+            <div>
+              <TestVerdict fxId={fixture.id} />
+              <MatchVerdict />
+              <MatchFindings />
+            </div>
+            <div><StatsPanel /></div>
+          </div>
+          <div className="btn-row" style={{ margin: '4px 14px' }}>
+            <button className="btn ghost" onClick={() => setShowRatings(!showRatings)}>
+              {t(showRatings ? 'matchday.hideRatings' : 'matchday.showRatings')}
+            </button>
+            <button className="btn ghost" onClick={() => setShowLog(!showLog)}>
+              {showLog ? t('matchday.hideCommentary') : t('matchday.showCommentary', { n: ctx.events.length })}
+            </button>
+          </div>
+          {showRatings && <RatingsPanel />}
+          {showLog && <FullLog />}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** the whole commentary at full time, as the 1.9.20 screen lists it */
+function FullLog() {
+  const live = useStore(s => s.liveMatch)!
+  return (
+    <>
+      {live.ctx.events.map((e, i) => (
+        <div key={i} className="tick-event">
+          <span className="min">{e.min}'</span>
+          <span className="txt">{eventText(e)}</span>
+        </div>
+      ))}
+    </>
+  )
+}
