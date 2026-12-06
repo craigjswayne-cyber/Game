@@ -1,0 +1,11 @@
+/**
+ * THE MENU KIT (2.0). Every shared part a menu screen is built from; the
+ * guide is docs/2.0-menu-kit.md.
+ *
+ * Import from '../kit/index' (the folder): a bare '../kit' is src/ui/kit.ts,
+ * the match screen's kit colours, which was here first.
+ */
+export { Help, type HelpProps } from './Help'
+export { Sheet, Section, Sec, type SectionProps } from './Sheet'
+export { Figure, FigureRow, StatGrid, type FigureProps, type FigureRowProps, type FigureTone } from './Figure'
+export { Ring, RingRow, Bar, Strip, RatingStrip, Pips, Meter, Timeline, type Tone, type RingProps, type BarProps, type StripItem, type TimelinePoint } from './Gauges'

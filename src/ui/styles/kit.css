@@ -1,0 +1,266 @@
+/* THE MENU KIT (2.0, src/ui/kit). One file for every shared part a menu
+   screen is built from: the help mark, the one glass sheet and its sections,
+   figures, rings, bars, strips, meters, timelines, tags, rows of discs and
+   crests, and the scene header.
+
+   The rules it keeps (ART-DIRECTION.md):
+     - one glass level: the sheet is the only panel; inside it nothing is a
+       box, and sections are parted by space and a hairline
+     - the six colour roles and nothing else, read from tokens.css, so every
+       skin and both modes come through with no line here of their own
+     - figures in the display face with tabular digits, labels small
+     - stillness by default: the only motion is the help panel's arrival and
+       a bar or ring filling, under the game's motion switch and the phone's
+
+   The measures are the Player page's (stage 9), which this was lifted from. */
+
+/* figures: the bold condensed face, tabular digits */
+.k-n { font-family: var(--cond); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* a small label in capitals (CSS only: the words stay sentence case) */
+.k-fig-l, .k-ring-l, .k-meter-l {
+  font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: 0.8px;
+  text-transform: uppercase; color: var(--text-secondary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* ---- the sheet and its sections ---- */
+.k-sheet { padding: 2px 14px 12px; }
+.k-sec { padding: 14px 0; border-top: 1px solid var(--glass-line); min-width: 0; }
+.k-sheet > .k-sec:first-child { border-top: 0; }
+.k-h {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px;
+  font-family: var(--cond); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.9px;
+  text-transform: uppercase; color: var(--text-secondary);
+}
+.k-h > span:first-child { flex: none; max-width: 100%; }
+.k-ht { display: inline-flex; align-items: center; }
+.k-hx {
+  flex: 0 1 auto; min-width: 0; text-align: right;
+  font-family: var(--sans); font-weight: 500; font-size: 0.75rem; letter-spacing: 0;
+  text-transform: none; color: var(--text-secondary);
+}
+.k-hx b { color: var(--text-primary); font-size: 0.9375rem; }
+/* the "more" link: a 44px target that does not grow the heading's line */
+.k-more {
+  background: none; border: 0; padding: 0 0 0 16px; min-height: 44px; min-width: 44px; margin: -14px 0;
+  color: var(--primary); font-weight: 700; text-align: right; cursor: pointer;
+}
+.k-sub { margin: -4px 0 10px; font-size: 0.75rem; color: var(--text-secondary); }
+/* anything a shared part brings in is laid flat: no box inside the sheet */
+.k-sheet .card {
+  background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  border: 0; border-top: 1px solid var(--glass-line); border-radius: 0;
+  margin: 0; padding: 14px 0; overflow: visible;
+}
+.k-sheet .k-sec > .card:first-child { border-top: 0; padding-bottom: 0; }
+
+/* ---- the help mark ---- */
+.k-help { display: inline-flex; align-items: center; flex: none; }
+/* the mark is the game's own (.help-q, 04-cards.css): 18px with a 44px reach */
+.k-help .help-q:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+.k-pop {
+  position: fixed; z-index: 8000; box-sizing: border-box;
+  width: min(300px, calc(100vw - 24px)); padding: 12px 14px 13px;
+  background: color-mix(in srgb, var(--glass-tone) 94%, transparent); color: var(--text-primary);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-line-2); border-radius: var(--radius);
+  font-family: var(--sans); font-size: 0.875rem; line-height: 1.45; font-weight: 400;
+  text-transform: none; letter-spacing: 0; text-align: left; white-space: normal;
+}
+.k-pop:focus { outline: none; }
+.k-pop.sheet {
+  left: 12px; right: 12px; width: auto; max-width: 536px; margin: 0 auto;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+.k-pop-t {
+  margin: 0 0 4px; padding-right: 34px;
+  font-family: var(--cond); font-weight: 700; font-size: 1.0625rem; line-height: 1.15; color: var(--text-primary);
+}
+.k-pop-b { margin: 0; color: var(--text-primary); }
+.k-pop-eg { margin: 7px 0 0; padding-top: 7px; border-top: 1px solid var(--glass-line); font-size: 0.8125rem; color: var(--text-secondary); }
+.k-pop-x {
+  position: absolute; top: 0; right: 0; width: 44px; height: 44px; padding: 0;
+  background: none; border: 0; color: var(--text-secondary); font-size: 1.125rem; line-height: 1; cursor: pointer;
+}
+.k-pop-x:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -6px; border-radius: var(--radius); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='on'] .k-pop { animation: k-pop-in .22s cubic-bezier(.2, 0, 0, 1) backwards; }
+  [data-motion='on'] .k-track > i, [data-motion='on'] .k-ring-f { transition: width .35s cubic-bezier(.2, 0, 0, 1), stroke-dashoffset .35s cubic-bezier(.2, 0, 0, 1); }
+}
+@keyframes k-pop-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* ---- figures: big numbers, small labels ---- */
+.k-fig { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.k-fig > b {
+  font-size: 1.625rem; line-height: 1; color: var(--text-primary); white-space: nowrap;
+  display: flex; align-items: baseline; gap: 2px;
+}
+.k-fig.lg { flex: 0 0 auto; }
+.k-fig.lg > b { font-size: 3rem; line-height: 0.85; }
+.k-fig.sm > b { font-size: 1.375rem; display: block; }
+.k-fig > b small { font-size: 0.75rem; color: var(--text-secondary); font-family: var(--sans); font-weight: 500; }
+.k-fig > b.gold { color: var(--gold); }
+.k-fig > b.danger { color: var(--text-negative); }
+.k-fig-lr { display: flex; align-items: center; min-width: 0; }
+.k-arrow { font-style: normal; font-size: 0.75rem; margin-left: 3px; }
+.k-arrow.up { color: var(--text-positive); }
+.k-arrow.down { color: var(--text-negative); }
+.k-arrow.flat { color: var(--text-secondary); }
+/* a row of them, parted by hairlines; the labels share a baseline */
+.k-figs { display: flex; min-width: 0; }
+.k-figs > .k-fig { justify-content: flex-end; }
+.k-figs > .k-fig + .k-fig { padding-left: 12px; margin-left: 12px; border-left: 1px solid var(--glass-line); }
+/* a grid of them, for a page of season figures */
+.k-figs.grid { display: grid; grid-template-columns: repeat(var(--k-cols, 4), minmax(0, 1fr)); gap: 14px 10px; }
+.k-figs.grid > .k-fig { justify-content: flex-start; }
+.k-figs.grid > .k-fig + .k-fig { padding-left: 0; margin-left: 0; border-left: 0; }
+.k-figs.grid .k-fig-l { white-space: normal; line-height: 1.15; }
+
+/* ---- rings ---- */
+.k-rings { display: grid; grid-template-columns: repeat(var(--k-cols, 3), 1fr); gap: 8px; }
+.k-ring-w { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.k-ring { position: relative; width: var(--k-ring, 72px); height: var(--k-ring, 72px); display: block; }
+.k-ring svg { width: 100%; height: 100%; display: block; }
+.k-ring-t { fill: none; stroke: var(--glass-line); stroke-width: 4; }
+.k-ring-f { fill: none; stroke-width: 4; stroke-linecap: round; stroke: var(--text-secondary); }
+.k-ring-f.action { stroke: var(--primary); }
+.k-ring-f.gold { stroke: var(--gold); }
+.k-ring-f.danger { stroke: var(--danger); }
+.k-ring-f.info { stroke: var(--info); }
+.k-ring > b {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 1.125rem; color: var(--text-primary); text-align: center; line-height: 1;
+}
+.k-ring > b.w { font-size: 0.8125rem; padding: 0 9px; line-height: 1.05; }
+.k-ring-l { max-width: 100%; }
+
+/* ---- bars: a label, a track, a figure ---- */
+.k-bar { display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) 3.2em; gap: 10px; align-items: center; padding: 5px 0; }
+.k-bar.bare { grid-template-columns: minmax(0, 1fr); }
+.k-bar-l { font-size: 0.8125rem; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-bar-n { text-align: right; font-size: 1.0625rem; color: var(--text-primary); white-space: nowrap; }
+.k-track { position: relative; display: block; height: 6px; border-radius: 3px; background: var(--glass-line); overflow: hidden; }
+.k-track > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--border-strong); }
+.k-track > i.action { background: var(--primary); }
+.k-track > i.info { background: var(--info); }
+.k-track > i.gold { background: var(--gold); }
+.k-track > i.danger { background: var(--danger); }
+.k-track > i.rng { background: var(--text-muted); }
+.k-track > i.rng-x { background: transparent; border: 1px dashed var(--text-muted); border-radius: 3px; }
+
+/* ---- the rating strip: ten places, the rating under each ---- */
+.k-strip { display: flex; gap: 5px; align-items: stretch; height: 74px; }
+.k-strip-b { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; }
+.k-strip-b i { display: block; border-radius: 2px 2px 0 0; background: var(--text-secondary); min-height: 3px; }
+.k-strip-b.hi i { background: var(--primary); }
+.k-strip-b.lo i { background: var(--danger); }
+.k-strip-b small { font-size: 0.6875rem; color: var(--text-secondary); text-align: center; line-height: 1; }
+.k-strip-b.empty i { height: 3px; background: var(--glass-line); }
+
+/* ---- the meter: levels as pips ---- */
+.k-meter { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.k-meter-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.k-meter-n { font-size: 0.9375rem; color: var(--text-primary); flex: none; }
+.k-meter-n small { font-size: 0.75rem; color: var(--text-secondary); font-family: var(--sans); font-weight: 500; }
+.k-pips { display: flex; gap: 3px; }
+.k-pips i { flex: 1 1 0; height: 6px; border-radius: 3px; background: var(--glass-line); }
+.k-pips i.on { background: var(--primary); }
+.k-pips.gold i.on { background: var(--gold); }
+.k-pips.info i.on { background: var(--info); }
+.k-pips.danger i.on { background: var(--danger); }
+/* the level being built: an outline in gold until it is done */
+.k-pips i.next { background: transparent; border: 1px dashed var(--gold); box-sizing: border-box; }
+
+/* ---- the timeline: marks on a line ---- */
+.k-tl { position: relative; padding: 9px 6px 0; }
+.k-tl-line { position: relative; height: 2px; border-radius: 1px; background: var(--glass-line-2); }
+.k-tl-done { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 1px; background: var(--text-secondary); }
+.k-tl-m {
+  position: absolute; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; box-sizing: border-box;
+  border-radius: var(--radius-pill); background: var(--text-secondary);
+}
+.k-tl-m.gold { background: var(--gold); }
+.k-tl-m.action { background: var(--primary); }
+.k-tl-m.danger { background: var(--danger); }
+.k-tl-m.info { background: var(--info); }
+.k-tl-m.big { width: 12px; height: 12px; margin: -6px 0 0 -6px; }
+/* now: a ring, so it reads as a place on the line and not an event */
+.k-tl-now {
+  position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; box-sizing: border-box;
+  border-radius: var(--radius-pill); border: 2px solid var(--text-primary); background: transparent;
+}
+.k-tl-txt { position: relative; height: 1.1rem; margin-top: 7px; font-size: 0.6875rem; color: var(--text-secondary); }
+.k-tl-txt span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; line-height: 1.1rem; }
+.k-tl-txt span.l { transform: none; }
+.k-tl-txt span.r { transform: translateX(-100%); }
+.k-tl-ends { display: flex; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 0.6875rem; color: var(--text-secondary); }
+
+/* ---- tags: small words in their colour, a hairline round them ---- */
+.k-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.k-tag {
+  font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; padding: 4px 9px;
+  border: 1px solid var(--glass-line); border-radius: var(--radius-sm); color: var(--text-primary);
+}
+.k-tag.gold { color: var(--gold); border-color: var(--gold); }
+.k-tag.danger { color: var(--text-negative); border-color: var(--danger); }
+.k-tag.info { color: var(--info); border-color: var(--info); }
+
+/* ---- rows of discs and crests ---- */
+.k-marks { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 6px; }
+.k-mark {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0;
+  padding: 0; margin: 0; background: none; border: 0; color: inherit; font: inherit;
+}
+button.k-mark { min-width: 44px; min-height: 44px; justify-content: center; cursor: pointer; }
+button.k-mark:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
+.k-mark small {
+  max-width: 4.6em; font-size: 0.6875rem; line-height: 1.1; color: var(--text-secondary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.k-mark-more { align-self: center; font-size: 0.875rem; color: var(--text-secondary); padding: 0 4px; }
+
+/* ---- the scene header: a band of glass over a backdrop ---- */
+.k-scene { position: relative; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--glass-line); }
+.k-scene.bare { overflow: visible; border-bottom: 0; }
+.k-scene-back { position: absolute; inset: 0; z-index: 0; }
+.k-scene-back > * { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+.k-scene-over {
+  position: relative; z-index: 1; box-sizing: border-box; min-height: var(--k-scene-h, 0px);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  padding: 10px 12px 12px; pointer-events: none;
+}
+.k-scene.bare .k-scene-over { padding: 0 12px; }
+.k-scene-over > * { pointer-events: auto; }
+.k-glass {
+  background: var(--glass); color: var(--text-primary);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-line); border-radius: var(--radius);
+}
+.k-scene-head { display: flex; align-items: center; gap: 10px; padding: 8px 12px; font-variant-numeric: tabular-nums; }
+.k-scene-who { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
+.k-scene-names { display: flex; flex-direction: column; min-width: 0; }
+.k-scene-names b {
+  font-family: var(--display); font-weight: 700; font-size: 1.0625rem; line-height: 1.1;
+  text-transform: uppercase; letter-spacing: 0.03em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.k-scene-names span { font-size: 0.75rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-scene-figs { display: flex; flex: none; gap: 12px; }
+.k-scene-fig { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; }
+.k-scene-fig + .k-scene-fig { padding-left: 12px; border-left: 1px solid var(--glass-line); }
+.k-scene-fig b { font-family: var(--display); font-weight: 700; font-size: 1.0625rem; line-height: 1.1; color: var(--text-primary); white-space: nowrap; }
+.k-scene-fig b.gold { color: var(--gold); }
+.k-scene-fig b.danger { color: var(--text-negative); }
+.k-scene-fig span { font-size: 0.6875rem; color: var(--text-secondary); white-space: nowrap; }
+@media (min-width: 700px) {
+  .k-scene-over { align-items: flex-start; }
+  .k-scene:not(.bare) .k-scene-head { width: min(440px, 100%); }
+}
+
+/* an estimate: a small "?" after the figure (not the help mark) */
+.k-unsure { font-size: 0.875rem; color: var(--text-secondary); margin-left: 1px; }
+/* a tick on a track: a limit or a target */
+.k-track { overflow: visible; }
+.k-track > i { overflow: hidden; }
+.k-tick { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text-primary); }

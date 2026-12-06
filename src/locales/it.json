@@ -10745,5 +10745,104 @@
   "momentTitle": "Nuove giocate guadagnate",
   "momentBody": "{pack}: {moves} entrano nel tuo playbook.",
   "momentOk": "Ricevuto"
+ },
+ "help": {
+  "player": {
+   "ability": {
+    "title": "Abilità",
+    "body": "Il livello complessivo di un giocatore su 100, il numero che decide la maggior parte delle partite. Per i giocatori di altri club è la stima dei tuoi osservatori finché non lo conoscono bene.",
+    "example": "Esempio: 74? vuol dire circa 74; gli osservatori lo stanno ancora seguendo."
+   },
+   "form": {
+    "title": "Forma",
+    "body": "Un voto mobile su 10 per le ultime partite. La striscia mostra gli ultimi dieci voti, dal più vecchio al più recente.",
+    "example": "Esempio: da 7,5 in su è verde, sotto il 6 è rosso."
+   },
+   "fitness": {
+    "title": "Condizione",
+    "body": "Quanto sono fresche le gambe. Partite e allenamenti duri la abbassano; riposo, settimane di recupero e palestra la riportano su.",
+    "example": "Esempio: sotto il 70% un giocatore crolla nell'ultimo quarto."
+   },
+   "sharpness": {
+    "title": "Brillantezza",
+    "body": "Il ritmo partita: quanto rugby ha giocato di recente. Chi rientra da un infortunio è in condizione ma non brillante, e si vede finché non arrivano i minuti.",
+    "example": "Esempio: 100% di condizione e 50% di brillantezza è un rientro da un lungo stop."
+   },
+   "morale": {
+    "title": "Morale",
+    "body": "Quanto un giocatore sta bene nel club. Chi è scontento gioca peggio e chiede di andare via. Lo muovono risultati, minuti, promesse mantenute e due parole in ufficio.",
+    "example": "Esempio: un elogio per la forma lo alza; una promessa non mantenuta lo affonda."
+   },
+   "ceiling": {
+    "title": "Potenziale",
+    "body": "Quanto può diventare forte un giocatore, secondo lo staff o gli osservatori. È una stima fino ai 23 anni circa, e cambia con i progressi, i minuti e la fiducia.",
+    "example": "Esempio: 78-86 è una fascia; si restringe man mano che lo osservano."
+   }
+  },
+  "finances": {
+   "wageCap": {
+    "title": "Monte ingaggi",
+    "body": "Un tetto settimanale al costo della prima squadra. I giocatori dell'accademia ne restano fuori. Sopra il tetto il club non può ingaggiare nessuno né rinnovare al rialzo.",
+    "example": "Esempio: 12k di margine sono 12k in più a settimana prima del no del consiglio."
+   },
+   "marquee": {
+    "title": "Giocatori marquee",
+    "body": "Due giocatori che scegli e il cui ingaggio resta fuori dal monte ingaggi. Così un club tiene una stella che altrimenti non potrebbe permettersi.",
+    "example": "Esempio: nomina marquee un'apertura da 30k a settimana e tornano 30k di margine."
+   },
+   "boardAim": {
+    "title": "Obiettivo del consiglio",
+    "body": "Ciò che il consiglio si aspetta in questa stagione. Centrarlo alza la sua fiducia in te; mancarlo la abbassa, e la fiducia bassa costa il posto. La pazienza dipende dal club.",
+    "example": "Esempio: la fiducia va da 0 a 100; se scende troppo, sei esonerato."
+   }
+  },
+  "infra": {
+   "levels": {
+    "title": "Livelli delle strutture",
+    "body": "Ognuna delle nove strutture va dal livello 0 al 5. Chiedi al consiglio, che pesa il prezzo, le riserve e la sua fiducia in te. Un solo cantiere alla volta.",
+    "example": "Esempio: il primo livello richiede tre settimane, l'ultimo dodici."
+   }
+  },
+  "scouting": {
+   "knowledge": {
+    "title": "Conoscenza del giocatore",
+    "body": "Quanto i tuoi osservatori conoscono un giocatore, da 0 a 100. Sale mentre lo seguono. Finché è bassa, abilità e potenziale sono fasce. I tuoi giocatori li conosci del tutto.",
+    "example": "Esempio: un potenziale di 70-85 diventa un solo numero quando la conoscenza cresce."
+   }
+  },
+  "transfers": {
+   "loans": {
+    "title": "Prestiti",
+    "body": "Presta i giovani che non avranno minuti, o prendi un rinforzo. Un giocatore scende di una divisione per giocare, di rado di due. Chi è in prestito da te torna a casa se cambi panchina.",
+    "example": "Esempio: puoi avere quattro giocatori in prestito alla volta."
+   }
+  },
+  "tactics": {
+   "setPiece": {
+    "title": "Chiamate sulle fasi statiche",
+    "body": "Le chiamate che usi migliorano ogni settimana; quelle che non usi peggiorano. Il lavoro sulle fasi statiche in preparazione accelera tutto, e l'allenatore della mischia fissa il limite.",
+    "example": "Esempio: lascia ferma una chiamata in touche per un mese e torna arrugginita."
+   }
+  },
+  "medical": {
+   "joker": {
+    "title": "Sostituto per infortunio",
+    "body": "Quando un giocatore è fuori sei settimane o più, puoi ingaggiare uno svincolato nel suo ruolo. L'ingaggio resta fuori dal monte ingaggi, ma il club lo paga comunque.",
+    "example": "Esempio: il contratto finisce quando l'infortunato è guarito, o a fine stagione."
+   }
+  },
+  "training": {
+   "prep": {
+    "title": "Preparazione della partita",
+    "body": "Il tema della settimana prima di una partita: attacco, difesa, fasi statiche, condizione o recupero. Dà un piccolo vantaggio in quell'area, e la sala analisi lo aumenta.",
+    "example": "Esempio: con pochi giorni tra due partite, il recupero restituisce condizione."
+   }
+  }
+ },
+ "kit": {
+  "close": "Chiudi",
+  "level": "Livello {n} di {max}",
+  "notes": "Note",
+  "more": "Altro"
  }
 }
