@@ -49,7 +49,7 @@ console.log('--- development focus')
   // at most. Pinned at 2 here, where the five is still the whole book.
   const paddock = (n: number) => { g.clubs[g.userClubId].facilities = { ...(g.clubs[g.userClubId].facilities ?? {}), paddock: n } }
   paddock(5)
-  ok(focusSlots(g) === 8, `the best Training Paddock runs eight places (${focusSlots(g)})`)
+  ok(focusSlots(g) === 8, `the best Training paddock runs eight places (${focusSlots(g)})`)
   paddock(0)
   ok(focusSlots(g) === 5, `and no club runs fewer than five (${focusSlots(g)})`)
   paddock(2)

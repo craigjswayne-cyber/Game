@@ -7,7 +7,7 @@
 // v1.2.3 removed the two features this file used to open with. The back page
 // went at the owner's word, and the grudge strip went with it ("remove the
 // new bit on rival on the home page ... feels unnecessary with the other
-// one") - Home's Rival Watch panel says the same thing further down and has
+// one") - Home's Rival watch panel says the same thing further down and has
 // said it since v1.1.x.
 //
 // Run: node scripts/engageui.mjs   (needs a fresh npm run build)
@@ -27,16 +27,16 @@ try {
   page.on('pageerror', e => errs.push(e.message))
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY')
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')

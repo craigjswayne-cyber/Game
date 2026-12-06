@@ -4,7 +4,7 @@
 // one month. You shouldn't be able to see things like 'inseparable' until
 // that month. So it's a gamble whether it works."
 //
-// Across seeds and clubs, a pairing is made on the Team Report's own path
+// Across seeds and clubs, a pairing is made on the Team report's own path
 // (startMentoring) and the season is played forward week by week. Asserted:
 //
 //   - for the first REVEAL_WEEKS weeks the Mentoring panel, rendered as the

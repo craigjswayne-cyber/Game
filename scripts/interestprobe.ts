@@ -8,7 +8,7 @@
  *
  * The rule was always there. It lived inside agreeFee as a single unnamed
  * condition and the only way to learn it was to bid and lose a week. It now
- * lives in interest.ts and the Transfer Centre's Interested chip asks the same
+ * lives in interest.ts and the Transfer centre's Interested chip asks the same
  * function - which is the whole point, and the whole risk. A filter that says
  * "he would come" about a man the engine will refuse is worse than no filter,
  * because it turns a wall you can see into a wall you cannot.

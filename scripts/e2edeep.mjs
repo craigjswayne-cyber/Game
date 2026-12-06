@@ -55,7 +55,7 @@ try {
   }), record)
   await page.reload()
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=Load Career')
+  await page.click('text=Load career')
   await page.click('text=Deep Gaffer')
   // Home used to list the headlines, so this waited on .news-item. The inbox
   // then moved to its own screen (user: "inbox and summary should be
@@ -74,8 +74,8 @@ try {
   await shot('deep-01-home')
 
   // the Annual: annals table + POTY roll of honour, 12 seasons deep
-  await page.click('text=The Annual is out')
-  await page.waitForSelector('text=The Annals', { timeout: 10000 })
+  await page.click('text=The annual is out')
+  await page.waitForSelector('text=The annals', { timeout: 10000 })
   // FL surface: the award row must survive into a deep career's Annual
   await page.waitForSelector('text=Try of the season', { timeout: 10000 })
   await shotScrolled('deep-02-annual')
@@ -83,45 +83,45 @@ try {
 
   // club information: era records, dressing room, record books after 12 years
   await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Club Information')
+  await page.click('.submenu-item >> text=Club information')
   await page.waitForSelector('text=DRESSING ROOM', { timeout: 10000 })
   await shotScrolled('deep-03-club')
 
   // world: test rankings with movement, roll of honour, hall of fame
   await page.click('.bottom-nav button[title="World"]')
-  await page.click('.submenu-item >> text=International Rugby')
-  await page.click('.tab-bar >> text=Test Nations')
-  await page.waitForSelector('text=Test Rankings: World', { timeout: 10000 })
+  await page.click('.submenu-item >> text=International rugby')
+  await page.click('.tab-bar >> text=Test nations')
+  await page.waitForSelector('text=Test rankings: World', { timeout: 10000 })
   await shotScrolled('deep-04-nations')
   await page.click('.bottom-nav button[title="World"]')
-  await page.click('.submenu-item >> text=Roll of Honour')
+  await page.click('.submenu-item >> text=Roll of honour')
   await page.waitForTimeout(600)
   await shotScrolled('deep-05-history')
 
   // manager: profile with 12 seasons of trophies and badges
   // the systems built in the 8-batch, seen in a twelve-season career
   await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Club Infrastructure')
+  await page.click('.submenu-item >> text=Club infrastructure')
   await page.waitForSelector('text=Facilities', { timeout: 10000 })
   await shot('deep-06-infrastructure')
-  await page.click('.tab-bar >> text=The League')
-  await page.waitForSelector('text=League Estates')
+  await page.click('.tab-bar >> text=The league')
+  await page.waitForSelector('text=League estates')
   await shot('deep-06b-league-estates')
 
   await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Training & Staff')
+  await page.click('.submenu-item >> text=Training & staff')
   await page.click('.tab-bar >> text=Staff')
-  await page.waitForSelector('text=Backroom Staff', { timeout: 10000 })
+  await page.waitForSelector('text=Backroom staff', { timeout: 10000 })
   await shot('deep-07-staff')
 
   await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Transfer Centre')
+  await page.click('.submenu-item >> text=Transfer centre')
   await page.click('.tab-bar >> text=Scouting')
   await page.waitForSelector('.section-title >> text=Scouting', { timeout: 10000 }) // the heading is t('transfers.commissionedSearch'), which reads "Scouting" now
   await shot('deep-08-scout-report')
 
   await page.click('.bottom-nav button[title="Manager"]')
-  await page.click('.submenu-item >> text=Manager Profile')
+  await page.click('.submenu-item >> text=Manager profile')
   await page.waitForTimeout(600)
   // FP surface: the challenge (live or conquered) must show on the profile
   await page.waitForSelector('text=Sauvez Sapiac', { timeout: 10000 })
@@ -129,14 +129,14 @@ try {
   // should share a row in landscape, which week one can never show
   await page.click('.bottom-nav button[title="Hub"]')
   await page.click('.submenu-item >> text=Finances')
-  // a board decision waiting opens the page on The Board tab (ffdbde4 moved
+  // a board decision waiting opens the page on The board tab (ffdbde4 moved
   // money asks to the board), and the deep save always has one pending, so
   // the table this waits for is a tab away rather than missing
   await page.click('.tab-bar >> text=Finances')
-  await page.waitForSelector('text=Top Earners', { timeout: 10000 })
+  await page.waitForSelector('text=Top earners', { timeout: 10000 })
   await shot('deep-10-finances')
   await page.click('.bottom-nav button[title="Manager"]')
-  await page.click('.submenu-item >> text=Manager Profile')
+  await page.click('.submenu-item >> text=Manager profile')
   await page.waitForTimeout(600)
 
   const dec = await page.locator('text=what you chose, and what it did').count()
@@ -148,7 +148,7 @@ try {
   }
   await shotScrolled('deep-06-profile')
   await page.click('.bottom-nav button[title="Manager"]')
-  await page.click('.submenu-item >> text=Manager Legacy')
+  await page.click('.submenu-item >> text=Manager legacy')
   await page.waitForTimeout(600)
   await shotScrolled('deep-07-legacy')
 

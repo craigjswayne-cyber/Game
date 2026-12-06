@@ -31,17 +31,17 @@ const ok = (cond, what) => { console.log(`${cond ? '  ok' : 'FAIL'} ${what}`); i
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Subs')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
 
@@ -533,14 +533,14 @@ try {
   // half-time is the claim being tested.
 
   // the 60' break is the same state and must behave the same way
-  if (/60' Break/.test(resumed)) {
+  if (/60' break/.test(resumed)) {
     const brkCap = (await page.locator('.speed-controls .btn').first().getAttribute('aria-label') ?? '').trim()
     console.log(`  60' break play button is named "${brkCap}"`)
     ok(/Final quarter/.test(brkCap), "at the 60' break the play button names the restart")
     ok(await press(page.locator('.speed-controls .btn').first()), 'the play button could be pressed, answering any touchline call first')
     await page.waitForTimeout(900)
     const after60 = await page.evaluate(() => (document.querySelector('.minute')?.textContent ?? '').trim())
-    ok(!/60' Break/.test(after60), "Play restarted the match from the 60' break")
+    ok(!/60' break/.test(after60), "Play restarted the match from the 60' break")
   }
 } catch (e) {
   console.error('SUBS PROBE stopped early:', e.message)

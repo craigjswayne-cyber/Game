@@ -1,6 +1,6 @@
 // Probe: the job market gives a second chance, without becoming a giveaway.
 //
-// Reported live with a Job Centre screenshot: unemployed after resigning, three
+// Reported live with a Job centre screenshot: unemployed after resigning, three
 // vacancies on the board, every one of them reading "Interview prospects: Long
 // shot" - including two second division clubs at rep 45 and 50 (user: "ive
 // resigned from a job and trying to get a job but no-one is interested - we
@@ -47,7 +47,7 @@ console.log(`cast: modest ${modest.short} (rep ${modest.rep}), middling ${middli
 
 // ---- the screenshot: a rookie who resigned in season one -------------------
 // a losing half-season, then the resignation: reputation lands in the mid 20s,
-// which is exactly the manager the Job Centre was calling a Long shot at every
+// which is exactly the manager the Job centre was calling a Long shot at every
 // club on the board, second division included
 g.unemployed = true
 g.mgr.m = 22; g.mgr.w = 4; g.mgr.d = 1; g.mgr.l = 17

@@ -2,7 +2,7 @@
 // squad but i cant select my xv and subs for my game in international mode".
 // The out-of-work guard in App.tsx sent every desk screen, the match day
 // included, back to Home, so a nation-only coach never saw the Test sheet.
-// Also: the Job Centre leaves the bottom bar for a national coach, the
+// Also: the Job centre leaves the bottom bar for a national coach, the
 // coaches' squad covers every shirt, the announcement draws the social
 // media's reaction, and a player's page carries no fees or wages.
 import { chromium } from 'playwright-core'
@@ -44,7 +44,7 @@ try {
     g.natTeam = 'ENG'; g.natConfidence = 60; g.natRecord = { m: 0, w: 0, d: 0, l: 0 }; st.resign(); st.touch() })
   ok(await S(() => window.rugbyStore.getState().game.unemployed), 'the coach has no club, only England')
   await S(() => { const st = window.rugbyStore.getState(); st.go('home'); st.touch() }); await page.waitForTimeout(300)
-  ok(await page.locator('.bottom-nav button', { hasText: /^Jobs/ }).count() === 0, 'no Job Centre button on the bottom bar')
+  ok(await page.locator('.bottom-nav button', { hasText: /^Jobs/ }).count() === 0, 'no Job centre button on the bottom bar')
   ok(await page.locator('.bottom-nav button', { hasText: /Country/ }).count() === 1, 'the Country button is there')
 
   // the camp opens the week before its window, empty, and the week waits for
@@ -73,7 +73,7 @@ try {
       if (g.natWin?.event && !g.natWin.event.answer) g.natWin.event.answer = 'b'
       window.rugbyStore.setState({ lastAdvanceAt: 0 }); st.continueWeek() })
     await page.waitForTimeout(350)
-    for (const b of ['On to the Week', 'Next Story', 'Matchday']) if (await page.locator(`text="${b}"`).count()) { await page.click(`text="${b}"`).catch(() => {}); await page.waitForTimeout(250) }
+    for (const b of ['On to the week', 'Next story', 'Matchday']) if (await page.locator(`text="${b}"`).count()) { await page.click(`text="${b}"`).catch(() => {}); await page.waitForTimeout(250) }
   }
   ok(await page.locator('text=YOUR TEST XV').count() > 0, 'the Test sheet opens for a coach with no club')
   const rows = page.locator('table.dtable').first().locator('tr')

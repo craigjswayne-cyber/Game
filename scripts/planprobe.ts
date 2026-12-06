@@ -57,7 +57,7 @@ const rate = (p: Player, seed: number, weeks = 4000) => {
   const fac = (n: number) => { g.clubs[g.userClubId].facilities = { ...(g.clubs[g.userClubId].facilities ?? {}), paddock: n } }
   g.staff.assistant = 0
   fac(5)
-  ok(planCap(g) === 4, `the best Training Paddock adds two places (${planCap(g)})`)
+  ok(planCap(g) === 4, `the best Training paddock adds two places (${planCap(g)})`)
   fac(4)
   ok(planCap(g) === 3, `level 4 adds one (${planCap(g)})`)
   fac(3)

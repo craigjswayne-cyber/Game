@@ -8,7 +8,7 @@
  * it"). A speculative application at a club you were curious about ended the
  * career you were building.
  *
- * So the club makes an OFFER and it waits on the Job Centre. This walks both
+ * So the club makes an OFFER and it waits on the Job centre. This walks both
  * answers. The offer itself is staged through the store handle rather than
  * fished for with repeated applications, because whether a given board says
  * yes is a seeded roll and this probe is about what happens after it does.
@@ -32,7 +32,7 @@ const openJobs = async () => {
   await page.locator('.bottom-nav button[data-group="world"]').click()
   await page.waitForSelector('.submenu')
   await page.waitForTimeout(300)
-  await page.locator('.submenu-item', { hasText: 'Job Centre' }).click()
+  await page.locator('.submenu-item', { hasText: 'Job centre' }).click()
   await page.waitForSelector('.content')
   await page.waitForTimeout(400)
 }
@@ -54,16 +54,16 @@ const desk = () => page.evaluate(() => {
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('#root >> text=RUGBY')
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 20000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')
@@ -72,7 +72,7 @@ try {
   say('\n--- 1. no means no, and the club moves on')
   const first = await stageOffer()
   await openJobs()
-  ok(await page.locator('.job-offer').count() === 1, `the offer from ${first.name} is on the Job Centre`)
+  ok(await page.locator('.job-offer').count() === 1, `the offer from ${first.name} is on the Job centre`)
   ok(await page.locator('.job-accept').count() === 1 && await page.locator('.job-decline').count() === 1,
     'with both answers on it')
   const beforeNo = await desk()

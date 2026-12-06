@@ -70,12 +70,12 @@ const clearInjury = async () => {
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile'); await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player'); await page.click('.action-bar >> text=Confirm')
-  await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Tele'); await page.click('.speech-tile >> text=Forward Dominance')
-  await page.click('.action-bar >> text=Confirm'); await page.click('text="Start Career"')
+  await page.waitForSelector('text=Star player'); await page.click('.action-bar >> text=Confirm')
+  await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Tele'); await page.click('.speech-tile >> text=Forward dominance')
+  await page.click('.action-bar >> text=Confirm'); await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 }); await page.click('.tut-close .btn')
   await page.waitForTimeout(400)
 

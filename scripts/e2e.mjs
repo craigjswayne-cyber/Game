@@ -62,13 +62,13 @@ let offersAnswered = 0
 
 const clearWire = async () => {
   for (let i = 0; i < 40; i++) {
-    if (await page.locator('text=On to the Week').count()) {
-      await page.click('text=On to the Week')
+    if (await page.locator('text=On to the week').count()) {
+      await page.click('text=On to the week')
       await page.waitForTimeout(250)
       return
     }
-    if (await page.locator('text="Next Story"').count()) {
-      await page.click('text="Next Story"')
+    if (await page.locator('text="Next story"').count()) {
+      await page.click('text="Next story"')
       await page.waitForTimeout(120)
       continue
     }
@@ -141,18 +141,18 @@ try {
   // The milestones below are the flow the brief cares about: a career is
   // created, a side is picked, a match is played to a result, the week
   // advances, the inbox serves, and a reload comes back to the same career.
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await shot('02-newgame')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Test Gaffer')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   // the box swallows its own taps now, so a click on the veil's centre lands on
   // the box and does nothing. Use the button a real thumb would use.
@@ -192,7 +192,7 @@ try {
   await page.click('.bottom-nav button[title="Hub"]')
   await page.click('.submenu-item >> text="Team"')
   await page.waitForSelector('.dtable')
-  await page.click('.tab-bar >> text=General Info')
+  await page.click('.tab-bar >> text=General info')
   await page.waitForTimeout(300)
   await shot('04-squad')
 
@@ -200,7 +200,7 @@ try {
   await page.click('.dtable tbody tr >> nth=0')
   await page.waitForSelector('.tab-bar')
   await page.click('.tab-bar >> text=Attributes')
-  await page.waitForSelector('text=Set Piece & Contact')
+  await page.waitForSelector('text=Set piece & contact')
   await shot('05-player')
   await page.click('.back-btn')
 
@@ -228,7 +228,7 @@ try {
   await page.click('.tab-bar >> text=Game plan')
   // THE GAME PLAN OPENS ON THE STYLES (1.8.2): five attacks and five
   // defences, drawn. Picking one must stick, and the dials it set must be on
-  // the Fine Tune view, which is where Quick game plans now live.
+  // the Fine tune view, which is where Quick game plans now live.
   await page.waitForSelector('[data-plan-sub="styles"]')
   await page.click('[data-style="width"]')
   await page.click('[data-style="blitz"]')
@@ -281,26 +281,26 @@ try {
     ok(true, 'the info button opens the opposition report')
   }
 
-  // Club submenu -> Team Report
+  // Club submenu -> Team report
   await page.click('.bottom-nav button[title="Hub"]')
   await page.waitForSelector('.submenu')
   await shot('06b-club-menu')
-  await page.click('.submenu-item >> text=Team Report')
-  await page.waitForSelector('text=Where We Stand')
+  await page.click('.submenu-item >> text=Team report')
+  await page.waitForSelector('text=Where we stand')
   // (squad depth is the Squad screen's; the report no longer repeats it)
-  await page.waitForSelector('text=Age Profile')
+  await page.waitForSelector('text=Age profile')
   await shot('06c-team-report')
 
-  // Club submenu -> Medical Centre
+  // Club submenu -> Medical centre
   await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Medical Centre')
-  await page.waitForSelector('text=Treatment Room')
+  await page.click('.submenu-item >> text=Medical centre')
+  await page.waitForSelector('text=Treatment room')
   await shot('06d-medical')
 
-  // Club submenu -> Club Information (dressing room mood board)
+  // Club submenu -> Club information (dressing room mood board)
   await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Club Information')
-  await page.waitForSelector('text=Dressing Room')
+  await page.click('.submenu-item >> text=Club information')
+  await page.waitForSelector('text=Dressing room')
   await shot('06e-club-info')
 
   // World submenu -> Competitions
@@ -319,25 +319,25 @@ try {
 
   // Manager submenu -> Profile
   await page.click('.bottom-nav button[title="Manager"]')
-  await page.click('.submenu-item >> text=Manager Profile')
-  await page.waitForSelector('text=Coaching Specialities')
+  await page.click('.submenu-item >> text=Manager profile')
+  await page.waitForSelector('text=Coaching specialities')
   await shot('07c-profile')
 
   // Manager submenu -> Save/Load
   await page.click('.bottom-nav button[title="Manager"]')
-  await page.click('.submenu-item >> text=Save / Load Game')
-  await page.waitForSelector('text=Save Slots')
+  await page.click('.submenu-item >> text=Save / load game')
+  await page.waitForSelector('text=Save slots')
   await page.click('button.slot-act >> text=/^Save$/ >> nth=0')
   await page.waitForSelector('text=Career saved')
   await shot('07d-saves')
 
   // Club submenu -> Transfers
   await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Transfer Centre')
+  await page.click('.submenu-item >> text=Transfer centre')
   await page.waitForSelector('text=Scout The Market')
   await shot('08-transfers')
   await page.click('.tab-bar >> text=Deals')
-  await page.waitForSelector('text=Contract Situations')
+  await page.waitForSelector('text=Contract situations')
   await shot('08b-deals')
   await page.click('.tab-bar >> text=Market')
 
@@ -455,36 +455,36 @@ try {
     console.log('inbox cue not on screen this run (all read) - list checked via inboxprobe')
   }
 
-  // Team of the Week (magazine dream team)
+  // Team of the week (magazine dream team)
   await page.click('.bottom-nav button[title="World"]')
-  await page.click('.submenu-item >> text=Team of the Week')
+  await page.click('.submenu-item >> text=Team of the week')
   await page.waitForSelector('text=DREAM TEAM')
   await shot('12b-dreamteam')
 
-  // Scouting Agency world rankings
+  // Scouting agency world rankings
   await page.click('.bottom-nav button[title="World"]')
-  await page.click('.submenu-item >> text=Scouting Agency')
-  await page.waitForSelector('text=Senior Rankings: World')
+  await page.click('.submenu-item >> text=Scouting agency')
+  await page.waitForSelector('text=Senior rankings: World')
   await page.click('.tab-bar >> text=Wonderkids')
-  await page.waitForSelector('text=Wonderkid Watch: World')
+  await page.waitForSelector('text=Wonderkid watch: World')
   await shot('12c-agency')
-  // the Test rankings live with International Rugby now (1.8.2)
+  // the Test rankings live with International rugby now (1.8.2)
   await page.click('.bottom-nav button[title="World"]')
-  await page.click('.submenu-item >> text=International Rugby')
-  await page.click('.tab-bar >> text=Test Nations')
-  await page.waitForSelector('text=Test Rankings: World')
+  await page.click('.submenu-item >> text=International rugby')
+  await page.click('.tab-bar >> text=Test nations')
+  await page.waitForSelector('text=Test rankings: World')
   await shot('12d-nations')
 
   // press room via Club submenu
   await page.click('.bottom-nav button[title="Manager"]')
-  await page.click('.submenu-item >> text=Press Room')
+  await page.click('.submenu-item >> text=Press room')
   await page.waitForTimeout(400)
   await shot('13-press')
 
   // ---- a reload lands back in the career, not on the title screen
   // (user: "when you refresh the page it kicks you out to the main menu - dont
   // have it do that, have it stay on the page"). The bookmark is the last screen
-  // visited, so this reload has to come back to the Press Room.
+  // visited, so this reload has to come back to the Press room.
   await page.reload()
   await page.waitForSelector('.bottom-nav', { timeout: 15000 })
   const resumed = await page.evaluate(() => document.querySelector('.masthead h1')?.textContent ?? '')
@@ -495,9 +495,9 @@ try {
   // ---- and the title screen is still reachable on purpose, which is the only
   // way to start a second career now that a refresh no longer gets you there
   await page.click('.bottom-nav button[title="Manager"]')
-  await page.click('.submenu-item >> text=Main Menu')
-  await page.waitForSelector('text=Load Career', { timeout: 15000 })
-  await page.click('text=Load Career')
+  await page.click('.submenu-item >> text=Main menu')
+  await page.waitForSelector('text=Load career', { timeout: 15000 })
+  await page.click('text=Load career')
   await page.click('text=Test Gaffer')
   await page.waitForSelector('.continue-btn', { timeout: 15000 })
   await shot('14-loaded-save')
@@ -519,7 +519,7 @@ try {
   // white-space: nowrap there is no overflow to catch. One line of this text is
   // about 22px; a wrap would be 40-plus.
   await page.click('.bottom-nav button[title="Manager"]')
-  await page.click('.submenu-item >> text=Main Menu')
+  await page.click('.submenu-item >> text=Main menu')
   await page.waitForSelector('.continue-tile', { timeout: 15000 })
   const ct = await page.evaluate(() => {
     const l = document.querySelector('.ct-line')

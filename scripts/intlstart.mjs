@@ -60,7 +60,7 @@ const run = async (mode) => {
     await page.evaluate(() => window.rugbyStore.getState().go('menu'))
     await page.waitForSelector('[data-intl-start]')
     await page.click('[data-intl-start]'); await page.waitForSelector('[data-intl-wizard]')
-    ok((await page.locator('[data-intl-go]').textContent()).trim() === 'Start Career', 'owned: the button says Start Career, no second purchase')
+    ok((await page.locator('[data-intl-go]').textContent()).trim() === 'Start career', 'owned: the button says Start career, no second purchase')
   }
   await ctx.close()
 }

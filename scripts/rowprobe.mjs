@@ -11,12 +11,12 @@ for (const width of [360, 384, 412]) {
   const page = await browser.newPage({ viewport: { width, height: 832 }, deviceScaleFactor: 1 })
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=New Career'); await page.click('text=English Premier Division')
+  await page.click('text=New career'); await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile'); await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player'); await page.click('.action-bar >> text=Confirm')
+  await page.waitForSelector('text=Star player'); await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Row Probe')
-  await page.click('.speech-tile >> text=Forward Dominance'); await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('.speech-tile >> text=Forward dominance'); await page.click('.action-bar >> text=Confirm')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 }); await page.click('.tut-close .btn'); await page.waitForTimeout(400)
   // the longest names the game can make, put where every list will meet them
   await page.evaluate(() => {

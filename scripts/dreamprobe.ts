@@ -2,7 +2,7 @@
  * ---- THE DREAM: a career goal the game never forgets ----
  *
  * The design review's finding on v1.0.1 was that the game has depth and no arc:
- * nothing anywhere says why you are playing THIS save. The Dream is the answer -
+ * nothing anywhere says why you are playing THIS save. The dream is the answer -
  * an ambition the manager names at career start, shown on Home every week,
  * measured every May, and graded at the end.
  *

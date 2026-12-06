@@ -24,12 +24,12 @@ try {
   if (fresh || !hasSave) {
     await page.evaluate(() => { localStorage.setItem('rm-lang', 'en'); localStorage.setItem('rm-intro', '0') })
     await page.goto(`${server.origin}/`)
-    await page.waitForSelector('text=New Career', { timeout: 15000 })
-    await page.click('text=New Career'); await page.click('text=English Premier Division')
+    await page.waitForSelector('text=New career', { timeout: 15000 })
+    await page.click('text=New career'); await page.click('text=English Premier Division')
     await page.waitForSelector('.club-tile'); await page.click('.tile >> text=Northampton')
-    await page.waitForSelector('text=Star Player'); await page.click('.action-bar >> text=Confirm')
-    await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Sam Carter'); await page.click('.speech-tile >> text=Forward Dominance')
-    await page.click('.action-bar >> text=Confirm'); await page.click('text="Start Career"')
+    await page.waitForSelector('text=Star player'); await page.click('.action-bar >> text=Confirm')
+    await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Sam Carter'); await page.click('.speech-tile >> text=Forward dominance')
+    await page.click('.action-bar >> text=Confirm'); await page.click('text="Start career"')
     await page.waitForSelector('.tut-box', { timeout: 15000 }); await page.click('.tut-close .btn')
     await page.evaluate(async () => {
       const S = window.rugbyStore; const start = S.getState().game.week

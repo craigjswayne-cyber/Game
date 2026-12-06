@@ -13,7 +13,7 @@
 //   the lasting gain is rating points below potential, about one a season for
 //     an average pairing, scaled by fit, position link, experience and load;
 //   the screen's forecast is the rate the week actually rolls;
-//   and every point lands on the pair's ledger, which the Team Report shows.
+//   and every point lands on the pair's ledger, which the Team report shows.
 //
 // This measures each of those, and prints the old effect beside the new.
 import { newGame } from '../src/game/newgame'

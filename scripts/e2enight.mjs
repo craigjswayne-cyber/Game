@@ -36,7 +36,7 @@ try {
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
   await shot('01-title')
 
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await shot('02-wizard-league')
   await page.click('text=English Premier Division')
@@ -64,13 +64,13 @@ try {
     throw new Error(`club tiles paint ${tiles.variants.length} different ways, so a club colour is back in the fill or the border:\n  ${tiles.variants.join('\n  ')}`)
   }
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await shot('04-wizard-detail')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Night Gaffer')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   // The club is "Leicester RFC" since the IP rename; matching on the
@@ -82,7 +82,7 @@ try {
   await page.click('.bottom-nav button[title="Hub"]')
   await page.click('.submenu-item >> text="Team"')
   await page.waitForSelector('.dtable')
-  await page.click('.tab-bar >> text=General Info')
+  await page.click('.tab-bar >> text=General info')
   await page.waitForTimeout(300)
   await shot('06-squad')
 
@@ -114,13 +114,13 @@ try {
   await page.click('.dtable tbody tr >> nth=0')
   await page.waitForSelector('.tab-bar')
   await page.click('.tab-bar >> text=Attributes')
-  await page.waitForSelector('text=Set Piece & Contact')
+  await page.waitForSelector('text=Set piece & contact')
   await shot('06b-player')
   await page.click('.back-btn')
 
   // transfers (lives under the Club submenu)
   await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Transfer Centre')
+  await page.click('.submenu-item >> text=Transfer centre')
   await page.waitForTimeout(600)
   await shot('06c-transfers')
   // the filters live in a sheet since 1.8.0: open it, shot it at
@@ -145,22 +145,22 @@ try {
 
   // press room
   await page.click('.bottom-nav button[title="Manager"]')
-  await page.click('.submenu-item >> text=Press Room')
+  await page.click('.submenu-item >> text=Press room')
   await page.waitForTimeout(400)
   await shot('06e-press')
 
   // training: the facilities boardroom flow
   await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Training & Staff')
+  await page.click('.submenu-item >> text=Training & staff')
   await page.waitForSelector('.tab-bar')
   await shot('06f-training')
   await page.click('.tab-bar >> text=Staff')
-  await page.waitForSelector('text=Backroom Staff')
+  await page.waitForSelector('text=Backroom staff')
   await shot('06f2-staff')
   await page.locator('.btn.ghost >> text=Market').first().click()
   await page.waitForTimeout(300)
   await shot('06f3-staff-market')
-  // mentoring lives on the Team Report now (1.8.2: Training lost its Club tab)
+  // mentoring lives on the Team report now (1.8.2: Training lost its Club tab)
   await page.evaluate(() => window.rugbyStore.getState().go('report', 'mentoring'))
   await page.waitForSelector('.tab-bar button.active >> text=Mentoring')
   await shot('06g-mentoring')
@@ -197,21 +197,21 @@ try {
   try {
     await page.waitForSelector('.tab-bar', { timeout: 4000 })
     await page.click('.tab-bar >> text=Prep')
-    await page.waitForSelector('text=The Analyst')
+    await page.waitForSelector('text=The analyst')
     await shot('06h-analyst')
   } catch { /* no fixture this week */ }
 
   // the academy section: squad, A League table, fixtures (feedback 10G)
   await page.click('.bottom-nav button[title="Hub"]')
   await page.click('.submenu-item >> text=Academy')
-  await page.waitForSelector('text=The Scholars')
+  await page.waitForSelector('text=The scholars')
   await shot('06h2-academy-squad')
   {
     const rows = await page.locator('.dtable tbody tr').count()
     console.log(`academy squad rows: ${rows} (should be 27 scholars)`)
     if (rows < 27) throw new Error(`academy squad shows ${rows} rows, expected 27`)
   }
-  await page.click('.preset-chip >> text=A League Table')
+  await page.click('.preset-chip >> text=A League table')
   await page.waitForSelector('text=A League')
   await shot('06h3-academy-table')
   {
@@ -219,8 +219,8 @@ try {
     console.log(`A League table rows: ${rows}`)
     if (rows < 4) throw new Error(`A League table shows ${rows} rows`)
   }
-  await page.click('.preset-chip >> text=Fixtures & Results')
-  await page.waitForSelector('text=A League Fixtures')
+  await page.click('.preset-chip >> text=Fixtures & results')
+  await page.waitForSelector('text=A League fixtures')
   await shot('06h4-academy-fixtures')
   {
     const rows = await page.locator('.dtable tbody tr').count()
@@ -235,7 +235,7 @@ try {
 
   // club infrastructure: the estate on one page
   await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Club Infrastructure')
+  await page.click('.submenu-item >> text=Club infrastructure')
   await page.waitForSelector('text=Facilities')
   await shot('06i-infrastructure')
   await page.locator('text=Ask board').first().click()
@@ -244,7 +244,7 @@ try {
 
   // the handbook: every system explained, with a search box
   await page.click('.bottom-nav button[title="Manager"]')
-  await page.click(".submenu-item >> text=The Manager's Handbook")
+  await page.click(".submenu-item >> text=The manager's handbook")
   await page.waitForSelector('text=the eighty minutes and the hour before it')
   await page.locator('.news-item').first().click()
   await page.waitForTimeout(200)

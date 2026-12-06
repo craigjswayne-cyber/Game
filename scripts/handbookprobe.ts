@@ -135,7 +135,7 @@ avoids('coaching badges mean', ['six weeks', 'while he studies'],
 ok(courseFee(1) === 60_000, `a first-tier course costs ${courseFee(1).toLocaleString()}, as the handbook says`)
 ok(RETAKE_WEEKS === 4, `RETAKE_WEEKS is ${RETAKE_WEEKS}, which is the "four weeks" in the entry`)
 
-says('Manager of the Month', ['six weeks', 'three matches', 'two wins'],
+says('Manager of the month', ['six weeks', 'three matches', 'two wins'],
   `the award window (${AWARD_EVERY} weeks) and bar (${MIN_MATCHES} matches, ${MIN_WINS} wins) are right`)
 
 says('sell under its asking price', ['a third off', '33'],

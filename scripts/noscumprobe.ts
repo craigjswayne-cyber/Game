@@ -28,7 +28,7 @@
 // the live-match record written to the save database, the game wiped from
 // memory, the slot read back with loadGame and opened with setGame exactly as
 // the title screen's Continue does - at every point a player might pull the
-// plug, and through the Game Status doors: a backup exported before kick-off
+// plug, and through the Game status doors: a backup exported before kick-off
 // and imported mid-match, a copy exported mid-match and opened with no other
 // trace of the match on the device, and a save to another slot mid-match.
 import { newGame } from '../src/game/newgame'
@@ -192,7 +192,7 @@ async function open(g: GameState, slot: string): Promise<void> {
  *  stood when the plug was pulled. */
 async function reopen(door: Door, before: string | null): Promise<MatchResume> {
   await settle()
-  // what a mid-match copy would hold, taken the way the Game Status screen takes it
+  // what a mid-match copy would hold, taken the way the Game status screen takes it
   const stamped = JSON.stringify(st.getState().saveCopy())
   const rec = stampedRecord(JSON.parse(stamped) as GameState)!
   if (door === 'saveOther') {

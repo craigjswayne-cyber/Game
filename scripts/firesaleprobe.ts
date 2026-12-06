@@ -1,4 +1,4 @@
-// 1.9.16: how hard is Fire Sale? The same clubs and seeds on Continue (the
+// 1.9.16: how hard is Fire sale? The same clubs and seeds on Continue (the
 // assistant picks the side, nothing is bought), four seasons, and whether the
 // league was won. Run: CLUBS=leicester,bath SEEDS=1,2,3 npx vite-node scripts/firesaleprobe.ts
 import { newGame } from '../src/game/newgame'

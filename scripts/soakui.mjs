@@ -267,17 +267,17 @@ try {
   }
 
   // ---- a real user starts a career
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division', { timeout: 15000 })
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile', { timeout: 15000 })
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player', { timeout: 15000 })
+  await page.waitForSelector('text=Star player', { timeout: 15000 })
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Soak Tester')
   await page.click('.speech-tile >> nth=0')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 20000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav', { timeout: 20000 })
@@ -306,11 +306,11 @@ try {
   let sackAnswers = 0
 
   // every screen the rail can reach, checked periodically
-  const HUB = ['Team', 'Tactics', 'Fixtures & Results', 'Finances', 'Transfer Centre',
-    'Medical Centre', 'Academy', 'Training & Staff', 'Club Infrastructure', 'Team Report']
-  // the Job Centre moved from Manager to World in round 4
-  const MANAGER = ['Manager Profile', 'Press Room', 'Manager Legacy', "The Manager's Handbook", 'Save / Load Game']
-  const WORLD = ['Competitions', 'Job Centre', 'International Rugby', 'Team of the Week', 'Scouting Agency', 'Roll of Honour']
+  const HUB = ['Team', 'Tactics', 'Fixtures & results', 'Finances', 'Transfer centre',
+    'Medical centre', 'Academy', 'Training & staff', 'Club infrastructure', 'Team report']
+  // the Job centre moved from Manager to World in round 4
+  const MANAGER = ['Manager profile', 'Press room', 'Manager legacy', "The manager's handbook", 'Save / load game']
+  const WORLD = ['Competitions', 'Job centre', 'International rugby', 'Team of the week', 'Scouting agency', 'Roll of honour']
 
   async function sweepScreens(tag) {
     // A manager can be sacked, and this run's fifth season is where that first
@@ -325,7 +325,7 @@ try {
       await page.click('.bottom-nav button[title="Jobs"]', { timeout: 4000 }).catch(() => {})
       await page.waitForTimeout(250)
       const jv = await look()
-      if (!await audit(jv, `${tag} / Job Centre (unemployed)`)) return false
+      if (!await audit(jv, `${tag} / Job centre (unemployed)`)) return false
       if (jv.contentLen < 12) flaw('BLANK', `the Jobs screen rendered ${jv.contentLen} characters with no club`, tag)
     }
     const groups = employed
@@ -477,8 +477,8 @@ try {
       await page.click('text=Back to the dressing room').catch(() => {})
       await page.waitForTimeout(250); continue
     }
-    if (has('Next Story')) { await page.click('text=Next Story').catch(() => {}); await page.waitForTimeout(120); continue }
-    if (has('On to the Week')) { await page.click('text=On to the Week').catch(() => {}); await page.waitForTimeout(180); continue }
+    if (has('Next story')) { await page.click('text=Next story').catch(() => {}); await page.waitForTimeout(120); continue }
+    if (has('On to the week')) { await page.click('text=On to the week').catch(() => {}); await page.waitForTimeout(180); continue }
     if (has('Skip the rest')) { await page.click('text=Skip the rest').catch(() => {}); await page.waitForTimeout(180); continue }
 
     // ---- A QUESTION ON SCREEN IS ANSWERED BEFORE ANYTHING ELSE.
@@ -489,7 +489,7 @@ try {
     // branch matches any screen whose buttons contain the word Accept, its
     // anchored locators (/^Accept/) then match nothing because the rendered
     // label opens with a curly quote - so it fell through to tapping Continue,
-    // and under the hard press hold Continue just reopens the Press Room.
+    // and under the hard press hold Continue just reopens the Press room.
     // Forever. v1.1.16 never hung on the same flaw because the hold was soft
     // then: the mis-branch tapped Continue and the week moved anyway. The
     // player was never stuck - answering the question is one tap - only a
@@ -551,7 +551,7 @@ try {
           const wv = await look()
           if (!await audit(wv, 'wire from a bulletin')) break
           for (let i = 0; i < 4; i++) {
-            const nx = page.locator('button', { hasText: /Next Story|On to the Week/ }).first()
+            const nx = page.locator('button', { hasText: /Next story|On to the week/ }).first()
             if (!await nx.count()) break
             await nx.click().catch(() => {})
             await page.waitForTimeout(120)
@@ -672,7 +672,7 @@ try {
 
   // ---- the save survives a round trip after all that
   await page.click('.bottom-nav button[title="Manager"]').catch(() => {})
-  await page.click('.submenu-item >> text=Save / Load Game').catch(() => {})
+  await page.click('.submenu-item >> text=Save / load game').catch(() => {})
   await page.waitForTimeout(400)
   const sv = await look()
   await audit(sv, 'save screen after the run')

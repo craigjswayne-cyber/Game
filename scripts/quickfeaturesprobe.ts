@@ -1,7 +1,7 @@
 // Quick features probe (Round 25B): the live-feedback quick features, checked
 // at engine level.
 //
-//   - mentoring: cap of four (five with a strong Centre of Excellence),
+//   - mentoring: cap of four (five with a strong Centre of excellence),
 //     two-kid seniors at three-quarter speed, and pairings that end themselves
 //     when the kid has nothing left to learn (user: "Mentoring should end if
 //     the player has achieved everything they can. More than 3 mentoring slots
@@ -15,7 +15,7 @@
 //     story is filed by the secretary after three weeks
 //   - international weeks produce a report on how your men got on
 //   - the terrace pulse speaks once per streak, not weekly
-//   - the recruitment meeting carries the scout tag for the Scout Reports pile
+//   - the recruitment meeting carries the scout tag for the Scout reports pile
 //
 // Was scripts/round25b.ts until 1.9.2, named for the feedback round that asked
 // for it; renamed for what it holds. Nothing else asserts these properties.
@@ -32,7 +32,7 @@ import { ok, done } from './lib/probe'
 console.log('mentoring:\n')
 {
   const g: GameState = newGame('northampton', 'Probe', 77)
-  // Northampton's real Centre of Excellence opens at level 3+, so pin both
+  // Northampton's real Centre of excellence opens at level 3+, so pin both
   // sides of the gate explicitly rather than assuming the club data
   g.clubs[g.userClubId].facilities = { ...(g.clubs[g.userClubId].facilities ?? {}), academy: 2 }
   g.staff.academyCoach = 0 // the coach's badge is a place of its own from 1.9.18
@@ -41,12 +41,12 @@ console.log('mentoring:\n')
   // des installations ou des entraîneurs"). Level 5 is a second place and a
   // top-badge academy coach a third: seven at most.
   g.clubs[g.userClubId].facilities = { ...(g.clubs[g.userClubId].facilities ?? {}), academy: 5 }
-  ok(mentorCap(g) === 6, `six with a Centre of Excellence at level 5 (got ${mentorCap(g)})`)
+  ok(mentorCap(g) === 6, `six with a Centre of excellence at level 5 (got ${mentorCap(g)})`)
   g.staff.academyCoach = 3
   ok(mentorCap(g) === 7, `seven with a top-badge academy coach as well (got ${mentorCap(g)})`)
   g.staff.academyCoach = 0
   g.clubs[g.userClubId].facilities = { ...(g.clubs[g.userClubId].facilities ?? {}), academy: 3 }
-  ok(mentorCap(g) === 5, `and five with a Centre of Excellence at level 3 (got ${mentorCap(g)})`)
+  ok(mentorCap(g) === 5, `and five with a Centre of excellence at level 3 (got ${mentorCap(g)})`)
 
   const squad = g.clubs[g.userClubId].players.map(id => g.players[id])
   const senior = squad.find(p => p.age >= 28 && !p.acad)!

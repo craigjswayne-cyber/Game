@@ -129,7 +129,7 @@ console.log(`played on to season ${g.season} week ${g.week}, mgr record ${g.mgr.
 // jobChance compared the manager's REPUTATION with the club's standing and
 // nothing else, and reputation is slow and earned: a coach appointed at
 // Northampton (rep 86) on day one still carries rep 22, so a rep 38
-// second-division board rolled him at 42% and the Job Centre card said Outside
+// second-division board rolled him at 42% and the Job centre card said Outside
 // shot. Nobody interviews the Northampton head coach for Sedgley Park and
 // wonders whether he is good enough.
 let cvFails = 0

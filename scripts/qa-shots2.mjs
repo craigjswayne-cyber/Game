@@ -15,7 +15,7 @@ const shot = n => page.screenshot({ path: `${SHOTS}/${n}.png` })
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
@@ -25,14 +25,14 @@ try {
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
   await page.waitForTimeout(600)
-  await page.click('button:has-text("Start Career")')
+  await page.click('button:has-text("Start career")')
   await page.waitForTimeout(1500)
   const veil = page.locator('.tut-veil')
   if (await veil.count()) { await shot('t0-tutorial'); await veil.click() }
   // tactics: match prep
   await page.click('text=Roles')
   await page.waitForSelector('text=Match preparation', { timeout: 8000 })
-  await page.click('text=Set-Piece Work')
+  await page.click('text=Set-piece work')
   await page.waitForTimeout(400)
   await shot('t1-matchprep')
   // tables: challenge cup + national 1 tabs

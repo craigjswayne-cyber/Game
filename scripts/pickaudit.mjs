@@ -80,7 +80,7 @@ const check = async (label, family) => {
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=Elite 14')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
@@ -101,14 +101,14 @@ try {
 
   await page.click('.action-bar >> text=Confirm')
   await page.waitForSelector('.speech-tile')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.waitForTimeout(300)
   await check('coaching philosophy tile', '.speech-tile')
 
   // the live dressing room uses the same family, so it comes along for free
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Pick')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.click('.bottom-nav button[title="Hub"]')

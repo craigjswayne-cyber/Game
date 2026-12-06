@@ -48,7 +48,7 @@ try {
     ok(lock.badge && lock.word && lock.sub, `${w}px: badge, PHASE and RUGBY MANAGER all on screen by 4.4s (${JSON.stringify(lock)})`)
     await page.waitForTimeout(Math.max(0, 5600 - (Date.now() - t0)))
     ok(await page.$('.intro') == null, `${w}px: gone by 5.6s`)
-    await page.click('text=New Career', { timeout: 3000 }).then(() => ok(true, `${w}px: and the menu takes a tap`), () => ok(false, `${w}px: and the menu takes a tap`))
+    await page.click('text=New career', { timeout: 3000 }).then(() => ok(true, `${w}px: and the menu takes a tap`), () => ok(false, `${w}px: and the menu takes a tap`))
     await page.close()
   }
 

@@ -7,7 +7,7 @@
 // The engine was never the problem. appointStaff returns a sentence for every
 // outcome - signed, not interested, cannot cover the compensation - and it
 // always has. The problem is WHERE that sentence goes: into a banner pinned to
-// the top of the Backroom Staff panel, several role cards above the thumb that
+// the top of the Backroom staff panel, several role cards above the thumb that
 // tapped Appoint. On a 412x915 phone scrolled down to the kicking coach the
 // reply to your tap renders hundreds of pixels off the top of the screen, and
 // the market list collapses in the same tick, so the page jumps and nothing you
@@ -74,23 +74,23 @@ const setBalance = (n) => page.evaluate((v) => {
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 20000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Hire Probe')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 20000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav', { timeout: 20000 })
 
   await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Training & Staff')
+  await page.click('.submenu-item >> text=Training & staff')
   await page.click('.tab-bar >> text=Staff')
   await page.waitForSelector('button:has-text("Market"), button:has-text("Candidates")', { timeout: 10000 })
 

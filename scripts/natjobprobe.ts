@@ -1,7 +1,7 @@
 /**
  * ---- A PAID JOB THAT EXISTS ----
  *
- * "Become an International Coach" is a paid product. In a women's career the
+ * "Become an international coach" is a paid product. In a women's career the
  * game runs a six-nation Northern Championship and a four-nation Southern
  * series - ten unions - while the product's list of countries is the men's
  * sixteen. Six of them therefore had no women's Test programme at all, and a

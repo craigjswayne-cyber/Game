@@ -7,7 +7,7 @@
 // whether a women's career actually reaches a home screen and plays a match.
 //
 // That gap matters more here than usual because every one of the fifty-odd
-// browser harnesses starts a career by clicking text=New Career, which is the
+// browser harnesses starts a career by clicking text=New career, which is the
 // MEN'S door. Without this file the women's path would have no browser coverage
 // at all, and the first person to walk it would be a player.
 //
@@ -44,22 +44,22 @@ try {
   await page.waitForSelector('text=RUGBY')
 
   // ---- the choice is on the main page ----
-  const menMatches = await page.locator('text=New Career').count()
+  const menMatches = await page.locator('text=New career').count()
   ok(menMatches === 1,
-    `exactly one button on the menu matches text=New Career (${menMatches}) - two would break the other 52 harnesses under Playwright strict mode`)
+    `exactly one button on the menu matches text=New career (${menMatches}) - two would break the other 52 harnesses under Playwright strict mode`)
   // v1.5.4: the picker is not on the menu any more. It sat one line under
   // Continue, which read as a switch on the career already running - the owner
   // chose the women's game, pressed Continue and arrived back in the men's one.
   // The title screen offers the door; the wizard asks which game is behind it.
   ok(await page.locator('.new-career-w').count() === 0,
-    'the title screen does not ask which game - it only offers New Career')
-  await page.click('text=New Career')
+    'the title screen does not ask which game - it only offers New career')
+  await page.click('text=New career')
   await page.waitForSelector('.new-career-w')
   ok(await page.locator('.new-career-w').count() === 1, 'the women\'s game is one half of the picker in the wizard')
   // A segmented control, so the two halves are a radio group and the men's game
   // is the one lit when the wizard opens. A career started without touching it
   // is a men's career, which is what the other 52 harnesses assume when they
-  // click New Career and go straight to the competition list.
+  // click New career and go straight to the competition list.
   ok(await page.locator('.new-career-m[aria-checked="true"]').count() === 1,
     'the men\'s game is selected when the menu opens')
   ok(await page.locator('.new-career-w[aria-checked="false"]').count() === 1,
@@ -84,12 +84,12 @@ try {
   // them, since 1.9.14, are rules for any club, in either game)
   const wCards = await page.locator('.challenge-card:not(.pro-card)').count()
   ok(wCards === 4, `the women's wizard offers its own four challenges (${wCards})`)
-  // 'Stop the Circus' since 1.5.8 - the id behind it is still 'threepeat',
+  // 'Stop the circus' since 1.5.8 - the id behind it is still 'threepeat',
   // because every save that has started or finished it carries that string
-  for (const n of ['Stop the Circus', 'The Ealing Project', 'Keep the Licence', 'The Lichfield Grudge']) {
+  for (const n of ['Stop the circus', 'The Ealing project', 'Keep the licence', 'The Lichfield grudge']) {
     ok(await page.locator(`text=${n}`).count() >= 1, `${n} is one of them`)
   }
-  for (const n of ['Sauvez Sapiac', 'The Energy Project', 'Break the Dynasty', 'The Cornwall Dream']) {
+  for (const n of ['Sauvez Sapiac', 'The energy project', 'Break the dynasty', 'The Cornwall dream']) {
     ok(await page.locator(`text=${n}`).count() === 0, `and ${n} is not, because its club is in the other world`)
   }
   // both women's competitions are offered, not just England
@@ -114,11 +114,11 @@ try {
 
   // a club whose name only exists in the women's world's version of the league
   await page.click('.tile >> text=Loughboro')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 20000 })
   await page.click('.tut-box >> text=Got it').catch(() => {})
   ok(true, 'a women\'s career reaches the home screen')

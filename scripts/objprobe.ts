@@ -83,7 +83,7 @@ console.log('\nand an objective that claims to be banked must never un-happen:\n
 }
 
 // WHAT A BRIEF EARNS IS A MESSAGE, NOT A LINE ON THE CARD (owner, round 5).
-// The objectives card on Home and on The Board no longer says "+£15k & board
+// The objectives card on Home and on The board no longer says "+£15k & board
 // favour if met"; the inbox says it once, when the brief is met: the week a
 // banked one comes true (news.objPaid), or at the season's end for one that
 // only settles then (news.objPaidMay). Held here: every brief the board's

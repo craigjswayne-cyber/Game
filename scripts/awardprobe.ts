@@ -116,7 +116,7 @@ if (share > 0.25) bad(`the user's club won ${(share * 100).toFixed(0)}% of the a
   } as never)
   const one = managerOfMonth(g, leagueId, 1, 6)
   console.log(`\none game won 50-3: ${one ? `awarded to ${one.clubId}` : 'no award'}`)
-  if (one?.clubId === me) bad('a single game, however one-sided, still won Manager of the Month')
+  if (one?.clubId === me) bad('a single game, however one-sided, still won Manager of the month')
 
   // three matches, one win two defeats: a bad month with a good day in it
   g.fixtures.push({

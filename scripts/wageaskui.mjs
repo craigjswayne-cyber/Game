@@ -57,7 +57,7 @@ try {
     const said = await page.locator('[data-ask-wages]').innerText()
     ok(/wage budget goes up/i.test(said), `${width}: and says so on the card ("${said.split('\n').pop()}")`)
     ok(await page.locator('[data-ask-wages] button').count() === 0, `${width}: the ask is heard once a season: no second button`)
-    ok(await over(page) <= 0, `${width}: Club Information is no wider than the screen`)
+    ok(await over(page) <= 0, `${width}: Club information is no wider than the screen`)
     if (width === 412) { await page.locator('[data-ask-wages]').scrollIntoViewIfNeeded(); await page.screenshot({ path: process.env.SHOT ?? '/tmp/wageaskui-board.png' }) }
 
     // ---- an academy man's page says what promoting him costs ----
@@ -103,14 +103,14 @@ try {
     // ---- a national coach's three assistants (1.9.19) ----
     await c.evaluate(() => { const S = window.rugbyStore.getState(); S.game.natTeam = 'WAL'; S.touch(); S.go('country') })
     await c.waitForSelector('[data-nat-staff]', { timeout: 8000 })
-    ok(await c.locator('[data-nat-post]').count() === 3, `${width}: Club & Country carries the three assistants`)
+    ok(await c.locator('[data-nat-post]').count() === 3, `${width}: Club & country carries the three assistants`)
     const chg = c.locator('[data-nat-change]').first()
     const cb = await chg.boundingBox()
     ok(cb && cb.height >= 44, `${width}: Change is a 44px target (${cb && Math.round(cb.height)})`)
     await chg.click()
     await c.waitForSelector('[data-nat-cand]')
     ok(await c.locator('[data-nat-cand]').count() === 3, `${width}: three candidates for the post`)
-    ok(await over(c) <= 0, `${width}: Club & Country is no wider than the screen with the list open`)
+    ok(await over(c) <= 0, `${width}: Club & country is no wider than the screen with the list open`)
 
     // ---- a sale agreed while the window is shut is listed until it is done (1.9.19) ----
     await c.evaluate(() => {

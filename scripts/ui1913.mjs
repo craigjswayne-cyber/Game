@@ -4,12 +4,12 @@
 //     contract talks ("ive taken someone on loan but I can also send that
 //     player then on loan again")
 //   - the loan sheet says whether the deal has an option to buy
-//   - Fixtures has a Stats tab beside the table, and the Team of the Week
+//   - Fixtures has a Stats tab beside the table, and the Team of the week
 //     points to it ("in its own section maybe in a tab to the right of
 //     fixtures, league table")
 //   - every result on Week Results names its Player of the Match ("not sure
 //     how to see other game motm")
-//   - the Job Centre badge on World clears once the Job Centre is opened
+//   - the Job centre badge on World clears once the Job centre is opened
 //     ("fix the job notification coming up all the time")
 import { chromium } from 'playwright-core'
 import { done, startPreview } from './lib/preview.mjs'
@@ -41,13 +41,13 @@ try {
   const tabs = await page.$$eval('main.content .tab-bar button', bs => bs.map(b => b.textContent.trim()))
   ok(tabs.join('|') === 'Fixtures|Table|Stats', `Fixtures has Fixtures | Table | Stats (${tabs.join(' | ')})`)
   const active = await page.$eval('main.content .tab-bar button.active', b => b.textContent.trim())
-  ok(active === 'Stats', 'the Team of the Week door opens it on Stats')
+  ok(active === 'Stats', 'the Team of the week door opens it on Stats')
   const st = await text()
   ok(/No matches played yet this season\./.test(st), 'before a ball is kicked the Stats tab says so, not a stack of empty headings')
   await go('dreamteam')
   await page.waitForTimeout(300)
-  ok(await page.locator('main.content button:has-text("Season stats")').count() === 1, 'the Team of the Week has a Season stats button')
-  ok(!/Top Tacklers/.test(await text()), 'and no longer carries the leaderboards itself')
+  ok(await page.locator('main.content button:has-text("Season stats")').count() === 1, 'the Team of the week has a Season stats button')
+  ok(!/Top tacklers/.test(await text()), 'and no longer carries the leaderboards itself')
 
   // ---- Week Results: every result's Player of the Match ----
   await game(() => {
@@ -62,7 +62,7 @@ try {
   await page.waitForTimeout(400)
   ok(await page.locator('main.content .rs-motm').count() > 0, `Week Results names a Player of the Match under a result (${at})`)
 
-  // ---- the Job Centre badge ----
+  // ---- the Job centre badge ----
   await game(() => {
     const st = window.rugbyStore.getState()
     const g = st.game
@@ -80,7 +80,7 @@ try {
   await go('home')
   await page.waitForTimeout(300)
   const after = await dot()
-  ok(!after.includes('3'), `once the Job Centre has been opened the badge goes (${after.join(',') || 'none'})`)
+  ok(!after.includes('3'), `once the Job centre has been opened the badge goes (${after.join(',') || 'none'})`)
 
   // ---- a player on loan to you ----
   const loanee = await game(() => {
@@ -146,7 +146,7 @@ try {
   await go('fixtures', 'stats')
   await page.waitForTimeout(400)
   const st22 = await text()
-  ok(/Your Season in the 22/.test(st22) && /2\.5/.test(st22) && /1\.6/.test(st22), 'the Stats tab shows your season in the 22 against your opponents')
+  ok(/Your season in the 22/.test(st22) && /2\.5/.test(st22) && /1\.6/.test(st22), 'the Stats tab shows your season in the 22 against your opponents')
 
   // 5. the physio's report
   await game(() => {
@@ -171,7 +171,7 @@ try {
   await game(() => { const s = window.rugbyStore.getState(); s.game.fanWhy = { season: s.game.season, results: 6, squad: -3, club: -2, manager: 1 }; s.touch() })
   await go('finances')
   await page.waitForTimeout(300)
-  await page.locator('main.content .tab-bar button:has-text("The Board")').click()
+  await page.locator('main.content .tab-bar button:has-text("The board")').click()
   await page.waitForTimeout(300)
   ok(await page.locator('[data-testid="fan-sentiment"]').count() === 0, 'the Board tab no longer shows what the fans think')
   ok(await game(() => window.rugbyStore.getState().game.fanWhy?.results) === 6, 'and the game still keeps it')

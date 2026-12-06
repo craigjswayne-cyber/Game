@@ -458,11 +458,11 @@ section('3.1 the till: what is sold, and every way a purchase can go wrong')
   ok(applyHeal(s) === true && !s.players[club.players[0]].injury, 'Full Fitness with one man hurt: heals him')
   s.players[club.players[1]].injury = { desc: 'x', dk: 'injury.knee', until: s.week + 4, weeks: 4 }
   ok(applyHeal(s) === false && !healReady(s), 'a second Full Fitness before the next match is refused (one per match)')
-  ok(applyEstate(s) === true, 'Max Upgrade Facilities builds the estate')
+  ok(applyEstate(s) === true, 'Max upgrade facilities builds the estate')
   ok(applyEstate(s) === false, 'buying it again at the same ground is refused (already at the ceiling)')
   let injects = 0; while (applyInjection(s, 'xl')) injects++
   ok(injects === 1 && injectionsLeft(s, 'xl') === 0, `the XL injection lands once a season and then refuses (${injects})`)
-  ok(applyPinnacle(s) === true && !!s.natTeam, `Become an International Coach appoints you at once (${s.natTeam})`)
+  ok(applyPinnacle(s) === true && !!s.natTeam, `Become an international coach appoints you at once (${s.natTeam})`)
   ok(applyPinnacle(s) === false, 'buying it again while you hold a national job is refused')
 }
 

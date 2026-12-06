@@ -4,7 +4,7 @@
 //
 // scripts/boardroomprobe.ts proves the rules on the state. This proves the
 // room is reachable and that the button under the thumb does what the rules
-// say: four asks on Club Information, a reason on the ones that are closed,
+// say: four asks on Club information, a reason on the ones that are closed,
 // a reply written on the card that asked, and a refusal that shuts the door
 // visibly rather than silently.
 import { chromium } from 'playwright-core'
@@ -24,24 +24,24 @@ page.on('console', m => { if (m.type() === 'error') errs.push(m.text()) })
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Board Gaffer')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('text=Welcome to Leicester', { timeout: 15000 })
 
   await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Club Information')
-  await page.waitForSelector('text=The Boardroom', { timeout: 15000 })
-  ok(true, 'the boardroom is on Club Information')
+  await page.click('.submenu-item >> text=Club information')
+  await page.waitForSelector('text=The boardroom', { timeout: 15000 })
+  ok(true, 'the boardroom is on Club information')
 
   const titles = ['Ask for more time', 'Ask for more money', 'Ask for a facilities upgrade', 'Ask for a bigger staff budget']
   for (const title of titles) {

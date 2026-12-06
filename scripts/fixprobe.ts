@@ -38,7 +38,7 @@ const ok = (c: boolean, what: string) => {
 const CONTROLS = [
   'Selection', 'Tactics', 'Roles tab', 'Set piece', 'Bench', 'Prep', 'Game plan',
   'Match-day squad', 'Style', 'Tempo', 'Kicking', 'Physicality',
-  'leadership group', 'preset', 'Club Infrastructure',
+  'leadership group', 'preset', 'Club infrastructure',
 ]
 
 const g: GameState = newGame('northampton', 'Fix Probe', 1717)

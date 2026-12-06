@@ -43,19 +43,19 @@ const measure = async (name) => {
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('[data-league="prem"]')
   await page.click('[data-league="prem"]')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await measure('wizard: club pick')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Audit Gaffer')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await measure('wizard: manager')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   // The club is "Leicester RFC" since the IP rename; matching on the
@@ -68,14 +68,14 @@ try {
   await page.click('.submenu-item >> text="Team"')
   await page.waitForSelector('.xv-split')
   await measure('team: selection')
-  await page.click('.tab-bar >> text=General Info')
+  await page.click('.tab-bar >> text=General info')
   await page.waitForTimeout(300)
   await measure('squad')
   await page.click('.dtable tbody tr >> nth=0')
   await page.waitForSelector('text=Attributes')
   await measure('player: profile')
   await page.click('.tab-bar >> text=Attributes')
-  await page.waitForSelector('text=Set Piece & Contact')
+  await page.waitForSelector('text=Set piece & contact')
   await measure('player: attributes')
   await page.click('.back-btn')
 
@@ -101,7 +101,7 @@ try {
     await measure(`tactics: ${label}`)
   }
   // THE GAME PLAN TAB, IN TWO (1.8.2): the styles view opens and is measured
-  // above; the dials behind Fine Tune are a page of their own
+  // above; the dials behind Fine tune are a page of their own
   await page.click('[data-plan-sub="tune"]')
   await measure('tactics: game plan fine tune')
   await page.click('[data-plan-sub="styles"]')
@@ -124,14 +124,14 @@ try {
   await page.click(`[data-sp-sub="${spViews[0]}"]`)
 
   const clubItems = [
-    ['Team Report', 'team report'],
-    ['Medical Centre', 'medical centre'],
-    ['Fixtures & Results', 'fixtures'],
+    ['Team report', 'team report'],
+    ['Medical centre', 'medical centre'],
+    ['Fixtures & results', 'fixtures'],
     ['Finances', 'finances'],
-    ['Transfer Centre', 'transfers'],
-    ['Training & Staff', 'training'],
-    ['Club Infrastructure', 'infrastructure'],
-    ['Club Information', 'club information'],
+    ['Transfer centre', 'transfers'],
+    ['Training & staff', 'training'],
+    ['Club infrastructure', 'infrastructure'],
+    ['Club information', 'club information'],
   ]
   for (const [item, label] of clubItems) {
     await page.click('.bottom-nav button[title="Hub"]')
@@ -153,13 +153,13 @@ try {
   }
 
   await page.click('.bottom-nav button[title="Manager"]')
-  await page.click(".submenu-item >> text=The Manager's Handbook")
+  await page.click(".submenu-item >> text=The manager's handbook")
   await page.waitForSelector('text=the eighty minutes and the hour before it')
   await measure('handbook')
 
   // the press room belongs to the manager, not to the team sheet: he is the
   // one in front of the cameras. The job centre is a World item (round 4).
-  for (const [item, label] of [['Press Room', 'press room']]) {
+  for (const [item, label] of [['Press room', 'press room']]) {
     await page.click('.bottom-nav button[title="Manager"]')
     await page.click(`.submenu-item >> text=${item}`)
     await measure(label)
@@ -168,12 +168,12 @@ try {
   // 'The Rugby Wire' was here: merged into the News screen, which the rail
   // reaches directly, so the World group no longer carries a news item.
   const worldItems = [
-    ['Job Centre', 'job centre'],
-    ['Team of the Week', 'team of the week'],
-    ['Scouting Agency', 'scouting agency'],
+    ['Job centre', 'job centre'],
+    ['Team of the week', 'team of the week'],
+    ['Scouting agency', 'scouting agency'],
     ['Competitions', 'competitions'],
-    ['International Rugby', 'international rugby'],
-    ['Roll of Honour', 'roll of honour'],
+    ['International rugby', 'international rugby'],
+    ['Roll of honour', 'roll of honour'],
   ]
   for (const [item, label] of worldItems) {
     await page.click('.bottom-nav button[title="World"]')

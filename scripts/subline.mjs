@@ -1,6 +1,6 @@
 // ---- ONE LINE UNDER A TITLE. EVERYWHERE. ----
 //
-// Owner, on the Marquee Players heading: "the line under marquee players -
+// Owner, on the Marquee players heading: "the line under marquee players -
 // reduce so its all on one line. make this a habit across the game."
 //
 // A habit is a thing somebody has to remember, and somebody eventually does not.

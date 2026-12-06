@@ -46,7 +46,7 @@ const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM 
  *
  * This probe walks the new-player path three times, and the first version reused
  * one page and navigated back to the title screen between walks. It then sat for
- * thirty seconds waiting for a "New Career" button that was never coming - once
+ * thirty seconds waiting for a "New career" button that was never coming - once
  * a career exists the title screen leads with Continue, which is exactly the
  * behaviour Round FF added on purpose. A stranger's second look at this game is
  * not a stranger's first look, so each walk gets its own context with its own
@@ -208,7 +208,7 @@ try {
   // gate, because the greedy walk above satisfies them by accident.
   say('\n=== THE GATES: reach each one and refuse to feed it\n')
   await freshPhone()
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForTimeout(500)
   const gateSays = () => page.evaluate(() => {
     const bar = document.querySelector('.action-bar')

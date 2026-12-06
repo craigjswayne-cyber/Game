@@ -27,7 +27,7 @@
  * WHAT COUNTS AS A LEAK. A story is a leak if it names the old club, its short
  * name, its ground or one of the players who were in its squad on the day of
  * the sacking. That deliberately catches some innocent world news - the league
- * round-up naming a table, the club appointing its next Director of Rugby -
+ * round-up naming a table, the club appointing its next Director of rugby -
  * so those keys are named in ALLOWED below, each with the reason it is
  * genuinely news a man out of work would read.
  *

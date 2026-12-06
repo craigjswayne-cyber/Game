@@ -315,7 +315,7 @@ console.log('\n--- 10. the International Stage APPOINTS, once per career, to the
   // THE QUESTION GOES WITH THE JOB (owner, v1.1.13: "im no longer England
   // coach and this is showing"). natKeepAsk asks whether you carry on at the
   // club now that you have the country; it was only ever cleared by answering
-  // it, so stepping down left the Manager Profile asking about a post that no
+  // it, so stepping down left the Manager profile asking about a post that no
   // longer existed.
   ok(!g.natKeepAsk, 'and the club question goes with it, rather than outliving the job')
   ok(applyPinnacle(g, 'CAN'), 'and the federations are open to him again')

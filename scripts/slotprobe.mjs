@@ -9,7 +9,7 @@
 // Two phones, walked the way a player walks them:
 //   1. one career on the device, in the active slot: the new one goes next to
 //      it, and the old one is untouched;
-//   2. all four slots full: Start Career is held until a slot is chosen, and
+//   2. all four slots full: Start career is held until a slot is chosen, and
 //      only the chosen slot changes hands.
 //
 // Run: npm run build && node scripts/slotprobe.mjs
@@ -63,16 +63,16 @@ const phoneWith = async slots => {
   await ctx.addInitScript(() => localStorage.setItem('rm-night', '1'))
   const page = await ctx.newPage()
   await page.goto(`${preview.origin}/`)
-  await page.waitForSelector('text=New Career', { timeout: 20000 })
+  await page.waitForSelector('text=New career', { timeout: 20000 })
   await seed(page, slots)
   await page.reload()
-  await page.waitForSelector('text=New Career', { timeout: 20000 })
+  await page.waitForSelector('text=New career', { timeout: 20000 })
   return { ctx, page }
 }
 
 /** The wizard as e2e.mjs walks it, stopping on the last step. */
 const toLastStep = async (page, name) => {
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
@@ -80,7 +80,7 @@ const toLastStep = async (page, name) => {
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', name)
   await page.click('.action-bar >> text=Confirm')
-  await page.waitForSelector('text=Start Career')
+  await page.waitForSelector('text=Start career')
   await page.waitForTimeout(400)
 }
 
@@ -101,7 +101,7 @@ try {
     await toLastStep(page, 'New Neighbour')
     const line = await page.locator('text=/will be saved to/').first().textContent().catch(() => '')
     ok(/Slot B/.test(line ?? ''), `the last step says where it will go (${(line ?? '').trim() || 'nothing said'})`)
-    ok(await startBtn(page).isEnabled(), 'and Start Career is live')
+    ok(await startBtn(page).isEnabled(), 'and Start career is live')
     await startBtn(page).click()
     const o = await waitForSave(page, 'New Neighbour')
     ok(o.slot1 === 'Old Manager slot1', `the old career is still in Slot A (${o.slot1})`)
@@ -114,7 +114,7 @@ try {
     const { ctx, page } = await phoneWith(['slot1', 'slot2', 'slot3', 'slot4'])
     await toLastStep(page, 'Replacement')
     ok(await page.locator('text=All four save slots are in use').count() > 0, 'the last step says every slot is in use')
-    ok(!(await startBtn(page).isEnabled()), 'Start Career is held until a slot is chosen')
+    ok(!(await startBtn(page).isEnabled()), 'Start career is held until a slot is chosen')
     const need = await page.locator('.wiz-need').textContent().catch(() => '')
     ok(/save slot/i.test(need ?? ''), `and says why (${(need ?? '').trim() || 'silent'})`)
     await page.click('.speech-tile >> text=Slot C')

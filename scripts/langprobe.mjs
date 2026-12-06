@@ -113,14 +113,14 @@ try {
   const fr = await page.locator('.tagline').innerText()
   say(`  tagline after the switch: "${fr}"`)
   ok(fr.includes('TROPHÉES'), 'the strapline is French straight away, with no navigation needed')
-  ok(await page.locator('text=Nouvelle carrière').count() === 1, 'and so is the New Career button')
+  ok(await page.locator('text=Nouvelle carrière').count() === 1, 'and so is the New career button')
   ok(await page.getAttribute('html', 'lang') === 'fr', 'the document says lang="fr", so a screen reader changes voice')
   ok(await page.locator('.lang-select').inputValue() === 'fr', 'the picker shows which language is on')
 
   // ---- the longer language, at the largest type ----------------------------
   //
   // The two controls stack: "Nouvelle carrière" is six characters longer than
-  // "New Career", and a player who has already asked for 1.3x type is the one
+  // "New career", and a player who has already asked for 1.3x type is the one
   // who finds the overflow. textscale.mjs measures this screen in English only.
   // The setting is written where the app reads it and the page reloaded,
   // rather than clicked: the control that used to be on this screen moved to
@@ -249,7 +249,7 @@ try {
   // player names are data and stay as they are; these are the ones the screen
   // says for itself, and they are the ones that betray a missed extraction.
   const leftovers = await page.evaluate(() => {
-    const words = ['Fixtures', 'Finances Balance', 'Wage room', 'confidence', 'Transfer budget', 'unread message', 'Season Objectives', 'Next match']
+    const words = ['Fixtures', 'Finances Balance', 'Wage room', 'confidence', 'Transfer budget', 'unread message', 'Season objectives', 'Next match']
     const text = document.querySelector('.content')?.innerText ?? ''
     return words.filter(w => text.includes(w))
   })
@@ -273,7 +273,7 @@ try {
   ok(rail.every(r => r.left >= -0.5 && r.right <= 412.5), 'and the rail stays inside the screen')
 
   // The submenu carries the longest text in the chrome - eleven destinations,
-  // and "Infrastructures du club" against "Club Infrastructure". Opened by the
+  // and "Infrastructures du club" against "Club infrastructure". Opened by the
   // caret, not by position: the rail's labels are translated, so a title=
   // selector would be an English assumption hiding inside a French test.
   await page.locator('.bottom-nav button[data-group]').first().click()
@@ -324,7 +324,7 @@ try {
   // commit. What this probe owns is the DIFFERENCE: a heading that the longer
   // language breaks and English does not.
   const squadHeadings = async () => {
-    // General, second since Depth moved to the Team Report (round 4)
+    // General, second since Depth moved to the Team report (round 4)
     await page.locator('.tab-bar button').nth(1).click()
     await page.waitForSelector('.dtable thead')
     await page.waitForTimeout(200)
@@ -407,7 +407,7 @@ try {
   const roleNames = await page.locator('.modal .club-pick .cname').allInnerTexts()
   say(`  role options: ${roleNames.join(' | ')}`)
   ok(roleNames.some(r => /naturel/i.test(r)), 'the role sheet is French')
-  ok(!roleNames.some(r => /^(Scrummager|Mobile Prop|Jackal|Playmaker)$/i.test(r)), 'and no role kept its English name')
+  ok(!roleNames.some(r => /^(Scrummager|Mobile prop|Jackal|Playmaker)$/i.test(r)), 'and no role kept its English name')
   await page.locator('.modal-veil').click({ position: { x: 5, y: 5 } }).catch(() => {})
   await page.waitForTimeout(300)
 
@@ -430,7 +430,7 @@ try {
   await page.waitForTimeout(300)
   const prepChips = await page.locator('.preset-chip').allInnerTexts()
   say(`  prep options: ${prepChips.join(' | ')}`)
-  ok(!prepChips.some(x => /Attacking Shapes|Defensive Drills|Conditioning|Recovery Week/i.test(x)), 'the preparation options are French')
+  ok(!prepChips.some(x => /Attacking shapes|Defensive drills|Conditioning|Recovery week/i.test(x)), 'the preparation options are French')
 
   // the sliders and the opposition read, from game/tactics.ts and philosophy.ts
   await page.locator('.tab-bar button', { hasText: 'Plan de jeu' }).click()
@@ -438,7 +438,7 @@ try {
   await page.waitForSelector('[data-plan-sub="styles"]')
   {
     const styleText = await page.locator('.content').innerText()
-    const eng = ['Attack Style', 'Defence Style', 'Kick and Chase', 'Choke Tackle', 'Strong against', 'Your XV']
+    const eng = ['Attack style', 'Defence style', 'Kick and chase', 'Choke tackle', 'Strong against', 'Your XV']
       .filter(w => styleText.includes(w))
     ok(eng.length === 0, `the attack and defence styles are French${eng.length ? ': ' + eng.join(', ') : ''}`)
   }
@@ -483,7 +483,7 @@ try {
     ok(/Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi/i.test(head), 'the day is named in French')
     ok(/semaine/i.test(head), 'and so is the week line')  // the head is uppercased by CSS
     const dayText = await page.locator('.content, .day-head').first().innerText().catch(() => '')
-    const dayEng = ['The Review', 'The Morning Papers', 'On the wire', 'Treatment Room', 'The market',
+    const dayEng = ['The review', 'The morning papers', 'On the wire', 'Treatment room', 'The market',
       'The boardroom', 'The training ground', 'Tomorrow', 'Continue']
       // whole words: the French Continue is "Continuer", which contains it
       .filter(w => new RegExp(`\\b${w}\\b`).test(dayText))

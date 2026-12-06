@@ -6,7 +6,7 @@
 // into his old club's Fixtures page. The App guard now redirects any club-desk
 // screen to the unemployed Home.
 //
-// The walk: start a career (checking on the way that the New Career wizard no
+// The walk: start a career (checking on the way that the New career wizard no
 // longer offers "Your Story" - 19D), open Fixtures like any employed manager,
 // then resign through the store handle and watch the door close behind you.
 import { chromium } from 'playwright-core'
@@ -24,22 +24,22 @@ const page = await browser.newPage({ viewport: { width: 412, height: 915 } })
 try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-  await page.click('text=New Career')
+  await page.click('text=New career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Door')
 
   // 19D: the manager step offers a name and a philosophy, nothing else
   const storyTiles = await page.locator('text=Your Story').count()
-  ok(storyTiles === 0, 'the New Career wizard no longer offers Your Story')
+  ok(storyTiles === 0, 'the New career wizard no longer offers Your Story')
 
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text="Start career"')
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
 
@@ -58,7 +58,7 @@ try {
   await page.waitForTimeout(500)
   mast = await page.locator('.masthead h1').innerText()
   ok(/unemployed/i.test(mast), `the old club's Fixtures page closed behind him (masthead: "${mast}")`)
-  ok(await page.locator('text=The Job Centre').count() > 0, 'and he lands on the between-jobs Home')
+  ok(await page.locator('text=The job centre').count() > 0, 'and he lands on the between-jobs Home')
 
   // and the desk stays shut if he tries the door again
   await page.evaluate(() => window.rugbyStore.getState().go('squad'))
@@ -78,7 +78,7 @@ try {
   await page.evaluate(() => window.rugbyStore.getState().go('day'))
   await page.waitForTimeout(400)
   const dayText = await page.locator('.content').innerText()
-  ok(!/Treatment Room/i.test(dayText), 'the day room shows no old-club treatment room while unemployed')
+  ok(!/Treatment room/i.test(dayText), 'the day room shows no old-club treatment room while unemployed')
   ok(/Between jobs/i.test(dayText), 'and says plainly why the desk furniture is gone')
 } catch (e) {
   say(`FAIL  ${e.message}`)
