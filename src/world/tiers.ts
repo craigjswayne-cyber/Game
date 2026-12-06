@@ -221,3 +221,96 @@ export function figuresAt(figs: number[], colours: string[]): THREE.InstancedMes
   mesh.castShadow = false; mesh.receiveShadow = true
   return mesh
 }
+
+// ---------------------------------------------------------------------------
+// THE CLUB IN THE SEATS (6 Dec, second detail pass): the club's name or its initials
+// and a stripe picked out in the second colour across the seats, the way a club has
+// its seats laid out, so the pattern shows wherever the crowd is thin. Each lit pixel
+// of a 5 by 7 capital is a flat quad on a row's tread (runs merged), one geometry for
+// the lot, folded into the ground's painted mesh: a few hundred triangles.
+
+const GLYPHS: Record<string, string> = {
+  A: '01110100011000111111100011000110001', B: '11110100011000111110100011000111110', C: '01111100001000010000100001000001111',
+  D: '11110100011000110001100011000111110', E: '11111100001000011110100001000011111', F: '11111100001000011110100001000010000',
+  G: '01111100001000010111100011000101111', H: '10001100011000111111100011000110001', I: '11111001000010000100001000010011111',
+  J: '00111000100001000010000101001001100', K: '10001100101010011000101001001010001', L: '10000100001000010000100001000011111',
+  M: '10001110111010110101100011000110001', N: '10001110011010110011100011000110001', O: '01110100011000110001100011000101110',
+  P: '11110100011000111110100001000010000', Q: '01110100011000110001101011001001101', R: '11110100011000111110101001001010001',
+  S: '01111100001000001110000010000111110', T: '11111001000010000100001000010000100', U: '10001100011000110001100011000101110',
+  V: '10001100011000110001100010101000100', W: '10001100011000110101101011010101010', X: '10001100010101000100010101000110001',
+  Y: '10001100010101000100001000010000100', Z: '11111000010001000100010001000011111',
+}
+
+/** the text as a grid of pixels, `cols` wide by 7 high, row 0 the top */
+function glyphGrid(text: string): { cols: number; on: (c: number, r: number) => boolean } {
+  const chars = [...text.toUpperCase()].filter(c => GLYPHS[c] || c === ' ')
+  const cols = Math.max(0, chars.length * 6 - 1)
+  return {
+    cols,
+    on: (c, r) => {
+      const k = Math.floor(c / 6), x = c % 6
+      if (x === 5 || k >= chars.length) return false
+      const g = GLYPHS[chars[k]]
+      return !!g && g[r * 5 + x] === '1'
+    },
+  }
+}
+
+export interface SeatRow { d0: number; d1: number; y: number }
+/**
+ * The letters and stripes for one straight stand: from (ax, az) to (bx, bz), out along
+ * (nx, nz), with its rows of seats (tread from d0 to d1 out from the front, at height y).
+ * The text reads along `read` (a unit direction on the ground) with its top towards
+ * `top` (+1: the back rows, -1: the front rows), chosen so it reads from the camera.
+ * Returns the geometry of the letters and of the stripes (null where there is none).
+ */
+export function seatLetters(ax: number, az: number, bx: number, bz: number, nx: number, nz: number, rows: SeatRow[],
+  text: string, readX: number, readZ: number, top: 1 | -1, pxW: number): { letters: THREE.BufferGeometry | null; stripes: THREE.BufferGeometry | null } {
+  const len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len
+  const forward = ux * readX + uz * readZ >= 0
+  const R = rows.length
+  // how many seat rows each pixel row of the font takes, and where the band sits
+  const per = Math.max(1, Math.floor((R - 2) / 7))
+  const used = per * 7
+  const first = Math.floor((R - used) / 2)
+  const grid = glyphGrid(text)
+  const w = grid.cols * pxW
+  const s0 = (len - w) / 2
+  const lp: number[] = [], sp: number[] = []
+  const quad = (out: number[], sA: number, sB: number, row: SeatRow) => {
+    const p = (s: number, d: number) => [ax + ux * s + nx * d, row.y + 0.03, az + uz * s + nz * d]
+    const a = p(sA, row.d0), b = p(sB, row.d0), c = p(sB, row.d1), d = p(sA, row.d1)
+    if (uz * nx - ux * nz < 0) out.push(...a, ...c, ...b, ...a, ...d, ...c)
+    else out.push(...a, ...b, ...c, ...a, ...c, ...d)
+  }
+  // the rows from the text's top down: rows[k] from the front, so the top is the back row when top = 1
+  const rowAt = (i: number) => rows[top === 1 ? R - 1 - i : i]
+  if (w > 0 && w < len - 2) for (let fr = 0; fr < 7; fr++) for (let k = 0; k < per; k++) {
+    const row = rowAt(first + fr * per + k)
+    let c = 0
+    while (c < grid.cols) {
+      if (!grid.on(c, fr)) { c++; continue }
+      let e = c
+      while (e < grid.cols && grid.on(e, fr)) e++
+      // the text reads along `read`: forward along the stand or back from its far end
+      const a = forward ? s0 + c * pxW : len - s0 - e * pxW, b = forward ? s0 + e * pxW : len - s0 - c * pxW
+      quad(lp, a, b, row)
+      c = e
+    }
+  }
+  // the stripe: the row in front of the band and the row behind it, the length of the stand
+  for (const i of [first - 1, first + used]) if (i >= 0 && i < R) quad(sp, 1.2, len - 1.2, rowAt(i))
+  const geo = (pts: number[]) => {
+    if (!pts.length) return null
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.computeVertexNormals(); return g
+  }
+  return { letters: geo(lp), stripes: geo(sp) }
+}
+
+/** the seat rows of a profile, for seatLetters: the lower tier, or the upper */
+export function seatRows(p: Profile, s: TierSpec, tier: 'lower' | 'upper'): SeatRow[] {
+  const n = tier === 'lower' ? Math.floor(s.lower + 1e-6) : Math.floor(s.upper + 1e-6)
+  const tread = tier === 'lower' ? s.treadL : s.treadU
+  const from = tier === 'lower' ? 0 : p.rows.length - n
+  return p.rows.slice(from, from + n).map(([d, y]) => ({ d0: d - 0.55 * tread + 0.06, d1: d + 0.45 * tread - 0.04, y }))
+}

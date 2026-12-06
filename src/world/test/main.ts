@@ -252,6 +252,8 @@ const GROUND = groundFor(g, fx.homeId, {
   fill: Math.min(1, Math.max(0.25, (fx.att ?? homeClub.capacity * 0.7) / Math.max(1, homeClub.capacity))),
 })
 if (q.get('cap')) GROUND.capacity = CAP
+// ?fill=0.3 tries a thinner crowd (the seats show through it)
+if (q.get('fill')) GROUND.fill = Math.max(0, Math.min(1, Number(q.get('fill'))))
 GROUND.sponsors = SPONSORS
 if (q.get('fac') && GROUND.facilities) for (const id of FAC_IDS) GROUND.facilities[id] = Math.max(0, Math.min(5, Number(q.get('fac')) || 0))
 if (q.get('build')) GROUND.building = q.get('build') as FacilityId

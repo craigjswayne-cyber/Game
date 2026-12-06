@@ -14,10 +14,10 @@
 import * as THREE from 'three'
 import { groundLevel } from '../game/model/facilities'
 import { paintMud } from './mud'
-import { K, profileOf, ringPath, straightPath, sweep, endCap, sweptCrowd, peopleAt, figuresAt, type CoatAt, type PathPt, type TierSpec } from './tiers'
+import { K, profileOf, ringPath, straightPath, sweep, endCap, sweptCrowd, peopleAt, figuresAt, seatLetters, seatRows, type CoatAt, type PathPt, type TierSpec, type SeatRow } from './tiers'
 import * as DR from './dress'
 import { bake } from './bake'
-import { makeBoardSet, makeScoreboard, tiltFor, type BoardFace, type BoardSet, type Scoreboard, type ScoreNow } from './boards'
+import { makeBoardSet, makeScoreboard, clubSign, tiltFor, type BoardFace, type BoardSet, type Scoreboard, type ScoreNow } from './boards'
 import * as PR from './props'
 import { bx, snowCap, snowDrift, snowHeap, type Parts } from './props'
 import type { FacilityId } from '../game/model'
@@ -51,6 +51,9 @@ export interface GroundSpec {
   building?: SiteId | null
   /** facilities to keep apart from the bake so the screen can raise them (the reveal) */
   reveal?: SiteId[]
+  /** the club's name and three-letter code (the clubhouse sign, the letters picked out in the seats) */
+  name?: string
+  code?: string
 }
 
 /** THE PITCH ON THE DAY (owner, 5 Dec: "pitches to be in different
@@ -417,53 +420,6 @@ function gable(w: number, d: number, rise: number, m: THREE.Material): THREE.Mes
   return roof
 }
 
-/** THE CLUBHOUSE (5 Dec, after the concept): the club's front room. A long
- *  timber hall with a pitched roof, a cross wing, a covered veranda facing the
- *  pitch with lit windows and a door, a chimney and the club flag. Built
- *  facing -z: the pitch side. */
-function clubhouse(seat: string): THREE.Group {
-  const grp = new THREE.Group()
-  const wall = mat('#cfa877'), trim = mat('#f0e6d2'), roofM = roofOf('#5e4034'), timber = mat('#7d5a42'), base = mat('#8f8578')
-  const lit = new THREE.MeshLambertMaterial({ color: '#ffd58a', emissive: '#ffb347', emissiveIntensity: 0.35 })
-  // the hall
-  grp.add(box(18, 0.6, 10, base, 0, 0, 0))
-  grp.add(box(18, 4.4, 9, wall, 0, 0.6, 0.3))
-  const hall = gable(18, 9, 3.4, roofM); hall.position.y = 5; hall.position.z = 0.3; grp.add(hall)
-  // the cross wing at one end, a touch taller
-  grp.add(box(7, 5.6, 12, wall, 9.5, 0.6, 1.2))
-  const wingRoof = new THREE.Group(); grp.add(wingRoof)
-  {
-    const o = 0.6, d = 7, w = 12, rise = 3.6
-    const shape = new THREE.Shape([new THREE.Vector2(-d / 2 - o, 0), new THREE.Vector2(d / 2 + o, 0), new THREE.Vector2(0, rise)])
-    const r = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: w + o * 2, bevelEnabled: false }), roofM)
-    r.position.set(9.5, 6.2, 1.2 - w / 2 - o); r.castShadow = true; r.receiveShadow = true
-    wingRoof.add(r)
-  }
-  // the veranda along the pitch side: deck, posts, a lean-to roof
-  grp.add(box(16, 0.35, 3.4, timber, -1, 0.6, -5.6))
-  for (const x of [-8.6, -4.6, -0.6, 3.4, 6.6]) grp.add(box(0.3, 3.3, 0.3, timber, x, 0.95, -7.1))
-  const lean = new THREE.Mesh(new THREE.BoxGeometry(17, 0.25, 4.2), roofM)
-  lean.position.set(-1, 4.35, -5.8); lean.rotation.x = 0.16; lean.castShadow = true; lean.receiveShadow = true
-  grp.add(lean)
-  grp.add(box(16, 0.8, 0.12, trim, -1, 1.0, -7.15))   // the veranda rail
-  // lit windows and the door on the pitch side; windows on the wing too
-  for (const x of [-7.2, -4.2, 0.8, 3.8]) {
-    const w = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.6), lit); w.position.set(x, 2.9, -4.21); w.rotation.y = Math.PI; w.userData.window = true; grp.add(w)
-    grp.add(box(2.3, 0.18, 0.1, trim, x, 1.98, -4.25))
-  }
-  grp.add(box(1.6, 2.6, 0.12, mat('#5a3a2a'), -1.7, 0.6, -4.25))   // door
-  for (const z of [-2.5, 1.5, 5]) {
-    const w = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.4), lit); w.position.set(9.5 - 3.51, 3.2, z); w.rotation.y = -Math.PI / 2; w.userData.window = true; grp.add(w)
-  }
-  // chimney and the club flag
-  grp.add(box(1.1, 3.4, 1.1, mat('#8a5a46'), -6, 6.5, 2))
-  grp.add(box(0.12, 10, 0.12, trim, -10.5, 0, -6.8))
-  const flag = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6), new THREE.MeshLambertMaterial({ color: seat, side: THREE.DoubleSide, flatShading: true }))
-  flag.position.set(-9.2, 9.1, -6.8); flag.castShadow = true; flag.userData.flag = true
-  grp.add(flag)
-  return grp
-}
-
 /** the floodlights' glass: one material for every lamp face on every pylon, so the
  *  light turns them all on together and the faces fold into one draw */
 let FLOOD = new THREE.MeshBasicMaterial({ color: '#fff6d8' })
@@ -492,8 +448,6 @@ function telegraphPole(x: number, z: number): THREE.Group {
   grp.position.set(x, 0, z)
   return grp
 }
-
-const car = (rnd: () => number) => PR.car(P, rnd)
 
 function house(rnd: () => number): THREE.Group {
   const grp = new THREE.Group()
@@ -542,6 +496,8 @@ export interface Ground {
   setSnow: (on: boolean) => void
   /** what lies on the ground with the look: fallen leaves in autumn, frost on the car roofs at a winter dusk */
   setLook?: (look: string) => void
+  /** how hard it is raining now, 0..1: the umbrellas go up at the club grounds (the view may call it from setRain) */
+  setRain?: (r: number) => void
   /** the live score on every scoreboard in the ground (redrawn only when it changes) */
   setScore: (s: ScoreNow) => void
   /** move what moves on its own: the LED boards and a screen flashing after a try.
@@ -572,6 +528,8 @@ const coatsOf = (seat: string, trim?: string) => [seat, seat, seat, seat, trim ?
 const awayCoats = (away: string) => [away, away, away, away, '#2c3440', '#5a4a3a', '#e6e1d6']
 /** the lit glass of every window that is not the clubhouse's own */
 let GLASS = new THREE.MeshLambertMaterial({ color: '#3a4652', emissive: '#ffcf7a', emissiveIntensity: 0.3, side: THREE.DoubleSide })
+/** the clubhouse's own warm glass: the bar's windows glow at every hour */
+let CLUBLIT = new THREE.MeshLambertMaterial({ color: '#ffd58a', emissive: '#ffb347', emissiveIntensity: 0.45 })
 const pane = (w: number, h: number, x: number, y: number, z: number, ry = Math.PI) => {
   const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), GLASS); p.position.set(x, y, z); p.rotation.y = ry; p.userData.window = true; return p
 }
@@ -633,17 +591,6 @@ function teaHut(seat: string, rnd: () => number): THREE.Group {
   const spots: number[] = []
   for (let i = 0; i < 2 + Math.floor(rnd() * 4); i++) spots.push((rnd() - 0.5) * 1.4, 0, -2.8 - i * 0.8)
   const q = peopleAt(spots, coatsOf(seat), rnd); if (q) g.add(q)
-  return g
-}
-
-/** a village scoreboard: a green board on two legs, the numbers hung on hooks. Built facing -z. */
-function hookBoard(face: Scoreboard): THREE.Group {
-  const g = new THREE.Group()
-  for (const x of [-1.6, 1.6]) g.add(box(0.18, 3, 0.18, mat('#5b4634'), x, 0, 0))
-  g.add(box(4, 1.7, 0.14, mat('#244a33'), 0, 1.2, 0))
-  // the score as it stands, on the plates (boards.ts); a little bigger than life so it reads from the camera
-  const p = new THREE.Mesh(new THREE.PlaneGeometry(3.9, 3.9 / face.aspect), new THREE.MeshLambertMaterial({ map: face.tex, emissive: '#ffffff', emissiveMap: face.tex, emissiveIntensity: 0.25 }))
-  p.rotation.y = Math.PI; p.position.set(0, 2.05, -0.08); g.add(p)
   return g
 }
 
@@ -962,6 +909,7 @@ export function buildGround(spec: GroundSpec): Ground {
   LAMP = new THREE.MeshBasicMaterial({ color: '#fff6d8', side: THREE.DoubleSide })
   GLASS = new THREE.MeshLambertMaterial({ color: '#3a4652', emissive: '#ffcf7a', emissiveIntensity: 0.3, side: THREE.DoubleSide })
   SNOW = snowMat(); RLIGHT = roofLight()
+  CLUBLIT = new THREE.MeshLambertMaterial({ color: '#ffd58a', emissive: '#ffb347', emissiveIntensity: 0.45 })
   FLOOD = new THREE.MeshBasicMaterial({ color: '#fff6d8' }); TREES = []
   const root = new THREE.Group()
   const halfL = FIELD_L / 2 + IN_GOAL, halfW = FIELD_W / 2
@@ -1146,42 +1094,113 @@ export function buildGround(spec: GroundSpec): Ground {
     tunnel = { x: 0, z: out - 0.3, facing: 0, path: [{ x: 0, z: z + 1.6 }, { x: 0, z: out - 0.3 }] }
   }
 
+  // THE CLUB GROUNDS AT PHONE SIZE (6 Dec, second detail pass): what reads from the
+  // camera at a club ground is scale and grouping, not more small props. Drawn from a
+  // stream of their own, so the rest of the ground keeps its layout.
+  const cr = rngOf(spec.seed ^ 0xc1ab5)
+  const early: [number, number, number, number][] = []      // patches kept clear once reserve() exists
+  const sign = spec.name ? clubSign(spec.name, S, T) : null
+  /** the clubhouse at (x, z), turned by ry towards the camera; its veranda's people join the crowd.
+   *  Returns where its door, the lawn in front of the door and its steps are, in ground metres */
+  const clubhouseAt = (x: number, z: number, ry: number, s = 1) => {
+    const c = DR.clubhouse(P, S, T, CLUBLIT, sign, cr)
+    add(c.group, x, z, ry, s)
+    const w = (lx: number, lz: number): [number, number] => [x + (lx * Math.cos(ry) + lz * Math.sin(ry)) * s, z + (-lx * Math.sin(ry) + lz * Math.cos(ry)) * s]
+    for (let i = 0; i < c.people.length; i += 3) { const [px, pz] = w(c.people[i], c.people[i + 2]); spots.push(px, c.people[i + 1] * s, pz) }
+    early.push([x, z, 34 * s, 30 * s])
+    return { door: w(...c.door), out: w(c.door[0], -8.6), steps: w(...c.steps) }
+  }
+  /** THE CLUB IN THE SEATS (level 4 up): its name, or its initials where the name will not
+   *  fit, and a stripe either side, in the second colour across a straight stand's seats.
+   *  Laid out to read from the camera: along -x, the top of the letters towards +z */
+  const letterStand = (ax: number, az: number, bx2: number, bz: number, nx: number, nz: number, rows: SeatRow[], pxW: number) => {
+    const name = (spec.name ?? '').toUpperCase().replace(/[^A-Z ]/g, '').trim(), code = (spec.code ?? '').toUpperCase()
+    const len = Math.hypot(bx2 - ax, bz - az)
+    const text = name && (name.length * 6 - 1) * pxW < len * 0.72 ? name : code
+    if (!text) return
+    const out = seatLetters(ax, az, bx2, bz, nx, nz, rows, text, -1, 0, nz > 0 ? 1 : -1, pxW)
+    // a club whose second colour is pale against the seats gets its first colour's dark twin instead
+    for (const [geo, c] of [[out.letters, T], [out.stripes, T]] as const) if (geo) { const m = new THREE.Mesh(geo, mat(c)); m.receiveShadow = true; root.add(m) }
+  }
+  /** spectators in knots of two to six along a rail at z, on the side `out` (people talk in groups at a club) */
+  const knots = (x0: number, x1: number, z: number, out: number, n: number) => {
+    for (let k = 0; k < n; k++) {
+      const cx = x0 + cr() * (x1 - x0), m = 2 + Math.floor(cr() * 5)
+      for (let j = 0; j < m; j++) spots.push(cx + (cr() - 0.5) * 1.8, 0, z + out * (0.75 + cr() * 1.3))
+    }
+  }
+  /** THE NEAR SIDE AT A CLUB GROUND (bottom right of the picture, nearest the camera, so the
+   *  biggest thing on screen): cars parked nose in to the rail along the touchline, a gravel
+   *  lane behind them, the hedge with a five-bar gate where the lane comes in, and people in
+   *  knots at the rail with their dogs */
+  const nearSide = (rowZ: number, rail = true) => {
+    const row = DR.carRow(P, -54, 58, rowZ, 2.75, cr, x => cr() > 0.42 + fill * 0.6 || Math.abs(x - 22) < 2)
+    root.add(row.group)
+    for (const [bx0, bz] of row.boots) for (let j = 0; j < 1 + Math.floor(cr() * 3); j++) spots.push(bx0 + (cr() - 0.5) * 1.6, 0, bz - 4.6 + cr() * 0.8)
+    const lane = rowZ - 4.6
+    root.add(PR.fl(118, 3.4, mat('#a89f8c'), 2, lane, 0.011), PR.fl(4, 8, mat('#a89f8c'), 50, lane - 5, 0.011))
+    const hz = lane - 4.8
+    const h = hedge(200, rnd, [[47.6, 52.4]]); h.position.set(0, 0, hz); root.add(h)
+    add(DR.fiveBarGate(P, 4.0), 50, hz, 0)
+    if (rail) knots(-50, 52, -fz, -1, 10 + Math.round(fill * 16))
+  }
+  /** the scoreboard by the rail at a club: a timber hut with the board up on its posts, the
+   *  numbers on white plates big enough to read from the stand, turned to the camera */
+  const scoreBox = (x: number, z: number, k = 1) => {
+    const face = live('hook'), g = new THREE.Group(), wood = mat('#7a5a40')
+    g.add(box(4.2, 2.5, 2.6, wood, 0, 0, 0.6), box(4.6, 0.25, 3, roofOf('#5e4034'), 0, 2.5, 0.6), box(1.0, 2.0, 0.1, mat('#3d4a40'), 1.2, 0, -0.72))
+    for (const sx of [-3.1, 3.1]) g.add(box(0.3, 6.2, 0.3, mat('#5b4634'), sx, 0, 0.1))
+    g.add(box(6.9, 3.1, 0.25, mat('#1d3a28'), 0, 3.0, 0.1), box(7.1, 0.18, 0.5, mat(T), 0, 6.1, 0.1))
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 6.6 / face.aspect), new THREE.MeshLambertMaterial({ map: face.tex, emissive: '#ffffff', emissiveMap: face.tex, emissiveIntensity: 0.3 }))
+    p.rotation.y = Math.PI; p.position.set(0, 4.55, -0.04); g.add(p)
+    g.add(snowCap(P, 4.5, 2.9, 0, 2.75, 0.6, 0.16), snowCap(P, 7, 0.4, 0, 6.28, 0.1, 0.12))
+    add(g, x, z, -1.12, k)
+    early.push([x, z, 9 * k, 9 * k])
+  }
+
   if (L === 1) {
     // LOCAL CLUB: the rail, two dugouts, the clubhouse and what grows round it
     dugouts(9.5)
-    add(clubhouse(S), -24, fz + 17, 0, 1.2)
-    loungeAt(-35.4, fz + 14.5)
-    // the clubhouse is the changing room: out of its door, down the path, through the gate
-    clubPath([[-26, fz + 10.4], [-26, fz + 7.6], [-10, fz + 6.5], [0, fz + 4.2], [0, fz]])
-    add(portacabin(), 3, fz + 12)
-    add(teaHut(S, rnd), 13, fz + 7)
-    add(hookBoard(live('hook')), -halfL + 8, fz + 2.5, -1.0, 1.3)   // turned to the camera
+    // the clubhouse, turned a little to the stand so its veranda and its bar windows face the camera
+    const ch = clubhouseAt(-24, fz + 20, -0.45, 1.1)
+    loungeAt(-50, fz + 23)
+    // the clubhouse is the changing room: out of its door, down the lawn, through the gate
+    clubPath([ch.door, ch.out, [-4, fz + 6.5], [0, fz + 4.2], [0, fz]])
+    add(portacabin(), 31, fz + 11)
+    add(teaHut(S, rnd), 20, fz + 6.5)
+    for (let i = 0; i < 12; i++) rnd()
+    scoreBox(5, fz + 8, 1.3)
+    add(DR.clubFlag(P, S, T, 13, 5.2), -1, fz + 13, 2.03)   // the flag square to the camera
     painted([-45, -26, 26, 45], [])
     masts(9, [[-30, fz + 1.5], [30, fz + 1.5]])           // two training lights on the far side
-    // a few hundred stood along the rail in twos and threes, more by the clubhouse
-    railPeople(spots, -halfL, fz, halfL, fz, 0, 1, 2, 0.25 + fill * 0.6, rnd, true)
-    railPeople(spots, -halfL, -fz, halfL, -fz, 0, -1, 2, 0.2 + fill * 0.5, rnd, true)
+    // people stood along the rail in twos and threes, more by the clubhouse
+    railPeople(spots, -halfL, fz, halfL, fz, 0, 1, 2, 0.12 + fill * 0.3, rnd, true)
+    knots(-45, 45, fz, 1, 6 + Math.round(fill * 10))
     railPeople(spots, -fx, -halfW, -fx, halfW, -1, 0, 2, 0.15 + fill * 0.4, rnd, true)
-    // cars parked on the grass behind the far touchline, not quite in rows
-    const cars = 8 + Math.round(fill * 14)
-    for (let i = 0; i < cars; i++) {
-      const c = car(rnd)
-      c.position.set(24 + (i % 8) * 4.4 + (rnd() - 0.5), 0, fz + 9 + Math.floor(i / 8) * 7.5 + (rnd() - 0.5) * 1.5)
-      c.rotation.y = Math.PI / 2 + (rnd() - 0.5) * 0.35; root.add(c)
-    }
+    nearSide(-fz - 5.6)
   } else if (L === 2) {
     // SMALL CLUB: a little covered stand, a path round the rail, short floodlights
     path(3)
     add(coveredStand(30, 5, S, T, fill, rnd), 0, fz + 3.6)
     dugouts(27)
-    add(clubhouse(S), -42, fz + 16, 0, 1.3)
-    loungeAt(-54.3, fz + 13)
-    clubPath([[-44.2, fz + 9], [-44.2, fz + 6.4], [-30, fz + 5.6], [-18.2, fz + 4.2], [-18.2, fz]])
+    const ch = clubhouseAt(-39, fz + 22, -0.45, 1.15)
+    loungeAt(-56, fz + 24)
+    clubPath([ch.door, ch.out, [-18.2, fz + 5.6], [-18.2, fz + 4.2], [-18.2, fz]])
     add(teaHut(S, rnd), 26, fz + 7)
-    add(scoreHut(S, live('hut')), -halfL + 2, fz + 6, -1.0)
+    scoreBox(-56, fz + 7, 1.3)
+    add(DR.clubFlag(P, S, T, 14, 5.2), -28, fz + 8, 2.03)
+    // THE SHED behind the far posts: covered standing on three steps, its open front to the camera
+    {
+      const sh = DR.standingShed(P, 46, S, T, Math.max(0.25, fill), cr)
+      const D = 4.6, x0 = -fx - 2.2 - D / 2
+      add(sh.group, x0, 0, -Math.PI / 2)
+      for (let i = 0; i < sh.people.length; i += 3) spots.push(x0 - sh.people[i + 2], sh.people[i + 1], sh.people[i])
+      early.push([x0, 0, D + 2, 48])
+    }
+    nearSide(-fz - 3 - 5.6)
     painted([-48, -30, -8, 10, 30, 48], [-17, 17])
     masts(13, [[-fx + 1.5, -fz + 1.5], [fx - 1.5, -fz + 1.5], [-fx + 1.5, fz - 1.5], [fx - 1.5, fz - 1.5]])
-    railPeople(spots, -halfL, -fz, halfL, -fz, 0, -1, 2, fill * 0.7, rnd)
+    railPeople(spots, -halfL, -fz, halfL, -fz, 0, -1, 2, fill * 0.35, rnd)
     railPeople(spots, -halfL, fz, -17, fz, 0, 1, 2, fill * 0.55, rnd)
     railPeople(spots, 17, fz, halfL, fz, 0, 1, 2, fill * 0.55, rnd)
     railPeople(spots, -fx, -halfW, -fx, halfW, -1, 0, 2, fill * 0.5, rnd)
@@ -1197,13 +1216,15 @@ export function buildGround(spec: GroundSpec): Ground {
     add(terrace(72, 5, S, fill * 0.9, rnd), 0, -fz - 4.5, Math.PI)
     add(terrace(46, 4, S, fill * 0.8, rnd, endPocket), -fx - 4.5, 0, -Math.PI / 2)
     gantry = { x: 0, y: roofFront(8), z: fz + 4 - 1.3, w: 7 }
-    add(clubhouse(S), -halfL - 22, fz + 17, 0, 1.4)
+    clubhouseAt(-halfL - 26, fz + 19, -0.45)
     add(scoreHut(S, live('hut')), 44, fz + 6, -1.0)
     boards()
     masts(22, [[-fx - 2, -fz - 2], [fx + 2, -fz - 2], [-fx - 2, fz + 2], [fx + 2, fz + 2]])
     railPeople(spots, fx, -halfW, fx, halfW, 1, 0, 3, fill * 0.8, rnd)
     railPeople(spots, 33, fz, halfL, fz, 0, 1, 3, fill * 0.6, rnd)
     railPeople(spots, -halfL, fz, -33, fz, 0, 1, 3, fill * 0.6, rnd)
+    // cars along the near side behind the terrace, the hedge and its gate beyond
+    nearSide(-fz - 14, false)
     push = 4
   } else if (L === 4) {
     // CLUB STADIUM: covered far stand, open seats on the near side, terraces at both ends
@@ -1212,13 +1233,14 @@ export function buildGround(spec: GroundSpec): Ground {
     dugouts(9.5)
     standTunnel(fz + 4.05, 2.6)
     add(coveredStand(100, 9, S, T, fill * 0.9, rnd, false, { roof: false }), 0, -fz - 4.5, Math.PI)
+    letterStand(49.7, -fz - 4.5, -49.7, -fz - 4.5, 0, -1, Array.from({ length: 9 }, (_, r) => ({ d0: r * 0.9 - 0.1, d1: r * 0.9 + 0.3, y: 0.5 * (r + 1) + 0.33 })), 1.15)
     add(coveredStand(FIELD_W - 2, 10, S, T, fill * 0.9, rnd, false, { seats: false, pocket: endPocket }), -fx - 4.5, 0, -Math.PI / 2)
-    gantry = { x: 0, y: roofFront(14), z: fz + 4.5 - 1.3, w: 10 }
+    gantry = { x: 0, y: roofFront(14), z: fz + 4.5 - 1.3, w: 13 }
     add(terrace(FIELD_W - 2, 8, S, fill * 0.9, rnd), fx + 4.5, 0, Math.PI / 2)
     boards()
     masts(30, [[-fx - 8, -fz - 8], [fx + 8, -fz - 8], [-fx - 8, fz + 8], [fx + 8, fz + 8]])
     faceCentre(add(bigScreen(12, 6, 5, screen()), -fx - 7, fz + 5))   // in the far corner, where the camera sees it
-    add(clubhouse(S), -halfL - 34, fz + 26, 0, 1.5)
+    clubhouseAt(-halfL - 38, fz + 27, -0.45)
     push = 10
   } else if (L === 5) {
     // LARGE STADIUM: four stands, the far side two-tier with a row of boxes, the far two roofed and lit
@@ -1234,6 +1256,7 @@ export function buildGround(spec: GroundSpec): Ground {
     if (site === 'hospitality') { const h = new THREE.Group(); h.userData.fac = 'hospitality'; h.add(buildingSite(P, 40, 6, S, true)); add(h, 0, fz + 40) }
     root.add(far.group)
     ribbon(far.ribbon, false)
+    { const sp = seats(12, { boxes: 3.6, upper: 11, upperMax: 11, back: 5.5 }); letterStand(-58, fz + 4, 58, fz + 4, 0, 1, seatRows(profileOf(sp), sp, 'lower'), 1.05) }
     { const e = far.edge.reduce((b, c) => (Math.abs(c.x) < Math.abs(b.x) ? c : b)); gantry = { x: e.x, y: e.y + 0.05, z: e.z + 1.6, w: 12 } }
     const farEnd = sweptStand({
       path: straightPath(-fx - 4, fz - 2, -fx - 4, -fz + 2, -1, 0, 20), closed: false,
@@ -1246,18 +1269,45 @@ export function buildGround(spec: GroundSpec): Ground {
       path: straightPath(60, -fz - 4, -60, -fz - 4, 0, -1, 30), closed: false, spec: () => seats(12), roof: () => 0,
       seat: S, trim: T, fill: fill * 0.9, rnd, roofColour: '#9aa0a6', beams: 0,
     }).group)
+    letterStand(58, -fz - 4, -58, -fz - 4, 0, -1, seatRows(profileOf(seats(12)), seats(12), 'lower'), 1.05)
     root.add(sweptStand({
       path: straightPath(fx + 4, -fz + 2, fx + 4, fz - 2, 1, 0, 20), closed: false, spec: () => seats(9), roof: () => 0,
       seat: S, trim: T, fill: fill * 0.9, rnd, roofColour: '#9aa0a6', beams: 0,
     }).group)
+    // THE CORNERS FILLED IN (6 Dec: the bowl looked gappy): a low quarter of seats in each
+    // corner, from the end of one stand round to the next, all four in one sweep (the
+    // stretches between them fold flat, so they cost nothing)
+    {
+      const cornerPath: PathPt[] = [], cornerSpec: TierSpec[] = []
+      const none: TierSpec = { front: 0, lower: 0, lowerMax: 10, riserL: 0.45, treadL: 0.85, boxes: 0, upper: 0, upperMax: 0, riserU: 0.6, treadU: 0.85, back: 0 }
+      for (const [sx, sz] of [[-1, 1], [-1, -1], [1, -1], [1, 1]] as const) {
+        const cx = sx * 60, cz = sz * (fz - 2), n = 7
+        const far = sx < 0
+        const pts: PathPt[] = []
+        for (let k = 0; k <= n; k++) {
+          const t = (k / n) * Math.PI / 2
+          const nx = sx * Math.sin(t), nz = sz * Math.cos(t), l = Math.hypot(nx, nz)
+          pts.push({ x: cx + sx * 7 * Math.sin(t), z: cz + sz * 6 * Math.cos(t), nx: nx / l, nz: nz / l })
+        }
+        // run each corner the same way round, so the faces point out
+        if (sx * sz > 0) pts.reverse()
+        cornerPath.push({ ...pts[0] }); cornerSpec.push(none)
+        for (const p of pts) { cornerPath.push(p); cornerSpec.push(seats(far ? 10 : 7, { lowerMax: 10 })) }
+        cornerPath.push({ ...pts[pts.length - 1] }); cornerSpec.push(none)
+      }
+      root.add(sweptStand({
+        path: cornerPath, closed: false, spec: i => cornerSpec[i], roof: () => 0,
+        seat: S, trim: T, fill: fill * 0.9, rnd, roofColour: '#9aa0a6', beams: 0,
+      }).group)
+    }
     dugouts(9.5)
     standTunnel(fz + 4.2, 5)
     boards()
-    // screens in the two far corners, where the stands leave a gap
-    faceCentre(add(bigScreen(13, 6.5, 6, screen()), -fx - 8, fz + 8))
-    faceCentre(add(bigScreen(13, 6.5, 6, screen()), -fx - 8, -fz - 8))
-    // two masts in the open near corners light the side the roofs cannot
-    masts(32, [[fx + 9, -fz - 9], [fx + 9, fz + 9]])
+    // screens up behind the two far corners, over the corner seats
+    faceCentre(add(bigScreen(13, 6.5, 9, screen()), -fx - 15, fz + 15))
+    faceCentre(add(bigScreen(13, 6.5, 9, screen()), -fx - 15, -fz - 15))
+    // two masts behind the near corners light the side the roofs cannot
+    masts(32, [[fx + 14, -fz - 14], [fx + 14, fz + 14]])
     push = 22
   } else {
     // INTERNATIONAL: one continuous double-tier bowl, the roof open over the pitch
@@ -1291,6 +1341,13 @@ export function buildGround(spec: GroundSpec): Ground {
     if (site === 'hospitality') { const h = new THREE.Group(); h.userData.fac = 'hospitality'; h.add(buildingSite(P, 40, 6, S, true)); add(h, 0, fz + 60) }
     root.add(bowl.group)
     ribbon(bowl.ribbon, true)
+    {
+      // the far side and the near side are straight between the corners; both have the full lower tier
+      const lowSpec: TierSpec = { front: 1.4, lower: 22, lowerMax: 22, riserL: 0.46, treadL: 0.85, boxes: 4.4, upper: 20, upperMax: 20, riserU: 0.62, treadU: 0.85, back: 8 }
+      const rows = seatRows(profileOf(lowSpec), lowSpec, 'lower'), ax = fx + 5 - 14 - 1
+      letterStand(-ax, fz + 5, ax, fz + 5, 0, 1, rows, 1.7)
+      letterStand(ax, -fz - 5, -ax, -fz - 5, 0, -1, rows, 1.7)
+    }
     { const e = bowl.edge.filter(c => c.nz > 0.9).reduce((b, c) => (Math.abs(c.x) < Math.abs(b.x) ? c : b)); gantry = { x: e.x, y: e.y + 0.05, z: e.z + 1.6, w: 14 } }
     // inside the bowl the grass runs right up to the front row
     const surround = new THREE.Mesh(new THREE.PlaneGeometry((fx + 6) * 2, (fz + 6) * 2), apron.material)
@@ -1355,6 +1412,7 @@ export function buildGround(spec: GroundSpec): Ground {
   const reserve = (x: number, z: number, w: number, d: number) => { keep.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]); }
   const free = (x: number, z: number, pad = 4) => !keep.some(([a, b, c, d]) => x > a - pad && x < c + pad && z > b - pad && z < d + pad)
   // the pitch, its run-off and whatever stands round it are never planted on
+  for (const [x, z, w, d] of early) reserve(x, z, w, d)
   const bowlOut = L === 6 ? 44 : L === 5 ? 24 : L === 4 ? 18 : L === 3 ? 12 : L === 2 ? 10 : 4
   reserve(0, 0, (fx + bowlOut) * 2, (fz + bowlOut) * 2)
   const walk = 0.25 + fill * 0.75                 // how busy the ways in are (a training day: a few)
@@ -1425,9 +1483,9 @@ export function buildGround(spec: GroundSpec): Ground {
     root.add(PR.fl(5, 14, mat('#a89f8c'), 40, fz + 25))
     reserve(40, fz + 25, 6, 16)
     root.add(PR.fl(64, 1.8, mat('#b5ada0'), -8, fz + 4.2))
-    for (const x of [-31, -25.5, -20]) add(PR.picnicTable(P), x, fz + 6.4, 0)
-    gathering(spots, -25, fz + 6.4, 7, 1.4, Math.round(10 * walk), rnd)
-    prop(PR.shed(P), -58, fz + 12, 0, 10, 6)
+    for (const x of [-38, -33, -46]) add(PR.picnicTable(P), x, fz + 6.4, 0)
+    gathering(spots, -38, fz + 6.4, 7, 1.4, Math.round(10 * walk), rnd)
+    prop(PR.shed(P), -66, fz + 12, 0, 10, 6)
     add(PR.bikeRack(P, 4, rnd), -6, fz + 6.6, 0)
     add(PR.bin(P), 17.5, fz + 5.2); add(PR.bin(P), -12, fz + 5.2)
     add(PR.bench(P), 6, fz + 5.4, Math.PI)
@@ -1579,7 +1637,8 @@ export function buildGround(spec: GroundSpec): Ground {
     // round the campus too, when the club has one
     const hx = club ? -campusX + CAMPUS_D + 4 : L === 1 ? 92 : L === 2 ? 96 : 106, top = roadZ - 6
     const span = club ? 330 : 300
-    for (const [x, z, len, rot, gp] of [[0, -fz - 36, span, 0, []], [0, fz + 32 + push, span, 0, gaps.map(([a, b]) => [a, b])],
+    // (the near side's hedge is nearer, with its gate: nearSide above)
+    for (const [x, z, len, rot, gp] of [ [0, fz + 32 + push, span, 0, gaps.map(([a, b]) => [a, b])],
       [-hx, (top - 100) / 2, top + 100, Math.PI / 2, []], [halfL + 30, (top - 100) / 2, top + 100, Math.PI / 2, []]] as const) {
       const h = hedge(len, rnd, gp as [number, number][]); h.position.set(x, 0, z); h.rotation.y = rot; root.add(h)
     }
@@ -1641,7 +1700,7 @@ export function buildGround(spec: GroundSpec): Ground {
       if (!free(x, z, 0.5) && Math.hypot(x / (fx + 44), z / (fz + 42)) > 1) continue
       crowdOut.push(x + (rnd() - 0.5) * 3, 0, z + (rnd() - 0.5) * 3)
     }
-    const plaza = peopleAt(crowdOut, coatsOf(S, T), rnd)
+    const plaza = peopleAt(crowdOut, coatsOf(S, T), rnd, 1.45)
     if (plaza) root.add(plaza)
     for (let i = 0; i < 22; i++) root.add(tree(rnd, -130 + i * 12, fz + 74, 0.75))
     for (let i = 0; i < 12; i++) root.add(tree(rnd, -fx - 72, -60 + i * 12, 0.75))
@@ -1670,13 +1729,17 @@ export function buildGround(spec: GroundSpec): Ground {
     const dr = rngOf(spec.seed ^ 0x0d7e55)
     const figs: number[] = [], figCols: string[] = []
     const HIVIS = '#cdd23f', POLICE = '#c9d03a'
-    const fig = (x: number, z: number, col: string, h = 0.9, y = 0) => { figs.push(x, y, z, h * (0.94 + dr() * 0.12)); figCols.push(col) }
+    const fig = (x: number, z: number, col: string, h = 1.4, y = 0) => { figs.push(x, y, z, h * (0.94 + dr() * 0.12)); figCols.push(col) }
     const busy = fill > 0
     // THE FOURTEEN FLAGS along the touchlines; none by the far side's tunnel or gate, out of the players' way
     root.add(DR.touchFlags(P, FIELD_L / 2, halfW, IN_GOAL, L === 1 ? '#c8372d' : S, [tunnel.x]))
 
     // THE TV GANTRY on the front of the main stand's roof, its cameras down the halfway line
-    if (gantry) { const gt = DR.tvGantry(P, gantry.w, S); gt.position.set(gantry.x, gantry.y, gantry.z); root.add(gt) }
+    if (gantry) {
+      const gt = DR.tvGantry(P, gantry.w, S); gt.position.set(gantry.x, gantry.y, gantry.z); root.add(gt)
+      // THE PRESS BOX beside it on the roof (level 4 up): the writers' long glazed cabin
+      if (L >= 4) { const pw = L === 4 ? 15 : 19, pb = DR.pressBox(P, pw, S); pb.position.set(gantry.x - gantry.w / 2 - pw / 2 - 1.2, gantry.y, gantry.z + 0.4); root.add(pb) }
+    }
     // a scaffold camera tower in the corner of the far end, high behind the posts
     if (L === 3 || L === 4) {
       const t = DR.scaffoldTower(P, L === 3 ? 6 : 8); t.position.set(-fx - (L === 3 ? 4 : 2.5), 0, L === 3 ? -27 : -fz - 1.5); faceCentre(t); root.add(t)
@@ -1694,12 +1757,12 @@ export function buildGround(spec: GroundSpec): Ground {
       const pz = L === 3 ? [-14, -10.5, 9, 12.5] : L === 4 ? [-19, -15, -11, 10, 14, 18] : [-25, -19, -15, -11, 10, 14, 18, 23]
       for (const z of pz) {
         const k = dr()
-        fig(-halfL - 0.45 - dr() * 0.2, z + (dr() - 0.5) * 0.6, k < 0.35 ? '#d9822b' : k < 0.7 ? '#e8e4da' : '#8a9096', 0.62)
+        fig(-halfL - 0.45 - dr() * 0.2, z + (dr() - 0.5) * 0.6, k < 0.35 ? '#d9822b' : k < 0.7 ? '#e8e4da' : '#8a9096', 0.95)
       }
       // the ball kids in the club's second colour, out beyond the 22s on both touchlines
-      for (const x of [-38, 38]) { fig(x, halfW + 0.6, T, 0.72); fig(x + 4, -halfW - 1.0, T, 0.72) }
+      for (const x of [-38, 38]) { fig(x, halfW + 0.6, T, 1.1); fig(x + 4, -halfW - 1.0, T, 1.1) }
       // a physio and a water carrier stood at each dugout's end
-      for (const x of [-9.5 - DUGOUT_W / 2 - 0.9, 9.5 + DUGOUT_W / 2 + 0.9]) fig(x, fz - 1.4, x < 0 ? S : T, 0.9)
+      for (const x of [-9.5 - DUGOUT_W / 2 - 0.9, 9.5 + DUGOUT_W / 2 + 0.9]) fig(x, fz - 1.4, x < 0 ? S : T)
       // programme sellers by the ways in
       if (L === 3) { add(DR.programmeStand(P, S), 4, fz + 25.5, 0); fig(4, fz + 26.3, S) }
     }
@@ -1707,8 +1770,8 @@ export function buildGround(spec: GroundSpec): Ground {
     // A VILLAGE OR SMALL CLUB'S OWN: the line marker by the shed, tackle bags by the
     // changing rooms, dogs on leads at the rail
     if (L <= 2) {
-      if (L === 1) { add(DR.lineMarker(P), -53.6, fz + 9.6, 0.4); add(DR.kitPile(P, T), 5, fz + 9.6, 0) }
-      else { add(DR.lineMarker(P), -33.5, fz + 9.8, 0.3); add(DR.kitPile(P, T), -50, fz + 8.8, 0) }
+      if (L === 1) { add(DR.lineMarker(P), -27, fz + 4, 0.4); add(DR.kitPile(P, T), 13, fz + 15, 0) }
+      else { add(DR.lineMarker(P), -12, fz + 9, 0.3); add(DR.kitPile(P, T), -28, fz + 6, 0) }
       // dogs at the feet of a few of the people along the near and far rails
       const rail: number[] = []
       for (let i = 0; i < spots.length; i += 3) if (Math.abs(Math.abs(spots[i + 2]) - fz) < 3.5 && Math.abs(spots[i]) < halfL && Math.abs(spots[i] - tunnel.x) > 7) rail.push(i)
@@ -1723,30 +1786,38 @@ export function buildGround(spec: GroundSpec): Ground {
     // THE CONCOURSE behind the near end at a club stadium and up (bottom of the picture):
     // food kiosks with their queues, a programme seller, stewards; police at the bigger grounds
     if (L >= 4) {
-      const backX = L === 4 ? fx + 12.6 : L === 5 ? fx + 16 : fx + 23
-      const span = L === 4 ? 30 : L === 5 ? 34 : 30
+      // (6 Dec: it sat low in the picture, under the subs line, and looked thin. Now it is
+      // pulled in against the back of the stand and gathered into the stretch the camera
+      // sees, z from about -18 to +18, and it is busy)
+      const backX = L === 4 ? fx + 12.6 : L === 5 ? fx + 13.2 : fx + 20
+      const span = L === 4 ? 30 : 26
       // the concourse: pale paving with a kerb of darker slabs along its outer edge
-      root.add(PR.fl(12, span * 2 + 10, mat('#cdc5b5'), backX + 6, 0, 0.013), PR.fl(0.8, span * 2 + 10, mat('#9d968b'), backX + 12.2, 0, 0.015))
-      for (let i = 0; i < 3; i++) {
-        const z = -span + i * span, k = DR.kiosk(P, i === 1 ? T : S, '#f4f1ea'); k.position.set(backX + 9, 0, z); k.rotation.y = Math.PI / 2; root.add(k)
-        if (busy) queue(spots, backX + 7.2, z + (dr() - 0.5), -1, 0, 3 + Math.round(dr() * 5 * fill), dr)
-      }
+      root.add(PR.fl(13, span * 2 + 10, mat('#cdc5b5'), backX + 6.5, 0, 0.013), PR.fl(0.8, span * 2 + 10, mat('#9d968b'), backX + 13.2, 0, 0.015))
+      const kz = L === 4 ? [-16, -2, 12] : L === 5 ? [-17, -4] : [-13, -2]
+      kz.forEach((z, i) => {
+        const k = DR.kiosk(P, i === 1 ? T : S, '#f4f1ea'); k.position.set(backX + 9, 0, z); k.rotation.y = Math.PI / 2; root.add(k)
+        if (busy) queue(spots, backX + 7.2, z + (dr() - 0.5), -1, 0, 4 + Math.round(dr() * 6 * fill), dr)
+      })
       if (busy) {
-        // people stood about in twos and threes near the kiosks, eating, and a few on their way
-        for (let i = 0; i < 3; i++) gathering(spots, backX + 5, -span + i * span + 3.5, 2.2, 3, Math.round(14 * fill), dr)
-        walkers(spots, backX + 3, -span - 4, backX + 3, span + 4, Math.round(10 * fill), 2.5, dr)
-        add(DR.programmeStand(P, S), backX + 5, span / 2 + 3, Math.PI / 2); fig(backX + 5.8, span / 2 + 3, S)
-        for (const z of [-span / 2 - 4, span / 2 - 4]) fig(backX + 3, z, HIVIS)
+        // people stood about in knots near the kiosks, eating, and plenty on their way along it
+        for (const z of kz) gathering(spots, backX + 4.5, z + 4, 2.6, 3.4, Math.round(26 * fill), dr)
+        gathering(spots, backX + 3.5, 8, 2.4, 6, Math.round(30 * fill), dr)
+        walkers(spots, backX + 2.5, -span - 4, backX + 2.5, span + 4, Math.round(44 * fill), 2.2, dr)
+        add(DR.programmeStand(P, S), backX + 5, 18, Math.PI / 2); fig(backX + 5.8, 18, S)
+        for (const z of [-10, 4, 16]) fig(backX + 2.2, z, HIVIS)
       }
       if (L >= 5) {
-        // the police: a van or two parked on the concourse, officers beside them
-        const vx = backX + 16
-        for (let i = 0; i < (L === 6 ? 2 : 1); i++) { const v = DR.policeVan(P); v.position.set(vx, 0, -12 + i * 7.5); root.add(v); fig(vx - 1.5, -10 + i * 7.5 + 2.2, POLICE); fig(vx - 0.8, -10 + i * 7.5 + 2.6, POLICE) }
+        // the police: a van or two parked along the concourse, officers beside them
+        const vx = backX + 9.5
+        for (let i = 0; i < (L === 6 ? 2 : 1); i++) {
+          const vz = (L === 6 ? 5 : 8) + i * 7.2, v = DR.policeVan(P); v.position.set(vx, 0, vz); v.rotation.y = Math.PI / 2; root.add(v)
+          fig(vx - 1.7, vz - 1.5, POLICE); fig(vx - 1.9, vz + 0.6, POLICE); fig(vx - 2.6, vz - 0.4, POLICE)
+        }
         if (L === 6) for (let i = 0; i < 2; i++) {
           // mounted police: two horses walking the concourse, the riders up in hi-vis
-          const hx = backX + 7 + i * 1.4, hz = 12 + i * 2.6
+          const hx = backX + 4 + i * 1.4, hz = -10 + i * 2.6
           const h = DR.policeHorse(P); h.position.set(hx, 0, hz); h.rotation.y = 0.3; root.add(h)
-          fig(hx + 0.05, hz + 0.1, POLICE, 0.85, 1.75)
+          fig(hx + 0.05, hz + 0.1, POLICE, 1.0, 1.75)
         }
       }
     }
@@ -1754,10 +1825,23 @@ export function buildGround(spec: GroundSpec): Ground {
     if (crew) root.add(crew)
 
     // THE SEASON ON THE GROUND: leaves under the trees in autumn (shown by setLook)
-    for (let i = 0; i < TREES.length; i += 3) for (const m of DR.leafLitter(P, TREES[i], TREES[i + 1], 3.2 * TREES[i + 2], dr, 12)) root.add(m)
+    for (let i = 0; i < TREES.length; i += 3) for (const m of DR.leafLitter(P, TREES[i], TREES[i + 1], 3.6 * TREES[i + 2], dr, 22)) root.add(m)
   }
 
-  const stood = peopleAt(spots, coatsOf(S, T), rnd)
+  // everyone stood on the ground is the size of a person (a crowd sat in a stand is drawn
+  // shorter, the way it reads from the camera)
+  const standH = 1.45
+  // UMBRELLAS on a wet day at the grounds where people stand in the open: a third of
+  // them up, in black, navy, the club's colours and the odd golf umbrella (shown by setLook)
+  if (L <= 3) {
+    const ur = rngOf(spec.seed ^ 0x0b5e11a)
+    const ucol = ['#1f2328', '#1f2328', '#1f2a44', S, S, T, '#8c2f2f', '#e8e4da', '#2f5a3a', '#d9822b']
+    for (let i = 0; i < spots.length; i += 3) {
+      if (ur() > 0.36 || Math.abs(spots[i]) > 110 || Math.abs(spots[i + 2]) > 90) continue
+      for (const m of DR.umbrella(P, ucol[Math.floor(ur() * ucol.length)], spots[i], spots[i + 1] + standH + 0.32, spots[i + 2], (ur() - 0.5) * 0.4)) root.add(m)
+    }
+  }
+  const stood = peopleAt(spots, coatsOf(S, T), rnd, standH)
   if (stood) root.add(stood)
 
   // THE SNOW ON THE GROUND (owner, 5 Dec: "snow should have piles of snow in the
@@ -1810,7 +1894,7 @@ export function buildGround(spec: GroundSpec): Ground {
     root.remove(grp)
     return grp
   }
-  const leaves = layer('leaves'), frost = layer('frost')
+  const leaves = layer('leaves'), frost = layer('frost'), umbrellas = layer('umbrella')
 
   // THE REVEAL (the estate view): the pieces just bought are kept apart, each baked on
   // its own and standing at its place, so the screen can raise them out of the ground
@@ -1830,20 +1914,21 @@ export function buildGround(spec: GroundSpec): Ground {
 
   // one draw per material for everything that never moves
   bake(root)
-  bake(snow); bake(leaves); bake(frost)
+  bake(snow); bake(leaves); bake(frost); bake(umbrellas)
   for (const r of reveals) if (r.obj !== pitch) { bake(r.obj); root.add(r.obj) }
   // the pitch itself is kept clear of snow (owner, 5 Dec: "keep the pitch clear
   // with snow"): the drifts and heaps lie round it, the grass only looks colder
   snow.visible = false
   root.add(snow)
-  leaves.visible = frost.visible = false
-  root.add(leaves, frost)
+  leaves.visible = frost.visible = umbrellas.visible = false
+  root.add(leaves, frost, umbrellas)
 
   const flags: THREE.Mesh[] = [], windows: THREE.Mesh[] = []
   root.traverse(o => {
     if ((o as THREE.Mesh).userData?.flag) flags.push(o as THREE.Mesh)
     if ((o as THREE.Mesh).userData?.window) windows.push(o as THREE.Mesh)
   })
+  let wetLook = false, rainNow = 0
   const tick = (t: number) => {
     ads?.update(t)
     const now = performance.now()
@@ -1852,7 +1937,8 @@ export function buildGround(spec: GroundSpec): Ground {
   const ground: Ground = {
     root, flags, lamps, windows, tunnel, benches, plots, reveals, level: L,
     setSnow: (on: boolean) => { snow.visible = on },
-    setLook: (look: string) => { leaves.visible = look === 'autumn'; frost.visible = look === 'frost' },
+    setLook: (look: string) => { leaves.visible = look === 'autumn'; frost.visible = look === 'frost'; wetLook = look === 'wet'; umbrellas.visible = wetLook || rainNow > 0.3 },
+    setRain: (r: number) => { rainNow = r; umbrellas.visible = wetLook || rainNow > 0.3 },
     setScore: (s: ScoreNow) => { for (const b of scoreboards) b.set(s) },
     // LED boards roll, and a big screen flashes after a try; anything else needs no tick
     tick: (ads && L >= 4) || screenBoard ? tick : null,

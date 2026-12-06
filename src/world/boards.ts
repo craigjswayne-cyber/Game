@@ -102,6 +102,8 @@ export interface BoardSet {
   names: string[]
 }
 
+/** how deep a board's frame is behind its face */
+const FRAME_D = 0.42
 export function makeBoardSet(names: string[], style: BoardStyle): BoardSet {
   const list = names.length ? names : ['Your Name Here']
   const N = list.length
@@ -118,7 +120,7 @@ export function makeBoardSet(names: string[], style: BoardStyle): BoardSet {
   const material = style === 'led' ? new THREE.MeshBasicMaterial({ map: tex, color: '#e8e8e8' }) : new THREE.MeshLambertMaterial({ map: tex })
 
   const pos: number[] = [], uv: number[] = [], nor: number[] = []
-  const frames: { x: number; y: number; z: number; ry: number; rx: number; w: number; h: number }[] = []
+  const frames: { x: number; y: number; z: number; ry: number; rx: number; w: number; h: number; legs: [number, number, number][] }[] = []
   let next = 0
   const vOf = (row: number) => [1 - (row + 1) / N, 1 - row / N]
   const quad = (a: number[], b: number[], cc: number[], d: number[], n: number[], u0: number, u1: number, v0: number, v1: number) => {
@@ -135,8 +137,10 @@ export function makeBoardSet(names: string[], style: BoardStyle): BoardSet {
     const n = [fx * Math.cos(tilt), Math.sin(tilt), fz * Math.cos(tilt)]
     const [v0, v1] = vOf(row % N)
     quad(bl, br, tr, tl, n, 0, 1, v0, v1)
-    // the frame sits just behind the face, along the face's own normal
-    frames.push({ x: x + ux * h / 2 - n[0] * 0.09, y: y0 + uy * h / 2 - n[1] * 0.09, z: z + uz * h / 2 - n[2] * 0.09, ry: Math.atan2(fx, fz), rx: -tilt, w, h })
+    // the frame sits just behind the face, along the face's own normal: a deep box, so the
+    // board has a thickness you can see from the stand (6 Dec), and its legs below
+    frames.push({ x: x + ux * h / 2 - n[0] * (0.03 + FRAME_D / 2), y: y0 + uy * h / 2 - n[1] * (0.03 + FRAME_D / 2), z: z + uz * h / 2 - n[2] * (0.03 + FRAME_D / 2),
+      ry: Math.atan2(fx, fz), rx: -tilt, w, h, legs: [[bl[0] + ux * h * 0.9 - n[0] * 0.3, bl[2] + uz * h * 0.9 - n[2] * 0.3, y0 + uy * h * 0.9], [br[0] + ux * h * 0.9 - n[0] * 0.3, br[2] + uz * h * 0.9 - n[2] * 0.3, y0 + uy * h * 0.9]] })
   }
   const run: BoardSet['run'] = (x1, z1, x2, z2, fx, fz, h, y0, tilt, skip) => {
     const len = Math.hypot(x2 - x1, z2 - z1), w = h * BOARD_ASPECT
@@ -172,9 +176,16 @@ export function makeBoardSet(names: string[], style: BoardStyle): BoardSet {
       grp.add(mesh)
     }
     for (const f of frames) {
-      const b = new THREE.Mesh(new THREE.BoxGeometry(f.w + 0.12, f.h + 0.12, 0.12), frameM)
+      const b = new THREE.Mesh(new THREE.BoxGeometry(f.w + 0.16, f.h + 0.16, FRAME_D), frameM)
       b.position.set(f.x, f.y, f.z); b.rotation.set(f.rx, f.ry, 0, 'YXZ'); b.castShadow = true; b.receiveShadow = true
       grp.add(b)
+      // the legs: a square post from the ground up to the board's back at each end, a foot plate under it
+      for (const [lx, lz, ly] of f.legs) {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.16, ly, 0.16), frameM)
+        post.position.set(lx, ly / 2, lz); post.rotation.y = f.ry; post.castShadow = true; grp.add(post)
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.7), frameM)
+        foot.position.set(lx, 0.05, lz); foot.rotation.y = f.ry; grp.add(foot)
+      }
     }
     return grp
   }
@@ -289,4 +300,39 @@ export function makeScoreboard(kind: BoardKind, first: ScoreNow): Scoreboard {
       return true
     },
   }
+}
+
+// ---------------------------------------------------------------------------
+// THE CLUB'S NAME ON THE CLUBHOUSE (6 Dec, second detail pass): a painted board in
+// the club's colour, the name in big capitals, a line of the second colour round it.
+
+/** light or dark lettering, whichever reads on this colour */
+function inkOn(bg: string): string {
+  const c = new THREE.Color(bg)
+  const l = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b
+  return l > 0.45 ? '#15191d' : '#f6f2e8'
+}
+
+export function clubSign(name: string, seat: string, trim: string): THREE.Material {
+  const W = 1024, H = 176
+  const c = document.createElement('canvas'); c.width = W; c.height = H
+  const g = c.getContext('2d')!
+  const words = name.toUpperCase()
+  const paint = () => {
+    g.fillStyle = seat; g.fillRect(0, 0, W, H)
+    g.strokeStyle = trim; g.lineWidth = 12; g.strokeRect(10, 10, W - 20, H - 20)
+    g.fillStyle = inkOn(seat); g.textAlign = 'center'; g.textBaseline = 'middle'
+    let size = 128
+    g.font = `700 ${size}px ${FONT}`
+    const w = g.measureText(words).width
+    if (w > W - 90) { size *= (W - 90) / w; g.font = `700 ${size}px ${FONT}` }
+    g.fillText(words, W / 2, H / 2 + 6)
+    tex.needsUpdate = true
+  }
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 8
+  paint()
+  whenFont(paint)
+  return new THREE.MeshLambertMaterial({ map: tex })
 }
