@@ -246,9 +246,6 @@ export function buildEvidence(state: GameState, ctx: LiveCtx): CausalEvidence | 
  *  fileFindings wherever a match ends. */
 export function fileEvidence(state: GameState, ctx: LiveCtx): CausalEvidence | null {
   if (ctx.seg !== 3) return null
-  // voided by lightning before the hour (2.0): the match does not count and
-  // is played again from 0-0, so it leaves nothing to learn from
-  if (ctx.voided) return null
   const ev = buildEvidence(state, ctx)
   if (!ev) return null
   const loop = (state.tacLoop ??= { findings: [] })

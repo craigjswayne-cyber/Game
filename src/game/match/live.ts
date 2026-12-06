@@ -204,12 +204,9 @@ export interface LiveCtx {
    *  fixture can be rearranged, so a storm may end it (any other match waits
    *  the storm out). `abandoned`: the minute play stopped for good. `statsSnap`:
    *  the season numbers of both squads at kick-off, kept only on a day the
-   *  storm will void, so a void match can hand back what it gave. `voided`:
-   *  the storm came before the hour and the match does not count (it is
-   *  rearranged and replayed from 0-0), so the screen shows no result. */
+   *  storm will void, so a void match can hand back what it gave. */
   abandonable?: boolean
   abandoned?: number
-  voided?: boolean
   statsSnap?: Map<number, import('../model').SeasonStats>
 }
 

@@ -192,9 +192,6 @@ export function buildFindings(state: GameState, ctx: LiveCtx): FindingsRecord | 
  */
 export function fileFindings(state: GameState, ctx: LiveCtx): FindingsRecord | null {
   if (ctx.seg !== 3) return null
-  // voided by lightning before the hour (2.0): the match does not count and
-  // is played again from 0-0, so it leaves nothing to learn from
-  if (ctx.voided) return null
   // the coach's two fixes become next match's homework, a Test's as well
   fileHomework(state, ctx)
   const rec = buildFindings(state, ctx)
