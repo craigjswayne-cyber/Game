@@ -155,7 +155,7 @@
   font-family: var(--sans);
   font-style: normal;
   font-size: 0.6875rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: .3px;
   color: var(--text-muted);
   text-align: right;
@@ -184,7 +184,7 @@
   position: relative;
   color: var(--text-muted);
   font-size: 0.6875rem;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: .2px;
   padding: 6px 2px 5px;
   border-radius: var(--radius-pill);
@@ -312,7 +312,7 @@
   padding: 13px 18px;
   color: var(--text-primary);
   font-family: var(--sans);
-  font-size: 0.875rem; font-weight: 600;
+  font-size: 0.875rem; font-weight: 500;
   border-bottom: 1px solid var(--glass-line);
 }
 .submenu-item:active { background: var(--wash); }
@@ -360,7 +360,7 @@
 .bottom-nav button,
 .tab-bar button,
 .submenu-item {
-  font-weight: 600;
+  font-weight: 500;
 }
 .tab-bar button { letter-spacing: 0.2px; }
 .section-title { font-weight: 700; }

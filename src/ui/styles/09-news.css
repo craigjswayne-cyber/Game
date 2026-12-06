@@ -49,7 +49,7 @@
 }
 .press-outlet {
   font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 2px;
-  color: var(--gold); padding: 14px 16px 3px; font-weight: 800;
+  color: var(--gold); padding: 14px 16px 3px; font-weight: 700;
 }
 
 /* ---- the press barometer (1.8.0, Press.tsx) ---- */
@@ -69,10 +69,10 @@
 .baro-text { min-width: 0; flex: 1 1 auto; }
 .baro-title {
   font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 2px;
-  color: var(--text-muted); font-weight: 800;
+  color: var(--text-muted); font-weight: 700;
 }
-.baro-word { font-size: 1.375rem; font-weight: 800; line-height: 1.15; color: var(--baro-c); margin-top: 2px; }
-.baro-why { font-size: 0.8125rem; font-weight: 600; color: var(--text-primary); margin-top: 3px; }
+.baro-word { font-size: 1.375rem; font-weight: 700; line-height: 1.15; color: var(--baro-c); margin-top: 2px; }
+.baro-why { font-size: 0.8125rem; font-weight: 500; color: var(--text-primary); margin-top: 3px; }
 .baro-expect { font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px; }
 /* what an answer did, under the reaction on the coverage card */
 .press-fx { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
@@ -93,7 +93,7 @@
 }
 .wire-brand {
   font-family: var(--display);
-  font-weight: 800; font-size: 1.375rem; letter-spacing: 3px;
+  font-weight: 700; font-size: 1.375rem; letter-spacing: 3px;
   color: var(--text-primary);
 }
 .wire-brand { color: var(--text-primary); }
@@ -185,7 +185,7 @@
    of the headline in the day room's list, in the primary ink so it reads as a
    name rather than as more of the date. */
 .byline {
-  font-family: var(--cond); font-weight: 800; letter-spacing: .08em;
+  font-family: var(--cond); font-weight: 700; letter-spacing: .08em;
   text-transform: uppercase; color: var(--text-primary); white-space: nowrap;
 }
 .ds-subj .byline { font-size: 0.6875rem; margin-right: 2px; }
@@ -217,7 +217,7 @@
 }
 .news-fact dt {
   flex: 0 0 38%; max-width: 150px; margin: 0;
-  color: var(--text-muted); font-size: 0.7812rem; font-weight: 600;
+  color: var(--text-muted); font-size: 0.7812rem; font-weight: 500;
 }
 .news-fact dd { flex: 1 1 auto; min-width: 0; margin: 0; color: var(--text-primary); overflow-wrap: anywhere; }
 .news-fact dd::first-letter, .news-fact dt::first-letter { text-transform: uppercase; }
@@ -277,7 +277,7 @@
   padding: 3px 14px 1px;
 }
 .press-label {
-  font-family: var(--cond); font-size: 0.6875rem; font-weight: 800;
+  font-family: var(--cond); font-size: 0.6875rem; font-weight: 700;
   letter-spacing: 1.2px; text-transform: uppercase;
   color: var(--text-secondary); white-space: nowrap; flex-shrink: 0;
 }

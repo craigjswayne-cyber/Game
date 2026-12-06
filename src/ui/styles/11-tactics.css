@@ -3,7 +3,7 @@
    order it had, and theme.css imports the files in cascade order.  */
 .slider-row .lbls { display: flex; justify-content: space-between; font-size: 0.6875rem; font-weight: 500; color: var(--text-muted); margin-bottom: 3px; }
 .slider-row .lbls b { color: var(--primary); font-family: var(--cond); font-size: 0.875rem; text-transform: uppercase; letter-spacing: .8px; }
-.club-pick .cname { font-weight: 650; flex: 1; font-size: 0.875rem; }/* ================= Pre-match: speeches & ready check ================= */
+.club-pick .cname { font-weight: 500; flex: 1; font-size: 0.875rem; }/* ================= Pre-match: speeches & ready check ================= */
 .speech-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -51,7 +51,7 @@
   min-width: 15px; padding: 0 3px;
   border-radius: var(--radius-xs);
   background: var(--pitch-veil-soft);
-  font-family: var(--cond); font-size: 0.75rem; font-weight: 800; line-height: 15px;
+  font-family: var(--cond); font-size: 0.75rem; font-weight: 700; line-height: 15px;
   text-align: center; color: var(--on-art);
   pointer-events: none;
 }
@@ -64,7 +64,7 @@
   line-height: 14px;
 }
 .form-chip .fc-role {
-  font-family: var(--cond); font-size: 0.6875rem; font-weight: 800;
+  font-family: var(--cond); font-size: 0.6875rem; font-weight: 700;
   letter-spacing: 1px; color: var(--on-gold);
   padding: 0 4px; border-radius: var(--radius-xs); line-height: 12px;
   background: var(--gold-fill);
@@ -111,7 +111,7 @@
 .speech-tile.sel::after {
   content: '✓';
   position: absolute; top: 3px; right: 5px;
-  font-size: 0.6875rem; font-weight: 800; line-height: 1;
+  font-size: 0.6875rem; font-weight: 700; line-height: 1;
   color: var(--pick-ink);
   background: var(--pick);
   border-radius: 50%;
@@ -146,7 +146,7 @@
 
 .brief-who { display: flex; align-items: center; gap: 6px; font-size: 0.8125rem; }
 .brief-who .num {
-  font-family: monospace; font-weight: 700; min-width: 18px;
+  font-family: var(--cond); font-weight: 700; min-width: 18px;
   color: var(--text-secondary); font-size: 0.75rem;
 }
 
@@ -207,7 +207,7 @@
 .st-body b { font-size: 0.8438rem; color: var(--text-primary); }
 .st-body .st-tag { font-size: 0.7188rem; font-weight: 700; color: var(--text-secondary); }
 .st-body .d { font-size: 0.7188rem; color: var(--text-muted); line-height: 1.4; }
-.st-body .mv-warn { color: var(--text-negative); font-weight: 600; }
+.st-body .mv-warn { color: var(--text-negative); font-weight: 500; }
 @media (min-width: 700px) {
   .routine-grid.st-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
   .st-body { grid-template-columns: minmax(0, 240px) minmax(0, 1fr); } }
@@ -269,7 +269,7 @@
 .b23-num {
   position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
   padding: 0 2px; border-radius: var(--radius-xs); background: var(--pitch-veil-soft);
-  font-family: var(--cond); font-size: 0.6875rem; font-weight: 800; line-height: 12px; color: var(--on-art);
+  font-family: var(--cond); font-size: 0.6875rem; font-weight: 700; line-height: 12px; color: var(--on-art);
 }
 .b23-bench { background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius); padding: 8px; }
 .b23-seats {

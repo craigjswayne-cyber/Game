@@ -91,7 +91,7 @@ export default function MentoringPanel() {
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: '0.8438rem', fontWeight: 700 }}>
                   <span style={{ cursor: 'pointer' }} {...rowNav(() => go('player', k.id))}>{k.name}</span>{' '}
-                  <span className="muted" style={{ fontWeight: 600, fontSize: '0.75rem' }}>{k.pos} · {k.age}</span>
+                  <span className="muted" style={{ fontWeight: 500, fontSize: '0.75rem' }}>{k.pos} · {k.age}</span>
                 </div>
                 <div className="meta" style={{ fontSize: '0.75rem' }}>
                   {t('training.mentoredBy', { name: s.name, pos: s.pos, link_k: LINK_KEY[posLink(s, k)] })}
@@ -152,7 +152,7 @@ export default function MentoringPanel() {
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: '0.8438rem', fontWeight: 700 }}>
-                    {s.name} <span className="muted" style={{ fontWeight: 600, fontSize: '0.75rem' }}>{s.pos} · {s.age}</span>
+                    {s.name} <span className="muted" style={{ fontWeight: 500, fontSize: '0.75rem' }}>{s.pos} · {s.age}</span>
                   </div>
                   <div className="meta" style={{ fontSize: '0.75rem' }}>
                     {t(LINK_KEY[link])}

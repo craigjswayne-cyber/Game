@@ -3,10 +3,10 @@
    order it had, and theme.css imports the files in cascade order.  */
 .boot-splash .bs-rule { width: 64px; border: none; border-top: 2px solid var(--text-primary); margin: 16px auto; }
 .boot-splash .bs-word {
-  font-family: var(--display); font-size: 2.875rem; font-weight: 900; line-height: 1.02;
+  font-family: var(--display); font-size: 2.875rem; font-weight: 700; line-height: 1.02;
   letter-spacing: 4px;
 }
-.boot-splash .bs-word b { color: var(--primary); font-weight: 900; }
+.boot-splash .bs-word b { color: var(--primary); font-weight: 700; }
 .boot-splash .bs-load {
   width: 120px; height: 3px; margin-top: 22px; border-radius: var(--radius-xs);
   position: relative; overflow: hidden;
@@ -54,18 +54,18 @@
   .fin-col { display: block; min-width: 0; } }
 .bs-cash { text-align: left; }
 .bs-cash-amt {
-  font-family: var(--cond); font-weight: 800; font-size: 2.375rem; line-height: 1.05;
+  font-family: var(--cond); font-weight: 700; font-size: 2.375rem; line-height: 1.05;
   font-variant-numeric: tabular-nums; color: var(--text-primary); margin-top: 2px;
 }
 .bs-cash-amt.neg { color: var(--text-negative); }
 .bs .ledger-row { padding: 7px 0; font-size: 0.875rem; }
 .bs .ledger-row .lg-amt { text-align: right; }
 .bs-head {
-  font-size: 0.6875rem; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
+  font-size: 0.6875rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
   color: var(--text-muted); padding: 12px 0 2px; border-top: 1px solid var(--glass-line);
 }
 .ledger-row.bs-sub { border-top: 1px solid var(--border-strong); }
-.ledger-row.bs-sub .lg-what { color: var(--text-primary); font-weight: 600; }
+.ledger-row.bs-sub .lg-what { color: var(--text-primary); font-weight: 500; }
 .ledger-row.bs-strong .lg-what { color: var(--text-primary); font-weight: 700; }
 .ledger-row.bs-net { border-top: 2px solid var(--border-strong); margin-top: 6px; padding-top: 9px; }
 .ledger-row.bs-close { border-top: 3px double var(--border-strong); }
@@ -91,9 +91,9 @@
    on the left, clear of the start value. */
 .bal-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .bal-head > div:first-child { flex-shrink: 0; }
-.bal-cap { white-space: nowrap; font-size: 0.6875rem; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase; color: var(--text-muted); }
+.bal-cap { white-space: nowrap; font-size: 0.6875rem; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: var(--text-muted); }
 .bal-now {
-  font-family: var(--cond); font-weight: 800; font-size: 1.875rem; line-height: 1.05;
+  font-family: var(--cond); font-weight: 700; font-size: 1.875rem; line-height: 1.05;
   font-variant-numeric: tabular-nums; color: var(--text-primary); margin-top: 2px;
 }
 .bal-now.neg { color: var(--text-negative); }
@@ -115,10 +115,10 @@
 .bal-line.neg { stroke: var(--danger); }
 .bal-gl {
   position: absolute; left: -38px; width: 32px; transform: translateY(-50%);
-  font-size: 0.6875rem; font-weight: 600; color: var(--text-muted); text-align: right;
+  font-size: 0.6875rem; font-weight: 500; color: var(--text-muted); text-align: right;
   font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none;
 }
-.bal-gl.zero { color: var(--text-secondary); font-weight: 800; }
+.bal-gl.zero { color: var(--text-secondary); font-weight: 700; }
 .bal-dot {
   position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
   background: var(--primary); outline: 2px solid var(--glass-tone); outline-offset: 0; pointer-events: none;
@@ -136,10 +136,10 @@
 .bal-x { position: relative; height: 18px; margin-top: 5px; }
 .bal-x span {
   position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap;
-  font-size: 0.6875rem; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums;
+  font-size: 0.6875rem; font-weight: 500; color: var(--text-muted); font-variant-numeric: tabular-nums;
 }
 .bal-x span.first { transform: none; }
-.bal-x span.last { transform: translateX(-100%); color: var(--text-secondary); font-weight: 800; }
+.bal-x span.last { transform: translateX(-100%); color: var(--text-secondary); font-weight: 700; }
 .bal-note { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 0.75rem; color: var(--text-secondary); }
 .bal-key { display: inline-block; width: 14px; height: 3px; border-radius: var(--radius-xs); background: var(--primary); }
 .bal-key.neg { background: var(--danger); }
@@ -242,7 +242,7 @@
   margin-inline: auto;
 }
 .mp-table td.neg { color: var(--text-negative); }
-.med-info .neg { color: var(--text-negative); font-weight: 600; }
+.med-info .neg { color: var(--text-negative); font-weight: 500; }
 
 /* Finances: decided board questions, one line each (1.8.3) */
 .board-done { display: flex; flex-direction: column; gap: 8px; font-size: 0.875rem; }
@@ -282,7 +282,7 @@ button.marquee-row { width: 100%; justify-content: space-between; align-items: c
 .career-over h1 { font-family: var(--cond); font-size: 1.75rem; margin: 4px 0 8px; color: var(--text-primary); }
 .career-over p { color: var(--text-secondary); line-height: 1.5; margin: 0 0 8px; }
 .career-over .btn.block { width: 100%; min-height: 48px; margin-left: 0; margin-right: 0; }
-.pro-badge { display: inline-block; font-size: 0.625rem; font-weight: 800; letter-spacing: 1px; padding: 2px 6px; border-radius: var(--radius-xs); background: var(--primary); color: var(--on-primary); vertical-align: 2px; margin-left: 6px; }
+.pro-badge { display: inline-block; font-size: 0.625rem; font-weight: 700; letter-spacing: 1px; padding: 2px 6px; border-radius: var(--radius-xs); background: var(--primary); color: var(--on-primary); vertical-align: 2px; margin-left: 6px; }
 .pro-card.sel { border-color: var(--gold); outline: 1px solid var(--gold); outline-offset: -1px; }
 
 /* ---- a backroom staff card: three short lines (1.9.16, Training.tsx) ---- */

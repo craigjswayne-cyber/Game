@@ -37,7 +37,7 @@ function TestRankings({ game }: { game: GameState }) {
                 {/* a nation missing from the last table is not a new
                     entry, only one the table had not ranked yet */}
                 <MoveCell from={prevIdx < 0 ? i : prevIdx} to={i} compared={prevOrder.length > 0} />
-                <td className="name" style={mine ? { fontWeight: 800 } : undefined}>
+                <td className="name" style={mine ? { fontWeight: 700 } : undefined}>
                   <Flag code={code} /> {nationName(code)}{mine ? t('world.agYou') : ''}
                 </td>
                 {/* the gap to the screen's edge is .natranks' last-child

@@ -317,7 +317,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                     )}
                   </div>
                   {boardMsg?.id === a.id && (
-                    <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 600, marginTop: 4, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
+                    <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 500, marginTop: 4, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
                       {boardMsg.text}
                     </div>
                   )}
@@ -348,7 +348,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                       )}
                     </div>
                     {boardMsg?.id === 'wages' && (
-                      <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 600, marginTop: 4, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
+                      <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 500, marginTop: 4, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
                         {boardMsg.text}
                       </div>
                     )}

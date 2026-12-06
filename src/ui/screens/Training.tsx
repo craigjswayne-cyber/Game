@@ -285,7 +285,7 @@ function StaffPanel() {
                     <button className="btn gold" style={{ padding: '4px 8px', fontSize: '0.6875rem', lineHeight: 1.25, minHeight: 40 }}
                       disabled={!!courseNo} title={courseNo?.long}
                       onClick={() => { setMsg({ role, text: sendToCourse(game, role) }); touch() }}>
-                      {t('training.assess')} <span style={{ fontSize: '0.6875rem', fontWeight: 600 }}>{fmtMoney(courseFee(p.tier))}</span>
+                      {t('training.assess')} <span style={{ fontSize: '0.6875rem', fontWeight: 500 }}>{fmtMoney(courseFee(p.tier))}</span>
                     </button>
                   )}
                   <button className="btn ghost" style={{ padding: '4px 8px', fontSize: '0.6875rem' }}
@@ -299,12 +299,12 @@ function StaffPanel() {
                   costume: the manager still cannot tell whether the game is
                   broken or he is skint. */}
               {courseNo && p && p.tier < 3 && !p.course && (p.retakeAt ?? 0) <= abs && (
-                <div className="meta" style={{ fontSize: '0.6875rem', color: 'var(--danger)', fontWeight: 600, marginTop: 3 }}>
+                <div className="meta" style={{ fontSize: '0.6875rem', color: 'var(--danger)', fontWeight: 500, marginTop: 3 }}>
                   <Glyph name="academy" /> {courseNo.short}
                 </div>
               )}
               {said && (
-                <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 600, marginTop: 4, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
+                <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 500, marginTop: 4, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
                   {said}
                 </div>
               )}

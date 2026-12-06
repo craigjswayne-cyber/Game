@@ -160,7 +160,7 @@
 }
 .store-card .store-word {
   font-family: var(--display);
-  font-size: 1.875rem; font-weight: 900; letter-spacing: 2px; line-height: 1;
+  font-size: 1.875rem; font-weight: 700; letter-spacing: 2px; line-height: 1;
   text-transform: uppercase;
   color: var(--gold-fill);
 
@@ -329,7 +329,7 @@
 .import-hint-no {
   align-self: center; min-height: 44px; padding: 0 16px;
   background: none; border: 0; cursor: pointer;
-  font: inherit; font-size: 0.8438rem; font-weight: 600; color: var(--text-secondary);
+  font: inherit; font-size: 0.8438rem; font-weight: 500; color: var(--text-secondary);
   text-decoration: underline; text-underline-offset: 3px;
 }
 
@@ -564,7 +564,7 @@
 .club-tile.sel::after {
   content: '✓';
   position: absolute; top: 3px; right: 5px;
-  font-size: 0.6875rem; font-weight: 800; line-height: 1;
+  font-size: 0.6875rem; font-weight: 700; line-height: 1;
   color: var(--pick-ink);
   background: var(--pick);
   border-radius: 50%;
@@ -632,7 +632,7 @@
 .wiz-bar { flex-wrap: wrap; }
 .wiz-need {
   flex: 1 0 100%;
-  font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);
+  font-size: 0.75rem; font-weight: 500; color: var(--text-secondary);
   text-align: center; margin-bottom: 2px;
 }
 
@@ -739,7 +739,7 @@
 .intro-badge svg { display: block; }
 @keyframes intro-badge { from { opacity: 0; transform: translateY(-18px) scale(.8); } to { opacity: 1; transform: none; } }
 .intro-word, .intro-sub span {
-  font-family: var(--cond); font-weight: 800; line-height: .9; letter-spacing: -.01em;
+  font-family: var(--cond); font-weight: 700; line-height: .9; letter-spacing: -.01em;
 
 }
 .intro-word {

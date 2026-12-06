@@ -125,7 +125,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
   flex-wrap: wrap; align-items: center;
 }
 .filter-note {
-  font-family: var(--sans); font-size: 0.6875rem; font-weight: 600;
+  font-family: var(--sans); font-size: 0.6875rem; font-weight: 500;
   letter-spacing: .2px; color: var(--text-muted);
   margin-left: auto; text-align: right;
 }
@@ -186,7 +186,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
 }
 .btn,
 .preset-chip {
-  font-weight: 600;
+  font-weight: 500;
 }
 .btn { letter-spacing: 0.5px; font-weight: 700; }
 
@@ -199,7 +199,7 @@ select.inline-input { max-width: 100%; text-overflow: ellipsis; }
 }
 /* the chosen exit strategy and penalty instruction have to look chosen */
 .preset-chip.on {
-  background: var(--pick); color: var(--pick-ink); font-weight: 800;
+  background: var(--pick); color: var(--pick-ink); font-weight: 700;
   outline: 2px solid color-mix(in srgb, var(--pick) 60%, var(--text-primary)); outline-offset: -2px;
 }
 @media (orientation: landscape) and (min-width: 700px) {
@@ -425,7 +425,7 @@ button.chip::before, .preset-chip::before { content: ''; position: absolute; ins
    are on, and the View menu. Everything else sits in a bottom sheet with a
    label beside each control, so nothing on the page is a dropdown whose only
    label is its own placeholder. */
-.filter-line > .filter-btn { flex: 1 1 0; min-width: 0; text-align: center; cursor: pointer; font-weight: 600; }
+.filter-line > .filter-btn { flex: 1 1 0; min-width: 0; text-align: center; cursor: pointer; font-weight: 500; }
 .filter-line > .filter-btn.on { background: var(--primary-tint); border-color: var(--primary); color: var(--primary); }
 .filter-sheet { padding: 0 16px calc(var(--safe-area-inset-bottom) + 12px); }
 .filter-sheet h3 { margin: 2px 0 10px; }

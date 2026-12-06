@@ -37,7 +37,7 @@
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
-.dtable td.name { color: var(--text-primary); font-weight: 600; font-size: 0.8125rem; max-width: 168px; overflow: hidden; text-overflow: ellipsis; }
+.dtable td.name { color: var(--text-primary); font-weight: 500; font-size: 0.8125rem; max-width: 168px; overflow: hidden; text-overflow: ellipsis; }
 .dtable tr:active td { background: var(--row-hover-bg); }
 .dtable.zebra tbody tr:nth-child(even) td { background: var(--wash); }
 .dtable.zebra tbody tr:nth-child(even).me td,
@@ -336,7 +336,7 @@
 .dtable td.name, .dtable th { letter-spacing: -0.1px; }
 .dtable td { font-weight: 500; }
 /* a name is the one thing in the row you read rather than scan */
-.dtable td.name { font-weight: 600; letter-spacing: -0.15px; }
+.dtable td.name { font-weight: 500; letter-spacing: -0.15px; }
 .brief-who .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---- the game-time ledger's status picker (F18) --------------------------
@@ -400,7 +400,7 @@
 /* ---- the room before the team talk (1.8.0, MoodTable.tsx) ---- */
 .mood-wrap { padding: 0 14px 8px; }
 .mood-sum { font-size: 0.75rem; color: var(--text-muted); margin: 2px 0 6px; }
-.mood-table td.nm { font-weight: 600; white-space: nowrap; }
+.mood-table td.nm { font-weight: 500; white-space: nowrap; }
 .mood-table td.num { width: 26px; font-variant-numeric: tabular-nums; color: var(--text-muted); }
 .mood-chip {
   display: inline-block; padding: 2px 8px; border-radius: var(--radius-sm); font-size: 0.75rem;
@@ -422,7 +422,7 @@
 }
 .mood-fold > summary::-webkit-details-marker { display: none; }
 .mood-fold .mood-wrap { padding: 0 0 6px; }
-.talk-react .tr-list .nm { font-weight: 600; font-size: 0.8125rem; overflow-wrap: anywhere; line-height: 1.25; }
+.talk-react .tr-list .nm { font-weight: 500; font-size: 0.8125rem; overflow-wrap: anywhere; line-height: 1.25; }
 .talk-react .mood-chip { display: inline-flex; align-items: center; gap: 5px; }
 .mp-table td.nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
 .mp-grid col.c-shirt { width: 30px; }

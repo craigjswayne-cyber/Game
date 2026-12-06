@@ -160,7 +160,7 @@
 }
 .fb-btns { display: flex; flex-direction: column; gap: 8px; }
 .fb-btn { width: 100%; min-height: 44px; font-size: 0.875rem; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
-.fb-discord { color: var(--gold); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.fb-discord { color: var(--gold); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---- Match-day squad sheet (feedback 9-2) ------------------------------
    Two columns, the XV and the bench, so a change is two taps and several
@@ -197,7 +197,7 @@
 .sheet-hint { margin: 2px 0 4px; }
 /* the casualty, on his own line and impossible to miss */
 .sheet-casualty {
-  font-size: 0.8125rem; font-weight: 600;
+  font-size: 0.8125rem; font-weight: 500;
   color: var(--text-primary);
   background: var(--gold-tint); border-radius: var(--radius-sm); padding: 6px 8px;
   border-radius: var(--radius-sm);
@@ -298,7 +298,7 @@
 .crash-box h2 { font-size: 1.125rem; font-weight: 700; color: var(--gold); margin: 0 0 8px; }
 .crash-box p { font-size: 0.8125rem; line-height: 1.55; margin: 0 0 10px; color: var(--text-secondary); }
 .crash-err {
-  font-family: ui-monospace, monospace; font-size: 0.75rem; line-height: 1.4;
+  font-family: var(--sans); font-size: 0.75rem; line-height: 1.4;
   white-space: pre-wrap; word-break: break-word;
   background: var(--glass-2); border-radius: var(--radius-sm);
   padding: 9px 10px; margin: 0 0 12px; color: var(--danger);
@@ -336,12 +336,12 @@
   display: inline-block;
   background: var(--danger-fill);
   color: var(--on-danger);
-  font-family: var(--cond); font-weight: 900;
+  font-family: var(--cond); font-weight: 700;
   letter-spacing: 1.6px; text-transform: uppercase; font-size: 0.75rem;
   padding: 4px 10px; border-radius: var(--radius-xs);
 }
 .sack-head {
-  font-family: var(--display); font-weight: 900; font-size: 1.5rem;
+  font-family: var(--display); font-weight: 700; font-size: 1.5rem;
   line-height: 1.15; margin: 0 0 10px;
 }
 .sack-body { font-size: 0.875rem; line-height: 1.5; color: var(--text-secondary); text-align: left; }

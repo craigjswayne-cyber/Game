@@ -556,7 +556,7 @@ export default function Supporter() {
             <div key={tier} style={{ display: 'flex', flexDirection: 'column', gap: 3, borderTop: '1px solid var(--edge, rgba(128,128,128,.18))', paddingTop: 6 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontWeight: 600, fontSize: '0.8125rem' }}>{t(TIER_KEY[tier])}</div>
+                  <div style={{ fontWeight: 500, fontSize: '0.8125rem' }}>{t(TIER_KEY[tier])}</div>
                   <div className="meta" style={{ marginTop: 1 }}>
                     {t('till.injAdds', { amount: fmtMoney(INJECT_TIERS[tier].amount) })}
                     {baseCap != null && <> {t('till.injWage', { weekly: fmtWage(Math.round(INJECT_TIERS[tier].wage * baseCap)) })}</>}

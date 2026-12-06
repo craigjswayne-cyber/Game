@@ -174,7 +174,7 @@
 .brief-fold > summary { list-style: none; display: flex; align-items: center; gap: 8px; min-height: 40px; margin: -8px 0; cursor: pointer; }
 .brief-fold > summary::-webkit-details-marker { display: none; }
 .brief-fold > summary .fact-label { flex-shrink: 0; margin: 0; }
-.brief-fold .bf-hint { flex: 1; min-width: 0; text-align: right; font-size: 0.75rem; font-weight: 600; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.brief-fold .bf-hint { flex: 1; min-width: 0; text-align: right; font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .brief-fold > summary::after { content: '›'; flex-shrink: 0; color: var(--text-muted); font-size: 1.125rem; line-height: 1; transition: transform .15s; }
 .brief-fold[open] > summary::after { transform: rotate(90deg); }
 .brief-fold[open] > summary { margin-bottom: 2px; }

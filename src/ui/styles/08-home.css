@@ -40,7 +40,7 @@
 .desk-card { padding-top: 8px; padding-bottom: 4px; }
 .desk-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
 .desk-sub {
-  font-family: var(--cond); font-size: 0.8125rem; font-weight: 800; letter-spacing: .6px;
+  font-family: var(--cond); font-size: 0.8125rem; font-weight: 700; letter-spacing: .6px;
   text-transform: uppercase; color: var(--text-primary);
   display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0;
 }
@@ -82,8 +82,8 @@
 }
 .desk-mhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .desk-hook { margin-top: 3px; font-size: 0.8125rem; }
-.desk-stakes { margin-top: 4px; font-weight: 600; color: var(--gold); font-size: 0.8125rem; }
-.desk-analyst { margin-top: 3px; color: var(--text-primary) !important; font-weight: 600 !important; }
+.desk-stakes { margin-top: 4px; font-weight: 500; color: var(--gold); font-size: 0.8125rem; }
+.desk-analyst { margin-top: 3px; color: var(--text-primary) !important; font-weight: 500 !important; }
 .desk-rows { margin-bottom: -4px; }
 @media (min-width: 640px) {
   .desk-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 0 16px; align-items: start; }
@@ -97,7 +97,7 @@
 }
 .desk-row:first-child { border-top: none; }
 .desk-row .dr-l {
-  flex: 0 0 76px; font-family: var(--cond); font-size: 0.6875rem; font-weight: 800;
+  flex: 0 0 76px; font-family: var(--cond); font-size: 0.6875rem; font-weight: 700;
   letter-spacing: .8px; text-transform: uppercase; color: var(--text-muted);
 }
 .desk-row .dr-t { flex: 1; min-width: 0; }
@@ -113,7 +113,7 @@
   letter-spacing: 1.2px; text-transform: uppercase;
   color: var(--text-muted);
 }
-.hub-widget b { font-size: 1rem; font-family: var(--sans); font-weight: 600; letter-spacing: 0; color: var(--text-primary); }
+.hub-widget b { font-size: 1rem; font-family: var(--sans); font-weight: 500; letter-spacing: 0; color: var(--text-primary); }
 .hub-widget span { font-size: 0.6875rem; color: var(--text-muted); }
 
 /* FM-style home dashboard: three glanceable panels in a row */
@@ -138,7 +138,7 @@
   color: var(--text-primary);
 }
 .dash-head {
-  font-family: var(--cond); font-size: 0.6875rem; font-weight: 800;
+  font-family: var(--cond); font-size: 0.6875rem; font-weight: 700;
   letter-spacing: 1px; text-transform: uppercase;
   color: var(--info); margin-bottom: 4px;
   border-bottom: 2px solid var(--border-strong); padding-bottom: 2px;
@@ -148,7 +148,7 @@
   font-size: 0.75rem; padding: 2px 0;
   border-bottom: 1px solid var(--glass-line);
 }
-.dash-line .dl-t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.dash-line .dl-t { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 /* :not(.dl-wk) is the whole fix, and it earns its comment. The rule below
    exists for the label-value panels (Finances: "Balance ... £2.4m"), but
    :first-child:not(.dl-t) outranks .dl-wk's fixed width on specificity, so
@@ -186,7 +186,7 @@
 .wknd-row .side.right { justify-content: flex-end; }
 /* your fixture: the row is tinted and YOUR name is bolded, the V stays put */
 .wknd-row.yours { background: rgba(201, 162, 39, .12); border-radius: var(--radius-sm); }
-.wknd-row .side.mine, .wknd-row .side.mine b { font-weight: 800; }
+.wknd-row .side.mine, .wknd-row .side.mine b { font-weight: 700; }
 .wknd-row .side.mine { text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; }
 @media (orientation: landscape) and (min-width: 640px) {
   .dash-row { grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); } }
@@ -238,7 +238,7 @@
 }
 .day-head .dh-day {
   font-family: var(--cond);
-  font-size: 1.875rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
+  font-size: 1.875rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
   line-height: 1; color: var(--text-primary);
 }
 .day-head .dh-theme {
@@ -265,7 +265,7 @@
 }
 .day-story:first-child { border-top: none; }
 .day-story .ds-ico { font-size: 1rem; flex-shrink: 0; }
-.day-story .ds-subj { flex: 1; min-width: 0; font-weight: 600; line-height: 1.3; }
+.day-story .ds-subj { flex: 1; min-width: 0; font-weight: 500; line-height: 1.3; }
 .day-story .ds-go { color: var(--text-muted); flex-shrink: 0; }
 .day-story:active { background: var(--row-hover-bg); }
 
@@ -356,13 +356,13 @@
 .home-tile.wide { grid-column: span 2; }
 .home-tile .ht-l {
   display: block; flex: none; margin: 0;
-  font-family: var(--cond); font-size: 0.6875rem; font-weight: 800;
+  font-family: var(--cond); font-size: 0.6875rem; font-weight: 700;
   letter-spacing: .9px; text-transform: uppercase; color: var(--text-muted);
 }
 .home-tile .ht-v {
   /* the text face, not the serif (1.9.4, owner: the "Aidan Pugh: a flying
      month" line belongs in the other font); the label above keeps the serif */
-  display: block; font-family: var(--sans); font-size: 0.875rem; font-weight: 600;
+  display: block; font-family: var(--sans); font-size: 0.875rem; font-weight: 500;
   letter-spacing: 0; color: var(--text-primary); overflow-wrap: break-word;
 }
 .home-tile .ht-s { display: block; font-size: 0.7188rem; color: var(--text-muted); overflow-wrap: break-word; }
@@ -390,7 +390,7 @@
 }
 .tele th {
   height: 22px; padding: 0 2px;
-  font-family: var(--cond); font-size: 0.6875rem; font-weight: 800; letter-spacing: .8px;
+  font-family: var(--cond); font-size: 0.6875rem; font-weight: 700; letter-spacing: .8px;
   text-transform: uppercase; color: var(--text-muted); text-align: center;
   border-bottom: 1px solid var(--border-strong);
 }
@@ -408,15 +408,15 @@
    keeps a white shirt from vanishing on the day theme */
 .tele-no span {
   display: inline-block; min-width: 21px; height: 17px; padding: 0 2px; border-radius: var(--radius-xs);
-  font-family: var(--cond); font-size: 0.6875rem; font-weight: 800; line-height: 17px; text-align: center;
+  font-family: var(--cond); font-size: 0.6875rem; font-weight: 700; line-height: 17px; text-align: center;
   outline: 1px solid var(--glass-line-2); outline-offset: -1px;
 }
 .tele-pos { text-align: center; font-family: var(--cond); font-size: 0.6875rem; font-weight: 700; letter-spacing: .3px; color: var(--text-muted); }
-.tele-nm { font-weight: 600; color: var(--text-primary); text-overflow: ellipsis; }
+.tele-nm { font-weight: 500; color: var(--text-primary); text-overflow: ellipsis; }
 .tele-c {
   display: inline-block; margin-left: 4px; padding: 0 3px; border-radius: var(--radius-xs);
   border: 1px solid var(--border-strong); color: var(--text-secondary);
-  font-size: 0.6875rem; font-weight: 800; line-height: 12px; vertical-align: 1px;
+  font-size: 0.6875rem; font-weight: 700; line-height: 12px; vertical-align: 1px;
 }
 .tele-bar { display: block; height: 7px; border-radius: var(--radius-xs); overflow: hidden; background: var(--glass-3); }
 .tele-bar i { display: block; width: 100%; height: 100%; border-radius: var(--radius-xs); transform-origin: left center; }
@@ -424,7 +424,7 @@
 .tele-bar[data-u="fr"] i { background: var(--gold-fill); }
 .tele-bar[data-u="pk"] i { background: var(--primary); }
 .tele-bar[data-u="bk"] i { background: var(--info); }
-.tele-e { text-align: right; font-weight: 600; color: var(--text-primary); }
+.tele-e { text-align: right; font-weight: 500; color: var(--text-primary); }
 .tele-e.lo { color: var(--text-negative); }
 .tele-r { text-align: right; color: var(--text-secondary); }
 .tele-r.hi { color: var(--text-positive); font-weight: 700; }
@@ -433,8 +433,8 @@
 .tele-yc, .tele-rc { display: inline-block; width: 9px; height: 12px; border-radius: var(--radius-xs); vertical-align: middle; }
 .tele-yc { background: var(--prop-yellow); }
 .tele-rc { background: var(--prop-red); }
-.tele-tag { font-size: 0.6875rem; font-weight: 800; letter-spacing: .2px; color: var(--text-negative); }
-.tele-inj { font-size: 0.875rem; font-weight: 900; color: var(--text-negative); }
+.tele-tag { font-size: 0.6875rem; font-weight: 700; letter-spacing: .2px; color: var(--text-negative); }
+.tele-inj { font-size: 0.875rem; font-weight: 700; color: var(--text-negative); }
 /* replaced, sent off or carried off: still listed, no longer playing */
 .tele tr.off td { opacity: .45; }
 .tele-foot { display: flex; gap: 8px; }
@@ -480,7 +480,7 @@
 /* the attribute tick boxes (1.9.9): four groups, two columns on a phone */
 .fs-attrs { margin-top: 12px; border-top: 1px solid var(--glass-line); padding-top: 8px; }
 .fs-attr-group { border: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
-.fs-attr-group legend { font-family: var(--cond); font-size: 0.6875rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); padding: 4px 0 2px; }
+.fs-attr-group legend { font-family: var(--cond); font-size: 0.6875rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-muted); padding: 4px 0 2px; }
 /* the retraining list on Training (1.9.10): name and progress, Stop beside */
 .retrain-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; margin: 6px 14px; }
 .retrain-row > .btn { grid-column: 2; grid-row: 1 / span 2; }

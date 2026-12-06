@@ -252,14 +252,14 @@
   /* sized to the phone, on one line: "MATCH NUL" at a flat 64px broke onto
      two lines and ran off both edges of a 320 screen, and off a 412 one in
      French (1.8.4 m12) */
-  font-family: var(--cond); font-size: min(64px, 13vw); font-weight: 900;
+  font-family: var(--cond); font-size: min(64px, 13vw); font-weight: 700;
   letter-spacing: min(6px, 1.4vw); transform: rotate(-6deg); white-space: nowrap; text-transform: uppercase;
   padding: 4px min(26px, 5vw); border: 5px solid currentColor; border-radius: var(--radius);
   background: var(--prop-white);
 
 }
 .ft-stamp span {
-  margin-top: 10px; font-family: var(--cond); font-size: 1.625rem; font-weight: 800;
+  margin-top: 10px; font-family: var(--cond); font-size: 1.625rem; font-weight: 700;
   color: var(--prop-ink);
 }
 .ft-stamp.w b { color: var(--text-positive); }
@@ -333,7 +333,7 @@
   position: absolute; inset: 0; pointer-events: none;
   transition: transform .9s cubic-bezier(.45, .05, .35, 1);
 }
-.last10 .l10-pens { color: var(--on-art-soft); font-weight: 600; white-space: nowrap; }
+.last10 .l10-pens { color: var(--on-art-soft); font-weight: 500; white-space: nowrap; }
 .last10 .l10-pens b { font-family: var(--cond); font-size: 0.75rem; }
 .momo-needle {
   position: absolute; top: -2.5px; left: 0;
@@ -481,7 +481,7 @@
   transition: background-color .2s ease, color .2s ease, box-shadow .2s ease, opacity .2s ease, border-color .2s ease;
 }
 .comm-line .min {
-  font-family: var(--cond); font-weight: 800; font-size: 0.9375rem;
+  font-family: var(--cond); font-weight: 700; font-size: 0.9375rem;
   color: var(--info); flex-shrink: 0; min-width: 30px;
   font-variant-numeric: tabular-nums;
 }
@@ -561,7 +561,7 @@
 @keyframes cel-in { from { opacity: 0; } to { opacity: 1; } }
 .celebrate-box { text-align: center; color: var(--text-primary); padding: 24px; max-width: 560px; }
 .celebrate-box h1 {
-  font-family: var(--display); font-weight: 900; font-size: 1.875rem; letter-spacing: 2px;
+  font-family: var(--display); font-weight: 700; font-size: 1.875rem; letter-spacing: 2px;
   margin-top: 12px; line-height: 1.15; text-transform: uppercase;
 
   animation: cel-pop .7s cubic-bezier(.2, 1.5, .4, 1) both .15s;
@@ -780,8 +780,8 @@
 
   animation: hl-banner .45s cubic-bezier(.2, .9, .3, 1.2) both;
 }
-.hl-banner b { font-family: var(--cond); font-weight: 800; font-size: 1.625rem; letter-spacing: 2px; line-height: 1; }
-.hl-banner span { font-size: 0.8125rem; font-weight: 600; opacity: .92; }
+.hl-banner b { font-family: var(--cond); font-weight: 700; font-size: 1.625rem; letter-spacing: 2px; line-height: 1; }
+.hl-banner span { font-size: 0.8125rem; font-weight: 500; opacity: .92; }
 .hl-banner.review, .hl-banner.notry, .hl-banner.heldup { background: var(--pitch-veil); color: var(--gold-fill); }
 .hl-banner.miss { color: var(--hl-miss); }
 @keyframes hl-banner { from { opacity: 0; transform: translate(-50%, 10px) scale(.9); } }

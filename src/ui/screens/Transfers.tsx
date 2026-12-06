@@ -381,7 +381,7 @@ export default function Transfers() {
                   <button className="btn danger" onClick={() => { setMsg({ key: `offer:${o.id}`, text: respondToOffer(game, o.id, false) }); touch() }}>{t('transfers.reject')}</button>
                 </div>
                 {msg?.key === `offer:${o.id}` && (
-                  <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 600, marginTop: 6 }}>{msg.text}</div>
+                  <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 500, marginTop: 6 }}>{msg.text}</div>
                 )}
               </div>
             )

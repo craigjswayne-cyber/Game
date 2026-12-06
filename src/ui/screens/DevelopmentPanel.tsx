@@ -128,7 +128,7 @@ export default function DevelopmentPanel() {
                   <div style={{ fontSize: '0.8438rem', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {/* a chosen man is marked, not only by the control on his right */}
                     {on && <span aria-hidden style={{ display: 'inline-block', width: 7, height: 7, borderRadius: 4, background: 'var(--gold)', marginRight: 6, verticalAlign: 'middle' }} />}
-                    {p.name} <span className="muted" style={{ fontWeight: 600, fontSize: '0.75rem' }}>{p.pos} · {p.age}{p.acad ? ` · ${t('training.tagAcademy')}` : ''}{p.onLoan ? ` · ${t('training.tagLoan')}` : ''}</span>
+                    {p.name} <span className="muted" style={{ fontWeight: 500, fontSize: '0.75rem' }}>{p.pos} · {p.age}{p.acad ? ` · ${t('training.tagAcademy')}` : ''}{p.onLoan ? ` · ${t('training.tagLoan')}` : ''}</span>
                   </div>
                   <div className="meta" style={{ fontSize: '0.75rem', color: no ? 'var(--text-negative)' : undefined }}>{why}</div>
                 </div>

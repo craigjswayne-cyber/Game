@@ -274,7 +274,7 @@ export function NatSquad() {
     return (
     <tr key={p.id} {...rowNavTr(() => go('player', p.id))} data-nat-bar={bar ?? undefined}>
       <td style={{ width: 34, opacity: bar ? 0.55 : undefined }}><PosBadge pos={p.pos} /></td>
-      <td className="name" style={p.clubId === game.userClubId ? { fontWeight: 800 } : undefined}>
+      <td className="name" style={p.clubId === game.userClubId ? { fontWeight: 700 } : undefined}>
         <span style={bar ? { opacity: 0.55 } : undefined}>{p.name}</span>
         <InjuryMark p={p} week={game.week} />
         {(p.caps ?? 0) === 0 && <span className="muted">{t('legacy.coUncapped')}</span>}

@@ -54,11 +54,11 @@ button.card { display: block; width: calc(100% - 28px); text-align: left; }
 .fact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; padding: 13px 14px; }
 .fact-grid label, .fact-label {
   display: block;
-  font-size: 0.6875rem; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase;
+  font-size: 0.6875rem; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase;
   color: var(--text-muted);
   margin-bottom: 2px;
 }
-.fact-grid span { font-size: 0.8125rem; font-weight: 600; }
+.fact-grid span { font-size: 0.8125rem; font-weight: 500; }
 .form-pip {
   width: 15px; height: 15px; border-radius: var(--radius-xs);
   font-size: 0.6875rem; font-weight: 700; line-height: 15px; color: var(--text-primary);
@@ -126,7 +126,7 @@ button.card { display: block; width: calc(100% - 28px); text-align: left; }
 .score-card { margin: 8px 14px; padding: 12px 14px 12px; animation: sc-in .35s ease-out both; }
 @keyframes sc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .score-card .sc-head {
-  text-align: center; font-family: var(--cond); font-weight: 800; font-size: 0.75rem;
+  text-align: center; font-family: var(--cond); font-weight: 700; font-size: 0.75rem;
   letter-spacing: 2.4px; text-transform: uppercase; color: var(--gold);
 }
 .score-card .sc-teams { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
@@ -137,7 +137,7 @@ button.card { display: block; width: calc(100% - 28px); text-align: left; }
 }
 .score-card .sc-team span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .score-card .sc-score {
-  flex: 0 0 auto; font-family: var(--cond); font-weight: 800; font-size: 2.125rem;
+  flex: 0 0 auto; font-family: var(--cond); font-weight: 700; font-size: 2.125rem;
   font-variant-numeric: tabular-nums; color: var(--text-primary);
 }
 .score-card .sc-score i { font-style: normal; margin: 0 7px; color: var(--text-muted); }

@@ -131,7 +131,7 @@ export default function IntlStart() {
             </div>
           </div>
         ))}
-        {msg && <div className="card" role="alert" data-intl-msg><div className="meta" style={{ fontWeight: 600 }}>{msg}</div></div>}
+        {msg && <div className="card" role="alert" data-intl-msg><div className="meta" style={{ fontWeight: 500 }}>{msg}</div></div>}
       </main>
 
       <div className="action-bar wiz-bar">

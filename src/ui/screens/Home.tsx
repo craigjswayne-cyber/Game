@@ -552,7 +552,7 @@ export default function Home() {
               {soon.map(tp => (
                 <span key={`${tp.week}-${tp.label}`}>
                   <Glyph name={tp.icon} /> {tp.label}
-                  <b style={{ color: 'var(--text-secondary)', fontWeight: 600 }}>
+                  <b style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>
                     {tp.week === game.week ? t('home.tentpoleThisWeek') : t('home.tentpoleIn', { n: tp.week - game.week })}
                   </b>
                 </span>

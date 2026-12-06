@@ -320,7 +320,7 @@ export default function Squad() {
         if (!club) return null
         const n = seniorsOf(game, club)
         return (
-          <div className="meta" data-senior-places={n} style={{ padding: '6px 12px 0', fontWeight: 600, color: n >= SQUAD_LIMIT ? 'var(--gold)' : undefined }}>
+          <div className="meta" data-senior-places={n} style={{ padding: '6px 12px 0', fontWeight: 500, color: n >= SQUAD_LIMIT ? 'var(--gold)' : undefined }}>
             {t('squad.seniorPlaces', { n, max: SQUAD_LIMIT })}
           </div>
         )
