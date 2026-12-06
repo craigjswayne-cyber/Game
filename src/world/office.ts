@@ -35,7 +35,7 @@ import { discKit, type Kit } from './kit'
 import { disposeTree } from './dispose'
 
 export type OfficeStyle = 'timber' | 'painted' | 'modern'
-export type OfficeShot = 'office' | 'title'
+export type OfficeShot = 'office' | 'title' | 'wall'
 
 export interface OfficeTrophy { kind: 'league' | 'cup' | 'europe' | 'plate'; name: string; season: string }
 export interface OfficeShirt { club: string; colors: [string, string] }
@@ -124,6 +124,8 @@ const SHOTS: Record<OfficeShot, { pos: [number, number, number]; at: [number, nu
   office: { pos: [0.0, 2.08, 3.0], at: [-0.02, 1.2, -1.9], fov: 52 },
   // from the chair: the desk close, the paper board on it, the ground through the window
   title: { pos: [-0.3, 1.3, 0.16], at: [0.22, 0.84, -1.5], fov: 58 },
+  // the wall of earned things on its own (the Legacy screen's glimpse of the office)
+  wall: { pos: [1.05, 1.7, 0.55], at: [1.5, 1.62, -1.9], fov: 36 },
 }
 
 // ---------------------------------------------------------------------------
@@ -597,8 +599,9 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
   const anchors: Record<string, [number, number, number]> = {
     board: [(SIDEBOARD.x0 + SIDEBOARD.x1) / 2, 2.05, ZB],
     window: [0.2, 2.05, ZB],
-    shelf: [(SIDEBOARD.x0 + SIDEBOARD.x1) / 2, SIDEBOARD.h + 0.05, ZB + 0.2],
-    wall: [1.75, 2.15, ZB],
+    shelf: [-1.3, SIDEBOARD.h + 0.02, ZB + 0.24],
+    wall: [1.34, 2.08, ZB],
+    ticket: [1.34, 2.28, ZB],
     sheet: [DESK.x + 0.55, top, DESK.z + 0.1],
     pitch: [DESK.x + 0.02, top, DESK.z + 0.12],
     back: [DESK.x - 0.5, top, DESK.z + 0.22],
@@ -748,11 +751,17 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
     box(0.03, 0.06, 0.3, spec.style === 'modern' ? '#1d2022' : S.dado, hx - 0.015, 1.68, hz)
     for (const dz of [-0.08, 0.08]) { const k = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.08, 6), BRASS); k.rotation.z = Math.PI / 2; k.position.set(hx - 0.06, 1.72, hz + dz) }
     if (spec.jacket && !spec.fresh) {
-      const js = new THREE.Shape()
-      js.moveTo(0, 0.05); js.lineTo(-0.13, 0.0); js.lineTo(-0.2, -0.12); js.lineTo(-0.2, -0.66); js.lineTo(0.2, -0.66); js.lineTo(0.2, -0.12); js.lineTo(0.13, 0); js.closePath()
-      const jacket = mesh(new THREE.ExtrudeGeometry(js, { depth: 0.08, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 1 }), spec.club.colors[0])
-      jacket.rotation.y = -Math.PI / 2; jacket.position.set(hx - 0.12, 1.72, hz - 0.08)
-      const trim = box(0.012, 0.5, 0.03, spec.club.colors[1], hx - 0.2, 1.1, hz - 0.08); trim.castShadow = false
+      // the club jacket on its hanger: shoulders, the body, the placket and collar in the second colour
+      const [c1, c2] = spec.club.colors
+      const js = new THREE.Shape([[-0.05, 0.03], [0.05, 0.03], [0.21, -0.04], [0.245, -0.13], [0.235, -0.7], [-0.235, -0.7], [-0.245, -0.13], [-0.21, -0.04]].map(([x, y]) => new THREE.Vector2(x, y)))
+      const jg = new THREE.Group(); jg.position.set(hx - 0.07, 1.74, hz); jg.rotation.y = -Math.PI / 2; root.add(jg)
+      const body = mesh(new THREE.ExtrudeGeometry(js, { depth: 0.07, bevelEnabled: false }), c1, jg); body.position.z = -0.035
+      const dark = shade(c1, -0.25)
+      for (const sx of [-1, 1]) { const sl = box(0.012, 0.52, 0.004, dark, sx * 0.165, -0.68, 0.037, jg); sl.castShadow = false }
+      const plk = box(0.022, 0.62, 0.004, c2, 0, -0.68, 0.038, jg); plk.castShadow = false
+      const vee = new THREE.Shape([[-0.06, 0.02], [0.06, 0.02], [0.012, -0.12], [-0.012, -0.12]].map(([x, y]) => new THREE.Vector2(x, y)))
+      const col = mesh(new THREE.ExtrudeGeometry(vee, { depth: 0.006, bevelEnabled: false }), c2, jg); col.position.z = 0.036; col.castShadow = false
+      const hanger = mesh(new THREE.TorusGeometry(0.03, 0.005, 4, 10, Math.PI), BRASS, jg); hanger.position.set(0, 0.03, 0)
     }
   }
 
@@ -767,6 +776,7 @@ export function buildOffice(spec: OfficeSpec): OfficeScene {
     trophySlots.slice(trophies.length, 3).forEach(s => rect(s.x, shelfY + 0.003, s.z, 0.2, 0.2, true))
     shirtSlots.slice(shirts.length).forEach(s => rect(s.x, s.y, ZB + 0.01, 0.4, 0.58))
     cutSlots.slice(cuts.length).forEach(s => rect(s.x, s.y, ZB + 0.01, 0.31, 0.38))
+    if (!spec.recordGate) rect(1.34, 2.2, ZB + 0.01, 0.36, 0.21)
     const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3))
     const lines = new THREE.LineSegments(lg, new THREE.LineDashedMaterial({ color: '#34c06f', dashSize: 0.03, gapSize: 0.02, transparent: true, opacity: 0.9 }))
     lines.computeLineDistances(); lines.userData.keep = true; root.add(lines)

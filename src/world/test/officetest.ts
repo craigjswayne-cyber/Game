@@ -16,11 +16,11 @@
 import './test.css'
 import { newGame } from '../../game/newgame'
 import { groundFor, officeFor } from '../fromgame'
-import { createOfficeView, windowView, setWindowSeat, type OfficeSpec, type OfficeStyle } from '../office'
+import { createOfficeView, windowView, setWindowSeat, type OfficeSpec, type OfficeStyle, type OfficeShot } from '../office'
 import type { LightLook } from '../light'
 
 const q = new URLSearchParams(location.search)
-const SHOT = (q.get('scene') === 'title' ? 'title' : 'office')
+const SHOT: OfficeShot = q.get('scene') === 'title' ? 'title' : q.get('scene') === 'wall' ? 'wall' : 'office'
 const CLUB = q.get('club') ?? 'leicester'
 const items = q.get('items') ?? (SHOT === 'title' ? 'season' : 'season')
 const g = newGame(CLUB, 'Test', 2026)
@@ -49,6 +49,8 @@ if (items !== 'new') {
 }
 spec.jacket = q.get('jacket') !== '0'
 spec.showSlots = q.get('slots') === '1'
+// ?ticket=0: the record gate ticket not yet on the wall (the arrange screen places it)
+if (q.get('ticket') === '0') spec.recordGate = undefined
 
 // the paper is printed in the game's faces: wait for them before the room is built
 void Promise.all([document.fonts.load('700 40px "Barlow Semi Condensed"'), document.fonts.load('400 20px "Barlow"')]).then(start)

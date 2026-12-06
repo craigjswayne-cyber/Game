@@ -4,5 +4,5 @@
  * only when asked for, so the match page is unchanged.
  */
 const scene = new URLSearchParams(location.search).get('scene')
-if (scene === 'office' || scene === 'title') void import('./officetest')
+if (scene === 'office' || scene === 'title' || scene === 'wall') void import('./officetest')
 else void import('./main')
