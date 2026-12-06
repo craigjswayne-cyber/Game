@@ -25,6 +25,7 @@ import { sponsorsFor } from './sponsors'
 import { pitchState } from './season'
 import { discKit, type Kit } from './kit'
 import { hashString } from '../game/rng'
+import { clubCode } from '../game/model/club'
 
 export interface GroundOpts {
   /** the fixture being played here (its week, its venue, its attendance) */
@@ -72,6 +73,9 @@ export function groundFor(state: GameState, clubId: string, opts: GroundOpts = {
     // the builders: a facility the board has funded, or new seats going in
     building: !neutral && clubId === state.userClubId ? state.facilityBuild?.id ?? (state.stadiumBuild ? 'stadium' : null) : null,
     reveal: opts.reveal,
+    // the clubhouse sign and the letters in the seats: the club's own, none at a neutral venue
+    name: neutral ? undefined : club.short,
+    code: neutral ? undefined : clubCode(club.short),
   }
 }
 
