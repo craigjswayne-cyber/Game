@@ -526,6 +526,19 @@ export default function App() {
   const { back, go, home, continueTap, openInbox } = useStore.getState()
   const turning = useStore(s => s.turning)
   const [menu, setMenu] = useState<null | 'hub' | 'world' | 'manager'>(null)
+  // A TAPPED GROUP BUTTON DOES NOT KEEP ITS RING (bug audit, 6 Dec 2026: the
+  // World tab kept a green focus ring after its sheet closed). A tap focuses
+  // the button, and the key that closes the sheet (Escape, or Android's Back,
+  // which the browser counts as a key) then makes that leftover focus
+  // :focus-visible. A sheet opened by a pointer hands focus back when it
+  // closes; one opened from the keyboard keeps it on the button, ring and all.
+  const menuByPointer = useRef(false)
+  useEffect(() => {
+    if (menu !== null || !menuByPointer.current) return
+    menuByPointer.current = false
+    const el = document.activeElement
+    if (el instanceof HTMLElement && el.closest('.bottom-nav [data-group]')) el.blur()
+  }, [menu])
   const tablet = useTablet()
   useTextScale(tablet)
   useCampusArt()
@@ -848,7 +861,8 @@ export default function App() {
   const groupBtn = (id: 'hub' | 'world' | 'manager', ico: ReactNode, label: string, badge?: number) => (
     <button className={menu === id ? 'active' : ''} title={label} aria-label={label} data-group={id}
       aria-haspopup="menu" aria-expanded={menu === id}
-      onClick={() => setMenu(menu === id ? null : id)}>
+      // detail is 0 for a click the keyboard made (Enter or Space)
+      onClick={e => { menuByPointer.current = e.detail > 0; setMenu(menu === id ? null : id) }}>
       <span className="ico nbadge">{ico}{badge ? <span className="dot">{badge > 9 ? '9+' : badge}</span> : null}</span>
       <span className="nlbl">{label}</span>
     </button>
