@@ -198,7 +198,8 @@ node -e '
 # ride along with iPad switched off: Mac (Designed for iPad) and Apple Vision
 # (Designed for iPad). Nobody has tested the game on either.
 #
-# ORIENTATION: Capacitor's Info.plist lists all four orientations for iPad
+# ORIENTATION: the iPhone is portrait only (owner, 6 Dec 2026; set below where
+# Info.plist is written). Capacitor's Info.plist lists all four orientations for iPad
 # (UISupportedInterfaceOrientations~ipad), which Apple requires of an iPad app
 # that takes part in multitasking. Leave it: the game has a landscape layout
 # and tablet mode covers both (src/ui/tablet.ts).
@@ -308,6 +309,12 @@ node -e '
     fs.writeFileSync(pl, p)
   }
   console.log("    export compliance: ITSAppUsesNonExemptEncryption = NO")
+  // the game is played upright on a phone (owner, 6 Dec 2026): the iPhone list
+  // is portrait only; the iPad list keeps all four, as multitasking requires
+  p = fs.readFileSync(pl, "utf8")
+  p = p.replace(/(<key>UISupportedInterfaceOrientations<\/key>\s*<array>)[\s\S]*?(<\/array>)/, "$1\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t$2")
+  fs.writeFileSync(pl, p)
+  console.log("    iPhone: portrait only; iPad: all four")
   const ver = require("../../package.json").version
   const pbx = "ios/App/App.xcodeproj/project.pbxproj"
   fs.writeFileSync(pbx, fs.readFileSync(pbx, "utf8").replace(/MARKETING_VERSION = [^;]+;/g, "MARKETING_VERSION = " + ver + ";"))
