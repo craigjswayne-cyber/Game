@@ -197,6 +197,40 @@ for (const [name, sel] of [...BUILT_IN, ...PALETTES]) {
   }
 }
 
+console.log('\n--- 5. in daylight the masthead and Continue follow the mode, and read')
+// Bug audit, 6 Dec 2026: day mode left the header and Continue bottle green
+// over white cards. The default day block repaints them from role tokens
+// (--mast-bg is the surface, --continue-bg the primary's tint), and those
+// references resolve on .app against whichever day palette is worn, so each
+// is measured here with that palette's own values.
+{
+  const day = blockOf('.app.day,\n.app:not(.night)')
+  const night = blockOf(':root,\n.app.night')
+  ok(day['--mast-bg'] === 'var(--surface-1)' && day['--continue-bg'] === 'var(--primary-tint)',
+    'the day block paints the masthead as a surface and Continue as the primary tint')
+  ok(night['--mast-bg'] === 'var(--hero-gradient)' && night['--continue-bg'] === 'var(--primary)',
+    'and night keeps the hero band and the bright primary')
+  const resolve = (tok: Record<string, string>, v: string | undefined): string | undefined => {
+    const m = /^var\((--[a-z0-9-]+)\)$/.exec(v ?? '')
+    return m ? (tok[m[1]] ?? day[m[1]]) : v
+  }
+  const DAYS: [string, string][] = [['default (day)', '.app.day,\n.app:not(.night)'],
+    ...PALETTES.filter(([n]) => n.endsWith('(day)'))]
+  for (const [name, sel] of DAYS) {
+    const tok = { ...day, ...blockOf(sel) }
+    const pairs: [string, string, number][] = [
+      ['--on-mast', '--mast-bg', 4.5], ['--on-mast-soft', '--mast-bg', 4.5],
+      ['--on-continue', '--continue-bg', 4.5], ['--continue-edge', '--mast-bg', 3],
+    ]
+    for (const [fg, bg, min] of pairs) {
+      const a = resolve(tok, day[fg]), b = resolve(tok, day[bg])
+      if (!a?.startsWith('#') || !b?.startsWith('#')) { ok(false, `${name}: ${fg} on ${bg} does not resolve to colours`); continue }
+      const r = ratio(a, b)
+      ok(r >= min, `${name}: ${fg} ${a} on ${bg} ${b} is ${r}:1 (${min})`)
+    }
+  }
+}
+
 console.log(fails === 0
   ? '\nSKIN PROBE PASSED: three bought skins and the tour skin, in daylight and at night, every one readable'
   : `\nSKIN PROBE FAILED: ${fails}`)
