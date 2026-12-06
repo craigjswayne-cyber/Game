@@ -30,7 +30,7 @@ import { t, posName } from '../../game/i18n'
 import {
   MAX_SUBS, goalKicker, teamShort, refFor, isFrontRower, needsFrontRower, shirtNumber,
   makeSubstitution, swapInjuryCover, coverInjury, swapShirts, undoSubstitution, applyTeamTalk, applyTacticsChange,
-  type SideCtx,
+  type SideCtx, type LiveCtx,
 } from '../../game/matchEngine'
 import { fieldLineup } from '../../game/match/side'
 import { penMark, markAdj } from '../../game/match/kicking'
@@ -81,9 +81,49 @@ type View =
   | { kind: 'board'; which: 'HT' | 'BRK' | 'paused' }
   | { kind: 'squad'; mode: SquadMode }
 
+/** EVERY ANSWER THE TOUCHLINE GIVES THE MATCH. The test page hands them to the
+ *  engine directly (engineActions); the game hands them to the store actions the
+ *  1.9.20 screen calls (teamTalk, halfTimeSub, injuryCover, injuryPick,
+ *  swapPositions, undoSub, commitSubs, liveTactics), which also note each one
+ *  for a resume. The penalty call and the restart are the runner's. */
+export interface TouchActions {
+  talk: (tone: HtTone) => string
+  sub: (offId: number, onId: number) => string
+  /** swap the assistant's injury or head-check cover for another man, free */
+  coverSwap: (offId: number, onId: number) => string
+  /** name the man for a hurt player the match is waiting on (null: play on a man short) */
+  injPick: (hurtId: number, onId: number | null) => string
+  swap: (aId: number, bId: number) => string
+  undo: (inId: number) => string
+  /** leaving the sheet commits this stoppage's changes */
+  commit: () => void
+  /** the club's dials have been changed: the side plays to them now */
+  tactics: () => void
+}
+
+/** the engine's own calls, as the test page makes them */
+export function engineActions(g: GameState, ctx: LiveCtx): TouchActions {
+  return {
+    talk: tone => applyTeamTalk(g, ctx, tone),
+    sub: (a, b) => makeSubstitution(g, ctx, a, b),
+    coverSwap: (a, b) => swapInjuryCover(g, ctx, a, b),
+    injPick: (h, b) => coverInjury(g, ctx, h, b),
+    swap: (a, b) => swapShirts(g, ctx, a, b),
+    undo: id => undoSubstitution(g, ctx, id),
+    commit: () => {
+      if (!(ctx.subStack?.length || ctx.lastSub)) return
+      ctx.subStack = []
+      ctx.lastSub = null
+    },
+    tactics: () => applyTacticsChange(g, ctx),
+  }
+}
+
 export interface TouchlineDeps {
   g: GameState
   runner: Runner
+  /** where the answers go; the engine directly when absent */
+  actions?: TouchActions
   /** the page's .match */
   match: HTMLElement
   pause: (p: boolean) => void
@@ -110,6 +150,7 @@ export interface Touchline {
 export function createTouchline(d: TouchlineDeps): Touchline {
   const { g, runner, match } = d
   const ctx = runner.ctx
+  const A = d.actions ?? engineActions(g, ctx)
   const host = document.createElement('div')
   host.className = 'tl glass'
   host.setAttribute('role', 'dialog')
@@ -353,7 +394,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     const { mine, off } = M
     const m = sq.mode
     // A WAIT WITH NOBODY TO SEND ON: the engine plays on a man short, as the hint says
-    if (M.waitP && M.bench.length === 0 && m.waitId != null) { coverInjury(g, ctx, m.waitId, null); d.changed() }
+    if (M.waitP && M.bench.length === 0 && m.waitId != null) { A.injPick(m.waitId, null); d.changed() }
     const hint = M.hurtP && !M.coverOn && M.bench.length === 0 ? t('matchday.injNoCover')
       : M.isFreeSwap && off ? t('matchday.hintFree', { player: off.name })
       : M.isWait && off ? t('matchday.hintWait', { player: off.name })
@@ -411,7 +452,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     }
     // a second man on the pitch is a positional switch: free, burns nothing
     if (sq.offId != null && sq.offId !== p.id && !M.isFreeSwap && M.mine.onPitch.has(sq.offId) && on) {
-      log(swapShirts(g, ctx, sq.offId, p.id))
+      log(A.swap(sq.offId, p.id))
       sq.decided = true; sq.offId = null
       d.changed()
       return
@@ -424,14 +465,14 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     if (sq.offId == null || !inP || M.blocked(inP)) return
     if (M.isWait && M.waitP) {
       // free, like every injury replacement; the engine has the last word
-      const msg = coverInjury(g, ctx, M.waitP.id, inP.id)
+      const msg = A.injPick(M.waitP.id, inP.id)
       d.changed()
       if (msg) { log(msg); return }
       log(t('touch.takesShirtInstead', { on: inP.name, off: M.waitP.name }))
       sq.made++; sq.decided = true; sq.offId = null
       return
     }
-    const msg = M.isFreeSwap ? swapInjuryCover(g, ctx, sq.offId, inP.id) : makeSubstitution(g, ctx, sq.offId, inP.id)
+    const msg = M.isFreeSwap ? A.coverSwap(sq.offId, inP.id) : A.sub(sq.offId, inP.id)
     d.changed()
     // a refused change changes nothing here either
     if (!M.mine.onPitch.has(inP.id)) { log(msg); return }
@@ -442,18 +483,14 @@ export function createTouchline(d: TouchlineDeps): Touchline {
   const undoAll = () => {
     const stackU = [...(ctx.subStack ?? (ctx.lastSub ? [ctx.lastSub] : []))].reverse()
     const before = ctx.subsUsed
-    const msgs = stackU.map(u => undoSubstitution(g, ctx, u.inId))
+    const msgs = stackU.map(u => A.undo(u.inId))
     sq.log = [...msgs.reverse(), ...sq.log].slice(0, MAX_SUBS)
     sq.made = Math.max(0, sq.made - (before - ctx.subsUsed))
     sq.offId = null
     d.changed()
   }
   /** leaving the sheet commits this stoppage's changes (store commitSubs) */
-  const commitSubs = () => {
-    if (!(ctx.subStack?.length || ctx.lastSub)) return
-    ctx.subStack = []
-    ctx.lastSub = null
-  }
+  const commitSubs = () => A.commit()
 
   // ---- taps ----
   host.addEventListener('click', ev => {
@@ -466,7 +503,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
       return
     }
     if (el.dataset.talk) {
-      talkMsg = applyTeamTalk(g, ctx, el.dataset.talk as HtTone)
+      talkMsg = A.talk(el.dataset.talk as HtTone)
       draw()
       return
     }
@@ -476,7 +513,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
       if (p && club) {
         club.tactic.style = p.values.style; club.tactic.tempo = p.values.tempo
         club.tactic.kicking = p.values.kicking; club.tactic.aggression = p.values.aggression
-        applyTacticsChange(g, ctx)
+        A.tactics()
         explain = `${t(p.name)}: ${t(p.desc)}`
         draw()
       }
@@ -521,7 +558,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     if (!row || !club) return
     const key = row.dataset.dial as typeof SLIDER_INFO[number]['key']
     club.tactic[key] = Number(input.value)
-    applyTacticsChange(g, ctx)
+    A.tactics()
     row.querySelector('b')!.textContent = input.value
     input.setAttribute('aria-valuetext', `${input.value}: ${sliderReadout(key, club.tactic[key])}`)
   })
