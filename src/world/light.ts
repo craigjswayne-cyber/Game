@@ -129,8 +129,13 @@ const PRESETS: Record<LightLook, Preset> = {
     leaves: 'summer',
   },
   autumn: {
-    sky: '#ffc49a', ground: '#4a4060', skyI: 1.0, sun: '#ffb86e', sunI: 3.9, when: [0.55, 2.3],
-    fog: '#ec8f58', fogNear: 160, fogFar: 430, bg: ['#ef9450', '#a9503a'], lamps: 0.3, windows: 0.9, spots: 0, land: '#8f5c3c', apron: '#5c7c36', pitch: '#fffaf0',
+    // A CLEAR AUTUMN AFTERNOON (owner, 6 Dec: "autumn needs to be a bit clearer"): it
+    // was a red-orange murk, the haze, the land and the sky all the same rust. Now
+    // the air is clean, the sky a pale washed blue warming to amber at the horizon,
+    // a low warm sun with crisp shadows, and the colour of the season left to the
+    // trees, the leaves under them and the light itself
+    sky: '#ffe2c4', ground: '#55503e', skyI: 1.05, sun: '#ffc27e', sunI: 3.7, when: [0.55, 2.3],
+    fog: '#e9c9a4', fogNear: 160, fogFar: 430, bg: ['#9dbbd3', '#f0c391'], lamps: 0.2, windows: 0.7, spots: 0, land: '#7f7e4e', apron: '#5c7f36', pitch: '#fff7ea',
     leaves: 'autumn',
   },
   frost: {
