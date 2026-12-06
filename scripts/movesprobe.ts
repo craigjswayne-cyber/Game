@@ -42,7 +42,7 @@ import {
 } from '../src/game/moves'
 import { drillWeek, playbookOf, routineEffect } from '../src/game/playbook'
 import { MOVE_DIAGRAMS, MoveDiagram } from '../src/ui/tacticsArt'
-import { CLIP_MOVES, buildClip, clipLength, clipTimeline, frameAt, type ClipSpec } from '../src/ui/HighlightClip'
+import { CLIP_MOVES, attacksRight, buildClip, clipLength, clipTimeline, frameAt, type ClipSpec } from '../src/ui/HighlightClip'
 import { ok, done } from './lib/probe'
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length)
@@ -339,7 +339,7 @@ console.log('\n--- 5. in the clips\n')
   // the loop runner loops: while the 12 has it, the 10 goes round the back of him
   const i0 = tryAt[0]
   const loop = clip(i0, 'mv_loop', 'lineout')
-  const d = loop.attackHome ? 1 : -1
+  const d = attacksRight(loop) ? 1 : -1
   let behind = false, inside = false, outside = false
   const openS = Math.sign(loop.finish.y - loop.beats[0].y)
   // from the moment the 10 lets it go to the moment he has it again
@@ -361,8 +361,8 @@ console.log('\n--- 5. in the clips\n')
   let decoyRan = false, outTheBack = false
   for (let t = 1.6; t < clipLength(dec); t += 1 / 30) {
     const f = frameAt(dec, t), g = frameAt(dec, t + 1 / 30)
-    if (f.carrying[9] > 0.5 && ((g.att[11].x - f.att[11].x) * 30 * (dec.attackHome ? 1 : -1)) > 7) decoyRan = true
-    if (f.carrying[12] > 0.5 && !outTheBack) outTheBack = (f.att[11].x - f.att[12].x) * (dec.attackHome ? 1 : -1) > 1
+    if (f.carrying[9] > 0.5 && ((g.att[11].x - f.att[11].x) * 30 * (attacksRight(dec) ? 1 : -1)) > 7) decoyRan = true
+    if (f.carrying[12] > 0.5 && !outTheBack) outTheBack = (f.att[11].x - f.att[12].x) * (attacksRight(dec) ? 1 : -1) > 1
   }
   ok(decoyRan && outTheBack, 'the decoy: the 12 runs a hard line at them, and the 13 takes it out the back of him')
   // the switch and the inside ball come back against the grain

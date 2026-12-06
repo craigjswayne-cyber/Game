@@ -5,7 +5,7 @@ import { HOLD, flightFor, defenceShape, trackAt, tracksFor, type K, type TrackFr
 import { PAD } from './draw'
 import { bez, bezAlong, bezLen, clamp, lerp, type Pt, smooth } from './geometry'
 import { ATT, backAcross, type Chase, CHASE, DEF, FORWARD_CARRIERS, LINEOUT_ORDER, LINEOUT_Y, openSide, PODS, SCRUM_FORM, STYLE_PODS, TACKLERS, trackFrame } from './plays'
-import type { ClipSpec } from './types'
+import { attacksRight, type ClipSpec } from './types'
 
 // ---------------------------------------------------------------- the bake
 
@@ -135,9 +135,12 @@ type Phase =
   | { k: 'done'; who: number; dur: number }
 
 function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: boolean }): Baked {
-  const d = c.attackHome ? 1 : -1
-  const U = (u: number) => c.attackHome ? u : 100 - u
-  const uOf = (x: number) => c.attackHome ? x : 100 - x
+  // the way the side with the ball runs on the picture: towards x = 100 or x = 0,
+  // turned round at half time (types.ts attacksRight)
+  const right = attacksRight(c)
+  const d = right ? 1 : -1
+  const U = (u: number) => right ? u : 100 - u
+  const uOf = (x: number) => right ? x : 100 - x
   // a man's whole dot inside the dead-ball line, not only his middle
   const fieldX = (x: number) => clamp(x, -PAD + 1.4, 100 + PAD - 1.4)
   const fieldY = (y: number) => clamp(y, 1, 69)
@@ -233,13 +236,13 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
   })
   const def = Array.from({ length: 15 }, (_, i) => {
     const p = c.kind === 'kick' && c.drop ? dropAt(i, 2)
-      : c.kind === 'kick' ? { x: fieldX((c.attackHome ? 100 : 0) + d * 3), y: fieldY(22 + (i % 8) * 3.6) }
+      : c.kind === 'kick' ? { x: fieldX(U(100) + d * 3), y: fieldY(22 + (i % 8) * 3.6) }
       : theirs ? shapeAtt(i, start, -d) : shapeDef(i, start, d)
     return new Body(p.x, p.y)
   })
   // THE REFEREE, a few metres behind the play on the open side
   const refSpot = (): Pt => c.kind === 'kick'
-    ? { x: fieldX((c.attackHome ? 100 : 0) - d * 4), y: 45 }
+    ? { x: fieldX(U(100) - d * 4), y: 45 }
     // a charge-down: he follows the ball in from the field side, to see it
     // grounded, rather than waiting on the dead-ball line
     : c.style === 'charge' ? { x: fieldX(ownLine(ball.x - d * 6, ball, d)), y: fieldY(ball.y + (ball.y < 35 ? 8 : -8)) }
@@ -439,7 +442,7 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
 
   // =========================================================== a kick at goal
   if (c.kind === 'kick') {
-    const posts = { x: c.attackHome ? 100 : 0, y: 35 + (c.kickGood ? 0 : (c.finish.y < 35 ? -1 : 1) * 5.2) }
+    const posts = { x: U(100), y: 35 + (c.kickGood ? 0 : (c.finish.y < 35 ? -1 : 1) * 5.2) }
     const flight = Math.max(1.5, Math.hypot(posts.x - c.finish.x, posts.y - c.finish.y) / 24)
     land = 0.9 + flight; banner = land - 0.1; end = land + 1.7
     kicks.push(0.9)
@@ -457,7 +460,7 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
         else { const p = { x: fieldX(c.finish.x - d * (8 + (i % 5) * 2.5)), y: fieldY(10 + i * 3.6) }; att[i].steer(p.x, p.y, V_PLAYER, A_PLAYER) }
         // a drop goal: they come up hard until it is struck, then turn to watch
         const q = c.drop ? dropAt(i, t < 0.9 ? -2 : 0)
-          : { x: fieldX((c.attackHome ? 100 : 0) + d * 3), y: fieldY(22 + (i % 8) * 3.6) }
+          : { x: fieldX(U(100) + d * 3), y: fieldY(22 + (i % 8) * 3.6) }
         def[i].steer(q.x, q.y, c.drop ? (t < 0.9 ? 7 : 2) : V_PLAYER, A_PLAYER)
       }
     })

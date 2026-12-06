@@ -15,7 +15,7 @@
 import { newGame } from '../src/game/newgame'
 import { beginMatch, playHalf } from '../src/game/matchEngine'
 import { mulberry32 } from '../src/game/rng'
-import { buildClip, momentAt, lateAndClose, frameAt, clipLength, clipTimeline, refereeColour, type ClipSpec, type ClipKind, type ClipStyle } from '../src/ui/HighlightClip'
+import { attacksRight, buildClip, momentAt, lateAndClose, frameAt, clipLength, clipTimeline, refereeColour, type ClipSpec, type ClipKind, type ClipStyle } from '../src/ui/HighlightClip'
 import type { MatchEvent } from '../src/game/model'
 import { MOVES } from '../src/game/moves'
 import { ok, done } from './lib/probe'
@@ -166,11 +166,23 @@ ok(worst.player <= PLAYER_MAX, `fastest player ${worst.player.toFixed(1)} m/s (l
 ok(worst.ball <= BALL_MAX, `fastest ball ${worst.ball.toFixed(1)} m/s (limit ${BALL_MAX}) ${worstAt.ball}`)
 
 console.log('\n--- tries shown properly\n')
-const over = (s: ClipSpec) => { const b = frameAt(s, clipLength(s)).ball; return s.attackHome ? b.x >= 100 : b.x <= 0 }
+const over = (s: ClipSpec) => { const b = frameAt(s, clipLength(s)).ball; return attacksRight(s) ? b.x >= 100 : b.x <= 0 }
 const tries = specs.filter(s => s.kind === 'try' || s.kind === 'notry')
 const notOver = tries.filter(s => !over(s.spec))
 ok(notOver.length === 0, `every try ends with the ball grounded over the line (${tries.length - notOver.length}/${tries.length})${notOver.length ? ' not: ' + [...new Set(notOver.map(s => s.spec.style))].join(', ') : ''}`)
 ok(tries.every(s => s.spec.beats.length >= 2), 'every try has a build-up of at least two phases')
+// THE ENDS CHANGE AT HALF TIME (owner, 6 Dec 2026): a side's tries go down at
+// one end before the break and at the other after it, and its kicks at goal
+// go over the posts it is attacking in that half
+{
+  const endOf = (s: ClipSpec) => frameAt(s, clipLength(s)).ball.x > 50 ? 'high' : 'low'
+  const want = (s: ClipSpec) => (s.attackHome !== !!s.secondHalf) ? 'high' : 'low'
+  const firstH = tries.filter(s => s.spec.attackHome && !s.spec.secondHalf), secondH = tries.filter(s => s.spec.attackHome && s.spec.secondHalf)
+  const wrongEnd = [...tries, ...specs.filter(s => s.kind === 'kick')].filter(s => endOf(s.spec) !== want(s.spec))
+  ok(firstH.length > 0 && secondH.length > 0 && firstH.every(s => endOf(s.spec) === 'high') && secondH.every(s => endOf(s.spec) === 'low'),
+    `the home side scores at the high end before the break and the low end after it (${firstH.length} and ${secondH.length} tries)`)
+  ok(wrongEnd.length === 0, `every try and kick at goal finishes at the end its side attacks in that half${wrongEnd.length ? ': ' + wrongEnd.length + ' do not' : ''}`)
+}
 const lens = tries.map(s => clipLength(s.spec))
 // a TMO review holds 1.5 s longer for the verdict (3.6 s after the ball goes
 // down against 2.1), so a reviewed try has that much more room (1.8.16, when
@@ -182,7 +194,7 @@ const tooLong = tries.filter(s => clipLength(s.spec) > (s.spec.reviewLine != nul
 ok(lens.every(l => l >= 4) && tooLong.length === 0, `a try clip runs between 4 and 16.1 seconds, 17.5 with a review (${Math.min(...lens).toFixed(1)} to ${Math.max(...lens).toFixed(1)})`)
 const fwd = tries.every(({ spec }) => {
   const xs = [...spec.beats.map(b => b.x), spec.finish.x]
-  return xs.every((x, i) => i === 0 || (spec.attackHome ? x >= xs[i - 1] : x <= xs[i - 1]))
+  return xs.every((x, i) => i === 0 || (attacksRight(spec) ? x >= xs[i - 1] : x <= xs[i - 1]))
 })
 ok(fwd, 'the build-up only ever goes forward')
 const reviewed = tries.filter(s => s.spec.reviewLine != null)
@@ -203,7 +215,7 @@ const styles = new Set(tries.map(s => s.spec.style))
 const want: ClipStyle[] = ['phases', 'overlap', 'maul', 'intercept', 'chip', 'grubber', 'crossfield', 'charge']
 ok(want.every(w => styles.has(w)), `every kind of try is played: ${want.map(w => `${w} ${tries.filter(s => s.spec.style === w).length}`).join(', ')}`)
 // an intercept is a long run from their half; a maul goes over at a walk
-const runFrom = (s: ClipSpec) => { const tl = clipTimeline(s); const f = frameAt(s, tl.run ? tl.run[0] : 0).ball; return s.attackHome ? 100 - f.x : f.x }
+const runFrom = (s: ClipSpec) => { const tl = clipTimeline(s); const f = frameAt(s, tl.run ? tl.run[0] : 0).ball; return attacksRight(s) ? 100 - f.x : f.x }
 ok(tries.filter(s => s.spec.style === 'intercept').every(s => runFrom(s.spec) >= 40), 'an intercept is run in from 40 m or more')
 const maulPace = tries.filter(s => s.spec.style === 'maul').map(s => { const tl = clipTimeline(s.spec); const a = frameAt(s.spec, tl.land - 2).ball, b = frameAt(s.spec, tl.land - 1).ball; return Math.abs(a.x - b.x) })
 ok(maulPace.every(v => v > 0.4 && v < 2), `a maul drives over at a walk (${maulPace.length ? Math.max(...maulPace).toFixed(2) : '-'} m/s at most)`)
@@ -222,7 +234,7 @@ const charges = tries.filter(s => s.spec.style === 'charge').map(s => s.spec)
 const chargeOk = charges.every(s => {
   const tl = clipTimeline(s)
   const kickerHas = [0.9, 1.3].some(t => frameAt(s, t).carrying[15 + 9] > 0.5)
-  const own = (x: number) => s.attackHome ? x : 100 - x
+  const own = (x: number) => attacksRight(s) ? x : 100 - x
   // the moment it is blocked the ball is moving back towards their line
   const a = frameAt(s, 1.55).ball, b = frameAt(s, 1.95).ball
   const back = own(b.x) > own(a.x)
@@ -266,7 +278,7 @@ ok(farRef.length === 0, `the referee is on the pitch and near the ball${farRef.l
 
 console.log('\n--- kicks and attacks\n')
 const kicks = specs.filter(s => s.kind === 'kick').map(s => s.spec)
-const atPosts = (s: ClipSpec) => { const b = frameAt(s, clipLength(s)).ball; return Math.abs(b.x - (s.attackHome ? 100 : 0)) < 0.5 }
+const atPosts = (s: ClipSpec) => { const b = frameAt(s, clipLength(s)).ball; return Math.abs(b.x - (attacksRight(s) ? 100 : 0)) < 0.5 }
 ok(kicks.every(atPosts), 'every kick ends at the posts')
 ok(kicks.every(s => { const b = frameAt(s, clipLength(s)).ball; return (Math.abs(b.y - 35) < 3) === !!s.kickGood }), 'a good kick goes between the posts and a wide one does not')
 ok(kicks.every(s => { const m = frameAt(s, 1.65); return m.lift > 5 }), 'the ball is in the air mid-kick')
@@ -307,7 +319,7 @@ ok(inField, 'all thirty and the referee are inside the touchlines and dead-ball 
 let behind = '', deepest = 0
 for (const { spec, kind } of specs) {
   if (kind === 'kick' || spec.style === 'intercept' || spec.style === 'charge') continue
-  const own = (x: number) => spec.attackHome ? x : 100 - x
+  const own = (x: number) => attacksRight(spec) ? x : 100 - x
   for (let t = 0; t < clipLength(spec); t += 0.1) {
     const f = frameAt(spec, t)
     f.def.forEach((p, i) => {
@@ -348,7 +360,7 @@ console.log('\n--- the chase after a break (1.8.2)\n')
     const tl = clipTimeline(spec)
     if (!tl.run) continue
     runs++
-    const d = spec.attackHome ? 1 : -1
+    const d = attacksRight(spec) ? 1 : -1
     const t0 = tl.run[0], t1 = tl.run[1]
     const changed: number[] = Array(15).fill(t0)
     const wasAhead: boolean[] = []
@@ -419,7 +431,7 @@ console.log('\n--- set pieces, backlines and moves (1.8.2)\n')
   const flag = (k: string, s: ClipSpec, why: string) => { if (process.env.HLDIAG) console.log('DIAG', k, s.move, s.launch, why); bad[k] ??= `${s.move}/${s.launch} line ${s.endLine}: ${why}` }
   let scrums = 0, lineouts = 0, bites = 0, paced = 0, pacedOk = 0
   for (const s of moves) {
-    const tl = clipTimeline(s), d = s.attackHome ? 1 : -1, mark = s.beats[0]
+    const tl = clipTimeline(s), d = attacksRight(s) ? 1 : -1, mark = s.beats[0]
     const set = tl.set!
     // held still: the ball does not move for the first half second
     const b0 = frameAt(s, 0).ball, b5 = frameAt(s, 0.5).ball
@@ -503,7 +515,7 @@ console.log('\n--- set pieces, backlines and moves (1.8.2)\n')
   const one = moves.find(s => s.launch === 'scrum')!
   const upBy = (st: 'blitz' | 'drift') => {
     const s = { ...one, defStyle: st }
-    const tl = clipTimeline(s), d = s.attackHome ? 1 : -1
+    const tl = clipTimeline(s), d = attacksRight(s) ? 1 : -1
     const a = frameAt(s, tl.set!.out), b = frameAt(s, tl.set!.out + 1.2)
     return [9, 11, 12].reduce((m, i) => m + (a.def[i].x - b.def[i].x) * d, 0) / 3
   }
@@ -541,7 +553,9 @@ ok(conLines.length >= 5 && conLines.every(d => d < 0.01), `every conversion is k
   ok(spec.style === 'maul' && spec.attackHome && spec.label === 'HELD UP', 'played as the home maul, captioned HELD UP')
   const tl = clipTimeline(spec)
   const endFrame = frameAt(spec, clipLength(spec) - 0.05), endBall = endFrame.ball
-  ok(tl.land > 0 && endBall.x > 100 && endBall.x < 102.5, `the drive gets over the line and stops there (ball at ${endBall.x.toFixed(1)})`)
+  // (72': the second half, so the home maul drives at the low end, types.ts attacksRight)
+  const past = attacksRight(spec) ? endBall.x - 100 : -endBall.x
+  ok(tl.land > 0 && past > 0 && past < 2.5, `the drive gets over the line and stops there (ball ${past.toFixed(1)} m past it)`)
   ok(endFrame.lift > 0, 'and the ball never touches the grass')
 }
 

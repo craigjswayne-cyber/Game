@@ -10,8 +10,12 @@ export type ClipStyle = 'phases' | 'overlap' | 'maul' | 'intercept' | 'chip' | '
 export interface ClipSpec {
   kind: ClipKind
   style: ClipStyle
-  /** the attacking side runs towards x = 100 (home) or x = 0 (away) */
+  /** the attacking side is the home side (its colours, its numbers) */
   attackHome: boolean
+  /** THE ENDS CHANGE AT HALF TIME (owner, 6 Dec 2026): a moment from the
+   *  second half is played at the other end. Read the way through
+   *  attacksRight, never off attackHome. Absent is the first half. */
+  secondHalf?: boolean
   /** ball positions of the build-up, in field metres (x 0..100 home line to away line, y 0..70) */
   beats: { x: number; y: number; line: number; carrier: number }[]
   /** where the moment ends: the grounding, or the kick spot */
@@ -53,6 +57,27 @@ export interface ClipSpec {
   /** the pod shape of a pod game ('1331', '242', 'nine'), off the tactic */
   podShape?: string
 }
+
+/**
+ * THE ENDS (owner, 6 Dec 2026: "the two sides should change ends at half
+ * time"). The home side attacks towards x = 100 in the first half and towards
+ * x = 0 in the second; the away side the other way. The one place the way a
+ * clip runs is decided: the bake, the build and the 3D page all ask here.
+ *
+ * Only x is mirrored. A side's left and right go with the way it runs (its 14
+ * on the right wing, a blindside wrap's short side on its right), because
+ * every such choice is made from this direction, not from a fixed y.
+ */
+export const attacksRight = (c: Pick<ClipSpec, 'attackHome' | 'secondHalf'>): boolean => c.attackHome !== !!c.secondHalf
+
+/**
+ * Is a line from the second half? The engine's own split (match/sky.ts: ticks
+ * 0-9 the first half, 10-19 the second, the wind and the low sun turning with
+ * it). A tick is four minutes and stamps its lines tick * 4 + 1..4, and
+ * live.ts clockTo holds every first-half line (a late conversion, a penalty
+ * kept waiting by a held whistle) at 40, so 41 on is the second half exactly.
+ */
+export const secondHalfAt = (min: number): boolean => min > 40
 
 export interface ClipLabels {
   try: string; review: string; notry: string; good: string; wide: string

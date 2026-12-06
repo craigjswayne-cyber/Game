@@ -5,7 +5,7 @@ import { MOVE_BY_ID, moveOfKey } from '../../game/moves'
 import { atkStyleOf, defStyleOf, tracksFor, type StyleDials } from '../clipPlays'
 import { trackFrame } from './plays'
 import { conversionBack, penaltyBack } from './goalkick'
-import type { ClipKind, ClipLabels, ClipSpec, ClipStyle } from './types'
+import { attacksRight, secondHalfAt, type ClipKind, type ClipLabels, type ClipSpec, type ClipStyle } from './types'
 
 // ---------------------------------------------------------------- building
 
@@ -152,8 +152,12 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
   // the number on each back: a replacement keeps the one he walked out in
   // (owner, 1.8.16: "if they are number 23 on the bench they should be 23")
   const nums = (home: boolean) => numOf ? Array.from({ length: 15 }, (_, i) => numOf(home, i + 1) ?? i + 1) : undefined
-  const up = (f: number) => attackHome ? f : 100 - f       // metres towards their line
-  const toX = (u: number) => attackHome ? u : 100 - u
+  // THE ENDS (owner, 6 Dec 2026): a second-half moment is drawn at the other
+  // end, so it reads the way the engine's wind and low sun already turn
+  const secondHalf = secondHalfAt(e.min)
+  const right = attacksRight({ attackHome, secondHalf })
+  const up = (f: number) => attackHome ? f : 100 - f       // metres towards their line (the engine's field is the home side's)
+  const toX = (u: number) => right ? u : 100 - u           // and where that is on the picture
   const att = attackHome ? colours.home : colours.away
   const def = attackHome ? colours.away : colours.home
 
@@ -188,7 +192,7 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
       : drop ? Math.max(58, Math.min(80, up(e.fld ?? 72)))
       : 100 - penaltyBack(100 - up(e.fld ?? 72))
     return {
-      kind, style: 'phases', attackHome, beats: [], finish: { x: toX(u), y, carrier: shirtOf(e.playerId) ?? 10 }, endLine: m, attNum: nums(attackHome), defNum: nums(!attackHome), ...styles,
+      kind, style: 'phases', attackHome, secondHalf, beats: [], finish: { x: toX(u), y, carrier: shirtOf(e.playerId) ?? 10 }, endLine: m, attNum: nums(attackHome), defNum: nums(!attackHome), ...styles,
       kickGood: good, drop, label: good ? labels.good : labels.wide, att, def, misses: 0,
       sub: nameOf(e.playerId),
     }
@@ -226,20 +230,20 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
     // lineout on the touchline; a scrum on the fifteen-metre line with the
     // width on its open side; the wrap's scrum with the short side on the
     // right, where its wing (the 14) is; a tap in front of the posts
-    const y0 = lo ? (top ? 5 : 65) : tap ? (top ? 32 : 38) : blind ? (attackHome ? 52 : 18) : (top ? 15 : 55)
+    const y0 = lo ? (top ? 5 : 65) : tap ? (top ? 32 : 38) : blind ? (right ? 52 : 18) : (top ? 15 : 55)
     const side = blind ? (y0 < 35 ? -1 : 1) : (y0 < 35 ? 1 : -1)
     const tr = tracksFor(mvId)?.[0]
     const tf = tr ? trackFrame(tr, lo ? 'lineout' : tap ? 'tap' : 'scrum', { x: 0, y: y0 }, side) : null
     const fy = tr && tf ? Math.max(4, Math.min(66, tf.base.y + side * tr.finish * tf.scP))
       : blind ? (y0 < 35 ? 6 : 64) : Math.max(6, Math.min(64, y0 + side * (18 + 8 * hash(m * 11))))
     const steps = Math.max(2, from.length)
-    const roleShirt = (r: string) => r === 'W' ? (side * (attackHome ? 1 : -1) > 0 ? 14 : 11)
-      : r === 'FW' ? (side * (attackHome ? 1 : -1) > 0 ? 11 : 14) : Number(r)
+    const roleShirt = (r: string) => r === 'W' ? (side * (right ? 1 : -1) > 0 ? 14 : 11)
+      : r === 'FW' ? (side * (right ? 1 : -1) > 0 ? 11 : 14) : Number(r)
     const beats: ClipSpec['beats'] = Array.from({ length: steps }, (_, i) => ({
       x: toX(u0 + i * 0.5), y: y0, line: from[i] ?? -1, carrier: lo ? 2 : tap ? 9 : 8,
     }))
     return {
-      kind, style: 'move', move: mvId, launch, attackHome, beats,
+      kind, style: 'move', move: mvId, launch, attackHome, secondHalf, beats,
       // (nobody named: the move's own strike runner, or the man chasing its kick)
       finish: { x: toX(103), y: fy, carrier: shirtOf(e.playerId) ?? (tr ? roleShirt(tr.chase ?? tr.strike) : 13) },
       endLine: m,
@@ -306,7 +310,7 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
     ending = lost ? 'turnover' : 'saved'
   }
   return {
-    kind, style, attackHome, beats,
+    kind, style, attackHome, secondHalf, beats,
     finish: { x: toX(endU), y: fy, carrier: kind === 'attack' ? 12 : scorer },
     endLine: m,
     reviewLine: review >= 0 ? review : undefined,

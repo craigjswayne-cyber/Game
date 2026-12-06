@@ -60,6 +60,7 @@
 // the bake that plays it out, the canvas drawing and the component. This file
 // keeps every name it has always exported.
 export type { ClipKind, ClipStyle, ClipSpec, ClipLabels } from './highlight/types'
+export { attacksRight, secondHalfAt } from './highlight/types'
 export { type HighlightLevel, lateAndClose, momentAt, nextMoment, buildClip } from './highlight/build'
 export { type Timeline, clipTimeline, clipLength, frameAt } from './highlight/bake'
 export { CLIP_MOVES } from './highlight/plays'

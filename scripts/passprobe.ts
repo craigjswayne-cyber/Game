@@ -42,7 +42,7 @@ import { planFor } from '../src/ui/MovePreview'
 import {
   ExitDiagram, KickStyleDiagram, LineoutDiagram, MOVE_DIAGRAMS, MoveDiagram, PenaltyDiagram, STYLE_DIAGRAMS, ScrumDiagram, StyleDiagram,
 } from '../src/ui/tacticsArt'
-import { CLIP_MOVES, buildClip, clipLength, clipTimeline, frameAt, type ClipSpec } from '../src/ui/HighlightClip'
+import { CLIP_MOVES, attacksRight, buildClip, clipLength, clipTimeline, frameAt, type ClipSpec } from '../src/ui/HighlightClip'
 import { newGame } from '../src/game/newgame'
 import { beginMatch, lineupFor, playHalf } from '../src/game/matchEngine'
 import { mulberry32 } from '../src/game/rng'
@@ -162,7 +162,7 @@ interface Flight { from: number; to: number; t0: number; t1: number; fwd: number
  *  after a spell out of his hands), read off the frames */
 function flights(s: ClipSpec): Flight[] {
   const tl = clipTimeline(s)
-  const d = s.attackHome ? 1 : -1
+  const d = attacksRight(s) ? 1 : -1
   const out: Flight[] = []
   let last = -1, lastBall = { x: 0, y: 0 }, lastT = 0, gap = false
   const L = clipLength(s)
