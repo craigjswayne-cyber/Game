@@ -24,9 +24,11 @@ export function bestInShirt(game: GameState, p: Player): Player | null {
     .sort((a, b) => b.ca - a.ca)[0] ?? null
 }
 
-export default function AttrGrid({ game, p, rival }: { game: GameState; p: Player; rival?: Player | null }) {
+/** `bars` (2.0 Player page) draws each figure's share of 100 as a bar under
+ *  the row, with a dashed stretch where the file is still a range. */
+export default function AttrGrid({ game, p, rival, bars }: { game: GameState; p: Player; rival?: Player | null; bars?: boolean }) {
   return (
-    <div className="fm-attrs">
+    <div className={`fm-attrs${bars ? ' fm-bars' : ''}`}>
       {ATTR_GROUPS.map(([title, keys]) => (
         <div className="fm-col" key={title}>
           <div className="fm-col-head">{t(title)}</div>
@@ -53,6 +55,12 @@ export default function AttrGrid({ game, p, rival }: { game: GameState; p: Playe
                 <b className={`fm-chip ${exact ? (v >= 80 ? 'hi' : v >= 55 ? 'mid' : 'lo') : 'rng'}`}>
                   {exact ? v : `${fineAttr(p.id, idx, lo)}-${fineAttr(p.id, idx, hi)}`}
                 </b>
+                {bars && (
+                  <span className="fm-bar" aria-hidden>
+                    <i className={exact ? (v >= 80 ? 'hi' : v >= 55 ? 'mid' : 'lo') : 'rng'} style={{ width: `${exact ? v : lo}%` }} />
+                    {!exact && <i className="rng-x" style={{ left: `${lo}%`, width: `${hi - lo}%` }} />}
+                  </span>
+                )}
               </div>
             )
           })}

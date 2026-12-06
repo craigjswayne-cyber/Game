@@ -1,22 +1,187 @@
-/* 2.0 stage 9: the player's card (PlayerScreen.tsx), to the Player mockup.
-   His disc in his club's kit, his name in the display face, and his ability
-   as the one big figure. */
-.p9-hero { padding: 13px 14px 12px; }
-.p9-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+/* 2.0 stage 9: the player's page (PlayerScreen.tsx), second pass.
+   A header of big figures with small labels, the tabs, then ONE glass sheet
+   for whatever the open tab holds. Inside the sheet nothing is a card: the
+   sections are parted by space and a hairline, and any .card a shared
+   component brings with it is laid flat. Figures in the condensed face,
+   labels small and in capitals (CSS only, the words stay sentence case). */
+
+/* ---- the header ---- */
+.p9-hero { padding: 14px 14px 12px; }
+.p9-top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; }
+.p9-crest { display: flex; padding: 0; background: none; border: 0; min-width: 44px; min-height: 44px; align-items: center; justify-content: center; }
 .p9-who { min-width: 0; }
-.p9-name.p9-name {
-  font-family: var(--cond); font-weight: 700; font-size: 1.625rem; line-height: 1.05;
-  margin: 0 0 3px; overflow-wrap: anywhere;
+.p9-hero .p9-club {
+  display: block; padding: 0; margin: 0 0 1px; background: none; border: 0; text-align: left;
+  font-family: var(--cond); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.8px; text-transform: uppercase;
+  color: var(--text-secondary); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
+.p9-name.p9-name {
+  font-family: var(--cond); font-weight: 700; font-size: 1.75rem; line-height: 1.02;
+  margin: 0 0 4px; overflow-wrap: anywhere;
+}
+.p9-line { margin-top: 2px; font-size: 0.8125rem; color: var(--text-secondary); }
 .p9-inj {
-  display: flex; align-items: center; margin: 2px 0 4px -6px;
+  display: flex; align-items: center; gap: 6px; margin: 10px 0 0;
   color: var(--text-negative); font-weight: 700; font-size: 0.8125rem;
 }
-.p9-line { margin-top: 2px; font-size: 0.8125rem; }
-.p9-hero .p9-club { color: var(--info); font-weight: 500; margin-top: 3px; padding: 0; background: none; border: 0; text-align: left; }
-.p9-ab { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-.p9-abn { font-size: 2.75rem; line-height: .95; color: var(--text-primary); }
-.p9-q { font-size: 1rem; color: var(--text-secondary); margin-left: 1px; }
-.p9-abl { font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; color: var(--text-secondary); }
-.p9-form { margin-top: 3px; }
-.p9-story { margin-top: 9px; padding-top: 7px; border-top: 1px solid var(--glass-line); }
+
+/* the figures: big numbers, small labels, parted by hairlines */
+.p9-figs {
+  display: flex; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--glass-line);
+}
+.p9-fig { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.p9-figs .p9-fig + .p9-fig { padding-left: 12px; margin-left: 12px; border-left: 1px solid var(--glass-line); }
+.p9-fig > b {
+  font-size: 1.625rem; line-height: 1; color: var(--text-primary); white-space: nowrap;
+  display: flex; align-items: baseline; gap: 2px;
+}
+.p9-fig.big { flex: 0 0 auto; }
+.p9-fig.big > b { font-size: 3rem; line-height: 0.85; }
+.p9-fig > b small { font-size: 0.75rem; color: var(--text-secondary); font-family: var(--sans); font-weight: 500; }
+.p9-fig > span, .p9-stat > span, .p9-gl {
+  font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: 0.8px;
+  text-transform: uppercase; color: var(--text-secondary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.p9-figs .p9-fig { justify-content: flex-end; }
+.p9-fig > b.gold { color: var(--gold); }
+.p9-fig > b.neg, .p9-sheet .neg { color: var(--text-negative); }
+.p9-sheet .pos { color: var(--text-positive); }
+.p9-q { font-size: 0.875rem; color: var(--text-secondary); margin-left: 1px; }
+.p9-arrow { font-style: normal; font-size: 0.75rem; margin-left: 3px; }
+.p9-arrow.up { color: var(--text-positive); }
+.p9-arrow.down { color: var(--text-negative); }
+
+/* ---- the sheet ---- */
+.p9-sheet { padding: 2px 14px 12px; }
+.p9-sec { padding: 14px 0; border-top: 1px solid var(--glass-line); }
+.p9-sheet > .p9-sec:first-child { border-top: 0; }
+.p9-h {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px;
+  font-family: var(--cond); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.9px;
+  text-transform: uppercase; color: var(--text-secondary);
+}
+.p9-hx {
+  font-family: var(--sans); font-weight: 500; font-size: 0.75rem; letter-spacing: 0;
+  text-transform: none; color: var(--text-secondary); text-align: right; min-width: 0;
+}
+.p9-hx b { color: var(--text-primary); font-size: 0.9375rem; }
+.p9-link { background: none; border: 0; padding: 0 0 0 16px; min-height: 44px; margin: -14px 0; color: var(--primary); font-weight: 700; }
+.p9-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.p9-row > .btn { min-height: 44px; flex: none; }
+.p9-say { font-size: 0.9375rem; line-height: 1.45; color: var(--text-primary); }
+.p9-said { font-style: italic; margin-top: 6px; }
+.p9-sheet .meta { font-size: 0.8125rem; line-height: 1.45; color: var(--text-secondary); }
+.p9-sheet .meta + .meta { margin-top: 3px; }
+.p9-note { font-size: 0.875rem; line-height: 1.45; color: var(--text-primary); }
+.p9-note.gold { color: var(--gold); }
+
+/* gauges: three rings abreast */
+.p9-gauges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 16px; }
+.p9-gauge { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.p9-ring { position: relative; width: 72px; height: 72px; display: block; }
+.p9-ring svg { width: 100%; height: 100%; display: block; }
+.p9-ring-t { fill: none; stroke: var(--glass-line); stroke-width: 4; }
+.p9-ring-f { fill: none; stroke-width: 4; stroke-linecap: round; stroke: var(--text-secondary); }
+.p9-ring-f.pos { stroke: var(--primary); }
+.p9-ring-f.gold { stroke: var(--gold); }
+.p9-ring-f.neg { stroke: var(--danger); }
+.p9-ring > b {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 1.125rem; color: var(--text-primary); text-align: center; line-height: 1;
+}
+.p9-ring > b.w { font-size: 0.8125rem; padding: 0 9px; line-height: 1.05; }
+
+/* the form strip: ten bars, the rating under each */
+.p9-strip { display: flex; gap: 5px; align-items: stretch; height: 74px; }
+.p9-bar { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; }
+.p9-bar i { display: block; border-radius: 2px 2px 0 0; background: var(--text-secondary); min-height: 3px; }
+.p9-bar.hi i { background: var(--primary); }
+.p9-bar.lo i { background: var(--danger); }
+.p9-bar small { font-size: 0.6875rem; color: var(--text-secondary); text-align: center; line-height: 1; }
+
+/* the four groups as bars */
+.p9-grp { display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) 3.2em; gap: 10px; align-items: center; padding: 5px 0; }
+.p9-grp-l { font-size: 0.8125rem; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.p9-grp-n { text-align: right; font-size: 1.0625rem; color: var(--text-primary); }
+.p9-track, .fm-bar { position: relative; display: block; height: 6px; border-radius: 3px; background: var(--glass-line); overflow: hidden; }
+.p9-track i, .fm-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--border-strong); }
+.p9-track i.hi, .fm-bar i.hi { background: var(--primary); }
+.p9-track i.mid, .fm-bar i.mid { background: var(--info); }
+.p9-track i.rng, .fm-bar i.rng { background: var(--text-muted); }
+.p9-track i.rng-x, .fm-bar i.rng-x { background: transparent; border: 1px dashed var(--text-muted); border-radius: 3px; }
+
+/* wage and contract, abreast */
+.p9-money { display: flex; }
+.p9-money .p9-fig + .p9-fig { padding-left: 14px; margin-left: 14px; border-left: 1px solid var(--glass-line); }
+
+/* tags: small words in their colour, a hairline round them */
+.p9-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.p9-tag {
+  font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; padding: 4px 9px;
+  border: 1px solid var(--glass-line); border-radius: var(--radius-sm); color: var(--text-primary);
+}
+.p9-tag.gold { color: var(--gold); border-color: var(--gold); }
+.p9-tag.neg { color: var(--text-negative); border-color: var(--danger); }
+.p9-tag.info { color: var(--info); border-color: var(--info); }
+
+/* the office: three buttons abreast */
+.p9-office { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.p9-office .btn { min-height: 48px; padding: 6px 6px; font-size: 0.8125rem; line-height: 1.15; }
+
+/* season figures: a grid of big numbers */
+.p9-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 10px; }
+.p9-stat { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.p9-stat > b { font-size: 1.375rem; line-height: 1; color: var(--text-primary); white-space: nowrap; }
+
+/* the attribute grid with its bars, inside the sheet */
+.p9-sheet .fm-attrs { padding: 0; gap: 0 18px; }
+.fm-bars .fm-attr { flex-wrap: wrap; row-gap: 4px; border-bottom: 0; padding: 4px 0 5px; }
+.fm-bars .fm-bar { flex: 1 0 100%; height: 3px; }
+.fm-bars .fm-attr .fm-chip.hi, .fm-bars .fm-attr .fm-chip.mid, .fm-bars .fm-attr .fm-chip.lo { background: none; color: var(--text-primary); padding: 0; min-width: 26px; text-align: right; font-size: 0.9375rem; }
+
+/* ---- anything a shared part brings in is laid flat on the sheet ---- */
+.p9-sheet .card {
+  background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  border: 0; border-top: 1px solid var(--glass-line); border-radius: 0;
+  margin: 0; padding: 14px 0; overflow: visible;
+}
+.p9-sheet .p9-sec > .card:first-child, .p9-sheet .p9-sec .scout-report { border-top: 0; padding-bottom: 0; }
+.p9-sheet [style*="--band"] > :is(h3, .fact-label):first-child {
+  margin: 0 0 8px; padding: 0; background: none; border: 0; color: var(--band);
+}
+.p9-sheet .chips { padding: 0; }
+.p9-sheet .btn.block { width: 100%; margin: 8px 0 0; }
+.p9-sheet .btn-row { margin: 10px 0 0; }
+.p9-acts { padding: 12px 0 0; border-top: 1px solid var(--glass-line); }
+.p9-sheet > .p9-acts:first-child { border-top: 0; }
+.p9-acts > .btn.block:first-child, .p9-acts > .btn-row:first-child { margin-top: 0; }
+.p9-sheet .tblwrap { margin: 0; }
+.p9-sheet .dev-timeline { padding: 0; }
+.p9-sheet .retrain-row, .p9-sheet .retrain-pick { display: grid; gap: 8px; }
+.p9-h > span:first-child { flex: none; }
+.p9-h > .p9-hx { flex: 0 1 auto; }
+.p9-sub { margin: -4px 0 10px; font-size: 0.75rem; color: var(--text-secondary); }
+.p9-sub::first-letter { text-transform: uppercase; }
+.p9-stat > span { white-space: normal; line-height: 1.15; }
+.p9-bar.empty i { height: 3px; background: var(--glass-line); }
+
+/* ---- a wide screen (a phone on its side, a tablet): the sheet's sections
+   pair up in two columns, and the actions and talks keep the full width ---- */
+@media (min-width: 640px) {
+  .p9-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; align-items: end; }
+  .p9-hero .p9-inj { grid-column: 1; }
+  .p9-hero .p9-figs { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding: 0 0 0 20px; border-top: 0; border-left: 1px solid var(--glass-line); align-self: stretch; }
+  .p9-hero .p9-fig { flex: none; }
+  .p9-sheet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; align-items: start; }
+  .p9-sheet > .p9-sec:nth-child(2) { border-top: 0; }
+  .p9-sheet > .p9-acts, .p9-sheet > [data-p9-msg], .p9-sheet > .p9-tags, .p9-sheet > .card { grid-column: 1 / -1; }
+  .p9-sheet .fm-attrs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .p9-sheet > section:has(> .fm-attrs), .p9-sheet > section:has(.tblwrap) { grid-column: 1 / -1; }
+}
+
+/* tap floors (tapsize): the club's name and the All link keep a 44px target
+   without growing the line they sit on */
+.p9-hero .p9-club { position: relative; z-index: 1; overflow: visible; }
+.p9-hero .p9-club::after { content: ''; position: absolute; left: -6px; right: -10px; top: -14px; bottom: -14px; }
+.p9-link { min-width: 44px; text-align: right; }

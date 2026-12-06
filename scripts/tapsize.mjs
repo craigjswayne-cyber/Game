@@ -228,6 +228,11 @@ try {
     if (!g.shortlist.includes(p.id)) g.shortlist.push(p.id)
     S.touch(); S.go('player', p.id)
   })
+  // the 2.0 Player page: his figures and the deal on the first tab, the
+  // scout report on the Notes tab
+  await page.waitForSelector('[data-p9-sheet]')
+  await check('Player at another club: profile and the deal')
+  await page.click('.tab-bar button:has-text("Notes")')
   await page.waitForSelector('.scout-report')
   await check('Player at another club: the scout report')
 } catch (e) {

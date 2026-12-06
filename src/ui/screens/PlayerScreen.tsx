@@ -2,13 +2,14 @@ import { feeSteps, stepFee, wageDown, wageStep } from '../../game/bidstep'
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../../store'
 import { scrollContentTo } from '../pageReset'
-import AttrGrid, { bestInShirt } from '../AttrGrid'
-import { POS_ORDER, SEASON_WEEKS, careerRows, kickRecord, fmtMoney, fmtWage, shownMoney, injuryDesc, type GameState, type Player, type Pos, type TrainingFocus, contractYear, seasonLabel } from '../../game/model'
+import AttrGrid, { ATTR_GROUPS, bestInShirt } from '../AttrGrid'
+import { Crest } from '../crest'
+import { ATTR_KEYS, POS_ORDER, SEASON_WEEKS, careerRows, kickRecord, fmtMoney, fmtWage, shownMoney, injuryDesc, type GameState, type Player, type Pos, type TrainingFocus, contractYear, seasonLabel } from '../../game/model'
 import { liveRivalBid } from '../../game/rivalbids'
 import { keepJoker, keepJokerTerms } from '../../game/joker'
 import { agreeFee, agreePreContract, askingPrice, buyTerm, buyTermsDemand, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, personalTermsDemand, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
 import { openDate } from '../../game/window'
-import { FormPill, InjuryMark, PosBadge, SectionTitle, Stars, TwoStep, RewardedButton, spotNote } from '../components'
+import { InjuryMark, PosBadge, Stars, TwoStep, RewardedButton, spotNote } from '../components'
 import { Disc } from '../Disc'
 import '../styles/s9-common.css'
 import '../styles/s9-player.css'
@@ -16,9 +17,9 @@ import { deskNat, natBarOf, natCallUp, natDrop, natWindow } from '../../game/cou
 import { natQualifies } from '../../game/nations'
 import { nationName } from '../../game/nations'
 import { Flag } from '../flags'
-import { effAt, firstProWage } from '../../game/attributes'
+import { effAt, fineAttr, firstProWage } from '../../game/attributes'
 import { oddsWord, retrainBlock, retrainOdds, retrainOf, retrainProgress, retrainTargets, retrainWeeks, startRetrain, stopRetrain } from '../../game/retrain'
-import { fuzzedCa, knowledge, shownCa, paRange, persKnown, reportStage, seenValue, wonderkidKnown } from '../../game/scout'
+import { attrRange, fuzzedCa, knowledge, shownCa, paRange, persKnown, reportStage, seenValue, wonderkidKnown } from '../../game/scout'
 import { benchNote, temperRead } from '../../game/temperament'
 import { formTrend, traitHints } from '../../game/formtraits'
 import { habitHint } from '../../game/habits'
@@ -119,10 +120,9 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
   /** the length on the table when renewing one of his own men (1.9.17) */
   const [rnYears, setRnYears] = useState(2)
   const [compare, setCompare] = useState(false)
-  // another club's man: his development card is folded (1.8.2 trim, see below)
-  const [devOpen, setDevOpen] = useState(false)
-  // three pages instead of one long scroll (user: fewer scrolls, more pages)
-  const [ptab, setPtab] = useState<'profile' | 'attrs' | 'career'>(() => {
+  // four pages instead of one long scroll (user: fewer scrolls, more pages);
+  // the fourth holds the words (2.0 Player page, second pass)
+  const [ptab, setPtab] = useState<'profile' | 'attrs' | 'career' | 'notes'>(() => {
     if (tabFocus.id !== playerId) return 'profile'
     tabFocus.id = null
     return tabFocus.tab
@@ -153,391 +153,256 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
   // one-tap comparison: this man against your best in the same shirt
   const rival = !mine ? bestInShirt(game, p) : null
 
+  const ca = shownCa(game, p)
+  const caShown = ca == null ? '?' : Math.max(1, Math.min(99, Math.round(ca)))
+  // the ceiling as the staff or the scouts read it (1.8.2): a band that
+  // narrows as they watch him; for one of ours only while he is still growing
+  const ceilBand = p.age <= 23 ? paRange(game, p) : null
+  const showCeil = p.age <= 23 && (!mine || !!ceilBand)
+  const trend = formTrend(p)
+  const expiring = p.contractEnds <= game.season
+  const kr = kickRecord(p.stats)
+
+  /* THE TAGS (2.0 Player page): the states that are true of him right now,
+     each a short coloured word. They were chips in a long row, mixed in with
+     figures; the figures have moved to the gauges and the figure rows, so a
+     tag now only appears when it says something. */
+  const tags: { k: string; text: string; tone?: 'gold' | 'neg' | 'info'; title?: string }[] = []
+  if ((p.wantsDeal ?? 0) > 0) tags.push({ k: 'deal', text: t('player.agentWantsTerms'), tone: 'gold' })
+  if ((p.wantsOut ?? 0) > 0) tags.push({ k: 'out', tone: 'neg', text: t(requestLocked(p) ? 'player.transferRequestLocked' : 'player.transferRequest'),
+    title: t(p.reqWhy === 'mood' ? 'player.transferRequestMoodTitle' : 'player.transferRequestTitle') })
+  if (p.bans > 0) tags.push({ k: 'ban', tone: 'neg', text: t(p.bans === 1 ? 'player.suspendedChipOne' : 'player.suspendedChip', { n: p.bans }) })
+  if (p.acad) tags.push({ k: 'acad', tone: 'info', text: t('player.academySquad') })
+  if (p.natSquad) tags.push({ k: 'nat', text: t('player.onIntlDuty') })
+  // where he is, not only that he is away (1.9.17, a player's report)
+  if (p.onLoan) tags.push({ k: 'loan', tone: 'gold', text: p.loanClub && game.clubs[p.loanClub] ? t('player.onLoanAt', { club: game.clubs[p.loanClub].short }) : t('player.awayOnLoan') })
+  if (p.transferListed) tags.push({ k: 'listed', tone: 'gold', text: t('player.transferListed') })
+  if (wonderkidKnown(game, p)) tags.push({ k: 'wk', tone: 'gold', text: t('player.wonderkid') })
+  if (p.retiring && !p.farewell) tags.push({ k: 'ret', tone: 'neg', text: t('player.retiringSummer'), title: t('player.retiringTitle') })
+  if ((game.pledges ?? []).some(pl => pl.playerId === p.id) && !(game.preContracts ?? []).some(x => x.playerId === p.id)) {
+    tags.push({ k: 'pledge', tone: 'gold', text: t(startPromise(game, p) ? 'player.promiseStart' : 'player.promiseMade'),
+      title: t(startPromise(game, p) ? 'player.promiseStartTitle' : 'player.promiseTitle') })
+  }
+  {
+    const pc = (game.preContracts ?? []).find(x => x.playerId === p.id)
+    if (pc) tags.push({ k: 'pre', tone: pc.toClubId === game.userClubId ? 'gold' : 'neg', text: t('player.preContract', { club: game.clubs[pc.toClubId]?.short ?? '?' }) })
+  }
+  if ((p.caps ?? 0) > 0) tags.push({ k: 'caps', text: `${p.caps} ${t('player.caps')}` })
+  if (!mine) tags.push({ k: 'scouted', tone: know < 55 ? 'gold' : undefined, text: `${t('player.scouted')} ${Math.round(know)}%` })
+
   return (
     <>
-      {/* HIS CARD, ABOVE THE TABS (2.0 stage 9, the Player mockup): his disc,
-          his name in the display face, who and what he is, and his ability as
-          the big figure, on whichever of the three pages is open. Everything
-          the profile's first card said is here, in the same order. */}
+      {/* HIS HEADER (2.0 Player page, second pass): the club's shield, his
+          name in the display face, what and who he is, and then the figures
+          that decide whether you pick him as big numbers with small labels.
+          Everything below the tabs sits on one glass sheet, sections parted by
+          hairlines, never a card inside a card. */}
       <div className="card p9-hero" data-p9-hero>
         <div className="p9-top">
-          <Disc colors={club?.colors} num={p.pos} size={56} label={posName(p.pos)} />
+          {club
+            ? <button className="p9-crest" onClick={() => go('club', club.id)} aria-label={club.name}><Crest club={club} size={46} mr={0} /></button>
+            : <span className="p9-crest"><Disc colors={undefined} num={p.pos} size={46} label={posName(p.pos)} /></span>}
           <div className="p9-who">
+            {club && <button className="p9-club" onClick={() => go('club', club.id)}>{club.name} ›</button>}
             <h3 className="p9-name">{p.name}</h3>
-            {/* HURT, SAID AT THE TOP (owner, 1.9.16: "it should show their
-                injury status in their profile") */}
-            {p.injury && (
-              <div data-injury-top className="p9-inj">
-                <InjuryMark p={p} week={game.week} weeks={false} />
-                <span style={{ marginLeft: 6 }}>{t('player.injuredChip', { desc: injuryDesc(p.injury), n: Math.max(0, p.injury.until - game.week) })}</span>
-              </div>
-            )}
-            <div className="meta p9-line">
+            <div className="p9-line">
               <PosBadge pos={p.pos} /> {posName(p.pos)}
               {p.alt.length > 0 && <span className="muted">{t('player.alsoPlays', { pos: p.alt.join(', ') })}</span>}
             </div>
-            <div className="meta p9-line">
+            <div className="p9-line">
               <Flag code={p.nat} /> {t('player.natLine', { country: nationName(p.nat), age: p.age })}
               {p.intl ? t('player.international') : ''}{p.youth ? t('player.academyGrad') : ''}
             </div>
-            {club && (
-              <button className="meta club-link p9-club" onClick={() => go('club', club.id)}>
-                {club.name} ›
-              </button>
-            )}
-          </div>
-          <div className="p9-ab">
-            {(() => {
-              const ca = shownCa(game, p)
-              return (
-                <span className="p9-abn n9">{ca == null ? '?' : Math.max(1, Math.min(99, Math.round(ca)))}
-                  {ca != null && know < 95 && <span className="p9-q" title={t('player.estimated')}>?</span>}</span>
-              )
-            })()}
-            <span className="p9-abl">{t('transfers.colAbility')}</span>
-            <span className="p9-form"><FormPill v={p.form} trend={formTrend(p)} /></span>
           </div>
         </div>
-        {/* HIS STORY WITH YOU (1.8.4, stories.ts): one to three lines for the
-            few men who have one, read from what the save already holds */}
-        {(() => {
-          const story = playerStory(game, p)
-          if (!story.length) return null
-          return (
-            <div className="player-story p9-story">
-              {story.map(l => <div key={l.why} className="meta" style={{ fontStyle: 'italic' }}>{t(l.k, l.v)}</div>)}
+        {/* HURT, SAID AT THE TOP (owner, 1.9.16: "it should show their
+            injury status in their profile") */}
+        {p.injury && (
+          <div data-injury-top className="p9-inj">
+            <InjuryMark p={p} week={game.week} weeks={false} />
+            <span>{t('player.injuredChip', { desc: injuryDesc(p.injury), n: Math.max(0, p.injury.until - game.week) })}</span>
+          </div>
+        )}
+        <div className="p9-figs">
+          <div className="p9-fig big" title={t('player.overallTitle')}>
+            <b className="n9">{caShown}{ca != null && know < 95 && <span className="p9-q" title={t('player.estimated')}>?</span>}</b>
+            <span>{t('transfers.colAbility')}</span>
+          </div>
+          <div className="p9-fig" title={trend ? t(trend === 'up' ? 'common.formRising' : trend === 'down' ? 'common.formFalling' : 'common.formSteady') : undefined}>
+            <b className="n9">{p.form.toFixed(1)}{trend && trend !== 'flat' && <i className={`p9-arrow ${trend}`} aria-hidden>{trend === 'up' ? '▲' : '▼'}</i>}</b>
+            <span>{t('player.form')}</span>
+          </div>
+          {/* a national coach with no club deals in caps, not fees (1.9.15) */}
+          {!natOnly && (
+            <div className="p9-fig" title={t('player.valueTitle')}>
+              <b className="n9 gold">{fmtMoney(seenValue(game, p))}{!mine && know < 95 && <span className="p9-q">?</span>}</b>
+              <span>{t('player.value')}</span>
             </div>
-          )
-        })()}
+          )}
+          {showCeil && (
+            <div className="p9-fig" title={t(mine ? 'dev.ceilingStaffTitle' : 'player.ceilingTitle')}>
+              <b className="n9">{ceilBand ? (ceilBand[0] === ceilBand[1] ? ceilBand[0] : `${ceilBand[0]}-${ceilBand[1]}`) : '?'}</b>
+              <span>{t('player.ceiling')}</span>
+            </div>
+          )}
+        </div>
       </div>
       <div className="tab-bar seg9">
         <button className={ptab === 'profile' ? 'active' : ''} onClick={() => setPtab('profile')}>{t('player.tabProfile')}</button>
         <button className={ptab === 'attrs' ? 'active' : ''} onClick={() => setPtab('attrs')}>{t('player.tabAttributes')}</button>
         <button className={ptab === 'career' ? 'active' : ''} onClick={() => setPtab('career')}>{t('player.tabCareer')}</button>
+        <button className={ptab === 'notes' ? 'active' : ''} onClick={() => setPtab('notes')}>{t('player.tabNotes')}</button>
       </div>
+      <div className="card p9-sheet" data-p9-sheet>
       {ptab === 'profile' && <>
-      {/* ---- what this man is, in one sentence, before any numbers ----
-          The profile opened with a wall of eighteen chips, all the same size and
-          weight, so the two facts that actually decide whether you pick him -
-          how good he is and whether he is fit - had no more prominence than his
-          sign-on perks (user: "player profiles need work. they should be
-          clearer"). The verdict line reads them out loud first, and every chip
-          below now carries a plain-language title so a long-press explains it. */}
-      <div className="card" style={{ ...acc(p.injury || p.bans > 0 ? 'var(--danger)' : p.form >= 7 ? 'var(--text-positive)' : 'var(--gold)') }}>
-        <div className="meta" style={{ fontSize: '0.8125rem', lineHeight: 1.5 }}>{verdictLine(game, p, mine)}</div>
-      </div>
+      {/* ---- CONDITION AND MORALE, AS GAUGES ---- */}
+      <section className="p9-sec p9-gauges">
+        <Gauge pct={p.cond / 100} centre={`${Math.round(p.cond)}%`} label={t('player.fitness')} title={t('player.fitnessTitle')}
+          tone={p.cond >= 90 ? 'pos' : p.cond >= 72 ? 'gold' : 'neg'} />
+        <Gauge pct={p.sharp / 100} centre={`${Math.round(p.sharp)}%`} label={t('player.sharpness')} title={t('player.sharpnessTitle')}
+          tone={p.sharp >= 80 ? 'pos' : p.sharp >= 55 ? 'gold' : 'neg'} />
+        <Gauge pct={p.morale / 10} centre={moraleWord(p.morale)} word label={t('player.morale')} title={t('player.moraleTitle')}
+          tone={p.morale >= 6 ? 'pos' : p.morale >= 5 ? 'gold' : 'neg'} />
+      </section>
 
-      {/* ---- THE CALL, FROM HIS OWN PAGE (owner, 1.9.16: "you should also be
-          able to call up from inside people's profiles") ----
-          A national coach reads a man's page to decide on him, then had to go
-          back to the desk and find him again in a list of two thousand. The
-          same two functions the desk calls, so every rule there holds here,
-          and a man who cannot be called says why. Only while a window is open
-          and only for a man who qualifies for the coach's side. */}
+      {/* ---- THE FORM STRIP (owner, v1.2.7: "is he declining or did he have a
+          bad week"): the last ten ratings, oldest first, as bars ---- */}
+      {(p.ratings?.length ?? 0) > 0 && (() => {
+        const rs = p.ratings!
+        const mean = rs.reduce((a, b) => a + b, 0) / rs.length
+        return (
+          <section className="p9-sec" data-form-strip>
+            <div className="p9-h"><span>{t('player.formHistory')}</span><span className="p9-hx">{t('player.avgShort')} <b className="n9">{mean.toFixed(1)}</b></span></div>
+            <div className="p9-strip" aria-label={t('player.formHistory')}>
+              {rs.map((r, i) => (
+                <span key={i} className={`p9-bar ${r >= 7.5 ? 'hi' : r < 6 ? 'lo' : ''}`} title={r.toFixed(1)}>
+                  <i style={{ height: `${Math.max(8, Math.min(100, (r - 3) / 7 * 100))}%` }} />
+                  <small className="n9">{r.toFixed(1)}</small>
+                </span>
+              ))}
+              {/* the strip always has ten places, so three ratings are not three wide bars */}
+              {Array.from({ length: Math.max(0, 10 - rs.length) }, (_, i) => <span key={`e${i}`} className="p9-bar empty" aria-hidden><i /><small>&nbsp;</small></span>)}
+            </div>
+          </section>
+        )
+      })()}
+
+      {/* ---- WHAT HE IS GOOD AT, AS FOUR BARS: the attribute groups' average
+          as the club reads them; a dashed stretch where the file is a range ---- */}
+      <section className="p9-sec">
+        <div className="p9-h"><span>{t('player.attributes')}</span>
+          <button className="p9-hx p9-link" onClick={() => setPtab('attrs')}>{t('player.allAttrs')} ›</button></div>
+        {ATTR_GROUPS.map(([title, keys]) => {
+          // on the 1 to 100 scale the grid shows (attributes.fineAttr)
+          const rs = keys.map(k => { const i = ATTR_KEYS.indexOf(k); const [a, b] = attrRange(game, p, k); return [fineAttr(p.id, i, a), fineAttr(p.id, i, b)] })
+          const lo = Math.round(rs.reduce((s, r) => s + r[0], 0) / rs.length)
+          const hi = Math.round(rs.reduce((s, r) => s + r[1], 0) / rs.length)
+          const mid = Math.round((lo + hi) / 2)
+          return (
+            <div className="p9-grp" key={title}>
+              <span className="p9-grp-l">{t(title)}</span>
+              <span className="p9-track">
+                <i className={lo === hi ? (mid >= 80 ? 'hi' : mid >= 55 ? 'mid' : 'lo') : 'rng'} style={{ width: `${lo}%` }} />
+                {hi > lo && <i className="rng-x" style={{ left: `${lo}%`, width: `${hi - lo}%` }} />}
+              </span>
+              <b className="n9 p9-grp-n">{lo === hi ? mid : `${lo}-${hi}`}</b>
+            </div>
+          )
+        })}
+      </section>
+
+      {/* ---- CONTRACT AND VALUE, AS TWO FIGURES ---- */}
+      <section className="p9-sec p9-money">
+        {!natOnly && (
+          <div className="p9-fig" title={t('player.wageTitle')}>
+            <b className="n9">{fmtWage(p.wage)}<small>{t('common.perWeek')}</small></b>
+            <span>{t('player.wage')}</span>
+          </div>
+        )}
+        {/* the month too (1.9.17, a player's report): every deal runs to the end of June */}
+        <div className="p9-fig" title={t('player.contractToTitle')}>
+          <b className={`n9${expiring ? ' neg' : ''}`}>{new Intl.DateTimeFormat(localeTag(), { month: 'short', year: 'numeric' }).format(new Date(contractYear(p.contractEnds), 5, 30))}</b>
+          <span>{t('player.contractTo')}</span>
+        </div>
+      </section>
+
+      {tags.length > 0 && (
+        <section className="p9-sec p9-tags">
+          {tags.map(x => <span key={x.k} className={`p9-tag${x.tone ? ` ${x.tone}` : ''}`} title={x.title}>{x.text}</span>)}
+        </section>
+      )}
+
+      {/* AN AGREED DEAL WAITING ON THE WINDOW (1.8.15, owner: "if a transfer is
+          happening it should be added to their profile"). An agreed deal
+          stands: the owner ruled on 4 Dec that it cannot be called off. */}
+      {(() => {
+        const d = pendingDeal(game, p.id)
+        if (!d) return null
+        const to = d.kind === 'buy' ? game.clubs[game.userClubId] : game.clubs[d.clubId]
+        return (
+          <section className="p9-sec p9-note gold" data-deal={d.kind}>
+            {t('player.dealPendingBuy', { club: to?.short ?? '', fee: fmtMoney(d.fee), ...openDate(game) })}
+          </section>
+        )
+      })()}
+
+      {/* ---- THE CALL, FROM HIS OWN PAGE (owner, 1.9.16) ----
+          The same two functions the national desk calls, so every rule there
+          holds here, and a man who cannot be called says why. */}
       {(() => {
         const nat = deskNat(game)
         if (!nat || !natWindow(game) || !natQualifies(p, nat)) return null
         const inSquad = (game.natSquads[nat] ?? []).includes(p.id)
         const bar = inSquad ? null : natBarOf(game, p)
         return (
-          <div className="card" data-nat-call style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+          <section className="p9-sec p9-row" data-nat-call>
             <div style={{ minWidth: 0 }}>
               <b style={{ fontSize: '0.875rem' }}>{t(inSquad ? 'player.natDeskIn' : 'player.natDeskOut')}</b>
-              {bar && <div className="meta" style={{ color: 'var(--text-negative)' }}>{t(bar === 'injured' ? 'legacy.coBarInjured' : bar === 'abroad' ? 'legacy.coBarAbroad' : 'legacy.coBarNoClub')}</div>}
-              {natMsg && <div className="meta" style={{ color: 'var(--text-negative)' }}>{natMsg}</div>}
+              {bar && <div className="meta neg">{t(bar === 'injured' ? 'legacy.coBarInjured' : bar === 'abroad' ? 'legacy.coBarAbroad' : 'legacy.coBarNoClub')}</div>}
+              {natMsg && <div className="meta neg">{natMsg}</div>}
             </div>
             {!bar && (
-              <button className={`btn ${inSquad ? 'ghost' : 'gold'}`} data-nat-call-btn style={{ minHeight: 44 }}
+              <button className={`btn ${inSquad ? 'ghost' : 'gold'}`} data-nat-call-btn
                 onClick={() => { setNatMsg((inSquad ? natDrop : natCallUp)(game, p.id)); void useStore.getState().persist(); touch() }}>
                 {t(inSquad ? 'legacy.coDrop' : 'legacy.coCallUp')}
               </button>
             )}
-          </div>
+          </section>
         )
       })()}
 
-      {/* THE READ AND THE CHARACTER, SIDE BY SIDE WHERE THERE IS ROOM (1.9.0):
-          stacked they made a scouted man's page 3.15 screenfuls deep on a
-          landscape phone (scrollaudit holds it under 3); abreast they cost
-          one card's height. On a portrait phone the pair simply stacks. */}
-      <div className="read-pair">
-      {/* ---- HIS NERVE, AND HIS MINUTES (1.8.0, E7 + E8) ----
-          The hidden consistency and big-match traits in plain words, as sure
-          as the club's knowledge of him (game/temperament.ts): nothing for
-          another club's man until a detailed report, hedged until the full
-          file; your own after some matches for you or a good analyst. And the
-          growth cost of sitting out, which the game charged and never said. */}
-      {(() => {
-        const tr = temperRead(game, p)
-        const bn = benchNote(game, p)
-        // the hidden form tendencies, in plain words at the same thresholds
-        // (formtraits.ts): never a name for them
-        const hints = traitHints(game, p)
-        // and at most one plain line about a secret habit (habits.ts), for
-        // his own staff only once they know him fully: never a name for it
-        const habit = habitHint(game, p)
-        if (habit) hints.push(habit)
-        if (!tr.lines.length && !bn && !hints.length) return null
-        return (
-          <div className="card temper-card">
-            <div className="fact-label">{t(mine ? 'player.readStaff' : 'player.readScouts')}</div>
-            {tr.lines.map(l => <div key={l.k} className="meta">{t(l.k, l.v)}</div>)}
-            {hints.map(k => <div key={k} className="meta">{t(k)}</div>)}
-            {bn && <div className="meta bench-note">{t(bn.k, bn.v)}</div>}
-          </div>
-        )
-      })()}
-
-      {/* ---- HIS CHARACTER (1.9.0) ----
-          The signature trait and the personality have driven the match engine
-          and the office for many releases (attributes.ts deriveTrait, matchEngine.ts,
-          ai.ts, talkback.ts) and no screen ever named either, so a Hot Head's
-          cards and a Mercenary's wage demand arrived as surprises. Named here
-          with one line each on what it actually does, gated like the temper
-          card above: the trait once a detailed report is in (tape shows how a
-          man plays), the personality only with the full file (persKnown, who
-          a man is takes the longest). Your own men are fully known. */}
-      {(() => {
-        const st = mine ? 3 : reportStage(game, p)
-        const traitKnown = st >= 2
-        const persSeen = mine || persKnown(game, p)
-        return (
-          <div className="card temper-card char-card" data-testid="char-card">
-            <div className="fact-label">{t('player.character')}</div>
-            {traitKnown
-              ? p.trait
-                ? <div className="meta" data-testid="char-trait"><b>{traitName(p.trait)}</b>{' · '}{t(`traitFx.${p.trait}`)}</div>
-                : <div className="meta" data-testid="char-trait">{t('player.charNoTrait')}</div>
-              : <div className="meta muted" data-testid="char-trait-hidden">{t('player.charTraitUnknown')}</div>}
-            {persSeen
-              ? <div className="meta" data-testid="char-pers"><b>{persName(p.pers)}</b>{' · '}{t(`persFx.${p.pers}`)}</div>
-              : <div className="meta muted" data-testid="char-pers-hidden">{t('player.charPersUnknown')}</div>}
-          </div>
-        )
-      })()}
-      </div>
-
-      {/* ---- DEVELOPMENT AS A PROJECT (1.8.2, devproject.ts) ----
-          What the staff believe about how he is developing, in plain words:
-          their estimate of his ceiling (a band until about 23), how the
-          season is going against it, what they have learned about how he
-          learns, what is helping or holding him back this month, and his
-          programme. Never a hidden number. Another club's man gets only
-          what a full scouting file says, and gets it folded: the card is
-          mostly about your own players, and with the scout report above it
-          his page ran past three screenfuls on a landscape phone
-          (scrollaudit). A full-width row keeps the 44px tap floor. */}
-      {(() => {
-        const band = mine && p.age <= 23 ? paRange(game, p) : null
-        const out = outlookLine(game, p, band)
-        const learn = learningLines(game, p, !mine && reportStage(game, p) >= 3)
-        const drv = driverLines(game, p)
-        const entry = mine ? activeEntry(game, p.id) : null
-        const focused = mine && focusIds(game).includes(p.id)
-        if (!band && !out && !learn.length && !drv.length && !entry && !focused) return null
-        const focusName = (f: TrainingFocus) => t(`training.focus${f[0].toUpperCase()}${f.slice(1)}`)
-        const toggle = !mine && (
-          <button className="btn ghost block" aria-expanded={devOpen} data-dev-toggle
-            onClick={() => setDevOpen(v => !v)}>
-            {t(devOpen ? 'dev.hideCard' : 'dev.showCard')}
-          </button>
-        )
-        if (!mine && !devOpen) return toggle
-        return (
-          <>
-          {toggle}
-          <div className="card dev-card">
-            <div className="fact-label">{t('dev.cardLabel')}</div>
-            {band && (
-              <div className="meta" title={t('dev.ceilingStaffTitle')}>
-                {t('dev.ceilingStaff')} <b>{band[0] === band[1] ? band[0] : `${band[0]}-${band[1]}`}</b>
-                {/* A SECOND OPINION (1.8.2, rewarded.ts): one step narrower, on
-                    this line rather than a block of its own, once a season */}
-                {rewardedAvailable('opinion') && canSecondOpinion(game, p.id) && (
-                  <>{' '}<RewardedButton place="opinion" className="btn ghost tiny spot" style={{ marginLeft: 2, verticalAlign: 'baseline' }} label={t('till.watchOpinion')}
-                    onDone={out => {
-                      if (out === 'completed') setMsg(t(rewardOpinion(p.id) ? 'till.opinionDone' : 'till.favourGone', { name: p.name }))
-                      else setMsg(spotNote(out))
-                    }} /></>
-                )}
-              </div>
-            )}
-            {out && <div className="meta"><b>{t(out.k, out.v)}</b></div>}
-            {learn.map(l => <div key={l.k} className="meta">{t(l.k, l.v)}</div>)}
-            {drv.map(l => <div key={l.k} className="meta muted">{t(l.k, l.v)}</div>)}
-            {entry && (
-              <div className="meta" style={{ marginTop: 3 }}>
-                {entry.plan2
-                  ? t('dev.planTwo', { plan: focusName(entry.plan), plan2: focusName(entry.plan2), n: entry.pts ?? 0 })
-                  : t('dev.planOne', { plan: focusName(entry.plan), n: entry.pts ?? 0 })}
-                {' '}{t(monthKey(game, p))}
-              </div>
-            )}
-            {focused && <div className="meta">{t('dev.onFocus')}</div>}
-          </div>
-          </>
-        )
-      })()}
-
-      {/* ---- WHO HE IS CLOSE TO (bonds.ts): one line, no new screen ---- */}
-      {(() => {
-        const b = bondsLine(game, p)
-        if (!b) return null
-        const names = (ps: Player[]) => ps.map(x => x.name).join(t('common.listSep'))
-        return (
-          <div className="card bonds-card">
-            <div className="fact-label">{t('player.bondsLabel')}</div>
-            {b.voice && <div className="meta">{t('player.bondsVoice')}</div>}
-            {b.close.length > 0 && <div className="meta">{t('player.bondsClose', { names: names(b.close) })}</div>}
-            {b.clash.length > 0 && <div className="meta">{t('player.bondsClash', { names: names(b.clash) })}</div>}
-          </div>
-        )
-      })()}
-
-      {/* ---- THE RECORD (owner, v1.2.7) ----
-          One form pill and one last rating could not answer the question a
-          manager actually asks - "is he declining or did he have a bad week" -
-          and one current injury could not tell an injury-hit man from an unlucky
-          one. The last ten ratings, oldest first, and every injury this career. */}
-      {((p.ratings?.length ?? 0) > 0 || (p.injLog?.length ?? 0) > 0) && (
-        <div className="card record-card">
-          {(p.ratings?.length ?? 0) > 0 && (() => {
-            const rs = p.ratings!
-            const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length
-            const recent = avg(rs.slice(-3))
-            const before = rs.length > 3 ? avg(rs.slice(0, -3)) : recent
-            const trend = rs.length < 4 ? 'player.trendEarly' : recent - before > 0.35 ? 'player.trendUp' : before - recent > 0.35 ? 'player.trendDown' : 'player.trendLevel'
-            return (
-              <>
-                <div className="fact-label">{t('player.formHistory')}</div>
-                <div className="rating-run" aria-label={t('player.formHistory')}>
-                  {rs.map((r, i) => (
-                    <span key={i} className={`rating-dot ${r >= 7.5 ? 'hi' : r < 6 ? 'lo' : ''}`} title={r.toFixed(1)}>{r.toFixed(1)}</span>
-                  ))}
-                </div>
-                <div className="meta" style={{ marginTop: 3 }}>{t(trend, { n: rs.length, avg: avg(rs).toFixed(1) })}</div>
-              </>
-            )
-          })()}
-          {(p.injLog?.length ?? 0) > 0 && (() => {
-            const log = p.injLog!
-            const weeks = log.reduce((s, e) => s + e.weeks, 0)
-            const seasons = Math.max(1, game.season - log[0].s + 1)
-            const perSeason = weeks / seasons
-            const read = perSeason >= 10 ? 'player.injHeavy' : perSeason >= 5 ? 'player.injWatch' : 'player.injSound'
-            return (
-              <>
-                <div className="fact-label" style={{ marginTop: (p.ratings?.length ?? 0) > 0 ? 8 : 0 }}>{t('player.injuryRecord')}</div>
-                <div className="meta">{t('player.injuryTally', { n: log.length })}, {t('player.injuryWeeksOut', { n: weeks })} · <b>{t(read)}</b></div>
-                <div className="meta muted" style={{ fontSize: '0.75rem' }}>
-                  {log.slice(-3).reverse().map((e, i) => (
-                    <span key={i}>{i > 0 ? ' · ' : ''}{injuryDesc({ desc: e.dk, dk: e.dk })} ({t('player.injWeeks', { n: e.weeks })})</span>
-                  ))}
-                </div>
-              </>
-            )
-          })()}
-        </div>
-      )}
-
-      <div className="chips">
-        <span className="chip" title={t('player.overallTitle')}>
-          {t('player.overall')} <b style={{ fontSize: '0.8125rem' }}>{shownCa(game, p) == null ? '?' : Math.round(fuzzedCa(game, p))}</b><span className="muted">/100</span></span>
-        {(p.caps ?? 0) > 0 && <span className="chip"><Glyph name="nations" /> <b>{p.caps}</b> {t('player.caps')}</span>}
-        {!mine && <span className="chip" style={know < 55 ? { color: 'var(--gold)' } : undefined}>
-          {t('player.scouted')} <b>{Math.round(know)}%</b></span>}
-      </div>
-      {!mine && (
-        <div className="meta" style={{ padding: '2px 16px 4px', fontSize: '0.75rem' }}>
-          <Glyph name="agency" /> {t(`scoutStage.${reportStage(game, p)}`)}
-        </div>
-      )}
-      {/* what the staff believe (recruit.ts): strengths, fit, agent, rival talk */}
-      {!mine && <ScoutReportCard game={game} p={p} onMsg={setMsg} />}
-      <div className="chips">
-        {/* a national coach with no club deals in caps, not fees: the money
-            is a club desk's business (owner, 1.9.15) */}
-        {!natOnly && <span className="chip" title={t('player.valueTitle')}>{t('player.value')} <b>{fmtMoney(seenValue(game, p))}</b>{!mine && know < 95 && <span className="muted"> ?</span>}</span>}
-        {/* the ceiling as the scouts read it (1.8.2): a band that narrows as
-            they watch him, nothing at all before they have */}
-        {!mine && p.age <= 23 && (() => {
-          const r = paRange(game, p)
-          return <span className="chip" title={t('player.ceilingTitle')}>{t('player.ceiling')} <b>{r ? (r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`) : '?'}</b></span>
-        })()}
-        {!natOnly && <span className="chip" title={t('player.wageTitle')}>{t('player.wage')} <b>{fmtWage(p.wage)}{t('common.perWeek')}</b></span>}
-        {/* the month too (1.9.17, a player's report): every deal runs to the end of June */}
-        <span className="chip" title={t('player.contractToTitle')}>{t('player.contractTo')} <b>{new Intl.DateTimeFormat(localeTag(), { month: 'short', year: 'numeric' }).format(new Date(contractYear(p.contractEnds), 5, 30))}</b></span>
-        {(p.wantsDeal ?? 0) > 0 && <span className="chip" style={{ borderColor: 'var(--gold)', color: 'var(--gold)', fontWeight: 700 }}>
-          {t('player.agentWantsTerms')}</span>}
-        {(p.wantsOut ?? 0) > 0 && <span className="chip" style={{ borderColor: 'var(--text-negative)', color: 'var(--text-negative)', fontWeight: 700 }}
-          title={t(p.reqWhy === 'mood' ? 'player.transferRequestMoodTitle' : 'player.transferRequestTitle')}>
-          {t(requestLocked(p) ? 'player.transferRequestLocked' : 'player.transferRequest')}</span>}
-        <span className="chip" title={t('player.moraleTitle')}>{t('player.morale')} <b>{moraleWord(p.morale)}</b></span>
-        <span className="chip" title={t('player.fitnessTitle')}>{t('player.fitness')} <b>{Math.round(p.cond)}%</b></span>
-        <span className="chip" title={t('player.sharpnessTitle')}>{t('player.sharpness')} <b>{Math.round(p.sharp)}%</b></span>
-        {p.injury && <span className="chip" style={{ borderColor: 'var(--text-negative)', color: 'var(--text-negative)' }}>
-          {t('player.injuredChip', { desc: injuryDesc(p.injury), n: Math.max(0, p.injury.until - game.week) })}</span>}
-        {p.bans > 0 && <span className="chip" style={{ color: 'var(--text-negative)' }}>{t(p.bans === 1 ? 'player.suspendedChipOne' : 'player.suspendedChip', { n: p.bans })}</span>}
-        {p.acad && <span className="chip" style={{ color: 'var(--info)', fontWeight: 700 }}>{t('player.academySquad')}</span>}
-        {p.natSquad && <span className="chip">{t('player.onIntlDuty')}</span>}
-        {/* where he is, not only that he is away (1.9.17, a player's report) */}
-        {p.onLoan && <span className="chip" style={{ color: 'var(--gold)' }}>{p.loanClub && game.clubs[p.loanClub] ? t('player.onLoanAt', { club: game.clubs[p.loanClub].short }) : t('player.awayOnLoan')}</span>}
-        {p.transferListed && <span className="chip" style={{ color: 'var(--gold)' }}>{t('player.transferListed')}</span>}
-      </div>
-
-      {/* AN AGREED DEAL WAITING ON THE WINDOW (1.8.15, owner: "if a transfer is
-          happening it should be added to their profile"). A signing or a sale
-          agreed while the window was shut: who, for what, and the day it goes
-          through. Nothing is paid until then. An agreed deal stands: the
-          owner ruled on 4 Dec that the manager cannot call one off (1.9.20). */}
-      {(() => {
-        const d = pendingDeal(game, p.id)
-        if (!d) return null
-        const to = d.kind === 'buy' ? game.clubs[game.userClubId] : game.clubs[d.clubId]
-        return (
-          <div className="card" data-deal={d.kind} style={{ ...acc('var(--gold)') }}>
-            <div className="meta" style={{ fontWeight: 500 }}>
-              {t('player.dealPendingBuy', { club: to?.short ?? '', fee: fmtMoney(d.fee), ...openDate(game) })}
-            </div>
-          </div>
-        )
-      })()}
-
-      {/* THE OFFICE (audit 20D). Players used to knock on the manager's door;
-          the manager could never knock back. Two conversations a week, one per
-          man: praise the form or have the quiet word. The outcome is his
-          personality's, not a dice roll - see chats.ts. Not for a scholar:
-          canChat never lets him in, and the card told the manager his week's
-          conversations were used up when they were not (1.8.4 RC). */}
+      {/* THE OFFICE (audit 20D): two conversations a week, one per man. The
+          outcome is his personality's, not a dice roll (chats.ts). Not for a
+          scholar: canChat never lets him in (1.8.4 RC). */}
       {mine && !p.onLoan && !p.acad && (
-        <div className="card" style={{ ...acc('var(--gold)') }}>
-          <div className="fact-label">{t('player.theOffice')}</div>
-          {chatMsg
-            ? <div className="meta" style={{ fontStyle: 'italic' }}>{chatMsg}</div>
-            : canChat(game, p)
-              ? <div className="meta muted">{t(chatBudget(game) === 1 ? 'player.callHimInOne' : 'player.callHimIn', { n: chatBudget(game) })}</div>
-              : <div className="meta muted">{t(p.lastChatWk === game.season * SEASON_WEEKS + game.week ? 'player.spokenAlready' : 'player.noConversations')}</div>}
+        <section className="p9-sec" data-office>
+          <div className="p9-h"><span>{t('player.theOffice')}</span>
+            <span className="p9-hx">{chatMsg ? '' : canChat(game, p)
+              ? t(chatBudget(game) === 1 ? 'player.callHimInOne' : 'player.callHimIn', { n: chatBudget(game) })
+              : t(p.lastChatWk === game.season * SEASON_WEEKS + game.week ? 'player.spokenAlready' : 'player.noConversations')}</span></div>
+          {chatMsg && <div className="meta p9-said">{chatMsg}</div>}
           {!chatMsg && canChat(game, p) && (
-            <div className="btn-row" style={{ marginTop: 6 }}>
-              <button className="btn ghost" style={{ flex: 1 }}
+            <div className="p9-office">
+              <button className="btn ghost"
                 title={t(p.form >= 6.8 ? 'player.praiseTitleGood' : 'player.praiseTitleBad')}
                 onClick={() => { setChatMsg(praisePlayer(game, p)); noteUse('chat'); touch() }}>{t('player.praiseForm')}</button>
-              <button className="btn ghost" style={{ flex: 1 }}
+              <button className="btn ghost"
                 title={t(p.form < 6.8 ? 'player.warnTitleGood' : 'player.warnTitleBad')}
                 onClick={() => { setChatMsg(warnPlayer(game, p)); noteUse('chat'); touch() }}>{t('player.quietWord')}</button>
               {/* the safe word for a bad run (1.9.13, chats.ts armRoundPlayer) */}
-              <button className="btn ghost" style={{ flex: 1 }} title={t('player.armRoundTitle')}
+              <button className="btn ghost" title={t('player.armRoundTitle')}
                 onClick={() => { setChatMsg(armRoundPlayer(game, p)); noteUse('chat'); touch() }}>{t('player.armRound')}</button>
             </div>
           )}
-        </div>
+        </section>
       )}
       </>}
 
-      {ptab === 'attrs' && rival && (
-        <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ flex: 1 }}>
-            <div className="fact-label">{t('player.compare')}</div>
+      {ptab === 'attrs' && <>
+      {rival && (
+        <section className="p9-sec p9-row">
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div className="p9-h"><span>{t('player.compare')}</span></div>
             <div className="meta">
               {t('player.yourBest', { pos: p.pos })}<b>{rival.name}</b> {t('player.rivalMeta', { ca: Math.round(rival.ca), age: rival.age, wage: fmtWage(rival.wage) })}
               {compare ? t('player.shownBeside') : ''}
@@ -546,18 +411,17 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           <button className={`btn ${compare ? 'gold' : 'ghost'}`} onClick={() => setCompare(!compare)}>
             {t(compare ? 'player.comparing' : 'player.compareBtn')}
           </button>
-        </div>
+        </section>
       )}
-      {ptab === 'attrs' && <>
-      <SectionTitle sub={compare && rival ? t('player.attrsSubCompare', { name: surname(rival.name) }) : t('player.attrsSub')}>{t('player.attributes')}</SectionTitle>
-      <AttrGrid game={game} p={p} rival={compare ? rival : null} />
-      {/* HIS RATING IN OTHER SHIRTS (player report, 1.9.8: "pouvoir
-          visualiser dans l'onglet caractéristiques d'un joueur ses niveaux
-          généraux aux autres postes où il pourrait jouer"). The figure the
-          team sheet uses (attributes.effAt): his own shirt, the ones he is
-          listed for, and their neighbours; a position outside his family is
-          a last resort and left off. Read through the scouts like his main
-          rating, so an unscouted man stays "?". */}
+      <section className="p9-sec">
+        <div className="p9-h"><span>{t('player.attributes')}</span></div>
+        <div className="p9-sub">{compare && rival ? t('player.attrsSubCompare', { name: surname(rival.name) }) : t('player.attrsSub')}</div>
+        <AttrGrid game={game} p={p} rival={compare ? rival : null} bars />
+      </section>
+      {/* HIS RATING IN OTHER SHIRTS (player report, 1.9.8): the figure the
+          team sheet uses (attributes.effAt), his own shirt, the ones he is
+          listed for and their neighbours, read through the scouts like his
+          main rating, so an unscouted man stays "?". */}
       {(() => {
         const seen = mine ? p.ca : shownCa(game, p)
         const at = POS_ORDER
@@ -565,87 +429,60 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           .filter(x => x.f > 0.6)
           .sort((a, b) => b.f - a.f || POS_ORDER.indexOf(a.pos) - POS_ORDER.indexOf(b.pos))
         return <>
-          <SectionTitle sub={t('player.byPositionSub')}>{t('player.byPosition')}</SectionTitle>
-          <div className="chips by-pos">
-            {at.map(x => (
-              <span className="chip" key={x.pos} title={posName(x.pos)}>
-                <PosBadge pos={x.pos} /> <Stars ca={seen == null ? null : seen * x.f} />
-              </span>
-            ))}
-          </div>
+          <section className="p9-sec">
+            <div className="p9-h"><span>{t('player.byPosition')}</span></div>
+            <div className="p9-sub">{t('player.byPositionSub')}</div>
+            <div className="chips by-pos">
+              {at.map(x => (
+                <span className="chip" key={x.pos} title={posName(x.pos)}>
+                  <PosBadge pos={x.pos} /> <Stars ca={seen == null ? null : seen * x.f} />
+                </span>
+              ))}
+            </div>
+          </section>
           {mine && !p.acad && <RetrainBox p={p} />}
         </>
       })()}
-
       </>}
-      {ptab === 'profile' && <>
-      <SectionTitle sub={t('player.avgRating', { n: avg ? avg.toFixed(2) : '-' })}>{t('player.thisSeason')}</SectionTitle>
-      <div className="chips">
-        <span className="chip">{t('player.apps')} <b>{p.stats.apps}</b> {t('player.appsStarts', { n: p.stats.starts })}</span>
-        <span className="chip">{t('player.tries')} <b>{p.stats.tries}</b></span>
-        <span className="chip">{t('player.points')} <b>{p.stats.points}</b></span>
-        {/* MADE FROM TAKEN, AND THE RATE (1.9.12, player report: "transformations
-            tentées et réussies ainsi que le % de réussite"). A season from
-            before attempts were counted shows the made count alone until a
-            kick is counted (kickRecord). */}
-        {(() => {
-          const kr = kickRecord(p.stats)
-          return <>
-            <span className="chip">{t('player.cons')} <b>{kr.con ? t('player.kickLine', { ...kr.con }) : p.stats.cons}</b></span>
-            <span className="chip">{t('player.pens')} <b>{kr.pen ? t('player.kickLine', { ...kr.pen }) : p.stats.pens}</b></span>
-          </>
-        })()}
-        {p.stats.tkl != null && <span className="chip">{t('player.tackles')} <b>{p.stats.tkl}</b></span>}
-        {p.stats.drops > 0 && <span className="chip">{t('player.drops')} <b>{p.stats.drops}</b></span>}
-        <span className="chip">{t('player.yellows')} <b>{p.stats.yc}</b></span>
-        <span className="chip">{t('player.reds')} <b>{p.stats.rc}</b></span>
-        {p.stats.motm > 0 && <span className="chip">{t('player.motm')} <b>{p.stats.motm}</b></span>}
-        {(p.lions ?? 0) > 0 && <span className="chip">{t('player.lions')}{(p.lions ?? 0) > 1 ? <b> ×{p.lions}</b> : null}</span>}
-        {(p.wcWins ?? 0) > 0 && <span className="chip">{t('player.wcWinner')}{(p.wcWins ?? 0) > 1 ? <b> ×{p.wcWins}</b> : null}</span>}
-        {p.lastR != null && <span className="chip">{t('player.lastMatch')} <b>{Math.min(10, Math.max(1, p.lastR)).toFixed(1)}</b></span>}
-        {(p.ca - (p.ca0 ?? p.ca)) !== 0 && (mine || reportStage(game, p) >= 2) && (
-          <span className="chip">{t('player.development')} <b style={{ color: p.ca > (p.ca0 ?? p.ca) ? 'var(--text-positive)' : 'var(--text-negative)' }}>
-            {p.ca > (p.ca0 ?? p.ca) ? '▲' : '▼'} {Math.abs(p.ca - (p.ca0 ?? p.ca))}
-          </b></span>
-        )}
-        {wonderkidKnown(game, p) && <span className="chip" style={{ borderColor: 'var(--gold)' }}><Glyph name="star" /> <b>{t('player.wonderkid')}</b></span>}
-        {(p.poty ?? 0) > 0 && (
-          <span className="chip" style={{ borderColor: 'var(--gold)' }}>
-            <Glyph name="award" /> <b>{t('player.worldPoty')}{(p.poty ?? 0) > 1 ? ` ×${p.poty}` : ''}</b>
-          </span>
-        )}
-        {p.retiring && !p.farewell && (
-          <span className="chip" style={{ borderColor: 'var(--danger)' }} title={t('player.retiringTitle')}>
-            <Glyph name="press" /> <b>{t('player.retiringSummer')}</b>
-          </span>
-        )}
-        {(game.pledges ?? []).some(pl => pl.playerId === p.id) && !(game.preContracts ?? []).some(x => x.playerId === p.id) && (
-          <span className="chip" style={{ borderColor: 'var(--gold)' }} title={t(startPromise(game, p) ? 'player.promiseStartTitle' : 'player.promiseTitle')}>
-            <Glyph name="handshake" /> <b>{t(startPromise(game, p) ? 'player.promiseStart' : 'player.promiseMade')}</b>
-          </span>
-        )}
-        {(() => {
-          const pc = (game.preContracts ?? []).find(x => x.playerId === p.id)
-          if (!pc) return null
-          const to = game.clubs[pc.toClubId]
-          const incoming = pc.toClubId === game.userClubId
-          return (
-            <span className="chip" style={{ borderColor: incoming ? 'var(--gold)' : 'var(--danger)' }}>
-              <Glyph name="pen" /> <b>{t('player.preContract', { club: to?.short ?? '?' })}</b>
-            </span>
-          )
-        })()}
-      </div>
 
-      </>}
-      {/* ---- THE DEVELOPMENT TIMELINE (1.8.2, devproject.ts seasonReview) ----
-          Season by season while he has been the manager's: his rating at the
-          end of it and the moments that shaped it. Written compactly on the
-          player at each season's end; the current season is the last row. */}
-      {ptab === 'career' && (mine || (p.tl?.length ?? 0) > 0) && (
-        <>
-          <SectionTitle sub={t('dev.tlSub')}>{t('dev.timeline')}</SectionTitle>
-          <div className="card dev-timeline">
+      {ptab === 'career' && <>
+      <section className="p9-sec">
+        <div className="p9-h"><span>{t('player.thisSeason')}</span></div>
+        <div className="p9-stats">
+          <Stat n={p.stats.apps} l={t('player.apps')} />
+          <Stat n={p.stats.starts} l={t('player.starts')} />
+          <Stat n={avg ? avg.toFixed(2) : '-'} l={t('player.avgShort')} />
+          <Stat n={p.stats.tries} l={t('player.tries')} />
+          <Stat n={p.stats.points} l={t('player.points')} />
+          {p.stats.tkl != null && <Stat n={p.stats.tkl} l={t('player.tackles')} />}
+          {/* MADE FROM TAKEN, AND THE RATE (1.9.12): a season from before
+              attempts were counted shows the made count alone (kickRecord) */}
+          <Stat n={kr.con ? `${kr.con.made}/${kr.con.att}` : p.stats.cons} l={kr.con ? `${t('player.cons')} ${kr.con.pct}%` : t('player.cons')} />
+          <Stat n={kr.pen ? `${kr.pen.made}/${kr.pen.att}` : p.stats.pens} l={kr.pen ? `${t('player.pens')} ${kr.pen.pct}%` : t('player.pens')} />
+          {p.stats.drops > 0 && <Stat n={p.stats.drops} l={t('player.drops')} />}
+          <Stat n={p.stats.yc} l={t('player.yellows')} />
+          <Stat n={p.stats.rc} l={t('player.reds')} />
+          {p.stats.motm > 0 && <Stat n={p.stats.motm} l={t('player.motm')} />}
+          {p.lastR != null && <Stat n={Math.min(10, Math.max(1, p.lastR)).toFixed(1)} l={t('player.lastMatch')} />}
+          {(p.ca - (p.ca0 ?? p.ca)) !== 0 && (mine || reportStage(game, p) >= 2) && (
+            <Stat n={<span className={p.ca > (p.ca0 ?? p.ca) ? 'pos' : 'neg'}>{p.ca > (p.ca0 ?? p.ca) ? '▲' : '▼'} {Math.abs(p.ca - (p.ca0 ?? p.ca))}</span>} l={t('player.development')} />
+          )}
+        </div>
+        {((p.lions ?? 0) > 0 || (p.wcWins ?? 0) > 0 || (p.poty ?? 0) > 0) && (
+          <div className="p9-tags" style={{ marginTop: 10 }}>
+            {(p.lions ?? 0) > 0 && <span className="p9-tag gold">{t('player.lions')}{(p.lions ?? 0) > 1 ? ` ×${p.lions}` : ''}</span>}
+            {(p.wcWins ?? 0) > 0 && <span className="p9-tag gold">{t('player.wcWinner')}{(p.wcWins ?? 0) > 1 ? ` ×${p.wcWins}` : ''}</span>}
+            {(p.poty ?? 0) > 0 && <span className="p9-tag gold">{t('player.worldPoty')}{(p.poty ?? 0) > 1 ? ` ×${p.poty}` : ''}</span>}
+          </div>
+        )}
+      </section>
+      {/* ---- THE DEVELOPMENT TIMELINE (1.8.2, devproject.ts seasonReview):
+          season by season while he has been the manager's ---- */}
+      {(mine || (p.tl?.length ?? 0) > 0) && (
+        <section className="p9-sec">
+          <div className="p9-h"><span>{t('dev.timeline')}</span></div>
+          <div className="p9-sub">{t('dev.tlSub')}</div>
+          <div className="dev-timeline">
             {(p.tl ?? []).map(([s, r, f]) => (
               <div key={s} className="tl-row">
                 <span className="tl-season">{seasonLabel(s)}</span>
@@ -662,11 +499,11 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             )}
             {!(p.tl?.length) && <div className="meta muted" style={{ fontSize: '0.75rem' }}>{t('dev.tlEmpty')}</div>}
           </div>
-        </>
+        </section>
       )}
-      {ptab === 'career' && (p.career.length > 0 || (p.hist?.apps ?? 0) > 0) && (
-        <>
-          <SectionTitle>{t('player.career')}</SectionTitle>
+      {(p.career.length > 0 || (p.hist?.apps ?? 0) > 0) && (
+        <section className="p9-sec">
+          <div className="p9-h"><span>{t('player.career')}</span></div>
           <div className="tblwrap"><table className="dtable">
             <thead><tr><th>{t('player.colSeason')}</th><th>{t('player.colClub')}</th><th className="num">{t('club.colApps')}</th><th className="num">{t('club.colTries')}</th><th className="num">{t('squad.colPts')}</th></tr></thead>
             <tbody>
@@ -697,13 +534,152 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
               </tr>
             </tbody>
           </table></div>
-        </>
+        </section>
       )}
+      {/* every injury this career (owner, v1.2.7): an injury-hit man from an unlucky one */}
+      {(p.injLog?.length ?? 0) > 0 && (() => {
+        const log = p.injLog!
+        const weeks = log.reduce((s, e) => s + e.weeks, 0)
+        const seasons = Math.max(1, game.season - log[0].s + 1)
+        const perSeason = weeks / seasons
+        const read = perSeason >= 10 ? 'player.injHeavy' : perSeason >= 5 ? 'player.injWatch' : 'player.injSound'
+        return (
+          <section className="p9-sec record-card">
+            <div className="p9-h"><span>{t('player.injuryRecord')}</span><b className="p9-hx">{t(read)}</b></div>
+            <div className="p9-stats">
+              <Stat n={log.length} l={t('player.injuriesShort')} />
+              <Stat n={weeks} l={t('player.weeksOutShort')} />
+            </div>
+            <div className="meta muted" style={{ fontSize: '0.75rem', marginTop: 6 }}>
+              {log.slice(-3).reverse().map((e, i) => (
+                <span key={i}>{i > 0 ? ' · ' : ''}{injuryDesc({ desc: e.dk, dk: e.dk })} ({t('player.injWeeks', { n: e.weeks })})</span>
+              ))}
+            </div>
+          </section>
+        )
+      })()}
+      </>}
 
-      {msg && <div ref={msgRef} className="card" style={{ ...acc('var(--gold)') }}>
+      {ptab === 'notes' && <>
+      {/* ---- THE WORDS, ON A PAGE OF THEIR OWN (2.0 Player page). The verdict,
+          his story, the staff's read, his character, his development, who he
+          is close to and the scouts' file: every sentence the profile used to
+          open with, kept, and moved off the first page. ---- */}
+      <section className="p9-sec">
+        <div className="p9-h"><span>{t('player.summary')}</span></div>
+        <div className="p9-say">{verdictLine(game, p, mine)}</div>
+        {/* HIS STORY WITH YOU (1.8.4, stories.ts) */}
+        {playerStory(game, p).map(l => <div key={l.why} className="meta p9-said player-story">{t(l.k, l.v)}</div>)}
+      </section>
+      {/* ---- HIS NERVE, AND HIS MINUTES (1.8.0, E7 + E8): the hidden
+          consistency and big-match traits in plain words, as sure as the
+          club's knowledge of him (game/temperament.ts) ---- */}
+      {(() => {
+        const tr = temperRead(game, p)
+        const bn = benchNote(game, p)
+        const hints = traitHints(game, p)
+        const habit = habitHint(game, p)
+        if (habit) hints.push(habit)
+        if (!tr.lines.length && !bn && !hints.length) return null
+        return (
+          <section className="p9-sec temper-card">
+            <div className="p9-h"><span>{t(mine ? 'player.readStaff' : 'player.readScouts')}</span></div>
+            {tr.lines.map(l => <div key={l.k} className="meta">{t(l.k, l.v)}</div>)}
+            {hints.map(k => <div key={k} className="meta">{t(k)}</div>)}
+            {bn && <div className="meta bench-note">{t(bn.k, bn.v)}</div>}
+          </section>
+        )
+      })()}
+      {/* ---- HIS CHARACTER (1.9.0): the trait once a detailed report is in,
+          the personality only with the full file (persKnown) ---- */}
+      {(() => {
+        const st = mine ? 3 : reportStage(game, p)
+        const traitKnown = st >= 2
+        const persSeen = mine || persKnown(game, p)
+        return (
+          <section className="p9-sec temper-card char-card" data-testid="char-card">
+            <div className="p9-h"><span>{t('player.character')}</span></div>
+            {traitKnown
+              ? p.trait
+                ? <div className="meta" data-testid="char-trait"><b>{traitName(p.trait)}</b>{' · '}{t(`traitFx.${p.trait}`)}</div>
+                : <div className="meta" data-testid="char-trait">{t('player.charNoTrait')}</div>
+              : <div className="meta muted" data-testid="char-trait-hidden">{t('player.charTraitUnknown')}</div>}
+            {persSeen
+              ? <div className="meta" data-testid="char-pers"><b>{persName(p.pers)}</b>{' · '}{t(`persFx.${p.pers}`)}</div>
+              : <div className="meta muted" data-testid="char-pers-hidden">{t('player.charPersUnknown')}</div>}
+          </section>
+        )
+      })()}
+      {/* ---- DEVELOPMENT AS A PROJECT (1.8.2, devproject.ts): what the staff
+          believe about how he is developing, in plain words. Never a hidden
+          number; another club's man gets only what a full file says. ---- */}
+      {(() => {
+        const band = mine && p.age <= 23 ? paRange(game, p) : null
+        const out = outlookLine(game, p, band)
+        const learn = learningLines(game, p, !mine && reportStage(game, p) >= 3)
+        const drv = driverLines(game, p)
+        const entry = mine ? activeEntry(game, p.id) : null
+        const focused = mine && focusIds(game).includes(p.id)
+        if (!band && !out && !learn.length && !drv.length && !entry && !focused) return null
+        const focusName = (f: TrainingFocus) => t(`training.focus${f[0].toUpperCase()}${f.slice(1)}`)
+        return (
+          <section className="p9-sec dev-card">
+            <div className="p9-h"><span>{t('dev.cardLabel')}</span></div>
+            {band && (
+              <div className="meta" title={t('dev.ceilingStaffTitle')}>
+                {t('dev.ceilingStaff')} <b>{band[0] === band[1] ? band[0] : `${band[0]}-${band[1]}`}</b>
+                {/* A SECOND OPINION (1.8.2, rewarded.ts): one step narrower, once a season */}
+                {rewardedAvailable('opinion') && canSecondOpinion(game, p.id) && (
+                  <>{' '}<RewardedButton place="opinion" className="btn ghost tiny spot" style={{ marginLeft: 2, verticalAlign: 'baseline' }} label={t('till.watchOpinion')}
+                    onDone={out => {
+                      if (out === 'completed') setMsg(t(rewardOpinion(p.id) ? 'till.opinionDone' : 'till.favourGone', { name: p.name }))
+                      else setMsg(spotNote(out))
+                    }} /></>
+                )}
+              </div>
+            )}
+            {out && <div className="meta"><b>{t(out.k, out.v)}</b></div>}
+            {learn.map(l => <div key={l.k} className="meta">{t(l.k, l.v)}</div>)}
+            {drv.map(l => <div key={l.k} className="meta muted">{t(l.k, l.v)}</div>)}
+            {entry && (
+              <div className="meta" style={{ marginTop: 3 }}>
+                {entry.plan2
+                  ? t('dev.planTwo', { plan: focusName(entry.plan), plan2: focusName(entry.plan2), n: entry.pts ?? 0 })
+                  : t('dev.planOne', { plan: focusName(entry.plan), n: entry.pts ?? 0 })}
+                {' '}{t(monthKey(game, p))}
+              </div>
+            )}
+            {focused && <div className="meta">{t('dev.onFocus')}</div>}
+          </section>
+        )
+      })()}
+      {/* ---- WHO HE IS CLOSE TO (bonds.ts) ---- */}
+      {(() => {
+        const b = bondsLine(game, p)
+        if (!b) return null
+        const names = (ps: Player[]) => ps.map(x => x.name).join(t('common.listSep'))
+        return (
+          <section className="p9-sec bonds-card">
+            <div className="p9-h"><span>{t('player.bondsLabel')}</span></div>
+            {b.voice && <div className="meta">{t('player.bondsVoice')}</div>}
+            {b.close.length > 0 && <div className="meta">{t('player.bondsClose', { names: names(b.close) })}</div>}
+            {b.clash.length > 0 && <div className="meta">{t('player.bondsClash', { names: names(b.clash) })}</div>}
+          </section>
+        )
+      })()}
+      {/* what the staff believe (recruit.ts): strengths, fit, agent, rival talk */}
+      {!mine && (
+        <section className="p9-sec">
+          <div className="meta"><Glyph name="agency" /> {t(`scoutStage.${reportStage(game, p)}`)}</div>
+          <ScoutReportCard game={game} p={p} onMsg={setMsg} />
+        </section>
+      )}
+      </>}
+
+      {msg && <div ref={msgRef} className="p9-sec p9-note gold" data-p9-msg>
         {msg}
         {counter != null && (
-          <button className="btn gold" style={{ marginTop: 8, width: '100%' }} onClick={() => {
+          <button className="btn gold block" onClick={() => {
             const r = agreeFee(game, p.id, counter)
             noteUse('bid')
             setMsg(r.msg); setCounter(r.counter ?? null)
@@ -713,6 +689,9 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         )}
       </div>}
 
+      {/* THE ACTIONS, AT THE FOOT OF THE FIRST PAGE: every button the page
+          has always had, on the page the manager opens. */}
+      {ptab === 'profile' && <section className="p9-acts">
       {termsFee != null && (
         <div className="card" data-terms style={{ ...acc('var(--gold)') }}>
           <h3 style={{ fontSize: '1rem' }}>{t('player.personalTerms', { fee: fmtMoney(termsFee) })}</h3>
@@ -955,13 +934,13 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         const isMarquee = marquee.includes(p.id)
         // the list is lodged in the window (cap.ts marqueeOpen): outside it the
         // page says why rather than offering a button that cannot work
-        if (!marqueeOpen(game)) return <div className="meta muted" style={{ margin: '12px 14px' }}>{t('player.marqueeLocked')}</div>
+        if (!marqueeOpen(game)) return <div className="meta muted" style={{ margin: '12px 0' }}>{t('player.marqueeLocked')}</div>
         // BOTH SLOTS TAKEN (1.9.14, player feedback: "I can't change my
         // Marquee Players"): this page showed nothing at all, and the only way
         // was to find one of the two and remove him first. It says so, and
         // offers the swap with either.
         if (!isMarquee && marquee.length >= MARQUEE_SLOTS) return (
-          <div className="marquee-swap" data-marquee-swap style={{ margin: '12px 14px' }}>
+          <div className="marquee-swap" data-marquee-swap style={{ margin: '12px 0' }}>
             <div className="meta muted">{t('player.marqueeFull')}</div>
             {/* one row, side by side: the player page is held to three
                 screens on a phone (scrollaudit) */}
@@ -1114,9 +1093,8 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             const block = releaseBlock(game, p.id)
             const cost = releaseCost(game, p.id)
             return (
-              // the page gutter, like every button above it: this one ran
-              // edge to edge at 412 and 360 (1.8.4 Phase 7)
-              <div style={{ margin: '8px 14px 0' }}>
+              // inside the sheet's own padding, like every button above it
+              <div style={{ margin: '8px 0 0' }}>
                 <TwoStep className="btn ghost block" style={{ margin: 0, width: '100%' }} disabled={!!block}
                   title={block ? t(`player.release${block[0].toUpperCase()}${block.slice(1)}`, { name: p.name, n: 24 }) : undefined}
                   label={t('player.release', { cost: fmtMoney(cost) })} confirm={t('player.releaseConfirm', { cost: fmtMoney(cost) })}
@@ -1343,9 +1321,39 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           })()}
         </>
       )}
+      </section>}
+      </div>
       <div className="spacer" />
     </>
   )
+}
+
+/** A gauge: a ring filled to the share, the figure or word in the middle and
+ *  a small label under it. The ring's colour is the reading's tone. */
+function Gauge({ pct, centre, label, title, tone, word }: {
+  pct: number; centre: string; label: string; title?: string; tone: 'pos' | 'gold' | 'neg'; word?: boolean
+}) {
+  const r = 23
+  const c = 2 * Math.PI * r
+  const f = Math.max(0, Math.min(1, pct))
+  return (
+    <div className="p9-gauge" title={title} role="img" aria-label={`${label}: ${centre}`}>
+      <span className="p9-ring">
+        <svg viewBox="0 0 54 54" aria-hidden>
+          <circle className="p9-ring-t" cx="27" cy="27" r={r} />
+          <circle className={`p9-ring-f ${tone}`} cx="27" cy="27" r={r}
+            strokeDasharray={c} strokeDashoffset={c * (1 - f)} transform="rotate(-90 27 27)" />
+        </svg>
+        <b className={`n9${word ? ' w' : ''}`}>{centre}</b>
+      </span>
+      <span className="p9-gl">{label}</span>
+    </div>
+  )
+}
+
+/** One figure in a grid of them: the number big, the label small. */
+function Stat({ n, l }: { n: React.ReactNode; l: string }) {
+  return <div className="p9-stat"><b className="n9">{n}</b><span>{l}</span></div>
 }
 
 /** LEARN A NEW SHIRT (1.9.10, retrain.ts): the manager's own players only.
