@@ -362,7 +362,9 @@ const fit = () => {
   const controlsTop = $('.controls').getBoundingClientRect().top
   view.setBand(top, host.clientHeight - controlsTop + 84)
 }
-new ResizeObserver(fit).observe(host); fit()
+// the controls grow while the speed check's chip is up, and shrink when it is closed
+{ const ro = new ResizeObserver(fit); ro.observe(host); ro.observe($('.controls')) }
+fit()
 
 // ---- score and commentary, read off the events up to the clock ----
 const pts: Record<string, number> = { TRY: 5, CON: 2, PEN: 3, DG: 3 }
@@ -664,7 +666,8 @@ requestAnimationFrame(tick)
   const chip = document.createElement('div')
   chip.className = 'speed glass'
   chip.textContent = 'Checking speed on this phone…'
-  root.querySelector('.match')!.appendChild(chip)
+  // in the controls, above the status line: nothing lies under it (fit() follows its height)
+  $('.controls').prepend(chip)
   const gpu = (() => {
     try {
       const gl = view.canvas.getContext('webgl2')

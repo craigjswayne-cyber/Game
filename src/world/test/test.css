@@ -178,8 +178,10 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 
 .hud { position: absolute; right: 8px; bottom: 58px; font: 11px/1.2 ui-monospace, monospace; color: #fff; background: rgba(0,0,0,.45); padding: 4px 6px; border-radius: 6px; pointer-events: none; }
 
-/* the speed check's verdict, for a screenshot */
-.speed { position: absolute; left: 12px; right: 12px; top: 50%; padding: 10px 14px; display: grid; gap: 2px; font-size: .9rem; color: var(--text-2); }
+/* the speed check's verdict, for a screenshot. It sits in the controls, above the
+   status line, so the story panel and the pitch band make room for it rather than
+   lying under it (it used to float over the middle commentary card) */
+.speed { position: relative; padding: 8px 14px; margin-bottom: 2px; display: grid; gap: 2px; font-size: .9rem; color: var(--text-2); }
 .speed b { font-family: var(--display); font-size: 1.15rem; color: var(--text); }
 .speed button { margin-top: 6px; justify-self: start; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(52,192,111,.65); background: transparent; color: var(--text); font: 700 .95rem var(--display); }
 .speed .x { position: absolute; top: 4px; right: 6px; margin: 0; border: 0; height: 32px; width: 32px; padding: 0; font-size: 1.3rem; }
