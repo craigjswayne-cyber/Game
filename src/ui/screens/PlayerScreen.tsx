@@ -9,6 +9,9 @@ import { keepJoker, keepJokerTerms } from '../../game/joker'
 import { agreeFee, agreePreContract, askingPrice, buyTerm, buyTermsDemand, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, personalTermsDemand, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
 import { openDate } from '../../game/window'
 import { FormPill, InjuryMark, PosBadge, SectionTitle, Stars, TwoStep, RewardedButton, spotNote } from '../components'
+import { Disc } from '../Disc'
+import '../styles/s9-common.css'
+import '../styles/s9-player.css'
 import { deskNat, natBarOf, natCallUp, natDrop, natWindow } from '../../game/country'
 import { natQualifies } from '../../game/nations'
 import { nationName } from '../../game/nations'
@@ -150,44 +153,47 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
 
   return (
     <>
-      <div className="tab-bar">
-        <button className={ptab === 'profile' ? 'active' : ''} onClick={() => setPtab('profile')}>{t('player.tabProfile')}</button>
-        <button className={ptab === 'attrs' ? 'active' : ''} onClick={() => setPtab('attrs')}>{t('player.tabAttributes')}</button>
-        <button className={ptab === 'career' ? 'active' : ''} onClick={() => setPtab('career')}>{t('player.tabCareer')}</button>
-      </div>
-      {ptab === 'profile' && <>
-      <div className="card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <div>
-            <h3 style={{ fontSize: '1.25rem' }}>{p.name}</h3>
+      {/* HIS CARD, ABOVE THE TABS (2.0 stage 9, the Player mockup): his disc,
+          his name in the display face, who and what he is, and his ability as
+          the big figure, on whichever of the three pages is open. Everything
+          the profile's first card said is here, in the same order. */}
+      <div className="card p9-hero" data-p9-hero>
+        <div className="p9-top">
+          <Disc colors={club?.colors} num={p.pos} size={56} label={posName(p.pos)} />
+          <div className="p9-who">
+            <h3 className="p9-name">{p.name}</h3>
             {/* HURT, SAID AT THE TOP (owner, 1.9.16: "it should show their
-                injury status in their profile"). The chip was eleventh in a
-                row of chips further down; a coach looking for his fly-half
-                needs it beside the name. */}
+                injury status in their profile") */}
             {p.injury && (
-              <div data-injury-top style={{ display: 'flex', alignItems: 'center', gap: 0, margin: '2px 0 4px -6px', color: 'var(--text-negative)', fontWeight: 700, fontSize: '0.8125rem' }}>
+              <div data-injury-top className="p9-inj">
                 <InjuryMark p={p} week={game.week} weeks={false} />
                 <span style={{ marginLeft: 6 }}>{t('player.injuredChip', { desc: injuryDesc(p.injury), n: Math.max(0, p.injury.until - game.week) })}</span>
               </div>
             )}
-            <div className="meta">
+            <div className="meta p9-line">
               <PosBadge pos={p.pos} /> {posName(p.pos)}
               {p.alt.length > 0 && <span className="muted">{t('player.alsoPlays', { pos: p.alt.join(', ') })}</span>}
             </div>
-            <div className="meta" style={{ marginTop: 3 }}>
+            <div className="meta p9-line">
               <Flag code={p.nat} /> {t('player.natLine', { country: nationName(p.nat), age: p.age })}
               {p.intl ? t('player.international') : ''}{p.youth ? t('player.academyGrad') : ''}
             </div>
             {club && (
-              <button className="meta club-link" style={{ color: 'var(--info)', fontWeight: 500, marginTop: 2 }}
-                onClick={() => go('club', club.id)}>
+              <button className="meta club-link p9-club" onClick={() => go('club', club.id)}>
                 {club.name} ›
               </button>
             )}
           </div>
-          <div style={{ textAlign: 'right' }}>
-            <Stars ca={shownCa(game, p)} />{shownCa(game, p) != null && know < 95 && <span className="muted" title={t('player.estimated')}> ?</span>}
-            <div style={{ marginTop: 4 }}><FormPill v={p.form} trend={formTrend(p)} /></div>
+          <div className="p9-ab">
+            {(() => {
+              const ca = shownCa(game, p)
+              return (
+                <span className="p9-abn n9">{ca == null ? '?' : Math.max(1, Math.min(99, Math.round(ca)))}
+                  {ca != null && know < 95 && <span className="p9-q" title={t('player.estimated')}>?</span>}</span>
+              )
+            })()}
+            <span className="p9-abl">{t('transfers.colAbility')}</span>
+            <span className="p9-form"><FormPill v={p.form} trend={formTrend(p)} /></span>
           </div>
         </div>
         {/* HIS STORY WITH YOU (1.8.4, stories.ts): one to three lines for the
@@ -196,13 +202,18 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           const story = playerStory(game, p)
           if (!story.length) return null
           return (
-            <div className="player-story" style={{ marginTop: 8, paddingTop: 6, borderTop: '1px solid var(--border)' }}>
+            <div className="player-story p9-story">
               {story.map(l => <div key={l.why} className="meta" style={{ fontStyle: 'italic' }}>{t(l.k, l.v)}</div>)}
             </div>
           )
         })()}
       </div>
-
+      <div className="tab-bar seg9">
+        <button className={ptab === 'profile' ? 'active' : ''} onClick={() => setPtab('profile')}>{t('player.tabProfile')}</button>
+        <button className={ptab === 'attrs' ? 'active' : ''} onClick={() => setPtab('attrs')}>{t('player.tabAttributes')}</button>
+        <button className={ptab === 'career' ? 'active' : ''} onClick={() => setPtab('career')}>{t('player.tabCareer')}</button>
+      </div>
+      {ptab === 'profile' && <>
       {/* ---- what this man is, in one sentence, before any numbers ----
           The profile opened with a wall of eighteen chips, all the same size and
           weight, so the two facts that actually decide whether you pick him -

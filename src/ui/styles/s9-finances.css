@@ -1,0 +1,37 @@
+/* 2.0 stage 9: the top of Finances (Finances.tsx), to the Finances mockup.
+   The cash is the one big figure, in the value gold; the wages are a bar
+   against the budget and the cap with every figure written under it. */
+.f9-top { padding: 13px 15px 12px; }
+.f9-cashrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; }
+.f9-top .bs-cash { padding: 0; min-width: 0; }
+.f9-l { font-family: var(--cond); font-weight: 700; font-size: 0.875rem; color: var(--text-secondary); }
+.bs-cash-amt.f9-cash { font-size: 3rem; line-height: 1; color: var(--gold); margin-top: 3px; }
+.bs-cash-amt.f9-cash.neg { color: var(--text-negative); }
+.f9-budget { text-align: right; margin-left: auto; }
+.f9-big { font-size: 1.75rem; line-height: 1.05; margin-top: 3px; }
+
+.f9-wages { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--glass-line); }
+.f9-whead { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; }
+.f9-h { font-family: var(--cond); font-weight: 700; font-size: 1.0625rem; }
+.f9-room { font-size: 0.8125rem; color: var(--text-secondary); }
+.f9-room .lg-amt { font-family: var(--cond); font-weight: 700; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.f9-bar {
+  position: relative; height: 8px; margin: 10px 0 8px;
+  border-radius: var(--radius-pill); background: var(--glass-3);
+}
+.f9-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-pill); background: var(--text-primary); }
+.f9-tick { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; border-radius: 1px; }
+.f9-tick.budget { background: var(--text-positive); }
+.f9-tick.cap { background: var(--text-negative); }
+.f9-keys {
+  display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: space-between;
+  font-size: 0.8125rem; color: var(--text-secondary);
+}
+.f9-keys b { color: var(--text-primary); font-size: 0.9375rem; }
+.f9-k.budget b { color: var(--text-positive); }
+.f9-k.cap b { color: var(--text-negative); }
+.f9-note { margin-top: 6px; font-size: 0.75rem; }
+.ledger-row.f9-caproom { margin-top: 6px; border-top: 1px solid var(--glass-line); padding: 7px 0 0; font-size: 0.875rem; }
+
+/* the season's sheet and the week: figures in the condensed face */
+.bs .ledger-row .lg-amt, .f9-top .lg-amt { font-family: var(--cond); font-size: 0.9375rem; }

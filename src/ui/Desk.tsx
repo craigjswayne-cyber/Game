@@ -102,7 +102,7 @@ export const deskRows = (desk: Desk): DeskRow[] => desk.thread ? [...desk.rows, 
  * and the gold edge goes on the hero only while something is waiting on the
  * manager, because that is the one thing on Home that genuinely needs him.
  */
-export function DeskCard({ desk, match, hero }: { desk: Desk; match: ReactNode; hero?: boolean }) {
+export function DeskCard({ desk, match, hero, inner }: { desk: Desk; match: ReactNode; hero?: boolean; inner?: boolean }) {
   const list = desk.decisions
   // two on show: the one Continue stops on first, and the first question
   // that can be answered here (or simply the next one). The count in the
@@ -112,7 +112,7 @@ export function DeskCard({ desk, match, hero }: { desk: Desk; match: ReactNode; 
   const open = shown.findIndex(d => d.pressId != null)
   const rows = hero ? [] : deskRows(desk)
   return (
-    <div className={`card desk-card${hero ? ' home-hero' : ''}${hero && list.length ? ' attn' : ''}`} data-desk data-home-hero={hero ? '' : undefined}>
+    <div className={`card desk-card${hero ? ' home-hero' : ''}${hero && list.length ? ' attn' : ''}`} data-desk data-home-hero={hero && !inner ? '' : undefined}>
       {/* one column on a phone; beside each other from 640px, so the
           landscape phone and the tablet read the desk without scrolling.
           The heading rides in the first column so the rows start level

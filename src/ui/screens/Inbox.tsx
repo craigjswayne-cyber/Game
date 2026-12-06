@@ -12,6 +12,7 @@ import { openBidFor } from '../../game/ai'
 import { ContextCard, ResponseNeeded } from '../ContextCard'
 import { newsGlyph } from '../glyphs'
 import { acc, accLine } from '../accent'
+import '../styles/s9-inbox.css'
 
 /** The inbox: one message at a time, with a recall window.
  *
@@ -217,7 +218,7 @@ export default function Inbox() {
 
   return (
     <>
-      <div className="reader-bar">
+      <div className="reader-bar i9-bar">
         {/* older is BACK in time, which is further down a newest-first list */}
         <button className="btn ghost tiny" disabled={i >= window20.length - 1}
           title={t('inbox.olderMessage')} aria-label={t('inbox.olderMessage')}
@@ -259,7 +260,7 @@ export default function Inbox() {
         ))}
       </nav>
       <div className="news-split">
-      <article className="reader">
+      <article className="reader i9-reader">
         {/* the source first, then the date: "RUCK.CO.UK · 22 AUG 2026" (1.8.7) */}
         <div className="when">{newsGlyph(n.type)} <Byline n={n} sep />{dayDate(n.season, n.week, dayOfStory(n))}</div>
         <h2>{newsSubject(n)}</h2>

@@ -1,0 +1,25 @@
+/* 2.0 stage 9: what the redesigned screens share. Only screens that ask for
+   it by class wear it, so the screens still to come are untouched.
+
+   THE SEGMENTED TABS (.tab-bar.seg9): the mockups' pill of glass with the
+   open tab lit, in place of the underline. The strip still scrolls when the
+   labels do not fit, and a tab is still never narrower than its label
+   (sidescroll holds both). */
+.tab-bar.seg9 {
+  margin: 8px 12px 4px; padding: 4px; gap: 2px;
+  background: var(--glass-2); border: 1px solid var(--glass-line); border-bottom: 1px solid var(--glass-line);
+  border-radius: var(--radius);
+  -webkit-mask-image: none; mask-image: none;
+  scrollbar-width: none;
+}
+.tab-bar.seg9::-webkit-scrollbar { display: none; }
+.tab-bar.seg9 button {
+  flex: 1 0 auto; min-height: 44px; padding: 8px 10px;
+  border: 0; border-radius: var(--radius-sm);
+  font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; letter-spacing: 0;
+  color: var(--text-secondary); background: transparent;
+}
+.tab-bar.seg9 button.active { color: var(--text-primary); background: var(--glass-3); border: 0; }
+
+/* figures in the bold condensed face with tabular digits */
+.n9 { font-family: var(--cond); font-weight: 700; font-variant-numeric: tabular-nums; }

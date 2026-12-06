@@ -1,0 +1,37 @@
+/* 2.0 stage 9: Competitions (Tables.tsx), to the Competitions mockup. The
+   table sits on one pane of glass with its heading; the points are the
+   figure the eye goes to; your side is the dot (LeagueTable) and a lit row. */
+.t9-panel {
+  margin: 6px 12px 8px; padding: 2px 0 8px;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+  overflow: hidden;
+}
+.t9-panel .section-title { text-transform: none; letter-spacing: 0; font-size: 1.125rem; padding: 11px 12px 4px; }
+.t9-panel .section-title .sub { text-transform: none; letter-spacing: 0; font-family: var(--sans); font-weight: 400; font-size: 0.8125rem; color: var(--text-secondary); }
+.t9-panel .tblwrap { background: transparent; border: 0; }
+.t9-panel .dtable th { background: var(--glass-tone); border-bottom: 1px solid var(--glass-line); font-family: var(--cond); font-size: 0.75rem; letter-spacing: .2px; text-transform: none; color: var(--text-secondary); }
+.t9-panel .dtable td { padding-top: 9px; padding-bottom: 9px; font-size: 0.875rem; border-bottom-color: transparent; }
+.t9-panel .ltable td.name { font-size: 0.9375rem; }
+.t9-panel .ltable td.num { font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; color: var(--text-secondary); }
+.t9-panel .ltable td:first-child { color: var(--text-primary); }
+.t9-panel .ltable td:last-child { color: var(--text-primary); font-size: 1.0625rem; }
+.t9-panel .ltable tr.me td { background: var(--glass-3); color: var(--text-primary); }
+.t9-panel > .meta { padding: 6px 12px 2px !important; }
+
+/* the round coming up */
+.t9-round { margin: 10px 12px 0; padding-top: 10px; border-top: 1px solid var(--glass-line); }
+.t9-rhead {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px;
+  font-family: var(--cond); font-weight: 700; font-size: 1.0625rem;
+}
+.t9-rhead .muted { font-family: var(--sans); font-weight: 400; font-size: 0.8125rem; }
+.t9-fx {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+  align-items: center; gap: 8px; min-height: 36px; cursor: pointer;
+  font-size: 0.9375rem; color: var(--text-secondary);
+}
+.t9-fx.me { color: var(--text-primary); font-weight: 700; }
+.t9-h { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t9-a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t9-v { color: var(--text-muted); font-size: 0.8125rem; }

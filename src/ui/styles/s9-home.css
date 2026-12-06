@@ -1,0 +1,90 @@
+/* 2.0 stage 9: the top of Home (Home.tsx), to the Home mockup. The next
+   match on its own pane of glass, what is waiting on the manager under it,
+   and the week's days under that. Crests carry the clubs' colours; the
+   interface keeps to the six roles. */
+.h9-top { display: block; }
+
+.h9-match.desk-match {
+  /* the desk block it was is now a panel of its own */
+  margin: 9px 12px; padding: 12px 15px 11px;
+  border: 1px solid var(--glass-line); border-radius: var(--radius);
+  background: var(--glass); cursor: pointer;
+}
+.h9-mhead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.h9-label {
+  min-width: 0; font-family: var(--cond); font-weight: 700; font-size: 0.875rem;
+  color: var(--text-secondary); overflow-wrap: anywhere;
+}
+.h9-days {
+  flex: none; font-family: var(--cond); font-weight: 700; font-size: 0.9375rem;
+  color: var(--gold); font-variant-numeric: tabular-nums;
+}
+.h9-teams.fx-line {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px;
+  margin: 9px 0 6px; font-family: var(--cond); font-weight: 700;
+  font-size: 1.625rem; line-height: 1.1; letter-spacing: 0;
+}
+.h9-side { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+.h9-name { min-width: 0; overflow-wrap: anywhere; }
+.h9-v { font-size: 1.0625rem; color: var(--text-secondary); }
+.h9-where { font-size: 0.875rem; color: var(--text-secondary); }
+.h9-match .desk-hook { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 5px; font-size: 0.875rem; }
+.h9-streak { font-weight: 700; }
+.h9-match .desk-stakes { font-size: 0.875rem; }
+.h9-analyst { margin-top: 5px; font-size: 0.9375rem; }
+
+/* the club's place, its last five and the board, under a hairline */
+.h9-stand {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--glass-line);
+  font-size: 0.875rem; color: var(--text-secondary);
+}
+.h9-pos { font-variant-numeric: tabular-nums; }
+.h9-pos b, .h9-board b {
+  font-family: var(--cond); font-weight: 700; font-size: 1.375rem; line-height: 1;
+  color: var(--text-primary); font-variant-numeric: tabular-nums;
+}
+.h9-form { display: inline-flex; gap: 4px; }
+.h9-chip {
+  display: inline-grid; place-items: center; width: 22px; height: 22px;
+  border: 1.5px solid var(--glass-line-2); border-radius: var(--radius-xs);
+  font-family: var(--cond); font-weight: 700; font-size: 0.75rem; color: var(--text-secondary);
+}
+.h9-chip.W { color: var(--text-positive); border-color: var(--text-positive); }
+.h9-chip.L { color: var(--text-negative); border-color: var(--text-negative); }
+.h9-board { margin-left: auto; white-space: nowrap; }
+
+/* what is waiting: the hairline only, the count in gold (the gold edge was
+   the old hero's; the mockup says it with the number) */
+.h9-top .desk-card.home-hero,
+.h9-top .desk-card.home-hero.attn { border-color: var(--glass-line); border-left-width: 1px; }
+.h9-top .desk-card .desk-sub { font-size: 1rem; text-transform: none; letter-spacing: 0; }
+.h9-top .desk-card .desk-n {
+  background: none; color: var(--gold); font-family: var(--cond); font-size: 1.0625rem;
+  padding: 0; min-width: 0;
+}
+
+/* the week's days */
+.h9-rail {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px;
+  list-style: none; padding: 5px; margin-top: 0;
+}
+.h9-day {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 5px 0 3px; border-radius: var(--radius-sm); border: 1px solid transparent;
+  min-width: 0;
+}
+.h9-dname { font-size: 0.75rem; color: var(--text-secondary); max-width: 100%; overflow: hidden; text-overflow: clip; white-space: nowrap; }
+.h9-dnum {
+  font-family: var(--cond); font-weight: 700; font-size: 1.125rem; line-height: 1.1;
+  font-variant-numeric: tabular-nums; color: var(--text-primary);
+}
+.h9-dmark { height: 14px; display: grid; place-items: center; }
+.h9-dot { width: 5px; height: 5px; border-radius: var(--radius-pill); background: var(--info); }
+.h9-day.past .h9-dnum, .h9-day.past .h9-dname { color: var(--text-muted); }
+.h9-day.today { background: var(--glass-3); }
+.h9-day.match { border-color: var(--gold); }
+
+@media (min-width: 640px) {
+  .h9-teams.fx-line { font-size: 1.875rem; }
+}

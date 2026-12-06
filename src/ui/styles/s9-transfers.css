@@ -1,0 +1,19 @@
+/* 2.0 stage 9: the Transfer centre (Transfers.tsx), to the Transfers
+   mockup. The money and the window on one strip of glass; the market list
+   with a disc in the player's club kit for his position, the ability in the
+   bold condensed face and the value in gold. */
+.chips.x9-top {
+  position: sticky; top: 0; z-index: 5; margin: 0; padding: 9px 12px 8px;
+  background: var(--glass); border-bottom: 1px solid var(--glass-line);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+  gap: 6px;
+}
+.x9-top .chip { background: var(--glass-2); font-size: 0.8125rem; padding: 5px 9px; color: var(--text-secondary); }
+.x9-top .chip b { color: var(--text-primary); font-size: 0.9375rem; }
+.x9-top .x9-window { margin-left: auto; color: var(--info); font-weight: 500; }
+.x9-top .x9-window.open { color: var(--text-positive); font-weight: 700; }
+
+/* the market list */
+.dtable td.x9-pos { padding-top: 5px; padding-bottom: 5px; }
+.dtable td.x9-val { color: var(--gold); font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; }
+.x9-market .dtable td .ovr { outline: 0; min-width: 1.6em; font-family: var(--cond); font-size: 1rem; }

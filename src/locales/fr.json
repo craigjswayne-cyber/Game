@@ -313,6 +313,9 @@
     "memSetWorse": "Votre {unit_k} recule sur les {m} derniers matchs : ballons perdus sur votre introduction, de {a} % à {b} %"
   },
   "home": {
+    "daysTo": "{n} jours",
+    "standing": "sur {n} · {pts} pts",
+    "thisWeek": "Cette semaine",
     "jobCentre": "La bourse aux postes",
     "clubJobsOpen": {
       "one": "{n} poste en club disponible. Prenez-le en plus de la sélection, ou continuez ainsi.",
@@ -494,6 +497,10 @@
     "depthInjured_f": "blessée"
   },
   "selection": {
+    "heldHint": "Touchez un autre maillot pour échanger",
+    "heldList": "Liste de l'effectif",
+    "heldCancel": "Annuler",
+    "pitchNums": "niveau {ab}, forme {form}, condition {cond} %",
     "startingXV": "XV de départ",
     "bestXV": "Meilleur XV",
     "tapTwo": "touchez-en deux pour les échanger",
@@ -560,7 +567,6 @@
     "allComps": "Toutes comp.",
     "leagueTable": "Classement",
     "champions": "Champions : {club}",
-    "roundsPlayed": "{n} journées jouées",
     "noGamesYet": "aucun match joué",
     "knockoutNoTable": "Cette compétition se joue à élimination directe, il n'y a donc pas de classement. Choisissez un championnat ci-dessus.",
     "thisWeekend": "Ce week-end",
@@ -667,6 +673,9 @@
     "listLabel": "Messages"
   },
   "tables": {
+    "roundsPlayed": {"one": "{n} journée jouée", "other": "{n} journées jouées"},
+    "thisRound": "Ce week-end",
+    "nextRound": "Prochaine journée",
     "internationals": "Internationaux",
     "honours": "Palmarès",
     "knockoutStages": "Phases finales",

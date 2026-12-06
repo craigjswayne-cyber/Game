@@ -307,6 +307,9 @@
   "memSetWorse": "Jou {unit_k} het die afgelope {m} wedstryde verswak: eie bal verloor, van {a}% tot {b}%"
  },
  "home": {
+  "daysTo": "{n} dae",
+  "standing": "van {n} · {pts} pte",
+  "thisWeek": "Hierdie week",
   "jobCentre": "Die werksentrum",
   "clubJobsOpen": {
    "one": "{n} klubpos beskikbaar. Neem dit saam met jou land, of gaan voort soos jy is.",
@@ -481,6 +484,10 @@
   "statusFringeDesc_f": "Sy is vertel waar sy staan. Sy verwag niks nie en wil dalk weg."
  },
  "selection": {
+  "heldHint": "Tik op 'n ander trui om te ruil",
+  "heldList": "Groeplys",
+  "heldCancel": "Kanselleer",
+  "pitchNums": "vermoë {ab}, vorm {form}, fiksheid {cond}%",
   "startingXV": "Begin-XV",
   "bestXV": "Beste XV",
   "tapTwo": "tik twee om te ruil",
@@ -544,7 +551,6 @@
   "allComps": "Alle komps",
   "leagueTable": "Ligapuntestand",
   "champions": "Kampioene: {club}",
-  "roundsPlayed": "{n} rondes gespeel",
   "noGamesYet": "nog geen wedstryde gespeel nie",
   "knockoutNoTable": "Hierdie kompetisie is 'n uitklopkompetisie, so daar is geen puntestand om te wys nie. Kies 'n liga hierbo.",
   "thisWeekend": "Hierdie naweek",
@@ -648,6 +654,9 @@
   "listLabel": "Boodskappe"
  },
  "tables": {
+  "roundsPlayed": {"one": "{n} rondte gespeel", "other": "{n} rondtes gespeel"},
+  "thisRound": "Hierdie naweek",
+  "nextRound": "Volgende rondte",
   "internationals": "Internasionale",
   "honours": "Eerbewyse",
   "knockoutStages": "Uitklopfases",
