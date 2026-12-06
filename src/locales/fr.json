@@ -3677,6 +3677,31 @@
     "wirePrevStory": "Article précédent"
   },
   "dayroom": {
+    "fBalance": "Trésorerie",
+    "fBudget": "Budget transferts",
+    "fConfidence": "Confiance",
+    "fQuestions": "Questions",
+    "fOpen": "Mercato ouvert",
+    "fShut": "Mercato fermé",
+    "fShutsThis": "Ferme cette semaine",
+    "fShutsNext": "Ferme dans une semaine",
+    "fBids": "Offres à traiter",
+    "fRankings": "Nouveau classement de l'agence",
+    "fTopSenior": "Meilleur du monde",
+    "fTopKid": "Pépite",
+    "fDeals": "Contrats à régler",
+    "fAvailable": "Disponibles",
+    "fOut": "Absents",
+    "fTired": "Fatigués",
+    "fEmphasis": "Accent",
+    "fXvTired": "Fatigués dans le XV",
+    "fFlat": "Moral en berne",
+    "fFinal": "La finale",
+    "fUnbeaten": "Invaincus depuis {n}",
+    "fTies": "Matchs",
+    "fSeen": "Vu",
+    "fBack": "De retour à l'entraînement",
+    "fYours": "Les vôtres",
     "available": "{fit} disponibles sur {all}.",
     "availableOut": "{fit} disponibles sur {all}, {n} indisponibles.",
     "away": "à l'extérieur",
@@ -10966,6 +10991,13 @@
     "momentOk": "Noté"
   },
   "help": {
+    "week": {
+      "days": {
+        "title": "La semaine",
+        "body": "Continuer fait avancer la semaine jour par jour, du lundi au match. Un jour sans rien à signaler est sauté. Chaque ligne ouvre l'écran concerné ; les Notes gardent le détail.",
+        "example": "Exemple : une semaine calme, c'est deux pressions jusqu'au match ; une semaine chargée, cinq."
+      }
+    },
     "player": {
       "ability": {
         "title": "Niveau",

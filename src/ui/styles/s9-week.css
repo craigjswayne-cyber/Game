@@ -1,0 +1,146 @@
+/* THE WEEK (2.0 menus, DayRoom.tsx). One sheet of glass: the day on the week's
+   timeline, each piece of business as one row that is its own door, the
+   papers, and the Notes. The parts are the kit's (kit.css); what is here is
+   only how this screen lays them out, plus three things the kit does not
+   have yet: the row, the W/D/L chip and the closed Notes. Prefix wk-. */
+
+.wk-sheet { margin-top: 10px; }
+
+/* ---- the lead: the day, big, on the week's line ---- */
+.wk-sheet .day-head { padding: 14px 0 12px; background: none; border-bottom: 0; }
+.wk-lead-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.wk-sheet .day-head .dh-day {
+  flex: 1 1 auto; min-width: 0;
+  font-family: var(--cond); font-weight: 700; font-size: 2.5rem; line-height: 0.9; letter-spacing: 0.02em;
+  text-transform: uppercase; color: var(--text-primary); overflow-wrap: anywhere;
+}
+.wk-lead-top .k-help { height: 24px; margin-top: 4px; }
+.wk-lead-sub { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 2px 12px; margin: 7px 0 12px; }
+.wk-sheet .day-head .dh-theme, .wk-sheet .day-head .dh-date {
+  margin: 0; font-family: var(--cond); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.9px;
+  text-transform: uppercase; color: var(--text-secondary); white-space: nowrap;
+}
+.wk-sheet .day-head .dh-theme { color: var(--text-primary); }
+.wk-sheet .k-tl-txt { font-family: var(--cond); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
+
+/* ---- the rows: a mark, what it holds, the door ---- */
+.wk-rows { padding: 0; }
+.wk-rows:empty { display: none; }
+.wk-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box;
+  min-height: 60px; padding: 12px 0; margin: 0;
+  background: none; border: 0; border-top: 1px solid var(--glass-line); border-radius: 0;
+  color: var(--text-primary); font: inherit; text-align: left;
+}
+.wk-row:first-child { border-top: 0; }
+button.wk-row { cursor: pointer; }
+button.wk-row:active { background: var(--row-hover-bg); }
+button.wk-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
+.wk-mark { flex: none; width: 44px; display: flex; align-items: center; justify-content: center; align-self: flex-start; }
+.wk-ico {
+  width: 40px; height: 40px; display: grid; place-items: center; box-sizing: border-box;
+  border: 1px solid var(--glass-line-2); border-radius: var(--radius-pill);
+  font-size: 1.125rem; color: var(--text-secondary);
+}
+.wk-ico .glyph { vertical-align: 0; }
+.wk-row.gold .wk-ico { color: var(--gold); border-color: var(--gold); }
+.wk-row.danger .wk-ico { color: var(--text-negative); border-color: var(--danger); }
+.wk-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.wk-label {
+  font-family: var(--cond); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.9px;
+  text-transform: uppercase; color: var(--text-secondary);
+}
+.wk-label { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.wk-label-r { flex: none; color: var(--gold); }
+.wk-label-r b { font-size: 0.9375rem; }
+.wk-row.gold .wk-label { color: var(--gold); }
+.wk-row.danger .wk-label { color: var(--text-negative); }
+.wk-go { flex: none; width: 14px; text-align: right; font-size: 1.25rem; line-height: 1; color: var(--text-muted); }
+.wk-line { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.wk-line > .k-fig { flex: 0 0 auto; }
+.wk-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.wk-sheet .k-tag { line-height: 1.1; white-space: nowrap; }
+.wk-sheet .k-tag.pos { color: var(--text-positive); border-color: var(--text-positive); }
+.wk-info > b { color: var(--info); }
+.wk-sub { font-size: 0.8125rem; line-height: 1.3; color: var(--text-secondary); }
+.wk-title {
+  font-family: var(--cond); font-weight: 700; font-size: 1.5rem; line-height: 1.05; color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+/* the one line of voice a row may keep: two lines at most, the rest is in Notes */
+.wk-voice {
+  font-size: 0.8125rem; line-height: 1.35; color: var(--text-primary);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.wk-voice b { color: var(--gold); }
+
+/* Saturday's score, in the display face */
+.wk-score { display: flex; align-items: center; gap: 10px; }
+.wk-score > b { font-size: 2.25rem; line-height: 0.9; color: var(--text-primary); }
+.wk-res.won .wk-score > b { color: var(--text-positive); }
+.wk-res.lost .wk-score > b { color: var(--text-negative); }
+.wk-res .wk-mark, .wk-match .wk-mark { padding-top: 2px; }
+
+/* the boardroom: the ring is the mark, with its label under it */
+.wk-board .wk-mark { width: auto; min-width: 44px; }
+.wk-board .k-ring-w { gap: 4px; }
+.wk-board .k-ring > b { font-size: 1rem; }
+
+/* men on lines: disc, name and a small fact, a figure or a tag at the right */
+.wk-men { display: flex; flex-direction: column; gap: 8px; }
+.wk-man { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.wk-man .disc { flex: none; }
+.wk-man-n { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.wk-man-n b { font-size: 0.875rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wk-man-n small { font-size: 0.75rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wk-man-n small::first-letter { text-transform: uppercase; }
+.wk-man-r {
+  flex: none; font-family: var(--cond); font-weight: 700; font-variant-numeric: tabular-nums;
+  font-size: 1.25rem; line-height: 1; color: var(--text-primary);
+}
+.wk-man-r.danger { color: var(--text-negative); }
+.wk-man-r.pos { color: var(--text-positive); }
+.wk-man-r.gold { color: var(--gold); }
+.wk-man-r .k-tag { display: block; font-size: 0.75rem; max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; }
+
+/* the last five: W, D, L chips (the kit's strip is bars; Home has these as .h9-chip) */
+.wk-form { display: flex; gap: 4px; height: 1.375rem; align-items: center; }
+.wk-form i {
+  display: grid; place-items: center; width: 20px; height: 20px; box-sizing: border-box; font-style: normal;
+  border: 1.5px solid var(--glass-line-2); border-radius: var(--radius-xs);
+  font-family: var(--cond); font-weight: 700; font-size: 0.75rem; color: var(--text-secondary);
+}
+.wk-form i.W { color: var(--text-positive); border-color: var(--text-positive); }
+.wk-form i.L { color: var(--text-negative); border-color: var(--text-negative); }
+
+/* ---- lists inside the sheet: the papers, the rest of the round ---- */
+.wk-list .day-story { padding: 0; min-height: 44px; gap: 12px; font-size: 0.875rem; }
+.wk-list .day-story .ds-ico { width: 44px; text-align: center; font-size: 1.125rem; color: var(--text-secondary); }
+.wk-list .day-story .ds-subj { padding: 8px 0; }
+.wk-list .day-story .ds-go { width: 14px; text-align: right; font-size: 1.25rem; line-height: 1; }
+.wk-list .day-story:first-of-type { border-top: 0; }
+.wk-list .day-fx { padding: 7px 0; gap: 8px; font-size: 0.875rem; }
+.wk-list .day-fx:first-of-type { border-top: 0; }
+.wk-list .k-h { margin-bottom: 4px; }
+.wk-list.k-sec { padding-bottom: 6px; }
+
+/* ---- Notes: closed until asked for ---- */
+.wk-notes-sec.k-sec { padding: 0; }
+.wk-notes > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px;
+  list-style: none; cursor: pointer;
+  font-family: var(--cond); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.9px;
+  text-transform: uppercase; color: var(--text-secondary);
+}
+.wk-notes > summary::-webkit-details-marker { display: none; }
+.wk-notes > summary b { font-size: 0.9375rem; color: var(--text-primary); margin-left: auto; }
+.wk-notes > summary::after { content: '›'; font-size: 1.25rem; line-height: 1; width: 14px; text-align: right; color: var(--text-muted); font-family: var(--sans); font-weight: 400; }
+.wk-notes[open] > summary::after { transform: rotate(90deg); text-align: center; }
+.wk-notes > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
+.wk-notes p { margin: 0 0 10px; font-size: 0.875rem; line-height: 1.45; color: var(--text-primary); }
+.wk-notes p:last-child { margin-bottom: 14px; }
+
+/* figures in a row take the room their words need, so a long label in
+   another language is not cut while a short one beside it has room to spare */
+.wk-row .k-figs > .k-fig { flex: 0 1 auto; }
+.wk-row .k-figs > .k-fig:last-child { flex: 1 1 auto; }

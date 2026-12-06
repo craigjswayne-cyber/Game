@@ -110,7 +110,7 @@ try {
   let weekSeen = 0, weekWithSlot = 0
   for (let tap = 0; tap < 10; tap++) {
     if (await page.locator('text=Kick off').count()) break
-    if (await page.locator('.day-next').count()) { weekSeen++; if (await slotUp()) weekWithSlot++ }
+    if (await page.locator('.day-head').count()) { weekSeen++; if (await slotUp()) weekWithSlot++ }
     for (const label of ['On to the week', 'Next story', 'Get On With The Week']) {
       const b = page.locator(`text=${label}`)
       if (await b.count()) { await b.first().click(); await page.waitForTimeout(200) }

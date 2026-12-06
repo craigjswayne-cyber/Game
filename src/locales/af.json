@@ -3598,6 +3598,31 @@
   "wirePrevStory": "Vorige storie"
  },
  "dayroom": {
+  "fBalance": "Balans",
+  "fBudget": "Oordragbegroting",
+  "fConfidence": "Vertroue",
+  "fQuestions": "Vrae",
+  "fOpen": "Venster oop",
+  "fShut": "Venster toe",
+  "fShutsThis": "Sluit dié week",
+  "fShutsNext": "Sluit volgende week",
+  "fBids": "Bodde om te antwoord",
+  "fRankings": "Nuwe agentskap-ranglys",
+  "fTopSenior": "Wêreld se beste",
+  "fTopKid": "Wonderkind",
+  "fDeals": "Kontrakte om te reël",
+  "fAvailable": "Beskikbaar",
+  "fOut": "Uit",
+  "fTired": "Moeg",
+  "fEmphasis": "Klem",
+  "fXvTired": "Moeg in die XV",
+  "fFlat": "Lae moraal",
+  "fFinal": "Die eindstryd",
+  "fUnbeaten": "{n} onoorwonne",
+  "fTies": "Wedstryde",
+  "fSeen": "Gekyk",
+  "fBack": "Terug by oefening",
+  "fYours": "Joune",
   "available": "{fit} van {all} beskikbaar.",
   "availableOut": "{fit} van {all} beskikbaar, {n} onbeskikbaar.",
   "away": "weg",
@@ -10767,6 +10792,13 @@
   "momentOk": "Reg so"
  },
  "help": {
+  "week": {
+   "days": {
+    "title": "Die week",
+    "body": "Gaan voort stap deur die week, een dag op 'n slag, van Maandag tot die wedstryd. 'n Dag sonder iets word oorgeslaan. Elke ry maak die skerm oop wat dit hanteer; Notas hou die besonderhede.",
+    "example": "Voorbeeld: 'n stil week is twee tikke tot die wedstryd, 'n besige een vyf."
+   }
+  },
   "player": {
    "ability": {
     "title": "Vermoë",

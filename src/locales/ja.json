@@ -3451,6 +3451,31 @@
   "wirePrevStory": "前の記事"
  },
  "dayroom": {
+  "fBalance": "残高",
+  "fBudget": "移籍予算",
+  "fConfidence": "信頼",
+  "fQuestions": "質問",
+  "fOpen": "ウィンドウ開放中",
+  "fShut": "ウィンドウ閉鎖中",
+  "fShutsThis": "今週で閉まる",
+  "fShutsNext": "来週で閉まる",
+  "fBids": "未回答の入札",
+  "fRankings": "エージェンシー最新ランキング",
+  "fTopSenior": "世界最高",
+  "fTopKid": "ワンダーキッド",
+  "fDeals": "要対応の契約",
+  "fAvailable": "出場可能",
+  "fOut": "離脱中",
+  "fTired": "疲労",
+  "fEmphasis": "重点",
+  "fXvTired": "XVの疲労",
+  "fFlat": "士気低下",
+  "fFinal": "決勝戦",
+  "fUnbeaten": "{n}戦無敗",
+  "fTies": "カード",
+  "fSeen": "視聴済み",
+  "fBack": "練習に復帰",
+  "fYours": "自クラブ",
   "available": "{all}人中{fit}人が出場可能。",
   "availableOut": "{all}人中{fit}人が出場可能、{n}人は離脱中。",
   "away": "アウェイ",
@@ -10242,6 +10267,13 @@
   "momentOk": "確認"
  },
  "help": {
+  "week": {
+   "days": {
+    "title": "一週間",
+    "body": "「続ける」で週は月曜から試合まで一日ずつ進む。何もない日は飛ばされる。各行をタップすると担当の画面が開き、詳しい説明は「メモ」にある。",
+    "example": "例：静かな週は試合まで2タップ、忙しい週は5タップ。"
+   }
+  },
   "player": {
    "ability": {
     "title": "能力",

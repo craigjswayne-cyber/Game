@@ -3593,6 +3593,31 @@
   "wirePrevStory": "Previous story"
  },
  "dayroom": {
+  "fBalance": "Balance",
+  "fBudget": "Transfer budget",
+  "fConfidence": "Confidence",
+  "fQuestions": "Questions",
+  "fOpen": "Window open",
+  "fShut": "Window shut",
+  "fShutsThis": "Shuts this week",
+  "fShutsNext": "Shuts next week",
+  "fBids": "Bids to answer",
+  "fRankings": "New agency rankings",
+  "fTopSenior": "World's best",
+  "fTopKid": "Wonderkid",
+  "fDeals": "Deals to settle",
+  "fAvailable": "Available",
+  "fOut": "Out",
+  "fTired": "Tired",
+  "fEmphasis": "Emphasis",
+  "fXvTired": "Tired in XV",
+  "fFlat": "Low morale",
+  "fFinal": "The final",
+  "fUnbeaten": "Unbeaten in {n}",
+  "fTies": "Ties",
+  "fSeen": "Watched",
+  "fBack": "Back in training",
+  "fYours": "Yours",
   "available": "{fit} of {all} available.",
   "availableOut": "{fit} of {all} available, {n} unavailable.",
   "away": "away",
@@ -10723,6 +10748,13 @@
   "momentOk": "Noted"
  },
  "help": {
+  "week": {
+   "days": {
+    "title": "The week",
+    "body": "Continue walks the week a day at a time, Monday to the match. A day with nothing on it is skipped. Each row opens the screen that deals with it; Notes holds the detail.",
+    "example": "Example: a quiet week is two taps to the match, a busy one five."
+   }
+  },
   "player": {
    "ability": {
     "title": "Ability",

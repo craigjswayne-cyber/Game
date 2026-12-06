@@ -3620,6 +3620,31 @@
   "wirePrevStory": "Noticia anterior"
  },
  "dayroom": {
+  "fBalance": "Saldo",
+  "fBudget": "Presupuesto de fichajes",
+  "fConfidence": "Confianza",
+  "fQuestions": "Preguntas",
+  "fOpen": "Ventana abierta",
+  "fShut": "Ventana cerrada",
+  "fShutsThis": "Cierra esta semana",
+  "fShutsNext": "Cierra la próxima semana",
+  "fBids": "Ofertas por responder",
+  "fRankings": "Nuevas clasificaciones de la agencia",
+  "fTopSenior": "El mejor del mundo",
+  "fTopKid": "Perla",
+  "fDeals": "Contratos por resolver",
+  "fAvailable": "Disponibles",
+  "fOut": "De baja",
+  "fTired": "Cansados",
+  "fEmphasis": "Prioridad",
+  "fXvTired": "Cansados en el XV",
+  "fFlat": "Ánimo bajo",
+  "fFinal": "La final",
+  "fUnbeaten": "{n} sin perder",
+  "fTies": "Eliminatorias",
+  "fSeen": "Visto",
+  "fBack": "De vuelta a los entrenamientos",
+  "fYours": "Tuyos",
   "available": "{fit} de {all} disponibles.",
   "availableOut": "{fit} de {all} disponibles, {n} de baja.",
   "away": "fuera",
@@ -10717,6 +10742,13 @@
   "momentOk": "Entendido"
  },
  "help": {
+  "week": {
+   "days": {
+    "title": "La semana",
+    "body": "Continuar avanza la semana día a día, del lunes al partido. Un día sin nada se salta. Cada fila abre la pantalla que se ocupa de ello; las Notas guardan el detalle.",
+    "example": "Ejemplo: una semana tranquila son dos toques hasta el partido; una movida, cinco."
+   }
+  },
   "player": {
    "ability": {
     "title": "Nivel",
