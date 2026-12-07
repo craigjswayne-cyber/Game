@@ -55,3 +55,49 @@
 .tq-word { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .tq-word .k-n { font-size: 1.5rem; line-height: 1; color: var(--gold); }
 .tq-word-l { flex: 1 1 60%; min-width: 0; font-size: 0.8125rem; line-height: 1.35; color: var(--text-secondary); }
+
+/* ---- the lead of a choice: the chosen one drawn large, its reading beside it ---- */
+.tq-lead { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 4px 12px; align-items: center; margin-bottom: 10px; }
+.tq-lead-art { border-radius: var(--radius-sm); overflow: hidden; line-height: 0; border: 1px solid var(--glass-line); }
+.tq-lead-art svg.dg { display: block; width: 100%; height: auto; }
+.tq-lead-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.tq-lead-txt .k-bar { width: 100%; }
+.tq-lead-name { font-family: var(--cond); font-weight: 700; font-size: 1.375rem; line-height: 1.05; color: var(--text-primary); overflow-wrap: anywhere; }
+.tq-lead-d { grid-column: 1 / -1; margin-top: 6px; font-size: 0.8125rem; line-height: 1.35; color: var(--text-secondary); }
+
+/* ---- choice tiles: a drawing and a name, no box of their own ---- */
+.tq .tq-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0; margin: 0; }
+.tq .tq-tiles.tq-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tq .tq-tiles.tq-five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.tq .tq-tiles > .speech-tile {
+  display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; min-height: 48px;
+  padding: 3px 3px 5px; margin: 0; text-align: center;
+  background: none; border: 1px solid transparent; border-radius: var(--radius-sm);
+}
+.tq .tq-tiles > .speech-tile::after, .tq .tq-tiles > .speech-tile::before { content: none; }
+.tq .tq-tiles > .speech-tile.sel { border-color: var(--primary); background: var(--glass-3); }
+.tq .tq-tiles > .speech-tile svg.dg { display: block; width: 100%; height: auto; border-radius: var(--radius-xs); }
+.tq .tq-tiles > .speech-tile b {
+  display: block; font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; line-height: 1.1;
+  color: var(--text-secondary); overflow-wrap: anywhere; hyphens: auto;
+}
+.tq .tq-tiles > .speech-tile.sel b { color: var(--text-primary); }
+.tq .tq-tiles .sp-txt { display: flex; flex-direction: column; gap: 4px; padding: 0; min-width: 0; }
+.tq .tq-tiles .rt-bar { display: block; height: 3px; margin: 0 6px; border-radius: 2px; background: var(--glass-line-2); overflow: hidden; }
+.tq .tq-tiles .rt-bar > i { display: block; height: 100%; background: var(--primary); }
+
+/* ---- the goal kickers, under the posts ---- */
+.tq-posts { position: relative; display: grid; grid-template-columns: 1fr 1fr; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--glass-line); isolation: isolate; }
+.tq-posts-g { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.tq-kicker {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; min-height: 112px;
+  padding: 30px 6px 10px; background: none; border: 0; color: var(--on-art); font: inherit; cursor: pointer;
+}
+.tq-kicker:active { background: var(--pitch-veil-soft); }
+.tq-kicker-ord { font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: .9px; text-transform: uppercase; color: var(--on-art-soft); }
+.tq-kicker-none {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; box-sizing: border-box;
+  border: 1.5px dashed var(--on-art-soft); font-family: var(--cond); font-weight: 700; color: var(--on-art-soft);
+}
+.tq-kicker-nm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; line-height: 1.1; }
+.tq-kicker-n { font-family: var(--cond); font-weight: 700; font-size: 0.75rem; color: var(--on-art-soft); font-variant-numeric: tabular-nums; }

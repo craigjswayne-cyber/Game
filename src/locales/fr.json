@@ -11074,6 +11074,11 @@
       }
     },
     "tactics": {
+      "kickers": {
+        "title": "Buteurs",
+        "body": "Le premier buteur prend tous les coups de pied au but. Le second le remplace quand le premier n'est plus sur le terrain. Sans nom, l'adjoint confie le tee au meilleur pied présent.",
+        "example": "Exemple : un premier buteur remplacé à la 60e laisse le tee au second."
+      },
       "repeat": {
         "title": "Devenir prévisible",
         "body": "Un curseur gardé à l'extrême cinq semaines de suite coûte de l'énergie à l'effectif, et les analystes adverses s'y préparent. Le ramener vers le milieu efface l'effet.",

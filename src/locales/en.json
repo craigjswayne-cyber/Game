@@ -10836,6 +10836,11 @@
    }
   },
   "tactics": {
+   "kickers": {
+    "title": "Goal kickers",
+    "body": "The first kicker takes every kick at goal. The second takes over when the first is off the pitch. With nobody named, the assistant gives the tee to the best boot on the field.",
+    "example": "Example: a first kicker subbed at 60 minutes hands the tee to the second."
+   },
    "repeat": {
     "title": "Becoming readable",
     "body": "A dial held at an extreme for five weeks running costs the squad extra energy, and opposing analysts set up for it. Moving the dial back towards the middle clears it.",

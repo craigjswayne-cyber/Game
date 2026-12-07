@@ -10826,6 +10826,11 @@
    }
   },
   "tactics": {
+   "kickers": {
+    "title": "Pateadores",
+    "body": "El primer pateador lanza todos los tiros a palos. El segundo le releva cuando el primero no está en el campo. Sin nadie nombrado, el ayudante da el tee al mejor pie en el campo.",
+    "example": "Ejemplo: un primer pateador sustituido en el minuto 60 deja el tee al segundo."
+   },
    "repeat": {
     "title": "Volverse previsible",
     "body": "Un dial mantenido en un extremo cinco semanas seguidas cuesta energía extra a la plantilla, y los analistas rivales se preparan para ello. Devolverlo hacia el centro lo corrige.",

@@ -10887,6 +10887,11 @@
    }
   },
   "tactics": {
+   "kickers": {
+    "title": "Calciatori",
+    "body": "Il primo calciatore tira ogni calcio ai pali. Il secondo subentra quando il primo non è in campo. Senza nomi, l'assistente affida il tee al miglior piede in campo.",
+    "example": "Esempio: un primo calciatore sostituito al 60' lascia il tee al secondo."
+   },
    "repeat": {
     "title": "Diventare prevedibili",
     "body": "Una regolazione tenuta all'estremo per cinque settimane di fila costa energia in più alla rosa, e gli analisti avversari si preparano. Riportarla verso il centro annulla l'effetto.",

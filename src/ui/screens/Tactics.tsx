@@ -6,7 +6,7 @@ import { planSlots, useStore } from '../../store'
 import { XV_SLOTS, type Player } from '../../game/model'
 import { DEF_SLIDER_INFO, PRESETS, SLIDER_INFO, ZONE_PLANS, defSliderReadout, sliderReadout, zonePlan, type ZoneId, BRK_SLIDER_INFO, brkSliderReadout } from '../../game/tactics'
 import { ROLE_BY_ID, rolesForSlot } from '../../game/roles'
-import { HelpTip, PosBadge, SectionTitle } from '../components'
+import { PosBadge, SectionTitle } from '../components'
 import { Disc, DiscScope } from '../Disc'
 import { analystClaim, analystForm, analystRead, prepLabel, unitLabel } from '../../game/analyst'
 import { assistantAdvice } from '../../game/analysis'
@@ -29,7 +29,7 @@ import { rowNavTr } from '../rowNav'
 import { Veil } from '../Veil'
 import { acc, accLine } from '../accent'
 import { surname } from '../../game/surname'
-import { Section, Sheet } from '../kit/index'
+import { Bar, Section, Sheet, Tag } from '../kit/index'
 import { BOARD_SPOTS, BoardGrass, boardAt, boardKit } from '../PickBoard'
 import '../styles/s9-tactics.css'
 
@@ -287,51 +287,54 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
       </div>}
 
       {ttab === 'setp' && spSub === 'calls' && <>
-        {/* ---- four questions, in the order a coach asks them ----
-            This page had six blocks, two long explainer paragraphs and a stat
-            line on every tile reading "62% drilled · called 4x this season ·
-            worth +3%" (user: "set piece page feels too confusing - simplify").
-            Three of those numbers say the same thing, so each tile now carries
-            one: how well drilled the move is, and what that is worth today. The
-            explainers are gone and the page states its own rule once, at the
-            top. */}
-        <div className="card" style={{ ...acc('var(--gold)') }}>
-          <div className="meta">
-            {t('tacticsScreen.setPieceRuleRest')}
-          </div>
-        </div>
+        {/* THE CALL ON THE PITCH (2.0 menus). Each of the two questions leads
+            with the chosen call drawn large on the grass, how well drilled it
+            is as a bar and what that is worth today as a tag; the other calls
+            are small drawings under it, a tap away. The rule that sat in a
+            gold card is the "?" (help.tactics.setPiece), and a call's line is
+            shown for the chosen one only. */}
+        <Sheet className="tq-sheet" data-tq="calls">
         {([['lineout', 'tacticsScreen.lineoutCall', DEFAULT_LINEOUT, 'lineoutCall'],
-           ['scrum', 'tacticsScreen.scrumCall', DEFAULT_SCRUM, 'scrumCall']] as const).map(([kind, heading, dflt, key]) => (
-          <div key={kind}>
-            <SectionTitle>{t(heading)}</SectionTitle>
-            <div className={`routine-grid sp-routines sp-${kind}`}>
+           ['scrum', 'tacticsScreen.scrumCall', DEFAULT_SCRUM, 'scrumCall']] as const).map(([kind, heading, dflt, key]) => {
+          const cur = ROUTINES.find(r => r.kind === kind && (tac[key] ?? dflt) === r.id)
+          const ce = cur ? routineEffect(club, cur.id) : null
+          return (
+          <Section key={kind} title={t(heading)} help={kind === 'lineout' ? 'tactics.setPiece' : undefined}>
+            {cur && ce && (
+              <div className="tq-lead" data-lead={cur.id}>
+                <div className="tq-lead-art">{kind === 'lineout' ? <LineoutDiagram call={cur.id} /> : <ScrumDiagram call={cur.id} />}</div>
+                <div className="tq-lead-txt">
+                  <b className="tq-lead-name">{t(cur.name)}</b>
+                  <Bar value={Math.round(ce.drilled)} label={t('tacticsScreen.drilled', { pct: Math.round(ce.drilled) })} figure="" tone="action" />
+                  <Tag tone={ce.mult >= 1.02 ? 'gold' : ce.mult <= 0.98 ? 'danger' : undefined}>
+                    {(ce.mult >= 1.02 ? t('tacticsScreen.worth', { pct: Math.round((ce.mult - 1) * 100) })
+                      : ce.mult <= 0.98 ? t('tacticsScreen.costing', { pct: Math.round((1 - ce.mult) * 100) }) : t('tacticsScreen.aboutLevel')).replace(/^[,\u3001\uff0c\s]+/, '')}
+                  </Tag>
+                </div>
+                <div className="tq-lead-d">{t(cur.desc)}</div>
+              </div>
+            )}
+            <div className={`routine-grid sp-routines sp-${kind} tq-tiles`}>
               {ROUTINES.filter(r => r.kind === kind).map(r => {
                 const on = (tac[key] ?? dflt) === r.id
                 const e = routineEffect(club, r.id)
-                // THE CALL, DRAWN (1.8.0, owner: "I want them to be more
-                // visual"): the whiteboard picture sits above the words, so
-                // the jumper and the drive are seen before they are read
                 return (
                   <button key={r.id} className={`speech-tile sp-call${on ? ' sel' : ''}`} aria-pressed={on}
-                    data-call={r.id}
+                    data-call={r.id} title={t(r.desc)}
                     onClick={() => { tac[key] = r.id; noteUse('playbook'); touch() }}>
                     {kind === 'lineout' ? <LineoutDiagram call={r.id} /> : <ScrumDiagram call={r.id} />}
                     <span className="sp-txt">
                       <b>{t(r.name)}</b>
-                      <span className="d">{t(r.desc)}</span>
-                      <span className="rt-bar"><i style={{ width: `${e.drilled}%` }} /></span>
-                      <span className="d">
-                        {t('tacticsScreen.drilled', { pct: Math.round(e.drilled) })}
-                        {e.mult >= 1.02 ? t('tacticsScreen.worth', { pct: Math.round((e.mult - 1) * 100) })
-                          : e.mult <= 0.98 ? t('tacticsScreen.costing', { pct: Math.round((1 - e.mult) * 100) }) : t('tacticsScreen.aboutLevel')}
-                      </span>
+                      <span className="rt-bar" role="img" aria-label={t('tacticsScreen.drilled', { pct: Math.round(e.drilled) })}><i style={{ width: `${e.drilled}%` }} /></span>
                     </span>
                   </button>
                 )
               })}
             </div>
-          </div>
-        ))}
+          </Section>
+          )
+        })}
+        </Sheet>
         <div className="spacer" />
       </>}
 
@@ -342,37 +345,71 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
       </>}
 
       {ttab === 'setp' && spSub === 'kicking' && <>
-        <SectionTitle>{t('tacticsScreen.goalKickers')}</SectionTitle>
-        {/* THE KICKERS READ LIKE THE LEADERSHIP CARD (owner, 1.8.1: "make the
-            goal kickers section tidier"). Two native selects of forty names
-            each, every option a sentence ("Name (FH) - goal kicking 17"), were
-            the last stack of dropdowns on the page. Each job is now a row that
-            says who holds it, and a tap opens the same sheet the captaincy
-            uses, the squad in goal-kicking order with a bar to read it by.
-            THE WHOLE SQUAD, not the fifteen (owner, v1.1.18: "you should be
-            able to pick anyone in the whole squad to be a back up kicker").
-            Naming a man who is not on the pitch is safe: the engine only
-            honours a named kicker it finds on the field and uninjured
-            (matchEngine: the named-kicker check requires onPitch), so
-            otherwise the assistant's best-boot pick stands, same as a blank
-            slot that day. */}
-        <div className="card">
-          {[0, 1].map(slot => {
-            const cur = (tac.kickers ?? [])[slot] ?? null
-            const p = cur != null ? game.players[cur] : undefined
-            return (
-              <button key={slot} className="lead-row lead-btn kick-btn" onClick={() => setKickSlot(slot)} aria-haspopup="dialog">
-                <span className="lead-tag">{slot + 1}</span>
-                <span className="fact-label">{t(slot === 0 ? 'tacticsScreen.first' : 'tacticsScreen.second')}</span>
-                <span className="lead-who">
-                  {p ? <>{p.name} <span className="muted">{p.pos} · {p.a.goa}</span></> : <span className="muted">{t('tacticsScreen.assistantPicks')}</span>}
-                </span>
-                <span className="lead-chev"><IcoChevron /></span>
-              </button>
-            )
-          })}
-          <div className="meta" style={{ marginTop: 5 }}>{t('tacticsScreen.kickerNote')}</div>
-        </div>
+        <Sheet className="tq-sheet" data-tq="kicking">
+        {/* THE KICKERS, UNDER THE POSTS (2.0 menus): the two jobs as two discs
+            on the grass, first and second, each a door to the squad in
+            goal-kicking order. THE WHOLE SQUAD, not the fifteen (owner,
+            v1.1.18). Naming a man who is not on the pitch is safe: the engine
+            only honours a named kicker it finds on the field and uninjured,
+            so otherwise the assistant's best-boot pick stands. The rule is
+            the "?" (help.tactics.kickers). */}
+        <Section title={t('tacticsScreen.goalKickers')} help="tactics.kickers">
+          <div className="tq-posts">
+            <svg className="tq-posts-g" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              {[0, 1, 2, 3, 4, 5].map(i => <rect key={i} x={i * 20} y={0} width={20.5} height={40} style={{ fill: i % 2 ? 'var(--hl-grass-b)' : 'var(--hl-grass-a)' }} />)}
+              <line x1={0} y1={9} x2={120} y2={9} style={{ stroke: 'var(--dg-chalk-soft)', strokeWidth: 0.6 }} />
+              <g style={{ stroke: 'var(--dg-chalk)', strokeWidth: 1.1, fill: 'none', strokeLinecap: 'round' }}>
+                <line x1={55} y1={1.5} x2={55} y2={9} /><line x1={65} y1={1.5} x2={65} y2={9} /><line x1={55} y1={6} x2={65} y2={6} />
+              </g>
+            </svg>
+            {[0, 1].map(slot => {
+              const cur = (tac.kickers ?? [])[slot] ?? null
+              const p = cur != null ? game.players[cur] : undefined
+              const at = cur != null ? tac.lineup.indexOf(cur) : -1
+              return (
+                <button key={slot} className="kick-btn tq-kicker" onClick={() => setKickSlot(slot)} aria-haspopup="dialog">
+                  <span className="tq-kicker-ord">{t(slot === 0 ? 'tacticsScreen.first' : 'tacticsScreen.second')}</span>
+                  {p ? <Disc kit={kit} num={at >= 0 ? at + 1 : undefined} size={36} label={p.name} />
+                    : <span className="tq-kicker-none" aria-hidden="true">{slot + 1}</span>}
+                  <span className="tq-kicker-nm">{p ? surname(p.name) : t('tacticsScreen.assistantPicks')}</span>
+                  {p && <span className="tq-kicker-n">{p.pos} · {p.a.goa}</span>}
+                </button>
+              )
+            })}
+          </div>
+        </Section>
+        {/* THREE CHOICES, EACH DRAWN: getting out of the 22, the kind of
+            kick, and the kickable penalty. Four drawings abreast on the
+            grass; the chosen one's line under them. Unset is no exit plan,
+            Balanced and Ask, on the screen and in the engine alike. */}
+        {([
+          ['exit', 'tacticsScreen.exiting', tac.exit ?? null, (id: string) => { tac.exit = id as typeof tac.exit },
+            [['box', 'tacticsScreen.exitBox', 'tacticsScreen.exitBoxDesc'], ['long', 'tacticsScreen.exitLong', 'tacticsScreen.exitLongDesc'],
+             ['counter', 'tacticsScreen.exitCounter', 'tacticsScreen.exitCounterDesc'], ['fifty22', 'tacticsScreen.exitFifty22', 'tacticsScreen.exitFifty22Desc']]],
+          ['kick', 'tacticsScreen.kickStyle', tac.kickStyle ?? 'balanced', (id: string) => { tac.kickStyle = id as typeof tac.kickStyle },
+            [['territory', 'tacticsScreen.kickTerritory', 'tacticsScreen.kickTerritoryDesc'], ['contest', 'tacticsScreen.kickContest', 'tacticsScreen.kickContestDesc'],
+             ['attack', 'tacticsScreen.kickAttack', 'tacticsScreen.kickAttackDesc'], ['balanced', 'tacticsScreen.kickBalanced', 'tacticsScreen.kickBalancedDesc']]],
+          ['pen', 'tacticsScreen.kickablePenalty', tac.penaltyCall ?? 'ask', (id: string) => { tac.penaltyCall = id as typeof tac.penaltyCall },
+            [['ask', 'tacticsScreen.penAsk', 'tacticsScreen.penAskDesc'], ['posts', 'tacticsScreen.penPosts', 'tacticsScreen.penPostsDesc'],
+             ['corner', 'tacticsScreen.penCorner', 'tacticsScreen.penCornerDesc'], ['tap', 'tacticsScreen.penTap', 'tacticsScreen.penTapDesc']]],
+        ] as [string, string, string | null, (id: string) => void, [string, string, string][]][]).map(([g, heading, cur, set, opts]) => (
+          <Section key={g} title={t(heading)}>
+            <div className="sp-grid tq-tiles tq-four">
+              {opts.map(([id, label, desc]) => {
+                const on = cur === id
+                return (
+                  <button key={id} className={`speech-tile sp-card${on ? ' sel' : ''}`} aria-pressed={on} data-opt={`${g}-${id}`} title={t(desc)}
+                    onClick={() => { set(id); touch() }}>
+                    {g === 'exit' ? <ExitDiagram id={id} /> : g === 'kick' ? <KickStyleDiagram id={id} /> : <PenaltyDiagram id={id} />}
+                    <b>{t(label)}</b>
+                  </button>
+                )
+              })}
+            </div>
+            {cur && <div className="tq-lead-d" data-opt-line={g}>{t(opts.find(o => o[0] === cur)?.[2] ?? '')}</div>}
+          </Section>
+        ))}
+        </Sheet>
         {kickSlot != null && (() => {
           const setKicker = (v: number | null) => {
             const ks = [...(tac.kickers ?? [null, null])]
@@ -408,100 +445,6 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
           )
         })()}
 
-        <SectionTitle>{t('tacticsScreen.exiting')}</SectionTitle>
-        <div className="card">
-          <div className="sp-grid">
-            {([
-              ['box', 'tacticsScreen.exitBox'],
-              ['long', 'tacticsScreen.exitLong'],
-              ['counter', 'tacticsScreen.exitCounter'],
-              ['fifty22', 'tacticsScreen.exitFifty22'],
-            ] as const).map(([id, label]) => {
-              // unset is no exit plan at all, which is what the engine plays:
-              // it used to light up Long, and tapping the lit tile then
-              // switched on an effect the screen had claimed was already on
-              const on = tac.exit === id
-              return (
-                <button key={id} className={`speech-tile sp-card${on ? ' sel' : ''}`} aria-pressed={on} data-opt={`exit-${id}`}
-                  onClick={() => { tac.exit = id; touch() }}>
-                  <ExitDiagram id={id} />
-                  <b>{t(label)}</b>
-                </button>
-              )
-            })}
-          </div>
-          {tac.exit && (
-            <div className="meta" style={{ marginTop: 6 }}>
-              {t(({
-                box: 'tacticsScreen.exitBoxDesc',
-                long: 'tacticsScreen.exitLongDesc',
-                counter: 'tacticsScreen.exitCounterDesc',
-                fifty22: 'tacticsScreen.exitFifty22Desc',
-              })[tac.exit])}
-            </div>
-          )}
-        </div>
-
-        {/* KICKING STYLE (1.7.3): what kind of kick, where the Game Plan's
-            kicking dial says how many. Unset is Balanced, on the screen and in
-            the engine alike, as unset is no plan on the exit row above. */}
-        <SectionTitle>{t('tacticsScreen.kickStyle')}</SectionTitle>
-        <div className="card">
-          <div className="sp-grid">
-            {([
-              ['territory', 'tacticsScreen.kickTerritory'],
-              ['contest', 'tacticsScreen.kickContest'],
-              ['attack', 'tacticsScreen.kickAttack'],
-              ['balanced', 'tacticsScreen.kickBalanced'],
-            ] as const).map(([id, label]) => {
-              const on = (tac.kickStyle ?? 'balanced') === id
-              return (
-                <button key={id} className={`speech-tile sp-card${on ? ' sel' : ''}`} aria-pressed={on} data-opt={`kick-${id}`}
-                  onClick={() => { tac.kickStyle = id; touch() }}>
-                  <KickStyleDiagram id={id} />
-                  <b>{t(label)}</b>
-                </button>
-              )
-            })}
-          </div>
-          <div className="meta" style={{ marginTop: 6 }}>
-            {t(({
-              territory: 'tacticsScreen.kickTerritoryDesc',
-              contest: 'tacticsScreen.kickContestDesc',
-              attack: 'tacticsScreen.kickAttackDesc',
-              balanced: 'tacticsScreen.kickBalancedDesc',
-            })[tac.kickStyle ?? 'balanced'])}
-          </div>
-        </div>
-
-        <SectionTitle>{t('tacticsScreen.kickablePenalty')}</SectionTitle>
-        <div className="card">
-          <div className="sp-grid">
-            {([
-              ['ask', 'tacticsScreen.penAsk'],
-              ['posts', 'tacticsScreen.penPosts'],
-              ['corner', 'tacticsScreen.penCorner'],
-              ['tap', 'tacticsScreen.penTap'],
-            ] as const).map(([id, label]) => {
-              const on = (tac.penaltyCall ?? 'ask') === id
-              return (
-                <button key={id} className={`speech-tile sp-card${on ? ' sel' : ''}`} aria-pressed={on} data-opt={`pen-${id}`}
-                  onClick={() => { tac.penaltyCall = id; touch() }}>
-                  <PenaltyDiagram id={id} />
-                  <b>{t(label)}</b>
-                </button>
-              )
-            })}
-          </div>
-          <div className="meta" style={{ marginTop: 6 }}>
-            {t(({
-              ask: 'tacticsScreen.penAskDesc',
-              posts: 'tacticsScreen.penPostsDesc',
-              corner: 'tacticsScreen.penCornerDesc',
-              tap: 'tacticsScreen.penTapDesc',
-            })[tac.penaltyCall ?? 'ask'])}
-          </div>
-        </div>
         <div className="spacer" />
       </>}
 
