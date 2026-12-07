@@ -250,3 +250,5 @@
 .tq .slider-row.tq-dial input[type=range] { inset: -6px 0; }
 .tq .slider-row.tq-dial { padding: 4px 0 6px; }
 .tq .slider-row .tq-dial-ends { margin: -2px 0 0; }
+.tq .mv-preview { scroll-margin-top: 120px; }
+.tq-bench .b23-sname { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; text-align: center; }

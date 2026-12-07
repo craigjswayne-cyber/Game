@@ -89,7 +89,12 @@ export default function MovesSection({ game, club, touch }: { game: GameState; c
   const both = !!current('moveMain', SLOTS[1][3]) && !!current('moveAlt', SLOTS[2][3])
   const mix = mixOf(tac)
 
-  const choose = (id: string) => { setPick(id); setChoosing(false) }
+  // the board is at the top of the sheet, so a move tapped far down the list
+  // brings the board back into view: the tap is answered where it is drawn
+  const choose = (id: string) => {
+    setPick(id); setChoosing(false)
+    requestAnimationFrame(() => document.querySelector('.mv-card .mv-preview')?.scrollIntoView({ block: 'nearest' }))
+  }
   const place = (s: SlotDef) => {
     if (!m || !s[3](m)) return
     tac[s[2]] = m.id
