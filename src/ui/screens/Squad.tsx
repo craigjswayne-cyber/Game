@@ -172,8 +172,8 @@ export default function Squad() {
   // the position column, so it sorts by position as that column did.
   const kit = boardKit(club.colors)
   const discCol: Col<Player> = {
-    id: 'pos', head: t('squad.colPos'), width: 38, sort: 'pos', ascFirst: true,
-    cell: p => <Disc kit={kit} num={p.pos} size={26} label={p.pos} />,
+    id: 'pos', head: t('squad.colPos'), width: 36, sort: 'pos', ascFirst: true,
+    cell: p => <Disc kit={kit} num={p.pos} size={24} label={p.pos} />,
   }
   // the ledger (F18), once a man per render however many columns read it
   const ledger = new Map<number, ReturnType<typeof ledgerRow>>()
@@ -396,10 +396,10 @@ export default function Squad() {
         const room = wageRoom(game, club)
         return (
           <Sheet className="sq9-lead" data-senior-places={n}>
-            <Section help="squad.lead">
+            <Section>
               <FigureRow>
                 <Figure value={n} still unit={`/${SQUAD_LIMIT}`} label={t('squad.firstTeam')} tone={n >= SQUAD_LIMIT ? 'gold' : undefined} />
-                <Figure value={mean(p => p.age).toFixed(1)} label={t('squad.leadAge')} />
+                <Figure value={mean(p => p.age).toFixed(1)} label={t('squad.leadAge')} help="squad.lead" />
                 <Figure value={Math.round(mean(p => p.cond))} still unit="%" label={t('player.fitness')} tone={mean(p => p.cond) < 80 ? 'danger' : undefined} />
                 <Figure value={room} format={fmtWage} label={t('transfers.wageRoom')} tone={room < 0 ? 'danger' : undefined} memo="sqWageRoom" />
               </FigureRow>
