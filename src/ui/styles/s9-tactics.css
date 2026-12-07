@@ -1,0 +1,315 @@
+/* TACTICS (2.0 menus, Tactics.tsx). One sheet of glass a tab, and the lead
+   of each is the pitch: the team sheet board's grass, chalk and numbered
+   discs (the pattern of s9-selection.css, copied here so that file is left
+   alone). The parts are the kit's (kit.css); what is here is how this screen
+   lays them out, plus what the kit does not have: the pitch, a choice tile
+   with its drawing, and the dial (a bar with a clear mark). Prefix tq-. */
+
+.tq-sheet { margin-top: 8px; }
+/* every drawing on this screen stands on the board's grass (Craig, 6 Dec:
+   the pitch, as the team sheet board and the match have it), not the slate
+   board 11-tactics.css gives a diagram elsewhere */
+.tq svg.dg, .tq .tq-posts-g {
+  --hl-grass-a: #3a7034; --hl-grass-b: #3f7839;
+  --dg-chalk: rgba(255, 255, 255, 0.78); --dg-chalk-soft: rgba(255, 255, 255, 0.42); --dg-chalk-faint: rgba(255, 255, 255, 0.2);
+  --dg-shade: rgba(0, 0, 0, 0.14);
+  outline: 0;
+}
+
+/* ---- the pitch: grass is the world, not glass ---- */
+.tq-pitch.form-pitch {
+  --chalk: rgba(255, 255, 255, .5);
+  position: relative; margin: 0; height: auto; aspect-ratio: 25 / 33;
+  max-width: 420px; margin-left: auto; margin-right: auto;
+  border-radius: var(--radius); overflow: hidden; isolation: isolate;
+  background: none; border: 1px solid var(--glass-line); padding: 0;
+}
+.tq-pitch::before, .tq-pitch::after { content: none !important; }
+.tq-pitch .xvp-grass { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.tq-pitch .xvp-grass .g-a { fill: #3a7034; }
+.tq-pitch .xvp-grass .g-b { fill: #3f7839; }
+.tq-pitch .xvp-grass .g-ingoal { fill: #346630; }
+.tq-pitch .xvp-grass .g-chalk { stroke: var(--chalk); stroke-width: 1.25; fill: none; vector-effect: non-scaling-stroke; }
+.tq-pitch .xvp-grass .g-chalk * { vector-effect: non-scaling-stroke; }
+.tq-pitch .xvp-grass .g-dash { stroke-dasharray: 5 6; }
+.tq-pitch .xvp-grass .g-bar { stroke: rgba(255, 255, 255, .85); stroke-width: 2.5; }
+.tq-pitch .xvp-grass .g-post { fill: #f4f1ea; }
+
+/* one man: the disc's centre stands on his spot, in either hold of the phone */
+.tq-pitch .form-chip {
+  position: absolute; z-index: 1; left: var(--fx); top: var(--fy);
+  width: 76px; max-width: 23%; min-width: 0; min-height: 48px;
+  transform: translate(-50%, -18px);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: none; border: 0; padding: 2px 0 3px; border-radius: var(--radius-sm);
+  color: var(--on-art); font: inherit; cursor: pointer;
+}
+.tq-pitch .form-chip:active { background: var(--pitch-veil-soft); }
+.tq-pitch .form-chip .fc-name {
+  max-width: 100%; box-sizing: border-box; margin: 0; padding: 0 4px; border-radius: var(--radius-xs);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; outline: 0;
+  font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; line-height: 15px; letter-spacing: 0;
+  background: var(--pitch-veil-soft);
+}
+.tq-pitch .form-chip .fc-role {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 0 4px; border-radius: var(--radius-xs); line-height: 13px;
+  font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: .4px;
+  background: var(--gold-fill); color: var(--on-gold);
+}
+
+/* ---- a word from the physio: one line, gold, never a box ---- */
+.tq-word { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.tq-word .k-n { font-size: 1.5rem; line-height: 1; color: var(--gold); }
+.tq-word-l { flex: 1 1 60%; min-width: 0; font-size: 0.8125rem; line-height: 1.35; color: var(--text-secondary); }
+
+/* ---- the lead of a choice: the chosen one drawn large, its reading beside it ---- */
+.tq-lead { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 4px 12px; align-items: center; margin-bottom: 10px; }
+.tq-lead-art { border-radius: var(--radius-sm); overflow: hidden; line-height: 0; border: 1px solid var(--glass-line); }
+.tq-lead-art svg.dg { display: block; width: 100%; height: auto; }
+.tq-lead-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.tq-lead-txt .k-bar { width: 100%; padding: 0; }
+.tq-lead-n { font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; letter-spacing: .4px; color: var(--text-secondary); margin-bottom: -4px; }
+.tq-lead-name { font-family: var(--cond); font-weight: 700; font-size: 1.375rem; line-height: 1.05; color: var(--text-primary); overflow-wrap: anywhere; }
+.tq-lead-d { grid-column: 1 / -1; margin-top: 6px; font-size: 0.8125rem; line-height: 1.35; color: var(--text-secondary); }
+
+/* ---- choice tiles: a drawing and a name, no box of their own ---- */
+.tq .tq-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0; margin: 0; }
+.tq .tq-tiles.tq-four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tq .tq-tiles.tq-five { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.tq .tq-tiles > .speech-tile {
+  display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; min-height: 48px;
+  padding: 3px 3px 5px; margin: 0; text-align: center;
+  background: none; border: 1px solid transparent; border-radius: var(--radius-sm);
+}
+.tq .tq-tiles > .speech-tile::after, .tq .tq-tiles > .speech-tile::before { content: none; }
+.tq .tq-tiles > .speech-tile.sel { border-color: var(--primary); background: var(--glass-3); }
+.tq .tq-tiles > .speech-tile svg.dg { display: block; width: 100%; height: auto; border-radius: var(--radius-xs); }
+.tq .tq-tiles > .speech-tile b {
+  display: block; font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; line-height: 1.1;
+  color: var(--text-secondary); overflow-wrap: anywhere; hyphens: auto;
+}
+.tq .tq-tiles > .speech-tile.sel b { color: var(--text-primary); }
+.tq .tq-tiles .sp-txt { display: flex; flex-direction: column; gap: 4px; padding: 0; min-width: 0; }
+.tq .tq-tiles .rt-bar { display: block; height: 3px; margin: 0 6px; border-radius: 2px; background: var(--glass-line-2); overflow: hidden; }
+.tq .tq-tiles .rt-bar > i { display: block; height: 100%; background: var(--primary); }
+
+/* ---- the goal kickers, under the posts ---- */
+.tq-posts { position: relative; display: grid; grid-template-columns: 1fr 1fr; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--glass-line); isolation: isolate; }
+.tq-posts-g { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.tq-kicker {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; min-height: 112px;
+  padding: 30px 6px 10px; background: none; border: 0; color: var(--on-art); font: inherit; cursor: pointer;
+}
+.tq-kicker:active { background: var(--pitch-veil-soft); }
+.tq-kicker-ord { font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: .9px; text-transform: uppercase; color: var(--on-art-soft); }
+.tq-kicker-none {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; box-sizing: border-box;
+  border: 1.5px dashed var(--on-art-soft); font-family: var(--cond); font-weight: 700; color: var(--on-art-soft);
+}
+.tq-kicker-nm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; line-height: 1.1; }
+.tq-kicker-n { font-family: var(--cond); font-weight: 700; font-size: 0.75rem; color: var(--on-art-soft); font-variant-numeric: tabular-nums; }
+
+/* ---- the bench: the split as a figure and pips, the eight on the grass ---- */
+.tq .split-grid.tq-tiles > .speech-tile { align-items: center; gap: 5px; padding: 8px 4px; }
+.tq-split-n { font-size: 1.75rem; line-height: 1; color: var(--text-secondary); }
+.tq-split-n i { font-style: normal; padding: 0 2px; color: var(--text-muted); }
+.tq .speech-tile.sel .tq-split-n { color: var(--text-primary); }
+.tq .split-grid .split-pips { margin: 0; gap: 3px; justify-content: center; }
+.tq .split-grid .split-pips i { width: 8px; height: 8px; }
+.tq-clock { margin-top: 12px; }
+.tq-clock .bclock-bar { margin-top: 0; }
+.tq-bench { position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--glass-line); isolation: isolate; padding: 12px 4px 10px; }
+.tq-bench .b23 { margin: 0; }
+.tq-bench .b23-bench { background: none; border: 0; padding: 0; }
+.tq-bench .b23-seats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 2px; }
+.tq-bench .b23-seat { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 0; background: none; border: 0; color: var(--on-art); text-align: center; }
+.tq-bench .b23-seat .pos-badge { display: none; }
+.tq-bench .b23-sname { max-width: 100%; font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; line-height: 1.1; color: var(--on-art); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+.tq-bench .b23-brief { font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; color: var(--on-art-soft); }
+.tq-bench .b23-brief.on { color: var(--on-gold); background: var(--gold-fill); border-radius: var(--radius-xs); padding: 0 4px; }
+.tq-bench .b23-brief .brief-ico svg { width: 12px; height: 12px; }
+.tq .brief-list { margin: 8px 0 0; padding: 0; }
+.tq .brief-row { padding: 6px 0; border-top: 1px solid var(--glass-line); background: none; border-radius: 0; }
+
+/* ---- prep: five focuses abreast, the plans as rows ---- */
+.tq .prep-grid.tq-tiles { padding: 0; }
+.tq .prep-grid.tq-tiles > .prep-card { flex-direction: column; align-items: center; gap: 5px; padding: 8px 2px; min-height: 64px; position: relative; grid-column: auto; }
+.tq .prep-grid .prep-card .prep-ico { width: 32px; height: 32px; }
+.tq .prep-grid .prep-card b { font-size: 0.75rem; }
+.tq-pick { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; padding: 0; border-radius: 50%; background: var(--gold); }
+.tq .prep-line { margin: 8px 0 0; }
+.tq .prep-plans { padding: 0; }
+.tq .plan-stack { gap: 0; }
+.tq .plan-opt { background: none; border: 0; border-top: 1px solid var(--glass-line); border-radius: 0; padding: 10px 0 10px 12px; min-height: 48px; position: relative; }
+.tq .plan-opt:first-child { border-top: 0; }
+.tq .plan-opt.on { background: none; outline: 0; }
+.tq .plan-opt.on::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--primary); }
+.tq .plan-opt.on .opt-main { color: var(--primary); }
+.tq .prep-plans .prep-line { margin: 8px 0 0; }
+.tq .k-hx .prep-info { margin: -12px 0; }
+
+/* ---- styles: what it beats and what beats it ---- */
+.tq .st-tag { font-size: 0.8125rem; line-height: 1.25; color: var(--text-secondary); }
+.tq-vs.good { color: var(--text-positive); }
+.tq-vs.bad { color: var(--text-negative); }
+.tq-match { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
+.tq-pod { margin-top: 12px; }
+.tq .k-notes-b p { margin: 0 0 8px; font-size: 0.8125rem; line-height: 1.4; color: var(--text-secondary); }
+.tq .k-notes-b p b { color: var(--text-primary); }
+
+/* ---- fine tune: the pitch in three zones, a column of choices under each ---- */
+.tq svg.dg.tq-zones { display: block; width: 100%; height: auto; aspect-ratio: 120 / 34; border-radius: var(--radius-sm); }
+.tq-zone-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.tq .tq-zone { display: flex; flex-direction: column; gap: 5px; padding: 0; min-width: 0; }
+.tq .tq-zone .zone-label { margin: 0 0 1px; text-align: center; font-size: 0.6875rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tq .tq-zone .preset-chip {
+  width: 100%; min-height: 44px; margin: 0; padding: 4px 4px; justify-content: center; text-align: center; white-space: normal; line-height: 1.1;
+  background: none; border: 1px solid var(--glass-line-2); color: var(--text-secondary); font-size: 0.8125rem;
+}
+.tq .tq-zone .preset-chip::before { content: none; }
+.tq .tq-zone .preset-chip.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.tq .tq-chips { padding: 0; margin: 0 0 8px; }
+.tq-voice { margin-top: 10px; }
+
+/* ---- the dial: a bar with a clear mark ---- */
+.tq .dial-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.tq .slider-row.tq-dial { padding: 6px 0 8px; }
+.tq-dial-top { display: flex; align-items: baseline; gap: 8px; }
+.tq-dial-top b { font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; color: var(--text-primary); }
+.tq-dial-w { flex: 1 1 auto; min-width: 0; font-size: 0.75rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tq-dial-n { margin-left: auto; font-size: 1.25rem; line-height: 1; color: var(--text-primary); }
+.tq-dial-bar { position: relative; height: 44px; --at: calc(14px + (100% - 28px) * var(--v) / 100); }
+.tq-dial-bar::before { content: ''; position: absolute; left: 0; right: 0; top: 19px; height: 6px; border-radius: 3px; background: var(--glass-line-2); }
+.tq-dial-fill { position: absolute; left: 0; top: 19px; height: 6px; width: var(--at); border-radius: 3px; background: var(--primary); }
+.tq-dial-mark { position: absolute; left: var(--at); top: 10px; width: 4px; height: 24px; margin-left: -2px; border-radius: 2px; background: var(--text-primary); }
+.tq-dial-tick { position: absolute; left: calc(14px + (100% - 28px) * var(--v) / 100); top: 13px; width: 2px; height: 18px; margin-left: -1px; background: var(--gold); text-decoration: none; }
+.tq .slider-row.tq-dial input[type=range] {
+  position: absolute; inset: 0; width: 100%; height: 44px; margin: 0; padding: 0;
+  -webkit-appearance: none; appearance: none; background: none; cursor: pointer;
+}
+.tq-dial input[type=range]::-webkit-slider-runnable-track { background: none; height: 44px; }
+.tq-dial input[type=range]::-moz-range-track { background: none; height: 44px; }
+.tq-dial input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 44px; background: transparent; border: 0; }
+.tq-dial input[type=range]::-moz-range-thumb { width: 28px; height: 44px; background: transparent; border: 0; }
+.tq-dial input[type=range]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
+.tq .slider-row .tq-dial-ends { margin: -6px 0 0; font-size: 0.6875rem; color: var(--text-muted); }
+.tq-dial-read { margin-top: 4px; }
+
+/* ---- the playbook: the board leads, slots as rows, moves by family ---- */
+.tq .k-sec.mv-card { display: block; }
+.tq .mv-card > * + * { margin-top: 10px; }
+.tq .mv-card > .k-h { margin-bottom: 8px; }
+.tq .mv-preview { padding: 0; background: none; gap: 8px; }
+.tq .mv-board svg { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); }
+.tq .mv-head b { font-size: 1.375rem; line-height: 1.05; }
+.tq .mv-preview .tq-lead-d { margin-top: 0; }
+.tq .mv-coach b { font-size: 0.8125rem; color: var(--text-primary); }
+.tq-still { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; border-radius: var(--radius-sm); overflow: hidden; line-height: 0; cursor: pointer; }
+.tq-still svg.dg { display: block; width: 100%; height: auto; }
+.tq-still-n {
+  position: absolute; left: 8px; bottom: 8px; padding: 2px 8px; border-radius: var(--radius-xs);
+  font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; line-height: 1.3;
+  background: var(--pitch-veil); color: var(--on-art);
+}
+.tq .mv-calls { gap: 0; }
+.tq .mv-callchip { background: none; border: 0; border-top: 1px solid var(--glass-line); border-radius: 0; min-height: 44px; padding: 6px 0; margin: 0; }
+.tq .mv-callchip:first-child { border-top: 0; }
+.tq .mv-callchip::before { content: none; }
+.tq .mv-callchip.on { background: none; }
+.tq .mv-callchip.on b, .tq .mv-callchip.on span { color: var(--primary); }
+.tq .mv-row { background: none; border: 1px solid var(--glass-line); min-height: 48px; }
+.tq .mv-row.on { border-color: var(--primary); background: var(--glass-3); }
+.tq .mv-row.mv-in { border-color: var(--gold); }
+.tq .mv-row.mv-in.on { border-color: var(--primary); }
+.tq-more { margin-top: 8px; }
+.tq-more > summary {
+  display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; list-style: none;
+  font-family: var(--cond); font-weight: 700; font-size: 0.75rem; letter-spacing: .9px; text-transform: uppercase; color: var(--text-secondary);
+}
+.tq-more > summary::-webkit-details-marker { display: none; }
+.tq-more[open] > summary span { transform: rotate(90deg); }
+.tq-more p { margin: 0 0 8px; font-size: 0.8125rem; line-height: 1.4; color: var(--text-secondary); }
+.tq-more p b { color: var(--text-primary); }
+.tq .pk-list { gap: 0; }
+.tq .pk-card { margin: 0; padding: 10px 0; gap: 3px; border-top: 1px solid var(--glass-line); }
+.tq .pk-card:first-child { border-top: 0; padding-top: 0; }
+.tq .pk-top b { font-family: var(--cond); font-weight: 700; font-size: 1rem; }
+.tq .pk-card.locked .pk-top b { color: var(--text-secondary); }
+.tq .pk-moves, .tq .pk-rule { font-size: 0.8125rem; line-height: 1.35; color: var(--text-secondary); display: block; }
+.tq .pk-prog { display: block; color: var(--text-muted); }
+.tq .pk-moment-line { font-size: 0.8125rem; line-height: 1.4; margin-bottom: 8px; }
+
+/* fixes from the first look */
+.tq .tq-lead .tq-lead-name { font-family: var(--cond); font-weight: 700; font-size: 1.375rem; line-height: 1.05; color: var(--text-primary); }
+.tq .prep-grid .prep-card b { font-size: 0.6875rem; overflow-wrap: break-word; hyphens: manual; letter-spacing: -.1px; }
+.tq-dial-bar { height: 32px; }
+.tq-dial-bar::before, .tq-dial-fill { top: 13px; }
+.tq-dial-mark { top: 4px; }
+.tq-dial-tick { top: 7px; }
+.tq .slider-row.tq-dial input[type=range] { inset: -6px 0; }
+.tq .slider-row.tq-dial { padding: 4px 0 6px; }
+.tq .slider-row .tq-dial-ends { margin: -2px 0 0; }
+.tq .mv-preview { scroll-margin-top: 120px; }
+.tq-bench .b23-sname { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; text-align: center; }
+
+/* ---- a wide screen (a tablet, a phone on its side): two columns of
+   sections, each as wide as a phone, so no drawing grows past its size and
+   no tab runs deeper than it does upright ---- */
+@media (min-width: 700px) {
+  .tq-sheet:not([data-tq="roles"]):not([data-tq="word"]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; align-items: start; }
+  .tq-sheet > .k-sec:nth-child(2) { border-top: 0; }
+  .tq-sheet > .k-notes, .tq-sheet > .k-sec:only-child { grid-column: 1 / -1; }
+  .tq-sheet[data-tq="prep"] > .k-sec:first-child:nth-last-child(1) { grid-column: 1 / -1; }
+}
+@media (min-width: 700px) {
+  /* fine tune balances its six sections over the two columns */
+  .tq-sheet.tq-sheet[data-tq="tune"] { display: block; column-count: 2; column-gap: 28px; }
+  .tq-sheet[data-tq="tune"] > .k-sec { break-inside: avoid; }
+  /* the playbook: the board on the left, the slots and the moves beside it */
+  .tq-sheet.tq-sheet[data-tq="moves"] { display: block; }
+  .tq .k-sec.mv-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; align-items: start; }
+  .tq .mv-card > .k-h { grid-column: 1 / -1; }
+  .tq .mv-card > .mv-preview, .tq .mv-card > .tq-still { grid-column: 1; grid-row: 2 / span 6; margin-top: 0; }
+  .tq .mv-card > .mv-calls, .tq .mv-card > .mv-mixlabel, .tq .mv-card > .mv-mix, .tq .mv-card > .mv-want, .tq .mv-card > .mv-families { grid-column: 2; }
+  .tq .mv-card > .mv-calls { margin-top: 0; grid-template-columns: minmax(0, 1fr); }
+  .tq .mv-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 700px) {
+  .tq .mv-card > .mv-families { grid-column: 1 / -1; }
+  .tq .mv-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tq-sheet[data-tq="tune"] > .k-sec { padding: 10px 0; }
+  .tq-sheet[data-tq="tune"] .tq-voice { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tq-sheet[data-tq="tune"] .slider-row.tq-dial { padding: 2px 0 3px; }
+}
+@media (min-width: 700px) {
+  /* fine tune: zones beside the quick plans, the four dials with the ball in
+     two pairs, the line and the breakdown side by side */
+  .tq-sheet.tq-sheet[data-tq="tune"] { display: grid; column-count: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  .tq-sheet[data-tq="tune"] > .k-sec:nth-child(3) { grid-column: 1 / -1; }
+  .tq-sheet[data-tq="tune"] > .k-sec:nth-child(3) .dial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  /* prep: who is coming, the week's focus and the plans, three abreast */
+  .tq-sheet.tq-sheet[data-tq="prep"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 24px; }
+  .tq-sheet[data-tq="prep"] > .k-sec { border-top: 0; }
+  .tq-sheet[data-tq="prep"] .tq-lead { grid-template-columns: minmax(0, 1fr); }
+  .tq-sheet[data-tq="prep"] .tq-lead-txt { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  /* the playbook: a board no taller than the five slots beside it; packs in two columns */
+  .tq .mv-card > .tq-still svg.dg, .tq .mv-card .mv-board svg { max-height: 216px; width: 100%; }
+  .tq .pk-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  .tq .pk-card:nth-child(2) { border-top: 0; padding-top: 0; }
+}
+/* a phone on its side: the board lies along the screen, halfway on the left
+   and the posts on the right, so the fifteen fit one screenful */
+@media (orientation: landscape) and (max-height: 520px) {
+  .tq-pitch.form-pitch { container-type: inline-size; aspect-ratio: auto; height: 236px; max-width: none; }
+  .tq-pitch .xvp-grass { inset: auto; left: 0; top: 100%; width: 236px; height: 100cqw; transform-origin: 0 0; transform: rotate(-90deg); }
+  .tq-pitch .form-chip { left: var(--fy); top: calc(100% - var(--fx)); transform: translate(-50%, -22px); }
+}
+@media (min-width: 700px) {
+  .tq .mv-card > .mv-calls > .mv-callchip { flex-direction: row; align-items: center; justify-content: space-between; min-height: 44px; padding: 4px 0; }
+  .tq .mv-card > .mv-calls > .mv-callchip span { text-align: right; }
+  .tq-sheet[data-tq="prep"] .prep-grid.tq-five { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 700px) { .tq .mv-row { min-height: 44px; padding-top: 4px; padding-bottom: 4px; } .tq .mv-families { gap: 6px; } }
+.tq-lead > [data-style-fit] { grid-column: 1 / -1; margin-top: 4px; }
+.tq-lead > .tq-vs { margin-top: 2px; }

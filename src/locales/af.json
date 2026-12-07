@@ -418,6 +418,7 @@
   "handoverGo": "Stoor dit nou"
  },
  "squad": {
+  "leadAge": "Gem. oud.",
   "tabSelection": "Keuse",
   "tabGeneral": "Algemene inligting",
   "tabStats": "Statistiek",
@@ -10871,6 +10872,13 @@
     "example": "Voorbeeld: 'n bod van 9.5m vir 'n speler wat 8.3m werd is, is 1.2m bo waarde."
    }
   },
+  "squad": {
+   "lead": {
+    "title": "Die groep in 'n oogopslag",
+    "body": "Plekke in die eerstespan teenoor die perk, die eerstespan se gemiddelde ouderdom en fiksheid, en loonruimte: wat by die weeklikse rekening kan bykom voordat die raad nee sê.",
+    "example": "Voorbeeld: 44/46 laat twee senior plekke vir die venster."
+   }
+  },
   "news": {
    "shelf": {
     "title": "Die inboks",
@@ -10971,6 +10979,66 @@
    }
   },
   "tactics": {
+   "packs": {
+    "title": "Bewegingspakke",
+    "body": "Ekstra bewegings wat in 'n loopbaan verdien word, nooit gekoop nie. 'n Geslote pak sê wat dit verdien. 'n Verdiende pak se bewegings sluit by die lys hierbo aan.",
+    "example": "Voorbeeld: stel 'n afrigter met die regte kwalifikasie aan en die pak maak daardie oggend oop."
+   },
+   "playbook": {
+    "title": "Spelboek",
+    "body": "Vaste bewegings wat die span roep en inoefen. Tik op een om dit op die bord te sien loop en voeg dit by een van vyf gleuwe. 'n Vol gleuf wys sy beweging; 'n leë een lys dié wat pas.",
+    "example": "Voorbeeld: 'n beweging in die primêre gleuf word van eerstefase-lynstaanbal geroep."
+   },
+   "dials": {
+    "title": "Die stellings",
+    "body": "Elke stelling ruil een ding vir 'n ander, en die middel kos niks. Die wit merk is die stelling. 'n Goue strepie wys waar die assistent dit sou sit teen hierdie week se opponent.",
+    "example": "Voorbeeld: tempo bo 66 maak die aanval skerper, maar die span word gouer moeg."
+   },
+   "quickPlans": {
+    "title": "Vinnige spelplanne",
+    "body": "Een tik stel die vier stellings met die bal. Stoor as plan A of B hou alles op hierdie skerm behalwe die spanlys, en een tik sit dit terug.",
+    "example": "Voorbeeld: stoor 'n natweerplan as B en laai dit wanneer dit reën."
+   },
+   "zones": {
+    "title": "Wat om waar te doen",
+    "body": "Een keuse vir elke derde van die veld: die span se eie 22, die middel en die opponente se 22. Die stellings geld vir die hele wedstryd; dit is die besluit vir daardie deel van die veld.",
+    "example": "Voorbeeld: skop lank uit die 22 en die bal word afgegee om 40 meter te wen."
+   },
+   "styles": {
+    "title": "Style",
+    "body": "'n Styl is hoe die span elke fase speel, met die bal en daarsonder. Kies een en die stellings onder Fynstelling word gestel. Blou etikette is style wat dit klop; rooies klop dit. Vaste bewegings word in die Spelboek gekies.",
+    "example": "Voorbeeld: Wydte klop 'n nou Blitsverdediging, maar sukkel teen Dryf."
+   },
+   "law3": {
+    "title": "Voorry-dekking",
+    "body": "'n Span wat nie 'n haker en twee stutte kan opstel nie, se skrums word onbetwis, vir albei spanne. Truie 16, 17 en 18 dek die voorry.",
+    "example": "Voorbeeld: verloor 'n stut sonder 'n stut op die bank en die skrum is nie meer 'n wapen nie."
+   },
+   "briefs": {
+    "title": "Opdragte vir afsluiters",
+    "body": "Selfde werk kopieer die speler wat vervang is. Impak dra meer en word gou moeg. Kalm duik en hou dissipline. Horlosie skop vir gebied. Net die eerste drie plaasvervangers wat met 'n opdrag opgaan, speel daarvolgens.",
+    "example": "Voorbeeld: gee Impak aan die eerste voorspelers wat opgaan, nie die laaste nie."
+   },
+   "bench": {
+    "title": "Bankverdeling",
+    "body": "Ses en twee of vier en vier tree op omtrent 64 minute in werking en tel die plaasvervangers wat dan op die veld is: drie of meer gee die volle effek. Die eerste drie truie dek die voorry.",
+    "example": "Voorbeeld: ses en twee met drie voorspelers op teen 64 minute gee meer stoot in die laaste kwart."
+   },
+   "kickers": {
+    "title": "Stelskoppers",
+    "body": "Die eerste skopper neem elke skop pale toe. Die tweede neem oor wanneer die eerste van die veld af is. Met niemand benoem nie, gee die assistent die bal aan die beste skopper op die veld.",
+    "example": "Voorbeeld: 'n eerste skopper wat op 60 minute afgaan, gee oor aan die tweede."
+   },
+   "repeat": {
+    "title": "Word leesbaar",
+    "body": "'n Stelling wat vyf weke aaneen op 'n uiterste bly, kos die groep ekstra energie, en opponente se ontleders stel daarvoor op. Skuif dit terug na die middel om dit reg te stel.",
+    "example": "Voorbeeld: tempo bo 80 vir ses weke voeg tot 12% by energieverbruik."
+   },
+   "roles": {
+    "title": "Rolle",
+    "body": "'n Rol sê vir een speler hoe om die trui te speel. Tik op 'n skyf om een te kies. Sonder 'n rol speel die speler die posisie op die natuurlike manier.",
+    "example": "Voorbeeld: 'n agtsteman wat moet dra, kry meer bal en duik 'n bietjie minder."
+   },
    "setPiece": {
     "title": "Vaste-fase-oproepe",
     "body": "Oproepe wat jy gebruik verbeter elke week; oproepe wat jy nie gebruik nie word swakker. Vaste-fase-werk in voorbereiding versnel dit, en jou skrumafrigter stel die perk.",

@@ -418,6 +418,7 @@
   "handoverGo": "Back up now"
  },
  "squad": {
+  "leadAge": "Avg age",
   "tabSelection": "Selection",
   "tabGeneral": "General info",
   "tabStats": "Stats",
@@ -10827,6 +10828,13 @@
     "example": "Example: a 9.5m bid for a player valued at 8.3m is 1.2m over value."
    }
   },
+  "squad": {
+   "lead": {
+    "title": "The squad at a glance",
+    "body": "Places taken in the first team against the limit, the first team's average age and fitness, and wage room: what can be added to the weekly bill before the board says no.",
+    "example": "Example: 44/46 leaves two senior places for the window."
+   }
+  },
   "news": {
    "shelf": {
     "title": "The inbox",
@@ -10927,6 +10935,66 @@
    }
   },
   "tactics": {
+   "packs": {
+    "title": "Move packs",
+    "body": "Extra moves earned in a career, never bought. A locked pack says what earns it. An earned pack's moves join the list above with the rest.",
+    "example": "Example: hire a coach with the right badge and the pack opens that morning."
+   },
+   "playbook": {
+    "title": "Playbook",
+    "body": "Set moves the side calls and drills. Tap a move to see it run on the board, then add it to one of five slots. A filled slot shows its move; an empty one lists the moves that fit it.",
+    "example": "Example: a strike in the Primary slot is called off first-phase lineout ball."
+   },
+   "dials": {
+    "title": "The dials",
+    "body": "Each dial trades one thing for another, and the middle costs nothing. The white mark is the setting. A gold tick is where the assistant's counter to this week's opponent would put it.",
+    "example": "Example: tempo above 66 sharpens the attack but tires the side faster."
+   },
+   "quickPlans": {
+    "title": "Quick game plans",
+    "body": "One tap sets the four with-the-ball dials. Save as plan A or B keeps everything on this screen except the team sheet, and a tap puts it back.",
+    "example": "Example: save a wet-weather plan as B and load it when the rain comes."
+   },
+   "zones": {
+    "title": "What you do where",
+    "body": "One choice for each third of the pitch: the side's own 22, the middle and the opposition 22. The dials set the whole match; this is the one decision for that part of the field.",
+    "example": "Example: kicking long from the 22 gives up the ball to win 40 metres."
+   },
+   "styles": {
+    "title": "Styles",
+    "body": "A style is how the side plays every phase, with the ball and without it. Picking one sets the dials under Fine tune. Blue tags are styles it beats; red tags beat it. Set moves are chosen in the Playbook.",
+    "example": "Example: Width beats a narrow Blitz but struggles against a Drift."
+   },
+   "law3": {
+    "title": "Front-row cover",
+    "body": "A side that cannot field a hooker and two props has its scrums made uncontested, for both sides. Shirts 16, 17 and 18 cover the front row.",
+    "example": "Example: lose a prop with no prop on the bench and the scrum stops being a weapon."
+   },
+   "briefs": {
+    "title": "Finisher briefs",
+    "body": "Same job copies the player replaced. Impact carries more and tires quickly. Calm tackles and keeps discipline. Clock kicks for territory. Only the first three replacements sent on with a brief play to it.",
+    "example": "Example: give Impact to the first forwards on, not the last."
+   },
+   "bench": {
+    "title": "Bench split",
+    "body": "Six and two or four and four take effect at about 64 minutes and count the replacements on the pitch then: three or more give the full effect. The first three shirts cover the front row.",
+    "example": "Example: six and two with three forwards on by 64 minutes adds push in the last quarter."
+   },
+   "kickers": {
+    "title": "Goal kickers",
+    "body": "The first kicker takes every kick at goal. The second takes over when the first is off the pitch. With nobody named, the assistant gives the tee to the best boot on the field.",
+    "example": "Example: a first kicker subbed at 60 minutes hands the tee to the second."
+   },
+   "repeat": {
+    "title": "Becoming readable",
+    "body": "A dial held at an extreme for five weeks running costs the squad extra energy, and opposing analysts set up for it. Moving the dial back towards the middle clears it.",
+    "example": "Example: tempo above 80 for six weeks adds up to 12% to energy drain."
+   },
+   "roles": {
+    "title": "Roles",
+    "body": "A role tells one player how to play the shirt. Tap a disc to choose one. With no role set, the player plays the position the natural way.",
+    "example": "Example: a number 8 told to carry gets on the ball more and tackles a little less."
+   },
    "setPiece": {
     "title": "Set-piece calls",
     "body": "Calls you use improve each week; calls you do not use get worse. Set-piece work in Prep speeds this up, and your scrum coach sets the limit.",

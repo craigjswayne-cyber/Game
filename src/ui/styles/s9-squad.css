@@ -1,0 +1,31 @@
+/* THE SQUAD LIST (2.0 menus, Squad.tsx). The table stays (it is the depth);
+   above it a lead row of four figures, and each man is his disc with his
+   position on it, his name over a bar of fitness, and his form as a strip.
+   The team sheet tab is Selection's and is not touched here. Prefix sq9-. */
+.sq9-lead { margin: 8px 12px 6px; }
+.card.k-sheet.sq9-lead { padding-bottom: 2px; }
+.sq9-lead .k-sec { padding: 10px 0 8px; position: relative; }
+.sq9-lead .k-fig-l { letter-spacing: .5px; }
+
+.sq9-who { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.sq9-fit { display: block; height: 3px; border-radius: 2px; background: var(--glass-line-2); overflow: hidden; max-width: 120px; }
+.sq9-fit > i { display: block; height: 100%; border-radius: inherit; }
+.dtable td .disc { vertical-align: middle; }
+
+.sq9-form { display: inline-flex; align-items: flex-end; gap: 2px; height: 18px; vertical-align: middle; }
+.sq9-form > i { display: block; width: 5px; min-height: 2px; border-radius: 1px; background: var(--text-secondary); }
+.sq9-form > i.hi { background: var(--primary); }
+.sq9-form > i.lo { background: var(--danger); }
+.sq9-form > i.none { height: 2px; background: var(--glass-line-2); }
+
+/* the row keeps close to its old height: the disc and the bar sit tight */
+.dtable.fit td:has(> .disc) { padding-top: 3px; padding-bottom: 3px; padding-right: 0; line-height: 0; }
+.dtable.fit td.name:has(.sq9-who) { padding-top: 4px; padding-bottom: 4px; }
+.sq9-who { gap: 2px; }
+.sq9-who .nm-line { line-height: 1.2; }
+/* four figures on a phone: the labels may take two lines, never an ellipsis;
+   the "?" sits in the sheet's corner, clear of them */
+.sq9-lead .k-fig-l { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; letter-spacing: .3px; }
+.sq9-lead .k-fig .k-n { font-size: 1.5rem; }
+.sq9-lead .k-figs { align-items: start; padding-right: 14px; }
+.sq9-help { position: absolute; right: -10px; top: -2px; z-index: 1; }

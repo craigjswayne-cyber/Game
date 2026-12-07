@@ -421,6 +421,7 @@
   "handoverGo": "Fai il backup"
  },
  "squad": {
+  "leadAge": "Età media",
   "tabSelection": "Formazione",
   "tabGeneral": "Info generali",
   "tabStats": "Statistiche",
@@ -10878,6 +10879,13 @@
     "example": "Esempio: un'offerta di 9,5 M per un giocatore valutato 8,3 M è 1,2 M sopra il valore."
    }
   },
+  "squad": {
+   "lead": {
+    "title": "La rosa a colpo d'occhio",
+    "body": "Posti occupati in prima squadra rispetto al limite, età e condizione medie della prima squadra, e margine salariale: quanto si può aggiungere al monte settimanale prima che il consiglio dica no.",
+    "example": "Esempio: 44/46 lascia due posti senior per il mercato."
+   }
+  },
   "news": {
    "shelf": {
     "title": "La posta",
@@ -10978,6 +10986,66 @@
    }
   },
   "tactics": {
+   "packs": {
+    "title": "Pacchetti di schemi",
+    "body": "Schemi in più guadagnati in carriera, mai comprati. Un pacchetto bloccato dice cosa lo sblocca. Gli schemi di un pacchetto guadagnato si uniscono all'elenco qui sopra.",
+    "example": "Esempio: ingaggia un allenatore con il patentino giusto e il pacchetto si apre quella mattina."
+   },
+   "playbook": {
+    "title": "Libro degli schemi",
+    "body": "Gli schemi che la squadra chiama e prova. Tocca uno schema per vederlo sulla lavagna, poi aggiungilo a uno dei cinque spazi. Uno spazio pieno mostra il suo schema; uno vuoto elenca quelli adatti.",
+    "example": "Esempio: uno schema nello spazio principale viene chiamato su palla da touche in prima fase."
+   },
+   "dials": {
+    "title": "Le regolazioni",
+    "body": "Ogni regolazione scambia una cosa con un'altra, e il centro non costa nulla. Il segno bianco è l'impostazione. Una tacca dorata mostra dove la metterebbe l'assistente contro l'avversario della settimana.",
+    "example": "Esempio: un ritmo sopra 66 affila l'attacco ma stanca prima la squadra."
+   },
+   "quickPlans": {
+    "title": "Piani di gioco rapidi",
+    "body": "Un tocco imposta le quattro regolazioni con la palla. Salvare come piano A o B conserva tutto ciò che è in questa schermata tranne la formazione, e un tocco lo ripristina.",
+    "example": "Esempio: salva un piano da pioggia come B e caricalo quando piove."
+   },
+   "zones": {
+    "title": "Cosa fare e dove",
+    "body": "Una scelta per ogni terzo del campo: i propri 22, il centro e i 22 avversari. Le regolazioni valgono per tutta la partita; questa è la decisione per quella zona.",
+    "example": "Esempio: calciare lungo dai 22 cede la palla per guadagnare 40 metri."
+   },
+   "styles": {
+    "title": "Stili",
+    "body": "Uno stile è come la squadra gioca ogni fase, con e senza palla. Sceglierne uno imposta la Regolazione fine. Le etichette blu sono gli stili che batte; le rosse lo battono. Le giocate si scelgono nel Libro degli schemi.",
+    "example": "Esempio: il Gioco al largo batte una Difesa blitz stretta ma soffre contro lo Scivolamento."
+   },
+   "law3": {
+    "title": "Copertura della prima linea",
+    "body": "Una squadra che non può schierare un tallonatore e due piloni gioca mischie no contest, per entrambe. Le maglie 16, 17 e 18 coprono la prima linea.",
+    "example": "Esempio: perdi un pilone senza piloni in panchina e la mischia non è più un'arma."
+   },
+   "briefs": {
+    "title": "Consegne ai finisher",
+    "body": "Stesso compito copia il giocatore sostituito. Impatto porta di più e si stanca presto. Calma placca e resta disciplinato. Cronometro calcia per il territorio. Solo i primi tre sostituti entrati con una consegna la seguono.",
+    "example": "Esempio: dai Impatto ai primi avanti che entrano, non all'ultimo."
+   },
+   "bench": {
+    "title": "Composizione della panchina",
+    "body": "Sei e due o quattro e quattro hanno effetto verso il 64' e contano i sostituti in campo in quel momento: tre o più danno l'effetto pieno. Le prime tre maglie coprono la prima linea.",
+    "example": "Esempio: sei e due con tre avanti entrati al 64' aggiunge spinta nell'ultimo quarto."
+   },
+   "kickers": {
+    "title": "Calciatori",
+    "body": "Il primo calciatore tira ogni calcio ai pali. Il secondo subentra quando il primo non è in campo. Senza nomi, l'assistente affida il tee al miglior piede in campo.",
+    "example": "Esempio: un primo calciatore sostituito al 60' lascia il tee al secondo."
+   },
+   "repeat": {
+    "title": "Diventare prevedibili",
+    "body": "Una regolazione tenuta all'estremo per cinque settimane di fila costa energia in più alla rosa, e gli analisti avversari si preparano. Riportarla verso il centro annulla l'effetto.",
+    "example": "Esempio: ritmo sopra 80 per sei settimane aggiunge fino al 12% di consumo di energia."
+   },
+   "roles": {
+    "title": "Ruoli",
+    "body": "Un ruolo dice a un giocatore come interpretare la maglia. Tocca un disco per sceglierne uno. Senza ruolo, il giocatore gioca in modo naturale.",
+    "example": "Esempio: un numero 8 incaricato di portare palla la tocca di più e placca un po' meno."
+   },
    "setPiece": {
     "title": "Chiamate sulle fasi statiche",
     "body": "Le chiamate che usi migliorano ogni settimana; quelle che non usi peggiorano. Il lavoro sulle fasi statiche in preparazione accelera tutto, e l'allenatore della mischia fissa il limite.",

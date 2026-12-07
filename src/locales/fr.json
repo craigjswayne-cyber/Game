@@ -426,6 +426,7 @@
     "cleanBill_f": "Aucune blessée"
   },
   "squad": {
+    "leadAge": "Âge moyen",
     "tabSelection": "Composition",
     "tabGeneral": "Général",
     "tabStats": "Stats",
@@ -11063,6 +11064,13 @@
         "title": "Répondre à une offre",
         "body": "La semaine attend que chaque offre ait sa réponse. Accepter vend au montant affiché. Demander plus réclame une fois un montant supérieur, et le club peut se retirer. Une offre laissée ouverte tombe à la clôture du mercato.",
         "example": "Exemple : une offre de 9,5 M pour un joueur estimé à 8,3 M est 1,2 M au-dessus de sa valeur."
+   }
+  },
+    "squad": {
+      "lead": {
+        "title": "L'effectif en un coup d'œil",
+        "body": "Les places prises en équipe première par rapport à la limite, l'âge et la forme physique moyens de l'équipe première, et la marge salariale : ce qui peut s'ajouter à la masse hebdomadaire avant que la direction dise non.",
+        "example": "Exemple : 44/46 laisse deux places seniors pour le mercato."
       }
     },
     "news": {
@@ -11165,6 +11173,66 @@
       }
     },
     "tactics": {
+      "packs": {
+        "title": "Packs de combinaisons",
+        "body": "Des combinaisons en plus, gagnées en carrière, jamais achetées. Un pack verrouillé dit ce qui le débloque. Les combinaisons d'un pack gagné rejoignent la liste ci-dessus.",
+        "example": "Exemple : engagez un entraîneur avec le bon diplôme et le pack s'ouvre le matin même."
+      },
+      "playbook": {
+        "title": "Répertoire",
+        "body": "Les combinaisons que l'équipe annonce et répète. Touchez-en une pour la voir jouée au tableau, puis ajoutez-la à l'un des cinq emplacements. Un emplacement rempli montre sa combinaison ; un vide liste celles qui lui conviennent.",
+        "example": "Exemple : une frappe à l'emplacement principal est annoncée sur ballon de touche en première phase."
+      },
+      "dials": {
+        "title": "Les curseurs",
+        "body": "Chaque curseur échange une chose contre une autre, et le milieu ne coûte rien. Le repère blanc est le réglage. Un trait doré montre où l'adjoint le mettrait pour contrer l'adversaire de la semaine.",
+        "example": "Exemple : un rythme au-dessus de 66 aiguise l'attaque mais fatigue plus vite l'équipe."
+      },
+      "quickPlans": {
+        "title": "Plans de jeu rapides",
+        "body": "Une pression règle les quatre curseurs avec le ballon. Enregistrer en plan A ou B garde tout ce qui est sur cet écran sauf la feuille de match, et une pression le remet.",
+        "example": "Exemple : enregistrez un plan pour temps de pluie en B et chargez-le quand il pleut."
+      },
+      "zones": {
+        "title": "Quoi faire, et où",
+        "body": "Un choix pour chaque tiers du terrain : ses propres 22, le milieu et les 22 adverses. Les curseurs règlent tout le match ; ceci est la décision propre à cette zone.",
+        "example": "Exemple : taper loin depuis ses 22 rend le ballon pour gagner 40 mètres."
+      },
+      "styles": {
+        "title": "Styles",
+        "body": "La façon de jouer chaque phase, avec et sans ballon. En choisir un règle les curseurs de Réglages fins. Les étiquettes bleues sont les styles qu'il bat, les rouges le battent. Les lancements se choisissent dans le Répertoire.",
+        "example": "Exemple : le Jeu au large bat une Défense blitz serrée mais peine face à une Défense glissée."
+      },
+      "law3": {
+        "title": "Couverture de la première ligne",
+        "body": "Une équipe qui ne peut pas aligner un talonneur et deux piliers voit ses mêlées simulées, pour les deux camps. Les maillots 16, 17 et 18 couvrent la première ligne.",
+        "example": "Exemple : perdez un pilier sans pilier sur le banc et la mêlée n'est plus une arme."
+      },
+      "briefs": {
+        "title": "Consignes des finisseurs",
+        "body": "Même rôle copie le joueur remplacé. Impact porte plus et se fatigue vite. Calme plaque et reste discipliné. Chrono joue au pied pour le territoire. Seuls les trois premiers remplaçants entrés avec une consigne la suivent.",
+        "example": "Exemple : donnez Impact aux premiers avants qui entrent, pas au dernier."
+      },
+      "bench": {
+        "title": "Composition du banc",
+        "body": "Six-deux ou quatre-quatre prennent effet vers la 64e minute et comptent les remplaçants alors sur le terrain : trois ou plus donnent l'effet complet. Les trois premiers maillots couvrent la première ligne.",
+        "example": "Exemple : un six-deux avec trois avants entrés à la 64e ajoute de la poussée dans le dernier quart."
+      },
+      "kickers": {
+        "title": "Buteurs",
+        "body": "Le premier buteur prend tous les coups de pied au but. Le second le remplace quand le premier n'est plus sur le terrain. Sans nom, l'adjoint confie le tee au meilleur pied présent.",
+        "example": "Exemple : un premier buteur remplacé à la 60e laisse le tee au second."
+      },
+      "repeat": {
+        "title": "Devenir prévisible",
+        "body": "Un curseur gardé à l'extrême cinq semaines de suite coûte de l'énergie à l'effectif, et les analystes adverses s'y préparent. Le ramener vers le milieu efface l'effet.",
+        "example": "Exemple : un rythme au-dessus de 80 pendant six semaines ajoute jusqu'à 12 % de dépense d'énergie."
+      },
+      "roles": {
+        "title": "Rôles",
+        "body": "Un rôle dit à un joueur comment jouer son poste. Touchez un pion pour en choisir un. Sans rôle, le joueur joue son poste de façon naturelle.",
+        "example": "Exemple : un numéro 8 chargé de porter touche plus de ballons et plaque un peu moins."
+      },
       "setPiece": {
         "title": "Annonces de phases statiques",
         "body": "Les annonces utilisées progressent chaque semaine ; celles qu'on n'utilise pas régressent. Le travail des phases statiques en préparation accélère tout, et votre entraîneur de la mêlée fixe la limite.",

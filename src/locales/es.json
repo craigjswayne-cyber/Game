@@ -423,6 +423,7 @@
   "handoverGo": "Hacer copia"
  },
  "squad": {
+  "leadAge": "Edad media",
   "tabSelection": "Alineación",
   "tabGeneral": "Info general",
   "tabStats": "Estadísticas",
@@ -10817,6 +10818,13 @@
     "example": "Ejemplo: una oferta de 9,5 M por un jugador valorado en 8,3 M está 1,2 M por encima de su valor."
    }
   },
+  "squad": {
+   "lead": {
+    "title": "La plantilla de un vistazo",
+    "body": "Plazas ocupadas en el primer equipo frente al límite, la edad y la forma física medias del primer equipo, y el margen salarial: lo que cabe en la masa semanal antes de que la directiva diga no.",
+    "example": "Ejemplo: 44/46 deja dos plazas sénior para el mercado."
+   }
+  },
   "news": {
    "shelf": {
     "title": "La bandeja",
@@ -10917,6 +10925,66 @@
    }
   },
   "tactics": {
+   "packs": {
+    "title": "Packs de jugadas",
+    "body": "Jugadas extra que se ganan en la carrera, nunca se compran. Un pack bloqueado dice qué lo desbloquea. Las jugadas de un pack ganado se suman a la lista de arriba.",
+    "example": "Ejemplo: ficha a un entrenador con el título adecuado y el pack se abre esa mañana."
+   },
+   "playbook": {
+    "title": "Libro de jugadas",
+    "body": "Jugadas que el equipo canta y ensaya. Toca una para verla en la pizarra y añádela a uno de los cinco huecos. Un hueco lleno muestra su jugada; uno vacío lista las que encajan.",
+    "example": "Ejemplo: una jugada en el hueco principal se canta con balón de touch en primera fase."
+   },
+   "dials": {
+    "title": "Los diales",
+    "body": "Cada dial cambia una cosa por otra, y el centro no cuesta nada. La marca blanca es el ajuste. Una marca dorada indica dónde lo pondría el ayudante para contrarrestar al rival de la semana.",
+    "example": "Ejemplo: un ritmo por encima de 66 afila el ataque pero cansa antes al equipo."
+   },
+   "quickPlans": {
+    "title": "Planes de juego rápidos",
+    "body": "Un toque ajusta los cuatro diales con balón. Guardar como plan A o B conserva todo lo de esta pantalla salvo la alineación, y un toque lo recupera.",
+    "example": "Ejemplo: guarda un plan para lluvia como B y cárgalo cuando llueva."
+   },
+   "zones": {
+    "title": "Qué hacer y dónde",
+    "body": "Una elección para cada tercio del campo: la 22 propia, el centro y la 22 rival. Los diales fijan todo el partido; esta es la decisión para esa zona.",
+    "example": "Ejemplo: patear largo desde la 22 cede el balón para ganar 40 metros."
+   },
+   "styles": {
+    "title": "Estilos",
+    "body": "Un estilo es cómo se juega cada fase, con y sin balón. Elegir uno ajusta los diales de Ajuste fino. Las etiquetas azules son estilos que vence; las rojas le ganan. Las jugadas se eligen en el Libro de jugadas.",
+    "example": "Ejemplo: Juego a lo ancho gana a una Defensa blitz cerrada, pero sufre ante un Deslizamiento."
+   },
+   "law3": {
+    "title": "Cobertura de primera línea",
+    "body": "Un equipo que no puede alinear un talonador y dos pilares juega melés sin disputa, para ambos lados. Las camisetas 16, 17 y 18 cubren la primera línea.",
+    "example": "Ejemplo: pierde un pilar sin pilar en el banquillo y la melé deja de ser un arma."
+   },
+   "briefs": {
+    "title": "Órdenes de los finalizadores",
+    "body": "Mismo papel copia al jugador sustituido. Impacto carga más y se cansa pronto. Calma placa y mantiene la disciplina. Reloj patea por territorio. Solo los tres primeros suplentes que entran con una orden la siguen.",
+    "example": "Ejemplo: da Impacto a los primeros delanteros que entren, no al último."
+   },
+   "bench": {
+    "title": "Reparto del banquillo",
+    "body": "Seis y dos o cuatro y cuatro hacen efecto hacia el minuto 64 y cuentan los suplentes que están en el campo: tres o más dan el efecto completo. Las tres primeras camisetas cubren la primera línea.",
+    "example": "Ejemplo: seis y dos con tres delanteros dentro en el minuto 64 añade empuje en el último cuarto."
+   },
+   "kickers": {
+    "title": "Pateadores",
+    "body": "El primer pateador lanza todos los tiros a palos. El segundo le releva cuando el primero no está en el campo. Sin nadie nombrado, el ayudante da el tee al mejor pie en el campo.",
+    "example": "Ejemplo: un primer pateador sustituido en el minuto 60 deja el tee al segundo."
+   },
+   "repeat": {
+    "title": "Volverse previsible",
+    "body": "Un dial mantenido en un extremo cinco semanas seguidas cuesta energía extra a la plantilla, y los analistas rivales se preparan para ello. Devolverlo hacia el centro lo corrige.",
+    "example": "Ejemplo: ritmo por encima de 80 durante seis semanas añade hasta un 12 % de gasto de energía."
+   },
+   "roles": {
+    "title": "Roles",
+    "body": "Un rol indica a un jugador cómo jugar su puesto. Toca una ficha para elegir uno. Sin rol, el jugador juega el puesto de forma natural.",
+    "example": "Ejemplo: un número 8 con orden de cargar toca más balón y placa algo menos."
+   },
    "setPiece": {
     "title": "Llamadas de fases estáticas",
     "body": "Las llamadas que usas mejoran cada semana; las que no usas empeoran. El trabajo de fases estáticas en la preparación lo acelera, y tu entrenador de melé pone el límite.",
