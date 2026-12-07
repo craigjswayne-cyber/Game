@@ -554,6 +554,10 @@
   "untouched_w": "Untouched sheet: your assistant named this side and nobody is updating it for form or fitness. Change a shirt and it becomes your team."
  },
  "fixtures": {
+  "n9Played": "Played",
+  "n9Lost": "Lost",
+  "n9Drawn": "Drawn",
+  "n9Won": "Won",
   "tabFixtures": "Fixtures",
   "tabTable": "Table",
   "tabStats": "Stats",

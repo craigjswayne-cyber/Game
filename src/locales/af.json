@@ -553,6 +553,10 @@
   "untouched_w": "Onaangeraakte spanlys: jou assistent het hierdie span gekies en niemand pas dit aan vir vorm of fiksheid nie. Verander een trui en dit word jou span."
  },
  "fixtures": {
+  "n9Played": "Gespeel",
+  "n9Lost": "Verloor",
+  "n9Drawn": "Gelykop",
+  "n9Won": "Gewen",
   "tabFixtures": "Wedstryde",
   "tabTable": "Puntestand",
   "tabStats": "Statistiek",

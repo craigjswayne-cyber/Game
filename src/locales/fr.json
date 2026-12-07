@@ -569,6 +569,10 @@
     "leadershipNote_f": "La capitaine améliore l'attaque et la défense et calme les esprits. La vice-capitaine fait de même, avec moitié moins d'effet, quand la capitaine ne joue pas. Les quatre rôles ci-dessus ne rendent pas l'équipe plus forte : chacun met l'accent sur un domaine au détriment des autres. Le leadership ne compte qu'à partir de Lead. 12, et plus il est élevé, plus l'effet est grand. Une même joueuse peut tenir plusieurs rôles."
   },
   "fixtures": {
+    "n9Played": "Joués",
+    "n9Lost": "Perdus",
+    "n9Drawn": "Nuls",
+    "n9Won": "Gagnés",
     "tabFixtures": "Calendrier",
     "tabTable": "Classement",
     "tabStats": "Stats",

@@ -16,3 +16,11 @@
 .fx9-table { margin-top: 2px; }
 .fx9-list td:last-child { font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
 .fx9-list .dtable td { padding-top: 9px; padding-bottom: 9px; }
+/* the season's lead: the record, the line of fixtures, the next match */
+.fx9-lead .k-tl { margin: 4px 0 2px; }
+.fx9-next { display: flex; align-items: center; gap: 12px; padding: 12px 0 2px; margin-top: 8px; border-top: 1px solid var(--glass-line); }
+.fx9-next-t { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.fx9-next-t b { font-family: var(--cond); font-size: 1.0625rem; }
+/* this weekend: crests for clubs, the v a quiet letter, the heading in the display face */
+.fx9-wk { text-align: center; font-family: var(--cond); font-size: 1.0625rem; }
+.s9f .wknd-row .vs { background: none; color: var(--text-muted); }

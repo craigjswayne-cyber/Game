@@ -6,7 +6,7 @@ import { ClubLink, CrestT, SectionTitle } from '../components'
 import '../styles/s9-common.css'
 import '../styles/s9-tables.css'
 import '../styles/s9-fixtures.css'
-import { Disc } from '../Disc'
+import { Figure, FigureRow, Sheet, Timeline } from '../kit/index'
 import LeagueTable from '../LeagueTable'
 import { stageShort } from './Home'
 import { t, compLabel } from '../../game/i18n'
@@ -118,9 +118,50 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
         </>
       ) : (
         <>
+      {/* THE SEASON AT A GLANCE (2.0 menus): every one of your fixtures as a
+          mark on one line, results in their colour, today as the ring; the
+          next match as two crests over its date and competition */}
+      {(() => {
+        if (!mine.length) return null
+        const all = [...mine].sort((a, b) => a.week - b.week || a.id - b.id)
+        const w0 = all[0].week, w1 = Math.max(all[all.length - 1].week, w0 + 1)
+        const at = (w: number) => (w - w0) / (w1 - w0)
+        const won = (f: Fixture) => { const us = f.homeId === me ? f.homeScore : f.awayScore, them = f.homeId === me ? f.awayScore : f.homeScore; return us > them || (us === them && !!f.decider && tieWinner(f) === me) }
+        const lost = (f: Fixture) => { const us = f.homeId === me ? f.homeScore : f.awayScore, them = f.homeId === me ? f.awayScore : f.homeScore; return us < them || (us === them && !!f.decider && tieWinner(f) !== me) }
+        const next = all.find(f => !f.played)
+        const played = all.filter(f => f.played)
+        const w = played.filter(won).length, l = played.filter(lost).length, d = played.length - w - l
+        return (
+          <Sheet className="fx9-lead">
+            <FigureRow>
+              <Figure value={w} label={t('fixtures.n9Won')} still />
+              <Figure value={d} label={t('fixtures.n9Drawn')} still />
+              <Figure value={l} label={t('fixtures.n9Lost')} tone={l > w ? 'danger' : undefined} still />
+              <Figure value={`${played.length}/${all.length}`} label={t('fixtures.n9Played')} />
+            </FigureRow>
+            <Timeline label={t('fixtures.seasonFixtures')} now={Math.max(0, Math.min(1, at(game.week)))}
+              points={all.map(f => ({
+                at: at(f.week),
+                label: `${fixtureDate(game.season, f.week, f.id, f.midweek ? MIDWEEK_OFF : undefined)} ${teamShort(game, f.homeId === me ? f.awayId : f.homeId)}`,
+                tone: f.played ? (won(f) ? 'action' as const : lost(f) ? 'danger' as const : undefined) : undefined,
+                big: !!f.stage,
+              }))} />
+            {next && (
+              <div className="fx9-next">
+                <CrestT g={game} teamId={next.homeId} size={30} mr={0} />
+                <div className="fx9-next-t">
+                  <b>{t('matchday.vsLine', { home: teamShort(game, next.homeId), away: teamShort(game, next.awayId) })}</b>
+                  <span className="meta">{fixtureDate(game.season, next.week, next.id, next.midweek ? MIDWEEK_OFF : undefined)} · {compLabel(game.comps[next.compId]?.short) ?? (next.compId === 'fr' ? t('common.friendly') : next.compId)}</span>
+                </div>
+                <CrestT g={game} teamId={next.awayId} size={30} mr={0} />
+              </div>
+            )}
+          </Sheet>
+        )
+      })()}
       {weekend.length > 0 && (
         <div className="card" style={{ padding: '10px 0' }}>
-          <h3 style={{ textAlign: 'center', fontFamily: 'var(--cond)', letterSpacing: 3, fontSize: '1rem', textTransform: 'uppercase' }}>{t('fixtures.thisWeekend')}</h3>
+          <h3 className="fx9-wk">{t('fixtures.thisWeekend')}</h3>
           <div className="meta" style={{ textAlign: 'center', marginBottom: 4 }}>{weekDate(game.season, game.week)} · {compLabel(game.comps[leagueId!]?.short)}</div>
           {weekend.map(f => (
             /* YOUR game is marked by tinting the row and bolding YOUR name, and the V
@@ -128,9 +169,9 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
                name in a colour and keep the v in the middle"). The YOUR MATCH pill
                replaced the V, so your row was the one row with no v in it. */
             <div key={f.id} className={`wknd-row${f.homeId === me || f.awayId === me ? ' yours' : ''}`}>
-              <span className={`side${f.homeId === me ? ' mine' : ''}`}>{game.clubs[f.homeId] && <Disc club={game.clubs[f.homeId]} size={26} />} <ClubLink g={game} clubId={f.homeId}>{teamShort(game, f.homeId)}</ClubLink></span>
+              <span className={`side${f.homeId === me ? ' mine' : ''}`}><CrestT g={game} teamId={f.homeId} size={24} mr={0} /> <ClubLink g={game} clubId={f.homeId}>{teamShort(game, f.homeId)}</ClubLink></span>
               <span className="vs">{t('fixtures.vs')}</span>
-              <span className={`side right${f.awayId === me ? ' mine' : ''}`}><ClubLink g={game} clubId={f.awayId}>{teamShort(game, f.awayId)}</ClubLink> {game.clubs[f.awayId] && <Disc club={game.clubs[f.awayId]} size={26} />}</span>
+              <span className={`side right${f.awayId === me ? ' mine' : ''}`}><ClubLink g={game} clubId={f.awayId}>{teamShort(game, f.awayId)}</ClubLink> <CrestT g={game} teamId={f.awayId} size={24} mr={0} /></span>
             </div>
           ))}
         </div>
