@@ -93,7 +93,9 @@
 .x9-market .dtable th:first-child, .x9-market .dtable td:first-child { padding-left: 8px; }
 .x9-market .dtable th:last-child, .x9-market .dtable td:last-child { padding-right: 8px; }
 .x9-market .dtable td.x9-pos { width: 34px; padding-top: 7px; padding-bottom: 7px; }
-.x9-market .dtable.codefirst td.name { max-width: 132px; line-height: 1.2; }
+/* the name takes the room the figures leave and is cut before they are, so
+   the table never runs past the sheet in any language */
+.x9-market .dtable.codefirst td.name { width: 100%; max-width: 0; line-height: 1.2; }
 .mk-nm {
   display: block; font-family: var(--cond); font-weight: 700; font-size: 1.0625rem; line-height: 1.15; color: var(--text-primary);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -223,3 +225,9 @@
 .jb-fallback { margin: 0 0 8px; }
 .jb-sheet .btn.block { margin: 0; min-height: 48px; }
 .jb-head .k-ring > b.w { font-size: 0.75rem; padding: 0 7px; }
+/* the headings that sort are a finger high and wide */
+.x9-market .dtable th.th-sort { padding-top: 0; padding-bottom: 0; }
+.x9-market .dtable th .th-btn { min-height: 44px; }
+/* Age is two digits wide: its reach runs left over the empty end of the name's heading */
+.x9-market .dtable th.th-sort:nth-child(3) .th-btn::after { left: -18px; }
+.x9-market .dtable th.num .th-btn { text-align: right; }
