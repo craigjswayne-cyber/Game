@@ -61,3 +61,35 @@
    section under it, so it carries no rule above and a short gap below */
 .s9f > .k-sec:not(.k-notes) { border-top: 0; padding: 12px 0 0; }
 .s9f > .k-sec:not(.k-notes) > .k-h { margin-bottom: 2px; }
+
+/* ---- the lead visuals (2.0 menus, second pass) ---- */
+.tr9-lead { display: flex; align-items: center; gap: 14px; }
+.tr9-lead > .k-rings { flex: 1 1 0; }
+.tr9-lead > .k-figs { flex: 1 1 0; }
+/* the focus board: a mark and a name on each tile, the chosen one lit */
+.tr9-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 4px; padding: 10px 0 6px; }
+.tr9-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+  min-height: 64px; padding: 8px 4px; border: 0; border-radius: var(--radius-sm); background: none; cursor: pointer;
+  font-family: var(--cond); font-weight: 700; font-size: 0.875rem; color: var(--text-secondary); text-align: center;
+}
+.tr9-tile svg { width: 22px; height: 22px; }
+.tr9-tile.sel { background: var(--glass-3); color: var(--primary); }
+.tr9-line { padding: 8px 0 10px; border-top: 1px solid var(--glass-line); font-size: 0.8125rem; color: var(--text-secondary); }
+/* the load: three steps of one, two and three bars */
+.tr9-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 10px 0 6px; }
+.tr9-step {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 72px; padding: 10px 4px 8px;
+  border: 0; border-radius: var(--radius-sm); background: none; cursor: pointer;
+  font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; color: var(--text-secondary);
+}
+.tr9-step.sel { background: var(--glass-3); color: var(--text-primary); }
+.tr9-bars { display: flex; align-items: flex-end; gap: 4px; height: 26px; }
+.tr9-bars i { width: 9px; border-radius: 2px 2px 0 0; background: var(--glass-line-2); }
+.tr9-bars i:nth-child(1) { height: 10px; } .tr9-bars i:nth-child(2) { height: 18px; } .tr9-bars i:nth-child(3) { height: 26px; }
+.tr9-step.sel .tr9-bars i.on { background: var(--primary); }
+.tr9-step:nth-child(3).sel .tr9-bars i.on { background: var(--gold); }
+/* the backroom: a disc with his initials beside the post, the name and the pips */
+.staff9-who { display: flex; align-items: center; gap: 12px; }
+.staff9-who > svg.disc { flex: none; }
+.staff9-who .staff-info { flex: 1 1 auto; }

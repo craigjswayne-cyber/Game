@@ -1290,6 +1290,9 @@
   "dialSpreadDef": "difesa larga"
  },
  "matchday": {
+  "n9Bench": "Forma panchina",
+  "n9Sharp": "Ritmo",
+  "n9Fitness": "Forma del XV",
   "warnPromise": "A {player} è stata promessa una maglia da titolare, ma non è nel XV.",
   "adviceCard": "{player} cammina sul filo: un altro fallo ed è rosso.",
   "advicePoor": "{player} è in una di quelle giornate ({rating}). Forse è il momento di gambe fresche.",
@@ -2291,11 +2294,8 @@
   "courseGoldLong_w": "{name} ha già il brevetto oro. Non è rimasto nulla da sostenere."
  },
  "training": {
-  "n9LastLoad": "Carico scorso",
-  "n9Hurt": "Infortunati",
+  "n9Hurt": "Infortuni",
   "n9Gains": "Progressi",
-  "desc9Hide": "Nascondi i dettagli",
-  "desc9Show": "Cosa fa ogni opzione",
   "stageEarly": "Primi giorni",
   "stageGrowing": "In crescita",
   "stageFlourishing": "In piena fioritura",

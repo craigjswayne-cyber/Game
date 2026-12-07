@@ -1293,6 +1293,9 @@
   "dialSpreadDef": "defensa abierta"
  },
  "matchday": {
+  "n9Bench": "Forma del banquillo",
+  "n9Sharp": "Ritmo",
+  "n9Fitness": "Forma del XV",
   "warnPromise": "Prometiste la titularidad a {player} y no está en el XV.",
   "adviceCard": "{player} camina por la cuerda floja: una infracción más y es roja.",
   "advicePoor": "{player} tiene uno de esos días ({rating}). Quizá toque meter piernas frescas.",
@@ -2285,11 +2288,8 @@
   "sacked": "{name} ha dejado el club. {cost} por rescindir su contrato."
  },
  "training": {
-  "n9LastLoad": "Carga anterior",
-  "n9Hurt": "Lesionados",
+  "n9Hurt": "Tocados",
   "n9Gains": "Mejoras",
-  "desc9Hide": "Ocultar los detalles",
-  "desc9Show": "Qué hace cada opción",
   "stageEarly": "Primeros días",
   "stageGrowing": "Creciendo",
   "stageFlourishing": "Floreciendo",

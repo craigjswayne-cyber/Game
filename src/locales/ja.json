@@ -1256,6 +1256,9 @@
   "dialSpreadDef": "広めの防御"
  },
  "matchday": {
+  "n9Bench": "控えの体力",
+  "n9Sharp": "試合勘",
+  "n9Fitness": "先発の体力",
   "warnPromise": "{player}に先発を約束しているが、先発15人に入っていない。",
   "adviceCard": "{player}は綱渡り状態。あと1回の反則でレッドだ。",
   "advicePoor": "{player}は今日は冴えない（{rating}）。そろそろ脚を替えてもいい。",
@@ -2200,11 +2203,8 @@
   "sacked": "{name}がクラブを去った。契約解除に{cost}。"
  },
  "training": {
-  "n9LastLoad": "先週の強度",
-  "n9Hurt": "練習で負傷",
-  "n9Gains": "先週の伸び",
-  "desc9Hide": "説明を隠す",
-  "desc9Show": "各項目の説明",
+  "n9Hurt": "負傷",
+  "n9Gains": "伸び",
   "stageEarly": "始まったばかり",
   "stageGrowing": "成長中",
   "stageFlourishing": "開花",

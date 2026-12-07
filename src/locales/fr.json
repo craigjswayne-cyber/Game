@@ -1297,6 +1297,9 @@
     "dialSpreadDef": "défense étalée"
   },
   "matchday": {
+    "n9Bench": "Forme du banc",
+    "n9Sharp": "Rythme",
+    "n9Fitness": "Forme du XV",
     "warnPromise": "{player} s'est vu promettre une titularisation et ne figure pas dans le XV.",
     "adviceCard": "{player} marche sur un fil : une faute de plus et c'est rouge.",
     "advicePoor": "{player} vit un jour sans ({rating}). Il est peut-être temps de mettre des jambes fraîches.",
@@ -2299,11 +2302,8 @@
     "courseResitsLongOne_w": "{name} ne peut pas encore le repasser : elle a échoué récemment et la prochaine session est dans {n} semaine."
   },
   "training": {
-    "n9LastLoad": "Charge passée",
     "n9Hurt": "Blessés",
     "n9Gains": "Progrès",
-    "desc9Hide": "Masquer le détail",
-    "desc9Show": "Le détail de chaque option",
     "stageEarly": "Premiers pas",
     "stageGrowing": "Ça prend",
     "stageFlourishing": "En plein essor",

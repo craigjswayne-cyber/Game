@@ -29,3 +29,12 @@
 .md9 .talk-tones .speech-tile:not(.sel) .d { display: none; }
 .md9 .talk-tones .speech-tile.sel { background: var(--glass-3); border-color: transparent; outline: 0; }
 .md9 .talk-tones .speech-tile.sel b { color: var(--primary); }
+/* the team sheet: three rings over it, each man's fitness a bar and a figure */
+.md9-rings { padding-top: 12px; padding-bottom: 10px; }
+.md9 .xvsheet td { padding-top: 7px; padding-bottom: 7px; }
+.md9 .xvsheet td.md9-fit { width: 92px; white-space: nowrap; text-align: right; }
+.md9-fit .k-bar { display: inline-block; width: 52px; vertical-align: middle; margin-right: 8px; }
+.md9-fit b { display: inline-block; min-width: 26px; text-align: right; font-family: var(--cond); font-size: 1rem; font-variant-numeric: tabular-nums; }
+.md9-fit b.bad { color: var(--text-negative); }
+.md9 .xvsheet td.md9-fit { padding-right: 14px; }
+.md9 .xvsheet td.has-disc { padding-left: 12px; }
