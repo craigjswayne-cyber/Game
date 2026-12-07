@@ -3825,6 +3825,8 @@
   "stopNoTry": "No try",
   "stopTackle": "Try-saving tackle",
   "stopTurnover": "Turnover won",
+  "saveTackle": "{player} gets across to make the tackle short of the line. Try saved.",
+  "saveTackleTeam": "{team} scramble across and stop the carrier short of the line. Try saved.",
   "closeLevel": "All square",
   "closeOne": "1 point in it",
   "closePoints": "{n} points in it",

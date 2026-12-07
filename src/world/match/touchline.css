@@ -150,3 +150,12 @@ html.still .tl, html.still .tl-nudge, html.still .tl.nudge { animation: none; }
 .tl-scorers p { display: flex; align-items: center; gap: 5px; font-size: .82rem; margin: 0; }
 .tl-scorers p span { color: var(--text-2); }
 .tl-scorers i { display: inline-flex; color: var(--text-2); } .tl-scorers i svg { width: 12px; height: 12px; }
+
+/* THE ASSISTANT'S WORD TAKES THE STATUS LINE (matchfix, 6 Dec 2026): it used to sit as a
+   box over the controls, which pushed the commentary band up and moved the camera when
+   it came and went. Now it is one line laid over the status line for its few seconds,
+   so nothing on the page moves; a tap still opens the squad sheet with the whole note. */
+:where(html:not(.wide)) .tl-nudge { position: absolute; left: 0; right: 0; top: -5px; z-index: 2; height: 28px; padding: 0 12px; display: flex; align-items: center; gap: 8px;
+  border-radius: 14px; white-space: nowrap; overflow: hidden; font-size: .85rem; background: rgba(26, 32, 30, .96); }
+:where(html:not(.wide)) .tl-nudge em { flex: none; }
+:where(html:not(.wide)) .tl-nudge span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

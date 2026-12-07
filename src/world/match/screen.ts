@@ -254,7 +254,7 @@ const sideIdOf = (home: boolean) => home ? mfx.homeId : mfx.awayId
  *  try-saving tackle (named when the defence's next line names the tackler),
  *  the ball won back on the line, or a try ruled out upstairs. `line` is the
  *  commentary line that says so, shown with the moment as a key line. */
-interface Stop { word: string; name: string; home: boolean; line: number }
+interface Stop { word: string; name: string; home: boolean; line: number; kind: 'heldup' | 'notry' | 'tackle' | 'turnover' }
 const STOP_TACKLE = /^comm\.(defHit\d|defSet\d+)$/
 const STOP_TURN = /^comm\.(flav3|flav16|pbpRuck\d+|interceptCaught\d|howler[35])$/
 /** an attack line that itself says the carrier was stopped at the line */
@@ -270,19 +270,19 @@ function stopOf(c: { at: number; spec: ClipSpec }): Stop | null {
     }
     return null
   }
-  if (c.spec.kind === 'heldup') return { word: tr('world.stopHeldUp'), name: e.playerName ?? sideName(defId), home: defHome, line: c.at }
-  if (c.spec.kind === 'notry') return { word: tr('world.stopNoTry'), name: sideName(defId), home: defHome, line: c.at }
+  if (c.spec.kind === 'heldup') return { word: tr('world.stopHeldUp'), name: e.playerName ?? sideName(defId), home: defHome, line: c.at, kind: 'heldup' }
+  if (c.spec.kind === 'notry') return { word: tr('world.stopNoTry'), name: sideName(defId), home: defHome, line: c.at, kind: 'notry' }
   // an attack in the 22 that did not score is only called a stop when the
   // engine's lines say the defence stopped it: never on a penalty or a free kick
   if (c.spec.kind === 'attack' && (c.spec.ending === 'saved' || STOPPED_SHORT.test(e.k ?? ''))) {
     const who = told(STOP_TACKLE)
     if (!who && !STOPPED_SHORT.test(e.k ?? '')) return null
-    return { word: tr('world.stopTackle'), name: who?.name ?? sideName(defId), home: defHome, line: who?.line ?? c.at }
+    return { word: tr('world.stopTackle'), name: who?.name ?? sideName(defId), home: defHome, line: who?.line ?? c.at, kind: 'tackle' }
   }
   if (c.spec.kind === 'attack' && c.spec.ending === 'turnover') {
     const who = told(STOP_TURN, true)
     if (!who) return null
-    return { word: tr('world.stopTurnover'), name: who.name ?? sideName(defId), home: defHome, line: who.line }
+    return { word: tr('world.stopTurnover'), name: who.name ?? sideName(defId), home: defHome, line: who.line, kind: 'turnover' }
   }
   return null
 }
@@ -516,16 +516,32 @@ view.setWind(day.wind ? 3 : 1)
 const mudAt: number[] = (ctx as unknown as { mudAt?: number[] }).mudAt ?? []
 // tick t is stamped minutes 4t+1 .. 4t+4 by the engine (tick.ts)
 const tickOf = (min: number) => Math.max(0, Math.min(19, Math.floor((min - 1) / 4)))
+/** THE SKY AS THE PICTURE SHOWS IT, SOFTENED (owner, 6 Dec: lighting "not random, and
+ *  not changing randomly between moments of the same match"). The engine's plan can
+ *  throw a four-minute squall out of a dry sky, and the light used to follow it: the
+ *  shadows went, the sky greyed and the floodlights flickered up for one moment and
+ *  back for the next. The picture takes each tick's rain and daylight as a weighted
+ *  average with its neighbours, so a squall is a passing greyness and the day only
+ *  darkens the way it really does. The engine's own sky is untouched. */
+const SOFT = (() => {
+  const tk = plan?.ticks ?? []
+  const soft = (k: 'rain' | 'day') => tk.map((_, t) => {
+    let sum = 0, w = 0
+    for (let j = -2; j <= 2; j++) { const x = tk[t + j]; if (!x) continue; const wt = [0.12, 0.22, 0.32, 0.22, 0.12][j + 2]; sum += x[k] * wt; w += wt }
+    return w ? sum / w : 0
+  })
+  return { rain: soft('rain'), day: soft('day') }
+})()
 /** the sky at a playing minute, eased between the two ticks either side of it */
 function skyAtMinute(min: number): { now: SkyNow; mud: number; sky: Sky; tick: number } {
   const p = plan!
   const t0 = tickOf(min), t1 = Math.min(19, t0 + 1), f = Math.max(0, Math.min(1, (min - 1) / 4 - t0))
   const a = p.ticks[t0], b = p.ticks[t1]
   const mix = (x: number, y: number) => x + (y - x) * f
-  const rain = mix(a.rain, b.rain)
+  const rain = mix(SOFT.rain[t0], SOFT.rain[t1])
   return {
     now: {
-      dayLight: mix(a.day, b.day),
+      dayLight: mix(SOFT.day[t0], SOFT.day[t1]),
       rain: a.snow ? rain * 0.45 : rain,
       snow: a.snow ? rain : 0,
       fog: mix(a.fog, b.fog),
@@ -537,6 +553,33 @@ function skyAtMinute(min: number): { now: SkyNow; mud: number; sky: Sky; tick: n
   }
 }
 let rainNow = 0   // how hard it is raining now, for the falling rain (painted below)
+/** how warm and low the sun is now (driveSky), for its glare */
+let sunWarm = { warm: 0, low: 0, rain: 0, fog: 0 }
+let sunKey = ''
+/** THE GLARE WHERE THE SUN REALLY IS (owner, 6 Dec: lighting "must feel authentic, not
+ *  random"): the haze and the sun's glow used to sit in the top left whatever the time
+ *  and wherever the sun was. Now both come from the sun's own place on the picture
+ *  (view.ts sunOnScreen, from light.ts sunAt for the ground, the date and the clock):
+ *  over the end of the ground it is setting behind, off the top of the frame when it
+ *  is high, and none at all when it is behind the seat or down. */
+function placeSun() {
+  const p = view.sunOnScreen()
+  const up = Math.max(0, Math.min(1, (p.alt * 180 / Math.PI + 1) / 4))
+  const glare = p.front ? up : 0
+  // from a seat looking down on the pitch the horizon is above the frame, so the sun is
+  // always off the top: its glow comes in over the top edge, on the sun's own bearing
+  const x = Math.max(-15, Math.min(115, p.x * 100)), y = -9
+  const w = sunWarm
+  const shafts = w.warm * (0.7 + 0.3 * w.low) * glare
+  const sunO = Math.max(0, Math.min(1, w.warm * (0.55 + 0.45 * w.low) * (1 - w.rain * 1.2) * (1 - w.fog))) * glare * 0.8
+  const key = `${x.toFixed(1)}|${y.toFixed(1)}|${shafts.toFixed(3)}|${sunO.toFixed(3)}`
+  if (key === sunKey) return
+  sunKey = key
+  const m = $('.match')
+  m.style.setProperty('--sx', `${x.toFixed(1)}%`); m.style.setProperty('--sy', `${y.toFixed(1)}%`)
+  $('.shafts').style.opacity = shafts.toFixed(3)
+  $('.sun').style.opacity = sunO.toFixed(3)
+}
 let skyCur: SkyNow | null = null, skyMud = -1, windShown = -1
 let pinned: number | null = null
 /** move the world to the day at this minute; `snap` jumps there, otherwise it eases (dt in real seconds) */
@@ -571,10 +614,9 @@ function driveSky(min: number, dt: number, snap = false) {
     const warm = Math.max(0, Math.min(1, (next.dayLight - 0.2) / 0.6)) * (1 - next.rain)
     m.style.setProperty('--warm', warm.toFixed(3))
     m.style.setProperty('--night', (1 - Math.max(0, Math.min(1, next.dayLight / 0.6))).toFixed(3))
-    $('.shafts').style.opacity = String(warm * (0.7 + 0.3 * next.sunLow))
-    // the sun itself, low over the far stand, while it is up and the sky is clear
-    $('.sun').style.opacity = String(Math.max(0, Math.min(1, warm * (0.55 + 0.45 * next.sunLow) * (1 - next.rain * 1.2) * (1 - next.fog))))
+    sunWarm = { warm, low: next.sunLow, rain: next.rain, fog: next.fog }
   }
+  placeSun()
   if (Math.abs(at.mud - skyMud) > 0.004) { skyMud = at.mud; view.setMud(at.mud) }
   const wind = Math.round(at.sky.wind * 10) / 10
   if (wind !== windShown) {
@@ -639,18 +681,20 @@ const fit = () => {
     const side = $('.side').getBoundingClientRect(), ad = $('.ad').getBoundingClientRect()
     band = [top, Math.round(box.bottom - ad.top + 6), Math.round(Math.max(0, sb.left - box.left - 12)), Math.round(box.right - side.left + 6)]
   } else {
-    // room for one commentary card above the controls; a second may sit over the near
-    // grass. From the status line, not the controls' top: the speed check's chip over it
-    // comes and goes, and the camera does not move for it
-    const statusTop = $('.controls .status').getBoundingClientRect().top - box.top
-    band = [top, Math.round(h - statusTop + 92), 0, 0]
+    // THE PITCH ENDS WHERE THE COMMENTARY BAND BEGINS (owner, 6 Dec: "the action happened
+    // underneath the commentary notes"): the band is one line of fixed height under the
+    // pitch (screen.css .feed), so the camera frames the whole pitch above its top edge
+    const feedTop = $('.feed').getBoundingClientRect().top - box.top
+    band = [top, Math.round(h - feedTop + 4), 0, 0]
   }
+  $('.match').style.setProperty('--pitch-top', `${Math.round(sb.bottom - box.top + 6)}px`)
   const key = `${w}x${h} ${wide} ${band.join(',')}`
   if (key === fitKey) return
   fitKey = key
   view.resize(w, h)
   view.setYaw(wide ? LAND_YAW : undefined)
   view.setBand(...band)
+  if (TIMELINE) placeSun()
 }
 /** framed again once the page has settled: a burst of size changes is one change */
 let fitTimer = 0
@@ -712,26 +756,35 @@ const teamVar = (e: MatchEvent) => e.teamId === mfx.homeId ? tcOf('home') : e.te
  *  foot, and the rows already there glide up by its height instead of the whole
  *  list being redrawn. Rows are keyed by the event's index, so a line that stays
  *  is never rebuilt. Same easing and time as feedGlide.ts. */
+/** WHAT THE SCREEN SAID AND WHEN (scripts/commprobe3d.mjs): every line put in the band,
+ *  every moment called, every band and notice, with what was on the pitch at the time,
+ *  so a probe can hold each line against the moment it was shown with. Kept only for
+ *  the test page and the game's probes. */
+const feedLog: Record<string, unknown>[] = []
+function note(what: string, x: Record<string, unknown>) {
+  if (!o.testPage && !o.probe) return
+  const c = mode === 'clip' ? clips[ci] : undefined
+  feedLog.push({ what, mode, ci: c ? ci : -1, at: c?.at ?? -1, kind: c?.spec.kind ?? '', attackHome: c?.spec.attackHome, right: c ? attacksRight(c.spec) : undefined,
+    secondHalf: c?.spec.secondHalf ?? false, t: Math.round(t * 100) / 100, given: c ? Math.round(givenOf(ci) * 100) / 100 : -1, storyAt,
+    score: $('.sb-score').textContent, ...x })
+  if (feedLog.length > 5000) feedLog.splice(0, 1000)
+}
 function feedTo(el: HTMLElement, rows: { k: number; html: string }[]) {
-  const before = new Map<string, number>()
-  for (const c of Array.from(el.children) as HTMLElement[]) before.set(c.dataset.k!, c.getBoundingClientRect().top)
-  const want = new Set(rows.map(r => String(r.k)))
-  for (const c of Array.from(el.children) as HTMLElement[]) if (!want.has(c.dataset.k!)) c.remove()
-  const have = new Set((Array.from(el.children) as HTMLElement[]).map(c => c.dataset.k))
-  const fresh = rows.filter(r => !have.has(String(r.k)))
-  // a jump (a seek, a new story) is not a glide, and with motion off nothing
-  // glides: draw the rows as they are
-  if (fresh.length > 2 || have.size === 0 || !MOTION) { el.innerHTML = rows.map(r => r.html).join(''); return }
-  for (const r of fresh) el.insertAdjacentHTML('beforeend', r.html)
-  for (const c of Array.from(el.children) as HTMLElement[]) {
-    const was = before.get(c.dataset.k!)
-    if (was == null) { c.classList.add('arrive'); continue }
-    const dy = was - c.getBoundingClientRect().top
-    if (Math.abs(dy) < 0.5) continue
-    c.style.transition = 'none'; c.style.transform = `translateY(${dy}px)`
-    void c.offsetHeight
-    c.style.transition = 'transform 220ms cubic-bezier(.25, .1, .25, 1)'; c.style.transform = ''
-  }
+  // ONE LINE AT A TIME (owner, 6 Dec 2026: "one message at a time in that space,
+  // replaced by the next, moving fast. No stacked list in game"): the newest line
+  // takes the band; the whole list is in the match notes at full time
+  const r = rows[rows.length - 1]
+  if (!r) { if (el.childElementCount) el.innerHTML = ''; return }
+  const cur = el.firstElementChild as HTMLElement | null
+  if (cur && cur.dataset.k === String(r.k) && cur.dataset.h === String(r.html.length)) return
+  el.innerHTML = r.html
+  const c = el.firstElementChild as HTMLElement
+  c.dataset.h = String(r.html.length)
+  note('line', { k: r.k, team: c.classList.contains('team') ? (c.getAttribute('style') ?? '') : '', text: c.lastElementChild?.textContent ?? '' })
+  if (MOTION && cur) c.classList.add('arrive')
+  // a line too long for three lines at the band's size is set a step smaller
+  const text = c.lastElementChild as HTMLElement | null
+  if (text && text.scrollHeight > text.clientHeight + 1) c.classList.add('long')
 }
 /** the card's word in bold before the line, unless the line already opens with it
  *  ("Yellow card for Dan Kelly" read "Yellow card Yellow card for Dan Kelly") */
@@ -741,51 +794,36 @@ const cardWord = (e: MatchEvent) => {
 }
 const lineRow = (e: MatchEvent, k: number, cls: string) =>
   ({ k, html: `<div data-k="${k}" class="${cls}${['TRY', 'PEN', 'CON', 'DG', 'YC', 'RC'].includes(e.type) || STOP_LINES.has(k) ? ' key' : ''}${tenseAt(k) ? ' late' : ''}${e.type === 'YC' ? ' yc' : e.type === 'RC' ? ' rc' : ''}${teamTint(e)}" style="${teamVar(e)}"><span class="min">${e.min}'</span><span>${e.type === 'YC' || e.type === 'RC' ? `<i class="card-chip" aria-hidden="true"></i>${cardWord(e)}` : ''}${eventText(e)}</span></div>` })
-/** THE CARDS ON THE PITCH TELL THE MOMENT ON THE PITCH (owner, 6 Dec 09:55: "We still
- *  have commentary notes on screen when they were 5-10 minutes previous. The
- *  commentary notes need to be on screen but changing when on pitch action is shown
- *  so it's clear what is happening"). The cards over the pitch hold the moment being
- *  played and nothing older: its own build-up (the engine's lines since the moment
- *  before it, and only from the last LEAD_MIN minutes), then its result. (They used
- *  to hold only the scores and cards, so a 6' yellow card sat under an 11' try.) A conversion keeps its
- *  try. With no build-up line to tell, a card says what is coming (an attack, a kick
- *  at goal) so the card is up for the whole moment, not only once it is decided. */
-const LEAD_MIN = 3
+/** THE LINE TELLS THE MOMENT ON THE PITCH (owner, 6 Dec 2026: "every line must
+ *  describe the action being shown at that moment"). Between moments the band carries
+ *  the newest line of the story. While a moment is on the pitch it carries that
+ *  moment and nothing else: before it is decided, the engine's own line for the same
+ *  passage of play (the same minute or the one before, never a score, a card, the
+ *  bench or a line from before the last moment), else a line saying whose ball and
+ *  what is coming; a kick at goal always says who is kicking. Once it is decided, the
+ *  line that says how it ended. */
 const BENCH_LINE = /^comm\.(sub[A-Z]|coach|shirtSwap)/
-/** the moment the cards are telling: the one on the pitch, or the last one reached */
-const momentFor = (upTo: number) => {
-  if (mode === 'clip' && clips[ci] && clips[ci].at <= upTo + 1) return ci
-  let j = -1
-  for (let k = 0; k < clips.length && clips[k].at <= upTo; k++) j = k
-  return j
-}
-function momentRows(upTo: number): { k: number; html: string }[] {
-  const j = momentFor(upTo)
-  // the play itself: the engine's running lines too (its 'SUB' lines), not the bench's
-  // or the coaches' (a replacement, a change of plan), which belong to the story
-  const shown = (k: number) => !!events[k]?.text && !BENCH_LINE.test(events[k].k ?? '')
-  if (j < 0) {
-    // before the first moment: the last line only, and only if it is recent
-    const k = upTo, e = events[k]
-    return e && shown(k) ? [lineRow(e, k, 'card glass')] : []
+const NOT_BUILD = new Set(['TRY', 'PEN', 'CON', 'DG', 'YC', 'RC', 'HT', 'FT', 'INJ'])
+function lineNow(upTo: number): { k: number; html: string }[] {
+  const shown = (k: number) => !!events[k]?.text
+  if (mode !== 'clip' || !clips[ci]) {
+    for (let k = Math.min(upTo, events.length - 1); k >= Math.max(0, upTo - 3); k--) if (shown(k)) return [lineRow(events[k], k, 'card glass')]
+    return []
   }
-  const c = clips[j], at = c.at, e = events[at]
-  // where this moment's own lines start: after the moment before it (a conversion
-  // keeps its try), and never more than LEAD_MIN minutes before it
-  const prev = clips[j - 1]
-  let from = prev ? prev.at + 1 : 0
-  const keepsTry = prev && c.spec.kind === 'kick' && prev.spec.kind === 'try' && events[at]?.type !== 'PEN' && events[at]?.type !== 'DG' && at - prev.at <= 2
-  if (keepsTry) from = prev.at
-  const minFrom = (e?.min ?? 0) - LEAD_MIN
-  const rows: { k: number; html: string }[] = []
-  for (let k = from; k <= upTo && k < events.length; k++) {
-    if (!shown(k)) continue
-    if (k < at && events[k].min < minFrom && !(keepsTry && k === prev.at)) continue
-    rows.push(lineRow(events[k], k, 'card glass'))
+  const c = clips[ci], at = c.at, e = events[at]
+  if (upTo >= at) {
+    for (let k = Math.min(upTo, events.length - 1); k >= at; k--) if (shown(k) && !BENCH_LINE.test(events[k].k ?? '')) return [lineRow(events[k], k, 'card glass')]
+    return [buildUpRow(ci)]
   }
-  // nothing of its build-up to tell: say what is coming, in the side's colours
-  if (!rows.some(r => r.k < at)) rows.unshift(buildUpRow(j))
-  return rows.slice(-2)
+  if (c.spec.kind !== 'kick') {
+    const from = ci > 0 ? clips[ci - 1].at + 1 : 0
+    for (let k = Math.min(upTo, at - 1); k >= from; k--) {
+      const x = events[k]
+      if (x.min < (e?.min ?? 0) - 1) break
+      if (shown(k) && !NOT_BUILD.has(x.type) && !BENCH_LINE.test(x.k ?? '')) return [lineRow(x, k, 'card glass')]
+    }
+  }
+  return [buildUpRow(ci)]
 }
 /** the card that opens a moment with no build-up line: whose ball and what kind of moment */
 function buildUpRow(j: number): { k: number; html: string } {
@@ -811,11 +849,12 @@ function showLines(upTo: number) {
   if (upTo <= shownTo) return
   shownTo = upTo
   passTo(upTo)
-  feedTo(feed, momentRows(upTo))
   const [h, a] = scoreTo(upTo)
   $('.sb-score').textContent = `${h} – ${a}`
   fitNames()
   $('.sb-clock b').textContent = `${events[upTo]?.min ?? 0}'`
+  // the line with the score it belongs to (the score first, so they change together)
+  feedTo(feed, lineNow(upTo))
   showClose(upTo)
   showCards(upTo)
   showDiscipline(upTo)
@@ -858,12 +897,30 @@ function celebrate(word: string, ours = true, who?: { name?: string; min?: numbe
     <i class="sheen"></i>
   </div>`
   const sting = moment.querySelector('.sting')!
+  note('band', { word, kind: who?.kind ?? 'try', home: who?.home })
+  tag.classList.remove('in')
   // with motion off the band simply shows and goes, and the score does not lift
-  if (!MOTION) { later(() => { if (moment.contains(sting)) moment.innerHTML = '' }, who?.lead ? 3400 : 2800); return }
+  if (!MOTION) { later(() => { if (moment.contains(sting)) moment.innerHTML = '' }, 2200); return }
   const sb = $('.sb-score')
   sb.classList.remove('pulse', 'pulse-lead'); void sb.offsetWidth; sb.classList.add(who?.lead ? 'pulse-lead' : 'pulse')
   // it clears itself when its own exit ends (not on a wall-clock timer)
   sting.addEventListener('animationend', e => { if ((e as AnimationEvent).animationName === 'stingOut') moment.innerHTML = '' })
+}
+/** A TRY STOPPED IS NOT A TRY (owner, 6 Dec 2026: "try-saving tackle must not come up
+ *  like a try"): no band, no score lift, no sheen. A short notice up by the scoreboard,
+ *  marked in the defending side's kit colour: "No try", then how and who, as the
+ *  1.9.20 screen would say it. A turnover won in the 22 says just that. */
+function stopNotice(st: Stop, min: number) {
+  const head = st.kind === 'turnover' ? st.word : tr('world.stopNoTry')
+  const how = st.kind === 'turnover' || st.kind === 'notry' ? '' : `${st.word} · `
+  // the side's readable colour on the glass (kit.ts statColours; a Test's shirt with its edge)
+  const side = TC ? TC[st.home ? 'home' : 'away'] : null
+  note('notice', { kind: st.kind, home: st.home, name: st.name })
+  moment.innerHTML = `<div class="notice" style="--nc:${side ? side.fill : SC[st.home ? 'home' : 'away']};--ne:${side ? side.edge : 'transparent'}"><i></i><b>${esc(head)}</b><span>${esc(how + st.name)} · ${min}'</span></div>`
+  tag.classList.remove('in')
+  const box = moment.firstElementChild!
+  if (!MOTION) { later(() => { if (moment.contains(box)) moment.innerHTML = '' }, 2200); return }
+  box.addEventListener('animationend', ev => { if ((ev as AnimationEvent).animationName === 'noticeOut') moment.innerHTML = '' })
 }
 /** what the band says for a lead changing late: "Saracens lead", or level */
 const leadNote = (side: number) => side === 0 ? tr('world.leadLevel') : tr('world.leadNow', { team: side > 0 ? hName.textContent ?? '' : aName.textContent ?? '' })
@@ -897,7 +954,25 @@ let lastNow = performance.now()
     ci = c < 0 ? clips.length : c
   }
 }
-const STEP = 0.7                       // seconds a line of commentary stays on its own
+const STEP = 0.7                       // seconds a short line of commentary stays on its own
+/** ONE LINE AT A TIME, MOVING FAST (owner, 6 Dec 2026): each line holds the band about
+ *  as long as it takes to read, a short one 0.7 s and the longest 1.3 s, never longer */
+const lineHold = (i: number) => Math.max(STEP, Math.min(1.3, 0.35 + (events[i]?.text?.length ?? 0) * 0.008))
+/** NO SLOW REVEALS (owner, 6 Dec 2026: "when a kick goes over, the outcome is shown far
+ *  too slowly"): a moment is given the instant it is decided, a kick at goal as the ball
+ *  crosses the line of the posts (goalkick.ts, the same flight the picture draws), a try
+ *  as it is grounded; and the pitch stays up only a breath after that, not for the rest
+ *  of the recording */
+function givenOf(i: number): number {
+  const c = clips[i]
+  if (c.spec.kind === 'kick') return Math.min(c.len, 0.9 + goalFlightTime(c.spec.finish, attacksRight(c.spec), c.spec.kickEnd ?? (c.spec.kickGood ? 'good' : 'wide'), c.spec.endLine, POST_HALF))
+  if (c.spec.kind === 'try' || stops[i]) return clipTimeline(c.spec).banner
+  return c.len
+}
+/** where the pitch hands back: a breath after the moment is given */
+const endOf = (i: number) => { const c = clips[i]; return c.spec.kind === 'attack' && !stops[i] ? c.len : Math.min(c.len, givenOf(i) + (c.spec.kind === 'kick' ? 0.75 : 1.6)) }
+/** the pause on the last frame before the story carries on */
+const HOLD = 0.6
 const keyNow = () => !!o.keyMoments?.()
 /** how many times key moments has passed over quiet lines (for the probes) */
 let keySkips = 0
@@ -983,8 +1058,6 @@ function story(upTo: number) {
       : `style="--h:${share}%;--hc:${SC.home};--ac:${SC.away}"`
     return `<div class="st-row"><b>${h}</b><span>${label}<i ${bar}></i></span><b>${a}</b></div>`
   }).join('')
-  const lines = seen.map((e, k) => ({ e, k })).filter(x => x.e.text).slice(-6)
-  feedTo($('.st-feed'), lines.map(x => lineRow(x.e, x.k, 'line')))
   showPossession(upTo)
   shownTo = -1; showLines(upTo)
 }
@@ -1048,7 +1121,7 @@ function kickFlight(spec: ClipSpec, time: number): { ball: { x: number; y: numbe
 }
 
 /** HALF TIME: how long the stats are held, in match seconds */
-const HT_HOLD = 4.5
+const HT_HOLD = 3
 let htHold = 0
 /** the hold is the manager's: it lasts until he starts the second half (touchline.ts) */
 let htWait = false
@@ -1063,7 +1136,7 @@ function halfTime() {
   // nobody to ask: the engine plays on, the hold is timed
   if (!htWait && runner.stop() === 'HT') { runner.resume(); buildClips() }
   mode = 'story'
-  feed.innerHTML = ''; tag.classList.remove('in'); moment.innerHTML = ''
+  tag.classList.remove('in'); moment.innerHTML = ''
   $('.match').classList.add('story-on', 'halftime')
   $('.st-head b').textContent = tr('world.halfTime')
   $('.sb-clock b').textContent = tr('world.halfTimeShort')
@@ -1083,6 +1156,7 @@ let celebrated = -1
 /** the moment is given: its lines, its score and its band */
 function callMoment(i: number) {
   const c = clips[i], e = events[c.at], st = stops[i]
+  note('call', { stop: st?.kind ?? null, stopLine: st?.line ?? null })
   showLines(Math.max(c.at, st?.line ?? -1))
   const ourHome = ctx.userSideId ? ctx.userSideId === mfx.homeId : fx.homeId === g.userClubId
   const lead = leadChange(c.at)
@@ -1090,11 +1164,24 @@ function callMoment(i: number) {
     celebrate(tr('world.bandTry').toLocaleUpperCase(), c.spec.attackHome === ourHome, { name: e?.playerName ?? undefined, min: e?.min, home: c.spec.attackHome,
       note: lead != null ? leadNote(lead) : undefined, lead: lead != null })
   } else if (st) {
-    celebrate(st.word, st.home === ourHome, { name: st.name, min: e?.min, home: st.home, kind: 'stop' })
+    stopNotice(st, e?.min ?? 0)
+    // and the commentary reacts to it: a tackle that saved a try says so (the engine's
+    // own line for it is a plain tackle, or none at all)
+    if (st.kind === 'tackle') {
+      const named = st.name !== sideName(sideIdOf(st.home))
+      const text = named ? tr('world.saveTackle', { player: st.name }) : tr('world.saveTackleTeam', { team: st.name })
+      const fake = { min: e?.min ?? 0, type: 'SAVE', teamId: sideIdOf(st.home), text } as unknown as MatchEvent
+      feedTo(feed, [lineRow(fake, -1000 - i, 'card glass key')])
+    }
   } else if (c.spec.kind === 'kick' && lead != null && pointsOf(e)) {
     // a late kick that changes who leads gets its band too
     celebrate(tr(e.type === 'DG' ? 'world.kickDrop' : e.type === 'CON' ? 'world.kickCon' : 'world.kickPen'), c.spec.attackHome === ourHome,
       { name: e?.playerName ?? undefined, min: e?.min, home: c.spec.attackHome, note: leadNote(lead), kind: 'kick', lead: true })
+  }
+  else if (c.spec.kind === 'kick' && pointsOf(e) && MOTION) {
+    // a kick that goes over: the score lifts as the ball crosses, the line says who
+    const sb = $('.sb-score')
+    sb.classList.remove('pulse', 'pulse-lead'); void sb.offsetWidth; sb.classList.add('pulse')
   }
   // the crowd: a roar for a score or a stop when it is close and late
   if (tenseAt(c.at) && (pointsOf(e) || st)) roarBurst = lead != null ? 3.2 : 2.2
@@ -1114,7 +1201,7 @@ function tick(now: number) {
     } else if (mode === 'story') {
       acc += dt
       // the closing minutes of a close game are told a little slower, each line given its moment
-      if (acc >= (tenseAt(storyAt) ? STEP * 1.45 : STEP)) {
+      if (acc >= lineHold(storyAt - 1) * (tenseAt(storyAt) ? 1.45 : 1)) {
         acc = 0
         // the engine plays on as far as the story needs (runner.ts)
         playOn(storyAt + 4)
@@ -1164,13 +1251,13 @@ function tick(now: number) {
         // and it takes a while for the referee to confirm"): the call, the score
         // and the line go up as the ball is put down, or after the TMO's look
         // where there is one (the clip's banner time), not when the clip ends
-        const given = c.spec.kind === 'try' || stops[ci] ? clipTimeline(c.spec).banner : c.len
+        const given = givenOf(ci), end = endOf(ci)
         if (t >= given && celebrated !== ci) {
           celebrated = ci
           callMoment(ci)
         }
-        if (t >= c.len) {
-          t = c.len; hold = 1.4
+        if (t >= end) {
+          t = end; hold = HOLD
           showLines(c.at)
         } else if (t > 0.05 && t < given) showLines(Math.max(0, c.at - 1))
         // (a stop's own line arrives with its band, not before)
@@ -1196,8 +1283,8 @@ if (o.testPage) {
   const chip = document.createElement('div')
   chip.className = 'speed glass'
   chip.textContent = 'Checking speed on this phone…'
-  // in the controls, above the status line: nothing lies under it (fit() follows its height)
-  $('.controls').prepend(chip)
+  // over the ad row, so the commentary band and the pitch above it never move for it
+  $('.match').appendChild(chip)
   const gpu = (() => {
     try {
       const gl = view.canvas.getContext('webgl2')
@@ -1270,7 +1357,7 @@ root.querySelector('[data-act=speed]')!.addEventListener('click', () => {
     while (ci >= clips.length && !runner.stop()) playOn(events.length + 20)
     if (ci < clips.length && clips[ci].at >= storyAt) { storyAt = clips[ci].at; story(storyAt - 1); enterClip(ci) }
     else if (runner.stop()) { storyAt = events.length; ci = clips.length; story(storyAt - 1) }
-  } else if (mode === 'clip') { t = clips[ci].len }
+  } else if (mode === 'clip') { t = endOf(ci) }
 })
 // THE TOUCHLINE (touchline.ts): the penalty call, half time, the hour, the squad
 let touch: Touchline | undefined = undefined
@@ -1377,7 +1464,7 @@ if (o.testPage) Object.assign(window, {
       walk?.cancel(); clearHalfTime()
       enterClip(i % clips.length); t = time; tag.classList.remove('in'); view.setFrame(toFrame(clips[ci].spec, t)); driveSky(minuteNow(), 0, true)
       // the scorebug and the screens as they stand at that point of the moment
-      const c = clips[ci], given = c.spec.kind === 'try' ? clipTimeline(c.spec).banner : c.len
+      const c = clips[ci], given = givenOf(ci)
       if (t >= given) { shownTo = -1; showLines(c.at) }   // before that the feed stays clear, as in play
     },
     sponsors: SPONSORS,
@@ -1438,7 +1525,15 @@ if (o.testPage) Object.assign(window, {
     /** the moment's band as play gives it (pause and seek first) */
     callMoment: (i: number) => callMoment(i),
     /** when the moment is given (its band and its lines), in clip seconds */
-    givenAt: (i: number) => { whole(); return clips[i].spec.kind === 'try' || stops[i] ? clipTimeline(clips[i].spec).banner : clips[i].len },
+    givenAt: (i: number) => { whole(); return givenOf(i) },
+    /** where the pitch hands back to the story, in clip seconds */
+    endAt: (i: number) => { whole(); return endOf(i) },
+    /** what the screen said and when (note) */
+    feedLog: () => feedLog.splice(0),
+    /** each line's minute, type, side, text and key, and each moment's own facts, for the probe */
+    facts: () => ({ events: events.map(e => ({ min: e.min, type: e.type, team: e.teamId, text: e.text, k: e.k, pts: pointsOf(e) })), homeId: mfx.homeId, awayId: mfx.awayId,
+      tc: { home: tcOf('home'), away: tcOf('away') },
+      clips: clips.map((c, i) => ({ at: c.at, kind: c.spec.kind, attackHome: c.spec.attackHome, secondHalf: !!c.spec.secondHalf, right: attacksRight(c.spec), stop: stops[i]?.kind ?? null, stopLine: stops[i]?.line ?? null, given: givenOf(i), end: endOf(i), kickEnd: c.spec.kickEnd ?? (c.spec.kind === 'kick' ? (c.spec.kickGood ? 'good' : 'wide') : null) })) }),
     get stops() { whole(); return stops.map(x => x && { ...x }) }, get tights() { whole(); return [...tights] },
     /** line indexes where the game is close and late */
     get tense() { whole(); return events.map((_, i) => tenseAt(i)) },
@@ -1462,6 +1557,10 @@ if (o.probe) {
     keySkips: () => keySkips,
     /** the kinds of moment drawn so far (the highlight level decides them) */
     kinds: () => clips.map(c => c.spec.kind),
+    feedLog: () => feedLog.splice(0),
+    facts: () => ({ events: events.map(e => ({ min: e.min, type: e.type, team: e.teamId, text: e.text, k: e.k, pts: pointsOf(e) })), homeId: mfx.homeId, awayId: mfx.awayId,
+      tc: { home: tcOf('home'), away: tcOf('away') },
+      clips: clips.map((c, i) => ({ at: c.at, kind: c.spec.kind, attackHome: c.spec.attackHome, secondHalf: !!c.spec.secondHalf, right: attacksRight(c.spec), stop: stops[i]?.kind ?? null, stopLine: stops[i]?.line ?? null, given: givenOf(i), end: endOf(i), kickEnd: c.spec.kickEnd ?? (c.spec.kind === 'kick' ? (c.spec.kickGood ? 'good' : 'wide') : null) })) }),
   }
   undo.push(() => { delete w.__match3d })
 }

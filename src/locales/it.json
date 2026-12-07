@@ -3863,6 +3863,8 @@
   "stopNoTry": "Meta annullata",
   "stopTackle": "Placcaggio salva-meta",
   "stopTurnover": "Pallone recuperato",
+  "saveTackle": "{player} arriva in tempo e placca il portatore prima della linea. Meta salvata.",
+  "saveTackleTeam": "{team} rientrano e fermano il portatore prima della linea. Meta salvata.",
   "closeLevel": "In parità",
   "closeOne": "1 punto di scarto",
   "closePoints": "{n} punti di scarto",
