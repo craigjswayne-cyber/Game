@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../../store'
-import { OfferAnswer, PeopleChips, RequestAnswer } from './Inbox'
+import { OfferAnswer, PeopleChips, RequestAnswer, ResultBand, StoryHead } from './Inbox'
+import { Sheet } from '../kit/index'
+import '../styles/s9-inbox.css'
 import { ContextCard } from '../ContextCard'
 import { NewsBody, NewsGo } from '../NewsBody'
 import { newsBody, newsSubject, weekDate } from '../../game/model'
 import { markRead } from '../../game/days'
 import { t } from '../../game/i18n'
-import { newsGlyph } from '../glyphs'
-import { Byline, RuckMark } from '../Byline'
+import { RuckMark } from '../Byline'
 
 
 /** This week's stories, full screen, one page at a time - the breath between
@@ -35,28 +36,27 @@ export default function Wire() {
 
   if (!n) {
     return (
-      <div className="card center" style={{ margin: '20vh 16px' }}>
+      <Sheet className="center" style={{ margin: '20vh 16px', padding: 14 }}>
         <div className="meta">{t('week.wireQuietWeek')}</div>
         <button className="btn gold block" style={{ marginTop: 10 }} onClick={home}>{t('week.wireContinue')}</button>
-      </div>
+      </Sheet>
     )
   }
 
   const last = idx >= items.length - 1
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100%', padding: '6px 14px 12px' }}>
+    <div className="st-wire-wrap" style={{ display: 'flex', flexDirection: 'column', minHeight: '100%', padding: '6px 14px 12px' }}>
       <div className="news-split">
       {/* THE STORY IS ITS OWN HEIGHT (owner, 27 Sep 2026, a screenshot of a
           three-line story in a box filling the phone: "boxes around them
           dont dwarf the page"). It used to stretch to fill the screen. */}
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', margin: 0 }}>
-        <div className="wire-date" style={{ display: 'flex', justifyContent: 'space-between' }}>
-          <span><Byline n={n} sep />{t('week.wireDateNews', { date: weekDate(n.season, n.week) })}</span>
-          <span>{t('week.wirePos', { i: idx + 1, n: items.length })}</span>
-        </div>
-        <h2 style={{ fontSize: '1.125rem', lineHeight: 1.3, margin: '8px 0 10px' }}>
-          {newsGlyph(n.type)} {newsSubject(n)}
-        </h2>
+      {/* a result opens with the band the match would show */}
+      <ResultBand n={n} />
+      <Sheet className="st-wire">
+        {/* the mark and the kind, the source and the date, and where in the
+            run of stories this one is */}
+        <StoryHead n={n} when={weekDate(n.season, n.week)} right={t('week.wirePos', { i: idx + 1, n: items.length })} />
+        <h2>{newsSubject(n)}</h2>
         {/* PARAGRAPHS, not a wall (user: "news graphics seem so messy, tidy them
             up. use paragraphs"). pre-line honours the newlines the engine writes
             but gives them no space, so a three-part story read as one block with
@@ -72,7 +72,7 @@ export default function Wire() {
         <OfferAnswer n={n} />
         <PeopleChips n={n} />
         <NewsGo n={n} />
-      </div>
+      </Sheet>
       <ContextCard n={n} />
       </div>
       {/* ONE ROW, ONE LINE EACH (the same screenshot: "Skip the rest" wrapped

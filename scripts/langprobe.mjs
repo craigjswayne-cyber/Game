@@ -488,8 +488,8 @@ try {
       // whole words: the French Continue is "Continuer", which contains it
       .filter(w => new RegExp(`\\b${w}\\b`).test(dayText))
     ok(dayEng.length === 0, `no English left in the day room${dayEng.length ? ': ' + dayEng.join(', ') : ''}`)
-    const next = await page.locator('.day-next').innerText().catch(() => '')
-    ok(/Continuer/.test(next), `and its own Continue is French ("${next.trim()}")`)
+    // 2.0 menus: the page's own Continue went, the masthead's is the one Continue
+    ok(await page.locator('.day-next').count() === 0, 'and the page has no second Continue')
   }
 
   ok(await walkTo('.mday-head', 60), 'and the week walks on to a match')

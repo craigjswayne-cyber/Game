@@ -670,9 +670,19 @@
   "specialistCut": "Specialista · {fee} (-{n}sett.)"
  },
  "inbox": {
+  "kind_result": "Risultato",
+  "kind_transfer": "Mercato",
+  "kind_injury": "Infortunio",
+  "kind_intl": "Nazionali",
+  "kind_board": "Dirigenza",
+  "kind_award": "Premio",
+  "kind_contract": "Contratto",
+  "kind_general": "Club",
+  "kind_youth": "Vivaio",
+  "kind_gossip": "Voci",
+  "upToDate": "Posta in pari",
   "freeAgent": " · svincolato",
   "nothingYet": "Ancora niente. Premi Continua per far partire la stagione.",
-  "emptyReader": "Posta vuota. I messaggi letti restano {days} giorni e poi spariscono, quindi se è vuota sei in pari. Premi Continua per far andare avanti la settimana.",
   "olderMessage": "Messaggio più vecchio",
   "newerMessage": "Messaggio più recente",
   "position": "{i} di {n}",
@@ -3586,7 +3596,6 @@
  "week": {
   "wireQuietWeek": "Niente di nuovo questa settimana.",
   "wireContinue": "Continua",
-  "wireDateNews": "{date} · Notizie",
   "wirePos": "{i} / {n}",
   "wireSkipRest": "Salta il resto",
   "wireOnToWeek": "Avanti con la settimana",
@@ -3636,29 +3645,44 @@
   "wrFriendlies": "Amichevoli precampionato",
   "wrNoOthers": "Nessun altro risultato in questo turno.",
   "wrHowTable": "Come dice la classifica",
-  "wrYouAre": "sei {pos}",
   "wrViewComp": "Vai alla competizione",
   "wrBack": "Torna nello spogliatoio",
   "wirePrevStory": "Notizia precedente"
  },
  "dayroom": {
-  "available": "{fit} disponibili su {all}.",
-  "availableOut": "{fit} disponibili su {all}, {n} indisponibili.",
+  "fBalance": "Saldo",
+  "fBudget": "Budget mercato",
+  "fConfidence": "Fiducia",
+  "fQuestions": "Domande",
+  "fOpen": "Mercato aperto",
+  "fShut": "Mercato chiuso",
+  "fShutsThis": "Chiude questa settimana",
+  "fShutsNext": "Chiude tra una settimana",
+  "fBids": "Offerte in attesa",
+  "fRankings": "Nuove classifiche dell'agenzia",
+  "fTopSenior": "Migliore al mondo",
+  "fTopKid": "Wonderkid",
+  "fDeals": "Contratti da sistemare",
+  "fAvailable": "Disponibili",
+  "fOut": "Assenti",
+  "fTired": "Stanchi",
+  "fEmphasis": "Priorità",
+  "fXvTired": "Stanchi nel XV",
+  "fFlat": "Morale basso",
+  "fFinal": "La finale",
+  "fUnbeaten": "Imbattuti da {n}",
+  "fTies": "Sfide",
+  "fSeen": "Visto",
+  "fBack": "Di nuovo in allenamento",
+  "fYours": "Tuoi",
   "away": "trasferta",
   "awayAt": "in trasferta contro {club}",
-  "balanceLabel": "Saldo ",
   "betweenJobs": "Senza panchina",
   "betweenJobsBody": "Niente campo d'allenamento, niente lista del fisioterapista, niente conferenze stampa. Tutto questo arriva con un club. Il Centro per l'Impiego ha le panchine libere, e i giornali ti diranno cosa ti stai perdendo.",
-  "bids": {
-   "one": "Un'offerta per i tuoi giocatori attende risposta.",
-   "other": "{n} offerte per i tuoi giocatori attendono risposta."
-  },
   "blankWeekend": "Un weekend di riposo",
   "blankWeekendBody": "Nessuna partita per te: la settimana comincia dal campo d'allenamento invece che dalla sala video.",
   "boardroom": "Il consiglio",
-  "budgetLabel": " · budget mercato ",
   "confidenceIn": "Fiducia in te: ",
-  "continue": "Continua",
   "contracts": "Contratti",
   "day0": "Lunedì",
   "day1": "Martedì",
@@ -3689,21 +3713,16 @@
   "dressingRoomBtn": "Spogliatoio",
   "drew": "Pareggiata",
   "elsewhere": "Sugli altri campi",
-  "elsewhereSub": "il resto della giornata",
-  "emphasis": "Priorità della settimana: ",
   "faceCameras": "Davanti alle telecamere",
   "finalRest": " Ottanta minuti per un'intera stagione. Stanotte al club non dorme nessuno.",
   "finalVenue": " Domani {n} spettatori dentro {venue}.",
   "financesObjectives": "Finanze e obiettivi",
   "formLabel": "forma",
-  "fresh": " Gambe fresche.",
   "friendly": "Amichevole",
   "headDate": "{date} · Settimana {week}",
   "homeTo": "in casa contro {club}",
   "lost": "Persa",
   "market": "Il mercato",
-  "marketBudgetEnd": ".",
-  "marketBudgetPre": " Budget mercato ",
   "medBack": "{player} è tornato ad allenarsi ed è al {pct}% della condizione",
   "medBack_f": "{player} è tornata ad allenarsi ed è al {pct}% della condizione",
   "medOut": {
@@ -3721,14 +3740,10 @@
   "papersWire": "Dalle agenzie",
   "paperwork": "Scartoffie",
   "totw": "Il XV della settimana",
-  "totwYours": "{n} dei tuoi sono entrati nel quindici.",
   "totwBtn": "Il XV della settimana al completo",
   "deadline": "La finestra",
   "deadlineBody": "La finestra di mercato sbatte i battenti questa settimana. Ciò che resta in sospeso resta in sospeso finché non riapre.",
   "deadlineSoonBody": "La finestra chiude la settimana prossima. Se c'è un affare da fare, questa è la settimana per avviarlo.",
-  "agencyFresh": "Sono uscite le nuove classifiche dell'agenzia",
-  "agencyTopSenior": "Il migliore al mondo in questo momento: ",
-  "agencyTopKid": "Il wonderkid da seguire: ",
   "agencyBtn": "Leggi la classifica completa",
   "selection": "Problemi di formazione",
   "selInjured": "infortunato",
@@ -3736,15 +3751,12 @@
   "selBanned_f": "squalificata",
   "selAway": "in nazionale",
   "selOnLoan": "in prestito",
-  "selMore": "...e altri {n} giocatori scelti indisponibili.",
-  "selTired": "{n} del XV titolare sono a corto di benzina.",
   "pickBtn": "Sistema la squadra",
   "billing": "Il cartellone.",
   "paperworkBody": {
    "one": "Un giocatore con il contratto in scadenza o un agente che chiede un ritocco. Lascia passare troppo tempo e quella conversazione la farà qualcun altro al posto tuo.",
    "other": "{n} giocatori con il contratto in scadenza o un agente che chiede un ritocco. Lascia passare troppo tempo e quelle conversazioni le farà qualcun altro al posto tuo."
   },
-  "posInLeague": "{pos} in {league}",
   "pressWaiting": "La stampa aspetta",
   "pressWaitingBody": {
    "one": "Una domanda a cui non hai risposto. Taci e la risposta la scriveranno loro al posto tuo.",
@@ -3757,10 +3769,6 @@
   "stageQF": "quarti di finale",
   "stageR16": "ottavi di finale",
   "stageSF": "semifinale",
-  "storiesSub": {
-   "one": "{n} notizia · tocca per leggere",
-   "other": "{n} notizie · tocca per leggere"
-  },
   "sub0": "Il weekend passato al setaccio, e quanto ti è costato",
   "sub1": "La stampa vuole risposte e il consiglio ha un'opinione",
   "sub2": "Il mercato, i soldi e le scartoffie",
@@ -3775,31 +3783,21 @@
   "theme3": "La rosa",
   "theme4": "La vigilia",
   "theme5": "Giorno di partita",
-  "tired": " {n} hanno ancora il weekend nelle gambe.",
   "tomorrow": "Domani",
   "trainingGround": "Il campo d'allenamento",
   "trainingStaff": "Allenamento e staff",
   "transferCentre": "Centro trasferimenti",
   "treatmentRoom": "Infermeria",
-  "treatmentSub": "la lista del fisio, lunedì all'alba",
   "unbeatenB": "Imbattuti da {n} partite.",
   "unbeatenRest": " Per loro questa adesso è una finale: aspettati i loro migliori ottanta minuti, e tieni calmo lo spogliatoio.",
-  "vAway": "a {club}",
-  "vHome": "vs {club}",
   "venueLine": "{name}, {city}",
-  "windowOpen": "La finestra di mercato è aperta.",
   "windowShut": "La finestra è chiusa: non si muove niente finché non riapre.",
   "won": "Vinta",
-  "bids_f": {
-   "one": "Un'offerta per le tue giocatrici attende risposta.",
-   "other": "{n} offerte per le tue giocatrici attendono risposta."
-  },
   "dressingBody_f": {
    "one": "Una giocatrice è giù di corda. Meglio parlarci prima che la cosa si allarghi.",
    "other": "{n} giocatrici sono giù di corda. Meglio parlarci prima che la cosa si allarghi."
   },
   "selInjured_f": "infortunata",
-  "selMore_f": "...e altre {n} giocatrici scelte indisponibili.",
   "paperworkBody_f": {
    "one": "Una giocatrice con il contratto in scadenza o un agente che chiede un ritocco. Lascia passare troppo tempo e quella conversazione la farà qualcun altro al posto tuo.",
    "other": "{n} giocatrici con il contratto in scadenza o un agente che chiede un ritocco. Lascia passare troppo tempo e quelle conversazioni le farà qualcun altro al posto tuo."
@@ -10804,6 +10802,20 @@
   "momentOk": "Ricevuto"
  },
  "help": {
+  "news": {
+   "shelf": {
+    "title": "La posta",
+    "body": "Un messaggio letto resta 5 giorni e poi sparisce; uno non letto mai. Non si perde nulla: il riepilogo della stagione e la storia del club conservano ogni notizia. Continua fa avanzare la settimana e porta la posta successiva.",
+    "example": "Esempio: una notizia letta lunedì non è più nella posta la domenica dopo."
+   }
+  },
+  "week": {
+   "days": {
+    "title": "La settimana",
+    "body": "Continua fa avanzare la settimana un giorno alla volta, dal lunedì alla partita. Un giorno senza novità viene saltato. Ogni riga apre la schermata che se ne occupa; le Note conservano i dettagli.",
+    "example": "Esempio: una settimana tranquilla sono due tocchi fino alla partita, una piena cinque."
+   }
+  },
   "player": {
    "ability": {
     "title": "Abilità",
