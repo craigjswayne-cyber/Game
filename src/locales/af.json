@@ -2811,6 +2811,8 @@
   "noMarquee_f": "Geen hoofspelers benoem nie. Maak 'n speler oop en gebruik die hoofspeler-knoppie om haar salaris uit die berekening te haal."
  },
  "club": {
+  "capacity": "Kapasiteit",
+  "capped": "Toetsspelers",
   "more9": "Oor die klub",
   "tabClub": "Die klub",
   "tabSquad": "Span",
@@ -10822,6 +10824,23 @@
   "momentOk": "Reg so"
  },
  "help": {
+  "club": {
+   "boardroom": {
+    "title": "Die raadsaal",
+    "body": "Vyf versoeke, en nie een is goedkoop nie. Die raad weeg uitslae, sy vertroue en die geld. 'n Weiering kos aansien, en dadelik weer vra kos meer. Lone word op die boeke besluit, een keer per seisoen.",
+    "example": ""
+   },
+   "rifts": {
+    "title": "Kleedkamer-twiste",
+    "body": "Twee spelers praat nie, en die moraal bloei elke week. Om hulle in 'n kamer te kry werk as hulle dit vir die afrigter sal doen: hul bui, hul karakter, die afrigter se aansien en hoe lank dit al sweer. Misluk dit, weet die span.",
+    "example": "Voorbeeld: 62% beteken sowat drie uit vyf pogings eindig met 'n handdruk."
+   },
+   "legends": {
+    "title": "Die rekordboek",
+    "body": "'n Speler kom op die Legendes-lys ná 100 wedstryde hier; 'n ster wys wie nog speel. Die erebord vul elke Mei aan, en rekordhekke en derbie-rekords verskyn wanneer die eerste een opgestel word.",
+    "example": ""
+   }
+  },
   "news": {
    "shelf": {
     "title": "Die inboks",

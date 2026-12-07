@@ -2852,6 +2852,8 @@
   "noMarquee_f": "No hay jugadoras franquicia designadas. Abre una jugadora y usa el botón de franquicia para sacar su ficha del cálculo."
  },
  "club": {
+  "capacity": "Aforo",
+  "capped": "Internacionales",
   "more9": "Sobre el club",
   "tabClub": "El club",
   "tabSquad": "Plantilla",
@@ -10768,6 +10770,23 @@
   "momentOk": "Entendido"
  },
  "help": {
+  "club": {
+   "boardroom": {
+    "title": "La directiva",
+    "body": "Cinco peticiones, ninguna barata. La directiva sopesa resultados, confianza y dinero. Una negativa cuesta crédito, y volver a pedir enseguida cuesta más. Los sueldos se deciden por las cuentas, una vez por temporada.",
+    "example": ""
+   },
+   "rifts": {
+    "title": "Riñas en el vestuario",
+    "body": "Dos jugadores no se hablan, y la moral cae cada semana. Reunirlos funciona si lo hacen por el entrenador: su ánimo, su carácter, el crédito del entrenador y cuánto lleva enquistado. Si falla, la plantilla lo sabe.",
+    "example": "Ejemplo: 62% significa que unos tres intentos de cada cinco acaban en apretón de manos."
+   },
+   "legends": {
+    "title": "El libro de récords",
+    "body": "Un jugador entra en las Leyendas con 100 partidos aquí; el asterisco marca a quien sigue jugando. El palmarés se completa cada mayo, y los récords de taquilla y los balances de derbi aparecen con el primero.",
+    "example": ""
+   }
+  },
   "news": {
    "shelf": {
     "title": "La bandeja",

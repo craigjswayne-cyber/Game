@@ -2813,6 +2813,8 @@
   "noMarquee_f": "No marquee players named. Open a player and use the marquee button to take her wage out of the calculation."
  },
  "club": {
+  "capacity": "Capacity",
+  "capped": "Capped players",
   "more9": "About the club",
   "tabClub": "The club",
   "tabSquad": "Squad",
@@ -10778,6 +10780,23 @@
   "momentOk": "Noted"
  },
  "help": {
+  "club": {
+   "boardroom": {
+    "title": "The boardroom",
+    "body": "Five asks, and none of them cheap. The board weighs results, its confidence and the money. A refusal costs standing, and asking again straight after costs more. Wages are decided on the books, once a season.",
+    "example": ""
+   },
+   "rifts": {
+    "title": "Dressing-room rifts",
+    "body": "Two of the squad are not speaking, and morale bleeds every week. Getting them in a room works if they will do it for the manager: their mood, their characters, the manager's standing and how long it has festered. Fail and the squad knows.",
+    "example": "Example: 62% means roughly three tries in five end in a handshake."
+   },
+   "legends": {
+    "title": "The record book",
+    "body": "A player joins the Legends list at 100 appearances here; an asterisk marks one still playing. The honours board fills in every May, and record gates and derby ledgers appear the first time one is set.",
+    "example": ""
+   }
+  },
   "news": {
    "shelf": {
     "title": "The inbox",

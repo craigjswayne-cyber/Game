@@ -2870,6 +2870,8 @@
     "noMarquee_f": "Aucune joueuse hors plafond désignée. Ouvrez une fiche de joueuse et utilisez le bouton hors plafond pour sortir son salaire du calcul."
   },
   "club": {
+    "capacity": "Capacité",
+    "capped": "Internationaux",
     "more9": "À propos du club",
     "tabClub": "Le club",
     "tabSquad": "Effectif",
@@ -11016,6 +11018,23 @@
     "momentOk": "Noté"
   },
   "help": {
+    "club": {
+      "boardroom": {
+        "title": "Le conseil",
+        "body": "Cinq demandes, aucune gratuite. Le conseil pèse les résultats, sa confiance et l'argent. Un refus coûte du crédit, et redemander aussitôt coûte davantage. Les salaires se décident sur les comptes, une fois par saison.",
+        "example": ""
+      },
+      "rifts": {
+        "title": "Brouilles au vestiaire",
+        "body": "Deux joueurs ne se parlent plus, et le moral baisse chaque semaine. Les réunir marche s'ils le font pour le manager : leur humeur, leur caractère, son crédit et l'ancienneté de la brouille. En cas d'échec, le groupe le sait.",
+        "example": "Exemple : 62 % veut dire qu'environ trois tentatives sur cinq finissent par une poignée de main."
+      },
+      "legends": {
+        "title": "Le livre des records",
+        "body": "Un joueur entre dans les Légendes à 100 matchs ici ; une étoile signale ceux encore en activité. Le palmarès se complète chaque mai, et les records d'affluence et bilans de derby apparaissent dès le premier.",
+        "example": ""
+      }
+    },
     "news": {
       "shelf": {
         "title": "La boîte de réception",

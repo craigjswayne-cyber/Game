@@ -2857,6 +2857,8 @@
   "noMarquee_f": "Nessuna giocatrice marquee designata. Apri una giocatrice e usa il pulsante marquee per togliere il suo ingaggio dal conteggio."
  },
  "club": {
+  "capacity": "Capienza",
+  "capped": "Nazionali",
   "more9": "Il club",
   "tabClub": "Il club",
   "tabSquad": "Rosa",
@@ -10829,6 +10831,23 @@
   "momentOk": "Ricevuto"
  },
  "help": {
+  "club": {
+   "boardroom": {
+    "title": "Il consiglio",
+    "body": "Cinque richieste, nessuna a buon mercato. Il consiglio pesa risultati, fiducia e denaro. Un rifiuto costa credito, e richiedere subito costa di più. Gli ingaggi si decidono sui conti, una volta a stagione.",
+    "example": ""
+   },
+   "rifts": {
+    "title": "Liti nello spogliatoio",
+    "body": "Due giocatori non si parlano, e il morale cala ogni settimana. Metterli in una stanza funziona se lo fanno per l'allenatore: umore, carattere, il suo credito e da quanto dura. Se fallisce, la squadra lo sa.",
+    "example": "Esempio: 62% vuol dire che circa tre tentativi su cinque finiscono con una stretta di mano."
+   },
+   "legends": {
+    "title": "Il libro dei record",
+    "body": "Un giocatore entra tra le Leggende a 100 presenze qui; l'asterisco segna chi gioca ancora. L'albo d'oro si aggiorna ogni maggio, e record di pubblico e bilanci dei derby compaiono al primo.",
+    "example": ""
+   }
+  },
   "news": {
    "shelf": {
     "title": "La posta",

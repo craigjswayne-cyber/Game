@@ -238,7 +238,7 @@ export default function Finances() {
                 </FigureRow>
               </div>
             </Section>
-            <Section title={t('finances.weeklyLedger')} help="finances.week"
+            <Section title={t('finances.weeklyLedger')} help={isCloseSeason(game.week) ? undefined : 'finances.week'}
               right={<Tag tone={weekNet >= 0 ? 'gold' : 'danger'}>{t(weekNet >= 0 ? 'finances.tagPaysWay' : 'finances.tagBlankLoss')}</Tag>}>
               <div className="f9-inout">
                 <Bar label={t('finances.income')} value={weekIn} max={weekTop} tone="action" figure={fmtMoney(weekIn)} />
