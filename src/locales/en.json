@@ -2582,6 +2582,11 @@
   "fortressHead": "Make the ground a fortress"
  },
  "finances": {
+  "netShort": "Season net",
+  "weekNet": "Weekly net",
+  "tagPaysWay": "Pays its way",
+  "tagBlankLoss": "Blank-week loss",
+  "wageFloat": "Wage float",
   "aim": "Aim",
   "placeNow": "Now",
   "sponsorIncome": "Sponsor income",
@@ -10820,6 +10825,26 @@
    }
   },
   "finances": {
+   "sheet": {
+    "title": "The season's accounts",
+    "body": "Everything that has moved the bank this season, read from the club's books, so opening balance plus net is the cash in the bank. Other items are events, fines, testimonials and the board's building work.",
+    "example": "Example: opened on 2.4m, net of -600k, so 1.8m in the bank."
+   },
+   "week": {
+    "title": "The weekly ledger",
+    "body": "What lands in the account every week before gate receipts: sponsors, central funds and the shop in; wages, staff and upkeep out. A club that loses on a blank week needs the gate and player sales to cover the gap.",
+    "example": "Example: 190k in and 300k out is -110k on a blank week."
+   },
+   "reserve": {
+    "title": "Moving money",
+    "body": "Cash in the bank can be moved into the transfer budget, a step at a time. The wage float is a season of wages plus a buffer: spend past it and the board will notice.",
+    "example": "Example: 3m in the bank with a 2m float leaves 1m of spare cash."
+   },
+   "diary": {
+    "title": "The summer diary",
+    "body": "No rugby, and the ground still earns. Three events are offered each week of the close season and one can be booked. Some can go wrong, and the bill comes off the fee.",
+    "example": ""
+   },
    "town": {
     "title": "The supporters' collection",
     "body": "The supporters' trust passes the bucket for a club in real trouble. Watch a spot and the collection lands in the bank. It pays wages and lights, never players.",

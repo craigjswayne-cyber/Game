@@ -2580,6 +2580,11 @@
   "fortressHead": "Maak die tuisveld 'n vesting"
  },
  "finances": {
+  "netShort": "Seisoen netto",
+  "weekNet": "Weeklikse netto",
+  "tagPaysWay": "Betaal sy pad",
+  "tagBlankLoss": "Verlies sonder wedstryd",
+  "wageFloat": "Loonreserwe",
   "aim": "Mikpunt",
   "placeNow": "Nou",
   "sponsorIncome": "Borg-inkomste",
@@ -10864,6 +10869,26 @@
    }
   },
   "finances": {
+   "sheet": {
+    "title": "Die seisoen se rekeninge",
+    "body": "Alles wat die bank hierdie seisoen geroer het, uit die klub se boeke: openingsaldo plus netto is die kontant in die bank. Ander items is geleenthede, boetes, huldewedstryde en die raad se bouwerk.",
+    "example": "Voorbeeld: begin op 2,4m, netto van -600k, dus 1,8m in die bank."
+   },
+   "week": {
+    "title": "Die weeklikse grootboek",
+    "body": "Wat elke week in die rekening beland voor hekgeld: borge, sentrale fondse en die winkel in; lone, personeel en instandhouding uit. 'n Klub wat sonder 'n wedstryd verloor, het hekgeld en spelerverkope nodig.",
+    "example": "Voorbeeld: 190k in en 300k uit is -110k sonder 'n wedstryd."
+   },
+   "reserve": {
+    "title": "Geld skuif",
+    "body": "Kontant in die bank kan stap vir stap na die oordragbegroting skuif. Die loonreserwe is 'n seisoen se lone plus 'n buffer: spandeer verby dit en die raad sal dit opmerk.",
+    "example": "Voorbeeld: 3m in die bank met 'n reserwe van 2m laat 1m se spaarkontant."
+   },
+   "diary": {
+    "title": "Die somerdagboek",
+    "body": "Geen rugby nie, en die veld verdien steeds. Drie geleenthede word elke week van die buiteseisoen aangebied en een kan bespreek word. Party kan skeefloop, en die rekening kom van die fooi af.",
+    "example": ""
+   },
    "town": {
     "title": "Die ondersteuners se kollekte",
     "body": "Die ondersteunerstrust stuur die emmer om vir 'n klub in regte moeilikheid. Kyk 'n advertensie en die kollekte beland in die bank. Dit betaal lone en ligte, nooit spelers nie.",

@@ -2618,6 +2618,11 @@
   "youth_f": "Dale minutos a la cantera: 6+ titularidades"
  },
  "finances": {
+  "netShort": "Neto de temporada",
+  "weekNet": "Neto semanal",
+  "tagPaysWay": "Se sostiene",
+  "tagBlankLoss": "Pérdida sin partido",
+  "wageFloat": "Reserva salarial",
   "aim": "Objetivo",
   "placeNow": "Ahora",
   "sponsorIncome": "Ingresos de patrocinio",
@@ -10810,6 +10815,26 @@
    }
   },
   "finances": {
+   "sheet": {
+    "title": "Las cuentas de la temporada",
+    "body": "Todo lo que ha movido el banco esta temporada, leído de los libros del club: saldo inicial más neto es la caja. Otras partidas son eventos, multas, homenajes y obras de la directiva.",
+    "example": "Ejemplo: abrió con 2,4m, neto de -600k, así que 1,8m en el banco."
+   },
+   "week": {
+    "title": "El libro semanal",
+    "body": "Lo que entra en la cuenta cada semana antes de la taquilla: patrocinios, fondos centrales y tienda; salen sueldos, cuerpo técnico y mantenimiento. Un club que pierde sin partido necesita la taquilla y las ventas para cubrir el hueco.",
+    "example": "Ejemplo: 190k de ingresos y 300k de gastos son -110k sin partido."
+   },
+   "reserve": {
+    "title": "Mover dinero",
+    "body": "La caja puede pasar al presupuesto de fichajes, tramo a tramo. La reserva salarial es una temporada de sueldos más un colchón: gasta más allá y la directiva lo notará.",
+    "example": "Ejemplo: 3m en el banco con 2m de reserva dejan 1m libre."
+   },
+   "diary": {
+    "title": "La agenda de verano",
+    "body": "No hay rugby, pero el estadio sigue ganando. Cada semana sin competición se ofrecen tres eventos y se puede reservar uno. Algunos pueden salir mal, y la factura se descuenta.",
+    "example": ""
+   },
    "town": {
     "title": "La colecta de la afición",
     "body": "La peña pasa el cubo por un club en apuros de verdad. Mira un anuncio y la colecta llega al banco. Paga sueldos y luz, nunca fichajes.",

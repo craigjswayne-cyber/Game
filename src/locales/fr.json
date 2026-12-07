@@ -2636,6 +2636,11 @@
     "youth_f": "Lancer les jeunes : 6 titularisations du centre"
   },
   "finances": {
+    "netShort": "Solde de saison",
+    "weekNet": "Solde hebdo",
+    "tagPaysWay": "À l'équilibre",
+    "tagBlankLoss": "Perte sans match",
+    "wageFloat": "Réserve salariale",
     "aim": "Objectif",
     "placeNow": "Actuel",
     "sponsorIncome": "Revenus sponsors",
@@ -11058,6 +11063,26 @@
       }
     },
     "finances": {
+      "sheet": {
+        "title": "Les comptes de la saison",
+        "body": "Tout ce qui a fait bouger la banque cette saison, lu dans les livres du club : solde d'ouverture plus solde net égale la trésorerie. Les autres postes sont les événements, amendes, jubilés et travaux du conseil.",
+        "example": "Exemple : ouverture à 2,4m, solde de -600k, donc 1,8m en banque."
+      },
+      "week": {
+        "title": "Le registre hebdomadaire",
+        "body": "Ce qui tombe sur le compte chaque semaine avant la billetterie : sponsors, fonds centraux et boutique en recettes ; salaires, staff et entretien en dépenses. Un club déficitaire sans match compte sur la billetterie et les ventes de joueurs.",
+        "example": "Exemple : 190k de recettes et 300k de dépenses font -110k sans match."
+      },
+      "reserve": {
+        "title": "Déplacer de l'argent",
+        "body": "La trésorerie peut passer dans le budget transferts, palier par palier. La réserve salariale couvre une saison de salaires plus une marge : entamez-la et le conseil le remarquera.",
+        "example": "Exemple : 3m en banque avec 2m de réserve laissent 1m disponible."
+      },
+      "diary": {
+        "title": "L'agenda d'été",
+        "body": "Pas de rugby, mais le stade rapporte encore. Trois événements sont proposés chaque semaine d'intersaison et un seul peut être réservé. Certains peuvent mal tourner, et la facture est déduite.",
+        "example": ""
+      },
       "town": {
         "title": "La collecte des supporters",
         "body": "L'association des supporters fait la quête pour un club en vraie difficulté. Regardez un spot et la collecte arrive en banque. Elle paie les salaires et l'éclairage, jamais des joueurs.",

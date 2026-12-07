@@ -2624,6 +2624,11 @@
   "youth_f": "Lancia l'Academy: 6+ partite da titolare"
  },
  "finances": {
+  "netShort": "Netto stagionale",
+  "weekNet": "Netto settimanale",
+  "tagPaysWay": "Si mantiene",
+  "tagBlankLoss": "Perdita senza gara",
+  "wageFloat": "Riserva ingaggi",
   "aim": "Obiettivo",
   "placeNow": "Ora",
   "sponsorIncome": "Entrate da sponsor",
@@ -10871,6 +10876,26 @@
    }
   },
   "finances": {
+   "sheet": {
+    "title": "I conti della stagione",
+    "body": "Tutto ciò che ha mosso la cassa in stagione, letto dai libri del club: saldo iniziale più netto è la cassa. Le altre voci sono eventi, multe, partite d'addio e lavori del consiglio.",
+    "example": "Esempio: apertura a 2,4m, netto di -600k, quindi 1,8m in cassa."
+   },
+   "week": {
+    "title": "Il registro settimanale",
+    "body": "Ciò che arriva sul conto ogni settimana prima degli incassi: sponsor, fondi centrali e negozio in entrata; ingaggi, staff e manutenzione in uscita. Un club in perdita senza gara conta su incassi e cessioni.",
+    "example": "Esempio: 190k in entrata e 300k in uscita fanno -110k senza gara."
+   },
+   "reserve": {
+    "title": "Spostare denaro",
+    "body": "La cassa può passare al budget trasferimenti, un passo alla volta. La riserva ingaggi è una stagione di stipendi più un margine: superala e il consiglio se ne accorge.",
+    "example": "Esempio: 3m in cassa con 2m di riserva lasciano 1m libero."
+   },
+   "diary": {
+    "title": "L'agenda estiva",
+    "body": "Niente rugby, ma lo stadio rende ancora. Ogni settimana di pausa offre tre eventi e se ne può prenotare uno. Alcuni possono andare male, e il conto si sottrae dal compenso.",
+    "example": ""
+   },
    "town": {
     "title": "La colletta dei tifosi",
     "body": "I tifosi fanno la colletta per un club davvero in difficoltà. Guarda uno spot e la colletta arriva in banca. Paga stipendi e luci, mai giocatori.",
