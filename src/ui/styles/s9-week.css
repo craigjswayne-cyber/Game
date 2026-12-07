@@ -158,3 +158,26 @@ button.wk-hero:focus-visible { outline: 2px solid var(--focus-ring); outline-off
 .wk-x { font-style: normal; font-size: 0.75rem; line-height: 1; color: var(--text-negative); }
 .wk-x .glyph { vertical-align: 0; }
 .wk-dot { display: block; width: 6px; height: 6px; margin-top: 3px; border-radius: var(--radius-pill); background: var(--gold); }
+
+/* ---- the round-up after full time (WeekResults.tsx). Prefix wr-. ---- */
+.wr-sheet .k-hx { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wr-fx { border-top: 1px solid var(--glass-line); padding: 10px 0 0; }
+.wr-fx:first-of-type { border-top: 0; }
+.wr-score { display: grid; grid-template-columns: minmax(0, 1fr) 26px 2.1rem 8px 2.1rem 26px minmax(0, 1fr); align-items: center; gap: 6px; }
+.wr-side { font-size: 0.8125rem; font-weight: 500; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wr-side.right { text-align: left; }
+.wr-fx.me .wr-side { font-weight: 700; }
+.wr-score .rs-h { text-align: right; }
+.wr-score .rs-h, .wr-score .rs-a { width: auto; padding: 0; font-size: 1.625rem; line-height: 1; color: var(--text-primary); }
+.wr-score .rs-d { width: auto; font-style: normal; font-size: 1rem; }
+.wr-motm {
+  display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; min-height: 44px; padding: 0; margin: 0;
+  background: none; border: 0; color: var(--text-secondary); font: inherit; font-size: 0.8125rem; cursor: pointer;
+}
+.wr-motm > span[aria-hidden] { color: var(--gold); }
+.wr-motm:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
+.wr-fx:not(:has(.wr-motm)) { padding-bottom: 10px; }
+.wr-sheet .wr-table { margin: 0; }
+.wr-sheet .wr-table td, .wr-sheet .wr-table th { padding-left: 2px; padding-right: 2px; }
+.wr-pts { font-size: 1.0625rem; color: var(--text-primary); }
+.wr-sheet .k-figs > .k-fig.lg { margin-right: 4px; }

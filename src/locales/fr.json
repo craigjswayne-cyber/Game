@@ -670,9 +670,19 @@
     "specialistCut": "Spécialiste · {fee} (-{n}sem)"
   },
   "inbox": {
+    "kind_result": "Résultat",
+    "kind_transfer": "Transfert",
+    "kind_injury": "Blessure",
+    "kind_intl": "International",
+    "kind_board": "Direction",
+    "kind_award": "Distinction",
+    "kind_contract": "Contrat",
+    "kind_general": "Club",
+    "kind_youth": "Centre de formation",
+    "kind_gossip": "Rumeur",
+    "upToDate": "Boîte de réception à jour",
     "freeAgent": " · agent libre",
     "nothingYet": "Rien pour l'instant. Appuyez sur Continuer pour lancer la saison.",
-    "emptyReader": "Rien dans la messagerie. Les messages lus restent {days} jours puis disparaissent : vide, ça veut dire que vous êtes à jour. Appuyez sur Continuer pour avancer d'une semaine.",
     "olderMessage": "Message plus ancien",
     "newerMessage": "Message plus récent",
     "position": "{i} sur {n}",
@@ -3630,7 +3640,6 @@
   "week": {
     "wireQuietWeek": "Rien de neuf cette semaine.",
     "wireContinue": "Continuer",
-    "wireDateNews": "{date} · Actualités",
     "wirePos": "{i} / {n}",
     "wireSkipRest": "Passer le reste",
     "wireOnToWeek": "Passer à la semaine",
@@ -3680,7 +3689,6 @@
     "wrFriendlies": "Matchs amicaux de présaison",
     "wrNoOthers": "Aucun autre résultat cette journée.",
     "wrHowTable": "Le classement",
-    "wrYouAre": "vous êtes {pos}",
     "wrViewComp": "Voir la compétition complète",
     "wrBack": "Retour au vestiaire",
     "wirePrevStory": "Article précédent"
@@ -3711,23 +3719,14 @@
     "fSeen": "Vu",
     "fBack": "De retour à l'entraînement",
     "fYours": "Les vôtres",
-    "available": "{fit} disponibles sur {all}.",
-    "availableOut": "{fit} disponibles sur {all}, {n} indisponibles.",
     "away": "à l'extérieur",
     "awayAt": "en déplacement à {club}",
-    "balanceLabel": "Trésorerie ",
     "betweenJobs": "Sans club",
     "betweenJobsBody": "Pas de terrain d'entraînement, pas de liste du kiné, pas de presse à affronter. Tout ça vient avec un club. La Bourse aux postes a les postes vacants, et les journaux vous diront ce que vous ratez.",
-    "bids": {
-      "one": "Une offre sur vos joueurs attend une réponse.",
-      "other": "{n} offres sur vos joueurs attendent une réponse."
-    },
     "blankWeekend": "Un week-end sans match",
     "blankWeekendBody": "Pas de match pour vous : la semaine commence donc sur le terrain d'entraînement plutôt qu'en salle vidéo.",
     "boardroom": "Le conseil d'administration",
-    "budgetLabel": " · budget transferts ",
     "confidenceIn": "Confiance en vous : ",
-    "continue": "Continuer",
     "contracts": "Contrats",
     "day0": "Lundi",
     "day1": "Mardi",
@@ -3758,21 +3757,16 @@
     "dressingRoomBtn": "Vestiaire",
     "drew": "Nul",
     "elsewhere": "Ailleurs ce week-end",
-    "elsewhereSub": "le reste de la journée",
-    "emphasis": "L'accent de la semaine : ",
     "faceCameras": "Affronter les caméras",
     "finalRest": " Quatre-vingts minutes pour toute une saison. Personne au club ne dormira bien cette nuit.",
     "finalVenue": " {n} spectateurs dans {venue} demain.",
     "financesObjectives": "Finances et objectifs",
     "formLabel": "forme",
-    "fresh": " Les jambes sont fraîches.",
     "friendly": "Match amical",
     "headDate": "{date} · Semaine {week}",
     "homeTo": "à domicile contre {club}",
     "lost": "Défaite",
     "market": "Le marché",
-    "marketBudgetEnd": ".",
-    "marketBudgetPre": " Budget transferts ",
     "medBack": "{player} a repris l'entraînement et retrouve {pct}% de rythme",
     "medOut": {
       "one": "{player} : {desc}, environ {n} semaine",
@@ -3789,14 +3783,10 @@
     "papersWire": "Sur le fil",
     "paperwork": "Paperasse",
     "totw": "Le meilleur XV de la semaine",
-    "totwYours": "{n} des vôtres figurent dans le quinze.",
     "totwBtn": "L'équipe de la semaine au complet",
     "deadline": "Le marché",
     "deadlineBody": "Le marché des transferts ferme cette semaine. Ce qui n'est pas conclu attendra sa réouverture.",
     "deadlineSoonBody": "Le marché ferme la semaine prochaine. Si une affaire doit se faire, c'est cette semaine qu'il faut l'entamer.",
-    "agencyFresh": "Le nouveau classement de l'agence est paru",
-    "agencyTopSenior": "Meilleur joueur du monde en ce moment : ",
-    "agencyTopKid": "Pépite à suivre : ",
     "agencyBtn": "Lire le classement complet",
     "selection": "Problèmes de composition",
     "selInjured": "blessé",
@@ -3806,15 +3796,12 @@
     "selAway_f": "retenue en sélection",
     "selOnLoan": "prêté",
     "selOnLoan_f": "prêtée",
-    "selMore": "... et {n} autres titulaires indisponibles.",
-    "selTired": "{n} joueurs du XV retenu sont à bout de forces.",
     "pickBtn": "Remettre de l'ordre dans l'équipe",
     "billing": "L'affiche.",
     "paperworkBody": {
       "one": "Un joueur en fin de contrat ou dont l'agent réclame de meilleures conditions. Attendez trop et quelqu'un d'autre aura la conversation à votre place.",
       "other": "{n} joueurs en fin de contrat ou dont l'agent réclame de meilleures conditions. Attendez trop et quelqu'un d'autre aura la conversation à votre place."
     },
-    "posInLeague": "{league} : {pos}",
     "pressWaiting": "La presse attend",
     "pressWaitingBody": {
       "one": "Une question restée sans réponse. Ne dites rien et ils écriront l'article à votre place.",
@@ -3827,10 +3814,6 @@
     "stageQF": "quarts de finale",
     "stageR16": "huitièmes de finale",
     "stageSF": "demi-finales",
-    "storiesSub": {
-      "one": "{n} article · touchez pour lire",
-      "other": "{n} articles · touchez pour lire"
-    },
     "sub0": "Le week-end décortiqué, et ce qu'il vous a coûté",
     "sub1": "La presse veut des réponses et le conseil a un avis",
     "sub2": "Le marché, l'argent et la paperasse",
@@ -3845,32 +3828,21 @@
     "theme3": "L'effectif",
     "theme4": "La veille du match",
     "theme5": "Jour de match",
-    "tired": " {n} traînent encore le week-end dans les jambes.",
     "tomorrow": "Demain",
     "trainingGround": "Le terrain d'entraînement",
     "trainingStaff": "Entraînement et staff",
     "transferCentre": "Centre des transferts",
     "treatmentRoom": "Salle de soins",
-    "treatmentSub": "la liste du kiné, lundi à la première heure",
     "unbeatenB": "Invaincus depuis {n} matchs.",
     "unbeatenRest": " C'est leur finale à eux désormais : attendez-vous à leurs meilleures quatre-vingts minutes, et gardez le vestiaire calme.",
-    "vAway": "à {club}",
-    "vHome": "contre {club}",
     "venueLine": "{name}, {city}",
-    "windowOpen": "Le mercato est ouvert.",
     "windowShut": "Le mercato est fermé : rien ne bouge avant sa réouverture.",
     "won": "Victoire",
-    "bids_f": {
-      "one": "Une offre sur vos joueuses attend une réponse.",
-      "other": "{n} offres sur vos joueuses attendent une réponse."
-    },
     "dressingBody_f": {
       "one": "Une joueuse a le moral en berne. Mieux vaut lui parler avant que ça se propage.",
       "other": "{n} joueuses ont le moral en berne. Mieux vaut leur parler avant que ça se propage."
     },
-    "agencyTopSenior_f": "Meilleure joueuse du monde en ce moment : ",
     "selInjured_f": "blessée",
-    "selTired_f": "{n} joueuses du XV retenu sont à bout de forces.",
     "paperworkBody_f": {
       "one": "Une joueuse en fin de contrat ou dont l'agent réclame de meilleures conditions. Attendez trop et quelqu'un d'autre aura la conversation à votre place.",
       "other": "{n} joueuses en fin de contrat ou dont l'agent réclame de meilleures conditions. Attendez trop et quelqu'un d'autre aura la conversation à votre place."
@@ -11013,6 +10985,13 @@
     "momentOk": "Noté"
   },
   "help": {
+    "news": {
+      "shelf": {
+        "title": "La boîte de réception",
+        "body": "Un message lu reste 5 jours puis disparaît ; un message non lu ne disparaît jamais. Rien n'est perdu : le bilan de saison et l'histoire du club gardent chaque article. Continuer fait avancer la semaine et apporte le courrier suivant.",
+        "example": "Exemple : un article lu le lundi a quitté la boîte le dimanche suivant."
+      }
+    },
     "week": {
       "days": {
         "title": "La semaine",

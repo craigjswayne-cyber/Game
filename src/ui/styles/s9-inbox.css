@@ -18,3 +18,22 @@
 .i9-reader > .when .byline { letter-spacing: .02em; }
 .reader.i9-reader > h2 { font-family: var(--cond); font-weight: 700; font-size: 1.5rem; line-height: 1.12; margin: 4px 0 9px; }
 .i9-reader p { font-size: 0.9375rem; }
+
+/* ---- 2.0 menus: the head of a story (Inbox.tsx StoryHead, also Wire.tsx) ----
+   The disc or crest the story is about, its kind as a tag, then who filed it
+   and when. The parts are the kit's; this is only their layout. Prefix st-. */
+.st-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.st-head-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.st-head-k { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.st-head-k b { font-size: 0.9375rem; color: var(--text-secondary); }
+.st-head .when { font-size: 0.8125rem; letter-spacing: 0; text-transform: none; color: var(--text-secondary); }
+.st-head .k-tag, .st-row .k-tag { line-height: 1.1; white-space: nowrap; font-size: 0.75rem; padding: 3px 8px; }
+.st-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.st-row-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+/* the band sits in the page's gutter, as the reader does */
+.news-split > .k-band { margin: 8px 12px 0; }
+.st-wire-wrap .news-split > .k-band, .st-wire-wrap .k-sheet { margin: 0; }
+.st-wire.k-sheet { padding: 14px 15px 12px; }
+.st-wire h2 { font-family: var(--cond); font-weight: 700; font-size: 1.5rem; line-height: 1.12; margin: 0 0 10px; }
+.st-empty.k-sheet { margin-top: 10px; padding: 2px 14px; }
+.st-empty .k-h { margin-bottom: 0; color: var(--text-primary); }

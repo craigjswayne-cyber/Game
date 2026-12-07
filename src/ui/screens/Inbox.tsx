@@ -1,16 +1,18 @@
 import { AdPlaceMark } from '../FloorAd'
-import { TwoStep } from '../components'
+import { CrestT, TwoStep } from '../components'
+import { Disc } from '../Disc'
+import { Band, Section, Sheet, Tag, type TagTone } from '../kit/index'
+import { teamShort } from '../../game/matchEngine'
 import { NewsBody, NewsGo, plainNews } from '../NewsBody'
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../../store'
-import { newsBody, newsSubject, type NewsItem } from '../../game/model'
+import { newsBody, newsSubject, type GameState, type NewsItem } from '../../game/model'
 import { Byline, RuckMark } from '../Byline'
-import { RECALL_DAYS, dayDate, dayOfStory, inInbox, markRead } from '../../game/days'
-import { t } from '../../game/i18n'
+import { dayDate, dayOfStory, inInbox, markRead } from '../../game/days'
+import { posName, t } from '../../game/i18n'
 import { answerRequest, canAnswerRequest } from '../../game/chats'
 import { openBidFor } from '../../game/ai'
 import { ContextCard, ResponseNeeded } from '../ContextCard'
-import { newsGlyph } from '../glyphs'
 import { acc, accLine } from '../accent'
 import '../styles/s9-inbox.css'
 
@@ -34,6 +36,72 @@ import '../styles/s9-inbox.css'
  *  ages out; days.inInbox is the one predicate that decides, and the store's
  *  queue and step arrows read the same one. */
 
+
+/* ---- 2.0 MENUS: WHAT A STORY IS, SEEN BEFORE IT IS READ --------------------
+ * A story used to open on a glyph and a date. It now opens on what it is
+ * about, in the match's own marks: the player's disc or the club's crest, the
+ * kind of story as a tag, and, for a result, the band the match itself would
+ * show: crest, the word, the score. Shared by the inbox and the week's
+ * reading flow (Wire.tsx), which read the same stories. Views only. */
+
+const KIND_TONE: Partial<Record<NewsItem['type'], TagTone>> = { transfer: 'info', contract: 'info', injury: 'danger', board: 'gold', award: 'gold' }
+
+/** the kind of story, in a word */
+export function KindTag({ n }: { n: NewsItem }) {
+  return <Tag tone={KIND_TONE[n.type]}>{t(`inbox.kind_${n.type}`)}</Tag>
+}
+
+/** The disc or crest a story is about: its player, else the club it names,
+ *  else nothing (the kind tag stands alone). */
+export function StoryMark({ n, size = 40 }: { n: NewsItem; size?: number }) {
+  const game = useStore(s => s.game)!
+  const p = n.playerId != null ? game.players[n.playerId] : undefined
+  if (p) return <Disc colors={p.clubId ? game.clubs[p.clubId]?.colors : undefined} num={p.pos} size={size} label={posName(p.pos)} />
+  const named = Object.values(n.v ?? {}).filter((x): x is string => typeof x === 'string')
+  const about = named.length ? Object.values(game.clubs).find(c => named.includes(c.name) || named.includes(c.short)) : undefined
+  const club = about ?? (game.unemployed ? undefined : game.clubs[game.userClubId])
+  return club ? <CrestT g={game} teamId={club.id} size={size} mr={0} /> : null
+}
+
+/** the match a story reports: the one it names, or the manager's own that week */
+function storyFixture(game: GameState, n: NewsItem) {
+  if (n.season !== game.season) return undefined
+  if (n.fixtureId != null) return game.fixtures.find(f => f.id === n.fixtureId && f.played)
+  if (n.k !== 'news.matchReport') return undefined
+  return game.fixtures.find(f => f.week === n.week && f.played && (f.homeId === game.userClubId || f.awayId === game.userClubId))
+}
+
+/** A result opens with the band: the other side's crest, the word and the
+ *  score. Silent on every story that is not a result. */
+export function ResultBand({ n }: { n: NewsItem }) {
+  const game = useStore(s => s.game)!
+  const f = storyFixture(game, n)
+  if (!f) return null
+  const mine = f.homeId === game.userClubId || f.awayId === game.userClubId
+  if (!mine) {
+    return <Band crest={<CrestT g={game} teamId={f.homeId} size={40} mr={0} />} word={`${f.homeScore}-${f.awayScore}`}
+      line={`${teamShort(game, f.homeId)} ${t('common.v')} ${teamShort(game, f.awayId)}`} />
+  }
+  const home = f.homeId === game.userClubId
+  const us = home ? f.homeScore : f.awayScore, them = home ? f.awayScore : f.homeScore
+  const oppId = home ? f.awayId : f.homeId
+  return <Band crest={<CrestT g={game} teamId={oppId} size={40} mr={0} />} tone={us < them ? 'danger' : us === them ? 'gold' : undefined}
+    word={`${t(us > them ? 'dayroom.won' : us < them ? 'dayroom.lost' : 'dayroom.drew')} ${us}-${them}`}
+    line={t(home ? 'dayroom.homeTo' : 'dayroom.awayAt', { club: teamShort(game, oppId) })} />
+}
+
+/** The head of a story: its mark, its kind, who filed it and when. */
+export function StoryHead({ n, when, right }: { n: NewsItem; when: string; right?: string }) {
+  return (
+    <div className="st-head">
+      <StoryMark n={n} />
+      <span className="st-head-t">
+        <span className="st-head-k"><KindTag n={n} />{right && <b className="k-n">{right}</b>}</span>
+        <span className="when"><Byline n={n} sep />{when}</span>
+      </span>
+    </div>
+  )
+}
 
 /** Everyone this story is about, as tappable chips.
  *
@@ -149,8 +217,13 @@ export function InboxList({ compact }: { compact?: boolean }) {
       {news.slice(0, compact ? 12 : 30).map(n => (
         <button key={n.id} className={`news-item${n.read ? '' : ' unread'}`}
           onClick={() => { markRead(game, n); touch() }}>
-          <div className="when">{newsGlyph(n.type)} <Byline n={n} sep />{dayDate(n.season, n.week, dayOfStory(n))}</div>
-          <div className="subj">{newsSubject(n)}</div>
+          <div className="st-row">
+            <StoryMark n={n} size={30} />
+            <div className="st-row-t">
+              <div className="when"><KindTag n={n} /> <Byline n={n} sep />{dayDate(n.season, n.week, dayOfStory(n))}</div>
+              <div className="subj">{newsSubject(n)}</div>
+            </div>
+          </div>
           <div className="body">{plainNews(newsBody(n))}</div>
         </button>
       ))}
@@ -208,9 +281,11 @@ export default function Inbox() {
     // the same floor whether or not there is a story on it
     return (
       <>
-        <div className="muted" style={{ padding: 14 }}>
-          {t('inbox.emptyReader', { days: RECALL_DAYS })}
-        </div>
+        {/* the five-day shelf is a rule, so it sits behind the "?" (it was
+            three sentences on an empty page) */}
+        <Sheet className="st-empty">
+          <Section title={t('inbox.upToDate')} help="news.shelf" />
+        </Sheet>
         <AdPlaceMark place="news-foot" />
       </>
     )
@@ -254,15 +329,20 @@ export default function Inbox() {
           <button key={x.id} className={`inbox-li${x.id === n.id ? ' on' : ''}${x.read ? '' : ' unread'}`}
             aria-current={x.id === n.id}
             onClick={() => { markRead(game, x); useStore.setState(s => ({ inboxId: x.id, tick: s.tick + 1 })); void useStore.getState().persist() }}>
-            <span className="when">{newsGlyph(x.type)} <Byline n={x} sep />{dayDate(x.season, x.week, dayOfStory(x))}</span>
+            {/* the kind as a tag; no crest here: this list is hidden on a
+                phone, and a crest's clip path defined in a hidden list would
+                leave the same club's crest in the story unclipped */}
+            <span className="when"><KindTag n={x} /> <Byline n={x} sep />{dayDate(x.season, x.week, dayOfStory(x))}</span>
             <span className="subj">{newsSubject(x)}</span>
           </button>
         ))}
       </nav>
       <div className="news-split">
+      {/* a result opens with the band the match would show */}
+      <ResultBand n={n} />
       <article className="reader i9-reader">
-        {/* the source first, then the date: "RUCK.CO.UK · 22 AUG 2026" (1.8.7) */}
-        <div className="when">{newsGlyph(n.type)} <Byline n={n} sep />{dayDate(n.season, n.week, dayOfStory(n))}</div>
+        {/* the mark and the kind, then the source and the date: "RUCK.CO.UK · 22 AUG 2026" (1.8.7) */}
+        <StoryHead n={n} when={dayDate(n.season, n.week, dayOfStory(n))} />
         <h2>{newsSubject(n)}</h2>
         {/* Real paragraphs, no spacer divs. A blank line in the source used to
             render an empty 6px div, so the spacing between paragraphs depended on

@@ -653,9 +653,19 @@
   "specialistCut": "Specialist · {fee} (-{n}w)"
  },
  "inbox": {
+  "kind_result": "Result",
+  "kind_transfer": "Transfer",
+  "kind_injury": "Injury",
+  "kind_intl": "International",
+  "kind_board": "Board",
+  "kind_award": "Award",
+  "kind_contract": "Contract",
+  "kind_general": "Club",
+  "kind_youth": "Academy",
+  "kind_gossip": "Rumour",
+  "upToDate": "Inbox up to date",
   "freeAgent": " · free agent",
   "nothingYet": "Nothing yet. Press Continue to get the season moving.",
-  "emptyReader": "Nothing in the inbox. Read messages stay for {days} days and then drop off, so empty means you're up to date. Press Continue to move the week on.",
   "olderMessage": "Older message",
   "newerMessage": "Newer message",
   "position": "{i} of {n}",
@@ -3547,7 +3557,6 @@
  "week": {
   "wireQuietWeek": "Nothing new this week.",
   "wireContinue": "Continue",
-  "wireDateNews": "{date} · News",
   "wirePos": "{i} / {n}",
   "wireSkipRest": "Skip the rest",
   "wireOnToWeek": "On to the week",
@@ -3596,7 +3605,6 @@
   "wrFriendlies": "Pre-season friendlies",
   "wrNoOthers": "No other results this round.",
   "wrHowTable": "How the table stands",
-  "wrYouAre": "you are {pos}",
   "wrViewComp": "View full competition",
   "wrBack": "Back to the dressing room",
   "wirePrevStory": "Previous story"
@@ -3627,23 +3635,14 @@
   "fSeen": "Watched",
   "fBack": "Back in training",
   "fYours": "Yours",
-  "available": "{fit} of {all} available.",
-  "availableOut": "{fit} of {all} available, {n} unavailable.",
   "away": "away",
   "awayAt": "away at {club}",
-  "balanceLabel": "Balance ",
   "betweenJobs": "Between jobs",
   "betweenJobsBody": "Without a club there is no training ground, no physio's list and no press to face. The Job centre has the vacancies, and the papers will tell you what you're missing.",
-  "bids": {
-   "one": "One bid on your players needs answering.",
-   "other": "{n} bids on your players need answering."
-  },
   "blankWeekend": "A blank weekend",
   "blankWeekendBody": "No match for you, so the week starts with the training ground rather than the video room.",
   "boardroom": "The boardroom",
-  "budgetLabel": " · transfer budget ",
   "confidenceIn": "Confidence in you: ",
-  "continue": "Continue",
   "contracts": "Contracts",
   "day0": "Monday",
   "day1": "Tuesday",
@@ -3674,21 +3673,16 @@
   "dressingRoomBtn": "Dressing room",
   "drew": "Drew",
   "elsewhere": "Elsewhere this weekend",
-  "elsewhereSub": "the rest of the round",
-  "emphasis": "This week's emphasis: ",
   "faceCameras": "Face the cameras",
   "finalRest": " Eighty minutes for the whole season. Nobody at the club sleeps well tonight.",
   "finalVenue": " {n} inside {venue} tomorrow.",
   "financesObjectives": "Finances and objectives",
   "formLabel": "form",
-  "fresh": " Legs are fresh.",
   "friendly": "Friendly",
   "headDate": "{date} · Week {week}",
   "homeTo": "at home to {club}",
   "lost": "Lost",
   "market": "The market",
-  "marketBudgetEnd": ".",
-  "marketBudgetPre": " Transfer budget ",
   "medBack": "{player} is back in training and {pct}% sharp",
   "medOut": {
    "one": "{player}: {desc}, about {n} week",
@@ -3705,29 +3699,22 @@
   "papersWire": "On the wire",
   "paperwork": "Paperwork",
   "totw": "The week's best XV",
-  "totwYours": "{n} of yours made the fifteen.",
   "totwBtn": "The full team of the week",
   "deadline": "The window",
   "deadlineBody": "The transfer window slams shut this week. Anything left undone stays undone until it reopens.",
   "deadlineSoonBody": "The window shuts next week. If a deal needs doing, this is the week to start it.",
-  "agencyFresh": "The agency's new rankings are out",
-  "agencyTopSenior": "World's best right now: ",
-  "agencyTopKid": "Wonderkid to watch: ",
   "agencyBtn": "Read the full rankings",
   "selection": "Selection problems",
   "selInjured": "injured",
   "selBanned": "suspended",
   "selAway": "away with his country",
   "selOnLoan": "out on loan",
-  "selMore": "...and {n} more picked men unavailable.",
-  "selTired": "{n} of the picked XV are running on fumes.",
   "pickBtn": "Sort the team out",
   "billing": "The billing.",
   "paperworkBody": {
    "one": "One man with a deal running down or an agent asking for improved terms. Leave it long enough and somebody else has the conversation for you.",
    "other": "{n} men with a deal running down or an agent asking for improved terms. Leave it long enough and somebody else has the conversation for you."
   },
-  "posInLeague": "{pos} in the {league}",
   "pressWaiting": "The press are waiting",
   "pressWaitingBody": {
    "one": "One question you have not answered. Say nothing and they will write it for you.",
@@ -3740,10 +3727,6 @@
   "stageQF": "quarter-final",
   "stageR16": "last sixteen",
   "stageSF": "semi-final",
-  "storiesSub": {
-   "one": "{n} story · tap to read",
-   "other": "{n} stories · tap to read"
-  },
   "sub0": "The weekend picked over, and what it cost you",
   "sub1": "The press want answers and the board has an opinion",
   "sub2": "The market, the money and the paperwork",
@@ -3758,19 +3741,14 @@
   "theme3": "The squad",
   "theme4": "Eve of the match",
   "theme5": "Matchday",
-  "tired": " {n} still carrying the weekend in their legs.",
   "tomorrow": "Tomorrow",
   "trainingGround": "The training ground",
   "trainingStaff": "Training and staff",
   "transferCentre": "Transfer centre",
   "treatmentRoom": "Treatment room",
-  "treatmentSub": "the physio's list, first thing Monday",
   "unbeatenB": "Unbeaten in {n}.",
   "unbeatenRest": " This is their cup final now: expect their best eighty, and keep the room calm.",
-  "vAway": "at {club}",
-  "vHome": "v {club}",
   "venueLine": "{name}, {city}",
-  "windowOpen": "The window is open.",
   "windowShut": "The window is shut, so nothing moves until it reopens.",
   "won": "Won",
   "dressingBody_f": {
@@ -3778,7 +3756,6 @@
    "other": "{n} women are flat. Worth a word before it spreads."
   },
   "selAway_f": "away with her country",
-  "selMore_f": "...and {n} more picked women unavailable.",
   "paperworkBody_f": {
    "one": "One woman with a deal running down or an agent asking for improved terms. Leave it long enough and somebody else has the conversation for you.",
    "other": "{n} women with a deal running down or an agent asking for improved terms. Leave it long enough and somebody else has the conversation for you."
@@ -10770,6 +10747,13 @@
   "momentOk": "Noted"
  },
  "help": {
+  "news": {
+   "shelf": {
+    "title": "The inbox",
+    "body": "A read message stays for 5 days and then drops off; an unread one never does. Nothing is lost: the season review and the club's history keep every story. Continue moves the week on and brings the next post.",
+    "example": "Example: a story read on Monday is gone from the inbox by the next Sunday."
+   }
+  },
   "week": {
    "days": {
     "title": "The week",
