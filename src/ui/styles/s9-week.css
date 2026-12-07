@@ -2,7 +2,8 @@
    timeline, each piece of business as one row that is its own door, the
    papers, and the Notes. The parts are the kit's (kit.css); what is here is
    only how this screen lays them out, plus three things the kit does not
-   have yet: the row, the W/D/L chip and the closed Notes. Prefix wk-. */
+   have: the row that is a door, a man on a line (disc, name, figure) and
+   the W/D/L chip. Prefix wk-. */
 
 .wk-sheet { margin-top: 10px; }
 
@@ -60,7 +61,7 @@ button.wk-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offs
 .wk-line > .k-fig { flex: 0 0 auto; }
 .wk-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .wk-sheet .k-tag { line-height: 1.1; white-space: nowrap; }
-.wk-sheet .k-tag.pos { color: var(--text-positive); border-color: var(--text-positive); }
+.wk-sheet .k-tag.wk-pos { color: var(--text-positive); border-color: var(--text-positive); }
 .wk-info > b { color: var(--info); }
 .wk-sub { font-size: 0.8125rem; line-height: 1.3; color: var(--text-secondary); }
 .wk-title {
@@ -77,9 +78,7 @@ button.wk-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offs
 /* Saturday's score, in the display face */
 .wk-score { display: flex; align-items: center; gap: 10px; }
 .wk-score > b { font-size: 2.25rem; line-height: 0.9; color: var(--text-primary); }
-.wk-res.won .wk-score > b { color: var(--text-positive); }
 .wk-res.lost .wk-score > b { color: var(--text-negative); }
-.wk-res .wk-mark, .wk-match .wk-mark { padding-top: 2px; }
 
 /* the boardroom: the ring is the mark, with its label under it */
 .wk-board .wk-mark { width: auto; min-width: 44px; }
@@ -99,7 +98,6 @@ button.wk-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offs
   font-size: 1.25rem; line-height: 1; color: var(--text-primary);
 }
 .wk-man-r.danger { color: var(--text-negative); }
-.wk-man-r.pos { color: var(--text-positive); }
 .wk-man-r.gold { color: var(--gold); }
 .wk-man-r .k-tag { display: block; font-size: 0.75rem; max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; }
 
@@ -124,23 +122,39 @@ button.wk-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offs
 .wk-list .k-h { margin-bottom: 4px; }
 .wk-list.k-sec { padding-bottom: 6px; }
 
-/* ---- Notes: closed until asked for ---- */
-.wk-notes-sec.k-sec { padding: 0; }
-.wk-notes > summary {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px;
-  list-style: none; cursor: pointer;
-  font-family: var(--cond); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.9px;
-  text-transform: uppercase; color: var(--text-secondary);
-}
-.wk-notes > summary::-webkit-details-marker { display: none; }
-.wk-notes > summary b { font-size: 0.9375rem; color: var(--text-primary); margin-left: auto; }
-.wk-notes > summary::after { content: '›'; font-size: 1.25rem; line-height: 1; width: 14px; text-align: right; color: var(--text-muted); font-family: var(--sans); font-weight: 400; }
-.wk-notes[open] > summary::after { transform: rotate(90deg); text-align: center; }
-.wk-notes > summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
-.wk-notes p { margin: 0 0 10px; font-size: 0.875rem; line-height: 1.45; color: var(--text-primary); }
-.wk-notes p:last-child { margin-bottom: 14px; }
-
 /* figures in a row take the room their words need, so a long label in
    another language is not cut while a short one beside it has room to spare */
 .wk-row .k-figs > .k-fig { flex: 0 1 auto; }
 .wk-row .k-figs > .k-fig:last-child { flex: 1 1 auto; }
+
+/* ---- the day's one picture, under the timeline ---- */
+.wk-hero {
+  display: flex; flex-direction: column; gap: 10px; width: 100%; box-sizing: border-box;
+  margin: 14px 0 0; padding: 14px 0 2px; background: none; border: 0; border-top: 1px solid var(--glass-line); border-radius: 0;
+  color: var(--text-primary); font: inherit; text-align: left;
+}
+button.wk-hero { cursor: pointer; }
+button.wk-hero:active { background: var(--row-hover-bg); }
+button.wk-hero:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
+/* the scoreboard: crest, score, crest, as the match has it */
+.wk-sb { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+.wk-sb-side { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.wk-sb-side small {
+  max-width: 100%; font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; letter-spacing: 0.6px; text-transform: uppercase;
+  color: var(--text-primary); text-align: center; line-height: 1.15; overflow-wrap: anywhere;
+}
+.wk-sb-mid { display: flex; align-items: baseline; gap: 8px; font-size: 3.25rem; line-height: 0.9; color: var(--text-primary); }
+.wk-sb-mid b { font-weight: 700; min-width: 1.1em; text-align: center; }
+.wk-sb-mid i { font-style: normal; font-size: 1.5rem; color: var(--text-secondary); }
+.wk-match .wk-sb-mid i { font-size: 1.75rem; text-transform: uppercase; }
+.wk-hero.lost .wk-sb-mid { color: var(--text-negative); }
+.wk-hero-foot { display: flex; align-items: center; gap: 10px; min-height: 30px; }
+.wk-hero-foot .wk-label, .wk-hero-foot .wk-sub { flex: 1 1 auto; min-width: 0; }
+.wk-hero-foot .wk-label { display: block; }
+/* the XV: the pack over the backs */
+.wk-xv { gap: 8px; align-items: center; padding-bottom: 0; }
+.wk-xv .k-marks { flex-wrap: nowrap; justify-content: center; gap: 0 7px; }
+.wk-xv .k-mark { width: 32px; min-height: 46px; }
+.wk-x { font-style: normal; font-size: 0.75rem; line-height: 1; color: var(--text-negative); }
+.wk-x .glyph { vertical-align: 0; }
+.wk-dot { display: block; width: 6px; height: 6px; margin-top: 3px; border-radius: var(--radius-pill); background: var(--gold); }

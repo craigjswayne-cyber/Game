@@ -19,7 +19,7 @@ import { Disc } from '../Disc'
 import { ord, posName, t, compLabel } from '../../game/i18n'
 import { Glyph, newsGlyph } from '../glyphs'
 import { AdPlaceMark } from '../FloorAd'
-import { Figure, FigureRow, Help, Ring, Section, Sheet, Timeline, type Tone } from '../kit/index'
+import { DiscRow, Figure, FigureRow, Help, Notes, Ring, Section, Sheet, Tag, Timeline, type Tone } from '../kit/index'
 import '../styles/s9-week.css'
 
 /**
@@ -42,7 +42,7 @@ import '../styles/s9-week.css'
  *               the figure that matters, and the whole row is the door to the
  *               screen that deals with it
  *   the papers  the day's stories, one line each
- *   Notes       closed by default: every sentence the cards used to print
+ *   Notes       the kit's closed section: every sentence the cards used to print
  *
  * Nothing was dropped: where each 1.9.20 line went is listed in the commit
  * that made this change. The page's own Continue went: the masthead's is
@@ -50,7 +50,7 @@ import '../styles/s9-week.css'
  */
 
 type Go = (screen: Screen, param?: string | number) => void
-interface Ctx { game: GameState; go: Go; note: (n: ReactNode) => void }
+interface Ctx { game: GameState; go: Go; note: (n: ReactNode) => void; lead: (n: ReactNode) => void }
 
 export default function DayRoom() {
   const game = useStore(s => s.game)!
@@ -62,7 +62,9 @@ export default function DayRoom() {
 
   // every sentence the cards used to print, kept for the Notes at the foot
   const notes: ReactNode[] = [daySub(day)]
-  const ctx: Ctx = { game, go, note: n => { notes.push(n) } }
+  // the day's one picture, under the timeline: a scoreboard, the XV, the fixture
+  let hero: ReactNode = null
+  const ctx: Ctx = { game, go, note: n => { notes.push(n) }, lead: n => { hero = n } }
 
   // A draw waiting to be watched comes before anything else in the week: it
   // is the one thing on the page that changes what the season looks like
@@ -99,6 +101,7 @@ export default function DayRoom() {
               at: d / 5, label: dayAbbr((d + 1) % 7), show: true,
               tone: d === md ? 'gold' as const : undefined, big: d === md,
             }))} />
+          {hero}
         </Section>
 
         <Section className="wk-rows">{rows}</Section>
@@ -131,7 +134,8 @@ export default function DayRoom() {
           </Section>
         )}
 
-        <Notes lines={notes} />
+        {/* every sentence the cards used to print, closed until asked for */}
+        <Notes>{notes.map((l, i) => <p key={i}>{l}</p>)}</Notes>
       </Sheet>
       {/* the floor under the week carries a banner (owner, 1.8.7) */}
       <AdPlaceMark place="week-foot" />
@@ -179,26 +183,13 @@ const Ico = ({ name }: { name: string }) => <span className="wk-ico"><Glyph name
 
 /** One man on a line: his disc (club colours, position), his name with a
  *  small fact under it, and a figure or a tag at the right. */
-function Man({ game, p, sub, right, tone }: { game: GameState; p: Player; sub?: ReactNode; right?: ReactNode; tone?: 'gold' | 'danger' | 'pos' | 'info' }) {
+function Man({ game, p, sub, right, tone }: { game: GameState; p: Player; sub?: ReactNode; right?: ReactNode; tone?: 'gold' | 'danger' }) {
   return (
     <span className="wk-man">
       <Disc colors={p.clubId ? game.clubs[p.clubId]?.colors : undefined} num={p.pos} size={28} label={posName(p.pos)} />
       <span className="wk-man-n"><b>{p.name}</b>{sub != null && <small>{sub}</small>}</span>
       {right != null && <span className={`wk-man-r${tone ? ' ' + tone : ''}`}>{right}</span>}
     </span>
-  )
-}
-
-/** The sentences the cards used to print, closed until asked for. */
-function Notes({ lines }: { lines: ReactNode[] }) {
-  if (!lines.length) return null
-  return (
-    <Section className="wk-notes-sec">
-      <details className="wk-notes">
-        <summary><span>{t('kit.notes')}</span><b className="k-n">{lines.length}</b></summary>
-        {lines.map((l, i) => <p key={i}>{l}</p>)}
-      </details>
-    </Section>
   )
 }
 
@@ -220,7 +211,7 @@ function drawRow({ game, go, note }: Ctx): ReactNode {
       label={t('dayroom.drawTitle', { comp: compLabel(comp?.short) ?? t('dayroom.drawCup'), stage: stageName })}>
       <span className="wk-line">
         <Figure size="sm" still value={draw.ties.length} label={t('dayroom.fTies')} tone="gold" />
-        {watched && <span className="k-tag">{t('dayroom.fSeen')}</span>}
+        {watched && <Tag>{t('dayroom.fSeen')}</Tag>}
       </span>
     </Row>
   )
@@ -231,7 +222,7 @@ function betweenJobs({ go, note }: Ctx): ReactNode {
   return <Row key="jobs" mark={<Ico name="jobs" />} label={t('dayroom.betweenJobs')} onGo={() => go('jobs')} door={t('titles.jobs')} />
 }
 
-function monday({ game, go, note }: Ctx): ReactNode {
+function monday({ game, go, note, lead }: Ctx): ReactNode {
   const club = game.clubs[game.userClubId]
   // the week just gone: processWeekAndAdvance has already moved the counter on,
   // so last week's round is week - 1
@@ -245,19 +236,22 @@ function monday({ game, go, note }: Ctx): ReactNode {
     const home = mine.homeId === game.userClubId
     const us = home ? mine.homeScore : mine.awayScore
     const them = home ? mine.awayScore : mine.homeScore
-    const oppId = home ? mine.awayId : mine.homeId
     const res = us > them ? 'won' : us < them ? 'lost' : 'drew'
-    out.push(
-      <Row key="sat" className={`wk-res ${res}`} mark={<CrestT g={game} teamId={oppId} size={36} mr={0} />}
-        label={t('dayroom.satReviewed')} door={t('dayroom.roundUp')}
-        onGo={leagueId ? () => go('results', `${mine.compId}:${lastWeek}`) : undefined}>
-        <span className="wk-score">
-          <b className="k-n">{us}-{them}</b>
-          <span className={`k-tag${res === 'lost' ? ' danger' : res === 'drew' ? ' gold' : ' pos'}`}>{t(`dayroom.${res}`)}</span>
+    const body = (
+      <>
+        <Scoreboard game={game} homeId={mine.homeId} awayId={mine.awayId} mid={<><b>{mine.homeScore}</b><i>-</i><b>{mine.awayScore}</b></>} />
+        <span className="wk-hero-foot">
+          {res === 'won' ? <span className="k-tag wk-pos">{t('dayroom.won')}</span> : <Tag tone={res === 'lost' ? 'danger' : 'gold'}>{t(`dayroom.${res}`)}</Tag>}
+          <span className="wk-label">{t('dayroom.satReviewed')}</span>
+          {leagueId && <span className="wk-go" aria-hidden>›</span>}
         </span>
-        <span className="wk-sub">{t(home ? 'dayroom.homeTo' : 'dayroom.awayAt', { club: teamShort(game, oppId) })}</span>
-      </Row>,
+      </>
     )
+    // Saturday on the scoreboard, home side first as the match shows it; the
+    // door is the full round-up and the table
+    lead(leagueId
+      ? <button type="button" className={`wk-hero ${res}`} title={t('dayroom.roundUp')} onClick={() => go('results', `${mine.compId}:${lastWeek}`)}>{body}<span className="sr-only">{t('dayroom.roundUp')}</span></button>
+      : <div className={`wk-hero ${res}`}>{body}</div>)
   } else if (leagueId) {
     note(t('dayroom.blankWeekendBody'))
     out.push(<Row key="blank" mark={<Ico name="fixtures" />} label={t('dayroom.blankWeekend')} />)
@@ -297,7 +291,7 @@ function monday({ game, go, note }: Ctx): ReactNode {
           <span className="wk-men">
             {hurt.map(p => <Man key={p.id} game={game} p={p} sub={injuryDesc(p.injury!)} tone="danger"
               right={t('common.weeksOut', { n: p.injury!.until - game.week })} />)}
-            {back.map(p => <Man key={p.id} game={game} p={p} sub={t('dayroom.fBack')} tone="pos" right={`${Math.round(p.sharp)}%`} />)}
+            {back.map(p => <Man key={p.id} game={game} p={p} sub={t('dayroom.fBack')} right={`${Math.round(p.sharp)}%`} />)}
           </span>
         </Row>,
       )
@@ -355,8 +349,8 @@ function wednesday({ game, go, note }: Ctx): ReactNode {
     <Row key="market" tone={shuts ? 'gold' : undefined} mark={<Ico name="transfers" />} label={t('dayroom.market')}
       onGo={() => go('transfers')} door={t('dayroom.transferCentre')}>
       <span className="wk-tags">
-        <span className={`k-tag${open ? ' pos' : ''}`}>{t(open ? 'dayroom.fOpen' : 'dayroom.fShut')}</span>
-        {shuts && <span className="k-tag gold">{t(shuts === 'this' ? 'dayroom.fShutsThis' : 'dayroom.fShutsNext')}</span>}
+        <Tag>{t(open ? 'dayroom.fOpen' : 'dayroom.fShut')}</Tag>
+        {shuts && <Tag tone="gold">{t(shuts === 'this' ? 'dayroom.fShutsThis' : 'dayroom.fShutsNext')}</Tag>}
       </span>
       <FigureRow>
         <Figure size="sm" value={club?.budget ?? 0} format={fmtMoney} memo="wk-budget" label={t('dayroom.fBudget')} />
@@ -375,9 +369,9 @@ function wednesday({ game, go, note }: Ctx): ReactNode {
         <Row key="agency" mark={<Ico name="agency" />} label={t('dayroom.fRankings')} onGo={() => go('agency')} door={t('dayroom.agencyBtn')}>
           <span className="wk-men">
             {topSenior && <Man game={game} p={topSenior} sub={topSenior.clubId ? teamShort(game, topSenior.clubId) : undefined}
-              right={<span className="k-tag gold">{t('dayroom.fTopSenior')}</span>} />}
+              right={<Tag tone="gold">{t('dayroom.fTopSenior')}</Tag>} />}
             {topKid && <Man game={game} p={topKid} sub={topKid.clubId ? teamShort(game, topKid.clubId) : undefined}
-              right={<span className="k-tag info">{t('dayroom.fTopKid')}</span>} />}
+              right={<Tag tone="info">{t('dayroom.fTopKid')}</Tag>} />}
           </span>
         </Row>,
       )
@@ -394,7 +388,7 @@ function wednesday({ game, go, note }: Ctx): ReactNode {
   return out
 }
 
-function thursday({ game, go, note }: Ctx): ReactNode {
+function thursday({ game, go, note, lead }: Ctx): ReactNode {
   const club = game.clubs[game.userClubId]
   if (!club) return null
   const squad = club.players.map(id => game.players[id]).filter(p => p && !p.acad)
@@ -411,7 +405,7 @@ function thursday({ game, go, note }: Ctx): ReactNode {
         <Figure size="sm" still value={tired} label={t('dayroom.fTired')} tone={tired ? 'gold' : undefined} />
       </FigureRow>
       <span className="wk-tags">
-        <span className="k-tag">{t('dayroom.fEmphasis')} · {game.matchPrep ? prepLabel(game.matchPrep) : t('dayroom.nothingSet')}</span>
+        <Tag>{t('dayroom.fEmphasis')} · {game.matchPrep ? prepLabel(game.matchPrep) : t('dayroom.nothingSet')}</Tag>
       </span>
     </Row>,
   )
@@ -421,6 +415,20 @@ function thursday({ game, go, note }: Ctx): ReactNode {
   // dayHasSomething - if one changes, change both.
   const xv = club.tactic.lineup.slice(0, 15).map(id => (id != null ? game.players[id] : null))
   const outXv = xv.filter((p): p is Player => !!p && away(p))
+  // THE XV AS IT IS PICKED: fifteen discs, the pack over the backs. A man who
+  // cannot play carries the mark of why under his disc; a tired one a dot.
+  const disc = (p: Player | null, i: number) => ({
+    id: i, num: i + 1, club, name: p?.name ?? '',
+    caption: !p ? undefined
+      : away(p) ? <i className="wk-x"><Glyph name={p.injury ? 'medical' : p.bans > 0 ? 'card' : p.natSquad ? 'intl' : 'handshake'} /></i>
+      : p.cond < 72 ? <i className="wk-dot" /> : undefined,
+  })
+  lead(
+    <div className="wk-hero wk-xv">
+      <DiscRow size={30} items={xv.slice(0, 8).map(disc)} />
+      <DiscRow size={30} items={xv.slice(8).map((p, i) => disc(p, i + 8))} />
+    </div>,
+  )
   const tiredXv = xv.filter(p => p && p.cond < 72).length
   if (outXv.length || tiredXv >= 4) {
     rows.push(
@@ -428,7 +436,7 @@ function thursday({ game, go, note }: Ctx): ReactNode {
         {outXv.length > 0 && (
           <span className="wk-men">
             {outXv.slice(0, 3).map(p => <Man key={p.id} game={game} p={p} sub={posName(p.pos)} tone="danger"
-              right={<span className="k-tag danger">{t(p.injury ? 'dayroom.selInjured' : p.bans > 0 ? 'dayroom.selBanned' : p.natSquad ? 'dayroom.selAway' : 'dayroom.selOnLoan')}</span>} />)}
+              right={<Tag tone="danger">{t(p.injury ? 'dayroom.selInjured' : p.bans > 0 ? 'dayroom.selBanned' : p.natSquad ? 'dayroom.selAway' : 'dayroom.selOnLoan')}</Tag>} />)}
           </span>
         )}
         {(outXv.length > 3 || tiredXv >= 4) && (
@@ -451,7 +459,7 @@ function thursday({ game, go, note }: Ctx): ReactNode {
   return rows
 }
 
-function friday({ game, go, note }: Ctx): ReactNode {
+function friday({ game, go, note, lead }: Ctx): ReactNode {
   const club = game.clubs[game.userClubId]
   const fx = userFixtureThisWeek(game)
   if (!fx) return null
@@ -485,17 +493,25 @@ function friday({ game, go, note }: Ctx): ReactNode {
   if (final) note(<><b>{t('dayroom.theFinalB')}</b>{fx.venue ? t('dayroom.finalVenue', { n: fx.venue.capacity, venue: fx.venue.name }) : ''}{t('dayroom.finalRest')}</>)
   if (run >= 8) note(<><b>{t('dayroom.unbeatenB', { n: run })}</b>{t('dayroom.unbeatenRest')}</>)
   if (read) note(<><b>{unitLabel(read.unit)}.</b> {analystClaim(read)}</>)
-  return (
-    <Row key="match" className="wk-match" tone="gold" mark={<CrestT g={game} teamId={oppId} size={40} mr={0} />}
-      onGo={() => go('tactics')} door={t('dayroom.teamSheet')}
-      /* "Tomorrow" only when it is: a Sunday kick-off is named by its date (1.8.15) */
-      label={fixtureDayOff(fx.id) === 1 && !fx.midweek ? fxDate(game.season, fx) : t('dayroom.tomorrow')}>
-      <b className="wk-title">{t(home ? 'dayroom.vHome' : 'dayroom.vAway', { club: opp?.name ?? teamShort(game, oppId) })}</b>
-      <span className="wk-sub">
-        {compLabel(game.comps[fx.compId]?.name) ?? t('dayroom.friendly')} · {fx.venue
-          ? t('dayroom.venueLine', { name: fx.venue.name, city: fx.venue.city })
-          : home ? `${club?.stadium}` : `${opp?.stadium ?? t('dayroom.away')}`}
+  lead(
+    <button type="button" className="wk-hero wk-match" title={t('dayroom.teamSheet')} onClick={() => go('tactics')}>
+      <Scoreboard game={game} homeId={fx.homeId} awayId={fx.awayId} full mid={<i>{t('common.v')}</i>} />
+      <span className="wk-hero-foot">
+        {/* "Tomorrow" only when it is: a Sunday kick-off is named by its date (1.8.15) */}
+        <Tag tone="gold">{fixtureDayOff(fx.id) === 1 && !fx.midweek ? fxDate(game.season, fx) : t('dayroom.tomorrow')}</Tag>
+        <span className="wk-sub">
+          {compLabel(game.comps[fx.compId]?.name) ?? t('dayroom.friendly')} · {fx.venue
+            ? t('dayroom.venueLine', { name: fx.venue.name, city: fx.venue.city })
+            : home ? `${club?.stadium}` : `${opp?.stadium ?? t('dayroom.away')}`}
+        </span>
+        <span className="wk-go" aria-hidden>›</span>
       </span>
+      <span className="sr-only">{t('dayroom.teamSheet')}</span>
+    </button>,
+  )
+  if (!(pos > 0 || last5.length > 0 || final || run >= 8 || read || stakes)) return null
+  return (
+    <Row key="match" className="wk-them" mark={<CrestT g={game} teamId={oppId} size={36} mr={0} />} label={opp?.name ?? teamShort(game, oppId)}>
       {(pos > 0 || last5.length > 0) && (
         <FigureRow>
           {pos > 0 && <Figure size="sm" still value={ord(pos)} label={lg!.short} />}
@@ -510,13 +526,26 @@ function friday({ game, go, note }: Ctx): ReactNode {
       )}
       {(final || run >= 8 || read) && (
         <span className="wk-tags">
-          {final && <span className="k-tag gold">{t('dayroom.fFinal')}</span>}
-          {run >= 8 && <span className="k-tag gold">{t('dayroom.fUnbeaten', { n: run })}</span>}
-          {read && <span className="k-tag">{t('analyst.theAnalyst')} · {unitLabel(read.unit)}</span>}
+          {final && <Tag tone="gold">{t('dayroom.fFinal')}</Tag>}
+          {run >= 8 && <Tag tone="gold">{t('dayroom.fUnbeaten', { n: run })}</Tag>}
+          {read && <Tag>{t('analyst.theAnalyst')} · {unitLabel(read.unit)}</Tag>}
         </span>
       )}
       {stakes && <span className="wk-voice"><b>{t('dayroom.billing')}</b> {stakes}</span>}
     </Row>
+  )
+}
+
+/** Two sides as the match's scoreboard shows them: crest, short name, and
+ *  between them the score or a "v". */
+function Scoreboard({ game, homeId, awayId, mid, full }: { game: GameState; homeId: string; awayId: string; mid: ReactNode; full?: boolean }) {
+  const name = (id: string) => full ? game.clubs[id]?.name ?? teamShort(game, id) : teamShort(game, id)
+  return (
+    <span className="wk-sb">
+      <span className="wk-sb-side"><CrestT g={game} teamId={homeId} size={48} mr={0} /><small>{name(homeId)}</small></span>
+      <span className="wk-sb-mid k-n">{mid}</span>
+      <span className="wk-sb-side"><CrestT g={game} teamId={awayId} size={48} mr={0} /><small>{name(awayId)}</small></span>
+    </span>
   )
 }
 
