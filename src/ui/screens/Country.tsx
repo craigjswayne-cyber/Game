@@ -1,5 +1,6 @@
 import { AdPlaceMark } from '../FloorAd'
 import { Fragment, useState } from 'react'
+import type { Player } from '../../game/model'
 import { useStore } from '../../store'
 import { POS_ORDER, fxDate, type Pos } from '../../game/model'
 import { nationName } from '../../game/nations'
@@ -8,20 +9,24 @@ import { natRankOrder } from '../../game/natrank'
 import { natFixtureThisWeek } from '../../game/season'
 import { NAT_SQUAD_SIZE } from '../../game/nations'
 import { NAT_SQUAD_FLOOR, deskNat, natBarOf, natCallUp, natDrop, natEligible, natShort, natUnavailable, natWindow, suggestNatSquad, weeksToSquad } from '../../game/country'
-import { ClubLink, InjuryMark, PosBadge, SectionTitle } from '../components'
+import { ClubLink, CrestT, InjuryMark } from '../components'
+import { Disc } from '../Disc'
+import { Band, Bar, Figure, FigureRow, Notes, Ring, Section, Sheet, Tag, Timeline } from '../kit/index'
+import '../styles/s9-common.css'
+import '../styles/s9-tables.css'
+import '../styles/s9-nations.css'
 import FullFitness from '../FullFitness'
 import { posName, t, compLabel } from '../../game/i18n'
 import { TourOffice } from '../TourOffice'
 import { isleTour } from '../../game/isles'
 import { stageName } from './Home'
-import { Glyph } from '../glyphs'
-import { rowNavTr } from '../rowNav'
-import { acc } from '../accent'
+import { rowNav } from '../rowNav'
 import { NatCampaign } from '../NatCampaign'
 import { CampFocus } from '../CampFocus'
 import { NatStaffCard } from '../NatStaff'
 import { NatBand, NatEraCard } from '../NatOccasion'
 import { natKit } from '../../data/natcolours'
+import { surname } from '../../game/surname'
 
 const FWD = ['LP', 'HK', 'TP', 'LK', 'FL', 'N8']
 
@@ -65,7 +70,7 @@ export default function Country() {
       (onTour || (!game.clubs[f.homeId] && !game.clubs[f.awayId])))
     .sort((a, b) => b.week - a.week || b.id - a.id).slice(0, onTour ? 10 : 5)
   const sideName = (id: string) => game.clubs[id]?.name ?? (id === 'LIO' ? t('isles.short') : nationName(id))
-  const sideFlag = (id: string) => game.clubs[id] ? null : <Flag code={id} />
+  const sideMark = (id: string) => game.clubs[id] ? <CrestT g={game} teamId={id} size={20} mr={0} /> : <Flag code={id} size={18} />
 
   return (
     <>
@@ -73,34 +78,37 @@ export default function Country() {
       <TourOffice />
       {onTour ? <IslesHead /> : <>
       <NatBand nat={natId} sub={t('natera.headCoach', { g: game.mgrGender ?? 'm' })} />
-      <div className="card" style={{ ...acc(natKit(natId)?.[0] ?? 'var(--text-positive)') }}>
-        <h3 style={{ fontSize: '1.125rem' }}><Flag code={natId} /> {nationName(natId)}</h3>
-        <div className="meta" style={{ marginTop: 2 }}>
-          {t('legacy.coRankLine', {
-            rank: rank > 0 ? t('legacy.coWorldNo', { n: rank }) : t('legacy.coUnranked'),
-            pts: (game.natRank?.[natId] ?? 0).toFixed(2),
-            rec: rec ? t('legacy.coTestsUnder', { w: rec.w, d: rec.d, l: rec.l }) : '',
-          })}
+      {/* THE LEAD (2.0 menus): the world ranking as the one big figure, the
+          union's confidence as a ring, the Test record as three counts. The
+          sentence that held all three is gone; the sacking line is behind the
+          ring's "?" (help.country.confidence). */}
+      <Sheet className="c9 c9-lead" data-c9-lead>
+        <div className="c9-top">
+          <FigureRow>
+            <Figure size="lg" value={rank > 0 ? rank : '-'} label={t(rank > 0 ? 'world.natFigRank' : 'legacy.coUnranked')} still />
+            <Figure value={(game.natRank?.[natId] ?? 0).toFixed(2)} label={t('tables.figPoints')} />
+          </FigureRow>
+          {conf != null && (
+            <Ring pct={conf / 100} centre={conf} label={t('legacy.coFigUnion')} help="country.confidence" size={76}
+              tone={conf >= 60 ? 'action' : conf >= 40 ? 'gold' : 'danger'} />
+          )}
         </div>
-        {conf != null && (
-          <div style={{ margin: '8px 2px 2px' }}>
-            <div style={{ height: 8, background: 'var(--border-strong)', borderRadius: 4, overflow: 'hidden' }}>
-              <div style={{ width: `${conf}%`, height: '100%', background: conf >= 60 ? 'var(--text-positive)' : conf >= 40 ? 'var(--gold)' : 'var(--danger)' }} />
-            </div>
-            <div className="meta" style={{ marginTop: 4 }}>
-              {t('legacy.coUnionConf', { n: conf })}
-            </div>
+        {rec && (
+          <div className="c9-rec" role="img" aria-label={t('legacy.coTestsUnder', { w: rec.w, d: rec.d, l: rec.l }).replace(/^[\s·]+/, '')}>
+            <span><b className="k-n">{rec.w}</b>{t('fixtures.n9Won')}</span>
+            <span><b className="k-n">{rec.d}</b>{t('fixtures.n9Drawn')}</span>
+            <span><b className="k-n">{rec.l}</b>{t('fixtures.n9Lost')}</span>
+            <span className="c9-recbar" aria-hidden="true">
+              <i className="w" style={{ flex: rec.w }} /><i className="d" style={{ flex: rec.d }} /><i className="l" style={{ flex: rec.l }} />
+            </span>
           </div>
         )}
-        {testFx && (
-          <div className="muted" style={{ marginTop: 8, fontWeight: 700 }}>
-            {t('legacy.coTestWeek', {
-              home: game.clubs[testFx.homeId]?.name ?? nationName(testFx.homeId),
-              away: game.clubs[testFx.awayId]?.name ?? nationName(testFx.awayId),
-            })}
-          </div>
-        )}
-      </div>
+      </Sheet>
+      {/* a Test this week is a moment: the match's band, the two sides */}
+      {testFx && (
+        <Band crest={<Flag code={natId} size={30} />} word={t('legacy.coTestWeekWord')}
+          line={`${game.clubs[testFx.homeId]?.name ?? nationName(testFx.homeId)} ${t('common.v')} ${game.clubs[testFx.awayId]?.name ?? nationName(testFx.awayId)}`} />
+      )}
 
       </>}
 
@@ -121,64 +129,77 @@ export default function Country() {
       <NatSquad />
       <NatEraCard />
 
-      <SectionTitle>{t('legacy.coTests')}</SectionTitle>
-      <div className="tblwrap"><table className="dtable"><tbody>
-        {upcoming.map(f => (
-          <tr key={f.id}>
-            <td className="muted">{fxDate(game.season, f)}{onTour && f.stage ? ` · ${stageName(f.stage)}` : ''}</td>
-            <td className="name">{sideFlag(f.homeId)} {sideName(f.homeId)} {t('common.v')} {sideName(f.awayId)} {sideFlag(f.awayId)}</td>
-            <td className="num muted">-</td>
-          </tr>
-        ))}
-        {results.map(f => {
-          const us = f.homeId === sideId ? f.homeScore : f.awayScore
-          const them = f.homeId === sideId ? f.awayScore : f.homeScore
-          return (
-            <tr key={f.id}>
-              <td className="muted">{fxDate(game.season, f)}{onTour && f.stage ? ` · ${stageName(f.stage)}` : ''}</td>
-              <td className="name">{sideFlag(f.homeId)} {sideName(f.homeId)} {t('common.v')} {sideName(f.awayId)} {sideFlag(f.awayId)}</td>
-              <td className="num" style={{ fontWeight: 700, color: us > them ? 'var(--text-positive)' : us < them ? 'var(--text-negative)' : undefined }}>
-                {f.homeScore}-{f.awayScore}
-              </td>
-            </tr>
-          )
-        })}
-        {!upcoming.length && !results.length && (
-          <tr><td className="meta">{t('legacy.coNoTests')}</td></tr>
-        )}
-      </tbody></table></div>
-      <div className="meta" style={{ padding: '4px 16px', fontSize: '0.75rem' }}>
-        {t('legacy.coFullTables')}
-      </div>
-      {/* both hats, and the way out of either - in the open, not buried
-          (user: "OR you can step down from your club role"), and at the foot
-          of the page since 1.9.14: the work first, the exit after it */}
-      <div className="card">
-        <SectionTitle sub={t('legacy.coAppointmentsSub')}>{t('legacy.coAppointments')}</SectionTitle>
-        {club && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0' }}>
-            <span className="row-ico" style={{ fontSize: '1.25rem' }}><Glyph name="stadium" /></span>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 700, fontSize: '0.875rem' }}>{club.name}</div>
-              <div className="meta">{t('legacy.coDirectorBoard', { n: Math.round(club.boardConfidence) })}</div>
+      {/* THE TESTS (2.0 menus): the side's Tests on one line, results in
+          their colour, then each as two flags and a score in the display
+          face. The note that pointed at the International rugby screen is
+          the door at the right of the heading. */}
+      <Sheet className="c9" data-c9-tests>
+        <Section title={t('legacy.coTests')} more={{ label: t('tables.internationals'), onClick: () => go('nations') }}
+          sub={testFx && club ? t('legacy.coAssistantMinds') : undefined}>
+          {(() => {
+            const all = game.fixtures.filter(f => (f.homeId === sideId || f.awayId === sideId) && (f.played ? results.includes(f) || !game.clubs[f.homeId] && !game.clubs[f.awayId] || onTour : true))
+              .sort((a, b) => a.week - b.week || a.id - b.id)
+            if (all.length < 2) return null
+            const w0 = all[0].week, w1 = Math.max(all[all.length - 1].week, w0 + 1)
+            const at = (w: number) => (w - w0) / (w1 - w0)
+            const mine = (f: (typeof all)[number]) => f.homeId === sideId ? f.homeScore - f.awayScore : f.awayScore - f.homeScore
+            return (
+              <Timeline label={t('legacy.coTests')} now={game.week >= w0 && game.week <= w1 ? at(game.week) : undefined}
+                from={fxDate(game.season, all[0])} to={fxDate(game.season, all[all.length - 1])}
+                points={all.map(f => ({ at: at(f.week), big: !!f.stage,
+                  label: `${fxDate(game.season, f)} ${sideName(f.homeId === sideId ? f.awayId : f.homeId)}${f.played ? ` ${f.homeScore}-${f.awayScore}` : ''}`,
+                  tone: f.played ? (mine(f) > 0 ? 'action' as const : mine(f) < 0 ? 'danger' as const : undefined) : undefined }))} />
+            )
+          })()}
+          {[...upcoming, ...results].map(f => {
+            const us = f.homeId === sideId ? f.homeScore : f.awayScore
+            const them = f.homeId === sideId ? f.awayScore : f.homeScore
+            return (
+              <div key={f.id} className="c9-test">
+                <span className="c9-date">{fxDate(game.season, f)}{onTour && f.stage ? ` · ${stageName(f.stage)}` : ''}</span>
+                <div className="t9-fx ko">
+                  <span className="t9-h">{sideName(f.homeId)}</span>
+                  {sideMark(f.homeId)}
+                  {f.played
+                    ? <span className={`t9-sc k-n${us < them ? ' lost' : ''}`}>{f.homeScore}-{f.awayScore}</span>
+                    : <span className="t9-v">{t('common.v')}</span>}
+                  {sideMark(f.awayId)}
+                  <span className="t9-a">{sideName(f.awayId)}</span>
+                </div>
+              </div>
+            )
+          })}
+          {!upcoming.length && !results.length && <div className="muted">{t('legacy.coNoTests')}</div>}
+        </Section>
+        {/* both hats, and the way out of either - in the open, not buried
+            (user: "OR you can step down from your club role"), and at the foot
+            of the page since 1.9.14: the work first, the exit after it */}
+        <Section title={t('legacy.coAppointments')} sub={t('legacy.coAppointmentsSub')}>
+          {club && (
+            <div className="c9-post">
+              <CrestT g={game} teamId={club.id} size={30} mr={0} />
+              <div>
+                <b>{club.name}</b>
+                <span>{t('legacy.coDirectorBoard', { n: Math.round(club.boardConfidence) })}</span>
+              </div>
+              {confirmClub
+                ? <button className="btn danger" onClick={() => { resign(); setConfirmClub(false) }}>{t('legacy.coConfirm')}</button>
+                : <button className="btn ghost c9-out" onClick={() => { setConfirmClub(true); setConfirmNat(false) }}>{t('legacy.coStepDown')}</button>}
             </div>
-            {confirmClub
-              ? <button className="btn danger" style={{ fontSize: '0.75rem' }} onClick={() => { resign(); setConfirmClub(false) }}>{t('legacy.coConfirm')}</button>
-              : <button className="btn ghost" style={{ fontSize: '0.75rem', color: 'var(--text-negative)' }} onClick={() => { setConfirmClub(true); setConfirmNat(false) }}>{t('legacy.coStepDown')}</button>}
+          )}
+          <div className="c9-post">
+            <Flag code={natId} size={22} />
+            <div>
+              <b>{nationName(natId)}</b>
+              <span>{t('legacy.coNatCoach')}{conf != null ? t('legacy.coNatUnion', { n: conf }) : ''}</span>
+            </div>
+            {confirmNat
+              ? <button className="btn danger" onClick={() => { resignNat(); setConfirmNat(false); go('home') }}>{t('legacy.coConfirm')}</button>
+              : <button className="btn ghost c9-out" onClick={() => { setConfirmNat(true); setConfirmClub(false) }}>{t('legacy.coStepDown')}</button>}
           </div>
-        )}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 0' }}>
-          <Flag code={natId} size={16} />
-          <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 700, fontSize: '0.875rem' }}>{nationName(natId)}</div>
-            <div className="meta">{t('legacy.coNatCoach')}{conf != null ? t('legacy.coNatUnion', { n: conf }) : ''}</div>
-          </div>
-          {confirmNat
-            ? <button className="btn danger" style={{ fontSize: '0.75rem' }} onClick={() => { resignNat(); setConfirmNat(false); go('home') }}>{t('legacy.coConfirm')}</button>
-            : <button className="btn ghost" style={{ fontSize: '0.75rem', color: 'var(--text-negative)' }} onClick={() => { setConfirmNat(true); setConfirmClub(false) }}>{t('legacy.coStepDown')}</button>}
-        </div>
-        {!club && <div className="meta">{t('legacy.coNoClubPost')}</div>}
-      </div>
+          {!club && <div className="muted">{t('legacy.coNoClubPost')}</div>}
+        </Section>
+      </Sheet>
 
       <AdPlaceMark place="country-foot" />
       <div className="spacer" />
@@ -202,11 +223,10 @@ function IslesHead() {
   return (
     <>
       <NatBand nat="LIO" sub={compLabel(tour?.name)} />
-      <div className="card" data-isles-desk style={{ ...acc('var(--gold)') }}>
-        <h3 style={{ fontSize: '1.125rem' }}><Flag code="LIO" /> {nationName('LIO')}</h3>
-        <div className="meta" style={{ marginTop: 2 }}>{t('isles.record', { tw: tests.filter(won).length, tl: tests.filter(lost).length, w: games.filter(won).length, l: games.filter(lost).length })}</div>
-        <div className="meta" style={{ marginTop: 6 }}>{t('isles.took')}</div>
-      </div>
+      <Sheet className="c9 c9-lead" data-isles-desk>
+        <div className="c9-isles k-n">{t('isles.record', { tw: tests.filter(won).length, tl: tests.filter(lost).length, w: games.filter(won).length, l: games.filter(lost).length })}</div>
+        <Notes><p>{t('isles.took')}</p></Notes>
+      </Sheet>
     </>
   )
 }
@@ -269,142 +289,124 @@ export function NatSquad() {
     redraw(n => n + 1)
   }
 
-  const row = (p: NonNullable<(typeof squad)[number]>, inSquad: boolean) => {
+  // A MAN IS HIS DISC (2.0 menus): the nation's colours, his position on it,
+  // his name over his club, and the one thing that can be done with him.
+  const kit = natKit(natId) ?? undefined
+  const row = (p: Player, inSquad: boolean) => {
     const bar = inSquad ? null : natBarOf(game, p)
     return (
-    <tr key={p.id} {...rowNavTr(() => go('player', p.id))} data-nat-bar={bar ?? undefined}>
-      <td style={{ width: 34, opacity: bar ? 0.55 : undefined }}><PosBadge pos={p.pos} /></td>
-      <td className="name" style={p.clubId === game.userClubId ? { fontWeight: 700 } : undefined}>
-        <span style={bar ? { opacity: 0.55 } : undefined}>{p.name}</span>
-        <InjuryMark p={p} week={game.week} />
-        {(p.caps ?? 0) === 0 && <span className="muted">{t('legacy.coUncapped')}</span>}
+      <div className={`c9-man${bar ? ' barred' : ''}${p.clubId === game.userClubId ? ' own' : ''}`} {...rowNav(() => go('player', p.id))} data-nat-bar={bar ?? undefined}>
+        <Disc colors={kit} club={!kit && p.clubId ? game.clubs[p.clubId] : undefined} num={p.pos} size={30} label={p.pos} />
+        <span className="c9-who">
+          <b><span>{p.name}</span><InjuryMark p={p} week={game.week} /></b>
+          <span>
+            {p.clubId ? <ClubLink g={game} clubId={p.clubId} /> : ''}
+            {(p.caps ?? 0) === 0 && <span>{t('legacy.coUncapped')}</span>}
+          </span>
+        </span>
         {/* the reason he is near the top, said out loud rather than implied by
             the sort order (owner: "recommended/in form at top") */}
-        {!inSquad && !bar && inForm(p) && <span style={{ color: 'var(--text-positive)', fontWeight: 700, textTransform: 'uppercase' }}> {t('legacy.coInForm')}</span>}
-      </td>
-      <td className="muted">{p.clubId ? <ClubLink g={game} clubId={p.clubId} /> : ''}</td>
-      <td style={{ width: 64, textAlign: 'right' }}>
-        {w && bar && (
-          <span className="meta" style={{ fontSize: '0.6875rem', color: 'var(--text-negative)', fontWeight: 700 }}>
-            {t(bar === 'injured' ? 'legacy.coBarInjured' : bar === 'abroad' ? 'legacy.coBarAbroad' : 'legacy.coBarNoClub')}
-          </span>
-        )}
+        {!inSquad && !bar && inForm(p) && <Tag tone="info">{t('legacy.coInForm')}</Tag>}
+        {w && bar && <Tag tone="danger">{t(bar === 'injured' ? 'legacy.coBarInjured' : bar === 'abroad' ? 'legacy.coBarAbroad' : 'legacy.coBarNoClub')}</Tag>}
         {w && !bar && (
-          <button className="btn ghost tiny" style={{ fontSize: '0.75rem', padding: '6px 10px', color: inSquad ? 'var(--text-negative)' : 'var(--text-positive)' }}
+          <button className={`btn ghost c9-act${inSquad ? ' out' : ''}`}
             onClick={e => { e.stopPropagation(); act(p, inSquad ? natDrop : natCallUp) }}>
             {t(inSquad ? 'legacy.coDrop' : 'legacy.coCallUp')}
           </button>
         )}
-      </td>
-    </tr>
+      </div>
     )
   }
 
-  const table = (list: typeof squad, inSquad: boolean) => (
-    <div className="tblwrap"><table className="dtable"><tbody>
+  const table = (list: Player[], inSquad: boolean) => (
+    <div className="c9-men">
       {list.map(p => (
         <Fragment key={p.id}>
           {row(p, inSquad)}
-          {msg?.key === p.id && msg.text && (
-            <tr><td colSpan={4} className="meta" style={{ color: 'var(--text-negative)', paddingTop: 0 }}>{msg.text}</td></tr>
-          )}
+          {msg?.key === p.id && msg.text && <div className="c9-no">{msg.text}</div>}
         </Fragment>
       ))}
-    </tbody></table></div>
+    </div>
   )
 
   return (
-    <>
+    <Sheet className="c9 c9-squad" data-c9-squad>
       {w ? (
         <>
           {/* the tour party, named as such: on an Isles tour this desk is
               the four unions' squad, not the coach's own country's */}
-          {natId === 'LIO' && (
-            <div className="card" style={{ ...acc('var(--primary)') }}>
-              <h3 style={{ fontSize: '0.875rem' }}>{nationName('LIO')}</h3>
-              <div className="meta">{t('isles.deskSub')}</div>
-            </div>
-          )}
-          <SectionTitle sub={t('legacy.coSquadSub', { max: w.size, floor: NAT_SQUAD_FLOOR })}>
-            {t('legacy.coTestSquad', { n: squad.length, max: w.size })}
-          </SectionTitle>
-          {/* ---- THE SUMMONS ----
-              Owner, v1.1.17: "the game stopping and asking the international
-              coach to select his squad... It needs to be more obvious."
-              The sheet starts blank and Continue is held until it is legal, so
-              the desk has to say what is owed and offer a way through that is
-              still a decision. The suggestion fills the sheet with the coaches'
-              own order - the same recommendation the pool is sorted by - and he
-              is free to tear it up: naming it in one tap is a choice he makes,
-              which is not the same as it being made for him. */}
-          {squad.length < NAT_SQUAD_FLOOR ? (
-            <div className="card" style={{ ...acc('var(--gold)') }}>
-              <b>{t('legacy.coNameIt', { n: squad.length, max: w.size, floor: NAT_SQUAD_FLOOR })}</b>
-              <div className="meta" style={{ marginTop: 2 }}>{t('legacy.coNameItSub', { floor: NAT_SQUAD_FLOOR, max: w.size })}</div>
-              <button className="btn gold block" style={{ marginTop: 8 }}
-                onClick={() => {
-                  suggestNatSquad(game, pool, w.size)
-                  void persist()
-                  useStore.getState().touch()
-                  redraw(n => n + 1)
-                }}>
-                {t('legacy.coTakeSuggestion')}
-              </button>
-            </div>
-          ) : (
-            <div className="meta" style={{ padding: '0 16px 4px' }}>
-              {t('legacy.coWindowOpen')}
-            </div>
-          )}
-          {/* every shirt covered before the squad is announced (owner, 1.9.15) */}
-          {squad.length > 0 && natShort(game).length > 0 && (
-            <div className="meta" data-nat-short style={{ padding: '0 16px 4px', color: 'var(--gold)', fontWeight: 700 }}>
-              {t('legacy.coShort', { list: natShort(game).map(pos => posName(pos as Pos)).join(', ') })}
-            </div>
-          )}
-          {/* two jobs, no favours (9.10): the rule the call-up buttons now
-              obey, said before a refusal has to say it */}
-          {club && (
-            <div className="meta" style={{ padding: '0 16px 4px' }}>
-              {t('legacy.coConflict', { club: club.short })}
-            </div>
-          )}
-          {/* THE SHAPE OF THE SQUAD, BEFORE THE NAMES.
-              A coach picking a party of 32 is not reading a list, he is
-              counting shirts - two hookers is a crisis and four is a waste,
-              and nothing on this screen said either. Each cell is a tap that
-              filters the pool below to that shirt, so seeing a hole and
-              filling it is one gesture rather than a scroll through two
-              thousand qualified names. */}
-          <SectionTitle sub={t('legacy.coShapeSub')}>{t('legacy.coShape')}</SectionTitle>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, padding: '0 14px 8px' }}>
-            <button className="chip" onClick={() => setPosFilter('ALL')}
-              style={{ fontWeight: posFilter === 'ALL' ? 800 : 600, borderColor: posFilter === 'ALL' ? 'var(--gold)' : undefined }}>
-              {t('legacy.coFilterAll')}
-            </button>
-            {POS_ORDER.map(pos => {
-              const n = squad.filter(p => p.pos === pos).length
-              // two men in a shirt is one injury from a crisis: the coach
-              // should see it without counting
-              const thin = n < 2
-              return (
-                <button key={pos} className="chip" onClick={() => setPosFilter(posFilter === pos ? 'ALL' : pos)}
-                  title={thin ? t('legacy.coThin', { pos: posName(pos) }) : undefined}
-                  style={{
-                    fontWeight: posFilter === pos ? 800 : 600,
-                    borderColor: posFilter === pos ? 'var(--gold)' : thin ? 'var(--text-negative)' : undefined,
-                    color: thin ? 'var(--text-negative)' : undefined,
+          <Section title={t('legacy.coTestSquad', { n: squad.length, max: w.size })} help="country.squad"
+            sub={natId === 'LIO' ? nationName('LIO') : undefined}>
+            <Bar value={squad.length} max={w.size} tick={NAT_SQUAD_FLOOR} tone={squad.length < NAT_SQUAD_FLOOR ? 'gold' : 'action'} title={t('legacy.coSquadSub', { max: w.size, floor: NAT_SQUAD_FLOOR })} />
+            {/* ---- THE SUMMONS ----
+                Owner, v1.1.17: "the game stopping and asking the international
+                coach to select his squad... It needs to be more obvious."
+                The sheet starts blank and Continue is held until it is legal, so
+                the desk has to say what is owed and offer a way through that is
+                still a decision. The suggestion fills the sheet with the coaches'
+                own order - the same recommendation the pool is sorted by - and he
+                is free to tear it up: naming it in one tap is a choice he makes,
+                which is not the same as it being made for him. */}
+            {squad.length < NAT_SQUAD_FLOOR && (
+              <div className="c9-summons">
+                <b>{t('legacy.coNameIt', { n: squad.length, max: w.size, floor: NAT_SQUAD_FLOOR })}</b>
+                <button className="btn gold block" style={{ marginTop: 8 }}
+                  onClick={() => {
+                    suggestNatSquad(game, pool, w.size)
+                    void persist()
+                    useStore.getState().touch()
+                    redraw(n => n + 1)
                   }}>
-                  {pos} {n}
+                  {t('legacy.coTakeSuggestion')}
                 </button>
-              )
-            })}
-          </div>
-          <SectionTitle>{t('legacy.coForwards')}</SectionTitle>
-          {table(squad.filter(p => FWD.includes(p.pos) && (posFilter === 'ALL' || p.pos === posFilter)), true)}
-          <SectionTitle>{t('legacy.coBacks')}</SectionTitle>
-          {table(squad.filter(p => !FWD.includes(p.pos) && (posFilter === 'ALL' || p.pos === posFilter)), true)}
-          <SectionTitle sub={t('legacy.coNextMenSub')}>{t('legacy.coNextMen')}</SectionTitle>
+              </div>
+            )}
+            {/* every shirt covered before the squad is announced (owner, 1.9.15) */}
+            {squad.length > 0 && natShort(game).length > 0 && (
+              <div className="c9-short" data-nat-short title={t('legacy.coShort', { list: natShort(game).map(pos => posName(pos as Pos)).join(', ') })}>
+                <Tag tone="gold">{t('legacy.coShortTag')}</Tag>
+                <span>{natShort(game).map(pos => posName(pos as Pos)).join(', ')}</span>
+              </div>
+            )}
+            {/* THE SHAPE OF THE SQUAD, BEFORE THE NAMES.
+                A coach picking a party of 32 is not reading a list, he is
+                counting shirts - two hookers is a crisis and four is a waste.
+                Each cell is a tap that filters the lists below to that shirt,
+                so seeing a hole and filling it is one gesture. */}
+            <div className="c9-shape" role="group" aria-label={t('legacy.coShape')}>
+              <button className={`chip${posFilter === 'ALL' ? ' on' : ''}`} onClick={() => setPosFilter('ALL')}>
+                {t('legacy.coFilterAll')}
+              </button>
+              {POS_ORDER.map(pos => {
+                const n = squad.filter(p => p.pos === pos).length
+                // two men in a shirt is one injury from a crisis: the coach
+                // should see it without counting
+                const thin = n < 2
+                return (
+                  <button key={pos} className={`chip${posFilter === pos ? ' on' : ''}${thin ? ' thin' : ''}`} onClick={() => setPosFilter(posFilter === pos ? 'ALL' : pos)}
+                    title={thin ? t('legacy.coThin', { pos: posName(pos) }) : undefined}>
+                    {pos} <b className="k-n">{n}</b>
+                  </button>
+                )
+              })}
+            </div>
+            {/* what the lines under the heading said (the window note, the
+                summons' how-to, two jobs and no favours): one tap away */}
+            <Notes>
+              <p>{t('legacy.coWindowOpen')}</p>
+              {squad.length < NAT_SQUAD_FLOOR && <p>{t('legacy.coNameItSub', { floor: NAT_SQUAD_FLOOR, max: w.size })}</p>}
+              {natId === 'LIO' && <p>{t('isles.deskSub')}</p>}
+              {/* two jobs, no favours (9.10): the rule the call-up buttons now
+                  obey, said before a refusal has to say it */}
+              {club && <p>{t('legacy.coConflict', { club: club.short })}</p>}
+            </Notes>
+          </Section>
+          <Section title={t('legacy.coForwards')} right={String(squad.filter(p => FWD.includes(p.pos)).length)}>
+            {table(squad.filter(p => FWD.includes(p.pos) && (posFilter === 'ALL' || p.pos === posFilter)), true)}
+          </Section>
+          <Section title={t('legacy.coBacks')} right={String(squad.filter(p => !FWD.includes(p.pos)).length)}>
+            {table(squad.filter(p => !FWD.includes(p.pos) && (posFilter === 'ALL' || p.pos === posFilter)), true)}
+          </Section>
           {(() => {
             // A SHORTLIST, NOT A CENSUS. The qualified population is every
             // player of the nation in the game - two thousand of them for
@@ -414,42 +416,54 @@ export function NatSquad() {
             const q = plain(query.trim())
             const shown = pool.filter(p => (posFilter === 'ALL' || p.pos === posFilter) && (!q || plain(p.name).includes(q)))
             const top = shown.slice(0, 20)
-            const search = (
-              <div style={{ padding: '0 16px 8px' }}>
-                <input type="search" className="inline-input" data-nat-search value={query} onChange={e => setQuery(e.target.value)}
-                  placeholder={t('legacy.coSearch')} aria-label={t('legacy.coSearch')}
-                  style={{ width: '100%', minHeight: 44, boxSizing: 'border-box' }} />
-              </div>
-            )
-            if (!top.length) return <>{search}<div className="meta" style={{ padding: '0 16px' }}>{t(q ? 'legacy.coNoMatch' : 'legacy.coNobodyLeft')}</div></>
             return (
-              <>
-                {search}
-                <div className="meta" style={{ padding: '0 16px 4px' }}>
-                  {posFilter === 'ALL'
-                    ? t('legacy.coShowingAll', { n: top.length, total: shown.length })
-                    : t('legacy.coShowing', { n: top.length, pos: posName(posFilter), total: shown.length })}
-                </div>
-                {table(top, false)}
-              </>
+              <Section title={t('legacy.coNextMen')} help="country.next"
+                right={top.length ? <span title={posFilter === 'ALL'
+                  ? t('legacy.coShowingAll', { n: top.length, total: shown.length })
+                  : t('legacy.coShowing', { n: top.length, pos: posName(posFilter), total: shown.length })}><b>{top.length}</b> / {shown.length}</span> : undefined}>
+                <input type="search" className="inline-input c9-search" data-nat-search value={query} onChange={e => setQuery(e.target.value)}
+                  placeholder={t('legacy.coSearch')} aria-label={t('legacy.coSearch')} />
+                {top.length ? table(top, false) : <div className="muted">{t(q ? 'legacy.coNoMatch' : 'legacy.coNobodyLeft')}</div>}
+              </Section>
             )
           })()}
         </>
       ) : (
-        <>
-          <SectionTitle sub={t('legacy.coBetweenSub')}>{t('legacy.coBetweenWindows')}</SectionTitle>
+        <Section title={t('legacy.coBetweenWindows')} help="country.between">
           {/* the countdown, in the owner's own unit ("could we have days til
               squad work") - the calendar knew and never said */}
-          <div className="meta" style={{ padding: '0 16px 4px' }}>
-            {(() => {
-              const wks = weeksToSquad(game)
-              return wks == null ? t('legacy.coNoWindowLeft') : t('legacy.coCountdown', { n: Math.max(0, wks) * 7 })
-            })()}
-          </div>
-          {table((pool.length ? pool : squad).slice(0, NAT_SQUAD_SIZE), false)}
-        </>
+          {(() => {
+            const wks = weeksToSquad(game)
+            return wks == null
+              ? <div className="muted">{t('legacy.coNoWindowLeft')}</div>
+              : <FigureRow><Figure size="lg" value={Math.max(0, wks) * 7} label={t('legacy.coDaysToCamp')} still />
+                  <Figure value={(pool.length ? pool : squad).slice(0, NAT_SQUAD_SIZE).length} label={t('world.natFigLikely')} still /></FigureRow>
+          })()}
+          {/* THE LIKELY SQUAD BY UNIT, AS DISCS (2.0 menus): nothing can be
+              done with these men until camp opens, so they are a picture, not
+              a list; a man who could not be called today is greyed. The list
+              with clubs and injuries is in Notes. */}
+          {([['legacy.coForwards', true], ['legacy.coBacks', false]] as const).map(([title, fwd]) => {
+            const men = (pool.length ? pool : squad).slice(0, NAT_SQUAD_SIZE).filter(p => FWD.includes(p.pos) === fwd)
+            return men.length === 0 ? null : (
+              <div key={title} className="c9-unit">
+                <div className="t9-shead"><span>{t(title)}</span><span className="muted">{men.length}</span></div>
+                <div className="c9-grid">
+                  {men.map(p => (
+                    <div key={p.id} className={`c9-tile${natBarOf(game, p) ? ' barred' : ''}`} {...rowNav(() => go('player', p.id), p.name)}>
+                      <Disc colors={kit} club={!kit && p.clubId ? game.clubs[p.clubId] : undefined} num={p.pos} size={32} label={p.pos} />
+                      <span>{surname(p.name)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
+          <Notes title={t('world.natSquadList')}>
+            {table((pool.length ? pool : squad).slice(0, NAT_SQUAD_SIZE), false)}
+          </Notes>
+        </Section>
       )}
-
-    </>
+    </Sheet>
   )
 }

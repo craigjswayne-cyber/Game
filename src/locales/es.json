@@ -4372,6 +4372,11 @@
   "stagePlayoff": "Promoción"
  },
  "legacy": {
+  "coShortTag": "Falta cobertura",
+  "coFigUnion": "Confianza federativa",
+  "coTestWeekWord": "Semana de test",
+  "coAssistantMinds": "Tu ayudante se ocupa de cualquier partido del club esta semana.",
+  "coDaysToCamp": "Días para concentrar",
   "lgDirectorOf": "Director de rugby, {club}",
   "lgChallenge": "Reto: {title}",
   "lgTheDream": "El sueño",
@@ -10770,6 +10775,28 @@
   "momentOk": "Entendido"
  },
  "help": {
+  "country": {
+   "confidence": {
+    "title": "Confianza de la federación",
+    "body": "La fe de la federación en el seleccionador, sobre 100. Los resultados de los tests y la revisión de cada ventana la mueven. La revisión anual destituye por debajo de 28.",
+    "example": "Ejemplo: 63 sobre 100 está por encima del 28 que cuesta el puesto."
+   },
+   "squad": {
+    "title": "La lista de test",
+    "body": "Se nombra con la concentración abierta: la marca de la barra es el mínimo permitido. Los contadores por puesto muestran la forma de la lista; un toque filtra ambas listas por ese puesto. Rojo, menos de dos. Los del club dirigido aquí van en negrita.",
+    "example": "Ejemplo: HK 1 en rojo es un solo talonador concentrado."
+   },
+   "next": {
+    "title": "Los siguientes",
+    "body": "Todos los seleccionables fuera de la concentración, los mejores primero por nivel y forma; la lista muestra los veinte primeros. Un jugador en gris no puede ser llamado: lesionado, en el extranjero o sin club.",
+    "example": "Ejemplo: En forma señala a un jugador con forma de 7 o más."
+   },
+   "between": {
+    "title": "Entre ventanas",
+    "body": "La lista se elige al abrir la concentración. Hasta entonces se muestra la lista probable según la forma en los clubes, los mejores primero.",
+    "example": ""
+   }
+  },
   "world": {
    "rankings": {
     "title": "Ranking mundial",

@@ -4336,6 +4336,11 @@
   "stagePlayoff": "play-off"
  },
  "legacy": {
+  "coShortTag": "Short of cover",
+  "coFigUnion": "Union confidence",
+  "coTestWeekWord": "Test week",
+  "coAssistantMinds": "Your assistant minds any club fixture this week.",
+  "coDaysToCamp": "Days to camp",
   "lgDirectorOf": "Director of rugby, {club}",
   "lgChallenge": "Challenge: {title}",
   "lgTheDream": "The dream",
@@ -10780,6 +10785,28 @@
   "momentOk": "Noted"
  },
  "help": {
+  "country": {
+   "confidence": {
+    "title": "Union confidence",
+    "body": "The union's faith in the head coach, out of 100. Test results and each window's review move it. The annual review sacks below 28.",
+    "example": "Example: 63 out of 100 is clear of the 28 that ends the job."
+   },
+   "squad": {
+    "title": "The Test squad",
+    "body": "Name it while camp is open: the tick on the bar is the fewest allowed. The shirt counts show the squad's shape; tap one to filter both lists to that shirt. Red is fewer than two. Men from the club coached here are in bold.",
+    "example": "Example: HK 1 in red means one hooker in camp."
+   },
+   "next": {
+    "title": "The next men in",
+    "body": "Every qualified man outside camp, best first on ability and form; the list shows the top twenty. A greyed man cannot be called: hurt, playing abroad or without a club.",
+    "example": "Example: In form marks a man whose form is 7 or better."
+   },
+   "between": {
+    "title": "Between windows",
+    "body": "The squad is picked when camp opens. Until then the list is the likely squad on current club form, best first.",
+    "example": ""
+   }
+  },
   "world": {
    "rankings": {
     "title": "Test rankings",

@@ -45,3 +45,56 @@
 .n9w-run.done i { background: var(--text-muted); opacity: .6; }
 .n9w-run.done > span:first-child { color: var(--text-secondary); }
 .n9w-lane u { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--text-primary); }
+
+/* ---- Club and country (Country.tsx) ---- */
+.c9-top { display: flex; align-items: center; gap: 14px; padding: 12px 0 4px; }
+.c9-top > .k-figs, .c9-top > :first-child { flex: 1; min-width: 0; }
+.c9-rec { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; padding: 10px 0 2px; margin-top: 8px; border-top: 1px solid var(--glass-line); }
+.c9-rec span { display: inline-flex; align-items: baseline; gap: 6px; font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: .8px; text-transform: uppercase; color: var(--text-secondary); }
+.c9-rec b { font-size: 1.375rem; color: var(--text-primary); letter-spacing: 0; }
+.c9-recbar { flex-basis: 100%; display: flex !important; gap: 2px !important; height: 6px; border-radius: 3px; overflow: hidden; }
+.c9-recbar i { min-width: 0; }
+.c9-recbar i.w { background: var(--primary); }
+.c9-recbar i.d { background: var(--text-secondary); }
+.c9-recbar i.l { background: var(--danger); }
+.c9-isles { padding: 12px 0 4px; font-size: 1.25rem; }
+/* a man: disc, name over club, a tag, the one action */
+.c9-man { display: flex; align-items: center; gap: 10px; min-height: 52px; cursor: pointer; }
+.c9-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.c9-who b { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 0.9375rem; font-weight: 500; }
+.c9-who b > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c9-who > span { font-size: 0.8125rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c9-man.own .c9-who b { font-weight: 700; }
+.c9-man.barred > svg, .c9-man.barred .c9-who b > span:first-child { opacity: .55; }
+.c9-act { flex: none; min-height: 44px; min-width: 72px; padding: 6px 12px; font-size: 0.8125rem; color: var(--text-positive); border-color: var(--glass-line); background: none; }
+.c9-act.out { color: var(--text-negative); }
+.c9-no { padding: 0 0 8px 40px; font-size: 0.8125rem; color: var(--text-negative); }
+.c9-summons { padding: 10px 0 4px; }
+.c9-short { display: flex; align-items: center; gap: 8px; padding: 10px 0 0; font-size: 0.8125rem; color: var(--text-secondary); }
+.c9-short > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c9-shape { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 0 4px; }
+.c9-shape .chip { min-height: 44px; min-width: 44px; font-weight: 600; }
+.c9-shape .chip b { margin-left: 5px; font-size: 1rem; }
+.c9-shape .chip.on { border-color: var(--gold); font-weight: 700; }
+.c9-shape .chip.thin, .c9-shape .chip.thin b { color: var(--text-negative); }
+.c9-shape .chip.thin { border-color: var(--danger); }
+.c9-shape .chip.thin.on { border-color: var(--gold); }
+.c9-search { width: 100%; min-height: 44px; box-sizing: border-box; margin-bottom: 6px; }
+.c9 .k-notes { margin-top: 10px; }
+/* the Tests */
+.c9-test { padding: 2px 0; }
+.c9-date { display: block; font-size: 0.75rem; color: var(--text-secondary); text-align: center; margin-bottom: -4px; }
+.c9 .t9-sc.lost { color: var(--text-negative); }
+.c9 .k-tl { margin: 2px 0 8px; }
+/* the two posts */
+.c9-post { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.c9-post > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.c9-post b { font-size: 0.9375rem; }
+.c9-post div span { font-size: 0.8125rem; color: var(--text-secondary); }
+.c9-out { flex: none; min-height: 44px; font-size: 0.8125rem; color: var(--text-negative); }
+.c9-post .btn.danger { flex: none; min-height: 44px; }
+.c9-unit { margin-top: 12px; }
+.c9-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px 4px; padding-top: 6px; }
+.c9-tile { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; cursor: pointer; }
+.c9-tile span { max-width: 100%; font-family: var(--cond); font-weight: 700; font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c9-tile.barred { opacity: .5; }

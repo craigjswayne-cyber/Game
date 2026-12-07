@@ -4393,6 +4393,11 @@
   "anFarewell_f": {"one": "{player} si è ritirata dopo {apps} presenza.", "other": "{player} si è ritirata dopo {apps} presenze."}
  },
  "legacy": {
+  "coShortTag": "Ruoli scoperti",
+  "coFigUnion": "Fiducia federale",
+  "coTestWeekWord": "Settimana di test",
+  "coAssistantMinds": "Il tuo vice segue ogni gara del club questa settimana.",
+  "coDaysToCamp": "Giorni al ritiro",
   "lgDirectorOf": "Direttore tecnico, {club}",
   "lgChallenge": "Sfida: {title}",
   "lgTheDream": "Il sogno",
@@ -10831,6 +10836,28 @@
   "momentOk": "Ricevuto"
  },
  "help": {
+  "country": {
+   "confidence": {
+    "title": "Fiducia della federazione",
+    "body": "La fiducia della federazione nel commissario tecnico, su 100. I risultati dei test e il bilancio di ogni finestra la muovono. Il bilancio annuale esonera sotto 28.",
+    "example": "Esempio: 63 su 100 è sopra il 28 che costa il posto."
+   },
+   "squad": {
+    "title": "La rosa dei test",
+    "body": "Si nomina a ritiro aperto: la tacca sulla barra è il minimo consentito. I conteggi per ruolo mostrano la forma della rosa; un tocco filtra entrambe le liste su quel ruolo. Rosso, meno di due. Gli uomini del club allenato qui sono in grassetto.",
+    "example": "Esempio: HK 1 in rosso è un solo tallonatore in ritiro."
+   },
+   "next": {
+    "title": "I prossimi",
+    "body": "Tutti i convocabili fuori dal ritiro, i migliori per primi per valore e forma; la lista mostra i primi venti. Un uomo in grigio non è convocabile: infortunato, all'estero o senza club.",
+    "example": "Esempio: In forma segnala un uomo con forma 7 o più."
+   },
+   "between": {
+    "title": "Tra le finestre",
+    "body": "La rosa si sceglie all'apertura del ritiro. Fino ad allora l'elenco è la rosa probabile secondo la forma nei club, i migliori per primi.",
+    "example": ""
+   }
+  },
   "world": {
    "rankings": {
     "title": "Ranking mondiale",

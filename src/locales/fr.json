@@ -4442,6 +4442,11 @@
     "anLegend_f": "{player} est devenue une légende du club."
   },
   "legacy": {
+    "coShortTag": "Postes à couvrir",
+    "coFigUnion": "Confiance fédérale",
+    "coTestWeekWord": "Semaine de test",
+    "coAssistantMinds": "Votre adjoint gère tout match du club cette semaine.",
+    "coDaysToCamp": "Jours avant le stage",
     "lgDirectorOf": "Manager général, {club}",
     "lgChallenge": "Défi : {title}",
     "lgTheDream": "Le rêve",
@@ -11018,6 +11023,28 @@
     "momentOk": "Noté"
   },
   "help": {
+    "country": {
+      "confidence": {
+        "title": "Confiance de la fédération",
+        "body": "La confiance de la fédération envers le sélectionneur, sur 100. Les résultats des tests et le bilan de chaque fenêtre la font bouger. Le bilan annuel limoge sous 28.",
+        "example": "Exemple : 63 sur 100, c'est au-dessus des 28 qui coûtent le poste."
+      },
+      "squad": {
+        "title": "Le groupe de test",
+        "body": "À nommer pendant le stage. Le repère sur la barre est le minimum autorisé. Les compteurs par poste montrent la forme du groupe, et un appui filtre les deux listes sur ce poste. Rouge, moins de deux. Les joueurs du club entraîné ici sont en gras.",
+        "example": "Exemple : HK 1 en rouge, un seul talonneur au stage."
+      },
+      "next": {
+        "title": "Les prochains appelés",
+        "body": "Tous les joueurs sélectionnables hors du stage, les meilleurs d'abord selon le niveau et la forme. La liste montre les vingt premiers. Un joueur grisé ne peut pas être appelé, blessé, parti à l'étranger ou sans club.",
+        "example": "Exemple : En forme signale un joueur dont la forme est à 7 ou plus."
+      },
+      "between": {
+        "title": "Entre deux fenêtres",
+        "body": "Le groupe se choisit à l'ouverture du stage. D'ici là, la liste est le groupe probable selon la forme en club, les meilleurs d'abord.",
+        "example": ""
+      }
+    },
     "world": {
       "rankings": {
         "title": "Classement mondial",

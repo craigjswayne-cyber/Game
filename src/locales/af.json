@@ -4341,6 +4341,11 @@
   "stagePlayoff": "uitspeelwedstryd"
  },
  "legacy": {
+  "coShortTag": "Dekking kort",
+  "coFigUnion": "Unie se vertroue",
+  "coTestWeekWord": "Toetsweek",
+  "coAssistantMinds": "Jou assistent hanteer enige klubwedstryd hierdie week.",
+  "coDaysToCamp": "Dae tot kamp",
   "lgDirectorOf": "Rugbydirekteur, {club}",
   "lgChallenge": "Uitdaging: {title}",
   "lgTheDream": "Die droom",
@@ -10824,6 +10829,28 @@
   "momentOk": "Reg so"
  },
  "help": {
+  "country": {
+   "confidence": {
+    "title": "Unie se vertroue",
+    "body": "Die unie se vertroue in die hoofafrigter, uit 100. Toetsuitslae en elke venster se oorsig skuif dit. Die jaarlikse oorsig dank af onder 28.",
+    "example": "Voorbeeld: 63 uit 100 is bo die 28 wat die pos kos."
+   },
+   "squad": {
+    "title": "Die toetsgroep",
+    "body": "Benoem dit terwyl die kamp oop is: die merk op die balk is die minste toegelaat. Die hemptellings wys die groep se vorm; tik een om albei lyste na daardie hemp te filter. Rooi is minder as twee. Manne van die klub wat hier afgerig word, is in vet.",
+    "example": "Voorbeeld: HK 1 in rooi beteken een haker in die kamp."
+   },
+   "next": {
+    "title": "Die volgende manne",
+    "body": "Elke gekwalifiseerde man buite die kamp, beste eerste op vermoë en vorm; die lys wys die top twintig. 'n Grys man kan nie geroep word nie: beseer, speel oorsee of sonder klub.",
+    "example": "Voorbeeld: In vorm merk 'n man wie se vorm 7 of beter is."
+   },
+   "between": {
+    "title": "Tussen vensters",
+    "body": "Die groep word gekies wanneer die kamp oopmaak. Tot dan is die lys die waarskynlike groep op huidige klubvorm, beste eerste.",
+    "example": ""
+   }
+  },
   "world": {
    "rankings": {
     "title": "Toetsranglys",
