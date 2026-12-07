@@ -5,6 +5,7 @@ import { useStore } from '../../store'
 import { CHEM_SLOTS, careerRows, chemKey, chemTier, fmtMoney, grudgeReason, POS_ORDER, seasonLabel } from '../../game/model'
 import '../styles/s9-common.css'
 import '../styles/s9-club.css'
+import { Figure, FigureRow, Ring } from '../kit/index'
 import { Crest, FormPill, Nat, PosBadge, SectionTitle, Stars } from '../components'
 import { Disc } from '../Disc'
 import { nationName } from '../../game/nations'
@@ -67,11 +68,11 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
             <div className="meta">{compLabel(league?.name) ?? ''}</div>
           </div>
         </div>
-        <div className="stats9 cl9-stats">
-          <div><span className="lab9">{t('club.reputation')}</span><b className="big9">{club.rep}</b></div>
-          <div><span className="lab9">{t('club.squad')}</span><b className="big9">{players.length}</b></div>
-          <div><span className="lab9">{t('club.squadValue')}</span><b className="big9 gold">{fmtMoney(squadValue(game, club.id))}</b></div>
-        </div>
+        <FigureRow className="cl9-stats">
+          <Figure value={club.rep} label={t('club.reputation')} size="lg" still />
+          <Figure value={players.length} label={t('club.squad')} size="lg" still />
+          <Figure value={fmtMoney(squadValue(game, club.id))} label={t('club.squadValue')} size="lg" tone="gold" />
+        </FigureRow>
         <details className="d9 cl9-more">
         <summary className="more9">{t('club.more9')}</summary>
         <div className="meta">{t('club.cityLine', { city: club.city, country: nationName(club.country), league: compLabel(league?.name) ?? '' })}</div>
@@ -270,10 +271,8 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
             <div className="p9 bd9-conf">
               <div className="p9-sec">
                 <div className="bd9-row">
-                  <div className="bd9-fig">
-                    <span className="lab9">{t('finances.boardConfidence')}</span>
-                    <b className={`big9${club.boardConfidence > 60 ? ' good' : club.boardConfidence > 30 ? ' gold' : ' bad'}`}>{Math.round(club.boardConfidence)}%</b>
-                  </div>
+                  <Ring pct={club.boardConfidence / 100} centre={Math.round(club.boardConfidence)} label={t('finances.boardConfidence')}
+                    tone={club.boardConfidence > 60 ? 'action' : club.boardConfidence > 30 ? 'gold' : 'danger'} size={76} />
                   <div className="bd9-word">
                     {t(club.boardConfidence > 75 ? 'finances.boardDelighted'
                       : club.boardConfidence > 50 ? 'finances.boardSatisfied'
@@ -281,7 +280,6 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                       : 'finances.boardImpatient')}
                   </div>
                 </div>
-                <div className="bd9-bar"><i className={club.boardConfidence > 60 ? 'good' : club.boardConfidence > 30 ? 'gold' : 'bad'} style={{ width: `${club.boardConfidence}%` }} /></div>
               </div>
               {/* THE CHAIRMAN'S WISH (chairman.ts): the one thing the man in the
                   chair wants this season, judged in May */}

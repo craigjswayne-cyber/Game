@@ -118,3 +118,4 @@ details[open] > summary.more9::after { transform: rotate(90deg); }
    wherever the batch-two screens name one */
 .crest9 { position: relative; display: inline-flex; flex: none; line-height: 0; }
 .crest9 > svg.disc { position: absolute; right: -9px; bottom: -4px; }
+.p9 > .p9-sec:first-child { border-top: 0; }

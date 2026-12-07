@@ -19,3 +19,5 @@
 /* the three trips: one row of quiet buttons, the fee the figure */
 .s9f .card .btn.gold[style*="flex: 1 1 0"] { background: var(--glass-3); color: var(--text-primary); min-height: 52px; font-family: var(--cond); font-size: 0.9375rem !important; }
 .s9f .card .btn.gold[style*="flex: 1 1 0"] span { color: var(--gold); font-weight: 700 !important; font-size: 0.875rem !important; }
+.sc9-top { padding-top: 10px; padding-bottom: 10px; }
+.sc9-top > * + * { border-top: 0; margin-top: 8px; }

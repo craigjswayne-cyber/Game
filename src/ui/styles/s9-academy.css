@@ -5,3 +5,5 @@
 .ac9-of { font-size: 1rem; color: var(--text-secondary); margin-left: 1px; }
 .ac9-line { font-size: 0.8125rem; }
 .ac9-more { padding: 0 0 12px; font-size: 0.8125rem; line-height: 1.45; }
+.ac9-figs { padding: 10px 0 8px; }
+.ac9-top .k-bar { margin-bottom: 8px; }

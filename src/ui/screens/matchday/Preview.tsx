@@ -36,6 +36,7 @@ import { surname } from '../../../game/surname'
 import { Disc, fixtureKits } from '../../Disc'
 import '../../styles/s9-common.css'
 import '../../styles/s9-matchday.css'
+import { Bar, Ring, RingRow, Sheet } from '../../kit/index'
 
 /**
  * ---- THE BRIEFING IS A PAGE, NOT A DOSSIER (1.9.16) ----
@@ -459,7 +460,7 @@ export function Preview({ fxId }: { fxId: number }) {
     return (
       <tr key={slot} {...rowNavTr(() => tapSlot(slot))}
         className={`${prob ? 'prob-row' : ''}${sel === slot ? ' held-row' : ''}`}>
-        <td className="num has-disc" style={{ width: 26 }}><Disc kit={myKit} colors={club.colors} num={shirt} size={22} /></td>
+        <td className="num has-disc" style={{ width: 34 }}><Disc kit={myKit} colors={club.colors} num={shirt} size={28} /></td>
         <td style={{ width: 38 }}><PosBadge pos={pos} /></td>
         <td className="name">
           {p ? p.name : <span className="muted">{t('matchday.tapToPick')}</span>}
@@ -470,7 +471,12 @@ export function Preview({ fxId }: { fxId: number }) {
         </td>
         {/* no rating here before kick-off (1.9.4, owner): the Team tab's
             Starting XV is where ratings live; this sheet is names and fitness */}
-        <td className="num" style={{ width: 44 }}>{p ? `${Math.round(p.cond)}%` : ''}</td>
+        {/* fitness as a bar with its figure (2.0 menus): a tired man shows
+            at a glance, in gold under 85 and red under 70 */}
+        <td className="md9-fit">{p && <>
+          <Bar value={p.cond} tone={p.cond < 70 ? 'danger' : p.cond < 85 ? 'gold' : 'action'} title={`${Math.round(p.cond)}%`} />
+          <b className={p.cond < 70 ? 'bad' : ''}>{Math.round(p.cond)}</b>
+        </>}</td>
       </tr>
     )
   }
@@ -1051,6 +1057,24 @@ export function Preview({ fxId }: { fxId: number }) {
             </button>
           </div>
         )}
+        {/* THE SIDE AT A GLANCE (2.0 menus): how fresh and how sharp the XV
+            is, and what the bench has left, as three rings */}
+        {(() => {
+          const men = (ids: (number | null)[]) => ids.map(id => (id != null ? game.players[id] : undefined)).filter((x): x is Player => !!x)
+          const xv = men(tac.lineup.slice(0, 15)), bench = men(tac.lineup.slice(15, 23))
+          const avg = (a: Player[], f: (x: Player) => number) => (a.length ? a.reduce((n, x) => n + f(x), 0) / a.length : 0)
+          const tone = (v: number) => (v < 70 ? 'danger' as const : v < 85 ? 'gold' as const : 'action' as const)
+          const fit = avg(xv, x => x.cond), sharp = avg(xv, x => x.sharp), bf = avg(bench, x => x.cond)
+          return (
+            <Sheet className="md9-rings">
+              <RingRow>
+                <Ring pct={fit / 100} centre={Math.round(fit)} label={t('matchday.n9Fitness')} tone={tone(fit)} />
+                <Ring pct={sharp / 100} centre={Math.round(sharp)} label={t('matchday.n9Sharp')} tone={tone(sharp)} />
+                <Ring pct={bf / 100} centre={Math.round(bf)} label={t('matchday.n9Bench')} tone={tone(bf)} />
+              </RingRow>
+            </Sheet>
+          )
+        })()}
         <SectionTitle sub={sel != null
           ? t('matchday.moving', { player: game.players[tac.lineup[sel] ?? -1]?.name ?? t('matchday.emptySlot') })
           : undefined} help={t('matchday.tapSwapHint')}>{t('matchday.yourXV')}</SectionTitle>

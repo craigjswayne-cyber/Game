@@ -9,9 +9,10 @@ import { Flag } from '../flags'
 import { SectionTitle, TwoStep } from '../components'
 import '../styles/s9-common.css'
 import '../styles/s9-training.css'
-import { Figure, FigureRow, Pips, Section, Sheet } from '../kit/index'
+import { Figure, FigureRow, Pips, Ring, RingRow, Section, Sheet } from '../kit/index'
 import { t } from '../../game/i18n'
 import { Glyph } from '../glyphs'
+import { Disc } from '../Disc'
 import { acc } from '../accent'
 import { planOpen, planThisSeason } from '../../game/preseasonplan'
 import { PreseasonPlan } from '../PreseasonPlan'
@@ -30,6 +31,9 @@ const FOCUSES: { id: TrainingFocus; name: string; desc: string }[] = [
   { id: 'fitness', name: 'training.focusFitness', desc: 'training.focusFitnessDesc' },
   { id: 'kicking', name: 'training.focusKicking', desc: 'training.focusKickingDesc' },
 ]
+
+/** the mark each focus wears on the board */
+const FOCUS_MARK: Record<TrainingFocus, string> = { balanced: 'scales', scrum: 'tight', lineout: 'target', attack: 'attack', defence: 'wall', fitness: 'gym', kicking: 'kicking' }
 
 const LOADS: { id: TrainLoad; name: string; desc: string }[] = [
   { id: 'light', name: 'training.loadLight', desc: 'training.loadLightDesc' },
@@ -74,10 +78,12 @@ export default function Training() {
   const campTab = !!game.natTeam
   const [ttab, setTtab] = useState<'training' | 'staff' | 'cond' | 'plan' | 'camp'>('training')
   const tab = (ttab === 'plan' && !planTab) || (ttab === 'camp' && !campTab) ? 'training' : ttab
-  // the options' descriptions: the chosen one's always, every one's a tap away
-  const [allDesc, setAllDesc] = useState(false)
   const players = club.players.map(id => game.players[id]).filter(Boolean)
     .sort((a, b) => a.cond - b.cond)
+  // the lead's two rings: the senior squad's legs and edge, injured men left out
+  const seniors = players.filter(p => !p.acad && !p.injury)
+  const avgFit = seniors.length ? seniors.reduce((n, p) => n + p.cond, 0) / seniors.length : 0
+  const avgSharp = seniors.length ? seniors.reduce((n, p) => n + p.sharp, 0) / seniors.length : 0
 
   return (
     <>
@@ -104,15 +110,23 @@ export default function Training() {
           splits the session, and the split is two rows of chips, because two
           more lists of seven would have doubled a page the scroll audit
           already watches. */}
-      {/* LAST WEEK IN FIGURES (2.0 menus): what the session gave and what it
-          cost, where the line under the load used to say it */}
-      {game.trainLog && (
-        <Sheet className="tr9-sheet"><FigureRow>
-          <Figure value={game.trainLog.pts} label={t('training.n9Gains')} still size="lg" />
-          <Figure value={game.trainLog.inj} label={t('training.n9Hurt')} tone={game.trainLog.inj ? 'danger' : undefined} still size="lg" />
-          <Figure value={t(LOADS.find(l => l.id === game.trainLog!.load)!.name)} label={t('training.n9LastLoad')} />
-        </FigureRow></Sheet>
-      )}
+      {/* THE SQUAD'S LEGS AT A GLANCE (2.0 menus): how fresh and how sharp
+          the senior squad is as two rings, and what last week's session gave
+          and cost as figures beside them */}
+      <Sheet className="tr9-sheet">
+        <div className="tr9-lead">
+          <RingRow cols={2}>
+            <Ring pct={avgFit / 100} centre={Math.round(avgFit)} label={t('training.colFitness')} tone={avgFit < 70 ? 'danger' : avgFit < 85 ? 'gold' : 'action'} />
+            <Ring pct={avgSharp / 100} centre={Math.round(avgSharp)} label={t('training.colSharpness')} tone={avgSharp < 70 ? 'danger' : avgSharp < 85 ? 'gold' : 'action'} />
+          </RingRow>
+          {game.trainLog && (
+            <FigureRow>
+              <Figure value={game.trainLog.pts} label={t('training.n9Gains')} still />
+              <Figure value={game.trainLog.inj} label={t('training.n9Hurt')} tone={game.trainLog.inj ? 'danger' : undefined} still />
+            </FigureRow>
+          )}
+        </div>
+      </Sheet>
       <Section title={t('training.weeklyFocus')} help="training.focus" right={
         <button className="btn ghost tiny" data-unit-toggle aria-pressed={!!game.unitFocus}
           onClick={() => {
@@ -144,29 +158,36 @@ export default function Training() {
           ))}
         </div>
       )}
-      {!game.unitFocus && <div className="p9 pick9" role="radiogroup" aria-label={t('training.weeklyFocus')}>
-        {FOCUSES.map(f => (
-          <button key={f.id} role="radio" aria-checked={game.training === f.id} className={`row9 pick9-row${game.training === f.id ? ' sel' : ''}`}
-            onClick={() => { if (game.training !== f.id) noteUse('training'); game.training = f.id; touch() }}>
-            <span className="pick9-dot" aria-hidden="true" />
-            <span className="grow"><span className="nm">{t(f.name)}</span>
-              {(game.training === f.id || allDesc) && <span className="dim pick9-d">{t(f.desc)}</span>}</span>
-          </button>
-        ))}
-      </div>}
+      {/* THE FOCUS AS A BOARD OF SEVEN (2.0 menus): a mark and a name each,
+          the chosen one lit, its line under the board */}
+      {!game.unitFocus && <Sheet className="tr9-focus">
+        <div className="tr9-grid" role="radiogroup" aria-label={t('training.weeklyFocus')}>
+          {FOCUSES.map(f => (
+            <button key={f.id} type="button" role="radio" aria-checked={game.training === f.id} className={`tr9-tile${game.training === f.id ? ' sel' : ''}`}
+              onClick={() => { if (game.training !== f.id) noteUse('training'); game.training = f.id; touch() }}>
+              <Glyph name={FOCUS_MARK[f.id]} />
+              <span>{t(f.name)}</span>
+            </button>
+          ))}
+        </div>
+        <div className="tr9-line">{t(FOCUSES.find(f => f.id === game.training)!.desc)}</div>
+      </Sheet>}
       {/* THE LOAD (1.9.10, retrain.ts): the trade the focus never had */}
       <Section title={t('training.loadTitle')} help="training.load" />
-      <div className="p9 pick9" role="radiogroup" aria-label={t('training.loadTitle')}>
-        {LOADS.map(l => (
-          <button key={l.id} role="radio" aria-checked={loadOf(game) === l.id} className={`row9 pick9-row${loadOf(game) === l.id ? ' sel' : ''}`}
-            onClick={() => { if (loadOf(game) !== l.id) noteUse('training'); game.trainLoad = l.id; touch() }}>
-            <span className="pick9-dot" aria-hidden="true" />
-            <span className="grow"><span className="nm">{t(l.name)}</span>
-              {(loadOf(game) === l.id || allDesc) && <span className="dim pick9-d">{t(l.desc)}</span>}</span>
-          </button>
-        ))}
-        <button className="more9" aria-expanded={allDesc} onClick={() => setAllDesc(!allDesc)}>{t(allDesc ? 'training.desc9Hide' : 'training.desc9Show')}</button>
-      </div>
+      {/* THE LOAD AS THREE STEPS (2.0 menus): one, two or three bars, the
+          chosen step lit, its line under them */}
+      <Sheet className="tr9-load">
+        <div className="tr9-steps" role="radiogroup" aria-label={t('training.loadTitle')}>
+          {LOADS.map((l, i) => (
+            <button key={l.id} type="button" role="radio" aria-checked={loadOf(game) === l.id} className={`tr9-step${loadOf(game) === l.id ? ' sel' : ''}`}
+              onClick={() => { if (loadOf(game) !== l.id) noteUse('training'); game.trainLoad = l.id; touch() }}>
+              <span className="tr9-bars" aria-hidden="true">{[0, 1, 2].map(k => <i key={k} className={k <= i ? 'on' : ''} />)}</span>
+              <span>{t(l.name)}</span>
+            </button>
+          ))}
+        </div>
+        <div className="tr9-line">{t(LOADS.find(l => l.id === loadOf(game))!.desc)}</div>
+      </Sheet>
       <RetrainPanel />
       {/* every player who qualifies, not the ten or twelve the chips used to
           show (owner, 1.8.0); the rules live in game/development.ts */}
@@ -252,6 +273,9 @@ function StaffPanel() {
                   with an ellipsis if it is long, and the buttons sit side by
                   side underneath (.staff-card, 14-club.css). */}
               <div className="staff-card">
+                <div className="staff9-who">
+                {/* the post holder as a disc in the club's kit with his initials */}
+                <Disc colors={game.clubs[game.userClubId].colors} num={p ? initials(p.name) : '–'} size={38} label={p?.name} />
                 <div className="staff-info">
                   <div className="staff-top">
                     <span className="fact-label">{t(info.name)}</span>
@@ -280,6 +304,7 @@ function StaffPanel() {
                       <div className="meta" style={{ fontSize: '0.6875rem' }}>{t(info.desc)}</div>
                     </>
                   )}
+                </div>
                 </div>
                 <div className="staff-acts">
                   {/* the seat can be emptied without a replacement lined up
@@ -354,4 +379,10 @@ function StaffPanel() {
       <div className="spacer" />
     </>
   )
+}
+
+/** a coach's two initials for his disc */
+function initials(name: string): string {
+  const w = name.trim().split(/\s+/)
+  return ((w[0]?.[0] ?? '') + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase()
 }

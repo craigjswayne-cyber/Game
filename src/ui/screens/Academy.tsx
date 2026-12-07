@@ -12,6 +12,7 @@ import { scoutPa } from '../../game/scout'
 import { rowNavTr } from '../rowNav'
 import '../styles/s9-common.css'
 import '../styles/s9-academy.css'
+import { Bar, Figure, FigureRow } from '../kit/index'
 
 /** The academy section: the squad, the A League table, and the fixtures.
  *
@@ -56,14 +57,16 @@ export default function Academy() {
       <div className="p9 ac9-top">
         <div className="p9-sec">
           <div className="h9">{t('report.acTitle', { club: club.short })}</div>
-          <div className="stats9">
-            {/* the intake arrives on top of a full academy, so after a summer
-                it can stand above the usual size (QA, 6 Dec 2026) */}
-            <div><span className="lab9">{t('report.n9Scholars')}</span><b className={`big9${squad.length > ACADEMY_SIZE ? ' gold' : ''}`}>{squad.length}<small className="ac9-of">/{ACADEMY_SIZE}</small></b></div>
-            <div><span className="lab9">{t('report.n9Strength')}</span><b className="big9">{Math.round(academyStrength(game, club))}</b></div>
+          <FigureRow className="ac9-figs">
+            <Figure value={Math.round(academyStrength(game, club))} label={t('report.n9Strength')} size="lg" still />
             {/* no place before a ball is kicked (blocker B1) */}
-            <div><span className="lab9">{t('report.n9Place')}</span><b className="big9">{pos > 0 ? ord(pos) : '–'}</b></div>
-          </div>
+            <Figure value={pos > 0 ? ord(pos) : '–'} label={t('report.n9Place')} size="lg" />
+            <Figure value={squad.filter(p => xv.has(p.id)).length} label={t('report.acXV')} size="lg" still />
+          </FigureRow>
+          {/* registered against the usual 27, the tick at the limit; the
+              intake can stand above it after a summer (QA, 6 Dec 2026) */}
+          <Bar value={squad.length} max={Math.max(squad.length, ACADEMY_SIZE)} tick={ACADEMY_SIZE} label={t('report.n9Scholars')}
+            figure={`${squad.length}/${ACADEMY_SIZE}`} tone={squad.length > ACADEMY_SIZE ? 'gold' : 'action'} />
           <div className="meta ac9-line">
             {coach ? t('report.acCoachRuns', { name: coach }) : t(level > 0 ? 'report.acCoachGeneric' : 'report.acNoCoach')}
             {l ? t('report.acLeagueNoPos', { league: acadLeagueName(game, l) }) : ''}

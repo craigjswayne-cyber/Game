@@ -554,6 +554,10 @@
   "untouched_w": "Untouched sheet: your assistant named this side and nobody is updating it for form or fitness. Change a shirt and it becomes your team."
  },
  "fixtures": {
+  "n9Played": "Played",
+  "n9Lost": "Lost",
+  "n9Drawn": "Drawn",
+  "n9Won": "Won",
   "tabFixtures": "Fixtures",
   "tabTable": "Table",
   "tabStats": "Stats",
@@ -1268,6 +1272,9 @@
   "dialSpreadDef": "spread defence"
  },
  "matchday": {
+  "n9Bench": "Bench fitness",
+  "n9Sharp": "Sharpness",
+  "n9Fitness": "XV fitness",
   "warnPromise": "{player} was promised a start and is not in the XV.",
   "adviceCard": "{player} is walking a tightrope. One more infringement and it's red.",
   "advicePoor": "{player} is having one of those days ({rating}). Might be time for fresh legs.",
@@ -2247,11 +2254,8 @@
   "sacked_w": "{name} has left the club. {cost} to end her contract."
  },
  "training": {
-  "n9LastLoad": "Last week's load",
-  "n9Hurt": "Hurt in training",
-  "n9Gains": "Gains last week",
-  "desc9Hide": "Hide the details",
-  "desc9Show": "What each option does",
+  "n9Hurt": "Hurt",
+  "n9Gains": "Gains",
   "stageEarly": "Early days",
   "stageGrowing": "Growing",
   "stageFlourishing": "Flourishing",

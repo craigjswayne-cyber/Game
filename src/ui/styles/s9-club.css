@@ -31,3 +31,7 @@
 .bd9-ask h3 { font-size: 0.9375rem !important; }
 .bd9-ask .meta { font-size: 0.8125rem !important; }
 .bd9-ask .btn.gold { background: none; color: var(--primary); border: 0; padding: 4px 0 4px 10px !important; font-size: 0.875rem !important; font-family: var(--cond); }
+/* on the kit */
+.cl9-stats.k-figs { padding: 10px 0; }
+.bd9-row { align-items: center; }
+.bd9-word { text-align: left; flex: 1; padding-bottom: 0; font-size: 0.9375rem; color: var(--text-primary); }

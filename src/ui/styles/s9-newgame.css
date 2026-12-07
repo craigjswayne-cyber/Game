@@ -17,3 +17,4 @@
 .ng9 .card .speech-tile.sel b { color: var(--primary); }
 .ng9 .card.challenge-card + .card.challenge-card { border-top: 1px solid var(--glass-line); }
 .ng9 .ng9-club .fact-grid { padding-left: 0; padding-right: 0; }
+.ng9-stats.k-figs { padding: 10px 0; }

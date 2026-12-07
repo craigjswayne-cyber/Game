@@ -553,6 +553,10 @@
   "untouched_w": "Onaangeraakte spanlys: jou assistent het hierdie span gekies en niemand pas dit aan vir vorm of fiksheid nie. Verander een trui en dit word jou span."
  },
  "fixtures": {
+  "n9Played": "Gespeel",
+  "n9Lost": "Verloor",
+  "n9Drawn": "Gelykop",
+  "n9Won": "Gewen",
   "tabFixtures": "Wedstryde",
   "tabTable": "Puntestand",
   "tabStats": "Statistiek",
@@ -1266,6 +1270,9 @@
   "dialSpreadDef": "gespreide verdediging"
  },
  "matchday": {
+  "n9Bench": "Bank-fiksheid",
+  "n9Sharp": "Skerpte",
+  "n9Fitness": "XV-fiksheid",
   "warnPromise": "{player} is 'n beginplek belowe en is nie in die XV nie.",
   "adviceCard": "{player} loop op 'n slap draad. Nog een oortreding en dis rooi.",
   "advicePoor": "{player} het een van daardie dae ({rating}). Dalk tyd vir vars bene.",
@@ -2245,11 +2252,8 @@
   "sacked_w": "{name} het die klub verlaat. {cost} om haar kontrak te beëindig."
  },
  "training": {
-  "n9LastLoad": "Vorige lading",
-  "n9Hurt": "Seer in oefening",
-  "n9Gains": "Wins verlede week",
-  "desc9Hide": "Versteek die besonderhede",
-  "desc9Show": "Wat elke keuse doen",
+  "n9Hurt": "Seer",
+  "n9Gains": "Winste",
   "stageEarly": "Vroeë dae",
   "stageGrowing": "Groei",
   "stageFlourishing": "Floreer",
