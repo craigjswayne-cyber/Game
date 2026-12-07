@@ -418,6 +418,7 @@
   "handoverGo": "Back up now"
  },
  "squad": {
+  "leadAge": "Average age",
   "tabSelection": "Selection",
   "tabGeneral": "General info",
   "tabStats": "Stats",
@@ -10751,6 +10752,13 @@
   "momentOk": "Noted"
  },
  "help": {
+  "squad": {
+   "lead": {
+    "title": "The squad at a glance",
+    "body": "Places taken in the first team against the limit, the first team's average age and fitness, and wage room: what can be added to the weekly bill before the board says no.",
+    "example": "Example: 44/46 leaves two senior places for the window."
+   }
+  },
   "news": {
    "shelf": {
     "title": "The inbox",

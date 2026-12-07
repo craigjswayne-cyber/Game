@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useVisitState } from '../visitState'
-import { useCompactPhone, useNarrowPhone } from '../tablet'
+import { useCompactPhone } from '../tablet'
 import { useStore } from '../../store'
 import { NatSquad } from './Country'
 import { NatCampaign } from '../NatCampaign'
@@ -8,7 +8,7 @@ import { nationName } from '../../game/nations'
 import { POS_ORDER, contractYear, fmtMoney, fmtWage, type Player } from '../../game/model'
 import { starPlayerIds } from '../../game/analysis'
 import { SQUAD_LIMIT, seniorsOf } from '../../game/transferRules'
-import { AvailTag, condColour, LoanKey, LoanName, Mark, Nat, PosBadge, SectionTitle, Stars, StickyControls } from '../components'
+import { AvailTag, condColour, LoanKey, LoanName, Mark, SectionTitle, Stars, StickyControls } from '../components'
 import { Veil } from '../Veil'
 import { STATUSES, clubMatchesPlayed, ledgerRow, statusOf, type SquadStatus } from '../../game/gametime'
 import SelectionPane from './Selection'
@@ -17,6 +17,11 @@ import { condBand } from '../../game/condition'
 import { Glyph } from '../glyphs'
 import { rowNavTr } from '../rowNav'
 import { DataTable, type Col, type SortState } from '../DataTable'
+import { Disc } from '../Disc'
+import { boardKit } from '../PickBoard'
+import { wageRoom } from '../../game/cap'
+import { Figure, FigureRow, Section, Sheet } from '../kit/index'
+import '../styles/s9-squad.css'
 
 // Handheld squad layout: the team sheet first, then the tables - Pkd chip,
 // fitness ring, starred names, morale arrows, Av R and Value.
@@ -46,19 +51,29 @@ function FitRing({ v }: { v: number }) {
   const c = condColour(v)
   const band = condBand(v)
   const state = t(band === 'fit' ? 'squad.fitFully' : band === 'knock' ? 'squad.fitKnock' : 'squad.fitUnfit')
-  // drawn in SVG (2.0 stage 4): a pie of the fitness on the dial, inside a
-  // fine rim, with no gradient and no shadow. A circle of radius 3 stroked 6
-  // wide fills to its centre, so the dash is the share of the pie.
-  const arc = 2 * Math.PI * 3
+  // A BAR UNDER THE NAME (2.0 menus): the ring was eleven pixels; the bar is
+  // as wide as the name column, so its length is the reading (data-fit) and
+  // the colour only agrees with it. No gradient and no shadow.
   return (
-    <span role="img" aria-label={t('squad.fitLabel', { state, pct: Math.round(v) })}
-      title={t('squad.fitTitle', { pct: Math.round(v) })}
-      style={{ display: 'inline-block', width: 11, height: 11, verticalAlign: -1, lineHeight: 0 }}>
-      <svg viewBox="0 0 12 12" width={11} height={11} aria-hidden="true">
-        <circle cx={6} cy={6} r={5.5} fill="var(--surface-3)" stroke="var(--border-strong)" strokeWidth={1} />
-        <circle cx={6} cy={6} r={3} fill="none" stroke={c} strokeWidth={6}
-          strokeDasharray={`${(arc * pct / 100).toFixed(2)} ${arc.toFixed(2)}`} transform="rotate(-90 6 6)" />
-      </svg>
+    <span className="sq9-fit" data-fit={Math.round(pct)} role="img" aria-label={t('squad.fitLabel', { state, pct: Math.round(v) })}
+      title={t('squad.fitTitle', { pct: Math.round(v) })}>
+      <i style={{ width: `${pct}%`, background: c }} />
+    </span>
+  )
+}
+
+/** The last five match ratings as a strip of bars: tall is good, green from
+ *  7.5, red under 6 (the Player page's strip, at a row's size). */
+function FormStrip({ p }: { p: Player }) {
+  const rs = (p.ratings ?? []).slice(-5)
+  if (!rs.length) return <span className="muted">-</span>
+  const avg = p.stats.apps ? (p.stats.ratingSum / p.stats.apps).toFixed(2) : rs[rs.length - 1].toFixed(1)
+  return (
+    <span className="sq9-form" role="img" aria-label={`${t('squad.colAvR')} ${avg}: ${rs.map(r => r.toFixed(1)).join(', ')}`} title={`${t('squad.colAvR')} ${avg}`}>
+      {Array.from({ length: 5 }, (_, i) => {
+        const r = rs[i - (5 - rs.length)]
+        return <i key={i} className={r == null ? 'none' : r >= 7.5 ? 'hi' : r < 6 ? 'lo' : ''} style={r == null ? undefined : { height: `${Math.max(12, Math.min(100, (r - 3) / 7 * 100))}%` }} />
+      })}
     </span>
   )
 }
@@ -84,7 +99,6 @@ export default function Squad() {
   // squad here (player feedback: "couldn't edit the squad")
   const [side, setSide] = useVisitState<'club' | 'country'>('side', 'club')
 
-  const narrow = useNarrowPhone()
   // under 400px the name is the initial and the surname (components.tsx shortName)
   const compact = useCompactPhone()
   const club = game.clubs[game.userClubId]
@@ -139,19 +153,28 @@ export default function Squad() {
   const nameCol: Col<Player> = {
     id: 'name', head: t('squad.colName'), className: 'name', sort: 'name', ascFirst: true,
     cell: p => (
-      <span className="nm-line">
+      <span className="sq9-who">
+        <span className="nm-line">
+          {/* red while he is away with his country (user: "if a player is on
+              International duty they should have a red colour for their name") -
+              one glance down the list shows who the Test window has taken */}
+          <LoanName p={p} short={compact} className="nm" style={p.natSquad ? { color: 'var(--danger)', fontWeight: 700 } : undefined} />
+          {club.captain === p.id && <b style={{ color: 'var(--gold)' }}>(C)</b>}
+          {stars.has(p.id) && <Mark name="star" color="var(--gold)" />}
+          <AvailTag p={p} g={game} />
+        </span>
         <FitRing v={p.cond} />
-        {/* red while he is away with his country (user: "if a player is on
-            International duty they should have a red colour for their name") -
-            one glance down the list shows who the Test window has taken */}
-        <LoanName p={p} short={compact} className="nm" style={p.natSquad ? { color: 'var(--danger)', fontWeight: 700 } : undefined} />
-        {club.captain === p.id && <b style={{ color: 'var(--gold)' }}>(C)</b>}
-        {stars.has(p.id) && <Mark name="star" color="var(--gold)" />}
-        <AvailTag p={p} g={game} />
       </span>
     ),
   }
-  const avrOf = (p: Player) => (p.stats.apps ? p.stats.ratingSum / p.stats.apps : 0)
+  // HIS DISC, WITH HIS POSITION ON IT (2.0 menus): the counter the match and
+  // the team sheet play with, in the club's kit, first on every row. It is
+  // the position column, so it sorts by position as that column did.
+  const kit = boardKit(club.colors)
+  const discCol: Col<Player> = {
+    id: 'pos', head: t('squad.colPos'), width: 38, sort: 'pos', ascFirst: true,
+    cell: p => <Disc kit={kit} num={p.pos} size={26} label={p.pos} />,
+  }
   // the ledger (F18), once a man per render however many columns read it
   const ledger = new Map<number, ReturnType<typeof ledgerRow>>()
   const ledgerOf = (p: Player) => {
@@ -172,21 +195,17 @@ export default function Squad() {
     // Mor 34 and Value 64 (UI QA, 1.8.0): at 26 the MOR heading was cut to
     // "MO", and a value carrying its trend arrow ran off the glass
     general: [
+      discCol,
       nameCol,
-      { id: 'pos', head: t('squad.colPos'), width: 36, sort: 'pos', ascFirst: true, cell: p => <PosBadge pos={p.pos} /> },
-      // HIS RATING BESIDE HIS AGE (player report, 1.9.5: "faire apparaitre le
-      // niveau des joueurs en plus des autres infos [...] sur la page
-      // Équipe/Général"). Your own men are always known, so no "?" here.
+      // HIS RATING BESIDE HIS AGE (player report, 1.9.5). Your own men are
+      // always known, so no "?" here.
       { id: 'ca', head: t('squad.colAbl'), width: 34, align: 'center', sort: 'ca', cell: p => <Stars ca={p.ca} /> },
-      { id: 'age', head: t('squad.colAge'), width: 32, align: 'right', sort: 'age', ascFirst: true, cell: p => p.age },
-      // the flag gives way on a phone under 360px, so the rating column
-      // (1.9.7) does not squeeze the name: his nationality is on his page
-      ...(narrow ? [] : [{ id: 'nat', head: t('squad.colNat'), width: 28, align: 'center' as const, cell: (p: Player) => <Nat code={p.nat} /> }]),
+      { id: 'age', head: t('squad.colAge'), width: 30, align: 'right', sort: 'age', ascFirst: true, cell: p => p.age },
+      // nationality is on his page (it already gave way on a narrow phone)
       { id: 'mor', head: t('squad.colMor'), width: 34, align: 'center', cell: p => <MoraleArrow v={p.morale} /> },
-      // JUST THE RATING: the ability-trend arrow lives on the value, which is
-      // the number that actually moves with ability (user: "how have these
-      // players average rating gone up when they haven't played")
-      { id: 'avr', head: t('squad.colAvR'), width: 42, align: 'right', sort: 'avr', cell: p => { const a = avrOf(p); return a ? a.toFixed(2) : '-' } },
+      // FORM AS A STRIP (2.0 menus): his last five ratings as bars; the
+      // average is the strip's title and the column still sorts by it
+      { id: 'avr', head: t('transfers.colForm'), width: 46, align: 'center', sort: 'avr', cell: p => <FormStrip p={p} /> },
       {
         id: 'value', head: t('squad.colValue'), width: 64, align: 'right', sort: 'value',
         td: () => ({ style: { fontWeight: 700 } }),
@@ -204,6 +223,7 @@ export default function Squad() {
       },
     ],
     stats: [
+      discCol,
       nameCol,
       { id: 'apps', head: t('squad.colAp'), width: 34, align: 'right', sort: 'apps', cell: p => p.stats.apps },
       { id: 'tries', head: t('squad.colT'), width: 30, align: 'right', sort: 'tries', cell: p => p.stats.tries },
@@ -215,6 +235,7 @@ export default function Squad() {
     // Share, not pixels, for the two wide columns (owner, round 2: "NAM HE WAS
     // TOLD"): the name keeps about a third of whatever width there is
     gametime: [
+      discCol,
       nameCol,
       {
         id: 'told', head: t('squad.colToldHim'), width: '40%',
@@ -236,8 +257,8 @@ export default function Squad() {
       // what he was told and what he got
     ],
     contracts: [
+      discCol,
       nameCol,
-      { id: 'pos', head: t('squad.colPos'), width: 36, sort: 'pos', ascFirst: true, cell: p => <PosBadge pos={p.pos} /> },
       { id: 'age', head: t('squad.colAge'), width: 30, align: 'right', sort: 'age', ascFirst: true, cell: p => p.age },
       // may take two lines: WAGE /WK was clipped to WAGE /WI (owner, 1.9.4)
       { id: 'wage', head: t('squad.colWage'), width: 62, align: 'right', sort: 'wage', wrapHead: true, cell: p => fmtWage(p.wage) },
@@ -321,6 +342,8 @@ export default function Squad() {
         const club = game.clubs[game.userClubId]
         if (!club) return null
         const n = seniorsOf(game, club)
+        // on the tables the count is the first of the lead figures
+        if (view !== 'selection') return null
         return (
           <div className="meta" data-senior-places={n} style={{ padding: '6px 12px 0', fontWeight: 500, color: n >= SQUAD_LIMIT ? 'var(--gold)' : undefined }}>
             {t('squad.seniorPlaces', { n, max: SQUAD_LIMIT })}
@@ -362,6 +385,28 @@ export default function Squad() {
       </StickyControls>
 
       {view === 'selection' && <SelectionPane />}
+      {/* THE LEAD (2.0 menus): how the squad stands, as four figures, above
+          every table. Places taken of the limit (the count every signing
+          reads, seniorsOf), average age and fitness of the first team, and
+          the one wage room figure (cap.ts wageRoom). */}
+      {view !== 'selection' && (() => {
+        const n = seniorsOf(game, club)
+        const first = club.players.map(id => game.players[id]).filter(p => p && !p.acad)
+        const mean = (f: (p: Player) => number) => first.length ? first.reduce((a, p) => a + f(p), 0) / first.length : 0
+        const room = wageRoom(game, club)
+        return (
+          <Sheet className="sq9-lead" data-senior-places={n}>
+            <Section help="squad.lead">
+              <FigureRow>
+                <Figure value={n} still unit={`/${SQUAD_LIMIT}`} label={t('squad.firstTeam')} tone={n >= SQUAD_LIMIT ? 'gold' : undefined} />
+                <Figure value={mean(p => p.age).toFixed(1)} label={t('squad.leadAge')} />
+                <Figure value={Math.round(mean(p => p.cond))} still unit="%" label={t('player.fitness')} tone={mean(p => p.cond) < 80 ? 'danger' : undefined} />
+                <Figure value={room} format={fmtWage} label={t('transfers.wageRoom')} tone={room < 0 ? 'danger' : undefined} memo="sqWageRoom" />
+              </FigureRow>
+            </Section>
+          </Sheet>
+        )
+      })()}
       {/* ---- why this table is told its column widths ----
           .tblwrap sets overflow-x: auto, and CSS computes the other axis to
           auto with it, so the wrapper became the table's vertical scrollport.

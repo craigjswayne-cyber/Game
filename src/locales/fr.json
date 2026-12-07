@@ -426,6 +426,7 @@
     "cleanBill_f": "Aucune blessée"
   },
   "squad": {
+    "leadAge": "Âge moyen",
     "tabSelection": "Composition",
     "tabGeneral": "Général",
     "tabStats": "Stats",
@@ -10989,6 +10990,13 @@
     "momentOk": "Noté"
   },
   "help": {
+    "squad": {
+      "lead": {
+        "title": "L'effectif en un coup d'œil",
+        "body": "Les places prises en équipe première par rapport à la limite, l'âge et la forme physique moyens de l'équipe première, et la marge salariale : ce qui peut s'ajouter à la masse hebdomadaire avant que la direction dise non.",
+        "example": "Exemple : 44/46 laisse deux places seniors pour le mercato."
+      }
+    },
     "news": {
       "shelf": {
         "title": "La boîte de réception",

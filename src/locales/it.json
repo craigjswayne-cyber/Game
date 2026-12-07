@@ -421,6 +421,7 @@
   "handoverGo": "Fai il backup"
  },
  "squad": {
+  "leadAge": "Età media",
   "tabSelection": "Formazione",
   "tabGeneral": "Info generali",
   "tabStats": "Statistiche",
@@ -10802,6 +10803,13 @@
   "momentOk": "Ricevuto"
  },
  "help": {
+  "squad": {
+   "lead": {
+    "title": "La rosa a colpo d'occhio",
+    "body": "Posti occupati in prima squadra rispetto al limite, età e condizione medie della prima squadra, e margine salariale: quanto si può aggiungere al monte settimanale prima che il consiglio dica no.",
+    "example": "Esempio: 44/46 lascia due posti senior per il mercato."
+   }
+  },
   "news": {
    "shelf": {
     "title": "La posta",

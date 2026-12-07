@@ -418,6 +418,7 @@
   "handoverGo": "Stoor dit nou"
  },
  "squad": {
+  "leadAge": "Gem. ouderdom",
   "tabSelection": "Keuse",
   "tabGeneral": "Algemene inligting",
   "tabStats": "Statistiek",
@@ -10795,6 +10796,13 @@
   "momentOk": "Reg so"
  },
  "help": {
+  "squad": {
+   "lead": {
+    "title": "Die groep in 'n oogopslag",
+    "body": "Plekke in die eerstespan teenoor die perk, die eerstespan se gemiddelde ouderdom en fiksheid, en loonruimte: wat by die weeklikse rekening kan bykom voordat die raad nee sê.",
+    "example": "Voorbeeld: 44/46 laat twee senior plekke vir die venster."
+   }
+  },
   "news": {
    "shelf": {
     "title": "Die inboks",

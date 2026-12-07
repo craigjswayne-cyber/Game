@@ -423,6 +423,7 @@
   "handoverGo": "Hacer copia"
  },
  "squad": {
+  "leadAge": "Edad media",
   "tabSelection": "Alineación",
   "tabGeneral": "Info general",
   "tabStats": "Estadísticas",
@@ -10741,6 +10742,13 @@
   "momentOk": "Entendido"
  },
  "help": {
+  "squad": {
+   "lead": {
+    "title": "La plantilla de un vistazo",
+    "body": "Plazas ocupadas en el primer equipo frente al límite, la edad y la forma física medias del primer equipo, y el margen salarial: lo que cabe en la masa semanal antes de que la directiva diga no.",
+    "example": "Ejemplo: 44/46 deja dos plazas sénior para el mercado."
+   }
+  },
   "news": {
    "shelf": {
     "title": "La bandeja",
