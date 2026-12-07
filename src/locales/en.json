@@ -3812,6 +3812,7 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "agYours": "Your players",
   "ofBidOf": "Bid {n} of {total}",
   "ofOverL": "Over value",
   "ofUnderL": "Under value",
@@ -10781,6 +10782,13 @@
   "momentOk": "Noted"
  },
  "help": {
+  "agency": {
+   "rankings": {
+    "title": "Agency rankings",
+    "body": "The twenty best players in the world as they stand today, and the best aged 21 and under. Arrows show places gained or lost since the last published list, every four weeks. A star is a new entry.",
+    "example": "Example: ▲3 means three places higher than on the last list."
+   }
+  },
   "offers": {
    "answer": {
     "title": "Answering a bid",

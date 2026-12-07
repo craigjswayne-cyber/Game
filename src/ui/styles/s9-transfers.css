@@ -154,3 +154,40 @@
 .of-answer { display: flex; flex-direction: column; gap: 12px; }
 .of-state .mk-steps { flex: 1 1 auto; }
 .of-clear { padding: 0 12px; }
+.of-sheet .k-mark small { max-width: 6.2em; }
+.of-sheet .mk-vs-side small { font-size: 0.75rem; overflow-wrap: break-word; }
+
+/* ---- the agency's file (Agency.tsx) ---- */
+.ag-top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ag-pod {
+  display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; min-height: 44px; padding: 4px 0 2px; margin: 0;
+  background: none; border: 0; border-left: 1px solid var(--glass-line); border-radius: 0; color: var(--text-primary); font: inherit; cursor: pointer;
+}
+.ag-pod:first-child { border-left: 0; }
+.ag-pod:active { background: var(--row-hover-bg); }
+.ag-pod:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
+.ag-pod-r { display: flex; align-items: baseline; justify-content: center; gap: 4px; }
+.ag-pod-r b { font-size: 2.25rem; line-height: 0.9; color: var(--text-secondary); }
+.ag-pod:first-child .ag-pod-r b { color: var(--gold); }
+.ag-pod-r i { font-style: normal; font-size: 0.6875rem; white-space: nowrap; }
+.ag-pod-r i:empty { display: none; }
+.ag-pod-n {
+  max-width: 100%; font-family: var(--cond); font-weight: 700; font-size: 1.0625rem; line-height: 1.1; text-align: center;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ag-pod.me .ag-pod-n { color: var(--text-positive); }
+.ag-pod small { display: flex; align-items: center; gap: 5px; font-size: 0.6875rem; letter-spacing: 0.4px; color: var(--text-secondary); white-space: nowrap; }
+.ag-pod .ag-val { font-size: 1.5rem; line-height: 1; color: var(--gold); }
+.ag-sheet .ag-rest { padding: 4px 0 6px; }
+.ag-sheet .tblwrap { margin: 0 -8px; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; overflow: visible; }
+.ag-sheet .dtable.ranks td { padding: 8px 4px; vertical-align: middle; border-bottom: 1px solid var(--glass-line); }
+.ag-sheet .dtable.ranks tbody tr:last-child td { border-bottom: 0; }
+.ag-sheet .dtable.ranks td:first-child { padding-left: 8px; width: 1.6em; }
+.ag-sheet .dtable.ranks td:last-child { padding-right: 8px; }
+.ag-sheet .dtable.ranks td.ag-rank { font-family: var(--cond); font-weight: 700; font-size: 1.25rem; color: var(--text-secondary); text-align: left; }
+.ag-sheet .dtable.ranks td.rk-move { width: 1.9em; padding-left: 0; padding-right: 0; }
+.ag-sheet .dtable.ranks td.has-disc { width: 30px; }
+.ag-sheet .dtable.ranks td.name { width: auto; max-width: 150px; }
+.ag-sheet .dtable.ranks td.ag-club { white-space: nowrap; font-size: 0.75rem; }
+.ag-sheet .dtable.ranks td.ag-val { font-family: var(--cond); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.25rem; color: var(--gold); white-space: nowrap; }
+.ag-note::first-letter { text-transform: uppercase; }

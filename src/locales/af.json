@@ -3817,6 +3817,7 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "agYours": "Jou spelers",
   "ofBidOf": "Bod {n} van {total}",
   "ofOverL": "Bo waarde",
   "ofUnderL": "Onder waarde",
@@ -10825,6 +10826,13 @@
   "momentOk": "Reg so"
  },
  "help": {
+  "agency": {
+   "rankings": {
+    "title": "Agentskapranglys",
+    "body": "Die twintig beste spelers ter wêreld soos hulle vandag staan, en die bestes van 21 en jonger. Pyle wys plekke gewen of verloor sedert die laaste gepubliseerde lys, elke vier weke. 'n Ster is 'n nuwe inskrywing.",
+    "example": "Voorbeeld: ▲3 beteken drie plekke hoër as op die laaste lys."
+   }
+  },
   "offers": {
    "answer": {
     "title": "Antwoord op 'n bod",

@@ -3850,6 +3850,7 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "agYours": "I tuoi giocatori",
   "ofBidOf": "Offerta {n} di {total}",
   "ofOverL": "Sopra il valore",
   "ofUnderL": "Sotto il valore",
@@ -10832,6 +10833,13 @@
   "momentOk": "Ricevuto"
  },
  "help": {
+  "agency": {
+   "rankings": {
+    "title": "Classifiche dell'agenzia",
+    "body": "I venti migliori giocatori del mondo a oggi, e i migliori dai 21 anni in giù. Le frecce indicano i posti guadagnati o persi dall'ultima lista pubblicata, ogni quattro settimane. Una stella è un nuovo ingresso.",
+    "example": "Esempio: ▲3 significa tre posti più in alto rispetto all'ultima lista."
+   }
+  },
   "offers": {
    "answer": {
     "title": "Rispondere a un'offerta",
