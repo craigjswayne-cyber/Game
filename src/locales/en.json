@@ -3575,6 +3575,9 @@
   "specSurvivorDesc_w": "Long-serving manager."
  },
  "week": {
+  "yourTitles": "Your titles",
+  "seasonsDone": "Seasons",
+  "trophiesDecided": "Trophies decided",
   "wireQuietWeek": "Nothing new this week.",
   "wireContinue": "Continue",
   "wirePos": "{i} / {n}",
@@ -10767,6 +10770,13 @@
   "momentOk": "Noted"
  },
  "help": {
+  "world": {
+   "watch": {
+    "title": "Ones to watch",
+    "body": "U21s your scouts have read, best first, then leads. Leads are rumours. Shortlist likely names in the market, focus the scouting network on the league or brief the chief scout, and they come into focus.",
+    "example": "Example: a lead on a fly-half aged 19 names the league, not the man."
+   }
+  },
   "tables": {
    "zones": {
     "title": "Reading the table",

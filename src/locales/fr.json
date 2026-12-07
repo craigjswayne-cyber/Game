@@ -3658,6 +3658,9 @@
     "specMiracleDesc_w": "A gagné le championnat avec un club que personne ne voyait."
   },
   "week": {
+    "yourTitles": "Vos titres",
+    "seasonsDone": "Saisons",
+    "trophiesDecided": "Trophées attribués",
     "wireQuietWeek": "Rien de neuf cette semaine.",
     "wireContinue": "Continuer",
     "wirePos": "{i} / {n}",
@@ -11005,6 +11008,13 @@
     "momentOk": "Noté"
   },
   "help": {
+    "world": {
+      "watch": {
+        "title": "À suivre",
+        "body": "Les moins de 21 ans lus par vos recruteurs, les meilleurs d'abord, puis les pistes. Une piste est une rumeur. Suivez des noms probables sur le marché, concentrez le réseau sur ce championnat ou briefez le chef recruteur, et elle se précise.",
+        "example": "Exemple : une piste sur un ouvreur de 19 ans donne le championnat, pas le nom."
+      }
+    },
     "tables": {
       "zones": {
         "title": "Lire le classement",

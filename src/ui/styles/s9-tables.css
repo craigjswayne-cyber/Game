@@ -122,3 +122,21 @@
 .t9-h { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .t9-a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .t9-v { color: var(--text-muted); font-size: 0.8125rem; min-width: 52px; text-align: center; }
+
+/* ---- Roll of honour (History.tsx): a line of champions, then the roll ---- */
+.hy9-rail { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 2px 14px 4px; position: relative; }
+.hy9-rail::-webkit-scrollbar { display: none; }
+.hy9-stop { flex: 0 0 76px; min-height: 44px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; cursor: pointer; position: relative; }
+/* the line the seasons sit on */
+.hy9-stop::before { content: ''; position: absolute; left: -3px; right: -3px; top: 21px; height: 2px; background: var(--border-strong); }
+.hy9-stop:first-child::before { left: 50%; }
+.hy9-stop:last-child::before { right: 50%; }
+.hy9-crest { position: relative; display: flex; padding: 3px; border-radius: 50%; background: var(--glass-tone); }
+.hy9-stop.me .hy9-crest { box-shadow: 0 0 0 2px var(--gold); }
+.hy9-stop b { font-family: var(--cond); font-size: 0.875rem; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hy9-stop span:last-child { font-family: var(--cond); font-weight: 700; font-size: 0.75rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.hy9-stop.me b { color: var(--gold); }
+.hy9-row { display: grid; grid-template-columns: 26px minmax(0, auto) minmax(0, 1fr); align-items: center; gap: 10px; min-height: 44px; }
+.hy9-row b { font-family: var(--cond); font-size: 1.0625rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hy9-row span:last-child { text-align: right; font-size: 0.8125rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hy9-row.me b { color: var(--gold); }

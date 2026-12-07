@@ -3580,6 +3580,9 @@
   "specSurvivorDesc_w": "Langdienende afrigter."
  },
  "week": {
+  "yourTitles": "Jou titels",
+  "seasonsDone": "Seisoene",
+  "trophiesDecided": "Trofeë beslis",
   "wireQuietWeek": "Niks nuuts hierdie week nie.",
   "wireContinue": "Gaan voort",
   "wirePos": "{i} / {n}",
@@ -10811,6 +10814,13 @@
   "momentOk": "Reg so"
  },
  "help": {
+  "world": {
+   "watch": {
+    "title": "Hou hulle dop",
+    "body": "O21's wat jou verkenners gelees het, beste eerste, dan leidrade. Leidrade is gerugte. Kortlys waarskynlike name in die mark, fokus die verkennersnetwerk op die liga of gee die hoofverkenner opdrag, en hulle word duidelik.",
+    "example": "Voorbeeld: 'n leidraad oor 'n losskakel van 19 noem die liga, nie die man nie."
+   }
+  },
   "tables": {
    "zones": {
     "title": "Hoe om die tabel te lees",

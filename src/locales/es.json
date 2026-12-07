@@ -3602,6 +3602,9 @@
   "specSurvivorDesc_w": "Entrenadora veterana en el cargo."
  },
  "week": {
+  "yourTitles": "Tus títulos",
+  "seasonsDone": "Temporadas",
+  "trophiesDecided": "Trofeos decididos",
   "wireQuietWeek": "Nada nuevo esta semana.",
   "wireContinue": "Continuar",
   "wirePos": "{i} / {n}",
@@ -10757,6 +10760,13 @@
   "momentOk": "Entendido"
  },
  "help": {
+  "world": {
+   "watch": {
+    "title": "A seguir",
+    "body": "Los sub-21 que tus ojeadores han visto, los mejores primero, y después las pistas. Una pista es un rumor. Sigue nombres probables en el mercado, centra la red en la liga o da instrucciones al jefe de ojeadores, y se aclara.",
+    "example": "Ejemplo: una pista sobre un apertura de 19 años da la liga, no el nombre."
+   }
+  },
   "tables": {
    "zones": {
     "title": "Leer la tabla",

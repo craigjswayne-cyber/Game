@@ -3610,6 +3610,9 @@
   "specSurvivorDesc_w": "Allenatrice di lungo corso."
  },
  "week": {
+  "yourTitles": "I tuoi titoli",
+  "seasonsDone": "Stagioni",
+  "trophiesDecided": "Trofei assegnati",
   "wireQuietWeek": "Niente di nuovo questa settimana.",
   "wireContinue": "Continua",
   "wirePos": "{i} / {n}",
@@ -10818,6 +10821,13 @@
   "momentOk": "Ricevuto"
  },
  "help": {
+  "world": {
+   "watch": {
+    "title": "Da tenere d'occhio",
+    "body": "Gli under 21 letti dai tuoi osservatori, i migliori per primi, poi le piste. Una pista è una voce. Segui nomi probabili sul mercato, concentra la rete sul campionato o istruisci il capo osservatore, e si chiarisce.",
+    "example": "Esempio: una pista su un'apertura di 19 anni dice il campionato, non il nome."
+   }
+  },
   "tables": {
    "zones": {
     "title": "Leggere la classifica",

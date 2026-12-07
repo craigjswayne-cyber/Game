@@ -3433,6 +3433,9 @@
   "specSurvivorDesc_w": "在任期間の長い監督。"
  },
  "week": {
+  "yourTitles": "獲得タイトル",
+  "seasonsDone": "シーズン",
+  "trophiesDecided": "決まった優勝",
   "wireQuietWeek": "今週は特に動きなし。",
   "wireContinue": "続ける",
   "wirePos": "{i} / {n}",
@@ -10287,6 +10290,13 @@
   "momentOk": "確認"
  },
  "help": {
+  "world": {
+   "watch": {
+    "title": "注目の若手",
+    "body": "スカウトが見た21歳以下を評価順に、続いて噂の手がかり。市場で候補をリストに入れる、スカウト網をこのリーグに向ける、チーフスカウトに指示すると、正体が見えてくる。",
+    "example": "例: 19歳のフライハーフの手がかりは、名前ではなくリーグだけを示す。"
+   }
+  },
   "tables": {
    "zones": {
     "title": "順位表の見方",
