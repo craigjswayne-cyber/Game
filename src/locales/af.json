@@ -2580,6 +2580,22 @@
   "fortressHead": "Maak die tuisveld 'n vesting"
  },
  "finances": {
+  "sponsorIncome": "Borg-inkomste",
+  "slotsSold": "Plekke verkoop",
+  "nextToEnd": "Eerste om te eindig",
+  "goingRate": "Markprys",
+  "tagStopgap": "Tydelik",
+  "tagBonuses": "Bonus-kontrak",
+  "clauseTag_top4": "Top vier-bonus",
+  "clauseTag_europe": "Europa-bonus",
+  "clauseTag_silverware": "Trofee-bonus",
+  "clauseTag_crowds": "Skare-bonus",
+  "tagUnderMarket": "Onder markprys",
+  "endShort": "Beëindig vroeg",
+  "offerTerms": "{years} · {pct}% van mark",
+  "term": "Termyn",
+  "movesLeft": "Skuiwe oor",
+  "smallPrint": "Fynskrif",
   "countedWages": "Getelde lone",
   "capEmbargoTag": "Oordragverbod",
   "marqueeFree": "Oop plek",
@@ -10846,6 +10862,16 @@
    }
   },
   "finances": {
+   "deals": {
+    "title": "Borge",
+    "body": "Vier plekke om te verkoop. Elkeen betaal elke week tot sy termyn eindig; die lyn wys hoe lank dit loop. Beëindig 'n kontrak vroeg en drie nuwe firmas kom na die tafel, een keer per seisoen per plek.",
+    "example": "Voorbeeld: 'n hempkontrak van 60k per week tot einde 2027 is sowat 2,9m per seisoen werd."
+   },
+   "talks": {
+    "title": "Aan die tafel",
+    "body": "'n Vaste fooi betaal alles elke week. Fooi plus bonusse waarborg 70%, lae fooi 40%, en die res hang van uitslae af. Druk vir meer en die borg kan toegee, of loop. Die bui is die enigste leidraad.",
+    "example": "Voorbeeld: 'n aanbod van 12k word 13,2k as 'n 10%-vraag slaag, en niks as hulle loop nie."
+   },
    "salaryCap": {
     "title": "Salarisperk",
     "body": "Die afdeling se weeklikse perk op eerstespan-lone. Hoofspelers en akademielone tel nie. Bo die perk word die klub beboet; twee seisoene ná mekaar daarbo bring 'n oordragverbod.",

@@ -71,3 +71,44 @@ button.f9-slot:focus-visible { outline: 2px solid var(--focus-ring); outline-off
 .f9-slot-w small { font-family: var(--sans); font-weight: 500; font-size: 0.75rem; color: var(--text-secondary); margin-left: 1px; }
 .f9-slot-o { width: 52px; height: 52px; box-sizing: border-box; border: 1px dashed var(--glass-line-2); border-radius: var(--radius-pill); }
 .f9-slot.free .f9-slot-n { color: var(--text-secondary); }
+
+/* ---- deals: one row a slot. The board, what it pays, the term on a line ---- */
+.f9-said { margin-top: 12px; padding-left: 10px; border-left: 2px solid var(--gold); font-size: 0.875rem; line-height: 1.35; color: var(--text-primary); }
+.f9-deal-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.f9-deal-l, .f9-sub > span, .f9-mood small, .f9-deal-rate > small {
+  font-family: var(--cond); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.9px;
+  text-transform: uppercase; color: var(--text-secondary);
+}
+.f9-deal-v { font-size: 1.625rem; line-height: 1; color: var(--gold); white-space: nowrap; }
+.f9-deal-v small, .f9-deal-rate b small, .f9-offer-v b small { font-family: var(--sans); font-weight: 500; font-size: 0.75rem; letter-spacing: 0; color: var(--text-secondary); margin-left: 1px; }
+.f9-deal-rate { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.f9-deal-rate b { font-size: 1.25rem; line-height: 1; color: var(--text-primary); }
+.f9-deal-mid { display: flex; align-items: center; gap: 14px; margin-top: 10px; min-width: 0; }
+.f9-board { flex: none; width: 150px; height: 25.5px; display: block; border-radius: var(--radius-xs); }
+.f9-deal-mid .k-tl { flex: 1 1 auto; min-width: 0; padding-top: 14px; }
+.f9-deal-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; min-height: 44px; }
+.f9-deal-foot .k-tags { flex: 1 1 auto; }
+.f9-link {
+  flex: none; min-height: 44px; min-width: 44px; padding: 0 0 0 12px; margin: 0 0 0 auto; background: none; border: 0;
+  font: inherit; font-size: 0.8125rem; font-weight: 700; color: var(--text-secondary); text-align: right; cursor: pointer;
+}
+.f9-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
+.f9-acts { margin-top: 10px; }
+.f9-acts .btn { min-height: 48px; }
+/* an offer: the board, the figure, the door */
+.f9-offer { display: grid; grid-template-columns: 124px minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 9px 0; border-top: 1px solid var(--glass-line); }
+.f9-deal .f9-deal-top + .f9-offer, .f9-said + .f9-offer { margin-top: 10px; }
+.f9-offer .f9-board { width: 124px; height: 21px; }
+.f9-offer-v { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.f9-offer-v b { font-size: 1.25rem; line-height: 1; color: var(--gold); white-space: nowrap; }
+.f9-offer-v > small { font-size: 0.75rem; color: var(--text-secondary); }
+.f9-offer.gone .f9-board, .f9-offer.gone .f9-offer-v { opacity: .45; }
+.f9-offer-c { grid-column: 1 / -1; margin-top: 0; }
+.f9-sheet .btn.f9-neg { margin: 0; min-height: 44px; padding: 0 14px; font-size: 0.875rem; }
+/* the table: the sponsor, the mood, the terms */
+.f9-talk { margin-top: 12px; padding-top: 2px; border-top: 1px solid var(--glass-line); }
+.f9-mood { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.f9-sub { display: flex; align-items: center; min-height: 24px; margin: 14px 0 6px; }
+.f9-sheet .f9-bonus { margin-top: 12px; }
+.f9-moves { margin: 14px 0 4px; }
+.f9-talk .talk-struct button { min-height: 44px; }

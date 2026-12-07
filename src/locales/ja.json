@@ -2514,6 +2514,22 @@
   "fortressHead": "本拠地を要塞に"
  },
  "finances": {
+  "sponsorIncome": "スポンサー収入",
+  "slotsSold": "契約済みの枠",
+  "nextToEnd": "次の満了",
+  "goingRate": "相場",
+  "tagStopgap": "つなぎ契約",
+  "tagBonuses": "ボーナス契約",
+  "clauseTag_top4": "トップ4ボーナス",
+  "clauseTag_europe": "大陸大会ボーナス",
+  "clauseTag_silverware": "タイトルボーナス",
+  "clauseTag_crowds": "観客ボーナス",
+  "tagUnderMarket": "相場以下",
+  "endShort": "途中解約",
+  "offerTerms": "{years}・相場の{pct}%",
+  "term": "期間",
+  "movesLeft": "残りの手数",
+  "smallPrint": "契約の細目",
   "countedWages": "算入給与",
   "capEmbargoTag": "移籍禁止",
   "marqueeFree": "空き枠",
@@ -10322,6 +10338,16 @@
    }
   },
   "finances": {
+   "deals": {
+    "title": "スポンサー",
+    "body": "売れる枠は4つ。各契約は満了まで毎週支払われ、線が期間を示します。途中解約すると新たに3社が交渉に来ます（各枠につき1季に1回）。",
+    "example": "例：胸スポンサーが週60kで2027年末までなら、1季あたり約2.9m。"
+   },
+   "talks": {
+    "title": "交渉の席",
+    "body": "固定額は毎週全額。「固定＋ボーナス」は70%、「低額＋大ボーナス」は40%が保証され、残りは成績次第。強気に出ると増額か決裂か。手がかりは相手の機嫌だけです。",
+    "example": "例：12kの提示は、10%増が通れば13.2k、決裂すればゼロ。"
+   },
    "salaryCap": {
     "title": "サラリーキャップ",
     "body": "リーグが定めるトップチームの週給総額の上限。マーキー選手とアカデミーの給与は算入されません。超過すると罰金、2季連続の超過で移籍禁止になります。",

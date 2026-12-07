@@ -2624,6 +2624,22 @@
   "youth_f": "Lancia l'Academy: 6+ partite da titolare"
  },
  "finances": {
+  "sponsorIncome": "Entrate da sponsor",
+  "slotsSold": "Spazi venduti",
+  "nextToEnd": "Prima scadenza",
+  "goingRate": "Prezzo di mercato",
+  "tagStopgap": "Provvisorio",
+  "tagBonuses": "Contratto a bonus",
+  "clauseTag_top4": "Bonus top 4",
+  "clauseTag_europe": "Bonus Europa",
+  "clauseTag_silverware": "Bonus trofeo",
+  "clauseTag_crowds": "Bonus pubblico",
+  "tagUnderMarket": "Sotto mercato",
+  "endShort": "Rescindi",
+  "offerTerms": "{years} · {pct}% del mercato",
+  "term": "Durata",
+  "movesLeft": "Mosse rimaste",
+  "smallPrint": "Clausole",
   "countedWages": "Ingaggi conteggiati",
   "capEmbargoTag": "Blocco del mercato",
   "marqueeFree": "Posto libero",
@@ -10853,6 +10869,16 @@
    }
   },
   "finances": {
+   "deals": {
+    "title": "Sponsor",
+    "body": "Quattro spazi da vendere. Ognuno paga ogni settimana fino alla scadenza; la linea mostra quanto dura. Rescindi un contratto e arrivano tre nuove aziende, una volta a stagione per spazio.",
+    "example": "Esempio: uno sponsor di maglia da 60k a settimana fino al 2027 vale circa 2,9m a stagione."
+   },
+   "talks": {
+    "title": "Al tavolo",
+    "body": "La quota fissa paga tutto ogni settimana. Quota più bonus garantisce il 70%, quota bassa il 40%, il resto in base ai risultati. Chiedi di più e lo sponsor può cedere, o andarsene. L'umore è l'unico indizio.",
+    "example": "Esempio: un'offerta da 12k diventa 13,2k se il 10% in più passa, e niente se se ne vanno."
+   },
    "salaryCap": {
     "title": "Salary cap",
     "body": "Il tetto settimanale della divisione per gli ingaggi della prima squadra. Marquee e accademia non contano. Sopra il tetto il club è multato; due stagioni di fila sopra portano al blocco del mercato.",

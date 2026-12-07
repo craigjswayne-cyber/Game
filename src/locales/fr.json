@@ -2636,6 +2636,22 @@
     "youth_f": "Lancer les jeunes : 6 titularisations du centre"
   },
   "finances": {
+    "sponsorIncome": "Revenus sponsors",
+    "slotsSold": "Espaces vendus",
+    "nextToEnd": "Prochaine échéance",
+    "goingRate": "Prix du marché",
+    "tagStopgap": "Provisoire",
+    "tagBonuses": "Contrat à primes",
+    "clauseTag_top4": "Prime top 4",
+    "clauseTag_europe": "Prime Europe",
+    "clauseTag_silverware": "Prime trophée",
+    "clauseTag_crowds": "Prime affluence",
+    "tagUnderMarket": "Sous le marché",
+    "endShort": "Rompre",
+    "offerTerms": "{years} · {pct} % du marché",
+    "term": "Durée",
+    "movesLeft": "Coups restants",
+    "smallPrint": "Petites lignes",
     "countedWages": "Salaires comptés",
     "capEmbargoTag": "Embargo sur les transferts",
     "marqueeFree": "Place libre",
@@ -11040,6 +11056,16 @@
       }
     },
     "finances": {
+      "deals": {
+        "title": "Sponsors",
+        "body": "Quatre espaces à vendre. Chacun paie chaque semaine jusqu'à son échéance ; la ligne montre sa durée. Rompez un contrat et trois nouvelles entreprises se présentent, une fois par saison et par espace.",
+        "example": "Exemple : un sponsor maillot à 60k par semaine jusqu'à fin 2027 vaut environ 2,9m par saison."
+      },
+      "talks": {
+        "title": "À la table",
+        "body": "Le forfait paie tout chaque semaine. Forfait et primes garantit 70 %, petit forfait 40 %, le reste selon les résultats. Demandez plus et le sponsor peut céder, ou partir. Son humeur est le seul indice.",
+        "example": "Exemple : une offre de 12k passe à 13,2k si la demande de 10 % passe, et à rien s'ils partent."
+      },
       "salaryCap": {
         "title": "Plafond salarial",
         "body": "Le plafond hebdomadaire de la division pour les salaires de l'équipe première. Les joueurs hors plafond et le centre de formation ne comptent pas. Au-dessus, le club paie une amende ; deux saisons de suite, c'est l'embargo sur les transferts.",

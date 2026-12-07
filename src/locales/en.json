@@ -2582,6 +2582,22 @@
   "fortressHead": "Make the ground a fortress"
  },
  "finances": {
+  "sponsorIncome": "Sponsor income",
+  "slotsSold": "Slots sold",
+  "nextToEnd": "Next to end",
+  "goingRate": "Going rate",
+  "tagStopgap": "Stopgap",
+  "tagBonuses": "Bonus deal",
+  "clauseTag_top4": "Top four bonus",
+  "clauseTag_europe": "Europe bonus",
+  "clauseTag_silverware": "Trophy bonus",
+  "clauseTag_crowds": "Crowd bonus",
+  "tagUnderMarket": "Under market",
+  "endShort": "End early",
+  "offerTerms": "{years} · {pct}% of market",
+  "term": "Term",
+  "movesLeft": "Moves left",
+  "smallPrint": "Small print",
   "countedWages": "Counted wages",
   "capEmbargoTag": "Transfer embargo",
   "marqueeFree": "Free slot",
@@ -10802,6 +10818,16 @@
    }
   },
   "finances": {
+   "deals": {
+    "title": "Sponsors",
+    "body": "Four slots to sell. Each pays every week until its term ends; the line shows how long it runs. End a deal early and three new firms come to the table, once a season for each slot.",
+    "example": "Example: a shirt deal at 60k a week to the end of 2027 is worth about 2.9m a season."
+   },
+   "talks": {
+    "title": "At the table",
+    "body": "Flat fee pays the lot every week. Fee plus bonuses guarantees 70%, low fee 40%, with the rest paid on results. Push for more and the sponsor may give, or walk. The mood is the only clue.",
+    "example": "Example: a 12k offer becomes 13.2k if a 10% ask lands, and nothing if they walk."
+   },
    "salaryCap": {
     "title": "Salary cap",
     "body": "The division's ceiling on first-team wages a week. Marquee and academy wages are not counted. Over it the club is fined; over it two seasons running brings a transfer embargo.",

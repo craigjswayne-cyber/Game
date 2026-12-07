@@ -2618,6 +2618,22 @@
   "youth_f": "Dale minutos a la cantera: 6+ titularidades"
  },
  "finances": {
+  "sponsorIncome": "Ingresos de patrocinio",
+  "slotsSold": "Espacios vendidos",
+  "nextToEnd": "Próximo en vencer",
+  "goingRate": "Precio de mercado",
+  "tagStopgap": "Provisional",
+  "tagBonuses": "Contrato con primas",
+  "clauseTag_top4": "Prima top 4",
+  "clauseTag_europe": "Prima europea",
+  "clauseTag_silverware": "Prima por título",
+  "clauseTag_crowds": "Prima de asistencia",
+  "tagUnderMarket": "Bajo mercado",
+  "endShort": "Rescindir",
+  "offerTerms": "{years} · {pct}% del mercado",
+  "term": "Duración",
+  "movesLeft": "Jugadas restantes",
+  "smallPrint": "Letra pequeña",
   "countedWages": "Sueldos computados",
   "capEmbargoTag": "Embargo de fichajes",
   "marqueeFree": "Plaza libre",
@@ -10792,6 +10808,16 @@
    }
   },
   "finances": {
+   "deals": {
+    "title": "Patrocinadores",
+    "body": "Cuatro espacios por vender. Cada uno paga cada semana hasta que vence; la línea muestra cuánto dura. Rescinde un contrato y llegan tres empresas nuevas, una vez por temporada y espacio.",
+    "example": "Ejemplo: un patrocinio de camiseta de 60k a la semana hasta 2027 vale unos 2,9m por temporada."
+   },
+   "talks": {
+    "title": "En la mesa",
+    "body": "La cuota fija lo paga todo cada semana. Cuota más primas garantiza el 70%, cuota baja el 40%, y el resto según resultados. Pide más y el patrocinador puede ceder, o irse. Su ánimo es la única pista.",
+    "example": "Ejemplo: una oferta de 12k pasa a 13,2k si aceptan el 10% más, y a nada si se van."
+   },
    "salaryCap": {
     "title": "Tope salarial",
     "body": "El tope semanal de la división para los sueldos del primer equipo. Los jugadores franquicia y la cantera no cuentan. Por encima hay multa; dos temporadas seguidas por encima traen un embargo de fichajes.",
