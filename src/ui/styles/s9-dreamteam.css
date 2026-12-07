@@ -27,12 +27,10 @@
 .dt9-best > span { display: flex; flex-direction: column; align-items: flex-end; }
 .dt9-best b { font-size: 2rem; line-height: 1; color: var(--gold); }
 .dt9-best span span { font-family: var(--cond); font-weight: 700; font-size: 0.75rem; letter-spacing: .6px; text-transform: uppercase; color: var(--text-secondary); max-width: 7.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dt9 .dt-pitch {
-  position: relative;
-  background:
-    linear-gradient(var(--dg-chalk-soft), var(--dg-chalk-soft)) 0 50% / 100% 1px no-repeat,
-    repeating-linear-gradient(180deg, var(--pitch-a) 0 44px, var(--pitch-b) 44px 88px);
-}
+.dt9 .dt-pitch { position: relative; }
+/* the halfway line: a line, not a gradient (the foundation audit) */
+.dt9 .dt-pitch::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--dg-chalk-soft); }
+.dt9 .dt-row { position: relative; }
 .dt9-kid { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
 .dt9-kid.lead { cursor: default; grid-template-columns: 30px minmax(0, 1fr); }
 .dt9-kid-who { display: flex; flex-direction: column; min-width: 0; }
