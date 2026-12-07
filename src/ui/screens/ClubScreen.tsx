@@ -337,7 +337,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
             {/* THE BOARD, ALL IN ONE PLACE (owner, 27 Sep 2026: "the board
                 should be in club information on the hub menu") */}
             {mine && (
-              <Section title={t('finances.boardConfidence')} className="bd9-conf">
+              <Section className="bd9-conf">
                 <div className="bd9-row">
                   <Ring pct={conf / 100} centre={Math.round(conf)} label={t('finances.boardConfidence')}
                     tone={conf > 60 ? 'action' : conf > 30 ? 'gold' : 'danger'} size={76} />
