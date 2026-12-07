@@ -15,6 +15,7 @@ import { SUPPORTER_SKU, buyOwnable, proChallengesOpen, saveSlotLimit } from '../
 import { PRO_CHALLENGE_IDS, PRO_SEASONS, startProChallenge, type ProChallengeId } from '../../game/prochallenge'
 import { SLOTS as SAVE_SLOTS, slotName } from './Saves'
 import { rowNav } from '../rowNav'
+import '../styles/s9-newgame.css'
 import { acc } from '../accent'
 import { reduceMotion } from '../../world/device'
 
@@ -259,7 +260,7 @@ export default function NewGame() {
         })()}
       </header>
 
-      <main className="content" style={{ paddingBottom: 150 }}>
+      <main className="content s9f ng9" style={{ paddingBottom: 150 }}>
         {step === 0 && (
           <>
             {/* compact rows, not tiles: every league and challenge on one
@@ -369,21 +370,23 @@ export default function NewGame() {
               ))}
             </div>
             {club && (
-              <div className="card detail-panel">
-                <div className="club-banner" style={{ background: club.colors[0], color: 'var(--prop-ink)' }}>
-                  <Crest club={club} size={22} mr={8} />
-                  <span style={{ flex: 1 }}>{club.name}</span>
-                  <Disc club={club} size={34} />
+              <div className="card detail-panel ng9-club">
+                {/* 2.0 stage 9: the crest with its kit disc and the name on the
+                    glass, the money as big figures, the rest as small facts */}
+                <div className="ng9-id">
+                  <span className="crest9"><Crest club={club} size={44} mr={0} /><Disc club={club} size={20} /></span>
+                  <div className="ng9-name"><h3>{club.name}</h3><div className="meta">{club.stadium} · {club.capacity.toLocaleString(localeTag())}</div></div>
+                </div>
+                <div className="stats9 ng9-stats">
+                  <div><span className="lab9">{t('wizard.transferBudget')}</span><b className="big9 gold">{pv ? fmtMoney(pv.budget) : '…'}</b></div>
+                  <div><span className="lab9">{t('wizard.squadValue')}</span><b className="big9">{pv ? fmtMoney(pv.squadValue) : '…'}</b></div>
+                  <div><span className="lab9">{t('wizard.squadSize')}</span><b className="big9">{squad.length}</b></div>
                 </div>
                 <div className="fact-grid">
                   <div><label>{t('wizard.reputation')}</label><ClubStars rep={club.rep} /></div>
                   <div><label>{t('wizard.finances')}</label><span style={{ color: finances(pv?.budget ?? club.budget)[1], fontWeight: 700 }}>{pv ? t(finances(pv.budget)[0]) : '…'}</span></div>
                   <div><label>{t('wizard.starPlayer')}</label><span>{starPlayer?.name}</span></div>
-                  <div><label>{t('wizard.stadium')}</label><span>{club.stadium} · {club.capacity.toLocaleString(localeTag())}</span></div>
                   <div><label>{t('wizard.mediaVerdict')}</label><span>{mediaVerdict(club, league ?? defs.find(d => d.clubs.some(c => c.id === club.id))!)}</span></div>
-                  <div><label>{t('wizard.transferBudget')}</label><span>{pv ? fmtMoney(pv.budget) : '…'}</span></div>
-                  <div><label>{t('wizard.squadValue')}</label><span>{pv ? fmtMoney(pv.squadValue) : '…'}</span></div>
-                  <div><label>{t('wizard.squadSize')}</label><span>{squad.length}</span></div>
                 </div>
               </div>
             )}
@@ -465,9 +468,10 @@ export default function NewGame() {
                 </div>
               </div>
             ))}
-            <div className="card detail-panel">
-              <div className="club-banner" style={{ background: club.colors[0], color: 'var(--prop-ink)' }}>
-                <Crest club={club} size={22} mr={8} />{club.name}
+            <div className="card detail-panel ng9-club">
+              <div className="ng9-id">
+                <span className="crest9"><Crest club={club} size={44} mr={0} /><Disc club={club} size={20} /></span>
+                <div className="ng9-name"><h3>{club.name}</h3><div className="meta">{compLabel(league.name)}</div></div>
               </div>
               <div className="fact-grid">
                 <div><label>{t('wizard.manager')}</label><span>{name.trim()}</span></div>

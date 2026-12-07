@@ -1,0 +1,19 @@
+/* 2.0 stage 9, batch two: New career (NewGame.tsx). The club is its crest
+   with the kit disc under its corner and its name on the glass, not a band
+   of kit colour; the money as big figures; the small facts in sentence case.
+   Choices inside a panel (the philosophy, the dream, a slot) sit on the
+   panel and the chosen one is lit, with no box round each. */
+.ng9-id { display: flex; align-items: center; gap: 16px; padding: 2px 0 10px; }
+.ng9-name { min-width: 0; }
+.ng9-name h3 { font-family: var(--cond); font-size: 1.375rem; line-height: 1.1; margin: 0; }
+.ng9-stats { border-top: 1px solid var(--glass-line); justify-content: space-between; }
+.ng9-stats > div { flex: 1 1 0; min-width: 0; }
+.ng9-stats .big9 { font-size: 1.5rem; white-space: nowrap; }
+.ng9 .ng9-club .fact-grid { border-top: 1px solid var(--glass-line); padding-top: 10px; }
+.ng9 .fact-grid label, .ng9 .fact-label { text-transform: none; letter-spacing: 0; font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; color: var(--text-secondary); }
+.ng9 .card .speech-grid { gap: 2px; }
+.ng9 .card .speech-tile { background: none; border-color: transparent; }
+.ng9 .card .speech-tile.sel { background: var(--glass-3); border-color: transparent; outline: 0; }
+.ng9 .card .speech-tile.sel b { color: var(--primary); }
+.ng9 .card.challenge-card + .card.challenge-card { border-top: 1px solid var(--glass-line); }
+.ng9 .ng9-club .fact-grid { padding-left: 0; padding-right: 0; }

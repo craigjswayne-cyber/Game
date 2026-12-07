@@ -596,6 +596,9 @@
     "friendlyPlay": "Inviter"
   },
   "medical": {
+    "n9AtRisk": "À risque",
+    "n9Doubtful": "Incertains",
+    "n9Out": "Absents",
     "headPhysio": "Kiné en chef",
     "reportTitle": "Rapport médical : {who}",
     "recLight": "Trop d'organismes fatigués ou surchargés. Levez le pied cette semaine.",
@@ -2292,6 +2295,11 @@
     "courseResitsLongOne_w": "{name} ne peut pas encore le repasser : elle a échoué récemment et la prochaine session est dans {n} semaine."
   },
   "training": {
+    "n9LastLoad": "Charge passée",
+    "n9Hurt": "Blessés",
+    "n9Gains": "Progrès",
+    "desc9Hide": "Masquer le détail",
+    "desc9Show": "Le détail de chaque option",
     "stageEarly": "Premiers pas",
     "stageGrowing": "Ça prend",
     "stageFlourishing": "En plein essor",
@@ -2821,6 +2829,7 @@
     "noMarquee_f": "Aucune joueuse hors plafond désignée. Ouvrez une fiche de joueuse et utilisez le bouton hors plafond pour sortir son salaire du calcul."
   },
   "club": {
+    "more9": "À propos du club",
     "tabClub": "Le club",
     "tabSquad": "Effectif",
     "tabHistory": "Histoire",
@@ -4265,6 +4274,10 @@
     "facStandBusy": "Les ouvriers sont sur la nouvelle tribune de {stadium}. Un projet à la fois."
   },
   "report": {
+    "n9How": "Comment fonctionne l'équipe espoirs",
+    "n9Place": "Classement",
+    "n9Strength": "Niveau",
+    "n9Scholars": "Espoirs",
     "trWhereWeStand": "Où nous en sommes",
     "trBestXV": "Meilleur XV",
     "trVerdict": "L'avis de l'adjoint",
@@ -5141,6 +5154,11 @@
     "unofficialBody_f": "PHASE : Rugby Manager n'est ni affilié, ni approuvé, ni sous licence d'une joueuse, d'un club, d'une ligue ou d'une fédération. Les noms de clubs sont réels ; les compétitions, les stades et les sponsors sont renommés ou inventés. Les noms des joueuses sont réels, utilisés pour identifier des personnes dans une base de données sportive et pour rien d'autre. Aucun écusson, maillot ou logo officiel n'est inclus."
   },
   "scouting": {
+    "tab9Scouts": "Recruteurs",
+    "tab9Players": "Joueurs",
+    "n9Shortlist": "Liste restreinte",
+    "n9InPerson": "En personne",
+    "n9Verdicts": "Avis",
     "known": "connu à {n} %",
     "empty": "Aucun avis pour l'instant. Envoyez le chef recruteur en mission, ou placez un joueur dans votre liste de suivi et les recruteurs ouvriront un dossier.",
     "seeAll": "Les {n} avis",
@@ -9895,6 +9913,10 @@
     "mateMoveBad": "{player} sort sans un mot de plus. Dans l'après-midi, la moitié de l'effectif sait ce que vous avez dit."
   },
   "mood": {
+    "each9": "Joueur par joueur",
+    "lift9": "À remonter",
+    "steady9": "Sereins",
+    "upFor9": "Motivés",
     "room": "Le vestiaire",
     "roomSub": "le moral de chacun avant la causerie",
     "summary": "{good} à fond · {ok} stables · {low} à remobiliser",
@@ -11076,6 +11098,11 @@
       }
     },
     "medical": {
+      "lead": {
+        "title": "Absents, incertains, à risque",
+        "body": "Absents : blessés ou suspendus. Incertains : jouent avec un pépin, ou reviennent de blessure sans rythme. À risque : cités par le kiné pour jambes lourdes ou saison chargée.",
+        "example": "Exemple : un joueur de retour d'une déchirure aux ischios reste incertain jusqu'à retrouver le rythme."
+      },
       "joker": {
         "title": "Joker médical",
         "body": "Quand un joueur est absent six semaines ou plus, vous pouvez engager un joueur libre à son poste. Le salaire sort de la masse salariale, mais le club le paie quand même.",
@@ -11083,6 +11110,31 @@
       }
     },
     "training": {
+      "staff": {
+        "title": "Badges",
+        "body": "Chaque coach a un badge : bronze, argent ou or, en points. Un meilleur badge fait mieux le travail. Évaluer l'envoie à un examen d'un jour pour le badge suivant, réussi environ trois fois sur cinq.",
+        "example": "Exemple : un coach de buteurs or fait plus progresser les tirs qu'un argent."
+      },
+      "plans": {
+        "title": "Programmes perso",
+        "body": "Un joueur en programme suit son propre travail au lieu de la séance collective. L'entraîneur spécialisé et le terrain le rendent plus efficace ; les 23 ans et moins en profitent le plus.",
+        "example": "Exemple : un ailier de 21 ans en programme vitesse avec un coach d'attaque or."
+      },
+      "dev": {
+        "title": "Suivi de progression",
+        "body": "Un joueur de 26 ans ou moins, sous son potentiel, a chaque semaine une chance de plus de gagner un point. La chance grandit avec le badge de l'adjoint ; les places avec le terrain d'entraînement.",
+        "example": "Exemple : avec un adjoint argent, la chance est de 18 % par semaine."
+      },
+      "load": {
+        "title": "Charge d'entraînement",
+        "body": "Les semaines dures font plus progresser mais coûtent des jambes et quelques pépins ; les semaines légères protègent la forme et l'infirmerie.",
+        "example": "Exemple : dure une semaine sans match, légère avant un match de coupe."
+      },
+      "focus": {
+        "title": "Thème de la semaine",
+        "body": "La séance penche d'un côté pour la semaine : petits progrès dans ce domaine pour tous. Par unité, avants et arrières ont chacun leur thème ; un joueur en programme perso suit le sien.",
+        "example": "Exemple : la touche la semaine avant un adversaire qui vole des ballons."
+      },
       "prep": {
         "title": "Préparation du match",
         "body": "Le thème de la semaine avant un match : attaque, défense, phases statiques, physique ou récupération. Il donne un léger avantage dans ce domaine, que la salle d'analyse renforce.",

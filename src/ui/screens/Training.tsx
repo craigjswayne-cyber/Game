@@ -3,10 +3,13 @@ import { useStore } from '../../store'
 import { STAFF_INFO, fmtMoney, fmtWage, injuryDesc, type TrainLoad, type TrainingFocus, weeksBetween100 } from '../../game/model'
 import { activeRetrains, loadOf, oddsWord, retrainProgress, stopRetrain } from '../../game/retrain'
 import { noteUse } from '../../game/usage'
-import { BADGE_COL, EXAM_PASS_PCT, badgeLabel, appointBlock, appointStaff, backroomFund, courseBlock, courseFee, sackCost, sackStaff, sendToCourse, staffCandidates, staffInterest, type StaffRole } from '../../game/staff'
+import { badgeLabel, appointBlock, appointStaff, backroomFund, courseBlock, courseFee, sackCost, sackStaff, sendToCourse, staffCandidates, staffInterest, type StaffRole } from '../../game/staff'
 import DevelopmentPanel from './DevelopmentPanel'
 import { Flag } from '../flags'
 import { SectionTitle, TwoStep } from '../components'
+import '../styles/s9-common.css'
+import '../styles/s9-training.css'
+import { Figure, FigureRow, Pips, Section, Sheet } from '../kit/index'
 import { t } from '../../game/i18n'
 import { Glyph } from '../glyphs'
 import { acc } from '../accent'
@@ -71,12 +74,14 @@ export default function Training() {
   const campTab = !!game.natTeam
   const [ttab, setTtab] = useState<'training' | 'staff' | 'cond' | 'plan' | 'camp'>('training')
   const tab = (ttab === 'plan' && !planTab) || (ttab === 'camp' && !campTab) ? 'training' : ttab
+  // the options' descriptions: the chosen one's always, every one's a tap away
+  const [allDesc, setAllDesc] = useState(false)
   const players = club.players.map(id => game.players[id]).filter(Boolean)
     .sort((a, b) => a.cond - b.cond)
 
   return (
     <>
-      <div className="tab-bar">
+      <div className="tab-bar seg9">
         <button className={tab === 'training' ? 'active' : ''} onClick={() => setTtab('training')}>{t('training.tabTraining')}</button>
         <button className={tab === 'staff' ? 'active' : ''} onClick={() => setTtab('staff')}>{t('training.tabStaff')}</button>
         <button className={tab === 'cond' ? 'active' : ''} onClick={() => setTtab('cond')}>{t('training.tabCondition')}</button>
@@ -91,7 +96,7 @@ export default function Training() {
           </button>
         )}
       </div>
-      {tab === 'plan' && <div style={{ padding: '12px 14px 0' }}><PreseasonPlan /></div>}
+      {tab === 'plan' && <div style={{ paddingTop: 4 }}><PreseasonPlan /></div>}
       {tab === 'camp' && <div style={{ padding: '12px 14px 0' }}><CampFocus /><NatStaffCard /></div>}
       {tab === 'training' && <>
       {/* UNIT SESSIONS (1.9.18). A player asked to split the squad into
@@ -99,7 +104,16 @@ export default function Training() {
           splits the session, and the split is two rows of chips, because two
           more lists of seven would have doubled a page the scroll audit
           already watches. */}
-      <SectionTitle sub={t('training.weeklyFocusSub')} right={
+      {/* LAST WEEK IN FIGURES (2.0 menus): what the session gave and what it
+          cost, where the line under the load used to say it */}
+      {game.trainLog && (
+        <Sheet className="tr9-sheet"><FigureRow>
+          <Figure value={game.trainLog.pts} label={t('training.n9Gains')} still size="lg" />
+          <Figure value={game.trainLog.inj} label={t('training.n9Hurt')} tone={game.trainLog.inj ? 'danger' : undefined} still size="lg" />
+          <Figure value={t(LOADS.find(l => l.id === game.trainLog!.load)!.name)} label={t('training.n9LastLoad')} />
+        </FigureRow></Sheet>
+      )}
+      <Section title={t('training.weeklyFocus')} help="training.focus" right={
         <button className="btn ghost tiny" data-unit-toggle aria-pressed={!!game.unitFocus}
           onClick={() => {
             noteUse('training')
@@ -110,7 +124,7 @@ export default function Training() {
             else game.unitFocus = { fwd: game.training, bck: game.training }
             touch()
           }}>{t(game.unitFocus ? 'training.unitOff' : 'training.unitOn')}</button>
-      }>{t('training.weeklyFocus')}</SectionTitle>
+      } />
       {game.unitFocus && (
         <div data-unit-sessions>
           {(['fwd', 'bck'] as const).map(u => (
@@ -128,36 +142,31 @@ export default function Training() {
               <div className="meta muted" style={{ padding: '0 16px' }}>{t(FOCUSES.find(f => f.id === game.unitFocus![u])!.desc)}</div>
             </div>
           ))}
-          <div className="meta muted" data-unit-rule style={{ padding: '8px 16px 0' }}>{t('training.unitRule')}</div>
         </div>
       )}
-      {!game.unitFocus && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 4, padding: '0 14px' }}>
+      {!game.unitFocus && <div className="p9 pick9" role="radiogroup" aria-label={t('training.weeklyFocus')}>
         {FOCUSES.map(f => (
-          <button key={f.id} className={`club-pick${game.training === f.id ? ' sel' : ''}`} style={{ margin: 0 }}
+          <button key={f.id} role="radio" aria-checked={game.training === f.id} className={`row9 pick9-row${game.training === f.id ? ' sel' : ''}`}
             onClick={() => { if (game.training !== f.id) noteUse('training'); game.training = f.id; touch() }}>
-            <span style={{ fontSize: '1rem' }}>{game.training === f.id ? '●' : '○'}</span>
-            <span className="cname">{t(f.name)}</span>
-            <span className="muted" style={{ maxWidth: '52%', textAlign: 'right', fontSize: '0.6875rem' }}>{t(f.desc)}</span>
+            <span className="pick9-dot" aria-hidden="true" />
+            <span className="grow"><span className="nm">{t(f.name)}</span>
+              {(game.training === f.id || allDesc) && <span className="dim pick9-d">{t(f.desc)}</span>}</span>
           </button>
         ))}
       </div>}
       {/* THE LOAD (1.9.10, retrain.ts): the trade the focus never had */}
-      <SectionTitle sub={t('training.loadSub')}>{t('training.loadTitle')}</SectionTitle>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 4, padding: '0 14px' }}>
+      <Section title={t('training.loadTitle')} help="training.load" />
+      <div className="p9 pick9" role="radiogroup" aria-label={t('training.loadTitle')}>
         {LOADS.map(l => (
-          <button key={l.id} className={`club-pick${loadOf(game) === l.id ? ' sel' : ''}`} style={{ margin: 0 }}
+          <button key={l.id} role="radio" aria-checked={loadOf(game) === l.id} className={`row9 pick9-row${loadOf(game) === l.id ? ' sel' : ''}`}
             onClick={() => { if (loadOf(game) !== l.id) noteUse('training'); game.trainLoad = l.id; touch() }}>
-            <span style={{ fontSize: '1rem' }}>{loadOf(game) === l.id ? '●' : '○'}</span>
-            <span className="cname">{t(l.name)}</span>
-            <span className="muted" style={{ maxWidth: '52%', textAlign: 'right', fontSize: '0.6875rem' }}>{t(l.desc)}</span>
+            <span className="pick9-dot" aria-hidden="true" />
+            <span className="grow"><span className="nm">{t(l.name)}</span>
+              {(loadOf(game) === l.id || allDesc) && <span className="dim pick9-d">{t(l.desc)}</span>}</span>
           </button>
         ))}
+        <button className="more9" aria-expanded={allDesc} onClick={() => setAllDesc(!allDesc)}>{t(allDesc ? 'training.desc9Hide' : 'training.desc9Show')}</button>
       </div>
-      {game.trainLog && (
-        <div className="meta muted train-log" style={{ padding: '6px 14px 0' }}>
-          {t('training.lastWeek', { load_k: LOADS.find(l => l.id === game.trainLog!.load)!.name, pts: game.trainLog.pts, inj: game.trainLog.inj })}
-        </div>
-      )}
       <RetrainPanel />
       {/* every player who qualifies, not the ten or twelve the chips used to
           show (owner, 1.8.0); the rules live in game/development.ts */}
@@ -210,7 +219,7 @@ function StaffPanel() {
   const roles = Object.keys(STAFF_INFO) as StaffRole[]
   return (
     <>
-      <SectionTitle sub={t('training.backroomStaffSub', { pct: EXAM_PASS_PCT })}>{t('training.backroomStaff')}</SectionTitle>
+      <Section title={t('training.backroomStaff')} help="training.staff" />
       {/* THE BOARD'S FUND, IF THERE IS ONE (boardroom.ts). It is spent before
           the club's own balance, so without a line here a manager would see
           a coach he could not afford last week become affordable and have no
@@ -223,7 +232,7 @@ function StaffPanel() {
       )}
       {/* the page's 12px gutter: the cards ran edge to edge of the glass
           (UI QA, 1.8.0) */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(330px, 100%), 1fr))', gap: 6, padding: '0 12px' }}>
+      <div className="p9 staff9">
         {roles.map(role => {
           const info = STAFF_INFO[role]
           const p = game.staffPeople?.[role]
@@ -234,7 +243,7 @@ function StaffPanel() {
           const courseNo = p ? courseBlock(game, role) : null
           const said = msg?.role === role ? msg.text : null
           return (
-            <div className="card" key={role} style={{ margin: 0, padding: '8px 10px' }}>
+            <div className="staff9-row" key={role}>
               {/* A STAFF CARD IS THREE SHORT LINES (1.9.16). Owner: "backroom
                   staff, far too much space". The three buttons were stacked
                   down the right edge, 136px of card for two lines of words, so
@@ -254,7 +263,7 @@ function StaffPanel() {
                   {p ? (
                     <>
                       <h3 className="staff-name">
-                        <Flag code={p.nat} /> <span className="nm">{p.name}</span> <b style={{ color: BADGE_COL[p.tier], fontSize: '0.75rem' }}>{badgeLabel(p.tier).toUpperCase()}</b>
+                        <Flag code={p.nat} /> <span className="nm">{p.name}</span> <Pips n={p.tier} of={3} tone={p.tier >= 3 ? 'gold' : undefined} label={badgeLabel(p.tier)} />
                       </h3>
                       {p.course && <div className="meta" style={{ fontSize: '0.6875rem', color: 'var(--gold)', fontWeight: 700 }}>
                         {t(weeksLeft === 1 ? 'training.onCourseOne' : 'training.onCourse', { badge: badgeLabel(p.course.toTier).toLowerCase(), n: weeksLeft })}
@@ -316,7 +325,7 @@ function StaffPanel() {
                   <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, borderTop: '1px solid var(--border)', paddingTop: 5, marginTop: 5 }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: '0.8125rem', fontWeight: 700 }}>
-                        <Flag code={c.nat} /> {c.name} <span style={{ color: BADGE_COL[c.tier], fontSize: '0.6875rem' }}>{badgeLabel(c.tier).toUpperCase()}</span>
+                        <Flag code={c.nat} /> {c.name} <Pips n={c.tier} of={3} tone={c.tier >= 3 ? 'gold' : undefined} label={badgeLabel(c.tier)} />
                       </div>
                       <div className="meta" style={{ fontSize: '0.6875rem' }}>
                         {t('training.candLine', { age: c.age, wage: fmtWage(c.wage), fee: fmtMoney(c.fee) })}

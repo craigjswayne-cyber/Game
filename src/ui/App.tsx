@@ -40,6 +40,10 @@ import { VisitContext, noteScroll, scrollFor } from './visitState'
 import { Veil } from './Veil'
 import { resetPage, watchTypingZoom } from './pageReset'
 import { feel } from './audio'
+import './styles/s9-flat.css'
+
+/** 2.0 stage 9, batch two: the screens that wear one glass level (s9-flat.css) */
+const S9F = new Set(['medical', 'training', 'scouting', 'academy', 'fixtures', 'press', 'legacy', 'club', 'dreamteam'])
 
 /* A SCREEN WHOSE FILE IS GONE RELOADS THE GAME ONCE (1.9.1 re-audit). After
    a new build replaces the old one, a tab still running the old build asks
@@ -954,7 +958,7 @@ export default function App() {
           </div>
         </div>
       </header>
-      <main className="content" data-screen={cur.screen} ref={mainRef} onScroll={e => noteScroll(cur, e.currentTarget.scrollTop)}>
+      <main className={`content${S9F.has(cur.screen) ? ' s9f' : ''}`} data-screen={cur.screen} ref={mainRef} onScroll={e => noteScroll(cur, e.currentTarget.scrollTop)}>
         <VisitContext.Provider value={cur}><Suspense fallback={null}>{screen()}</Suspense></VisitContext.Provider>
       </main>
       <nav className="bottom-nav">

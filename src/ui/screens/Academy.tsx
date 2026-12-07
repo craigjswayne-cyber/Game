@@ -10,7 +10,8 @@ import { acadLeagueName, acadStandings, academySquad, academyStrength, academyXV
 import { ord, t } from '../../game/i18n'
 import { scoutPa } from '../../game/scout'
 import { rowNavTr } from '../rowNav'
-import { acc } from '../accent'
+import '../styles/s9-common.css'
+import '../styles/s9-academy.css'
 
 /** The academy section: the squad, the A League table, and the fixtures.
  *
@@ -50,30 +51,38 @@ export default function Academy() {
 
   return (
     <>
-      <div className="card" style={{ ...acc('var(--gold)') }}>
-        {/* no inline margin: it beat the band rule's edge-to-edge margins and
-            left the title an inset block (owner, 1.9.4: "this is messy") */}
-        <h3>{t('report.acTitle', { club: club.short })}</h3>
-        <div className="meta">
-          {/* the intake arrives on top of a full academy, so after a summer it
-              can stand above the usual size: said as such, not "31 of 27"
-              (QA, 6 Dec 2026) */}
-          {squad.length > ACADEMY_SIZE
-            ? t('report.acRegisteredOver', { n: squad.length, over: squad.length - ACADEMY_SIZE, max: ACADEMY_SIZE })
-            : t('report.acRegistered', { n: squad.length, max: ACADEMY_SIZE })}
-          {coach ? t('report.acCoachRuns', { name: coach }) : t(level > 0 ? 'report.acCoachGeneric' : 'report.acNoCoach')}
-          {l ? (pos > 0 ? t('report.acLeaguePos', { league: acadLeagueName(game, l), pos: ord(pos) }) : t('report.acLeagueNoPos', { league: acadLeagueName(game, l) })) : ''}
+      {/* THE ACADEMY AT A GLANCE (2.0 stage 9): three figures, who runs it
+          and where it plays on one line, how the side is picked one tap away */}
+      <div className="p9 ac9-top">
+        <div className="p9-sec">
+          <div className="h9">{t('report.acTitle', { club: club.short })}</div>
+          <div className="stats9">
+            {/* the intake arrives on top of a full academy, so after a summer
+                it can stand above the usual size (QA, 6 Dec 2026) */}
+            <div><span className="lab9">{t('report.n9Scholars')}</span><b className={`big9${squad.length > ACADEMY_SIZE ? ' gold' : ''}`}>{squad.length}<small className="ac9-of">/{ACADEMY_SIZE}</small></b></div>
+            <div><span className="lab9">{t('report.n9Strength')}</span><b className="big9">{Math.round(academyStrength(game, club))}</b></div>
+            {/* no place before a ball is kicked (blocker B1) */}
+            <div><span className="lab9">{t('report.n9Place')}</span><b className="big9">{pos > 0 ? ord(pos) : '–'}</b></div>
+          </div>
+          <div className="meta ac9-line">
+            {coach ? t('report.acCoachRuns', { name: coach }) : t(level > 0 ? 'report.acCoachGeneric' : 'report.acNoCoach')}
+            {l ? t('report.acLeagueNoPos', { league: acadLeagueName(game, l) }) : ''}
+          </div>
         </div>
-        <div className="meta" style={{ marginTop: 6 }}>
-          {t('report.acStrength', { n: Math.round(academyStrength(game, club)) })}
-        </div>
+        <details className="d9">
+          <summary className="more9">{t('report.n9How')}</summary>
+          <div className="meta ac9-more">
+            {squad.length > ACADEMY_SIZE
+              ? t('report.acRegisteredOver', { n: squad.length, over: squad.length - ACADEMY_SIZE, max: ACADEMY_SIZE })
+              : t('report.acRegistered', { n: squad.length, max: ACADEMY_SIZE })}
+            {t('report.acStrength', { n: Math.round(academyStrength(game, club)) })}
+          </div>
+        </details>
       </div>
 
-      <div style={{ display: 'flex', gap: 6, padding: '0 14px 6px', flexWrap: 'wrap' }}>
+      <div className="tab-bar seg9">
         {([['squad', 'report.acSquad'], ['table', 'report.acTable'], ['fixtures', 'report.acFixtures']] as const).map(([k, label]) => (
-          <button key={k} className="preset-chip"
-            style={tab === k ? undefined : { background: 'var(--surface-2)', color: 'var(--text-secondary)' }}
-            onClick={() => setTab(k)}>{t(label)}</button>
+          <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{t(label)}</button>
         ))}
       </div>
 

@@ -28,6 +28,9 @@ import { rivalTalk } from '../../game/recruit'
 import { badgeLabel } from '../../game/staff'
 import { compLabel, posName, t } from '../../game/i18n'
 import { PosBadge, SectionTitle, Stars } from '../components'
+import { useVisitState } from '../visitState'
+import '../styles/s9-common.css'
+import '../styles/s9-scouting.css'
 import { Glyph } from '../glyphs'
 import { plainNews } from '../NewsBody'
 import ScoutReportCard from '../ScoutReport'
@@ -466,11 +469,43 @@ export function ScoutingBody({ initial, preview }: { initial?: number; preview?:
   )
 }
 
+/** The Scouting page (2.0 stage 9): three figures across the top, then two
+ *  tabs, the players the department has on file and the scouts' own work
+ *  (the search, the network's league, the reports filed). The Transfer
+ *  Centre's tab keeps ScoutingBody as it was. */
 export default function Scouting({ initial }: { initial?: number }) {
   useStore(s => s.tick)
+  const game = useStore(s => s.game)!
+  const [open, setOpen] = useState<number | null>(initial ?? null)
+  useEffect(() => { if (initial != null) setOpen(initial) }, [initial])
+  const [tab, setTab] = useVisitState<'players' | 'scouts'>('scoutTab', 'players')
+  const verdicts = scoutList(game).filter(r => game.players[r.playerId]?.clubId !== game.userClubId).length
+  const slots = watchSlots(game)
+  const watching = scoutWatchList(game).length
   return (
     <>
-      <ScoutingBody initial={initial} />
+      <div className="p9 sc9-top">
+        <div className="stats9">
+          <div><span className="lab9">{t('scouting.n9Verdicts')}</span><b className="big9">{verdicts}</b></div>
+          <div><span className="lab9">{t('scouting.n9InPerson')}</span><b className="big9">{watching}<small className="sc9-of">/{slots}</small></b></div>
+          <div><span className="lab9">{t('scouting.n9Shortlist')}</span><b className="big9">{game.shortlist.length}</b></div>
+        </div>
+      </div>
+      <div className="tab-bar seg9">
+        <button className={tab === 'players' ? 'active' : ''} onClick={() => setTab('players')}>{t('scouting.tab9Players')}</button>
+        <button className={tab === 'scouts' ? 'active' : ''} onClick={() => setTab('scouts')}>{t('scouting.tab9Scouts')}</button>
+      </div>
+      {tab === 'players' && <>
+        <ScoutRecList onOpen={setOpen} />
+        <WatchRows onOpen={setOpen} />
+        <ShortlistRows onOpen={setOpen} />
+      </>}
+      {tab === 'scouts' && <>
+        <ScoutCommission />
+        <ScoutAssignment />
+        <ScoutReports />
+      </>}
+      {open != null && <ScoutSheet playerId={open} onClose={() => setOpen(null)} />}
       <div className="spacer" />
     </>
   )

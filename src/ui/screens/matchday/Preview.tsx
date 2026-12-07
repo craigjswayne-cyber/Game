@@ -8,7 +8,7 @@ import {
   teamShort, teamUnits, paperOverall, rosterOf, assistantJudgement, autoSelect, availablePlayers, refFor, refNotes, homeCrowdLean, frontRowCover,
   repairSheet,
 } from '../../../game/matchEngine'
-import { MIDWEEK_OFF, CHEM_SLOTS, XV_SLOTS, careerRows, chemKey, chemTier, fixtureDate, fixtureDayOff, grudgeBetween, inRedZone, type Player, type Pos } from '../../../game/model'
+import { MIDWEEK_OFF, CHEM_SLOTS, XV_SLOTS, careerRows, chemKey, chemTier, fixtureDate, fixtureDayOff, formGuide, grudgeBetween, inRedZone, type Player, type Pos } from '../../../game/model'
 import { BRIEF_BY_ID, SPLIT_BY_ID, benchSeats, briefForSeat, splitFor } from '../../../game/bench'
 import { matchConditions, surfKey, surfaceNote, surfaceOf, wxEffectKey } from '../../../game/conditions'
 import { effAt } from '../../../game/attributes'
@@ -34,6 +34,8 @@ import { Veil } from '../../Veil'
 import { acc, accLine } from '../../accent'
 import { surname } from '../../../game/surname'
 import { Disc, fixtureKits } from '../../Disc'
+import '../../styles/s9-common.css'
+import '../../styles/s9-matchday.css'
 
 /**
  * ---- THE BRIEFING IS A PAGE, NOT A DOSSIER (1.9.16) ----
@@ -577,34 +579,36 @@ export function Preview({ fxId }: { fxId: number }) {
           <button className="continue-btn" onClick={tryKickOff}>{t('matchday.kickOff')}</button>
         </div>
       </header>
-      <main className="content">
+      <main className="content s9f md9">
         {/* landscape splits this: badges left, the fixture's details right. As a
             centred stack it was 280px tall on a 390px screen, so the XV you came
             here to pick started below the fold. */}
-        <div className="card center mday-head">
-          <div className="mday-badges" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginBottom: 4 }}>
-            <CrestT g={game} teamId={fx.homeId} size={38} />
-            {kits.home && <Disc kit={kits.home} size={40} />}
-            <span style={{ fontFamily: 'var(--cond)', fontWeight: 700, fontSize: '1rem', color: 'var(--text-muted)', letterSpacing: 2 }}>{t('matchday.vs')}</span>
-            {kits.away && <Disc kit={kits.away} size={40} />}
-            <CrestT g={game} teamId={fx.awayId} size={38} />
+        <div className="card center mday-head md9-head">
+          <div className="md9-sides">
+            <div className="md9-side">
+              <span className="md9-crest"><CrestT g={game} teamId={fx.homeId} size={52} mr={0} />{kits.home && <Disc kit={kits.home} size={22} />}</span>
+              <span className="md9-name">{teamShort(game, fx.homeId)}</span>
+              <Form9 r={game.clubs[fx.homeId] ? formGuide(game, fx.homeId) : []} />
+            </div>
+            <span className="md9-v">{t('matchday.vs')}</span>
+            <div className="md9-side">
+              <span className="md9-crest"><CrestT g={game} teamId={fx.awayId} size={52} mr={0} />{kits.away && <Disc kit={kits.away} size={22} />}</span>
+              <span className="md9-name">{teamShort(game, fx.awayId)}</span>
+              <Form9 r={game.clubs[fx.awayId] ? formGuide(game, fx.awayId) : []} />
+            </div>
           </div>
-          <div className="mday-facts">
-          <h3 style={{ fontSize: '1.125rem' }}>{t('matchday.vsLine', { home: teamShort(game, fx.homeId), away: teamShort(game, fx.awayId) })}</h3>
+          <div className="mday-facts md9-facts">
           <div className="meta"><Glyph name="stadium" /> {fx.venue
             ? t('matchday.venueNeutral', { name: fx.venue.name, city: fx.venue.city })
             : home ? t('matchday.venueHome', { stadium: home.stadium, city: home.city }) : t('common.neutralVenue')}</div>
-          {/* THE DERBY IS NOT A FOOTNOTE ON THE WEATHER. It used to be glued to
-              the forecast behind a middle dot, so on a phone the two ran
-              together and wrapped into a centred red blob (owner screenshot,
-              25 Aug: "tidy up the text next to weather forecast"). The
-              forecast is a fact; the derby is the reason you are nervous.
-              Separate lines, and the derby carries its own mark. */}
-          <div className="meta" style={{ marginTop: 3 }}>
+          {/* THE DERBY IS NOT A FOOTNOTE ON THE WEATHER (owner, 25 Aug): the
+              forecast is a fact, the derby the reason you are nervous, so
+              they keep separate lines and the derby its own mark. */}
+          <div className="meta">
             <Glyph name={WEATHER_ICON[forecast]} /> {t('matchday.forecast', { weather: weatherWord(forecast) })}
           </div>
           {derbyName(fx.homeId, fx.awayId) && (
-            <div className="meta derby-line" style={{ marginTop: 4 }}>
+            <div className="meta derby-line">
               <Glyph name="derby" /> <b>{t('matchday.derbyTag', { derby: derbyName(fx.homeId, fx.awayId) ?? '' })}</b>
             </div>
           )}
@@ -621,7 +625,7 @@ export function Preview({ fxId }: { fxId: number }) {
           ) : null
         })()}
 
-        <div className="tab-bar" style={{ marginTop: 4 }}>
+        <div className="tab-bar seg9">
           <button className={ptab === 'brief' ? 'active' : ''} onClick={() => setPtab('brief')}>{t('matchday.tabBrief')}</button>
           <button className={ptab === 'team' ? 'active' : ''} onClick={() => setPtab('team')}>{t('matchday.tabTeam')}</button>
           <button className={ptab === 'talk' ? 'active' : ''} onClick={() => setPtab('talk')}>{t('matchday.tabTalk')}{speech ? ' ✓' : ''}</button>
@@ -763,8 +767,12 @@ export function Preview({ fxId }: { fxId: number }) {
               {danger && (
                 <div className="card" style={{ ...acc('var(--danger)') }}>
                   <div className="fact-label">{t('matchday.dangerMan')}</div>
-                  <div className="meta">
-                    <b>{danger.name}</b>{t('matchday.dangerBody', { pos: danger.pos, club: oppClub?.short ?? t('matchday.theyShort') })}
+                  {/* the man himself as his disc, in the kit he will wear */}
+                  <div className="md9-danger">
+                    {(fx.homeId === game.userClubId ? kits.away : kits.home) && <Disc kit={(fx.homeId === game.userClubId ? kits.away : kits.home)!} num={danger.pos} size={36} label={danger.pos} />}
+                    <div className="meta">
+                      <b>{danger.name}</b>{t('matchday.dangerBody', { pos: danger.pos, club: oppClub?.short ?? t('matchday.theyShort') })}
+                    </div>
                   </div>
                 </div>
               )}
@@ -1061,7 +1069,7 @@ export function Preview({ fxId }: { fxId: number }) {
 
         {ptab === 'talk' && <>
         <SectionTitle sub={t('mood.roomSub')}>{t('mood.room')}</SectionTitle>
-        <MoodTable game={game} lineup={tac.lineup} room={room} />
+        <MoodTable game={game} lineup={tac.lineup} room={room} fold />
         <SectionTitle sub={t('matchday.dressingRoomSub')}>{t('matchday.dressingRoom')}</SectionTitle>
         <div className="speech-grid talk-tones">
           {SPEECHES.map(s => (
@@ -1132,5 +1140,16 @@ export function Preview({ fxId }: { fxId: number }) {
         </Veil>
       )}
     </>
+  )
+}
+
+/** The last five results under a crest (2.0 menus): a letter each in its
+ *  colour role, oldest first, no boxes. Silent before a side has played. */
+function Form9({ r }: { r: ('W' | 'L' | 'D')[] }) {
+  if (!r.length) return null
+  return (
+    <span className="md9-form" aria-label={t('home.wForm')}>
+      {r.map((x, i) => <b key={i} className={x}>{t(x === 'W' ? 'common.w' : x === 'L' ? 'common.l' : 'common.d')}</b>)}
+    </span>
   )
 }

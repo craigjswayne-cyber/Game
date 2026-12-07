@@ -592,6 +592,9 @@
   "friendlyPlay": "Invitar"
  },
  "medical": {
+  "n9AtRisk": "En riesgo",
+  "n9Doubtful": "Dudas",
+  "n9Out": "Bajas",
   "headPhysio": "Jefe de fisios",
   "reportTitle": "Informe médico: {who}",
   "recLight": "Demasiados cuerpos cansados o sobrecargados. Afloja esta semana.",
@@ -2278,6 +2281,11 @@
   "sacked": "{name} ha dejado el club. {cost} por rescindir su contrato."
  },
  "training": {
+  "n9LastLoad": "Carga anterior",
+  "n9Hurt": "Lesionados",
+  "n9Gains": "Mejoras",
+  "desc9Hide": "Ocultar los detalles",
+  "desc9Show": "Qué hace cada opción",
   "stageEarly": "Primeros días",
   "stageGrowing": "Creciendo",
   "stageFlourishing": "Floreciendo",
@@ -2803,6 +2811,7 @@
   "noMarquee_f": "No hay jugadoras franquicia designadas. Abre una jugadora y usa el botón de franquicia para sacar su ficha del cálculo."
  },
  "club": {
+  "more9": "Sobre el club",
   "tabClub": "El club",
   "tabSquad": "Plantilla",
   "tabHistory": "Historia",
@@ -4200,6 +4209,10 @@
   "facStandBusy": "Los obreros están con la grada nueva de {stadium}. Un proyecto cada vez."
  },
  "report": {
+  "n9How": "Cómo funciona el equipo de cantera",
+  "n9Place": "Posición",
+  "n9Strength": "Nivel",
+  "n9Scholars": "Canteranos",
   "trWhereWeStand": "Dónde estamos",
   "trBestXV": "Mejor XV",
   "trVerdict": "El veredicto del ayudante",
@@ -5066,6 +5079,11 @@
   "unofficialBody_f": "PHASE: Rugby Manager no está afiliado, avalado ni licenciado por ninguna jugadora, club, liga u organismo. Los nombres de los clubes son reales; las competiciones, los estadios y los patrocinadores están renombrados o inventados. Los nombres de las jugadoras son reales, usados para identificar a personas en una base de datos deportiva y para nada más. No se incluye ningún escudo, camiseta ni logotipo oficial."
  },
  "scouting": {
+  "tab9Scouts": "Ojeadores",
+  "tab9Players": "Jugadores",
+  "n9Shortlist": "Lista corta",
+  "n9InPerson": "En persona",
+  "n9Verdicts": "Veredictos",
   "known": "{n} % conocido",
   "empty": "Todavía no hay veredictos. Manda al jefe de ojeadores de viaje, o añade un jugador a tu lista de seguimiento y los ojeadores le abrirán un expediente.",
   "seeAll": "Los {n} veredictos",
@@ -9652,6 +9670,10 @@
   "mateMoveBad": "{player} se marcha sin más. Por la tarde, media plantilla sabe lo que has dicho."
  },
  "mood": {
+  "each9": "Jugador a jugador",
+  "lift9": "Necesitan ánimo",
+  "steady9": "Tranquilos",
+  "upFor9": "Con ganas",
   "room": "El vestuario",
   "roomSub": "cómo se siente cada cual antes de la charla",
   "summary": "{good} a tope · {ok} estables · {low} necesitan un empujón",
@@ -10827,6 +10849,11 @@
    }
   },
   "medical": {
+   "lead": {
+    "title": "Bajas, dudas, en riesgo",
+    "body": "Bajas: lesionados o sancionados. Dudas: juegan con un golpe, o vuelven de lesión sin ritmo. En riesgo: señalados por el fisio por piernas cansadas o mucha carga.",
+    "example": "Ejemplo: quien vuelve de una rotura de isquios es duda hasta recuperar el ritmo."
+   },
    "joker": {
     "title": "Sustituto por lesión",
     "body": "Cuando un jugador está de baja seis semanas o más, puedes fichar a un agente libre en su puesto. El sueldo queda fuera del presupuesto salarial, aunque el club lo paga igual.",
@@ -10834,6 +10861,31 @@
    }
   },
   "training": {
+   "staff": {
+    "title": "Insignias",
+    "body": "Cada técnico tiene una insignia: bronce, plata u oro, en puntos. Una mejor insignia hace mejor el trabajo. Evaluar lo manda a un examen de un día para la siguiente, aprobado unas tres veces de cada cinco.",
+    "example": "Ejemplo: un técnico de pateo de oro mejora más los tiros a palos que uno de plata."
+   },
+   "plans": {
+    "title": "Planes personales",
+    "body": "Un jugador con plan trabaja su programa en lugar de la sesión del grupo. El técnico especialista y el campo lo hacen rendir más; los de 23 o menos son los que más asimilan.",
+    "example": "Ejemplo: un ala de 21 años con plan de velocidad y un técnico de ataque de oro."
+   },
+   "dev": {
+    "title": "Foco de desarrollo",
+    "body": "Un jugador de 26 años o menos, por debajo de su potencial, tiene cada semana una opción extra de ganar un punto. Crece con la insignia del ayudante; las plazas, con el campo de entrenamiento.",
+    "example": "Ejemplo: con un ayudante de plata, la opción es del 18 % por semana."
+   },
+   "load": {
+    "title": "Carga de entrenamiento",
+    "body": "Las semanas duras enseñan más y cuestan piernas y algún golpe; las suaves protegen la forma y la enfermería.",
+    "example": "Ejemplo: dura en una semana sin partido, suave antes de un partido de copa."
+   },
+   "focus": {
+    "title": "Enfoque semanal",
+    "body": "La sesión se inclina hacia un área durante la semana: pequeñas mejoras ahí para todos. Por unidades, delanteros y tres cuartos trabajan cada uno lo suyo; quien tiene plan personal sigue su plan.",
+    "example": "Ejemplo: touch la semana antes de un rival que roba balones."
+   },
    "prep": {
     "title": "Preparación del partido",
     "body": "El enfoque de la semana antes de un partido: ataque, defensa, fases estáticas, físico o recuperación. Da una pequeña ventaja en esa área, y la sala de análisis la aumenta.",

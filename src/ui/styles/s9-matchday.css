@@ -1,0 +1,31 @@
+/* 2.0 stage 9, batch two: the match day before kick-off (matchday/Preview.tsx).
+   The two crests are the head, each with the kit disc that will walk out
+   tucked under its corner, the names in the display face, then the ground
+   and the forecast in one quiet line each. */
+.md9-head { padding: 14px 14px 12px; }
+.md9-sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.md9-side { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.md9-crest { position: relative; display: inline-flex; line-height: 0; }
+.md9-crest > svg.disc { position: absolute; right: -10px; bottom: -4px; }
+.md9-name {
+  font-family: var(--cond); font-weight: 700; font-size: 1.25rem; line-height: 1.1; color: var(--text-primary);
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.md9-v { font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; color: var(--text-muted); }
+.md9-facts { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--glass-line); display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; }
+.md9-facts .meta { font-size: 0.8125rem; }
+/* the last five under each crest: letters in their colour role, no boxes */
+.md9-form { display: inline-flex; gap: 5px; font-family: var(--cond); font-size: 0.875rem; line-height: 1; }
+.md9-form b { color: var(--text-secondary); }
+.md9-form b.W { color: var(--text-positive); }
+.md9-form b.L { color: var(--text-negative); }
+/* the danger man: his disc beside the line about him */
+.md9-danger { display: flex; align-items: center; gap: 12px; }
+.md9-danger > svg.disc { flex: none; }
+/* the talk's tones as chips: the name on each, the chosen one lit with its
+   line under its name; every other line one tap away by choosing it */
+.md9 .talk-tones { gap: 6px; }
+.md9 .talk-tones .speech-tile { min-height: 48px; padding: 8px 10px; background: none; border-color: var(--glass-line); }
+.md9 .talk-tones .speech-tile:not(.sel) .d { display: none; }
+.md9 .talk-tones .speech-tile.sel { background: var(--glass-3); border-color: transparent; outline: 0; }
+.md9 .talk-tones .speech-tile.sel b { color: var(--primary); }

@@ -1,0 +1,120 @@
+/* 2.0 stage 9, batch two: ONE GLASS LEVEL (Craig, 6 Dec). A screen that
+   carries class s9f on its content wears this, and nothing else does.
+
+   The rule: a panel of glass sits on the world, and nothing inside it is a
+   box of its own. Sections inside a panel are spacing and a hairline; cards
+   that follow one another join into one panel with a hairline between them;
+   a highlighted card (accent.ts --band) keeps its meaning as a small label
+   in its colour role, not as a filled title band and a coloured edge. Big
+   figures in the display face, small labels in the secondary ink. */
+
+/* ---- cards in a run join into one panel ---- */
+.s9f .card { margin: 8px 12px; padding: 12px 14px; }
+.s9f .card:has(+ .card) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.s9f .card + .card { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+.s9f button.card { width: calc(100% - 24px); }
+
+/* ---- a highlighted card: its colour on the label, never a band ---- */
+.s9f [style*="--band"],
+.s9f [style*="--band"]:has(> :is(h3, .fact-label):first-child) {
+  border-color: var(--glass-line); padding-top: 12px; overflow: visible;
+}
+.s9f [style*="--band"] > :is(h3, .fact-label):first-child {
+  margin: 0 0 4px; padding: 0; background: none; border: 0;
+  font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; letter-spacing: 0; text-transform: none;
+  color: var(--band);
+}
+.s9f [style*="--band: var(--gold)"] > :is(h3, .fact-label):first-child { color: var(--gold); }
+.s9f [style*="--band: var(--danger)"] > :is(h3, .fact-label):first-child { color: var(--text-negative); }
+.s9f [style*="--band"] > h3:first-child { font-size: 1rem; }
+
+/* ---- nothing inside a panel is a box ---- */
+.s9f .card .card,
+.s9f .card .tblwrap,
+.s9f .card .fact-box,
+.s9f .card .detail-panel {
+  background: none; border: 0; border-radius: 0; margin: 0; padding-left: 0; padding-right: 0;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.s9f .card .card + .card, .s9f .card .card ~ .card { border-top: 1px solid var(--glass-line); }
+.s9f .tblwrap { border: 0; background: transparent; }
+/* the quiet action inside a panel is its words in the action colour: no
+   outline round it, the 44px reach kept */
+.s9f .card .btn.ghost, .s9f .p9 .btn.ghost { border-color: transparent; background: none; }
+
+/* ---- the shared parts ---- */
+/* one panel, written as one */
+.p9 {
+  margin: 8px 12px; padding: 4px 14px;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+}
+.p9 > * + * { border-top: 1px solid var(--glass-line); }
+.p9 > .p9-keep + *, .p9 > * + .p9-keep { border-top: 0; }
+.p9-sec { padding: 12px 0; }
+
+/* a section heading: the display face, sentence case, a quiet note beside */
+.h9 {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap;
+  font-family: var(--cond); font-weight: 700; font-size: 1.0625rem; color: var(--text-primary);
+}
+.h9 .sub { font-family: var(--sans); font-weight: 400; font-size: 0.8125rem; color: var(--text-secondary); }
+
+/* small label over a big figure */
+.lab9 { font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; color: var(--text-secondary); letter-spacing: 0; text-transform: none; }
+.big9 { font-family: var(--cond); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 2rem; line-height: 1.05; color: var(--text-primary); }
+.big9.gold { color: var(--gold); }
+.big9.good { color: var(--text-positive); }
+.big9.bad { color: var(--text-negative); }
+.big9.sm { font-size: 1.5rem; }
+
+/* a strip of figures: each a big number over its label, spaced, no boxes */
+.stats9 { display: flex; flex-wrap: wrap; gap: 10px 22px; padding: 12px 0; }
+.stats9 > div { min-width: 0; display: flex; flex-direction: column-reverse; }
+.stats9 .big9 { font-size: 1.625rem; }
+
+/* a list row: at least a finger high, a hairline under it */
+.row9 {
+  display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 0;
+  border-bottom: 1px solid var(--glass-line); width: 100%; text-align: left;
+  background: none; border-left: 0; border-right: 0; border-top: 0; color: inherit; font: inherit;
+}
+.row9:last-child { border-bottom: 0; }
+.row9 .grow { flex: 1; min-width: 0; }
+.row9 .nm { font-weight: 700; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row9 .dim { font-size: 0.8125rem; color: var(--text-secondary); }
+.row9 .fig { font-family: var(--cond); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.125rem; }
+
+/* the "more" row: the secondary detail is one tap away */
+.more9 {
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer;
+  font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; color: var(--primary);
+}
+.more9::after { content: '›'; font-size: 1.25rem; line-height: 1; transition: transform .2s ease-out; }
+.more9[aria-expanded="true"]::after { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .more9::after { transition: none; } }
+details.d9 > summary { list-style: none; }
+details.d9 > summary::-webkit-details-marker { display: none; }
+
+/* the section title the screens share, in sentence case on these screens */
+.s9f .section-title { text-transform: none; letter-spacing: 0; font-size: 1.0625rem; }
+.s9f .section-title .sub { text-transform: none; letter-spacing: 0; }
+.s9f .fact-label { text-transform: none; letter-spacing: 0; font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; }
+details[open] > summary.more9::after { transform: rotate(90deg); }
+.p9 .dtable th, .s9f .p9 .dtable th { background: none; }
+.p9 details > .tblwrap { margin-bottom: 8px; }
+/* a position is a word in the secondary ink, not a chip */
+.s9f .pos-badge, .s9f .pos-badge.back { background: none; border: 0; padding: 0; min-width: 0; color: var(--text-secondary); }
+/* a rating is a figure, not a box; elite keeps its gold */
+.s9f .ovr { outline: 0; min-width: 1.8em; font-family: var(--cond); font-size: 0.9375rem; }
+/* form is a figure in its colour role, not a filled chip */
+.s9f .form-pill { background: none !important; color: var(--text-primary) !important; padding: 0; min-width: 0; font-size: 0.9375rem; }
+.s9f .form-pill[style*="background: var(--text-positive)"] { color: var(--text-positive) !important; }
+.s9f .form-pill.mid { color: var(--text-secondary) !important; }
+.s9f .form-pill[style*="background: var(--text-negative)"] { color: var(--text-negative) !important; }
+.s9f .dtable th { background: transparent; }
+/* the crest with the kit disc tucked under its corner: one mark for a club
+   wherever the batch-two screens name one */
+.crest9 { position: relative; display: inline-flex; flex: none; line-height: 0; }
+.crest9 > svg.disc { position: absolute; right: -9px; bottom: -4px; }
