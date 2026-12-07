@@ -3807,6 +3807,16 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "rankUp": "Up {n} since the last list",
+  "rankDown": "Down {n} since the last list",
+  "natTagCamp": "In camp",
+  "natTagBetween": "Between windows",
+  "natFigRank": "World ranking",
+  "natFigPts": "Ranking points",
+  "natFigCamp": "In camp",
+  "natFigLikely": "Likely squad",
+  "natSquadList": "Squad list",
+  "natCalendar": "Test calendar",
   "stCons": "Conversions",
   "stPens": "Penalty goals",
   "stDrops": "Drop goals",
@@ -10771,6 +10781,26 @@
  },
  "help": {
   "world": {
+   "rankings": {
+    "title": "Test rankings",
+    "body": "Every Test moves the points: the winner takes them from the loser, more for beating a side ranked above. The arrows compare with the last published list. A nation coached from this desk is the band.",
+    "example": "Example: ▲2 beside 7 means two places gained since the last list."
+   },
+   "pool4": {
+    "title": "Who goes through",
+    "body": "The top two in each pool go through to the quarter-finals.",
+    "example": ""
+   },
+   "pool6": {
+    "title": "Who goes through",
+    "body": "The top two in each pool and the four best third-placed sides go through to the last sixteen.",
+    "example": ""
+   },
+   "poolNc": {
+    "title": "Who goes through",
+    "body": "Every nation plays the six in the other pool: three in November, three in July. A champion in each pool.",
+    "example": ""
+   },
    "watch": {
     "title": "Ones to watch",
     "body": "U21s your scouts have read, best first, then leads. Leads are rumours. Shortlist likely names in the market, focus the scouting network on the league or brief the chief scout, and they come into focus.",

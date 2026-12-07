@@ -3836,6 +3836,16 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "rankUp": "Sube {n} desde la última lista",
+  "rankDown": "Baja {n} desde la última lista",
+  "natTagCamp": "Concentrados",
+  "natTagBetween": "Entre ventanas",
+  "natFigRank": "Ranking mundial",
+  "natFigPts": "Puntos de ranking",
+  "natFigCamp": "Concentrados",
+  "natFigLikely": "Lista probable",
+  "natSquadList": "Lista",
+  "natCalendar": "Calendario de tests",
   "stCons": "Transformaciones",
   "stPens": "Golpes de castigo",
   "stDrops": "Drops",
@@ -10761,6 +10771,26 @@
  },
  "help": {
   "world": {
+   "rankings": {
+    "title": "Ranking mundial",
+    "body": "Cada test mueve los puntos: el ganador se los quita al perdedor, más si vence a un equipo mejor clasificado. Las flechas comparan con la última lista publicada. La selección dirigida desde aquí es la banda.",
+    "example": "Ejemplo: ▲2 junto al 7 son dos puestos ganados desde la última lista."
+   },
+   "pool4": {
+    "title": "Quién pasa",
+    "body": "Los dos primeros de cada grupo pasan a cuartos de final.",
+    "example": ""
+   },
+   "pool6": {
+    "title": "Quién pasa",
+    "body": "Los dos primeros de cada grupo y los cuatro mejores terceros pasan a octavos de final.",
+    "example": ""
+   },
+   "poolNc": {
+    "title": "Quién pasa",
+    "body": "Cada selección juega contra las seis del otro grupo: tres en noviembre y tres en julio. Un campeón en cada grupo.",
+    "example": ""
+   },
    "watch": {
     "title": "A seguir",
     "body": "Los sub-21 que tus ojeadores han visto, los mejores primero, y después las pistas. Una pista es un rumor. Sigue nombres probables en el mercado, centra la red en la liga o da instrucciones al jefe de ojeadores, y se aclara.",

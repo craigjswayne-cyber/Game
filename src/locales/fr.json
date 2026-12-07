@@ -3894,6 +3894,16 @@
     "short": "{dow_k} {d} {mon_k}"
   },
   "world": {
+    "rankUp": "{n} de mieux depuis la dernière liste",
+    "rankDown": "{n} de moins depuis la dernière liste",
+    "natTagCamp": "En stage",
+    "natTagBetween": "Entre deux fenêtres",
+    "natFigRank": "Rang mondial",
+    "natFigPts": "Points au classement",
+    "natFigCamp": "En stage",
+    "natFigLikely": "Groupe probable",
+    "natSquadList": "Liste du groupe",
+    "natCalendar": "Calendrier des tests",
     "stCons": "Transformations",
     "stPens": "Pénalités réussies",
     "stDrops": "Drops",
@@ -11009,6 +11019,26 @@
   },
   "help": {
     "world": {
+      "rankings": {
+        "title": "Classement mondial",
+        "body": "Chaque test fait bouger les points. Le vainqueur les prend au perdant, davantage contre une nation mieux classée. Les flèches comparent avec la dernière liste publiée. La nation entraînée depuis ce bureau est en bandeau.",
+        "example": "Exemple : ▲2 à côté de 7, c'est deux places gagnées depuis la dernière liste."
+      },
+      "pool4": {
+        "title": "Qui se qualifie",
+        "body": "Les deux premiers de chaque poule se qualifient pour les quarts de finale.",
+        "example": ""
+      },
+      "pool6": {
+        "title": "Qui se qualifie",
+        "body": "Les deux premiers de chaque poule et les quatre meilleurs troisièmes se qualifient pour les huitièmes de finale.",
+        "example": ""
+      },
+      "poolNc": {
+        "title": "Qui se qualifie",
+        "body": "Chaque nation affronte les six de l'autre poule : trois en novembre, trois en juillet. Un champion dans chaque poule.",
+        "example": ""
+      },
       "watch": {
         "title": "À suivre",
         "body": "Les moins de 21 ans lus par vos recruteurs, les meilleurs d'abord, puis les pistes. Une piste est une rumeur. Suivez des noms probables sur le marché, concentrez le réseau sur ce championnat ou briefez le chef recruteur, et elle se précise.",

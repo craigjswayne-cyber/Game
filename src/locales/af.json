@@ -3812,6 +3812,16 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "rankUp": "{n} op sedert die vorige lys",
+  "rankDown": "{n} af sedert die vorige lys",
+  "natTagCamp": "In kamp",
+  "natTagBetween": "Tussen vensters",
+  "natFigRank": "Wêreldranglys",
+  "natFigPts": "Ranglyspunte",
+  "natFigCamp": "In kamp",
+  "natFigLikely": "Waarskynlike groep",
+  "natSquadList": "Groeplys",
+  "natCalendar": "Toetskalender",
   "stCons": "Doelskoppe",
   "stPens": "Strafdoele",
   "stDrops": "Skepdoele",
@@ -10815,6 +10825,26 @@
  },
  "help": {
   "world": {
+   "rankings": {
+    "title": "Toetsranglys",
+    "body": "Elke toets skuif die punte: die wenner vat dit by die verloorder, meer as die verloorder hoër gelys is. Die pyle vergelyk met die vorige gepubliseerde lys. 'n Nasie wat van hierdie lessenaar af afgerig word, is die band.",
+    "example": "Voorbeeld: ▲2 langs 7 beteken twee plekke gewen sedert die vorige lys."
+   },
+   "pool4": {
+    "title": "Wie gaan deur",
+    "body": "Die boonste twee in elke poel gaan deur na die kwarteindstryde.",
+    "example": ""
+   },
+   "pool6": {
+    "title": "Wie gaan deur",
+    "body": "Die boonste twee in elke poel en die vier beste derdes gaan deur na die laaste sestien.",
+    "example": ""
+   },
+   "poolNc": {
+    "title": "Wie gaan deur",
+    "body": "Elke nasie speel die ses in die ander poel: drie in November, drie in Julie. 'n Kampioen in elke poel.",
+    "example": ""
+   },
    "watch": {
     "title": "Hou hulle dop",
     "body": "O21's wat jou verkenners gelees het, beste eerste, dan leidrade. Leidrade is gerugte. Kortlys waarskynlike name in die mark, fokus die verkennersnetwerk op die liga of gee die hoofverkenner opdrag, en hulle word duidelik.",

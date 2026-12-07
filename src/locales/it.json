@@ -3845,6 +3845,16 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "rankUp": "Su di {n} dall'ultima lista",
+  "rankDown": "Giù di {n} dall'ultima lista",
+  "natTagCamp": "In ritiro",
+  "natTagBetween": "Tra le finestre",
+  "natFigRank": "Ranking mondiale",
+  "natFigPts": "Punti ranking",
+  "natFigCamp": "In ritiro",
+  "natFigLikely": "Rosa probabile",
+  "natSquadList": "Elenco",
+  "natCalendar": "Calendario dei test",
   "stCons": "Trasformazioni",
   "stPens": "Calci piazzati",
   "stDrops": "Drop",
@@ -10822,6 +10832,26 @@
  },
  "help": {
   "world": {
+   "rankings": {
+    "title": "Ranking mondiale",
+    "body": "Ogni test muove i punti: chi vince li toglie a chi perde, di più se batte una nazionale meglio piazzata. Le frecce confrontano con l'ultima lista pubblicata. La nazionale allenata da qui è la fascia.",
+    "example": "Esempio: ▲2 accanto al 7 sono due posti guadagnati dall'ultima lista."
+   },
+   "pool4": {
+    "title": "Chi passa",
+    "body": "Le prime due di ogni girone passano ai quarti di finale.",
+    "example": ""
+   },
+   "pool6": {
+    "title": "Chi passa",
+    "body": "Le prime due di ogni girone e le quattro migliori terze passano agli ottavi di finale.",
+    "example": ""
+   },
+   "poolNc": {
+    "title": "Chi passa",
+    "body": "Ogni nazionale affronta le sei dell'altro girone: tre a novembre, tre a luglio. Un campione in ogni girone.",
+    "example": ""
+   },
    "watch": {
     "title": "Da tenere d'occhio",
     "body": "Gli under 21 letti dai tuoi osservatori, i migliori per primi, poi le piste. Una pista è una voce. Segui nomi probabili sul mercato, concentra la rete sul campionato o istruisci il capo osservatore, e si chiarisce.",
