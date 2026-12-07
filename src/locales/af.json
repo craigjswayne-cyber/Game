@@ -3817,6 +3817,18 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "jbRepL": "Reputasie",
+  "jbMatchesL": "Wedstryde",
+  "jbWonL": "Gewen",
+  "jbTrophiesL": "Trofeë",
+  "jbTestBar": "Toetsposte vanaf",
+  "jbClubRepL": "Klubreputasie",
+  "jbSquadL": "Groepwaarde",
+  "jbAimL": "Raad se mikpunt",
+  "jbOddsL": "Onderhoud",
+  "jbFitTag": "Goeie pas",
+  "jbOfferTag": "Posaanbod",
+  "jbOfN": "{pos} van {n}",
   "agYours": "Jou spelers",
   "ofBidOf": "Bod {n} van {total}",
   "ofOverL": "Bo waarde",
@@ -10826,6 +10838,23 @@
   "momentOk": "Reg so"
  },
  "help": {
+  "jobs": {
+   "reputation": {
+    "title": "Reputasie",
+    "body": "Uit 95, gebou op wedstryde, oorwinnings en trofeë. 'n Raad weeg dit teen die klub se aansien wanneer 'n aansoek kom. Nasionale spanne begin bel by 64; die grootstes wag vir die middel-80's.",
+    "example": "Voorbeeld: op 22 is 'n topklub 'n skoot in die donker; 'n sukkelende span kan nog ja sê."
+   },
+   "offer": {
+    "title": "'n Posaanbod",
+    "body": "'n Aanbod wag hier totdat dit beantwoord word. Aanvaar die pos en die skuif gebeur dadelik. Wys dit af en die klub stel iemand anders aan.",
+    "example": "Voorbeeld: om aansoek te doen is veilig; niks skuif voordat 'n aanbod aanvaar word nie."
+   },
+   "vacancy": {
+    "title": "Lees 'n vakature",
+    "body": "Drie syfers: die klub se reputasie, die groep se waarde en die oordragbegroting. Die lyn is die ligatabel: die goue merk is die plek wat die raad sou vra, die ring waar die klub staan.",
+    "example": "Voorbeeld: 'n goue merk by 4de van 10 beteken 'n top-vier-plek is die werk."
+   }
+  },
   "agency": {
    "rankings": {
     "title": "Agentskapranglys",

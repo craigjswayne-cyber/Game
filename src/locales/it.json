@@ -3850,6 +3850,18 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "jbRepL": "Reputazione",
+  "jbMatchesL": "Partite",
+  "jbWonL": "Vinte",
+  "jbTrophiesL": "Trofei",
+  "jbTestBar": "Nazionali da",
+  "jbClubRepL": "Rep. del club",
+  "jbSquadL": "Valore rosa",
+  "jbAimL": "Obiettivo",
+  "jbOddsL": "Colloquio",
+  "jbFitTag": "Profilo adatto",
+  "jbOfferTag": "Offerta di lavoro",
+  "jbOfN": "{pos} su {n}",
   "agYours": "I tuoi giocatori",
   "ofBidOf": "Offerta {n} di {total}",
   "ofOverL": "Sopra il valore",
@@ -10833,6 +10845,23 @@
   "momentOk": "Ricevuto"
  },
  "help": {
+  "jobs": {
+   "reputation": {
+    "title": "Reputazione",
+    "body": "Su 95, costruita su partite, vittorie e trofei. Una dirigenza la confronta con il livello del club quando arriva una candidatura. Le nazionali chiamano da 64; le più grandi aspettano la metà degli 80.",
+    "example": "Esempio: a 22 un grande club è molto difficile; una squadra in difficoltà può ancora dire di sì."
+   },
+   "offer": {
+    "title": "Un'offerta di lavoro",
+    "body": "Un'offerta aspetta qui finché non riceve risposta. Accettare il posto rende il cambio immediato. Rifiutare, e il club nomina qualcun altro.",
+    "example": "Esempio: candidarsi è senza rischi; nulla cambia finché un'offerta non viene accettata."
+   },
+   "vacancy": {
+    "title": "Leggere un posto",
+    "body": "Tre cifre: la reputazione del club, il valore della rosa e il budget trasferimenti. La linea è la classifica: il segno dorato è il piazzamento che la dirigenza chiederebbe, l'anello la posizione attuale.",
+    "example": "Esempio: un segno dorato al 4º posto su 10 significa che l'obiettivo è arrivare tra le prime quattro."
+   }
+  },
   "agency": {
    "rankings": {
     "title": "Classifiche dell'agenzia",

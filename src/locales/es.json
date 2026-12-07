@@ -3841,6 +3841,18 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "jbRepL": "Reputación",
+  "jbMatchesL": "Partidos",
+  "jbWonL": "Ganados",
+  "jbTrophiesL": "Trofeos",
+  "jbTestBar": "Selecciones desde",
+  "jbClubRepL": "Rep. del club",
+  "jbSquadL": "Valor plantilla",
+  "jbAimL": "Objetivo",
+  "jbOddsL": "Entrevista",
+  "jbFitTag": "Buen encaje",
+  "jbOfferTag": "Oferta de trabajo",
+  "jbOfN": "{pos} de {n}",
   "agYours": "Tus jugadores",
   "ofBidOf": "Oferta {n} de {total}",
   "ofOverL": "Por encima",
@@ -10772,6 +10784,23 @@
   "momentOk": "Entendido"
  },
  "help": {
+  "jobs": {
+   "reputation": {
+    "title": "Reputación",
+    "body": "Sobre 95, basada en partidos, victorias y trofeos. Una directiva la compara con el nivel del club cuando llega una candidatura. Las selecciones llaman a partir de 64; las más grandes esperan a los 80 y tantos.",
+    "example": "Ejemplo: con 22, un club grande es muy difícil; un equipo en apuros aún puede decir que sí."
+   },
+   "offer": {
+    "title": "Una oferta de trabajo",
+    "body": "Una oferta espera aquí hasta que se responde. Aceptar el puesto hace el cambio al momento. Rechazarla, y el club nombra a otra persona.",
+    "example": "Ejemplo: presentarse no tiene riesgo; nada cambia hasta aceptar una oferta."
+   },
+   "vacancy": {
+    "title": "Leer una vacante",
+    "body": "Tres cifras: la reputación del club, el valor de la plantilla y el presupuesto de fichajes. La línea es la tabla: la marca dorada es el puesto que pediría la directiva, el anillo el puesto actual.",
+    "example": "Ejemplo: una marca dorada en el 4.º de 10 significa que el objetivo es acabar entre los cuatro primeros."
+   }
+  },
   "agency": {
    "rankings": {
     "title": "Clasificaciones de la agencia",

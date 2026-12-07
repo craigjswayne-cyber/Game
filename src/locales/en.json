@@ -3812,6 +3812,18 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "jbRepL": "Reputation",
+  "jbMatchesL": "Matches",
+  "jbWonL": "Won",
+  "jbTrophiesL": "Trophies",
+  "jbTestBar": "Test jobs from",
+  "jbClubRepL": "Club rep",
+  "jbSquadL": "Squad value",
+  "jbAimL": "Board aim",
+  "jbOddsL": "Interview",
+  "jbFitTag": "Good fit",
+  "jbOfferTag": "Job offer",
+  "jbOfN": "{pos} of {n}",
   "agYours": "Your players",
   "ofBidOf": "Bid {n} of {total}",
   "ofOverL": "Over value",
@@ -10782,6 +10794,23 @@
   "momentOk": "Noted"
  },
  "help": {
+  "jobs": {
+   "reputation": {
+    "title": "Reputation",
+    "body": "Out of 95, built on matches, wins and trophies. A board weighs it against the club's standing when an application lands. National sides start to call at 64; the biggest wait for the mid-80s.",
+    "example": "Example: at 22 a top club is a long shot; a struggling side may still say yes."
+   },
+   "offer": {
+    "title": "A job offer",
+    "body": "An offer waits here until it is answered. Take the job and the move is made at once. Turn it down and the club appoints somebody else.",
+    "example": "Example: applying is safe; nothing moves until an offer is accepted."
+   },
+   "vacancy": {
+    "title": "Reading a vacancy",
+    "body": "Three figures: the club's reputation, the squad's value and the transfer budget. The line is the league table: the gold mark is the finish the board would ask for, the ring where the club stands.",
+    "example": "Example: a gold mark at 4th of 10 means a top-four finish is the job."
+   }
+  },
   "agency": {
    "rankings": {
     "title": "Agency rankings",

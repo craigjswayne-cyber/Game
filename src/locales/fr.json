@@ -3899,6 +3899,18 @@
     "short": "{dow_k} {d} {mon_k}"
   },
   "world": {
+    "jbRepL": "Réputation",
+    "jbMatchesL": "Matchs",
+    "jbWonL": "Victoires",
+    "jbTrophiesL": "Trophées",
+    "jbTestBar": "Sélections dès",
+    "jbClubRepL": "Rép. du club",
+    "jbSquadL": "Valeur effectif",
+    "jbAimL": "Objectif",
+    "jbOddsL": "Entretien",
+    "jbFitTag": "Bon profil",
+    "jbOfferTag": "Offre de poste",
+    "jbOfN": "{pos} sur {n}",
     "agYours": "Vos joueurs",
     "ofBidOf": "Offre {n} sur {total}",
     "ofOverL": "Au-dessus",
@@ -11020,6 +11032,23 @@
     "momentOk": "Noté"
   },
   "help": {
+    "jobs": {
+      "reputation": {
+        "title": "Réputation",
+        "body": "Sur 95, bâtie sur les matchs, les victoires et les trophées. Une direction la compare au standing du club quand une candidature arrive. Les sélections appellent à partir de 64 ; les plus grandes attendent le milieu des 80.",
+        "example": "Exemple : à 22, un grand club est très improbable ; une équipe en difficulté peut encore dire oui."
+      },
+      "offer": {
+        "title": "Une offre de poste",
+        "body": "Une offre attend ici jusqu'à sa réponse. Accepter le poste, et le départ est immédiat. Refuser, et le club nomme quelqu'un d'autre.",
+        "example": "Exemple : candidater est sans risque ; rien ne bouge tant qu'une offre n'est pas acceptée."
+      },
+      "vacancy": {
+        "title": "Lire une offre",
+        "body": "Trois chiffres : la réputation du club, la valeur de l'effectif et le budget transferts. La ligne est le classement : la marque dorée est la place que la direction demanderait, l'anneau la place actuelle.",
+        "example": "Exemple : une marque dorée à la 4e place sur 10 signifie que le top 4 est la mission."
+      }
+    },
     "agency": {
       "rankings": {
         "title": "Classements de l'agence",

@@ -191,3 +191,34 @@
 .ag-sheet .dtable.ranks td.ag-club { white-space: nowrap; font-size: 0.75rem; }
 .ag-sheet .dtable.ranks td.ag-val { font-family: var(--cond); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.25rem; color: var(--gold); white-space: nowrap; }
 .ag-note::first-letter { text-transform: uppercase; }
+
+/* ---- the job centre (Jobs.tsx) ---- */
+.jb-lead { display: flex; align-items: center; gap: 16px; }
+.jb-lead .k-ring-w { flex: none; }
+.jb-lead .k-figs { flex: 1 1 auto; }
+.jb-test { margin-top: 12px; padding-bottom: 0; }
+.jb-job { display: flex; flex-direction: column; gap: 12px; padding: 14px 0; border-top: 1px solid var(--glass-line); }
+.k-h + .jb-job, .mk-lead-top + .jb-job { border-top: 0; padding-top: 4px; }
+.jb-job:last-child { padding-bottom: 0; }
+.jb-job.passed > *:not(.btn-row):not(.mk-reply) { opacity: 0.62; }
+.jb-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.jb-name { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.jb-name b { font-family: var(--cond); font-weight: 700; font-size: 1.5rem; line-height: 1.05; color: var(--text-primary); overflow-wrap: anywhere; }
+.jb-name small { font-size: 0.8125rem; color: var(--text-secondary); }
+.jb-sheet .k-tag.jb-fit { color: var(--text-positive); border-color: var(--text-positive); }
+.jb-head .k-ring-w { flex: none; gap: 4px; }
+/* the one line of voice a job keeps */
+.jb-voice { font-size: 0.8125rem; line-height: 1.35; color: var(--text-primary); }
+.jb-shut { font-size: 0.8125rem; font-weight: 700; color: var(--text-negative); }
+.jb-aim { display: flex; align-items: flex-start; gap: 12px; }
+.jb-aim-l {
+  flex: none; padding-top: 3px; font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: 0.8px;
+  text-transform: uppercase; color: var(--text-secondary); max-width: 6.5em; line-height: 1.15;
+}
+.jb-aim .k-tl { flex: 1 1 auto; min-width: 0; }
+.jb-aim .k-tl-txt { font-family: var(--cond); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--gold); }
+.jb-sheet .btn-row .btn { flex: 1 1 0; }
+.jb-sheet .btn-row .btn.gold { flex: 1.6 1 0; }
+.jb-turned { margin: 12px 0 0; min-height: 44px; font-size: 0.8125rem; }
+.jb-fallback { margin: 0 0 8px; }
+.jb-sheet .btn.block { margin: 0; min-height: 48px; }
