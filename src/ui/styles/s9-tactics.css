@@ -311,3 +311,5 @@
   .tq-sheet[data-tq="prep"] .prep-grid.tq-five { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (min-width: 700px) { .tq .mv-row { min-height: 44px; padding-top: 4px; padding-bottom: 4px; } .tq .mv-families { gap: 6px; } }
+.tq-lead > [data-style-fit] { grid-column: 1 / -1; margin-top: 4px; }
+.tq-lead > .tq-vs { margin-top: 2px; }

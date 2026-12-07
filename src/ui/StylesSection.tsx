@@ -73,8 +73,8 @@ export default function StylesSection({ game, club, touch, toPlaybook }: { game:
         <div className="tq-lead-txt">
           <b className="tq-lead-name">{t(atkName(atk))}</b>
           <span className="st-tag">{t(`styles.atk_${atk}Tag`)}</span>
-          {fitTag(atkFit)}
         </div>
+        {fitTag(atkFit)}
         {theirs && vsLine(MATCHUP[atk][theirs.def], t(defName(theirs.def)))}
       </div>
       {matchups(ab.beats.map(d => t(defName(d))), ab.weak.map(d => t(defName(d))))}
@@ -112,8 +112,8 @@ export default function StylesSection({ game, club, touch, toPlaybook }: { game:
         <div className="tq-lead-txt">
           <b className="tq-lead-name">{t(defName(def))}</b>
           <span className="st-tag">{t(`styles.def_${def}Tag`)}</span>
-          {fitTag(defFit)}
         </div>
+        {fitTag(defFit)}
         {/* the matchup read from their side: their attack into this defence */}
         {theirs && vsLine(-MATCHUP[theirs.atk][def], t(atkName(theirs.atk)))}
       </div>
