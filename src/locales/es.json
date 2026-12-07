@@ -10826,6 +10826,16 @@
    }
   },
   "tactics": {
+   "repeat": {
+    "title": "Volverse previsible",
+    "body": "Un dial mantenido en un extremo cinco semanas seguidas cuesta energía extra a la plantilla, y los analistas rivales se preparan para ello. Devolverlo hacia el centro lo corrige.",
+    "example": "Ejemplo: ritmo por encima de 80 durante seis semanas añade hasta un 12 % de gasto de energía."
+   },
+   "roles": {
+    "title": "Roles",
+    "body": "Un rol indica a un jugador cómo jugar su puesto. Toca una ficha para elegir uno. Sin rol, el jugador juega el puesto de forma natural.",
+    "example": "Ejemplo: un número 8 con orden de cargar toca más balón y placa algo menos."
+   },
    "setPiece": {
     "title": "Llamadas de fases estáticas",
     "body": "Las llamadas que usas mejoran cada semana; las que no usas empeoran. El trabajo de fases estáticas en la preparación lo acelera, y tu entrenador de melé pone el límite.",

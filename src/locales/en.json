@@ -10836,6 +10836,16 @@
    }
   },
   "tactics": {
+   "repeat": {
+    "title": "Becoming readable",
+    "body": "A dial held at an extreme for five weeks running costs the squad extra energy, and opposing analysts set up for it. Moving the dial back towards the middle clears it.",
+    "example": "Example: tempo above 80 for six weeks adds up to 12% to energy drain."
+   },
+   "roles": {
+    "title": "Roles",
+    "body": "A role tells one player how to play the shirt. Tap a disc to choose one. With no role set, the player plays the position the natural way.",
+    "example": "Example: a number 8 told to carry gets on the ball more and tackles a little less."
+   },
    "setPiece": {
     "title": "Set-piece calls",
     "body": "Calls you use improve each week; calls you do not use get worse. Set-piece work in Prep speeds this up, and your scrum coach sets the limit.",

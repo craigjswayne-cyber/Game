@@ -1,0 +1,57 @@
+/* TACTICS (2.0 menus, Tactics.tsx). One sheet of glass a tab, and the lead
+   of each is the pitch: the team sheet board's grass, chalk and numbered
+   discs (the pattern of s9-selection.css, copied here so that file is left
+   alone). The parts are the kit's (kit.css); what is here is how this screen
+   lays them out, plus what the kit does not have: the pitch, a choice tile
+   with its drawing, and the dial (a bar with a clear mark). Prefix tq-. */
+
+.tq-sheet { margin-top: 8px; }
+/* every drawing on this screen stands on the board's grass */
+.tq { --hl-grass-a: #3a7034; --hl-grass-b: #3f7839; }
+
+/* ---- the pitch: grass is the world, not glass ---- */
+.tq-pitch.form-pitch {
+  --chalk: rgba(255, 255, 255, .5);
+  position: relative; margin: 0; height: auto; aspect-ratio: 25 / 33;
+  max-width: 420px; margin-left: auto; margin-right: auto;
+  border-radius: var(--radius); overflow: hidden; isolation: isolate;
+  background: none; border: 1px solid var(--glass-line); padding: 0;
+}
+.tq-pitch::before, .tq-pitch::after { content: none !important; }
+.tq-pitch .xvp-grass { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.tq-pitch .xvp-grass .g-a { fill: #3a7034; }
+.tq-pitch .xvp-grass .g-b { fill: #3f7839; }
+.tq-pitch .xvp-grass .g-ingoal { fill: #346630; }
+.tq-pitch .xvp-grass .g-chalk { stroke: var(--chalk); stroke-width: 1.25; fill: none; vector-effect: non-scaling-stroke; }
+.tq-pitch .xvp-grass .g-chalk * { vector-effect: non-scaling-stroke; }
+.tq-pitch .xvp-grass .g-dash { stroke-dasharray: 5 6; }
+.tq-pitch .xvp-grass .g-bar { stroke: rgba(255, 255, 255, .85); stroke-width: 2.5; }
+.tq-pitch .xvp-grass .g-post { fill: #f4f1ea; }
+
+/* one man: the disc's centre stands on his spot, in either hold of the phone */
+.tq-pitch .form-chip {
+  position: absolute; z-index: 1; left: var(--fx); top: var(--fy);
+  width: 76px; max-width: 23%; min-width: 0; min-height: 48px;
+  transform: translate(-50%, -18px);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: none; border: 0; padding: 2px 0 3px; border-radius: var(--radius-sm);
+  color: var(--on-art); font: inherit; cursor: pointer;
+}
+.tq-pitch .form-chip:active { background: var(--pitch-veil-soft); }
+.tq-pitch .form-chip .fc-name {
+  max-width: 100%; box-sizing: border-box; margin: 0; padding: 0 4px; border-radius: var(--radius-xs);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; outline: 0;
+  font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; line-height: 15px; letter-spacing: 0;
+  background: var(--pitch-veil-soft);
+}
+.tq-pitch .form-chip .fc-role {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 0 4px; border-radius: var(--radius-xs); line-height: 13px;
+  font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: .4px;
+  background: var(--gold-fill); color: var(--on-gold);
+}
+
+/* ---- a word from the physio: one line, gold, never a box ---- */
+.tq-word { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.tq-word .k-n { font-size: 1.5rem; line-height: 1; color: var(--gold); }
+.tq-word-l { flex: 1 1 60%; min-width: 0; font-size: 0.8125rem; line-height: 1.35; color: var(--text-secondary); }

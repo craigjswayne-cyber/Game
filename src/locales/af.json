@@ -10880,6 +10880,16 @@
    }
   },
   "tactics": {
+   "repeat": {
+    "title": "Word leesbaar",
+    "body": "'n Stelling wat vyf weke aaneen op 'n uiterste bly, kos die groep ekstra energie, en opponente se ontleders stel daarvoor op. Skuif dit terug na die middel om dit reg te stel.",
+    "example": "Voorbeeld: tempo bo 80 vir ses weke voeg tot 12% by energieverbruik."
+   },
+   "roles": {
+    "title": "Rolle",
+    "body": "'n Rol sê vir een speler hoe om die trui te speel. Tik op 'n skyf om een te kies. Sonder 'n rol speel die speler die posisie op die natuurlike manier.",
+    "example": "Voorbeeld: 'n agtsteman wat moet dra, kry meer bal en duik 'n bietjie minder."
+   },
    "setPiece": {
     "title": "Vaste-fase-oproepe",
     "body": "Oproepe wat jy gebruik verbeter elke week; oproepe wat jy nie gebruik nie word swakker. Vaste-fase-werk in voorbereiding versnel dit, en jou skrumafrigter stel die perk.",

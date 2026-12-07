@@ -29,6 +29,9 @@ import { rowNavTr } from '../rowNav'
 import { Veil } from '../Veil'
 import { acc, accLine } from '../accent'
 import { surname } from '../../game/surname'
+import { Section, Sheet } from '../kit/index'
+import { BOARD_SPOTS, BoardGrass, boardAt, boardKit } from '../PickBoard'
+import '../styles/s9-tactics.css'
 
 /** The Tactics screen: HOW the side plays. Roles on a pitch, the set-piece
  *  playbook, the bench shape, the week's preparation and the game plan.
@@ -114,6 +117,8 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
   const club = game.clubs[game.userClubId]
   // `tac`, not `t`: t() is the translator (src/game/i18n.ts)
   const tac = club.tactic
+  // the board's discs: a dark kit lifted as the match lifts it (PickBoard boardKit)
+  const kit = boardKit(club.colors)
 
   // the bench seats depend on the split the manager named (F4)
   const seats = benchSeats(club)
@@ -155,33 +160,6 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
     </div>
   )
 
-  // The canonical layout is a vertical half-pitch: x across, y up the field.
-  // Landscape swaps the axes in CSS (see .form-chip in theme.css) because a
-  // vertical pitch on an 844x390 phone filled the entire screenful and pushed
-  // every slider on the page below the fold. The numbers stay in one orientation
-  // so there is only ever one formation to reason about.
-  // Re-spaced because the chips overlapped on a portrait phone (user: "tactics
-  // screen the formation is squashed"). A chip is a fixed 74px wide there, which
-  // is 19% of the pitch, so two chips on the same line need 20% of x between
-  // them and two chips in the same column need 9% of y. The old pairs that
-  // failed both tests were tighthead/hooker (20% apart, and Rakete-Stones is a
-  // wide name) and the two centres (14% and 7%). Every pair below clears both.
-  // The back line reads as an attack shape: 10 flattest, the centres one deeper
-  // each, the WINGS deeper and wider than both, fullback last. It used to put
-  // the right wing at y=60 - shallower than either centre - so 14 floated above
-  // 13 on the chart (user: "the right wing should be below the outside centre").
-  // No real backline stands with a wing in front of his centres.
-  // The hooker sat at y=7, two points above his props, and with Roles now the
-  // screen's opening tab the tap probe finally measured him: the chip's top
-  // third hid under the sticky tab bar and his hit area read 26px. A front row
-  // stands level anyway.
-  const SPOTS: [number, number][] = [
-    [22, 9], [50, 9], [78, 9],
-    [36, 20], [64, 20],
-    [14, 32], [86, 32], [50, 33],
-    [50, 46], [30, 57],
-    [12, 78], [46, 64], [66, 72], [88, 80], [50, 90],
-  ]
   const go = useStore.getState().go
   const roleSheet = () => {
     if (roleSlot == null) return null
@@ -236,6 +214,7 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
 
   return (
     <DiscScope colors={club.colors}>
+      <div className="tq">
       <div className="tab-bar">
         {/* named for what is on it: role chips on a pitch (user: "change the
             tactics to roles") */}
@@ -247,48 +226,55 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
       </div>
 
       {repPct > 0 && worstDial && (
-        <div className="card" style={{ ...accLine('var(--gold)') }}>
-          {/* THE PHYSIO SAYS IT (player report, 1.9.8: "le préparateur physique
-              [...] apparaît parfois pour donner des infos mais ne figure pas dans
-              les membres du staff"). There is no conditioning coach on the
-              staff; the physio, who is, and who already owns condition and
-              recovery, signs the warning by name, as on the Medical screen. */}
-          <div className="fact-label">{t('tacticsScreen.condCoach', {
+        /* THE PHYSIO SAYS IT (player report, 1.9.8): there is no conditioning
+           coach on the staff; the physio, who owns condition and recovery,
+           signs the warning by name, as on the Medical screen. One line on
+           the sheet since 2.0: the cost as a figure, the reason beside it. */
+        <Sheet className="tq-sheet" data-tq="word">
+          <Section title={t('tacticsScreen.condCoach', {
             who: game.staffPeople?.physio ? t('medical.physioNamed', { name: game.staffPeople.physio.name }) : t('medical.headPhysio'),
-          })}</div>
-          <div style={{ fontSize: '0.8125rem', lineHeight: 1.45, marginTop: 4 }}>
-            {t('tacticsScreen.condLine', {
-              n: worstDial.n,
-              dial: t(worstDial.k === 'defLine' ? 'tacticsScreen.dialDefLine'
-                : worstDial.k === 'tempo' ? 'tacticsScreen.dialTempo' : 'tacticsScreen.dialAggression'),
-              pct: repPct,
-            })}
-          </div>
-        </div>
+          })} help="tactics.repeat">
+            <div className="tq-word">
+              <span className="k-n">+{repPct}%</span>
+              <span className="tq-word-l">{t('tacticsScreen.condLine', {
+                n: worstDial.n,
+                dial: t(worstDial.k === 'defLine' ? 'tacticsScreen.dialDefLine'
+                  : worstDial.k === 'tempo' ? 'tacticsScreen.dialTempo' : 'tacticsScreen.dialAggression'),
+                pct: repPct,
+              })}</span>
+            </div>
+          </Section>
+        </Sheet>
       )}
 
       {ttab === 'tactics' && <>
-        <div className="form-pitch">
-          {SPOTS.map(([x, y], i) => {
-            const pid = tac.lineup[i]
-            const p = pid != null ? game.players[pid] : null
-            const role = tac.roles?.[i] != null ? ROLE_BY_ID[tac.roles![i]!] : null
-            return (
-              <button key={i} className="form-chip"
-                style={{ '--fx': `${x}%`, '--fy': `${y}%` } as React.CSSProperties}
-                onClick={() => setRoleSlot(i)}>
-                {/* THE MAN ON THE BOARD (2.0): the shared disc, the counter
-                    the match itself plays with, in the club's kit and with
-                    the shirt number on it (Disc.tsx). It replaced the drawn
-                    jersey of v1.8.2. */}
-                <Disc club={club} num={XV_SLOTS[i].shirt} size={30} />
-                <span className="fc-name">{p ? surname(p.name) : '-'}</span>
-                <span className="fc-role">{role ? t(role.short) : XV_SLOTS[i].pos}</span>
-              </button>
-            )
-          })}
-        </div>
-        <HelpTip text={t('tacticsScreen.rolesNote')} className="pad" />
+        <Sheet className="tq-sheet" data-tq="roles">
+          <Section title={t('tacticsScreen.tabRoles')} help="tactics.roles"
+            right={<><b>{tac.lineup.slice(0, 15).filter((_, i) => tac.roles?.[i] != null).length}</b> / 15</>}>
+            {/* THE BOARD (2.0 menus): the team sheet board's field and the
+                match's discs, the fifteen where they stand. A tap on a man
+                opens his roles. */}
+            <div className="form-pitch tq-pitch" role="group" aria-label={t('tacticsScreen.tabRoles')}>
+              <BoardGrass />
+              {BOARD_SPOTS.map(([u, v], i) => {
+                const pid = tac.lineup[i]
+                const p = pid != null ? game.players[pid] : null
+                const role = tac.roles?.[i] != null ? ROLE_BY_ID[tac.roles![i]!] : null
+                const at = boardAt(u, v)
+                return (
+                  <button key={i} className="form-chip" data-slot={i}
+                    style={{ '--fx': `${at.x}%`, '--fy': `${at.y}%` } as React.CSSProperties}
+                    aria-label={`${XV_SLOTS[i].shirt} ${p ? p.name : t('tacticsScreen.emptySlot')}${role ? `, ${t(role.name)}` : ''}`}
+                    onClick={() => setRoleSlot(i)}>
+                    <Disc kit={kit} num={XV_SLOTS[i].shirt} size={32} />
+                    <span className="fc-name">{p ? surname(p.name) : '-'}</span>
+                    {role && <span className="fc-role">{t(role.short)}</span>}
+                  </button>
+                )
+              })}
+            </div>
+          </Section>
+        </Sheet>
         {/* under the roles, never beside a dial (owner, 1.9.17) */}
         <AdPlaceMark place="roles-foot" />
       </>}
@@ -835,6 +821,7 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
 
       {roleSheet()}
       <div className="spacer" />
+      </div>
     </DiscScope>
   )
 }

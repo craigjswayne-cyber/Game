@@ -11074,6 +11074,16 @@
       }
     },
     "tactics": {
+      "repeat": {
+        "title": "Devenir prévisible",
+        "body": "Un curseur gardé à l'extrême cinq semaines de suite coûte de l'énergie à l'effectif, et les analystes adverses s'y préparent. Le ramener vers le milieu efface l'effet.",
+        "example": "Exemple : un rythme au-dessus de 80 pendant six semaines ajoute jusqu'à 12 % de dépense d'énergie."
+      },
+      "roles": {
+        "title": "Rôles",
+        "body": "Un rôle dit à un joueur comment jouer son poste. Touchez un pion pour en choisir un. Sans rôle, le joueur joue son poste de façon naturelle.",
+        "example": "Exemple : un numéro 8 chargé de porter touche plus de ballons et plaque un peu moins."
+      },
       "setPiece": {
         "title": "Annonces de phases statiques",
         "body": "Les annonces utilisées progressent chaque semaine ; celles qu'on n'utilise pas régressent. Le travail des phases statiques en préparation accélère tout, et votre entraîneur de la mêlée fixe la limite.",

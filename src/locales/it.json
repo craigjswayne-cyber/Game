@@ -10887,6 +10887,16 @@
    }
   },
   "tactics": {
+   "repeat": {
+    "title": "Diventare prevedibili",
+    "body": "Una regolazione tenuta all'estremo per cinque settimane di fila costa energia in più alla rosa, e gli analisti avversari si preparano. Riportarla verso il centro annulla l'effetto.",
+    "example": "Esempio: ritmo sopra 80 per sei settimane aggiunge fino al 12% di consumo di energia."
+   },
+   "roles": {
+    "title": "Ruoli",
+    "body": "Un ruolo dice a un giocatore come interpretare la maglia. Tocca un disco per sceglierne uno. Senza ruolo, il giocatore gioca in modo naturale.",
+    "example": "Esempio: un numero 8 incaricato di portare palla la tocca di più e placca un po' meno."
+   },
    "setPiece": {
     "title": "Chiamate sulle fasi statiche",
     "body": "Le chiamate che usi migliorano ogni settimana; quelle che non usi peggiorano. Il lavoro sulle fasi statiche in preparazione accelera tutto, e l'allenatore della mischia fissa il limite.",
