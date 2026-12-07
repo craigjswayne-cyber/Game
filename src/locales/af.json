@@ -3814,6 +3814,8 @@
   "stopNoTry": "Geen drie",
   "stopTackle": "Drieredder-duikslag",
   "stopTurnover": "Bal teruggewen",
+  "saveTackle": "{player} kom betyds terug en lak die draer voor die lyn. Drie gered.",
+  "saveTackleTeam": "{team} skarrel terug en keer die draer voor die lyn. Drie gered.",
   "closeLevel": "Gelykop",
   "closeOne": "1 punt verskil",
   "closePoints": "{n} punte verskil",

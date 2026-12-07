@@ -3657,6 +3657,8 @@
   "stopNoTry": "ノートライ",
   "stopTackle": "トライを防ぐタックル",
   "stopTurnover": "ターンオーバー",
+  "saveTackle": "{player}が戻ってラインの手前でタックル。トライを防いだ。",
+  "saveTackleTeam": "{team}が戻ってラインの手前でボールキャリアを止める。トライを防いだ。",
   "closeLevel": "同点",
   "closeOne": "1点差",
   "closePoints": "{n}点差",

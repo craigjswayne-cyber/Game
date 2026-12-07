@@ -86,6 +86,12 @@ export interface Lighting {
   shadowBox: THREE.Box3
   /** a flat ground material (the mud layer) lit the way the pitch is in a low sun */
   groundLit: (m: THREE.Material) => void
+  /** THE CAMERA'S EXPOSURE FOR THE PITCH (match screen, owner 6 Dec 2026: "the pitch is
+   *  too dark, people must see clearly"): how much a broadcast camera opens up for the
+   *  grass as it is lit now, 1 on a bright afternoon. Worked out from the light itself
+   *  (the night, a low sun leaving the pitch in the stand's shadow, the rain), never
+   *  measured off the picture, so it moves only as the day does. */
+  exposure: number
 }
 
 interface Preset {
@@ -206,7 +212,7 @@ const SPOT_K = 0.27
 const spotWarm = new THREE.Color('#ffbf7a'), spotWhite = new THREE.Color('#ffe6bd')
 
 export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: THREE.Mesh[], parent: THREE.Object3D = scene,
-  surfaces?: Surfaces, opts: { lite?: boolean } = {}): Lighting {
+  surfaces?: Surfaces, opts: { lite?: boolean; readable?: boolean } = {}): Lighting {
   // THE FLOODLIGHTS LIGHT THE WHOLE PITCH (owner, 5 Dec: "the whole pitch
   // needs to be lit up"). One wide beam per corner of the ground, however many
   // lamps it has (a stadium's roof strip is dozens of lamps and would be dozens
@@ -353,7 +359,9 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
     // THE SHADOW: the sun's, as dark as the sky lets it be, gone after dark. Under the
     // floodlights there is no single hard shadow (four soft beams), so none is drawn
     const shade = (p.shade ?? 0.82) * (1 - n) * (s ? (1 - 0.75 * clamp01(s.rain)) * (1 - 0.8 * clamp01(s.fog)) * (0.35 + 0.65 * set) : 1)
-    sun.shadow.intensity = shade
+    // ON THE MATCH SCREEN THE SHADE IS LIFTED (readable): a stand's shadow across the
+    // pitch still reads as a shadow, but the grass and the discs in it stay clear
+    sun.shadow.intensity = opts.readable ? shade * 0.68 : shade
     sun.shadow.radius = (p.soft ?? 1.6) + (s ? 4 * clamp01(s.rain) + 3 * (1 - set) : 0)
     const want = shade > 0.02 && api.look !== 'flood' || (s != null && n < 0.95 && shade > 0.02)
     // turning the shadow off is a shader rebuild, so it happens once, at dark
@@ -390,10 +398,10 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
       // be more like floodlit"): the grass gives off almost nothing of its own at
       // night, so it is only as bright as the lamps make it, deep green between
       // the pools of light and no lime glow anywhere
-      if (n > 0) surfaces.pitch.color.lerp(tmpA.set('#6f8468'), n * 0.7)
+      if (n > 0) surfaces.pitch.color.lerp(tmpA.set('#6f8468'), n * (opts.readable ? 0.35 + 0.35 * wet : 0.7))
       // and beyond the floodlights the town and fields drop into the dark
       if (n > 0) { surfaces.land.color.lerp(tmpA.set('#2a2c24'), n * 0.65); surfaces.apron.color.lerp(tmpA.set('#3a4a30'), n * 0.4) }
-      surfaces.pitch.emissiveIntensity = pitchGlow * (1 - 0.85 * n)
+      surfaces.pitch.emissiveIntensity = pitchGlow * (1 - (opts.readable ? 0.6 + 0.25 * wet : 0.85) * n)
       // WET GRASS SHINES (owner, 5 Dec: rain "needs to feel more damp"): a soaked
       // pitch catches the light, a long soft glint towards the sun by day and a
       // sheen under each floodlight by night; dry grass and snow do not
@@ -405,9 +413,15 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
       surfaces.pitch.specular.setScalar(Math.max(rainSheen, 0.26 * mudded))
       surfaces.pitch.shininess = 18 + 22 * Math.max(sheen, mudded)
     }
+    // THE EXPOSURE (readable): opened up for the night (as far as the floodlights fall
+    // short of a stadium's), for a low sun that leaves the grass in the stand's shadow,
+    // and a little for a dark wet sky; capped so a lit pitch never washes out
+    const lowSun = (1 - n) * clamp01((14 * DEG - Math.max(alt, 0)) / (11 * DEG)) * (sun.castShadow ? 1 : 0.4) * (1 - r)
+    const nightK = n * (1 - 0.35 * lit * (s ? clamp01(s.floods) : 1)) * (1 - 0.7 * r)   // a wet pitch shines under the lamps already
+    api.exposure = opts.readable ? Math.min(1.7, 1 + 0.4 * nightK + 0.6 * lowSun + 0.12 * r * (1 - n) + 0.1 * d) : 1
   }
   const api: Lighting = {
-    sun, sky, look: 'sun', haze: 0, shadowBox, groundLit,
+    sun, sky, look: 'sun', haze: 0, shadowBox, groundLit, exposure: 1,
     setSky(s) {
       now = s ? { ...s } : null
       apply()

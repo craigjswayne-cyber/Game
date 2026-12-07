@@ -3901,6 +3901,8 @@
     "stopNoTry": "Essai refusé",
     "stopTackle": "Plaquage salvateur",
     "stopTurnover": "Ballon récupéré",
+    "saveTackle": "{player} revient à temps et plaque le porteur juste avant la ligne. Essai sauvé.",
+    "saveTackleTeam": "{team} reviennent en nombre et stoppent le porteur juste avant la ligne. Essai sauvé.",
     "closeLevel": "À égalité",
     "closeOne": "1 point d’écart",
     "closePoints": "{n} points d’écart",

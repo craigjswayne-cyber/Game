@@ -24,24 +24,24 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 .world canvas { width: 100%; height: 100%; display: block; }
 /* the grain that gives the concept its texture */
 .shafts { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
-  background: radial-gradient(120% 70% at 0% 0%, rgba(255,190,110,.55) 0%, rgba(255,175,95,.18) 35%, rgba(255,170,90,0) 60%); }
+  background: radial-gradient(120% 70% at var(--sx, 0%) var(--sy, 0%), rgba(255,190,110,.55) 0%, rgba(255,175,95,.18) 35%, rgba(255,170,90,0) 60%); }
 .look-flood .shafts, .look-wet .shafts { display: none; }
 /* THE SUN, sitting low over the far stand on the left, where the light comes from */
 .sun { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0; transition: opacity 1.2s ease;
   background:
-    radial-gradient(circle at 7% 23%, rgba(255,251,232,1) 0, rgba(255,246,214,1) 1.6%, rgba(255,214,150,.85) 2.6%, rgba(255,180,100,.4) 6%, rgba(255,150,80,.12) 14%, rgba(255,140,70,0) 26%); }
+    radial-gradient(circle at var(--sx, 7%) var(--sy, 23%), rgba(255,251,232,1) 0, rgba(255,246,214,1) 1.6%, rgba(255,214,150,.85) 2.6%, rgba(255,180,100,.4) 6%, rgba(255,150,80,.12) 14%, rgba(255,140,70,0) 26%); }
 .look-flood .sun, .look-wet .sun, .lite .sun { display: none; }
 /* THE GRADE (5 Dec, owner: "Concept still stronger. Lighting."): warm haze
    at the top where the sun is, the corners and the bottom falling into
    shadow, so the lit pitch is where the eye lands */
 .vignette { position: absolute; inset: 0; pointer-events: none;
   background:
-    radial-gradient(95% 60% at 50% 55%, rgba(0,0,0,0) 60%, rgba(30,12,8,.38) 100%),
-    linear-gradient(180deg, rgba(255,195,125,calc(.26 * var(--warm, 1))) 0%, rgba(255,175,95,0) 28%, rgba(0,0,0,0) 75%, rgba(30,12,8,.32) 100%); }
+    radial-gradient(95% 60% at 50% 55%, rgba(0,0,0,0) 66%, rgba(30,12,8,.26) 100%),
+    linear-gradient(180deg, rgba(255,195,125,calc(.2 * var(--warm, 1))) 0%, rgba(255,175,95,0) 24%, rgba(0,0,0,0) 80%, rgba(30,12,8,.18) 100%); }
 /* on the timeline, the night: the edges fall away into the dark so the floodlit pitch is where the eye lands */
 .timeline .vignette { background:
-    radial-gradient(95% 60% at 50% 55%, rgba(0,0,0,0) 60%, rgba(8,10,18,calc(.38 + .22 * var(--night, 0))) 100%),
-    linear-gradient(180deg, rgba(255,195,125,calc(.26 * var(--warm, 1))) 0%, rgba(255,175,95,0) 28%, rgba(0,0,0,0) 75%, rgba(8,10,18,.32) 100%); }
+    radial-gradient(95% 60% at 50% 55%, rgba(0,0,0,0) 66%, rgba(8,10,18,calc(.26 + .14 * var(--night, 0))) 100%),
+    linear-gradient(180deg, rgba(255,195,125,calc(.2 * var(--warm, 1))) 0%, rgba(255,175,95,0) 24%, rgba(0,0,0,0) 80%, rgba(8,10,18,.18) 100%); }
 /* depth: the ground above and below the pitch softens, like the concept's lens */
 .focus { position: absolute; inset: 0; pointer-events: none; -webkit-backdrop-filter: blur(2.5px); backdrop-filter: blur(2.5px);
   -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 30%, transparent 72%, #000 100%);
@@ -207,7 +207,7 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 /* the speed check's verdict, for a screenshot. It sits in the controls, above the
    status line, so the story panel and the pitch band make room for it rather than
    lying under it (it used to float over the middle commentary card) */
-.speed { position: relative; padding: 8px 14px; margin-bottom: 2px; display: grid; gap: 2px; font-size: .9rem; color: var(--text-2); }
+.speed { position: absolute; left: 12px; right: 12px; bottom: 2px; z-index: 4; padding: 6px 14px; margin-bottom: 2px; display: grid; gap: 2px; font-size: .9rem; color: var(--text-2); }
 .speed b { font-family: var(--display); font-size: 1.15rem; color: var(--text); }
 .speed button { margin-top: 6px; justify-self: start; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(52,192,111,.65); background: transparent; color: var(--text); font: 700 .95rem var(--display); }
 .speed .x { position: absolute; top: 4px; right: 6px; margin: 0; border: 0; height: 32px; width: 32px; padding: 0; font-size: 1.3rem; }
@@ -410,3 +410,45 @@ html.still .line, html.still .card, html.still .sb-needle { transition: none; }
 .st-react li i { font-style: normal; font-size: .78rem; color: var(--text-2); white-space: nowrap; }
 .st-react li i.up { color: var(--green); } .st-react li i.down { color: var(--red); }
 .st-rows[hidden] { display: none; }
+
+/* ---- COMMENTARY IN ITS OWN BAND (owner, 6 Dec 2026 on his phone: "the action happened
+   underneath the commentary notes so I could not see it"; "one message at a time,
+   replaced by the next, moving fast"). Top to bottom as the bible has it: scoreboard,
+   pitch, commentary, controls, advert. The commentary is one line in a band of its own
+   under the pitch, the same height whatever it says, and the camera frames the pitch in
+   the room above it (screen.ts fit), so no card ever lies over the play. Between moments
+   the stats sit over the resting ground and the same one line carries on below them.
+   The whole list is in the match notes at full time. */
+.feed { height: var(--feed-h, 86px); display: flex; flex-direction: column; justify-content: flex-end; gap: 0; overflow: hidden; }
+.feed > .card { flex: none; min-height: 100%; align-content: center; }
+.feed .card > span:last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.feed .card.long { font-size: .9rem; line-height: 1.25; }
+.feed .card.long > span:last-child { -webkit-line-clamp: 4; line-clamp: 4; }
+.story-on .feed { opacity: 1; }
+:where(html:not(.wide)) .story { grid-row: 2; margin-bottom: 8px; align-self: start; max-height: calc(100% - 8px); }
+.st-sub, .st-feed { display: none; }
+/* the line replaced by the next: the new one fades up into place */
+.feed .card.arrive { animation: swap .18s cubic-bezier(.25, .1, .25, 1) both; }
+@keyframes swap { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+html.still .feed .card.arrive { animation: none; }
+
+/* THE BAND AND THE NOTICE SIT UP AT THE TOP, by the scoreboard, over the far stand:
+   never over the play (they used to cross the middle of the pitch, where a try is
+   scored). A try is the broadcast band; a try stopped is a short notice under the
+   scoreboard in the defending side's colour, never the try band. */
+.moment { top: var(--pitch-top, 120px); }
+.sting { min-height: 58px; padding: 6px 16px 6px 0; }
+.sting b { font-size: 2rem; }
+.sting.theirs { min-height: 50px; padding: 5px 14px 5px 0; }
+.sting.theirs b { font-size: 1.6rem; }
+.moment .notice { display: flex; align-items: center; gap: 10px; max-width: calc(100% - 24px); padding: 7px 14px 7px 0; border-radius: 12px; overflow: hidden;
+  background: rgba(14, 18, 17, .88); border: 1px solid rgba(255,255,255,.09); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  animation: noticeIn .2s ease-out both, noticeOut .25s ease-in 2.3s forwards; }
+.notice > i { align-self: stretch; width: 5px; flex: none; background: var(--nc); box-shadow: inset 0 0 0 1px var(--ne, transparent); }
+.notice b { font: 700 1.15rem var(--display); letter-spacing: .03em; color: var(--text); white-space: nowrap; }
+.notice span { font: 700 .9rem var(--display); letter-spacing: .02em; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes noticeIn { from { opacity: 0; transform: translateY(-6px) } to { opacity: 1; transform: none } }
+@keyframes noticeOut { to { opacity: 0 } }
+html.still .moment .notice { animation: none; }
+.moment-on .tag { visibility: hidden; }
+.speed span + span { display: none; }

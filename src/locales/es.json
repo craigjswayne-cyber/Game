@@ -3842,6 +3842,8 @@
   "stopNoTry": "Ensayo anulado",
   "stopTackle": "Placaje salvador",
   "stopTurnover": "Balón recuperado",
+  "saveTackle": "{player} llega a tiempo y hace el placaje antes de la línea. Ensayo salvado.",
+  "saveTackleTeam": "{team} se reorganizan y frenan al portador antes de la línea. Ensayo salvado.",
   "closeLevel": "Empate",
   "closeOne": "1 punto de diferencia",
   "closePoints": "{n} puntos de diferencia",

@@ -76,6 +76,14 @@ export interface WorldView {
    *  floodlights fall on the pitch exactly as they did; the numbers turn to stay upright.
    *  Nothing (undefined) is the turn the world was built with. */
   setYaw: (yaw?: number) => void
+  /** WHERE THE SUN IS ON THE PICTURE (owner, 6 Dec: lighting "must feel authentic, not
+   *  random"): the sun's direction as the camera sees it, 0..1 across and down the canvas
+   *  (off the top when it is above the frame), and whether it is in front of the camera at
+   *  all (a sun behind the seat lights the far stand and gives no glare); its height in
+   *  radians and whether it is up */
+  sunOnScreen: () => { x: number; y: number; front: boolean; alt: number }
+  /** the exposure the camera is set to now (light.ts exposure), for probes */
+  exposure: () => number
   /** how the camera is framed now (size, band, distance, swing), for probes */
   framing: () => { w: number; h: number; band: { top: number; bottom: number; left: number; right: number }; dist: number; swing: number }
   /** THE CROWD DRIFTING HOME (owner, 6 Dec): how many of each side's supporters have
@@ -153,7 +161,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   const crowds: { o: THREE.Object3D; y: number; ph: number }[] = []
   g.root.traverse(o => { if (o.userData.crowd) crowds.push({ o, y: o.position.y, ph: crowds.length * 1.7 }) })
   let roar = 0, roarNow = 0
-  const light = makeLighting(scene, g.lamps, g.windows, world, g.surfaces, { lite })
+  const light = makeLighting(scene, g.lamps, g.windows, world, g.surfaces, { lite, readable: true })
   // THE RIPPLES (owner, 5 Dec: rain "is just lines ... make this feel more damp"):
   // where the drops land, small rings open on the wet grass and fade, a few
   // dozen at a time, all one instanced mesh, so a downpour costs one draw
@@ -342,6 +350,9 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   const bv = new THREE.Vector3(), rv = new THREE.Vector3()
   let last = performance.now()
   let raf = 0
+  const sunDir = new THREE.Vector3(), sunFwd = new THREE.Vector3(), sunPt = new THREE.Vector3()
+  /** the first exposure is taken at once; after that it eases */
+  let exposureSnap = true
   const loop = (now: number) => {
     // only frames that drew the ground count towards the speed check
     if (active) times.push(now - last)
@@ -465,6 +476,13 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
       b.d.group.scale.setScalar(BENCH_S * Math.max(0.01, back))
       if (k >= 1) { b.pop = -1; b.d.group.scale.setScalar(BENCH_S) }
     }
+    // the camera opens up for the grass as the light falls (light.ts exposure), eased so
+    // a change in the sky is a slow adjustment, never a jump between two moments
+    const wantExp = 1.05 * light.exposure
+    if (Math.abs(renderer.toneMappingExposure - wantExp) > 0.002) {
+      renderer.toneMappingExposure += (wantExp - renderer.toneMappingExposure) * (exposureSnap ? 1 : Math.min(1, frameDt * 1.5))
+      exposureSnap = false; redraw = true
+    }
     if (active || redraw) { renderer.render(scene, camera); redraw = false }
     raf = requestAnimationFrame(loop)
   }
@@ -532,6 +550,13 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
       ref.turnFace(turn)
       frameCamera()
     },
+    sunOnScreen: () => {
+      const d = sunDir.copy(light.sun.position).sub(light.sun.target.position).normalize()
+      const fwd = camera.getWorldDirection(sunFwd)
+      const p = sunPt.copy(camera.position).addScaledVector(d, 600).project(camera)
+      return { x: (p.x + 1) / 2, y: (1 - p.y) / 2, front: d.dot(fwd) > -0.05 && p.z < 1, alt: Math.asin(Math.max(-1, Math.min(1, d.y))) }
+    },
+    exposure: () => renderer.toneMappingExposure,
     framing: () => ({ w: size.w, h: size.h, band: { ...band }, dist: Math.round(fogBase * 10) / 10, swing: Math.round(swing * 1000) / 1000 }),
     takeFrameTimes: () => times.splice(0, times.length),
     // EVERYTHING GOES (review I-6): the ground, the discs, the canvases drawn
