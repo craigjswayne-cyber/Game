@@ -10826,6 +10826,21 @@
    }
   },
   "tactics": {
+   "law3": {
+    "title": "Cobertura de primera línea",
+    "body": "Un equipo que no puede alinear un talonador y dos pilares juega melés sin disputa, para ambos lados. Las camisetas 16, 17 y 18 cubren la primera línea.",
+    "example": "Ejemplo: pierde un pilar sin pilar en el banquillo y la melé deja de ser un arma."
+   },
+   "briefs": {
+    "title": "Órdenes de los finalizadores",
+    "body": "Mismo papel copia al jugador sustituido. Impacto carga más y se cansa pronto. Calma placa y mantiene la disciplina. Reloj patea por territorio. Solo los tres primeros suplentes que entran con una orden la siguen.",
+    "example": "Ejemplo: da Impacto a los primeros delanteros que entren, no al último."
+   },
+   "bench": {
+    "title": "Reparto del banquillo",
+    "body": "Seis y dos o cuatro y cuatro hacen efecto hacia el minuto 64 y cuentan los suplentes que están en el campo: tres o más dan el efecto completo. Las tres primeras camisetas cubren la primera línea.",
+    "example": "Ejemplo: seis y dos con tres delanteros dentro en el minuto 64 añade empuje en el último cuarto."
+   },
    "kickers": {
     "title": "Pateadores",
     "body": "El primer pateador lanza todos los tiros a palos. El segundo le releva cuando el primero no está en el campo. Sin nadie nombrado, el ayudante da el tee al mejor pie en el campo.",

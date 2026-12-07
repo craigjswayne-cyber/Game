@@ -10887,6 +10887,21 @@
    }
   },
   "tactics": {
+   "law3": {
+    "title": "Copertura della prima linea",
+    "body": "Una squadra che non può schierare un tallonatore e due piloni gioca mischie no contest, per entrambe. Le maglie 16, 17 e 18 coprono la prima linea.",
+    "example": "Esempio: perdi un pilone senza piloni in panchina e la mischia non è più un'arma."
+   },
+   "briefs": {
+    "title": "Consegne ai finisher",
+    "body": "Stesso compito copia il giocatore sostituito. Impatto porta di più e si stanca presto. Calma placca e resta disciplinato. Cronometro calcia per il territorio. Solo i primi tre sostituti entrati con una consegna la seguono.",
+    "example": "Esempio: dai Impatto ai primi avanti che entrano, non all'ultimo."
+   },
+   "bench": {
+    "title": "Composizione della panchina",
+    "body": "Sei e due o quattro e quattro hanno effetto verso il 64' e contano i sostituti in campo in quel momento: tre o più danno l'effetto pieno. Le prime tre maglie coprono la prima linea.",
+    "example": "Esempio: sei e due con tre avanti entrati al 64' aggiunge spinta nell'ultimo quarto."
+   },
    "kickers": {
     "title": "Calciatori",
     "body": "Il primo calciatore tira ogni calcio ai pali. Il secondo subentra quando il primo non è in campo. Senza nomi, l'assistente affida il tee al miglior piede in campo.",

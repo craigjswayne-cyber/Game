@@ -10836,6 +10836,21 @@
    }
   },
   "tactics": {
+   "law3": {
+    "title": "Front-row cover",
+    "body": "A side that cannot field a hooker and two props has its scrums made uncontested, for both sides. Shirts 16, 17 and 18 cover the front row.",
+    "example": "Example: lose a prop with no prop on the bench and the scrum stops being a weapon."
+   },
+   "briefs": {
+    "title": "Finisher briefs",
+    "body": "Same job copies the player replaced. Impact carries more and tires quickly. Calm tackles and keeps discipline. Clock kicks for territory. Only the first three replacements sent on with a brief play to it.",
+    "example": "Example: give Impact to the first forwards on, not the last."
+   },
+   "bench": {
+    "title": "Bench split",
+    "body": "Six and two or four and four take effect at about 64 minutes and count the replacements on the pitch then: three or more give the full effect. The first three shirts cover the front row.",
+    "example": "Example: six and two with three forwards on by 64 minutes adds push in the last quarter."
+   },
    "kickers": {
     "title": "Goal kickers",
     "body": "The first kicker takes every kick at goal. The second takes over when the first is off the pitch. With nobody named, the assistant gives the tee to the best boot on the field.",

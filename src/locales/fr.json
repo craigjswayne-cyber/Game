@@ -11074,6 +11074,21 @@
       }
     },
     "tactics": {
+      "law3": {
+        "title": "Couverture de la première ligne",
+        "body": "Une équipe qui ne peut pas aligner un talonneur et deux piliers voit ses mêlées simulées, pour les deux camps. Les maillots 16, 17 et 18 couvrent la première ligne.",
+        "example": "Exemple : perdez un pilier sans pilier sur le banc et la mêlée n'est plus une arme."
+      },
+      "briefs": {
+        "title": "Consignes des finisseurs",
+        "body": "Même rôle copie le joueur remplacé. Impact porte plus et se fatigue vite. Calme plaque et reste discipliné. Chrono joue au pied pour le territoire. Seuls les trois premiers remplaçants entrés avec une consigne la suivent.",
+        "example": "Exemple : donnez Impact aux premiers avants qui entrent, pas au dernier."
+      },
+      "bench": {
+        "title": "Composition du banc",
+        "body": "Six-deux ou quatre-quatre prennent effet vers la 64e minute et comptent les remplaçants alors sur le terrain : trois ou plus donnent l'effet complet. Les trois premiers maillots couvrent la première ligne.",
+        "example": "Exemple : un six-deux avec trois avants entrés à la 64e ajoute de la poussée dans le dernier quart."
+      },
       "kickers": {
         "title": "Buteurs",
         "body": "Le premier buteur prend tous les coups de pied au but. Le second le remplace quand le premier n'est plus sur le terrain. Sans nom, l'adjoint confie le tee au meilleur pied présent.",

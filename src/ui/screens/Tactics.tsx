@@ -18,7 +18,7 @@ import { noteUse } from '../../game/usage'
 import { BRIEFS, SPLITS, actualSplit, benchFrontRow, benchSeats, briefForSeat, refillBench, splitFor, type BenchSplit, type Brief } from '../../game/bench'
 import { t } from '../../game/i18n'
 import { subjectVar } from '../../game/gender'
-import { BenchClock, BriefIcon, ExitDiagram, KickStyleDiagram, LineoutDiagram, PREP_ICON, PenaltyDiagram, ScrumDiagram, SplitPips, TheReplacements } from '../tacticsArt'
+import { BriefIcon, ExitDiagram, KickStyleDiagram, LineoutDiagram, PREP_ICON, PenaltyDiagram, ScrumDiagram, SplitPips, TheReplacements } from '../tacticsArt'
 import { Glyph } from '../glyphs'
 import { IcoChevron } from '../icons'
 import { OppReportCard, ResponsePlans, usePrepOpponent } from '../OppReport'
@@ -305,7 +305,8 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
                 <div className="tq-lead-art">{kind === 'lineout' ? <LineoutDiagram call={cur.id} /> : <ScrumDiagram call={cur.id} />}</div>
                 <div className="tq-lead-txt">
                   <b className="tq-lead-name">{t(cur.name)}</b>
-                  <Bar value={Math.round(ce.drilled)} label={t('tacticsScreen.drilled', { pct: Math.round(ce.drilled) })} figure="" tone="action" />
+                  <span className="tq-lead-n">{t('tacticsScreen.drilled', { pct: Math.round(ce.drilled) })}</span>
+                  <Bar value={Math.round(ce.drilled)} tone="action" />
                   <Tag tone={ce.mult >= 1.02 ? 'gold' : ce.mult <= 0.98 ? 'danger' : undefined}>
                     {(ce.mult >= 1.02 ? t('tacticsScreen.worth', { pct: Math.round((ce.mult - 1) * 100) })
                       : ce.mult <= 0.98 ? t('tacticsScreen.costing', { pct: Math.round((1 - ce.mult) * 100) }) : t('tacticsScreen.aboutLevel')).replace(/^[,\u3001\uff0c\s]+/, '')}
@@ -450,63 +451,71 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
 
 
       {ttab === 'bench' && <>
-        {/* The bench economy (F4). Eight replacements used to be eight fixed
-            seats whose only job was replacing tired men. A modern 23 is an
-            argument about the last twenty minutes, so it is a page. */}
+        {/* The bench economy (F4): a modern 23 is an argument about the last
+            twenty minutes, so it is a page. One sheet since 2.0, in the
+            owner's order (round 5): the split as three sets of pips, the
+            eight on the grass with what each has been told, then the briefs
+            that change them. The two paragraphs under the clock and the key
+            to the briefs are the "?" (help.tactics.bench, help.tactics.briefs). */}
+        <Sheet className="tq-sheet" data-tq="bench">
         {(() => {
           const want = splitFor(club)
           const got = actualSplit(game, club)
           const legal = benchFrontRow(game, club)
           if (legal && want === got) return null
           return (
-            <div className="card" style={{ ...acc(legal ? 'var(--gold)' : 'var(--danger)') }}>
-              <div className="meta">
-                {!legal && <b style={{ color: 'var(--danger)' }}>{t('tacticsScreen.noFrontRow')}</b>}
-                {!legal
-                  ? t('tacticsScreen.law3')
-                  : t('tacticsScreen.splitMismatch', {
-                      want: t(SPLITS.find(x => x.id === want)?.name ?? '').toLowerCase(),
-                      got: t(SPLITS.find(x => x.id === got)?.name ?? '').toLowerCase(),
-                    })}
-              </div>
-            </div>
+            <Section data-bench-warn={legal ? 'split' : 'law3'} help={legal ? undefined : 'tactics.law3'}
+              title={<Tag tone={legal ? 'gold' : 'danger'}>{legal ? t(SPLITS.find(x => x.id === got)?.name ?? '') : t('tacticsScreen.noFrontRow').trim().replace(/[.\u3002]$/, '')}</Tag>}>
+              {legal && <div className="tq-lead-d" style={{ marginTop: 0 }}>{t('tacticsScreen.splitMismatch', {
+                want: t(SPLITS.find(x => x.id === want)?.name ?? '').toLowerCase(),
+                got: t(SPLITS.find(x => x.id === got)?.name ?? '').toLowerCase(),
+              })}</div>}
+            </Section>
           )
         })()}
-        <SectionTitle sub={t('tacticsScreen.the23Sub')}>{t('tacticsScreen.benchSplit')}</SectionTitle>
-        <div className="routine-grid split-grid">
-          {SPLITS.map(sp => {
-            const on = splitFor(club) === sp.id
-            const fw = sp.seats.filter(x => ['LP', 'HK', 'TP', 'LK', 'FL', 'N8'].includes(x.pos[0])).length
-            return (
-              <button key={sp.id} className={`speech-tile${on ? ' sel' : ''}`} aria-pressed={on} data-split={sp.id}
-                onClick={() => {
-                  tac.bench = sp.id as BenchSplit
-                  // the seats changed shape, so the men in them are re-chosen
-                  refillBench(game, club)
-                  touch()
-                }}>
-                <b>{t(sp.name)}</b>
-                {/* the pips say the count; the words stay for a screen reader */}
-                <SplitPips seats={sp.seats} label={t('tacticsScreen.splitCount', { fw, bk: 8 - fw })} />
-                <span className="d">{t(sp.desc)}</span>
-              </button>
-            )
-          })}
-        </div>
-        <BenchClock neutral={splitFor(club) === '5-3'} />
-        {/* THE BENCH PAGE, IN ITS ORDER (owner, round 5: "bench splits and
-            then replacements listed and then finisher briefs"). The fifteen
-            drawn on grass that used to open the tab are gone; the eight men
-            the split seats, with what each has been told, follow it. */}
-        <SectionTitle>{t('tacticsScreen.b23Bench')}</SectionTitle>
-        <TheReplacements game={game} club={club} />
-        <SectionTitle sub={t('tacticsScreen.finisherBriefsSub')}>{t('tacticsScreen.finisherBriefs')}</SectionTitle>
-        {/* Folded until asked for (1.8.0). When the drawn 23 arrived it put
-            every replacement and his brief at the top of this tab, and the
-            eight rows below then listed the same eight men a second time: the
-            page went from under three screenfuls to nearly four on a landscape
-            phone (scrollaudit). The drawing is the reading; this is the
-            changing, and a full-width row keeps the 44px tap floor. */}
+        <Section title={t('tacticsScreen.benchSplit')} help="tactics.bench">
+          <div className="routine-grid split-grid tq-tiles">
+            {SPLITS.map(sp => {
+              const on = splitFor(club) === sp.id
+              const fw = sp.seats.filter(x => ['LP', 'HK', 'TP', 'LK', 'FL', 'N8'].includes(x.pos[0])).length
+              return (
+                <button key={sp.id} className={`speech-tile${on ? ' sel' : ''}`} aria-pressed={on} data-split={sp.id} title={t(sp.desc)}
+                  onClick={() => {
+                    tac.bench = sp.id as BenchSplit
+                    // the seats changed shape, so the men in them are re-chosen
+                    refillBench(game, club)
+                    touch()
+                  }}>
+                  <span className="tq-split-n k-n" aria-hidden="true">{fw}<i>:</i>{8 - fw}</span>
+                  {/* the pips say the count; the words stay for a screen reader */}
+                  <SplitPips seats={sp.seats} label={t('tacticsScreen.splitCount', { fw, bk: 8 - fw })} />
+                  <b>{t(sp.name)}</b>
+                </button>
+              )
+            })}
+          </div>
+          <div className="tq-lead-d">{t(SPLITS.find(x => x.id === splitFor(club))?.desc ?? '')}</div>
+          {/* when the bench counts: the two rules the engine has, on the match's clock */}
+          <div className="tq-clock" role="img" aria-label={t('tacticsScreen.bclockTitle')}>
+            <div className="bclock-bar"><span className="bclock-late" /><span className="bclock-ht" /><span className="bclock-mark" /></div>
+            <div className="bclock-axis">
+              <span style={{ left: '0%' }}>0'</span><span style={{ left: '50%' }}>40'</span>
+              <span style={{ left: '80%' }}>64'</span><span style={{ left: '100%' }}>80'</span>
+            </div>
+          </div>
+        </Section>
+        <Section title={t('tacticsScreen.b23Bench')}>
+          <div className="tq-bench">
+            <svg className="tq-posts-g" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              {[0, 1, 2, 3, 4, 5].map(i => <rect key={i} x={i * 20} y={0} width={20.5} height={40} style={{ fill: i % 2 ? 'var(--hl-grass-b)' : 'var(--hl-grass-a)' }} />)}
+              <line x1={0} y1={1.2} x2={120} y2={1.2} style={{ stroke: 'var(--dg-chalk)', strokeWidth: 0.7 }} />
+            </svg>
+            <TheReplacements game={game} club={club} />
+          </div>
+        </Section>
+        <Section title={t('tacticsScreen.finisherBriefs')} help="tactics.briefs">
+        {/* Folded until asked for (1.8.0): the drawing is the reading; this
+            is the changing, and a full-width row keeps the 44px tap floor. */}
         <button className="btn ghost block" aria-expanded={briefsOpen} data-briefs-toggle
           onClick={() => setBriefsOpen(v => !v)}>
           {t(briefsOpen ? 'tacticsScreen.closeBriefs' : 'tacticsScreen.changeBriefs')}
@@ -520,14 +529,13 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
             return (
               <div className="brief-row" key={i}>
                 <div className="brief-who">
-                  <span className="num has-disc"><Disc club={club} num={seat.shirt} size={24} /></span>
-                  <PosBadge pos={seat.pos[0]} />
-                  <span className="nm">{p ? p.name : <span className="muted">{t('tacticsScreen.emptySeat')}</span>}</span>
+                  <span className="num has-disc"><Disc kit={kit} num={seat.shirt} size={24} /></span>
+                  <span className="nm">{p ? surname(p.name) : <span className="muted">{t('tacticsScreen.emptySeat')}</span>}</span>
                 </div>
                 <div className="preset-row">
                   {BRIEFS.map(b => (
-                    <button key={b.id} className={`preset-chip${cur === b.id ? ' on' : ''}`} title={t(b.desc)}
-                      aria-pressed={cur === b.id} data-brief={b.id}
+                    <button key={b.id} className={`preset-chip${cur === b.id ? ' on' : ''}`} title={`${t(b.name)}. ${t(b.desc)}`}
+                      aria-label={t(b.name)} aria-pressed={cur === b.id} data-brief={b.id}
                       onClick={() => {
                         const arr = [...(tac.briefs ?? new Array(8).fill(null))]
                         while (arr.length < 8) arr.push(null)
@@ -541,17 +549,9 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
             )
           })}
         </div>
-        {/* what each brief means, said once under the eight rows: the chips
-            only carry it as a tooltip, and a phone has no hover */}
-        <div className="brief-key">
-          {BRIEFS.map(b => (
-            <div key={b.id} className="brief-key-row">
-              <BriefIcon brief={b.id} />
-              <span><b>{t(b.name)}</b> {t(b.desc)}</span>
-            </div>
-          ))}
-        </div>
         </>}
+        </Section>
+        </Sheet>
         <div className="spacer" />
       </>}
 

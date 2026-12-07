@@ -6,8 +6,15 @@
    with its drawing, and the dial (a bar with a clear mark). Prefix tq-. */
 
 .tq-sheet { margin-top: 8px; }
-/* every drawing on this screen stands on the board's grass */
-.tq { --hl-grass-a: #3a7034; --hl-grass-b: #3f7839; }
+/* every drawing on this screen stands on the board's grass (Craig, 6 Dec:
+   the pitch, as the team sheet board and the match have it), not the slate
+   board 11-tactics.css gives a diagram elsewhere */
+.tq svg.dg, .tq .tq-posts-g {
+  --hl-grass-a: #3a7034; --hl-grass-b: #3f7839;
+  --dg-chalk: rgba(255, 255, 255, 0.78); --dg-chalk-soft: rgba(255, 255, 255, 0.42); --dg-chalk-faint: rgba(255, 255, 255, 0.2);
+  --dg-shade: rgba(0, 0, 0, 0.14);
+  outline: 0;
+}
 
 /* ---- the pitch: grass is the world, not glass ---- */
 .tq-pitch.form-pitch {
@@ -61,7 +68,8 @@
 .tq-lead-art { border-radius: var(--radius-sm); overflow: hidden; line-height: 0; border: 1px solid var(--glass-line); }
 .tq-lead-art svg.dg { display: block; width: 100%; height: auto; }
 .tq-lead-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
-.tq-lead-txt .k-bar { width: 100%; }
+.tq-lead-txt .k-bar { width: 100%; padding: 0; }
+.tq-lead-n { font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; letter-spacing: .4px; color: var(--text-secondary); margin-bottom: -4px; }
 .tq-lead-name { font-family: var(--cond); font-weight: 700; font-size: 1.375rem; line-height: 1.05; color: var(--text-primary); overflow-wrap: anywhere; }
 .tq-lead-d { grid-column: 1 / -1; margin-top: 6px; font-size: 0.8125rem; line-height: 1.35; color: var(--text-secondary); }
 
@@ -101,3 +109,25 @@
 }
 .tq-kicker-nm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; line-height: 1.1; }
 .tq-kicker-n { font-family: var(--cond); font-weight: 700; font-size: 0.75rem; color: var(--on-art-soft); font-variant-numeric: tabular-nums; }
+
+/* ---- the bench: the split as a figure and pips, the eight on the grass ---- */
+.tq .split-grid.tq-tiles > .speech-tile { align-items: center; gap: 5px; padding: 8px 4px; }
+.tq-split-n { font-size: 1.75rem; line-height: 1; color: var(--text-secondary); }
+.tq-split-n i { font-style: normal; padding: 0 2px; color: var(--text-muted); }
+.tq .speech-tile.sel .tq-split-n { color: var(--text-primary); }
+.tq .split-grid .split-pips { margin: 0; gap: 3px; justify-content: center; }
+.tq .split-grid .split-pips i { width: 8px; height: 8px; }
+.tq-clock { margin-top: 12px; }
+.tq-clock .bclock-bar { margin-top: 0; }
+.tq-bench { position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--glass-line); isolation: isolate; padding: 12px 4px 10px; }
+.tq-bench .b23 { margin: 0; }
+.tq-bench .b23-bench { background: none; border: 0; padding: 0; }
+.tq-bench .b23-seats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 2px; }
+.tq-bench .b23-seat { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 0; background: none; border: 0; color: var(--on-art); text-align: center; }
+.tq-bench .b23-seat .pos-badge { display: none; }
+.tq-bench .b23-sname { max-width: 100%; font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; line-height: 1.1; color: var(--on-art); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+.tq-bench .b23-brief { font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; color: var(--on-art-soft); }
+.tq-bench .b23-brief.on { color: var(--on-gold); background: var(--gold-fill); border-radius: var(--radius-xs); padding: 0 4px; }
+.tq-bench .b23-brief .brief-ico svg { width: 12px; height: 12px; }
+.tq .brief-list { margin: 8px 0 0; padding: 0; }
+.tq .brief-row { padding: 6px 0; border-top: 1px solid var(--glass-line); background: none; border-radius: 0; }

@@ -10880,6 +10880,21 @@
    }
   },
   "tactics": {
+   "law3": {
+    "title": "Voorry-dekking",
+    "body": "'n Span wat nie 'n haker en twee stutte kan opstel nie, se skrums word onbetwis, vir albei spanne. Truie 16, 17 en 18 dek die voorry.",
+    "example": "Voorbeeld: verloor 'n stut sonder 'n stut op die bank en die skrum is nie meer 'n wapen nie."
+   },
+   "briefs": {
+    "title": "Opdragte vir afsluiters",
+    "body": "Selfde werk kopieer die speler wat vervang is. Impak dra meer en word gou moeg. Kalm duik en hou dissipline. Horlosie skop vir gebied. Net die eerste drie plaasvervangers wat met 'n opdrag opgaan, speel daarvolgens.",
+    "example": "Voorbeeld: gee Impak aan die eerste voorspelers wat opgaan, nie die laaste nie."
+   },
+   "bench": {
+    "title": "Bankverdeling",
+    "body": "Ses en twee of vier en vier tree op omtrent 64 minute in werking en tel die plaasvervangers wat dan op die veld is: drie of meer gee die volle effek. Die eerste drie truie dek die voorry.",
+    "example": "Voorbeeld: ses en twee met drie voorspelers op teen 64 minute gee meer stoot in die laaste kwart."
+   },
    "kickers": {
     "title": "Stelskoppers",
     "body": "Die eerste skopper neem elke skop pale toe. Die tweede neem oor wanneer die eerste van die veld af is. Met niemand benoem nie, gee die assistent die bal aan die beste skopper op die veld.",
