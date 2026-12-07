@@ -24,7 +24,8 @@
 }
 
 /* ---- the sheet and its sections ---- */
-.k-sheet { padding: 2px 14px 12px; }
+/* named with .card so it wins wherever this file lands beside 04-cards.css */
+.card.k-sheet { padding: 2px 14px 12px; }
 .k-sec { padding: 14px 0; border-top: 1px solid var(--glass-line); min-width: 0; }
 .k-sheet > .k-sec:first-child { border-top: 0; }
 .k-h {
