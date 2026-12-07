@@ -113,7 +113,7 @@ export default function Jobs() {
           </span>
           {/* THE ODDS BEFORE THE ANSWER (1.8.6): the one fact that decides it */}
           {cold === 0 && (
-            <Ring size={64} pct={band / 4} centre={word} word label={t('world.jbOddsL')} title={`${t('world.jbProspects')}${word}`}
+            <Ring size={72} pct={band / 4} centre={word} word label={t('world.jbOddsL')} title={`${t('world.jbProspects')}${word}`}
               tone={chance > 0.65 ? 'action' : chance > 0.35 ? 'gold' : 'danger'} />
           )}
         </div>
