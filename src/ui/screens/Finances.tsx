@@ -11,12 +11,14 @@ import { endingText, type Ending } from '../purchase'
 import { canTownCollection } from '../../game/rewarded'
 import { staffWageBill } from '../../game/staff'
 import { OBJECTIVE_DEFS } from '../../game/objectives'
-import { boardTarget } from '../../game/chairman'
+import { boardTarget, chairWish } from '../../game/chairman'
+import { leaguePos } from '../../game/schedule'
+import { Crest } from '../crest'
 import { MARQUEE_SLOTS, capBill, capPosition, capWord, marqueeOpen, wageRoom } from '../../game/cap'
 import { SectionTitle, RewardedButton, spotNote } from '../components'
 import { AdPlaceMark } from '../FloorAd'
 import { IcoClock, IcoOpen, IcoTick } from '../icons'
-import { t } from '../../game/i18n'
+import { ord, t } from '../../game/i18n'
 import { bookEvent, bookedThisWeek, eventFee, eventSlate, isCloseSeason } from '../../game/closeseason'
 import {
   CLAUSES, SLOTS, clauseActive, commercialWeekly, dealWeekly, endDealEarly, marketRate,
@@ -30,16 +32,15 @@ import { sheetOf } from '../../game/books'
 import { RELEASE_STEP, belowReserve, cashReserve, releasable, releaseBlock, releaseToBudget } from '../../game/treasury'
 import { requestFunds } from '../../game/season'
 import { optionParts, prose } from '../../game/quotes'
-import { OptionLabel } from '../OptionLabel'
 import { isBoardroom } from '../../game/media'
 import { INJECT_TIERS, injectionsLeft, userWageBudget, type InjectTier } from '../../game/grants'
-import { acc, accLine } from '../accent'
+import { acc } from '../accent'
 import { proBlocksMoney } from '../../game/prochallenge'
 import '../styles/s9-common.css'
 import '../styles/s9-finances.css'
 import { FAN_CAUSES } from '../../game/fans'
 import { Disc } from '../Disc'
-import { Bar, Figure, FigureRow, Help, Meter, Notes, Section, Sheet, StatGrid, Tag, TagRow, Timeline, type TagItem } from '../kit/index'
+import { Bar, Figure, FigureRow, Help, Meter, Notes, Ring, Section, Sheet, StatGrid, Tag, TagRow, Timeline, type TagItem } from '../kit/index'
 import { brandLook } from '../../world/sponsors'
 
 /** a wage with its sign: room is a plus, over the limit a minus */
@@ -146,15 +147,9 @@ export default function Finances() {
         <button className={ftab === 'cap' ? 'active' : ''} onClick={() => setFtab('cap')}>{t('finances.tabCapSquad')}</button>
         <button className={ftab === 'board' ? 'active' : ''} onClick={() => setFtab('board')}>{t('finances.tabBoard')}</button>
       </div>
-      {/* The other tabs keep a one-line summary of the money; the Finances tab
-          carries the full sheet below instead, so it does not say it twice. */}
-      {ftab !== 'money' && (
-        <div className="chips">
-          <span className="chip">{t('finances.cashInBank')} <b style={{ color: club.balance < 0 ? 'var(--text-negative)' : undefined }}><CountUp value={club.balance} format={fmtMoney} memo={`bal:${game.seed}`} /></b></span>
-          <span className="chip">{t('finances.transferLeft')} <b><CountUp value={club.budget} format={fmtMoney} memo={`budget:${game.seed}`} /></b></span>
-          <span className="chip">{t('finances.wageBill')} <b>{fmtWage(wages)}{t('common.perWeek')}</b></span>
-        </div>
-      )}
+      {/* The other tabs used to open on three chips of the money (cash, budget,
+          wage bill). Each tab now leads with its own figures, and the money
+          is the Finances tab's lead, so the chips said it twice (2.0 menus). */}
       {ftab === 'money' && <>
       {/* ---- THE BALANCE SHEET (1.8.0) ----
           Owner: "Can we make the financial page more clear and like a balance
@@ -649,13 +644,15 @@ export default function Finances() {
                   <Figure size="lg" value={room} format={signedWage} unit={t('common.perWeek')} tone={room < 0 ? 'danger' : undefined}
                     label={t(pos.cap != null ? 'finances.capHeadroom' : 'finances.wageHeadroom')} memo={`caproom:${game.seed}`} />
                 )}
-                <Figure value={bill} format={fmtWage} still label={t('finances.countedWages')} />
-                <Figure value={limit != null ? fmtWage(limit) : t('finances.noLimit')} label={t(pos.cap != null ? 'finances.salaryCapRow' : 'finances.wageBudget')} />
               </FigureRow>
+              {limit == null && <FigureRow><Figure value={bill} format={fmtWage} still label={t('finances.countedWages')} /><Figure value={t('finances.noLimit')} label={t('finances.wageBudget')} /></FigureRow>}
               {limit != null && (
                 <div className="f9-capbar" role="img" aria-label={`${t('finances.countedWages')} ${fmtWage(bill)}${t('common.perWeek')}, ${capWord(pos)}`}>
                   <Bar value={bill} max={span} tick={limit} tone={tone} />
-                  <div className="f9-capends" aria-hidden><span>0</span><span style={{ left: `${Math.min(100, limit / span * 100)}%` }}>{fmtWage(limit)}</span></div>
+                  <FigureRow className="f9-capkey">
+                    <Figure size="sm" value={bill} format={fmtWage} still label={t('finances.countedWages')} />
+                    <Figure size="sm" value={limit} format={fmtWage} still label={t(pos.cap != null ? 'finances.salaryCapRow' : 'finances.wageBudget')} />
+                  </FigureRow>
                 </div>
               )}
               {tags.length > 0 && <TagRow tags={tags} className="f9-tags" />}
@@ -689,63 +686,102 @@ export default function Finances() {
           </Sheet>
         )
       })()}
-      {ftab === 'board' && <>
-      <BoardDecisions />
-      {SHOW_FAN_SENTIMENT && <FanSentiment />}
-      {/* asking the board for transfer funds is a boardroom matter, and it
-          lived on the money tab, which was the deepest page in the game
-          (scrollaudit, 3.3 screenfuls); the ask and the town collection sit
-          with the objectives and the confidence now (1.6.5) */}
-      {askMsg && <div className="card" style={{ ...acc('var(--gold)') }}>{askMsg}</div>}
-      {rewardedAvailable('collection') && canTownCollection(game) && (
-        <div className="card" style={{ ...acc('var(--gold)') }}>
-          <h3 style={{ fontSize: '0.875rem' }}>{t('till.townTitle')}</h3>
-          <div className="meta">{t('till.townBody')}</div>
-          <RewardedButton place="collection" label={t('till.watchTown')} style={{ marginTop: 6 }}
-            onDone={out => {
-              if (out === 'completed') {
-                const amt = rewardTown()
-                setAskMsg(amt != null ? t('till.townDone', { amount: fmtMoney(amt) }) : t('till.favourGone'))
-              } else setAskMsg(spotNote(out))
-            }} />
-        </div>
-      )}
-      <button className="btn ghost block" disabled={asked} onClick={() => {
-        if (asked) return
-        setAskMsg(requestFunds(game))
-        touch()
-      }}>
-        {t(asked ? 'finances.askedThisSeason' : 'finances.askBoard')}
-      </button>
-      <SectionTitle>{t('finances.seasonObjectives')}</SectionTitle>
-      <div className="card" style={{ marginTop: 6 }}>
-        <h3 style={{ fontSize: '1rem' }}>{t('finances.boardExpects', { objective: t(boardTarget(game, club.id).text) })}</h3>
-        {(game.objectives ?? []).map(id => {
-          const def = OBJECTIVE_DEFS.find(o => o.id === id)
-          if (!def || !def.applies(game)) return null
-          const ok = def.met(game)
-          // banked means it cannot be lost, so a tick is honest. A standing
-          // condition only settles in May (see ObjectiveDef.banked and the
-          // Bedford report behind it), so it reads as on course until then.
-          const done = ok && def.banked
-          return (
-            <div key={id} style={{ display: 'flex', gap: 8, marginTop: 8, fontSize: '0.8125rem', alignItems: 'flex-start' }}>
-              <span className="obj-mark" style={{ color: done ? 'var(--text-positive)' : ok ? 'var(--gold)' : 'var(--text-muted)' }}>
-                {done ? <IcoTick /> : ok ? <IcoClock /> : <IcoOpen />}
-              </span>
-              <span style={{ color: done ? 'var(--text-positive)' : 'var(--text-secondary)' }}>
-                {t(def.textKey(game))}
-                {/* what it is worth is said once, in the message the day it is
-                    met (owner, round 5; season.ts and rollover.ts news.objPaid) */}
-              </span>
-            </div>
-          )
-        })}
-      </div>
-      {/* the confidence meter moved to Club Information (1.8.0, owner: the
-          board belongs there); the objectives it is judged on stay here */}
-      <BoardFunds />
-      </>}
+      {ftab === 'board' && (() => {
+        // THE BOARD ON ONE SHEET (2.0 menus). The lead is the aim drawn on
+        // the league's own ladder with the club's crest where it stands
+        // today, beside the board's confidence as a ring. The chairman gets
+        // one line; what the board expects in words, and his wish, are in
+        // the Notes. The confidence also stays on Club information, where
+        // the board's doors are (owner, 1.8.0).
+        const aim = boardTarget(game, club.id)
+        const table = game.comps[club.leagueId]?.table
+        const size = table?.length ?? 0
+        const now = leaguePos(table, club.id)
+        const conf = Math.round(club.boardConfidence)
+        const wish = chairWish(game)
+        const objs = (game.objectives ?? []).map(id => OBJECTIVE_DEFS.find(o => o.id === id)).filter((d): d is NonNullable<typeof d> => !!d && d.applies(game))
+        return (
+          <Sheet className="f9-sheet" data-fin-board>
+            <Section title={t('finances.seasonObjectives')} help="finances.boardAim">
+              <div className="f9-boardlead">
+                <Ring pct={conf / 100} centre={conf} label={t('finances.boardConfidence')} size={88}
+                  tone={conf > 60 ? 'action' : conf > 30 ? 'gold' : 'danger'} />
+                <div className="f9-aim">
+                  <FigureRow>
+                    <Figure tone="gold" value={ord(aim.pos)} label={t('finances.aim')} />
+                    <Figure value={now ? ord(now) : '-'} tone={now > aim.pos ? 'danger' : undefined} label={t('finances.placeNow')} />
+                  </FigureRow>
+                  {size > 1 && (
+                    <div className="f9-ladder" role="img" aria-label={t('finances.boardExpects', { objective: t(aim.text) })}>
+                      {Array.from({ length: size }, (_, i) => (
+                        <i key={i} className={`${i < aim.pos ? 'aim' : ''}${i + 1 === now ? ' me' : ''}`}>
+                          {i + 1 === now && <Crest club={club} size={20} mr={0} />}
+                        </i>
+                      ))}
+                    </div>
+                  )}
+                  {size > 1 && <div className="f9-ladder-k" aria-hidden><span>1</span><span>{size}</span></div>}
+                </div>
+              </div>
+              <div className="f9-said">
+                {t(conf > 75 ? 'finances.boardDelighted' : conf > 50 ? 'finances.boardSatisfied' : conf > 30 ? 'finances.boardExpectsBetter' : 'finances.boardImpatient')}
+              </div>
+              {objs.length > 0 && (
+                <div className="f9-objs">
+                  {objs.map(def => {
+                    const ok = def.met(game)
+                    // banked means it cannot be lost, so a tick is honest. A standing
+                    // condition only settles in May (see ObjectiveDef.banked and the
+                    // Bedford report behind it), so it reads as on course until then.
+                    const done = ok && def.banked
+                    return (
+                      <div key={def.id} className={`f9-obj${done ? ' done' : ok ? ' on' : ''}`}>
+                        <span className="obj-mark">{done ? <IcoTick /> : ok ? <IcoClock /> : <IcoOpen />}</span>
+                        {/* what it is worth is said once, in the message the day it is
+                            met (owner, round 5; season.ts and rollover.ts news.objPaid) */}
+                        <span>{t(def.textKey(game))}</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </Section>
+            <BoardDecisions />
+            {SHOW_FAN_SENTIMENT && <FanSentiment />}
+            {/* asking the board for transfer funds is a boardroom matter (1.6.5);
+                the budget it would add to is the figure beside the ask */}
+            <Section title={t('finances.transferLeft')}>
+              <div className="f9-ask">
+                <Figure value={club.budget} format={fmtMoney} label={t('finances.transferLeft')} memo={`budget:${game.seed}`} />
+                <button className="btn ghost" disabled={asked} onClick={() => {
+                  if (asked) return
+                  setAskMsg(requestFunds(game))
+                  touch()
+                }}>
+                  {t(asked ? 'finances.askedThisSeason' : 'finances.askBoard')}
+                </button>
+              </div>
+              {askMsg && <div className="f9-said" role="status">{askMsg}</div>}
+            </Section>
+            {rewardedAvailable('collection') && canTownCollection(game) && (
+              <Section title={t('till.townTitle')} help="finances.town">
+                <RewardedButton place="collection" label={t('till.watchTown')}
+                  onDone={out => {
+                    if (out === 'completed') {
+                      const amt = rewardTown()
+                      setAskMsg(amt != null ? t('till.townDone', { amount: fmtMoney(amt) }) : t('till.favourGone'))
+                    } else setAskMsg(spotNote(out))
+                  }} />
+              </Section>
+            )}
+            <BoardFunds />
+            <Notes>
+              <p>{t('finances.boardExpects', { objective: t(aim.text) })}</p>
+              {wish && <p>{t('arc.chairWish', { wish_k: `arc.wish.${wish}` })}</p>}
+            </Notes>
+          </Sheet>
+        )
+      })()}
       {/* the floor of every Finances tab carries a banner (owner, 1.8.7:
           "On the bottom of all financial tabs"). Below the last control on
           the page, so it never sits between a tap and what the tap was for. */}
@@ -820,32 +856,26 @@ function BoardFunds() {
     setBusy(false)
   }
 
+  const said = msg?.key === 'charter' && <div className="f9-said sheet-log" role="status">{msg.text}</div>
   return (
-    <>
-      <SectionTitle>{t('till.boardTitle')}</SectionTitle>
-
+    <Section title={t('till.charterTitle')} help="finances.charter" right={t('till.boardTitle')}>
       {game.uncapped ? (
-        <div className="card" style={{ ...acc('var(--gold)') }}>
-          <h3 style={{ fontSize: '1rem' }}>{t('till.charterTitle')}</h3>
-          <div className="meta">{t('till.charterSigned')}</div>
-          {/* the signing tap's own answer renders HERE, because the card it
-              belonged to just changed into this branch - dropping it is the
+        <>
+          <div className="f9-line">{t('till.charterSigned')}</div>
+          {/* the signing tap's own answer renders HERE, because the branch it
+              belonged to just changed into this one - dropping it is the
               vanishing-reply bug replyreach.mjs polices, met again one screen
               over (storeprobe caught this one) */}
-          {msg?.key === 'charter' && (
-            <div className="meta sheet-log" style={{ marginTop: 8, ...accLine('var(--gold)'), paddingLeft: 8 }}>{msg.text}</div>
-          )}
-        </div>
+          {said}
+        </>
       ) : (
-        <div className="card">
-          <h3 style={{ fontSize: '1rem' }}>{t('till.charterTitle')}</h3>
-          <div className="meta">{t('till.charterBody')}</div>
+        <>
           {hasEntitlement(CHARTER_SKU) ? (
             !confirmCharter ? (
-              <button className="btn ghost block" style={{ marginTop: 8 }} disabled={busy}
+              <button className="btn ghost block" disabled={busy}
                 onClick={() => setConfirmCharter(true)}>{t('till.charterApply')}</button>
             ) : (
-              <div className="btn-row" style={{ marginTop: 8 }}>
+              <div className="btn-row f9-acts">
                 <button className="btn danger" disabled={busy}
                   onClick={() => { setConfirmCharter(false); if (signCharter()) setMsg({ key: 'charter', text: t('till.charterDone') }) }}>
                   {t('till.charterConfirm')}
@@ -854,17 +884,15 @@ function BoardFunds() {
               </div>
             )
           ) : (
-            <button className="btn gold block" style={{ marginTop: 8 }} disabled={busy} onClick={() => { void buyCharter() }}>
+            <button className="btn gold block" disabled={busy} onClick={() => { void buyCharter() }}>
               {busy ? t('till.asking') : t('till.buy')}
             </button>
           )}
-          {msg?.key === 'charter' && (
-            <div className="meta sheet-log" style={{ marginTop: 8, ...accLine('var(--gold)'), paddingLeft: 8 }}>{msg.text}</div>
-          )}
-        </div>
+          {said}
+        </>
       )}
-      <div className="muted" style={{ padding: '4px 16px 10px', fontSize: '0.75rem' }}>{t('till.fineprint')}</div>
-    </>
+      <div className="f9-fine">{t('till.fineprint')}</div>
+    </Section>
   )
 }
 
@@ -1046,53 +1074,66 @@ function BalanceChart({ game }: { game: GameState }) {
 function BoardDecisions() {
   const game = useStore(s => s.game)!
   const answer = useStore(s => s.answerPressOption)
+  /** the question opened to its full length */
+  const [wide, setWide] = useState<number | null>(null)
   const open = game.press.filter(p => !p.answered && isBoardroom(p))
   const done = game.press
     .filter(p => p.answered && isBoardroom(p) && p.season === game.season)
     .reverse()
   if (!open.length && !done.length) return null
+  const answered = done.filter(item => optionParts(pressAnswer(item)).main)
   return (
-    <>
-      <SectionTitle>{t('finances.boardDecisions')}</SectionTitle>
-      {open.map(item => (
-        <div key={item.id} className="card">
-          <div className="press-q" style={{ padding: 0, marginBottom: 10 }}>{prose(pressQuestion(item))}</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {item.options.map((o, i) => (
-              <button key={i} className="btn ghost" style={{ textAlign: 'left' }}
-                onClick={() => answer(item.id, i)}>
-                <OptionLabel text={pressLabel(o)} />
-              </button>
-            ))}
+    <Section title={t('finances.boardDecisions')} right={open.length ? <b className="k-n">{open.length}</b> : undefined} data-board-decisions>
+      {open.map(item => {
+        const full = wide === item.id
+        return (
+          <div key={item.id} className="f9-dec">
+            {/* the question is the board's voice: two lines of it, the rest on a tap */}
+            <button type="button" className={`f9-q${full ? ' open' : ''}`} aria-expanded={full} onClick={() => setWide(full ? null : item.id)}>
+              {prose(pressQuestion(item))}
+            </button>
+            {item.options.map((o, i) => {
+              const { main, detail } = optionParts(pressLabel(o))
+              return (
+                <button key={i} type="button" className="f9-opt" onClick={() => answer(item.id, i)}>
+                  <span>{main}</span>
+                  {detail && <b className={`k-n${/^[−-]/.test(detail) ? ' neg' : ''}`}>{detail}</b>}
+                </button>
+              )
+            })}
           </div>
-        </div>
-      ))}
+        )
+      })}
       {/* WHAT WAS DECIDED, ONE LINE EACH (owner, 1.8.3: "too much text on
           here"). The question and the reaction were the story of the choice;
           once it is made, the page only needs the choice and its figure. */}
       {/* A DECISION WITH NO ANSWER ON IT IS SAID ONCE (bug audit, 6 Dec
           2026). An item can be settled with nothing filed against it (the UI
           sweep, scripts/uiqa.mjs, marks every question answered to walk the
-          weeks; an old or hand-mended save can do the same), and the camp and
-          the season's pitch then printed "Decided. No answer given." twice,
-          the same empty line once per question. Answered rows keep one line
-          each; the ones with nothing to show share a single line. */}
+          weeks; an old or hand-mended save can do the same). Answered rows
+          keep one line each; the ones with nothing to show share a single
+          line. */}
       {done.length > 0 && (
-        <div className="card board-done">
-          {done.filter(item => optionParts(pressAnswer(item)).main).map(item => (
-            <div key={item.id} className="board-done-row">
-              <b>{t('finances.boardDecided')}</b> {optionParts(pressAnswer(item)).main}
-              {optionParts(pressAnswer(item)).detail && <span className="opt-detail"> {optionParts(pressAnswer(item)).detail}</span>}
-            </div>
-          ))}
-          {done.some(item => !optionParts(pressAnswer(item)).main) && (
-            <div className="board-done-row">
-              <b>{t('finances.boardDecided')}</b> {t('world.prNoAnswer')}
+        <div className="f9-done board-done">
+          {answered.map(item => {
+            const { main, detail } = optionParts(pressAnswer(item))
+            return (
+              <div key={item.id} className="f9-obj done board-done-row">
+                <span className="obj-mark" role="img" aria-label={t('finances.boardDecided')}><IcoTick /></span>
+                <span>{main}</span>
+                {detail && <b className={`k-n${/^[−-]/.test(detail) ? ' neg' : ''}`}>{detail}</b>}
+              </div>
+            )
+          })}
+          {done.length > answered.length && (
+            <div className="f9-obj board-done-row">
+              <span className="obj-mark" role="img" aria-label={t('finances.boardDecided')}><IcoTick /></span>
+              <span>{t('world.prNoAnswer')}</span>
             </div>
           )}
         </div>
       )}
-    </>
+    </Section>
   )
 }
 

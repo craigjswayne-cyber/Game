@@ -2580,9 +2580,11 @@
   "fortressHead": "Maak die tuisveld 'n vesting"
  },
  "finances": {
+  "aim": "Mikpunt",
+  "placeNow": "Nou",
   "sponsorIncome": "Borg-inkomste",
   "slotsSold": "Plekke verkoop",
-  "nextToEnd": "Eerste om te eindig",
+  "nextToEnd": "Eindig",
   "goingRate": "Markprys",
   "tagStopgap": "Tydelik",
   "tagBonuses": "Bonus-kontrak",
@@ -10862,6 +10864,16 @@
    }
   },
   "finances": {
+   "town": {
+    "title": "Die ondersteuners se kollekte",
+    "body": "Die ondersteunerstrust stuur die emmer om vir 'n klub in regte moeilikheid. Kyk 'n advertensie en die kollekte beland in die bank. Dit betaal lone en ligte, nooit spelers nie.",
+    "example": ""
+   },
+   "charter": {
+    "title": "Verwyder die salarisperk",
+    "body": "Geen salarisperk vir hierdie klub nie, vir goed: geen plafon, geen boetes, geen verbod nie. Dit geld net vir hierdie stoorplek en kan nie weer afgeskakel word nie.",
+    "example": ""
+   },
    "deals": {
     "title": "Borge",
     "body": "Vier plekke om te verkoop. Elkeen betaal elke week tot sy termyn eindig; die lyn wys hoe lank dit loop. Beëindig 'n kontrak vroeg en drie nuwe firmas kom na die tafel, een keer per seisoen per plek.",

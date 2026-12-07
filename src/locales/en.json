@@ -2582,9 +2582,11 @@
   "fortressHead": "Make the ground a fortress"
  },
  "finances": {
+  "aim": "Aim",
+  "placeNow": "Now",
   "sponsorIncome": "Sponsor income",
   "slotsSold": "Slots sold",
-  "nextToEnd": "Next to end",
+  "nextToEnd": "Next end",
   "goingRate": "Going rate",
   "tagStopgap": "Stopgap",
   "tagBonuses": "Bonus deal",
@@ -10818,6 +10820,16 @@
    }
   },
   "finances": {
+   "town": {
+    "title": "The supporters' collection",
+    "body": "The supporters' trust passes the bucket for a club in real trouble. Watch a spot and the collection lands in the bank. It pays wages and lights, never players.",
+    "example": ""
+   },
+   "charter": {
+    "title": "Remove the salary cap",
+    "body": "No salary cap for this club, for good: no ceiling, no fines, no embargoes. It applies to this save only and cannot be turned off again.",
+    "example": ""
+   },
    "deals": {
     "title": "Sponsors",
     "body": "Four slots to sell. Each pays every week until its term ends; the line shows how long it runs. End a deal early and three new firms come to the table, once a season for each slot.",

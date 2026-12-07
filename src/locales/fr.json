@@ -2636,9 +2636,11 @@
     "youth_f": "Lancer les jeunes : 6 titularisations du centre"
   },
   "finances": {
+    "aim": "Objectif",
+    "placeNow": "Actuel",
     "sponsorIncome": "Revenus sponsors",
     "slotsSold": "Espaces vendus",
-    "nextToEnd": "Prochaine échéance",
+    "nextToEnd": "Échéance",
     "goingRate": "Prix du marché",
     "tagStopgap": "Provisoire",
     "tagBonuses": "Contrat à primes",
@@ -11056,6 +11058,16 @@
       }
     },
     "finances": {
+      "town": {
+        "title": "La collecte des supporters",
+        "body": "L'association des supporters fait la quête pour un club en vraie difficulté. Regardez un spot et la collecte arrive en banque. Elle paie les salaires et l'éclairage, jamais des joueurs.",
+        "example": ""
+      },
+      "charter": {
+        "title": "Supprimer le plafond salarial",
+        "body": "Plus de plafond salarial pour ce club, pour de bon : ni plafond, ni amendes, ni embargo. Cela vaut pour cette sauvegarde seulement et ne peut pas être annulé.",
+        "example": ""
+      },
       "deals": {
         "title": "Sponsors",
         "body": "Quatre espaces à vendre. Chacun paie chaque semaine jusqu'à son échéance ; la ligne montre sa durée. Rompez un contrat et trois nouvelles entreprises se présentent, une fois par saison et par espace.",

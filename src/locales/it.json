@@ -2624,9 +2624,11 @@
   "youth_f": "Lancia l'Academy: 6+ partite da titolare"
  },
  "finances": {
+  "aim": "Obiettivo",
+  "placeNow": "Ora",
   "sponsorIncome": "Entrate da sponsor",
   "slotsSold": "Spazi venduti",
-  "nextToEnd": "Prima scadenza",
+  "nextToEnd": "Scadenza",
   "goingRate": "Prezzo di mercato",
   "tagStopgap": "Provvisorio",
   "tagBonuses": "Contratto a bonus",
@@ -10869,6 +10871,16 @@
    }
   },
   "finances": {
+   "town": {
+    "title": "La colletta dei tifosi",
+    "body": "I tifosi fanno la colletta per un club davvero in difficoltà. Guarda uno spot e la colletta arriva in banca. Paga stipendi e luci, mai giocatori.",
+    "example": ""
+   },
+   "charter": {
+    "title": "Rimuovere il salary cap",
+    "body": "Niente salary cap per questo club, per sempre: niente tetto, multe o blocchi. Vale solo per questo salvataggio e non si può annullare.",
+    "example": ""
+   },
    "deals": {
     "title": "Sponsor",
     "body": "Quattro spazi da vendere. Ognuno paga ogni settimana fino alla scadenza; la linea mostra quanto dura. Rescindi un contratto e arrivano tre nuove aziende, una volta a stagione per spazio.",

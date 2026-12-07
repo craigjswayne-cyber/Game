@@ -2618,9 +2618,11 @@
   "youth_f": "Dale minutos a la cantera: 6+ titularidades"
  },
  "finances": {
+  "aim": "Objetivo",
+  "placeNow": "Ahora",
   "sponsorIncome": "Ingresos de patrocinio",
   "slotsSold": "Espacios vendidos",
-  "nextToEnd": "Próximo en vencer",
+  "nextToEnd": "Vence",
   "goingRate": "Precio de mercado",
   "tagStopgap": "Provisional",
   "tagBonuses": "Contrato con primas",
@@ -10808,6 +10810,16 @@
    }
   },
   "finances": {
+   "town": {
+    "title": "La colecta de la afición",
+    "body": "La peña pasa el cubo por un club en apuros de verdad. Mira un anuncio y la colecta llega al banco. Paga sueldos y luz, nunca fichajes.",
+    "example": ""
+   },
+   "charter": {
+    "title": "Quitar el tope salarial",
+    "body": "Sin tope salarial para este club, para siempre: sin techo, sin multas, sin embargos. Vale solo para esta partida y no se puede deshacer.",
+    "example": ""
+   },
    "deals": {
     "title": "Patrocinadores",
     "body": "Cuatro espacios por vender. Cada uno paga cada semana hasta que vence; la línea muestra cuánto dura. Rescinde un contrato y llegan tres empresas nuevas, una vez por temporada y espacio.",
