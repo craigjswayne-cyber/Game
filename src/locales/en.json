@@ -2460,6 +2460,30 @@
   "FB": "Full-back"
  },
  "transfers": {
+  "winOpen": "Window open",
+  "winShut": "Window shut",
+  "winDeadline": "Deadline week",
+  "daysLeft": "Days left",
+  "daysToOpen": "Days to open",
+  "winLine": "Transfer windows",
+  "foundN": "{n} found",
+  "onLoanNow": "On loan now",
+  "fAsks": "Asks",
+  "fFee": "Fee",
+  "stepBid": "Bid",
+  "stepAgreed": "Agreed",
+  "stepWindow": "Window opens",
+  "stepDone": "Completes",
+  "stepAsked": "Asked for more",
+  "stepAnswer": "Your answer",
+  "stepSigned": "Pre-contract",
+  "stepSummer": "Season ends",
+  "stepArrives": "Arrives",
+  "tagLeaves": "Leaving",
+  "tagJoins": "Joining",
+  "tagFree": "Free",
+  "tagDeadline": "Dies at deadline",
+  "bidDays": "Days to answer",
   "budget": "Budget",
   "wageRoom": "Wage room",
   "windowOpen": "Window open · shuts {date}",
@@ -10829,6 +10853,21 @@
    }
   },
   "transfers": {
+   "window": {
+    "title": "Transfer windows",
+    "body": "Two a season: the close season to the first weekend of October, then January. Bids can land in any week. A deal agreed while the window is shut completes when it opens, and unanswered bids die when it shuts.",
+    "example": "Example: a sale agreed in November goes through on the first day of the January window."
+   },
+   "market": {
+    "title": "The market",
+    "body": "Every player the scouts can see. Tap a row for the player's page, where the bid is made. A ? after ability marks an estimate that sharpens as scouts watch. A column heading sorts the list; Filters narrows it.",
+    "example": "Example: 88? is the scouts' best guess; a full report removes the question mark."
+   },
+   "renewals": {
+    "title": "Contracts running down",
+    "body": "Players in their last season, and those asking for better terms. Renew from the player's page. From week 25, anyone not renewed can sign a pre-contract elsewhere and leave for nothing in the summer.",
+    "example": "Example: asks 11.7k means a new deal costs about 11.7k a week."
+   },
    "loans": {
     "title": "Loans",
     "body": "Lend out young players who will not get minutes, or borrow cover. A player drops one division for game time, rarely two. Players on loan to you go home if you change jobs.",

@@ -2514,6 +2514,30 @@
     "FB": "Arrière"
   },
   "transfers": {
+    "winOpen": "Mercato ouvert",
+    "winShut": "Mercato fermé",
+    "winDeadline": "Semaine de clôture",
+    "daysLeft": "Jours restants",
+    "daysToOpen": "Jours avant ouverture",
+    "winLine": "Périodes de mercato",
+    "foundN": "{n} trouvés",
+    "onLoanNow": "Prêts en cours",
+    "fAsks": "Demande",
+    "fFee": "Montant",
+    "stepBid": "Offre",
+    "stepAgreed": "Accord",
+    "stepWindow": "Ouverture",
+    "stepDone": "Finalisé",
+    "stepAsked": "Surenchère demandée",
+    "stepAnswer": "Votre réponse",
+    "stepSigned": "Précontrat",
+    "stepSummer": "Fin de saison",
+    "stepArrives": "Arrivée",
+    "tagLeaves": "Départ",
+    "tagJoins": "Arrivée",
+    "tagFree": "Libre",
+    "tagDeadline": "Expire à la clôture",
+    "bidDays": "Jours pour répondre",
     "budget": "Budget",
     "wageRoom": "Marge salariale",
     "windowOpen": "Mercato ouvert · ferme le {date}",
@@ -11067,6 +11091,21 @@
       }
     },
     "transfers": {
+      "window": {
+        "title": "Périodes de mercato",
+        "body": "Deux par saison : de l'intersaison au premier week-end d'octobre, puis janvier. Une offre peut arriver n'importe quelle semaine. Un accord conclu mercato fermé se finalise à l'ouverture, et les offres sans réponse tombent à la clôture.",
+        "example": "Exemple : une vente conclue en novembre se fait le premier jour du mercato de janvier."
+      },
+      "market": {
+        "title": "Le marché",
+        "body": "Les joueurs que les recruteurs voient. Touchez une ligne pour ouvrir la fiche du joueur, où se fait l'offre. Un ? après le niveau signale une estimation qui s'affine avec l'observation. Un en-tête trie la liste ; Filtres la resserre.",
+        "example": "Exemple : 88? est la meilleure estimation des recruteurs ; un rapport complet retire le point d'interrogation."
+      },
+      "renewals": {
+        "title": "Contrats en fin de bail",
+        "body": "Les joueurs dans leur dernière saison, et ceux qui réclament mieux. La prolongation se fait depuis la fiche du joueur. Dès la semaine 25, un joueur non prolongé peut signer un précontrat ailleurs et partir libre l'été venu.",
+        "example": "Exemple : demande 11,7k signifie qu'un nouveau contrat coûte environ 11,7k par semaine."
+      },
       "loans": {
         "title": "Prêts",
         "body": "Prêtez les jeunes qui n'auront pas de temps de jeu, ou empruntez un renfort. Un joueur descend d'une division pour jouer, rarement de deux. Les joueurs prêtés repartent si vous changez de poste.",

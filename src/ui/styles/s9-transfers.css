@@ -1,19 +1,136 @@
-/* 2.0 stage 9: the Transfer centre (Transfers.tsx), to the Transfers
-   mockup. The money and the window on one strip of glass; the market list
-   with a disc in the player's club kit for his position, the ability in the
-   bold condensed face and the value in gold. */
-.chips.x9-top {
-  position: sticky; top: 0; z-index: 5; margin: 0; padding: 9px 12px 8px;
-  background: var(--glass); border-bottom: 1px solid var(--glass-line);
-  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
-  gap: 6px;
-}
-.x9-top .chip { background: var(--glass-2); font-size: 0.8125rem; padding: 5px 9px; color: var(--text-secondary); }
-.x9-top .chip b { color: var(--text-primary); font-size: 0.9375rem; }
-.x9-top .x9-window { margin-left: auto; color: var(--info); font-weight: 500; }
-.x9-top .x9-window.open { color: var(--text-positive); font-weight: 700; }
+/* THE MARKET (2.0 menus): the Transfer centre, Bids for your players, the
+   Scouting agency and the Job centre (Transfers.tsx, Offers.tsx, Agency.tsx,
+   Jobs.tsx, marketParts.tsx). Each is one sheet of glass built from the kit
+   (kit.css). What is here is how these screens lay the kit's parts out, plus
+   the few things the kit does not have: the window's open weeks as a band
+   over the season's line, a man on a line, a small form strip, a state in
+   three steps, two marks with a figure between them, and the row that is a
+   door. Prefix mk-. */
 
-/* the market list */
-.dtable td.x9-pos { padding-top: 5px; padding-bottom: 5px; }
-.dtable td.x9-val { color: var(--gold); font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; }
-.x9-market .dtable td .ovr { outline: 0; min-width: 1.6em; font-family: var(--cond); font-size: 1rem; }
+.mk-sheet { margin-top: 10px; }
+.mk-sheet .k-figs > .k-fig { flex: 0 1 auto; }
+.mk-sheet .k-figs > .k-fig:last-child { flex: 1 1 auto; }
+.mk-sheet .k-tag { line-height: 1.1; white-space: nowrap; flex: none; }
+.mk-sheet .k-tag::first-letter { text-transform: uppercase; }
+.mk-empty { padding: 4px 0; font-size: 0.875rem; line-height: 1.4; color: var(--text-secondary); }
+.mk-reply { margin-top: 8px; font-size: 0.8125rem; line-height: 1.4; color: var(--text-primary); white-space: normal; }
+
+/* ---- the lead: the window, the days, the money ---- */
+.mk-lead-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 24px; margin-bottom: 10px; }
+.mk-lead-top .k-help { height: 24px; }
+.mk-state {
+  font-family: var(--cond); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.9px;
+  text-transform: uppercase; color: var(--info);
+}
+.mk-state.open { color: var(--text-positive); }
+.mk-state.deadline { color: var(--text-negative); }
+.mk-lead .k-figs { align-items: flex-end; }
+.mk-lead .k-figs > .k-fig.lg { margin-right: 2px; min-width: 2.2em; }
+/* the season's line, with the open weeks as a band over it */
+.mk-win { position: relative; margin-top: 14px; }
+.mk-win-open { position: absolute; left: 6px; right: 6px; top: 6px; height: 8px; pointer-events: none; }
+.mk-win-open i { position: absolute; top: 0; bottom: 0; border-radius: 2px; background: var(--primary); opacity: 0.28; }
+.mk-win .k-tl-txt { font-family: var(--cond); font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
+
+/* ---- a man on a line: disc, name, a small fact ---- */
+.mk-line { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mk-line > .k-fig { flex: 0 0 auto; align-items: flex-end; }
+.mk-who { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.mk-who .disc { flex: none; }
+.mk-who-n { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.mk-who-n b {
+  font-family: var(--cond); font-weight: 700; font-size: 1.125rem; line-height: 1.1; color: var(--text-primary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mk-who-n small { font-size: 0.75rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mk-who-n small::first-letter { text-transform: uppercase; }
+.mk-who-n small .crest { vertical-align: -2px; }
+
+/* ---- the row that is a door ---- */
+.mk-door {
+  display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
+  min-height: 56px; padding: 12px 0; margin: 0;
+  background: none; border: 0; border-top: 1px solid var(--glass-line); border-radius: 0;
+  color: var(--text-primary); font: inherit; text-align: left; cursor: pointer;
+}
+.k-h + .mk-door, .mk-door:first-child { border-top: 0; padding-top: 4px; }
+.mk-door:last-child { padding-bottom: 2px; }
+.mk-door:active { background: var(--row-hover-bg); }
+.mk-door:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
+.mk-door-b { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.mk-go { flex: none; width: 14px; text-align: right; font-size: 1.25rem; line-height: 1; color: var(--text-muted); }
+.mk-deal .k-figs { padding-left: 44px; }
+
+/* ---- a state in three steps ---- */
+.mk-steps { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.mk-steps-l { display: flex; gap: 3px; }
+.mk-steps-l span {
+  flex: 1 1 0; min-width: 0; font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: 0.6px;
+  text-transform: uppercase; color: var(--text-muted); line-height: 1.15; overflow-wrap: anywhere;
+}
+.mk-steps-l span.on { color: var(--text-primary); }
+.mk-steps-l span.next { color: var(--text-secondary); }
+.mk-deal .mk-steps { padding-left: 44px; }
+
+/* ---- a bid on the market tab: crest, the man, four figures, three steps, the answer ---- */
+.mk-bid { display: flex; flex-direction: column; gap: 12px; padding: 14px 0; border-top: 1px solid var(--glass-line); }
+.k-h + .mk-bid { border-top: 0; padding-top: 4px; }
+.mk-bid:last-child { padding-bottom: 0; }
+.mk-bid .btn-row, .of-sheet .btn-row, .jb-sheet .btn-row { margin: 0; gap: 8px; }
+.mk-bid .btn-row .btn, .of-sheet .btn-row .btn, .jb-sheet .btn-row .btn { min-height: 48px; margin: 0; }
+
+/* ---- the market list: still a table, each row the man ---- */
+.mk-market .fa-switch { margin: 0 0 8px; }
+.mk-market .filter-line { padding: 0 0 4px; }
+.mk-market .k-meter { margin-bottom: 12px; }
+.mk-sheet .tblwrap.x9-market {
+  margin: 4px -8px 0; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none;
+  -webkit-mask-image: none; mask-image: none;
+}
+.x9-market .dtable th { background: none; padding: 6px 4px; }
+.x9-market .dtable td { padding: 9px 4px; vertical-align: middle; border-bottom: 1px solid var(--glass-line); }
+.x9-market .dtable tbody tr:last-child td { border-bottom: 0; }
+.x9-market .dtable th:first-child, .x9-market .dtable td:first-child { padding-left: 8px; }
+.x9-market .dtable th:last-child, .x9-market .dtable td:last-child { padding-right: 8px; }
+.x9-market .dtable td.x9-pos { width: 34px; padding-top: 7px; padding-bottom: 7px; }
+.x9-market .dtable.codefirst td.name { max-width: 132px; line-height: 1.2; }
+.mk-nm {
+  display: block; font-family: var(--cond); font-weight: 700; font-size: 1.0625rem; line-height: 1.15; color: var(--text-primary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mk-nm .muted { font-family: var(--sans); font-weight: 400; font-size: 0.6875rem; }
+.mk-nm-sub {
+  display: flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 0.6875rem; letter-spacing: 0.4px;
+  color: var(--text-secondary); overflow: hidden; white-space: nowrap;
+}
+.x9-market .dtable td.mk-fig, .x9-market .dtable td.x9-val, .x9-market .dtable td.mk-ca {
+  font-family: var(--cond); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.25rem; line-height: 1; white-space: nowrap;
+  color: var(--text-primary);
+}
+.x9-market .dtable td.mk-age { font-size: 1rem; color: var(--text-secondary); }
+.x9-market .dtable td.x9-val { color: var(--gold); }
+.x9-market .dtable td.mk-status { font-size: 0.75rem; max-width: 5.5em; white-space: normal; line-height: 1.15; }
+.x9-market .dtable td .ovr { outline: 0; min-width: 0; padding: 0; background: none; font-family: var(--cond); font-size: 1.375rem; line-height: 1; }
+.x9-market .dtable td .k-unsure { font-size: 0.8125rem; }
+/* his last five marks: the kit's strip, small, with the form figure under it */
+.mk-form { display: inline-flex; flex-direction: column; align-items: stretch; gap: 3px; width: 34px; vertical-align: middle; }
+.mk-form .k-strip { height: 16px; gap: 2px; }
+.mk-form .k-strip-b { gap: 0; }
+.mk-form .k-strip-b small { display: none; }
+.mk-form .k-strip-b i { min-height: 2px; border-radius: 1px 1px 0 0; }
+.mk-form > b { font-size: 0.8125rem; line-height: 1; text-align: center; color: var(--text-secondary); }
+.mk-page { font-size: 0.875rem; letter-spacing: 1px; color: var(--text-secondary); }
+
+/* ---- two marks with a figure between them ---- */
+.mk-vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+.mk-vs-side { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.mk-vs-side small {
+  max-width: 100%; font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; letter-spacing: 0.6px; text-transform: uppercase;
+  color: var(--text-primary); text-align: center; line-height: 1.15; overflow-wrap: anywhere;
+}
+.mk-vs-mid { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.mk-vs-mid b { font-size: 2.25rem; line-height: 0.9; color: var(--gold); white-space: nowrap; }
+.mk-vs.big .mk-vs-mid b { font-size: 3.25rem; }
+.mk-vs-mid small {
+  font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-secondary);
+}

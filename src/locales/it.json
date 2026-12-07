@@ -2505,6 +2505,30 @@
   "FB": "Estremo"
  },
  "transfers": {
+  "winOpen": "Mercato aperto",
+  "winShut": "Mercato chiuso",
+  "winDeadline": "Settimana di chiusura",
+  "daysLeft": "Giorni rimasti",
+  "daysToOpen": "Giorni all'apertura",
+  "winLine": "Finestre di mercato",
+  "foundN": "{n} trovati",
+  "onLoanNow": "In prestito ora",
+  "fAsks": "Chiede",
+  "fFee": "Cifra",
+  "stepBid": "Offerta",
+  "stepAgreed": "Accordo",
+  "stepWindow": "Apertura",
+  "stepDone": "Concluso",
+  "stepAsked": "Chiesto di più",
+  "stepAnswer": "La tua risposta",
+  "stepSigned": "Precontratto",
+  "stepSummer": "Fine stagione",
+  "stepArrives": "Arriva",
+  "tagLeaves": "In uscita",
+  "tagJoins": "In arrivo",
+  "tagFree": "A zero",
+  "tagDeadline": "Scade alla chiusura",
+  "bidDays": "Giorni per rispondere",
   "budget": "Budget",
   "wageRoom": "Margine ingaggi",
   "windowOpen": "Mercato aperto · chiude {date}",
@@ -10880,6 +10904,21 @@
    }
   },
   "transfers": {
+   "window": {
+    "title": "Finestre di mercato",
+    "body": "Due a stagione: dalla pausa estiva al primo fine settimana di ottobre, poi gennaio. Le offerte possono arrivare in qualsiasi settimana. Un accordo a mercato chiuso si conclude all'apertura, e le offerte senza risposta decadono alla chiusura.",
+    "example": "Esempio: una cessione concordata a novembre si conclude il primo giorno del mercato di gennaio."
+   },
+   "market": {
+    "title": "Il mercato",
+    "body": "Tutti i giocatori che gli osservatori vedono. Tocca una riga per aprire la scheda del giocatore, dove si fa l'offerta. Un ? dopo l'abilità indica una stima che si affina con l'osservazione. Un'intestazione ordina la lista; Filtri la restringe.",
+    "example": "Esempio: 88? è la stima migliore degli osservatori; un rapporto completo toglie il punto interrogativo."
+   },
+   "renewals": {
+    "title": "Contratti in scadenza",
+    "body": "Giocatori all'ultima stagione, e quelli che chiedono condizioni migliori. Il rinnovo si fa dalla scheda del giocatore. Dalla settimana 25, chi non ha rinnovato può firmare un precontratto altrove e partire a zero in estate.",
+    "example": "Esempio: chiede 11,7k significa che un nuovo contratto costa circa 11,7k a settimana."
+   },
    "loans": {
     "title": "Prestiti",
     "body": "Presta i giovani che non avranno minuti, o prendi un rinforzo. Un giocatore scende di una divisione per giocare, di rado di due. Chi è in prestito da te torna a casa se cambi panchina.",

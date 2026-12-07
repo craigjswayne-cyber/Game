@@ -2458,6 +2458,30 @@
   "FB": "Heelagter"
  },
  "transfers": {
+  "winOpen": "Venster oop",
+  "winShut": "Venster gesluit",
+  "winDeadline": "Sperdatumweek",
+  "daysLeft": "Dae oor",
+  "daysToOpen": "Dae tot oop",
+  "winLine": "Oordragvensters",
+  "foundN": "{n} gevind",
+  "onLoanNow": "Nou op leen",
+  "fAsks": "Vra",
+  "fFee": "Fooi",
+  "stepBid": "Bod",
+  "stepAgreed": "Akkoord",
+  "stepWindow": "Venster open",
+  "stepDone": "Afgehandel",
+  "stepAsked": "Meer gevra",
+  "stepAnswer": "Jou antwoord",
+  "stepSigned": "Voorkontrak",
+  "stepSummer": "Seisoen eindig",
+  "stepArrives": "Kom aan",
+  "tagLeaves": "Vertrek",
+  "tagJoins": "Sluit aan",
+  "tagFree": "Gratis",
+  "tagDeadline": "Verval by sperdatum",
+  "bidDays": "Dae om te antwoord",
   "budget": "Begroting",
   "wageRoom": "Beskikbare salaris",
   "windowOpen": "Venster oop · sluit {date}",
@@ -10873,6 +10897,21 @@
    }
   },
   "transfers": {
+   "window": {
+    "title": "Oordragvensters",
+    "body": "Twee per seisoen: van die buiteseisoen tot die eerste naweek van Oktober, dan Januarie. Aanbiedinge kan enige week kom. 'n Transaksie wat met die venster toe beklink word, gaan deur wanneer dit oopgaan, en onbeantwoorde aanbiedinge verval wanneer dit sluit.",
+    "example": "Voorbeeld: 'n verkoop wat in November beklink is, gaan deur op die eerste dag van die Januarie-venster."
+   },
+   "market": {
+    "title": "Die mark",
+    "body": "Elke speler wat die verkenners kan sien. Tik op 'n ry vir die speler se bladsy, waar die bod gemaak word. 'n ? ná vermoë is 'n skatting wat mettertyd verskerp. 'n Kolomopskrif sorteer die lys; Filters vernou dit.",
+    "example": "Voorbeeld: 88? is die verkenners se beste raaiskoot; 'n volledige verslag verwyder die vraagteken."
+   },
+   "renewals": {
+    "title": "Kontrakte wat uitloop",
+    "body": "Spelers in hul laaste seisoen, en dié wat beter terme vra. Hernu vanaf die speler se bladsy. Vanaf week 25 kan enigeen wat nie hernu is nie 'n voorkontrak elders teken en in die somer verniet vertrek.",
+    "example": "Voorbeeld: vra 11.7k beteken 'n nuwe kontrak kos omtrent 11.7k per week."
+   },
    "loans": {
     "title": "Lenings",
     "body": "Leen jong spelers uit wat nie minute gaan kry nie, of leen dekking. 'n Speler sak een afdeling vir speeltyd, selde twee. Spelers wat by jou geleen is gaan huis toe as jy van pos verander.",

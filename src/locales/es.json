@@ -2498,6 +2498,30 @@
   "FB": "Zaguero"
  },
  "transfers": {
+  "winOpen": "Mercado abierto",
+  "winShut": "Mercado cerrado",
+  "winDeadline": "Semana de cierre",
+  "daysLeft": "Días restantes",
+  "daysToOpen": "Días para abrir",
+  "winLine": "Periodos de mercado",
+  "foundN": "{n} encontrados",
+  "onLoanNow": "Cedidos ahora",
+  "fAsks": "Pide",
+  "fFee": "Traspaso",
+  "stepBid": "Oferta",
+  "stepAgreed": "Acuerdo",
+  "stepWindow": "Apertura",
+  "stepDone": "Se completa",
+  "stepAsked": "Se pidió más",
+  "stepAnswer": "Tu respuesta",
+  "stepSigned": "Precontrato",
+  "stepSummer": "Fin de temporada",
+  "stepArrives": "Llega",
+  "tagLeaves": "Se va",
+  "tagJoins": "Llega",
+  "tagFree": "Libre",
+  "tagDeadline": "Caduca al cierre",
+  "bidDays": "Días para responder",
   "budget": "Presupuesto",
   "wageRoom": "Margen salarial",
   "windowOpen": "Mercado abierto · cierra el {date}",
@@ -10819,6 +10843,21 @@
    }
   },
   "transfers": {
+   "window": {
+    "title": "Periodos de mercado",
+    "body": "Dos por temporada: del receso al primer fin de semana de octubre, y enero. Las ofertas pueden llegar cualquier semana. Un acuerdo cerrado con el mercado cerrado se completa cuando abre, y las ofertas sin respuesta caducan al cierre.",
+    "example": "Ejemplo: una venta acordada en noviembre se completa el primer día del mercado de enero."
+   },
+   "market": {
+    "title": "El mercado",
+    "body": "Los jugadores que los ojeadores ven. Toca una fila y abre la ficha del jugador, donde se oferta. Un ? tras el nivel marca una estimación que se afina al observarlo. Un encabezado ordena la lista; Filtros la acota.",
+    "example": "Ejemplo: 88? es la mejor estimación de los ojeadores; un informe completo quita el interrogante."
+   },
+   "renewals": {
+    "title": "Contratos que se acaban",
+    "body": "Jugadores en su última temporada, y los que piden mejores condiciones. Se renueva desde la ficha del jugador. Desde la semana 25, quien no haya renovado puede firmar un precontrato con otro club y marcharse gratis en verano.",
+    "example": "Ejemplo: pide 11,7k significa que un contrato nuevo cuesta unos 11,7k a la semana."
+   },
    "loans": {
     "title": "Cesiones",
     "body": "Cede a los jóvenes que no van a tener minutos, o pide un refuerzo. Un jugador baja una división por jugar, rara vez dos. Los cedidos a tu club se van si cambias de puesto.",
