@@ -10861,7 +10861,7 @@
    },
    "styles": {
     "title": "Estilos",
-    "body": "Un estilo es cómo juega el equipo cada fase, con balón y sin él. Elegir uno ajusta los diales de Ajuste fino. Las etiquetas azules son estilos a los que gana; las rojas le ganan. Las jugadas se eligen en el Libro de jugadas.",
+    "body": "Un estilo es cómo se juega cada fase, con y sin balón. Elegir uno ajusta los diales de Ajuste fino. Las etiquetas azules son estilos que vence; las rojas le ganan. Las jugadas se eligen en el Libro de jugadas.",
     "example": "Ejemplo: Juego a lo ancho gana a una Defensa blitz cerrada, pero sufre ante un Deslizamiento."
    },
    "law3": {
