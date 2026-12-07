@@ -189,7 +189,7 @@
 .ag-sheet .dtable.ranks td.ag-rank { font-family: var(--cond); font-weight: 700; font-size: 1.25rem; color: var(--text-secondary); text-align: left; }
 .ag-sheet .dtable.ranks td.rk-move { width: 1.9em; padding-left: 0; padding-right: 0; }
 .ag-sheet .dtable.ranks td.has-disc { width: 30px; }
-.ag-sheet .dtable.ranks td.name { width: auto; max-width: 150px; }
+.ag-sheet .dtable.ranks td.name { width: 100%; max-width: 0; }
 .ag-sheet .dtable.ranks td.ag-club { white-space: nowrap; font-size: 0.75rem; }
 .ag-sheet .dtable.ranks td.ag-val { font-family: var(--cond); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.25rem; color: var(--gold); white-space: nowrap; }
 .ag-note::first-letter { text-transform: uppercase; }
