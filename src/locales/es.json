@@ -10826,6 +10826,21 @@
    }
   },
   "tactics": {
+   "dials": {
+    "title": "Los diales",
+    "body": "Cada dial cambia una cosa por otra, y el centro no cuesta nada. La marca blanca es el ajuste. Una marca dorada indica dónde lo pondría el ayudante para contrarrestar al rival de la semana.",
+    "example": "Ejemplo: un ritmo por encima de 66 afila el ataque pero cansa antes al equipo."
+   },
+   "quickPlans": {
+    "title": "Planes de juego rápidos",
+    "body": "Un toque ajusta los cuatro diales con balón. Guardar como plan A o B conserva todo lo de esta pantalla salvo la alineación, y un toque lo recupera.",
+    "example": "Ejemplo: guarda un plan para lluvia como B y cárgalo cuando llueva."
+   },
+   "zones": {
+    "title": "Qué hacer y dónde",
+    "body": "Una elección para cada tercio del campo: la 22 propia, el centro y la 22 rival. Los diales fijan todo el partido; esta es la decisión para esa zona.",
+    "example": "Ejemplo: patear largo desde la 22 cede el balón para ganar 40 metros."
+   },
    "styles": {
     "title": "Estilos",
     "body": "Un estilo es cómo juega el equipo cada fase, con balón y sin él. Elegir uno ajusta los diales de Ajuste fino. Las etiquetas azules son estilos a los que gana; las rojas le ganan. Las jugadas se eligen en el Libro de jugadas.",

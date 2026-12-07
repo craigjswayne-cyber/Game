@@ -157,3 +157,41 @@
 .tq-pod { margin-top: 12px; }
 .tq .k-notes-b p { margin: 0 0 8px; font-size: 0.8125rem; line-height: 1.4; color: var(--text-secondary); }
 .tq .k-notes-b p b { color: var(--text-primary); }
+
+/* ---- fine tune: the pitch in three zones, a column of choices under each ---- */
+.tq svg.dg.tq-zones { display: block; width: 100%; height: auto; aspect-ratio: 120 / 34; border-radius: var(--radius-sm); }
+.tq-zone-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.tq .tq-zone { display: flex; flex-direction: column; gap: 5px; padding: 0; min-width: 0; }
+.tq .tq-zone .zone-label { margin: 0 0 1px; text-align: center; font-size: 0.6875rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tq .tq-zone .preset-chip {
+  width: 100%; min-height: 44px; margin: 0; padding: 4px 4px; justify-content: center; text-align: center; white-space: normal; line-height: 1.1;
+  background: none; border: 1px solid var(--glass-line-2); color: var(--text-secondary); font-size: 0.8125rem;
+}
+.tq .tq-zone .preset-chip::before { content: none; }
+.tq .tq-zone .preset-chip.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.tq .tq-chips { padding: 0; margin: 0 0 8px; }
+.tq-voice { margin-top: 10px; }
+
+/* ---- the dial: a bar with a clear mark ---- */
+.tq .dial-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.tq .slider-row.tq-dial { padding: 6px 0 8px; }
+.tq-dial-top { display: flex; align-items: baseline; gap: 8px; }
+.tq-dial-top b { font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; color: var(--text-primary); }
+.tq-dial-w { flex: 1 1 auto; min-width: 0; font-size: 0.75rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tq-dial-n { margin-left: auto; font-size: 1.25rem; line-height: 1; color: var(--text-primary); }
+.tq-dial-bar { position: relative; height: 44px; --at: calc(14px + (100% - 28px) * var(--v) / 100); }
+.tq-dial-bar::before { content: ''; position: absolute; left: 0; right: 0; top: 19px; height: 6px; border-radius: 3px; background: var(--glass-line-2); }
+.tq-dial-fill { position: absolute; left: 0; top: 19px; height: 6px; width: var(--at); border-radius: 3px; background: var(--primary); }
+.tq-dial-mark { position: absolute; left: var(--at); top: 10px; width: 4px; height: 24px; margin-left: -2px; border-radius: 2px; background: var(--text-primary); }
+.tq-dial-tick { position: absolute; left: calc(14px + (100% - 28px) * var(--v) / 100); top: 13px; width: 2px; height: 18px; margin-left: -1px; background: var(--gold); text-decoration: none; }
+.tq .slider-row.tq-dial input[type=range] {
+  position: absolute; inset: 0; width: 100%; height: 44px; margin: 0; padding: 0;
+  -webkit-appearance: none; appearance: none; background: none; cursor: pointer;
+}
+.tq-dial input[type=range]::-webkit-slider-runnable-track { background: none; height: 44px; }
+.tq-dial input[type=range]::-moz-range-track { background: none; height: 44px; }
+.tq-dial input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 44px; background: transparent; border: 0; }
+.tq-dial input[type=range]::-moz-range-thumb { width: 28px; height: 44px; background: transparent; border: 0; }
+.tq-dial input[type=range]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
+.tq .slider-row .tq-dial-ends { margin: -6px 0 0; font-size: 0.6875rem; color: var(--text-muted); }
+.tq-dial-read { margin-top: 4px; }

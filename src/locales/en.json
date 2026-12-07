@@ -10836,6 +10836,21 @@
    }
   },
   "tactics": {
+   "dials": {
+    "title": "The dials",
+    "body": "Each dial trades one thing for another, and the middle costs nothing. The white mark is the setting. A gold tick is where the assistant's counter to this week's opponent would put it.",
+    "example": "Example: tempo above 66 sharpens the attack but tires the side faster."
+   },
+   "quickPlans": {
+    "title": "Quick game plans",
+    "body": "One tap sets the four with-the-ball dials. Save as plan A or B keeps everything on this screen except the team sheet, and a tap puts it back.",
+    "example": "Example: save a wet-weather plan as B and load it when the rain comes."
+   },
+   "zones": {
+    "title": "What you do where",
+    "body": "One choice for each third of the pitch: the side's own 22, the middle and the opposition 22. The dials set the whole match; this is the one decision for that part of the field.",
+    "example": "Example: kicking long from the 22 gives up the ball to win 40 metres."
+   },
    "styles": {
     "title": "Styles",
     "body": "A style is how the side plays every phase, with the ball and without it. Picking one sets the dials under Fine tune. Blue tags are styles it beats; red tags beat it. Set moves are chosen in the Playbook.",

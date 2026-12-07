@@ -10887,6 +10887,21 @@
    }
   },
   "tactics": {
+   "dials": {
+    "title": "Le regolazioni",
+    "body": "Ogni regolazione scambia una cosa con un'altra, e il centro non costa nulla. Il segno bianco è l'impostazione. Una tacca dorata mostra dove la metterebbe l'assistente contro l'avversario della settimana.",
+    "example": "Esempio: un ritmo sopra 66 affila l'attacco ma stanca prima la squadra."
+   },
+   "quickPlans": {
+    "title": "Piani di gioco rapidi",
+    "body": "Un tocco imposta le quattro regolazioni con la palla. Salvare come piano A o B conserva tutto ciò che è in questa schermata tranne la formazione, e un tocco lo ripristina.",
+    "example": "Esempio: salva un piano da pioggia come B e caricalo quando piove."
+   },
+   "zones": {
+    "title": "Cosa fare e dove",
+    "body": "Una scelta per ogni terzo del campo: i propri 22, il centro e i 22 avversari. Le regolazioni valgono per tutta la partita; questa è la decisione per quella zona.",
+    "example": "Esempio: calciare lungo dai 22 cede la palla per guadagnare 40 metri."
+   },
    "styles": {
     "title": "Stili",
     "body": "Uno stile è come la squadra gioca ogni fase, con e senza palla. Sceglierne uno imposta la Regolazione fine. Le etichette blu sono gli stili che batte; le rosse lo battono. Le giocate si scelgono nel Libro degli schemi.",

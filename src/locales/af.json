@@ -10880,6 +10880,21 @@
    }
   },
   "tactics": {
+   "dials": {
+    "title": "Die stellings",
+    "body": "Elke stelling ruil een ding vir 'n ander, en die middel kos niks. Die wit merk is die stelling. 'n Goue strepie wys waar die assistent dit sou sit teen hierdie week se opponent.",
+    "example": "Voorbeeld: tempo bo 66 maak die aanval skerper, maar die span word gouer moeg."
+   },
+   "quickPlans": {
+    "title": "Vinnige spelplanne",
+    "body": "Een tik stel die vier stellings met die bal. Stoor as plan A of B hou alles op hierdie skerm behalwe die spanlys, en een tik sit dit terug.",
+    "example": "Voorbeeld: stoor 'n natweerplan as B en laai dit wanneer dit reën."
+   },
+   "zones": {
+    "title": "Wat om waar te doen",
+    "body": "Een keuse vir elke derde van die veld: die span se eie 22, die middel en die opponente se 22. Die stellings geld vir die hele wedstryd; dit is die besluit vir daardie deel van die veld.",
+    "example": "Voorbeeld: skop lank uit die 22 en die bal word afgegee om 40 meter te wen."
+   },
    "styles": {
     "title": "Style",
     "body": "'n Styl is hoe die span elke fase speel, met die bal en daarsonder. Kies een en die stellings onder Fynstelling word gestel. Blou etikette is style wat dit klop; rooies klop dit. Vaste bewegings word in die Spelboek gekies.",
