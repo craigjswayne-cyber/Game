@@ -75,7 +75,7 @@ export function Bar({ value, max = 100, to, tick, label, figure, tone, title, cl
   const range = hi > lo
   const shown = figure !== undefined ? figure : range ? `${Math.round(value)}-${Math.round(to!)}` : Math.round(value)
   const track = (
-    <span className="k-track">
+    <span className={`k-track${tick != null ? ' ticked' : ''}`}>
       <i className={range ? 'rng' : tone ?? ''} style={{ width: `${lo}%` }} />
       {range && <i className="rng-x" style={{ left: `${lo}%`, width: `${hi - lo}%` }} />}
       {tick != null && <u className="k-tick" style={{ left: `${pc(tick)}%` }} />}

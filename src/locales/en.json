@@ -10787,7 +10787,6 @@
  "kit": {
   "close": "Close",
   "level": "Level {n} of {max}",
-  "notes": "Notes",
-  "more": "More"
+  "notes": "Notes"
  }
 }

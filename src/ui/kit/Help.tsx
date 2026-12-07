@@ -32,7 +32,7 @@ export interface HelpProps {
 
 export function Help({ id, mode = 'popover', className }: HelpProps) {
   const [open, setOpen] = useState(false)
-  const [at, setAt] = useState<CSSProperties>({ visibility: 'hidden' })
+  const [at, setAt] = useState<CSSProperties>({ opacity: 0 })
   const wrap = useRef<HTMLSpanElement>(null)
   const mark = () => wrap.current?.querySelector('button') ?? null
   const pop = useRef<HTMLDivElement>(null)
@@ -53,6 +53,8 @@ export function Help({ id, mode = 'popover', className }: HelpProps) {
       if (!b || !p) return
       if (mode === 'sheet') { setAt({}); return }
       const vw = document.documentElement.clientWidth, vh = window.innerHeight
+      // the page scrolled the mark away: the panel goes with it
+      if (b.bottom < 0 || b.top > vh) { close(false); return }
       const w = p.offsetWidth, h = p.offsetHeight
       const left = Math.max(12, Math.min(vw - w - 12, b.left + b.width / 2 - w / 2))
       const below = b.bottom + 8
@@ -61,9 +63,11 @@ export function Help({ id, mode = 'popover', className }: HelpProps) {
     }
     place()
     pop.current?.focus({ preventScroll: true })
+    // it follows its mark while the page scrolls under it
     window.addEventListener('resize', place)
-    return () => window.removeEventListener('resize', place)
-  }, [open, mode])
+    window.addEventListener('scroll', place, true)
+    return () => { window.removeEventListener('resize', place); window.removeEventListener('scroll', place, true) }
+  }, [open, mode, close])
 
   useEffect(() => {
     if (!open) return
@@ -84,17 +88,13 @@ export function Help({ id, mode = 'popover', className }: HelpProps) {
       try { window.history.pushState({ phase: 'phase-back' }, '') } catch { /* no history */ }
       close(true)
     }
-    // the page scrolling under it would leave it hanging in the air
-    const onScroll = (e: Event) => { if (!inside(e.target)) close(false) }
     window.addEventListener('pointerdown', onDown, true)
     window.addEventListener('keydown', onKey, true)
     window.addEventListener('popstate', onPop, true)
-    window.addEventListener('scroll', onScroll, true)
     return () => {
       window.removeEventListener('pointerdown', onDown, true)
       window.removeEventListener('keydown', onKey, true)
       window.removeEventListener('popstate', onPop, true)
-      window.removeEventListener('scroll', onScroll, true)
     }
   }, [open, close])
 

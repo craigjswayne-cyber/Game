@@ -50,6 +50,7 @@ import ScoutReportCard from '../ScoutReport'
 import { acc } from '../accent'
 import { surname } from '../../game/surname'
 import { CountUp } from '../CountUp'
+import { Bar, Figure, FigureRow, RatingStrip, Ring, RingRow, Section, Sheet, Tag, TagRow } from '../kit/index'
 import { feel } from '../audio'
 
 /** Set by the scout report's Make an offer (Scouting.tsx): the page opens
@@ -223,29 +224,21 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             <span>{t('player.injuredChip', { desc: injuryDesc(p.injury), n: Math.max(0, p.injury.until - game.week) })}</span>
           </div>
         )}
-        <div className="p9-figs">
-          <div className="p9-fig big" title={t('player.overallTitle')}>
-            <b className="n9">{caShown}{ca != null && know < 95 && <span className="p9-q" title={t('player.estimated')}>?</span>}</b>
-            <span>{t('transfers.colAbility')}</span>
-          </div>
-          <div className="p9-fig" title={trend ? t(trend === 'up' ? 'common.formRising' : trend === 'down' ? 'common.formFalling' : 'common.formSteady') : undefined}>
-            <b className="n9">{p.form.toFixed(1)}{trend && trend !== 'flat' && <i className={`p9-arrow ${trend}`} aria-hidden>{trend === 'up' ? '▲' : '▼'}</i>}</b>
-            <span>{t('player.form')}</span>
-          </div>
+        <FigureRow className="p9-figs">
+          <Figure size="lg" title={t('player.overallTitle')} label={t('transfers.colAbility')}
+            value={<>{caShown}{ca != null && know < 95 && <span className="p9-q" title={t('player.estimated')}>?</span>}</>} />
+          <Figure title={trend ? t(trend === 'up' ? 'common.formRising' : trend === 'down' ? 'common.formFalling' : 'common.formSteady') : undefined}
+            value={p.form.toFixed(1)} trend={trend && trend !== 'flat' ? trend : undefined} label={t('player.form')} />
           {/* a national coach with no club deals in caps, not fees (1.9.15) */}
           {!natOnly && (
-            <div className="p9-fig" title={t('player.valueTitle')}>
-              <b className="n9 gold">{fmtMoney(seenValue(game, p))}{!mine && know < 95 && <span className="p9-q">?</span>}</b>
-              <span>{t('player.value')}</span>
-            </div>
+            <Figure title={t('player.valueTitle')} tone="gold" label={t('player.value')}
+              value={<>{fmtMoney(seenValue(game, p))}{!mine && know < 95 && <span className="p9-q">?</span>}</>} />
           )}
           {showCeil && (
-            <div className="p9-fig" title={t(mine ? 'dev.ceilingStaffTitle' : 'player.ceilingTitle')}>
-              <b className="n9">{ceilBand ? (ceilBand[0] === ceilBand[1] ? ceilBand[0] : `${ceilBand[0]}-${ceilBand[1]}`) : '?'}</b>
-              <span>{t('player.ceiling')}</span>
-            </div>
+            <Figure title={t(mine ? 'dev.ceilingStaffTitle' : 'player.ceilingTitle')} label={t('player.ceiling')}
+              value={ceilBand ? (ceilBand[0] === ceilBand[1] ? String(ceilBand[0]) : `${ceilBand[0]}-${ceilBand[1]}`) : '?'} />
           )}
-        </div>
+        </FigureRow>
       </div>
       <div className="tab-bar seg9">
         <button className={ptab === 'profile' ? 'active' : ''} onClick={() => setPtab('profile')}>{t('player.tabProfile')}</button>
@@ -253,17 +246,19 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         <button className={ptab === 'career' ? 'active' : ''} onClick={() => setPtab('career')}>{t('player.tabCareer')}</button>
         <button className={ptab === 'notes' ? 'active' : ''} onClick={() => setPtab('notes')}>{t('player.tabNotes')}</button>
       </div>
-      <div className="card p9-sheet" data-p9-sheet>
+      <Sheet className="p9-sheet" data-p9-sheet>
       {ptab === 'profile' && <>
       {/* ---- CONDITION AND MORALE, AS GAUGES ---- */}
-      <section className="p9-sec p9-gauges">
-        <Gauge pct={p.cond / 100} centre={`${Math.round(p.cond)}%`} label={t('player.fitness')} title={t('player.fitnessTitle')}
-          tone={p.cond >= 90 ? 'pos' : p.cond >= 72 ? 'gold' : 'neg'} />
-        <Gauge pct={p.sharp / 100} centre={`${Math.round(p.sharp)}%`} label={t('player.sharpness')} title={t('player.sharpnessTitle')}
-          tone={p.sharp >= 80 ? 'pos' : p.sharp >= 55 ? 'gold' : 'neg'} />
-        <Gauge pct={p.morale / 10} centre={moraleWord(p.morale)} word label={t('player.morale')} title={t('player.moraleTitle')}
-          tone={p.morale >= 6 ? 'pos' : p.morale >= 5 ? 'gold' : 'neg'} />
-      </section>
+      <Section className="p9-gauges">
+        <RingRow>
+          <Ring pct={p.cond / 100} centre={`${Math.round(p.cond)}%`} label={t('player.fitness')} title={t('player.fitnessTitle')}
+            tone={p.cond >= 90 ? 'action' : p.cond >= 72 ? 'gold' : 'danger'} />
+          <Ring pct={p.sharp / 100} centre={`${Math.round(p.sharp)}%`} label={t('player.sharpness')} title={t('player.sharpnessTitle')}
+            tone={p.sharp >= 80 ? 'action' : p.sharp >= 55 ? 'gold' : 'danger'} />
+          <Ring pct={p.morale / 10} centre={moraleWord(p.morale)} word label={t('player.morale')} title={t('player.moraleTitle')}
+            tone={p.morale >= 6 ? 'action' : p.morale >= 5 ? 'gold' : 'danger'} />
+        </RingRow>
+      </Section>
 
       {/* ---- THE FORM STRIP (owner, v1.2.7: "is he declining or did he have a
           bad week"): the last ten ratings, oldest first, as bars ---- */}
@@ -271,27 +266,15 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         const rs = p.ratings!
         const mean = rs.reduce((a, b) => a + b, 0) / rs.length
         return (
-          <section className="p9-sec" data-form-strip>
-            <div className="p9-h"><span>{t('player.formHistory')}</span><span className="p9-hx">{t('player.avgShort')} <b className="n9">{mean.toFixed(1)}</b></span></div>
-            <div className="p9-strip" aria-label={t('player.formHistory')}>
-              {rs.map((r, i) => (
-                <span key={i} className={`p9-bar ${r >= 7.5 ? 'hi' : r < 6 ? 'lo' : ''}`} title={r.toFixed(1)}>
-                  <i style={{ height: `${Math.max(8, Math.min(100, (r - 3) / 7 * 100))}%` }} />
-                  <small className="n9">{r.toFixed(1)}</small>
-                </span>
-              ))}
-              {/* the strip always has ten places, so three ratings are not three wide bars */}
-              {Array.from({ length: Math.max(0, 10 - rs.length) }, (_, i) => <span key={`e${i}`} className="p9-bar empty" aria-hidden><i /><small>&nbsp;</small></span>)}
-            </div>
-          </section>
+          <Section data-form-strip title={t('player.formHistory')} right={<>{t('player.avgShort')} <b className="k-n">{mean.toFixed(1)}</b></>}>
+            <RatingStrip ratings={rs} label={t('player.formHistory')} />
+          </Section>
         )
       })()}
 
       {/* ---- WHAT HE IS GOOD AT, AS FOUR BARS: the attribute groups' average
           as the club reads them; a dashed stretch where the file is a range ---- */}
-      <section className="p9-sec">
-        <div className="p9-h"><span>{t('player.attributes')}</span>
-          <button className="p9-hx p9-link" onClick={() => setPtab('attrs')}>{t('player.allAttrs')} ›</button></div>
+      <Section title={t('player.attributes')} more={{ label: t('player.allAttrs'), onClick: () => setPtab('attrs') }}>
         {ATTR_GROUPS.map(([title, keys]) => {
           // on the 1 to 100 scale the grid shows (attributes.fineAttr)
           const rs = keys.map(k => { const i = ATTR_KEYS.indexOf(k); const [a, b] = attrRange(game, p, k); return [fineAttr(p.id, i, a), fineAttr(p.id, i, b)] })
@@ -299,37 +282,24 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           const hi = Math.round(rs.reduce((s, r) => s + r[1], 0) / rs.length)
           const mid = Math.round((lo + hi) / 2)
           return (
-            <div className="p9-grp" key={title}>
-              <span className="p9-grp-l">{t(title)}</span>
-              <span className="p9-track">
-                <i className={lo === hi ? (mid >= 80 ? 'hi' : mid >= 55 ? 'mid' : 'lo') : 'rng'} style={{ width: `${lo}%` }} />
-                {hi > lo && <i className="rng-x" style={{ left: `${lo}%`, width: `${hi - lo}%` }} />}
-              </span>
-              <b className="n9 p9-grp-n">{lo === hi ? mid : `${lo}-${hi}`}</b>
-            </div>
+            <Bar key={title} label={t(title)} value={lo} to={hi} tone={mid >= 80 ? 'action' : mid >= 55 ? 'info' : undefined}
+              figure={lo === hi ? mid : `${lo}-${hi}`} />
           )
         })}
-      </section>
+      </Section>
 
       {/* ---- CONTRACT AND VALUE, AS TWO FIGURES ---- */}
-      <section className="p9-sec p9-money">
-        {!natOnly && (
-          <div className="p9-fig" title={t('player.wageTitle')}>
-            <b className="n9">{fmtWage(p.wage)}<small>{t('common.perWeek')}</small></b>
-            <span>{t('player.wage')}</span>
-          </div>
-        )}
+      <Section className="p9-money">
+        {!natOnly && <Figure title={t('player.wageTitle')} value={fmtWage(p.wage)} unit={t('common.perWeek')} label={t('player.wage')} />}
         {/* the month too (1.9.17, a player's report): every deal runs to the end of June */}
-        <div className="p9-fig" title={t('player.contractToTitle')}>
-          <b className={`n9${expiring ? ' neg' : ''}`}>{new Intl.DateTimeFormat(localeTag(), { month: 'short', year: 'numeric' }).format(new Date(contractYear(p.contractEnds), 5, 30))}</b>
-          <span>{t('player.contractTo')}</span>
-        </div>
-      </section>
+        <Figure title={t('player.contractToTitle')} tone={expiring ? 'danger' : undefined} label={t('player.contractTo')}
+          value={new Intl.DateTimeFormat(localeTag(), { month: 'short', year: 'numeric' }).format(new Date(contractYear(p.contractEnds), 5, 30))} />
+      </Section>
 
       {tags.length > 0 && (
-        <section className="p9-sec p9-tags">
-          {tags.map(x => <span key={x.k} className={`p9-tag${x.tone ? ` ${x.tone}` : ''}`} title={x.title}>{x.text}</span>)}
-        </section>
+        <Section className="p9-tagsec">
+          <TagRow tags={tags.map(x => ({ key: x.k, text: x.text, title: x.title, tone: x.tone === 'neg' ? 'danger' as const : x.tone }))} />
+        </Section>
       )}
 
       {/* AN AGREED DEAL WAITING ON THE WINDOW (1.8.15, owner: "if a transfer is
@@ -340,9 +310,9 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         if (!d) return null
         const to = d.kind === 'buy' ? game.clubs[game.userClubId] : game.clubs[d.clubId]
         return (
-          <section className="p9-sec p9-note gold" data-deal={d.kind}>
+          <Section className="p9-note gold" data-deal={d.kind}>
             {t('player.dealPendingBuy', { club: to?.short ?? '', fee: fmtMoney(d.fee), ...openDate(game) })}
-          </section>
+          </Section>
         )
       })()}
 
@@ -355,7 +325,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         const inSquad = (game.natSquads[nat] ?? []).includes(p.id)
         const bar = inSquad ? null : natBarOf(game, p)
         return (
-          <section className="p9-sec p9-row" data-nat-call>
+          <Section className="p9-row" data-nat-call>
             <div style={{ minWidth: 0 }}>
               <b style={{ fontSize: '0.875rem' }}>{t(inSquad ? 'player.natDeskIn' : 'player.natDeskOut')}</b>
               {bar && <div className="meta neg">{t(bar === 'injured' ? 'legacy.coBarInjured' : bar === 'abroad' ? 'legacy.coBarAbroad' : 'legacy.coBarNoClub')}</div>}
@@ -367,7 +337,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                 {t(inSquad ? 'legacy.coDrop' : 'legacy.coCallUp')}
               </button>
             )}
-          </section>
+          </Section>
         )
       })()}
 
@@ -375,11 +345,10 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           outcome is his personality's, not a dice roll (chats.ts). Not for a
           scholar: canChat never lets him in (1.8.4 RC). */}
       {mine && !p.onLoan && !p.acad && (
-        <section className="p9-sec" data-office>
-          <div className="p9-h"><span>{t('player.theOffice')}</span>
-            <span className="p9-hx">{chatMsg ? '' : canChat(game, p)
+        <Section data-office title={t('player.theOffice')}
+            right={chatMsg ? '' : canChat(game, p)
               ? t(chatBudget(game) === 1 ? 'player.callHimInOne' : 'player.callHimIn', { n: chatBudget(game) })
-              : t(p.lastChatWk === game.season * SEASON_WEEKS + game.week ? 'player.spokenAlready' : 'player.noConversations')}</span></div>
+              : t(p.lastChatWk === game.season * SEASON_WEEKS + game.week ? 'player.spokenAlready' : 'player.noConversations')}>
           {chatMsg && <div className="meta p9-said">{chatMsg}</div>}
           {!chatMsg && canChat(game, p) && (
             <div className="p9-office">
@@ -394,15 +363,15 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                 onClick={() => { setChatMsg(armRoundPlayer(game, p)); noteUse('chat'); touch() }}>{t('player.armRound')}</button>
             </div>
           )}
-        </section>
+        </Section>
       )}
       </>}
 
       {ptab === 'attrs' && <>
       {rival && (
-        <section className="p9-sec p9-row">
+        <Section className="p9-row">
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div className="p9-h"><span>{t('player.compare')}</span></div>
+            <div className="k-h"><span>{t('player.compare')}</span></div>
             <div className="meta">
               {t('player.yourBest', { pos: p.pos })}<b>{rival.name}</b> {t('player.rivalMeta', { ca: Math.round(rival.ca), age: rival.age, wage: fmtWage(rival.wage) })}
               {compare ? t('player.shownBeside') : ''}
@@ -411,13 +380,12 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           <button className={`btn ${compare ? 'gold' : 'ghost'}`} onClick={() => setCompare(!compare)}>
             {t(compare ? 'player.comparing' : 'player.compareBtn')}
           </button>
-        </section>
+        </Section>
       )}
-      <section className="p9-sec">
-        <div className="p9-h"><span>{t('player.attributes')}</span></div>
-        <div className="p9-sub">{compare && rival ? t('player.attrsSubCompare', { name: surname(rival.name) }) : t('player.attrsSub')}</div>
+      <Section title={t('player.attributes')}>
+        <div className="k-sub">{compare && rival ? t('player.attrsSubCompare', { name: surname(rival.name) }) : t('player.attrsSub')}</div>
         <AttrGrid game={game} p={p} rival={compare ? rival : null} bars />
-      </section>
+      </Section>
       {/* HIS RATING IN OTHER SHIRTS (player report, 1.9.8): the figure the
           team sheet uses (attributes.effAt), his own shirt, the ones he is
           listed for and their neighbours, read through the scouts like his
@@ -429,9 +397,8 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           .filter(x => x.f > 0.6)
           .sort((a, b) => b.f - a.f || POS_ORDER.indexOf(a.pos) - POS_ORDER.indexOf(b.pos))
         return <>
-          <section className="p9-sec">
-            <div className="p9-h"><span>{t('player.byPosition')}</span></div>
-            <div className="p9-sub">{t('player.byPositionSub')}</div>
+          <Section title={t('player.byPosition')}>
+            <div className="k-sub">{t('player.byPositionSub')}</div>
             <div className="chips by-pos">
               {at.map(x => (
                 <span className="chip" key={x.pos} title={posName(x.pos)}>
@@ -439,16 +406,15 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                 </span>
               ))}
             </div>
-          </section>
+          </Section>
           {mine && !p.acad && <RetrainBox p={p} />}
         </>
       })()}
       </>}
 
       {ptab === 'career' && <>
-      <section className="p9-sec">
-        <div className="p9-h"><span>{t('player.thisSeason')}</span></div>
-        <div className="p9-stats">
+      <Section title={t('player.thisSeason')}>
+        <FigureRow layout="grid">
           <Stat n={p.stats.apps} l={t('player.apps')} />
           <Stat n={p.stats.starts} l={t('player.starts')} />
           <Stat n={avg ? avg.toFixed(2) : '-'} l={t('player.avgShort')} />
@@ -467,21 +433,20 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           {(p.ca - (p.ca0 ?? p.ca)) !== 0 && (mine || reportStage(game, p) >= 2) && (
             <Stat n={<span className={p.ca > (p.ca0 ?? p.ca) ? 'pos' : 'neg'}>{p.ca > (p.ca0 ?? p.ca) ? '▲' : '▼'} {Math.abs(p.ca - (p.ca0 ?? p.ca))}</span>} l={t('player.development')} />
           )}
-        </div>
+        </FigureRow>
         {((p.lions ?? 0) > 0 || (p.wcWins ?? 0) > 0 || (p.poty ?? 0) > 0) && (
-          <div className="p9-tags" style={{ marginTop: 10 }}>
-            {(p.lions ?? 0) > 0 && <span className="p9-tag gold">{t('player.lions')}{(p.lions ?? 0) > 1 ? ` ×${p.lions}` : ''}</span>}
-            {(p.wcWins ?? 0) > 0 && <span className="p9-tag gold">{t('player.wcWinner')}{(p.wcWins ?? 0) > 1 ? ` ×${p.wcWins}` : ''}</span>}
-            {(p.poty ?? 0) > 0 && <span className="p9-tag gold">{t('player.worldPoty')}{(p.poty ?? 0) > 1 ? ` ×${p.poty}` : ''}</span>}
+          <div className="k-tags" style={{ marginTop: 10 }}>
+            {(p.lions ?? 0) > 0 && <Tag tone="gold">{t('player.lions')}{(p.lions ?? 0) > 1 ? ` ×${p.lions}` : ''}</Tag>}
+            {(p.wcWins ?? 0) > 0 && <Tag tone="gold">{t('player.wcWinner')}{(p.wcWins ?? 0) > 1 ? ` ×${p.wcWins}` : ''}</Tag>}
+            {(p.poty ?? 0) > 0 && <Tag tone="gold">{t('player.worldPoty')}{(p.poty ?? 0) > 1 ? ` ×${p.poty}` : ''}</Tag>}
           </div>
         )}
-      </section>
+      </Section>
       {/* ---- THE DEVELOPMENT TIMELINE (1.8.2, devproject.ts seasonReview):
           season by season while he has been the manager's ---- */}
       {(mine || (p.tl?.length ?? 0) > 0) && (
-        <section className="p9-sec">
-          <div className="p9-h"><span>{t('dev.timeline')}</span></div>
-          <div className="p9-sub">{t('dev.tlSub')}</div>
+        <Section title={t('dev.timeline')}>
+          <div className="k-sub">{t('dev.tlSub')}</div>
           <div className="dev-timeline">
             {(p.tl ?? []).map(([s, r, f]) => (
               <div key={s} className="tl-row">
@@ -499,11 +464,10 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             )}
             {!(p.tl?.length) && <div className="meta muted" style={{ fontSize: '0.75rem' }}>{t('dev.tlEmpty')}</div>}
           </div>
-        </section>
+        </Section>
       )}
       {(p.career.length > 0 || (p.hist?.apps ?? 0) > 0) && (
-        <section className="p9-sec">
-          <div className="p9-h"><span>{t('player.career')}</span></div>
+        <Section title={t('player.career')}>
           <div className="tblwrap"><table className="dtable">
             <thead><tr><th>{t('player.colSeason')}</th><th>{t('player.colClub')}</th><th className="num">{t('club.colApps')}</th><th className="num">{t('club.colTries')}</th><th className="num">{t('squad.colPts')}</th></tr></thead>
             <tbody>
@@ -534,7 +498,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
               </tr>
             </tbody>
           </table></div>
-        </section>
+        </Section>
       )}
       {/* every injury this career (owner, v1.2.7): an injury-hit man from an unlucky one */}
       {(p.injLog?.length ?? 0) > 0 && (() => {
@@ -544,18 +508,17 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         const perSeason = weeks / seasons
         const read = perSeason >= 10 ? 'player.injHeavy' : perSeason >= 5 ? 'player.injWatch' : 'player.injSound'
         return (
-          <section className="p9-sec record-card">
-            <div className="p9-h"><span>{t('player.injuryRecord')}</span><b className="p9-hx">{t(read)}</b></div>
-            <div className="p9-stats">
+          <Section className="record-card" title={t('player.injuryRecord')} right={t(read)}>
+            <FigureRow layout="grid">
               <Stat n={log.length} l={t('player.injuriesShort')} />
               <Stat n={weeks} l={t('player.weeksOutShort')} />
-            </div>
+            </FigureRow>
             <div className="meta muted" style={{ fontSize: '0.75rem', marginTop: 6 }}>
               {log.slice(-3).reverse().map((e, i) => (
                 <span key={i}>{i > 0 ? ' · ' : ''}{injuryDesc({ desc: e.dk, dk: e.dk })} ({t('player.injWeeks', { n: e.weeks })})</span>
               ))}
             </div>
-          </section>
+          </Section>
         )
       })()}
       </>}
@@ -565,12 +528,11 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           his story, the staff's read, his character, his development, who he
           is close to and the scouts' file: every sentence the profile used to
           open with, kept, and moved off the first page. ---- */}
-      <section className="p9-sec">
-        <div className="p9-h"><span>{t('player.summary')}</span></div>
+      <Section title={t('player.summary')}>
         <div className="p9-say">{verdictLine(game, p, mine)}</div>
         {/* HIS STORY WITH YOU (1.8.4, stories.ts) */}
         {playerStory(game, p).map(l => <div key={l.why} className="meta p9-said player-story">{t(l.k, l.v)}</div>)}
-      </section>
+      </Section>
       {/* ---- HIS NERVE, AND HIS MINUTES (1.8.0, E7 + E8): the hidden
           consistency and big-match traits in plain words, as sure as the
           club's knowledge of him (game/temperament.ts) ---- */}
@@ -582,12 +544,11 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         if (habit) hints.push(habit)
         if (!tr.lines.length && !bn && !hints.length) return null
         return (
-          <section className="p9-sec temper-card">
-            <div className="p9-h"><span>{t(mine ? 'player.readStaff' : 'player.readScouts')}</span></div>
+          <Section className="temper-card" title={t(mine ? 'player.readStaff' : 'player.readScouts')}>
             {tr.lines.map(l => <div key={l.k} className="meta">{t(l.k, l.v)}</div>)}
             {hints.map(k => <div key={k} className="meta">{t(k)}</div>)}
             {bn && <div className="meta bench-note">{t(bn.k, bn.v)}</div>}
-          </section>
+          </Section>
         )
       })()}
       {/* ---- HIS CHARACTER (1.9.0): the trait once a detailed report is in,
@@ -597,8 +558,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         const traitKnown = st >= 2
         const persSeen = mine || persKnown(game, p)
         return (
-          <section className="p9-sec temper-card char-card" data-testid="char-card">
-            <div className="p9-h"><span>{t('player.character')}</span></div>
+          <Section className="temper-card char-card" data-testid="char-card" title={t('player.character')}>
             {traitKnown
               ? p.trait
                 ? <div className="meta" data-testid="char-trait"><b>{traitName(p.trait)}</b>{' · '}{t(`traitFx.${p.trait}`)}</div>
@@ -607,7 +567,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             {persSeen
               ? <div className="meta" data-testid="char-pers"><b>{persName(p.pers)}</b>{' · '}{t(`persFx.${p.pers}`)}</div>
               : <div className="meta muted" data-testid="char-pers-hidden">{t('player.charPersUnknown')}</div>}
-          </section>
+          </Section>
         )
       })()}
       {/* ---- DEVELOPMENT AS A PROJECT (1.8.2, devproject.ts): what the staff
@@ -623,8 +583,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         if (!band && !out && !learn.length && !drv.length && !entry && !focused) return null
         const focusName = (f: TrainingFocus) => t(`training.focus${f[0].toUpperCase()}${f.slice(1)}`)
         return (
-          <section className="p9-sec dev-card">
-            <div className="p9-h"><span>{t('dev.cardLabel')}</span></div>
+          <Section className="dev-card" title={t('dev.cardLabel')}>
             {band && (
               <div className="meta" title={t('dev.ceilingStaffTitle')}>
                 {t('dev.ceilingStaff')} <b>{band[0] === band[1] ? band[0] : `${band[0]}-${band[1]}`}</b>
@@ -650,7 +609,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
               </div>
             )}
             {focused && <div className="meta">{t('dev.onFocus')}</div>}
-          </section>
+          </Section>
         )
       })()}
       {/* ---- WHO HE IS CLOSE TO (bonds.ts) ---- */}
@@ -659,24 +618,23 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         if (!b) return null
         const names = (ps: Player[]) => ps.map(x => x.name).join(t('common.listSep'))
         return (
-          <section className="p9-sec bonds-card">
-            <div className="p9-h"><span>{t('player.bondsLabel')}</span></div>
+          <Section className="bonds-card" title={t('player.bondsLabel')}>
             {b.voice && <div className="meta">{t('player.bondsVoice')}</div>}
             {b.close.length > 0 && <div className="meta">{t('player.bondsClose', { names: names(b.close) })}</div>}
             {b.clash.length > 0 && <div className="meta">{t('player.bondsClash', { names: names(b.clash) })}</div>}
-          </section>
+          </Section>
         )
       })()}
       {/* what the staff believe (recruit.ts): strengths, fit, agent, rival talk */}
       {!mine && (
-        <section className="p9-sec">
+        <Section>
           <div className="meta"><Glyph name="agency" /> {t(`scoutStage.${reportStage(game, p)}`)}</div>
           <ScoutReportCard game={game} p={p} onMsg={setMsg} />
-        </section>
+        </Section>
       )}
       </>}
 
-      {msg && <div ref={msgRef} className="p9-sec p9-note gold" data-p9-msg>
+      {msg && <div ref={msgRef} className="k-sec p9-note gold" data-p9-msg>
         {msg}
         {counter != null && (
           <button className="btn gold block" onClick={() => {
@@ -1322,38 +1280,15 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         </>
       )}
       </section>}
-      </div>
+      </Sheet>
       <div className="spacer" />
     </>
   )
 }
 
-/** A gauge: a ring filled to the share, the figure or word in the middle and
- *  a small label under it. The ring's colour is the reading's tone. */
-function Gauge({ pct, centre, label, title, tone, word }: {
-  pct: number; centre: string; label: string; title?: string; tone: 'pos' | 'gold' | 'neg'; word?: boolean
-}) {
-  const r = 23
-  const c = 2 * Math.PI * r
-  const f = Math.max(0, Math.min(1, pct))
-  return (
-    <div className="p9-gauge" title={title} role="img" aria-label={`${label}: ${centre}`}>
-      <span className="p9-ring">
-        <svg viewBox="0 0 54 54" aria-hidden>
-          <circle className="p9-ring-t" cx="27" cy="27" r={r} />
-          <circle className={`p9-ring-f ${tone}`} cx="27" cy="27" r={r}
-            strokeDasharray={c} strokeDashoffset={c * (1 - f)} transform="rotate(-90 27 27)" />
-        </svg>
-        <b className={`n9${word ? ' w' : ''}`}>{centre}</b>
-      </span>
-      <span className="p9-gl">{label}</span>
-    </div>
-  )
-}
-
 /** One figure in a grid of them: the number big, the label small. */
 function Stat({ n, l }: { n: React.ReactNode; l: string }) {
-  return <div className="p9-stat"><b className="n9">{n}</b><span>{l}</span></div>
+  return <Figure size="sm" still value={n} label={l} />
 }
 
 /** LEARN A NEW SHIRT (1.9.10, retrain.ts): the manager's own players only.
