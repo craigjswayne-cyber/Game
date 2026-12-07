@@ -93,3 +93,6 @@
 .staff9-who { display: flex; align-items: center; gap: 12px; }
 .staff9-who > svg.disc { flex: none; }
 .staff9-who .staff-info { flex: 1 1 auto; }
+/* the heading row is a finger high, so its "?" and its button keep their reach */
+.s9f > .k-sec:not(.k-notes) { padding-top: 6px; }
+.s9f > .k-sec:not(.k-notes) > .k-h { min-height: 44px; align-items: center; margin-bottom: 0; }
