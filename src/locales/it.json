@@ -10887,6 +10887,11 @@
    }
   },
   "tactics": {
+   "styles": {
+    "title": "Stili",
+    "body": "Uno stile è come la squadra gioca ogni fase, con e senza palla. Sceglierne uno imposta la Regolazione fine. Le etichette blu sono gli stili che batte; le rosse lo battono. Le giocate si scelgono nel Libro degli schemi.",
+    "example": "Esempio: il Gioco al largo batte una Difesa blitz stretta ma soffre contro lo Scivolamento."
+   },
    "law3": {
     "title": "Copertura della prima linea",
     "body": "Una squadra che non può schierare un tallonatore e due piloni gioca mischie no contest, per entrambe. Le maglie 16, 17 e 18 coprono la prima linea.",

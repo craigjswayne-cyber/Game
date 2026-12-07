@@ -10836,6 +10836,11 @@
    }
   },
   "tactics": {
+   "styles": {
+    "title": "Styles",
+    "body": "A style is how the side plays every phase, with the ball and without it. Picking one sets the dials under Fine tune. Blue tags are styles it beats; red tags beat it. Set moves are chosen in the Playbook.",
+    "example": "Example: Width beats a narrow Blitz but struggles against a Drift."
+   },
    "law3": {
     "title": "Front-row cover",
     "body": "A side that cannot field a hooker and two props has its scrums made uncontested, for both sides. Shirts 16, 17 and 18 cover the front row.",

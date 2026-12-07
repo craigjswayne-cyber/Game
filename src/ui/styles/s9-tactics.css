@@ -131,3 +131,29 @@
 .tq-bench .b23-brief .brief-ico svg { width: 12px; height: 12px; }
 .tq .brief-list { margin: 8px 0 0; padding: 0; }
 .tq .brief-row { padding: 6px 0; border-top: 1px solid var(--glass-line); background: none; border-radius: 0; }
+
+/* ---- prep: five focuses abreast, the plans as rows ---- */
+.tq .prep-grid.tq-tiles { padding: 0; }
+.tq .prep-grid.tq-tiles > .prep-card { flex-direction: column; align-items: center; gap: 5px; padding: 8px 2px; min-height: 64px; position: relative; grid-column: auto; }
+.tq .prep-grid .prep-card .prep-ico { width: 32px; height: 32px; }
+.tq .prep-grid .prep-card b { font-size: 0.75rem; }
+.tq-pick { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; padding: 0; border-radius: 50%; background: var(--gold); }
+.tq .prep-line { margin: 8px 0 0; }
+.tq .prep-plans { padding: 0; }
+.tq .plan-stack { gap: 0; }
+.tq .plan-opt { background: none; border: 0; border-top: 1px solid var(--glass-line); border-radius: 0; padding: 10px 0 10px 12px; min-height: 48px; position: relative; }
+.tq .plan-opt:first-child { border-top: 0; }
+.tq .plan-opt.on { background: none; outline: 0; }
+.tq .plan-opt.on::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--primary); }
+.tq .plan-opt.on .opt-main { color: var(--primary); }
+.tq .prep-plans .prep-line { margin: 8px 0 0; }
+.tq .k-hx .prep-info { margin: -12px 0; }
+
+/* ---- styles: what it beats and what beats it ---- */
+.tq .st-tag { font-size: 0.8125rem; line-height: 1.25; color: var(--text-secondary); }
+.tq-vs.good { color: var(--text-positive); }
+.tq-vs.bad { color: var(--text-negative); }
+.tq-match { display: flex; flex-direction: column; gap: 6px; margin: 0 0 12px; }
+.tq-pod { margin-top: 12px; }
+.tq .k-notes-b p { margin: 0 0 8px; font-size: 0.8125rem; line-height: 1.4; color: var(--text-secondary); }
+.tq .k-notes-b p b { color: var(--text-primary); }

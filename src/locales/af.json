@@ -10880,6 +10880,11 @@
    }
   },
   "tactics": {
+   "styles": {
+    "title": "Style",
+    "body": "'n Styl is hoe die span elke fase speel, met die bal en daarsonder. Kies een en die stellings onder Fynstelling word gestel. Blou etikette is style wat dit klop; rooies klop dit. Vaste bewegings word in die Spelboek gekies.",
+    "example": "Voorbeeld: Wydte klop 'n nou Blitsverdediging, maar sukkel teen Dryf."
+   },
    "law3": {
     "title": "Voorry-dekking",
     "body": "'n Span wat nie 'n haker en twee stutte kan opstel nie, se skrums word onbetwis, vir albei spanne. Truie 16, 17 en 18 dek die voorry.",

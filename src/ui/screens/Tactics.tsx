@@ -18,9 +18,8 @@ import { noteUse } from '../../game/usage'
 import { BRIEFS, SPLITS, actualSplit, benchFrontRow, benchSeats, briefForSeat, refillBench, splitFor, type BenchSplit, type Brief } from '../../game/bench'
 import { t } from '../../game/i18n'
 import { subjectVar } from '../../game/gender'
-import { BriefIcon, ExitDiagram, KickStyleDiagram, LineoutDiagram, PREP_ICON, PenaltyDiagram, ScrumDiagram, SplitPips, TheReplacements } from '../tacticsArt'
+import { BriefIcon, StyleDiagram, ExitDiagram, KickStyleDiagram, LineoutDiagram, PREP_ICON, PenaltyDiagram, ScrumDiagram, SplitPips, TheReplacements } from '../tacticsArt'
 import { Glyph } from '../glyphs'
-import { IcoChevron } from '../icons'
 import { OppReportCard, ResponsePlans, usePrepOpponent } from '../OppReport'
 import MovesSection from '../MovesSection'
 import StylesSection from '../StylesSection'
@@ -557,69 +556,82 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
 
       {ttab === 'prep' && <>
         {/* A FEW OPTIONS TO SELECT (owner, 1.8.3: "Prep page - simplify, too
-            much text, just a few options to select"). The tab was the
-            analyst's paragraph, the opposition report, the response plans as
-            three-line tiles, the opposition's style and a counter-plan button,
-            then five cards with their sums on them: three screenfuls before
-            the one choice every week asks for. Now it is two rows of chips.
+            much text, just a few options to select"), on one sheet since 2.0.
 
-            THE WEEK'S FOCUS: five chips, one name each, and one line for what
-            the chosen one buys and costs. The analyst's pick wears a tag, so
-            following him is the same tap as any other (it was a second button
-            setting the same game.matchPrep). A second tap still clears it.
+            THE LEAD is who is coming: their attack drawn on the grass in
+            their own kit, their two styles as tags, and the soft spot the
+            analyst names, with his claim in one line.
 
-            THE PLAN FOR THIS OPPONENT: the response plans by name. The
-            "Set the counter plan" button that sat under their style is gone:
-            it set the same four dials as the Counter their style plan, which
-            also sets a focus, so it was one choice offered twice.
+            THE WEEK'S FOCUS: five icons abreast and one line for what the
+            chosen one buys and costs. The analyst's pick wears a gold mark;
+            a second tap still clears a focus.
+
+            THE PLAN FOR THIS OPPONENT: the response plans by name, stacked.
 
             Everything the manager reads rather than picks (the analyst's
-            read and record, the report, their style, what each plan is for)
-            is behind the one info button, closed by default. */}
+            record, the report, their style, what each plan is for) is behind
+            the one info button, closed by default. */}
         {(() => {
           const fx = userFixtureThisWeek(game)
           const oppId = fx ? (fx.homeId === game.userClubId ? fx.awayId : fx.homeId) : null
           const read = oppId ? analystRead(game, oppId) : null
-          return <>
-            <SectionTitle>{t('tacticsScreen.matchPrep')}</SectionTitle>
-            <div className="prep-grid" role="radiogroup" aria-label={t('tacticsScreen.matchPrep')}>
-              {(['attack', 'defence', 'setpiece', 'fitness', 'recovery'] as const).map(k => {
-                const on = game.matchPrep === k
-                const I = PREP_ICON[k]
-                return (
-                  <button key={k} className={`speech-tile prep-card${on ? ' sel' : ''}`} role="radio" aria-checked={on} data-prep={k}
-                    onClick={() => { game.matchPrep = game.matchPrep === k ? undefined : k; touch() }}>
-                    <span className="prep-ico"><I /></span>
-                    <b>{prepLabel(k)}</b>
-                    {read?.prep === k && <span className="prep-tag" data-analyst-pick>{t('tacticsScreen.prepAnalystPick')}</span>}
-                  </button>
-                )
-              })}
-            </div>
-            <div className="meta prep-line" data-prep-line>
-              {t(game.matchPrep ? {
-                attack: 'tacticsScreen.prepAttackLong',
-                defence: 'tacticsScreen.prepDefenceLong',
-                setpiece: 'tacticsScreen.prepSetpieceLong',
-                fitness: 'tacticsScreen.prepFitnessLong',
-                recovery: 'tacticsScreen.prepRecoveryLong',
-              }[game.matchPrep] : 'tacticsScreen.prepNone')}
-            </div>
-          </>
+          const opp = oppId ? game.clubs[oppId] : undefined
+          const theirs = opp ? stylesOf(game, opp) : null
+          return <Sheet className="tq-sheet" data-tq="prep">
+            {opp && theirs && (
+              <Section title={t('tacticsScreen.prepVs', { club: opp.short })} data-prep-lead>
+                <div className="tq-lead">
+                  <div className="tq-lead-art"><DiscScope colors={opp.colors}><StyleDiagram id={theirs.atk} /></DiscScope></div>
+                  <div className="tq-lead-txt">
+                    <b className="tq-lead-name">{t(atkName(theirs.atk))}</b>
+                    <Tag>{t(defName(theirs.def))}</Tag>
+                    {read && <Tag tone="gold">{unitLabel(read.unit)}</Tag>}
+                  </div>
+                  {read && <div className="tq-lead-d">{analystClaim(read)}</div>}
+                </div>
+              </Section>
+            )}
+            <Section title={t('tacticsScreen.matchPrep')} help="training.prep">
+              <div className="prep-grid tq-tiles tq-five" role="radiogroup" aria-label={t('tacticsScreen.matchPrep')}>
+                {(['attack', 'defence', 'setpiece', 'fitness', 'recovery'] as const).map(k => {
+                  const on = game.matchPrep === k
+                  const I = PREP_ICON[k]
+                  return (
+                    <button key={k} className={`speech-tile prep-card${on ? ' sel' : ''}`} role="radio" aria-checked={on} data-prep={k}
+                      onClick={() => { game.matchPrep = game.matchPrep === k ? undefined : k; touch() }}>
+                      <span className="prep-ico"><I /></span>
+                      <b>{prepLabel(k)}</b>
+                      {read?.prep === k && <span className="prep-tag tq-pick" data-analyst-pick role="img" aria-label={t('tacticsScreen.prepAnalystPick')} title={t('tacticsScreen.prepAnalystPick')} />}
+                    </button>
+                  )
+                })}
+              </div>
+              <div className="tq-lead-d prep-line" data-prep-line>
+                {t(game.matchPrep ? {
+                  attack: 'tacticsScreen.prepAttackLong',
+                  defence: 'tacticsScreen.prepDefenceLong',
+                  setpiece: 'tacticsScreen.prepSetpieceLong',
+                  fitness: 'tacticsScreen.prepFitnessLong',
+                  recovery: 'tacticsScreen.prepRecoveryLong',
+                }[game.matchPrep] : 'tacticsScreen.prepNone')}
+              </div>
+            </Section>
+            {prepOpp && (
+              <Section title={t('oppreport.planTitle')} right={
+                <button className={`prep-info${prepInfo ? ' on' : ''}`} data-prep-info aria-expanded={prepInfo}
+                  aria-label={t('tacticsScreen.prepInfo')} title={t('tacticsScreen.prepInfo')}
+                  onClick={() => setPrepInfo(!prepInfo)}>i</button>
+              }>
+                <ResponsePlans />
+                {prepInfo && <div className="prep-detail">
+                  <AnalystCard />
+                  <OppReportCard />
+                  <TheirStyle />
+                </div>}
+              </Section>
+            )}
+          </Sheet>
         })()}
-        {prepOpp && <>
-          <SectionTitle right={
-            <button className={`prep-info${prepInfo ? ' on' : ''}`} data-prep-info aria-expanded={prepInfo}
-              aria-label={t('tacticsScreen.prepInfo')} title={t('tacticsScreen.prepInfo')}
-              onClick={() => setPrepInfo(!prepInfo)}>i</button>
-          }>{t('tacticsScreen.prepVs', { club: prepOpp })}</SectionTitle>
-          <ResponsePlans />
-          {prepInfo && <div className="prep-detail">
-            <AnalystCard />
-            <OppReportCard />
-            <TheirStyle />
-          </div>}
-        </>}
       </>}
 
       {ttab === 'plan' && <div className="game-pick sp-sub" role="tablist" aria-label={t('tacticsScreen.tabPlan')}>
@@ -636,13 +648,7 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
             every phase (its dials), the Playbook's calls are named moves run
             off particular ball. So the view is named for what it is, and the
             other half is one tap away rather than explained at length. */}
-        <div className="plan-xref" data-plan-xref>
-          <span className="meta">{t('styles.movesElsewhere')}</span>
-          <button className="preset-chip" data-to-playbook onClick={() => { setSpSub('moves'); setTtab('setp') }}>
-            {t('styles.openPlaybook')} <IcoChevron />
-          </button>
-        </div>
-        <StylesSection game={game} club={club} touch={touch} />
+        <StylesSection game={game} club={club} touch={touch} toPlaybook={() => { setSpSub('moves'); setTtab('setp') }} />
         <div className="spacer" />
       </>}
 
