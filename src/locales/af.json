@@ -3817,6 +3817,12 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "ofBidOf": "Bod {n} van {total}",
+  "ofOverL": "Bo waarde",
+  "ofUnderL": "Onder waarde",
+  "ofAtL": "Op waarde",
+  "ofCoverL": "Dekking {pos}",
+  "ofNoCoverTag": "Geen dekking",
   "stCons": "Doelskoppe",
   "stPens": "Strafdoele",
   "stDrops": "Skepdoele",
@@ -10819,6 +10825,13 @@
   "momentOk": "Reg so"
  },
  "help": {
+  "offers": {
+   "answer": {
+    "title": "Antwoord op 'n bod",
+    "body": "Die week wag totdat elke bod 'n antwoord het. Aanvaar verkoop teen die fooi wat gewys word. Eis meer vra een keer 'n hoër fooi, en die bieër kan onttrek. 'n Bod wat oop bly, verval wanneer die venster sluit.",
+    "example": "Voorbeeld: 'n bod van 9.5m vir 'n speler wat 8.3m werd is, is 1.2m bo waarde."
+   }
+  },
   "news": {
    "shelf": {
     "title": "Die inboks",

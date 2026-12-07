@@ -134,3 +134,23 @@
 .mk-vs-mid small {
   font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-secondary);
 }
+.mk-market [data-mk-found] { display: inline-block; }
+.mk-market [data-mk-found]::first-letter { text-transform: uppercase; }
+/* a label is never cut: a figure keeps the room its label needs, and the
+   lead's labels may take a second line in a long language */
+.mk-sheet .k-figs > .k-fig { min-width: auto; }
+.mk-sheet .k-figs .k-fig-l { overflow: visible; }
+.mk-sheet .k-figs > .k-fig + .k-fig { padding-left: 10px; margin-left: 10px; }
+.mk-lead .k-figs > .k-fig { min-width: 0; }
+.mk-lead .k-figs .k-fig-l { white-space: normal; line-height: 1.15; }
+
+/* ---- a bid to answer (Offers.tsx) ---- */
+.mk-state.gold { color: var(--gold); }
+.of-sheet .offer-head { display: block; margin: 4px 0 14px; }
+.of-sheet .of-man { border-top: 1px solid var(--glass-line); padding: 12px 0 0; min-height: 0; }
+.of-ca .ovr { outline: 0; min-width: 0; padding: 0; background: none; font-family: var(--cond); font-size: 1.75rem; line-height: 1; }
+.of-sheet .k-figs.grid > .k-fig + .k-fig { padding-left: 0; margin-left: 0; }
+.of-bar { margin-top: 14px; padding: 0; }
+.of-answer { display: flex; flex-direction: column; gap: 12px; }
+.of-state .mk-steps { flex: 1 1 auto; }
+.of-clear { padding: 0 12px; }

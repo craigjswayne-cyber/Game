@@ -39,7 +39,7 @@ for (const width of [384, 412]) {
   // how many men the market found, from its own line ("Best 120 found", "41
   // found"); the list itself is paged, so its rows cannot say
   const freeShown = () => page.evaluate(() => {
-    const sub = [...document.querySelectorAll('.section-title')].find(h => /found/i.test(h.textContent))?.textContent ?? ''
+    const sub = [...document.querySelectorAll('.section-title, [data-mk-found]')].find(h => /found/i.test(h.textContent))?.textContent ?? ''
     return /best 120/i.test(sub) ? 120 : Number((sub.match(/(\d+) found/i) ?? [])[1] ?? -1)
   })
   const faCount = Number((choices[1].match(/(\d+)/) ?? [])[1] ?? -1)

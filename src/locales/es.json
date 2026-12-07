@@ -3841,6 +3841,12 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "ofBidOf": "Oferta {n} de {total}",
+  "ofOverL": "Por encima",
+  "ofUnderL": "Por debajo",
+  "ofAtL": "En su valor",
+  "ofCoverL": "Recambios {pos}",
+  "ofNoCoverTag": "Sin recambio",
   "stCons": "Transformaciones",
   "stPens": "Golpes de castigo",
   "stDrops": "Drops",
@@ -10765,6 +10771,13 @@
   "momentOk": "Entendido"
  },
  "help": {
+  "offers": {
+   "answer": {
+    "title": "Responder a una oferta",
+    "body": "La semana espera hasta que cada oferta tenga respuesta. Aceptar vende por la cifra mostrada. Pedir más reclama una vez una cifra mayor, y el club puede retirarse. Una oferta sin responder caduca cuando cierra el mercado.",
+    "example": "Ejemplo: una oferta de 9,5 M por un jugador valorado en 8,3 M está 1,2 M por encima de su valor."
+   }
+  },
   "news": {
    "shelf": {
     "title": "La bandeja",

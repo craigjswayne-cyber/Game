@@ -3899,6 +3899,12 @@
     "short": "{dow_k} {d} {mon_k}"
   },
   "world": {
+    "ofBidOf": "Offre {n} sur {total}",
+    "ofOverL": "Au-dessus",
+    "ofUnderL": "En dessous",
+    "ofAtL": "À la valeur",
+    "ofCoverL": "Doublures {pos}",
+    "ofNoCoverTag": "Aucune doublure",
     "stCons": "Transformations",
     "stPens": "Pénalités réussies",
     "stDrops": "Drops",
@@ -11013,6 +11019,13 @@
     "momentOk": "Noté"
   },
   "help": {
+    "offers": {
+      "answer": {
+        "title": "Répondre à une offre",
+        "body": "La semaine attend que chaque offre ait sa réponse. Accepter vend au montant affiché. Demander plus réclame une fois un montant supérieur, et le club peut se retirer. Une offre laissée ouverte tombe à la clôture du mercato.",
+        "example": "Exemple : une offre de 9,5 M pour un joueur estimé à 8,3 M est 1,2 M au-dessus de sa valeur."
+      }
+    },
     "news": {
       "shelf": {
         "title": "La boîte de réception",

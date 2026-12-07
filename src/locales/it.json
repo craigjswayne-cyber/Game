@@ -3850,6 +3850,12 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "ofBidOf": "Offerta {n} di {total}",
+  "ofOverL": "Sopra il valore",
+  "ofUnderL": "Sotto il valore",
+  "ofAtL": "Al valore",
+  "ofCoverL": "Coperture {pos}",
+  "ofNoCoverTag": "Nessuna copertura",
   "stCons": "Trasformazioni",
   "stPens": "Calci piazzati",
   "stDrops": "Drop",
@@ -10826,6 +10832,13 @@
   "momentOk": "Ricevuto"
  },
  "help": {
+  "offers": {
+   "answer": {
+    "title": "Rispondere a un'offerta",
+    "body": "La settimana aspetta finché ogni offerta ha una risposta. Accettare vende alla cifra mostrata. Chiedere di più domanda una volta una cifra più alta, e il club può ritirarsi. Un'offerta lasciata aperta decade alla chiusura del mercato.",
+    "example": "Esempio: un'offerta di 9,5 M per un giocatore valutato 8,3 M è 1,2 M sopra il valore."
+   }
+  },
   "news": {
    "shelf": {
     "title": "La posta",

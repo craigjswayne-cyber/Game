@@ -3812,6 +3812,12 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "ofBidOf": "Bid {n} of {total}",
+  "ofOverL": "Over value",
+  "ofUnderL": "Under value",
+  "ofAtL": "At value",
+  "ofCoverL": "Cover at {pos}",
+  "ofNoCoverTag": "No cover",
   "stCons": "Conversions",
   "stPens": "Penalty goals",
   "stDrops": "Drop goals",
@@ -10775,6 +10781,13 @@
   "momentOk": "Noted"
  },
  "help": {
+  "offers": {
+   "answer": {
+    "title": "Answering a bid",
+    "body": "The week waits until every bid has an answer. Accept sells at the fee shown. Demand more asks once for a higher fee, and the bidder may walk. A bid left open dies when the window shuts.",
+    "example": "Example: a 9.5m bid for a player valued at 8.3m is 1.2m over value."
+   }
+  },
   "news": {
    "shelf": {
     "title": "The inbox",

@@ -2403,7 +2403,7 @@
   "daysLeft": "残り日数",
   "daysToOpen": "開幕まで",
   "winLine": "移籍期間",
-  "foundN": "{n}人ヒット",
+  "foundN": "{n}ヒット",
   "onLoanNow": "現在のローン",
   "fAsks": "要求",
   "fFee": "移籍金",
@@ -3661,6 +3661,12 @@
   "short": "{mon_k}{d}日（{dow_k}）"
  },
  "world": {
+  "ofBidOf": "入札 {n}/{total}",
+  "ofOverL": "評価額超",
+  "ofUnderL": "評価額未満",
+  "ofAtL": "評価額どおり",
+  "ofCoverL": "{pos}の控え",
+  "ofNoCoverTag": "控えなし",
   "stCons": "コンバージョン",
   "stPens": "ペナルティゴール",
   "stDrops": "ドロップゴール",
@@ -10295,6 +10301,13 @@
   "momentOk": "確認"
  },
  "help": {
+  "offers": {
+   "answer": {
+    "title": "入札への回答",
+    "body": "すべての入札に回答するまで週は進まない。承諾すると表示額で売却。上乗せ要求は一度だけ増額を求めるが、相手が手を引くこともある。未回答の入札は移籍期間の閉鎖で失効する。",
+    "example": "例：評価額830万の選手への950万の入札は、評価額を120万上回る。"
+   }
+  },
   "news": {
    "shelf": {
     "title": "受信箱",

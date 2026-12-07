@@ -338,7 +338,7 @@ export default function Transfers() {
                       <Who game={game} p={p} sub={<>{t(d.kind === 'sell' ? 'transfers.tagLeaves' : 'transfers.tagJoins')} · <CrestT g={game} teamId={d.clubId} size={14} mr={3} />{game.clubs[d.clubId]?.short ?? '?'}</>} />
                       <Figure size="sm" value={fmtMoney(d.fee)} tone="gold" label={t('transfers.fFee')} />
                     </span>
-                    <Steps tone="gold" at={2} labels={[t('transfers.stepAgreed'), t('transfers.stepWindow'), t('transfers.stepDone')]} />
+                    <Steps tone="gold" at={1} labels={[t('transfers.stepAgreed'), t('transfers.stepWindow'), t('transfers.stepDone')]} />
                   </Door>
                 ))}
               </Section>
