@@ -350,7 +350,9 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
     sunInGround(Math.max(alt, 1.5 * DEG), az, sunNow?.end ?? -1, dir)
     dir.applyQuaternion(parent.getWorldQuaternion(q))
     // at night the only direct light is the moon's (the floodlights are the spots)
-    dir.lerp(moon, n).normalize()
+    // (on the match screen the sun's line holds until its shadow has all but gone, so the
+    // shadows lengthen into the dusk and fade, and never swing round towards the moon)
+    dir.lerp(moon, opts.readable ? clamp01((n - 0.75) / 0.25) : n).normalize()
     sun.position.copy(dir).multiplyScalar(260)
     const set = smooth((alt / DEG + 1) / 5)       // the last few degrees: the sun fades out
     groundBoost.value = 1 + (Math.min(3.2, 0.41 / Math.max(0.05, Math.sin(Math.max(alt, DEG)))) - 1) * clamp01((1 - n) * (p.shade ?? 0.82) / 0.82)
@@ -373,7 +375,14 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
     // brilliant and white (owner, 5 Dec). Brightness goes with the square of
     // the ground's lighting, colour from sodium orange to daylight white.
     const fl = s ? clamp01(s.floods) : 1
-    const spotI = (s ? Math.max(p.spots * 0.35 * (1 - dl), 1800 * Math.pow(fl, 1.5) * lit) : p.spots) * SPOT_K
+    // ON THE MATCH SCREEN A SMALL GROUND'S LAMPS STILL LIGHT THE GAME (readable; owner, 6 Dec
+    // 2026: "the pitch is too dark, people must see clearly"): a club's few poles were a
+    // fifth of a stadium's rig and the grass under them was near black. They stay dimmer
+    // and warmer than a stadium's, but never less than half as bright; `lit` is the same
+    // floor on how far they come up as the daylight goes
+    const flK = opts.readable ? 0.45 + 0.55 * Math.pow(fl, 1.5) : Math.pow(fl, 1.5)
+    const litK = opts.readable && s ? Math.max(lit, 0.7 * smooth((0.85 - dl) / 0.6)) : lit
+    const spotI = (s ? Math.max(p.spots * 0.35 * (1 - dl), 1800 * flK * litK) : p.spots) * SPOT_K
     for (const sp of spots) sp.color.copy(spotWarm).lerp(spotWhite, fl * fl)
     const lampGlow = s ? Math.max(p.lamps * (1 - dl), lit) : p.lamps
     for (const l of lamps) (l.material as THREE.MeshBasicMaterial).color.copy(lampOff).lerp(lampOn, smooth((lampGlow - 0.2) / 0.4))
@@ -417,8 +426,8 @@ export function makeLighting(scene: THREE.Scene, lamps: THREE.Mesh[], windows: T
     // short of a stadium's), for a low sun that leaves the grass in the stand's shadow,
     // and a little for a dark wet sky; capped so a lit pitch never washes out
     const lowSun = (1 - n) * clamp01((14 * DEG - Math.max(alt, 0)) / (11 * DEG)) * (sun.castShadow ? 1 : 0.4) * (1 - r)
-    const nightK = n * (1 - 0.35 * lit * (s ? clamp01(s.floods) : 1)) * (1 - 0.7 * r)   // a wet pitch shines under the lamps already
-    api.exposure = opts.readable ? Math.min(1.7, 1 + 0.4 * nightK + 0.6 * lowSun + 0.12 * r * (1 - n) + 0.1 * d) : 1
+    const nightK = n * (1 - 0.35 * lit * (s ? clamp01(s.floods) : 1) + 1.2 * (1 - fl)) * (1 - 0.7 * r)   // a wet pitch shines under the lamps already
+    api.exposure = opts.readable ? Math.min(2.1, 1 + 0.4 * nightK + 0.6 * lowSun + 0.12 * r * (1 - n) + 0.1 * d) : 1
   }
   const api: Lighting = {
     sun, sky, look: 'sun', haze: 0, shadowBox, groundLit, exposure: 1,

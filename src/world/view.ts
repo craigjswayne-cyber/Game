@@ -84,6 +84,9 @@ export interface WorldView {
   sunOnScreen: () => { x: number; y: number; front: boolean; alt: number }
   /** the exposure the camera is set to now (light.ts exposure), for probes */
   exposure: () => number
+  /** the light as it is set now, for probes: what the camera should open to, the sun's and
+   *  the sky's strength, how dark the sun's shadow is and how bright the floodlights are */
+  lightNow: () => { exposure: number; sun: number; sky: number; shade: number; spots: number }
   /** how the camera is framed now (size, band, distance, swing), for probes */
   framing: () => { w: number; h: number; band: { top: number; bottom: number; left: number; right: number }; dist: number; swing: number }
   /** THE CROWD DRIFTING HOME (owner, 6 Dec): how many of each side's supporters have
@@ -553,10 +556,23 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     sunOnScreen: () => {
       const d = sunDir.copy(light.sun.position).sub(light.sun.target.position).normalize()
       const fwd = camera.getWorldDirection(sunFwd)
-      const p = sunPt.copy(camera.position).addScaledVector(d, 600).project(camera)
-      return { x: (p.x + 1) / 2, y: (1 - p.y) / 2, front: d.dot(fwd) > -0.05 && p.z < 1, alt: Math.asin(Math.max(-1, Math.min(1, d.y))) }
+      const alt = Math.asin(Math.max(-1, Math.min(1, d.y)))
+      const y = (1 - sunPt.copy(camera.position).addScaledVector(d, 600).project(camera).y) / 2
+      // across the picture by its bearing from the camera's own line (the angle between
+      // the two on the ground): a sun high or off to one side is far outside the frame,
+      // where its own projection swings wildly for a small move
+      const bx = d.x, bz = d.z, fl = Math.hypot(fwd.x, fwd.z) || 1
+      const fx = fwd.x / fl, fz = fwd.z / fl
+      // the camera's right on the ground is its line turned a quarter (x, z) -> (-z, x)
+      const ang = Math.atan2(bx * -fz + bz * fx, bx * fx + bz * fz)
+      return { x: 0.5 + ang / 1.3, y, front: Math.abs(ang) < 1.75, alt }
     },
     exposure: () => renderer.toneMappingExposure,
+    lightNow: () => {
+      let spots = 0
+      scene.traverse(o => { if (o instanceof THREE.SpotLight && o.visible) spots = Math.max(spots, o.intensity) })
+      return { exposure: light.exposure, sun: light.sun.intensity, sky: light.sky.intensity, shade: light.sun.castShadow ? light.sun.shadow.intensity : 0, spots }
+    },
     framing: () => ({ w: size.w, h: size.h, band: { ...band }, dist: Math.round(fogBase * 10) / 10, swing: Math.round(swing * 1000) / 1000 }),
     takeFrameTimes: () => times.splice(0, times.length),
     // EVERYTHING GOES (review I-6): the ground, the discs, the canvases drawn

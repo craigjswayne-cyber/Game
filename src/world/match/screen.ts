@@ -566,10 +566,12 @@ function placeSun() {
   const p = view.sunOnScreen()
   const up = Math.max(0, Math.min(1, (p.alt * 180 / Math.PI + 1) / 4))
   const glare = p.front ? up : 0
-  const x = Math.max(-15, Math.min(115, p.x * 100)), y = Math.max(-14, Math.min(20, p.y * 100))
+  // from a seat looking down on the pitch the horizon is above the frame, so the sun is
+  // always off the top: its glow comes in over the top edge, on the sun's own bearing
+  const x = Math.max(-15, Math.min(115, p.x * 100)), y = -9
   const w = sunWarm
   const shafts = w.warm * (0.7 + 0.3 * w.low) * glare
-  const sunO = Math.max(0, Math.min(1, w.warm * (0.55 + 0.45 * w.low) * (1 - w.rain * 1.2) * (1 - w.fog))) * glare * (y > 2 ? 1 : 0.7)
+  const sunO = Math.max(0, Math.min(1, w.warm * (0.55 + 0.45 * w.low) * (1 - w.rain * 1.2) * (1 - w.fog))) * glare * 0.8
   const key = `${x.toFixed(1)}|${y.toFixed(1)}|${shafts.toFixed(3)}|${sunO.toFixed(3)}`
   if (key === sunKey) return
   sunKey = key
@@ -909,12 +911,12 @@ function celebrate(word: string, ours = true, who?: { name?: string; min?: numbe
  *  marked in the defending side's kit colour: "No try", then how and who, as the
  *  1.9.20 screen would say it. A turnover won in the 22 says just that. */
 function stopNotice(st: Stop, min: number) {
-  const k = st.home ? kits.home : kits.away
   const head = st.kind === 'turnover' ? st.word : tr('world.stopNoTry')
   const how = st.kind === 'turnover' || st.kind === 'notry' ? '' : `${st.word} · `
+  // the side's readable colour on the glass (kit.ts statColours; a Test's shirt with its edge)
   const side = TC ? TC[st.home ? 'home' : 'away'] : null
   note('notice', { kind: st.kind, home: st.home, name: st.name })
-  moment.innerHTML = `<div class="notice" style="--nc:${side ? side.fill : k.fill};--ne:${side ? side.edge : k.ring}"><i></i><b>${esc(head)}</b><span>${esc(how + st.name)} · ${min}'</span></div>`
+  moment.innerHTML = `<div class="notice" style="--nc:${side ? side.fill : SC[st.home ? 'home' : 'away']};--ne:${side ? side.edge : 'transparent'}"><i></i><b>${esc(head)}</b><span>${esc(how + st.name)} · ${min}'</span></div>`
   tag.classList.remove('in')
   const box = moment.firstElementChild!
   if (!MOTION) { later(() => { if (moment.contains(box)) moment.innerHTML = '' }, 2600); return }
