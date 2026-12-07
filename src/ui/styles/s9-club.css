@@ -1,0 +1,33 @@
+/* 2.0 stage 9, batch two: Club (ClubScreen.tsx), for your club and for any
+   other club's sheet. The head is the crest, the name and three figures,
+   with every other line about the club one tap away; the board is its
+   confidence as a figure and a bar, then the five doors as rows of one
+   panel, each knock as words in the action colour. */
+.cl9-head { padding-bottom: 0; }
+.cl9-id { display: flex; align-items: center; gap: 16px; padding: 2px 0 4px; }
+.cl9-name { min-width: 0; }
+.cl9-name h3 { font-family: var(--cond); font-size: 1.5rem; line-height: 1.1; margin: 0; }
+.cl9-stats { justify-content: space-between; border-top: 1px solid var(--glass-line); margin-top: 10px; }
+.cl9-stats > div { flex: 1 1 0; min-width: 0; }
+.cl9-stats .big9 { font-size: 1.625rem; white-space: nowrap; }
+.cl9-more { border-top: 1px solid var(--glass-line); }
+.cl9-more > .meta { font-size: 0.8125rem; padding: 1px 0; }
+.cl9-chips { margin: 8px 0 12px; flex-wrap: wrap; gap: 6px 14px; }
+.s9f .cl9-chips .chip { background: none; border: 0; padding: 0; font-size: 0.8125rem; }
+
+.bd9-conf { padding-top: 0; padding-bottom: 0; }
+.bd9-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.bd9-fig { display: flex; flex-direction: column; }
+.bd9-word { font-size: 0.8125rem; color: var(--text-secondary); text-align: right; padding-bottom: 4px; }
+.bd9-bar { position: relative; height: 8px; margin-top: 10px; border-radius: var(--radius-pill); background: var(--glass-3); overflow: hidden; }
+.bd9-bar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-pill); }
+.bd9-bar > i.good { background: var(--primary); }
+.bd9-bar > i.gold { background: var(--gold); }
+.bd9-bar > i.bad { background: var(--danger); }
+.bd9-wish { font-size: 0.875rem; color: var(--text-primary); }
+
+.bd9-asks { padding-top: 0; padding-bottom: 0; }
+.bd9-ask { padding: 10px 0; }
+.bd9-ask h3 { font-size: 0.9375rem !important; }
+.bd9-ask .meta { font-size: 0.8125rem !important; }
+.bd9-ask .btn.gold { background: none; color: var(--primary); border: 0; padding: 4px 0 4px 10px !important; font-size: 0.875rem !important; font-family: var(--cond); }

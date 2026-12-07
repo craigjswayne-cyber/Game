@@ -9,6 +9,8 @@ import { lastLeagueWeek, leagueRoundOf, roundXV } from '../../game/dreamxv'
 import { stageName } from './Home'
 import { rowNav, rowNavTr } from '../rowNav'
 import { surname } from '../../game/surname'
+import '../styles/s9-common.css'
+import '../styles/s9-dreamteam.css'
 
 /** Magazine-style Dream Team of the round + season leaderboards -
  *  straight off the rugby magazine's socials. */
@@ -41,7 +43,7 @@ export default function DreamTeam() {
     return (
       <div key={i} className="dt-tile" {...(p ? rowNav(() => go('player', p.id)) : {})}>
         {club ? <Disc club={club} num={slot.shirt} size={36} /> : <div style={{ width: 36, height: 36, opacity: .2 }}>-</div>}
-        <span className="dt-name">{p ? surname(p.name).toUpperCase() : '-'}</span>
+        <span className="dt-name">{p ? surname(p.name) : '-'}</span>
         <span className="dt-score">{p?.lastR?.toFixed(1) ?? ''}</span>
       </div>
     )
@@ -49,16 +51,16 @@ export default function DreamTeam() {
 
   return (
     <>
-      <div className="tab-bar">
+      <div className="tab-bar seg9">
         {leagues.map(l => (
           <button key={l.id} className={l.id === leagueId ? 'active' : ''} onClick={() => setLeagueId(l.id)}>{compLabel(l.short)}</button>
         ))}
       </div>
-      <div className="dt-board">
-        <div className="dt-head">
-          <span className="dt-league">{compLabel(comp?.name)?.toLocaleUpperCase()}</span>
+      <div className="dt-board dt9">
+        <div className="dt-head dt9-head">
+          <span className="dt-league">{compLabel(comp?.name)}</span>
           <span className="dt-title">{t('world.dtTitle')}</span>
-          <span className="dt-sub">{!round ? t('world.dtNoRugby') : 'stage' in round ? stageName(round.stage).toLocaleUpperCase() : t('world.dtGameweek', { n: round.n })}</span>
+          <span className="dt-sub">{!round ? t('world.dtNoRugby') : 'stage' in round ? stageName(round.stage) : t('world.dtGameweek', { n: round.n })}</span>
         </div>
         {lastWeek > 0 && (
           <div className="dt-pitch">
@@ -67,9 +69,8 @@ export default function DreamTeam() {
             ))}
           </div>
         )}
+        <button className="more9 dt9-stats" onClick={() => go('fixtures', 'stats')}>{t('tables.seasonStats')}</button>
       </div>
-      <button className="btn ghost block" style={{ margin: '12px 14px 0', width: 'calc(100% - 28px)' }}
-        onClick={() => go('fixtures', 'stats')}>{t('tables.seasonStats')}</button>
       <OnesToWatch leagueId={leagueId} />
       <div className="spacer" />
     </>

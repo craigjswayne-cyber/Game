@@ -3,13 +3,16 @@ import { useEffect, useState } from 'react'
 import { useStore } from '../../store'
 import { fmtMoney, fmtWage, inRedZone, injuryDesc, type Player } from '../../game/model'
 import { SPECIALIST_FEE, cottonWool, specialistConsult } from '../../game/medical'
-import { jokerCandidates, jokerFor, jokerOpen, jokerWage, signMedicalJoker, weeksOut } from '../../game/joker'
+import { jokerCandidates, jokerFor, jokerOpen, jokerWage, signMedicalJoker } from '../../game/joker'
 import { shownCa } from '../../game/scout'
 import { HEAD_INJURIES, canPlayThrough, flareChance, playThrough, restKnock, weeksLeft } from '../../game/knock'
 import { canPhysioFavour } from '../../game/rewarded'
 import { rewardedAvailable } from '../../game/monetise'
+import '../styles/s9-medical.css'
 import { PosBadge, SectionTitle, RewardedButton, spotNote, Stars } from '../components'
 import FullFitness from '../FullFitness'
+import { Disc } from '../Disc'
+import { Bar, Figure, FigureRow, Help } from '../kit/index'
 import { t } from '../../game/i18n'
 import { rowNav } from '../rowNav'
 import { Veil } from '../Veil'
@@ -74,23 +77,26 @@ export default function Medical() {
   // wrong, on one line; and the buttons, side by side and the same width,
   // only when there are any. A card with no buttons can carry a short note
   // saying why (a head injury) instead of leaving a gap.
-  type Row = { pill?: { text: string; tone: 'short' | 'mid' | 'long' }; info: React.ReactNode; extra?: React.ReactNode; act?: React.ReactNode[]; note?: string }
+  type Row = { pill?: { text: string; tone: 'short' | 'mid' | 'long' }; info: React.ReactNode; extra?: React.ReactNode; act?: React.ReactNode[]; note?: string; back?: number }
   const section = (title: string, sub: string | undefined, rows: Player[], render: (p: Player) => Row) =>
     rows.length === 0 ? null : (
       <>
-        <SectionTitle sub={sub}>{title}</SectionTitle>
+        {/* a section's line says why it exists, so it lives behind its "?" */}
+        <SectionTitle help={sub}>{title}</SectionTitle>
         <div className="med-list">
           {rows.map(p => {
-            const { pill, info, extra, act, note } = render(p)
+            const { pill, info, extra, act, note, back } = render(p)
             const acts = (act ?? []).filter(Boolean)
             return (
               <div key={p.id} className="card med-card" {...rowNav(() => go('player', p.id))}>
                 <div className="med-head">
-                  <PosBadge pos={p.pos} />
+                  <Disc colors={kit} num={p.pos} size={30} label={p.pos} />
                   <span className="med-name">{p.name}</span>
                   {pill && <span className={`med-pill ${pill.tone}`}>{pill.text}</span>}
                 </div>
                 {info != null && <div className="med-info">{info}</div>}
+                {/* his way back: the share of the lay-off already done */}
+                {back != null && <Bar className="med9-back" value={back * 100} tone="action" title={pill?.text} />}
                 {extra && <div className="med-extra">{extra}</div>}
                 {acts.length > 0
                   ? <div className="med-acts">{acts}</div>
@@ -102,6 +108,11 @@ export default function Medical() {
         </div>
       </>
     )
+  // the lead's three figures, read off the same lists as the rows below
+  const outN = injured.length + banned.length
+  const doubtN = knocks.length + rusty.length
+  const riskN = physioReport(game).rows.length
+  const kit = club.colors
   const allClear = !injured.length && !rusty.length && !banned.length && !tired.length && !loaded.length && !away.length && !knocks.length
 
   return (
@@ -109,13 +120,24 @@ export default function Medical() {
       {/* one line, a square bar flush to the edge (owner, round 2: "square
           left bars everywhere"). A vacant post keeps its wrap: that line is
           the only place the room says where to hire one. */}
-      <div className={'card med-staff' + (game.staff.physio === 0 ? ' wrap' : '')}>
-        <b>{game.staffPeople?.physio
-          ? t('medical.physioNamed', { name: game.staffPeople.physio.name })
-          : t('medical.headPhysio')}</b>
-        {game.staff.physio === 0
-          ? t('medical.physioVacant')
-          : t('medical.physioShorter', { pct: game.staff.physio * 12 })}
+      {/* THE ROOM AT A GLANCE (2.0 stage 9): the counts as big figures, the
+          physio's line under them. A vacant post still says where to hire. */}
+      <div className="p9 med9-top">
+        {/* three figures (MENUS-DIRECTION 6): out today, doubtful for the
+            weekend, at risk on the physio's read */}
+        <FigureRow className="med9-figs">
+          <Figure value={outN} label={t('medical.n9Out')} tone={outN ? 'danger' : undefined} size="lg" still help="medical.lead" />
+          <Figure value={doubtN} label={t('medical.n9Doubtful')} tone={doubtN ? 'gold' : undefined} size="lg" still />
+          <Figure value={riskN} label={t('medical.n9AtRisk')} tone={riskN ? 'gold' : undefined} size="lg" still />
+        </FigureRow>
+        <div className={'med-staff med9-staff' + (game.staff.physio === 0 ? ' wrap' : '')}>
+          <b>{game.staffPeople?.physio
+            ? t('medical.physioNamed', { name: game.staffPeople.physio.name })
+            : t('medical.headPhysio')}</b>
+          {game.staff.physio === 0
+            ? t('medical.physioVacant')
+            : t('medical.physioShorter', { pct: game.staff.physio * 12 })}
+        </div>
       </div>
 
       {/* a search box is for a long list: under seven men it was a half-width
@@ -164,7 +186,9 @@ export default function Medical() {
         const cover = jokerFor(game, p.id)
         // the return pill: next week reads as good news, a month or more as bad
         const tone = left <= 1 ? 'short' : left <= 3 ? 'mid' : 'long'
+        const total = Math.max(left, p.injury!.weeks ?? left)
         return {
+          back: (total - left) / total,
           pill: { text: t('common.weeksOut', { n: left }), tone },
           info: injuryDesc(p.injury!),
           extra: cover && <span className="gold">{t('medical.jokerCovered', { name: cover.name })}</span>,
@@ -272,9 +296,10 @@ export default function Medical() {
         <Veil onClose={() => setJokerHurt(null)}>
           <div className="grab" />
           <div style={{ padding: '0 16px' }}>
-          <h3 style={{ fontSize: '1rem', margin: '2px 0 6px' }}>{t('medical.jokerTitle', { hurt: jokerHurt.name })}</h3>
-          <div className="meta" style={{ marginBottom: 8 }}>
-            {t('medical.jokerExplain', { n: weeksOut(game, jokerHurt), hurt: jokerHurt.name })}
+          {/* the joker's rule is a "?" beside the title (MENUS-DIRECTION 4) */}
+          <div className="med9-jhead">
+            <h3 style={{ fontSize: '1rem', margin: '2px 0 6px' }}>{t('medical.jokerTitle', { hurt: jokerHurt.name })}</h3>
+            <Help id="medical.joker" />
           </div>
           {(() => {
             const pool = jokerCandidates(game, jokerHurt)

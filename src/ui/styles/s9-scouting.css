@@ -1,0 +1,21 @@
+/* 2.0 stage 9, batch two: the Scouting page (Scouting.tsx). Three figures
+   over two tabs; each list of men is one panel of rows; the network's
+   league is picked from words, the chosen one in the action colour. */
+.sc9-top .stats9 { justify-content: space-between; }
+.sc9-top .stats9 > div { flex: 1 1 0; }
+.sc9-of { font-size: 1rem; color: var(--text-secondary); margin-left: 1px; }
+.s9f .scout-list {
+  margin: 4px 12px 8px; padding: 0 14px; border: 1px solid var(--glass-line); border-radius: var(--radius);
+  background: var(--glass); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+}
+.s9f .scout-row { padding-left: 0; padding-right: 0; min-height: 52px; }
+.s9f .scout-row:last-child { border-bottom: 0; }
+.s9f .scout-row-who b { font-size: 0.9375rem; }
+.s9f .scout-row-verdict { font-family: var(--cond); font-size: 0.875rem; }
+.s9f .scout-filters { padding: 0 12px 8px; }
+/* the network's league: words on the panel, the chosen one lit */
+.s9f .card .chips .chip { background: none; border-color: transparent; font-size: 0.875rem; font-family: var(--cond); font-weight: 700; color: var(--text-secondary); min-height: 44px !important; }
+.s9f .card .chips .chip[style*="--gold"] { background: var(--glass-3); color: var(--primary) !important; border-color: transparent !important; }
+/* the three trips: one row of quiet buttons, the fee the figure */
+.s9f .card .btn.gold[style*="flex: 1 1 0"] { background: var(--glass-3); color: var(--text-primary); min-height: 52px; font-family: var(--cond); font-size: 0.9375rem !important; }
+.s9f .card .btn.gold[style*="flex: 1 1 0"] span { color: var(--gold); font-weight: 700 !important; font-size: 0.875rem !important; }

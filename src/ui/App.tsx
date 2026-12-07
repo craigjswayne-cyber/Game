@@ -40,6 +40,10 @@ import { VisitContext, noteScroll, scrollFor } from './visitState'
 import { Veil } from './Veil'
 import { resetPage, watchTypingZoom } from './pageReset'
 import { feel } from './audio'
+import './styles/s9-flat.css'
+
+/** 2.0 stage 9, batch two: the screens that wear one glass level (s9-flat.css) */
+const S9F = new Set(['medical', 'training', 'scouting', 'academy', 'fixtures', 'press', 'legacy', 'club', 'dreamteam'])
 
 /* A SCREEN WHOSE FILE IS GONE RELOADS THE GAME ONCE (1.9.1 re-audit). After
    a new build replaces the old one, a tab still running the old build asks
@@ -101,6 +105,7 @@ const Agency = lazyScreen(() => import('./screens/Agency'))
 const Country = lazyScreen(() => import('./screens/Country'))
 const Infrastructure = lazyScreen(() => import('./screens/Infrastructure'))
 const Academy = lazyScreen(() => import('./screens/Academy'))
+const Office = lazyScreen(() => import('./screens/Office'))
 
 /* The masthead title for every screen that is not Home (Home shows the club).
  *
@@ -114,7 +119,7 @@ const TITLES: readonly string[] = [
   'nations', 'country', 'history', 'legacy', 'jobs', 'medical',
   'report', 'profile', 'saves', 'day', 'draw', 'annual',
   'dreamteam', 'wire', 'infra', 'handbook', 'settings', 'bug', 'about', 'supporter',
-  'scouting',
+  'scouting', 'office',
 ]
 
 /* There used to be a "turn your phone sideways" veil here, softened to a nudge
@@ -743,7 +748,9 @@ export default function App() {
       case 'saves': return <Saves />
       case 'day': return <DayRoom />
       case 'draw': return <DrawRoom />
-      case 'annual': return <Annual />
+      // a season's number: that season's Annual, read only (a book from the office's shelf)
+      case 'annual': return <Annual season={typeof cur.param === 'number' ? cur.param : undefined} />
+      case 'office': return <Office />
       case 'dreamteam': return <DreamTeam />
       case 'results': return <WeekResults param={cur.param as string} />
       case 'seasonreview': return <SeasonReview />
@@ -929,7 +936,7 @@ export default function App() {
                 gesture, which is the accident the page exists to prevent.
                 The sacking sheet the same (QA, 6 Dec 2026: ten taps on a live
                 looking Continue while "You are out" waited for an answer). */}
-            {cur.screen !== 'annual' && !game.sacked && (() => {
+            {!(cur.screen === 'annual' && cur.param == null) && !game.sacked && (() => {
               // THE LABEL READS THE GATE, so Continue never refuses in silence.
               // deskBlock is the one predicate: continueWeek acts on it and this
               // draws it, which is what stops a gated tap looking like a frozen
@@ -951,7 +958,7 @@ export default function App() {
           </div>
         </div>
       </header>
-      <main className="content" data-screen={cur.screen} ref={mainRef} onScroll={e => noteScroll(cur, e.currentTarget.scrollTop)}>
+      <main className={`content${S9F.has(cur.screen) ? ' s9f' : ''}`} data-screen={cur.screen} ref={mainRef} onScroll={e => noteScroll(cur, e.currentTarget.scrollTop)}>
         <VisitContext.Provider value={cur}><Suspense fallback={null}>{screen()}</Suspense></VisitContext.Provider>
       </main>
       <nav className="bottom-nav">

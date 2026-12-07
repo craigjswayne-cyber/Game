@@ -1,0 +1,20 @@
+/* 2.0 stage 9, batch two: Team of the week (DreamTeam.tsx). One panel: the
+   league and the round over the title, the XV on the grass edge to edge
+   below them, the season's stats as the panel's last row. No blue bars:
+   the title in the display face, each man's rating a figure in gold. */
+.dt-board.dt9 {
+  margin: 8px 12px; overflow: hidden;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+}
+.dt9-head { align-items: flex-start; gap: 1px; padding: 12px 14px 10px; }
+.dt9-head span { background: none; color: var(--text-secondary); padding: 0; letter-spacing: 0; text-transform: none; }
+.dt9-head .dt-league { font-size: 0.8125rem; }
+.dt9-head .dt-title { order: -1; font-size: 1.5rem; letter-spacing: 0; padding: 0; text-transform: none; color: var(--text-primary); }
+.dt9-head .dt-sub { font-size: 0.8125rem; text-transform: none; }
+.dt9 .dt-pitch { margin: 0; border: 0; border-top: 1px solid var(--glass-line); border-bottom: 1px solid var(--glass-line); border-radius: 0; padding: 12px 4px 14px; }
+.dt9 .dt-row { margin: 4px 0; }
+.dt9 .dt-tile { min-width: 60px; min-height: 44px; }
+.dt9 .dt-name { font-size: 0.75rem; }
+.dt9 .dt-score { background: none; color: var(--gold); padding: 0; font-size: 0.9375rem; }
+.dt9 .dt9-stats { padding: 0 14px; }

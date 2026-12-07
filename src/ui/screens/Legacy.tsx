@@ -3,6 +3,7 @@ import { useStore } from '../../store'
 import { dreamById, dreamNote, dreamPct, dreamState, dreamTitle, dreamsFor } from '../../game/dream'
 import { fmtMoney, seasonLabel } from '../../game/model'
 import { Crest, SectionTitle } from '../components'
+import '../styles/s9-legacy.css'
 import { careerVerdict, clockLine, mayRetire, retire } from '../../game/career'
 import { nemesis, protegeLine } from '../../game/records'
 import { CHALLENGES } from '../../game/newgame'
@@ -23,6 +24,7 @@ export default function Legacy() {
   const game = useStore(s => s.game)!
   const refocusDream = useStore(s => s.refocusDream)
   const touch = useStore(s => s.touch)
+  const go = useStore(s => s.go)
   const [confirmRetire, setConfirmRetire] = useState(false)
   const [retireMsg, setRetireMsg] = useState<string | null>(null)
   const club = game.clubs[game.userClubId]
@@ -65,6 +67,10 @@ export default function Legacy() {
           </div>
         )}
       </div>
+      {/* THE MANAGER'S OFFICE (2.0): what the career has earned, in the room */}
+      {!game.unemployed && (
+        <div style={{ padding: '2px 12px 4px' }}><button className="btn ghost block" onClick={() => go('office')}>{t('office.open')}</button></div>
+      )}
 
       {(() => {
         const d = dreamState(game)
@@ -174,17 +180,23 @@ export default function Legacy() {
           where a first belongs. What has gone is the list of them. */}
 
       <SectionTitle>{t('legacy.lgCareerRecord')}</SectionTitle>
-      <div className="chips">
-        <span className="chip">{t('profile.matches')} <b>{m.m}</b></span>
-        <span className="chip">{t('profile.won')} <b style={{ color: 'var(--text-positive)' }}>{m.w}</b></span>
-        <span className="chip">{t('profile.drawn')} <b>{m.d}</b></span>
-        <span className="chip">{t('profile.lost')} <b style={{ color: 'var(--danger)' }}>{m.l}</b></span>
-        <span className="chip">{t('profile.winRate')} <b>{winPct}%</b></span>
+      {/* THE RECORD IN FIGURES (2.0 stage 9): five big numbers, the money
+          under them as two smaller ones */}
+      <div className="p9 lg9-rec">
+        <div className="stats9">
+          <div><span className="lab9">{t('profile.matches')}</span><b className="big9">{m.m}</b></div>
+          <div><span className="lab9">{t('profile.won')}</span><b className="big9 good">{m.w}</b></div>
+          <div><span className="lab9">{t('profile.drawn')}</span><b className="big9">{m.d}</b></div>
+          <div><span className="lab9">{t('profile.lost')}</span><b className="big9 bad">{m.l}</b></div>
+          <div><span className="lab9">{t('profile.winRate')}</span><b className="big9">{winPct}%</b></div>
+        </div>
         {/* a coach who has never had a club has no signings to count (1.9.17) */}
-        {(!(game.unemployed && game.natTeam) || m.signings > 0) && <>
-          <span className="chip">{t('legacy.lgSignings')} <b>{m.signings}</b></span>
-          <span className="chip">{t('legacy.lgSpent')} <b>{fmtMoney(m.spent)}</b></span>
-        </>}
+        {(!(game.unemployed && game.natTeam) || m.signings > 0) && (
+          <div className="stats9 lg9-money">
+            <div><span className="lab9">{t('legacy.lgSignings')}</span><b className="big9 sm">{m.signings}</b></div>
+            <div><span className="lab9">{t('legacy.lgSpent')}</span><b className="big9 sm gold">{fmtMoney(m.spent)}</b></div>
+          </div>
+        )}
       </div>
 
       {/* WHAT YOU ARE CHASING (C4).

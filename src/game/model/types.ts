@@ -1952,6 +1952,10 @@ export interface GameState {
   vsBook?: Record<string, { w: number; d: number; l: number; run?: number }>
   /** the biggest home crowd of the era - stadium expansion's long game */
   gateRecord?: { att: number; oppId: string; season: number } | null
+  /** THE MANAGER'S OFFICE (2.0): the room's style, the club jacket on its hook, and where
+   *  each earned thing sits, by the thing's id (game/officeplaces.ts). Absent on a save from
+   *  before 2.0, which migrate() gives timber with everything placed on its own */
+  office?: { style: 'timber' | 'painted' | 'modern'; jacket: boolean; placements: Record<string, string> }
   /** the annals: every season review of the career, oldest first - the
    *  manager's chronicle, carried across clubs */
   annals?: SeasonReview[]
