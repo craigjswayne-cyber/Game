@@ -23,3 +23,9 @@
 .dtable.fit td.name:has(.sq9-who) { padding-top: 4px; padding-bottom: 4px; }
 .sq9-who { gap: 2px; }
 .sq9-who .nm-line { line-height: 1.2; }
+/* four figures on a phone: the labels may take two lines, never an ellipsis;
+   the "?" sits in the sheet's corner, clear of them */
+.sq9-lead .k-fig-l { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.15; letter-spacing: .3px; }
+.sq9-lead .k-fig .k-n { font-size: 1.5rem; }
+.sq9-lead .k-figs { align-items: start; padding-right: 14px; }
+.sq9-help { position: absolute; right: -10px; top: -2px; z-index: 1; }

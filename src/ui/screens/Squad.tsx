@@ -20,7 +20,7 @@ import { DataTable, type Col, type SortState } from '../DataTable'
 import { Disc } from '../Disc'
 import { boardKit } from '../PickBoard'
 import { wageRoom } from '../../game/cap'
-import { Figure, FigureRow, Section, Sheet } from '../kit/index'
+import { Figure, FigureRow, Help, Section, Sheet } from '../kit/index'
 import '../styles/s9-squad.css'
 
 // Handheld squad layout: the team sheet first, then the tables - Pkd chip,
@@ -397,9 +397,10 @@ export default function Squad() {
         return (
           <Sheet className="sq9-lead" data-senior-places={n}>
             <Section>
+              <span className="sq9-help"><Help id="squad.lead" /></span>
               <FigureRow>
                 <Figure value={n} still unit={`/${SQUAD_LIMIT}`} label={t('squad.firstTeam')} tone={n >= SQUAD_LIMIT ? 'gold' : undefined} />
-                <Figure value={mean(p => p.age).toFixed(1)} label={t('squad.leadAge')} help="squad.lead" />
+                <Figure value={mean(p => p.age).toFixed(1)} label={t('squad.leadAge')} />
                 <Figure value={Math.round(mean(p => p.cond))} still unit="%" label={t('player.fitness')} tone={mean(p => p.cond) < 80 ? 'danger' : undefined} />
                 <Figure value={room} format={fmtWage} label={t('transfers.wageRoom')} tone={room < 0 ? 'danger' : undefined} memo="sqWageRoom" />
               </FigureRow>
