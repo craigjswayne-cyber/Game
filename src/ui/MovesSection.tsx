@@ -7,9 +7,9 @@ import {
 import { seasonLabel } from '../game/model'
 import { t } from '../game/i18n'
 import { useStore } from '../store'
-import { HelpTip, SectionTitle } from './components'
+import { Section, Sheet, Tag } from './kit/index'
+import { MOVE_DIAGRAMS, MoveDiagram } from './tacticsArt'
 import MovePreview from './MovePreview'
-import { acc } from './accent'
 import { FAMILIES, coachRead, familyOf, riskLines, whenLine, whoLine } from './moveNotes'
 
 /**
@@ -114,62 +114,48 @@ export default function MovesSection({ game, club, touch }: { game: GameState; c
   const read = m ? coachRead(game, club, m.id) : null
   const mPack = m && isPackMove(m.id) ? packOf(m.id) : undefined
 
-  return <>
+  // the still on the board before anything is picked: the first move in the
+  // playbook, or the first there is; a tap sets it running
+  const stillId = [...inBook, ...all.map(o => o.id)].find(id => MOVE_DIAGRAMS.includes(id)) ?? null
+
+  /* ONE SHEET (2.0 menus). The lead is the board: the picked move running on
+     the grass, or a still of the first move in the playbook until one is
+     picked. Under it the five slots as rows, then the moves by family. What
+     a move is for stays on the screen with the assistant's verdict; when it
+     works, what it risks and who runs it are a tap away in the move's own
+     notes. The hints are the "?" (help.tactics.playbook). */
+  return <Sheet className="tq-sheet" data-tq="moves">
     {fresh.length > 0 && (
-      <div className="card pk-moment" style={acc('var(--gold)')} role="status" data-pack-moment={fresh.map(p => p.id).join(' ')}>
-        <div className="fact-label">{t('packs.momentTitle')}</div>
+      <Section className="pk-moment" role="status" data-pack-moment={fresh.map(p => p.id).join(' ')}
+        title={<Tag tone="gold">{t('packs.momentTitle')}</Tag>}>
         {fresh.map(p => (
           <div key={p.id} className="pk-moment-line">
             {t('packs.momentBody', { pack: t(p.name), moves: p.moves.map(id => t(MOVE_BY_ID[id]?.name ?? id)).join(', ') })}
           </div>
         ))}
         <button className="btn ghost pk-ok" data-act="pack-seen" onClick={() => { markPacksSeen(game); save() }}>{t('packs.momentOk')}</button>
-      </div>
+      </Section>
     )}
 
-    <SectionTitle sub={t('moves.headingSub')}>{t('moves.heading')}</SectionTitle>
-    <div className="card mv-card" data-choosing={choosing ? '1' : undefined}>
-      {/* THE FIVE SLOTS, as the board's rows: what each holds, at a glance */}
-      <div className="mv-calls">
-        {SLOTS.map(s => {
-          const [slot, heading, k, f] = s
-          const c = current(k, f)
-          const on = c ? c === pick : want === slot
-          return (
-            <button key={slot} className={`preset-chip mv-callchip${on ? ' on' : ''}${c ? ' filled' : ''}`}
-              data-call={slot} data-filled={c ?? ''} aria-pressed={on}
-              onClick={() => tapSlot(s, c)}>
-              <b>{t(heading)}</b>
-              <span>{c ? t(MOVE_BY_ID[c].name) : t('moves.none')}</span>
-            </button>
-          )
-        })}
-      </div>
-      {both && <div className="meta mv-mixlabel">{t('moves.mixLabel', { pct: mix })}</div>}
-      {both && <div className="preset-row mv-chips mv-mix">
-        {MIXES.map(([v, k]) => (
-          <button key={v} className={`preset-chip${mix === v ? ' on' : ''}`} aria-pressed={mix === v} data-mix={v}
-            onClick={() => { tac.moveMix = v; touch() }}>{t(k)}</button>
-        ))}
-      </div>}
-
+    <Section className="mv-card" title={t('moves.heading')} help="tactics.playbook" data-choosing={choosing ? '1' : undefined}>
       {m ? <div className="mv-preview" data-pick={m.id}>
         <div className="mv-board"><MovePreview id={m.id} /></div>
         <div className="mv-head">
           <b>{t(m.name)}</b>
-          {inBook.has(m.id) && <span className="mv-intag">{t('plays.inBook')}</span>}
+          {inBook.has(m.id) && <Tag tone="gold">{t('plays.inBook')}</Tag>}
         </div>
         {mPack && <span className="mv-from" data-from-pack={mPack.id}>{t('plays.fromPack', { pack: t(mPack.name) })}</span>}
-        <dl className="mv-facts">
-          <div><dt>{t('plays.labDoes')}</dt><dd>{t(m.desc)}</dd></div>
-          <div><dt>{t('plays.labWhen')}</dt><dd>{whenLine(m)}</dd></div>
-          <div><dt>{t('plays.labRisk')}</dt><dd>{[...riskLines(m), t('plays.riskDrill')].join(' ')}</dd></div>
-          <div><dt>{t('plays.labWho')}</dt><dd>{whoLine(m)}</dd></div>
-          {read && <div className="mv-coach" data-coach={read.tone}>
-            <dt>{t('plays.labCoach')}</dt>
-            <dd>{read.fit}{read.vs ? ` ${read.vs}` : ''} <b>{read.verdict}</b></dd>
-          </div>}
-        </dl>
+        <div className="tq-lead-d mv-does">{t(m.desc)}</div>
+        {read && <div className="tq-lead-d mv-coach" data-coach={read.tone}><b>{read.verdict}</b></div>}
+        <details className="tq-more">
+          <summary>{t('kit.notes')}<span aria-hidden="true">›</span></summary>
+          <dl className="mv-facts">
+            <div><dt>{t('plays.labWhen')}</dt><dd>{whenLine(m)}</dd></div>
+            <div><dt>{t('plays.labRisk')}</dt><dd>{[...riskLines(m), t('plays.riskDrill')].join(' ')}</dd></div>
+            <div><dt>{t('plays.labWho')}</dt><dd>{whoLine(m)}</dd></div>
+            {read && <div><dt>{t('plays.labCoach')}</dt><dd>{read.fit}{read.vs ? ` ${read.vs}` : ''}</dd></div>}
+          </dl>
+        </details>
         {inBook.has(m.id)
           ? <button className="btn ghost block" data-act="remove" onClick={remove}>{t('moves.remove')}</button>
           : wantS && wantS[3](m) && !choosing
@@ -179,7 +165,6 @@ export default function MovesSection({ game, club, touch }: { game: GameState; c
               ? <>
                 {/* THE SLOT PICKER, in the look of the main menu's saves: one
                     row a slot, what it holds under its name */}
-                <HelpTip text={t('moves.slotHint')} className="mv-hint" />
                 <div className="mv-slots">
                   {SLOTS.map(s => {
                     const [slot, heading, k, f] = s
@@ -196,7 +181,36 @@ export default function MovesSection({ game, club, touch }: { game: GameState; c
                 <button className="btn ghost block" data-act="cancel" onClick={() => setChoosing(false)}>{t('player.cancel')}</button>
               </>
               : <button className="btn gold block" data-act="add" onClick={() => setChoosing(true)}>{t('moves.add')}</button>}
-      </div> : !wantS && <HelpTip text={t('moves.tapHint')} className="mv-hint" />}
+      </div> : !wantS && stillId && (
+        <button className="mv-hint tq-still" data-still={stillId} aria-label={t(MOVE_BY_ID[stillId].name)} onClick={() => choose(stillId)}>
+          <MoveDiagram id={stillId} />
+          <span className="tq-still-n">{t(MOVE_BY_ID[stillId].name)}</span>
+        </button>
+      )}
+
+      {/* THE FIVE SLOTS, as the board's rows: what each holds, at a glance */}
+      <div className="mv-calls">
+        {SLOTS.map(s => {
+          const [slot, heading, k, f] = s
+          const c = current(k, f)
+          const on = c ? c === pick : want === slot
+          return (
+            <button key={slot} className={`preset-chip mv-callchip${on ? ' on' : ''}${c ? ' filled' : ''}`}
+              data-call={slot} data-filled={c ?? ''} aria-pressed={on}
+              onClick={() => tapSlot(s, c)}>
+              <b>{t(heading)}</b>
+              <span>{c ? t(MOVE_BY_ID[c].name) : t('moves.none')}</span>
+            </button>
+          )
+        })}
+      </div>
+      {both && <div className="tq-lead-d mv-mixlabel">{t('moves.mixLabel', { pct: mix })}</div>}
+      {both && <div className="preset-row mv-chips mv-mix">
+        {MIXES.map(([v, k]) => (
+          <button key={v} className={`preset-chip${mix === v ? ' on' : ''}`} aria-pressed={mix === v} data-mix={v}
+            onClick={() => { tac.moveMix = v; touch() }}>{t(k)}</button>
+        ))}
+      </div>}
 
       {wantS && <div className="mv-want" data-want={wantS[0]}>
         <span className="meta">{t('moves.pickFor', { slot: t(wantS[1]) })}</span>
@@ -224,42 +238,43 @@ export default function MovesSection({ game, club, touch }: { game: GameState; c
         )
       })}
       </div>
-    </div>
+    </Section>
 
     {movePacksOn() && <PacksList game={game} />}
-  </>
+  </Sheet>
 }
 
 /** The packs: earned ones say when, locked ones what earns them. */
 function PacksList({ game }: { game: GameState }) {
-  return <>
-    <SectionTitle sub={t('packs.headingSub')}>{t('packs.heading')}</SectionTitle>
-    <div className="pk-list" data-packs>
-      {MOVE_PACKS.map(p => {
-        const got = packEarned(game, p.id)
-        const when = game.movePacks?.packs[p.id]?.got
-        const prog = got ? null : ruleProgress(game, p.rule)
-        return (
-          <div key={p.id} className={`card pk-card${got ? ' earned' : ' locked'}`} data-pack={p.id} data-earned={got ? '1' : '0'}>
-            <div className="pk-top">
-              <b>{t(p.name)}</b>
-              <span className="pk-state">{t(got ? 'packs.earned' : 'packs.locked')}</span>
+  const earned = MOVE_PACKS.filter(p => packEarned(game, p.id)).length
+  return (
+    <Section title={t('packs.heading')} help="tactics.packs" right={<><b>{earned}</b> / {MOVE_PACKS.length}</>}>
+      <div className="pk-list" data-packs>
+        {MOVE_PACKS.map(p => {
+          const got = packEarned(game, p.id)
+          const when = game.movePacks?.packs[p.id]?.got
+          const prog = got ? null : ruleProgress(game, p.rule)
+          return (
+            <div key={p.id} className={`pk-card${got ? ' earned' : ' locked'}`} data-pack={p.id} data-earned={got ? '1' : '0'} title={t(p.desc)}>
+              <div className="pk-top">
+                <b>{t(p.name)}</b>
+                <span className="pk-state"><Tag tone={got ? 'gold' : undefined}>{t(got ? 'packs.earned' : 'packs.locked')}</Tag></span>
+              </div>
+              <div className="pk-moves">{p.moves.map(id => t(MOVE_BY_ID[id]?.name ?? id)).join(' · ')}</div>
+              {got
+                ? <div className="pk-rule">{t('packs.earnedIn', { season: seasonLabel(when?.season ?? game.season) })}</div>
+                : <div className="pk-rule">
+                  <span>{t('packs.sentence', { text: ruleText(p.rule) })}</span>
+                  {prog && <span className="pk-prog">{prog}</span>}
+                </div>}
             </div>
-            <div className="meta">{t(p.desc)}</div>
-            <div className="pk-moves">
-              <span className="fact-label">{t('packs.labMoves')}</span>
-              <span>{p.moves.map(id => t(MOVE_BY_ID[id]?.name ?? id)).join(' · ')}</span>
-            </div>
-            {got
-              ? <div className="meta pk-rule">{t('packs.earnedIn', { season: seasonLabel(when?.season ?? game.season) })}</div>
-              : <div className="pk-rule">
-                <span className="fact-label">{t('packs.labToEarn')}</span>
-                <span>{t('packs.sentence', { text: ruleText(p.rule) })}</span>
-                {prog && <span className="meta">{prog}</span>}
-              </div>}
-          </div>
-        )
-      })}
-    </div>
-  </>
+          )
+        })}
+      </div>
+      <details className="tq-more">
+        <summary>{t('kit.notes')}<span aria-hidden="true">›</span></summary>
+        {MOVE_PACKS.map(p => <p key={p.id}><b>{t(p.name)}.</b> {t(p.desc)}</p>)}
+      </details>
+    </Section>
+  )
 }

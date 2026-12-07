@@ -10880,6 +10880,16 @@
    }
   },
   "tactics": {
+   "packs": {
+    "title": "Bewegingspakke",
+    "body": "Ekstra bewegings wat in 'n loopbaan verdien word, nooit gekoop nie. 'n Geslote pak sê wat dit verdien. 'n Verdiende pak se bewegings sluit by die lys hierbo aan.",
+    "example": "Voorbeeld: stel 'n afrigter met die regte kwalifikasie aan en die pak maak daardie oggend oop."
+   },
+   "playbook": {
+    "title": "Spelboek",
+    "body": "Vaste bewegings wat die span roep en inoefen. Tik op een om dit op die bord te sien loop, en voeg dit dan by een van vyf gleuwe. 'n Vol gleuf wys sy beweging; 'n leë een lys dié wat pas.",
+    "example": "Voorbeeld: 'n beweging in die primêre gleuf word van eerstefase-lynstaanbal geroep."
+   },
    "dials": {
     "title": "Die stellings",
     "body": "Elke stelling ruil een ding vir 'n ander, en die middel kos niks. Die wit merk is die stelling. 'n Goue strepie wys waar die assistent dit sou sit teen hierdie week se opponent.",

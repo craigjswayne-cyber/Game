@@ -10887,6 +10887,16 @@
    }
   },
   "tactics": {
+   "packs": {
+    "title": "Pacchetti di schemi",
+    "body": "Schemi in più guadagnati in carriera, mai comprati. Un pacchetto bloccato dice cosa lo sblocca. Gli schemi di un pacchetto guadagnato si uniscono all'elenco qui sopra.",
+    "example": "Esempio: ingaggia un allenatore con il patentino giusto e il pacchetto si apre quella mattina."
+   },
+   "playbook": {
+    "title": "Libro degli schemi",
+    "body": "Gli schemi che la squadra chiama e prova. Tocca uno schema per vederlo sulla lavagna, poi aggiungilo a uno dei cinque spazi. Uno spazio pieno mostra il suo schema; uno vuoto elenca quelli adatti.",
+    "example": "Esempio: uno schema nello spazio principale viene chiamato su palla da touche in prima fase."
+   },
    "dials": {
     "title": "Le regolazioni",
     "body": "Ogni regolazione scambia una cosa con un'altra, e il centro non costa nulla. Il segno bianco è l'impostazione. Una tacca dorata mostra dove la metterebbe l'assistente contro l'avversario della settimana.",

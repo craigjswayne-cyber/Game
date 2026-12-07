@@ -195,3 +195,58 @@
 .tq-dial input[type=range]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
 .tq .slider-row .tq-dial-ends { margin: -6px 0 0; font-size: 0.6875rem; color: var(--text-muted); }
 .tq-dial-read { margin-top: 4px; }
+
+/* ---- the playbook: the board leads, slots as rows, moves by family ---- */
+.tq .k-sec.mv-card { display: block; }
+.tq .mv-card > * + * { margin-top: 10px; }
+.tq .mv-card > .k-h { margin-bottom: 8px; }
+.tq .mv-preview { padding: 0; background: none; gap: 8px; }
+.tq .mv-board svg { display: block; width: 100%; height: auto; border-radius: var(--radius-sm); }
+.tq .mv-head b { font-size: 1.375rem; line-height: 1.05; }
+.tq .mv-preview .tq-lead-d { margin-top: 0; }
+.tq .mv-coach b { font-size: 0.8125rem; color: var(--text-primary); }
+.tq-still { position: relative; display: block; width: 100%; padding: 0; border: 0; background: none; border-radius: var(--radius-sm); overflow: hidden; line-height: 0; cursor: pointer; }
+.tq-still svg.dg { display: block; width: 100%; height: auto; }
+.tq-still-n {
+  position: absolute; left: 8px; bottom: 8px; padding: 2px 8px; border-radius: var(--radius-xs);
+  font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; line-height: 1.3;
+  background: var(--pitch-veil); color: var(--on-art);
+}
+.tq .mv-calls { gap: 0; }
+.tq .mv-callchip { background: none; border: 0; border-top: 1px solid var(--glass-line); border-radius: 0; min-height: 44px; padding: 6px 0; margin: 0; }
+.tq .mv-callchip:first-child { border-top: 0; }
+.tq .mv-callchip::before { content: none; }
+.tq .mv-callchip.on { background: none; }
+.tq .mv-callchip.on b, .tq .mv-callchip.on span { color: var(--primary); }
+.tq .mv-row { background: none; border: 1px solid var(--glass-line); min-height: 48px; }
+.tq .mv-row.on { border-color: var(--primary); background: var(--glass-3); }
+.tq .mv-row.mv-in { border-color: var(--gold); }
+.tq .mv-row.mv-in.on { border-color: var(--primary); }
+.tq-more { margin-top: 8px; }
+.tq-more > summary {
+  display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; list-style: none;
+  font-family: var(--cond); font-weight: 700; font-size: 0.75rem; letter-spacing: .9px; text-transform: uppercase; color: var(--text-secondary);
+}
+.tq-more > summary::-webkit-details-marker { display: none; }
+.tq-more[open] > summary span { transform: rotate(90deg); }
+.tq-more p { margin: 0 0 8px; font-size: 0.8125rem; line-height: 1.4; color: var(--text-secondary); }
+.tq-more p b { color: var(--text-primary); }
+.tq .pk-list { gap: 0; }
+.tq .pk-card { margin: 0; padding: 10px 0; gap: 3px; border-top: 1px solid var(--glass-line); }
+.tq .pk-card:first-child { border-top: 0; padding-top: 0; }
+.tq .pk-top b { font-family: var(--cond); font-weight: 700; font-size: 1rem; }
+.tq .pk-card.locked .pk-top b { color: var(--text-secondary); }
+.tq .pk-moves, .tq .pk-rule { font-size: 0.8125rem; line-height: 1.35; color: var(--text-secondary); display: block; }
+.tq .pk-prog { display: block; color: var(--text-muted); }
+.tq .pk-moment-line { font-size: 0.8125rem; line-height: 1.4; margin-bottom: 8px; }
+
+/* fixes from the first look */
+.tq .tq-lead .tq-lead-name { font-family: var(--cond); font-weight: 700; font-size: 1.375rem; line-height: 1.05; color: var(--text-primary); }
+.tq .prep-grid .prep-card b { font-size: 0.6875rem; overflow-wrap: break-word; hyphens: manual; letter-spacing: -.1px; }
+.tq-dial-bar { height: 32px; }
+.tq-dial-bar::before, .tq-dial-fill { top: 13px; }
+.tq-dial-mark { top: 4px; }
+.tq-dial-tick { top: 7px; }
+.tq .slider-row.tq-dial input[type=range] { inset: -6px 0; }
+.tq .slider-row.tq-dial { padding: 4px 0 6px; }
+.tq .slider-row .tq-dial-ends { margin: -2px 0 0; }

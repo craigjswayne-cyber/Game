@@ -11074,6 +11074,16 @@
       }
     },
     "tactics": {
+      "packs": {
+        "title": "Packs de combinaisons",
+        "body": "Des combinaisons en plus, gagnées en carrière, jamais achetées. Un pack verrouillé dit ce qui le débloque. Les combinaisons d'un pack gagné rejoignent la liste ci-dessus.",
+        "example": "Exemple : engagez un entraîneur avec le bon diplôme et le pack s'ouvre le matin même."
+      },
+      "playbook": {
+        "title": "Répertoire",
+        "body": "Les combinaisons que l'équipe annonce et répète. Touchez-en une pour la voir jouée au tableau, puis ajoutez-la à l'un des cinq emplacements. Un emplacement rempli montre sa combinaison ; un vide liste celles qui lui conviennent.",
+        "example": "Exemple : une frappe à l'emplacement principal est annoncée sur ballon de touche en première phase."
+      },
       "dials": {
         "title": "Les curseurs",
         "body": "Chaque curseur échange une chose contre une autre, et le milieu ne coûte rien. Le repère blanc est le réglage. Un trait doré montre où l'adjoint le mettrait pour contrer l'adversaire de la semaine.",

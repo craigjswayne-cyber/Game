@@ -10836,6 +10836,16 @@
    }
   },
   "tactics": {
+   "packs": {
+    "title": "Move packs",
+    "body": "Extra moves earned in a career, never bought. A locked pack says what earns it. An earned pack's moves join the list above with the rest.",
+    "example": "Example: hire a coach with the right badge and the pack opens that morning."
+   },
+   "playbook": {
+    "title": "Playbook",
+    "body": "Set moves the side calls and drills. Tap a move to see it run on the board, then add it to one of five slots. A filled slot shows its move; an empty one lists the moves that fit it.",
+    "example": "Example: a strike in the Primary slot is called off first-phase lineout ball."
+   },
    "dials": {
     "title": "The dials",
     "body": "Each dial trades one thing for another, and the middle costs nothing. The white mark is the setting. A gold tick is where the assistant's counter to this week's opponent would put it.",

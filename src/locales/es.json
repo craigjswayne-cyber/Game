@@ -10826,6 +10826,16 @@
    }
   },
   "tactics": {
+   "packs": {
+    "title": "Packs de jugadas",
+    "body": "Jugadas extra que se ganan en la carrera, nunca se compran. Un pack bloqueado dice qué lo desbloquea. Las jugadas de un pack ganado se suman a la lista de arriba.",
+    "example": "Ejemplo: ficha a un entrenador con el título adecuado y el pack se abre esa mañana."
+   },
+   "playbook": {
+    "title": "Libro de jugadas",
+    "body": "Jugadas que el equipo canta y ensaya. Toca una para verla en la pizarra y añádela a uno de los cinco huecos. Un hueco lleno muestra su jugada; uno vacío lista las que encajan.",
+    "example": "Ejemplo: una jugada en el hueco principal se canta con balón de touch en primera fase."
+   },
    "dials": {
     "title": "Los diales",
     "body": "Cada dial cambia una cosa por otra, y el centro no cuesta nada. La marca blanca es el ajuste. Una marca dorada indica dónde lo pondría el ayudante para contrarrestar al rival de la semana.",
