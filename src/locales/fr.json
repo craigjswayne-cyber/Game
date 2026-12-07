@@ -2514,6 +2514,30 @@
     "FB": "Arrière"
   },
   "transfers": {
+    "winOpen": "Mercato ouvert",
+    "winShut": "Mercato fermé",
+    "winDeadline": "Semaine de clôture",
+    "daysLeft": "Jours restants",
+    "daysToOpen": "Jours avant ouverture",
+    "winLine": "Périodes de mercato",
+    "foundN": "{n} trouvés",
+    "onLoanNow": "Prêts en cours",
+    "fAsks": "Demande",
+    "fFee": "Montant",
+    "stepBid": "Offre",
+    "stepAgreed": "Accord",
+    "stepWindow": "Ouverture",
+    "stepDone": "Finalisé",
+    "stepAsked": "Surenchère demandée",
+    "stepAnswer": "Votre réponse",
+    "stepSigned": "Précontrat",
+    "stepSummer": "Fin de saison",
+    "stepArrives": "Arrivée",
+    "tagLeaves": "Départ",
+    "tagJoins": "Arrivée",
+    "tagFree": "Libre",
+    "tagDeadline": "Expire à la clôture",
+    "bidDays": "Jours pour répondre",
     "budget": "Budget",
     "wageRoom": "Marge salariale",
     "windowOpen": "Mercato ouvert · ferme le {date}",
@@ -3875,6 +3899,25 @@
     "short": "{dow_k} {d} {mon_k}"
   },
   "world": {
+    "jbRepL": "Réputation",
+    "jbMatchesL": "Matchs",
+    "jbWonL": "Victoires",
+    "jbTrophiesL": "Trophées",
+    "jbTestBar": "Sélections dès",
+    "jbClubRepL": "Rép. du club",
+    "jbSquadL": "Valeur effectif",
+    "jbAimL": "Objectif",
+    "jbOddsL": "Entretien",
+    "jbFitTag": "Bon profil",
+    "jbOfferTag": "Offre de poste",
+    "jbOfN": "{pos} sur {n}",
+    "agYours": "Vos joueurs",
+    "ofBidOf": "Offre {n} sur {total}",
+    "ofOverL": "Au-dessus",
+    "ofUnderL": "En dessous",
+    "ofAtL": "À la valeur",
+    "ofCoverL": "Doublures {pos}",
+    "ofNoCoverTag": "Aucune doublure",
     "stCons": "Transformations",
     "stPens": "Pénalités réussies",
     "stDrops": "Drops",
@@ -10991,6 +11034,37 @@
     "momentOk": "Noté"
   },
   "help": {
+    "jobs": {
+      "reputation": {
+        "title": "Réputation",
+        "body": "Sur 95, bâtie sur les matchs, les victoires et les trophées. Une direction la compare au standing du club quand une candidature arrive. Les sélections appellent à partir de 64 ; les plus grandes attendent le milieu des 80.",
+        "example": "Exemple : à 22, un grand club est très improbable ; une équipe en difficulté peut encore dire oui."
+      },
+      "offer": {
+        "title": "Une offre de poste",
+        "body": "Une offre attend ici jusqu'à sa réponse. Accepter le poste, et le départ est immédiat. Refuser, et le club nomme quelqu'un d'autre.",
+        "example": "Exemple : candidater est sans risque ; rien ne bouge tant qu'une offre n'est pas acceptée."
+      },
+      "vacancy": {
+        "title": "Lire une offre",
+        "body": "Trois chiffres : la réputation du club, la valeur de l'effectif et le budget transferts. La ligne est le classement : la marque dorée est la place que la direction demanderait, l'anneau la place actuelle.",
+        "example": "Exemple : une marque dorée à la 4e place sur 10 signifie que le top 4 est la mission."
+      }
+    },
+    "agency": {
+      "rankings": {
+        "title": "Classements de l'agence",
+        "body": "Les vingt meilleurs joueurs du monde à ce jour, et les meilleurs de 21 ans et moins. Les flèches indiquent les places gagnées ou perdues depuis la dernière liste publiée, toutes les quatre semaines. Une étoile signale une entrée.",
+        "example": "Exemple : ▲3 signifie trois places de mieux que sur la dernière liste."
+      }
+    },
+    "offers": {
+      "answer": {
+        "title": "Répondre à une offre",
+        "body": "La semaine attend que chaque offre ait sa réponse. Accepter vend au montant affiché. Demander plus réclame une fois un montant supérieur, et le club peut se retirer. Une offre laissée ouverte tombe à la clôture du mercato.",
+        "example": "Exemple : une offre de 9,5 M pour un joueur estimé à 8,3 M est 1,2 M au-dessus de sa valeur."
+      }
+    },
     "news": {
       "shelf": {
         "title": "La boîte de réception",
@@ -11069,6 +11143,21 @@
       }
     },
     "transfers": {
+      "window": {
+        "title": "Périodes de mercato",
+        "body": "Deux par saison : de l'intersaison au premier week-end d'octobre, puis janvier. Une offre peut arriver n'importe quelle semaine. Un accord conclu mercato fermé se finalise à l'ouverture, et les offres sans réponse tombent à la clôture.",
+        "example": "Exemple : une vente conclue en novembre se fait le premier jour du mercato de janvier."
+      },
+      "market": {
+        "title": "Le marché",
+        "body": "Les joueurs que les recruteurs voient. Touchez une ligne pour ouvrir la fiche du joueur, où se fait l'offre. Un ? après le niveau signale une estimation qui s'affine avec l'observation. Un en-tête trie la liste ; Filtres la resserre.",
+        "example": "Exemple : 88? est la meilleure estimation des recruteurs ; un rapport complet retire le point d'interrogation."
+      },
+      "renewals": {
+        "title": "Contrats en fin de bail",
+        "body": "Les joueurs dans leur dernière saison, et ceux qui réclament mieux. La prolongation se fait depuis la fiche du joueur. Dès la semaine 25, un joueur non prolongé peut signer un précontrat ailleurs et partir libre l'été venu.",
+        "example": "Exemple : demande 11,7k signifie qu'un nouveau contrat coûte environ 11,7k par semaine."
+      },
       "loans": {
         "title": "Prêts",
         "body": "Prêtez les jeunes qui n'auront pas de temps de jeu, ou empruntez un renfort. Un joueur descend d'une division pour jouer, rarement de deux. Les joueurs prêtés repartent si vous changez de poste.",

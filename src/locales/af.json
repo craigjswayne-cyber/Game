@@ -2458,6 +2458,30 @@
   "FB": "Heelagter"
  },
  "transfers": {
+  "winOpen": "Venster oop",
+  "winShut": "Venster gesluit",
+  "winDeadline": "Sperdatumweek",
+  "daysLeft": "Dae oor",
+  "daysToOpen": "Dae tot oop",
+  "winLine": "Oordragvensters",
+  "foundN": "{n} gevind",
+  "onLoanNow": "Nou op leen",
+  "fAsks": "Vra",
+  "fFee": "Fooi",
+  "stepBid": "Bod",
+  "stepAgreed": "Akkoord",
+  "stepWindow": "Venster open",
+  "stepDone": "Afgehandel",
+  "stepAsked": "Meer gevra",
+  "stepAnswer": "Jou antwoord",
+  "stepSigned": "Voorkontrak",
+  "stepSummer": "Seisoen eindig",
+  "stepArrives": "Kom aan",
+  "tagLeaves": "Vertrek",
+  "tagJoins": "Sluit aan",
+  "tagFree": "Gratis",
+  "tagDeadline": "Verval by sperdatum",
+  "bidDays": "Dae om te antwoord",
   "budget": "Begroting",
   "wageRoom": "Beskikbare salaris",
   "windowOpen": "Venster oop · sluit {date}",
@@ -3793,6 +3817,25 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "jbRepL": "Reputasie",
+  "jbMatchesL": "Wedstryde",
+  "jbWonL": "Gewen",
+  "jbTrophiesL": "Trofeë",
+  "jbTestBar": "Toetsposte vanaf",
+  "jbClubRepL": "Klubreputasie",
+  "jbSquadL": "Groepwaarde",
+  "jbAimL": "Raad se mikpunt",
+  "jbOddsL": "Onderhoud",
+  "jbFitTag": "Goeie pas",
+  "jbOfferTag": "Posaanbod",
+  "jbOfN": "{pos} van {n}",
+  "agYours": "Jou spelers",
+  "ofBidOf": "Bod {n} van {total}",
+  "ofOverL": "Bo waarde",
+  "ofUnderL": "Onder waarde",
+  "ofAtL": "Op waarde",
+  "ofCoverL": "Dekking {pos}",
+  "ofNoCoverTag": "Geen dekking",
   "stCons": "Doelskoppe",
   "stPens": "Strafdoele",
   "stDrops": "Skepdoele",
@@ -10797,6 +10840,37 @@
   "momentOk": "Reg so"
  },
  "help": {
+  "jobs": {
+   "reputation": {
+    "title": "Reputasie",
+    "body": "Uit 95, gebou op wedstryde, oorwinnings en trofeë. 'n Raad weeg dit teen die klub se aansien wanneer 'n aansoek kom. Nasionale spanne begin bel by 64; die grootstes wag vir die middel-80's.",
+    "example": "Voorbeeld: op 22 is 'n topklub 'n skoot in die donker; 'n sukkelende span kan nog ja sê."
+   },
+   "offer": {
+    "title": "'n Posaanbod",
+    "body": "'n Aanbod wag hier totdat dit beantwoord word. Aanvaar die pos en die skuif gebeur dadelik. Wys dit af en die klub stel iemand anders aan.",
+    "example": "Voorbeeld: om aansoek te doen is veilig; niks skuif voordat 'n aanbod aanvaar word nie."
+   },
+   "vacancy": {
+    "title": "Lees 'n vakature",
+    "body": "Drie syfers: die klub se reputasie, die groep se waarde en die oordragbegroting. Die lyn is die ligatabel: die goue merk is die plek wat die raad sou vra, die ring waar die klub staan.",
+    "example": "Voorbeeld: 'n goue merk by 4de van 10 beteken 'n top-vier-plek is die werk."
+   }
+  },
+  "agency": {
+   "rankings": {
+    "title": "Agentskapranglys",
+    "body": "Die twintig beste spelers ter wêreld soos hulle vandag staan, en die bestes van 21 en jonger. Pyle wys plekke gewen of verloor sedert die laaste gepubliseerde lys, elke vier weke. 'n Ster is 'n nuwe inskrywing.",
+    "example": "Voorbeeld: ▲3 beteken drie plekke hoër as op die laaste lys."
+   }
+  },
+  "offers": {
+   "answer": {
+    "title": "Antwoord op 'n bod",
+    "body": "Die week wag totdat elke bod 'n antwoord het. Aanvaar verkoop teen die fooi wat gewys word. Eis meer vra een keer 'n hoër fooi, en die bieër kan onttrek. 'n Bod wat oop bly, verval wanneer die venster sluit.",
+    "example": "Voorbeeld: 'n bod van 9.5m vir 'n speler wat 8.3m werd is, is 1.2m bo waarde."
+   }
+  },
   "news": {
    "shelf": {
     "title": "Die inboks",
@@ -10875,6 +10949,21 @@
    }
   },
   "transfers": {
+   "window": {
+    "title": "Oordragvensters",
+    "body": "Twee per seisoen: van die buiteseisoen tot die eerste naweek van Oktober, dan Januarie. Aanbiedinge kan enige week kom. 'n Transaksie wat met die venster toe beklink word, gaan deur wanneer dit oopgaan, en onbeantwoorde aanbiedinge verval wanneer dit sluit.",
+    "example": "Voorbeeld: 'n verkoop wat in November beklink is, gaan deur op die eerste dag van die Januarie-venster."
+   },
+   "market": {
+    "title": "Die mark",
+    "body": "Elke speler wat die verkenners kan sien. Tik op 'n ry vir die speler se bladsy, waar die bod gemaak word. 'n ? ná vermoë is 'n skatting wat mettertyd verskerp. 'n Kolomopskrif sorteer die lys; Filters vernou dit.",
+    "example": "Voorbeeld: 88? is die verkenners se beste raaiskoot; 'n volledige verslag verwyder die vraagteken."
+   },
+   "renewals": {
+    "title": "Kontrakte wat uitloop",
+    "body": "Spelers in hul laaste seisoen, en dié wat beter terme vra. Hernu vanaf die speler se bladsy. Vanaf week 25 kan enigeen wat nie hernu is nie 'n voorkontrak elders teken en in die somer verniet vertrek.",
+    "example": "Voorbeeld: vra 11.7k beteken 'n nuwe kontrak kos omtrent 11.7k per week."
+   },
    "loans": {
     "title": "Lenings",
     "body": "Leen jong spelers uit wat nie minute gaan kry nie, of leen dekking. 'n Speler sak een afdeling vir speeltyd, selde twee. Spelers wat by jou geleen is gaan huis toe as jy van pos verander.",

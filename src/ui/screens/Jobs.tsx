@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useStore } from '../../store'
-import { fmtMoney, mgrReputation } from '../../game/model'
+import { fmtMoney, mgrReputation, type Club } from '../../game/model'
 import { jobChance, jobFit, jobFitLine, markJobsSeen, offerCite, sackCooloff } from '../../game/jobs'
-import { jobProfile } from '../../game/chairman'
+import { aimLadder, boardTarget, chooseAim, jobProfile } from '../../game/chairman'
 import { squadValue } from '../../game/analysis'
-import { Crest, SectionTitle } from '../components'
-import { t, compLabel } from '../../game/i18n'
-import { acc, accLine } from '../accent'
+import { leaguePos } from '../../game/schedule'
+import { Crest } from '../components'
+import { ord, t, compLabel } from '../../game/i18n'
+import { Bar, Figure, FigureRow, Help, Notes, Ring, Section, Sheet, Tag, Timeline } from '../kit/index'
+import '../styles/s9-transfers.css'
 
 /** The reply slot for a tap whose card is no longer in the pile. Falling back
  *  above the list is right (the card it belongs on is gone) but the thumb that
@@ -20,9 +22,7 @@ function FallbackReply({ text }: { text: string }) {
   const ref = useRef<HTMLDivElement | null>(null)
   useEffect(() => { ref.current?.scrollIntoView({ block: 'center' }) }, [text])
   return (
-    <div ref={ref} className="meta sheet-log" style={{ margin: '0 16px 8px', ...accLine('var(--gold)'), paddingLeft: 8 }}>
-      {text}
-    </div>
+    <div ref={ref} className="mk-reply sheet-log jb-fallback">{text}</div>
   )
 }
 
@@ -60,6 +60,33 @@ export default function Jobs() {
   const open = vacancies.filter(x => !x.v.passed)
   const turned = vacancies.filter(x => x.v.passed)
 
+  // every sentence the cards used to print, kept for the Notes at the foot
+  const notes: ReactNode[] = []
+
+  /** THE BOARD'S AIM ON THE TABLE (2.0 menus): the league as a line, first
+   *  on the left; the gold mark is the finish the board would ask for
+   *  (chairman.ts), the ring where the club stands once a round is played. */
+  const aimStrip = (club: Club, mine?: boolean) => {
+    const ladder = aimLadder(game, club.leagueId)
+    const n = Math.max(2, ladder[ladder.length - 1].pos + 1)
+    const aim = mine ? boardTarget(game, club.id) : chooseAim(game, club.id)
+    const pos = leaguePos(game.comps[club.leagueId]?.table, club.id)
+    return (
+      <div className="jb-aim" title={t(aim.text)}>
+        <span className="jb-aim-l">{t('world.jbAimL')}</span>
+        <Timeline label={t('world.jbAimL')} now={pos > 0 ? (pos - 1) / (n - 1) : undefined}
+          points={[{ at: (aim.pos - 1) / (n - 1), label: t('world.jbOfN', { pos: ord(aim.pos), n }), tone: 'gold', big: true, show: true }]} />
+      </div>
+    )
+  }
+  const clubFigures = (club: Club) => (
+    <FigureRow>
+      <Figure size="sm" still value={club.rep} label={t('world.jbClubRepL')} />
+      <Figure size="sm" value={fmtMoney(squadValue(game, club.id))} label={t('world.jbSquadL')} />
+      <Figure size="sm" value={fmtMoney(club.budget)} tone="gold" label={t('transfers.budget')} />
+    </FigureRow>
+  )
+
   const jobCard = ({ v, club }: typeof vacancies[number]) => {
     const chance = jobChance(game, club.id)
     // THE CLUB THAT SACKED YOU (jobs.ts SACK_COOLOFF). Applying here can only
@@ -67,58 +94,43 @@ export default function Jobs() {
     // "Long shot" beside a live Apply invites a tap that can never land.
     const cold = sackCooloff(game, club.id)
     const fit = jobFit(game, club.id)
+    // the odds as a ring: the word the card always gave, the ring filled by
+    // the same four bands, so it shows no more than the word does
+    const band = chance > 0.75 ? 4 : chance > 0.5 ? 3 : chance > 0.3 ? 2 : 1
+    const word = t(band === 4 ? 'world.jbExcellent' : band === 3 ? 'world.jbGood' : band === 2 ? 'world.jbOutsideShot' : 'world.jbLongShot')
+    if (cold === 0 && fit) notes.push(<><b>{club.short}</b>: {t(jobFitLine(game, club.id, fit))}</>)
     return (
-      <div className="card" key={club.id} style={v.passed ? { opacity: .62 } : undefined}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Crest club={club} size={30} mr={4} />
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <h3 style={{ fontSize: '1rem' }}>{club.name}</h3>
-            <div className="meta">
-              {t('world.jbClubMeta', { league: compLabel(game.comps[club.leagueId]?.short) ?? '', rep: club.rep, squad: fmtMoney(squadValue(game, club.id)), budget: fmtMoney(club.budget) })}
-            </div>
-            {/* WHAT KIND OF JOB (chairman.ts): read from the club, one line */}
-            <div className="meta job-profile" style={{ fontStyle: 'italic' }}>{t(`arc.profile.${jobProfile(game, club.id)}`)}</div>
-            {/* and whether what he is known for is what it wants (jobs.ts jobFit) */}
-            {cold === 0 && fit && <div className="meta job-fit" style={{ color: 'var(--text-positive)' }}>{t(jobFitLine(game, club.id, fit))}</div>}
-          </div>
+      <div className={`jb-job${v.passed ? ' passed' : ''}`} key={club.id}>
+        <div className="jb-head">
+          <Crest club={club} size={44} mr={0} />
+          <span className="jb-name">
+            <b>{club.name}</b>
+            <span className="k-tags">
+              <Tag>{compLabel(game.comps[club.leagueId]?.short) ?? ''}</Tag>
+              {/* whether what he is known for is what it wants (jobs.ts jobFit) */}
+              {cold === 0 && fit && <span className="k-tag jb-fit job-fit" title={t(jobFitLine(game, club.id, fit))}>{t('world.jbFitTag')}</span>}
+            </span>
+          </span>
+          {/* THE ODDS BEFORE THE ANSWER (1.8.6): the one fact that decides it */}
           {cold === 0 && (
-            <button className="btn gold" disabled={!!v.applied}
-              onClick={() => setMsg({ key: club.id, text: applyJob(club.id) })}>
-              {t(v.applied ? 'world.jbApplied' : 'world.jbApply')}
-            </button>
+            <Ring size={72} pct={band / 4} centre={word} word label={t('world.jbOddsL')} title={`${t('world.jbProspects')}${word}`}
+              tone={chance > 0.65 ? 'action' : chance > 0.35 ? 'gold' : 'danger'} />
           )}
         </div>
-        {/* THE ODDS BEFORE THE ANSWER (1.8.6): the prospects line sat under a
-            full-width Not interested, so the quiet answer outweighed Apply and
-            the one fact that decides it came last. One row now. */}
-        {/* TWO LINES, ALWAYS (owner: "Interview prospects should be over two
-            lines"): the label on one line and the verdict under it, in every
-            language. The label never wraps, so the row's floor is the label's
-            width: where it and the button cannot share a row, the button
-            drops below rather than the label breaking. */}
-        <div className="job-foot">
-          <div className="meta" style={{ flex: 1 }}>
-            {cold > 0 ? (
-              <b style={{ color: 'var(--danger)' }}>
-                {/* "unlikely", never the count (1.9.4, owner): the wait still
-                    holds in jobs.ts, so the old job cannot simply be taken back */}
-                {t('world.jbShutDoor')}
-              </b>
-            ) : (
-              <>
-                <div className="job-odds-label" style={{ whiteSpace: 'nowrap' }}>{t('world.jbProspects')}</div>
-                <b style={{ display: 'block', color: chance > 0.65 ? 'var(--text-positive)' : chance > 0.35 ? 'var(--gold)' : 'var(--danger)' }}>
-                  {t(chance > 0.75 ? 'world.jbExcellent' : chance > 0.5 ? 'world.jbGood' : chance > 0.3 ? 'world.jbOutsideShot' : 'world.jbLongShot')}
-                </b>
-              </>
-            )}
-          </div>
+        {/* "unlikely", never the count (1.9.4, owner): the wait still holds in
+            jobs.ts, so the old job cannot simply be taken back */}
+        {cold > 0 && <div className="jb-shut">{t('world.jbShutDoor')}</div>}
+        {/* WHAT KIND OF JOB (chairman.ts): read from the club, one line */}
+        <div className="jb-voice job-profile">{t(`arc.profile.${jobProfile(game, club.id)}`)}</div>
+        {clubFigures(club)}
+        {aimStrip(club)}
+        <div className="btn-row">
           {/* TURNING IT DOWN IS AN ANSWER. The badge on the rail counts jobs he
               has not answered, and before this there was no way to answer one
               except by applying for it - so the red dot sat there for a job he
               had no interest in. */}
           {!v.applied && (
-            <button className="btn ghost" style={{ fontSize: '0.8125rem', flex: '0 0 auto' }}
+            <button className="btn ghost"
               onClick={() => {
                 // READ IT BEFORE THE CALL. passJob writes v.passed straight onto the
                 // vacancy in game state, and `v` here is that same object - so a
@@ -137,12 +149,14 @@ export default function Jobs() {
               {t(v.passed ? 'world.jbPutBack' : 'world.jbNotInterested')}
             </button>
           )}
+          {cold === 0 && (
+            <button className="btn gold jb-apply" disabled={!!v.applied}
+              onClick={() => setMsg({ key: club.id, text: applyJob(club.id) })}>
+              {t(v.applied ? 'world.jbApplied' : 'world.jbApply')}
+            </button>
+          )}
         </div>
-        {msg?.key === club.id && (
-          <div className="meta sheet-log" style={{ marginTop: 8, ...accLine('var(--gold)'), paddingLeft: 8 }}>
-            {msg.text}
-          </div>
-        )}
+        {msg?.key === club.id && <div className="mk-reply sheet-log">{msg.text}</div>}
       </div>
     )
   }
@@ -150,110 +164,123 @@ export default function Jobs() {
   // THE OFFER, AT THE TOP OF THE PAGE. An application that succeeds no longer
   // moves the desk on the click (v1.5.4): the club makes an offer and it sits
   // here, above everything, until it is answered. No means they appoint
-  // somebody else, which is why the card says so before the tap rather than
-  // after it.
+  // somebody else, which is why the "?" beside it says so before the tap
+  // rather than after it.
   const offer = game.jobOffer && game.clubs[game.jobOffer.clubId]
     ? game.clubs[game.jobOffer.clubId] : null
+  const cite = offer ? offerCite(game) : null
+  const pct = game.mgr.m ? Math.round((game.mgr.w / game.mgr.m) * 100) : 0
+  const openCards = open.map(jobCard)
+  const turnedCards = showPassed ? turned.map(jobCard) : null
+
+  notes.unshift(<>
+    {t('world.jbYourRep')}<b>{rep}/95</b>
+    {t(game.mgr.trophies.length === 1 ? 'world.jbRepBuiltOne' : 'world.jbRepBuilt', {
+      m: game.mgr.m,
+      matches_k: game.mgr.m === 1 ? 'count.matchOne' : 'count.matchMany',
+      pct,
+      n: game.mgr.trophies.length,
+    })}
+  </>)
+  if (game.unemployed) notes.push(t('world.jbPressContinue'))
+  // The international route existed and was invisible (user: "you cant
+  // manage international sides?" - you can, the phone just had not rung).
+  // The rule is on the bar in the lead, behind the "?" and here.
+  if (!game.natTeam) notes.push(t('world.jbUnions', { at: 64, rest: rep >= 64 ? t('world.jbQualify') : t('world.jbMoreToGo', { n: 64 - rep }) }))
+  if (offer) notes.push(<>{t('world.jbOfferHead', { club: offer.name })}. {t('world.jbOfferBody', { club: offer.short, stadium: offer.stadium, budget: fmtMoney(offer.budget) })}</>)
 
   return (
     <>
       {offer && (
-        <div className="card job-offer" style={{ ...acc('var(--gold)') }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Crest club={offer} size={30} mr={4} />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <h3 style={{ fontSize: '1rem' }}>{t('world.jbOfferHead', { club: offer.name })}</h3>
-              <div className="meta">{t('world.jbOfferBody', { club: offer.short, stadium: offer.stadium, budget: fmtMoney(offer.budget) })}</div>
-              <div className="meta" style={{ fontStyle: 'italic' }}>{t(`arc.profile.${jobProfile(game, offer.id)}`)}</div>
-              {(() => {
-                const cite = offerCite(game)
-                return cite ? <div className="meta">{t('arc.offerHeard', { cite_k: cite.k, n: cite.v?.n ?? 0 })}</div> : null
-              })()}
+        <Sheet className="mk-sheet jb-sheet job-offer">
+          <Section>
+            <div className="mk-lead-top">
+              <span className="mk-state gold">{t('world.jbOfferTag')}</span>
+              <Help id="jobs.offer" />
             </div>
-          </div>
-          <div className="btn-row" style={{ margin: '10px 0 0' }}>
-            <button className="btn ghost job-decline" onClick={() => setMsg({ key: 'offer', text: answerJobOffer(false) })}>
-              {t('world.jbDecline')}
-            </button>
-            <button className="btn gold job-accept" style={{ flex: 1.6 }} onClick={() => setMsg({ key: 'offer', text: answerJobOffer(true) })}>
-              {t('world.jbAccept')}
-            </button>
-          </div>
-          {msg?.key === 'offer' && <div className="meta" style={{ marginTop: 8 }}>{msg.text}</div>}
-        </div>
-      )}
-      <div className="card">
-        <h3 style={{ fontSize: '1rem' }}>{t(game.unemployed ? (game.natTeam ? 'world.jbNoClubJob' : 'world.jbBetweenJobs') : 'world.jbMarket')}</h3>
-        <div className="meta">
-          {t('world.jbYourRep')}<b style={{ color: 'var(--info)' }}>{rep}/95</b>
-          {t(game.mgr.trophies.length === 1 ? 'world.jbRepBuiltOne' : 'world.jbRepBuilt', {
-            m: game.mgr.m,
-            matches_k: game.mgr.m === 1 ? 'count.matchOne' : 'count.matchMany',
-            pct: game.mgr.m ? Math.round((game.mgr.w / game.mgr.m) * 100) : 0,
-            n: game.mgr.trophies.length,
-          })}
-        </div>
-        {game.unemployed && (
-          <div className="meta" style={{ marginTop: 4 }}>
-            {t('world.jbPressContinue')}
-          </div>
-        )}
-        {/* The international route existed and was invisible (user: "you cant
-            manage international sides?" - you can, the phone just had not
-            rung). The rule is now on the page it belongs to. */}
-        {!game.natTeam && (
-          <div className="meta" style={{ marginTop: 4 }}>
-            {t('world.jbUnions', {
-              at: 64,
-              rest: rep >= 64 ? t('world.jbQualify') : t('world.jbMoreToGo', { n: 64 - rep }),
-            })}
-          </div>
-        )}
-      </div>
-
-      <SectionTitle sub={open.length === 1 ? t('world.jbOneJob') : t('world.jbNJobs', { n: open.length })}>{t('world.jbVacancies')}</SectionTitle>
-      {/* THE REPLY LANDS ON THE ROW THAT ASKED (scripts/replyreach.mjs holds
-          that rule across the game), so the confirmation renders inside the
-          club's own card - EXCEPT when the tap is the one that removes the
-          card from the list. Turning down your only vacancy sends it behind
-          the turned-down line and used to take the sentence with it, so you
-          tapped and the screen said nothing. When the club it refers to is no
-          longer in the pile, and only then, it falls back to the list. */}
-      {msg && !open.some(o => o.v.clubId === msg.key) && <FallbackReply text={msg.text} />}
-      {open.length === 0 && (
-        <div className="muted" style={{ padding: '4px 16px 12px' }}>
-          {t(turned.length ? 'world.jbNothingLeft' : 'world.jbNothingOpen')}
-        </div>
-      )}
-      {open.map(jobCard)}
-
-      {turned.length > 0 && (
-        <>
-          <button className="btn ghost block" style={{ marginTop: 8, fontSize: '0.8125rem' }}
-            onClick={() => setShowPassed(!showPassed)}>
-            {showPassed ? t('world.jbHideTurned') : t('world.jbShowTurned', { n: turned.length })}
-          </button>
-          {showPassed && turned.map(jobCard)}
-        </>
-      )}
-
-      {!game.unemployed && (
-        <>
-          <SectionTitle>{t('world.jbYourPosition')}</SectionTitle>
-          {!confirmResign ? (
-            <button className="btn ghost block" onClick={() => setConfirmResign(true)}>
-              {t('world.jbResignFrom', { club: game.clubs[game.userClubId].short })}
-            </button>
-          ) : (
-            <div className="btn-row">
-              <button className="btn danger" onClick={() => { resign(); setConfirmResign(false) }}>
-                {t('world.jbConfirmWalk')}
-              </button>
-              <button className="btn ghost" onClick={() => setConfirmResign(false)}>{t('world.jbStay')}</button>
+            <div className="jb-job">
+              <div className="jb-head" title={t('world.jbOfferHead', { club: offer.name })}>
+                <Crest club={offer} size={52} mr={0} />
+                <span className="jb-name"><b>{offer.name}</b><small>{offer.stadium}</small></span>
+              </div>
+              <div className="jb-voice">{t(`arc.profile.${jobProfile(game, offer.id)}`)}</div>
+              {cite && <div className="jb-voice">{t('arc.offerHeard', { cite_k: cite.k, n: cite.v?.n ?? 0 })}</div>}
+              {clubFigures(offer)}
+              {aimStrip(offer)}
+              <div className="btn-row">
+                <button className="btn ghost job-decline" onClick={() => setMsg({ key: 'offer', text: answerJobOffer(false) })}>
+                  {t('world.jbDecline')}
+                </button>
+                <button className="btn gold job-accept" onClick={() => setMsg({ key: 'offer', text: answerJobOffer(true) })}>
+                  {t('world.jbAccept')}
+                </button>
+              </div>
+              {msg?.key === 'offer' && <div className="mk-reply sheet-log">{msg.text}</div>}
             </div>
+          </Section>
+        </Sheet>
+      )}
+      <Sheet className="mk-sheet jb-sheet">
+        {/* THE LEAD: reputation as a ring, what it is built on as figures */}
+        <Section title={t(game.unemployed ? (game.natTeam ? 'world.jbNoClubJob' : 'world.jbBetweenJobs') : 'world.jbMarket')} help="jobs.reputation">
+          <div className="jb-lead">
+            <Ring pct={rep / 95} centre={rep} label={t('world.jbRepL')} tone="info" />
+            <FigureRow>
+              <Figure still value={game.mgr.m} label={t('world.jbMatchesL')} />
+              <Figure still value={pct} unit="%" label={t('world.jbWonL')} />
+              <Figure still value={game.mgr.trophies.length} tone={game.mgr.trophies.length ? 'gold' : undefined} label={t('world.jbTrophiesL')} />
+            </FigureRow>
+          </div>
+          {!game.natTeam && <Bar className="jb-test" label={t('world.jbTestBar')} value={rep} max={95} tick={64} figure={64} tone="info" />}
+        </Section>
+
+        <Section title={t('world.jbVacancies')} help={open.length ? 'jobs.vacancy' : undefined}
+          right={open.length === 1 ? t('world.jbOneJob') : t('world.jbNJobs', { n: open.length })}>
+          {/* THE REPLY LANDS ON THE ROW THAT ASKED (scripts/replyreach.mjs holds
+              that rule across the game), so the confirmation renders inside the
+              club's own row - EXCEPT when the tap is the one that removes the
+              row from the list. Turning down your only vacancy sends it behind
+              the turned-down line and used to take the sentence with it, so you
+              tapped and the screen said nothing. When the club it refers to is no
+              longer in the pile, and only then, it falls back to the list. */}
+          {msg && !(msg.key === 'offer' && offer) && !open.some(o => o.v.clubId === msg.key) && !(showPassed && turned.some(o => o.v.clubId === msg.key)) && <FallbackReply text={msg.text} />}
+          {open.length === 0 && <div className="mk-empty">{t(turned.length ? 'world.jbNothingLeft' : 'world.jbNothingOpen')}</div>}
+          {openCards}
+          {turned.length > 0 && (
+            <button className="btn ghost block jb-turned" onClick={() => setShowPassed(!showPassed)}>
+              {showPassed ? t('world.jbHideTurned') : t('world.jbShowTurned', { n: turned.length })}
+            </button>
           )}
-        </>
-      )}
+          {turnedCards}
+        </Section>
+
+        {!game.unemployed && (
+          <Section title={t('world.jbYourPosition')}>
+            <div className="jb-job">
+              <div className="jb-head">
+                <Crest club={game.clubs[game.userClubId]} size={44} mr={0} />
+                <span className="jb-name"><b>{game.clubs[game.userClubId].name}</b></span>
+              </div>
+              {aimStrip(game.clubs[game.userClubId], true)}
+              {!confirmResign ? (
+                <button className="btn ghost block" onClick={() => setConfirmResign(true)}>
+                  {t('world.jbResignFrom', { club: game.clubs[game.userClubId].short })}
+                </button>
+              ) : (
+                <div className="btn-row">
+                  <button className="btn danger" onClick={() => { resign(); setConfirmResign(false) }}>
+                    {t('world.jbConfirmWalk')}
+                  </button>
+                  <button className="btn ghost" onClick={() => setConfirmResign(false)}>{t('world.jbStay')}</button>
+                </div>
+              )}
+            </div>
+          </Section>
+        )}
+
+        {/* every sentence the cards used to print, closed until asked for */}
+        <Notes>{notes.map((l, i) => <p key={i}>{l}</p>)}</Notes>
+      </Sheet>
       <div className="spacer" />
     </>
   )

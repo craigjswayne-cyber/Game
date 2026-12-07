@@ -2460,6 +2460,30 @@
   "FB": "Full-back"
  },
  "transfers": {
+  "winOpen": "Window open",
+  "winShut": "Window shut",
+  "winDeadline": "Deadline week",
+  "daysLeft": "Days left",
+  "daysToOpen": "Days to open",
+  "winLine": "Transfer windows",
+  "foundN": "{n} found",
+  "onLoanNow": "On loan now",
+  "fAsks": "Asks",
+  "fFee": "Fee",
+  "stepBid": "Bid",
+  "stepAgreed": "Agreed",
+  "stepWindow": "Window opens",
+  "stepDone": "Completes",
+  "stepAsked": "Asked for more",
+  "stepAnswer": "Your answer",
+  "stepSigned": "Pre-contract",
+  "stepSummer": "Season ends",
+  "stepArrives": "Arrives",
+  "tagLeaves": "Leaving",
+  "tagJoins": "Joining",
+  "tagFree": "Free",
+  "tagDeadline": "Dies at deadline",
+  "bidDays": "Days to answer",
   "budget": "Budget",
   "wageRoom": "Wage room",
   "windowOpen": "Window open · shuts {date}",
@@ -3788,6 +3812,25 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "jbRepL": "Reputation",
+  "jbMatchesL": "Matches",
+  "jbWonL": "Won",
+  "jbTrophiesL": "Trophies",
+  "jbTestBar": "Test jobs from",
+  "jbClubRepL": "Club rep",
+  "jbSquadL": "Squad value",
+  "jbAimL": "Board aim",
+  "jbOddsL": "Interview",
+  "jbFitTag": "Good fit",
+  "jbOfferTag": "Job offer",
+  "jbOfN": "{pos} of {n}",
+  "agYours": "Your players",
+  "ofBidOf": "Bid {n} of {total}",
+  "ofOverL": "Over value",
+  "ofUnderL": "Under value",
+  "ofAtL": "At value",
+  "ofCoverL": "Cover at {pos}",
+  "ofNoCoverTag": "No cover",
   "stCons": "Conversions",
   "stPens": "Penalty goals",
   "stDrops": "Drop goals",
@@ -10753,6 +10796,37 @@
   "momentOk": "Noted"
  },
  "help": {
+  "jobs": {
+   "reputation": {
+    "title": "Reputation",
+    "body": "Out of 95, built on matches, wins and trophies. A board weighs it against the club's standing when an application lands. National sides start to call at 64; the biggest wait for the mid-80s.",
+    "example": "Example: at 22 a top club is a long shot; a struggling side may still say yes."
+   },
+   "offer": {
+    "title": "A job offer",
+    "body": "An offer waits here until it is answered. Take the job and the move is made at once. Turn it down and the club appoints somebody else.",
+    "example": "Example: applying is safe; nothing moves until an offer is accepted."
+   },
+   "vacancy": {
+    "title": "Reading a vacancy",
+    "body": "Three figures: the club's reputation, the squad's value and the transfer budget. The line is the league table: the gold mark is the finish the board would ask for, the ring where the club stands.",
+    "example": "Example: a gold mark at 4th of 10 means a top-four finish is the job."
+   }
+  },
+  "agency": {
+   "rankings": {
+    "title": "Agency rankings",
+    "body": "The twenty best players in the world as they stand today, and the best aged 21 and under. Arrows show places gained or lost since the last published list, every four weeks. A star is a new entry.",
+    "example": "Example: ▲3 means three places higher than on the last list."
+   }
+  },
+  "offers": {
+   "answer": {
+    "title": "Answering a bid",
+    "body": "The week waits until every bid has an answer. Accept sells at the fee shown. Demand more asks once for a higher fee, and the bidder may walk. A bid left open dies when the window shuts.",
+    "example": "Example: a 9.5m bid for a player valued at 8.3m is 1.2m over value."
+   }
+  },
   "news": {
    "shelf": {
     "title": "The inbox",
@@ -10831,6 +10905,21 @@
    }
   },
   "transfers": {
+   "window": {
+    "title": "Transfer windows",
+    "body": "Two a season: the close season to the first weekend of October, then January. Bids can land in any week. A deal agreed while the window is shut completes when it opens, and unanswered bids die when it shuts.",
+    "example": "Example: a sale agreed in November goes through on the first day of the January window."
+   },
+   "market": {
+    "title": "The market",
+    "body": "Every player the scouts can see. Tap a row for the player's page, where the bid is made. A ? after ability marks an estimate that sharpens as scouts watch. A column heading sorts the list; Filters narrows it.",
+    "example": "Example: 88? is the scouts' best guess; a full report removes the question mark."
+   },
+   "renewals": {
+    "title": "Contracts running down",
+    "body": "Players in their last season, and those asking for better terms. Renew from the player's page. From week 25, anyone not renewed can sign a pre-contract elsewhere and leave for nothing in the summer.",
+    "example": "Example: asks 11.7k means a new deal costs about 11.7k a week."
+   },
    "loans": {
     "title": "Loans",
     "body": "Lend out young players who will not get minutes, or borrow cover. A player drops one division for game time, rarely two. Players on loan to you go home if you change jobs.",

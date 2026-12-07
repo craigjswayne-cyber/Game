@@ -2505,6 +2505,30 @@
   "FB": "Estremo"
  },
  "transfers": {
+  "winOpen": "Mercato aperto",
+  "winShut": "Mercato chiuso",
+  "winDeadline": "Settimana di chiusura",
+  "daysLeft": "Giorni rimasti",
+  "daysToOpen": "Giorni all'apertura",
+  "winLine": "Finestre di mercato",
+  "foundN": "{n} trovati",
+  "onLoanNow": "In prestito ora",
+  "fAsks": "Chiede",
+  "fFee": "Cifra",
+  "stepBid": "Offerta",
+  "stepAgreed": "Accordo",
+  "stepWindow": "Apertura",
+  "stepDone": "Concluso",
+  "stepAsked": "Chiesto di più",
+  "stepAnswer": "La tua risposta",
+  "stepSigned": "Precontratto",
+  "stepSummer": "Fine stagione",
+  "stepArrives": "Arriva",
+  "tagLeaves": "In uscita",
+  "tagJoins": "In arrivo",
+  "tagFree": "A zero",
+  "tagDeadline": "Scade alla chiusura",
+  "bidDays": "Giorni per rispondere",
   "budget": "Budget",
   "wageRoom": "Margine ingaggi",
   "windowOpen": "Mercato aperto · chiude {date}",
@@ -3826,6 +3850,25 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "jbRepL": "Reputazione",
+  "jbMatchesL": "Partite",
+  "jbWonL": "Vinte",
+  "jbTrophiesL": "Trofei",
+  "jbTestBar": "Nazionali da",
+  "jbClubRepL": "Rep. del club",
+  "jbSquadL": "Valore rosa",
+  "jbAimL": "Obiettivo",
+  "jbOddsL": "Colloquio",
+  "jbFitTag": "Profilo adatto",
+  "jbOfferTag": "Offerta di lavoro",
+  "jbOfN": "{pos} su {n}",
+  "agYours": "I tuoi giocatori",
+  "ofBidOf": "Offerta {n} di {total}",
+  "ofOverL": "Sopra il valore",
+  "ofUnderL": "Sotto il valore",
+  "ofAtL": "Al valore",
+  "ofCoverL": "Coperture {pos}",
+  "ofNoCoverTag": "Nessuna copertura",
   "stCons": "Trasformazioni",
   "stPens": "Calci piazzati",
   "stDrops": "Drop",
@@ -10804,6 +10847,37 @@
   "momentOk": "Ricevuto"
  },
  "help": {
+  "jobs": {
+   "reputation": {
+    "title": "Reputazione",
+    "body": "Su 95, costruita su partite, vittorie e trofei. Una dirigenza la confronta con il livello del club quando arriva una candidatura. Le nazionali chiamano da 64; le più grandi aspettano la metà degli 80.",
+    "example": "Esempio: a 22 un grande club è molto difficile; una squadra in difficoltà può ancora dire di sì."
+   },
+   "offer": {
+    "title": "Un'offerta di lavoro",
+    "body": "Un'offerta aspetta qui finché non riceve risposta. Accettare il posto rende il cambio immediato. Rifiutare, e il club nomina qualcun altro.",
+    "example": "Esempio: candidarsi è senza rischi; nulla cambia finché un'offerta non viene accettata."
+   },
+   "vacancy": {
+    "title": "Leggere un posto",
+    "body": "Tre cifre: la reputazione del club, il valore della rosa e il budget trasferimenti. La linea è la classifica: il segno dorato è il piazzamento che la dirigenza chiederebbe, l'anello la posizione attuale.",
+    "example": "Esempio: un segno dorato al 4º posto su 10 significa che l'obiettivo è arrivare tra le prime quattro."
+   }
+  },
+  "agency": {
+   "rankings": {
+    "title": "Classifiche dell'agenzia",
+    "body": "I venti migliori giocatori del mondo a oggi, e i migliori dai 21 anni in giù. Le frecce indicano i posti guadagnati o persi dall'ultima lista pubblicata, ogni quattro settimane. Una stella è un nuovo ingresso.",
+    "example": "Esempio: ▲3 significa tre posti più in alto rispetto all'ultima lista."
+   }
+  },
+  "offers": {
+   "answer": {
+    "title": "Rispondere a un'offerta",
+    "body": "La settimana aspetta finché ogni offerta ha una risposta. Accettare vende alla cifra mostrata. Chiedere di più domanda una volta una cifra più alta, e il club può ritirarsi. Un'offerta lasciata aperta decade alla chiusura del mercato.",
+    "example": "Esempio: un'offerta di 9,5 M per un giocatore valutato 8,3 M è 1,2 M sopra il valore."
+   }
+  },
   "news": {
    "shelf": {
     "title": "La posta",
@@ -10882,6 +10956,21 @@
    }
   },
   "transfers": {
+   "window": {
+    "title": "Finestre di mercato",
+    "body": "Due a stagione: dalla pausa estiva al primo fine settimana di ottobre, poi gennaio. Le offerte possono arrivare in qualsiasi settimana. Un accordo a mercato chiuso si conclude all'apertura, e le offerte senza risposta decadono alla chiusura.",
+    "example": "Esempio: una cessione concordata a novembre si conclude il primo giorno del mercato di gennaio."
+   },
+   "market": {
+    "title": "Il mercato",
+    "body": "Tutti i giocatori che gli osservatori vedono. Tocca una riga per aprire la scheda del giocatore, dove si fa l'offerta. Un ? dopo l'abilità indica una stima che si affina con l'osservazione. Un'intestazione ordina la lista; Filtri la restringe.",
+    "example": "Esempio: 88? è la stima migliore degli osservatori; un rapporto completo toglie il punto interrogativo."
+   },
+   "renewals": {
+    "title": "Contratti in scadenza",
+    "body": "Giocatori all'ultima stagione, e quelli che chiedono condizioni migliori. Il rinnovo si fa dalla scheda del giocatore. Dalla settimana 25, chi non ha rinnovato può firmare un precontratto altrove e partire a zero in estate.",
+    "example": "Esempio: chiede 11,7k significa che un nuovo contratto costa circa 11,7k a settimana."
+   },
    "loans": {
     "title": "Prestiti",
     "body": "Presta i giovani che non avranno minuti, o prendi un rinforzo. Un giocatore scende di una divisione per giocare, di rado di due. Chi è in prestito da te torna a casa se cambi panchina.",
