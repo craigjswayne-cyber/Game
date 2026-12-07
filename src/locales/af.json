@@ -2588,7 +2588,7 @@
   "aim": "Mikpunt",
   "placeNow": "Nou",
   "sponsorIncome": "Borg-inkomste",
-  "slotsSold": "Plekke verkoop",
+  "slotsSold": "Verkoop",
   "nextToEnd": "Eindig",
   "goingRate": "Markprys",
   "tagStopgap": "Tydelik",
@@ -10832,7 +10832,7 @@
    },
    "rifts": {
     "title": "Kleedkamer-twiste",
-    "body": "Twee spelers praat nie, en die moraal bloei elke week. Om hulle in 'n kamer te kry werk as hulle dit vir die afrigter sal doen: hul bui, hul karakter, die afrigter se aansien en hoe lank dit al sweer. Misluk dit, weet die span.",
+    "body": "Twee spelers praat nie, en die moraal bloei weekliks. 'n Vergadering werk as hulle dit vir die afrigter sal doen: hul bui, hul karakter, die afrigter se aansien en hoe lank dit al sweer. Misluk dit, weet die span.",
     "example": "Voorbeeld: 62% beteken sowat drie uit vyf pogings eindig met 'n handdruk."
    },
    "legends": {
@@ -10940,7 +10940,7 @@
    },
    "marquee": {
     "title": "Marquee-spelers",
-    "body": "Twee spelers wat jy benoem en wie se lone buite die loonbegroting val. So hou 'n klub een ster wat hy andersins nie kon bekostig nie. Tik 'n skyf om te ruil of te verwyder; net terwyl die oordragvenster oop is.",
+    "body": "Twee spelers wat jy benoem en wie se lone buite die loonbegroting val. So hou 'n klub een ster wat hy andersins nie kon bekostig nie. Tik 'n skyf om te ruil of verwyder, net met die venster oop.",
     "example": "Voorbeeld: benoem 'n losskakel van 30k per week en 30k se ruimte kom terug."
    },
    "boardAim": {

@@ -78,8 +78,12 @@ try {
     // ---- the Finances headroom is the rule's figure ----
     await G(() => { const S = window.rugbyStore.getState(); S.go('finances') })
     await page.waitForSelector('text=Wage headroom')
-    const fin = await page.locator('.card.bs').first().innerText()
-    ok(/Headroom counts first-team wages only/i.test(fin), `${width}: Finances says why the headroom is not the payroll's`)
+    // 2.0 menus: the money is one sheet, and the why is behind the wage bill's "?"
+    const fin = await page.locator('[data-fin-top]').first().innerText()
+    await page.locator('[data-fin-top] .k-help .help-q').nth(1).click()
+    const why = await page.locator('.k-pop').innerText().catch(() => '')
+    ok(/Academy players sit outside/i.test(why), `${width}: Finances says why the headroom is not the payroll's, behind the "?"`)
+    await page.keyboard.press('Escape')
     ok(/Wage headroom\s*\n?\s*[+−]£?0/.test(fin) || /Wage headroom[\s\S]{0,12}0/.test(fin), `${width}: and reads nil with the ceiling set at the bill, academy wages and all`)
     await page.close()
 

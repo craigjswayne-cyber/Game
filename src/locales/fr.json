@@ -2644,7 +2644,7 @@
     "aim": "Objectif",
     "placeNow": "Actuel",
     "sponsorIncome": "Revenus sponsors",
-    "slotsSold": "Espaces vendus",
+    "slotsSold": "Vendus",
     "nextToEnd": "Échéance",
     "goingRate": "Prix du marché",
     "tagStopgap": "Provisoire",
@@ -11134,7 +11134,7 @@
       },
       "marquee": {
         "title": "Joueurs marquee",
-        "body": "Deux joueurs que vous désignez et dont le salaire sort de la masse salariale. C'est ainsi qu'un club garde une vedette qu'il ne pourrait pas se payer autrement. Touchez un disque pour changer ou retirer, tant que le mercato est ouvert.",
+        "body": "Deux joueurs que vous désignez et dont le salaire sort de la masse salariale. C'est ainsi qu'un club garde une vedette qu'il ne pourrait pas se payer autrement. Touchez un disque pour changer ou retirer, mercato ouvert seulement.",
         "example": "Exemple : désignez un ouvreur à 30k par semaine et 30k de marge reviennent."
       },
       "boardAim": {
