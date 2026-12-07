@@ -10930,7 +10930,6 @@
  "kit": {
   "close": "Maak toe",
   "level": "Vlak {n} van {max}",
-  "notes": "Notas",
-  "more": "Meer"
+  "notes": "Notas"
  }
 }

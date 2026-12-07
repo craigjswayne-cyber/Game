@@ -11124,7 +11124,6 @@
   "kit": {
     "close": "Fermer",
     "level": "Niveau {n} sur {max}",
-    "notes": "Notes",
-    "more": "Plus"
+    "notes": "Notes"
   }
 }

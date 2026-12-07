@@ -24,7 +24,8 @@
 }
 
 /* ---- the sheet and its sections ---- */
-.k-sheet { padding: 2px 14px 12px; }
+/* named with .card so it wins wherever this file lands beside 04-cards.css */
+.card.k-sheet { padding: 2px 14px 12px; }
 .k-sec { padding: 14px 0; border-top: 1px solid var(--glass-line); min-width: 0; }
 .k-sheet > .k-sec:first-child { border-top: 0; }
 .k-h {
@@ -32,6 +33,9 @@
   font-family: var(--cond); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.9px;
   text-transform: uppercase; color: var(--text-secondary);
 }
+/* above what the section holds, so the reach of a "?" or a "more" link is not
+   taken by the ring or the figure under the heading */
+.k-h { position: relative; z-index: 1; }
 .k-h > span:first-child { flex: none; max-width: 100%; }
 .k-ht { display: inline-flex; align-items: center; }
 .k-hx {
@@ -62,8 +66,9 @@
 .k-pop {
   position: fixed; z-index: 8000; box-sizing: border-box;
   width: min(300px, calc(100vw - 24px)); padding: 12px 14px 13px;
-  background: color-mix(in srgb, var(--glass-tone) 94%, transparent); color: var(--text-primary);
-  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+  /* the one overlay: near solid, a touch lighter than the sheet, so the words
+     under it never show through the words in it */
+  background: color-mix(in srgb, var(--glass-tone), var(--text-primary) 7%); color: var(--text-primary);
   border: 1px solid var(--glass-line-2); border-radius: var(--radius);
   font-family: var(--sans); font-size: 0.875rem; line-height: 1.45; font-weight: 400;
   text-transform: none; letter-spacing: 0; text-align: left; white-space: normal;
@@ -261,8 +266,7 @@ button.k-mark:focus-visible { outline: 2px solid var(--focus-ring); outline-offs
 /* an estimate: a small "?" after the figure (not the help mark) */
 .k-unsure { font-size: 0.875rem; color: var(--text-secondary); margin-left: 1px; }
 /* a tick on a track: a limit or a target */
-.k-track { overflow: visible; }
-.k-track > i { overflow: hidden; }
+.k-track.ticked { overflow: visible; }
 .k-tick { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text-primary); }
 .k-scene-foot { display: flex; flex-direction: column; gap: 8px; }
 
