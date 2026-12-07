@@ -699,6 +699,22 @@
     "listLabel": "Messages"
   },
   "tables": {
+    "zonePlayoff": "Phases finales",
+    "zonePromotion": "Montée",
+    "zoneDrop": "Relégation",
+    "tipped": "Pronostic : {place}",
+    "movedUp": "{n} de mieux depuis la dernière journée",
+    "movedDown": "{n} de moins depuis la dernière journée",
+    "lastFive": "Cinq derniers : {list}",
+    "figPlace": "Rang",
+    "figPoints": "Points",
+    "figLead": "Avance",
+    "figToPlayoffs": "Du top {n}",
+  "figSides": "Équipes",
+    "figCushion": "Marge",
+    "figOffTop": "Du leader",
+    "raceLabel": "Le championnat par points : {first} en tête avec {pts}, {last} derniers avec {low}",
+    "minKicks": "{n} tirs et plus",
     "roundsPlayed": {"one": "{n} journée jouée", "other": "{n} journées jouées"},
     "thisRound": "Ce week-end",
     "nextRound": "Prochaine journée",
@@ -10989,6 +11005,18 @@
     "momentOk": "Noté"
   },
   "help": {
+    "tables": {
+      "zones": {
+        "title": "Lire le classement",
+        "body": "Marques au bord, or pour la phase finale, bleu pour la montée, rouge pour la descente. Sous chaque nom, les cinq derniers matchs de championnat, du plus ancien au plus récent. La flèche indique le mouvement depuis la dernière journée.",
+        "example": "Exemple : un bord or à la 4e place sur 10, c'est une place en phase finale à ce jour."
+      },
+      "boards": {
+        "title": "Classements de la saison",
+        "body": "Chaque classement compte toutes les compétitions de la saison, pour les clubs de ce championnat. Plaquages réussis contre manqués. Les buteurs doivent avoir assez tiré. Un rouge compte double. Meilleure défense en points encaissés par match.",
+        "example": "Exemple : 12/15 (80 %), c'est douze tirs réussis sur quinze."
+      }
+    },
     "news": {
       "shelf": {
         "title": "La boîte de réception",

@@ -682,6 +682,22 @@
   "listLabel": "Messages"
  },
  "tables": {
+  "zonePlayoff": "Play-offs",
+  "zonePromotion": "Promotion",
+  "zoneDrop": "Relegation",
+  "tipped": "Tipped {place}",
+  "movedUp": "Up {n} since the last round",
+  "movedDown": "Down {n} since the last round",
+  "lastFive": "Last five: {list}",
+  "figPlace": "Place",
+  "figPoints": "Points",
+  "figLead": "Lead",
+  "figToPlayoffs": "To top {n}",
+  "figSides": "Sides",
+  "figCushion": "Cushion",
+  "figOffTop": "Off the top",
+  "raceLabel": "The league by points: {first} lead on {pts}, {last} are last on {low}",
+  "minKicks": "{n}+ kicks",
   "roundsPlayed": {"one": "{n} round played", "other": "{n} rounds played"},
   "thisRound": "This weekend",
   "nextRound": "Next round",
@@ -10751,6 +10767,18 @@
   "momentOk": "Noted"
  },
  "help": {
+  "tables": {
+   "zones": {
+    "title": "Reading the table",
+    "body": "Edge marks: gold a play-off place, blue promotion, red the drop. Under each name, the last five league games, oldest first. The arrow by the place is the move since the last round.",
+    "example": "Example: a gold edge in 4th of 10 is a play-off place as it stands."
+   },
+   "boards": {
+    "title": "Season boards",
+    "body": "Every board counts all competitions this season, for this league's clubs. Tackle rate is made against missed. Kickers need a minimum of kicks. A red card counts double. Best defence is points conceded a game.",
+    "example": "Example: 12/15 (80%) is twelve kicks made from fifteen."
+   }
+  },
   "news": {
    "shelf": {
     "title": "The inbox",

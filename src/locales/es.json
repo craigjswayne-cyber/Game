@@ -698,6 +698,22 @@
   "listLabel": "Mensajes"
  },
  "tables": {
+  "zonePlayoff": "Eliminatorias",
+  "zonePromotion": "Ascenso",
+  "zoneDrop": "Descenso",
+  "tipped": "Pronóstico: {place}",
+  "movedUp": "Sube {n} desde la última jornada",
+  "movedDown": "Baja {n} desde la última jornada",
+  "lastFive": "Últimos cinco: {list}",
+  "figPlace": "Puesto",
+  "figPoints": "Puntos",
+  "figLead": "Ventaja",
+  "figToPlayoffs": "Al top {n}",
+  "figSides": "Equipos",
+  "figCushion": "Colchón",
+  "figOffTop": "Del líder",
+  "raceLabel": "La liga por puntos: {first} lidera con {pts}, {last} es último con {low}",
+  "minKicks": "{n}+ tiros",
   "roundsPlayed": {"one": "{n} jornada jugada", "other": "{n} jornadas jugadas"},
   "thisRound": "Este fin de semana",
   "nextRound": "Próxima jornada",
@@ -10741,6 +10757,18 @@
   "momentOk": "Entendido"
  },
  "help": {
+  "tables": {
+   "zones": {
+    "title": "Leer la tabla",
+    "body": "Marcas al borde: oro para las eliminatorias, azul para el ascenso, rojo para el descenso. Bajo cada nombre, los últimos cinco partidos de liga, del más antiguo al más reciente. La flecha es el cambio desde la última jornada.",
+    "example": "Ejemplo: borde oro en el 4.º de 10 es plaza de eliminatorias a día de hoy."
+   },
+   "boards": {
+    "title": "Tablas de la temporada",
+    "body": "Cada tabla cuenta todas las competiciones de la temporada, para los clubes de esta liga. Placajes: hechos frente a fallados. Los pateadores necesitan un mínimo de tiros. La roja cuenta doble. Mejor defensa: puntos encajados por partido.",
+    "example": "Ejemplo: 12/15 (80%) son doce tiros convertidos de quince."
+   }
+  },
   "news": {
    "shelf": {
     "title": "La bandeja",

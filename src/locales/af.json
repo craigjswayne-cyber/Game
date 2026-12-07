@@ -680,6 +680,22 @@
   "listLabel": "Boodskappe"
  },
  "tables": {
+  "zonePlayoff": "Uitspeelrondes",
+  "zonePromotion": "Promosie",
+  "zoneDrop": "Relegasie",
+  "tipped": "Voorspel: {place}",
+  "movedUp": "{n} op sedert die vorige ronde",
+  "movedDown": "{n} af sedert die vorige ronde",
+  "lastFive": "Laaste vyf: {list}",
+  "figPlace": "Plek",
+  "figPoints": "Punte",
+  "figLead": "Voorsprong",
+  "figToPlayoffs": "Tot top {n}",
+  "figSides": "Spanne",
+  "figCushion": "Speling",
+  "figOffTop": "Van bo",
+  "raceLabel": "Die liga volgens punte: {first} lei met {pts}, {last} is laaste met {low}",
+  "minKicks": "{n}+ skoppe",
   "roundsPlayed": {"one": "{n} rondte gespeel", "other": "{n} rondtes gespeel"},
   "thisRound": "Hierdie naweek",
   "nextRound": "Volgende rondte",
@@ -10795,6 +10811,18 @@
   "momentOk": "Reg so"
  },
  "help": {
+  "tables": {
+   "zones": {
+    "title": "Hoe om die tabel te lees",
+    "body": "Randmerke: goud vir 'n uitspeelplek, blou vir promosie, rooi vir relegasie. Onder elke naam, die laaste vyf ligawedstryde, oudste eerste. Die pyl by die plek is die skuif sedert die vorige ronde.",
+    "example": "Voorbeeld: 'n goue rand in 4de van 10 is tans 'n uitspeelplek."
+   },
+   "boards": {
+    "title": "Seisoenborde",
+    "body": "Elke bord tel alle kompetisies hierdie seisoen, vir hierdie liga se klubs. Laagvatkoers is gemaak teen gemis. Stelskoppers het 'n minimum skoppe nodig. 'n Rooi kaart tel dubbel. Beste verdediging is punte afgestaan per wedstryd.",
+    "example": "Voorbeeld: 12/15 (80%) is twaalf skoppe oor uit vyftien."
+   }
+  },
   "news": {
    "shelf": {
     "title": "Die inboks",

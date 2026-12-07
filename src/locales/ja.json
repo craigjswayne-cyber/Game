@@ -670,6 +670,22 @@
   "listLabel": "メッセージ"
  },
  "tables": {
+  "zonePlayoff": "プレーオフ",
+  "zonePromotion": "昇格",
+  "zoneDrop": "降格",
+  "tipped": "予想 {place}",
+  "movedUp": "前節から{n}つ上昇",
+  "movedDown": "前節から{n}つ下降",
+  "lastFive": "直近5試合: {list}",
+  "figPlace": "順位",
+  "figPoints": "勝点",
+  "figLead": "首位との差",
+  "figToPlayoffs": "{n}位まで",
+  "figSides": "チーム",
+  "figCushion": "圏外との差",
+  "figOffTop": "首位まで",
+  "raceLabel": "勝点で見るリーグ: 首位 {first} {pts}、最下位 {last} {low}",
+  "minKicks": "{n}本以上",
   "roundsPlayed": {"one": "{n}節消化", "other": "{n}節消化"},
   "thisRound": "今週末",
   "nextRound": "次節",
@@ -10271,6 +10287,18 @@
   "momentOk": "確認"
  },
  "help": {
+  "tables": {
+   "zones": {
+    "title": "順位表の見方",
+    "body": "左端の印: 金はプレーオフ圏、青は昇格、赤は降格。名前の下の5つの印は直近のリーグ戦5試合で、左が古い。順位の横の矢印は前節からの動き。",
+    "example": "例: 10チーム中4位に金の印なら、現時点でプレーオフ圏。"
+   },
+   "boards": {
+    "title": "シーズンランキング",
+    "body": "各ランキングは今季の全大会が対象で、このリーグのクラブの選手を数える。タックル成功率は成功と失敗の比。キッカーは最低本数が必要。レッドは2枚分。最少失点は1試合あたり。",
+    "example": "例: 12/15 (80%) は15本中12本成功。"
+   }
+  },
   "news": {
    "shelf": {
     "title": "受信箱",

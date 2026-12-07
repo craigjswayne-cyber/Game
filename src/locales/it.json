@@ -695,6 +695,22 @@
   "listLabel": "Messaggi"
  },
  "tables": {
+  "zonePlayoff": "Play-off",
+  "zonePromotion": "Promozione",
+  "zoneDrop": "Retrocessione",
+  "tipped": "Pronostico: {place}",
+  "movedUp": "Su di {n} dall'ultima giornata",
+  "movedDown": "Giù di {n} dall'ultima giornata",
+  "lastFive": "Ultime cinque: {list}",
+  "figPlace": "Posto",
+  "figPoints": "Punti",
+  "figLead": "Vantaggio",
+  "figToPlayoffs": "Dal top {n}",
+  "figSides": "Squadre",
+  "figCushion": "Margine",
+  "figOffTop": "Dalla vetta",
+  "raceLabel": "Il campionato per punti: {first} in testa con {pts}, {last} ultimi con {low}",
+  "minKicks": "{n}+ calci",
   "roundsPlayed": {"one": "{n} giornata giocata", "other": "{n} giornate giocate"},
   "thisRound": "Questo fine settimana",
   "nextRound": "Prossima giornata",
@@ -10802,6 +10818,18 @@
   "momentOk": "Ricevuto"
  },
  "help": {
+  "tables": {
+   "zones": {
+    "title": "Leggere la classifica",
+    "body": "Segni sul bordo: oro per i play-off, blu per la promozione, rosso per la retrocessione. Sotto ogni nome, le ultime cinque gare di campionato, dalla più vecchia. La freccia è lo spostamento dall'ultima giornata.",
+    "example": "Esempio: bordo oro al 4º posto su 10 vale oggi un posto nei play-off."
+   },
+   "boards": {
+    "title": "Classifiche stagionali",
+    "body": "Ogni classifica conta tutte le competizioni della stagione, per i club di questo campionato. Placcaggi: riusciti contro mancati. Ai calciatori serve un minimo di calci. Un rosso vale doppio. Miglior difesa: punti subiti a partita.",
+    "example": "Esempio: 12/15 (80%) sono dodici calci a segno su quindici."
+   }
+  },
   "news": {
    "shelf": {
     "title": "La posta",
