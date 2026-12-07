@@ -900,7 +900,7 @@ function celebrate(word: string, ours = true, who?: { name?: string; min?: numbe
   note('band', { word, kind: who?.kind ?? 'try', home: who?.home })
   tag.classList.remove('in')
   // with motion off the band simply shows and goes, and the score does not lift
-  if (!MOTION) { later(() => { if (moment.contains(sting)) moment.innerHTML = '' }, who?.lead ? 3400 : 2800); return }
+  if (!MOTION) { later(() => { if (moment.contains(sting)) moment.innerHTML = '' }, 2200); return }
   const sb = $('.sb-score')
   sb.classList.remove('pulse', 'pulse-lead'); void sb.offsetWidth; sb.classList.add(who?.lead ? 'pulse-lead' : 'pulse')
   // it clears itself when its own exit ends (not on a wall-clock timer)
@@ -919,7 +919,7 @@ function stopNotice(st: Stop, min: number) {
   moment.innerHTML = `<div class="notice" style="--nc:${side ? side.fill : SC[st.home ? 'home' : 'away']};--ne:${side ? side.edge : 'transparent'}"><i></i><b>${esc(head)}</b><span>${esc(how + st.name)} · ${min}'</span></div>`
   tag.classList.remove('in')
   const box = moment.firstElementChild!
-  if (!MOTION) { later(() => { if (moment.contains(box)) moment.innerHTML = '' }, 2600); return }
+  if (!MOTION) { later(() => { if (moment.contains(box)) moment.innerHTML = '' }, 2200); return }
   box.addEventListener('animationend', ev => { if ((ev as AnimationEvent).animationName === 'noticeOut') moment.innerHTML = '' })
 }
 /** what the band says for a lead changing late: "Saracens lead", or level */
@@ -970,7 +970,7 @@ function givenOf(i: number): number {
   return c.len
 }
 /** where the pitch hands back: a breath after the moment is given */
-const endOf = (i: number) => { const c = clips[i]; return c.spec.kind === 'attack' && !stops[i] ? c.len : Math.min(c.len, givenOf(i) + (c.spec.kind === 'kick' ? 0.75 : 1.3)) }
+const endOf = (i: number) => { const c = clips[i]; return c.spec.kind === 'attack' && !stops[i] ? c.len : Math.min(c.len, givenOf(i) + (c.spec.kind === 'kick' ? 0.75 : 1.6)) }
 /** the pause on the last frame before the story carries on */
 const HOLD = 0.6
 const keyNow = () => !!o.keyMoments?.()
