@@ -252,3 +252,62 @@
 .tq .slider-row .tq-dial-ends { margin: -2px 0 0; }
 .tq .mv-preview { scroll-margin-top: 120px; }
 .tq-bench .b23-sname { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; text-align: center; }
+
+/* ---- a wide screen (a tablet, a phone on its side): two columns of
+   sections, each as wide as a phone, so no drawing grows past its size and
+   no tab runs deeper than it does upright ---- */
+@media (min-width: 700px) {
+  .tq-sheet:not([data-tq="roles"]):not([data-tq="word"]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; align-items: start; }
+  .tq-sheet > .k-sec:nth-child(2) { border-top: 0; }
+  .tq-sheet > .k-notes, .tq-sheet > .k-sec:only-child { grid-column: 1 / -1; }
+  .tq-sheet[data-tq="prep"] > .k-sec:first-child:nth-last-child(1) { grid-column: 1 / -1; }
+}
+@media (min-width: 700px) {
+  /* fine tune balances its six sections over the two columns */
+  .tq-sheet.tq-sheet[data-tq="tune"] { display: block; column-count: 2; column-gap: 28px; }
+  .tq-sheet[data-tq="tune"] > .k-sec { break-inside: avoid; }
+  /* the playbook: the board on the left, the slots and the moves beside it */
+  .tq-sheet.tq-sheet[data-tq="moves"] { display: block; }
+  .tq .k-sec.mv-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; align-items: start; }
+  .tq .mv-card > .k-h { grid-column: 1 / -1; }
+  .tq .mv-card > .mv-preview, .tq .mv-card > .tq-still { grid-column: 1; grid-row: 2 / span 6; margin-top: 0; }
+  .tq .mv-card > .mv-calls, .tq .mv-card > .mv-mixlabel, .tq .mv-card > .mv-mix, .tq .mv-card > .mv-want, .tq .mv-card > .mv-families { grid-column: 2; }
+  .tq .mv-card > .mv-calls { margin-top: 0; grid-template-columns: minmax(0, 1fr); }
+  .tq .mv-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 700px) {
+  .tq .mv-card > .mv-families { grid-column: 1 / -1; }
+  .tq .mv-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tq-sheet[data-tq="tune"] > .k-sec { padding: 10px 0; }
+  .tq-sheet[data-tq="tune"] .tq-voice { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tq-sheet[data-tq="tune"] .slider-row.tq-dial { padding: 2px 0 3px; }
+}
+@media (min-width: 700px) {
+  /* fine tune: zones beside the quick plans, the four dials with the ball in
+     two pairs, the line and the breakdown side by side */
+  .tq-sheet.tq-sheet[data-tq="tune"] { display: grid; column-count: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  .tq-sheet[data-tq="tune"] > .k-sec:nth-child(3) { grid-column: 1 / -1; }
+  .tq-sheet[data-tq="tune"] > .k-sec:nth-child(3) .dial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  /* prep: who is coming, the week's focus and the plans, three abreast */
+  .tq-sheet.tq-sheet[data-tq="prep"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 24px; }
+  .tq-sheet[data-tq="prep"] > .k-sec { border-top: 0; }
+  .tq-sheet[data-tq="prep"] .tq-lead { grid-template-columns: minmax(0, 1fr); }
+  .tq-sheet[data-tq="prep"] .tq-lead-txt { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  /* the playbook: a board no taller than the five slots beside it; packs in two columns */
+  .tq .mv-card > .tq-still svg.dg, .tq .mv-card .mv-board svg { max-height: 216px; width: 100%; }
+  .tq .pk-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  .tq .pk-card:nth-child(2) { border-top: 0; padding-top: 0; }
+}
+/* a phone on its side: the board lies along the screen, halfway on the left
+   and the posts on the right, so the fifteen fit one screenful */
+@media (orientation: landscape) and (max-height: 520px) {
+  .tq-pitch.form-pitch { container-type: inline-size; aspect-ratio: auto; height: 236px; max-width: none; }
+  .tq-pitch .xvp-grass { inset: auto; left: 0; top: 100%; width: 236px; height: 100cqw; transform-origin: 0 0; transform: rotate(-90deg); }
+  .tq-pitch .form-chip { left: var(--fy); top: calc(100% - var(--fx)); transform: translate(-50%, -22px); }
+}
+@media (min-width: 700px) {
+  .tq .mv-card > .mv-calls > .mv-callchip { flex-direction: row; align-items: center; justify-content: space-between; min-height: 44px; padding: 4px 0; }
+  .tq .mv-card > .mv-calls > .mv-callchip span { text-align: right; }
+  .tq-sheet[data-tq="prep"] .prep-grid.tq-five { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 700px) { .tq .mv-row { min-height: 44px; padding-top: 4px; padding-bottom: 4px; } .tq .mv-families { gap: 6px; } }
