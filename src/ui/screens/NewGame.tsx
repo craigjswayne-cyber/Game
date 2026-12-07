@@ -16,6 +16,7 @@ import { PRO_CHALLENGE_IDS, PRO_SEASONS, startProChallenge, type ProChallengeId 
 import { SLOTS as SAVE_SLOTS, slotName } from './Saves'
 import { rowNav } from '../rowNav'
 import '../styles/s9-newgame.css'
+import { Figure, FigureRow } from '../kit/index'
 import { acc } from '../accent'
 import { reduceMotion } from '../../world/device'
 
@@ -377,11 +378,11 @@ export default function NewGame() {
                   <span className="crest9"><Crest club={club} size={44} mr={0} /><Disc club={club} size={20} /></span>
                   <div className="ng9-name"><h3>{club.name}</h3><div className="meta">{club.stadium} · {club.capacity.toLocaleString(localeTag())}</div></div>
                 </div>
-                <div className="stats9 ng9-stats">
-                  <div><span className="lab9">{t('wizard.transferBudget')}</span><b className="big9 gold">{pv ? fmtMoney(pv.budget) : '…'}</b></div>
-                  <div><span className="lab9">{t('wizard.squadValue')}</span><b className="big9">{pv ? fmtMoney(pv.squadValue) : '…'}</b></div>
-                  <div><span className="lab9">{t('wizard.squadSize')}</span><b className="big9">{squad.length}</b></div>
-                </div>
+                <FigureRow className="ng9-stats">
+                  <Figure value={pv ? fmtMoney(pv.budget) : '…'} label={t('wizard.transferBudget')} tone="gold" />
+                  <Figure value={pv ? fmtMoney(pv.squadValue) : '…'} label={t('wizard.squadValue')} />
+                  <Figure value={squad.length} label={t('wizard.squadSize')} still />
+                </FigureRow>
                 <div className="fact-grid">
                   <div><label>{t('wizard.reputation')}</label><ClubStars rep={club.rep} /></div>
                   <div><label>{t('wizard.finances')}</label><span style={{ color: finances(pv?.budget ?? club.budget)[1], fontWeight: 700 }}>{pv ? t(finances(pv.budget)[0]) : '…'}</span></div>

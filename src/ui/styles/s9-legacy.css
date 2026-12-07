@@ -8,3 +8,8 @@
 .s9f .chips > span.chip { background: none; border-color: transparent !important; padding-left: 0; font-size: 0.875rem; }
 .s9f .chips > span.chip b { font-family: var(--cond); color: var(--gold); }
 .s9f .card .rt-bar { height: 6px; }
+/* on the kit: the win share as a ring beside the four counts */
+.lg9-lead { display: flex; align-items: center; gap: 18px; padding: 12px 0; }
+.lg9-lead > .k-figs { flex: 1 1 auto; }
+.lg9-rec .lg9-money { padding: 10px 0; }
+.s9f .card .k-bar.bare { margin-top: 6px; }

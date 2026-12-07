@@ -4,6 +4,7 @@ import { dreamById, dreamNote, dreamPct, dreamState, dreamTitle, dreamsFor } fro
 import { fmtMoney, seasonLabel } from '../../game/model'
 import { Crest, SectionTitle } from '../components'
 import '../styles/s9-legacy.css'
+import { Bar, Figure, FigureRow, Ring } from '../kit/index'
 import { careerVerdict, clockLine, mayRetire, retire } from '../../game/career'
 import { nemesis, protegeLine } from '../../game/records'
 import { CHALLENGES } from '../../game/newgame'
@@ -183,19 +184,21 @@ export default function Legacy() {
       {/* THE RECORD IN FIGURES (2.0 stage 9): five big numbers, the money
           under them as two smaller ones */}
       <div className="p9 lg9-rec">
-        <div className="stats9">
-          <div><span className="lab9">{t('profile.matches')}</span><b className="big9">{m.m}</b></div>
-          <div><span className="lab9">{t('profile.won')}</span><b className="big9 good">{m.w}</b></div>
-          <div><span className="lab9">{t('profile.drawn')}</span><b className="big9">{m.d}</b></div>
-          <div><span className="lab9">{t('profile.lost')}</span><b className="big9 bad">{m.l}</b></div>
-          <div><span className="lab9">{t('profile.winRate')}</span><b className="big9">{winPct}%</b></div>
+        <div className="lg9-lead">
+          <Ring pct={winPct / 100} centre={`${winPct}%`} label={t('profile.winRate')} tone="action" size={76} />
+          <FigureRow layout="grid" cols={2}>
+            <Figure value={m.m} label={t('profile.matches')} still />
+            <Figure value={m.w} label={t('profile.won')} still />
+            <Figure value={m.d} label={t('profile.drawn')} still />
+            <Figure value={m.l} label={t('profile.lost')} tone={m.l > m.w ? 'danger' : undefined} still />
+          </FigureRow>
         </div>
         {/* a coach who has never had a club has no signings to count (1.9.17) */}
         {(!(game.unemployed && game.natTeam) || m.signings > 0) && (
-          <div className="stats9 lg9-money">
-            <div><span className="lab9">{t('legacy.lgSignings')}</span><b className="big9 sm">{m.signings}</b></div>
-            <div><span className="lab9">{t('legacy.lgSpent')}</span><b className="big9 sm gold">{fmtMoney(m.spent)}</b></div>
-          </div>
+          <FigureRow className="lg9-money">
+            <Figure value={m.signings} label={t('legacy.lgSignings')} size="sm" still />
+            <Figure value={fmtMoney(m.spent)} label={t('legacy.lgSpent')} size="sm" tone="gold" />
+          </FigureRow>
         )}
       </div>
 
@@ -306,8 +309,7 @@ export default function Legacy() {
               <b>{h.label}</b>
               <span className="muted">{h.note}</span>
             </div>
-            {/* the same bar the tactics screen uses, so it is night-aware already */}
-            <span className="rt-bar"><i style={{ width: `${horizonPct(h)}%` }} /></span>
+            <Bar value={horizonPct(h)} tone="gold" title={h.note} />
           </div>
         ))}
       </div>

@@ -31,6 +31,7 @@ import { PosBadge, SectionTitle, Stars } from '../components'
 import { useVisitState } from '../visitState'
 import '../styles/s9-common.css'
 import '../styles/s9-scouting.css'
+import { Figure, FigureRow } from '../kit/index'
 import { Glyph } from '../glyphs'
 import { plainNews } from '../NewsBody'
 import ScoutReportCard from '../ScoutReport'
@@ -485,11 +486,11 @@ export default function Scouting({ initial }: { initial?: number }) {
   return (
     <>
       <div className="p9 sc9-top">
-        <div className="stats9">
-          <div><span className="lab9">{t('scouting.n9Verdicts')}</span><b className="big9">{verdicts}</b></div>
-          <div><span className="lab9">{t('scouting.n9InPerson')}</span><b className="big9">{watching}<small className="sc9-of">/{slots}</small></b></div>
-          <div><span className="lab9">{t('scouting.n9Shortlist')}</span><b className="big9">{game.shortlist.length}</b></div>
-        </div>
+        <FigureRow>
+          <Figure value={verdicts} label={t('scouting.n9Verdicts')} size="lg" still />
+          <Figure value={watching} unit={`/${slots}`} label={t('scouting.n9InPerson')} size="lg" still />
+          <Figure value={game.shortlist.length} label={t('scouting.n9Shortlist')} size="lg" still />
+        </FigureRow>
       </div>
       <div className="tab-bar seg9">
         <button className={tab === 'players' ? 'active' : ''} onClick={() => setTab('players')}>{t('scouting.tab9Players')}</button>
