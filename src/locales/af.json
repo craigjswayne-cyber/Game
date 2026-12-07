@@ -2580,6 +2580,10 @@
   "fortressHead": "Maak die tuisveld 'n vesting"
  },
  "finances": {
+  "countedWages": "Getelde lone",
+  "capEmbargoTag": "Oordragverbod",
+  "marqueeFree": "Oop plek",
+  "marqueeShut": "Venster toe",
   "tabFinances": "Finansies",
   "tabCommercial": "Kommersieel",
   "tabCapSquad": "Perk & span",
@@ -10842,6 +10846,11 @@
    }
   },
   "finances": {
+   "salaryCap": {
+    "title": "Salarisperk",
+    "body": "Die afdeling se weeklikse perk op eerstespan-lone. Hoofspelers en akademielone tel nie. Bo die perk word die klub beboet; twee seisoene ná mekaar daarbo bring 'n oordragverbod.",
+    "example": "Voorbeeld: getelde lone van 229k teen 'n perk van 305k laat 76k se ruimte per week."
+   },
    "wageCap": {
     "title": "Loonbegroting",
     "body": "'n Weeklikse perk op wat die eerste span mag kos. Akademiespelers val daarbuite. Bo die perk kan die klub niemand teken of 'n kontrak met 'n verhoging hernu nie.",
@@ -10849,7 +10858,7 @@
    },
    "marquee": {
     "title": "Marquee-spelers",
-    "body": "Twee spelers wat jy benoem en wie se lone buite die loonbegroting val. So hou 'n klub een ster wat hy andersins nie kon bekostig nie.",
+    "body": "Twee spelers wat jy benoem en wie se lone buite die loonbegroting val. So hou 'n klub een ster wat hy andersins nie kon bekostig nie. Tik 'n skyf om te ruil of te verwyder; net terwyl die oordragvenster oop is.",
     "example": "Voorbeeld: benoem 'n losskakel van 30k per week en 30k se ruimte kom terug."
    },
    "boardAim": {

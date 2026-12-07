@@ -2582,6 +2582,10 @@
   "fortressHead": "Make the ground a fortress"
  },
  "finances": {
+  "countedWages": "Counted wages",
+  "capEmbargoTag": "Transfer embargo",
+  "marqueeFree": "Free slot",
+  "marqueeShut": "Window shut",
   "tabFinances": "Finances",
   "tabCommercial": "Commercial",
   "tabCapSquad": "Cap & squad",
@@ -10798,6 +10802,11 @@
    }
   },
   "finances": {
+   "salaryCap": {
+    "title": "Salary cap",
+    "body": "The division's ceiling on first-team wages a week. Marquee and academy wages are not counted. Over it the club is fined; over it two seasons running brings a transfer embargo.",
+    "example": "Example: counted wages 229k against a 305k cap leave 76k a week of room."
+   },
    "wageCap": {
     "title": "Wage budget",
     "body": "A weekly ceiling on what the first team can cost. Academy players sit outside it. Over the ceiling the club cannot sign anyone or renew a deal on a rise.",
@@ -10805,7 +10814,7 @@
    },
    "marquee": {
     "title": "Marquee players",
-    "body": "Two players you name whose wages sit outside the wage budget. It is how a club keeps one star it could not otherwise afford.",
+    "body": "Two players you name whose wages sit outside the wage budget. It is how a club keeps one star it could not otherwise afford. Tap a disc to swap or remove; only while the transfer window is open.",
     "example": "Example: name a 30k a week fly-half as marquee and 30k of room comes back."
    },
    "boardAim": {

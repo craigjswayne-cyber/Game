@@ -2636,6 +2636,10 @@
     "youth_f": "Lancer les jeunes : 6 titularisations du centre"
   },
   "finances": {
+    "countedWages": "Salaires comptés",
+    "capEmbargoTag": "Embargo sur les transferts",
+    "marqueeFree": "Place libre",
+    "marqueeShut": "Mercato fermé",
     "tabFinances": "Finances",
     "tabCommercial": "Commercial",
     "tabCapSquad": "Plafond et effectif",
@@ -11036,6 +11040,11 @@
       }
     },
     "finances": {
+      "salaryCap": {
+        "title": "Plafond salarial",
+        "body": "Le plafond hebdomadaire de la division pour les salaires de l'équipe première. Les joueurs hors plafond et le centre de formation ne comptent pas. Au-dessus, le club paie une amende ; deux saisons de suite, c'est l'embargo sur les transferts.",
+        "example": "Exemple : 229k de salaires comptés pour un plafond de 305k laissent 76k de marge par semaine."
+      },
       "wageCap": {
         "title": "Masse salariale",
         "body": "Un plafond hebdomadaire pour le coût de l'équipe première. Les joueurs du centre de formation n'y comptent pas. Au-dessus, le club ne peut ni recruter ni prolonger à la hausse.",
@@ -11043,7 +11052,7 @@
       },
       "marquee": {
         "title": "Joueurs marquee",
-        "body": "Deux joueurs que vous désignez et dont le salaire sort de la masse salariale. C'est ainsi qu'un club garde une vedette qu'il ne pourrait pas se payer autrement.",
+        "body": "Deux joueurs que vous désignez et dont le salaire sort de la masse salariale. C'est ainsi qu'un club garde une vedette qu'il ne pourrait pas se payer autrement. Touchez un disque pour changer ou retirer, tant que le mercato est ouvert.",
         "example": "Exemple : désignez un ouvreur à 30k par semaine et 30k de marge reviennent."
       },
       "boardAim": {

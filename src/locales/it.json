@@ -2624,6 +2624,10 @@
   "youth_f": "Lancia l'Academy: 6+ partite da titolare"
  },
  "finances": {
+  "countedWages": "Ingaggi conteggiati",
+  "capEmbargoTag": "Blocco del mercato",
+  "marqueeFree": "Posto libero",
+  "marqueeShut": "Mercato chiuso",
   "tabFinances": "Finanze",
   "tabCommercial": "Commerciale",
   "tabCapSquad": "Tetto e rosa",
@@ -10849,6 +10853,11 @@
    }
   },
   "finances": {
+   "salaryCap": {
+    "title": "Salary cap",
+    "body": "Il tetto settimanale della divisione per gli ingaggi della prima squadra. Marquee e accademia non contano. Sopra il tetto il club è multato; due stagioni di fila sopra portano al blocco del mercato.",
+    "example": "Esempio: 229k conteggiati con un tetto di 305k lasciano 76k di margine a settimana."
+   },
    "wageCap": {
     "title": "Monte ingaggi",
     "body": "Un tetto settimanale al costo della prima squadra. I giocatori dell'accademia ne restano fuori. Sopra il tetto il club non può ingaggiare nessuno né rinnovare al rialzo.",
@@ -10856,7 +10865,7 @@
    },
    "marquee": {
     "title": "Giocatori marquee",
-    "body": "Due giocatori che scegli e il cui ingaggio resta fuori dal monte ingaggi. Così un club tiene una stella che altrimenti non potrebbe permettersi.",
+    "body": "Due giocatori che scegli e il cui ingaggio resta fuori dal monte ingaggi. Così un club tiene una stella che altrimenti non potrebbe permettersi. Tocca un disco per cambiare o togliere, solo a mercato aperto.",
     "example": "Esempio: nomina marquee un'apertura da 30k a settimana e tornano 30k di margine."
    },
    "boardAim": {

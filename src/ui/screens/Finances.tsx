@@ -38,6 +38,11 @@ import { proBlocksMoney } from '../../game/prochallenge'
 import '../styles/s9-common.css'
 import '../styles/s9-finances.css'
 import { FAN_CAUSES } from '../../game/fans'
+import { Disc } from '../Disc'
+import { Bar, Figure, FigureRow, Section, Sheet, TagRow, type TagItem } from '../kit/index'
+
+/** a wage with its sign: room is a plus, over the limit a minus */
+const signedWage = (v: number) => `${v < 0 ? '−' : '+'}${fmtWage(Math.abs(v))}`
 
 export default function Finances() {
   // two pages rather than one long scroll
@@ -608,58 +613,69 @@ export default function Finances() {
       </>}
 
       {ftab === 'cap' && (() => {
+        // THE CAP AS ONE BAR (2.0 menus): the counted wages run along a track
+        // to the limit, the room left is the figure, and the marquee slots
+        // are the men's own discs. With no cap in the division the limit is
+        // the board's wage budget, which is then the only ceiling there is.
         const pos = capPosition(game, club.id)
         const marquee = pos.marquee.map(id => game.players[id]).filter(Boolean)
+        const wb = userWageBudget(game, club)
+        const limit = pos.cap ?? (Number.isFinite(wb) ? wb : null)
+        const bill = pos.cap != null ? pos.bill : capBill(game, club)
+        const room = limit == null ? 0 : limit - bill
+        // the track runs a little past the limit, so a bill over it shows as over
+        const span = Math.max((limit ?? bill) * 1.12, bill * 1.04, 1)
+        const tone = limit == null ? undefined : room < 0 ? 'danger' as const : bill / (limit || 1) > 0.9 ? 'gold' as const : 'action' as const
+        const tags: TagItem[] = []
+        if (pos.cap == null) tags.push({ text: t('finances.capNoCap') })
+        if (pos.embargo > 0) tags.push({ text: t('finances.capEmbargoTag'), tone: 'danger', title: t('finances.capEmbargo') })
+        else if (pos.cap != null && !pos.over && pos.used > 0.96) tags.push({ text: t('finances.capRightUp'), tone: 'gold' })
         return (
-          <>
-            <SectionTitle sub={t('finances.salaryCapSub')}>
-              {t('finances.salaryCap')}
-            </SectionTitle>
-            <div className="card">
-              {pos.cap == null ? (
-                <div className="meta">{t('finances.noCap')}</div>
-              ) : (
-                <>
-                  <div className="cap-line">
-                    <b>{fmtWage(pos.bill)}/wk</b>
-                    <span className="meta">{t('finances.capOf', { cap: fmtWage(pos.cap) })}</span>
-                  </div>
-                  <div className="cap-bar">
-                    <div className={`cap-fill${pos.over ? ' over' : pos.used > 0.9 ? ' tight' : ''}`}
-                      style={{ width: `${Math.min(100, Math.round(pos.used * 100))}%` }} />
-                    <div className="cap-mark" />
-                  </div>
-                  <div className="meta" style={{ marginTop: 6 }}>{capWord(pos)}</div>
-                  {pos.embargo > 0 && (
-                    <div className="meta" style={{ marginTop: 6, color: 'var(--danger)', fontWeight: 700 }}>
-                      {t('finances.embargoLine')}
-                    </div>
-                  )}
-                </>
+          <Sheet className="f9-sheet" data-fin-cap>
+            <Section title={t(pos.cap != null ? 'finances.salaryCap' : 'finances.wageBudget')} help={pos.cap != null ? 'finances.salaryCap' : 'finances.wageCap'}>
+              <FigureRow>
+                {limit != null && (
+                  <Figure size="lg" value={room} format={signedWage} unit={t('common.perWeek')} tone={room < 0 ? 'danger' : undefined}
+                    label={t(pos.cap != null ? 'finances.capHeadroom' : 'finances.wageHeadroom')} memo={`caproom:${game.seed}`} />
+                )}
+                <Figure value={bill} format={fmtWage} still label={t('finances.countedWages')} />
+                <Figure value={limit != null ? fmtWage(limit) : t('finances.noLimit')} label={t(pos.cap != null ? 'finances.salaryCapRow' : 'finances.wageBudget')} />
+              </FigureRow>
+              {limit != null && (
+                <div className="f9-capbar" role="img" aria-label={`${t('finances.countedWages')} ${fmtWage(bill)}${t('common.perWeek')}, ${capWord(pos)}`}>
+                  <Bar value={bill} max={span} tick={limit} tone={tone} />
+                  <div className="f9-capends" aria-hidden><span>0</span><span style={{ left: `${Math.min(100, limit / span * 100)}%` }}>{fmtWage(limit)}</span></div>
+                </div>
               )}
-            </div>
-            <SectionTitle sub={t('finances.marqueeSub', { n: MARQUEE_SLOTS })}>
-              {t('finances.marqueePlayers')}
-            </SectionTitle>
-            <div className="card">
-              {marquee.length === 0
-                ? <div className="meta">{t('finances.noMarquee')}</div>
-                : marquee.map(p => (
-                  // a tap opens him, where the designation is removed or swapped
-                  // (1.9.14: these rows were text only, and nothing said where
-                  // the list was changed)
-                  <button key={p.id} type="button" className="ledger-row marquee-row" data-marquee-row={p.id} onClick={() => go('player', p.id)}>
-                    <span>{p.name}</span>
-                    <span className="num">{fmtWage(p.wage)} ›</span>
-                  </button>
-                ))}
-              <div className="meta muted" style={{ marginTop: 6 }}>{t(marqueeOpen(game) ? 'finances.marqueeHow' : 'player.marqueeLocked')}</div>
-            </div>
+              {tags.length > 0 && <TagRow tags={tags} className="f9-tags" />}
+              {pos.embargo > 0 && <div className="f9-line danger">{t('finances.embargoLine')}</div>}
+            </Section>
+            <Section title={t('finances.marqueePlayers')} help="finances.marquee" right={<><b className="k-n">{marquee.length}</b> / {MARQUEE_SLOTS}</>}>
+              <div className="f9-slots">
+                {Array.from({ length: Math.max(MARQUEE_SLOTS, marquee.length) }, (_, i) => {
+                  const p = marquee[i]
+                  // a tap opens him, where the designation is removed or swapped (1.9.14)
+                  return p ? (
+                    <button key={p.id} type="button" className="f9-slot" data-marquee-row={p.id} onClick={() => go('player', p.id)}>
+                      <Disc club={club} num={p.pos} size={52} label={p.pos} />
+                      <span className="f9-slot-n">{p.name}</span>
+                      <b className="k-n f9-slot-w">{fmtWage(p.wage)}<small>{t('common.perWeek')}</small></b>
+                    </button>
+                  ) : (
+                    <div key={`free${i}`} className="f9-slot free">
+                      <span className="f9-slot-o" aria-hidden />
+                      <span className="f9-slot-n">{t('finances.marqueeFree')}</span>
+                    </div>
+                  )
+                })}
+              </div>
+              {!marqueeOpen(game) && <TagRow className="f9-tags" tags={[{ text: t('finances.marqueeShut'), title: t('player.marqueeLocked') }]} />}
+            </Section>
             {/* NO SQUAD COVER TABLE (1.9.14, owner: "hide this from the user, not
                 sure its needed. But worth keeping in background to provide inbox
                 messages"). The grid still exists (cap.ts rosterGrid) and the club
                 writes to you when next season looks light (season.ts, lightNext). */}
-          </>
+          </Sheet>
         )
       })()}
       {ftab === 'board' && <>

@@ -35,3 +35,39 @@
 
 /* the season's sheet and the week: figures in the condensed face */
 .bs .ledger-row .lg-amt, .f9-top .lg-amt { font-family: var(--cond); font-size: 0.9375rem; }
+
+/* ---- 2.0 menus: Finances on the one sheet (Finances.tsx). The parts are the
+   kit's; what is here is how this screen lays them out, plus what the kit
+   does not have: the big cap bar's end words, a marquee slot, a sponsor's
+   board, the league ladder. ---- */
+.f9-sheet { margin-top: 10px; }
+.f9-sheet .k-figs { align-items: flex-end; }
+.f9-tags { margin-top: 12px; }
+.f9-line { margin-top: 8px; font-size: 0.8125rem; line-height: 1.35; color: var(--text-secondary); }
+.f9-line.danger { color: var(--text-negative); }
+
+/* the cap: one big bar, the limit a tick with its figure under it */
+.f9-capbar { margin-top: 16px; }
+.f9-sheet .f9-capbar .k-bar { padding: 0; }
+.f9-sheet .f9-capbar .k-track { height: 16px; border-radius: 8px; }
+.f9-sheet .f9-capbar .k-track > i { border-radius: 8px; }
+.f9-sheet .f9-capbar .k-tick { top: -5px; bottom: -5px; }
+.f9-capends { position: relative; height: 1rem; margin-top: 9px; font-family: var(--cond); font-weight: 700; font-size: 0.75rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.f9-capends span { position: absolute; top: 0; left: 0; line-height: 1rem; white-space: nowrap; }
+.f9-capends span + span { transform: translateX(-50%); color: var(--text-primary); }
+
+/* the marquee slots: a man's disc, his name, his wage; a free slot is a ring */
+.f9-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.f9-slot {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; min-height: 44px;
+  padding: 8px 4px; margin: 0; background: none; border: 0; border-radius: var(--radius-sm);
+  color: var(--text-primary); font: inherit; text-align: center;
+}
+button.f9-slot { cursor: pointer; }
+button.f9-slot:active { background: var(--row-hover-bg); }
+button.f9-slot:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.f9-slot-n { max-width: 100%; font-size: 0.875rem; font-weight: 500; line-height: 1.2; overflow-wrap: anywhere; }
+.f9-slot-w { font-size: 1.25rem; line-height: 1; color: var(--gold); }
+.f9-slot-w small { font-family: var(--sans); font-weight: 500; font-size: 0.75rem; color: var(--text-secondary); margin-left: 1px; }
+.f9-slot-o { width: 52px; height: 52px; box-sizing: border-box; border: 1px dashed var(--glass-line-2); border-radius: var(--radius-pill); }
+.f9-slot.free .f9-slot-n { color: var(--text-secondary); }
