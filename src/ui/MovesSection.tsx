@@ -129,7 +129,7 @@ export default function MovesSection({ game, club, touch }: { game: GameState; c
      a move is for stays on the screen with the assistant's verdict; when it
      works, what it risks and who runs it are a tap away in the move's own
      notes. The hints are the "?" (help.tactics.playbook). */
-  return <Sheet className="tq-sheet" data-tq="moves">
+  return <Sheet className="tq-sheet ln" data-tq="moves">
     {fresh.length > 0 && (
       <Section className="pk-moment" role="status" data-pack-moment={fresh.map(p => p.id).join(' ')}
         title={<Tag tone="gold">{t('packs.momentTitle')}</Tag>}>
@@ -234,8 +234,8 @@ export default function MovesSection({ game, club, touch }: { game: GameState; c
               {rows.map(o => (
                 <button key={o.id} className={`mv-row${pick === o.id ? ' on' : ''}${inBook.has(o.id) ? ' mv-in' : ''}`}
                   aria-pressed={pick === o.id} data-move={o.id} onClick={() => choose(o.id)}>
+                  {/* the name alone: when it works is in the move's own notes */}
                   <b>{t(o.name)}</b>
-                  <span>{whenLine(o)}</span>
                 </button>
               ))}
             </div>

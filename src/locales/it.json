@@ -2204,6 +2204,8 @@
   "first": "Primo",
   "second": "Secondo",
   "assistantPicks": "Sceglie il vice",
+  "firstKicker": "Primo calciatore",
+  "secondKicker": "Secondo calciatore",
   "kickerNote": "Il primo piazzatore batte ogni calcio. Il secondo subentra se il primo è fuori dal campo.",
   "kickerSheetSub": "Per calci piazzati, tutta la rosa.",
   "exiting": "Uscire dai propri 22",
@@ -10579,6 +10581,11 @@
   "cTurn_choke": "Pallone bloccato! {player} tiene in piedi il portatore e {team} se lo riprende.",
   "viewStyles": "Come giochiamo",
   "viewTune": "Regolazione fine",
+  "preview": "Anteprima",
+  "useStyle": "Usa questo stile",
+  "inUse": "In uso",
+  "sideAtk": "Attacco",
+  "sideDef": "Difesa",
   "movesElsewhere": "Gli schemi si scelgono nel Libro degli schemi.",
   "openPlaybook": "Libro degli schemi",
   "atkHeading": "Stile d'attacco",
@@ -11176,8 +11183,8 @@
    },
    "dials": {
     "title": "Le regolazioni",
-    "body": "Ogni regolazione scambia una cosa con un'altra, e il centro non costa nulla. Il segno bianco è l'impostazione. Una tacca dorata mostra dove la metterebbe l'assistente contro l'avversario della settimana.",
-    "example": "Esempio: un ritmo sopra 66 affila l'attacco ma stanca prima la squadra."
+    "body": "Ogni regolazione ha cinque passi: un tocco la porta avanti di uno, e il quinto torna al primo. Il centro non costa nulla. Una linea dorata sotto un passo segna la risposta dell'assistente all'avversario della settimana.",
+    "example": "Esempio: un ritmo a quattro o cinque passi affila l'attacco ma stanca prima la squadra."
    },
    "quickPlans": {
     "title": "Piani di gioco rapidi",
@@ -11186,12 +11193,12 @@
    },
    "zones": {
     "title": "Cosa fare e dove",
-    "body": "Una scelta per ogni terzo del campo: i propri 22, il centro e i 22 avversari. Le regolazioni valgono per tutta la partita; questa è la decisione per quella zona.",
+    "body": "Una scelta fra tre per ogni terzo del campo: i propri 22, il centro e i 22 avversari. Un tocco passa alla successiva. Le regolazioni valgono per tutta la partita; questa è per quella zona.",
     "example": "Esempio: calciare lungo dai 22 cede la palla per guadagnare 40 metri."
    },
    "styles": {
     "title": "Stili",
-    "body": "Uno stile è come la squadra gioca ogni fase, con e senza palla. Sceglierne uno imposta la Regolazione fine. Le etichette blu sono gli stili che batte; le rosse lo battono. Le giocate si scelgono nel Libro degli schemi.",
+    "body": "Uno stile è come la squadra gioca ogni fase, con e senza palla. Sceglierne uno imposta la Regolazione fine. Che cosa batte e che cosa lo batte è in Note. Le giocate si scelgono nel Libro degli schemi.",
     "example": "Esempio: il Gioco al largo batte una Difesa blitz stretta ma soffre contro lo Scivolamento."
    },
    "law3": {

@@ -1,12 +1,13 @@
+import { useState } from 'react'
 import type { Attrs, Club, GameState } from '../game/model'
 import {
-  ATK_STYLES, DEF_STYLES, MATCHUP, POD_SHAPES, STYLE_MOVES, STYLE_NEEDS, applyAtkStyle, applyDefStyle, applyPodShape, atkBeats, atkName, defBeats, defName,
+  ATK_PRESET, ATK_STYLES, DEF_PRESET, DEF_STYLES, MATCHUP, POD_SHAPES, STYLE_MOVES, STYLE_NEEDS, applyAtkStyle, applyDefStyle, applyPodShape, atkBeats, atkName, defBeats, defName,
   podDesc, podName, styleFitRel, stylesOf, type AtkStyle, type DefStyle,
 } from '../game/styles'
 import { MOVE_BY_ID } from '../game/moves'
 import { userFixtureThisWeek } from '../game/season'
 import { t } from '../game/i18n'
-import { Notes, Section, Sheet, Tag, TagRow } from './kit/index'
+import { DotMeter, Line, Notes, RadioRow, Section, Sheet, Tag } from './kit/index'
 import { StyleDiagram } from './tacticsArt'
 
 /**
@@ -21,6 +22,8 @@ import { StyleDiagram } from './tacticsArt'
  * its levers (styles.ts ATK_PRESET / DEF_PRESET); the dials themselves stay
  * on the Fine Tune view and move freely afterwards.
  */
+const BRK_LABEL = 'tactics.sliderContest'
+
 export default function StylesSection({ game, club, touch, toPlaybook }: { game: GameState; club: Club; touch: () => void; toPlaybook?: () => void }) {
   const tac = club.tactic
   const mine = stylesOf(game, club)!
@@ -43,96 +46,90 @@ export default function StylesSection({ game, club, touch, toPlaybook }: { game:
     </span>
   )
   const vsLine = (m: number, style: string) => opp && (
-    <div className={`tq-lead-d tq-vs${m < 0 ? ' bad' : m > 0 ? ' good' : ''}`} data-style-vs={m > 0 ? 'good' : m < 0 ? 'bad' : 'even'}>
+    <span className={`tq-vs${m < 0 ? ' bad' : m > 0 ? ' good' : ''}`} data-style-vs={m > 0 ? 'good' : m < 0 ? 'bad' : 'even'}>
       {t(m > 0 ? 'styles.vsGood' : m < 0 ? 'styles.vsBad' : 'styles.vsEven', { team: opp.short, style })}
-    </div>
+    </span>
   )
 
   const atk = mine.atk, def = mine.def
   const ab = atkBeats(atk), db = defBeats(def)
-  const atkFit = styleFitRel(atk, at), defFit = styleFitRel(def, at)
   const moves = STYLE_MOVES[atk].map(id => MOVE_BY_ID[id]).filter(Boolean).map(m => t(m.name))
-  /** what a style is strong and weak against, as two rows of tags */
-  const matchups = (beats: string[], weak: string[]) => (
-    <div className="tq-match">
-      <TagRow tags={beats.map(x => ({ text: x, tone: 'info' as const, key: 'b' + x, title: t('styles.beats', { list: x }) }))} />
-      <TagRow tags={weak.map(x => ({ text: x, tone: 'danger' as const, key: 'w' + x, title: t('styles.weak', { list: x }) }))} />
+  /* HOW WE PLAY, AS THE APPROVED BOARD HAS IT (StyleB, Craig 8 Dec 22:17).
+     One side at a time (attack, defence). The styles are a radio list, each
+     with its tag line; a tap previews one, drawn in lines with its name, what
+     it is, whether this XV suits it and how it sits against this week's
+     opposition, and three dot meters for the dials it sets. "Use this style"
+     puts it on (styles.ts applyAtkStyle / applyDefStyle, as a tap did
+     before). What it beats, what beats it, what it needs and the moves that
+     belong to it are in Notes. */
+  const [side, setSide] = useState<'atk' | 'def'>('atk')
+  const [peek, setPeek] = useState<string | null>(null)
+  const cur = side === 'atk' ? atk : def
+  const shown = (peek && (side === 'atk' ? (ATK_STYLES as readonly string[]) : (DEF_STYLES as readonly string[])).includes(peek) ? peek : cur)
+  const isAtk = side === 'atk'
+  const sA = shown as AtkStyle, sD = shown as DefStyle
+  const fit = isAtk ? styleFitRel(sA, at) : styleFitRel(sD, at)
+  const lvl = (v: number) => Math.max(0, Math.min(4, Math.round(v / 25))) + 1
+  const dots: [string, number, 'action' | 'info' | 'gold' | 'danger'][] = isAtk
+    ? [[t('tactics.sliderTempo'), ATK_PRESET[sA].tempo, 'danger'], [t('tactics.sliderStyle'), ATK_PRESET[sA].style, 'info'], [t('tactics.sliderKicking'), ATK_PRESET[sA].kicking, 'action']]
+    : [[t('tactics.sliderDefLine'), DEF_PRESET[sD].defLine, 'danger'], [t('tactics.sliderDefWidth'), DEF_PRESET[sD].defWidth, 'info'], [t(BRK_LABEL), DEF_PRESET[sD].ruckContest, 'gold']]
+  const apply = () => { if (isAtk) applyAtkStyle(tac, sA); else applyDefStyle(tac, sD); setPeek(null); touch() }
+
+  return <Sheet className="tq-sheet ln" data-tq="styles">
+    <div className="tq-side" role="tablist" aria-label={t('styles.viewStyles')}>
+      {(['atk', 'def'] as const).map(k => (
+        <button key={k} role="tab" aria-selected={side === k} className={side === k ? 'on' : ''} data-style-side={k}
+          onClick={() => { setSide(k); setPeek(null) }}>{t(k === 'atk' ? 'styles.sideAtk' : 'styles.sideDef')}</button>
+      ))}
     </div>
-  )
-
-  /* ONE SHEET (2.0 menus). Each of the two pickers leads with the chosen
-     style drawn large on the grass: its name, its tag line, whether this XV
-     suits it, and how it sits against this week's opposition. What it beats
-     (blue) and what beats it (red) are tags; the other four styles are small
-     drawings under it. What a style is, what it needs and the moves that
-     belong to it are reading, so they are in Notes at the foot. */
-  return <Sheet className="tq-sheet" data-tq="styles">
-    <Section title={t('styles.atkHeading')} help="tactics.styles" more={toPlaybook ? { label: t('styles.openPlaybook'), onClick: toPlaybook } : undefined}>
-      <div className="tq-lead st-body" data-style-card={atk}>
-        <div className="tq-lead-art"><StyleDiagram id={atk} /></div>
-        <div className="tq-lead-txt">
-          <b className="tq-lead-name">{t(atkName(atk))}</b>
-          <span className="st-tag">{t(`styles.atk_${atk}Tag`)}</span>
-        </div>
-        {fitTag(atkFit)}
-        {theirs && vsLine(MATCHUP[atk][theirs.def], t(defName(theirs.def)))}
-      </div>
-      {matchups(ab.beats.map(d => t(defName(d))), ab.weak.map(d => t(defName(d))))}
-      <div className="routine-grid st-grid tq-tiles tq-five" role="radiogroup" aria-label={t('styles.atkHeading')}>
-        {ATK_STYLES.map(id => (
-          <button key={id} className={`speech-tile st-tile${atk === id ? ' sel' : ''}`} role="radio" aria-checked={atk === id}
-            data-style={id} onClick={() => { applyAtkStyle(tac, id); touch() }}>
-            <StyleDiagram id={id} />
-            <b>{t(atkName(id))}</b>
-          </button>
+    <Section title={t(isAtk ? 'styles.atkHeading' : 'styles.defHeading')} help="tactics.styles"
+      more={isAtk && toPlaybook ? { label: t('styles.openPlaybook'), onClick: toPlaybook } : undefined}>
+      <div className="ln-radios st-grid" role="radiogroup" aria-label={t(isAtk ? 'styles.atkHeading' : 'styles.defHeading')}>
+        {(isAtk ? ATK_STYLES : DEF_STYLES).map(id => (
+          <RadioRow key={id} on={shown === id} className={`st-tile${cur === id ? ' cur' : ''}`} data-style={id} data-in-use={cur === id ? '1' : undefined}
+            aria-checked={cur === id}
+            name={<>{t(isAtk ? atkName(id as AtkStyle) : defName(id as DefStyle))}{cur === id && <small className="st-inuse"> · {t('styles.inUse')}</small>}</>}
+            tag={t(isAtk ? `styles.atk_${id}Tag` : `styles.def_${id}Tag`)}
+            onClick={() => setPeek(id === cur ? null : id)} />
         ))}
       </div>
-      {/* THE POD SHAPE (1.8.2 depth): the second decision inside a pod game,
-          where the eight forwards stand; styles.ts POD_FX shifts the Pods
-          style's effect a little each way, and the clip draws the shape */}
-      {atk === 'pods' && (
-        <div className="tq-pod" data-pod-shape={mine.pod ?? '1331'}>
-          <div className="preset-row" role="radiogroup" aria-label={t('styles.podHeading')} style={{ alignItems: 'center', marginTop: 0 }}>
-            <span className="fact-label" style={{ marginRight: 2 }}>{t('styles.podHeading')}</span>
-            {POD_SHAPES.map(id => (
-              <button key={id} className={`preset-chip${(mine.pod ?? '1331') === id ? ' on' : ''}`} role="radio"
-                aria-checked={(mine.pod ?? '1331') === id} data-pod={id} onClick={() => { applyPodShape(tac, id); touch() }}>
-                {t(podName(id))}
-              </button>
-            ))}
-          </div>
-          <div className="tq-lead-d">{t(podDesc(mine.pod ?? '1331'))}</div>
-        </div>
-      )}
     </Section>
-
-    <Section title={t('styles.defHeading')}>
-      <div className="tq-lead st-body" data-style-card={def}>
-        <div className="tq-lead-art"><StyleDiagram id={def} /></div>
-        <div className="tq-lead-txt">
-          <b className="tq-lead-name">{t(defName(def))}</b>
-          <span className="st-tag">{t(`styles.def_${def}Tag`)}</span>
-        </div>
-        {fitTag(defFit)}
-        {/* the matchup read from their side: their attack into this defence */}
-        {theirs && vsLine(-MATCHUP[theirs.atk][def], t(atkName(theirs.atk)))}
-      </div>
-      {matchups(db.beats.map(a => t(atkName(a))), db.weak.map(a => t(atkName(a))))}
-      <div className="routine-grid st-grid tq-tiles tq-five" role="radiogroup" aria-label={t('styles.defHeading')}>
-        {DEF_STYLES.map(id => (
-          <button key={id} className={`speech-tile st-tile${def === id ? ' sel' : ''}`} role="radio" aria-checked={def === id}
-            data-style={id} onClick={() => { applyDefStyle(tac, id); touch() }}>
-            <StyleDiagram id={id} />
-            <b>{t(defName(id))}</b>
-          </button>
-        ))}
-      </div>
+    <Section className="st-preview" data-style-card={cur} data-style-shown={shown}>
+      <span className="st-prev-l">{t('styles.preview')}</span>
+      <div className="st-prev-art"><StyleDiagram id={shown} /></div>
+      <b className="st-prev-n">{t(isAtk ? atkName(sA) : defName(sD))}</b>
+      <p className="st-prev-d">{t(isAtk ? `styles.atk_${sA}Desc` : `styles.def_${sD}Desc`)}</p>
+      <span className="tq-fitrow">{fitTag(fit)}{theirs && (isAtk ? vsLine(MATCHUP[sA][theirs.def], t(defName(theirs.def))) : vsLine(-MATCHUP[theirs.atk][sD], t(atkName(theirs.atk))))}</span>
+      <b className="st-prev-h">{t(isAtk ? 'tacticsScreen.withTheBall' : 'tacticsScreen.withoutTheBall')}</b>
+      <div className="st-prev-dots">{dots.map(([l, v, tone]) => <DotMeter key={l} label={l} level={lvl(v)} tone={tone} />)}</div>
+      {shown !== cur
+        ? <button className="btn primary block st-use" data-act="use-style" onClick={apply}>{t('styles.useStyle')}</button>
+        : isAtk && atk === 'pods' && (
+          /* THE POD SHAPE (1.8.2 depth): the second decision inside a pod
+             game, where the eight forwards stand */
+          <div className="tq-pod" data-pod-shape={mine.pod ?? '1331'}>
+            <div className="preset-row" role="radiogroup" aria-label={t('styles.podHeading')} style={{ alignItems: 'center', marginTop: 0, justifyContent: 'center' }}>
+              <span className="ln-l">{t('styles.podHeading')}</span>
+              {POD_SHAPES.map(id => (
+                <button key={id} className={`preset-chip${(mine.pod ?? '1331') === id ? ' on' : ''}`} role="radio"
+                  aria-checked={(mine.pod ?? '1331') === id} data-pod={id} onClick={() => { applyPodShape(tac, id); touch() }}>
+                  {t(podName(id))}
+                </button>
+              ))}
+            </div>
+            <Line style={{ marginTop: 0, textAlign: 'center' }}>{t(podDesc(mine.pod ?? '1331'))}</Line>
+          </div>
+        )}
     </Section>
     <Notes>
       <p><b>{t(atkName(atk))}.</b> {t(`styles.atk_${atk}Desc`)}</p>
+      <p data-beats="atk">{t('styles.beats', { list: ab.beats.map(d => t(defName(d))).join(', ') })}</p>
+      <p>{t('styles.weak', { list: ab.weak.map(d => t(defName(d))).join(', ') })}</p>
       <p>{t('styles.needs', { list: needs(atk) })}</p>
       <p>{moves.length ? t('styles.movesFit', { moves: moves.join(', ') }) : t('styles.movesKick')}</p>
       <p><b>{t(defName(def))}.</b> {t(`styles.def_${def}Desc`)}</p>
+      <p data-beats="def">{t('styles.beats', { list: db.beats.map(a => t(atkName(a))).join(', ') })}</p>
+      <p>{t('styles.weak', { list: db.weak.map(a => t(atkName(a))).join(', ') })}</p>
       <p>{t('styles.needs', { list: needs(def) })}</p>
     </Notes>
   </Sheet>

@@ -28,8 +28,8 @@ import { rowNavTr } from '../rowNav'
 import { Veil } from '../Veil'
 import { acc } from '../accent'
 import { surname } from '../../game/surname'
-import { Bar, Notes, Section, Sheet, Tag } from '../kit/index'
-import { BOARD_SPOTS, BoardGrass, boardAt, boardKit } from '../PickBoard'
+import { Choices, HalfPitch, Help, Line, Notes, Section, Sheet, StepGrid, StepMeter, Tag, pitchAt } from '../kit/index'
+import { BOARD_SPOTS, boardKit } from '../PickBoard'
 import '../styles/s9-tactics.css'
 
 /** The Tactics screen: HOW the side plays. Roles on a pitch, the set-piece
@@ -74,6 +74,29 @@ type PlanSub = 'styles' | 'tune'
 const PLAN_SUB_KEY = 'rm-plan-sub'
 const readPlanSub = (): PlanSub => {
   try { return sessionStorage.getItem(PLAN_SUB_KEY) === 'tune' ? 'tune' : 'styles' } catch { return 'styles' }
+}
+
+type DialKey = 'style' | 'tempo' | 'kicking' | 'aggression' | 'defLine' | 'defWidth' | 'ruckCommit' | 'ruckContest'
+/** each dial's meaning colour and small line icon (the approved board, TuneB) */
+const DIAL_TONE: Record<DialKey, 'action' | 'info' | 'gold' | 'danger'> = {
+  style: 'info', tempo: 'danger', kicking: 'action', aggression: 'gold',
+  defLine: 'danger', defWidth: 'info', ruckCommit: 'action', ruckContest: 'gold',
+}
+const ico = (d: string) => <svg viewBox="0 0 24 24"><path d={d} /></svg>
+const DIAL_ICON: Record<DialKey, React.ReactNode> = {
+  style: ico('M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3'),
+  tempo: <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7" /><path d="M12 13V9M10 3h4" /></svg>,
+  kicking: <svg viewBox="0 0 24 24"><path d="M5 18c4-10 10-12 14-12" /><circle cx="19" cy="6" r="2" /></svg>,
+  aggression: ico('M7 11V7a2 2 0 0 1 4 0v4M11 9a2 2 0 0 1 4 0v2M15 10a2 2 0 0 1 4 0v4a6 6 0 0 1-6 6h-1a5 5 0 0 1-5-5v-3'),
+  defLine: ico('M3 12h18M7 8v8M12 8v8M17 8v8'),
+  defWidth: ico('M12 5v14M5 9l-3 3 3 3M19 9l3 3-3 3'),
+  ruckCommit: <svg viewBox="0 0 24 24"><circle cx="7" cy="14" r="2.5" /><circle cx="12" cy="10" r="2.5" /><circle cx="17" cy="14" r="2.5" /><path d="M4 20h16" /></svg>,
+  ruckContest: ico('M3 12h6M6 9l3 3-3 3M21 12h-6M18 9l-3 3 3 3'),
+}
+const ZONE_ICON: Record<ZoneId, React.ReactNode> = {
+  own22: <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" /><path d="M8 6v12" /><path d="M3.8 7h3.4v10H3.8z" style={{ fill: 'currentColor', stroke: 'none', opacity: .5 }} /></svg>,
+  middle: <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" /><path d="M8 6v12M16 6v12" /><path d="M8.8 7h6.4v10H8.8z" style={{ fill: 'currentColor', stroke: 'none', opacity: .5 }} /></svg>,
+  opp22: <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" /><path d="M16 6v12" /><path d="M16.8 7h3.4v10h-3.4z" style={{ fill: 'currentColor', stroke: 'none', opacity: .5 }} /></svg>,
 }
 
 type TTab = 'tactics' | 'setp' | 'bench' | 'prep' | 'plan'
@@ -122,42 +145,33 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
   // the bench seats depend on the split the manager named (F4)
   const seats = benchSeats(club)
 
-  /** THE DIAL (2.0 menus): a bar with a clear mark. The name and the value as
-   *  a figure, the bar filled to the mark, the two ends named under it, and a
-   *  gold tick where the assistant's counter to this week's opponent would
-   *  put it. What the setting does is one word beside the name; the whole
-   *  line shows under the dial last touched (the rest are a touch away). */
-  const [dialOpen, setDialOpen] = useState<string | null>(null)
+  /** THE DIAL IS A METER (the decluttered trial, 8 Dec 2026). Each of the
+   *  eight was a slider with a figure, two end labels and a line of reading:
+   *  a long list. Now it is the setting's name, five pips and one word, and a
+   *  tap steps it on (0, 25, 50, 75, 100, then round to 0). The pips warm as
+   *  the level climbs. A gold line under a pip is where the assistant's
+   *  counter to this week's opponent would put it. The whole reading shows
+   *  on one line for the meter last tapped; what each end means is in Notes. */
+  const [dialOpen, setDialOpen] = useState<DialKey | null>(null)
   const ctrDials: Record<string, number> | undefined = (() => {
     const fx = userFixtureThisWeek(game)
     const opp = fx ? game.clubs[fx.homeId === game.userClubId ? fx.awayId : fx.homeId] : undefined
     return counterTo(opp?.philosophy)?.dials
   })()
-  const dial = (key: 'style' | 'tempo' | 'kicking' | 'aggression' | 'defLine' | 'defWidth' | 'ruckCommit' | 'ruckContest',
-    info: { label: string; lo: string; hi: string }, read: string) => {
+  const levelOf = (v: number) => Math.max(0, Math.min(4, Math.round(v / 25))) + 1
+  const dial = (key: DialKey, info: { label: string; lo: string; hi: string }, read: string) => {
     const v = tac[key] ?? 50
-    const cut = read.search(/[:\uff1a]/)
-    const word = cut > 0 ? read.slice(0, cut) : ''
+    // the word is the reading up to its colon, or its first full stop
+    const cut = read.search(/[:\uff1a\u3002]/)
+    const word = (cut > 0 ? read.slice(0, cut) : read).trim()
     const tick = ctrDials?.[key]
+    const level = levelOf(v)
     return (
-      <div className={`slider-row tq-dial${dialOpen === key ? ' open' : ''}`} key={key} data-dial={key}>
-        <div className="tq-dial-top">
-          <b>{t(info.label)}</b>
-          {word && <span className="tq-dial-w">{word}</span>}
-          <span className="tq-dial-n k-n">{v}</span>
-        </div>
-        <div className="tq-dial-bar" style={{ '--v': v } as React.CSSProperties}>
-          <i className="tq-dial-fill" />
-          {tick != null && <u className="tq-dial-tick" style={{ '--v': tick } as React.CSSProperties} title={`${t('tacticsScreen.assistant')} ${tick}`} />}
-          <i className="tq-dial-mark" />
-          <input type="range" min={0} max={100} value={v}
-            aria-label={t(info.label)} aria-valuetext={`${v}: ${read}`}
-            onFocus={() => setDialOpen(key)} onPointerDown={() => setDialOpen(key)}
-            onChange={e => { tac[key] = Number(e.target.value); setDialOpen(key); touch() }} />
-        </div>
-        <div className="lbls tq-dial-ends"><span>{t(info.lo)}</span><span>{t(info.hi)}</span></div>
-        {dialOpen === key && <div className="tq-lead-d tq-dial-read">{read}</div>}
-      </div>
+      <StepMeter key={key} className="slider-row tq-dial" data-dial={key} data-v={v}
+        icon={DIAL_ICON[key]} tone={DIAL_TONE[key]}
+        label={t(info.label)} word={word} level={level} mark={tick != null ? levelOf(tick) : undefined}
+        title={tick != null ? `${t('tacticsScreen.assistant')} ${tick}` : undefined}
+        onStep={() => { tac[key] = (level % 5) * 25; setDialOpen(key); touch() }} />
     )
   }
   // the four with the ball; the two without it (18D) and the two at the
@@ -165,6 +179,8 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
   const slider = (info: typeof SLIDER_INFO[number]) => dial(info.key, info, sliderReadout(info.key, tac[info.key]))
   const brkSlider = (info: typeof BRK_SLIDER_INFO[number]) => dial(info.key, info, brkSliderReadout(info.key, tac[info.key] ?? 50))
   const defSlider = (info: typeof DEF_SLIDER_INFO[number]) => dial(info.key, info, defSliderReadout(info.key, tac[info.key] ?? 50))
+  const dialRead = (k: DialKey) => k === 'defLine' || k === 'defWidth' ? defSliderReadout(k, tac[k] ?? 50)
+    : k === 'ruckCommit' || k === 'ruckContest' ? brkSliderReadout(k, tac[k] ?? 50) : sliderReadout(k, tac[k])
 
   const go = useStore.getState().go
   const roleSheet = () => {
@@ -236,7 +252,7 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
            coach on the staff; the physio, who owns condition and recovery,
            signs the warning by name, as on the Medical screen. One line on
            the sheet since 2.0: the cost as a figure, the reason beside it. */
-        <Sheet className="tq-sheet" data-tq="word">
+        <Sheet className="tq-sheet ln" data-tq="word">
           <Section title={t('tacticsScreen.condCoach', {
             who: game.staffPeople?.physio ? t('medical.physioNamed', { name: game.staffPeople.physio.name }) : t('medical.headPhysio'),
           })} help="tactics.repeat">
@@ -254,25 +270,30 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
       )}
 
       {ttab === 'tactics' && <>
-        <Sheet className="tq-sheet" data-tq="roles">
-          <Section title={t('tacticsScreen.tabRoles')} help="tactics.roles"
-            right={<><b>{tac.lineup.slice(0, 15).filter((_, i) => tac.roles?.[i] != null).length}</b> / 15</>}>
+        <Sheet className="tq-sheet ln" data-tq="roles">
+          {/* no heading: it would only say the tab's name again. The count of
+              roles set and the "?" are the whole of it. */}
+          <Section>
+            <div className="tq-count">
+              <span><b className="k-n">{tac.lineup.slice(0, 15).filter((_, i) => tac.roles?.[i] != null).length}</b> / 15</span>
+              <Help id="tactics.roles" />
+            </div>
             {/* THE BOARD (2.0 menus): the team sheet board's field and the
                 match's discs, the fifteen where they stand. A tap on a man
                 opens his roles. */}
-            <div className="form-pitch tq-pitch" role="group" aria-label={t('tacticsScreen.tabRoles')}>
-              <BoardGrass />
+            <div className="form-pitch tq-pitch ln-pitch" role="group" aria-label={t('tacticsScreen.tabRoles')}>
+              <HalfPitch />
               {BOARD_SPOTS.map(([u, v], i) => {
                 const pid = tac.lineup[i]
                 const p = pid != null ? game.players[pid] : null
                 const role = tac.roles?.[i] != null ? ROLE_BY_ID[tac.roles![i]!] : null
-                const at = boardAt(u, v)
+                const at = pitchAt(u, v)
                 return (
                   <button key={i} className="form-chip" data-slot={i}
                     style={{ '--fx': `${at.x}%`, '--fy': `${at.y}%` } as React.CSSProperties}
                     aria-label={`${XV_SLOTS[i].shirt} ${p ? p.name : t('tacticsScreen.emptySlot')}${role ? `, ${t(role.name)}` : ''}`}
                     onClick={() => setRoleSlot(i)}>
-                    <Disc kit={kit} num={XV_SLOTS[i].shirt} size={32} />
+                    <Disc kit={kit} num={XV_SLOTS[i].shirt} size={28} />
                     <span className="fc-name">{p ? surname(p.name) : '-'}</span>
                     {role && <span className="fc-role">{t(role.short)}</span>}
                   </button>
@@ -293,54 +314,51 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
       </div>}
 
       {ttab === 'setp' && spSub === 'calls' && <>
-        {/* THE CALL ON THE PITCH (2.0 menus). Each of the two questions leads
-            with the chosen call drawn large on the grass, how well drilled it
-            is as a bar and what that is worth today as a tag; the other calls
-            are small drawings under it, a tap away. The rule that sat in a
-            gold card is the "?" (help.tactics.setPiece), and a call's line is
-            shown for the chosen one only. */}
-        <Sheet className="tq-sheet" data-tq="calls">
+        {/* THE CALLS, AS LINE DRAWINGS (the decluttered trial). Each question
+            is its drawings in rows and nothing else: the chosen one green over
+            a line, its one line of reading under the row, how well drilled it
+            is at the right of the heading and a tag only when that is worth
+            or costing something today. How well the other calls are drilled
+            is in Notes; the rule is the "?" (help.tactics.setPiece). */}
+        <Sheet className="tq-sheet ln" data-tq="calls">
         {([['lineout', 'tacticsScreen.lineoutCall', DEFAULT_LINEOUT, 'lineoutCall'],
            ['scrum', 'tacticsScreen.scrumCall', DEFAULT_SCRUM, 'scrumCall']] as const).map(([kind, heading, dflt, key]) => {
           const cur = ROUTINES.find(r => r.kind === kind && (tac[key] ?? dflt) === r.id)
           const ce = cur ? routineEffect(club, cur.id) : null
           return (
-          <Section key={kind} title={t(heading)} help={kind === 'lineout' ? 'tactics.setPiece' : undefined}>
-            {cur && ce && (
-              <div className="tq-lead" data-lead={cur.id}>
-                <div className="tq-lead-art">{kind === 'lineout' ? <LineoutDiagram call={cur.id} /> : <ScrumDiagram call={cur.id} />}</div>
-                <div className="tq-lead-txt">
-                  <b className="tq-lead-name">{t(cur.name)}</b>
-                  <span className="tq-lead-n">{t('tacticsScreen.drilled', { pct: Math.round(ce.drilled) })}</span>
-                  <Bar value={Math.round(ce.drilled)} tone="action" />
-                  <Tag tone={ce.mult >= 1.02 ? 'gold' : ce.mult <= 0.98 ? 'danger' : undefined}>
-                    {(ce.mult >= 1.02 ? t('tacticsScreen.worth', { pct: Math.round((ce.mult - 1) * 100) })
-                      : ce.mult <= 0.98 ? t('tacticsScreen.costing', { pct: Math.round((1 - ce.mult) * 100) }) : t('tacticsScreen.aboutLevel')).replace(/^[,\u3001\uff0c\s]+/, '')}
-                  </Tag>
-                </div>
-                <div className="tq-lead-d">{t(cur.desc)}</div>
-              </div>
-            )}
-            <div className={`routine-grid sp-routines sp-${kind} tq-tiles`}>
+          <Section key={kind} title={t(heading)} help={kind === 'lineout' ? 'tactics.setPiece' : undefined}
+            right={ce ? t('tacticsScreen.drilled', { pct: Math.round(ce.drilled) }) : undefined}>
+            <Choices cols={kind === 'lineout' ? 3 : 4} className={`routine-grid sp-routines sp-${kind}`}>
               {ROUTINES.filter(r => r.kind === kind).map(r => {
                 const on = (tac[key] ?? dflt) === r.id
-                const e = routineEffect(club, r.id)
                 return (
-                  <button key={r.id} className={`speech-tile sp-call${on ? ' sel' : ''}`} aria-pressed={on}
+                  <button key={r.id} className={`speech-tile sp-call ln-choice${on ? ' sel' : ''}`} aria-pressed={on}
                     data-call={r.id} title={t(r.desc)}
                     onClick={() => { tac[key] = r.id; noteUse('playbook'); touch() }}>
                     {kind === 'lineout' ? <LineoutDiagram call={r.id} /> : <ScrumDiagram call={r.id} />}
-                    <span className="sp-txt">
-                      <b>{t(r.name)}</b>
-                      <span className="rt-bar" role="img" aria-label={t('tacticsScreen.drilled', { pct: Math.round(e.drilled) })}><i style={{ width: `${e.drilled}%` }} /></span>
-                    </span>
+                    <span className="sp-txt"><b>{t(r.name)}</b></span>
                   </button>
                 )
               })}
-            </div>
+            </Choices>
+            {cur && ce && (
+              <Line data-lead={cur.id}>
+                {t(cur.desc)}
+                {(ce.mult >= 1.02 || ce.mult <= 0.98) && <>{' '}<Tag tone={ce.mult >= 1.02 ? 'gold' : 'danger'}>
+                  {(ce.mult >= 1.02 ? t('tacticsScreen.worth', { pct: Math.round((ce.mult - 1) * 100) })
+                    : t('tacticsScreen.costing', { pct: Math.round((1 - ce.mult) * 100) })).replace(/^[,\u3001\uff0c\s]+/, '')}
+                </Tag></>}
+              </Line>
+            )}
           </Section>
           )
         })}
+        <Notes>
+          {(['lineout', 'scrum'] as const).map(kind => (
+            <p key={kind} data-drilled={kind}><b>{t(kind === 'lineout' ? 'tacticsScreen.lineoutCall' : 'tacticsScreen.scrumCall')}.</b>{' '}
+              {ROUTINES.filter(r => r.kind === kind).map(r => `${t(r.name)}: ${t('tacticsScreen.drilled', { pct: Math.round(routineEffect(club, r.id).drilled) })}`).join(' · ')}</p>
+          ))}
+        </Notes>
         </Sheet>
         <div className="spacer" />
       </>}
@@ -352,7 +370,7 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
       </>}
 
       {ttab === 'setp' && spSub === 'kicking' && <>
-        <Sheet className="tq-sheet" data-tq="kicking">
+        <Sheet className="tq-sheet ln" data-tq="kicking">
         {/* THE KICKERS, UNDER THE POSTS (2.0 menus): the two jobs as two discs
             on the grass, first and second, each a door to the squad in
             goal-kicking order. THE WHOLE SQUAD, not the fifteen (owner,
@@ -361,25 +379,20 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
             so otherwise the assistant's best-boot pick stands. The rule is
             the "?" (help.tactics.kickers). */}
         <Section title={t('tacticsScreen.goalKickers')} help="tactics.kickers">
-          <div className="tq-posts">
-            <svg className="tq-posts-g" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              {[0, 1, 2, 3, 4, 5].map(i => <rect key={i} x={i * 20} y={0} width={20.5} height={40} style={{ fill: i % 2 ? 'var(--hl-grass-b)' : 'var(--hl-grass-a)' }} />)}
-              <line x1={0} y1={9} x2={120} y2={9} style={{ stroke: 'var(--dg-chalk-soft)', strokeWidth: 0.6 }} />
-              <g style={{ stroke: 'var(--dg-chalk)', strokeWidth: 1.1, fill: 'none', strokeLinecap: 'round' }}>
-                <line x1={55} y1={1.5} x2={55} y2={9} /><line x1={65} y1={1.5} x2={65} y2={9} /><line x1={55} y1={6} x2={65} y2={6} />
-              </g>
-            </svg>
+          {/* the two jobs as rows (board Kicking): a disc, the job, who has
+              it or the assistant's pick, and a chevron to the squad */}
+          <div className="tq-kick-rows">
             {[0, 1].map(slot => {
               const cur = (tac.kickers ?? [])[slot] ?? null
               const p = cur != null ? game.players[cur] : undefined
               const at = cur != null ? tac.lineup.indexOf(cur) : -1
               return (
                 <button key={slot} className="kick-btn tq-kicker" onClick={() => setKickSlot(slot)} aria-haspopup="dialog">
-                  <span className="tq-kicker-ord">{t(slot === 0 ? 'tacticsScreen.first' : 'tacticsScreen.second')}</span>
                   {p ? <Disc kit={kit} num={at >= 0 ? at + 1 : undefined} size={36} label={p.name} />
                     : <span className="tq-kicker-none" aria-hidden="true">{slot + 1}</span>}
-                  <span className="tq-kicker-nm">{p ? surname(p.name) : t('tacticsScreen.assistantPicks')}</span>
-                  {p && <span className="tq-kicker-n">{p.pos} · {p.a.goa}</span>}
+                  <span className="tq-kicker-job">{t(slot === 0 ? 'tacticsScreen.firstKicker' : 'tacticsScreen.secondKicker')}</span>
+                  <span className="tq-kicker-nm">{p ? `${surname(p.name)} · ${p.a.goa}` : t('tacticsScreen.assistantPicks')}</span>
+                  <svg className="tq-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
                 </button>
               )
             })}
@@ -401,19 +414,19 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
              ['corner', 'tacticsScreen.penCorner', 'tacticsScreen.penCornerDesc'], ['tap', 'tacticsScreen.penTap', 'tacticsScreen.penTapDesc']]],
         ] as [string, string, string | null, (id: string) => void, [string, string, string][]][]).map(([g, heading, cur, set, opts]) => (
           <Section key={g} title={t(heading)}>
-            <div className="sp-grid tq-tiles tq-four">
+            <Choices cols={4} className="sp-grid">
               {opts.map(([id, label, desc]) => {
                 const on = cur === id
                 return (
-                  <button key={id} className={`speech-tile sp-card${on ? ' sel' : ''}`} aria-pressed={on} data-opt={`${g}-${id}`} title={t(desc)}
+                  <button key={id} className={`speech-tile sp-card ln-choice${on ? ' sel' : ''}`} aria-pressed={on} data-opt={`${g}-${id}`} title={t(desc)}
                     onClick={() => { set(id); touch() }}>
                     {g === 'exit' ? <ExitDiagram id={id} /> : g === 'kick' ? <KickStyleDiagram id={id} /> : <PenaltyDiagram id={id} />}
                     <b>{t(label)}</b>
                   </button>
                 )
               })}
-            </div>
-            {cur && <div className="tq-lead-d" data-opt-line={g}>{t(opts.find(o => o[0] === cur)?.[2] ?? '')}</div>}
+            </Choices>
+            {cur && <Line data-opt-line={g}>{t(opts.find(o => o[0] === cur)?.[2] ?? '')}</Line>}
           </Section>
         ))}
         </Sheet>
@@ -463,7 +476,7 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
             eight on the grass with what each has been told, then the briefs
             that change them. The two paragraphs under the clock and the key
             to the briefs are the "?" (help.tactics.bench, help.tactics.briefs). */}
-        <Sheet className="tq-sheet" data-tq="bench">
+        <Sheet className="tq-sheet ln" data-tq="bench">
         {(() => {
           const want = splitFor(club)
           const got = actualSplit(game, club)
@@ -472,59 +485,45 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
           return (
             <Section data-bench-warn={legal ? 'split' : 'law3'} help={legal ? undefined : 'tactics.law3'}
               title={<Tag tone={legal ? 'gold' : 'danger'}>{legal ? t(SPLITS.find(x => x.id === got)?.name ?? '') : t('tacticsScreen.noFrontRow').trim().replace(/[.\u3002]$/, '')}</Tag>}>
-              {legal && <div className="tq-lead-d" style={{ marginTop: 0 }}>{t('tacticsScreen.splitMismatch', {
+              {legal && <Line style={{ marginTop: 0 }}>{t('tacticsScreen.splitMismatch', {
                 want: t(SPLITS.find(x => x.id === want)?.name ?? '').toLowerCase(),
                 got: t(SPLITS.find(x => x.id === got)?.name ?? '').toLowerCase(),
-              })}</div>}
+              })}</Line>}
             </Section>
           )
         })()}
         <Section title={t('tacticsScreen.benchSplit')} help="tactics.bench">
-          <div className="routine-grid split-grid tq-tiles">
+          <Choices cols={3} className="routine-grid split-grid">
             {SPLITS.map(sp => {
               const on = splitFor(club) === sp.id
               const fw = sp.seats.filter(x => ['LP', 'HK', 'TP', 'LK', 'FL', 'N8'].includes(x.pos[0])).length
               return (
-                <button key={sp.id} className={`speech-tile${on ? ' sel' : ''}`} aria-pressed={on} data-split={sp.id} title={t(sp.desc)}
+                <button key={sp.id} className={`speech-tile ln-choice${on ? ' sel' : ''}`} aria-pressed={on} data-split={sp.id} title={t(sp.desc)}
                   onClick={() => {
                     tac.bench = sp.id as BenchSplit
                     // the seats changed shape, so the men in them are re-chosen
                     refillBench(game, club)
                     touch()
                   }}>
-                  <span className="tq-split-n k-n" aria-hidden="true">{fw}<i>:</i>{8 - fw}</span>
-                  {/* the pips say the count; the words stay for a screen reader */}
+                  {/* the pips are the drawing: forwards filled, backs open */}
                   <SplitPips seats={sp.seats} label={t('tacticsScreen.splitCount', { fw, bk: 8 - fw })} />
                   <b>{t(sp.name)}</b>
                 </button>
               )
             })}
-          </div>
-          <div className="tq-lead-d">{t(SPLITS.find(x => x.id === splitFor(club))?.desc ?? '')}</div>
-          {/* when the bench counts: the two rules the engine has, on the match's clock */}
-          <div className="tq-clock" role="img" aria-label={t('tacticsScreen.bclockTitle')}>
-            <div className="bclock-bar"><span className="bclock-late" /><span className="bclock-ht" /><span className="bclock-mark" /></div>
-            <div className="bclock-axis">
-              <span style={{ left: '0%' }}>0'</span><span style={{ left: '50%' }}>40'</span>
-              <span style={{ left: '80%' }}>64'</span><span style={{ left: '100%' }}>80'</span>
-            </div>
-          </div>
+          </Choices>
+          <Line>{t(SPLITS.find(x => x.id === splitFor(club))?.desc ?? '')}</Line>
+          {/* when the bench counts (64 minutes, three on) is the "?" */}
         </Section>
-        <Section title={t('tacticsScreen.b23Bench')}>
-          <div className="tq-bench">
-            <svg className="tq-posts-g" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              {[0, 1, 2, 3, 4, 5].map(i => <rect key={i} x={i * 20} y={0} width={20.5} height={40} style={{ fill: i % 2 ? 'var(--hl-grass-b)' : 'var(--hl-grass-a)' }} />)}
-              <line x1={0} y1={1.2} x2={120} y2={1.2} style={{ stroke: 'var(--dg-chalk)', strokeWidth: 0.7 }} />
-            </svg>
+        <Section title={t('tacticsScreen.b23Bench')} help="tactics.briefs">
+          <div className="tq-bench ln-pitch">
             <TheReplacements game={game} club={club} />
           </div>
-        </Section>
-        <Section title={t('tacticsScreen.finisherBriefs')} help="tactics.briefs">
-        {/* Folded until asked for (1.8.0): the drawing is the reading; this
-            is the changing, and a full-width row keeps the 44px tap floor. */}
-        <button className="btn ghost block" aria-expanded={briefsOpen} data-briefs-toggle
+        {/* The briefs fold until asked for (1.8.0): the drawing is the reading;
+            this is the changing, and a full-width row keeps the 44px tap floor. */}
+        <button className="tq-fold" aria-expanded={briefsOpen} data-briefs-toggle
           onClick={() => setBriefsOpen(v => !v)}>
-          {t(briefsOpen ? 'tacticsScreen.closeBriefs' : 'tacticsScreen.changeBriefs')}
+          <span>{t(briefsOpen ? 'tacticsScreen.closeBriefs' : 'tacticsScreen.changeBriefs')}</span><span aria-hidden="true">›</span>
         </button>
         {briefsOpen && <>
         <div className="brief-list">
@@ -584,27 +583,28 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
           const read = oppId ? analystRead(game, oppId) : null
           const opp = oppId ? game.clubs[oppId] : undefined
           const theirs = opp ? stylesOf(game, opp) : null
-          return <Sheet className="tq-sheet" data-tq="prep">
+          return <Sheet className="tq-sheet ln" data-tq="prep">
             {opp && theirs && (
               <Section title={t('tacticsScreen.prepVs', { club: opp.short })} data-prep-lead>
+                {/* who is coming: their attack drawn small, their two styles
+                    by name and the soft spot the analyst names. The analyst's
+                    own words are behind the info button with his record. */}
                 <div className="tq-lead">
                   <div className="tq-lead-art"><DiscScope colors={opp.colors}><StyleDiagram id={theirs.atk} /></DiscScope></div>
                   <div className="tq-lead-txt">
                     <b className="tq-lead-name">{t(atkName(theirs.atk))}</b>
-                    <Tag>{t(defName(theirs.def))}</Tag>
-                    {read && <Tag tone="gold">{unitLabel(read.unit)}</Tag>}
+                    <span className="tq-lead-tags"><Tag>{t(defName(theirs.def))}</Tag>{read && <Tag tone="gold">{unitLabel(read.unit)}</Tag>}</span>
                   </div>
-                  {read && <div className="tq-lead-d">{analystClaim(read)}</div>}
                 </div>
               </Section>
             )}
             <Section title={t('tacticsScreen.matchPrep')} help="training.prep">
-              <div className="prep-grid tq-tiles tq-five" role="radiogroup" aria-label={t('tacticsScreen.matchPrep')}>
+              <Choices cols={5} className="prep-grid" role="radiogroup" aria-label={t('tacticsScreen.matchPrep')}>
                 {(['attack', 'defence', 'setpiece', 'fitness', 'recovery'] as const).map(k => {
                   const on = game.matchPrep === k
                   const I = PREP_ICON[k]
                   return (
-                    <button key={k} className={`speech-tile prep-card${on ? ' sel' : ''}`} role="radio" aria-checked={on} data-prep={k}
+                    <button key={k} className={`speech-tile prep-card ln-choice${on ? ' sel' : ''}`} role="radio" aria-checked={on} data-prep={k}
                       onClick={() => { game.matchPrep = game.matchPrep === k ? undefined : k; touch() }}>
                       <span className="prep-ico"><I /></span>
                       <b>{prepLabel(k)}</b>
@@ -612,16 +612,17 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
                     </button>
                   )
                 })}
-              </div>
-              <div className="tq-lead-d prep-line" data-prep-line>
-                {t(game.matchPrep ? {
+              </Choices>
+              {/* one line, and only once a focus is chosen */}
+              {game.matchPrep && <Line className="prep-line" data-prep-line>
+                {t({
                   attack: 'tacticsScreen.prepAttackLong',
                   defence: 'tacticsScreen.prepDefenceLong',
                   setpiece: 'tacticsScreen.prepSetpieceLong',
                   fitness: 'tacticsScreen.prepFitnessLong',
                   recovery: 'tacticsScreen.prepRecoveryLong',
-                }[game.matchPrep] : 'tacticsScreen.prepNone')}
-              </div>
+                }[game.matchPrep])}
+              </Line>}
             </Section>
             {prepOpp && (
               <Section title={t('oppreport.planTitle')} right={
@@ -667,53 +668,67 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
             a bar with a clear mark. The subheadings that explained are "?"
             entries (help.tactics.zones, quickPlans, dials) and each zone
             plan's line is in Notes. */}
-        <Sheet className="tq-sheet" data-tq="tune">
-        <Section title={t('tacticsScreen.byZone')} help="tactics.zones">
-          <svg className="dg tq-zones" viewBox="0 0 120 34" aria-hidden="true" focusable="false">
-            {[0, 1, 2, 3, 4, 5].map(i => <rect key={i} x={i * 20} y={0} width={20.5} height={34} style={{ fill: i % 2 ? 'var(--hl-grass-b)' : 'var(--hl-grass-a)' }} />)}
-            <rect x={4} y={2} width={36} height={30} style={{ fill: 'var(--dg-shade)' }} />
-            <rect x={80} y={2} width={36} height={30} style={{ fill: 'var(--dg-shade)' }} />
-            <g style={{ fill: 'none', stroke: 'var(--dg-chalk)', strokeWidth: 0.8 }}>
-              <rect x={4} y={2} width={112} height={30} />
-              <line x1={40} y1={2} x2={40} y2={32} /><line x1={80} y1={2} x2={80} y2={32} />
-              <line x1={60} y1={2} x2={60} y2={32} style={{ stroke: 'var(--dg-chalk-soft)', strokeDasharray: '2 2' }} />
-              <line x1={4} y1={14.5} x2={4} y2={19.5} style={{ strokeWidth: 2 }} /><line x1={116} y1={14.5} x2={116} y2={19.5} style={{ strokeWidth: 2 }} />
-            </g>
-            {/* we play left to right */}
-            <path d="M52 17 H66 M63 14.5 L66 17 L63 19.5" style={{ fill: 'none', stroke: 'var(--dg-move)', strokeWidth: 1.2, strokeLinecap: 'round', strokeLinejoin: 'round' }} />
-          </svg>
-          <div className="tq-zone-cols">
-          {(['own22', 'middle', 'opp22'] as ZoneId[]).map(z => {
-            const cur = zonePlan(z, tac.zones?.[z])
-            return (
-              <div key={z} className="zone-row tq-zone" role="radiogroup" aria-label={t(`tacticsScreen.zone_${z}`)}>
-                <div className="fact-label zone-label">{t(`tacticsScreen.zone_${z}`)}</div>
-                {ZONE_PLANS[z].map(pl => (
-                  <button key={pl.id} className={`preset-chip${cur.id === pl.id ? ' on' : ''}`} title={t(pl.desc)}
-                    role="radio" aria-checked={cur.id === pl.id} data-zone={`${z}-${pl.id}`}
-                    onClick={() => { tac.zones = { ...(tac.zones ?? {}), [z]: pl.id }; touch() }}>
-                    {t(pl.name)}
-                  </button>
-                ))}
-              </div>
-            )
-          })}
+        <Sheet className="tq-sheet ln" data-tq="tune">
+        {/* THE LEAD (approved board TuneB, 8 Dec): the pitch upright in
+            hairlines, our defensive line as a dashed green line with the
+            fifteen behind it, the width as a bar at the foot. It stands
+            further up as line speed rises and spreads as width does; the
+            two readings sit beside it. */}
+        <Section className="tq-lead-pitch" data-shape={`${tac.defLine ?? 50} ${tac.defWidth ?? 50}`}>
+          <TunePitch line={tac.defLine ?? 50} width={tac.defWidth ?? 50} />
+          <div className="tq-lead-reads">
+            {DEF_SLIDER_INFO.map(i => {
+              const r = defSliderReadout(i.key, tac[i.key] ?? 50)
+              const cut = r.search(/[:\uff1a\u3002]/)
+              return <div key={i.key}><b>{t(i.label)}</b><span>{(cut > 0 ? r.slice(0, cut) : r).trim()}</span></div>
+            })}
           </div>
         </Section>
-        <Section title={t('tacticsScreen.quickGamePlans')} help="tactics.quickPlans">
+        {/* THE EIGHT DIALS, THREE ABREAST: with the ball, without it (the
+            physicality dial cuts both ways, so it leads the second row, as
+            the board has it), and the two at the breakdown */}
+        <Section className="ln-group" title={t('tacticsScreen.withTheBall')} help="tactics.dials"
+          right={(() => { const sty = stylesOf(game, club); return sty ? t(atkName(sty.atk)) : undefined })()}>
+          <StepGrid cols={3} className="dial-grid">{SLIDER_INFO.filter(i => i.key !== 'aggression').map(slider)}</StepGrid>
+        </Section>
+        <Section className="ln-group" title={t('tacticsScreen.withoutTheBall')}
+          right={(() => { const sty = stylesOf(game, club); return sty ? t(defName(sty.def)) : undefined })()}>
+          <StepGrid cols={3} className="dial-grid">{SLIDER_INFO.filter(i => i.key === 'aggression').map(slider)}{DEF_SLIDER_INFO.map(defSlider)}</StepGrid>
+        </Section>
+        {/* THE BREAKDOWN, BOTH WAYS (1.7.3) */}
+        <Section className="ln-group" title={t('tacticsScreen.atBreakdown')}>
+          <StepGrid cols={3} className="dial-grid">{BRK_SLIDER_INFO.map(brkSlider)}</StepGrid>
+        </Section>
+        {/* the whole reading, for the meter last tapped */}
+        {dialOpen && <Line className="tq-dial-read" role="status" data-dial-read={dialOpen}>{dialRead(dialOpen)}</Line>}
+        {/* one choice of three for each zone: the zone's name, the plan's
+            name and three pips; a tap steps to the next plan */}
+        <Section className="ln-group" title={t('tacticsScreen.byZone')} help="tactics.zones">
+          <StepGrid cols={3} className="tq-zone-cols">
+          {(['own22', 'middle', 'opp22'] as ZoneId[]).map(z => {
+            const cur = zonePlan(z, tac.zones?.[z])
+            const at = ZONE_PLANS[z].findIndex(pl => pl.id === cur.id)
+            const next = ZONE_PLANS[z][(at + 1) % ZONE_PLANS[z].length]
+            return (
+              <StepMeter key={z} className="tq-zone" tone="action" icon={ZONE_ICON[z]} data-zone={`${z}-${cur.id}`} title={t(cur.desc)}
+                label={t(`tacticsScreen.zone_${z}`)} word={t(cur.name)} level={at + 1} max={ZONE_PLANS[z].length}
+                onStep={() => { tac.zones = { ...(tac.zones ?? {}), [z]: next.id }; touch() }} />
+            )
+          })}
+          </StepGrid>
+        </Section>
+        <Section className="ln-group" title={t('tacticsScreen.quickGamePlans')} help="tactics.quickPlans">
         <div className="preset-row tq-chips">
           {PRESETS.map(p => (
             <button key={p.id} className="preset-chip" title={t(p.desc)}
               onClick={() => { Object.assign(tac, p.values); setPlanMsg(dialLine(tac)); touch() }}>
-              <Glyph name={p.icon} /> {t(p.name)}
+              {t(p.name)}
             </button>
           ))}
-        </div>
         {/* THE MANAGER'S OWN PLANS (owner, v1.2.7). Two slots (store.ts). An
             empty one saves what is on the dials now - everything on this
             screen except the team sheet - and a full one puts it back; the
             small button beside it overwrites. */}
-        <div className="plan-slots tq-chips">
           {(['A', 'B'] as const).map((letter, i) => {
             if (i >= planSlots()) return null
             const slot = game.gamePlans?.[i]
@@ -727,8 +742,9 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
             }
             if (!slot) {
               return (
-                <button key={letter} className="preset-chip plan-empty" onClick={snapshot} title={t('tacticsScreen.planSaveTitle')}>
-                  <Glyph name="save" /> {t('tacticsScreen.planSave', { n: letter })}
+                <button key={letter} className="preset-chip plan-empty" onClick={snapshot} title={t('tacticsScreen.planSaveTitle')}
+                  aria-label={t('tacticsScreen.planSave', { n: letter })}>
+                  <Glyph name="save" /> {letter}
                 </button>
               )
             }
@@ -736,41 +752,33 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
               <span key={letter} className="plan-slot">
                 <button className="preset-chip plan-load" title={dialLine({ ...tac, ...slot.values })}
                   onClick={() => { Object.assign(tac, JSON.parse(JSON.stringify(slot.values))); setPlanMsg(dialLine(tac)); touch() }}>
-                  <Glyph name="tactics" /> {t('tacticsScreen.planLoad', { n: slot.name })}
+                  {t('tacticsScreen.planLoad', { n: slot.name })}
                 </button>
                 <button className="preset-chip plan-over" title={t('tacticsScreen.planOverTitle', { n: slot.name })} aria-label={t('tacticsScreen.planOverTitle', { n: slot.name })}
-                  onClick={snapshot}>⟳</button>
+                  onClick={snapshot}><Glyph name="save" /></button>
               </span>
             )
           })}
         </div>
         {/* the quick plans move the same four dials, so they get an answer */}
         {planMsg && (
-          <div className="tq-lead-d sheet-log" role="status">
+          <Line className="sheet-log" role="status">
             {t('tacticsScreen.planSet', { dials: planMsg })}
-          </div>
+          </Line>
         )}
-        {/* the assistant's one line on the plan: the voice stays */}
-        <div className="tq-lead-d tq-voice">{assistantAdvice(game)}</div>
-        </Section>
-        <Section title={t('tacticsScreen.withTheBall')} help="tactics.dials"
-          right={(() => { const sty = stylesOf(game, club); return sty ? t(atkName(sty.atk)) : undefined })()}>
-          <div className="dial-grid">{SLIDER_INFO.map(slider)}</div>
-        </Section>
-        <Section title={t('tacticsScreen.withoutTheBall')}
-          right={(() => { const sty = stylesOf(game, club); return sty ? t(defName(sty.def)) : undefined })()}>
-          <div className="dial-grid">{DEF_SLIDER_INFO.map(defSlider)}</div>
-        </Section>
-        {/* THE BREAKDOWN, BOTH WAYS (1.7.3): attack and defence dials, one row */}
-        <Section title={t('tacticsScreen.atBreakdown')}>
-          <div className="dial-grid">{BRK_SLIDER_INFO.map(brkSlider)}</div>
         </Section>
         <Notes>
           <p data-tune-note>{(() => { const sty = stylesOf(game, club)!; return t('styles.tuneNote', { atk: t(atkName(sty.atk)), def: t(defName(sty.def)) }) })()}</p>
+          {/* the assistant's one line on the plan: the voice stays, in Notes */}
+          <p className="tq-voice">{assistantAdvice(game)}</p>
           {(['own22', 'middle', 'opp22'] as ZoneId[]).map(z => {
             const cur = zonePlan(z, tac.zones?.[z])
             return <p key={z}><b>{t(`tacticsScreen.zone_${z}`)}: {t(cur.name)}.</b> {t(cur.desc)}</p>
           })}
+          {/* what each end of a meter means */}
+          {[...SLIDER_INFO, ...DEF_SLIDER_INFO, ...BRK_SLIDER_INFO].map(i => (
+            <p key={i.key} data-ends={i.key}><b>{t(i.label)}.</b> {t(i.lo)} · {t(i.hi)}</p>
+          ))}
         </Notes>
         </Sheet>
       </>}
@@ -779,6 +787,33 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
       <div className="spacer" />
       </div>
     </DiscScope>
+  )
+}
+
+/** The Fine tune lead (board TuneB): a whole pitch upright in hairlines, we
+ *  attack up the page. Our defence is the dashed green line with six on it
+ *  and three behind; it stands higher as line speed rises and spreads as
+ *  width does. The bar at the foot is the width. */
+function TunePitch({ line, width }: { line: number; width: number }) {
+  const y = 150 - line * 0.4
+  const spread = 50 + width * 0.3
+  const xs = Array.from({ length: 6 }, (_, i) => 85 - spread + (i * 2 * spread) / 5)
+  const hair = { fill: 'none', stroke: 'var(--dg-chalk-soft)' }
+  const faint = { fill: 'none', stroke: 'var(--dg-chalk-faint)', strokeDasharray: '3 5' }
+  return (
+    <svg className="tq-tune-pitch" viewBox="0 0 170 210" aria-hidden="true" focusable="false">
+      <rect x={1} y={1} width={168} height={208} rx={2} style={hair} />
+      <line x1={1} y1={105} x2={169} y2={105} style={hair} />
+      <line x1={1} y1={24} x2={169} y2={24} style={hair} /><line x1={1} y1={186} x2={169} y2={186} style={hair} />
+      <line x1={1} y1={62} x2={169} y2={62} style={faint} /><line x1={1} y1={148} x2={169} y2={148} style={faint} />
+      <line x1={8} y1={y} x2={162} y2={y} style={{ stroke: 'var(--primary)', strokeDasharray: '4 4' }} />
+      <g style={{ fill: 'var(--primary)' }}>
+        {xs.map((x, i) => <circle key={i} cx={x} cy={y} r={5} />)}
+        <circle cx={85 - spread * 0.5} cy={y + 22} r={5} /><circle cx={85 + spread * 0.5} cy={y + 22} r={5} /><circle cx={85} cy={Math.min(y + 48, 176)} r={5} />
+      </g>
+      <line x1={85 - spread} y1={196} x2={85 + spread} y2={196} style={{ stroke: 'var(--primary)', strokeWidth: 2 }} />
+      <circle cx={85 - spread} cy={196} r={3} style={{ fill: 'var(--primary)' }} /><circle cx={85 + spread} cy={196} r={3} style={{ fill: 'var(--primary)' }} />
+    </svg>
   )
 }
 

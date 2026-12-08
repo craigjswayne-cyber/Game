@@ -2213,6 +2213,8 @@
     "first": "Premier",
     "second": "Second",
     "assistantPicks": "L'adjoint choisit",
+    "firstKicker": "Premier buteur",
+    "secondKicker": "Second buteur",
     "kickerNote": "Le premier buteur prend tous les coups de pied. Le second prend le relais si le premier quitte le terrain.",
     "kickerSheetSub": "Par jeu au pied, tout l'effectif.",
     "exiting": "Sortir de vos 22",
@@ -10761,6 +10763,11 @@
     "cTurn_choke": "Plaquage debout ! {player} maintient le porteur et {team} récupère le ballon.",
     "viewStyles": "Notre jeu",
     "viewTune": "Réglages fins",
+    "preview": "Aperçu",
+    "useStyle": "Choisir ce style",
+    "inUse": "En place",
+    "sideAtk": "Attaque",
+    "sideDef": "Défense",
     "movesElsewhere": "Les combinaisons se choisissent dans le Répertoire.",
     "openPlaybook": "Répertoire",
     "atkHeading": "Style d'attaque",
@@ -11363,8 +11370,8 @@
       },
       "dials": {
         "title": "Les curseurs",
-        "body": "Chaque curseur échange une chose contre une autre, et le milieu ne coûte rien. Le repère blanc est le réglage. Un trait doré montre où l'adjoint le mettrait pour contrer l'adversaire de la semaine.",
-        "example": "Exemple : un rythme au-dessus de 66 aiguise l'attaque mais fatigue plus vite l'équipe."
+        "body": "Chaque réglage a cinq crans : un appui avance d'un cran, et le cinquième revient au premier. Le milieu ne coûte rien. Un trait doré sous un cran marque la réponse de l'adjoint à l'adversaire de la semaine.",
+        "example": "Exemple : un rythme à quatre ou cinq crans aiguise l'attaque mais fatigue plus vite l'équipe."
       },
       "quickPlans": {
         "title": "Plans de jeu rapides",
@@ -11373,12 +11380,12 @@
       },
       "zones": {
         "title": "Quoi faire, et où",
-        "body": "Un choix pour chaque tiers du terrain : ses propres 22, le milieu et les 22 adverses. Les curseurs règlent tout le match ; ceci est la décision propre à cette zone.",
+        "body": "Un choix parmi trois pour chaque tiers du terrain : ses propres 22, le milieu et les 22 adverses. Un appui passe au suivant. Les réglages valent pour tout le match ; ceci est propre à cette zone.",
         "example": "Exemple : taper loin depuis ses 22 rend le ballon pour gagner 40 mètres."
       },
       "styles": {
         "title": "Styles",
-        "body": "La façon de jouer chaque phase, avec et sans ballon. En choisir un règle les curseurs de Réglages fins. Les étiquettes bleues sont les styles qu'il bat, les rouges le battent. Les lancements se choisissent dans le Répertoire.",
+        "body": "La façon de jouer chaque phase, avec et sans ballon. En choisir un règle les crans de Réglages fins. Ce qu'il bat et ce qui le bat sont dans Notes. Les lancements se choisissent dans le Répertoire.",
         "example": "Exemple : le Jeu au large bat une Défense blitz serrée mais peine face à une Défense glissée."
       },
       "law3": {

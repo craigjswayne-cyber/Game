@@ -73,6 +73,7 @@ export function ResponsePlans() {
           return (
             <button key={o.id} className={`plan-opt${sel ? ' on' : ''}`} role="radio" aria-checked={sel} data-plan={o.id}
               onClick={() => { if (!sel) { applyPlan(game, fx, o); touch() } }}>
+              <span className="ln-ring" aria-hidden="true"><i /></span>
               <span className="opt-label">
                 <span className="opt-main">{t(`oppreport.plan_${o.id}`)}</span>
                 <span className="opt-detail">{planDesc(o)}</span>

@@ -75,9 +75,9 @@ try {
     await page.locator('.tab-bar button').nth(i).click().catch(() => {})
     await page.waitForTimeout(200)
     if (await page.locator('[data-plan-sub="tune"]').count()) { await page.click('[data-plan-sub="tune"]'); await page.waitForTimeout(250) }
-    if (await page.locator('.slider-row input[type=range]').count()) break
+    if (await page.locator('.slider-row.ln-step').count()) break
   }
-  await check('Tactics sliders', '.slider-row input[type=range]')
+  await check('Tactics dials', '.slider-row.ln-step')
 
   // the transfer filter toggles
   await page.evaluate(() => window.rugbyStore.getState().go('transfers'))
