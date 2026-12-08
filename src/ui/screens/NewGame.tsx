@@ -6,7 +6,6 @@ import { setAmbitions } from '../../game/ambitions'
 import { COACHING_STYLES } from '../../game/tactics'
 import type { RawClub } from '../../data/types'
 import { ClubStars, Crest } from '../components'
-import { Disc } from '../Disc'
 import { fmtMoney, seasonLabel } from '../../game/model'
 import { t, localeTag, compLabel } from '../../game/i18n'
 import { Glyph } from '../glyphs'
@@ -372,7 +371,7 @@ export default function NewGame() {
                 {/* 2.0 stage 9: the crest with its kit disc and the name on the
                     glass, the money as big figures, the rest as small facts */}
                 <div className="ng9-id">
-                  <span className="crest9"><Crest club={club} size={44} mr={0} /><Disc club={club} size={20} /></span>
+                  <span className="crest9"><Crest club={club} size={44} mr={0} /></span>
                   <div className="ng9-name"><h3>{club.name}</h3><div className="meta">{club.stadium} · {club.capacity.toLocaleString(localeTag())}</div></div>
                 </div>
                 <FigureRow className="ng9-stats">
@@ -468,7 +467,7 @@ export default function NewGame() {
             ))}
             <div className="card detail-panel ng9-club">
               <div className="ng9-id">
-                <span className="crest9"><Crest club={club} size={44} mr={0} /><Disc club={club} size={20} /></span>
+                <span className="crest9"><Crest club={club} size={44} mr={0} /></span>
                 <div className="ng9-name"><h3>{club.name}</h3><div className="meta">{compLabel(league.name)}</div></div>
               </div>
               <div className="fact-grid">

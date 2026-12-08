@@ -607,13 +607,13 @@ export function Preview({ fxId }: { fxId: number }) {
         <div className="card center mday-head md9-head">
           <div className="md9-sides">
             <div className="md9-side">
-              <span className="md9-crest"><CrestT g={game} teamId={fx.homeId} size={52} mr={0} />{kits.home && <Disc kit={kits.home} size={22} />}</span>
+              <span className="md9-crest"><CrestT g={game} teamId={fx.homeId} size={52} mr={0} /></span>
               <span className="md9-name">{teamShort(game, fx.homeId)}</span>
               <Form9 r={game.clubs[fx.homeId] ? formGuide(game, fx.homeId) : []} />
             </div>
             <span className="md9-v">{t('matchday.vs')}</span>
             <div className="md9-side">
-              <span className="md9-crest"><CrestT g={game} teamId={fx.awayId} size={52} mr={0} />{kits.away && <Disc kit={kits.away} size={22} />}</span>
+              <span className="md9-crest"><CrestT g={game} teamId={fx.awayId} size={52} mr={0} /></span>
               <span className="md9-name">{teamShort(game, fx.awayId)}</span>
               <Form9 r={game.clubs[fx.awayId] ? formGuide(game, fx.awayId) : []} />
             </div>

@@ -6,7 +6,6 @@
 .md9-sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
 .md9-side { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
 .md9-crest { position: relative; display: inline-flex; line-height: 0; }
-.md9-crest > svg.disc { position: absolute; right: -10px; bottom: -4px; }
 .md9-name {
   font-family: var(--cond); font-weight: 700; font-size: 1.25rem; line-height: 1.1; color: var(--text-primary);
   max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;

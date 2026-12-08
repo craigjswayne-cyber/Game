@@ -62,7 +62,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
             under its corner, the name, three figures; every other line about
             the club one tap away */}
         <div className="cl9-id">
-          <span className="crest9"><Crest club={club} size={52} mr={0} /><Disc club={club} size={22} /></span>
+          <span className="crest9"><Crest club={club} size={52} mr={0} /></span>
           <div className="cl9-name">
             <h3>{club.name}</h3>
             <div className="meta">{compLabel(league?.name) ?? ''}</div>
