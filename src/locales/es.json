@@ -5161,6 +5161,7 @@
   "unofficialBody_f": "PHASE: Rugby Manager no está afiliado, avalado ni licenciado por ninguna jugadora, club, liga u organismo. Los nombres de los clubes son reales; las competiciones, los estadios y los patrocinadores están renombrados o inventados. Los nombres de las jugadoras son reales, usados para identificar a personas en una base de datos deportiva y para nada más. No se incluye ningún escudo, camiseta ni logotipo oficial."
  },
  "scouting": {
+  "sendScout": "Enviar al ojeador",
   "tab9Scouts": "Ojeadores",
   "tab9Players": "Jugadores",
   "n9Shortlist": "Lista corta",
@@ -11083,6 +11084,21 @@
    }
   },
   "scouting": {
+   "verdicts": {
+    "title": "El informe del ojeador",
+    "body": "Cada veredicto es la opinión del ojeador jefe sobre un jugador: nivel actual, techo y si conviene ficharlo. Un mejor ojeador y una observación más larga lo hacen más fiable. Toca un nombre para ver el informe completo.",
+    "example": ""
+   },
+   "search": {
+    "title": "Ojeo",
+    "body": "Envía al ojeador jefe tres, seis o nueve meses con un encargo: posición, objetivo, edad y precio. Los viajes largos cuestan más y encuentran más jugadores, y mejores. Los nombres llegan al informe del ojeador.",
+    "example": ""
+   },
+   "assignment": {
+    "title": "Misión de ojeo",
+    "body": "Tus ojeadores siguen cada semana a todos los jugadores de una liga. La lista de seguimiento da un informe de verdad sobre un jugador; el informe completo exige al ojeador jefe en persona.",
+    "example": ""
+   },
    "knowledge": {
     "title": "Conocimiento del jugador",
     "body": "Lo bien que tus ojeadores conocen a un jugador, de 0 a 100. Sube al observarlo. Hasta que es alto, nivel y techo salen como franjas. A tus jugadores los conoces del todo.",

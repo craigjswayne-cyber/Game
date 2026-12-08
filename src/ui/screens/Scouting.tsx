@@ -17,7 +17,7 @@
  * The same body is the Transfer Centre's Scouting tab, so the two can never
  * disagree; this page is the door to it from the Hub.
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { useStore } from '../../store'
 import { clubCode, fmtMoney, fmtWage, newsBody, newsSubject, POS_ORDER, weekDate, weeksBetween100, type GameState, type Player, type Pos } from '../../game/model'
 import { fuzzedCa, knowledge, scoutPa, scoutWatchList, seenValue, shownCa, toggleScoutWatch, watchSlots, watchWeeks } from '../../game/scout'
@@ -27,17 +27,17 @@ import { askingPrice } from '../../game/transferRules'
 import { rivalTalk } from '../../game/recruit'
 import { badgeLabel } from '../../game/staff'
 import { compLabel, posName, t } from '../../game/i18n'
-import { PosBadge, SectionTitle, Stars } from '../components'
+import { Stars } from '../components'
 import { useVisitState } from '../visitState'
 import '../styles/s9-common.css'
 import '../styles/s9-scouting.css'
-import { Figure, FigureRow } from '../kit/index'
+import { Section, Sheet, Tabs } from '../kit/index'
+import { MkHead } from '../marketParts'
 import { Glyph } from '../glyphs'
 import { plainNews } from '../NewsBody'
 import ScoutReportCard from '../ScoutReport'
 import AttrGrid, { bestInShirt } from '../AttrGrid'
 import { offerFocus, tabFocus } from './PlayerScreen'
-import { rowNav } from '../rowNav'
 import { Veil } from '../Veil'
 import { surname } from '../../game/surname'
 
@@ -69,9 +69,10 @@ function ScoutRow({ game, p, rec, onOpen }: { game: GameState; p: Player; rec: S
   const talk = rivalTalk(game, p)
   return (
     <button className="scout-row" onClick={onOpen}>
-      <PosBadge pos={p.pos} />
+      {/* the position as its letters, quiet (2.0: no badge box) */}
+      <span className="sc-pos" title={posName(p.pos)}>{p.pos}</span>
       <span className="scout-row-who">
-        <b>{p.name}{talk && <span style={{ color: 'var(--gold)' }} title={t('recruit.talkMark')} aria-label={t('recruit.talkMark')}> <Glyph name="talk" /></span>}</b>
+        <b>{p.name}{talk && <span className="sc-talk" title={t('recruit.talkMark')} aria-label={t('recruit.talkMark')}> <Glyph name="talk" /></span>}</b>
         <span className="muted">{p.age} · {club ? clubCode(club.short) : t('transfers.freeAgent')}</span>
       </span>
       <span className="scout-row-rate">
@@ -120,9 +121,8 @@ export function ScoutRecList({ onOpen, limit }: { onOpen: (id: number) => void; 
   }
   const cap = limit ?? (all ? list.length : 12)
   return (
-    <>
-      <SectionTitle sub={t('transfers.scoutsReportSub', { g: game.staffPeople?.scout?.g ?? 'm' })}>{t('transfers.scoutsReport')}</SectionTitle>
-      {!every.length && <div className="muted" style={{ padding: '4px 14px 10px', fontSize: '0.8125rem' }}>{t('scouting.empty')}</div>}
+    <Section className="ln-group sc-sec" title={t('transfers.scoutsReport')} help="scouting.verdicts" right={every.length > 0 ? <b className="k-n">{every.length}</b> : undefined}>
+      {!every.length && <div className="mk-empty">{t('scouting.empty')}</div>}
       {!limit && every.length > 3 && (
         <div className="scout-filters">
           <select className="inline-input" value={sort} aria-label={t('scouting.sortBy')} onChange={e => setSort(e.target.value as RecSort)}>
@@ -141,16 +141,16 @@ export function ScoutRecList({ onOpen, limit }: { onOpen: (id: number) => void; 
           </label>
         </div>
       )}
-      {every.length > 0 && !list.length && <div className="muted" style={{ padding: '4px 14px 10px', fontSize: '0.8125rem' }}>{t('scouting.noneMatch')}</div>}
+      {every.length > 0 && !list.length && <div className="mk-empty">{t('scouting.noneMatch')}</div>}
       {list.length > 0 && (
         <div className="scout-list">
           {list.slice(0, cap).map(r => <ScoutRow key={r.playerId} game={game} p={game.players[r.playerId]} rec={r} onOpen={() => onOpen(r.playerId)} />)}
         </div>
       )}
       {list.length > cap && (limit
-        ? <button className="btn ghost block" style={{ marginTop: 6 }} onClick={() => go('scouting')}>{t('scouting.seeAll', { n: every.length })}</button>
-        : <button className="btn ghost block" style={{ marginTop: 6 }} onClick={() => setAll(true)}>{t('scouting.showAll', { n: list.length })}</button>)}
-    </>
+        ? <button className="btn ghost block mk-act" onClick={() => go('scouting')}>{t('scouting.seeAll', { n: every.length })}</button>
+        : <button className="btn ghost block mk-act" onClick={() => setAll(true)}>{t('scouting.showAll', { n: list.length })}</button>)}
+    </Section>
   )
 }
 
@@ -187,80 +187,77 @@ export function ScoutSheet({ playerId, onClose }: { playerId: number; onClose: (
     go('player', p.id)
   }
   return (
-    <Veil onClose={onClose} boxClassName="modal scout-sheet" role="dialog" label={p.name}>
+    <Veil onClose={onClose} boxClassName="modal scout-sheet ln mk-modal" role="dialog" label={p.name}>
       <div className="grab" />
-      <div className="scout-sheet-head">
-        <PosBadge pos={p.pos} />
-        <div style={{ minWidth: 0 }}>
-          <div className="scout-sheet-name">{p.name}</div>
-          <div className="meta">{posName(p.pos)} · {t('scouting.age', { n: p.age })} · {club ? club.name : t('transfers.freeAgent')}</div>
-        </div>
+      <div className="mk-modal-head scout-sheet-head">
+        <b className="mk-modal-name scout-sheet-name">{p.name}</b>
+        <small>{posName(p.pos)} · {t('scouting.age', { n: p.age })} · {club ? club.name : t('transfers.freeAgent')}</small>
+      </div>
+      {/* the four figures, as the head of the Player page */}
+      <div className="mk-figs scout-facts" style={{ '--n': ours ? 3 : 4 } as CSSProperties} title={t(rec ? 'scouting.starsNote' : 'scouting.starsFile')}>
+        <div className="mk-fig"><b className="k-n"><Stars ca={rec || shownCa(game, p) != null ? cur : null} /></b><span>{t('scouting.current')}</span></div>
+        <div className="mk-fig"><b className="k-n"><Stars ca={pot} /></b><span>{t('scouting.potential')}</span></div>
+        {!ours && <div className="mk-fig"><b className="k-n gold">{fmtMoney(seenValue(game, p))}<small>?</small></b><span>{t('scouting.value')}</span></div>}
+        <div className="mk-fig"><b className="k-n">{fmtWage(p.wage)}<small>{t('common.perWeek')}</small></b><span>{t('scouting.wage')}</span></div>
       </div>
       {rec && (
-        <div className="card scout-verdict">
-          <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
-            <span className="fact-label">{t('scouting.verdict')}</span>
-            <span className="meta muted" style={{ fontSize: '0.6875rem' }}>{t('scouting.filed', { date: weekDate(rec.season, rec.week) })}</span>
+        <div className="scout-verdict">
+          <div className="sc-label-row">
+            <span className="sc-label">{t('scouting.verdict')}</span>
+            <span className="sc-date">{t('scouting.filed', { date: weekDate(rec.season, rec.week) })}</span>
           </div>
-          <div className="scout-verdict-word" style={{ color: gradeColour(rec.grade) }}>{gradeWord(rec.grade)}</div>
+          <div className={`scout-verdict-word g${rec.grade}`}>{gradeWord(rec.grade)}</div>
           {/* his words without the opener: the verdict is the headline above it */}
           <div className="scout-verdict-quote">{`${t(rec.note.body_k)}${t(rec.note.growth_k)}`.trim()}</div>
           {/* how sure he was when he said it (1.9.12): a verdict from one
               badge after a month is not the same thing as one from three
               badges after nine */}
-          {sure && <div className="meta" style={{ marginTop: 4 }}>{t(`scouting.sure_${sure}`)}</div>}
-          {hs && <div className="meta" style={{ marginTop: 6, fontWeight: 700, color: hs === 'worse' ? 'var(--text-negative)' : hs === 'better' ? 'var(--text-positive)' : undefined }}>{t(`scouting.hs_${hs}`)}</div>}
+          {sure && <div className="sc-note">{t(`scouting.sure_${sure}`)}</div>}
+          {hs && <div className={`sc-note sc-hs ${hs}`}>{t(`scouting.hs_${hs}`)}</div>}
         </div>
       )}
-      <div className="card scout-facts">
-        <div className="scout-fact"><span className="muted">{t('scouting.current')}</span><Stars ca={rec || shownCa(game, p) != null ? cur : null} /></div>
-        <div className="scout-fact"><span className="muted">{t('scouting.potential')}</span><Stars ca={pot} /></div>
-        {!ours && <div className="scout-fact"><span className="muted">{t('scouting.value')}</span><b>{t('scouting.about', { fee: fmtMoney(seenValue(game, p)) })}</b></div>}
-        <div className="scout-fact"><span className="muted">{t('scouting.wage')}</span><b>{fmtWage(p.wage)}{t('common.perWeek')}</b></div>
-        <div className="meta muted" style={{ fontSize: '0.6875rem', marginTop: 4 }}>{t(rec ? 'scouting.starsNote' : 'scouting.starsFile')}</div>
-      </div>
-      {!ours && <div style={{ margin: '0 0 0' }}><ScoutReportCard game={game} p={p} onMsg={setMsg} /></div>}
+      {!ours && <div className="sc-report"><ScoutReportCard game={game} p={p} onMsg={setMsg} /></div>}
       {/* THE NUMBERS, ON THE SHEET (1.9.12, tester: "when you click on scouted
           players it doesn't show their attributes"). As the file reads them:
           a figure where it is exact, a range where it is not. And beside
           them, on a tap, your best man in the same shirt. */}
       {knowledge(game, p) >= 35 && (
-        <div className="card scout-attrs">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <span className="fact-label">{t('player.attributes')}</span>
+        <div className="scout-attrs">
+          <div className="sc-label-row">
+            <span className="sc-label">{t('player.attributes')}</span>
             {best && (
-              <button className={`btn tiny ${compare ? 'gold' : 'ghost'}`} onClick={() => setCompare(!compare)} aria-pressed={compare}>
+              <button className={`btn tiny sc-cmp${compare ? ' on' : ''}`} onClick={() => setCompare(!compare)} aria-pressed={compare}>
                 {t(compare ? 'scouting.comparing' : 'scouting.compare', { name: surname(best.name) })}
               </button>
             )}
           </div>
-          <div className="meta muted" style={{ fontSize: '0.6875rem', margin: '2px 0 6px' }}>{t('scouting.attrsNote')}</div>
+          <div className="sc-note">{t('scouting.attrsNote')}</div>
           <AttrGrid game={game} p={p} rival={compare ? best : null} />
         </div>
       )}
-      {watched && <div className="meta" style={{ margin: '6px 14px', fontWeight: 700 }}><Glyph name="scout" /> {t(watchWeeks(game, p) === 1 ? 'scouting.watchingOne' : 'scouting.watching', { n: watchWeeks(game, p) })}</div>}
-      {msg && <div className="meta" style={{ margin: '6px 14px', color: 'var(--gold)', fontWeight: 700 }}>{msg}</div>}
-      <div className="btn-row" style={{ margin: '12px 14px 4px' }}>
+      {watched && <div className="sc-note sc-watch"><Glyph name="scout" /> {t(watchWeeks(game, p) === 1 ? 'scouting.watchingOne' : 'scouting.watching', { n: watchWeeks(game, p) })}</div>}
+      {msg && <div className="mk-reply">{msg}</div>}
+      <div className="btn-row mk-btns sc-btns">
         {!ours && (
-          <button className={`btn ${listed ? '' : 'ghost'}`} onClick={() => toggleShortlist(p.id)}>
+          <button className={`btn mk-out${listed ? ' on' : ' ghost'}`} onClick={() => toggleShortlist(p.id)}>
             {t(listed ? 'scouting.unlist' : 'scouting.shortlist')}
           </button>
         )}
-        {!ours && <button className="btn gold" onClick={() => toPlayer(true)}>{t('scouting.makeOffer')}</button>}
+        {!ours && <button className="btn gold mk-go" onClick={() => toPlayer(true)}>{t('scouting.makeOffer')}</button>}
       </div>
-      <div className="btn-row" style={{ margin: '4px 14px 4px' }}>
+      <div className="btn-row mk-btns sc-btns">
         {/* THE SCOUT IN PERSON (1.9.12): the shortlist reads a man as far as a
             proper report; the full file, exact numbers and character, is the
             chief scout's own work, a man at a time (scout.ts) */}
         {!ours && (watched || knowledge(game, p) < 100) && (
-          <button className={`btn ${watched ? '' : 'ghost'}`} onClick={() => { const r = toggleScoutWatch(game, p.id); setMsg(t(r.k, r.v)); touch() }}>
+          <button className={`btn mk-out${watched ? ' on' : ' ghost'}`} onClick={() => { const r = toggleScoutWatch(game, p.id); setMsg(t(r.k, r.v)); touch() }}>
             {t(watched ? 'scouting.watchStop' : 'scouting.watch')}
           </button>
         )}
-        <button className="btn" onClick={() => toPlayer(false)}>{t('scouting.toPlayer')}</button>
+        <button className="btn mk-out" onClick={() => toPlayer(false)}>{t('scouting.toPlayer')}</button>
       </div>
-      <div className="btn-row" style={{ margin: '4px 14px 4px' }}>
-        <button className="btn ghost" onClick={onClose}>{t('scouting.close')}</button>
+      <div className="btn-row mk-btns sc-btns">
+        <button className="btn ghost mk-quiet sc-close" onClick={onClose}>{t('scouting.close')}</button>
       </div>
     </Veil>
   )
@@ -272,12 +269,11 @@ function ShortlistRows({ onOpen }: { onOpen: (id: number) => void }) {
   const men = game.shortlist.map(id => game.players[id]).filter(Boolean)
   if (!men.length) return null
   return (
-    <>
-      <SectionTitle sub={t('transfers.shortlistSub')}>{t('transfers.shortlist')}</SectionTitle>
+    <Section className="ln-group sc-sec" title={t('transfers.shortlist')} sub={t('transfers.shortlistSub')} right={<b className="k-n">{men.length}</b>}>
       <div className="scout-list">
         {men.map(p => <ScoutRow key={p.id} game={game} p={p} rec={null} onOpen={() => onOpen(p.id)} />)}
       </div>
-    </>
+    </Section>
   )
 }
 
@@ -287,15 +283,15 @@ function WatchRows({ onOpen }: { onOpen: (id: number) => void }) {
   const slots = watchSlots(game)
   const men = scoutWatchList(game).map(id => game.players[id]).filter(Boolean)
   return (
-    <>
-      <SectionTitle sub={slots > 0 ? t('scouting.watchSub', { n: men.length, slots }) : t('transfers.noChiefScout')}>{t('scouting.watchTitle')}</SectionTitle>
-      {!men.length && <div className="muted" style={{ padding: '4px 14px 10px', fontSize: '0.8125rem' }}>{t('scouting.watchEmpty')}</div>}
+    <Section className="ln-group sc-sec" title={t('scouting.watchTitle')} right={slots > 0 ? <b className="k-n">{men.length}/{slots}</b> : undefined}
+      sub={slots > 0 ? undefined : t('transfers.noChiefScout')}>
+      {!men.length && <div className="mk-empty">{t('scouting.watchEmpty')}</div>}
       {men.length > 0 && (
         <div className="scout-list">
           {men.map(p => <ScoutRow key={p.id} game={game} p={p} rec={null} onOpen={() => onOpen(p.id)} />)}
         </div>
       )}
-    </>
+    </Section>
   )
 }
 
@@ -304,20 +300,18 @@ function ScoutAssignment() {
   const game = useStore(s => s.game)!
   const touch = useStore(s => s.touch)
   return (
-    <div className="card">
-      <div className="fact-label">{t('transfers.scoutingAssignment')}</div>
-      <div className="meta" style={{ marginBottom: 6 }}>
-        {t('transfers.assignmentNote', { unassigned: game.scoutFocus ? '' : t('transfers.unassigned') })}
-      </div>
-      <div className="chips" style={{ padding: 0 }}>
+    <Section className="ln-group sc-sec" title={t('transfers.scoutingAssignment')} help="scouting.assignment">
+      {/* the leagues as words; the one the network watches is green over a
+          line. A tap on it again leaves the network unassigned. */}
+      <div className="sc-leagues" role="radiogroup" aria-label={t('transfers.scoutingAssignment')}>
         {scoutLeagues(game).map(c => (
-          <button key={c.id} className="chip" onClick={() => { game.scoutFocus = game.scoutFocus === c.id ? null : c.id; touch() }}
-            style={{ minHeight: 38, ...(game.scoutFocus === c.id ? { borderColor: 'var(--gold)', color: 'var(--info)', fontWeight: 700 } : {}) }}>
-            {game.scoutFocus === c.id && <><Glyph name="scout" /> </>}{compLabel(c.short)}
+          <button key={c.id} type="button" role="radio" aria-checked={game.scoutFocus === c.id} className={`sc-league${game.scoutFocus === c.id ? ' on' : ''}`}
+            onClick={() => { game.scoutFocus = game.scoutFocus === c.id ? null : c.id; touch() }}>
+            {compLabel(c.short)}
           </button>
         ))}
       </div>
-    </div>
+    </Section>
   )
 }
 
@@ -335,6 +329,9 @@ function ScoutCommission() {
   const [maxFee, setMaxFee] = useState(0)
   const [aim, setAim] = useState<BriefAim | 'any'>('any')
   const [msg, setMsg] = useState('')
+  // the trip's length is chosen, then one button sends him (2.0: one filled
+  // button where there were three)
+  const [months, setMonths] = useState<SearchMonths>(6)
   const abs = game.season * 100 + game.week
   const record = scoutRecord(game)
   const budget = game.clubs[game.userClubId]?.budget ?? 0
@@ -344,78 +341,66 @@ function ScoutCommission() {
   const out = game.commission
   const weeksLeft = out ? Math.max(1, weeksBetween100(out.done, abs)) : 0
   return (
-    <>
-      <SectionTitle sub={man ? t('transfers.scoutBadge', { name: man.name, badge: badgeLabel(tier).toLowerCase() }) : t('transfers.noChiefScout')}>{t('transfers.commissionedSearch')}</SectionTitle>
-      <div className="card">
-        {!man && (
-          <div className="meta">
-            {t('transfers.nobodyToSend')}
-          </div>
-        )}
-        {man && out && (
-          <div className="meta">
-            <Glyph name="scout" /> <b>{t('transfers.onTheRoad', { name: man.name })}</b>
-            {t('transfers.briefLine', {
-              months: out.months,
-              pos: out.pos !== 'any' ? t('transfers.briefForPos', { pos: posName(out.pos).toLowerCase() }) : t('transfers.briefForAnyone'),
-              league: out.leagueId ? t('transfers.briefInLeague', { league: compLabel(game.comps[out.leagueId]?.short) ?? t('transfers.focusLeague') }) : '',
-            })}
-            {t(weeksLeft === 1 ? 'transfers.reportsBackOne' : 'transfers.reportsBack', { n: weeksLeft, g: man.g ?? 'm' })}
-          </div>
-        )}
-        {man && !out && (
-          <>
-            <div className="meta" style={{ marginBottom: 6 }}>
-              {t('transfers.longerTrip', {
-                g: game.staffPeople?.scout?.g ?? 'm',
-                where: game.scoutFocus
-                  ? t('transfers.watchesLeague', { league: compLabel(game.comps[game.scoutFocus]?.short) ?? t('transfers.focusLeague') })
-                  : t('transfers.watchesWorld'),
-              })}
-            </div>
-            {/* THE BRIEF ON ONE ROW, THE THREE TRIPS ON THE NEXT (owner, 1.5.8:
-                "all three buttons should be below on the same line"). Each
-                trip takes a third of the row, so they compare at a glance. */}
-            <select className="inline-input" style={{ margin: '0 0 8px', width: '100%' }} value={pos} aria-label={t('transfers.filterPosition')}
+    <Section className="ln-group sc-sec sc-search" title={t('transfers.commissionedSearch')} help="scouting.search"
+      sub={man ? t('transfers.scoutBadge', { name: man.name, badge: badgeLabel(tier).toLowerCase() }) : t('transfers.noChiefScout')}>
+      {!man && <div className="mk-empty">{t('transfers.nobodyToSend')}</div>}
+      {man && out && (
+        <div className="sc-road">
+          <Glyph name="scout" /> <b>{t('transfers.onTheRoad', { name: man.name })}</b>
+          {t('transfers.briefLine', {
+            months: out.months,
+            pos: out.pos !== 'any' ? t('transfers.briefForPos', { pos: posName(out.pos).toLowerCase() }) : t('transfers.briefForAnyone'),
+            league: out.leagueId ? t('transfers.briefInLeague', { league: compLabel(game.comps[out.leagueId]?.short) ?? t('transfers.focusLeague') }) : '',
+          })}
+          {t(weeksLeft === 1 ? 'transfers.reportsBackOne' : 'transfers.reportsBack', { n: weeksLeft, g: man.g ?? 'm' })}
+        </div>
+      )}
+      {man && !out && (
+        <>
+          {/* THE SPECIFICATION (1.9.12): what the manager actually wants,
+              which a position and a league could not say. Four lines. */}
+          <div className="scout-spec sc-spec">
+            <select className="inline-input" value={pos} aria-label={t('transfers.filterPosition')}
               onChange={e => setPos(e.target.value as Pos | 'any')}>
               <option value="any">{t('transfers.anyPosition')}</option>
               {POS_ORDER.map(p => <option key={p} value={p}>{posName(p)}</option>)}
             </select>
-            {/* THE SPECIFICATION (1.9.12): what the manager actually wants,
-                which a position and a league could not say */}
-            <div className="scout-spec">
-              <select className="inline-input" value={aim} aria-label={t('scouting.specAim')} onChange={e => setAim(e.target.value as BriefAim | 'any')}>
-                <option value="any">{t('scouting.aimAny')}</option>
-                <option value="now">{t('scouting.aimNow')}</option>
-                <option value="future">{t('scouting.aimFuture')}</option>
-              </select>
-              <select className="inline-input" value={maxAge} aria-label={t('scouting.specAge')} onChange={e => setMaxAge(Number(e.target.value))}>
-                <option value={0}>{t('scouting.anyAge')}</option>
-                {[21, 23, 25, 28].map(n => <option key={n} value={n}>{t('scouting.ageUpTo', { n })}</option>)}
-              </select>
-              <select className="inline-input" value={maxFee} aria-label={t('scouting.specFee')} onChange={e => setMaxFee(Number(e.target.value))}>
-                <option value={0}>{t('scouting.anyFee')}</option>
-                {fees.map(f => <option key={f} value={f}>{t('scouting.feeUpTo', { fee: fmtMoney(f) })}</option>)}
-              </select>
-            </div>
-            <div style={{ display: 'flex', gap: 8 }}>
-              {([3, 6, 9] as SearchMonths[]).map(m => (
-                <button key={m} className="btn gold" style={{ flex: '1 1 0', minWidth: 0, padding: '9px 4px', fontSize: '0.75rem', lineHeight: 1.25 }}
-                  onClick={() => { setMsg(commissionScout(game, pos, m, { maxAge: maxAge || undefined, maxFee: maxFee || undefined, aim: aim === 'any' ? undefined : aim })); touch() }}>
-                  {t('transfers.months', { n: m })}<br />
-                  <span style={{ fontSize: '0.6875rem', fontWeight: 500 }}>{fmtMoney(searchFee(m, Math.max(1, tier)))}</span>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-        {msg && <div className="meta" style={{ marginTop: 6, color: 'var(--gold)', fontWeight: 700 }}>{msg}</div>}
-        {/* HIS RECORD (1.9.12): of the calls that can be judged, how many held */}
-        {man && <div className="meta muted" style={{ marginTop: 8, fontSize: '0.75rem' }}>
-          {record.judged ? t('scouting.record', { held: record.held, judged: record.judged }) : t('scouting.recordNone')}
-        </div>}
-      </div>
-    </>
+            <select className="inline-input" value={aim} aria-label={t('scouting.specAim')} onChange={e => setAim(e.target.value as BriefAim | 'any')}>
+              <option value="any">{t('scouting.aimAny')}</option>
+              <option value="now">{t('scouting.aimNow')}</option>
+              <option value="future">{t('scouting.aimFuture')}</option>
+            </select>
+            <select className="inline-input" value={maxAge} aria-label={t('scouting.specAge')} onChange={e => setMaxAge(Number(e.target.value))}>
+              <option value={0}>{t('scouting.anyAge')}</option>
+              {[21, 23, 25, 28].map(n => <option key={n} value={n}>{t('scouting.ageUpTo', { n })}</option>)}
+            </select>
+            <select className="inline-input" value={maxFee} aria-label={t('scouting.specFee')} onChange={e => setMaxFee(Number(e.target.value))}>
+              <option value={0}>{t('scouting.anyFee')}</option>
+              {fees.map(f => <option key={f} value={f}>{t('scouting.feeUpTo', { fee: fmtMoney(f) })}</option>)}
+            </select>
+          </div>
+          {/* THE THREE TRIPS SIDE BY SIDE (owner, 1.5.8), each its length
+              over its fee; the chosen one green over a line */}
+          <div className="sc-trips" role="radiogroup" aria-label={t('transfers.commissionedSearch')}>
+            {([3, 6, 9] as SearchMonths[]).map(m => (
+              <button key={m} type="button" role="radio" aria-checked={months === m} className={`sc-trip${months === m ? ' on' : ''}`} onClick={() => setMonths(m)}>
+                <span>{t('transfers.months', { n: m })}</span>
+                <b className="k-n">{fmtMoney(searchFee(m, Math.max(1, tier)))}</b>
+              </button>
+            ))}
+          </div>
+          <button className="btn gold mk-go sc-send"
+            onClick={() => { setMsg(commissionScout(game, pos, months, { maxAge: maxAge || undefined, maxFee: maxFee || undefined, aim: aim === 'any' ? undefined : aim })); touch() }}>
+            {t('scouting.sendScout')}
+          </button>
+        </>
+      )}
+      {msg && <div className="mk-reply">{msg}</div>}
+      {/* HIS RECORD (1.9.12): of the calls that can be judged, how many held */}
+      {man && <div className="sc-note sc-record">
+        {record.judged ? t('scouting.record', { held: record.held, judged: record.judged }) : t('scouting.recordNone')}
+      </div>}
+    </Section>
   )
 }
 
@@ -433,21 +418,17 @@ function ScoutReports() {
   const reports = [...game.news].filter(n => n.tag === 'scout').sort((a, b) => b.id - a.id).slice(0, 10)
   if (!reports.length) return null
   return (
-    <>
-      <SectionTitle sub={t('transfers.scoutReportsSub')}>{t('transfers.scoutReports')}</SectionTitle>
-      <div className="card" style={{ padding: '2px 10px' }}>
-        {reports.map((n, i) => (
-          <div key={n.id} style={{ padding: '6px 0', borderTop: i ? '1px solid var(--border)' : undefined }}
-            {...rowNav(() => setOpenId(openId === n.id ? null : n.id))} aria-expanded={openId === n.id}>
-            <div className="meta" style={{ fontSize: '0.6875rem' }}>{weekDate(n.season, n.week)}</div>
-            <div style={{ fontWeight: 700, fontSize: '0.8125rem', lineHeight: 1.3 }}>{newsSubject(n)}</div>
-            {openId === n.id && (
-              <div className="meta" style={{ whiteSpace: 'pre-line', fontSize: '0.75rem', marginTop: 3 }}>{plainNews(newsBody(n))}</div>
-            )}
-          </div>
-        ))}
-      </div>
-    </>
+    <Section className="ln-group sc-sec" title={t('transfers.scoutReports')} right={<b className="k-n">{reports.length}</b>}>
+      {/* each report a row: the date, the subject; a tap opens it where it is */}
+      {reports.map(n => (
+        <button key={n.id} type="button" className={`sc-rep${openId === n.id ? ' open' : ''}`}
+          onClick={() => setOpenId(openId === n.id ? null : n.id)} aria-expanded={openId === n.id}>
+          <span className="sc-date">{weekDate(n.season, n.week)}</span>
+          <b>{newsSubject(n)}</b>
+          {openId === n.id && <span className="sc-rep-body">{plainNews(newsBody(n))}</span>}
+        </button>
+      ))}
+    </Section>
   )
 }
 
@@ -459,12 +440,14 @@ export function ScoutingBody({ initial, preview }: { initial?: number; preview?:
   useEffect(() => { if (initial != null) setOpen(initial) }, [initial])
   return (
     <>
-      <ScoutRecList onOpen={setOpen} limit={preview ? 3 : undefined} />
-      {!preview && <WatchRows onOpen={setOpen} />}
-      <ShortlistRows onOpen={setOpen} />
-      <ScoutCommission />
-      <ScoutAssignment />
-      <ScoutReports />
+      <Sheet className="mk-sheet sc-sheet ln">
+        <ScoutRecList onOpen={setOpen} limit={preview ? 3 : undefined} />
+        {!preview && <WatchRows onOpen={setOpen} />}
+        <ShortlistRows onOpen={setOpen} />
+        <ScoutCommission />
+        <ScoutAssignment />
+        <ScoutReports />
+      </Sheet>
       {open != null && <ScoutSheet playerId={open} onClose={() => setOpen(null)} />}
     </>
   )
@@ -485,27 +468,28 @@ export default function Scouting({ initial }: { initial?: number }) {
   const watching = scoutWatchList(game).length
   return (
     <>
-      <div className="p9 sc9-top">
-        <FigureRow>
-          <Figure value={verdicts} label={t('scouting.n9Verdicts')} size="lg" still />
-          <Figure value={watching} unit={`/${slots}`} label={t('scouting.n9InPerson')} size="lg" still />
-          <Figure value={game.shortlist.length} label={t('scouting.n9Shortlist')} size="lg" still />
-        </FigureRow>
-      </div>
-      <div className="tab-bar seg9">
-        <button className={tab === 'players' ? 'active' : ''} onClick={() => setTab('players')}>{t('scouting.tab9Players')}</button>
-        <button className={tab === 'scouts' ? 'active' : ''} onClick={() => setTab('scouts')}>{t('scouting.tab9Scouts')}</button>
-      </div>
-      {tab === 'players' && <>
-        <ScoutRecList onOpen={setOpen} />
-        <WatchRows onOpen={setOpen} />
-        <ShortlistRows onOpen={setOpen} />
-      </>}
-      {tab === 'scouts' && <>
-        <ScoutCommission />
-        <ScoutAssignment />
-        <ScoutReports />
-      </>}
+      {/* THE HEAD (2.0, as the Player page): three figures, then the tabs
+          as words */}
+      <MkHead className="sc9-top" figs={[
+        { key: 'v', v: verdicts, l: t('scouting.n9Verdicts') },
+        { key: 'w', v: <>{watching}<small>/{slots}</small></>, l: t('scouting.n9InPerson') },
+        { key: 's', v: game.shortlist.length, l: t('scouting.n9Shortlist') },
+      ]} tabs={<Tabs value={tab} onChange={setTab} tabs={[
+        { id: 'players', label: t('scouting.tab9Players') },
+        { id: 'scouts', label: t('scouting.tab9Scouts') },
+      ]} />} />
+      <Sheet className="mk-sheet sc-sheet ln">
+        {tab === 'players' && <>
+          <ScoutRecList onOpen={setOpen} />
+          <WatchRows onOpen={setOpen} />
+          <ShortlistRows onOpen={setOpen} />
+        </>}
+        {tab === 'scouts' && <>
+          <ScoutCommission />
+          <ScoutAssignment />
+          <ScoutReports />
+        </>}
+      </Sheet>
       {open != null && <ScoutSheet playerId={open} onClose={() => setOpen(null)} />}
       <div className="spacer" />
     </>

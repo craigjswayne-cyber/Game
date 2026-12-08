@@ -5235,6 +5235,7 @@
     "unofficialBody_f": "PHASE : Rugby Manager n'est ni affilié, ni approuvé, ni sous licence d'une joueuse, d'un club, d'une ligue ou d'une fédération. Les noms de clubs sont réels ; les compétitions, les stades et les sponsors sont renommés ou inventés. Les noms des joueuses sont réels, utilisés pour identifier des personnes dans une base de données sportive et pour rien d'autre. Aucun écusson, maillot ou logo officiel n'est inclus."
   },
   "scouting": {
+    "sendScout": "Envoyer le recruteur",
     "tab9Scouts": "Recruteurs",
     "tab9Players": "Joueurs",
     "n9Shortlist": "Liste restreinte",
@@ -11335,6 +11336,21 @@
         "title": "Connaissance du joueur",
         "body": "Ce que vos recruteurs savent d'un joueur, de 0 à 100. Elle monte à force de l'observer. Tant qu'elle est basse, niveau et plafond sont des fourchettes. Vos joueurs sont connus à fond.",
         "example": "Exemple : un plafond de 70-85 devient un seul chiffre quand la connaissance grandit."
+      },
+      "verdicts": {
+        "title": "Le rapport du recruteur",
+        "body": "Chaque verdict est l'avis du recruteur en chef sur un joueur : son niveau actuel, son plafond et s'il faut le recruter. Un meilleur recruteur et un suivi plus long le rendent plus sûr. Touchez un nom pour tout lire.",
+        "example": ""
+      },
+      "search": {
+        "title": "Prospection",
+        "body": "Envoyez le recruteur en chef trois, six ou neuf mois avec un cahier des charges : poste, objectif, âge et prix. Une mission longue coûte plus et trouve plus de joueurs, et de meilleurs. Les noms arrivent dans le rapport.",
+        "example": ""
+      },
+      "assignment": {
+        "title": "Mission de recrutement",
+        "body": "Vos recruteurs suivent chaque semaine tous les joueurs d'un championnat. La présélection donne un vrai rapport sur un joueur ; le dossier complet demande le recruteur en chef en personne.",
+        "example": ""
       }
     },
     "transfers": {

@@ -5182,6 +5182,7 @@
   "unofficialBody_f": "PHASE: Rugby Manager non è affiliato, approvato o autorizzato da alcuna giocatrice, club, lega o federazione. I nomi dei club sono reali; competizioni, stadi e sponsor sono rinominati o inventati. I nomi delle giocatrici sono reali, usati per identificare persone in un database sportivo e per nient'altro. Non è incluso alcuno stemma, maglia o logo ufficiale."
  },
  "scouting": {
+  "sendScout": "Manda l'osservatore",
   "tab9Scouts": "Osservatori",
   "tab9Players": "Giocatori",
   "n9Shortlist": "Lista ristretta",
@@ -11144,6 +11145,21 @@
    }
   },
   "scouting": {
+   "verdicts": {
+    "title": "La relazione dell'osservatore",
+    "body": "Ogni verdetto è il giudizio del capo osservatore su un giocatore: livello attuale, tetto e se ingaggiarlo. Un osservatore migliore e un'osservazione più lunga lo rendono più sicuro. Tocca un nome per il rapporto completo.",
+    "example": ""
+   },
+   "search": {
+    "title": "Osservazione",
+    "body": "Manda il capo osservatore via tre, sei o nove mesi con un incarico: ruolo, obiettivo, età e prezzo. I viaggi lunghi costano di più e trovano più giocatori, e migliori. I nomi arrivano nel rapporto dell'osservatore.",
+    "example": ""
+   },
+   "assignment": {
+    "title": "Incarico di osservazione",
+    "body": "I tuoi osservatori seguono ogni settimana tutti i giocatori di un campionato. La lista dei preferiti dà un vero rapporto su un giocatore; il fascicolo completo richiede il capo osservatore di persona.",
+    "example": ""
+   },
    "knowledge": {
     "title": "Conoscenza del giocatore",
     "body": "Quanto i tuoi osservatori conoscono un giocatore, da 0 a 100. Sale mentre lo seguono. Finché è bassa, abilità e potenziale sono fasce. I tuoi giocatori li conosci del tutto.",
