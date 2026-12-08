@@ -2,8 +2,7 @@ import { useMemo, useState } from 'react'
 import { useStore } from '../../store'
 import { teamShort } from '../../game/matchEngine'
 import { ClubLink, Nat } from '../components'
-import { Section, Sheet } from '../kit/index'
-import { Disc } from '../Disc'
+import { Code, Section, Sheet } from '../kit/index'
 import { t, compLabel } from '../../game/i18n'
 import { leadRow, onesToWatch } from '../../game/scout'
 import { lastLeagueWeek, leagueRoundOf, roundXV } from '../../game/dreamxv'
@@ -40,10 +39,9 @@ export default function DreamTeam() {
 
   const tile = (i: number) => {
     const { slot, p } = xv[i]
-    const club = p?.clubId ? game.clubs[p.clubId] : null
     return (
       <div key={i} className="dt-tile" {...(p ? rowNav(() => go('player', p.id)) : {})}>
-        {club ? <Disc club={club} num={slot.shirt} size={36} /> : <div style={{ width: 36, height: 36, opacity: .2 }}>-</div>}
+        <b className="k-n dt-no">{slot.shirt}</b>
         <span className="dt-name">{p ? surname(p.name) : '-'}</span>
         <span className="dt-score">{p?.lastR?.toFixed(1) ?? ''}</span>
       </div>
@@ -71,7 +69,6 @@ export default function DreamTeam() {
           </div>
           {lastWeek > 0 && best?.p && bestClub && (
             <div className="dt9-best" data-dt9-best {...rowNav(() => go('player', best.p!.id))}>
-              <Disc club={bestClub} num={best.slot.shirt} size={40} />
               <span><b className="k-n">{best.p.lastR!.toFixed(1)}</b><span>{surname(best.p.name)}</span></span>
             </div>
           )}
@@ -106,10 +103,9 @@ function OnesToWatch({ leagueId }: { leagueId: string }) {
     <Sheet className="dt9-watch" data-dt9-watch>
       <Section title={t('world.dtOnesToWatch')} help="world.watch" right={kids.length ? String(kids.length) : undefined}>
         {kids.map(p => {
-          const club = p.clubId ? game.clubs[p.clubId] : null
           return (
             <div key={p.id} className="dt9-kid" {...rowNav(() => go('player', p.id))}>
-              <Disc club={club ?? undefined} num={p.pos} size={30} label={p.pos} />
+              <Code>{p.pos}</Code>
               <span className="dt9-kid-who">
                 <b>{p.name}</b>
                 <span>{p.clubId ? <ClubLink g={game} clubId={p.clubId}>{teamShort(game, p.clubId)}</ClubLink> : t('world.dtFreeAgent')}</span>
