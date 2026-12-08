@@ -16,7 +16,7 @@
 .app .content .p9b .p9b-line .flag { vertical-align: -1px; }
 .app .content .p9b .p9b-club { position: relative; display: inline; min-height: 0; padding: 0; margin: 0; background: none; border: 0; color: var(--primary); font-size: var(--t-b3); font-weight: var(--t-bw); }
 /* the club's name keeps a 44px target without growing its line */
-.app .content .p9b .p9b-club::after { content: ''; position: absolute; left: -8px; right: -8px; top: -16px; bottom: -16px; }
+.app .content .p9b .p9b-club::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100% + 16px, 48px); height: 48px; transform: translate(-50%, -50%); }
 .app .content .p9b .p9b-inj { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; color: var(--text-negative); font-size: var(--t-b3); }
 
 /* the four figures: condensed, 24, the label quiet under each */
