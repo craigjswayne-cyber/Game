@@ -9,14 +9,12 @@ import { HEAD_INJURIES, canPlayThrough, flareChance, playThrough, restKnock, wee
 import { canPhysioFavour } from '../../game/rewarded'
 import { rewardedAvailable } from '../../game/monetise'
 import '../styles/s9-medical.css'
-import { PosBadge, SectionTitle, RewardedButton, spotNote, Stars } from '../components'
+import { RewardedButton, spotNote, Stars } from '../components'
 import FullFitness from '../FullFitness'
-import { Disc } from '../Disc'
-import { Bar, Figure, FigureRow, Help } from '../kit/index'
+import { Bar, Figure, FigureRow, Help, Notes, Section, Sheet } from '../kit/index'
 import { t } from '../../game/i18n'
 import { rowNav } from '../rowNav'
 import { Veil } from '../Veil'
-import { acc } from '../accent'
 import { physioReport } from '../../game/physio'
 import { loadOf } from '../../game/retrain'
 import { noteUse } from '../../game/usage'
@@ -78,51 +76,59 @@ export default function Medical() {
   // only when there are any. A card with no buttons can carry a short note
   // saying why (a head injury) instead of leaving a gap.
   type Row = { pill?: { text: string; tone: 'short' | 'mid' | 'long' }; info: React.ReactNode; extra?: React.ReactNode; act?: React.ReactNode[]; note?: string; back?: number }
-  const section = (title: string, sub: string | undefined, rows: Player[], render: (p: Player) => Row) =>
-    rows.length === 0 ? null : (
-      <>
-        {/* a section's line says why it exists, so it lives behind its "?" */}
-        <SectionTitle help={sub}>{title}</SectionTitle>
+  /** the facts each heading used to carry under it, gathered into Notes at
+   *  the foot of the sheet (only for the sections on screen) */
+  const notes: { title: string; sub: string }[] = []
+  const section = (title: string, sub: string | undefined, rows: Player[], render: (p: Player) => Row, count?: number) => {
+    if (rows.length === 0) return null
+    if (sub) notes.push({ title, sub })
+    return (
+      /* A MAN A ROW (2.0, the approved list look): his name bold, his
+         position and what is wrong under it, his time out as the figure on
+         the right in its colour role, his way back as a thin line, and his
+         doors as words in the action colour. No boxes and no discs. */
+      <Section className="ln-group med9-sec" title={title} right={count != null ? String(count) : undefined}>
         <div className="med-list">
           {rows.map(p => {
             const { pill, info, extra, act, note, back } = render(p)
             const acts = (act ?? []).filter(Boolean)
             return (
-              <div key={p.id} className="card med-card" {...rowNav(() => go('player', p.id))}>
+              <div key={p.id} className="med-card med9-row" {...rowNav(() => go('player', p.id))}>
                 <div className="med-head">
-                  <Disc colors={kit} num={p.pos} size={30} label={p.pos} />
-                  <span className="med-name">{p.name}</span>
-                  {pill && <span className={`med-pill ${pill.tone}`}>{pill.text}</span>}
+                  <span className="med9-text">
+                    <span className="med-name">{p.name}</span>
+                    <span className="med-info">{t(`pos.${p.pos}`)}{info != null && info !== '' && <> · {info}</>}</span>
+                  </span>
+                  {pill && <span className={`med-pill k-n ${pill.tone}`}>{pill.text}</span>}
                 </div>
-                {info != null && <div className="med-info">{info}</div>}
                 {/* his way back: the share of the lay-off already done */}
                 {back != null && <Bar className="med9-back" value={back * 100} tone="action" title={pill?.text} />}
                 {extra && <div className="med-extra">{extra}</div>}
                 {acts.length > 0
                   ? <div className="med-acts">{acts}</div>
                   : note && <div className="med-note">{note}</div>}
-                {msg?.id === p.id && <div className="med-msg">{msg.text}</div>}
+                {msg?.id === p.id && <div className="med-msg" role="status">{msg.text}</div>}
               </div>
             )
           })}
         </div>
-      </>
+      </Section>
     )
+  }
   // the lead's three figures, read off the same lists as the rows below
   const outN = injured.length + banned.length
   const doubtN = knocks.length + rusty.length
   const riskN = physioReport(game).rows.length
-  const kit = club.colors
   const allClear = !injured.length && !rusty.length && !banned.length && !tired.length && !loaded.length && !away.length && !knocks.length
 
   return (
     <>
-      {/* one line, a square bar flush to the edge (owner, round 2: "square
-          left bars everywhere"). A vacant post keeps its wrap: that line is
-          the only place the room says where to hire one. */}
-      {/* THE ROOM AT A GLANCE (2.0 stage 9): the counts as big figures, the
-          physio's line under them. A vacant post still says where to hire. */}
-      <div className="p9 med9-top">
+      {/* THE ROOM ON ONE SHEET (2.0, the approved menu look): the counts as
+          three figures, the physio's line under them, his report, then a
+          group a section, each man a row. No boxes; the quiet facts each
+          heading carried are in Notes at the foot. */}
+      <Sheet className="med9-sheet ln">
+      <Section className="med9-top">
         {/* three figures (MENUS-DIRECTION 6): out today, doubtful for the
             weekend, at risk on the physio's read */}
         <FigureRow className="med9-figs">
@@ -130,6 +136,8 @@ export default function Medical() {
           <Figure value={doubtN} label={t('medical.n9Doubtful')} tone={doubtN ? 'gold' : undefined} size="lg" still />
           <Figure value={riskN} label={t('medical.n9AtRisk')} tone={riskN ? 'gold' : undefined} size="lg" still />
         </FigureRow>
+        {/* a vacant post keeps its words: that line is the only place the
+            room says where to hire one */}
         <div className={'med-staff med9-staff' + (game.staff.physio === 0 ? ' wrap' : '')}>
           <b>{game.staffPeople?.physio
             ? t('medical.physioNamed', { name: game.staffPeople.physio.name })
@@ -138,13 +146,13 @@ export default function Medical() {
             ? t('medical.physioVacant')
             : t('medical.physioShorter', { pct: game.staff.physio * 12 })}
         </div>
-      </div>
+      </Section>
 
       {/* a search box is for a long list: under seven men it was a half-width
           box in the way. Kept while something is typed, so it can be cleared. */}
       {(hurtCount > 6 || !!q) && (
-        <div className="med-search">
-          <input className="inline-input" placeholder={t('medical.findPlayer')} aria-label={t('medical.findPlayer')} value={query}
+        <div className="med-search med9-search">
+          <input placeholder={t('medical.findPlayer')} aria-label={t('medical.findPlayer')} value={query}
             onChange={e => setQuery(e.target.value)} />
         </div>
       )}
@@ -159,13 +167,13 @@ export default function Medical() {
       <PhysioReportCard />
 
       {allClear && (
-        <div className="card center bar-sq" style={{ ...acc('var(--text-positive)') }}>
-          <h3 style={{ fontSize: '1rem' }}>{t(q ? 'medical.nothingOnHim' : 'medical.quietRoom')}</h3>
-          <div className="meta">{t(q ? 'medical.nothingOnHimSub' : 'medical.quietRoomSub')}</div>
+        <div className="med9-clear">
+          <b>{t(q ? 'medical.nothingOnHim' : 'medical.quietRoom')}</b>
+          <span>{t(q ? 'medical.nothingOnHimSub' : 'medical.quietRoomSub')}</span>
         </div>
       )}
 
-      {section(`${t('medical.treatmentRoom')} (${injured.length})`, undefined, injured, p => {
+      {section(t('medical.treatmentRoom'), undefined, injured, p => {
         /* ---- TWO DOORS, AND ONLY EVER ONE OF THEM IS A DECISION ----
            Owner, 1.5.8: the paid consult sat next to the free watch-an-ad
            button doing the same job. It nearly did. specialistConsult takes a
@@ -190,7 +198,7 @@ export default function Medical() {
         return {
           back: (total - left) / total,
           pill: { text: t('common.weeksOut', { n: left }), tone },
-          info: injuryDesc(p.injury!),
+          info: upFirst(injuryDesc(p.injury!)),
           extra: cover && <span className="gold">{t('medical.jokerCovered', { name: cover.name })}</span>,
           // PLAY THROUGH IT is never offered on a head injury, and the room
           // says so rather than leaving the button to go missing
@@ -238,7 +246,7 @@ export default function Medical() {
           ),
           ],
         }
-      })}
+      }, injured.length)}
 
       {section(t('medical.knockTitle'), t('medical.knockSub'), knocks, p => ({
         info: <span className="gold">{t('medical.knockRow', { n: Math.max(0, p.knock!.until - game.week), pct: Math.round(flareChance(p.knock!.early) * 100) })}</span>,
@@ -260,7 +268,9 @@ export default function Medical() {
       }))}
 
       {section(t('medical.returning'), t('medical.returningSub'), rusty, p => ({
-        info: <span className="gold">{t('medical.rusty', { n: p.rust ?? 0 })}</span>,
+        // the word is in capitals for the status chips elsewhere; here it
+        // sits in a sentence-case line
+        info: <span className="gold">{sentence(t('medical.rusty', { n: p.rust ?? 0 }))}</span>,
         act: [game.cottonWk !== game.season * 100 + game.week && (
           <button key="wool" className="btn ghost rowact"
             onClick={e => { e.stopPropagation(); setMsg({ id: p.id, text: cottonWool(game, p.id) }); touch() }}>
@@ -287,49 +297,53 @@ export default function Medical() {
       }))}
 
       {section(t('medical.awayFromClub'), t('medical.awayFromClubSub'), away, p => ({
-        info: <span className="gold" style={{ textTransform: 'uppercase' }}>{t(p.onLoan ? 'medical.onLoan' : 'medical.intlDuty')}</span>,
+        info: <span className="gold">{t(p.onLoan ? 'medical.onLoan' : 'medical.intlDuty')}</span>,
       }))}
+      {notes.length > 0 && (
+        <Notes>
+          {notes.map(n => <p key={n.title}><b>{n.title}.</b> {n.sub}</p>)}
+        </Notes>
+      )}
+      </Sheet>
       {/* the floor of the Medical Centre (owner, 1.9.17) */}
       <AdPlaceMark place="medical-foot" />
       <div className="spacer" />
       {jokerHurt && (
         <Veil onClose={() => setJokerHurt(null)}>
           <div className="grab" />
-          <div style={{ padding: '0 16px' }}>
+          <div className="med9-joker">
           {/* the joker's rule is a "?" beside the title (MENUS-DIRECTION 4) */}
           <div className="med9-jhead">
-            <h3 style={{ fontSize: '1rem', margin: '2px 0 6px' }}>{t('medical.jokerTitle', { hurt: jokerHurt.name })}</h3>
+            <h3>{t('medical.jokerTitle', { hurt: jokerHurt.name })}</h3>
             <Help id="medical.joker" />
           </div>
           {(() => {
             const pool = jokerCandidates(game, jokerHurt)
-            if (!pool.length) return <div className="meta">{t('medical.jokerNone')}</div>
+            if (!pool.length) return <div className="med9-jnone">{t('medical.jokerNone')}</div>
             return (
-              <div className="tblwrap">
-                <table className="dtable"><tbody>
-                  {pool.map(c => (
-                    <tr key={c.id}>
-                      <td><PosBadge pos={c.pos} /></td>
-                      <td className="name">{c.name} <span className="muted">{c.age}</span></td>
-                      <td><Stars ca={shownCa(game, c)} /></td>
-                      <td>
-                        <button className="btn gold rowact"
-                          onClick={() => {
-                            const r = signMedicalJoker(game, jokerHurt.id, c.id)
-                            setMsg({ id: jokerHurt.id, text: r.msg })
-                            setJokerHurt(null)
-                            touch()
-                          }}>
-                          {t('medical.jokerSign', { wage: fmtWage(jokerWage(c)) })}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody></table>
+              <div className="med9-jlist">
+                {pool.map(c => (
+                  <div key={c.id} className="med9-jrow" data-joker-cand={c.id}>
+                    <span className="med9-jtext">
+                      <b>{c.name}</b>
+                      <span>{t(`pos.${c.pos}`)} · {c.age}</span>
+                    </span>
+                    <Stars ca={shownCa(game, c)} />
+                    <button className="btn med9-jsign"
+                      onClick={() => {
+                        const r = signMedicalJoker(game, jokerHurt.id, c.id)
+                        setMsg({ id: jokerHurt.id, text: r.msg })
+                        setJokerHurt(null)
+                        touch()
+                      }}>
+                      {t('medical.jokerSign', { wage: fmtWage(jokerWage(c)) })}
+                    </button>
+                  </div>
+                ))}
               </div>
             )
           })()}
-          <button className="btn ghost block" style={{ marginTop: 10 }} onClick={() => setJokerHurt(null)}>
+          <button className="btn ghost block med9-jclose" onClick={() => setJokerHurt(null)}>
             {t('medical.jokerClose')}
           </button>
           </div>
@@ -355,28 +369,40 @@ function PhysioReportCard() {
   const who = game.staffPeople?.physio ? t('medical.physioNamed', { name: game.staffPeople.physio.name }) : t('medical.headPhysio')
   const loadKey = (l: string) => `training.load${l[0].toUpperCase()}${l.slice(1)}`
   return (
-    <div className="card physio-report" style={{ ...acc('var(--gold)') }} data-testid="physio-report">
-      <div className="fact-label">{t('medical.reportTitle', { who })}</div>
-      <div className="meta" style={{ marginTop: 2 }}>
+    /* the physio's report as a group of the sheet: his advice, the one
+       button that takes it, and the men he is worried about as rows, their
+       risk the word on the right in its colour */
+    <Section className="ln-group physio-report" data-testid="physio-report" title={t('medical.reportTitle', { who })}>
+      <div className="med9-rec">
         {t(`medical.rec${r.recommend[0].toUpperCase()}${r.recommend.slice(1)}`)}
       </div>
       {r.recommend !== load && (
-        <button className="btn ghost block" style={{ marginTop: 8 }}
+        <button className="btn ghost med9-setload"
           onClick={() => { noteUse('physio'); game.trainLoad = r.recommend; touch() }}>
           {t('medical.setLoad', { load_k: loadKey(r.recommend) })}
         </button>
       )}
       {r.rows.length > 0 && (
-        <div className="physio-rows" style={{ marginTop: 8 }}>
+        <div className="physio-rows">
           {r.rows.slice(0, 6).map(x => (
-            <div key={x.p.id} className="physio-row" {...rowNav(() => go('player', x.p.id))}>
-              <span className={`med-pill ${x.tier === 'high' ? 'long' : 'mid'}`}>{t(x.tier === 'high' ? 'medical.riskHigh' : 'medical.riskRaised')}</span>
-              <span className="med-name">{x.p.name}</span>
-              <span className="meta muted">{x.why.map(w => t(`medical.why_${w}`)).join(', ')}</span>
+            <div key={x.p.id} className="physio-row med9-row" {...rowNav(() => go('player', x.p.id))}>
+              <div className="med-head">
+                <span className="med9-text">
+                  <span className="med-name">{x.p.name}</span>
+                  <span className="med-info">{x.why.map(w => t(`medical.why_${w}`)).join(', ')}</span>
+                </span>
+                <span className={`med9-risk ${x.tier === 'high' ? 'long' : 'mid'}`}>{t(x.tier === 'high' ? 'medical.riskHigh' : 'medical.riskRaised')}</span>
+              </div>
             </div>
           ))}
         </div>
       )}
-    </div>
+    </Section>
   )
 }
+
+/** a line in sentence case: the first letter up, the rest down */
+const sentence = (s: string) => s ? s[0].toLocaleUpperCase() + s.slice(1).toLocaleLowerCase() : s
+
+/** the first letter up: a complaint is stored as it reads mid-sentence */
+const upFirst = (s: string) => s ? s[0].toLocaleUpperCase() + s.slice(1) : s
