@@ -290,7 +290,7 @@
 .tq .tq-sheet.ln { margin-top: 0; }
 
 /* roles: the count and the "?" on one line, the board as lines */
-.tq-count { display: flex; align-items: center; justify-content: space-between; min-height: 24px; margin-bottom: 8px; color: var(--t-label); }
+.tq-count { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: -10px 0 0; color: var(--t-label); }
 .app .content .tq .ln .tq-count .k-n { font-size: var(--t-h1); line-height: 1; color: var(--t-value); }
 .app .content .tq .ln .tq-pitch.form-pitch { border: 0; border-radius: 0; --chalk: var(--dg-chalk); }
 .app .content .tq .ln .tq-pitch .xvp-grass :is(.g-a, .g-b) { fill: none; }
@@ -362,7 +362,7 @@
 .app .content .tq .ln .tq-pod .preset-row { gap: 0 16px; }
 
 /* fine tune: the pitch in three zones as lines, a stepped choice under each */
-.app .content .tq .ln svg.dg.tq-zones { aspect-ratio: 120 / 20; overflow: visible; }
+.app .content .tq .ln svg.dg.tq-zones { aspect-ratio: 120 / 44; overflow: visible; }
 .app .content .tq .ln .tq-zone-cols { display: grid; margin-top: 8px; gap: 8px; align-items: start; }
 .app .content .tq .ln .tq-zone { align-items: center; text-align: center; padding: 0; gap: 6px; }
 .app .content .tq .ln .tq-chips { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 0; margin: 0; }
@@ -378,7 +378,8 @@
   font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); white-space: nowrap;
 }
 .app .content .tq .ln .preset-chip::before { content: none; }
-.app .content .tq .ln .preset-chip.on { background: none; color: var(--primary); box-shadow: inset 0 -2px 0 var(--primary); }
+.app .content .tq .ln .preset-chip { border-bottom: 2px solid transparent; }
+.app .content .tq .ln .preset-chip.on { background: none; color: var(--primary); border-bottom-color: var(--primary); }
 .app .content .tq .ln .preset-chip:active { background: none; opacity: .6; }
 
 /* the playbook: the board beside its move, the five slots two abreast, the
@@ -458,3 +459,18 @@
 .app .content .tq .ln .prep-detail .card { padding: 8px 0; border-top: 0; }
 /* the bench itself: one thin line under the eight */
 .app .content .tq .ln .tq-bench .b23-seats { margin-top: 0; padding-bottom: 12px; border-bottom: 1px solid var(--glass-line-2); }
+
+/* fixes from setpieceui: five focuses at 360 wide go three and two; on a
+   wide screen the prep column is narrow, so three abreast; the bench reads
+   down one column so the split, the eight and the briefs stay in that order */
+@media (max-width: 375px) {
+  .app .content .tq .ln .prep-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 8px; }
+}
+@media (min-width: 700px) {
+  .app .content .tq .ln .prep-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 8px; }
+  .app .content .tq .tq-sheet.ln[data-tq="bench"] { display: block; max-width: 560px; }
+}
+
+/* roles: the flat half pitch; a little taller than wide, as the concept's */
+.app .content .tq .ln .tq-pitch.form-pitch { aspect-ratio: 25 / 31; }
+.app .content .tq .ln .tq-pitch .form-chip { transform: translate(-50%, -14px); }

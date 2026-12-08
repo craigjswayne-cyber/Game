@@ -63,3 +63,32 @@ export function Choices({ cols = 4, className, style, children, ...rest }: HTMLA
 export function Line({ className, children, ...rest }: HTMLAttributes<HTMLDivElement> & { children?: ReactNode }) {
   return <div className={`ln-line${className ? ' ' + className : ''}`} {...rest}>{children}</div>
 }
+
+/** Where a spot on the half pitch is drawn: flat, top-down, halfway at the
+ *  top and our own posts at the foot. u is across (0 to 1), v is down. In
+ *  percent of the drawing, for the lines and the men alike. */
+export const pitchAt = (u: number, v: number) => ({ x: 4 + u * 92, y: v * 100 })
+
+/** A half pitch as hairlines: touchlines, halfway, the dashed 10, the 22,
+ *  the try line, the dead-ball line and the posts. No grass. Lay it under
+ *  absolutely placed marks using pitchAt. */
+export function HalfPitch({ className }: { className?: string }) {
+  const across = (v: number) => { const a = pitchAt(0, v), b = pitchAt(1, v); return { x1: a.x, y1: a.y, x2: b.x, y2: b.y } }
+  const ticks = [0.071, 0.214, 0.786, 0.929]
+  const post = (u: number) => pitchAt(u, 0.94)
+  return (
+    <svg className={`ln-half${className ? ' ' + className : ''}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <rect x={4} y={0.94 * 100} width={92} height={5.5} className="ln-shade" />
+      <g className="ln-chalk">
+        <line {...across(0.004)} />
+        <line x1={4} y1={0} x2={4} y2={99.5} /><line x1={96} y1={0} x2={96} y2={99.5} />
+        <line {...across(0.64)} />
+        <line {...across(0.94)} />
+        <line {...across(0.995)} />
+        <line {...across(0.165)} className="ln-dash" />
+        {[0.64, 0.94].flatMap(v => ticks.map(u => { const a = pitchAt(u, v - 0.012), b = pitchAt(u, v + 0.012); return <line key={`${u}${v}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} /> }))}
+      </g>
+      <line x1={post(0.465).x} y1={post(0.465).y} x2={post(0.535).x} y2={post(0.535).y} className="ln-bar" />
+    </svg>
+  )
+}

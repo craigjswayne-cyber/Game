@@ -94,3 +94,15 @@
 /* the one line for the chosen one */
 .app .content .ln .ln-line { margin: 8px 0 0; font-size: var(--t-b3); font-weight: var(--t-bw); line-height: 1.4; color: var(--t-label); }
 .app .content .ln .ln-line b { color: var(--t-value); }
+
+/* ---- the half pitch: hairlines only ---- */
+.ln-half { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ln-half .ln-chalk { fill: none; stroke: var(--dg-chalk-soft); stroke-width: 1; }
+.ln-half .ln-chalk * { vector-effect: non-scaling-stroke; }
+.ln-half .ln-dash { stroke-dasharray: 4 5; }
+.ln-half .ln-bar { stroke: var(--dg-chalk); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.ln-half .ln-shade { fill: var(--dg-shade); }
+
+/* the meter, as the concept sets it: centred in its column */
+.ln-step { align-items: center; text-align: center; }
+.app .content .ln .ln-step :is(.ln-l, .ln-v) { text-align: center; }

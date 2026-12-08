@@ -28,8 +28,8 @@ import { rowNavTr } from '../rowNav'
 import { Veil } from '../Veil'
 import { acc } from '../accent'
 import { surname } from '../../game/surname'
-import { Choices, Help, Line, Notes, Section, Sheet, StepGrid, StepMeter, Tag } from '../kit/index'
-import { BOARD_SPOTS, BoardGrass, boardAt, boardKit } from '../PickBoard'
+import { Choices, HalfPitch, Help, Line, Notes, Section, Sheet, StepGrid, StepMeter, Tag, pitchAt } from '../kit/index'
+import { BOARD_SPOTS, boardKit } from '../PickBoard'
 import '../styles/s9-tactics.css'
 
 /** The Tactics screen: HOW the side plays. Roles on a pitch, the set-piece
@@ -259,18 +259,18 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
                 match's discs, the fifteen where they stand. A tap on a man
                 opens his roles. */}
             <div className="form-pitch tq-pitch ln-pitch" role="group" aria-label={t('tacticsScreen.tabRoles')}>
-              <BoardGrass />
+              <HalfPitch />
               {BOARD_SPOTS.map(([u, v], i) => {
                 const pid = tac.lineup[i]
                 const p = pid != null ? game.players[pid] : null
                 const role = tac.roles?.[i] != null ? ROLE_BY_ID[tac.roles![i]!] : null
-                const at = boardAt(u, v)
+                const at = pitchAt(u, v)
                 return (
                   <button key={i} className="form-chip" data-slot={i}
                     style={{ '--fx': `${at.x}%`, '--fy': `${at.y}%` } as React.CSSProperties}
                     aria-label={`${XV_SLOTS[i].shirt} ${p ? p.name : t('tacticsScreen.emptySlot')}${role ? `, ${t(role.name)}` : ''}`}
                     onClick={() => setRoleSlot(i)}>
-                    <Disc kit={kit} num={XV_SLOTS[i].shirt} size={32} />
+                    <Disc kit={kit} num={XV_SLOTS[i].shirt} size={28} />
                     <span className="fc-name">{p ? surname(p.name) : '-'}</span>
                     {role && <span className="fc-role">{t(role.short)}</span>}
                   </button>
@@ -653,15 +653,12 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
             plan's line is in Notes. */}
         <Sheet className="tq-sheet ln" data-tq="tune">
         <Section title={t('tacticsScreen.byZone')} help="tactics.zones">
-          {/* the pitch in its three zones, as lines; we play left to right */}
-          <svg className="dg tq-zones" viewBox="0 0 120 20" aria-hidden="true" focusable="false">
-            <g style={{ fill: 'none', stroke: 'var(--dg-chalk)', strokeWidth: 0.5 }}>
-              <rect x={0.5} y={0.5} width={119} height={19} />
-              <line x1={40} y1={0.5} x2={40} y2={19.5} /><line x1={80} y1={0.5} x2={80} y2={19.5} />
-              <line x1={60} y1={0.5} x2={60} y2={19.5} style={{ stroke: 'var(--dg-chalk-soft)', strokeDasharray: '1.5 1.5' }} />
-            </g>
-            <path d="M53 10 H67 M64.5 7.8 L67 10 L64.5 12.2" style={{ fill: 'none', stroke: 'var(--dg-move)', strokeWidth: 0.9, strokeLinecap: 'round', strokeLinejoin: 'round' }} />
-          </svg>
+          {/* THE SHAPE, AS LINES (after Craig's concept, 8 Dec): the whole
+              pitch, we play left to right; the two 22s part the three zones
+              the choices below are for. Our defensive line is the dashed line
+              and its seven dots: it stands further up as line speed rises and
+              spreads as width does, so a tap on either meter moves it. */}
+          <ShapeDrawing line={tac.defLine ?? 50} width={tac.defWidth ?? 50} />
           {/* one choice of three for each zone: the zone's name, three pips
               and the plan's name; a tap steps to the next plan */}
           <StepGrid cols={3} className="tq-zone-cols">
@@ -764,6 +761,28 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
       <div className="spacer" />
       </div>
     </DiscScope>
+  )
+}
+
+/** The Fine tune lead: the pitch in hairlines, the zones at the 22s, the
+ *  attack's direction in gold and the defensive line as a dashed line. */
+function ShapeDrawing({ line, width }: { line: number; width: number }) {
+  const x = 30 + line * 0.2
+  const half = 7 + width * 0.08
+  const dots = Array.from({ length: 7 }, (_, i) => 22 - half + (i * 2 * half) / 6)
+  const chalk = { fill: 'none', stroke: 'var(--dg-chalk)', strokeWidth: 0.4 }
+  const soft = { fill: 'none', stroke: 'var(--dg-chalk-soft)', strokeWidth: 0.4 }
+  return (
+    <svg className="dg tq-zones" viewBox="0 0 120 44" aria-hidden="true" focusable="false" data-shape={`${line} ${width}`}>
+      <rect x={4} y={1} width={112} height={42} style={soft} />
+      <line x1={60} y1={1} x2={60} y2={43} style={soft} />
+      {[50, 70].map(v => <line key={v} x1={v} y1={1} x2={v} y2={43} style={{ ...soft, strokeDasharray: '1.2 1.6' }} />)}
+      {[26, 94].map(v => <line key={v} x1={v} y1={1} x2={v} y2={43} style={chalk} />)}
+      <line x1={4} y1={19} x2={4} y2={25} style={{ ...chalk, strokeWidth: 1.2 }} /><line x1={116} y1={19} x2={116} y2={25} style={{ ...chalk, strokeWidth: 1.2 }} />
+      <line x1={x} y1={2.5} x2={x} y2={41.5} style={{ fill: 'none', stroke: 'var(--primary)', strokeWidth: 0.5, strokeDasharray: '1.4 1.4' }} />
+      {dots.map((y, i) => <circle key={i} cx={x} cy={y} r={1.3} style={{ fill: 'var(--primary)' }} />)}
+      <path d="M72 22 H86 M83.5 19.8 L86 22 L83.5 24.2" style={{ fill: 'none', stroke: 'var(--dg-move)', strokeWidth: 0.8, strokeLinecap: 'round', strokeLinejoin: 'round' }} />
+    </svg>
   )
 }
 
