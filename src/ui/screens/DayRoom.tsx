@@ -14,7 +14,6 @@ import { lastLeagueWeek, roundXV } from '../../game/dreamxv'
 import { matchStakes } from '../../game/stakes'
 import { analystClaim, analystRead, prepLabel, unitLabel } from '../../game/analyst'
 import { CrestT } from '../components'
-import { Disc } from '../Disc'
 import { ord, posName, t, compLabel } from '../../game/i18n'
 import { Glyph, newsGlyph } from '../glyphs'
 import { AdPlaceMark } from '../FloorAd'
@@ -213,14 +212,14 @@ function Row({ icon, mark, name, sub, value, label, tone, vtone, onGo, door, cla
     : <div className={cls}>{inner}</div>
 }
 
-/** One man on a line: his name in bold over a small fact, a figure or a
- *  coloured word, and his disc (club colours, position) at the right. */
-function Man({ game, p, sub, right, tone }: { game: GameState; p: Player; sub?: ReactNode; right?: ReactNode; tone?: Tint }) {
+/** One man on a line: his name in bold over his position and a small fact,
+ *  and a figure or a coloured word at the right. No disc (Craig, 8 Dec 23:00:
+ *  the kit-colour discs stay in the match, not the menus). */
+function Man({ p, sub, right, tone }: { p: Player; sub?: ReactNode; right?: ReactNode; tone?: Tint }) {
   return (
     <span className="wk-man">
-      <span className="wk-man-n"><b>{p.name}</b>{sub != null && <small>{sub}</small>}</span>
+      <span className="wk-man-n"><b>{p.name}</b><small><Facts items={[posName(p.pos), sub]} /></small></span>
       {right != null && <span className={`wk-man-r${tone ? ' ' + tone : ''}`}>{right}</span>}
-      <Disc colors={p.clubId ? game.clubs[p.clubId]?.colors : undefined} num={p.pos} size={28} label={posName(p.pos)} />
     </span>
   )
 }
@@ -296,7 +295,7 @@ function monday({ game, go, note, lead }: Ctx): ReactNode {
       out.push(
         <Row key="totw" icon="dreamteam" name={t('dayroom.totw')} onGo={() => go('dreamteam')} door={t('dayroom.totwBtn')}
           value={mineIn > 0 ? mineIn : undefined} label={t('dayroom.fYours')} vtone="gold">
-          {top.map(p => <Man key={p.id} game={game} p={p} sub={teamShort(game, p.clubId!)} right={(p.lastR ?? 0).toFixed(1)} />)}
+          {top.map(p => <Man key={p.id} p={p} sub={teamShort(game, p.clubId!)} right={(p.lastR ?? 0).toFixed(1)} />)}
         </Row>,
       )
     }
@@ -312,9 +311,9 @@ function monday({ game, go, note, lead }: Ctx): ReactNode {
     if (hurt.length || back.length) {
       out.push(
         <Row key="med" icon="medical" name={t('dayroom.treatmentRoom')} onGo={() => go('medical')} door={t('dayroom.medicalCentre')}>
-          {hurt.map(p => <Man key={p.id} game={game} p={p} sub={injuryDesc(p.injury!)} tone="danger"
+          {hurt.map(p => <Man key={p.id} p={p} sub={injuryDesc(p.injury!)} tone="danger"
             right={t('common.weeksOut', { n: p.injury!.until - game.week })} />)}
-          {back.map(p => <Man key={p.id} game={game} p={p} sub={t('dayroom.fBack')} right={`${Math.round(p.sharp)}%`} />)}
+          {back.map(p => <Man key={p.id} p={p} sub={t('dayroom.fBack')} right={`${Math.round(p.sharp)}%`} />)}
         </Row>,
       )
     }
@@ -381,10 +380,10 @@ function wednesday({ game, go, note }: Ctx): ReactNode {
     if (topSenior || topKid) {
       out.push(
         <Row key="agency" icon="agency" name={t('dayroom.fRankings')} onGo={() => go('agency')} door={t('dayroom.agencyBtn')}>
-          {topSenior && <Man game={game} p={topSenior} tone="gold" right={t('dayroom.fTopSenior')}
-            sub={<Facts items={[posName(topSenior.pos), topSenior.clubId ? teamShort(game, topSenior.clubId) : undefined]} />} />}
-          {topKid && <Man game={game} p={topKid} tone="info" right={t('dayroom.fTopKid')}
-            sub={<Facts items={[posName(topKid.pos), topKid.clubId ? teamShort(game, topKid.clubId) : undefined]} />} />}
+          {topSenior && <Man p={topSenior} tone="gold" right={t('dayroom.fTopSenior')}
+            sub={topSenior.clubId ? teamShort(game, topSenior.clubId) : undefined} />}
+          {topKid && <Man p={topKid} tone="info" right={t('dayroom.fTopKid')}
+            sub={topKid.clubId ? teamShort(game, topKid.clubId) : undefined} />}
         </Row>,
       )
     }

@@ -6,32 +6,32 @@
    day, --t-h2 18 for a result, --t-h3 15 bold for a row's name, --t-b2 15
    for figures, --t-b3 13 for everything quiet. Prefix wk-. */
 
-.wk-sheet { margin-top: 6px; }
-.app .content .wk-sheet .k-sec { padding: 10px 0; }
+.wk-sheet { margin-top: 8px; }
+.app .content .wk-sheet .k-sec { padding: 12px 0; }
 
 /* ---- the lead: the day, its theme and date, the week's line ---- */
 .app .content .wk-sheet .wk-lead { padding: 12px 0 8px; }
 .wk-lead-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.wk-lead-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wk-lead-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .app .content .wk-sheet .wk-day { font-size: var(--t-h1); font-weight: var(--t-hw); line-height: 1.1; color: var(--t-value); overflow-wrap: anywhere; }
 .app .content .wk-sheet .wk-lead-sub { font-size: var(--t-b3); color: var(--t-label); }
-.wk-lead-top .k-help { height: 24px; margin-top: 2px; }
+.wk-lead-top .k-help { height: 24px; margin-top: 4px; }
 /* the week's line: hairline, small dots, today a ring, the match gold */
-.wk-sheet .k-tl { margin-top: 18px; padding: 6px 8px 0; }
+.wk-sheet .k-tl { margin-top: 16px; padding: 8px 8px 0; }
 .wk-sheet .k-tl-line { height: 1px; background: var(--glass-line-2); }
-.wk-sheet .k-tl-done { background: color-mix(in srgb, var(--text-primary) 35%, transparent); }
-.wk-sheet .k-tl-m:not(.gold) { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: color-mix(in srgb, var(--text-primary) 35%, transparent); }
+.wk-sheet .k-tl-done { background: var(--text-muted); }
+.wk-sheet .k-tl-m:not(.gold) { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--text-muted); }
 .wk-sheet .k-tl-m.gold { width: 8px; height: 8px; margin: -4px 0 0 -4px; }
-.wk-sheet .k-tl-now { width: 14px; height: 14px; margin: -7px 0 0 -7px; box-sizing: border-box; background: var(--surface-1); border: 2px solid var(--text-primary); }
-.app .content .wk-sheet .k-tl-txt { height: 1.4em; margin-top: 10px; font-size: var(--t-b3); color: var(--t-label); }
+.wk-sheet .k-tl-now { width: 16px; height: 16px; margin: -8px 0 0 -8px; box-sizing: border-box; background: var(--surface-1); border: 2px solid var(--text-primary); }
+.app .content .wk-sheet .k-tl-txt { height: 1.4em; margin-top: 12px; font-size: var(--t-b3); color: var(--t-label); }
 .app .content .wk-sheet .k-tl-txt span { line-height: 1.4; }
 
 /* ---- a row: line icon, name over one quiet line, a figure, the chevron ---- */
 .wk-rows:empty { display: none; }
-.app .content .wk-sheet .wk-rows { padding: 2px 0 6px; }
+.app .content .wk-sheet .wk-rows { padding: 4px 0 8px; }
 .wk-row {
   display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 16px; column-gap: 12px; align-items: center;
-  width: 100%; box-sizing: border-box; min-height: 56px; padding: 10px 0; margin: 0;
+  width: 100%; box-sizing: border-box; min-height: 56px; padding: 12px 0; margin: 0;
   background: none; border: 0; border-top: 1px solid var(--glass-line); border-radius: 0;
   color: inherit; font: inherit; text-align: left;
 }
@@ -43,12 +43,12 @@ button.wk-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offs
 .wk-ico .glyph { width: 22px; height: 22px; stroke-width: 1.6; vertical-align: 0; }
 .wk-row.gold > .wk-ico { color: var(--gold); }
 .wk-row.danger > .wk-ico { color: var(--text-negative); }
-.wk-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wk-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .app .content .wk-sheet .wk-name { font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.25; color: var(--t-value); overflow-wrap: anywhere; }
 .app .content .wk-sheet .wk-sub { font-size: var(--t-b3); line-height: 1.35; color: var(--t-label); overflow-wrap: anywhere; }
 .app .content .wk-sheet .wk-sub b { color: var(--t-value); }
 /* the figure at the right: a value over its label */
-.wk-val { display: flex; flex-direction: column; align-items: flex-end; gap: 1px; max-width: 9.5em; text-align: right; }
+.wk-val { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; max-width: 9.5em; text-align: right; }
 .app .content .wk-sheet .wk-val b { font-size: var(--t-b2); font-weight: var(--t-hw); line-height: 1.2; color: var(--t-value); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .app .content .wk-sheet .wk-val b small { color: var(--t-label); font-weight: var(--t-bw); }
 .app .content .wk-sheet .wk-val > small { font-size: var(--t-b3); line-height: 1.25; color: var(--t-label); }
@@ -67,10 +67,10 @@ button.wk-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offs
 .app .content .ln .wk-w.info { color: var(--info); }
 
 /* the men a row names: under the name, the name over a fact, the disc right */
-.wk-men { grid-column: 2 / 5; display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.wk-men { grid-column: 2 / 5; display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
 .wk-man { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .wk-man .disc { flex: none; }
-.wk-man-n { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.wk-man-n { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .app .content .ln .wk-man-n b { font-size: var(--t-b2); font-weight: var(--t-hw); line-height: 1.25; color: var(--t-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app .content .ln .wk-man-n small { font-size: var(--t-b3); line-height: 1.3; color: var(--t-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wk-man-n small::first-letter { text-transform: uppercase; }
@@ -80,8 +80,8 @@ button.wk-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offs
 .app .content .ln .wk-man-r.info { font-size: var(--t-b3); color: var(--info); }
 
 /* ---- the day's one picture ---- */
-.app .content .wk-sheet .wk-hero { padding: 14px 0 4px; }
-.app .content .wk-sheet .wk-hero > .k-h { margin-bottom: 2px; }
+.app .content .wk-sheet .wk-hero { padding: 16px 0 4px; }
+.app .content .wk-sheet .wk-hero > .k-h { margin-bottom: 4px; }
 /* a fixture or a result: the crest, the words, the form */
 .wk-fix { grid-template-columns: 44px minmax(0, 1fr) auto 16px; }
 .wk-fix > .wk-ico { width: 44px; }
@@ -89,7 +89,7 @@ button.wk-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offs
 .app .content .wk-sheet .wk-fix .wk-name .k-n { font-family: var(--t-font); }
 .wk-cap { display: inline-block; }
 .wk-cap::first-letter { text-transform: uppercase; }
-.wk-more { display: flex; flex-direction: column; gap: 6px; padding: 2px 0 4px 56px; }
+.wk-more { display: flex; flex-direction: column; gap: 8px; padding: 4px 0 4px 56px; }
 /* the one line of voice a row may keep: two lines at most, the rest is in Notes */
 .app .content .wk-sheet .wk-voice {
   font-size: var(--t-b3); line-height: 1.4; color: var(--t-value);
@@ -97,7 +97,7 @@ button.wk-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offs
 }
 .app .content .wk-sheet .wk-voice b { color: var(--gold); }
 /* the last five: the letters in their colours */
-.wk-form { display: inline-flex; gap: 6px; }
+.wk-form { display: inline-flex; gap: 8px; }
 .wk-form i { font-style: normal; color: var(--text-secondary); }
 .wk-form i.W { color: var(--text-positive); }
 .wk-form i.L { color: var(--text-negative); }
@@ -122,10 +122,10 @@ button.wk-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offs
 .app .content .ln .wk-xvr .wk-man-n b.none { color: var(--t-label); font-weight: var(--t-bw); }
 
 /* ---- lists in the sheet: the papers, the rest of the round ---- */
-.app .content .wk-sheet .wk-list { padding-top: 14px; }
+.app .content .wk-sheet .wk-list { padding-top: 16px; }
 .wk-story {
   display: grid; grid-template-columns: 32px minmax(0, 1fr) 16px; column-gap: 12px; align-items: center;
-  width: 100%; box-sizing: border-box; min-height: 56px; padding: 10px 0; margin: 0;
+  width: 100%; box-sizing: border-box; min-height: 56px; padding: 12px 0; margin: 0;
   background: none; border: 0; border-top: 1px solid var(--glass-line); border-radius: 0;
   color: inherit; font: inherit; text-align: left; cursor: pointer;
 }
@@ -146,12 +146,12 @@ button.wk-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offs
 .wr-sheet { margin-top: 8px; }
 .app .content .wr-sheet .k-hx { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-transform: none; letter-spacing: 0; }
 /* the manager's own result: the crest, the word in its colour, the line */
-.wr-sheet .k-band { margin: 12px 0 6px; padding: 0; background: none; border: 0; box-shadow: none; gap: 12px; }
+.wr-sheet .k-band { margin: 12px 0 8px; padding: 0; background: none; border: 0; box-shadow: none; gap: 12px; }
 .app .content .ln .k-band-t b { font-family: var(--t-font); font-size: var(--t-h1); font-weight: var(--t-hw); line-height: 1.15; letter-spacing: 0; text-transform: none; color: var(--text-positive); }
 .app .content .ln .k-band.gold .k-band-t b { color: var(--gold); }
 .app .content .ln .k-band.danger .k-band-t b { color: var(--text-negative); }
-.app .content .ln .k-band-t span { margin-top: 2px; font-size: var(--t-b3); color: var(--t-label); }
-.wr-fx { border-top: 1px solid var(--glass-line); padding: 10px 0 0; }
+.app .content .ln .k-band-t span { margin-top: 4px; font-size: var(--t-b3); color: var(--t-label); }
+.wr-fx { border-top: 1px solid var(--glass-line); padding: 12px 0 0; }
 .wr-sheet .k-h + .wr-fx { border-top: 0; }
 .wr-score { display: grid; grid-template-columns: minmax(0, 1fr) 24px 1.6em 8px 1.6em 24px minmax(0, 1fr); align-items: center; gap: 8px; }
 .app .content .wr-sheet .wr-side { font-size: var(--t-b2); color: var(--t-value); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -167,19 +167,19 @@ button.wk-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offs
 }
 .wr-star { width: 14px; height: 14px; fill: var(--gold); stroke: none; }
 .wr-motm:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
-.wr-fx:not(:has(.wr-motm)) { padding-bottom: 10px; }
-.app .content .wr-sheet .wr-none { padding: 6px 0 14px; color: var(--t-label); }
+.wr-fx:not(:has(.wr-motm)) { padding-bottom: 12px; }
+.app .content .wr-sheet .wr-none { padding: 8px 0 16px; color: var(--t-label); }
 /* the table's lead: four figures, the condensed face at the one big size */
 .wr-lead { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.wr-f { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wr-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .app .content .wr-sheet .wr-f b { font-size: var(--t-h1); font-weight: var(--t-hw); line-height: 1.1; color: var(--t-value); font-variant-numeric: tabular-nums; }
 .app .content .wr-sheet .wr-f.gold b { color: var(--gold); }
 .app .content .wr-sheet .wr-f small { font-size: var(--t-b3); color: var(--t-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* the table: no fill under the head, hairlines between rows */
 .wr-sheet .wr-table { margin: 0; }
 .wr-sheet .wr-table thead th { background: none; }
-.app .content .wr-sheet .wr-table th { padding: 6px 2px 8px; font-size: var(--t-b3); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label); }
-.app .content .wr-sheet .wr-table td { padding: 9px 2px; font-size: var(--t-b2); color: var(--t-value); }
+.app .content .wr-sheet .wr-table th { padding: 8px 4px 8px; font-size: var(--t-b3); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label); }
+.app .content .wr-sheet .wr-table td { padding: 8px 4px; font-size: var(--t-b2); color: var(--t-value); }
 .app .content .wr-sheet .wr-table td.muted { color: var(--t-label); }
 .app .content .wr-sheet .wr-table tr.me td { font-weight: var(--t-hw); }
 .app .content .wr-sheet .wr-table td.wr-pts { font-weight: var(--t-hw); }
@@ -190,3 +190,10 @@ button.wk-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offs
    link in the action colour, a competition's name is a name */
 .app .content .ln .ln-group > .k-h :is(.k-hx, .k-hx *) { letter-spacing: 0; text-transform: none; }
 .app .content .ln .ln-group > .k-h .k-more { min-height: 44px; padding: 0 0 0 12px; background: none; border: 0; color: var(--primary); font-size: var(--t-b3); font-weight: var(--t-hw); cursor: pointer; }
+.app .content .wr-sheet .wr-motm { color: var(--t-value); }
+.app .content .wr-sheet .wr-motm-p { color: var(--t-label); }
+/* no kit-colour marker beside the club's row: its weight says it is yours */
+.wr-sheet .wr-table tr.me td:first-child::before { display: none; }
+/* the band keeps the sheet's edge (the page's no-boxes rule gives every
+   band a 16px gutter of its own) */
+.app .content:not(.ticker) .wr-sheet.ln .k-band { margin-left: 0 !important; margin-right: 0 !important; }

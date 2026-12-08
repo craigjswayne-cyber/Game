@@ -4,7 +4,6 @@ import { useStore } from '../../store'
 import { leaguePos, parseResultsParam, sortTable } from '../../game/schedule'
 import { teamShort } from '../../game/matchEngine'
 import { CrestT } from '../components'
-import { Disc } from '../Disc'
 import { CountUp } from '../CountUp'
 import { ord, posName, t, compLabel } from '../../game/i18n'
 import { AdPlaceMark } from '../FloorAd'
@@ -84,7 +83,7 @@ export default function WeekResults({ param }: { param: string }) {
                     <button type="button" className="wr-motm rs-motm" title={t('news.resMotm', { player: star.name })} onClick={() => go('player', star.id)}>
                       <svg className="wr-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.3l6-.8z" /></svg>
                       <span>{star.name}</span>
-                      <Disc colors={star.clubId ? game.clubs[star.clubId]?.colors : undefined} num={star.pos} size={22} label={posName(star.pos)} />
+                      <span className="wr-motm-p">{posName(star.pos)}</span>
                       <span className="sr-only">{t('news.resMotm', { player: star.name })}</span>
                     </button>
                   )}
