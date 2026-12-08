@@ -528,6 +528,8 @@
   "stPlays": "gioca da {pos}",
   "stTired": "stanco",
   "openPlayer": "{player}: scheda giocatore",
+  "colShirt": "#",
+  "colFit": "Cond",
   "unitFront": "Prima e seconda linea",
   "unitBackRow": "Terza linea",
   "unitHalves": "Mediani",

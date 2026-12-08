@@ -518,6 +518,8 @@
   "stPlays": "本職は{pos}",
   "stTired": "疲労",
   "openPlayer": "{player}：選手ページ",
+  "colShirt": "#",
+  "colFit": "体力",
   "unitFront": "フロントファイブ",
   "unitBackRow": "バックロー",
   "unitHalves": "ハーフ団",

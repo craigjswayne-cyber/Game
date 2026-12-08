@@ -530,6 +530,8 @@
   "stPlays": "juega de {pos}",
   "stTired": "cansado",
   "openPlayer": "{player}: ficha del jugador",
+  "colShirt": "#",
+  "colFit": "Fís",
   "unitFront": "Cinco de delante",
   "unitBackRow": "Tercera línea",
   "unitHalves": "Medios",
