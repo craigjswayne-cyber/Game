@@ -29,3 +29,13 @@
   color: var(--text-secondary);
 }
 .game-switch:hover, .game-switch:focus-visible { color: var(--primary); }
+
+/* Balance (fix9): the competitions, the challenges and the Pro challenges
+   start on the hints' 16px edge, 8px apart, and each hint sits 24px under
+   the list above it with 8px to its own list. */
+.app .content.ng9:not(.ticker) .wizard-hint { padding: 24px 16px 8px; }
+.app .content.ng9:not(.ticker) > .wizard-hint:first-child { padding-top: 16px; }
+.app .content.ng9:not(.ticker) .ng9-list { padding: 0 16px; gap: 8px; }
+.app .content.ng9:not(.ticker) .ng9-list > .club-pick { padding-left: 0; padding-right: 0; }
+.app .content.ng9:not(.ticker) .ng9-list > .card { width: 100%; margin: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+.app .content.ng9:not(.ticker) .ng9-list > .card.pro-card { padding-left: 12px !important; }

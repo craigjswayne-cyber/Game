@@ -277,7 +277,7 @@ export default function NewGame() {
             {/* compact rows, not tiles: every league and challenge on one
                 screen with no scrolling (8-batch feedback) */}
             <div className="wizard-hint">{t('wizard.pickCompetition')}</div>
-            <div style={{ padding: '0 14px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 6 }}>
+            <div className="ng9-list" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
               {defs.map((d, i) => (
                 <button key={d.id} data-league={d.id} className={`club-pick${leagueIdx === i ? ' sel' : ''}`} style={{ margin: 0 }}
                   onClick={() => { setLeagueIdx(i); setClubId(null); setStep(1) }}>
@@ -307,8 +307,8 @@ export default function NewGame() {
                 women's game will have its own when it has the leagues to hang
                 them on. */}
             {challenges.length > 0 && <>
-            <div className="wizard-hint" style={{ marginTop: 10 }}>{t('wizard.orChallenge')}</div>
-            <div style={{ padding: '0 14px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 6 }}>
+            <div className="wizard-hint">{t('wizard.orChallenge')}</div>
+            <div className="ng9-list" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
               {challenges.map(ch => {
                 const chClub = defs.flatMap(d => d.clubs).find(c => c.id === ch.clubId)
                 return (
@@ -324,8 +324,8 @@ export default function NewGame() {
             </div>
             </>}
             {/* PRO CHALLENGES (1.9.14): a rule over any club, picked next */}
-            <div className="wizard-hint" style={{ marginTop: 10 }}>{t('pro.sectionTitle')}<span className="pro-badge">PRO</span></div>
-            <div style={{ padding: '0 14px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 6 }} data-pro-challenges>
+            <div className="wizard-hint">{t('pro.sectionTitle')}<span className="pro-badge">PRO</span></div>
+            <div className="ng9-list" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }} data-pro-challenges>
               {PRO_CHALLENGE_IDS.map(id => (
                 <button key={id} type="button" className={`card challenge-card pro-card${proId === id ? ' sel' : ''}`} style={{ margin: 0 }} data-pro={id}
                   aria-pressed={proId === id} onClick={() => { void pickPro(id) }}>

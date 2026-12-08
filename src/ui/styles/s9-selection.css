@@ -161,7 +161,7 @@
 
 .tl-group {
   display: flex; align-items: center; justify-content: space-between;
-  width: 100%; min-height: 44px; padding: 0; margin: 4px 0 0;
+  width: 100%; min-height: 44px; padding: 0; margin: 8px 0 0;
   background: none; border: 0; cursor: pointer;
   font: inherit; font-size: 0.8125rem; font-weight: 500; letter-spacing: .6px; text-transform: uppercase;
   color: var(--text-secondary);
@@ -249,7 +249,7 @@ span.tl-main { cursor: default; }
 /* the one-line key of the four unit colours, at the end of the list */
 .tl-legend {
   display: flex; flex-wrap: wrap; gap: 6px 16px;
-  padding: 12px 0 4px; font-size: 0.8125rem; font-weight: 500; color: var(--text-secondary);
+  padding: 16px 0 8px; font-size: 0.8125rem; font-weight: 500; color: var(--text-secondary);
 }
 .tl-legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .tl-legend i { width: 10px; height: 3px; background: var(--unit-f5); }
@@ -260,4 +260,4 @@ span.tl-main { cursor: default; }
 /* a man who has just arrived in a shirt fades in, as on the board */
 [data-motion="on"] .tl-name.pb-new { animation: m-pb-in .24s cubic-bezier(.2, 0, 0, 1) backwards; }
 /* the two notes under the XV sit on the list's own edge */
-.tl > .muted { padding: 2px 0 0 !important; font-size: 0.8125rem; }
+.tl > .muted { padding: 8px 0 0 !important; font-size: 0.8125rem; }
