@@ -28,7 +28,7 @@
 .lt9 .ltable td.lt9-pts { color: var(--text-primary); font-size: 1.125rem; }
 /* the zone: a mark on the row's left edge, never a wash over the row. A
    border, not a shadow: the foundation audit allows no shadow on a panel. */
-.lt9 .ltable td.lt9-rank { border-left: 3px solid transparent; padding-left: 9px; }
+.lt9 .ltable td.lt9-rank { border-left: 3px solid transparent; padding-left: 11px; }
 .lt9 .ltable th:first-child { padding-left: 12px; }
 .lt9 .ltable tr.z-po td.lt9-rank { border-left-color: var(--gold); }
 .lt9 .ltable tr.z-up td.lt9-rank { border-left-color: var(--info); }
