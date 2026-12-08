@@ -15,8 +15,8 @@ import { acc } from '../accent'
 import { stageShort, stageName } from './Home'
 import { deskNat } from '../../game/country'
 import { TourOffice } from '../TourOffice'
-import { natKit } from '../../data/natcolours'
-import { Band, DiscRow, Figure, FigureRow, Notes, Section, Sheet, Tag, Timeline } from '../kit/index'
+import { surname } from '../../game/surname'
+import { Band, Figure, FigureRow, Notes, PlayerRow, Section, Sheet, Tag, Timeline } from '../kit/index'
 import '../styles/s9-common.css'
 import '../styles/s9-tables.css'
 import '../styles/s9-nations.css'
@@ -174,7 +174,6 @@ export default function Nations() {
           const order = natRankOrder(game)
           const rank = order.indexOf(myNat) + 1
           const men = (mySquad.length ? mySquad : myPool).slice(0, 26)
-          const kit = natKit(myNat) ?? undefined
           return (
             <Section>
               <div className="n9w-who">
@@ -190,7 +189,7 @@ export default function Nations() {
                   <Figure value={men.length} label={t(mySquad.length ? 'world.natFigCamp' : 'world.natFigLikely')} still />
                 </FigureRow>
               )}
-              <DiscRow className="n9w-squad" size={26} items={men.map(p => ({ id: p.id, num: p.pos, colors: kit, club: p.clubId ? game.clubs[p.clubId] : undefined, name: p.name }))}
+              <PlayerRow className="n9w-squad" items={men.map(p => ({ id: p.id, num: p.pos, name: p.name, caption: surname(p.name) }))}
                 onPick={id => go('player', Number(id))} />
               <Notes title={t('world.natSquadList')}>
                 <p>{mySquad.length ? t('world.natWindowOpen', { n: mySquad.length }) : t('world.natBetween')}</p>

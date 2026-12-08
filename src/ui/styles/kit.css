@@ -211,13 +211,23 @@
 .k-tag.danger { color: var(--text-negative); border-color: var(--danger); }
 .k-tag.info { color: var(--info); border-color: var(--info); }
 
-/* ---- rows of discs and crests ---- */
+/* ---- a position code or shirt number as plain figures (fix9) ---- */
+.k-code {
+  display: inline-block; min-width: 2ch;
+  font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; line-height: 1.2;
+  font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--text-secondary);
+}
+
+/* ---- rows of players and crests ---- */
 .k-marks { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 6px; }
 .k-mark {
   display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0;
   padding: 0; margin: 0; background: none; border: 0; color: inherit; font: inherit;
 }
 button.k-mark { min-width: 44px; min-height: 44px; justify-content: center; cursor: pointer; }
+/* a player: his code over his surname, read left to right like a list */
+.k-players { gap: 8px 16px; }
+.k-players .k-mark small { max-width: 7em; font-size: 0.8125rem; color: var(--text-primary); }
 button.k-mark:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
 .k-mark small {
   max-width: 4.6em; font-size: 0.6875rem; line-height: 1.1; color: var(--text-secondary);

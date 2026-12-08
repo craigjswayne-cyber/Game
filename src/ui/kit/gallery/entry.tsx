@@ -17,7 +17,7 @@ import '../../theme.css'
 import { ensureLang, setLang, t, type Lang } from '../../../game/i18n'
 import { Crest } from '../../crest'
 import {
-  Band, Bar, CrestRow, DiscRow, Figure, FigureRow, Help, Meter, Notes, Pips, RatingStrip, Ring, RingRow,
+  Band, Bar, CrestRow, PlayerRow, Figure, FigureRow, Help, Meter, Notes, Pips, RatingStrip, Ring, RingRow,
   SceneHeader, Section, Sheet, StatGrid, Strip, Tabs, TagRow, Timeline,
 } from '../index'
 
@@ -101,10 +101,10 @@ function Gallery() {
             <Section title="Tags">
               <TagRow tags={[{ text: 'Key player' }, { text: 'Transfer listed', tone: 'gold' }, { text: 'Suspended 2', tone: 'danger' }, { text: 'Academy', tone: 'info' }]} />
             </Section>
-            <Section title="Disc row" right={picked}>
-              <DiscRow size={30} max={8} onPick={id => setPicked(`#${id}`)} items={Array.from({ length: 11 }, (_, i) => ({ id: i + 1, num: i + 1, colors: CLUBS[0].colors, name: `Shirt ${i + 1}` }))} />
-              <div style={{ height: 10 }} />
-              <DiscRow items={[9, 10, 12].map(n => ({ id: n, num: n, colors: CLUBS[3].colors, name: `Shirt ${n}`, caption: ['Mitchell', 'Smith', 'Lawrence'][[9, 10, 12].indexOf(n)] }))} />
+            <Section title="Player row" right={picked}>
+              <PlayerRow max={8} onPick={id => setPicked(`#${id}`)} items={Array.from({ length: 11 }, (_, i) => ({ id: i + 1, num: i + 1, name: `Shirt ${i + 1}` }))} />
+              <div style={{ height: 8 }} />
+              <PlayerRow items={[9, 10, 12].map(n => ({ id: n, num: n, name: `Shirt ${n}`, caption: ['Mitchell', 'Smith', 'Lawrence'][[9, 10, 12].indexOf(n)] }))} />
             </Section>
             <Section title="Crest row">
               <CrestRow size={30} onPick={id => setPicked(id)} items={CLUBS.map((c, i) => ({ ...c, name: c.short, caption: ['24-10', '9-13', '31-28', '17-17', '40-7', '12-19'][i] }))} />
@@ -133,7 +133,7 @@ function Gallery() {
               <Bar value={212} max={240} tick={240} tone="action" />
             </Section>
             <Section title="Marquee" help="finances.marquee" right="1 of 2">
-              <DiscRow items={[{ id: 10, num: 10, colors: CLUBS[0].colors, name: 'Smith', caption: 'Smith' }]} />
+              <PlayerRow items={[{ id: 10, num: 10, name: 'Smith', caption: 'Smith' }]} />
             </Section>
             <Section title="Board" help="finances.boardAim">
               <RingRow>
