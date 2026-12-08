@@ -230,14 +230,18 @@ try {
   // defences, drawn. Picking one must stick, and the dials it set must be on
   // the Fine tune view, which is where Quick game plans now live.
   await page.waitForSelector('[data-plan-sub="styles"]')
-  await page.click('[data-style="width"]')
-  await page.click('[data-style="blitz"]')
-  {
-    const picked = await page.$$eval('.st-tile[aria-checked="true"]', bs => bs.map(b => b.dataset.style))
-    ok(picked.includes('width') && picked.includes('blitz'), `the attack and defence styles are picked on a tap (${picked.join(', ')})`)
-    const card = await page.$$eval('[data-style-card]', cs => cs.map(c => c.dataset.styleCard))
-    ok(card.join() === 'width,blitz', `each picker explains the style it has picked (${card.join(', ')})`)
+  // since the approved board (StyleB, 8 Dec): one side at a time, a tap
+  // previews a style and "Use this style" puts it on
+  const picked = [], card = []
+  for (const [side, id] of [['atk', 'width'], ['def', 'blitz']]) {
+    await page.click(`[data-style-side="${side}"]`)
+    await page.click(`[data-style="${id}"]`)
+    await page.click('[data-act="use-style"]')
+    picked.push(...await page.$$eval('.st-tile[aria-checked="true"]', bs => bs.map(b => b.dataset.style)))
+    card.push(...await page.$$eval('[data-style-card]', cs => cs.map(c => c.dataset.styleCard)))
   }
+  ok(picked.join() === 'width,blitz', `the attack and defence styles are picked (${picked.join(', ')})`)
+  ok(card.join() === 'width,blitz', `each side explains the style it has picked (${card.join(', ')})`)
   await page.click('[data-plan-sub="tune"]')
   await page.waitForSelector('text=Quick game plans')
   await shot('06b-game-plan-tune')

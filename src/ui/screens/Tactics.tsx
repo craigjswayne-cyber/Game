@@ -77,6 +77,28 @@ const readPlanSub = (): PlanSub => {
 }
 
 type DialKey = 'style' | 'tempo' | 'kicking' | 'aggression' | 'defLine' | 'defWidth' | 'ruckCommit' | 'ruckContest'
+/** each dial's meaning colour and small line icon (the approved board, TuneB) */
+const DIAL_TONE: Record<DialKey, 'action' | 'info' | 'gold' | 'danger'> = {
+  style: 'info', tempo: 'danger', kicking: 'action', aggression: 'gold',
+  defLine: 'danger', defWidth: 'info', ruckCommit: 'action', ruckContest: 'gold',
+}
+const ico = (d: string) => <svg viewBox="0 0 24 24"><path d={d} /></svg>
+const DIAL_ICON: Record<DialKey, React.ReactNode> = {
+  style: ico('M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3'),
+  tempo: <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7" /><path d="M12 13V9M10 3h4" /></svg>,
+  kicking: <svg viewBox="0 0 24 24"><path d="M5 18c4-10 10-12 14-12" /><circle cx="19" cy="6" r="2" /></svg>,
+  aggression: ico('M7 11V7a2 2 0 0 1 4 0v4M11 9a2 2 0 0 1 4 0v2M15 10a2 2 0 0 1 4 0v4a6 6 0 0 1-6 6h-1a5 5 0 0 1-5-5v-3'),
+  defLine: ico('M3 12h18M7 8v8M12 8v8M17 8v8'),
+  defWidth: ico('M12 5v14M5 9l-3 3 3 3M19 9l3 3-3 3'),
+  ruckCommit: <svg viewBox="0 0 24 24"><circle cx="7" cy="14" r="2.5" /><circle cx="12" cy="10" r="2.5" /><circle cx="17" cy="14" r="2.5" /><path d="M4 20h16" /></svg>,
+  ruckContest: ico('M3 12h6M6 9l3 3-3 3M21 12h-6M18 9l-3 3 3 3'),
+}
+const ZONE_ICON: Record<ZoneId, React.ReactNode> = {
+  own22: <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" /><path d="M8 6v12" /><path d="M3.8 7h3.4v10H3.8z" style={{ fill: 'currentColor', stroke: 'none', opacity: .5 }} /></svg>,
+  middle: <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" /><path d="M8 6v12M16 6v12" /><path d="M8.8 7h6.4v10H8.8z" style={{ fill: 'currentColor', stroke: 'none', opacity: .5 }} /></svg>,
+  opp22: <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" /><path d="M16 6v12" /><path d="M16.8 7h3.4v10h-3.4z" style={{ fill: 'currentColor', stroke: 'none', opacity: .5 }} /></svg>,
+}
+
 type TTab = 'tactics' | 'setp' | 'bench' | 'prep' | 'plan'
 const TTABS: TTab[] = ['tactics', 'setp', 'bench', 'prep', 'plan']
 
@@ -146,6 +168,7 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
     const level = levelOf(v)
     return (
       <StepMeter key={key} className="slider-row tq-dial" data-dial={key} data-v={v}
+        icon={DIAL_ICON[key]} tone={DIAL_TONE[key]}
         label={t(info.label)} word={word} level={level} mark={tick != null ? levelOf(tick) : undefined}
         title={tick != null ? `${t('tacticsScreen.assistant')} ${tick}` : undefined}
         onStep={() => { tac[key] = (level % 5) * 25; setDialOpen(key); touch() }} />
@@ -356,26 +379,20 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
             so otherwise the assistant's best-boot pick stands. The rule is
             the "?" (help.tactics.kickers). */}
         <Section title={t('tacticsScreen.goalKickers')} help="tactics.kickers">
-          <div className="tq-posts ln-pitch">
-            {/* the posts and the try line, as three thin lines */}
-            <svg className="tq-posts-g" viewBox="0 0 120 24" preserveAspectRatio="xMidYMin meet" aria-hidden="true" focusable="false">
-              <line x1={0} y1={14} x2={120} y2={14} style={{ stroke: 'var(--dg-chalk-soft)', strokeWidth: 0.5 }} />
-              <g style={{ stroke: 'var(--dg-chalk)', strokeWidth: 0.7, fill: 'none', strokeLinecap: 'round' }}>
-                <line x1={55} y1={2} x2={55} y2={14} /><line x1={65} y1={2} x2={65} y2={14} /><line x1={55} y1={9} x2={65} y2={9} />
-              </g>
-            </svg>
+          {/* the two jobs as rows (board Kicking): a disc, the job, who has
+              it or the assistant's pick, and a chevron to the squad */}
+          <div className="tq-kick-rows">
             {[0, 1].map(slot => {
               const cur = (tac.kickers ?? [])[slot] ?? null
               const p = cur != null ? game.players[cur] : undefined
               const at = cur != null ? tac.lineup.indexOf(cur) : -1
               return (
                 <button key={slot} className="kick-btn tq-kicker" onClick={() => setKickSlot(slot)} aria-haspopup="dialog">
-                  {p ? <Disc kit={kit} num={at >= 0 ? at + 1 : undefined} size={32} label={p.name} />
+                  {p ? <Disc kit={kit} num={at >= 0 ? at + 1 : undefined} size={36} label={p.name} />
                     : <span className="tq-kicker-none" aria-hidden="true">{slot + 1}</span>}
-                  <span className="tq-kicker-txt">
-                    <span className="ln-l">{t(slot === 0 ? 'tacticsScreen.first' : 'tacticsScreen.second')}{p ? ` · ${p.pos} ${p.a.goa}` : ''}</span>
-                    <span className="tq-kicker-nm">{p ? surname(p.name) : t('tacticsScreen.assistantPicks')}</span>
-                  </span>
+                  <span className="tq-kicker-job">{t(slot === 0 ? 'tacticsScreen.firstKicker' : 'tacticsScreen.secondKicker')}</span>
+                  <span className="tq-kicker-nm">{p ? `${surname(p.name)} · ${p.a.goa}` : t('tacticsScreen.assistantPicks')}</span>
+                  <svg className="tq-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
                 </button>
               )
             })}
@@ -652,29 +669,55 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
             entries (help.tactics.zones, quickPlans, dials) and each zone
             plan's line is in Notes. */}
         <Sheet className="tq-sheet ln" data-tq="tune">
-        <Section title={t('tacticsScreen.byZone')} help="tactics.zones">
-          {/* THE SHAPE, AS LINES (after Craig's concept, 8 Dec): the whole
-              pitch, we play left to right; the two 22s part the three zones
-              the choices below are for. Our defensive line is the dashed line
-              and its seven dots: it stands further up as line speed rises and
-              spreads as width does, so a tap on either meter moves it. */}
-          <ShapeDrawing line={tac.defLine ?? 50} width={tac.defWidth ?? 50} />
-          {/* one choice of three for each zone: the zone's name, three pips
-              and the plan's name; a tap steps to the next plan */}
+        {/* THE LEAD (approved board TuneB, 8 Dec): the pitch upright in
+            hairlines, our defensive line as a dashed green line with the
+            fifteen behind it, the width as a bar at the foot. It stands
+            further up as line speed rises and spreads as width does; the
+            two readings sit beside it. */}
+        <Section className="tq-lead-pitch" data-shape={`${tac.defLine ?? 50} ${tac.defWidth ?? 50}`}>
+          <TunePitch line={tac.defLine ?? 50} width={tac.defWidth ?? 50} />
+          <div className="tq-lead-reads">
+            {DEF_SLIDER_INFO.map(i => {
+              const r = defSliderReadout(i.key, tac[i.key] ?? 50)
+              const cut = r.search(/[:\uff1a\u3002]/)
+              return <div key={i.key}><b>{t(i.label)}</b><span>{(cut > 0 ? r.slice(0, cut) : r).trim()}</span></div>
+            })}
+          </div>
+        </Section>
+        {/* THE EIGHT DIALS, THREE ABREAST: with the ball, without it (the
+            physicality dial cuts both ways, so it leads the second row, as
+            the board has it), and the two at the breakdown */}
+        <Section className="ln-group" title={t('tacticsScreen.withTheBall')} help="tactics.dials"
+          right={(() => { const sty = stylesOf(game, club); return sty ? t(atkName(sty.atk)) : undefined })()}>
+          <StepGrid cols={3} className="dial-grid">{SLIDER_INFO.filter(i => i.key !== 'aggression').map(slider)}</StepGrid>
+        </Section>
+        <Section className="ln-group" title={t('tacticsScreen.withoutTheBall')}
+          right={(() => { const sty = stylesOf(game, club); return sty ? t(defName(sty.def)) : undefined })()}>
+          <StepGrid cols={3} className="dial-grid">{SLIDER_INFO.filter(i => i.key === 'aggression').map(slider)}{DEF_SLIDER_INFO.map(defSlider)}</StepGrid>
+        </Section>
+        {/* THE BREAKDOWN, BOTH WAYS (1.7.3) */}
+        <Section className="ln-group" title={t('tacticsScreen.atBreakdown')}>
+          <StepGrid cols={3} className="dial-grid">{BRK_SLIDER_INFO.map(brkSlider)}</StepGrid>
+        </Section>
+        {/* the whole reading, for the meter last tapped */}
+        {dialOpen && <Line className="tq-dial-read" role="status" data-dial-read={dialOpen}>{dialRead(dialOpen)}</Line>}
+        {/* one choice of three for each zone: the zone's name, the plan's
+            name and three pips; a tap steps to the next plan */}
+        <Section className="ln-group" title={t('tacticsScreen.byZone')} help="tactics.zones">
           <StepGrid cols={3} className="tq-zone-cols">
           {(['own22', 'middle', 'opp22'] as ZoneId[]).map(z => {
             const cur = zonePlan(z, tac.zones?.[z])
             const at = ZONE_PLANS[z].findIndex(pl => pl.id === cur.id)
             const next = ZONE_PLANS[z][(at + 1) % ZONE_PLANS[z].length]
             return (
-              <StepMeter key={z} className="tq-zone" plain data-zone={`${z}-${cur.id}`} title={t(cur.desc)}
+              <StepMeter key={z} className="tq-zone" tone="action" icon={ZONE_ICON[z]} data-zone={`${z}-${cur.id}`} title={t(cur.desc)}
                 label={t(`tacticsScreen.zone_${z}`)} word={t(cur.name)} level={at + 1} max={ZONE_PLANS[z].length}
                 onStep={() => { tac.zones = { ...(tac.zones ?? {}), [z]: next.id }; touch() }} />
             )
           })}
           </StepGrid>
         </Section>
-        <Section title={t('tacticsScreen.quickGamePlans')} help="tactics.quickPlans">
+        <Section className="ln-group" title={t('tacticsScreen.quickGamePlans')} help="tactics.quickPlans">
         <div className="preset-row tq-chips">
           {PRESETS.map(p => (
             <button key={p.id} className="preset-chip" title={t(p.desc)}
@@ -724,23 +767,6 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
           </Line>
         )}
         </Section>
-        {/* THE EIGHT DIALS, AS METERS. Four with the ball abreast; the two
-            without it and the two at the breakdown side by side under them. */}
-        <Section title={t('tacticsScreen.withTheBall')} help="tactics.dials"
-          right={(() => { const sty = stylesOf(game, club); return sty ? t(atkName(sty.atk)) : undefined })()}>
-          <StepGrid cols={4} className="dial-grid">{SLIDER_INFO.map(slider)}</StepGrid>
-        </Section>
-        <div className="tq-pair">
-          <Section title={t('tacticsScreen.withoutTheBall')}>
-            <StepGrid cols={2} className="dial-grid">{DEF_SLIDER_INFO.map(defSlider)}</StepGrid>
-          </Section>
-          {/* THE BREAKDOWN, BOTH WAYS (1.7.3): attack and defence dials */}
-          <Section title={t('tacticsScreen.atBreakdown')}>
-            <StepGrid cols={2} className="dial-grid">{BRK_SLIDER_INFO.map(brkSlider)}</StepGrid>
-          </Section>
-        </div>
-        {/* the whole reading, for the meter last tapped */}
-        {dialOpen && <Line className="tq-dial-read" role="status" data-dial-read={dialOpen}>{dialRead(dialOpen)}</Line>}
         <Notes>
           <p data-tune-note>{(() => { const sty = stylesOf(game, club)!; return t('styles.tuneNote', { atk: t(atkName(sty.atk)), def: t(defName(sty.def)) }) })()}</p>
           {/* the assistant's one line on the plan: the voice stays, in Notes */}
@@ -764,24 +790,29 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
   )
 }
 
-/** The Fine tune lead: the pitch in hairlines, the zones at the 22s, the
- *  attack's direction in gold and the defensive line as a dashed line. */
-function ShapeDrawing({ line, width }: { line: number; width: number }) {
-  const x = 30 + line * 0.2
-  const half = 6 + width * 0.07
-  const dots = Array.from({ length: 7 }, (_, i) => 17 - half + (i * 2 * half) / 6)
-  const chalk = { fill: 'none', stroke: 'var(--dg-chalk)', strokeWidth: 0.4 }
-  const soft = { fill: 'none', stroke: 'var(--dg-chalk-soft)', strokeWidth: 0.4 }
+/** The Fine tune lead (board TuneB): a whole pitch upright in hairlines, we
+ *  attack up the page. Our defence is the dashed green line with six on it
+ *  and three behind; it stands higher as line speed rises and spreads as
+ *  width does. The bar at the foot is the width. */
+function TunePitch({ line, width }: { line: number; width: number }) {
+  const y = 150 - line * 0.4
+  const spread = 50 + width * 0.3
+  const xs = Array.from({ length: 6 }, (_, i) => 85 - spread + (i * 2 * spread) / 5)
+  const hair = { fill: 'none', stroke: 'var(--dg-chalk-soft)' }
+  const faint = { fill: 'none', stroke: 'var(--dg-chalk-faint)', strokeDasharray: '3 5' }
   return (
-    <svg className="dg tq-zones" viewBox="0 0 120 34" aria-hidden="true" focusable="false" data-shape={`${line} ${width}`}>
-      <rect x={4} y={1} width={112} height={32} style={soft} />
-      <line x1={60} y1={1} x2={60} y2={33} style={soft} />
-      {[50, 70].map(v => <line key={v} x1={v} y1={1} x2={v} y2={33} style={{ ...soft, strokeDasharray: '1.2 1.6' }} />)}
-      {[26, 94].map(v => <line key={v} x1={v} y1={1} x2={v} y2={33} style={chalk} />)}
-      <line x1={4} y1={14} x2={4} y2={20} style={{ ...chalk, strokeWidth: 1.2 }} /><line x1={116} y1={14} x2={116} y2={20} style={{ ...chalk, strokeWidth: 1.2 }} />
-      <line x1={x} y1={2.5} x2={x} y2={31.5} style={{ fill: 'none', stroke: 'var(--primary)', strokeWidth: 0.5, strokeDasharray: '1.4 1.4' }} />
-      {dots.map((y, i) => <circle key={i} cx={x} cy={y} r={1.3} style={{ fill: 'var(--primary)' }} />)}
-      <path d="M72 17 H86 M83.5 14.8 L86 17 L83.5 19.2" style={{ fill: 'none', stroke: 'var(--dg-move)', strokeWidth: 0.8, strokeLinecap: 'round', strokeLinejoin: 'round' }} />
+    <svg className="tq-tune-pitch" viewBox="0 0 170 210" aria-hidden="true" focusable="false">
+      <rect x={1} y={1} width={168} height={208} rx={2} style={hair} />
+      <line x1={1} y1={105} x2={169} y2={105} style={hair} />
+      <line x1={1} y1={24} x2={169} y2={24} style={hair} /><line x1={1} y1={186} x2={169} y2={186} style={hair} />
+      <line x1={1} y1={62} x2={169} y2={62} style={faint} /><line x1={1} y1={148} x2={169} y2={148} style={faint} />
+      <line x1={8} y1={y} x2={162} y2={y} style={{ stroke: 'var(--primary)', strokeDasharray: '4 4' }} />
+      <g style={{ fill: 'var(--primary)' }}>
+        {xs.map((x, i) => <circle key={i} cx={x} cy={y} r={5} />)}
+        <circle cx={85 - spread * 0.5} cy={y + 22} r={5} /><circle cx={85 + spread * 0.5} cy={y + 22} r={5} /><circle cx={85} cy={Math.min(y + 48, 176)} r={5} />
+      </g>
+      <line x1={85 - spread} y1={196} x2={85 + spread} y2={196} style={{ stroke: 'var(--primary)', strokeWidth: 2 }} />
+      <circle cx={85 - spread} cy={196} r={3} style={{ fill: 'var(--primary)' }} /><circle cx={85 + spread} cy={196} r={3} style={{ fill: 'var(--primary)' }} />
     </svg>
   )
 }

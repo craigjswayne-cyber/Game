@@ -30,20 +30,26 @@ export interface StepMeterProps extends Omit<ButtonHTMLAttributes<HTMLButtonElem
   mark?: number
   /** `plain` keeps every level green: a choice with no intensity */
   plain?: boolean
+  /** the meaning colour of the pips (the approved look, 8 Dec 22:17):
+   *  action, info, gold or danger; left out, they warm as the level climbs */
+  tone?: 'action' | 'info' | 'gold' | 'danger'
+  /** a small line icon above the name (22px, aria-hidden) */
+  icon?: ReactNode
   /** a tap: the screen moves the setting on one step (and round to the first) */
   onStep: () => void
 }
 
-/** A setting that is a level: its name, three to five pips, one word. A tap steps it. */
-export function StepMeter({ label, word, level, max = 5, mark, plain, onStep, className, ...rest }: StepMeterProps) {
+/** A setting that is a level: an icon, its name, one word, three to five pips. A tap steps it. */
+export function StepMeter({ label, word, level, max = 5, mark, plain, tone, icon, onStep, className, ...rest }: StepMeterProps) {
   return (
-    <button type="button" className={`ln-step ${plain ? 'calm' : heat(level, max)}${className ? ' ' + className : ''}`}
+    <button type="button" className={`ln-step ${tone ? 't-' + tone : plain ? 'calm' : heat(level, max)}${className ? ' ' + className : ''}`}
       aria-label={`${label}: ${word}. ${t('kit.level', { n: level, max })}`} onClick={onStep} {...rest}>
+      {icon && <span className="ln-ico" aria-hidden="true">{icon}</span>}
       <span className="ln-l">{label}</span>
+      <span className="ln-v">{word}</span>
       <span className="ln-pips" aria-hidden="true">
         {Array.from({ length: max }, (_, i) => <i key={i} className={`${i < level ? 'on' : ''}${mark === i + 1 ? ' mark' : ''}`} />)}
       </span>
-      <span className="ln-v">{word}</span>
     </button>
   )
 }
@@ -90,5 +96,26 @@ export function HalfPitch({ className }: { className?: string }) {
       </g>
       <line x1={post(0.465).x} y1={post(0.465).y} x2={post(0.535).x} y2={post(0.535).y} className="ln-bar" />
     </svg>
+  )
+}
+
+/** A small reading of a level: a word over five dots (a preview, not a control). */
+export function DotMeter({ label, level, max = 5, tone = 'action' }: { label: string; level: number; max?: number; tone?: 'action' | 'info' | 'gold' | 'danger' }) {
+  return (
+    <span className={`ln-dots t-${tone}`} role="img" aria-label={`${label}: ${t('kit.level', { n: level, max })}`}>
+      <span className="ln-l">{label}</span>
+      <span className="ln-dot-row" aria-hidden="true">{Array.from({ length: max }, (_, i) => <i key={i} className={i < level ? 'on' : ''} />)}</span>
+    </span>
+  )
+}
+
+/** One row of a radio list: a ring, the name, a one-line tag under it. The
+ *  chosen row's ring is filled and its name bright; the others are quiet. */
+export function RadioRow({ on, name, tag, className, ...rest }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'name'> & { on: boolean; name: ReactNode; tag?: ReactNode }) {
+  return (
+    <button type="button" role="radio" aria-checked={on} className={`ln-radio${on ? ' on' : ''}${className ? ' ' + className : ''}`} {...rest}>
+      <span className="ln-ring" aria-hidden="true"><i /></span>
+      <span className="ln-radio-t"><span className="ln-radio-n">{name}</span>{tag != null && <span className="ln-radio-g">{tag}</span>}</span>
+    </button>
   )
 }

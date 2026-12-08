@@ -474,3 +474,59 @@
 /* roles: the flat half pitch; a little taller than wide, as the concept's */
 .app .content .tq .ln .tq-pitch.form-pitch { aspect-ratio: 25 / 31; }
 .app .content .tq .ln .tq-pitch .form-chip { transform: translate(-50%, -14px); }
+
+/* ==== THE APPROVED BOARDS (Craig, 8 Dec 22:17: TuneB, StyleB, Kicking) ==== */
+/* the views under a tab: words, the chosen one green, no line */
+.app .content:not(.ticker) .tq .game-pick.sp-sub { gap: 20px; margin: 4px 20px 0; }
+.app .content:not(.ticker) .tq .game-pick.sp-sub button { border-bottom: 0 !important; padding: 10px 0; min-height: 44px; font-family: var(--sans); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-secondary); }
+.app .content:not(.ticker) .tq .game-pick.sp-sub button.sel { color: var(--primary); }
+
+/* fine tune: the pitch upright with its two readings beside it */
+.app .content .tq .ln .tq-lead-pitch { display: flex; align-items: center; gap: 14px; padding-top: 18px; }
+.tq-tune-pitch { flex: none; width: 170px; height: 210px; }
+.tq-lead-reads { display: flex; flex-direction: column; gap: 56px; }
+.app .content .tq .ln .tq-lead-reads b { display: block; font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .tq .ln .tq-lead-reads span { display: block; font-size: var(--t-b3); color: var(--t-label); }
+.app .content .tq .ln .ln-group { padding-top: 22px; padding-bottom: 0; }
+.app .content .tq .ln .dial-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.app .content .tq .ln .ln-group .k-hx { text-transform: none; letter-spacing: 0; }
+.app .content .tq .ln .tq-dial-read { margin-top: 12px; min-height: 0; }
+.app .content .tq .ln .tq-zone-cols { margin-top: 0; }
+.app .content .tq .ln .tq-chips { gap: 0 20px; }
+
+/* how we play: attack or defence, the radio list, the preview centred */
+.tq-side { display: flex; gap: 20px; padding-top: 8px; }
+.tq-side button { min-height: 44px; padding: 0; background: none; border: 0; border-bottom: 2px solid transparent; font: inherit; font-size: 0.9375rem; font-weight: 700; color: var(--text-secondary); cursor: pointer; }
+.tq-side button.on { color: var(--text-primary); border-bottom-color: var(--primary); }
+.app .content .tq .ln .ln-radios { display: flex; flex-direction: column; }
+.app .content .tq .ln .st-inuse { font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--primary); }
+.app .content .tq .ln .st-preview { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 22px; text-align: center; }
+.app .content .tq .ln .st-prev-l { font-size: var(--t-b3); letter-spacing: .6px; text-transform: uppercase; color: var(--primary); }
+.app .content .tq .ln .st-prev-art { width: 190px; }
+.app .content .tq .ln .st-prev-n { margin-top: 4px; font-size: var(--t-h2); font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .tq .ln .st-prev-d { margin: 0; font-size: var(--t-b1); line-height: 1.4; color: var(--t-label); }
+.app .content .tq .ln .st-preview .tq-fitrow { justify-content: center; }
+.app .content .tq .ln .st-prev-h { font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .tq .ln .st-prev-dots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; }
+.app .content .tq .ln .st-prev-dots .ln-l { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .tq .ln .st-use { width: 100%; min-height: 48px; margin-top: 6px; border-radius: 10px; font-size: var(--t-b1); font-weight: var(--t-hw); }
+.app .content .tq .ln .tq-pod { margin-top: 4px; width: 100%; }
+
+/* kicking: the two kickers as rows */
+.tq-kick-rows { display: flex; flex-direction: column; }
+.app .content .tq .ln .tq-kick-rows .tq-kicker {
+  display: flex; flex-direction: row; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 6px 0;
+  border: 0; border-bottom: 1px solid var(--glass-line); text-align: left; color: var(--t-value);
+}
+.app .content .tq .ln .tq-kick-rows .tq-kicker:last-child { border-bottom: 0; }
+.app .content .tq .ln .tq-kick-rows .tq-kicker-none { width: 36px; height: 36px; border: 1px dashed var(--dg-chalk); font-family: var(--cond); font-size: var(--t-b1); }
+.app .content .tq .ln .tq-kicker-job { flex: 1; font-size: var(--t-b1); color: var(--t-value); }
+.app .content .tq .ln .tq-kick-rows .tq-kicker-nm { font-size: var(--t-b1); font-weight: var(--t-bw); color: var(--t-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tq-chev { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--text-secondary); stroke-width: 1.6; }
+
+/* prep: the response plans as a radio list */
+.app .content .tq .ln .plan-opt { display: flex; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--glass-line); padding: 10px 0; }
+.app .content .tq .ln .plan-opt.on .ln-ring { border-color: var(--primary); }
+.app .content .tq .ln .plan-opt.on .ln-ring i { display: block; }
+.app .content .tq .ln .plan-opt .opt-main { font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-label); }
+.app .content .tq .ln .plan-opt.on .opt-main { color: var(--t-value); }

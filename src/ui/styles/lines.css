@@ -12,18 +12,22 @@
 .ln {
   --t-font: var(--sans);
   --t-fig: var(--cond);
+  /* the approved scale (ART-DIRECTION.md, 8 Dec 22:17): 24, 18, 15 bold for
+     headings and names; 15, 13 for body and labels */
   --t-h1: 1.5rem;     /* 24: the one big figure or name */
-  --t-h2: 1.125rem;   /* 18: a chosen thing's name */
-  --t-h3: 0.75rem;    /* 12: section headings, tags, marks on a drawing */
-  --t-b1: 1.125rem;   /* 18 */
-  --t-b2: 1rem;       /* 16: a row's main words */
-  --t-b3: 0.8125rem;  /* 13: labels, option names, the one line */
+  --t-h2: 1.125rem;   /* 18: section headings, a chosen thing's name */
+  --t-h3: 0.9375rem;  /* 15 bold: a setting's or a row's name */
+  --t-b1: 0.9375rem;  /* 15: body, a description */
+  --t-b2: 0.9375rem;  /* 15: a row's main words */
+  --t-b3: 0.8125rem;  /* 13: labels, values, tags, the one line, group labels */
   --t-hw: 700;
   --t-bw: 500;
   --t-label: var(--text-secondary);
   --t-value: var(--text-primary);
   --ln-gap: 16px;
 }
+/* the page's measure on these sheets: 20px each side, as the boards have it */
+.app .content:not(.ticker) .card.k-sheet.ln { margin-left: 20px !important; margin-right: 20px !important; }
 /* everything inside takes the face, and its size and weight from what holds
    it, so a size is only ever one that a rule below names from the scale */
 .app .content .ln,
@@ -40,12 +44,15 @@
 .app .content .ln.k-sheet { padding-top: 4px; }
 .app .content .ln .k-sec { padding: 12px 0; border-top: 0; }
 .app .content .ln .k-notes { border-top: 1px solid var(--glass-line); margin-top: 12px; padding: 14px 0; }
-.app .content .ln .k-h { margin-bottom: 8px; align-items: center; min-height: 20px; font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .ln .k-h { margin-bottom: 4px; align-items: center; min-height: 44px; font-size: var(--t-h2); font-weight: var(--t-hw); color: var(--t-value); }
+/* a group label: small capitals in the quiet ink (the approved look) */
+.app .content .ln .ln-group > .k-h { min-height: 20px; margin-bottom: 10px; font-size: var(--t-b3); font-weight: var(--t-bw); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label); }
+.app .content .ln .ln-group > .k-h * { letter-spacing: .6px; text-transform: uppercase; }
 .app .content .ln .k-hx { font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); }
 .app .content .ln .k-hx b { color: var(--t-value); }
 .app .content .ln .k-more { font-size: var(--t-b3); font-weight: var(--t-bw); }
-.app .content .ln .k-tag { font-size: var(--t-h3); font-weight: var(--t-hw); }
-.app .content .ln .k-notes > summary { font-size: var(--t-h3); font-weight: var(--t-hw); }
+.app .content .ln .k-tag { font-size: var(--t-b3); font-weight: var(--t-bw); }
+.app .content .ln .k-notes > summary { font-size: var(--t-b3); font-weight: var(--t-bw); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label); }
 .app .content .ln .k-notes-b, .app .content .ln .k-notes-b p { font-size: var(--t-b3); line-height: 1.45; color: var(--t-label); }
 .app .content .ln .k-notes-b p b { color: var(--t-value); }
 
@@ -61,24 +68,50 @@
 }
 .app .content .ln svg.dg { display: block; width: 100%; height: auto; }
 
-/* ---- a level: name, pips, one word; a tap steps it ---- */
-.ln-steps { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 16px 8px; align-items: end; }
+/* ---- a level: icon, name, one word, five pips; a tap steps it ---- */
+.ln-steps { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 16px 8px; align-items: start; }
 .ln-step {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; min-height: 56px;
-  margin: 0; padding: 4px 0; background: none; border: 0; border-radius: 0; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; min-height: 44px;
+  margin: 0; padding: 6px 0; background: none; border: 0; border-radius: 0; text-align: center; cursor: pointer;
   color: inherit; -webkit-tap-highlight-color: transparent;
 }
 .ln-step:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-xs); }
 .ln-step:active .ln-pips { opacity: .6; }
-.app .content .ln .ln-l { max-width: 100%; font-size: var(--t-b3); font-weight: var(--t-bw); line-height: 1.2; color: var(--t-label); overflow-wrap: anywhere; }
-.app .content .ln .ln-v { max-width: 100%; font-size: var(--t-b3); font-weight: var(--t-bw); line-height: 1.2; color: var(--t-value); overflow-wrap: anywhere; }
-.ln-pips { display: flex; gap: 3px; }
-.ln-pips i { position: relative; display: block; width: 9px; height: 16px; box-sizing: border-box; border-radius: 2px; border: 1px solid var(--glass-line-2); }
-.ln-step.calm .ln-pips i.on { background: var(--primary); border-color: var(--primary); }
-.ln-step.warm .ln-pips i.on { background: var(--gold); border-color: var(--gold); }
-.ln-step.hot .ln-pips i.on { background: var(--danger); border-color: var(--danger); }
+.ln-ico { display: block; width: 22px; height: 22px; color: var(--text-secondary); }
+.ln-ico svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.app .content .ln .ln-step .ln-l { max-width: 100%; font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.2; color: var(--t-value); overflow-wrap: anywhere; text-align: center; }
+.app .content .ln .ln-step .ln-v { max-width: 100%; font-size: var(--t-b3); font-weight: var(--t-bw); line-height: 1.2; color: var(--t-label); overflow-wrap: anywhere; text-align: center; }
+.ln-pips { display: flex; gap: 3px; --pip: var(--primary); }
+.ln-pips i { position: relative; display: block; width: 9px; height: 16px; box-sizing: border-box; border-radius: 2.5px; border: 1.5px solid var(--pip); opacity: .55; }
+.ln-pips i.on { background: var(--pip); opacity: 1; }
+.ln-step.calm .ln-pips, .ln-step.t-action .ln-pips { --pip: var(--primary); }
+.ln-step.warm .ln-pips, .ln-step.t-gold .ln-pips { --pip: var(--gold); }
+.ln-step.hot .ln-pips, .ln-step.t-danger .ln-pips { --pip: var(--danger); }
+.ln-step.t-info .ln-pips { --pip: var(--info); }
 /* the adviser's level: a gold line under its pip */
-.ln-pips i.mark::after { content: ''; position: absolute; left: -1px; right: -1px; bottom: -5px; height: 2px; border-radius: 1px; background: var(--gold); }
+.ln-pips i.mark::after { content: ''; position: absolute; left: -1.5px; right: -1.5px; bottom: -6px; height: 2px; border-radius: 1px; background: var(--gold); }
+
+/* ---- a reading of a level: a word over five dots ---- */
+.ln-dots { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; --dot: var(--primary); }
+.ln-dots.t-info { --dot: var(--info); } .ln-dots.t-gold { --dot: var(--gold); } .ln-dots.t-danger { --dot: var(--danger); }
+.ln-dot-row { display: flex; gap: 4px; }
+.ln-dot-row i { width: 7px; height: 7px; border-radius: 50%; background: var(--dg-chalk-soft, var(--glass-line-2)); }
+.ln-dot-row i.on { background: var(--dot); }
+
+/* ---- a radio list: ring, name, one-line tag; a hairline under each ---- */
+.ln-radio {
+  display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 44px; margin: 0; padding: 10px 0;
+  background: none; border: 0; border-bottom: 1px solid var(--glass-line); border-radius: 0; text-align: left; cursor: pointer; color: inherit;
+}
+.ln-radio:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.ln-ring { flex: none; display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-top: 2px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--text-secondary); }
+.ln-ring i { display: none; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+.ln-radio.on .ln-ring { border-color: var(--primary); }
+.ln-radio.on .ln-ring i { display: block; }
+.ln-radio-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.app .content .ln .ln-radio-n { font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.25; color: var(--t-label); }
+.app .content .ln .ln-radio.on .ln-radio-n { color: var(--t-value); }
+.app .content .ln .ln-radio-g { font-size: var(--t-b3); line-height: 1.3; color: var(--t-label); }
 
 /* ---- a choice from a set: one row of small drawings, a short label ---- */
 .app .content .ln .ln-choices { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 8px; padding: 0; margin: 0; }
@@ -88,11 +121,18 @@
 }
 .app .content .ln .ln-choice::before, .app .content .ln .ln-choice::after { content: none; }
 .app .content .ln .ln-choice b {
-  display: block; font-size: var(--t-b3); font-weight: var(--t-bw); line-height: 1.2; overflow-wrap: anywhere; hyphens: auto;
+  display: block; align-self: center; max-width: 100%; padding-bottom: 4px; border-bottom: 2px solid transparent;
+  font-size: var(--t-b3); font-weight: var(--t-bw); line-height: 1.2; overflow-wrap: anywhere; hyphens: auto;
 }
-.app .content .ln .ln-choice:not(.sel) svg.dg { opacity: .7; }
+/* the chosen one: its label green over a line, its drawing's move green;
+   the others a step back, their move in the chalk */
+.app .content:not(.ticker) .ln .ln-choice { border-bottom: 0 !important; gap: 8px; }
+.app .content:not(.ticker) .ln .ln-choice.sel b { color: var(--primary) !important; border-bottom-color: var(--primary); }
+.app .content .ln .ln-choice:not(.sel) { opacity: .7; }
+.app .content .ln .ln-choice.sel svg.dg { --dg-move: var(--primary); }
+.app .content .ln .ln-choice:not(.sel) svg.dg { --dg-move: color-mix(in srgb, var(--text-primary) 55%, transparent); }
 /* the one line for the chosen one */
-.app .content .ln .ln-line { margin: 8px 0 0; font-size: var(--t-b3); font-weight: var(--t-bw); line-height: 1.4; color: var(--t-label); }
+.app .content .ln .ln-line { margin: 12px 0 0; font-size: var(--t-b3); font-weight: var(--t-bw); line-height: 1.4; color: var(--t-label); }
 .app .content .ln .ln-line b { color: var(--t-value); }
 
 /* ---- the half pitch: hairlines only ---- */
