@@ -37,14 +37,35 @@
   outline: 0 !important;
   -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
 }
-/* the page's own measure: 16px each side, the hairline inset with the words */
-.app .content:not(.ticker) :is(.card, .p9, .k-band, .t9-panel) { margin: 0 16px; padding: 14px 0; }
-.app .content:not(.ticker) .card.k-sheet { padding: 0 0 6px; }
-.app .content:not(.ticker) .p9 { padding: 0; }
+/* the page's own measure: 16px each side, the hairline inset with the words.
+   The sides carry !important because a good many cards set their own in a
+   style attribute. */
+.app .content:not(.ticker) :is(.card, .p9, .k-band, .t9-panel, .dt-board) {
+  margin: 0 16px; padding: 14px 0;
+  margin-left: 16px !important; margin-right: 16px !important;
+  padding-left: 0 !important; padding-right: 0 !important;
+}
+.app .content:not(.ticker) .card.k-sheet { padding-top: 0; padding-bottom: 6px; }
+.app .content:not(.ticker) .p9 { padding-top: 0; padding-bottom: 0; }
 .app .content:not(.ticker) button.card { width: calc(100% - 32px); }
-/* a section inside a section brings no second margin */
-.app .content:not(.ticker) :is(.card, .p9, .t9-panel) :is(.card, .p9, .t9-panel) { margin: 0; }
-.app .content:not(.ticker) :is(.card, .p9, .t9-panel) button.card { width: 100%; }
+/* a section inside a section, or inside a grid that keeps the measure itself,
+   brings no second margin */
+.app .content:not(.ticker) :is(.card, .p9, .t9-panel, .dt-board, .card-grid.home-tiles) :is(.card, .p9, .t9-panel) {
+  margin-left: 0 !important; margin-right: 0 !important;
+}
+.app .content:not(.ticker) :is(.card, .p9, .t9-panel, .card-grid.home-tiles) button.card { width: 100%; }
+@media (orientation: landscape) and (min-width: 640px) {
+  .app .content:not(.ticker) .card-grid > .card { margin-left: 0 !important; margin-right: 0 !important; }
+}
+/* headings, rows and grids that sat 12 or 14px in come to the same 16 */
+.app .content:not(.ticker) .section-title { padding-left: 16px; padding-right: 16px; }
+.app .content:not(.ticker) :is(.card, .p9) .section-title { padding-left: 0; padding-right: 0; }
+.app .content:not(.ticker) > .tab-bar:not(.seg9) { padding-left: 5px; }
+.app .content:not(.ticker) :is(.card-grid.home-tiles, .spec-grid, .speech-grid, .tile-grid, .fact-grid) { padding-left: 16px; padding-right: 16px; column-gap: 16px; }
+.app .content:not(.ticker) :is(.card, .p9) :is(.spec-grid, .speech-grid, .tile-grid, .fact-grid) { padding-left: 0; padding-right: 0; }
+.app .content:not(.ticker) :is(.home-tile, .spec-tile, .speech-tile, .tile, .mv-row, .dt-head) { padding-left: 0; padding-right: 0; }
+.app .content:not(.ticker) :is(.news-item, .inbox-li) { padding-left: 16px; padding-right: 16px; }
+
 /* one hairline between sections that follow one another, and no other */
 .app .content:not(.ticker) :is(.card, .p9, .k-band, .t9-panel) + :is(.card, .p9, .k-band, .t9-panel) {
   border-top: 1px solid var(--glass-line) !important;
@@ -86,9 +107,6 @@
 .app .content:not(.ticker) :is(.speech-tile, .tile, .tr9-tile, .tr9-step, .mode-opt):is(.sel, .on) :is(b, .nm) { color: var(--primary) !important; }
 .app .content:not(.ticker) :is(.tr9-tile, .tr9-step) { color: var(--text-secondary); }
 .app .content:not(.ticker) :is(.tr9-tile, .tr9-step).sel { color: var(--primary); }
-/* the tick in the corner of a chosen tile was the box's; the line says it now */
-.app .content:not(.ticker) .speech-tile.sel::after { content: none; }
-
 /* a drawing sits bare: no frame round it, square corners */
 .app .content:not(.ticker) :is(.tq-lead-art, .tq-posts, .tq-bench, .form-pitch, .gt-art, .mv-art) {
   border: 0 !important; border-radius: 0 !important;
@@ -100,12 +118,24 @@
 .app .content:not(.ticker) .mv-row { border-bottom: 1px solid var(--glass-line) !important; }
 .app .content:not(.ticker) .mv-row.on b { color: var(--primary); }
 
-/* a rating, a position and a form figure are figures, not chips (stage 9's
-   rule for its own screens, now everywhere) */
-.app .content:not(.ticker) .pos-badge, .app .content:not(.ticker) .pos-badge.back {
-  background: none !important; border: 0; padding: 0; min-width: 0; color: var(--text-secondary);
-}
+/* a rating is a figure, not a chip (stage 9's rule, now everywhere) */
 .app .content:not(.ticker) .ovr { outline: 0 !important; }
+
+/* a chip that is a choice (a filter, a quick plan, a zone call, a league to
+   scout) is its words: the chosen one in the action colour over a line. A
+   chip that is a status tag (span.chip, .k-tag) is left as it is. */
+.app .content:not(.ticker) :is(button.chip, .preset-chip, .fx9-chip, .inf-filter button) {
+  background: none !important; border: 0 !important; border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important; outline: 0 !important; opacity: 1;
+  padding-left: 2px; padding-right: 2px;
+  color: var(--text-secondary);
+}
+.app .content:not(.ticker) :is(button.chip, .preset-chip, .fx9-chip, .inf-filter button):is(.on, .active, .sel, [aria-pressed="true"], [style*="--gold"]) {
+  color: var(--primary) !important; border-bottom-color: var(--primary) !important;
+}
+.app .content:not(.ticker) :is(.chips, .preset-row, .filter-row, .zone-row, .fx9-chips, .inf-filter, .plan-slots) { column-gap: 18px; }
+/* an empty plan slot is an action: the action colour, no dashed frame */
+.app .content:not(.ticker) .preset-chip.plan-empty { color: var(--primary); }
 
 /* ------------------------------------------------- 3. segments are plain tabs */
 /* the strip across a screen: the top tab row's own look */
@@ -140,3 +170,12 @@
   color: var(--primary); border-bottom-color: var(--primary) !important;
 }
 .app .content:not(.ticker) .game-pick { margin-left: 16px; margin-right: 16px; }
+
+/* ------------------------------------------------- 4. screens, one by one */
+/* Inbox: the story is the page, not a card on it */
+.app .content:not(.ticker) .reader { margin-left: 16px; margin-right: 16px; padding-left: 0; padding-right: 0; }
+/* Team report: the depth chart's rows are lines of a list */
+.app .content:not(.ticker) .depth-chart { padding-left: 16px; padding-right: 16px; }
+.app .content:not(.ticker) .depth-row { padding-left: 0; padding-right: 0; border-bottom: 1px solid var(--glass-line) !important; }
+/* Dream team */
+.app .content:not(.ticker) .dt9-stats { padding-left: 0; padding-right: 0; }
