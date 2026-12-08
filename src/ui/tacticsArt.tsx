@@ -3,7 +3,7 @@ import type { Club, GameState } from '../game/model'
 import { BRIEF_BY_ID, benchSeats, briefForSeat, isForward, type Brief } from '../game/bench'
 import { t } from '../game/i18n'
 import { PosBadge } from './components'
-import { Disc, DiscDot } from './Disc'
+import { DiscDot } from './Disc'
 import { IcoBreak, IcoBurst, IcoClock, IcoLineout, IcoRecharge, IcoShield, IcoShirt, IcoStopwatch } from './icons'
 import { surname } from '../game/surname'
 
@@ -366,7 +366,7 @@ export function TheReplacements({ game, club }: { game: GameState; club: Club })
             const fw = p ? isForward(p.pos) : isForward(seat.pos[0])
             return (
               <div key={i} role="listitem" className={`b23-seat${fw ? ' fw' : ''}`}>
-                <Disc club={club} num={seat.shirt} size={30} />
+                <b className="k-n b23-no">{seat.shirt}</b>
                 <span className="b23-sname">{p ? surname(p.name) : t('tacticsScreen.b23Empty')}</span>
                 {p && <PosBadge pos={p.pos} />}
                 <span className={`b23-brief${b === 'orders' ? '' : ' on'}`}>

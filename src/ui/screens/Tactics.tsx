@@ -379,8 +379,9 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
             so otherwise the assistant's best-boot pick stands. The rule is
             the "?" (help.tactics.kickers). */}
         <Section title={t('tacticsScreen.goalKickers')} help="tactics.kickers">
-          {/* the two jobs as rows (board Kicking): a disc, the job, who has
-              it or the assistant's pick, and a chevron to the squad */}
+          {/* the two jobs as rows (board Kicking): his shirt number, the
+              job, who has it or the assistant's pick, and a chevron to the
+              squad */}
           <div className="tq-kick-rows">
             {[0, 1].map(slot => {
               const cur = (tac.kickers ?? [])[slot] ?? null
@@ -388,8 +389,7 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
               const at = cur != null ? tac.lineup.indexOf(cur) : -1
               return (
                 <button key={slot} className="kick-btn tq-kicker" onClick={() => setKickSlot(slot)} aria-haspopup="dialog">
-                  {p ? <Disc kit={kit} num={at >= 0 ? at + 1 : undefined} size={36} label={p.name} />
-                    : <span className="tq-kicker-none" aria-hidden="true">{slot + 1}</span>}
+                  <span className="k-n tq-kicker-no" aria-hidden="true">{p && at >= 0 ? at + 1 : ''}</span>
                   <span className="tq-kicker-job">{t(slot === 0 ? 'tacticsScreen.firstKicker' : 'tacticsScreen.secondKicker')}</span>
                   <span className="tq-kicker-nm">{p ? `${surname(p.name)} · ${p.a.goa}` : t('tacticsScreen.assistantPicks')}</span>
                   <svg className="tq-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
@@ -534,7 +534,7 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
             return (
               <div className="brief-row" key={i}>
                 <div className="brief-who">
-                  <span className="num has-disc"><Disc kit={kit} num={seat.shirt} size={24} /></span>
+                  <span className="num">{seat.shirt}</span>
                   <span className="nm">{p ? surname(p.name) : <span className="muted">{t('tacticsScreen.emptySeat')}</span>}</span>
                 </div>
                 <div className="preset-row">

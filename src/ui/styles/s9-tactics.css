@@ -522,7 +522,7 @@
   border: 0; border-bottom: 1px solid var(--glass-line); text-align: left; color: var(--t-value);
 }
 .app .content .tq .ln .tq-kick-rows .tq-kicker:last-child { border-bottom: 0; }
-.app .content .tq .ln .tq-kick-rows .tq-kicker-none { width: 36px; height: 36px; border: 1px dashed var(--dg-chalk); font-family: var(--cond); font-size: var(--t-b1); }
+.app .content .tq .ln .tq-kick-rows .tq-kicker-no { flex: 0 0 24px; text-align: right; font-size: var(--t-b1); color: var(--t-value); font-variant-numeric: tabular-nums; }
 .app .content .tq .ln .tq-kicker-job { flex: 1; font-size: var(--t-b1); color: var(--t-value); }
 .app .content .tq .ln .tq-kick-rows .tq-kicker-nm { font-size: var(--t-b1); font-weight: var(--t-bw); color: var(--t-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tq-chev { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--text-secondary); stroke-width: 1.6; }
