@@ -128,7 +128,7 @@
   background: none !important; border: 0 !important; border-bottom: 2px solid transparent !important;
   border-radius: 0 !important; outline: 0 !important; opacity: 1;
   padding-left: 2px; padding-right: 2px;
-  color: var(--text-secondary);
+  color: var(--text-secondary); font-size: 0.8125rem; font-weight: 700;
 }
 .app .content:not(.ticker) :is(button.chip, .preset-chip, .fx9-chip, .inf-filter button):is(.on, .active, .sel, [aria-pressed="true"], [style*="--gold"]) {
   color: var(--primary) !important; border-bottom-color: var(--primary) !important;
@@ -179,3 +179,14 @@
 .app .content:not(.ticker) .depth-row { padding-left: 0; padding-right: 0; border-bottom: 1px solid var(--glass-line) !important; }
 /* Dream team */
 .app .content:not(.ticker) .dt9-stats { padding-left: 0; padding-right: 0; }
+/* New career: a Pro challenge keeps its gold edge and stands clear of it */
+.app .content:not(.ticker) .challenge-card.pro-card { padding-left: 12px !important; }
+/* News: a quote is its words beside a rule, not a tinted block */
+.app .content:not(.ticker) .news-quotes blockquote {
+  background: none !important; border-radius: 0 !important;
+  border: 0; border-left: 2px solid var(--gold); padding: 2px 0 2px 12px;
+}
+/* Settings: the skin worn says so in its name as well as its tick */
+.app .content:not(.ticker) .skin-card.on .skin-card-top :is(b, h3, span):first-child { color: var(--primary); }
+/* Team: the pick board is a pitch, not a framed card */
+.app .content:not(.ticker) :is([data-xv-pitch], [data-xv-bench]) { border: 0 !important; border-radius: 0 !important; }

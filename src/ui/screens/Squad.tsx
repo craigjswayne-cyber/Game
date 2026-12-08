@@ -357,7 +357,7 @@ export default function Squad() {
             already the forwards and 9 to 15 the backs. The chips filtered a
             list that had grouped itself. */}
         {([['all', 'squad.firstTeam'], ['aca', 'squad.academy']] as const).map(([k, label]) => (
-          <button key={k} className="preset-chip" style={group === k ? undefined : { background: 'var(--surface-2)', color: 'var(--text-secondary)' }}
+          <button key={k} className={`preset-chip${group === k ? ' on' : ''}`} style={group === k ? undefined : { background: 'var(--surface-2)', color: 'var(--text-secondary)' }}
             onClick={() => setGroup(k)}>{t(label)}</button>
         ))}
         {/* the academy has its own A League now, so the filter hands off to it
@@ -375,7 +375,7 @@ export default function Squad() {
         {/* the two icons carry no words in any language; only Everyone and the
             tooltips need the dictionary */}
         {([['any', 'squad.everyone', 'squad.whyEveryone'], ['fit', 'check', 'squad.whyFit'], ['out', 'medical', 'squad.whyOut']] as const).map(([k, label, why]) => (
-          <button key={k} className="preset-chip" title={t(why)} aria-label={t(why)}
+          <button key={k} className={`preset-chip${avail === k ? ' on' : ''}`} title={t(why)} aria-label={t(why)}
             style={avail === k ? undefined : { background: 'var(--surface-2)', color: 'var(--text-secondary)' }}
             onClick={() => setAvail(k)}>{label.includes('.') ? t(label) : <Glyph name={label} />}</button>
         ))}
