@@ -3,13 +3,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../../store'
 import { scrollContentTo } from '../pageReset'
 import AttrGrid, { ATTR_GROUPS, bestInShirt } from '../AttrGrid'
-import { Crest } from '../crest'
 import { ATTR_KEYS, POS_ORDER, SEASON_WEEKS, careerRows, kickRecord, fmtMoney, fmtWage, shownMoney, injuryDesc, type GameState, type Player, type Pos, type TrainingFocus, contractYear, seasonLabel } from '../../game/model'
 import { liveRivalBid } from '../../game/rivalbids'
 import { keepJoker, keepJokerTerms } from '../../game/joker'
 import { agreeFee, agreePreContract, askingPrice, buyTerm, buyTermsDemand, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, personalTermsDemand, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
 import { openDate } from '../../game/window'
-import { InjuryMark, PosBadge, Stars, TwoStep, RewardedButton, spotNote } from '../components'
+import { InjuryMark, PosBadge, Stars, Toggle, TwoStep, RewardedButton, spotNote } from '../components'
 import { Disc } from '../Disc'
 import '../styles/s9-common.css'
 import '../styles/s9-player.css'
@@ -47,10 +46,9 @@ const TL_KEYS: [number, string][] = [
   [TL.up, 'dev.tlUp'], [TL.down, 'dev.tlDown'],
 ]
 import ScoutReportCard from '../ScoutReport'
-import { acc } from '../accent'
 import { surname } from '../../game/surname'
 import { CountUp } from '../CountUp'
-import { Bar, Figure, FigureRow, RatingStrip, Ring, RingRow, Section, Sheet, Tag, TagRow } from '../kit/index'
+import { Bar, Figure, FigureRow, RadioRow, RatingStrip, Ring, RingRow, Section, Sheet } from '../kit/index'
 import { feel } from '../audio'
 
 /** Set by the scout report's Make an offer (Scouting.tsx): the page opens
@@ -191,114 +189,203 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
   if ((p.caps ?? 0) > 0) tags.push({ k: 'caps', text: `${p.caps} ${t('player.caps')}` })
   if (!mine) tags.push({ k: 'scouted', tone: know < 55 ? 'gold' : undefined, text: `${t('player.scouted')} ${Math.round(know)}%` })
 
+  // his shirt this week, when he has one in your matchday 23; otherwise the
+  // disc carries his position, as the market lists draw it
+  const shirtNo = mine ? game.clubs[game.userClubId].tactic.lineup.slice(0, 23).indexOf(p.id) + 1 : 0
+  const contractDate = new Intl.DateTimeFormat(localeTag(), { month: 'short', year: 'numeric' }).format(new Date(contractYear(p.contractEnds), 5, 30))
+  // the length of a deal, picked from a radio list: each length says what he asks for it
+  const lengthRows = (ys: readonly number[], on: (y: number) => boolean, ask: (y: number) => number, pick: (y: number) => void, attr: string) => (
+    <div className="p9b-group" role="radiogroup" aria-label={t('player.faLength')}>
+      <div className="p9b-label">{t('player.faLength')}</div>
+      {ys.map(y => (
+        <RadioRow key={y} on={on(y)} {...{ [attr]: y }} onClick={() => pick(y)}
+          name={t('player.faYears', { n: y })} tag={<small>{t('player.faAsks', { wage: fmtWage(ask(y)) })}</small>} />
+      ))}
+    </div>
+  )
+
   return (
     <>
-      {/* HIS HEADER (2.0 Player page, second pass): the club's shield, his
-          name in the display face, what and who he is, and then the figures
-          that decide whether you pick him as big numbers with small labels.
-          Everything below the tabs sits on one glass sheet, sections parted by
-          hairlines, never a card inside a card. */}
-      <div className="card p9-hero" data-p9-hero>
-        <div className="p9-top">
+      {/* HIS HEADER (2.0, the approved Player board, Craig 8 Dec): the disc,
+          his name, one quiet line, and the four figures that decide whether
+          you pick him, all on the page itself with no box round any of it. */}
+      <div className="ln p9b" data-p9-hero>
+        <div className="p9b-top">
           {club
-            ? <button className="p9-crest" onClick={() => go('club', club.id)} aria-label={club.name}><Crest club={club} size={46} mr={0} /></button>
-            : <span className="p9-crest"><Disc colors={undefined} num={p.pos} size={46} label={posName(p.pos)} /></span>}
-          <div className="p9-who">
-            {club && <button className="p9-club" onClick={() => go('club', club.id)}>{club.name} ›</button>}
+            ? <button className="p9b-disc" onClick={() => go('club', club.id)} aria-label={club.name}><Disc club={club} num={shirtNo || p.pos} size={44} label="" /></button>
+            : <span className="p9b-disc"><Disc num={p.pos} size={44} label={posName(p.pos)} /></span>}
+          <div className="p9b-who">
             <h3 className="p9-name">{p.name}</h3>
-            <div className="p9-line">
-              <PosBadge pos={p.pos} /> {posName(p.pos)}
-              {p.alt.length > 0 && <span className="muted">{t('player.alsoPlays', { pos: p.alt.join(', ') })}</span>}
-            </div>
-            <div className="p9-line">
-              <Flag code={p.nat} /> {t('player.natLine', { country: nationName(p.nat), age: p.age })}
-              {p.intl ? t('player.international') : ''}{p.youth ? t('player.academyGrad') : ''}
+            <div className="p9b-line">
+              {/* each part keeps to itself, so a long line breaks at a dot */}
+              {club && <><span className="p9b-seg"><button className="p9b-club" onClick={() => go('club', club.id)}>{club.short}</button></span>{' · '}</>}
+              <span className="p9b-seg">{posName(p.pos)}</span>
+              {' · '}<span className="p9b-seg"><Flag code={p.nat} /> {t('player.natLine', { country: nationName(p.nat), age: p.age })}</span>
             </div>
           </div>
         </div>
         {/* HURT, SAID AT THE TOP (owner, 1.9.16: "it should show their
-            injury status in their profile") */}
+            injury status in their profile"), as a coloured word */}
         {p.injury && (
-          <div data-injury-top className="p9-inj">
+          <div data-injury-top className="p9b-inj">
             <InjuryMark p={p} week={game.week} weeks={false} />
             <span>{t('player.injuredChip', { desc: injuryDesc(p.injury), n: Math.max(0, p.injury.until - game.week) })}</span>
           </div>
         )}
-        <FigureRow className="p9-figs">
-          <Figure size="lg" title={t('player.overallTitle')} label={t('transfers.colAbility')}
-            value={<>{caShown}{ca != null && know < 95 && <span className="p9-q" title={t('player.estimated')}>?</span>}</>} />
-          <Figure title={trend ? t(trend === 'up' ? 'common.formRising' : trend === 'down' ? 'common.formFalling' : 'common.formSteady') : undefined}
-            value={p.form.toFixed(1)} trend={trend && trend !== 'flat' ? trend : undefined} label={t('player.form')} />
+        <div className="p9b-figs">
+          <div className="p9b-fig" title={t('player.overallTitle')}>
+            <b className="k-n">{caShown}{ca != null && know < 95 && <span className="p9-q" title={t('player.estimated')}>?</span>}</b>
+            <span>{t('transfers.colAbility')}</span>
+          </div>
+          <div className="p9b-fig" title={trend ? t(trend === 'up' ? 'common.formRising' : trend === 'down' ? 'common.formFalling' : 'common.formSteady') : undefined}>
+            <b className="k-n">{p.form.toFixed(1)}{trend && trend !== 'flat' && <i className={`p9b-arrow ${trend}`} aria-hidden>{trend === 'up' ? ' ↑' : ' ↓'}</i>}</b>
+            <span>{t('player.form')}</span>
+          </div>
           {/* a national coach with no club deals in caps, not fees (1.9.15) */}
           {!natOnly && (
-            <Figure title={t('player.valueTitle')} tone="gold" label={t('player.value')}
-              value={<>{fmtMoney(seenValue(game, p))}{!mine && know < 95 && <span className="p9-q">?</span>}</>} />
+            <div className="p9b-fig" title={t('player.valueTitle')}>
+              <b className="k-n gold">{fmtMoney(seenValue(game, p))}{!mine && know < 95 && <span className="p9-q">?</span>}</b>
+              <span>{t('player.value')}</span>
+            </div>
           )}
           {showCeil && (
-            <Figure title={t(mine ? 'dev.ceilingStaffTitle' : 'player.ceilingTitle')} label={t('player.ceiling')}
-              value={ceilBand ? (ceilBand[0] === ceilBand[1] ? String(ceilBand[0]) : `${ceilBand[0]}-${ceilBand[1]}`) : '?'} />
+            <div className="p9b-fig" title={t(mine ? 'dev.ceilingStaffTitle' : 'player.ceilingTitle')}>
+              <b className="k-n">{ceilBand ? (ceilBand[0] === ceilBand[1] ? String(ceilBand[0]) : `${ceilBand[0]}-${ceilBand[1]}`) : '?'}</b>
+              <span>{t('player.ceiling')}</span>
+            </div>
           )}
-        </FigureRow>
+        </div>
+        <div className="tab-bar seg9 p9b-tabs" role="tablist" aria-label={p.name}>
+          {([['profile', 'player.tabProfile'], ['attrs', 'player.tabAttributes'], ['career', 'player.tabCareer'], ['notes', 'player.tabNotes']] as const).map(([k, l]) => (
+            <button key={k} role="tab" aria-selected={ptab === k} className={ptab === k ? 'active' : ''} onClick={() => setPtab(k)}>{t(l)}</button>
+          ))}
+        </div>
       </div>
-      <div className="tab-bar seg9">
-        <button className={ptab === 'profile' ? 'active' : ''} onClick={() => setPtab('profile')}>{t('player.tabProfile')}</button>
-        <button className={ptab === 'attrs' ? 'active' : ''} onClick={() => setPtab('attrs')}>{t('player.tabAttributes')}</button>
-        <button className={ptab === 'career' ? 'active' : ''} onClick={() => setPtab('career')}>{t('player.tabCareer')}</button>
-        <button className={ptab === 'notes' ? 'active' : ''} onClick={() => setPtab('notes')}>{t('player.tabNotes')}</button>
-      </div>
-      <Sheet className="p9-sheet" data-p9-sheet>
+      <Sheet className="p9-sheet ln" data-p9-sheet>
       {ptab === 'profile' && <>
-      {/* ---- CONDITION AND MORALE, AS GAUGES ---- */}
+      {/* ---- FITNESS, SHARPNESS AND MORALE, AS THREE RINGS ---- */}
       <Section className="p9-gauges">
         <RingRow>
-          <Ring pct={p.cond / 100} centre={`${Math.round(p.cond)}%`} label={t('player.fitness')} title={t('player.fitnessTitle')}
+          <Ring size={52} pct={p.cond / 100} centre={`${Math.round(p.cond)}`} label={t('player.fitness')} title={t('player.fitnessTitle')}
             tone={p.cond >= 90 ? 'action' : p.cond >= 72 ? 'gold' : 'danger'} />
-          <Ring pct={p.sharp / 100} centre={`${Math.round(p.sharp)}%`} label={t('player.sharpness')} title={t('player.sharpnessTitle')}
+          <Ring size={52} pct={p.sharp / 100} centre={`${Math.round(p.sharp)}`} label={t('player.sharpness')} title={t('player.sharpnessTitle')}
             tone={p.sharp >= 80 ? 'action' : p.sharp >= 55 ? 'gold' : 'danger'} />
-          <Ring pct={p.morale / 10} centre={moraleWord(p.morale)} word label={t('player.morale')} title={t('player.moraleTitle')}
+          <Ring size={52} pct={p.morale / 10} centre={`${Math.round(p.morale * 10)}`} label={`${t('player.morale')} · ${moraleWord(p.morale)}`} title={t('player.moraleTitle')}
             tone={p.morale >= 6 ? 'action' : p.morale >= 5 ? 'gold' : 'danger'} />
         </RingRow>
       </Section>
 
       {/* ---- THE FORM STRIP (owner, v1.2.7: "is he declining or did he have a
-          bad week"): the last ten ratings, oldest first, as bars ---- */}
+          bad week"): the last ten ratings, oldest first, as ten places ---- */}
       {(p.ratings?.length ?? 0) > 0 && (() => {
         const rs = p.ratings!
         const mean = rs.reduce((a, b) => a + b, 0) / rs.length
         return (
-          <Section data-form-strip title={t('player.formHistory')} right={<>{t('player.avgShort')} <b className="k-n">{mean.toFixed(1)}</b></>}>
+          <Section data-form-strip className="p9b-strip" title={t('player.formHistory')} right={<>{t('player.avgShort')} <b className="k-n">{mean.toFixed(1)}</b></>}>
             <RatingStrip ratings={rs} label={t('player.formHistory')} />
           </Section>
         )
       })()}
 
-      {/* ---- WHAT HE IS GOOD AT, AS FOUR BARS: the attribute groups' average
-          as the club reads them; a dashed stretch where the file is a range ---- */}
-      <Section title={t('player.attributes')} more={{ label: t('player.allAttrs'), onClick: () => setPtab('attrs') }}>
+      {/* ---- WHAT HE IS GOOD AT, AS FOUR THIN BARS: the attribute groups'
+          average as the club reads them; dashed where the file is a range ---- */}
+      <Section className="p9b-groups ln-group" title={t('player.attributes')} more={{ label: t('player.allAttrs'), onClick: () => setPtab('attrs') }}>
         {ATTR_GROUPS.map(([title, keys]) => {
           // on the 1 to 100 scale the grid shows (attributes.fineAttr)
           const rs = keys.map(k => { const i = ATTR_KEYS.indexOf(k); const [a, b] = attrRange(game, p, k); return [fineAttr(p.id, i, a), fineAttr(p.id, i, b)] })
           const lo = Math.round(rs.reduce((s, r) => s + r[0], 0) / rs.length)
           const hi = Math.round(rs.reduce((s, r) => s + r[1], 0) / rs.length)
           const mid = Math.round((lo + hi) / 2)
-          return (
-            <Bar key={title} label={t(title)} value={lo} to={hi} tone={mid >= 80 ? 'action' : mid >= 55 ? 'info' : undefined}
-              figure={lo === hi ? mid : `${lo}-${hi}`} />
-          )
+          return <Bar key={title} label={t(title)} value={lo} to={hi} figure={lo === hi ? mid : `${lo}-${hi}`} />
         })}
       </Section>
 
-      {/* ---- CONTRACT AND VALUE, AS TWO FIGURES ---- */}
+      {/* ---- WAGE AND CONTRACT, AS TWO FIGURES, AND THE TALKS BESIDE THEM ---- */}
       <Section className="p9-money">
-        {!natOnly && <Figure title={t('player.wageTitle')} value={fmtWage(p.wage)} unit={t('common.perWeek')} label={t('player.wage')} />}
+        {!natOnly && (
+          <div className="p9b-fig" title={t('player.wageTitle')}>
+            <b className="k-n">{fmtWage(p.wage)}<small>{t('common.perWeek')}</small></b><span>{t('player.wage')}</span>
+          </div>
+        )}
         {/* the month too (1.9.17, a player's report): every deal runs to the end of June */}
-        <Figure title={t('player.contractToTitle')} tone={expiring ? 'danger' : undefined} label={t('player.contractTo')}
-          value={new Intl.DateTimeFormat(localeTag(), { month: 'short', year: 'numeric' }).format(new Date(contractYear(p.contractEnds), 5, 30))} />
+        <div className="p9b-fig" title={t('player.contractToTitle')}>
+          <b className={`k-n${expiring ? ' danger' : ''}`}>{contractDate}</b><span>{t('player.contractTo')}</span>
+        </div>
+        {mine && !natOnly && !negotiating && !p.loanFrom && (
+          <button className="btn p9b-out p9b-talks" aria-label={t('player.openContractTalks')} onClick={() => {
+            setRnYears(renewalTerm(p))
+            setNegotiating(true); setWageText(String(Math.round(renewalDemand(p) * 0.9 / 50) * 50))
+            setWageCounter(null); setTalkOutcome(null); setTalkSigned(false)
+            window.setTimeout(() => scrollContentTo(document.querySelector('[data-talks]')), 60)
+          }}>{t('player.talksShort')}</button>
+        )}
       </Section>
 
-      {tags.length > 0 && (
+      {/* ---- CONTRACT TALKS, RIGHT UNDER THE FIGURES THAT OPEN THEM ----
+          THE TALKS ANSWER THEMSELVES, HERE: the outcome used to go only to
+          the message at the top of the page, several screenfuls above the
+          thumb that tapped. */}
+      {mine && !natOnly && negotiating && (
+        <Section className="p9b-deal" data-talks>
+          <h3 className="p9b-h">{t('player.contractTalks', { name: surname(p.name) })}</h3>
+          {talkOutcome ? (
+            <>
+              <p className={`p9b-said ${talkSigned ? 'pos' : 'neg'}`}>
+                <Glyph name={talkSigned ? 'pen' : 'talk'} /> {talkOutcome}
+              </p>
+              {talkSigned && <p className="p9b-p">{t('player.heIsOn', { wage: fmtWage(p.wage), year: String(contractYear(p.contractEnds)) })}</p>}
+              {!talkSigned && wageCounter != null && (
+                <button className="btn gold p9b-go" onClick={() => {
+                  const r = offerRenewalAt(game, p.id, wageCounter, rnYears)
+                  noteUse('renew')
+                  setMsg(r.msg); setTalkOutcome(r.msg); setTalkSigned(r.ok)
+                  setWageCounter(r.counter ?? null); setWageText(String(wageCounter)); touch()
+                }}>{t('player.meetTheirNumber', { wage: fmtWage(wageCounter) })}</button>
+              )}
+              <div className="p9b-pair">
+                {!talkSigned && <button className="btn p9b-out" onClick={() => setTalkOutcome(null)}>{t('player.keepTalking')}</button>}
+                <button className="btn ghost p9b-quiet" onClick={() => {
+                  setNegotiating(false); setWageCounter(null); setTalkOutcome(null); setTalkSigned(false)
+                }}>{t(talkSigned ? 'player.done' : 'player.leaveItThere')}</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="p9b-p">{t('player.campWants', { demand: fmtWage(renewalDemandFor(p, rnYears)), wage: fmtWage(p.wage) })}</p>
+              {/* THE LENGTH, AS WITH A FREE AGENT (1.9.17). Only lengths that
+                  run past the deal he already has: a new contract is never
+                  shorter than the old one. */}
+              {(() => {
+                const opts = FREE_TERMS.filter(y => game.season + y > p.contractEnds || y === renewalTerm(p))
+                if (opts.length < 2) return null
+                return lengthRows(opts, y => rnYears === y, y => renewalDemandFor(p, y),
+                  y => { setRnYears(y); setWageText(String(Math.round(renewalDemandFor(p, y) * 0.9 / 50) * 50)) }, 'data-rn-term')
+              })()}
+              <label className="p9b-label" htmlFor="p9b-rn-wage">{t('player.yourOfferWage')}</label>
+              <input id="p9b-rn-wage" className="inline-input p9b-wage" type="text" inputMode="numeric" value={wageText} aria-label={t('player.yourOfferWage')}
+                onChange={e => setWageText(e.target.value.replace(/[^0-9]/g, ''))} />
+              <button className="btn gold p9b-go" onClick={() => {
+                const r = offerRenewalAt(game, p.id, wageOffer, rnYears)
+                noteUse('renew')
+                setMsg(r.msg); setTalkOutcome(r.msg); setTalkSigned(r.ok)
+                setWageCounter(r.counter ?? null); touch()
+              }}>{t('player.offerWage', { amount: wageOffer.toLocaleString(localeTag()) })}</button>
+              <button className="btn ghost p9b-quiet" onClick={() => { setNegotiating(false); setWageCounter(null) }}>{t('player.walkAwayCaps')}</button>
+            </>
+          )}
+        </Section>
+      )}
+
+      {/* ---- WHAT IS TRUE OF HIM NOW, AS COLOURED WORDS ---- */}
+      {(tags.length > 0 || p.intl || p.youth) && (
         <Section className="p9-tagsec">
-          <TagRow tags={tags.map(x => ({ key: x.k, text: x.text, title: x.title, tone: x.tone === 'neg' ? 'danger' as const : x.tone }))} />
+          <p className="p9b-words">
+            {[...tags, ...(p.intl ? [{ k: 'intl', text: t('player.international').replace(/^[\s·]+/, '') }] : []),
+              ...(p.youth ? [{ k: 'grad', text: t('player.academyGrad').replace(/^[\s·]+/, '') }] : [])]
+              .map((x: { k: string; text: string; tone?: string; title?: string }, i) => (
+                <span key={x.k}>{i > 0 && <i aria-hidden> · </i>}<span className={x.tone ?? ''} title={x.title}>{x.text}</span></span>
+              ))}
+          </p>
         </Section>
       )}
 
@@ -327,12 +414,12 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         return (
           <Section className="p9-row" data-nat-call>
             <div style={{ minWidth: 0 }}>
-              <b style={{ fontSize: '0.875rem' }}>{t(inSquad ? 'player.natDeskIn' : 'player.natDeskOut')}</b>
+              <b className="p9b-name">{t(inSquad ? 'player.natDeskIn' : 'player.natDeskOut')}</b>
               {bar && <div className="meta neg">{t(bar === 'injured' ? 'legacy.coBarInjured' : bar === 'abroad' ? 'legacy.coBarAbroad' : 'legacy.coBarNoClub')}</div>}
               {natMsg && <div className="meta neg">{natMsg}</div>}
             </div>
             {!bar && (
-              <button className={`btn ${inSquad ? 'ghost' : 'gold'}`} data-nat-call-btn
+              <button className="btn p9b-out" data-nat-call-btn
                 onClick={() => { setNatMsg((inSquad ? natDrop : natCallUp)(game, p.id)); void useStore.getState().persist(); touch() }}>
                 {t(inSquad ? 'legacy.coDrop' : 'legacy.coCallUp')}
               </button>
@@ -345,21 +432,21 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           outcome is his personality's, not a dice roll (chats.ts). Not for a
           scholar: canChat never lets him in (1.8.4 RC). */}
       {mine && !p.onLoan && !p.acad && (
-        <Section data-office title={t('player.theOffice')}
+        <Section data-office className="ln-group" title={t('player.theOffice')}
             right={chatMsg ? '' : canChat(game, p)
               ? t(chatBudget(game) === 1 ? 'player.callHimInOne' : 'player.callHimIn', { n: chatBudget(game) })
               : t(p.lastChatWk === game.season * SEASON_WEEKS + game.week ? 'player.spokenAlready' : 'player.noConversations')}>
           {chatMsg && <div className="meta p9-said">{chatMsg}</div>}
           {!chatMsg && canChat(game, p) && (
             <div className="p9-office">
-              <button className="btn ghost"
+              <button className="btn ghost p9b-out"
                 title={t(p.form >= 6.8 ? 'player.praiseTitleGood' : 'player.praiseTitleBad')}
                 onClick={() => { setChatMsg(praisePlayer(game, p)); noteUse('chat'); touch() }}>{t('player.praiseForm')}</button>
-              <button className="btn ghost"
+              <button className="btn ghost p9b-out"
                 title={t(p.form < 6.8 ? 'player.warnTitleGood' : 'player.warnTitleBad')}
                 onClick={() => { setChatMsg(warnPlayer(game, p)); noteUse('chat'); touch() }}>{t('player.quietWord')}</button>
               {/* the safe word for a bad run (1.9.13, chats.ts armRoundPlayer) */}
-              <button className="btn ghost" title={t('player.armRoundTitle')}
+              <button className="btn ghost p9b-out" title={t('player.armRoundTitle')}
                 onClick={() => { setChatMsg(armRoundPlayer(game, p)); noteUse('chat'); touch() }}>{t('player.armRound')}</button>
             </div>
           )}
@@ -371,18 +458,19 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
       {rival && (
         <Section className="p9-row">
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div className="k-h"><span>{t('player.compare')}</span></div>
+            <b className="p9b-name">{t('player.compare')}</b>
             <div className="meta">
               {t('player.yourBest', { pos: p.pos })}<b>{rival.name}</b> {t('player.rivalMeta', { ca: Math.round(rival.ca), age: rival.age, wage: fmtWage(rival.wage) })}
               {compare ? t('player.shownBeside') : ''}
             </div>
           </div>
-          <button className={`btn ${compare ? 'gold' : 'ghost'}`} onClick={() => setCompare(!compare)}>
+          <button className={`btn p9b-out${compare ? ' on' : ''}`} aria-pressed={compare} onClick={() => setCompare(!compare)}>
             {t(compare ? 'player.comparing' : 'player.compareBtn')}
           </button>
         </Section>
       )}
-      <Section title={t('player.attributes')}>
+      {/* no heading: the tab already says Attributes */}
+      <Section className="p9b-attrs">
         <div className="k-sub">{compare && rival ? t('player.attrsSubCompare', { name: surname(rival.name) }) : t('player.attrsSub')}</div>
         <AttrGrid game={game} p={p} rival={compare ? rival : null} bars />
       </Section>
@@ -399,6 +487,8 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         return <>
           <Section title={t('player.byPosition')}>
             <div className="k-sub">{t('player.byPositionSub')}</div>
+            {/* the shirts he is listed for (the header keeps to one line) */}
+            {p.alt.length > 0 && <div className="meta p9b-alt">{posName(p.pos)}{t('player.alsoPlays', { pos: p.alt.join(', ') })}</div>}
             <div className="chips by-pos">
               {at.map(x => (
                 <span className="chip" key={x.pos} title={posName(x.pos)}>
@@ -435,11 +525,13 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           )}
         </FigureRow>
         {((p.lions ?? 0) > 0 || (p.wcWins ?? 0) > 0 || (p.poty ?? 0) > 0) && (
-          <div className="k-tags" style={{ marginTop: 10 }}>
-            {(p.lions ?? 0) > 0 && <Tag tone="gold">{t('player.lions')}{(p.lions ?? 0) > 1 ? ` ×${p.lions}` : ''}</Tag>}
-            {(p.wcWins ?? 0) > 0 && <Tag tone="gold">{t('player.wcWinner')}{(p.wcWins ?? 0) > 1 ? ` ×${p.wcWins}` : ''}</Tag>}
-            {(p.poty ?? 0) > 0 && <Tag tone="gold">{t('player.worldPoty')}{(p.poty ?? 0) > 1 ? ` ×${p.poty}` : ''}</Tag>}
-          </div>
+          <p className="p9b-words">
+            {[(p.lions ?? 0) > 0 && `${t('player.lions')}${(p.lions ?? 0) > 1 ? ` ×${p.lions}` : ''}`,
+              (p.wcWins ?? 0) > 0 && `${t('player.wcWinner')}${(p.wcWins ?? 0) > 1 ? ` ×${p.wcWins}` : ''}`,
+              (p.poty ?? 0) > 0 && `${t('player.worldPoty')}${(p.poty ?? 0) > 1 ? ` ×${p.poty}` : ''}`]
+              .filter((x): x is string => !!x)
+              .map((x, i) => <span key={x}>{i > 0 && <i aria-hidden> · </i>}<span className="gold">{x}</span></span>)}
+          </p>
         )}
       </Section>
       {/* ---- THE DEVELOPMENT TIMELINE (1.8.2, devproject.ts seasonReview):
@@ -451,18 +543,18 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             {(p.tl ?? []).map(([s, r, f]) => (
               <div key={s} className="tl-row">
                 <span className="tl-season">{seasonLabel(s)}</span>
-                <b className="tl-rating">{r}</b>
-                <span className="tl-moments">{TL_KEYS.filter(([bit]) => f & bit).map(([, k]) => <span key={k} className="chip tl-chip">{t(k)}</span>)}</span>
+                <b className="tl-rating k-n">{r}</b>
+                <span className="tl-moments">{TL_KEYS.filter(([bit]) => f & bit).map(([, k]) => t(k)).join(' · ')}</span>
               </div>
             ))}
             {mine && (
               <div className="tl-row tl-now">
                 <span className="tl-season">{t('dev.tlNow')}</span>
-                <b className="tl-rating">{p.ca}</b>
+                <b className="tl-rating k-n">{p.ca}</b>
                 <span className="tl-moments" />
               </div>
             )}
-            {!(p.tl?.length) && <div className="meta muted" style={{ fontSize: '0.75rem' }}>{t('dev.tlEmpty')}</div>}
+            {!(p.tl?.length) && <div className="meta">{t('dev.tlEmpty')}</div>}
           </div>
         </Section>
       )}
@@ -489,7 +581,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                   <td className="num">{p.hist!.points}</td>
                 </tr>
               )}
-              <tr style={{ fontWeight: 700 }}>
+              <tr className="p9b-total">
                 <td>{t('player.total')}</td>
                 <td className="muted">{t('player.inclThisSeason')}</td>
                 <td className="num">{careerRows(p).reduce((s, c) => s + c.apps, 0) + p.stats.apps + (p.hist?.apps ?? 0)}</td>
@@ -513,7 +605,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
               <Stat n={log.length} l={t('player.injuriesShort')} />
               <Stat n={weeks} l={t('player.weeksOutShort')} />
             </FigureRow>
-            <div className="meta muted" style={{ fontSize: '0.75rem', marginTop: 6 }}>
+            <div className="meta" style={{ marginTop: 6 }}>
               {log.slice(-3).reverse().map((e, i) => (
                 <span key={i}>{i > 0 ? ' · ' : ''}{injuryDesc({ desc: e.dk, dk: e.dk })} ({t('player.injWeeks', { n: e.weeks })})</span>
               ))}
@@ -563,10 +655,10 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
               ? p.trait
                 ? <div className="meta" data-testid="char-trait"><b>{traitName(p.trait)}</b>{' · '}{t(`traitFx.${p.trait}`)}</div>
                 : <div className="meta" data-testid="char-trait">{t('player.charNoTrait')}</div>
-              : <div className="meta muted" data-testid="char-trait-hidden">{t('player.charTraitUnknown')}</div>}
+              : <div className="meta" data-testid="char-trait-hidden">{t('player.charTraitUnknown')}</div>}
             {persSeen
               ? <div className="meta" data-testid="char-pers"><b>{persName(p.pers)}</b>{' · '}{t(`persFx.${p.pers}`)}</div>
-              : <div className="meta muted" data-testid="char-pers-hidden">{t('player.charPersUnknown')}</div>}
+              : <div className="meta" data-testid="char-pers-hidden">{t('player.charPersUnknown')}</div>}
           </Section>
         )
       })()}
@@ -599,7 +691,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             )}
             {out && <div className="meta"><b>{t(out.k, out.v)}</b></div>}
             {learn.map(l => <div key={l.k} className="meta">{t(l.k, l.v)}</div>)}
-            {drv.map(l => <div key={l.k} className="meta muted">{t(l.k, l.v)}</div>)}
+            {drv.map(l => <div key={l.k} className="meta">{t(l.k, l.v)}</div>)}
             {entry && (
               <div className="meta" style={{ marginTop: 3 }}>
                 {entry.plan2
@@ -627,7 +719,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
       })()}
       {/* what the staff believe (recruit.ts): strengths, fit, agent, rival talk */}
       {!mine && (
-        <Section>
+        <Section className="p9b-scout">
           <div className="meta"><Glyph name="agency" /> {t(`scoutStage.${reportStage(game, p)}`)}</div>
           <ScoutReportCard game={game} p={p} onMsg={setMsg} />
         </Section>
@@ -637,7 +729,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
       {msg && <div ref={msgRef} className="k-sec p9-note gold" data-p9-msg>
         {msg}
         {counter != null && (
-          <button className="btn gold block" onClick={() => {
+          <button className="btn gold block p9b-go" onClick={() => {
             const r = agreeFee(game, p.id, counter)
             noteUse('bid')
             setMsg(r.msg); setCounter(r.counter ?? null)
@@ -647,68 +739,53 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         )}
       </div>}
 
-      {/* THE ACTIONS, AT THE FOOT OF THE FIRST PAGE: every button the page
-          has always had, on the page the manager opens. */}
+      {/* THE ACTIONS, AT THE FOOT OF THE FIRST PAGE: every button the page has
+          always had, as plain rows (a bold name, a quiet line, a chevron), and
+          the one that commits a deal as the only filled button. */}
       {ptab === 'profile' && <section className="p9-acts">
       {termsFee != null && (
-        <div className="card" data-terms style={{ ...acc('var(--gold)') }}>
-          <h3 style={{ fontSize: '1rem' }}>{t('player.personalTerms', { fee: fmtMoney(termsFee) })}</h3>
-          <div className="meta" style={{ margin: '4px 0' }}>{t('player.campOpensAt')}<b>{fmtWage(buyTermsDemand(game, p, buyYears ?? buyTerm(p)))}{t('common.perWeek')}</b>{t('player.campOpensRest')}</div>
-          {/* THE LENGTH OF THE DEAL (1.9.18). A player: no way to choose the
-              years for a bought man, as there is for a free agent or a
-              renewal. The same three buttons, with what each length costs. */}
+        <div className="p9b-deal" data-terms>
+          <h3 className="p9b-h">{t('player.personalTerms', { fee: fmtMoney(termsFee) })}</h3>
+          <p className="p9b-p">{t('player.campOpensAt')}<b>{fmtWage(buyTermsDemand(game, p, buyYears ?? buyTerm(p)))}{t('common.perWeek')}</b>{t('player.campOpensRest')}</p>
+          {/* THE LENGTH OF THE DEAL (1.9.18): the years for a bought man, as
+              for a free agent or a renewal, with what each length costs */}
           <div className="fa-talks">
-          <div className="fact-label" style={{ marginTop: 8 }}>{t('player.faLength')}</div>
-          <div className="pp-opts" role="radiogroup" aria-label={t('player.faLength')}>
-            {FREE_TERMS.map(y => (
-              <button key={y} type="button" className={`pp-opt${(buyYears ?? buyTerm(p)) === y ? ' sel' : ''}`} role="radio" aria-checked={(buyYears ?? buyTerm(p)) === y} data-buy-term={y}
-                onClick={() => { setBuyYears(y); setWage(buyTermsDemand(game, p, y)) }}>
-                <b>{t('player.faYears', { n: y })}</b><small>{t('player.faAsks', { wage: fmtWage(buyTermsDemand(game, p, y)) })}</small>
-              </button>
-            ))}
-          </div>
+            {lengthRows(FREE_TERMS, y => (buyYears ?? buyTerm(p)) === y, y => buyTermsDemand(game, p, y),
+              y => { setBuyYears(y); setWage(buyTermsDemand(game, p, y)) }, 'data-buy-term')}
           </div>
           {/* a rival that agreed the same fee (rivalbids.ts): who, and what they offer */}
           {(() => {
             const rb = liveRivalBid(game, p.id)
-            return rb ? <div className="meta" style={{ margin: '4px 0' }}>{t('player.rivalBidLine', { club: game.clubs[rb.clubId]?.short ?? '', wage: fmtWage(rb.wage) })}</div> : null
+            return rb ? <p className="p9b-p neg">{t('player.rivalBidLine', { club: game.clubs[rb.clubId]?.short ?? '', wage: fmtWage(rb.wage) })}</p> : null
           })()}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0' }}>
-            <span className="fact-label" style={{ width: 84 }}>{t('player.wagePerWeek')}</span>
-            <button className="btn ghost stepper" onClick={() => { setWage(wageDown(wage)) }}>−</button>
-            <b data-buy-wage style={{ minWidth: 76, textAlign: 'center' }}>{fmtWage(wage)}</b>
-            <button className="btn ghost stepper" onClick={() => { setWage(wage + wageStep(wage)) }}>+</button>
+          <div className="p9b-stepper">
+            <span className="p9b-label">{t('player.wagePerWeek')}</span>
+            <button className="btn ghost stepper p9b-stp" aria-label={`${t('player.wagePerWeek')} −`} onClick={() => { setWage(wageDown(wage)) }}>−</button>
+            <b className="k-n" data-buy-wage>{fmtWage(wage)}</b>
+            <button className="btn ghost stepper p9b-stp" aria-label={`${t('player.wagePerWeek')} +`} onClick={() => { setWage(wage + wageStep(wage)) }}>+</button>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 0' }}>
-            <span className="fact-label" style={{ width: 84 }}>{t('player.signOn')}</span>
-            <button className="btn ghost stepper" onClick={() => { setSignOn(Math.max(0, signOn - 25_000)) }}>−</button>
-            <b style={{ minWidth: 76, textAlign: 'center' }}>{fmtMoney(signOn)}</b>
-            <button className="btn ghost stepper" onClick={() => { setSignOn(signOn + 25_000) }}>+</button>
+          <div className="p9b-stepper">
+            <span className="p9b-label">{t('player.signOn')}</span>
+            <button className="btn ghost stepper p9b-stp" aria-label={`${t('player.signOn')} −`} onClick={() => { setSignOn(Math.max(0, signOn - 25_000)) }}>−</button>
+            <b className="k-n">{fmtMoney(signOn)}</b>
+            <button className="btn ghost stepper p9b-stp" aria-label={`${t('player.signOn')} +`} onClick={() => { setSignOn(signOn + 25_000) }}>+</button>
           </div>
-          <label className="check-row">
-            <input type="checkbox" checked={promiseMin} onChange={e => setPromiseMin(e.target.checked)} />
-            {t('player.promiseFirstTeam')}
-          </label>
+          <Toggle on={promiseMin} onChange={setPromiseMin} label={t('player.promiseFirstTeam')} />
           {/* a marquee slot can be promised at the table (owner, v1.2.8: the
               cap refusal pointed at a button that only exists once he is yours) */}
           {(() => {
             const free = MARQUEE_SLOTS - (game.clubs[game.userClubId].marquee ?? []).length
-            return free > 0 ? (
-              <label className="check-row">
-                <input type="checkbox" checked={asMarquee} onChange={e => setAsMarquee(e.target.checked)} />
-                {t(free === 1 ? 'player.signAsMarqueeOne' : 'player.signAsMarquee', { n: free })}
-              </label>
-            ) : null
+            return free > 0
+              ? <Toggle on={asMarquee} onChange={setAsMarquee} label={t(free === 1 ? 'player.signAsMarqueeOne' : 'player.signAsMarquee', { n: free })} />
+              : null
           })()}
-          <div className="btn-row" style={{ marginTop: 8 }}>
-            <button className="btn ghost" onClick={() => { setTermsFee(null); setMsg(t('player.walkedAway')) }}>{t('player.walkAway')}</button>
-            <button className="btn gold" style={{ flex: 1.6 }} onClick={() => {
-              const r = signOnTerms(game, p.id, termsFee, wage, signOn, promiseMin, asMarquee, false, buyYears ?? buyTerm(p))
-              setMsg(r.msg)
-              if (r.ok) { setTermsFee(null); feel('signing') }
-              touch()
-            }}>{t('player.agreeTerms')}</button>
-          </div>
+          <button className="btn gold p9b-go" onClick={() => {
+            const r = signOnTerms(game, p.id, termsFee, wage, signOn, promiseMin, asMarquee, false, buyYears ?? buyTerm(p))
+            setMsg(r.msg)
+            if (r.ok) { setTermsFee(null); feel('signing') }
+            touch()
+          }}>{t('player.agreeTerms')}</button>
+          <button className="btn ghost p9b-quiet" onClick={() => { setTermsFee(null); setMsg(t('player.walkedAway')) }}>{t('player.walkAway')}</button>
         </div>
       )}
 
@@ -724,29 +801,27 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         if (!buy) return null
         const parentShort = game.clubs[p.loanFrom]?.short ?? ''
         return (
-          <div className="card loan-in-card" style={{ ...acc('var(--gold)'), marginTop: 10 }}>
-            <div className="fact-label">{t('player.onLoanFrom', { club: parentShort })}</div>
+          <div className="p9b-deal loan-in-card">
+            <div className="p9b-label">{t('player.onLoanFrom', { club: parentShort })}</div>
             {/* TERMINATE IT (1.9.12, player report: "il n'est pas possible de
                 mettre fin à un prêt en cours"; owner: "needs to be an option to
-                terminate the loan deal"). First on the card, not under the buy
-                option. loanSendBack holds the four-week floor and says so. */}
-            <div className="meta" style={{ margin: '4px 0 6px' }}>
-              {t('player.loanSendBackLine', { player: p.name, club: parentShort })}
-            </div>
-            <TwoStep className="btn ghost block loan-terminate" label={t('player.loanSendBack')}
+                terminate the loan deal"). First, not under the buy option.
+                loanSendBack holds the four-week floor and says so. */}
+            <TwoStep className="btn ghost p9b-act loan-terminate"
+              label={<span className="p9b-act-t"><b>{t('player.loanSendBack')}</b><small>{t('player.loanSendBackLine', { player: p.name, club: parentShort })}</small></span>}
               confirm={t('player.loanSendBackConfirm', { club: parentShort })}
               onConfirm={() => { setMsg(loanSendBack(game, p.id).msg); touch() }} />
-            <div className="meta" style={{ margin: '12px 0 6px' }}>
+            <p className="p9b-p">
               {/* AN OPTION, OR EARNED (1.9.13, loans.ts loanHasOption) */}
               {loanHasOption(game, p)
                 ? t('player.loanBuyLine', { fee: fmtMoney(buy.fee), n: LOAN_BUY_MIN_WEEKS })
                 : t('player.loanBuyEarnLine', { player: p.name, club: parentShort, fee: fmtMoney(buy.fee) })}
-            </div>
+            </p>
             {!loanHasOption(game, p) && (
-              <div className="meta muted" style={{ margin: '0 0 6px' }}>{t('player.loanAppsLine', { apps: p.loanApps ?? 0, n: LOAN_EARN_APPS })}</div>
+              <p className="p9b-p">{t('player.loanAppsLine', { apps: p.loanApps ?? 0, n: LOAN_EARN_APPS })}</p>
             )}
             {buy.ok ? (
-              <TwoStep className="btn block" label={t('player.loanBuy', { fee: fmtMoney(buy.fee) })}
+              <TwoStep className="btn gold p9b-go" label={t('player.loanBuy', { fee: fmtMoney(buy.fee) })}
                 confirm={t('player.loanBuyConfirm')}
                 onConfirm={() => {
                   const r = loanBuy(game, p.id)
@@ -754,9 +829,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                   touch()
                 }} />
             ) : (
-              <div className="muted" style={{ fontSize: '0.75rem' }}>
-                {t(buy.k, { fee: fmtMoney(buy.fee), club: parentShort, player: p.name, apps: p.loanApps ?? 0, n: LOAN_EARN_APPS })}
-              </div>
+              <p className="p9b-p">{t(buy.k, { fee: fmtMoney(buy.fee), club: parentShort, player: p.name, apps: p.loanApps ?? 0, n: LOAN_EARN_APPS })}</p>
             )}
           </div>
         )
@@ -765,29 +838,29 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
       {/* NOT A LOANEE (1.9.13, owner: "ive taken someone on loan but I can also
           send that player then on loan again"). loanOut refuses him, but the
           button was offered all the same. He is not ours to lend, send down
-          or re-sign: his own card above is where his loan is run. */}
+          or re-sign: his own section above is where his loan is run. */}
       {mine && !p.onLoan && !p.loanFrom && p.age <= 23 && !game.clubs[game.userClubId].tactic.lineup.slice(0, 15).includes(p.id) && (
-        <TwoStep className="btn ghost block" label={t('player.sendOnLoan')} confirm={t('player.sendOnLoanConfirm')}
+        <TwoStep className="btn ghost p9b-act" label={t('player.sendOnLoan')} confirm={t('player.sendOnLoanConfirm')}
           onConfirm={() => { const r = loanOut(game, p.id); setMsg(r.msg); if (r.ok) noteUse('loan'); touch() }} />
       )}
-      {/* the loan is visible from here too (16B, user: "there should be a
-          report on how they are doing... they should also be able to be
-          recalled at any point"). The verdict mirrors the loan-watch postcard's
-          own deterministic roll, so the page and the letters agree. */}
       {/* THE MEDICAL JOKER'S OTHER ENDING (1.9.17): a full contract, offered
           here from the day he arrives, and not only a goodbye in the inbox */}
       {mine && p.joker != null && (() => {
         const hurt = game.players[p.joker]
         const terms = keepJokerTerms(game, p)
         return (
-          <div className="card" data-joker-card style={{ ...acc('var(--gold)') }}>
-            <div className="meta">{t('player.jokerCard', { hurt: hurt?.name ?? '' })}</div>
-            <button className="btn gold block" data-joker-keep style={{ marginTop: 8 }} onClick={() => { setMsg(keepJoker(game, p.id).msg); touch() }}>
+          <div className="p9b-deal" data-joker-card>
+            <p className="p9b-p">{t('player.jokerCard', { hurt: hurt?.name ?? '' })}</p>
+            <button className="btn gold p9b-go" data-joker-keep onClick={() => { setMsg(keepJoker(game, p.id).msg); touch() }}>
               {t('player.jokerKeep', { wage: fmtWage(terms.wage), until: String(contractYear(terms.until)) })}
             </button>
           </div>
         )
       })()}
+      {/* the loan is visible from here too (16B, user: "there should be a
+          report on how they are doing... they should also be able to be
+          recalled at any point"). The verdict mirrors the loan-watch postcard's
+          own deterministic roll, so the page and the letters agree. */}
       {mine && p.onLoan && (() => {
         const boost = loanOutBoost(game, p)
         const verdict = t(p.ca >= p.pa ? 'player.loanHisLevel'
@@ -795,16 +868,13 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           : boost === 3 ? 'player.loanGrowing'
           : 'player.loanSteady')
         return (
-          <div className="card" style={{ ...acc('var(--gold)') }}>
-            <div className="fact-label">{p.loanClub && game.clubs[p.loanClub] ? t('player.onLoanAt', { club: game.clubs[p.loanClub].name }) : t('player.outOnLoan')}</div>
-            <div className="meta" style={{ marginTop: 4 }}>{verdict}</div>
-            <div className="meta" style={{ marginTop: 4 }}>
-              {t('player.loanRecallNote')}
-            </div>
-            <button className="btn ghost block" style={{ marginTop: 8 }} onClick={() => {
+          <div className="p9b-deal">
+            <div className="p9b-label">{p.loanClub && game.clubs[p.loanClub] ? t('player.onLoanAt', { club: game.clubs[p.loanClub].name }) : t('player.outOnLoan')}</div>
+            <p className="p9b-p">{verdict}</p>
+            <button className="btn ghost p9b-act" onClick={() => {
               setMsg(loanRecall(game, p.id).msg)
               touch()
-            }}>{t('player.recallFromLoan')}</button>
+            }}><span className="p9b-act-t"><b>{t('player.recallFromLoan')}</b><small>{t('player.loanRecallNote')}</small></span></button>
           </div>
         )
       })()}
@@ -819,13 +889,13 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         const club = game.clubs[game.userClubId]
         const over = club ? firstProWage(p.ca, p.age) - wageRoom(game, club) : 0
         return over > 0 && Number.isFinite(over)
-          ? <div className="meta" data-promote-over style={{ margin: '6px 0', fontWeight: 700, color: 'var(--gold)' }}>
+          ? <p className="p9b-p gold" data-promote-over>
               {t('player.promoteOverBudget', { wage: fmtWage(firstProWage(p.ca, p.age)), over: fmtWage(over) })}
-            </div>
+            </p>
           : null
       })()}
       {mine && p.acad && (
-        <button className="btn gold block" onClick={() => {
+        <button className="btn gold p9b-go" onClick={() => {
           const returning = !!p.demoted
           p.acad = false
           p.demoted = false
@@ -867,7 +937,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           Since 1.9.6 a lad of our own academy, 19 or under, goes back as a
           scholar instead (acadcall.ts sendDown). */}
       {mine && !p.acad && !p.onLoan && !p.loanFrom && (
-        <button className="btn ghost block" onClick={() => {
+        <button className="btn ghost p9b-act" onClick={() => {
           const back = sendDown(game, p) === 'academy'
           const club = game.clubs[game.userClubId]
           club.tactic.lineup = club.tactic.lineup.map(id => (id === p.id ? null : id))
@@ -892,33 +962,29 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         const isMarquee = marquee.includes(p.id)
         // the list is lodged in the window (cap.ts marqueeOpen): outside it the
         // page says why rather than offering a button that cannot work
-        if (!marqueeOpen(game)) return <div className="meta muted" style={{ margin: '12px 0' }}>{t('player.marqueeLocked')}</div>
+        if (!marqueeOpen(game)) return <p className="p9b-p p9b-rowtext">{t('player.marqueeLocked')}</p>
         // BOTH SLOTS TAKEN (1.9.14, player feedback: "I can't change my
         // Marquee Players"): this page showed nothing at all, and the only way
         // was to find one of the two and remove him first. It says so, and
         // offers the swap with either.
         if (!isMarquee && marquee.length >= MARQUEE_SLOTS) return (
-          <div className="marquee-swap" data-marquee-swap style={{ margin: '12px 0' }}>
-            <div className="meta muted">{t('player.marqueeFull')}</div>
-            {/* one row, side by side: the player page is held to three
-                screens on a phone (scrollaudit) */}
-            <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
-              {marquee.map(id => {
-                const o = game.players[id]
-                if (!o) return null
-                return (
-                  <button key={id} className="btn ghost" style={{ flex: 1, minWidth: 0 }} onClick={() => {
-                    if (!swapMarquee(game, id, p.id)) return
-                    setMsg(t('player.marqueeSwapped', { name: p.name, out: o.name }))
-                    touch()
-                  }}>{t('player.marqueeSwap', { out: o.name })}</button>
-                )
-              })}
-            </div>
+          <div className="marquee-swap" data-marquee-swap>
+            <p className="p9b-p">{t('player.marqueeFull')}</p>
+            {marquee.map(id => {
+              const o = game.players[id]
+              if (!o) return null
+              return (
+                <button key={id} className="btn ghost p9b-act" onClick={() => {
+                  if (!swapMarquee(game, id, p.id)) return
+                  setMsg(t('player.marqueeSwapped', { name: p.name, out: o.name }))
+                  touch()
+                }}>{t('player.marqueeSwap', { out: o.name })}</button>
+              )
+            })}
           </div>
         )
         return (
-          <button className={`btn ${isMarquee ? '' : 'ghost'} block`} onClick={() => {
+          <button className={`btn ${isMarquee ? '' : 'ghost'} p9b-act`} onClick={() => {
             if (!toggleMarquee(game, p.id)) return
             setMsg(isMarquee
               ? t('player.marqueeLost', { name: p.name })
@@ -938,133 +1004,112 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
       <div id="deal-desk" />
       {natOnly ? null : mine ? (
         <>
-          {negotiating && (
-            <div className="card">
-              <h3>{t('player.contractTalks', { name: surname(p.name) })}</h3>
-              {/* THE TALKS ANSWER THEMSELVES, IN THE CARD.
-                  The outcome used to go only to the message card at the top of
-                  this page, so meeting a player's asking wage looked like nothing
-                  at all: the panel closed and the sentence explaining that he had
-                  signed was several screenfuls above the thumb that tapped. */}
-              {talkOutcome ? (
-                <>
-                  <div className="sheet-casualty" style={{ borderLeftColor: talkSigned ? 'var(--text-positive)' : 'var(--text-negative)' }}>
-                    <Glyph name={talkSigned ? 'pen' : 'talk'} /> {talkOutcome}
-                  </div>
-                  {talkSigned
-                    ? <div className="meta">{t('player.heIsOn', { wage: fmtWage(p.wage), year: String(contractYear(p.contractEnds)) })}</div>
-                    : null}
-                  <div className="btn-row" style={{ margin: '10px 0 0' }}>
-                    {!talkSigned && (
-                      <button className="btn" onClick={() => setTalkOutcome(null)}>{t('player.keepTalking')}</button>
-                    )}
-                    <button className="btn ghost" onClick={() => {
-                      setNegotiating(false); setWageCounter(null); setTalkOutcome(null); setTalkSigned(false)
-                    }}>{t(talkSigned ? 'player.done' : 'player.leaveItThere')}</button>
-                  </div>
-                  {!talkSigned && wageCounter != null && (
-                    <button className="btn gold" style={{ marginTop: 8, width: '100%' }} onClick={() => {
-                      const r = offerRenewalAt(game, p.id, wageCounter, rnYears)
-                      noteUse('renew')
-                      setMsg(r.msg); setTalkOutcome(r.msg); setTalkSigned(r.ok)
-                      setWageCounter(r.counter ?? null); setWageText(String(wageCounter)); touch()
-                    }}>{t('player.meetTheirNumber', { wage: fmtWage(wageCounter) })}</button>
-                  )}
-                </>
-              ) : (
-                <>
-                  <div className="meta">{t('player.campWants', { demand: fmtWage(renewalDemandFor(p, rnYears)), wage: fmtWage(p.wage) })}</div>
-                  {/* THE LENGTH, AS WITH A FREE AGENT (1.9.17). Only lengths
-                      that run past the deal he already has: a new contract
-                      is never shorter than the old one. */}
-                  {(() => {
-                    const opts = FREE_TERMS.filter(y => game.season + y > p.contractEnds || y === renewalTerm(p))
-                    if (opts.length < 2) return null
-                    return (
-                      <div className="fa-talks">
-                        <div className="fact-label" style={{ marginTop: 8 }}>{t('player.faLength')}</div>
-                        <div className="pp-opts" role="radiogroup" aria-label={t('player.faLength')}>
-                          {opts.map(y => (
-                            <button key={y} type="button" className={`pp-opt${rnYears === y ? ' sel' : ''}`} role="radio" aria-checked={rnYears === y} data-rn-term={y}
-                              onClick={() => { setRnYears(y); setWageText(String(Math.round(renewalDemandFor(p, y) * 0.9 / 50) * 50)) }}>
-                              <b>{t('player.faYears', { n: y })}</b><small>{t('player.faAsks', { wage: fmtWage(renewalDemandFor(p, y)) })}</small>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )
-                  })()}
-                  <input className="inline-input" type="text" inputMode="numeric" value={wageText} aria-label={t('player.yourOfferWage')}
-                    onChange={e => setWageText(e.target.value.replace(/[^0-9]/g, ''))} />
-                  <div className="btn-row" style={{ margin: '10px 0 0' }}>
-                    <button className="btn gold" onClick={() => {
-                      const r = offerRenewalAt(game, p.id, wageOffer, rnYears)
-                      noteUse('renew')
-                      setMsg(r.msg); setTalkOutcome(r.msg); setTalkSigned(r.ok)
-                      setWageCounter(r.counter ?? null); touch()
-                    }}>{t('player.offerWage', { amount: wageOffer.toLocaleString(localeTag()) })}</button>
-                    <button className="btn ghost" onClick={() => { setNegotiating(false); setWageCounter(null) }}>{t('player.walkAwayCaps')}</button>
-                  </div>
-                </>
-              )}
-            </div>
-          )}
           {/* ---- ANSWERING THE LETTER ----
               Owner: "when someone makes a transfer request the user should have
               the ability to accept or reject this - causing a morale impact on
-              camp/the player." The chip above said a request had been handed in
-              and there was nothing to do about it but pick him or sell him.
-              Both answers cost something, and chats.answerRequest says what. */}
+              camp/the player." Both answers cost something, and
+              chats.answerRequest says what. */}
           {canAnswerRequest(game, p) && (
-            <div className="card" style={{ ...acc('var(--text-negative)'), marginBottom: 8 }}>
-              <div className="fact-label">{t('player.requestAnswerTitle')}</div>
-              <div className="meta">{t('player.requestAnswerSub')}</div>
-              <div className="btn-row" style={{ margin: '10px 0 0' }}>
-                <TwoStep className="btn ghost" label={t('player.requestGrant')} confirm={t('player.requestGrant')}
+            <div className="p9b-deal">
+              <div className="p9b-label neg">{t('player.requestAnswerTitle')}</div>
+              <p className="p9b-p">{t('player.requestAnswerSub')}</p>
+              <div className="p9b-pair">
+                <TwoStep className="btn ghost p9b-out" label={t('player.requestGrant')} confirm={t('player.requestGrant')}
                   onConfirm={() => { setMsg(answerRequest(game, p, true)); touch() }} />
-                <TwoStep className="btn" label={t('player.requestRefuse')} confirm={t('player.requestRefuse')}
+                <TwoStep className="btn p9b-out" label={t('player.requestRefuse')} confirm={t('player.requestRefuse')}
                   onConfirm={() => { setMsg(answerRequest(game, p, false)); touch() }} />
               </div>
             </div>
           )}
-          <div className="btn-row">
-            {!negotiating && !p.loanFrom && (
-              <button className="btn" onClick={() => {
-                setRnYears(renewalTerm(p))
-                setNegotiating(true); setWageText(String(Math.round(renewalDemand(p) * 0.9 / 50) * 50))
-                setWageCounter(null); setTalkOutcome(null); setTalkSigned(false)
-              }}>{t('player.openContractTalks')}</button>
-            )}
-            {/* NOT A LOANEE (1.9.12, player report: "il est possible de les
-                mettre sur la liste des transferts, ce qui ne devrait pas être
-                possible"). He belongs to his parent club; only they can sell
-                him, and no bid ever came for a listed loanee anyway. A listing
-                carried from before this can still be taken off. */}
-            {p.transferListed
-              ? <button className="btn ghost" onClick={() => { p.transferListed = false; setMsg(t('player.unlistedMsg', { name: p.name })); touch() }}>{t('player.unlist')}</button>
-              : !p.loanFrom && <TwoStep className="btn danger" label={t('player.transferList')} confirm={t('player.transferListConfirm')}
-                  onConfirm={() => { p.transferListed = true; setMsg(t('player.listedMsg', { name: p.name })); touch() }} />}
-          </div>
+          {/* NOT A LOANEE (1.9.12, player report: "il est possible de les
+              mettre sur la liste des transferts, ce qui ne devrait pas être
+              possible"). He belongs to his parent club; only they can sell
+              him, and no bid ever came for a listed loanee anyway. A listing
+              carried from before this can still be taken off. */}
+          {p.transferListed
+            ? <button className="btn ghost p9b-act" onClick={() => { p.transferListed = false; setMsg(t('player.unlistedMsg', { name: p.name })); touch() }}>{t('player.unlist')}</button>
+            : !p.loanFrom && <TwoStep className="btn ghost p9b-act warn" label={t('player.transferList')} confirm={t('player.transferListConfirm')}
+                onConfirm={() => { p.transferListed = true; setMsg(t('player.listedMsg', { name: p.name })); touch() }} />}
           {/* RELEASE (owner, v1.2.7): pay off what is left and let him go.
               Refuses for the reasons releaseBlock names, and says which. */}
           {(() => {
             const block = releaseBlock(game, p.id)
             const cost = releaseCost(game, p.id)
+            const why = block ? t(`player.release${block[0].toUpperCase()}${block.slice(1)}`, { name: p.name, n: 24 }) : undefined
             return (
-              // inside the sheet's own padding, like every button above it
-              <div style={{ margin: '8px 0 0' }}>
-                <TwoStep className="btn ghost block" style={{ margin: 0, width: '100%' }} disabled={!!block}
-                  title={block ? t(`player.release${block[0].toUpperCase()}${block.slice(1)}`, { name: p.name, n: 24 }) : undefined}
-                  label={t('player.release', { cost: fmtMoney(cost) })} confirm={t('player.releaseConfirm', { cost: fmtMoney(cost) })}
-                  onConfirm={() => { const r = releasePlayer(game, p.id); setMsg(t(r.k, r.v)); touch() }} />
-                {block && <div className="meta muted" style={{ fontSize: '0.75rem', marginTop: 3 }}>{t(`player.release${block[0].toUpperCase()}${block.slice(1)}`, { name: p.name, n: 24 })}</div>}
-              </div>
+              <TwoStep className="btn ghost p9b-act warn" disabled={!!block} title={why}
+                label={why ? <span className="p9b-act-t"><b>{t('player.release', { cost: fmtMoney(cost) })}</b><small>{why}</small></span> : t('player.release', { cost: fmtMoney(cost) })}
+                confirm={t('player.releaseConfirm', { cost: fmtMoney(cost) })}
+                onConfirm={() => { const r = releasePlayer(game, p.id); setMsg(t(r.k, r.v)); touch() }} />
             )
           })()}
         </>
       ) : club ? (
         <>
-          <button className={`btn ${shortlisted ? '' : 'ghost'} block`} onClick={() => toggleShortlist(p.id)}>
+          {/* once a fee is agreed the table is about terms, not the fee */}
+          {termsFee != null || pendingDeal(game, p.id) ? null : !bidding
+            ? <>
+              {p.contractEnds <= game.season && game.week >= 25 && !(game.preContracts ?? []).some(x => x.playerId === p.id) && (
+                <button className="btn gold p9b-go" onClick={() => {
+                  const r = agreePreContract(game, p.id)
+                  setMsg(r.msg); if (r.ok) feel('signing'); touch()
+                }}>
+                  {t('player.agreePreContract')}
+                </button>
+              )}
+              {/* NOT A BUTTON THAT CANNOT WORK (1.8.15): over the budget it is
+                  disabled and its own label says by how much */}
+              <button className="btn gold p9b-go" disabled={ask > game.clubs[game.userClubId].budget} onClick={() => {
+                const r = agreeFee(game, p.id, ask)
+                noteUse('bid')
+                setMsg(r.msg); setCounter(r.counter ?? null)
+                if (r.ok) { setTermsFee(ask); setWage(personalTermsDemand(game, p)); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
+                touch()
+              }}>
+                {ask > game.clubs[game.userClubId].budget
+                  ? t('player.askOverBudget', { ask: fmtMoney(ask), amount: fmtMoney(shownMoney(ask) - shownMoney(game.clubs[game.userClubId].budget)) })
+                  : t('player.offerAskingPrice', { fee: fmtMoney(ask) })}
+              </button>
+              <button className="btn ghost p9b-act" onClick={() => { setBidding(true); setBid(ask) }}>
+                {t('player.haggle')}
+              </button>
+            </>
+            : (
+              <div className="p9b-deal" data-bid-card>
+                <h3 className="p9b-h">{t('player.yourOffer', { club: club.short })}</h3>
+                <p className="p9b-p">{t('player.askAndBudget', { ask: fmtMoney(ask), budget: fmtMoney(game.clubs[game.userClubId].budget) })}</p>
+                {floorPrice(game, p) < ask - feeSteps(ask)[0] && (
+                  <p className="p9b-p">{t('player.asLowAs', { floor: fmtMoney(floorPrice(game, p)) })}</p>
+                )}
+                {/* THE STEPPER IS A GRID, NOT A ROW (user, on a 412px phone:
+                    "the reduce or plus 500 go off the screen"). The fee on its
+                    own line, the four steps in four equal columns that cannot
+                    outgrow the page. scripts/bidprobe.mjs measures it at 360. */}
+                <div className="bid-step p9b-bid">
+                  {/* the fee runs to each step (stage 8): quick, a third of a second */}
+                  <b className="bid-amt k-n"><CountUp value={bid} format={fmtMoney} ms={300} align="center" /></b>
+                  {/* steps sized to the asking price, and a minus that can only
+                      go down (1.9.16, bidstep.ts) */}
+                  {(() => {
+                    const [small, big] = feeSteps(ask)
+                    return [-big, -small, small, big].map(d => (
+                      <button key={d} className="btn ghost p9b-out" data-step={d} onClick={() => setBid(stepFee(bid, d, ask))}>
+                        {d < 0 ? '−' : '+'}{fmtMoney(Math.abs(d))}
+                      </button>
+                    ))
+                  })()}
+                </div>
+                <button className="btn gold p9b-go" onClick={() => {
+                  const r = agreeFee(game, p.id, bid)
+                  noteUse('bid')
+                  setMsg(r.msg); setCounter(r.counter ?? null); setBidding(false)
+                  if (r.ok) { setTermsFee(bid); setWage(personalTermsDemand(game, p)); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
+                  touch()
+                }}>{t('player.submitBid')}</button>
+                <button className="btn ghost p9b-quiet" onClick={() => setBidding(false)}>{t('player.cancel')}</button>
+              </div>
+            )}
+          <button className={`btn ${shortlisted ? '' : 'ghost'} p9b-act${shortlisted ? ' on' : ''}`} aria-pressed={shortlisted} onClick={() => toggleShortlist(p.id)}>
             {t(shortlisted ? 'player.onShortlist' : 'player.shortlistScout')}
           </button>
           {/* the agency's file (v1.1.0): what weeks of scout attention learn,
@@ -1077,149 +1122,40 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                 else setMsg(spotNote(out))
               }} />
           )}
-          {/* once a fee is agreed the table is about terms, not the fee */}
-          {termsFee != null || pendingDeal(game, p.id) ? null : !bidding
-            ? <>
-              {p.contractEnds <= game.season && game.week >= 25 && !(game.preContracts ?? []).some(x => x.playerId === p.id) && (
-                <button className="btn gold block" onClick={() => {
-                  const r = agreePreContract(game, p.id)
-                  setMsg(r.msg); if (r.ok) feel('signing'); touch()
-                }}>
-                  {t('player.agreePreContract')}
-                </button>
-              )}
-              {/* NOT A BUTTON THAT CANNOT WORK (1.8.15): over the budget it
-                  used to stay live and answer with a refusal; now it is
-                  disabled and its own label says by how much, in the figures
-                  printed on the page */}
-              <button className="btn gold block" disabled={ask > game.clubs[game.userClubId].budget} onClick={() => {
-                const r = agreeFee(game, p.id, ask)
-                noteUse('bid')
-                setMsg(r.msg); setCounter(r.counter ?? null)
-                if (r.ok) { setTermsFee(ask); setWage(personalTermsDemand(game, p)); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
-                touch()
-              }}>
-                {ask > game.clubs[game.userClubId].budget
-                  ? t('player.askOverBudget', { ask: fmtMoney(ask), amount: fmtMoney(shownMoney(ask) - shownMoney(game.clubs[game.userClubId].budget)) })
-                  : t('player.offerAskingPrice', { fee: fmtMoney(ask) })}
-              </button>
-              {/* WHERE THE SELLING CLUB STANDS.
-                  Asked in live play: "would they ever accept under?" They would,
-                  but only when something weakens their hand, and there was no way
-                  to know which players those were without bidding blind. So say
-                  it: how far they might come down, and why. A club with no reason
-                  to sell says so too, which saves a pointless negotiation. */}
-              {(() => {
-                const w = sellerWillingness(game, p)
-                return (
-                  <div className="card" style={{ marginTop: 4 }}>
-                    <div className="fact-label">{t('player.whereTheyStand', { club: club.short })}</div>
-                    {/* THE RIVAL PREMIUM COMES FIRST (v1.1.3): a floor above
-                        the asking price reads as a bug until the reason is on
-                        the page, and "they would listen below the ask" would
-                        be a lie when the league premium has pushed the floor
-                        over it - so that line only renders when it is true. */}
-                    {w.premium > 0 && (
-                      <div className="meta">
-                        {t(w.premium >= 0.35 ? 'player.sellRival' : 'player.sellSameLeague', { club: club.short })}
-                      </div>
-                    )}
-                    {w.premium > 0 ? (
-                      <>
-                        <div className="meta">
-                          {t('player.itWouldTake')}<b>{fmtMoney(floorPrice(game, p))}</b>.
-                        </div>
-                        {w.reasons.map((r, i) => { const s = t(r.k, r.v); return <div className="meta muted" key={i}>· {s.charAt(0).toUpperCase()}{s.slice(1)}</div> })}
-                      </>
-                    ) : w.discount > 0 ? (
-                      <>
-                        <div className="meta">
-                          {t('player.wouldListen')}<b>{fmtMoney(floorPrice(game, p))}</b>.
-                        </div>
-                        {w.reasons.map((r, i) => { const s = t(r.k, r.v); return <div className="meta muted" key={i}>· {s.charAt(0).toUpperCase()}{s.slice(1)}</div> })}
-                      </>
-                    ) : (
-                      <div className="meta">
-                        {t('player.noReasonToSell')}
-                      </div>
-                    )}
-                  </div>
-                )
-              })()}
-              <button className="btn ghost block" style={{ marginTop: 4 }} onClick={() => { setBidding(true); setBid(ask) }}>
-                {t('player.haggle')}
-              </button>
-            </>
-            : (
-              <div className="card" data-bid-card>
-                <h3 style={{ fontSize: '1rem' }}>{t('player.yourOffer', { club: club.short })}</h3>
-                <div className="meta">{t('player.askAndBudget', { ask: fmtMoney(ask), budget: fmtMoney(game.clubs[game.userClubId].budget) })}</div>
-                {floorPrice(game, p) < ask - feeSteps(ask)[0] && (
-                  <div className="meta muted">{t('player.asLowAs', { floor: fmtMoney(floorPrice(game, p)) })}</div>
+          {/* WHERE THE SELLING CLUB STANDS. Asked in live play: "would they
+              ever accept under?" They would, but only when something weakens
+              their hand, so say it: how far they might come down, and why. A
+              club with no reason to sell says so too. THE RIVAL PREMIUM COMES
+              FIRST (v1.1.3): "they would listen below the ask" would be a lie
+              when the league premium has pushed the floor over it. */}
+          {termsFee == null && !pendingDeal(game, p.id) && (() => {
+            const w = sellerWillingness(game, p)
+            return (
+              <div className="p9b-stand">
+                <div className="p9b-label">{t('player.whereTheyStand', { club: club.short })}</div>
+                {w.premium > 0 && (
+                  <p className="p9b-p">{t(w.premium >= 0.35 ? 'player.sellRival' : 'player.sellSameLeague', { club: club.short })}</p>
                 )}
-                {/* THE STEPPER IS A GRID, NOT A ROW (user, on a 412px phone:
-                    "the reduce or plus 500 go off the screen and dont fit in
-                    the box"). Five items on one nowrap flex line - two minus
-                    buttons, the fee, two plus buttons - measured 398px of
-                    content inside a 336px card, so -500k rendered at x=-19 and
-                    +500k ran off the right. The fee gets its own line, where it
-                    wants to be big anyway, and the four steps share four equal
-                    columns that cannot outgrow the card. scripts/bidprobe.mjs
-                    measures it at 360, the narrowest phone supported. */}
-                <div className="bid-step">
-                  {/* the fee runs to each step (stage 8): quick, a third of a second */}
-                  <b className="bid-amt"><CountUp value={bid} format={fmtMoney} ms={300} align="center" /></b>
-                  {/* steps sized to the asking price, and a minus that can only
-                      go down (1.9.16, bidstep.ts): minus 100k on a 30k man used
-                      to RAISE the bid to 100k */}
-                  {(() => {
-                    const [small, big] = feeSteps(ask)
-                    return [-big, -small, small, big].map(d => (
-                      <button key={d} className="btn ghost" data-step={d} onClick={() => setBid(stepFee(bid, d, ask))}>
-                        {d < 0 ? '−' : '+'}{fmtMoney(Math.abs(d))}
-                      </button>
-                    ))
-                  })()}
-                </div>
-                <div className="btn-row">
-                  <button className="btn ghost" onClick={() => setBidding(false)}>{t('player.cancel')}</button>
-                  <button className="btn gold" style={{ flex: 1.6 }} onClick={() => {
-                    const r = agreeFee(game, p.id, bid)
-                    noteUse('bid')
-                    setMsg(r.msg); setCounter(r.counter ?? null); setBidding(false)
-                    if (r.ok) { setTermsFee(bid); setWage(personalTermsDemand(game, p)); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
-                    touch()
-                  }}>{t('player.submitBid')}</button>
-                </div>
+                {w.premium > 0 || w.discount > 0 ? (
+                  <>
+                    <p className="p9b-p">{t(w.premium > 0 ? 'player.itWouldTake' : 'player.wouldListen')}<b>{fmtMoney(floorPrice(game, p))}</b>.</p>
+                    {w.reasons.map((r, i) => { const s = t(r.k, r.v); return <p className="p9b-p" key={i}>{s.charAt(0).toUpperCase()}{s.slice(1)}</p> })}
+                  </>
+                ) : (
+                  <p className="p9b-p">{t('player.noReasonToSell')}</p>
+                )}
               </div>
-            )}
+            )
+          })()}
         </>
       ) : (
         <>
-          {/* A FREE AGENT CAN BE WATCHED TOO (player report, 1.9.5: "faire
-              évaluer par un recruteur les agents libres ou [...] avoir leur
-              dossier"). Since 1.9.6 his rating is "?" until scouted, and the
-              shortlist and the agency's file were only offered for a man at
-              a club, so a free agent could only be signed blind. The engine
-              never minded: weeklyScouting and agencyFile take any man. */}
-          <button className={`btn ${shortlisted ? '' : 'ghost'} block`} onClick={() => toggleShortlist(p.id)}>
-            {t(shortlisted ? 'player.onShortlist' : 'player.shortlistScout')}
-          </button>
-          {rewardedAvailable('scouting') && canAgencyFile(game, p.id) && (
-            <RewardedButton place="scouting" label={t('till.watchAgency')}
-              onDone={out => {
-                if (out === 'completed') setMsg(rewardAgency(p.id) ? t('till.agencyDone', { name: p.name }) : t('till.favourGone'))
-                else setMsg(spotNote(out))
-              }} />
-          )}
           {/* FREE-AGENT TALKS (1.9.14, player feedback: "You currently can't
-              negotiate with free agents on wages. Be good to add in!"). The
-              button used to sign him at his asking wage for two years. It now
-              opens talks: pick a length (each shows what he asks for it), offer
-              a wage, or sign at his asking in one tap. Every guard is the
-              engine's (offerFreeAgent). */}
+              negotiate with free agents on wages. Be good to add in!"). Pick a
+              length (each shows what he asks for it), offer a wage, or sign at
+              his asking in one tap. Every guard is the engine's (offerFreeAgent). */}
           {!negotiating ? (
-            <button className="btn gold block" data-fa-open onClick={() => {
+            <button className="btn gold p9b-go" data-fa-open onClick={() => {
               const y = freeAgentTerm(p)
               setFaYears(y); setNegotiating(true)
               setWageText(String(Math.round(freeAgentDemand(p, y) * 0.9 / 50) * 50))
@@ -1237,46 +1173,51 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
               touch()
             }
             return (
-              <div className="card fa-talks" data-fa-talks>
-                <h3>{t('player.contractTalks', { name: surname(p.name) })}</h3>
+              <div className="p9b-deal fa-talks" data-fa-talks>
+                <h3 className="p9b-h">{t('player.contractTalks', { name: surname(p.name) })}</h3>
                 {talkOutcome ? (
                   <>
-                    <div className="sheet-casualty" data-fa-outcome style={{ borderLeftColor: 'var(--text-negative)' }}>
+                    <p className="p9b-said neg" data-fa-outcome>
                       <Glyph name="talk" /> {talkOutcome}
-                    </div>
-                    <div className="btn-row" style={{ margin: '10px 0 0' }}>
-                      <button className="btn" onClick={() => setTalkOutcome(null)}>{t('player.keepTalking')}</button>
-                      <button className="btn ghost" onClick={() => { setNegotiating(false); setWageCounter(null); setTalkOutcome(null) }}>{t('player.leaveItThere')}</button>
-                    </div>
+                    </p>
                     {wageCounter != null && (
-                      <button className="btn gold" data-fa-meet style={{ marginTop: 8, width: '100%' }} onClick={() => offer(wageCounter)}>
+                      <button className="btn gold p9b-go" data-fa-meet onClick={() => offer(wageCounter)}>
                         {t('player.meetTheirNumber', { wage: fmtWage(wageCounter) })}
                       </button>
                     )}
+                    <div className="p9b-pair">
+                      <button className="btn p9b-out" onClick={() => setTalkOutcome(null)}>{t('player.keepTalking')}</button>
+                      <button className="btn ghost p9b-quiet" onClick={() => { setNegotiating(false); setWageCounter(null); setTalkOutcome(null) }}>{t('player.leaveItThere')}</button>
+                    </div>
                   </>
                 ) : (
                   <>
-                    <div className="fact-label">{t('player.faLength')}</div>
-                    <div className="pp-opts" role="radiogroup" aria-label={t('player.faLength')}>
-                      {FREE_TERMS.map(y => (
-                        <button key={y} type="button" className={`pp-opt${faYears === y ? ' sel' : ''}`} role="radio" aria-checked={faYears === y} data-fa-term={y}
-                          onClick={() => { setFaYears(y); setWageText(String(Math.round(freeAgentDemand(p, y) * 0.9 / 50) * 50)) }}>
-                          <b>{t('player.faYears', { n: y })}</b><small>{t('player.faAsks', { wage: fmtWage(freeAgentDemand(p, y)) })}</small>
-                        </button>
-                      ))}
-                    </div>
-                    <input className="inline-input" type="text" inputMode="numeric" value={wageText} aria-label={t('player.yourOfferWage')} data-fa-wage
+                    {lengthRows(FREE_TERMS, y => faYears === y, y => freeAgentDemand(p, y),
+                      y => { setFaYears(y); setWageText(String(Math.round(freeAgentDemand(p, y) * 0.9 / 50) * 50)) }, 'data-fa-term')}
+                    <label className="p9b-label" htmlFor="p9b-fa-wage">{t('player.yourOfferWage')}</label>
+                    <input id="p9b-fa-wage" className="inline-input p9b-wage" type="text" inputMode="numeric" value={wageText} aria-label={t('player.yourOfferWage')} data-fa-wage
                       onChange={e => setWageText(e.target.value.replace(/[^0-9]/g, ''))} />
-                    <div className="btn-row" style={{ margin: '10px 0 0' }}>
-                      <button className="btn gold" data-fa-offer onClick={() => offer(wageOffer)}>{t('player.offerWage', { amount: wageOffer.toLocaleString(localeTag()) })}</button>
-                      <button className="btn ghost" onClick={() => { setNegotiating(false); setWageCounter(null) }}>{t('player.walkAwayCaps')}</button>
-                    </div>
-                    <button className="btn fa-asking" data-fa-asking onClick={() => offer(asking)}>{t('player.faSignAsking', { wage: fmtWage(asking) })}</button>
+                    <button className="btn gold p9b-go" data-fa-offer onClick={() => offer(wageOffer)}>{t('player.offerWage', { amount: wageOffer.toLocaleString(localeTag()) })}</button>
+                    <button className="btn p9b-out fa-asking" data-fa-asking onClick={() => offer(asking)}>{t('player.faSignAsking', { wage: fmtWage(asking) })}</button>
+                    <button className="btn ghost p9b-quiet" onClick={() => { setNegotiating(false); setWageCounter(null) }}>{t('player.walkAwayCaps')}</button>
                   </>
                 )}
               </div>
             )
           })()}
+          {/* A FREE AGENT CAN BE WATCHED TOO (player report, 1.9.5): the
+              shortlist and the agency's file take any man, so a free agent
+              need not be signed blind. */}
+          <button className={`btn ${shortlisted ? '' : 'ghost'} p9b-act${shortlisted ? ' on' : ''}`} aria-pressed={shortlisted} onClick={() => toggleShortlist(p.id)}>
+            {t(shortlisted ? 'player.onShortlist' : 'player.shortlistScout')}
+          </button>
+          {rewardedAvailable('scouting') && canAgencyFile(game, p.id) && (
+            <RewardedButton place="scouting" label={t('till.watchAgency')}
+              onDone={out => {
+                if (out === 'completed') setMsg(rewardAgency(p.id) ? t('till.agencyDone', { name: p.name }) : t('till.favourGone'))
+                else setMsg(spotNote(out))
+              }} />
+          )}
         </>
       )}
       </section>}

@@ -3295,6 +3295,7 @@
   "offerWage": "Offer £{amount}/wk",
   "walkAwayCaps": "Walk away",
   "openContractTalks": "Open contract talks",
+  "talksShort": "Talks",
   "unlist": "Unlist",
   "transferList": "Transfer list",
   "listedMsg": "{name} placed on the transfer list.",
