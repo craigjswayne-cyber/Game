@@ -1,0 +1,142 @@
+/* NO BOXES (Craig, 8 Dec 2026): "Across the game remove the circle corner
+   boxes. It makes it too complicated and feels unnecessary."
+
+   The rule, for every screen:
+
+     1. A section has no box. Cards, the kit sheet, the stage 9 panels and
+        every other rounded container in the page lose their fill, border,
+        radius and blur. What they hold sits straight on the page, 16px from
+        each edge. Sections are parted by their heading, by space, and by one
+        hairline at most.
+     2. Nothing inside a section is framed. Choice tiles, list rows, stat
+        blocks and the frame round a small drawing have no border, fill or
+        radius. A drawing sits bare with its label under it. The one that is
+        chosen says so plainly: its label in the action colour over a line in
+        the action colour, and the others dimmer.
+     3. A strip of segments is a row of words with a line under the open one,
+        the same as the tab row at the top of Tactics.
+     4. What stays: buttons and inputs (controls), filter chips, status tags,
+        toggles, discs, crests, rings, the bottom bar, and everything that
+        floats over the page or over a 3D scene (sheets, dialogs, the "?"
+        panel, the Home scene's glass, the Office, the match screen).
+
+   Why !important: the screens' own stylesheets arrive with their screens,
+   after this file, so order cannot be relied on. This file only ever takes a
+   box away or draws the chosen mark, and it says so with !important on those
+   declarations alone. Spacing is ordinary, under the long prefix.
+
+   The prefix `.app .content:not(.ticker)` is the page of every screen and
+   never the live match (its ticker is the one .content that is left alone). */
+
+/* ---------------------------------------------------------------- 1. sections */
+.app .content:not(.ticker) :is(.card, .p9, .k-band, .t9-panel, .dt-board, .depth-row, .baro, .reader,
+  .reader-bar, .ctx-card, .first-hint, .tblwrap, .detail-panel, .fact-box, .lead-card, .h9-match.desk-match) {
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+/* the page's own measure: 16px each side, the hairline inset with the words */
+.app .content:not(.ticker) :is(.card, .p9, .k-band, .t9-panel) { margin: 0 16px; padding: 14px 0; }
+.app .content:not(.ticker) .card.k-sheet { padding: 0 0 6px; }
+.app .content:not(.ticker) .p9 { padding: 0; }
+.app .content:not(.ticker) button.card { width: calc(100% - 32px); }
+/* a section inside a section brings no second margin */
+.app .content:not(.ticker) :is(.card, .p9, .t9-panel) :is(.card, .p9, .t9-panel) { margin: 0; }
+.app .content:not(.ticker) :is(.card, .p9, .t9-panel) button.card { width: 100%; }
+/* one hairline between sections that follow one another, and no other */
+.app .content:not(.ticker) :is(.card, .p9, .k-band, .t9-panel) + :is(.card, .p9, .k-band, .t9-panel) {
+  border-top: 1px solid var(--glass-line) !important;
+}
+
+/* a highlighted card says it with its label, in its colour role: no filled
+   title band, no coloured edge (the stage 9 rule, now on every screen) */
+.app .content:not(.ticker) [style*="--band"] { padding-top: 14px; overflow: visible; }
+.app .content:not(.ticker) .card > :is(h3, .fact-label):first-child {
+  background: none !important; border: 0 !important; border-radius: 0 !important;
+  margin: 0 0 6px; padding: 0;
+}
+.app .content:not(.ticker) [style*="--band"] > :is(h3, .fact-label):first-child {
+  font-family: var(--cond); font-weight: 700; font-size: 1rem; letter-spacing: 0; text-transform: none;
+  color: var(--band);
+}
+.app .content:not(.ticker) [style*="--band: var(--gold)"] > :is(h3, .fact-label):first-child { color: var(--gold); }
+.app .content:not(.ticker) [style*="--band: var(--danger)"] > :is(h3, .fact-label):first-child { color: var(--text-negative); }
+
+/* ------------------------------------------------- 2. nothing inside is framed */
+.app .content:not(.ticker) :is(.speech-tile, .tile, .home-tile, .dash-panel, .hub-widget, .spec-tile, .mv-row,
+  .tr9-tile, .tr9-step, .skin-card, .mode-opt, .challenge-card, .h9-day, .depth-man, .scout-row, .fs-row) {
+  background: none !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+/* a choice: no frame, and room under it for the line that marks the chosen one */
+.app .content:not(.ticker) :is(.speech-tile, .tile, .spec-tile, .tr9-tile, .tr9-step, .skin-card, .mode-opt, .h9-day) {
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+}
+.app .content:not(.ticker) :is(.speech-tile, .tile, .tr9-tile, .tr9-step, .skin-card, .mode-opt):is(.sel, .on),
+.app .content:not(.ticker) .h9-day.today {
+  border-bottom-color: var(--primary) !important;
+}
+/* the chosen one's words in the action colour, the others a step dimmer */
+.app .content:not(.ticker) :is(.speech-tile, .tile, .tr9-tile, .tr9-step, .mode-opt) :is(b, .nm) { color: var(--text-secondary); }
+.app .content:not(.ticker) :is(.speech-tile, .tile, .tr9-tile, .tr9-step, .mode-opt):is(.sel, .on) :is(b, .nm) { color: var(--primary) !important; }
+.app .content:not(.ticker) :is(.tr9-tile, .tr9-step) { color: var(--text-secondary); }
+.app .content:not(.ticker) :is(.tr9-tile, .tr9-step).sel { color: var(--primary); }
+/* the tick in the corner of a chosen tile was the box's; the line says it now */
+.app .content:not(.ticker) .speech-tile.sel::after { content: none; }
+
+/* a drawing sits bare: no frame round it, square corners */
+.app .content:not(.ticker) :is(.tq-lead-art, .tq-posts, .tq-bench, .form-pitch, .gt-art, .mv-art) {
+  border: 0 !important; border-radius: 0 !important;
+}
+.app .content:not(.ticker) .speech-tile svg.dg { border-radius: 0; }
+
+/* rows of a list: a hairline under each, nothing round them */
+.app .content:not(.ticker) :is(.mv-row, .home-tile, .dash-panel, .hub-widget, .challenge-card, .depth-man) { border: 0 !important; }
+.app .content:not(.ticker) .mv-row { border-bottom: 1px solid var(--glass-line) !important; }
+.app .content:not(.ticker) .mv-row.on b { color: var(--primary); }
+
+/* a rating, a position and a form figure are figures, not chips (stage 9's
+   rule for its own screens, now everywhere) */
+.app .content:not(.ticker) .pos-badge, .app .content:not(.ticker) .pos-badge.back {
+  background: none !important; border: 0; padding: 0; min-width: 0; color: var(--text-secondary);
+}
+.app .content:not(.ticker) .ovr { outline: 0 !important; }
+
+/* ------------------------------------------------- 3. segments are plain tabs */
+/* the strip across a screen: the top tab row's own look */
+.app .content:not(.ticker) .tab-bar.seg9 {
+  margin: 0 0 6px; padding: 0 6px; gap: 0;
+  background: none !important; border: 0 !important; border-bottom: 1px solid var(--glass-line) !important;
+  border-radius: 0 !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+.app .content:not(.ticker) .tab-bar.seg9 button {
+  flex: 0 0 auto; padding: 11px 10px 8px;
+  background: none !important; border: 0 !important; border-bottom: 3px solid transparent !important;
+  border-radius: 0 !important; color: var(--text-secondary);
+}
+.app .content:not(.ticker) .tab-bar.seg9 button.active { color: var(--text-primary); border-bottom-color: var(--primary) !important; }
+/* the plain tab row sits on the page too */
+.app .content:not(.ticker) .tab-bar { background: none; border-bottom-width: 1px; border-bottom-color: var(--glass-line); }
+
+/* a pick between two or three things inside a screen: words, the chosen one
+   in the action colour with a line under it, and no rule across the page, so
+   it never reads as a second tab row */
+.app .content:not(.ticker) :is(.game-pick, .fa-switch, .mode-pick) {
+  background: none !important; border: 0 !important; border-radius: 0 !important; padding: 0; gap: 4px 18px;
+}
+.app .content:not(.ticker) :is(.game-pick, .fa-switch) button {
+  flex: 0 0 auto; min-width: 44px; padding: 8px 2px;
+  background: none !important; border: 0 !important; border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important; outline: 0 !important;
+  color: var(--text-secondary);
+}
+.app .content:not(.ticker) :is(.game-pick, .fa-switch) button:is(.sel, .on) {
+  color: var(--primary); border-bottom-color: var(--primary) !important;
+}
+.app .content:not(.ticker) .game-pick { margin-left: 16px; margin-right: 16px; }
