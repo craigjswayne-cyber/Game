@@ -11107,8 +11107,8 @@
    },
    "dials": {
     "title": "The dials",
-    "body": "Each dial trades one thing for another, and the middle costs nothing. The white mark is the setting. A gold tick is where the assistant's counter to this week's opponent would put it.",
-    "example": "Example: tempo above 66 sharpens the attack but tires the side faster."
+    "body": "Each dial has five steps: a tap moves it on one, and the fifth goes round to the first. The middle costs nothing. A gold line under a pip marks the assistant's counter to this week's opponent.",
+    "example": "Example: tempo at four or five pips sharpens the attack but tires the side faster."
    },
    "quickPlans": {
     "title": "Quick game plans",
@@ -11117,12 +11117,12 @@
    },
    "zones": {
     "title": "What you do where",
-    "body": "One choice for each third of the pitch: the side's own 22, the middle and the opposition 22. The dials set the whole match; this is the one decision for that part of the field.",
+    "body": "One choice of three for each third of the pitch: the side's own 22, the middle and the opposition 22. A tap steps to the next. The dials set the whole match; this is for that part of the field.",
     "example": "Example: kicking long from the 22 gives up the ball to win 40 metres."
    },
    "styles": {
     "title": "Styles",
-    "body": "A style is how the side plays every phase, with the ball and without it. Picking one sets the dials under Fine tune. Blue tags are styles it beats; red tags beat it. Set moves are chosen in the Playbook.",
+    "body": "A style is how the side plays every phase, with the ball and without it. Picking one sets the dials under Fine tune. What it beats and what beats it are in Notes. Set moves are chosen in the Playbook.",
     "example": "Example: Width beats a narrow Blitz but struggles against a Drift."
    },
    "law3": {

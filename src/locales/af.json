@@ -11151,8 +11151,8 @@
    },
    "dials": {
     "title": "Die stellings",
-    "body": "Elke stelling ruil een ding vir 'n ander, en die middel kos niks. Die wit merk is die stelling. 'n Goue strepie wys waar die assistent dit sou sit teen hierdie week se opponent.",
-    "example": "Voorbeeld: tempo bo 66 maak die aanval skerper, maar die span word gouer moeg."
+    "body": "Elke stelling het vyf stappe: 'n tik skuif dit een aan, en die vyfde gaan terug na die eerste. Die middel kos niks. 'n Goue strepie onder 'n stap merk die assistent se antwoord op hierdie week se opponent.",
+    "example": "Voorbeeld: tempo op vier of vyf stappe maak die aanval skerper, maar die span word gouer moeg."
    },
    "quickPlans": {
     "title": "Vinnige spelplanne",
@@ -11161,12 +11161,12 @@
    },
    "zones": {
     "title": "Wat om waar te doen",
-    "body": "Een keuse vir elke derde van die veld: die span se eie 22, die middel en die opponente se 22. Die stellings geld vir die hele wedstryd; dit is die besluit vir daardie deel van die veld.",
+    "body": "Een keuse uit drie vir elke derde van die veld: die span se eie 22, die middel en die opponente se 22. 'n Tik gaan na die volgende. Die stellings geld vir die hele wedstryd; dit is vir daardie deel.",
     "example": "Voorbeeld: skop lank uit die 22 en die bal word afgegee om 40 meter te wen."
    },
    "styles": {
     "title": "Style",
-    "body": "'n Styl is hoe die span elke fase speel, met die bal en daarsonder. Kies een en die stellings onder Fynstelling word gestel. Blou etikette is style wat dit klop; rooies klop dit. Vaste bewegings word in die Spelboek gekies.",
+    "body": "'n Styl is hoe die span elke fase speel, met die bal en daarsonder. Kies een en die stellings onder Fynstelling word gestel. Wat dit klop en wat dit klop, staan in Notas. Vaste bewegings word in die Spelboek gekies.",
     "example": "Voorbeeld: Wydte klop 'n nou Blitsverdediging, maar sukkel teen Dryf."
    },
    "law3": {

@@ -11097,8 +11097,8 @@
    },
    "dials": {
     "title": "Los diales",
-    "body": "Cada dial cambia una cosa por otra, y el centro no cuesta nada. La marca blanca es el ajuste. Una marca dorada indica dónde lo pondría el ayudante para contrarrestar al rival de la semana.",
-    "example": "Ejemplo: un ritmo por encima de 66 afila el ataque pero cansa antes al equipo."
+    "body": "Cada dial tiene cinco pasos: un toque lo avanza uno, y el quinto vuelve al primero. El centro no cuesta nada. Una línea dorada bajo un paso marca la respuesta del ayudante al rival de la semana.",
+    "example": "Ejemplo: un ritmo en cuatro o cinco pasos afila el ataque pero cansa antes al equipo."
    },
    "quickPlans": {
     "title": "Planes de juego rápidos",
@@ -11107,12 +11107,12 @@
    },
    "zones": {
     "title": "Qué hacer y dónde",
-    "body": "Una elección para cada tercio del campo: la 22 propia, el centro y la 22 rival. Los diales fijan todo el partido; esta es la decisión para esa zona.",
+    "body": "Una elección entre tres para cada tercio del campo: la 22 propia, el centro y la 22 rival. Un toque pasa a la siguiente. Los diales fijan todo el partido; esto es para esa zona.",
     "example": "Ejemplo: patear largo desde la 22 cede el balón para ganar 40 metros."
    },
    "styles": {
     "title": "Estilos",
-    "body": "Un estilo es cómo se juega cada fase, con y sin balón. Elegir uno ajusta los diales de Ajuste fino. Las etiquetas azules son estilos que vence; las rojas le ganan. Las jugadas se eligen en el Libro de jugadas.",
+    "body": "Un estilo es cómo se juega cada fase, con y sin balón. Elegir uno ajusta los diales de Ajuste fino. A qué vence y qué le gana está en Notas. Las jugadas se eligen en el Libro de jugadas.",
     "example": "Ejemplo: Juego a lo ancho gana a una Defensa blitz cerrada, pero sufre ante un Deslizamiento."
    },
    "law3": {

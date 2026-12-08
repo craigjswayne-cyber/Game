@@ -139,8 +139,9 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
   const levelOf = (v: number) => Math.max(0, Math.min(4, Math.round(v / 25))) + 1
   const dial = (key: DialKey, info: { label: string; lo: string; hi: string }, read: string) => {
     const v = tac[key] ?? 50
-    const cut = read.search(/[:\uff1a]/)
-    const word = cut > 0 ? read.slice(0, cut) : read
+    // the word is the reading up to its colon, or its first full stop
+    const cut = read.search(/[:\uff1a\u3002]/)
+    const word = (cut > 0 ? read.slice(0, cut) : read).trim()
     const tick = ctrDials?.[key]
     const level = levelOf(v)
     return (

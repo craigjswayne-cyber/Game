@@ -433,3 +433,28 @@
 .app .content .tq .ln .k-sec { padding: 10px 0; }
 .app .content .tq .ln .tq-posts { padding-top: 16px; }
 .app .content .tq .ln .tq-posts-g { height: 40px; }
+.app .content .tq .ln .mv-row { flex-direction: row; align-items: center; }
+.app .content .tq .ln .mv-calls { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 8px; }
+.app .content .tq .ln .mv-callchip { justify-content: flex-start; }
+.app .content .tq .ln .mv-famlabel { margin-top: 4px; }
+/* a plan's line shows for the chosen plan only; all four are behind the "i" */
+.app .content .tq .ln .plan-opt:not(.on) .opt-detail { display: none; }
+.app .content .tq .ln .plan-opt { min-height: 44px; padding-top: 4px; padding-bottom: 4px; }
+/* the slot picker: plain rows, what each holds at the right */
+.app .content .tq .ln .mv-slots { gap: 0; }
+.app .content .tq .ln .mv-slot {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; padding: 0;
+  background: none; border: 0; border-radius: 0; color: var(--t-value); text-align: left;
+}
+.app .content .tq .ln .mv-slot b { font-size: var(--t-b2); color: var(--primary); }
+.app .content .tq .ln .mv-slot span { color: var(--t-label); }
+.app .content .tq .ln .mv-slot:disabled { opacity: .4; }
+.app .content .tq .ln .mv-slot:disabled b { color: var(--t-label); }
+.app .content .tq .ln .mv-coach { border: 0; padding: 0; margin: 0; }
+/* every size on the scale: the briefs, a role's mark and the reading behind the "i" */
+.app .content .tq .ln .brief-row .preset-chip { font-size: var(--t-b3); }
+.app .content .tq .ln .tq-pitch .form-chip .fc-role { font-weight: var(--t-hw); }
+.app .content .tq .ln .prep-detail :is(.meta, .fact-label, div, span, b) { font-size: var(--t-b3) !important; }
+.app .content .tq .ln .prep-detail .card { padding: 8px 0; border-top: 0; }
+/* the bench itself: one thin line under the eight */
+.app .content .tq .ln .tq-bench .b23-seats { margin-top: 0; padding-bottom: 12px; border-bottom: 1px solid var(--glass-line-2); }
