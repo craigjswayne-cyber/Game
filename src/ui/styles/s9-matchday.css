@@ -20,7 +20,6 @@
 .md9-form b.L { color: var(--text-negative); }
 /* the danger man: his disc beside the line about him */
 .md9-danger { display: flex; align-items: center; gap: 12px; }
-.md9-danger > svg.disc { flex: none; }
 /* the talk's tones as chips: the name on each, the chosen one lit with its
    line under its name; every other line one tap away by choosing it */
 .md9 .talk-tones { gap: 6px; }
@@ -36,4 +35,4 @@
 .md9-fit b { display: inline-block; min-width: 26px; text-align: right; font-family: var(--cond); font-size: 1rem; font-variant-numeric: tabular-nums; }
 .md9-fit b.bad { color: var(--text-negative); }
 .md9 .xvsheet td.md9-fit { padding-right: 14px; }
-.md9 .xvsheet td.has-disc { padding-left: 12px; }
+.md9 .xvsheet td.num.k-n { padding-left: 12px; }

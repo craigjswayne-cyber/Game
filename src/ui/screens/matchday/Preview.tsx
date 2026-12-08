@@ -34,10 +34,9 @@ import { Veil } from '../../Veil'
 import { acc, accLine } from '../../accent'
 import { surname } from '../../../game/surname'
 import { matchKits, testColours } from '../../../world/kit'
-import { Disc, fixtureKits } from '../../Disc'
 import '../../styles/s9-common.css'
 import '../../styles/s9-matchday.css'
-import { Bar, Ring, RingRow, Sheet } from '../../kit/index'
+import { Bar, Code, Ring, RingRow, Sheet } from '../../kit/index'
 
 /**
  * ---- THE BRIEFING IS A PAGE, NOT A DOSSIER (1.9.16) ----
@@ -90,8 +89,6 @@ export function Preview({ fxId }: { fxId: number }) {
   const isHome = fx.homeId === game.userClubId
   const opp = isHome ? fx.awayId : fx.homeId
   const club = game.clubs[game.userClubId]
-  const kits = fixtureKits(game, fx.homeId, fx.awayId)
-  const myKit = (isHome ? kits.home : kits.away) ?? undefined
   // `tac`, not `t`: t() is the translator (src/game/i18n.ts)
   const tac = club.tactic
 
@@ -475,7 +472,7 @@ export function Preview({ fxId }: { fxId: number }) {
     return (
       <tr key={slot} {...rowNavTr(() => tapSlot(slot))}
         className={`${prob ? 'prob-row' : ''}${sel === slot ? ' held-row' : ''}`}>
-        <td className="num has-disc" style={{ width: 34 }}><Disc kit={myKit} colors={club.colors} num={shirt} size={28} /></td>
+        <td className="num k-n" style={{ width: 34 }}>{shirt}</td>
         <td style={{ width: 38 }}><PosBadge pos={pos} /></td>
         <td className="name">
           {p ? p.name : <span className="muted">{t('matchday.tapToPick')}</span>}
@@ -788,9 +785,9 @@ export function Preview({ fxId }: { fxId: number }) {
               {danger && (
                 <div className="card" style={{ ...acc('var(--danger)') }}>
                   <div className="fact-label">{t('matchday.dangerMan')}</div>
-                  {/* the man himself as his disc, in the kit he will wear */}
+                  {/* the man himself, by his position (no kit disc since fix9) */}
                   <div className="md9-danger">
-                    {(fx.homeId === game.userClubId ? kits.away : kits.home) && <Disc kit={(fx.homeId === game.userClubId ? kits.away : kits.home)!} num={danger.pos} size={36} label={danger.pos} />}
+                    <Code size={36}>{danger.pos}</Code>
                     <div className="meta">
                       <b>{danger.name}</b>{t('matchday.dangerBody', { pos: danger.pos, club: oppClub?.short ?? t('matchday.theyShort') })}
                     </div>

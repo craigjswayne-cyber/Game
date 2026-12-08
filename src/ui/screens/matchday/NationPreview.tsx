@@ -8,7 +8,6 @@ import { assistantFixtureThisWeek } from '../../../game/season'
 import { effAt } from '../../../game/attributes'
 import { posName, t, compLabel } from '../../../game/i18n'
 import { CrestT, PosBadge, SectionTitle, Stars, InjuryMark } from '../../components'
-import { Disc, fixtureKits } from '../../Disc'
 import { stageName } from '../Home'
 import { nationName, nationVars } from '../../../game/nations'
 import { Glyph } from '../../glyphs'
@@ -35,7 +34,6 @@ export function NationPreview({ fxId }: { fxId: number }) {
   const comp = game.comps[fx.compId]
   const nat = (fx.homeId === game.natTeam || fx.awayId === game.natTeam) ? game.natTeam! : 'LIO'
   const opp = fx.homeId === nat ? fx.awayId : fx.homeId
-  const natDisc = fixtureKits(game, fx.homeId, fx.awayId)[fx.homeId === nat ? 'home' : 'away'] ?? undefined
   const [sel, setSel] = useState<number | null>(null)
   const [pickSlot, setPickSlot] = useState<number | null>(null)
 
@@ -158,7 +156,7 @@ export function NationPreview({ fxId }: { fxId: number }) {
             const p = pid != null ? game.players[pid] : null
             return (
               <tr key={i} {...rowNavTr(() => tapSlot(i))} className={sel === i ? 'held-row' : undefined}>
-                <td className="num has-disc"><Disc kit={natDisc} num={s.shirt} size={22} /></td>
+                <td className="num k-n">{s.shirt}</td>
                 <td><PosBadge pos={s.pos} /></td>
                 <td className="name">{p?.name ?? <span className="muted">{t('matchday.tapToPick')}</span>}{p && <InjuryMark p={p} week={game.week} />}</td>
                 <td>{p && <Stars ca={effAt(p, s.pos)} />}</td>
@@ -174,7 +172,7 @@ export function NationPreview({ fxId }: { fxId: number }) {
             const p = pid != null ? game.players[pid] : null
             return (
               <tr key={slot} {...rowNavTr(() => tapSlot(slot))} className={sel === slot ? 'held-row' : undefined}>
-                <td className="num has-disc"><Disc kit={natDisc} num={s.shirt} size={22} /></td>
+                <td className="num k-n">{s.shirt}</td>
                 <td><PosBadge pos={s.pos[0]} /></td>
                 <td className="name">{p?.name ?? <span className="muted">{t('matchday.tapToPick')}</span>}{p && <InjuryMark p={p} week={game.week} />}</td>
                 <td>{p && <Stars ca={effAt(p, s.pos[0])} />}</td>
