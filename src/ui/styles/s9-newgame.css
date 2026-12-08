@@ -18,3 +18,14 @@
 .ng9 .card.challenge-card + .card.challenge-card { border-top: 1px solid var(--glass-line); }
 .ng9 .ng9-club .fact-grid { padding-left: 0; padding-right: 0; }
 .ng9-stats.k-figs { padding: 10px 0; }
+
+/* The other game (fix9): one quiet line under the competitions, not a step.
+   Plain text in the secondary colour, the full tap height, lined up with the
+   list's left edge. */
+.game-switch {
+  display: block; min-height: 44px; margin: 8px 16px 0; padding: 12px 0;
+  background: none; border: 0; text-align: left;
+  font-family: var(--sans); font-size: 0.8125rem; font-weight: 500;
+  color: var(--text-secondary);
+}
+.game-switch:hover, .game-switch:focus-visible { color: var(--primary); }

@@ -37,6 +37,17 @@ const finances = (budget: number) =>
 // thresholds branded every English National One club "Relegation-zone rated",
 // in a division that has no relegation
 
+/** one line under a list of competitions: the other game, as a plain link */
+export function GameSwitch({ gender, onSwitch }: { gender: 'm' | 'w'; onSwitch: (g: 'm' | 'w') => void }) {
+  const other = gender === 'w' ? 'm' : 'w'
+  return (
+    <button type="button" className={`game-switch new-career-${other}`} data-game={other}
+      onClick={() => onSwitch(other)}>
+      {t(other === 'w' ? 'wizard.gameWomen' : 'wizard.gameMen')}<span aria-hidden="true"> ›</span>
+    </button>
+  )
+}
+
 export default function NewGame() {
   const start = useStore(s => s.start)
   const back = useStore(s => s.back)
@@ -266,32 +277,7 @@ export default function NewGame() {
           <>
             {/* compact rows, not tiles: every league and challenge on one
                 screen with no scrolling (8-batch feedback) */}
-            {/* WHICH GAME, asked here from v1.5.4 and on the title screen
-                before that. It is the first thing the wizard asks because
-                everything under it answers to it: the competition list, the
-                clubs, the challenges and the world the save is stamped with.
-                Changing it clears whatever was picked underneath, because a
-                men's league index means nothing in the women's list.
-
-                The two halves keep the .new-career-m / .new-career-w class
-                names they had on the menu - scripts/womensui.mjs finds the
-                women's game by class rather than by text, because the text
-                would also match other lines on the screen. */}
-            <div className="wizard-hint">{t('wizard.whichGame')}</div>
-            <div className="game-pick" style={{ margin: '0 14px' }} role="radiogroup" aria-label={t('wizard.whichGame')}>
-              {(['m', 'w'] as const).map(g => (
-                <button key={g} type="button" role="radio" aria-checked={newGender === g}
-                  className={`${g === 'w' ? 'new-career-w' : 'new-career-m'}${newGender === g ? ' sel' : ''}`}
-                  onClick={() => {
-                    if (newGender === g) return
-                    setNewGender(g)
-                    setLeagueIdx(null); setClubId(null); setChallengeId(null)
-                  }}>
-                  {t(g === 'w' ? 'wizard.gameWomen' : 'wizard.gameMen')}
-                </button>
-              ))}
-            </div>
-            <div className="wizard-hint" style={{ marginTop: 10 }}>{t('wizard.pickCompetition')}</div>
+            <div className="wizard-hint">{t('wizard.pickCompetition')}</div>
             <div style={{ padding: '0 14px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 6 }}>
               {defs.map((d, i) => (
                 <button key={d.id} data-league={d.id} className={`club-pick${leagueIdx === i ? ' sel' : ''}`} style={{ margin: 0 }}
@@ -302,6 +288,17 @@ export default function NewGame() {
                 </button>
               ))}
             </div>
+            {/* THE OTHER GAME (fix9, Craig 8 Dec): men's or women's was a
+                step of its own above the list. The men's game is the default
+                and the women's game is one quiet line under its competitions,
+                still the only door into it. Switching clears whatever was
+                picked, because a league index means nothing in the other
+                list. The .new-career-m / .new-career-w class names stay for
+                scripts/womensui.mjs. */}
+            <GameSwitch gender={newGender} onSwitch={g => {
+              setNewGender(g)
+              setLeagueIdx(null); setClubId(null); setChallengeId(null)
+            }} />
             {/* The four challenges are each pinned to a specific men's club -
                 Montauban, Newcastle, Munster, Cornwall - and none of those
                 clubs exists in the women's world. Rendered there, every card

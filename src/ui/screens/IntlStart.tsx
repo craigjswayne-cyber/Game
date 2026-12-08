@@ -9,7 +9,7 @@ import { seasonLabel } from '../../game/model'
 import { Flag } from '../flags'
 import { endingText } from '../purchase'
 import { SLOTS as SAVE_SLOTS, slotName } from './Saves'
-import { NAME_MAX, capitaliseFirst, capitaliseName } from './NewGame'
+import { GameSwitch, NAME_MAX, capitaliseFirst, capitaliseName } from './NewGame'
 
 /**
  * ---- START AS AN INTERNATIONAL COACH (1.9.16, game/intlstart.ts) ----
@@ -84,17 +84,6 @@ export default function IntlStart() {
           <div className="meta" style={{ marginTop: 6, fontWeight: 700, color: 'var(--gold)' }}>{t(owned ? 'intl.owned' : 'intl.oneOff')}</div>
         </div>
 
-        <div className="wizard-hint">{t('wizard.whichGame')}</div>
-        <div className="game-pick" style={{ margin: '0 14px' }} role="radiogroup" aria-label={t('wizard.whichGame')}>
-          {(['m', 'w'] as const).map(g => (
-            <button key={g} type="button" role="radio" aria-checked={newGender === g}
-              className={`${g === 'w' ? 'new-career-w' : 'new-career-m'}${newGender === g ? ' sel' : ''}`}
-              onClick={() => { if (newGender !== g) { setNewGender(g); setNat(null) } }}>
-              {t(g === 'w' ? 'wizard.gameWomen' : 'wizard.gameMen')}
-            </button>
-          ))}
-        </div>
-
         <div className="wizard-hint">{t('intl.pick')}</div>
         <div className="intl-grid" role="radiogroup" aria-label={t('intl.pick')}>
           {nations.map(n => (
@@ -105,6 +94,7 @@ export default function IntlStart() {
             </button>
           ))}
         </div>
+        <GameSwitch gender={newGender} onSwitch={g => { setNewGender(g); setNat(null) }} />
 
         <div className="card">
           <label className="fact-label" htmlFor="intl-name">{t('wizard.yourName')}</label>
