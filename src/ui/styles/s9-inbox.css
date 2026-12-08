@@ -37,3 +37,84 @@
 .st-wire h2 { font-family: var(--cond); font-weight: 700; font-size: 1.5rem; line-height: 1.12; margin: 0 0 10px; }
 .st-empty.k-sheet { margin-top: 10px; padding: 2px 14px; }
 .st-empty .k-h { margin-bottom: 0; color: var(--text-primary); }
+
+/* ---- THE APPROVED LOOK (8 Dec 2026; the declutter pattern, class `ln`) ----
+   News (Inbox.tsx, wrapper .st-ln) and the week's reading flow (Wire.tsx,
+   .st-wire-wrap) on the dark page: no strip of glass for the bar, no pane
+   for the story, the page's 20px measure. The headline at the one big size
+   in Barlow, the story at 15, everything quiet at 13. The kind of story is a
+   coloured word, the people it names are rows. Sizes only from the scale. */
+.st-ln { padding: 0 20px; }
+.app .content .st-ln .reader-bar.i9-bar { margin: 6px 0 0; padding: 0; gap: 4px; background: none; border: 0; border-radius: 0; }
+.app .content .ln .i9-bar .reader-pos { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .ln .i9-bar > .btn.ghost.tiny {
+  display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; padding: 0;
+  border: 0; background: none; color: var(--text-primary);
+}
+.app .content .ln .i9-bar > .btn.ghost.tiny:disabled { opacity: .3; }
+.st-arrow { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.app .content .ln .btn { font-size: var(--t-b2); font-weight: var(--t-hw); letter-spacing: 0; text-transform: none; }
+.app .content .ln .btn.tiny { font-size: var(--t-b3); }
+.app .content .ln .reader-acts .btn.tiny { min-height: 44px; padding: 0 16px; }
+
+/* the result band above the story: no fill, the word in its colour */
+.app .content .ln .news-split > .k-band { margin: 10px 0 0; padding: 0; background: none; border: 0; box-shadow: none; gap: 12px; }
+.app .content .ln .k-band-t b { font-family: var(--t-font); font-size: var(--t-h2); font-weight: var(--t-hw); line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--t-value); }
+.app .content .ln .k-band.gold .k-band-t b { color: var(--gold); }
+.app .content .ln .k-band.danger .k-band-t b { color: var(--text-negative); }
+.app .content .ln .k-band-t span { margin-top: 2px; font-size: var(--t-b3); color: var(--t-label); }
+
+/* the story: on the page, no pane */
+.app .content .ln .reader.i9-reader, .app .content .ln .st-wire.k-sheet {
+  margin: 14px 0 0; padding: 0; background: none; border: 0; border-radius: 0;
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
+}
+.app .content .ln .st-head { gap: 12px; margin-bottom: 12px; }
+.app .content .ln .st-head-t { gap: 2px; }
+.app .content .ln .st-head-k b { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .ln .st-head .when { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .ln .st-head .when .byline { letter-spacing: 0; text-transform: none; }
+.app .content .ln .st-kind { font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--t-label); }
+.app .content .ln :is(.i9-reader, .st-wire) > h2 { margin: 0 0 12px; font-family: var(--t-font); font-size: var(--t-h1); font-weight: var(--t-hw); line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--t-value); }
+.app .content .ln :is(.i9-reader, .wire-body) p { margin: 0 0 12px; font-size: var(--t-b1); line-height: 1.5; color: var(--t-value); }
+.app .content .ln :is(.i9-reader, .wire-body) p b { font-weight: var(--t-hw); }
+.app .content .ln .news-fact { font-size: var(--t-b1); }
+.app .content .ln .news-fact dt { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .ln .news-fact dd { font-size: var(--t-b1); color: var(--t-value); }
+.app .content .ln :is(.news-list li, .news-quotes blockquote) { font-size: var(--t-b1); line-height: 1.5; color: var(--t-value); }
+
+/* the people it names: rows, the name in bold over position and club */
+.app .content .ln .who-row { display: flex; flex-direction: column; gap: 0; margin: 4px 0 0; }
+.app .content .ln .who-chip {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 0; padding: 8px 0;
+  background: none; border: 0; border-top: 1px solid var(--glass-line); border-radius: 0; text-align: left;
+}
+.app .content .ln .who-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.app .content .ln .who-chip b { font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .ln .who-chip .who-t > span { font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); }
+.app .content .ln .who-go, .app .content .ln .ctx-go { flex: none; font-size: var(--t-h2); line-height: 1; color: var(--t-label); }
+
+/* who or what the story is about: one row, no box */
+.app .content .ln .ctx-gutter { padding: 0; }
+.app .content .ln .ctx-card {
+  min-height: 56px; margin: 0; padding: 8px 0; gap: 12px;
+  background: none; border: 0; border-top: 1px solid var(--glass-line); border-bottom: 1px solid var(--glass-line); border-radius: 0;
+}
+.app .content .ln .ctx-name b { font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .ln .ctx-name span { margin-top: 2px; font-size: var(--t-b3); color: var(--t-label); }
+
+/* a letter to answer: a quiet label, one line, the two answers */
+.st-ask { margin: 8px 0 4px; padding-top: 12px; border-top: 1px solid var(--glass-line); }
+.app .content .ln .st-ask-l { font-size: var(--t-b3); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label); }
+.app .content .ln .st-ask-s { margin-top: 4px; font-size: var(--t-b1); color: var(--t-value); }
+.app .content .ln .st-reply { margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--gold); font-size: var(--t-b1); color: var(--t-value); }
+.app .content .ln .news-go { min-height: 44px; margin-top: 12px; }
+
+/* the reading flow: the page's measure, its buttons at the foot */
+.st-wire-wrap.ln { display: flex; flex-direction: column; min-height: 100%; padding: 6px 20px 12px; box-sizing: border-box; }
+.app .content .ln .st-wire-wrap .news-split > .k-band { margin-top: 10px; }
+.app .content .ln.st-wire-wrap .wire-actions { margin-top: 16px; }
+.app .content .ln.st-wire-wrap .wire-actions .btn { min-height: 48px; }
+.app .content .ln.st-wire-wrap .wire-actions .btn:first-child:has(.st-arrow) { display: grid; place-items: center; flex: 0 0 48px !important; padding: 0; color: var(--text-primary); }
+.st-wire-empty.ln { margin: 20vh 20px !important; padding: 14px 0; }
+.app .content .st-empty.ln .k-h { color: var(--t-value); }

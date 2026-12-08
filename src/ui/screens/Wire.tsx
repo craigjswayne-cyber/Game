@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../../store'
-import { OfferAnswer, PeopleChips, RequestAnswer, ResultBand, StoryHead } from './Inbox'
+import { Arrow, OfferAnswer, PeopleChips, RequestAnswer, ResultBand, StoryHead } from './Inbox'
 import { Sheet } from '../kit/index'
 import '../styles/s9-inbox.css'
 import { ContextCard } from '../ContextCard'
@@ -36,7 +36,7 @@ export default function Wire() {
 
   if (!n) {
     return (
-      <Sheet className="center" style={{ margin: '20vh 16px', padding: 14 }}>
+      <Sheet className="center ln st-wire-empty">
         <div className="meta">{t('week.wireQuietWeek')}</div>
         <button className="btn gold block" style={{ marginTop: 10 }} onClick={home}>{t('week.wireContinue')}</button>
       </Sheet>
@@ -45,7 +45,7 @@ export default function Wire() {
 
   const last = idx >= items.length - 1
   return (
-    <div className="st-wire-wrap" style={{ display: 'flex', flexDirection: 'column', minHeight: '100%', padding: '6px 14px 12px' }}>
+    <div className="st-wire-wrap ln">
       <div className="news-split">
       {/* THE STORY IS ITS OWN HEIGHT (owner, 27 Sep 2026, a screenshot of a
           three-line story in a box filling the phone: "boxes around them
@@ -83,7 +83,7 @@ export default function Wire() {
             story") - the reader only ever moved forward */}
         {idx > 0 && (
           <button className="btn ghost" style={{ flex: 0.6 }} aria-label={t('week.wirePrevStory')} title={t('week.wirePrevStory')}
-            onClick={() => setIdx(idx - 1)}>◀</button>
+            onClick={() => setIdx(idx - 1)}><Arrow back /></button>
         )}
         {!last && (
           <button className="btn ghost" onClick={() => { for (const it of items) markRead(game, it); void useStore.getState().persist(); home() }}>

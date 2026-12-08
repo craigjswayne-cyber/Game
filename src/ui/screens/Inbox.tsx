@@ -13,7 +13,6 @@ import { posName, t } from '../../game/i18n'
 import { answerRequest, canAnswerRequest } from '../../game/chats'
 import { openBidFor } from '../../game/ai'
 import { ContextCard, ResponseNeeded } from '../ContextCard'
-import { acc, accLine } from '../accent'
 import '../styles/s9-inbox.css'
 
 /** The inbox: one message at a time, with a recall window.
@@ -49,6 +48,13 @@ const KIND_TONE: Partial<Record<NewsItem['type'], TagTone>> = { transfer: 'info'
 /** the kind of story, in a word */
 export function KindTag({ n }: { n: NewsItem }) {
   return <Tag tone={KIND_TONE[n.type]}>{t(`inbox.kind_${n.type}`)}</Tag>
+}
+
+/** the kind of story as a coloured word, for the approved look (`ln`):
+ *  status is a word in its colour, never a box */
+export function KindWord({ n }: { n: NewsItem }) {
+  const tone = KIND_TONE[n.type]
+  return <span className={`st-kind${tone ? ' ' + tone : ''}`}>{t(`inbox.kind_${n.type}`)}</span>
 }
 
 /** The disc or crest a story is about: its player, else the club it names,
@@ -96,7 +102,7 @@ export function StoryHead({ n, when, right }: { n: NewsItem; when: string; right
     <div className="st-head">
       <StoryMark n={n} />
       <span className="st-head-t">
-        <span className="st-head-k"><KindTag n={n} />{right && <b className="k-n">{right}</b>}</span>
+        <span className="st-head-k"><KindWord n={n} />{right && <b className="k-n">{right}</b>}</span>
         <span className="when"><Byline n={n} sep />{when}</span>
       </span>
     </div>
@@ -137,12 +143,14 @@ export function RequestAnswer({ n }: { n: NewsItem }) {
   if (!p) return null
   // the reply stays on screen after the buttons have gone, so the answer is
   // visibly the answer to THIS letter rather than a toast somewhere else
-  if (msg) return <div className="meta sheet-log" style={{ marginTop: 8, ...accLine('var(--gold)'), paddingLeft: 8 }}>{msg}</div>
+  if (msg) return <div className="meta sheet-log st-reply">{msg}</div>
   if (!canAnswerRequest(game, p)) return null
+  // the approved look (8 Dec): no box in the page; a quiet label, one line,
+  // and the two answers
   return (
-    <div className="card" style={{ ...acc('var(--text-negative)'), marginTop: 8 }}>
-      <div className="fact-label">{t('player.requestAnswerTitle')}</div>
-      <div className="meta">{t('player.requestAnswerSub')}</div>
+    <div className="st-ask">
+      <div className="st-ask-l">{t('player.requestAnswerTitle')}</div>
+      <div className="st-ask-s">{t('player.requestAnswerSub')}</div>
       <div className="btn-row" style={{ margin: '10px 0 0' }}>
         <TwoStep className="btn ghost" label={t('player.requestGrant')} confirm={t('player.requestGrant')}
           onConfirm={() => { setMsg(answerRequest(game, p, true)); touch() }} />
@@ -194,8 +202,9 @@ export function PeopleChips({ n }: { n: NewsItem }) {
         const club = p.clubId ? game.clubs[p.clubId] : null
         return (
           <button key={id} className="who-chip" onClick={e => { e.stopPropagation(); go('player', id) }}>
-            <b>{p.name}</b>
-            <span>{p.pos}{club ? ` · ${club.short}` : t('inbox.freeAgent')}</span>
+            <span className="who-t"><b>{p.name}</b>
+              <span>{posName(p.pos)}{club ? ` · ${club.short}` : t('inbox.freeAgent')}</span></span>
+            <span className="who-go" aria-hidden>›</span>
           </button>
         )
       })}
@@ -283,7 +292,7 @@ export default function Inbox() {
       <>
         {/* the five-day shelf is a rule, so it sits behind the "?" (it was
             three sentences on an empty page) */}
-        <Sheet className="st-empty">
+        <Sheet className="st-empty ln">
           <Section title={t('inbox.upToDate')} help="news.shelf" />
         </Sheet>
         <AdPlaceMark place="news-foot" />
@@ -293,11 +302,12 @@ export default function Inbox() {
 
   return (
     <>
+    <div className="ln st-ln">
       <div className="reader-bar i9-bar">
         {/* older is BACK in time, which is further down a newest-first list */}
         <button className="btn ghost tiny" disabled={i >= window20.length - 1}
           title={t('inbox.olderMessage')} aria-label={t('inbox.olderMessage')}
-          onClick={() => inboxStep(-1)}>◀</button>
+          onClick={() => inboxStep(-1)}><Arrow back /></button>
         <span className="reader-pos">
           {/* a story older than the browse window has no position in it */}
           {i >= 0 ? t('inbox.position', { i: i + 1, n: window20.length }) : t('inbox.backlog')}
@@ -305,7 +315,7 @@ export default function Inbox() {
         </span>
         <button className="btn ghost tiny" disabled={i <= 0}
           title={t('inbox.newerMessage')} aria-label={t('inbox.newerMessage')}
-          onClick={() => inboxStep(1)}>▶</button>
+          onClick={() => inboxStep(1)}><Arrow /></button>
         {/* the two actions keep together and drop to their own row when the
             bar is too narrow, rather than squeezing the position to "B..."
             and cutting "Response needed" off at 360px (1.8.4 Phase 7). The
@@ -368,9 +378,17 @@ export default function Inbox() {
           was cut at the user's request in 19D: "remove also in your inbox
           too". The reader is one story and its arrows again; the cue still
           serves the unread queue in order. */}
+    </div>
       {/* the floor under the story carries a banner (owner, 1.8.3) */}
       <AdPlaceMark place="news-foot" />
       <div className="spacer" />
     </>
   )
 }
+
+/** a step through the stories, drawn as a line (older is back in time) */
+export const Arrow = ({ back }: { back?: boolean }) => (
+  <svg className="st-arrow" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+    <path d={back ? 'M12.5 4 6.5 10l6 6' : 'M7.5 4l6 6-6 6'} />
+  </svg>
+)
