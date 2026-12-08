@@ -6,14 +6,12 @@ import { noteUse } from '../../game/usage'
 import { badgeLabel, appointBlock, appointStaff, backroomFund, courseBlock, courseFee, sackCost, sackStaff, sendToCourse, staffCandidates, staffInterest, type StaffRole } from '../../game/staff'
 import DevelopmentPanel from './DevelopmentPanel'
 import { Flag } from '../flags'
-import { SectionTitle, TwoStep } from '../components'
+import { TwoStep } from '../components'
 import '../styles/s9-common.css'
 import '../styles/s9-training.css'
-import { Figure, FigureRow, Pips, Ring, RingRow, Section, Sheet } from '../kit/index'
+import { Choices, Figure, FigureRow, Line, Notes, Pips, Ring, RingRow, Section, Sheet } from '../kit/index'
 import { t } from '../../game/i18n'
 import { Glyph } from '../glyphs'
-import { Disc } from '../Disc'
-import { acc } from '../accent'
 import { planOpen, planThisSeason } from '../../game/preseasonplan'
 import { PreseasonPlan } from '../PreseasonPlan'
 import { CampFocus } from '../CampFocus'
@@ -41,30 +39,40 @@ const LOADS: { id: TrainLoad; name: string; desc: string }[] = [
   { id: 'hard', name: 'training.loadHard', desc: 'training.loadHardDesc' },
 ]
 
-/** Who is learning a new shirt, how far along, and the coaches' read (retrain.ts). */
+/** Who is learning a new shirt, how far along, and the coaches' read
+ *  (retrain.ts). A row a man: his name, the progress and the odds under it,
+ *  Stop as a word on the right. */
 function RetrainPanel() {
   const game = useStore(s => s.game)!
   const touch = useStore(s => s.touch)
   const list = activeRetrains(game)
-  return <>
-    <SectionTitle sub={t('training.retrainSub')}>{t('training.retrainTitle')}</SectionTitle>
-    {list.length === 0 ? <div className="meta muted" style={{ padding: '0 14px' }}>{t('training.retrainNone')}</div> : (
-      <div className="retrain-list">
-        {list.map(r => {
-          const p = game.players[r.id]
-          if (!p) return null
-          const { done, of } = retrainProgress(game, r)
-          return (
-            <div key={r.id} className="card retrain-row">
-              <b>{p.name}</b>
-              <div className="meta">{t('training.retrainProgress', { pos_k: `pos.${r.to}`, done, of })} · {t(oddsWord(r.odds))}</div>
-              <button className="btn ghost" onClick={() => { stopRetrain(game, r.id); touch() }}>{t('training.retrainStop')}</button>
-            </div>
-          )
-        })}
-      </div>
-    )}
-  </>
+  return (
+    <Section className="ln-group tr9-retrain" title={t('training.retrainTitle')}>
+      {list.length === 0 ? <div className="tr9-none">{t('training.retrainNone')}</div> : (
+        <div className="retrain-list">
+          {list.map(r => {
+            const p = game.players[r.id]
+            if (!p) return null
+            const { done, of } = retrainProgress(game, r)
+            return (
+              <div key={r.id} className="retrain-row tr9-row">
+                <span className="tr9-text">
+                  <b className="tr9-name">{p.name}</b>
+                  <span className="tr9-sub">{t('training.retrainProgress', { pos_k: `pos.${r.to}`, done, of })} · {t(oddsWord(r.odds))}</span>
+                </span>
+                <button className="btn ghost tr9-act" onClick={() => { stopRetrain(game, r.id); touch() }}>{t('training.retrainStop')}</button>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </Section>
+  )
+}
+
+/** The three bars of a training load, one to three lit (a small drawing). */
+function LoadBars({ n }: { n: number }) {
+  return <span className="tr9-bars" aria-hidden="true">{[0, 1, 2].map(k => <i key={k} className={k <= n ? 'on' : ''} />)}</span>
 }
 
 export default function Training() {
@@ -84,6 +92,20 @@ export default function Training() {
   const seniors = players.filter(p => !p.acad && !p.injury)
   const avgFit = seniors.length ? seniors.reduce((n, p) => n + p.cond, 0) / seniors.length : 0
   const avgSharp = seniors.length ? seniors.reduce((n, p) => n + p.sharp, 0) / seniors.length : 0
+  const load = loadOf(game)
+
+  /** one row of the seven focuses: a mark and a name each, the chosen one lit */
+  const focusRow = (cur: TrainingFocus, pick: (f: TrainingFocus) => void, label: string, unit?: 'fwd' | 'bck') => (
+    <Choices cols={4} className="tr9-focus" role="radiogroup" aria-label={label}>
+      {FOCUSES.map(f => (
+        <button key={f.id} type="button" role="radio" aria-checked={cur === f.id} className={`ln-choice tr9-choice${cur === f.id ? ' sel' : ''}`}
+          data-unit={unit} data-focus={f.id} onClick={() => pick(f.id)}>
+          <span className="tr9-ico" aria-hidden="true"><Glyph name={FOCUS_MARK[f.id]} /></span>
+          <b>{t(f.name)}</b>
+        </button>
+      ))}
+    </Choices>
+  )
 
   return (
     <>
@@ -104,117 +126,119 @@ export default function Training() {
       </div>
       {tab === 'plan' && <div style={{ paddingTop: 4 }}><PreseasonPlan /></div>}
       {tab === 'camp' && <div style={{ padding: '12px 14px 0' }}><CampFocus /><NatStaffCard /></div>}
-      {tab === 'training' && <>
-      {/* UNIT SESSIONS (1.9.18). A player asked to split the squad into
-          training groups; the owner chose forwards and backs. One button
-          splits the session, and the split is two rows of chips, because two
-          more lists of seven would have doubled a page the scroll audit
-          already watches. */}
-      {/* THE SQUAD'S LEGS AT A GLANCE (2.0 menus): how fresh and how sharp
-          the senior squad is as two rings, and what last week's session gave
-          and cost as figures beside them */}
-      <Sheet className="tr9-sheet">
-        <div className="tr9-lead">
-          <RingRow cols={2}>
-            <Ring pct={avgFit / 100} centre={Math.round(avgFit)} label={t('training.colFitness')} tone={avgFit < 70 ? 'danger' : avgFit < 85 ? 'gold' : 'action'} />
-            <Ring pct={avgSharp / 100} centre={Math.round(avgSharp)} label={t('training.colSharpness')} tone={avgSharp < 70 ? 'danger' : avgSharp < 85 ? 'gold' : 'action'} />
-          </RingRow>
-          {game.trainLog && (
-            <FigureRow>
-              <Figure value={game.trainLog.pts} label={t('training.n9Gains')} still />
-              <Figure value={game.trainLog.inj} label={t('training.n9Hurt')} tone={game.trainLog.inj ? 'danger' : undefined} still />
-            </FigureRow>
-          )}
-        </div>
-      </Sheet>
-      <Section title={t('training.weeklyFocus')} help="training.focus" right={
-        <button className="btn ghost tiny" data-unit-toggle aria-pressed={!!game.unitFocus}
-          onClick={() => {
-            noteUse('training')
-            // splitting starts both units on what the squad was doing; joining
-            // goes back to the forwards' session, so neither tap changes the
-            // work until the manager chooses to
-            if (game.unitFocus) { game.training = game.unitFocus.fwd; game.unitFocus = undefined }
-            else game.unitFocus = { fwd: game.training, bck: game.training }
-            touch()
-          }}>{t(game.unitFocus ? 'training.unitOff' : 'training.unitOn')}</button>
-      } />
-      {game.unitFocus && (
-        <div data-unit-sessions>
-          {(['fwd', 'bck'] as const).map(u => (
-            <div key={u}>
-              <div className="fact-label" style={{ padding: '6px 16px 0' }}>{t(u === 'fwd' ? 'training.unitFwd' : 'training.unitBck')}</div>
-              <div className="preset-row" role="radiogroup" aria-label={t(u === 'fwd' ? 'training.unitFwd' : 'training.unitBck')} style={{ padding: '0 16px 4px' }}>
-                {FOCUSES.map(f => (
-                  <button key={f.id} type="button" className={`preset-chip${game.unitFocus![u] === f.id ? ' on' : ''}`} role="radio"
-                    aria-checked={game.unitFocus![u] === f.id} data-unit={u} data-focus={f.id}
-                    onClick={() => { if (game.unitFocus![u] !== f.id) noteUse('training'); game.unitFocus = { ...game.unitFocus!, [u]: f.id }; touch() }}>
-                    {t(f.name)}
-                  </button>
-                ))}
+      {tab === 'training' && (
+        /* THE WEEK ON ONE SHEET (2.0, the approved menu look): the squad's
+           legs as two rings, then the focus as a board of seven marks, the
+           load as three small drawings, who is retraining, and the
+           development lists. No boxes: space and the group labels do the
+           grouping; what each part means is behind its "?". */
+        <Sheet className="tr9-sheet ln" data-tr="training">
+          <Section className="tr9-lead">
+            <RingRow cols={2}>
+              <Ring pct={avgFit / 100} centre={Math.round(avgFit)} label={t('training.colFitness')} tone={avgFit < 70 ? 'danger' : avgFit < 85 ? 'gold' : 'action'} />
+              <Ring pct={avgSharp / 100} centre={Math.round(avgSharp)} label={t('training.colSharpness')} tone={avgSharp < 70 ? 'danger' : avgSharp < 85 ? 'gold' : 'action'} />
+            </RingRow>
+            {game.trainLog && (
+              <FigureRow>
+                <Figure value={game.trainLog.pts} label={t('training.n9Gains')} still />
+                <Figure value={game.trainLog.inj} label={t('training.n9Hurt')} tone={game.trainLog.inj ? 'danger' : undefined} still />
+              </FigureRow>
+            )}
+          </Section>
+          {/* UNIT SESSIONS (1.9.18): one word at the heading's right splits
+              the session into forwards and backs, each with its own board */}
+          <Section className="ln-group" title={t('training.weeklyFocus')} help="training.focus" right={
+            <button className="tr9-split" data-unit-toggle aria-pressed={!!game.unitFocus}
+              onClick={() => {
+                noteUse('training')
+                // splitting starts both units on what the squad was doing; joining
+                // goes back to the forwards' session, so neither tap changes the
+                // work until the manager chooses to
+                if (game.unitFocus) { game.training = game.unitFocus.fwd; game.unitFocus = undefined }
+                else game.unitFocus = { fwd: game.training, bck: game.training }
+                touch()
+              }}>{t(game.unitFocus ? 'training.unitOff' : 'training.unitOn')}</button>
+          }>
+            {game.unitFocus ? (
+              <div data-unit-sessions>
+                {(['fwd', 'bck'] as const).map(u => {
+                  const label = t(u === 'fwd' ? 'training.unitFwd' : 'training.unitBck')
+                  const cur = game.unitFocus![u]
+                  return (
+                    <div key={u} className="tr9-unit">
+                      <div className="tr9-unit-l">{label}</div>
+                      {focusRow(cur, f => { if (game.unitFocus![u] !== f) noteUse('training'); game.unitFocus = { ...game.unitFocus!, [u]: f }; touch() }, label, u)}
+                      <Line>{t(FOCUSES.find(f => f.id === cur)!.desc)}</Line>
+                    </div>
+                  )
+                })}
               </div>
-              <div className="meta muted" style={{ padding: '0 16px' }}>{t(FOCUSES.find(f => f.id === game.unitFocus![u])!.desc)}</div>
-            </div>
-          ))}
-        </div>
+            ) : <>
+              {focusRow(game.training, f => { if (game.training !== f) noteUse('training'); game.training = f; touch() }, t('training.weeklyFocus'))}
+              <Line>{t(FOCUSES.find(f => f.id === game.training)!.desc)}</Line>
+            </>}
+          </Section>
+          {/* THE LOAD (1.9.10, retrain.ts): the trade the focus never had,
+              as one, two or three bars */}
+          <Section className="ln-group" title={t('training.loadTitle')} help="training.load">
+            <Choices cols={3} className="tr9-load" role="radiogroup" aria-label={t('training.loadTitle')}>
+              {LOADS.map((l, i) => (
+                <button key={l.id} type="button" role="radio" aria-checked={load === l.id} data-load={l.id}
+                  className={`ln-choice tr9-choice${load === l.id ? ' sel' : ''}${i === 2 ? ' hard' : ''}`}
+                  onClick={() => { if (load !== l.id) noteUse('training'); game.trainLoad = l.id; touch() }}>
+                  <LoadBars n={i} />
+                  <b>{t(l.name)}</b>
+                </button>
+              ))}
+            </Choices>
+            <Line>{t(LOADS.find(l => l.id === load)!.desc)}</Line>
+          </Section>
+          <RetrainPanel />
+          {/* every player who qualifies, not the ten or twelve the chips used to
+              show (owner, 1.8.0); the rules live in game/development.ts */}
+          <DevelopmentPanel />
+          <Notes>
+            <p><b>{t('training.retrainTitle')}.</b> {cap(t('training.retrainSub'))}.</p>
+          </Notes>
+        </Sheet>
       )}
-      {/* THE FOCUS AS A BOARD OF SEVEN (2.0 menus): a mark and a name each,
-          the chosen one lit, its line under the board */}
-      {!game.unitFocus && <Sheet className="tr9-focus">
-        <div className="tr9-grid" role="radiogroup" aria-label={t('training.weeklyFocus')}>
-          {FOCUSES.map(f => (
-            <button key={f.id} type="button" role="radio" aria-checked={game.training === f.id} className={`tr9-tile${game.training === f.id ? ' sel' : ''}`}
-              onClick={() => { if (game.training !== f.id) noteUse('training'); game.training = f.id; touch() }}>
-              <Glyph name={FOCUS_MARK[f.id]} />
-              <span>{t(f.name)}</span>
-            </button>
-          ))}
-        </div>
-        <div className="tr9-line">{t(FOCUSES.find(f => f.id === game.training)!.desc)}</div>
-      </Sheet>}
-      {/* THE LOAD (1.9.10, retrain.ts): the trade the focus never had */}
-      <Section title={t('training.loadTitle')} help="training.load" />
-      {/* THE LOAD AS THREE STEPS (2.0 menus): one, two or three bars, the
-          chosen step lit, its line under them */}
-      <Sheet className="tr9-load">
-        <div className="tr9-steps" role="radiogroup" aria-label={t('training.loadTitle')}>
-          {LOADS.map((l, i) => (
-            <button key={l.id} type="button" role="radio" aria-checked={loadOf(game) === l.id} className={`tr9-step${loadOf(game) === l.id ? ' sel' : ''}`}
-              onClick={() => { if (loadOf(game) !== l.id) noteUse('training'); game.trainLoad = l.id; touch() }}>
-              <span className="tr9-bars" aria-hidden="true">{[0, 1, 2].map(k => <i key={k} className={k <= i ? 'on' : ''} />)}</span>
-              <span>{t(l.name)}</span>
-            </button>
-          ))}
-        </div>
-        <div className="tr9-line">{t(LOADS.find(l => l.id === loadOf(game))!.desc)}</div>
-      </Sheet>
-      <RetrainPanel />
-      {/* every player who qualifies, not the ten or twelve the chips used to
-          show (owner, 1.8.0); the rules live in game/development.ts */}
-      <DevelopmentPanel />
-      </>}
       {tab === 'staff' && <StaffPanel />}
-      {tab === 'cond' && <>
-      <SectionTitle sub={t('training.conditionReportSub')}>{t('training.conditionReport')}</SectionTitle>
-      <div className="tblwrap"><table className="dtable">
-        <thead><tr><th>{t('squad.colName')}</th><th className="num">{t('training.colFitness')}</th><th className="num">{t('training.colSharpness')}</th><th>{t('training.colStatus')}</th></tr></thead>
-        <tbody>
-          {players.map(p => (
-            <tr key={p.id}>
-              <td className="name">{p.name}</td>
-              <td className="num" style={{ color: p.cond < 70 ? 'var(--text-negative)' : undefined }}>{Math.round(p.cond)}%</td>
-              <td className="num">{Math.round(p.sharp)}%</td>
-              <td className="muted" style={{ whiteSpace: 'normal', lineHeight: 1.2 }}>{p.injury ? t('training.statusInjured', { desc: injuryDesc(p.injury), n: Math.max(1, p.injury.until - game.week) })
-                : p.natSquad ? t('training.statusIntl') : p.bans > 0 ? t('training.statusBanned', { n: p.bans }) : t('training.statusAvailable')}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table></div>
-      </>}
+      {tab === 'cond' && (
+        /* THE CONDITION REPORT AS A LIST (2.0): worst first, a man a row,
+           his status under his name and the two figures on the right */
+        <Sheet className="tr9-sheet ln" data-tr="cond">
+          {/* no heading: it would only say the tab's name again; the order
+              ("worst first") heads the names column */}
+          <Section className="tr9-condsec">
+            <div className="tr9-cond" role="table" aria-label={t('training.conditionReport')}>
+              <div className="tr9-row tr9-cond-h" role="row">
+                <span className="tr9-text" role="columnheader" aria-label={t('squad.colName')}>{cap(t('training.conditionReportSub'))}</span>
+                <span className="tr9-fig" role="columnheader">{t('training.colFitness')}</span>
+                <span className="tr9-fig" role="columnheader">{t('training.colSharpness')}</span>
+              </div>
+              {players.map(p => (
+                <div key={p.id} className="tr9-row" role="row">
+                  <span className="tr9-text" role="cell">
+                    <b className="tr9-name">{p.name}</b>
+                    <span className={`tr9-sub${p.injury || p.bans > 0 ? ' bad' : p.natSquad ? ' warn' : ''}`}>{p.injury ? t('training.statusInjured', { desc: injuryDesc(p.injury), n: Math.max(1, p.injury.until - game.week) })
+                      : p.natSquad ? t('training.statusIntl') : p.bans > 0 ? t('training.statusBanned', { n: p.bans }) : t('training.statusAvailable')}</span>
+                  </span>
+                  <span className={`tr9-fig k-n${p.cond < 70 ? ' bad' : ''}`} role="cell">{Math.round(p.cond)}</span>
+                  <span className="tr9-fig k-n" role="cell">{Math.round(p.sharp)}</span>
+                </div>
+              ))}
+            </div>
+          </Section>
+        </Sheet>
+      )}
       <div className="spacer" />
     </>
   )
 }
+
+/** a sentence's first letter up: a fact written to sit under a heading
+ *  (lower case in the locale files) now opens a line in Notes */
+const cap = (s: string) => s ? s[0].toLocaleUpperCase() + s.slice(1) : s
 
 
 /**
@@ -239,90 +263,74 @@ function StaffPanel() {
   const abs = game.season * 100 + game.week
   const roles = Object.keys(STAFF_INFO) as StaffRole[]
   return (
-    <>
-      <Section title={t('training.backroomStaff')} help="training.staff" />
+    /* THE BACKROOM ON ONE SHEET (2.0, the approved look): a post to a row.
+       The post and what he costs on the first line, his flag, name and
+       badge pips on the second, his three doors as words along the foot;
+       a hairline between posts, no boxes and no discs. */
+    <Sheet className="tr9-sheet ln" data-tr="staff">
       {/* THE BOARD'S FUND, IF THERE IS ONE (boardroom.ts). It is spent before
           the club's own balance, so without a line here a manager would see
           a coach he could not afford last week become affordable and have no
           idea why. Shown only when there is something in it. */}
-      {backroomFund(game) > 0 && (
-        <div className="card" style={{ padding: '7px 10px', marginBottom: 6, ...acc('var(--gold)') }}>
-          <div className="fact-label">{t('training.boardFund')}</div>
-          <div style={{ fontWeight: 700, color: 'var(--gold)' }}>{fmtMoney(backroomFund(game))}</div>
-        </div>
-      )}
-      {/* the page's 12px gutter: the cards ran edge to edge of the glass
-          (UI QA, 1.8.0) */}
-      <div className="p9 staff9">
+      <Section className="ln-group" title={t('training.backroomStaff')} help="training.staff"
+        right={backroomFund(game) > 0 ? <span className="tr9-fund">{t('training.boardFund')} <b className="k-n">{fmtMoney(backroomFund(game))}</b></span> : undefined}>
+      <div className="staff9">
         {roles.map(role => {
           const info = STAFF_INFO[role]
           const p = game.staffPeople?.[role]
           const cands = open === role ? staffCandidates(game, role) : []
           const weeksLeft = p?.course ? Math.max(1, weeksBetween100(p.course.done, abs)) : 0
-          // why the two buttons on this card would refuse, and what the last
-          // tap on it said - both belong to the card, not to the page
+          // why the two buttons on this row would refuse, and what the last
+          // tap on it said - both belong to the row, not to the page
           const courseNo = p ? courseBlock(game, role) : null
           const said = msg?.role === role ? msg.text : null
           return (
-            <div className="staff9-row" key={role}>
-              {/* A STAFF CARD IS THREE SHORT LINES (1.9.16). Owner: "backroom
-                  staff, far too much space". The three buttons were stacked
-                  down the right edge, 136px of card for two lines of words, so
-                  eight posts took three screens. The role and what he costs
-                  share a line, his name has the next one to itself and is cut
-                  with an ellipsis if it is long, and the buttons sit side by
-                  side underneath (.staff-card, 14-club.css). */}
+            <div className="staff9-row" key={role} data-role={role}>
               <div className="staff-card">
-                <div className="staff9-who">
-                {/* the post holder as a disc in the club's kit with his initials */}
-                <Disc colors={game.clubs[game.userClubId].colors} num={p ? initials(p.name) : '–'} size={38} label={p?.name} />
-                <div className="staff-info">
-                  <div className="staff-top">
-                    <span className="fact-label">{t(info.name)}</span>
-                    {p && <span className="meta staff-cost">
-                      {t('training.staffLine', { age: p.age, wage: fmtWage(p.wage) })}
-                      {(p.passed ?? 0) > 0 ? t(p.passed === 1 ? 'training.badgeHere' : 'training.badgesHere', { n: p.passed ?? 0 }) : ''}
-                    </span>}
-                  </div>
-                  {p ? (
-                    <>
-                      <h3 className="staff-name">
-                        <Flag code={p.nat} /> <span className="nm">{p.name}</span> <Pips n={p.tier} of={3} tone={p.tier >= 3 ? 'gold' : undefined} label={badgeLabel(p.tier)} />
-                      </h3>
-                      {p.course && <div className="meta" style={{ fontSize: '0.6875rem', color: 'var(--gold)', fontWeight: 700 }}>
-                        {t(weeksLeft === 1 ? 'training.onCourseOne' : 'training.onCourse', { badge: badgeLabel(p.course.toTier).toLowerCase(), n: weeksLeft })}
-                      </div>}
-                      {!p.course && (p.retakeAt ?? 0) > abs && (
-                        <div className="meta" style={{ fontSize: '0.6875rem', color: 'var(--danger)' }}>
-                          {t(weeksBetween100(p.retakeAt!, abs) === 1 ? 'training.failedRetakeOne' : 'training.failedRetake', { g: p.g ?? 'm', n: weeksBetween100(p.retakeAt!, abs) })}
-                        </div>
-                      )}
-                    </>
-                  ) : (
-                    <>
-                      <h3 style={{ fontSize: '0.875rem', margin: 0, opacity: .75 }}>{t('training.vacant')}</h3>
-                      <div className="meta" style={{ fontSize: '0.6875rem' }}>{t(info.desc)}</div>
-                    </>
-                  )}
+                <div className="staff-top">
+                  <span className="staff-post">{t(info.name)}</span>
+                  {p && <span className="staff-cost">
+                    {t('training.staffLine', { age: p.age, wage: fmtWage(p.wage) })}
+                    {(p.passed ?? 0) > 0 ? t(p.passed === 1 ? 'training.badgeHere' : 'training.badgesHere', { n: p.passed ?? 0 }) : ''}
+                  </span>}
                 </div>
-                </div>
+                {p ? (
+                  <>
+                    <div className="staff-name">
+                      <Flag code={p.nat} /> <span className="nm">{p.name}</span> <Pips n={p.tier} of={3} tone={p.tier >= 3 ? 'gold' : undefined} label={badgeLabel(p.tier)} />
+                    </div>
+                    {p.course && <div className="staff-st warn">
+                      {t(weeksLeft === 1 ? 'training.onCourseOne' : 'training.onCourse', { badge: badgeLabel(p.course.toTier).toLowerCase(), n: weeksLeft })}
+                    </div>}
+                    {!p.course && (p.retakeAt ?? 0) > abs && (
+                      <div className="staff-st bad">
+                        {t(weeksBetween100(p.retakeAt!, abs) === 1 ? 'training.failedRetakeOne' : 'training.failedRetake', { g: p.g ?? 'm', n: weeksBetween100(p.retakeAt!, abs) })}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div className="staff-name vacant">{t('training.vacant')}</div>
+                    <div className="staff-st">{t(info.desc)}</div>
+                  </>
+                )}
                 <div className="staff-acts">
                   {/* the seat can be emptied without a replacement lined up
                       (owner, v1.2.7): eight weeks of his wage, asked twice */}
                   {p && !p.course && (
-                    <TwoStep className="btn ghost" style={{ padding: '4px 8px', fontSize: '0.6875rem', lineHeight: 1.25, minHeight: 40 }}
+                    <TwoStep className="btn ghost staff-sack"
                       label={t('training.sack')} confirm={t('training.sackConfirm', { g: p.g ?? 'm', cost: fmtMoney(sackCost(game, role)) })}
                       title={t('training.sackTitle', { g: p.g ?? 'm', cost: fmtMoney(sackCost(game, role)) })}
                       onConfirm={() => { setMsg({ role, text: sackStaff(game, role) }); touch() }} />
                   )}
                   {p && p.tier < 3 && !p.course && (p.retakeAt ?? 0) <= abs && (
-                    <button className="btn gold" style={{ padding: '4px 8px', fontSize: '0.6875rem', lineHeight: 1.25, minHeight: 40 }}
+                    <button className="btn gold staff-assess"
                       disabled={!!courseNo} title={courseNo?.long}
                       onClick={() => { setMsg({ role, text: sendToCourse(game, role) }); touch() }}>
-                      {t('training.assess')} <span style={{ fontSize: '0.6875rem', fontWeight: 500 }}>{fmtMoney(courseFee(p.tier))}</span>
+                      {t('training.assess')} <span className="staff-fee">{fmtMoney(courseFee(p.tier))}</span>
                     </button>
                   )}
-                  <button className="btn ghost" style={{ padding: '4px 8px', fontSize: '0.6875rem' }}
+                  <button className="btn ghost staff-market" aria-expanded={open === role}
                     onClick={() => { setOpen(open === role ? null : role); setMsg(null) }}>
                     {t(open === role ? 'training.close' : p ? 'training.market' : 'training.candidates')}
                   </button>
@@ -333,40 +341,30 @@ function StaffPanel() {
                   costume: the manager still cannot tell whether the game is
                   broken or he is skint. */}
               {courseNo && p && p.tier < 3 && !p.course && (p.retakeAt ?? 0) <= abs && (
-                <div className="meta" style={{ fontSize: '0.6875rem', color: 'var(--danger)', fontWeight: 500, marginTop: 3 }}>
-                  <Glyph name="academy" /> {courseNo.short}
-                </div>
+                <div className="staff-st bad">{courseNo.short}</div>
               )}
-              {said && (
-                <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 500, marginTop: 4, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
-                  {said}
-                </div>
-              )}
+              {said && <div className="staff-said" role="status">{said}</div>}
               {open === role && cands.map((c, i) => {
                 const keen = staffInterest(game, c)
                 // one predicate, shared with appointStaff (game/staff.ts)
                 const no = appointBlock(game, c)
                 return (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, borderTop: '1px solid var(--border)', paddingTop: 5, marginTop: 5 }}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: '0.8125rem', fontWeight: 700 }}>
+                  <div key={i} className="staff-cand">
+                    <div className="staff-cand-t">
+                      <div className="staff-cand-n">
                         <Flag code={c.nat} /> {c.name} <Pips n={c.tier} of={3} tone={c.tier >= 3 ? 'gold' : undefined} label={badgeLabel(c.tier)} />
                       </div>
-                      <div className="meta" style={{ fontSize: '0.6875rem' }}>
+                      <div className="staff-st">
                         {t('training.candLine', { age: c.age, wage: fmtWage(c.wage), fee: fmtMoney(c.fee) })}
+                        {' · '}<span className={keen === 'keen' ? 'ok' : keen === 'persuadable' ? 'warn' : 'bad'}>
+                          {t(keen === 'keen' ? 'training.keen' : keen === 'persuadable' ? 'training.listening' : 'training.notInterested')}
+                        </span>
                       </div>
                       {/* the money truth, on his row, before the tap - this is
                           the line the user went looking for and never found */}
-                      {no && (
-                        <div className="meta" style={{ fontSize: '0.6875rem', color: 'var(--danger)', fontWeight: 700 }}>
-                          {no.short}
-                        </div>
-                      )}
+                      {no && <div className="staff-st bad">{no.short}</div>}
                     </div>
-                    <span className="meta" style={{ fontSize: '0.6875rem', color: keen === 'keen' ? 'var(--text-positive)' : keen === 'persuadable' ? 'var(--border-strong)' : 'var(--text-negative)', fontWeight: 700, flexShrink: 0 }}>
-                      {t(keen === 'keen' ? 'training.keen' : keen === 'persuadable' ? 'training.listening' : 'training.notInterested')}
-                    </span>
-                    <button className="btn" style={{ padding: '4px 9px', fontSize: '0.6875rem', flexShrink: 0 }}
+                    <button className="btn staff-appoint"
                       disabled={!!no} title={no?.long}
                       onClick={() => { setMsg({ role, text: appointStaff(game, role, i) }); setOpen(null); touch() }}>{t('training.appoint')}</button>
                   </div>
@@ -376,13 +374,7 @@ function StaffPanel() {
           )
         })}
       </div>
-      <div className="spacer" />
-    </>
+      </Section>
+    </Sheet>
   )
-}
-
-/** a coach's two initials for his disc */
-function initials(name: string): string {
-  const w = name.trim().split(/\s+/)
-  return ((w[0]?.[0] ?? '') + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase()
 }
