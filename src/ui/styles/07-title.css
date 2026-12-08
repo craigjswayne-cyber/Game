@@ -768,6 +768,17 @@
   text-align: center; font-size: 0.6875rem; letter-spacing: 2px; text-transform: uppercase;
   color: var(--on-art-faint); opacity: 0; animation: intro-fade .5s ease-out 1.2s forwards; pointer-events: none;
 }
+/* the hold screen (Intro.tsx HOLD): no room, the lockup centred on the dark
+   ground and in sooner, so three seconds is enough */
+.intro.hold { align-items: center; }
+.intro.hold .intro-lockup { margin-top: 0; }
+.intro.hold .intro-badge { animation-delay: .2s; }
+.intro.hold .intro-word { animation-delay: .35s; }
+.intro.hold .intro-sub span:first-child { animation-delay: .5s; }
+.intro.hold .intro-sub span:last-child { animation-delay: .62s; }
+.intro.hold .intro-rule, .intro.hold .intro-rule span { animation-delay: .85s; }
+.intro.hold .intro-tag { animation-delay: 1.05s; }
+.intro.hold .intro-skip { animation-delay: .4s; }
 @media (min-width: 700px) {
   .intro-word { font-size: 6.875rem; }
   .intro-sub span { font-size: 6.25rem; }

@@ -49,7 +49,12 @@ import { reduceMotion } from '../world/device'
  * the title screen. scripts/introprobe.mjs plays it on purpose with ?intro=1.
  */
 const INTRO_KEY = 'phase.intro'
-const LENGTH_MS = 5000
+/** HOLD SCREEN (owner, 8 Dec 2026: "Put a hold screen on the intro"). The
+ *  office opening is being rethought, so until the new one is chosen the intro
+ *  is a plain holding title: the dark ground and the logo lockup, no room, no
+ *  sound, three seconds. Set false to bring the office opening back. */
+const HOLD = true
+const LENGTH_MS = HOLD ? 3000 : 5000
 let playedThisLaunch = false
 
 /** the art's own size, and where things are in it (fractions of the picture).
@@ -101,7 +106,7 @@ export function Intro() {
     const measure = () => { const r = el.current; if (r) setBox({ w: r.clientWidth, h: r.clientHeight }) }
     measure()
     window.addEventListener('resize', measure)
-    if (soundOn()) {
+    if (!HOLD && soundOn()) {
       stopSound.current = introSound(0)
       // if the browser is holding sound until a tap, offer the speaker
       const check = setTimeout(() => { if (!introUnlocked()) setNeedTap(true) }, 250)
@@ -135,10 +140,11 @@ export function Intro() {
   const lastWord = words.pop()
 
   return (
-    <div ref={el} className={`intro${leaving ? ' leaving' : ''}`} onClick={skip} role="presentation" data-testid="intro"
+    <div ref={el} className={`intro${HOLD ? ' hold' : ''}${leaving ? ' leaving' : ''}`} onClick={skip} role="presentation" data-testid="intro"
       style={{ '--art': `url(${titleArt})`, '--k': k } as CSSProperties}>
       {/* the intro is the title desk, the world's first scene: its light is the
           world's, so it carries the world mark (2.0 stage 4) */}
+      {!HOLD && <>
       <div className="intro-room" data-world="">
         <div className="intro-art" data-world="" />
         {k > 0 && (
@@ -152,6 +158,7 @@ export function Intro() {
         )}
       </div>
       <div className="intro-dark" data-world="" />
+      </>}
       <div className="intro-lockup">
         <div className="intro-badge"><BrandMark size={84} /></div>
         <div className="intro-word">PHASE</div>
