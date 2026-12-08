@@ -88,12 +88,12 @@ export function Who({ p, sub, name }: { game?: GameState; p: Player; sub?: React
 
 /** The page's head (2.0, as the Player page): up to four figures, condensed,
  *  a quiet label under each, then the tabs as plain words. */
-export function MkHead({ state, help, figs, tabs, children, ...rest }: {
-  state?: ReactNode; help?: ReactNode; figs?: { v: ReactNode; l: ReactNode; tone?: 'gold' | 'danger'; title?: string; key?: string }[]
+export function MkHead({ state, help, figs, tabs, children, className, ...rest }: {
+  className?: string; state?: ReactNode; help?: ReactNode; figs?: { v: ReactNode; l: ReactNode; tone?: 'gold' | 'danger'; title?: string; key?: string }[]
   tabs?: ReactNode; children?: ReactNode
 } & Record<`data-${string}`, unknown>) {
   return (
-    <div className="ln mk-head" {...rest}>
+    <div className={`ln mk-head${className ? ' ' + className : ''}`} {...rest}>
       {(state != null || help != null) && <div className="mk-head-top">{state != null && <span className="mk-head-state">{state}</span>}{help}</div>}
       {figs && figs.length > 0 && (
         <div className="mk-figs">

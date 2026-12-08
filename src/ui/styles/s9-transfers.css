@@ -233,18 +233,23 @@
 .filter-sheet.ln .fs-toggle { gap: 12px; min-height: 44px; font-size: var(--t-b1); color: var(--t-value); }
 .filter-sheet.ln .fs-toggles { margin-top: 16px; padding-top: 8px; }
 
-/* ---- a bid to answer (Offers.tsx) ---- */
-.mk-state.gold { color: var(--gold); }
-.of-sheet .offer-head { display: block; margin: 4px 0 14px; }
-.of-sheet .of-man { border-top: 1px solid var(--glass-line); padding: 12px 0 0; min-height: 0; }
-.of-ca .ovr { outline: 0; min-width: 0; padding: 0; background: none; font-family: var(--cond); font-size: 1.75rem; line-height: 1; }
-.of-sheet .k-figs.grid > .k-fig + .k-fig { padding-left: 0; margin-left: 0; }
-.of-bar { margin-top: 14px; padding: 0; }
+/* ---------------------------------------------------------------- a bid to answer (Offers.tsx) */
+/* two marks with a figure between them, as the scoreboard sets two sides */
+.mk-vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; }
+.mk-vs-side { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.app .content .ln .mk-vs-side small { max-width: 100%; font-size: var(--t-b3); color: var(--t-value); text-align: center; line-height: 1.2; overflow-wrap: break-word; }
+.mk-vs-mid { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.app .content .ln .mk-vs-mid b.k-n { font-family: var(--t-fig); font-size: var(--t-h1); font-weight: 700; line-height: 1.1; color: var(--gold); white-space: nowrap; }
+.app .content .ln .mk-vs-mid small { font-size: var(--t-b3); color: var(--t-label); }
+.of-head .offer-head { display: block; margin: 16px 0 8px; }
+.of-sheet .of-man { border-top: 0; padding: 0 0 16px; min-height: 0; }
+.of-ca { flex: none; }
+.app .content .ln .k-figs.grid { gap: 16px 8px; }
+.of-bar { margin-top: 16px; padding: 0; }
 .of-answer { display: flex; flex-direction: column; gap: 12px; }
 .of-state .mk-steps { flex: 1 1 auto; }
-.of-clear { padding: 0 12px; }
-.of-sheet .k-mark small { max-width: 6.2em; }
-.of-sheet .mk-vs-side small { font-size: 0.75rem; overflow-wrap: break-word; }
+.of-clear { padding: 0 20px; }
+.of-cover .mk-door { min-height: 48px; padding: 8px 0; }
 
 /* ---- the agency's file (Agency.tsx) ---- */
 .ag-top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
