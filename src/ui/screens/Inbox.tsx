@@ -1,10 +1,9 @@
 import { AdPlaceMark } from '../FloorAd'
 import { CrestT, TwoStep } from '../components'
-import { Disc } from '../Disc'
 import { Band, Section, Sheet, Tag, type TagTone } from '../kit/index'
 import { teamShort } from '../../game/matchEngine'
 import { NewsBody, NewsGo, plainNews } from '../NewsBody'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useStore } from '../../store'
 import { newsBody, newsSubject, type GameState, type NewsItem } from '../../game/model'
 import { Byline, RuckMark } from '../Byline'
@@ -13,7 +12,6 @@ import { posName, t } from '../../game/i18n'
 import { answerRequest, canAnswerRequest } from '../../game/chats'
 import { openBidFor } from '../../game/ai'
 import { ContextCard, ResponseNeeded } from '../ContextCard'
-import { acc, accLine } from '../accent'
 import '../styles/s9-inbox.css'
 
 /** The inbox: one message at a time, with a recall window.
@@ -51,12 +49,21 @@ export function KindTag({ n }: { n: NewsItem }) {
   return <Tag tone={KIND_TONE[n.type]}>{t(`inbox.kind_${n.type}`)}</Tag>
 }
 
+/** the kind of story as a coloured word, for the approved look (`ln`):
+ *  status is a word in its colour, never a box */
+export function KindWord({ n }: { n: NewsItem }) {
+  const tone = KIND_TONE[n.type]
+  return <span className={`st-kind${tone ? ' ' + tone : ''}`}>{t(`inbox.kind_${n.type}`)}</span>
+}
+
 /** The disc or crest a story is about: its player, else the club it names,
  *  else nothing (the kind tag stands alone). */
 export function StoryMark({ n, size = 40 }: { n: NewsItem; size?: number }) {
   const game = useStore(s => s.game)!
+  // a player's story carries his club's crest: the kit-colour disc stays in
+  // the match, not the menus (Craig, 8 Dec 23:00)
   const p = n.playerId != null ? game.players[n.playerId] : undefined
-  if (p) return <Disc colors={p.clubId ? game.clubs[p.clubId]?.colors : undefined} num={p.pos} size={size} label={posName(p.pos)} />
+  if (p) return p.clubId ? <CrestT g={game} teamId={p.clubId} size={size} mr={0} /> : null
   const named = Object.values(n.v ?? {}).filter((x): x is string => typeof x === 'string')
   const about = named.length ? Object.values(game.clubs).find(c => named.includes(c.name) || named.includes(c.short)) : undefined
   const club = about ?? (game.unemployed ? undefined : game.clubs[game.userClubId])
@@ -90,15 +97,20 @@ export function ResultBand({ n }: { n: NewsItem }) {
     line={t(home ? 'dayroom.homeTo' : 'dayroom.awayAt', { club: teamShort(game, oppId) })} />
 }
 
-/** The head of a story: its mark, its kind, who filed it and when. */
-export function StoryHead({ n, when, right }: { n: NewsItem; when: string; right?: string }) {
+/** The head of a story: its mark at the left, its kind over who filed it
+ *  and when in the middle, centred, and where in the run it is at the right
+ *  (Craig, 8 Dec 22:58: the position beside the crest, the kind and the date
+ *  centred together). Mark and position share one width, so the middle is
+ *  the page's true centre. */
+export function StoryHead({ n, when, right }: { n: NewsItem; when: string; right?: ReactNode }) {
   return (
     <div className="st-head">
-      <StoryMark n={n} />
+      <span className="st-head-m"><StoryMark n={n} /></span>
       <span className="st-head-t">
-        <span className="st-head-k"><KindTag n={n} />{right && <b className="k-n">{right}</b>}</span>
+        <KindWord n={n} />
         <span className="when"><Byline n={n} sep />{when}</span>
       </span>
+      <span className="st-head-r">{right}</span>
     </div>
   )
 }
@@ -137,12 +149,14 @@ export function RequestAnswer({ n }: { n: NewsItem }) {
   if (!p) return null
   // the reply stays on screen after the buttons have gone, so the answer is
   // visibly the answer to THIS letter rather than a toast somewhere else
-  if (msg) return <div className="meta sheet-log" style={{ marginTop: 8, ...accLine('var(--gold)'), paddingLeft: 8 }}>{msg}</div>
+  if (msg) return <div className="meta sheet-log st-reply">{msg}</div>
   if (!canAnswerRequest(game, p)) return null
+  // the approved look (8 Dec): no box in the page; a quiet label, one line,
+  // and the two answers
   return (
-    <div className="card" style={{ ...acc('var(--text-negative)'), marginTop: 8 }}>
-      <div className="fact-label">{t('player.requestAnswerTitle')}</div>
-      <div className="meta">{t('player.requestAnswerSub')}</div>
+    <div className="st-ask">
+      <div className="st-ask-l">{t('player.requestAnswerTitle')}</div>
+      <div className="st-ask-s">{t('player.requestAnswerSub')}</div>
       <div className="btn-row" style={{ margin: '10px 0 0' }}>
         <TwoStep className="btn ghost" label={t('player.requestGrant')} confirm={t('player.requestGrant')}
           onConfirm={() => { setMsg(answerRequest(game, p, true)); touch() }} />
@@ -194,8 +208,9 @@ export function PeopleChips({ n }: { n: NewsItem }) {
         const club = p.clubId ? game.clubs[p.clubId] : null
         return (
           <button key={id} className="who-chip" onClick={e => { e.stopPropagation(); go('player', id) }}>
-            <b>{p.name}</b>
-            <span>{p.pos}{club ? ` · ${club.short}` : t('inbox.freeAgent')}</span>
+            <span className="who-t"><b>{p.name}</b>
+              <span>{posName(p.pos)}{club ? ` · ${club.short}` : t('inbox.freeAgent')}</span></span>
+            <span className="who-go" aria-hidden>›</span>
           </button>
         )
       })}
@@ -283,7 +298,7 @@ export default function Inbox() {
       <>
         {/* the five-day shelf is a rule, so it sits behind the "?" (it was
             three sentences on an empty page) */}
-        <Sheet className="st-empty">
+        <Sheet className="st-empty ln">
           <Section title={t('inbox.upToDate')} help="news.shelf" />
         </Sheet>
         <AdPlaceMark place="news-foot" />
@@ -293,30 +308,24 @@ export default function Inbox() {
 
   return (
     <>
+    <div className="ln st-ln">
+      {/* THE BAR (Craig, 8 Dec 22:58): back, the one action, forward. The
+          action sits between the arrows; where in the run this story is now
+          sits beside its crest. */}
       <div className="reader-bar i9-bar">
         {/* older is BACK in time, which is further down a newest-first list */}
-        <button className="btn ghost tiny" disabled={i >= window20.length - 1}
+        <button className="btn ghost tiny st-step" disabled={i >= window20.length - 1}
           title={t('inbox.olderMessage')} aria-label={t('inbox.olderMessage')}
-          onClick={() => inboxStep(-1)}>◀</button>
-        <span className="reader-pos">
-          {/* a story older than the browse window has no position in it */}
-          {i >= 0 ? t('inbox.position', { i: i + 1, n: window20.length }) : t('inbox.backlog')}
-          {unread > 0 ? t('inbox.someUnread', { n: unread }) : t('inbox.allRead')}
-        </span>
-        <button className="btn ghost tiny" disabled={i <= 0}
+          onClick={() => inboxStep(-1)}><Arrow back /></button>
+        {unread > 0
+          ? <button className="btn gold st-act" onClick={() => openInbox()}>{t('inbox.nextUnread')}</button>
+          : <button className="btn ghost st-act" onClick={() => clearRead()}>{t('inbox.clearRead')}</button>}
+        <button className="btn ghost tiny st-step" disabled={i <= 0}
           title={t('inbox.newerMessage')} aria-label={t('inbox.newerMessage')}
-          onClick={() => inboxStep(1)}>▶</button>
-        {/* the two actions keep together and drop to their own row when the
-            bar is too narrow, rather than squeezing the position to "B..."
-            and cutting "Response needed" off at 360px (1.8.4 Phase 7). The
-            unread count is said once, in the position line. */}
-        <span className="reader-acts">
-          <ResponseNeeded />
-          {unread > 0
-            ? <button className="btn gold tiny" onClick={() => openInbox()}>{t('inbox.nextUnread')}</button>
-            : <button className="btn ghost tiny" onClick={() => clearRead()}>{t('inbox.clearRead')}</button>}
-        </span>
+          onClick={() => inboxStep(1)}><Arrow /></button>
       </div>
+      {/* press waiting: its own line under the bar, only when it is */}
+      <div className="st-resp"><ResponseNeeded /></div>
 
       <div className="inbox-panes">
       {/* THE LIST BESIDE THE LETTER, ON A TABLET ONLY (1.8.0). A phone reads
@@ -342,7 +351,11 @@ export default function Inbox() {
       <ResultBand n={n} />
       <article className="reader i9-reader">
         {/* the mark and the kind, then the source and the date: "RUCK.CO.UK · 22 AUG 2026" (1.8.7) */}
-        <StoryHead n={n} when={dayDate(n.season, n.week, dayOfStory(n))} />
+        <StoryHead n={n} when={dayDate(n.season, n.week, dayOfStory(n))} right={<>
+          {/* a story older than the browse window has no position in it */}
+          <b className="k-n">{i >= 0 ? t('inbox.position', { i: i + 1, n: window20.length }) : t('inbox.backlog')}</b>
+          <small>{unread > 0 ? t('inbox.someUnread', { n: unread }).replace(/^\s*·\s*/, '') : t('inbox.allRead').replace(/^\s*·\s*/, '')}</small>
+        </>} />
         <h2>{newsSubject(n)}</h2>
         {/* Real paragraphs, no spacer divs. A blank line in the source used to
             render an empty 6px div, so the spacing between paragraphs depended on
@@ -368,9 +381,17 @@ export default function Inbox() {
           was cut at the user's request in 19D: "remove also in your inbox
           too". The reader is one story and its arrows again; the cue still
           serves the unread queue in order. */}
+    </div>
       {/* the floor under the story carries a banner (owner, 1.8.3) */}
       <AdPlaceMark place="news-foot" />
       <div className="spacer" />
     </>
   )
 }
+
+/** a step through the stories, drawn as a line (older is back in time) */
+export const Arrow = ({ back }: { back?: boolean }) => (
+  <svg className="st-arrow" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+    <path d={back ? 'M12.5 4 6.5 10l6 6' : 'M7.5 4l6 6-6 6'} />
+  </svg>
+)
