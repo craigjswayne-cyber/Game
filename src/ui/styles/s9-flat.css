@@ -9,10 +9,8 @@
    figures in the display face, small labels in the secondary ink. */
 
 /* ---- cards in a run join into one panel ---- */
-.s9f .card { margin: 8px 12px; padding: 12px 14px; }
-.s9f .card:has(+ .card) { margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-.s9f .card + .card { margin-top: 0; border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
-.s9f button.card { width: calc(100% - 24px); }
+/* (the joining of cards into one panel went with the panels: noboxes.css) */
+.s9f .card { padding-top: 12px; padding-bottom: 12px; }
 
 /* ---- a highlighted card: its colour on the label, never a band ---- */
 .s9f [style*="--band"],
