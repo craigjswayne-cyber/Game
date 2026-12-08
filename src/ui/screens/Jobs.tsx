@@ -8,6 +8,7 @@ import { leaguePos } from '../../game/schedule'
 import { Crest } from '../components'
 import { ord, t, compLabel } from '../../game/i18n'
 import { Bar, Figure, FigureRow, Help, Notes, Ring, Section, Sheet, Tag, Timeline } from '../kit/index'
+import { MkHead } from '../marketParts'
 import '../styles/s9-transfers.css'
 
 /** The reply slot for a tap whose card is no longer in the pile. Falling back
@@ -102,7 +103,7 @@ export default function Jobs() {
     return (
       <div className={`jb-job${v.passed ? ' passed' : ''}`} key={club.id}>
         <div className="jb-head">
-          <Crest club={club} size={44} mr={0} />
+          <Crest club={club} size={36} mr={0} />
           <span className="jb-name">
             <b>{club.name}</b>
             <span className="k-tags">
@@ -113,7 +114,7 @@ export default function Jobs() {
           </span>
           {/* THE ODDS BEFORE THE ANSWER (1.8.6): the one fact that decides it */}
           {cold === 0 && (
-            <Ring size={72} pct={band / 4} centre={word} word label={t('world.jbOddsL')} title={`${t('world.jbProspects')}${word}`}
+            <Ring size={64} pct={band / 4} centre={word} word label={t('world.jbOddsL')} title={`${t('world.jbProspects')}${word}`}
               tone={chance > 0.65 ? 'action' : chance > 0.35 ? 'gold' : 'danger'} />
           )}
         </div>
@@ -130,7 +131,7 @@ export default function Jobs() {
               except by applying for it - so the red dot sat there for a job he
               had no interest in. */}
           {!v.applied && (
-            <button className="btn ghost"
+            <button className="btn ghost mk-quiet"
               onClick={() => {
                 // READ IT BEFORE THE CALL. passJob writes v.passed straight onto the
                 // vacancy in game state, and `v` here is that same object - so a
@@ -150,7 +151,7 @@ export default function Jobs() {
             </button>
           )}
           {cold === 0 && (
-            <button className="btn gold jb-apply" disabled={!!v.applied}
+            <button className="btn gold mk-go jb-apply" disabled={!!v.applied}
               onClick={() => setMsg({ key: club.id, text: applyJob(club.id) })}>
               {t(v.applied ? 'world.jbApplied' : 'world.jbApply')}
             </button>
@@ -191,16 +192,29 @@ export default function Jobs() {
 
   return (
     <>
+      {/* THE HEAD (2.0): reputation and what it is built on, as figures,
+          and the bar to the test the unions set */}
+      <MkHead className="jb-head9" data-jb-lead
+        state={<span className="mk-state">{t(game.unemployed ? (game.natTeam ? 'world.jbNoClubJob' : 'world.jbBetweenJobs') : 'world.jbMarket')}</span>}
+        help={<Help id="jobs.reputation" />}
+        figs={[
+          { key: 'rep', v: <>{rep}<small>/95</small></>, l: t('world.jbRepL') },
+          { key: 'm', v: game.mgr.m, l: t('world.jbMatchesL') },
+          { key: 'w', v: <>{pct}<small>%</small></>, l: t('world.jbWonL') },
+          { key: 'tr', v: game.mgr.trophies.length, tone: game.mgr.trophies.length ? 'gold' : undefined, l: t('world.jbTrophiesL') },
+        ]}>
+        {!game.natTeam && <Bar className="jb-test" label={t('world.jbTestBar')} value={rep} max={95} tick={64} figure={64} tone="info" />}
+      </MkHead>
       {offer && (
-        <Sheet className="mk-sheet jb-sheet job-offer">
+        <Sheet className="mk-sheet jb-sheet job-offer ln">
           <Section>
-            <div className="mk-lead-top">
+            <div className="mk-head-top">
               <span className="mk-state gold">{t('world.jbOfferTag')}</span>
               <Help id="jobs.offer" />
             </div>
             <div className="jb-job">
               <div className="jb-head" title={t('world.jbOfferHead', { club: offer.name })}>
-                <Crest club={offer} size={52} mr={0} />
+                <Crest club={offer} size={44} mr={0} />
                 <span className="jb-name"><b>{offer.name}</b><small>{offer.stadium}</small></span>
               </div>
               <div className="jb-voice">{t(`arc.profile.${jobProfile(game, offer.id)}`)}</div>
@@ -208,10 +222,10 @@ export default function Jobs() {
               {clubFigures(offer)}
               {aimStrip(offer)}
               <div className="btn-row">
-                <button className="btn ghost job-decline" onClick={() => setMsg({ key: 'offer', text: answerJobOffer(false) })}>
+                <button className="btn ghost mk-out job-decline" onClick={() => setMsg({ key: 'offer', text: answerJobOffer(false) })}>
                   {t('world.jbDecline')}
                 </button>
-                <button className="btn gold job-accept" onClick={() => setMsg({ key: 'offer', text: answerJobOffer(true) })}>
+                <button className="btn gold mk-go job-accept" onClick={() => setMsg({ key: 'offer', text: answerJobOffer(true) })}>
                   {t('world.jbAccept')}
                 </button>
               </div>
@@ -220,21 +234,8 @@ export default function Jobs() {
           </Section>
         </Sheet>
       )}
-      <Sheet className="mk-sheet jb-sheet">
-        {/* THE LEAD: reputation as a ring, what it is built on as figures */}
-        <Section title={t(game.unemployed ? (game.natTeam ? 'world.jbNoClubJob' : 'world.jbBetweenJobs') : 'world.jbMarket')} help="jobs.reputation">
-          <div className="jb-lead">
-            <Ring pct={rep / 95} centre={rep} label={t('world.jbRepL')} tone="info" />
-            <FigureRow>
-              <Figure still value={game.mgr.m} label={t('world.jbMatchesL')} />
-              <Figure still value={pct} unit="%" label={t('world.jbWonL')} />
-              <Figure still value={game.mgr.trophies.length} tone={game.mgr.trophies.length ? 'gold' : undefined} label={t('world.jbTrophiesL')} />
-            </FigureRow>
-          </div>
-          {!game.natTeam && <Bar className="jb-test" label={t('world.jbTestBar')} value={rep} max={95} tick={64} figure={64} tone="info" />}
-        </Section>
-
-        <Section title={t('world.jbVacancies')} help={open.length ? 'jobs.vacancy' : undefined}
+      <Sheet className="mk-sheet jb-sheet ln">
+        <Section className="ln-group" title={t('world.jbVacancies')} help={open.length ? 'jobs.vacancy' : undefined}
           right={open.length === 1 ? t('world.jbOneJob') : t('world.jbNJobs', { n: open.length })}>
           {/* THE REPLY LANDS ON THE ROW THAT ASKED (scripts/replyreach.mjs holds
               that rule across the game), so the confirmation renders inside the
@@ -247,7 +248,7 @@ export default function Jobs() {
           {open.length === 0 && <div className="mk-empty">{t(turned.length ? 'world.jbNothingLeft' : 'world.jbNothingOpen')}</div>}
           {openCards}
           {turned.length > 0 && (
-            <button className="btn ghost block jb-turned" onClick={() => setShowPassed(!showPassed)}>
+            <button className="btn ghost block mk-quiet jb-turned" onClick={() => setShowPassed(!showPassed)}>
               {showPassed ? t('world.jbHideTurned') : t('world.jbShowTurned', { n: turned.length })}
             </button>
           )}
@@ -255,23 +256,23 @@ export default function Jobs() {
         </Section>
 
         {!game.unemployed && (
-          <Section title={t('world.jbYourPosition')}>
+          <Section className="ln-group" title={t('world.jbYourPosition')}>
             <div className="jb-job">
               <div className="jb-head">
-                <Crest club={game.clubs[game.userClubId]} size={44} mr={0} />
+                <Crest club={game.clubs[game.userClubId]} size={36} mr={0} />
                 <span className="jb-name"><b>{game.clubs[game.userClubId].name}</b></span>
               </div>
               {aimStrip(game.clubs[game.userClubId], true)}
               {!confirmResign ? (
-                <button className="btn ghost block" onClick={() => setConfirmResign(true)}>
+                <button className="btn ghost block mk-act warn" onClick={() => setConfirmResign(true)}>
                   {t('world.jbResignFrom', { club: game.clubs[game.userClubId].short })}
                 </button>
               ) : (
                 <div className="btn-row">
-                  <button className="btn danger" onClick={() => { resign(); setConfirmResign(false) }}>
+                  <button className="btn danger mk-out warn" onClick={() => { resign(); setConfirmResign(false) }}>
                     {t('world.jbConfirmWalk')}
                   </button>
-                  <button className="btn ghost" onClick={() => setConfirmResign(false)}>{t('world.jbStay')}</button>
+                  <button className="btn ghost mk-quiet" onClick={() => setConfirmResign(false)}>{t('world.jbStay')}</button>
                 </div>
               )}
             </div>
