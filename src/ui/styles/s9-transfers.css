@@ -330,3 +330,6 @@
 /* a group's label: small capitals, quiet; its count at the right, as a figure */
 .app .content .ln .ln-group > .k-h b.k-n { font-size: var(--t-b3); letter-spacing: 0; }
 .app .mk-modal.ln .btn.mk-act::after { content: none; }
+/* a figure standing alone on a line (a fee, an age) keeps the scale too */
+.app .content .ln .mk-line > .k-fig > b.k-n { font-family: var(--t-fig); font-size: var(--t-h2); font-weight: 700; line-height: 1.1; }
+.app .content .ln .mk-line > .k-fig > b.k-n.gold { color: var(--gold); }
