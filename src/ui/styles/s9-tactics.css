@@ -534,3 +534,4 @@
 .app .content .tq .ln .tq-side button { font-size: var(--t-h3); font-weight: var(--t-hw); }
 .app .content .tq .ln .mv-famlabel { font-size: var(--t-b3); font-weight: var(--t-bw); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label); }
 .app .content .tq .ln .ln-group .help-q { text-transform: none; }
+.app .content:not(.ticker) .tq .ln .ln-radio { border-style: solid; border-width: 0 0 1px; border-color: var(--glass-line) !important; }
