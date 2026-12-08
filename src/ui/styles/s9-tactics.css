@@ -172,30 +172,6 @@
 .tq .tq-chips { padding: 0; margin: 0 0 8px; }
 .tq-voice { margin-top: 10px; }
 
-/* ---- the dial: a bar with a clear mark ---- */
-.tq .dial-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
-.tq .slider-row.tq-dial { padding: 6px 0 8px; }
-.tq-dial-top { display: flex; align-items: baseline; gap: 8px; }
-.tq-dial-top b { font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; color: var(--text-primary); }
-.tq-dial-w { flex: 1 1 auto; min-width: 0; font-size: 0.75rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tq-dial-n { margin-left: auto; font-size: 1.25rem; line-height: 1; color: var(--text-primary); }
-.tq-dial-bar { position: relative; height: 44px; --at: calc(14px + (100% - 28px) * var(--v) / 100); }
-.tq-dial-bar::before { content: ''; position: absolute; left: 0; right: 0; top: 19px; height: 6px; border-radius: 3px; background: var(--glass-line-2); }
-.tq-dial-fill { position: absolute; left: 0; top: 19px; height: 6px; width: var(--at); border-radius: 3px; background: var(--primary); }
-.tq-dial-mark { position: absolute; left: var(--at); top: 10px; width: 4px; height: 24px; margin-left: -2px; border-radius: 2px; background: var(--text-primary); }
-.tq-dial-tick { position: absolute; left: calc(14px + (100% - 28px) * var(--v) / 100); top: 13px; width: 2px; height: 18px; margin-left: -1px; background: var(--gold); text-decoration: none; }
-.tq .slider-row.tq-dial input[type=range] {
-  position: absolute; inset: 0; width: 100%; height: 44px; margin: 0; padding: 0;
-  -webkit-appearance: none; appearance: none; background: none; cursor: pointer;
-}
-.tq-dial input[type=range]::-webkit-slider-runnable-track { background: none; height: 44px; }
-.tq-dial input[type=range]::-moz-range-track { background: none; height: 44px; }
-.tq-dial input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 44px; background: transparent; border: 0; }
-.tq-dial input[type=range]::-moz-range-thumb { width: 28px; height: 44px; background: transparent; border: 0; }
-.tq-dial input[type=range]:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
-.tq .slider-row .tq-dial-ends { margin: -6px 0 0; font-size: 0.6875rem; color: var(--text-muted); }
-.tq-dial-read { margin-top: 4px; }
-
 /* ---- the playbook: the board leads, slots as rows, moves by family ---- */
 .tq .k-sec.mv-card { display: block; }
 .tq .mv-card > * + * { margin-top: 10px; }
@@ -243,13 +219,6 @@
 /* fixes from the first look */
 .tq .tq-lead .tq-lead-name { font-family: var(--cond); font-weight: 700; font-size: 1.375rem; line-height: 1.05; color: var(--text-primary); }
 .tq .prep-grid .prep-card b { font-size: 0.6875rem; overflow-wrap: break-word; hyphens: manual; letter-spacing: -.1px; }
-.tq-dial-bar { height: 32px; }
-.tq-dial-bar::before, .tq-dial-fill { top: 13px; }
-.tq-dial-mark { top: 4px; }
-.tq-dial-tick { top: 7px; }
-.tq .slider-row.tq-dial input[type=range] { inset: -6px 0; }
-.tq .slider-row.tq-dial { padding: 4px 0 6px; }
-.tq .slider-row .tq-dial-ends { margin: -2px 0 0; }
 .tq .mv-preview { scroll-margin-top: 120px; }
 .tq-bench .b23-sname { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; text-align: center; }
 
@@ -313,3 +282,154 @@
 @media (min-width: 700px) { .tq .mv-row { min-height: 44px; padding-top: 4px; padding-bottom: 4px; } .tq .mv-families { gap: 6px; } }
 .tq-lead > [data-style-fit] { grid-column: 1 / -1; margin-top: 4px; }
 .tq-lead > .tq-vs { margin-top: 2px; }
+
+/* ==== THE DECLUTTERED TRIAL (Craig, 8 Dec 2026: "the clean vibe to this, it
+   looks decluttered"). The pattern is kit/Lines.tsx and styles/lines.css (the
+   class `ln` on each sheet); what follows is only how this screen lays the
+   pattern out. Every size is one of the six in lines.css. ==== */
+.tq .tq-sheet.ln { margin-top: 0; }
+
+/* roles: the count and the "?" on one line, the board as lines */
+.tq-count { display: flex; align-items: center; justify-content: space-between; min-height: 24px; margin-bottom: 8px; color: var(--t-label); }
+.app .content .tq .ln .tq-count .k-n { font-size: var(--t-h1); line-height: 1; color: var(--t-value); }
+.app .content .tq .ln .tq-pitch.form-pitch { border: 0; border-radius: 0; --chalk: var(--dg-chalk); }
+.app .content .tq .ln .tq-pitch .xvp-grass :is(.g-a, .g-b) { fill: none; }
+.app .content .tq .ln .tq-pitch .xvp-grass .g-ingoal { fill: var(--dg-shade); }
+.app .content .tq .ln .tq-pitch .xvp-grass .g-chalk { stroke: var(--dg-chalk-soft); stroke-width: 1; }
+.app .content .tq .ln .tq-pitch .xvp-grass .g-bar { stroke: var(--dg-chalk); stroke-width: 2; }
+.app .content .tq .ln .tq-pitch .xvp-grass .g-post { fill: var(--dg-chalk); }
+.app .content .tq .ln .tq-pitch .form-chip { color: var(--t-value); }
+.app .content .tq .ln .tq-pitch .form-chip:active { background: none; opacity: .6; }
+.app .content .tq .ln .tq-pitch .form-chip .fc-name { background: none; padding: 0; font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 15px; color: var(--t-value); }
+.app .content .tq .ln .tq-pitch .form-chip .fc-role { background: none; padding: 0; font-size: var(--t-h3); font-weight: var(--t-bw); line-height: 13px; color: var(--gold); }
+
+/* a chosen thing's own line: its drawing small, its name and tags beside it */
+.app .content .tq .ln .tq-lead { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 16px; margin: 0; }
+.app .content .tq .ln .tq-lead-art { border: 0; border-radius: 0; }
+.app .content .tq .ln .tq-lead .tq-lead-name { font-size: var(--t-h2); font-weight: var(--t-hw); line-height: 1.2; color: var(--t-value); }
+.tq-lead-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* the calls: three abreast for the lineout, four for the scrum */
+.app .content .tq .ln .sp-txt { display: block; padding: 0; min-width: 0; }
+
+/* the goal kickers: the posts as three lines, the two jobs abreast */
+.app .content .tq .ln .tq-posts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border: 0; border-radius: 0; overflow: visible; padding-top: 24px; }
+.app .content .tq .ln .tq-posts-g { position: absolute; inset: 0 0 auto 0; width: 100%; height: 48px; z-index: 0; }
+.app .content .tq .ln .tq-kicker {
+  position: relative; z-index: 1; flex-direction: row; align-items: center; gap: 8px; min-height: 48px;
+  padding: 8px 0 0; color: var(--t-value); text-align: left;
+}
+.app .content .tq .ln .tq-kicker:active { background: none; opacity: .6; }
+.tq-kicker-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.app .content .tq .ln .tq-kicker-none { flex: none; width: 32px; height: 32px; border: 1px dashed var(--dg-chalk); color: var(--t-label); font-size: var(--t-b3); font-weight: var(--t-bw); }
+.app .content .tq .ln .tq-kicker-nm { font-size: var(--t-b2); font-weight: var(--t-bw); line-height: 1.2; color: var(--t-value); }
+
+/* the bench: the split as pips, the eight as discs with a name and a brief */
+.app .content .tq .ln .split-grid > .ln-choice { align-items: center; gap: 8px; padding-top: 8px; }
+.app .content .tq .ln .split-grid .split-pips { margin: 0; gap: 3px; justify-content: center; }
+.app .content .tq .ln .split-grid .split-pips i { width: 9px; height: 16px; border-radius: 2px; }
+.app .content .tq .ln .tq-bench { border: 0; border-radius: 0; padding: 0; overflow: visible; }
+.app .content .tq .ln .tq-bench .b23-seats { gap: 16px 4px; }
+.app .content .tq .ln .tq-bench .b23-seat { color: var(--t-value); gap: 4px; }
+.app .content .tq .ln .tq-bench .b23-sname { font-size: var(--t-b3); font-weight: var(--t-bw); line-height: 1.2; color: var(--t-value); }
+.app .content .tq .ln .tq-bench .b23-brief { font-size: var(--t-h3); font-weight: var(--t-bw); color: var(--t-label); background: none; padding: 0; }
+.app .content .tq .ln .tq-bench .b23-brief.on { color: var(--gold); background: none; padding: 0; }
+.tq-fold {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; margin-top: 8px; padding: 0;
+  background: none; border: 0; color: var(--primary); cursor: pointer; text-align: left;
+}
+.app .content .tq .ln .tq-fold span { font-size: var(--t-b3); font-weight: var(--t-bw); }
+.tq-fold[aria-expanded="true"] span:last-child { transform: rotate(90deg); }
+.app .content .tq .ln .brief-row { border-top: 0; padding: 4px 0; }
+.app .content .tq .ln .brief-row .nm { font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-value); }
+.app .content .tq .ln .brief-row .preset-chip { font-size: var(--t-h3); font-weight: var(--t-bw); }
+
+/* prep: five focuses abreast, the plans as plain rows */
+.app .content .tq .ln .prep-grid > .prep-card { align-items: center; gap: 6px; padding: 4px 0 6px; min-height: 64px; position: relative; }
+.app .content .tq .ln .prep-grid .prep-card b { font-size: var(--t-h3); font-weight: var(--t-bw); letter-spacing: 0; }
+.app .content .tq .ln .plan-opt { border-top: 0; padding: 8px 0 8px 12px; min-height: 48px; }
+.app .content .tq .ln .plan-opt .opt-main { font-size: var(--t-b2); font-weight: var(--t-bw); color: var(--t-value); }
+.app .content .tq .ln .plan-opt.on .opt-main { color: var(--primary); }
+.app .content .tq .ln .plan-opt .opt-detail { font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); }
+.app .content .tq .ln .prep-plans .prep-line { font-size: var(--t-b3); color: var(--t-label); }
+
+/* styles: five abreast; the chosen one's line, then its fit and the matchup */
+.app .content .tq .ln .st-body { display: flex; flex-direction: column; gap: 8px; }
+.app .content .tq .ln .st-tag { font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); }
+.tq-fitrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.app .content .tq .ln .tq-vs { font-size: var(--t-b3); }
+.app .content .tq .ln .tq-pod { margin-top: 16px; }
+.app .content .tq .ln .tq-pod .preset-row { gap: 0 16px; }
+
+/* fine tune: the pitch in three zones as lines, a stepped choice under each */
+.app .content .tq .ln svg.dg.tq-zones { aspect-ratio: 120 / 20; overflow: visible; }
+.app .content .tq .ln .tq-zone-cols { display: grid; margin-top: 8px; gap: 8px; align-items: start; }
+.app .content .tq .ln .tq-zone { align-items: center; text-align: center; padding: 0; gap: 6px; }
+.app .content .tq .ln .tq-chips { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 0; margin: 0; }
+.app .content .tq .ln .tq-chips .plan-slot { display: inline-flex; gap: 8px; }
+.app .content .tq .ln .slider-row.tq-dial { padding: 4px 0; margin: 0; }
+.app .content .tq .ln .dial-grid { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 8px; }
+.tq-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
+.app .content .tq .ln .tq-dial-read { margin-top: 4px; min-height: 36px; }
+
+/* chips on this screen are plain words: a step to tap, the chosen one green */
+.app .content .tq .ln .preset-chip {
+  min-height: 44px; margin: 0; padding: 0; background: none; border: 0; border-radius: 0;
+  font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); white-space: nowrap;
+}
+.app .content .tq .ln .preset-chip::before { content: none; }
+.app .content .tq .ln .preset-chip.on { background: none; color: var(--primary); box-shadow: inset 0 -2px 0 var(--primary); }
+.app .content .tq .ln .preset-chip:active { background: none; opacity: .6; }
+
+/* the playbook: the board beside its move, the five slots two abreast, the
+   moves three abreast by name alone */
+.app .content .tq .ln.tq-sheet .mv-card > * + * { margin-top: 16px; }
+.app .content .tq .ln.tq-sheet .mv-card > .k-h { margin-bottom: 8px; }
+.app .content .tq .ln .mv-preview { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 16px; align-items: start; }
+.app .content .tq .ln .mv-preview > .mv-board { grid-row: span 3; }
+.app .content .tq .ln .mv-preview > :is(.tq-more, .btn, .mv-slots) { grid-column: 1 / -1; }
+.app .content .tq .ln .mv-head b { font-size: var(--t-h2); font-weight: var(--t-hw); line-height: 1.2; color: var(--t-value); }
+.app .content .tq .ln .mv-from, .app .content .tq .ln .mv-does { font-size: var(--t-b3); color: var(--t-label); margin: 0; }
+.app .content .tq .ln .mv-coach b { font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-value); }
+.app .content .tq .ln .tq-still { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: center; overflow: visible; text-align: left; }
+.app .content .tq .ln .tq-still-n { position: static; padding: 0; background: none; font-size: var(--t-h2); font-weight: var(--t-hw); line-height: 1.2; color: var(--t-value); }
+.app .content .tq .ln .mv-calls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.app .content .tq .ln .mv-callchip { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; min-height: 48px; padding: 4px 0; border-top: 0; white-space: normal; text-align: left; }
+.app .content .tq .ln .mv-callchip b { font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); }
+.app .content .tq .ln .mv-callchip span { font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-value); text-align: left; }
+.app .content .tq .ln .mv-callchip:not(.filled) span { color: var(--text-muted); }
+.app .content .tq .ln .mv-callchip.on { box-shadow: none; }
+.app .content .tq .ln .mv-callchip.on :is(b, span) { color: var(--primary); }
+.app .content .tq .ln .mv-families { display: flex; flex-direction: column; gap: 8px; }
+.app .content .tq .ln .mv-famlabel { margin: 0; font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-label); }
+.app .content .tq .ln .mv-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 8px; }
+.app .content .tq .ln .mv-row { display: flex; align-items: center; min-height: 44px; padding: 4px 0; border: 0; text-align: left; }
+.app .content .tq .ln .mv-row b { font-size: var(--t-b3); font-weight: var(--t-bw); line-height: 1.2; color: var(--t-value); }
+.app .content .tq .ln .mv-row.mv-in b { color: var(--gold); }
+.app .content .tq .ln .mv-row.on b { color: var(--primary); }
+.app .content .tq .ln .mv-want .meta, .app .content .tq .ln .mv-mixlabel { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .tq .ln .mv-mix { gap: 0 16px; }
+.app .content .tq .ln .mv-facts :is(dt, dd), .app .content .tq .ln .tq-more p { font-size: var(--t-b3); }
+.app .content .tq .ln .tq-more > summary { font-size: var(--t-h3); font-weight: var(--t-hw); }
+.app .content .tq .ln .pk-top b { font-size: var(--t-b2); font-weight: var(--t-bw); }
+.app .content .tq .ln .pk-card { border-top: 0; }
+.app .content .tq .ln :is(.pk-moves, .pk-rule, .pk-moment-line) { font-size: var(--t-b3); }
+
+/* a word from the physio */
+.app .content .tq .ln .tq-word .k-n { font-size: var(--t-h1); }
+.app .content .tq .ln .tq-word-l { font-size: var(--t-b3); }
+
+/* fixes from the first look at the trial */
+.app .content .tq .ln .prep-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.app .content .tq .ln .prep-grid .prep-card { grid-column: auto; flex-direction: column; }
+.app .content .tq .ln .prep-grid .prep-card b { font-size: var(--t-b3); font-weight: var(--t-bw); overflow-wrap: break-word; hyphens: auto; }
+.app .content .tq .ln .tq-bench .b23-brief { font-size: var(--t-b3); }
+.app .content .tq .ln .plan-opt { padding-left: 0; }
+.app .content .tq .ln .plan-opt.on::before { content: none; }
+.app .content .tq .ln .mv-row { border: 0 !important; justify-content: flex-start; text-align: left; }
+.app .content .tq .ln .mv-row b { text-align: left; }
+.app .content .tq .ln .mv-families { gap: 4px; }
+.app .content .tq .ln .mv-famlabel { margin-top: 8px; }
+.app .content .tq .ln .k-sec { padding: 10px 0; }
+.app .content .tq .ln .tq-posts { padding-top: 16px; }
+.app .content .tq .ln .tq-posts-g { height: 40px; }

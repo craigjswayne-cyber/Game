@@ -12,3 +12,4 @@ export { Ring, RingRow, Bar, Strip, RatingStrip, Pips, Meter, Timeline, type Ton
 export { Tag, TagRow, DiscRow, CrestRow, type TagItem, type TagTone, type DiscItem, type CrestItem } from './Rows'
 export { SceneHeader, type SceneHeaderProps, type SceneFact } from './SceneHeader'
 export { Tabs, Notes, Band } from './Extras'
+export { StepMeter, StepGrid, Choices, Line, type StepMeterProps } from './Lines'

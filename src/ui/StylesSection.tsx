@@ -6,7 +6,7 @@ import {
 import { MOVE_BY_ID } from '../game/moves'
 import { userFixtureThisWeek } from '../game/season'
 import { t } from '../game/i18n'
-import { Notes, Section, Sheet, Tag, TagRow } from './kit/index'
+import { Choices, Line, Notes, Section, Sheet, Tag } from './kit/index'
 import { StyleDiagram } from './tacticsArt'
 
 /**
@@ -43,57 +43,49 @@ export default function StylesSection({ game, club, touch, toPlaybook }: { game:
     </span>
   )
   const vsLine = (m: number, style: string) => opp && (
-    <div className={`tq-lead-d tq-vs${m < 0 ? ' bad' : m > 0 ? ' good' : ''}`} data-style-vs={m > 0 ? 'good' : m < 0 ? 'bad' : 'even'}>
+    <span className={`tq-vs${m < 0 ? ' bad' : m > 0 ? ' good' : ''}`} data-style-vs={m > 0 ? 'good' : m < 0 ? 'bad' : 'even'}>
       {t(m > 0 ? 'styles.vsGood' : m < 0 ? 'styles.vsBad' : 'styles.vsEven', { team: opp.short, style })}
-    </div>
+    </span>
   )
 
   const atk = mine.atk, def = mine.def
   const ab = atkBeats(atk), db = defBeats(def)
   const atkFit = styleFitRel(atk, at), defFit = styleFitRel(def, at)
   const moves = STYLE_MOVES[atk].map(id => MOVE_BY_ID[id]).filter(Boolean).map(m => t(m.name))
-  /** what a style is strong and weak against, as two rows of tags */
-  const matchups = (beats: string[], weak: string[]) => (
-    <div className="tq-match">
-      <TagRow tags={beats.map(x => ({ text: x, tone: 'info' as const, key: 'b' + x, title: t('styles.beats', { list: x }) }))} />
-      <TagRow tags={weak.map(x => ({ text: x, tone: 'danger' as const, key: 'w' + x, title: t('styles.weak', { list: x }) }))} />
-    </div>
+  /** the chosen style in one line: its tag line, whether this XV suits it
+   *  and how it sits against this week's opposition */
+  const chosen = (id: AtkStyle | DefStyle, tag: string, fit: number, vs: React.ReactNode) => (
+    <Line className="st-body" data-style-card={id}>
+      <span className="st-tag">{tag}</span>
+      <span className="tq-fitrow">{fitTag(fit)}{vs}</span>
+    </Line>
   )
 
-  /* ONE SHEET (2.0 menus). Each of the two pickers leads with the chosen
-     style drawn large on the grass: its name, its tag line, whether this XV
-     suits it, and how it sits against this week's opposition. What it beats
-     (blue) and what beats it (red) are tags; the other four styles are small
-     drawings under it. What a style is, what it needs and the moves that
-     belong to it are reading, so they are in Notes at the foot. */
-  return <Sheet className="tq-sheet" data-tq="styles">
+  /* ONE SHEET, TWO ROWS OF FIVE (the decluttered trial). Each picker is its
+     five styles drawn as lines; the chosen one is green over a line, and one
+     line under the row says what it is, whether this XV suits it and how it
+     sits against this week's opposition. What it beats, what beats it, what
+     it needs and the moves that belong to it are reading, so they are in
+     Notes at the foot. */
+  return <Sheet className="tq-sheet ln" data-tq="styles">
     <Section title={t('styles.atkHeading')} help="tactics.styles" more={toPlaybook ? { label: t('styles.openPlaybook'), onClick: toPlaybook } : undefined}>
-      <div className="tq-lead st-body" data-style-card={atk}>
-        <div className="tq-lead-art"><StyleDiagram id={atk} /></div>
-        <div className="tq-lead-txt">
-          <b className="tq-lead-name">{t(atkName(atk))}</b>
-          <span className="st-tag">{t(`styles.atk_${atk}Tag`)}</span>
-        </div>
-        {fitTag(atkFit)}
-        {theirs && vsLine(MATCHUP[atk][theirs.def], t(defName(theirs.def)))}
-      </div>
-      {matchups(ab.beats.map(d => t(defName(d))), ab.weak.map(d => t(defName(d))))}
-      <div className="routine-grid st-grid tq-tiles tq-five" role="radiogroup" aria-label={t('styles.atkHeading')}>
+      <Choices cols={5} className="routine-grid st-grid" role="radiogroup" aria-label={t('styles.atkHeading')}>
         {ATK_STYLES.map(id => (
-          <button key={id} className={`speech-tile st-tile${atk === id ? ' sel' : ''}`} role="radio" aria-checked={atk === id}
+          <button key={id} className={`speech-tile st-tile ln-choice${atk === id ? ' sel' : ''}`} role="radio" aria-checked={atk === id}
             data-style={id} onClick={() => { applyAtkStyle(tac, id); touch() }}>
             <StyleDiagram id={id} />
             <b>{t(atkName(id))}</b>
           </button>
         ))}
-      </div>
+      </Choices>
+      {chosen(atk, t(`styles.atk_${atk}Tag`), atkFit, theirs && vsLine(MATCHUP[atk][theirs.def], t(defName(theirs.def))))}
       {/* THE POD SHAPE (1.8.2 depth): the second decision inside a pod game,
           where the eight forwards stand; styles.ts POD_FX shifts the Pods
           style's effect a little each way, and the clip draws the shape */}
       {atk === 'pods' && (
         <div className="tq-pod" data-pod-shape={mine.pod ?? '1331'}>
           <div className="preset-row" role="radiogroup" aria-label={t('styles.podHeading')} style={{ alignItems: 'center', marginTop: 0 }}>
-            <span className="fact-label" style={{ marginRight: 2 }}>{t('styles.podHeading')}</span>
+            <span className="ln-l">{t('styles.podHeading')}</span>
             {POD_SHAPES.map(id => (
               <button key={id} className={`preset-chip${(mine.pod ?? '1331') === id ? ' on' : ''}`} role="radio"
                 aria-checked={(mine.pod ?? '1331') === id} data-pod={id} onClick={() => { applyPodShape(tac, id); touch() }}>
@@ -101,38 +93,33 @@ export default function StylesSection({ game, club, touch, toPlaybook }: { game:
               </button>
             ))}
           </div>
-          <div className="tq-lead-d">{t(podDesc(mine.pod ?? '1331'))}</div>
+          <Line style={{ marginTop: 0 }}>{t(podDesc(mine.pod ?? '1331'))}</Line>
         </div>
       )}
     </Section>
 
     <Section title={t('styles.defHeading')}>
-      <div className="tq-lead st-body" data-style-card={def}>
-        <div className="tq-lead-art"><StyleDiagram id={def} /></div>
-        <div className="tq-lead-txt">
-          <b className="tq-lead-name">{t(defName(def))}</b>
-          <span className="st-tag">{t(`styles.def_${def}Tag`)}</span>
-        </div>
-        {fitTag(defFit)}
-        {/* the matchup read from their side: their attack into this defence */}
-        {theirs && vsLine(-MATCHUP[theirs.atk][def], t(atkName(theirs.atk)))}
-      </div>
-      {matchups(db.beats.map(a => t(atkName(a))), db.weak.map(a => t(atkName(a))))}
-      <div className="routine-grid st-grid tq-tiles tq-five" role="radiogroup" aria-label={t('styles.defHeading')}>
+      <Choices cols={5} className="routine-grid st-grid" role="radiogroup" aria-label={t('styles.defHeading')}>
         {DEF_STYLES.map(id => (
-          <button key={id} className={`speech-tile st-tile${def === id ? ' sel' : ''}`} role="radio" aria-checked={def === id}
+          <button key={id} className={`speech-tile st-tile ln-choice${def === id ? ' sel' : ''}`} role="radio" aria-checked={def === id}
             data-style={id} onClick={() => { applyDefStyle(tac, id); touch() }}>
             <StyleDiagram id={id} />
             <b>{t(defName(id))}</b>
           </button>
         ))}
-      </div>
+      </Choices>
+      {/* the matchup read from their side: their attack into this defence */}
+      {chosen(def, t(`styles.def_${def}Tag`), defFit, theirs && vsLine(-MATCHUP[theirs.atk][def], t(atkName(theirs.atk))))}
     </Section>
     <Notes>
       <p><b>{t(atkName(atk))}.</b> {t(`styles.atk_${atk}Desc`)}</p>
+      <p data-beats="atk">{t('styles.beats', { list: ab.beats.map(d => t(defName(d))).join(', ') })}</p>
+      <p>{t('styles.weak', { list: ab.weak.map(d => t(defName(d))).join(', ') })}</p>
       <p>{t('styles.needs', { list: needs(atk) })}</p>
       <p>{moves.length ? t('styles.movesFit', { moves: moves.join(', ') }) : t('styles.movesKick')}</p>
       <p><b>{t(defName(def))}.</b> {t(`styles.def_${def}Desc`)}</p>
+      <p data-beats="def">{t('styles.beats', { list: db.beats.map(a => t(atkName(a))).join(', ') })}</p>
+      <p>{t('styles.weak', { list: db.weak.map(a => t(atkName(a))).join(', ') })}</p>
       <p>{t('styles.needs', { list: needs(def) })}</p>
     </Notes>
   </Sheet>
