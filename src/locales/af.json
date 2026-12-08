@@ -3293,6 +3293,7 @@
   "offerWage": "Bied £{amount}/wk",
   "walkAwayCaps": "Stap weg",
   "openContractTalks": "Open kontraksamesprekings",
+  "talksShort": "Onderhandel",
   "unlist": "Haal van lys af",
   "transferList": "Oordraglys",
   "listedMsg": "{name} is op die oordraglys geplaas.",

@@ -3360,6 +3360,7 @@
   "offerWage": "Offri {amount} £/sett.",
   "walkAwayCaps": "Lascia il tavolo",
   "openContractTalks": "Apri la trattativa",
+  "talksShort": "Trattare",
   "unlist": "Togli dalla lista",
   "transferList": "Metti in lista",
   "listedMsg": "{name} inserito nella lista di trasferimento.",
