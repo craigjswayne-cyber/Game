@@ -28,8 +28,8 @@ import { rowNavTr } from '../rowNav'
 import { Veil } from '../Veil'
 import { acc } from '../accent'
 import { surname } from '../../game/surname'
-import { Choices, HalfPitch, Help, Line, Notes, Section, Sheet, StepGrid, StepMeter, Tag, pitchAt } from '../kit/index'
-import { BOARD_SPOTS, boardKit } from '../PickBoard'
+import { Choices, HalfPitch, Help, Line, Notes, Section, Sheet, StepGrid, StepMeter, Tag, pitchAt, ROLE_SPOTS } from '../kit/index'
+import { boardKit } from '../PickBoard'
 import '../styles/s9-tactics.css'
 
 /** The Tactics screen: HOW the side plays. Roles on a pitch, the set-piece
@@ -283,7 +283,7 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
                 opens his roles. */}
             <div className="form-pitch tq-pitch ln-pitch" role="group" aria-label={t('tacticsScreen.tabRoles')}>
               <HalfPitch />
-              {BOARD_SPOTS.map(([u, v], i) => {
+              {ROLE_SPOTS.map(([u, v], i) => {
                 const pid = tac.lineup[i]
                 const p = pid != null ? game.players[pid] : null
                 const role = tac.roles?.[i] != null ? ROLE_BY_ID[tac.roles![i]!] : null

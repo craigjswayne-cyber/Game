@@ -75,26 +75,63 @@ export function Line({ className, children, ...rest }: HTMLAttributes<HTMLDivEle
  *  percent of the drawing, for the lines and the men alike. */
 export const pitchAt = (u: number, v: number) => ({ x: 4 + u * 92, y: v * 100 })
 
-/** A half pitch as hairlines: touchlines, halfway, the dashed 10, the 22,
- *  the try line, the dead-ball line and the posts. No grass. Lay it under
- *  absolutely placed marks using pitchAt. */
+/** THE HALF PITCH'S MARKINGS, to scale (fix9, Craig 8 Dec: "fix the
+ *  lines"). Down the drawing, in the v that pitchAt takes: halfway at the
+ *  top, the try line at TRY_V, and the fifty metres between them laid out
+ *  in proportion, so the 10 is a fifth of the way down, the 22 sits 22
+ *  metres short of the try line and the dashed 5 just in front of it. The
+ *  in-goal is a narrow band under the try line (its depth is not to scale:
+ *  nobody stands in it). Across, the touch to touch is seventy metres, so
+ *  the 5 and 15 metre dashes sit at 5/70 and 15/70 in from each touchline. */
+const TRY_V = 0.955
+const M = TRY_V / 50
+export const PITCH_LINES = {
+  halfway: 0.002,
+  ten: 10 * M,
+  twentyTwo: (50 - 22) * M,
+  five: (50 - 5) * M,
+  tryLine: TRY_V,
+  deadBall: 0.995,
+} as const
+/** where the fifteen stand on the roles board: in the bands between the
+ *  lines, so no line runs under a disc or a name (shirt order, 1 to 15) */
+export const ROLE_SPOTS: [number, number][] = [
+  [0.25, 0.045], [0.5, 0.045], [0.75, 0.045], // 1 2 3, between halfway and the 10
+  [0.385, 0.23], [0.615, 0.23], // 4 5
+  [0.15, 0.3], [0.85, 0.3], [0.5, 0.365], // 6 7 8, all short of the 22
+  [0.4, 0.57], [0.64, 0.6], // 9 10, behind the 22
+  [0.12, 0.645], [0.3, 0.7], [0.7, 0.7], [0.88, 0.645], // 11 12 13 14, names inside the touchlines
+  [0.5, 0.78], // 15, short of the dashed 5
+]
+
+/** A half pitch as hairlines, to scale: touchlines, halfway with its centre
+ *  mark, the dashed 10, the 22, the dashed 5, the try line with the posts
+ *  and the dead-ball line, and the 5 and 15 metre dashes across halfway,
+ *  the 10, the 22 and the 5. One weight for every line; the crossbar is the
+ *  one heavier mark. No grass. Lay it under absolutely placed marks using
+ *  pitchAt and ROLE_SPOTS. */
 export function HalfPitch({ className }: { className?: string }) {
+  const L = PITCH_LINES
   const across = (v: number) => { const a = pitchAt(0, v), b = pitchAt(1, v); return { x1: a.x, y1: a.y, x2: b.x, y2: b.y } }
-  const ticks = [0.071, 0.214, 0.786, 0.929]
-  const post = (u: number) => pitchAt(u, 0.94)
+  const tick = (u: number, v: number, h = 0.012) => { const a = pitchAt(u, Math.max(0, v - h)), b = pitchAt(u, v + h); return { x1: a.x, y1: a.y, x2: b.x, y2: b.y } }
+  const dashes = [5 / 70, 15 / 70, 55 / 70, 65 / 70]
+  const post = (u: number) => pitchAt(u, L.tryLine)
   return (
     <svg className={`ln-half${className ? ' ' + className : ''}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <rect x={4} y={0.94 * 100} width={92} height={5.5} className="ln-shade" />
+      <rect x={4} y={L.tryLine * 100} width={92} height={(L.deadBall - L.tryLine) * 100} className="ln-shade" />
       <g className="ln-chalk">
-        <line {...across(0.004)} />
-        <line x1={4} y1={0} x2={4} y2={99.5} /><line x1={96} y1={0} x2={96} y2={99.5} />
-        <line {...across(0.64)} />
-        <line {...across(0.94)} />
-        <line {...across(0.995)} />
-        <line {...across(0.165)} className="ln-dash" />
-        {[0.64, 0.94].flatMap(v => ticks.map(u => { const a = pitchAt(u, v - 0.012), b = pitchAt(u, v + 0.012); return <line key={`${u}${v}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} /> }))}
+        <line {...across(L.halfway)} />
+        <line x1={4} y1={L.halfway * 100} x2={4} y2={L.deadBall * 100} />
+        <line x1={96} y1={L.halfway * 100} x2={96} y2={L.deadBall * 100} />
+        <line {...across(L.ten)} className="ln-dash" />
+        <line {...across(L.twentyTwo)} />
+        <line {...across(L.five)} className="ln-dash" />
+        <line {...across(L.tryLine)} />
+        <line {...across(L.deadBall)} />
+        <line {...tick(0.5, L.halfway, 0.016)} />
+        {[L.halfway, L.ten, L.twentyTwo, L.five].flatMap(v => dashes.map(u => <line key={`${u}-${v}`} {...tick(u, v)} />))}
       </g>
-      <line x1={post(0.465).x} y1={post(0.465).y} x2={post(0.535).x} y2={post(0.535).y} className="ln-bar" />
+      <line x1={post(0.46).x} y1={post(0.46).y} x2={post(0.54).x} y2={post(0.54).y} className="ln-bar" />
     </svg>
   )
 }
