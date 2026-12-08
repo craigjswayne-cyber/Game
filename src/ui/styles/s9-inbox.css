@@ -45,7 +45,7 @@
    in Barlow, the story at 15, everything quiet at 13. The kind of story is a
    coloured word, the people it names are rows. Sizes only from the scale. */
 .st-ln { padding: 0 20px; }
-.app .content .st-ln .reader-bar.i9-bar { margin: 6px 0 0; padding: 0; gap: 4px; background: none; border: 0; border-radius: 0; }
+.app .content .st-ln .reader-bar.i9-bar { margin: 8px 0 0; padding: 0; gap: 4px; background: none; border: 0; border-radius: 0; }
 .app .content .ln .i9-bar .reader-pos { font-size: var(--t-b3); color: var(--t-label); }
 .app .content .ln .i9-bar > .btn.ghost.tiny {
   display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; padding: 0;
@@ -58,19 +58,19 @@
 .app .content .ln .reader-acts .btn.tiny { min-height: 44px; padding: 0 16px; }
 
 /* the result band above the story: no fill, the word in its colour */
-.app .content .ln .news-split > .k-band { margin: 10px 0 0; padding: 0; background: none; border: 0; box-shadow: none; gap: 12px; }
+.app .content .ln .news-split > .k-band { margin: 12px 0 0; padding: 0; background: none; border: 0; box-shadow: none; gap: 12px; }
 .app .content .ln .k-band-t b { font-family: var(--t-font); font-size: var(--t-h2); font-weight: var(--t-hw); line-height: 1.2; letter-spacing: 0; text-transform: none; color: var(--t-value); }
 .app .content .ln .k-band.gold .k-band-t b { color: var(--gold); }
 .app .content .ln .k-band.danger .k-band-t b { color: var(--text-negative); }
-.app .content .ln .k-band-t span { margin-top: 2px; font-size: var(--t-b3); color: var(--t-label); }
+.app .content .ln .k-band-t span { margin-top: 4px; font-size: var(--t-b3); color: var(--t-label); }
 
 /* the story: on the page, no pane */
 .app .content .ln .reader.i9-reader, .app .content .ln .st-wire.k-sheet {
-  margin: 14px 0 0; padding: 0; background: none; border: 0; border-radius: 0;
+  margin: 16px 0 0; padding: 0; background: none; border: 0; border-radius: 0;
   -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
 }
 .app .content .ln .st-head { gap: 12px; margin-bottom: 12px; }
-.app .content .ln .st-head-t { gap: 2px; }
+.app .content .ln .st-head-t { gap: 4px; }
 .app .content .ln .st-head-k b { font-size: var(--t-b3); color: var(--t-label); }
 .app .content .ln .st-head .when { font-size: var(--t-b3); color: var(--t-label); }
 .app .content .ln .st-head .when .byline { letter-spacing: 0; text-transform: none; }
@@ -89,7 +89,7 @@
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; margin: 0; padding: 8px 0;
   background: none; border: 0; border-top: 1px solid var(--glass-line); border-radius: 0; text-align: left;
 }
-.app .content .ln .who-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.app .content .ln .who-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .app .content .ln .who-chip b { font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); }
 .app .content .ln .who-chip .who-t > span { font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); }
 .app .content .ln .who-go, .app .content .ln .ctx-go { flex: none; font-size: var(--t-h2); line-height: 1; color: var(--t-label); }
@@ -101,20 +101,45 @@
   background: none; border: 0; border-top: 1px solid var(--glass-line); border-bottom: 1px solid var(--glass-line); border-radius: 0;
 }
 .app .content .ln .ctx-name b { font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); }
-.app .content .ln .ctx-name span { margin-top: 2px; font-size: var(--t-b3); color: var(--t-label); }
+.app .content .ln .ctx-name span { margin-top: 4px; font-size: var(--t-b3); color: var(--t-label); }
 
 /* a letter to answer: a quiet label, one line, the two answers */
 .st-ask { margin: 8px 0 4px; padding-top: 12px; border-top: 1px solid var(--glass-line); }
 .app .content .ln .st-ask-l { font-size: var(--t-b3); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label); }
 .app .content .ln .st-ask-s { margin-top: 4px; font-size: var(--t-b1); color: var(--t-value); }
-.app .content .ln .st-reply { margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--gold); font-size: var(--t-b1); color: var(--t-value); }
+.app .content .ln .st-reply { margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--gold); font-size: var(--t-b1); color: var(--t-value); }
 .app .content .ln .news-go { min-height: 44px; margin-top: 12px; }
 
 /* the reading flow: the page's measure, its buttons at the foot */
-.st-wire-wrap.ln { display: flex; flex-direction: column; min-height: 100%; padding: 6px 20px 12px; box-sizing: border-box; }
-.app .content .ln .st-wire-wrap .news-split > .k-band { margin-top: 10px; }
+.st-wire-wrap.ln { display: flex; flex-direction: column; min-height: 100%; padding: 8px 20px 12px; box-sizing: border-box; }
+.app .content .ln .st-wire-wrap .news-split > .k-band { margin-top: 12px; }
 .app .content .ln.st-wire-wrap .wire-actions { margin-top: 16px; }
 .app .content .ln.st-wire-wrap .wire-actions .btn { min-height: 48px; }
 .app .content .ln.st-wire-wrap .wire-actions .btn:first-child:has(.st-arrow) { display: grid; place-items: center; flex: 0 0 48px !important; padding: 0; color: var(--text-primary); }
-.st-wire-empty.ln { margin: 20vh 20px !important; padding: 14px 0; }
+.st-wire-empty.ln { margin: 20vh 20px !important; padding: 16px 0; }
 .app .content .st-empty.ln .k-h { color: var(--t-value); }
+
+/* ---- Craig, 8 Dec 22:58: the bar and the head, balanced ----
+   The bar: back, the one action, forward, one row; the arrows the same 44px
+   square either side. The head: three columns, the crest and the position
+   on one width either side so the kind and the date sit on the true centre. */
+.app .content .st-ln .reader-bar.i9-bar { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px; margin: 8px 0 0; }
+.app .content .ln .i9-bar > .st-act { width: 100%; min-height: 44px; margin: 0; padding: 0 16px; }
+.st-resp:empty { display: none; }
+.st-resp { display: flex; justify-content: center; margin-top: 8px; }
+.app .content .ln .st-head { display: grid; grid-template-columns: 72px minmax(0, 1fr) 72px; align-items: center; gap: 8px; margin: 0 0 16px; }
+.st-head-m { display: flex; justify-content: flex-start; }
+.app .content .ln .st-head-t { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.st-head-r { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
+.app .content .ln .st-head-r b { font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--t-value); white-space: nowrap; }
+.app .content .ln .st-head-r small { font-size: var(--t-b3); color: var(--t-label); white-space: nowrap; }
+.app .content .ln .st-head .when { text-align: center; }
+/* the round-up's player of the match: his name and position, no disc */
+/* the reading flow keeps the one 20px edge: the band, the story and the
+   buttons all start on it (the card and button-row gutters would add theirs) */
+.app .content:not(.ticker) .st-wire-wrap.ln :is(.st-wire.k-sheet, .news-split > .k-band, .wire-actions) { border-top: 0 !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+.app .content .ln.st-wire-wrap .wire-actions { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.app .content .ln.st-wire-wrap .wire-actions:not(:has(.st-arrow)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.app .content .ln.st-wire-wrap .wire-actions > .btn { width: 100%; margin: 0; flex: none !important; }
+.app .content .ln.st-wire-wrap .wire-actions > .btn:has(.st-arrow) { width: 48px; }
+.app .content .ln.st-wire-wrap .wire-actions > .btn:only-child { grid-column: 1 / -1; }

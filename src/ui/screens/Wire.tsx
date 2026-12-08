@@ -55,7 +55,7 @@ export default function Wire() {
       <Sheet className="st-wire">
         {/* the mark and the kind, the source and the date, and where in the
             run of stories this one is */}
-        <StoryHead n={n} when={weekDate(n.season, n.week)} right={t('week.wirePos', { i: idx + 1, n: items.length })} />
+        <StoryHead n={n} when={weekDate(n.season, n.week)} right={<b className="k-n">{t('week.wirePos', { i: idx + 1, n: items.length })}</b>} />
         <h2>{newsSubject(n)}</h2>
         {/* PARAGRAPHS, not a wall (user: "news graphics seem so messy, tidy them
             up. use paragraphs"). pre-line honours the newlines the engine writes
