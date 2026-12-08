@@ -505,6 +505,24 @@
   "restSub": "名前をタップしてから背番号をタップ",
   "restShow": "その他の選手（{n}人）",
   "restHide": "選手を隠す",
+  "teamSheet": "メンバー表",
+  "grpBench": "ベンチ",
+  "stInjured": {
+   "one": "負傷、{n}週",
+   "other": "負傷、{n}週"
+  },
+  "stBanned": {
+   "one": "出場停止、{n}試合",
+   "other": "出場停止、{n}試合"
+  },
+  "stRusty": "試合勘不足",
+  "stPlays": "本職は{pos}",
+  "stTired": "疲労",
+  "openPlayer": "{player}：選手ページ",
+  "unitFront": "フロントファイブ",
+  "unitBackRow": "バックロー",
+  "unitHalves": "ハーフ団",
+  "unitBacks": "バックス",
   "untouchedPlan": "手つかずのメンバー表：アシスタントがシーズンの優先順位に沿って毎週この並びを選んでいる。ひとりでも入れ替えれば、君のチームになる。",
   "planTitle": "シーズンの優先順位",
   "planSub": "アシスタントと理事会のための順位",

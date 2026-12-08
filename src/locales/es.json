@@ -517,6 +517,24 @@
   "restSub": "toca un nombre y luego una camiseta",
   "restShow": "Resto de la plantilla ({n})",
   "restHide": "Ocultar plantilla",
+  "teamSheet": "Alineación",
+  "grpBench": "Banquillo",
+  "stInjured": {
+   "one": "lesionado, {n} semana",
+   "other": "lesionado, {n} semanas"
+  },
+  "stBanned": {
+   "one": "sancionado, {n} partido",
+   "other": "sancionado, {n} partidos"
+  },
+  "stRusty": "falto de ritmo",
+  "stPlays": "juega de {pos}",
+  "stTired": "cansado",
+  "openPlayer": "{player}: ficha del jugador",
+  "unitFront": "Cinco de delante",
+  "unitBackRow": "Tercera línea",
+  "unitHalves": "Medios",
+  "unitBacks": "Tres cuartos",
   "untouchedPlan": "Hoja intacta: el equipo se elige cada semana según tus prioridades de temporada. Cambia una camiseta y pasará a ser tu equipo.",
   "planTitle": "Prioridades de la temporada",
   "planSub": "Para el staff y la directiva",

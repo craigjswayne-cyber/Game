@@ -524,6 +524,24 @@
     "restSub": "touchez un nom, puis un poste",
     "restShow": "Reste de l'effectif ({n})",
     "restHide": "Masquer l'effectif",
+    "teamSheet": "Feuille de match",
+    "grpBench": "Banc",
+    "stInjured": {
+      "one": "blessé, {n} semaine",
+      "other": "blessé, {n} semaines"
+    },
+    "stBanned": {
+      "one": "suspendu, {n} match",
+      "other": "suspendu, {n} matchs"
+    },
+    "stRusty": "rouillé",
+    "stPlays": "joue {pos}",
+    "stTired": "fatigué",
+    "openPlayer": "{player} : fiche du joueur",
+    "unitFront": "Cinq de devant",
+    "unitBackRow": "Troisième ligne",
+    "unitHalves": "Charnière",
+    "unitBacks": "Trois-quarts",
     "untouched_w": "Feuille non modifiée : votre adjointe a composé cette équipe et personne ne la met à jour selon la forme ou la condition. Changez un poste et l'équipe devient la vôtre.",
     "untouchedPlan": "Feuille non modifiée : l'équipe est composée chaque semaine selon vos priorités de saison. Changez un poste et l'équipe devient la vôtre.",
     "planTitle": "Priorités de la saison",

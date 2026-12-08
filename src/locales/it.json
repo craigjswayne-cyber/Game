@@ -515,6 +515,24 @@
   "restSub": "tocca un nome, poi una maglia",
   "restShow": "Resto della rosa ({n})",
   "restHide": "Nascondi rosa",
+  "teamSheet": "Formazione",
+  "grpBench": "Panchina",
+  "stInjured": {
+   "one": "infortunato, {n} settimana",
+   "other": "infortunato, {n} settimane"
+  },
+  "stBanned": {
+   "one": "squalificato, {n} partita",
+   "other": "squalificato, {n} partite"
+  },
+  "stRusty": "arrugginito",
+  "stPlays": "gioca da {pos}",
+  "stTired": "stanco",
+  "openPlayer": "{player}: scheda giocatore",
+  "unitFront": "Prima e seconda linea",
+  "unitBackRow": "Terza linea",
+  "unitHalves": "Mediani",
+  "unitBacks": "Trequarti",
   "untouchedPlan": "Foglio intatto: la formazione viene scelta ogni settimana secondo le tue priorità stagionali. Cambia una maglia e diventa la tua squadra.",
   "planTitle": "Priorità della stagione",
   "planSub": "In ordine per lo staff e la dirigenza",

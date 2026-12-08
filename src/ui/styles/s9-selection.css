@@ -143,3 +143,99 @@
   .xv-pitch, .xv-bench { max-width: 460px; margin-left: auto; margin-right: auto; }
   .xv-held, .xv-key { max-width: 460px; margin-left: auto; margin-right: auto; }
 }
+
+/* ---- THE TEAM SHEET LIST (2.0, the menu look approved 8 Dec: SelectB) ----
+   One row per shirt on the page itself: no box, no fill. A 3px unit colour
+   down the left edge, the sheet icon (his page), his name in bold over his
+   position, and the club's disc on the right. Group labels are small,
+   uppercase and quiet, and fold their group. The unit colours are tokens so
+   a skin or day mode carries them. */
+.tl {
+  --unit-f5: var(--primary);
+  --unit-br: #2fd3a3;
+  --unit-hv: var(--gold);
+  --unit-bk: var(--info);
+  padding: 2px 16px 0;
+}
+.app.day .tl, .app:not(.night) .tl { --unit-br: #0b8585; }
+
+.tl-group {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; min-height: 44px; padding: 0; margin: 4px 0 0;
+  background: none; border: 0; cursor: pointer;
+  font: inherit; font-size: 0.8125rem; font-weight: 500; letter-spacing: .6px; text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.tl-group .tl-n { margin-left: 8px; font-variant-numeric: tabular-nums; }
+.tl-caret { flex: none; transition: transform .15s ease; }
+.tl-group[aria-expanded="true"] .tl-caret { transform: rotate(180deg); }
+
+.tl .tl-split { display: flex; flex-direction: column; gap: 4px; padding: 0; }
+.tl-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+@media (orientation: landscape) and (min-width: 640px) {
+  .tl .tl-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
+}
+.app.tablet .tl .tl-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
+
+.tl-row {
+  display: flex; align-items: stretch;
+  min-height: 56px;
+  border-left: 3px solid var(--unit-f5);
+  border-radius: 0 6px 6px 0;
+  color: var(--text-primary);
+}
+.tl-row.u-br { border-left-color: var(--unit-br); }
+.tl-row.u-hv { border-left-color: var(--unit-hv); }
+.tl-row.u-bk { border-left-color: var(--unit-bk); }
+/* the held row: a gold outline, and the sheet icon in gold */
+.tl-row.held { outline: 1.5px solid var(--gold); outline-offset: -1.5px; }
+.tl-row.held .tl-brief { color: var(--gold); }
+/* cannot be picked this week (the rest of the squad only) */
+.tl-row.off { opacity: .55; }
+
+.tl-brief {
+  flex: none; width: 44px; min-height: 56px;
+  display: grid; place-items: center;
+  padding: 0; margin: 0; background: none; border: 0; border-radius: 0;
+  color: var(--text-secondary); cursor: pointer;
+}
+span.tl-brief { cursor: default; opacity: .5; }
+.tl-main {
+  flex: 1; min-width: 0;
+  display: flex; align-items: center; gap: 12px;
+  min-height: 56px; padding: 0 10px 0 2px; margin: 0;
+  background: none; border: 0; border-radius: 0 6px 6px 0;
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+span.tl-main { cursor: default; }
+button.tl-main:active, button.tl-brief:active { background: var(--wash); }
+.tl-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tl-name {
+  font-size: 0.9375rem; font-weight: 700; line-height: 1.2;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tl-empty { font-weight: 500; color: var(--text-secondary); }
+.tl-pos {
+  font-size: 0.8125rem; font-weight: 500; line-height: 1.25; color: var(--text-secondary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tl-st.warn { color: var(--gold); }
+.tl-st.bad { color: var(--text-negative); }
+.tl-disc { flex: none; width: 36px; height: 36px; display: grid; place-items: center; }
+.tl-disc.none { opacity: .4; }
+
+/* the one-line key of the four unit colours, at the end of the list */
+.tl-legend {
+  display: flex; flex-wrap: wrap; gap: 6px 16px;
+  padding: 12px 0 4px; font-size: 0.8125rem; font-weight: 500; color: var(--text-secondary);
+}
+.tl-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.tl-legend i { width: 10px; height: 3px; background: var(--unit-f5); }
+.tl-legend i.u-br { background: var(--unit-br); }
+.tl-legend i.u-hv { background: var(--unit-hv); }
+.tl-legend i.u-bk { background: var(--unit-bk); }
+.tl .loan-key { padding-left: 0; }
+/* a man who has just arrived in a shirt fades in, as on the board */
+[data-motion="on"] .tl-name.pb-new { animation: m-pb-in .24s cubic-bezier(.2, 0, 0, 1) backwards; }
+/* the two notes under the XV sit on the list's own edge */
+.tl > .muted { padding: 2px 0 0 !important; font-size: 0.8125rem; }

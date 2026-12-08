@@ -511,6 +511,24 @@
   "restSub": "tik op 'n naam, dan op 'n trui",
   "restShow": "Res van die groep ({n})",
   "restHide": "Versteek groep",
+  "teamSheet": "Spanlys",
+  "grpBench": "Bank",
+  "stInjured": {
+   "one": "beseer, {n} week",
+   "other": "beseer, {n} weke"
+  },
+  "stBanned": {
+   "one": "geskors, {n} wedstryd",
+   "other": "geskors, {n} wedstryde"
+  },
+  "stRusty": "roesterig",
+  "stPlays": "speel {pos}",
+  "stTired": "moeg",
+  "openPlayer": "{player}: spelerblad",
+  "unitFront": "Voorste vyf",
+  "unitBackRow": "Agterry",
+  "unitHalves": "Skakels",
+  "unitBacks": "Agterlyn",
   "untouchedPlan": "Onaangeraakte spanlys: jou assistent kies hierdie span elke week volgens jou seisoen se prioriteite. Verander een trui en dit word jou span.",
   "planTitle": "Seisoen se prioriteite",
   "planSub": "Gerangskik vir die afrigtingspan en die Raad",

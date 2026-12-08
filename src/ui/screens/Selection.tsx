@@ -14,7 +14,7 @@ import '../styles/s9-common.css'
 import '../styles/s9-selection.css'
 import { Disc } from '../Disc'
 import { benchSeats } from '../../game/bench'
-import { t } from '../../game/i18n'
+import { getLang, posName, t } from '../../game/i18n'
 import { condBand } from '../../game/condition'
 import { IcoAttack, IcoChevron, IcoHandshake, IcoPack, IcoShield } from '../icons'
 import { rowNavTr } from '../rowNav'
@@ -43,6 +43,7 @@ const PORTFOLIOS = [
 export default function SelectionPane() {
   const game = useStore(s => s.game)!
   const touch = useStore(s => s.touch)
+  const go = useStore(s => s.go)
   const [pickSlot, setPickSlot] = useState<number | null>(null)
   const [sel, setSel] = useState<number | null>(null)
   /** a man picked up from the rest of the squad, waiting for a shirt (1.9.18) */
@@ -79,6 +80,18 @@ export default function SelectionPane() {
   const pickView = (v: 'list' | 'pitch') => {
     setView(v)
     try { localStorage.setItem('rm-sheet-view', v === 'pitch' ? 'board' : 'list') } catch { /* private mode: the choice lasts the visit */ }
+  }
+  /** the list's groups fold; the XV and the bench start open, and the
+   *  choice is kept on the device like the rest list's */
+  const [fold, setFoldState] = useState<Record<string, boolean>>(() => {
+    try { return JSON.parse(localStorage.getItem('rm-tl-fold') ?? '{}') as Record<string, boolean> } catch { return {} }
+  })
+  const xvOpen = !fold.xv, benchOpen = !fold.bench
+  const setFold = (id: 'xv' | 'bench', open: boolean) => {
+    const v = { ...fold, [id]: !open }
+    setFoldState(v)
+    setSel(null)
+    try { localStorage.setItem('rm-tl-fold', JSON.stringify(v)) } catch { /* private mode: the choice lasts the visit */ }
   }
   /** the leadership job being filled: the armbands or a portfolio */
   const [roleSheet, setRoleSheet] = useState<'captain' | 'vice' | typeof PORTFOLIOS[number]['id'] | null>(null)
@@ -178,25 +191,7 @@ export default function SelectionPane() {
   const drawn = useRef<(number | null)[]>(tac.lineup.slice())
   useEffect(() => { drawn.current = tac.lineup.slice() })
 
-  // the team sheet's six columns, one definition for the XV and the bench
-  // (SIX PINNED COLUMNS, v1.2.8: the c-* widths in the stylesheet line the
-  // forwards' and backs' tables up as one grid)
   const slotPlayer = (slot: number) => { const pid = tac.lineup[slot]; return pid != null ? game.players[pid] : null }
-  const SLOT_COLS: Col<number>[] = [
-    { id: 'num', align: 'right', td: () => ({ className: 'has-disc' }), cell: slot => <Disc club={club} num={slot < 15 ? XV_SLOTS[slot].shirt : seats[slot - 15].shirt} size={22} /> },
-    { id: 'pos', cell: slot => <PosBadge pos={slotPos(slot)} /> },
-    {
-      id: 'name', className: 'name',
-      cell: slot => { const p = slotPlayer(slot); return (<>
-        {p ? <LoanName p={p} /> : <span className="muted">{t('selection.tapToSelect')}</span>}
-        {p && club.captain === p.id && <b style={{ color: 'var(--gold)' }}> (C)</b>}
-        {p && <> <AvailTag p={p} g={game} /></>}
-      </>) },
-    },
-    { id: 'stars', className: 'xv-ab', cell: slot => { const p = slotPlayer(slot); return p && <Stars ca={effAt(p, slotPos(slot))} /> } },
-    { id: 'form', cell: slot => { const p = slotPlayer(slot); return p && <FormPill v={p.form} trend={formTrend(p)} /> } },
-    { id: 'cond', align: 'right', cell: slot => { const p = slotPlayer(slot); return p ? <CondPct v={p.cond} /> : '' } },
-  ]
   /** the board's disc: the club's, a dark shirt lifted to read on grass */
   const kit = boardKit(club.colors)
   /** A man out of his position: not his own and not one of his others. An
@@ -254,15 +249,6 @@ export default function SelectionPane() {
       </button>
     )
   }
-  const slotRow = (slot: number) => {
-    const p = slotPlayer(slot)
-    const problem = p && (p.injury || p.bans > 0 || p.natSquad || p.clubId !== club.id)
-    return { ...rowNavTr(() => tapSlot(slot)), className: `${problem ? 'prob-row' : ''}${sel === slot ? ' held-row' : ''}` || undefined }
-  }
-  const slotTable = (slots: number[]) => (
-    <DataTable<number> noHead cols={SLOT_COLS} rows={slots} rowKey={s => s} rowProps={slotRow} />
-  )
-
   const holderOf = (role: NonNullable<typeof roleSheet>): number | null =>
     role === 'captain' ? club.captain ?? null : role === 'vice' ? club.vice ?? null : club.leaders?.[role] ?? null
   const appoint = (role: NonNullable<typeof roleSheet>, pid: number | null) => {
@@ -442,6 +428,123 @@ export default function SelectionPane() {
       )}
   </>
 
+  /**
+   * THE LIST, REDRAWN (2.0, the menu look Craig approved on 8 Dec: SelectB).
+   * Still a list, one row per shirt, the same two taps and the same picker
+   * sheet; what changed is the look. A unit colour down the left edge, the
+   * name in bold over his position, the shirt as the club's disc on the
+   * right, and what is wrong with him said in words in the position line.
+   * The held row is outlined in gold. The figures (ability, form, fitness)
+   * are on the picker sheet and his own page; the little sheet icon on the
+   * left opens that page.
+   */
+  const unitOf = (pos: Pos): 'f5' | 'br' | 'hv' | 'bk' =>
+    pos === 'FL' || pos === 'N8' ? 'br' : pos === 'SH' || pos === 'FH' ? 'hv'
+      : pos === 'CE' || pos === 'WG' || pos === 'FB' ? 'bk' : 'f5'
+  const lower = (s: string) => s.toLocaleLowerCase(getLang())
+  /** what is wrong with him, in words, for the position line */
+  const statusOf = (p: Player, slot: number | null): { txt: string; tone: 'bad' | 'warn' }[] => {
+    const out: { txt: string; tone: 'bad' | 'warn' }[] = []
+    if (p.injury) out.push({ txt: t('selection.stInjured', { n: Math.max(1, p.injury.until - game.week) }), tone: 'bad' })
+    else if (p.bans > 0) out.push({ txt: t('selection.stBanned', { n: p.bans }), tone: 'bad' })
+    else if (p.natSquad) out.push({ txt: t('selection.onTestDuty'), tone: 'warn' })
+    else if (p.clubId !== club.id) out.push({ txt: t('selection.outOnLoan'), tone: 'bad' })
+    else if ((p.rust ?? 0) > 0) out.push({ txt: t('selection.stRusty'), tone: 'warn' })
+    if (slot != null && outOfPos(slot, p)) out.push({ txt: t('selection.stPlays', { pos: lower(posName(p.pos)) }), tone: 'warn' })
+    if (condBand(p.cond) === 'tired') out.push({ txt: t('selection.stTired'), tone: 'warn' })
+    return out
+  }
+  const BriefIcon = () => (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <rect x="5" y="4" width="14" height="16" rx="2" /><path d="M9 9h6M9 13h6" />
+    </svg>
+  )
+  /** one row: the sheet icon to his page, then the row itself, which picks */
+  const tlRow = (o: {
+    key: number; p: Player | null; pos: Pos; shirt: number | null; held: boolean; slot: number | null
+    onTap: (() => void) | null; data: Record<string, string | number>
+  }) => {
+    const { p, pos, shirt, held, slot, onTap } = o
+    const st = p ? statusOf(p, slot) : []
+    const cap = !!p && club.captain === p.id
+    const arrived = slot != null && !!p && drawn.current[slot] !== p.id
+    const body = <>
+      <span className="tl-text">
+        <span key={p?.id ?? 'none'} className={`tl-name${arrived ? ' pb-new' : ''}`}>
+          {p ? <LoanName p={p} /> : <span className="tl-empty">{t('selection.emptySlot')}</span>}
+        </span>
+        <span className="tl-pos">
+          {posName(pos)}
+          {cap && <span className="tl-cap">{` · ${lower(t('selection.captain'))}`}</span>}
+          {st.map(s => <span key={s.txt} className={`tl-st ${s.tone}`}>{` · ${s.txt}`}</span>)}
+        </span>
+      </span>
+      {shirt != null
+        ? <span className={`tl-disc${p ? '' : ' none'}`}><Disc kit={kit} num={shirt} size={36} label="" /></span>
+        : <span className="tl-disc" aria-hidden="true" />}
+    </>
+    const label = [shirt != null ? t('common.discShirt', { n: shirt }) : '', p ? p.name : t('selection.emptySlot'),
+      posName(pos), cap ? t('selection.captain') : '', ...st.map(s => s.txt)].filter(Boolean).join(', ')
+    return (
+      <div key={o.key} className={`tl-row u-${unitOf(pos)}${held ? ' held' : ''}${onTap ? '' : ' off'}`} {...o.data}>
+        {p
+          ? <button type="button" className="tl-brief" aria-label={t('selection.openPlayer', { player: p.name })} onClick={() => go('player', p.id)}><BriefIcon /></button>
+          : <span className="tl-brief" aria-hidden="true"><BriefIcon /></span>}
+        {onTap
+          ? <button type="button" className="tl-main" aria-pressed={held} aria-label={label} onClick={onTap}>{body}</button>
+          : <span className="tl-main" aria-label={label} aria-disabled="true" role="group">{body}</span>}
+      </div>
+    )
+  }
+  const slotRowTl = (slot: number) => {
+    const p = slotPlayer(slot)
+    return tlRow({ key: slot, p, pos: slotPos(slot), shirt: shirtOf(slot), held: sel === slot, slot, onTap: () => tapSlot(slot), data: { 'data-tl-slot': slot } })
+  }
+  const restRowTl = (p: Player) => tlRow({
+    key: p.id, p, pos: p.pos, shirt: null, held: selP === p.id, slot: null,
+    onTap: canPlay.has(p.id) ? () => tapRest(p.id) : null, data: { 'data-rest': p.id },
+  })
+  /** a group's label, which folds it */
+  const groupHead = (id: string, label: string, open: boolean, toggle: () => void, n?: number, extra?: Record<string, unknown>) => (
+    <button type="button" className="tl-group" aria-expanded={open} onClick={toggle} data-tl-group={id} {...extra}>
+      <span>{label}{n != null && <span className="tl-n">{n}</span>}</span>
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" className="tl-caret"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    </button>
+  )
+  /** the two halves of a group: forwards then backs, side by side in landscape */
+  const halves = (rows: React.ReactNode[], at: number) => (
+    <div className="xv-split tl-split">
+      <div className="tl-col">{rows.slice(0, at)}</div>
+      <div className="tl-col">{rows.slice(at)}</div>
+    </div>
+  )
+  const listView = () => {
+    const restF = rest.filter(p => POS_ORDER.indexOf(p.pos) < FWD_END)
+    const restB = rest.filter(p => POS_ORDER.indexOf(p.pos) >= FWD_END)
+    return (
+      <div className="tl" data-team-list>
+        {groupHead('xv', t('selection.startingXV'), xvOpen, () => setFold('xv', !xvOpen))}
+        {xvOpen && halves(XV_SLOTS.map((_, i) => slotRowTl(i)), 8)}
+        {hints()}
+        {groupHead('bench', t('selection.grpBench'), benchOpen, () => setFold('bench', !benchOpen))}
+        {benchOpen && halves(seats.map((_, k) => slotRowTl(15 + k)), 4)}
+        {rest.length > 0 && groupHead('rest', t('selection.restOfSquad'), restOpen, toggleRest, rest.length, { 'data-rest-toggle': true })}
+        {rest.length > 0 && restOpen && (
+          <div data-rest-squad>
+            {halves([...restF, ...restB].map(restRowTl), restF.length)}
+          </div>
+        )}
+        <LoanKey show={tac.lineup.some(id => id != null && !!game.players[id]?.loanFrom)} />
+        <div className="tl-legend" data-tl-legend>
+          <span><i className="u-f5" />{t('selection.unitFront')}</span>
+          <span><i className="u-br" />{t('selection.unitBackRow')}</span>
+          <span><i className="u-hv" />{t('selection.unitHalves')}</span>
+          <span><i className="u-bk" />{t('selection.unitBacks')}</span>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <>
       {/* One line, all of it (user: "starting xv and best xv should be all on
@@ -479,7 +582,7 @@ export default function SelectionPane() {
             touch()
           }}>{t('selection.bestXV')}</button>
           </>
-        }>{t('selection.startingXV')}</SectionTitle>
+        }>{t(view === 'pitch' ? 'selection.startingXV' : 'selection.teamSheet')}</SectionTitle>
       {/* forwards left, backs right in landscape: 23 rows in one column was four
           swipes deep. They do NOT "stack identically" in portrait, which is what
           this comment used to claim: see the fixed .xv-split columns in theme.css
@@ -491,12 +594,7 @@ export default function SelectionPane() {
           widths in each - so from the 10 shirt down everything stepped right.
           table-layout: fixed with the same colgroup in both makes them one
           grid; the name column takes what is left. */}
-      {view === 'list' ? (
-        <div className="xv-split xv-fixed">
-          {slotTable(XV_SLOTS.slice(0, 8).map((_, i) => i))}
-          {slotTable(XV_SLOTS.slice(8).map((_, i) => 8 + i))}
-        </div>
-      ) : <>
+      {view === 'list' ? listView() : <>
       {/* THE XV ON A PITCH (the board redesign, 6 Dec 2026). The fifteen
           stand where they play on a field seen from behind the posts, each a
           disc in the club's kit with his surname and his fitness under it.
@@ -538,12 +636,11 @@ export default function SelectionPane() {
         )
       })()}
       </>}
-      {view === 'list' && hints()}
       {/* the bench and the armband sit side by side in landscape: stacked,
           they were a screenful of scrolling below a team sheet that already
           filled the screen. Portrait keeps them in order. */}
       <div className="sel-split">
-      <div>
+      {view === 'pitch' && <div>
       {/* the way to the rest of the squad rides on this heading, so a shut list
           costs the sheet no height at all (a line of its own put the page at
           3.07 screenfuls against the scroll audit's three) */}
@@ -552,22 +649,15 @@ export default function SelectionPane() {
           {restOpen ? t('selection.restHide') : t('selection.restShow', { n: rest.length })}
         </button>
       ) : undefined}>{t('selection.replacements')}</SectionTitle>
-      {view === 'pitch' ? (
-        /* the eight on the bench, a strip of four and four under the pitch
-           (owner: the bench at the bottom), so a man can be dragged from
-           here onto a position */
-        <div className="xv-bench" data-xv-bench role="group" aria-label={t('selection.replacements')}>
-          {seats.map((_, k) => pitchMan(15 + k))}
-        </div>
-      ) : (
-        <div className="xv-split xv-fixed">
-          {slotTable(seats.slice(0, 4).map((_, i) => 15 + i))}
-          {slotTable(seats.slice(4).map((_, i) => 19 + i))}
-        </div>
-      )}
-      <LoanKey show={tac.lineup.some(id => id != null && !!game.players[id]?.loanFrom)} />
-      {view === 'pitch' && hints()}
+      {/* the eight on the bench, a strip of four and four under the pitch
+          (owner: the bench at the bottom), so a man can be dragged from
+          here onto a position */}
+      <div className="xv-bench" data-xv-bench role="group" aria-label={t('selection.replacements')}>
+        {seats.map((_, k) => pitchMan(15 + k))}
       </div>
+      <LoanKey show={tac.lineup.some(id => id != null && !!game.players[id]?.loanFrom)} />
+      {hints()}
+      </div>}
       <div>
       <SectionTitle sub={t('selection.leadershipSub')}>{t('selection.leadership')}</SectionTitle>
       {/* one card, two rows. As two cards in a half-width column each one
@@ -617,7 +707,7 @@ export default function SelectionPane() {
       </div>
       </div>
       </div>
-      {rest.length > 0 && restOpen && (
+      {view === 'pitch' && rest.length > 0 && restOpen && (
         <div data-rest-squad>
           <SectionTitle sub={t('selection.restSub')}>{t('selection.restOfSquad')}</SectionTitle>
           <div className="xv-split xv-fixed">
