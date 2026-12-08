@@ -354,6 +354,8 @@
     "unbeaten": "Invaincus depuis {n} matchs",
     "winless": "{n} matchs sans victoire",
     "nextMatch": "Prochain match",
+    "lastMatch": "Dernier match",
+    "gamesLabel": "Dernier et prochain match",
     "atHome": " · Domicile",
     "atAway": " · Extérieur",
     "atNeutral": " · Terrain neutre",

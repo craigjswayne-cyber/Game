@@ -348,6 +348,8 @@
   "unbeaten": "Unbeaten in {n}",
   "winless": "{n} without a win",
   "nextMatch": "Next match",
+  "lastMatch": "Last match",
+  "gamesLabel": "Last and next match",
   "atHome": " · Home",
   "atAway": " · Away",
   "atNeutral": " · Neutral ground",

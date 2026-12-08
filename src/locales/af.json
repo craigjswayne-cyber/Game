@@ -348,6 +348,8 @@
   "unbeaten": "{n} wedstryde onoorwonne",
   "winless": "{n} sonder 'n oorwinning",
   "nextMatch": "Volgende wedstryd",
+  "lastMatch": "Laaste wedstryd",
+  "gamesLabel": "Laaste en volgende wedstryd",
   "atHome": " · Tuis",
   "atAway": " · Weg",
   "atNeutral": " · Neutrale veld",

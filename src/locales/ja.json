@@ -349,6 +349,8 @@
   "unbeaten": "{n}戦無敗",
   "winless": "{n}戦勝ちなし",
   "nextMatch": "次の試合",
+  "lastMatch": "前の試合",
+  "gamesLabel": "前の試合と次の試合",
   "atHome": "・ホーム",
   "atAway": "・アウェイ",
   "atNeutral": "・中立地",

@@ -351,6 +351,8 @@
   "unbeaten": "Imbattuti da {n} partite",
   "winless": "{n} senza vittorie",
   "nextMatch": "Prossima partita",
+  "lastMatch": "Ultima partita",
+  "gamesLabel": "Ultima e prossima partita",
   "atHome": " · In casa",
   "atAway": " · In trasferta",
   "atNeutral": " · Campo neutro",
