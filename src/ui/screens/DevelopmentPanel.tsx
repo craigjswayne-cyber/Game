@@ -7,8 +7,7 @@ import { FOCUS_MAX_AGE, focusBlock, focusIds, focusSlots, planBlock, planIds, se
 import { activeRetrains, retrainOf } from '../../game/retrain'
 import { monthKey } from '../../game/devproject'
 import { scoutPa } from '../../game/scout'
-import { DiscRow, Section } from '../kit/index'
-import { surname } from '../../game/surname'
+import { Section } from '../kit/index'
 import { IcoSearch } from '../icons'
 import { t } from '../../game/i18n'
 
@@ -78,39 +77,37 @@ export default function DevelopmentPanel() {
   const absorbKey = (p: Player) => p.age <= 23 ? 'training.absorbFull' : p.age <= 28 ? 'training.absorbNormal' : 'training.absorbLess'
 
   return (
-    <>
-      <div className="tab-bar seg9" style={{ marginTop: 6 }}>
-        <button className={view === 'focus' ? 'active' : ''} onClick={() => { setView('focus'); setSaid(null) }}>
-          {t('training.devFocus')} <b>{focusOn.filter(id => !focusBlock(game.players[id])).length}/{focusSlots(game)}</b>
+    <div className="dev9">
+      {/* the two lists as two words, the chosen one green (the approved
+          look's views under a tab), each with its places taken */}
+      <div className="dev9-views" role="tablist">
+        <button role="tab" aria-selected={view === 'focus'} className={view === 'focus' ? 'sel' : ''} onClick={() => { setView('focus'); setSaid(null) }}>
+          {t('training.devFocus')} <b className="k-n">{focusOn.filter(id => !focusBlock(game.players[id])).length}/{focusSlots(game)}</b>
         </button>
-        <button className={view === 'plans' ? 'active' : ''} onClick={() => { setView('plans'); setSaid(null) }}>
-          {t('training.personalPlans')} <b>{planOn.length + retraining}/{planCap(game)}</b>
+        <button role="tab" aria-selected={view === 'plans'} className={view === 'plans' ? 'sel' : ''} onClick={() => { setView('plans'); setSaid(null) }}>
+          {t('training.personalPlans')} <b className="k-n">{planOn.length + retraining}/{planCap(game)}</b>
         </button>
       </div>
-      {/* the rule behind the heading's "?", the places as its reading, and
-          the men already chosen as their discs (2.0 menus) */}
-      <Section title={t(view === 'focus' ? 'training.devFocus' : 'training.personalPlans')} help={view === 'focus' ? 'training.dev' : 'training.plans'}
-        right={free > 0 ? t('training.placesFree', { n: free, cap }) : t('training.placesNone', { cap })} />
-      {chosen.length > 0 && (
-        <DiscRow className="dev9-chosen" size={32}
-          items={chosen.map(p => ({ id: p.id, name: p.name, colors: club.colors, num: p.pos, caption: surname(p.name) }))} />
-      )}
-      <div className="filter-line" style={{ marginBottom: 6 }}>
-        <label className="inline-input" style={{ display: 'flex', alignItems: 'center', gap: 6, flex: '2 1 0' }}>
-          <span style={{ width: 15, height: 15, display: 'inline-flex', flexShrink: 0, color: 'var(--text-muted)' }}><IcoSearch /></span>
+      {/* the places as the heading, the rule behind its "?" (the list's name
+          is the word above, so it is not said twice); the men already chosen
+          lead the list, each marked in gold */}
+      <Section className="dev9-head" help={view === 'focus' ? 'training.dev' : 'training.plans'}
+        title={free > 0 ? t('training.placesFree', { n: free, cap }) : t('training.placesNone', { cap })}>
+      <div className="dev9-filter">
+        <label className="dev9-search">
+          <span className="dev9-search-i" aria-hidden="true"><IcoSearch /></span>
           <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('training.searchName')}
-            aria-label={t('training.searchName')}
-            style={{ border: 0, background: 'transparent', color: 'inherit', font: 'inherit', fontSize: 'max(16px, 1rem)', outline: 'none', width: '100%', minWidth: 0, padding: 0 }} />
+            aria-label={t('training.searchName')} />
         </label>
         {(['all', 'fwd', 'back'] as Unit[]).map(u => (
-          <button key={u} className={`inline-input filter-btn${unit === u ? ' on' : ''}`} onClick={() => setUnit(u)}>
+          <button key={u} className={`filter-btn${unit === u ? ' on' : ''}`} aria-pressed={unit === u} onClick={() => setUnit(u)}>
             {t(u === 'all' ? 'training.unitAll' : u === 'fwd' ? 'training.unitFwd' : 'training.unitBack')}
           </button>
         ))}
       </div>
-      <div className="card" style={{ padding: '2px 10px' }}>
-        {rows.length === 0 && <div className="meta" style={{ fontSize: '0.75rem', padding: '8px 0' }}>{t('training.noMatch')}</div>}
-        {rows.map((p, i) => {
+      <div className="dev9-list">
+        {rows.length === 0 && <div className="dev9-none">{t('training.noMatch')}</div>}
+        {rows.map(p => {
           const on = isOn(p)
           const no = block(p)
           const cur = view === 'plans' ? activePlan(game, p.id) : null
@@ -119,18 +116,16 @@ export default function DevelopmentPanel() {
             : view === 'focus' ? t(roomKey(p)) : t(absorbKey(p))
           const full = !on && free === 0
           return (
-            <div key={p.id} data-dev-row={p.id} style={{ padding: '7px 0', borderTop: i ? '1px solid var(--border)' : undefined, opacity: no && !on ? 0.62 : 1 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: '0.8438rem', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {/* a chosen man is marked, not only by the control on his right */}
-                    {on && <span aria-hidden style={{ display: 'inline-block', width: 7, height: 7, borderRadius: 4, background: 'var(--gold)', marginRight: 6, verticalAlign: 'middle' }} />}
-                    {p.name} <span className="muted" style={{ fontWeight: 500, fontSize: '0.75rem' }}>{p.pos} · {p.age}{p.acad ? ` · ${t('training.tagAcademy')}` : ''}{p.onLoan ? ` · ${t('training.tagLoan')}` : ''}</span>
+            <div key={p.id} data-dev-row={p.id} className={`dev9-row${on ? ' on' : ''}${no && !on ? ' off' : ''}`}>
+              <div className="dev9-main">
+                <div className="dev9-text">
+                  <div className="dev9-name">{p.name}</div>
+                  <div className={`dev9-sub${no ? ' bad' : ''}`}>
+                    {p.pos} · {p.age}{p.acad ? ` · ${t('training.tagAcademy')}` : ''}{p.onLoan ? ` · ${t('training.tagLoan')}` : ''} · {why}
                   </div>
-                  <div className="meta" style={{ fontSize: '0.75rem', color: no ? 'var(--text-negative)' : undefined }}>{why}</div>
                 </div>
                 {view === 'focus' ? (
-                  <button className={on || full ? 'btn ghost dev-act' : 'btn dev-act'} style={{ padding: '5px 12px', fontSize: '0.75rem', flexShrink: 0 }}
+                  <button className={on || full ? 'btn ghost dev-act' : 'btn dev-act'}
                     disabled={!on && !!no}
                     onClick={() => {
                       if (!on && full) { setSaid(p.id); return }
@@ -139,7 +134,7 @@ export default function DevelopmentPanel() {
                     {t(on ? 'training.remove' : 'training.add')}
                   </button>
                 ) : (
-                  <select className="inline-input" style={{ margin: 0, width: 128, flexShrink: 0, fontSize: '0.75rem', padding: '6px 6px' }}
+                  <select className="dev9-select"
                     value={cur ?? ''} disabled={!on && !!no}
                     aria-label={t('training.planFor', { name: p.name })}
                     onChange={e => {
@@ -156,15 +151,15 @@ export default function DevelopmentPanel() {
                   on a programme or a focus place, and a second programme that
                   splits his week (devproject.ts, season.ts rollPlan) */}
               {on && (
-                <div className="meta" style={{ fontSize: '0.75rem', marginTop: 3 }}>
+                <div className="dev9-sub">
                   {view === 'plans' && (activeEntry(game, p.id)?.pts ?? 0) > 0 && <>{t('dev.planOne', { plan: t(KINDS.find(k => k.id === cur)?.name ?? 'training.planNone'), n: activeEntry(game, p.id)?.pts ?? 0 })} </>}
                   {t(monthKey(game, p))}
                 </div>
               )}
               {on && view === 'plans' && cur && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
-                  <span className="meta muted" style={{ flex: 1, minWidth: 0, fontSize: '0.7188rem' }}>{t('dev.plan2Hint')}</span>
-                  <select className="inline-input" style={{ margin: 0, width: 128, flexShrink: 0, fontSize: '0.75rem', padding: '6px 6px' }}
+                <div className="dev9-main dev9-plan2">
+                  <span className="dev9-sub">{t('dev.plan2Hint')}</span>
+                  <select className="dev9-select"
                     value={activeEntry(game, p.id)?.plan2 ?? ''}
                     aria-label={t('dev.plan2For', { name: p.name })}
                     onChange={e => {
@@ -176,19 +171,18 @@ export default function DevelopmentPanel() {
                 </div>
               )}
               {said === p.id && full && (
-                <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--danger)', marginTop: 3 }}>
-                  {t('training.bookFull', { cap })}
-                </div>
+                <div className="dev9-sub bad" role="status">{t('training.bookFull', { cap })}</div>
               )}
             </div>
           )
         })}
       </div>
       {hiddenIneligible > 0 || showAll ? (
-        <button className="btn ghost dev-act" style={{ margin: '6px 14px 0', fontSize: '0.75rem', padding: '6px 12px' }} onClick={() => setShowAll(!showAll)}>
+        <button className="btn ghost dev-act dev9-more" onClick={() => setShowAll(!showAll)}>
           {showAll ? t('training.hideIneligible') : t('training.showIneligible', { n: hiddenIneligible })}
         </button>
       ) : null}
-    </>
+      </Section>
+    </div>
   )
 }

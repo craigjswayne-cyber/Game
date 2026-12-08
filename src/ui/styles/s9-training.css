@@ -1,40 +1,8 @@
-/* 2.0 stage 9, batch two: Training and staff (Training.tsx).
-
-   A choice list (the week's focus, the load) is one panel of rows: a ring
-   that fills in the action colour on the chosen row, the name, and the
-   chosen row's line under it. Every other line is one tap away (.more9). */
-.pick9 { padding-top: 0; padding-bottom: 0; }
-.pick9-row { cursor: pointer; padding: 8px 0; }
-.pick9-row .grow { display: flex; flex-direction: column; gap: 1px; }
-.pick9-row .nm { font-weight: 500; font-size: 0.9375rem; }
-.pick9-row.sel .nm { font-weight: 700; color: var(--text-primary); }
-.pick9-d { white-space: normal; line-height: 1.3; }
-.pick9-dot {
-  flex: none; width: 18px; height: 18px; border-radius: 50%;
-  border: 2px solid var(--glass-line-2);
-  display: inline-flex; align-items: center; justify-content: center;
-}
-.pick9-row.sel .pick9-dot { border-color: var(--primary); }
-.pick9-row.sel .pick9-dot::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
-.pick9 > .more9 { border-top: 1px solid var(--glass-line); }
-
-/* the backroom: one panel, a post to a row. The post and his figures on
-   the first line, his name and badge on the second, his three doors as
-   words along the foot. */
-.staff9 { padding-top: 0; padding-bottom: 0; }
-.staff9-row { padding: 12px 0 6px; }
-.staff9 .staff-card { gap: 2px; }
-.staff9 .staff-top .staff-cost { font-family: var(--cond); font-weight: 700; font-size: 0.875rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.staff9 .staff-name { font-family: var(--cond); font-size: 1.125rem; }
-.staff9 .staff-acts { gap: 0; margin: 0 -8px; }
-.staff9 .staff-acts > * {
-  flex: 0 1 auto; min-height: 44px !important; padding: 4px 8px !important; font-size: 0.8125rem !important;
-  background: none; border: 0; color: var(--primary);
-}
-.staff9 .staff-acts > .btn.gold { color: var(--primary); background: none; }
-.staff9 .staff-acts > .btn.gold:disabled { color: var(--text-muted); }
-.staff9 .staff-acts > *:first-child { margin-right: auto; color: var(--text-secondary); }
-.staff9 .staff-acts > *:only-child { margin-right: 0; margin-left: auto; color: var(--primary); }
+/* Training and staff (Training.tsx, DevelopmentPanel.tsx), in the approved
+   menu look (Craig, 8 Dec 22:17; DECLUTTER-PATTERN.md). Each tab is one
+   `Sheet ln`: no boxes, no discs, six type sizes from the --t-* scale, the
+   accent only through var(--primary) and the other colour roles, 8px steps
+   and one left edge. Prefix tr9- (and staff9-, dev9-). */
 
 /* the season plan: the choices sit on the panel, not in boxes of their own;
    the chosen one is lit like a segmented tab */
@@ -42,57 +10,148 @@
 .s9f .pp-opt.sel { background: var(--glass-3); border: 0; outline: 0; }
 .s9f .pp-opt.sel b { color: var(--primary); }
 
-/* the development list: the rule folded, the unit filter a segmented strip,
-   Add as words in the action colour */
-.s9f .dev9-rule { padding-top: 0; padding-bottom: 0; }
-.s9f .filter-line > .filter-btn { background: none; border-color: transparent; color: var(--text-secondary); font-family: var(--cond); font-weight: 700; font-size: 0.875rem; }
-.s9f .filter-line > .filter-btn.on { background: var(--glass-3); border-color: transparent; color: var(--text-primary); }
-.s9f .card .btn.dev-act { background: none; border: 0; color: var(--primary); min-height: 44px; }
-.s9f .card .btn.dev-act:disabled { color: var(--text-muted); }
-.staff9 .staff-acts > * { min-width: 52px; }
+/* the sheet sits under the tabs with the page's 20px measure (lines.css) */
+.app .content .tr9-sheet.ln { margin-top: 8px; }
+.app .content .tr9-sheet.ln .ln-group { padding-top: 24px; padding-bottom: 0; }
+.app .content .tr9-sheet.ln .ln-group .help-q { text-transform: none; }
+.app .content .tr9-sheet.ln .ln-group > .k-h .k-hx { text-transform: none; letter-spacing: 0; }
 
-/* 2.0 menus: last week as figures, the kit's headings, the chosen men as
-   discs over the development list */
-.tr9-sheet { margin-top: 8px; }
-.s9f .k-sec { margin-left: 14px; margin-right: 14px; }
-.dev9-chosen { margin: 2px 14px 8px; }
-.staff-name .k-pips, .staff9 .k-pips { width: 40px; flex: none; margin-left: 6px; }
-/* a kit heading standing alone on the page (not in a sheet) opens the
-   section under it, so it carries no rule above and a short gap below */
-.s9f > .k-sec:not(.k-notes) { border-top: 0; padding: 12px 0 0; }
-.s9f > .k-sec:not(.k-notes) > .k-h { margin-bottom: 2px; }
-
-/* ---- the lead visuals (2.0 menus, second pass) ---- */
-.tr9-lead { display: flex; align-items: center; gap: 14px; }
+/* ---- the lead: two rings and last week's two figures ---- */
+.app .content .tr9-sheet.ln .tr9-lead { display: flex; align-items: center; gap: 16px; padding-top: 16px; }
 .tr9-lead > .k-rings { flex: 1 1 0; }
 .tr9-lead > .k-figs { flex: 1 1 0; }
-/* the focus board: a mark and a name on each tile, the chosen one lit */
-.tr9-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 4px; padding: 10px 0 6px; }
-.tr9-tile {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-  min-height: 64px; padding: 8px 4px; border: 0; border-radius: var(--radius-sm); background: none; cursor: pointer;
-  font-family: var(--cond); font-weight: 700; font-size: 0.875rem; color: var(--text-secondary); text-align: center;
+
+/* ---- the focus and the load: the board's choices ---- */
+.app .content .tr9-sheet.ln .tr9-focus { row-gap: 16px; }
+.app .content .tr9-sheet.ln .tr9-choice { align-items: center; padding-top: 8px; color: var(--t-label); }
+.app .content .tr9-sheet.ln .tr9-choice.sel { color: var(--primary); }
+.tr9-ico { display: block; width: 22px; height: 22px; }
+.tr9-ico svg { display: block; width: 22px; height: 22px; }
+/* the split: one word in the action colour at the heading's right */
+.app .content .tr9-sheet.ln .tr9-split {
+  min-height: 44px; padding: 0; margin: 0; background: none; border: 0; cursor: pointer;
+  font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--primary); letter-spacing: 0; text-transform: none;
 }
-.tr9-tile svg { width: 22px; height: 22px; }
-.tr9-tile.sel { background: var(--glass-3); color: var(--primary); }
-.tr9-line { padding: 8px 0 10px; border-top: 1px solid var(--glass-line); font-size: 0.8125rem; color: var(--text-secondary); }
-/* the load: three steps of one, two and three bars */
-.tr9-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 10px 0 6px; }
-.tr9-step {
-  display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 72px; padding: 10px 4px 8px;
-  border: 0; border-radius: var(--radius-sm); background: none; cursor: pointer;
-  font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; color: var(--text-secondary);
+.app .content .tr9-sheet.ln .tr9-unit + .tr9-unit { margin-top: 24px; }
+.app .content .tr9-sheet.ln .tr9-unit-l { margin-bottom: 8px; font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); }
+/* the load: one, two or three bars; the chosen one lit, Hard in gold */
+.tr9-bars { display: flex; align-self: center; align-items: flex-end; gap: 4px; height: 24px; }
+.tr9-bars i { width: 8px; border-radius: 1px; background: var(--glass-line-2); }
+.tr9-bars i:nth-child(1) { height: 8px; } .tr9-bars i:nth-child(2) { height: 16px; } .tr9-bars i:nth-child(3) { height: 24px; }
+.tr9-choice.sel .tr9-bars i.on { background: var(--primary); }
+.tr9-choice.sel.hard .tr9-bars i.on { background: var(--gold); }
+
+/* ---- rows: retraining and the condition report ---- */
+.app .content .tr9-sheet.ln .tr9-row {
+  display: flex; align-items: center; gap: 16px; min-height: 56px; margin: 0; padding: 8px 0;
+  border-bottom: 1px solid var(--glass-line);
 }
-.tr9-step.sel { background: var(--glass-3); color: var(--text-primary); }
-.tr9-bars { display: flex; align-items: flex-end; gap: 4px; height: 26px; }
-.tr9-bars i { width: 9px; border-radius: 2px 2px 0 0; background: var(--glass-line-2); }
-.tr9-bars i:nth-child(1) { height: 10px; } .tr9-bars i:nth-child(2) { height: 18px; } .tr9-bars i:nth-child(3) { height: 26px; }
-.tr9-step.sel .tr9-bars i.on { background: var(--primary); }
-.tr9-step:nth-child(3).sel .tr9-bars i.on { background: var(--gold); }
-/* the backroom: a disc with his initials beside the post, the name and the pips */
-.staff9-who { display: flex; align-items: center; gap: 12px; }
-.staff9-who > svg.disc { flex: none; }
-.staff9-who .staff-info { flex: 1 1 auto; }
-/* the heading row is a finger high, so its "?" and its button keep their reach */
-.s9f > .k-sec:not(.k-notes) { padding-top: 6px; }
-.s9f > .k-sec:not(.k-notes) > .k-h { min-height: 44px; align-items: center; margin-bottom: 0; }
+.app .content .tr9-sheet.ln .tr9-row:last-child { border-bottom: 0; }
+.tr9-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.app .content .tr9-sheet.ln .tr9-name { font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.25; color: var(--t-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .content .tr9-sheet.ln .tr9-sub { font-size: var(--t-b3); line-height: 1.35; color: var(--t-label); }
+.app .content .tr9-sheet.ln .tr9-sub.bad { color: var(--danger); }
+.app .content .tr9-sheet.ln .tr9-sub.warn { color: var(--gold); }
+.app .content .tr9-sheet.ln .tr9-none { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .tr9-sheet.ln .tr9-act { flex: none; min-height: 44px; padding: 0; background: none; border: 0; font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--primary); }
+.app .content .tr9-sheet.ln .retrain-row { display: flex; margin: 0; }
+/* the condition report: two figure columns on the right */
+.app .content .tr9-sheet.ln .tr9-fig { flex: none; width: 64px; text-align: right; font-size: var(--t-h2); font-weight: var(--t-hw); color: var(--t-value); font-variant-numeric: tabular-nums; }
+.app .content .tr9-sheet.ln .tr9-fig.bad { color: var(--danger); }
+.app .content .tr9-sheet.ln .tr9-cond-h { min-height: 32px; padding: 0 0 8px; }
+.app .content .tr9-sheet.ln .tr9-cond-h > * { font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); }
+
+/* ---- the backroom: a post to a row, no discs ---- */
+.app .content .tr9-sheet.ln .tr9-fund { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .tr9-sheet.ln .tr9-fund b { margin-left: 4px; font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--gold); }
+.app .content .tr9-sheet.ln .staff9-row { padding: 16px 0 8px; border-bottom: 1px solid var(--glass-line); }
+.app .content .tr9-sheet.ln .staff9-row:first-child { padding-top: 0; }
+.app .content .tr9-sheet.ln .staff9-row:last-child { border-bottom: 0; }
+.app .content .tr9-sheet.ln .staff-card { display: flex; flex-direction: column; gap: 4px; }
+.app .content .tr9-sheet.ln .staff-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.app .content .tr9-sheet.ln .staff-post { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .tr9-sheet.ln .staff-cost { font-size: var(--t-b3); color: var(--t-label); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.app .content .tr9-sheet.ln .staff-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--t-h2); font-weight: var(--t-hw); line-height: 1.25; color: var(--t-value); }
+.app .content .tr9-sheet.ln .staff-name .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .content .tr9-sheet.ln .staff-name.vacant { color: var(--t-label); }
+.app .content .tr9-sheet.ln .staff-name .k-pips, .app .content .tr9-sheet.ln .staff-cand-n .k-pips { width: 40px; flex: none; }
+.app .content .tr9-sheet.ln .staff-st { font-size: var(--t-b3); line-height: 1.35; color: var(--t-label); }
+.app .content .tr9-sheet.ln :is(.staff-st, .staff-st span).bad { color: var(--danger); }
+.app .content .tr9-sheet.ln :is(.staff-st, .staff-st span).warn { color: var(--gold); }
+.app .content .tr9-sheet.ln .staff-st span.ok { color: var(--primary); }
+/* his three doors as words: Sack quiet on the left, the rest green on the right */
+.app .content .tr9-sheet.ln .staff-acts { display: flex; align-items: center; gap: 16px; margin-top: 4px; }
+.app .content .tr9-sheet.ln .staff-acts > * {
+  flex: 0 0 auto; min-height: 44px; min-width: 44px; padding: 0; margin: 0; background: none; border: 0; border-radius: 0; box-shadow: none;
+  font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--primary); text-transform: none; letter-spacing: 0;
+}
+.app .content .tr9-sheet.ln .staff-acts > .staff-sack { margin-right: auto; color: var(--t-label); }
+.app .content .tr9-sheet.ln .staff-acts > .staff-sack.armed { color: var(--danger); }
+.app .content .tr9-sheet.ln .staff-acts > :only-child { margin-left: auto; }
+.app .content .tr9-sheet.ln .staff-acts > .staff-assess .staff-fee { margin-left: 4px; font-weight: var(--t-bw); }
+.app .content .tr9-sheet.ln .staff-acts > button:disabled { color: var(--text-muted); }
+.app .content .tr9-sheet.ln .staff-said { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--glass-line); font-size: var(--t-b3); color: var(--t-value); }
+/* the market: a candidate a row, Appoint as a word */
+.app .content .tr9-sheet.ln .staff-cand { display: flex; align-items: center; gap: 16px; padding: 8px 0; border-top: 1px solid var(--glass-line); }
+.app .content .tr9-sheet.ln .staff-cand-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.app .content .tr9-sheet.ln .staff-cand-n { display: flex; align-items: center; gap: 8px; font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .tr9-sheet.ln .staff-appoint {
+  flex: none; min-height: 44px; padding: 0; background: none; border: 0; box-shadow: none;
+  font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--primary); text-transform: none; letter-spacing: 0;
+}
+.app .content .tr9-sheet.ln .staff-appoint:disabled { color: var(--text-muted); }
+
+/* ---- the development lists ---- */
+/* the two lists as words, the chosen one green (as Tactics' views) */
+.app .content .tr9-sheet.ln .dev9-views { display: flex; gap: 24px; margin-top: 24px; }
+.app .content .tr9-sheet.ln .dev9-views button {
+  min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer;
+  font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-label); letter-spacing: 0; text-transform: none;
+}
+.app .content .tr9-sheet.ln .dev9-views button b { margin-left: 4px; font-weight: var(--t-hw); }
+.app .content .tr9-sheet.ln .dev9-views button.sel { color: var(--primary); }
+.app .content .tr9-sheet.ln .dev9-head { padding-top: 0; }
+.app .content .tr9-sheet.ln .dev9-head > .k-h { font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); }
+/* search and the unit filter: a hairline under the search, words for the units */
+.app .content .tr9-sheet.ln .dev9-filter { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+.app .content .tr9-sheet.ln .dev9-search {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 44px;
+  border-bottom: 1px solid var(--glass-line-2);
+}
+.dev9-search-i { display: inline-flex; width: 16px; height: 16px; flex: none; color: var(--text-secondary); }
+.app .content .tr9-sheet.ln .dev9-search input {
+  flex: 1; min-width: 0; padding: 0; border: 0; background: transparent; outline: none; color: var(--t-value);
+  font: inherit; font-size: max(16px, 1rem);
+}
+.app .content .tr9-sheet.ln .dev9-filter .filter-btn {
+  flex: none; min-height: 44px; padding: 0; background: none; border: 0; border-radius: 0; cursor: pointer;
+  font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--t-label);
+}
+.app .content .tr9-sheet.ln .dev9-filter .filter-btn.on { color: var(--primary); }
+.app .content .tr9-sheet.ln .dev9-row { padding: 8px 0; border-bottom: 1px solid var(--glass-line); }
+.app .content .tr9-sheet.ln .dev9-row:last-child { border-bottom: 0; }
+.app .content .tr9-sheet.ln .dev9-row.off { opacity: .62; }
+.app .content .tr9-sheet.ln .dev9-main { display: flex; align-items: center; gap: 16px; }
+.app .content .tr9-sheet.ln .dev9-text { flex: 1 1 auto; min-width: 0; }
+.app .content .tr9-sheet.ln .dev9-name { font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.25; color: var(--t-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a chosen man: his name in gold, as a held row is on the team sheet */
+.app .content .tr9-sheet.ln .dev9-row.on .dev9-name { color: var(--gold); }
+.app .content .tr9-sheet.ln .dev9-sub { margin-top: 2px; font-size: var(--t-b3); line-height: 1.35; color: var(--t-label); }
+.app .content .tr9-sheet.ln .dev9-sub.bad { color: var(--danger); }
+.app .content .tr9-sheet.ln .dev9-plan2 { margin-top: 4px; }
+.app .content .tr9-sheet.ln .dev9-plan2 > .dev9-sub { flex: 1; min-width: 0; margin: 0; }
+.app .content .tr9-sheet.ln .btn.dev-act {
+  flex: none; min-height: 44px; min-width: 44px; padding: 0; background: none; border: 0; box-shadow: none;
+  font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--primary); text-transform: none; letter-spacing: 0;
+}
+.app .content .tr9-sheet.ln .btn.dev-act.ghost { color: var(--t-label); }
+.app .content .tr9-sheet.ln .btn.dev-act:disabled { color: var(--text-muted); }
+.app .content .tr9-sheet.ln .dev9-more { margin-top: 8px; }
+.app .content .tr9-sheet.ln .dev9-select {
+  flex: none; width: 128px; min-height: 44px; margin: 0; padding: 0 4px; background: transparent; color: var(--t-value);
+  border: 0; border-bottom: 1px solid var(--glass-line-2); border-radius: 0; font: inherit; font-size: var(--t-b3);
+}
+.app .content .tr9-sheet.ln .dev9-select option { background: var(--surface-1); color: var(--text-primary); }
+.app .content .tr9-sheet.ln .dev9-none { padding: 8px 0; font-size: var(--t-b3); color: var(--t-label); }
+.app .content .tr9-sheet.ln .tr9-condsec { padding-top: 16px; }
+.app .content .tr9-sheet.ln .tr9-lead .k-fig .k-n { font-size: var(--t-h1); }
