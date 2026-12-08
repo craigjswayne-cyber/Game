@@ -362,7 +362,7 @@
 .app .content .tq .ln .tq-pod .preset-row { gap: 0 16px; }
 
 /* fine tune: the pitch in three zones as lines, a stepped choice under each */
-.app .content .tq .ln svg.dg.tq-zones { aspect-ratio: 120 / 44; overflow: visible; }
+.app .content .tq .ln svg.dg.tq-zones { aspect-ratio: 120 / 34; overflow: visible; }
 .app .content .tq .ln .tq-zone-cols { display: grid; margin-top: 8px; gap: 8px; align-items: start; }
 .app .content .tq .ln .tq-zone { align-items: center; text-align: center; padding: 0; gap: 6px; }
 .app .content .tq .ln .tq-chips { display: flex; flex-wrap: wrap; gap: 0 16px; padding: 0; margin: 0; }

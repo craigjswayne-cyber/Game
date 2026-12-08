@@ -768,20 +768,20 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
  *  attack's direction in gold and the defensive line as a dashed line. */
 function ShapeDrawing({ line, width }: { line: number; width: number }) {
   const x = 30 + line * 0.2
-  const half = 7 + width * 0.08
-  const dots = Array.from({ length: 7 }, (_, i) => 22 - half + (i * 2 * half) / 6)
+  const half = 6 + width * 0.07
+  const dots = Array.from({ length: 7 }, (_, i) => 17 - half + (i * 2 * half) / 6)
   const chalk = { fill: 'none', stroke: 'var(--dg-chalk)', strokeWidth: 0.4 }
   const soft = { fill: 'none', stroke: 'var(--dg-chalk-soft)', strokeWidth: 0.4 }
   return (
-    <svg className="dg tq-zones" viewBox="0 0 120 44" aria-hidden="true" focusable="false" data-shape={`${line} ${width}`}>
-      <rect x={4} y={1} width={112} height={42} style={soft} />
-      <line x1={60} y1={1} x2={60} y2={43} style={soft} />
-      {[50, 70].map(v => <line key={v} x1={v} y1={1} x2={v} y2={43} style={{ ...soft, strokeDasharray: '1.2 1.6' }} />)}
-      {[26, 94].map(v => <line key={v} x1={v} y1={1} x2={v} y2={43} style={chalk} />)}
-      <line x1={4} y1={19} x2={4} y2={25} style={{ ...chalk, strokeWidth: 1.2 }} /><line x1={116} y1={19} x2={116} y2={25} style={{ ...chalk, strokeWidth: 1.2 }} />
-      <line x1={x} y1={2.5} x2={x} y2={41.5} style={{ fill: 'none', stroke: 'var(--primary)', strokeWidth: 0.5, strokeDasharray: '1.4 1.4' }} />
+    <svg className="dg tq-zones" viewBox="0 0 120 34" aria-hidden="true" focusable="false" data-shape={`${line} ${width}`}>
+      <rect x={4} y={1} width={112} height={32} style={soft} />
+      <line x1={60} y1={1} x2={60} y2={33} style={soft} />
+      {[50, 70].map(v => <line key={v} x1={v} y1={1} x2={v} y2={33} style={{ ...soft, strokeDasharray: '1.2 1.6' }} />)}
+      {[26, 94].map(v => <line key={v} x1={v} y1={1} x2={v} y2={33} style={chalk} />)}
+      <line x1={4} y1={14} x2={4} y2={20} style={{ ...chalk, strokeWidth: 1.2 }} /><line x1={116} y1={14} x2={116} y2={20} style={{ ...chalk, strokeWidth: 1.2 }} />
+      <line x1={x} y1={2.5} x2={x} y2={31.5} style={{ fill: 'none', stroke: 'var(--primary)', strokeWidth: 0.5, strokeDasharray: '1.4 1.4' }} />
       {dots.map((y, i) => <circle key={i} cx={x} cy={y} r={1.3} style={{ fill: 'var(--primary)' }} />)}
-      <path d="M72 22 H86 M83.5 19.8 L86 22 L83.5 24.2" style={{ fill: 'none', stroke: 'var(--dg-move)', strokeWidth: 0.8, strokeLinecap: 'round', strokeLinejoin: 'round' }} />
+      <path d="M72 17 H86 M83.5 14.8 L86 17 L83.5 19.2" style={{ fill: 'none', stroke: 'var(--dg-move)', strokeWidth: 0.8, strokeLinecap: 'round', strokeLinejoin: 'round' }} />
     </svg>
   )
 }
