@@ -683,29 +683,40 @@
   "listLabel": "Messages"
  },
  "tables": {
+  "zonePlayoff": "Play-offs",
+  "zonePromotion": "Promotion",
+  "zoneDrop": "Relegation",
+  "tipped": "Tipped {place}",
+  "movedUp": "Up {n} since the last round",
+  "movedDown": "Down {n} since the last round",
+  "lastFive": "Last five: {list}",
+  "figPlace": "Place",
+  "figPoints": "Points",
+  "figLead": "Lead",
+  "figToPlayoffs": "To top {n}",
+  "figSides": "Sides",
+  "figCushion": "Cushion",
+  "figOffTop": "Off the top",
+  "raceLabel": "The league by points: {first} lead on {pts}, {last} are last on {low}",
+  "minKicks": "{n}+ kicks",
   "roundsPlayed": {"one": "{n} round played", "other": "{n} rounds played"},
   "thisRound": "This weekend",
   "nextRound": "Next round",
   "internationals": "Internationals",
   "honours": "Honours",
   "knockoutStages": "Knockout stages",
-  "allCompsThisSeason": "all comps, this season",
   "topTryScorers": "Top try scorers",
   "topPointsScorers": "Top points scorers",
   "topTacklers": "Top tacklers",
   "topKickers": "Top goal kickers",
-  "topKickersSub": "conversions and penalties, at least {n} kicks, this season",
   "seasonStats": "Season stats",
   "tackleRate": "Tackle success",
-  "tackleRateSub": "made against missed, this season",
   "motmAwards": "Player of the match awards",
   "dropGoals": "Drop goals",
   "discipline": "Discipline",
-  "disciplineSub": "yellow and red cards, a red counting double",
   "cardLine": "{y} Y · {r} R",
   "teamTries": "Most tries scored",
   "bestDefence": "Best defence",
-  "bestDefenceSub": "points conceded a game",
   "statsNone": "No matches played yet this season.",
   "in22Title": "Your season in the 22",
   "colYou": "You",
@@ -3613,6 +3624,9 @@
   "specSurvivorDesc_w": "Long-serving manager."
  },
  "week": {
+  "yourTitles": "Your titles",
+  "seasonsDone": "Seasons",
+  "trophiesDecided": "Trophies decided",
   "wireQuietWeek": "Nothing new this week.",
   "wireContinue": "Continue",
   "wirePos": "{i} / {n}",
@@ -3648,7 +3662,6 @@
   "rollOfHonour": "Roll of honour",
   "rollSub": "champions of your era",
   "noTrophiesYet": "No trophies decided yet. Come back in May.",
-  "colCompetition": "Competition",
   "colChampions": "Champions",
   "compWc": "World Championship",
   "compLions": "Isles Tour",
@@ -3861,6 +3874,16 @@
   "ofAtL": "At value",
   "ofCoverL": "Cover at {pos}",
   "ofNoCoverTag": "No cover",
+  "rankUp": "Up {n} since the last list",
+  "rankDown": "Down {n} since the last list",
+  "natTagCamp": "In camp",
+  "natTagBetween": "Between windows",
+  "natFigRank": "World ranking",
+  "natFigPts": "Ranking points",
+  "natFigCamp": "In camp",
+  "natFigLikely": "Likely squad",
+  "natSquadList": "Squad list",
+  "natCalendar": "Test calendar",
   "stCons": "Conversions",
   "stPens": "Penalty goals",
   "stDrops": "Drop goals",
@@ -3922,18 +3945,15 @@
   "midwinter": "Midwinter",
   "spring": "Spring",
   "autumn": "Autumn",
-  "dtLeadHow": "Leads are rumours. Shortlist likely names in the market, focus the scouting network on the league or brief the chief scout, and they come into focus.",
   "agFirstList": "Current standings: the first list publishes shortly",
   "agFoot": " · your players highlighted · tap a name to scout him",
   "agKidSub": "the ceilings scouts whisper about (21 and under)",
   "agKidTitle": "Wonderkid watch: World",
-  "agNatFoot": " · your nation highlighted when you hold a Test job",
   "agSeniorSub": "the twenty best players on the planet, as they stand today",
   "agSeniorTitle": "Senior rankings: World",
   "agSinceLast": "Current standings · ▲▼ against the list published last season, Week {week}",
   "agSinceThis": "Current standings · ▲▼ against the list published in Week {week}",
   "agTestNations": "Test nations",
-  "agTestSub": "every Test moves the points",
   "agTestTitle": "Test rankings: World",
   "agWonderkids": "Wonderkids",
   "agWorldRankings": "World rankings",
@@ -3941,7 +3961,6 @@
   "dtFreeAgent": "FREE AGENT",
   "dtGameweek": "Round {n}",
   "dtNoRugby": "No rugby played yet",
-  "dtOnesSub": "U21s your scouts have read, and leads",
   "dtOnesToWatch": "Ones to watch",
   "dtRatings": "Season ratings leaderboard",
   "dtTitle": "Dream team",
@@ -4063,7 +4082,6 @@
   "natNc": "Nations Trophy",
   "natNcPoolA": "Americas & Pacific",
   "natNcPoolB": "Europe, Africa & Asia",
-  "natPoolFootNc": "Every nation plays the six in the other pool: three in November, three in July. A champion in each pool.",
   "natNcChamps": "Champions: {a} and {b}",
   "natResults": "Results & fixtures",
   "natSn": "Northern Championship",
@@ -4071,8 +4089,6 @@
   "natTrc": "Southern Championship",
   "natP4": "Southern Four",
   "natPool": "Pool {p}",
-  "natPoolFoot6": "The top two in each pool and the four best third-placed sides go through to the last sixteen.",
-  "natPoolFoot4": "The top two in each pool go through to the quarter-finals.",
   "natKnockouts": "Knockouts",
   "natWc": "World Championship",
   "natWindowOpen": "Test window open: your {n}-man squad is in camp. Pick the 23 from the match preview.",
@@ -4382,6 +4398,11 @@
   "stagePlayoff": "play-off"
  },
  "legacy": {
+  "coShortTag": "Short of cover",
+  "coFigUnion": "Union confidence",
+  "coTestWeekWord": "Test week",
+  "coAssistantMinds": "Your assistant minds any club fixture this week.",
+  "coDaysToCamp": "Days to camp",
   "lgDirectorOf": "Director of rugby, {club}",
   "lgChallenge": "Challenge: {title}",
   "lgTheDream": "The dream",
@@ -4465,12 +4486,8 @@
   "nemBetter": "They have had the better of this for years.",
   "coNoJob": "No national job",
   "coNoJobBody": "Unions come calling when a club coach's work is hard to ignore. Keep winning.",
-  "coWorldNo": "World No. {n}",
   "coUnranked": "Unranked",
-  "coRankLine": "{rank} · {pts} pts{rec}",
   "coTestsUnder": " · Tests {w}-{d}-{l} under you",
-  "coUnionConf": "Union confidence {n}/100. The annual review sacks below 28.",
-  "coTestWeek": "TEST WEEK: {home} v {away} this week. Your assistant minds any club fixture.",
   "coAppointments": "Your appointments",
   "coAppointmentsSub": "two touchlines, and the door out of each",
   "coDirectorBoard": "Director of rugby · board {n}%",
@@ -4487,13 +4504,10 @@
   "coForwards": "Forwards",
   "coBacks": "Backs",
   "coNextMen": "The next men in",
-  "coNextMenSub": "every qualified man, best first",
   "coNobodyLeft": "Nobody left standing outside camp.",
   "coBetweenWindows": "Between windows",
-  "coBetweenSub": "the squad is picked when camp opens",
   "coTests": "Tests",
   "coNoTests": "No Tests on the calendar yet this season.",
-  "coFullTables": "Full tables and every competition live on the International rugby screen.",
   "coNameIt": "Name your squad: {n} of {max} named, {floor} minimum",
   "coNameItSub": "At least {floor}, up to {max}. Tap Call up on anyone below, or take the coaches' list and change what you like.",
   "coTakeSuggestion": "Take the coaches' squad",
@@ -4585,14 +4599,9 @@
   "lgRefocus": "Name a new dream",
   "lgDreamsDone": "Dreams realised",
   "coShape": "Your shape",
-  "coShapeSub": "how many in each shirt: fill the holes",
   "coFilterAll": "All",
   "coShowing": "The {n} best {pos} outside camp, of {total}.",
   "coShowingAll": "The {n} best outside camp, of {total}.",
-  "coCountdown": {
-   "one": "The federation opens camp in {n} day. Until then this is the squad on current form.",
-   "other": "The federation opens camp in {n} days. Until then this is the squad on current form."
-  },
   "coNoWindowLeft": "No more windows this season. The national side is done until the summer.",
   "coThin": "THIN: {pos}",
   "bgIdeasTitle": "Ideas & suggestions",
@@ -4603,7 +4612,6 @@
   "coSquadSub_f": "{floor} to {max} women, your club's in bold",
   "coWindowOpen_f": "Window open: drop a name, call the next woman up. The Test XV is picked from this room on match day.",
   "coNextMen_f": "The next women in",
-  "coNextMenSub_f": "every qualified woman, best first",
   "cvTitleBigger_w": "A manager who left the game bigger than she found it",
   "cvTitleTried_w": "She was here, and she tried",
   "cvTitleNever_w": "It never happened for her"
@@ -10879,6 +10887,67 @@
     "title": "The record book",
     "body": "A player joins the Legends list at 100 appearances here; an asterisk marks one still playing. The honours board fills in every May, and record gates and derby ledgers appear the first time one is set.",
     "example": ""
+   }
+  },
+  "country": {
+   "confidence": {
+    "title": "Union confidence",
+    "body": "The union's faith in the head coach, out of 100. Test results and each window's review move it. The annual review sacks below 28.",
+    "example": "Example: 63 out of 100 is clear of the 28 that ends the job."
+   },
+   "squad": {
+    "title": "The Test squad",
+    "body": "Name it while camp is open: the tick on the bar is the fewest allowed. The shirt counts show the squad's shape; tap one to filter both lists to that shirt. Red is fewer than two. Men from the club coached here are in bold.",
+    "example": "Example: HK 1 in red means one hooker in camp."
+   },
+   "next": {
+    "title": "The next men in",
+    "body": "Every qualified man outside camp, best first on ability and form; the list shows the top twenty. A greyed man cannot be called: hurt, playing abroad or without a club.",
+    "example": "Example: In form marks a man whose form is 7 or better."
+   },
+   "between": {
+    "title": "Between windows",
+    "body": "The squad is picked when camp opens. Until then the list is the likely squad on current club form, best first.",
+    "example": "Example: 28 days to camp is four weeks of club rugby before the squad is named."
+   }
+  },
+  "world": {
+   "rankings": {
+    "title": "Test rankings",
+    "body": "Every Test moves the points: the winner takes them from the loser, more for beating a side ranked above. The arrows compare with the last published list. A nation coached from this desk is the band.",
+    "example": "Example: ▲2 beside 7 means two places gained since the last list."
+   },
+   "pool4": {
+    "title": "Who goes through",
+    "body": "The top two in each pool go through to the quarter-finals.",
+    "example": "Example: second in Pool B goes through; third goes home."
+   },
+   "pool6": {
+    "title": "Who goes through",
+    "body": "The top two in each pool and the four best third-placed sides go through to the last sixteen.",
+    "example": "Example: third in a pool can still go through as one of the four best."
+   },
+   "poolNc": {
+    "title": "Who goes through",
+    "body": "Every nation plays the six in the other pool: three in November, three in July. A champion in each pool.",
+    "example": "Example: the side on top of each pool after all six games is its champion."
+   },
+   "watch": {
+    "title": "Ones to watch",
+    "body": "U21s your scouts have read, best first, then leads. Leads are rumours. Shortlist likely names in the market, focus the scouting network on the league or brief the chief scout, and they come into focus.",
+    "example": "Example: a lead on a fly-half aged 19 names the league, not the man."
+   }
+  },
+  "tables": {
+   "zones": {
+    "title": "Reading the table",
+    "body": "Edge marks: gold a play-off place, blue promotion, red the drop. Under each name, the last five league games, oldest first. The arrow by the place is the move since the last round.",
+    "example": "Example: a gold edge in 4th of 10 is a play-off place as it stands."
+   },
+   "boards": {
+    "title": "Season boards",
+    "body": "Every board counts all competitions this season, for this league's clubs. Tackle rate is made against missed. Kickers need a minimum of kicks. A red card counts double. Best defence is points conceded a game.",
+    "example": "Example: 12/15 (80%) is twelve kicks made from fifteen."
    }
   },
   "news": {

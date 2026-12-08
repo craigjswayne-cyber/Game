@@ -1,0 +1,100 @@
+/* 2.0 menus: International rugby (Nations.tsx) and Club and country
+   (Country.tsx). Flags for crests, the ranking as the big figure, squads as
+   discs in the nation's colours. Tables wear the league table's look
+   (s9-tables.css .lt9). */
+.n9w-who { display: flex; align-items: center; gap: 12px; padding: 0 0 4px; }
+.n9w-who > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.n9w-who b { font-family: var(--cond); font-size: 1.5rem; line-height: 1.1; text-transform: uppercase; letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.n9w-who span span { font-size: 0.8125rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.n9w-squad { padding: 10px 0 2px; gap: 0; }
+.n9w .k-notes { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--glass-line); }
+/* the top of the world: three flags, the first the largest */
+.n9w-podium { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 10px; align-items: end; }
+.n9w-podium > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.n9w-podium b { font-size: 1.5rem; line-height: 1.1; margin-top: 6px; }
+.n9w-podium .first b { font-size: 2.5rem; line-height: 1; }
+.n9w-podium span { font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.n9w-podium span.k-n { color: var(--text-secondary); font-size: 0.8125rem; }
+/* rankings */
+.n9w .tblwrap { background: transparent; border: 0; margin: 0 -14px; }
+.n9w .dtable td { background: transparent; border-bottom-color: transparent; }
+.n9w .dtable th { background: var(--glass-tone); border-bottom: 1px solid var(--glass-line); font-family: var(--cond); font-size: 0.75rem; text-transform: none; letter-spacing: .2px; color: var(--text-secondary); }
+.n9w-ranks td.n9w-rk { font-family: var(--cond); font-weight: 700; font-size: 1.0625rem; text-align: left; padding-left: 14px; white-space: nowrap; color: var(--text-primary); }
+.n9w-ranks th:first-child { padding-left: 14px; text-align: left; }
+.n9w-ranks td.n9w-pts { font-family: var(--cond); font-weight: 700; font-size: 1.0625rem; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.n9w-ranks td { padding-top: 9px; padding-bottom: 9px; }
+.n9w-ranks tr.me td { background: var(--glass-3); padding-top: 13px; padding-bottom: 13px; }
+.n9w-ranks tr.me td.n9w-rk::before { display: none; }
+.n9w-ranks tr.me td.n9w-rk, .n9w-ranks tr.me td.n9w-pts { font-size: 1.25rem; }
+.n9w-nat { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.n9w-nat > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.n9w-foot { padding-top: 8px; font-size: 0.75rem; color: var(--text-secondary); }
+.n9w .lt9-mv { font-size: 0.625rem; vertical-align: 1px; }
+.n9w-pool { margin-top: 10px; }
+.n9w-table .ltable td.lt9-rank::before { display: none; }
+.n9w .k-tl { margin: 2px 0 6px; }
+.n9w .t9-fx.ko > svg, .n9w .t9-fx.ko > span > svg { flex: none; }
+/* the Test year: a bar a tournament, one line for today */
+.n9w-run { display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) 3.6em; align-items: center; gap: 10px; min-height: 28px; font-size: 0.8125rem; }
+.n9w-run > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.n9w-run > .k-n { text-align: right; color: var(--text-secondary); white-space: nowrap; }
+.n9w-lane { position: relative; height: 28px; }
+.n9w-lane::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--glass-line); }
+.n9w-lane i { position: absolute; top: 10px; height: 8px; border-radius: 4px; background: var(--gold); }
+.n9w-run.live i { background: var(--primary); }
+.n9w-run.done i { background: var(--text-muted); opacity: .6; }
+.n9w-run.done > span:first-child { color: var(--text-secondary); }
+.n9w-lane u { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--text-primary); }
+
+/* ---- Club and country (Country.tsx) ---- */
+.c9-top { display: flex; align-items: center; gap: 14px; padding: 12px 0 4px; }
+.c9-top > .k-figs, .c9-top > :first-child { flex: 1; min-width: 0; }
+.c9-rec { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; padding: 10px 0 2px; margin-top: 8px; border-top: 1px solid var(--glass-line); }
+.c9-rec span { display: inline-flex; align-items: baseline; gap: 6px; font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: .8px; text-transform: uppercase; color: var(--text-secondary); }
+.c9-rec b { font-size: 1.375rem; color: var(--text-primary); letter-spacing: 0; }
+.c9-recbar { flex-basis: 100%; display: flex !important; gap: 2px !important; height: 6px; border-radius: 3px; overflow: hidden; }
+.c9-recbar i { min-width: 0; }
+.c9-recbar i.w { background: var(--primary); }
+.c9-recbar i.d { background: var(--text-secondary); }
+.c9-recbar i.l { background: var(--danger); }
+.c9-isles { padding: 12px 0 4px; font-size: 1.25rem; }
+/* a man: disc, name over club, a tag, the one action */
+.c9-man { display: flex; align-items: center; gap: 10px; min-height: 52px; cursor: pointer; }
+.c9-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.c9-who b { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 0.9375rem; font-weight: 500; }
+.c9-who b > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c9-who > span { font-size: 0.8125rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c9-man.own .c9-who b { font-weight: 700; }
+.c9-man.barred > svg, .c9-man.barred .c9-who b > span:first-child { opacity: .55; }
+.c9-act { flex: none; min-height: 44px; min-width: 72px; padding: 6px 12px; font-size: 0.8125rem; color: var(--text-positive); border-color: var(--glass-line); background: none; }
+.c9-act.out { color: var(--text-negative); }
+.c9-no { padding: 0 0 8px 40px; font-size: 0.8125rem; color: var(--text-negative); }
+.c9-summons { padding: 10px 0 4px; }
+.c9-short { display: flex; align-items: center; gap: 8px; padding: 10px 0 0; font-size: 0.8125rem; color: var(--text-secondary); }
+.c9-short > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c9-shape { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 0 4px; }
+.c9-shape .chip { min-height: 44px; min-width: 44px; font-weight: 600; }
+.c9-shape .chip b { margin-left: 5px; font-size: 1rem; }
+.c9-shape .chip.on { border-color: var(--gold); font-weight: 700; }
+.c9-shape .chip.thin, .c9-shape .chip.thin b { color: var(--text-negative); }
+.c9-shape .chip.thin { border-color: var(--danger); }
+.c9-shape .chip.thin.on { border-color: var(--gold); }
+.c9-search { width: 100%; min-height: 44px; box-sizing: border-box; margin-bottom: 6px; }
+.c9 .k-notes { margin-top: 10px; }
+/* the Tests */
+.c9-test { padding: 2px 0; }
+.c9-date { display: block; font-size: 0.75rem; color: var(--text-secondary); text-align: center; margin-bottom: -4px; }
+.c9 .t9-sc.lost { color: var(--text-negative); }
+.c9 .k-tl { margin: 2px 0 8px; }
+/* the two posts */
+.c9-post { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+.c9-post > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.c9-post b { font-size: 0.9375rem; }
+.c9-post div span { font-size: 0.8125rem; color: var(--text-secondary); }
+.c9-out { flex: none; min-height: 44px; font-size: 0.8125rem; color: var(--text-negative); }
+.c9-post .btn.danger { flex: none; min-height: 44px; }
+.c9-unit { margin-top: 12px; }
+.c9-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px 4px; padding-top: 6px; }
+.c9-tile { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; cursor: pointer; }
+.c9-tile span { max-width: 100%; font-family: var(--cond); font-weight: 700; font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c9-tile.barred { opacity: .5; }

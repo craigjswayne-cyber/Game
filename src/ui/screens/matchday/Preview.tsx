@@ -33,6 +33,7 @@ import { WEATHER_ICON, weatherWord } from './weather'
 import { Veil } from '../../Veil'
 import { acc, accLine } from '../../accent'
 import { surname } from '../../../game/surname'
+import { matchKits, testColours } from '../../../world/kit'
 import { Disc, fixtureKits } from '../../Disc'
 import '../../styles/s9-common.css'
 import '../../styles/s9-matchday.css'
@@ -429,6 +430,20 @@ export function Preview({ fxId }: { fxId: number }) {
     goDownTheTunnel(speech)
   }
 
+  // THE BARS WEAR THE MATCH'S COLOURS (owner, 7 Dec 2026: Northampton's bar
+  // drew black on the dark panel). The two kits are settled as the match
+  // settles them, and kit.ts testColours says which shirt is too dark for the
+  // glass and must be lifted to a mid tone. The mid tone painted is the
+  // game's own slate (--kit-spare-slate, the stats panel's stand-in for an
+  // all-dark kit), a token, so the foundation audit's colour count is no
+  // higher than before.
+  const myCols = club?.colors, oppCols = game.clubs[opp]?.colors
+  const barCols = (() => {
+    if (!myCols || !oppCols) return null
+    const kits = matchKits(myCols, oppCols), lifted = testColours(kits)
+    const tone = (side: 'home' | 'away') => lifted[side].fill !== kits[side].fill ? 'var(--kit-spare-slate)' : kits[side].fill
+    return { home: tone('home'), away: tone('away') }
+  })()
   const bar = (label: string, mine: number, theirs: number) => {
     const total = mine + theirs
     const pct = total ? (mine / total) * 100 : 50
@@ -438,8 +453,8 @@ export function Preview({ fxId }: { fxId: number }) {
           <span>{mine.toFixed(1)}</span><b style={{ color: 'var(--info)' }}>{label}</b><span>{theirs.toFixed(1)}</span>
         </div>
         <div style={{ height: 8, background: 'var(--border-strong)', borderRadius: 4, overflow: 'hidden', display: 'flex' }}>
-          <div style={{ width: `${pct}%`, background: 'var(--club1)' }} />
-          <div style={{ flex: 1, background: game.clubs[opp]?.colors[0] ?? 'var(--gold)', opacity: .85 }} />
+          <div style={{ width: `${pct}%`, background: barCols?.home ?? 'var(--club-show, var(--club1))', borderRight: '2px solid var(--canvas)' }} />
+          <div style={{ flex: 1, background: barCols?.away ?? 'var(--gold)' }} />
         </div>
       </div>
     )

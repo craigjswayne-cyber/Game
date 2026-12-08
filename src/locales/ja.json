@@ -671,29 +671,40 @@
   "listLabel": "メッセージ"
  },
  "tables": {
+  "zonePlayoff": "プレーオフ",
+  "zonePromotion": "昇格",
+  "zoneDrop": "降格",
+  "tipped": "予想 {place}",
+  "movedUp": "前節から{n}つ上昇",
+  "movedDown": "前節から{n}つ下降",
+  "lastFive": "直近5試合: {list}",
+  "figPlace": "順位",
+  "figPoints": "勝点",
+  "figLead": "首位との差",
+  "figToPlayoffs": "{n}位まで",
+  "figSides": "チーム",
+  "figCushion": "圏外との差",
+  "figOffTop": "首位まで",
+  "raceLabel": "勝点で見るリーグ: 首位 {first} {pts}、最下位 {last} {low}",
+  "minKicks": "{n}本以上",
   "roundsPlayed": {"one": "{n}節消化", "other": "{n}節消化"},
   "thisRound": "今週末",
   "nextRound": "次節",
   "internationals": "国際試合",
   "honours": "タイトル",
   "knockoutStages": "ノックアウトステージ",
-  "allCompsThisSeason": "今季・全大会",
   "topTryScorers": "トライランキング",
   "topPointsScorers": "得点ランキング",
   "topTacklers": "タックルランキング",
   "topKickers": "キック成功率ランキング",
-  "topKickersSub": "コンバージョンとPG、{n}本以上、今シーズン",
   "seasonStats": "シーズンスタッツ",
   "tackleRate": "タックル成功率",
-  "tackleRateSub": "成功と失敗、今シーズン",
   "motmAwards": "プレイヤー・オブ・ザ・マッチ受賞",
   "dropGoals": "ドロップゴール",
   "discipline": "規律",
-  "disciplineSub": "イエローとレッド、レッドは2枚分",
   "cardLine": "黄{y}・赤{r}",
   "teamTries": "チーム最多トライ",
   "bestDefence": "最少失点",
-  "bestDefenceSub": "1試合あたりの失点",
   "statsNone": "今シーズンはまだ試合がありません。",
   "in22Title": "今季の22m侵入",
   "colYou": "自チーム",
@@ -3471,6 +3482,9 @@
   "specSurvivorDesc_w": "在任期間の長い監督。"
  },
  "week": {
+  "yourTitles": "獲得タイトル",
+  "seasonsDone": "シーズン",
+  "trophiesDecided": "決まった優勝",
   "wireQuietWeek": "今週は特に動きなし。",
   "wireContinue": "続ける",
   "wirePos": "{i} / {n}",
@@ -3506,7 +3520,6 @@
   "rollOfHonour": "栄誉録",
   "rollSub": "あなたの時代の王者たち",
   "noTrophiesYet": "決着したタイトルはまだない。5月にまた見に来よう。",
-  "colCompetition": "大会",
   "colChampions": "王者",
   "compWc": "ワールドチャンピオンシップ",
   "compLions": "アイルズXVツアー",
@@ -3710,6 +3723,16 @@
   "ofAtL": "評価額どおり",
   "ofCoverL": "{pos}の控え",
   "ofNoCoverTag": "控えなし",
+  "rankUp": "前回から{n}つ上昇",
+  "rankDown": "前回から{n}つ下降",
+  "natTagCamp": "合宿中",
+  "natTagBetween": "ウィンドウ外",
+  "natFigRank": "世界ランク",
+  "natFigPts": "ランクポイント",
+  "natFigCamp": "合宿中",
+  "natFigLikely": "予想メンバー",
+  "natSquadList": "メンバー一覧",
+  "natCalendar": "テストの日程",
   "stCons": "コンバージョン",
   "stPens": "ペナルティゴール",
   "stDrops": "ドロップゴール",
@@ -3771,18 +3794,15 @@
   "midwinter": "真冬",
   "spring": "春",
   "autumn": "秋",
-  "dtLeadHow": "手がかりはあくまで噂。市場で候補をショートリストに入れるか、スカウト網をそのリーグに集中させるか、チーフスカウトを派遣すれば、正体が見えてくる。",
   "agFirstList": "現在の評価。最初のリストはまもなく発表",
   "agFoot": " · 自クラブの選手はハイライト表示 · 名前をタップでスカウト",
   "agKidSub": "スカウトが囁く伸びしろ。21歳以下",
   "agKidTitle": "ワンダーキッド・ウォッチ：世界",
-  "agNatFoot": " · 代表監督を務めている間は自国がハイライト表示",
   "agSeniorSub": "現時点で地球上最高の20人",
   "agSeniorTitle": "シニアランキング：世界",
   "agSinceLast": "現在の順位 · ▲▼は昨シーズン第{week}週発表のリストとの比較",
   "agSinceThis": "現在の順位 · ▲▼は第{week}週発表のリストとの比較",
   "agTestNations": "テスト・ネイションズ",
-  "agTestSub": "テストマッチのたびにポイントが動く",
   "agTestTitle": "テストランキング：世界",
   "agWonderkids": "ワンダーキッド",
   "agWorldRankings": "世界ランキング",
@@ -3790,7 +3810,6 @@
   "dtFreeAgent": "フリーエージェント",
   "dtGameweek": "第{n}節",
   "dtNoRugby": "まだ試合は行われていない",
-  "dtOnesSub": "スカウトが評価したU21と手がかり",
   "dtOnesToWatch": "注目株",
   "dtRatings": "シーズン評点ランキング",
   "dtTitle": "ドリームチーム",
@@ -3912,7 +3931,6 @@
   "natNc": "ネーションズ・トロフィー",
   "natNcPoolA": "アメリカ・太平洋",
   "natNcPoolB": "ヨーロッパ・アフリカ・アジア",
-  "natPoolFootNc": "各国は相手プールの6か国と対戦します（11月に3試合、7月に3試合）。プールごとに優勝国が決まります。",
   "natNcChamps": "優勝：{a}、{b}",
   "natResults": "結果と日程",
   "natSn": "北半球選手権",
@@ -3920,8 +3938,6 @@
   "natTrc": "南半球選手権",
   "natP4": "サザン・フォー",
   "natPool": "プール{p}",
-  "natPoolFoot6": "各プール上位2か国と、3位の上位4か国がラウンド16に進む。",
-  "natPoolFoot4": "各プール上位2か国が準々決勝に進む。",
   "natKnockouts": "決勝トーナメント",
   "natWc": "ワールドチャンピオンシップ",
   "natWindowOpen": "テストウィンドウ開催中。{n}人のスカッドが合宿に入っている。試合プレビューから23人を選ぼう。",
@@ -4229,6 +4245,11 @@
   "stagePlayoff": "入れ替え戦"
  },
  "legacy": {
+  "coShortTag": "手薄なポジション",
+  "coFigUnion": "協会の信頼",
+  "coTestWeekWord": "テストウィーク",
+  "coAssistantMinds": "今週のクラブの試合はアシスタントが預かる。",
+  "coDaysToCamp": "合宿まで(日)",
   "lgDirectorOf": "{club}のディレクター・オブ・ラグビー",
   "lgChallenge": "チャレンジ：{title}",
   "lgTheDream": "夢",
@@ -4311,12 +4332,8 @@
   "nemBetter": "この対戦は、もう何年も向こうに分がある。",
   "coNoJob": "代表の職はなし",
   "coNoJobBody": "クラブでの仕事が無視できなくなれば、協会から声がかかる。勝ち続けよう。",
-  "coWorldNo": "世界ランク{n}位",
   "coUnranked": "ランク外",
-  "coRankLine": "{rank} · {pts}pts{rec}",
   "coTestsUnder": " · あなたの指揮でテストマッチ{w}勝{d}分{l}敗",
-  "coUnionConf": "協会の信頼{n}/100。年次査定で28未満なら解任。",
-  "coTestWeek": "テストウィーク：今週、{home}対{away}。クラブの試合はアシスタントが預かる。",
   "coAppointments": "あなたの役職",
   "coAppointmentsSub": "ふたつのタッチライン、そしてそれぞれの出口",
   "coDirectorBoard": "ディレクター・オブ・ラグビー · 取締役会{n}%",
@@ -4333,13 +4350,10 @@
   "coForwards": "フォワード",
   "coBacks": "バックス",
   "coNextMen": "次に呼ばれる選手たち",
-  "coNextMenSub": "資格を持つ全選手、有力な順に",
   "coNobodyLeft": "合宿の外に残っている選手はいない。",
   "coBetweenWindows": "ウィンドウの合間",
-  "coBetweenSub": "スコッドは合宿開始時に選出される",
   "coTests": "テストマッチ",
   "coNoTests": "今季のテストマッチはまだ予定がない。",
-  "coFullTables": "全順位表と全大会はインターナショナルラグビー画面で。",
   "coNameIt": "スコッドを選ぼう:{max}人中{n}人、最低{floor}人",
   "coNameItSub": "最低{floor}人、最大{max}人。下の選手を招集するか、コーチ陣の推薦リストを受け取って好きに手を入れよう。",
   "coTakeSuggestion": "コーチ陣の推薦を採用",
@@ -4431,14 +4445,9 @@
   "lgRefocus": "新しい夢を掲げる",
   "lgDreamsDone": "叶えた夢",
   "coShape": "スコッドの形",
-  "coShapeSub": "各ポジションの人数：穴を埋めよう",
   "coFilterAll": "すべて",
   "coShowing": "合宿外の{pos}上位{n}人（全{total}人中）。",
   "coShowingAll": "合宿外の上位{n}人（全{total}人中）。",
-  "coCountdown": {
-   "one": "協会が合宿を開くまであと{n}日。それまでは現在の調子で選ばれたスコッドだ。",
-   "other": "協会が合宿を開くまであと{n}日。それまでは現在の調子で選ばれたスコッドだ。"
-  },
   "coNoWindowLeft": "今季のウィンドウはもうない。代表は夏までお休みだ。",
   "coThin": "手薄：{pos}",
   "bgIdeasTitle": "アイデアと提案",
@@ -10399,6 +10408,67 @@
     "title": "記録簿",
     "body": "このクラブで100試合に出場すると「レジェンド」入り。＊は現役の印です。タイトル欄は毎年5月に更新され、観客記録とダービー戦績は最初の記録から表示されます。",
     "example": ""
+   }
+  },
+  "country": {
+   "confidence": {
+    "title": "協会の信頼",
+    "body": "協会がヘッドコーチに寄せる信頼で、100点満点。テストの結果と各ウィンドウの評価で動く。年次評価で28を下回ると解任される。",
+    "example": "例: 100点中63なら、解任ラインの28より上。"
+   },
+   "squad": {
+    "title": "テストスコッド",
+    "body": "合宿が開いている間に選ぶ。バーの目盛りは最少人数。ポジション別の数がスコッドの形で、タップすると両方のリストをそのポジションに絞る。赤は2人未満。率いるクラブの選手は太字。",
+    "example": "例: 赤の HK 1 は、合宿にフッカーが1人だけ。"
+   },
+   "next": {
+    "title": "次の候補",
+    "body": "合宿外の資格のある全選手を、能力と調子の順に並べ、上位20人を表示。灰色の選手は呼べない。負傷、国外でプレー、所属クラブなしのいずれか。",
+    "example": "例: 「好調」は調子が7以上の選手に付く。"
+   },
+   "between": {
+    "title": "ウィンドウの合間",
+    "body": "スコッドは合宿が開いてから選ぶ。それまでは、クラブでの現在の調子による予想メンバーを評価順に示す。",
+    "example": "例: 合宿まで28日なら、選考までクラブの試合が4週ある。"
+   }
+  },
+  "world": {
+   "rankings": {
+    "title": "テストランキング",
+    "body": "テストマッチのたびにポイントが動く。勝者が敗者から奪い、上位に勝つほど多い。矢印は前回発表の順位との比較。率いている代表は帯で示される。",
+    "example": "例: 7位の横の▲2は、前回から2つ上がったこと。"
+   },
+   "pool4": {
+    "title": "勝ち上がり",
+    "body": "各プール上位2か国が準々決勝に進む。",
+    "example": "例: プールBの2位は勝ち上がり、3位は敗退。"
+   },
+   "pool6": {
+    "title": "勝ち上がり",
+    "body": "各プール上位2か国と、3位の上位4か国がラウンド16に進む。",
+    "example": "例: プール3位でも、上位4チームに入れば勝ち上がる。"
+   },
+   "poolNc": {
+    "title": "勝ち上がり",
+    "body": "各国は相手プールの6か国と対戦します（11月に3試合、7月に3試合）。プールごとに優勝国が決まります。",
+    "example": "例: 6試合を終えて各プールの首位に立つチームが、そのプールの王者。"
+   },
+   "watch": {
+    "title": "注目の若手",
+    "body": "スカウトが見た21歳以下を評価順に、続いて噂の手がかり。市場で候補をリストに入れる、スカウト網をこのリーグに向ける、チーフスカウトに指示すると、正体が見えてくる。",
+    "example": "例: 19歳のフライハーフの手がかりは、名前ではなくリーグだけを示す。"
+   }
+  },
+  "tables": {
+   "zones": {
+    "title": "順位表の見方",
+    "body": "左端の印: 金はプレーオフ圏、青は昇格、赤は降格。名前の下の5つの印は直近のリーグ戦5試合で、左が古い。順位の横の矢印は前節からの動き。",
+    "example": "例: 10チーム中4位に金の印なら、現時点でプレーオフ圏。"
+   },
+   "boards": {
+    "title": "シーズンランキング",
+    "body": "各ランキングは今季の全大会が対象で、このリーグのクラブの選手を数える。タックル成功率は成功と失敗の比。キッカーは最低本数が必要。レッドは2枚分。最少失点は1試合あたり。",
+    "example": "例: 12/15 (80%) は15本中12本成功。"
    }
   },
   "news": {

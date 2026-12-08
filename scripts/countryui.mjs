@@ -72,10 +72,12 @@ try {
   ok(true, 'the card opens the Club & country screen')
 
   // the desk states its numbers
-  const head = await page.locator('.card').first().innerText()
-  ok(/World No\. \d+/.test(head), 'the header names the world ranking')
-  ok(/Tests 3-0-2 under you/.test(head), 'and the tenure Test record')
-  ok(/Union confidence 63/.test(head), 'and the union confidence')
+  // 2.0 menus: the sentence that held all three is figures now, a ranking
+  // figure, the record as three counts and the confidence in a ring
+  const head = (await page.locator('[data-c9-lead]').innerText()).replace(/\s+/g, ' ')
+  ok(/\d+ World ranking/i.test(head), 'the header names the world ranking')
+  ok(/3 Won 0 Drawn 2 Lost/i.test(head), 'and the tenure Test record')
+  ok(/63 Union confidence/i.test(head), 'and the union confidence')
 
   // both appointments, both doors out - two taps to leave, one to think again
   ok(await page.locator('text=Your appointments').count() > 0, 'the appointments card is there')

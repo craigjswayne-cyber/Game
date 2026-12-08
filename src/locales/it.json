@@ -696,13 +696,28 @@
   "listLabel": "Messaggi"
  },
  "tables": {
+  "zonePlayoff": "Play-off",
+  "zonePromotion": "Promozione",
+  "zoneDrop": "Retrocessione",
+  "tipped": "Pronostico: {place}",
+  "movedUp": "Su di {n} dall'ultima giornata",
+  "movedDown": "Giù di {n} dall'ultima giornata",
+  "lastFive": "Ultime cinque: {list}",
+  "figPlace": "Posto",
+  "figPoints": "Punti",
+  "figLead": "Vantaggio",
+  "figToPlayoffs": "Dal top {n}",
+  "figSides": "Squadre",
+  "figCushion": "Margine",
+  "figOffTop": "Dalla vetta",
+  "raceLabel": "Il campionato per punti: {first} in testa con {pts}, {last} ultimi con {low}",
+  "minKicks": "{n}+ calci",
   "roundsPlayed": {"one": "{n} giornata giocata", "other": "{n} giornate giocate"},
   "thisRound": "Questo fine settimana",
   "nextRound": "Prossima giornata",
   "internationals": "Internazionali",
   "honours": "Palmarès",
   "knockoutStages": "Fasi a eliminazione",
-  "allCompsThisSeason": "tutte le competizioni, questa stagione",
   "topTryScorers": "Migliori marcatori di mete",
   "topPointsScorers": "Migliori realizzatori",
   "topTryScorers_f": "Migliori marcatrici di mete",
@@ -711,18 +726,14 @@
   "topTacklers_f": "Migliori placcatrici",
   "topKickers": "Migliori piazzatori",
   "topKickers_f": "Migliori piazzatrici",
-  "topKickersSub": "trasformazioni e piazzati, almeno {n} tentativi, questa stagione",
   "seasonStats": "Statistiche stagionali",
   "tackleRate": "Placcaggi riusciti",
-  "tackleRateSub": "riusciti contro mancati, questa stagione",
   "motmAwards": "Premi di migliore in campo",
   "dropGoals": "Drop",
   "discipline": "Disciplina",
-  "disciplineSub": "cartellini gialli e rossi, il rosso vale doppio",
   "cardLine": "{y} G · {r} R",
   "teamTries": "Più mete segnate",
   "bestDefence": "Miglior difesa",
-  "bestDefenceSub": "punti subiti a partita",
   "statsNone": "Nessuna partita giocata in questa stagione.",
   "in22Title": "La tua stagione nei 22",
   "colYou": "Tu",
@@ -3648,6 +3659,9 @@
   "specSurvivorDesc_w": "Allenatrice di lungo corso."
  },
  "week": {
+  "yourTitles": "I tuoi titoli",
+  "seasonsDone": "Stagioni",
+  "trophiesDecided": "Trofei assegnati",
   "wireQuietWeek": "Niente di nuovo questa settimana.",
   "wireContinue": "Continua",
   "wirePos": "{i} / {n}",
@@ -3684,7 +3698,6 @@
   "rollOfHonour": "Albo dei campioni",
   "rollSub": "i campioni della tua era",
   "noTrophiesYet": "Nessun trofeo ancora assegnato. Ripassa a maggio.",
-  "colCompetition": "Competizione",
   "colChampions": "Campioni",
   "compWc": "Campionato del Mondo",
   "compLions": "Tour delle Isole",
@@ -3899,6 +3912,16 @@
   "ofAtL": "Al valore",
   "ofCoverL": "Coperture {pos}",
   "ofNoCoverTag": "Nessuna copertura",
+  "rankUp": "Su di {n} dall'ultima lista",
+  "rankDown": "Giù di {n} dall'ultima lista",
+  "natTagCamp": "In ritiro",
+  "natTagBetween": "Tra le finestre",
+  "natFigRank": "Ranking mondiale",
+  "natFigPts": "Punti ranking",
+  "natFigCamp": "In ritiro",
+  "natFigLikely": "Rosa probabile",
+  "natSquadList": "Elenco",
+  "natCalendar": "Calendario dei test",
   "stCons": "Trasformazioni",
   "stPens": "Calci piazzati",
   "stDrops": "Drop",
@@ -3960,18 +3983,15 @@
   "midwinter": "Pieno inverno",
   "spring": "Primavera",
   "autumn": "Autunno",
-  "dtLeadHow": "Le piste sono voci. Metti in lista i nomi probabili sul mercato, concentra la rete di osservatori sul campionato o manda in missione il capo degli osservatori, e prenderanno forma.",
   "agFirstList": "Classifica attuale: la prima lista esce a breve",
   "agFoot": " · i tuoi giocatori evidenziati · tocca un nome per visionarlo",
   "agKidSub": "i talenti che gli osservatori si sussurrano (21 anni o meno)",
   "agKidTitle": "Osservatorio wonderkid: Mondo",
-  "agNatFoot": " · la tua nazione evidenziata quando guidi una nazionale",
   "agSeniorSub": "i venti giocatori più forti del pianeta, a oggi",
   "agSeniorTitle": "Classifica senior: Mondo",
   "agSinceLast": "Classifica attuale · ▲▼ rispetto alla lista della scorsa stagione, settimana {week}",
   "agSinceThis": "Classifica attuale · ▲▼ rispetto alla lista pubblicata nella settimana {week}",
   "agTestNations": "Nazioni Test",
-  "agTestSub": "ogni test match muove i punti",
   "agTestTitle": "Classifica Test: Mondo",
   "agWonderkids": "Wonderkid",
   "agWorldRankings": "Ranking mondiale",
@@ -3979,7 +3999,6 @@
   "dtFreeAgent": "SVINCOLATO",
   "dtGameweek": "Giornata {n}",
   "dtNoRugby": "Ancora nessuna partita giocata",
-  "dtOnesSub": "U21 valutati dagli osservatori",
   "dtOnesToWatch": "Da tenere d'occhio",
   "dtRatings": "Classifica voti stagionali",
   "dtTitle": "Dream team",
@@ -4103,7 +4122,6 @@
   "natNc": "Trofeo delle Nazioni",
   "natNcPoolA": "Americhe e Pacifico",
   "natNcPoolB": "Europa, Africa e Asia",
-  "natPoolFootNc": "Ogni nazionale affronta le sei dell'altro girone: tre a novembre, tre a luglio. Un campione in ogni girone.",
   "natNcChamps": "Campioni: {a} e {b}",
   "natResults": "Risultati e calendario",
   "natSn": "Campionato del Nord",
@@ -4111,8 +4129,6 @@
   "natTrc": "Campionato del Sud",
   "natP4": "Quattro del Sud",
   "natPool": "Girone {p}",
-  "natPoolFoot6": "Le prime due di ogni girone e le quattro migliori terze passano agli ottavi di finale.",
-  "natPoolFoot4": "Le prime due di ogni girone passano ai quarti di finale.",
   "natKnockouts": "Fase a eliminazione",
   "natWc": "Campionato del Mondo",
   "natWindowOpen": "Finestra dei test aperta: i tuoi {n} convocati sono in raduno. Scegli i 23 dall'anteprima della partita.",
@@ -4439,6 +4455,11 @@
   "anFarewell_f": {"one": "{player} si è ritirata dopo {apps} presenza.", "other": "{player} si è ritirata dopo {apps} presenze."}
  },
  "legacy": {
+  "coShortTag": "Ruoli scoperti",
+  "coFigUnion": "Fiducia federale",
+  "coTestWeekWord": "Settimana di test",
+  "coAssistantMinds": "Il tuo vice segue ogni gara del club questa settimana.",
+  "coDaysToCamp": "Giorni al ritiro",
   "lgDirectorOf": "Direttore tecnico, {club}",
   "lgChallenge": "Sfida: {title}",
   "lgTheDream": "Il sogno",
@@ -4527,12 +4548,8 @@
   "nemBetter": "Sono anni che hanno la meglio loro.",
   "coNoJob": "Nessuna panchina nazionale",
   "coNoJobBody": "Le federazioni chiamano quando il lavoro di un tecnico di club è impossibile da ignorare. Continua a vincere.",
-  "coWorldNo": "N. {n} al mondo",
   "coUnranked": "Senza ranking",
-  "coRankLine": "{rank} · {pts} pt{rec}",
   "coTestsUnder": " · Test {w}-{d}-{l} con te",
-  "coUnionConf": "Fiducia della federazione {n}/100. La revisione annuale esonera sotto 28.",
-  "coTestWeek": "SETTIMANA DEI TEST: {home} vs {away} questa settimana. Il tuo vice bada a eventuali impegni di club.",
   "coAppointments": "I tuoi incarichi",
   "coAppointmentsSub": "due panchine, ognuna con la sua porta d'uscita",
   "coDirectorBoard": "Direttore tecnico · consiglio {n}%",
@@ -4550,14 +4567,10 @@
   "coForwards": "Avanti",
   "coBacks": "Trequarti",
   "coNextMen": "I prossimi a entrare",
-  "coNextMenSub": "tutti gli eleggibili, i migliori in cima",
-  "coNextMenSub_f": "tutte le eleggibili, le migliori in cima",
   "coNobodyLeft": "Fuori dal raduno non è rimasto in piedi nessuno.",
   "coBetweenWindows": "Tra una finestra e l'altra",
-  "coBetweenSub": "il gruppo si sceglie all'apertura del raduno",
   "coTests": "Test",
   "coNoTests": "Nessun Test in calendario per questa stagione, per ora.",
-  "coFullTables": "Classifiche complete e tutte le competizioni nella schermata Rugby Internazionale.",
   "coNameIt": "Annuncia il gruppo: {n} su {max}, minimo {floor}",
   "coNameItSub": "Almeno {floor}, fino a {max}. Tocca Convoca su chi vuoi qui sotto, oppure prendi la lista dei tecnici e cambia quel che ti pare.",
   "coTakeSuggestion": "Prendi il gruppo dei tecnici",
@@ -4649,14 +4662,9 @@
   "lgRefocus": "Scegli un nuovo sogno",
   "lgDreamsDone": "Sogni realizzati",
   "coShape": "Il tuo assetto",
-  "coShapeSub": "quanti per ogni maglia: riempi i buchi",
   "coFilterAll": "Tutti",
   "coShowing": "I {n} migliori {pos} fuori dal raduno, su {total}.",
   "coShowingAll": "I {n} migliori fuori dal raduno, su {total}.",
-  "coCountdown": {
-   "one": "La federazione apre il raduno tra {n} giorno. Fino ad allora questo è il gruppo secondo la forma attuale.",
-   "other": "La federazione apre il raduno tra {n} giorni. Fino ad allora questo è il gruppo secondo la forma attuale."
-  },
   "coNoWindowLeft": "Niente più finestre in questa stagione. Con la nazionale si riprende in estate.",
   "coThin": "SCOPERTO: {pos}",
   "bgIdeasTitle": "Idee e suggerimenti",
@@ -10930,6 +10938,67 @@
     "title": "Il libro dei record",
     "body": "Un giocatore entra tra le Leggende a 100 presenze qui; l'asterisco segna chi gioca ancora. L'albo d'oro si aggiorna ogni maggio, e record di pubblico e bilanci dei derby compaiono al primo.",
     "example": ""
+   }
+  },
+  "country": {
+   "confidence": {
+    "title": "Fiducia della federazione",
+    "body": "La fiducia della federazione nel commissario tecnico, su 100. I risultati dei test e il bilancio di ogni finestra la muovono. Il bilancio annuale esonera sotto 28.",
+    "example": "Esempio: 63 su 100 è sopra il 28 che costa il posto."
+   },
+   "squad": {
+    "title": "La rosa dei test",
+    "body": "Si nomina a ritiro aperto: la tacca sulla barra è il minimo consentito. I conteggi per ruolo mostrano la forma della rosa; un tocco filtra entrambe le liste su quel ruolo. Rosso, meno di due. Gli uomini del club allenato qui sono in grassetto.",
+    "example": "Esempio: HK 1 in rosso è un solo tallonatore in ritiro."
+   },
+   "next": {
+    "title": "I prossimi",
+    "body": "Tutti i convocabili fuori dal ritiro, i migliori per primi per valore e forma; la lista mostra i primi venti. Un uomo in grigio non è convocabile: infortunato, all'estero o senza club.",
+    "example": "Esempio: In forma segnala un uomo con forma 7 o più."
+   },
+   "between": {
+    "title": "Tra le finestre",
+    "body": "La rosa si sceglie all'apertura del ritiro. Fino ad allora l'elenco è la rosa probabile secondo la forma nei club, i migliori per primi.",
+    "example": "Esempio: 28 giorni al ritiro sono quattro settimane di club prima della rosa."
+   }
+  },
+  "world": {
+   "rankings": {
+    "title": "Ranking mondiale",
+    "body": "Ogni test muove i punti: chi vince li toglie a chi perde, di più se batte una nazionale meglio piazzata. Le frecce confrontano con l'ultima lista pubblicata. La nazionale allenata da qui è la fascia.",
+    "example": "Esempio: ▲2 accanto al 7 sono due posti guadagnati dall'ultima lista."
+   },
+   "pool4": {
+    "title": "Chi passa",
+    "body": "Le prime due di ogni girone passano ai quarti di finale.",
+    "example": "Esempio: la seconda del girone B passa; la terza va a casa."
+   },
+   "pool6": {
+    "title": "Chi passa",
+    "body": "Le prime due di ogni girone e le quattro migliori terze passano agli ottavi di finale.",
+    "example": "Esempio: una terza di girone può ancora passare tra le quattro migliori."
+   },
+   "poolNc": {
+    "title": "Chi passa",
+    "body": "Ogni nazionale affronta le sei dell'altro girone: tre a novembre, tre a luglio. Un campione in ogni girone.",
+    "example": "Esempio: la prima di ogni girone dopo le sei gare ne è la campionessa."
+   },
+   "watch": {
+    "title": "Da tenere d'occhio",
+    "body": "Gli under 21 letti dai tuoi osservatori, i migliori per primi, poi le piste. Una pista è una voce. Segui nomi probabili sul mercato, concentra la rete sul campionato o istruisci il capo osservatore, e si chiarisce.",
+    "example": "Esempio: una pista su un'apertura di 19 anni dice il campionato, non il nome."
+   }
+  },
+  "tables": {
+   "zones": {
+    "title": "Leggere la classifica",
+    "body": "Segni sul bordo: oro per i play-off, blu per la promozione, rosso per la retrocessione. Sotto ogni nome, le ultime cinque gare di campionato, dalla più vecchia. La freccia è lo spostamento dall'ultima giornata.",
+    "example": "Esempio: bordo oro al 4º posto su 10 vale oggi un posto nei play-off."
+   },
+   "boards": {
+    "title": "Classifiche stagionali",
+    "body": "Ogni classifica conta tutte le competizioni della stagione, per i club di questo campionato. Placcaggi: riusciti contro mancati. Ai calciatori serve un minimo di calci. Un rosso vale doppio. Miglior difesa: punti subiti a partita.",
+    "example": "Esempio: 12/15 (80%) sono dodici calci a segno su quindici."
    }
   },
   "news": {

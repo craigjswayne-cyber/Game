@@ -681,29 +681,40 @@
   "listLabel": "Boodskappe"
  },
  "tables": {
+  "zonePlayoff": "Uitspeelrondes",
+  "zonePromotion": "Promosie",
+  "zoneDrop": "Relegasie",
+  "tipped": "Voorspel: {place}",
+  "movedUp": "{n} op sedert die vorige ronde",
+  "movedDown": "{n} af sedert die vorige ronde",
+  "lastFive": "Laaste vyf: {list}",
+  "figPlace": "Plek",
+  "figPoints": "Punte",
+  "figLead": "Voorsprong",
+  "figToPlayoffs": "Tot top {n}",
+  "figSides": "Spanne",
+  "figCushion": "Speling",
+  "figOffTop": "Van bo",
+  "raceLabel": "Die liga volgens punte: {first} lei met {pts}, {last} is laaste met {low}",
+  "minKicks": "{n}+ skoppe",
   "roundsPlayed": {"one": "{n} rondte gespeel", "other": "{n} rondtes gespeel"},
   "thisRound": "Hierdie naweek",
   "nextRound": "Volgende rondte",
   "internationals": "Internasionale",
   "honours": "Eerbewyse",
   "knockoutStages": "Uitklopfases",
-  "allCompsThisSeason": "alle komps, hierdie seisoen",
   "topTryScorers": "Top driedrukkers",
   "topPointsScorers": "Top puntemakers",
   "topTacklers": "Top laagvatters",
   "topKickers": "Top doelskoppers",
-  "topKickersSub": "doelskoppe en strafskoppe, minstens {n} skoppe, hierdie seisoen",
   "seasonStats": "Seisoenstatistiek",
   "tackleRate": "Geslaagde duikslae",
-  "tackleRateSub": "geslaag teenoor gemis, hierdie seisoen",
   "motmAwards": "Speler van die wedstryd-toekennings",
   "dropGoals": "Skepdoele",
   "discipline": "Dissipline",
-  "disciplineSub": "geel en rooi kaarte, rooi tel dubbel",
   "cardLine": "{y} G · {r} R",
   "teamTries": "Meeste drieë gedruk",
   "bestDefence": "Beste verdediging",
-  "bestDefenceSub": "punte afgestaan per wedstryd",
   "statsNone": "Nog geen wedstryde hierdie seisoen nie.",
   "in22Title": "Jou seisoen in die 22",
   "colYou": "Jy",
@@ -3618,6 +3629,9 @@
   "specSurvivorDesc_w": "Langdienende afrigter."
  },
  "week": {
+  "yourTitles": "Jou titels",
+  "seasonsDone": "Seisoene",
+  "trophiesDecided": "Trofeë beslis",
   "wireQuietWeek": "Niks nuuts hierdie week nie.",
   "wireContinue": "Gaan voort",
   "wirePos": "{i} / {n}",
@@ -3653,7 +3667,6 @@
   "rollOfHonour": "Ererol",
   "rollSub": "kampioene van jou era",
   "noTrophiesYet": "Nog geen trofeë beslis nie. Kom terug in Mei.",
-  "colCompetition": "Kompetisie",
   "colChampions": "Kampioene",
   "compWc": "Wêreldkampioenskap",
   "compLions": "Eilande-toer",
@@ -3866,6 +3879,16 @@
   "ofAtL": "Op waarde",
   "ofCoverL": "Dekking {pos}",
   "ofNoCoverTag": "Geen dekking",
+  "rankUp": "{n} op sedert die vorige lys",
+  "rankDown": "{n} af sedert die vorige lys",
+  "natTagCamp": "In kamp",
+  "natTagBetween": "Tussen vensters",
+  "natFigRank": "Wêreldranglys",
+  "natFigPts": "Ranglyspunte",
+  "natFigCamp": "In kamp",
+  "natFigLikely": "Waarskynlike groep",
+  "natSquadList": "Groeplys",
+  "natCalendar": "Toetskalender",
   "stCons": "Doelskoppe",
   "stPens": "Strafdoele",
   "stDrops": "Skepdoele",
@@ -3927,18 +3950,15 @@
   "midwinter": "Middel van die winter",
   "spring": "Lente",
   "autumn": "Herfs",
-  "dtLeadHow": "Leidrade is gerugte. Sit waarskynlike name op jou kortlys in die mark, rig die talentnetwerk op die liga of stuur die hooftalentsoeker uit, en hulle kom in fokus.",
   "agFirstList": "Huidige stand: die eerste lys verskyn binnekort",
   "agFoot": " · jou spelers uitgelig · tik op 'n naam om hom te verken",
   "agKidSub": "die plafonne waaroor talentsoekers fluister (21 en jonger)",
   "agKidTitle": "Wonderkinders: Wêreld",
-  "agNatFoot": " · jou land uitgelig wanneer jy 'n toetspos beklee",
   "agSeniorSub": "die twintig beste spelers op die planeet, soos dit vandag staan",
   "agSeniorTitle": "Senior ranglys: Wêreld",
   "agSinceLast": "Huidige stand · ▲▼ teenoor die lys wat verlede seisoen gepubliseer is, Week {week}",
   "agSinceThis": "Huidige stand · ▲▼ teenoor die lys wat in Week {week} gepubliseer is",
   "agTestNations": "Toetslande",
-  "agTestSub": "elke toets skuif die punte",
   "agTestTitle": "Toetsranglys: Wêreld",
   "agWonderkids": "Wonderkinders",
   "agWorldRankings": "Wêreldranglys",
@@ -3946,7 +3966,6 @@
   "dtFreeAgent": "VRYE AGENT",
   "dtGameweek": "Rondte {n}",
   "dtNoRugby": "Nog geen rugby gespeel nie",
-  "dtOnesSub": "O21's deur jou soekers gelees",
   "dtOnesToWatch": "Om dop te hou",
   "dtRatings": "Seisoenpunte-ranglys",
   "dtTitle": "Droomspan",
@@ -4068,7 +4087,6 @@
   "natNc": "Nasie-trofee",
   "natNcPoolA": "Amerikas en Stille Oseaan",
   "natNcPoolB": "Europa, Afrika en Asië",
-  "natPoolFootNc": "Elke nasie speel die ses in die ander poel: drie in November, drie in Julie. 'n Kampioen in elke poel.",
   "natNcChamps": "Kampioene: {a} en {b}",
   "natResults": "Uitslae & wedstrydprogram",
   "natSn": "Noordelike Kampioenskap",
@@ -4076,8 +4094,6 @@
   "natTrc": "Suidelike Kampioenskap",
   "natP4": "Suider-Vier",
   "natPool": "Poel {p}",
-  "natPoolFoot6": "Die boonste twee in elke poel en die vier beste derdes gaan deur na die laaste sestien.",
-  "natPoolFoot4": "Die boonste twee in elke poel gaan deur na die kwarteindstryde.",
   "natKnockouts": "Uitklopfase",
   "natWc": "Wêreldkampioenskap",
   "natWindowOpen": "Toetsvenster oop: jou span van {n} man is in kamp. Kies die 23 uit die wedstrydvoorskou.",
@@ -4387,6 +4403,11 @@
   "stagePlayoff": "uitspeelwedstryd"
  },
  "legacy": {
+  "coShortTag": "Dekking kort",
+  "coFigUnion": "Unie se vertroue",
+  "coTestWeekWord": "Toetsweek",
+  "coAssistantMinds": "Jou assistent hanteer enige klubwedstryd hierdie week.",
+  "coDaysToCamp": "Dae tot kamp",
   "lgDirectorOf": "Rugbydirekteur, {club}",
   "lgChallenge": "Uitdaging: {title}",
   "lgTheDream": "Die droom",
@@ -4470,12 +4491,8 @@
   "nemBetter": "Hulle het al jare die oorhand hierin.",
   "coNoJob": "Geen nasionale pos nie",
   "coNoJobBody": "Unies kom klop wanneer 'n klubafrigter se werk moeilik is om te ignoreer. Hou aan wen.",
-  "coWorldNo": "Wêreld nr. {n}",
   "coUnranked": "Ongerangskik",
-  "coRankLine": "{rank} · {pts} pte{rec}",
   "coTestsUnder": " · toetse {w}-{d}-{l} onder jou",
-  "coUnionConf": "Unie se vertroue {n}/100. Die jaarlikse hersiening ontslaan onder 28.",
-  "coTestWeek": "TOETSWEEK: {home} teen {away} hierdie week. Jou assistent behartig enige klubwedstryd.",
   "coAppointments": "Jou aanstellings",
   "coAppointmentsSub": "twee kantlyne, en die deur uit elkeen",
   "coDirectorBoard": "Rugbydirekteur · Raad {n}%",
@@ -4492,13 +4509,10 @@
   "coForwards": "Voorspelers",
   "coBacks": "Agterspelers",
   "coNextMen": "Die volgende spelers in lyn",
-  "coNextMenSub": "elke speler wat kwalifiseer, beste eerste",
   "coNobodyLeft": "Niemand oor buite die kamp nie.",
   "coBetweenWindows": "Tussen vensters",
-  "coBetweenSub": "die groep word gekies as die kamp oopgaan",
   "coTests": "Toetse",
   "coNoTests": "Nog geen toetse op die kalender hierdie seisoen nie.",
-  "coFullTables": "Volle puntestande en elke kompetisie is op die Internasionale rugby-skerm.",
   "coNameIt": "Benoem jou span: {n} van {max}, minimum {floor}",
   "coNameItSub": "Minstens {floor}, tot {max}. Tik Roep op by enigiemand hieronder, of vat die afrigters se lys en verander wat jy wil.",
   "coTakeSuggestion": "Vat die afrigters se span",
@@ -4590,14 +4604,9 @@
   "lgRefocus": "Noem 'n nuwe droom",
   "lgDreamsDone": "Drome verwesenlik",
   "coShape": "Jou samestelling",
-  "coShapeSub": "hoeveel in elke trui: vul die gate",
   "coFilterAll": "Almal",
   "coShowing": "Die {n} beste {pos} buite kamp, van {total}.",
   "coShowingAll": "Die {n} beste buite kamp, van {total}.",
-  "coCountdown": {
-   "one": "Die federasie open kamp oor {n} dag. Tot dan is dit die span op huidige vorm.",
-   "other": "Die federasie open kamp oor {n} dae. Tot dan is dit die span op huidige vorm."
-  },
   "coNoWindowLeft": "Geen vensters meer hierdie seisoen nie. Die nasionale span is klaar tot die somer.",
   "coThin": "DUN: {pos}",
   "bgIdeasTitle": "Idees & voorstelle",
@@ -4608,7 +4617,6 @@
   "coSquadSub_f": "{floor} tot {max} spelers, jou klub s'n in vetdruk",
   "coWindowOpen_f": "Venster oop: laat val 'n naam, roep die volgende speler op. Die toets-XV word op wedstryddag uit hierdie groep gekies.",
   "coNextMen_f": "Die volgende spelers in lyn",
-  "coNextMenSub_f": "elke speler wat kwalifiseer, beste eerste",
   "cvTitleBigger_w": "'n Bestuurder wat die spel groter gelos het as wat sy dit gekry het",
   "cvTitleTried_w": "Sy was hier, en sy het probeer",
   "cvTitleNever_w": "Dit het nooit vir haar gebeur nie"
@@ -10923,6 +10931,67 @@
     "title": "Die rekordboek",
     "body": "'n Speler kom op die Legendes-lys ná 100 wedstryde hier; 'n ster wys wie nog speel. Die erebord vul elke Mei aan, en rekordhekke en derbie-rekords verskyn wanneer die eerste een opgestel word.",
     "example": ""
+   }
+  },
+  "country": {
+   "confidence": {
+    "title": "Unie se vertroue",
+    "body": "Die unie se vertroue in die hoofafrigter, uit 100. Toetsuitslae en elke venster se oorsig skuif dit. Die jaarlikse oorsig dank af onder 28.",
+    "example": "Voorbeeld: 63 uit 100 is bo die 28 wat die pos kos."
+   },
+   "squad": {
+    "title": "Die toetsgroep",
+    "body": "Benoem dit terwyl die kamp oop is: die merk op die balk is die minste toegelaat. Die hemptellings wys die groep se vorm; tik een om albei lyste na daardie hemp te filter. Rooi is minder as twee. Manne van die klub wat hier afgerig word, is in vet.",
+    "example": "Voorbeeld: HK 1 in rooi beteken een haker in die kamp."
+   },
+   "next": {
+    "title": "Die volgende manne",
+    "body": "Elke gekwalifiseerde man buite die kamp, beste eerste op vermoë en vorm; die lys wys die top twintig. 'n Grys man kan nie geroep word nie: beseer, speel oorsee of sonder klub.",
+    "example": "Voorbeeld: In vorm merk 'n man wie se vorm 7 of beter is."
+   },
+   "between": {
+    "title": "Tussen vensters",
+    "body": "Die groep word gekies wanneer die kamp oopmaak. Tot dan is die lys die waarskynlike groep op huidige klubvorm, beste eerste.",
+    "example": "Voorbeeld: 28 dae tot kamp is vier weke se klubrugby voor die groep benoem word."
+   }
+  },
+  "world": {
+   "rankings": {
+    "title": "Toetsranglys",
+    "body": "Elke toets skuif die punte: die wenner vat dit by die verloorder, meer as die verloorder hoër gelys is. Die pyle vergelyk met die vorige gepubliseerde lys. 'n Nasie wat van hierdie lessenaar af afgerig word, is die band.",
+    "example": "Voorbeeld: ▲2 langs 7 beteken twee plekke gewen sedert die vorige lys."
+   },
+   "pool4": {
+    "title": "Wie gaan deur",
+    "body": "Die boonste twee in elke poel gaan deur na die kwarteindstryde.",
+    "example": "Voorbeeld: tweede in Groep B gaan deur; derde gaan huis toe."
+   },
+   "pool6": {
+    "title": "Wie gaan deur",
+    "body": "Die boonste twee in elke poel en die vier beste derdes gaan deur na die laaste sestien.",
+    "example": "Voorbeeld: derde in 'n groep kan steeds deurgaan as een van die vier bestes."
+   },
+   "poolNc": {
+    "title": "Wie gaan deur",
+    "body": "Elke nasie speel die ses in die ander poel: drie in November, drie in Julie. 'n Kampioen in elke poel.",
+    "example": "Voorbeeld: die span bo-aan elke groep ná al ses wedstryde is sy kampioen."
+   },
+   "watch": {
+    "title": "Hou hulle dop",
+    "body": "O21's wat jou verkenners gelees het, beste eerste, dan leidrade. Leidrade is gerugte. Kortlys waarskynlike name in die mark, fokus die verkennersnetwerk op die liga of gee die hoofverkenner opdrag, en hulle word duidelik.",
+    "example": "Voorbeeld: 'n leidraad oor 'n losskakel van 19 noem die liga, nie die man nie."
+   }
+  },
+  "tables": {
+   "zones": {
+    "title": "Hoe om die tabel te lees",
+    "body": "Randmerke: goud vir 'n uitspeelplek, blou vir promosie, rooi vir relegasie. Onder elke naam, die laaste vyf ligawedstryde, oudste eerste. Die pyl by die plek is die skuif sedert die vorige ronde.",
+    "example": "Voorbeeld: 'n goue rand in 4de van 10 is tans 'n uitspeelplek."
+   },
+   "boards": {
+    "title": "Seisoenborde",
+    "body": "Elke bord tel alle kompetisies hierdie seisoen, vir hierdie liga se klubs. Laagvatkoers is gemaak teen gemis. Stelskoppers het 'n minimum skoppe nodig. 'n Rooi kaart tel dubbel. Beste verdediging is punte afgestaan per wedstryd.",
+    "example": "Voorbeeld: 12/15 (80%) is twaalf skoppe oor uit vyftien."
    }
   },
   "news": {
