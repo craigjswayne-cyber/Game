@@ -2530,6 +2530,7 @@
   "FB": "Zaguero"
  },
  "transfers": {
+  "loanCostL": "Tu parte del salario",
   "winOpen": "Mercado abierto",
   "winShut": "Mercado cerrado",
   "winDeadline": "Semana de cierre",

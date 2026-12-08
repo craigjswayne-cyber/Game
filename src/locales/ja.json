@@ -2429,6 +2429,7 @@
   "FB": "フルバック"
  },
  "transfers": {
+  "loanCostL": "負担する給与",
   "winOpen": "移籍期間中",
   "winShut": "移籍期間外",
   "winDeadline": "締切週",

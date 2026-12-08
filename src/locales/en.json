@@ -2492,6 +2492,7 @@
   "FB": "Full-back"
  },
  "transfers": {
+  "loanCostL": "Your share of the wage",
   "winOpen": "Window open",
   "winShut": "Window shut",
   "winDeadline": "Deadline week",

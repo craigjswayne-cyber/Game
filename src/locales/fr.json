@@ -2546,6 +2546,7 @@
     "FB": "Arrière"
   },
   "transfers": {
+    "loanCostL": "Votre part du salaire",
     "winOpen": "Mercato ouvert",
     "winShut": "Mercato fermé",
     "winDeadline": "Semaine de clôture",

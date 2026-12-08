@@ -5,7 +5,7 @@ import { counterIncomingOffer, respondToOffer } from '../../game/ai'
 import { CrestT, Stars, TwoStep } from '../components'
 import { statusOf } from '../../game/gametime'
 import { today } from '../../game/days'
-import { posName, t } from '../../game/i18n'
+import { t } from '../../game/i18n'
 import { surname } from '../../game/surname'
 import { Band, Bar, DiscRow, Figure, FigureRow, Help, Notes, Section, Sheet, Tag } from '../kit/index'
 import { Door, Steps, Versus, Who, windowClock } from '../marketParts'
@@ -101,7 +101,7 @@ export default function Offers({ focus }: { focus?: number }) {
           </div>
           <Door onGo={() => go('player', p.id)} title={t('world.ofViewProfile', { player: p.name })} className="of-man">
             <span className="mk-line">
-              <Who game={game} p={p} size={40} sub={<>{posName(p.pos)} · {status}</>} />
+              <Who game={game} p={p} sub={status} />
               <span className="of-ca"><Stars ca={p.ca} /></span>
             </span>
           </Door>

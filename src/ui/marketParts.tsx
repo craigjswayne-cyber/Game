@@ -3,7 +3,6 @@ import { SEASON_WEEKS, seasonStart, monthName, type GameState, type Player } fro
 import { JANUARY_OPEN, JANUARY_SHUT, SUMMER_OPEN, SUMMER_SHUT, isDeadlineWeek, nextOpening, openDate, shutDate, windowOpen } from '../game/window'
 import { today } from '../game/days'
 import { posName, t } from '../game/i18n'
-import { Disc } from './Disc'
 import { Pips, Strip, Timeline, type TimelinePoint } from './kit/index'
 import './styles/s9-transfers.css'
 
@@ -75,14 +74,39 @@ export function WindowLine({ game }: { game: GameState }) {
   )
 }
 
-/** One man on a line: his disc (club colours, position), his name and a
- *  small fact under it. */
-export function Who({ game, p, sub, size = 34, name }: { game: GameState; p: Player; sub?: ReactNode; size?: number; name?: string }) {
+/** One man on a line: his name in bold, and under it his position and a
+ *  small fact. No kit disc (Craig, 8 Dec: the menus lose the colour discs);
+ *  the position is said in words on the quiet line. */
+export function Who({ p, sub, name }: { game?: GameState; p: Player; sub?: ReactNode; name?: string }) {
   return (
     <span className="mk-who">
-      <Disc colors={p.clubId ? game.clubs[p.clubId]?.colors : undefined} num={p.pos} size={size} label={posName(p.pos)} />
-      <span className="mk-who-n"><b title={p.name}>{name ?? p.name}</b>{sub != null && <small>{sub}</small>}</span>
+      <span className="mk-who-n"><b title={p.name}>{name ?? p.name}</b>
+        <small>{posName(p.pos)}{sub != null && <> · {sub}</>}</small></span>
     </span>
+  )
+}
+
+/** The page's head (2.0, as the Player page): up to four figures, condensed,
+ *  a quiet label under each, then the tabs as plain words. */
+export function MkHead({ state, help, figs, tabs, children, ...rest }: {
+  state?: ReactNode; help?: ReactNode; figs?: { v: ReactNode; l: ReactNode; tone?: 'gold' | 'danger'; title?: string; key?: string }[]
+  tabs?: ReactNode; children?: ReactNode
+} & Record<`data-${string}`, unknown>) {
+  return (
+    <div className="ln mk-head" {...rest}>
+      {(state != null || help != null) && <div className="mk-head-top">{state != null && <span className="mk-head-state">{state}</span>}{help}</div>}
+      {figs && figs.length > 0 && (
+        <div className="mk-figs">
+          {figs.map((f, i) => (
+            <div className="mk-fig" key={f.key ?? i} title={f.title}>
+              <b className={`k-n${f.tone ? ' ' + f.tone : ''}`}>{f.v}</b><span>{f.l}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {children}
+      {tabs}
+    </div>
   )
 }
 
@@ -127,7 +151,7 @@ export function Door({ onGo, title, className, children }: { onGo: () => void; t
   return (
     <button type="button" className={`mk-door${className ? ' ' + className : ''}`} onClick={onGo} title={title}>
       <span className="mk-door-b">{children}</span>
-      <span className="mk-go" aria-hidden>›</span>
+      <span className="mk-chev" aria-hidden>›</span>
     </button>
   )
 }

@@ -2537,6 +2537,7 @@
   "FB": "Estremo"
  },
  "transfers": {
+  "loanCostL": "La tua quota dello stipendio",
   "winOpen": "Mercato aperto",
   "winShut": "Mercato chiuso",
   "winDeadline": "Settimana di chiusura",

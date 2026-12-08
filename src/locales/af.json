@@ -2490,6 +2490,7 @@
   "FB": "Heelagter"
  },
  "transfers": {
+  "loanCostL": "Jou deel van die loon",
   "winOpen": "Venster oop",
   "winShut": "Venster gesluit",
   "winDeadline": "Sperdatumweek",
