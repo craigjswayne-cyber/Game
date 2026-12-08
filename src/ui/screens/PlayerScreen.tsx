@@ -217,6 +217,18 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
               <span className="p9b-seg">{posName(p.pos)}</span>
               {' · '}<span className="p9b-seg"><Flag code={p.nat} /> {t('player.natLine', { country: nationName(p.nat), age: p.age })}</span>
             </div>
+            {/* WHAT IS TRUE OF HIM NOW, AS COLOURED WORDS, right under the club
+                line (Craig, 8 Dec 23:25: "30 caps international should be up
+                the top, under Northampton") */}
+            {(tags.length > 0 || p.intl || p.youth) && (
+              <p className="p9b-words p9-tagsec">
+                {[...tags, ...(p.intl ? [{ k: 'intl', text: t('player.international').replace(/^[\s·]+/, '') }] : []),
+                  ...(p.youth ? [{ k: 'grad', text: t('player.academyGrad').replace(/^[\s·]+/, '') }] : [])]
+                  .map((x: { k: string; text: string; tone?: string; title?: string }, i) => (
+                    <span key={x.k}>{i > 0 && <i aria-hidden> · </i>}<span className={x.tone ?? ''} title={x.title}>{x.text}</span></span>
+                  ))}
+              </p>
+            )}
           </div>
         </div>
         {/* HURT, SAID AT THE TOP (owner, 1.9.16: "it should show their
@@ -368,19 +380,6 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
               <button className="btn ghost p9b-quiet" onClick={() => { setNegotiating(false); setWageCounter(null) }}>{t('player.walkAwayCaps')}</button>
             </>
           )}
-        </Section>
-      )}
-
-      {/* ---- WHAT IS TRUE OF HIM NOW, AS COLOURED WORDS ---- */}
-      {(tags.length > 0 || p.intl || p.youth) && (
-        <Section className="p9-tagsec">
-          <p className="p9b-words">
-            {[...tags, ...(p.intl ? [{ k: 'intl', text: t('player.international').replace(/^[\s·]+/, '') }] : []),
-              ...(p.youth ? [{ k: 'grad', text: t('player.academyGrad').replace(/^[\s·]+/, '') }] : [])]
-              .map((x: { k: string; text: string; tone?: string; title?: string }, i) => (
-                <span key={x.k}>{i > 0 && <i aria-hidden> · </i>}<span className={x.tone ?? ''} title={x.title}>{x.text}</span></span>
-              ))}
-          </p>
         </Section>
       )}
 

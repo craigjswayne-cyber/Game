@@ -99,6 +99,12 @@
 .app .content .p9-sheet.ln .p9b-words { margin: 0; font-size: var(--t-b3); line-height: 1.6; color: var(--t-value); }
 .app .content .p9-sheet.ln .p9b-words i { font-style: normal; color: var(--t-label); }
 .app .content .p9-sheet.ln .k-sec + .p9-tagsec { padding-top: 4px; }
+/* up in the header now, under the club line (Craig, 8 Dec 23:25) */
+.app .content .p9b .p9b-words { margin: 4px 0 0; font-size: var(--t-b3); line-height: 1.5; color: var(--t-value); }
+.app .content .p9b .p9b-words i { font-style: normal; color: var(--t-label); }
+.app .content .p9b .p9b-words .gold { color: var(--gold); }
+.app .content .p9b .p9b-words .neg { color: var(--text-negative); }
+.app .content .p9b .p9b-words .info { color: var(--info); }
 
 /* group labels: small capitals, quiet */
 .app .content .p9-sheet.ln .p9b-label { display: block; margin: 16px 0 8px; font-size: var(--t-b3); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label); }
