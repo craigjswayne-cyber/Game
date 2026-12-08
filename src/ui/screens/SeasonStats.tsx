@@ -3,10 +3,9 @@ import { useStore } from '../../store'
 import { teamShort } from '../../game/matchEngine'
 import { MIN_KICKS, seasonBoards, type StatRow, type TeamRow } from '../../game/leaders'
 import { ClubLink, CrestT } from '../components'
-import { Disc } from '../Disc'
 import { t } from '../../game/i18n'
 import { rowNav } from '../rowNav'
-import { Bar, Section, Sheet } from '../kit/index'
+import { Bar, Code, Section, Sheet } from '../kit/index'
 import '../styles/s9-common.css'
 import '../styles/s9-tables.css'
 
@@ -68,7 +67,7 @@ export default function SeasonStats({ compId }: { compId: string }) {
 
   const man = (r: StatRow, text: string, n = r.n): BoardRow => ({
     key: r.p.id, name: r.p.name, text, n, me: r.p.clubId === game.userClubId,
-    mark: size => <Disc club={r.p.clubId ? game.clubs[r.p.clubId] : undefined} num={r.p.pos} size={size} label={r.p.pos} />,
+    mark: size => <Code size={size}>{r.p.pos}</Code>,
     sub: r.p.clubId ? <ClubLink g={game} clubId={r.p.clubId}>{teamShort(game, r.p.clubId)}</ClubLink> : undefined,
     onPick: () => go('player', r.p.id),
   })

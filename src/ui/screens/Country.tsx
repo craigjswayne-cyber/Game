@@ -10,8 +10,7 @@ import { natFixtureThisWeek } from '../../game/season'
 import { NAT_SQUAD_SIZE } from '../../game/nations'
 import { NAT_SQUAD_FLOOR, deskNat, natBarOf, natCallUp, natDrop, natEligible, natShort, natUnavailable, natWindow, suggestNatSquad, weeksToSquad } from '../../game/country'
 import { ClubLink, CrestT, InjuryMark } from '../components'
-import { Disc } from '../Disc'
-import { Band, Bar, Figure, FigureRow, Notes, Ring, Section, Sheet, Tag, Timeline } from '../kit/index'
+import { Band, Bar, Code, Figure, FigureRow, Notes, Ring, Section, Sheet, Tag, Timeline } from '../kit/index'
 import '../styles/s9-common.css'
 import '../styles/s9-tables.css'
 import '../styles/s9-nations.css'
@@ -25,7 +24,6 @@ import { NatCampaign } from '../NatCampaign'
 import { CampFocus } from '../CampFocus'
 import { NatStaffCard } from '../NatStaff'
 import { NatBand, NatEraCard } from '../NatOccasion'
-import { natKit } from '../../data/natcolours'
 import { surname } from '../../game/surname'
 
 const FWD = ['LP', 'HK', 'TP', 'LK', 'FL', 'N8']
@@ -289,14 +287,13 @@ export function NatSquad() {
     redraw(n => n + 1)
   }
 
-  // A MAN IS HIS DISC (2.0 menus): the nation's colours, his position on it,
-  // his name over his club, and the one thing that can be done with him.
-  const kit = natKit(natId) ?? undefined
+  // A MAN ON A LINE (2.0 menus, no disc since fix9): his position code, his
+  // name over his club, and the one thing that can be done with him.
   const row = (p: Player, inSquad: boolean) => {
     const bar = inSquad ? null : natBarOf(game, p)
     return (
       <div className={`c9-man${bar ? ' barred' : ''}${p.clubId === game.userClubId ? ' own' : ''}`} {...rowNav(() => go('player', p.id))} data-nat-bar={bar ?? undefined}>
-        <Disc colors={kit} club={!kit && p.clubId ? game.clubs[p.clubId] : undefined} num={p.pos} size={30} label={p.pos} />
+        <Code size={30}>{p.pos}</Code>
         <span className="c9-who">
           <b><span>{p.name}</span><InjuryMark p={p} week={game.week} /></b>
           <span>
@@ -451,7 +448,7 @@ export function NatSquad() {
                 <div className="c9-grid">
                   {men.map(p => (
                     <div key={p.id} className={`c9-tile${natBarOf(game, p) ? ' barred' : ''}`} {...rowNav(() => go('player', p.id), p.name)}>
-                      <Disc colors={kit} club={!kit && p.clubId ? game.clubs[p.clubId] : undefined} num={p.pos} size={32} label={p.pos} />
+                      <Code>{p.pos}</Code>
                       <span>{surname(p.name)}</span>
                     </div>
                   ))}

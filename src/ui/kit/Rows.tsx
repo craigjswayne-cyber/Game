@@ -27,8 +27,8 @@ function Mark({ id, name, caption, onPick, children }: { id: string | number; na
 
 /** A position code or a shirt number as plain figures (fix9: the kit
  *  discs left the menus, Craig 8 Dec: "keep things simple"). */
-export function Code({ children, title }: { children: ReactNode; title?: string }) {
-  return <span className="k-code" title={title}>{children}</span>
+export function Code({ children, title, size }: { children: ReactNode; title?: string; size?: number }) {
+  return <span className={`k-code${size ? ' slot' : ''}`} title={title} style={size ? { width: size } : undefined}>{children}</span>
 }
 
 export interface PlayerItem {

@@ -217,6 +217,8 @@
   font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; line-height: 1.2;
   font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--text-secondary);
 }
+/* in the slot a crest or a disc took: as wide, the code centred in it */
+.k-code.slot { flex: none; text-align: center; }
 
 /* ---- rows of players and crests ---- */
 .k-marks { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 6px; }

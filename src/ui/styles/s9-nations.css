@@ -65,7 +65,7 @@
 .c9-who b > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .c9-who > span { font-size: 0.8125rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .c9-man.own .c9-who b { font-weight: 700; }
-.c9-man.barred > svg, .c9-man.barred .c9-who b > span:first-child { opacity: .55; }
+.c9-man.barred > .k-code, .c9-man.barred .c9-who b > span:first-child { opacity: .55; }
 .c9-act { flex: none; min-height: 44px; min-width: 72px; padding: 6px 12px; font-size: 0.8125rem; color: var(--text-positive); border-color: var(--glass-line); background: none; }
 .c9-act.out { color: var(--text-negative); }
 .c9-no { padding: 0 0 8px 40px; font-size: 0.8125rem; color: var(--text-negative); }
