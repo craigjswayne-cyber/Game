@@ -189,4 +189,6 @@
 /* Settings: the skin worn says so in its name as well as its tick */
 .app .content:not(.ticker) .skin-card.on .skin-card-top :is(b, h3, span):first-child { color: var(--primary); }
 /* Team: the pick board is a pitch, not a framed card */
-.app .content:not(.ticker) :is([data-xv-pitch], [data-xv-bench]) { border: 0 !important; border-radius: 0 !important; }
+/* (the frame's line is kept as clear space: the 44px reach of the button over
+   the bench counts on it, tapsize) */
+.app .content:not(.ticker) :is([data-xv-pitch], [data-xv-bench]) { border-color: transparent !important; border-radius: 0 !important; }
