@@ -130,7 +130,7 @@ const glide = async (page, a, b, steps = 10) => {
   await page.locator('[data-sheet-view]').click()
   await page.waitForSelector('.xv-split')
   const listIds = await page.evaluate(() => {
-    return [...document.querySelectorAll('.xv-split .dtable tbody tr td.name')].slice(0, 15).map(td => td.textContent ?? '')
+    return [...document.querySelectorAll('.xv-split [data-tl-slot] .tl-name')].slice(0, 15).map(td => td.textContent ?? '')
   })
   const names = await page.evaluate(() => {
     const g = window.rugbyStore.getState().game
@@ -153,8 +153,8 @@ const glide = async (page, a, b, steps = 10) => {
   ok(await page.locator('[data-xv-pitch], [data-xv-bench]').count() === 0, 'with nothing chosen the sheet opens on the list, as in 1.9.20')
   ok(await page.locator('[data-sheet-view][aria-pressed="false"]').count() === 1, 'and the Board switch is not pressed')
   const s0 = await sheet(page)
-  await page.locator('.xv-split .dtable tbody tr').nth(10).click()
-  await page.locator('.xv-split .dtable tbody tr').nth(13).click()
+  await page.locator('[data-tl-slot] .tl-main').nth(10).click()
+  await page.locator('[data-tl-slot] .tl-main').nth(13).click()
   const s1 = await sheet(page)
   ok(s1.l[10] === s0.l[13] && s1.l[13] === s0.l[10], 'two taps on the list swap the 11 and the 14')
   await page.close()

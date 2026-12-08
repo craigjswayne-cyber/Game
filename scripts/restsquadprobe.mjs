@@ -40,16 +40,16 @@ for (const width of [412, 360]) {
   await page.evaluate(() => window.rugbyStore.getState().go('squad'))
   await page.waitForSelector('[data-rest-toggle]')
   // shut until asked for: one line and a count, then the list
-  ok(await page.locator('[data-rest-squad] tr[data-rest]').count() === 0, `${width}: the list is shut until it is asked for`)
+  ok(await page.locator('[data-rest-squad] .tl-row[data-rest]').count() === 0, `${width}: the list is shut until it is asked for`)
   await page.locator('[data-rest-toggle]').click()
-  await page.waitForSelector('[data-rest-squad] tr[data-rest]')
+  await page.waitForSelector('[data-rest-squad] .tl-row[data-rest]')
 
   const state = () => page.evaluate(() => {
     const g = window.rugbyStore.getState().game
     const c = g.clubs[g.userClubId]
     return { lineup: c.tactic.lineup, pos: Object.fromEntries(c.players.map(id => [id, g.players[id].pos])) }
   })
-  const restIds = () => page.$$eval('[data-rest-squad] tr[data-rest]', rows => rows.map(r => Number(r.getAttribute('data-rest'))))
+  const restIds = () => page.$$eval('[data-rest-squad] .tl-row[data-rest]', rows => rows.map(r => Number(r.getAttribute('data-rest'))))
 
   let s = await state()
   let rest = await restIds()
@@ -62,19 +62,19 @@ for (const width of [412, 360]) {
   await page.screenshot({ path: `${SHOTS}/rest-${width}.png` })
 
   // a name, then a shirt
-  const tappable = await page.$$eval('[data-rest-squad] tr[data-rest]:not([aria-disabled])', rows => rows.map(r => Number(r.getAttribute('data-rest'))))
+  const tappable = await page.$$eval('[data-rest-squad] .tl-row[data-rest]:not(.off)', rows => rows.map(r => Number(r.getAttribute('data-rest'))))
   const incoming = tappable[0]
   const out = s.lineup[0]
-  await page.locator(`[data-rest-squad] tr[data-rest="${incoming}"]`).click()
-  ok(await page.locator(`[data-rest-squad] tr[data-rest="${incoming}"].held-row`).count() === 1, `${width}: a tapped name is held`)
-  await page.locator('.xv-split tbody tr').first().click()
+  await page.locator(`[data-rest-squad] .tl-row[data-rest="${incoming}"]`).click()
+  ok(await page.locator(`[data-rest-squad] .tl-row[data-rest="${incoming}"].held`).count() === 1, `${width}: a tapped name is held`)
+  await page.locator('[data-tl-slot] .tl-main').first().click()
   s = await state(); rest = await restIds()
   ok(s.lineup[0] === incoming, `${width}: name then shirt puts him in the 1 shirt`)
   ok(rest.includes(out) && !rest.includes(incoming), `${width}: the man he replaced is on the rest list, and he is off it`)
 
   // a shirt, then a name
-  await page.locator('.xv-split tbody tr').first().click()
-  await page.locator(`[data-rest-squad] tr[data-rest="${out}"]`).click()
+  await page.locator('[data-tl-slot] .tl-main').first().click()
+  await page.locator(`[data-rest-squad] .tl-row[data-rest="${out}"]`).click()
   s = await state()
   ok(s.lineup[0] === out, `${width}: shirt then name puts the first man back`)
 

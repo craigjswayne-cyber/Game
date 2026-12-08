@@ -151,7 +151,7 @@ try {
   // tap a slot twice to open the picker, then Clear slot, for every XV row
   let cleared = 0
   for (let i = 0; i < 15; i++) {
-    const row = page.locator('.xv-split .dtable tbody tr').nth(i)
+    const row = page.locator('[data-tl-slot] .tl-main').nth(i)
     if (!(await row.count())) continue
     await row.click({ timeout: 1200 }).catch(() => {})
     await row.click({ timeout: 1200 }).catch(() => {})

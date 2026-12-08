@@ -161,13 +161,13 @@ try {
   await page.click('.submenu-item >> text="Team"')
   // the team sheet opens on its list (the 1.9.20 sheet); the board of discs
   // is one switch away, and is measured too
-  await page.waitForSelector('.xv-split .dtable')
+  await page.waitForSelector('.xv-split .tl-row')
   await check('Team')
   await page.click('[data-sheet-view]')
   await page.waitForSelector('[data-xv-pitch]')
   await check('Team board')
   await page.click('[data-sheet-view]')
-  await page.waitForSelector('.xv-split .dtable')
+  await page.waitForSelector('.xv-split .tl-row')
 
   await page.click('.bottom-nav button[title="Hub"]')
   await page.click('.submenu-item >> text=Tactics')
