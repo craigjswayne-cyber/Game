@@ -1,7 +1,6 @@
 import { useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useStore } from '../../store'
-import { contractYear, facLevel, fmtMoney, fmtWage, operatingCost, pressAnswer, pressLabel, pressQuestion, weeklyCentral } from '../../game/model'
-import { CountUp } from '../CountUp'
+import { SEASON_WEEKS, contractYear, facLevel, fmtMoney, fmtWage, operatingCost, pressAnswer, pressLabel, pressQuestion, weeklyCentral } from '../../game/model'
 import type { GameState } from '../../game/model'
 import {
   CHARTER_SKU, buyOwnable, hasEntitlement,
@@ -11,12 +10,14 @@ import { endingText, type Ending } from '../purchase'
 import { canTownCollection } from '../../game/rewarded'
 import { staffWageBill } from '../../game/staff'
 import { OBJECTIVE_DEFS } from '../../game/objectives'
-import { boardTarget } from '../../game/chairman'
+import { boardTarget, chairWish } from '../../game/chairman'
+import { leaguePos } from '../../game/schedule'
+import { Crest } from '../crest'
 import { MARQUEE_SLOTS, capBill, capPosition, capWord, marqueeOpen, wageRoom } from '../../game/cap'
-import { SectionTitle, RewardedButton, spotNote } from '../components'
+import { RewardedButton, spotNote } from '../components'
 import { AdPlaceMark } from '../FloorAd'
 import { IcoClock, IcoOpen, IcoTick } from '../icons'
-import { t } from '../../game/i18n'
+import { ord, t } from '../../game/i18n'
 import { bookEvent, bookedThisWeek, eventFee, eventSlate, isCloseSeason } from '../../game/closeseason'
 import {
   CLAUSES, SLOTS, clauseActive, commercialWeekly, dealWeekly, endDealEarly, marketRate,
@@ -30,14 +31,19 @@ import { sheetOf } from '../../game/books'
 import { RELEASE_STEP, belowReserve, cashReserve, releasable, releaseBlock, releaseToBudget } from '../../game/treasury'
 import { requestFunds } from '../../game/season'
 import { optionParts, prose } from '../../game/quotes'
-import { OptionLabel } from '../OptionLabel'
 import { isBoardroom } from '../../game/media'
 import { INJECT_TIERS, injectionsLeft, userWageBudget, type InjectTier } from '../../game/grants'
-import { acc, accLine } from '../accent'
 import { proBlocksMoney } from '../../game/prochallenge'
 import '../styles/s9-common.css'
 import '../styles/s9-finances.css'
 import { FAN_CAUSES } from '../../game/fans'
+import { Disc } from '../Disc'
+import { Bar, Figure, FigureRow, Help, Meter, Notes, Ring, Section, Sheet, StatGrid, Tabs, Tag, TagRow, Timeline, type TagItem } from '../kit/index'
+import { brandLook } from '../../world/sponsors'
+
+/** a wage with its sign: room is a plus, over the limit a minus */
+const signedWage = (v: number) => `${v < 0 ? '−' : '+'}${fmtWage(Math.abs(v))}`
+const signedMoney = (v: number) => `${v < 0 ? '−' : '+'}${fmtMoney(Math.abs(v)).replace(/^-/, '')}`
 
 export default function Finances() {
   // two pages rather than one long scroll
@@ -57,6 +63,8 @@ export default function Finances() {
   const [allEarners, setAllEarners] = useState(false)
   // the ledger opens on its bottom line; the six lines behind it are a tap away
   const [ledgerOpen, setLedgerOpen] = useState(false)
+  // and so does the season's sheet: income against spending first, its lines a tap away
+  const [sheetOpen, setSheetOpen] = useState(false)
   // the balance sheet shows this season's books, or last season's closed ones
   const [sheetWhich, setSheetWhich] = useState<'now' | 'prev'>('now')
   const [relMsg, setRelMsg] = useState<string | null>(null)
@@ -94,636 +102,619 @@ export default function Finances() {
         const booked = bookedThisWeek(game)
         return (
           <>
-            <SectionTitle sub={t('close.slateSub')}>{t('close.title')}</SectionTitle>
-            {booked ? (
-              <div className="card"><div className="meta" style={{ padding: 10 }}>
-                {t('close.alreadyBooked')} ({t(`close.${booked}`)})
-              </div></div>
-            ) : (
-              /* THREE, DRAWN FROM WHAT THE GROUND CAN HOLD (owner, 1.5.8:
-                 "three options, an explainer each"). All seven were listed
-                 every week with the unavailable ones greyed out, which is a
-                 price list rather than a decision - and the greyed rows were
-                 an advert for an upgrade the Infrastructure page already
-                 sells properly. eventSlate picks the week's three and holds
-                 them steady, so the diary does not reshuffle under a thumb. */
-              <div className="tblwrap"><table className="dtable"><tbody>
-                {eventSlate(game).map(ev => (
-                  <tr key={ev.id}>
-                    <td className="name">
-                      {t(`close.${ev.id}`)}
-                      <div className="muted" style={{ fontSize: '0.6875rem' }}>{t(`close.${ev.id}D`)}</div>
-                      {/* the risk is named but never priced: which events can
-                          bite is knowledge worth having, and whether THIS one
-                          will is the part you are being asked to gamble on */}
-                      {ev.mishap > 0 && (
-                        <div className="muted" style={{ fontSize: '0.6875rem', color: 'var(--text-negative)' }}>{t('close.risk')}</div>
-                      )}
-                    </td>
-                    <td style={{ whiteSpace: 'nowrap' }}>
-                      <button className="btn ghost" style={{ fontSize: '0.75rem', padding: '12px 14px', minHeight: 44 }}
-                        onClick={() => { setDiaryMsg(bookEvent(game, ev.id)); touch() }}>
+            <Sheet className="f9-sheet f9-diary" data-fin-diary>
+              <Section title={t('close.title')} help="finances.diary">
+                {booked ? (
+                  <div className="f9-line">{t('close.alreadyBooked')} ({t(`close.${booked}`)})</div>
+                ) : (
+                  /* THREE, DRAWN FROM WHAT THE GROUND CAN HOLD (owner, 1.5.8:
+                     "three options, an explainer each"). eventSlate picks the
+                     week's three and holds them steady, so the diary does not
+                     reshuffle under a thumb. */
+                  eventSlate(game).map(ev => (
+                    <div className="f9-ev" key={ev.id}>
+                      <div className="f9-ev-t">
+                        <b>{t(`close.${ev.id}`)}</b>
+                        {/* the risk is named but never priced: which events can
+                            bite is knowledge worth having, and whether THIS one
+                            will is the part you are being asked to gamble on */}
+                        {ev.mishap > 0 && <Tag tone="danger">{t('close.risk')}</Tag>}
+                      </div>
+                      <div className="f9-line">{t(`close.${ev.id}D`)}</div>
+                      <button className="btn ghost block" onClick={() => { setDiaryMsg(bookEvent(game, ev.id)); touch() }}>
                         {t('close.fee', { fee: fmtMoney(eventFee(game, ev)) })}
                       </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody></table></div>
-            )}
-            {diaryMsg && <div className="card"><div className="meta" style={{ padding: 10 }}>{diaryMsg}</div></div>}
+                    </div>
+                  ))
+                )}
+                {diaryMsg && <div className="f9-said" role="status">{diaryMsg}</div>}
+              </Section>
+            </Sheet>
           </>
         )
       })()}
-      <div className="tab-bar seg9">
-        <button className={ftab === 'money' ? 'active' : ''} onClick={() => setFtab('money')}>{t('finances.tabFinances')}</button>
-        <button className={ftab === 'deals' ? 'active' : ''} onClick={() => setFtab('deals')}>{t('finances.tabCommercial')}</button>
-        <button className={ftab === 'cap' ? 'active' : ''} onClick={() => setFtab('cap')}>{t('finances.tabCapSquad')}</button>
-        <button className={ftab === 'board' ? 'active' : ''} onClick={() => setFtab('board')}>{t('finances.tabBoard')}</button>
-      </div>
-      {/* The other tabs keep a one-line summary of the money; the Finances tab
-          carries the full sheet below instead, so it does not say it twice. */}
-      {ftab !== 'money' && (
-        <div className="chips">
-          <span className="chip">{t('finances.cashInBank')} <b style={{ color: club.balance < 0 ? 'var(--text-negative)' : undefined }}><CountUp value={club.balance} format={fmtMoney} memo={`bal:${game.seed}`} /></b></span>
-          <span className="chip">{t('finances.transferLeft')} <b><CountUp value={club.budget} format={fmtMoney} memo={`budget:${game.seed}`} /></b></span>
-          <span className="chip">{t('finances.wageBill')} <b>{fmtWage(wages)}{t('common.perWeek')}</b></span>
-        </div>
-      )}
-      {ftab === 'money' && <>
-      {/* ---- THE BALANCE SHEET (1.8.0) ----
-          Owner: "Can we make the financial page more clear and like a balance
-          sheet. Balance in big at top, transfer money, wage bill with a + or
-          negative if over spending in red. Needs to be more a list. Attendance
-          isn't needed in this." The balance is the cash in the bank; then the
-          budgets as a list of label and amount; then the season's money in and
-          out, read from the books the engine keeps as it moves it (books.ts),
-          so the bottom line is the bank and never an estimate of it. The
-          actions that lived on this page sit under the sheet. */}
-      {/* two columns in landscape (scrollaudit: one column of sheet, ledger,
-          chart, treasury and earners measured 4.15 screenfuls at 844x390);
-          display:contents in portrait, where it is one list top to bottom */}
-      <div className="fin-cols"><div className="fin-col">
-      {/* THE TOP OF THE SHEET (2.0 stage 9, the Finances mockup): the cash in
-          gold, big, with the transfer budget beside it; then the week's wages
-          drawn against the budget and the cap, every figure the old list
-          carried still written under the bar. */}
-      {(() => {
+      <Tabs value={ftab} onChange={setFtab} label={t('titles.finances')} tabs={[
+        { id: 'money', label: t('finances.tabFinances') },
+        { id: 'deals', label: t('finances.tabCommercial') },
+        { id: 'cap', label: t('finances.tabCapSquad') },
+        { id: 'board', label: t('finances.tabBoard') },
+      ]} />
+      {/* The other tabs used to open on three chips of the money (cash, budget,
+          wage bill). Each tab now leads with its own figures, and the money
+          is the Finances tab's lead, so the chips said it twice (2.0 menus). */}
+      {ftab === 'money' && (() => {
+        // THE MONEY ON ONE SHEET (2.0 menus; the balance sheet of 1.8.0 and
+        // the stage 9 top, on the kit). The cash is the one big figure, in
+        // gold, with the season's line under it; then the season as income
+        // against spending, the wages against their budget, and the week
+        // ahead the same way. Every line of the old lists is still here,
+        // behind "Show the lines", each one a bar against the biggest.
         const wb = userWageBudget(game, club)
-        const cap = capPosition(game, club.id)
-        const signed = (v: number, fmt: (x: number) => string, suffix = '') => (
-          <span className={`lg-amt ${v < 0 ? 'bs-neg' : 'bs-pos'}`}>{v < 0 ? '−' : '+'}{fmt(Math.abs(v))}{suffix}</span>
-        )
-        // the bar: the bill against whichever of budget and cap is higher
-        const top = Math.max(wages, Number.isFinite(wb) ? wb : 0, cap.cap ?? 0) || 1
-        const pct = (v: number) => `${Math.min(100, Math.max(0, v / top * 100)).toFixed(1)}%`
-        return (
-          <div className="card f9-top" data-fin-top>
-            <div className="f9-cashrow">
-              <div className="bs-cash">
-                <div className="f9-l">{t('finances.cashInBank')}</div>
-                {/* the bank counts on from the figure this visit last showed (stage 8,
-                    CountUp.tsx): back from a week with a home gate, the gate goes in */}
-                <div className={`bs-cash-amt f9-cash${club.balance < 0 ? ' neg' : ''}`}><CountUp value={club.balance} format={fmtMoney} memo={`bal:${game.seed}`} /></div>
-              </div>
-              <div className="f9-budget">
-                <div className="f9-l">{t('finances.transferLeft')}</div>
-                <div className="f9-big n9"><CountUp value={club.budget} format={fmtMoney} memo={`budget:${game.seed}`} /></div>
-              </div>
-            </div>
-            <div className="f9-wages">
-              <div className="f9-whead">
-                <span className="f9-h">{t('finances.wageBill')}</span>
-                {Number.isFinite(wb) && (
-                  <span className="f9-room">{t('finances.wageHeadroom')} {signed(wageRoom(game, club), fmtWage, t('common.perWeek'))}</span>
-                )}
-              </div>
-              <div className="f9-bar" role="img" aria-label={`${t('finances.wageBill')} ${fmtWage(wages)}${t('common.perWeek')}`}>
-                <i className="f9-fill" style={{ width: pct(wages) }} />
-                {Number.isFinite(wb) && <i className="f9-tick budget" style={{ left: pct(wb) }} />}
-                {cap.cap != null && <i className="f9-tick cap" style={{ left: pct(cap.cap) }} />}
-              </div>
-              <div className="f9-keys">
-                <span><b className="n9">{fmtWage(wages)}</b>{t('common.perWeek')}</span>
-                <span className="f9-k budget">{t('finances.wageBudget')} <b className="n9">{Number.isFinite(wb) ? `${fmtWage(wb)}${t('common.perWeek')}` : t('finances.noLimit')}</b></span>
-                {cap.cap != null && <span className="f9-k cap">{t('finances.salaryCapRow')} <b className="n9">{fmtWage(cap.cap)}{t('common.perWeek')}</b></span>}
-              </div>
-              {/* the headroom counts what the rule counts (cap.ts wageRoom): the
-                  bill above is the whole payroll, so say why the two differ */}
-              {Number.isFinite(wb) && capBill(game, club) !== wages && (
-                <div className="meta f9-note">{t('finances.headroomNote')}</div>
-              )}
-              {cap.cap != null && (
-                <div className="ledger-row bs-strong f9-caproom">
-                  <span className="lg-what">{t('finances.capHeadroom')}</span>
-                  {signed(cap.headroom, fmtWage, t('common.perWeek'))}
-                </div>
-              )}
-            </div>
-          </div>
-        )
-      })()}
-      {(() => {
         const which = sheetWhich === 'prev' && game.booksPrev ? 'prev' : 'now'
         const sh = sheetOf(game, which)
-        if (!sh) return null
-        const net = sh.totalIn - sh.totalOut
         const LABEL: Record<string, string> = {
           deals: 'finances.bkDeals', bonus: 'finances.bkBonus', central: 'finances.lgBroadcast',
           gate: 'finances.bkGate', shop: 'finances.lgShop', sales: 'finances.bkSales', prize: 'finances.bkPrize',
           wages: 'finances.lgWages', staff: 'finances.lgStaff', upkeep: 'finances.lgUpkeep',
           works: 'finances.bkWorks', buys: 'finances.bkBuys', other: 'finances.bkOther',
         }
-        // a line that has not moved this season is left off: a sheet of
-        // zeroes in August is a list of things that have not happened
-        const rows = (xs: { line: string; amount: number }[]) => xs.filter(x => x.amount !== 0).map(x => (
-          <div className="ledger-row" key={x.line}>
-            <span className="lg-what">{t(LABEL[x.line])}</span>
-            <span className="lg-amt">{fmtMoney(x.amount)}</span>
-          </div>
-        ))
-        const hasOther = [...sh.income, ...sh.spend].some(x => x.line === 'other' && x.amount !== 0)
+        // ---- the week ahead ----
+        // Every line is read from the same functions the weekly settlement
+        // uses (weeklyFinance, season.ts), so the bottom line is the number
+        // that will hit the balance on Continue, less the one line nobody
+        // can know in advance: a home week's gate.
+        const staff = staffWageBill(game)
+        const upkeep = operatingCost(game)
+        const central = weeklyCentral(club)
+        const deals = commercialWeekly(game)
+        const shopLvl = facLevel(game, 'shop')
+        const shop = shopLvl > 0 ? Math.round(shopLvl * 9_000 * (0.6 + (game.fanMood ?? 60) / 100)) : 0
+        const weekIn = central + deals + shop, weekOut = wages + staff + upkeep
+        const weekNet = weekIn - weekOut
+        const weekTop = Math.max(weekIn, weekOut, 1)
+        const slots = SLOTS.filter(x => { const d = game.deals?.[x.id]; return !!d && d.until >= game.season }).length
+        const noted = (label: string, note?: string) => note ? <>{label} <small>{note}</small></> : label
+        const room = wageRoom(game, club)
+        const wageTop = Math.max(wages, Number.isFinite(wb) ? wb : 0, 1) * 1.08
         return (
-          <>
-            <SectionTitle sub={sh.fromWeek > 1 ? t('finances.sheetFrom', { w: sh.fromWeek }) : undefined}
-              right={game.booksPrev ? (
-                <span className="bs-seg" role="group">
-                  <button className={which === 'now' ? 'on' : ''} aria-pressed={which === 'now'} onClick={() => setSheetWhich('now')}>{t('finances.sheetThis')}</button>
-                  <button className={which === 'prev' ? 'on' : ''} aria-pressed={which === 'prev'} onClick={() => setSheetWhich('prev')}>{t('finances.sheetPrev')}</button>
-                </span>
-              ) : undefined}>
-              {t(which === 'prev' ? 'finances.sheetPrev' : 'finances.sheetThis')}
-            </SectionTitle>
-            <div className="card bs">
-              <div className="ledger-row">
-                <span className="lg-what">{t('finances.openingBal')}</span>
-                <span className="lg-amt">{fmtMoney(sh.opening)}</span>
+          <Sheet className="f9-sheet" data-fin-top>
+            <Section>
+              <FigureRow>
+                {/* the bank counts on from the figure this visit last showed (stage 8,
+                    CountUp.tsx): back from a week with a home gate, the gate goes in */}
+                <Figure size="lg" tone={club.balance < 0 ? 'danger' : 'gold'} value={club.balance} format={fmtMoney}
+                  label={t('finances.cashInBank')} memo={`bal:${game.seed}`} />
+                <Figure value={club.budget} format={fmtMoney} label={t('finances.transferLeft')} memo={`budget:${game.seed}`} />
+              </FigureRow>
+              <BalanceChart game={game} />
+            </Section>
+            {sh && (() => {
+              const net = sh.totalIn - sh.totalOut
+              const top = Math.max(sh.totalIn, sh.totalOut, 1)
+              // a line that has not moved this season is left off: a sheet of
+              // zeroes in August is a list of things that have not happened
+              const inc = sh.income.filter(x => x.amount !== 0), out = sh.spend.filter(x => x.amount !== 0)
+              const big = Math.max(1, ...inc.map(x => Math.abs(x.amount)), ...out.map(x => Math.abs(x.amount)))
+              return (
+                <Section title={t(which === 'prev' ? 'finances.sheetPrev' : 'finances.sheetThis')} help="finances.sheet"
+                  sub={sh.fromWeek > 1 ? t('finances.sheetFrom', { w: sh.fromWeek }) : undefined}
+                  right={game.booksPrev ? (
+                    <span className="bs-seg" role="group">
+                      <button className={which === 'now' ? 'on' : ''} aria-pressed={which === 'now'} onClick={() => setSheetWhich('now')}>{t('finances.sheetThis')}</button>
+                      <button className={which === 'prev' ? 'on' : ''} aria-pressed={which === 'prev'} onClick={() => setSheetWhich('prev')}>{t('finances.sheetPrev')}</button>
+                    </span>
+                  ) : undefined}>
+                  <div className="f9-inout">
+                    <Bar label={t('finances.income')} value={sh.totalIn} max={top} tone="action" figure={fmtMoney(sh.totalIn)} />
+                    <Bar label={t('finances.spending')} value={sh.totalOut} max={top} figure={fmtMoney(sh.totalOut)} />
+                  </div>
+                  <FigureRow className="f9-under">
+                    <Figure value={net} format={signedMoney} tone={net < 0 ? 'danger' : undefined} trend={net < 0 ? 'down' : net > 0 ? 'up' : 'flat'} label={t('finances.netShort')} still />
+                    <Figure value={sh.opening} format={fmtMoney} label={t('finances.openingBal')} still />
+                    {which === 'prev' && <Figure value={sh.closing} format={fmtMoney} tone={sh.closing < 0 ? 'danger' : undefined} label={t('finances.cashInBank')} still />}
+                  </FigureRow>
+                  {sheetOpen && (
+                    <div className="f9-lines" data-fin-lines>
+                      {inc.map(x => <Bar key={x.line} label={t(LABEL[x.line])} value={Math.abs(x.amount)} max={big} tone="action" figure={fmtMoney(x.amount)} />)}
+                      {out.length > 0 && inc.length > 0 && <hr className="f9-rule" />}
+                      {out.map(x => <Bar key={x.line} label={t(LABEL[x.line])} value={Math.abs(x.amount)} max={big} figure={fmtMoney(x.amount)} />)}
+                    </div>
+                  )}
+                  {(inc.length > 0 || out.length > 0) && (
+                    <button className="btn ghost block f9-more" aria-expanded={sheetOpen} onClick={() => setSheetOpen(v => !v)}>
+                      {t(sheetOpen ? 'finances.hideLedgerLines' : 'finances.showLedgerLines')}
+                    </button>
+                  )}
+                </Section>
+              )
+            })()}
+            <Section title={t('finances.wageBill')} help="finances.wageCap"
+              right={Number.isFinite(wb) ? <>{t('finances.wageHeadroom')} <b className={`k-n${room < 0 ? ' f9-neg' : ''}`}>{signedWage(room)}{t('common.perWeek')}</b></> : undefined}>
+              <div className="f9-capbar" role="img" aria-label={`${t('finances.wageBill')} ${fmtWage(wages)}${t('common.perWeek')}`}>
+                <Bar value={wages} max={wageTop} tick={Number.isFinite(wb) ? wb : undefined} tone={Number.isFinite(wb) && wages > wb ? 'danger' : 'action'} />
+                <FigureRow className="f9-capkey">
+                  <Figure size="sm" value={wages} format={fmtWage} unit={t('common.perWeek')} still label={t('finances.wageBill')} />
+                  <Figure size="sm" value={Number.isFinite(wb) ? fmtWage(wb) : t('finances.noLimit')} unit={Number.isFinite(wb) ? t('common.perWeek') : undefined} label={t('finances.wageBudget')} />
+                </FigureRow>
               </div>
-              <div className="bs-head">{t('finances.income')}</div>
-              {rows(sh.income)}
-              <div className="ledger-row bs-sub">
-                <span className="lg-what">{t('finances.totalIncome')}</span>
-                <span className="lg-amt">{fmtMoney(sh.totalIn)}</span>
+            </Section>
+            <Section title={t('finances.weeklyLedger')} help={isCloseSeason(game.week) ? undefined : 'finances.week'}
+              right={<Tag tone={weekNet >= 0 ? 'gold' : 'danger'}>{t(weekNet >= 0 ? 'finances.tagPaysWay' : 'finances.tagBlankLoss')}</Tag>}>
+              <div className="f9-inout">
+                <Bar label={t('finances.income')} value={weekIn} max={weekTop} tone="action" figure={fmtMoney(weekIn)} />
+                <Bar label={t('finances.spending')} value={weekOut} max={weekTop} figure={fmtMoney(weekOut)} />
               </div>
-              <div className="bs-head">{t('finances.spending')}</div>
-              {rows(sh.spend)}
-              <div className="ledger-row bs-sub">
-                <span className="lg-what">{t('finances.totalSpending')}</span>
-                <span className="lg-amt">{fmtMoney(sh.totalOut)}</span>
-              </div>
-              <div className="ledger-row bs-strong bs-net">
-                <span className="lg-what">{t('finances.netSeason')}</span>
-                <span className={`lg-amt ${net < 0 ? 'bs-neg' : 'bs-pos'}`}>{net < 0 ? '−' : '+'}{fmtMoney(Math.abs(net))}</span>
-              </div>
-              <div className="ledger-row bs-close">
-                <span className="lg-what">{t('finances.cashInBank')}</span>
-                <span className={`lg-amt${sh.closing < 0 ? ' bs-neg' : ''}`}>{fmtMoney(sh.closing)}</span>
-              </div>
-              {hasOther && <div className="meta bs-note">{t('finances.sheetOtherNote')}</div>}
-            </div>
-          </>
-        )
-      })()}
-      </div><div className="fin-col">
-      {/* ---- the week ahead ----
-          Every line below is read from the same functions the weekly
-          settlement uses - see weeklyFinance in season.ts - so the bottom line
-          here is the number that will hit the balance on Continue, not an
-          estimate of it, less the one line nobody can know in advance: a home
-          week's gate, which depends on the crowd on the day. The total says
-          so in words ("before gate receipts"). */}
-      <SectionTitle sub={t('finances.weeklyLedgerSub')}>{t('finances.weeklyLedger')}</SectionTitle>
-      <div className="card bs">
-        {(() => {
-          const staff = staffWageBill(game)
-          const upkeep = operatingCost(game)
-          const central = weeklyCentral(club)
-          const deals = commercialWeekly(game)
-          const shopLvl = facLevel(game, 'shop')
-          const shop = shopLvl > 0 ? Math.round(shopLvl * 9_000 * (0.6 + (game.fanMood ?? 60) / 100)) : 0
-          const net = central + deals + shop - wages - staff - upkeep
-          const line = (label: string, amount: number, note?: string) => (
-            <div className="ledger-row" key={label}>
-              <span className="lg-what">{label}{note ? <span className="muted"> {note}</span> : null}</span>
-              <span className="lg-amt">{amount < 0 ? '−' : ''}{fmtMoney(Math.abs(amount))}</span>
-            </div>
-          )
-          return (
-            <>
-              {ledgerOpen && <>
-                {line(t('finances.lgCommercialDeals'), deals, t('finances.lgSlotsSold', { n: SLOTS.filter(x => { const d = game.deals?.[x.id]; return !!d && d.until >= game.season }).length }))}
-                {line(t('finances.lgBroadcast'), central)}
-                {shop > 0 && line(t('finances.lgShop'), shop, t('finances.lgShopLevel', { n: shopLvl }))}
-                {line(t('finances.lgWages'), -wages, t('finances.lgMen', { n: club.players.length }))}
-                {line(t('finances.lgStaff'), -staff)}
-                {line(t('finances.lgUpkeep'), -upkeep)}
-              </>}
-              <div className="ledger-row bs-strong">
-                <span className="lg-what">{t('finances.lgTotal')}</span>
-                <span className={`lg-amt ${net < 0 ? 'bs-neg' : 'bs-pos'}`}>{net < 0 ? '−' : '+'}{fmtMoney(Math.abs(net))}</span>
-              </div>
-              <div className="meta" style={{ marginTop: 6 }}>{t(net >= 0 ? 'finances.paysItsWay' : 'finances.losesMoney')}</div>
+              <FigureRow className="f9-under">
+                <Figure value={weekNet} format={signedMoney} tone={weekNet < 0 ? 'danger' : undefined} label={t('finances.weekNet')} still />
+              </FigureRow>
+              {ledgerOpen && (
+                <div className="f9-lines" data-fin-lines>
+                  <Bar label={noted(t('finances.lgCommercialDeals'), t('finances.lgSlotsSold', { n: slots }))} value={deals} max={weekTop} tone="action" figure={fmtMoney(deals)} />
+                  <Bar label={t('finances.lgBroadcast')} value={central} max={weekTop} tone="action" figure={fmtMoney(central)} />
+                  {shop > 0 && <Bar label={noted(t('finances.lgShop'), t('finances.lgShopLevel', { n: shopLvl }))} value={shop} max={weekTop} tone="action" figure={fmtMoney(shop)} />}
+                  <hr className="f9-rule" />
+                  <Bar label={noted(t('finances.lgWages'), t('finances.lgMen', { n: club.players.length }))} value={wages} max={weekTop} figure={fmtMoney(wages)} />
+                  <Bar label={t('finances.lgStaff')} value={staff} max={weekTop} figure={fmtMoney(staff)} />
+                  <Bar label={t('finances.lgUpkeep')} value={upkeep} max={weekTop} figure={fmtMoney(upkeep)} />
+                </div>
+              )}
               {/* a full-width row, not an inline chip: the tap floor is 44px (tapsize, geosweep) */}
-              <button className="btn ghost block" style={{ marginTop: 6 }} onClick={() => setLedgerOpen(v => !v)}>
+              <button className="btn ghost block f9-more" aria-expanded={ledgerOpen} onClick={() => setLedgerOpen(v => !v)}>
                 {t(ledgerOpen ? 'finances.hideLedgerLines' : 'finances.showLedgerLines')}
               </button>
-            </>
-          )
-        })()}
-      </div>
-      <BalanceChart game={game} />
-      {/* THE TREASURY (user: "should be able to transfer balance into
-          transfer money"). The button and the engine read one predicate
-          (releaseBlock), so when the move is off the button says why - the
-          reason in front of the decision, not a refusal after it. */}
-      {(() => {
-        // A SLIDING BAR, NOT A BUTTON YOU PRESS EIGHT TIMES (owner, v1.1.12:
-        // "board finances - it should be a sliding bar for money in the
-        // club/transfer money"). Moving £4m used to be eight taps of a fixed
-        // £500k button, and the reserve - the thing that actually governs how
-        // much you have - was a sentence underneath rather than a stop on the
-        // control. The bar's right-hand end IS the reserve: it is drawn now
-        // instead of explained, and at a skint club it simply has no travel.
-        const block = releaseBlock(game)
-        const most = releasable(game)
-        const amount = Math.max(RELEASE_STEP, Math.min(most, relAmt || RELEASE_STEP))
-        return (
-          <>
-            {relMsg && <div className="card" style={{ ...acc('var(--gold)') }}>{relMsg}</div>}
-            <div className="card">
-              <div className="fact-label">{t('finances.treasurySlide')}</div>
-              {most > 0 && (
-                <>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '8px 0 2px' }}>
-                    <input type="range" style={{ flex: 1 }}
-                      min={RELEASE_STEP} max={most} step={RELEASE_STEP}
-                      value={amount} aria-label={t('finances.treasurySlide')} aria-valuetext={fmtMoney(amount)}
-                      onChange={e => setRelAmt(Number(e.target.value))} />
-                    <b style={{ minWidth: 74, textAlign: 'right' }}>{fmtMoney(amount)}</b>
-                  </div>
-                  {/* THE RESERVE IS A LINE ON THE BAR NOW, NOT ITS FAR END
-                      (owner, v1.1.13: "when moving money it doesnt let me
-                      transfer everything?"). It used to stop the slider dead,
-                      which at Northampton's opening balance of £2.4m against a
-                      £17.0m reserve meant no travel at all - the control read
-                      as broken from the first week of every career. The whole
-                      balance moves now, and the readout says which side of the
-                      line the manager is standing on before he commits. */}
-                  {(() => {
-                    const under = belowReserve(game, amount)
-                    const safe = Math.max(0, club.balance - cashReserve(game))
-                    return (
-                      <div className="meta" style={{ fontSize: '0.75rem', marginBottom: 8, color: under > 0 ? 'var(--text-negative)' : undefined }}>
+            </Section>
+            {/* THE TREASURY (user: "should be able to transfer balance into
+                transfer money"). The button and the engine read one predicate
+                (releaseBlock), so when the move is off the page says why: the
+                reason in front of the decision, not a refusal after it. */}
+            {(() => {
+              // A SLIDING BAR, NOT A BUTTON YOU PRESS EIGHT TIMES (owner, v1.1.12).
+              // THE RESERVE IS A LINE ON THE BAR, NOT ITS FAR END (owner, v1.1.13:
+              // "when moving money it doesnt let me transfer everything?"): the
+              // whole balance moves, and the readout says which side of the line
+              // the manager is standing on before he commits.
+              const block = releaseBlock(game)
+              const most = releasable(game)
+              const amount = Math.max(RELEASE_STEP, Math.min(most, relAmt || RELEASE_STEP))
+              const under = belowReserve(game, amount)
+              const safe = Math.max(0, club.balance - cashReserve(game))
+              return (
+                <Section title={t('finances.treasurySlide')} help="finances.reserve" data-fin-treasury>
+                  {relMsg && <div className="f9-said f9-first" role="status">{relMsg}</div>}
+                  <FigureRow>
+                    <Figure value={most > 0 ? amount : 0} format={fmtMoney} tone={most > 0 && under > 0 ? 'danger' : undefined} still label={t('finances.treasurySlide')} className="f9-hidel" />
+                    <Figure value={cashReserve(game)} format={fmtMoney} still label={t('finances.wageFloat')} />
+                  </FigureRow>
+                  {most > 0 && (
+                    <>
+                      <input type="range" className="f9-range"
+                        min={RELEASE_STEP} max={most} step={RELEASE_STEP}
+                        value={amount} aria-label={t('finances.treasurySlide')} aria-valuetext={fmtMoney(amount)}
+                        onChange={e => setRelAmt(Number(e.target.value))} />
+                      <div className={`f9-line${under > 0 ? ' danger' : ''}`}>
                         {under > 0
                           ? t('finances.treasuryDeep', { under: fmtMoney(under) })
                           : t('finances.treasurySafe', { safe: fmtMoney(safe) })}
                       </div>
-                    )
-                  })()}
-                </>
+                    </>
+                  )}
+                  <button className="btn ghost block f9-more" disabled={!!block}
+                    onClick={() => { const r = releaseToBudget(game, amount); setRelMsg(r.msg); setRelAmt(0); touch() }}>
+                    {most > 0 ? t('finances.treasuryMove', { amount: fmtMoney(amount) }) : t('finances.moveMoney', { amount: fmtMoney(RELEASE_STEP) })}
+                  </button>
+                  {block && <div className="f9-line">{block}</div>}
+                </Section>
+              )
+            })()}
+            {/* ---- THE BOARD'S OWN CHEQUE, WHERE THE MONEY MOVES ----
+                Owner, 1.5.8: the injections belong on Finances, under the
+                transfer of money. It is a SIGNPOST, not a second till: an
+                injection is a consumable, and two copies of that flow is two
+                places for a receipt to be eaten, so this points at the door. */}
+            {tillOpen() && !game.unemployed && !proBlocksMoney(game) && (() => {
+              const tiers = Object.keys(INJECT_TIERS) as InjectTier[]
+              const left = tiers.reduce((n, tr) => n + injectionsLeft(game, tr), 0)
+              if (left <= 0) return null
+              return <Section title={t('store.funding')} sub={t('store.fundingLine')} more={{ label: t('store.title'), onClick: () => go('supporter') }} data-fin-funding />
+            })()}
+            <Section title={t('finances.topEarners')}>
+              <div className="tblwrap"><table className="dtable">
+                <thead><tr><th>{t('squad.colName')}</th><th className="num">{t('finances.colWage')}</th><th className="num">{t('squad.colUntil')}</th><th className="num">{t('squad.colValue')}</th></tr></thead>
+                <tbody>
+                  {(allEarners ? topEarners : topEarners.slice(0, 5)).map(p => (
+                    <tr key={p.id}>
+                      <td className="name">{p.name}</td>
+                      <td className="num">{fmtWage(p.wage)}</td>
+                      <td className="num">{contractYear(p.contractEnds)}</td>
+                      <td className="num">{fmtMoney(p.value)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table></div>
+              {topEarners.length > 5 && (
+                <button className="btn ghost block f9-more" onClick={() => setAllEarners(v => !v)}>
+                  {t(allEarners ? 'finances.showFewerEarners' : 'finances.showAllEarners', { n: topEarners.length })}
+                </button>
               )}
-              <button className="btn ghost block" disabled={!!block}
-                onClick={() => { const r = releaseToBudget(game, amount); setRelMsg(r.msg); setRelAmt(0); touch() }}>
-                {most > 0 ? t('finances.treasuryMove', { amount: fmtMoney(amount) }) : t('finances.moveMoney', { amount: fmtMoney(RELEASE_STEP) })}
-              </button>
-              <div className="meta" style={{ paddingTop: 6, fontSize: '0.75rem' }}>
-                {block ?? t('finances.reserveNote', { reserve: fmtMoney(cashReserve(game)), step: fmtMoney(RELEASE_STEP) })}
-              </div>
-            </div>
-          </>
+            </Section>
+          </Sheet>
         )
       })()}
-      {/* ---- THE BOARD'S OWN CHEQUE, WHERE THE MONEY MOVES ----
-          Owner, 1.5.8: the injections belong on Finances, under the transfer
-          of money. A manager who has just dragged the treasury slider to its
-          stop and still cannot afford the signing has answered the question
-          this card asks, and the only place it was offered was the Store.
-
-          It is a SIGNPOST, not a second till. An injection is a consumable:
-          buy, land, consume the receipt, survive a throw in the middle (see
-          landInjection and the v1.1.17 note above it). Two copies of that
-          flow is two places for a receipt to be eaten, so this one points at
-          the door rather than cutting a new one. */}
-      {tillOpen() && !game.unemployed && !proBlocksMoney(game) && (() => {
-        const tiers = Object.keys(INJECT_TIERS) as InjectTier[]
-        const left = tiers.reduce((n, tr) => n + injectionsLeft(game, tr), 0)
-        if (left <= 0) return null
-        return (
-          <button className="card" onClick={() => go('supporter')}
-            style={{ ...acc('var(--gold)'), width: 'calc(100% - 24px)', boxSizing: 'border-box', textAlign: 'left', display: 'block' }}>
-            <div className="fact-label">{t('store.funding')}</div>
-            <div className="meta" style={{ marginTop: 2 }}>{t('store.fundingLine')}</div>
-            <div className="meta" style={{ marginTop: 6, color: 'var(--gold)', fontWeight: 700 }}>{t('store.title')}</div>
-          </button>
-        )
-      })()}
-      <SectionTitle>{t('finances.topEarners')}</SectionTitle>
-      <div className="tblwrap"><table className="dtable">
-        <thead><tr><th>{t('squad.colName')}</th><th className="num">{t('finances.colWage')}</th><th className="num">{t('squad.colUntil')}</th><th className="num">{t('squad.colValue')}</th></tr></thead>
-        <tbody>
-          {(allEarners ? topEarners : topEarners.slice(0, 5)).map(p => (
-            <tr key={p.id}>
-              <td className="name">{p.name}</td>
-              <td className="num">{fmtWage(p.wage)}</td>
-              <td className="num">{contractYear(p.contractEnds)}</td>
-              <td className="num">{fmtMoney(p.value)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table></div>
-      {topEarners.length > 5 && (
-        <button className="btn ghost block" onClick={() => setAllEarners(v => !v)}>
-          {t(allEarners ? 'finances.showFewerEarners' : 'finances.showAllEarners', { n: topEarners.length })}
-        </button>
-      )}
-      </div></div>
-      </>}
       {/* ---- the commercial department (F30; the negotiating table, 1.8.0) ----
           Four things to sell, and what is in each slot right now. An offer is
           the sponsor's opening position, not a price: tapping Negotiate sits
           the manager down with them (sponsortalks.ts). The odds of a push are
           never printed, only the sponsor's mood, because the owner asked for a
           gamble and a printed percentage is a calculation. */}
-      {ftab === 'deals' && <>
-        <SectionTitle sub={t('finances.commercialSub', { amount: fmtMoney(commercialWeekly(game)), n: SLOTS.filter(x => { const d = game.deals?.[x.id]; return !!d && d.until >= game.season }).length })}>
-          {t('finances.commercialDept')}
-        </SectionTitle>
-        {dealMsg && <div className="card" style={{ ...acc('var(--gold)') }}><div className="meta">{dealMsg}</div></div>}
-        {/* v1.1.5, "the commercial page is very messy, too much text": the
-            slot blurbs and the advice card are gone - the label, the deal and
-            the offers say it all. The early exit stays: end a live deal and
-            three new parties present themselves at once, on wider terms than
-            the season's standard three (offersFor, dealReroll). */}
-        {SLOTS.map(slot => {
-          const live = game.deals?.[slot.id]
-          const inTerm = !!live && live.until >= game.season
-          const mkt = marketRate(club.rep, slot.id)
-          const ending = endArm === slot.id
-          const talks = talksOf(game)
-          const talk = talks.open[slot.id]
-          const gone = talks.gone[slot.id] ?? []
-          const ended = talks.ended?.[slot.id]
-          const years = (n: number) => n === 1 ? t('finances.oneSeason') : t('finances.seasons', { n })
-          return (
-            <div className="card" key={slot.id}>
-              <div className="fact-label">{t(slot.name)}</div>
-              {inTerm && (
-                <>
-                  <div className="meta" style={{ marginTop: 4 }}>
-                    {t(live!.auto ? 'finances.dealStopgap' : live!.perf ? 'finances.dealPerf' : 'finances.dealLive', { sponsor: live!.sponsor, weekly: fmtMoney(dealWeekly(game, live!)), year: String(2026 + live!.until) })}
-                    {!live!.perf && live!.weekly < mkt * 0.92 && <span className="muted"> · {t('finances.underMarket', { rate: fmtMoney(mkt) })}</span>}
+      {ftab === 'deals' && (() => {
+        // SPONSORS AS THEIR BOARDS (2.0 menus). Each slot is one row: the
+        // sponsor as the advert board the ground wears for it (world/sponsors
+        // brandLook, the same look as pitch-side), what it pays in gold, and
+        // the term on a line every row shares, so the longest deal is the
+        // longest line. The small print is in the Notes at the foot.
+        const talks = talksOf(game)
+        const liveOf = (id: typeof SLOTS[number]['id']) => { const d = game.deals?.[id]; return d && d.until >= game.season ? d : null }
+        const sold = SLOTS.filter(x => liveOf(x.id)).length
+        const ends = SLOTS.map(x => liveOf(x.id)?.until).filter((x): x is number => x != null)
+        // the line runs from this summer to at least five summers on
+        const horizon = Math.max(5, ...ends.map(u => u + 1 - game.season))
+        const nowAt = Math.min(1, game.week / SEASON_WEEKS) / horizon
+        const years = (n: number) => n === 1 ? t('finances.oneSeason') : t('finances.seasons', { n })
+        const print: { slot: string; lines: string[] }[] = []
+        return (
+          <Sheet className="f9-sheet" data-fin-deals>
+            <Section title={t('finances.commercialDept')} help="finances.deals">
+              <FigureRow>
+                <Figure size="lg" tone="gold" value={commercialWeekly(game)} format={fmtMoney} unit={t('common.perWeek')} label={t('finances.sponsorIncome')} memo={`deals:${game.seed}`} />
+                <Figure value={<>{sold}<small>/{SLOTS.length}</small></>} label={t('finances.slotsSold')} />
+                {ends.length > 0 && <Figure value={2026 + Math.min(...ends)} still label={t('finances.nextToEnd')} />}
+              </FigureRow>
+              {dealMsg && <div className="f9-said" role="status">{dealMsg}</div>}
+            </Section>
+            {/* v1.1.5, "the commercial page is very messy, too much text": the
+                slot blurbs and the advice card are gone. The early exit stays:
+                end a live deal and three new parties present themselves at
+                once, on wider terms than the season's standard three
+                (offersFor, dealReroll). */}
+            {SLOTS.map(slot => {
+              const live = liveOf(slot.id)
+              const mkt = marketRate(club.rep, slot.id)
+              const ending = endArm === slot.id
+              const talk = talks.open[slot.id]
+              const gone = talks.gone[slot.id] ?? []
+              const ended = talks.ended?.[slot.id]
+              const tags: TagItem[] = []
+              const lines: string[] = []
+              if (live) {
+                if (live.auto) tags.push({ text: t('finances.tagStopgap') })
+                if (live.perf) {
+                  const line = t('finances.dealPerfBonus', { amount: fmtMoney(live.perf.league + live.perf.title + live.perf.final + live.perf.tries), n: live.perf.target })
+                  tags.push({ text: t('finances.tagBonuses'), tone: 'gold', title: line }); lines.push(line)
+                }
+                if (live.clause !== 'none') {
+                  const paying = clauseActive(game, live.clause)
+                  const line = `${t(CLAUSES[live.clause].text)} ${t(paying ? 'finances.payingNow' : 'finances.notPaying')}`
+                  tags.push({ text: t(`finances.clauseTag_${live.clause}`), tone: paying ? 'gold' : undefined, title: line }); lines.push(line)
+                }
+                if (!live.perf && live.weekly < mkt * 0.92) {
+                  const line = t('finances.underMarket', { rate: fmtMoney(mkt) })
+                  tags.push({ text: t('finances.tagUnderMarket'), tone: 'info', title: line }); lines.push(line)
+                }
+                if (!live.auto && game.dealEndedSeason?.[slot.id] === game.season) lines.push(t('finances.endedThisSeason'))
+              }
+              if (lines.length) print.push({ slot: t(slot.name), lines })
+              const canEnd = !!live && !live.auto && game.dealEndedSeason?.[slot.id] !== game.season
+              return (
+                <Section key={slot.id} className="f9-deal" data-deal={slot.id}>
+                  <div className="f9-deal-top">
+                    <span className="f9-deal-l">{t(slot.name)}</span>
+                    {live
+                      ? <b className="k-n f9-deal-v">{fmtMoney(dealWeekly(game, live))}<small>{t('common.perWeek')}</small></b>
+                      : <span className="f9-deal-rate"><Tag tone="danger">{t('finances.unsold').replace(/[.。]$/, '')}</Tag><b className="k-n">{fmtMoney(mkt)}<small>{t('common.perWeek')}</small></b><small>{t('finances.goingRate')}</small></span>}
                   </div>
-                  {live!.perf && (
-                    <div className="meta muted">
-                      {t('finances.dealPerfBonus', { amount: fmtMoney(live!.perf.league + live!.perf.title + live!.perf.final + live!.perf.tries), n: live!.perf.target })}
+                  {live && (
+                    <div className="f9-deal-mid">
+                      <SponsorBoard name={live.sponsor} />
+                      <Timeline label={t('finances.dealLive', { sponsor: live.sponsor, weekly: fmtMoney(dealWeekly(game, live)), year: String(2026 + live.until) })}
+                        now={nowAt} points={[{ at: (live.until + 1 - game.season) / horizon, label: String(2026 + live.until), tone: 'gold', big: true, show: true }]} />
                     </div>
                   )}
-                  {live!.clause !== 'none' && (
-                    <div className="meta muted">
-                      {t(CLAUSES[live!.clause].text)}{' '}
-                      <b style={{ color: clauseActive(game, live!.clause) ? 'var(--text-positive)' : undefined }}>
-                        {t(clauseActive(game, live!.clause) ? 'finances.payingNow' : 'finances.notPaying')}
-                      </b>
+                  {live && (tags.length > 0 || canEnd) && (
+                    <div className="f9-deal-foot">
+                      <TagRow tags={tags} />
+                      {canEnd && !ending && <button type="button" className="f9-link" onClick={() => setEndArm(slot.id)}>{t('finances.endShort')}</button>}
                     </div>
                   )}
-                  {!live!.auto && game.dealEndedSeason?.[slot.id] === game.season && (
-                    <div className="meta muted" style={{ marginTop: 6 }}>{t('finances.endedThisSeason')}</div>
-                  )}
-                  {!live!.auto && game.dealEndedSeason?.[slot.id] !== game.season && (ending ? (
-                    <div className="btn-row" style={{ marginTop: 6 }}>
-                      <button className="btn danger" onClick={() => { setEndArm(null); setDealMsg(endDealEarly(game, slot.id)); touch() }}>
-                        {t('finances.endConfirm')}
-                      </button>
+                  {canEnd && ending && (
+                    <div className="btn-row f9-acts">
+                      <button className="btn danger" onClick={() => { setEndArm(null); setDealMsg(endDealEarly(game, slot.id)); touch() }}>{t('finances.endConfirm')}</button>
                       <button className="btn ghost" onClick={() => setEndArm(null)}>{t('till.charterStay')}</button>
                     </div>
-                  ) : (
-                    <button className="btn ghost tiny" style={{ marginTop: 6 }} onClick={() => setEndArm(slot.id)}>
-                      {t('finances.endEarly')}
-                    </button>
-                  ))}
-                </>
-              )}
-              {!inTerm && (
-                <div className="meta" style={{ marginTop: 4 }}>
-                  <b>{t('finances.unsold')}</b>{t('finances.unsoldRest', { rate: fmtMoney(mkt) })}
-                </div>
-              )}
-              {slotOpen(game, slot.id) && talk && (() => {
-                // ---- a negotiation in progress ----
-                const p = walkChance(talk, 'ask', mkt, leverage(game))
-                const mood = moodOf(p)
-                const terms = perfTerms(game, talk.fee, talk.structure)
-                const final = talk.moves >= MAX_MOVES
-                // the sponsor's reply is on the talk itself (talk.last), so the
-                // tap only has to clear the last handshake and redraw
-                const act = () => { setDealMsg(null); touch() }
-                return (
-                  <div className="talk">
-                    <div className="talk-head">
-                      <b>{talk.sponsor}</b>
-                      <span className={`talk-mood m-${mood}`}>{t('finances.talkMood')}: {t(`finances.mood_${mood}`)}</span>
-                    </div>
-                    {talk.last && <div className="talk-said">{t(talk.last.k, talk.last.v)}</div>}
-                    <div className="fact-label" style={{ marginTop: 8 }}>{t('finances.talkStructure')}</div>
-                    <div className="talk-struct" role="group">
-                      {(Object.keys(STRUCTURES) as Structure[]).map(s => (
-                        <button key={s} className={talk.structure === s ? 'on' : ''} aria-pressed={talk.structure === s}
-                          disabled={final && talk.structure !== s}
-                          onClick={() => { restructure(game, slot.id, s); act() }}>{t(STRUCTURES[s].label)}</button>
-                      ))}
-                    </div>
-                    <div className="meta muted" style={{ marginTop: 4 }}>{t(STRUCTURES[talk.structure].desc)}</div>
-                    <div className="fact-label" style={{ marginTop: 8 }}>{t('finances.talkOnTable')}</div>
-                    <div className="ledger-row">
-                      <span className="lg-what">{t('finances.talkGuaranteed')}</span>
-                      <span className="lg-amt"><CountUp value={terms.weekly} format={fmtWage} />{t('common.perWeek')} · {years(talk.years)}</span>
-                    </div>
-                    {terms.perf && <>
-                      <div className="ledger-row">
-                        <span className="lg-what">{t('finances.bonusLeague', { n: terms.perf.target })}</span>
-                        <span className="lg-amt"><CountUp value={terms.perf.league} format={fmtMoney} /></span>
-                      </div>
-                      <div className="ledger-row">
-                        <span className="lg-what">{t('finances.bonusTitle')}</span>
-                        <span className="lg-amt"><CountUp value={terms.perf.title} format={fmtMoney} /></span>
-                      </div>
-                      <div className="ledger-row">
-                        <span className="lg-what">{t('finances.bonusFinal')}</span>
-                        <span className="lg-amt"><CountUp value={terms.perf.final} format={fmtMoney} /></span>
-                      </div>
-                      <div className="ledger-row">
-                        <span className="lg-what">{t('finances.bonusTries', { n: terms.perf.target })}</span>
-                        <span className="lg-amt"><CountUp value={terms.perf.tries} format={fmtMoney} /></span>
-                      </div>
-                      <div className="ledger-row bs-sub">
-                        <span className="lg-what">{t('finances.talkBonusMax')}</span>
-                        <span className="lg-amt"><CountUp value={terms.perf.league + terms.perf.title + terms.perf.final + terms.perf.tries} format={fmtMoney} /></span>
-                      </div>
-                    </>}
-                    {talk.clause !== 'none' && talk.structure === 'flat' && (
-                      <div className="meta muted" style={{ marginTop: 4 }}>{t(CLAUSES[talk.clause].text)}</div>
-                    )}
-                    <div className="meta" style={{ marginTop: 6, fontWeight: 700 }}>
-                      {final ? t('finances.talkFinalTag') : t('finances.talkMoves', { n: MAX_MOVES - talk.moves })}
-                    </div>
-                    <div className="talk-acts">
-                      <button className="btn gold" onClick={() => { setDealMsg(acceptTalk(game, slot.id)); touch() }}>{t('finances.talkAccept')}</button>
-                      <button className="btn ghost" disabled={final} onClick={() => { pushTalk(game, slot.id, 'ask'); act() }}>{t('finances.talkAsk')}</button>
-                      <button className="btn ghost" disabled={final} onClick={() => { pushTalk(game, slot.id, 'demand'); act() }}>{t('finances.talkDemand')}</button>
-                      <button className="btn ghost" onClick={() => { breakOff(game, slot.id); act() }}>{t('finances.talkBreak')}</button>
-                    </div>
-                    <div className="meta muted" style={{ marginTop: 6 }}>{t('finances.talkHint')}</div>
-                  </div>
-                )
-              })()}
-              {slotOpen(game, slot.id) && !talk && (() => {
-                const offers = offersFor(game, slot.id)
-                const left = offers.filter(o => !gone.includes(o.sponsor)).length
-                return (
-                  <>
-                    {ended && <div className="talk-said" style={{ marginTop: 6 }}>{t(ended.k, ended.v)}</div>}
-                    {offers.map((o, i) => {
-                      const walked = gone.includes(o.sponsor)
-                      return (
-                        <div className="ledger-row" key={i} style={{ alignItems: 'center' }}>
-                          <span className="lg-what">
-                            <b>{o.sponsor}</b>{' '}
-                            <span className="muted">
-                              {t('finances.offerMeta', { weekly: fmtMoney(o.weekly), years: years(o.years), pct: Math.round(o.vsMarket * 100) })}
-                            </span>
-                            {o.clause !== 'none' && <div className="meta muted">{t(CLAUSES[o.clause].text)}</div>}
-                          </span>
-                          {walked
-                            ? <span className="meta" style={{ color: 'var(--text-negative)', fontWeight: 700 }}>{t('finances.walkedTag')}</span>
-                            : <button className="btn gold tiny" onClick={() => { setDealMsg(null); openTalk(game, slot.id, i); touch() }}>{t('finances.negotiate')}</button>}
+                  )}
+                  {slotOpen(game, slot.id) && talk && (() => {
+                    // ---- a negotiation in progress ----
+                    const p = walkChance(talk, 'ask', mkt, leverage(game))
+                    const mood = moodOf(p)
+                    const terms = perfTerms(game, talk.fee, talk.structure)
+                    const final = talk.moves >= MAX_MOVES
+                    // the sponsor's reply is on the talk itself (talk.last), so the
+                    // tap only has to clear the last handshake and redraw
+                    const act = () => { setDealMsg(null); touch() }
+                    return (
+                      <div className="f9-talk" data-talk={slot.id}>
+                        <div className="f9-deal-mid">
+                          <SponsorBoard name={talk.sponsor} />
+                          <span className="f9-mood"><small>{t('finances.talkMood')}</small><Tag tone={mood === 'wary' ? 'gold' : mood === 'impatient' ? 'danger' : undefined}>{t(`finances.mood_${mood}`)}</Tag></span>
                         </div>
-                      )
-                    })}
-                    {left === 0 && <div className="meta" style={{ marginTop: 6 }}>{t('finances.allGone')}</div>}
-                  </>
-                )
-              })()}
-            </div>
-          )
-        })}
-      </>}
+                        {talk.last && <div className="f9-said">{t(talk.last.k, talk.last.v)}</div>}
+                        <div className="f9-sub"><span>{t('finances.talkStructure')}</span><Help id="finances.talks" /></div>
+                        <div className="talk-struct" role="group" aria-label={t('finances.talkStructure')}>
+                          {(Object.keys(STRUCTURES) as Structure[]).map(st => (
+                            <button key={st} className={talk.structure === st ? 'on' : ''} aria-pressed={talk.structure === st}
+                              disabled={final && talk.structure !== st}
+                              onClick={() => { restructure(game, slot.id, st); act() }}>{t(STRUCTURES[st].label)}</button>
+                          ))}
+                        </div>
+                        <div className="f9-sub"><span>{t('finances.talkOnTable')}</span></div>
+                        <FigureRow>
+                          <Figure tone="gold" value={terms.weekly} format={fmtWage} unit={t('common.perWeek')} label={t('finances.talkGuaranteed')} />
+                          <Figure value={years(talk.years)} label={t('finances.term')} />
+                          {terms.perf && <Figure value={terms.perf.league + terms.perf.title + terms.perf.final + terms.perf.tries} format={fmtMoney} label={t('finances.talkBonusMax')} />}
+                        </FigureRow>
+                        {terms.perf && (
+                          <StatGrid cols={2} className="f9-bonus" items={[
+                            { n: fmtMoney(terms.perf.league), l: t('finances.bonusLeague', { n: terms.perf.target }) },
+                            { n: fmtMoney(terms.perf.title), l: t('finances.bonusTitle') },
+                            { n: fmtMoney(terms.perf.final), l: t('finances.bonusFinal') },
+                            { n: fmtMoney(terms.perf.tries), l: t('finances.bonusTries', { n: terms.perf.target }) },
+                          ]} />
+                        )}
+                        {talk.clause !== 'none' && talk.structure === 'flat' && <div className="f9-line">{t(CLAUSES[talk.clause].text)}</div>}
+                        <div className="f9-moves">
+                          {final ? <Tag tone="gold">{t('finances.talkFinalTag')}</Tag> : <Meter label={t('finances.movesLeft')} level={MAX_MOVES - talk.moves} max={MAX_MOVES} tone="gold" />}
+                        </div>
+                        <div className="talk-acts">
+                          <button className="btn gold" onClick={() => { setDealMsg(acceptTalk(game, slot.id)); touch() }}>{t('finances.talkAccept')}</button>
+                          <button className="btn ghost" disabled={final} onClick={() => { pushTalk(game, slot.id, 'ask'); act() }}>{t('finances.talkAsk')}</button>
+                          <button className="btn ghost" disabled={final} onClick={() => { pushTalk(game, slot.id, 'demand'); act() }}>{t('finances.talkDemand')}</button>
+                          <button className="btn ghost" onClick={() => { breakOff(game, slot.id); act() }}>{t('finances.talkBreak')}</button>
+                        </div>
+                      </div>
+                    )
+                  })()}
+                  {slotOpen(game, slot.id) && !talk && (() => {
+                    const offers = offersFor(game, slot.id)
+                    const left = offers.filter(o => !gone.includes(o.sponsor)).length
+                    return (
+                      <>
+                        {ended && <div className="f9-said">{t(ended.k, ended.v)}</div>}
+                        {offers.map((o, i) => {
+                          const walked = gone.includes(o.sponsor)
+                          return (
+                            <div className={`f9-offer${walked ? ' gone' : ''}`} key={i}>
+                              <SponsorBoard name={o.sponsor} />
+                              <span className="f9-offer-v">
+                                <b className="k-n">{fmtMoney(o.weekly)}<small>{t('common.perWeek')}</small></b>
+                                <small>{t('finances.offerTerms', { years: years(o.years), pct: Math.round(o.vsMarket * 100) })}</small>
+                              </span>
+                              {walked
+                                ? <Tag tone="danger">{t('finances.walkedTag')}</Tag>
+                                : <button className="btn gold f9-neg" data-negotiate onClick={() => { setDealMsg(null); openTalk(game, slot.id, i); touch() }}>{t('finances.negotiate')}</button>}
+                              {o.clause !== 'none' && <div className="f9-line f9-offer-c">{t(CLAUSES[o.clause].text)}</div>}
+                            </div>
+                          )
+                        })}
+                        {left === 0 && <div className="f9-line">{t('finances.allGone')}</div>}
+                      </>
+                    )
+                  })()}
+                </Section>
+              )
+            })}
+            {print.length > 0 && (
+              <Notes title={t('finances.smallPrint')}>
+                {print.map(x => <p key={x.slot}><b>{x.slot}.</b> {x.lines.join(' ')}</p>)}
+              </Notes>
+            )}
+          </Sheet>
+        )
+      })()}
 
       {ftab === 'cap' && (() => {
+        // THE CAP AS ONE BAR (2.0 menus): the counted wages run along a track
+        // to the limit, the room left is the figure, and the marquee slots
+        // are the men's own discs. With no cap in the division the limit is
+        // the board's wage budget, which is then the only ceiling there is.
         const pos = capPosition(game, club.id)
         const marquee = pos.marquee.map(id => game.players[id]).filter(Boolean)
+        const wb = userWageBudget(game, club)
+        const limit = pos.cap ?? (Number.isFinite(wb) ? wb : null)
+        const bill = pos.cap != null ? pos.bill : capBill(game, club)
+        const room = limit == null ? 0 : limit - bill
+        // the track runs a little past the limit, so a bill over it shows as over
+        const span = Math.max((limit ?? bill) * 1.12, bill * 1.04, 1)
+        const tone = limit == null ? undefined : room < 0 ? 'danger' as const : bill / (limit || 1) > 0.9 ? 'gold' as const : 'action' as const
+        const tags: TagItem[] = []
+        if (pos.cap == null) tags.push({ text: t('finances.capNoCap') })
+        if (pos.embargo > 0) tags.push({ text: t('finances.capEmbargoTag'), tone: 'danger', title: t('finances.capEmbargo') })
+        else if (pos.cap != null && !pos.over && pos.used > 0.96) tags.push({ text: t('finances.capRightUp'), tone: 'gold' })
         return (
-          <>
-            <SectionTitle sub={t('finances.salaryCapSub')}>
-              {t('finances.salaryCap')}
-            </SectionTitle>
-            <div className="card">
-              {pos.cap == null ? (
-                <div className="meta">{t('finances.noCap')}</div>
-              ) : (
-                <>
-                  <div className="cap-line">
-                    <b>{fmtWage(pos.bill)}/wk</b>
-                    <span className="meta">{t('finances.capOf', { cap: fmtWage(pos.cap) })}</span>
-                  </div>
-                  <div className="cap-bar">
-                    <div className={`cap-fill${pos.over ? ' over' : pos.used > 0.9 ? ' tight' : ''}`}
-                      style={{ width: `${Math.min(100, Math.round(pos.used * 100))}%` }} />
-                    <div className="cap-mark" />
-                  </div>
-                  <div className="meta" style={{ marginTop: 6 }}>{capWord(pos)}</div>
-                  {pos.embargo > 0 && (
-                    <div className="meta" style={{ marginTop: 6, color: 'var(--danger)', fontWeight: 700 }}>
-                      {t('finances.embargoLine')}
-                    </div>
-                  )}
-                </>
+          <Sheet className="f9-sheet" data-fin-cap>
+            <Section title={t(pos.cap != null ? 'finances.salaryCap' : 'finances.wageBudget')} help={pos.cap != null ? 'finances.salaryCap' : 'finances.wageCap'}>
+              <FigureRow>
+                {limit != null && (
+                  <Figure size="lg" value={room} format={signedWage} unit={t('common.perWeek')} tone={room < 0 ? 'danger' : undefined}
+                    label={t(pos.cap != null ? 'finances.capHeadroom' : 'finances.wageHeadroom')} memo={`caproom:${game.seed}`} />
+                )}
+              </FigureRow>
+              {limit == null && <FigureRow><Figure value={bill} format={fmtWage} still label={t('finances.countedWages')} /><Figure value={t('finances.noLimit')} label={t('finances.wageBudget')} /></FigureRow>}
+              {limit != null && (
+                <div className="f9-capbar" role="img" aria-label={`${t('finances.countedWages')} ${fmtWage(bill)}${t('common.perWeek')}, ${capWord(pos)}`}>
+                  <Bar value={bill} max={span} tick={limit} tone={tone} />
+                  <FigureRow className="f9-capkey">
+                    <Figure size="sm" value={bill} format={fmtWage} still label={t('finances.countedWages')} />
+                    <Figure size="sm" value={limit} format={fmtWage} still label={t(pos.cap != null ? 'finances.salaryCapRow' : 'finances.wageBudget')} />
+                  </FigureRow>
+                </div>
               )}
-            </div>
-            <SectionTitle sub={t('finances.marqueeSub', { n: MARQUEE_SLOTS })}>
-              {t('finances.marqueePlayers')}
-            </SectionTitle>
-            <div className="card">
-              {marquee.length === 0
-                ? <div className="meta">{t('finances.noMarquee')}</div>
-                : marquee.map(p => (
-                  // a tap opens him, where the designation is removed or swapped
-                  // (1.9.14: these rows were text only, and nothing said where
-                  // the list was changed)
-                  <button key={p.id} type="button" className="ledger-row marquee-row" data-marquee-row={p.id} onClick={() => go('player', p.id)}>
-                    <span>{p.name}</span>
-                    <span className="num">{fmtWage(p.wage)} ›</span>
-                  </button>
-                ))}
-              <div className="meta muted" style={{ marginTop: 6 }}>{t(marqueeOpen(game) ? 'finances.marqueeHow' : 'player.marqueeLocked')}</div>
-            </div>
+              {tags.length > 0 && <TagRow tags={tags} className="f9-tags" />}
+              {pos.embargo > 0 && <div className="f9-line danger">{t('finances.embargoLine')}</div>}
+            </Section>
+            <Section title={t('finances.marqueePlayers')} help="finances.marquee" right={<><b className="k-n">{marquee.length}</b> / {MARQUEE_SLOTS}</>}>
+              <div className="f9-slots">
+                {Array.from({ length: Math.max(MARQUEE_SLOTS, marquee.length) }, (_, i) => {
+                  const p = marquee[i]
+                  // a tap opens him, where the designation is removed or swapped (1.9.14)
+                  return p ? (
+                    <button key={p.id} type="button" className="f9-slot" data-marquee-row={p.id} onClick={() => go('player', p.id)}>
+                      <Disc club={club} num={p.pos} size={52} label={p.pos} />
+                      <span className="f9-slot-n">{p.name}</span>
+                      <b className="k-n f9-slot-w">{fmtWage(p.wage)}<small>{t('common.perWeek')}</small></b>
+                    </button>
+                  ) : (
+                    <div key={`free${i}`} className="f9-slot free">
+                      <span className="f9-slot-o" aria-hidden />
+                      <span className="f9-slot-n">{t('finances.marqueeFree')}</span>
+                    </div>
+                  )
+                })}
+              </div>
+              {!marqueeOpen(game) && <TagRow className="f9-tags" tags={[{ text: t('finances.marqueeShut'), title: t('player.marqueeLocked') }]} />}
+            </Section>
             {/* NO SQUAD COVER TABLE (1.9.14, owner: "hide this from the user, not
                 sure its needed. But worth keeping in background to provide inbox
                 messages"). The grid still exists (cap.ts rosterGrid) and the club
                 writes to you when next season looks light (season.ts, lightNext). */}
-          </>
+          </Sheet>
         )
       })()}
-      {ftab === 'board' && <>
-      <BoardDecisions />
-      {SHOW_FAN_SENTIMENT && <FanSentiment />}
-      {/* asking the board for transfer funds is a boardroom matter, and it
-          lived on the money tab, which was the deepest page in the game
-          (scrollaudit, 3.3 screenfuls); the ask and the town collection sit
-          with the objectives and the confidence now (1.6.5) */}
-      {askMsg && <div className="card" style={{ ...acc('var(--gold)') }}>{askMsg}</div>}
-      {rewardedAvailable('collection') && canTownCollection(game) && (
-        <div className="card" style={{ ...acc('var(--gold)') }}>
-          <h3 style={{ fontSize: '0.875rem' }}>{t('till.townTitle')}</h3>
-          <div className="meta">{t('till.townBody')}</div>
-          <RewardedButton place="collection" label={t('till.watchTown')} style={{ marginTop: 6 }}
-            onDone={out => {
-              if (out === 'completed') {
-                const amt = rewardTown()
-                setAskMsg(amt != null ? t('till.townDone', { amount: fmtMoney(amt) }) : t('till.favourGone'))
-              } else setAskMsg(spotNote(out))
-            }} />
-        </div>
-      )}
-      <button className="btn ghost block" disabled={asked} onClick={() => {
-        if (asked) return
-        setAskMsg(requestFunds(game))
-        touch()
-      }}>
-        {t(asked ? 'finances.askedThisSeason' : 'finances.askBoard')}
-      </button>
-      <SectionTitle>{t('finances.seasonObjectives')}</SectionTitle>
-      <div className="card" style={{ marginTop: 6 }}>
-        <h3 style={{ fontSize: '1rem' }}>{t('finances.boardExpects', { objective: t(boardTarget(game, club.id).text) })}</h3>
-        {(game.objectives ?? []).map(id => {
-          const def = OBJECTIVE_DEFS.find(o => o.id === id)
-          if (!def || !def.applies(game)) return null
-          const ok = def.met(game)
-          // banked means it cannot be lost, so a tick is honest. A standing
-          // condition only settles in May (see ObjectiveDef.banked and the
-          // Bedford report behind it), so it reads as on course until then.
-          const done = ok && def.banked
-          return (
-            <div key={id} style={{ display: 'flex', gap: 8, marginTop: 8, fontSize: '0.8125rem', alignItems: 'flex-start' }}>
-              <span className="obj-mark" style={{ color: done ? 'var(--text-positive)' : ok ? 'var(--gold)' : 'var(--text-muted)' }}>
-                {done ? <IcoTick /> : ok ? <IcoClock /> : <IcoOpen />}
-              </span>
-              <span style={{ color: done ? 'var(--text-positive)' : 'var(--text-secondary)' }}>
-                {t(def.textKey(game))}
-                {/* what it is worth is said once, in the message the day it is
-                    met (owner, round 5; season.ts and rollover.ts news.objPaid) */}
-              </span>
-            </div>
-          )
-        })}
-      </div>
-      {/* the confidence meter moved to Club Information (1.8.0, owner: the
-          board belongs there); the objectives it is judged on stay here */}
-      <BoardFunds />
-      </>}
+      {ftab === 'board' && (() => {
+        // THE BOARD ON ONE SHEET (2.0 menus). The lead is the aim drawn on
+        // the league's own ladder with the club's crest where it stands
+        // today, beside the board's confidence as a ring. The chairman gets
+        // one line; what the board expects in words, and his wish, are in
+        // the Notes. The confidence also stays on Club information, where
+        // the board's doors are (owner, 1.8.0).
+        const aim = boardTarget(game, club.id)
+        const table = game.comps[club.leagueId]?.table
+        const size = table?.length ?? 0
+        const now = leaguePos(table, club.id)
+        const conf = Math.round(club.boardConfidence)
+        const wish = chairWish(game)
+        const objs = (game.objectives ?? []).map(id => OBJECTIVE_DEFS.find(o => o.id === id)).filter((d): d is NonNullable<typeof d> => !!d && d.applies(game))
+        return (
+          <Sheet className="f9-sheet" data-fin-board>
+            <Section title={t('finances.seasonObjectives')} help="finances.boardAim">
+              <div className="f9-boardlead">
+                <Ring pct={conf / 100} centre={conf} label={t('finances.boardConfidence')} size={88}
+                  tone={conf > 60 ? 'action' : conf > 30 ? 'gold' : 'danger'} />
+                <div className="f9-aim">
+                  <FigureRow>
+                    <Figure tone="gold" value={ord(aim.pos)} label={t('finances.aim')} />
+                    <Figure value={now ? ord(now) : '-'} tone={now > aim.pos ? 'danger' : undefined} label={t('finances.placeNow')} />
+                  </FigureRow>
+                  {size > 1 && (
+                    <div className="f9-ladder" role="img" aria-label={t('finances.boardExpects', { objective: t(aim.text) })}>
+                      {Array.from({ length: size }, (_, i) => (
+                        <i key={i} className={`${i < aim.pos ? 'aim' : ''}${i + 1 === now ? ' me' : ''}`}>
+                          {i + 1 === now && <Crest club={club} size={20} mr={0} />}
+                        </i>
+                      ))}
+                    </div>
+                  )}
+                  {size > 1 && <div className="f9-ladder-k" aria-hidden><span>1</span><span>{size}</span></div>}
+                </div>
+              </div>
+              <div className="f9-said">
+                {t(conf > 75 ? 'finances.boardDelighted' : conf > 50 ? 'finances.boardSatisfied' : conf > 30 ? 'finances.boardExpectsBetter' : 'finances.boardImpatient')}
+              </div>
+              {objs.length > 0 && (
+                <div className="f9-objs">
+                  {objs.map(def => {
+                    const ok = def.met(game)
+                    // banked means it cannot be lost, so a tick is honest. A standing
+                    // condition only settles in May (see ObjectiveDef.banked and the
+                    // Bedford report behind it), so it reads as on course until then.
+                    const done = ok && def.banked
+                    return (
+                      <div key={def.id} className={`f9-obj${done ? ' done' : ok ? ' on' : ''}`}>
+                        <span className="obj-mark">{done ? <IcoTick /> : ok ? <IcoClock /> : <IcoOpen />}</span>
+                        {/* what it is worth is said once, in the message the day it is
+                            met (owner, round 5; season.ts and rollover.ts news.objPaid) */}
+                        <span>{t(def.textKey(game))}</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </Section>
+            <BoardDecisions />
+            {SHOW_FAN_SENTIMENT && <FanSentiment />}
+            {/* asking the board for transfer funds is a boardroom matter (1.6.5);
+                the budget it would add to is the figure beside the ask */}
+            <Section title={t('finances.transferLeft')}>
+              <div className="f9-ask">
+                <Figure value={club.budget} format={fmtMoney} label={t('finances.transferLeft')} memo={`budget:${game.seed}`} />
+                <button className="btn ghost" disabled={asked} onClick={() => {
+                  if (asked) return
+                  setAskMsg(requestFunds(game))
+                  touch()
+                }}>
+                  {t(asked ? 'finances.askedThisSeason' : 'finances.askBoard')}
+                </button>
+              </div>
+              {askMsg && <div className="f9-said" role="status">{askMsg}</div>}
+            </Section>
+            {rewardedAvailable('collection') && canTownCollection(game) && (
+              <Section title={t('till.townTitle')} help="finances.town">
+                <RewardedButton place="collection" label={t('till.watchTown')}
+                  onDone={out => {
+                    if (out === 'completed') {
+                      const amt = rewardTown()
+                      setAskMsg(amt != null ? t('till.townDone', { amount: fmtMoney(amt) }) : t('till.favourGone'))
+                    } else setAskMsg(spotNote(out))
+                  }} />
+              </Section>
+            )}
+            <BoardFunds />
+            <Notes>
+              <p>{t('finances.boardExpects', { objective: t(aim.text) })}</p>
+              {wish && <p>{t('arc.chairWish', { wish_k: `arc.wish.${wish}` })}</p>}
+            </Notes>
+          </Sheet>
+        )
+      })()}
       {/* the floor of every Finances tab carries a banner (owner, 1.8.7:
           "On the bottom of all financial tabs"). Below the last control on
           the page, so it never sits between a tap and what the tap was for. */}
       <AdPlaceMark place="finance-foot" />
     </>
+  )
+}
+
+/**
+ * A SPONSOR AS ITS BOARD (2.0 menus). The advert board the ground wears for
+ * this name, drawn small: the same background, ink and mark as pitch-side
+ * (world/sponsors.ts brandLook, world/boards.ts drawBrand), so a deal on this
+ * page is the board behind the posts on Saturday. An SVG, like the crests.
+ */
+function SponsorBoard({ name }: { name: string }) {
+  const { bg, ink, mark } = brandLook(name)
+  const words = name.toUpperCase()
+  const room = 152
+  // a long name is squeezed sideways to the board, as the painted ones are
+  const wide = words.length * 9.4 > room
+  return (
+    <svg className="f9-board" viewBox="0 0 200 34" role="img" aria-label={name}>
+      <rect width="200" height="34" rx="2" fill="#121518" />
+      <rect x="2" y="2" width="196" height="30" fill={bg} />
+      {mark === 0 ? <circle cx="20" cy="17" r="8" fill={ink} />
+        : mark === 1 ? <path d="M12 25 L20 9 L28 25 Z" fill={ink} />
+          : mark === 2 ? <path d="M12 12 L20 22 L28 12" fill="none" stroke={ink} strokeWidth="3.5" />
+            : <rect x="13" y="10" width="14" height="14" fill={ink} />}
+      <text x={38 + room / 2} y="23.5" textAnchor="middle" fill={ink} fontSize="18" fontWeight="700"
+        style={{ fontFamily: 'var(--cond)' }} textLength={wide ? room : undefined} lengthAdjust="spacingAndGlyphs">{words}</text>
+    </svg>
   )
 }
 
@@ -767,32 +758,26 @@ function BoardFunds() {
     setBusy(false)
   }
 
+  const said = msg?.key === 'charter' && <div className="f9-said sheet-log" role="status">{msg.text}</div>
   return (
-    <>
-      <SectionTitle>{t('till.boardTitle')}</SectionTitle>
-
+    <Section title={t('till.charterTitle')} help="finances.charter" right={t('till.boardTitle')}>
       {game.uncapped ? (
-        <div className="card" style={{ ...acc('var(--gold)') }}>
-          <h3 style={{ fontSize: '1rem' }}>{t('till.charterTitle')}</h3>
-          <div className="meta">{t('till.charterSigned')}</div>
-          {/* the signing tap's own answer renders HERE, because the card it
-              belonged to just changed into this branch - dropping it is the
+        <>
+          <div className="f9-line">{t('till.charterSigned')}</div>
+          {/* the signing tap's own answer renders HERE, because the branch it
+              belonged to just changed into this one - dropping it is the
               vanishing-reply bug replyreach.mjs polices, met again one screen
               over (storeprobe caught this one) */}
-          {msg?.key === 'charter' && (
-            <div className="meta sheet-log" style={{ marginTop: 8, ...accLine('var(--gold)'), paddingLeft: 8 }}>{msg.text}</div>
-          )}
-        </div>
+          {said}
+        </>
       ) : (
-        <div className="card">
-          <h3 style={{ fontSize: '1rem' }}>{t('till.charterTitle')}</h3>
-          <div className="meta">{t('till.charterBody')}</div>
+        <>
           {hasEntitlement(CHARTER_SKU) ? (
             !confirmCharter ? (
-              <button className="btn ghost block" style={{ marginTop: 8 }} disabled={busy}
+              <button className="btn ghost block" disabled={busy}
                 onClick={() => setConfirmCharter(true)}>{t('till.charterApply')}</button>
             ) : (
-              <div className="btn-row" style={{ marginTop: 8 }}>
+              <div className="btn-row f9-acts">
                 <button className="btn danger" disabled={busy}
                   onClick={() => { setConfirmCharter(false); if (signCharter()) setMsg({ key: 'charter', text: t('till.charterDone') }) }}>
                   {t('till.charterConfirm')}
@@ -801,17 +786,15 @@ function BoardFunds() {
               </div>
             )
           ) : (
-            <button className="btn gold block" style={{ marginTop: 8 }} disabled={busy} onClick={() => { void buyCharter() }}>
+            <button className="btn gold block" disabled={busy} onClick={() => { void buyCharter() }}>
               {busy ? t('till.asking') : t('till.buy')}
             </button>
           )}
-          {msg?.key === 'charter' && (
-            <div className="meta sheet-log" style={{ marginTop: 8, ...accLine('var(--gold)'), paddingLeft: 8 }}>{msg.text}</div>
-          )}
-        </div>
+          {said}
+        </>
       )}
-      <div className="muted" style={{ padding: '4px 16px 10px', fontSize: '0.75rem' }}>{t('till.fineprint')}</div>
-    </>
+      <div className="f9-fine">{t('till.fineprint')}</div>
+    </Section>
   )
 }
 
@@ -926,8 +909,7 @@ function BalanceChart({ game }: { game: GameState }) {
 
   return (
     <>
-      <SectionTitle>{t('finances.seasonBalance')}</SectionTitle>
-      <div className="card bal">
+      <div className="bal f9-bal" data-fin-line aria-label={t('finances.seasonBalance')}>
         <div className="bal-head">
           <div>
             <div className="bal-cap">{cap}</div>
@@ -993,53 +975,66 @@ function BalanceChart({ game }: { game: GameState }) {
 function BoardDecisions() {
   const game = useStore(s => s.game)!
   const answer = useStore(s => s.answerPressOption)
+  /** the question opened to its full length */
+  const [wide, setWide] = useState<number | null>(null)
   const open = game.press.filter(p => !p.answered && isBoardroom(p))
   const done = game.press
     .filter(p => p.answered && isBoardroom(p) && p.season === game.season)
     .reverse()
   if (!open.length && !done.length) return null
+  const answered = done.filter(item => optionParts(pressAnswer(item)).main)
   return (
-    <>
-      <SectionTitle>{t('finances.boardDecisions')}</SectionTitle>
-      {open.map(item => (
-        <div key={item.id} className="card">
-          <div className="press-q" style={{ padding: 0, marginBottom: 10 }}>{prose(pressQuestion(item))}</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {item.options.map((o, i) => (
-              <button key={i} className="btn ghost" style={{ textAlign: 'left' }}
-                onClick={() => answer(item.id, i)}>
-                <OptionLabel text={pressLabel(o)} />
-              </button>
-            ))}
+    <Section title={t('finances.boardDecisions')} right={open.length ? <b className="k-n">{open.length}</b> : undefined} data-board-decisions>
+      {open.map(item => {
+        const full = wide === item.id
+        return (
+          <div key={item.id} className="f9-dec">
+            {/* the question is the board's voice: two lines of it, the rest on a tap */}
+            <button type="button" className={`f9-q${full ? ' open' : ''}`} aria-expanded={full} onClick={() => setWide(full ? null : item.id)}>
+              {prose(pressQuestion(item))}
+            </button>
+            {item.options.map((o, i) => {
+              const { main, detail } = optionParts(pressLabel(o))
+              return (
+                <button key={i} type="button" className="f9-opt" onClick={() => answer(item.id, i)}>
+                  <span>{main}</span>
+                  {detail && <b className={`k-n${/^[−-]/.test(detail) ? ' neg' : ''}`}>{detail}</b>}
+                </button>
+              )
+            })}
           </div>
-        </div>
-      ))}
+        )
+      })}
       {/* WHAT WAS DECIDED, ONE LINE EACH (owner, 1.8.3: "too much text on
           here"). The question and the reaction were the story of the choice;
           once it is made, the page only needs the choice and its figure. */}
       {/* A DECISION WITH NO ANSWER ON IT IS SAID ONCE (bug audit, 6 Dec
           2026). An item can be settled with nothing filed against it (the UI
           sweep, scripts/uiqa.mjs, marks every question answered to walk the
-          weeks; an old or hand-mended save can do the same), and the camp and
-          the season's pitch then printed "Decided. No answer given." twice,
-          the same empty line once per question. Answered rows keep one line
-          each; the ones with nothing to show share a single line. */}
+          weeks; an old or hand-mended save can do the same). Answered rows
+          keep one line each; the ones with nothing to show share a single
+          line. */}
       {done.length > 0 && (
-        <div className="card board-done">
-          {done.filter(item => optionParts(pressAnswer(item)).main).map(item => (
-            <div key={item.id} className="board-done-row">
-              <b>{t('finances.boardDecided')}</b> {optionParts(pressAnswer(item)).main}
-              {optionParts(pressAnswer(item)).detail && <span className="opt-detail"> {optionParts(pressAnswer(item)).detail}</span>}
-            </div>
-          ))}
-          {done.some(item => !optionParts(pressAnswer(item)).main) && (
-            <div className="board-done-row">
-              <b>{t('finances.boardDecided')}</b> {t('world.prNoAnswer')}
+        <div className="f9-done board-done">
+          {answered.map(item => {
+            const { main, detail } = optionParts(pressAnswer(item))
+            return (
+              <div key={item.id} className="f9-obj done board-done-row">
+                <span className="obj-mark" role="img" aria-label={t('finances.boardDecided')}><IcoTick /></span>
+                <span>{main}</span>
+                {detail && <b className={`k-n${/^[−-]/.test(detail) ? ' neg' : ''}`}>{detail}</b>}
+              </div>
+            )
+          })}
+          {done.length > answered.length && (
+            <div className="f9-obj board-done-row">
+              <span className="obj-mark" role="img" aria-label={t('finances.boardDecided')}><IcoTick /></span>
+              <span>{t('world.prNoAnswer')}</span>
             </div>
           )}
         </div>
       )}
-    </>
+    </Section>
   )
 }
 

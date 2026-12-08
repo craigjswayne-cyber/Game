@@ -5,8 +5,8 @@ import { useStore } from '../../store'
 import { CHEM_SLOTS, careerRows, chemKey, chemTier, fmtMoney, grudgeReason, POS_ORDER, seasonLabel } from '../../game/model'
 import '../styles/s9-common.css'
 import '../styles/s9-club.css'
-import { Figure, FigureRow, Ring } from '../kit/index'
-import { Crest, FormPill, Nat, PosBadge, SectionTitle, Stars } from '../components'
+import { Bar, Figure, FigureRow, Notes, Ring, Section, Sheet, StatGrid, TagRow, Timeline } from '../kit/index'
+import { Crest, FormPill, Nat, PosBadge, Stars } from '../components'
 import { Disc } from '../Disc'
 import { nationName } from '../../game/nations'
 import { squadValue, starPlayerIds } from '../../game/analysis'
@@ -15,7 +15,7 @@ import { mulberry32 } from '../../game/rng'
 import { knowledge, seenValue, shownCa } from '../../game/scout'
 import { dialLine, philosophyOf } from '../../game/philosophy'
 import { identityOf } from '../../game/identity'
-import { t, localeTag, compLabel, getLang } from '../../game/i18n'
+import { t, localeTag, compLabel } from '../../game/i18n'
 import { boardRequests } from '../../game/boardroom'
 import { chairWish } from '../../game/chairman'
 import { askTheBoard, requestWages } from '../../game/season'
@@ -163,57 +163,17 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
       {ctab === 'club' && club.id === game.userClubId && !game.unemployed && (
         <div style={{ padding: '2px 12px 4px' }}><button className="btn ghost block" onClick={() => go('office')}>{t('office.open')}</button></div>
       )}
-      {/* ---- the History tab is never blank ----
-          Everything on this page was conditional on something a new career does
-          not have yet: no trophies, nobody near 100 appearances, no record gate,
-          no derby ledger. Three `return null`s in a row and the tab rendered
-          literally nothing (user: "history page on Newcastle is blank
-          currently"). This card always has something true to say, and it names
-          what will fill the rest of the page in. */}
+      {/* ---- THE HISTORY TAB, ONE SHEET (2.0 menus) ----
+          It is never blank: a new career has no trophies, nobody near 100
+          appearances, no record gate and no derby ledger, and the tab once
+          rendered nothing at all (user: "history page on Newcastle is blank
+          currently"). The figures at the top are always true; the "?" names
+          what will fill the rest in. */}
       {ctab === 'story' && (() => {
         // the career's record, unless the era card below gives this job's own
         // (two records for one club on one page would disagree)
         const rec = club.id === game.userClubId && !(game.arc?.cur?.c === club.id && game.arc.cur.m > 0) ? game.mgr : null
-        const seasons = game.history.filter(h => h.champion === club.id).length
         const capped = players.filter(p => (p.caps ?? 0) > 0).length
-        return (
-          <>
-            <SectionTitle sub={t(club.id === game.userClubId ? 'club.yourEra' : 'club.recordBook')}>{t('club.storySoFar')}</SectionTitle>
-            <div className="card">
-              <div className="meta" style={{ padding: '2px 0' }}>
-                {t('club.storyStadium', { stadium: club.stadium, city: club.city, capacity: club.capacity.toLocaleString(localeTag()) })}
-              </div>
-              <div className="meta" style={{ padding: '2px 0' }}>
-                {t('club.storyLeague', { league: compLabel(league?.name) ?? t('club.noLeague'), rep: club.rep })}
-              </div>
-              {capped > 0 && (
-                <div className="meta" style={{ padding: '2px 0' }}>
-                  {t(capped === 1 ? 'club.cappedOne' : 'club.cappedMany', { n: capped })}
-                </div>
-              )}
-              {rec && (
-                <div className="meta" style={{ padding: '2px 0' }}>
-                  {t(rec.m === 1 ? 'club.mgrRecordOne' : 'club.mgrRecord', { name: game.managerName, m: rec.m, w: rec.w, d: rec.d, l: rec.l })}
-                  {rec.trophies.length ? t(rec.trophies.length === 1 ? 'club.mgrTrophyOne' : 'club.mgrTrophies', { n: rec.trophies.length }) : ''}
-                </div>
-              )}
-              <div className="meta" style={{ padding: '2px 0' }}>
-                {seasons ? t(seasons === 1 ? 'club.titleWon' : 'club.titlesWon', { n: seasons }) : t('club.noSilverware')}
-              </div>
-              <div className="meta" style={{ marginTop: 6, color: 'var(--text-muted)' }}>
-                {t('club.legendsNote')}
-              </div>
-            </div>
-          </>
-        )
-      })()}
-      {/* WHAT YOU HAVE BUILT HERE (1.8.4): the era in progress, as the Legacy
-          screen tells it (EraCard, turning.ts) */}
-      {ctab === 'story' && club.id === game.userClubId && !game.unemployed && game.arc?.cur?.c === club.id && (() => {
-        const e = buildEra(game, '5')
-        return e && e.m > 0 ? <EraCard e={e} live /> : null
-      })()}
-      {ctab === 'story' && (() => {
         // record book: retired legends + serving players with 100+ apps here
         const serving = players
           .map(p => {
@@ -223,157 +183,97 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
           })
           .filter(x => x.apps >= 100)
         const book = [...(club.legends ?? []), ...serving].sort((a, b) => b.apps - a.apps).slice(0, 10)
-        if (!book.length) return null
+        const top = book[0]?.apps ?? 1
+        // the honours on a line from the first season on record to this one
+        const first = Math.min(game.season, ...game.history.map(h => h.season))
+        const span = Math.max(1, game.season - first)
+        const byComp: Record<string, number[]> = {}
+        for (const h of honours) (byComp[h.compId] ??= []).push(h.season)
+        // the era's numbers: the record gate, the derby ledgers, the statue
+        const mine = club.id === game.userClubId
+        const gate = mine ? game.gateRecord : null
+        const derbies = mine ? Object.entries(game.derbyBook ?? {}).filter(([, r]) => r.w + r.d + r.l > 0) : []
+        const legend = mine && (game.legendOf ?? []).includes(club.id)
+        const tots = mine && game.tryOfSeason && game.tryOfSeason.season === game.season ? game.tryOfSeason : null
+        const era = mine && !game.unemployed && game.arc?.cur?.c === club.id ? buildEra(game, '5') : null
         return (
-          <>
-            <SectionTitle sub={t('club.clubLegendsSub')}>{t('club.clubLegends')}</SectionTitle>
-            <div className="tblwrap"><table className="dtable">
-              <thead><tr><th>{t('squad.colName')}</th><th className="num">{t('club.colApps')}</th><th className="num">{t('club.colTries')}</th><th className="num">{t('squad.colPts')}</th></tr></thead>
-              <tbody>
+          <Sheet className="cl9-sheet" data-club-story>
+            <Section title={t('club.storySoFar')} help="club.legends" sub={`${club.stadium} · ${club.city} · ${compLabel(league?.name) ?? t('club.noLeague')}`}>
+              <StatGrid cols={4} items={[
+                { n: club.capacity.toLocaleString(localeTag()), l: t('club.capacity') },
+                { n: club.rep, l: t('club.reputation') },
+                { n: capped, l: t('club.capped') },
+                { n: honours.length, l: t('tables.honours'), tone: honours.length ? 'gold' : undefined },
+              ]} />
+              {rec && (
+                <div className="cl9-line">
+                  {t(rec.m === 1 ? 'club.mgrRecordOne' : 'club.mgrRecord', { name: game.managerName, m: rec.m, w: rec.w, d: rec.d, l: rec.l })}
+                  {rec.trophies.length ? t(rec.trophies.length === 1 ? 'club.mgrTrophyOne' : 'club.mgrTrophies', { n: rec.trophies.length }) : ''}
+                </div>
+              )}
+              {!honours.length && <div className="cl9-line">{t('club.noSilverware')}</div>}
+            </Section>
+            {honours.length > 0 && (
+              <Section title={t(mine ? 'club.honoursEra' : 'club.honoursBoard')} right={<b className="k-n">{honours.length}</b>}>
+                <Timeline label={t('club.honoursBoard')} now={1} from={seasonLabel(first)} to={seasonLabel(game.season)}
+                  points={honours.map(h => ({ at: (h.season - first) / span, label: `${compLabel(game.comps[h.compId]?.name) ?? h.compId} ${seasonLabel(h.season)}`, tone: 'gold' as const, big: true }))} />
+                <TagRow className="cl9-tags" tags={Object.entries(byComp).map(([compId, years]) => ({
+                  key: compId, tone: 'gold' as const, title: years.map(seasonLabel).join(', '),
+                  text: `${compLabel(game.comps[compId]?.name) ?? compId} × ${years.length}`,
+                }))} />
+                <div className="cl9-line">{honours.map(h => seasonLabel(h.season)).join(', ')}</div>
+              </Section>
+            )}
+            {/* WHAT YOU HAVE BUILT HERE (1.8.4): the era in progress, as the Legacy
+                screen tells it (EraCard, turning.ts) */}
+            {era && era.m > 0 && <Section><EraCard e={era} live /></Section>}
+            {book.length > 0 && (
+              <Section title={t('club.clubLegends')} right={t('club.clubLegendsSub')}>
+                {/* the most capped man leads; the rest are bars against him */}
                 {book.map((l, i) => (
-                  <tr key={i}>
-                    <td className="name">{l.name}</td>
-                    <td className="num" style={{ fontWeight: 700 }}>{l.apps}</td>
-                    <td className="num">{l.tries}</td>
-                    <td className="num">{l.pts}</td>
-                  </tr>
+                  <div key={i} className="cl9-leg" title={`${l.name}: ${l.apps} ${t('club.colApps')}, ${l.tries} ${t('club.colTries')}, ${l.pts} ${t('squad.colPts')}`}>
+                    <Disc club={club} num={i + 1} size={30} label={`${i + 1}`} />
+                    <span className="cl9-leg-n">{l.name}<small>{l.tries} {t('club.colTries')} · {l.pts} {t('squad.colPts')}</small></span>
+                    <Bar value={l.apps} max={top} tone={i === 0 ? 'gold' : undefined} />
+                    <b className="k-n">{l.apps}</b>
+                  </div>
                 ))}
-              </tbody>
-            </table></div>
-          </>
+              </Section>
+            )}
+            {(gate || derbies.length > 0 || legend || tots) && (
+              <Section title={t('club.eraRecords')}>
+                {legend && <TagRow className="cl9-tags first" tags={[{ text: t('club.clubLegendVote'), tone: 'info' }]} />}
+                {gate && (
+                  <div className="cl9-row">
+                    <Crest club={game.clubs[gate.oppId] ?? club} size={30} mr={0} />
+                    <span className="cl9-row-b">{t('club.recordGate').replace(/[:：]\s*$/, '')}<small>{t('club.vsClub', { club: game.clubs[gate.oppId]?.short ?? gate.oppId }).trim()} · {seasonLabel(gate.season)}</small></span>
+                    <b className="k-n cl9-fig">{gate.att.toLocaleString(localeTag())}</b>
+                  </div>
+                )}
+                {tots && (
+                  <div className="cl9-row">
+                    <Disc club={club} size={30} />
+                    <span className="cl9-row-b">{t('club.tryOfSeason').replace(/[:：]\s*$/, '')}<small>{tots.name}, {tots.min}&apos;{t('club.vsClub', { club: tots.opp })}</small></span>
+                  </div>
+                )}
+                {derbies.map(([cid, r]) => (
+                  <div key={cid} className="cl9-row">
+                    <Crest club={game.clubs[cid] ?? club} size={30} mr={0} />
+                    <span className="cl9-row-b">{game.clubs[cid]?.name ?? cid}
+                      {r.w !== r.l && <small>{t(r.w > r.l ? 'club.braggingHeld' : 'club.whipHand').replace(/^[\s(（]+|[)）]+$/g, '')}</small>}</span>
+                    <b className={`k-n cl9-fig${r.w > r.l ? ' good' : r.w < r.l ? ' bad' : ''}`}>{t('club.record', { w: r.w, d: r.d, l: r.l })}</b>
+                  </div>
+                ))}
+              </Section>
+            )}
+          </Sheet>
         )
       })()}
-      {ctab === 'story' && honours.length > 0 && (
-        <>
-          <SectionTitle>{t('club.honoursEra')}</SectionTitle>
-          <div className="chips">
-            {honours.map((h, i) => (
-              <span key={i} className="chip"><Glyph name="trophy" /> {compLabel(game.comps[h.compId]?.name) ?? h.compId} {seasonLabel(h.season)}</span>
-            ))}
-          </div>
-        </>
-      )}
-      {/* ---- THE BOARDROOM (owner, v1.8.3) ----
-          "In the club section there needs to be a board request section."
-          Four doors that were scattered across three screens, or did not
-          exist: time, money, a building, and the backroom budget. Every one
-          shows its odds BEFORE you knock, because a refusal you could not
-          have seen coming reads as a dice roll, and every one of them costs
-          something if you knock on a door the board just shut. */}
-      {ctab === 'club' && club.id === game.userClubId && (() => {
-        const asks = boardRequests(game)
-        return (
-          <>
-            {/* THE BOARD, ALL IN ONE PLACE (owner, 27 Sep 2026: "the board
-                should be in club information on the hub menu"). Its confidence
-                in you used to sit on Finances, a screen away from the doors
-                you knock on. */}
-            <div className="p9 bd9-conf">
-              <div className="p9-sec">
-                <div className="bd9-row">
-                  <Ring pct={club.boardConfidence / 100} centre={Math.round(club.boardConfidence)} label={t('finances.boardConfidence')}
-                    tone={club.boardConfidence > 60 ? 'action' : club.boardConfidence > 30 ? 'gold' : 'danger'} size={76} />
-                  <div className="bd9-word">
-                    {t(club.boardConfidence > 75 ? 'finances.boardDelighted'
-                      : club.boardConfidence > 50 ? 'finances.boardSatisfied'
-                      : club.boardConfidence > 30 ? 'finances.boardExpectsBetter'
-                      : 'finances.boardImpatient')}
-                  </div>
-                </div>
-              </div>
-              {/* THE CHAIRMAN'S WISH (chairman.ts): the one thing the man in the
-                  chair wants this season, judged in May */}
-              {(() => {
-                const wish = chairWish(game)
-                return wish ? <div className="p9-sec meta bd9-wish">{t('arc.chairWish', { wish_k: `arc.wish.${wish}` })}</div> : null
-              })()}
-            </div>
-            <SectionTitle sub={t('board.roomSub')}>{t('board.room')}</SectionTitle>
-            <div className="p9 bd9-asks">
-              {asks.map(a => (
-                <div key={a.id} className="bd9-ask">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                    <div style={{ minWidth: 0 }}>
-                      <h3 style={{ fontSize: '0.875rem', margin: 0 }}>{t(`board.ask_${a.id}`)}</h3>
-                      <div className="meta" style={{ fontSize: '0.6875rem' }}>{t(`board.askDesc_${a.id}`)}</div>
-                      {/* THE CASE IS NOT SHOWN UNTIL YOU HAVE ASKED (owner,
-                          v1.7.0: "the yellow text 'asking on very little'
-                          shouldn't show before you've clicked the button").
-                          It was there so a refusal could never be a surprise,
-                          and the cost of that was four lines of gold telling
-                          you what would happen before anything had. Knocking
-                          on the door is the interesting part; the reading of
-                          the room can wait until you have.
-
-                          The BLOCKED line is different and stays put. It is
-                          the only thing explaining why an ask has no button
-                          at all, and a card that offers nothing and says
-                          nothing is a card that looks broken. */}
-                      {!a.possible && (
-                        <div className="meta" style={{ fontSize: '0.6875rem', fontWeight: 700 }}>{a.blocked}</div>
-                      )}
-                      {a.possible && boardMsg?.id === a.id && (
-                        <div className="meta" style={{ fontSize: '0.6875rem', fontWeight: 700, color: 'var(--gold)' }}>{a.caseFor}</div>
-                      )}
-                    </div>
-                    {/* 44px MINIMUM, and it had to be said out loud here. The
-                        Infrastructure page's Ask button carries two lines -
-                        the level and the cost - so it clears the floor on its
-                        content alone; this one is a single word and came out
-                        83x28. geosweep caught it at all four phone
-                        geometries. A tap target is a number, not a look. */}
-                    {a.possible && (
-                      <button className="btn gold" style={{ padding: '5px 10px', fontSize: '0.75rem', minHeight: 44, flexShrink: 0 }}
-                        onClick={() => { setBoardMsg({ id: a.id, text: askTheBoard(game, a.id) }); touch() }}>
-                        {t('board.knock')}
-                      </button>
-                    )}
-                  </div>
-                  {boardMsg?.id === a.id && (
-                    <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 500, marginTop: 4, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
-                      {boardMsg.text}
-                    </div>
-                  )}
-                </div>
-              ))}
-              {/* THE FIFTH DOOR (1.9.19, two player reports: "you can only
-                  request transfer funds"). Wages are the club's own money, so
-                  this one is decided on the books and not on the case
-                  (season/board.ts requestWages): it sits in the room, but
-                  outside the four asks and their cooldowns. */}
-              {(() => {
-                const askedW = game.wageAskedSeason === game.season
-                return (
-                  <div className="bd9-ask" data-ask-wages>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                      <div style={{ minWidth: 0 }}>
-                        <h3 style={{ fontSize: '0.875rem', margin: 0 }}>{t('board.ask_wages')}</h3>
-                        <div className="meta" style={{ fontSize: '0.6875rem' }}>{t('board.askDesc_wages')}</div>
-                        {askedW && boardMsg?.id !== 'wages' && (
-                          <div className="meta" style={{ fontSize: '0.6875rem', fontWeight: 700 }}>{t('board.blockWagesSeason')}</div>
-                        )}
-                      </div>
-                      {!askedW && (
-                        <button className="btn gold" style={{ padding: '5px 10px', fontSize: '0.75rem', minHeight: 44, flexShrink: 0 }}
-                          onClick={() => { setBoardMsg({ id: 'wages', text: requestWages(game) }); touch() }}>
-                          {t('board.knock')}
-                        </button>
-                      )}
-                    </div>
-                    {boardMsg?.id === 'wages' && (
-                      <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 500, marginTop: 4, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
-                        {boardMsg.text}
-                      </div>
-                    )}
-                  </div>
-                )
-              })()}
-            </div>
-          </>
-        )
-      })()}
-
-      {ctab === 'club' && club.id === game.userClubId && (() => {
+      {/* ---- THE CLUB TAB, ONE SHEET (2.0 menus): the board and its doors,
+          the dressing room, the rifts, the feuds and partnerships ---- */}
+      {ctab === 'club' && (() => {
+        const mine = club.id === game.userClubId
+        const asks = mine ? boardRequests(game) : []
         // the dressing room: who needs attention, and why - a read-only
         // window over every unhappiness the game's systems can produce
         const committed = new Set((game.preContracts ?? []).map(pc => pc.playerId))
@@ -384,7 +284,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
           : avg >= 6 ? 'club.roomSettled'
           : avg >= 4.5 ? 'club.roomUneasy'
           : 'club.roomMutinous')
-        const rows = seniors.map(p => {
+        const rows = !mine ? [] : seniors.map(p => {
           const why: string[] = []
           if (committed.has(p.id)) why.push(t('club.whySignedElsewhere'))
           if ((p.wantsDeal ?? 0) > 0) why.push(t('club.whyWantsDeal'))
@@ -400,66 +300,6 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
         }).filter(r => r.why.length && (r.p.morale <= 6.5 || !r.expiringOnly))
           .sort((a, b) => a.p.morale - b.p.morale)
           .slice(0, 8)
-        return (
-          <>
-            <SectionTitle sub={t('club.dressingRoomSub')}>{t('club.dressingRoom')}</SectionTitle>
-            <div className="card">
-              <div className="meta" style={{ paddingBottom: rows.length ? 6 : 0 }}>{verdict}</div>
-              {rows.map(({ p, why }) => (
-                <div key={p.id} {...rowNav(() => go('player', p.id))}
-                  style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 0', borderTop: '1px solid var(--border)', cursor: 'pointer' }}>
-                  <span style={{ fontWeight: 700, minWidth: 0, flex: 1 }}>
-                    {p.name} <span className="muted" style={{ fontWeight: 400 }}>({p.pos})</span>
-                  </span>
-                  <span className="muted" style={{ fontSize: '0.75rem', textAlign: 'right' }}>{why.join(' · ')}</span>
-                  <b style={{ color: p.morale <= 4 ? 'var(--text-negative)' : p.morale <= 6 ? 'var(--text-secondary)' : 'var(--text-positive)' }}>
-                    {p.morale.toFixed(0)}
-                  </b>
-                </div>
-              ))}
-              {!rows.length && <div className="muted" style={{ fontSize: '0.8125rem' }}>{t('club.nobodyAgitating')}</div>}
-            </div>
-          </>
-        )
-      })()}
-      {ctab === 'story' && club.id === game.userClubId && (() => {
-        // the era's numbers: the record gate, the derby ledgers, the statue
-        const gate = game.gateRecord
-        const derbies = Object.entries(game.derbyBook ?? {}).filter(([, r]) => r.w + r.d + r.l > 0)
-        const legend = (game.legendOf ?? []).includes(club.id)
-        const tots = game.tryOfSeason && game.tryOfSeason.season === game.season ? game.tryOfSeason : null
-        if (!gate && !derbies.length && !legend && !tots) return null
-        return (
-          <>
-            <SectionTitle sub={t('club.eraRecordsSub')}>{t('club.eraRecords')}</SectionTitle>
-            <div className="card">
-              {legend && (
-                <div className="meta" style={{ padding: '3px 0', color: 'var(--info)', fontWeight: 700 }}>
-                  {t('club.clubLegendVote')}
-                </div>
-              )}
-              {gate && (
-                <div className="meta" style={{ padding: '3px 0' }}>
-                  {t('club.recordGate')} <b>{gate.att.toLocaleString(localeTag())}</b>{t('club.vsClub', { club: game.clubs[gate.oppId]?.short ?? gate.oppId })}
-                  {' '}<span className="muted">({seasonLabel(gate.season)})</span>
-                </div>
-              )}
-              {tots && (
-                <div className="meta" style={{ padding: '3px 0' }}>
-                  {t('club.tryOfSeason')} <b>{tots.name}</b>, {tots.min}&apos;{t('club.vsClub', { club: tots.opp })}
-                </div>
-              )}
-              {derbies.map(([cid, r]) => (
-                <div key={cid} className="meta" style={{ padding: '3px 0' }}>
-                  {t('club.derbyLine', { club: game.clubs[cid]?.short ?? cid })} <b style={{ color: r.w > r.l ? 'var(--text-positive)' : r.w < r.l ? 'var(--text-negative)' : undefined }}>{t('club.record', { w: r.w, d: r.d, l: r.l })}</b>
-                  {r.w > r.l ? <span className="muted">{t('club.braggingHeld')}</span> : r.w < r.l ? <span className="muted">{t('club.whipHand')}</span> : null}
-                </div>
-              ))}
-            </div>
-          </>
-        )
-      })()}
-      {ctab === 'club' && (() => {
         // live feuds involving this club + its strongest partnerships
         const feuds = (game.grudges ?? []).filter(g =>
           (g.a === club.id || g.b === club.id) && g.until >= game.season)
@@ -469,80 +309,130 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
           if (!a || !b) return null
           const g = game.chem?.[chemKey(a.id, b.id)] ?? 0
           return g >= 25 ? { a, b, g } : null
-        }).filter(Boolean) as { a: { name: string }; b: { name: string }; g: number }[]
-        // the rifts card stands on its own: a club with no grudges and no settled
+        }).filter(Boolean) as { a: { name: string; pos: string }; b: { name: string; pos: string }; g: number }[]
+        // the rifts stand on their own: a club with no grudges and no settled
         // partnerships can still have two men who have stopped speaking
-        const rifts = clubId === game.userClubId ? activeFeuds(game) : []
-        if (!feuds.length && !duos.length && !rifts.length) return null
-        return (
-          <>
-            {/* Dressing-room rifts, and something you can do about them (10H).
-                A fallout used to exist only as a Wire story: two of your men
-                stopped speaking, morale bled every week, and there was nowhere in
-                the game to intervene. Now you can get them in a room - and it can
-                blow up in your face, because whether they do it is about whether
-                they will do it for YOU. */}
-            {rifts.length > 0 && (() => {
-              return (
-                <>
-                  <SectionTitle sub={t('club.riftsSub')}>{t('club.rifts')}</SectionTitle>
-                  <div className="card">
-                    {rifts.map((f, i) => {
-                      const a = game.players[f.a]
-                      const b = game.players[f.b]
-                      if (!a || !b) return null
-                      const pct = Math.round(reconcileChance(game, f) * 100)
-                      const asked = f.tried != null && game.week - f.tried < 1
-                      return (
-                        <div key={`${f.a}_${f.b}`} className="rift-row">
-                          <div className="meta">
-                            <b>{t('club.riftPair', { a: a.name, b: b.name })}</b>{getLang() === 'ja' ? '' : ' '}
-                            {t('club.riftLine', { week: f.week })}
-                          </div>
-                          <div className="btn-row" style={{ marginTop: 5 }}>
-                            <button className="btn gold tiny" disabled={asked}
-                              title={t(asked ? 'club.askedAlready' : 'club.shutTheDoor')}
-                              onClick={() => {
-                                const rng = mulberry32(game.seed ^ (f.a * 31 + f.b * 17 + game.week * 7))
-                                setRiftMsg(reconcileFeud(game, i, rng).msg)
-                                touch()
-                              }}>
-                              {t('club.getThemInARoom')}
-                            </button>
-                            <span className="meta" style={{ alignSelf: 'center' }}>
-                              {asked ? t('club.askedThisWeek') : t('club.shakeOnIt', { pct })}
-                            </span>
-                          </div>
-                        </div>
-                      )
-                    })}
-                    {riftMsg && <div className="meta sheet-log" style={{ marginTop: 6 }}>{riftMsg}</div>}
-                    <div className="meta" style={{ marginTop: 6 }}>
-                      {t('club.riftNote')}
-                    </div>
-                  </div>
-                </>
-              )
-            })()}
-            {(feuds.length > 0 || duos.length > 0) && (
-              <SectionTitle sub={t('club.feudsSub')}>{t('club.feuds')}</SectionTitle>
-            )}
-            <div className="card" style={feuds.length || duos.length ? undefined : { display: 'none' }}>
-              {feuds.map((g, i) => {
-                const opp = g.a === club.id ? g.b : g.a
-                return (
-                  <div key={`f${i}`} className="meta" style={{ padding: '3px 0' }}>
-                    <Glyph name="derby" /> <b>{game.clubs[opp]?.short ?? opp}</b> - {grudgeReason(g)} <span className="muted">{t('club.feudRuns', { years: seasonLabel(g.until) })}</span>
-                  </div>
-                )
-              })}
-              {duos.map((d, i) => (
-                <div key={`d${i}`} className="meta" style={{ padding: '3px 0' }}>
-                  <Glyph name="handshake" /> <b>{surname(d.a.name)} & {surname(d.b.name)}</b> - {t('club.duoLine', { n: d.g, tier: chemTier(d.g) })}
-                </div>
-              ))}
+        const rifts = mine ? activeFeuds(game) : []
+        if (!mine && !feuds.length && !duos.length) return null
+        const conf = club.boardConfidence
+        const wish = mine ? chairWish(game) : null
+        const askedW = game.wageAskedSeason === game.season
+        const door = (id: string, possible: boolean, onAsk: () => void, blocked?: string | null, caseFor?: string, attrs?: Record<string, string>) => (
+          <div key={id} className="cl9-ask" {...attrs}>
+            <div className="cl9-ask-top">
+              <span className="cl9-ask-t" title={t(`board.askDesc_${id}`)}>{t(`board.ask_${id}`)}</span>
+              {/* 44px MINIMUM (geosweep): a tap target is a number, not a look */}
+              {possible && <button className="btn gold cl9-knock" onClick={onAsk}>{t('board.knock')}</button>}
             </div>
-          </>
+            {/* THE BLOCKED LINE STAYS PUT: it is the only thing explaining why
+                an ask has no button. THE CASE IS NOT SHOWN UNTIL YOU HAVE
+                ASKED (owner, v1.7.0). */}
+            {!possible && blocked && <div className="cl9-line strong">{blocked}</div>}
+            {possible && boardMsg?.id === id && caseFor && <div className="cl9-line gold">{caseFor}</div>}
+            {boardMsg?.id === id && <div className="cl9-said" role="status">{boardMsg.text}</div>}
+          </div>
+        )
+        return (
+          <Sheet className="cl9-sheet" data-club-sheet>
+            {/* THE BOARD, ALL IN ONE PLACE (owner, 27 Sep 2026: "the board
+                should be in club information on the hub menu") */}
+            {mine && (
+              <Section className="bd9-conf">
+                <div className="bd9-row">
+                  <Ring pct={conf / 100} centre={Math.round(conf)} label={t('finances.boardConfidence')}
+                    tone={conf > 60 ? 'action' : conf > 30 ? 'gold' : 'danger'} size={76} />
+                  <div className="bd9-word">
+                    {t(conf > 75 ? 'finances.boardDelighted' : conf > 50 ? 'finances.boardSatisfied' : conf > 30 ? 'finances.boardExpectsBetter' : 'finances.boardImpatient')}
+                  </div>
+                </div>
+              </Section>
+            )}
+            {/* ---- THE BOARDROOM (owner, v1.8.3): time, money, a building, the
+                backroom budget, and wages (1.9.19), which are decided on the
+                books and sit outside the four asks and their cooldowns ---- */}
+            {mine && (
+              <Section title={t('board.room')} help="club.boardroom" className="bd9-asks">
+                {asks.map(a => door(a.id, a.possible, () => { setBoardMsg({ id: a.id, text: askTheBoard(game, a.id) }); touch() }, a.blocked, a.caseFor))}
+                {door('wages', !askedW, () => { setBoardMsg({ id: 'wages', text: requestWages(game) }); touch() },
+                  boardMsg?.id !== 'wages' ? t('board.blockWagesSeason') : null, undefined, { 'data-ask-wages': '' })}
+              </Section>
+            )}
+            {mine && (
+              <Section title={t('club.dressingRoom')}>
+                <div className="bd9-row">
+                  <Ring pct={avg / 10} centre={avg.toFixed(1)} label={t('player.morale')} size={76}
+                    tone={avg >= 6 ? 'action' : avg >= 4.5 ? 'gold' : 'danger'} />
+                  <div className="bd9-word">{rows.length ? verdict : `${verdict} ${t('club.nobodyAgitating')}`}</div>
+                </div>
+                {rows.map(({ p, why }) => (
+                  <div key={p.id} className="cl9-row tap" {...rowNav(() => go('player', p.id))}>
+                    <Disc club={club} num={p.pos} size={30} label={p.pos} />
+                    <span className="cl9-row-b">{p.name}<small>{why.join(' · ')}</small></span>
+                    <b className={`k-n cl9-fig${p.morale <= 4 ? ' bad' : p.morale > 6 ? ' good' : ''}`}>{p.morale.toFixed(0)}</b>
+                  </div>
+                ))}
+              </Section>
+            )}
+            {/* Dressing-room rifts, and something you can do about them (10H):
+                get them in a room - and it can blow up in your face, because
+                whether they do it is about whether they will do it for YOU. */}
+            {rifts.length > 0 && (
+              <Section title={t('club.rifts')} help="club.rifts">
+                {rifts.map((f, i) => {
+                  const a = game.players[f.a]
+                  const b = game.players[f.b]
+                  if (!a || !b) return null
+                  const pct = Math.round(reconcileChance(game, f) * 100)
+                  const asked = f.tried != null && game.week - f.tried < 1
+                  return (
+                    <div key={`${f.a}_${f.b}`} className="rift-row cl9-rift">
+                      <div className="cl9-row">
+                        <span className="cl9-pair"><Disc club={club} num={a.pos} size={30} label={a.pos} /><Disc club={club} num={b.pos} size={30} label={b.pos} /></span>
+                        <span className="cl9-row-b">{t('club.riftPair', { a: a.name, b: b.name })}<small>{t('club.riftLine', { week: f.week })}</small></span>
+                        <b className="k-n cl9-fig" title={t('club.shakeOnIt', { pct })}>{asked ? '' : `${pct}%`}</b>
+                      </div>
+                      <button className="btn gold block cl9-btn" disabled={asked}
+                        title={t(asked ? 'club.askedAlready' : 'club.shutTheDoor')}
+                        onClick={() => {
+                          const rng = mulberry32(game.seed ^ (f.a * 31 + f.b * 17 + game.week * 7))
+                          setRiftMsg(reconcileFeud(game, i, rng).msg)
+                          touch()
+                        }}>
+                        {asked ? t('club.askedThisWeek') : t('club.getThemInARoom')}
+                      </button>
+                    </div>
+                  )
+                })}
+                {riftMsg && <div className="cl9-said sheet-log" role="status">{riftMsg}</div>}
+              </Section>
+            )}
+            {(feuds.length > 0 || duos.length > 0) && (
+              <Section title={t('club.feuds')}>
+                {feuds.map((g, i) => {
+                  const opp = g.a === club.id ? g.b : g.a
+                  return (
+                    <div key={`f${i}`} className="cl9-row">
+                      <Crest club={game.clubs[opp] ?? club} size={30} mr={0} />
+                      <span className="cl9-row-b">{game.clubs[opp]?.short ?? opp}<small>{grudgeReason(g)} {t('club.feudRuns', { years: seasonLabel(g.until) })}</small></span>
+                    </div>
+                  )
+                })}
+                {duos.map((d, i) => (
+                  <div key={`d${i}`} className="cl9-row">
+                    <span className="cl9-pair"><Disc club={club} num={d.a.pos} size={30} label={d.a.pos} /><Disc club={club} num={d.b.pos} size={30} label={d.b.pos} /></span>
+                    <span className="cl9-row-b">{surname(d.a.name)} & {surname(d.b.name)}<small>{t('club.duoLine', { n: d.g, tier: chemTier(d.g) })}</small></span>
+                    <b className="k-n cl9-fig">{d.g}</b>
+                  </div>
+                ))}
+              </Section>
+            )}
+            {mine && (
+              <Notes>
+                {wish && <p>{t('arc.chairWish', { wish_k: `arc.wish.${wish}` })}</p>}
+                {[...asks.map(a => a.id), 'wages'].map(id => <p key={id}><b>{t(`board.ask_${id}`)}.</b> {t(`board.askDesc_${id}`)}</p>)}
+              </Notes>
+            )}
+          </Sheet>
         )
       })()}
       {ctab === 'squad' && (() => {
@@ -555,7 +445,6 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
       const acads = players.filter(p => p.acad)
       const shown = sqTab === 'acad' ? acads : firsts
       return <>
-      <SectionTitle sub={t('club.squadSub')}>{t('club.tabSquad')}</SectionTitle>
       <div className="tab-bar seg9">
         <button className={sqTab === 'first' ? 'active' : ''} onClick={() => setSqTab('first')}>{t('club.firstTeam', { n: firsts.length })}</button>
         <button className={sqTab === 'acad' ? 'active' : ''} onClick={() => setSqTab('acad')}>{t('club.academy', { n: acads.length })}</button>

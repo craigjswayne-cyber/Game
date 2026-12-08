@@ -2649,6 +2649,33 @@
   "youth_f": "Lancia l'Academy: 6+ partite da titolare"
  },
  "finances": {
+  "netShort": "Netto stagionale",
+  "weekNet": "Netto settimanale",
+  "tagPaysWay": "Si mantiene",
+  "tagBlankLoss": "Perdita senza gara",
+  "wageFloat": "Riserva ingaggi",
+  "aim": "Obiettivo",
+  "placeNow": "Ora",
+  "sponsorIncome": "Entrate da sponsor",
+  "slotsSold": "Venduti",
+  "nextToEnd": "Scadenza",
+  "goingRate": "Prezzo di mercato",
+  "tagStopgap": "Provvisorio",
+  "tagBonuses": "Contratto a bonus",
+  "clauseTag_top4": "Bonus top 4",
+  "clauseTag_europe": "Bonus Europa",
+  "clauseTag_silverware": "Bonus trofeo",
+  "clauseTag_crowds": "Bonus pubblico",
+  "tagUnderMarket": "Sotto mercato",
+  "endShort": "Rescindi",
+  "offerTerms": "{years} · {pct}% del mercato",
+  "term": "Durata",
+  "movesLeft": "Mosse rimaste",
+  "smallPrint": "Clausole",
+  "countedWages": "Ingaggi conteggiati",
+  "capEmbargoTag": "Blocco del mercato",
+  "marqueeFree": "Posto libero",
+  "marqueeShut": "Mercato chiuso",
   "tabFinances": "Finanze",
   "tabCommercial": "Commerciale",
   "tabCapSquad": "Tetto e rosa",
@@ -2855,6 +2882,8 @@
   "noMarquee_f": "Nessuna giocatrice marquee designata. Apri una giocatrice e usa il pulsante marquee per togliere il suo ingaggio dal conteggio."
  },
  "club": {
+  "capacity": "Capienza",
+  "capped": "Nazionali",
   "more9": "Il club",
   "tabClub": "Il club",
   "tabSquad": "Rosa",
@@ -10886,6 +10915,23 @@
     "example": "Esempio: 44/46 lascia due posti senior per il mercato."
    }
   },
+  "club": {
+   "boardroom": {
+    "title": "Il consiglio",
+    "body": "Cinque richieste, nessuna a buon mercato. Il consiglio pesa risultati, fiducia e denaro. Un rifiuto costa credito, e richiedere subito costa di più. Gli ingaggi si decidono sui conti, una volta a stagione.",
+    "example": ""
+   },
+   "rifts": {
+    "title": "Liti nello spogliatoio",
+    "body": "Due giocatori non si parlano, e il morale cala ogni settimana. Metterli in una stanza funziona se lo fanno per l'allenatore: umore, carattere, il suo credito e da quanto dura. Se fallisce, la squadra lo sa.",
+    "example": "Esempio: 62% vuol dire che circa tre tentativi su cinque finiscono con una stretta di mano."
+   },
+   "legends": {
+    "title": "Il libro dei record",
+    "body": "Un giocatore entra tra le Leggende a 100 presenze qui; l'asterisco segna chi gioca ancora. L'albo d'oro si aggiorna ogni maggio, e record di pubblico e bilanci dei derby compaiono al primo.",
+    "example": ""
+   }
+  },
   "news": {
    "shelf": {
     "title": "La posta",
@@ -10933,6 +10979,51 @@
    }
   },
   "finances": {
+   "sheet": {
+    "title": "I conti della stagione",
+    "body": "Tutto ciò che ha mosso la cassa in stagione, letto dai libri del club: saldo iniziale più netto è la cassa. Le altre voci sono eventi, multe, partite d'addio e lavori del consiglio.",
+    "example": "Esempio: apertura a 2,4m, netto di -600k, quindi 1,8m in cassa."
+   },
+   "week": {
+    "title": "Il registro settimanale",
+    "body": "Ciò che arriva sul conto ogni settimana prima degli incassi: sponsor, fondi centrali e negozio in entrata; ingaggi, staff e manutenzione in uscita. Un club in perdita senza gara conta su incassi e cessioni.",
+    "example": "Esempio: 190k in entrata e 300k in uscita fanno -110k senza gara."
+   },
+   "reserve": {
+    "title": "Spostare denaro",
+    "body": "La cassa può passare al budget trasferimenti, un passo alla volta. La riserva ingaggi è una stagione di stipendi più un margine: superala e il consiglio se ne accorge.",
+    "example": "Esempio: 3m in cassa con 2m di riserva lasciano 1m libero."
+   },
+   "diary": {
+    "title": "L'agenda estiva",
+    "body": "Niente rugby, ma lo stadio rende ancora. Ogni settimana di pausa offre tre eventi e se ne può prenotare uno. Alcuni possono andare male, e il conto si sottrae dal compenso.",
+    "example": ""
+   },
+   "town": {
+    "title": "La colletta dei tifosi",
+    "body": "I tifosi fanno la colletta per un club davvero in difficoltà. Guarda uno spot e la colletta arriva in banca. Paga stipendi e luci, mai giocatori.",
+    "example": ""
+   },
+   "charter": {
+    "title": "Rimuovere il salary cap",
+    "body": "Niente salary cap per questo club, per sempre: niente tetto, multe o blocchi. Vale solo per questo salvataggio e non si può annullare.",
+    "example": ""
+   },
+   "deals": {
+    "title": "Sponsor",
+    "body": "Quattro spazi da vendere. Ognuno paga ogni settimana fino alla scadenza; la linea mostra quanto dura. Rescindi un contratto e arrivano tre nuove aziende, una volta a stagione per spazio.",
+    "example": "Esempio: uno sponsor di maglia da 60k a settimana fino al 2027 vale circa 2,9m a stagione."
+   },
+   "talks": {
+    "title": "Al tavolo",
+    "body": "La quota fissa paga tutto ogni settimana. Quota più bonus garantisce il 70%, quota bassa il 40%, il resto in base ai risultati. Chiedi di più e lo sponsor può cedere, o andarsene. L'umore è l'unico indizio.",
+    "example": "Esempio: un'offerta da 12k diventa 13,2k se il 10% in più passa, e niente se se ne vanno."
+   },
+   "salaryCap": {
+    "title": "Salary cap",
+    "body": "Il tetto settimanale della divisione per gli ingaggi della prima squadra. Marquee e accademia non contano. Sopra il tetto il club è multato; due stagioni di fila sopra portano al blocco del mercato.",
+    "example": "Esempio: 229k conteggiati con un tetto di 305k lasciano 76k di margine a settimana."
+   },
    "wageCap": {
     "title": "Monte ingaggi",
     "body": "Un tetto settimanale al costo della prima squadra. I giocatori dell'accademia ne restano fuori. Sopra il tetto il club non può ingaggiare nessuno né rinnovare al rialzo.",
@@ -10940,7 +11031,7 @@
    },
    "marquee": {
     "title": "Giocatori marquee",
-    "body": "Due giocatori che scegli e il cui ingaggio resta fuori dal monte ingaggi. Così un club tiene una stella che altrimenti non potrebbe permettersi.",
+    "body": "Due giocatori che scegli e il cui ingaggio resta fuori dal monte ingaggi. Così un club tiene una stella che altrimenti non potrebbe permettersi. Tocca un disco per cambiare o togliere, solo a mercato aperto.",
     "example": "Esempio: nomina marquee un'apertura da 30k a settimana e tornano 30k di margine."
    },
    "boardAim": {

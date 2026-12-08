@@ -2605,6 +2605,33 @@
   "fortressHead": "Maak die tuisveld 'n vesting"
  },
  "finances": {
+  "netShort": "Seisoen netto",
+  "weekNet": "Weeklikse netto",
+  "tagPaysWay": "Betaal sy pad",
+  "tagBlankLoss": "Verlies sonder wedstryd",
+  "wageFloat": "Loonreserwe",
+  "aim": "Mikpunt",
+  "placeNow": "Nou",
+  "sponsorIncome": "Borg-inkomste",
+  "slotsSold": "Verkoop",
+  "nextToEnd": "Eindig",
+  "goingRate": "Markprys",
+  "tagStopgap": "Tydelik",
+  "tagBonuses": "Bonus-kontrak",
+  "clauseTag_top4": "Top vier-bonus",
+  "clauseTag_europe": "Europa-bonus",
+  "clauseTag_silverware": "Trofee-bonus",
+  "clauseTag_crowds": "Skare-bonus",
+  "tagUnderMarket": "Onder markprys",
+  "endShort": "Beëindig vroeg",
+  "offerTerms": "{years} · {pct}% van mark",
+  "term": "Termyn",
+  "movesLeft": "Skuiwe oor",
+  "smallPrint": "Fynskrif",
+  "countedWages": "Getelde lone",
+  "capEmbargoTag": "Oordragverbod",
+  "marqueeFree": "Oop plek",
+  "marqueeShut": "Venster toe",
   "tabFinances": "Finansies",
   "tabCommercial": "Kommersieel",
   "tabCapSquad": "Perk & span",
@@ -2809,6 +2836,8 @@
   "noMarquee_f": "Geen hoofspelers benoem nie. Maak 'n speler oop en gebruik die hoofspeler-knoppie om haar salaris uit die berekening te haal."
  },
  "club": {
+  "capacity": "Kapasiteit",
+  "capped": "Toetsspelers",
   "more9": "Oor die klub",
   "tabClub": "Die klub",
   "tabSquad": "Span",
@@ -10879,6 +10908,23 @@
     "example": "Voorbeeld: 44/46 laat twee senior plekke vir die venster."
    }
   },
+  "club": {
+   "boardroom": {
+    "title": "Die raadsaal",
+    "body": "Vyf versoeke, en nie een is goedkoop nie. Die raad weeg uitslae, sy vertroue en die geld. 'n Weiering kos aansien, en dadelik weer vra kos meer. Lone word op die boeke besluit, een keer per seisoen.",
+    "example": ""
+   },
+   "rifts": {
+    "title": "Kleedkamer-twiste",
+    "body": "Twee spelers praat nie, en die moraal bloei weekliks. 'n Vergadering werk as hulle dit vir die afrigter sal doen: hul bui, hul karakter, die afrigter se aansien en hoe lank dit al sweer. Misluk dit, weet die span.",
+    "example": "Voorbeeld: 62% beteken sowat drie uit vyf pogings eindig met 'n handdruk."
+   },
+   "legends": {
+    "title": "Die rekordboek",
+    "body": "'n Speler kom op die Legendes-lys ná 100 wedstryde hier; 'n ster wys wie nog speel. Die erebord vul elke Mei aan, en rekordhekke en derbie-rekords verskyn wanneer die eerste een opgestel word.",
+    "example": ""
+   }
+  },
   "news": {
    "shelf": {
     "title": "Die inboks",
@@ -10926,6 +10972,51 @@
    }
   },
   "finances": {
+   "sheet": {
+    "title": "Die seisoen se rekeninge",
+    "body": "Alles wat die bank hierdie seisoen geroer het, uit die klub se boeke: openingsaldo plus netto is die kontant in die bank. Ander items is geleenthede, boetes, huldewedstryde en die raad se bouwerk.",
+    "example": "Voorbeeld: begin op 2,4m, netto van -600k, dus 1,8m in die bank."
+   },
+   "week": {
+    "title": "Die weeklikse grootboek",
+    "body": "Wat elke week in die rekening beland voor hekgeld: borge, sentrale fondse en die winkel in; lone, personeel en instandhouding uit. 'n Klub wat sonder 'n wedstryd verloor, het hekgeld en spelerverkope nodig.",
+    "example": "Voorbeeld: 190k in en 300k uit is -110k sonder 'n wedstryd."
+   },
+   "reserve": {
+    "title": "Geld skuif",
+    "body": "Kontant in die bank kan stap vir stap na die oordragbegroting skuif. Die loonreserwe is 'n seisoen se lone plus 'n buffer: spandeer verby dit en die raad sal dit opmerk.",
+    "example": "Voorbeeld: 3m in die bank met 'n reserwe van 2m laat 1m se spaarkontant."
+   },
+   "diary": {
+    "title": "Die somerdagboek",
+    "body": "Geen rugby nie, en die veld verdien steeds. Drie geleenthede word elke week van die buiteseisoen aangebied en een kan bespreek word. Party kan skeefloop, en die rekening kom van die fooi af.",
+    "example": ""
+   },
+   "town": {
+    "title": "Die ondersteuners se kollekte",
+    "body": "Die ondersteunerstrust stuur die emmer om vir 'n klub in regte moeilikheid. Kyk 'n advertensie en die kollekte beland in die bank. Dit betaal lone en ligte, nooit spelers nie.",
+    "example": ""
+   },
+   "charter": {
+    "title": "Verwyder die salarisperk",
+    "body": "Geen salarisperk vir hierdie klub nie, vir goed: geen plafon, geen boetes, geen verbod nie. Dit geld net vir hierdie stoorplek en kan nie weer afgeskakel word nie.",
+    "example": ""
+   },
+   "deals": {
+    "title": "Borge",
+    "body": "Vier plekke om te verkoop. Elkeen betaal elke week tot sy termyn eindig; die lyn wys hoe lank dit loop. Beëindig 'n kontrak vroeg en drie nuwe firmas kom na die tafel, een keer per seisoen per plek.",
+    "example": "Voorbeeld: 'n hempkontrak van 60k per week tot einde 2027 is sowat 2,9m per seisoen werd."
+   },
+   "talks": {
+    "title": "Aan die tafel",
+    "body": "'n Vaste fooi betaal alles elke week. Fooi plus bonusse waarborg 70%, lae fooi 40%, en die res hang van uitslae af. Druk vir meer en die borg kan toegee, of loop. Die bui is die enigste leidraad.",
+    "example": "Voorbeeld: 'n aanbod van 12k word 13,2k as 'n 10%-vraag slaag, en niks as hulle loop nie."
+   },
+   "salaryCap": {
+    "title": "Salarisperk",
+    "body": "Die afdeling se weeklikse perk op eerstespan-lone. Hoofspelers en akademielone tel nie. Bo die perk word die klub beboet; twee seisoene ná mekaar daarbo bring 'n oordragverbod.",
+    "example": "Voorbeeld: getelde lone van 229k teen 'n perk van 305k laat 76k se ruimte per week."
+   },
    "wageCap": {
     "title": "Loonbegroting",
     "body": "'n Weeklikse perk op wat die eerste span mag kos. Akademiespelers val daarbuite. Bo die perk kan die klub niemand teken of 'n kontrak met 'n verhoging hernu nie.",
@@ -10933,7 +11024,7 @@
    },
    "marquee": {
     "title": "Marquee-spelers",
-    "body": "Twee spelers wat jy benoem en wie se lone buite die loonbegroting val. So hou 'n klub een ster wat hy andersins nie kon bekostig nie.",
+    "body": "Twee spelers wat jy benoem en wie se lone buite die loonbegroting val. So hou 'n klub een ster wat hy andersins nie kon bekostig nie. Tik 'n skyf om te ruil of verwyder, net met die venster oop.",
     "example": "Voorbeeld: benoem 'n losskakel van 30k per week en 30k se ruimte kom terug."
    },
    "boardAim": {

@@ -35,3 +35,147 @@
 
 /* the season's sheet and the week: figures in the condensed face */
 .bs .ledger-row .lg-amt, .f9-top .lg-amt { font-family: var(--cond); font-size: 0.9375rem; }
+
+/* ---- 2.0 menus: Finances on the one sheet (Finances.tsx). The parts are the
+   kit's; what is here is how this screen lays them out, plus what the kit
+   does not have: the big cap bar's end words, a marquee slot, a sponsor's
+   board, the league ladder. ---- */
+.f9-sheet { margin-top: 10px; }
+.f9-sheet .k-figs { align-items: flex-end; }
+.f9-tags { margin-top: 12px; }
+.f9-line { margin-top: 8px; font-size: 0.8125rem; line-height: 1.35; color: var(--text-secondary); }
+.f9-line.danger { color: var(--text-negative); }
+
+/* the cap: one big bar, the limit a tick with its figure under it */
+.f9-capbar { margin-top: 16px; }
+.f9-sheet .f9-capbar .k-bar { padding: 0; }
+.f9-sheet .f9-capbar .k-track { height: 16px; border-radius: 8px; }
+.f9-sheet .f9-capbar .k-track > i { border-radius: 8px; }
+.f9-sheet .f9-capbar .k-tick { top: -5px; bottom: -5px; }
+.f9-sheet .f9-capkey { margin-top: 12px; justify-content: space-between; }
+.f9-sheet .f9-capkey > .k-fig { flex: 0 1 auto; }
+.f9-sheet .f9-capkey > .k-fig + .k-fig { border-left: 0; padding-left: 0; margin-left: 12px; align-items: flex-end; }
+
+/* the marquee slots: a man's disc, his name, his wage; a free slot is a ring */
+.f9-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.f9-slot {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; min-height: 44px;
+  padding: 8px 4px; margin: 0; background: none; border: 0; border-radius: var(--radius-sm);
+  color: var(--text-primary); font: inherit; text-align: center;
+}
+button.f9-slot { cursor: pointer; }
+button.f9-slot:active { background: var(--row-hover-bg); }
+button.f9-slot:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.f9-slot-n { max-width: 100%; font-size: 0.875rem; font-weight: 500; line-height: 1.2; overflow-wrap: anywhere; }
+.f9-slot-w { font-size: 1.25rem; line-height: 1; color: var(--gold); }
+.f9-slot-w small { font-family: var(--sans); font-weight: 500; font-size: 0.75rem; color: var(--text-secondary); margin-left: 1px; }
+.f9-slot-o { width: 52px; height: 52px; box-sizing: border-box; border: 1px dashed var(--glass-line-2); border-radius: var(--radius-pill); }
+.f9-slot.free .f9-slot-n { color: var(--text-secondary); }
+
+/* ---- deals: one row a slot. The board, what it pays, the term on a line ---- */
+.f9-said { margin-top: 12px; padding-left: 10px; border-left: 2px solid var(--gold); font-size: 0.875rem; line-height: 1.35; color: var(--text-primary); }
+.f9-deal-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.f9-deal-l, .f9-sub > span, .f9-mood small, .f9-deal-rate > small {
+  font-family: var(--cond); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.9px;
+  text-transform: uppercase; color: var(--text-secondary);
+}
+.f9-deal-v { font-size: 1.625rem; line-height: 1; color: var(--gold); white-space: nowrap; }
+.f9-deal-v small, .f9-deal-rate b small, .f9-offer-v b small { font-family: var(--sans); font-weight: 500; font-size: 0.75rem; letter-spacing: 0; color: var(--text-secondary); margin-left: 1px; }
+.f9-deal-rate { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.f9-deal-rate b { font-size: 1.25rem; line-height: 1; color: var(--text-primary); }
+.f9-deal-mid { display: flex; align-items: center; gap: 14px; margin-top: 10px; min-width: 0; }
+.f9-board { flex: none; width: 150px; height: 25.5px; display: block; border-radius: var(--radius-xs); }
+.f9-deal-mid .k-tl { flex: 1 1 auto; min-width: 0; padding-top: 14px; }
+.f9-deal-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 -12px; min-height: 44px; }
+.f9-deal-foot .k-tags { flex: 1 1 auto; }
+.f9-link {
+  flex: none; min-height: 44px; min-width: 44px; padding: 0 0 0 12px; margin: 0 0 0 auto; background: none; border: 0;
+  font: inherit; font-size: 0.8125rem; font-weight: 700; color: var(--text-secondary); text-align: right; cursor: pointer;
+}
+.f9-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
+.f9-acts { margin-top: 10px; }
+.f9-acts .btn { min-height: 48px; }
+/* an offer: the board, the figure, the door */
+.f9-offer { display: grid; grid-template-columns: 108px minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 9px 0; border-top: 1px solid var(--glass-line); }
+.f9-deal .f9-deal-top + .f9-offer, .f9-said + .f9-offer { margin-top: 10px; }
+.f9-offer .f9-board { width: 108px; height: 18.4px; }
+.f9-offer-v { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.f9-offer-v b { font-size: 1.25rem; line-height: 1; color: var(--gold); white-space: nowrap; }
+.f9-offer-v > small { font-size: 0.75rem; color: var(--text-secondary); }
+.f9-offer.gone .f9-board, .f9-offer.gone .f9-offer-v { opacity: .45; }
+.f9-offer-c { grid-column: 1 / -1; margin-top: 0; }
+.f9-sheet .btn.f9-neg { margin: 0; min-height: 44px; padding: 0 14px; font-size: 0.875rem; }
+/* the table: the sponsor, the mood, the terms */
+.f9-talk { margin-top: 12px; padding-top: 2px; border-top: 1px solid var(--glass-line); }
+.f9-mood { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.f9-sub { display: flex; align-items: center; min-height: 24px; margin: 14px 0 6px; }
+.f9-sheet .f9-bonus { margin-top: 12px; }
+.f9-moves { margin: 14px 0 4px; }
+.f9-talk .talk-struct button { min-height: 44px; }
+
+/* ---- the board: confidence as a ring, the aim on the league's ladder ---- */
+.f9-boardlead { display: flex; align-items: center; gap: 16px; }
+.f9-boardlead > .k-ring-w { flex: none; }
+.f9-aim { flex: 1 1 auto; min-width: 0; }
+.f9-ladder { display: flex; gap: 2px; margin-top: 34px; }
+.f9-ladder i { position: relative; flex: 1 1 0; height: 8px; border-radius: 2px; background: var(--glass-line-2); }
+.f9-ladder i.aim { background: var(--gold); }
+.f9-ladder i.me { background: var(--text-primary); }
+.f9-ladder i > svg { position: absolute; left: 50%; bottom: 11px; transform: translateX(-50%); }
+.f9-ladder-k { display: flex; justify-content: space-between; margin-top: 5px; font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; color: var(--text-secondary); }
+.f9-objs, .f9-done { margin-top: 12px; }
+.f9-obj { display: flex; align-items: flex-start; gap: 9px; padding: 6px 0; font-size: 0.875rem; line-height: 1.3; color: var(--text-secondary); }
+.f9-obj > span:nth-child(2) { flex: 1 1 auto; min-width: 0; }
+.f9-obj .obj-mark { color: var(--text-muted); }
+.f9-obj.on .obj-mark { color: var(--gold); }
+.f9-obj.done { color: var(--text-primary); }
+.f9-obj.done .obj-mark { color: var(--text-positive); }
+.f9-obj > b, .f9-opt > b { flex: none; font-size: 1rem; color: var(--gold); white-space: nowrap; }
+.f9-obj > b.neg, .f9-opt > b.neg { color: var(--text-negative); }
+/* a decision: the question in two lines, each answer a row */
+.f9-dec + .f9-dec { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--glass-line); }
+.f9-q {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  width: 100%; min-height: 44px; padding: 0; margin: 0 0 4px; background: none; border: 0;
+  font: inherit; font-size: 0.9375rem; line-height: 1.4; color: var(--text-primary); text-align: left; cursor: pointer;
+}
+.f9-q.open { display: block; }
+.f9-q:focus-visible, .f9-opt:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
+.f9-opt {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; box-sizing: border-box;
+  min-height: 48px; padding: 8px 0; margin: 0; background: none; border: 0; border-top: 1px solid var(--glass-line); border-radius: 0;
+  font: inherit; font-size: 0.9375rem; font-weight: 700; color: var(--primary); text-align: left; cursor: pointer;
+}
+.f9-opt:active { background: var(--row-hover-bg); }
+.f9-ask { display: flex; align-items: center; gap: 14px; }
+.f9-ask .k-fig { flex: 0 0 auto; }
+.f9-ask .k-fig-l { display: none; }
+.f9-sheet .f9-ask .btn { flex: 1 1 auto; margin: 0; min-height: 48px; white-space: normal; line-height: 1.2; }
+.f9-fine { margin-top: 10px; font-size: 0.75rem; color: var(--text-muted); }
+.f9-sheet .btn.block { margin-left: 0; margin-right: 0; width: 100%; }
+
+/* ---- the money: income against spending, the season's line, the lines a tap away ---- */
+.f9-sheet .k-sec:first-child { padding-top: 12px; }
+.f9-first { margin: 0 0 12px; }
+.f9-neg, .k-hx b.f9-neg { color: var(--text-negative); }
+.f9-sheet .f9-inout .k-bar, .f9-sheet .f9-lines .k-bar { grid-template-columns: minmax(0, 8.6em) minmax(0, 1fr) 4.4em; }
+.f9-sheet .f9-inout .k-track { height: 10px; border-radius: 5px; }
+.f9-sheet .f9-inout .k-track > i { border-radius: 5px; }
+.f9-sheet .f9-under { margin-top: 12px; }
+.f9-lines { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--glass-line); }
+.f9-lines .k-bar-l small { color: var(--text-secondary); font-size: 0.6875rem; }
+.f9-rule { height: 0; margin: 6px 0; border: 0; border-top: 1px solid var(--glass-line); }
+.f9-sheet .btn.f9-more { margin-top: 12px; min-height: 44px; }
+.f9-hidel .k-fig-l { visibility: hidden; height: 0; }
+.f9-range { display: block; width: 100%; min-height: 44px; margin: 6px 0 0; }
+/* the season's line sits in the lead, under the cash it is the line of */
+.f9-bal { margin-top: 14px; }
+.f9-bal .bal-head { margin-bottom: 4px; align-items: baseline; }
+.f9-bal .bal-head > div:first-child { display: flex; align-items: baseline; gap: 8px; }
+.f9-bal .bal-now { font-size: 1.0625rem; line-height: 1.1; }
+/* the summer diary */
+.f9-ev + .f9-ev { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--glass-line); }
+.f9-ev-t { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.f9-ev-t b { font-family: var(--cond); font-weight: 700; font-size: 1.125rem; }
+.f9-ev .f9-line { margin-top: 4px; }
+.f9-sheet .f9-ev .btn { margin-top: 10px; min-height: 48px; color: var(--gold); }

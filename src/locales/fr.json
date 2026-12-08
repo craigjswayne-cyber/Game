@@ -2661,6 +2661,33 @@
     "youth_f": "Lancer les jeunes : 6 titularisations du centre"
   },
   "finances": {
+    "netShort": "Solde de saison",
+    "weekNet": "Solde hebdo",
+    "tagPaysWay": "À l'équilibre",
+    "tagBlankLoss": "Perte sans match",
+    "wageFloat": "Réserve salariale",
+    "aim": "Objectif",
+    "placeNow": "Actuel",
+    "sponsorIncome": "Revenus sponsors",
+    "slotsSold": "Vendus",
+    "nextToEnd": "Échéance",
+    "goingRate": "Prix du marché",
+    "tagStopgap": "Provisoire",
+    "tagBonuses": "Contrat à primes",
+    "clauseTag_top4": "Prime top 4",
+    "clauseTag_europe": "Prime Europe",
+    "clauseTag_silverware": "Prime trophée",
+    "clauseTag_crowds": "Prime affluence",
+    "tagUnderMarket": "Sous le marché",
+    "endShort": "Rompre",
+    "offerTerms": "{years} · {pct} % du marché",
+    "term": "Durée",
+    "movesLeft": "Coups restants",
+    "smallPrint": "Petites lignes",
+    "countedWages": "Salaires comptés",
+    "capEmbargoTag": "Embargo sur les transferts",
+    "marqueeFree": "Place libre",
+    "marqueeShut": "Mercato fermé",
     "tabFinances": "Finances",
     "tabCommercial": "Commercial",
     "tabCapSquad": "Plafond et effectif",
@@ -2868,6 +2895,8 @@
     "noMarquee_f": "Aucune joueuse hors plafond désignée. Ouvrez une fiche de joueuse et utilisez le bouton hors plafond pour sortir son salaire du calcul."
   },
   "club": {
+    "capacity": "Capacité",
+    "capped": "Internationaux",
     "more9": "À propos du club",
     "tabClub": "Le club",
     "tabSquad": "Effectif",
@@ -11071,6 +11100,23 @@
         "title": "L'effectif en un coup d'œil",
         "body": "Les places prises en équipe première par rapport à la limite, l'âge et la forme physique moyens de l'équipe première, et la marge salariale : ce qui peut s'ajouter à la masse hebdomadaire avant que la direction dise non.",
         "example": "Exemple : 44/46 laisse deux places seniors pour le mercato."
+   }
+  },
+    "club": {
+      "boardroom": {
+        "title": "Le conseil",
+        "body": "Cinq demandes, aucune gratuite. Le conseil pèse les résultats, sa confiance et l'argent. Un refus coûte du crédit, et redemander aussitôt coûte davantage. Les salaires se décident sur les comptes, une fois par saison.",
+        "example": ""
+      },
+      "rifts": {
+        "title": "Brouilles au vestiaire",
+        "body": "Deux joueurs ne se parlent plus, et le moral baisse chaque semaine. Les réunir marche s'ils le font pour le manager : leur humeur, leur caractère, son crédit et l'ancienneté de la brouille. En cas d'échec, le groupe le sait.",
+        "example": "Exemple : 62 % veut dire qu'environ trois tentatives sur cinq finissent par une poignée de main."
+      },
+      "legends": {
+        "title": "Le livre des records",
+        "body": "Un joueur entre dans les Légendes à 100 matchs ici ; une étoile signale ceux encore en activité. Le palmarès se complète chaque mai, et les records d'affluence et bilans de derby apparaissent dès le premier.",
+        "example": ""
       }
     },
     "news": {
@@ -11120,6 +11166,51 @@
       }
     },
     "finances": {
+      "sheet": {
+        "title": "Les comptes de la saison",
+        "body": "Tout ce qui a fait bouger la banque cette saison, lu dans les livres du club : solde d'ouverture plus solde net égale la trésorerie. Les autres postes sont les événements, amendes, jubilés et travaux du conseil.",
+        "example": "Exemple : ouverture à 2,4m, solde de -600k, donc 1,8m en banque."
+      },
+      "week": {
+        "title": "Le registre hebdomadaire",
+        "body": "Ce qui tombe sur le compte chaque semaine avant la billetterie : sponsors, fonds centraux et boutique en recettes ; salaires, staff et entretien en dépenses. Un club déficitaire sans match compte sur la billetterie et les ventes de joueurs.",
+        "example": "Exemple : 190k de recettes et 300k de dépenses font -110k sans match."
+      },
+      "reserve": {
+        "title": "Déplacer de l'argent",
+        "body": "La trésorerie peut passer dans le budget transferts, palier par palier. La réserve salariale couvre une saison de salaires plus une marge : entamez-la et le conseil le remarquera.",
+        "example": "Exemple : 3m en banque avec 2m de réserve laissent 1m disponible."
+      },
+      "diary": {
+        "title": "L'agenda d'été",
+        "body": "Pas de rugby, mais le stade rapporte encore. Trois événements sont proposés chaque semaine d'intersaison et un seul peut être réservé. Certains peuvent mal tourner, et la facture est déduite.",
+        "example": ""
+      },
+      "town": {
+        "title": "La collecte des supporters",
+        "body": "L'association des supporters fait la quête pour un club en vraie difficulté. Regardez un spot et la collecte arrive en banque. Elle paie les salaires et l'éclairage, jamais des joueurs.",
+        "example": ""
+      },
+      "charter": {
+        "title": "Supprimer le plafond salarial",
+        "body": "Plus de plafond salarial pour ce club, pour de bon : ni plafond, ni amendes, ni embargo. Cela vaut pour cette sauvegarde seulement et ne peut pas être annulé.",
+        "example": ""
+      },
+      "deals": {
+        "title": "Sponsors",
+        "body": "Quatre espaces à vendre. Chacun paie chaque semaine jusqu'à son échéance ; la ligne montre sa durée. Rompez un contrat et trois nouvelles entreprises se présentent, une fois par saison et par espace.",
+        "example": "Exemple : un sponsor maillot à 60k par semaine jusqu'à fin 2027 vaut environ 2,9m par saison."
+      },
+      "talks": {
+        "title": "À la table",
+        "body": "Le forfait paie tout chaque semaine. Forfait et primes garantit 70 %, petit forfait 40 %, le reste selon les résultats. Demandez plus et le sponsor peut céder, ou partir. Son humeur est le seul indice.",
+        "example": "Exemple : une offre de 12k passe à 13,2k si la demande de 10 % passe, et à rien s'ils partent."
+      },
+      "salaryCap": {
+        "title": "Plafond salarial",
+        "body": "Le plafond hebdomadaire de la division pour les salaires de l'équipe première. Les joueurs hors plafond et le centre de formation ne comptent pas. Au-dessus, le club paie une amende ; deux saisons de suite, c'est l'embargo sur les transferts.",
+        "example": "Exemple : 229k de salaires comptés pour un plafond de 305k laissent 76k de marge par semaine."
+      },
       "wageCap": {
         "title": "Masse salariale",
         "body": "Un plafond hebdomadaire pour le coût de l'équipe première. Les joueurs du centre de formation n'y comptent pas. Au-dessus, le club ne peut ni recruter ni prolonger à la hausse.",
@@ -11127,7 +11218,7 @@
       },
       "marquee": {
         "title": "Joueurs marquee",
-        "body": "Deux joueurs que vous désignez et dont le salaire sort de la masse salariale. C'est ainsi qu'un club garde une vedette qu'il ne pourrait pas se payer autrement.",
+        "body": "Deux joueurs que vous désignez et dont le salaire sort de la masse salariale. C'est ainsi qu'un club garde une vedette qu'il ne pourrait pas se payer autrement. Touchez un disque pour changer ou retirer, mercato ouvert seulement.",
         "example": "Exemple : désignez un ouvreur à 30k par semaine et 30k de marge reviennent."
       },
       "boardAim": {
