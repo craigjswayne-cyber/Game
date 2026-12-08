@@ -2,15 +2,15 @@ import type { ReactNode } from 'react'
 import { useVisitState } from '../visitState'
 import { useStore } from '../../store'
 import { clubCode, fmtMoney } from '../../game/model'
-import type { GameState, Player } from '../../game/model'
+import type { GameState } from '../../game/model'
 import { agencyKids, agencySeniors } from '../../game/agency'
 import { seenValue } from '../../game/scout'
 import { ClubLink, CrestT, Nat } from '../components'
 import { posName, t } from '../../game/i18n'
 import { surname } from '../../game/surname'
 import { rowNavTr } from '../rowNav'
-import { Disc } from '../Disc'
-import { DiscRow, Notes, Section, Sheet, Tabs } from '../kit/index'
+import { Notes, Section, Sheet, Tabs } from '../kit/index'
+import { Door, MkHead, Who } from '../marketParts'
 import '../styles/s9-transfers.css'
 
 /** The Scouting Agency: monthly world rankings, FM-style. */
@@ -37,13 +37,13 @@ export function sinceLine(game: GameState): string {
  *  against (a first list) nothing is marked at all, rather than every row
  *  claiming to be a new entry. */
 function moveMark(from: number, to: number, compared: boolean): ReactNode {
-  if (compared && from < 0) return <span style={{ color: 'var(--info)' }}>★</span>
-  if (compared && from > to) return <span style={{ color: 'var(--text-positive)' }}>▲{from - to}</span>
-  if (compared && from >= 0 && from < to) return <span style={{ color: 'var(--text-negative)' }}>▼{to - from}</span>
+  if (compared && from < 0) return <span className="ag-mv new">★</span>
+  if (compared && from > to) return <span className="ag-mv up">▲{from - to}</span>
+  if (compared && from >= 0 && from < to) return <span className="ag-mv down">▼{to - from}</span>
   return null
 }
 export function MoveCell({ from, to, compared }: { from: number; to: number; compared: boolean }) {
-  return <td className="rk-move" style={{ fontSize: '0.6875rem', whiteSpace: 'nowrap' }}>{moveMark(from, to, compared)}</td>
+  return <td className="rk-move">{moveMark(from, to, compared)}</td>
 }
 
 /**
@@ -63,25 +63,23 @@ export default function Agency() {
   const prev = tab === 'seniors' ? (game.agency?.seniors ?? []) : (game.agency?.kids ?? [])
 
   const compared = prev.length > 0
-  const colours = (p: Player) => (p.clubId ? game.clubs[p.clubId]?.colors : undefined)
   const mine = list.map((p, i) => ({ p, i })).filter(x => x.p.clubId === game.userClubId)
 
   return (
     <>
-      <Tabs value={tab} onChange={setTab} tabs={[
+      <MkHead className="ag-head" tabs={<Tabs value={tab} onChange={setTab} tabs={[
         { id: 'seniors', label: t('world.agWorldRankings') },
         { id: 'kids', label: t('world.agWonderkids') },
-      ]} />
-      <Sheet className="mk-sheet ag-sheet">
-        <Section title={t(tab === 'seniors' ? 'world.agSeniorTitle' : 'world.agKidTitle')} help="agency.rankings">
+      ]} />} />
+      <Sheet className="mk-sheet ag-sheet ln">
+        <Section className="ln-group" title={t(tab === 'seniors' ? 'world.agSeniorTitle' : 'world.agKidTitle')} help="agency.rankings">
           {/* the top three, large */}
           <div className="ag-top">
             {list.slice(0, 3).map((p, i) => (
               <button key={p.id} type="button" className={`ag-pod${p.clubId === game.userClubId ? ' me' : ''}`} title={p.name} onClick={() => go('player', p.id)}>
                 <span className="ag-pod-r"><b className="k-n">{i + 1}</b><i>{moveMark(prev.indexOf(p.id), i, compared)}</i></span>
-                <Disc colors={colours(p)} num={p.pos} size={48} label={posName(p.pos)} />
                 <span className="ag-pod-n">{surname(p.name)}</span>
-                <small><Nat code={p.nat} />{clubCode(game.clubs[p.clubId!]?.short ?? '')}{tab === 'kids' ? ` · ${p.age}` : ''}</small>
+                <small><Nat code={p.nat} />{p.pos} · {clubCode(game.clubs[p.clubId!]?.short ?? '')}{tab === 'kids' ? ` · ${p.age}` : ''}</small>
                 <b className="k-n ag-val">{fmtMoney(seenValue(game, p))}</b>
               </button>
             ))}
@@ -89,9 +87,13 @@ export default function Agency() {
         </Section>
 
         {mine.length > 0 && (
-          <Section title={t('world.agYours')} right={<b className="k-n">{mine.length}</b>}>
-            <DiscRow size={34} onPick={id => go('player', id as number)}
-              items={mine.map(({ p, i }) => ({ id: p.id, num: p.pos, colors: colours(p), name: p.name, caption: `${i + 1} · ${surname(p.name)}` }))} />
+          <Section className="ln-group ag-mine" title={t('world.agYours')} right={<b className="k-n">{mine.length}</b>}>
+            {/* your own men in the list, as rows (2.0: no discs) */}
+            {mine.map(({ p, i }) => (
+              <Door key={p.id} onGo={() => go('player', p.id)} title={p.name}>
+                <span className="mk-line"><b className="k-n ag-rk">{i + 1}</b><Who p={p} /><b className="k-n ag-v">{fmtMoney(seenValue(game, p))}</b></span>
+              </Door>
+            ))}
           </Section>
         )}
 
@@ -100,7 +102,7 @@ export default function Agency() {
             {/* No High column. It shadowed the rank number one cell to its left and
                 cost the width that pushed Club off a portrait screen (user: "we dont
                 want a high column"). The movement arrow already tells the story. */}
-            <thead className="sr-only"><tr><th>{t('tables.colRank')}</th><th></th><th>{t('squad.colPos')}</th><th>{t('squad.colName')}</th><th>{t('transfers.colClub')}</th><th className="num">{t('squad.colValue')}</th></tr></thead>
+            <thead className="sr-only"><tr><th>{t('tables.colRank')}</th><th></th><th>{t('squad.colName')}</th><th>{t('transfers.colClub')}</th><th className="num">{t('squad.colValue')}</th></tr></thead>
             <tbody>
               {list.map((p, i) => {
                 if (i < 3) return null
@@ -109,15 +111,14 @@ export default function Agency() {
                   <tr key={p.id} {...rowNavTr(() => go('player', p.id))} className={me ? 'me' : undefined}>
                     <td className="num ag-rank">{i + 1}</td>
                     <MoveCell from={prev.indexOf(p.id)} to={i} compared={compared} />
-                    <td className="has-disc"><Disc colors={colours(p)} num={p.pos} size={30} label={posName(p.pos)} /></td>
                     <td className="name">
                       <span className="mk-nm">{p.name}</span>
-                      <small className="mk-nm-sub"><Nat code={p.nat} />{tab === 'kids' ? `${p.age}` : ''}</small>
+                      <small className="mk-nm-sub"><Nat code={p.nat} /><span title={posName(p.pos)}>{p.pos}</span>{tab === 'kids' ? ` · ${p.age}` : ''}</small>
                     </td>
                     {/* THREE LETTERS, NOT ELEVEN (owner, v1.1.17). clubCode is
                         the same code the crest beside it draws and the
                         touchline paints, so the badge and the text agree. */}
-                    <td className="muted ag-club"><CrestT g={game} teamId={p.clubId!} size={15} /><ClubLink g={game} clubId={p.clubId}>{clubCode(game.clubs[p.clubId!]?.short ?? '')}</ClubLink></td>
+                    <td className="muted ag-club"><CrestT g={game} teamId={p.clubId!} size={14} mr={4} /><ClubLink g={game} clubId={p.clubId}>{clubCode(game.clubs[p.clubId!]?.short ?? '')}</ClubLink></td>
                     <td className="num ag-val">{fmtMoney(seenValue(game, p))}</td>
                   </tr>
                 )

@@ -251,39 +251,47 @@
 .of-clear { padding: 0 20px; }
 .of-cover .mk-door { min-height: 48px; padding: 8px 0; }
 
-/* ---- the agency's file (Agency.tsx) ---- */
+/* ---------------------------------------------------------------- the agency's file (Agency.tsx) */
+.app .content .ag-head { padding-top: 0; }
+.app .content .ag-head .tab-bar.seg9 { margin-top: 8px; }
+/* the top three, large: rank, name, where from, value */
 .ag-top { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .ag-pod {
-  display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; min-height: 44px; padding: 4px 0 2px; margin: 0;
-  background: none; border: 0; border-left: 1px solid var(--glass-line); border-radius: 0; color: var(--text-primary); font: inherit; cursor: pointer;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; min-height: 44px; padding: 4px 0; margin: 0;
+  background: none; border: 0; border-radius: 0; color: var(--t-value); font: inherit; text-align: left; cursor: pointer;
 }
-.ag-pod:first-child { border-left: 0; }
 .ag-pod:active { background: var(--row-hover-bg); }
-.ag-pod:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
-.ag-pod-r { display: flex; align-items: baseline; justify-content: center; gap: 4px; }
-.ag-pod-r b { font-size: 2.25rem; line-height: 0.9; color: var(--text-secondary); }
-.ag-pod:first-child .ag-pod-r b { color: var(--gold); }
-.ag-pod-r i { font-style: normal; font-size: 0.6875rem; white-space: nowrap; }
+.ag-pod:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.ag-pod-r { display: flex; align-items: baseline; gap: 4px; }
+.app .content .ln .ag-pod-r b.k-n { font-family: var(--t-fig); font-size: var(--t-h1); font-weight: 700; line-height: 1.1; color: var(--t-label); }
+.app .content .ln .ag-pod:first-child .ag-pod-r b.k-n { color: var(--gold); }
+.ag-pod-r i { font-style: normal; white-space: nowrap; }
 .ag-pod-r i:empty { display: none; }
-.ag-pod-n {
-  max-width: 100%; font-family: var(--cond); font-weight: 700; font-size: 1.0625rem; line-height: 1.1; text-align: center;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.ag-pod.me .ag-pod-n { color: var(--text-positive); }
-.ag-pod small { display: flex; align-items: center; gap: 5px; font-size: 0.6875rem; letter-spacing: 0.4px; color: var(--text-secondary); white-space: nowrap; }
-.ag-pod .ag-val { font-size: 1.5rem; line-height: 1; color: var(--gold); }
-.ag-sheet .ag-rest { padding: 4px 0 6px; }
-.ag-sheet .tblwrap { margin: 0 -8px; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; overflow: visible; }
-.ag-sheet .dtable.ranks td { padding: 8px 4px; vertical-align: middle; border-bottom: 1px solid var(--glass-line); }
-.ag-sheet .dtable.ranks tbody tr:last-child td { border-bottom: 0; }
-.ag-sheet .dtable.ranks td:first-child { padding-left: 8px; width: 1.6em; }
-.ag-sheet .dtable.ranks td:last-child { padding-right: 8px; }
-.ag-sheet .dtable.ranks td.ag-rank { font-family: var(--cond); font-weight: 700; font-size: 1.25rem; color: var(--text-secondary); text-align: left; }
-.ag-sheet .dtable.ranks td.rk-move { width: 1.9em; padding-left: 0; padding-right: 0; }
-.ag-sheet .dtable.ranks td.has-disc { width: 30px; }
-.ag-sheet .dtable.ranks td.name { width: 100%; max-width: 0; }
-.ag-sheet .dtable.ranks td.ag-club { white-space: nowrap; font-size: 0.75rem; }
-.ag-sheet .dtable.ranks td.ag-val { font-family: var(--cond); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1.25rem; color: var(--gold); white-space: nowrap; }
+.app .content .ln .ag-pod-n { max-width: 100%; font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .content .ln .ag-pod.me .ag-pod-n { color: var(--primary); }
+.app .content .ln .ag-pod small { display: flex; align-items: center; gap: 4px; max-width: 100%; font-size: var(--t-b3); color: var(--t-label); white-space: nowrap; overflow: hidden; }
+.app .content .ln .ag-pod .ag-val { font-family: var(--t-fig); font-size: var(--t-h2); font-weight: 700; line-height: 1.1; color: var(--gold); }
+/* the movement: how far, in the meaning colours */
+.app .content .ln .ag-mv { font-family: var(--t-fig); font-size: var(--t-b3); font-weight: 700; }
+.ag-mv.up { color: var(--primary); } .ag-mv.down { color: var(--text-negative); } .ag-mv.new { color: var(--info); }
+/* your own men in the list */
+.app .content .ln b.k-n.ag-rk { flex: none; width: 2em; font-family: var(--t-fig); font-size: var(--t-b1); color: var(--t-label); }
+.app .content .ln b.k-n.ag-v { flex: none; font-family: var(--t-fig); font-size: var(--t-b1); color: var(--gold); }
+.ag-mine .mk-door { min-height: 48px; padding: 8px 0; }
+/* the rest: rank, movement, name, club, value */
+.ag-sheet .tblwrap { margin: 0; background: none; border: 0; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; overflow: visible; }
+.app .content .ln.ag-sheet .dtable.ranks { width: 100%; }
+.app .content .ln.ag-sheet .dtable.ranks td { padding: 8px 4px; vertical-align: middle; border-bottom: 1px solid var(--glass-line); background: none; font-size: var(--t-b3); }
+.app .content .ln.ag-sheet .dtable.ranks tbody tr:last-child td { border-bottom: 0; }
+.app .content .ln.ag-sheet .dtable.ranks td:first-child { padding-left: 0; width: 2em; }
+.app .content .ln.ag-sheet .dtable.ranks td:last-child { padding-right: 0; }
+.app .content .ln.ag-sheet .dtable.ranks td.ag-rank { font-family: var(--t-fig); font-weight: 700; font-size: var(--t-b1); color: var(--t-label); text-align: left; }
+.app .content .ln.ag-sheet .dtable.ranks td.rk-move { width: 2.2em; padding-left: 0; padding-right: 0; white-space: nowrap; }
+.app .content .ln.ag-sheet .dtable.ranks td.name { width: 100%; max-width: 0; }
+.app .content .ln.ag-sheet .dtable.ranks td.ag-club { white-space: nowrap; color: var(--t-label); }
+.app .content .ln.ag-sheet .dtable.ranks td.ag-club a, .app .content .ln.ag-sheet .dtable.ranks td.ag-club button { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .ln.ag-sheet .dtable.ranks td.ag-val { font-family: var(--t-fig); font-weight: 700; font-variant-numeric: tabular-nums; font-size: var(--t-b1); color: var(--gold); white-space: nowrap; text-align: right; }
+.app .content .ln.ag-sheet .dtable.ranks tr.me .mk-nm { color: var(--primary); }
 .ag-note::first-letter { text-transform: uppercase; }
 
 /* ---- the job centre (Jobs.tsx) ---- */
