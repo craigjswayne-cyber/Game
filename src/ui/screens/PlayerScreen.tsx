@@ -9,7 +9,6 @@ import { keepJoker, keepJokerTerms } from '../../game/joker'
 import { agreeFee, agreePreContract, askingPrice, buyTerm, buyTermsDemand, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, personalTermsDemand, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
 import { openDate } from '../../game/window'
 import { InjuryMark, PosBadge, Stars, Toggle, TwoStep, RewardedButton, spotNote } from '../components'
-import { Disc } from '../Disc'
 import '../styles/s9-common.css'
 import '../styles/s9-player.css'
 import { deskNat, natBarOf, natCallUp, natDrop, natWindow } from '../../game/country'
@@ -128,7 +127,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
   })
 
   const p = game.players[playerId]
-  if (!p) return <div className="muted" style={{ padding: 14 }}>{t('player.gone')}</div>
+  if (!p) return <div className="muted" style={{ padding: 16 }}>{t('player.gone')}</div>
 
   const club = p.clubId ? game.clubs[p.clubId] : null
   // a manager out of a club job manages nobody's players (QA, 1.9.15: a
@@ -189,9 +188,6 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
   if ((p.caps ?? 0) > 0) tags.push({ k: 'caps', text: `${p.caps} ${t('player.caps')}` })
   if (!mine) tags.push({ k: 'scouted', tone: know < 55 ? 'gold' : undefined, text: `${t('player.scouted')} ${Math.round(know)}%` })
 
-  // his shirt this week, when he has one in your matchday 23; otherwise the
-  // disc carries his position, as the market lists draw it
-  const shirtNo = mine ? game.clubs[game.userClubId].tactic.lineup.slice(0, 23).indexOf(p.id) + 1 : 0
   const contractDate = new Intl.DateTimeFormat(localeTag(), { month: 'short', year: 'numeric' }).format(new Date(contractYear(p.contractEnds), 5, 30))
   // the length of a deal, picked from a radio list: each length says what he asks for it
   const lengthRows = (ys: readonly number[], on: (y: number) => boolean, ask: (y: number) => number, pick: (y: number) => void, attr: string) => (
@@ -206,14 +202,13 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
 
   return (
     <>
-      {/* HIS HEADER (2.0, the approved Player board, Craig 8 Dec): the disc,
-          his name, one quiet line, and the four figures that decide whether
+      {/* HIS HEADER (2.0, the approved Player board, Craig 8 Dec): his
+          name, one quiet line, and the four figures that decide whether
           you pick him, all on the page itself with no box round any of it. */}
       <div className="ln p9b" data-p9-hero>
         <div className="p9b-top">
-          {club
-            ? <button className="p9b-disc" onClick={() => go('club', club.id)} aria-label={club.name}><Disc club={club} num={shirtNo || p.pos} size={44} label="" /></button>
-            : <span className="p9b-disc"><Disc num={p.pos} size={44} label={posName(p.pos)} /></span>}
+          {/* no disc beside the name (Craig, 8 Dec 23:00): the club is the
+              first word of the line under it, and a tap on it opens the club */}
           <div className="p9b-who">
             <h3 className="p9-name">{p.name}</h3>
             <div className="p9b-line">
@@ -605,7 +600,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
               <Stat n={log.length} l={t('player.injuriesShort')} />
               <Stat n={weeks} l={t('player.weeksOutShort')} />
             </FigureRow>
-            <div className="meta" style={{ marginTop: 6 }}>
+            <div className="meta" style={{ marginTop: 8 }}>
               {log.slice(-3).reverse().map((e, i) => (
                 <span key={i}>{i > 0 ? ' · ' : ''}{injuryDesc({ desc: e.dk, dk: e.dk })} ({t('player.injWeeks', { n: e.weeks })})</span>
               ))}
@@ -681,7 +676,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                 {t('dev.ceilingStaff')} <b>{band[0] === band[1] ? band[0] : `${band[0]}-${band[1]}`}</b>
                 {/* A SECOND OPINION (1.8.2, rewarded.ts): one step narrower, once a season */}
                 {rewardedAvailable('opinion') && canSecondOpinion(game, p.id) && (
-                  <>{' '}<RewardedButton place="opinion" className="btn ghost tiny spot" style={{ marginLeft: 2, verticalAlign: 'baseline' }} label={t('till.watchOpinion')}
+                  <>{' '}<RewardedButton place="opinion" className="btn ghost tiny spot" style={{ marginLeft: 4, verticalAlign: 'baseline' }} label={t('till.watchOpinion')}
                     onDone={out => {
                       if (out === 'completed') setMsg(t(rewardOpinion(p.id) ? 'till.opinionDone' : 'till.favourGone', { name: p.name }))
                       else setMsg(spotNote(out))
@@ -693,7 +688,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             {learn.map(l => <div key={l.k} className="meta">{t(l.k, l.v)}</div>)}
             {drv.map(l => <div key={l.k} className="meta">{t(l.k, l.v)}</div>)}
             {entry && (
-              <div className="meta" style={{ marginTop: 3 }}>
+              <div className="meta" style={{ marginTop: 4 }}>
                 {entry.plan2
                   ? t('dev.planTwo', { plan: focusName(entry.plan), plan2: focusName(entry.plan2), n: entry.pts ?? 0 })
                   : t('dev.planOne', { plan: focusName(entry.plan), n: entry.pts ?? 0 })}
