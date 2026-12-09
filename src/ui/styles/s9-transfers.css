@@ -266,7 +266,9 @@
 .app .mk-modal.ln .fs-list .ln-radio { padding: 12px 0; }
 .app .mk-modal.ln .ln-radio-n { font-size: var(--t-b1); color: var(--t-label); }
 .app .mk-modal.ln .ln-radio.on .ln-radio-n { color: var(--t-value); font-weight: var(--t-hw); }
-.app .pos-sheet.ln > h3 { padding-bottom: 8px; }
+/* the sheet's name at 18: the shared reset above sets every h3 in a sheet
+   to inherit, and in the built bundle it landed after the size rule */
+.app .mk-modal.ln:is(.filter-sheet, .pos-sheet) > h3 { margin: 0; padding: 8px 0 8px; font-size: var(--t-h2); font-weight: var(--t-hw); line-height: 1.2; color: var(--t-value); }
 .app .filter-sheet.ln .fs-attrs { margin-top: 16px; padding-top: 0; border-top: 0; }
 .app .filter-sheet.ln .fs-sub { padding: 8px 0 0; font-size: var(--t-b3); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label); }
 .app .filter-sheet.ln .fs-attrs .meta { margin: 4px 0 4px; font-size: var(--t-b3); line-height: 1.45; color: var(--t-label); }
