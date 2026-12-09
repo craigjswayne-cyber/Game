@@ -1,23 +1,111 @@
-/* 2.0 stage 9, batch two: the Scouting page (Scouting.tsx). Three figures
-   over two tabs; each list of men is one panel of rows; the network's
-   league is picked from words, the chosen one in the action colour. */
-.sc9-top .stats9 { justify-content: space-between; }
-.sc9-top .stats9 > div { flex: 1 1 0; }
-.sc9-of { font-size: 1rem; color: var(--text-secondary); margin-left: 1px; }
-.s9f .scout-list {
-  margin: 4px 12px 8px; padding: 0 14px; border: 1px solid var(--glass-line); border-radius: var(--radius);
-  background: var(--glass); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+/* 2.0: Scouting (Scouting.tsx), in the approved menu look (8 Dec). The page
+   is the market's head (three figures, the tabs as words) over one sheet
+   that carries `ln`; the Transfer centre's Scouting tab is the same sheet.
+   Lists stay lists: a row is the position's letters, the name over age and
+   club, the ability and the verdict, a chevron. The report on one man is a
+   sheet over the page (.scout-sheet.mk-modal.ln), drawn in .app, so its rules
+   start at .app .mk-modal.ln. Sizes only through the --t-* scale, accents
+   only through var(--primary), --gold, --danger and --info. Prefix sc-. */
+
+/* ---------------------------------------------------------------- the rows */
+.app .ln .scout-list { margin: 0; padding: 0; border: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.app .ln .scout-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin: 0; padding: 8px 0;
+  background: none; border: 0; border-bottom: 1px solid var(--glass-line); border-radius: 0; text-align: left; color: var(--t-value); cursor: pointer;
 }
-.s9f .scout-row { padding-left: 0; padding-right: 0; min-height: 52px; }
-.s9f .scout-row:last-child { border-bottom: 0; }
-.s9f .scout-row-who b { font-size: 0.9375rem; }
-.s9f .scout-row-verdict { font-family: var(--cond); font-size: 0.875rem; }
-.s9f .scout-filters { padding: 0 12px 8px; }
-/* the network's league: words on the panel, the chosen one lit */
-.s9f .card .chips .chip { background: none; border-color: transparent; font-size: 0.875rem; font-family: var(--cond); font-weight: 700; color: var(--text-secondary); min-height: 44px !important; }
-.s9f .card .chips .chip[style*="--gold"] { background: var(--glass-3); color: var(--primary) !important; border-color: transparent !important; }
-/* the three trips: one row of quiet buttons, the fee the figure */
-.s9f .card .btn.gold[style*="flex: 1 1 0"] { background: var(--glass-3); color: var(--text-primary); min-height: 52px; font-family: var(--cond); font-size: 0.9375rem !important; }
-.s9f .card .btn.gold[style*="flex: 1 1 0"] span { color: var(--gold); font-weight: 700 !important; font-size: 0.875rem !important; }
-.sc9-top { padding-top: 10px; padding-bottom: 10px; }
-.sc9-top > * + * { border-top: 0; margin-top: 8px; }
+.app .ln .scout-row:last-child { border-bottom: 0; }
+.app .ln .scout-row:active { background: var(--row-hover-bg); }
+.app .content .ln .sc-pos { flex: none; width: 24px; font-family: var(--t-fig); font-size: var(--t-b3); font-weight: 700; color: var(--t-label); }
+.app .content .ln .scout-row-who b { font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .ln .scout-row-who .muted { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .ln .sc-talk { color: var(--gold); }
+.app .content .ln .scout-row-rate { gap: 4px; }
+.app .content .ln .scout-row-rate .ovr { font-size: var(--t-b1); }
+.app .content .ln .scout-row-verdict { max-width: 9em; font-size: var(--t-b3); font-weight: var(--t-hw); }
+.app .content .ln .scout-row-go { font-size: var(--t-h2); color: var(--t-label); }
+.app .content .ln .sc-sec .k-sub { margin: -4px 0 8px; font-size: var(--t-b3); color: var(--t-label); }
+.app .content .ln .sc-sec .k-sub::first-letter { text-transform: uppercase; }
+.app .content .ln .sc-sec > .btn.mk-act { border-bottom: 0; color: var(--primary); }
+
+/* the verdicts' sort, shirt and budget: lines, not boxes */
+.app .content .ln .scout-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; padding: 0 0 8px; }
+.app .content .ln :is(.scout-filters, .sc-spec) .inline-input {
+  width: 100%; min-width: 0; min-height: 44px; margin: 0; padding: 8px 0; background: none; border: 0; border-bottom: 1.5px solid var(--glass-line-2); border-radius: 0;
+  font-size: var(--t-b1); font-weight: var(--t-bw); color: var(--t-value);
+}
+.app .content .ln :is(.scout-filters, .sc-spec) .inline-input:focus { outline: 0; border-bottom-color: var(--primary); }
+.app .content .ln .scout-filters .scout-afford { display: flex; align-items: center; gap: 12px; grid-column: 1 / -1; min-height: 44px; padding: 0; font-size: var(--t-b1); color: var(--t-value); }
+.app .content .ln .scout-filters .scout-afford input { width: 20px; height: 20px; accent-color: var(--primary); margin: 0; }
+
+/* ---------------------------------------------------------------- the scouts' work */
+.app .content .ln .sc-spec { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin: 0 0 16px; }
+.sc-trips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; }
+.app .content .ln .sc-trip {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 52px; margin: 0; padding: 4px 0 8px;
+  background: none; border: 0; border-bottom: 2px solid var(--glass-line); border-radius: 0; text-align: left; cursor: pointer; color: var(--t-label);
+}
+.app .content .ln .sc-trip > span { font-size: var(--t-b1); }
+.app .content .ln .sc-trip > b.k-n { font-family: var(--t-fig); font-size: var(--t-h2); font-weight: 700; color: var(--gold); }
+.app .content .ln .sc-trip.on { border-bottom-color: var(--primary); }
+.app .content .ln .sc-trip.on > span { color: var(--t-value); font-weight: var(--t-hw); }
+.app .ln .btn.mk-go.sc-send { width: 100%; }
+.app .content .ln .sc-road { font-size: var(--t-b1); line-height: 1.45; color: var(--t-value); }
+.app .content .ln .sc-note, .app .mk-modal.ln .sc-note { margin-top: 8px; font-size: var(--t-b3); line-height: 1.45; color: var(--t-label); }
+/* the network's league: words, the chosen one green over a line */
+.sc-leagues { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.app .content .ln .sc-league {
+  min-height: 44px; margin: 0; padding: 8px 0; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+  font-size: var(--t-b1); font-weight: var(--t-bw); color: var(--t-label); cursor: pointer;
+}
+.app .content .ln .sc-league.on { color: var(--primary); font-weight: var(--t-hw); border-bottom-color: var(--primary); }
+/* the reports filed: date over subject, a tap opens it in place */
+.app .content .ln .sc-rep {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 52px; margin: 0; padding: 8px 0;
+  background: none; border: 0; border-bottom: 1px solid var(--glass-line); border-radius: 0; text-align: left; cursor: pointer;
+}
+.app .content .ln .sc-rep:last-child { border-bottom: 0; }
+.app .content .ln .sc-date, .app .mk-modal.ln .sc-date { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .ln .sc-rep > b { font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.3; color: var(--t-value); }
+.app .content .ln .sc-rep-body { margin-top: 4px; white-space: pre-line; font-size: var(--t-b3); line-height: 1.45; color: var(--t-label); }
+
+/* ---------------------------------------------------------------- the report on one man */
+.app .mk-modal.ln.scout-sheet { max-height: 88vh; overflow-y: auto; }
+.app .mk-modal.ln .scout-facts.mk-figs { grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 8px; padding: 0 0 16px; }
+.app .mk-modal.ln .mk-fig > b.k-n .ovr { padding: 0; min-width: 0; background: none; border: 0; outline: 0; font-family: var(--t-fig); font-size: var(--t-h1); font-weight: 700; line-height: 1.1; }
+.app .mk-modal.ln .mk-fig > b small { font-family: var(--t-font); font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); margin-left: 2px; }
+.app .mk-modal.ln .mk-fig > span { font-size: var(--t-b3); color: var(--t-label); }
+.app .mk-modal.ln :is(.scout-verdict, .scout-attrs, .sc-report) { margin: 0; padding: 16px 0; border: 0; border-top: 1px solid var(--glass-line); border-radius: 0; background: none; box-shadow: none; }
+.app .mk-modal.ln .sc-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-height: 24px; }
+.app .mk-modal.ln .sc-label { font-size: var(--t-b3); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label); }
+.app .mk-modal.ln .scout-verdict-word { margin-top: 4px; font-size: var(--t-h2); font-weight: var(--t-hw); line-height: 1.25; color: var(--t-label); }
+.app .mk-modal.ln .scout-verdict-word.g3 { color: var(--primary); }
+.app .mk-modal.ln .scout-verdict-word.g0 { color: var(--text-negative); }
+.app .mk-modal.ln .scout-verdict-word.g2 { color: var(--t-value); }
+.app .mk-modal.ln .scout-verdict-quote { margin-top: 4px; font-size: var(--t-b1); line-height: 1.45; color: var(--t-value); }
+.app .mk-modal.ln .sc-hs { font-weight: var(--t-hw); color: var(--t-value); }
+.app .mk-modal.ln .sc-hs.worse { color: var(--text-negative); }
+.app .mk-modal.ln .sc-hs.better { color: var(--primary); }
+.app .mk-modal.ln .sc-watch { font-weight: var(--t-hw); color: var(--t-value); }
+/* the shared parts on this sheet keep to its scale (ScoutReport.tsx and
+   AttrGrid.tsx set some sizes inline) */
+.app .mk-modal.ln .sc-report .card, .app .mk-modal.ln .scout-attrs .card { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.app .mk-modal.ln :is(.sc-report, .scout-attrs) [style*="font-size"] { font-size: var(--t-b3) !important; }
+.app .mk-modal.ln :is(.sc-report, .scout-attrs) .fact-label { font-size: var(--t-b3); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label); }
+.app .mk-modal.ln :is(.sc-report, .scout-attrs) b { color: var(--t-value); }
+.app .mk-modal.ln :is(.sc-report, .scout-attrs) :is(.meta, .muted, td, th, dt, dd, span, div) { font-size: var(--t-b3); }
+.app .mk-modal.ln .scout-attrs .fm-chip, .app .mk-modal.ln .scout-attrs .attr-v { font-family: var(--t-fig); font-size: var(--t-b1); }
+.app .mk-modal.ln .btn.sc-cmp { min-height: 44px; margin: 0; padding: 0 12px; background: none; border: 1.5px solid var(--glass-line-2); border-radius: 10px; font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--t-value); letter-spacing: 0; text-transform: none; }
+.app .mk-modal.ln .btn.sc-cmp.on { border-color: var(--primary); color: var(--primary); }
+.app .mk-modal.ln .sc-btns { margin-top: 8px; }
+.app .mk-modal.ln .sc-btns:first-of-type { margin-top: 16px; }
+.app .ln .btn.mk-out.on { background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.app .mk-modal.ln .btn.mk-quiet.sc-close { flex: 1 1 auto; }
+.app .mk-modal.ln .mk-modal-head { align-items: flex-start; text-align: left; }
+/* the attributes as the Player page sets them: names quiet, figures bright, no chip boxes */
+.app .mk-modal.ln .scout-attrs .fm-attrs { padding: 8px 0 0; gap: 0 20px; }
+.app .mk-modal.ln .scout-attrs .fm-col-head { margin: 8px 0 4px; padding: 0; background: none; border: 0; letter-spacing: .6px; text-transform: uppercase; color: var(--t-label); }
+.app .mk-modal.ln .scout-attrs .fm-attr { padding: 8px 0; border-bottom: 0; }
+.app .mk-modal.ln .scout-attrs .fm-name { color: var(--t-label); }
+.app .mk-modal.ln .scout-attrs .fm-chip { padding: 0; min-width: 0; background: none; border: 0; outline: 0; text-align: right; font-family: var(--t-fig); font-size: var(--t-b1); font-weight: 700; color: var(--t-value); }
+.app .mk-modal.ln .scout-attrs .fm-chip.rng { color: var(--t-label); }
+.app .mk-modal.ln .scout-attrs .fm-rival { font-family: var(--t-fig); font-weight: 700; }

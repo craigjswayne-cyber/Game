@@ -2495,6 +2495,7 @@
   "FB": "Full-back"
  },
  "transfers": {
+  "loanCostL": "Your share of the wage",
   "winOpen": "Window open",
   "winShut": "Window shut",
   "winDeadline": "Deadline week",
@@ -5094,6 +5095,7 @@
   "bridgeProducts": "Products priced by the store: {live} of {asked}"
  },
  "scouting": {
+  "sendScout": "Send the scout",
   "tab9Scouts": "Scouts",
   "tab9Players": "Players",
   "n9Shortlist": "Shortlist",
@@ -11095,6 +11097,21 @@
    }
   },
   "scouting": {
+   "verdicts": {
+    "title": "The scout's report",
+    "body": "Each verdict is the chief scout's read on a player: the level now, the ceiling, and whether to sign. A better scout, and a longer look, make a verdict surer. Tap a name for the full report.",
+    "example": ""
+   },
+   "search": {
+    "title": "Scouting",
+    "body": "Send the chief scout away for three, six or nine months with a brief: position, aim, age and fee. Longer trips cost more and find more players, and better ones. The names land in the scout's report.",
+    "example": ""
+   },
+   "assignment": {
+    "title": "Scouting assignment",
+    "body": "Your scouts watch every player in one league each week. The shortlist gets a proper report on a player; the full file takes the chief scout in person.",
+    "example": ""
+   },
    "knowledge": {
     "title": "Scouting knowledge",
     "body": "How well your scouts know a player, from 0 to 100. It rises as they watch. Until it is high, ability and ceiling show as ranges. Your own players are fully known.",

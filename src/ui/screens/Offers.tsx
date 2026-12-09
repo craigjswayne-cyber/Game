@@ -5,10 +5,9 @@ import { counterIncomingOffer, respondToOffer } from '../../game/ai'
 import { CrestT, Stars, TwoStep } from '../components'
 import { statusOf } from '../../game/gametime'
 import { today } from '../../game/days'
-import { posName, t } from '../../game/i18n'
-import { surname } from '../../game/surname'
-import { Band, Bar, DiscRow, Figure, FigureRow, Help, Notes, Section, Sheet, Tag } from '../kit/index'
-import { Door, Steps, Versus, Who, windowClock } from '../marketParts'
+import { t } from '../../game/i18n'
+import { Band, Bar, Figure, FigureRow, Help, Notes, Section, Sheet, Tag } from '../kit/index'
+import { Door, MkHead, Steps, Versus, Who, windowClock } from '../marketParts'
 
 /** A bid for one of your players, and you are answering it now (feedback 10E).
  *
@@ -47,8 +46,8 @@ export default function Offers({ focus }: { focus?: number }) {
     return (
       <>
         <Band word={t('world.ofDeskClear')} line={msg?.text ?? t('world.ofNothingWaiting')} />
-        <div className="of-clear">
-          <button className="btn gold block" onClick={() => continueTap()}>{t('world.ofGetOn')}</button>
+        <div className="of-clear ln">
+          <button className="btn gold block mk-go" onClick={() => continueTap()}>{t('world.ofGetOn')}</button>
         </div>
       </>
     )
@@ -86,28 +85,24 @@ export default function Offers({ focus }: { focus?: number }) {
 
   return (
     <>
-      <Sheet className="mk-sheet of-sheet">
+      {/* THE HEAD (2.0): which bid, crest to crest with the fee between
+          them, as the scoreboard sets two sides */}
+      <MkHead className="of-head" state={<span className="mk-state gold">{t('world.ofBidOf', { n, total: pending.length })}</span>} help={<Help id="offers.answer" />}>
+        <div className="offer-head" title={t('world.ofBidLine', { club: bidder.name, fee: fmtMoney(o.fee) })}>
+          <Versus big
+            left={<><CrestT g={game} teamId={bidder.id} size={40} mr={0} /><small>{bidder.short}</small></>}
+            mid={fmtMoney(o.fee)} sub={t('transfers.stepBid')}
+            right={<><CrestT g={game} teamId={club.id} size={40} mr={0} /><small>{club.short}</small></>} />
+        </div>
+      </MkHead>
+      <Sheet className="mk-sheet of-sheet ln">
         <Section className="of-lead">
-          <div className="mk-lead-top">
-            <span className="mk-state gold">{t('world.ofBidOf', { n, total: pending.length })}</span>
-            <Help id="offers.answer" />
-          </div>
-          {/* crest to crest, the fee between them, as the scoreboard sets two sides */}
-          <div className="offer-head" title={t('world.ofBidLine', { club: bidder.name, fee: fmtMoney(o.fee) })}>
-            <Versus big
-              left={<><CrestT g={game} teamId={bidder.id} size={52} mr={0} /><small>{bidder.short}</small></>}
-              mid={fmtMoney(o.fee)} sub={t('transfers.stepBid')}
-              right={<><CrestT g={game} teamId={club.id} size={52} mr={0} /><small>{club.short}</small></>} />
-          </div>
           <Door onGo={() => go('player', p.id)} title={t('world.ofViewProfile', { player: p.name })} className="of-man">
             <span className="mk-line">
-              <Who game={game} p={p} size={40} sub={<>{posName(p.pos)} · {status}</>} />
+              <Who game={game} p={p} sub={status} />
               <span className="of-ca"><Stars ca={p.ca} /></span>
             </span>
           </Door>
-        </Section>
-
-        <Section>
           <FigureRow layout="grid" cols={3}>
             <Figure still value={days} tone={deadline ? 'danger' : undefined} label={t('transfers.bidDays')} />
             <Figure value={fmtMoney(p.value)} label={t('squad.colValue')} />
@@ -122,11 +117,16 @@ export default function Offers({ focus }: { focus?: number }) {
             tone={over < 0 ? 'danger' : 'gold'} title={t('world.ofValuedAt', { value: fmtMoney(p.value) })} />
         </Section>
 
-        <Section title={t('world.ofCoverL', { pos: p.pos })} right={<b className="k-n">{cover.length}</b>}>
+        {/* his cover as a list: each man a door to his page (no discs, 2.0) */}
+        <Section className="ln-group of-cover" title={t('world.ofCoverL', { pos: p.pos })} right={<b className="k-n">{cover.length}</b>}>
           {cover.length === 0
             ? <Tag tone="danger">{t('world.ofNoCoverTag')}</Tag>
-            : <DiscRow size={34} max={6} onPick={id => go('player', id as number)}
-                items={cover.map(x => ({ id: x.id, num: x.pos, club, name: x.name, caption: surname(x.name) }))} />}
+            : cover.slice(0, 6).map(x => (
+              <Door key={x.id} onGo={() => go('player', x.id)} title={x.name}>
+                <span className="mk-line"><Who p={x} name={x.name} /><span className="of-ca"><Stars ca={x.ca} /></span></span>
+              </Door>
+            ))}
+          {cover.length > 6 && <div className="mk-empty">{t('world.ofAndMore', { n: cover.length - 6 }).trim()}</div>}
         </Section>
 
         <Section className="of-answer">
@@ -135,14 +135,14 @@ export default function Offers({ focus }: { focus?: number }) {
             {deadline && <Tag tone="danger">{t('transfers.tagDeadline')}</Tag>}
           </span>
           <div className="btn-row">
-            <TwoStep className="btn gold" label={t('world.ofAccept', { fee: fmtMoney(o.fee) })} confirm={t('common.confirmSell')}
+            <TwoStep className="btn gold mk-go" label={t('world.ofAccept', { fee: fmtMoney(o.fee) })} confirm={t('common.confirmSell')}
               onConfirm={() => answer(o.id, () => respondToOffer(game, o.id, true))} />
-            <button className="btn ghost" disabled={!!o.countered}
+            <button className="btn ghost mk-out" disabled={!!o.countered}
               title={t(o.countered ? 'world.ofAskedTitle' : 'world.ofDemandTitle')}
               onClick={() => answer(o.id, () => counterIncomingOffer(game, o.id))}>
               {t(o.countered ? 'world.ofAlreadyAsked' : 'world.ofDemandMore')}
             </button>
-            <button className="btn danger" onClick={() => answer(o.id, () => respondToOffer(game, o.id, false))}>
+            <button className="btn danger mk-quiet warn" onClick={() => answer(o.id, () => respondToOffer(game, o.id, false))}>
               {t('transfers.reject')}
             </button>
           </div>

@@ -11,7 +11,7 @@ import { openDate, shutDate } from '../../game/window'
 import { LOAN_LENGTHS, LOAN_SHARES, loanHasOption, loanIn, loanMarket, loanTargets, loansIn, MAX_LOANS_IN, type LoanLength } from '../../game/loans'
 import { noteUse } from '../../game/usage'
 import { attrRange, knowledge, persKnown, reportStage, searchKey, seenValue, shownCa } from '../../game/scout'
-import { CrestT, Mark, Nat, SectionTitle, Stars, TwoStep } from '../components'
+import { CrestT, Mark, Nat, Stars, TwoStep } from '../components'
 import { attrName, persName, posName, traitName, t, compLabel } from '../../game/i18n'
 import { userWageBudget } from '../../game/grants'
 import { wageRoom } from '../../game/cap'
@@ -20,12 +20,10 @@ import { ScoutingBody } from './Scouting'
 import { rowNavTr } from '../rowNav'
 import { DataTable, type Col, type SortState } from '../DataTable'
 import { Veil } from '../Veil'
-import { accLine } from '../accent'
 import { surname } from '../../game/surname'
 import { feel } from '../audio'
-import { Disc } from '../Disc'
 import { Figure, FigureRow, Help, Meter, Section, Sheet, Tabs, Tag } from '../kit/index'
-import { Door, FormStrip, Steps, Who, WindowLine, windowClock } from '../marketParts'
+import { Door, FormStrip, MkHead, Steps, Who, WindowLine, windowClock } from '../marketParts'
 import '../styles/s9-common.css'
 import '../styles/s9-transfers.css'
 
@@ -147,7 +145,7 @@ export default function Transfers() {
     key: msort, desc: mdesc,
     onSort: k => { if (msort === k) setMdesc(!mdesc); else { setMsort(k as typeof msort); setMdesc(false) } },
   }
-  // THE POSITION ON A DISC IN HIS CLUB'S KIT (2.0 stage 9, the Transfers
+  // THE POSITION (was a disc in his club's kit until 2.0's menus) (2.0 stage 9, the Transfers
   // mockup): the one place a club's colour belongs, and it says at a glance
   // whose man he is. A free agent wears the plain counter.
   //
@@ -157,7 +155,8 @@ export default function Transfers() {
   // headings still sort it and a screen reader still reads it as one.
   const posCol: Col<Player> = {
     id: 'pos', head: t('squad.colPos'), td: () => ({ className: 'has-disc x9-pos' }),
-    cell: p => <Disc colors={p.clubId ? game.clubs[p.clubId]?.colors : undefined} num={p.pos} size={34} label={posName(p.pos)} />,
+    // the position as its letters, quiet (Craig, 8 Dec: no kit discs in the menus)
+    cell: p => <span className="mk-pos" title={posName(p.pos)}>{p.pos}</span>,
   }
   const nameCol = (extra?: (p: Player) => ReactNode): Col<Player> => ({
     id: 'name', head: t('squad.colName'), className: 'name', sort: 'name', ascFirst: true,
@@ -254,33 +253,27 @@ export default function Transfers() {
   const bidSteps = [t('transfers.stepBid'), t('transfers.stepAsked'), t('transfers.stepAnswer')]
   return (
     <>
-      {/* THE LEAD (2.0 menus): the window on the season's line with the days
-          left, and the money as gold figures. It was three chips of words. */}
-      <Sheet className="mk-sheet mk-top" data-x9-top>
-        <Section className="mk-lead">
-          <div className="mk-lead-top">
-            <span className={`mk-state ${clock.deadline ? 'deadline' : clock.open ? 'open' : 'shut'}`}
-              title={!clock.open ? t('transfers.windowClosed', openDate(game)) : t(clock.deadline ? 'transfers.deadlineWindow' : 'transfers.windowOpen', shutDate(game))}>
-              {t(clock.deadline ? 'transfers.winDeadline' : clock.open ? 'transfers.winOpen' : 'transfers.winShut')}
-            </span>
-            <Help id="transfers.window" />
-          </div>
-          <FigureRow>
-            <Figure size="lg" still value={clock.days} tone={clock.deadline ? 'danger' : undefined} label={t(clock.open ? 'transfers.daysLeft' : 'transfers.daysToOpen')} />
-            <Figure value={user.budget} format={fmtMoney} memo="mk-budget" tone="gold" label={t('transfers.budget')} />
-            {capped
-              ? <Figure value={Math.max(0, wageRoom(game, user))} format={fmtWage} unit={t('common.perWeek')} memo="mk-room" tone="gold" label={t('transfers.wageRoom')} help="finances.wageCap" />
-              : <Figure value={t('finances.noLimit')} tone="gold" label={t('transfers.wageRoom')} help="finances.wageCap" />}
-          </FigureRow>
-          <WindowLine game={game} />
-        </Section>
-      </Sheet>
-
-      <Tabs value={xtab} onChange={setXtab} tabs={[
-        { id: 'market', label: t('transfers.tabMarket') },
-        { id: 'scouting', label: t('transfers.tabScouting') },
-        { id: 'deals', label: t('transfers.tabDeals') },
-      ]} />
+      {/* THE HEAD (2.0, as the Player page): the window's state in a word,
+          three figures, the season's line, then the tabs as plain words. */}
+      <MkHead data-x9-top
+        state={<span className={`mk-state ${clock.deadline ? 'deadline' : clock.open ? 'open' : 'shut'}`}
+          title={!clock.open ? t('transfers.windowClosed', openDate(game)) : t(clock.deadline ? 'transfers.deadlineWindow' : 'transfers.windowOpen', shutDate(game))}>
+          {t(clock.deadline ? 'transfers.winDeadline' : clock.open ? 'transfers.winOpen' : 'transfers.winShut')}
+        </span>}
+        help={<Help id="transfers.window" />}
+        figs={[
+          { key: 'days', v: clock.days, tone: clock.deadline ? 'danger' : undefined, l: t(clock.open ? 'transfers.daysLeft' : 'transfers.daysToOpen') },
+          { key: 'budget', v: fmtMoney(user.budget), tone: 'gold', l: t('transfers.budget') },
+          { key: 'room', v: capped ? <>{fmtWage(Math.max(0, wageRoom(game, user)))}<small>{t('common.perWeek')}</small></> : t('finances.noLimit'),
+            tone: 'gold', l: <>{t('transfers.wageRoom')} <Help id="finances.wageCap" /></> },
+        ]}
+        tabs={<Tabs value={xtab} onChange={setXtab} tabs={[
+          { id: 'market', label: t('transfers.tabMarket') },
+          { id: 'scouting', label: t('transfers.tabScouting') },
+          { id: 'deals', label: t('transfers.tabDeals') },
+        ]} />}>
+        <WindowLine game={game} />
+      </MkHead>
 
       {xtab === 'deals' && (() => {
         const committed = new Set((game.preContracts ?? []).map(pc => pc.playerId))
@@ -297,10 +290,10 @@ export default function Transfers() {
           .map(pc => game.players[pc.playerId])
           .filter(Boolean)
         return (
-          <Sheet className="mk-sheet">
+          <Sheet className="mk-sheet ln">
             {/* CONTRACT SITUATIONS: each man a door to his page, where the
                 renewal is made; what he is on and what he asks as figures */}
-            <Section title={t('transfers.contractSituations')} help="transfers.renewals"
+            <Section className="ln-group" title={t('transfers.contractSituations')} help="transfers.renewals"
               right={expiring.length > 0 ? <b className="k-n">{expiring.length}</b> : undefined}>
               {expiring.length === 0 && <div className="mk-empty">{t('transfers.nothingUrgent')}</div>}
               {expiring.map(p => {
@@ -330,7 +323,7 @@ export default function Transfers() {
                 is shut leaves the man in the squad until it opens, and this
                 was the screen a manager looked on to find out why */}
             {waiting.length > 0 && (
-              <Section title={t('transfers.agreedWaiting')} data-agreed-waiting right={<b className="k-n">{waiting.length}</b>}>
+              <Section className="ln-group" title={t('transfers.agreedWaiting')} data-agreed-waiting right={<b className="k-n">{waiting.length}</b>}>
                 {waiting.map(({ d, p }) => (
                   <Door key={d.id} onGo={() => go('player', p.id)} className="mk-deal"
                     title={t(d.kind === 'sell' ? 'transfers.agreedSellLine' : 'transfers.agreedBuyLine', { club: game.clubs[d.clubId]?.short ?? '?', fee: fmtMoney(d.fee) })}>
@@ -344,7 +337,7 @@ export default function Transfers() {
               </Section>
             )}
             {incoming.length > 0 && (
-              <Section title={t('transfers.arrivingSummer')} right={<b className="k-n">{incoming.length}</b>}>
+              <Section className="ln-group" title={t('transfers.arrivingSummer')} right={<b className="k-n">{incoming.length}</b>}>
                 {incoming.map(p => (
                   <Door key={p.id} onGo={() => go('player', p.id)} className="mk-deal"
                     title={t('transfers.incomingLine', { age: p.age, from_k: p.clubId ? 'transfers.fromClub' : 'transfers.fromFree', club: p.clubId ? game.clubs[p.clubId]?.short ?? '?' : '' })}>
@@ -376,9 +369,12 @@ export default function Transfers() {
         const reply = msg?.key === `loan:${loanDeal.id}` ? msg.text : null
         const gone = !lp || lp.clubId === game.userClubId
         return (
-          <Veil onClose={() => setLoanDeal(null)} boxClassName="modal loan-sheet">
+          <Veil onClose={() => setLoanDeal(null)} boxClassName="modal loan-sheet ln mk-modal">
             <div className="grab" />
-            <SectionTitle sub={parent ? t('transfers.loanSheetSub', { club: parent.name }) : ''}>{lp?.name ?? ''}</SectionTitle>
+            <div className="mk-modal-head">
+              <b className="mk-modal-name">{lp?.name ?? ''}</b>
+              {parent && <small>{t('transfers.loanSheetSub', { club: parent.name })}</small>}
+            </div>
             {/* HIS PAGE, FROM THE LOAN SHEET (player report, 1.9.7: "les
                 joueurs étant sur la liste des prêts ne peuvent pas être
                 observés, pas de dossier, et surtout il n'est pas possible
@@ -387,7 +383,7 @@ export default function Transfers() {
                 agency's file live. Back returns to the loan list as it was
                 (visitState.ts). */}
             {lp && (
-              <button className="btn ghost block" style={{ margin: '4px 14px 0', width: 'calc(100% - 28px)' }}
+              <button className="btn ghost block mk-act"
                 onClick={() => { setLoanDeal(null); go('player', lp.id) }}>
                 {t('tacticsScreen.openProfile', { name: surname(lp.name) })}
               </button>
@@ -406,16 +402,16 @@ export default function Transfers() {
                     {LOAN_SHARES.map(sh => <option key={sh} value={sh}>{t('transfers.loanSharePct', { n: Math.round(sh * 100) })}</option>)}
                   </select>
                 </label>
-                {lp && <div className="meta muted">{t('transfers.loanCostLine', { wage: fmtWage(Math.round(lp.wage * loanDeal.share)) })}</div>}
+                {lp && <div className="mk-fig mk-cost"><b className="k-n">{fmtWage(Math.round(lp.wage * loanDeal.share))}<small>{t('common.perWeek')}</small></b><span>{t('transfers.loanCostL')}</span></div>}
                 {/* said before you sign (1.9.13, loans.ts loanHasOption) */}
                 {lp && <div className="meta loan-opt">{t(loanHasOption(game, lp) ? 'transfers.loanOptYes' : 'transfers.loanOptNo')}</div>}
               </div>
             )}
-            {reply && <div className="meta sheet-log" style={{ ...accLine('var(--gold)'), paddingLeft: 8, margin: '8px 14px 0', whiteSpace: 'normal' }}>{reply}</div>}
-            <div className="btn-row" style={{ margin: '12px 14px 4px' }}>
-              <button className="btn ghost" onClick={() => setLoanDeal(null)}>{t(gone ? 'transfers.loanDone' : 'transfers.loanClose')}</button>
+            {reply && <div className="meta sheet-log mk-reply">{reply}</div>}
+            <div className="btn-row mk-btns">
+              <button className="btn ghost mk-quiet" onClick={() => setLoanDeal(null)}>{t(gone ? 'transfers.loanDone' : 'transfers.loanClose')}</button>
               {!gone && (
-                <button className="btn gold" style={{ flex: 1.6 }}
+                <button className="btn gold mk-go"
                   onClick={() => {
                     const text = loanIn(game, loanDeal.id, loanDeal.length, loanDeal.share)
                     setMsg({ key: `loan:${loanDeal.id}`, text })
@@ -433,9 +429,9 @@ export default function Transfers() {
       })()}
 
       {xtab === 'market' && (
-      <Sheet className="mk-sheet">
+      <Sheet className="mk-sheet ln">
         {offers.length > 0 && (
-          <Section title={t('transfers.offersForYourPlayers')} right={<b className="k-n">{offers.length}</b>}>
+          <Section className="ln-group" title={t('transfers.offersForYourPlayers')} right={<b className="k-n">{offers.length}</b>}>
             {offers.map(o => {
               const p = game.players[o.playerId]
               const bidder = game.clubs[o.fromClubId]
@@ -443,26 +439,24 @@ export default function Transfers() {
               return (
                 <div className="mk-bid" key={o.id} title={t('transfers.bidLine', { club: bidder.name, fee: fmtMoney(o.fee), player: p.name })}>
                   <span className="mk-line">
-                    <CrestT g={game} teamId={bidder.id} size={34} mr={0} />
-                    <span className="mk-go" aria-hidden>›</span>
-                    <Who game={game} p={p} sub={bidder.name} />
+                    <Who game={game} p={p} sub={<><CrestT g={game} teamId={bidder.id} size={14} mr={4} />{bidder.short}</>} />
                     {[7, 26, 27].includes(game.week) && <Tag tone="danger">{t('transfers.tagDeadline')}</Tag>}
+                    <b className="k-n mk-fee">{fmtMoney(o.fee)}</b>
                   </span>
                   <FigureRow>
-                    <Figure size="sm" value={fmtMoney(o.fee)} tone="gold" label={t('transfers.stepBid')} />
                     <Figure size="sm" value={fmtMoney(p.value)} label={t('squad.colValue')} />
                     <Figure size="sm" still value={p.age} label={t('squad.colAge')} />
                     <Figure size="sm" value={p.morale.toFixed(0)} unit="/10" label={t('player.morale')} />
                   </FigureRow>
                   <Steps tone="gold" at={o.countered ? 2 : 1} labels={bidSteps} />
                   <div className="btn-row">
-                    <TwoStep className="btn gold" label={t('transfers.accept')} confirm={t('common.confirmSell')}
+                    <TwoStep className="btn gold mk-go" label={t('transfers.accept')} confirm={t('common.confirmSell')}
                       onConfirm={() => { setMsg({ key: `offer:${o.id}`, text: respondToOffer(game, o.id, true) }); touch() }} />
                     {/* ghost, not plain: the plain button is surface-3 on a surface-1 card,
                         which on the light skins is the same colour twice, and the owner
                         could not tell Demand More was a button at all (v1.2.6) */}
-                    <button className="btn ghost" onClick={() => { setMsg({ key: `offer:${o.id}`, text: counterIncomingOffer(game, o.id) }); touch() }}>{t('transfers.demandMore')}</button>
-                    <button className="btn danger" onClick={() => { setMsg({ key: `offer:${o.id}`, text: respondToOffer(game, o.id, false) }); touch() }}>{t('transfers.reject')}</button>
+                    <button className="btn ghost mk-out" onClick={() => { setMsg({ key: `offer:${o.id}`, text: counterIncomingOffer(game, o.id) }); touch() }}>{t('transfers.demandMore')}</button>
+                    <button className="btn danger mk-quiet warn" onClick={() => { setMsg({ key: `offer:${o.id}`, text: respondToOffer(game, o.id, false) }); touch() }}>{t('transfers.reject')}</button>
                   </div>
                   {msg?.key === `offer:${o.id}` && <div className="mk-reply sheet-log">{msg.text}</div>}
                 </div>
@@ -475,7 +469,7 @@ export default function Transfers() {
           the device matrix clipped "tap to bid" clean off at 360px. Once.
           2.0: the count is the heading's reading, and "tap to bid" is behind
           the "?" with the rest of how the market works. */}
-      <Section className="mk-market" title={t(deal === 'loan' ? 'transfers.loanMarket' : 'transfers.scoutTheMarket')}
+      <Section className="mk-market ln-group" title={t(deal === 'loan' ? 'transfers.loanMarket' : 'transfers.scoutTheMarket')}
         help={deal === 'loan' ? 'transfers.loans' : 'transfers.market'}
         right={<span data-mk-found>{found}</span>}>
       {deal === 'loan' && <Meter label={t('transfers.onLoanNow')} level={loansIn(game, user)} max={MAX_LOANS_IN} tone="gold" />}
@@ -513,7 +507,7 @@ export default function Transfers() {
         </select>
       </div>
       {filtersOpen && (
-        <Veil onClose={() => setFiltersOpen(false)} boxClassName="modal filter-sheet">
+        <Veil onClose={() => setFiltersOpen(false)} boxClassName="modal filter-sheet ln mk-modal">
           <div className="grab" />
           <h3>{t('search.filters')}</h3>
           <div className="fs-grid">
@@ -600,12 +594,12 @@ export default function Transfers() {
               </label>
             ))}
           </div>
-          <div className="btn-row" style={{ marginTop: 10 }}>
-            <button className="btn ghost" onClick={() => {
+          <div className="btn-row mk-btns">
+            <button className="btn ghost mk-quiet" onClick={() => {
               setDeal('transfer'); setPos('ALL'); setLeague('ALL'); setMaxVal(0); setMaxAge(0); setAttrKeys([]); setPersF('ALL'); setTraitF('ALL')
               setListedOnly(false); setKeenOnly(false); setAffordOnly(false); setExpiringOnly(false); setWithInjured(true); setPage(0)
             }}>{t('search.reset')}</button>
-            <button className="btn gold" style={{ flex: 2 }} onClick={() => setFiltersOpen(false)}>
+            <button className="btn gold mk-go" onClick={() => setFiltersOpen(false)}>
               {t('search.show', { n: results.length === 120 ? t('transfers.best120') : results.length })}
             </button>
           </div>
@@ -624,9 +618,9 @@ export default function Transfers() {
       )}
       {pages > 1 && (
         <div className="pager">
-          <button className="btn ghost" disabled={pageSafe === 0} onClick={() => setPage(pageSafe - 1)}>{t('transfers.prev')}</button>
+          <button className="btn ghost mk-quiet" disabled={pageSafe === 0} onClick={() => setPage(pageSafe - 1)}>{t('transfers.prev')}</button>
           <span className="k-n mk-page">{t('transfers.page', { n: pageSafe + 1, total: pages })}</span>
-          <button className="btn ghost" disabled={pageSafe >= pages - 1} onClick={() => setPage(pageSafe + 1)}>{t('transfers.next')}</button>
+          <button className="btn ghost mk-quiet" disabled={pageSafe >= pages - 1} onClick={() => setPage(pageSafe + 1)}>{t('transfers.next')}</button>
         </div>
       )}
       </Section>

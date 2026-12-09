@@ -2493,6 +2493,7 @@
   "FB": "Heelagter"
  },
  "transfers": {
+  "loanCostL": "Jou deel van die loon",
   "winOpen": "Venster oop",
   "winShut": "Venster gesluit",
   "winDeadline": "Sperdatumweek",
@@ -5101,6 +5102,7 @@
   "bridgeProducts": "Produkte waarvoor die winkel 'n prys gegee het: {live} van {asked}"
  },
  "scouting": {
+  "sendScout": "Stuur die skout",
   "tab9Scouts": "Verkenners",
   "tab9Players": "Spelers",
   "n9Shortlist": "Kortlys",
@@ -11139,6 +11141,21 @@
    }
   },
   "scouting": {
+   "verdicts": {
+    "title": "Die talentsoeker se verslag",
+    "body": "Elke uitspraak is die hoofskout se mening oor 'n speler: die vlak nou, die plafon, en of jy moet teken. 'n Beter skout en 'n langer kyk maak dit sekerder. Tik op 'n naam vir die volle verslag.",
+    "example": ""
+   },
+   "search": {
+    "title": "Verkenning",
+    "body": "Stuur die hoofskout drie, ses of nege maande weg met 'n opdrag: posisie, doel, ouderdom en fooi. Langer reise kos meer en vind meer spelers, en beter. Die name land in die skout se verslag.",
+    "example": ""
+   },
+   "assignment": {
+    "title": "Talentsoek-opdrag",
+    "body": "Jou talentsoekers hou elke week elke speler in een liga dop. Die kortlys gee 'n behoorlike verslag oor 'n speler; die volledige lêer vra die hooftalentsoeker self.",
+    "example": ""
+   },
    "knowledge": {
     "title": "Verkenningskennis",
     "body": "Hoe goed jou verkenners 'n speler ken, van 0 tot 100. Dit styg soos hulle kyk. Totdat dit hoog is, wys vermoë en plafon as bande. Jou eie spelers ken jy ten volle.",
