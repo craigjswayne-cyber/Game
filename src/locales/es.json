@@ -3733,6 +3733,36 @@
   "wirePrevStory": "Noticia anterior"
  },
  "dayroom": {
+  "agencyFresh": "La agencia publica sus nuevas clasificaciones",
+  "agencyTopKid": "Perla a seguir: ",
+  "agencyTopSenior": "El mejor del mundo ahora mismo: ",
+  "available": "{fit} de {all} disponibles.",
+  "availableOut": "{fit} de {all} disponibles, {n} de baja.",
+  "balanceLabel": "Saldo ",
+  "bids": {
+   "one": "Una oferta por tus jugadores espera respuesta.",
+   "other": "{n} ofertas por tus jugadores esperan respuesta."
+  },
+  "budgetLabel": " · presupuesto de fichajes ",
+  "continue": "Continuar",
+  "elsewhereSub": "el resto de la jornada",
+  "emphasis": "Prioridad de la semana: ",
+  "fresh": " Piernas frescas.",
+  "marketBudgetEnd": ".",
+  "marketBudgetPre": " Presupuesto de fichajes ",
+  "posInLeague": "{league}: {pos}",
+  "selMore": "...y otros {n} de los elegidos no disponibles.",
+  "selTired": "{n} del XV elegido van con el depósito en reserva.",
+  "storiesSub": {
+   "one": "{n} noticia · toca para leer",
+   "other": "{n} noticias · toca para leer"
+  },
+  "tired": " {n} aún llevan el fin de semana en las piernas.",
+  "totwYours": "{n} de los tuyos entran en el quince.",
+  "treatmentSub": "el parte del fisio, a primera hora del lunes",
+  "vAway": "en casa de {club}",
+  "vHome": "ante {club}",
+  "windowOpen": "La ventana está abierta.",
   "fBalance": "Saldo",
   "fBudget": "Presupuesto de fichajes",
   "fConfidence": "Confianza",

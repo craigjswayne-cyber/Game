@@ -3706,6 +3706,36 @@
   "wirePrevStory": "Previous story"
  },
  "dayroom": {
+  "agencyFresh": "The agency's new rankings are out",
+  "agencyTopKid": "Wonderkid to watch: ",
+  "agencyTopSenior": "World's best right now: ",
+  "available": "{fit} of {all} available.",
+  "availableOut": "{fit} of {all} available, {n} unavailable.",
+  "balanceLabel": "Balance ",
+  "bids": {
+   "one": "One bid on your players needs answering.",
+   "other": "{n} bids on your players need answering."
+  },
+  "budgetLabel": " · transfer budget ",
+  "continue": "Continue",
+  "elsewhereSub": "the rest of the round",
+  "emphasis": "This week's emphasis: ",
+  "fresh": " Legs are fresh.",
+  "marketBudgetEnd": ".",
+  "marketBudgetPre": " Transfer budget ",
+  "posInLeague": "{pos} in the {league}",
+  "selMore": "...and {n} more picked men unavailable.",
+  "selTired": "{n} of the picked XV are running on fumes.",
+  "storiesSub": {
+   "one": "{n} story · tap to read",
+   "other": "{n} stories · tap to read"
+  },
+  "tired": " {n} still carrying the weekend in their legs.",
+  "totwYours": "{n} of yours made the fifteen.",
+  "treatmentSub": "the physio's list, first thing Monday",
+  "vAway": "at {club}",
+  "vHome": "v {club}",
+  "windowOpen": "The window is open.",
   "fBalance": "Balance",
   "fBudget": "Transfer budget",
   "fConfidence": "Confidence",

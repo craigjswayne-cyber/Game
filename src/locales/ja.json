@@ -3564,6 +3564,36 @@
   "wirePrevStory": "前の記事"
  },
  "dayroom": {
+  "agencyFresh": "エージェンシーの最新ランキングが発表",
+  "agencyTopKid": "注目のワンダーキッド：",
+  "agencyTopSenior": "現時点の世界最高：",
+  "available": "{all}人中{fit}人が出場可能。",
+  "availableOut": "{all}人中{fit}人が出場可能、{n}人は離脱中。",
+  "balanceLabel": "残高 ",
+  "bids": {
+   "one": "あなたの選手への入札が1件、返答を待っている。",
+   "other": "あなたの選手への入札が{n}件、返答を待っている。"
+  },
+  "budgetLabel": " · 移籍予算 ",
+  "continue": "続ける",
+  "elsewhereSub": "この節の残りの試合",
+  "emphasis": "今週の重点：",
+  "fresh": " 脚はフレッシュだ。",
+  "marketBudgetEnd": "。",
+  "marketBudgetPre": " 移籍予算は",
+  "posInLeague": "{league}で{pos}",
+  "selMore": "…ほか{n}人の選出選手が出場不可。",
+  "selTired": "選出XVのうち{n}人はガス欠寸前だ。",
+  "storiesSub": {
+   "one": "{n}件の記事 · タップで読む",
+   "other": "{n}件の記事 · タップで読む"
+  },
+  "tired": " {n}人の脚には、まだ週末の疲れが残っている。",
+  "totwYours": "うち{n}人があなたのクラブから選出。",
+  "treatmentSub": "月曜の朝一番、フィジオのリスト",
+  "vAway": "@ {club}",
+  "vHome": "vs {club}",
+  "windowOpen": "移籍ウィンドウは開いている。",
   "fBalance": "残高",
   "fBudget": "移籍予算",
   "fConfidence": "信頼",

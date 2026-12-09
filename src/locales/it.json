@@ -3742,6 +3742,36 @@
   "wirePrevStory": "Notizia precedente"
  },
  "dayroom": {
+  "agencyFresh": "Sono uscite le nuove classifiche dell'agenzia",
+  "agencyTopKid": "Il wonderkid da seguire: ",
+  "agencyTopSenior": "Il migliore al mondo in questo momento: ",
+  "available": "{fit} disponibili su {all}.",
+  "availableOut": "{fit} disponibili su {all}, {n} indisponibili.",
+  "balanceLabel": "Saldo ",
+  "bids": {
+   "one": "Un'offerta per i tuoi giocatori attende risposta.",
+   "other": "{n} offerte per i tuoi giocatori attendono risposta."
+  },
+  "budgetLabel": " · budget mercato ",
+  "continue": "Continua",
+  "elsewhereSub": "il resto della giornata",
+  "emphasis": "Priorità della settimana: ",
+  "fresh": " Gambe fresche.",
+  "marketBudgetEnd": ".",
+  "marketBudgetPre": " Budget mercato ",
+  "posInLeague": "{pos} in {league}",
+  "selMore": "...e altri {n} giocatori scelti indisponibili.",
+  "selTired": "{n} del XV titolare sono a corto di benzina.",
+  "storiesSub": {
+   "one": "{n} notizia · tocca per leggere",
+   "other": "{n} notizie · tocca per leggere"
+  },
+  "tired": " {n} hanno ancora il weekend nelle gambe.",
+  "totwYours": "{n} dei tuoi sono entrati nel quindici.",
+  "treatmentSub": "la lista del fisio, lunedì all'alba",
+  "vAway": "a {club}",
+  "vHome": "vs {club}",
+  "windowOpen": "La finestra di mercato è aperta.",
   "fBalance": "Saldo",
   "fBudget": "Budget mercato",
   "fConfidence": "Fiducia",
