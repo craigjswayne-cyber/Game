@@ -69,7 +69,7 @@ try {
   await page.waitForFunction(() => window.__anims.includes('m-rise'), null, { timeout: 5000 }).catch(() => {})
   const names = await page.evaluate(() => [...new Set(window.__anims)])
   ok(names.includes('m-rise'), `a new screen rises into place (${names.join(', ')})`)
-  await page.click('.filter-btn')
+  await page.click('[data-mk-filters]')
   const sheet = await page.evaluate(() => [...new Set(document.getAnimations().map(a => a.animationName))])
   ok(sheet.includes('m-sheet'), 'a sheet slides up')
   ok(await settles(page), `everything has settled (${await running(page)} still running)`)

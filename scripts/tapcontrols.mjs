@@ -81,10 +81,13 @@ try {
 
   // the transfer filter toggles
   await page.evaluate(() => window.rugbyStore.getState().go('transfers'))
-  await page.waitForSelector('.filter-btn')
-  await page.click('.filter-btn')
+  await page.waitForSelector('[data-mk-filters]')
+  // the boxes on the page (Option A): Buy / Loan / Free, Position, Can afford, Filters
+  await check('Transfer choice and filter boxes', '.mk-find .mk-box')
+  await page.click('[data-mk-filters]')
   await page.waitForSelector('.filter-sheet')
   await check('Transfer filter toggles', '.fs-toggle input[type=checkbox]')
+  await check('Transfer filter rows', '.filter-sheet .fs-row')
   await page.keyboard.press('Escape').catch(() => {})
   await page.evaluate(() => window.rugbyStore.getState().back())
 

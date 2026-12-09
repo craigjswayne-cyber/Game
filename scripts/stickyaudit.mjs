@@ -157,7 +157,7 @@ try {
     await check(`team report: ${t.toLowerCase()}`)
   }
   await club('Transfer centre', 'transfers: market')
-  for (const t of ['Scouting', 'Deals']) {
+  for (const t of ['Shortlist', 'Deals']) {
     await page.click(`.tab-bar >> text=${t}`)
     await check(`transfers: ${t.toLowerCase()}`)
   }

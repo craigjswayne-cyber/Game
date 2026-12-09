@@ -49,10 +49,10 @@ try {
   await page.waitForTimeout(700)
   await page.locator('.tut-close .btn').click({ timeout: 4000 }).catch(() => {})
   await page.evaluate(() => window.rugbyStore.getState().go('transfers'))
-  await page.waitForSelector('.filter-btn')
+  await page.waitForSelector('[data-mk-filters]')
 
   // ---- the filter sheet: Show ----
-  await page.locator('.filter-btn').first().click()
+  await page.locator('[data-mk-filters]').first().click()
   await page.waitForSelector('.filter-sheet')
   await page.waitForTimeout(400)
   const f = await read('.filter-sheet', '.btn-row .btn.gold')
@@ -60,9 +60,22 @@ try {
   ok(f && !f.inContent && f.atRoot, `the filter sheet is drawn at the app root, not inside the scrolling screen (${JSON.stringify(f && { inContent: f.inContent, atRoot: f.atRoot })})`)
   ok(f && f.hit && f.inView, `"${f?.label}" is on screen and is what a tap lands on`)
 
-  // Deal: Loan, then close the sheet with a tap on the veil
-  await page.locator('.filter-sheet select').first().selectOption('loan')
+  // close the sheet with a tap on the veil, then Loan (the choice on the
+  // page since Option A; it was Deal: Loan in this sheet)
   await page.locator('.modal-veil').first().click({ position: { x: 5, y: 5 } })
+  await page.waitForTimeout(300)
+  ok(await page.locator('.filter-sheet').count() === 0, 'a tap on the veil closes the filter sheet')
+  await page.locator('[data-deal="loan"]').click()
+  await page.waitForTimeout(300)
+
+  // ---- the Position box's list over the page is drawn at the root too ----
+  await page.locator('[data-mk-pos]').click()
+  await page.waitForSelector('.pos-sheet')
+  await page.waitForTimeout(400)
+  const ps = await read('.pos-sheet', '[data-v="ALL"]')
+  ok(ps && !ps.inContent && ps.atRoot, `the position list is drawn at the app root (${JSON.stringify(ps && { inContent: ps.inContent, atRoot: ps.atRoot })})`)
+  ok(ps && ps.hit && ps.inView, `"${ps?.label}" is on screen and is what a tap lands on`)
+  await page.locator('.pos-sheet [data-v="ALL"]').click()
   await page.waitForTimeout(300)
 
   // ---- the loan sheet: Offer ----

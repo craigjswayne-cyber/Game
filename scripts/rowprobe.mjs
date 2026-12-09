@@ -40,7 +40,8 @@ for (const width of [360, 384, 412]) {
   for (const sc of screens) {
     await page.evaluate(sc => window.rugbyStore.getState().go(sc), sc)
     await page.waitForTimeout(450)
-    if (sc === 'transfers') { await page.click('[data-fa-chip]').catch(() => {}); await page.waitForTimeout(300) }
+    // the free agents (the Free choice since Option A, was the Free agents switch)
+    if (sc === 'transfers') { await page.click('[data-deal="free"]'); await page.waitForTimeout(300) }
     const bad = await page.evaluate(() => {
       const out = []
       for (const tb of document.querySelectorAll('table tbody')) {

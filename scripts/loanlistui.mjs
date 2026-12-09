@@ -14,11 +14,12 @@ import { chromium } from 'playwright-core'
 import { writeSync } from 'node:fs'
 import { startPreview } from './lib/preview.mjs'
 import { ok, done } from './lib/probe.mjs'
+import { pickDeal } from './lib/market.mjs'
 
 const server = await startPreview(0, 3000)
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM ?? '/opt/pw-browsers/chromium' })
 
-/** every name on the current page of the market, from the row's title */
+/** every name the market shows (its first 25 rows), from the row's title */
 const rows = page => page.locator('tbody td.name').evaluateAll(els => els.map(e => e.getAttribute('title')))
 
 try {
@@ -32,11 +33,9 @@ try {
   await page.locator('.tut-close .btn').click({ timeout: 4000 }).catch(() => {})
   await page.evaluate(() => window.rugbyStore.getState().go('transfers'))
   await page.waitForTimeout(400)
-  // Deal: Loan, in the filter sheet
-  await page.locator('.filter-btn').first().click()
-  await page.locator('.filter-sheet select').first().selectOption('loan')
-  await page.locator('.modal-veil').first().click({ position: { x: 5, y: 5 } })
-  await page.waitForTimeout(300)
+  // Loan, the choice above the list (Option A; was Deal: Loan in the filter sheet)
+  await pickDeal(page, 'loan')
+  await page.waitForTimeout(100)
   const before = await rows(page)
   ok(before.length > 0, `the loan market shows ${before.length} names on its first page`)
 
@@ -44,7 +43,8 @@ try {
   let signed = null
   for (const name of before) {
     await page.locator(`tbody td.name[title="${name}"]`).first().click()
-    await page.locator('.loan-sheet select').nth(1).selectOption('1')
+    // who pays: all of it, the most generous share (a box now, was a dropdown)
+    await page.locator('.loan-sheet [data-loan-share="1"]').click()
     await page.locator('.loan-sheet .btn.gold').click()
     await page.waitForTimeout(250)
     const gone = await page.locator('.loan-sheet .btn-row .btn.ghost', { hasText: 'Done' }).count()

@@ -514,8 +514,12 @@ try {
   }, '.gt-sheet')
   await sheet('sheet › transfer filters', async () => {
     await go('transfers'); await pause(300)
-    await page.locator('button.filter-btn').first().click()
+    await page.locator('[data-mk-filters]').first().click()
   }, '.filter-sheet')
+  await sheet('sheet › transfer position', async () => {
+    await go('transfers'); await pause(300)
+    await page.locator('[data-mk-pos]').first().click()
+  }, '.pos-sheet')
   await sheet('sheet › scout report', async () => {
     await go('scouting'); await pause(300)
     if (!await page.locator('button.scout-row').count()) throw new Error('no scouted player to open in week one (no scout-row on Scouting)')

@@ -116,8 +116,9 @@ try {
 
   await page.click('.bottom-nav button[title="Hub"]')
   await page.click('.submenu-item >> text=Transfer centre')
-  await page.click('.tab-bar >> text=Scouting')
-  await page.waitForSelector('.section-title >> text=Scouting', { timeout: 10000 }) // the heading is t('transfers.commissionedSearch'), which reads "Scouting" now
+  // the shortlist and the scouts' latest verdicts (Option A; was the Scouting tab)
+  await page.click('.tab-bar >> text=Shortlist')
+  await page.waitForSelector('[data-scouts-door]', { timeout: 10000 })
   await shot('deep-08-scout-report')
 
   await page.click('.bottom-nav button[title="Manager"]')

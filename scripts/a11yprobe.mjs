@@ -136,13 +136,28 @@ for (const night of [true, false]) {
       bare = await unnamed(page)
       ok(bare.length === 0, `${theme}: ${label} names every field${bare.length ? ': ' + bare[0] : ''}`)
     }
-    // and the transfer filter sheet, which is most of the selects in the game
+    // and the transfer filter sheet, which held most of the selects in the
+    // game. Option A (Craig, 9 Dec 2026): its seven dropdowns are rows that
+    // open short radio lists. Every field is still named, every row says its
+    // name and its value, and an open list is a named radio group.
     await page.evaluate(() => window.rugbyStore.getState().go('transfers'))
-    await page.locator('.filter-line .filter-btn').first().click()
+    await page.locator('[data-mk-filters]').first().click()
     await page.waitForSelector('.filter-sheet')
     bare = await unnamed(page)
-    const selects = await page.locator('.filter-sheet select').count()
-    ok(selects >= 6 && bare.length === 0, `${theme}: the transfer filter sheet names all ${selects} selects${bare.length ? ': ' + bare[0] : ''}`)
+    const fields = await page.locator('.filter-sheet :is(input, select, textarea)').count()
+    ok(fields >= 6 && bare.length === 0, `${theme}: the transfer filter sheet names all ${fields} fields${bare.length ? ': ' + bare[0] : ''}`)
+    const rowsRead = await page.$$eval('.filter-sheet .fs-row', rs => rs.map(r => [r.querySelector('.fs-l')?.textContent.trim(), r.querySelector('.fs-v')?.textContent.trim(), r.getAttribute('aria-expanded')]))
+    ok(rowsRead.length >= 7 && rowsRead.every(([l, v, x]) => l && v && (x === 'true' || x === 'false')),
+      `${theme}: its ${rowsRead.length} rows each say their name and value, and whether their list is open`)
+    await page.locator('#fs-league').click()
+    const group = await page.evaluate(() => {
+      const g = document.querySelector('[data-fs-list="league"]')
+      const rs = [...(g?.querySelectorAll('[role="radio"]') ?? [])]
+      return { role: g?.getAttribute('role'), name: g?.getAttribute('aria-label'), n: rs.length, checked: rs.filter(r => r.getAttribute('aria-checked') === 'true').length }
+    })
+    ok(group.role === 'radiogroup' && !!group.name && group.n > 2 && group.checked === 1,
+      `${theme}: an open list is a named radio group with one choice checked (${JSON.stringify(group)})`)
+    ok(await page.locator('#fs-league').getAttribute('aria-expanded') === 'true', `${theme}: and its row says it is open`)
     // 5. Tab stays inside an open sheet, both ways (1.9.4 audit: it walked out
     // into the screen behind within a dozen presses)
     const stray = []
