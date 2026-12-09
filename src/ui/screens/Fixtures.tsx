@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { useStore } from '../../store'
 import { teamShort } from '../../game/matchEngine'
 import { MIDWEEK_OFF, fixtureDate, fxDate, tieWinner, weekDate, type Fixture, type MatchEvent } from '../../game/model'
-import { ClubLink, CrestT, SectionTitle } from '../components'
+import { CrestT, SectionTitle } from '../components'
 import '../styles/s9-common.css'
 import '../styles/s9-tables.css'
 import '../styles/s9-fixtures.css'
-import { Figure, FigureRow, Sheet, Timeline } from '../kit/index'
+import { Section, Sheet, Timeline } from '../kit/index'
+import { MkHead } from '../marketParts'
 import LeagueTable from '../LeagueTable'
 import { stageShort } from './Home'
 import { t, compLabel } from '../../game/i18n'
@@ -80,17 +81,21 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
 
   return (
     <>
-      <div className="tab-bar seg9">
-        <button className={page === 'fixtures' ? 'active' : ''} onClick={() => setPage('fixtures')}>{t('fixtures.tabFixtures')}</button>
-        <button className={page === 'table' ? 'active' : ''} onClick={() => setPage('table')}>{t('fixtures.tabTable')}</button>
-        {/* THE SEASON'S STATS (1.9.13, owner: "in its own section maybe in a
-            tab to the right of fixtures, league table"): game/leaders.ts */}
-        <button className={page === 'stats' ? 'active' : ''} onClick={() => setPage('stats')}>{t('fixtures.tabStats')}</button>
-      </div>
+      {/* THE HEAD (the approved look, 8 Dec): three plain words over the green line */}
+      <MkHead className="t9-head" tabs={
+        <div className="tab-bar seg9" role="tablist" aria-label={t('groups.fixturesResults')}>
+          <button role="tab" aria-selected={page === 'fixtures'} className={page === 'fixtures' ? 'active' : ''} onClick={() => setPage('fixtures')}>{t('fixtures.tabFixtures')}</button>
+          <button role="tab" aria-selected={page === 'table'} className={page === 'table' ? 'active' : ''} onClick={() => setPage('table')}>{t('fixtures.tabTable')}</button>
+          {/* THE SEASON'S STATS (1.9.13, owner: "in its own section maybe in a
+              tab to the right of fixtures, league table"): game/leaders.ts */}
+          <button role="tab" aria-selected={page === 'stats'} className={page === 'stats' ? 'active' : ''} onClick={() => setPage('stats')}>{t('fixtures.tabStats')}</button>
+        </div>} />
       {page === 'stats' ? (
         <>
-          <SectionTitle>{compLabel(game.comps[statsId]?.name) ?? t('tables.seasonStats')}</SectionTitle>
-          {chips}
+          <div className="fx9-bar ln">
+            <span className="fx9-what">{compLabel(game.comps[statsId]?.name) ?? t('tables.seasonStats')}</span>
+            {chips}
+          </div>
           <SeasonStats compId={statsId} />
           {/* FREE PLAYERS ONLY, AT THE FOOT (owner, 1.9.13: the bottom of the
               Stats tab, the league table and the fixtures list). Read-only
@@ -100,24 +105,28 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
         </>
       ) : page === 'table' ? (
         <>
-          <SectionTitle sub={tableComp?.champion
-            ? t('fixtures.champions', { club: teamShort(game, tableComp.champion) })
-            : tableComp?.table.some(r => r.p > 0)
-              ? t('tables.roundsPlayed', { n: Math.max(...tableComp.table.map(r => r.p)) })
-              : t('fixtures.noGamesYet')}>
-            {compLabel(tableComp?.name) ?? t('fixtures.leagueTable')}
-          </SectionTitle>
-          {chips}
-          {tableComp && tableId
-            ? <div className="t9-panel fx9-table"><LeagueTable compId={tableId} /></div>
-            : <div className="card"><div className="muted" style={{ padding: 12 }}>
-                {t('fixtures.knockoutNoTable')}
-              </div></div>}
+          <div className="fx9-bar ln">{chips}</div>
+          <Sheet className="t9-sheet fx9-table ln">
+            <Section className="ln-group t9-tsec" title={compLabel(tableComp?.name) ?? t('fixtures.leagueTable')}
+              right={tableComp?.champion
+                ? t('fixtures.champions', { club: teamShort(game, tableComp.champion) })
+                : tableComp?.table.some(r => r.p > 0)
+                  ? t('tables.roundsPlayed', { n: Math.max(...tableComp.table.map(r => r.p)) })
+                  : t('fixtures.noGamesYet')}>
+              {tableComp && tableId
+                ? <LeagueTable compId={tableId} />
+                : <div className="fx9-none">{t('fixtures.knockoutNoTable')}</div>}
+            </Section>
+          </Sheet>
           <AdPlaceMark place="table-foot" />
           <div className="spacer" />
         </>
       ) : (
         <>
+      {/* ONE SHEET, NO BOXES (class ln): the record and the season on a
+          line, the next match, this weekend's round, the season's list and
+          the friendlies, each a group under a small label */}
+      <Sheet className="t9-sheet fx9-sheet ln">
       {/* THE SEASON AT A GLANCE (2.0 menus): every one of your fixtures as a
           mark on one line, results in their colour, today as the ring; the
           next match as two crests over its date and competition */}
@@ -128,17 +137,16 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
         const at = (w: number) => (w - w0) / (w1 - w0)
         const won = (f: Fixture) => { const us = f.homeId === me ? f.homeScore : f.awayScore, them = f.homeId === me ? f.awayScore : f.homeScore; return us > them || (us === them && !!f.decider && tieWinner(f) === me) }
         const lost = (f: Fixture) => { const us = f.homeId === me ? f.homeScore : f.awayScore, them = f.homeId === me ? f.awayScore : f.homeScore; return us < them || (us === them && !!f.decider && tieWinner(f) !== me) }
-        const next = all.find(f => !f.played)
         const played = all.filter(f => f.played)
         const w = played.filter(won).length, l = played.filter(lost).length, d = played.length - w - l
         return (
-          <Sheet className="fx9-lead">
-            <FigureRow>
-              <Figure value={w} label={t('fixtures.n9Won')} still />
-              <Figure value={d} label={t('fixtures.n9Drawn')} still />
-              <Figure value={l} label={t('fixtures.n9Lost')} tone={l > w ? 'danger' : undefined} still />
-              <Figure value={`${played.length}/${all.length}`} label={t('fixtures.n9Played')} />
-            </FigureRow>
+          <div className="fx9-lead">
+            <div className="t9-figs">
+              <span className="t9-f"><b className="k-n">{w}</b><small>{t('fixtures.n9Won')}</small></span>
+              <span className="t9-f"><b className="k-n">{d}</b><small>{t('fixtures.n9Drawn')}</small></span>
+              <span className={`t9-f${l > w ? ' danger' : ''}`}><b className="k-n">{l}</b><small>{t('fixtures.n9Lost')}</small></span>
+              <span className="t9-f"><b className="k-n">{played.length}/{all.length}</b><small>{t('fixtures.n9Played')}</small></span>
+            </div>
             <Timeline label={t('fixtures.seasonFixtures')} now={Math.max(0, Math.min(1, at(game.week)))}
               points={all.map(f => ({
                 at: at(f.week),
@@ -146,39 +154,45 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
                 tone: f.played ? (won(f) ? 'action' as const : lost(f) ? 'danger' as const : undefined) : undefined,
                 big: !!f.stage,
               }))} />
-            {next && (
-              <div className="fx9-next">
-                <CrestT g={game} teamId={next.homeId} size={30} mr={0} />
-                <div className="fx9-next-t">
-                  <b>{t('matchday.vsLine', { home: teamShort(game, next.homeId), away: teamShort(game, next.awayId) })}</b>
-                  <span className="meta">{fixtureDate(game.season, next.week, next.id, next.midweek ? MIDWEEK_OFF : undefined)} · {compLabel(game.comps[next.compId]?.short) ?? (next.compId === 'fr' ? t('common.friendly') : next.compId)}</span>
-                </div>
-                <CrestT g={game} teamId={next.awayId} size={30} mr={0} />
-              </div>
-            )}
-          </Sheet>
+          </div>
+        )
+      })()}
+      {(() => {
+        const next = [...mine].sort((a, b) => a.week - b.week || a.id - b.id).find(f => !f.played)
+        if (!next) return null
+        return (
+          <Section className="ln-group" title={t('home.nextMatch')}
+            right={`${fixtureDate(game.season, next.week, next.id, next.midweek ? MIDWEEK_OFF : undefined)} · ${compLabel(game.comps[next.compId]?.short) ?? (next.compId === 'fr' ? t('common.friendly') : next.compId)}`}>
+            <div className="t9-fx me fx9-next">
+              <span className="t9-h">{teamShort(game, next.homeId)}</span>
+              <CrestT g={game} teamId={next.homeId} size={32} mr={0} />
+              <span className="t9-v">{t('common.v')}</span>
+              <CrestT g={game} teamId={next.awayId} size={32} mr={0} />
+              <span className="t9-a">{teamShort(game, next.awayId)}</span>
+            </div>
+          </Section>
         )
       })()}
       {weekend.length > 0 && (
-        <div className="card" style={{ padding: '10px 0' }}>
-          <h3 className="fx9-wk">{t('fixtures.thisWeekend')}</h3>
-          <div className="meta" style={{ textAlign: 'center', marginBottom: 4 }}>{weekDate(game.season, game.week)} · {compLabel(game.comps[leagueId!]?.short)}</div>
+        <Section className="ln-group" title={t('fixtures.thisWeekend')} right={`${weekDate(game.season, game.week)} · ${compLabel(game.comps[leagueId!]?.short)}`}>
           {weekend.map(f => (
-            /* YOUR game is marked by tinting the row and bolding YOUR name, and the V
-               stays in the middle like every other row (user: "highlight the team
-               name in a colour and keep the v in the middle"). The YOUR MATCH pill
-               replaced the V, so your row was the one row with no v in it. */
-            <div key={f.id} className={`wknd-row${f.homeId === me || f.awayId === me ? ' yours' : ''}`}>
-              <span className={`side${f.homeId === me ? ' mine' : ''}`}><CrestT g={game} teamId={f.homeId} size={24} mr={0} /> <ClubLink g={game} clubId={f.homeId}>{teamShort(game, f.homeId)}</ClubLink></span>
-              <span className="vs">{t('fixtures.vs')}</span>
-              <span className={`side right${f.awayId === me ? ' mine' : ''}`}><ClubLink g={game} clubId={f.awayId}>{teamShort(game, f.awayId)}</ClubLink> <CrestT g={game} teamId={f.awayId} size={24} mr={0} /></span>
+            /* YOUR game is marked by bolding YOUR row, and the v stays in the
+               middle like every other row (user: "highlight the team name in a
+               colour and keep the v in the middle") */
+            <div key={f.id} className={`t9-fx ko${f.homeId === me || f.awayId === me ? ' me' : ''}`}>
+              <span className="t9-h">{teamShort(game, f.homeId)}</span>
+              <CrestT g={game} teamId={f.homeId} size={24} mr={0} />
+              <span className="t9-v">{t('fixtures.vs')}</span>
+              <CrestT g={game} teamId={f.awayId} size={24} mr={0} />
+              <span className="t9-a">{teamShort(game, f.awayId)}</span>
             </div>
           ))}
-        </div>
+        </Section>
       )}
-      <SectionTitle sub={t('fixtures.playedOf', { played: mine.filter(f => f.played).length, total: mine.length })}>{t('fixtures.seasonFixtures')}</SectionTitle>
+      <Section className="ln-group fx9-season" title={t('fixtures.seasonFixtures')} right={t('fixtures.playedOf', { played: mine.filter(f => f.played).length, total: mine.length })}>
       {chips}
-      <div className="tblwrap fx9-list"><table className="dtable">
+      <div className="tblwrap fx9-list"><table className="dtable" style={{ tableLayout: 'fixed', width: '100%' }}>
+        <colgroup><col style={{ width: '22%' }} /><col /><col style={{ width: '22%' }} /><col style={{ width: '20%' }} /></colgroup>
         <thead><tr><th>{t('fixtures.colDate')}</th><th>{t('fixtures.colOpponent')}</th><th>{t('fixtures.colComp')}</th><th>{t('fixtures.colResult')}</th></tr></thead>
         <tbody>
           {fx.map(f => {
@@ -188,28 +202,29 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
               <tr key={f.id} className={isNext ? 'next-fx' : undefined}
                 {...(f.played && f.events?.length ? rowNav(() => setReplayId(f.id)) : {})}
                 style={f.played && f.events?.length ? { cursor: 'pointer' } : undefined}>
-                <td className="muted" style={{ whiteSpace: 'nowrap' }}>{fixtureDate(game.season, f.week, f.id, f.midweek ? MIDWEEK_OFF : undefined).replace(/day /, " ")}</td>
+                <td className="muted fx9-date">{fixtureDate(game.season, f.week, f.id, f.midweek ? MIDWEEK_OFF : undefined).replace(/day /, " ")}</td>
                 <td className="name">
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                    <span className="muted" style={{ width: 12, display: 'inline-block', textAlign: 'center' }}>{t(f.homeId === me ? 'fixtures.atHomeMark' : 'fixtures.awayMark')}</span>
-                    <CrestT g={game} teamId={opp} size={16} />
-                    {teamShort(game, opp)}
+                  <span className="fx9-opp">
+                    <span className="fx9-ha">{t(f.homeId === me ? 'fixtures.atHomeMark' : 'fixtures.awayMark')}</span>
+                    <CrestT g={game} teamId={opp} size={18} mr={0} />
+                    <span className="fx9-on">{teamShort(game, opp)}</span>
                     {/* The altitude/travel badge lived here (F27) and is gone
                         (user: "on the fixture graphic the sea level isnt
                         needed"). The trip's difficulty still shows where the
                         decision is made: the match-day venue panel. */}
-                    {f.played && f.events?.length ? <span className="muted" style={{ fontSize: '0.6875rem' }}>▸</span> : null}
+                    {f.played && f.events?.length ? <span className="fx9-more" aria-hidden>›</span> : null}
                   </span>
                 </td>
                 {/* one line, cut with an ellipsis (1.9.16, the owner's rule for every list): it
                     wrapped, and in French "Coupe continentale" made its rows 44px against 32 */}
-                <td className="muted" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 96 }}>{compLabel(game.comps[f.compId]?.short) ?? (f.compId === 'fr' ? t('common.friendly') : f.compId)}{f.stage ? ` ${stageShort(f.stage)}` : ''}</td>
-                <td style={{ whiteSpace: 'nowrap' }}>{res(f)}</td>
+                <td className="muted fx9-comp">{compLabel(game.comps[f.compId]?.short) ?? (f.compId === 'fr' ? t('common.friendly') : f.compId)}{f.stage ? ` ${stageShort(f.stage)}` : ''}</td>
+                <td className="fx9-res">{res(f)}</td>
               </tr>
             )
           })}
         </tbody>
       </table></div>
+      </Section>
 
       {/* ---- ARRANGE A FRIENDLY ----
           Owner, 7 Sep: "you should be able to arrange friendlies in the
@@ -221,58 +236,41 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
         const weeks = friendlyWeeks(game)
         const wk = frWeek != null && weeks.includes(frWeek) ? frWeek : weeks[0] ?? null
         return (
-          <>
-            <SectionTitle sub={t('fixtures.friendliesSub')}>{t('fixtures.friendlies')}</SectionTitle>
+          <Section className="ln-group fx9-friendly" title={t('fixtures.friendlies')} sub={t('fixtures.friendliesSub')}>
             {wk == null ? (
-              <div className="card"><div className="muted" style={{ padding: 12 }}>{t('fixtures.friendlyNone')}</div></div>
+              <div className="fx9-none">{t('fixtures.friendlyNone')}</div>
             ) : (
               <>
-                <div className="filter-line friendly-dates">
+                <div className="fx9-chips friendly-dates" role="radiogroup" aria-label={t('fixtures.friendlies')}>
                   {/* THE DATE, NOT THE WEEK NUMBER (owner: "arrange a friendly
                       is a great feature but it needs to be date based rather
-                      than week based"). A week index is how the engine counts;
-                      the manager has had a real calendar on the masthead since
-                      the day system went in, and this was the one place still
-                      asking him to pick a number. friendlyDate names the same
-                      Wednesday the booking, the news item and the fixture all
-                      use, so the four cannot drift apart. */}
+                      than week based"). friendlyDate names the same Wednesday
+                      the booking, the news item and the fixture all use. */}
                   {weeks.map(w => (
-                    <button key={w} className={`chip${w === wk ? ' active' : ''}`}
+                    <button key={w} role="radio" aria-checked={w === wk} className={`fx9-chip${w === wk ? ' on' : ''}`}
                       onClick={() => { setFrWeek(w); setFrMsg(null) }}>
                       {friendlyDate(game, w)}
                     </button>
                   ))}
                 </div>
-                <div className="tblwrap"><table className="dtable"><tbody>
-                  {friendlySuggestions(game, wk).map(id => (
-                    <tr key={id}>
-                      <td className="name">
-                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                          <CrestT g={game} teamId={id} size={16} />
-                          {teamShort(game, id)}
-                        </span>
-                      </td>
-                      <td className="muted" style={{ whiteSpace: 'nowrap', fontSize: '0.6875rem' }}>
-                        {compLabel(game.comps[game.clubs[id]?.leagueId ?? '']?.short) ?? ''}
-                      </td>
-                      <td>
-                        {/* a real tap target: geosweep holds every button to 44px
-                            and this one shipped at 28, which on a phone is a
-                            button you miss rather than a button you press */}
-                        <button className="btn ghost" style={{ fontSize: '0.75rem', padding: '12px 14px', minHeight: 44 }}
-                          onClick={() => { setFrMsg(arrangeMidweekFriendly(game, id, wk)); touch() }}>
-                          {t('fixtures.friendlyPlay')}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody></table></div>
-                {frMsg && <div className="card"><div className="meta" style={{ padding: 10 }}>{frMsg}</div></div>}
+                {friendlySuggestions(game, wk).map(id => (
+                  <div key={id} className="fx9-fr">
+                    <CrestT g={game} teamId={id} size={24} mr={0} />
+                    <span className="fx9-fr-t"><b>{teamShort(game, id)}</b><small>{compLabel(game.comps[game.clubs[id]?.leagueId ?? '']?.short) ?? ''}</small></span>
+                    {/* a real tap target: geosweep holds every button to 44px */}
+                    <button className="btn p9b-out fx9-invite"
+                      onClick={() => { setFrMsg(arrangeMidweekFriendly(game, id, wk)); touch() }}>
+                      {t('fixtures.friendlyPlay')}
+                    </button>
+                  </div>
+                ))}
+                {frMsg && <div className="fx9-msg">{frMsg}</div>}
               </>
             )}
-          </>
+          </Section>
         )
       })()}
+      </Sheet>
           <AdPlaceMark place="fixtures-foot" />
         </>
       )}
