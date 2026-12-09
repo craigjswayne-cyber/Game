@@ -5,8 +5,9 @@ import { useStore } from '../../store'
 import { CHEM_SLOTS, careerRows, chemKey, chemTier, fmtMoney, grudgeReason, POS_ORDER, seasonLabel } from '../../game/model'
 import '../styles/s9-common.css'
 import '../styles/s9-club.css'
-import { Bar, Code, Figure, FigureRow, Notes, Ring, Section, Sheet, StatGrid, TagRow, Timeline } from '../kit/index'
-import { Crest, FormPill, Nat, PosBadge, Stars } from '../components'
+import { Bar, Notes, Ring, Section, Sheet, StatGrid, Tabs, TagRow, Timeline } from '../kit/index'
+import '../styles/s9-transfers.css'
+import { Crest, Nat, Stars } from '../components'
 import { nationName } from '../../game/nations'
 import { squadValue, starPlayerIds } from '../../game/analysis'
 import { activeFeuds, reconcileChance, reconcileFeud } from '../../game/gossip'
@@ -20,11 +21,10 @@ import { chairWish } from '../../game/chairman'
 import { askTheBoard, requestWages } from '../../game/season'
 import { archetypeOf } from '../../game/oppcoach'
 import { reportAccuracy } from '../../game/oppreport'
-import { formTrend } from '../../game/formtraits'
 import { Glyph, FanFace } from '../glyphs'
 import { buildEra } from '../../game/erastory'
 import { EraCard } from '../EraCard'
-import { rowNav, rowNavTr } from '../rowNav'
+import { rowNav } from '../rowNav'
 import { surname } from '../../game/surname'
 
 export default function ClubScreen({ clubId }: { clubId: string }) {
@@ -48,32 +48,10 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
   const players = club.players.map(id => game.players[id]).filter(Boolean)
     .sort((a, b) => POS_ORDER.indexOf(a.pos) - POS_ORDER.indexOf(b.pos) || (shownCa(game, b) ?? -1) - (shownCa(game, a) ?? -1))
   const honours = game.history.filter(h => h.champion === clubId)
-
-  return (
-    <>
-      <div className="tab-bar seg9">
-        <button className={ctab === 'club' ? 'active' : ''} onClick={() => setCtab('club')}>{t('club.tabClub')}</button>
-        <button className={ctab === 'squad' ? 'active' : ''} onClick={() => setCtab('squad')}>{t('club.tabSquad')}</button>
-        <button className={ctab === 'story' ? 'active' : ''} onClick={() => setCtab('story')}>{t('club.tabHistory')}</button>
-      </div>
-      {ctab === 'club' && <div className="card cl9-head">
-        {/* THE CLUB AT A GLANCE (2.0 stage 9): the crest with the kit disc
-            under its corner, the name, three figures; every other line about
-            the club one tap away */}
-        <div className="cl9-id">
-          <span className="crest9"><Crest club={club} size={52} mr={0} /></span>
-          <div className="cl9-name">
-            <h3>{club.name}</h3>
-            <div className="meta">{compLabel(league?.name) ?? ''}</div>
-          </div>
-        </div>
-        <FigureRow className="cl9-stats">
-          <Figure value={club.rep} label={t('club.reputation')} size="lg" still />
-          <Figure value={players.length} label={t('club.squad')} size="lg" still />
-          <Figure value={fmtMoney(squadValue(game, club.id))} label={t('club.squadValue')} size="lg" tone="gold" />
-        </FigureRow>
-        <details className="d9 cl9-more">
-        <summary className="more9">{t('club.more9')}</summary>
+  // ABOUT THE CLUB: every line the old card kept behind its "more", now at
+  // the foot of the club tab, closed, as the sheet's Notes
+  const about = (
+    <div className="cl9-about">
         <div className="meta">{t('club.cityLine', { city: club.city, country: nationName(club.country), league: compLabel(league?.name) ?? '' })}</div>
         <div className="meta">{t('club.stadiumLine', { stadium: club.stadium, capacity: club.capacity.toLocaleString(localeTag()) })}</div>
         <div className="meta">{t('club.headCoach', { name: club.id === game.userClubId ? game.managerName : club.coach ?? t('club.vacant') })}</div>
@@ -156,12 +134,33 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
             return star ? <span className="chip">{t('club.star')} <b>{star.name}</b></span> : null
           })()}
         </div>
-        </details>
-      </div>}
-      {/* THE MANAGER'S OFFICE (2.0): the room the career fills, one door from the club page */}
-      {ctab === 'club' && club.id === game.userClubId && !game.unemployed && (
-        <div style={{ padding: '2px 12px 4px' }}><button className="btn ghost block" onClick={() => go('office')}>{t('office.open')}</button></div>
-      )}
+    </div>
+  )
+
+  return (
+    <>
+      {/* THE HEAD (2.0, the approved menu look, as the Player page and the
+          Transfer centre): the crest, the name and the league, three figures,
+          then the tabs as plain words. On every tab, for any club. */}
+      <div className="ln mk-head cl9-top" data-club-head>
+        <div className="cl9-id">
+          <span className="crest9"><Crest club={club} size={44} mr={0} /></span>
+          <div className="cl9-name">
+            <h3>{club.name}</h3>
+            <div className="cl9-sub">{compLabel(league?.name) ?? ''}</div>
+          </div>
+        </div>
+        <div className="mk-figs">
+          <div className="mk-fig"><b className="k-n">{club.rep}</b><span>{t('club.reputation')}</span></div>
+          <div className="mk-fig"><b className="k-n">{players.length}</b><span>{t('club.squad')}</span></div>
+          <div className="mk-fig"><b className="k-n gold">{fmtMoney(squadValue(game, club.id))}</b><span>{t('club.squadValue')}</span></div>
+        </div>
+        <Tabs value={ctab} onChange={setCtab} label={club.name} tabs={[
+          { id: 'club', label: t('club.tabClub') },
+          { id: 'squad', label: t('club.tabSquad') },
+          { id: 'story', label: t('club.tabHistory') },
+        ]} />
+      </div>
       {/* ---- THE HISTORY TAB, ONE SHEET (2.0 menus) ----
           It is never blank: a new career has no trophies, nobody near 100
           appearances, no record gate and no derby ledger, and the tab once
@@ -196,11 +195,10 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
         const tots = mine && game.tryOfSeason && game.tryOfSeason.season === game.season ? game.tryOfSeason : null
         const era = mine && !game.unemployed && game.arc?.cur?.c === club.id ? buildEra(game, '5') : null
         return (
-          <Sheet className="cl9-sheet" data-club-story>
-            <Section title={t('club.storySoFar')} help="club.legends" sub={`${club.stadium} · ${club.city} · ${compLabel(league?.name) ?? t('club.noLeague')}`}>
-              <StatGrid cols={4} items={[
+          <Sheet className="cl9-sheet ln" data-club-story>
+            <Section className="ln-group" title={t('club.storySoFar')} help="club.legends" sub={`${club.stadium} · ${club.city} · ${compLabel(league?.name) ?? t('club.noLeague')}`}>
+              <StatGrid cols={3} items={[
                 { n: club.capacity.toLocaleString(localeTag()), l: t('club.capacity') },
-                { n: club.rep, l: t('club.reputation') },
                 { n: capped, l: t('club.capped') },
                 { n: honours.length, l: t('tables.honours'), tone: honours.length ? 'gold' : undefined },
               ]} />
@@ -213,7 +211,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
               {!honours.length && <div className="cl9-line">{t('club.noSilverware')}</div>}
             </Section>
             {honours.length > 0 && (
-              <Section title={t(mine ? 'club.honoursEra' : 'club.honoursBoard')} right={<b className="k-n">{honours.length}</b>}>
+              <Section className="ln-group" title={t(mine ? 'club.honoursEra' : 'club.honoursBoard')} right={<b className="k-n">{honours.length}</b>}>
                 <Timeline label={t('club.honoursBoard')} now={1} from={seasonLabel(first)} to={seasonLabel(game.season)}
                   points={honours.map(h => ({ at: (h.season - first) / span, label: `${compLabel(game.comps[h.compId]?.name) ?? h.compId} ${seasonLabel(h.season)}`, tone: 'gold' as const, big: true }))} />
                 <TagRow className="cl9-tags" tags={Object.entries(byComp).map(([compId, years]) => ({
@@ -227,7 +225,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                 screen tells it (EraCard, turning.ts) */}
             {era && era.m > 0 && <Section><EraCard e={era} live /></Section>}
             {book.length > 0 && (
-              <Section title={t('club.clubLegends')} right={t('club.clubLegendsSub')}>
+              <Section className="ln-group" title={t('club.clubLegends')} right={t('club.clubLegendsSub')}>
                 {/* the most capped man leads; the rest are bars against him */}
                 {book.map((l, i) => (
                   <div key={i} className="cl9-leg" title={`${l.name}: ${l.apps} ${t('club.colApps')}, ${l.tries} ${t('club.colTries')}, ${l.pts} ${t('squad.colPts')}`}>
@@ -240,7 +238,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
               </Section>
             )}
             {(gate || derbies.length > 0 || legend || tots) && (
-              <Section title={t('club.eraRecords')}>
+              <Section className="ln-group" title={t('club.eraRecords')}>
                 {legend && <TagRow className="cl9-tags first" tags={[{ text: t('club.clubLegendVote'), tone: 'info' }]} />}
                 {gate && (
                   <div className="cl9-row">
@@ -251,7 +249,6 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                 )}
                 {tots && (
                   <div className="cl9-row">
-                    <span className="cl9-code" aria-hidden="true" />
                     <span className="cl9-row-b">{t('club.tryOfSeason').replace(/[:：]\s*$/, '')}<small>{tots.name}, {tots.min}&apos;{t('club.vsClub', { club: tots.opp })}</small></span>
                   </div>
                 )}
@@ -312,7 +309,6 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
         // the rifts stand on their own: a club with no grudges and no settled
         // partnerships can still have two men who have stopped speaking
         const rifts = mine ? activeFeuds(game) : []
-        if (!mine && !feuds.length && !duos.length) return null
         const conf = club.boardConfidence
         const wish = mine ? chairWish(game) : null
         const askedW = game.wageAskedSeason === game.season
@@ -332,14 +328,20 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
           </div>
         )
         return (
-          <Sheet className="cl9-sheet" data-club-sheet>
+          <Sheet className="cl9-sheet ln" data-club-sheet>
+            {/* THE MANAGER'S OFFICE (2.0): the room the career fills, one door from the club page */}
+            {mine && !game.unemployed && (
+              <Section className="cl9-office">
+                <button className="btn ghost cl9-act" onClick={() => go('office')}>{t('office.open')}</button>
+              </Section>
+            )}
             {/* THE BOARD, ALL IN ONE PLACE (owner, 27 Sep 2026: "the board
                 should be in club information on the hub menu") */}
             {mine && (
-              <Section className="bd9-conf">
+              <Section className="bd9-conf ln-group" title={t('finances.boardConfidence')}>
                 <div className="bd9-row">
                   <Ring pct={conf / 100} centre={Math.round(conf)} label={t('finances.boardConfidence')}
-                    tone={conf > 60 ? 'action' : conf > 30 ? 'gold' : 'danger'} size={76} />
+                    tone={conf > 60 ? 'action' : conf > 30 ? 'gold' : 'danger'} size={64} />
                   <div className="bd9-word">
                     {t(conf > 75 ? 'finances.boardDelighted' : conf > 50 ? 'finances.boardSatisfied' : conf > 30 ? 'finances.boardExpectsBetter' : 'finances.boardImpatient')}
                   </div>
@@ -350,23 +352,22 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                 backroom budget, and wages (1.9.19), which are decided on the
                 books and sit outside the four asks and their cooldowns ---- */}
             {mine && (
-              <Section title={t('board.room')} help="club.boardroom" className="bd9-asks">
+              <Section title={t('board.room')} help="club.boardroom" className="bd9-asks ln-group">
                 {asks.map(a => door(a.id, a.possible, () => { setBoardMsg({ id: a.id, text: askTheBoard(game, a.id) }); touch() }, a.blocked, a.caseFor))}
                 {door('wages', !askedW, () => { setBoardMsg({ id: 'wages', text: requestWages(game) }); touch() },
                   boardMsg?.id !== 'wages' ? t('board.blockWagesSeason') : null, undefined, { 'data-ask-wages': '' })}
               </Section>
             )}
             {mine && (
-              <Section title={t('club.dressingRoom')}>
+              <Section className="ln-group" title={t('club.dressingRoom')}>
                 <div className="bd9-row">
-                  <Ring pct={avg / 10} centre={avg.toFixed(1)} label={t('player.morale')} size={76}
+                  <Ring pct={avg / 10} centre={avg.toFixed(1)} label={t('player.morale')} size={64}
                     tone={avg >= 6 ? 'action' : avg >= 4.5 ? 'gold' : 'danger'} />
                   <div className="bd9-word">{rows.length ? verdict : `${verdict} ${t('club.nobodyAgitating')}`}</div>
                 </div>
                 {rows.map(({ p, why }) => (
                   <div key={p.id} className="cl9-row tap" {...rowNav(() => go('player', p.id))}>
-                    <span className="cl9-code"><Code>{p.pos}</Code></span>
-                    <span className="cl9-row-b">{p.name}<small>{why.join(' · ')}</small></span>
+                    <span className="cl9-row-b">{p.name}<small>{t(`pos.${p.pos}`)} · {why.join(' · ')}</small></span>
                     <b className={`k-n cl9-fig${p.morale <= 4 ? ' bad' : p.morale > 6 ? ' good' : ''}`}>{p.morale.toFixed(0)}</b>
                   </div>
                 ))}
@@ -376,7 +377,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                 get them in a room - and it can blow up in your face, because
                 whether they do it is about whether they will do it for YOU. */}
             {rifts.length > 0 && (
-              <Section title={t('club.rifts')} help="club.rifts">
+              <Section className="ln-group" title={t('club.rifts')} help="club.rifts">
                 {rifts.map((f, i) => {
                   const a = game.players[f.a]
                   const b = game.players[f.b]
@@ -386,11 +387,10 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                   return (
                     <div key={`${f.a}_${f.b}`} className="rift-row cl9-rift">
                       <div className="cl9-row">
-                        <span className="cl9-code cl9-pair"><Code>{a.pos}</Code><Code>{b.pos}</Code></span>
                         <span className="cl9-row-b">{t('club.riftPair', { a: a.name, b: b.name })}<small>{t('club.riftLine', { week: f.week })}</small></span>
                         <b className="k-n cl9-fig" title={t('club.shakeOnIt', { pct })}>{asked ? '' : `${pct}%`}</b>
                       </div>
-                      <button className="btn gold block cl9-btn" disabled={asked}
+                      <button className="btn ghost cl9-btn" disabled={asked}
                         title={t(asked ? 'club.askedAlready' : 'club.shutTheDoor')}
                         onClick={() => {
                           const rng = mulberry32(game.seed ^ (f.a * 31 + f.b * 17 + game.week * 7))
@@ -406,7 +406,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
               </Section>
             )}
             {(feuds.length > 0 || duos.length > 0) && (
-              <Section title={t('club.feuds')}>
+              <Section className="ln-group" title={t('club.feuds')}>
                 {feuds.map((g, i) => {
                   const opp = g.a === club.id ? g.b : g.a
                   return (
@@ -418,13 +418,13 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                 })}
                 {duos.map((d, i) => (
                   <div key={`d${i}`} className="cl9-row">
-                    <span className="cl9-code cl9-pair"><Code>{d.a.pos}</Code><Code>{d.b.pos}</Code></span>
-                    <span className="cl9-row-b">{surname(d.a.name)} & {surname(d.b.name)}<small>{t('club.duoLine', { n: d.g, tier: chemTier(d.g) })}</small></span>
+                    <span className="cl9-row-b">{surname(d.a.name)} & {surname(d.b.name)}<small>{d.a.pos} · {d.b.pos} · {t('club.duoLine', { n: d.g, tier: chemTier(d.g) })}</small></span>
                     <b className="k-n cl9-fig">{d.g}</b>
                   </div>
                 ))}
               </Section>
             )}
+            <Notes title={t('club.more9')}>{about}</Notes>
             {mine && (
               <Notes>
                 {wish && <p>{t('arc.chairWish', { wish_k: `arc.wish.${wish}` })}</p>}
@@ -443,31 +443,34 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
       const firsts = players.filter(p => !p.acad)
       const acads = players.filter(p => p.acad)
       const shown = sqTab === 'acad' ? acads : firsts
-      return <>
-      <div className="tab-bar seg9">
-        <button className={sqTab === 'first' ? 'active' : ''} onClick={() => setSqTab('first')}>{t('club.firstTeam', { n: firsts.length })}</button>
-        <button className={sqTab === 'acad' ? 'active' : ''} onClick={() => setSqTab('acad')}>{t('club.academy', { n: acads.length })}</button>
-      </div>
-      {shown.length === 0 && <div className="muted" style={{ padding: '4px 16px 10px' }}>{t('club.nobodyOnBooks')}</div>}
-      <div className="tblwrap"><table className="dtable">
-        <thead><tr><th>{t('squad.colPos')}</th><th>{t('squad.colName')}</th><th>{t('squad.colAge')}</th><th>{t('squad.colNat')}</th><th>{t('transfers.colAbility')}</th><th className="narrow-hide">{t('transfers.colForm')}</th><th className="num">{t('squad.colValue')}</th></tr></thead>
-        <tbody>
+      const stars = starPlayerIds(game, club.id)
+      return (
+      <Sheet className="cl9-sheet ln" data-club-squad>
+        {/* first team or academy: two words, the open one over a green line */}
+        <div className="cl9-sub-tabs" role="tablist" aria-label={t('club.tabSquad')}>
+          <button role="tab" aria-selected={sqTab === 'first'} className={sqTab === 'first' ? 'on' : ''} onClick={() => setSqTab('first')}>{t('club.firstTeam', { n: firsts.length })}</button>
+          <button role="tab" aria-selected={sqTab === 'acad'} className={sqTab === 'acad' ? 'on' : ''} onClick={() => setSqTab('acad')}>{t('club.academy', { n: acads.length })}</button>
+        </div>
+        {shown.length === 0 && <div className="cl9-line">{t('club.nobodyOnBooks')}</div>}
+        {/* A MAN A ROW (the approved player list): his position in quiet
+            letters, his name bold over his age, country and value, his
+            ability the figure on the right; a tap opens him */}
+        <div className="cl9-squad">
           {shown.map(p => (
-            <tr key={p.id} {...rowNavTr(() => go('player', p.id))}>
-              <td><PosBadge pos={p.pos} /></td>
-              <td className="name">{p.name}{starPlayerIds(game, club.id).has(p.id) ? <> <Glyph name="star" /></> : ''}</td>
-              <td className="num">{p.age}</td>
-              <td><Nat code={p.nat} /></td>
+            <div key={p.id} className="cl9-row tap cl9-man" {...rowNav(() => go('player', p.id))}>
+              <span className="cl9-pos" title={t(`pos.${p.pos}`)}>{p.pos}</span>
+              <span className="cl9-row-b">
+                <span className="cl9-nm">{p.name}{stars.has(p.id) ? <> <Glyph name="star" /></> : ''}</span>
+                <small>{p.age} · <Nat code={p.nat} /> · {fmtMoney(seenValue(game, p))}</small>
+              </span>
               {/* another club's squad is read through the scouts (1.8.2): the
                   academy tab here was a free list of true ratings and prices */}
-              <td><Stars ca={shownCa(game, p)} />{/* no estimate mark beside a rating for a Pro manager (owner, 1.9.16) */}{shownCa(game, p) != null && knowledge(game, p) < 95 && !hasSupporter() && <span className="muted">?</span>}</td>
-              <td className="narrow-hide"><FormPill v={p.form} trend={formTrend(p)} /></td>
-              <td className="num">{fmtMoney(seenValue(game, p))}</td>
-            </tr>
+              <span className="cl9-ovr"><Stars ca={shownCa(game, p)} />{/* no estimate mark beside a rating for a Pro manager (owner, 1.9.16) */}{shownCa(game, p) != null && knowledge(game, p) < 95 && !hasSupporter() && <span className="cl9-q">?</span>}</span>
+            </div>
           ))}
-        </tbody>
-      </table></div>
-      </>
+        </div>
+      </Sheet>
+      )
       })()}
       <div className="spacer" />
     </>

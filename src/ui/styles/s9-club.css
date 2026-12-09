@@ -73,3 +73,128 @@
 .cl9-leg-n small { font-size: 0.6875rem; font-weight: 400; color: var(--text-secondary); }
 .cl9-leg > b { text-align: right; font-size: 1.0625rem; }
 .cl9-sheet .cl9-leg .k-bar { padding: 0; }
+
+/* ======================================================================
+   2.0, THE APPROVED MENU LOOK (Craig, 8 Dec 22:17; DECLUTTER-PATTERN.md).
+   Club information is a head (crest, name, league, three figures, then the
+   tabs as plain words; the figures and tabs are the Transfer centre's,
+   styles/s9-transfers.css) and one `Sheet ln` a tab. No boxes, no kit
+   discs, one hairline between groups, type at 24, 18, 15 and 13, accents
+   only through var(--primary), --gold, --danger and --info. Every rule is
+   under `.ln`, so taking it off brings back the kit sheet above.
+   ====================================================================== */
+.app .content .cl9-top .cl9-id { display: flex; align-items: center; gap: 16px; padding: 0; }
+.app .content .cl9-top .cl9-name h3 { margin: 0; font-family: var(--t-font); font-size: var(--t-h1); font-weight: var(--t-hw); line-height: 1.15; color: var(--t-value); overflow-wrap: anywhere; }
+.app .content .cl9-top .cl9-sub { margin-top: 4px; font-size: var(--t-b3); color: var(--t-label); }
+.app .content .cl9-top .mk-figs { padding-top: 16px; }
+
+.app .content .cl9-sheet.ln { margin-top: 8px; }
+.app .content .cl9-sheet.ln .k-sec { padding: 16px 0; }
+.app .content .cl9-sheet.ln .k-sec + .k-sec { border-top: 1px solid var(--glass-line); }
+.app .content .cl9-sheet.ln .k-sub { margin: -4px 0 8px; font-size: var(--t-b3); color: var(--t-label); }
+.app .content .cl9-sheet.ln .ln-group > .k-h .k-hx { text-transform: none; letter-spacing: 0; font-size: var(--t-b3); color: var(--t-label); }
+.app .content .cl9-sheet.ln .ln-group > .k-h .k-hx b.k-n { font-family: var(--t-fig); font-size: var(--t-b1); font-weight: 700; color: var(--t-value); }
+.app .content .cl9-sheet.ln .btn { letter-spacing: 0; text-transform: none; transform: none; box-shadow: none; animation: none; }
+
+/* the office: a plain row, its words bold, a chevron */
+.app .content .cl9-sheet.ln .k-sec.cl9-office { padding: 0; }
+.app .content .cl9-sheet.ln .btn.cl9-act {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin: 0; padding: 12px 0;
+  background: none; border: 0; border-radius: 0; text-align: left; white-space: normal;
+  font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.25; color: var(--t-value);
+}
+.app .content .cl9-sheet.ln .btn.cl9-act::after { content: '›'; flex: none; margin-left: auto; padding-left: 8px; font-size: var(--t-h2); font-weight: var(--t-bw); color: var(--t-label); }
+
+/* a ring and its word */
+.app .content .cl9-sheet.ln .bd9-row { gap: 24px; }
+.app .content .cl9-sheet.ln .bd9-conf, .app .content .cl9-sheet.ln .bd9-asks { padding: 16px 0; }
+.app .content .cl9-sheet.ln .bd9-conf .k-ring-l { display: none; }
+.app .content .cl9-sheet.ln .bd9-word { font-size: var(--t-b1); line-height: 1.4; color: var(--t-value); }
+.app .content .cl9-sheet.ln .k-ring > b { font-family: var(--t-fig); font-size: var(--t-h2); font-weight: 700; color: var(--t-value); }
+.app .content .cl9-sheet.ln .k-ring-l { font-size: var(--t-b3); color: var(--t-label); text-align: center; }
+.app .content .cl9-sheet.ln .k-ring-t { stroke: color-mix(in srgb, var(--text-primary) 12%, transparent); }
+
+/* the board's doors: the ask bold, the knock a green word at the right */
+.app .content .cl9-sheet.ln .cl9-ask { padding: 0; border-top: 1px solid var(--glass-line); }
+.app .content .cl9-sheet.ln .k-h + .cl9-ask { border-top: 0; }
+.app .content .cl9-sheet.ln .cl9-ask-t { font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .cl9-sheet.ln .btn.cl9-knock { font-family: var(--t-font); font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--primary); }
+.app .content .cl9-sheet.ln .cl9-line { margin-top: 8px; font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); }
+.app .content .cl9-sheet.ln .cl9-line.strong { margin-top: 0; font-weight: var(--t-bw); }
+.app .content .cl9-sheet.ln .cl9-line.gold { margin-top: 0; color: var(--gold); }
+.app .content .cl9-sheet.ln .cl9-ask .cl9-line, .app .content .cl9-sheet.ln .cl9-ask .cl9-said { margin: 0 0 12px; }
+.app .content .cl9-sheet.ln .cl9-said { margin-top: 8px; padding: 0 0 0 8px; border-left: 2px solid var(--gold); font-size: var(--t-b1); line-height: 1.4; color: var(--t-value); }
+
+/* rows: the name bold over a quiet line, a figure at the right */
+.app .content .cl9-sheet.ln .cl9-row { gap: 16px; min-height: 52px; padding: 8px 0; border-top: 1px solid var(--glass-line); }
+.app .content .cl9-sheet.ln .k-h + .cl9-row, .app .content .cl9-sheet.ln .bd9-row + .cl9-row { margin-top: 8px; }
+.app .content .cl9-sheet.ln .cl9-row.tap:active { background: none; }
+.app .content .cl9-sheet.ln .cl9-row.tap::after { content: '›'; flex: none; margin-left: -8px; font-size: var(--t-h2); font-weight: var(--t-bw); color: var(--t-label); }
+.app .content .cl9-sheet.ln .cl9-row-b { gap: 2px; font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.25; color: var(--t-value); }
+.app .content .cl9-sheet.ln .cl9-row-b small { font-size: var(--t-b3); font-weight: var(--t-bw); line-height: 1.35; color: var(--t-label); }
+.app .content .cl9-sheet.ln .cl9-fig { font-family: var(--t-fig); font-size: var(--t-h2); font-weight: 700; color: var(--t-value); }
+.app .content .cl9-sheet.ln .cl9-fig.good { color: var(--primary); }
+.app .content .cl9-sheet.ln .cl9-fig.bad { color: var(--text-negative); }
+/* a rift's door: a green word under its row */
+.app .content .cl9-sheet.ln .cl9-rift { padding: 0 0 8px; }
+.app .content .cl9-sheet.ln .btn.cl9-btn {
+  display: block; width: auto; min-height: 44px; margin: 0; padding: 0; background: none; border: 0; border-radius: 0;
+  font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--primary); text-align: left;
+}
+.app .content .cl9-sheet.ln .btn.cl9-btn:disabled { color: var(--text-muted); }
+
+/* tags are their colour alone */
+.app .content .cl9-sheet.ln .k-tag { padding: 0; background: none; border: 0; border-radius: 0; font-size: var(--t-b3); font-weight: var(--t-hw); letter-spacing: 0; text-transform: none; }
+.app .content .cl9-sheet.ln .k-tag.gold { color: var(--gold); }
+.app .content .cl9-sheet.ln .k-tag.info { color: var(--info); }
+.app .content .cl9-sheet.ln .k-tags { gap: 4px 16px; }
+.app .content .cl9-sheet.ln .cl9-tags { margin-top: 8px; }
+
+/* the squad: first team or academy as two words, then a man a row */
+.app .content .cl9-sheet.ln .cl9-sub-tabs { display: flex; gap: 24px; padding: 8px 0 0; }
+.app .content .cl9-sheet.ln .cl9-sub-tabs button {
+  flex: none; min-height: 44px; margin: 0; padding: 0; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+  font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); text-transform: none; letter-spacing: 0; cursor: pointer;
+}
+.app .content .cl9-sheet.ln .cl9-sub-tabs button.on { color: var(--t-value); border-bottom-color: var(--primary); }
+.app .content .cl9-sheet.ln .cl9-squad { margin-top: 8px; }
+.app .content .cl9-sheet.ln .cl9-man:first-child { border-top: 0; }
+.app .content .cl9-sheet.ln .cl9-pos { flex: 0 0 24px; font-family: var(--t-fig); font-size: var(--t-b3); font-weight: 700; color: var(--t-label); }
+.app .content .cl9-sheet.ln .cl9-nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .content .cl9-sheet.ln .cl9-nm .glyph, .app .content .cl9-sheet.ln .cl9-nm svg { color: var(--gold); }
+.app .content .cl9-sheet.ln .cl9-row-b small .flag { vertical-align: -1px; }
+/* ability: the figure alone, condensed, no chip */
+.app .content .cl9-sheet.ln .cl9-ovr { flex: none; display: flex; align-items: baseline; gap: 2px; }
+.app .content .cl9-sheet.ln .cl9-ovr .ovr { min-width: 0; padding: 0; background: none; border: 0; border-radius: 0; outline: 0; box-shadow: none; font-family: var(--t-fig); font-size: var(--t-h2); font-weight: 700; color: var(--t-value); }
+.app .content .cl9-sheet.ln .cl9-ovr .ovr-elite { color: var(--gold); }
+.app .content .cl9-sheet.ln .cl9-ovr .ovr-low { color: var(--t-label); }
+.app .content .cl9-sheet.ln .cl9-q { font-size: var(--t-b3); color: var(--t-label); }
+
+/* history: the legends as thin bars */
+.app .content .cl9-sheet.ln .k-figs { gap: 8px; }
+.app .content .cl9-sheet.ln .k-stat b, .app .content .cl9-sheet.ln .k-statgrid b { font-family: var(--t-fig); font-size: var(--t-h2); font-weight: 700; color: var(--t-value); }
+.app .content .cl9-sheet.ln .cl9-leg { gap: 16px; padding: 8px 0; }
+.app .content .cl9-sheet.ln .cl9-leg-n { font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .cl9-sheet.ln .cl9-leg-n small { font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); }
+.app .content .cl9-sheet.ln .cl9-leg > b { font-family: var(--t-fig); font-size: var(--t-b1); font-weight: 700; color: var(--t-value); }
+.app .content .cl9-sheet.ln .cl9-leg > .cl9-code { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .cl9-sheet.ln .k-track { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--text-primary) 10%, transparent); }
+.app .content .cl9-sheet.ln .k-track > i { border-radius: 3px; background: var(--text-primary); }
+.app .content .cl9-sheet.ln .k-track > i.gold { background: var(--gold); }
+.app .content .cl9-sheet.ln .k-tl-txt { font-size: var(--t-b3); color: var(--t-label); }
+
+/* about the club, in the Notes: quiet lines, its few words bright */
+.app .content .cl9-sheet.ln .cl9-about .meta { padding: 2px 0; font-size: var(--t-b3); line-height: 1.45; color: var(--t-label); }
+.app .content .cl9-sheet.ln .cl9-about .meta b { color: var(--t-value); }
+.app .content .cl9-sheet.ln .cl9-about .fact-label { margin: 8px 0 2px; font-size: var(--t-b3); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label); }
+.app .content .cl9-sheet.ln .cl9-about .cl9-chips { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; }
+.app .content .cl9-sheet.ln .cl9-about .chip { padding: 0; background: none; border: 0; border-radius: 0; font-size: var(--t-b3); color: var(--t-label); }
+.app .content .cl9-sheet.ln .cl9-about .chip b { color: inherit; }
+.app .content .cl9-sheet.ln .k-h + .cl9-row, .app .content .cl9-sheet.ln .cl9-rift > .cl9-row, .app .content .cl9-sheet.ln .cl9-tags + .cl9-row { border-top: 0; }
+.app .content .cl9-sheet.ln .k-notes + .k-notes { margin-top: 0; }
+/* the era (EraCard, shared with Legacy), laid flat on the sheet */
+.app .content .cl9-sheet.ln .era-card { margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+.app .content .cl9-sheet.ln .era-card .fact-label { font-size: var(--t-b3); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label); }
+.app .content .cl9-sheet.ln .era-card :is(.meta, .dash-line, .tp-row) { font-size: var(--t-b3); line-height: 1.45; color: var(--t-label); }
+.app .content .cl9-sheet.ln .era-card > .fact-label + div { font-size: var(--t-h3) !important; color: var(--t-value); }
+.app .content .cl9-sheet.ln .era-card b { color: var(--t-value); }
