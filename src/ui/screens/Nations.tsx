@@ -6,17 +6,16 @@ import { Flag } from '../flags'
 import { natRankOrder } from '../../game/natrank'
 import { sinceLine } from './Agency'
 import type { Competition, Fixture, GameState, TableRow } from '../../game/model'
-import { ClubLink, CrestT, SectionTitle } from '../components'
+import { ClubLink, CrestT } from '../components'
 import { answerIsles, islesCoach } from '../../game/isles'
 import { weekDate, fixtureDate, MIDWEEK_OFF } from '../../game/model'
 import { t, compLabel } from '../../game/i18n'
 import { rowNavTr } from '../rowNav'
-import { acc } from '../accent'
 import { stageShort, stageName } from './Home'
 import { deskNat } from '../../game/country'
 import { TourOffice } from '../TourOffice'
-import { surname } from '../../game/surname'
-import { Band, Figure, FigureRow, Notes, PlayerRow, Section, Sheet, Tag, Timeline } from '../kit/index'
+import { Band, Notes, Section, Sheet, Tag, Timeline } from '../kit/index'
+import { MkHead } from '../marketParts'
 import '../styles/s9-common.css'
 import '../styles/s9-tables.css'
 import '../styles/s9-nations.css'
@@ -40,9 +39,10 @@ function TestRankings({ game }: { game: GameState }) {
   const order = natRankOrder(game)
   const prevOrder = game.natRankPrev ?? []
   return (
-    <Sheet className="n9w" data-n9w-rank>
-      <Section title={t('world.agTestTitle')} help="world.rankings">
-        <div className="tblwrap"><table className="dtable natranks n9w-ranks">
+    <Sheet className="n9w ln" data-n9w-rank>
+      <Section className="ln-group" title={t('world.agTestTitle')} help="world.rankings">
+        <div className="tblwrap"><table className="dtable natranks n9w-ranks" style={{ tableLayout: 'fixed', width: '100%' }}>
+          <colgroup><col style={{ width: '18%' }} /><col /><col style={{ width: '22%' }} /></colgroup>
           <thead><tr><th>{t('tables.colRank')}</th><th>{t('world.natColNation')}</th><th className="num">{t('squad.colPts')}</th></tr></thead>
           <tbody>
             {order.map((code, i) => {
@@ -50,7 +50,7 @@ function TestRankings({ game }: { game: GameState }) {
               return (
                 <tr key={code} className={mine ? 'me' : undefined}>
                   <td className="num n9w-rk">{i + 1}<Move by={movedFrom(prevOrder, code, i)} /></td>
-                  <td className="name"><span className="n9w-nat"><Flag code={code} size={18} /> <span>{nationName(code)}{mine ? t('world.agYou') : ''}</span></span></td>
+                  <td className="name"><span className="n9w-nat"><Flag code={code} size={18} /><span>{nationName(code)}{mine ? t('world.agYou') : ''}</span></span></td>
                   <td className="num n9w-pts">{(game.natRank?.[code] ?? 0).toFixed(2)}</td>
                 </tr>
               )
@@ -74,7 +74,7 @@ function NatTable({ game, rows, through }: { game: GameState; rows: TableRow[]; 
         {rows.map((r, i) => (
           <tr key={r.teamId} className={`${game.natTeam === r.teamId ? 'me' : ''}${through?.(r, i) ? ' z-po' : ''}`}>
             <td className="num lt9-rank">{i + 1}</td>
-            <td className="name"><span className="n9w-nat"><Flag code={r.teamId} size={18} /> <span>{nationName(r.teamId)}</span></span></td>
+            <td className="name"><span className="n9w-nat"><Flag code={r.teamId} size={18} /><span>{nationName(r.teamId)}</span></span></td>
             <td className="num">{r.p}</td>
             <td className="num">{r.w}</td>
             <td className="num">{r.pf - r.pa > 0 ? '+' : ''}{r.pf - r.pa}</td>
@@ -124,109 +124,51 @@ export default function Nations() {
           Offer only: there is no button anywhere that asks for this job. The
           panel appears when they have written, and disappears once he answers.
           While he is on tour it stays, saying what he took on. */}
-      {(game.isles?.season === game.season || islesCoach(game)) && (() => {
-        const open = game.isles?.answer === 'open'
-        const took = game.isles?.answer === 'yes'
-        // THE BIGGEST LETTER IN THE GAME (1.9.16). It used to read "You meet
-        // every condition the four unions set" over two grey buttons, which
-        // is how a settings page talks. Gold, the tour's name, and what
-        // saying yes costs.
-        return (
-          <div className={`card${open ? ' isles-invite' : ''}`} data-isles={game.isles?.answer ?? 'tour'} style={{ ...acc(open ? 'var(--gold)' : 'var(--primary)') }}>
-            <SectionTitle sub={compLabel(game.comps['lions']?.name ?? game.comps['w:lions']?.name)}>{t('isles.title')}</SectionTitle>
-            {open && <div className="isles-invite-head">{t('isles.inviteHead')}</div>}
-            <div className="meta" style={{ padding: '0 10px 8px' }}>
-              {open ? t('isles.inviteBody') : took ? t('isles.took') : t('isles.passed')}
-            </div>
-            {open && (
-              <div className="btn-row" style={{ padding: '0 10px 10px' }}>
-                <button className="btn ghost" onClick={() => { answerIsles(game, false); touch() }}>{t('isles.decline')}</button>
-                <button className="btn gold" style={{ flex: 1.6 }} onClick={() => { answerIsles(game, true); touch() }}>{t('isles.accept')}</button>
-              </div>
-            )}
-          </div>
-        )
-      })()}
-      <TourOffice />
-      {/* and when there is a tour on that he is NOT part of, the panel says
-          which condition he has not met - a locked door with no sign on it is
-          just a missing feature */}
-      {/* only for a coach of one of the four unions it picks from (1.9.14): the
-          international stage shows itself to the men and women who hold it */}
-      {/* A SECRET UNTIL THE PAPERS NAME HIM (owner, 21 Nov 2026: "This should
-          be a secret level that appears"). The card that told any coach of
-          the four unions which condition he had not met gave the job away to
-          people nowhere near it. It shows only while he is in the race. */}
-      {game.islesRace?.season === game.season && !game.islesRace.out && game.isles?.season !== game.season && (
-        <div className="card isles-invite" data-isles-race={game.islesRace.stage} style={{ ...acc('var(--gold)') }}>
-          <SectionTitle sub={compLabel(game.comps['lions']?.name ?? game.comps['w:lions']?.name)}>{t('isles.title')}</SectionTitle>
-          <div className="meta" style={{ padding: '0 10px 10px' }}>
-            {t(`isles.race_${game.islesRace.stage}`, { rival: game.clubs[game.islesRace.rivals[0]]?.coach ?? '' })}
-          </div>
-        </div>
-      )}
-      {/* THE LEAD (2.0 menus). With a Test job: the flag, the world ranking as
-          the big figure, and the squad as discs in the nation's colours (the
-          list of names is in Notes). Without one: the three sides at the top
-          of the world. Under either, the Test year on one line. */}
-      <Sheet className="n9w n9w-lead" data-n9w-lead>
-        {myNat ? (() => {
-          const order = natRankOrder(game)
-          const rank = order.indexOf(myNat) + 1
+      {/* THE HEAD (the approved look, 8 Dec, as the Transfer centre): who you
+          coach and where they stand as figures, the Test year on its lines,
+          then the tournaments as plain words over the green line. Without a
+          Test job: the three sides at the top of the world. */}
+      <MkHead className="n9w-head" data-n9w-lead
+        state={myNat ? <span className="n9w-who">
+          <Flag code={myNat} size={20} />
+          <b>{myNat === 'LIO' ? t('isles.title') : nationName(myNat)}</b>
+          <span className="n9w-sub">{myNat === 'LIO' ? t('isles.short') : t('world.natYouCoach', { nat: nationName(myNat), ...nationVars(myNat) })}</span>
+        </span> : <span className="n9w-who"><b>{t('world.agTestTitle')}</b></span>}
+        help={myNat ? <Tag tone={mySquad.length ? 'gold' : undefined}>{t(mySquad.length ? 'world.natTagCamp' : 'world.natTagBetween')}</Tag> : undefined}
+        figs={myNat ? (() => {
+          const rank = natRankOrder(game).indexOf(myNat) + 1
           const men = (mySquad.length ? mySquad : myPool).slice(0, 26)
-          return (
-            <Section>
-              <div className="n9w-who">
-                <Flag code={myNat} size={34} />
-                <span><b>{myNat === 'LIO' ? t('isles.title') : nationName(myNat)}</b>
-                  <span>{myNat === 'LIO' ? t('isles.short') : t('world.natYouCoach', { nat: nationName(myNat), ...nationVars(myNat) })}</span></span>
-                <Tag tone={mySquad.length ? 'gold' : undefined}>{t(mySquad.length ? 'world.natTagCamp' : 'world.natTagBetween')}</Tag>
-              </div>
-              {rank > 0 && (
-                <FigureRow>
-                  <Figure size="lg" value={rank} label={t('world.natFigRank')} still />
-                  <Figure value={(game.natRank?.[myNat] ?? 0).toFixed(2)} label={t('world.natFigPts')} />
-                  <Figure value={men.length} label={t(mySquad.length ? 'world.natFigCamp' : 'world.natFigLikely')} still />
-                </FigureRow>
-              )}
-              <PlayerRow className="n9w-squad" items={men.map(p => ({ id: p.id, num: p.pos, name: p.name, caption: surname(p.name) }))}
-                onPick={id => go('player', Number(id))} />
-              <Notes title={t('world.natSquadList')}>
-                <p>{mySquad.length ? t('world.natWindowOpen', { n: mySquad.length }) : t('world.natBetween')}</p>
-                <div className="tblwrap" style={{ marginTop: 6 }}><table className="dtable"><tbody>
-                  {men.map(p => (
-                    <tr key={p.id} {...rowNavTr(() => go('player', p.id))}>
-                      <td className="muted">{p.pos}</td>
-                      <td className="name">{p.name}</td>
-                      <td className="muted">{p.clubId ? <ClubLink g={game} clubId={p.clubId} /> : ''}</td>
-                      <td className="num">{p.age}</td>
-                    </tr>
-                  ))}
-                </tbody></table></div>
-              </Notes>
-            </Section>
-          )
-        })() : (() => {
+          return rank > 0 ? [
+            { key: 'rank', v: rank, l: t('world.natFigRank') },
+            { key: 'pts', v: (game.natRank?.[myNat] ?? 0).toFixed(2), l: t('world.natFigPts') },
+            { key: 'men', v: men.length, l: t(mySquad.length ? 'world.natFigCamp' : 'world.natFigLikely') },
+          ] : undefined
+        })() : undefined}
+        tabs={
+          <div className="tab-bar seg9" role="tablist" aria-label={t('groups.nations')}>
+            {tabs.map(([id, name]) => (
+              <button key={id} role="tab" aria-selected={id === compId} className={id === compId ? 'active' : ''} onClick={() => setCompId(id)}>{t(name)}</button>
+            ))}
+            <button role="tab" aria-selected={compId === 'rank'} className={compId === 'rank' ? 'active' : ''} onClick={() => setCompId('rank')}>{t('world.agTestNations')}</button>
+          </div>}>
+        {!myNat && (() => {
           const order = natRankOrder(game).slice(0, 3)
           const prev = game.natRankPrev ?? []
           return (
-            <Section title={t('world.agTestTitle')}>
-              <div className="n9w-podium">
-                {order.map((code, i) => (
-                  <div key={code} className={i === 0 ? 'first' : ''}>
-                    <Flag code={code} size={i === 0 ? 34 : 24} />
-                    <b className="k-n">{i + 1}<Move by={movedFrom(prev, code, i)} /></b>
-                    <span>{nationName(code)}</span>
-                    <span className="k-n">{(game.natRank?.[code] ?? 0).toFixed(2)}</span>
-                  </div>
-                ))}
-              </div>
-            </Section>
+            <div className="n9w-podium">
+              {order.map((code, i) => (
+                <div key={code} className={i === 0 ? 'first' : ''}>
+                  <b className="k-n">{i + 1}<Move by={movedFrom(prev, code, i)} /></b>
+                  <span className="n9w-pn"><Flag code={code} size={18} /><span>{nationName(code)}</span></span>
+                  <span className="k-n n9w-pp">{(game.natRank?.[code] ?? 0).toFixed(2)}</span>
+                </div>
+              ))}
+            </div>
           )
         })()}
         {(() => {
-          // THE TEST YEAR AS A CALENDAR: a bar for each tournament from its
-          // first weekend to its last, one line down the page for today. The
+          // THE TEST YEAR AS A CALENDAR: a line for each tournament from its
+          // first weekend to its last, one mark down the page for today. The
           // tabs below open a tournament.
           const runs = tabs.map(([id, name]) => {
             const wks = game.fixtures.filter(f => f.compId === id).map(f => f.week)
@@ -236,27 +178,76 @@ export default function Nations() {
           const end = Math.max(...game.fixtures.map(f => f.week), 2)
           const at = (w: number) => Math.max(0, Math.min(100, ((w - 1) / (end - 1)) * 100))
           return (
-            <Section title={t('world.natCalendar')} right={`${weekDate(game.season, 1).slice(0, -5)} - ${weekDate(game.season, end).slice(0, -5)}`}>
-              <div className="n9w-cal" data-n9w-cal>
-                {runs.map(c => (
-                  <div key={c.id} className={`n9w-run${c.to < game.week ? ' done' : c.from <= game.week ? ' live' : ''}`}
-                    title={`${weekDate(game.season, c.from).slice(0, -5)} - ${weekDate(game.season, c.to).slice(0, -5)}`}>
-                    <span>{t(c.name)}</span>
-                    <span className="n9w-lane"><i style={{ left: `${at(c.from)}%`, width: `max(6px, ${at(c.to) - at(c.from)}%)` }} /><u style={{ left: `${at(game.week)}%` }} /></span>
-                    <span className="k-n">{weekDate(game.season, c.from).slice(0, -5)}</span>
-                  </div>
-                ))}
-              </div>
-            </Section>
+            <div className="n9w-cal" data-n9w-cal role="list" aria-label={t('world.natCalendar')}>
+              {runs.map(c => (
+                <div key={c.id} role="listitem" className={`n9w-run${c.to < game.week ? ' done' : c.from <= game.week ? ' live' : ''}`}
+                  title={`${weekDate(game.season, c.from).slice(0, -5)} - ${weekDate(game.season, c.to).slice(0, -5)}`}>
+                  <span>{t(c.name)}</span>
+                  <span className="n9w-lane"><i style={{ left: `${at(c.from)}%`, width: `max(6px, ${at(c.to) - at(c.from)}%)` }} /><u style={{ left: `${at(game.week)}%` }} /></span>
+                  <span className="n9w-d">{weekDate(game.season, c.from).slice(0, -5)}</span>
+                </div>
+              ))}
+            </div>
           )
         })()}
-      </Sheet>
-      <div className="tab-bar seg9">
-        {tabs.map(([id, name]) => (
-          <button key={id} className={id === compId ? 'active' : ''} onClick={() => setCompId(id)}>{t(name)}</button>
-        ))}
-        <button className={compId === 'rank' ? 'active' : ''} onClick={() => setCompId('rank')}>{t('world.agTestNations')}</button>
-      </div>
+        {myNat && (() => {
+          // the squad as a list, one tap away (the names were a wall of
+          // surnames on the page; Craig, 8 Dec: less text)
+          const men = (mySquad.length ? mySquad : myPool).slice(0, 26)
+          return (
+            <Notes title={t('world.natSquadList')}>
+              <p>{mySquad.length ? t('world.natWindowOpen', { n: mySquad.length }) : t('world.natBetween')}</p>
+              <div className="tblwrap n9w-list"><table className="dtable" style={{ tableLayout: 'fixed', width: '100%' }}>
+                <colgroup><col style={{ width: '14%' }} /><col /><col style={{ width: '30%' }} /><col style={{ width: '12%' }} /></colgroup>
+                <tbody>
+                  {men.map(p => (
+                    <tr key={p.id} {...rowNavTr(() => go('player', p.id))}>
+                      <td className="muted">{p.pos}</td>
+                      <td className="name">{p.name}</td>
+                      <td className="muted">{p.clubId ? <ClubLink g={game} clubId={p.clubId} /> : ''}</td>
+                      <td className="num">{p.age}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table></div>
+            </Notes>
+          )
+        })()}
+      </MkHead>
+      {/* ---- THE LETTER FROM THE FOUR UNIONS ----
+          Offer only: there is no button anywhere that asks for this job. The
+          panel appears when they have written, and disappears once he answers.
+          While he is on tour it stays, saying what he took on. On the page,
+          not in a box: the gold word is the moment. */}
+      {(game.isles?.season === game.season || islesCoach(game)) && (() => {
+        const open = game.isles?.answer === 'open'
+        const took = game.isles?.answer === 'yes'
+        return (
+          <Sheet className={`n9w ln n9w-isles${open ? ' isles-invite' : ''}`} data-isles={game.isles?.answer ?? 'tour'}>
+            <Section className="ln-group" title={t('isles.title')} right={compLabel(game.comps['lions']?.name ?? game.comps['w:lions']?.name)}>
+              {open && <div className="n9w-isles-head">{t('isles.inviteHead')}</div>}
+              <p className="n9w-p">{open ? t('isles.inviteBody') : took ? t('isles.took') : t('isles.passed')}</p>
+              {open && (
+                <div className="n9w-btns">
+                  <button className="btn p9b-out n9w-quiet" onClick={() => { answerIsles(game, false); touch() }}>{t('isles.decline')}</button>
+                  <button className="btn gold n9w-go" onClick={() => { answerIsles(game, true); touch() }}>{t('isles.accept')}</button>
+                </div>
+              )}
+            </Section>
+          </Sheet>
+        )
+      })()}
+      <TourOffice />
+      {/* A SECRET UNTIL THE PAPERS NAME HIM (owner, 21 Nov 2026: "This should
+          be a secret level that appears"). It shows only while he is in the
+          race. */}
+      {game.islesRace?.season === game.season && !game.islesRace.out && game.isles?.season !== game.season && (
+        <Sheet className="n9w ln n9w-isles isles-invite" data-isles-race={game.islesRace.stage}>
+          <Section className="ln-group" title={t('isles.title')} right={compLabel(game.comps['lions']?.name ?? game.comps['w:lions']?.name)}>
+            <p className="n9w-p">{t(`isles.race_${game.islesRace.stage}`, { rival: game.clubs[game.islesRace.rivals[0]]?.coach ?? '' })}</p>
+          </Section>
+        </Sheet>
+      )}
       {compId === 'rank' && <TestRankings game={game} />}
       {comp && compId !== 'rank' && <Tournament game={game} comp={comp} side={side} mark={mark} />}
       <div className="spacer" />
@@ -298,7 +289,7 @@ function Tournament({ game, comp, side, mark }: { game: GameState; comp: Competi
       <div key={f.id} className={`t9-fx ko${mine ? ' me' : ''}`}>
         <span className={`t9-h${dim && f.played && !hw ? ' out' : ''}`}>{side(f.homeId)}</span>
         {mark(f.homeId)}
-        {f.played ? <span className="t9-sc k-n">{f.homeScore}-{f.awayScore}</span> : <span className="t9-v">{t('common.v')}</span>}
+        {f.played ? <span className="t9-sc k-n">{f.homeScore}<i>-</i>{f.awayScore}</span> : <span className="t9-v">{t('common.v')}</span>}
         {mark(f.awayId)}
         <span className={`t9-a${dim && f.played && !aw ? ' out' : ''}`}>{side(f.awayId)}</span>
       </div>
@@ -307,12 +298,12 @@ function Tournament({ game, comp, side, mark }: { game: GameState; comp: Competi
   const poolHelp = nc ? 'world.poolNc' : pools?.length === 6 ? 'world.pool6' : 'world.pool4'
   return (
     <>
-      {champ && (
-        <Band tone="gold" crest={comp.champion && !nc ? <Flag code={comp.champion} size={30} /> : undefined}
-          word={nc ? compLabel(comp.name) : t('week.colChampions')} line={nc ? champ : `${champ} · ${compLabel(comp.name)}`} />
-      )}
-      <Sheet className="n9w" data-n9w-comp={comp.id}>
-        <Section title={compLabel(comp.name)} help={pools ? poolHelp : undefined}>
+      <Sheet className="n9w ln" data-n9w-comp={comp.id}>
+        {champ && (
+          <Band tone="gold" crest={comp.champion && !nc ? <Flag code={comp.champion} size={30} /> : undefined}
+            word={nc ? compLabel(comp.name) : t('week.colChampions')} line={nc ? champ : `${champ} · ${compLabel(comp.name)}`} />
+        )}
+        <Section className="ln-group" title={compLabel(comp.name)} help={pools ? poolHelp : undefined}>
           {weeks.length > 1 && (
             <Timeline label={compLabel(comp.name) ?? ''} now={game.week >= w0 && game.week <= w1 ? at(game.week) : undefined}
               from={weekDate(game.season, w0).slice(0, -5)} to={weekDate(game.season, w1).slice(0, -5)}
@@ -327,23 +318,23 @@ function Tournament({ game, comp, side, mark }: { game: GameState; comp: Competi
           )) : comp.table.length > 0 && <NatTable game={game} rows={sortTable(comp.table, tableRule(comp.id))} />}
         </Section>
         {pools && ko.length > 0 && (
-          <Section title={t('world.natKnockouts')}>
+          <Section className="ln-group" title={t('world.natKnockouts')}>
             {/* A ROUND AT A TIME, THE WINNER IN THE FULL INK (1.9.16): sixteen
                 results in one list read as a fixture dump, not a bracket */}
             {ko.filter((f, i) => ko.findIndex(x => x.stage === f.stage) === i).map(first => (
               <div key={first.stage} className="t9-stage" data-ko-round={first.stage}>
-                <div className="t9-shead"><span>{stageName(first.stage!)}</span><span className="muted">{date(first)}</span></div>
+                <div className="t9-shead"><span>{stageName(first.stage!)}</span><span>{date(first)}</span></div>
                 {ko.filter(f => f.stage === first.stage).map(f => tie(f, true))}
               </div>
             ))}
           </Section>
         )}
-        <Section title={t('world.natResults')}>
+        <Section className="ln-group" title={t('world.natResults')}>
           {[...new Set(list.map(f => f.week))].map(w => {
             const fx = list.filter(f => f.week === w)
             return (
               <div key={w} className="t9-stage">
-                <div className="t9-shead"><span>{date(fx[0])}</span>{fx[0].stage ? <span className="muted">{stageName(fx[0].stage)}</span> : null}</div>
+                <div className="t9-shead"><span>{date(fx[0])}</span>{fx[0].stage ? <span>{stageName(fx[0].stage)}</span> : null}</div>
                 {fx.map(f => tie(f, false))}
               </div>
             )
