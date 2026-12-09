@@ -38,7 +38,7 @@ export function LeaderBoard({ title, rows, right, help, base = 0, wide }: { titl
   const [top, ...rest] = rows
   const max = Math.max(...rows.map(r => r.n)) - base
   return (
-    <Section title={title} right={right} help={help} className={`ss9-board${wide ? ' wide' : ''}`} data-ss9-board>
+    <Section title={title} right={right} help={help} className={`ln-group ss9-board${wide ? ' wide' : ''}`} data-ss9-board>
       <div className={`ss9-top${top.me ? ' me' : ''}`} {...(top.onPick ? rowNav(top.onPick) : {})}>
         {top.mark(44)}
         <span className="ss9-who"><b>{top.name}</b>{top.sub != null && <span>{top.sub}</span>}</span>
