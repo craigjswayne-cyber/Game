@@ -39,3 +39,94 @@
 .inf-reply { font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
 .inf-rowpick { all: unset; cursor: pointer; font: inherit; color: inherit; }
 .inf-rowpick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* ======================================================================
+   2.0, THE APPROVED MENU LOOK (Craig, 8 Dec 22:17; DECLUTTER-PATTERN.md).
+   A head (three figures, the tabs as plain words: the Transfer centre's,
+   styles/s9-transfers.css), the ground in 3D as it was, the filters as
+   plain words, then one `Sheet ln`: the picked building laid flat, and the
+   facilities as a list of rows. No boxes, type at 24, 18, 15 and 13,
+   accents only through var(--primary), --gold, --danger and --info.
+   ====================================================================== */
+.app .content .inf-top-head .mk-figs { padding-top: 8px; }
+
+/* the filters: words, the chosen one bright over a green line */
+.app .content .inf-filter { gap: 24px; padding: 0 20px; margin: 8px 0 0; }
+.app .content .inf-filter button {
+  min-height: 44px; padding: 0; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; outline: 0;
+  font-family: var(--sans); font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--text-secondary);
+}
+.app .content .inf-filter button.on { color: var(--text-primary); border-color: transparent; border-bottom-color: var(--primary); outline: 0; }
+
+/* the shelf's sign (a paid door: kept, only drawn as a row) */
+.app .content .inf-sign {
+  display: flex; align-items: center; gap: 12px; width: calc(100% - 40px); margin: 16px 20px 0; padding: 12px 0;
+  background: none; border: 0; border-top: 1px solid var(--glass-line); border-bottom: 1px solid var(--glass-line); border-radius: 0;
+  color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.app .content .inf-sign::after { content: '›'; flex: none; margin-left: auto; font-size: 1.125rem; color: var(--text-secondary); }
+.app .content .inf-sign:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.inf-sign-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.app .content .inf-sign-t b { font-family: var(--sans); font-size: 0.9375rem; font-weight: 700; color: var(--text-primary); }
+.app .content .inf-sign-t span { font-family: var(--sans); font-size: 0.8125rem; line-height: 1.35; color: var(--text-secondary); }
+.app .content .inf-sign-t .inf-sign-go { margin-top: 2px; font-weight: 700; color: var(--gold); }
+
+.app .content .inf-sheet.ln { margin-top: 8px; }
+.app .content .inf-sheet.ln .k-sec { padding: 16px 0; }
+.app .content .inf-sheet.ln .k-sec + .k-sec { border-top: 1px solid var(--glass-line); }
+.app .content .inf-sheet.ln .k-sub { margin: -4px 0 8px; font-size: var(--t-b3); color: var(--t-label); }
+.app .content .inf-sheet.ln .k-sec.inf-panel-sec { padding-top: 8px; }
+.app .content .inf-sheet.ln .btn { letter-spacing: 0; text-transform: none; transform: none; box-shadow: none; animation: none; }
+
+/* the picked building, flat on the sheet */
+.app .content .inf-sheet.ln .inf-panel { margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+.app .content .inf-sheet.ln .inf-head { gap: 16px; }
+.app .content .inf-sheet.ln .inf-head h3 { font-family: var(--t-font); font-size: var(--t-h2); font-weight: var(--t-hw); line-height: 1.25; color: var(--t-value); }
+.app .content .inf-sheet.ln .inf-head h3 svg { vertical-align: -2px; }
+.app .content .inf-sheet.ln .inf-sub { margin: 4px 0 8px; font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--gold); }
+.app .content .inf-sheet.ln .inf-meta { margin-top: 4px; font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); }
+.app .content .inf-sheet.ln .inf-next { grid-template-columns: 96px minmax(0, 1fr); gap: 8px; margin-top: 8px; font-size: var(--t-b1); line-height: 1.4; color: var(--t-value); }
+.app .content .inf-sheet.ln .inf-k { font-size: var(--t-b3); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label); }
+.app .content .inf-sheet.ln .inf-builders { display: block; margin-top: 8px; font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--gold); }
+.app .content .inf-sheet.ln .inf-top { margin-top: 8px; font-size: var(--t-b1); font-weight: var(--t-hw); color: var(--gold); }
+.app .content .inf-sheet.ln .inf-buy { gap: 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--glass-line); }
+.app .content .inf-sheet.ln .inf-cost b { font-family: var(--t-fig); font-size: var(--t-h1); font-weight: 700; line-height: 1.1; color: var(--gold); }
+.app .content .inf-sheet.ln .inf-cost span { margin-top: 4px; font-size: var(--t-b3); color: var(--t-label); }
+/* the one filled button on the page: the ask for this building */
+.app .content .inf-sheet.ln .inf-buy .btn { min-height: 48px; padding: 4px 16px; font-size: var(--t-b1); font-weight: var(--t-hw); line-height: 1.2; }
+.app .content .inf-sheet.ln .inf-btn-sub { font-size: var(--t-b3); font-weight: var(--t-bw); }
+.app .content .inf-sheet.ln .inf-reply { margin-top: 8px; padding: 0 0 0 8px; border: 0; border-left: 2px solid var(--gold); font-size: var(--t-b1); line-height: 1.4; color: var(--t-value); }
+
+/* pips: five, gold, drawn the same in every language */
+.app .content .inf-sheet.ln .inf-pips { gap: 4px; }
+.app .content .inf-sheet.ln .inf-pips i { width: 8px; height: 8px; }
+
+/* a facility a row: the name bold with its pips, a quiet line, the ask as green words */
+.app .content .inf-sheet.ln .inf-row { padding: 8px 0; border-bottom: 1px solid var(--glass-line); scroll-margin-top: 16px; }
+.app .content .inf-sheet.ln .inf-row:last-child { border-bottom: 0; }
+.app .content .inf-sheet.ln .inf-row.on { box-shadow: inset 2px 0 0 var(--gold); padding-left: 8px; }
+.app .content .inf-sheet.ln .inf-row-top { display: flex; align-items: center; gap: 16px; min-height: 44px; }
+.app .content .inf-sheet.ln .inf-row-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.app .content .inf-sheet.ln .inf-row-t > b { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.25; color: var(--t-value); }
+.app .content .inf-sheet.ln .inf-row-t > span { font-size: var(--t-b3); line-height: 1.35; color: var(--t-label); }
+.app .content .inf-sheet.ln .inf-rowpick { min-height: 32px; display: inline-flex; align-items: center; gap: 8px; }
+.app .content .inf-sheet.ln .inf-rowpick svg { color: var(--text-secondary); }
+.app .content .inf-sheet.ln .btn.inf-ask, .app .content .inf-sheet.ln .btn.inf-word {
+  flex: none; min-height: 44px; margin: 0; padding: 0; background: none; border: 0; border-radius: 0;
+  font-size: var(--t-b3); font-weight: var(--t-hw); line-height: 1.3; color: var(--primary); text-align: right;
+}
+.app .content .inf-sheet.ln .btn.inf-word { display: block; margin-top: 8px; text-align: left; }
+.app .content .inf-sheet.ln .btn.inf-ask .inf-btn-sub { color: var(--t-label); }
+.app .content .inf-sheet.ln .btn.inf-ask:disabled, .app .content .inf-sheet.ln .btn.inf-word:disabled { color: var(--text-muted); }
+.app .content .inf-sheet.ln .inf-max { flex: none; font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--gold); }
+
+/* the league: a club a row, its estate the figure; yours in gold */
+.app .content .inf-sheet.ln .inf-lrow { display: flex; align-items: center; gap: 16px; min-height: 52px; padding: 8px 0; border-bottom: 1px solid var(--glass-line); }
+.app .content .inf-sheet.ln .inf-lrow:last-child { border-bottom: 0; }
+.app .content .inf-sheet.ln .inf-lrow-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.app .content .inf-sheet.ln .inf-lrow-t b { font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .inf-sheet.ln .inf-lrow-t span { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .inf-sheet.ln .inf-lrow.me .inf-lrow-t b { color: var(--gold); }
+.app .content .inf-sheet.ln .inf-lrow-v { flex: none; font-family: var(--t-fig); font-size: var(--t-h2); font-weight: 700; color: var(--t-value); }
+.app .content .inf-sheet.ln .inf-lrow-v small { font-family: var(--t-font); font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); }
+.app .content .inf-sheet.ln .k-sub::first-letter { text-transform: uppercase; }
