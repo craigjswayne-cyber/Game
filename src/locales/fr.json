@@ -2549,6 +2549,17 @@
     "FB": "Arrière"
   },
   "transfers": {
+    "tabShortlist": "Liste de suivi",
+    "dealBuy": "Acheter",
+    "dealFree": "Libres",
+    "canAfford": "Abordable",
+    "scoutsAndSearches": "Recruteurs et recherches",
+    "showMore": "Afficher plus",
+    "shortlistEmpty": "Personne pour l'instant. Ouvrez la fiche d'un joueur pour l'ajouter à votre liste de suivi.",
+    "loanLenShortW": "3 mois",
+    "loanLenHalfW": "6 mois",
+    "loanLenSeasonW": "Saison",
+    "pctN": "{n} %",
     "loanCostL": "Votre part du salaire",
     "winOpen": "Mercato ouvert",
     "winShut": "Mercato fermé",
@@ -10060,6 +10071,9 @@
     "perVisit": "Points par incursion"
   },
   "search": {
+    "removeFilter": "Retirer {name}",
+    "chipNoInjured": "Sans blessés",
+    "chipKeen": "Intéressés",
     "attrsLabel": "Attributs",
     "attrsHint": "Un joueur doit atteindre ce niveau sur chaque attribut coché.",
     "persLabel": "Personnalité",
