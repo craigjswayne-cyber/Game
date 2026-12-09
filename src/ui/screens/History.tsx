@@ -5,7 +5,7 @@ import { seasonLabel } from '../../game/model'
 import { CrestT } from '../components'
 import { t, compLabel } from '../../game/i18n'
 import { rowNav } from '../rowNav'
-import { Figure, FigureRow, Section, Sheet } from '../kit/index'
+import { Section, Sheet } from '../kit/index'
 import '../styles/s9-common.css'
 import '../styles/s9-tables.css'
 
@@ -36,23 +36,27 @@ export default function History() {
   return (
     <>
       {seasons.length === 0 ? (
-        <Sheet className="hy9" data-hy9>
-          <Section title={t('week.rollOfHonour')}>
-            <div className="muted">{t('week.noTrophiesYet')}</div>
+        <Sheet className="hy9 ln" data-hy9>
+          <Section className="ln-group" title={t('week.rollOfHonour')}>
+            <div className="hy9-none">{t('week.noTrophiesYet')}</div>
           </Section>
         </Sheet>
       ) : (
         <>
-          <Sheet className="hy9 hy9-lead" data-hy9-lead>
-            <Section title={t('week.rollOfHonour')} right={t('week.rollSub')}>
-              <FigureRow>
-                <Figure size="lg" value={mine.length} label={t('week.yourTitles')} tone={mine.length ? 'gold' : undefined} still />
-                <Figure value={seasons.length} label={t('week.seasonsDone')} still />
-                <Figure value={game.history.length} label={t('week.trophiesDecided')} still />
-              </FigureRow>
+          {/* ONE SHEET, NO BOXES (the approved look, class ln): three
+              figures, your league's champions as a line of crests, then the
+              roll a season at a time */}
+          <Sheet className="hy9 hy9-lead ln" data-hy9-lead data-hy9>
+            {/* no heading: the masthead already says Roll of honour */}
+            <Section className="hy9-top" title={undefined}>
+              <div className="hy9-figs" title={t('week.rollSub')}>
+                <span className={`t9-f${mine.length ? ' gold' : ''}`}><b className="k-n">{mine.length}</b><small>{t('week.yourTitles')}</small></span>
+                <span className="t9-f"><b className="k-n">{seasons.length}</b><small>{t('week.seasonsDone')}</small></span>
+                <span className="t9-f"><b className="k-n">{game.history.length}</b><small>{t('week.trophiesDecided')}</small></span>
+              </div>
             </Section>
             {line.length > 0 && (
-              <Section title={compName(leagueId)}>
+              <Section className="ln-group" title={compName(leagueId)}>
                 <div className="hy9-rail" role="list" aria-label={compName(leagueId)}>
                   {line.map(h => (
                     <div key={h.season} role="listitem" className={`hy9-stop${h.champion === me ? ' me' : ''}`} {...club(h.champion)}
@@ -65,18 +69,17 @@ export default function History() {
                 </div>
               </Section>
             )}
-          </Sheet>
-          {/* THE ROLL, A SEASON AT A TIME: the champion's crest and name, the
-              competition as the quiet word beside it. Every row of the old
-              three-column table is here. */}
-          <Sheet className="hy9" data-hy9>
+            {/* THE ROLL, A SEASON AT A TIME: the champion's crest and name, the
+                competition as the quiet word beside it. Every row of the old
+                three-column table is here. */}
             {seasons.map(s => (
-              <Section key={s} title={seasonLabel(s)}>
+              <Section key={s} className="ln-group" title={seasonLabel(s)}>
                 {game.history.filter(h => h.season === s).reverse().map((h, i) => (
                   <div key={i} className={`hy9-row${h.champion === me ? ' me' : ''}`} {...club(h.champion)}>
-                    <CrestT g={game} teamId={h.champion} size={26} mr={0} />
+                    <CrestT g={game} teamId={h.champion} size={24} mr={0} />
                     <b>{teamShort(game, h.champion)}</b>
-                    <span>{compName(h.compId)}</span>
+                    <span className="hy9-c">{compName(h.compId)}</span>
+                    <span className="hy9-chev" aria-hidden>{game.clubs[h.champion] ? '›' : ''}</span>
                   </div>
                 ))}
               </Section>

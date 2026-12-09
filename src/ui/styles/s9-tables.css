@@ -155,6 +155,7 @@
 .app .content .ln .ss9-none { padding: 8px 0; font-size: var(--t-b1); color: var(--t-label); }
 
 /* ---------------------------------------------------------------- Roll of honour (History.tsx) */
+.hy9-top { padding-top: 16px; }
 .hy9-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .hy9-rail { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 4px 20px; position: relative; }
 .hy9-rail::-webkit-scrollbar { display: none; }
