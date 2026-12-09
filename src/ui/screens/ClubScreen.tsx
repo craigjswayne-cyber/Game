@@ -37,8 +37,13 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
   // because that page is about you - the dressing room, the feuds, the ground.
   // Tapping a rival's name is a scouting question, and the answer is his men.
   const [boardMsg, setBoardMsg] = useState<{ id: string; text: string } | null>(null)
-  const [ctab, setCtab] = useVisitState<'club' | 'squad' | 'story'>('ctab',
+  const [vtab, setCtab] = useVisitState<'club' | 'squad' | 'story'>('ctab',
     clubId === game.userClubId ? 'club' : 'squad')
+  // NO SQUAD TAB ON YOUR OWN CLUB (Craig, 9 Dec: "I dont think we need the
+  // squad in club"): your players are on Team. A rival's club keeps it, as
+  // it is the only place his men are listed.
+  const ownClub = clubId === game.userClubId
+  const ctab = ownClub && vtab === 'squad' ? 'club' : vtab
   const [sqTab, setSqTab] = useVisitState<'first' | 'acad'>('sqTab', 'first')
   const touch = useStore(s => s.touch)
   const [riftMsg, setRiftMsg] = useState<string | null>(null)
@@ -157,7 +162,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
         </div>
         <Tabs value={ctab} onChange={setCtab} label={club.name} tabs={[
           { id: 'club', label: t('club.tabClub') },
-          { id: 'squad', label: t('club.tabSquad') },
+          ...(ownClub ? [] : [{ id: 'squad' as const, label: t('club.tabSquad') }]),
           { id: 'story', label: t('club.tabHistory') },
         ]} />
       </div>
