@@ -27,29 +27,13 @@
 /* the head carries only the tabs here */
 .app .content .mk-head.t9-head { padding-top: 0; }
 
-/* ---------------------------------------------------------------- the standing */
-.t9-lead { padding: 12px 0 0; }
-.t9-who { display: flex; align-items: center; gap: 8px; padding: 0 0 12px; }
-.app .content .ln .t9-who b { font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ---------------------------------------------------------------- figures (Country.tsx) */
 .t9-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .t9-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .app .content .ln .t9-f b { font-size: var(--t-h1); font-weight: var(--t-hw); line-height: 1.1; color: var(--t-value); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .app .content .ln .t9-f.gold b { color: var(--gold); }
 .app .content .ln .t9-f.danger b { color: var(--text-negative); }
 .app .content .ln .t9-f small { font-size: var(--t-b3); color: var(--t-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.t9-lead .t9-field { padding: 12px 0 0; }
-/* the race: every crest along one line of points */
-.t9-race { position: relative; margin: 16px 0 0; }
-.t9-track { position: absolute; left: 0; right: 0; bottom: 20px; height: 1px; background: var(--glass-line-2); }
-.t9-dot { position: absolute; transform: translateX(-50%); display: flex; }
-.t9-dot.me { bottom: 20px; }
-.t9-dot.me::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 2px; height: 8px; margin-left: -1px; background: var(--text-primary); }
-.t9-cut { position: absolute; bottom: 13px; width: 2px; height: 16px; border-radius: 1px; background: var(--gold); transform: translateX(-50%); }
-.t9-cut.down { background: var(--danger); }
-.t9-end { position: absolute; bottom: 0; }
-.app .content .ln .t9-end { font-size: var(--t-b3); color: var(--t-label); }
-.t9-end.lo { left: 0; }
-.t9-end.hi { right: 0; }
 
 /* ---------------------------------------------------------------- the league table (LeagueTable.tsx) */
 .t9-tsec .k-h { margin-bottom: 0; }
