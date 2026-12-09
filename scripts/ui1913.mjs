@@ -13,6 +13,7 @@
 //     ("fix the job notification coming up all the time")
 import { chromium } from 'playwright-core'
 import { done, startPreview } from './lib/preview.mjs'
+import { fsOptions, openFilters, pickFs } from './lib/market.mjs'
 
 const server = await startPreview(0, 3000)
 
@@ -132,14 +133,14 @@ try {
 
   // 2. personality and trait filters
   await go('transfers')
-  await page.waitForSelector('.filter-btn')
-  await page.click('.filter-btn')
-  await page.waitForSelector('#fs-pers')
-  ok(await page.$$eval('#fs-pers option', os => os.length) === 7, 'the filter sheet offers every personality')
-  ok(await page.$$eval('#fs-trait option', os => os.length) === 9, 'and every trait')
-  await page.selectOption('#fs-pers', 'Leader')
+  await page.waitForSelector('[data-mk-filters]')
+  await openFilters(page)
+  ok((await fsOptions(page, 'pers')).length === 7, 'the filter sheet offers every personality')
+  ok((await fsOptions(page, 'trait')).length === 9, 'and every trait')
+  await pickFs(page, 'pers', 'Leader')
   ok(await page.locator('.filter-sheet .meta:has-text("scouts know well enough")').count() === 1, 'and says it only finds players the scouts know')
   await page.click('.filter-sheet .btn.gold')
+  ok(await page.locator('[data-chip="pers"]:has-text("Leader")').count() === 1, 'and the page shows it on, as a box with an x')
 
   // 3. your season in the 22 on the Stats tab
   await game(() => { const s = window.rugbyStore.getState(); s.game.in22 = { season: s.game.season, v: 12, p: 30, ov: 9, op: 14, m: 3 }; s.touch() })

@@ -124,17 +124,21 @@ try {
   await page.waitForTimeout(600)
   await shot('06c-transfers')
   // the filters live in a sheet since 1.8.0: open it, shot it at
-  // night, switch on Transfer-listed only and show the result
-  await page.click('.filter-btn')
+  // night, switch on Transfer-listed only and show the result, which the
+  // page shows as a box with an x (Option A)
+  await page.click('[data-mk-filters]')
   await page.waitForSelector('.filter-sheet')
   await shot('06c1-transfers-filter-sheet')
   await page.locator('.fs-toggle >> text=Transfer-listed only').click()
   await page.click('.filter-sheet > .btn-row .btn.gold')
-  await page.waitForTimeout(300)
+  await page.waitForSelector('[data-chip="listed"]')
   await shot('06c2-transfers-filtered')
-  // commissioned scouting lives on the Scouting tab
-  await page.click('.tab-bar >> text=Scouting')
-  await page.waitForSelector('.section-title >> text=Scouting') // the heading is t('transfers.commissionedSearch'), which reads "Scouting" now
+  // commissioned scouting lives on the Scouting page, one door from the
+  // Shortlist tab (Option A; it was the bottom of the Scouting tab)
+  await page.click('.tab-bar >> text=Shortlist')
+  await page.click('[data-scouts-door]')
+  await page.click('.tab-bar >> text=Scouts')
+  await page.waitForSelector('.sc-leagues')
   await shot('06c3-commission')
 
   // tables

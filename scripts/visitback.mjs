@@ -11,6 +11,7 @@
 // Info, and the shortlist and agency file offered for a free agent.
 import { chromium } from 'playwright-core'
 import { done, startPreview } from './lib/preview.mjs'
+import { dealChosen, fsOptions, fsValue, openFilters, pickDeal, pickFs, showResults } from './lib/market.mjs'
 
 const server = await startPreview(0, 3000)
 
@@ -47,14 +48,14 @@ try {
 
   // ---- the transfer centre keeps its filters ----
   await go('transfers')
-  await page.waitForSelector('.filter-btn')
-  await page.click('.filter-btn')
-  await page.waitForSelector('#fs-pos')
-  await page.selectOption('#fs-pos', 'FL')
-  await page.selectOption('#fs-age', { index: 2 })
-  const ageSet = await page.$eval('#fs-age', el => el.value)
-  await page.click('.filter-sheet .btn.gold')
-  await page.waitForTimeout(400)
+  await page.waitForSelector('[data-mk-filters]')
+  await openFilters(page)
+  await pickFs(page, 'pos', 'FL')
+  const ageOpts = await fsOptions(page, 'age')
+  await pickFs(page, 'age', ageOpts[2])
+  const ageSet = await fsValue(page, 'age')
+  await showResults(page)
+  await page.waitForTimeout(150)
   const firstRow = 'main.content tbody tr'
   await page.waitForSelector(firstRow)
   const listBefore = await page.$$eval(firstRow, rs => rs.slice(0, 5).map(r => r.textContent))
@@ -66,20 +67,53 @@ try {
   ok(await screen() === 'transfers', 'Back returns to the transfer centre')
   const listAfter = await page.$$eval(firstRow, rs => rs.slice(0, 5).map(r => r.textContent))
   ok(JSON.stringify(listAfter) === JSON.stringify(listBefore), 'the same filtered list is there after Back')
-  await page.click('.filter-btn')
-  await page.waitForSelector('#fs-pos')
-  ok(await page.$eval('#fs-pos', el => el.value) === 'FL', 'the position filter is kept')
-  ok(await page.$eval('#fs-age', el => el.value) === ageSet, 'the age filter is kept')
-  await page.click('.filter-sheet .btn.gold')
+  await openFilters(page)
+  ok(await fsValue(page, 'pos') === 'FL', 'the position filter is kept')
+  ok(await fsValue(page, 'age') === ageSet, 'the age filter is kept')
+  await showResults(page)
+
+  // SHOW MORE IS KEPT TOO (Option A: rows, not pages). Was the page number.
+  await openFilters(page)
+  await page.click('.filter-sheet .btn.ghost:has-text("Reset")')
+  await showResults(page)
+  await page.click('[data-mk-more]')
+  await page.waitForTimeout(300)
+  const longList = await page.$$eval(firstRow, rs => rs.length)
+  ok(longList === 50, `Show more adds 25 rows (${longList})`)
+  const deep = await page.$$eval(firstRow, rs => rs[39].textContent)
+  await page.locator(firstRow).nth(39).click()
+  await page.waitForTimeout(400)
+  ok(await screen() === 'player', 'the 40th man opens his page')
+  await back()
+  await page.waitForTimeout(400)
+  ok(await page.$$eval(firstRow, rs => rs.length) === longList && await page.$$eval(firstRow, rs => rs[39].textContent) === deep,
+    'Back returns to the longer list, the 40th man where he was')
+
+  // and the tab: a man opened from Shortlist comes back to Shortlist
+  await page.evaluate(() => {
+    const s = window.rugbyStore.getState(); const g = s.game
+    const p = Object.values(g.players).find(x => x.clubId && x.clubId !== g.userClubId && !x.acad)
+    if (!g.shortlist.includes(p.id)) s.toggleShortlist(p.id)
+  })
+  await page.click('main.content .tab-bar button:has-text("Shortlist")')
+  await page.waitForSelector('[data-shortlist] .scout-row')
+  await page.click('[data-shortlist] .scout-row')
+  await page.waitForSelector('.scout-sheet')
+  await page.locator('.scout-sheet button', { hasText: 'Attributes' }).first().click()
+  await page.waitForTimeout(400)
+  ok(await screen() === 'player', 'a shortlisted man opens his page')
+  await back()
+  await page.waitForTimeout(400)
+  const tabNow = await page.$eval('main.content .tab-bar button.active', b => b.textContent.trim()).catch(() => '')
+  ok(tabNow === 'Shortlist', `Back returns to the Shortlist tab (on "${tabNow}")`)
 
   // a fresh visit from the menu starts clean, as it always did
   await home()
   await go('transfers')
-  await page.waitForSelector('.filter-btn')
-  await page.click('.filter-btn')
-  await page.waitForSelector('#fs-pos')
-  ok(await page.$eval('#fs-pos', el => el.value) === 'ALL', 'a new visit opens with no filters')
-  await page.click('.filter-sheet .btn.gold')
+  await page.waitForSelector('[data-mk-filters]')
+  await openFilters(page)
+  ok(await fsValue(page, 'pos') === 'ALL', 'a new visit opens with no filters')
+  await showResults(page)
 
   // ---- Team keeps its tab, its place in the list, and shows the rating ----
   await home()
@@ -132,12 +166,9 @@ try {
   // ---- a man on the loan list has a road to his page (1.9.7) ----
   await home()
   await go('transfers')
-  await page.waitForSelector('.filter-btn')
-  await page.click('.filter-btn')
-  await page.waitForSelector('#fs-deal')
-  await page.selectOption('#fs-deal', 'loan')
-  await page.click('.filter-sheet .btn.gold')
-  await page.waitForTimeout(400)
+  await page.waitForSelector('[data-deal]')
+  await pickDeal(page, 'loan')
+  await page.waitForTimeout(200)
   const loanRows = await page.$$(firstRow)
   ok(loanRows.length > 0, `the loan list has men on it (${loanRows.length})`)
   if (loanRows.length) {
@@ -151,23 +182,19 @@ try {
     ok(await page.locator('main.content button', { hasText: 'Shortlist' }).count() > 0, 'where he can be shortlisted')
     await back()
     await page.waitForTimeout(400)
-    await page.click('.filter-btn')
-    await page.waitForSelector('#fs-deal')
-    ok(await page.$eval('#fs-deal', el => el.value) === 'loan', 'Back returns to the loan list, still on Loan')
-    await page.click('.filter-sheet .btn.gold')
+    ok(await dealChosen(page) === 'loan', 'Back returns to the loan list, still on Loan')
   }
 
   // ---- the filter ticks several attributes, out of 100 (player report, 1.9.8) ----
   await home()
   await go('transfers')
-  await page.waitForSelector('.filter-btn')
-  await page.click('.filter-btn')
-  await page.waitForSelector('#fs-attr-min')
-  const mins = await page.$$eval('#fs-attr-min option', os => os.map(o => Number(o.value)))
+  await page.waitForSelector('[data-mk-filters]')
+  await openFilters(page)
+  const mins = (await fsOptions(page, 'attr-min')).map(Number)
   ok(mins.length && mins.every(n => n >= 40 && n <= 90 && n % 10 === 0), `the minimum is out of 100 (${mins.join(', ')})`)
   const count = () => page.$eval('.filter-sheet .btn.gold', b => Number((b.textContent.match(/\d+/) ?? ['0'])[0]))
   const all = await count()
-  await page.selectOption('#fs-attr-min', '70')
+  await pickFs(page, 'attr-min', '70')
   await page.click('.fs-attrs label:has-text("Pace")')
   const one = await count()
   await page.click('.fs-attrs label:has-text("Strength")')
@@ -175,8 +202,9 @@ try {
   // the list shows the best 120, so one tick can leave it full: two must bite
   ok(two < all && two <= one, `each ticked attribute narrows the list (${all} >= ${one} >= ${two}, and ${two} < ${all})`)
   await page.click('.filter-sheet .btn.gold')
-  await page.click('.filter-btn')
-  await page.waitForSelector('#fs-attr-min')
+  ok(await page.locator('[data-chip="attr-pac"]').count() === 1 && await page.locator('[data-chip="attr-str"]').count() === 1,
+    'each ticked attribute shows on the page as a box')
+  await openFilters(page)
   const ticked = await page.$$eval('.fs-attrs input:checked', xs => xs.length)
   ok(ticked === 2, `the ticks are kept when the sheet opens again (${ticked})`)
   await page.click('.filter-sheet .btn.ghost')

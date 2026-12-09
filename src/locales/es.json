@@ -2533,6 +2533,17 @@
   "FB": "Zaguero"
  },
  "transfers": {
+  "tabShortlist": "Seguimiento",
+  "dealBuy": "Comprar",
+  "dealFree": "Libres",
+  "canAfford": "Asequible",
+  "scoutsAndSearches": "Ojeadores y búsquedas",
+  "showMore": "Mostrar más",
+  "shortlistEmpty": "Nadie por ahora. Abre la ficha de un jugador para añadirlo a tu lista de seguimiento.",
+  "loanLenShortW": "3 meses",
+  "loanLenHalfW": "6 meses",
+  "loanLenSeasonW": "Temporada",
+  "pctN": "{n}%",
   "loanCostL": "Tu parte del salario",
   "winOpen": "Mercado abierto",
   "winShut": "Mercado cerrado",
@@ -9848,6 +9859,9 @@
   "perVisit": "Puntos por visita"
  },
  "search": {
+  "removeFilter": "Quitar {name}",
+  "chipNoInjured": "Sin lesionados",
+  "chipKeen": "Interesados",
   "attrsLabel": "Atributos",
   "attrsHint": "Un jugador debe alcanzar este nivel en cada atributo marcado.",
   "persLabel": "Personalidad",

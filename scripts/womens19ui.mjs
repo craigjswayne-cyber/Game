@@ -11,6 +11,7 @@
 // in all six languages, is scripts/womens19probe.ts).
 import { chromium } from 'playwright-core'
 import { done, startPreview } from './lib/preview.mjs'
+import { fsValue, openFilters, pickFs } from './lib/market.mjs'
 
 const server = await startPreview(0, 3000)
 
@@ -60,11 +61,10 @@ try {
 
   // ---- 1.9.7 and 1.9.9: transfer filters with attributes, kept over Back ----
   await go('transfers')
-  await page.waitForSelector('.filter-btn')
-  await page.click('.filter-btn')
-  await page.waitForSelector('#fs-pos')
-  await page.selectOption('#fs-pos', 'FL')
-  await page.selectOption('#fs-attr-min', '50')
+  await page.waitForSelector('[data-mk-filters]')
+  await openFilters(page)
+  await pickFs(page, 'pos', 'FL')
+  await pickFs(page, 'attr-min', '50')
   await page.locator('fieldset.fs-attr-group input[type=checkbox]').first().check()
   await page.click('.filter-sheet .btn.gold')
   await page.waitForTimeout(400)
@@ -77,10 +77,9 @@ try {
     ok(await screen() === 'player', 'a row opens the player')
     await back()
     await page.waitForTimeout(400)
-    await page.click('.filter-btn')
-    await page.waitForSelector('#fs-pos')
-    ok(await page.$eval('#fs-pos', el => el.value) === 'FL', 'Back keeps the position filter')
-    ok(await page.$eval('#fs-attr-min', el => el.value) === '50', 'and the attribute minimum')
+    await openFilters(page)
+    ok(await fsValue(page, 'pos') === 'FL', 'Back keeps the position filter')
+    ok(await fsValue(page, 'attr-min') === '50', 'and the attribute minimum')
     ok(await page.locator('fieldset.fs-attr-group input[type=checkbox]').first().isChecked(), 'and the ticked attribute')
     await page.click('.filter-sheet .btn.gold')
   }
@@ -122,8 +121,8 @@ try {
   const line = await page.$eval('main.content .train-log', e => e.textContent).catch(() => '')
   ok(/2 blessées/.test(line), `last week's line is feminine in French ("${line}")`)
   await go('transfers')
-  await page.waitForSelector('.filter-btn')
-  await page.click('.filter-btn')
+  await page.waitForSelector('[data-mk-filters]')
+  await openFilters(page)
   await page.waitForSelector('.fs-attrs')
   const hint = await page.$eval('.fs-attrs .meta', e => e.textContent)
   ok(/^Une joueuse/.test(hint), `the attribute hint speaks of a joueuse ("${hint}")`)

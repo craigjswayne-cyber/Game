@@ -5,7 +5,8 @@ import '../styles/kit.css'
 
 /** Segmented tabs (the stage 9 `.tab-bar.seg9`): detail that is a different subject goes behind one. */
 export function Tabs<T extends string>({ tabs, value, onChange, label }: {
-  tabs: { id: T; label: string }[]
+  /** `n`: a count after the word (something waiting on that tab); left out or 0, none */
+  tabs: { id: T; label: string; n?: number }[]
   value: T
   onChange: (id: T) => void
   /** what the tabs choose between, read aloud */
@@ -14,7 +15,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label }: {
   return (
     <div className="tab-bar seg9" role="tablist" aria-label={label}>
       {tabs.map(x => (
-        <button key={x.id} type="button" role="tab" aria-selected={x.id === value} className={x.id === value ? 'active' : ''} onClick={() => onChange(x.id)}>{x.label}</button>
+        <button key={x.id} type="button" role="tab" aria-selected={x.id === value} className={x.id === value ? 'active' : ''} onClick={() => onChange(x.id)}>{x.label}{x.n ? <> <b className="k-n tab-n">{x.n}</b></> : null}</button>
       ))}
     </div>
   )

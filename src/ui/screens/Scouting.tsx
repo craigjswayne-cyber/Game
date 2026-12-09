@@ -14,8 +14,8 @@
  * estimated them, what the file says the man is good and poor at, the price,
  * and what to do about him.
  *
- * The same body is the Transfer Centre's Scouting tab, so the two can never
- * disagree; this page is the door to it from the Hub.
+ * The Transfer Centre's Shortlist tab shows the shortlist and the latest
+ * verdicts from the same parts, with one door to this page.
  */
 import { useEffect, useState, type CSSProperties } from 'react'
 import { useStore } from '../../store'
@@ -100,7 +100,6 @@ type RecSort = 'verdict' | 'new' | 'age' | 'fee'
  *  price is over the budget. The short preview is left as it was. */
 export function ScoutRecList({ onOpen, limit }: { onOpen: (id: number) => void; limit?: number }) {
   const game = useStore(s => s.game)!
-  const go = useStore(s => s.go)
   const [all, setAll] = useState(false)
   const [sort, setSort] = useState<RecSort>('new')
   const [pos, setPos] = useState<Pos | 'any'>('any')
@@ -147,9 +146,10 @@ export function ScoutRecList({ onOpen, limit }: { onOpen: (id: number) => void; 
           {list.slice(0, cap).map(r => <ScoutRow key={r.playerId} game={game} p={game.players[r.playerId]} rec={r} onOpen={() => onOpen(r.playerId)} />)}
         </div>
       )}
-      {list.length > cap && (limit
-        ? <button className="btn ghost block mk-act" onClick={() => go('scouting')}>{t('scouting.seeAll', { n: every.length })}</button>
-        : <button className="btn ghost block mk-act" onClick={() => setAll(true)}>{t('scouting.showAll', { n: list.length })}</button>)}
+      {/* the short list on the Transfer centre's Shortlist tab has no "all"
+          of its own: the one door under it, Scouts and searches, opens this
+          page with every verdict (Option A, Craig 9 Dec) */}
+      {!limit && list.length > cap && <button className="btn ghost block mk-act" onClick={() => setAll(true)}>{t('scouting.showAll', { n: list.length })}</button>}
     </Section>
   )
 }
@@ -264,12 +264,14 @@ export function ScoutSheet({ playerId, onClose }: { playerId: number; onClose: (
 }
 
 /** The men on the shortlist, as the same rows. */
-function ShortlistRows({ onOpen }: { onOpen: (id: number) => void }) {
+function ShortlistRows({ onOpen, always }: { onOpen: (id: number) => void; always?: boolean }) {
   const game = useStore(s => s.game)!
   const men = game.shortlist.map(id => game.players[id]).filter(Boolean)
-  if (!men.length) return null
+  if (!men.length && !always) return null
   return (
-    <Section className="ln-group sc-sec" title={t('transfers.shortlist')} sub={t('transfers.shortlistSub')} right={<b className="k-n">{men.length}</b>}>
+    <Section className="ln-group sc-sec" title={t('transfers.shortlist')} sub={men.length ? t('transfers.shortlistSub') : undefined}
+      right={men.length ? <b className="k-n">{men.length}</b> : undefined} data-shortlist>
+      {!men.length && <div className="mk-empty">{t('transfers.shortlistEmpty')}</div>}
       <div className="scout-list">
         {men.map(p => <ScoutRow key={p.id} game={game} p={p} rec={null} onOpen={() => onOpen(p.id)} />)}
       </div>
@@ -435,18 +437,21 @@ function ScoutReports() {
 /** The whole of scouting: the verdicts, the shortlist, the brief, the
  *  network's assignment and the filed reports. The Transfer Centre's Scouting
  *  tab shows a short preview of the verdicts and the rest of the same body. */
-export function ScoutingBody({ initial, preview }: { initial?: number; preview?: boolean }) {
-  const [open, setOpen] = useState<number | null>(initial ?? null)
-  useEffect(() => { if (initial != null) setOpen(initial) }, [initial])
+/** THE TRANSFER CENTRE'S SHORTLIST TAB (Option A, Craig 9 Dec 2026): your
+ *  shortlist first, then the scouts' five latest verdicts, then one door to
+ *  this page, where the scouts are sent out and the network is pointed at a
+ *  league. Was the whole Scouting body over again, with the shortlist third. */
+export function ShortlistBody() {
+  const go = useStore(s => s.go)
+  const [open, setOpen] = useState<number | null>(null)
   return (
     <>
       <Sheet className="mk-sheet sc-sheet ln">
-        <ScoutRecList onOpen={setOpen} limit={preview ? 3 : undefined} />
-        {!preview && <WatchRows onOpen={setOpen} />}
-        <ShortlistRows onOpen={setOpen} />
-        <ScoutCommission />
-        <ScoutAssignment />
-        <ScoutReports />
+        <ShortlistRows onOpen={setOpen} always />
+        <ScoutRecList onOpen={setOpen} limit={5} />
+        <Section className="ln-group sc-sec sc-door">
+          <button className="btn ghost block mk-act" data-scouts-door onClick={() => go('scouting')}>{t('transfers.scoutsAndSearches')}</button>
+        </Section>
       </Sheet>
       {open != null && <ScoutSheet playerId={open} onClose={() => setOpen(null)} />}
     </>
@@ -456,7 +461,7 @@ export function ScoutingBody({ initial, preview }: { initial?: number; preview?:
 /** The Scouting page (2.0 stage 9): three figures across the top, then two
  *  tabs, the players the department has on file and the scouts' own work
  *  (the search, the network's league, the reports filed). The Transfer
- *  Centre's tab keeps ScoutingBody as it was. */
+ *  Centre's Shortlist tab is a short door to it (ShortlistBody). */
 export default function Scouting({ initial }: { initial?: number }) {
   useStore(s => s.tick)
   const game = useStore(s => s.game)!

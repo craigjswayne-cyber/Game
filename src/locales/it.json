@@ -2540,6 +2540,17 @@
   "FB": "Estremo"
  },
  "transfers": {
+  "tabShortlist": "Lista",
+  "dealBuy": "Acquista",
+  "dealFree": "Svincolati",
+  "canAfford": "Alla portata",
+  "scoutsAndSearches": "Osservatori e ricerche",
+  "showMore": "Mostra altri",
+  "shortlistEmpty": "Nessuno per ora. Apri la scheda di un giocatore per aggiungerlo alla tua lista.",
+  "loanLenShortW": "3 mesi",
+  "loanLenHalfW": "6 mesi",
+  "loanLenSeasonW": "Stagione",
+  "pctN": "{n}%",
   "loanCostL": "La tua quota dello stipendio",
   "winOpen": "Mercato aperto",
   "winShut": "Mercato chiuso",
@@ -9911,6 +9922,9 @@
   "perVisit": "Punti per visita"
  },
  "search": {
+  "removeFilter": "Rimuovi {name}",
+  "chipNoInjured": "Senza infortunati",
+  "chipKeen": "Interessati",
   "attrsLabel": "Attributi",
   "attrsHint": "Un giocatore deve raggiungere questo livello in ogni attributo selezionato.",
   "persLabel": "Personalità",

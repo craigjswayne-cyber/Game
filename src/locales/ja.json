@@ -2432,6 +2432,17 @@
   "FB": "フルバック"
  },
  "transfers": {
+  "tabShortlist": "ショートリスト",
+  "dealBuy": "獲得",
+  "dealFree": "フリー",
+  "canAfford": "予算内",
+  "scoutsAndSearches": "スカウトと調査",
+  "showMore": "さらに表示",
+  "shortlistEmpty": "まだいません。選手のページを開いてショートリストに追加してください。",
+  "loanLenShortW": "3か月",
+  "loanLenHalfW": "6か月",
+  "loanLenSeasonW": "シーズン",
+  "pctN": "{n}%",
   "loanCostL": "負担する給与",
   "winOpen": "移籍期間中",
   "winShut": "移籍期間外",
@@ -9445,6 +9456,9 @@
   "perVisit": "侵入1回あたりの得点"
  },
  "search": {
+  "removeFilter": "{name}を外す",
+  "chipNoInjured": "負傷者を除く",
+  "chipKeen": "興味あり",
   "attrsLabel": "能力",
   "attrsHint": "チェックしたすべての能力でこの数値以上の選手を表示。",
   "persLabel": "性格",

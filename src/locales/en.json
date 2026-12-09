@@ -2495,6 +2495,17 @@
   "FB": "Full-back"
  },
  "transfers": {
+  "tabShortlist": "Shortlist",
+  "dealBuy": "Buy",
+  "dealFree": "Free",
+  "canAfford": "Can afford",
+  "scoutsAndSearches": "Scouts and searches",
+  "showMore": "Show more",
+  "shortlistEmpty": "Nobody yet. Open a player's page to add to your shortlist.",
+  "loanLenShortW": "3 months",
+  "loanLenHalfW": "6 months",
+  "loanLenSeasonW": "Season",
+  "pctN": "{n}%",
   "loanCostL": "Your share of the wage",
   "winOpen": "Window open",
   "winShut": "Window shut",
@@ -9922,6 +9933,9 @@
   "perVisit": "Points per visit"
  },
  "search": {
+  "removeFilter": "Remove {name}",
+  "chipNoInjured": "No injured",
+  "chipKeen": "Interested",
   "attrsLabel": "Attributes",
   "attrsHint": "A player must reach this on every attribute ticked.",
   "persLabel": "Personality",

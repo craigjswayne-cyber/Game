@@ -2493,6 +2493,17 @@
   "FB": "Heelagter"
  },
  "transfers": {
+  "tabShortlist": "Kortlys",
+  "dealBuy": "Koop",
+  "dealFree": "Vry",
+  "canAfford": "Bekostigbaar",
+  "scoutsAndSearches": "Verkenners en soektogte",
+  "showMore": "Wys meer",
+  "shortlistEmpty": "Nog niemand nie. Maak 'n speler se blad oop om by jou kortlys te voeg.",
+  "loanLenShortW": "3 maande",
+  "loanLenHalfW": "6 maande",
+  "loanLenSeasonW": "Seisoen",
+  "pctN": "{n}%",
   "loanCostL": "Jou deel van die loon",
   "winOpen": "Venster oop",
   "winShut": "Venster gesluit",
@@ -9964,6 +9975,9 @@
   "perVisit": "Punte per besoek"
  },
  "search": {
+  "removeFilter": "Verwyder {name}",
+  "chipNoInjured": "Geen beseerdes",
+  "chipKeen": "Belangstellend",
   "attrsLabel": "Eienskappe",
   "attrsHint": "'n Speler moet dit haal op elke eienskap wat gemerk is.",
   "persLabel": "Persoonlikheid",

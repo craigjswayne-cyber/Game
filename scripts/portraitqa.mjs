@@ -302,11 +302,17 @@ try {
   // ---- the transfer filters on one line
   await page.click('.bottom-nav button[title="Hub"]')
   await page.click('.submenu-item >> text=Transfer centre')
-  await page.waitForSelector('.filter-line', { timeout: 8000 })
+  await page.waitForSelector('[data-mk-filter-row]', { timeout: 8000 })
+  // OPTION A (Craig, 9 Dec 2026): the name search alone on its line, then
+  // Buy / Loan / Free, then one row of filter boxes, and the columns choice
+  // at the list heading's right. Each row is measured as the filter line was.
   const fr = await page.evaluate(() => {
-    const rows = [...document.querySelectorAll('.filter-line')].map(row => {
-      const kids = [...row.children]
-      const tops = kids.map(e => Math.round(e.getBoundingClientRect().top))
+    const rows = [...document.querySelectorAll('.mk-deal-pick, [data-mk-filter-row], .mk-market > .k-h')].map(row => {
+      // the heading's own words (not the "?" beside them, whose 44px reach
+      // is wider than it draws) and the columns menu
+      const kids = row.matches('.k-h') ? [row.querySelector('[data-mk-found]'), row.querySelector('select')].filter(Boolean) : [...row.children]
+      // centres, not tops: the heading's words and the menu are different heights on one line
+      const tops = kids.map(e => { const r = e.getBoundingClientRect(); return Math.round(r.top + r.height / 2) })
       // a control whose label is clipped is the "boxes overlap" complaint: the
       // text does not fit the box it is in, so the box looks like it is on top
       // of its neighbour
@@ -324,20 +330,26 @@ try {
     ok(row.spread <= 2, `all on one line (${row.spread}px spread)`)
     ok(row.clipped.length === 0, `no filter label is clipped by its own box${row.clipped.length ? ` [${row.clipped.join(', ')}]` : ''}`)
   }
-  // ONE ROW OF 3 since 1.8.0. It was 2 then 5 from v1.1.14, when the
-  // Interested filter joined the second row; then the owner circled the four
-  // rows of filters and view chips: "tidy this section up. Make it so its a
-  // filter and you select what you want to see". The name search, a Filters
-  // button and the View menu stay; everything else is in the sheet, checked
-  // below. The count is pinned so a control cannot creep back onto the page
-  // without somebody checking it still fits.
-  ok(fr.length === 1 && fr[0].n === 3, `one row of filters, 3 controls (${fr.map(r => r.n).join('+')})`)
-  await page.click('.filter-btn')
+  // THE COUNTS ARE PINNED so a control cannot creep back onto the page
+  // without somebody checking it still fits. 1.8.0 had one row of three (the
+  // name search, a Filters button and the View menu) after the owner circled
+  // four rows of filters: "tidy this section up. Make it so its a filter and
+  // you select what you want to see". Option A: three choices, then three
+  // boxes with nothing switched on (Position, Can afford, Filters), and the
+  // list heading's two (the count and the columns).
+  ok(fr.length === 3 && fr[0].n === 3 && fr[1].n === 3 && fr[2].n === 2,
+    `Buy / Loan / Free, then 3 filter boxes, then the heading and columns (${fr.map(r => r.n).join('+')})`)
+  const search = await page.evaluate(() => {
+    const el = document.querySelector('.mk-search'); const r = el.getBoundingClientRect()
+    return { w: Math.round(r.width), of: Math.round(el.parentElement.getBoundingClientRect().width) }
+  })
+  ok(search.w >= search.of - 2, `the name search is full width (${search.w} of ${search.of}px)`)
+  await page.click('[data-mk-filters]')
   await page.waitForSelector('.filter-sheet', { timeout: 4000 })
   const sheet = await page.evaluate(() => {
     const el = document.querySelector('.filter-sheet')
     const show = el.querySelector('.btn.gold').getBoundingClientRect()
-    const ctrls = [...el.querySelectorAll('select, .fs-toggle')]
+    const ctrls = [...el.querySelectorAll('select, .fs-row, .fs-toggle')]
     const clipped = ctrls.filter(e => e.scrollWidth > e.clientWidth + 2)
       .map(e => (e.tagName === 'SELECT' ? e.options[e.selectedIndex].text : e.textContent.trim()))
     return { n: ctrls.length, clipped, showIn: show.bottom <= innerHeight + 1 && show.top >= 0, scrolls: el.scrollHeight > el.clientHeight + 2 }
