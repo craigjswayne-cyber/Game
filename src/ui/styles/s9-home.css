@@ -1,66 +1,34 @@
-/* HOME (Home.tsx), in the approved menu look (8 Dec 2026). Top to bottom:
-   the stadium (HomeScene, homescene.css), the last game and the next, what
-   is waiting on the manager, the week's days, then the club's tiles.
+/* HOME (Home.tsx): the 1.9.20 Home in the 2.0 look (Craig, 9 Dec 08:46:
+   "simplify this right down, I like how 1.9.20 is with the options - just
+   need the new style applying to it"). Top to bottom, as 1.9.20 had it: the
+   desk (what waits on the manager, then the next match), the tiles, the
+   fixtures, medical and rival panels, the community link. The approved 2.0
+   stadium sits above it all (HomeScene, homescene.css).
 
    Everything under the stadium sits in `.hm.ln`: the declutter pattern's
    type (lines.css), so a size exists only where a rule below names one from
-   the scale: --t-h1 24 for the score, --t-h2 18 for a day's date, --t-h3 15
-   bold for names and values, --t-b3 13 for everything quiet. No boxes;
-   space does the grouping, one hairline at most between rows. Accents only
-   through the colour roles. Prefix hm- (h9- kept for the parts the probes
-   and the older sheets know). */
+   the scale: --t-h3 15 bold for names and values, --t-b2 15 for a line,
+   --t-b3 13 for labels and quiet lines. The desk is a section, so no box;
+   its parts are parted by hairlines. The tiles were tiles in 1.9.20, so they
+   keep a subtle box (Craig, 9 Dec 08:50): a fill a shade lighter than the
+   page, no outline, a small corner. Accents only through the colour roles. */
 
-.app .content .hm.ln { --hm-x: 16px; }
+.app .content .hm.ln { --hm-x: 16px; --hm-box: color-mix(in srgb, var(--text-primary) 4%, transparent); }
 .app .content .hm.ln.no-scene { padding-top: 8px; }
 
 /* a group label: small capitals in the quiet ink */
-.app .content .hm.ln :is(.hm-kl, .desk-sub, .ht-l, .hub-widget label, .dash-head, .fact-label) {
+.app .content .hm.ln :is(.desk-sub, .desk-ml, .ht-l, .hub-widget label, .dash-head, .fact-label) {
   font-size: var(--t-b3); font-weight: var(--t-bw); letter-spacing: .6px; text-transform: uppercase;
   line-height: 1.4; color: var(--t-label);
 }
 .app .content .hm.ln :is(.desk-sub, .ht-l) * { letter-spacing: .6px; text-transform: uppercase; }
 .app .content .hm.ln .ht-none { font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); }
 
-/* ---- the last game and the next ---------------------------------------- */
-.hm-games { display: block; padding: 8px var(--hm-x) 0; }
-.hm-fx {
-  display: flex; flex-direction: column; gap: 8px; min-height: 44px;
-  padding: 16px 0; cursor: pointer; -webkit-tap-highlight-color: transparent;
-}
-.hm-fx + .hm-fx { border-top: 1px solid var(--glass-line); }
-.hm-fx:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.hm-fx:active { background: var(--row-hover-bg); }
-.hm-k { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-.hm-kl { min-width: 0; overflow-wrap: anywhere; }
-.app .content .hm.ln .hm-kr { flex: none; font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); }
-.app .content .hm.ln .hm-kr.pos { color: var(--text-positive); }
-.app .content .hm.ln .hm-kr.danger { color: var(--text-negative); }
-.app .content .hm.ln .hm-kr.gold { color: var(--gold); }
-/* the two sides either side of the score, as the round-up sets them */
-.hm-sb {
-  display: grid; grid-template-columns: 28px minmax(0, 1fr) auto minmax(0, 1fr) 28px;
-  align-items: center; gap: 8px;
-}
-.hm-sb > :is(.crest, svg, img, span:first-child) { justify-self: center; }
-.app .content .hm.ln .hm-side {
-  min-width: 0; font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.25;
-  color: var(--t-value); overflow-wrap: anywhere;
-}
-.hm-side.r { text-align: right; }
-.app .content .hm.ln .hm-score {
-  font-family: var(--t-fig); font-size: var(--t-h1); font-weight: var(--t-hw); line-height: 1;
-  color: var(--t-value); font-variant-numeric: tabular-nums; white-space: nowrap; padding: 0 8px;
-}
-.hm-score i { font-style: normal; padding: 0 4px; color: var(--t-label); }
-.app .content .hm.ln .hm-v { font-size: var(--t-h3); color: var(--t-label); padding: 0 8px; }
-.app .content .hm.ln .hm-sub { font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); overflow-wrap: anywhere; }
-.app .content .hm.ln .hm-hook { font-size: var(--t-b3); font-weight: var(--t-hw); line-height: 1.4; color: var(--gold); overflow-wrap: anywhere; }
-
 /* ---- the one-time asks: he or she, and the first hint ------------------- */
-.app .content .hm.ln .pronoun-card { padding: 16px 0; border-top: 1px solid var(--glass-line); margin-top: 0; }
+.app .content .hm.ln .pronoun-card { padding: 16px 0; margin-top: 0; }
 .app .content .hm.ln .pronoun-card > b { display: block; font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); }
-.app .content .hm.ln .pronoun-card .meta { margin-top: 4px; font-size: var(--t-b3); color: var(--t-label); }
-.app .content .hm.ln .pronoun-card .btn-row { margin: 8px 0 0; gap: 8px; }
+.app .content .hm.ln .pronoun-card .meta { margin-top: 4px !important; font-size: var(--t-b3); color: var(--t-label); }
+.app .content .hm.ln .pronoun-card .btn-row { margin: 8px 0 0 !important; gap: 8px; }
 .app .content .hm.ln .pronoun-btn { font-size: var(--t-h3); font-weight: var(--t-hw); }
 .app .content .hm.ln .first-hint {
   margin: 0 var(--hm-x) !important; padding: 16px 0 !important; border-top: 1px solid var(--glass-line) !important;
@@ -68,8 +36,8 @@
 }
 .app .content .hm.ln .first-hint b { color: var(--t-value); font-weight: var(--t-hw); }
 
-/* ---- what is waiting on the manager ------------------------------------ */
-.app .content .hm.ln .h9-top .desk-card { padding-top: 16px; padding-bottom: 8px; border-top: 1px solid var(--glass-line) !important; }
+/* ---- the desk: what waits on the manager, then the next match ----------- */
+.app .content:not(.ticker) .hm.ln .desk-card.home-hero { margin-top: 0; margin-bottom: 0; padding-top: 16px; padding-bottom: 8px; }
 .app .content .hm.ln .desk-head { min-height: 24px; margin-bottom: 4px; }
 .app .content .hm.ln .desk-sub { gap: 8px; }
 .app .content .hm.ln .desk-today { color: var(--gold); }
@@ -84,32 +52,29 @@
 .app .content .hm.ln .desk-opts { gap: 8px; padding: 8px 0; }
 .app .content .hm.ln .desk-opts .chip, .app .content .hm.ln .desk-blank .chip { font-size: var(--t-b3); font-weight: var(--t-hw); }
 .app .content .hm.ln .desk-clear { font-size: var(--t-b3); color: var(--t-label); padding: 0 0 8px; }
+/* the match: the card's last part, under a hairline, no panel or edge */
+.app .content:not(.ticker) .hm.ln .desk-match {
+  margin: 0; padding: 16px 0 8px; background: none !important;
+  border: 0 !important; border-top: 1px solid var(--glass-line) !important; border-radius: 0 !important;
+}
+.app .content .hm.ln .desk-match:active { background: var(--row-hover-bg) !important; }
+.app .content .hm.ln .desk-mhead { gap: 8px; }
+.app .content .hm.ln .desk-mhead .chip { font-size: var(--t-b3); }
+.app .content .hm.ln .fx-line {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px;
+  font-size: var(--t-h2); font-weight: var(--t-hw); line-height: 1.25; color: var(--t-value);
+}
+.app .content .hm.ln .fx-line .crest, .app .content .hm.ln .fx-line svg { margin-right: 0 !important; }
+.app .content .hm.ln .desk-match .meta { font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); }
+.app .content .hm.ln .desk-match .muted { font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); margin-top: 4px !important; }
+.app .content .hm.ln .desk-hook { margin-top: 4px; font-size: var(--t-b3); color: var(--t-value); }
+.app .content .hm.ln .desk-hook b { font-weight: var(--t-hw); }
+.app .content .hm.ln .desk-stakes { margin-top: 4px; font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--gold); }
+.app .content .hm.ln .desk-analyst { margin-top: 4px; font-size: var(--t-b3); font-weight: var(--t-bw) !important; color: var(--t-value) !important; }
 /* the week with no match: why it matters, and the friendlies to arrange */
-.app .content .hm.ln .desk-blank { padding: 8px 0; }
-.app .content .hm.ln .desk-blank .desk-mhead b { font-size: var(--t-h3); font-weight: var(--t-hw); }
-.app .content .hm.ln .desk-blank .desk-mhead .chip { font-size: var(--t-b3); }
+.app .content .hm.ln .desk-blank { cursor: default; }
+.app .content .hm.ln .desk-blank .desk-mhead b { font-size: var(--t-h3) !important; font-weight: var(--t-hw); }
 .app .content .hm.ln .desk-blank .meta { margin-top: 4px; font-size: var(--t-b3); color: var(--t-label); }
-
-/* ---- the week's days ----------------------------------------------------- */
-.h9-rail {
-  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px;
-  list-style: none; padding: 8px 0; margin-top: 0;
-}
-.h9-day {
-  display: flex; flex-direction: column; align-items: center; gap: 0;
-  padding: 4px 0; border-radius: 0; border: 0; min-width: 0;
-}
-.app .content .hm.ln .h9-dname { font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); max-width: 100%; overflow: hidden; white-space: nowrap; }
-.app .content .hm.ln .h9-dnum {
-  font-family: var(--t-fig); font-size: var(--t-h2); font-weight: var(--t-hw); line-height: 1.2;
-  font-variant-numeric: tabular-nums; color: var(--t-value);
-}
-.h9-dmark { height: 16px; display: grid; place-items: center; }
-.h9-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--info); }
-.app .content .hm.ln .h9-day.past :is(.h9-dnum, .h9-dname) { color: var(--text-muted); }
-/* today: a line under it in the action colour; the match day: its date in gold */
-.app .content .hm.ln .h9-day.today { background: none !important; box-shadow: inset 0 -2px 0 var(--primary); }
-.app .content .hm.ln .h9-day.match .h9-dnum { color: var(--gold); }
 
 /* ---- the first season's checklist --------------------------------------- */
 .app .content .hm.ln .first-steps { border-top: 1px solid var(--glass-line) !important; padding: 16px 0 8px; }
@@ -123,9 +88,15 @@
 .app .content .hm.ln .first-steps :is(.fs-go, .fs-tick) { font-size: var(--t-b3); }
 .app .content .hm.ln .first-steps .fs-foot .btn { font-size: var(--t-b3); }
 
-/* ---- the club's tiles: label, the one value, the one quiet line --------- */
-.app .content .hm.ln .card-grid.home-tiles { column-gap: 16px; row-gap: 8px; padding-top: 16px; border-top: 1px solid var(--glass-line); margin: 8px var(--hm-x) 0; padding-left: 0; padding-right: 0; }
-.app .content .hm.ln .home-tile { gap: 4px; padding-top: 8px; padding-bottom: 8px; }
+/* ---- the tiles, as 1.9.20 laid them out, each a subtle box --------------- */
+.app .content:not(.ticker) .hm.ln .card-grid.home-tiles {
+  gap: 8px; padding: 16px var(--hm-x) 0; margin: 8px 0 0; border-top: 1px solid var(--glass-line);
+}
+.app .content:not(.ticker) .hm.ln .home-tiles > :is(.home-tile, .hub-widget, .dash-panel, .store-card) {
+  background: var(--hm-box) !important; border: 0 !important; border-radius: 6px !important;
+  gap: 4px; padding: 8px !important; margin: 0 !important;
+}
+.app .content .hm.ln .home-tiles > :is(.home-tile, .hub-widget, .dash-panel):active { background: var(--row-hover-bg) !important; }
 .app .content .hm.ln :is(.ht-v, .hub-widget b) {
   font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.3; color: var(--t-value);
 }
@@ -133,9 +104,8 @@
 .app .content .hm.ln .ht-s.ht-strong { color: var(--t-value); font-weight: var(--t-hw); }
 .app .content .hm.ln .home-tile.alert .ht-l { color: var(--text-negative); }
 .app .content .hm.ln .ht-list b { font-weight: var(--t-bw); }
-/* the board's figure is a figure */
 .app .content .hm.ln .hub-widget[data-w="board"] b { font-family: var(--t-fig); }
-/* the last five as coloured letters, never boxes */
+/* the last five as coloured letters, never chips */
 .app .content .hm.ln .hub-widget[data-w="form"] b { gap: 8px !important; }
 .app .content .hm.ln .form-pip {
   display: inline; width: auto; height: auto; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none;
@@ -145,10 +115,8 @@
 .app .content .hm.ln .form-pip.L { color: var(--text-negative); }
 .app .content .hm.ln .hub-face { font-size: var(--t-h1); }
 /* the fixtures, the medical room and the rival: a heading over short lines */
-.app .content .hm.ln .dash-panel { gap: 4px; padding-top: 8px; padding-bottom: 8px; }
-.app .content .hm.ln .dash-panel .dash-line + .dash-line { margin-top: 0; }
 .app .content .hm.ln .dash-head { padding-bottom: 4px; border-bottom: 0; }
-.app .content .hm.ln .dash-line { font-size: var(--t-b3); line-height: 1.4; min-height: 0; padding: 0; color: var(--t-value); }
+.app .content .hm.ln .dash-line { font-size: var(--t-b3); line-height: 1.4; min-height: 0; padding: 0; margin-top: 0; border-bottom: 0; color: var(--t-value); }
 .app .content .hm.ln .dash-line b { font-weight: var(--t-hw); }
 /* a shelf or a warning that is not a tile */
 .app .content .hm.ln :is(.store-word, .home-community) { font-size: var(--t-h3); font-weight: var(--t-hw); }

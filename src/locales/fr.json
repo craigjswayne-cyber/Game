@@ -3790,6 +3790,36 @@
     "wirePrevStory": "Article précédent"
   },
   "dayroom": {
+  "agencyFresh": "Le nouveau classement de l'agence est paru",
+  "agencyTopKid": "Pépite à suivre : ",
+  "agencyTopSenior": "Meilleur joueur du monde en ce moment : ",
+  "available": "{fit} disponibles sur {all}.",
+  "availableOut": "{fit} disponibles sur {all}, {n} indisponibles.",
+  "balanceLabel": "Trésorerie ",
+  "bids": {
+   "one": "Une offre sur vos joueurs attend une réponse.",
+   "other": "{n} offres sur vos joueurs attendent une réponse."
+  },
+  "budgetLabel": " · budget transferts ",
+  "continue": "Continuer",
+  "elsewhereSub": "le reste de la journée",
+  "emphasis": "L'accent de la semaine : ",
+  "fresh": " Les jambes sont fraîches.",
+  "marketBudgetEnd": ".",
+  "marketBudgetPre": " Budget transferts ",
+  "posInLeague": "{league} : {pos}",
+  "selMore": "... et {n} autres titulaires indisponibles.",
+  "selTired": "{n} joueurs du XV retenu sont à bout de forces.",
+  "storiesSub": {
+   "one": "{n} article · touchez pour lire",
+   "other": "{n} articles · touchez pour lire"
+  },
+  "tired": " {n} traînent encore le week-end dans les jambes.",
+  "totwYours": "{n} des vôtres figurent dans le quinze.",
+  "treatmentSub": "la liste du kiné, lundi à la première heure",
+  "vAway": "à {club}",
+  "vHome": "contre {club}",
+  "windowOpen": "Le mercato est ouvert.",
     "fBalance": "Trésorerie",
     "fBudget": "Budget transferts",
     "fConfidence": "Confiance",

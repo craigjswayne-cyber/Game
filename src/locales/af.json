@@ -3711,6 +3711,36 @@
   "wirePrevStory": "Vorige storie"
  },
  "dayroom": {
+  "agencyFresh": "Die agentskap se nuwe ranglys is uit",
+  "agencyTopKid": "Wonderkind om dop te hou: ",
+  "agencyTopSenior": "Wêreld se beste tans: ",
+  "available": "{fit} van {all} beskikbaar.",
+  "availableOut": "{fit} van {all} beskikbaar, {n} onbeskikbaar.",
+  "balanceLabel": "Balans ",
+  "bids": {
+   "one": "Een bod op jou spelers wag op 'n antwoord.",
+   "other": "{n} bodde op jou spelers wag op 'n antwoord."
+  },
+  "budgetLabel": " · oordragbegroting ",
+  "continue": "Gaan voort",
+  "elsewhereSub": "die res van die ronde",
+  "emphasis": "Dié week se klem: ",
+  "fresh": " Die bene is vars.",
+  "marketBudgetEnd": ".",
+  "marketBudgetPre": " Oordragbegroting ",
+  "posInLeague": "{pos} in die {league}",
+  "selMore": "...en nog {n} gekose spelers onbeskikbaar.",
+  "selTired": "{n} van die gekose XV loop op dampe.",
+  "storiesSub": {
+   "one": "{n} storie · tik om te lees",
+   "other": "{n} stories · tik om te lees"
+  },
+  "tired": " {n} dra nog die naweek in hulle bene.",
+  "totwYours": "{n} van joune het die vyftien gehaal.",
+  "treatmentSub": "die fisio se lys, eerste ding Maandag",
+  "vAway": "by {club}",
+  "vHome": "teen {club}",
+  "windowOpen": "Die venster is oop.",
   "fBalance": "Balans",
   "fBudget": "Oordragbegroting",
   "fConfidence": "Vertroue",
