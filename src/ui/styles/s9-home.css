@@ -146,8 +146,9 @@
 .app .content .hm.ln .hub-face { font-size: var(--t-h1); }
 /* the fixtures, the medical room and the rival: a heading over short lines */
 .app .content .hm.ln .dash-panel { gap: 4px; padding-top: 8px; padding-bottom: 8px; }
+.app .content .hm.ln .dash-panel .dash-line + .dash-line { margin-top: 0; }
 .app .content .hm.ln .dash-head { padding-bottom: 4px; border-bottom: 0; }
-.app .content .hm.ln .dash-line { font-size: var(--t-b3); line-height: 1.4; min-height: 0; padding: 2px 0; color: var(--t-value); }
+.app .content .hm.ln .dash-line { font-size: var(--t-b3); line-height: 1.4; min-height: 0; padding: 0; color: var(--t-value); }
 .app .content .hm.ln .dash-line b { font-weight: var(--t-hw); }
 /* a shelf or a warning that is not a tile */
 .app .content .hm.ln :is(.store-word, .home-community) { font-size: var(--t-h3); font-weight: var(--t-hw); }

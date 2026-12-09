@@ -663,9 +663,9 @@ const sideName = (game: GameState, id: string) =>
 
 /** One game as a line of the scoreboard: label and its reading over the two
  *  sides with the score (or v) between them, then what, when and where. */
-function GameRow({ game, f, label, right, rtone, line, strong, onGo, ...data }: {
+function GameRow({ game, f, label, right, rtone, line, strong, assist, onGo, ...data }: {
   game: GameState; f: Fixture; label: string; right?: string; rtone?: 'pos' | 'danger' | 'gold'
-  line: string; strong?: string | null; onGo: () => void
+  line: string; strong?: string | null; assist?: boolean; onGo: () => void
   [k: `data-${string}`]: string | undefined
 }) {
   return (
@@ -684,7 +684,7 @@ function GameRow({ game, f, label, right, rtone, line, strong, onGo, ...data }: 
         <Mark game={game} id={f.awayId} />
       </div>
       <div className="hm-sub">{line}</div>
-      {strong && <div className="hm-hook">{strong}</div>}
+      {strong && <div className="hm-hook" data-desk-assistant={assist ? '' : undefined}>{strong}</div>}
     </div>
   )
 }
@@ -729,7 +729,7 @@ function Games({ game, fx, testFx, assistantFx, assistants, hook, isThisWeek }: 
       <GameRow game={game} f={testFx} data-desk-test=""
         label={facts(t('home.yourTest'), testFx.stage && stageName(testFx.stage))} right={daysTo(game, testFx)} rtone="gold"
         line={facts(compLabel(game.comps[testFx.compId]?.name), fxDate(game.season, testFx), ko(testFx), testFx.venue?.name)}
-        strong={assistantFx ? t('home.assistantHas', { home: teamShort(game, assistantFx.homeId), away: teamShort(game, assistantFx.awayId) }) : null}
+        assist={!!assistantFx} strong={assistantFx ? t('home.assistantHas', { home: teamShort(game, assistantFx.homeId), away: teamShort(game, assistantFx.awayId) }) : null}
         onGo={() => go('country')} />
     )
   } else if (fx) {
