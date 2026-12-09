@@ -1,28 +1,64 @@
-/* 2.0 stage 9, batch two: Fixtures (Fixtures.tsx). The competition filter
-   is a row of words, the chosen one lit like a segmented tab; the table sits
-   on the same pane of glass as Competitions (s9-tables.css); the results
-   in the display face. */
-.fx9-chips {
-  display: flex; flex-wrap: nowrap; gap: 2px; margin: 2px 12px 6px; overflow-x: auto;
-  scrollbar-width: none;
-}
+/* 2.0 menus: Fixtures (Fixtures.tsx), in the approved look (Craig, 8 Dec).
+   The head is three plain words over the green line (MkHead); the page is one
+   sheet with the class `ln` (styles/lines.css): the record as four figures,
+   the season on a line, the next match, this weekend, the season's list as a
+   real table and the friendlies, each a group under a small label. Rows and
+   figures share s9-tables.css (t9-fx, t9-f). The competition filter is a row
+   of words, the chosen one bright over a green line. Sizes only through the
+   --t-* scale, accents only through var(--primary) and the colour roles. */
+
+/* the competition filter: words, the chosen one green over its line (noboxes.css) */
+.fx9-chips { display: flex; flex-wrap: nowrap; gap: 16px; margin: 0 0 8px; overflow-x: auto; scrollbar-width: none; }
 .fx9-chips::-webkit-scrollbar { display: none; }
 .fx9-chip {
-  flex: 0 0 auto; min-height: 44px; padding: 6px 11px; border: 0; border-radius: var(--radius-sm);
-  background: none; color: var(--text-secondary); cursor: pointer;
-  font-family: var(--cond); font-weight: 700; font-size: 0.875rem; white-space: nowrap;
+  flex: 0 0 auto; min-height: 44px; margin: 0; padding: 8px 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+  background: none; color: var(--text-secondary); cursor: pointer; font-family: var(--sans); font-size: 0.9375rem; font-weight: 500; white-space: nowrap;
 }
-.fx9-chip.on { background: var(--glass-3); color: var(--text-primary); }
-.fx9-table { margin-top: 2px; }
-/* the league table keeps the edge it has on Tables: its rank on the page's 16px line (fix9) */
-.app .content:not(.ticker) .t9-panel.fx9-table { margin-left: 2px !important; margin-right: 2px !important; }
-.fx9-list td:last-child { font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
-.fx9-list .dtable td { padding-top: 9px; padding-bottom: 9px; }
-/* the season's lead: the record, the line of fixtures, the next match */
-.fx9-lead .k-tl { margin: 4px 0 2px; }
-.fx9-next { display: flex; align-items: center; gap: 12px; padding: 12px 0 2px; margin-top: 8px; border-top: 1px solid var(--glass-line); }
-.fx9-next-t { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
-.fx9-next-t b { font-family: var(--cond); font-size: 1.0625rem; }
-/* this weekend: crests for clubs, the v a quiet letter, the heading in the display face */
-.fx9-wk { text-align: center; font-family: var(--cond); font-size: 1.0625rem; }
-.s9f .wknd-row .vs { background: none; color: var(--text-muted); }
+.fx9-chip.on { color: var(--text-primary); border-bottom-color: var(--primary); }
+.app .content .ln .fx9-chip { font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--t-label); }
+/* above a sheet (the Table and Stats tabs): the filter on the page's edge */
+.fx9-bar { padding: 8px 20px 0; }
+.app .content .fx9-bar .fx9-what { display: block; padding-top: 8px; font-size: var(--t-b3); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label); }
+.fx9-bar + .ln { margin-top: 0; }
+
+/* the lead: four figures and the season on a line */
+.fx9-lead { padding: 12px 0 8px; }
+.fx9-lead .k-tl { margin: 16px 0 0; }
+.app .content .ln .fx9-lead .k-tl-txt { font-size: var(--t-b3); color: var(--t-label); }
+/* the next match: the crests a size up */
+.t9-fx.fx9-next { grid-template-columns: minmax(0, 1fr) 32px 3.2em 32px minmax(0, 1fr); min-height: 52px; cursor: default; }
+
+/* the season's list: a real table, dense, hairlines between rows */
+.fx9-list { margin: 0; background: transparent; border: 0; border-radius: 0; }
+.fx9-list .dtable { margin: 0; }
+.fx9-list .dtable thead th { background: none; }
+.app .content .ln .fx9-list .dtable th {
+  padding: 8px 4px; border-bottom: 1px solid var(--glass-line); background: none;
+  font-family: var(--t-font); font-size: var(--t-b3); font-weight: var(--t-bw); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label);
+}
+.app .content .ln .fx9-list .dtable td { padding: 8px 4px; background: transparent; border-bottom: 1px solid var(--glass-line); font-size: var(--t-b2); color: var(--t-value); }
+.app .content .ln .fx9-list td:is(.fx9-date, .fx9-comp) { font-size: var(--t-b3); color: var(--t-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .content .ln .fx9-list td.fx9-res { white-space: nowrap; font-family: var(--t-fig); font-weight: var(--t-hw); font-variant-numeric: tabular-nums; }
+.app .content .ln .fx9-list td.fx9-res .muted { font-family: var(--t-font); font-weight: var(--t-bw); color: var(--t-label); }
+.app .content .ln .fx9-list tr.next-fx td { background: var(--row-selected-bg); font-weight: var(--t-hw); }
+.app .content .ln .fx9-list tr.next-fx td:first-child::before { display: none; }
+.fx9-opp { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.app .content .ln .fx9-ha { flex: none; width: 12px; text-align: center; font-size: var(--t-b3); color: var(--t-label); }
+.app .content .ln .fx9-on { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .content .ln .fx9-more { flex: none; font-size: var(--t-b1); color: var(--t-label); }
+
+/* the friendlies: a row a club, the one action an outline */
+.fx9-friendly .fx9-chips { margin-bottom: 0; }
+.fx9-fr { display: flex; align-items: center; gap: 12px; min-height: 56px; border-top: 1px solid var(--glass-line); }
+.fx9-chips + .fx9-fr { border-top: 0; }
+.fx9-fr-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.app .content .ln .fx9-fr-t b { font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .content .ln .fx9-fr-t small { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .ln .btn.p9b-out.fx9-invite {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; min-height: 44px; margin: 0; padding: 0 16px;
+  background: none; border: 1.5px solid var(--primary); border-radius: 10px; color: var(--primary);
+  font-size: var(--t-b3); font-weight: var(--t-hw); letter-spacing: 0; text-transform: none; box-shadow: none;
+}
+.app .content .ln .fx9-msg { padding: 8px 0 0; font-size: var(--t-b3); line-height: 1.45; color: var(--gold); }
+.app .content .ln .fx9-none { padding: 8px 0; font-size: var(--t-b1); color: var(--t-label); }
+.app .content .ln .k-sub { margin: -4px 0 8px; font-size: var(--t-b3); color: var(--t-label); }

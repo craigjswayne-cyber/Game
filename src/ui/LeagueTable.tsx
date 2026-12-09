@@ -112,7 +112,7 @@ export default function LeagueTable({ compId, compact }: { compId: string; compa
                 </td>
                 <td className="name">
                   <span className="lt9-club">
-                    <CrestT g={game} teamId={r.teamId} size={me ? 24 : 20} mr={0} />
+                    <CrestT g={game} teamId={r.teamId} size={20} mr={0} />
                     <span className="lt9-who">
                       <ClubLink g={game} clubId={r.teamId}>{teamShort(game, r.teamId)}</ClubLink>
                       {started && (

@@ -10,7 +10,7 @@ import { natFixtureThisWeek } from '../../game/season'
 import { NAT_SQUAD_SIZE } from '../../game/nations'
 import { NAT_SQUAD_FLOOR, deskNat, natBarOf, natCallUp, natDrop, natEligible, natShort, natUnavailable, natWindow, suggestNatSquad, weeksToSquad } from '../../game/country'
 import { ClubLink, CrestT, InjuryMark } from '../components'
-import { Band, Bar, Code, Figure, FigureRow, Notes, Ring, Section, Sheet, Tag, Timeline } from '../kit/index'
+import { Band, Bar, Code, Notes, Ring, Section, Sheet, Tag, Timeline } from '../kit/index'
 import '../styles/s9-common.css'
 import '../styles/s9-tables.css'
 import '../styles/s9-nations.css'
@@ -45,10 +45,11 @@ export default function Country() {
   if (!natId) {
     // stepped down (or sacked) with the screen open - nothing to run here
     return (
-      <div className="card">
-        <h3 style={{ fontSize: '1rem' }}>{t('legacy.coNoJob')}</h3>
-        <div className="meta">{t('legacy.coNoJobBody')}</div>
-      </div>
+      <Sheet className="c9 ln">
+        <Section className="ln-group" title={t('legacy.coNoJob')}>
+          <p className="c9-p">{t('legacy.coNoJobBody')}</p>
+        </Section>
+      </Sheet>
     )
   }
 
@@ -80,34 +81,35 @@ export default function Country() {
           union's confidence as a ring, the Test record as three counts. The
           sentence that held all three is gone; the sacking line is behind the
           ring's "?" (help.country.confidence). */}
-      <Sheet className="c9 c9-lead" data-c9-lead>
+      <Sheet className="c9 c9-lead ln" data-c9-lead>
         <div className="c9-top">
-          <FigureRow>
-            <Figure size="lg" value={rank > 0 ? rank : '-'} label={t(rank > 0 ? 'world.natFigRank' : 'legacy.coUnranked')} still />
-            <Figure value={(game.natRank?.[natId] ?? 0).toFixed(2)} label={t('tables.figPoints')} />
-          </FigureRow>
+          <div className="t9-figs c9-figs">
+            <span className="t9-f"><b className="k-n">{rank > 0 ? rank : '-'}</b><small>{t(rank > 0 ? 'world.natFigRank' : 'legacy.coUnranked')}</small></span>
+            <span className="t9-f"><b className="k-n">{(game.natRank?.[natId] ?? 0).toFixed(2)}</b><small>{t('tables.figPoints')}</small></span>
+          </div>
           {conf != null && (
-            <Ring pct={conf / 100} centre={conf} label={t('legacy.coFigUnion')} help="country.confidence" size={76}
+            <Ring pct={conf / 100} centre={conf} label={t('legacy.coFigUnion')} help="country.confidence" size={64}
               tone={conf >= 60 ? 'action' : conf >= 40 ? 'gold' : 'danger'} />
           )}
         </div>
         {rec && (
           <div className="c9-rec" role="img" aria-label={t('legacy.coTestsUnder', { w: rec.w, d: rec.d, l: rec.l }).replace(/^[\s·]+/, '')}>
-            <span><b className="k-n">{rec.w}</b>{t('fixtures.n9Won')}</span>
-            <span><b className="k-n">{rec.d}</b>{t('fixtures.n9Drawn')}</span>
-            <span><b className="k-n">{rec.l}</b>{t('fixtures.n9Lost')}</span>
+            <div className="t9-figs c9-figs">
+              <span className="t9-f"><b className="k-n">{rec.w}</b><small>{t('fixtures.n9Won')}</small></span>
+              <span className="t9-f"><b className="k-n">{rec.d}</b><small>{t('fixtures.n9Drawn')}</small></span>
+              <span className={`t9-f${rec.l > rec.w ? ' danger' : ''}`}><b className="k-n">{rec.l}</b><small>{t('fixtures.n9Lost')}</small></span>
+            </div>
             <span className="c9-recbar" aria-hidden="true">
               <i className="w" style={{ flex: rec.w }} /><i className="d" style={{ flex: rec.d }} /><i className="l" style={{ flex: rec.l }} />
             </span>
           </div>
         )}
+        {/* a Test this week is a moment: the match's band, the two sides */}
+        {testFx && (
+          <Band crest={<Flag code={natId} size={30} />} word={t('legacy.coTestWeekWord')}
+            line={`${game.clubs[testFx.homeId]?.name ?? nationName(testFx.homeId)} ${t('common.v')} ${game.clubs[testFx.awayId]?.name ?? nationName(testFx.awayId)}`} />
+        )}
       </Sheet>
-      {/* a Test this week is a moment: the match's band, the two sides */}
-      {testFx && (
-        <Band crest={<Flag code={natId} size={30} />} word={t('legacy.coTestWeekWord')}
-          line={`${game.clubs[testFx.homeId]?.name ?? nationName(testFx.homeId)} ${t('common.v')} ${game.clubs[testFx.awayId]?.name ?? nationName(testFx.awayId)}`} />
-      )}
-
       </>}
 
       {/* The Thursday of a Test week is the other moment a manager wants a fit
@@ -131,8 +133,8 @@ export default function Country() {
           their colour, then each as two flags and a score in the display
           face. The note that pointed at the International rugby screen is
           the door at the right of the heading. */}
-      <Sheet className="c9" data-c9-tests>
-        <Section title={t('legacy.coTests')} more={{ label: t('tables.internationals'), onClick: () => go('nations') }}
+      <Sheet className="c9 ln" data-c9-tests>
+        <Section className="ln-group" title={t('legacy.coTests')} more={{ label: t('tables.internationals'), onClick: () => go('nations') }}
           sub={testFx && club ? t('legacy.coAssistantMinds') : undefined}>
           {(() => {
             const all = game.fixtures.filter(f => (f.homeId === sideId || f.awayId === sideId) && (f.played ? results.includes(f) || !game.clubs[f.homeId] && !game.clubs[f.awayId] || onTour : true))
@@ -155,11 +157,11 @@ export default function Country() {
             return (
               <div key={f.id} className="c9-test">
                 <span className="c9-date">{fxDate(game.season, f)}{onTour && f.stage ? ` · ${stageName(f.stage)}` : ''}</span>
-                <div className="t9-fx ko">
+                <div className="t9-fx ko c9-fx">
                   <span className="t9-h">{sideName(f.homeId)}</span>
                   {sideMark(f.homeId)}
                   {f.played
-                    ? <span className={`t9-sc k-n${us < them ? ' lost' : ''}`}>{f.homeScore}-{f.awayScore}</span>
+                    ? <span className={`t9-sc k-n${us < them ? ' lost' : us > them ? ' won' : ''}`}>{f.homeScore}<i>-</i>{f.awayScore}</span>
                     : <span className="t9-v">{t('common.v')}</span>}
                   {sideMark(f.awayId)}
                   <span className="t9-a">{sideName(f.awayId)}</span>
@@ -167,12 +169,12 @@ export default function Country() {
               </div>
             )
           })}
-          {!upcoming.length && !results.length && <div className="muted">{t('legacy.coNoTests')}</div>}
+          {!upcoming.length && !results.length && <div className="c9-none">{t('legacy.coNoTests')}</div>}
         </Section>
         {/* both hats, and the way out of either - in the open, not buried
             (user: "OR you can step down from your club role"), and at the foot
             of the page since 1.9.14: the work first, the exit after it */}
-        <Section title={t('legacy.coAppointments')} sub={t('legacy.coAppointmentsSub')}>
+        <Section className="ln-group" title={t('legacy.coAppointments')} sub={t('legacy.coAppointmentsSub')}>
           {club && (
             <div className="c9-post">
               <CrestT g={game} teamId={club.id} size={30} mr={0} />
@@ -181,7 +183,7 @@ export default function Country() {
                 <span>{t('legacy.coDirectorBoard', { n: Math.round(club.boardConfidence) })}</span>
               </div>
               {confirmClub
-                ? <button className="btn danger" onClick={() => { resign(); setConfirmClub(false) }}>{t('legacy.coConfirm')}</button>
+                ? <button className="btn danger c9-sure" onClick={() => { resign(); setConfirmClub(false) }}>{t('legacy.coConfirm')}</button>
                 : <button className="btn ghost c9-out" onClick={() => { setConfirmClub(true); setConfirmNat(false) }}>{t('legacy.coStepDown')}</button>}
             </div>
           )}
@@ -192,10 +194,10 @@ export default function Country() {
               <span>{t('legacy.coNatCoach')}{conf != null ? t('legacy.coNatUnion', { n: conf }) : ''}</span>
             </div>
             {confirmNat
-              ? <button className="btn danger" onClick={() => { resignNat(); setConfirmNat(false); go('home') }}>{t('legacy.coConfirm')}</button>
+              ? <button className="btn danger c9-sure" onClick={() => { resignNat(); setConfirmNat(false); go('home') }}>{t('legacy.coConfirm')}</button>
               : <button className="btn ghost c9-out" onClick={() => { setConfirmNat(true); setConfirmClub(false) }}>{t('legacy.coStepDown')}</button>}
           </div>
-          {!club && <div className="muted">{t('legacy.coNoClubPost')}</div>}
+          {!club && <div className="c9-none">{t('legacy.coNoClubPost')}</div>}
         </Section>
       </Sheet>
 
@@ -221,7 +223,7 @@ function IslesHead() {
   return (
     <>
       <NatBand nat="LIO" sub={compLabel(tour?.name)} />
-      <Sheet className="c9 c9-lead" data-isles-desk>
+      <Sheet className="c9 c9-lead ln" data-isles-desk>
         <div className="c9-isles k-n">{t('isles.record', { tw: tests.filter(won).length, tl: tests.filter(lost).length, w: games.filter(won).length, l: games.filter(lost).length })}</div>
         <Notes><p>{t('isles.took')}</p></Notes>
       </Sheet>
@@ -327,12 +329,12 @@ export function NatSquad() {
   )
 
   return (
-    <Sheet className="c9 c9-squad" data-c9-squad>
+    <Sheet className="c9 c9-squad ln" data-c9-squad>
       {w ? (
         <>
           {/* the tour party, named as such: on an Isles tour this desk is
               the four unions' squad, not the coach's own country's */}
-          <Section title={t('legacy.coTestSquad', { n: squad.length, max: w.size })} help="country.squad"
+          <Section className="ln-group" title={t('legacy.coTestSquad', { n: squad.length, max: w.size })} help="country.squad"
             sub={natId === 'LIO' ? nationName('LIO') : undefined}>
             <Bar value={squad.length} max={w.size} tick={NAT_SQUAD_FLOOR} tone={squad.length < NAT_SQUAD_FLOOR ? 'gold' : 'action'} title={t('legacy.coSquadSub', { max: w.size, floor: NAT_SQUAD_FLOOR })} />
             {/* ---- THE SUMMONS ----
@@ -347,7 +349,7 @@ export function NatSquad() {
             {squad.length < NAT_SQUAD_FLOOR && (
               <div className="c9-summons">
                 <b>{t('legacy.coNameIt', { n: squad.length, max: w.size, floor: NAT_SQUAD_FLOOR })}</b>
-                <button className="btn gold block" style={{ marginTop: 8 }}
+                <button className="btn gold block c9-go"
                   onClick={() => {
                     suggestNatSquad(game, pool, w.size)
                     void persist()
@@ -398,10 +400,10 @@ export function NatSquad() {
               {club && <p>{t('legacy.coConflict', { club: club.short })}</p>}
             </Notes>
           </Section>
-          <Section title={t('legacy.coForwards')} right={String(squad.filter(p => FWD.includes(p.pos)).length)}>
+          <Section className="ln-group" title={t('legacy.coForwards')} right={String(squad.filter(p => FWD.includes(p.pos)).length)}>
             {table(squad.filter(p => FWD.includes(p.pos) && (posFilter === 'ALL' || p.pos === posFilter)), true)}
           </Section>
-          <Section title={t('legacy.coBacks')} right={String(squad.filter(p => !FWD.includes(p.pos)).length)}>
+          <Section className="ln-group" title={t('legacy.coBacks')} right={String(squad.filter(p => !FWD.includes(p.pos)).length)}>
             {table(squad.filter(p => !FWD.includes(p.pos) && (posFilter === 'ALL' || p.pos === posFilter)), true)}
           </Section>
           {(() => {
@@ -414,27 +416,29 @@ export function NatSquad() {
             const shown = pool.filter(p => (posFilter === 'ALL' || p.pos === posFilter) && (!q || plain(p.name).includes(q)))
             const top = shown.slice(0, 20)
             return (
-              <Section title={t('legacy.coNextMen')} help="country.next"
+              <Section className="ln-group" title={t('legacy.coNextMen')} help="country.next"
                 right={top.length ? <span title={posFilter === 'ALL'
                   ? t('legacy.coShowingAll', { n: top.length, total: shown.length })
                   : t('legacy.coShowing', { n: top.length, pos: posName(posFilter), total: shown.length })}><b>{top.length}</b> / {shown.length}</span> : undefined}>
                 <input type="search" className="inline-input c9-search" data-nat-search value={query} onChange={e => setQuery(e.target.value)}
                   placeholder={t('legacy.coSearch')} aria-label={t('legacy.coSearch')} />
-                {top.length ? table(top, false) : <div className="muted">{t(q ? 'legacy.coNoMatch' : 'legacy.coNobodyLeft')}</div>}
+                {top.length ? table(top, false) : <div className="c9-none">{t(q ? 'legacy.coNoMatch' : 'legacy.coNobodyLeft')}</div>}
               </Section>
             )
           })()}
         </>
       ) : (
-        <Section title={t('legacy.coBetweenWindows')} help="country.between">
+        <Section className="ln-group" title={t('legacy.coBetweenWindows')} help="country.between">
           {/* the countdown, in the owner's own unit ("could we have days til
               squad work") - the calendar knew and never said */}
           {(() => {
             const wks = weeksToSquad(game)
             return wks == null
-              ? <div className="muted">{t('legacy.coNoWindowLeft')}</div>
-              : <FigureRow><Figure size="lg" value={Math.max(0, wks) * 7} label={t('legacy.coDaysToCamp')} still />
-                  <Figure value={(pool.length ? pool : squad).slice(0, NAT_SQUAD_SIZE).length} label={t('world.natFigLikely')} still /></FigureRow>
+              ? <div className="c9-none">{t('legacy.coNoWindowLeft')}</div>
+              : <div className="t9-figs c9-figs">
+                  <span className="t9-f"><b className="k-n">{Math.max(0, wks) * 7}</b><small>{t('legacy.coDaysToCamp')}</small></span>
+                  <span className="t9-f"><b className="k-n">{(pool.length ? pool : squad).slice(0, NAT_SQUAD_SIZE).length}</b><small>{t('world.natFigLikely')}</small></span>
+                </div>
           })()}
           {/* THE LIKELY SQUAD BY UNIT, AS DISCS (2.0 menus): nothing can be
               done with these men until camp opens, so they are a picture, not
@@ -444,7 +448,7 @@ export function NatSquad() {
             const men = (pool.length ? pool : squad).slice(0, NAT_SQUAD_SIZE).filter(p => FWD.includes(p.pos) === fwd)
             return men.length === 0 ? null : (
               <div key={title} className="c9-unit">
-                <div className="t9-shead"><span>{t(title)}</span><span className="muted">{men.length}</span></div>
+                <div className="t9-shead"><span>{t(title)}</span><span>{men.length}</span></div>
                 <div className="c9-grid">
                   {men.map(p => (
                     <div key={p.id} className={`c9-tile${natBarOf(game, p) ? ' barred' : ''}`} {...rowNav(() => go('player', p.id), p.name)}>

@@ -1,142 +1,181 @@
-/* 2.0 stage 9: Competitions (Tables.tsx), to the Competitions mockup. The
-   table sits on one pane of glass with its heading; the points are the
-   figure the eye goes to; your side is the dot (LeagueTable) and a lit row. */
-.t9-panel {
-  margin: 6px 12px 8px; padding: 2px 0 8px;
-  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
-  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
-  overflow: hidden;
-}
-.t9-panel .section-title { text-transform: none; letter-spacing: 0; font-size: 1.125rem; padding: 11px 12px 4px; }
-.t9-panel .section-title .sub { text-transform: none; letter-spacing: 0; font-family: var(--sans); font-weight: 400; font-size: 0.8125rem; color: var(--text-secondary); }
-.t9-panel .tblwrap { background: transparent; border: 0; }
-.t9-panel .dtable th { background: var(--glass-tone); border-bottom: 1px solid var(--glass-line); font-family: var(--cond); font-size: 0.75rem; letter-spacing: .2px; text-transform: none; color: var(--text-secondary); }
-.t9-panel .dtable td { padding-top: 9px; padding-bottom: 9px; font-size: 0.875rem; border-bottom-color: transparent; }
-.t9-panel .ltable td.name { font-size: 0.9375rem; }
-.t9-panel .ltable td.num { font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; color: var(--text-secondary); }
-.t9-panel .ltable td:first-child { color: var(--text-primary); }
-.t9-panel .ltable td:last-child { color: var(--text-primary); font-size: 1.0625rem; }
-.t9-panel .ltable tr.me td { background: var(--glass-3); color: var(--text-primary); }
-.t9-panel > .meta { padding: 6px 12px 2px !important; }
+/* 2.0 menus: Competitions (Tables.tsx), the league table (LeagueTable.tsx),
+   the season boards (SeasonStats.tsx LeaderBoard) and the Roll of honour
+   (History.tsx), in the approved look (Craig, 8 Dec 22:17). Every sheet here
+   carries the class `ln` (styles/lines.css), so type keeps to the four sizes
+   --t-h1 24, --t-h2 18, --t-h3/--t-b1/--t-b2 15, --t-b3 13, and accents come
+   only through var(--primary), --gold, --danger and --info. No boxes: groups
+   are parted by space, a hairline only between the rows of a list. Spacing on
+   4 and 8px. The tables stay tables: dense, aligned tabular figures, your own
+   row in bold over a faint wash of the action colour. Prefixes: t9- the
+   screen, lt9 the table, ss9 the boards, hy9 the roll. */
 
-/* ---- the league table itself (LeagueTable.tsx), wherever it is drawn ---- */
-.lt9 .tblwrap { background: transparent; border: 0; }
-.lt9 .dtable th { background: var(--glass-tone); border-bottom: 1px solid var(--glass-line); font-family: var(--cond); font-size: 0.75rem; letter-spacing: .2px; text-transform: none; color: var(--text-secondary); }
-.lt9 .dtable td { padding-top: 6px; padding-bottom: 6px; font-size: 0.875rem; border-bottom-color: transparent; background: transparent; }
-.lt9 .ltable td.num { font-family: var(--cond); font-weight: 700; font-size: 0.9375rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.lt9 .ltable td.lt9-rank { color: var(--text-primary); text-align: left; padding-right: 0; white-space: nowrap; }
-.lt9 .ltable td.lt9-pts { color: var(--text-primary); font-size: 1.125rem; }
-/* the zone: a mark on the row's left edge, never a wash over the row. A
-   border, not a shadow: the foundation audit allows no shadow on a panel. */
-.lt9 .ltable td.lt9-rank { border-left: 3px solid transparent; padding-left: 11px; }
-.lt9 .ltable th:first-child { padding-left: 12px; }
-.lt9 .ltable tr.z-po td.lt9-rank { border-left-color: var(--gold); }
-.lt9 .ltable tr.z-up td.lt9-rank { border-left-color: var(--info); }
-.lt9 .ltable tr.z-down td.lt9-rank { border-left-color: var(--danger); }
-.lt9 .ltable tr.cut td { border-bottom: 1px dashed var(--glass-line); }
-/* the move since the last round */
-.lt9-mv { display: inline-block; margin-left: 4px; font-size: 0.5rem; line-height: 1; vertical-align: 2px; }
-.lt9-mv.up { color: var(--text-positive); }
-.lt9-mv.down { color: var(--text-negative); }
-/* the club: crest, name, and the last five under the name */
-.lt9-club { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.lt9-who { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.lt9-who > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9375rem; line-height: 1.15; }
-.lt9-form { display: flex; gap: 3px; }
-.lt9-form i { width: 9px; height: 4px; border-radius: 1px; background: var(--border-strong); opacity: .45; }
-.lt9-form i.w { background: var(--primary); opacity: 1; }
-.lt9-form i.d { background: var(--text-secondary); opacity: 1; }
-.lt9-form i.l { background: var(--danger); opacity: 1; }
-/* your side: a band across the table, lit and a size up */
-.lt9 .ltable tr.me td { background: var(--glass-3); color: var(--text-primary); padding-top: 10px; padding-bottom: 10px; border-top: 1px solid var(--border-strong); border-bottom: 1px solid var(--border-strong); }
-.lt9 .ltable tr.me td.lt9-rank::before { display: none; }
-.lt9 .ltable tr.me td.lt9-rank, .lt9 .ltable tr.me td.lt9-pts { font-size: 1.25rem; }
-.lt9 .ltable tr.me .lt9-who > :first-child { font-size: 1.0625rem; font-family: var(--cond); }
-/* the key: the marks named once, the rule behind the "?" */
-.lt9-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 4px 12px 0; min-height: 44px; font-size: 0.75rem; color: var(--text-secondary); }
-.lt9-k { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.lt9-k::before { content: ''; width: 3px; height: 14px; border-radius: 1px; background: var(--gold); }
-.lt9-k.up::before { background: var(--info); }
-.lt9-k.down::before { background: var(--danger); }
-.lt9-kq { margin-left: auto; }
-.lt9-closed { flex-basis: 100%; }
+/* ---------------------------------------------------------------- shared */
+.t9-sheet, .ss9.ln, .hy9.ln { margin-top: 8px; }
+.app .content .ln .k-hx { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .content .ln.t9-sheet .k-sec + .k-sec,
+.app .content .ln.ss9 .k-sec + .k-sec,
+.app .content .ln.hy9 .k-sec + .k-sec { margin-top: 8px; }
+/* a title won: the match's band, flat on the sheet */
+.ln .k-band { margin: 12px 0 8px; padding: 0; background: none; border: 0; box-shadow: none; gap: 12px; }
+.app .content:not(.ticker) .ln .k-band { margin-left: 0 !important; margin-right: 0 !important; }
+.app .content .ln .k-band-t b { font-family: var(--t-font); font-size: var(--t-h1); font-weight: var(--t-hw); line-height: 1.15; letter-spacing: 0; text-transform: none; color: var(--text-positive); }
+.app .content .ln .k-band.gold .k-band-t b { color: var(--gold); }
+.app .content .ln .k-band.danger .k-band-t b { color: var(--text-negative); }
+.app .content .ln .k-band-t span { margin-top: 4px; font-size: var(--t-b3); color: var(--t-label); }
+/* a door at the end of a row of tabs: quieter than a tab */
+.app .content:not(.ticker) .mk-head .tab-bar.seg9 button.t9-door::after { content: ' ›'; color: var(--t-label); }
+/* the head carries only the tabs here */
+.app .content .mk-head.t9-head { padding-top: 0; }
 
-/* ---- Competitions: the standing and the race ---- */
-.t9-lead .t9-who { display: flex; align-items: center; gap: 12px; padding: 12px 0 2px; }
-.t9-lead .t9-who > span { display: flex; flex-direction: column; min-width: 0; }
-.t9-lead .t9-who b { font-family: var(--cond); font-size: 1.5rem; min-height: 1.1em; line-height: 1.1; text-transform: uppercase; letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.t9-lead .t9-who span span { font-size: 0.8125rem; color: var(--text-secondary); }
-.t9-race { position: relative; margin: 8px 0 0; }
-.t9-track { position: absolute; left: 0; right: 0; bottom: 20px; height: 2px; border-radius: 1px; background: var(--border-strong); }
+/* ---------------------------------------------------------------- the standing */
+.t9-lead { padding: 12px 0 0; }
+.t9-who { display: flex; align-items: center; gap: 8px; padding: 0 0 12px; }
+.app .content .ln .t9-who b { font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t9-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.t9-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.app .content .ln .t9-f b { font-size: var(--t-h1); font-weight: var(--t-hw); line-height: 1.1; color: var(--t-value); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.app .content .ln .t9-f.gold b { color: var(--gold); }
+.app .content .ln .t9-f.danger b { color: var(--text-negative); }
+.app .content .ln .t9-f small { font-size: var(--t-b3); color: var(--t-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t9-lead .t9-field { padding: 12px 0 0; }
+/* the race: every crest along one line of points */
+.t9-race { position: relative; margin: 16px 0 0; }
+.t9-track { position: absolute; left: 0; right: 0; bottom: 20px; height: 1px; background: var(--glass-line-2); }
 .t9-dot { position: absolute; transform: translateX(-50%); display: flex; }
 .t9-dot.me { bottom: 20px; }
 .t9-dot.me::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 2px; height: 8px; margin-left: -1px; background: var(--text-primary); }
 .t9-cut { position: absolute; bottom: 13px; width: 2px; height: 16px; border-radius: 1px; background: var(--gold); transform: translateX(-50%); }
 .t9-cut.down { background: var(--danger); }
-.t9-end { position: absolute; bottom: 0; font-size: 0.75rem; color: var(--text-secondary); }
+.t9-end { position: absolute; bottom: 0; }
+.app .content .ln .t9-end { font-size: var(--t-b3); color: var(--t-label); }
 .t9-end.lo { left: 0; }
 .t9-end.hi { right: 0; }
-.t9-lead .t9-field { padding: 10px 0 2px; }
-/* the table runs edge to edge of its sheet */
-.t9-sheet .t9-tsec .lt9 { margin: 0 -14px; }
-.t9-sheet .t9-tsec .k-h { margin-bottom: 2px; }
-.t9-sheet .t9-tsec { padding-bottom: 6px; }
-.t9-stage + .t9-stage { margin-top: 8px; }
-.t9-shead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-family: var(--cond); font-weight: 700; font-size: 0.875rem; }
-.t9-shead .muted { font-family: var(--sans); font-weight: 400; font-size: 0.75rem; }
-.t9-fx.ko { cursor: default; min-height: 44px; }
-.t9-sc { min-width: 52px; text-align: center; font-size: 1.125rem; color: var(--text-primary); }
-.t9-fx .out { color: var(--text-muted); font-weight: 400; }
 
-/* ---- leader boards (SeasonStats.tsx LeaderBoard) ---- */
+/* ---------------------------------------------------------------- the league table (LeagueTable.tsx) */
+.t9-tsec .k-h { margin-bottom: 0; }
+.lt9 .tblwrap { margin: 0; background: transparent; border: 0; border-radius: 0; }
+.lt9 .dtable { margin: 0; }
+.lt9 .dtable thead th { background: none; }
+.app .content .ln .lt9 .dtable th {
+  padding: 8px 4px; border-bottom: 1px solid var(--glass-line); background: none;
+  font-family: var(--t-font); font-size: var(--t-b3); font-weight: var(--t-bw); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label);
+}
+.app .content .ln .lt9 .dtable td {
+  padding: 8px 4px; background: transparent; border-bottom: 1px solid var(--glass-line);
+  font-size: var(--t-b2); color: var(--t-value);
+}
+.app .content .ln .lt9 .ltable td.num { font-family: var(--t-font); font-weight: var(--t-bw); color: var(--t-label); font-variant-numeric: tabular-nums; }
+.app .content .ln .lt9 .ltable td.lt9-pts { font-family: var(--t-fig); font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .ln .lt9 .ltable td.lt9-rank { text-align: left; white-space: nowrap; color: var(--t-label); }
+/* the zone: a mark on the row's left edge, never a wash over the row */
+.lt9 .ltable td.lt9-rank { border-left: 3px solid transparent; padding-left: 8px; }
+.lt9 .ltable th:first-child { padding-left: 11px; }
+.lt9 .ltable tr.z-po td.lt9-rank { border-left-color: var(--gold); }
+.lt9 .ltable tr.z-up td.lt9-rank { border-left-color: var(--info); }
+.lt9 .ltable tr.z-down td.lt9-rank { border-left-color: var(--danger); }
+.app .content .ln .lt9 .ltable tr.cut td { border-bottom: 1px dashed var(--glass-line-2); }
+/* your side: bold over a faint wash of the action colour, no marker */
+.app .content .ln .lt9 .ltable tr.me td { background: var(--row-selected-bg); font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .ln .lt9 .ltable tr.me td.num { color: var(--t-value); }
+.lt9 .ltable tr.me td.lt9-rank::before, .lt9 .ltable tr.me td:first-child::before { display: none; }
+/* the move since the last round: a small arrow by the place */
+.app .content .ln .lt9-mv { display: inline-block; margin-left: 2px; font-size: var(--t-b3); line-height: 1; transform: scale(.55); transform-origin: left center; vertical-align: 1px; }
+.lt9-mv.up { color: var(--text-positive); }
+.lt9-mv.down { color: var(--text-negative); }
+/* the club: crest, name, and the last five under the name */
+.lt9-club { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lt9-who { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.lt9-who > :first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.15; }
+.app .content .ln .lt9 .club-jump { text-decoration: none; border: 0; color: inherit; }
+.lt9-form { display: flex; gap: 2px; }
+.lt9-form i { width: 8px; height: 3px; border-radius: 1px; background: var(--glass-line-2); }
+.lt9-form i.w { background: var(--primary); }
+.lt9-form i.d { background: var(--text-secondary); }
+.lt9-form i.l { background: var(--danger); }
+/* the key: the marks named once, the rule behind the "?" */
+.lt9-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 8px 0 0; min-height: 44px; }
+.app .content .ln .lt9-key { font-size: var(--t-b3); color: var(--t-label); }
+.lt9-k { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.lt9-k::before { content: ''; width: 3px; height: 13px; border-radius: 1px; background: var(--gold); }
+.lt9-k.up::before { background: var(--info); }
+.lt9-k.down::before { background: var(--danger); }
+.lt9-kq { margin-left: auto; }
+.lt9-closed { flex-basis: 100%; }
+
+/* ---------------------------------------------------------------- a fixture on a line */
+.t9-fx {
+  display: grid; grid-template-columns: minmax(0, 1fr) 24px 3.2em 24px minmax(0, 1fr);
+  align-items: center; gap: 8px; min-height: 44px; cursor: pointer; border-top: 1px solid var(--glass-line);
+}
+.k-h + .t9-fx, .t9-shead + .t9-fx { border-top: 0; }
+.t9-fx > svg, .t9-fx > span > svg { justify-self: center; flex: none; }
+.app .content .ln .t9-fx :is(.t9-h, .t9-a) { font-size: var(--t-b2); color: var(--t-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.t9-h { text-align: right; }
+.app .content .ln .t9-fx.me :is(.t9-h, .t9-a) { font-weight: var(--t-hw); }
+.app .content .ln .t9-fx .out { color: var(--t-label); }
+.app .content .ln .t9-v { text-align: center; font-size: var(--t-b3); color: var(--t-label); }
+.app .content .ln .t9-sc { text-align: center; white-space: nowrap; font-family: var(--t-fig); font-size: var(--t-h2); font-weight: var(--t-hw); line-height: 1; color: var(--t-value); font-variant-numeric: tabular-nums; }
+.app .content .ln .t9-sc i { font-style: normal; padding: 0 2px; color: var(--t-label); }
+.t9-fx.ko { cursor: default; }
+.app .content .ln .t9-fx .club-jump { text-decoration: none; border: 0; color: inherit; }
+/* a round's heading inside a group: its name, its date at the right */
+.t9-stage + .t9-stage { margin-top: 16px; }
+.t9-shead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 4px 0; }
+.app .content .ln .t9-shead { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .ln .t9-shead > span:first-child { font-weight: var(--t-hw); color: var(--t-value); }
+
+/* ---------------------------------------------------------------- leader boards (SeasonStats.tsx LeaderBoard) */
 .ss9-top { display: flex; align-items: center; gap: 12px; min-height: 52px; cursor: pointer; }
-.ss9-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.ss9-who b { font-family: var(--cond); font-size: 1.1875rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ss9-who span { font-size: 0.8125rem; color: var(--text-secondary); }
-.ss9-n { font-size: 2rem; line-height: 1; color: var(--text-primary); white-space: nowrap; }
-.ss9-board.wide .ss9-n { font-size: 1.375rem; }
-.ss9-row { display: grid; grid-template-columns: 14px 24px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
-.ss9-rk { font-size: 0.8125rem; color: var(--text-secondary); text-align: center; }
-.ss9-row .k-bar { grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr) 2.6em; padding: 0; }
+.ss9-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.app .content .ln .ss9-who b { font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.2; color: var(--t-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .content .ln .ss9-who span { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .ln .ss9-n { font-family: var(--t-fig); font-size: var(--t-h1); font-weight: var(--t-hw); line-height: 1; color: var(--t-value); white-space: nowrap; }
+.ss9-row { display: grid; grid-template-columns: 16px 32px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.app .content .ln .ss9-rk { font-family: var(--t-font); font-size: var(--t-b3); color: var(--t-label); text-align: center; }
+.ss9-row .k-bar { grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr) 2.6em; gap: 8px; padding: 0; }
 .ss9-board.wide .ss9-row .k-bar { grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) 6.4em; }
-.ss9-board.wide .ss9-row .k-bar-n { font-size: 0.875rem; }
-.ss9-sub { color: var(--text-secondary); font-size: 0.75rem; }
-.ss9-row.me .k-bar-l, .ss9-top.me b { color: var(--text-primary); font-weight: 700; }
+.app .content .ln .ss9-row .k-bar-l { font-size: var(--t-b3); color: var(--t-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .content .ln .ss9-row .k-bar-n { font-family: var(--t-fig); font-size: var(--t-b1); font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .ln .ss9-board.wide .ss9-row .k-bar-n { font-family: var(--t-font); font-size: var(--t-b3); font-weight: var(--t-bw); }
+.app .content .ln .ss9-sub { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .ln .ss9-row.me .k-bar-l, .app .content .ln .ss9-top.me b { font-weight: var(--t-hw); }
+.app .content .ln .ss9-row .k-track { height: 4px; background: var(--glass-line); }
+.app .content .ln .ss9-row .k-track > i { background: var(--text-secondary); }
+.app .content .ln .ss9-row.me .k-track > i { background: var(--primary); }
+.app .content .ln .k-code { font-family: var(--t-fig); font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--t-label); }
+.app .content .ln .ss9-top .k-code { font-size: var(--t-b1); color: var(--t-value); }
 /* your season in the 22: the match's own stat bar */
 .ss9-duel { padding: 4px 0 8px; }
 .ss9-duel-t { display: flex; justify-content: space-between; align-items: baseline; }
-.ss9-duel-t b { font-size: 1.375rem; }
-.ss9-duel-t span { font-size: 0.8125rem; color: var(--text-secondary); }
-.ss9-duel-b { display: flex; gap: 2px; height: 8px; margin-top: 4px; border-radius: 4px; overflow: hidden; }
+.app .content .ln .ss9-duel-t b { font-family: var(--t-fig); font-size: var(--t-h1); font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .ln .ss9-duel-t span { font-size: var(--t-b3); color: var(--t-label); }
+.ss9-duel-b { display: flex; gap: 2px; height: 4px; margin-top: 4px; border-radius: 2px; overflow: hidden; }
 .ss9-duel-b i:first-child { background: var(--primary); }
-.ss9-duel-b i:last-child { flex: 1; background: var(--text-muted); opacity: .55; }
+.ss9-duel-b i:last-child { flex: 1; background: var(--glass-line-2); }
+.app .content .ln .ss9-none { padding: 8px 0; font-size: var(--t-b1); color: var(--t-label); }
 
-/* the round coming up */
-.t9-fx {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
-  align-items: center; gap: 8px; min-height: 44px; cursor: pointer;
-  font-size: 0.9375rem; color: var(--text-secondary);
-}
-.t9-fx.me { color: var(--text-primary); font-weight: 700; }
-.t9-h { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.t9-a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.t9-v { color: var(--text-muted); font-size: 0.8125rem; min-width: 52px; text-align: center; }
-
-/* ---- Roll of honour (History.tsx): a line of champions, then the roll ---- */
-.hy9-rail { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -14px; padding: 2px 14px 4px; position: relative; }
+/* ---------------------------------------------------------------- Roll of honour (History.tsx) */
+.hy9-top { padding-top: 16px; }
+.hy9-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hy9-rail { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 4px 20px; position: relative; }
 .hy9-rail::-webkit-scrollbar { display: none; }
-.hy9-stop { flex: 0 0 76px; min-height: 44px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; cursor: pointer; position: relative; }
+.hy9-stop { flex: 0 0 72px; min-height: 44px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; cursor: pointer; position: relative; }
 /* the line the seasons sit on */
-.hy9-stop::before { content: ''; position: absolute; left: -3px; right: -3px; top: 23px; height: 2px; background: var(--border-strong); }
+.hy9-stop::before { content: ''; position: absolute; left: -4px; right: -4px; top: 20px; height: 1px; background: var(--glass-line-2); }
 .hy9-stop:first-child::before { left: 50%; }
 .hy9-stop:last-child::before { right: 50%; }
-.hy9-crest { position: relative; display: flex; padding: 3px; border-radius: 50%; background: var(--glass-tone); }
-.hy9-crest { border: 2px solid transparent; }
+.hy9-crest { position: relative; display: flex; padding: 2px; border-radius: 50%; border: 1.5px solid transparent; background: var(--bg, transparent); }
 .hy9-stop.me .hy9-crest { border-color: var(--gold); }
-.hy9-stop b { font-family: var(--cond); font-size: 0.875rem; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hy9-stop span:last-child { font-family: var(--cond); font-weight: 700; font-size: 0.75rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.hy9-stop.me b { color: var(--gold); }
-.hy9-row { display: grid; grid-template-columns: 26px minmax(0, auto) minmax(0, 1fr); align-items: center; gap: 10px; min-height: 44px; }
-.hy9-row b { font-family: var(--cond); font-size: 1.0625rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hy9-row span:last-child { text-align: right; font-size: 0.8125rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hy9-row.me b { color: var(--gold); }
+.app .content .ln .hy9-stop b { max-width: 100%; font-size: var(--t-b3); font-weight: var(--t-hw); line-height: 1.2; color: var(--t-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .content .ln .hy9-stop span:last-child { font-size: var(--t-b3); color: var(--t-label); font-variant-numeric: tabular-nums; }
+.app .content .ln .hy9-stop.me b { color: var(--gold); }
+.hy9-row { display: grid; grid-template-columns: 24px minmax(0, auto) minmax(0, 1fr) 12px; align-items: center; gap: 8px; min-height: 44px; border-top: 1px solid var(--glass-line); cursor: pointer; }
+.k-h + .hy9-row { border-top: 0; }
+.app .content .ln .hy9-row b { font-size: var(--t-b2); font-weight: var(--t-hw); color: var(--t-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .content .ln .hy9-row span.hy9-c { text-align: right; font-size: var(--t-b3); color: var(--t-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .content .ln .hy9-row.me b { color: var(--gold); }
+.app .content .ln .hy9-row .hy9-chev { font-size: var(--t-h2); line-height: 1; color: var(--t-label); text-align: right; }
+.app .content .ln .hy9-none { padding: 8px 0; font-size: var(--t-b1); color: var(--t-label); }
+
+/* a club's name is a quiet link here: the row already goes to the club */
+.app .content .ln:is(.t9-sheet, .ss9, .hy9, .n9w, .c9) .club-jump { text-decoration: none; border: 0; color: inherit; }

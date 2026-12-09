@@ -38,7 +38,7 @@ export function LeaderBoard({ title, rows, right, help, base = 0, wide }: { titl
   const [top, ...rest] = rows
   const max = Math.max(...rows.map(r => r.n)) - base
   return (
-    <Section title={title} right={right} help={help} className={`ss9-board${wide ? ' wide' : ''}`} data-ss9-board>
+    <Section title={title} right={right} help={help} className={`ln-group ss9-board${wide ? ' wide' : ''}`} data-ss9-board>
       <div className={`ss9-top${top.me ? ' me' : ''}`} {...(top.onPick ? rowNav(top.onPick) : {})}>
         {top.mark(44)}
         <span className="ss9-who"><b>{top.name}</b>{top.sub != null && <span>{top.sub}</span>}</span>
@@ -93,17 +93,17 @@ export default function SeasonStats({ compId }: { compId: string }) {
     </div>
   )
   const in22 = z && (
-    <Section title={t('tables.in22Title')} right={`${t('tables.colYou')} · ${t('tables.colOpp')}`} className="in22-table" data-ss9-22>
+    <Section title={t('tables.in22Title')} right={`${t('tables.colYou')} · ${t('tables.colOpp')}`} className="ln-group in22-table" data-ss9-22>
       {duel(t('matchday.st22'), z.v, z.ov)}
       {duel(t('matchday.stPerVisit'), per(z.p, z.v), per(z.op, z.ov), 1)}
     </Section>
   )
-  if (empty) return in22 ? <Sheet className="ss9">{in22}</Sheet> : <div className="card muted">{t('tables.statsNone')}</div>
+  if (empty) return <Sheet className="ss9 ln">{in22 ?? <div className="ss9-none">{t('tables.statsNone')}</div>}</Sheet>
   // the rules that sat under every heading ("all comps, this season", "made
   // against missed", "a red counting double") are behind one "?" on the first
   // board (help.tables.boards); the kickers' floor stays as a short reading
   return (
-    <Sheet className="ss9" data-ss9>
+    <Sheet className="ss9 ln" data-ss9>
       {in22}
       <LeaderBoard title={t('tables.topTryScorers')} rows={count(b.tries)} help="tables.boards" />
       <LeaderBoard title={t('tables.topPointsScorers')} rows={count(b.points)} />

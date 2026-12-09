@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { CountUp } from '../CountUp'
 import { useStore } from '../../store'
 import { teamShort } from '../../game/matchEngine'
 import { RELEGATES, fxDate, type Competition, type GameState } from '../../game/model'
@@ -9,7 +10,8 @@ import { LeaderBoard, type BoardRow } from './SeasonStats'
 import { stageName } from './Home'
 import { ord, t, compLabel } from '../../game/i18n'
 import { rowNav } from '../rowNav'
-import { Band, Code, CrestRow, Figure, FigureRow, Section, Sheet } from '../kit/index'
+import { Band, Code, CrestRow, Section, Sheet } from '../kit/index'
+import { MkHead } from '../marketParts'
 import '../styles/s9-common.css'
 import '../styles/s9-tables.css'
 
@@ -27,30 +29,31 @@ export default function Tables({ initial }: { initial?: string }) {
 
   return (
     <>
-      <div className="tab-bar seg9">
-        {comps.map(id => (
-          <button key={id} className={id === compId ? 'active' : ''} onClick={() => setCompId(id)}>
-            {compLabel(game.comps[id].short)}
-          </button>
-        ))}
-        <button onClick={() => go('nations')}>{t('tables.internationals')}</button>
-        <button onClick={() => go('history')}>{t('tables.honours')}</button>
-        {/* Manager and Jobs are gone from this row (owner, round 4): Legacy
-            is on the manager's own menu and Jobs has its own World item */}
-      </div>
-      {/* a title won is a moment: the match's band, once (2.0 menus) */}
-      {comp.champion && (
-        <Band tone="gold" crest={<CrestT g={game} teamId={comp.champion} size={34} mr={0} />}
-          word={t('week.colChampions')} line={`${teamShort(game, comp.champion)} · ${compLabel(comp.name)}`} />
-      )}
-      {/* THE LEAD (2.0 menus): where you stand as one big figure, and the
-          whole league as a race along one line. In a competition you are not
-          in, the side in front is the one shown. */}
-      <Standing key={compId} game={game} comp={comp} />
-      {/* ONE SHEET FOR THE TABLE: the table and its key, the round coming up,
-          the knockout rounds as they are drawn */}
-      <Sheet className="t9-sheet" data-t9-table>
-        <Section title={compLabel(comp.name)} className="t9-tsec"
+      {/* THE HEAD (the approved look, 8 Dec): the competitions as plain words,
+          the open one bright over the green line; Internationals and Honours
+          are doors at the end of the row */}
+      <MkHead className="t9-head" tabs={
+        <div className="tab-bar seg9" role="tablist" aria-label={t('groups.competitions')}>
+          {comps.map(id => (
+            <button key={id} role="tab" aria-selected={id === compId} className={id === compId ? 'active' : ''} onClick={() => setCompId(id)}>
+              {compLabel(game.comps[id].short)}
+            </button>
+          ))}
+          <button className="t9-door" onClick={() => go('nations')}>{t('tables.internationals')}</button>
+          <button className="t9-door" onClick={() => go('history')}>{t('tables.honours')}</button>
+          {/* Manager and Jobs are gone from this row (owner, round 4): Legacy
+              is on the manager's own menu and Jobs has its own World item */}
+        </div>} />
+      {/* ONE SHEET, NO BOXES (the approved look, class `ln`): a title won as
+          the match's band, where you stand as figures and the race on one
+          line, the table, the round coming up and the knockouts */}
+      <Sheet className="t9-sheet ln" data-t9-table>
+        {comp.champion && (
+          <Band tone="gold" crest={<CrestT g={game} teamId={comp.champion} size={40} mr={0} />}
+            word={t('week.colChampions')} line={`${teamShort(game, comp.champion)} · ${compLabel(comp.name)}`} />
+        )}
+        <Standing key={compId} game={game} comp={comp} />
+        <Section className="ln-group t9-tsec" title={compLabel(comp.name)}
           right={roundsPlayed(comp) > 0 ? t('tables.roundsPlayed', { n: roundsPlayed(comp) }) : undefined}>
           {/* the table itself lives in ../LeagueTable so that the copy on Fixtures &
               Results is the same table rather than a second one */}
@@ -58,19 +61,19 @@ export default function Tables({ initial }: { initial?: string }) {
         </Section>
         <NextRound compId={compId} />
         {ko.length > 0 && (
-          <Section title={t('tables.knockoutStages')} data-t9-ko>
+          <Section className="ln-group" title={t('tables.knockoutStages')} data-t9-ko>
             {stages.map(first => (
               <div key={first.stage} className="t9-stage">
-                <div className="t9-shead"><span>{stageName(first.stage!)}</span><span className="muted">{fxDate(game.season, first)}</span></div>
+                <div className="t9-shead"><span>{stageName(first.stage!)}</span><span>{fxDate(game.season, first)}</span></div>
                 {ko.filter(f => f.stage === first.stage).map(f => {
                   const mine = f.homeId === game.userClubId || f.awayId === game.userClubId
                   const hw = f.played && f.homeScore > f.awayScore, aw = f.played && f.awayScore > f.homeScore
                   return (
                     <div key={f.id} className={`t9-fx ko${mine ? ' me' : ''}`} title={fxDate(game.season, f)}>
                       <span className={`t9-h${f.played && !hw ? ' out' : ''}`}><ClubLink g={game} clubId={f.homeId}>{teamShort(game, f.homeId)}</ClubLink></span>
-                      <CrestT g={game} teamId={f.homeId} size={20} mr={0} />
-                      {f.played ? <span className="t9-sc k-n">{f.homeScore}-{f.awayScore}</span> : <span className="t9-v">{t('common.v')}</span>}
-                      <CrestT g={game} teamId={f.awayId} size={20} mr={0} />
+                      <CrestT g={game} teamId={f.homeId} size={24} mr={0} />
+                      {f.played ? <span className="t9-sc k-n">{f.homeScore}<i>-</i>{f.awayScore}</span> : <span className="t9-v">{t('common.v')}</span>}
+                      <CrestT g={game} teamId={f.awayId} size={24} mr={0} />
                       <span className={`t9-a${f.played && !aw ? ' out' : ''}`}><ClubLink g={game} clubId={f.awayId}>{teamShort(game, f.awayId)}</ClubLink></span>
                     </div>
                   )
@@ -126,26 +129,33 @@ function Standing({ game, comp }: { game: GameState; comp: Competition }) {
   const tall = Math.max(...marks.map(m => m.lv))
   const cut = (i: number) => x((rows[i - 1].pts + rows[i].pts) / 2)
   const inComp = mineAt >= 0
+  const club = inComp || started
+  const fig = (v: ReactNode, l: string, tone?: 'gold' | 'danger') => (
+    <span className={`t9-f${tone ? ' ' + tone : ''}`}><b className="k-n">{v}</b><small>{l}</small></span>
+  )
   return (
-    <Sheet className="t9-lead" data-t9-lead>
-      <div className="t9-who">
-        {(inComp || started) && <CrestT g={game} teamId={row.teamId} size={44} mr={0} />}
-        <span><b>{inComp || started ? teamShort(game, row.teamId) : compLabel(comp.name)}</b>{(inComp || started) && <span>{compLabel(comp.name)}</span>}</span>
-      </div>
+    <div className="t9-lead" data-t9-lead>
+      {/* whose standing this is: the crest and the name in one quiet line */}
+      {club && (
+        <div className="t9-who">
+          <CrestT g={game} teamId={row.teamId} size={24} mr={0} />
+          <b>{teamShort(game, row.teamId)}</b>
+        </div>
+      )}
       {started ? (
-        <FigureRow>
-          <Figure size="lg" value={ord(at + 1)} label={t('tables.figPlace')} tone={line && at < line ? 'gold' : undefined} />
-          <Figure value={row.pts} label={t('tables.figPoints')} memo={`lead:${game.seed}:${game.season}:${comp.id}:${row.teamId}`} />
-          <Figure value={gap.n} label={gap.l} still />
-          <Figure value={`${row.p}/${total || row.p}`} label={t('fixtures.n9Played')} />
-        </FigureRow>
+        <div className="t9-figs">
+          {fig(ord(at + 1), t('tables.figPlace'), line && at < line ? 'gold' : undefined)}
+          {fig(<CountUp value={row.pts} memo={`lead:${game.seed}:${game.season}:${comp.id}:${row.teamId}`} />, t('tables.figPoints'))}
+          {fig(gap.n, gap.l)}
+          {fig(`${row.p}/${total || row.p}`, t('fixtures.n9Played'))}
+        </div>
       ) : (
         <>
-          <FigureRow>
-            <Figure size="lg" value={rows.length} label={t('tables.figSides')} still />
-            {line ? <Figure value={line} label={t('tables.zonePlayoff')} tone="gold" still /> : null}
-            <Figure value={`0/${total}`} label={t('fixtures.n9Played')} />
-          </FigureRow>
+          <div className="t9-figs">
+            {fig(rows.length, t('tables.figSides'))}
+            {line ? fig(line, t('tables.zonePlayoff'), 'gold') : null}
+            {fig(`0/${total}`, t('fixtures.n9Played'))}
+          </div>
           <CrestRow className="t9-field" size={24} items={rows.filter(r => game.clubs[r.teamId]).map(r => ({ id: r.teamId, short: game.clubs[r.teamId].short, colors: game.clubs[r.teamId].colors, name: game.clubs[r.teamId].name }))} />
         </>
       )}
@@ -167,7 +177,7 @@ function Standing({ game, comp }: { game: GameState; comp: Competition }) {
           <span className="t9-end hi k-n">{rows[0].pts}</span>
         </div>
       )}
-    </Sheet>
+    </div>
   )
 }
 
@@ -191,7 +201,7 @@ function Leaders({ compId }: { compId: string }) {
   }))
   // "all comps, this season" sat under each heading: it is behind the "?" now
   return (
-    <Sheet className="ss9 t9-leaders" data-t9-leaders>
+    <Sheet className="ss9 t9-leaders ln" data-t9-leaders>
       <LeaderBoard title={t('tables.topTryScorers')} rows={rows(tries, p => p.stats.tries)} help="tables.boards" />
       <LeaderBoard title={t('tables.topPointsScorers')} rows={rows(points, p => p.stats.points)} />
       <LeaderBoard title={t('tables.formPlayers')} rows={rows(rated, p => p.stats.ratingSum / p.stats.apps, 2)} base={5} />
@@ -216,15 +226,15 @@ function NextRound({ compId }: { compId: string }) {
   const round = next.filter(f => f.week === wk).sort((a, b) => a.id - b.id)
   const me = game.userClubId
   return (
-    <Section title={wk === game.week ? t('tables.thisRound') : t('tables.nextRound')} right={fxDate(game.season, round[0])} className="t9-round" data-t9-round>
+    <Section title={wk === game.week ? t('tables.thisRound') : t('tables.nextRound')} right={fxDate(game.season, round[0])} className="ln-group t9-round" data-t9-round>
       {round.map(f => {
         const mine = f.homeId === me || f.awayId === me
         return (
           <div key={f.id} className={`t9-fx${mine ? ' me' : ''}`} {...rowNav(() => go('fixtures'))}>
             <span className="t9-h">{teamShort(game, f.homeId)}</span>
-            <CrestT g={game} teamId={f.homeId} size={20} mr={0} />
+            <CrestT g={game} teamId={f.homeId} size={24} mr={0} />
             <span className="t9-v">{t('common.v')}</span>
-            <CrestT g={game} teamId={f.awayId} size={20} mr={0} />
+            <CrestT g={game} teamId={f.awayId} size={24} mr={0} />
             <span className="t9-a">{teamShort(game, f.awayId)}</span>
           </div>
         )
