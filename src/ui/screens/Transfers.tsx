@@ -16,14 +16,14 @@ import { attrName, persName, posName, traitName, t, compLabel } from '../../game
 import { userWageBudget } from '../../game/grants'
 import { wageRoom } from '../../game/cap'
 import { transferInterest } from '../../game/interest'
-import { ScoutingBody } from './Scouting'
+import { ShortlistBody } from './Scouting'
 import { rowNavTr } from '../rowNav'
 import { DataTable, type Col, type SortState } from '../DataTable'
 import { Veil } from '../Veil'
 import { surname } from '../../game/surname'
 import { feel } from '../audio'
-import { Figure, FigureRow, Help, Meter, Section, Sheet, Tabs, Tag } from '../kit/index'
-import { Door, FormStrip, MkHead, Steps, Who, WindowLine, windowClock } from '../marketParts'
+import { Figure, FigureRow, Help, Meter, RadioRow, Section, Sheet, Tabs, Tag } from '../kit/index'
+import { Door, MkHead, Steps, Who, WindowLine, windowClock } from '../marketParts'
 import '../styles/s9-common.css'
 import '../styles/s9-transfers.css'
 
@@ -112,17 +112,28 @@ export default function Transfers() {
   const [withInjured, setWithInjured] = useVisitState('withInjured', true)
   const [expiringOnly, setExpiringOnly] = useVisitState('expiringOnly', false)
   const [filtersOpen, setFiltersOpen] = useVisitState('filtersOpen', false)
+  /** which row of the filter sheet has its short list open; the Position
+   *  box's own list over the page */
+  const [fsOpen, setFsOpen] = useState<string | null>(null)
+  const [posOpen, setPosOpen] = useState(false)
   const [msort, setMsort] = useVisitState<'ca' | 'value' | 'age' | 'name' | 'form'>('msort', 'ca')
   const [mdesc, setMdesc] = useVisitState('mdesc', false)
   // KEYED TO THE ROW, not to the page. Same class of bug as the coach market:
   // a banner above the tab bar answers a Sign on loan tapped eleven rows down,
   // where the manager never sees it.
   const [msg, setMsg] = useState<{ key: string; text: string } | null>(null)
-  // Market, Scouting and Deals. Shortlist became Scouting and Loans moved into
-  // the market's filters (owner, 27 Sep 2026)
-  const [xtab, setXtab] = useVisitState<'market' | 'scouting' | 'deals'>('xtab', 'market')
-  const [page, setPage] = useVisitState('page', 0)
-  const PER_PAGE = 10
+  // Market, Shortlist and Deals. Shortlist became Scouting and Loans moved into
+  // the market's filters (owner, 27 Sep 2026); Scouting is Shortlist again,
+  // because that is what a manager goes there for (Option A, Craig 9 Dec).
+  // A visit kept from before may still say 'scouting': it opens Shortlist.
+  const [xtabHeld, setXtab] = useVisitState<'market' | 'shortlist' | 'scouting' | 'deals'>('xtab', 'market')
+  const xtab = xtabHeld === 'scouting' ? 'shortlist' : xtabHeld
+  // ROWS, NOT PAGES (Option A). 25 men, then Show more adds 25, to the cap of
+  // 120 the market has always kept; any change to the filters starts again at
+  // 25. Was ten a page behind Prev and Next, twelve pages deep.
+  const STEP = 25
+  const [shown, setShown] = useVisitState('shown', STEP)
+  const restart = () => setShown(STEP)
 
   const user = game.clubs[game.userClubId]
 
@@ -192,8 +203,10 @@ export default function Transfers() {
       {deal === 'transfer' && p.transferListed && <> <Mark name="tag" color="var(--gold)" title={t('player.transferListed')} /></>}
       {deal === 'loan' && !listedLoans.has(p.id) ? <span className="muted"> {t('transfers.loanAskTag')}</span> : ''}
     </>),
+    // position, name over flag and club, age, ability, value: the team
+    // selection list's five (Option A). The form strip, which a phone never
+    // showed (narrowHide), is gone with the paging.
     { id: 'age', head: t('squad.colAge'), align: 'right', sort: 'age', ascFirst: true, td: () => ({ className: 'mk-fig mk-age' }), cell: p => p.age },
-    { id: 'form', head: t('transfers.colForm'), align: 'right', sort: 'form', narrowHide: true, cell: p => <FormStrip p={p} /> },
     { id: 'ca', head: t('transfers.colAbility'), align: 'right', sort: 'ca', td: () => ({ className: 'mk-ca' }), cell: p => { const ca = shownCa(game, p); return <><Stars ca={ca} />{ca != null && knowledge(game, p) < 95 && !hasSupporter() && <span className="k-unsure">?</span>}</> } },
     { id: 'value', head: t('squad.colValue'), align: 'right', sort: 'value', td: () => ({ className: 'x9-val' }), cell: p => fmtMoney(seenValue(game, p)) },
   ]
@@ -235,22 +248,95 @@ export default function Transfers() {
     })
     return list.slice(0, 120)
   }, [game, game.players, game.clubs, pos, search, maxVal, maxAge, league, listedOnly, keenOnly, withInjured, expiringOnly, affordOnly, attrKeys, attrMin, persF, traitF, msort, mdesc, game.week, tick, deal, loanIds])
-  const activeFilters = [deal === 'loan', pos !== 'ALL', league !== 'ALL', maxVal > 0, maxAge > 0, attrKeys.length > 0,
-    persF !== 'ALL', traitF !== 'ALL', listedOnly, keenOnly, expiringOnly, affordOnly && deal === 'transfer', !withInjured].filter(Boolean).length
-  const pages = Math.max(1, Math.ceil(results.length / PER_PAGE))
-  const pageSafe = Math.min(page, pages - 1)
-  const pageRows = results.slice(pageSafe * PER_PAGE, (pageSafe + 1) * PER_PAGE)
+  const rows = results.slice(0, Math.max(STEP, shown))
   // a row opens the player, or in Loan the loan sheet
   const openRow = (id: number) => deal === 'loan'
     ? (setLoanDeal({ id, length: 'season', share: 0.5 }), setMsg(null))
     : go('player', id)
 
-  const freeCount = Object.values(game.players).filter(p => !p.clubId).length
   const clock = windowClock(game)
   const capped = Number.isFinite(userWageBudget(game, user))
   const found = t('transfers.foundN', { n: results.length === 120 ? t('transfers.best120') : results.length })
   /** a bid's state in three steps: it is in, you went back for more, your answer */
   const bidSteps = [t('transfers.stepBid'), t('transfers.stepAsked'), t('transfers.stepAnswer')]
+  /** what the market shows: men to buy, men to borrow, or men without a club.
+   *  One choice on the page (Option A, Craig 9 Dec 2026), the same state as
+   *  ever underneath: Loan is the deal, Free is the League's Free agents. */
+  const choice: 'buy' | 'loan' | 'free' = deal === 'loan' ? 'loan' : league === 'FA' ? 'free' : 'buy'
+  const pickChoice = (c: typeof choice) => {
+    setDeal(c === 'loan' ? 'loan' : 'transfer')
+    if (c === 'free') setLeague('FA')
+    else if (league === 'FA') setLeague('ALL')
+    restart()
+  }
+  const money = (v: number) => fmtMoney(v).replace(/[.,]0(?=\D)/, '')
+  const leagues = Object.values(game.comps).filter(c => c.type === 'league')
+  /** THE FILTERS THAT ARE ON, SHOWN ON THE LIST (Baymard: a count alone sent
+   *  people back into the sheet to see what it was). Each is a box with an x;
+   *  a tap takes it off. Position and Can afford have boxes of their own, and
+   *  Free agents is the Free choice, so none of them is said twice. */
+  const chips: { key: string; label: string; clear: () => void }[] = []
+  if (league !== 'ALL' && league !== 'FA') chips.push({ key: 'league', label: compLabel(game.comps[league]?.short ?? league), clear: () => setLeague('ALL') })
+  if (maxVal > 0) chips.push({ key: 'value', label: `${t('transfers.filterValue')} ${t('transfers.toValue', { amount: money(maxVal) })}`, clear: () => setMaxVal(0) })
+  if (maxAge > 0) chips.push({ key: 'age', label: `${t('transfers.filterAge')} ${t('transfers.ageOrUnder', { n: maxAge })}`, clear: () => setMaxAge(0) })
+  for (const k of attrKeys) chips.push({ key: `attr-${k}`, label: `${attrName(k)} ${t('search.atLeast', { n: attrMin })}`, clear: () => setAttrKeys(attrKeys.filter(x => x !== k)) })
+  if (persF !== 'ALL') chips.push({ key: 'pers', label: persName(persF), clear: () => setPersF('ALL') })
+  if (traitF !== 'ALL') chips.push({ key: 'trait', label: traitName(traitF), clear: () => setTraitF('ALL') })
+  if (listedOnly) chips.push({ key: 'listed', label: t('search.listed'), clear: () => setListedOnly(false) })
+  if (keenOnly) chips.push({ key: 'keen', label: t('search.chipKeen'), clear: () => setKeenOnly(false) })
+  if (expiringOnly) chips.push({ key: 'expiring', label: t('search.expiringShort'), clear: () => setExpiringOnly(false) })
+  if (!withInjured) chips.push({ key: 'injured', label: t('search.chipNoInjured'), clear: () => setWithInjured(true) })
+
+  /** the filter sheet's rows that open a short list: settings style, the
+   *  name on the left and what is chosen on the right */
+  type FsRow = { id: string; label: string; value: string; opts: [string, string][]; set: (v: string) => void; on?: boolean }
+  const posOpts: [string, string][] = [['ALL', t('search.any')], ...POS_ORDER.map((p): [string, string] => [p, posName(p)])]
+  const fsRows: FsRow[] = [
+    { id: 'pos', label: t('transfers.filterPosition'), value: pos, opts: posOpts, set: v => setPos(v as Pos | 'ALL') },
+    // a free agent's league is nowhere, which makes this the natural place to
+    // find him (user: "you should be able to search for free agents on the
+    // transfer centre"); it is the same state as the Free choice
+    { id: 'league', label: t('transfers.filterLeague'), value: league, set: setLeague,
+      opts: [['ALL', t('search.any')], ['FA', t('transfers.freeAgents')], ...leagues.map((c): [string, string] => [c.id, compLabel(c.short)])] },
+    { id: 'value', label: t('transfers.filterValue'), value: String(maxVal), set: v => setMaxVal(Number(v)),
+      opts: [['0', t('search.any')], ...[250000, 1000000, 3000000, 8000000].map((v): [string, string] => [String(v), t('transfers.toValue', { amount: money(v) })])] },
+    { id: 'age', label: t('transfers.filterAge'), value: String(maxAge), set: v => setMaxAge(Number(v)),
+      opts: [['0', t('search.any')], ...[21, 24, 28, 32].map((n): [string, string] => [String(n), t('transfers.ageOrUnder', { n })])] },
+    { id: 'pers', label: t('search.persLabel'), value: persF, set: v => { setPersF(v); if (v !== 'ALL') noteUse('charFilter', true) },
+      opts: [['ALL', t('search.any')], ...PERSONALITIES.map((x): [string, string] => [x, persName(x)])] },
+    { id: 'trait', label: t('search.traitLabel'), value: traitF, set: v => { setTraitF(v); if (v !== 'ALL') noteUse('charFilter', true) },
+      opts: [['ALL', t('search.any')], ...TRAIT_NAMES.map((x): [string, string] => [x, traitName(x)])] },
+  ]
+  // the attributes are what the scouts can see (scout.attrRange)
+  const attrMinRow: FsRow = { id: 'attr-min', label: t('search.attrMin'), value: String(attrMin), set: v => setAttrMin(Number(v)),
+    opts: [40, 50, 60, 70, 80, 90].map((n): [string, string] => [String(n), t('search.atLeast', { n })]),
+    // it narrows nothing until an attribute is ticked
+    on: attrKeys.length > 0 }
+  const fsRow = (r: FsRow) => {
+    const open = fsOpen === r.id
+    return (
+      <div key={r.id} className="fs-item">
+        <button type="button" id={`fs-${r.id}`} className="fs-row" data-value={r.value} aria-expanded={open}
+          onClick={() => setFsOpen(open ? null : r.id)}>
+          <span className="fs-l">{r.label}</span>
+          <span className={`fs-v${r.on ?? r.value !== r.opts[0][0] ? ' on' : ''}`}>{r.opts.find(o => o[0] === r.value)?.[1] ?? ''}</span>
+        </button>
+        {open && (
+          <div className="fs-list" role="radiogroup" aria-label={r.label} data-fs-list={r.id}>
+            {r.opts.map(([v, name]) => (
+              <RadioRow key={v} on={v === r.value} name={name} data-v={v}
+                onClick={() => { r.set(v); setFsOpen(null); restart() }} />
+            ))}
+          </div>
+        )}
+      </div>
+    )
+  }
+  const resetAll = () => {
+    setDeal('transfer'); setPos('ALL'); setLeague('ALL'); setMaxVal(0); setMaxAge(0); setAttrKeys([]); setPersF('ALL'); setTraitF('ALL')
+    setListedOnly(false); setKeenOnly(false); setAffordOnly(false); setExpiringOnly(false); setWithInjured(true); restart()
+  }
+  const showN = t('search.show', { n: results.length === 120 ? t('transfers.best120') : results.length })
   return (
     <>
       {/* THE HEAD (2.0, as the Player page): the window's state in a word,
@@ -269,8 +355,9 @@ export default function Transfers() {
         ]}
         tabs={<Tabs value={xtab} onChange={setXtab} tabs={[
           { id: 'market', label: t('transfers.tabMarket') },
-          { id: 'scouting', label: t('transfers.tabScouting') },
-          { id: 'deals', label: t('transfers.tabDeals') },
+          { id: 'shortlist', label: t('transfers.tabShortlist') },
+          // a bid for one of yours needs an answer: the tab says how many
+          { id: 'deals', label: t('transfers.tabDeals'), n: offers.length },
         ]} />}>
         <WindowLine game={game} />
       </MkHead>
@@ -291,34 +378,43 @@ export default function Transfers() {
           .filter(Boolean)
         return (
           <Sheet className="mk-sheet ln">
-            {/* CONTRACT SITUATIONS: each man a door to his page, where the
-                renewal is made; what he is on and what he asks as figures */}
-            <Section className="ln-group" title={t('transfers.contractSituations')} help="transfers.renewals"
-              right={expiring.length > 0 ? <b className="k-n">{expiring.length}</b> : undefined}>
-              {expiring.length === 0 && <div className="mk-empty">{t('transfers.nothingUrgent')}</div>}
-              {expiring.map(p => {
-                const gazumped = committed.has(p.id)
-                const demand = renewalDemand(p)
-                return (
-                  <Door key={p.id} onGo={() => go('player', p.id)} className="mk-deal">
-                    <span className="mk-line">
-                      <Who game={game} p={p} />
-                      {/* THE NAME GIVES WAY, NOT THE VERDICT: "signed elsewhere" is the whole point of the row */}
-                      {p.retiring ? <Tag tone="danger">{t('transfers.retiring')}</Tag>
-                        : gazumped ? <Tag tone="danger">{t('transfers.signedElsewhere')}</Tag>
-                        : (p.wantsDeal ?? 0) > 0 ? <Tag tone="gold">{t('transfers.wantsADeal')}</Tag>
-                        : <Tag>{t('transfers.expiring')}</Tag>}
-                    </span>
-                    <FigureRow>
-                      <Figure size="sm" still value={p.age} label={t('squad.colAge')} />
-                      <Figure size="sm" value={fmtWage(p.wage)} label={t('search.colWage')} />
-                      <Figure size="sm" value={fmtWage(demand)} tone="gold" label={t('transfers.fAsks')} />
-                      <Figure size="sm" value={p.morale.toFixed(0)} unit="/10" label={t('player.morale')} />
-                    </FigureRow>
-                  </Door>
-                )
-              })}
-            </Section>
+            {/* BIDS FOR YOUR PLAYERS, ANSWERED HERE (Option A). They sat on
+                top of the market, where two of them pushed the list off the
+                first screen; Continue still stops on the Offers screen. */}
+            {offers.length > 0 && (
+              <Section className="ln-group" title={t('transfers.offersForYourPlayers')} right={<b className="k-n">{offers.length}</b>} data-bids>
+                {offers.map(o => {
+                  const p = game.players[o.playerId]
+                  const bidder = game.clubs[o.fromClubId]
+                  if (!p || !bidder) return null
+                  return (
+                    <div className="mk-bid" key={o.id} title={t('transfers.bidLine', { club: bidder.name, fee: fmtMoney(o.fee), player: p.name })}>
+                      <span className="mk-line">
+                        <Who game={game} p={p} sub={<><CrestT g={game} teamId={bidder.id} size={14} mr={4} />{bidder.short}</>} />
+                        {[7, 26, 27].includes(game.week) && <Tag tone="danger">{t('transfers.tagDeadline')}</Tag>}
+                        <b className="k-n mk-fee">{fmtMoney(o.fee)}</b>
+                      </span>
+                      <FigureRow>
+                        <Figure size="sm" value={fmtMoney(p.value)} label={t('squad.colValue')} />
+                        <Figure size="sm" still value={p.age} label={t('squad.colAge')} />
+                        <Figure size="sm" value={p.morale.toFixed(0)} unit="/10" label={t('player.morale')} />
+                      </FigureRow>
+                      <Steps tone="gold" at={o.countered ? 2 : 1} labels={bidSteps} />
+                      <div className="btn-row">
+                        <TwoStep className="btn gold mk-go" label={t('transfers.accept')} confirm={t('common.confirmSell')}
+                          onConfirm={() => { setMsg({ key: `offer:${o.id}`, text: respondToOffer(game, o.id, true) }); touch() }} />
+                        {/* ghost, not plain: the plain button is surface-3 on a surface-1 card,
+                            which on the light skins is the same colour twice, and the owner
+                            could not tell Demand More was a button at all (v1.2.6) */}
+                        <button className="btn ghost mk-out" onClick={() => { setMsg({ key: `offer:${o.id}`, text: counterIncomingOffer(game, o.id) }); touch() }}>{t('transfers.demandMore')}</button>
+                        <button className="btn danger mk-quiet warn" onClick={() => { setMsg({ key: `offer:${o.id}`, text: respondToOffer(game, o.id, false) }); touch() }}>{t('transfers.reject')}</button>
+                      </div>
+                      {msg?.key === `offer:${o.id}` && <div className="mk-reply sheet-log">{msg.text}</div>}
+                    </div>
+                  )
+                })}
+              </Section>
+            )}
             {/* AGREED AND WAITING ON THE WINDOW (1.9.19): a sale agreed while it
                 is shut leaves the man in the squad until it opens, and this
                 was the screen a manager looked on to find out why */}
@@ -353,21 +449,48 @@ export default function Transfers() {
                 ))}
               </Section>
             )}
+            {/* CONTRACT SITUATIONS: each man a door to his page, where the
+                renewal is made; what he is on and what he asks as figures */}
+            <Section className="ln-group" title={t('transfers.contractSituations')} help="transfers.renewals"
+              right={expiring.length > 0 ? <b className="k-n">{expiring.length}</b> : undefined}>
+              {expiring.length === 0 && <div className="mk-empty">{t('transfers.nothingUrgent')}</div>}
+              {expiring.map(p => {
+                const gazumped = committed.has(p.id)
+                const demand = renewalDemand(p)
+                return (
+                  <Door key={p.id} onGo={() => go('player', p.id)} className="mk-deal">
+                    <span className="mk-line">
+                      <Who game={game} p={p} />
+                      {/* THE NAME GIVES WAY, NOT THE VERDICT: "signed elsewhere" is the whole point of the row */}
+                      {p.retiring ? <Tag tone="danger">{t('transfers.retiring')}</Tag>
+                        : gazumped ? <Tag tone="danger">{t('transfers.signedElsewhere')}</Tag>
+                        : (p.wantsDeal ?? 0) > 0 ? <Tag tone="gold">{t('transfers.wantsADeal')}</Tag>
+                        : <Tag>{t('transfers.expiring')}</Tag>}
+                    </span>
+                    <FigureRow>
+                      <Figure size="sm" still value={p.age} label={t('squad.colAge')} />
+                      <Figure size="sm" value={fmtWage(p.wage)} label={t('search.colWage')} />
+                      <Figure size="sm" value={fmtWage(demand)} tone="gold" label={t('transfers.fAsks')} />
+                      <Figure size="sm" value={p.morale.toFixed(0)} unit="/10" label={t('player.morale')} />
+                    </FigureRow>
+                  </Door>
+                )
+              })}
+            </Section>
           </Sheet>
         )
       })()}
 
-      {/* THE SCOUTING TAB IS THE SCOUTING PAGE (owner: "It should have a
-          list and you click in for a scout report"). One body, Scouting.tsx,
-          with the verdicts cut to a short preview here and the whole list on
-          the Hub's own Scouting page. */}
-      {xtab === 'scouting' && <ScoutingBody preview />}
+      {/* THE SHORTLIST TAB: yours first, the scouts' five latest verdicts,
+          then one door to the Hub's Scouting page (Scouting.tsx) */}
+      {xtab === 'shortlist' && <ShortlistBody />}
 
       {loanDeal && (() => {
         const lp = game.players[loanDeal.id]
         const parent = lp?.clubId ? game.clubs[lp.clubId] : null
         const reply = msg?.key === `loan:${loanDeal.id}` ? msg.text : null
         const gone = !lp || lp.clubId === game.userClubId
+        const lenWord = (l: LoanLength) => t(`transfers.loanLen${l[0].toUpperCase()}${l.slice(1)}W`)
         return (
           <Veil onClose={() => setLoanDeal(null)} boxClassName="modal loan-sheet ln mk-modal">
             <div className="grab" />
@@ -390,18 +513,30 @@ export default function Transfers() {
             )}
             {!gone && (
               <div className="loan-deal">
-                <label className="meta">{t('transfers.loanLength')}
-                  <select className="inline-input" value={loanDeal.length}
-                    onChange={e => setLoanDeal({ ...loanDeal, length: e.target.value as LoanLength })}>
-                    {LOAN_LENGTHS.map(l => <option key={l} value={l}>{t(`transfers.loanLen${l[0].toUpperCase()}${l.slice(1)}`)}</option>)}
-                  </select>
-                </label>
-                <label className="meta">{t('transfers.loanShare')}
-                  <select className="inline-input" value={loanDeal.share}
-                    onChange={e => setLoanDeal({ ...loanDeal, share: Number(e.target.value) })}>
-                    {LOAN_SHARES.map(sh => <option key={sh} value={sh}>{t('transfers.loanSharePct', { n: Math.round(sh * 100) })}</option>)}
-                  </select>
-                </label>
+                {/* HOW LONG AND WHO PAYS: two rows of boxes, one tap each
+                    (Option A), where there were two dropdowns */}
+                <div className="loan-pick">
+                  <span className="loan-pick-l" id="loan-len-l">{t('transfers.loanLength')}</span>
+                  <div className="mk-boxes" role="radiogroup" aria-labelledby="loan-len-l">
+                    {LOAN_LENGTHS.map(l => (
+                      <button key={l} type="button" role="radio" aria-checked={loanDeal.length === l} data-loan-len={l}
+                        className={`mk-box${loanDeal.length === l ? ' on' : ''}`}
+                        title={t(`transfers.loanLen${l[0].toUpperCase()}${l.slice(1)}`)}
+                        onClick={() => setLoanDeal({ ...loanDeal, length: l })}>{lenWord(l)}</button>
+                    ))}
+                  </div>
+                </div>
+                <div className="loan-pick">
+                  <span className="loan-pick-l" id="loan-share-l">{t('transfers.loanShare')}</span>
+                  <div className="mk-boxes" role="radiogroup" aria-labelledby="loan-share-l">
+                    {LOAN_SHARES.map(sh => (
+                      <button key={sh} type="button" role="radio" aria-checked={loanDeal.share === sh} data-loan-share={sh}
+                        className={`mk-box${loanDeal.share === sh ? ' on' : ''}`}
+                        title={t('transfers.loanSharePct', { n: Math.round(sh * 100) })}
+                        onClick={() => setLoanDeal({ ...loanDeal, share: sh })}>{t('transfers.pctN', { n: Math.round(sh * 100) })}</button>
+                    ))}
+                  </div>
+                </div>
                 {lp && <div className="mk-fig mk-cost"><b className="k-n">{fmtWage(Math.round(lp.wage * loanDeal.share))}<small>{t('common.perWeek')}</small></b><span>{t('transfers.loanCostL')}</span></div>}
                 {/* said before you sign (1.9.13, loans.ts loanHasOption) */}
                 {lp && <div className="meta loan-opt">{t(loanHasOption(game, lp) ? 'transfers.loanOptYes' : 'transfers.loanOptNo')}</div>}
@@ -430,158 +565,89 @@ export default function Transfers() {
 
       {xtab === 'market' && (
       <Sheet className="mk-sheet ln">
-        {offers.length > 0 && (
-          <Section className="ln-group" title={t('transfers.offersForYourPlayers')} right={<b className="k-n">{offers.length}</b>}>
-            {offers.map(o => {
-              const p = game.players[o.playerId]
-              const bidder = game.clubs[o.fromClubId]
-              if (!p || !bidder) return null
-              return (
-                <div className="mk-bid" key={o.id} title={t('transfers.bidLine', { club: bidder.name, fee: fmtMoney(o.fee), player: p.name })}>
-                  <span className="mk-line">
-                    <Who game={game} p={p} sub={<><CrestT g={game} teamId={bidder.id} size={14} mr={4} />{bidder.short}</>} />
-                    {[7, 26, 27].includes(game.week) && <Tag tone="danger">{t('transfers.tagDeadline')}</Tag>}
-                    <b className="k-n mk-fee">{fmtMoney(o.fee)}</b>
-                  </span>
-                  <FigureRow>
-                    <Figure size="sm" value={fmtMoney(p.value)} label={t('squad.colValue')} />
-                    <Figure size="sm" still value={p.age} label={t('squad.colAge')} />
-                    <Figure size="sm" value={p.morale.toFixed(0)} unit="/10" label={t('player.morale')} />
-                  </FigureRow>
-                  <Steps tone="gold" at={o.countered ? 2 : 1} labels={bidSteps} />
-                  <div className="btn-row">
-                    <TwoStep className="btn gold mk-go" label={t('transfers.accept')} confirm={t('common.confirmSell')}
-                      onConfirm={() => { setMsg({ key: `offer:${o.id}`, text: respondToOffer(game, o.id, true) }); touch() }} />
-                    {/* ghost, not plain: the plain button is surface-3 on a surface-1 card,
-                        which on the light skins is the same colour twice, and the owner
-                        could not tell Demand More was a button at all (v1.2.6) */}
-                    <button className="btn ghost mk-out" onClick={() => { setMsg({ key: `offer:${o.id}`, text: counterIncomingOffer(game, o.id) }); touch() }}>{t('transfers.demandMore')}</button>
-                    <button className="btn danger mk-quiet warn" onClick={() => { setMsg({ key: `offer:${o.id}`, text: respondToOffer(game, o.id, false) }); touch() }}>{t('transfers.reject')}</button>
-                  </div>
-                  {msg?.key === `offer:${o.id}` && <div className="mk-reply sheet-log">{msg.text}</div>}
-                </div>
-              )
-            })}
-          </Section>
-        )}
-
-      {/* "120 found (best 120)" said the cap twice and paid for it in width:
-          the device matrix clipped "tap to bid" clean off at 360px. Once.
-          2.0: the count is the heading's reading, and "tap to bid" is behind
-          the "?" with the rest of how the market works. */}
-      <Section className="mk-market ln-group" title={t(deal === 'loan' ? 'transfers.loanMarket' : 'transfers.scoutTheMarket')}
-        help={deal === 'loan' ? 'transfers.loans' : 'transfers.market'}
-        right={<span data-mk-found>{found}</span>}>
-      {deal === 'loan' && <Meter label={t('transfers.onLoanNow')} level={loansIn(game, user)} max={MAX_LOANS_IN} tone="gold" />}
-      {/* EVERYONE, OR THE MEN WITHOUT A CLUB (1.9.16). Owner: "there should be a
-          filter option in transfer for free agents". It existed as an entry in
-          the League menu inside the filter sheet, and he never found it. Its
-          first home was a gold chip beside Budget and Wage room, and he called
-          that "a weird random place": those are facts, and this is a choice.
-          So it sits here, as the first choice of what to look at, above the
-          search it narrows. */}
-      {deal !== 'loan' && (
-        <div className="fa-switch" role="radiogroup" aria-label={t('transfers.scoutTheMarket')}>
-          <button type="button" role="radio" aria-checked={league !== 'FA'} className={league !== 'FA' ? 'on' : ''}
-            onClick={() => { setLeague('ALL'); setPage(0) }}>{t('squad.everyone')}</button>
-          <button type="button" role="radio" aria-checked={league === 'FA'} className={league === 'FA' ? 'on' : ''} data-fa-chip
-            onClick={() => { setLeague('FA'); setPage(0) }}>{t('transfers.freeAgents')}&nbsp;<b>{freeCount}</b></button>
+      {/* ---- THE MARKET, OPTION A (Craig, 9 Dec 2026) ----
+          The name search, full width; Buy, Loan or Free as one choice; one
+          row of boxes: Position, Can afford, Filters, then whatever else is
+          on, each with an x. The list follows at the team selection's
+          density, 25 men and then Show more. Bids for your players are on
+          Deals now. */}
+      <section className="k-sec mk-find">
+        <input className="inline-input mk-search" placeholder={t('transfers.nameOrClub')} aria-label={t('transfers.nameOrClub')} value={query}
+          onChange={e => { setQuery(e.target.value); restart() }} />
+        <div className="mk-boxes mk-deal-pick" role="radiogroup" aria-label={t('search.deal')}>
+          {(['buy', 'loan', 'free'] as const).map(c => (
+            <button key={c} type="button" role="radio" aria-checked={choice === c} data-deal={c}
+              className={`mk-box${choice === c ? ' on' : ''}`} onClick={() => pickChoice(c)}>
+              {t(c === 'buy' ? 'transfers.dealBuy' : c === 'loan' ? 'search.dealLoan' : 'transfers.dealFree')}
+            </button>
+          ))}
         </div>
+        {/* EVERYONE, OR THE MEN WITHOUT A CLUB (1.9.16) is Free above. Owner:
+            "there should be a filter option in transfer for free agents"; it
+            was an entry in the League menu inside the filter sheet, and he
+            never found it. */}
+        <div className="mk-filters" data-mk-filter-row>
+          <button type="button" className={`mk-box${pos !== 'ALL' ? ' on' : ''}`} data-mk-pos aria-haspopup="dialog"
+            onClick={() => setPosOpen(true)}>{pos === 'ALL' ? t('transfers.filterPosition') : posName(pos)}<span className="mk-caret" aria-hidden="true" /></button>
+          {/* WITHIN MY BUDGET: transfers only, a loan has its own terms */}
+          {deal === 'transfer' && (
+            <button type="button" className={`mk-box${affordOnly ? ' on' : ''}`} data-mk-afford aria-pressed={affordOnly}
+              onClick={() => { setAffordOnly(!affordOnly); restart() }}>{t('transfers.canAfford')}</button>
+          )}
+          <button type="button" className="mk-box" data-mk-filters aria-haspopup="dialog" onClick={() => setFiltersOpen(true)}>{t('search.filters')}</button>
+          {chips.map(c => (
+            <button key={c.key} type="button" className="mk-box on mk-chip" data-chip={c.key} aria-label={t('search.removeFilter', { name: c.label })}
+              onClick={() => { c.clear(); restart() }}>{c.label}<span className="mk-x" aria-hidden="true">×</span></button>
+          ))}
+        </div>
+        {deal === 'loan' && <Meter label={t('transfers.onLoanNow')} level={loansIn(game, user)} max={MAX_LOANS_IN} tone="gold" />}
+      </section>
+      {posOpen && (
+        <Veil onClose={() => setPosOpen(false)} boxClassName="modal pos-sheet ln mk-modal" role="dialog" label={t('transfers.filterPosition')}>
+          <div className="grab" />
+          <h3>{t('transfers.filterPosition')}</h3>
+          <div className="fs-list" role="radiogroup" aria-label={t('transfers.filterPosition')} data-pos-list>
+            {posOpts.map(([v, name]) => (
+              <RadioRow key={v} on={v === pos} name={name} data-v={v}
+                onClick={() => { setPos(v as Pos | 'ALL'); setPosOpen(false); restart() }} />
+            ))}
+          </div>
+        </Veil>
       )}
       {/* ---- ONE ROW, THEN A SHEET (1.8.0) ----
           Owner, 26 Sep 2026, circling the four rows of dropdowns and chips:
           "tidy this section up. Make it so its a filter and you select what
-          you want to see". The name search stays on the page because it is
-          the one thing typed every time; every other filter lives in a sheet
-          behind one button that says how many are on, and the columns are a
-          single View menu. */}
-      <div className="filter-line">
-        <input className="inline-input" placeholder={t('transfers.nameOrClub')} aria-label={t('transfers.nameOrClub')} value={query}
-          onChange={e => { setQuery(e.target.value); setPage(0) }}
-          style={{ flex: '2 1 0' }} />
-        <button className={`inline-input filter-btn${activeFilters ? ' on' : ''}`} onClick={() => setFiltersOpen(true)}>
-          {activeFilters ? t('search.filtersOn', { n: activeFilters }) : t('search.filters')}
-        </button>
-        <select className="inline-input" aria-label={t('search.view')} value={view} onChange={e => setView(e.target.value as SearchView)}>
-          {SEARCH_VIEWS.map(v => <option key={v} value={v}>{t(`search.view_${v}`)}</option>)}
-        </select>
-      </div>
+          you want to see". 2.0: the sheet is settings rows, the value on the
+          right, each opening a short list; the count and Reset stay at the
+          foot. */}
       {filtersOpen && (
-        <Veil onClose={() => setFiltersOpen(false)} boxClassName="modal filter-sheet ln mk-modal">
+        <Veil onClose={() => { setFiltersOpen(false); setFsOpen(null) }} boxClassName="modal filter-sheet ln mk-modal" role="dialog" label={t('search.filters')}>
           <div className="grab" />
           <h3>{t('search.filters')}</h3>
-          <div className="fs-grid">
-            <label htmlFor="fs-deal">{t('search.deal')}</label>
-            <select id="fs-deal" className="inline-input" value={deal} onChange={e => { setDeal(e.target.value as 'transfer' | 'loan'); setPage(0) }}>
-              <option value="transfer">{t('search.dealTransfer')}</option>
-              <option value="loan">{t('search.dealLoan')}</option>
-            </select>
-            <label htmlFor="fs-pos">{t('transfers.filterPosition')}</label>
-            <select id="fs-pos" className="inline-input" value={pos} onChange={e => { setPos(e.target.value as Pos | 'ALL'); setPage(0) }}>
-              <option value="ALL">{t('search.any')}</option>
-              {POS_ORDER.map(p => <option key={p} value={p}>{posName(p)}</option>)}
-            </select>
-            <label htmlFor="fs-league">{t('transfers.filterLeague')}</label>
-            <select id="fs-league" className="inline-input" value={league} onChange={e => { setLeague(e.target.value); setPage(0) }}>
-              <option value="ALL">{t('search.any')}</option>
-              {/* a free agent's league is nowhere, which makes this the natural
-                  place to find him (user: "you should be able to search for free
-                  agents on the transfer centre") */}
-              <option value="FA">{t('transfers.freeAgents')}</option>
-              {Object.values(game.comps).filter(c => c.type === 'league').map(c => (
-                <option key={c.id} value={c.id}>{compLabel(c.short)}</option>
-              ))}
-            </select>
-            <label htmlFor="fs-value">{t('transfers.filterValue')}</label>
-            <select id="fs-value" className="inline-input" value={maxVal} onChange={e => { setMaxVal(Number(e.target.value)); setPage(0) }}>
-              <option value={0}>{t('search.any')}</option>
-              <option value={250000}>{t('transfers.toValue', { amount: fmtMoney(250000).replace(/[.,]0(?=\D)/, '') })}</option>
-              <option value={1000000}>{t('transfers.toValue', { amount: fmtMoney(1000000).replace(/[.,]0(?=\D)/, '') })}</option>
-              <option value={3000000}>{t('transfers.toValue', { amount: fmtMoney(3000000).replace(/[.,]0(?=\D)/, '') })}</option>
-              <option value={8000000}>{t('transfers.toValue', { amount: fmtMoney(8000000).replace(/[.,]0(?=\D)/, '') })}</option>
-            </select>
-            <label htmlFor="fs-age">{t('transfers.filterAge')}</label>
-            <select id="fs-age" className="inline-input" value={maxAge} onChange={e => { setMaxAge(Number(e.target.value)); setPage(0) }}>
-              <option value={0}>{t('search.any')}</option>
-              {[21, 24, 28, 32].map(n => <option key={n} value={n}>{t('transfers.ageOrUnder', { n })}</option>)}
-            </select>
-            <label htmlFor="fs-pers">{t('search.persLabel')}</label>
-            <select id="fs-pers" className="inline-input" value={persF} onChange={e => { setPersF(e.target.value); if (e.target.value !== 'ALL') noteUse('charFilter', true); setPage(0) }}>
-              <option value="ALL">{t('search.any')}</option>
-              {PERSONALITIES.map(x => <option key={x} value={x}>{persName(x)}</option>)}
-            </select>
-            <label htmlFor="fs-trait">{t('search.traitLabel')}</label>
-            <select id="fs-trait" className="inline-input" value={traitF} onChange={e => { setTraitF(e.target.value); if (e.target.value !== 'ALL') noteUse('charFilter', true); setPage(0) }}>
-              <option value="ALL">{t('search.any')}</option>
-              {TRAIT_NAMES.map(x => <option key={x} value={x}>{traitName(x)}</option>)}
-            </select>
-            {/* the attributes are what the scouts can see (scout.attrRange) */}
-            <label htmlFor="fs-attr-min">{t('search.attrsLabel')}</label>
-            <select id="fs-attr-min" className="inline-input" aria-label={t('search.attrMin')} value={attrMin} onChange={e => { setAttrMin(Number(e.target.value)); setPage(0) }}>
-              {[40, 50, 60, 70, 80, 90].map(n => <option key={n} value={n}>{t('search.atLeast', { n })}</option>)}
-            </select>
-          </div>
+          <div className="fs-rows">{fsRows.map(fsRow)}</div>
           <div className="fs-attrs">
             {(persF !== 'ALL' || traitF !== 'ALL') && <div className="meta muted">{t('search.charHint')}</div>}
+            <div className="fs-sub">{t('search.attrsLabel')}</div>
             <div className="meta muted">{t('search.attrsHint')}</div>
+            <div className="fs-rows">{fsRow(attrMinRow)}</div>
             {ATTR_GROUPS.map(([title, keys]) => (
               <fieldset key={title} className="fs-attr-group">
                 <legend>{t(title)}</legend>
-                {keys.map(k => (
-                  <label key={k} className="fs-toggle">
-                    <input type="checkbox" checked={attrKeys.includes(k)} onChange={() => {
-                      setAttrKeys(attrKeys.includes(k) ? attrKeys.filter(x => x !== k) : [...attrKeys, k]); setPage(0)
-                    }} />
-                    <span>{attrName(k)}</span>
-                  </label>
-                ))}
+                <div className="fs-ticks">
+                  {keys.map(k => (
+                    <label key={k} className={`fs-toggle fs-tick${attrKeys.includes(k) ? ' on' : ''}`}>
+                      <input type="checkbox" checked={attrKeys.includes(k)} onChange={() => {
+                        setAttrKeys(attrKeys.includes(k) ? attrKeys.filter(x => x !== k) : [...attrKeys, k]); restart()
+                      }} />
+                      <span>{attrName(k)}</span>
+                    </label>
+                  ))}
+                </div>
               </fieldset>
             ))}
           </div>
           <div className="fs-toggles">
             {([
-              // the same switch as League: Free agents, said where he looks for it (1.9.16)
-              [league === 'FA', () => setLeague(league === 'FA' ? 'ALL' : 'FA'), 'search.onlyFree'],
               [listedOnly, () => setListedOnly(!listedOnly), 'search.onlyListed'],
               [keenOnly, () => setKeenOnly(!keenOnly), 'search.onlyInterested'],
               ...(deal === 'transfer' ? [[affordOnly, () => setAffordOnly(!affordOnly), 'search.onlyAffordable'] as [boolean, () => void, string]] : []),
@@ -589,39 +655,42 @@ export default function Transfers() {
               [withInjured, () => setWithInjured(!withInjured), 'search.includeInjured'],
             ] as [boolean, () => void, string][]).map(([on, flip, k]) => (
               <label key={k} className="fs-toggle">
-                <input type="checkbox" checked={on} onChange={() => { flip(); setPage(0) }} />
                 <span>{t(k)}</span>
+                <input type="checkbox" checked={on} onChange={() => { flip(); restart() }} />
               </label>
             ))}
           </div>
-          <div className="btn-row mk-btns">
-            <button className="btn ghost mk-quiet" onClick={() => {
-              setDeal('transfer'); setPos('ALL'); setLeague('ALL'); setMaxVal(0); setMaxAge(0); setAttrKeys([]); setPersF('ALL'); setTraitF('ALL')
-              setListedOnly(false); setKeenOnly(false); setAffordOnly(false); setExpiringOnly(false); setWithInjured(true); setPage(0)
-            }}>{t('search.reset')}</button>
-            <button className="btn gold mk-go" onClick={() => setFiltersOpen(false)}>
-              {t('search.show', { n: results.length === 120 ? t('transfers.best120') : results.length })}
-            </button>
+          <div className="btn-row mk-btns fs-foot">
+            <button className="btn ghost mk-quiet" data-fs-reset onClick={resetAll}>{t('search.reset')}</button>
+            <button className="btn gold mk-go" data-fs-show onClick={() => { setFiltersOpen(false); setFsOpen(null) }}>{showN}</button>
           </div>
         </Veil>
       )}
-      {pageRows.length === 0 ? (
+
+      {/* "120 found (best 120)" said the cap twice and paid for it in width.
+          The count is the list's heading, and "tap to bid" is behind the "?"
+          with the rest of how the market works; the columns choice sits at
+          the heading's right. */}
+      <Section className="mk-market ln-group" title={<span data-mk-found>{found}</span>}
+        help={deal === 'loan' ? 'transfers.loans' : 'transfers.market'}
+        right={
+          <select className="inline-input mk-cols" aria-label={t('search.view')} value={view} onChange={e => setView(e.target.value as SearchView)}>
+            {SEARCH_VIEWS.map(v => <option key={v} value={v}>{t(`search.view_${v}`)}</option>)}
+          </select>
+        }>
+      {rows.length === 0 ? (
         <div className="mk-empty">
           {t('transfers.noMatches', { listedHint: listedOnly ? t('transfers.listedHint') : '' })}
         </div>
       ) : (
         <div className="tblwrap x9-market">
-          <DataTable<Player> className="codefirst" rows={pageRows} rowKey={p => p.id}
+          <DataTable<Player> className="codefirst" rows={rows} rowKey={p => p.id}
             rowProps={p => rowNavTr(() => openRow(p.id))}
             focusKey="tr" sort={msortState} cols={view === 'general' ? GENERAL_COLS : view === 'contract' ? CONTRACT_COLS : attrCols(view)} />
         </div>
       )}
-      {pages > 1 && (
-        <div className="pager">
-          <button className="btn ghost mk-quiet" disabled={pageSafe === 0} onClick={() => setPage(pageSafe - 1)}>{t('transfers.prev')}</button>
-          <span className="k-n mk-page">{t('transfers.page', { n: pageSafe + 1, total: pages })}</span>
-          <button className="btn ghost mk-quiet" disabled={pageSafe >= pages - 1} onClick={() => setPage(pageSafe + 1)}>{t('transfers.next')}</button>
-        </div>
+      {results.length > rows.length && (
+        <button type="button" className="btn ghost mk-quiet mk-more" data-mk-more onClick={() => setShown(rows.length + STEP)}>{t('transfers.showMore')}</button>
       )}
       </Section>
       </Sheet>

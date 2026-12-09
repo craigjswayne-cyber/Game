@@ -147,27 +147,47 @@
 .k-h + .mk-bid { border-top: 0; padding-top: 4px; }
 .mk-bid:last-child { padding-bottom: 0; }
 
-/* ---------------------------------------------------------------- the market list */
-.app .content .ln .fa-switch { display: flex; gap: 24px; margin: 0 0 8px; }
-.app .content .ln .fa-switch button {
-  flex: none; min-height: 44px; padding: 8px 0; margin: 0; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0;
-  font-size: var(--t-b1); font-weight: var(--t-bw); color: var(--t-label);
+/* ---------------------------------------------------------------- the market (Option A, Craig 9 Dec)
+   search, then Buy / Loan / Free, then one row of filter boxes, then the
+   list. A box is a fill a shade lighter than the ground, no outline, 5px
+   corners; the chosen one a light green tint with its word in green. Never a
+   box round the list or a section. */
+.app .content .ln .mk-find { display: flex; flex-direction: column; gap: 12px; padding: 16px 0 12px; }
+.app .content .ln .mk-search {
+  width: 100%; box-sizing: border-box; margin: 0; min-height: 44px; padding: 8px 0;
+  background: none; border: 0; border-bottom: 1.5px solid var(--glass-line-2); border-radius: 0;
+  /* 18: the name typed every time, so a phone never zooms in on it */
+  font-size: var(--t-h2); font-weight: var(--t-bw); color: var(--t-value);
 }
-.app .content .ln .fa-switch button.on { color: var(--t-value); border-bottom-color: var(--primary); }
-.app .content .ln .fa-switch button b { font-family: var(--t-fig); font-weight: 700; color: var(--gold); }
-.app .content .ln .filter-line { display: flex; align-items: flex-end; gap: 12px; padding: 0 0 8px; margin: 0; }
-.app .content .ln :is(.filter-line, .fs-grid, .loan-deal) .inline-input, .ln :is(.fs-grid, .loan-deal) .inline-input {
-  margin: 0; min-height: 44px; padding: 8px 0; background: none; border: 0; border-bottom: 1.5px solid var(--glass-line-2); border-radius: 0;
-  font-size: var(--t-b1); font-weight: var(--t-bw); color: var(--t-value);
+.app .content .ln .mk-search:focus { outline: 0; border-bottom-color: var(--primary); }
+.mk-boxes { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; }
+.app .ln .mk-box {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; min-width: 44px; margin: 0; padding: 0 12px;
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent); border: 0; border-radius: 5px; box-shadow: none;
+  font: inherit; font-size: var(--t-b1); font-weight: var(--t-bw); line-height: 1.2; letter-spacing: 0; text-transform: none;
+  color: var(--t-label); white-space: nowrap; cursor: pointer;
 }
-/* the name typed every time: 18, so a phone never zooms in on it */
-.app .content .ln .filter-line > input.inline-input { font-size: var(--t-h2); }
-.app .content .ln :is(.filter-line, .fs-grid, .loan-deal) .inline-input:focus { outline: 0; border-bottom-color: var(--primary); }
-.app .content .ln .filter-line > .inline-input { width: auto; min-width: 0; }
-.app .content .ln .filter-line > input.inline-input { flex: 1 1 0; }
-.app .content .ln .filter-line > .filter-btn { flex: 0 0 auto; min-width: 0; padding: 8px 0; border-bottom-color: transparent; color: var(--t-label); }
-.app .content .ln .filter-line > .filter-btn.on { color: var(--primary); border-bottom-color: var(--primary); background: none; }
-.app .content .ln .filter-line > select.inline-input { flex: 0 1 auto; max-width: 9em; }
+.app .ln .mk-box.on { background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary); }
+.app .ln .mk-box:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+.app .content .ln .mk-deal-pick .mk-box { min-height: 44px; font-weight: var(--t-hw); }
+/* one row, never wrapped: it scrolls sideways when the boxes outrun it */
+.app .content .ln .mk-filters {
+  display: flex; gap: 8px; margin: 0 -20px; padding: 2px 20px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.app .content .ln .mk-filters::-webkit-scrollbar { display: none; }
+.app .content .ln .mk-filters > .mk-box { flex: none; min-height: 44px; }
+.mk-caret { width: 6px; height: 6px; margin: -3px 0 0 2px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); opacity: .8; }
+.app .ln .mk-x { font-size: var(--t-h2); line-height: 1; margin-right: -2px; }
+.mk-find .k-meter { margin: 0; }
+/* the columns choice at the heading's right */
+.app .content .ln .mk-market > .k-h select.mk-cols {
+  width: auto; max-width: 9em; min-height: 44px; margin: 0; padding: 8px 0; background: none; border: 0; border-radius: 0;
+  font-size: var(--t-b3); font-weight: var(--t-hw); letter-spacing: 0; text-transform: none; color: var(--primary);
+}
+.app .content .ln .mk-market { padding-top: 4px; }
+.app .ln .btn.mk-quiet.mk-more { width: 100%; margin-top: 4px; color: var(--primary); font-weight: var(--t-hw); }
+.app .content:not(.ticker) .mk-head .tab-bar.seg9 button b.tab-n { margin-left: 6px; font-family: var(--t-fig); font-size: var(--t-b3); font-weight: 700; color: var(--primary); }
+
 .mk-market .k-meter { margin-bottom: 12px; }
 .mk-sheet .tblwrap.x9-market {
   margin: 4px 0 0; background: none; border: 0; border-radius: 0; -webkit-backdrop-filter: none; backdrop-filter: none;
@@ -175,7 +195,7 @@
 }
 .app .content .ln .x9-market .dtable { width: 100%; }
 .app .content .ln .x9-market .dtable th { background: none; padding: 0 4px 4px; font-size: var(--t-b3); font-weight: var(--t-bw); letter-spacing: 0; text-transform: none; color: var(--t-label); }
-.app .content .ln .x9-market .dtable td { display: table-cell; padding: 8px 4px; vertical-align: middle; border-bottom: 1px solid var(--glass-line); background: none; }
+.app .content .ln .x9-market .dtable td { display: table-cell; padding: 5px 4px; vertical-align: middle; border-bottom: 1px solid var(--glass-line); background: none; }
 .app .content .ln .x9-market .dtable tbody tr:last-child td { border-bottom: 0; }
 .app .content .ln .x9-market .dtable :is(th, td):first-child { padding-left: 0; }
 .app .content .ln .x9-market .dtable :is(th, td):last-child { padding-right: 0; }
@@ -183,9 +203,9 @@
 .app .content .ln .mk-pos { font-family: var(--t-fig); font-size: var(--t-b3); font-weight: 700; color: var(--t-label); }
 /* the name takes the room the figures leave and is cut before they are */
 .x9-market .dtable.codefirst td.name { width: 100%; max-width: 0; line-height: 1.25; }
-.app .content .ln .mk-nm { display: block; font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.25; color: var(--t-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .content .ln .mk-nm { display: block; font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.2; color: var(--t-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app .content .ln .mk-nm .muted { font-weight: var(--t-bw); font-size: var(--t-b3); color: var(--t-label); }
-.app .content .ln .mk-nm-sub { display: flex; align-items: center; gap: 4px; margin-top: 2px; font-size: var(--t-b3); color: var(--t-label); overflow: hidden; white-space: nowrap; }
+.app .content .ln .mk-nm-sub { display: flex; align-items: center; gap: 4px; margin-top: 1px; font-size: var(--t-b3); line-height: 1.2; color: var(--t-label); overflow: hidden; white-space: nowrap; }
 .app .content .ln .x9-market .dtable td:is(.mk-fig, .x9-val, .mk-ca) {
   font-family: var(--t-fig); font-weight: 700; font-variant-numeric: tabular-nums; font-size: var(--t-b1); line-height: 1; white-space: nowrap; color: var(--t-value);
 }
@@ -201,15 +221,12 @@
 .mk-form .k-strip-b small { display: none; }
 .mk-form .k-strip-b i { min-height: 2px; border-radius: 1px 1px 0 0; }
 .app .content .ln .mk-form > b { font-family: var(--t-fig); font-size: var(--t-b3); line-height: 1; text-align: center; color: var(--t-label); }
-.app .content .ln .pager { gap: 16px; padding: 8px 0 0; }
-.app .content .ln .mk-page { font-family: var(--t-fig); font-size: var(--t-b3); color: var(--t-label); }
 .mk-market [data-mk-found] { display: inline-block; }
 .mk-market [data-mk-found]::first-letter { text-transform: uppercase; }
 .app .content .ln .mk-market > .k-h > :last-child { font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); }
 /* the headings that sort are a finger high */
 .app .content .ln .x9-market .dtable th.th-sort { padding-top: 0; padding-bottom: 0; }
 .x9-market .dtable th .th-btn { min-height: 44px; font: inherit; color: inherit; letter-spacing: 0; text-transform: none; }
-.x9-market .dtable th.th-sort:nth-child(3) .th-btn::after { left: -18px; }
 .x9-market .dtable th.num .th-btn { text-align: right; }
 
 /* ---------------------------------------------------------------- a sheet over the page (loan, filters) */
@@ -226,17 +243,55 @@
 .app .mk-modal.ln .mk-modal-head small { font-size: var(--t-b3); color: var(--t-label); }
 .app .mk-modal.ln .btn.mk-act { margin: 0 0 8px; }
 .app .loan-sheet.ln .loan-deal { display: flex; flex-direction: column; gap: 16px; padding: 8px 0 16px; }
-.app .loan-sheet.ln .loan-deal > label.meta { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: var(--t-b3); color: var(--t-label); }
+.app .loan-sheet.ln .loan-pick { display: flex; flex-direction: column; gap: 8px; }
+.app .loan-sheet.ln .loan-pick-l { font-size: var(--t-b3); color: var(--t-label); }
+.app .mk-modal.ln .mk-boxes .mk-box { min-height: 44px; padding: 0 4px; }
 .app .loan-sheet.ln .loan-opt { font-size: var(--t-b3); line-height: 1.45; color: var(--t-value); }
 .app .loan-sheet.ln .mk-cost { padding-top: 4px; }
-.app .loan-sheet.ln .mk-btns, .app .filter-sheet.ln .mk-btns { margin-top: 16px; }
-.app .filter-sheet.ln .fs-grid { gap: 4px 16px; }
-.app .filter-sheet.ln .fs-grid > label { font-size: var(--t-b3); color: var(--t-label); }
-.app .filter-sheet.ln .fs-attrs .meta { margin: 16px 0 4px; font-size: var(--t-b3); line-height: 1.45; color: var(--t-label); }
-.app .filter-sheet.ln .fs-attr-group { margin: 8px 0 0; padding: 0; border: 0; }
-.app .filter-sheet.ln .fs-attr-group legend { padding: 8px 0 4px; font-size: var(--t-b3); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label); }
-.app .filter-sheet.ln .fs-toggle { gap: 12px; min-height: 44px; font-size: var(--t-b1); color: var(--t-value); }
-.app .filter-sheet.ln .fs-toggles { margin-top: 16px; padding-top: 8px; }
+.app .loan-sheet.ln .mk-btns { margin-top: 16px; }
+/* the filter sheet: settings rows, the name left and the value right; a
+   row opens its short list under it */
+.app .filter-sheet.ln .fs-rows { display: flex; flex-direction: column; }
+.app .mk-modal.ln .fs-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; margin: 0; padding: 0;
+  background: none; border: 0; border-bottom: 1px solid var(--glass-line); border-radius: 0; text-align: left; cursor: pointer; color: var(--t-value);
+}
+.app .mk-modal.ln .fs-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.app .mk-modal.ln .fs-l { font-size: var(--t-b1); color: var(--t-value); }
+.app .mk-modal.ln .fs-v { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--t-b1); color: var(--t-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app .mk-modal.ln .fs-v.on { color: var(--primary); font-weight: var(--t-hw); }
+.app .mk-modal.ln .fs-v::after { content: '›'; font-size: var(--t-h2); line-height: 1; color: var(--t-label); }
+.app .mk-modal.ln .fs-row[aria-expanded="true"] .fs-v::after { transform: rotate(90deg); }
+.app .mk-modal.ln .fs-list { padding: 0 0 8px 8px; }
+.app .mk-modal.ln .fs-list .ln-radio { padding: 12px 0; }
+.app .mk-modal.ln .ln-radio-n { font-size: var(--t-b1); color: var(--t-label); }
+.app .mk-modal.ln .ln-radio.on .ln-radio-n { color: var(--t-value); font-weight: var(--t-hw); }
+.app .pos-sheet.ln > h3 { padding-bottom: 8px; }
+.app .filter-sheet.ln .fs-attrs { margin-top: 16px; padding-top: 0; border-top: 0; }
+.app .filter-sheet.ln .fs-sub { padding: 8px 0 0; font-size: var(--t-b3); letter-spacing: .6px; text-transform: uppercase; color: var(--t-label); }
+.app .filter-sheet.ln .fs-attrs .meta { margin: 4px 0 4px; font-size: var(--t-b3); line-height: 1.45; color: var(--t-label); }
+.app .filter-sheet.ln .fs-attr-group { display: block; margin: 12px 0 0; padding: 0; border: 0; }
+.app .filter-sheet.ln .fs-attr-group legend { padding: 0 0 8px; font-family: var(--t-font); font-size: var(--t-b3); font-weight: var(--t-bw); letter-spacing: 0; text-transform: none; color: var(--t-label); }
+/* an attribute is a tick in a small box: the box is the target, the tick its state */
+.app .filter-sheet.ln .fs-ticks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.app .filter-sheet.ln .fs-toggle.fs-tick {
+  position: relative; justify-content: center; gap: 0; min-height: 44px; padding: 0 6px;
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent); border-radius: 5px;
+  font-size: var(--t-b3); color: var(--t-label); text-align: center;
+}
+.app .filter-sheet.ln .fs-toggle.fs-tick > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.app .filter-sheet.ln .fs-toggle.fs-tick > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .filter-sheet.ln .fs-toggle.fs-tick.on { background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--primary); font-weight: var(--t-hw); }
+.app .filter-sheet.ln .fs-toggle.fs-tick:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+/* the yes-or-no filters: a row each, the words left and the tick right */
+.app .filter-sheet.ln .fs-toggles { display: flex; flex-direction: column; gap: 0; margin-top: 16px; padding-top: 0; border-top: 0; }
+.app .filter-sheet.ln .fs-toggles > .fs-toggle { justify-content: space-between; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--glass-line); font-size: var(--t-b1); color: var(--t-value); }
+/* the count and Reset stay at the foot, however tall the sheet */
+.app .filter-sheet.ln .btn-row.fs-foot {
+  position: sticky; bottom: calc(-1 * (var(--safe-area-inset-bottom, 0px) + 16px)); z-index: 1;
+  margin: 16px -20px 0; padding: 12px 20px calc(var(--safe-area-inset-bottom, 0px) + 16px);
+  background: var(--glass-tone); border-top: 1px solid var(--glass-line);
+}
 
 /* ---------------------------------------------------------------- a bid to answer (Offers.tsx) */
 /* two marks with a figure between them, as the scoreboard sets two sides */
