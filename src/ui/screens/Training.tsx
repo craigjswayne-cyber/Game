@@ -264,9 +264,9 @@ function StaffPanel() {
   const roles = Object.keys(STAFF_INFO) as StaffRole[]
   return (
     /* THE BACKROOM ON ONE SHEET (2.0, the approved look): a post to a row.
-       The post and what he costs on the first line, his flag, name and
-       badge pips on the second, his three doors as words along the foot;
-       a hairline between posts, no boxes and no discs. */
+       His flag, name and badge pips on the first line, the post and what he
+       costs on the second, his doors as words on the right; a hairline
+       between posts, no boxes and no discs. */
     <Sheet className="tr9-sheet ln" data-tr="staff">
       {/* THE BOARD'S FUND, IF THERE IS ONE (boardroom.ts). It is spent before
           the club's own balance, so without a line here a manager would see
@@ -286,34 +286,24 @@ function StaffPanel() {
           const said = msg?.role === role ? msg.text : null
           return (
             <div className="staff9-row" key={role} data-role={role}>
+              {/* A POST TO A ROW (Craig, 9 Dec: "a tighter list"): his name
+                  over the post and what he costs on the left, his doors as
+                  words on the right */}
               <div className="staff-card">
-                <div className="staff-top">
-                  <span className="staff-post">{t(info.name)}</span>
-                  {p && <span className="staff-cost">
-                    {t('training.staffLine', { age: p.age, wage: fmtWage(p.wage) })}
-                    {(p.passed ?? 0) > 0 ? t(p.passed === 1 ? 'training.badgeHere' : 'training.badgesHere', { n: p.passed ?? 0 }) : ''}
-                  </span>}
-                </div>
-                {p ? (
-                  <>
+                <div className="staff-text">
+                  {p ? (
                     <div className="staff-name">
                       <Flag code={p.nat} /> <span className="nm">{p.name}</span> <Pips n={p.tier} of={3} tone={p.tier >= 3 ? 'gold' : undefined} label={badgeLabel(p.tier)} />
                     </div>
-                    {p.course && <div className="staff-st warn">
-                      {t(weeksLeft === 1 ? 'training.onCourseOne' : 'training.onCourse', { badge: badgeLabel(p.course.toTier).toLowerCase(), n: weeksLeft })}
-                    </div>}
-                    {!p.course && (p.retakeAt ?? 0) > abs && (
-                      <div className="staff-st bad">
-                        {t(weeksBetween100(p.retakeAt!, abs) === 1 ? 'training.failedRetakeOne' : 'training.failedRetake', { g: p.g ?? 'm', n: weeksBetween100(p.retakeAt!, abs) })}
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <div className="staff-name vacant">{t('training.vacant')}</div>
-                    <div className="staff-st">{t(info.desc)}</div>
-                  </>
-                )}
+                  ) : <div className="staff-name vacant">{t('training.vacant')}</div>}
+                  <div className="staff-top">
+                    <span className="staff-post">{t(info.name)}</span>
+                    {p && <span className="staff-cost">
+                      {' · '}{t('training.staffLine', { age: p.age, wage: fmtWage(p.wage) })}
+                      {(p.passed ?? 0) > 0 ? t(p.passed === 1 ? 'training.badgeHere' : 'training.badgesHere', { n: p.passed ?? 0 }) : ''}
+                    </span>}
+                  </div>
+                </div>
                 <div className="staff-acts">
                   {/* the seat can be emptied without a replacement lined up
                       (owner, v1.2.7): eight weeks of his wage, asked twice */}
@@ -336,6 +326,15 @@ function StaffPanel() {
                   </button>
                 </div>
               </div>
+              {p?.course && <div className="staff-st warn">
+                {t(weeksLeft === 1 ? 'training.onCourseOne' : 'training.onCourse', { badge: badgeLabel(p.course.toTier).toLowerCase(), n: weeksLeft })}
+              </div>}
+              {p && !p.course && (p.retakeAt ?? 0) > abs && (
+                <div className="staff-st bad">
+                  {t(weeksBetween100(p.retakeAt!, abs) === 1 ? 'training.failedRetakeOne' : 'training.failedRetake', { g: p.g ?? 'm', n: weeksBetween100(p.retakeAt!, abs) })}
+                </div>
+              )}
+              {!p && <div className="staff-st">{t(info.desc)}</div>}
               {/* THE REASON THE BUTTON IS GREY, under the button. A disabled
                   control with nothing next to it is the same bug in a new
                   costume: the manager still cannot tell whether the game is

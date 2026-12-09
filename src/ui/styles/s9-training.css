@@ -64,14 +64,15 @@
 /* ---- the backroom: a post to a row, no discs ---- */
 .app .content .tr9-sheet.ln .tr9-fund { font-size: var(--t-b3); color: var(--t-label); }
 .app .content .tr9-sheet.ln .tr9-fund b { margin-left: 4px; font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--gold); }
-.app .content .tr9-sheet.ln .staff9-row { padding: 16px 0 8px; border-bottom: 1px solid var(--glass-line); }
-.app .content .tr9-sheet.ln .staff9-row:first-child { padding-top: 0; }
+.app .content .tr9-sheet.ln .staff9-row { padding: 4px 0; border-bottom: 1px solid var(--glass-line); }
 .app .content .tr9-sheet.ln .staff9-row:last-child { border-bottom: 0; }
-.app .content .tr9-sheet.ln .staff-card { display: flex; flex-direction: column; gap: 4px; }
-.app .content .tr9-sheet.ln .staff-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.app .content .tr9-sheet.ln .staff-post { font-size: var(--t-b3); color: var(--t-label); }
-.app .content .tr9-sheet.ln .staff-cost { font-size: var(--t-b3); color: var(--t-label); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.app .content .tr9-sheet.ln .staff-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--t-h2); font-weight: var(--t-hw); line-height: 1.25; color: var(--t-value); }
+/* a post to a row (Craig, 9 Dec: "a tighter list"): name over post on the left, the doors on the right */
+.app .content .tr9-sheet.ln .staff-card { display: flex; flex-direction: row; align-items: center; gap: 12px; min-height: 44px; }
+.app .content .tr9-sheet.ln .staff-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.app .content .tr9-sheet.ln .staff-top { display: flex; justify-content: flex-start; align-items: baseline; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--t-b3); line-height: 1.3; color: var(--t-label); }
+.app .content .tr9-sheet.ln .staff-post { flex: none; font-size: var(--t-b3); color: var(--t-label); white-space: nowrap; }
+.app .content .tr9-sheet.ln .staff-cost { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: var(--t-b3); color: var(--t-label); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.app .content .tr9-sheet.ln .staff-name { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.25; color: var(--t-value); }
 .app .content .tr9-sheet.ln .staff-name .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app .content .tr9-sheet.ln .staff-name.vacant { color: var(--t-label); }
 .app .content .tr9-sheet.ln .staff-name .k-pips, .app .content .tr9-sheet.ln .staff-cand-n .k-pips { width: 40px; flex: none; }
@@ -79,20 +80,20 @@
 .app .content .tr9-sheet.ln :is(.staff-st, .staff-st span).bad { color: var(--danger); }
 .app .content .tr9-sheet.ln :is(.staff-st, .staff-st span).warn { color: var(--gold); }
 .app .content .tr9-sheet.ln .staff-st span.ok { color: var(--primary); }
-/* his three doors as words: Sack quiet on the left, the rest green on the right */
-.app .content .tr9-sheet.ln .staff-acts { display: flex; align-items: center; gap: 16px; margin-top: 4px; }
+/* his doors as words on the row's right: Sack quiet, the rest green */
+.app .content .tr9-sheet.ln .staff-acts { flex: none; display: flex; align-items: center; gap: 8px; }
 .app .content .tr9-sheet.ln .staff-acts > * {
-  flex: 0 0 auto; min-height: 44px; min-width: 44px; padding: 0; margin: 0; background: none; border: 0; border-radius: 0; box-shadow: none;
+  /* 44px taps: 14-club.css holds these at 36px with !important */
+  flex: 0 0 auto; min-height: 44px !important; min-width: 44px; padding: 0; margin: 0; background: none; border: 0; border-radius: 0; box-shadow: none;
   font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--primary); text-transform: none; letter-spacing: 0;
 }
-.app .content .tr9-sheet.ln .staff-acts > .staff-sack { margin-right: auto; color: var(--t-label); }
+.app .content .tr9-sheet.ln .staff-acts > .staff-sack { color: var(--t-label); }
 .app .content .tr9-sheet.ln .staff-acts > .staff-sack.armed { color: var(--danger); }
-.app .content .tr9-sheet.ln .staff-acts > :only-child { margin-left: auto; }
 .app .content .tr9-sheet.ln .staff-acts > .staff-assess .staff-fee { margin-left: 4px; font-weight: var(--t-bw); }
 .app .content .tr9-sheet.ln .staff-acts > button:disabled { color: var(--text-muted); }
-.app .content .tr9-sheet.ln .staff-said { margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--glass-line); font-size: var(--t-b3); color: var(--t-value); }
+.app .content .tr9-sheet.ln .staff-said { margin-top: 4px; padding: 8px 0 4px; border-top: 1px solid var(--glass-line); font-size: var(--t-b3); color: var(--t-value); }
 /* the market: a candidate a row, Appoint as a word */
-.app .content .tr9-sheet.ln .staff-cand { display: flex; align-items: center; gap: 16px; padding: 8px 0; border-top: 1px solid var(--glass-line); }
+.app .content .tr9-sheet.ln .staff-cand { display: flex; align-items: center; gap: 12px; padding: 4px 0; border-top: 1px solid var(--glass-line); }
 .app .content .tr9-sheet.ln .staff-cand-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .app .content .tr9-sheet.ln .staff-cand-n { display: flex; align-items: center; gap: 8px; font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); }
 .app .content .tr9-sheet.ln .staff-appoint {
