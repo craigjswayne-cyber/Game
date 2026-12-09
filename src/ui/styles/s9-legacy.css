@@ -38,7 +38,7 @@
 /* the dream */
 .app .content .ln .lg9-dream-t { display: block; margin-bottom: 8px; font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--t-value); }
 .app .content .ln .lg9-dream .k-bar { padding: 4px 0; }
-.app .content .ln.lg9 .k-track { height: 4px; background: color-mix(in srgb, var(--text-primary) 10%, transparent); }
+.app .content .ln.lg9 .k-track { height: 4px; background: var(--glass-line); }
 .lg9-chips { margin: 0; padding: 0; }
 /* the ending */
 .lg9-grade { display: flex; align-items: baseline; gap: 8px; margin: 8px 0; }
@@ -55,7 +55,7 @@
 .lg9-money .t9-f:nth-child(2) { grid-column: span 2; }
 .app .content .ln.lg9 .k-ring > b { font-family: var(--t-fig); font-size: var(--t-b1); font-weight: var(--t-hw); color: var(--t-value); }
 .app .content .ln.lg9 .k-ring-l { font-size: var(--t-b3); color: var(--t-label); text-align: center; }
-.app .content .ln.lg9 .k-ring-t { stroke: color-mix(in srgb, var(--text-primary) 12%, transparent); }
+.app .content .ln.lg9 .k-ring-t { stroke: var(--glass-line); }
 /* the book and the coaches: a label, the figure, a quiet word */
 .lg9 .dash-line { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 4px 0; border-top: 1px solid var(--glass-line); }
 .lg9 .k-h + .dash-line { border-top: 0; }

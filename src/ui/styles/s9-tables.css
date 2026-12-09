@@ -75,7 +75,7 @@
 .lt9 .ltable tr.z-down td.lt9-rank { border-left-color: var(--danger); }
 .app .content .ln .lt9 .ltable tr.cut td { border-bottom: 1px dashed var(--glass-line-2); }
 /* your side: bold over a faint wash of the action colour, no marker */
-.app .content .ln .lt9 .ltable tr.me td { background: color-mix(in srgb, var(--primary) 9%, transparent); font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .ln .lt9 .ltable tr.me td { background: var(--row-selected-bg); font-weight: var(--t-hw); color: var(--t-value); }
 .app .content .ln .lt9 .ltable tr.me td.num { color: var(--t-value); }
 .lt9 .ltable tr.me td.lt9-rank::before, .lt9 .ltable tr.me td:first-child::before { display: none; }
 /* the move since the last round: a small arrow by the place */
@@ -139,8 +139,8 @@
 .app .content .ln .ss9-board.wide .ss9-row .k-bar-n { font-family: var(--t-font); font-size: var(--t-b3); font-weight: var(--t-bw); }
 .app .content .ln .ss9-sub { font-size: var(--t-b3); color: var(--t-label); }
 .app .content .ln .ss9-row.me .k-bar-l, .app .content .ln .ss9-top.me b { font-weight: var(--t-hw); }
-.app .content .ln .ss9-row .k-track { height: 4px; background: color-mix(in srgb, var(--text-primary) 10%, transparent); }
-.app .content .ln .ss9-row .k-track > i { background: color-mix(in srgb, var(--text-primary) 55%, transparent); }
+.app .content .ln .ss9-row .k-track { height: 4px; background: var(--glass-line); }
+.app .content .ln .ss9-row .k-track > i { background: var(--text-secondary); }
 .app .content .ln .ss9-row.me .k-track > i { background: var(--primary); }
 .app .content .ln .k-code { font-family: var(--t-fig); font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--t-label); }
 .app .content .ln .ss9-top .k-code { font-size: var(--t-b1); color: var(--t-value); }
@@ -151,7 +151,7 @@
 .app .content .ln .ss9-duel-t span { font-size: var(--t-b3); color: var(--t-label); }
 .ss9-duel-b { display: flex; gap: 2px; height: 4px; margin-top: 4px; border-radius: 2px; overflow: hidden; }
 .ss9-duel-b i:first-child { background: var(--primary); }
-.ss9-duel-b i:last-child { flex: 1; background: color-mix(in srgb, var(--text-primary) 30%, transparent); }
+.ss9-duel-b i:last-child { flex: 1; background: var(--glass-line-2); }
 .app .content .ln .ss9-none { padding: 8px 0; font-size: var(--t-b1); color: var(--t-label); }
 
 /* ---------------------------------------------------------------- Roll of honour (History.tsx) */

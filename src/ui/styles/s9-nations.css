@@ -31,7 +31,7 @@
 .n9w-lane::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--glass-line); }
 .n9w-lane i { position: absolute; top: 10px; height: 4px; border-radius: 2px; background: var(--gold); }
 .n9w-run.live i { background: var(--primary); }
-.n9w-run.done i { background: color-mix(in srgb, var(--text-primary) 35%, transparent); }
+.n9w-run.done i { background: var(--glass-line-2); }
 .app .content .ln .n9w-run.done > span:first-child { color: var(--t-label); }
 .n9w-lane u { position: absolute; top: 4px; bottom: 4px; width: 1px; background: var(--text-primary); }
 /* the squad, a tap away */
@@ -59,7 +59,7 @@
 .app .content .ln .n9w-ranks th:first-child, .app .content .ln .n9w-ranks td.n9w-rk { padding-left: 0; text-align: left; }
 .app .content .ln .n9w-ranks td.n9w-rk { white-space: nowrap; color: var(--t-label); font-variant-numeric: tabular-nums; }
 .app .content .ln .n9w-ranks td.n9w-pts { font-family: var(--t-fig); font-weight: var(--t-hw); color: var(--t-value); font-variant-numeric: tabular-nums; }
-.app .content .ln .n9w-ranks tr.me td { background: color-mix(in srgb, var(--primary) 9%, transparent); font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .ln .n9w-ranks tr.me td { background: var(--row-selected-bg); font-weight: var(--t-hw); color: var(--t-value); }
 .n9w-ranks tr.me td:first-child::before, .n9w-table .ltable td.lt9-rank::before { display: none; }
 .n9w-nat { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .n9w-nat > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -77,13 +77,13 @@
 .c9-top > .c9-figs { flex: 1; min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .app .content .ln.c9 .k-ring > b { font-family: var(--t-fig); font-size: var(--t-b1); font-weight: var(--t-hw); color: var(--t-value); }
 .app .content .ln.c9 .k-ring-l { font-size: var(--t-b3); color: var(--t-label); text-align: center; }
-.app .content .ln.c9 .k-ring-t { stroke: color-mix(in srgb, var(--text-primary) 12%, transparent); }
+.app .content .ln.c9 .k-ring-t { stroke: var(--glass-line); }
 .c9-rec { padding: 16px 0 4px; margin-top: 16px; border-top: 1px solid var(--glass-line); }
 .c9-rec > .c9-figs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .c9-recbar { display: flex; gap: 2px; height: 4px; margin-top: 12px; border-radius: 2px; overflow: hidden; }
 .c9-recbar i { min-width: 0; }
 .c9-recbar i.w { background: var(--primary); }
-.c9-recbar i.d { background: color-mix(in srgb, var(--text-primary) 45%, transparent); }
+.c9-recbar i.d { background: var(--text-secondary); }
 .c9-recbar i.l { background: var(--danger); }
 .app .content .ln .c9-isles { padding: 16px 0 4px; font-family: var(--t-fig); font-size: var(--t-h2); font-weight: var(--t-hw); color: var(--t-value); }
 /* a man: his code, name over club, a tag, the one action */
@@ -147,4 +147,4 @@
 .app .content .ln .c9-tile span:not(.k-code) { max-width: 100%; font-size: var(--t-b3); color: var(--t-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .c9-tile.barred { opacity: .5; }
 .app .content .ln.c9 .k-bar { padding: 8px 0; }
-.app .content .ln.c9 .k-track { height: 4px; background: color-mix(in srgb, var(--text-primary) 10%, transparent); }
+.app .content .ln.c9 .k-track { height: 4px; background: var(--glass-line); }

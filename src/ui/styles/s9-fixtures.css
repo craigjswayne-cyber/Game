@@ -40,7 +40,7 @@
 .app .content .ln .fx9-list td:is(.fx9-date, .fx9-comp) { font-size: var(--t-b3); color: var(--t-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app .content .ln .fx9-list td.fx9-res { white-space: nowrap; font-family: var(--t-fig); font-weight: var(--t-hw); font-variant-numeric: tabular-nums; }
 .app .content .ln .fx9-list td.fx9-res .muted { font-family: var(--t-font); font-weight: var(--t-bw); color: var(--t-label); }
-.app .content .ln .fx9-list tr.next-fx td { background: color-mix(in srgb, var(--primary) 9%, transparent); font-weight: var(--t-hw); }
+.app .content .ln .fx9-list tr.next-fx td { background: var(--row-selected-bg); font-weight: var(--t-hw); }
 .app .content .ln .fx9-list tr.next-fx td:first-child::before { display: none; }
 .fx9-opp { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .app .content .ln .fx9-ha { flex: none; width: 12px; text-align: center; font-size: var(--t-b3); color: var(--t-label); }
