@@ -162,7 +162,7 @@
    screen edge ("watch the clipping of text on the sides") */
 .loan-sheet .loan-deal { display: flex; flex-direction: column; gap: 10px; padding: 4px 14px 0; }
 .loan-sheet .loan-deal label { display: flex; flex-direction: column; gap: 4px; font-size: 0.6875rem; text-transform: uppercase; letter-spacing: .4px; }
-.mentor-intro { margin: 0 14px 8px; }
+.mentor-intro { margin: 0 16px 8px; }
 .mp-grid td.shirt { text-align: right; padding-right: 8px; color: var(--text-muted); }
 .dtable td.attr-cell { font-variant-numeric: tabular-nums; white-space: nowrap; }
 

@@ -5,9 +5,8 @@ import { useStore } from '../../store'
 import { CHEM_SLOTS, careerRows, chemKey, chemTier, fmtMoney, grudgeReason, POS_ORDER, seasonLabel } from '../../game/model'
 import '../styles/s9-common.css'
 import '../styles/s9-club.css'
-import { Bar, Figure, FigureRow, Notes, Ring, Section, Sheet, StatGrid, TagRow, Timeline } from '../kit/index'
+import { Bar, Code, Figure, FigureRow, Notes, Ring, Section, Sheet, StatGrid, TagRow, Timeline } from '../kit/index'
 import { Crest, FormPill, Nat, PosBadge, Stars } from '../components'
-import { Disc } from '../Disc'
 import { nationName } from '../../game/nations'
 import { squadValue, starPlayerIds } from '../../game/analysis'
 import { activeFeuds, reconcileChance, reconcileFeud } from '../../game/gossip'
@@ -62,7 +61,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
             under its corner, the name, three figures; every other line about
             the club one tap away */}
         <div className="cl9-id">
-          <span className="crest9"><Crest club={club} size={52} mr={0} /><Disc club={club} size={22} /></span>
+          <span className="crest9"><Crest club={club} size={52} mr={0} /></span>
           <div className="cl9-name">
             <h3>{club.name}</h3>
             <div className="meta">{compLabel(league?.name) ?? ''}</div>
@@ -232,7 +231,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                 {/* the most capped man leads; the rest are bars against him */}
                 {book.map((l, i) => (
                   <div key={i} className="cl9-leg" title={`${l.name}: ${l.apps} ${t('club.colApps')}, ${l.tries} ${t('club.colTries')}, ${l.pts} ${t('squad.colPts')}`}>
-                    <Disc club={club} num={i + 1} size={30} label={`${i + 1}`} />
+                    <b className="k-n cl9-code">{i + 1}</b>
                     <span className="cl9-leg-n">{l.name}<small>{l.tries} {t('club.colTries')} · {l.pts} {t('squad.colPts')}</small></span>
                     <Bar value={l.apps} max={top} tone={i === 0 ? 'gold' : undefined} />
                     <b className="k-n">{l.apps}</b>
@@ -252,7 +251,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                 )}
                 {tots && (
                   <div className="cl9-row">
-                    <Disc club={club} size={30} />
+                    <span className="cl9-code" aria-hidden="true" />
                     <span className="cl9-row-b">{t('club.tryOfSeason').replace(/[:：]\s*$/, '')}<small>{tots.name}, {tots.min}&apos;{t('club.vsClub', { club: tots.opp })}</small></span>
                   </div>
                 )}
@@ -366,7 +365,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                 </div>
                 {rows.map(({ p, why }) => (
                   <div key={p.id} className="cl9-row tap" {...rowNav(() => go('player', p.id))}>
-                    <Disc club={club} num={p.pos} size={30} label={p.pos} />
+                    <span className="cl9-code"><Code>{p.pos}</Code></span>
                     <span className="cl9-row-b">{p.name}<small>{why.join(' · ')}</small></span>
                     <b className={`k-n cl9-fig${p.morale <= 4 ? ' bad' : p.morale > 6 ? ' good' : ''}`}>{p.morale.toFixed(0)}</b>
                   </div>
@@ -387,7 +386,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                   return (
                     <div key={`${f.a}_${f.b}`} className="rift-row cl9-rift">
                       <div className="cl9-row">
-                        <span className="cl9-pair"><Disc club={club} num={a.pos} size={30} label={a.pos} /><Disc club={club} num={b.pos} size={30} label={b.pos} /></span>
+                        <span className="cl9-code cl9-pair"><Code>{a.pos}</Code><Code>{b.pos}</Code></span>
                         <span className="cl9-row-b">{t('club.riftPair', { a: a.name, b: b.name })}<small>{t('club.riftLine', { week: f.week })}</small></span>
                         <b className="k-n cl9-fig" title={t('club.shakeOnIt', { pct })}>{asked ? '' : `${pct}%`}</b>
                       </div>
@@ -419,7 +418,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                 })}
                 {duos.map((d, i) => (
                   <div key={`d${i}`} className="cl9-row">
-                    <span className="cl9-pair"><Disc club={club} num={d.a.pos} size={30} label={d.a.pos} /><Disc club={club} num={d.b.pos} size={30} label={d.b.pos} /></span>
+                    <span className="cl9-code cl9-pair"><Code>{d.a.pos}</Code><Code>{d.b.pos}</Code></span>
                     <span className="cl9-row-b">{surname(d.a.name)} & {surname(d.b.name)}<small>{t('club.duoLine', { n: d.g, tier: chemTier(d.g) })}</small></span>
                     <b className="k-n cl9-fig">{d.g}</b>
                   </div>

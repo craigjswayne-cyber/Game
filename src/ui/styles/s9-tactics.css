@@ -271,7 +271,7 @@
    and the posts on the right, so the fifteen fit one screenful */
 @media (orientation: landscape) and (max-height: 520px) {
   .tq-pitch.form-pitch { container-type: inline-size; aspect-ratio: auto; height: 236px; max-width: none; }
-  .tq-pitch .xvp-grass { inset: auto; left: 0; top: 100%; width: 236px; height: 100cqw; transform-origin: 0 0; transform: rotate(-90deg); }
+  .tq-pitch :is(.xvp-grass, .ln-half) { inset: auto; left: 0; top: 100%; width: 236px; height: 100cqw; transform-origin: 0 0; transform: rotate(-90deg); }
   .tq-pitch .form-chip { left: var(--fy); top: calc(100% - var(--fx)); transform: translate(-50%, -22px); }
 }
 @media (min-width: 700px) {
@@ -290,7 +290,7 @@
 .tq .tq-sheet.ln { margin-top: 0; }
 
 /* roles: the count and the "?" on one line, the board as lines */
-.tq-count { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: -10px 0 0; color: var(--t-label); }
+.tq-count { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: -8px 0 8px; color: var(--t-label); }
 .app .content .tq .ln .tq-count .k-n { font-size: var(--t-h1); line-height: 1; color: var(--t-value); }
 .app .content .tq .ln .tq-pitch.form-pitch { border: 0; border-radius: 0; --chalk: var(--dg-chalk); }
 .app .content .tq .ln .tq-pitch .xvp-grass :is(.g-a, .g-b) { fill: none; }
@@ -471,8 +471,11 @@
   .app .content .tq .tq-sheet.ln[data-tq="bench"] { display: block; max-width: 560px; }
 }
 
-/* roles: the flat half pitch; a little taller than wide, as the concept's */
-.app .content .tq .ln .tq-pitch.form-pitch { aspect-ratio: 25 / 31; }
+/* roles: the flat half pitch, its markings to scale (kit/Lines.tsx
+   PITCH_LINES). Tall enough that the fifteen stand in the bands between the
+   lines with a name and a role under each disc (fix9). */
+.app .content .tq .ln .tq-pitch.form-pitch { aspect-ratio: 25 / 42; }
+@media (orientation: landscape) and (max-height: 520px) { .app .content .tq .ln .tq-pitch.form-pitch { aspect-ratio: auto; } }
 .app .content .tq .ln .tq-pitch .form-chip { transform: translate(-50%, -14px); }
 
 /* ==== THE APPROVED BOARDS (Craig, 8 Dec 22:17: TuneB, StyleB, Kicking) ==== */
@@ -519,7 +522,7 @@
   border: 0; border-bottom: 1px solid var(--glass-line); text-align: left; color: var(--t-value);
 }
 .app .content .tq .ln .tq-kick-rows .tq-kicker:last-child { border-bottom: 0; }
-.app .content .tq .ln .tq-kick-rows .tq-kicker-none { width: 36px; height: 36px; border: 1px dashed var(--dg-chalk); font-family: var(--cond); font-size: var(--t-b1); }
+.app .content .tq .ln .tq-kick-rows .tq-kicker-no { flex: 0 0 24px; text-align: right; font-size: var(--t-b1); color: var(--t-value); font-variant-numeric: tabular-nums; }
 .app .content .tq .ln .tq-kicker-job { flex: 1; font-size: var(--t-b1); color: var(--t-value); }
 .app .content .tq .ln .tq-kick-rows .tq-kicker-nm { font-size: var(--t-b1); font-weight: var(--t-bw); color: var(--t-label); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tq-chev { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--text-secondary); stroke-width: 1.6; }

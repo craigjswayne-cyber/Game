@@ -8,7 +8,7 @@ import { formTrend } from '../../game/formtraits'
 import SeasonPlanCard from '../SeasonPlanCard'
 import { effAt } from '../../game/attributes'
 import { DataTable, type Col } from '../DataTable'
-import { AvailTag, availabilityTag, CondPct, FormPill, LoanKey, LoanName, PosBadge, SectionTitle, Stars } from '../components'
+import { AvailTag, availabilityTag, CondPct, condColour, FormPill, LoanKey, LoanName, PosBadge, SectionTitle, Stars } from '../components'
 import { surname } from '../../game/surname'
 import '../styles/s9-common.css'
 import '../styles/s9-selection.css'
@@ -17,7 +17,7 @@ import { benchSeats } from '../../game/bench'
 import { getLang, posName, t } from '../../game/i18n'
 import { condBand } from '../../game/condition'
 import { IcoAttack, IcoChevron, IcoHandshake, IcoPack, IcoShield } from '../icons'
-import { rowNavTr } from '../rowNav'
+import { rowNav, rowNavTr } from '../rowNav'
 import { Veil } from '../Veil'
 import { BOARD_SPOTS, BoardGrass, boardAt, boardKit, GhostDisc, useDiscDrag } from '../PickBoard'
 
@@ -429,20 +429,20 @@ export default function SelectionPane() {
   </>
 
   /**
-   * THE LIST, REDRAWN (2.0, the menu look Craig approved on 8 Dec: SelectB).
-   * Still a list, one row per shirt, the same two taps and the same picker
-   * sheet; what changed is the look. A unit colour down the left edge, the
-   * name in bold over his position, the shirt as the club's disc on the
-   * right, and what is wrong with him said in words in the position line.
-   * The held row is outlined in gold. The figures (ability, form, fitness)
-   * are on the picker sheet and his own page; the little sheet icon on the
-   * left opens that page.
+   * THE LIST, REDRAWN (2.0, the menu look Craig approved on 8 Dec, at the
+   * 1.9.20 density he asked for the same night). Still a list, one line per
+   * shirt, the same two taps and the same picker sheet: the shirt number,
+   * the position code, the name, then ability, rating and fitness as
+   * right-aligned figures under a small header, as 1.9.20 showed them. A unit
+   * colour down the left edge, what is wrong with him in words after his
+   * name, the held row outlined in gold, and under a held man one line to
+   * his own page.
    */
   const unitOf = (pos: Pos): 'f5' | 'br' | 'hv' | 'bk' =>
     pos === 'FL' || pos === 'N8' ? 'br' : pos === 'SH' || pos === 'FH' ? 'hv'
       : pos === 'CE' || pos === 'WG' || pos === 'FB' ? 'bk' : 'f5'
   const lower = (s: string) => s.toLocaleLowerCase(getLang())
-  /** what is wrong with him, in words, for the position line */
+  /** what is wrong with him, in words, after his name */
   const statusOf = (p: Player, slot: number | null): { txt: string; tone: 'bad' | 'warn' }[] => {
     const out: { txt: string; tone: 'bad' | 'warn' }[] = []
     if (p.injury) out.push({ txt: t('selection.stInjured', { n: Math.max(1, p.injury.until - game.week) }), tone: 'bad' })
@@ -454,12 +454,18 @@ export default function SelectionPane() {
     if (condBand(p.cond) === 'tired') out.push({ txt: t('selection.stTired'), tone: 'warn' })
     return out
   }
-  const BriefIcon = () => (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6">
-      <rect x="5" y="4" width="14" height="16" rx="2" /><path d="M9 9h6M9 13h6" />
-    </svg>
+  /** the small header over a group's figures */
+  const tlHead = () => (
+    <div className="tl-head" aria-hidden="true">
+      <span className="tl-no">{t('selection.colShirt')}</span>
+      <span className="tl-pc">{t('squad.colPos')}</span>
+      <span className="tl-nm" />
+      <span className="tl-fig">{t('squad.colAbl')}</span>
+      <span className="tl-fig">{t('mpanel.rating')}</span>
+      <span className="tl-fig tl-fit">{t('selection.colFit')}</span>
+    </div>
   )
-  /** one row: the sheet icon to his page, then the row itself, which picks */
+  /** one line: the whole row picks; a held man gets a line to his page */
   const tlRow = (o: {
     key: number; p: Player | null; pos: Pos; shirt: number | null; held: boolean; slot: number | null
     onTap: (() => void) | null; data: Record<string, string | number>
@@ -468,31 +474,35 @@ export default function SelectionPane() {
     const st = p ? statusOf(p, slot) : []
     const cap = !!p && club.captain === p.id
     const arrived = slot != null && !!p && drawn.current[slot] !== p.id
+    const ab = p ? (slot != null ? effAt(p, pos) : p.ca) : null
     const body = <>
-      <span className="tl-text">
+      <span className="tl-no">{shirt ?? ''}</span>
+      <span className="tl-pc">{pos}</span>
+      <span className="tl-nm">
         <span key={p?.id ?? 'none'} className={`tl-name${arrived ? ' pb-new' : ''}`}>
           {p ? <LoanName p={p} /> : <span className="tl-empty">{t('selection.emptySlot')}</span>}
         </span>
-        <span className="tl-pos">
-          {posName(pos)}
-          {cap && <span className="tl-cap">{` · ${lower(t('selection.captain'))}`}</span>}
-          {st.map(s => <span key={s.txt} className={`tl-st ${s.tone}`}>{` · ${s.txt}`}</span>)}
-        </span>
+        {cap && <span className="tl-cap">C</span>}
+        {st.length > 0 && <span className="tl-st-run">{st.map(s => <span key={s.txt} className={`tl-st ${s.tone}`}>{s.txt}</span>)}</span>}
       </span>
-      {shirt != null
-        ? <span className={`tl-disc${p ? '' : ' none'}`}><Disc kit={kit} num={shirt} size={36} label="" /></span>
-        : <span className="tl-disc" aria-hidden="true" />}
+      <span className="tl-fig">{ab != null ? Math.round(ab) : ''}</span>
+      <span className="tl-fig">{p ? p.form.toFixed(1) : ''}</span>
+      <span className="tl-fig tl-fit" style={p ? { color: condColour(p.cond) } : undefined}>{p ? `${Math.round(p.cond)}%` : ''}</span>
     </>
     const label = [shirt != null ? t('common.discShirt', { n: shirt }) : '', p ? p.name : t('selection.emptySlot'),
       posName(pos), cap ? t('selection.captain') : '', ...st.map(s => s.txt)].filter(Boolean).join(', ')
     return (
-      <div key={o.key} className={`tl-row u-${unitOf(pos)}${held ? ' held' : ''}${onTap ? '' : ' off'}`} {...o.data}>
-        {p
-          ? <button type="button" className="tl-brief" aria-label={t('selection.openPlayer', { player: p.name })} onClick={() => go('player', p.id)}><BriefIcon /></button>
-          : <span className="tl-brief" aria-hidden="true"><BriefIcon /></span>}
-        {onTap
-          ? <button type="button" className="tl-main" aria-pressed={held} aria-label={label} onClick={onTap}>{body}</button>
-          : <span className="tl-main" aria-label={label} aria-disabled="true" role="group">{body}</span>}
+      <div key={o.key} className={`tl-item${held ? ' held' : ''}`}>
+        <div className={`tl-row u-${unitOf(pos)}${held ? ' held' : ''}${onTap ? '' : ' off'}`} {...o.data}>
+          {onTap
+            ? <div className="tl-main" {...rowNav(onTap, label)} aria-pressed={held}>{body}</div>
+            : <span className="tl-main" aria-label={label} aria-disabled="true" role="group">{body}</span>}
+        </div>
+        {held && p && (
+          <button type="button" className="tl-open" onClick={() => go('player', p.id)}>
+            {t('selection.openPlayer', { player: p.name })}<span aria-hidden="true"> ›</span>
+          </button>
+        )}
       </div>
     )
   }
@@ -514,8 +524,8 @@ export default function SelectionPane() {
   /** the two halves of a group: forwards then backs, side by side in landscape */
   const halves = (rows: React.ReactNode[], at: number) => (
     <div className="xv-split tl-split">
-      <div className="tl-col">{rows.slice(0, at)}</div>
-      <div className="tl-col">{rows.slice(at)}</div>
+      <div className="tl-col">{tlHead()}{rows.slice(0, at)}</div>
+      <div className="tl-col">{tlHead()}{rows.slice(at)}</div>
     </div>
   )
   const listView = () => {

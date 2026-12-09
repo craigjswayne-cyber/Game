@@ -17,10 +17,8 @@ import { condBand } from '../../game/condition'
 import { Glyph } from '../glyphs'
 import { rowNavTr } from '../rowNav'
 import { DataTable, type Col, type SortState } from '../DataTable'
-import { Disc } from '../Disc'
-import { boardKit } from '../PickBoard'
 import { wageRoom } from '../../game/cap'
-import { Figure, FigureRow, Help, Section, Sheet } from '../kit/index'
+import { Code, Figure, FigureRow, Help, Section, Sheet } from '../kit/index'
 import '../styles/s9-squad.css'
 
 // Handheld squad layout: the team sheet first, then the tables - Pkd chip,
@@ -167,13 +165,11 @@ export default function Squad() {
       </span>
     ),
   }
-  // HIS DISC, WITH HIS POSITION ON IT (2.0 menus): the counter the match and
-  // the team sheet play with, in the club's kit, first on every row. It is
-  // the position column, so it sorts by position as that column did.
-  const kit = boardKit(club.colors)
+  // HIS POSITION, first on every row, as a plain code (fix9: the kit discs
+  // left the menus). It sorts by position as that column always did.
   const discCol: Col<Player> = {
     id: 'pos', head: t('squad.colPos'), width: 36, sort: 'pos', ascFirst: true,
-    cell: p => <Disc kit={kit} num={p.pos} size={24} label={p.pos} />,
+    cell: p => <Code>{p.pos}</Code>,
   }
   // the ledger (F18), once a man per render however many columns read it
   const ledger = new Map<number, ReturnType<typeof ledgerRow>>()

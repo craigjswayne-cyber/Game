@@ -55,29 +55,25 @@ try {
     'the title screen does not ask which game - it only offers New career')
   await page.click('text=New career')
   await page.waitForSelector('.new-career-w')
-  ok(await page.locator('.new-career-w').count() === 1, 'the women\'s game is one half of the picker in the wizard')
-  // A segmented control, so the two halves are a radio group and the men's game
-  // is the one lit when the wizard opens. A career started without touching it
-  // is a men's career, which is what the other 52 harnesses assume when they
-  // click New career and go straight to the competition list.
-  ok(await page.locator('.new-career-m[aria-checked="true"]').count() === 1,
-    'the men\'s game is selected when the menu opens')
-  ok(await page.locator('.new-career-w[aria-checked="false"]').count() === 1,
-    'and the women\'s game is not')
-  const half = await page.locator('.new-career-m').boundingBox()
-  const otherHalf = await page.locator('.new-career-w').boundingBox()
-  ok(Math.abs(half.width - otherHalf.width) <= 1 && Math.abs(half.y - otherHalf.y) <= 1,
-    `the two games are the same size, side by side (${Math.round(half.width)}x${Math.round(half.height)} v ${Math.round(otherHalf.width)}x${Math.round(otherHalf.height)})`)
+  // fix9 (Craig, 8 Dec): men's or women's is no longer a step above the list.
+  // The wizard opens on the men's game and the women's game is one quiet line
+  // under the competitions, the only door into it. A career started without
+  // touching it is a men's career, which is what the other harnesses assume.
+  ok(await page.locator('.new-career-w').count() === 1, 'the women\'s game is one line in the wizard')
+  ok(await page.locator('.new-career-m').count() === 0,
+    'and the men\'s game is the one already showing, so it has no link of its own')
+  const link = await page.locator('.new-career-w').boundingBox()
+  const lastLeague = await page.locator('[data-league]').last().boundingBox()
+  ok(link.y > lastLeague.y, 'the line sits under the competition list, not above it as a step')
   // the men's competition list is what the wizard opens on
   ok(await page.locator('text=English Premier Division').count() >= 1,
     'the wizard opens on the men\'s competitions')
 
   // ---- and switching the picker switches the world under it ----
   await page.click('.new-career-w')
-  ok(await page.locator('.new-career-w[aria-checked="true"]').count() === 1,
-    'tapping the women\'s game lights it')
-  ok(await page.locator('.new-career-m[aria-checked="false"]').count() === 1,
-    'and puts the men\'s game out')
+  ok(await page.locator('.new-career-m').count() === 1,
+    'tapping the women\'s game switches the list, and the line now offers the men\'s game back')
+  ok(await page.locator('.new-career-w').count() === 0, 'and no longer offers the women\'s')
   await page.waitForSelector("text=English Women's Premier Division")
 
   // the women's four, and not one of the men's (the Pro challenges below

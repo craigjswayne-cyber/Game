@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { Disc, type DiscProps } from '../Disc'
 import { Crest, type CrestClub } from '../crest'
 import type { Tone } from './Gauges'
 import '../styles/kit.css'
@@ -26,19 +25,27 @@ function Mark({ id, name, caption, onPick, children }: { id: string | number; na
     : <span className="k-mark" title={name}>{inner}</span>
 }
 
-export interface DiscItem extends Omit<DiscProps, 'size' | 'className'> {
+/** A position code or a shirt number as plain figures (fix9: the kit
+ *  discs left the menus, Craig 8 Dec: "keep things simple"). */
+export function Code({ children, title, size }: { children: ReactNode; title?: string; size?: number }) {
+  return <span className={`k-code${size ? ' slot' : ''}`} title={title} style={size ? { width: size } : undefined}>{children}</span>
+}
+
+export interface PlayerItem {
   /** what onPick is given (a player's id) */
   id: string | number
+  /** his position code or shirt number, in figures over the caption */
+  num?: string | number
   /** the man's name: read aloud and shown on a long press */
   name?: string
-  /** a word under the disc (a surname, a position); leave out for a tight row */
+  /** a word under the code (a surname); leave out for a tight row */
   caption?: ReactNode
 }
 
-/** A group of players as the standard disc: the XV, the injured, the targets. */
-export function DiscRow({ items, size = 28, max, onPick, className }: {
-  items: DiscItem[]
-  size?: number
+/** A group of players as their codes and surnames: the XV, the injured, the
+ *  targets. No kit disc (fix9). */
+export function PlayerRow({ items, max, onPick, className }: {
+  items: PlayerItem[]
   /** show this many and write the rest as "+3" */
   max?: number
   onPick?: (id: string | number) => void
@@ -46,13 +53,22 @@ export function DiscRow({ items, size = 28, max, onPick, className }: {
 }) {
   const shown = max != null ? items.slice(0, max) : items
   return (
-    <div className={`k-marks${className ? ' ' + className : ''}`}>
-      {shown.map(({ id, name, caption, ...disc }) => (
-        <Mark key={id} id={id} name={name} caption={caption} onPick={onPick}><Disc {...disc} size={size} label={disc.label ?? name} /></Mark>
+    <div className={`k-marks k-players${className ? ' ' + className : ''}`}>
+      {shown.map(({ id, name, caption, num }) => (
+        <Mark key={id} id={id} name={name} caption={caption} onPick={onPick}>{num != null && <Code>{num}</Code>}</Mark>
       ))}
       {items.length > shown.length && <span className="k-n k-mark-more">+{items.length - shown.length}</span>}
     </div>
   )
+}
+
+/** THE OLD NAME, kept for the screens other hands are working on this week
+ *  (DayRoom, the development panel): it takes the old disc props and draws
+ *  the same plain row. Move a caller to PlayerRow when its file is next
+ *  touched, then delete this. */
+export interface DiscItem extends PlayerItem { colors?: [string, string]; club?: { colors: [string, string] }; kit?: unknown; label?: string }
+export function DiscRow({ items, max, onPick, className }: { items: DiscItem[]; size?: number; max?: number; onPick?: (id: string | number) => void; className?: string }) {
+  return <PlayerRow items={items.map(({ id, num, name, caption }) => ({ id, num, name, caption }))} max={max} onPick={onPick} className={className} />
 }
 
 export interface CrestItem extends CrestClub {

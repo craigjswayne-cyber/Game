@@ -4,13 +4,12 @@ import { teamShort } from '../../game/matchEngine'
 import { RELEGATES, fxDate, type Competition, type GameState } from '../../game/model'
 import { sortTable, tableRule } from '../../game/schedule'
 import { ClubLink, CrestT } from '../components'
-import { Disc } from '../Disc'
 import LeagueTable from '../LeagueTable'
 import { LeaderBoard, type BoardRow } from './SeasonStats'
 import { stageName } from './Home'
 import { ord, t, compLabel } from '../../game/i18n'
 import { rowNav } from '../rowNav'
-import { Band, CrestRow, Figure, FigureRow, Section, Sheet } from '../kit/index'
+import { Band, Code, CrestRow, Figure, FigureRow, Section, Sheet } from '../kit/index'
 import '../styles/s9-common.css'
 import '../styles/s9-tables.css'
 
@@ -186,7 +185,7 @@ function Leaders({ compId }: { compId: string }) {
     .sort((a, b) => b.stats.ratingSum / b.stats.apps - a.stats.ratingSum / a.stats.apps).slice(0, 5)
   const rows = (list: typeof tries, n: (p: (typeof tries)[0]) => number, dp = 0): BoardRow[] => list.map(p => ({
     key: p.id, name: p.name, n: n(p), text: n(p).toFixed(dp), me: p.clubId === game.userClubId,
-    mark: size => <Disc club={game.clubs[p.clubId!]} num={p.pos} size={size} label={p.pos} />,
+    mark: size => <Code size={size}>{p.pos}</Code>,
     sub: <ClubLink g={game} clubId={p.clubId!} />,
     onPick: () => go('player', p.id),
   }))

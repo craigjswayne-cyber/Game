@@ -18,3 +18,24 @@
 .ng9 .card.challenge-card + .card.challenge-card { border-top: 1px solid var(--glass-line); }
 .ng9 .ng9-club .fact-grid { padding-left: 0; padding-right: 0; }
 .ng9-stats.k-figs { padding: 10px 0; }
+
+/* The other game (fix9): one quiet line under the competitions, not a step.
+   Plain text in the secondary colour, the full tap height, lined up with the
+   list's left edge. */
+.game-switch {
+  display: block; min-height: 44px; margin: 8px 16px 0; padding: 12px 0;
+  background: none; border: 0; text-align: left;
+  font-family: var(--sans); font-size: 0.8125rem; font-weight: 500;
+  color: var(--text-secondary);
+}
+.game-switch:hover, .game-switch:focus-visible { color: var(--primary); }
+
+/* Balance (fix9): the competitions, the challenges and the Pro challenges
+   start on the hints' 16px edge, 8px apart, and each hint sits 24px under
+   the list above it with 8px to its own list. */
+.app .content.ng9:not(.ticker) .wizard-hint { padding: 24px 16px 8px; }
+.app .content.ng9:not(.ticker) > .wizard-hint:first-child { padding-top: 16px; }
+.app .content.ng9:not(.ticker) .ng9-list { padding: 0 16px; gap: 8px; }
+.app .content.ng9:not(.ticker) .ng9-list > .club-pick { padding-left: 0; padding-right: 0; }
+.app .content.ng9:not(.ticker) .ng9-list > .card { width: 100%; margin: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+.app .content.ng9:not(.ticker) .ng9-list > .card.pro-card { padding-left: 12px !important; }

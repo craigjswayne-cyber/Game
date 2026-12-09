@@ -6,7 +6,7 @@
 .n9w-who > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .n9w-who b { font-family: var(--cond); font-size: 1.5rem; line-height: 1.1; text-transform: uppercase; letter-spacing: .02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .n9w-who span span { font-size: 0.8125rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.n9w-squad { padding: 10px 0 2px; gap: 0; }
+.n9w-squad { padding: 8px 0 0; gap: 8px 16px; }
 .n9w .k-notes { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--glass-line); }
 /* the top of the world: three flags, the first the largest */
 .n9w-podium { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 10px; align-items: end; }
@@ -65,7 +65,7 @@
 .c9-who b > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .c9-who > span { font-size: 0.8125rem; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .c9-man.own .c9-who b { font-weight: 700; }
-.c9-man.barred > svg, .c9-man.barred .c9-who b > span:first-child { opacity: .55; }
+.c9-man.barred > .k-code, .c9-man.barred .c9-who b > span:first-child { opacity: .55; }
 .c9-act { flex: none; min-height: 44px; min-width: 72px; padding: 6px 12px; font-size: 0.8125rem; color: var(--text-positive); border-color: var(--glass-line); background: none; }
 .c9-act.out { color: var(--text-negative); }
 .c9-no { padding: 0 0 8px 40px; font-size: 0.8125rem; color: var(--text-negative); }

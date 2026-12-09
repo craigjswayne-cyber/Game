@@ -280,6 +280,7 @@
   display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0;
   padding: 6px 2px; border-radius: var(--radius-sm); background: var(--glass-2); text-align: center;
 }
+.b23-no { font-size: 1.125rem; line-height: 1.1; }
 .b23-sname { font-size: 0.6875rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .b23-brief { display: inline-flex; align-items: center; gap: 3px; font-size: 0.6875rem; line-height: 1.2; color: var(--text-muted); }
 .b23-brief.on { color: var(--gold); font-weight: 700; }

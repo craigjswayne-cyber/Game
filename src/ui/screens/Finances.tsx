@@ -37,8 +37,7 @@ import { proBlocksMoney } from '../../game/prochallenge'
 import '../styles/s9-common.css'
 import '../styles/s9-finances.css'
 import { FAN_CAUSES } from '../../game/fans'
-import { Disc } from '../Disc'
-import { Bar, Figure, FigureRow, Help, Meter, Notes, Ring, Section, Sheet, StatGrid, Tabs, Tag, TagRow, Timeline, type TagItem } from '../kit/index'
+import { Bar, Code, Figure, FigureRow, Help, Meter, Notes, Ring, Section, Sheet, StatGrid, Tabs, Tag, TagRow, Timeline, type TagItem } from '../kit/index'
 import { brandLook } from '../../world/sponsors'
 
 /** a wage with its sign: room is a plus, over the limit a minus */
@@ -567,13 +566,12 @@ export default function Finances() {
                   // a tap opens him, where the designation is removed or swapped (1.9.14)
                   return p ? (
                     <button key={p.id} type="button" className="f9-slot" data-marquee-row={p.id} onClick={() => go('player', p.id)}>
-                      <Disc club={club} num={p.pos} size={52} label={p.pos} />
+                      <Code>{p.pos}</Code>
                       <span className="f9-slot-n">{p.name}</span>
                       <b className="k-n f9-slot-w">{fmtWage(p.wage)}<small>{t('common.perWeek')}</small></b>
                     </button>
                   ) : (
                     <div key={`free${i}`} className="f9-slot free">
-                      <span className="f9-slot-o" aria-hidden />
                       <span className="f9-slot-n">{t('finances.marqueeFree')}</span>
                     </div>
                   )

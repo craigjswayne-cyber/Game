@@ -161,7 +161,7 @@
 
 .tl-group {
   display: flex; align-items: center; justify-content: space-between;
-  width: 100%; min-height: 44px; padding: 0; margin: 4px 0 0;
+  width: 100%; min-height: 44px; padding: 0; margin: 8px 0 0;
   background: none; border: 0; cursor: pointer;
   font: inherit; font-size: 0.8125rem; font-weight: 500; letter-spacing: .6px; text-transform: uppercase;
   color: var(--text-secondary);
@@ -170,64 +170,86 @@
 .tl-caret { flex: none; transition: transform .15s ease; }
 .tl-group[aria-expanded="true"] .tl-caret { transform: rotate(180deg); }
 
-.tl .tl-split { display: flex; flex-direction: column; gap: 4px; padding: 0; }
-.tl-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tl .tl-split { display: flex; flex-direction: column; gap: 0; padding: 0; }
+.tl-col { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+/* one header per group in portrait; side by side, each half has its own */
+.tl-col + .tl-col > .tl-head { display: none; }
 @media (orientation: landscape) and (min-width: 640px) {
   .tl .tl-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
+  .tl-col + .tl-col > .tl-head { display: flex; }
 }
 .app.tablet .tl .tl-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
+.app.tablet .tl-col + .tl-col > .tl-head { display: flex; }
+
+/* ---- one line per man, at 1.9.20's density (fix9, Craig 8 Dec) ----
+   shirt, position code, name, then ability, rating and fitness as
+   right-aligned tabular figures. The columns are fixed widths so the XV,
+   the bench and the rest line up as one grid. */
+.tl-head, .tl-main {
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 4px 0 8px;
+}
+.tl-head {
+  min-height: 24px; border-left: 3px solid transparent;
+  font-size: 0.8125rem; font-weight: 500; color: var(--text-secondary);
+}
+.tl-no { flex: 0 0 20px; text-align: right; font-family: var(--cond); font-weight: 700; font-variant-numeric: tabular-nums; }
+.tl-pc { flex: 0 0 24px; font-family: var(--cond); font-weight: 700; color: var(--text-secondary); }
+.tl-nm { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 6px; overflow: hidden; white-space: nowrap; }
+.tl-fig {
+  flex: 0 0 28px; text-align: right;
+  font-family: var(--cond); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.tl-fit { flex-basis: 36px; }
+.tl-head .tl-no, .tl-head .tl-pc, .tl-head .tl-fig { font-family: var(--sans); font-weight: 500; }
 
 .tl-row {
   display: flex; align-items: stretch;
-  min-height: 56px;
+  min-height: 37px;
   border-left: 3px solid var(--unit-f5);
-  border-radius: 0 6px 6px 0;
+  border-bottom: 1px solid var(--glass-line);
   color: var(--text-primary);
 }
 .tl-row.u-br { border-left-color: var(--unit-br); }
 .tl-row.u-hv { border-left-color: var(--unit-hv); }
 .tl-row.u-bk { border-left-color: var(--unit-bk); }
-/* the held row: a gold outline, and the sheet icon in gold */
+/* the held row: a gold outline */
 .tl-row.held { outline: 1.5px solid var(--gold); outline-offset: -1.5px; }
-.tl-row.held .tl-brief { color: var(--gold); }
 /* cannot be picked this week (the rest of the squad only) */
 .tl-row.off { opacity: .55; }
 
-.tl-brief {
-  flex: none; width: 44px; min-height: 56px;
-  display: grid; place-items: center;
-  padding: 0; margin: 0; background: none; border: 0; border-radius: 0;
-  color: var(--text-secondary); cursor: pointer;
-}
-span.tl-brief { cursor: default; opacity: .5; }
 .tl-main {
-  flex: 1; min-width: 0;
-  display: flex; align-items: center; gap: 12px;
-  min-height: 56px; padding: 0 10px 0 2px; margin: 0;
-  background: none; border: 0; border-radius: 0 6px 6px 0;
-  color: inherit; font: inherit; text-align: left; cursor: pointer;
+  flex: 1; min-width: 0; min-height: 36px; margin: 0;
+  font-size: 0.9375rem; color: inherit; text-align: left; cursor: pointer;
 }
 span.tl-main { cursor: default; }
-button.tl-main:active, button.tl-brief:active { background: var(--wash); }
-.tl-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tl-main[role="button"]:active { background: var(--wash); }
+.tl-main .tl-no { color: var(--text-primary); }
 .tl-name {
-  font-size: 0.9375rem; font-weight: 700; line-height: 1.2;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  flex: 0 1 auto; min-width: 0;
+  font-family: var(--sans); font-weight: 700; line-height: 1.2;
+  overflow: hidden; text-overflow: ellipsis;
 }
 .tl-empty { font-weight: 500; color: var(--text-secondary); }
-.tl-pos {
-  font-size: 0.8125rem; font-weight: 500; line-height: 1.25; color: var(--text-secondary);
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
+.tl-cap { flex: none; font-family: var(--cond); font-weight: 700; font-size: 0.8125rem; color: var(--gold); }
+/* what is wrong with him, after his name; it gives way before the name does */
+.tl-st-run { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 0.8125rem; font-weight: 500; }
+.tl-st + .tl-st::before { content: ' · '; color: var(--text-secondary); }
 .tl-st.warn { color: var(--gold); }
 .tl-st.bad { color: var(--text-negative); }
-.tl-disc { flex: none; width: 36px; height: 36px; display: grid; place-items: center; }
-.tl-disc.none { opacity: .4; }
+
+/* under a held man, one line to his own page */
+.tl-open {
+  display: block; width: 100%; min-height: 44px; padding: 0 0 0 63px; margin: 0;
+  background: none; border: 0; border-bottom: 1px solid var(--glass-line); text-align: left;
+  font: inherit; font-size: 0.8125rem; font-weight: 500; color: var(--primary); cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 
 /* the one-line key of the four unit colours, at the end of the list */
 .tl-legend {
   display: flex; flex-wrap: wrap; gap: 6px 16px;
-  padding: 12px 0 4px; font-size: 0.8125rem; font-weight: 500; color: var(--text-secondary);
+  padding: 16px 0 8px; font-size: 0.8125rem; font-weight: 500; color: var(--text-secondary);
 }
 .tl-legend > span { display: inline-flex; align-items: center; gap: 6px; }
 .tl-legend i { width: 10px; height: 3px; background: var(--unit-f5); }
@@ -238,4 +260,4 @@ button.tl-main:active, button.tl-brief:active { background: var(--wash); }
 /* a man who has just arrived in a shirt fades in, as on the board */
 [data-motion="on"] .tl-name.pb-new { animation: m-pb-in .24s cubic-bezier(.2, 0, 0, 1) backwards; }
 /* the two notes under the XV sit on the list's own edge */
-.tl > .muted { padding: 2px 0 0 !important; font-size: 0.8125rem; }
+.tl > .muted { padding: 8px 0 0 !important; font-size: 0.8125rem; }

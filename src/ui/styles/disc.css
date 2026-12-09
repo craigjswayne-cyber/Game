@@ -15,9 +15,6 @@ svg.disc .disc-num, .disc-dot .disc-num {
 /* where a disc took the place of a number chip or a shirt, the chip's own
    box goes (the old rules stay in the screen files for now) */
 .form-chip > svg.disc { margin-bottom: 1px; }
-.b23-seat > svg.disc { justify-self: center; }
 .sh-num.has-disc { opacity: 1; display: inline-flex; align-items: center; }
 .tele-no.has-disc { line-height: 0; }
-.brief-who .num.has-disc { min-width: 0; line-height: 0; }
 td.has-disc { line-height: 0; }
-.dt-tile > svg.disc { margin-bottom: 2px; }

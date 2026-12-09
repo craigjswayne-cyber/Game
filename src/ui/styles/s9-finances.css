@@ -69,7 +69,6 @@ button.f9-slot:focus-visible { outline: 2px solid var(--focus-ring); outline-off
 .f9-slot-n { max-width: 100%; font-size: 0.875rem; font-weight: 500; line-height: 1.2; overflow-wrap: anywhere; }
 .f9-slot-w { font-size: 1.25rem; line-height: 1; color: var(--gold); }
 .f9-slot-w small { font-family: var(--sans); font-weight: 500; font-size: 0.75rem; color: var(--text-secondary); margin-left: 1px; }
-.f9-slot-o { width: 52px; height: 52px; box-sizing: border-box; border: 1px dashed var(--glass-line-2); border-radius: var(--radius-pill); }
 .f9-slot.free .f9-slot-n { color: var(--text-secondary); }
 
 /* ---- deals: one row a slot. The board, what it pays, the term on a line ---- */
