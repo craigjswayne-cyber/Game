@@ -37,8 +37,11 @@ import { proBlocksMoney } from '../../game/prochallenge'
 import '../styles/s9-common.css'
 import '../styles/s9-finances.css'
 import { FAN_CAUSES } from '../../game/fans'
-import { Bar, Code, Figure, FigureRow, Help, Meter, Notes, Ring, Section, Sheet, StatGrid, Tabs, Tag, TagRow, Timeline, type TagItem } from '../kit/index'
+import { Bar, Figure, FigureRow, Help, Meter, Notes, Ring, Section, Sheet, StatGrid, Tabs, Tag, TagRow, Timeline, type TagItem } from '../kit/index'
 import { brandLook } from '../../world/sponsors'
+import { MkHead } from '../marketParts'
+import { CountUp } from '../CountUp'
+import { rowNav } from '../rowNav'
 
 /** a wage with its sign: room is a plus, over the limit a minus */
 const signedWage = (v: number) => `${v < 0 ? '−' : '+'}${fmtWage(Math.abs(v))}`
@@ -88,9 +91,38 @@ export default function Finances() {
   }, 0)
   const topEarners = club.players.map(id => game.players[id]).filter(Boolean)
     .sort((a, b) => b.wage - a.wage).slice(0, 10)
+  // ---- the week ahead ----
+  // Every line is read from the same functions the weekly settlement
+  // uses (weeklyFinance, season.ts), so the bottom line is the number
+  // that will hit the balance on Continue, less the one line nobody
+  // can know in advance: a home week's gate. Worked out here, above the
+  // tabs, because the head carries the week's net on every tab.
+  const staff = staffWageBill(game)
+  const upkeep = operatingCost(game)
+  const central = weeklyCentral(club)
+  const deals = commercialWeekly(game)
+  const shopLvl = facLevel(game, 'shop')
+  const shop = shopLvl > 0 ? Math.round(shopLvl * 9_000 * (0.6 + (game.fanMood ?? 60) / 100)) : 0
+  const weekIn = central + deals + shop, weekOut = wages + staff + upkeep
+  const weekNet = weekIn - weekOut
 
   return (
     <>
+      {/* THE HEAD (2.0, the approved menu look, as the Transfer centre): the
+          money at a glance as three figures, then the tabs as plain words.
+          The cash counts on from the figure the last visit showed. */}
+      <MkHead className="f9-head" data-fin-head figs={[
+        { key: 'cash', v: <CountUp value={club.balance} format={fmtMoney} memo={`bal:${game.seed}`} align="start" />,
+          tone: club.balance < 0 ? 'danger' : 'gold', l: t('finances.cashInBank') },
+        { key: 'budget', v: <CountUp value={club.budget} format={fmtMoney} memo={`budget:${game.seed}`} align="start" />, l: t('transfers.budget') },
+        { key: 'week', v: signedMoney(weekNet), tone: weekNet < 0 ? 'danger' : undefined, l: t('finances.weekNet') },
+      ]}
+        tabs={<Tabs value={ftab} onChange={setFtab} label={t('titles.finances')} tabs={[
+          { id: 'money', label: t('finances.tabFinances') },
+          { id: 'deals', label: t('finances.tabCommercial') },
+          { id: 'cap', label: t('finances.tabCapSquad') },
+          { id: 'board', label: t('finances.tabBoard') },
+        ]} />} />
       {/* ---- THE SUMMER DIARY ----
           Owner, 7 Sep: "in the extra weeks, club can put on events... it
           shouldnt be completely impossible for them to make some money."
@@ -101,15 +133,16 @@ export default function Finances() {
         const booked = bookedThisWeek(game)
         return (
           <>
-            <Sheet className="f9-sheet f9-diary" data-fin-diary>
-              <Section title={t('close.title')} help="finances.diary">
+            <Sheet className="f9-sheet f9-diary ln" data-fin-diary>
+              <Section className="ln-group" title={t('close.title')} help="finances.diary">
                 {booked ? (
                   <div className="f9-line">{t('close.alreadyBooked')} ({t(`close.${booked}`)})</div>
                 ) : (
                   /* THREE, DRAWN FROM WHAT THE GROUND CAN HOLD (owner, 1.5.8:
                      "three options, an explainer each"). eventSlate picks the
                      week's three and holds them steady, so the diary does not
-                     reshuffle under a thumb. */
+                     reshuffle under a thumb. Each a row: the event bold, its one
+                     line quiet, the fee as the green word that books it. */
                   eventSlate(game).map(ev => (
                     <div className="f9-ev" key={ev.id}>
                       <div className="f9-ev-t">
@@ -120,7 +153,7 @@ export default function Finances() {
                         {ev.mishap > 0 && <Tag tone="danger">{t('close.risk')}</Tag>}
                       </div>
                       <div className="f9-line">{t(`close.${ev.id}D`)}</div>
-                      <button className="btn ghost block" onClick={() => { setDiaryMsg(bookEvent(game, ev.id)); touch() }}>
+                      <button className="btn ghost block f9-word" onClick={() => { setDiaryMsg(bookEvent(game, ev.id)); touch() }}>
                         {t('close.fee', { fee: fmtMoney(eventFee(game, ev)) })}
                       </button>
                     </div>
@@ -132,22 +165,16 @@ export default function Finances() {
           </>
         )
       })()}
-      <Tabs value={ftab} onChange={setFtab} label={t('titles.finances')} tabs={[
-        { id: 'money', label: t('finances.tabFinances') },
-        { id: 'deals', label: t('finances.tabCommercial') },
-        { id: 'cap', label: t('finances.tabCapSquad') },
-        { id: 'board', label: t('finances.tabBoard') },
-      ]} />
       {/* The other tabs used to open on three chips of the money (cash, budget,
           wage bill). Each tab now leads with its own figures, and the money
           is the Finances tab's lead, so the chips said it twice (2.0 menus). */}
       {ftab === 'money' && (() => {
-        // THE MONEY ON ONE SHEET (2.0 menus; the balance sheet of 1.8.0 and
-        // the stage 9 top, on the kit). The cash is the one big figure, in
-        // gold, with the season's line under it; then the season as income
-        // against spending, the wages against their budget, and the week
-        // ahead the same way. Every line of the old lists is still here,
-        // behind "Show the lines", each one a bar against the biggest.
+        // THE MONEY ON ONE SHEET (2.0, the approved menu look). The cash and
+        // the week's net are in the head; here the season's line, the season
+        // as income against spending, the wages against their budget, the
+        // week ahead the same way, the treasury and the top earners, each a
+        // group under a small label. Every line of the old lists is still
+        // here, behind "Show the lines", each one a bar against the biggest.
         const wb = userWageBudget(game, club)
         const which = sheetWhich === 'prev' && game.booksPrev ? 'prev' : 'now'
         const sh = sheetOf(game, which)
@@ -157,34 +184,14 @@ export default function Finances() {
           wages: 'finances.lgWages', staff: 'finances.lgStaff', upkeep: 'finances.lgUpkeep',
           works: 'finances.bkWorks', buys: 'finances.bkBuys', other: 'finances.bkOther',
         }
-        // ---- the week ahead ----
-        // Every line is read from the same functions the weekly settlement
-        // uses (weeklyFinance, season.ts), so the bottom line is the number
-        // that will hit the balance on Continue, less the one line nobody
-        // can know in advance: a home week's gate.
-        const staff = staffWageBill(game)
-        const upkeep = operatingCost(game)
-        const central = weeklyCentral(club)
-        const deals = commercialWeekly(game)
-        const shopLvl = facLevel(game, 'shop')
-        const shop = shopLvl > 0 ? Math.round(shopLvl * 9_000 * (0.6 + (game.fanMood ?? 60) / 100)) : 0
-        const weekIn = central + deals + shop, weekOut = wages + staff + upkeep
-        const weekNet = weekIn - weekOut
         const weekTop = Math.max(weekIn, weekOut, 1)
         const slots = SLOTS.filter(x => { const d = game.deals?.[x.id]; return !!d && d.until >= game.season }).length
         const noted = (label: string, note?: string) => note ? <>{label} <small>{note}</small></> : label
         const room = wageRoom(game, club)
         const wageTop = Math.max(wages, Number.isFinite(wb) ? wb : 0, 1) * 1.08
         return (
-          <Sheet className="f9-sheet" data-fin-top>
-            <Section>
-              <FigureRow>
-                {/* the bank counts on from the figure this visit last showed (stage 8,
-                    CountUp.tsx): back from a week with a home gate, the gate goes in */}
-                <Figure size="lg" tone={club.balance < 0 ? 'danger' : 'gold'} value={club.balance} format={fmtMoney}
-                  label={t('finances.cashInBank')} memo={`bal:${game.seed}`} />
-                <Figure value={club.budget} format={fmtMoney} label={t('finances.transferLeft')} memo={`budget:${game.seed}`} />
-              </FigureRow>
+          <Sheet className="f9-sheet ln" data-fin-top>
+            <Section className="f9-chart">
               <BalanceChart game={game} />
             </Section>
             {sh && (() => {
@@ -195,10 +202,10 @@ export default function Finances() {
               const inc = sh.income.filter(x => x.amount !== 0), out = sh.spend.filter(x => x.amount !== 0)
               const big = Math.max(1, ...inc.map(x => Math.abs(x.amount)), ...out.map(x => Math.abs(x.amount)))
               return (
-                <Section title={t(which === 'prev' ? 'finances.sheetPrev' : 'finances.sheetThis')} help="finances.sheet"
+                <Section className="ln-group" title={t(which === 'prev' ? 'finances.sheetPrev' : 'finances.sheetThis')} help="finances.sheet"
                   sub={sh.fromWeek > 1 ? t('finances.sheetFrom', { w: sh.fromWeek }) : undefined}
                   right={game.booksPrev ? (
-                    <span className="bs-seg" role="group">
+                    <span className="bs-seg f9-seg" role="group">
                       <button className={which === 'now' ? 'on' : ''} aria-pressed={which === 'now'} onClick={() => setSheetWhich('now')}>{t('finances.sheetThis')}</button>
                       <button className={which === 'prev' ? 'on' : ''} aria-pressed={which === 'prev'} onClick={() => setSheetWhich('prev')}>{t('finances.sheetPrev')}</button>
                     </span>
@@ -227,7 +234,7 @@ export default function Finances() {
                 </Section>
               )
             })()}
-            <Section title={t('finances.wageBill')} help="finances.wageCap"
+            <Section className="ln-group" title={t('finances.wageBill')} help="finances.wageCap"
               right={Number.isFinite(wb) ? <>{t('finances.wageHeadroom')} <b className={`k-n${room < 0 ? ' f9-neg' : ''}`}>{signedWage(room)}{t('common.perWeek')}</b></> : undefined}>
               <div className="f9-capbar" role="img" aria-label={`${t('finances.wageBill')} ${fmtWage(wages)}${t('common.perWeek')}`}>
                 <Bar value={wages} max={wageTop} tick={Number.isFinite(wb) ? wb : undefined} tone={Number.isFinite(wb) && wages > wb ? 'danger' : 'action'} />
@@ -237,15 +244,13 @@ export default function Finances() {
                 </FigureRow>
               </div>
             </Section>
-            <Section title={t('finances.weeklyLedger')} help={isCloseSeason(game.week) ? undefined : 'finances.week'}
+            <Section className="ln-group" title={t('finances.weeklyLedger')} help={isCloseSeason(game.week) ? undefined : 'finances.week'}
               right={<Tag tone={weekNet >= 0 ? 'gold' : 'danger'}>{t(weekNet >= 0 ? 'finances.tagPaysWay' : 'finances.tagBlankLoss')}</Tag>}>
+              {/* the net is the head's third figure; here, what makes it */}
               <div className="f9-inout">
                 <Bar label={t('finances.income')} value={weekIn} max={weekTop} tone="action" figure={fmtMoney(weekIn)} />
                 <Bar label={t('finances.spending')} value={weekOut} max={weekTop} figure={fmtMoney(weekOut)} />
               </div>
-              <FigureRow className="f9-under">
-                <Figure value={weekNet} format={signedMoney} tone={weekNet < 0 ? 'danger' : undefined} label={t('finances.weekNet')} still />
-              </FigureRow>
               {ledgerOpen && (
                 <div className="f9-lines" data-fin-lines>
                   <Bar label={noted(t('finances.lgCommercialDeals'), t('finances.lgSlotsSold', { n: slots }))} value={deals} max={weekTop} tone="action" figure={fmtMoney(deals)} />
@@ -278,7 +283,7 @@ export default function Finances() {
               const under = belowReserve(game, amount)
               const safe = Math.max(0, club.balance - cashReserve(game))
               return (
-                <Section title={t('finances.treasurySlide')} help="finances.reserve" data-fin-treasury>
+                <Section className="ln-group" title={t('finances.treasurySlide')} help="finances.reserve" data-fin-treasury>
                   {relMsg && <div className="f9-said f9-first" role="status">{relMsg}</div>}
                   <FigureRow>
                     <Figure value={most > 0 ? amount : 0} format={fmtMoney} tone={most > 0 && under > 0 ? 'danger' : undefined} still label={t('finances.treasurySlide')} className="f9-hidel" />
@@ -314,22 +319,23 @@ export default function Finances() {
               const tiers = Object.keys(INJECT_TIERS) as InjectTier[]
               const left = tiers.reduce((n, tr) => n + injectionsLeft(game, tr), 0)
               if (left <= 0) return null
-              return <Section title={t('store.funding')} sub={t('store.fundingLine')} more={{ label: t('store.title'), onClick: () => go('supporter') }} data-fin-funding />
+              return <Section className="ln-group f9-funding" title={t('store.funding')} sub={t('store.fundingLine')} more={{ label: t('store.title'), onClick: () => go('supporter') }} data-fin-funding />
             })()}
-            <Section title={t('finances.topEarners')}>
-              <div className="tblwrap"><table className="dtable">
-                <thead><tr><th>{t('squad.colName')}</th><th className="num">{t('finances.colWage')}</th><th className="num">{t('squad.colUntil')}</th><th className="num">{t('squad.colValue')}</th></tr></thead>
-                <tbody>
-                  {(allEarners ? topEarners : topEarners.slice(0, 5)).map(p => (
-                    <tr key={p.id}>
-                      <td className="name">{p.name}</td>
-                      <td className="num">{fmtWage(p.wage)}</td>
-                      <td className="num">{contractYear(p.contractEnds)}</td>
-                      <td className="num">{fmtMoney(p.value)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table></div>
+            {/* THE TOP EARNERS AS A LIST (the approved look): a man a row, his
+                name bold, his contract and value quiet under it, his wage the
+                figure at the right; a tap opens him */}
+            <Section className="ln-group" title={t('finances.topEarners')} right={<>{t('finances.colWage')}</>}>
+              <div className="f9-earners">
+                {(allEarners ? topEarners : topEarners.slice(0, 5)).map(p => (
+                  <div key={p.id} className="f9-row tap" {...rowNav(() => go('player', p.id))}>
+                    <span className="f9-row-t">
+                      <b>{p.name}</b>
+                      <span>{t('squad.colUntil')} {contractYear(p.contractEnds)} · {t('squad.colValue')} {fmtMoney(p.value)}</span>
+                    </span>
+                    <b className="k-n f9-row-v">{fmtWage(p.wage)}</b>
+                  </div>
+                ))}
+              </div>
               {topEarners.length > 5 && (
                 <button className="btn ghost block f9-more" onClick={() => setAllEarners(v => !v)}>
                   {t(allEarners ? 'finances.showFewerEarners' : 'finances.showAllEarners', { n: topEarners.length })}
@@ -361,8 +367,8 @@ export default function Finances() {
         const years = (n: number) => n === 1 ? t('finances.oneSeason') : t('finances.seasons', { n })
         const print: { slot: string; lines: string[] }[] = []
         return (
-          <Sheet className="f9-sheet" data-fin-deals>
-            <Section title={t('finances.commercialDept')} help="finances.deals">
+          <Sheet className="f9-sheet ln" data-fin-deals>
+            <Section className="ln-group f9-lead" title={t('finances.commercialDept')} help="finances.deals">
               <FigureRow>
                 <Figure size="lg" tone="gold" value={commercialWeekly(game)} format={fmtMoney} unit={t('common.perWeek')} label={t('finances.sponsorIncome')} memo={`deals:${game.seed}`} />
                 <Figure value={<>{sold}<small>/{SLOTS.length}</small></>} label={t('finances.slotsSold')} />
@@ -404,13 +410,11 @@ export default function Finances() {
               if (lines.length) print.push({ slot: t(slot.name), lines })
               const canEnd = !!live && !live.auto && game.dealEndedSeason?.[slot.id] !== game.season
               return (
-                <Section key={slot.id} className="f9-deal" data-deal={slot.id}>
-                  <div className="f9-deal-top">
-                    <span className="f9-deal-l">{t(slot.name)}</span>
-                    {live
-                      ? <b className="k-n f9-deal-v">{fmtMoney(dealWeekly(game, live))}<small>{t('common.perWeek')}</small></b>
-                      : <span className="f9-deal-rate"><Tag tone="danger">{t('finances.unsold').replace(/[.。]$/, '')}</Tag><b className="k-n">{fmtMoney(mkt)}<small>{t('common.perWeek')}</small></b><small>{t('finances.goingRate')}</small></span>}
-                  </div>
+                <Section key={slot.id} className="f9-deal ln-group" data-deal={slot.id} title={t(slot.name)}
+                  right={live
+                    ? <b className="k-n f9-deal-v">{fmtMoney(dealWeekly(game, live))}<small>{t('common.perWeek')}</small></b>
+                    : <Tag tone="danger">{t('finances.unsold').replace(/[.。]$/, '')}</Tag>}>
+                  {!live && <div className="f9-line f9-rate">{t('finances.goingRate')} <b className="k-n">{fmtMoney(mkt)}</b>{t('common.perWeek')}</div>}
                   {live && (
                     <div className="f9-deal-mid">
                       <SponsorBoard name={live.sponsor} />
@@ -425,7 +429,7 @@ export default function Finances() {
                     </div>
                   )}
                   {canEnd && ending && (
-                    <div className="btn-row f9-acts">
+                    <div className="f9-acts f9-words">
                       <button className="btn danger" onClick={() => { setEndArm(null); setDealMsg(endDealEarly(game, slot.id)); touch() }}>{t('finances.endConfirm')}</button>
                       <button className="btn ghost" onClick={() => setEndArm(null)}>{t('till.charterStay')}</button>
                     </div>
@@ -472,7 +476,7 @@ export default function Finances() {
                         <div className="f9-moves">
                           {final ? <Tag tone="gold">{t('finances.talkFinalTag')}</Tag> : <Meter label={t('finances.movesLeft')} level={MAX_MOVES - talk.moves} max={MAX_MOVES} tone="gold" />}
                         </div>
-                        <div className="talk-acts">
+                        <div className="talk-acts f9-talk-acts">
                           <button className="btn gold" onClick={() => { setDealMsg(acceptTalk(game, slot.id)); touch() }}>{t('finances.talkAccept')}</button>
                           <button className="btn ghost" disabled={final} onClick={() => { pushTalk(game, slot.id, 'ask'); act() }}>{t('finances.talkAsk')}</button>
                           <button className="btn ghost" disabled={final} onClick={() => { pushTalk(game, slot.id, 'demand'); act() }}>{t('finances.talkDemand')}</button>
@@ -498,7 +502,7 @@ export default function Finances() {
                               </span>
                               {walked
                                 ? <Tag tone="danger">{t('finances.walkedTag')}</Tag>
-                                : <button className="btn gold f9-neg" data-negotiate onClick={() => { setDealMsg(null); openTalk(game, slot.id, i); touch() }}>{t('finances.negotiate')}</button>}
+                                : <button className="btn ghost f9-go" data-negotiate onClick={() => { setDealMsg(null); openTalk(game, slot.id, i); touch() }}>{t('finances.negotiate')}</button>}
                               {o.clause !== 'none' && <div className="f9-line f9-offer-c">{t(CLAUSES[o.clause].text)}</div>}
                             </div>
                           )
@@ -538,8 +542,8 @@ export default function Finances() {
         if (pos.embargo > 0) tags.push({ text: t('finances.capEmbargoTag'), tone: 'danger', title: t('finances.capEmbargo') })
         else if (pos.cap != null && !pos.over && pos.used > 0.96) tags.push({ text: t('finances.capRightUp'), tone: 'gold' })
         return (
-          <Sheet className="f9-sheet" data-fin-cap>
-            <Section title={t(pos.cap != null ? 'finances.salaryCap' : 'finances.wageBudget')} help={pos.cap != null ? 'finances.salaryCap' : 'finances.wageCap'}>
+          <Sheet className="f9-sheet ln" data-fin-cap>
+            <Section className="ln-group f9-lead" title={t(pos.cap != null ? 'finances.salaryCap' : 'finances.wageBudget')} help={pos.cap != null ? 'finances.salaryCap' : 'finances.wageCap'}>
               <FigureRow>
                 {limit != null && (
                   <Figure size="lg" value={room} format={signedWage} unit={t('common.perWeek')} tone={room < 0 ? 'danger' : undefined}
@@ -559,20 +563,24 @@ export default function Finances() {
               {tags.length > 0 && <TagRow tags={tags} className="f9-tags" />}
               {pos.embargo > 0 && <div className="f9-line danger">{t('finances.embargoLine')}</div>}
             </Section>
-            <Section title={t('finances.marqueePlayers')} help="finances.marquee" right={<><b className="k-n">{marquee.length}</b> / {MARQUEE_SLOTS}</>}>
+            <Section className="ln-group" title={t('finances.marqueePlayers')} help="finances.marquee" right={<><b className="k-n">{marquee.length}</b> / {MARQUEE_SLOTS}</>}>
+              {/* A SLOT A ROW (the approved look): his position in quiet
+                  letters, his name bold, his wage the figure; a free slot says so */}
               <div className="f9-slots">
                 {Array.from({ length: Math.max(MARQUEE_SLOTS, marquee.length) }, (_, i) => {
                   const p = marquee[i]
                   // a tap opens him, where the designation is removed or swapped (1.9.14)
                   return p ? (
-                    <button key={p.id} type="button" className="f9-slot" data-marquee-row={p.id} onClick={() => go('player', p.id)}>
-                      <Code>{p.pos}</Code>
-                      <span className="f9-slot-n">{p.name}</span>
-                      <b className="k-n f9-slot-w">{fmtWage(p.wage)}<small>{t('common.perWeek')}</small></b>
+                    <button key={p.id} type="button" className="f9-slot f9-row tap" data-marquee-row={p.id} onClick={() => go('player', p.id)}>
+                      <span className="f9-row-t">
+                        <b>{p.name}</b>
+                        <span>{t(`pos.${p.pos}`)}</span>
+                      </span>
+                      <b className="k-n f9-row-v">{fmtWage(p.wage)}<small>{t('common.perWeek')}</small></b>
                     </button>
                   ) : (
-                    <div key={`free${i}`} className="f9-slot free">
-                      <span className="f9-slot-n">{t('finances.marqueeFree')}</span>
+                    <div key={`free${i}`} className="f9-slot f9-row free">
+                      <span className="f9-row-t"><span>{t('finances.marqueeFree')}</span></span>
                     </div>
                   )
                 })}
@@ -601,10 +609,10 @@ export default function Finances() {
         const wish = chairWish(game)
         const objs = (game.objectives ?? []).map(id => OBJECTIVE_DEFS.find(o => o.id === id)).filter((d): d is NonNullable<typeof d> => !!d && d.applies(game))
         return (
-          <Sheet className="f9-sheet" data-fin-board>
-            <Section title={t('finances.seasonObjectives')} help="finances.boardAim">
+          <Sheet className="f9-sheet ln" data-fin-board>
+            <Section className="ln-group f9-lead" title={t('finances.seasonObjectives')} help="finances.boardAim">
               <div className="f9-boardlead">
-                <Ring pct={conf / 100} centre={conf} label={t('finances.boardConfidence')} size={88}
+                <Ring pct={conf / 100} centre={conf} label={t('finances.boardConfidence')} size={72}
                   tone={conf > 60 ? 'action' : conf > 30 ? 'gold' : 'danger'} />
                 <div className="f9-aim">
                   <FigureRow>
@@ -615,7 +623,7 @@ export default function Finances() {
                     <div className="f9-ladder" role="img" aria-label={t('finances.boardExpects', { objective: t(aim.text) })}>
                       {Array.from({ length: size }, (_, i) => (
                         <i key={i} className={`${i < aim.pos ? 'aim' : ''}${i + 1 === now ? ' me' : ''}`}>
-                          {i + 1 === now && <Crest club={club} size={20} mr={0} />}
+                          {i + 1 === now && <Crest club={club} size={18} mr={0} />}
                         </i>
                       ))}
                     </div>
@@ -650,21 +658,19 @@ export default function Finances() {
             {SHOW_FAN_SENTIMENT && <FanSentiment />}
             {/* asking the board for transfer funds is a boardroom matter (1.6.5);
                 the budget it would add to is the figure beside the ask */}
-            <Section title={t('finances.transferLeft')}>
-              <div className="f9-ask">
-                <Figure value={club.budget} format={fmtMoney} label={t('finances.transferLeft')} memo={`budget:${game.seed}`} />
-                <button className="btn ghost" disabled={asked} onClick={() => {
-                  if (asked) return
-                  setAskMsg(requestFunds(game))
-                  touch()
-                }}>
-                  {t(asked ? 'finances.askedThisSeason' : 'finances.askBoard')}
-                </button>
-              </div>
+            <Section className="ln-group" title={t('finances.transferLeft')} right={<b className="k-n">{fmtMoney(club.budget)}</b>}>
+              {/* the ask as a plain row: its words bold, a chevron */}
+              <button className="btn ghost f9-act" disabled={asked} onClick={() => {
+                if (asked) return
+                setAskMsg(requestFunds(game))
+                touch()
+              }}>
+                {t(asked ? 'finances.askedThisSeason' : 'finances.askBoard')}
+              </button>
               {askMsg && <div className="f9-said" role="status">{askMsg}</div>}
             </Section>
             {rewardedAvailable('collection') && canTownCollection(game) && (
-              <Section title={t('till.townTitle')} help="finances.town">
+              <Section className="ln-group" title={t('till.townTitle')} help="finances.town">
                 <RewardedButton place="collection" label={t('till.watchTown')}
                   onDone={out => {
                     if (out === 'completed') {
@@ -758,7 +764,7 @@ function BoardFunds() {
 
   const said = msg?.key === 'charter' && <div className="f9-said sheet-log" role="status">{msg.text}</div>
   return (
-    <Section title={t('till.charterTitle')} help="finances.charter" right={t('till.boardTitle')}>
+    <Section className="ln-group f9-charter" title={t('till.charterTitle')} help="finances.charter" right={t('till.boardTitle')}>
       {game.uncapped ? (
         <>
           <div className="f9-line">{t('till.charterSigned')}</div>
@@ -982,7 +988,7 @@ function BoardDecisions() {
   if (!open.length && !done.length) return null
   const answered = done.filter(item => optionParts(pressAnswer(item)).main)
   return (
-    <Section title={t('finances.boardDecisions')} right={open.length ? <b className="k-n">{open.length}</b> : undefined} data-board-decisions>
+    <Section className="ln-group" title={t('finances.boardDecisions')} right={open.length ? <b className="k-n">{open.length}</b> : undefined} data-board-decisions>
       {open.map(item => {
         const full = wide === item.id
         return (
