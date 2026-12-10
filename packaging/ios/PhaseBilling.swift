@@ -183,10 +183,30 @@ public class PhaseBilling: CAPPlugin {
                 // authentication sheet) instead of returning .userCancelled;
                 // it is still somebody changing their mind, not a fault
                 call.resolve(["outcome": "cancelled"])
+            } catch StoreKitError.notAvailableInStorefront {
+                // the product is not sold in this customer's App Store
+                // country: App Store Connect, not his phone
+                call.resolve(["outcome": "unavailable", "cause": "notOffered", "code": "storefront"])
+            } catch StoreKitError.networkError {
+                call.resolve(["outcome": "error", "cause": "unreachable", "code": "network"])
+            } catch StoreKitError.notEntitled {
+                call.resolve(["outcome": "unavailable", "cause": "disabled", "code": "notEntitled"])
+            } catch StoreKitError.systemError {
+                call.resolve(["outcome": "error", "cause": "unreachable", "code": "storeFault"])
+            } catch Product.PurchaseError.invalidQuantity {
+                call.resolve(["outcome": "error", "cause": "config", "code": "quantity"])
+            } catch is Product.PurchaseError {
+                // ineligible offer, invalid offer, missing offer signature:
+                // none of these is used by this game, so a set-up fault
+                call.resolve(["outcome": "error", "cause": "config", "code": "purchaseError"])
             } catch {
-                // no network, the App Store not answering: the store could
-                // not be reached, and nothing was charged
-                call.resolve(["outcome": "error", "cause": "unreachable"])
+                // FOR THE FEEDBACK REPORT (1.9.21): a heal purchase came back
+                // "unreachable" and nothing could say why, because every
+                // throw above landed here. The common ones now have their
+                // own catch and a fixed word in "code"; what is left is still
+                // "the store could not be reached", and nothing was charged.
+                // Fixed words only, never the error's message.
+                call.resolve(["outcome": "error", "cause": "unreachable", "code": "other"])
             }
         }
     }

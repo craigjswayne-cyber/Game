@@ -101,10 +101,10 @@ console.log('--- the report')
   const r = report()
   console.log(r.split('\n').map(l => '      | ' + l).join('\n'))
   ok(r.startsWith('PHASE: RUGBY MANAGER - FEEDBACK REPORT'), 'it says what it is')
-  for (const want of [/version\s+1\.8\.8/, /platform\s+android/, /language\s+fr/, /device\s+phone/, /game\s+men's/, /seasons\s+1/, /matches\s+4 competitive/]) {
+  for (const want of [/version\s+1\.8\.8/, /platform\s+android/, /language\s+fr/, /platform\s+android, phone/, /game\s+men's/, /seasons\s+1/, /matches\s+4 competitive/]) {
     ok(want.test(r), `it carries ${want.source.replace(/\\s\+/g, ' ').replace(/\\/g, '')}`)
   }
-  ok(/game\s+women's/.test(report(undefined, { gender: 'w' })) && /device\s+tablet/.test(report(undefined, { tablet: true })),
+  ok(/game\s+women's/.test(report(undefined, { gender: 'w' })) && /platform\s+android, tablet/.test(report(undefined, { tablet: true })),
     "and says women's and tablet when they are")
   for (const sec of ['SCREENS OPENED', 'NEVER OPENED', 'ACTIONS']) ok(r.includes(`\n${sec}\n`), `it has a ${sec} section`)
   ok(/Team 2/.test(r) && /Player page 3/.test(r) && /Tactics 1/.test(r), 'screens read by name, with their counts')
@@ -404,6 +404,16 @@ console.log('--- the two purchase doors say which product and why')
     ok(readUsage().fails['supporter refused'] === 1, "one tap's cause and code do not carry over to the next")
   } else ok(false, 'the probe could not attach a store bridge')
   if (had) w.rmBilling = had; else delete w.rmBilling
+}
+
+// ---- 1.9.21: when it was sent, and whose counts are whose --------------------
+console.log('--- sent date and device counts (1.9.21)')
+{
+  const r = report(readUsage(), { sent: '2026-12-10' })
+  ok(/\nsent\s+2026-12-10\n/.test(r), 'the report says the day it was made')
+  ok(!/\nsent\s/.test(report()), 'a report with no date leaves the line out')
+  ok(/\nALL CAREERS\nweeks/.test(r) && /\nplatform\s+android, phone\n/.test(r), 'the device-wide counts are labelled, and the device rides on the platform line')
+  ok(r.length - report().length === 'sent      2026-12-10\n'.length, `the date costs one short line and nothing else (${r.length - report().length})`)
 }
 
 done('FEEDBACK PROBE', '', { exit: true, blank: false })

@@ -123,6 +123,7 @@ export function FeedbackPrompt() {
   const report = useMemo(() => open ? buildFeedbackReport({
     usage: readUsage(),
     version: typeof __BUILD_TAG__ === 'string' ? __BUILD_TAG__ : 'unknown',
+    sent: new Date().toISOString().slice(0, 10),
     platform: nativePlatform() ?? 'web',
     lang: getLang(),
     tablet,
