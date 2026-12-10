@@ -2,10 +2,11 @@
    "simplify this right down, I like how 1.9.20 is with the options - just
    need the new style applying to it"). Top to bottom, as 1.9.20 had it: the
    desk (what waits on the manager, then the next match), the tiles, the
-   fixtures, medical and rival panels, the community link. The approved 2.0
-   stadium sits above it all (HomeScene, homescene.css).
+   fixtures, medical and rival panels, the community link. No stadium on
+   top since 10 Dec (Craig: "cheap and tacky and too cartoony"): the page
+   starts with the desk, under the masthead's Continue.
 
-   Everything under the stadium sits in `.hm.ln`: the declutter pattern's
+   Everything on Home sits in `.hm.ln`: the declutter pattern's
    type (lines.css), so a size exists only where a rule below names one from
    the scale: --t-h3 15 bold for names and values, --t-b2 15 for a line,
    --t-b3 13 for labels and quiet lines. The desk is a section, so no box;

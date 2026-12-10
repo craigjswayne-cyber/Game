@@ -31,7 +31,6 @@ import { rowNav } from '../rowNav'
 import { acc } from '../accent'
 import { FirstSteps } from '../FirstSteps'
 import { surname } from '../../game/surname'
-import HomeScene, { homeSceneOn } from '../HomeScene'
 import '../styles/s9-home.css'
 
 
@@ -152,9 +151,6 @@ export default function Home() {
   // default. It changes only how the game talks about and to the manager:
   // a men's world is still men (i18n.ts, the `_w` axis, subjectprobe.ts).
   const askPronoun = !game.pronounSet
-  // THE GROUNDS ON TOP (2.0 stage 7): drawn where the phone can; anything else,
-  // or a failure to start, and Home is the 1.9.20 Home below it, as it was
-  const [scene, setScene] = useState(homeSceneOn)
   const setMgrGender = useStore(s => s.setMgrGender)
 
   // the country desk tile, shared with the out-of-work Home: a national coach
@@ -250,17 +246,13 @@ export default function Home() {
 
   return (
     <>
-      {/* THE STADIUM ON TOP (2.0, approved), with nothing over it but the
-          ground's name. Below it, Home is the 1.9.20 Home in the 2.0 look
-          (Craig, 9 Dec 08:46: "simplify this right down, I like how 1.9.20 is
-          with the options - just need the new style applying to it"): the
-          desk with the next match, then the same tiles in the same order. */}
-      {scene && (
-        <HomeScene game={game} fx={testFx ? undefined : isThisWeek && !assistants ? fx : undefined} onFail={() => setScene(false)}>
-          <SceneCaption game={game} />
-        </HomeScene>
-      )}
-      <div className={`hm ln${scene ? '' : ' no-scene'}`}>
+      {/* NO STADIUM ON TOP (Craig, 10 Dec 22:42: "The stadium background
+          isn't working for me. Looks cheap and tacky and too cartoony"). Home
+          starts with the desk, directly under the masthead's Continue; the
+          ground stays on the Infrastructure screen. Below it, Home is the
+          1.9.20 Home in the 2.0 look (Craig, 9 Dec 08:46): the desk with the
+          next match, then the tiles. */}
+      <div className="hm ln no-scene">
       {/* THE FIRST THREE WEEKS TELL YOU WHAT THE GAME IS.
           Found in the studio audit: nothing teaches the core loop. The tutorial
           is one dismissible panel, and a new manager lands on a dashboard of
@@ -700,13 +692,6 @@ export default function Home() {
       <div className="spacer" />
     </>
   )
-}
-
-/** the ground's name, small, at the foot of the stadium scene */
-function SceneCaption({ game }: { game: GameState }) {
-  const club = game.clubs[game.userClubId]
-  if (!club?.stadium) return null
-  return <div className="hs-cap" data-scene-head>{club.stadium}</div>
 }
 
 /**
