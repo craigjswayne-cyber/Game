@@ -9930,6 +9930,7 @@
   "persLabel": "Personalità",
   "traitLabel": "Tratto",
   "charHint": "Solo i giocatori che i tuoi osservatori conoscono abbastanza: un rapporto completo per la personalità, uno dettagliato per un tratto.",
+  "persHint": "Solo i giocatori che i tuoi osservatori conoscono abbastanza: un rapporto completo per la personalità.",
   "charHint_f": "Solo le giocatrici che i tuoi osservatori conoscono abbastanza: un rapporto completo per la personalità, uno dettagliato per un tratto.",
   "attrsHint_f": "Una giocatrice deve raggiungere questo livello in ogni attributo selezionato.",
   "atLeast": "{n}+",

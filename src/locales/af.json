@@ -9983,6 +9983,7 @@
   "persLabel": "Persoonlikheid",
   "traitLabel": "Kenmerk",
   "charHint": "Net spelers wat jou talentsoekers goed genoeg ken: 'n volledige verslag vir persoonlikheid, 'n gedetailleerde een vir 'n kenmerk.",
+  "persHint": "Net spelers wat jou talentsoekers goed genoeg ken: 'n volledige verslag vir persoonlikheid.",
   "atLeast": "{n}+",
   "attrMin": "Laagste gradering",
   "view": "Aansig",

@@ -9,7 +9,7 @@
 //   filters    [data-mk-filters] opens .filter-sheet
 //   a filter   #fs-<id> row, data-value = what is chosen, its list
 //              [data-fs-list="<id>"] [data-v]; ids: pos league value age pers
-//              trait attr-min
+//              attr-min
 //   active     [data-chip="<key>"], a tap takes it off
 //   the list   [data-mk-found] counts it; [data-mk-more] shows 25 more
 

@@ -9941,6 +9941,7 @@
   "persLabel": "Personality",
   "traitLabel": "Trait",
   "charHint": "Only players your scouts know well enough: a full report for personality, a detailed one for a trait.",
+  "persHint": "Only players your scouts know well enough: a full report for personality.",
   "atLeast": "{n}+",
   "attrMin": "Lowest rating",
   "view": "View",

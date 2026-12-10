@@ -10109,6 +10109,7 @@
     "persLabel": "Personnalité",
     "traitLabel": "Atout",
     "charHint": "Seuls les joueurs que vos recruteurs connaissent assez : un rapport complet pour la personnalité, un rapport détaillé pour un atout.",
+    "persHint": "Seuls les joueurs que vos recruteurs connaissent assez : un rapport complet pour la personnalité.",
     "charHint_f": "Seules les joueuses que vos recruteurs connaissent assez : un rapport complet pour la personnalité, un rapport détaillé pour un atout.",
     "attrsHint_f": "Une joueuse doit atteindre ce niveau sur chaque attribut coché.",
     "atLeast": "{n}+",

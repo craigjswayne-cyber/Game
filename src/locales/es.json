@@ -9867,6 +9867,7 @@
   "persLabel": "Personalidad",
   "traitLabel": "Rasgo",
   "charHint": "Solo jugadores que tus ojeadores conocen lo bastante: un informe completo para la personalidad, uno detallado para un rasgo.",
+  "persHint": "Solo jugadores que tus ojeadores conocen lo bastante: un informe completo para la personalidad.",
   "charHint_f": "Solo jugadoras que tus ojeadores conocen lo bastante: un informe completo para la personalidad, uno detallado para un rasgo.",
   "attrsHint_f": "Una jugadora debe alcanzar este nivel en cada atributo marcado.",
   "atLeast": "{n}+",

@@ -9,9 +9,9 @@ import { counterIncomingOffer, renewalDemand, respondToOffer } from '../../game/
 import { openDate, shutDate } from '../../game/window'
 import { LOAN_LENGTHS, LOAN_SHARES, loanHasOption, loanIn, loanMarket, loanTargets, loansIn, MAX_LOANS_IN, type LoanLength } from '../../game/loans'
 import { noteUse } from '../../game/usage'
-import { attrRange, knowledge, persKnown, reportStage, searchKey, seenValue, shownCa } from '../../game/scout'
+import { attrRange, knowledge, persKnown, searchKey, seenValue, shownCa } from '../../game/scout'
 import { CrestT, Mark, Nat, Stars, TwoStep } from '../components'
-import { attrName, persName, posName, traitName, t, compLabel } from '../../game/i18n'
+import { attrName, persName, posName, t, compLabel } from '../../game/i18n'
 import { userWageBudget } from '../../game/grants'
 import { wageRoom } from '../../game/cap'
 import { transferInterest } from '../../game/interest'
@@ -52,10 +52,10 @@ const ATTR_GROUPS: [string, (keyof Attrs)[]][] = [
   ['player.grpMental', ['vis', 'dec', 'pos', 'wor', 'agg', 'lea']],
 ]
 
-/** The personalities and the signature traits, in the order the game names
- *  them (model Personality, attributes.ts deriveTrait). */
+/** The personalities, in the order the game names them (model Personality).
+ *  The trait filter beside it went: "remove trait from filters" (Craig, 10
+ *  Dec 2026); a man's trait is still on his page. */
 const PERSONALITIES = ['Professional', 'Loyal', 'Ambitious', 'Mercenary', 'Temperamental', 'Leader'] as const
-const TRAIT_NAMES = ['The Step', 'Offload King', 'Siege Gun', 'Metronome', 'Jackal', 'Enforcer', 'Big-Game Player', 'Hot Head'] as const
 
 export default function Transfers() {
   const game = useStore(s => s.game)!
@@ -99,12 +99,10 @@ export default function Transfers() {
   // page prints: fineAttr of the scouts' midpoint, out of 100.
   const [attrKeys, setAttrKeys] = useVisitState<(keyof Attrs)[]>('attrKeys', [])
   const [attrMin, setAttrMin] = useVisitState('attrMin', 60)
-  // WHO HE IS AND HOW HE PLAYS (1.9.13, owner's round:
-  // character filters). Matched only where the scouts KNOW it: a personality needs the
-  // full file (persKnown), a trait a detailed report (reportStage 2), as on
+  // WHO HE IS (1.9.13, owner's round: character filters). Matched only where
+  // the scouts KNOW it: a personality needs the full file (persKnown), as on
   // his page. A filter that read the hidden truth would be a free scout.
   const [persF, setPersF] = useVisitState<string>('persF', 'ALL')
-  const [traitF, setTraitF] = useVisitState<string>('traitF', 'ALL')
   const [withInjured, setWithInjured] = useVisitState('withInjured', true)
   const [expiringOnly, setExpiringOnly] = useVisitState('expiringOnly', false)
   const [filtersOpen, setFiltersOpen] = useVisitState('filtersOpen', false)
@@ -230,7 +228,6 @@ export default function Transfers() {
       return fineAttr(p.id, ATTR_KEYS.indexOf(k), Math.round((lo + hi) / 2)) >= attrMin
     }))
     if (persF !== 'ALL') list = list.filter(p => p.pers === persF && persKnown(game, p))
-    if (traitF !== 'ALL') list = list.filter(p => p.trait === traitF && reportStage(game, p) >= 2)
     const dir = mdesc ? -1 : 1
     list.sort((a, b) => {
       switch (msort) {
@@ -242,7 +239,7 @@ export default function Transfers() {
       }
     })
     return list.slice(0, 120)
-  }, [game, game.players, game.clubs, pos, search, maxVal, maxAge, league, listedOnly, keenOnly, withInjured, expiringOnly, attrKeys, attrMin, persF, traitF, msort, mdesc, game.week, tick, deal, loanIds])
+  }, [game, game.players, game.clubs, pos, search, maxVal, maxAge, league, listedOnly, keenOnly, withInjured, expiringOnly, attrKeys, attrMin, persF, msort, mdesc, game.week, tick, deal, loanIds])
   const rows = results.slice(0, Math.max(STEP, shown))
   // a row opens the player, or in Loan the loan sheet
   const openRow = (id: number) => deal === 'loan'
@@ -276,7 +273,6 @@ export default function Transfers() {
   if (maxAge > 0) chips.push({ key: 'age', label: `${t('transfers.filterAge')} ${t('transfers.ageOrUnder', { n: maxAge })}`, clear: () => setMaxAge(0) })
   for (const k of attrKeys) chips.push({ key: `attr-${k}`, label: `${attrName(k)} ${t('search.atLeast', { n: attrMin })}`, clear: () => setAttrKeys(attrKeys.filter(x => x !== k)) })
   if (persF !== 'ALL') chips.push({ key: 'pers', label: persName(persF), clear: () => setPersF('ALL') })
-  if (traitF !== 'ALL') chips.push({ key: 'trait', label: traitName(traitF), clear: () => setTraitF('ALL') })
   if (listedOnly) chips.push({ key: 'listed', label: t('search.listed'), clear: () => setListedOnly(false) })
   if (keenOnly) chips.push({ key: 'keen', label: t('search.chipKeen'), clear: () => setKeenOnly(false) })
   if (expiringOnly) chips.push({ key: 'expiring', label: t('search.expiringShort'), clear: () => setExpiringOnly(false) })
@@ -299,8 +295,6 @@ export default function Transfers() {
       opts: [['0', t('search.any')], ...[21, 24, 28, 32].map((n): [string, string] => [String(n), t('transfers.ageOrUnder', { n })])] },
     { id: 'pers', label: t('search.persLabel'), value: persF, set: v => { setPersF(v); if (v !== 'ALL') noteUse('charFilter', true) },
       opts: [['ALL', t('search.any')], ...PERSONALITIES.map((x): [string, string] => [x, persName(x)])] },
-    { id: 'trait', label: t('search.traitLabel'), value: traitF, set: v => { setTraitF(v); if (v !== 'ALL') noteUse('charFilter', true) },
-      opts: [['ALL', t('search.any')], ...TRAIT_NAMES.map((x): [string, string] => [x, traitName(x)])] },
   ]
   // the attributes are what the scouts can see (scout.attrRange)
   const attrMinRow: FsRow = { id: 'attr-min', label: t('search.attrMin'), value: String(attrMin), set: v => setAttrMin(Number(v)),
@@ -328,7 +322,7 @@ export default function Transfers() {
     )
   }
   const resetAll = () => {
-    setDeal('transfer'); setPos('ALL'); setLeague('ALL'); setMaxVal(0); setMaxAge(0); setAttrKeys([]); setPersF('ALL'); setTraitF('ALL')
+    setDeal('transfer'); setPos('ALL'); setLeague('ALL'); setMaxVal(0); setMaxAge(0); setAttrKeys([]); setPersF('ALL')
     setListedOnly(false); setKeenOnly(false); setExpiringOnly(false); setWithInjured(true); restart()
   }
   const showN = t('search.show', { n: results.length === 120 ? t('transfers.best120') : results.length })
@@ -616,7 +610,7 @@ export default function Transfers() {
           <h3>{t('search.filters')}</h3>
           <div className="fs-rows">{fsRows.map(fsRow)}</div>
           <div className="fs-attrs">
-            {(persF !== 'ALL' || traitF !== 'ALL') && <div className="meta muted">{t('search.charHint')}</div>}
+            {persF !== 'ALL' && <div className="meta muted">{t('search.persHint')}</div>}
             <div className="fs-sub">{t('search.attrsLabel')}</div>
             <div className="meta muted">{t('search.attrsHint')}</div>
             <div className="fs-rows">{fsRow(attrMinRow)}</div>

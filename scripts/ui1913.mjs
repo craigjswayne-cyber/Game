@@ -131,12 +131,13 @@ try {
   await page.waitForTimeout(300)
   ok(await game(() => window.rugbyStore.getState().game.chatsUsed) === 1, 'an arm round the shoulder uses one of the week\'s conversations')
 
-  // 2. personality and trait filters
+  // 2. the personality filter (the trait filter went: Craig, 10 Dec 2026,
+  // "remove trait from filters")
   await go('transfers')
   await page.waitForSelector('[data-mk-filters]')
   await openFilters(page)
   ok((await fsOptions(page, 'pers')).length === 7, 'the filter sheet offers every personality')
-  ok((await fsOptions(page, 'trait')).length === 9, 'and every trait')
+  ok(await page.locator('#fs-trait').count() === 0 && !/\btrait\b/i.test(await page.$eval('.filter-sheet', s => s.textContent)), 'and no trait filter')
   await pickFs(page, 'pers', 'Leader')
   ok(await page.locator('.filter-sheet .meta:has-text("scouts know well enough")').count() === 1, 'and says it only finds players the scouts know')
   await page.click('.filter-sheet .btn.gold')
