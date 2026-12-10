@@ -290,8 +290,8 @@
 .tq .tq-sheet.ln { margin-top: 0; }
 
 /* roles: the count and the "?" on one line, the board as lines */
-.tq-count { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: -8px 0 8px; color: var(--t-label); }
-.app .content .tq .ln .tq-count .k-n { font-size: var(--t-h1); line-height: 1; color: var(--t-value); }
+/* the "?" alone at the right of the board's head (the 0 / 15 count went, Craig 10 Dec) */
+.tq-count { display: flex; align-items: center; justify-content: flex-end; min-height: 44px; margin: -8px 0 8px; color: var(--t-label); }
 .app .content .tq .ln .tq-pitch.form-pitch { border: 0; border-radius: 0; --chalk: var(--dg-chalk); }
 .app .content .tq .ln .tq-pitch .xvp-grass :is(.g-a, .g-b) { fill: none; }
 .app .content .tq .ln .tq-pitch .xvp-grass .g-ingoal { fill: var(--dg-shade); }

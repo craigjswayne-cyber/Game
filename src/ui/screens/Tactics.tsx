@@ -271,11 +271,11 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
 
       {ttab === 'tactics' && <>
         <Sheet className="tq-sheet ln" data-tq="roles">
-          {/* no heading: it would only say the tab's name again. The count of
-              roles set and the "?" are the whole of it. */}
+          {/* no heading: it would only say the tab's name again. The "?" is
+              the whole of it; the count of roles set ("0 / 15") went (Craig,
+              10 Dec: "remove 0/15"). */}
           <Section>
             <div className="tq-count">
-              <span><b className="k-n">{tac.lineup.slice(0, 15).filter((_, i) => tac.roles?.[i] != null).length}</b> / 15</span>
               <Help id="tactics.roles" />
             </div>
             {/* THE BOARD (2.0 menus): the team sheet board's field and the
