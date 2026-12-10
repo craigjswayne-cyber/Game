@@ -19,6 +19,7 @@ import { useTablet } from '../../tablet'
 import { readMatchPrefs, writeMatchPrefs, type MatchPrefs } from '../../matchPrefs'
 import { AdSlot } from '../../AdSlot'
 import { HighlightClip, buildClip, nextMoment, tokenColor, type ClipSpec } from '../../HighlightClip'
+import { offShirts } from '../../highlight/build'
 import { sortTable } from '../../../game/schedule'
 import { kitColours, kitInk, pageSpares } from '../../kit'
 import { IcoFastForward, IcoPause, IcoPeople, IcoPlay } from '../../icons'
@@ -376,6 +377,11 @@ export function Live() {
         const id = sd.lineup[shirt - 1]
         return id != null ? shirtNumber(sd, id) : undefined
       })
+    // fourteen on the pitch while a man is in the bin (1.9.21): the men off
+    // at this line, each side, read off the lines as the scoreboard reads them
+    const attTeam = spec.attackHome ? fixture.homeId : fixture.awayId
+    spec.attOff = offShirts(events, nx.at, attTeam, shirtOf)
+    spec.defOff = offShirts(events, nx.at, attTeam === fixture.homeId ? fixture.awayId : fixture.homeId, shirtOf)
     // the clip starts with its build-up, so the commentary never jumps: the
     // ticker reads on until it reaches the first line of it (in Key Moments,
     // which skips lines anyway, it is brought straight there)
@@ -709,17 +715,31 @@ export function Live() {
             title={t('matchday.squadTitle')}
             aria-label={t('matchday.squadTitle')}
             onClick={() => {
-              matchCursor(cursor, false)
+              // play on to the stoppage first (1.9.21, store toStoppage): the
+              // sheet then shows nothing the commentary has not said yet
+              const at = useStore.getState().toStoppage()
+              const now = useStore.getState().liveMatch?.cursor ?? cursor
+              if (now !== cursor) setClip(null)
+              matchCursor(now, false)
               setSettings(false)
               setDrawer(false)
-              setSheet(true)
+              if (at === 'ok') setSheet(true)
             }}><IcoPeople /></button>
         )}
         {/* the match menu (1.8.0): line-ups, the room, who did what, where
             it has been played, the 22 - paused while you read it */}
         <button className="btn ghost" data-ctl="menu"
           title={t('mpanel.open')} aria-label={t('mpanel.open')}
-          onClick={() => { matchCursor(cursor, false); setSettings(false); setDrawer(false); setMpanels(true) }}><Glyph name="chart" /></button>
+          onClick={() => {
+            // the same stoppage as the squad sheet (1.9.21): the panels read
+            // the engine, which must not be ahead of the commentary
+            const at = useStore.getState().toStoppage()
+            const now = useStore.getState().liveMatch?.cursor ?? cursor
+            if (now !== cursor) setClip(null)
+            matchCursor(now, false)
+            setSettings(false); setDrawer(false)
+            if (at === 'ok') setMpanels(true)
+          }}><Glyph name="chart" /></button>
         <button className={`btn ${settings ? 'gold' : 'ghost'}`} data-ctl="settings"
           title={t('matchday.settingsTitle')} aria-label={t('matchday.settingsTitle')}
           onClick={() => { setDrawer(false); setSettings(!settings) }}><Glyph name="settings" /></button>

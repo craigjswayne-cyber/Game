@@ -18,6 +18,7 @@ import { cameOn, fieldChanged, recomputeSideUnits } from './field'
 import { type SideCtx, layer } from './side'
 import { type LiveCtx, pushLine, userDials } from './live'
 import { snapStats } from './compstats'
+import { stirDice } from './day'
 
 /**
  * Send on the manager's choice for one of his injured men (1.9.1, injWait).
@@ -43,6 +44,7 @@ export function coverInjury(state: GameState, ctx: LiveCtx, hurtId: number, inId
   ctx.injWait = ctx.injWait!.filter(x => x !== w)
   side.short -= 1
   sendOnForInjury(state, ctx, side, p, w.min, chosen)
+  stirDice(ctx, `inj|${hurtId}|${chosen?.id ?? ''}`)
   return ''
 }
 
@@ -244,6 +246,7 @@ function landTalk(state: GameState, ctx: LiveCtx, side: SideCtx, reads: TalkRead
 export function applyPreTalk(state: GameState, ctx: LiveCtx, kind: PreTone): string {
   if (ctx.preTalk) return t('touch.speechMade')
   ctx.preTalk = kind
+  stirPreMatch(state, ctx, kind)
   // an id from a build that offered a tone this one does not: heard as
   // nothing, which is what the old switch did with it
   if (!PRE_TONES.includes(kind)) return ''
@@ -273,6 +276,9 @@ export function openDressingRoom(state: GameState, ctx: LiveCtx, kind: PreTone |
     state.preTalkLog = logPreTalk(state.preTalkLog, true)
     return msg
   }
+  // nothing said: the side and the plan still stir the dice (a talk does it
+  // in applyPreTalk, which every door to a match with words passes through)
+  stirPreMatch(state, ctx, null)
   // this silence counted with the ones before it, past the two a room forgives
   const k = silenceWeight(logPreTalk(state.preTalkLog, false))
   let msg: string | null = null
@@ -292,6 +298,25 @@ export function openDressingRoom(state: GameState, ctx: LiveCtx, kind: PreTone |
   return msg
 }
 
+/**
+ * THE DICE ARE THROWN AFTER THE TEAM IS PICKED (1.9.21, feedback of 8 Dec
+ * 2026: "if you make a change before, you already know who gets the
+ * yellow"). The manager's match was played on dice fixed by the career and
+ * the week (matchRng) and by the tick (incRng), whatever he did: a different
+ * XV, a different plan or a different talk met the same rolls, so the same
+ * man walked for the same card in the same minute. The side he sends out,
+ * the four dials and the words he says now stir the dice before the first
+ * one is thrown. A resumed match replays the same, because the pre-match
+ * save holds the same sheet and dials and the record holds the talk.
+ */
+function stirPreMatch(state: GameState, ctx: LiveCtx, kind: PreTone | null | undefined) {
+  const mine = ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.userSideId === ctx.away.teamId ? ctx.away : null
+  if (!mine) return
+  const tac = state.clubs[mine.teamId]?.tactic
+  const dials = tac ? `${tac.style}|${tac.tempo}|${tac.kicking}|${tac.aggression}|${tac.defLine ?? ''}|${tac.defWidth ?? ''}|${tac.kickStyle ?? ''}|${tac.ruckContest ?? ''}` : ''
+  stirDice(ctx, `pre|${kind ?? ''}|${mine.lineup.slice(0, 23).join(',')}|${dials}`)
+}
+
 /** Half-time team talk for the user's side. One per match. Read against the
  *  scoreline, and against whatever the pre-match talk left in each man; part
  *  of the pre-match reaction is still in the legs (PRE_CARRY). */
@@ -308,6 +333,7 @@ export function applyTeamTalk(state: GameState, ctx: LiveCtx, kind: HtTone): str
   const reads = talkReads(state, ids, s, kind, ctx.fx.id, talkListen(state), mine.talkShift)
   ctx.htReads = reads
   landTalk(state, ctx, mine, reads, PRE_CARRY, kind === 'fire', s.exp)
+  stirDice(ctx, `ht|${kind}`)
   return talkLine(state, ctx, kind, 'ht', roomVerdict(reads))
 }
 
@@ -377,6 +403,7 @@ export function makeSubstitution(state: GameState, ctx: LiveCtx, outId: number, 
   ctx.subStack = [...(ctx.subStack ?? []), ctx.lastSub]
   pushLine(state, ctx, min, 'SUB', mine, 'comm.subFromBench',
     { on: pin.name, off: pout.name, brief_k: brief ?? 'common.nothing' }, pin.id)
+  stirDice(ctx, `sub|${outId}|${inId}`)
   return t('touch.willComeOn', { on: pin.name, off: pout.name })
 }
 
@@ -507,6 +534,7 @@ export function swapInjuryCover(state: GameState, ctx: LiveCtx, onId: number, in
     pushLine(state, ctx, min, 'SUB', mine, 'comm.subChangeOfPlan',
       { on: pin.name, off: pon.name, brief_k: brief ?? 'common.nothing' }, pin.id)
   }
+  stirDice(ctx, `cover|${onId}|${inId}`)
   return t('touch.takesShirtInstead', { on: pin.name, off: pon.name })
 }
 
@@ -548,6 +576,7 @@ function swapHiaCover(state: GameState, ctx: LiveCtx, mine: SideCtx, onId: numbe
     hl.text = tIn('en', hl.k, hl.v as Record<string, string | number>)
   }
   fieldChanged(state, ctx, mine, ctx.lastMin)
+  stirDice(ctx, `cover|${onId}|${inId}`)
   return t('touch.takesShirtInstead', { on: pin.name, off: pon.name })
 }
 
@@ -611,6 +640,7 @@ export function undoSubstitution(state: GameState, ctx: LiveCtx, inId0?: number)
   const min = Math.min(79, Math.max(1, ctx.lastMin))
   pushLine(state, ctx, min, 'SUB', mine, pin ? 'comm.subUndoneNamed' : 'comm.subUndone',
     { off: pout.name, on: pin?.name ?? '' }, pout.id)
+  stirDice(ctx, `undo|${pout.id}|${pin?.id ?? ''}`)
   return t('touch.staysOn', { player: pout.name })
 }
 
@@ -636,6 +666,7 @@ export function swapShirts(state: GameState, ctx: LiveCtx, aId: number, bId: num
   const min = Math.min(79, Math.max(1, ctx.lastMin))
   pushLine(state, ctx, min, 'SUB', mine, 'comm.shirtSwap',
     { team: teamShort(state, mine.teamId), a: pa.name, b: pb.name }, pa.id)
+  stirDice(ctx, `swap|${aId}|${bId}`)
   return t('touch.swapPositions', { a: pa.name, b: pb.name })
 }
 
@@ -643,4 +674,9 @@ export function swapShirts(state: GameState, ctx: LiveCtx, aId: number, bId: num
 export function applyTacticsChange(state: GameState, ctx: LiveCtx) {
   const mine = ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away
   recomputeSideUnits(state, ctx, mine)
+  // the club's dials are a recorded command (store liveTactics, resume.ts
+  // 'dials'), so they stir the dice the same way live and on a reload; a
+  // Test's plan is not recorded, and stirring for it would part the two
+  const tac = ctx.userSideId === state.userClubId ? state.clubs[state.userClubId]?.tactic : undefined
+  if (tac) stirDice(ctx, `dials|${tac.style}|${tac.tempo}|${tac.kicking}|${tac.aggression}`)
 }

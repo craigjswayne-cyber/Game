@@ -13,12 +13,12 @@ import { styleTerr, styleTick, TURN_BASE, TURN_M } from '../styles'
 import { injuryF, styleWx } from '../conditions'
 import { teamShort } from './selection'
 import { refFor } from './referee'
-import { backTowards, describeDefence, describeMoveCall, describeMoveOutcome, describePlay, describeState, describeStyle, describeTurnover, moveInPlay, moveTryOf, said, styleSalt, upOf } from './commentary'
+import { backTowards, describeDefence, describeMoveCall, describeMoveOutcome, describePlay, describeState, describeStyle, describeTurnover, moveInPlay, moveTryOf, styleSalt, upOf } from './commentary'
 import { dropChance, dropGoalAttempt, kicksFromHand } from './kickplay'
 import { aiPenaltyCall, concedePenalty, kickToCorner, resolveDecision, scoreTry, tapAndGo } from './scoring'
 import { aiAutoSubs, applyFinishers, benchTank, checkFrontRow, frontRowCoverEnds, injuryCoverFor, liveFrontRowCover, pickBenchSub, sendOnForInjury } from './subs'
 import { describeDay } from './day'
-import { CARD_SHARE, MAN_DOWN, YC_REASONS } from './discipline'
+import { CARD_SHARE, MAN_DOWN, cardCause } from './discipline'
 import { SP_PEN_W, cynicalIncident, heldUpTick, interceptTick, reversedPenalty, scuffleTick, setPieceContest, setPieceTick, tmoFoulTick, waterBreak } from './incidents'
 import { pickInjury } from './injuries'
 import { TACKLE_LINES, cameOn, countTackles, fieldChanged } from './field'
@@ -119,7 +119,13 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
       // Law 3: back from the bin to a shirt a front-row replacement wore
       const covered = frontRowCoverEnds(state, ctx, s, id, min)
       const p = state.players[id]
-      if (!covered && p && !p.injury && s.lineup.slice(0, 15).includes(id)) s.onPitch.add(id)
+      if (!covered && p && !p.injury && s.lineup.slice(0, 15).includes(id)) {
+        s.onPitch.add(id)
+        // and the commentary says so (1.9.21, feedback of 8 Dec 2026: "you're
+        // always 15 even with a card"): the ten minutes end on the ticker too.
+        // Words only, no draw, and the minute is the tick's own.
+        pushLine(state, ctx, min, 'SUB', s, 'comm.binBack', { player: p.name, team: teamShort(state, s.teamId) }, id)
+      }
       // Law 3: the man who went off with a binned front-rower comes back with him
       if (s.lawOut && s.lawOut.binned === id) {
         const o = state.players[s.lawOut.id]
@@ -709,7 +715,9 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
           p.stats.rc += 1
           p.bans += 2 + Math.floor(rng() * 2)
           side.ratings.set(p.id, (side.ratings.get(p.id) ?? 6) - 2)
-          pushLine(state, ctx, min, 'RC', side, 'comm.redCard', { player: p.name }, p.id)
+          // what he did, then the card (1.9.21, discipline.ts cardCause)
+          const rk = cardCause(state, ctx, side, opp, p, min, true)
+          pushLine(state, ctx, min, 'RC', side, rk, { player: p.name, team: teamShort(state, side.teamId) }, p.id)
           checkFrontRow(state, ctx, side, min, p, 'red')
         } else if (side.onPitch.size > 13 && !side.yellowUntil.has(p.id)) {
           // NEVER BELOW THIRTEEN FOR A YELLOW (1.8.3): the repeated-penalty
@@ -725,8 +733,10 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
           side.binned.add(p.id)
           p.stats.yc += 1
           side.ratings.set(p.id, (side.ratings.get(p.id) ?? 6) - 0.7)
-          // and it says what it was for (item 26 among them), words only
-          pushLine(state, ctx, min, 'YC', side, ctx.detail ? said(ctx, YC_REASONS) : 'comm.yellowCard', { player: p.name, team: teamShort(state, side.teamId) }, p.id)
+          // and it says what he did, then what it was for (item 26; 1.9.21,
+          // discipline.ts cardCause: never a card without a reason), words only
+          const yk = cardCause(state, ctx, side, opp, p, min, false)
+          pushLine(state, ctx, min, 'YC', side, yk, { player: p.name, team: teamShort(state, side.teamId) }, p.id)
           checkFrontRow(state, ctx, side, min, p, 'yellow')
         }
         fieldChanged(state, ctx, side, min)
