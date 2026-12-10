@@ -11,7 +11,7 @@ import { userFixtureThisWeek } from '../../game/season'
 import { leaguePos } from '../../game/schedule'
 import { lastLeagueWeek, roundXV } from '../../game/dreamxv'
 import { matchStakes } from '../../game/stakes'
-import { analystClaim, analystRead, prepLabel, unitLabel } from '../../game/analyst'
+import { analystHint, analystRead, prepLabel } from '../../game/analyst'
 import { CrestT, SectionTitle } from '../components'
 import { ord, posName, t, compLabel } from '../../game/i18n'
 import { Glyph, newsGlyph } from '../glyphs'
@@ -513,11 +513,10 @@ function FridayBlocks() {
                 </div>
               ) : null
             })()}
-            {read && (
-              <div className="meta">
-                <b style={{ color: 'var(--gold)' }}>{unitLabel(read.unit)}.</b> {analystClaim(read)}
-              </div>
-            )}
+            {/* a hedged hint, not the answer (Craig, 10 Dec: "don't give the
+                tactical advice away easily"): the full read, with the man to
+                test and the week's drill, is on Tactics */}
+            {read && <div className="meta">{analystHint(read)}</div>}
             <button className="btn ghost block" onClick={() => go('tactics')}>
               {t('dayroom.teamSheet')}
             </button>

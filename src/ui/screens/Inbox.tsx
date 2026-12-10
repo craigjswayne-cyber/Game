@@ -352,8 +352,11 @@ export default function Inbox() {
       <article className="reader i9-reader">
         {/* the mark and the kind, then the source and the date: "RUCK.CO.UK · 22 AUG 2026" (1.8.7) */}
         <StoryHead n={n} when={dayDate(n.season, n.week, dayOfStory(n))} right={<>
-          {/* a story older than the browse window has no position in it */}
-          <b className="k-n">{i >= 0 ? t('inbox.position', { i: i + 1, n: window20.length }) : t('inbox.backlog')}</b>
+          {/* a story older than the browse window has no position in it, and
+              says nothing there (Craig, 10 Dec: "don't say backlog either");
+              the line stays, empty, so the unread count under it always sits
+              on the date's line */}
+          <b className="k-n">{i >= 0 ? t('inbox.position', { i: i + 1, n: window20.length }) : '\u00a0'}</b>
           <small>{unread > 0 ? t('inbox.someUnread', { n: unread }).replace(/^\s*·\s*/, '') : t('inbox.allRead').replace(/^\s*·\s*/, '')}</small>
         </>} />
         <h2>{newsSubject(n)}</h2>

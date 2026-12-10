@@ -205,7 +205,7 @@ export function softSpot(state: GameState, oppId: string): OppReport['soft'] {
   if (lu.slice(0, 15).filter(id => id != null).length < 15) return null
   // the same odds and the same sense of them as the analyst's own read
   const o = readOdds(state, oppId, teamUnits(state, lu), absWeek(state))
-  return { unit: readUnit(state, oppId, absWeek(state), o), right: o.right, confidence: o.confidence }
+  return { unit: readUnit(o), right: o.right, confidence: o.confidence }
 }
 
 /** Is tape room night on for this week's match against this side? */
