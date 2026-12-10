@@ -6,7 +6,6 @@
 //
 //   deal       [data-deal="buy|loan|free"]   (role radio, aria-checked)
 //   position   [data-mk-pos], its list [data-pos-list] [data-v]
-//   can afford [data-mk-afford]               (aria-pressed; Buy and Free only)
 //   filters    [data-mk-filters] opens .filter-sheet
 //   a filter   #fs-<id> row, data-value = what is chosen, its list
 //              [data-fs-list="<id>"] [data-v]; ids: pos league value age pers

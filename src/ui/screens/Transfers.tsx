@@ -6,7 +6,6 @@ import { useStore } from '../../store'
 import { ATTR_KEYS, clubCode, fmtMoney, fmtWage, POS_ORDER, contractYear, type Attrs, type Player, type Pos } from '../../game/model'
 import { fineAttr } from '../../game/attributes'
 import { counterIncomingOffer, renewalDemand, respondToOffer } from '../../game/ai'
-import { askingPrice } from '../../game/transferRules'
 import { openDate, shutDate } from '../../game/window'
 import { LOAN_LENGTHS, LOAN_SHARES, loanHasOption, loanIn, loanMarket, loanTargets, loansIn, MAX_LOANS_IN, type LoanLength } from '../../game/loans'
 import { noteUse } from '../../game/usage'
@@ -88,11 +87,8 @@ export default function Transfers() {
   // far below a happy player's, and never said so until you had spent the bid
   // (interest.ts). This chip asks that same question up front.
   const [keenOnly, setKeenOnly] = useVisitState('keenOnly', false)
-  // WITHIN MY BUDGET (1.9.13, social feedback: "maybe make players more
-  // affordable"). The asking price the bid button is held to, against the
-  // transfer budget: a free agent asks no fee. Transfers only; a loan has its
-  // own terms.
-  const [affordOnly, setAffordOnly] = useVisitState('affordOnly', false)
+  // WITHIN MY BUDGET (1.9.13) and its Can afford box (Option A) are gone:
+  // "remove can afford as this makes it too easy" (Craig, 10 Dec 2026).
   // 1.8.0, the classic search screen: which columns you are looking at, one
   // attribute to filter on, the injured and the expiring
   const [view, setView] = useVisitState<SearchView>('view', 'general')
@@ -226,7 +222,6 @@ export default function Transfers() {
     else if (league !== 'ALL') list = list.filter(p => p.clubId && game.clubs[p.clubId]?.leagueId === league)
     if (listedOnly) list = list.filter(p => p.transferListed)
     if (keenOnly) list = list.filter(p => transferInterest(game, p) !== 'no')
-    if (affordOnly && deal === 'transfer') { const budget = game.clubs[game.userClubId]?.budget ?? 0; list = list.filter(p => askingPrice(game, p) <= budget) }
     if (!withInjured) list = list.filter(p => !p.injury)
     if (expiringOnly) list = list.filter(p => p.clubId && p.contractEnds <= game.season)
     // an attribute filter reads what the scouts can see: the middle of the range
@@ -247,7 +242,7 @@ export default function Transfers() {
       }
     })
     return list.slice(0, 120)
-  }, [game, game.players, game.clubs, pos, search, maxVal, maxAge, league, listedOnly, keenOnly, withInjured, expiringOnly, affordOnly, attrKeys, attrMin, persF, traitF, msort, mdesc, game.week, tick, deal, loanIds])
+  }, [game, game.players, game.clubs, pos, search, maxVal, maxAge, league, listedOnly, keenOnly, withInjured, expiringOnly, attrKeys, attrMin, persF, traitF, msort, mdesc, game.week, tick, deal, loanIds])
   const rows = results.slice(0, Math.max(STEP, shown))
   // a row opens the player, or in Loan the loan sheet
   const openRow = (id: number) => deal === 'loan'
@@ -273,7 +268,7 @@ export default function Transfers() {
   const leagues = Object.values(game.comps).filter(c => c.type === 'league')
   /** THE FILTERS THAT ARE ON, SHOWN ON THE LIST (Baymard: a count alone sent
    *  people back into the sheet to see what it was). Each is a box with an x;
-   *  a tap takes it off. Position and Can afford have boxes of their own, and
+   *  a tap takes it off. Position has a box of its own, and
    *  Free agents is the Free choice, so none of them is said twice. */
   const chips: { key: string; label: string; clear: () => void }[] = []
   if (league !== 'ALL' && league !== 'FA') chips.push({ key: 'league', label: compLabel(game.comps[league]?.short ?? league), clear: () => setLeague('ALL') })
@@ -334,7 +329,7 @@ export default function Transfers() {
   }
   const resetAll = () => {
     setDeal('transfer'); setPos('ALL'); setLeague('ALL'); setMaxVal(0); setMaxAge(0); setAttrKeys([]); setPersF('ALL'); setTraitF('ALL')
-    setListedOnly(false); setKeenOnly(false); setAffordOnly(false); setExpiringOnly(false); setWithInjured(true); restart()
+    setListedOnly(false); setKeenOnly(false); setExpiringOnly(false); setWithInjured(true); restart()
   }
   const showN = t('search.show', { n: results.length === 120 ? t('transfers.best120') : results.length })
   return (
@@ -567,7 +562,7 @@ export default function Transfers() {
       <Sheet className="mk-sheet ln">
       {/* ---- THE MARKET, OPTION A (Craig, 9 Dec 2026) ----
           The name search, full width; Buy, Loan or Free as one choice; one
-          row of boxes: Position, Can afford, Filters, then whatever else is
+          row of boxes: Position, Filters, then whatever else is
           on, each with an x. The list follows at the team selection's
           density, 25 men and then Show more. Bids for your players are on
           Deals now. */}
@@ -589,11 +584,6 @@ export default function Transfers() {
         <div className="mk-filters" data-mk-filter-row>
           <button type="button" className={`mk-box${pos !== 'ALL' ? ' on' : ''}`} data-mk-pos aria-haspopup="dialog"
             onClick={() => setPosOpen(true)}>{pos === 'ALL' ? t('transfers.filterPosition') : posName(pos)}<span className="mk-caret" aria-hidden="true" /></button>
-          {/* WITHIN MY BUDGET: transfers only, a loan has its own terms */}
-          {deal === 'transfer' && (
-            <button type="button" className={`mk-box${affordOnly ? ' on' : ''}`} data-mk-afford aria-pressed={affordOnly}
-              onClick={() => { setAffordOnly(!affordOnly); restart() }}>{t('transfers.canAfford')}</button>
-          )}
           <button type="button" className="mk-box" data-mk-filters aria-haspopup="dialog" onClick={() => setFiltersOpen(true)}>{t('search.filters')}</button>
           {chips.map(c => (
             <button key={c.key} type="button" className="mk-box on mk-chip" data-chip={c.key} aria-label={t('search.removeFilter', { name: c.label })}
@@ -650,7 +640,6 @@ export default function Transfers() {
             {([
               [listedOnly, () => setListedOnly(!listedOnly), 'search.onlyListed'],
               [keenOnly, () => setKeenOnly(!keenOnly), 'search.onlyInterested'],
-              ...(deal === 'transfer' ? [[affordOnly, () => setAffordOnly(!affordOnly), 'search.onlyAffordable'] as [boolean, () => void, string]] : []),
               [expiringOnly, () => setExpiringOnly(!expiringOnly), 'search.onlyExpiring'],
               [withInjured, () => setWithInjured(!withInjured), 'search.includeInjured'],
             ] as [boolean, () => void, string][]).map(([on, flip, k]) => (
