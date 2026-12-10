@@ -17,6 +17,7 @@ import { blowFullTime, blowHalfTime } from './finalize'
 import { cameOn, fieldChanged, recomputeSideUnits } from './field'
 import { type SideCtx, layer } from './side'
 import { type LiveCtx, pushLine, userDials } from './live'
+import { snapStats } from './compstats'
 
 /**
  * Send on the manager's choice for one of his injured men (1.9.1, injWait).
@@ -71,6 +72,9 @@ export function stepTick(state: GameState, ctx: LiveCtx): 'play' | 'HT' | 'BRK' 
   ctx.whistleAt = null
   // the dials the second half kicks off with, against the half-time read
   if (ctx.tick === 10 && ctx.htEv && !ctx.shDials) ctx.shDials = userDials(state, ctx)
+  // every man's figures as the ball is first kicked, for the competition's
+  // share of them at full time (1.9.21, compstats.ts). No draw.
+  if (ctx.tick === 0) snapStats(state, ctx)
   simTick(state, ctx, ctx.tick)
   ctx.tick += 1
   aiTacticShift(state, ctx)

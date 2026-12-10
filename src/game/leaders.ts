@@ -1,5 +1,6 @@
-import type { GameState, Player } from './model'
+import type { CompStats, GameState, Player } from './model'
 import { kickRecord, tackleRecord, type KickLine } from './model'
+import { compStatsOf } from './match/compstats'
 
 /**
  * ---- THE SEASON'S STATS ----
@@ -9,10 +10,13 @@ import { kickRecord, tackleRecord, type KickLine } from './model'
  * right of fixtures, league table." The boards lived under the Team of the
  * Week; they are now the Fixtures screen's Stats tab, with more on them.
  *
- * The figures are each player's season, in every competition (they are wiped
- * at the summer with every other season figure, rollover closeSeasonStats).
- * The pool is the players at the clubs in the chosen competition. Every board
- * here reads a count the game already keeps; nothing is drawn.
+ * The figures are each player's season IN THE CHOSEN COMPETITION (1.9.21,
+ * feedback of 8 Dec 2026: a cup's boards showed the league's tries, because
+ * every board read the whole season). match/compstats.ts files each match
+ * under its competition, and the season is their sum. Wiped at the summer
+ * with every other season figure (rollover closeSeasonStats). The pool is
+ * everybody who has played in the competition this season. Every board here
+ * reads a count the game already keeps; nothing is drawn.
  */
 
 /** Kicks at goal before a kicker is ranked on the rate, so one from one is
@@ -25,6 +29,8 @@ export const MIN_APPS_RATED = 3
 const TOP = 5
 
 export interface StatRow { p: Player; n: number; line?: KickLine; y?: number; r?: number }
+/** A man and his figures in the competition the boards are for. */
+export interface Entry { p: Player; s: CompStats }
 export interface TeamRow { teamId: string; n: number }
 
 export interface SeasonBoards {
@@ -47,28 +53,27 @@ const top = (rows: StatRow[], by: (a: StatRow, b: StatRow) => number) =>
 
 export function seasonBoards(state: GameState, compId: string): SeasonBoards {
   const comp = state.comps[compId]
-  const clubs = new Set(comp?.teamIds ?? [])
-  const pool = Object.values(state.players).filter(p => p.clubId && clubs.has(p.clubId) && p.stats.apps > 0)
+  const pool: Entry[] = compPool(state, compId)
   const row = (p: Player, n: number): StatRow => ({ p, n })
   const desc = (a: StatRow, b: StatRow) => b.n - a.n
 
-  const rating = top(pool.filter(p => p.stats.apps >= MIN_APPS_RATED)
-    .map(p => row(p, p.stats.ratingSum / p.stats.apps)), desc)
-  const tries = top(pool.map(p => row(p, p.stats.tries)), desc)
-  const points = top(pool.map(p => row(p, p.stats.points)), desc)
-  const tackles = top(pool.map(p => row(p, p.stats.tkl ?? 0)), desc)
-  const tackleRate = top(pool.flatMap(p => {
-    const t = tackleRecord(p.stats)
+  const rating = top(pool.filter(e => e.s.apps >= MIN_APPS_RATED)
+    .map(e => row(e.p, e.s.ratingSum / e.s.apps)), desc)
+  const tries = top(pool.map(e => row(e.p, e.s.tries)), desc)
+  const points = top(pool.map(e => row(e.p, e.s.points)), desc)
+  const tackles = top(pool.map(e => row(e.p, e.s.tkl ?? 0)), desc)
+  const tackleRate = top(pool.flatMap(({ p, s }) => {
+    const t = tackleRecord(s)
     return t && t.att >= MIN_TACKLES ? [{ p, n: t.pct, line: t }] : []
   }), (a, b) => b.n - a.n || b.line!.made - a.line!.made)
-  const kickers = top(pool.flatMap(p => {
-    const k = kickRecord(p.stats).all
+  const kickers = top(pool.flatMap(({ p, s }) => {
+    const k = kickRecord(s).all
     return k && k.att >= MIN_KICKS ? [{ p, n: k.pct, line: k }] : []
   }), (a, b) => b.n - a.n || b.line!.made - a.line!.made)
-  const motm = top(pool.map(p => row(p, p.stats.motm)), desc)
-  const drops = top(pool.map(p => row(p, p.stats.drops)), desc)
+  const motm = top(pool.map(e => row(e.p, e.s.motm)), desc)
+  const drops = top(pool.map(e => row(e.p, e.s.drops)), desc)
   // a red is worth two yellows on the discipline board, as on a citing list
-  const cards = top(pool.map(p => ({ p, n: p.stats.yc + p.stats.rc * 2, y: p.stats.yc, r: p.stats.rc })), desc)
+  const cards = top(pool.map(({ p, s }) => ({ p, n: s.yc + s.rc * 2, y: s.yc, r: s.rc })), desc)
 
   const table = (comp?.table ?? []).filter(r => r.p > 0)
   const teamTries = [...table].sort((a, b) => b.tf - a.tf || a.teamId.localeCompare(b.teamId))
@@ -78,4 +83,16 @@ export function seasonBoards(state: GameState, compId: string): SeasonBoards {
     .slice(0, TOP).map(r => ({ teamId: r.teamId, n: Math.round(r.pa / r.p * 10) / 10 }))
 
   return { rating, tries, points, tackles, tackleRate, kickers, motm, drops, cards, teamTries, defence }
+}
+
+/** Everybody who has played in this competition this season, with his
+ *  figures in it alone (compstats.ts). A man who has since moved club keeps
+ *  what he did here. */
+export function compPool(state: GameState, compId: string): Entry[] {
+  const out: Entry[] = []
+  for (const p of Object.values(state.players)) {
+    const s = compStatsOf(state, p, compId)
+    if (s.apps > 0) out.push({ p, s })
+  }
+  return out
 }

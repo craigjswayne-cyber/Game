@@ -29,6 +29,11 @@ export interface Attrs {
   wor: number // work rate
 }
 
+/** The counts a competition's own boards read (Player.cstats, 1.9.21): the
+ *  same names as SeasonStats, so a season is the sum of its competitions. */
+export type CompStats = Pick<SeasonStats, 'apps' | 'starts' | 'tries' | 'points' | 'cons' | 'pens' | 'drops' | 'yc' | 'rc' | 'ratingSum' | 'motm' | 'mins'>
+  & Pick<SeasonStats, 'conA' | 'penA' | 'tkl' | 'tklM' | 'con0' | 'pen0' | 'tkl0'>
+
 export interface SeasonStats {
   apps: number
   /** A League (academy) appearances, kept apart from the senior count (AWARD-01). */
@@ -180,6 +185,15 @@ export interface Player {
   value: number
   // career
   stats: SeasonStats
+  /** THE SEASON BY COMPETITION (1.9.21, feedback of 8 Dec 2026: "if LBB has
+   *  scored 30 tries in the Top 14 ... he has 30 in the Champions Cup stats
+   *  too"). Each match's share of `stats`, banked under its competition at
+   *  the final whistle (match/compstats.ts), so the competitions sum to the
+   *  season. Each is the figures in compstats.ts CS_KEYS order, a list rather
+   *  than an object to keep thousands of them small in the save. Absent until
+   *  his first match on 1.9.21; the season before it is then filed under his
+   *  league. Wiped with `stats` at the summer. Read with compStatsOf. */
+  cstats?: Record<string, number[]>
   career: CareerRow[]
   /** The seasons career no longer lists, summed per club (1.8.3). career keeps
    *  the newest CAREER_ROWS seasons for the table on his page; a row folded

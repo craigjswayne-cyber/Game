@@ -20,7 +20,7 @@ export const emptyStats = (): SeasonStats => ({
  *  than 0 from 0, and a season from before attempts were counted (1.9.12)
  *  reads from the day it was first loaded, never as more made than taken. */
 export interface KickLine { made: number; att: number; pct: number }
-export function kickRecord(s: SeasonStats): { con: KickLine | null; pen: KickLine | null; all: KickLine | null } {
+export function kickRecord(s: Pick<SeasonStats, 'cons' | 'pens' | 'conA' | 'penA' | 'con0' | 'pen0'>): { con: KickLine | null; pen: KickLine | null; all: KickLine | null } {
   const line = (made: number, att: number): KickLine | null =>
     att > 0 ? { made: Math.min(made, att), att, pct: Math.round(Math.min(made, att) / att * 100) } : null
   const cm = Math.max(0, s.cons - (s.con0 ?? 0)), ca = s.conA ?? 0
@@ -30,7 +30,7 @@ export function kickRecord(s: SeasonStats): { con: KickLine | null; pen: KickLin
 
 /** Tackle success this season: made over made-and-missed, from the tackles
  *  counted on both sides (1.9.13). null with nothing counted yet. */
-export function tackleRecord(s: SeasonStats): KickLine | null {
+export function tackleRecord(s: Pick<SeasonStats, 'tkl' | 'tklM' | 'tkl0'>): KickLine | null {
   const made = Math.max(0, (s.tkl ?? 0) - (s.tkl0 ?? 0))
   const att = made + (s.tklM ?? 0)
   return s.tklM == null || att === 0 ? null : { made, att, pct: Math.round(made / att * 100) }

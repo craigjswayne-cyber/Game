@@ -187,6 +187,12 @@ export interface LiveCtx {
   /** a hot afternoon (1.8.16): legs go sooner and the referee calls water
    *  breaks at the quarters. Set at kick-off from the conditions, no draw. */
   hot?: boolean
+  /** every man's season figures as the first tick kicked off (1.9.21,
+   *  compstats.ts), so the final whistle can file what this match added under
+   *  its competition. Rebuilt by a resumed match as it replays. */
+  stat0?: Map<number, number[]>
+  /** how many decisions have stirred the dice (1.9.21, day.ts stirDice) */
+  stirs?: number
 }
 
 /** The manager's four touchline dials, in LEVER_DIALS order: his club's

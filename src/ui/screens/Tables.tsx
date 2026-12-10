@@ -7,6 +7,7 @@ import LeagueTable from '../LeagueTable'
 import { stageName } from './Home'
 import { t, compLabel } from '../../game/i18n'
 import { rowNavTr } from '../rowNav'
+import { compPool } from '../../game/leaders'
 
 export default function Tables({ initial }: { initial?: string }) {
   const game = useStore(s => s.game)!
@@ -61,23 +62,24 @@ function Leaders({ compId }: { compId: string }) {
   const go = useStore(s => s.go)
   const comp = game.comps[compId]
   if (!comp || comp.type === 'intl') return null
-  const teamSet = new Set(comp.teamIds)
-  const pool = Object.values(game.players).filter(p => p.clubId && teamSet.has(p.clubId) && p.stats.apps > 0)
+  // THIS COMPETITION'S FIGURES (1.9.21, feedback of 8 Dec 2026): a cup's
+  // leaders were the season's, league tries and all (game/match/compstats.ts)
+  const pool = compPool(game, compId)
   if (!pool.length) return null
-  const tries = [...pool].sort((a, b) => b.stats.tries - a.stats.tries).slice(0, 5)
-  const points = [...pool].sort((a, b) => b.stats.points - a.stats.points).slice(0, 5)
-  const rated = pool.filter(p => p.stats.apps >= 4)
-    .sort((a, b) => b.stats.ratingSum / b.stats.apps - a.stats.ratingSum / a.stats.apps).slice(0, 5)
-  const block = (title: string, rows: typeof tries, val: (p: (typeof tries)[0]) => string) => (
+  const tries = [...pool].sort((a, b) => b.s.tries - a.s.tries).slice(0, 5)
+  const points = [...pool].sort((a, b) => b.s.points - a.s.points).slice(0, 5)
+  const rated = pool.filter(e => e.s.apps >= 4)
+    .sort((a, b) => b.s.ratingSum / b.s.apps - a.s.ratingSum / a.s.apps).slice(0, 5)
+  const block = (title: string, rows: typeof tries, val: (e: (typeof tries)[0]) => string) => (
     <>
-      <SectionTitle sub={t('tables.allCompsThisSeason')}>{title}</SectionTitle>
+      <SectionTitle sub={t('tables.thisCompThisSeason')}>{title}</SectionTitle>
       <div className="tblwrap"><table className="dtable"><tbody>
-        {rows.map((p, i) => (
-          <tr key={p.id} {...rowNavTr(() => go('player', p.id))}>
+        {rows.map((e, i) => (
+          <tr key={e.p.id} {...rowNavTr(() => go('player', e.p.id))}>
             <td className="num muted">{i + 1}</td>
-            <td className="name">{p.name}</td>
-            <td className="muted">{p.clubId ? <ClubLink g={game} clubId={p.clubId} /> : ''}</td>
-            <td className="num" style={{ fontWeight: 700 }}>{val(p)}</td>
+            <td className="name">{e.p.name}</td>
+            <td className="muted">{e.p.clubId ? <ClubLink g={game} clubId={e.p.clubId} /> : ''}</td>
+            <td className="num" style={{ fontWeight: 700 }}>{val(e)}</td>
           </tr>
         ))}
       </tbody></table></div>
@@ -85,9 +87,9 @@ function Leaders({ compId }: { compId: string }) {
   )
   return (
     <>
-      {block(t('tables.topTryScorers'), tries, p => String(p.stats.tries))}
-      {block(t('tables.topPointsScorers'), points, p => String(p.stats.points))}
-      {rated.length > 0 && block(t('tables.formPlayers'), rated, p => (p.stats.ratingSum / p.stats.apps).toFixed(2))}
+      {block(t('tables.topTryScorers'), tries, e => String(e.s.tries))}
+      {block(t('tables.topPointsScorers'), points, e => String(e.s.points))}
+      {rated.length > 0 && block(t('tables.formPlayers'), rated, e => (e.s.ratingSum / e.s.apps).toFixed(2))}
     </>
   )
 }
