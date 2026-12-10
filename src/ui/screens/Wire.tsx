@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../../store'
-import { Arrow, OfferAnswer, PeopleChips, RequestAnswer, ResultBand, StoryHead } from './Inbox'
+import { Arrow, OfferAnswer, PeopleChips, RequestAnswer, StoryHead } from './Inbox'
 import { Sheet } from '../kit/index'
 import '../styles/s9-inbox.css'
 import { ContextCard } from '../ContextCard'
@@ -50,8 +50,9 @@ export default function Wire() {
       {/* THE STORY IS ITS OWN HEIGHT (owner, 27 Sep 2026, a screenshot of a
           three-line story in a box filling the phone: "boxes around them
           dont dwarf the page"). It used to stretch to fill the screen. */}
-      {/* a result opens with the band the match would show */}
-      <ResultBand n={n} />
+      {/* NO SCORE ON TOP (Craig, 10 Dec 22:42: "don't have the score at the
+          top"). A result story opens on its head and headline like any other;
+          the score is in the story itself. */}
       <Sheet className="st-wire">
         {/* the mark and the kind, the source and the date, and where in the
             run of stories this one is */}
