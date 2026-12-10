@@ -10,9 +10,14 @@
 //     his club, or unhappy once the scouts have a detailed report. It narrows
 //     the market, shows as an "Interested" box with an x, keeps a listed man
 //     and drops a settled one, and Reset clears it.
+//   - the boxes of filters that are on stay short and on the screen (Craig,
+//     10 Dec 2026: "age 28 or younger is too big and off screen"): "Age ≤28"
+//     and "≤£3m", none wider than 120px, and at 360 and 390 the row scrolls
+//     so the first box starts and the last box ends inside the screen, with
+//     the page itself never wider than the screen.
 import { chromium } from 'playwright-core'
 import { done, startPreview } from './lib/preview.mjs'
-import { foundCount, openFilters, pickDeal, showResults } from './lib/market.mjs'
+import { foundCount, openFilters, pickDeal, pickFs, showResults } from './lib/market.mjs'
 
 const server = await startPreview(0, 3000)
 
@@ -88,6 +93,39 @@ try {
   await page.click('.filter-sheet [data-fs-reset]')
   await page.waitForTimeout(200)
   ok(!(await sw.isChecked()), 'Reset clears it')
+
+  // ---- the boxes of the filters that are on: short, and all on the screen
+  await pickFs(page, 'age', '28')
+  await pickFs(page, 'value', '3000000')
+  await pickFs(page, 'league', 'prem')
+  await page.locator('.fs-toggle:has-text("Transfer-listed only") input').check()
+  await sw.check()
+  await showResults(page)
+  const label = k => page.locator(`[data-chip="${k}"]`).innerText().then(x => x.replace('×', '').trim())
+  ok(await label('age') === 'Age ≤28', `the age box says "Age ≤28" ("${await label('age')}")`)
+  ok(/^≤£3m$/.test(await label('value')), `the value box says "≤£3m" ("${await label('value')}")`)
+  for (const width of [360, 390]) {
+    await page.setViewportSize({ width, height: 746 })
+    await page.waitForTimeout(250)
+    const m = await page.evaluate(() => {
+      const row = document.querySelector('[data-mk-filter-row]')
+      const box = () => [...row.children].map(b => b.getBoundingClientRect())
+      row.scrollLeft = 0
+      const first = box()[0]
+      row.scrollLeft = row.scrollWidth
+      const all = box(), last = all[all.length - 1]
+      const r = row.getBoundingClientRect()
+      return {
+        vw: document.documentElement.clientWidth, page: document.documentElement.scrollWidth,
+        firstL: first.left, lastR: last.right, rowL: r.left, rowR: r.right, n: all.length,
+        widest: Math.max(...[...row.querySelectorAll('[data-chip]')].map(b => b.getBoundingClientRect().width)),
+        clipped: [...row.querySelectorAll('.mk-box')].some(b => b.scrollWidth > b.clientWidth + 1),
+      }
+    })
+    ok(m.n >= 7 && m.widest <= 120, `${width}: ${m.n} boxes on the row, the widest filter box ${Math.round(m.widest)}px`)
+    ok(m.firstL >= 0 && m.lastR <= m.vw && m.rowL >= 0 && m.rowR <= m.vw, `${width}: the first box starts (${Math.round(m.firstL)}px) and, scrolled, the last ends (${Math.round(m.lastR)}px) inside the screen`)
+    ok(!m.clipped && m.page <= m.vw, `${width}: no box cuts its words, and the page is no wider than the screen (${m.page}px)`)
+  }
 } catch (e) {
   ok(false, `the harness threw: ${String(e).split('\n')[0].slice(0, 180)}`)
 } finally {
@@ -102,5 +140,5 @@ if (errors.length) {
 }
 
 if (fails) { console.error(`\nBUDGET FILTER PROBE: ${fails} failures`); process.exit(1) }
-console.log('\nBUDGET FILTER PROBE PASSED: no Can afford; Interested keeps the men who may leave')
+console.log('\nBUDGET FILTER PROBE PASSED: no Can afford; Interested keeps the men who may leave; the boxes stay short and on screen')
 done(0)

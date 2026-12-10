@@ -278,8 +278,11 @@ export default function Transfers() {
    *  Free agents is the Free choice, so none of them is said twice. */
   const chips: { key: string; label: string; clear: () => void }[] = []
   if (league !== 'ALL' && league !== 'FA') chips.push({ key: 'league', label: compLabel(game.comps[league]?.short ?? league), clear: () => setLeague('ALL') })
-  if (maxVal > 0) chips.push({ key: 'value', label: `${t('transfers.filterValue')} ${t('transfers.toValue', { amount: money(maxVal) })}`, clear: () => setMaxVal(0) })
-  if (maxAge > 0) chips.push({ key: 'age', label: `${t('transfers.filterAge')} ${t('transfers.ageOrUnder', { n: maxAge })}`, clear: () => setMaxAge(0) })
+  // SHORT, SO THE ROW STAYS ON THE SCREEN (Craig, 10 Dec: "age 28 or younger
+  // is too big and off screen"): "Age ≤28" and "≤£3m", not "Age 28 or under"
+  // and "Value to £3m"; the sheet's lists keep the words in full
+  if (maxVal > 0) chips.push({ key: 'value', label: t('transfers.chipValue', { amount: money(maxVal) }), clear: () => setMaxVal(0) })
+  if (maxAge > 0) chips.push({ key: 'age', label: t('transfers.chipAge', { n: maxAge }), clear: () => setMaxAge(0) })
   for (const k of attrKeys) chips.push({ key: `attr-${k}`, label: `${attrName(k)} ${t('search.atLeast', { n: attrMin })}`, clear: () => setAttrKeys(attrKeys.filter(x => x !== k)) })
   if (persF !== 'ALL') chips.push({ key: 'pers', label: persName(persF), clear: () => setPersF('ALL') })
   if (listedOnly) chips.push({ key: 'listed', label: t('search.listed'), clear: () => setListedOnly(false) })
