@@ -170,9 +170,28 @@ export function SectionTitle({ children, sub, right, help }: { children: ReactNo
 export function HelpButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
   return (
     <button type="button" className={`help-q${open ? ' on' : ''}`} aria-expanded={open}
-      aria-label={t('common.howThisWorks')} onClick={e => { e.stopPropagation(); onToggle() }}>?</button>
+      aria-label={t('common.howThisWorks')} onClick={e => { e.stopPropagation(); onToggle() }}><HelpGlyph /></button>
   )
 }
+
+/**
+ * THE "?" ITSELF, DRAWN (Craig, 10 Dec: "the ? is not perfectly central in the
+ * circle [...] It should be perfectly positioned"). A typed "?" sits where the
+ * font's ascender and baseline put it, which is a pixel or so off the middle
+ * of the circle and different again in each fallback face. This is Barlow
+ * Bold's own question mark as a shape, in a square whose middle is the middle
+ * of the glyph's ink (x 28 to 492, y -2 to 710 in the font's units, so the
+ * centre is 260, 354), and the square fills the circle: the mark is in the
+ * middle at any size, in any language. scripts/helpcentre.mjs measures it.
+ */
+function HelpGlyph() {
+  return (
+    <svg className="help-g" viewBox="-470 -1084 1460 1460" aria-hidden="true" focusable="false">
+      <path transform="scale(1 -1)" fill="currentColor" d={HELP_Q} />
+    </svg>
+  )
+}
+const HELP_Q = 'M173 234V266Q173 316 198.5 346.5Q224 377 272 411Q311 438 330 459Q349 480 349 510Q349 542 325 561.5Q301 581 262 581Q220 581 194.5 560Q169 539 169 506V490Q169 479 157 479L40 484Q35 484 31.5 487.5Q28 491 28 496V506Q28 566 58 612.5Q88 659 141.5 684.5Q195 710 265 710Q333 710 384.5 685.5Q436 661 464 617Q492 573 492 515Q492 471 476.5 439.5Q461 408 439 388Q417 368 383 344Q347 319 330 301Q313 283 313 257V234Q313 229 309.5 225.5Q306 222 301 222H185Q180 222 176.5 225.5Q173 229 173 234ZM160 77Q160 111 182 133Q204 155 239 155Q274 155 295.5 133.5Q317 112 317 77Q317 43 295 20.5Q273 -2 239 -2Q205 -2 182.5 20.5Q160 43 160 77Z'
 
 /** A "?" with its instruction underneath when opened, for anywhere that is not a heading. */
 export function HelpTip({ text, className }: { text: string; className?: string }) {
