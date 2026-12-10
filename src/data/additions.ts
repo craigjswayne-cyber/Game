@@ -606,7 +606,7 @@ const WINDOW_2627: Record<string, RawPlayer[]> = {
     { name: 'Franco Carrera', pos: 'LK', age: 25, nat: 'ARG', q: 60 },
     { name: 'Alex Mattioli', pos: 'LK', age: 24, nat: 'ITA', q: 59 },
     { name: 'Pietro Turrisi', pos: 'LK', age: 22, nat: 'ITA', q: 58 },
-    // Iacopo Botturi: on no 2026-27 URC squad page (stats.unitedrugby.com, 10 Dec 2026)
+    { name: 'Iacopo Botturi', pos: 'FL', age: 23, nat: 'ITA', q: 59 },
     { name: 'Samuele Locatelli', pos: 'FL', age: 22, nat: 'ITA', q: 60 },
     { name: 'Alessandro Ortombina', pos: 'FL', age: 24, nat: 'ITA', q: 60 },
     { name: 'Francesco Ruffolo', pos: 'FL', age: 22, nat: 'ITA', q: 58 },
@@ -958,7 +958,7 @@ const INTL_1916: Record<string, RawPlayer[]> = {
     { name: 'Leonel Oviedo', pos: 'HK', age: 28, nat: 'ARG', q: 72, intl: true },
   ],
   dragons: [
-    // Rodrigo Martínez: on no 2026-27 URC squad page (stats.unitedrugby.com, 10 Dec 2026)
+    { name: 'Rodrigo Martínez', pos: 'LP', alt: ['TP'], age: 28, nat: 'ARG', q: 70, intl: true },
   ],
   toulouse: [
     { name: 'Tomas Rapetti', pos: 'TP', alt: ['LP'], age: 21, nat: 'ARG', q: 70, intl: true },
@@ -1797,12 +1797,258 @@ const PREM_2627: Record<string, RawPlayer[]> = {
   ],
 }
 
+/** THE 2026-27 URC, FROM THE LEAGUE'S OWN SQUAD PAGES (Stage 3, 10 Dec
+ *  2026). stats.unitedrugby.com/clubs/<club>/players for all 16 clubs. A
+ *  man on a page and in no squad file is added when his URC profile gives a
+ *  birthday and a birth country and shows him playing this season (ten or
+ *  more carries and tackles together); a prop also needs his side on
+ *  all.rugby. nat is the birth country the URC profile gives, which is not
+ *  always the Test country: a man born abroad and capped elsewhere (Ross
+ *  Moriarty) is left out rather than given the wrong one. Ages at 1 Sep
+ *  2026. q is the club's non-international median less 4, 3 more off at 21
+ *  and under, 6 on for a capped international. Not added: men with no birth
+ *  country or no game, stale listings (Ma'a Nonu, born 1982, on the Sharks
+ *  page; Hyron Andrews, who died in October, on the Lions'), and dual-
+ *  registered Welsh academy men already in a Super Rygbi squad. */
+const URC_2627: Record<string, RawPlayer[]> = {
+  benetton: [
+    // SOURCE: https://stats.unitedrugby.com/clubs/benetton/players (checked 10 Dec 2026)
+    // stats.unitedrugby.com/clubs/benetton/giulio-marini (born 2002-01-22)
+    { name: 'Giulio Marini', pos: 'LK', age: 24, nat: 'ITA', q: 60 },
+    // stats.unitedrugby.com/clubs/benetton/jadin-kingi (born 2002-08-18)
+    { name: 'Jadin Kingi', pos: 'FL', age: 24, nat: 'NZL', q: 60 },
+    // stats.unitedrugby.com/clubs/benetton/piero-gritti (born 2005-02-09)
+    { name: 'Piero Gritti', pos: 'LK', age: 21, nat: 'ITA', q: 57 },
+    // stats.unitedrugby.com/clubs/benetton/valerio-pelli (born 2006-09-03)
+    { name: 'Valerio Pelli', pos: 'HK', age: 19, nat: 'ITA', q: 57 },
+  ],
+  connacht: [
+    // SOURCE: https://stats.unitedrugby.com/clubs/connacht/players (checked 10 Dec 2026)
+    // stats.unitedrugby.com/clubs/connacht/jordan-duggan (born 1998-01-06)
+    { name: 'Jordan Duggan', pos: 'LP', age: 28, nat: 'IRE', q: 61 },
+    // stats.unitedrugby.com/clubs/connacht/sean-o'brien (born 2000-07-30)
+    { name: 'Sean O\'Brien', pos: 'FL', age: 26, nat: 'USA', q: 61 },
+    // stats.unitedrugby.com/clubs/connacht/david-o'connor (born 1995-05-18)
+    { name: 'David O\'Connor', pos: 'LK', age: 31, nat: 'IRE', q: 61 },
+    // stats.unitedrugby.com/clubs/connacht/fiachna-barrett (born 2003-02-26)
+    { name: 'Fiachna Barrett', pos: 'TP', age: 23, nat: 'IRE', q: 61 },
+    // stats.unitedrugby.com/clubs/connacht/colm-reilly (born 1999-08-08)
+    { name: 'Colm Reilly', pos: 'SH', age: 27, nat: 'IRE', q: 61 },
+    // stats.unitedrugby.com/clubs/connacht/shane-jennings (born 2001-01-13)
+    { name: 'Shane Jennings', pos: 'WG', age: 25, nat: 'IRE', q: 61 },
+    // stats.unitedrugby.com/clubs/connacht/harry-west (born 2003-04-26)
+    { name: 'Harry West', pos: 'FH', age: 23, nat: 'IRE', q: 61 },
+    // stats.unitedrugby.com/clubs/connacht/john-devine (born 2003-12-25)
+    { name: 'John Devine', pos: 'CE', age: 22, nat: 'IRE', q: 61 },
+    // stats.unitedrugby.com/clubs/connacht/sean-naughton (born 2004-10-18)
+    { name: 'Sean Naughton', pos: 'FH', age: 21, nat: 'IRE', q: 58 },
+    // stats.unitedrugby.com/clubs/connacht/finn-treacy (born 2004-08-13)
+    { name: 'Finn Treacy', pos: 'CE', age: 22, nat: 'IRE', q: 61 },
+    // stats.unitedrugby.com/clubs/connacht/daniel-ryan (born 2006-11-08)
+    { name: 'Daniel Ryan', pos: 'WG', age: 19, nat: 'IRE', q: 58 },
+  ],
+  edinburgh: [
+    // SOURCE: https://stats.unitedrugby.com/clubs/edinburgh/players (checked 10 Dec 2026)
+    // stats.unitedrugby.com/clubs/edinburgh/tom-dodd (born 1997-10-27)
+    { name: 'Tom Dodd', pos: 'FL', age: 28, nat: 'ENG', q: 63 },
+    // stats.unitedrugby.com/clubs/edinburgh/callum-hunter-hill (born 1997-02-26)
+    { name: 'Callum Hunter-Hill', pos: 'LK', age: 29, nat: 'SCO', q: 63 },
+    // stats.unitedrugby.com/clubs/edinburgh/harri-morris (born 2001-03-09)
+    { name: 'Harri Morris', pos: 'FL', age: 25, nat: 'SCO', q: 63 },
+    // stats.unitedrugby.com/clubs/edinburgh/liam-mcconnell (born 2004-06-23)
+    { name: 'Liam McConnell', pos: 'FL', age: 22, nat: 'SCO', q: 63 },
+    // stats.unitedrugby.com/clubs/edinburgh/jerry-blyth-lafferty (born 2004-02-05)
+    { name: 'Jerry Blyth-Lafferty', pos: 'HK', age: 22, nat: 'SCO', q: 63 },
+    // stats.unitedrugby.com/clubs/edinburgh/ollie-blyth-lafferty (born 2006-04-05)
+    { name: 'Ollie Blyth-Lafferty', pos: 'TP', age: 20, nat: 'SCO', q: 60 },
+    // stats.unitedrugby.com/clubs/edinburgh/malelili-satala (born 2004-10-23)
+    { name: 'Malelili Satala', pos: 'WG', age: 21, nat: 'SCO', q: 60 },
+  ],
+  glasgow: [
+    // SOURCE: https://stats.unitedrugby.com/clubs/glasgow-warriors/players (checked 10 Dec 2026)
+    // stats.unitedrugby.com/clubs/glasgow-warriors/sam-talakai (born 1991-09-03)
+    { name: 'Sam Talakai', pos: 'TP', age: 34, nat: 'AUS', q: 60 },
+    // stats.unitedrugby.com/clubs/glasgow-warriors/johnny-ventisei (born 2005-04-04)
+    { name: 'Johnny Ventisei', pos: 'CE', age: 21, nat: 'SCO', q: 57 },
+  ],
+  leinster: [
+    // SOURCE: https://stats.unitedrugby.com/clubs/leinster/players (checked 10 Dec 2026)
+    // stats.unitedrugby.com/clubs/leinster/alan-spicer (born 2005-03-03)
+    { name: 'Alan Spicer', pos: 'LK', age: 21, nat: 'IRE', q: 58 },
+    // stats.unitedrugby.com/clubs/leinster/stephen-smyth (born 2004-07-31)
+    { name: 'Stephen Smyth', pos: 'HK', age: 22, nat: 'IRE', q: 61 },
+    // stats.unitedrugby.com/clubs/leinster/niall-smyth (born 2005-07-08)
+    { name: 'Niall Smyth', pos: 'TP', age: 21, nat: 'USA', q: 58 },
+    // stats.unitedrugby.com/clubs/leinster/josh-ericson (born 2003-10-28)
+    { name: 'Josh Ericson', pos: 'FL', age: 22, nat: 'IRE', q: 61 },
+    // stats.unitedrugby.com/clubs/leinster/caspar-gabriel (born 2005-10-17)
+    { name: 'Caspar Gabriel', pos: 'FH', age: 20, nat: 'AUT', q: 58 },
+    // stats.unitedrugby.com/clubs/leinster/todd-lawlor (born 2005-10-20)
+    { name: 'Todd Lawlor', pos: 'FB', age: 20, nat: 'IRE', q: 58 },
+    // stats.unitedrugby.com/clubs/leinster/ciaran-mangan (born 2005-05-16)
+    { name: 'Ciaran Mangan', pos: 'WG', age: 21, nat: 'IRE', q: 58 },
+  ],
+  munster: [
+    // SOURCE: https://stats.unitedrugby.com/clubs/munster/players (checked 10 Dec 2026)
+    // stats.unitedrugby.com/clubs/munster/michael-ala'alatoa (born 1991-08-27)
+    { name: 'Michael Ala\'alatoa', pos: 'TP', age: 35, nat: 'AUS', q: 68, intl: true },
+    // stats.unitedrugby.com/clubs/munster/sean-o'brien (born 1998-05-11)
+    { name: 'Sean O\'Brien', pos: 'CE', age: 28, nat: 'IRE', q: 62 },
+    // stats.unitedrugby.com/clubs/munster/rob-russell (born 1999-01-12)
+    { name: 'Rob Russell', pos: 'WG', age: 27, nat: 'IRE', q: 62 },
+    // stats.unitedrugby.com/clubs/munster/ben-o'donovan (born 2004-12-30)
+    { name: 'Ben O\'Donovan', pos: 'SH', age: 21, nat: 'IRE', q: 59 },
+    // stats.unitedrugby.com/clubs/munster/gordon-wood (born 2004-07-23)
+    { name: 'Gordon Wood', pos: 'CE', age: 22, nat: 'ENG', q: 62 },
+  ],
+  ulster: [
+    // SOURCE: https://stats.unitedrugby.com/clubs/ulster/players (checked 10 Dec 2026)
+    // stats.unitedrugby.com/clubs/ulster/martin-moloney (born 1999-10-18)
+    { name: 'Martin Moloney', pos: 'FL', age: 26, nat: 'IRE', q: 62 },
+    // stats.unitedrugby.com/clubs/ulster/jake-flannery (born 1999-06-06)
+    { name: 'Jake Flannery', pos: 'FH', age: 27, nat: 'IRE', q: 62 },
+  ],
+  zebre: [
+    // SOURCE: https://stats.unitedrugby.com/clubs/zebre-parma/players (checked 10 Dec 2026)
+    // stats.unitedrugby.com/clubs/zebre-parma/filippo-alongi (born 2000-04-26)
+    { name: 'Filippo Alongi', pos: 'TP', age: 26, nat: 'ITA', q: 55 },
+    // stats.unitedrugby.com/clubs/zebre-parma/octavio-barbatti (born 2002-07-09)
+    { name: 'Octavio Barbatti', pos: 'TP', age: 24, nat: 'ARG', q: 55 },
+    // stats.unitedrugby.com/clubs/zebre-parma/juan-barbotti (born 1997-02-15)
+    { name: 'Juan Barbotti', pos: 'TP', age: 29, nat: 'ARG', q: 55 },
+    // stats.unitedrugby.com/clubs/zebre-parma/federico-pisani (born 2004-01-01)
+    { name: 'Federico Pisani', pos: 'LP', age: 22, nat: 'ITA', q: 55 },
+    // stats.unitedrugby.com/clubs/zebre-parma/juan-ignacio-castellano (born 1994-09-07)
+    { name: 'Juan-Ignacio Castellano', pos: 'TP', age: 31, nat: 'ARG', q: 55 },
+    // stats.unitedrugby.com/clubs/zebre-parma/riccardo-casarin (born 2006-06-13)
+    { name: 'Riccardo Casarin', pos: 'CE', age: 20, nat: 'ITA', q: 52 },
+  ],
+  bulls: [
+    // SOURCE: https://stats.unitedrugby.com/clubs/vodacom-bulls/players (checked 10 Dec 2026)
+    // stats.unitedrugby.com/clubs/vodacom-bulls/ruan-vermaak (born 1998-04-30)
+    { name: 'Ruan Vermaak', pos: 'LK', age: 28, nat: 'RSA', q: 68 },
+    // stats.unitedrugby.com/clubs/vodacom-bulls/jeandre-rudolph (born 1994-05-08)
+    { name: 'Jeandre Rudolph', pos: 'FL', age: 32, nat: 'RSA', q: 68 },
+    // stats.unitedrugby.com/clubs/vodacom-bulls/khutha-mchunu (born 1997-06-30)
+    { name: 'Khutha Mchunu', pos: 'TP', age: 29, nat: 'RSA', q: 68 },
+    // stats.unitedrugby.com/clubs/vodacom-bulls/alu-tshakweni (born 1998-09-25)
+    { name: 'Alu Tshakweni', pos: 'LP', age: 27, nat: 'RSA', q: 68 },
+    // stats.unitedrugby.com/clubs/vodacom-bulls/stedman-gans (born 1997-03-18)
+    { name: 'Stedman Gans', pos: 'CE', age: 29, nat: 'RSA', q: 68 },
+    // stats.unitedrugby.com/clubs/vodacom-bulls/cheswill-jooste (born 2006-09-04)
+    { name: 'Cheswill Jooste', pos: 'WG', age: 19, nat: 'RSA', q: 65 },
+  ],
+  cardiff: [
+    // SOURCE: https://stats.unitedrugby.com/clubs/cardiff-rugby/players (checked 10 Dec 2026)
+    // stats.unitedrugby.com/clubs/cardiff-rugby/dan-thomas (born 1993-10-10)
+    { name: 'Dan Thomas', pos: 'FL', age: 32, nat: 'WAL', q: 62 },
+    // stats.unitedrugby.com/clubs/cardiff-rugby/josh-mcnally (born 1990-08-20)
+    { name: 'Josh McNally', pos: 'LK', age: 36, nat: 'ENG', q: 62 },
+    // stats.unitedrugby.com/clubs/cardiff-rugby/dafydd-hughes (born 1996-01-07)
+    { name: 'Dafydd Hughes', pos: 'HK', age: 30, nat: 'WAL', q: 62 },
+    // stats.unitedrugby.com/clubs/cardiff-rugby/evan-lloyd (born 2001-12-27)
+    { name: 'Evan Lloyd', pos: 'HK', age: 24, nat: 'WAL', q: 62 },
+    // stats.unitedrugby.com/clubs/cardiff-rugby/rhys-barratt (born 2002-10-26)
+    { name: 'Rhys Barratt', pos: 'LP', age: 23, nat: 'WAL', q: 62 },
+    // stats.unitedrugby.com/clubs/cardiff-rugby/tom-howe (born 2007-12-06)
+    { name: 'Tom Howe', pos: 'HK', age: 18, nat: 'WAL', q: 59 },
+    // stats.unitedrugby.com/clubs/cardiff-rugby/steff-emanuel (born 2006-06-30)
+    { name: 'Steff Emanuel', pos: 'CE', age: 20, nat: 'WAL', q: 59 },
+    // stats.unitedrugby.com/clubs/cardiff-rugby/tom-bowen (born 2006-05-06)
+    { name: 'Tom Bowen', pos: 'WG', age: 20, nat: 'WAL', q: 59 },
+    // stats.unitedrugby.com/clubs/cardiff-rugby/matty-young (born 2004-12-19)
+    { name: 'Matty Young', pos: 'FB', age: 21, nat: 'ENG', q: 59 },
+  ],
+  dragons: [
+    // SOURCE: https://stats.unitedrugby.com/clubs/dragons-rfc/players (checked 10 Dec 2026)
+    // stats.unitedrugby.com/clubs/dragons-rfc/sam-scarfe (born 2003-08-22)
+    { name: 'Sam Scarfe', pos: 'HK', age: 23, nat: 'WAL', q: 61 },
+    // stats.unitedrugby.com/clubs/dragons-rfc/barny-langton-cryer (born 2001-01-25)
+    { name: 'Barny Langton-Cryer', pos: 'LK', age: 25, nat: 'ENG', q: 61 },
+    // stats.unitedrugby.com/clubs/dragons-rfc/jordan-morris (born 2004-02-21)
+    { name: 'Jordan Morris', pos: 'LP', age: 22, nat: 'WAL', q: 61 },
+    // stats.unitedrugby.com/clubs/dragons-rfc/evan-minto (born 2006-02-20)
+    { name: 'Evan Minto', pos: 'FL', age: 20, nat: 'WAL', q: 58 },
+  ],
+  lions: [
+    // SOURCE: https://stats.unitedrugby.com/clubs/lions/players (checked 10 Dec 2026)
+    // stats.unitedrugby.com/clubs/lions/sikhumbuzo-notshe (born 1993-05-27)
+    { name: 'Sikhumbuzo Notshe', pos: 'FL', age: 33, nat: 'RSA', q: 66 },
+    // stats.unitedrugby.com/clubs/lions/siba-qoma (born 1997-02-16)
+    { name: 'Siba Qoma', pos: 'FL', age: 29, nat: 'RSA', q: 66 },
+    // stats.unitedrugby.com/clubs/lions/etienne-oosthuizen (born 1992-12-21)
+    { name: 'Etienne Oosthuizen', pos: 'LK', age: 33, nat: 'RSA', q: 66 },
+    // stats.unitedrugby.com/clubs/lions/morne-brandon (born 2000-11-24)
+    { name: 'Morne Brandon', pos: 'HK', age: 25, nat: 'RSA', q: 66 },
+    // stats.unitedrugby.com/clubs/lions/batho-hlekani (born 2005-04-04)
+    { name: 'Batho Hlekani', pos: 'LK', age: 21, nat: 'RSA', q: 63 },
+    // stats.unitedrugby.com/clubs/lions/siba-mahashe (born 2004-04-11)
+    { name: 'Siba Mahashe', pos: 'FL', age: 22, nat: 'RSA', q: 66 },
+    // stats.unitedrugby.com/clubs/lions/rf-schoeman (born 2003-08-12)
+    { name: 'RF Schoeman', pos: 'TP', age: 23, nat: 'RSA', q: 66 },
+  ],
+  ospreys: [
+    // SOURCE: https://stats.unitedrugby.com/clubs/ospreys/players (checked 10 Dec 2026)
+    // stats.unitedrugby.com/clubs/ospreys/steffan-thomas (born 1997-04-21)
+    { name: 'Steffan Thomas', pos: 'LP', age: 29, nat: 'WAL', q: 64 },
+    // stats.unitedrugby.com/clubs/ospreys/lewis-lloyd (born 2003-07-19)
+    { name: 'Lewis Lloyd', pos: 'HK', age: 23, nat: 'WAL', q: 64 },
+    // stats.unitedrugby.com/clubs/ospreys/gwilym-evans (born 2003-05-24)
+    { name: 'Gwilym Evans', pos: 'FL', age: 23, nat: 'WAL', q: 64 },
+    // stats.unitedrugby.com/clubs/ospreys/evradi-boshoff (born 1998-10-05)
+    { name: 'Evradi Boshoff', pos: 'CE', age: 27, nat: 'RSA', q: 64 },
+    // stats.unitedrugby.com/clubs/ospreys/harri-wilde (born 2005-05-14)
+    { name: 'Harri Wilde', pos: 'FH', age: 21, nat: 'WAL', q: 61 },
+  ],
+  scarlets: [
+    // SOURCE: https://stats.unitedrugby.com/clubs/scarlets/players (checked 10 Dec 2026)
+    // stats.unitedrugby.com/clubs/scarlets/harri-o'connor (born 2000-10-24)
+    { name: 'Harri O\'Connor', pos: 'TP', age: 25, nat: 'ENG', q: 61 },
+    // stats.unitedrugby.com/clubs/scarlets/sam-o'connor (born 2001-12-10)
+    { name: 'Sam O\'Connor', pos: 'LP', age: 24, nat: 'ENG', q: 61 },
+    // stats.unitedrugby.com/clubs/scarlets/josh-morse (born 2004-10-14)
+    { name: 'Josh Morse', pos: 'LP', age: 21, nat: 'WAL', q: 58 },
+    // stats.unitedrugby.com/clubs/scarlets/osian-williams (born 2006-09-17)
+    { name: 'Osian Williams', pos: 'FL', age: 19, nat: 'WAL', q: 58 },
+    // stats.unitedrugby.com/clubs/scarlets/ioan-nicholas (born 1998-04-02)
+    { name: 'Ioan Nicholas', pos: 'FB', age: 28, nat: 'WAL', q: 61 },
+    // stats.unitedrugby.com/clubs/scarlets/ioan-jones (born 2004-10-19)
+    { name: 'Ioan Jones', pos: 'FB', age: 21, nat: 'ENG', q: 58 },
+    // stats.unitedrugby.com/clubs/scarlets/macs-page (born 2004-12-16)
+    { name: 'Macs Page', pos: 'CE', age: 21, nat: 'WAL', q: 58 },
+    // stats.unitedrugby.com/clubs/scarlets/carwyn-leggatt-jones (born 2007-11-27)
+    { name: 'Carwyn Leggatt-Jones', pos: 'FH', age: 18, nat: 'WAL', q: 58 },
+  ],
+  sharks: [
+    // SOURCE: https://stats.unitedrugby.com/clubs/hollywoodbets-sharks/players (checked 10 Dec 2026)
+    // stats.unitedrugby.com/clubs/hollywoodbets-sharks/cameron-dawson (born 1999-01-05)
+    { name: 'Cameron Dawson', pos: 'LP', age: 27, nat: 'RSA', q: 69 },
+    // stats.unitedrugby.com/clubs/hollywoodbets-sharks/tinotenda-mavesere (born 1998-10-16)
+    { name: 'Tinotenda Mavesere', pos: 'FL', age: 27, nat: 'ZIM', q: 69 },
+    // stats.unitedrugby.com/clubs/hollywoodbets-sharks/nemo-roelofse (born 1995-06-05)
+    { name: 'Nemo Roelofse', pos: 'TP', age: 31, nat: 'RSA', q: 69 },
+    // stats.unitedrugby.com/clubs/hollywoodbets-sharks/eduan-swart (born 2000-10-19)
+    { name: 'Eduan Swart', pos: 'HK', age: 25, nat: 'RSA', q: 69 },
+    // stats.unitedrugby.com/clubs/hollywoodbets-sharks/phatu-ganyane (born 2003-01-16)
+    { name: 'Phatu Ganyane', pos: 'LP', age: 23, nat: 'RSA', q: 69 },
+    // stats.unitedrugby.com/clubs/hollywoodbets-sharks/vusi-moyo (born 2006-06-20)
+    { name: 'Vusi Moyo', pos: 'FH', age: 20, nat: 'RSA', q: 66 },
+  ],
+  stormers: [
+    // SOURCE: https://stats.unitedrugby.com/clubs/dhl-stormers/players (checked 10 Dec 2026)
+    // stats.unitedrugby.com/clubs/dhl-stormers/vernon-paulo (born 2001-07-15)
+    { name: 'Vernon Paulo', pos: 'HK', age: 25, nat: 'RSA', q: 65 },
+    // stats.unitedrugby.com/clubs/dhl-stormers/jonathan-roche (born 2003-01-31)
+    { name: 'Jonathan Roche', pos: 'CE', age: 23, nat: 'RSA', q: 65 },
+  ],
+}
+
 /** The two tables as one: a club's earlier additions first, then its 2026-27
  *  ones. Keyed tables cannot repeat a key, which is why the window is its own
  *  table rather than a second `leinster:` inside the first. */
 export const EXTRA_PLAYERS: Record<string, RawPlayer[]> = (() => {
   const out: Record<string, RawPlayer[]> = {}
-  for (const table of [EARLIER, WINDOW_2627, ROUND3, INTL_1916, W_AUDIT_ITA_JPN_RSA_FRA, W_AUDIT_WAL_CAN_USA_IRE, M_AUDIT_FIJ_JPN, DISCORD_1919, LNR_2627, LNR_2627_REGULARS, PREM_2627]) {
+  for (const table of [EARLIER, WINDOW_2627, ROUND3, INTL_1916, W_AUDIT_ITA_JPN_RSA_FRA, W_AUDIT_WAL_CAN_USA_IRE, M_AUDIT_FIJ_JPN, DISCORD_1919, LNR_2627, LNR_2627_REGULARS, PREM_2627, URC_2627]) {
     for (const [club, rows] of Object.entries(table)) out[club] = [...(out[club] ?? []), ...rows]
   }
   return out

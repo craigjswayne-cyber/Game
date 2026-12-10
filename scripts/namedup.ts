@@ -36,7 +36,9 @@ const SEASONS = Number(process.env.SEASONS ?? 5)
 // generators (champ.ts and natl1.ts each keep their own used-name list, and
 // the leagues' new and moved clubs drew new names). Two men each; none is a
 // generated man wearing a real name, which this probe also holds.
-const NAMESAKE_BUDGET = 30
+// 30 -> 31 on 10 Dec 2026 (Stage 3, the URC's 2026-27 squad pages): two real
+// Sean O'Briens, Munster's centre born 1998 and Connacht's flanker born 2000.
+const NAMESAKE_BUDGET = 31
 let fails = 0
 
 function report(g: GameState, when: string) {

@@ -450,8 +450,7 @@ export const VERIFIED_CLUB: Record<string, string> = {
   'wilfrid hounkpatin@castres': 'montpellier',
   'paolo garbisi@montpellier': 'perpignan',
   'wj steenkamp@bulls': 'lions',
-  // 2026-27: on no URC squad page (stats.unitedrugby.com, 10 Dec 2026)
-  'emmanuel tshituka@lions': GONE,
+  'emmanuel tshituka@lions': 'sharks', // the URC Sharks page has him as Manu Tshituka
   'kieran hardy@scarlets': 'ospreys',
   'pete samu@bordeaux': 'waratahs',
   'samipeni finau@chiefs': 'canon',
@@ -928,6 +927,9 @@ export const VERIFIED_CLUB: Record<string, string> = {
   // him: then he moves there. Kept where the URC page and an earlier source
   // disagree and nothing settles it (Menoncello, Whitcombe, Dan Kelly, Henry
   // Walker, Ben White: each on a URC page and on a Top 14 or Premiership one).
+  // The pages use other names for some men, who stay: David McCann (Dave),
+  // Mike Lowry (Michael), Bautista Stavile (Stavile Bravin), Iacopo Botturi
+  // (Jacopo), Rodrigo Martínez (Martinez Manzano), Emmanuel Tshituka (Manu).
   'sti sithole@lions': 'bulls',
   'efan daniel@cardiff': 'ospreys',
   "piers o'conor@connacht": 'edinburgh',
@@ -956,11 +958,8 @@ export const VERIFIED_CLUB: Record<string, string> = {
   'taylor davies@scarlets': GONE,
   'andrew warwick@ulster': GONE,
   'corrie barrett@ulster': GONE,
-  'david mccann@ulster': GONE,
   'aidan morgan@ulster': GONE,
-  'mike lowry@ulster': GONE,
   'jannes kirsten@bulls': GONE,
-  'bautista stavile@zebre': GONE,
 }
 
 /** Every man the 2025/26 Premiership guide names, at the club it names him at.

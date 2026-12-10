@@ -67,7 +67,7 @@ const SPOT: Record<string, [string[], string[]]> = {
   ospreys: [['Efan Daniel', 'Kieran Hardy', 'Tom Rogers'], ['Max Nagy', 'Will Griffiths']],
   cardiff: [['George Nott', 'Ioan Lloyd', 'Josh Adams'], ['Owen Lane', 'Kirby Myhill', 'Efan Daniel']],
   edinburgh: [["Piers O'Conor", 'Riley Higgins', 'Darcy Graham'], []],
-  ulster: [['Jacob Stockdale', 'Nick Timoney', 'Rob Herring'], ['Mike Lowry', 'David McCann', 'Aidan Morgan']],
+  ulster: [['Jacob Stockdale', 'Mike Lowry', 'David McCann', 'Jake Flannery'], ['Andrew Warwick', 'Aidan Morgan']],
   munster: [['Tadhg Beirne', 'Jack Crowley', 'Craig Casey'], ['Billy Burns']],
 }
 
