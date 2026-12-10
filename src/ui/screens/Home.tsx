@@ -439,7 +439,12 @@ export default function Home() {
       {/* THE DESK'S ROWS, ONE TILE EACH (1.9.0): the season, the money, the
           tactics, the dressing room, the youngsters and the thread still to
           be answered, each the same door it was as a row inside the desk. */}
-      {deskRows(desk).map(r => <DeskTile key={r.id} r={r} />)}
+      {/* NOT DEVELOPMENT OR TACTICS (Craig, 10 Dec 22:42: "remove
+          development and tactics for this page"). Both stay in the desk
+          (game/desk.ts) and on their own screens; Home just does not tile
+          them. Two half tiles out, so the pairs still pair, and the grid's
+          dense flow and useFillLastRow cover a thread tile left alone. */}
+      {deskRows(desk).filter(r => r.id !== 'dev' && r.id !== 'tactics').map(r => <DeskTile key={r.id} r={r} />)}
       {/* The three hub widgets keep their class and data-w (langprobe and
           paletteqa read them) and become tiles of the same grid: label, the
           one figure, the one line. */}
