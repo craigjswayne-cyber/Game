@@ -209,6 +209,12 @@ function coverFrontRow(state: GameState, lineup: (number | null)[], pool: Player
       if (!p) { seat = i; break }
       const fr = FR.filter(pos => can(p, pos))
       if (fr.some(pos => cov[pos] <= 2)) continue
+      // short of MEN rather than of a position (every shirt covered twice,
+      // five front-rowers for six places): a front-rower's seat given to
+      // another front-rower leaves five, and the next pass does it again
+      // (1.9.21, frontrowsquadprobe on the Stage 3 world). Only a seat that is
+      // not a front-rower's adds a man.
+      if (!short && fr.length > 0) continue
       const spare = fr.length > 0
       const s = score(p, p.pos)
       if ((spare && !seatSpare) || (spare === seatSpare && s < seatS)) { seat = i; seatS = s; seatSpare = spare }

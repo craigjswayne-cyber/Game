@@ -24,6 +24,17 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for squad DATA: the 2026-27
+  // Top 14 from the LNR's own squad pages (additions.ts LNR_2627 and
+  // LNR_2627_REGULARS, 177 first-team men; verified.ts, 79 departures and
+  // moves and four older pins corrected), and one selection repair (selection.ts coverFrontRow: a sheet
+  // short of front-row MEN no longer swaps a front-rower for a front-rower).
+  // The world re-deals, so all six are different matches. bandcheck (quick,
+  // four worlds) passed on this tree: 49.5 points, 6.51 tries, 54.7% home,
+  // 1.8% draws, 5.9% blowouts. The six before this were:
+  //   harlequins 35-20 newcastle, saracens 24-20 gloucester, sale 21-53 bath,
+  //   northampton 60-10 bristol, exeter 14-32 leicester, saracens 21-29 harlequins
+  //
   // REBASELINED A THIRD TIME for 1.9.19 (3 Dec 2026), for squad DATA again:
   // real players at the six Welsh clubs that had none (cymru.ts: Llandovery,
   // Cardiff Athletic, Aberavon, Carmarthen, Swansea Whites, North Wales), 144
@@ -764,12 +775,12 @@ export const EXPECTED: string[] = [
   // bandcheck, eight worlds, 8,136 league games: points 49.8, tries 6.51,
   // home 53.8%, draws 1.8%, blowouts 9.0%, every band holds.
   // Four of six moved; sale-bristol and harlequins-leicester held.
-  'harlequins 35-20 newcastle',
-  'saracens 24-20 gloucester',
-  'sale 21-53 bath',
-  'northampton 60-10 bristol',
-  'exeter 14-32 leicester',
-  'saracens 21-29 harlequins',
+  'northampton 39-18 bristol',
+  'leicester 24-37 gloucester',
+  'exeter 45-34 newcastle',
+  'sale 36-14 bath',
+  'saracens 36-15 harlequins',
+  'leicester 14-33 northampton',
 ]
 // REBASELINED for 1.8.2 depth (claude/182-depth), FIVE of six moved, and
 // WITHOUT a new draw on the shared stream: the match still takes the one draw
