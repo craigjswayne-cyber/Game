@@ -64,9 +64,11 @@ export default function WeekResults({ param }: { param: string }) {
           })()}
           <Section className="ln-group" title={t('week.wrThisWeek')} right={title}>
             {results.map(f => {
-              // EVERY MATCH'S PLAYER OF THE MATCH (1.9.13, owner: "not sure how to
-              // see other game motm"): under the score, a tap to the player's page
-              const star = f.motm != null ? game.players[f.motm] : null
+              // THE PLAYER OF THE MATCH, YOUR MATCH ONLY (Craig, 10 Dec 22:42:
+              // "player of the match should only be shown in your match"). It
+              // was on every match since 1.9.13; now under your score alone, a
+              // tap to the player's page
+              const star = isMine(f) && f.motm != null ? game.players[f.motm] : null
               return (
                 <div key={f.id} className={`wr-fx${isMine(f) ? ' me' : ''}`}>
                   {/* Fixed halves either side of a fixed dash, so every dash sits
