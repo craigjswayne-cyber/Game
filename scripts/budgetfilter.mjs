@@ -3,9 +3,16 @@
 //   - "Within my budget" (1.9.13) and its Can afford box (Option A) are gone:
 //     "remove can afford as this makes it too easy" (Craig, 10 Dec 2026).
 //     Neither the page nor the filter sheet offers it, for Buy, Free or Loan.
+//   - "Interested" (Craig, 10 Dec 2026: "Have an 'interested' for those
+//     players who may leave - put it in filters"): a switch in the filter
+//     sheet, never on the page's row, that keeps only the men the game reads
+//     as unsettled (unsettled.ts unsettledRead): asked to leave, listed by
+//     his club, or unhappy once the scouts have a detailed report. It narrows
+//     the market, shows as an "Interested" box with an x, keeps a listed man
+//     and drops a settled one, and Reset clears it.
 import { chromium } from 'playwright-core'
 import { done, startPreview } from './lib/preview.mjs'
-import { openFilters, pickDeal } from './lib/market.mjs'
+import { foundCount, openFilters, pickDeal, showResults } from './lib/market.mjs'
 
 const server = await startPreview(0, 3000)
 
@@ -38,6 +45,49 @@ try {
     await page.keyboard.press('Escape')
     await page.waitForTimeout(200)
   }
+
+  // ---- Interested: the men who may leave
+  await pickDeal(page, 'buy')
+  // one man his club has listed and one who is settled in every way, from
+  // other clubs, so the filter has a known answer either side
+  const pair = await page.evaluate(() => {
+    const S = window.rugbyStore.getState(), g = S.game
+    const others = Object.values(g.players).filter(p => p.clubId && p.clubId !== g.userClubId && !p.acad)
+    const names = new Set(), dup = new Set()
+    for (const p of others) (names.has(p.name) ? dup : names).add(p.name)
+    const [a, b] = others.filter(p => !dup.has(p.name))
+    a.transferListed = true
+    b.transferListed = false; b.wantsOut = 0; b.morale = Math.max(b.morale, 8)
+    S.touch()
+    return { listed: a.name, settled: b.name }
+  })
+  const before = await foundCount(page)
+  ok(await page.locator('[data-mk-filter-row] :text("Interested")').count() === 0, 'Interested is not on the page row')
+  await openFilters(page)
+  const sw = page.locator('.fs-toggle:has-text("Interested in a move") input')
+  ok(await sw.count() === 1, 'the filter sheet offers "Interested in a move"')
+  await sw.check()
+  await page.waitForTimeout(250)
+  await showResults(page)
+  const after = await foundCount(page)
+  ok(after > 0 && after < before, `it narrows the market to the men who may leave (${before} to ${after})`)
+  ok(await page.locator('[data-chip="mayleave"]').innerText().then(x => x.replace('×', '').trim()).catch(() => '') === 'Interested', 'and the page shows it on, as an "Interested" box with an x')
+  const search = page.locator('.mk-search')
+  await search.fill(pair.listed)
+  await page.waitForTimeout(400)
+  ok(await foundCount(page) === 1, `a man his club has listed is in it (${pair.listed})`)
+  await search.fill(pair.settled)
+  await page.waitForTimeout(400)
+  ok(await foundCount(page) === 0, `a settled man is not (${pair.settled})`)
+  await page.locator('[data-chip="mayleave"]').click()
+  await page.waitForTimeout(300)
+  ok(await foundCount(page) === 1, 'the box\'s x takes it off')
+  await search.fill('')
+  await openFilters(page)
+  await sw.check()
+  await page.click('.filter-sheet [data-fs-reset]')
+  await page.waitForTimeout(200)
+  ok(!(await sw.isChecked()), 'Reset clears it')
 } catch (e) {
   ok(false, `the harness threw: ${String(e).split('\n')[0].slice(0, 180)}`)
 } finally {
@@ -52,5 +102,5 @@ if (errors.length) {
 }
 
 if (fails) { console.error(`\nBUDGET FILTER PROBE: ${fails} failures`); process.exit(1) }
-console.log('\nBUDGET FILTER PROBE PASSED: no Can afford on the page or in the sheet')
+console.log('\nBUDGET FILTER PROBE PASSED: no Can afford; Interested keeps the men who may leave')
 done(0)

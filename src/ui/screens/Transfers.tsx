@@ -9,7 +9,8 @@ import { counterIncomingOffer, renewalDemand, respondToOffer } from '../../game/
 import { openDate, shutDate } from '../../game/window'
 import { LOAN_LENGTHS, LOAN_SHARES, loanHasOption, loanIn, loanMarket, loanTargets, loansIn, MAX_LOANS_IN, type LoanLength } from '../../game/loans'
 import { noteUse } from '../../game/usage'
-import { attrRange, knowledge, persKnown, searchKey, seenValue, shownCa } from '../../game/scout'
+import { unsettledRead } from '../../game/unsettled'
+import { attrRange, knowledge, persKnown, reportStage, searchKey, seenValue, shownCa } from '../../game/scout'
 import { CrestT, Mark, Nat, Stars, TwoStep } from '../components'
 import { attrName, persName, posName, t, compLabel } from '../../game/i18n'
 import { userWageBudget } from '../../game/grants'
@@ -87,6 +88,13 @@ export default function Transfers() {
   // far below a happy player's, and never said so until you had spent the bid
   // (interest.ts). This chip asks that same question up front.
   const [keenOnly, setKeenOnly] = useVisitState('keenOnly', false)
+  // INTERESTED: THE MEN WHO MAY LEAVE (Craig, 10 Dec 2026: "Have an
+  // 'interested' for those players who may leave - put it in filters"). The
+  // game's own read of an unsettled man (unsettled.ts unsettledRead), as his
+  // scout report gives it: he has asked to leave, his club has listed him, or,
+  // once the scouts have a detailed report, his mood has gone. A free agent
+  // has no club to leave, so he is not in it.
+  const [mayLeave, setMayLeave] = useVisitState('mayLeave', false)
   // WITHIN MY BUDGET (1.9.13) and its Can afford box (Option A) are gone:
   // "remove can afford as this makes it too easy" (Craig, 10 Dec 2026).
   // 1.8.0, the classic search screen: which columns you are looking at, one
@@ -220,6 +228,7 @@ export default function Transfers() {
     else if (league !== 'ALL') list = list.filter(p => p.clubId && game.clubs[p.clubId]?.leagueId === league)
     if (listedOnly) list = list.filter(p => p.transferListed)
     if (keenOnly) list = list.filter(p => transferInterest(game, p) !== 'no')
+    if (mayLeave) list = list.filter(p => !!p.clubId && unsettledRead(reportStage(game, p), p) != null)
     if (!withInjured) list = list.filter(p => !p.injury)
     if (expiringOnly) list = list.filter(p => p.clubId && p.contractEnds <= game.season)
     // an attribute filter reads what the scouts can see: the middle of the range
@@ -239,7 +248,7 @@ export default function Transfers() {
       }
     })
     return list.slice(0, 120)
-  }, [game, game.players, game.clubs, pos, search, maxVal, maxAge, league, listedOnly, keenOnly, withInjured, expiringOnly, attrKeys, attrMin, persF, msort, mdesc, game.week, tick, deal, loanIds])
+  }, [game, game.players, game.clubs, pos, search, maxVal, maxAge, league, listedOnly, keenOnly, mayLeave, withInjured, expiringOnly, attrKeys, attrMin, persF, msort, mdesc, game.week, tick, deal, loanIds])
   const rows = results.slice(0, Math.max(STEP, shown))
   // a row opens the player, or in Loan the loan sheet
   const openRow = (id: number) => deal === 'loan'
@@ -274,7 +283,9 @@ export default function Transfers() {
   for (const k of attrKeys) chips.push({ key: `attr-${k}`, label: `${attrName(k)} ${t('search.atLeast', { n: attrMin })}`, clear: () => setAttrKeys(attrKeys.filter(x => x !== k)) })
   if (persF !== 'ALL') chips.push({ key: 'pers', label: persName(persF), clear: () => setPersF('ALL') })
   if (listedOnly) chips.push({ key: 'listed', label: t('search.listed'), clear: () => setListedOnly(false) })
-  if (keenOnly) chips.push({ key: 'keen', label: t('search.chipKeen'), clear: () => setKeenOnly(false) })
+  // "Would join", so it is not a second "Interested" beside the men who may leave
+  if (keenOnly) chips.push({ key: 'keen', label: t('search.chipWouldJoin'), clear: () => setKeenOnly(false) })
+  if (mayLeave) chips.push({ key: 'mayleave', label: t('search.chipMayLeave'), clear: () => setMayLeave(false) })
   if (expiringOnly) chips.push({ key: 'expiring', label: t('search.expiringShort'), clear: () => setExpiringOnly(false) })
   if (!withInjured) chips.push({ key: 'injured', label: t('search.chipNoInjured'), clear: () => setWithInjured(true) })
 
@@ -323,7 +334,7 @@ export default function Transfers() {
   }
   const resetAll = () => {
     setDeal('transfer'); setPos('ALL'); setLeague('ALL'); setMaxVal(0); setMaxAge(0); setAttrKeys([]); setPersF('ALL')
-    setListedOnly(false); setKeenOnly(false); setExpiringOnly(false); setWithInjured(true); restart()
+    setListedOnly(false); setKeenOnly(false); setMayLeave(false); setExpiringOnly(false); setWithInjured(true); restart()
   }
   const showN = t('search.show', { n: results.length === 120 ? t('transfers.best120') : results.length })
   return (
@@ -634,6 +645,7 @@ export default function Transfers() {
             {([
               [listedOnly, () => setListedOnly(!listedOnly), 'search.onlyListed'],
               [keenOnly, () => setKeenOnly(!keenOnly), 'search.onlyInterested'],
+              [mayLeave, () => setMayLeave(!mayLeave), 'search.onlyMayLeave'],
               [expiringOnly, () => setExpiringOnly(!expiringOnly), 'search.onlyExpiring'],
               [withInjured, () => setWithInjured(!withInjured), 'search.includeInjured'],
             ] as [boolean, () => void, string][]).map(([on, flip, k]) => (
