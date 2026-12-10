@@ -160,3 +160,29 @@ tests/dec3feedback.test.ts, "never pairs an Afrikaans first name with a Nguni or
 
 ### Not run
 The full Gate (engine probes in eight shards, the browser harnesses). Run here on each committed tree: type check, orphancheck, textlint, dataaudit, namedup, genprobe, intlaudit, squadshapeprobe, frontrowsquadprobe, genderprobe, squad2627probe, regenprobe, rankprobe, quick bandcheck, fingerprint, and the unit tests migrate, determinism, fingerprint, openlist, career, gloucester2627, cymru, intl1916, intlstart, natrank, natwin, natera. A full `npm test` was started and stopped by the 30-minute limit on two shared cores.
+
+### 12 (continued). The URC (done after the notes above; this replaces "The URC: not done")
+
+**Source.** The URC match centre's 2026/27 squad page for each of the 16 clubs, https://stats.unitedrugby.com/clubs/<club>/players (benetton, connacht, edinburgh, glasgow-warriors, leinster, munster, ulster, zebre-parma, vodacom-bulls, cardiff-rugby, dragons-rfc, lions, ospreys, scarlets, hollywoodbets-sharks, dhl-stormers), read 10 Dec 2026: 47 to 64 names a club, the academy men registered with the squad included, so unlike the Premiership's pages an absence means something. Each new man's details are his URC profile (birthday, birth country, this season's carries and tackles); a prop's side is all.rugby's.
+
+**What changed.**
+- Batch 1 (7617504): 8 moves between URC clubs (Mbonambi to the Stormers, Matanzima and Hartzenberg to the Sharks, Sithole to the Bulls, Nott to Cardiff, Blacker to the Scarlets, Efan Daniel to the Ospreys, O'Conor to Edinburgh) and departures for men on no URC page (Owen Lane, Kirby Myhill, Billy Burns, Max Nagy, Jannes Kirsten, Leon Brown, Santiago Cordero, Andrew Warwick, Aidan Morgan and others; Atuanya's old plain pin turned to gone). Six old hand-added rows taken out.
+- Batch 2 (e56a724): 91 men added (additions.ts URC_2627), each with a birthday and a birth country on his URC profile and ten or more carries and tackles this season. Batch 1 had wrongly taken out six men the pages spell differently (Dave McCann, Michael Lowry, Bautista Stavile Bravin, Jacopo Botturi, Rodrigo Martinez Manzano, Manu Tshituka): all six put back.
+- Kept where two sources disagree: Menoncello (Toulouse's LNR page and Benetton's URC page), Whitcombe and Dan Kelly (Leicester's profiles and Edinburgh's and Munster's pages), Henry Walker (Northampton and Ulster), Ben White (Toulon and Edinburgh), Franco Molina (Newcastle and the Force). The 1.9.19 player-supplied Sharks and Lions men (Siyaya, Bester, Mnebelele, Felix) are on the URC pages under their own spellings and stay.
+- Not added: men with no birth country or no game this season, Ross Moriarty (the profile gives England, his birth country; he is capped by Wales, and the rule is one country from the source, not a guess), and stale listings: Ma'a Nonu (born 1982) on the Sharks' page and Hyron Andrews, who died in October (DECEASED in verified.ts), on the Lions'. Welsh academy men on a URC page and already in a Super Rygbi squad (dual registration) stay at their Super Rygbi club.
+- nat is the birth country the URC profile gives. For a few men that is not the Test country they may choose (Connacht's Sean O'Brien and Leinster's Niall Smyth were born in the USA, Caspar Gabriel in Austria); recorded as given.
+- scripts/namedup.ts: the namesake budget 30 to 31, for two real Sean O'Briens (Munster's centre, Connacht's flanker).
+
+**Spot checks.** squad2627probe holds eight URC clubs: the moved men at their new clubs, Kolisi, Etzebeth, Stockdale, Lowry and McCann, Flannery, Beirne, Crowley and Casey where the pages put them, and Lane, Myhill, Burns, Nagy, Kirsten, Warwick and Morgan gone.
+
+**Checks.** On the committed tree: dataaudit, namedup, squad2627probe, frontrowsquadprobe, squadshapeprobe, genprobe, intlaudit, orphancheck, type check; quick bandcheck 49.4 points, 6.52 tries, 54.0% home, 1.7% draws, 6.3% blowouts; fingerprint rebaselined after each batch.
+
+### 12 (continued). The Premiership gaps, from second sources
+
+The men on premrugby.com's pages whose club profile gave no country or age were looked up on their EPCR player page (epcrugby.com, which gives birthday and country) or all.rugby, checking it was the same man at the same club. 44 added (additions.ts PREM_2627_B): Bristol 16, Gloucester 14, Saracens 10, Bath 3, Exeter 1. Left out: where the two sources disagreed (Harrison Bellamy's and Max Knight's birthdays, Charlie Poynton's country), where no birthday was found (Newcastle's young men, Harlequins' Staples, Streeter and Elliot Williams), where a prop's side was not given (Claudius Wheeler, Ciaran Knight), and Sonny Goode, already a Northampton academy name. namedup's budget 31 to 32 for two real Harry Taylors (Gloucester's flanker, the Cornish Pirates' prop). Checks on the committed tree: dataaudit, namedup, squad2627probe, frontrowsquadprobe, fingerprint (rebaselined), quick bandcheck 49.3 points, 6.51 tries, 54.9% home, 1.8% draws, 6.0% blowouts.
+
+### Stage 3 totals
+- Top 14: 177 added, 78 pinned (51 moves, 27 out), 4 older pins corrected, 3 rows out.
+- Premiership: 89 added (45 + 44), 4 moves, 4 announced departures.
+- URC: 91 added, 8 moves, about 25 out; six wrongly removed men put back in the same evening.
+- Later commits: 7617504 and e56a724 (URC), and the commit carrying these lines (Premiership second sources and the notes).

@@ -24,6 +24,14 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for Premiership DATA again:
+  // 44 academy and squad men from second sources (additions.ts PREM_2627_B).
+  // The world re-deals. Quick bandcheck passed on this tree: 49.3 points,
+  // 6.51 tries, 54.9% home, 1.8% draws, 6.0% blowouts.
+  // The six before were:
+  //   bristol 34-24 gloucester, newcastle 7-19 northampton, sale 48-25 exeter,
+  //   saracens 37-21 harlequins, bath 42-31 leicester, newcastle 24-26 bristol
+  //
   // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for URC DATA (batch 2):
   // 91 men from the URC's squad pages and profiles (additions.ts URC_2627)
   // and six men put back whom batch 1 had wrongly taken out because the
@@ -815,12 +823,12 @@ export const EXPECTED: string[] = [
   // bandcheck, eight worlds, 8,136 league games: points 49.8, tries 6.51,
   // home 53.8%, draws 1.8%, blowouts 9.0%, every band holds.
   // Four of six moved; sale-bristol and harlequins-leicester held.
-  'bristol 34-24 gloucester',
-  'newcastle 7-19 northampton',
-  'sale 48-25 exeter',
-  'saracens 37-21 harlequins',
-  'bath 42-31 leicester',
-  'newcastle 24-26 bristol',
+  'harlequins 11-41 northampton',
+  'bristol 35-31 leicester',
+  'gloucester 56-25 exeter',
+  'bath 48-17 newcastle',
+  'sale 38-55 saracens',
+  'bristol 19-26 harlequins',
 ]
 // REBASELINED for 1.8.2 depth (claude/182-depth), FIVE of six moved, and
 // WITHOUT a new draw on the shared stream: the match still takes the one draw

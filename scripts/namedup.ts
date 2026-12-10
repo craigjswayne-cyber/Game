@@ -38,7 +38,9 @@ const SEASONS = Number(process.env.SEASONS ?? 5)
 // generated man wearing a real name, which this probe also holds.
 // 30 -> 31 on 10 Dec 2026 (Stage 3, the URC's 2026-27 squad pages): two real
 // Sean O'Briens, Munster's centre born 1998 and Connacht's flanker born 2000.
-const NAMESAKE_BUDGET = 31
+// 31 -> 32 the same day: Gloucester's flanker Harry Taylor (born 2001) and the
+// Cornish Pirates' prop of the same name.
+const NAMESAKE_BUDGET = 32
 let fails = 0
 
 function report(g: GameState, when: string) {

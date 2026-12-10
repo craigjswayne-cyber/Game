@@ -2043,12 +2043,127 @@ const URC_2627: Record<string, RawPlayer[]> = {
   ],
 }
 
+/** THE 2026-27 PREMIERSHIP, SECOND SOURCES (Stage 3, 10 Dec 2026). Men on
+ *  premrugby.com's squad pages whose club profile gave no country or age,
+ *  found on their EPCR player page (epcrugby.com) or all.rugby, the same man
+ *  (same club). Same rules as PREM_2627. Left out where the sources
+ *  disagreed (Harrison Bellamy's and Max Knight's birthdays, Charlie
+ *  Poynton's country), where no birthday was found (Newcastle's young men,
+ *  Harlequins' Staples, Streeter and Williams), where a prop's side was not
+ *  given (Claudius Wheeler, Ciaran Knight), and Sonny Goode, already a
+ *  Northampton academy name (prospects.ts). */
+const PREM_2627_B: Record<string, RawPlayer[]> = {
+  bath: [
+    // SOURCE: https://www.premrugby.com/clubs/bath-rugby/squad (10 Dec 2026); EPCR or all.rugby per row
+    // https://www.epcrugby.com/champions-cup/clubs/bath-rugby/enoch-opoku-gyamfi (born 2006-03-03)
+    { name: 'Enoch Opoku-Gyamfi', pos: 'LK', age: 20, nat: 'ITA', q: 63, intl: true },
+    // https://www.epcrugby.com/champions-cup/clubs/bath-rugby/charlie-griffin (born 2005-12-06)
+    { name: 'Charlie Griffin', pos: 'CE', age: 20, nat: 'ENG', q: 57 },
+    // https://www.epcrugby.com/champions-cup/clubs/bath-rugby/will-jeanes (born 2004-02-12)
+    { name: 'Will Jeanes', pos: 'LK', age: 22, nat: 'ENG', q: 60 },
+  ],
+  exeter: [
+    // SOURCE: https://www.premrugby.com/clubs/exeter-chiefs/squad (10 Dec 2026); EPCR or all.rugby per row
+    // https://www.epcrugby.com/champions-cup/clubs/exeter-chiefs/jake-murray (born 2003-08-02)
+    { name: 'Jake Murray', pos: 'SH', age: 23, nat: 'ENG', q: 61 },
+  ],
+  bristol: [
+    // SOURCE: https://www.premrugby.com/clubs/bristol-bears/squad (10 Dec 2026); EPCR or all.rugby per row
+    // https://www.epcrugby.com/champions-cup/clubs/bristol-bears/totoa-auvaa (born 2005-06-06)
+    { name: 'Totoa Auvaa', pos: 'LK', age: 21, nat: 'SAM', q: 64 },
+    // https://www.epcrugby.com/champions-cup/clubs/bristol-bears/bryn-gordon (born 2001-08-06)
+    { name: 'Bryn Gordon', pos: 'HK', age: 25, nat: 'NZL', q: 67 },
+    // https://www.epcrugby.com/champions-cup/clubs/bristol-bears/benjamin-grondona (born 2003-10-19)
+    { name: 'Benjamín Grondona', pos: 'N8', age: 22, nat: 'ARG', q: 73, intl: true },
+    // https://www.epcrugby.com/champions-cup/clubs/bristol-bears/tomas-gwilliam (born 2002-11-19)
+    { name: 'Tomas Gwilliam', pos: 'HK', age: 23, nat: 'ENG', q: 67 },
+    // https://www.epcrugby.com/champions-cup/clubs/bristol-bears/jimmy-halliwell (born 2004-03-31)
+    { name: 'Jimmy Halliwell', pos: 'TP', age: 22, nat: 'ENG', q: 67 },
+    // https://www.epcrugby.com/champions-cup/clubs/bristol-bears/kenzie-jenkins (born 2005-06-12)
+    { name: 'Kenzie Jenkins', pos: 'LK', age: 21, nat: 'WAL', q: 64 },
+    // https://www.epcrugby.com/champions-cup/clubs/bristol-bears/sol-moody (born 2005-04-16)
+    { name: 'Sol Moody', pos: 'HK', age: 21, nat: 'ENG', q: 64 },
+    // https://www.epcrugby.com/champions-cup/clubs/bristol-bears/paddy-pearce (born 2004-05-07)
+    { name: 'Paddy Pearce', pos: 'FL', age: 22, nat: 'ENG', q: 67 },
+    // https://www.epcrugby.com/champions-cup/clubs/bristol-bears/sam-scott (born 2005-12-02)
+    { name: 'Sam Scott', pos: 'TP', age: 20, nat: 'WAL', q: 64 },
+    // https://www.epcrugby.com/champions-cup/clubs/bristol-bears/george-taylor (born 2002-12-11)
+    { name: 'George Taylor', pos: 'LK', age: 23, nat: 'ENG', q: 67 },
+    // https://www.epcrugby.com/champions-cup/clubs/bristol-bears/aidan-boshoff (born 2005-09-28)
+    { name: 'Aidan Boshoff', pos: 'WG', age: 20, nat: 'WAL', q: 64 },
+    // https://www.epcrugby.com/champions-cup/clubs/bristol-bears/glen-gammell (born 2008-03-23)
+    { name: 'Glen Gammell', pos: 'WG', age: 18, nat: 'ENG', q: 64 },
+    // https://www.epcrugby.com/champions-cup/clubs/bristol-bears/tom-maslen (born 2007-01-14)
+    { name: 'Tom Maslen', pos: 'SH', age: 19, nat: 'ENG', q: 64 },
+    // https://www.epcrugby.com/champions-cup/clubs/bristol-bears/tobi-wilson (born 2003-06-22)
+    { name: 'Tobi Wilson', pos: 'FB', age: 23, nat: 'ENG', q: 67 },
+    // https://www.epcrugby.com/champions-cup/clubs/bristol-bears/sam-worsley (born 2003-10-13)
+    { name: 'Sam Worsley', pos: 'FH', age: 22, nat: 'ENG', q: 67 },
+    // https://www.epcrugby.com/champions-cup/clubs/bristol-bears/victor-worsnip (born 2007-01-28)
+    { name: 'Victor Worsnip', pos: 'CE', age: 19, nat: 'ENG', q: 64 },
+  ],
+  gloucester: [
+    // SOURCE: https://www.premrugby.com/clubs/gloucester-rugby/squad (10 Dec 2026); EPCR or all.rugby per row
+    // https://www.epcrugby.com/champions-cup/clubs/gloucester-rugby/kealan-freeman-price (born 2007-04-20)
+    { name: 'Kealan Freeman-Price', pos: 'HK', age: 19, nat: 'ENG', q: 66 },
+    // https://www.epcrugby.com/champions-cup/clubs/gloucester-rugby/deian-gwynne (born 2006-02-02)
+    { name: 'Deian Gwynne', pos: 'FL', age: 20, nat: 'WAL', q: 66 },
+    // https://www.epcrugby.com/champions-cup/clubs/gloucester-rugby/jack-innard (born 1995-07-03)
+    { name: 'Jack Innard', pos: 'HK', age: 31, nat: 'ENG', q: 69 },
+    // https://www.epcrugby.com/champions-cup/clubs/gloucester-rugby/caio-james (born 2006-04-17)
+    { name: 'Caio James', pos: 'FL', age: 20, nat: 'WAL', q: 66 },
+    // https://www.epcrugby.com/champions-cup/clubs/gloucester-rugby/eliot-salt (born 2000-01-28)
+    { name: 'Eliot Salt', pos: 'TP', age: 26, nat: 'ENG', q: 69 },
+    // https://www.epcrugby.com/champions-cup/clubs/gloucester-rugby/harry-taylor (born 2001-09-09)
+    { name: 'Harry Taylor', pos: 'FL', age: 24, nat: 'ENG', q: 69 },
+    // https://www.epcrugby.com/champions-cup/clubs/gloucester-rugby/freddie-thomas (born 2001-11-09)
+    { name: 'Freddie Thomas', pos: 'FL', age: 24, nat: 'ENG', q: 69 },
+    // https://all.rugby/player/will-trenholm (born 2001-09-06)
+    { name: 'Will Trenholm', pos: 'FL', age: 24, nat: 'ENG', q: 69 },
+    // https://all.rugby/player/harry-wright (born 2007-05-15)
+    { name: 'Harry Wright', pos: 'TP', age: 19, nat: 'ENG', q: 66 },
+    // https://all.rugby/player/junior-denny (born 2008-03-23)
+    { name: 'Junior Denny', pos: 'WG', age: 18, nat: 'ENG', q: 66 },
+    // https://all.rugby/player/josiah-edwards-giraud (born 2002-12-25)
+    { name: 'Josiah Edwards-Giraud', pos: 'WG', age: 23, nat: 'ENG', q: 69 },
+    // https://all.rugby/player/will-knight (born 2007-04-03)
+    { name: 'Will Knight', pos: 'CE', age: 19, nat: 'ENG', q: 66 },
+    // https://all.rugby/player/krystof-wood (born 2007-09-30)
+    { name: 'Krystof Wood', pos: 'CE', age: 18, nat: 'ENG', q: 66 },
+    // https://all.rugby/player/luca-woodyatt (born 2007-10-22)
+    { name: 'Luca Woodyatt', pos: 'SH', age: 18, nat: 'WAL', q: 66 },
+  ],
+  saracens: [
+    // SOURCE: https://www.premrugby.com/clubs/saracens/squad (10 Dec 2026); EPCR or all.rugby per row
+    // https://all.rugby/player/eoghan-clarke (born 1998-06-12)
+    { name: 'Eoghan Clarke', pos: 'HK', age: 28, nat: 'IRE', q: 64 },
+    // https://all.rugby/player/james-isaacs (born 2004-03-28)
+    { name: 'James Isaacs', pos: 'HK', age: 22, nat: 'ENG', q: 64 },
+    // https://all.rugby/player/toby-knight (born 2002-01-05)
+    { name: 'Toby Knight', pos: 'FL', age: 24, nat: 'ENG', q: 64 },
+    // https://all.rugby/player/nathan-michelow (born 2004-05-16)
+    { name: 'Nathan Michelow', pos: 'FL', age: 22, nat: 'ENG', q: 64 },
+    // https://all.rugby/player/alex-o-driscoll (born 2004-11-04)
+    { name: 'Alex O\'Driscoll', pos: 'LP', age: 21, nat: 'SCO', q: 61 },
+    // https://all.rugby/player/olamide-sodeke (born 2005-07-26)
+    { name: 'Olamide Sodeke', pos: 'LK', age: 21, nat: 'ENG', q: 61 },
+    // https://all.rugby/player/marcus-street (born 1999-02-06)
+    { name: 'Marcus Street', pos: 'TP', age: 27, nat: 'ENG', q: 64 },
+    // https://all.rugby/player/jack-bracken (born 2005-10-15)
+    { name: 'Jack Bracken', pos: 'WG', age: 20, nat: 'ENG', q: 61 },
+    // https://all.rugby/player/angus-hall (born 2005-09-17)
+    { name: 'Angus Hall', pos: 'CE', age: 20, nat: 'ENG', q: 61 },
+    // https://all.rugby/player/asa-stewart-harris (born 2006-09-18)
+    { name: 'Asa Stewart-Harris', pos: 'SH', age: 19, nat: 'ENG', q: 61 },
+  ],
+}
+
 /** The two tables as one: a club's earlier additions first, then its 2026-27
  *  ones. Keyed tables cannot repeat a key, which is why the window is its own
  *  table rather than a second `leinster:` inside the first. */
 export const EXTRA_PLAYERS: Record<string, RawPlayer[]> = (() => {
   const out: Record<string, RawPlayer[]> = {}
-  for (const table of [EARLIER, WINDOW_2627, ROUND3, INTL_1916, W_AUDIT_ITA_JPN_RSA_FRA, W_AUDIT_WAL_CAN_USA_IRE, M_AUDIT_FIJ_JPN, DISCORD_1919, LNR_2627, LNR_2627_REGULARS, PREM_2627, URC_2627]) {
+  for (const table of [EARLIER, WINDOW_2627, ROUND3, INTL_1916, W_AUDIT_ITA_JPN_RSA_FRA, W_AUDIT_WAL_CAN_USA_IRE, M_AUDIT_FIJ_JPN, DISCORD_1919, LNR_2627, LNR_2627_REGULARS, PREM_2627, URC_2627, PREM_2627_B]) {
     for (const [club, rows] of Object.entries(table)) out[club] = [...(out[club] ?? []), ...rows]
   }
   return out
