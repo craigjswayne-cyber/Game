@@ -695,7 +695,6 @@
   "olderMessage": "Older message",
   "newerMessage": "Newer message",
   "position": "{i} of {n}",
-  "backlog": "backlog",
   "someUnread": " · {n} unread",
   "allRead": " · all read",
   "nextUnread": "Next unread",

@@ -683,7 +683,6 @@
   "olderMessage": "古いメッセージへ",
   "newerMessage": "新しいメッセージへ",
   "position": "{n}件中{i}件目",
-  "backlog": "未処理",
   "someUnread": "・未読{n}件",
   "allRead": "・すべて既読",
   "nextUnread": "次の未読",

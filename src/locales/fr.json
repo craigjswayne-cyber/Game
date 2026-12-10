@@ -712,7 +712,6 @@
     "olderMessage": "Message plus ancien",
     "newerMessage": "Message plus récent",
     "position": "{i} sur {n}",
-    "backlog": "en retard",
     "someUnread": " · {n} non lus",
     "allRead": " · tout est lu",
     "nextUnread": "Suivant non lu",
