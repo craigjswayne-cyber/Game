@@ -47,6 +47,7 @@ import { roomKind } from './room'
 import { leaguePos, sortTable } from './schedule'
 import { userFixtureThisWeek, assistantFixtureThisWeek } from './season'
 import { opponentIn, softSpot } from './oppreport'
+import { hintKey } from './analyst'
 import { devPhase } from './devproject'
 import { TL } from './devproject'
 import { wageRoom } from './cap'
@@ -226,8 +227,6 @@ function nextFixture(state: GameState): Fixture | undefined {
     .sort((a, b) => a.week - b.week)[0]
 }
 
-const sureKey = (c: number) => (c >= 0.85 ? 'oppreport.sureHigh' : c >= 0.7 ? 'oppreport.sureMid' : 'oppreport.sureLow')
-
 function deskMatch(state: GameState): DeskMatch | null {
   if (state.unemployed) return null
   const fx = nextFixture(state)
@@ -240,7 +239,8 @@ function deskMatch(state: GameState): DeskMatch | null {
     const opp = opponentIn(state, fx)
     // a shallow copy: analystRead files its read on whatever it is handed
     const soft = opp ? softSpot({ ...state } as GameState, opp) : null
-    if (soft) analyst = { k: 'oppreport.soft', v: { unit_k: `oppreport.u_${soft.unit}`, sure_k: sureKey(soft.confidence) } }
+    // the hedged hint, not the full read (analyst.ts hintKey, Craig 10 Dec)
+    if (soft) analyst = { k: hintKey(soft.confidence), v: { unit_k: `oppreport.u_${soft.unit}` } }
   }
   return { fixtureId: fx.id, thisWeek, assistant, analyst }
 }

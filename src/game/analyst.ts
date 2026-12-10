@@ -143,12 +143,19 @@ export function readOdds(state: GameState, oppId: string, units: Record<AnalystR
  *  wrong one names something else. It used to name their STRENGTH every
  *  time, which the unit numbers on the preview give away, so a careful
  *  manager could tell a wrong read from a right one without trusting his
- *  analyst at all. Which of the other four is on a hash, so the read still
- *  costs no shared rng. The club read and a Test side's report (oppreport.ts
+ *  analyst at all. Until 10 Dec 2026 a wrong read named one of the other
+ *  four on a hash, which gave it away the other way: a side's weakest unit
+ *  is nearly always its defence or lineout (77% and 18% across the world)
+ *  and almost never its scrum or kicking, so a read naming the scrum was
+ *  wrong every time. Now a wrong read names their NEXT weakest unit, the
+ *  honest mistake of a man who picked the wrong one of the two soft areas,
+ *  and the units a wrong read names are the units a right read names
+ *  (Craig, 10 Dec: wrong advice must look like right advice; adviceprobe).
+ *  Still no shared rng; whether it is right is untouched. The club read and a Test side's report (oppreport.ts
  *  softSpot) both name theirs here, so the two cannot drift apart again. */
-export function readUnit(state: GameState, oppId: string, abs: number, o: Pick<ReadOdds, 'sorted' | 'right'>): AnalystRead['unit'] {
+export function readUnit(o: Pick<ReadOdds, 'sorted' | 'right'>): AnalystRead['unit'] {
   const { sorted, right } = o
-  return right ? sorted[0][0] : sorted[1 + (hash(state.seed, abs, oppId) % (sorted.length - 1))][0]
+  return right ? sorted[0][0] : sorted[1][0]
 }
 
 /** the band a confidence reads as, the same three words everywhere */
@@ -171,7 +178,7 @@ export function analystRead(state: GameState, oppId: string): AnalystRead | null
   // names, right or wrong (readUnit)
   const odds = readOdds(state, oppId, units, abs)
   const { right, confidence } = odds
-  const unit = readUnit(state, oppId, abs, odds)
+  const unit = readUnit(odds)
 
   // a name to hang it on: the man in that area of their side
   const slotFor: Record<AnalystRead['unit'], number[]> = {
@@ -260,6 +267,29 @@ export function analystClaim(r: AnalystRead): string {
     how: t(`analyst.how${cap(r.unit)}`),
   })
 }
+
+/**
+ * ---- THE HINT, NOT THE ANSWER (Craig, 10 Dec 22:42) ----
+ *
+ * "Don't give the tactical advice away easily. It shouldn't always be right
+ * either: more accurate per level for the calibre of coaching." The read
+ * itself already works that way and is not touched here: whether it is right
+ * is his skill (the briefing suite and the assistant, analystSkill) moved by
+ * how plainly the weakness shows, rolled on a hash of (seed, week, opponent),
+ * and a wrong read names another unit, so it reads exactly like a right one.
+ * What changes is how much the eve of the match and Home say: one hedged line
+ * naming the unit, with no man to test and no week's drill, the hedge
+ * following his own confidence (sureBand, cached on the read, so the same
+ * match always gives the same line). A bare club's analyst mostly says it is
+ * a hunch; a full suite with a gold assistant is fairly sure more often, and
+ * is right more often when he is. Words only: nothing here reaches the match.
+ */
+export const hintKey = (confidence: number) =>
+  ({ high: 'analyst.hintHigh', mid: 'analyst.hintMid', low: 'analyst.hintLow' } as const)[sureBand(confidence)]
+
+/** the hedged one-line hint, in the language the screen is in */
+export const analystHint = (r: Pick<AnalystRead, 'unit' | 'confidence'>) =>
+  t(hintKey(r.confidence), { unit: t(`oppreport.u_${r.unit}`) })
 
 /** UI labels. The engine's own UNIT_LABEL below stays English because it is
  *  written into stored news bodies, which are English wherever they are read. */
