@@ -514,7 +514,9 @@ export const VERIFIED_CLUB: Record<string, string> = {
   // edinburgh: Rugby World URC 2026-27 preview Edinburgh
   'riley higgins@hurricanes': 'edinburgh',
   'charlie shiel@edinburgh': GONE,
-  'james lang@edinburgh': GONE,
+  // Stage 3 (10 Dec 2026): Harlequins' 2026-27 squad on premrugby.com and
+  // quins.co.uk/profile/james-lang
+  'james lang@edinburgh': 'harlequins',
   'ross mccann@edinburgh': GONE,
   'sam skinner@edinburgh': GONE,
   // glasgow: Rugby World URC 2026-27 preview Glasgow; Wikipedia 2026-27 Glasgow Warriors season
@@ -895,6 +897,27 @@ export const VERIFIED_CLUB: Record<string, string> = {
   'adrien séguret@montauban': 'lyon',
   // drua
   'iosefo masi@drua': 'lyon',
+  // ---- THE 2026-27 PREMIERSHIP (Stage 3, 10 Dec 2026) --------------------
+  // premrugby.com/clubs/<club>/squad, read 10 Dec 2026. Those pages stop at
+  // 42 names (eight of ten clubs show exactly 42) and the clubs' own sites
+  // still list men they leave out (Gloucester's 2026-27 squad announcement,
+  // Northampton's and Leicester's player pages), so a man missing from a page
+  // is NOT taken as gone: only a departure a club or a union announced is.
+  // Joseph Dweba: Exeter's page (J. Dweba, hooker); both old listings move.
+  'joseph dweba@gloucester': 'exeter',
+  'joseph dweba@stormers': 'exeter',
+  // leicestertigers.com 'New signing 2026-27: Richie Asiata'
+  'richie asiata@reds': 'leicester',
+  // exeterchiefs.co.uk/players/carwyn-tuipulotu
+  'carwyn tuipulotu@scarlets': 'exeter',
+  // retired: eagles.rugby, Dec 2024
+  'greg peterson@newcastle': GONE,
+  // retired: saracens.com 'Ollie Hoskins to retire from rugby at the end of the season'
+  'ollie hoskins@saracens': GONE,
+  // saracens.com 'Kapeli Pifeleti departs Saracens'; next club not found
+  'kapeli pifeleti@saracens': GONE,
+  // salesharks.com 'Sharks confirm departing players'
+  'tom ellis@sale': GONE,
 }
 
 /** Every man the 2025/26 Premiership guide names, at the club it names him at.

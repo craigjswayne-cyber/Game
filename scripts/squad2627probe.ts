@@ -48,6 +48,18 @@ const SPOT: Record<string, [string[], string[]]> = {
   biarritz: [['Yann Lesgourgues', 'Dorian Laborde', 'Mathieu Acebes'], []],
   agen: [['Denis Marchois', 'Peio Muscarditz'], []],
   brive: [['Gauthier Doubrère', 'Yanis Charcosset', 'Konstantine Mikautadze'], []],
+  // the Premiership (premrugby.com squad pages and club profiles, 10 Dec 2026).
+  // Fin Smith opens at Northampton (reported a free agent at the start of a
+  // v1.9.20 career; Northampton's page lists him, rugbydatabase has him playing
+  // for them on 24 Oct 2026)
+  northampton: [['Fin Smith', 'Alex Mitchell', 'Henry Pollock', 'Tommy Freeman', 'Fraser Dingwall'], []],
+  harlequins: [['George Furbank', 'Marcus Smith', 'James Lang', 'Pedro Delgado', 'Lucas Friday'], []],
+  exeter: [['Joseph Dweba', 'Carwyn Tuipulotu', 'Bachuki Tchumbadze', 'Henry Slade', 'Ben Coen'], []],
+  leicester: [['Richie Asiata', 'Ale Loman', 'Ollie Chessum', 'Will Wand', 'Jack van Poortvliet'], []],
+  saracens: [['Maro Itoje', 'Owen Farrell', 'Finn Keylock', 'Vilikesa Nairau', 'Fergus Burke'], ['Ollie Hoskins', 'Kapeli Pifeleti']],
+  sale: [['George Ford', 'Ralph McEachran', 'JJ Scheepers', 'Tom Roebuck', 'Ben Curry'], ['Tom Ellis']],
+  newcastle: [['Ollie Leatherbarrow', 'Brett Connon', 'Christian Wade', 'George McGuigan', 'Tom Christie'], ['Greg Peterson']],
+  bath: [['Arthur Green', 'Scott Kirk', 'Finn Russell', 'Ben Spencer', 'Will Stuart'], []],
 }
 
 for (const [club, [inn, out]] of Object.entries(SPOT)) {

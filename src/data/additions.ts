@@ -1667,12 +1667,142 @@ const LNR_2627_REGULARS: Record<string, RawPlayer[]> = {
   ],
 }
 
+/** THE 2026-27 PREMIERSHIP, FROM THE LEAGUE'S OWN SQUAD PAGES (Stage 3, 10
+ *  Dec 2026). premrugby.com/clubs/<club>/squad lists each club's senior squad
+ *  by initial and surname; a man on it and in no squad file is added here
+ *  when his club's own profile (or all.rugby) gives his full name, his age
+ *  or date of birth and his country. Most are academy graduates, so q is the
+ *  club's non-international median less 4, 3 more off at 21 and under, 6 on
+ *  for a capped international. A prop whose side no source gives is LP with
+ *  TP as his alternative, and the row says so. Men the page lists whose
+ *  profile gave no country (most of Gloucester's, Bristol's and Saracens'
+ *  young men, and Newcastle's, whose profiles say only "United Kingdom") are
+ *  left to the generator rather than given one. Ages are at 1 Sep 2026. */
+const PREM_2627: Record<string, RawPlayer[]> = {
+  bath: [
+    // SOURCE: https://www.premrugby.com/clubs/bath-rugby/squad (checked 10 Dec 2026); profile per row
+    // https://www.bathrugby.com/teams/men/player/arthur-green (born 2004-03-04)
+    { name: 'Arthur Green', pos: 'FL', age: 22, nat: 'ENG', q: 60 },
+    // https://www.bathrugby.com/teams/men/player/scott-kirk (born 2004-01-30); side not in the source
+    { name: 'Scott Kirk', pos: 'LP', alt: ['TP'], age: 22, nat: 'ENG', q: 60 },
+  ],
+  exeter: [
+    // SOURCE: https://www.premrugby.com/clubs/exeter-chiefs/squad (checked 10 Dec 2026); profile per row
+    // https://www.exeterchiefs.co.uk/players/ethan-burger (born 2000-05-22)
+    { name: 'Ethan Burger', pos: 'LP', age: 26, nat: 'RSA', q: 64 },
+    // https://www.exeterchiefs.co.uk/players/louie-gulley (born 2005-08-04)
+    { name: 'Louie Gulley', pos: 'HK', age: 21, nat: 'ENG', q: 61 },
+    // https://www.exeterchiefs.co.uk/players/julian-heaven (born 2000-09-30)
+    { name: 'Julian Heaven', pos: 'HK', age: 25, nat: 'AUS', q: 64 },
+    // https://www.exeterchiefs.co.uk/players/josh-iosefa-scott (born 1996-07-15)
+    { name: 'Josh Iosefa-Scott', pos: 'TP', age: 30, nat: 'NZL', q: 64 },
+    // https://www.exeterchiefs.co.uk/players/archie-mcarthur (born 2003-06-10)
+    { name: 'Archie McArthur', pos: 'LP', age: 23, nat: 'ENG', q: 64 },
+    // https://www.exeterchiefs.co.uk/players/bachuki-tchumbadze (born 2001-11-29)
+    { name: 'Bachuki Tchumbadze', pos: 'TP', age: 24, nat: 'GEO', q: 70, intl: true },
+    // https://www.exeterchiefs.co.uk/players/ben-coen (born 2005-01-10)
+    { name: 'Ben Coen', pos: 'FH', age: 21, nat: 'ENG', q: 61 },
+    // https://www.exeterchiefs.co.uk/players/nick-lilley (born 2006-03-20)
+    { name: 'Nick Lilley', pos: 'CE', age: 20, nat: 'ENG', q: 61 },
+  ],
+  harlequins: [
+    // SOURCE: https://www.premrugby.com/clubs/harlequins/squad (checked 10 Dec 2026); profile per row
+    // https://www.quins.co.uk/profile/harry-browne (born 2004-07-31)
+    { name: 'Harry Browne', pos: 'LK', age: 22, nat: 'ENG', q: 68 },
+    // https://www.quins.co.uk/profile/zach-carr (born 2004-05-03)
+    { name: 'Zach Carr', pos: 'FL', age: 22, nat: 'ENG', q: 68 },
+    // https://www.quins.co.uk/profile/ethan-clarke (born 2004-04-29); side not in the source
+    { name: 'Ethan Clarke', pos: 'LP', alt: ['TP'], age: 22, nat: 'ENG', q: 68 },
+    // https://www.quins.co.uk/profile/pedro-delgado (born 1997-09-01)
+    { name: 'Pedro Delgado', pos: 'TP', age: 29, nat: 'ARG', q: 74, intl: true },
+    // https://www.quins.co.uk/profile/seb-driscoll (born 2003-09-10)
+    { name: 'Seb Driscoll', pos: 'FL', age: 22, nat: 'WAL', q: 68 },
+    // https://www.quins.co.uk/profile/jonny-green (born 2004-03-16)
+    { name: 'Jonny Green', pos: 'LK', age: 22, nat: 'WAL', q: 68 },
+    // https://www.quins.co.uk/profile/will-hobson (born 2002-11-09); side not in the source
+    { name: 'Will Hobson', pos: 'LP', alt: ['TP'], age: 23, nat: 'ENG', q: 68 },
+    // https://www.quins.co.uk/profile/lucas-schmid (born 2004-10-13)
+    { name: 'Lucas Schmid', pos: 'FL', age: 21, nat: 'ENG', q: 65 },
+    // https://www.quins.co.uk/profile/josh-bellamy (born 2005-03-14)
+    { name: 'Josh Bellamy', pos: 'FB', age: 21, nat: 'ENG', q: 65 },
+    // https://www.quins.co.uk/profile/lucas-friday (born 2006-07-13)
+    { name: 'Lucas Friday', pos: 'SH', age: 20, nat: 'ENG', q: 65 },
+    // https://www.quins.co.uk/profile/connor-slevin (born 2003-05-20)
+    { name: 'Connor Slevin', pos: 'FB', age: 23, nat: 'ENG', q: 68 },
+  ],
+  leicester: [
+    // SOURCE: https://www.premrugby.com/clubs/leicester-tigers/squad (checked 10 Dec 2026); profile per row
+    // https://all.rugby/player/ale-loman
+    { name: 'Ale Loman', pos: 'TP', age: 26, nat: 'SWE', q: 64 },
+    // https://all.rugby/player/george-marsh
+    { name: 'George Marsh', pos: 'LK', age: 19, nat: 'ENG', q: 61 },
+    // https://all.rugby/player/osian-thomas
+    { name: 'Osian Thomas', pos: 'FL', age: 22, nat: 'WAL', q: 64 },
+    // https://all.rugby/player/sam-williams-
+    { name: 'Sam Williams', pos: 'FL', age: 21, nat: 'ENG', q: 61 },
+    // https://all.rugby/player/charlie-myall
+    { name: 'Charlie Myall', pos: 'CE', age: 21, nat: 'ENG', q: 61 },
+    // https://all.rugby/player/george-pearson
+    { name: 'George Pearson', pos: 'WG', age: 20, nat: 'ENG', q: 61 },
+    // https://all.rugby/player/james-townsend
+    { name: 'James Townsend', pos: 'SH', age: 18, nat: 'ENG', q: 61 },
+    // https://all.rugby/player/will-wand
+    { name: 'Will Wand', pos: 'CE', age: 24, nat: 'ENG', q: 64 },
+  ],
+  newcastle: [
+    // SOURCE: https://www.premrugby.com/clubs/newcastle-redbulls/squad (checked 10 Dec 2026); profile per row
+    // https://www.newcastleredbulls.com/en/athlete/ollie-leatherbarrow (born 2002-04-08)
+    { name: 'Ollie Leatherbarrow', pos: 'FL', age: 24, nat: 'SCO', q: 62 },
+  ],
+  northampton: [
+    // SOURCE: https://www.premrugby.com/clubs/northampton-saints/squad (checked 10 Dec 2026); profile per row
+    // Ainsworth-Cave, Scola, Ulcoq, Lumley, Pater and Weimann are on the page
+    // and already in the game as Northampton academy names (prospects.ts)
+    // https://www.northamptonsaints.co.uk/player/428 (born 2005-10-13)
+    { name: 'Tom Rowe', pos: 'WG', age: 20, nat: 'ENG', q: 58 },
+  ],
+  sale: [
+    // SOURCE: https://www.premrugby.com/clubs/sale-sharks/squad (checked 10 Dec 2026); profile per row
+    // https://www.salesharks.com/player/tom-burrow/ (born 2005-07-27)
+    { name: 'Tom Burrow', pos: 'LK', age: 21, nat: 'ENG', q: 65 },
+    // https://www.salesharks.com/player/nathan-jibulu/ (born 2003-01-26)
+    { name: 'Nathan Jibulu', pos: 'HK', age: 23, nat: 'ENG', q: 68 },
+    // https://www.salesharks.com/player/seb-kelly/ (born 2006-02-08)
+    { name: 'Seb Kelly', pos: 'FL', age: 20, nat: 'ENG', q: 65 },
+    // https://www.salesharks.com/player/reuben-logan/ (born 2005-07-28)
+    { name: 'Reuben Logan', pos: 'FL', age: 21, nat: 'SCO', q: 65 },
+    // https://www.salesharks.com/player/alfie-longstaff/ (born 2005-10-08)
+    { name: 'Alfie Longstaff', pos: 'HK', age: 20, nat: 'ENG', q: 65 },
+    // https://www.salesharks.com/player/ralph-mceachran/ (born 2005-05-30)
+    { name: 'Ralph McEachran', pos: 'LP', age: 21, nat: 'ENG', q: 65 },
+    // https://www.salesharks.com/player/jj-scheepers/ (born 1998-03-20)
+    { name: 'JJ Scheepers', pos: 'LK', age: 28, nat: 'RSA', q: 68 },
+    // https://www.salesharks.com/player/oliver-spencer/ (born 2007-01-28)
+    { name: 'Oliver Spencer', pos: 'LP', age: 19, nat: 'ENG', q: 65 },
+    // https://www.salesharks.com/player/tristan-woodman/ (born 2004-02-12)
+    { name: 'Tristan Woodman', pos: 'FL', age: 22, nat: 'ENG', q: 68 },
+    // https://www.salesharks.com/player/will-bayston/ (born 2008-02-02)
+    { name: 'Will Bayston', pos: 'SH', age: 18, nat: 'ENG', q: 65 },
+    // https://www.salesharks.com/player/ollie-davies/ (born 2006-12-01)
+    { name: 'Ollie Davies', pos: 'FH', age: 19, nat: 'ENG', q: 65 },
+    // https://www.salesharks.com/player/dom-hanson/ (born 2005-12-17)
+    { name: 'Dom Hanson', pos: 'SH', age: 20, nat: 'ENG', q: 65 },
+  ],
+  saracens: [
+    // SOURCE: https://www.premrugby.com/clubs/saracens/squad (checked 10 Dec 2026); profile per row
+    // https://saracens.com/player/vilikesa-nairau/ (born 2002-03-06); side not in the source
+    { name: 'Vilikesa Nairau', pos: 'LP', alt: ['TP'], age: 24, nat: 'FIJ', q: 64 },
+    // https://saracens.com/player/finn-keylock/ (born 2006-09-09)
+    { name: 'Finn Keylock', pos: 'FH', age: 19, nat: 'ENG', q: 61 },
+  ],
+}
+
 /** The two tables as one: a club's earlier additions first, then its 2026-27
  *  ones. Keyed tables cannot repeat a key, which is why the window is its own
  *  table rather than a second `leinster:` inside the first. */
 export const EXTRA_PLAYERS: Record<string, RawPlayer[]> = (() => {
   const out: Record<string, RawPlayer[]> = {}
-  for (const table of [EARLIER, WINDOW_2627, ROUND3, INTL_1916, W_AUDIT_ITA_JPN_RSA_FRA, W_AUDIT_WAL_CAN_USA_IRE, M_AUDIT_FIJ_JPN, DISCORD_1919, LNR_2627, LNR_2627_REGULARS]) {
+  for (const table of [EARLIER, WINDOW_2627, ROUND3, INTL_1916, W_AUDIT_ITA_JPN_RSA_FRA, W_AUDIT_WAL_CAN_USA_IRE, M_AUDIT_FIJ_JPN, DISCORD_1919, LNR_2627, LNR_2627_REGULARS, PREM_2627]) {
     for (const [club, rows] of Object.entries(table)) out[club] = [...(out[club] ?? []), ...rows]
   }
   return out

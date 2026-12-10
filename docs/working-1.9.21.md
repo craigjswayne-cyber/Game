@@ -74,3 +74,89 @@ A French player on Discord, 8 Dec 2026, playing Bayonne in the Top 14 on 1.9.20.
 
 ### Checks run
 typecheck, lint, orphancheck, textlint, i18nprobe, keyprobe, langparity, commprobe; fingerprint unchanged by these commits (run on a clean checkout with only them; the fingerprint the other stage rebaselined includes them); bandcheck (quick), incidentprobe, frontrowcardprobe, journeyprobe, auditprobe, detailprobe, replayprobe, resumeprobe, noscumprobe, savedetprobe, reloaddetprobe; browser: subsprobe, telemetryui, reloadprobe, backprobe, tabletprobe, langprobe, ftprobe.
+
+## Stage 3: data (feedback 8 Dec)
+
+A French player on the Discord (8 Dec 2026, v1.9.20), with Bayonne and then UBB: the squads were years out of date ("Marchois, Muscarditz, Fajardo, Scholtz ... they're not even there any more", "Lesgourgues, he's at Biarritz now"), the youngsters all had the same names, the World Rugby ranking moved strangely ("France losing 2 matches but going up places"), and Fin Smith was a free agent at the start.
+
+Existing saves: every change below applies to a new career. A 1.9.20 save loads as before and keeps the squads it was built with: the only migration that reads the league files injects a league a save does not have at all (save.ts), and the Top 14, Premiership and URC are in every save. Names drawn from now on in an old save (intakes, top-ups) come from the new pools; the rankings exchange applies from the next Test.
+
+### 12. Squads audit: the Top 14
+
+**Found.** The 2025-26 files plus the October research were still building men who had left: at Bayonne 11 of 40 (Marchois and Muscarditz at Agen, Scholtz, Fajardo and Béthune gone, Aprasidze at Angoulême, Mikautadze at Brive), at Lyon and Clermont barely 20 real men in the squad, the rest generated names. The first team of most clubs was missing a third of its regulars.
+
+**Source.** Each club's 2026-2027 "Effectif & staff" page on the LNR site, read whole on 10 Dec 2026: https://top14.lnr.fr/club/<club>/effectif-staff for bayonne, toulouse, bordeaux-begles, la-rochelle, clermont, toulon, racing-92, paris (Stade Français), castres, lyon, montpellier, pau, perpignan, vannes (777 names with games played), and every Pro D2 club's page at https://prod2.lnr.fr/club/<club>/effectif-staff the same day (16 clubs, 798 names), so that a man missing from his club could be found again. Age and nationality are each new man's LNR player page (https://top14.lnr.fr/joueur/<id>); a front-rower's side and a back-rower's shirt are his all.rugby page, because LNR gives only "1ère ligne" and "3ème ligne". The source line is on every club's block in additions.ts, and each added row names its LNR page.
+
+**What changed.**
+- Departures and moves: 78 pinned in verified.ts (block "THE 2026-27 TOP 14"), 51 moves (to another Top 14 club, or to the Pro D2: Lesgourgues to Biarritz, Marchois and Muscarditz to Agen, Doubrère, Charcosset and Mikautadze to Brive, and so on) and 27 departures out of the world (not on any Top 14 or Pro D2 page: retired, released or abroad; Atonio, Dulin, Fajardo, Scholtz, Willemse among them). Four older pins corrected (Sanconnie to Racing 92, Jedrasiak to Nevers, Harry Plummer from the Blues to Clermont, Riccitelli from the Blues to Montpellier) and three hand-added rows taken out (Iribaren, Loustalot, Urdapilleta).
+- Added: 177 men (additions.ts LNR_2627 and LNR_2627_REGULARS): every man on a club page with three or more Top 14 games by 10 Dec, plus capped internationals with fewer (Coleman, Gleeson, Uelese, J-L du Preez, Pedemonte). Rated like the rest of the files, relative to the club: the median of its non-international players, less 4 for 5 to 7 games, 7 for 3 or 4; 3 off at 21 and under, 6 on for a capped international.
+- Kept as the same man under his playing name: Manu Tuilagi (Etuale Manusamoa), Tolu Latu, Brian Alainu'uese (Komiti Junior), Taniela Tupou (Daniel), Jonny Gray, AJ Lam, Billy Vunipola, Theo McFarland, Dave Cherry, Tomasi Maka.
+- Counts in the built world: Bayonne 36 real seniors (all 35 matched to the page), Toulouse 44 of 44, Pau 44 of 44, Lyon 42 (was 21), Clermont 38 (was 22).
+- Selection (src/game/match/selection.ts coverFrontRow): the new world showed a club with five fit front-rowers for six places and an academy prop at home: the repair swapped a front-rower's bench seat for another front-rower and stayed short. It now takes a seat that is not a front-rower's when the shortfall is in men, not in a position. frontrowsquadprobe was red on this data without it.
+
+**Spot checks against the clubs' own sites** (five a club, three who should be there and two who should not; read 10 Dec 2026 through a research agent):
+- Agree on all five: Clermont (asm-rugby.com/equipe/effectif), Racing 92 (racing92.fr/racingmen), Stade Français (stade.fr), Lyon (lourugby.fr/effectif), Montpellier (montpellier-rugby.com), Pau (section-paloise.com/effectif), Perpignan (usap.fr).
+- Bordeaux-Bègles (ubbrugby.com): four agree; Zaccharie Affane is still on the club's page and on Brive's LNR page with no game. Left at Brive (LNR registration), recorded here as unresolved.
+- Castres (castres-olympique.com): Cope agrees and both departures agree; Gurtskaia and Tuqovu, on the LNR page with five and more games, are not on the club page. Kept (LNR).
+- Vannes (rugbyclubvannes.bzh): four agree; Joe Edwards (8 games on the LNR page) is not on the club page. Kept.
+- Toulon (rctoulon.com): the page read as all five absent, including three with games on the LNR page; not readable. Not counted.
+- Bayonne, Toulouse, La Rochelle: no readable squad page on the club site. The LNR page is the only source.
+
+**Checks.** scripts/squad2627probe.ts (new engine probe): for every Top 14 club five or more men who must be there and the departures who must not, the reported men at Biarritz, Agen and Brive, and every Top 14 club at 30 real seniors or more. dataaudit passed (no player at two clubs, no addition duplicating a file listing, 25 real-cover gaps of a budget of 43), namedup, genprobe, intlaudit, squadshapeprobe, frontrowsquadprobe, genderprobe (women's data untouched), orphancheck. Fingerprint rebaselined for the data (scripts/fingerprint.ts says why), quick bandcheck passed: 49.5 points, 6.51 tries, 54.7% home, 1.8% draws, 5.9% blowouts. Then once more for this data meeting the match commit bd7be68 of the same evening (one of six moved).
+
+### 13. Youth player names repeat
+
+**Found.** regenName (src/game/nations.ts) drew a French boy from 36 first names and 36 surnames, so in a new world each French surname was worn by about 25 youngsters. Measured before: 500 French names had the busiest surname 14 times and the busiest first name 23 times; eleven lists of 45 held 133 repeated surnames; French clubs' youngsters shared a surname with a team-mate 228 times. Nationality was never the problem: every intake, top-up and academy boy takes the club's country (810 of 810 at French clubs, before and after). The Japanese names came from elsewhere: Japan League One's squads are generated (jl1.ts) and a generated man was rated on his club's reputation alone, so a 20-year-old at the Wild Knights came out at 84 with a potential to match. 33 of the world's 100 best youngsters by potential were these men.
+
+**What changed.**
+- src/game/namepools.ts (new): extra first names and surnames for every union the game generates (France with Basque, Gascon, Béarnais and Catalan names for the south-west, England, Ireland, Scotland, Wales, Italy, South Africa in English, Afrikaans and Nguni, Georgia, Fiji, Samoa, Tonga, Argentina, Japan, New Zealand, Australia, USA) and women's first names. France has about 250 surnames now, against 36. A women's name that is also a men's name for the same union is dropped, as the WF note requires.
+- regenName takes the club's surnames (clubSurnames) and redraws a boy who would share one, at the intake, the AI intake, the squad top-up, the academy fill, the replacement regen and the new-world academy.
+- jl1.ts: a generated man under 25 loses four points a year under 25, and the Japanese name lists there are twice as long.
+
+**After** (scripts/regenprobe.ts, new): 500 French names for one club in eleven intakes of 45: 199 surnames (busiest 5 times), 112 first names (busiest 12), no surname twice in one intake, no full name twice; 0 shared surnames among any club's generated youngsters in a new world (real brothers planted from prospects.ts aside); French clubs' youngsters 100% French; Japanese among the best 100 youngsters by potential: 13 (6 and 4 on two other seeds), from 33; 200 French women's names use no men's first name. namedup (no generated man wears a real name), genderprobe and dataaudit passed. Fingerprint rebaselined (names only, no engine change), quick bandcheck passed: 49.6 points, 6.55 tries, 54.5% home, 2.0% draws, 6.4% blowouts.
+
+### 14. World Rugby rankings
+
+**Found.** natrank.ts already had World Rugby's exchange: the rating gap capped at 10, a core change of 1 minus a tenth of the gap for a win, a draw moving a tenth of the gap, x1.5 for a win by more than 15, x2 for every World Cup match (the brief has those two the other way round; World Rugby's own page and its worked example say 1.5 for the margin and double for the World Cup), zero-sum. One thing differed: the home side was treated as three points better everywhere but the World Championship. World Rugby removed the home weighting from 1 July 2026: "where a match is played (home, away, or neutral venue) now has no relevance on the rating points exchanged" (lassen.co.nz/pagmisc.php; RugbyPass, "Major change introduced to world rankings in time for Nations Championship", June 2026). The game's first season is 2026-27.
+
+**What changed.** rankExchange (natrank.ts) is a pure function with no home allowance (HOME_EDGE = 0); updateNatRank uses it, with its 40 to 100 bounds as before.
+
+**Tested** (tests/natrank.test.ts):
+- World Rugby's worked example, Wales 76.92 v Scotland 76.36 in Cardiff, 23-10, under the old rule: 0.64 exchanged (0.96 for a 30-10 win), as published (world.rugby/rankings/explanation; ultimaterugby.com's copy has the worked numbers).
+- The weekend of 13-15 Nov 2026 from the official rankings API (api.wr-rims-prod.pulselive.com/rugby/v3/rankings/mru?date=2026-11-16, points before and after) and its match feed: France 21-19 South Africa, Italy 14-19 Argentina, Georgia 55-31 Tonga, Hong Kong 17-38 Canada, Wales 35-28 New Zealand, Portugal 5-36 Samoa, Zimbabwe 15-20 Uruguay, Spain 20-25 Chile, Romania 24-53 USA, England 78-15 Japan, Ireland 43-15 Fiji, Scotland 15-12 Australia. Replayed from the official points before, all 24 sides land on the official points after, to 0.01. With the old three points France's home win would have been worth 1.26, not the 1.56 World Rugby gave.
+- A loss never gains, a win never loses, and the sum is zero.
+
+**The player's case.** Not a bug. A loss can only cost points (or nothing: a defeat by a side ten or more points better costs 0), so a side climbs after losing only when sides above it drop below it, and the Rankings screen's arrows compare with the table published up to four weeks earlier (rankprobe), so they add up a month of everyone's results. The test builds it: France lose narrowly at home to South Africa and away to New Zealand and fall 0.97, while Ireland and England lose at home to Italy and Wales and give away 2 each; France go from fourth to second having lost twice. With the old home allowance a home defeat cost more, which made the effect rarer and harder to read; it is the same system World Rugby runs.
+
+### 12 (continued). The Premiership
+
+**Source.** premrugby.com/clubs/<club>/squad for all ten clubs, read 10 Dec 2026 (bath-rugby, bristol-bears, exeter-chiefs, gloucester-rugby, harlequins, leicester-tigers, newcastle-redbulls, northampton-saints, sale-sharks, saracens), and the clubs' own player profiles for the men added.
+
+**Found.** The page lists each man by initial and surname and stops at 42 (eight of ten clubs show exactly 42). The clubs' own sites still list men it leaves out: Gloucester's "Cherry Whites confirm 2026/27 playing squad" has Ford-Robinson, Will Joseph and Hathaway; Northampton's and Leicester's player pages have Langdon, Iyogun, Clare, Ilione and Dan Kelly. So absence from the page was not taken as a departure. The Premiership had already had the 2026-27 window applied (verified.ts, earlier rounds), and 10 Dec agreed with it on the big names: Furbank at Harlequins, Fin Smith at Northampton.
+
+**What changed.**
+- Moves: Joseph Dweba to Exeter (both old listings), Richie Asiata from the Reds to Leicester (leicestertigers.com signing story), Carwyn Tuipulotu from the Scarlets to Exeter, James Lang from Edinburgh (pinned gone in October) to Harlequins.
+- Departures announced by club or union: Greg Peterson (retired), Ollie Hoskins (retired), Kapeli Pifeleti (Saracens: "departs"), Tom Ellis (Sale's departures list).
+- Added: 45 men (additions.ts PREM_2627) whose club profile (or all.rugby) gave a full name, an age or date of birth and a country, most of them academy graduates now in the senior squad. Not added, for want of a stated country or age: most of Gloucester's, Bristol's and Saracens' young men and Newcastle's (whose profiles say only "United Kingdom"); they stay generated. Six Northampton names on the page (Ainsworth-Cave, Scola, Ulcoq, Lumley, Pater, Weimann) are already in the game as Northampton academy names (prospects.ts) and were not added twice (namedup caught it). Franco Molina is on Newcastle's page and in additions.ts at the Force from an earlier round: the sources disagree and he is left where he was.
+- Fin Smith: at Northampton in every new world tried (six seeds, six clubs) and still there after six weeks; real life agrees (Northampton's page; rugbydatabase has him playing for them on 24 Oct 2026). The report was not reproduced on 1.9.21 data. What can free a man like him: a world-build contract runs one to three seasons, and at the summer rollover an AI club renews an expiring man on a coin flip (rollover/contracts.ts, rng < 0.5, less for a dear man at a club that cannot pay). That is the free-agent rule Stage 2 owns; flagged to it here, not changed by Stage 3.
+
+**Spot checks.** The added men are each from their club's own profile page (URL on every row). squad2627probe now also holds five a club for eight Premiership clubs (Fin Smith, Mitchell and Pollock at Northampton; Furbank, Marcus Smith and Lang at Harlequins; Dweba and Slade at Exeter; Asiata at Leicester; Hoskins, Pifeleti, Ellis and Peterson gone).
+
+**Checks.** dataaudit, squad2627probe, namedup passed on the committed tree; frontrowsquadprobe, squadshapeprobe and a quick bandcheck (49.3 points, 6.51 tries, 53.7% home, 1.8% draws, 6.4% blowouts) passed on it with the six Northampton duplicates still in. Fingerprint rebaselined for this data.
+
+### 12 (continued). The URC: not done
+
+Not started in this stage: the Top 14 and its 30 club pages, the names and the rankings took the time. The method is ready to repeat (read each club's squad page through the research agent, compare by name, find leavers on every other page, then pins and additions), and the URC's 2026-27 window from October (verified.ts, research of 18 Oct 2026) stays as it was. Pro D2 was done only where a Top 14 man landed (51 moves include Pro D2 clubs).
+
+### Files and commits (Stage 3)
+- 6de73e8 and 28a511c: the Top 14 (src/data/additions.ts, src/data/verified.ts, src/game/match/selection.ts one hunk, scripts/squad2627probe.ts new, scripts/fingerprint.ts).
+- 92348f4: names (src/game/namepools.ts new, nations.ts, data/leagues/jl1.ts, academy.ts, rollover/ageing.ts, rollover/squads.ts, rollover/intake.ts and newgame.ts one line each, scripts/regenprobe.ts new, scripts/fingerprint.ts).
+- ebc45bd: rankings (src/game/natrank.ts, tests/natrank.test.ts new).
+- 3d8628e: tests/dec3feedback.test.ts, the South African names test (see below).
+- The Premiership and these notes: the last Stage 3 commit.
+
+### A unit test the names change broke (reported by Stage 1)
+tests/dec3feedback.test.ts, "never pairs an Afrikaans first name with a Nguni or Sotho surname", failed on "Siyabonga Zwane". The game was right: Zwane is one of the Nguni surnames namepools.ts added, and regenName drew it for a Nguni first name. The test kept its own copy of the 1.9.19 surname list; it now adds KIN_MORE_RSA.last to it. The assertion is unchanged, so the test was stale rather than weakened.
+
+### Not run
+The full Gate (engine probes in eight shards, the browser harnesses). Run here on each committed tree: type check, orphancheck, textlint, dataaudit, namedup, genprobe, intlaudit, squadshapeprobe, frontrowsquadprobe, genderprobe, squad2627probe, regenprobe, rankprobe, quick bandcheck, fingerprint, and the unit tests migrate, determinism, fingerprint, openlist, career, gloucester2627, cymru, intl1916, intlstart, natrank, natwin, natera. A full `npm test` was started and stopped by the 30-minute limit on two shared cores.

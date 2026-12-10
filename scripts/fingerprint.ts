@@ -24,6 +24,15 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for Premiership DATA:
+  // 45 men from premrugby.com's squad pages and the clubs' profiles
+  // (additions.ts PREM_2627), four moves and four announced departures
+  // (verified.ts). The world re-deals. Quick bandcheck passed on this data
+  // with six more men in (49.3 points, 6.51 tries, 53.7% home, 1.8% draws,
+  // 6.4% blowouts). The six before this were:
+  //   exeter 24-20 bristol, gloucester 18-12 harlequins, northampton 32-10 newcastle,
+  //   leicester 50-26 sale, saracens 21-33 bath, gloucester 12-40 exeter
+  //
   // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for NAMES: the generated
   // players' pools are four to six times wider (namepools.ts), a club's new
   // boys are kept off the surnames it already has (nations.ts regenName
@@ -41,7 +50,7 @@ export const EXPECTED: string[] = [
   //
   // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for squad DATA: the 2026-27
   // Top 14 from the LNR's own squad pages (additions.ts LNR_2627 and
-  // LNR_2627_REGULARS, 177 first-team men; verified.ts, 79 departures and
+  // LNR_2627_REGULARS, 177 first-team men; verified.ts, 78 departures and
   // moves and four older pins corrected), and one selection repair (selection.ts coverFrontRow: a sheet
   // short of front-row MEN no longer swaps a front-rower for a front-rower).
   // The world re-deals, so all six are different matches. bandcheck (quick,
@@ -790,12 +799,12 @@ export const EXPECTED: string[] = [
   // bandcheck, eight worlds, 8,136 league games: points 49.8, tries 6.51,
   // home 53.8%, draws 1.8%, blowouts 9.0%, every band holds.
   // Four of six moved; sale-bristol and harlequins-leicester held.
-  'exeter 24-20 bristol',
-  'gloucester 18-12 harlequins',
-  'northampton 32-10 newcastle',
-  'leicester 50-26 sale',
-  'saracens 21-33 bath',
-  'gloucester 12-40 exeter',
+  'newcastle 17-23 northampton',
+  'sale 24-43 exeter',
+  'bristol 24-25 harlequins',
+  'bath 33-36 saracens',
+  'leicester 17-44 gloucester',
+  'sale 21-30 newcastle',
 ]
 // REBASELINED for 1.8.2 depth (claude/182-depth), FIVE of six moved, and
 // WITHOUT a new draw on the shared stream: the match still takes the one draw
