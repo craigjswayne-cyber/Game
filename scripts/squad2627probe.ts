@@ -60,6 +60,15 @@ const SPOT: Record<string, [string[], string[]]> = {
   sale: [['George Ford', 'Ralph McEachran', 'JJ Scheepers', 'Tom Roebuck', 'Ben Curry'], ['Tom Ellis']],
   newcastle: [['Ollie Leatherbarrow', 'Brett Connon', 'Christian Wade', 'George McGuigan', 'Tom Christie'], ['Greg Peterson']],
   bath: [['Arthur Green', 'Scott Kirk', 'Finn Russell', 'Ben Spencer', 'Will Stuart'], []],
+  // the URC (stats.unitedrugby.com squad pages, 10 Dec 2026)
+  bulls: [['Sti Sithole', 'Embrose Papier', 'Canan Moodie'], ['Jannes Kirsten', 'Simphiwe Matanzima', 'Corne Beets']],
+  sharks: [['Simphiwe Matanzima', 'Suleiman Hartzenberg', 'Eben Etzebeth'], ['Bongi Mbonambi', 'Eduan Keyter']],
+  stormers: [['Bongi Mbonambi', 'Siya Kolisi', 'Damian Willemse'], ['Leon Lyons', 'Suleiman Hartzenberg']],
+  ospreys: [['Efan Daniel', 'Kieran Hardy', 'Tom Rogers'], ['Max Nagy', 'Will Griffiths']],
+  cardiff: [['George Nott', 'Ioan Lloyd', 'Josh Adams'], ['Owen Lane', 'Kirby Myhill', 'Efan Daniel']],
+  edinburgh: [["Piers O'Conor", 'Riley Higgins', 'Darcy Graham'], []],
+  ulster: [['Jacob Stockdale', 'Nick Timoney', 'Rob Herring'], ['Mike Lowry', 'David McCann', 'Aidan Morgan']],
+  munster: [['Tadhg Beirne', 'Jack Crowley', 'Craig Casey'], ['Billy Burns']],
 }
 
 for (const [club, [inn, out]] of Object.entries(SPOT)) {

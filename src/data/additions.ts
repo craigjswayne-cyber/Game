@@ -75,9 +75,9 @@ const EARLIER: Record<string, RawPlayer[]> = {
     { name: 'Callum Sheedy', pos: 'FH', alt: ['FB'], age: 30, nat: 'WAL', q: 74, gk: true, intl: true },
   ],
   bulls: [
-    { name: 'Corne Beets', pos: 'LK', age: 27, nat: 'RSA', q: 70 },
+    // Corne Beets: on no 2026-27 URC squad page (stats.unitedrugby.com, 10 Dec 2026)
     { name: 'Curwin Bosch', pos: 'FH', alt: ['FB'], age: 29, nat: 'RSA', q: 73, gk: true },
-    { name: 'Sintu Manjezi', pos: 'LK', age: 31, nat: 'RSA', q: 67 },
+    // Sintu Manjezi: on no 2026-27 URC squad page (stats.unitedrugby.com, 10 Dec 2026)
     { name: 'Nama Xaba', pos: 'FL', age: 28, nat: 'RSA', q: 70 },
     // Three seasons at Leicester, then home to the Bulls on a two-year deal
     // from 1 July 2025.
@@ -168,7 +168,7 @@ const EARLIER: Record<string, RawPlayer[]> = {
   // their academy, in the senior rotation - judged against the league he
   // plays in, a squad man, which is what the shirt needs.
   zebre: [
-    { name: 'Albert Batista', pos: 'FL', age: 24, nat: 'ITA', q: 58 },
+    // Albert Batista: on no 2026-27 URC squad page (stats.unitedrugby.com, 10 Dec 2026)
     { name: 'Matteo Nocera', pos: 'TP', age: 21, nat: 'ITA', q: 58 },
   ],
   // The Force's outside backs for 2026 are Bridge, Beale, Grealy and Lancaster.
@@ -494,7 +494,7 @@ const WINDOW_2627: Record<string, RawPlayer[]> = {
     { name: 'Jac Lloyd', pos: 'FH', age: 22, nat: 'WAL', q: 61 },
     { name: 'David Richards', pos: 'CE', alt: ['FB'], age: 26, nat: 'WAL', q: 62 },
     { name: 'Terrell Peita', pos: 'FL', alt: ['N8'], age: 25, nat: 'NZL', q: 68 },
-    { name: 'Caio Parry', pos: 'WG', age: 20, nat: 'WAL', q: 60 },
+    // Caio Parry: on no 2026-27 URC squad page (stats.unitedrugby.com, 10 Dec 2026)
   ],
   edinburgh: [
     // Rugby World URC 2026-27 preview Edinburgh
@@ -606,7 +606,7 @@ const WINDOW_2627: Record<string, RawPlayer[]> = {
     { name: 'Franco Carrera', pos: 'LK', age: 25, nat: 'ARG', q: 60 },
     { name: 'Alex Mattioli', pos: 'LK', age: 24, nat: 'ITA', q: 59 },
     { name: 'Pietro Turrisi', pos: 'LK', age: 22, nat: 'ITA', q: 58 },
-    { name: 'Iacopo Botturi', pos: 'FL', age: 23, nat: 'ITA', q: 59 },
+    // Iacopo Botturi: on no 2026-27 URC squad page (stats.unitedrugby.com, 10 Dec 2026)
     { name: 'Samuele Locatelli', pos: 'FL', age: 22, nat: 'ITA', q: 60 },
     { name: 'Alessandro Ortombina', pos: 'FL', age: 24, nat: 'ITA', q: 60 },
     { name: 'Francesco Ruffolo', pos: 'FL', age: 22, nat: 'ITA', q: 58 },
@@ -958,7 +958,7 @@ const INTL_1916: Record<string, RawPlayer[]> = {
     { name: 'Leonel Oviedo', pos: 'HK', age: 28, nat: 'ARG', q: 72, intl: true },
   ],
   dragons: [
-    { name: 'Rodrigo Martínez', pos: 'LP', alt: ['TP'], age: 28, nat: 'ARG', q: 70, intl: true },
+    // Rodrigo Martínez: on no 2026-27 URC squad page (stats.unitedrugby.com, 10 Dec 2026)
   ],
   toulouse: [
     { name: 'Tomas Rapetti', pos: 'TP', alt: ['LP'], age: 21, nat: 'ARG', q: 70, intl: true },

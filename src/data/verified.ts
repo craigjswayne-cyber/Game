@@ -262,7 +262,8 @@ export const VERIFIED_CLUB: Record<string, string> = {
   // (Bishop's Stortford's generated 32-year-old prop of the same name is
   // the one casualty: a name can only be verified to one club, and the
   // Pirates entry is the real man.)
-  'emeka atuanya': 'cardiff',
+  // 2026-27: on no URC squad page (stats.unitedrugby.com, 10 Dec 2026, Stage 3)
+  'emeka atuanya': GONE,
   'tom james': 'pirates',
 
   // Back at the Hurricanes for 2025-26 after his season-long Leinster
@@ -449,7 +450,8 @@ export const VERIFIED_CLUB: Record<string, string> = {
   'wilfrid hounkpatin@castres': 'montpellier',
   'paolo garbisi@montpellier': 'perpignan',
   'wj steenkamp@bulls': 'lions',
-  'emmanuel tshituka@lions': 'sharks',
+  // 2026-27: on no URC squad page (stats.unitedrugby.com, 10 Dec 2026)
+  'emmanuel tshituka@lions': GONE,
   'kieran hardy@scarlets': 'ospreys',
   'pete samu@bordeaux': 'waratahs',
   'samipeni finau@chiefs': 'canon',
@@ -918,6 +920,47 @@ export const VERIFIED_CLUB: Record<string, string> = {
   'kapeli pifeleti@saracens': GONE,
   // salesharks.com 'Sharks confirm departing players'
   'tom ellis@sale': GONE,
+  // ---- THE 2026-27 URC, FROM THE LEAGUE'S OWN SQUAD PAGES (Stage 3) ------
+  // stats.unitedrugby.com/clubs/<club>/players, the URC match centre's
+  // 2026/27 squad page for all 16 clubs, read 10 Dec 2026 (the senior squad
+  // and the academy men registered with it: 47 to 64 names a club). A man
+  // the game builds and no URC page lists is gone unless another page has
+  // him: then he moves there. Kept where the URC page and an earlier source
+  // disagree and nothing settles it (Menoncello, Whitcombe, Dan Kelly, Henry
+  // Walker, Ben White: each on a URC page and on a Top 14 or Premiership one).
+  'sti sithole@lions': 'bulls',
+  'efan daniel@cardiff': 'ospreys',
+  "piers o'conor@connacht": 'edinburgh',
+  'suleiman hartzenberg@stormers': 'sharks',
+  'george nott@dragons': 'cardiff',
+  'dane blacker@dragons': 'scarlets',
+  'bongi mbonambi@sharks': 'stormers',
+  'simphiwe matanzima@bulls': 'sharks',
+  'heiko pohlmann@lions': GONE,
+  'jaco visagie@lions': GONE,
+  'asenathi ntlabakanye@lions': GONE,
+  'tapiwa mafura@lions': GONE,
+  'kirby myhill@cardiff': GONE,
+  'owen lane@cardiff': GONE,
+  'conor oliver@connacht': GONE,
+  'santiago cordero@connacht': GONE,
+  'leon lyons@stormers': GONE,
+  'willie engelbrecht@stormers': GONE,
+  'aki seiuli@dragons': GONE,
+  'leon brown@dragons': GONE,
+  'joe davies@dragons': GONE,
+  'eduan keyter@sharks': GONE,
+  'billy burns@munster': GONE,
+  'will griffiths@ospreys': GONE,
+  'max nagy@ospreys': GONE,
+  'taylor davies@scarlets': GONE,
+  'andrew warwick@ulster': GONE,
+  'corrie barrett@ulster': GONE,
+  'david mccann@ulster': GONE,
+  'aidan morgan@ulster': GONE,
+  'mike lowry@ulster': GONE,
+  'jannes kirsten@bulls': GONE,
+  'bautista stavile@zebre': GONE,
 }
 
 /** Every man the 2025/26 Premiership guide names, at the club it names him at.
