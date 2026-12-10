@@ -347,7 +347,12 @@ function coachLines(state: GameState, club: Club, acc: number): ReportLine[] {
   const rv = rivalAt(state, club.id)
   if (rv) out.push({ cat: 'coach', k: rv.k, v: rv.v as Record<string, string | number>, ok: true })
   const v = club.vsUser
-  if (v) {
+  // THEY HAVE WORKED YOU OUT (1.9.21, oppcoach.ts counterStyle): the defence
+  // they have picked to stop the attack you keep winning with, at any accuracy
+  if (v?.def && v.vs) {
+    out.push({ cat: 'coach', k: 'oppreport.counterDef', v: { def_k: `styles.sayDef_${v.def}`, atk_k: `styles.sayAtk_${v.vs}` }, ok: true })
+  }
+  if (v && v.r) {
     out.push(v.unit
       ? { cat: 'coach', k: 'oppreport.respectUnit', v: { unit_k: `oppreport.u_${v.unit}` }, ok: true }
       : { cat: 'coach', k: 'oppreport.respect', ok: true })

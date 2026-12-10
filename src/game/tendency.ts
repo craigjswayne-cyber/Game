@@ -12,8 +12,9 @@
 // every calibrated harness (fingerprint, dialweight's canonical career at
 // dials 50) reading the exact game it was calibrated on: the analyst only
 // wakes when a real manager leans on the dials.
-import type { GameState } from './model'
+import type { Fixture, GameState } from './model'
 import { clamp } from './rng'
+import { stylesOf } from './styles'
 
 type TendencyEntry = NonNullable<GameState['tendency']>[number]
 
@@ -22,15 +23,33 @@ const DIALS = ['style', 'tempo', 'kicking', 'aggression', 'defLine', 'defWidth']
 /** Record this week's dials, ring-buffered at five. Also walks the per-dial
  *  extremity streaks that price repetition fatigue: a dial held past 75 (or
  *  under 25) match after match is a habit the body pays for. */
-export function recordTendency(state: GameState) {
-  const t = state.clubs[state.userClubId]?.tactic
+export function recordTendency(state: GameState, fx?: Pick<Fixture, 'homeId' | 'homeScore' | 'awayScore'>) {
+  const club = state.clubs[state.userClubId]
+  const t = club?.tactic
   if (!t) return
+  const sty = stylesOf(state, club)
   const entry: TendencyEntry = {
     season: state.season, week: state.week,
     style: t.style, tempo: t.tempo, kicking: t.kicking, aggression: t.aggression,
     defLine: t.defLine ?? 50, defWidth: t.defWidth ?? 50,
+    // the styles played and how it went (1.9.21): what an opposing coach
+    // reads when he decides whether the manager's game needs stopping
+    ...(sty ? { atk: sty.atk, def: sty.def } : {}),
+  }
+  if (fx && fx.homeScore != null && fx.awayScore != null) {
+    const home = fx.homeId === state.userClubId
+    const us = home ? fx.homeScore : fx.awayScore, them = home ? fx.awayScore : fx.homeScore
+    entry.res = us > them ? 'W' : us < them ? 'L' : 'D'
   }
   state.tendency = [...(state.tendency ?? []), entry].slice(-5)
+  if (entry.atk) {
+    // a new season is a clean tape (1.9.21): the summer's signings, a new
+    // fixture list and a pre-season are a new side to read, so the league's
+    // reading of him never carries into the next season and piles up
+    const run = state.atkRun
+    const same = run?.s === entry.atk && run.season === state.season
+    state.atkRun = { s: entry.atk, n: same ? run!.n + 1 : 1, w: (same ? run!.w : 0) + (entry.res === 'W' ? 1 : 0), season: state.season }
+  }
 
   const streak = (state.dialStreak ??= {})
   for (const k of DIALS) {

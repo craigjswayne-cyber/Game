@@ -9,6 +9,7 @@ import { clamp, gauss, pick, shuffled, type Rng } from './rng'
 import { t, tIn, type Vars } from './i18n'
 import { nextTelling } from './tellings'
 import { JANUARY_SHUT, nextWeek, prevWeek, windowOpen as dealWeek } from './window'
+import { feudMood } from './harmony'
 
 /** File a Wire story.
  *
@@ -160,7 +161,10 @@ function dressingRoomFallout(state: GameState, rng: Rng) {
       pb.morale = clamp(pb.morale + 0.8, 1, 10)
       wire(state, voice(state, 21, ['news.wPeace1', 'news.wPeace2', 'news.wPeace3']),
         { a: pa.name, b: pb.name, aLast: pa.name.split(' ').slice(-1)[0], bLast: pb.name.split(' ').slice(-1)[0] }, pa.id)
-    } else if (rng() < 0.25) {
+    } else if (rng() < 0.25 && (feudMood(pa.morale) || feudMood(pb.morale))) {
+      // (1.9.21, harmony.ts) "still frosty" only while one of them is still
+      // unhappy: a feud the room has moved past is not news. The draw is
+      // taken first, as before, so the week's stream does not move.
       pa.morale = clamp(pa.morale - 0.4, 1, 10)
       pb.morale = clamp(pb.morale - 0.4, 1, 10)
       wire(state, voice(state, 22, ['news.wFrosty1', 'news.wFrosty2', 'news.wFrosty3']),
@@ -173,8 +177,10 @@ function dressingRoomFallout(state: GameState, rng: Rng) {
   const squad = state.clubs[state.userClubId].players
     .map(id => state.players[id]).filter((p): p is Player => !!p && !p.onLoan)
   for (const [x, y] of rng() < 0.5 ? CLASHES : [...CLASHES].reverse()) {
-    const as = squad.filter(p => p.pers === x)
-    const bs = squad.filter(p => p.pers === y && !as.slice(0, 1).some(a => a.id === p.id))
+    // THE EMAILS READ THE ROOM (1.9.21, harmony.ts): a feud is between two
+    // men who are actually unhappy, not any two who could clash
+    const as = squad.filter(p => p.pers === x && feudMood(p.morale))
+    const bs = squad.filter(p => p.pers === y && feudMood(p.morale) && !as.slice(0, 1).some(a => a.id === p.id))
     if (as.length && bs.length) {
       const a = pick(rng, as)
       const b = pick(rng, bs.filter(p => p.id !== a.id))

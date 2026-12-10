@@ -32,7 +32,7 @@ FAILED_NAMES=""
 
 # no pass/fail to give: these print numbers or write screenshots. perfrun is
 # the release-to-release performance comparison (run in two worktrees).
-REPORTERS="firesaleprobe preseasonprobe analysis leaguestrength gapreport icons shots qa-shots qa-shots2 newspeak boardprobe disttest loantest nattest summertest dataaudit squaddiff premmerge stancecheck womensvoice newsmix perfrun"
+REPORTERS="firesaleprobe preseasonprobe analysis leaguestrength gapreport icons shots qa-shots qa-shots2 newspeak boardprobe disttest loantest nattest summertest dataaudit squaddiff premmerge stancecheck womensvoice newsmix perfrun seasonswing"
 # minutes each, not seconds: only on request
 # dialweight is here too (v1.2.2): a qualitative balance audit that sims
 # ~290 paired seasons and alone took ten of the Gate's thirty minutes. Its
@@ -43,8 +43,10 @@ REPORTERS="firesaleprobe preseasonprobe analysis leaguestrength gapreport icons 
 # plays every line in French; both finish in 12 alone and ran past 15 under a
 # four-shard load. analystprobe joined them in 1.9.1: 13.7 minutes under a
 # four-shard load on a four-core box, printing its verdict as the 15-minute
-# timeout killed it.
-LONG="memoryloopprobe frliveprobe analystprobe"
+# timeout killed it. adaptprobe, moodbite and hoardprobe (1.9.21) play paired
+# matches and three seasons, and their full samples run past ten minutes on
+# two shared cores.
+LONG="memoryloopprobe frliveprobe analystprobe adaptprobe moodbite hoardprobe"
 # runtimematrix (1.9.1, was scripts/qa2/matrix.ts): fifteen seasons on three
 # seeds in each world with every invariant checked every season.
 SLOW="soakhealth soakui stresstest deepsave e2edeep releasesim dialweight optionsprobe autopilotprobe aiecon stackprobe distressprobe runtimematrix contractendprobe starvewide tacticsimpactprobe moodimpactprobe"

@@ -356,7 +356,7 @@ export function teamUnits(state: GameState, lineup: (number | null)[], day?: { f
     // under autopilotprobe's bar of 5; the owner chose to restore some of the
     // cost. 0.22 is about half way back. The tempo trade that closed the
     // low-tempo exploit in 1.8.14 is untouched.
-    const fit = (1 - FIT_W) + FIT_W * (p.cond / 100)
+    const fit = (1 - FIT_W) + FIT_W * (Math.max(p.cond, fatigueCap.craftFloor) / 100)
     const frm = 0.9 + 0.02 * p.form
     // match sharpness: a player eased back after a layoff is a touch off the pace
     const shp = 0.945 + 0.055 * ((p.sharp ?? 70) / 100)
@@ -503,6 +503,19 @@ export function teamShort(state: GameState, teamId: string): string {
  *  autopilotprobe, 54 worlds: picking the side worth 6.9 points a season
  *  (3.1 before); bandcheck inside every band. */
 const FIT_W = 0.22
+/** ABILITY STILL DECIDES (1.9.21, feedback 8 Dec: "if you've got guys rated
+ *  50 but at 100% fitness, that's much better"). Below this condition a man's
+ *  craft costs no more: the empty legs are paid for in the tank and the last
+ *  quarter (kickoffTank, eF), not in how well he passes and tackles too. At
+ *  20% a man's skills read 82% of themselves before; now 91% at worst.
+ *  Measured (scripts/fatiguecap.ts, 150 matches a row, home and away
+ *  alternated): a fresh side of 50s beat a side of 75s at 35% condition 23%
+ *  of the time before and 16% after, and at 25% condition 31% before and 17%
+ *  after; a fresh 75 side still beats a tired 75 side 85% of the time. */
+export const CRAFT_COND_FLOOR = 60
+/** read by the engine, so a probe can set it to 0 to measure the old rule
+ *  beside the new one (scripts/fatiguecap.ts) */
+export const fatigueCap = { craftFloor: CRAFT_COND_FLOOR }
 export const TANK_K = 0.75
 export function lineupFor(state: GameState, teamId: string): (number | null)[] {
   const club = state.clubs[teamId]

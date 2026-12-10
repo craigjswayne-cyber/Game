@@ -551,7 +551,10 @@ export interface Club {
    *  they belong to (a new coach in the meantime keeps his own), `r` how much
    *  respect, `unit` the weakness it goes after. Absent on most weeks and on
    *  every save written before it. */
-  vsUser?: { ph: string; base: Pick<Tactic, 'style' | 'tempo' | 'kicking' | 'aggression' | 'defLine' | 'defWidth' | 'kickStyle' | 'ruckContest'>; r: number; unit?: string }
+  vsUser?: { ph: string; base: Pick<Tactic, 'style' | 'tempo' | 'kicking' | 'aggression' | 'defLine' | 'defWidth' | 'kickStyle' | 'ruckContest'>; r: number; unit?: string
+    /** the defence picked to stop the manager's habitual attack (1.9.21,
+     *  oppcoach.ts counterStyle), and the attack it is meant to stop */
+    def?: string; vs?: string }
   /** set-piece routines: how well drilled, and how well known */
   playbook?: Playbook
   /** bricks and mortar: levels 0-5 per facility, set from the club's standing */
@@ -1822,7 +1825,15 @@ export interface GameState {
    *  matches' dial settings, oldest first. Written once per settled user club
    *  match, ring-buffered at five, and read by opposing analysts - a manager
    *  who plays the same way every week is a manager who can be planned for. */
-  tendency?: { season: number; week: number; style: number; tempo: number; kicking: number; aggression: number; defLine: number; defWidth: number }[]
+  tendency?: { season: number; week: number; style: number; tempo: number; kicking: number; aggression: number; defLine: number; defWidth: number
+    /** the attacking and defensive styles played, and the result (1.9.21,
+     *  oppcoach.ts counterStyle): absent on entries written before them */
+    atk?: string; def?: string; res?: 'W' | 'D' | 'L' }[]
+  /** THE HABIT (1.9.21, oppcoach.ts counterStyle): the attacking style of the
+   *  manager's last club match, how many club matches in a row he has played
+   *  it, and how many of those he won. A change of attack starts it again,
+   *  and so does a new season (`season`, the one it was counted in). */
+  atkRun?: { s: string; n: number; w: number; season?: number }
   /** THE DISCIPLINE LEDGER (pillar 1): open dressing-room incidents. An
    *  incident is flagged when it happens and moves through handled, festering
    *  or challenged depending on how - and by WHOM - it is dealt with. Pruned

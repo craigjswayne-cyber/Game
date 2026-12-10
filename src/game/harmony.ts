@@ -1,0 +1,74 @@
+// ---- THE ROOM'S MOOD, AS ONE NUMBER (1.9.21, feedback 8 Dec) ----
+//
+// A French player: "They're happy all the time... the group gets on fine even
+// though you get emails all the time saying there are tensions." Owner, 1 Dec:
+// mood must impact the squad and the games, it must be a challenge to balance,
+// and unhappy players bite harder.
+//
+// Two faults, both found in the code:
+//   THE PITCH READ ONLY THE FIFTEEN. The engine took the starting XV's mean
+//   morale as about 3% either way (match/setup.ts), and nothing else: a squad
+//   of thirty sulking reserves cost the side on the field nothing, so long as
+//   the fifteen picked were content. Now the whole senior squad's harmony
+//   counts too, below HARMONY_OK, and a sour XV costs more than a happy one
+//   gains (moodF).
+//   THE EMAILS DID NOT READ THE ROOM. The tabloid feud (gossip.ts) sparked at
+//   random between two clashing personalities, whatever their mood, and its
+//   "still frosty" sequel ran on the same dice. Now a feud needs two men who
+//   are actually unhappy (FEUD_MOOD), and the sequel needs one still to be.
+//
+// The manager's club only, like the rest of the dressing-room systems: the AI
+// squads' moods are not run week to week, so reading them would only move the
+// world's calibration. No rng anywhere.
+import type { GameState } from './model'
+import { RIFT } from './bonds'
+
+/** off switch for the probe that measures before and after (scripts/moodbite.ts) */
+export const moodSwitch = { on: true }
+
+/** harmony at or above this costs nothing */
+export const HARMONY_OK = 5.5
+/** and each point under it takes this much off attack and defence */
+export const HARMONY_K = 0.015
+/** an open rift between two seniors, or a live feud, costs the room this */
+export const RIFT_COST = 0.2
+/** the starting XV's mood: a point above 6.5 is worth MOOD_UP, a point under
+ *  it costs MOOD_DOWN (it was 0.009 both ways) */
+export const MOOD_UP = 0.009
+export const MOOD_DOWN = 0.015
+/** a feud only sparks, or festers, between men at or under this mood */
+export const FEUD_MOOD = 5.5
+
+/** The senior squad's harmony, 1..10: its mean mood, less the open rifts and
+ *  feuds. NaN-free: an empty squad reads as content. */
+export function squadHarmony(state: GameState, clubId = state.userClubId): number {
+  const club = state.clubs[clubId]
+  if (!club) return 7
+  let sum = 0, n = 0
+  const here = new Set<number>()
+  for (const id of club.players) {
+    const p = state.players[id]
+    if (!p || p.acad || p.onLoan) continue
+    sum += Number.isFinite(p.morale) ? p.morale : 6.5
+    n++
+    here.add(id)
+  }
+  if (!n) return 7
+  let rifts = 0
+  const bs = state.bonds
+  if (bs && bs.club === clubId) for (const pr of bs.pairs) if (pr[2] <= RIFT && here.has(pr[0]) && here.has(pr[1])) rifts++
+  const feuds = (state as GameState & { feuds?: { a: number; b: number }[] }).feuds ?? []
+  for (const f of feuds) if (here.has(f.a) && here.has(f.b)) rifts++
+  return Math.max(1, sum / n - rifts * RIFT_COST)
+}
+
+/** What the room's harmony does to the side: 1 at HARMONY_OK and above. */
+export const harmonyF = (h: number): number => (!moodSwitch.on || h >= HARMONY_OK ? 1 : 1 - HARMONY_K * (HARMONY_OK - h))
+
+/** What the starting XV's mean mood does to the side. */
+export const moodF = (avg: number, user: boolean): number =>
+  1 + (avg - 6.5) * (moodSwitch.on && user && avg < 6.5 ? MOOD_DOWN : MOOD_UP)
+
+/** May these two men be the story of a feud? Only if one is unhappy enough
+ *  (both, for a new one): the emails say what the room is. */
+export const feudMood = (m: number): boolean => !moodSwitch.on || m <= FEUD_MOOD

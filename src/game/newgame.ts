@@ -474,6 +474,65 @@ function trimToLimit(state: GameState): void {
 export const START_FREE_AGENTS = 33
 
 /**
+ * THE CEILING ON A FREE AGENT AT THE START (1.9.21). Owner, 1.9.16: some
+ * free agents at the start, but AVERAGE ones. The average senior's rating in
+ * the manager's own league, rounded down: the level he is judged at. An
+ * unemployed start (no club) reads the strongest league of his world's
+ * gender at its own average, which is where the free agents' best band
+ * already sat.
+ */
+export function startFaCap(state: GameState): number {
+  const league = state.clubs[state.userClubId]?.leagueId
+  const clubs = Object.values(state.clubs).filter(c => (league ? c.leagueId === league : true))
+  let sum = 0, n = 0
+  for (const c of clubs) {
+    for (const id of c.players) {
+      const p = state.players[id]
+      if (p && !p.acad) { sum += p.ca; n++ }
+    }
+  }
+  return n ? Math.floor(sum / n) : 70
+}
+
+/**
+ * NO STAR OPENS WITHOUT A CLUB (1.9.21, feedback 8 Dec: an England fly-half
+ * was a free agent in season one). Three doors put a man in the pool at the
+ * start: the generated free agents above (now capped), a data row a club's
+ * own list leaves out (RawPlayer.released: Bristol's women carry five, one
+ * of them rated 78), and a row whose club is missing from the world. The
+ * last two are data, and the Stage 3 data pass places the men themselves;
+ * this is the rule that holds whatever the data says. Any senior free agent
+ * who is a current international (named in a 2026 squad, capped, or marked
+ * international) or rated above the start ceiling is placed with the AI club
+ * nearest his level that has room in the squad, never the manager's. No rng:
+ * the club is chosen by arithmetic and the id, so a seed keeps its world.
+ * The academy prospects nobody has scouted (the hidden gems) are not
+ * seniors and are left alone; scripts/freeagentcap.ts holds it.
+ */
+export function placeStartStars(state: GameState): number {
+  const cap = startFaCap(state)
+  const stars = Object.values(state.players)
+    .filter(p => p.clubId == null && !p.acad &&
+      (p.sq26 || (p.caps ?? 0) > 0 || p.intl || p.ca > cap))
+    .sort((a, b) => b.ca - a.ca || a.id - b.id)
+  let placed = 0
+  for (const p of stars) {
+    let best: Club | null = null, bestD = Infinity
+    for (const c of Object.values(state.clubs)) {
+      if (c.id === state.userClubId || seniorsOf(state, c) >= SQUAD_LIMIT) continue
+      const depth = c.players.reduce((k, id) => k + (state.players[id]?.pos === p.pos && !state.players[id]?.acad ? 1 : 0), 0)
+      const d = Math.abs(c.rep - p.ca) + depth * 2
+      if (d < bestD || (d === bestD && best && c.id < best.id)) { bestD = d; best = c }
+    }
+    if (!best) continue
+    p.clubId = best.id
+    best.players.push(p.id)
+    placed++
+  }
+  return placed
+}
+
+/**
  * THERE IS SOMEBODY TO SIGN ON DAY ONE (1.9.16).
  *
  * Owner: "there are no free agents in the game at the very beginning. Add some
@@ -496,7 +555,14 @@ function seedFreeAgents(state: GameState, seed: number, gender: Gender, seenName
   const home = state.clubs[state.userClubId]?.country ?? 'ENG'
   const homeNat = home === 'EUR' ? 'ENG' : home
   const WORLD = ['ENG', 'FRA', 'IRE', 'WAL', 'SCO', 'RSA', 'NZL', 'AUS', 'ARG', 'FIJ', 'ITA', 'GEO', 'SAM', 'TGA', 'JPN', 'USA']
-  const TIERS: [number, number][] = [[45, 52], [54, 61], [63, 70]]
+  // AVERAGE FOR THE LEVEL (1.9.21, feedback 8 Dec: "free agents are super
+  // strong, I've got a crazy team"). The top band was 63 to 70 in every
+  // world, which is a first-team man in a second tier and a star in a third.
+  // No band now reaches past the average senior in the manager's own league
+  // (startFaCap); the draws are the same, only the ceiling moves.
+  const cap = startFaCap(state)
+  const TIERS: [number, number][] = ([[45, 52], [54, 61], [63, 70]] as [number, number][])
+    .map(([lo, hi]) => [Math.min(lo, cap - 7), Math.min(hi, cap)])
   let i = 0
   for (const pos of POS_ORDER) {
     for (const [lo, hi] of TIERS) {
@@ -1087,6 +1153,9 @@ export function newGame(userClubId: string, managerName: string, seed: number, c
   // finished world, and it draws nothing from `rng`: a seed keeps every other
   // fact it had.
   applyIntl2026(state)
+  // and no international or above-average man opens without a club (after
+  // the real squads, so a man they name is known to be one)
+  placeStartStars(state)
   return state
 }
 

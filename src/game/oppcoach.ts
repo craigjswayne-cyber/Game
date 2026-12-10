@@ -24,6 +24,7 @@ import { lineupFor, teamUnits } from './match/selection'
 import { hashString, mulberry32 } from './rng'
 import { tendencyProfile, type TendencyProfile } from './tendency'
 import { COUNTER } from './philosophy'
+import { DEF_PRESET, DEF_STYLES, MATCHUP, PH_STYLES, stylesOf, type AtkStyle, type DefStyle } from './styles'
 
 export type Archetype = 'stubborn' | 'analyst' | 'reactive'
 
@@ -202,12 +203,123 @@ export function respectFor(state: GameState, clubId: string): number {
  */
 export function respectLayers(state: GameState, clubId: string): Partial<Record<'defence' | 'breakdown', number>> | null {
   const v = state.clubs[clubId]?.vsUser
-  if (!v) return null
-  return { defence: 1 + 0.04 * v.r, breakdown: 1 + 0.03 * v.r }
+  if (!v || (!v.r && !v.def)) return null
+  // and a side that has drilled a defence all week to stop the manager's
+  // attack (counterStyle, 1.9.21) knows its job a little better on the day
+  const drilled = v.def ? 1 + COUNTER_DRILL : 1
+  return { defence: (1 + 0.04 * v.r) * drilled, breakdown: 1 + 0.03 * v.r }
 }
 
 /** below this a coach does not change a thing */
 export const RESPECT_MIN = 0.15
+
+/**
+ * ---- THEY HAVE WORKED YOU OUT (1.9.21, feedback 8 Dec) ----
+ *
+ * A French player, on Discord: "once you find the right tactic you go on a
+ * long win streak". He was right, and the code said why. The analyst above
+ * reads the manager's DIALS and moves the opposition's dials a shade, which
+ * measured as nothing a player could feel, and no AI coach ever changed his
+ * DEFENCE. The styles' matchup (styles.ts MATCHUP) is where a habit pays:
+ * width into a choke tackle is two steps up, and the French league plays the
+ * choke and man-to-man most weeks. So a manager who found width in France
+ * found it against nearly every side, every week, for a season.
+ *
+ * Now the league learns him. A coach facing a manager who keeps winning with
+ * the same attack may set his defence to stop it, for that one match
+ * (setUpForUser writes it with the rest of the week's plan and
+ * restoreOpposition takes it off):
+ *   THE HABIT. The same attacking style in each of his last club matches
+ *     (state.atkRun), winning at least half of them. Nobody reads the first
+ *     READ_FROM; from there the share of coaches who have it on tape climbs
+ *     by READ_STEP a match, so a habit a season long is known to everyone.
+ *     A manager who varies his attack is not read at all, and one who is
+ *     losing with it is not worth the homework.
+ *   WHO READS IT. An analyst picks the defence that meets that attack best of
+ *     all five, a reactive coach the same a little less often; a stubborn one
+ *     stays inside his own game (the two defences his philosophy plays), only
+ *     after the manager beat him last time they met, and less often still.
+ *     Whether this week's coach has done it is a hash of the world, the club
+ *     and the week: no rng is drawn.
+ *   IT DOES NOT PILE UP. The tape is this season's: a new season starts
+ *     every count at nothing (tendency.ts), so a manager who cruised one
+ *     season is not a marked man the next. A change of attack clears it
+ *     at once, and a counter is set for one match and taken off after.
+ *   WHAT IT AIMS AT. The habit, not this week's sheet: a manager who changes
+ *     his attack for the match has stepped round the plan, which is the
+ *     reward for reading the report.
+ * The pre-match report says it in words (oppreport.counterDef), so nothing
+ * happens that the manager could not have seen coming.
+ */
+export const READ_FROM = 8
+/** a countering side's defence, drilled for the week (respectLayers) */
+export const COUNTER_DRILL = 0.03
+/** off switches for the probes that measure both halves (scripts/adaptprobe.ts) */
+export const adaptSwitch = { counter: true, stale: true }
+export const READ_STEP = 0.1
+const READ_BY: Record<Archetype, number> = { analyst: 1, reactive: 0.85, stubborn: 0.6 }
+
+/** The attack the manager has been winning with, and how widely it is known
+ *  (0 nobody, 1 every coach), if he has a habit. */
+export function styleHabit(state: GameState): { atk: AtkStyle; read: number } | null {
+  const run = state.atkRun
+  // this season's tape only: a habit never carries over the summer
+  if (!run || run.season !== state.season || run.n <= READ_FROM || run.w * 2 < run.n) return null
+  return { atk: run.s as AtkStyle, read: Math.min(1, (run.n - READ_FROM) * READ_STEP) }
+}
+
+/** Did the manager win the last competitive meeting with this club? */
+function beatUsLast(state: GameState, clubId: string): boolean {
+  const me = state.userClubId
+  for (let i = state.fixtures.length - 1; i >= 0; i--) {
+    const f = state.fixtures[i]
+    if (!f.played || f.compId === 'fr') continue
+    if (!((f.homeId === me && f.awayId === clubId) || (f.awayId === me && f.homeId === clubId))) continue
+    const us = f.homeId === me ? f.homeScore : f.awayScore
+    const them = f.homeId === me ? f.awayScore : f.homeScore
+    return (us ?? 0) > (them ?? 0)
+  }
+  return false
+}
+
+/** The defence this club's coach picks to stop the manager's habit, or null
+ *  when he keeps his own. Pure: no rng, nothing written. */
+export function counterStyle(state: GameState, clubId: string): { def: DefStyle; vs: AtkStyle } | null {
+  const club = state.clubs[clubId]
+  if (!club || clubId === state.userClubId || !club.philosophy || !PH_STYLES[club.philosophy]) return null
+  const habit = adaptSwitch.counter ? styleHabit(state) : null
+  if (!habit) return null
+  const vs = habit.atk
+  const own = stylesOf(state, { ...club, vsUser: undefined })
+  if (!own) return null
+  const arch = archetypeOf(clubId, club.rep)
+  if (arch === 'stubborn' && !beatUsLast(state, clubId)) return null
+  const u = mulberry32(hashString(`${state.seed}|${clubId}|${state.season}|${state.week}|ctr`))()
+  if (u >= habit.read * READ_BY[arch]) return null
+  const options: DefStyle[] = arch === 'stubborn' ? [...PH_STYLES[club.philosophy].def] : DEF_STYLES
+  let best: DefStyle = own.def
+  for (const d of options) if (MATCHUP[vs][d] < MATCHUP[vs][best]) best = d
+  return best === own.def ? null : { def: best, vs }
+}
+
+/**
+ * ---- THE SAME TRICK EVERY WEEK (1.9.21) ----
+ * An attack run match after match is on every analyst's laptop: past
+ * STALE_FREE club matches in a row it loses STALE_STEP of its attack a match,
+ * to at most STALE_MAX. A change of attack starts the count again at once.
+ * The manager's side only, like repetitionFatigue: an AI philosophy is an
+ * identity, not a weekly choice. Returns the multiplier for the attack unit.
+ */
+export const STALE_FREE = 5
+export const STALE_STEP = 0.005
+export const STALE_MAX = 0.03
+export function styleStaleness(state: GameState): number {
+  const club = state.clubs[state.userClubId]
+  const now = club ? stylesOf(state, club)?.atk : undefined
+  const run = state.atkRun
+  if (!adaptSwitch.stale || !now || !run || run.s !== now || run.season !== state.season) return 1
+  return 1 - Math.min(STALE_MAX, Math.max(0, run.n - STALE_FREE) * STALE_STEP)
+}
 
 type Weak = 'scrum' | 'lineout' | 'breakdown' | 'kicking' | 'defence'
 
@@ -252,16 +364,22 @@ export function setUpForUser(state: GameState, fx: { homeId: string; awayId: str
   // an AI club with a coach's idea of the game; a Test side has no club record
   if (!club || !oppId || !club.philosophy) return
   const r = respectFor(state, oppId)
-  if (r < RESPECT_MIN) return
+  const ctr = counterStyle(state, oppId)
+  if (r < RESPECT_MIN && !ctr) return
   const tac = club.tactic
-  const unit = userWeakness(state, oppId) ?? undefined
+  const unit = r >= RESPECT_MIN ? userWeakness(state, oppId) ?? undefined : undefined
   club.vsUser = {
-    ph: club.philosophy, r: Math.round(r * 100) / 100, unit,
+    ph: club.philosophy, r: r >= RESPECT_MIN ? Math.round(r * 100) / 100 : 0, unit,
     base: {
       style: tac.style, tempo: tac.tempo, kicking: tac.kicking, aggression: tac.aggression,
       defLine: tac.defLine, defWidth: tac.defWidth, kickStyle: tac.kickStyle, ruckContest: tac.ruckContest,
     },
+    ...(ctr ? { def: ctr.def, vs: ctr.vs } : {}),
   }
+  // the counter first: the defence's own levers, as a coach picking it would
+  // set them (styles.ts applyDefStyle), and the respect plan on top of them
+  if (ctr) Object.assign(tac, DEF_PRESET[ctr.def])
+  if (r < RESPECT_MIN) return
   // caution: slower and tighter, kicking for territory, and a game played
   // without the ball - a line that comes up hard and a contest at every
   // breakdown. MEASURED, not assumed (scripts/respectprobe.ts, and the dial
