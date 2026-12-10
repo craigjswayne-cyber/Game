@@ -24,6 +24,10 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // The sixth moved again when this data met the match commit of the same
+  // evening (bd7be68, decisions stir the match dice): 'leicester 14-33
+  // northampton' on the data alone, 'leicester 7-29 northampton' with both.
+  //
   // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for squad DATA: the 2026-27
   // Top 14 from the LNR's own squad pages (additions.ts LNR_2627 and
   // LNR_2627_REGULARS, 177 first-team men; verified.ts, 79 departures and
@@ -780,7 +784,7 @@ export const EXPECTED: string[] = [
   'exeter 45-34 newcastle',
   'sale 36-14 bath',
   'saracens 36-15 harlequins',
-  'leicester 14-33 northampton',
+  'leicester 7-29 northampton',
 ]
 // REBASELINED for 1.8.2 depth (claude/182-depth), FIVE of six moved, and
 // WITHOUT a new draw on the shared stream: the match still takes the one draw
