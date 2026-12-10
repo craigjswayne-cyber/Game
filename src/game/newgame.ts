@@ -29,7 +29,7 @@ import { W, type Gender, staffGender } from './gender'
 import { INTL_2026 } from '../data/intl2026'
 import type { Club, GameState, MgrOrigin, NewsItem, Player, Pos } from './model'
 import { buildPlayer, playerValue, resetIds , repriceAcademies, peekPid } from './attributes'
-import { regenName } from './nations'
+import { clubSurnames, regenName } from './nations'
 import { inheritStaff } from './staff'
 import { seedPhilosophies } from './philosophy'
 import { defaultBriefs, splitFor } from './bench'
@@ -663,7 +663,7 @@ export function newGame(userClubId: string, managerName: string, seed: number, c
       // seenNames already holds every real player in the world, so the guard has
       // the whole database to avoid and not just the generated men before him.
       // regenName does the retrying and the registering now.
-      const name = regenName(rng, club.country, seenNames, gender)
+      const name = regenName(rng, club.country, seenNames, gender, clubSurnames(state, club))
       const p = buildPlayer(
         { name, pos, age, nat: club.country, q, gk: (pos === 'FH' || pos === 'FB') && rng() < 0.3 },
         club.id, seed + club.players.length * 31 + i, 0)
@@ -694,7 +694,7 @@ export function newGame(userClubId: string, managerName: string, seed: number, c
       const k = planted.findIndex(x => x.pos === pos)
       if (k >= 0) {
         const pr = planted.splice(k, 1)[0]
-        regenName(rng, club.country, seenNames, gender) // the name he replaces, burned
+        regenName(rng, club.country, seenNames, gender, clubSurnames(state, club)) // the name he replaces, burned
         // and the goal-kicker roll, which mkExtra only draws for a 10 or a 15
         if (pos === 'FH' || pos === 'FB') rng()
         // lowercase, like every other writer and reader of this set: registered

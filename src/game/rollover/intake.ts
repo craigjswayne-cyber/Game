@@ -6,7 +6,7 @@ import { intakePicks } from '../devnews'
 import { genderOf } from '../gender'
 import { identityIntakeBonus } from '../identity'
 import { emptyStats, facLevel, type GameState, type Player, type Pos } from '../model'
-import { nationByCode, regenName, worldNames } from '../nations'
+import { clubSurnames, nationByCode, regenName, worldNames } from '../nations'
 import { clamp, pick, type Rng } from '../rng'
 import { scoutPa } from '../scout'
 
@@ -37,7 +37,7 @@ export function rollIntakeClass(state: GameState, rng: Rng): NonNullable<GameSta
     // a more generous intake makes more stories, not more free superstars.
     const wonder = rng() < 0.13 + coe * 0.02
     out.push({
-      name: regenName(rng, club.country === 'NZL' && club.id === 'moana' ? 'SAM' : club.country, worldNames(state), genderOf(state)),
+      name: regenName(rng, club.country === 'NZL' && club.id === 'moana' ? 'SAM' : club.country, worldNames(state), genderOf(state), clubSurnames(state, club)),
       pos, age: 17 + Math.floor(rng() * 2), q,
       pa: wonder ? clamp(87 + Math.floor(rng() * 13), q + 20, 99) : clamp(Math.min(q + 12 + Math.floor(rng() * rng() * 30), acadCeiling(club, rng)), q, 99),
       gk: (pos === 'FH' || pos === 'FB') && rng() < 0.4,
@@ -131,7 +131,7 @@ export function youthIntake(state: GameState, rng: Rng) {
       const pos = pick(rng, YOUTH_POS)
       const q = 38 + Math.floor(rng() * 22) + Math.floor(club.rep / 12) + natTalentBonus(club.country)
       const raw = {
-        name: regenName(rng, club.country === 'NZL' && club.id === 'moana' ? 'SAM' : club.country, worldNames(state), genderOf(state)),
+        name: regenName(rng, club.country === 'NZL' && club.id === 'moana' ? 'SAM' : club.country, worldNames(state), genderOf(state), clubSurnames(state, club)),
         pos, age: 17 + Math.floor(rng() * 2), nat: club.country, q,
         gk: (pos === 'FH' || pos === 'FB') && rng() < 0.4,
       }

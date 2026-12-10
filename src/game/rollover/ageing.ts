@@ -8,7 +8,7 @@ import { genderOf } from '../gender'
 import { rememberDeparture } from '../memory'
 import { mentorBond, mentorBoost, pairWeeks } from '../mentoring'
 import { BASE_YEAR, careerRows, emptyStats, fmtMoney, type GameState, type Player } from '../model'
-import { regenName, worldNames } from '../nations'
+import { clubSurnames, regenName, worldNames } from '../nations'
 import { clamp, mulberry32, type Rng } from '../rng'
 import { activePlan } from '../season/training'
 
@@ -353,7 +353,7 @@ export function agePlayers(state: GameState, rng: Rng, rooms?: Map<string, numbe
       const club = state.clubs[clubId]
       const q = 42 + Math.floor(rng() * 14)
       const raw = {
-        name: regenName(rng, p.nat in { ENG:1, FRA:1, IRE:1, SCO:1, WAL:1, ITA:1, NZL:1, AUS:1, RSA:1, ARG:1, FIJ:1, SAM:1, TGA:1, JPN:1, GEO:1, USA:1 } ? p.nat : club.country, worldNames(state), genderOf(state)),
+        name: regenName(rng, p.nat in { ENG:1, FRA:1, IRE:1, SCO:1, WAL:1, ITA:1, NZL:1, AUS:1, RSA:1, ARG:1, FIJ:1, SAM:1, TGA:1, JPN:1, GEO:1, USA:1 } ? p.nat : club.country, worldNames(state), genderOf(state), clubSurnames(state, club)),
         pos: p.pos, age: 17 + Math.floor(rng() * 2), nat: p.nat, q,
         gk: p.gk && rng() < 0.6,
       }

@@ -24,6 +24,17 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for NAMES: the generated
+  // players' pools are four to six times wider (namepools.ts), a club's new
+  // boys are kept off the surnames it already has (nations.ts regenName
+  // avoid), and Japan League One's generated men under 25 are rated as young
+  // pros (jl1.ts). The world draws different names, the uniqueness guard
+  // redraws a different number of times, and the fixture list re-deals. No
+  // engine change. bandcheck (quick, four worlds) passed on this tree.
+  // The six before this were:
+  //   northampton 39-18 bristol, leicester 24-37 gloucester, exeter 45-34 newcastle,
+  //   sale 36-14 bath, saracens 36-15 harlequins, leicester 7-29 northampton
+  //
   // The sixth moved again when this data met the match commit of the same
   // evening (bd7be68, decisions stir the match dice): 'leicester 14-33
   // northampton' on the data alone, 'leicester 7-29 northampton' with both.
@@ -779,12 +790,12 @@ export const EXPECTED: string[] = [
   // bandcheck, eight worlds, 8,136 league games: points 49.8, tries 6.51,
   // home 53.8%, draws 1.8%, blowouts 9.0%, every band holds.
   // Four of six moved; sale-bristol and harlequins-leicester held.
-  'northampton 39-18 bristol',
-  'leicester 24-37 gloucester',
-  'exeter 45-34 newcastle',
-  'sale 36-14 bath',
-  'saracens 36-15 harlequins',
-  'leicester 7-29 northampton',
+  'exeter 24-20 bristol',
+  'gloucester 18-12 harlequins',
+  'northampton 32-10 newcastle',
+  'leicester 50-26 sale',
+  'saracens 21-33 bath',
+  'gloucester 12-40 exeter',
 ]
 // REBASELINED for 1.8.2 depth (claude/182-depth), FIVE of six moved, and
 // WITHOUT a new draw on the shared stream: the match still takes the one draw
