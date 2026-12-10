@@ -204,8 +204,10 @@ export default function Training() {
       )}
       {tab === 'staff' && <StaffPanel />}
       {tab === 'cond' && (
-        /* THE CONDITION REPORT AS A LIST (2.0): worst first, a man a row,
-           his status under his name and the two figures on the right */
+        /* THE CONDITION REPORT AS A LIST (2.0): worst first, one line a man
+           at the team sheet's density (Craig, 10 Dec: "tighter like other
+           pages. More of a list"): his name, what is wrong with him after it
+           when something is, and the two figures on the right */
         <Sheet className="tr9-sheet ln" data-tr="cond">
           {/* no heading: it would only say the tab's name again; the order
               ("worst first") heads the names column */}
@@ -216,17 +218,22 @@ export default function Training() {
                 <span className="tr9-fig" role="columnheader">{t('training.colFitness')}</span>
                 <span className="tr9-fig" role="columnheader">{t('training.colSharpness')}</span>
               </div>
-              {players.map(p => (
+              {players.map(p => {
+                // "Available" on every other row was noise: as on the team
+                // sheet, a status is written only when something is wrong
+                const status = p.injury ? t('training.statusInjured', { desc: injuryDesc(p.injury), n: Math.max(1, p.injury.until - game.week) })
+                  : p.natSquad ? t('training.statusIntl') : p.bans > 0 ? t('training.statusBanned', { n: p.bans }) : ''
+                return (
                 <div key={p.id} className="tr9-row" role="row">
                   <span className="tr9-text" role="cell">
                     <b className="tr9-name">{p.name}</b>
-                    <span className={`tr9-sub${p.injury || p.bans > 0 ? ' bad' : p.natSquad ? ' warn' : ''}`}>{p.injury ? t('training.statusInjured', { desc: injuryDesc(p.injury), n: Math.max(1, p.injury.until - game.week) })
-                      : p.natSquad ? t('training.statusIntl') : p.bans > 0 ? t('training.statusBanned', { n: p.bans }) : t('training.statusAvailable')}</span>
+                    {status && <span className={`tr9-sub${p.injury || p.bans > 0 ? ' bad' : ' warn'}`}>{status}</span>}
                   </span>
                   <span className={`tr9-fig k-n${p.cond < 70 ? ' bad' : ''}`} role="cell">{Math.round(p.cond)}</span>
                   <span className="tr9-fig k-n" role="cell">{Math.round(p.sharp)}</span>
                 </div>
-              ))}
+                )
+              })}
             </div>
           </Section>
         </Sheet>

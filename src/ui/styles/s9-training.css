@@ -59,6 +59,16 @@
 .app .content .tr9-sheet.ln .tr9-fig { flex: none; width: 64px; text-align: right; font-size: var(--t-h2); font-weight: var(--t-hw); color: var(--t-value); font-variant-numeric: tabular-nums; }
 .app .content .tr9-sheet.ln .tr9-fig.bad { color: var(--danger); }
 .app .content .tr9-sheet.ln .tr9-cond-h { min-height: 32px; padding: 0 0 8px; }
+/* ONE LINE A MAN (Craig, 10 Dec: "tighter like other pages"), the team
+   sheet's density: about 40px a row, his name in bold at 15, the status
+   after it giving way first, the two figures right-aligned in the display
+   face at 15 */
+.app .content .tr9-sheet.ln .tr9-cond .tr9-row:not(.tr9-cond-h) { min-height: 40px; padding: 0; gap: 8px; }
+.app .content .tr9-sheet.ln .tr9-cond .tr9-text { flex-direction: row; align-items: baseline; gap: 8px; overflow: hidden; white-space: nowrap; }
+.app .content .tr9-sheet.ln .tr9-cond .tr9-name { flex: 0 1 auto; min-width: 0; font-size: var(--t-b1); line-height: 1.2; }
+.app .content .tr9-sheet.ln .tr9-cond .tr9-sub { flex: 0 1000 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+.app .content .tr9-sheet.ln .tr9-cond .tr9-fig { width: 56px; }
+.app .content .tr9-sheet.ln .tr9-cond .tr9-row:not(.tr9-cond-h) .tr9-fig { font-family: var(--t-fig); font-size: var(--t-b1); font-weight: 700; line-height: 1; }
 .app .content .tr9-sheet.ln .tr9-cond-h > * { font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); }
 
 /* ---- the backroom: a post to a row, no discs ---- */
