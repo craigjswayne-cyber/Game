@@ -342,6 +342,23 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, .4);
 }
 
+/* A JUMP IS A JUMP (1.9.21): a try, a turnover or a line break puts the
+   needle over at once rather than easing across in .9s */
+.last10 .momo-track.snap { transition-duration: .12s; }
+/* WHERE PLAY IS (1.9.21): a small white mark under the bar, the line's field
+   position, home try line at the left. Separate from the needle, which is
+   momentum, so nobody reads one for the other */
+.last10 .terr-track {
+  position: absolute; inset: 0; pointer-events: none;
+  transition: transform .6s cubic-bezier(.45, .05, .35, 1);
+}
+.terr-mark {
+  position: absolute; top: 9px; left: 0;
+  width: 0; height: 0; margin-left: -4px;
+  border-left: 4px solid transparent; border-right: 4px solid transparent;
+  border-bottom: 5px solid rgba(255, 255, 255, .9);
+}
+
 /* The tension band (v1.1.1): late AND close, and the scoreboard says so.
    STATIC on purpose - no pulse, no flash. prefers-reduced-motion collapses
    every duration in this file, so a state drawn only in movement is a state

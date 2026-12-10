@@ -25,7 +25,7 @@ import { TACKLE_LINES, cameOn, countTackles, fieldChanged } from './field'
 import { BREAK_P, type SideCtx, evOf, evTick, layer, zoneIdx } from './side'
 import { lastTenCall, tenseLine } from './tension'
 import { FLAVOR, FLAVOR_DERBY, FLAVOR_FUN, FLAVOR_GRASSROOTS, FLAVOR_PACIFIC, FLAVOR_WET, FLAVOR_WIND, SCRUM_CONTEST_FLAV, TIRED_LINES } from './lines'
-import { type LiveCtx, binUntil, pushLine, styledKick } from './live'
+import { type LiveCtx, binUntil, pushLine, snapMomo, styledKick } from './live'
 import { drainEnergy, sideEnergy } from './energy'
 import { takePenaltyShot, penWide } from './kicking'
 
@@ -461,6 +461,8 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
      */
     side.xTry = (side.xTry ?? 0) + pTry
     evTick(side, opp, pTry, up, mv, st, contest)
+    // a line break, as the evidence counts one: the needle jumps (snapMomo)
+    if (pTry >= BREAK_P) snapMomo(ctx, side, 0.6)
     const floor = clamp(pTry * 190, 4, 62)
     side.pressure = clamp(side.pressure * 0.72 + floor * 0.28, 0, 100)
 
@@ -633,6 +635,8 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
         const eo = evOf(opp)
         eo.turnWon[2 - z] += 1
         eo.lastTurn = tick
+        // the needle goes with the ball (1.9.21, live.ts snapMomo)
+        snapMomo(ctx, opp, 0.7)
         backTowards(ctx, side, TURN_M)
         opp.styTurnWon = (opp.styTurnWon ?? 0) + 1
         side.styTurnLost = (side.styTurnLost ?? 0) + 1

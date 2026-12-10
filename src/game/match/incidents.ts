@@ -15,7 +15,7 @@ import { incRng, withRng } from './day'
 import { giveRed, giveYellow, leadDamp, manFor } from './discipline'
 import { recomputeSideUnits } from './field'
 import { type SideCtx, evOf, evPts, zoneIdx } from './side'
-import { type LiveCtx, pushLine } from './live'
+import { type LiveCtx, pushLine, snapMomo } from './live'
 
 /**
  * THE REFEREE CHANGES HIS MIND (item 53). Late word from the touch judge, a
@@ -122,6 +122,8 @@ export function interceptTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp
   eo.lastTurn = tick
   opp.styTurnWon = (opp.styTurnWon ?? 0) + 1
   side.styTurnLost = (side.styTurnLost ?? 0) + 1
+  // picked off: the needle swings at once (1.9.21, live.ts snapMomo)
+  snapMomo(ctx, opp, 0.8)
   if (r() < pAway) {
     side.pressure = clamp(side.pressure * 0.55, 0, 100)
     ctx.evWhy = 'turn'

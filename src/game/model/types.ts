@@ -790,6 +790,13 @@ export interface MatchEvent {
    *  play there instead of guessing it from momentum. Absent on events written
    *  by an older build. */
   fld?: number
+  /** THE MOMENTUM NEEDLE AT THIS LINE, -1 (away) to 1 (home), written only on
+   *  a line where it moved (1.9.21, match/live.ts): the needle reads the last
+   *  one shown, so it moves with the commentary and never ahead of it.
+   *  `moSnap` marks a jump (a try, a turnover, a line break): the needle goes
+   *  there at once instead of easing. Words and pictures only. */
+  mo?: number
+  moSnap?: true
   playerId?: number
   playerName?: string
   /** The line as it was CALLED, in English, always - and not display text.

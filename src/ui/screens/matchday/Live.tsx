@@ -533,6 +533,19 @@ export function Live() {
           // --danger has the same disease in both modes (1.0-1.8:1). Found
           // by nightcontrast the first run after it learned to name names.
           const penC = (n: number) => n >= binAt ? 'var(--danger-fill)' : n === binAt - 1 ? 'var(--gold-fill)' : undefined
+          // THE NEEDLE IS MOMENTUM, READ OFF THE LINES SHOWN (1.9.21, feedback
+          // of 4 Dec 2026). It read ctx.momo, which is the engine's, up to a
+          // tick ahead of the ticker and eased once a tick, so a turnover and
+          // a try at the other end in the same four minutes never moved it,
+          // and players took it for how close they were to the line. Each line
+          // now carries the needle where it moved (MatchEvent.mo), a try, a
+          // turnover or a break jumps it (moSnap: no easing), and the white
+          // mark is where play is (the line's fld, 0 the home line).
+          let moAt = shown.length - 1
+          while (moAt >= 0 && shown[moAt].mo == null) moAt--
+          const mo = moAt >= 0 ? shown[moAt].mo! : 0
+          const snap = moAt >= 0 && !!shown[moAt].moSnap && moAt >= shown.length - 2
+          const fld = last?.fld
           return (
             <div className="last10">
               <span className="l10-pens" title={t('matchday.pensTitle')}>
@@ -540,8 +553,8 @@ export function Live() {
               </span>
               {/* the flanking numbers are penalties conceded, and a phone cannot
                   hover a tooltip to find that out - so the label says it */}
-              <span className="l10-label">{t(live ? 'matchday.penPossLabel' : 'matchday.penAwaiting')}</span>
-              <div className="l10-bar" title={t('matchday.ballTitle')} style={live ? undefined : { opacity: .35 }}>
+              <span className="l10-label">{t(live ? 'matchday.penPossMomoLabel' : 'matchday.penAwaiting')}</span>
+              <div className="l10-bar" title={t('matchday.momoTitle')} data-momo={mo} style={live ? undefined : { opacity: .35 }}>
                 {/* away is the whole bar; home is drawn over it and scaled. See
                     .l10-fills in theme.css for why this is not a flex row any
                     more - a scaled box does not push its sibling, and transform
@@ -550,9 +563,14 @@ export function Live() {
                   <div className="l10-away" style={{ background: kits.away[0] }} />
                   <div className="l10-home" style={{ transform: `scaleX(${share})`, background: kits.home[0] }} />
                 </div>
-                <div className="momo-track" style={{ transform: `translateX(${50 + ctx.momo * 44}%)` }}>
+                <div className={`momo-track${snap ? ' snap' : ''}`} style={{ transform: `translateX(${50 + mo * 44}%)` }}>
                   <div className="momo-needle" />
                 </div>
+                {live && fld != null && (
+                  <div className="terr-track" style={{ transform: `translateX(${Math.max(2, Math.min(98, fld))}%)` }}>
+                    <div className="terr-mark" />
+                  </div>
+                )}
               </div>
               <span className="l10-pens" title={t('matchday.pensTitle')}>
                 <b style={{ color: penC(ctx.away.consPens) }}>{ctx.away.consPens}</b> <Glyph name="warning" />
