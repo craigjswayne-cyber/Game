@@ -6,6 +6,8 @@
 // preparation is five cards. A redraw like that is exactly how an option
 // quietly stops working, so this probe holds four things:
 //
+//   (11 Dec 2026) THE MOVES ARE GROUPED by what they are for, and the goal
+//     kickers are named on the Team screen's leadership card, not here.
 //   EVERY OPTION STILL TAKES. Each lineout and scrum call, exit, kicking
 //     style, penalty call, bench split, bench brief and preparation focus is
 //     tapped, and the club's tactic (or game.matchPrep) must then hold that
@@ -108,6 +110,20 @@ async function playbook(page, label) {
   await view(page, 'calls'); await view(page, 'moves')
   ok(await page.locator('.mv-preview').count() === 0 && await page.locator('.mv-card .mv-hint').count() === 1,
     `${label}: nothing is previewed until a move is tapped`)
+  // THE MOVES IN GROUPS (player feedback, 11 Dec 2026: "Could you group the
+  // set pieces into categories"): a heading a group, in the slots' order,
+  // each move once, under the first group whose slot it can fill
+  const grp = await page.$$eval('.mv-card .mv-group', gs => gs.map(g => ({
+    id: g.dataset.group, head: g.querySelector('.mv-grouphead')?.textContent.trim() ?? '',
+    moves: [...g.querySelectorAll('[data-move]')].map(b => b.dataset.move),
+  })))
+  ok(grp.map(g => g.id).join() === 'shape,strike,red,pen' && grp.every(g => g.head && g.moves.length),
+    `${label}: the moves sit under four headings (${grp.map(g => `${g.head} ${g.moves.length}`).join(' / ')})`)
+  const every = grp.flatMap(g => g.moves)
+  ok(every.length === 21 && new Set(every).size === 21, `${label}: all 21 moves, each once (${every.length}, ${new Set(every).size} different)`)
+  ok(grp[0]?.moves.join() === 'mv_1331,mv_242,mv_backdoor' && grp[2]?.moves.join() === 'mv_maulswitch'
+    && grp[3]?.moves.join() === 'mv_tap,mv_tapspread,mv_tapgo' && grp[1]?.moves.length === 14,
+    `${label}: shapes, strikes, the maul switch alone as a red-zone call, the tap plays as penalty plays`)
   // EVERY SLOT TAKES A TAP (round 6, owner: "I can't tap Open-Play Call"):
   // the slots were disabled while empty. Five of them now, none disabled; an
   // empty one shows the moves that fit it, and the one picked goes straight in
@@ -115,6 +131,7 @@ async function playbook(page, label) {
   ok(calls === 'shape+,main+,alt+,red+,pen+', `${label}: five slots, every one tappable while empty (${calls})`)
   await page.click('.mv-callchip[data-call="shape"]')
   const shapeList = await page.$$eval('.mv-chips:not(.mv-mix) [data-move]', bs => bs.map(b => b.dataset.move).join())
+  ok(await page.locator('.mv-card .mv-group').count() === 0, `${label}: a tapped empty slot shows its moves as one list, no headings`)
   ok(await page.locator('.mv-callchip[data-call="shape"][aria-pressed="true"]').count() === 1
     && await page.locator('.mv-want[data-want="shape"]').count() === 1 && shapeList === 'mv_1331,mv_242,mv_backdoor',
     `${label}: tapping the empty Open-Play Call shows the moves that fit it (${shapeList})`)
@@ -146,8 +163,9 @@ async function playbook(page, label) {
   tc0 = await tac(page)
   ok(!tc0.movePen && !tc0.moveShape, `${label}: and Remove empties them again`)
   await page.click('.mv-callchip[data-call="main"]'); await page.click('.mv-card [data-act="all"]')
-  ok(await page.locator('.mv-want').count() === 0 && await page.locator('.mv-chips:not(.mv-mix) [data-move]').count() === 21,
-    `${label}: Show all puts every move back`)
+  ok(await page.locator('.mv-want').count() === 0 && await page.locator('.mv-chips:not(.mv-mix) [data-move]').count() === 21
+    && await page.locator('.mv-card .mv-group').count() === 4,
+    `${label}: Show all puts every move back, in its groups`)
   await page.click('.mv-card [data-move="mv_loop"]')
   const svg = page.locator('.mv-preview[data-pick="mv_loop"] svg.mv-anim')
   ok(await svg.count() === 1, `${label}: tapping a move shows its animated preview`)
@@ -239,8 +257,10 @@ async function setPiece(page, label, full) {
   ok(await view(page, 'kicking'), `${label}: the kicking view is picked`)
   const dgk = await diagrams(page, '.sp-card')
   ok(dgk.length === 12 && dgk.every(n => n >= 10), `${label}: every kicking option carries a diagram (${dgk.length} buttons, fewest shapes ${Math.min(...dgk)})`)
-  ok(await page.locator('button.kick-btn').count() === 2 && await page.locator('.sp-call, .mv-card').count() === 0,
-    `${label}: the two goal kickers are on the kicking view, and no calls or moves`)
+  // the goal kickers moved to the leadership card on the Team screen (player
+  // feedback, 11 Dec 2026): none left here
+  ok(await page.locator('button.kick-btn').count() === 0 && await page.locator('.sp-call, .mv-card').count() === 0,
+    `${label}: no goal kickers on the kicking view any more, and no calls or moves`)
   if (full) {
     const groups = { exit: ['box', 'long', 'counter', 'fifty22'], kick: ['territory', 'contest', 'attack', 'balanced'], pen: ['ask', 'posts', 'corner', 'tap'] }
     const field = { exit: 'exit', kick: 'kickStyle', pen: 'penaltyCall' }
@@ -253,19 +273,6 @@ async function setPiece(page, label, full) {
         ok(t[field[g]] === id && on && n === 1, `${label}: ${field[g]} = ${id} (${t[field[g]]}), shown picked alone`)
       }
     }
-    // the goal kicker: a row opens the squad sheet (1.8.1 replaced the two
-    // selects this used to set, which had left the probe waiting on a
-    // select that no longer exists), and the second name on the sheet
-    // becomes the first kicker
-    await page.locator('button.kick-btn').first().click()
-    await page.waitForSelector('.lead-sheet')
-    const row = page.locator('.lead-sheet tbody tr').nth(1)
-    const nm = (await row.locator('td.name').textContent()).trim()
-    await row.click()
-    await page.waitForTimeout(200)
-    const k0 = ((await tac(page)).kickers ?? [])[0]
-    const kName = await page.evaluate(id => window.rugbyStore.getState().game.players[id]?.name, k0)
-    ok(k0 != null && kName === nm && await page.locator('.lead-sheet').count() === 0, `${label}: the first goal kicker is set (${kName})`)
   }
   await fits(page, `${label} set piece kicking`, TEXT)
 
@@ -276,6 +283,46 @@ async function setPiece(page, label, full) {
   await tab(page, 1)
   ok(await page.$eval('[data-sp-sub="kicking"]', b => b.classList.contains('sel')), `${label}: the kicking view is still the one open after leaving the screen`)
   await view(page, 'calls')
+  if (full) await kickers(page, label)
+}
+
+/** THE GOAL KICKERS, WITH THE CAPTAIN (player feedback, 11 Dec 2026: "put
+ *  kicking order in the team responsibilities bit with the captain"). Two
+ *  rows on the Team screen's leadership card, under the captain and vice;
+ *  a row opens the squad by goal kicking; a name tapped is the kicker; the
+ *  sheet's last button hands it back to the assistant. */
+async function kickers(page, label) {
+  await page.evaluate(() => window.rugbyStore.getState().go('squad'))
+  await page.waitForSelector('button.kick-btn')
+  const card = await page.evaluate(() => {
+    const k = [...document.querySelectorAll('button.kick-btn')]
+    const card = k[0]?.closest('.card')
+    const rows = card ? [...card.querySelectorAll('button.lead-btn')].map(b => b.classList.contains('kick-btn') ? `k${b.dataset.kicker}` : b.querySelector('.lead-tag')?.textContent) : []
+    return { n: k.length, rows: rows.slice(0, 4).join() }
+  })
+  ok(card.n === 2 && card.rows === 'C,VC,k0,k1',
+    `${label}: two goal kicker rows on the leadership card, straight under the captain and vice (${card.rows})`)
+  await page.locator('button.kick-btn').first().click()
+  await page.waitForSelector('.lead-sheet')
+  ok(await page.locator('.lead-sheet [data-kicker-note]').count() === 1, `${label}: the sheet says what the first and second kicker do`)
+  const goa = await page.$$eval('.lead-sheet tbody tr td.num', tds => tds.map(td => Number(td.textContent)))
+  ok(goa.length > 23 && goa.every((v, i) => i === 0 || goa[i - 1] >= v), `${label}: the sheet is the whole squad by goal kicking (${goa.length} names)`)
+  const row = page.locator('.lead-sheet tbody tr').nth(1)
+  const nm = (await row.locator('td.name').textContent()).trim()
+  await row.click()
+  await page.waitForTimeout(200)
+  const k0 = ((await tac(page)).kickers ?? [])[0]
+  const kName = await page.evaluate(id => window.rugbyStore.getState().game.players[id]?.name, k0)
+  ok(k0 != null && nm.startsWith(kName) && await page.locator('.lead-sheet').count() === 0
+    && (await page.locator('button.kick-btn').first().innerText()).includes(kName),
+    `${label}: the first goal kicker is set (${kName}) and his row says so`)
+  await page.locator('button.kick-btn').nth(1).click()
+  await page.waitForSelector('.lead-sheet')
+  await page.locator('.lead-sheet .btn.ghost').click()
+  await page.waitForTimeout(200)
+  const ks = (await tac(page)).kickers ?? []
+  ok(ks[0] === k0 && ks[1] == null, `${label}: the second left to the assistant, the first kept (${ks.join()})`)
+  await tab(page, 1)
 }
 
 async function bench(page, label, full) {

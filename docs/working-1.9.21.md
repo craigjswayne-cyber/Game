@@ -521,3 +521,19 @@ Not updated. The French 1.9.21 "What's new" is at 499 of 500 characters, so no l
 
 ## Owner follow-up, 11 Dec 20:24 (the corner a bit riskier)
 - "Yeah a bit riskier": the maul's base try chance 0.26 to 0.22 (scoring.ts maulDrive). maulprobe, 1,000 matches: 2.24 points a corner call (was 2.44) against 2.45 for a shot at goal inside the 22; a try from 34% of corner calls; mauls held up over the line 21%. Bandcheck and fingerprint unchanged, 715 tests pass.
+
+## Player feedback 11 Dec 22:00: set-piece groups and kickers with the captain
+A player, 11 Dec 2026: "Could you group the set pieces into categories and put kicking order in the team responsibilities bit with the captain."
+
+### What changed
+- **Moves in groups.** Tactics, Set Piece, Moves (`src/ui/MovesSection.tsx`) drew all 21 moves as one wall of chips. They now sit under four small headings, by the same tests the playbook slots use: open-play shapes (3), set-piece strikes (14), red-zone calls (the maul switch alone, since every strike is also a red-zone call and is shown once, under its first group), penalty plays (the three tap plays). An "Other moves" group is drawn only if a move fits none; none does today. A tapped empty slot still shows only the moves that fit it, as one list. The Lineout & Scrum view already has a heading per call and the Kicking view a heading per choice, so both were left as they are.
+- **Goal kickers on the leadership card.** The first and second goal kicker moved from Tactics, Set Piece, Kicking to the Team screen's leadership card (`src/ui/screens/Selection.tsx`), as "First goal kicker" and "Second goal kicker" rows under the captain and vice, opening the same kind of sheet: the whole squad by goal kicking, men who cannot play this week marked, "Assistant picks" to clear it. Same data (`tactic.kickers`). Nothing is left on Tactics. The rule line ("The first kicker takes every kick...") is now at the top of the sheet: on the card it took the Team page to 3.03 screenfuls at 844x390, over scrollaudit's limit of three.
+- The leadership jobs are one grid now: one column on a phone held up; on its side captain beside vice and first kicker beside second, so the Team page stays at 2.98 screenfuls there (2.97 before).
+- The two coaching tips that sent the manager to Set Piece for the kicking order (`coachfix.kickOrderHow`, `coachfix.teeHow`) now say the leadership card on the Team screen. Nothing else linked to the old place; the handbook never named it.
+- New text in six languages: `moves.group*`, `selection.kickerFirst`, `selection.kickerSecond`. `kickerNote`, `kickerSheetSub` and `assistantPicks` moved from `tacticsScreen` to `selection` with their wording unchanged; `tacticsScreen.goalKickers`, `first` and `second` went. `releaseaudit` reads the moved key.
+
+### Tests
+- `setpieceui`: the four groups in order, each move once (21), the expected members, no headings on a tapped slot's list, Show all brings the groups back; no kicker rows on the Kicking view; on the Team screen the rows read C, VC, first kicker, second kicker, the sheet carries the rule, is the whole squad in goal-kicking order, a name sets the first kicker and the row says so, "Assistant picks" clears the second.
+- `screensave` (the kicker row's choice is marked for saving) and `tapsize` (the Kicking view measured by its tiles; the kicker rows with Team) point at the new place.
+- Passed: typecheck, lint, textlint, langparity, keyprobe, i18nprobe, orphancheck, vitest (100 files, 715 tests), build, setpieceui, screensave, tapsize, scrollaudit, overlapaudit, smalltype, keyscreen, nightcontrast.
+- Screenshots: `docs/shots/ui-setpiece-groups/` (phone 390x844 day and night, tablet 820x1180 day): the Moves card and screen, the leadership card, the kicker sheet.
