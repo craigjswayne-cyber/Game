@@ -518,3 +518,6 @@ Not updated. The French 1.9.21 "What's new" is at 499 of 500 characters, so no l
 - Held up: MAUL_HELD 0.25 and MAUL_HELD_CLOSE 0.30 (scoring.ts), HELD_UP_P 0.16 (incidents.ts).
 - The TMO: TMO_OVERTURN 0.14, FWD_PASS.rate 0.012, and the questions each kind of try can get, TMO_REASONS (scoring.ts).
 - The corner now edges the posts from inside the 22 by nothing (2.44 against 2.45); before it was 0.3 short. If the corner should stay a little the weaker call, the maul's base try chance (0.26) or the use-it phase's (0.26) is the number.
+
+## Owner follow-up, 11 Dec 20:24 (the corner a bit riskier)
+- "Yeah a bit riskier": the maul's base try chance 0.26 to 0.22 (scoring.ts maulDrive). maulprobe, 1,000 matches: 2.24 points a corner call (was 2.44) against 2.45 for a shot at goal inside the 22; a try from 34% of corner calls; mauls held up over the line 21%. Bandcheck and fingerprint unchanged, 715 tests pass.

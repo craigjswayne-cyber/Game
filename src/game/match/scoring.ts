@@ -579,10 +579,12 @@ function cornerTry(state: GameState, ctx: LiveCtx, mine: SideCtx, min: number, f
  *  another penalty; and the rest stall short, where the referee calls "use
  *  it" and the ball goes to the backs five metres out (useIt). One draw for
  *  the drive, as before, and one for the phase after it. */
+// riskier (owner, 11 Dec 20:24: "Yeah a bit riskier"): the drive's base try
+// chance 0.26 to 0.22, so the corner sits a little behind a shot at goal
 const MAUL_HELD = 0.25, MAUL_HELD_CLOSE = 0.3, MAUL_PEN = 0.12
 function maulDrive(state: GameState, ctx: LiveCtx, mine: SideCtx, opp: SideCtx, min: number, pack: number, backs: number, cut: number): [string, string] {
   const rng = ctx.rng
-  const pTry = clamp(0.26 + pack * 0.03 - cut, 0.1, 0.55)
+  const pTry = clamp(0.22 + pack * 0.03 - cut, 0.1, 0.55)
   const close = min >= 65 && Math.abs(mine.score - opp.score) <= 7
   const pHeld = Math.min(1 - pTry, close ? MAUL_HELD_CLOSE : MAUL_HELD)
   const pPen = Math.min(1 - pTry - pHeld, MAUL_PEN)
