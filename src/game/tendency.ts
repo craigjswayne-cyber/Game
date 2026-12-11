@@ -23,7 +23,7 @@ const DIALS = ['style', 'tempo', 'kicking', 'aggression', 'defLine', 'defWidth']
 /** Record this week's dials, ring-buffered at five. Also walks the per-dial
  *  extremity streaks that price repetition fatigue: a dial held past 75 (or
  *  under 25) match after match is a habit the body pays for. */
-export function recordTendency(state: GameState, fx?: Pick<Fixture, 'homeId' | 'homeScore' | 'awayScore'>) {
+export function recordTendency(state: GameState, fx?: Pick<Fixture, 'homeId' | 'homeScore' | 'awayScore'> & { awayId?: string }) {
   const club = state.clubs[state.userClubId]
   const t = club?.tactic
   if (!t) return
@@ -36,10 +36,12 @@ export function recordTendency(state: GameState, fx?: Pick<Fixture, 'homeId' | '
     // reads when he decides whether the manager's game needs stopping
     ...(sty ? { atk: sty.atk, def: sty.def } : {}),
   }
+  let margin = 0
   if (fx && fx.homeScore != null && fx.awayScore != null) {
     const home = fx.homeId === state.userClubId
     const us = home ? fx.homeScore : fx.awayScore, them = home ? fx.awayScore : fx.homeScore
     entry.res = us > them ? 'W' : us < them ? 'L' : 'D'
+    margin = us - them
   }
   state.tendency = [...(state.tendency ?? []), entry].slice(-5)
   if (entry.atk) {
@@ -49,6 +51,16 @@ export function recordTendency(state: GameState, fx?: Pick<Fixture, 'homeId' | '
     const run = state.atkRun
     const same = run?.s === entry.atk && run.season === state.season
     state.atkRun = { s: entry.atk, n: same ? run!.n + 1 : 1, w: (same ? run!.w : 0) + (entry.res === 'W' ? 1 : 0), season: state.season }
+    // and the season's tape on every attack he has shown (owner 11 Dec,
+    // oppcoach.ts habitRead): what the league has seen, how well it worked,
+    // and who saw it up close
+    if (state.atkSeason?.season !== state.season) state.atkSeason = { season: state.season, by: {} }
+    const rec = (state.atkSeason.by[entry.atk] ??= { n: 0, w: 0, pd: 0, vs: [] })
+    rec.n += 1
+    if (entry.res === 'W') rec.w += 1
+    rec.pd += margin
+    const opp = fx ? (fx.homeId === state.userClubId ? fx.awayId : fx.homeId) : undefined
+    if (opp && opp !== state.userClubId) rec.vs.push(opp)
   }
 
   const streak = (state.dialStreak ??= {})

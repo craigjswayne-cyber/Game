@@ -557,7 +557,11 @@ export interface Club {
   vsUser?: { ph: string; base: Pick<Tactic, 'style' | 'tempo' | 'kicking' | 'aggression' | 'defLine' | 'defWidth' | 'kickStyle' | 'ruckContest'>; r: number; unit?: string
     /** the defence picked to stop the manager's habitual attack (1.9.21,
      *  oppcoach.ts counterStyle), and the attack it is meant to stop */
-    def?: string; vs?: string }
+    def?: string; vs?: string
+    /** how well this coach has read the manager's attack, 0..1 (1.9.21,
+     *  owner 11 Dec, oppcoach.ts habitRead): the counter's strength and the
+     *  attack's lost edge both scale with it */
+    k?: number }
   /** set-piece routines: how well drilled, and how well known */
   playbook?: Playbook
   /** bricks and mortar: levels 0-5 per facility, set from the club's standing */
@@ -1837,6 +1841,11 @@ export interface GameState {
    *  it, and how many of those he won. A change of attack starts it again,
    *  and so does a new season (`season`, the one it was counted in). */
   atkRun?: { s: string; n: number; w: number; season?: number }
+  /** THE TAPE ON EACH ATTACK (1.9.21, owner 11 Dec, oppcoach.ts habitRead):
+   *  this season's club matches by attacking style: how many, how many won,
+   *  the summed points margin, and the clubs that faced it (a coach who met
+   *  it saw it up close). A new season starts it empty. */
+  atkSeason?: { season: number; by: Record<string, { n: number; w: number; pd: number; vs: string[] }> }
   /** THE DISCIPLINE LEDGER (pillar 1): open dressing-room incidents. An
    *  incident is flagged when it happens and moves through handled, festering
    *  or challenged depending on how - and by WHOM - it is dealt with. Pruned

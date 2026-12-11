@@ -419,8 +419,8 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   // every calibrated harness and every fresh world.
   for (const side of [home, away]) {
     // THE SAME TRICK EVERY WEEK (1.9.21, oppcoach.ts styleStaleness): the
-    // manager's attack, run match after match, is on every analyst's laptop
-    if (side.isUser && side.teamId === state.userClubId) layer(side, 'attack', styleStaleness(state))
+    // manager's attack, read by the coach he is facing, has lost some edge
+    if (side.isUser && side.teamId === state.userClubId) layer(side, 'attack', styleStaleness(state, side === home ? away.teamId : home.teamId))
     if (side.isUser || !ctx.isUser) continue
     // A BIG NAME IS RESPECTED (E9, oppcoach.setUpForUser): a coach who has
     // set up to spoil the manager's game also works harder at it, a little

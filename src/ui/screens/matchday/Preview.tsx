@@ -24,6 +24,7 @@ import { isDerby } from '../../../game/rivalries'
 import { derbyName } from '../../../game/rivalries'
 import { matchStakes } from '../../../game/stakes'
 import { dialLine, philosophyOf } from '../../../game/philosophy'
+import { readBand } from '../../../game/oppcoach'
 import { venueEffect } from '../../../game/venue'
 import { sortTable } from '../../../game/schedule'
 import { Glyph } from '../../glyphs'
@@ -846,6 +847,13 @@ export function Preview({ fxId }: { fxId: number }) {
                         {/* THEY HAVE WORKED YOU OUT (1.9.21, oppcoach.ts
                             counterStyle): the defence picked to stop the
                             attack you keep winning with */}
+                        {/* and how well they have read it (owner 11 Dec,
+                            oppcoach.ts habitRead) */}
+                        {!!oppClub.vsUser?.k && oppClub.vsUser.vs && (
+                          <div className="meta respect-line">
+                            {t(`oppreport.${readBand(oppClub.vsUser.k)}`, { atk_k: `styles.sayAtk_${oppClub.vsUser.vs}` })}
+                          </div>
+                        )}
                         {oppClub.vsUser?.def && oppClub.vsUser.vs && (
                           <div className="meta respect-line">
                             <b>{t('oppreport.counterDef', { def_k: `styles.sayDef_${oppClub.vsUser.def}`, atk_k: `styles.sayAtk_${oppClub.vsUser.vs}` })}</b>
