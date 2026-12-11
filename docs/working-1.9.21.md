@@ -235,3 +235,15 @@ On a tree of HEAD plus these changes only: fingerprint unchanged (no rebaseline)
 
 ### Files and commits (Stage 2)
 fed13c8: oppcoach.ts, tendency.ts, styles.ts, oppreport.ts, match/begin.ts, model/types.ts, season.ts, newgame.ts, rollover/contracts.ts, rivalbids.ts, ai.ts, hoard.ts (new), rollover/intake.ts, match/selection.ts, match/setup.ts, harmony.ts (new), season/training.ts, teamtalk.ts, gossip.ts, the six locales, Preview.tsx, Selection.tsx, Infrastructure.tsx, scripts/suite.sh, and the probes adaptprobe, freeagentcap, hoardprobe, fatiguecap, moodbite and the reporter seasonswing. These notes: the next commit.
+
+## Also in 1.9.21 (10 Dec, alongside the three stages)
+- **iPhone portrait only.** A player (Discord, 4 Dec) found the menus "very zoomed in" with the phone sideways. `packaging/ios/scaffold.sh` now rewrites the iPhone orientation key to portrait on every run; iPad keeps all four. Android was always portrait. Run the scaffold before the next iOS build.
+- **iOS purchase failures say why.** A heal purchase came back "unreachable" with no reason, because every StoreKit throw fell into one catch. `PhaseBilling.swift` now catches network, storefront, not entitled, store fault and purchase-set-up errors separately and sends a fixed word as `code`; `storekit.ts` passes it to the report's failed: line. Not compiled here (no Swift toolchain): the next Xcode build is the check.
+- **The feedback report** carries a `sent` date (the version line is the build's time, so two reports from one build read the same), labels the device-wide counts ALL CAREERS, and puts phone or tablet on the platform line to pay for the label inside the mail body. `feedbackprobe` and `feedbackui` pass.
+- **Room to sign on day one.** With the 2026-27 squads, five clubs (three Premiership, two URC) opened at exactly 46, the registration limit, so a manager there could sign nobody. A new world now moves up to two more under-22 seniors to the academy where the shirt minimums allow (`OPEN_ROOM` in newgame.ts). Nobody is released for it. This fixed the free-agent, Pro challenge and economy tests that the new squads had broken.
+- **Gloucester test** relaxed from top five to top six on their best 23: Dweba really left for Exeter, and generated filler rated 71-73 gave way to real signings rated at the club median. Gloucester sit sixth by 0.1. Owner to rule.
+- **teamtalkprobe** fails the same 4 checks on 1.9.20 (af4f8f9) as on this branch: not a 1.9.21 regression. Three of them assert the talk draws nothing from the match dice, which Stage 1 now changes on purpose (every decision stirs the dice); the probe needs rewriting to the new rule.
+
+## Parked for later (owner, 10 Dec)
+- **Affiliated clubs abroad** for young players with guaranteed minutes (Discord, 7 Dec), and the smaller **loan playing-time promise** with an early recall if it is broken. Owner: "Wait for affiliate", so both go together in a later version.
+- **Full-match pitch view** during matches (Discord, 4 Dec): that is the 2.0 live match.
