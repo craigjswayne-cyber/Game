@@ -416,6 +416,36 @@ export const matchSlice = (set: SetState, get: GetState) => ({
     get().noteProgress()
   },
 
+  /**
+   * ---- PLAY ON TO THE STOPPAGE (1.9.21) ----
+   *
+   * Feedback of 8 Dec 2026: "if you make a change before, you already know who
+   * gets the yellow". The engine plays a tick (four minutes) at a time and the
+   * ticker reads it out a line at a time, so a pause in the middle of a tick
+   * left the rest of it played but unread. The squad sheet and the match
+   * panels read the engine: a card in the unread lines was already on the
+   * sheet, flag and all, and the man could not be taken off ("in the bin").
+   *
+   * Opening either now reads out the rest of what has been played first, as
+   * a referee plays on to the next stoppage, so every change is made with the
+   * engine and the commentary at the same minute, and everything after it is
+   * drawn after it (match/day.ts stirDice). One of his men going down stops it
+   * there, so the injury sheet opens as it always has.
+   */
+  toStoppage: () => {
+    const { liveMatch } = get()
+    if (!liveMatch) return 'ok'
+    const { ctx, cursor } = liveMatch
+    if (cursor >= ctx.events.length) return 'ok'
+    let to = ctx.events.length
+    for (let i = cursor; i < ctx.events.length; i++) {
+      const e = ctx.events[i]
+      if (e.type === 'INJ' && e.teamId === ctx.userSideId) { to = i + 1; break }
+    }
+    get().matchCursor(to, false)
+    return to < ctx.events.length || ctx.injWait?.length ? 'inj' : 'ok'
+  },
+
   /** Fast-forward the rest of the current period (to HT, 60' or FT).
    *  Pending penalty calls default to taking the points. */
   skipToBreak: () => {

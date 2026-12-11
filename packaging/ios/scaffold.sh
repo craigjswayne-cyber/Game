@@ -308,6 +308,21 @@ node -e '
     fs.writeFileSync(pl, p)
   }
   console.log("    export compliance: ITSAppUsesNonExemptEncryption = NO")
+  // iPhone is portrait only (1.9.21). A player turned his phone sideways and
+  // found every menu "very zoomed in": the phone layout is built for
+  // portrait, and the owner has ruled the game stays portrait on phones.
+  // Android has been portrait since its first build (MainActivity in
+  // android/scaffold.sh). Only the iPhone key changes: the ~ipad key keeps all
+  // four, which Apple requires for iPad multitasking, and tablet mode has a
+  // landscape layout. Rewritten on every run, so a regenerated plist is
+  // patched again.
+  p = fs.readFileSync(pl, "utf8")
+  const phoneKey = /(<key>UISupportedInterfaceOrientations<\/key>\s*<array>)[\s\S]*?(<\/array>)/
+  if (phoneKey.test(p)) {
+    p = p.replace(phoneKey, "$1\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t$2")
+    fs.writeFileSync(pl, p)
+    console.log("    iPhone portrait only (iPad keeps all four)")
+  } else console.log("!! no UISupportedInterfaceOrientations in Info.plist - set iPhone to Portrait in Xcode > General > Deployment Info")
   const ver = require("../../package.json").version
   const pbx = "ios/App/App.xcodeproj/project.pbxproj"
   fs.writeFileSync(pbx, fs.readFileSync(pbx, "utf8").replace(/MARKETING_VERSION = [^;]+;/g, "MARKETING_VERSION = " + ver + ";"))

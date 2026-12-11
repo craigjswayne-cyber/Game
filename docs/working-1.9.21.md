@@ -18,3 +18,447 @@ Discord, 6 Dec 2026: "I'm currently sat on 1.8 mil in the bank, not transferring
 
 ## Tests
 - `scripts/doorshutui.mjs` (new, in the browser list): notice with the weeks left, every button off, a tap on one presses nobody, a granted building stays live, one week reads as one week, the door reopens after eight.
+
+## Stage 1: match bugs (feedback 8 Dec)
+A French player on Discord, 8 Dec 2026, playing Bayonne in the Top 14 on 1.9.20. Item 7 is a second player's report (Discord, 4 Dec). Commits 8ba2ea0, bd7be68, 483b7e2. 1.9.20 figures below were measured on a clean checkout of af4f8f9 with the new probes.
+
+### 1. Champions Cup stats copy the Top 14 stats
+- Report: "If LBB has scored 30 tries in the Top 14, you go into the Champions Cup stats and he has 30 there too."
+- Cause: a man had one set of season figures (`Player.stats`), and every competition's boards (the Fixtures Stats tab, `seasonBoards` in leaders.ts, and the Tables screen leaders) read it, filtered only by which clubs are in the competition. The labels even said "all comps, this season". The Annual's league top scorers read the same totals.
+- Changed: `src/game/match/compstats.ts` takes each man's figures as the first tick kicks off and again at the final whistle, and files the difference under the match's competition (`Player.cstats`, compact lists). So the competitions add up to the season by construction, and the forty places that write a figure did not need to change. The boards, the Tables leaders and the Annual's league scorers read the competition's own figures; the label is now "this competition, this season" (six languages). Player pages and squad lists still show the season total, which is the sum. A season already under way on 1.9.21: what a man had before his next match is filed under his league, and the cups count from there. Tests have no competition stats (Test tries were never on record); international boards were already empty.
+- Tests: `tests/compstats1921.test.ts`: 20 weeks at Bayonne, every man's competitions add up to his season figure by figure; the Continental Shield board counts shield tries only; a man with 30 league and 4 cup tries shows 30, 4 and 34; an old save files the season so far under the league at the next match.
+
+### 2. Top 14 bonus points
+- Report: the Top 14 bonus points are wrong.
+- Cause: `applyToTable` (season/tables.ts) used one rule everywhere: a bonus for four tries, and for a defeat by seven or fewer.
+- Real rule (LNR, since 2014-15, checked on the 2023-24 Top 14 and Pro D2 season pages): win 4, draw 2, loss 0; one bonus for winning while scoring at least three more tries than the opponent; one for losing by five points or fewer. The brief said "at least 3 more tries"; the LNR wording requires the win as well, so that is what is built (a side three tries ahead nearly always wins anyway).
+- Changed: `BONUS_RULES` in tables.ts, a rule per competition. top14 and prod2 take the LNR rule (Pro D2 verified as the same rule). Every other table keeps four tries and seven points. Not changed, for the owner: Super Rugby Pacific's real rule is also three tries more than the opponent (losing bonus seven or fewer, checked on the 2025 season page); the Pacific Championship (srp) still uses four tries. One line in `BONUS_RULES` switches it.
+- Tests: `tests/bonus1921.test.ts`: the rule case by case, and 16 weeks of a Top 14 season with every row recomputed by hand from the results; the test also shows the old rule would give different bonus points on that season, and that the Premiership keeps its rule.
+
+### 3. Results decided in advance
+- Report: "if you make a change before, you already know who gets the yellow."
+- Causes, two:
+  - The engine plays a tick (four minutes) at a time and the ticker reads it out a line at a time, so a pause mid-tick left the rest of the tick played but unread. The squad sheet and the match panels read the engine, not the commentary: a man about to be carded already showed the card flag, was off the pitch on the sheet, and could not be taken off ("in the bin"). That is the "already know".
+  - The dice ignored the manager. The manager's match is on `matchRng` (career, season, week) and the incidents (TMO, scuffles, cynical fouls, set piece) on streams seeded from `kickSeed` and the tick alone. A sub or a tactics change altered the units but met the very same rolls, so the card roll of a given minute came up the same either way.
+- Changed:
+  - Opening the squad sheet or the match panels now plays on to the stoppage first (store `toStoppage`): the lines already played are read out, so the sheet and the commentary are at the same minute and every change is made there. A man of his going down in those lines stops it at his injury, so the injury sheet opens as before.
+  - `stirDice` (match/day.ts): every manager decision (the side, the dials and the talk before kick-off, a replacement, an undo, a shirt swap, his pick for an injured man, the half-time talk, the club dials in play) takes one draw from the stream, mixes it with what was decided, and reseeds both the main stream and the incident seed from that moment. Nothing already played moves.
+  - Reloads, as the code intends: a match with no decision is the same match, and a reload replays the record (every decision against the tick it was made on) to the same dice, so reloading cannot reroll a card (noscumprobe, resumeprobe pass). Matches nobody manages are never stirred: the fingerprint did not move from this.
+  - Limits: a Test's in-match plan changes are not in the record (that was already so) and so do not stir, or a reload would part from the match played. Before kick-off, any change of sheet or dials now gives a different afternoon; reloading an older backup and fiddling the bench is a reroll of a match not yet played. The owner may want to know.
+- Tests: `scripts/decideprobe.ts` (new, match area). Six worlds, the same match with a different replacement at 24' in each of 36 branches. 1.9.20: the cards and scores after the change matched the unchanged match in 33 of 36 branches, and the cards came up in the same minutes in 17 of 18. 1.9.21: 0 of 36 and 0 of 30. Every branch shares the lines before the change, a reload of each branch replays it line for line, and the unchanged match twice is the same match.
+
+### 4. Yellow cards don't take a player off
+- Report: "When there's play going on you're always 15 even with a card."
+- Cause: the engine already took a binned man off the pitch (`onPitch`) and charged the side 10% of its strength in open play (`numF`), but the scrum and the lineout never felt him (units keep his shirt on purpose), nothing said when he came back, and the highlight on the pitch always drew fifteen discs a side.
+- Changed: each missing man takes 6% off his side's scrum shove and lineout (`SP_SHORT`, incidents.ts); "Ten minutes up: X is back on from the bin" when he returns (six languages); the highlight leaves a disc off per man in the bin or sent off (highlight/build.ts `offShirts`, `hiddenSlots`; if the choreography has the ball pass through his shirt, another man who never touches it stands down so the count is still right). The scoreboard already listed cards with minutes left (1.9.17), and the team sheet's card flags are now in step with the commentary (item 3). Red is permanent, as the game has decided since 16 Sep (RED-CARD-01); no 20-minute red.
+- Tests: `scripts/cardsprobe.ts` (new, match area), 1,000 matches: a side scores 0.384 points a minute while the other side is a man short, 0.308 at even numbers (x1.25; 1.9.20 x1.23); every yellow before the hour has its return said (1,043 of 1,045, the other two end with the man injured or replaced). `tests/binpitch1921.test.ts`: who is off at a line, the discs left off.
+
+### 5. Red cards never appear
+- Report: there are no red cards.
+- Measured on 1.9.20, 1,000 matches: 0.056 reds a match, 1.52 yellows. The TMO path (`tmoFoulTick`) sent off 5% of its reviews, the derby bust-up (1.9.16) rarely fires (0 in 1,000; it needs a derby or a grudge, a scuffle that escalates and a strict referee).
+- Real figure: Top 14 2026-27, first 77 matches: 138 yellows, 8 reds and 6 twenty-minute reds (top14.lnr.fr/statistiques, 10 Dec 2026), so about 0.10 reds a match.
+- Changed: a foul-play review by the TMO that is not mitigated is red 24% of the time (`TMO_RED`, from 5%). The same draw; only the verdict moves. The bust-up red is unchanged and stays rare (1 in 1,000).
+- Result, 1,000 matches: 0.100 reds a match (TMO 59, from the discipline roll 28, second yellows 12, a fight 1), yellows 1.56. Bandcheck holds every band (49.7 points, 6.55 tries, 54.3% home, 1.8% draws).
+
+### 6. Cards have no reason
+- Report: "Sometimes there's no link to what's happening."
+- Cause: the card from the discipline roll (tick.ts) was one line picked at random from six, one of them the bare "Yellow card: X to the bin for ten", and its red was always the bare "RED CARD! X is sent off!". Nothing before it said what he did. 1.9.20, 1,000 matches: 106 bare card lines, and 354 cards with no line saying what happened.
+- Changed: `cardCause` (discipline.ts) writes what he did first, chosen to fit the man the roll picked and the afternoon (a back slapping a pass down, a forward killing the ball in a ruck, a high shot, a shoulder, a trip, a late hit; offside again only for a side already being penalised; for a red: head contact, a tip tackle, a stamp, a punch), then the card naming it. Words only, on the commentary's dice. Every other card already had its cause line (TMO review, cynical foul, scuffle, bust-up, repeated penalties after the warnings). 24 new lines, six languages; the French in rugby French (plaquage haut, plaquage cathédrale, en-avant volontaire, ballon tué dans le ruck).
+- Tests: `scripts/cardsprobe.ts`: every card in 1,000 watched matches has the line that says what happened within the three lines before it, and no bare card line appears (0 and 0; 1.9.20: 354 and 106).
+
+### 7. The match needle is misread and lags
+- Report (Discord, 4 Dec): "sometimes you're 5% away from getting over the line ... somehow they are scoring a try against you ... quick turnovers and line breaks, maybe the needle gauge should show that and rapidly change."
+- Cause: the needle drew `ctx.momo`, momentum eased once a tick (`momo * 0.62 + swing * 0.55`), read off the engine up to a tick ahead of the ticker, under a label that said possession and a title that said "Who has the ball". A turnover and a try at the other end inside four minutes never moved it.
+- Changed: each commentary line carries the needle where it moved (`MatchEvent.mo`), and the needle reads the last line shown, so it moves with the commentary and never ahead. A try, a turnover, an interception and a line break put it over to that side at once (`snapMomo`, and a fast transition on that line); the easing at the end of the tick carries on from there. `ctx.momo` is read by nothing in the simulation, so no result moves. The label now reads "PENALTIES · POSSESSION · MOMENTUM" (the bar's caps style kept) and the title explains the bar, the needle and the mark (six languages). The engine does track where play is (`ctx.field`, written on every line as `fld`), so a small white mark under the bar shows it, home try line at the left.
+- Tests: `tests/needle1921.test.ts`: on every turnover line the needle is at least 0.7 over to the side that won it, on every try line at least 0.9 to the scorers, and it still eases between. nightcontrast, contrastprobe, pressureprobe (the needle stays inside the bar), dramaprobe, motionprobe pass.
+
+### Checks run
+typecheck, lint, orphancheck, textlint, i18nprobe, keyprobe, langparity, commprobe; fingerprint unchanged by these commits (run on a clean checkout with only them; the fingerprint the other stage rebaselined includes them); bandcheck (quick), incidentprobe, frontrowcardprobe, journeyprobe, auditprobe, detailprobe, replayprobe, resumeprobe, noscumprobe, savedetprobe, reloaddetprobe; browser: subsprobe, telemetryui, reloadprobe, backprobe, tabletprobe, langprobe, ftprobe.
+
+## Stage 3: data (feedback 8 Dec)
+
+A French player on the Discord (8 Dec 2026, v1.9.20), with Bayonne and then UBB: the squads were years out of date ("Marchois, Muscarditz, Fajardo, Scholtz ... they're not even there any more", "Lesgourgues, he's at Biarritz now"), the youngsters all had the same names, the World Rugby ranking moved strangely ("France losing 2 matches but going up places"), and Fin Smith was a free agent at the start.
+
+Existing saves: every change below applies to a new career. A 1.9.20 save loads as before and keeps the squads it was built with: the only migration that reads the league files injects a league a save does not have at all (save.ts), and the Top 14, Premiership and URC are in every save. Names drawn from now on in an old save (intakes, top-ups) come from the new pools; the rankings exchange applies from the next Test.
+
+### 12. Squads audit: the Top 14
+
+**Found.** The 2025-26 files plus the October research were still building men who had left: at Bayonne 11 of 40 (Marchois and Muscarditz at Agen, Scholtz, Fajardo and Béthune gone, Aprasidze at Angoulême, Mikautadze at Brive), at Lyon and Clermont barely 20 real men in the squad, the rest generated names. The first team of most clubs was missing a third of its regulars.
+
+**Source.** Each club's 2026-2027 "Effectif & staff" page on the LNR site, read whole on 10 Dec 2026: https://top14.lnr.fr/club/<club>/effectif-staff for bayonne, toulouse, bordeaux-begles, la-rochelle, clermont, toulon, racing-92, paris (Stade Français), castres, lyon, montpellier, pau, perpignan, vannes (777 names with games played), and every Pro D2 club's page at https://prod2.lnr.fr/club/<club>/effectif-staff the same day (16 clubs, 798 names), so that a man missing from his club could be found again. Age and nationality are each new man's LNR player page (https://top14.lnr.fr/joueur/<id>); a front-rower's side and a back-rower's shirt are his all.rugby page, because LNR gives only "1ère ligne" and "3ème ligne". The source line is on every club's block in additions.ts, and each added row names its LNR page.
+
+**What changed.**
+- Departures and moves: 78 pinned in verified.ts (block "THE 2026-27 TOP 14"), 51 moves (to another Top 14 club, or to the Pro D2: Lesgourgues to Biarritz, Marchois and Muscarditz to Agen, Doubrère, Charcosset and Mikautadze to Brive, and so on) and 27 departures out of the world (not on any Top 14 or Pro D2 page: retired, released or abroad; Atonio, Dulin, Fajardo, Scholtz, Willemse among them). Four older pins corrected (Sanconnie to Racing 92, Jedrasiak to Nevers, Harry Plummer from the Blues to Clermont, Riccitelli from the Blues to Montpellier) and three hand-added rows taken out (Iribaren, Loustalot, Urdapilleta).
+- Added: 177 men (additions.ts LNR_2627 and LNR_2627_REGULARS): every man on a club page with three or more Top 14 games by 10 Dec, plus capped internationals with fewer (Coleman, Gleeson, Uelese, J-L du Preez, Pedemonte). Rated like the rest of the files, relative to the club: the median of its non-international players, less 4 for 5 to 7 games, 7 for 3 or 4; 3 off at 21 and under, 6 on for a capped international.
+- Kept as the same man under his playing name: Manu Tuilagi (Etuale Manusamoa), Tolu Latu, Brian Alainu'uese (Komiti Junior), Taniela Tupou (Daniel), Jonny Gray, AJ Lam, Billy Vunipola, Theo McFarland, Dave Cherry, Tomasi Maka.
+- Counts in the built world: Bayonne 36 real seniors (all 35 matched to the page), Toulouse 44 of 44, Pau 44 of 44, Lyon 42 (was 21), Clermont 38 (was 22).
+- Selection (src/game/match/selection.ts coverFrontRow): the new world showed a club with five fit front-rowers for six places and an academy prop at home: the repair swapped a front-rower's bench seat for another front-rower and stayed short. It now takes a seat that is not a front-rower's when the shortfall is in men, not in a position. frontrowsquadprobe was red on this data without it.
+
+**Spot checks against the clubs' own sites** (five a club, three who should be there and two who should not; read 10 Dec 2026 through a research agent):
+- Agree on all five: Clermont (asm-rugby.com/equipe/effectif), Racing 92 (racing92.fr/racingmen), Stade Français (stade.fr), Lyon (lourugby.fr/effectif), Montpellier (montpellier-rugby.com), Pau (section-paloise.com/effectif), Perpignan (usap.fr).
+- Bordeaux-Bègles (ubbrugby.com): four agree; Zaccharie Affane is still on the club's page and on Brive's LNR page with no game. Left at Brive (LNR registration), recorded here as unresolved.
+- Castres (castres-olympique.com): Cope agrees and both departures agree; Gurtskaia and Tuqovu, on the LNR page with five and more games, are not on the club page. Kept (LNR).
+- Vannes (rugbyclubvannes.bzh): four agree; Joe Edwards (8 games on the LNR page) is not on the club page. Kept.
+- Toulon (rctoulon.com): the page read as all five absent, including three with games on the LNR page; not readable. Not counted.
+- Bayonne, Toulouse, La Rochelle: no readable squad page on the club site. The LNR page is the only source.
+
+**Checks.** scripts/squad2627probe.ts (new engine probe): for every Top 14 club five or more men who must be there and the departures who must not, the reported men at Biarritz, Agen and Brive, and every Top 14 club at 30 real seniors or more. dataaudit passed (no player at two clubs, no addition duplicating a file listing, 25 real-cover gaps of a budget of 43), namedup, genprobe, intlaudit, squadshapeprobe, frontrowsquadprobe, genderprobe (women's data untouched), orphancheck. Fingerprint rebaselined for the data (scripts/fingerprint.ts says why), quick bandcheck passed: 49.5 points, 6.51 tries, 54.7% home, 1.8% draws, 5.9% blowouts. Then once more for this data meeting the match commit bd7be68 of the same evening (one of six moved).
+
+### 13. Youth player names repeat
+
+**Found.** regenName (src/game/nations.ts) drew a French boy from 36 first names and 36 surnames, so in a new world each French surname was worn by about 25 youngsters. Measured before: 500 French names had the busiest surname 14 times and the busiest first name 23 times; eleven lists of 45 held 133 repeated surnames; French clubs' youngsters shared a surname with a team-mate 228 times. Nationality was never the problem: every intake, top-up and academy boy takes the club's country (810 of 810 at French clubs, before and after). The Japanese names came from elsewhere: Japan League One's squads are generated (jl1.ts) and a generated man was rated on his club's reputation alone, so a 20-year-old at the Wild Knights came out at 84 with a potential to match. 33 of the world's 100 best youngsters by potential were these men.
+
+**What changed.**
+- src/game/namepools.ts (new): extra first names and surnames for every union the game generates (France with Basque, Gascon, Béarnais and Catalan names for the south-west, England, Ireland, Scotland, Wales, Italy, South Africa in English, Afrikaans and Nguni, Georgia, Fiji, Samoa, Tonga, Argentina, Japan, New Zealand, Australia, USA) and women's first names. France has about 250 surnames now, against 36. A women's name that is also a men's name for the same union is dropped, as the WF note requires.
+- regenName takes the club's surnames (clubSurnames) and redraws a boy who would share one, at the intake, the AI intake, the squad top-up, the academy fill, the replacement regen and the new-world academy.
+- jl1.ts: a generated man under 25 loses four points a year under 25, and the Japanese name lists there are twice as long.
+
+**After** (scripts/regenprobe.ts, new): 500 French names for one club in eleven intakes of 45: 199 surnames (busiest 5 times), 112 first names (busiest 12), no surname twice in one intake, no full name twice; 0 shared surnames among any club's generated youngsters in a new world (real brothers planted from prospects.ts aside); French clubs' youngsters 100% French; Japanese among the best 100 youngsters by potential: 13 (6 and 4 on two other seeds), from 33; 200 French women's names use no men's first name. namedup (no generated man wears a real name), genderprobe and dataaudit passed. Fingerprint rebaselined (names only, no engine change), quick bandcheck passed: 49.6 points, 6.55 tries, 54.5% home, 2.0% draws, 6.4% blowouts.
+
+### 14. World Rugby rankings
+
+**Found.** natrank.ts already had World Rugby's exchange: the rating gap capped at 10, a core change of 1 minus a tenth of the gap for a win, a draw moving a tenth of the gap, x1.5 for a win by more than 15, x2 for every World Cup match (the brief has those two the other way round; World Rugby's own page and its worked example say 1.5 for the margin and double for the World Cup), zero-sum. One thing differed: the home side was treated as three points better everywhere but the World Championship. World Rugby removed the home weighting from 1 July 2026: "where a match is played (home, away, or neutral venue) now has no relevance on the rating points exchanged" (lassen.co.nz/pagmisc.php; RugbyPass, "Major change introduced to world rankings in time for Nations Championship", June 2026). The game's first season is 2026-27.
+
+**What changed.** rankExchange (natrank.ts) is a pure function with no home allowance (HOME_EDGE = 0); updateNatRank uses it, with its 40 to 100 bounds as before.
+
+**Tested** (tests/natrank.test.ts):
+- World Rugby's worked example, Wales 76.92 v Scotland 76.36 in Cardiff, 23-10, under the old rule: 0.64 exchanged (0.96 for a 30-10 win), as published (world.rugby/rankings/explanation; ultimaterugby.com's copy has the worked numbers).
+- The weekend of 13-15 Nov 2026 from the official rankings API (api.wr-rims-prod.pulselive.com/rugby/v3/rankings/mru?date=2026-11-16, points before and after) and its match feed: France 21-19 South Africa, Italy 14-19 Argentina, Georgia 55-31 Tonga, Hong Kong 17-38 Canada, Wales 35-28 New Zealand, Portugal 5-36 Samoa, Zimbabwe 15-20 Uruguay, Spain 20-25 Chile, Romania 24-53 USA, England 78-15 Japan, Ireland 43-15 Fiji, Scotland 15-12 Australia. Replayed from the official points before, all 24 sides land on the official points after, to 0.01. With the old three points France's home win would have been worth 1.26, not the 1.56 World Rugby gave.
+- A loss never gains, a win never loses, and the sum is zero.
+
+**The player's case.** Not a bug. A loss can only cost points (or nothing: a defeat by a side ten or more points better costs 0), so a side climbs after losing only when sides above it drop below it, and the Rankings screen's arrows compare with the table published up to four weeks earlier (rankprobe), so they add up a month of everyone's results. The test builds it: France lose narrowly at home to South Africa and away to New Zealand and fall 0.97, while Ireland and England lose at home to Italy and Wales and give away 2 each; France go from fourth to second having lost twice. With the old home allowance a home defeat cost more, which made the effect rarer and harder to read; it is the same system World Rugby runs.
+
+### 12 (continued). The Premiership
+
+**Source.** premrugby.com/clubs/<club>/squad for all ten clubs, read 10 Dec 2026 (bath-rugby, bristol-bears, exeter-chiefs, gloucester-rugby, harlequins, leicester-tigers, newcastle-redbulls, northampton-saints, sale-sharks, saracens), and the clubs' own player profiles for the men added.
+
+**Found.** The page lists each man by initial and surname and stops at 42 (eight of ten clubs show exactly 42). The clubs' own sites still list men it leaves out: Gloucester's "Cherry Whites confirm 2026/27 playing squad" has Ford-Robinson, Will Joseph and Hathaway; Northampton's and Leicester's player pages have Langdon, Iyogun, Clare, Ilione and Dan Kelly. So absence from the page was not taken as a departure. The Premiership had already had the 2026-27 window applied (verified.ts, earlier rounds), and 10 Dec agreed with it on the big names: Furbank at Harlequins, Fin Smith at Northampton.
+
+**What changed.**
+- Moves: Joseph Dweba to Exeter (both old listings), Richie Asiata from the Reds to Leicester (leicestertigers.com signing story), Carwyn Tuipulotu from the Scarlets to Exeter, James Lang from Edinburgh (pinned gone in October) to Harlequins.
+- Departures announced by club or union: Greg Peterson (retired), Ollie Hoskins (retired), Kapeli Pifeleti (Saracens: "departs"), Tom Ellis (Sale's departures list).
+- Added: 45 men (additions.ts PREM_2627) whose club profile (or all.rugby) gave a full name, an age or date of birth and a country, most of them academy graduates now in the senior squad. Not added, for want of a stated country or age: most of Gloucester's, Bristol's and Saracens' young men and Newcastle's (whose profiles say only "United Kingdom"); they stay generated. Six Northampton names on the page (Ainsworth-Cave, Scola, Ulcoq, Lumley, Pater, Weimann) are already in the game as Northampton academy names (prospects.ts) and were not added twice (namedup caught it). Franco Molina is on Newcastle's page and in additions.ts at the Force from an earlier round: the sources disagree and he is left where he was.
+- Fin Smith: at Northampton in every new world tried (six seeds, six clubs) and still there after six weeks; real life agrees (Northampton's page; rugbydatabase has him playing for them on 24 Oct 2026). The report was not reproduced on 1.9.21 data. What can free a man like him: a world-build contract runs one to three seasons, and at the summer rollover an AI club renews an expiring man on a coin flip (rollover/contracts.ts, rng < 0.5, less for a dear man at a club that cannot pay). That is the free-agent rule Stage 2 owns; flagged to it here, not changed by Stage 3.
+
+**Spot checks.** The added men are each from their club's own profile page (URL on every row). squad2627probe now also holds five a club for eight Premiership clubs (Fin Smith, Mitchell and Pollock at Northampton; Furbank, Marcus Smith and Lang at Harlequins; Dweba and Slade at Exeter; Asiata at Leicester; Hoskins, Pifeleti, Ellis and Peterson gone).
+
+**Checks.** dataaudit, squad2627probe, namedup passed on the committed tree; frontrowsquadprobe, squadshapeprobe and a quick bandcheck (49.3 points, 6.51 tries, 53.7% home, 1.8% draws, 6.4% blowouts) passed on it with the six Northampton duplicates still in. Fingerprint rebaselined for this data.
+
+### 12 (continued). The URC: not done
+
+Not started in this stage: the Top 14 and its 30 club pages, the names and the rankings took the time. The method is ready to repeat (read each club's squad page through the research agent, compare by name, find leavers on every other page, then pins and additions), and the URC's 2026-27 window from October (verified.ts, research of 18 Oct 2026) stays as it was. Pro D2 was done only where a Top 14 man landed (51 moves include Pro D2 clubs).
+
+### Files and commits (Stage 3)
+- 6de73e8 and 28a511c: the Top 14 (src/data/additions.ts, src/data/verified.ts, src/game/match/selection.ts one hunk, scripts/squad2627probe.ts new, scripts/fingerprint.ts).
+- 92348f4: names (src/game/namepools.ts new, nations.ts, data/leagues/jl1.ts, academy.ts, rollover/ageing.ts, rollover/squads.ts, rollover/intake.ts and newgame.ts one line each, scripts/regenprobe.ts new, scripts/fingerprint.ts).
+- ebc45bd: rankings (src/game/natrank.ts, tests/natrank.test.ts new).
+- 3d8628e: tests/dec3feedback.test.ts, the South African names test (see below).
+- The Premiership and these notes: the last Stage 3 commit.
+
+### A unit test the names change broke (reported by Stage 1)
+tests/dec3feedback.test.ts, "never pairs an Afrikaans first name with a Nguni or Sotho surname", failed on "Siyabonga Zwane". The game was right: Zwane is one of the Nguni surnames namepools.ts added, and regenName drew it for a Nguni first name. The test kept its own copy of the 1.9.19 surname list; it now adds KIN_MORE_RSA.last to it. The assertion is unchanged, so the test was stale rather than weakened.
+
+### Not run
+The full Gate (engine probes in eight shards, the browser harnesses). Run here on each committed tree: type check, orphancheck, textlint, dataaudit, namedup, genprobe, intlaudit, squadshapeprobe, frontrowsquadprobe, genderprobe, squad2627probe, regenprobe, rankprobe, quick bandcheck, fingerprint, and the unit tests migrate, determinism, fingerprint, openlist, career, gloucester2627, cymru, intl1916, intlstart, natrank, natwin, natera. A full `npm test` was started and stopped by the 30-minute limit on two shared cores.
+
+### 12 (continued). The URC (done after the notes above; this replaces "The URC: not done")
+
+**Source.** The URC match centre's 2026/27 squad page for each of the 16 clubs, https://stats.unitedrugby.com/clubs/<club>/players (benetton, connacht, edinburgh, glasgow-warriors, leinster, munster, ulster, zebre-parma, vodacom-bulls, cardiff-rugby, dragons-rfc, lions, ospreys, scarlets, hollywoodbets-sharks, dhl-stormers), read 10 Dec 2026: 47 to 64 names a club, the academy men registered with the squad included, so unlike the Premiership's pages an absence means something. Each new man's details are his URC profile (birthday, birth country, this season's carries and tackles); a prop's side is all.rugby's.
+
+**What changed.**
+- Batch 1 (7617504): 8 moves between URC clubs (Mbonambi to the Stormers, Matanzima and Hartzenberg to the Sharks, Sithole to the Bulls, Nott to Cardiff, Blacker to the Scarlets, Efan Daniel to the Ospreys, O'Conor to Edinburgh) and departures for men on no URC page (Owen Lane, Kirby Myhill, Billy Burns, Max Nagy, Jannes Kirsten, Leon Brown, Santiago Cordero, Andrew Warwick, Aidan Morgan and others; Atuanya's old plain pin turned to gone). Six old hand-added rows taken out.
+- Batch 2 (e56a724): 91 men added (additions.ts URC_2627), each with a birthday and a birth country on his URC profile and ten or more carries and tackles this season. Batch 1 had wrongly taken out six men the pages spell differently (Dave McCann, Michael Lowry, Bautista Stavile Bravin, Jacopo Botturi, Rodrigo Martinez Manzano, Manu Tshituka): all six put back.
+- Kept where two sources disagree: Menoncello (Toulouse's LNR page and Benetton's URC page), Whitcombe and Dan Kelly (Leicester's profiles and Edinburgh's and Munster's pages), Henry Walker (Northampton and Ulster), Ben White (Toulon and Edinburgh), Franco Molina (Newcastle and the Force). The 1.9.19 player-supplied Sharks and Lions men (Siyaya, Bester, Mnebelele, Felix) are on the URC pages under their own spellings and stay.
+- Not added: men with no birth country or no game this season, Ross Moriarty (the profile gives England, his birth country; he is capped by Wales, and the rule is one country from the source, not a guess), and stale listings: Ma'a Nonu (born 1982) on the Sharks' page and Hyron Andrews, who died in October (DECEASED in verified.ts), on the Lions'. Welsh academy men on a URC page and already in a Super Rygbi squad (dual registration) stay at their Super Rygbi club.
+- nat is the birth country the URC profile gives. For a few men that is not the Test country they may choose (Connacht's Sean O'Brien and Leinster's Niall Smyth were born in the USA, Caspar Gabriel in Austria); recorded as given.
+- scripts/namedup.ts: the namesake budget 30 to 31, for two real Sean O'Briens (Munster's centre, Connacht's flanker).
+
+**Spot checks.** squad2627probe holds eight URC clubs: the moved men at their new clubs, Kolisi, Etzebeth, Stockdale, Lowry and McCann, Flannery, Beirne, Crowley and Casey where the pages put them, and Lane, Myhill, Burns, Nagy, Kirsten, Warwick and Morgan gone.
+
+**Checks.** On the committed tree: dataaudit, namedup, squad2627probe, frontrowsquadprobe, squadshapeprobe, genprobe, intlaudit, orphancheck, type check; quick bandcheck 49.4 points, 6.52 tries, 54.0% home, 1.7% draws, 6.3% blowouts; fingerprint rebaselined after each batch.
+
+### 12 (continued). The Premiership gaps, from second sources
+
+The men on premrugby.com's pages whose club profile gave no country or age were looked up on their EPCR player page (epcrugby.com, which gives birthday and country) or all.rugby, checking it was the same man at the same club. 44 added (additions.ts PREM_2627_B): Bristol 16, Gloucester 14, Saracens 10, Bath 3, Exeter 1. Left out: where the two sources disagreed (Harrison Bellamy's and Max Knight's birthdays, Charlie Poynton's country), where no birthday was found (Newcastle's young men, Harlequins' Staples, Streeter and Elliot Williams), where a prop's side was not given (Claudius Wheeler, Ciaran Knight), and Sonny Goode, already a Northampton academy name. namedup's budget 31 to 32 for two real Harry Taylors (Gloucester's flanker, the Cornish Pirates' prop). Checks on the committed tree: dataaudit, namedup, squad2627probe, frontrowsquadprobe, fingerprint (rebaselined), quick bandcheck 49.3 points, 6.51 tries, 54.9% home, 1.8% draws, 6.0% blowouts.
+
+### Stage 3 totals
+- Top 14: 177 added, 78 pinned (51 moves, 27 out), 4 older pins corrected, 3 rows out.
+- Premiership: 89 added (45 + 44), 4 moves, 4 announced departures.
+- URC: 91 added, 8 moves, about 25 out; six wrongly removed men put back in the same evening.
+- Later commits: 7617504 and e56a724 (URC), and the commit carrying these lines (Premiership second sources and the notes).
+
+## Stage 2: balance (feedback 8 Dec)
+
+The report: a Bayonne player on 1.9.20 found the game too easy once he had the right tactic (Vannes 57-3, wins away at Connacht, Clermont and Joburg, one loss); an in-game report showed 29-0-11 and the title in season one. A second report (coordinator, 10 Dec) showed the other end: a title in season one, then 4th, then board 26 and fans 30 by season four. So the aim was season one a little harder, and seasons two to four no harder. 1.9.20 is how the owner wants the game to play: everything here is a tune, and every change has a probe.
+
+### 7. The AI did not adapt
+**Cause.** The analyst coach (oppcoach.ts) read the manager's dials and moved the opposition's dials a shade, which nobody could feel, and no AI coach ever changed his defence. The styles' matchup (styles.ts MATCHUP) is where a habit pays: width is two steps up against the choke tackle, and the French league plays the choke and man-to-man most weeks. A manager who found width in France found it against nearly every side for a season.
+**Change.** `counterStyle`: once the manager has played the same attack for more than eight club matches this season, winning at least half, a share of coaches (10% more each match after that) set their defence for that match against it: an analyst or reactive coach picks the best of the five, a stubborn one only after losing to him last time, and only from his own two. A countering side's defence is 3% sharper for the day. The plan is set for one match and taken off after, and the pre-match report and the preview say it in words in six languages ("They have studied your recent wins and changed their defence: the drift to stop the wide game."). `styleStaleness`: an attack played more than five club matches in a row loses 0.5% of the attack a match, to 3% at most. A change of attack clears both at once, and after the coordinator's note on the swing the habit is counted per season only (`atkRun.season`): a new season starts every count at nothing, so a manager who cruised is not a marked man the next year.
+**Tests.** `scripts/adaptprobe.ts` (new, LONG): thirty matches, the second fifteen the same fixtures and dice as the first, each played twelve times with the league's reading on and off. Final run on the shared tree: Toulouse with a fixed attack 72.8% in the first fifteen, 68.3% in the second (unread: 75.0% both); a varied attack 72.2% both halves, with every score identical on and off. Bayonne, a mid club that wins under half, is only touched by staleness: 42.2% then 40.6% (unread 42.8%).
+**Four seasons** (`scripts/seasonswing.ts`, a reporter: best available XV every week, every contract renewed, width and drift all career; three seeds; before is the 1.9.20 tree, after is this build before the contract change in item 8):
+- Toulouse before: finish 1.0, 1.7, 1.3, 1.7; won 29.3, 28.7, 28.7, 27.7; board 92, 98, 99, 89.
+- Toulouse after: finish 1.0, 2.7, 1.0, 1.0; won 27.0, 25.0, 26.3, 27.3; board 95, 75, 98, 97.
+- Bayonne before: finish 7.7, 10.0, 9.0, 10.0; won 15.7, 14.3, 12.0, 11.7; board 62, 55, 41, 41.
+- Bayonne after: finish 7.7, 8.0, 9.5, 9.0; won 14.7, 13.5, 14.5, 13.0; board 54, 47, 53, 40 (one of three sacked in season two).
+- Bayonne after with item 11's mood rules off (four seeds): board 62, 58, 44, 41, two sacked in season four.
+Season one is harder at the top club (about two wins fewer), and seasons three and four are no harder. Toulouse's season two read worse in this sample, but single seasons swing hugely with the seed (Bayonne seed 19 went 3rd, 2nd, 7th, 12th before and 12th, 3rd, 2nd, 7th after), so three seeds cannot settle it; the slump exists on 1.9.20 too (Bayonne's board 62 to 41).
+**The board after a title.** Not changed. The aim comes from the club's reputation (chairman.ts demandedFinish), and the title is only demanded of the best squad in the league; the season-long reading (board.ts boardReadsTheTable) sours faster than it warms. The 1.9.20 Bayonne runs show the board falling with the results, not with a raised bar.
+
+### 8. Season-one free agents were too strong
+**Cause.** Three doors. (1) The 33 generated free agents of 1.9.16 had a top band of 63 to 70 in every world: below the average senior in a top flight, but a star in the Championship (average 51). (2) A data row a club's 2026-27 list leaves out opens as a free agent: Bristol's women carry five, one rated 78. (3) After the first summer: at the rollover an AI club renewed an expiring man on a coin flip (rollover/contracts.ts, 50%, less for a dear man at a club that cannot pay), so half the world's stars out of contract walked every summer, and the AI only ever signed free agents rated 85 or more. Fin Smith himself is at Northampton in every new world (Stage 3 checked six seeds); the third door is the likely way he became free.
+**Change.** `startFaCap` (the average senior in the manager's league) caps every generated band; `placeStartStars` puts any international (2026 squad, capped, or marked) or above-ceiling free agent with the AI club nearest his level that has room, never the manager's, after the real squads are applied. At the rollover an AI club keeps a man in its best 23 or an international nine times in ten (a little less at a board that cannot pay). The AI free-agent boards also sign a current international from 75.
+**Tests.** `scripts/freeagentcap.ts` (new): eight new worlds, men's and women's, three tiers: nobody above the ceiling (Championship best was 70, now 51; Bristol women's best was 78, now 70), no international, at least 20 to sign. Three seasons at Northampton, counting free internationals and men of 80+ at every window week: 17.2 a week and 69 at worst on 1.9.20, 3.6 and 27 now.
+
+### 9. Too many top prospects at one club
+**Cause.** Not the intake, mostly. The eight unattached gems of a new world (ceilings 84 to 98) and the three a summer after were the manager's alone: the AI youth hunt read only men with a club, and the AI free-agent boards only seniors of 85. And no prospect ever said no to a club already full of them. The agency list also shows only under-21s who have played senior rugby, so a manager who plays his kids shows them and an AI academy's unpicked boy does not; that stays (the scouting fog). Separately the manager's intake made wonderkids at 13% a boy before any building, against 2% at every AI club.
+**Change.** `hoard.ts`: one of the world's top 20 under-21s (true ceiling) will not join a club that already holds three of them, for the manager (fee, terms, free agent, pre-contract: "{name} wants first-team rugby. With 3 of the world's best young players already at the club, the answer is no.", six languages) and the AI alike. `aiProspectSignings`: a free prospect is signed by an AI board with a 10% chance a window week and 3.5% otherwise, so the manager's scouts still get first go. Intake: the manager's wonderkid chance is 5% plus 3 points a level of the academy (level 3 is the old 14%), and AI clubs follow their own academy around the old 2%; the Infrastructure line now says the right figure.
+**Tests.** `scripts/hoardprobe.ts` (new, LONG): an all-seeing manager with a bottomless budget buys the best ceilings every window for three seasons: the most any club held at a season's end was 3 (he bought 12 and was refused 279 times). A manager who never looks: 7 of the 8 first-morning gems at AI clubs by week 30 (before: none, ever).
+
+### 10. Stamina outweighed ability
+**Cause.** Condition was read twice: the tank and the last quarter, and also every man's craft (match/selection.ts, 22% of every attribute in the units at 0% condition). At 25% condition a side of 75s lost to fresh 50s 32% of the time.
+**Change.** `CRAFT_COND_FLOOR` 60: below 60% the craft costs no more; the tank, the late-game band and the post-match floors are untouched. The tired-starters line on Selection shows from two tired starters and in the risk colour, not the grey of a footnote.
+**Tests.** `scripts/fatiguecap.ts` (new), 200 matches a row, final run on the shared tree: fresh 50s against 75s at 35% condition 27.5% before, 18.0% after; at 25%, 32.0% and 16.5%; fresh 75s against tired 75s 90.0% and 85.5%. condition.test unchanged and passing.
+
+### 11. Morale had no bite
+**Cause.** The engine read only the starting XV's mean mood, about 3% either way, so a squad of sulking reserves cost nothing on the field. A losing run cost only the men who played half a point, and the weekly drift put everyone back. A talk that went down badly cost at most 0.4. The tension emails were the tabloid feud (gossip.ts), sparked at random between two clashing personalities whatever their mood, with "still frosty" sequels on the same dice.
+**Change.** `harmony.ts`: the senior squad's harmony (mean mood less 0.2 for each open rift or feud) costs the manager's side 1.5% a point under 5.5, and a sour XV now costs 1.5% a point under 6.5 (a happy one still gains 0.9%). Two defeats in a row lower the mood the squad drifts toward by 0.4, each one after by as much again, to 1.2 (season/training.ts). A talk that went down badly costs up to 0.8, more after a defeat. A feud only sparks between two men at 5.5 or under, and the sequel only while one of them is. The manager's club only; AI squads are as they were.
+**Tests.** `scripts/moodbite.ts` (new, LONG), each part with the rules on and off in one build: the same squads on the same dice, content (7.5) against sour (3.5): a sour room cost 4.2 points of margin a match before and 7.1 after (a content room unchanged). After six defeats the squad's mood is 3.00 against 3.33 before. A bad talk then a defeat: -0.40 before, -0.80 after. Two seasons with the squad kept content: 8 feud stories before, 0 after; left to run, 3 stories about two content men before, 0 after.
+
+### Checks
+On a tree of HEAD plus these changes only: fingerprint unchanged (no rebaseline), bandcheck passed (49.5 points, 6.52 tries, 54.6% home, 1.7% draws, 5.9% blowouts), `npm test` 96 files and 682 tests passed. On the shared tree at the end: typecheck, lint, textlint, langparity, keyprobe, orphancheck, fingerprint, adaptprobe and fatiguecap passed. teamtalkprobe fails four checks (two "drew nothing from the match rng", one on the underdog's cost) on 1.9.21 HEAD without these changes too: not this stage's, flagged.
+
+### For the owner
+- The counter's strength (READ_FROM 8, READ_STEP 0.1, COUNTER_DRILL 3%, oppcoach.ts) costs a dominant fixed-tactic club about 4 to 7 points of win rate late in a season. Stronger or weaker is one number.
+- The hoard rule makes a top prospect turn the manager down when he already has three. Is three right, and should the line count only the agency's visible list?
+- The feud emails are now rare in a squad that is mostly content. If the room should feel busier, the spark chance (5.5% a week) can rise without breaking the rule that it is about unhappy men.
+- The season-two-to-four swing needs a bigger sample than two shared cores allow (seasonswing with ten seeds or more).
+
+### Files and commits (Stage 2)
+fed13c8: oppcoach.ts, tendency.ts, styles.ts, oppreport.ts, match/begin.ts, model/types.ts, season.ts, newgame.ts, rollover/contracts.ts, rivalbids.ts, ai.ts, hoard.ts (new), rollover/intake.ts, match/selection.ts, match/setup.ts, harmony.ts (new), season/training.ts, teamtalk.ts, gossip.ts, the six locales, Preview.tsx, Selection.tsx, Infrastructure.tsx, scripts/suite.sh, and the probes adaptprobe, freeagentcap, hoardprobe, fatiguecap, moodbite and the reporter seasonswing. These notes: the next commit.
+
+## Also in 1.9.21 (10 Dec, alongside the three stages)
+- **iPhone portrait only.** A player (Discord, 4 Dec) found the menus "very zoomed in" with the phone sideways. `packaging/ios/scaffold.sh` now rewrites the iPhone orientation key to portrait on every run; iPad keeps all four. Android was always portrait. Run the scaffold before the next iOS build.
+- **iOS purchase failures say why.** A heal purchase came back "unreachable" with no reason, because every StoreKit throw fell into one catch. `PhaseBilling.swift` now catches network, storefront, not entitled, store fault and purchase-set-up errors separately and sends a fixed word as `code`; `storekit.ts` passes it to the report's failed: line. Not compiled here (no Swift toolchain): the next Xcode build is the check.
+- **The feedback report** carries a `sent` date (the version line is the build's time, so two reports from one build read the same), labels the device-wide counts ALL CAREERS, and puts phone or tablet on the platform line to pay for the label inside the mail body. `feedbackprobe` and `feedbackui` pass.
+- **Room to sign on day one.** With the 2026-27 squads, five clubs (three Premiership, two URC) opened at exactly 46, the registration limit, so a manager there could sign nobody. A new world now moves up to two more under-22 seniors to the academy where the shirt minimums allow (`OPEN_ROOM` in newgame.ts). Nobody is released for it. This fixed the free-agent, Pro challenge and economy tests that the new squads had broken.
+- **Gloucester test** relaxed from top five to top six on their best 23: Dweba really left for Exeter, and generated filler rated 71-73 gave way to real signings rated at the club median. Gloucester sit sixth by 0.1. Owner to rule.
+- **teamtalkprobe** fails the same 4 checks on 1.9.20 (af4f8f9) as on this branch: not a 1.9.21 regression. Three of them assert the talk draws nothing from the match dice, which Stage 1 now changes on purpose (every decision stirs the dice); the probe needs rewriting to the new rule.
+
+## Parked for later (owner, 10 Dec)
+- **Affiliated clubs abroad** for young players with guaranteed minutes (Discord, 7 Dec), and the smaller **loan playing-time promise** with an early recall if it is broken. Owner: "Wait for affiliate", so both go together in a later version.
+- **Full-match pitch view** during matches (Discord, 4 Dec): that is the 2.0 live match.
+
+## Owner follow-ups, 11 Dec (data)
+
+### 15. Rugby World's Top 50 are the game's 50 dearest men
+
+**The list.** Rugby World's "Top 50 Men's Rugby Players in the World", counted down online from 16 to 24 November 2026 and printed in the issue on sale 24 November (Jack Willis, Player of the Year 2026). Index page: https://www.rugbyworld.com/news/the-rugby-world-top-50-mens-rugby-players-in-the-world-the-definitive-list-of-rugbys-50-best-players-right-now-186566, with the eight countdown pages it links (50-41 to 1). All 50 were read from rugbyworld.com itself on 11 Dec 2026; nothing came from second-hand reports.
+
+1 Jack Willis (Toulouse), 2 Malcolm Marx (Kubota Spears), 3 Ardie Savea (Blues), 4 Louis Bielle-Biarrey (Bordeaux-Bègles), 5 Antoine Dupont (Toulouse), 6 Pieter-Steph du Toit (Toyota Verblitz), 7 Jordie Barrett (Hurricanes), 8 Dan Sheehan (Leinster), 9 Finn Russell (Bath), 10 Thomas Ramos (Toulouse), 11 Thomas du Toit (Sharks), 12 Damian McKenzie (Chiefs), 13 Cheslin Kolbe (Stormers), 14 Will Jordan (Crusaders), 15 Cam Roigard (Hurricanes), 16 Jasper Wiese (Urayasu D-Rocks), 17 Ox Nché (Sharks), 18 Maxime Lucu (Bordeaux-Bègles), 19 Len Ikitau (Brumbies), 20 Tommy Freeman (Northampton), 21 Ollie Chessum (Leicester), 22 Jac Morgan (Gloucester), 23 Tom Willis (Bordeaux-Bègles), 24 Damian Willemse (Stormers), 25 Damian de Allende (Wild Knights), 26 Matthieu Jalibert (Bordeaux-Bègles), 27 Sacha Feinberg-Mngomezulu (Stormers), 28 Fraser McReight (Reds), 29 Tadhg Beirne (Munster), 30 Tommaso Menoncello (Toulouse), 31 Emmanuel Meafou (Toulouse), 32 Codie Taylor (Crusaders), 33 Fin Smith (Northampton), 34 Eben Etzebeth (Sharks), 35 Jiuta Wainiqolo (Lyon; the magazine prints "Juita"), 36 Sione Tuipulotu (Glasgow), 37 Maro Itoje (Saracens), 38 Tomos Williams (Saracens), 39 Santiago Carreras (Bath), 40 Kyle Steyn (Glasgow), 41 Harry Wilson (Reds), 42 Jamison Gibson-Park (Leinster), 43 Warner Dearns (magazine: Hurricanes), 44 Andre Esterhuizen (Sharks), 45 Fabian Holland (Highlanders), 46 Charles Ollivon (Toulon), 47 Wilco Louw (magazine: Bulls), 48 Ellis Genge (Bristol), 49 Julien Marchand (Toulouse), 50 Pablo Matera (Honda Heat).
+
+**Clubs.** All 50 are in the data, each at a real club; 48 at the club the magazine names. Two differ and stay as Stage 3 had them:
+- Warner Dearns stays at Toshiba Brave Lupus. He won Super Rugby 2026 with the Hurricanes (the magazine's label), and RugbyJP reported his return to Toshiba for League One 2026-27 (the source on his row in additions.ts). The game's season is 2026-27.
+- Wilco Louw stays at the Stormers. The magazine's label and photo caption are from his Bulls years; the Bulls' URC 2026/27 squad page (stats.unitedrugby.com/clubs/vodacom-bulls/players, read 11 Dec 2026) does not list him, and the Stage 3 URC read kept him at the Stormers.
+- Malcolm Marx is "set to join the Bulls next year" (the magazine): at the Spears for 2026-27, as built. Menoncello was already at Toulouse (Stage 3). The Harry Wilson and Julien Marchand who are listed are the Reds' No 8 and Toulouse's hooker; the generated namesakes at Exeter and Aurillac are untouched (the match is by name and club).
+
+**How a price is set (before).** `playerValue` (attributes.ts) reads ability (ca cubed), an age curve by position, form, years left on the contract and caps. A new world prices every man once (newgame.ts), the weekly training pass reprices with form and contract (season/training.ts), the summer reprices with age (rollover/ageing.ts), and the scouts read the same formula on their own estimate (scout.ts seenValue). The age curve is steep, so the list's older men were cheap: Pieter-Steph du Toit was the 2,988th dearest man in the world.
+
+**The mechanism.** A floor, not a rescale (src/game/stars.ts, new). Each listed man carries his rank (`Player.star`, set by `markStars` at the very end of a new men's world, no rng). His price is the larger of the normal price and a ladder value: 18m at #1 down to 12m at #50, an even ratio per place, times the form factor every price uses. The floor fades with the seasons: whole in season one, 75% in the second, 50% in the third, 25% in the fourth, gone in the fifth, when a listed man is priced like anyone else. Nobody else's price changes. The ladder's foot sits 15% above the dearest unlisted man (Tom Curry, 10.43m). Club budgets top out at 6.5m (Toulouse), and AI bids need 80% of a man's value in budget, so nobody could afford a 10m man before either. The economy loops (econexploit) are unchanged.
+
+**Before and after** (a new world, seed 11; rank by value among men):
+
+| player | before | after |
+|---|---|---|
+| Jack Willis (#1) | 7.24m, 86th | 18.00m, 1st |
+| Antoine Dupont (#5) | 10.14m, 3rd | 17.41m, 5th |
+| Pieter-Steph du Toit (#6) | 1.82m, 2,988th | 17.27m, 6th |
+| Eben Etzebeth (#34) | 1.95m, 2,764th | 13.70m, 34th |
+| Kyle Steyn (#40) | 3.07m, 1,448th | 13.04m, 40th |
+| Pablo Matera (#50) | 3.31m, 1,169th | 12.00m, 50th |
+| Tom Curry (unlisted) | 10.43m, 1st | 10.43m, 51st |
+
+**Ratings.** The list's men should be among the very best at their positions, and 14 were rated lower than that. Each is lifted to 87 or more (higher near the top), and each row carries a comment: Jack Willis 88 to 93 (the best flanker in the game now, two-time Top 14 player of the year), Malcolm Marx 91 to 92, Jasper Wiese 86 to 89, Maxime Lucu 85 to 89, Ollie Chessum 87 to 88, Tom Willis 82 to 88 (Premiership player of the year 2025-26), Kyle Steyn 81 to 87, Andre Esterhuizen 82 to 87, Jiuta Wainiqolo 84 to 87, Harry Wilson 86 to 87, Charles Ollivon 86 to 87, Wilco Louw 86 to 87, Julien Marchand 86 to 87, Pablo Matera 85 to 87. They are not forced into the top 50 by rating: a 34-year-old Etzebeth at 92 and a 23-year-old Fin Smith at 88 are both right. All 50 are now 87 or more.
+
+**After the start.** The weekly reprice and the summer reprice pass the floor, so form moves a listed man's price both ways (a 10 adds a quarter, a 1 takes 15% off) and the seasons take the floor away. A save from before this change has no `star` field and keeps its prices.
+
+**Tested.** tests/rwtop50.test.ts (new): every listed man in the world once at his club; the 50 dearest men of a new world are exactly the 50; Spearman's rank correlation with the list of 0.95 or more (it is 1.0: the exact order) with Jack Willis first; the 51st at no more than 90% of the 50th (he is at 87%); every listed man rated 87 or more and Willis the best flanker; the price moves with form, fades over the seasons and is gone in the fifth; an unlisted man's price is untouched; the ladder falls at every place.
+
+**A test the change broke.** tests/intl1916.test.ts took the best-rated Englishman for a call-and-drop check. That is now Jack Willis, whom England may not pick (he plays in France), so natCallUp refused him. The game was right: the test now takes the best home-based Englishman, and the assertion is unchanged.
+
+### 16. Gloucester are playing well
+
+**Real form.** Second in the PREM after six rounds (ESPN table, read 11 Dec 2026): Leicester 26, Gloucester 21 (won 4, lost 2, +98, 214 points and 31 tries, the league's best attack), Saracens 21, Bristol 20, Northampton 18, Bath 17. RugbyPass: a 48-0 over Harlequins to go top in October (Loader and Jac Morgan among the scorers) and a 53-21 over Newcastle (Will Joseph, George Barton with a try and five conversions, Dewi Lake, Loader, Charlie Atkinson).
+
+**What changed** (src/data/leagues/prem_a.ts, urc_b.ts; source on each row):
+- Will Joseph 72 to 80, and now an international: England's starting left wing this November, five tries against Japan, kept for New Zealand (PA via Express & Star, 19 Nov 2026). He was the clearest miss in the squad.
+- Charlie Atkinson 76 to 79 (the fly-half the side runs through, Rugby World's PREM preview).
+- George Barton 74 to 77, Ben Loader 76 to 78, Dewi Lake 84 to 85 (captain).
+- Left at the club median: the 2026-27 signings Jack Innard, Eliot Salt, Harry Taylor, Freddie Thomas (69). Nothing read on 11 Dec rated any of them above that, so they stay. Ciaran Knight is still not in the game (no source gives his side of the scrum, as Stage 3 found).
+
+**Result.** Best 23: 77.4 (sixth) to 78.1 (third). Bath 80.8 and Saracens 80.1 stay above, then Gloucester, Bristol 77.9, Sale 77.8. tests/gloucester2627.test.ts is back to `toBeLessThanOrEqual(4)` (top half) with its comment rewritten; the "Bath and Saracens still the benchmark" check still holds.
+
+### Checks
+On the committed tree: typecheck, lint, dataaudit, namedup, squad2627probe, intlaudit, genprobe passed. The fingerprint is unchanged, so there was no rebaseline (its six fixed-seed matches do not use these men). Quick bandcheck passed after both items: 49.2 points, 6.48 tries, 54.2% home, 1.9% draws, 5.6% blowouts. `npx vitest run` (with the other agent's uncommitted balance work in the tree): 100 files, 708 tests. 707 passed first time; the one failure was intl1916 (above), which passes after its fix.
+
+### Files and commits
+- a8fd13a: src/game/stars.ts (new), attributes.ts (playerValue's floor), model/types.ts (`Player.star`), newgame.ts, season/training.ts, rollover/ageing.ts, scout.ts, the 14 rating rows (additions.ts, leagues/jl1.ts, prem_b.ts, srp_b.ts, top14_a.ts, urc_a.ts, urc_b.ts), tests/rwtop50.test.ts (new).
+- 0fd20f8: Gloucester (leagues/prem_a.ts, urc_b.ts, tests/gloucester2627.test.ts).
+- 0754784: tests/intl1916.test.ts.
+- These notes: the next commit.
+
+### For the owner
+- The ladder (18m to 12m) and the fade (a quarter a season) are two numbers each in stars.ts. The list is 2026's; next year's list would be a new table, not an edit of this one.
+- Wages were not touched: a listed man's wage is still his ability and age. If the 50 should also be the best paid, that is a separate change.
+
+## Owner follow-ups, 11 Dec (balance)
+
+The owner's answers to Stage 2's three questions: the AI counter "should be worked out", the prospect cap "should be more random", and feud emails "occasional".
+
+### A. The counter is worked out from the evidence
+**Change** (oppcoach.ts habitRead, tendency.ts). The fixed rule (nobody reads before eight matches, 10% more coaches a match, 3% defence, staleness 0.5% a match to 3%) is gone. The game now keeps this season's tape on each attack the manager plays (`atkSeason`: matches, wins, summed margin, and the clubs that faced it). A coach's read of the attack he played last time is the product of four things:
+- clarity: its share of his season (nothing at 40% or less, all of it at 100%), and it must be his attack two matches running (two thirds) or three (all);
+- evidence: matches seen this season, a coach who met it counting two more each time, as 1 - e^(-seen/10);
+- success: half from the win rate (nothing at 40%, all at 80%), half from the average margin (all at 12 points); a losing habit is not read;
+- the coach: analyst 1, reactive 0.85, stubborn 0.45, times 0.6 to 1.0 by the club's analysis suite (briefing, 0 to 5).
+
+The read (0 to 1) is how often he sets his defence against it (a hashed coin, no rng) and how hard (3% defence at a full read), and the attack loses up to 3% of its edge against a coach who has read it, whether he moves his defence or not. Per season; a change of attack clears it at once. The pre-match report and the preview add a line on how well they have read you (a little tape, studied, inside out; six languages) above the counter line.
+**adaptprobe** (Toulouse, fixed attack, 30 matches x 12 on the same dice; unread 75.0% in both halves):
+- before (8 Dec rule): 72.8% first fifteen, 68.3% second (cost 2.2 then 6.7 points);
+- after: 71.7% first, 70.6% second (cost 3.3 then 4.4). The opponent's read averaged 0.11 over matches 1 to 5, 0.39 over 6 to 15, 0.58 over 16 to 30, 0.81 at most.
+- varied attack: never read, every score identical on and off (as before).
+- Bayonne (wins under half): before 42.2% then 40.6% (staleness alone); after 42.8% both halves, the same as unread: a habit that is not winning is not worth reading.
+**seasonswing** (three seeds, four seasons, width and drift throughout; season means, finish / won / board):
+- Toulouse before (HEAD 7616fe0, the 8 Dec rule): S1 4.5 / 21.0 / 31 (two of three careers; seed 7 sacked in S1, seed 11 in S2).
+- Toulouse after: S1 2.3 / 25.0 / 87, S2 1.0 / 28.0 / 100, S3 2.5 / 25.5 / 92, S4 4.5 / 19.5 / 49 (seed 3 sacked in S2 after a title).
+- Toulouse with no counter at all (this build, ADAPT_OFF): 2.3 / 24.3 / 75, 2.7 / 28.3 / 84, 1.7 / 26.7 / 92, 2.7 / 25.0 / 74.
+- Bayonne before: 6.3 / 17.0 / 63, 7.7 / 15.3 / 59, 6.0 / 16.0 / 64 (one career); all three sacked by season four.
+- Bayonne after: 4.7 / 21.0 / 93, 7.7 / 15.3 / 64, 9.3 / 13.3 / 48, 6.5 / 16.5 / 61 (one sacked in S4).
+- Bayonne with no counter: 7.7 / 14.3 / 55, 4.7 / 21.0 / 87, 8.7 / 13.7 / 60, 6.3 / 16.0 / 61.
+The after and no-counter runs also carry items B and C, and the seasons diverge at the first changed match, so three seeds show the direction only: the old rule was the harsher one on this tree, and the new one sits close to no counter over a career while still costing a dominant one-tactic side about 4 points of win rate late in a season (adaptprobe).
+**Tests.** adaptprobe adds: a varied attack gives no coach anything to read; a coach who has seen little reads little; no read past 1; the clearest habit costs at most 9 points in the second fifteen. tests/habitread.test.ts (new): no tape and a varied season read nothing; more tape reads more; a losing habit is not read and a narrow one less than a dominant one; a change of attack and a new season clear it; a coach who met him reads more; an analyst reads more than a stubborn coach; the report's three bands.
+
+### B. A top prospect's no is a chance
+**Change** (hoard.ts hoardChance, ai.ts). The chance a top-20 under-21 turns a club down, by how many it already holds: 0 at one, 10% at two, 40% at three, 80% at four, 99% at five, certain from six. His character moves it in log-odds (ambitious +0.6, leader +0.3, professional +0.2, loyal +0.3 when he has a club, mercenary -0.7), so does being ready to play now (rated 65 or more, +0.25) and the men at least as good in his position there (+0.25 each past two, -0.5 to +0.75). His own lean counts fully up to three held, half at four, not at all from five, so nobody walks into a hoard. The answer is a coin hashed from the world, the man, the club, the season and the count: asking again gets the same answer until the count or the season changes. AI clubs use the same function. The refusal line is unchanged and now names the real count.
+**hoardprobe.** The curve across the world's top 20 (one world, moving n of them to one club): 0%, 17%, 53%, 84%, 99%, 100% at one to six held; at three held, ambitious 61% against mercenary 33%. The unlimited buyer over three seasons (two worlds): season-end holdings 6, 2, 4 (Bayonne) and 5, 3, 4 (Northampton); one season-end above five, none at seven or more; refused 290 and 277 times. Before: never more than 3. A manager who never looks: 8 of 8 first-morning gems at AI clubs by week 30.
+
+### C. Feud emails are occasional
+**Change** (gossip.ts dressingRoomFallout, harmony.ts). A new feud sparks at SPARK_SOUR 12% a week when two clashing men are unhappy (5.5 or under), and SPARK_CONTENT 5% a week when nobody is (a clash of characters; the other man is most often after the same shirt, with a new line in six languages, "a row over who wears the same starting shirt"). Seniors only, so the rift is always in the harmony the engine reads. Every story is a feud the game carries (0.2 off harmony, 0.9 off both men) until it heals (50% a week from the second week) or the manager brokers peace; the "still frosty" sequel still needs one of the two to be unhappy. One weekly draw as before.
+**moodbite** (two seasons each, seeds 3 and 31): content squad (mood held at 7.5) 1 and 3 new feuds, no sequels, all healed (yesterday 0, the pre-1.9.21 rule 4 and 2 stories); unhappy squad (held at 4.5) 8 and 9 new feuds plus 4 and 2 sequels. Over six more seeds: content 1.7 a season, unhappy 3.7. Every new feud story was a feud in the game's state that week and lowered harmony (one man was sold in the same week's rollover, which takes the rift with him). Parts one and two unchanged: a sour room costs 7.5 points of margin (2.9 before), a losing run leaves the squad at 2.83 (3.48 before).
+
+### Checks
+On the shared tree with all three items: typecheck, lint, textlint, langparity, keyprobe, orphancheck passed; fingerprint unchanged (no rebaseline: a fresh world has no tape, and the feud and prospect changes are outside the six fixed matches); quick bandcheck passed (49.2 points, 6.49 tries, 54.7% home, 1.8% draws, 5.6% blowouts); adaptprobe, hoardprobe and moodbite passed; `npx vitest run` 100 files, 708 tests passed.
+
+### For the owner
+- The read's scale: READ_SCALE 10 (matches of tape to 63% of a full read), OWN_MEETING 2, READ_SHARE 0.4, COUNTER_DRILL 3% and STALE_MAX 3% at a full read (oppcoach.ts). Toulouse's late read was 0.58 on average, 0.81 at the sharpest dugout.
+- The prospect curve is HOARD_ODDS in hoard.ts, one number a count.
+- Feuds: SPARK_CONTENT 5% and SPARK_SOUR 12% a week (harmony.ts).
+- seasonswing still needs ten or more seeds to say anything firm about seasons two to four.
+
+### Files and commits
+- 6d1546a (A): oppcoach.ts, tendency.ts, model/types.ts (`atkSeason`, `vsUser.k`), match/begin.ts, oppreport.ts, Preview.tsx, six locales (oppreport.readLight, readWell, readFull), scripts/adaptprobe.ts.
+- 96389ba (B): hoard.ts, ai.ts, scripts/hoardprobe.ts, tests/habitread.test.ts (new, covers A and B).
+- 6ee87b5 (C): gossip.ts, harmony.ts, six locales (news.riftShirt), scripts/moodbite.ts.
+- These notes: the next commit.
+
+## Owner follow-up, 11 Dec 10:20 (Top 50 pay and age)
+- **Best paid:** "Yeah best paid". A listed man's weekly wage floor runs from £16,000 at #1 to £13,500 at #50 (`starWage` in stars.ts), above the best unlisted wage (about £12,900 for a 92). Applied where a wage is set: the new world, the AI's renewals, the manager's terms, a transfer and a rival's bid. It fades with the price (gone by season five).
+- **Age:** "age should be a factor though - cheaper as older". `starAge`: full to 28, then 7% less a year (0.86 at 30, 0.72 at 32, 0.58 at 34, never under 0.4), on both the price floor and the wage floor. Neither goes under the band's base (£11.6m price, £13,500 wage), so all 50 still open as the 50 dearest and best paid, with the older men at the bottom of the band. Pieter-Steph du Toit (34, #6) now opens at the base, not £17.3m.
+- **Checks:** no capped club opens over its cap (Super Rugby and Japan clubs with listed men all under). `rwtop50` now checks the age-discounted order, that older is cheaper, and that the 50 are the best paid. 710 tests pass; fingerprint unchanged; bandcheck passes.
+
+## Owner follow-up, 11 Dec 10:41 (the AI reads more of your game)
+
+The owner: "the game must be challenging; opponents should learn how you play." Until now the league read only the manager's attack (item A above). Then at 10:47: "Don't give it away that they've read it. It shouldn't be impossible to win, just more of a challenge." Both are in.
+
+### What was built
+Every facet uses the attack read's rules, through one function (`readTape` and `coachRead`, oppcoach.ts): this season's tape only (`state.gameTape`, kept by tendency.ts with the result and the opponent of every club match), a call must be most of his season and two or three matches running, the read grows with the tape (a coach who met him counts it double), it needs the habit to be winning, an analyst reads more than a reactive coach and far more than a stubborn one, the analysis suite adds to it, a new season starts empty and a change clears it at once. Each effect is a fixed number times the read (0 to 1), and applies only while the manager still plays what was read, so a change on the day steps round it.
+- **Defence** (`counterAtk`). A coach who has read his defence picks the attack that beats it in styles.ts MATCHUP, on a hashed coin that comes up as often as the read (a stubborn coach only from his own two attacks), plays it that week (`vsUser.atk`, read by `stylesOf`, dials from ATK_PRESET) and is 3% sharper in attack at a full read (ATK_DRILL); the manager's defence loses 2% (DEF_STALE).
+- **Kicking game** (`kickKey`, `readCosts`). The call is the kick style he picked, or "heavy" with the kicking dial at 65 or more; a balanced, mixed kicking game is no habit. A read side's back three and chase cost him up to 5% of his kicking unit against touch-finding and the big boot, 3% at the breakdown against the contest kick, 2% of the attack against grubbers and cross-kicks (KICK_READ).
+- **Set piece: penalties** (`penReadCut`, scoring.ts `decide`, `kickToCorner`, `tapAndGo`). His answer to every kickable penalty is counted on the fixture (`penCalls`), standing call or touchline answer alike. A side that has read "corner" takes up to 12 points off the maul's try chance; "tap", up to 10 off the tap's. The posts are no habit: nobody can defend a kick at goal. The lineout and scrum calls were already read on their own tape (playbook.ts routineEffect, armsrace.ts), so they were left alone.
+- **Selection, lightly: the man at 10.** The engine has no per-player marking, so this is a unit layer, not a new subsystem: the fly-half on his sheet is kept on the tape, and a coach who has read that he runs the game every week puts a man on him, 1.5% of the attack at a full read (KEY_READ), only while that man starts at 10. A single strike runner was skipped: there is no natural hook that tells a strike runner from the rest without a new subsystem.
+- **It stiffens winners, not strugglers** (`formDamp`, coordinator's note from a real report: a title, then 4th, 16th, 13th). Every read, the attack's included, is halved after three defeats in his last five club matches this season, quartered after four, and halved in the bottom third of the table.
+- **Not said** (owner, 10:47). Neither the pre-match report nor the preview says they have read him, and there is no inbox tip. The lines added this morning (oppreport.readLight, readWell, readFull) and the 8 Dec counter line (counterDef) are gone from oppreport.ts and Preview.tsx, with their keys in six languages. The opponent's setup still shows as it always has: his dials on the preview, which move when he changes attack or defence. One older line remains and is not part of this work: `oppreport.readingYou` ("They have been reading our tape"), shown when the dial-reading analyst of 1.8 (analystShift) leans on him at a sharp report. Owner to rule whether it goes too.
+
+### Numbers
+**adaptprobe** (on HEAD with this work only, the other agent's in-match changes not in the tree; 30 matches x 12 on the same dice; ON every read, ATK the attack read only, OFF none):
+- Toulouse, one plan (width, drift, the corner every time, the same XV): OFF 68.3% in both halves; ATK 68.3% and 68.3%; ON 64.4% first fifteen, 62.2% second. The late cost is 6.1 points (owner's band 5 to 8), 3.9 early. Late reads averaged 0.45 on the attack and 0.51 at most on the rest.
+- Toulouse, never touches the tactics (the club's own plan as the new world gave it, penalties left to the game): 73.9% unread, 70.0% and 68.3% read (3.9 then 5.6 points).
+- Toulouse, varies attack, defence, kicking game and penalty call every match: 63.9% and 62.2% unread, 63.9% and 63.3% read. No attack, defence, kicking or penalty read ever; the one read is on the 10 he keeps picking (up to 0.75, 1.1% of the attack at most).
+- Bayonne (a mid-table side that wins 36% in this world) and Vannes (the weakest, 19%): every case identical read and unread. A habit that is not winning is not read, and the damp keeps a losing side untouched.
+- One match: the biggest single fall was 42 points and the lowest a clearly stronger side (75% unread) was left with was 33%, both on 12 replays, which is too few to hold to a line. So the ceiling: every read full at once (attack, defence, kicking, the corner, the 10, both counters), Toulouse away to each Top 14 side, 36 replays each: the lowest win chance a clearly stronger side was left with is 53% (Racing 92, 75% unread); Vannes 83% to 78%, Castres 78% to 56%. Nothing makes winning hopeless, and a real coach never reaches a full read (0.81 was the most seen).
+- The attack read alone costs nothing measurable in today's harness (it cost about 4 points this morning). Two things changed: the fixed plan now also goes to the corner, which moves the dice of every match, and the attack read is now damped for a side in a losing run. Most of the 6.1 points comes from the new facets.
+
+**seasonswing** (three seeds, four seasons, HEAD with this work only; finish / won / board, season means; sackings):
+- Toulouse, one plan, all reads: 2.0 / 23.3 / 70, 3.3 / 24.0 / 70, 4.0 / 24.0 / 73, 3.0 / 23.3 / 78; none sacked.
+- Toulouse, attack read only: 1.7 / 24.3 / 86, 3.7 / 24.7 / 89, 3.7 / 21.7 / 62, 2.7 / 25.0 / 75; none sacked.
+- Toulouse, no read: 2.0 / 26.7 / 88, 3.7 / 25.3 / 75, 3.7 / 21.3 / 46, 2.7 / 23.3 / 61; none sacked.
+- Bayonne, one plan, all reads: 6.7 / 17.7 / 60, 9.7 / 11.7 / 42, 12.0 / 10.5 / 27, 5.5 / 19.5 / 59; one sacked (seed 3, season three, after 2nd then 7th).
+- Bayonne, attack read only: 8.7 / 12.3 / 35, 8.7 / 16.3 / 42, 9.7 / 12.3 / 36, 13.0 / 9.0 / 13; one sacked (season four).
+- Bayonne, no read: 8.7 / 12.0 / 33, 3.0 / 20.3 / 82, 7.5 / 13.0 / 64, 7.0 / 15.0 / 64; two sacked (seasons three and four).
+- Never touches the tactics, all reads: Bayonne 6.7 / 15.7 / 58, 6.0 / 16.5 / 57, 3.5 / 18.5 / 70, 9.0 / 14.5 / 44, one sacked (season two); Toulouse 3.3 / 22.0 / 53, 1.7 / 21.7 / 50, 2.7 / 23.0 / 60, 3.3 / 22.0 / 42, none sacked.
+- Never touches the tactics, no read: Bayonne 5.7 / 16.3 / 65, 7.0 / 13.7 / 43, 8.7 / 15.3 / 42, 8.5 / 12.5 / 41, one sacked; Toulouse 4.0 / 18.0 / 22, 4.0 / 24.0 / 76, 6.0 / 21.0 / 39, three of three sacked by season four.
+Three seeds cannot separate these runs (one changed match changes the season), but nothing points to a stacking slump: Toulouse with every read finished 3.0 on average in season four with board 78, and the sackings sit in the unread runs as often as the read ones. The tape is per season, so nothing carries over.
+
+### Checks
+On HEAD plus this work only (a scratch worktree, since the other agent's in-match work was uncommitted in the shared tree): typecheck clean; fingerprint unchanged (no rebaseline: a fresh world has no tape); quick bandcheck passed (49.0 points, 6.46 tries, 54.1% home, 2.0% draws, 5.9% blowouts); `npx vitest run` 100 files, 715 tests passed; adaptprobe passed. On the shared tree: lint, textlint, langparity, keyprobe and orphancheck passed. `npm run typecheck` on the shared tree fails in src/game/match/aiadapt.ts, the other agent's uncommitted file, not this work.
+**Tests.** tests/habitread.test.ts: a one-plan winner is read on every facet, more with more tape and never past 1; a varied manager gives nothing; a losing habit is not read and a losing run halves the read; a change and a new season clear it; the posts are no habit; and the pre-match report and the inbox say nothing about it while the plan is set. The old test of the three report bands went with the bands.
+
+### For the owner
+- The sizes are one number each in oppcoach.ts: ATK_DRILL 3%, DEF_STALE 2%, KICK_READ 5%, PEN_READ corner 0.12 and tap 0.10, KEY_READ 1.5%, and formDamp's halves. Late cost for a dominant one-plan club: 6.1 points.
+- Should `oppreport.readingYou` (the 1.8 dial analyst's "They have been reading our tape") go as well, under "don't give it away"?
+- A manager who varies everything is still read on his 10 if he never changes his fly-half (1.1% of the attack at most). Keep, or only read the 10 alongside another habit?
+
+### Files and commits
+- 6881546: tendency.ts (`gameTape`, `kickKey`, `penKey`), oppcoach.ts (`readTape`, `coachRead`, `formDamp`, `facetRead`, `counterAtk`, `readCosts`, `penReadCut`; `readBand` removed), styles.ts (`vsUser.atk`), match/begin.ts, match/scoring.ts (three small hunks), model/types.ts (`gameTape`, `Fixture.penCalls`, `vsUser.atk`, `vsUser.reads`), oppreport.ts and Preview.tsx (the read lines removed), six locales (four keys removed), tests/habitread.test.ts.
+- defff1d: scripts/adaptprobe.ts, scripts/seasonswing.ts (CASUAL=1, FACETS_OFF=1).
+- These notes: the next commit.
+
+## Owner follow-up, 11 Dec 10:41 (the AI changes its plan during a match)
+
+The owner: "the game must be challenging; opponents should react. Today AI coaches don't change their tactics during a match." The pre-match read is the section above; this one is what an AI coach does once the match has started.
+
+### What was there
+- `aiTacticShift` (control.ts, 1.9.0): once a match an AI side ten points down after 48' chased (attack +6%, defence -5%, tempo +14%, cards +15%, "Bench emptied, and X will run everything", though nobody came on), and one ten up after 64' managed the game. A reactive coach losing to the manager by five from 20' (and by ten from 56') countered the manager's loudest dial, at most twice. Nothing else: no change at the break, after a score, for a close game late, for a beaten breakdown or set piece, or for a change the manager made during the match.
+- The AI's bench (subs.ts aiAutoSubs): tired men off one at a time from 44', the bulk change at 61-64'. Its penalties (scoring.ts aiPenaltyCall): the corner when more than three down in the last ten.
+- The manager's own levers in a match: the four dials (store liveTactics, recorded for a reload), replacements, shirts, the half-time talk. Each stirs the dice (day.ts stirDice).
+
+### What was built (src/game/match/aiadapt.ts, new)
+- **When he looks.** At the start of the tick after half time (40'), at 56', 60' and 68', and after any score against from 40'. Run by stepTick before the tick is played, so a change the manager made at the stoppage just gone is in front of the coach, and the line is the first of the minutes it changes.
+- **What he can change**, one thing a look, twelve minutes apart, with the manager's levers:
+  - chase (from 40' when eight down, from 52' when four down): attack +6%, tempo +5%, kicking -6% and a fifth fewer kicks from hand, defence -2%, cards +4%;
+  - hard (from 60' when eight down, from 68' when behind at all): attack +10%, tempo +10%, kicking -12% and 30% fewer kicks from hand, defence -6%, cards +10%, up to three tired men off for fresh ones like for like, and penalties to the corner from 60' when more than seven down (aiPenaltyCall);
+  - protect (from 60' when four up, from 68' when ahead at all): defence +4%, kicking +5% and 20% more kicks from hand, attack -2%, tempo -7%; the posts were already his late call when ahead;
+  - defence (at 40' or 60', once): the other side's attack is beating his defence in styles.ts MATCHUP, so he changes to the defence that meets it (applyModifiers reads `defOver`, and the fit of his men to it with it). Against any side;
+  - breakdown (from 32', once): two more turnovers lost than won: breakdown +5%, attack -1.5%, cards +6%, a fresh back-rower if one is tiring;
+  - set piece (from 32', once): three of his own scrums or lineouts lost (a quarter of them), or three more scrum penalties against: up to two fresh front-five men like for like, scrum +2% or lineout +3%;
+  - counter (manager only, analyst or reactive coach): the manager has moved a dial 15 or more since kick-off, or switched his attack, and the coach answers it (the 1.9.0 dial counters, or the defence that meets the new attack); a reactive coach losing by five also answers the manager's loudest dial once, as before.
+- **Who and how often.** The coach's type (oppcoach.ts archetypeOf) sets his budget (stubborn 1, analyst 2, reactive 3) and his will to act (0.2, 0.4, 0.5); the club's standing (rep 40 to 90) stands for the dugout's quality, scaling both the chance (x0.65 to x1.1) and the size of each change (x0.75 to x1.1). A stubborn coach never counters the manager and changes his defence only when more than seven down. A game within seven from 60' raises the chance by 40%. One coin a look, off the incident dice (incRng, its own salt), so the main stream never moves when nobody acts, and a reload replays the same looks. AI-against-AI matches run the same code: a few comparisons a tick and at most three coins.
+- **Said.** Thirteen new commentary lines in six languages, one per change, at the look's minute, naming the side: "Changes at the break: Bath come out to go wide and lift the tempo, chasing the game.", "Leinster shut it down and kick for territory, protecting the lead.", "Toulon empty the bench and throw everything at it now, running every ball from deep.", "Clermont change their defence to the drift to stop the wide game.", "The Racing bench has seen the problem: ..." The 1.9.20 lines named the coach or, with no coach, an English "The X coach" in every language; the new ones name the team.
+- 1.9.20's rule is kept in aiadapt.ts as `legacyShift`, run only when the probe sets `AI_ADAPT.mode` to 'old'.
+
+### Numbers (scripts/aiadaptprobe.ts, new, match area; 6 worlds, every league opponent home and away, 12 dice each, the manager on a fixed plan with a half-time change of dials in half the matches, plus AI-against-AI fixtures; 1,980 matches a rule on the same dice)
+
+| rule | points | tries | blowouts | within 7 | comeback from 8+ down at 60' | manager win | AI changes a side a match |
+|---|---|---|---|---|---|---|---|
+| 1.9.20 (old) | 53.2 | 6.72 | 6.5% | 24.5% | 6.1% (of 1,387) | 58.7% | (one shift, rarely) |
+| no change (off) | 52.9 | 6.67 | 6.0% | 24.4% | 5.5% (of 1,389) | 59.0% | 0 |
+| this build (new) | 52.8 | 6.67 | 6.0% | 24.0% | 5.6% (of 1,390) | 58.2% | 1.21 |
+
+- Changes by kind: chase 629, hard 649, protect 639, defence 303, counter 288 (manager only), set piece 92, breakdown 50. By coach: stubborn 0.66 a match, analyst 1.44, reactive 1.79; never more than three.
+- The manager's margin, this build against no change on the same fixtures: -0.15 points a match (standard error 0.14). Win rate 59.0% to 58.2% (-0.8 points, noise about 0.9).
+- Every change had its line at its minute and ahead of the minutes it changes (241 checked); the same match twice is the same match, and a reload with the half-time change in the record replays it (6 of 6).
+
+**Honest reading.** The changes are visible and occasional, and they cost the manager a little, but less than the 1 to 3 points asked for, and they do not measurably raise comebacks or close games: a side eight down at the hour comes back about one time in eighteen with or without them (1.9.20's harsher shift read 6.1%, inside the noise). The engine is built so that no dial decides a match (a 5% unit swing for the last half hour is worth about half a point of margin, measured), so honest per-cent changes cannot do much more. Measured on a quick sample with every change two and a half times larger: the manager lost 1.5 points of win rate, comebacks still did not move. If the owner wants more bite, the size of each change is one table (MODE_M in aiadapt.ts) and the chance of acting another (WILL); the bands are wide enough for some of it.
+
+### Checks
+On the shared tree: typecheck, lint, textlint, langparity, keyprobe, i18nprobe, commprobe, orphancheck passed. Fingerprint rebaselined (two of the six AI-against-AI matches move where a coach acted; with the 1.9.20 rule the six are exactly as before; scripts/fingerprint.ts says why). Quick bandcheck passed: 49.0 points, 6.45 tries, 54.2% home, 1.9% draws, 5.4% blowouts (the 1.9.20 rule on the same tree: 49.0, 6.46, 54.1%, 2.0%, 5.9%). replayprobe, resumeprobe, noscumprobe, decideprobe, cardsprobe passed; `npx vitest run` 100 files, 715 tests passed (binpitch1921 among them). aiadaptprobe passes at full size and with PROBE_QUICK=1 (its statistical checks allow for the sample's own noise).
+
+### For the owner
+- The effect on the manager's results is about one point of win rate, below the 1 to 3 asked. More bite is MODE_M (sizes) and WILL (chance) in aiadapt.ts; say the word and it is tuned against bandcheck.
+- The breakdown and set-piece fixes are rare (about one AI side in twenty a match), because the engine rarely shows a side losing either by a clear margin in the first half hour.
+- AI-against-AI matches adapt too, so the world's results move a little (the fingerprint did); the bands are unchanged.
+
+### Files and commits
+- src/game/match/aiadapt.ts (new); control.ts (aiTacticShift out, the look before each tick); side.ts (`adapt`, `defOver`, `kickF`); setup.ts (`defOver` read, one hunk); subs.ts (aiAutoSubs takes a fresh-legs request and returns how many it made); scoring.ts (the hard chase's corner, one hunk); kickplay.ts (`kickF`, one hunk); six locales (comm.aiChaseHt, aiChase, aiChaseHard, aiChaseHardBench, aiProtect, aiBreakdown, aiBreakdownSub, aiSetPieceSub, aiScrumCalls, aiLineoutCalls, aiCounterDef, aiCounterDial, aiDefence); scripts/aiadaptprobe.ts (new), scripts/suite.sh and docs/testing.md (match area), scripts/fingerprint.ts.
+
+## Owner ruling, 11 Dec 10:47: never give the read away
+- "They have been reading our tape" (oppreport.readingYou, 1.8) is removed with its key in all six languages, alongside the read lines the pre-match agent took out. The manager learns he has been read from results only. The in-match commentary line when an AI side changes its approach stays: a crowd sees that.

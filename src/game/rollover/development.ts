@@ -29,6 +29,8 @@ export function closeSeasonStats(state: GameState): { sightsBefore: Map<number, 
     // season actually held (25D: minutes-gated growth)
     p.lastStarts = p.stats.starts
     p.stats = emptyStats()
+    // and the season's split by competition with it (1.9.21, compstats.ts)
+    delete p.cstats
     // the last week he played belongs to the season being wiped with these
     // stats. Kept, a man who played in week 40 read as having "played last
     // week" until week 41 of the next season: the weekly morale drift never

@@ -333,22 +333,29 @@ function assistantBench(state: GameState): { bulk: number; rolling: boolean } {
   return { bulk: [2, 2, 3, 4][lvl], rolling: lvl >= 2 }
 }
 
-export function aiAutoSubs(state: GameState, ctx: LiveCtx, side: SideCtx, min: number) {
+export function aiAutoSubs(state: GameState, ctx: LiveCtx, side: SideCtx, min: number,
+  fresh?: { slots: number[]; maxE: number; n: number }): number {
   // the user manages their own bench (except forced injury subs elsewhere),
   // unless they handed the match to the assistant
-  if (side.isUser && !ctx.assistantSubs) return
-  if (ctx.tick < 11) return
-  const bulk = ctx.tick === 15 // the classic bench emptying, 61-64'
+  if (side.isUser && !ctx.assistantSubs) return 0
+  // FRESH FORWARDS (1.9.21, aiadapt.ts): an AI coach losing the set piece or
+  // the breakdown sends on the bench early for the shirts named, on the same
+  // like-for-like rules as the rotation below
+  if (!fresh && ctx.tick < 11) return 0
+  const bulk = !fresh && ctx.tick === 15 // the classic bench emptying, 61-64'
   // his assistant runs it at the assistant's level (assistantBench)
   const asst = side.isUser ? assistantBench(state) : null
-  if (asst && !bulk && !asst.rolling) return
+  if (asst && !bulk && !asst.rolling) return 0
   let made = 0
-  for (let slot = 0; slot < 15 && made < (bulk ? (asst?.bulk ?? 4) : 1); slot++) {
+  const most = fresh ? fresh.n : bulk ? (asst?.bulk ?? 4) : 1
+  for (let slot = 0; slot < 15 && made < most; slot++) {
+    if (fresh && !fresh.slots.includes(slot)) continue
     const outId = side.lineup[slot]
     if (outId == null || !side.onPitch.has(outId)) continue
     const e = side.energy.get(outId) ?? 70
-    if (!bulk && e > 32) continue
-    if (bulk && e > 55) continue
+    if (fresh) { if (e > fresh.maxE) continue }
+    else if (!bulk && e > 32) continue
+    else if (bulk && e > 55) continue
     const pos = XV_SLOTS[slot].pos
     // best unused bench cover for the slot
     let best: Player | null = null
@@ -397,6 +404,7 @@ export function aiAutoSubs(state: GameState, ctx: LiveCtx, side: SideCtx, min: n
   // once for the lot, not once a man: nothing in the loop reads the units,
   // and the hour's bulk change used to rebuild them four times over
   if (made) fieldChanged(state, ctx, side, min)
+  return made
 }
 
 /** The last twenty minutes belong to the bench (F4).

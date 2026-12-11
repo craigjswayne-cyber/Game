@@ -15,7 +15,7 @@ import { incRng, withRng } from './day'
 import { giveRed, giveYellow, leadDamp, manFor } from './discipline'
 import { recomputeSideUnits } from './field'
 import { type SideCtx, evOf, evPts, zoneIdx } from './side'
-import { type LiveCtx, pushLine } from './live'
+import { type LiveCtx, pushLine, snapMomo } from './live'
 
 /**
  * THE REFEREE CHANGES HIS MIND (item 53). Late word from the touch judge, a
@@ -122,6 +122,8 @@ export function interceptTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp
   eo.lastTurn = tick
   opp.styTurnWon = (opp.styTurnWon ?? 0) + 1
   side.styTurnLost = (side.styTurnLost ?? 0) + 1
+  // picked off: the needle swings at once (1.9.21, live.ts snapMomo)
+  snapMomo(ctx, opp, 0.8)
   if (r() < pAway) {
     side.pressure = clamp(side.pressure * 0.55, 0, 100)
     ctx.evWhy = 'turn'
@@ -218,6 +220,8 @@ export function setPieceTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp:
  * man falling into the tackle, low danger). The penalty is kicked to touch.
  */
 const TMO_FOUL_P = 0.0062
+/** the share of foul-play reviews (not the ball on the ground) that end in red */
+const TMO_RED = 0.24
 export function tmoFoulTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp: SideCtx, min: number, tick: number) {
   const r = incRng(ctx, tick, side, 0x7F01)
   const agg = onField(state, opp).reduce((s, p) => s + p.a.agg, 0) / Math.max(1, opp.onPitch.size)
@@ -233,7 +237,13 @@ export function tmoFoulTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp: 
   withRng(ctx, r, () => {
     pushLine(state, ctx, min, 'SUB', opp, `comm.tmoFoul_${kind}`, v, man.id)
     const verdict = r()
-    if (kind !== 'ballOnGround' && verdict < 0.05) {
+    // RED AT THE REAL GAME'S RATE (1.9.21, feedback of 8 Dec 2026: "there are
+    // no red cards"). Measured on 1.9.20: 0.058 reds a match, none of them
+    // from the TMO in 400 matches, where the Top 14 of 2026-27 gave 8 reds
+    // (and 6 twenty-minute reds) in 77 matches (lnr.fr), about 0.10. Foul
+    // play to the head with no mitigation is the modern red: 24% of these
+    // reviews, from 5%. The same draw; only where it lands moves.
+    if (kind !== 'ballOnGround' && verdict < TMO_RED) {
       giveRed(state, ctx, opp, man, min, 'comm.rcTmo')
     } else if (verdict < 0.6) {
       giveYellow(state, ctx, opp, man, min, kind === 'ballOnGround' ? 'comm.ycBallOnGround' : 'comm.ycTmo')
@@ -432,11 +442,21 @@ function spLegs(state: GameState, s: SideCtx): SpLegs {
   }
   return { fr: (nfr ? fr / nfr : 60) / 100, thr: (nthr ? thr / nthr : 60) / 100, jmp: (njmp ? jmp / njmp : 60) / 100 }
 }
+/** what each missing man takes off a side's scrum and lineout */
+const SP_SHORT = 0.06
 export function setPieceContest(state: GameState, ctx: LiveCtx, tick: number) {
   const { home, away } = ctx
   const ref = refFor(ctx.fx.id)
   const wet = ctx.weather === 'Rain' || ctx.weather === 'Snow' ? 1 : ctx.weather === 'Damp' ? 0.4 : 0
   const hl = spLegs(state, home), al = spLegs(state, away)
+  // A MAN DOWN IS A MAN DOWN AT THE SET PIECE TOO (1.9.21, feedback of 8 Dec
+  // 2026). The units keep a binned or sent-off man's shirt on purpose (numF
+  // charges him in open play, side.ts fieldLineup), so the scrum and the
+  // lineout never felt him gone: the eight still pack down with a back or a
+  // flanker in, and the lineout loses a jumper or a lifter. Each missing man
+  // takes SP_SHORT off the shove and off the throw and the contest. No draw.
+  const shortF = (s: SideCtx) => Math.max(0.6, 1 - SP_SHORT * (s.binned.size + s.sent + s.short))
+  const hs = shortF(home), as = shortF(away)
   home.spTryF = 1; home.spPens = 0; home.spScrums = 0; home.sp ??= { sw: 0, sl: 0, lw: 0, ll: 0, pen: 0 }
   away.spTryF = 1; away.spPens = 0; away.spScrums = 0; away.sp ??= { sw: 0, sl: 0, lw: 0, ll: 0, pen: 0 }
   // the home feed first, then the away: the order the dice were drawn in
@@ -454,8 +474,8 @@ export function setPieceContest(state: GameState, ctx: LiveCtx, tick: number) {
         // the front row's legs are 40% of the shove: a spent one against a
         // fresh one off the bench is a pack going backwards (packprobe)
         const fl = k ? al : hl, ol = k ? hl : al
-        const push = feed.units.scrum * (0.6 + 0.4 * fl.fr)
-        const resist = opp.units.scrum * (0.6 + 0.4 * ol.fr)
+        const push = feed.units.scrum * (0.6 + 0.4 * fl.fr) * (k ? as : hs)
+        const resist = opp.units.scrum * (0.6 + 0.4 * ol.fr) * (k ? hs : as)
         // read as a ratio, the way scrumEdge read the two packs: 1.1 is a
         // nudge (0.19), 1.3 a pack going forward (0.49), 2.0 a rout (0.88)
         const edge = Math.tanh(2 * Math.log(push / Math.max(0.01, resist)))
@@ -480,8 +500,8 @@ export function setPieceContest(state: GameState, ctx: LiveCtx, tick: number) {
     }
     // ---- the lineout ----
     if (r() < SP_LINEOUT_P) {
-      const throwQ = feed.units.lineout * (0.8 + 0.2 * (k ? al : hl).thr)
-      const contest = opp.units.lineout * (0.8 + 0.2 * (k ? hl : al).jmp)
+      const throwQ = feed.units.lineout * (0.8 + 0.2 * (k ? al : hl).thr) * (k ? as : hs)
+      const contest = opp.units.lineout * (0.8 + 0.2 * (k ? hl : al).jmp) * (k ? hs : as)
       const win = clamp(0.87 + 0.10 * Math.tanh(2 * Math.log(throwQ / Math.max(0.01, contest))) - 0.04 * wet, 0.6, 0.97)
       // the throw that is not straight is setPieceTick's; this is the contest
       if (r() > win) {

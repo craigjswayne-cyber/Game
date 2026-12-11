@@ -478,6 +478,10 @@ interface FeedbackInput {
   prefs?: PrefsSnap
   usage: Usage
   version: string
+  /** the day the report was made, YYYY-MM-DD (1.9.21). The version line
+   *  carries the BUILD's time, so two reports from one build read the same
+   *  and neither said when it was sent. Optional: a probe leaves it out. */
+  sent?: string
   platform: string
   lang: string
   tablet: boolean
@@ -496,10 +500,16 @@ export function buildFeedbackReport(i: FeedbackInput): string {
   const u = i.usage
   let out = 'PHASE: RUGBY MANAGER - FEEDBACK REPORT\n\n'
   out += line('version', i.version)
-  out += line('platform', i.platform)
+  // the device rides on the platform line (1.9.21), which pays for the
+  // ALL CAREERS label below inside the same mail body
+  out += line('platform', `${i.platform}, ${i.tablet ? 'tablet' : 'phone'}`)
   out += line('language', i.lang)
-  out += line('device', i.tablet ? 'tablet' : 'phone')
   out += line('game', i.gender === 'w' ? "women's" : i.gender === 'm' ? "men's" : 'no career loaded')
+  // DEVICE, THEN SAVE (1.9.21): these counts, the play time, the screens
+  // and the actions are every career on this device since the game was
+  // installed; THIS SAVE below is one career. A report read "98 matches"
+  // over a record of 88 and "1h 32m" over four seasons, and both were right.
+  out += 'ALL CAREERS\n'
   out += line('weeks', u.weeks)
   out += line('seasons', u.seasons)
   out += line('finished', `${u.finished} season${u.finished === 1 ? '' : 's'}`)
@@ -574,7 +584,13 @@ export function buildFeedbackReport(i: FeedbackInput): string {
     tapped = fit('tapped: ', u.buys, room - failed.length)
     backed = fit('cancelled: ', u.cancels ?? {}, room - failed.length - tapped.length)
   }
-  return head + tapped + backed + failed + out
+  const whole = head + tapped + backed + failed + out
+  // THE DAY IT WAS SENT (1.9.21) gives way like the product lines: under the
+  // version, where there is room, which is every report but the heaviest
+  const sent = i.sent ? line('sent', i.sent) : ''
+  if (!sent || whole.length + sent.length > REPORT_ROOM) return whole
+  const v = line('version', i.version)
+  return whole.replace(v, v + sent)
 }
 
 /** The main screens with no visits, in menu order. */

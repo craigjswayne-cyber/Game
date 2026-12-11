@@ -2,7 +2,8 @@
 // Split out of matchEngine.ts, which re-exports the public parts.
 import type { Contest } from '../contest'
 import type { BenchSplit } from '../bench'
-import type { SideStyle } from '../styles'
+import type { DefStyle, SideStyle } from '../styles'
+import type { AiAdapt } from './aiadapt'
 import type { Units } from './selection'
 import type { MoveInPlay } from './commentary'
 import type { DayUnit } from './day'
@@ -228,6 +229,16 @@ export interface SideCtx {
   repF?: number
   /** how many times a REACTIVE dugout has changed its picture (max 2) */
   reacted?: number
+  /** THE AI COACH'S PLAN IN THE MATCH (1.9.21, aiadapt.ts): what he has
+   *  changed and what he has seen. Absent until his first look, and on every
+   *  side the manager coaches. */
+  adapt?: AiAdapt
+  /** a defence the AI coach has switched to during the match, read by
+   *  applyModifiers over his own (aiadapt.ts counter) */
+  defOver?: DefStyle
+  /** how many kicks from hand the side puts in, against its dials (aiadapt.ts:
+   *  a side chasing the game kicks less, one protecting a lead more) */
+  kickF?: number
   /** an active Head Injury Assessment: who went off, who covers, verdict due */
   hia?: { pid: number; subId: number; failed: boolean; returnTick: number; upTo?: number; atTick?: number }
   /** THE LAST INJURY STOPPAGE, as the engine resolved it (owner, round 6):

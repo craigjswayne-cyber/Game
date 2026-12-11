@@ -40,6 +40,11 @@ export interface ClipSpec {
   /** the number printed on each man, by shirt index (1.8.16): absent, i + 1 */
   attNum?: number[]
   defNum?: number[]
+  /** THE MEN NOT ON THE PITCH at this moment, by shirt index (1.9.21,
+   *  feedback of 8 Dec 2026: "you're always 15 even with a card"): in the bin
+   *  or sent off. Not drawn (Clip.tsx hiddenSlots). Absent, fifteen each. */
+  attOff?: number[]
+  defOff?: number[]
   /** THE CALLED MOVE THAT MADE IT (1.8.1, game/moves.ts), read off the try
    *  line's move_k: a strike move is played from its set piece (style
    *  'move'), and a phase-play shape puts the forwards in its pods */

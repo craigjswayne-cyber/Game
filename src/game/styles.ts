@@ -454,9 +454,15 @@ export function stylesOf(state: GameState, club: Club | undefined): Styles | nul
   // fractions of the one hash, so the attack does not decide the defence.
   const lean = leanOf(club.leagueId)
   const u1 = (h & 0xffff) / 0x10000, u2 = (h >>> 16) / 0x10000
-  const atk = leanPick(ph.atk, lean.atk, u1)
+  // a coach who has picked an attack to beat the manager's habitual defence
+  // plays it this week (oppcoach.ts counterAtk, written into vsUser)
+  const vsAtk = club.vsUser?.atk
+  const atk = isAtkStyle(vsAtk) ? vsAtk : leanPick(ph.atk, lean.atk, u1)
+  // a coach who has set his defence to stop the manager's habit plays it
+  // this week (oppcoach.ts counterStyle, written into vsUser for one match)
+  const vsDef = club.vsUser?.def
   return {
-    atk, def: leanPick(ph.def, lean.def, u2),
+    atk, def: isDefStyle(vsDef) ? vsDef : leanPick(ph.def, lean.def, u2),
     // an AI pod side's shape, by a hash of its own, a third each
     ...(atk === 'pods' ? { pod: POD_SHAPES[hashString(`${state.seed}|${club.id}|${club.coachGen ?? 0}|pod`) % 3] } : {}),
   }

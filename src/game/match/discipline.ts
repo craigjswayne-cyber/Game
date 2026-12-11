@@ -72,8 +72,48 @@ export function giveRed(state: GameState, ctx: LiveCtx, side: SideCtx, p: Player
 export const CARD_SHARE = 0.75
 /** the strength each missing man (bin, red, unreplaced) takes from a side */
 export const MAN_DOWN = 0.1
-/** what the card from the discipline roll was for: words only */
-export const YC_REASONS = ['comm.yellowCard', 'comm.ycHigh', 'comm.ycKnockOn', 'comm.ycOffsideRepeat', 'comm.ycShoulder', 'comm.ycTrip']
+/**
+ * ---- EVERY CARD HAS A REASON (1.9.21) ----
+ *
+ * Feedback of 8 Dec 2026: "sometimes there's no link to what's happening".
+ * The card from the discipline roll (tick.ts) came out of nothing: one line,
+ * and one time in six it was the bare "to the bin for ten", reason unsaid; its
+ * red never had a reason at all. The man the roll picked is the man it picks,
+ * and now the commentary says what he did first, from what fits him and the
+ * afternoon: a back slapping a pass down, a forward on his knees in a ruck,
+ * the high shot, the late hit, offside again only for a side the referee has
+ * already been penalising. Then the card, naming it. Words only, on the
+ * commentary's dice: the card happened either way.
+ */
+type CardCause = { k: string; card: string; w: Partial<Record<Pos, number>>; base: number; when?: (side: SideCtx) => boolean }
+const YC_CAUSES: CardCause[] = [
+  { k: 'high', card: 'comm.ycHigh', w: { LK: 2, FL: 2, CE: 2, N8: 1.5, LP: 1, TP: 1, HK: 1 }, base: 0.6 },
+  { k: 'shoulder', card: 'comm.ycShoulder', w: { FL: 2, CE: 2, LK: 1.5, N8: 1.5 }, base: 0.7 },
+  { k: 'trip', card: 'comm.ycTrip', w: {}, base: 0.4 },
+  { k: 'knockOn', card: 'comm.ycKnockOn', w: { WG: 3, CE: 2.5, FB: 2, FH: 1.5, SH: 1.5, FL: 1 }, base: 0.3 },
+  { k: 'offside', card: 'comm.ycOffsideRepeat', w: { CE: 2, WG: 2, FL: 2 }, base: 1, when: s => (s.consPens ?? 0) >= 2 },
+  { k: 'ruck', card: 'comm.ycRuck', w: { FL: 3, N8: 2, LK: 2, HK: 2, LP: 1.5, TP: 1.5 }, base: 0.3 },
+  { k: 'late', card: 'comm.ycLate', w: { FL: 2, CE: 1.5, N8: 1.5 }, base: 0.8 },
+]
+const RC_CAUSES: CardCause[] = [
+  { k: 'head', card: 'comm.rcHead', w: { LK: 2, FL: 2, CE: 2 }, base: 1 },
+  { k: 'tip', card: 'comm.rcTip', w: { FL: 1.5, LK: 1.5, CE: 1.5 }, base: 0.7 },
+  { k: 'stamp', card: 'comm.rcStamp', w: { LP: 1.5, TP: 1.5, HK: 1.5, LK: 1.5, FL: 1.5, N8: 1.5 }, base: 0.3 },
+  { k: 'punch', card: 'comm.rcPunch', w: {}, base: 0.8 },
+]
+/** The line that says what he did, then the key of the card that names it.
+ *  Silent, nothing is drawn and the plain key comes back. */
+export function cardCause(state: GameState, ctx: LiveCtx, side: SideCtx, opp: SideCtx, p: Player, min: number, red: boolean): string {
+  if (!ctx.detail) return red ? 'comm.redCard' : 'comm.yellowCard'
+  const pool = (red ? RC_CAUSES : YC_CAUSES).filter(c => !c.when || c.when(side))
+  const ws = pool.map(c => c.w[p.pos] ?? c.base)
+  let x = ctx.crng() * ws.reduce((a, b) => a + b, 0)
+  let c = pool[pool.length - 1]
+  for (let i = 0; i < pool.length; i++) { x -= ws[i]; if (x < 0) { c = pool[i]; break } }
+  const v = { player: p.name, team: teamShort(state, side.teamId), opp: teamShort(state, opp.teamId) }
+  pushLine(state, ctx, min, 'SUB', side, `comm.${red ? 'rcWhy' : 'ycWhy'}_${c.k}`, v, p.id)
+  return c.card
+}
 /** GARBAGE TIME FOR THE INCIDENTS TOO: a side more than four converted tries
  *  up takes its foot off, so the intercept and the penalty try damp the way
  *  the scoring roll does (blowprobe: without it the far tail of mismatches

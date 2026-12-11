@@ -6,6 +6,7 @@ import { telling } from '../tellings'
 import { absWeek, facLevel, fixtureDayOff, fmtMoney, formGuide, unbeatenRun } from '../model'
 import { pickTrainingInjury } from '../matchEngine'
 import { benchDrag, playerValue, playerWage } from '../attributes'
+import { starFloor } from '../stars'
 import { IRON_REC, brittleF, formTraits } from '../formtraits'
 import { isMyClub } from '../model'
 import { RIFT_MORALE, RIFT_TRAINING, riftDrag } from '../staffrift'
@@ -16,6 +17,19 @@ import { canBeMentored, mentorWeek } from '../mentoring'
 import { recoveryShift } from '../condition'
 import { LOAD, loadOf, retrainOf, settleRetrains } from '../retrain'
 import { tIn, type Vars } from '../i18n'
+import { moodSwitch } from '../harmony'
+
+/** what each defeat in a run past the first takes off the mood the squad
+ *  drifts toward, and the most a run can take */
+export const LOSS_RUN_STEP = 0.4
+export const LOSS_RUN_MAX = 1.2
+/** The manager's club's current run of competitive defeats. */
+export function lossRunOf(state: GameState): number {
+  const g = formGuide(state, state.userClubId, 6, true)
+  let n = 0
+  for (let i = g.length - 1; i >= 0 && g[i] === 'L'; i--) n++
+  return n
+}
 
 // ------------------------------------------------------------------
 // Training & recovery
@@ -247,6 +261,13 @@ export function weeklyTraining(state: GameState, rng: Rng) {
   }
   // two coaches at odds this week (staffrift.ts): 1 or 0, the manager's club only
   const rift = riftDrag(state)
+  // A LOSING RUN SITS IN THE ROOM (1.9.21, owner 1 Dec: mood must bite).
+  // Two competitive defeats in a row lower the mood every man drifts toward
+  // by LOSS_RUN_STEP, and each one after by as much again, to LOSS_RUN_MAX: a
+  // win ends it. Before, only the men who played took a loss home (half a
+  // point, finalize.ts), and the drift put the rest back where they were.
+  const lossRun = lossRunOf(state)
+  const lossDrag = moodSwitch.on ? Math.min(LOSS_RUN_MAX, Math.max(0, lossRun - 1) * LOSS_RUN_STEP) : 0
   // the week's training load and what it did, for the Training screen (retrain.ts)
   const load = LOAD[loadOf(state)]
   let logPts = 0, logInj = 0
@@ -470,7 +491,7 @@ export function weeklyTraining(state: GameState, rng: Rng) {
       if (isUser) {
         const played = (p.lastWk ?? -9) >= state.week - 1
         // two coaches at odds take the edge off the whole room (staffrift.ts)
-        const target = (played || p.injury || p.natSquad ? 6.5 : 5.5) - RIFT_MORALE * rift
+        const target = (played || p.injury || p.natSquad ? 6.5 : 5.5) - RIFT_MORALE * rift - lossDrag
         p.morale += (target - p.morale) * (p.morale < target ? 0.035 : 0.06)
         // AWAY IS NOT LEFT OUT (1.9.13, player feedback: "Players get angry
         // when your not playing them, but they are often away inj or int
@@ -539,7 +560,7 @@ export function weeklyTraining(state: GameState, rng: Rng) {
       if (isUser && state.matchPrep === 'recovery') p.cond = clamp(p.cond + 3.5, 20, 100)
       // the live market price, refreshed weekly: position curve, form
       // momentum and how much contract the buyer would be getting
-      p.value = playerValue(p.ca, p.age, p.pa, p.pos, p.form, p.contractEnds - state.season, p.caps)
+      p.value = playerValue(p.ca, p.age, p.pa, p.pos, p.form, p.contractEnds - state.season, p.caps, starFloor(p, state.season))
     }
   }
   state.trainLog = { season: state.season, week: state.week, load: loadOf(state), pts: logPts, inj: logInj }

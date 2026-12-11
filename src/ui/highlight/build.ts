@@ -9,6 +9,54 @@ import type { ClipKind, ClipLabels, ClipSpec, ClipStyle } from './types'
 
 // ---------------------------------------------------------------- building
 
+/**
+ * WHO IS OFF THE PITCH AT A LINE (1.9.21, feedback of 8 Dec 2026: "when
+ * there's play going on you're always 15 even with a card"). Read off the
+ * lines up to and including `at`, the way the scoreboard reads its cards: a
+ * yellow is off until the line that brings him back (or ten minutes on the
+ * ticker, for a line from before that line existed), a red for good. Shirt
+ * indexes 0 to 14, for one side.
+ */
+export function offShirts(events: MatchEvent[], at: number, teamId: string, shirtOf: (playerId?: number) => number | undefined): number[] {
+  const now = events[at]?.min ?? 0
+  const off = new Map<number, { red: boolean; min: number }>()
+  for (let i = 0; i <= at && i < events.length; i++) {
+    const e = events[i]
+    if (e.teamId !== teamId || e.playerId == null) continue
+    if (e.type === 'RC') off.set(e.playerId, { red: true, min: e.min })
+    else if (e.type === 'YC') off.set(e.playerId, { red: false, min: e.min })
+    else if ((e.k === 'comm.binBack' || e.k === 'comm.frontRowBinBack') && !off.get(e.playerId)?.red) off.delete(e.playerId)
+  }
+  const out: number[] = []
+  for (const [pid, c] of off) {
+    if (!c.red && c.min + 10 <= now) continue
+    const shirt = shirtOf(pid)
+    if (shirt != null && shirt >= 1 && shirt <= 15 && !out.includes(shirt - 1)) out.push(shirt - 1)
+  }
+  return out.sort((a, b) => a - b)
+}
+
+/**
+ * Which of a side's fifteen discs to leave off the canvas for its men off the
+ * pitch. The choreography is written for fifteen, so a missing man's own disc
+ * goes unless the ball passes through it in this clip; then another man who
+ * never touches it stands down instead (the wing furthest out first). The
+ * count is what has to be right. `carry` is the baked clip's 30-a-frame
+ * array, `base` 0 for the attack and 15 for the defence.
+ */
+export function hiddenSlots(off: number[] | undefined, carry: ArrayLike<number>, frames: number, base: number): Set<number> {
+  const hide = new Set<number>()
+  if (!off?.length) return hide
+  const carried = new Set<number>()
+  for (let f = 0; f < frames; f++) for (let i = 0; i < 15; i++) if (carry[f * 30 + base + i] > 0.5) carried.add(i)
+  const spare = [13, 10, 14, 11, 12, 5, 6, 7, 3, 4, 0, 2, 1, 8, 9].filter(i => !carried.has(i) && !off.includes(i))
+  for (const i of off) {
+    if (!carried.has(i)) hide.add(i)
+    else { const alt = spare.find(j => !hide.has(j)); if (alt != null) hide.add(alt) }
+  }
+  return hide
+}
+
 const STOP = new Set<MatchEvent['type']>(['TRY', 'CON', 'PEN', 'DG', 'HT', 'BRK', 'FT', 'KO', 'YC', 'RC', 'INJ'])
 const isKick = (e: MatchEvent) =>
   e.type === 'PEN' || e.type === 'DG' || e.type === 'CON' || e.k === 'comm.penWide' || e.k === 'comm.penWideNamed' || e.k === 'comm.conWide'

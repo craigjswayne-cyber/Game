@@ -25,7 +25,8 @@ const EFFECT: Record<FacilityId, (lvl: number) => string> = {
   paddock: l => t('world.fxPaddock', { pct: l * 20 }),
   kicking: l => t('world.fxKicking', { pct: (l * 0.5).toFixed(1) }),
   briefing: l => t('world.fxBriefing', { pct: l * 15 }),
-  academy: l => t('world.fxAcademy', { pct: (l * 1.2).toFixed(1) }),
+  // each level adds three points to a boy's wonderkid chance (rollover/intake.ts WONDER_STEP, 1.9.21)
+  academy: l => t('world.fxAcademy', { pct: (l * 3).toFixed(0) }),
   shop: l => t('world.fxShop', { amount: fmtMoney(Math.round(l * 9_000 * 1.2)) }),
   hospitality: l => t('world.fxHospitality', { pct: l * 4 }),
 }

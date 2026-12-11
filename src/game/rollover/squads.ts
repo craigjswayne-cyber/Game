@@ -5,7 +5,7 @@ import { proBlocksSigning } from '../prochallenge'
 import { assignPersonality, deriveAttrs, nextPid, playerValue, playerWage } from '../attributes'
 import { genderOf } from '../gender'
 import { absWeek, emptyStats, type Club, type GameState, type Player } from '../model'
-import { regenName, worldNames } from '../nations'
+import { clubSurnames, regenName, worldNames } from '../nations'
 import { clamp, pick, type Rng } from '../rng'
 import { YOUTH_POS } from './intake'
 import { forget } from './registry'
@@ -56,7 +56,7 @@ export function replenishSquads(state: GameState, rng: Rng, rooms: Map<string, n
         // not raise the senior count, so the loop would spin to its guard and
         // hand the club twenty-five schoolboys it did not need.
         const raw = {
-          name: regenName(rng, club.country, worldNames(state), genderOf(state)), pos: need,
+          name: regenName(rng, club.country, worldNames(state), genderOf(state), clubSurnames(state, club)), pos: need,
           age: 19 + Math.floor(rng() * 2), nat: club.country,
           q: clamp(40 + Math.floor(rng() * 12) + Math.floor(club.rep / 14), 38, 62),
           gk: (need === 'FH' || need === 'FB') && rng() < 0.3,
