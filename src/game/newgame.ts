@@ -444,28 +444,53 @@ export function listOpeners(state: GameState): void {
  * and a club at or under the limit is not touched, so every other world opens
  * exactly as it did.
  */
+/** ROOM TO SIGN (1.9.21): a new world opens a club two under the 46 where its
+ *  youngest seniors allow it. The 2026-27 squad pages put five clubs (three
+ *  in the Premiership, two in the URC) at exactly 46 on day one, so a manager
+ *  there could sign nobody, not even a free agent, without first releasing a
+ *  man. The room is made only the gentle way: under-22 seniors to the
+ *  academy, lowest rated first, and never one whose shirt would drop below
+ *  the matchday minimum. Nobody is released for it; the hard limit (46) is
+ *  still met first, exactly as before. The rollover still holds AI clubs to
+ *  46. */
+export const OPEN_ROOM = 2
+const SHIRT_MIN: Partial<Record<Pos, number>> = { LP: 2, HK: 2, TP: 2, LK: 3, FL: 3, N8: 1, SH: 2, FH: 2, CE: 3, WG: 3, FB: 1 }
 function trimToLimit(state: GameState): void {
   for (const club of Object.values(state.clubs)) {
-    let over = seniorsOf(state, club) - SQUAD_LIMIT
-    if (over <= 0) continue
-    const seniors = club.players.map(id => state.players[id])
+    const drop = (id: number) => { club.tactic.lineup = club.tactic.lineup.map(x => (x === id ? null : x)) }
+    const seniorsByCa = () => club.players.map(id => state.players[id])
       .filter(p => p && !p.acad)
       .sort((a, b) => a.ca - b.ca || b.id - a.id)
-    const drop = (id: number) => { club.tactic.lineup = club.tactic.lineup.map(x => (x === id ? null : x)) }
+    let over = seniorsOf(state, club) - SQUAD_LIMIT
+    if (over > 0) {
+      const seniors = seniorsByCa()
+      for (const p of seniors) {
+        if (over <= 0) break
+        if (p.age > 21) continue
+        p.acad = true
+        drop(p.id)
+        over--
+      }
+      for (const p of seniors) {
+        if (over <= 0) break
+        if (p.acad) continue
+        club.players = club.players.filter(id => id !== p.id)
+        drop(p.id)
+        p.clubId = null
+        over--
+      }
+    }
+    // the room: two more of the youngest, where the shirts can spare them
+    let room = seniorsOf(state, club) - (SQUAD_LIMIT - OPEN_ROOM)
+    if (room <= 0) continue
+    const seniors = seniorsByCa()
+    const count = (pos: Pos) => seniors.filter(q => !q.acad && q.pos === pos).length
     for (const p of seniors) {
-      if (over <= 0) break
-      if (p.age > 21) continue
+      if (room <= 0) break
+      if (p.age > 21 || count(p.pos) <= (SHIRT_MIN[p.pos] ?? 0)) continue
       p.acad = true
       drop(p.id)
-      over--
-    }
-    for (const p of seniors) {
-      if (over <= 0) break
-      if (p.acad) continue
-      club.players = club.players.filter(id => id !== p.id)
-      drop(p.id)
-      p.clubId = null
-      over--
+      room--
     }
   }
 }
