@@ -462,3 +462,59 @@ On the shared tree: typecheck, lint, textlint, langparity, keyprobe, i18nprobe, 
 
 ## Owner ruling, 11 Dec 10:47: never give the read away
 - "They have been reading our tape" (oppreport.readingYou, 1.8) is removed with its key in all six languages, alongside the read lines the pre-match agent took out. The manager learns he has been read from results only. The in-match commentary line when an AI side changes its approach stays: a crowd sees that.
+
+## Owner follow-up, 11 Dec 19:36 (mauls, held up, the TMO)
+
+### The report
+A player, 11 Dec 2026: "Genuinely completely remove the held up tries, they seem to be so badly distributed and every single penalty lineout ends up being a driving maul which seems to always fail. Make it so that if it is going to be held up it still gets passed out. It also seems like a) the TMO check is always bad and b) is always nothing to do with what's on the screen."
+
+### What was found (main, before)
+- `kickToCorner` (scoring.ts) always made a maul. A drive that did not score was a coin flip between held up and another penalty, on top of one in ten that got over being held up. scripts/maulprobe.ts, 1,000 AI matches: 0.38 corner calls a match, all mauls; try 35.4%, held up 34.3%, another penalty 30.3%; 2.16 points a corner call against 2.34 a shot at goal (2.47 from inside the 22).
+- Held up in open play (`heldUpTick`, 24% of eligible ticks near the line) 0.41 a match, the maul 0.13: 0.54 a match, one every other match.
+- The TMO: 0.90 reviews and 0.13 forward-pass checks a match; 0.32 tries overturned and 0.12 ruled out for a forward pass, 0.44 a match. The question was picked by `(min + scorerId) % 7`, so a maul could be checked for offside at a kick nobody made. The review line carried nothing about the try, and a try ruled out has no try line, so its clip was a random run (overlap or phases): on 300 matches 88 of 294 reviewed or ruled-out clips did not show what the review was about (a touchline check finishing 50 m in, a maul ruled out drawn as a run).
+
+### What changed
+- **The corner has options** (scoring.ts `cornerPlay`). Mostly the maul; off the top to the backs, or a peel round the back of the maul, picked from the two sides' units (the pack against their defence and breakdown for the maul and the peel, the backs' attack against their defence for the strike) and the playbook (`cornerCalls`, commentary.ts: a lineout strike in the book makes the strike likelier and adds its edge, as the tap's play does; a peel in the book does the same for the peel; the maul switch in the red-zone slot favours the maul). Picked on a hash of the world, the fixture, the side, the minute and the call's number: no draw.
+- **The maul** (`maulDrive`). One draw as before: a try (0.26 plus 0.03 a point of pack edge, less the league's read of the corner), held up over the line 25% (30% from 65' in a game within seven: the owner's "3 in 12", the late bump modest), pulled down for another penalty 12%, and the rest stall short.
+- **"Use it"** (`useIt`). A stalled maul is not the end: the referee calls use it and the backs attack from five metres, one more draw: a try (0.26 plus 0.03 a point of backs' edge), held up in open play 4%, another penalty 10%, otherwise knocked on or turned over and cleared.
+- **Off the top** (`offTheTop`): the backs' try chance from the 5 m lineout, 0.32 plus 0.035 a point of attack against defence plus the strike's edge; held up 3%, a penalty 10%, otherwise lost (stolen throw, knock-on, smashed behind the gain line). The try line names the move and the clip plays it from a lineout five metres out (`near`).
+- **The peel** (`peel`): read off the pack and the backs both; held up 10%, a penalty 12%, otherwise stopped.
+- **Held up in open play**: `HELD_UP_P` 0.24 to 0.16 (incidents.ts, its own dice). The restart is still the goal-line drop-out; the shared code is `heldUpOver` (scoring.ts).
+- **The TMO asks what fits the try** (`TMO_REASONS`, `TryFrom`). scoreTry knows where a try came from: the caller says (the corner's maul, peel, strike and use it, the tap), else the move that made it (a lineout, scrum or tap move; the maul switch is a maul), else a kick into their 22 by this side in the last four minutes (`atkKickMin`, kickplay.ts, a note, no draw), else phase play. The question is picked on a hash from those that apply, weighted to grounding: maul and peel only grounding and the lineout; a set-piece move grounding, a knock-on, a blocker, and the lineout for a lineout one; the touchline and the final pass only for phase play and the use-it phase; offside at the kick only after a kick. The forward pass is checked only on handled tries (as before, plus the strike off the top).
+- **Fewer tries chalked off**: `TMO_OVERTURN` 33% to 14%, `FWD_PASS.rate` 2% to 1.2% of handled tries (90% of those still ruled out, the owner's 30 Sep rule). Reviews stay where they were.
+- **The clip shows the try that was checked.** The review line carries `from`, `clip` (what to draw when the try line does not say: a maul for a maul or peel, a grubber for offside at the kick, a run out wide for the touchline, the final pass or a blocker, phases otherwise) and `wide`. build.ts draws a ruled-out try from it, puts a touchline or final-pass try by the flag, and a try that stands has its line swapped after the draw when it cannot be the try that was checked (lines.ts `fitReview`: a kick through for offside at the kick, a try out wide for the touchline, a handled try for a knock-on or a blocker). A maul ruled out as held up keeps the ball off the grass in the clip (`heldOver`). A ruled-out try was already a SUB line with fx NOTRY and the score unchanged: no TRY banner, no change on the scorebug; maulprobe now asserts it.
+- **Tries kept on their band**: with fewer tries ruled out and fewer attacks held up, TRY_BASE 0.0730 to 0.0690 (tick.ts, the TMO's third adjustment of it, the other way from 1.7). Quick bandcheck: 6.68 tries at 0.0730 with the change, 6.47 at 0.0690.
+- **Words, six languages**: the corner off the top (3), the peel (3), "use it" (3), the use-it phase lost (3) and its penalty (2), the strike's try (3, naming the move), the strike lost (3) and its penalty (2), the peel's try (3) and the peel stopped (2), naming the team as the old lines do; and six touchline lines for the manager's answer (`touch.topDelivers`, `peelDelivers`, `useItDelivers`, `useItNothing`, `cornerNothing`, `cornerRuledOut`; a corner try the TMO rules out now says so instead of "The maul gets there"). French with the non-breaking space before its punctuation; Afrikaans losgemaal and lynstaan as the existing lines have them.
+
+### Numbers (scripts/maulprobe.ts, 1,000 AI matches, the same fixtures and dice before and after)
+
+| | before (main) | after |
+|---|---|---|
+| corner calls a match | 0.38 | 0.40 |
+| played as | maul 100% | maul 72%, off the top 22%, peel 7% |
+| maul: try / held up / penalty / use it | 35% / 34% / 30% / 0 | 27% / 24% / 11% / 38% (use it: 10.5% of mauls a try, 22.5% lost, 4.6% a penalty, 0.7% held up) |
+| off the top: try / lost / penalty / held up | | 40% / 49% / 8% / 3% |
+| a try from the corner call | 35% | 37% |
+| points a corner call | 2.16 | 2.44 |
+| points a shot at goal (inside the 22) | 2.34 (2.47) | 2.31 (2.45) |
+| held up a match (open play + corner) | 0.54 (0.41 + 0.13) | 0.35 (0.28 + 0.07) |
+| TMO reviews a match (incl. forward-pass checks) | 1.02 | 1.02 |
+| tries ruled out a match (incl. forward passes) | 0.44 | 0.20 |
+| reviews with a reason that cannot apply | (not tracked; the reason was the minute) | 0 |
+| clips that do not show what was reviewed (300 matches) | 88 of 294 | 0 of 309 |
+
+The corner is now worth what a shot at goal from inside the 22 is worth (2.44 against 2.45), where it was 0.3 below; both remain real choices, and the strike off the top is the riskier one. A held-up try now comes about one match in three.
+
+### Checks
+typecheck, lint, textlint, langparity, keyprobe, i18nprobe, commprobe, commvoiceprobe, englishprobe, orphancheck (maulprobe in the match area, suite.sh and testing.md), incidentprobe --assert, fwdpassprobe (its floor now follows the rate: 100 at 2%, 60 at 1.2%; 64 found), hlprobe, highlightprobe, passprobe, bandcheck quick (49.1 points, 6.47 tries, 54.7% home, 1.7% draws, 5.9% blowouts), fingerprint (rebaselined, four of six moved, the reason is in scripts/fingerprint.ts), replayprobe, resumeprobe, decideprobe, cardsprobe, aiadaptprobe (quick), maulprobe (full and quick), `npx vitest run` 100 files, 715 tests.
+
+frenchprobe fails on main before this work: it counts ten entries with a breakable space before their punctuation and names eight (matchday.momoTitle, comm.ycWhy_shoulder, comm.rcHead, rcTip, rcStamp, rcPunch, comm.binBack, comm.aiChaseHt), all from earlier 1.9.21 work. None of the new lines is among them; left as it was, not changed here.
+
+### Store text
+Not updated. The French 1.9.21 "What's new" is at 499 of 500 characters, so no line about the corner or the TMO fits without cutting something else (es 488, af 493, it 481).
+
+### For the owner
+- The shares: CORNER_W (maul 0.70, top 0.07, peel 0.06, before each side's units and playbook) in scoring.ts; most AI coaches have a lineout strike in their book, which is why off the top lands near a fifth.
+- Held up: MAUL_HELD 0.25 and MAUL_HELD_CLOSE 0.30 (scoring.ts), HELD_UP_P 0.16 (incidents.ts).
+- The TMO: TMO_OVERTURN 0.14, FWD_PASS.rate 0.012, and the questions each kind of try can get, TMO_REASONS (scoring.ts).
+- The corner now edges the posts from inside the 22 by nothing (2.44 against 2.45); before it was 0.3 short. If the corner should stay a little the weaker call, the maul's base try chance (0.26) or the use-it phase's (0.26) is the number.
