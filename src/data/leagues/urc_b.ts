@@ -14,7 +14,8 @@ export const URC_B: RawClub[] = [
       { name: 'Jan-Hendrik Wessels', pos: 'HK', alt: ['LP'], age: 24, nat: 'RSA', q: 83, intl: true },
       { name: 'Johan Grobbelaar', pos: 'HK', age: 27, nat: 'RSA', q: 79, intl: true },
       { name: 'Akker van der Merwe', pos: 'HK', age: 30, nat: 'RSA', q: 77, intl: true },
-      { name: 'Wilco Louw', pos: 'TP', age: 31, nat: 'RSA', q: 86, intl: true },
+      // Rugby World Top 50 (24 Nov 2026) #47: q 86 to 87 (owner, 11 Dec)
+      { name: 'Wilco Louw', pos: 'TP', age: 31, nat: 'RSA', q: 87, intl: true },
       { name: 'Mornay Smith', pos: 'TP', age: 29, nat: 'RSA', q: 72 },
       { name: 'Francois Klopper', pos: 'TP', age: 25, nat: 'RSA', q: 68 },
       { name: 'Ruan Nortje', pos: 'LK', age: 27, nat: 'RSA', q: 84, intl: true },

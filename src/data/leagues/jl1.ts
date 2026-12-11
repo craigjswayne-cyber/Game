@@ -27,7 +27,8 @@ const STARS: Record<string, RawPlayer[]> = {
   canon: [{ name: 'Faf de Klerk', pos: 'SH', age: 33, nat: 'RSA', q: 87, intl: true }],
   sungoliath: [{ name: 'Cheslin Kolbe', pos: 'WG', age: 31, nat: 'RSA', q: 90, intl: true }],
   wildknights: [{ name: 'Damian de Allende', pos: 'CE', age: 33, nat: 'RSA', q: 88, intl: true }],
-  spears: [{ name: 'Malcolm Marx', pos: 'HK', age: 31, nat: 'RSA', q: 91, intl: true }],
+  // Rugby World Top 50 (24 Nov 2026) #2: q 91 to 92 (owner, 11 Dec)
+  spears: [{ name: 'Malcolm Marx', pos: 'HK', age: 31, nat: 'RSA', q: 92, intl: true }],
 }
 
 /** JAPAN'S REAL INTERNATIONALS (owner, 1.9.16: "use real names to fill teams

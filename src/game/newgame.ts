@@ -48,6 +48,7 @@ import { ACAD_SHAPE, ACADEMY_SIZE, acadQuality, ensureAcademyLeague } from './ac
 import { t, tIn } from './i18n'
 import { SQUAD_LIMIT, askingPrice, seniorsOf } from './transferRules'
 import { demandedFinish } from './chairman'
+import { markStars, starFloor } from './stars'
 
 export interface Challenge {
   id: string
@@ -1181,6 +1182,14 @@ export function newGame(userClubId: string, managerName: string, seed: number, c
   // and no international or above-average man opens without a club (after
   // the real squads, so a man they name is known to be one)
   placeStartStars(state)
+  // Rugby World's Top 50 open as the 50 dearest men, in its order (stars.ts).
+  // Last, once every man is at his club; men's world only; no rng.
+  if (gender === 'm') {
+    markStars(state)
+    for (const p of Object.values(state.players)) {
+      if (p.star) p.value = playerValue(p.ca, p.age, p.pa, p.pos, undefined, undefined, p.caps, starFloor(p, state.season))
+    }
+  }
   return state
 }
 

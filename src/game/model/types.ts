@@ -221,6 +221,9 @@ export interface Player {
   /** Named in his union's real autumn 2026 squad (data/intl2026.ts): the
    *  federations pick these men first in the opening season (1.9.16). */
   sq26?: boolean
+  /** His place in Rugby World's Top 50 of 2026 (1 to 50), set in a new men's
+   *  world: his price has a floor that fades over four seasons (stars.ts). */
+  star?: number
   /** Isles XV tours made - the honour of a career.
    *
    *  THE FIELD KEEPS ITS OLD NAME ON PURPOSE. It is written into every save

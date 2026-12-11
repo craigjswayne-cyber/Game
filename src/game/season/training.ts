@@ -6,6 +6,7 @@ import { telling } from '../tellings'
 import { absWeek, facLevel, fixtureDayOff, fmtMoney, formGuide, unbeatenRun } from '../model'
 import { pickTrainingInjury } from '../matchEngine'
 import { benchDrag, playerValue, playerWage } from '../attributes'
+import { starFloor } from '../stars'
 import { IRON_REC, brittleF, formTraits } from '../formtraits'
 import { isMyClub } from '../model'
 import { RIFT_MORALE, RIFT_TRAINING, riftDrag } from '../staffrift'
@@ -559,7 +560,7 @@ export function weeklyTraining(state: GameState, rng: Rng) {
       if (isUser && state.matchPrep === 'recovery') p.cond = clamp(p.cond + 3.5, 20, 100)
       // the live market price, refreshed weekly: position curve, form
       // momentum and how much contract the buyer would be getting
-      p.value = playerValue(p.ca, p.age, p.pa, p.pos, p.form, p.contractEnds - state.season, p.caps)
+      p.value = playerValue(p.ca, p.age, p.pa, p.pos, p.form, p.contractEnds - state.season, p.caps, starFloor(p, state.season))
     }
   }
   state.trainLog = { season: state.season, week: state.week, load: loadOf(state), pts: logPts, inj: logInj }

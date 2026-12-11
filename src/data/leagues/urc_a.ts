@@ -198,7 +198,8 @@ export const URC_A: RawClub[] = [
       { name: 'Sione Tuipulotu', pos: 'CE', age: 28, nat: 'SCO', q: 90, intl: true },
       { name: 'Huw Jones', pos: 'CE', age: 31, nat: 'SCO', q: 86, intl: true },
       { name: 'Stafford McDowall', pos: 'CE', age: 27, nat: 'SCO', q: 82, intl: true },
-      { name: 'Kyle Steyn', pos: 'WG', age: 31, nat: 'SCO', q: 81, intl: true },
+      // Rugby World Top 50 (24 Nov 2026) #40: q 81 to 87 (owner, 11 Dec)
+      { name: 'Kyle Steyn', pos: 'WG', age: 31, nat: 'SCO', q: 87, intl: true },
       { name: 'Sebastian Cancelliere', pos: 'WG', age: 32, nat: 'ARG', q: 72, intl: true },
       { name: 'Kyle Rowe', pos: 'WG', alt: ['FB'], age: 27, nat: 'SCO', q: 80, intl: true },
       { name: 'Josh McKay', pos: 'FB', age: 28, nat: 'NZL', q: 70 },

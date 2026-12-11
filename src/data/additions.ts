@@ -195,7 +195,8 @@ const EARLIER: Record<string, RawPlayer[]> = {
     { name: 'Joe Joyce', pos: 'LK', age: 31, nat: 'ENG', q: 72 },
   ],
   sharks: [
-    { name: 'Andre Esterhuizen', pos: 'CE', age: 32, nat: 'RSA', q: 82, intl: true },
+    // Rugby World Top 50 (24 Nov 2026) #44: q 82 to 87 (owner, 11 Dec)
+    { name: 'Andre Esterhuizen', pos: 'CE', age: 32, nat: 'RSA', q: 87, intl: true },
     // home from Bath for 2026-27 (Planet Rugby, "Springboks prop Thomas du
     // Toit to return to South Africa"; Daily News, 13 Oct 2025, Kings Park).
     // prem2526.ts already took him off Bath's list; he was nowhere after it.
@@ -301,11 +302,13 @@ const EARLIER: Record<string, RawPlayer[]> = {
     { name: 'TJ Perenara', pos: 'SH', age: 34, nat: 'NZL', q: 76, intl: true },
   ],
   drocks: [
-    { name: 'Jasper Wiese', pos: 'N8', age: 30, nat: 'RSA', q: 86, intl: true },
+    // Rugby World Top 50 (24 Nov 2026) #16: q 86 to 89 (owner, 11 Dec)
+    { name: 'Jasper Wiese', pos: 'N8', age: 30, nat: 'RSA', q: 89, intl: true },
   ],
   hondaheat: [
     // 106th; stayed at Honda for 2026-27. Source: owner's PHASE Verified Player Club Database 2026-27 (7 Oct 2026).
-    { name: 'Pablo Matera', pos: 'FL', alt: ['N8'], age: 33, nat: 'ARG', q: 85, intl: true },
+    // Rugby World Top 50 (24 Nov 2026) #50: q 85 to 87 (owner, 11 Dec)
+    { name: 'Pablo Matera', pos: 'FL', alt: ['N8'], age: 33, nat: 'ARG', q: 87, intl: true },
     { name: 'Franco Mostert', pos: 'LK', age: 35, nat: 'RSA', q: 77, intl: true },
   ],
   dynaboars: [

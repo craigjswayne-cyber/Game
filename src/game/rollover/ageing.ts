@@ -3,6 +3,7 @@
 import { ageAttributes, gapGrowth, PRODIGY_PA, softCeilings, youthPace } from '../ageing'
 import { aiPayRate, aiWageRooms } from '../aiecon'
 import { assignPersonality, benchDrag, deriveAttrs, EARLY_FADE, isLateBloomer, LATE_PEAK, nextPid, playerValue, playerWage } from '../attributes'
+import { starFloor } from '../stars'
 import { COE_MEAN, learning, tempoF } from '../devproject'
 import { genderOf } from '../gender'
 import { rememberDeparture } from '../memory'
@@ -186,7 +187,7 @@ export function agePlayers(state: GameState, rng: Rng, rooms?: Map<string, numbe
     if (rng() < retireChance) retirees.push(p)
     // the summer price: position curve and contract length, form left to
     // the season to write
-    p.value = playerValue(p.ca, p.age, p.pa, p.pos, undefined, p.contractEnds - state.season, p.caps)
+    p.value = playerValue(p.ca, p.age, p.pa, p.pos, undefined, p.contractEnds - state.season, p.caps, starFloor(p, state.season))
   }
   // THE DEVELOPMENT DEAL ENDS AT 21, AND IT IS THE MANAGER'S CALL (user: "we
   // also need an age where they need to either be upgraded or released... the

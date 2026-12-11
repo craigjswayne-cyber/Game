@@ -123,6 +123,7 @@ function positionAgeF(pos: string | undefined, age: number, pa: number, ca: numb
 export function playerValue(
   ca: number, age: number, pa: number,
   pos?: string, form?: number, yearsLeft?: number, caps?: number,
+  floor?: number,
 ): number {
   /**
    * A PRICE IS NOT A PLACE TO PUT A NaN (Round 26, found by scripts/fuzz25d.ts).
@@ -191,7 +192,11 @@ export function playerValue(
   const yrs = yearsLeft == null ? null : num(yearsLeft, 2)
   const contractF = yrs == null ? 1
     : yrs <= 0 ? 0.7 : yrs === 1 ? 0.88 : yrs === 2 ? 1 : 1.08
-  return Math.max(10_000, Math.round((base * ageF * formF * contractF * capsF) / 10_000) * 10_000)
+  const price = Math.max(10_000, Math.round((base * ageF * formF * contractF * capsF) / 10_000) * 10_000)
+  // a Rugby World Top 50 man's standing (stars.ts starFloor): a floor that
+  // moves with form and only ever lifts. Omitted or 0, exactly neutral.
+  const fl = Math.max(0, num(floor, 0))
+  return fl > 0 ? Math.max(price, Math.round((fl * formF) / 10_000) * 10_000) : price
 }
 
 /** Weekly wage expectation in £. */
