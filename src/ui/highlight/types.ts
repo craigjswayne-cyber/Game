@@ -18,6 +18,9 @@ export interface ClipSpec {
   finish: { x: number; y: number; carrier: number }
   /** the event revealed as the moment lands */
   endLine: number
+  /** a try the TMO ruled out because it was held up (1.9.21): a maul clip
+   *  keeps the ball off the grass */
+  heldOver?: boolean
   /** a TMO review line: revealed as the ball goes down, before the verdict */
   reviewLine?: number
   reviewLabel?: string

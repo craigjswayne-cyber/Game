@@ -3,35 +3,67 @@
 import type { GameState, Player } from '../model'
 import { careerRows } from '../model'
 import { t, tIn } from '../i18n'
-import { clamp, wpick } from '../rng'
-import { MOVE_BY_ID, moveHash } from '../moves'
+import { clamp, type Rng, wpick } from '../rng'
+import { MOVE_BY_ID, moveHash, sayKey } from '../moves'
 import { clutchKick } from '../habits'
 import { penReadCut } from '../oppcoach'
 import { teamShort } from './selection'
 import { refFor } from './referee'
-import { TAP_PLAY_W, backTowards, colour, describeRestart, moveTryLine, penPlay, styleSalt, tryLine } from './commentary'
+import { TAP_PLAY_W, type MoveInPlay, backTowards, colour, cornerCalls, describeRestart, inShirt, moveTryLine, onField, penPlay, said, styleSalt, tryLine, upOf } from './commentary'
 import { checkFrontRow } from './subs'
-import { describeOffence, describeWarning } from './discipline'
+import { describeOffence, describeWarning, manFor } from './discipline'
 import { blowFullTime, blowHalfTime } from './finalize'
 import { fieldChanged, goalKicker } from './field'
+import { incRng } from './day'
 import { type SideCtx, evPts, onRecord } from './side'
 import { tryScorer } from './setup'
-import { CON_LINES, TOUCHLINE_CON, TRY_LINES, TRY_LINES_DERBY, TRY_LINES_WET, UNDER_POSTS, fitTryLine } from './lines'
+import { CON_LINES, TOUCHLINE_CON, TRY_LINES, TRY_LINES_DERBY, TRY_LINES_WET, UNDER_POSTS, fitReview, fitTryLine } from './lines'
 import { DEPICTS, type LiveCtx, binUntil, pushLine } from './live'
 import { FW_POS } from './energy'
-import { kickChance, noteKick, takePenaltyShot, markAdj, penMark, penWide } from './kicking'
+import { SET_TAP, kickChance, noteKick, takePenaltyShot, markAdj, penMark, penWide } from './kicking'
 
 /** How often a try goes to the TMO, and how often a review chalks it off.
- *  Together about one try in twenty is disallowed (the four-seed balance in
- *  fingerprint.ts records what that did to the scoring). */
+ *  1.9.21 (feedback of 11 Dec 2026, "the TMO check is always bad"): a review
+ *  overturns 14% (was 33%) and the forward pass is found in the build-up of
+ *  fewer handled tries (FWD_PASS.rate 0.012, was 0.02), so about 0.2 tries a
+ *  match are ruled out, forward passes included (0.44 before; maulprobe). */
 export const TMO_REVIEW = 0.16
-export const TMO_OVERTURN = 0.33
+export const TMO_OVERTURN = 0.14
 /** A handled try with a forward pass in its build-up, for a side that handles
  *  as the world does (x side.fwdF), and the share of those the TMO rules out
  *  (owner: 90%; the other 10% stand as tight calls). See scoreTry. An
  *  object so scripts/fwdpassprobe.ts can switch it off and show that nothing
  *  else in a match moves; nothing in the game writes to it. */
-export const FWD_PASS = { rate: 0.02, ruledOut: 0.9 }
+export const FWD_PASS = { rate: 0.012, ruledOut: 0.9 }
+
+/** WHERE A TRY CAME FROM (1.9.21), as far as the engine knows it: a maul or a
+ *  peel off the corner's lineout, a strike off the top of it, a lineout,
+ *  scrum or tap move, the backs' phase after a maul the referee told them to
+ *  use, a kick into the 22 just before, or phase play. */
+export type TryFrom = 'maul' | 'peel' | 'top' | 'lineout' | 'scrum' | 'tap' | 'useit' | 'kick' | 'phase'
+/** THE QUESTIONS THE TMO CAN ASK about each kind of try (comm.tmoReview1-7):
+ *  1 the grounding, 2 a knock-on in the build-up, 3 the final pass in the
+ *  corner, 4 the touchline, 5 offside at the kick, 6 a blocker, 7 offside at
+ *  the lineout some phases back. Grounding fits every try. The touchline and
+ *  the final pass only a try that goes wide in phase play (a set-piece move
+ *  is drawn from its own play, which the clip cannot send to the corner);
+ *  the kick only where there was one; the lineout only a try that started at
+ *  one; a blocker and a knock-on only a handled move; a maul only grounding
+ *  and the lineout, and a peel (drawn as the maul it comes off) the same. */
+export const TMO_REASONS: Record<string, number[]> = {
+  maul: [1, 7], peel: [1, 7], top: [1, 2, 6, 7], lineout: [1, 2, 6, 7], scrum: [1, 2, 6], tap: [1, 2, 6],
+  useit: [1, 2, 3, 4, 6, 7], kick: [1, 2, 3, 4, 5, 6], phase: [1, 2, 3, 4, 6],
+}
+/** how often each question is the one asked, where it can apply */
+const REASON_W = [0, 3, 2, 1, 1, 1.5, 1, 1]
+/** what the clip of a reviewed try is drawn as when its line does not say
+ *  (a try ruled out has no try line): build.ts reads it off the review line */
+function reviewClip(from: TryFrom, q: number): string {
+  if (from === 'maul' || from === 'peel') return 'maul'
+  if (q === 5) return 'grubber'
+  if (q === 3 || q === 4 || q === 6) return 'overlap'
+  return 'phases'
+}
 /** how far back up the field the scrum is, where the pass was thrown */
 const FWD_SCRUM_BACK = 8
 
@@ -65,9 +97,10 @@ export function scoreTry(
   // rest of the league.
   //
   // What the review is ABOUT (grounding, knock-on, the last pass, the
-  // touchline) is picked from the minute and the scorer, not drawn: which
-  // question the referee asks is wording, and wording never moves the stream.
-  // The question and the verdict agree - a try chalked off for a knock-on was
+  // touchline) is picked on a hash, not drawn: which question the referee
+  // asks is wording, and wording never moves the stream. Since 1.9.21 only
+  // from the questions that fit how the try was made (TMO_REASONS). The
+  // question and the verdict agree - a try chalked off for a knock-on was
   // being checked for a knock-on.
   //
   // ---- THE FORWARD PASS IN THE BUILD-UP (owner, 30 Sep 2026: "There should
@@ -93,40 +126,59 @@ export function scoreTry(
   // stands). A try ruled out moves what follows (no conversion is kicked),
   // which is the point.
   const tryIdx = side.tryCalls = (side.tryCalls ?? 0) + 1
-  const handled = review && !!scorer && !forceScorer && !mvTry?.red && line == null
+  // WHERE IT CAME FROM (1.9.21): the caller's word, else the move that made
+  // it, else a kick into their 22 in the last tick, else phase play
+  const kicked = side.atkKickMin != null && min - side.atkKickMin > 0 && min - side.atkKickMin <= 4
+  const from: TryFrom = ctx.tryFrom
+    ?? (mvTry?.red && mvTry.from.includes('lineout') ? 'maul'
+      : ctx.moveTry?.launch === 'lineout' ? 'lineout' : ctx.moveTry?.launch === 'scrum' ? 'scrum'
+        : ctx.moveTry?.launch === 'tap' ? 'tap' : kicked ? 'kick' : 'phase')
+  // a strike off the top of the lineout is passed, so it can be forward
+  const handled = review && !!scorer && ((!forceScorer && !mvTry?.red && line == null) || from === 'top')
   const fwdPass = handled
     && moveHash(styleSalt(state, ctx), min, side === ctx.home ? 1 : 2, tryIdx, 0x46574450) < FWD_PASS.rate * (side.fwdF ?? 1)
   const upstairs = review && rng() < TMO_REVIEW
   let fwdStands = false
+  // the question the TMO is asked, from those that fit how it was scored
+  // (TMO_REASONS), on a hash: which question is asked is wording, and
+  // wording never moves the stream. 1.8.16 to 1.9.20 picked it off the minute
+  // and the scorer, so a maul was checked for offside at a kick nobody made.
+  let q = 0
+  if (upstairs && !fwdPass) {
+    const qs = TMO_REASONS[from]
+    const tot = qs.reduce((a, x) => a + REASON_W[x], 0)
+    let u = moveHash(styleSalt(state, ctx), min, side === ctx.home ? 1 : 2, tryIdx, 0x51574859) * tot
+    q = qs[qs.length - 1]
+    for (const x of qs) { u -= REASON_W[x]; if (u < 0) { q = x; break } }
+  }
+  // what the clip draws (build.ts): the review line carries where the try
+  // came from, the play it shows when the try line does not, and whether it
+  // went in at the corner
+  const clipV = (qq: number) => ({ from, clip: qq ? reviewClip(from, qq) : 'overlap', wide: qq === 3 || qq === 4 ? 1 : 0 })
   if (fwdPass) {
     if (upstairs) rng() // the ordinary review's verdict draw, taken and set aside
-    const q = 1 + ((min + (scorer?.id ?? 0)) % 2)
+    const fq = 1 + ((min + (scorer?.id ?? 0)) % 2)
     const team = { team: teamShort(state, side.teamId) }
     const oppSide = side === ctx.home ? ctx.away : ctx.home
-    pushLine(state, ctx, min, 'SUB', side, `comm.tmoReviewFwd${q}`, team, scorer?.id)
+    pushLine(state, ctx, min, 'SUB', side, `comm.tmoReviewFwd${fq}`, { ...team, ...clipV(0) }, scorer?.id)
     if (moveHash(styleSalt(state, ctx), min, side === ctx.home ? 1 : 2, tryIdx, 0x52554c45) < FWD_PASS.ruledOut) {
       // No points, no conversion, no credit. The scrum goes to the defending
       // side where the pass was thrown, a few metres back up the field, and
       // the attack's momentum goes with it.
       side.fwdRuledOut = (side.fwdRuledOut ?? 0) + 1
-      pushLine(state, ctx, min, 'SUB', side, `comm.tmoNoTryFwd${q}`, team, scorer?.id)
+      pushLine(state, ctx, min, 'SUB', side, `comm.tmoNoTryFwd${fq}`, team, scorer?.id)
       backTowards(ctx, side, FWD_SCRUM_BACK)
       side.pressure = clamp(side.pressure * 0.6, 0, 100)
-      pushLine(state, ctx, min, 'SUB', oppSide, `comm.tmoFwdScrum${q}`, { team: teamShort(state, oppSide.teamId) })
+      pushLine(state, ctx, min, 'SUB', oppSide, `comm.tmoFwdScrum${fq}`, { team: teamShort(state, oppSide.teamId) })
       return
     }
     side.fwdStood = (side.fwdStood ?? 0) + 1
     fwdStands = true
   } else if (upstairs) {
-    // what is being checked (1.8.16, items 40, 24, 58): grounding, knock-on,
-    // the last pass and the touchline as before, and now offside at the kick
-    // in the build-up, a blocker running interference, and the TMO going back
-    // through the phases to an offside at the lineout. Picked, never drawn.
-    const q = 1 + ((min + (scorer?.id ?? 0)) % 7)
     // the lines name the side, not the man: no pronoun to get wrong, and a
     // pack drive has no single scorer to name
     const team = { team: teamShort(state, side.teamId) }
-    pushLine(state, ctx, min, 'SUB', side, `comm.tmoReview${q}`, team, scorer?.id)
+    pushLine(state, ctx, min, 'SUB', side, `comm.tmoReview${q}`, { ...team, ...clipV(q) }, scorer?.id)
     if (rng() < TMO_OVERTURN) {
       // No points, no conversion, no credit. The ball stays where it was, down
       // at the defending side's line: a scrum five metres out or a drop-out,
@@ -200,6 +252,10 @@ export function scoreTry(
     // maul and a prop could "arc outside his man". A line that does not fit
     // his position is swapped after the draw, so the stream is untouched.
     else tryKey = fitTryLine(tryKey, scorer)
+    // AND THE TRY SHOWN IS THE TRY THAT WAS CHECKED (1.9.21): a touchline
+    // check is a try in the corner, offside at the kick a kick through, a
+    // knock-on in the build-up a handled try. Swapped after the draw.
+    if (!mt && q) tryKey = fitReview(tryKey, q, scorer)
     pushLine(state, ctx, min, 'TRY', side, tryKey, mt ? mt.v : { player: scorer.name }, scorer.id)
     // the debate that follows a tight call comes straight after the try it
     // is about (1.9.12: a hat-trick try that stood put the hat-trick line
@@ -450,66 +506,254 @@ export function aiPenaltyCall(_state: GameState, ctx: LiveCtx, side: SideCtx, op
   return 'posts'
 }
 
-/** The corner and the maul, for whichever side has the penalty (the manager's
- *  call through decide, the AI's through aiPenaltyCall). */
+/** HOW THE CORNER IS PLAYED (1.9.21, feedback of 11 Dec 2026: "every single
+ *  penalty lineout ends up being a driving maul which seems to always fail").
+ *  Mostly the maul, as in the professional game, but a side whose backs have
+ *  the beating of the defence, or whose playbook has a lineout strike, takes
+ *  it off the top now and then, and a side with a peel in the book (or a pack
+ *  on top) peels round the back of the maul. Weights from the two sides'
+ *  units, the call picked on a hash: no draw. */
+export type CornerPlay = 'maul' | 'top' | 'peel'
+const CORNER_W = { maul: 0.7, top: 0.07, peel: 0.06 }
+function cornerPlay(state: GameState, ctx: LiveCtx, mine: SideCtx, min: number, pack: number, backs: number,
+  calls: ReturnType<typeof cornerCalls>): CornerPlay {
+  const st = calls.strike
+  const peelCall = st?.id === 'mv_peel'
+  const wMaul = Math.max(0.4, CORNER_W.maul + 0.04 * pack + (calls.maulSwitch ? 0.12 : 0))
+  const wTop = Math.max(0.04, CORNER_W.top + 0.03 * backs - 0.015 * pack + (st && !peelCall ? 0.1 + Math.max(0, st.gain) : 0))
+  const wPeel = Math.max(0.04, CORNER_W.peel + 0.01 * pack + (peelCall ? 0.15 + Math.max(0, st.gain) : 0))
+  const n = mine.cornerCalls = (mine.cornerCalls ?? 0) + 1
+  const u = moveHash(styleSalt(state, ctx), min, mine === ctx.home ? 1 : 2, n, 0x434f524e) * (wMaul + wTop + wPeel)
+  return u < wMaul ? 'maul' : u < wMaul + wTop ? 'top' : 'peel'
+}
+
+/** The corner, for whichever side has the penalty (the manager's call
+ *  through decide, the AI's through aiPenaltyCall): the lineout five metres
+ *  out, and the maul, the strike off the top or the peel. */
 export function kickToCorner(state: GameState, ctx: LiveCtx, mine: SideCtx, opp: SideCtx, min: number): string {
+  const s0 = mine.score, up0 = upOf(ctx, mine)
+  // THE MAUL IS A SET-PIECE CONTEST, so it reads the set piece: your lineout
+  // AND your pack against their defence AND their breakdown. It used to read
+  // one unit against a defensive average that barely moves on the 1-20 scale,
+  // so the corner never climbed out of the low thirties and the boot was the
+  // right answer at every club in the game - measured at +2.1 points a match
+  // over the corner at a strong club and +4.5 at a weak one. A decision the
+  // engine stops the clock for should not have one answer.
+  const drive = mine.units.lineout * 0.6 + mine.units.scrum * 0.4
+  const stop = opp.units.defence * 0.5 + opp.units.breakdown * 0.5
+  const pack = drive - stop
+  const backs = mine.units.attack - opp.units.defence
+  // less against a side that knows he goes to the corner (oppcoach.ts penReadCut)
+  const cut = penReadCut(state, mine, opp, 'corner')
+  const calls = cornerCalls(state, mine, opp)
+  const play = cornerPlay(state, ctx, mine, min, pack, backs, calls)
+  const was = ctx.tryFrom
+  let out: string
+  let msg: string
+  if (play === 'top') [out, msg] = offTheTop(state, ctx, mine, opp, min, backs, cut, calls.strike)
+  else if (play === 'peel') [out, msg] = peel(state, ctx, mine, opp, min, pack, backs, cut, calls.strike)
+  else [out, msg] = maulDrive(state, ctx, mine, opp, min, pack, backs, cut)
+  ctx.tryFrom = was
+  SET_TAP.corner?.({ side: mine, up: up0, play, out, pts: mine.score - s0, min })
+  return msg
+}
+
+/** a try from the corner, and what the manager is told: it stood, or the
+ *  TMO took it away */
+function cornerTry(state: GameState, ctx: LiveCtx, mine: SideCtx, min: number, from: TryFrom, touchKey: string,
+  line?: string, scorer?: Player | null, v?: Record<string, string | number>): [string, string] {
+  const t0 = mine.tries
+  ctx.tryFrom = from
+  scoreTry(state, ctx, mine, min, line, scorer, v)
+  ctx.tryFrom = null
+  return mine.tries > t0 ? ['try', t(touchKey)] : ['tmo', t('touch.cornerRuledOut')]
+}
+
+/** The maul. HELD UP OVER THE LINE (1.9.1, owner: "occasionally it should
+ *  be held up and no try scored ... Especially in close games towards the
+ *  end"). 1.9.1 to 1.9.20 held up 34% of all mauls: one in ten that got over,
+ *  and half of every one that did not, so a failed drive was a coin flip
+ *  between held up and another penalty. Now (owner, 11 Dec: "3 in 12") about
+ *  a quarter are held up over the line, a few more late in a close game (30%,
+ *  the drama the owner asked for in 1.9.1, kept modest); one in eight is pulled down for
+ *  another penalty; and the rest stall short, where the referee calls "use
+ *  it" and the ball goes to the backs five metres out (useIt). One draw for
+ *  the drive, as before, and one for the phase after it. */
+const MAUL_HELD = 0.25, MAUL_HELD_CLOSE = 0.3, MAUL_PEN = 0.12
+function maulDrive(state: GameState, ctx: LiveCtx, mine: SideCtx, opp: SideCtx, min: number, pack: number, backs: number, cut: number): [string, string] {
   const rng = ctx.rng
-  {
-    // THE MAUL IS A SET-PIECE CONTEST, so it reads the set piece: your lineout
-    // AND your pack against their defence AND their breakdown. It used to read
-    // one unit against a defensive average that barely moves on the 1-20 scale,
-    // so the corner never climbed out of the low thirties and the boot was the
-    // right answer at every club in the game - measured at +2.1 points a match
-    // over the corner at a strong club and +4.5 at a weak one. A decision the
-    // engine stops the clock for should not have one answer.
-    const drive = mine.units.lineout * 0.6 + mine.units.scrum * 0.4
-    const stop = opp.units.defence * 0.5 + opp.units.breakdown * 0.5
-    // less against a side that knows he goes to the corner (oppcoach.ts penReadCut)
-    const pTry = clamp(0.34 + (drive - stop) * 0.030 - penReadCut(state, mine, opp, 'corner'), 0.15, 0.62)
-    pushLine(state, ctx, min, 'SUB', mine, 'comm.maulToCorner')
-    // HELD UP OVER THE LINE (1.9.1, owner: "occasionally it should be held up
-    // and no try scored ... Especially in close games towards the end of the
-    // match. This is when the player is most invested"). A drive now gets
-    // over the line a little more often than it scores (pOver), and one in
-    // ten of those is held up - so across a match the corner scores exactly
-    // as often as it did and the posts-or-corner call is no different. In the
-    // last quarter of a game within a score it is held up more than one in
-    // four times: there the corner is a real gamble, which is the drama.
-    const close = min >= 65 && Math.abs(mine.score - opp.score) <= 7
-    const pOver = Math.min(0.95, pTry / 0.9)
-    const r = rng()
-    if (r >= pOver * (close ? 0.72 : 0.9) && r < pOver) {
-      heldUpMaul(state, ctx, mine, opp, min + 1)
-      return t('touch.gambleEmpty')
-    }
-    if (r < pOver) {
-      const forwards = mine.lineup.slice(0, 8)
-        .map(id => id != null ? state.players[id] : null)
-        .filter((p): p is Player => !!p && mine.onPitch.has(p.id))
-      const scorer = forwards.length ? forwards[Math.floor(rng() * forwards.length)] : null
-      scoreTry(state, ctx, mine, min + 1, scorer ? 'comm.tryMaulRumbles' : undefined, scorer, scorer ? { player: scorer.name } : undefined)
-      return t('touch.maulDelivers')
-    }
-    if (rng() < 0.5) {
-      heldUpMaul(state, ctx, mine, opp, min + 1)
-      return t('touch.gambleEmpty')
-    }
+  const pTry = clamp(0.26 + pack * 0.03 - cut, 0.1, 0.55)
+  const close = min >= 65 && Math.abs(mine.score - opp.score) <= 7
+  const pHeld = Math.min(1 - pTry, close ? MAUL_HELD_CLOSE : MAUL_HELD)
+  const pPen = Math.min(1 - pTry - pHeld, MAUL_PEN)
+  pushLine(state, ctx, min, 'SUB', mine, 'comm.maulToCorner')
+  const r = rng()
+  if (r < pTry) {
+    const forwards = mine.lineup.slice(0, 8)
+      .map(id => id != null ? state.players[id] : null)
+      .filter((p): p is Player => !!p && mine.onPitch.has(p.id))
+    const scorer = forwards.length ? forwards[Math.floor(rng() * forwards.length)] : null
+    return cornerTry(state, ctx, mine, min + 1, 'maul', 'touch.maulDelivers', scorer ? 'comm.tryMaulRumbles' : undefined, scorer, scorer ? { player: scorer.name } : undefined)
+  }
+  if (r < pTry + pHeld) {
+    heldUpMaul(state, ctx, mine, opp, min + 1)
+    return ['heldup', t('touch.gambleEmpty')]
+  }
+  if (r < pTry + pHeld + pPen) {
     mine.poss += 1.2
     pushLine(state, ctx, min + 1, 'SUB', mine, 'comm.maulRepelledPenalty')
     // the line says they gave away another penalty, so the count has it
     concedePenalty(state, ctx, opp, min + 1, null)
-    return t('touch.pinnedNoPoints')
+    return ['pen', t('touch.pinnedNoPoints')]
   }
+  return useIt(state, ctx, mine, opp, min + 1, backs, cut)
 }
+
+/** "USE IT" (1.9.21, owner: "if it is going to be held up it still gets
+ *  passed out"). The maul stops short, the referee calls use it, and the
+ *  scrum-half takes it away to the backs five metres out: a phase attack
+ *  with a real chance, read off their backs against that defence. It can be
+ *  finished, held up (rarely), knocked on or turned over, or end in another
+ *  penalty. One draw. */
+function useIt(state: GameState, ctx: LiveCtx, mine: SideCtx, opp: SideCtx, min: number, backs: number, cut: number): [string, string] {
+  const rng = ctx.rng
+  const team = teamShort(state, mine.teamId), oppT = teamShort(state, opp.teamId)
+  mine.poss += 0.8
+  pushLine(state, ctx, min, 'SUB', mine, said(ctx, USE_IT), { team, opp: oppT })
+  const pT = clamp(0.26 + backs * 0.03 - cut * 0.5, 0.1, 0.45)
+  const r = rng()
+  if (r < pT) {
+    const [o, m] = cornerTry(state, ctx, mine, min, 'useit', 'touch.useItDelivers')
+    return [o === 'try' ? 'useit-try' : 'useit-tmo', m]
+  }
+  if (r < pT + 0.04) {
+    heldUpOver(state, ctx, mine, opp, min, incRng(ctx, min, mine, 0x55534549))
+    return ['useit-heldup', t('touch.useItNothing')]
+  }
+  if (r < pT + 0.14) {
+    mine.poss += 0.4
+    pushLine(state, ctx, min, 'SUB', opp, said(ctx, USE_IT_PEN), { team: oppT, opp: team })
+    concedePenalty(state, ctx, opp, min, null)
+    return ['useit-pen', t('touch.pinnedNoPoints')]
+  }
+  pushLine(state, ctx, min, 'SUB', opp, said(ctx, USE_IT_LOST), { team: oppT, opp: team })
+  backTowards(ctx, mine, 15)
+  mine.pressure = clamp(mine.pressure * 0.7, 0, 100)
+  return ['useit-lost', t('touch.useItNothing')]
+}
+const USE_IT = ['comm.maulUseIt1', 'comm.maulUseIt2', 'comm.maulUseIt3']
+const USE_IT_LOST = ['comm.useItLost1', 'comm.useItLost2', 'comm.useItLost3']
+const USE_IT_PEN = ['comm.useItPenalty1', 'comm.useItPenalty2']
+
+/** OFF THE TOP (1.9.21): the jumper tips it straight down to the 9 and the
+ *  backs strike from the five-metre lineout, the playbook's lineout strike
+ *  when it has one. A backs' try chance, read off their attack against that
+ *  defence and the strike's own worth (moveEdge, as the tap's play is). */
+function offTheTop(state: GameState, ctx: LiveCtx, mine: SideCtx, opp: SideCtx, min: number, backs: number, cut: number,
+  strike: MoveInPlay | null): [string, string] {
+  const rng = ctx.rng
+  const team = teamShort(state, mine.teamId), oppT = teamShort(state, opp.teamId)
+  const id = strike?.id ?? 'mv_strike13'
+  pushLine(state, ctx, min, 'SUB', mine, said(ctx, TOP_CALL), { team, opp: oppT, move_k: sayKey(id) })
+  const pT = clamp(0.32 + backs * 0.035 + (strike ? strike.gain * TAP_PLAY_W : 0) - cut, 0.1, 0.55)
+  const r = rng()
+  if (r < pT) {
+    const backsOn = mine.lineup.slice(9, 15)
+      .map(x => x != null ? state.players[x] : null)
+      .filter((p): p is Player => !!p && mine.onPitch.has(p.id))
+    const scorer = backsOn.length ? backsOn[Math.floor(rng() * backsOn.length)] : null
+    if (!scorer) return cornerTry(state, ctx, mine, min + 1, 'top', 'touch.topDelivers')
+    // the line carries the move it was (move_k) and that it came off a
+    // lineout five metres out (near), so the clip plays the strike from there
+    return cornerTry(state, ctx, mine, min + 1, 'top', 'touch.topDelivers', `comm.moveTryLoTop${1 + ((min + scorer.id) % 3)}`, scorer,
+      { player: scorer.name, team, move_k: sayKey(id), near: 1 })
+  }
+  if (r < pT + 0.03) {
+    heldUpOver(state, ctx, mine, opp, min + 1, incRng(ctx, min, mine, 0x544f5048))
+    return ['heldup', t('touch.gambleEmpty')]
+  }
+  if (r < pT + 0.13) {
+    mine.poss += 0.6
+    pushLine(state, ctx, min + 1, 'SUB', opp, said(ctx, TOP_PEN), { team: oppT, opp: team })
+    concedePenalty(state, ctx, opp, min + 1, null)
+    return ['pen', t('touch.pinnedNoPoints')]
+  }
+  pushLine(state, ctx, min + 1, 'SUB', opp, said(ctx, TOP_LOST), { team: oppT, opp: team })
+  backTowards(ctx, mine, 15)
+  mine.pressure = clamp(mine.pressure * 0.7, 0, 100)
+  return ['lost', t('touch.cornerNothing')]
+}
+const TOP_CALL = ['comm.cornerTop1', 'comm.cornerTop2', 'comm.cornerTop3']
+const TOP_LOST = ['comm.topLost1', 'comm.topLost2', 'comm.topLost3']
+const TOP_PEN = ['comm.topPenalty1', 'comm.topPenalty2']
+
+/** THE PEEL (1.9.21): the maul sets, and the hooker or a back-rower comes
+ *  round the back of it and goes for the line, the blind wing on his
+ *  shoulder. Read off the pack and the backs both. */
+function peel(state: GameState, ctx: LiveCtx, mine: SideCtx, opp: SideCtx, min: number, pack: number, backs: number, cut: number,
+  strike: MoveInPlay | null): [string, string] {
+  const rng = ctx.rng
+  const team = teamShort(state, mine.teamId), oppT = teamShort(state, opp.teamId)
+  pushLine(state, ctx, min, 'SUB', mine, said(ctx, PEEL_CALL), { team, opp: oppT })
+  const pT = clamp(0.3 + pack * 0.02 + backs * 0.015 + (strike?.id === 'mv_peel' ? strike.gain * TAP_PLAY_W : 0) - cut, 0.12, 0.55)
+  const r = rng()
+  if (r < pT) {
+    const men = [1, 5, 6, 7, 13].map(i => inShirt(state, mine, i)).filter((p): p is Player => !!p)
+    const scorer = men.length ? men[Math.floor(rng() * men.length)] : null
+    if (!scorer) return cornerTry(state, ctx, mine, min + 1, 'peel', 'touch.peelDelivers')
+    return cornerTry(state, ctx, mine, min + 1, 'peel', 'touch.peelDelivers', `comm.tryPeel${1 + ((min + scorer.id) % 3)}`, scorer,
+      { player: scorer.name, team })
+  }
+  if (r < pT + 0.1) {
+    heldUpMaul(state, ctx, mine, opp, min + 1)
+    return ['heldup', t('touch.gambleEmpty')]
+  }
+  if (r < pT + 0.22) {
+    mine.poss += 1
+    pushLine(state, ctx, min + 1, 'SUB', mine, 'comm.maulRepelledPenalty')
+    concedePenalty(state, ctx, opp, min + 1, null)
+    return ['pen', t('touch.pinnedNoPoints')]
+  }
+  pushLine(state, ctx, min + 1, 'SUB', opp, said(ctx, PEEL_STOPPED), { team: oppT, opp: team })
+  backTowards(ctx, mine, 8)
+  mine.pressure = clamp(mine.pressure * 0.75, 0, 100)
+  return ['lost', t('touch.cornerNothing')]
+}
+const PEEL_CALL = ['comm.cornerPeel1', 'comm.cornerPeel2', 'comm.cornerPeel3']
+const PEEL_STOPPED = ['comm.peelStopped1', 'comm.peelStopped2']
 
 /** A maul driven over and held up: no try, and since 2022 the restart is the
  *  defenders' goal-line drop-out, which clears them up the field (the open
- *  play held-up does the same, heldUpTick). The line was "win the scrum",
+ *  play held-up does the same, heldUpOver). The line was "win the scrum",
  *  the law as it stood before. */
 function heldUpMaul(state: GameState, ctx: LiveCtx, mine: SideCtx, opp: SideCtx, min: number) {
   pushLine(state, ctx, min, 'SUB', opp, 'comm.maulHeldUp', { team: teamShort(state, opp.teamId) })
   backTowards(ctx, mine, 45)
   mine.pressure = clamp(mine.pressure * 0.6, 0, 100)
+  opp.pressure = clamp(opp.pressure + 15, 0, 100)
+}
+
+/**
+ * ---- HELD UP, AND THE GOAL-LINE DROP-OUT (items 19, 27) ----
+ *
+ * Over the line and the ball never touches the grass: a body underneath it,
+ * an arm in the way. Since the 2022 law it restarts with a drop-out from the
+ * defending side's own goal line, so being held up is a real defensive win:
+ * the attack had the ball five metres out and now receives it near halfway.
+ * Open play (incidents.ts heldUpTick) and the backs off the corner share it;
+ * `r` is the caller's own incident dice, for who carried and who stopped it.
+ */
+export function heldUpOver(state: GameState, ctx: LiveCtx, side: SideCtx, opp: SideCtx, min: number, r: Rng) {
+  const carrier = manFor(r, onField(state, side), { N8: 2, FL: 2, LK: 1.5, HK: 2, LP: 1, TP: 1, CE: 1.2, WG: 1 })
+  const stopper = manFor(r, onField(state, opp), { FL: 2, N8: 2, LK: 1.5, CE: 1.2, SH: 1, WG: 1, FB: 1 })
+  if (stopper) opp.ratings.set(stopper.id, (opp.ratings.get(stopper.id) ?? 6) + 0.15)
+  pushLine(state, ctx, min, 'SUB', opp, `comm.heldUp${1 + (min % 3)}`, {
+    team: teamShort(state, opp.teamId), opp: teamShort(state, side.teamId),
+    player: stopper?.name ?? teamShort(state, opp.teamId), carrier: carrier?.name ?? teamShort(state, side.teamId),
+  }, stopper?.id)
+  pushLine(state, ctx, min, 'SUB', opp, `comm.gldo${1 + (min % 2)}`, { team: teamShort(state, opp.teamId) })
+  backTowards(ctx, side, 45)
+  side.pressure = clamp(side.pressure * 0.6, 0, 100)
   opp.pressure = clamp(opp.pressure + 15, 0, 100)
 }
 
@@ -535,8 +779,10 @@ export function tapAndGo(state: GameState, ctx: LiveCtx, mine: SideCtx, opp: Sid
   const pTap = clamp(0.42 - toLine * 0.006 + (mine.units.attack - opp.units.defence) * 0.03 + (pen ? pen.gain * TAP_PLAY_W : 0) - penReadCut(state, mine, opp, 'tap'), 0.10, 0.55)
   if (rng() < pTap) {
     ctx.moveTry = pen ? { id: pen.id, launch: 'tap', maker: pen.maker?.id ?? null } : null
+    ctx.tryFrom = 'tap'
     scoreTry(state, ctx, mine, min, undefined)
     ctx.moveTry = null
+    ctx.tryFrom = null
     return t('touch.quickTapWorks')
   }
   pushLine(state, ctx, min, 'SUB', mine, 'comm.quickTapPhases', { team: teamShort(state, mine.teamId) })

@@ -256,6 +256,27 @@ export function penPlay(state: GameState, side: SideCtx, opp: SideCtx): MoveInPl
   return { id: m.id, launch: 'tap', gain: e.gain * (side.exec ?? 1), risk: m.risk, maker: inShirt(state, side, (MOVE_MAKER[m.id] ?? 9) - 1) }
 }
 
+/** THE CORNER'S PLAYBOOK (1.9.21): the strike this side runs off a lineout
+ *  (its own call for one, or the manager's primary or secondary that can run
+ *  from a lineout; never a red-zone play), what it is worth with these men
+ *  against this defence, and whether its red-zone call is the maul switch.
+ *  Read off the side, no draw. scoring.ts kickToCorner. */
+export function cornerCalls(state: GameState, side: SideCtx, opp: SideCtx): { strike: MoveInPlay | null; maulSwitch: boolean } {
+  const club = state.clubs[side.teamId]
+  if (!club) return { strike: null, maulSwitch: false }
+  const c = callsOf(state, club)
+  const id = [c.main, c.alt, c.lineout].find(x => !!x && !!MOVE_BY_ID[x]?.from.includes('lineout') && !MOVE_BY_ID[x]?.red)
+  const m = id ? MOVE_BY_ID[id] : undefined
+  let strike: MoveInPlay | null = null
+  if (m) {
+    const fit = clamp(moveFit(m, (s, a) => inShirt(state, side, s - 1)?.a[a] ?? null)
+      + moveAffinity(side.sty?.atk, m.id, false), -1, 1)
+    const e = moveEdge(state, club, m.id, fit, moveMatchup(m, state.clubs[opp.teamId]?.tactic))
+    strike = { id: m.id, launch: 'lineout', gain: e.gain * (side.exec ?? 1), risk: m.risk, maker: inShirt(state, side, (MOVE_MAKER[m.id] ?? 13) - 1) }
+  }
+  return { strike, maulSwitch: c.red === 'mv_maulswitch' }
+}
+
 /** Whether the try this tick scored is the move's, for its line and its
  *  clip: a strike move that came off usually is (it launched the tick), a
  *  shape now and then. Deterministic, so it never draws. */

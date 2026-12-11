@@ -127,7 +127,9 @@ const tryRate = reviews / Math.max(1, tries + ruled)
 console.log(`${matches} watched matches: ${(tries / matches).toFixed(2)} tries a match, ${reviews} forward-pass reviews (${(reviews / matches).toFixed(3)} a match, ${(tryRate * 100).toFixed(1)}% of tries scored or ruled out)`)
 console.log(`ruled out ${ruled}, stood ${stood} (${(ruled / Math.max(1, reviews) * 100).toFixed(1)}% ruled out)\n`)
 
-ok(reviews >= 100, `forward-pass tries happen (${reviews})`)
+// (the floor follows the rate: 100 at 2%, set when the rate was 2%; 1.9.21
+// brought the rate to 1.2% and the same matches give about 64)
+ok(reviews >= Math.round(5000 * RATE), `forward-pass tries happen (${reviews})`)
 ok(tryRate > RATE * 0.4 && tryRate < RATE * 1.6, `at a small rate (${(tryRate * 100).toFixed(1)}% of tries, base ${(RATE * 100).toFixed(1)}% of handled tries)`)
 ok(reviewBad === 0, `every one goes to the TMO: a review line held as fx TMO (${reviewBad} not)`)
 const want = FWD_PASS.ruledOut, se = Math.sqrt(want * (1 - want) / Math.max(1, reviews))
