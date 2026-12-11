@@ -43,7 +43,7 @@ import { legendsFacing } from './legends'
 import { lineupFor, teamUnits } from './matchEngine'
 import { LEVER_DIALS, lastEvidence, rankWhy, trimRecall } from './evidence'
 import { fuzzedCa, knowledge, margin } from './scout'
-import { analystShift, archetypeOf, readBand } from './oppcoach'
+import { analystShift, archetypeOf } from './oppcoach'
 import { COUNTER, philosophyOf } from './philosophy'
 import { DEFAULT_LINEOUT, DEFAULT_SCRUM, playbookOf, routineEffect } from './playbook'
 import { benchSeats } from './bench'
@@ -347,16 +347,9 @@ function coachLines(state: GameState, club: Club, acc: number): ReportLine[] {
   const rv = rivalAt(state, club.id)
   if (rv) out.push({ cat: 'coach', k: rv.k, v: rv.v as Record<string, string | number>, ok: true })
   const v = club.vsUser
-  // THEY HAVE WORKED YOU OUT (1.9.21, oppcoach.ts counterStyle): the defence
-  // they have picked to stop the attack you keep winning with, at any accuracy
-  // and how well they have read it (owner 11 Dec: habitRead, the counter's
-  // strength and the attack's lost edge both scale with it)
-  if (v?.k && v.vs) {
-    out.push({ cat: 'coach', k: `oppreport.${readBand(v.k)}`, v: { atk_k: `styles.sayAtk_${v.vs}` }, ok: true })
-  }
-  if (v?.def && v.vs) {
-    out.push({ cat: 'coach', k: 'oppreport.counterDef', v: { def_k: `styles.sayDef_${v.def}`, atk_k: `styles.sayAtk_${v.vs}` }, ok: true })
-  }
+  // THEY HAVE WORKED YOU OUT (1.9.21, oppcoach.ts habitRead and facetRead) is
+  // not said here (owner, 11 Dec 10:47: "Don't give it away that they've read
+  // it"): the manager finds it in the results and in the side they put out
   if (v && v.r) {
     out.push(v.unit
       ? { cat: 'coach', k: 'oppreport.respectUnit', v: { unit_k: `oppreport.u_${v.unit}` }, ok: true }

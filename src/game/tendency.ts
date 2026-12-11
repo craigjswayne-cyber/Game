@@ -12,18 +12,39 @@
 // every calibrated harness (fingerprint, dialweight's canonical career at
 // dials 50) reading the exact game it was calibrated on: the analyst only
 // wakes when a real manager leans on the dials.
-import type { Fixture, GameState } from './model'
+import type { Fixture, GameState, Tactic } from './model'
 import { clamp } from './rng'
 import { stylesOf } from './styles'
 
 type TendencyEntry = NonNullable<GameState['tendency']>[number]
+
+/** the parts of the manager's game the league reads besides his attack
+ *  (oppcoach.ts facetRead) */
+export type Facet = 'def' | 'kick' | 'pen' | 'key'
+
+/** His kicking game as a coach would name it: the kind of kick when he has
+ *  picked one, else a lot of kicking or a mixed game (which is no habit). */
+export function kickKey(t: Pick<Tactic, 'kickStyle' | 'kicking'>): string {
+  const ks = t.kickStyle ?? 'balanced'
+  if (ks !== 'balanced') return ks
+  return (Number.isFinite(t.kicking) ? t.kicking : 50) >= 65 ? 'heavy' : 'mixed'
+}
+
+/** His answer to a kickable penalty in one match: the call he made most
+ *  (posts on a tie with the posts, else the first), or null with none. */
+export function penKey(c: Fixture['penCalls'] | undefined): string | null {
+  if (!c) return null
+  let best: string | null = null, n = 0
+  for (const k of ['posts', 'corner', 'tap'] as const) if ((c[k] ?? 0) > n) { best = k; n = c[k]! }
+  return best
+}
 
 const DIALS = ['style', 'tempo', 'kicking', 'aggression', 'defLine', 'defWidth'] as const
 
 /** Record this week's dials, ring-buffered at five. Also walks the per-dial
  *  extremity streaks that price repetition fatigue: a dial held past 75 (or
  *  under 25) match after match is a habit the body pays for. */
-export function recordTendency(state: GameState, fx?: Pick<Fixture, 'homeId' | 'homeScore' | 'awayScore'> & { awayId?: string }) {
+export function recordTendency(state: GameState, fx?: Pick<Fixture, 'homeId' | 'homeScore' | 'awayScore'> & { awayId?: string; penCalls?: Fixture['penCalls'] }) {
   const club = state.clubs[state.userClubId]
   const t = club?.tactic
   if (!t) return
@@ -61,6 +82,30 @@ export function recordTendency(state: GameState, fx?: Pick<Fixture, 'homeId' | '
     rec.pd += margin
     const opp = fx ? (fx.homeId === state.userClubId ? fx.awayId : fx.homeId) : undefined
     if (opp && opp !== state.userClubId) rec.vs.push(opp)
+  }
+
+  // THE REST OF HIS GAME ON THE SAME TAPE (owner 11 Dec 10:41, oppcoach.ts
+  // facetRead): the defence, the kicking game, the answer to a kickable
+  // penalty and the man at 10, each with the result, per season
+  if (state.gameTape?.season !== state.season) state.gameTape = { season: state.season, f: {} }
+  const oppId = fx ? (fx.homeId === state.userClubId ? fx.awayId : fx.homeId) : undefined
+  const ten = t.lineup?.[9]
+  const calls: [Facet, string | null][] = [
+    ['def', entry.def ?? null],
+    ['kick', kickKey(t)],
+    // no kickable penalty in range this match: nothing to add, the run holds
+    ['pen', penKey(fx?.penCalls)],
+    ['key', ten != null && state.players[ten] ? String(ten) : null],
+  ]
+  for (const [f, s] of calls) {
+    if (s == null) continue
+    const tape = (state.gameTape.f[f] ??= { run: { s, n: 0 }, by: {} })
+    tape.run = tape.run.s === s ? { s, n: tape.run.n + 1 } : { s, n: 1 }
+    const rec = (tape.by[s] ??= { n: 0, w: 0, pd: 0, vs: [] })
+    rec.n += 1
+    if (entry.res === 'W') rec.w += 1
+    rec.pd += margin
+    if (oppId && oppId !== state.userClubId) rec.vs.push(oppId)
   }
 
   const streak = (state.dialStreak ??= {})

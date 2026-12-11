@@ -5,9 +5,10 @@
 import { describe, expect, it } from 'vitest'
 import { newGame } from '../src/game/newgame'
 import type { GameState } from '../src/game/model'
-import { archetypeOf, habitRead, readBand } from '../src/game/oppcoach'
+import { archetypeOf, facetRead, formDamp, habitRead, setUpForUser } from '../src/game/oppcoach'
+import { buildReport } from '../src/game/oppreport'
 import { recordTendency } from '../src/game/tendency'
-import { applyAtkStyle, type AtkStyle } from '../src/game/styles'
+import { applyAtkStyle, applyDefStyle, type AtkStyle, type DefStyle } from '../src/game/styles'
 import { hoardChance, hoardRefuses, topU21 } from '../src/game/hoard'
 
 const g0 = newGame('toulouse', 'Read', 7)
@@ -66,10 +67,74 @@ describe('the league reads a habit from the evidence', () => {
     const best = (list: typeof rivals) => Math.max(...list.map(c => read(g, c.id)))
     expect(best(an)).toBeGreaterThan(best(st))
   })
-  it('the words say how well they have read you', () => {
-    expect(readBand(0.05)).toBe('readLight')
-    expect(readBand(0.3)).toBe('readWell')
-    expect(readBand(0.7)).toBe('readFull')
+})
+
+// The rest of his game on the same rules (owner, 11 Dec 10:41), and none of
+// it said in words (owner, 11 Dec 10:47). oppcoach.ts facetRead, formDamp.
+describe('the league reads the rest of his game, and does not say so', () => {
+  /** a season with one defence, kicking game, penalty call and 10, or varied */
+  function plan(n: number, margin: number, vary = false, opp = rivals[0].id): GameState {
+    const g = structuredClone(g0)
+    const tac = g.clubs.toulouse.tactic
+    const tens = g.clubs.toulouse.players.slice(0, 5)
+    for (let i = 0; i < n; i++) {
+      applyAtkStyle(tac, vary ? (['width', 'pods', 'direct', 'kick', 'offload'] as AtkStyle[])[i % 5] : 'width')
+      applyDefStyle(tac, vary ? (['drift', 'blitz', 'pendulum', 'man', 'choke'] as DefStyle[])[i % 5] : 'drift')
+      tac.lineup[9] = vary ? tens[i % 5] : tens[0]
+      const penCalls = vary ? { [(['corner', 'tap', 'posts'] as const)[i % 3]]: 1 } : { corner: 2 }
+      recordTendency(g, { homeId: 'toulouse', awayId: opp, homeScore: 20 + margin, awayScore: 20, penCalls })
+      g.week++
+    }
+    return g
+  }
+  const fr = (g: GameState, f: 'def' | 'kick' | 'pen' | 'key', id = rivals[1].id) => facetRead(g, id, f)?.read ?? 0
+  const facets = ['def', 'kick', 'pen', 'key'] as const
+  it('a one-plan winner is read on every facet, more with more tape, never past 1', () => {
+    const a = plan(4, 12), b = plan(20, 12)
+    for (const f of facets) {
+      expect(fr(a, f)).toBeGreaterThan(0)
+      expect(fr(b, f)).toBeGreaterThan(fr(a, f))
+      expect(fr(b, f)).toBeLessThanOrEqual(1)
+    }
+  })
+  it('a manager who varies gives nothing to read', () => {
+    const g = plan(20, 12, true)
+    for (const f of facets) expect(fr(g, f)).toBe(0)
+  })
+  it('a losing habit is not read, and a side in a losing run is read less', () => {
+    for (const f of facets) expect(fr(plan(15, -8), f)).toBe(0)
+    const g = plan(15, 12)
+    const before = fr(g, 'def')
+    // three defeats in the last five club matches: half the read
+    for (const e of (g.tendency ?? []).slice(-3)) e.res = 'L'
+    expect(formDamp(g)).toBe(0.5)
+    expect(fr(g, 'def')).toBeCloseTo(before / 2, 2)
+  })
+  it('a change clears it, and a new season is a clean tape', () => {
+    const g = plan(15, 12)
+    applyDefStyle(g.clubs.toulouse.tactic, 'blitz')
+    recordTendency(g, { homeId: 'toulouse', awayId: rivals[0].id, homeScore: 30, awayScore: 20 })
+    expect(fr(g, 'def')).toBe(0)
+    const h = plan(15, 12)
+    h.season++
+    for (const f of facets) expect(fr(h, f)).toBe(0)
+  })
+  it('the posts and a mixed kicking game are no habit', () => {
+    const g = plan(15, 12)
+    g.gameTape!.f.pen = { run: { s: 'posts', n: 15 }, by: { posts: { n: 15, w: 15, pd: 180, vs: [] } } }
+    expect(fr(g, 'pen')).toBe(0)
+  })
+  it('nothing in the pre-match report says they have read him', () => {
+    const g = plan(25, 15)
+    const fx = g.fixtures.find(f => !f.played && f.compId === g.clubs.toulouse.leagueId && (f.homeId === 'toulouse' || f.awayId === 'toulouse'))!
+    g.week = fx.week
+    const news = g.news.length
+    setUpForUser(g, fx)
+    const opp = fx.homeId === 'toulouse' ? fx.awayId : fx.homeId
+    const lines = buildReport(g, opp).lines
+    expect(lines.some(l => /^oppreport\.(read(Light|Well|Full|Def|Kick|Pen|Key)|counter)/.test(l.k))).toBe(false)
+    expect(g.news.length).toBe(news)
+    expect(g.clubs[opp].vsUser?.reads).toBeTruthy()
   })
 })
 

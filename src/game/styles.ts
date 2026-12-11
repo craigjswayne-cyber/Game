@@ -454,7 +454,10 @@ export function stylesOf(state: GameState, club: Club | undefined): Styles | nul
   // fractions of the one hash, so the attack does not decide the defence.
   const lean = leanOf(club.leagueId)
   const u1 = (h & 0xffff) / 0x10000, u2 = (h >>> 16) / 0x10000
-  const atk = leanPick(ph.atk, lean.atk, u1)
+  // a coach who has picked an attack to beat the manager's habitual defence
+  // plays it this week (oppcoach.ts counterAtk, written into vsUser)
+  const vsAtk = club.vsUser?.atk
+  const atk = isAtkStyle(vsAtk) ? vsAtk : leanPick(ph.atk, lean.atk, u1)
   // a coach who has set his defence to stop the manager's habit plays it
   // this week (oppcoach.ts counterStyle, written into vsUser for one match)
   const vsDef = club.vsUser?.def

@@ -554,14 +554,19 @@ export interface Club {
    *  they belong to (a new coach in the meantime keeps his own), `r` how much
    *  respect, `unit` the weakness it goes after. Absent on most weeks and on
    *  every save written before it. */
-  vsUser?: { ph: string; base: Pick<Tactic, 'style' | 'tempo' | 'kicking' | 'aggression' | 'defLine' | 'defWidth' | 'kickStyle' | 'ruckContest'>; r: number; unit?: string
+  vsUser?: { ph: string; base: Pick<Tactic, 'style' | 'tempo' | 'kicking' | 'aggression' | 'defLine' | 'defWidth' | 'kickStyle' | 'ruckContest' | 'ruckCommit'>; r: number; unit?: string
     /** the defence picked to stop the manager's habitual attack (1.9.21,
      *  oppcoach.ts counterStyle), and the attack it is meant to stop */
     def?: string; vs?: string
     /** how well this coach has read the manager's attack, 0..1 (1.9.21,
      *  owner 11 Dec, oppcoach.ts habitRead): the counter's strength and the
      *  attack's lost edge both scale with it */
-    k?: number }
+    k?: number
+    /** the attack picked to beat the manager's habitual defence, and how
+     *  well each of the rest of his game has been read (1.9.21, owner 11 Dec
+     *  10:41, oppcoach.ts facetRead): the call read and the read, 0..1 */
+    atk?: string
+    reads?: Partial<Record<'def' | 'kick' | 'pen' | 'key', { s: string; k: number }>> }
   /** set-piece routines: how well drilled, and how well known */
   playbook?: Playbook
   /** bricks and mortar: levels 0-5 per facility, set from the club's standing */
@@ -713,6 +718,9 @@ export interface Fixture {
   homeTries: number
   awayTries: number
   events?: MatchEvent[] // only kept for user matches
+  /** the manager's answers to kickable penalties in this match (1.9.21,
+   *  scoring.ts decide): the tape oppcoach.ts reads his penalty habit from */
+  penCalls?: { posts?: number; corner?: number; tap?: number }
   att?: number
   stage?: string // 'QF' | 'SF' | 'F' | 'BAR' etc for knockouts
   /** A knockout tie still level after extra time (1.8.16): settled on tries
@@ -1846,6 +1854,14 @@ export interface GameState {
    *  the summed points margin, and the clubs that faced it (a coach who met
    *  it saw it up close). A new season starts it empty. */
   atkSeason?: { season: number; by: Record<string, { n: number; w: number; pd: number; vs: string[] }> }
+  /** THE REST OF THE TAPE (1.9.21, owner 11 Dec 10:41, oppcoach.ts facetRead):
+   *  the same season's evidence as atkSeason for the rest of the manager's
+   *  game: his defence, his kicking game, his penalty choice and the man he
+   *  picks at 10. Per facet the current run (the call and how many club
+   *  matches running) and the tape on each call. A new season starts it
+   *  empty. Never shown (owner, 11 Dec 10:47). */
+  gameTape?: { season: number
+    f: Partial<Record<'def' | 'kick' | 'pen' | 'key', { run: { s: string; n: number }; by: Record<string, { n: number; w: number; pd: number; vs: string[] }> }>> }
   /** THE DISCIPLINE LEDGER (pillar 1): open dressing-room incidents. An
    *  incident is flagged when it happens and moves through handled, festering
    *  or challenged depending on how - and by WHOM - it is dealt with. Pruned
