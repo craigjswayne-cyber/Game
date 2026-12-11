@@ -14,6 +14,9 @@
  *   npx vite-node scripts/seasonswing.ts                 (toulouse and bayonne, seeds 3 7 11)
  *   CLUBS=toulouse SEEDS=3 SEASONS=4 npx vite-node scripts/seasonswing.ts
  *   MOOD_OFF=1 or ADAPT_OFF=1: the same, with that 1.9.21 change off
+ *   FACETS_OFF=1: the league reads the attack only (the game before 11 Dec 10:41)
+ *   CASUAL=1: a manager who never touches the tactics (coordinator, 11 Dec,
+ *   from a real report: 3 changes in 120 matches), the club's own plan all career
  */
 import { newGame } from '../src/game/newgame'
 import { processWeekAndAdvance } from '../src/game/season'
@@ -27,7 +30,9 @@ import { adaptSwitch } from '../src/game/oppcoach'
 // MOOD_OFF=1 or ADAPT_OFF=1 run the 1.9.21 build with one change switched off,
 // to see which change a difference comes from
 if (process.env.MOOD_OFF) moodSwitch.on = false
-if (process.env.ADAPT_OFF) adaptSwitch.counter = adaptSwitch.stale = false
+if (process.env.ADAPT_OFF) adaptSwitch.counter = adaptSwitch.stale = adaptSwitch.facets = false
+if (process.env.FACETS_OFF) adaptSwitch.facets = false
+const CASUAL = !!process.env.CASUAL
 
 const CLUBS = (process.env.CLUBS ?? 'toulouse,bayonne').split(',')
 const SEEDS = (process.env.SEEDS ?? '3,7,11').split(',').map(Number)
@@ -47,7 +52,7 @@ function career(club: string, seed: number): Row[] {
     const seniors = me.players.map(id => g.players[id]).filter((p): p is Player => !!p && !p.acad)
     const pool = seniors.filter(p => !p.injury && p.bans === 0 && !p.natSquad && !p.onLoan)
     if (pool.length >= 23) { me.tactic.lineup = autoSelect(g, pool, me.tactic.split); me.tactic.userPicked = true }
-    applyAtkStyle(me.tactic, 'width'); applyDefStyle(me.tactic, 'drift')
+    if (!CASUAL) { applyAtkStyle(me.tactic, 'width'); applyDefStyle(me.tactic, 'drift') }
     if (g.week === 30) for (const p of seniors) if (p.contractEnds <= g.season) offerRenewal(g, p.id)
     board = me.boardConfidence; fans = g.fanMood ?? 0
     processWeekAndAdvance(g)
