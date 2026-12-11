@@ -207,7 +207,8 @@ export const URC_B: RawClub[] = [
       { name: 'Nicky Smith', pos: 'LP', age: 31, nat: 'WAL', q: 83, intl: true },
       { name: 'Gareth Thomas', pos: 'LP', age: 31, nat: 'WAL', q: 74, intl: true },
       { name: 'Garyn Phillips', pos: 'LP', age: 25, nat: 'WAL', q: 66 },
-      { name: 'Dewi Lake', pos: 'HK', age: 26, nat: 'WAL', q: 84, intl: true },
+      // 84 to 85 (owner, 11 Dec): Gloucester's captain in a side second in the PREM, a try v Newcastle (RugbyPass)
+      { name: 'Dewi Lake', pos: 'HK', age: 26, nat: 'WAL', q: 85, intl: true },
       { name: 'Sam Parry', pos: 'HK', age: 33, nat: 'WAL', q: 70, intl: true },
       { name: 'Tom Botha', pos: 'TP', age: 30, nat: 'RSA', q: 71 },
       { name: 'Rhys Henry', pos: 'TP', age: 25, nat: 'WAL', q: 64 },
