@@ -100,6 +100,11 @@
 .app .content .tr9-sheet.ln .staff-acts > .staff-sack { color: var(--t-label); }
 .app .content .tr9-sheet.ln .staff-acts > .staff-sack.armed { color: var(--danger); }
 .app .content .tr9-sheet.ln .staff-acts > .staff-assess .staff-fee { margin-left: 4px; font-weight: var(--t-bw); }
+/* the coach's assessment is a paid action, so it reads as a button: a subtle
+   box tinted green (Craig, 11 Dec: "should be in a shape so it's clear it's a
+   button"; subtle boxes per the 9 Dec ruling: no outline, small corners) */
+.app .content .tr9-sheet.ln .staff-acts > .staff-assess { padding: 0 12px; border-radius: 6px; background: var(--primary-tint); }
+.app .content .tr9-sheet.ln .staff-acts > .staff-assess:disabled { background: color-mix(in srgb, var(--text-primary) 4%, transparent); }
 .app .content .tr9-sheet.ln .staff-acts > button:disabled { color: var(--text-muted); }
 .app .content .tr9-sheet.ln .staff-said { margin-top: 4px; padding: 8px 0 4px; border-top: 1px solid var(--glass-line); font-size: var(--t-b3); color: var(--t-value); }
 /* the market: a candidate a row, Appoint as a word */
