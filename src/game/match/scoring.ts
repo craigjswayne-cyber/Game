@@ -25,10 +25,10 @@ import { SET_TAP, kickChance, noteKick, takePenaltyShot, markAdj, penMark, penWi
 /** How often a try goes to the TMO, and how often a review chalks it off.
  *  1.9.21 (feedback of 11 Dec 2026, "the TMO check is always bad"): a review
  *  overturns 14% (was 33%) and the forward pass is found in the build-up of
- *  fewer handled tries (FWD_PASS.rate 0.015, was 0.02), so about 0.2 tries a
+ *  fewer handled tries (FWD_PASS.rate 0.012, was 0.02), so about 0.2 tries a
  *  match are ruled out, forward passes included (0.44 before; maulprobe). */
 export const TMO_REVIEW = 0.16
-export const TMO_OVERTURN = 0.12
+export const TMO_OVERTURN = 0.14
 /** A handled try with a forward pass in its build-up, for a side that handles
  *  as the world does (x side.fwdF), and the share of those the TMO rules out
  *  (owner: 90%; the other 10% stand as tight calls). See scoreTry. An
@@ -49,9 +49,9 @@ export type TryFrom = 'maul' | 'peel' | 'top' | 'lineout' | 'scrum' | 'tap' | 'u
  *  is drawn from its own play, which the clip cannot send to the corner);
  *  the kick only where there was one; the lineout only a try that started at
  *  one; a blocker and a knock-on only a handled move; a maul only grounding
- *  and the lineout. */
+ *  and the lineout, and a peel (drawn as the maul it comes off) the same. */
 export const TMO_REASONS: Record<string, number[]> = {
-  maul: [1, 7], peel: [1, 2, 6, 7], top: [1, 2, 6, 7], lineout: [1, 2, 6, 7], scrum: [1, 2, 6], tap: [1, 2, 6],
+  maul: [1, 7], peel: [1, 7], top: [1, 2, 6, 7], lineout: [1, 2, 6, 7], scrum: [1, 2, 6], tap: [1, 2, 6],
   useit: [1, 2, 3, 4, 6, 7], kick: [1, 2, 3, 4, 5, 6], phase: [1, 2, 3, 4, 6],
 }
 /** how often each question is the one asked, where it can apply */
