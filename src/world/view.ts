@@ -31,6 +31,8 @@ export interface PitchFrame {
    *  first, in field metres with its lift, drawn as a faint line behind it so
    *  its path through the posts reads from the fixed camera. Absent: none. */
   trail?: { x: number; y: number; lift: number }[]
+  /** discs not drawn (0-29): a man in the bin or sent off (1.9.21). Absent: all thirty */
+  off?: number[]
 }
 
 /** A SCRIPTED SCENE (the walk-out and full time): how big each disc is drawn,
@@ -463,7 +465,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
       // a scripted scene shrinks the discs going into the tunnel or coming out of it
       for (let i = 0; i < 30; i++) {
         const k = override ? Math.max(0, override.scale[i] ?? 1) : 1
-        all[i].group.visible = k > 0.02
+        all[i].group.visible = k > 0.02 && !frame.off?.includes(i)
         if (k !== 1) all[i].group.scale.multiplyScalar(k)
       }
       const rk = override ? Math.max(0, override.scale[30] ?? 1) : 1

@@ -1337,6 +1337,7 @@
   "badBloodRest": ". Expect cards and a hostile crowd, and forget the form book.",
   "ballTitle": "Who has the ball",
   "momoTitle": "The bar is possession over the last 10 minutes. The gold needle is momentum: who has had the better of the last few minutes, and it jumps on a try, a turnover or a line break. The white mark is where play is on the pitch.",
+  "momoTitleMatch": "The bar is possession so far. The gold needle is momentum: who has had the better of the last few minutes, and it jumps on a try, a turnover or a line break. The white mark is where play is on the pitch.",
   "beforeSaturday": "- before next Saturday",
   "bench": "Bench",
   "benchCover": "Bench: cover for {pos}",

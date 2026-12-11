@@ -1356,6 +1356,7 @@
   "badBloodRest": ". Aspettati cartellini e un pubblico ostile, e lascia perdere i pronostici.",
   "ballTitle": "Chi ha il pallone",
   "momoTitle": "La barra è il possesso negli ultimi 10 minuti. L'ago dorato è l'inerzia: chi ha avuto la meglio negli ultimi minuti, e scatta su una meta, un pallone recuperato o un break. Il segno bianco indica dove si gioca sul campo.",
+  "momoTitleMatch": "La barra è il possesso finora. L'ago dorato è l'inerzia: chi ha avuto la meglio negli ultimi minuti, e scatta su una meta, un pallone recuperato o un break. Il segno bianco indica dove si gioca sul campo.",
   "beforeSaturday": "- entro sabato prossimo",
   "bench": "Panchina",
   "benchCover": "Panchina: copertura per {pos}",

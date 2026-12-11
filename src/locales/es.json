@@ -1358,6 +1358,7 @@
   "badBloodRest": ". Espera tarjetas y una grada hostil, y olvídate de los pronósticos.",
   "ballTitle": "Quién tiene el balón",
   "momoTitle": "La barra es la posesión de los últimos 10 minutos. La aguja dorada es la dinámica: quién ha dominado los últimos minutos, y salta con un ensayo, una recuperación o una ruptura de línea. La marca blanca indica dónde se juega en el campo.",
+  "momoTitleMatch": "La barra es la posesión hasta ahora. La aguja dorada es la dinámica: quién ha dominado los últimos minutos, y salta con un ensayo, una recuperación o una ruptura de línea. La marca blanca indica dónde se juega en el campo.",
   "beforeSaturday": "- antes del próximo sábado",
   "bench": "Banquillo",
   "benchCover": "Banquillo: cobertura de {pos}",

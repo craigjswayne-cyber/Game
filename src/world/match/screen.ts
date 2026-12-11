@@ -51,6 +51,8 @@ import { nationNameIn } from '../../game/nations'
 import { t as tr, getLang } from '../../game/i18n'
 import { Glyph } from '../../ui/glyphs'
 import { goalFlight, goalFlightTime, POST_HALF } from '../../ui/highlight/goalkick'
+import { bakeOf } from '../../ui/highlight/bake'
+import { hiddenSlots, offShirts } from '../../ui/highlight/build'
 import { createWalkout, previewIntl, pointsOf, type Walkout } from './walkout'
 import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natKit } from '../../data/natcolours'
 import type { LiveCtx } from '../../game/matchEngine'
@@ -233,6 +235,11 @@ function buildClips() {
     { home: [kits.home.fill, kits.home.ring], away: [kits.away.fill, kits.away.ring] }, labels,
     pid => (pid != null ? g.players[pid]?.name : undefined),
     (home, shirt) => { const id = (home ? ctx.home : ctx.away).lineup[shirt - 1]; return id != null ? g.players[id]?.a.pac : undefined })
+  // fourteen on the pitch while a man is in the bin (1.9.21, highlight/build.ts):
+  // the men off at this line, each side, read off the lines as the scoreboard reads them
+  const attTeam = spec.attackHome ? mfx.homeId : mfx.awayId
+  spec.attOff = offShirts(events, i, attTeam, shirtOf)
+  spec.defOff = offShirts(events, i, attTeam === mfx.homeId ? mfx.awayId : mfx.homeId, shirtOf)
   clips.push({ at: i, spec, len: clipLength(spec) })
   }
   readMoments()
@@ -370,7 +377,7 @@ root.innerHTML = `
       <div class="sb-team away"><span></span><i class="sb-dot"></i></div>
     </div>
     <div class="sb-mid" data-sb-cards><div class="sb-cards h"></div><div class="sb-clock"><b>0'</b><span class="sb-close"></span></div><div class="sb-cards a"></div></div>
-    <div class="sb-poss"><span class="sb-pen hp" title="${tr('matchday.pensTitle')}"><i aria-hidden="true">${ICONS.warning}</i><b>0</b></span><span class="h"></span><span class="sb-bar" title="${tr('matchday.ballTitle')}"><i><b></b></i><u class="sb-needle" aria-hidden="true"></u></span><span class="a"></span><span class="sb-pen ap" title="${tr('matchday.pensTitle')}"><b>0</b><i aria-hidden="true">${ICONS.warning}</i></span></div>
+    <div class="sb-poss"><span class="sb-pen hp" title="${tr('matchday.pensTitle')}"><i aria-hidden="true">${ICONS.warning}</i><b>0</b></span><span class="h"></span><span class="sb-bar" title="${tr('matchday.momoTitleMatch')}"><i><b></b></i><u class="sb-needle" aria-hidden="true"></u><s class="sb-terr" aria-hidden="true"></s></span><span class="a"></span><span class="sb-pen ap" title="${tr('matchday.pensTitle')}"><b>0</b><i aria-hidden="true">${ICONS.warning}</i></span></div>
     <div class="sb-label">${tr('world.pensPoss')}</div>
   </div>
   <div class="spacer"></div>
@@ -449,7 +456,23 @@ function showDiscipline(upTo: number) {
     el.classList.toggle('warn', n === binAt - 1)
     el.classList.toggle('limit', n >= binAt)
   }
-  $('.sb-needle').style.left = `${(50 + (s.mo ?? 0) * 44).toFixed(1)}%`
+  // THE NEEDLE IS MOMENTUM, READ OFF THE LINES TOLD (1.9.21, feedback of 4 Dec
+  // 2026): each line carries the needle where it moved (MatchEvent.mo), so it
+  // follows the commentary and never runs ahead; a try, a turnover, an
+  // interception or a line break puts it over at once (moSnap). A match begun
+  // by an older build has no mo on its lines: the tick's own figure, as before.
+  let moAt = Math.min(upTo, events.length - 1)
+  while (moAt >= 0 && events[moAt].mo == null) moAt--
+  const mo = moAt >= 0 ? events[moAt].mo! : (s.mo ?? 0)
+  const needle = $('.sb-needle')
+  needle.classList.toggle('snap', moAt >= 0 && !!events[moAt].moSnap && moAt >= upTo - 1)
+  needle.style.left = `${(50 + mo * 44).toFixed(1)}%`
+  // and a small white mark under the bar for where play is (the line's fld,
+  // the home try line at the left), so nobody reads the needle as distance
+  const fld = upTo >= 0 && upTo < ftLine() ? events[upTo]?.fld : undefined
+  const terr = $('.sb-terr')
+  terr.hidden = fld == null
+  if (fld != null) terr.style.left = `${Math.max(2, Math.min(98, fld))}%`
 }
 /** CARDS ON THE SCOREBOARD (1.9.20 parity, 1.9.17's sb-cards): who is in the bin and
  *  the minutes he has left, and who has been sent off, under his side's name. Read off
@@ -1088,6 +1111,23 @@ function smoothAt(spec: ClipSpec, time: number) {
   // the ball in the air is drawn exactly as recorded (a pass, a kick): smoothing would bend its line
   return { ...f, att, def, ball: f.lift > 0.3 ? f.ball : ball }
 }
+/** the discs left off for men in the bin or sent off (1.9.21), as 0-29 (home
+ *  0-14, away 15-29), worked out once a clip (highlight/build.ts hiddenSlots) */
+const offCache = new WeakMap<ClipSpec, number[]>()
+function offOf(spec: ClipSpec): number[] {
+  let out = offCache.get(spec)
+  if (!out) {
+    out = []
+    if (spec.attOff?.length || spec.defOff?.length) {
+      const b = bakeOf(spec)
+      const att = hiddenSlots(spec.attOff, b.carry, b.n, 0), def = hiddenSlots(spec.defOff, b.carry, b.n, 15)
+      for (const i of att) out.push(spec.attackHome ? i : 15 + i)
+      for (const i of def) out.push(spec.attackHome ? 15 + i : i)
+    }
+    offCache.set(spec, out)
+  }
+  return out
+}
 function toFrame(spec: ClipSpec, time: number): PitchFrame {
   const f = smoothAt(spec, time)
   const homeAtt = spec.attackHome
@@ -1099,6 +1139,7 @@ function toFrame(spec: ClipSpec, time: number): PitchFrame {
     carrier: carrierIdx < 0 ? -1 : homeAtt ? carrierIdx : (carrierIdx + 15) % 30,
     down: homeAtt ? f.down : [...f.down.slice(15), ...f.down.slice(0, 15)],
     aloft: homeAtt ? f.aloft : [...f.aloft.slice(15), ...f.aloft.slice(0, 15)],
+    off: offOf(spec),
   }
 }
 /** A KICK AT GOAL IN 3D (owner, 6 Dec 2026: "a successful kick must visibly
@@ -1363,8 +1404,32 @@ root.querySelector('[data-act=speed]')!.addEventListener('click', () => {
 let touch: Touchline | undefined = undefined
 touch = createTouchline({ g, runner, actions: o.actions, match: $('.match'), pause: setPaused, changed: () => { buildClips(); touch?.status() } })
 // the match menu: the game's own (line-ups, the room, who did what)
-if (o.onMenu) { const f = o.onMenu; $('[data-act=menu]').addEventListener('click', () => f()) }
-$('[data-act=squad]').addEventListener('click', () => touch?.openSquad())
+/** PLAY ON TO THE STOPPAGE (1.9.21, store toStoppage; feedback of 8 Dec 2026:
+ *  "if you make a change before, you already know who gets the yellow"). The
+ *  engine plays a tick at a time and stays a few lines ahead of the story, and
+ *  the squad sheet and the match menu read the engine: a card not yet told was
+ *  already on the sheet. Opening either tells the rest of what has been played
+ *  first, as a referee plays on to the next stoppage, so every change is made
+ *  with the engine and the story at the same minute (and the dice are stirred
+ *  from there, match/day.ts stirDice). One of his men going down stops it
+ *  there, so the injury sheet opens as it always has; the half-time whistle
+ *  stops it too. A moment on the pitch passed over is not drawn, as 1.9.21's
+ *  ticker drops its clip; a moment already playing is left to finish. */
+function toStoppage() {
+  if (mode !== 'story' || htHold > 0 || walk?.busy() || touch?.busy()) return
+  let to = events.length
+  for (let i = storyAt; i < events.length; i++) {
+    if (halfAhead(i)) { to = i; break }
+    const e = events[i]
+    if (e.type === 'INJ' && e.teamId === ctx.userSideId) { to = i + 1; break }
+  }
+  if (to <= storyAt) return
+  storyAt = to
+  story(storyAt - 1)
+  while (ci < clips.length && clips[ci].at < storyAt) ci++
+}
+if (o.onMenu) { const f = o.onMenu; $('[data-act=menu]').addEventListener('click', () => { toStoppage(); f() }) }
+$('[data-act=squad]').addEventListener('click', () => { toStoppage(); touch?.openSquad() })
 $('.st-react').addEventListener('click', ev => {
   if (!(ev.target as HTMLElement).closest('[data-act=pre-seen]')) return
   preSeen = true; showReactions(storyAt)

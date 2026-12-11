@@ -224,6 +224,15 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 /* the momentum needle (1.9.20 momo-needle): a hairline over the bar, toward the side on top */
 .sb-needle { position: absolute; top: -3px; bottom: -3px; left: 50%; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--text);
   box-shadow: 0 0 0 1px rgba(0,0,0,.45); transition: left .6s cubic-bezier(.25, .1, .25, 1); }
+/* 1.9.21: the needle is momentum, in the value colour the bar's title names; a
+   try, a turnover or a line break puts it over at once rather than easing */
+.sb-needle { background: var(--gold); }
+.sb-needle.snap { transition-duration: .12s; }
+/* where play is (1.9.21): a small white mark under the bar, home try line at
+   the left, apart from the needle so neither is read for the other */
+.sb-terr { position: absolute; top: 8px; left: 50%; width: 0; height: 0; margin-left: -4px; text-decoration: none;
+  border-left: 4px solid transparent; border-right: 4px solid transparent; border-bottom: 5px solid rgba(255,255,255,.9);
+  transition: left .6s cubic-bezier(.45, .05, .35, 1); pointer-events: none; }
 /* penalties conceded in a row, quiet until the referee is running out of patience */
 .sb-pen { display: inline-flex; align-items: center; gap: 3px; font-size: .78rem; color: var(--text-2); }
 .sb-pen i { display: inline-flex; opacity: .7; } .sb-pen i svg { width: 11px; height: 11px; }
@@ -286,7 +295,7 @@ html.still .sb-score.pulse-lead, html.still .scorebug.tense .sb-close::before { 
 html.still .sting .sheen { display: none; }
 html.still .wo-chip i { animation: none; }
 html.still .wo-chip, html.still .wo-cap, html.still .ft-card { transform: none; transition: opacity .2s linear; }
-html.still .line, html.still .card, html.still .sb-needle { transition: none; }
+html.still .line, html.still .card, html.still .sb-needle, html.still .sb-terr { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .rain { display: none !important; }
   .mist, .snowfall, .arrive, .sb-score.pulse, .wo-chip i { animation: none; }

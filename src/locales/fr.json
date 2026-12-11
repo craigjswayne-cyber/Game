@@ -1362,6 +1362,7 @@
     "badBloodRest": ". Attendez-vous à des cartons et à un public hostile, et oubliez la forme du moment.",
     "ballTitle": "Qui a le ballon",
     "momoTitle": "La barre montre la possession sur les 10 dernières minutes. L'aiguille dorée montre la dynamique : qui a pris le dessus ces dernières minutes, et elle bascule sur un essai, un ballon gratté ou une percée. La marque blanche indique où se joue l'action sur le terrain.",
+    "momoTitleMatch": "La barre montre la possession depuis le coup d'envoi. L'aiguille dorée montre la dynamique : qui a pris le dessus ces dernières minutes, et elle bascule sur un essai, un ballon gratté ou une percée. La marque blanche indique où se joue l'action sur le terrain.",
     "beforeSaturday": "- avant samedi prochain",
     "bench": "Banc",
     "benchCover": "Banc : couverture pour {pos}",
