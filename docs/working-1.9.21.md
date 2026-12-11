@@ -247,3 +247,65 @@ fed13c8: oppcoach.ts, tendency.ts, styles.ts, oppreport.ts, match/begin.ts, mode
 ## Parked for later (owner, 10 Dec)
 - **Affiliated clubs abroad** for young players with guaranteed minutes (Discord, 7 Dec), and the smaller **loan playing-time promise** with an early recall if it is broken. Owner: "Wait for affiliate", so both go together in a later version.
 - **Full-match pitch view** during matches (Discord, 4 Dec): that is the 2.0 live match.
+
+## Owner follow-ups, 11 Dec (data)
+
+### 15. Rugby World's Top 50 are the game's 50 dearest men
+
+**The list.** Rugby World's "Top 50 Men's Rugby Players in the World", counted down online from 16 to 24 November 2026 and printed in the issue on sale 24 November (Jack Willis, Player of the Year 2026). Index page: https://www.rugbyworld.com/news/the-rugby-world-top-50-mens-rugby-players-in-the-world-the-definitive-list-of-rugbys-50-best-players-right-now-186566, with the eight countdown pages it links (50-41 to 1). All 50 were read from rugbyworld.com itself on 11 Dec 2026; nothing came from second-hand reports.
+
+1 Jack Willis (Toulouse), 2 Malcolm Marx (Kubota Spears), 3 Ardie Savea (Blues), 4 Louis Bielle-Biarrey (Bordeaux-Bègles), 5 Antoine Dupont (Toulouse), 6 Pieter-Steph du Toit (Toyota Verblitz), 7 Jordie Barrett (Hurricanes), 8 Dan Sheehan (Leinster), 9 Finn Russell (Bath), 10 Thomas Ramos (Toulouse), 11 Thomas du Toit (Sharks), 12 Damian McKenzie (Chiefs), 13 Cheslin Kolbe (Stormers), 14 Will Jordan (Crusaders), 15 Cam Roigard (Hurricanes), 16 Jasper Wiese (Urayasu D-Rocks), 17 Ox Nché (Sharks), 18 Maxime Lucu (Bordeaux-Bègles), 19 Len Ikitau (Brumbies), 20 Tommy Freeman (Northampton), 21 Ollie Chessum (Leicester), 22 Jac Morgan (Gloucester), 23 Tom Willis (Bordeaux-Bègles), 24 Damian Willemse (Stormers), 25 Damian de Allende (Wild Knights), 26 Matthieu Jalibert (Bordeaux-Bègles), 27 Sacha Feinberg-Mngomezulu (Stormers), 28 Fraser McReight (Reds), 29 Tadhg Beirne (Munster), 30 Tommaso Menoncello (Toulouse), 31 Emmanuel Meafou (Toulouse), 32 Codie Taylor (Crusaders), 33 Fin Smith (Northampton), 34 Eben Etzebeth (Sharks), 35 Jiuta Wainiqolo (Lyon; the magazine prints "Juita"), 36 Sione Tuipulotu (Glasgow), 37 Maro Itoje (Saracens), 38 Tomos Williams (Saracens), 39 Santiago Carreras (Bath), 40 Kyle Steyn (Glasgow), 41 Harry Wilson (Reds), 42 Jamison Gibson-Park (Leinster), 43 Warner Dearns (magazine: Hurricanes), 44 Andre Esterhuizen (Sharks), 45 Fabian Holland (Highlanders), 46 Charles Ollivon (Toulon), 47 Wilco Louw (magazine: Bulls), 48 Ellis Genge (Bristol), 49 Julien Marchand (Toulouse), 50 Pablo Matera (Honda Heat).
+
+**Clubs.** All 50 are in the data, each at a real club; 48 at the club the magazine names. Two differ and stay as Stage 3 had them:
+- Warner Dearns stays at Toshiba Brave Lupus. He won Super Rugby 2026 with the Hurricanes (the magazine's label), and RugbyJP reported his return to Toshiba for League One 2026-27 (the source on his row in additions.ts). The game's season is 2026-27.
+- Wilco Louw stays at the Stormers. The magazine's label and photo caption are from his Bulls years; the Bulls' URC 2026/27 squad page (stats.unitedrugby.com/clubs/vodacom-bulls/players, read 11 Dec 2026) does not list him, and the Stage 3 URC read kept him at the Stormers.
+- Malcolm Marx is "set to join the Bulls next year" (the magazine): at the Spears for 2026-27, as built. Menoncello was already at Toulouse (Stage 3). The Harry Wilson and Julien Marchand who are listed are the Reds' No 8 and Toulouse's hooker; the generated namesakes at Exeter and Aurillac are untouched (the match is by name and club).
+
+**How a price is set (before).** `playerValue` (attributes.ts) reads ability (ca cubed), an age curve by position, form, years left on the contract and caps. A new world prices every man once (newgame.ts), the weekly training pass reprices with form and contract (season/training.ts), the summer reprices with age (rollover/ageing.ts), and the scouts read the same formula on their own estimate (scout.ts seenValue). The age curve is steep, so the list's older men were cheap: Pieter-Steph du Toit was the 2,988th dearest man in the world.
+
+**The mechanism.** A floor, not a rescale (src/game/stars.ts, new). Each listed man carries his rank (`Player.star`, set by `markStars` at the very end of a new men's world, no rng). His price is the larger of the normal price and a ladder value: 18m at #1 down to 12m at #50, an even ratio per place, times the form factor every price uses. The floor fades with the seasons: whole in season one, 75% in the second, 50% in the third, 25% in the fourth, gone in the fifth, when a listed man is priced like anyone else. Nobody else's price changes. The ladder's foot sits 15% above the dearest unlisted man (Tom Curry, 10.43m). Club budgets top out at 6.5m (Toulouse), and AI bids need 80% of a man's value in budget, so nobody could afford a 10m man before either. The economy loops (econexploit) are unchanged.
+
+**Before and after** (a new world, seed 11; rank by value among men):
+
+| player | before | after |
+|---|---|---|
+| Jack Willis (#1) | 7.24m, 86th | 18.00m, 1st |
+| Antoine Dupont (#5) | 10.14m, 3rd | 17.41m, 5th |
+| Pieter-Steph du Toit (#6) | 1.82m, 2,988th | 17.27m, 6th |
+| Eben Etzebeth (#34) | 1.95m, 2,764th | 13.70m, 34th |
+| Kyle Steyn (#40) | 3.07m, 1,448th | 13.04m, 40th |
+| Pablo Matera (#50) | 3.31m, 1,169th | 12.00m, 50th |
+| Tom Curry (unlisted) | 10.43m, 1st | 10.43m, 51st |
+
+**Ratings.** The list's men should be among the very best at their positions, and 14 were rated lower than that. Each is lifted to 87 or more (higher near the top), and each row carries a comment: Jack Willis 88 to 93 (the best flanker in the game now, two-time Top 14 player of the year), Malcolm Marx 91 to 92, Jasper Wiese 86 to 89, Maxime Lucu 85 to 89, Ollie Chessum 87 to 88, Tom Willis 82 to 88 (Premiership player of the year 2025-26), Kyle Steyn 81 to 87, Andre Esterhuizen 82 to 87, Jiuta Wainiqolo 84 to 87, Harry Wilson 86 to 87, Charles Ollivon 86 to 87, Wilco Louw 86 to 87, Julien Marchand 86 to 87, Pablo Matera 85 to 87. They are not forced into the top 50 by rating: a 34-year-old Etzebeth at 92 and a 23-year-old Fin Smith at 88 are both right. All 50 are now 87 or more.
+
+**After the start.** The weekly reprice and the summer reprice pass the floor, so form moves a listed man's price both ways (a 10 adds a quarter, a 1 takes 15% off) and the seasons take the floor away. A save from before this change has no `star` field and keeps its prices.
+
+**Tested.** tests/rwtop50.test.ts (new): every listed man in the world once at his club; the 50 dearest men of a new world are exactly the 50; Spearman's rank correlation with the list of 0.95 or more (it is 1.0: the exact order) with Jack Willis first; the 51st at no more than 90% of the 50th (he is at 87%); every listed man rated 87 or more and Willis the best flanker; the price moves with form, fades over the seasons and is gone in the fifth; an unlisted man's price is untouched; the ladder falls at every place.
+
+**A test the change broke.** tests/intl1916.test.ts took the best-rated Englishman for a call-and-drop check. That is now Jack Willis, whom England may not pick (he plays in France), so natCallUp refused him. The game was right: the test now takes the best home-based Englishman, and the assertion is unchanged.
+
+### 16. Gloucester are playing well
+
+**Real form.** Second in the PREM after six rounds (ESPN table, read 11 Dec 2026): Leicester 26, Gloucester 21 (won 4, lost 2, +98, 214 points and 31 tries, the league's best attack), Saracens 21, Bristol 20, Northampton 18, Bath 17. RugbyPass: a 48-0 over Harlequins to go top in October (Loader and Jac Morgan among the scorers) and a 53-21 over Newcastle (Will Joseph, George Barton with a try and five conversions, Dewi Lake, Loader, Charlie Atkinson).
+
+**What changed** (src/data/leagues/prem_a.ts, urc_b.ts; source on each row):
+- Will Joseph 72 to 80, and now an international: England's starting left wing this November, five tries against Japan, kept for New Zealand (PA via Express & Star, 19 Nov 2026). He was the clearest miss in the squad.
+- Charlie Atkinson 76 to 79 (the fly-half the side runs through, Rugby World's PREM preview).
+- George Barton 74 to 77, Ben Loader 76 to 78, Dewi Lake 84 to 85 (captain).
+- Left at the club median: the 2026-27 signings Jack Innard, Eliot Salt, Harry Taylor, Freddie Thomas (69). Nothing read on 11 Dec rated any of them above that, so they stay. Ciaran Knight is still not in the game (no source gives his side of the scrum, as Stage 3 found).
+
+**Result.** Best 23: 77.4 (sixth) to 78.1 (third). Bath 80.8 and Saracens 80.1 stay above, then Gloucester, Bristol 77.9, Sale 77.8. tests/gloucester2627.test.ts is back to `toBeLessThanOrEqual(4)` (top half) with its comment rewritten; the "Bath and Saracens still the benchmark" check still holds.
+
+### Checks
+On the committed tree: typecheck, lint, dataaudit, namedup, squad2627probe, intlaudit, genprobe passed. The fingerprint is unchanged, so there was no rebaseline (its six fixed-seed matches do not use these men). Quick bandcheck passed after both items: 49.2 points, 6.48 tries, 54.2% home, 1.9% draws, 5.6% blowouts. `npx vitest run` (with the other agent's uncommitted balance work in the tree): 100 files, 708 tests. 707 passed first time; the one failure was intl1916 (above), which passes after its fix.
+
+### Files and commits
+- a8fd13a: src/game/stars.ts (new), attributes.ts (playerValue's floor), model/types.ts (`Player.star`), newgame.ts, season/training.ts, rollover/ageing.ts, scout.ts, the 14 rating rows (additions.ts, leagues/jl1.ts, prem_b.ts, srp_b.ts, top14_a.ts, urc_a.ts, urc_b.ts), tests/rwtop50.test.ts (new).
+- 0fd20f8: Gloucester (leagues/prem_a.ts, urc_b.ts, tests/gloucester2627.test.ts).
+- 0754784: tests/intl1916.test.ts.
+- These notes: the next commit.
+
+### For the owner
+- The ladder (18m to 12m) and the fade (a quarter a season) are two numbers each in stars.ts. The list is 2026's; next year's list would be a new table, not an edit of this one.
+- Wages were not touched: a listed man's wage is still his ability and age. If the 50 should also be the best paid, that is a separate change.
