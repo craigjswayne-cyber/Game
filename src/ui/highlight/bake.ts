@@ -520,7 +520,9 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
           if (land > 0) ball.lift = 0.7
         } else {
           if (land <= 0 && uOf(ball.x) >= 101.2) grounded(t)
-          if (land > 0) ball.lift = 0
+          // a maul the TMO rules out as held up (1.9.21): the ball never
+          // touches the grass, and the verdict says so
+          if (land > 0) ball.lift = c.heldOver ? 0.7 : 0
         }
       }
       for (let i = 0; i < 8; i++) {

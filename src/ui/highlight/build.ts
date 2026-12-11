@@ -72,6 +72,8 @@ const hash = (n: number) => { const s = Math.sin(n * 12.9898 + 78.233) * 43758.5
 const STYLE: Record<string, ClipStyle> = {
   'comm.try4': 'maul', 'comm.tryPackDrive': 'maul', 'comm.tryMaulRumbles': 'maul', 'comm.tryWet5': 'maul',
   'comm.maulHeldUp': 'maul',
+  // the peel off the back of the corner's maul (1.9.21)
+  'comm.tryPeel1': 'maul', 'comm.tryPeel2': 'maul', 'comm.tryPeel3': 'maul',
   'comm.try13': 'intercept', 'comm.try14': 'chip', 'comm.try8': 'grubber', 'comm.tryWet1': 'grubber',
   'comm.try2': 'crossfield',
   // a charge-down called by the engine (matchEngine chargeDown, 1.8.0): the
@@ -170,12 +172,18 @@ export function nextMoment(events: MatchEvent[], cursor: number, homeId: string,
   return null
 }
 
+const CLIP_STYLES = new Set<string>(['phases', 'overlap', 'maul', 'intercept', 'chip', 'grubber', 'crossfield', 'charge'])
 /** how the try is played: the engine's line, or the line before it (a
- *  charge-down called just before the score) */
-function styleOf(events: MatchEvent[], m: number, first: number): ClipStyle {
+ *  charge-down called just before the score). A try the TMO looked at, and
+ *  one it ruled out, which has no try line of its own: the review line says
+ *  how it was made (1.9.21, scoring.ts reviewClip), so a maul ruled out is a
+ *  maul on the screen and not a run in from halfway. */
+function styleOf(events: MatchEvent[], m: number, first: number, review: number): ClipStyle {
   const e = events[m]
   if (events[first - 1]?.k === 'comm.flavGrass8' || events[m - 1]?.k === 'comm.flavGrass8') return 'charge'
   const s = e.k ? STYLE[e.k] : undefined
+  const told = review >= 0 ? events[review].v?.clip : undefined
+  if (!s && typeof told === 'string' && CLIP_STYLES.has(told)) return told as ClipStyle
   return s ?? (hash(m * 5) < 0.55 ? 'overlap' : 'phases')
 }
 
@@ -267,7 +275,8 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
     const lo = launch === 'lineout', tap = launch === 'tap', blind = mvId === 'mv_blind'
     // (1.8.2) a red-zone play is run where it is called, in their 22: the
     // maul twelve metres out (their backs ten back of it still in the field), the tap ten
-    const red = !!MOVE_BY_ID[mvId].red
+    // (1.9.21) and a strike off the top of the corner's lineout, five metres out
+    const red = !!MOVE_BY_ID[mvId].red || e.v?.near === 1
     const u0 = red ? (tap ? 89 : 87) + 1.5 * hash(m * 3) : (review >= 0 ? 71 : 66) + 4 * hash(m * 3)
     const top = hash(m * 7) < 0.5
     // (1.8.2) where the move is drawn from, as the study's moves are: a
@@ -298,7 +307,7 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
       attPace: paces(attackHome), defPace: paces(!attackHome), attNum: nums(attackHome), defNum: nums(!attackHome), ...styles,
     }
   }
-  const style: ClipStyle = kind === 'attack' ? (hash(m * 5) < 0.5 ? 'overlap' : 'phases') : styleOf(events, m, from[0] ?? m)
+  const style: ClipStyle = kind === 'attack' ? (hash(m * 5) < 0.5 ? 'overlap' : 'phases') : styleOf(events, m, from[0] ?? m, review)
   const kicked = style === 'chip' || style === 'grubber' || style === 'crossfield'
   const endU = kind === 'attack' ? Math.max(80, Math.min(94, up(e.fld ?? 82))) : 103
   // positions: the engine's own for each line, pushed so the play only ever
@@ -337,6 +346,9 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
     const sd = y < 35 ? 1 : -1, tf = trackFrame(openTr, 'ruck', { x: 0, y }, sd)
     fy = Math.max(5, Math.min(65, y + sd * openTr.finish * tf.scP))
   }
+  // A TOUCHLINE OR A FINAL PASS IN THE CORNER (1.9.21): the review line
+  // says the try went in by the flag, so the clip puts it there
+  if (review >= 0 && events[review].v?.wide === 1) fy = fy < 35 ? 4 + 4 * hash(m * 19) : 66 - 4 * hash(m * 19)
   const shirt = shirtOf(e.playerId)
   const scorer = style === 'maul' ? (shirt && shirt <= 8 ? shirt : 2)
     : style === 'crossfield' ? (shirt === 11 || shirt === 14 ? shirt : 14)
@@ -361,6 +373,7 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
     reviewLabel: labels.review,
     misses: kind === 'attack' ? 0 : e.k && e.k in MISSES ? MISSES[e.k] : hash(m * 17) < 0.4 ? 1 : 0,
     ending,
+    heldOver: kind === 'notry' && e.k === 'comm.tmoNoTry1' ? true : undefined,
     label: kind === 'try' ? labels.try : kind === 'review' ? labels.review : kind === 'notry' ? labels.notry
       : kind === 'heldup' ? labels.heldup
       : ending === 'turnover' ? labels.turnover : ending === 'saved' ? labels.saved : '',

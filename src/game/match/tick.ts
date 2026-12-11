@@ -70,7 +70,11 @@ import { takePenaltyShot, penWide } from './kicking'
 // 0.0730 from 0.0815 (1.9.12): the trailing side's lift below adds tries at
 // the bottom of the scoreboard, and this takes the same number back out of
 // the middle, so the pooled rate stays where bandcheck holds it (6.5 a game).
-const TRY_BASE = 0.0730
+// 0.0690 from 0.0730 (1.9.21), the TMO the other way again: it now rules out
+// about 0.2 tries a match where it ruled out 0.44, and fewer attacks end held
+// up, so the scoring roll hands out that many fewer and the pooled rate stays
+// at 6.5 a game (bandcheck quick: 6.68 at 0.0730 with the change, 6.47 here).
+const TRY_BASE = 0.0690
 /** the trailing side's lift: from this many points down, rising to TRAIL_MAX
  *  over TRAIL_SPAN more (see the note under GARBAGE TIME in simTick) */
 const TRAIL_FROM = 18

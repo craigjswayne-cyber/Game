@@ -24,6 +24,20 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // REBASELINED for 1.9.21 (owner, 11 Dec 2026 19:36: mauls, held up, the
+  // TMO). Deliberate, on several fronts at once: the corner is now a maul, a
+  // strike off the top or a peel, and a stalled maul is "use it" with a draw
+  // of its own (scoring.ts kickToCorner); the TMO overturns 12% of reviews
+  // (33%) and finds a forward pass in 1.2% of handled tries (2%), so tries
+  // that used to be ruled out stand and take their conversion draws; the
+  // open-play held-up comes up less often (incidents.ts, its own dice, but
+  // the field it moves is read by everything after); and TRY_BASE 0.0730 to
+  // 0.0690 so the pooled rate stays at 6.5 a game. Quick bandcheck on this
+  // tree: 49.1 points, 6.47 tries, 54.5% home, 1.9% draws, 6.2% blowouts.
+  // Four of six move. The six before were:
+  //   harlequins 11-41 northampton, bristol 35-31 leicester, gloucester 60-25 exeter,
+  //   bath 48-17 newcastle, sale 38-55 saracens, bristol 19-21 harlequins
+  //
   // REBASELINED for 1.9.21 (owner, 11 Dec 2026 10:41), for the AI's change
   // of plan during a match (match/aiadapt.ts): every AI coach now looks at
   // the game at the break, after a score against, at 56', 60' and 68', and
@@ -836,12 +850,12 @@ export const EXPECTED: string[] = [
   // bandcheck, eight worlds, 8,136 league games: points 49.8, tries 6.51,
   // home 53.8%, draws 1.8%, blowouts 9.0%, every band holds.
   // Four of six moved; sale-bristol and harlequins-leicester held.
-  'harlequins 11-41 northampton',
+  'harlequins 10-41 northampton',
   'bristol 35-31 leicester',
   'gloucester 60-25 exeter',
-  'bath 48-17 newcastle',
-  'sale 38-55 saracens',
-  'bristol 19-21 harlequins',
+  'bath 54-5 newcastle',
+  'sale 19-26 saracens',
+  'bristol 26-29 harlequins',
 ]
 // REBASELINED for 1.8.2 depth (claude/182-depth), FIVE of six moved, and
 // WITHOUT a new draw on the shared stream: the match still takes the one draw

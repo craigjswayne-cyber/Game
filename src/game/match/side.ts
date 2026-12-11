@@ -348,6 +348,13 @@ export interface SideCtx {
   /** the tries this side has gone over for, stood or not, which keys the
    *  forward-pass hash; and how many the TMO ruled out or let stand for one */
   tryCalls?: number
+  /** the minute this side last kicked from hand inside the opposition 22
+   *  (kickplay.ts), so the TMO can ask about offside at the kick in a try's
+   *  build-up only when there was a kick (1.9.21) */
+  atkKickMin?: number
+  /** the corner calls this side has made this match, which keys the hash
+   *  that picks how each is played (scoring.ts cornerPlay, 1.9.21) */
+  cornerCalls?: number
   fwdRuledOut?: number
   fwdStood?: number
   /** a man taken off under Law 3 while a front-rower sits a yellow, back on

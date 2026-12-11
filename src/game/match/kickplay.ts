@@ -102,6 +102,9 @@ export function kicksFromHand(state: GameState, ctx: LiveCtx, side: SideCtx, opp
       colour(state, ctx, side, said(ctx, FIFTY22), v, p?.id)
       return
     }
+    // a kick into their 22 is a kick in the build-up of a try that follows
+    // (scoring.ts, the TMO's offside at the kick): a note, never a draw
+    if (up >= 78) side.atkKickMin = min
     describeKick(state, ctx, side, opp, up, tac?.kickStyle)
   }
 }

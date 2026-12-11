@@ -9,6 +9,7 @@ import type { Rematch } from '../rematch'
 import { LEVER_DIALS, type CausalEvidence } from '../evidence'
 import type { Surface } from '../conditions'
 import type { EvCause, SideCtx } from './side'
+import type { TryFrom } from './scoring'
 
 /** Live match context. The match is simulated tick by tick (4 minutes per
  *  tick, 20 ticks) so tactics changes and substitutions genuinely change
@@ -165,6 +166,11 @@ export interface LiveCtx {
    *  in the try line instead of the pool's line, after the pool's draw has
    *  been taken, so the dice are the same either way. */
   moveTry?: { id: string; launch: Launch; maker: number | null } | null
+  /** WHERE THE TRY ABOUT TO BE SCORED CAME FROM (1.9.21, scoring.ts
+   *  TryFrom), set by a caller that knows (the corner, the tap) just before
+   *  scoreTry and cleared after it, as moveTry is. The TMO only asks what
+   *  can apply to a try made that way. Absent, scoreTry works it out. */
+  tryFrom?: TryFrom | null
   /** WHAT THE POINTS ABOUT TO GO ON THE BOARD ARE PUT DOWN TO (1.8.3,
    *  EvCount.pts): set just before a scoring call and cleared after it, as
    *  moveTry is. Read only by the counters. */
@@ -258,6 +264,18 @@ export const DEPICTS: Record<string, NonNullable<MatchEvent['fx']>> = {
   'comm.flavGrass1': 'MAUL',        // the back of a collapsing maul
   'comm.maulToCorner': 'MAUL',      // the maul assembles five metres out
   'comm.maulRepelledPenalty': 'MAUL',
+  'comm.cornerPeel1': 'MAUL',       // the peel off the back of the corner's maul (1.9.21)
+  'comm.cornerPeel2': 'MAUL',
+  'comm.cornerPeel3': 'MAUL',
+  'comm.tryPeel1': 'MAUL',
+  'comm.tryPeel2': 'MAUL',
+  'comm.tryPeel3': 'MAUL',
+  'comm.maulUseIt1': 'MAUL',        // the maul that stalls, and "use it" (1.9.21)
+  'comm.maulUseIt2': 'MAUL',
+  'comm.maulUseIt3': 'MAUL',
+  'comm.cornerTop1': 'LINEOUT',     // the corner's lineout won off the top (1.9.21)
+  'comm.cornerTop2': 'LINEOUT',
+  'comm.cornerTop3': 'LINEOUT',
   'comm.tryMaulRumbles': 'MAUL',    // and the ones that end in a try
   'comm.try4': 'MAUL',
   'comm.tryWet5': 'MAUL',

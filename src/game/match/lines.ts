@@ -50,6 +50,25 @@ export function fitTryLine(k: string, scorer: Player): string {
   if (fwd && TRY_BACK_ONLY.has(k)) return 'comm.try1'
   return k
 }
+/** THE TRY LINE FITS WHAT THE TMO CHECKED (1.9.21, feedback of 11 Dec
+ *  2026: the check "is always nothing to do with what's on the screen").
+ *  The clip is drawn from the try line (ui/highlight/build.ts STYLE), so a
+ *  line that cannot be the try the TMO looked at is swapped, after the draw:
+ *  offside at the kick is a kick through, a final pass in the corner or the
+ *  touchline is a try out wide, and a knock-on or a blocker in the build-up
+ *  is a handled try, not a maul. Grounding and the lineout fit any try. */
+const MAULISH = new Set(['comm.try4', 'comm.tryWet5', 'comm.tryPackDrive', 'comm.tryMaulRumbles'])
+const KICKED = new Set(['comm.try2', 'comm.try8', 'comm.try14', 'comm.tryWet1'])
+/** close in, or under the posts: nowhere near a touchline */
+const CLOSE = new Set(['comm.try1', 'comm.try5', 'comm.try7', 'comm.try10', 'comm.try15', 'comm.try21', 'comm.try25', 'comm.tryWet2', 'comm.tryWet4'])
+export function fitReview(k: string, q: number, scorer: Player): string {
+  const fwd = FW_POS.has(scorer.pos)
+  if (q === 5) return KICKED.has(k) ? k : 'comm.try8'
+  if (q === 3) return MAULISH.has(k) || KICKED.has(k) || CLOSE.has(k) ? (fwd ? 'comm.try6' : 'comm.try26') : k
+  if (q === 4) return MAULISH.has(k) || CLOSE.has(k) || (KICKED.has(k) && k !== 'comm.try2') ? (fwd ? 'comm.try6' : 'comm.try2') : k
+  if (q === 2 || q === 6) return MAULISH.has(k) ? (fwd ? 'comm.try1' : 'comm.try6') : k
+  return k
+}
 export const TRY_LINES_WET = [
   'comm.tryWet1',
   'comm.tryWet2',
