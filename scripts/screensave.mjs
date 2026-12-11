@@ -97,13 +97,10 @@ try {
 
   say('\n--- the goal kickers open a sheet')
   {
-    await go(page, 'tactics')
-    await page.waitForTimeout(300)
-    await page.locator('.tab-bar button', { hasText: 'Set Piece' }).click()
-    // the kickers are on the Set Piece tab's kicking view since 1.8.2
-    await page.waitForSelector('[data-sp-sub="kicking"]')
-    await page.click('[data-sp-sub="kicking"]')
-    await page.waitForTimeout(300)
+    // the kickers are on the Team screen's leadership card, with the captain,
+    // since 11 Dec 2026 (they were on Tactics, Set Piece, Kicking from 1.8.2)
+    await go(page, 'squad')
+    await page.waitForSelector('button.kick-btn')
     const btns = page.locator('button.kick-btn')
     ok(await btns.count() === 2, `two kicker rows (${await btns.count()})`)
     ok(await page.locator('.card:has(button.kick-btn) select').count() === 0, 'and no dropdowns left in the card')
