@@ -185,11 +185,6 @@ export default function Infrastructure() {
         </div>
       )}
       {msg?.key === 'expand' && <div className="inf-reply">{msg.text}</div>}
-      {doorShut && (
-        <div className="inf-door" data-door-shut>
-          {t(doorWeeks === 1 ? 'world.infDoorShutOne' : 'world.infDoorShut', { n: doorWeeks })}
-        </div>
-      )}
     </div>
   )
   const facilityPanel = (fid: FacilityId) => {
@@ -232,11 +227,6 @@ export default function Infrastructure() {
           </div>
         )}
         {msg?.key === `panel-${fid}` && <div className="inf-reply">{msg.text}</div>}
-        {doorShut && (
-          <div className="inf-door" data-door-shut>
-            {t(doorWeeks === 1 ? 'world.infDoorShutOne' : 'world.infDoorShut', { n: doorWeeks })}
-          </div>
-        )}
       </div>
     )
   }
@@ -376,10 +366,11 @@ export default function Infrastructure() {
         {focus === 'stadium' ? stadiumPanel : facilityPanel(focus)}
       </Section>
       <Section className="ln-group" title={t('world.infFacilities')} help="infra.levels">
-      {/* said again here (1.9.21): the refusal is given in this list, and that
-          is where the manager is looking when it lands */}
+      {/* THE DOOR IS SHUT (1.9.21): said once on our estate, at the head of
+          the list, where the refusal is given and just under the panel whose
+          button it switches off */}
       {doorShut && (
-        <div className="inf-door" data-door-shut-list>
+        <div className="inf-door" data-door-shut data-door-shut-list>
           {t(doorWeeks === 1 ? 'world.infDoorShutOne' : 'world.infDoorShut', { n: doorWeeks })}
         </div>
       )}

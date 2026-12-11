@@ -378,7 +378,7 @@ root.innerHTML = `
     </div>
     <div class="sb-mid" data-sb-cards><div class="sb-cards h"></div><div class="sb-clock"><b>0'</b><span class="sb-close"></span></div><div class="sb-cards a"></div></div>
     <div class="sb-poss"><span class="sb-pen hp" title="${tr('matchday.pensTitle')}"><i aria-hidden="true">${ICONS.warning}</i><b>0</b></span><span class="h"></span><span class="sb-bar" title="${tr('matchday.momoTitleMatch')}"><i><b></b></i><u class="sb-needle" aria-hidden="true"></u><s class="sb-terr" aria-hidden="true"></s></span><span class="a"></span><span class="sb-pen ap" title="${tr('matchday.pensTitle')}"><b>0</b><i aria-hidden="true">${ICONS.warning}</i></span></div>
-    <div class="sb-label">${tr('world.pensPoss')}</div>
+    <div class="sb-label">${tr('matchday.penPossMomoLabel')}</div>
   </div>
   <div class="spacer"></div>
   <div class="side">
