@@ -432,6 +432,9 @@ export function aiPenaltyCall(_state: GameState, ctx: LiveCtx, side: SideCtx, op
   const appetite = (h % 1000) / 1000   // 0 = always the posts, 1 = loves the corner
   // the last ten minutes, more than a kick behind: three points will not do
   if (min >= 70 && behind > 3) return toLine <= 8 && pace > 1 ? 'tap' : 'corner'
+  // a coach who has told his side to throw everything at it (aiadapt.ts)
+  // wants tries from the hour when he is more than a score down
+  if (side.adapt?.mode === 'hard' && min >= 60 && behind > 7) return toLine <= 8 && pace > 1 ? 'tap' : 'corner'
   // ahead late, or level and the kick puts them in front: take the points
   if (min >= 60 && behind <= 0) return 'posts'
   // five metres out with backs who have the beating of them

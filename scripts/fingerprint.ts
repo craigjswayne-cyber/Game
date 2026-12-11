@@ -24,6 +24,19 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // REBASELINED for 1.9.21 (owner, 11 Dec 2026 10:41), for the AI's change
+  // of plan during a match (match/aiadapt.ts): every AI coach now looks at
+  // the game at the break, after a score against, at 56', 60' and 68', and
+  // may chase, protect a lead, fix the breakdown or the set piece, or change
+  // his defence. These six are all AI against AI, so they move where a coach
+  // acted: two of six. With the 1.9.20 rule (AI_ADAPT.mode 'old') the six
+  // are exactly the ones before, so nothing else moved. Quick bandcheck on
+  // this tree: 49.0 points, 6.45 tries, 54.2% home, 1.9% draws, 5.4%
+  // blowouts (the 1.9.20 rule on the same tree: 49.0, 6.46, 54.1%, 2.0%,
+  // 5.9%). The six before were:
+  //   harlequins 11-41 northampton, bristol 35-31 leicester, gloucester 56-25 exeter,
+  //   bath 48-17 newcastle, sale 38-55 saracens, bristol 19-26 harlequins
+  //
   // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for Premiership DATA again:
   // 44 academy and squad men from second sources (additions.ts PREM_2627_B).
   // The world re-deals. Quick bandcheck passed on this tree: 49.3 points,
@@ -825,10 +838,10 @@ export const EXPECTED: string[] = [
   // Four of six moved; sale-bristol and harlequins-leicester held.
   'harlequins 11-41 northampton',
   'bristol 35-31 leicester',
-  'gloucester 56-25 exeter',
+  'gloucester 60-25 exeter',
   'bath 48-17 newcastle',
   'sale 38-55 saracens',
-  'bristol 19-26 harlequins',
+  'bristol 19-21 harlequins',
 ]
 // REBASELINED for 1.8.2 depth (claude/182-depth), FIVE of six moved, and
 // WITHOUT a new draw on the shared stream: the match still takes the one draw

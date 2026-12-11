@@ -411,3 +411,51 @@ On HEAD plus this work only (a scratch worktree, since the other agent's in-matc
 - 6881546: tendency.ts (`gameTape`, `kickKey`, `penKey`), oppcoach.ts (`readTape`, `coachRead`, `formDamp`, `facetRead`, `counterAtk`, `readCosts`, `penReadCut`; `readBand` removed), styles.ts (`vsUser.atk`), match/begin.ts, match/scoring.ts (three small hunks), model/types.ts (`gameTape`, `Fixture.penCalls`, `vsUser.atk`, `vsUser.reads`), oppreport.ts and Preview.tsx (the read lines removed), six locales (four keys removed), tests/habitread.test.ts.
 - defff1d: scripts/adaptprobe.ts, scripts/seasonswing.ts (CASUAL=1, FACETS_OFF=1).
 - These notes: the next commit.
+
+## Owner follow-up, 11 Dec 10:41 (the AI changes its plan during a match)
+
+The owner: "the game must be challenging; opponents should react. Today AI coaches don't change their tactics during a match." The pre-match read is the section above; this one is what an AI coach does once the match has started.
+
+### What was there
+- `aiTacticShift` (control.ts, 1.9.0): once a match an AI side ten points down after 48' chased (attack +6%, defence -5%, tempo +14%, cards +15%, "Bench emptied, and X will run everything", though nobody came on), and one ten up after 64' managed the game. A reactive coach losing to the manager by five from 20' (and by ten from 56') countered the manager's loudest dial, at most twice. Nothing else: no change at the break, after a score, for a close game late, for a beaten breakdown or set piece, or for a change the manager made during the match.
+- The AI's bench (subs.ts aiAutoSubs): tired men off one at a time from 44', the bulk change at 61-64'. Its penalties (scoring.ts aiPenaltyCall): the corner when more than three down in the last ten.
+- The manager's own levers in a match: the four dials (store liveTactics, recorded for a reload), replacements, shirts, the half-time talk. Each stirs the dice (day.ts stirDice).
+
+### What was built (src/game/match/aiadapt.ts, new)
+- **When he looks.** At the start of the tick after half time (40'), at 56', 60' and 68', and after any score against from 40'. Run by stepTick before the tick is played, so a change the manager made at the stoppage just gone is in front of the coach, and the line is the first of the minutes it changes.
+- **What he can change**, one thing a look, twelve minutes apart, with the manager's levers:
+  - chase (from 40' when eight down, from 52' when four down): attack +6%, tempo +5%, kicking -6% and a fifth fewer kicks from hand, defence -2%, cards +4%;
+  - hard (from 60' when eight down, from 68' when behind at all): attack +10%, tempo +10%, kicking -12% and 30% fewer kicks from hand, defence -6%, cards +10%, up to three tired men off for fresh ones like for like, and penalties to the corner from 60' when more than seven down (aiPenaltyCall);
+  - protect (from 60' when four up, from 68' when ahead at all): defence +4%, kicking +5% and 20% more kicks from hand, attack -2%, tempo -7%; the posts were already his late call when ahead;
+  - defence (at 40' or 60', once): the other side's attack is beating his defence in styles.ts MATCHUP, so he changes to the defence that meets it (applyModifiers reads `defOver`, and the fit of his men to it with it). Against any side;
+  - breakdown (from 32', once): two more turnovers lost than won: breakdown +5%, attack -1.5%, cards +6%, a fresh back-rower if one is tiring;
+  - set piece (from 32', once): three of his own scrums or lineouts lost (a quarter of them), or three more scrum penalties against: up to two fresh front-five men like for like, scrum +2% or lineout +3%;
+  - counter (manager only, analyst or reactive coach): the manager has moved a dial 15 or more since kick-off, or switched his attack, and the coach answers it (the 1.9.0 dial counters, or the defence that meets the new attack); a reactive coach losing by five also answers the manager's loudest dial once, as before.
+- **Who and how often.** The coach's type (oppcoach.ts archetypeOf) sets his budget (stubborn 1, analyst 2, reactive 3) and his will to act (0.2, 0.4, 0.5); the club's standing (rep 40 to 90) stands for the dugout's quality, scaling both the chance (x0.65 to x1.1) and the size of each change (x0.75 to x1.1). A stubborn coach never counters the manager and changes his defence only when more than seven down. A game within seven from 60' raises the chance by 40%. One coin a look, off the incident dice (incRng, its own salt), so the main stream never moves when nobody acts, and a reload replays the same looks. AI-against-AI matches run the same code: a few comparisons a tick and at most three coins.
+- **Said.** Thirteen new commentary lines in six languages, one per change, at the look's minute, naming the side: "Changes at the break: Bath come out to go wide and lift the tempo, chasing the game.", "Leinster shut it down and kick for territory, protecting the lead.", "Toulon empty the bench and throw everything at it now, running every ball from deep.", "Clermont change their defence to the drift to stop the wide game.", "The Racing bench has seen the problem: ..." The 1.9.20 lines named the coach or, with no coach, an English "The X coach" in every language; the new ones name the team.
+- 1.9.20's rule is kept in aiadapt.ts as `legacyShift`, run only when the probe sets `AI_ADAPT.mode` to 'old'.
+
+### Numbers (scripts/aiadaptprobe.ts, new, match area; 6 worlds, every league opponent home and away, 12 dice each, the manager on a fixed plan with a half-time change of dials in half the matches, plus AI-against-AI fixtures; 1,980 matches a rule on the same dice)
+
+| rule | points | tries | blowouts | within 7 | comeback from 8+ down at 60' | manager win | AI changes a side a match |
+|---|---|---|---|---|---|---|---|
+| 1.9.20 (old) | 53.2 | 6.72 | 6.5% | 24.5% | 6.1% (of 1,387) | 58.7% | (one shift, rarely) |
+| no change (off) | 52.9 | 6.67 | 6.0% | 24.4% | 5.5% (of 1,389) | 59.0% | 0 |
+| this build (new) | 52.8 | 6.67 | 6.0% | 24.0% | 5.6% (of 1,390) | 58.2% | 1.21 |
+
+- Changes by kind: chase 629, hard 649, protect 639, defence 303, counter 288 (manager only), set piece 92, breakdown 50. By coach: stubborn 0.66 a match, analyst 1.44, reactive 1.79; never more than three.
+- The manager's margin, this build against no change on the same fixtures: -0.15 points a match (standard error 0.14). Win rate 59.0% to 58.2% (-0.8 points, noise about 0.9).
+- Every change had its line at its minute and ahead of the minutes it changes (241 checked); the same match twice is the same match, and a reload with the half-time change in the record replays it (6 of 6).
+
+**Honest reading.** The changes are visible and occasional, and they cost the manager a little, but less than the 1 to 3 points asked for, and they do not measurably raise comebacks or close games: a side eight down at the hour comes back about one time in eighteen with or without them (1.9.20's harsher shift read 6.1%, inside the noise). The engine is built so that no dial decides a match (a 5% unit swing for the last half hour is worth about half a point of margin, measured), so honest per-cent changes cannot do much more. Measured on a quick sample with every change two and a half times larger: the manager lost 1.5 points of win rate, comebacks still did not move. If the owner wants more bite, the size of each change is one table (MODE_M in aiadapt.ts) and the chance of acting another (WILL); the bands are wide enough for some of it.
+
+### Checks
+On the shared tree: typecheck, lint, textlint, langparity, keyprobe, i18nprobe, commprobe, orphancheck passed. Fingerprint rebaselined (two of the six AI-against-AI matches move where a coach acted; with the 1.9.20 rule the six are exactly as before; scripts/fingerprint.ts says why). Quick bandcheck passed: 49.0 points, 6.45 tries, 54.2% home, 1.9% draws, 5.4% blowouts (the 1.9.20 rule on the same tree: 49.0, 6.46, 54.1%, 2.0%, 5.9%). replayprobe, resumeprobe, noscumprobe, decideprobe, cardsprobe passed; `npx vitest run` 100 files, 715 tests passed (binpitch1921 among them). aiadaptprobe passes at full size and with PROBE_QUICK=1 (its statistical checks allow for the sample's own noise).
+
+### For the owner
+- The effect on the manager's results is about one point of win rate, below the 1 to 3 asked. More bite is MODE_M (sizes) and WILL (chance) in aiadapt.ts; say the word and it is tuned against bandcheck.
+- The breakdown and set-piece fixes are rare (about one AI side in twenty a match), because the engine rarely shows a side losing either by a clear margin in the first half hour.
+- AI-against-AI matches adapt too, so the world's results move a little (the fingerprint did); the bands are unchanged.
+
+### Files and commits
+- src/game/match/aiadapt.ts (new); control.ts (aiTacticShift out, the look before each tick); side.ts (`adapt`, `defOver`, `kickF`); setup.ts (`defOver` read, one hunk); subs.ts (aiAutoSubs takes a fresh-legs request and returns how many it made); scoring.ts (the hard chase's corner, one hunk); kickplay.ts (`kickF`, one hunk); six locales (comm.aiChaseHt, aiChase, aiChaseHard, aiChaseHardBench, aiProtect, aiBreakdown, aiBreakdownSub, aiSetPieceSub, aiScrumCalls, aiLineoutCalls, aiCounterDef, aiCounterDial, aiDefence); scripts/aiadaptprobe.ts (new), scripts/suite.sh and docs/testing.md (match area), scripts/fingerprint.ts.

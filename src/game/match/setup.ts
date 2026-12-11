@@ -255,7 +255,9 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
     // THE STYLES (1.8.2, styles.ts): what this side plays with and without
     // the ball, how well the men in the shirts suit it, and the legs it
     // costs. Read here so a substitution or a change of style re-reads it.
-    const sty = stylesOf(state, club)
+    const sty0 = stylesOf(state, club)
+    // a defence the AI coach changed to during the match (aiadapt.ts)
+    const sty = sty0 && side.defOver ? { ...sty0, def: side.defOver } : sty0
     if (sty) {
       const at = (shirt: number, a: keyof Player['a']) => {
         const pid = shirts[shirt - 1]

@@ -62,6 +62,9 @@ export function kicksFromHand(state: GameState, ctx: LiveCtx, side: SideCtx, opp
   rate *= tac?.kickStyle === 'territory' ? 1.15 : tac?.kickStyle === 'attack' ? 0.9 : 1
   // and the style (1.8.2): the box kick and chase kicks the most
   if (side.sty) rate *= ATK_KICKS[side.sty.atk]
+  // and an AI coach's change of plan in the match (aiadapt.ts): ball in hand
+  // when chasing, the boot when protecting a lead
+  rate *= side.kickF ?? 1
   // and the plan for where the ball is: a side kicking its exits long, or
   // playing for territory, puts in more of the kicks that can be charged, and
   // a side running it out of its own 22 fewer. Without this the kicking plans

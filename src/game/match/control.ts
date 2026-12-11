@@ -4,7 +4,6 @@
 import type { GameState, Player } from '../model'
 import { trustFactor } from '../model'
 import { standing } from '../authority'
-import { archetypeOf, loudestDial } from '../oppcoach'
 import { HT_TONES, PRE_CARRY, PRE_TONES, hotShare, logPreTalk, roomVerdict, silenceReads, silenceWeight, talkFactor, talkReads, talkSetting, type HtTone, type PreTone, type TalkRead, type TalkSetting } from '../teamtalk'
 import { t, tIn } from '../i18n'
 import { hashString } from '../rng'
@@ -19,6 +18,7 @@ import { type SideCtx, layer } from './side'
 import { type LiveCtx, pushLine, userDials } from './live'
 import { snapStats } from './compstats'
 import { stirDice } from './day'
+import { AI_ADAPT, aiAdapt, legacyShift } from './aiadapt'
 
 /**
  * Send on the manager's choice for one of his injured men (1.9.1, injWait).
@@ -77,9 +77,13 @@ export function stepTick(state: GameState, ctx: LiveCtx): 'play' | 'HT' | 'BRK' 
   // every man's figures as the ball is first kicked, for the competition's
   // share of them at full time (1.9.21, compstats.ts). No draw.
   if (ctx.tick === 0) snapStats(state, ctx)
+  // the AI coaches look at the game before the tick is played (aiadapt.ts):
+  // a change made at the stoppage just gone is in front of them, and the
+  // line saying what they change is the first of the minutes it changes
+  if (AI_ADAPT.mode === 'new') aiAdapt(state, ctx)
   simTick(state, ctx, ctx.tick)
   ctx.tick += 1
-  aiTacticShift(state, ctx)
+  if (AI_ADAPT.mode === 'old') legacyShift(state, ctx)
   // THE ASK IS THE LAST LINE OF THE TICK (1.9.15). It was written before the
   // other dugout's late change and the hour mark, so a call asked around the
   // hour had "the coach shuts up shop" or the 60' line after it, and the
@@ -114,72 +118,6 @@ export function stepTick(state: GameState, ctx: LiveCtx): 'play' | 'HT' | 'BRK' 
     return 'FT'
   }
   return 'play'
-}
-
-/** The opposite number is not a statue: an AI side chasing the game opens
- *  up; an AI side protecting a lead late shuts up shop. Once per match. */
-function aiTacticShift(state: GameState, ctx: LiveCtx) {
-  for (const side of [ctx.home, ctx.away]) {
-    if (side.isUser) continue
-    const opp = side === ctx.home ? ctx.away : ctx.home
-    const diff = side.score - opp.score
-    const min = ctx.tick * 4
-    const coach = state.clubs[side.teamId]?.coach
-    const who = coach ?? `The ${teamShort(state, side.teamId)} coach`
-    // THE REACTIVE DUGOUT (pillar 2): a reactive-archetype coach who is being
-    // hurt reads the loudest thing the user is doing and counters it from the
-    // touchline - at most twice, each counter a trade rather than a free
-    // upgrade, and deterministic on the state of the match. He reads the
-    // scoreboard and the picture in front of him, not the tendency file.
-    if (opp.isUser && archetypeOf(side.teamId, state.clubs[side.teamId]?.rep ?? 78) === 'reactive' && (side.reacted ?? 0) < 2) {
-      const window = (side.reacted ?? 0) === 0 ? ctx.tick >= 5 && diff <= -5 : ctx.tick >= 14 && diff <= -10
-      if (window) {
-        const loud = loudestDial(state.clubs[opp.teamId]?.tactic ?? { style: 50, tempo: 50, kicking: 50, aggression: 50 })
-        if (loud) {
-          side.reacted = (side.reacted ?? 0) + 1
-          // `what` and `how` are the two halves of a sentence and each is a
-          // key: a French coach cannot see the problem in English.
-          const say = (what: string, how: string) => pushLine(state, ctx, min, 'SUB', side, 'comm.coachSees',
-            { who, what_k: what, how_k: how, team: teamShort(state, side.teamId) })
-          if (loud.dial === 'style' && loud.v > 50) {
-            layer(side, 'defence', 1.05); layer(side, 'breakdown', 0.96)
-            say('comm.seesWidth', 'comm.doesWidth')
-          } else if (loud.dial === 'style') {
-            layer(side, 'breakdown', 1.06); layer(side, 'defence', 0.97)
-            say('comm.seesMiddle', 'comm.doesMiddle')
-          } else if (loud.dial === 'kicking' && loud.v > 50) {
-            layer(side, 'defence', 1.04); layer(side, 'attack', 0.97)
-            say('comm.seesAerial', 'comm.doesAerial')
-          } else if (loud.dial === 'tempo' && loud.v > 50) {
-            layer(side, 'tempo', 0.92); layer(side, 'defence', 1.03)
-            say('comm.seesPace', 'comm.doesPace')
-          } else if (loud.dial === 'aggression' && loud.v > 50) {
-            layer(side, 'card', 0.85); layer(side, 'breakdown', 1.03)
-            say('comm.seesPhysical', 'comm.doesPhysical')
-          } else {
-            // a quiet, conservative habit: press it
-            layer(side, 'tempo', 1.08); layer(side, 'defence', 0.98)
-            say('comm.seesPassive', 'comm.doesPassive')
-          }
-        }
-      }
-    }
-    if (side.shifted) continue
-    if (ctx.tick >= 12 && diff <= -10) {
-      side.shifted = true
-      layer(side, 'attack', 1.06)
-      layer(side, 'defence', 0.95)
-      layer(side, 'tempo', 1.14)
-      layer(side, 'card', 1.15)
-      pushLine(state, ctx, min, 'SUB', side, 'comm.coachChases', { who, team: teamShort(state, side.teamId) })
-    } else if (ctx.tick >= 16 && diff >= 10) {
-      side.shifted = true
-      layer(side, 'defence', 1.05)
-      layer(side, 'attack', 0.94)
-      layer(side, 'tempo', 0.88)
-      pushLine(state, ctx, min, 'SUB', side, 'comm.coachManages', { who, team: teamShort(state, side.teamId) })
-    }
-  }
 }
 
 /** Play through to the next natural stop (HT, 60' or FT).
