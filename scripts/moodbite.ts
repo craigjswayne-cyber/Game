@@ -16,17 +16,22 @@
  *   2. THE WEEK. A losing run and a harsh word: the squad's mood after six
  *      weeks of defeats, against six weeks of wins, must be lower with the
  *      rules on; a talk that went down badly costs more than it did.
- *   3. THE EMAILS. Two seasons each, the squad's mood held content (7.5) or
- *      left to run. Every feud story (news.wRift, news.wFrosty1..3) is checked
- *      against the two men it names: with the rules on, none is filed about
- *      two content men, and a content squad gets none at all.
+ *   3. THE EMAILS. Two seasons each, the squad's mood held content (7.5),
+ *      held unhappy (4.5), or left to run. Owner, 11 Dec: feuds "occasional".
+ *      A content room has the odd falling-out, about one or two a season
+ *      (one to five over two), an unhappy room clearly more (half as many
+ *      again at least, and two more), and every new feud story (news.wRift) is a
+ *      rift the game then carries (state.feuds holds the two men that week,
+ *      and squadHarmony reads it) and that heals or is settled. The "still
+ *      frosty" sequels (news.wFrosty1..3) run only while one of the two is
+ *      unhappy, so a content room gets none.
  *
  * Run: npx vite-node scripts/moodbite.ts       (PROBE_QUICK: fewer reps)
  */
 import { newGame } from '../src/game/newgame'
 import { autoSelect, simMatch } from '../src/game/matchEngine'
 import { processWeekAndAdvance } from '../src/game/season'
-import { FEUD_MOOD, moodSwitch } from '../src/game/harmony'
+import { FEUD_MOOD, moodSwitch, squadHarmony } from '../src/game/harmony'
 import { talkMorale } from '../src/game/teamtalk'
 import { mulberry32 } from '../src/game/rng'
 import { SEASON_WEEKS, type Fixture, type GameState, type Player } from '../src/game/model'
@@ -112,26 +117,46 @@ ok(harshAfter < harshBefore, 'a harsh word costs more than it did')
 
 // ---- 3. the emails --------------------------------------------------------------
 const FEUD = new Set(['news.wRift', 'news.wFrosty1', 'news.wFrosty2', 'news.wFrosty3'])
-function emails(on: boolean, pinned: boolean, seed: number) {
+function emails(on: boolean, pinned: number | null, seed: number) {
   moodSwitch.on = on
   const g: GameState = newGame(CLUB, 'Mood', seed)
   const seen = new Set<number>()
-  let stories = 0, content = 0, lowWeeks = 0, weeks = 0
+  let stories = 0, content = 0, lowWeeks = 0, weeks = 0, rifts = 0, frosty = 0, tracked = 0, healed = 0, felt = 0
   let guard = 0
   while (guard++ < SEASON_WEEKS * 2 + 10 && g.season < 2) {
     const club = g.clubs[g.userClubId]
     const seniors = club.players.map(id => g.players[id]).filter((p): p is Player => !!p && !p.acad)
-    if (pinned) for (const p of seniors) p.morale = 7.5
+    if (pinned != null) for (const p of seniors) p.morale = pinned
     const pool = seniors.filter(p => !p.injury && p.bans === 0 && !p.natSquad && !p.onLoan)
     if (pool.length >= 23) { club.tactic.lineup = autoSelect(g, pool, club.tactic.split); club.tactic.userPicked = true }
     const mood = new Map(seniors.map(p => [p.id, p.morale]))
+    type F = { a: number; b: number }
+    const feudsOf = () => ((g as GameState & { feuds?: F[] }).feuds ?? []).map(f => `${f.a}|${f.b}`)
+    const before = new Set(feudsOf())
     processWeekAndAdvance(g)
+    const after = new Set(feudsOf())
+    for (const f of before) if (!after.has(f)) healed++
     weeks++
     if (seniors.some(p => p.morale <= FEUD_MOOD)) lowWeeks++
     for (const n of g.news) {
       if (seen.has(n.id) || !n.k || !FEUD.has(n.k)) continue
       seen.add(n.id)
       stories++
+      if (n.k === 'news.wRift') {
+        rifts++
+        // the story is a rift the game now carries, and the room feels it
+        const ids = Object.values(g.players).filter(p => n.v && (p.name === n.v.a || p.name === n.v.b)).map(p => p.id)
+        if (ids.length === 2 && (after.has(`${ids[0]}|${ids[1]}`) || after.has(`${ids[1]}|${ids[0]}`))) tracked++
+        const fs = (g as GameState & { feuds?: F[] }).feuds ?? []
+        const h = squadHarmony(g)
+        ;(g as GameState & { feuds?: F[] }).feuds = []
+        // (a room already at the floor of 1 cannot read lower, and a man
+        // sold in the same week's rollover has taken the rift with him)
+        const gone = ids.some(id => g.players[id]?.clubId !== g.userClubId)
+        if (squadHarmony(g) > h || h <= 1 || gone) felt++
+        else console.log(`    not felt: ${n.v?.a} and ${n.v?.b}, harmony ${h.toFixed(2)}`)
+        ;(g as GameState & { feuds?: F[] }).feuds = fs
+      } else frosty++
       // the two men named, as they were when the week began
       const named = Object.values(g.players).filter(p => n.v && (p.name === n.v.a || p.name === n.v.b))
       if (named.length && named.every(p => (mood.get(p.id) ?? p.morale) > FEUD_MOOD)) content++
@@ -139,13 +164,20 @@ function emails(on: boolean, pinned: boolean, seed: number) {
     for (const n of g.news) seen.add(n.id)
   }
   moodSwitch.on = true
-  return { stories, content, lowWeeks, weeks }
+  return { stories, content, lowWeeks, weeks, rifts, frosty, tracked, healed, felt }
 }
-if (PARTS.includes('3')) for (const seed of QUICK ? [3] : [3, 31]) {
-  const offP = emails(false, true, seed), onP = emails(true, true, seed)
-  const offF = emails(false, false, seed), onF = emails(true, false, seed)
-  console.log(`  seed ${seed}, two seasons. content squad: ${offP.stories} feud stories before, ${onP.stories} after. Left to run: ${offF.stories} before (${offF.content} about two content men), ${onF.stories} after (${onF.content}); weeks with someone unhappy ${onF.lowWeeks} of ${onF.weeks}`)
-  ok(onP.stories === 0, `seed ${seed}: a content squad reads no feud stories (${offP.stories} before)`)
-  ok(onF.content === 0, `seed ${seed}: no feud story is about two content men (${offF.content} before)`)
+if (PARTS.includes('3')) for (const seed of process.env.SEEDS ? process.env.SEEDS.split(',').map(Number) : QUICK ? [3] : [3, 31]) {
+  const offP = emails(false, 7.5, seed), onP = emails(true, 7.5, seed), onS = emails(true, 4.5, seed)
+  const offF = emails(false, null, seed), onF = emails(true, null, seed)
+  console.log(`  seed ${seed}, two seasons. content squad: ${offP.stories} feud stories before, ${onP.stories} after (${onP.rifts} new feuds, ${onP.frosty} sequels, ${onP.healed} healed)`)
+  console.log(`    unhappy squad: ${onS.stories} stories (${onS.rifts} new feuds, ${onS.frosty} sequels, ${onS.healed} healed). Left to run: ${offF.stories} before (${offF.content} about two content men), ${onF.stories} after (${onF.rifts} new, ${onF.content} about two content men); weeks with someone unhappy ${onF.lowWeeks} of ${onF.weeks}`)
+  ok(onP.rifts >= 1 && onP.rifts <= 5, `seed ${seed}: a content squad has the odd falling-out (${onP.rifts} in two seasons)`)
+  ok(onP.frosty === 0, `seed ${seed}: and no "still frosty" sequel while both men are content`)
+  ok(onS.rifts >= 1.5 * onP.rifts && onS.rifts >= onP.rifts + 2, `seed ${seed}: an unhappy squad falls out clearly more (${onS.rifts} against ${onP.rifts})`)
+  for (const [name, r] of [['content', onP], ['unhappy', onS], ['left to run', onF]] as const) {
+    ok(r.tracked === r.rifts, `seed ${seed}, ${name}: every feud story is a rift the game carries (${r.tracked} of ${r.rifts})`)
+    ok(r.felt === r.rifts, `seed ${seed}, ${name}: and the room's harmony feels it (${r.felt} of ${r.rifts})`)
+  }
+  ok(onP.healed + onS.healed > 0, `seed ${seed}: rifts heal (${onP.healed + onS.healed})`)
 }
-done('MOOD BITE', 'a sour room costs matches, a losing run and a harsh word cost mood, and the emails tell the truth')
+done('MOOD BITE', 'a sour room costs matches, a losing run and a harsh word cost mood, and the feud emails are real, rare in a content room and common in an unhappy one')

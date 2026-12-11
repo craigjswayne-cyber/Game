@@ -14,8 +14,11 @@
 //   gains (moodF).
 //   THE EMAILS DID NOT READ THE ROOM. The tabloid feud (gossip.ts) sparked at
 //   random between two clashing personalities, whatever their mood, and its
-//   "still frosty" sequel ran on the same dice. Now a feud needs two men who
-//   are actually unhappy (FEUD_MOOD), and the sequel needs one still to be.
+//   "still frosty" sequel ran on the same dice. Now two unhappy men
+//   (FEUD_MOOD) fall out far more often than a content room does, which
+//   still has the odd clash (owner 11 Dec: "occasional"), every feud is a
+//   rift the room carries until it heals, and the sequel needs one of the
+//   two still to be unhappy.
 //
 // The manager's club only, like the rest of the dressing-room systems: the AI
 // squads' moods are not run week to week, so reading them would only move the
@@ -36,8 +39,14 @@ export const RIFT_COST = 0.2
  *  it costs MOOD_DOWN (it was 0.009 both ways) */
 export const MOOD_UP = 0.009
 export const MOOD_DOWN = 0.015
-/** a feud only sparks, or festers, between men at or under this mood */
+/** a feud between two men at or under this mood is the room's mood talking,
+ *  and its "still frosty" sequel only runs while one of them is */
 export const FEUD_MOOD = 5.5
+/** the weekly chance of a new feud when two clashing men are unhappy, and
+ *  when nobody is (owner 11 Dec: "occasional", about one or two a season in
+ *  a content room; gossip.ts dressingRoomFallout) */
+export const SPARK_SOUR = 0.12
+export const SPARK_CONTENT = 0.05
 
 /** The senior squad's harmony, 1..10: its mean mood, less the open rifts and
  *  feuds. NaN-free: an empty squad reads as content. */
@@ -69,6 +78,6 @@ export const harmonyF = (h: number): number => (!moodSwitch.on || h >= HARMONY_O
 export const moodF = (avg: number, user: boolean): number =>
   1 + (avg - 6.5) * (moodSwitch.on && user && avg < 6.5 ? MOOD_DOWN : MOOD_UP)
 
-/** May these two men be the story of a feud? Only if one is unhappy enough
- *  (both, for a new one): the emails say what the room is. */
+/** Is this man unhappy enough to feud, and for its sequel to run? With the
+ *  rules off (the probes' before), anyone is. */
 export const feudMood = (m: number): boolean => !moodSwitch.on || m <= FEUD_MOOD
