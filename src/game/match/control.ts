@@ -14,7 +14,7 @@ import { COVER_ATT, COVER_DEF, applyBrief, benchTank, forcedSwitchCost, frontRow
 import { simTick } from './tick'
 import { blowFullTime, blowHalfTime } from './finalize'
 import { cameOn, fieldChanged, recomputeSideUnits } from './field'
-import { type SideCtx, layer } from './side'
+import { type SideCtx, layer, usedUp } from './side'
 import { type LiveCtx, pushLine, userDials } from './live'
 import { snapStats } from './compstats'
 import { stirDice } from './day'
@@ -37,7 +37,7 @@ export function coverInjury(state: GameState, ctx: LiveCtx, hurtId: number, inId
     if (!c || c.injury || c.bans > 0 || slot < 15 || side.onPitch.has(inId) || side.binned.has(inId) || side.sentOff?.has(inId)) return t('touch.notAvailable')
     // a man already replaced may only come back as a front-rower for a
     // front-rower, and only when the bench has nobody else (Law 3.35)
-    if (side.ratings.has(inId) && !(isFrontRower(c) && isFrontRower(p) && !pickBenchSub(state, side, hurtId))) return t('touch.notAvailable')
+    if (usedUp(side, inId) && !(isFrontRower(c) && isFrontRower(p) && !pickBenchSub(state, side, hurtId))) return t('touch.notAvailable')
     if (!isFrontRower(c) && needsFrontRower(state, side, hurtId)) return t('touch.frontRowOnly')
     chosen = c
   }
@@ -267,7 +267,7 @@ export function applyTeamTalk(state: GameState, ctx: LiveCtx, kind: HtTone): str
   const opp = mine === ctx.home ? ctx.away : ctx.home
   const s = talkSettingFor(state, ctx, mine, opp, mine.score - opp.score)
   // the men still in it: anyone already replaced has nothing left to give
-  const ids = mine.lineup.slice(0, 23).filter((id): id is number => id != null && (mine.onPitch.has(id) || !mine.ratings.has(id)))
+  const ids = mine.lineup.slice(0, 23).filter((id): id is number => id != null && (mine.onPitch.has(id) || !usedUp(mine, id)))
   const reads = talkReads(state, ids, s, kind, ctx.fx.id, talkListen(state), mine.talkShift)
   ctx.htReads = reads
   landTalk(state, ctx, mine, reads, PRE_CARRY, kind === 'fire', s.exp)
@@ -306,7 +306,7 @@ export function makeSubstitution(state: GameState, ctx: LiveCtx, outId: number, 
   // tank. The MatchDay screen never offered him, but the rule belongs in the
   // engine, where every caller meets it. The sin bin and the HIA bring men
   // back through their own paths, not this one.
-  if (!pin || pin.injury || mine.ratings.has(inId)) return t('touch.notAvailable')
+  if (!pin || pin.injury || usedUp(mine, inId)) return t('touch.notAvailable')
   // only a man on the bench, and only one who is allowed to play (1.6.3: the
   // call accepted any id, so a suspended man or a man not in the 23 could come
   // on if a caller named him, scripts/qa/banned.ts)
@@ -319,9 +319,12 @@ export function makeSubstitution(state: GameState, ctx: LiveCtx, outId: number, 
   if (slotIn >= 0) mine.lineup[slotIn] = outId
   mine.onPitch.delete(outId)
   mine.onPitch.add(inId)
+  // an HIA stand-in coming back keeps the legs he left with (cameOn then
+  // takes him off the stood-down list: replaced again, he is done)
+  const stood = !!mine.hiaStood?.has(inId)
   cameOn(mine, inId, Math.min(79, Math.max(1, ctx.lastMin)))
   if (!mine.ratings.has(inId)) mine.ratings.set(inId, 6)
-  mine.energy.set(inId, benchTank(pin))
+  mine.energy.set(inId, stood ? mine.energy.get(inId) ?? benchTank(pin) : benchTank(pin))
   ctx.subsUsed += 1
   fieldChanged(state, ctx, mine, ctx.lastMin)
   const min = Math.min(79, Math.max(1, ctx.lastMin))
@@ -365,7 +368,7 @@ export function swapInjuryCover(state: GameState, ctx: LiveCtx, onId: number, in
   const pon = state.players[onId]
   const pin = state.players[inId]
   if (slotOn < 0 || slotOn > 14 || !pon || !mine.onPitch.has(onId)) return t('touch.notOnPitch')
-  if (!pin || pin.injury || mine.onPitch.has(inId) || mine.ratings.has(inId)) return t('touch.notAvailable')
+  if (!pin || pin.injury || mine.onPitch.has(inId) || usedUp(mine, inId)) return t('touch.notAvailable')
   // ONLY THE INJURY'S COVER. A starter has no "comes on" line for the check
   // below to find, so he could be swapped off here for free, outside the
   // count, with his mark wiped, and come back later as a fresh replacement.
@@ -489,7 +492,7 @@ function swapHiaCover(state: GameState, ctx: LiveCtx, mine: SideCtx, onId: numbe
   const pin = state.players[inId]
   const hurt = state.players[h.pid]
   if (!pon || !mine.onPitch.has(onId)) return t('touch.notOnPitch')
-  if (!pin || pin.injury || mine.onPitch.has(inId) || mine.ratings.has(inId) || mine.lineup.indexOf(inId) < 15) return t('touch.notAvailable')
+  if (!pin || pin.injury || mine.onPitch.has(inId) || usedUp(mine, inId) || mine.lineup.indexOf(inId) < 15) return t('touch.notAvailable')
   if (h.upTo == null || h.atTick == null || ctx.tick !== h.atTick) return t('touch.tooLateToUndo')
   for (let i = h.upTo; i < ctx.events.length; i++) {
     if (ctx.events[i].playerId === onId) return t('touch.tooLateToUndo')

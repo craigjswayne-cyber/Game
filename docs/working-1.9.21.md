@@ -537,3 +537,7 @@ A player, 11 Dec 2026: "Could you group the set pieces into categories and put k
 - `screensave` (the kicker row's choice is marked for saving) and `tapsize` (the Kicking view measured by its tiles; the kicker rows with Team) point at the new place.
 - Passed: typecheck, lint, textlint, langparity, keyprobe, i18nprobe, orphancheck, vitest (100 files, 715 tests), build, setpieceui, screensave, tapsize, scrollaudit, overlapaudit, smalltype, keyscreen, nightcontrast.
 - Screenshots: `docs/shots/ui-setpiece-groups/` (phone 390x844 day and night, tablet 820x1180 day): the Moves card and screen, the leadership card, the kicker sheet.
+
+## Player feedback 11 Dec 22:46: an HIA stand-in may come on again
+- "If you do get HIA, the player who comes on, if [the] player passes, the one who came on can't come back on." Law 3: a temporary replacement has not been replaced. When the assessed man passes and returns, his stand-in goes back to the bench and may still come on (side.ts `hiaStood`, `usedUp`; the squad sheet, touchline and match panels use it). Come on again and replaced again, he is done; a man tactically replaced still cannot return.
+- `scripts/hiastandin.ts`: 8 passed HIAs found, 8 stand-ins came back on, 8 refused a third time, the old rule held in 8. Fingerprint unchanged, bandcheck, replay, resume and decide probes pass, 715 tests pass.

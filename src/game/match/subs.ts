@@ -6,7 +6,7 @@ import { effAt } from '../attributes'
 import { SPLIT_BY_ID, briefForSeat, isForward } from '../bench'
 import { teamShort } from './selection'
 import { cameOn, fieldChanged } from './field'
-import { type SideCtx, layer } from './side'
+import { type SideCtx, layer, usedUp } from './side'
 import { type LiveCtx, pushLine } from './live'
 
 /** AI (and injury-forced) bench management: tired starters are replaced. */
@@ -16,7 +16,7 @@ import { type LiveCtx, pushLine } from './live'
 export function pickBenchSub(state: GameState, side: SideCtx, outId: number): Player | null {
   const bench = side.lineup.slice(15)
     .map(id => id != null ? state.players[id] : null)
-    .filter((s): s is Player => !!s && !side.onPitch.has(s.id) && !s.injury && !side.ratings.has(s.id))
+    .filter((s): s is Player => !!s && !side.onPitch.has(s.id) && !s.injury && !usedUp(side, s.id))
   if (!bench.length) return null
   const slot = side.lineup.indexOf(outId)
   if (slot >= 0 && slot < 15) {
@@ -56,7 +56,7 @@ export function needsFrontRower(state: GameState, side: SideCtx, outId: number, 
   if (slot < 0 || slot > 2) return false
   if (alsoId != null && isFrontRower(state.players[alsoId])) return true
   for (const id of side.lineup.slice(15)) {
-    if (id == null || side.onPitch.has(id) || side.ratings.has(id) || side.binned.has(id)) continue
+    if (id == null || side.onPitch.has(id) || usedUp(side, id) || side.binned.has(id)) continue
     const p = state.players[id]
     if (p && !p.injury && p.bans === 0 && isFrontRower(p)) return true
   }
@@ -364,7 +364,7 @@ export function aiAutoSubs(state: GameState, ctx: LiveCtx, side: SideCtx, min: n
       const id = side.lineup[b]
       if (id == null) continue
       const p = state.players[id]
-      if (!p || p.injury || side.ratings.has(id) || side.onPitch.has(id)) continue
+      if (!p || p.injury || usedUp(side, id) || side.onPitch.has(id)) continue
       const s = effAt(p, pos)
       // A CHANGE FOR TIRED LEGS IS LIKE FOR LIKE. This took the best of
       // whatever was left, and once the bench prop had gone on for an injury

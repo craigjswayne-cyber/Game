@@ -846,6 +846,8 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
         } else if (side.onPitch.has(subId)) {
           side.onPitch.delete(subId)
           side.onPitch.add(pid)
+          // a temporary replacement, not a replaced man: he may come on again
+          ;(side.hiaStood ??= new Set()).add(subId)
           pushLine(state, ctx, min, 'SUB', side, 'comm.hiaPassed', { player: p.name }, pid)
         } else if (side.binned.has(subId)) {
           // THE STAND-IN IS IN THE BIN. The side is a man down for the card
@@ -856,6 +858,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
           side.binned.delete(subId)
           side.binned.add(pid)
           side.yellowUntil.set(pid, side.yellowUntil.get(subId) ?? min)
+          ;(side.hiaStood ??= new Set()).add(subId)
           pushLine(state, ctx, min, 'SUB', side, 'comm.hiaPassed', { player: p.name }, pid)
         }
         // otherwise the stand-in has already gone (sent off, or hurt and

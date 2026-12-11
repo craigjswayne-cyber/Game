@@ -1,5 +1,6 @@
 // The touchline panel: team talk, tactics and replacements.
 
+import { usedUp } from '../../../game/match/side'
 import { useState } from 'react'
 import { NatPlanDials } from './TestDay'
 import { useStore } from '../../../store'
@@ -34,7 +35,7 @@ export function TouchlinePanel({ title, showTalk, onResume, resumeLabel }: {
   const isClubMatch = ctx.userSideId === game.userClubId
   const mine = ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away
   const bench = mine.lineup.slice(15).map(id => id != null ? game.players[id] : null)
-    .filter(p => p && !p.injury && !mine.onPitch.has(p.id) && !mine.ratings.has(p.id))
+    .filter(p => p && !p.injury && !mine.onPitch.has(p.id) && !usedUp(mine, p.id))
 
   // the assistant's whisper: who's gassed, who's struggling, who's on thin ice
   const advice: string[] = []
