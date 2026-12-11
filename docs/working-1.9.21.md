@@ -309,3 +309,53 @@ On the committed tree: typecheck, lint, dataaudit, namedup, squad2627probe, intl
 ### For the owner
 - The ladder (18m to 12m) and the fade (a quarter a season) are two numbers each in stars.ts. The list is 2026's; next year's list would be a new table, not an edit of this one.
 - Wages were not touched: a listed man's wage is still his ability and age. If the 50 should also be the best paid, that is a separate change.
+
+## Owner follow-ups, 11 Dec (balance)
+
+The owner's answers to Stage 2's three questions: the AI counter "should be worked out", the prospect cap "should be more random", and feud emails "occasional".
+
+### A. The counter is worked out from the evidence
+**Change** (oppcoach.ts habitRead, tendency.ts). The fixed rule (nobody reads before eight matches, 10% more coaches a match, 3% defence, staleness 0.5% a match to 3%) is gone. The game now keeps this season's tape on each attack the manager plays (`atkSeason`: matches, wins, summed margin, and the clubs that faced it). A coach's read of the attack he played last time is the product of four things:
+- clarity: its share of his season (nothing at 40% or less, all of it at 100%), and it must be his attack two matches running (two thirds) or three (all);
+- evidence: matches seen this season, a coach who met it counting two more each time, as 1 - e^(-seen/10);
+- success: half from the win rate (nothing at 40%, all at 80%), half from the average margin (all at 12 points); a losing habit is not read;
+- the coach: analyst 1, reactive 0.85, stubborn 0.45, times 0.6 to 1.0 by the club's analysis suite (briefing, 0 to 5).
+
+The read (0 to 1) is how often he sets his defence against it (a hashed coin, no rng) and how hard (3% defence at a full read), and the attack loses up to 3% of its edge against a coach who has read it, whether he moves his defence or not. Per season; a change of attack clears it at once. The pre-match report and the preview add a line on how well they have read you (a little tape, studied, inside out; six languages) above the counter line.
+**adaptprobe** (Toulouse, fixed attack, 30 matches x 12 on the same dice; unread 75.0% in both halves):
+- before (8 Dec rule): 72.8% first fifteen, 68.3% second (cost 2.2 then 6.7 points);
+- after: 71.7% first, 70.6% second (cost 3.3 then 4.4). The opponent's read averaged 0.11 over matches 1 to 5, 0.39 over 6 to 15, 0.58 over 16 to 30, 0.81 at most.
+- varied attack: never read, every score identical on and off (as before).
+- Bayonne (wins under half): before 42.2% then 40.6% (staleness alone); after 42.8% both halves, the same as unread: a habit that is not winning is not worth reading.
+**seasonswing** (three seeds, four seasons, width and drift throughout; season means, finish / won / board):
+- Toulouse before (HEAD 7616fe0, the 8 Dec rule): S1 4.5 / 21.0 / 31 (two of three careers; seed 7 sacked in S1, seed 11 in S2).
+- Toulouse after: S1 2.3 / 25.0 / 87, S2 1.0 / 28.0 / 100, S3 2.5 / 25.5 / 92, S4 4.5 / 19.5 / 49 (seed 3 sacked in S2 after a title).
+- Toulouse with no counter at all (this build, ADAPT_OFF): 2.3 / 24.3 / 75, 2.7 / 28.3 / 84, 1.7 / 26.7 / 92, 2.7 / 25.0 / 74.
+- Bayonne before: 6.3 / 17.0 / 63, 7.7 / 15.3 / 59, 6.0 / 16.0 / 64 (one career); all three sacked by season four.
+- Bayonne after: 4.7 / 21.0 / 93, 7.7 / 15.3 / 64, 9.3 / 13.3 / 48, 6.5 / 16.5 / 61 (one sacked in S4).
+- Bayonne with no counter: 7.7 / 14.3 / 55, 4.7 / 21.0 / 87, 8.7 / 13.7 / 60, 6.3 / 16.0 / 61.
+The after and no-counter runs also carry items B and C, and the seasons diverge at the first changed match, so three seeds show the direction only: the old rule was the harsher one on this tree, and the new one sits close to no counter over a career while still costing a dominant one-tactic side about 4 points of win rate late in a season (adaptprobe).
+**Tests.** adaptprobe adds: a varied attack gives no coach anything to read; a coach who has seen little reads little; no read past 1; the clearest habit costs at most 9 points in the second fifteen. tests/habitread.test.ts (new): no tape and a varied season read nothing; more tape reads more; a losing habit is not read and a narrow one less than a dominant one; a change of attack and a new season clear it; a coach who met him reads more; an analyst reads more than a stubborn coach; the report's three bands.
+
+### B. A top prospect's no is a chance
+**Change** (hoard.ts hoardChance, ai.ts). The chance a top-20 under-21 turns a club down, by how many it already holds: 0 at one, 10% at two, 40% at three, 80% at four, 99% at five, certain from six. His character moves it in log-odds (ambitious +0.6, leader +0.3, professional +0.2, loyal +0.3 when he has a club, mercenary -0.7), so does being ready to play now (rated 65 or more, +0.25) and the men at least as good in his position there (+0.25 each past two, -0.5 to +0.75). His own lean counts fully up to three held, half at four, not at all from five, so nobody walks into a hoard. The answer is a coin hashed from the world, the man, the club, the season and the count: asking again gets the same answer until the count or the season changes. AI clubs use the same function. The refusal line is unchanged and now names the real count.
+**hoardprobe.** The curve across the world's top 20 (one world, moving n of them to one club): 0%, 17%, 53%, 84%, 99%, 100% at one to six held; at three held, ambitious 61% against mercenary 33%. The unlimited buyer over three seasons (two worlds): season-end holdings 6, 2, 4 (Bayonne) and 5, 3, 4 (Northampton); one season-end above five, none at seven or more; refused 290 and 277 times. Before: never more than 3. A manager who never looks: 8 of 8 first-morning gems at AI clubs by week 30.
+
+### C. Feud emails are occasional
+**Change** (gossip.ts dressingRoomFallout, harmony.ts). A new feud sparks at SPARK_SOUR 12% a week when two clashing men are unhappy (5.5 or under), and SPARK_CONTENT 5% a week when nobody is (a clash of characters; the other man is most often after the same shirt, with a new line in six languages, "a row over who wears the same starting shirt"). Seniors only, so the rift is always in the harmony the engine reads. Every story is a feud the game carries (0.2 off harmony, 0.9 off both men) until it heals (50% a week from the second week) or the manager brokers peace; the "still frosty" sequel still needs one of the two to be unhappy. One weekly draw as before.
+**moodbite** (two seasons each, seeds 3 and 31): content squad (mood held at 7.5) 1 and 3 new feuds, no sequels, all healed (yesterday 0, the pre-1.9.21 rule 4 and 2 stories); unhappy squad (held at 4.5) 8 and 9 new feuds plus 4 and 2 sequels. Over six more seeds: content 1.7 a season, unhappy 3.7. Every new feud story was a feud in the game's state that week and lowered harmony (one man was sold in the same week's rollover, which takes the rift with him). Parts one and two unchanged: a sour room costs 7.5 points of margin (2.9 before), a losing run leaves the squad at 2.83 (3.48 before).
+
+### Checks
+On the shared tree with all three items: typecheck, lint, textlint, langparity, keyprobe, orphancheck passed; fingerprint unchanged (no rebaseline: a fresh world has no tape, and the feud and prospect changes are outside the six fixed matches); quick bandcheck passed (49.2 points, 6.49 tries, 54.7% home, 1.8% draws, 5.6% blowouts); adaptprobe, hoardprobe and moodbite passed; `npx vitest run` 100 files, 708 tests passed.
+
+### For the owner
+- The read's scale: READ_SCALE 10 (matches of tape to 63% of a full read), OWN_MEETING 2, READ_SHARE 0.4, COUNTER_DRILL 3% and STALE_MAX 3% at a full read (oppcoach.ts). Toulouse's late read was 0.58 on average, 0.81 at the sharpest dugout.
+- The prospect curve is HOARD_ODDS in hoard.ts, one number a count.
+- Feuds: SPARK_CONTENT 5% and SPARK_SOUR 12% a week (harmony.ts).
+- seasonswing still needs ten or more seeds to say anything firm about seasons two to four.
+
+### Files and commits
+- 6d1546a (A): oppcoach.ts, tendency.ts, model/types.ts (`atkSeason`, `vsUser.k`), match/begin.ts, oppreport.ts, Preview.tsx, six locales (oppreport.readLight, readWell, readFull), scripts/adaptprobe.ts.
+- 96389ba (B): hoard.ts, ai.ts, scripts/hoardprobe.ts, tests/habitread.test.ts (new, covers A and B).
+- 6ee87b5 (C): gossip.ts, harmony.ts, six locales (news.riftShirt), scripts/moodbite.ts.
+- These notes: the next commit.
