@@ -122,25 +122,25 @@ First release.
 
 ### What's new (500 max) - v1.9.21, Play version code 84
 
-83 (1.9.20) was uploaded to both stores on 4 Dec 2026. One change, from a Discord report of 6 Dec.
+83 (1.9.20) was uploaded to both stores on 4 Dec 2026. Players' feedback of 6 to 11 Dec 2026 (rewritten 11 Dec to cover the whole release; the reads of the manager's habits are deliberately not mentioned, owner 11 Dec).
 
-**en-GB, Play and App Store** (272)
-From your feedback: when the board turns down a building request, the Infrastructure screen now tells you how many weeks until it will hear another. The request buttons are switched off until then, so you can no longer lose the board's confidence by asking again too soon.
+**en-GB, Play and App Store** (468)
+From your feedback: your decisions now change what happens next in a match. Every card has a reason, red cards are back and a sin-binned side plays with 14. AI coaches change their plan during matches. Real 2026-27 squads for the Top 14, Premiership and URC, the real bonus-point rules, and Rugby World's Top 50 as the game's most valuable players. Fairer free agents, fatigue and morale, new youth names, and the board says when it will hear another building request.
 
-**fr-FR, Play and App Store** (288)
-D'après vos retours : quand le conseil refuse une demande de travaux, l'écran Infrastructures indique désormais dans combien de semaines il en écoutera une autre. Les boutons de demande sont désactivés d'ici là : vous ne pouvez plus perdre la confiance du conseil en redemandant trop tôt.
+**fr-FR, Play and App Store** (499)
+D'après vos retours : vos décisions changent désormais la suite du match. Chaque carton a sa raison, les rouges reviennent et un carton jaune laisse l'équipe à 14. Les entraîneurs adverses changent de plan en cours de match. Effectifs 2026-27 réels du Top 14, de la Premiership et de l'URC, vrais points de bonus et le Top 50 de Rugby World en joueurs les plus chers. Agents libres, fatigue et moral plus justes, nouveaux noms de jeunes, et le conseil dit quand il réécoutera une demande de travaux.
 
-**es-ES, Play and App Store** (313)
-Con vuestros comentarios: cuando la junta rechaza una petición de obras, la pantalla de Infraestructuras indica ahora cuántas semanas faltan para que escuche otra. Los botones de petición quedan desactivados hasta entonces, así que ya no puedes perder la confianza de la junta por volver a pedir demasiado pronto.
+**es-ES, Play and App Store** (488)
+Con vuestros comentarios: tus decisiones cambian ahora lo que pasa después en el partido. Cada tarjeta tiene su motivo, vuelven las rojas y una amarilla deja al equipo con 14. Los entrenadores rivales cambian su plan durante el partido. Plantillas reales 2026-27 del Top 14, la Premiership y el URC, bonus reales y el Top 50 de Rugby World como los más caros. Agentes libres, fatiga y moral más justos, nuevos nombres de canteranos y la junta dice cuándo escuchará otra petición de obras.
 
-**it-IT, Play and App Store** (302)
-Dai vostri commenti: quando il consiglio respinge una richiesta di lavori, la schermata Infrastrutture ora indica tra quante settimane ne ascolterà un'altra. I pulsanti di richiesta restano disattivati fino ad allora, così non puoi più perdere la fiducia del consiglio chiedendo di nuovo troppo presto.
+**it-IT, Play and App Store** (481)
+Dai vostri commenti: le tue decisioni ora cambiano quello che succede dopo in partita. Ogni cartellino ha un motivo, tornano i rossi e un giallo lascia la squadra in 14. Gli allenatori avversari cambiano piano durante la partita. Rose reali 2026-27 di Top 14, Premiership e URC, punti bonus reali e la Top 50 di Rugby World come giocatori più costosi. Svincolati, fatica e morale più equi, nuovi nomi per i giovani e il consiglio dice quando ascolterà un'altra richiesta di lavori.
 
-**ja-JP, Play and App Store** (101)
-皆さんの声から：取締役会に建設要請を却下されたとき、次の要請を聞いてもらえるまでの週数を施設画面に表示するように。それまで要請ボタンは押せなくなり、早すぎる再要請で取締役会の信頼を失うことがなくなった。
+**ja-JP, Play and App Store** (216)
+皆さんの声から：あなたの采配が試合のその後の展開を変えるように。カードには必ず理由があり、レッドカードが復活し、シンビン中のチームは14人でプレー。相手監督は試合中に戦い方を変える。トップ14、プレミアシップ、URCの2026-27年の実際のスカッド、実際のボーナスポイント規定、ラグビーワールド誌のトップ50が最も高額な選手に。フリーエージェント、疲労、士気をより公平に、若手の名前を一新、取締役会は次の建設要請を聞く時期を表示。
 
-**af, Play and App Store** (264)
-Uit julle terugvoer: wanneer die Raad 'n bouversoek afkeur, wys die Infrastruktuur-skerm nou oor hoeveel weke hy na 'n volgende een sal luister. Die versoekknoppies is tot dan afgeskakel, so jy kan nie meer die Raad se vertroue verloor deur te gou weer te vra nie.
+**af, Play and App Store** (493)
+Uit julle terugvoer: jou besluite verander nou wat volgende in 'n wedstryd gebeur. Elke kaart het 'n rede, rooi kaarte is terug en 'n geel kaart laat die span met 14. Teenstanders se afrigters verander hul plan tydens die wedstryd. Regte 2026-27-spanne vir die Top 14, Premiership en URC, die regte bonuspuntreëls en Rugby World se Top 50 as die duurste spelers. Regverdiger vrye agente, moegheid en moraal, nuwe name vir jong spelers, en die Raad sê wanneer hy weer 'n bouversoek sal aanhoor.
 
 ### What's new (500 max) - v1.9.20, Play version code 83
 
