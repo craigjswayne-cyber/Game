@@ -22,12 +22,16 @@ import { isDeadlineWeek, nextOpening, nextWeek, openDate, windowOpen } from './w
 import { FREE_RESALE, INK_WEEKS, SQUAD_LIMIT, askingPrice, embargoed, seniorsOf, freeDeal, pendingDeal, promisedElsewhere, squadFull } from './transferRules'
 
 import { executeTransfer, realMoney } from './transfer'
-import { HOARD_MAX, hoardRefuses } from './hoard'
+import { hoardRefuses, topU21, topU21At } from './hoard'
 
 /** ONE CLUB CANNOT HAVE THEM ALL (1.9.21, hoard.ts): one of the world's best
- *  under-21s will not join a club that already holds HOARD_MAX of them. */
-const hoardNo = (state: GameState, p: Player): { ok: false; msg: string } | null =>
-  hoardRefuses(state, state.userClubId, p) ? { ok: false, msg: t('reply.hoardProspect', { name: p.name, n: HOARD_MAX }) } : null
+ *  under-21s may turn down a club that already holds some of them, more
+ *  likely the more it holds (owner 11 Dec: a chance, not a hard rule). */
+const hoardNo = (state: GameState, p: Player): { ok: false; msg: string } | null => {
+  const top = topU21(state)
+  return hoardRefuses(state, state.userClubId, p, top)
+    ? { ok: false, msg: t('reply.hoardProspect', { name: p.name, n: topU21At(state, state.userClubId, top) }) } : null
+}
 import { aiShoppingTarget } from './aishop'
 
 export { capWage, capBill } from './cap'
