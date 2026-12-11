@@ -1,4 +1,5 @@
 import { cleanFee } from './bidstep'
+import { starWage } from './stars'
 import type { GameState, NewsItem, Player, TransferOffer } from './model'
 import { proBlocksSigning } from './prochallenge'
 import { MARQUEE_SLOTS, capBill, capWage } from './cap'
@@ -416,7 +417,7 @@ export function personalTermsDemand(state: GameState, p: Player): number {
   // club to point at opens higher, genuine or not, and his agent's memory of
   // your dealings with their clients moves the number both ways. An unsettled
   // man drops the premium and asks for less (recruit.ts unsettledTerms)
-  return Math.round(playerWage(p.ca, p.age) * step * interestPremium(state, p) * talkPremium(state, p) * agentTermsLift(state, p) * unsettledTerms(p))
+  return Math.round(Math.max(playerWage(p.ca, p.age), starWage(p, state.season)) * step * interestPremium(state, p) * talkPremium(state, p) * agentTermsLift(state, p) * unsettledTerms(p))
 }
 
 /**
@@ -1214,7 +1215,7 @@ export function aiRenewals(state: GameState, rng: Rng) {
         // a scholar is renewed on the academy scale, as the summer reprice
         // would put him: the senior or cut rate here paid him outside the
         // academy band until then (1.8.5 save audit). Same draws either way.
-        p.wage = p.acad ? playerWage(p.ca, p.age, true) : aiRenewalWage(p, rate)
+        p.wage = p.acad ? playerWage(p.ca, p.age, true) : Math.max(aiRenewalWage(p, rate), starWage(p, state.season))
       }
     }
   }

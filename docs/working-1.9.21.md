@@ -359,3 +359,8 @@ On the shared tree with all three items: typecheck, lint, textlint, langparity, 
 - 96389ba (B): hoard.ts, ai.ts, scripts/hoardprobe.ts, tests/habitread.test.ts (new, covers A and B).
 - 6ee87b5 (C): gossip.ts, harmony.ts, six locales (news.riftShirt), scripts/moodbite.ts.
 - These notes: the next commit.
+
+## Owner follow-up, 11 Dec 10:20 (Top 50 pay and age)
+- **Best paid:** "Yeah best paid". A listed man's weekly wage floor runs from £16,000 at #1 to £13,500 at #50 (`starWage` in stars.ts), above the best unlisted wage (about £12,900 for a 92). Applied where a wage is set: the new world, the AI's renewals, the manager's terms, a transfer and a rival's bid. It fades with the price (gone by season five).
+- **Age:** "age should be a factor though - cheaper as older". `starAge`: full to 28, then 7% less a year (0.86 at 30, 0.72 at 32, 0.58 at 34, never under 0.4), on both the price floor and the wage floor. Neither goes under the band's base (£11.6m price, £13,500 wage), so all 50 still open as the 50 dearest and best paid, with the older men at the bottom of the band. Pieter-Steph du Toit (34, #6) now opens at the base, not £17.3m.
+- **Checks:** no capped club opens over its cap (Super Rugby and Japan clubs with listed men all under). `rwtop50` now checks the age-discounted order, that older is cheaper, and that the 50 are the best paid. 710 tests pass; fingerprint unchanged; bandcheck passes.

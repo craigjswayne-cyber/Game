@@ -48,7 +48,7 @@ import { ACAD_SHAPE, ACADEMY_SIZE, acadQuality, ensureAcademyLeague } from './ac
 import { t, tIn } from './i18n'
 import { SQUAD_LIMIT, askingPrice, seniorsOf } from './transferRules'
 import { demandedFinish } from './chairman'
-import { markStars, starFloor } from './stars'
+import { markStars, starFloor, starWage } from './stars'
 
 export interface Challenge {
   id: string
@@ -1187,7 +1187,10 @@ export function newGame(userClubId: string, managerName: string, seed: number, c
   if (gender === 'm') {
     markStars(state)
     for (const p of Object.values(state.players)) {
-      if (p.star) p.value = playerValue(p.ca, p.age, p.pa, p.pos, undefined, undefined, p.caps, starFloor(p, state.season))
+      if (!p.star) continue
+      p.value = playerValue(p.ca, p.age, p.pa, p.pos, undefined, undefined, p.caps, starFloor(p, state.season))
+      // best paid (owner, 11 Dec), cheaper with age (stars.ts starWage)
+      p.wage = Math.max(p.wage, starWage(p, state.season))
     }
   }
   return state

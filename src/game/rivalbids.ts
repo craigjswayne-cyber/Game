@@ -37,6 +37,7 @@
  * season; nothing is drawn from the shared weekly rng, so the match stream and
  * the fingerprint are untouched. New state is optional and cleaned in migrate.
  */
+import { starWage } from './stars'
 import type { Club, GameState, Player, Pos } from './model'
 import { XV_SLOTS, absWeek, careerRows, fmtMoney, fmtWage, isMyClub, leagueTier } from './model'
 import { FREE_RESALE, INK_WEEKS, askingPrice, freeDeal, embargoed, promisedElsewhere, seniorsOf, SQUAD_LIMIT } from './transferRules'
@@ -201,7 +202,7 @@ function rivalWage(state: GameState, p: Player, club: Club): number {
   const rate = clamp(aiPayRate(state, club), 0.75, 1)
   const lift = clubIntent(state, club) === 'allin' ? 1.1 : 1
   const jig = 0.97 + 0.08 * rand(`rbwage|${state.seed}|${p.id}|${club.id}|${state.season}`)
-  const w = Math.max(p.wage, playerWage(p.ca, p.age) * rate * lift * jig)
+  const w = Math.max(p.wage, Math.max(playerWage(p.ca, p.age), starWage(p, state.season)) * rate * lift * jig)
   return Math.round(w / 50) * 50
 }
 

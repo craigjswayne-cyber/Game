@@ -108,11 +108,39 @@ export function starFade(seasons: number): number {
   return Math.max(0, 1 - s * 0.25)
 }
 
+/** AGE (owner, 11 Dec): a listed man is still dearer and better paid than the
+ *  rest, but cheaper as he gets older. Full to 28, then 7% less a year:
+ *  0.86 at 30, 0.72 at 32, 0.58 at 34, never under 0.4. */
+export function starAge(age: number): number {
+  const a = Number.isFinite(age) ? age : 28
+  return Math.max(0.4, Math.min(1, 1 - (a - 28) * 0.07))
+}
+
 /** The floor under this man's price in a season (0 when he is not listed or
- *  the list has faded). playerValue applies form to it. */
-export function starFloor(p: Pick<Player, 'star'>, season: number): number {
+ *  the list has faded), cheaper with age. playerValue applies form to it. */
+export function starFloor(p: Pick<Player, 'star' | 'age'>, season: number): number {
   if (!p.star) return 0
-  return starLadder(p.star) * starFade(season)
+  // older is cheaper, but never under the band's base in a season, so all 50
+  // still open as the 50 dearest: the best unlisted man (Tom Curry, 10.43m)
+  // stays about 10% under the cheapest listed one
+  return Math.max(starLadder(p.star) * starAge(p.age), STAR_BASE) * starFade(season)
+}
+/** The cheapest a listed man can open at, whatever his age. */
+export const STAR_BASE = 11_600_000
+
+/** BEST PAID (owner, 11 Dec): the listed men's weekly wage floor, £16,000 at
+ *  #1 down to £13,500 at #50, above the best unlisted wage (about £12,900 for
+ *  a 92), with the same age discount (never under £13,500) and the same fade
+ *  over the seasons as the price. Applied where a wage is set: the new world, renewals, the
+ *  manager's terms and a transfer. Omitted (not listed, faded), 0. */
+export const STAR_WAGE_TOP = 16_000
+export const STAR_WAGE_FOOT = 13_500
+export function starWage(p: Pick<Player, 'star' | 'age'>, season: number): number {
+  if (!p.star) return 0
+  const r = Math.max(1, Math.min(RW_TOP50.length, Math.round(p.star)))
+  const w = STAR_WAGE_TOP * Math.pow(STAR_WAGE_FOOT / STAR_WAGE_TOP, (r - 1) / (RW_TOP50.length - 1))
+  // the same shape as the price: cheaper with age, never under the band's base
+  return Math.round((Math.max(w * starAge(p.age), STAR_WAGE_FOOT) * starFade(season)) / 50) * 50
 }
 
 const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
