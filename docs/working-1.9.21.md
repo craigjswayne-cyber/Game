@@ -459,3 +459,6 @@ On the shared tree: typecheck, lint, textlint, langparity, keyprobe, i18nprobe, 
 
 ### Files and commits
 - src/game/match/aiadapt.ts (new); control.ts (aiTacticShift out, the look before each tick); side.ts (`adapt`, `defOver`, `kickF`); setup.ts (`defOver` read, one hunk); subs.ts (aiAutoSubs takes a fresh-legs request and returns how many it made); scoring.ts (the hard chase's corner, one hunk); kickplay.ts (`kickF`, one hunk); six locales (comm.aiChaseHt, aiChase, aiChaseHard, aiChaseHardBench, aiProtect, aiBreakdown, aiBreakdownSub, aiSetPieceSub, aiScrumCalls, aiLineoutCalls, aiCounterDef, aiCounterDial, aiDefence); scripts/aiadaptprobe.ts (new), scripts/suite.sh and docs/testing.md (match area), scripts/fingerprint.ts.
+
+## Owner ruling, 11 Dec 10:47: never give the read away
+- "They have been reading our tape" (oppreport.readingYou, 1.8) is removed with its key in all six languages, alongside the read lines the pre-match agent took out. The manager learns he has been read from results only. The in-match commentary line when an AI side changes its approach stays: a crowd sees that.

@@ -43,7 +43,7 @@ import { legendsFacing } from './legends'
 import { lineupFor, teamUnits } from './matchEngine'
 import { LEVER_DIALS, lastEvidence, rankWhy, trimRecall } from './evidence'
 import { fuzzedCa, knowledge, margin } from './scout'
-import { analystShift, archetypeOf } from './oppcoach'
+import { archetypeOf } from './oppcoach'
 import { COUNTER, philosophyOf } from './philosophy'
 import { DEFAULT_LINEOUT, DEFAULT_SCRUM, playbookOf, routineEffect } from './playbook'
 import { benchSeats } from './bench'
@@ -334,8 +334,8 @@ function coachLines(state: GameState, club: Club, acc: number): ReportLine[] {
   if (acc >= 0.55) {
     const arch = archetypeOf(club.id, club.rep)
     out.push({ cat: 'coach', k: `oppreport.coach_${arch}`, ok: true })
-    const shift = analystShift(state, club.id)
-    if (shift) out.push({ cat: 'coach', k: 'oppreport.readingYou', ok: true })
+    // "They have been reading our tape" (1.8) is gone (owner, 11 Dec): never
+    // tell the manager he has been read; he finds out from results
   } else {
     out.push({ cat: 'coach', k: 'oppreport.coachUnknown' })
   }

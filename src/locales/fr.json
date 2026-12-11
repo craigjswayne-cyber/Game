@@ -1115,7 +1115,6 @@
     "coach_stubborn": "Leur banc joue son jeu, quel que soit l'adversaire.",
     "coach_analyst": "Leur banc étudie nos derniers matchs et se prépare contre nos habitudes.",
     "coach_reactive": "Leur banc change les choses depuis la touche une fois le match lancé.",
-    "readingYou": "Ils ont étudié nos images : attendez-vous à ce qu'ils penchent vers la parade à notre plan habituel.",
     "memMove": "La dernière fois, {move_k} les a battus : leur défense l'attendra.",
     "memBreak": "La dernière fois, nos franchissements les ont battus : attendez-vous à une défense plus serrée.",
     "memPhase": "La dernière fois, notre pression dans leurs 22 mètres les a battus : attendez-vous à une défense plus serrée.",

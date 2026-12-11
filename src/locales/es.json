@@ -1111,7 +1111,6 @@
   "coach_stubborn": "Su banquillo juega a lo suyo, tenga delante a quien tenga.",
   "coach_analyst": "Su banquillo estudia nuestros últimos partidos y se prepara contra nuestros hábitos.",
   "coach_reactive": "Su banquillo cambia cosas desde la banda una vez empezado el partido.",
-  "readingYou": "Han estudiado nuestras imágenes: espera que se inclinen hacia la respuesta a nuestro plan habitual.",
   "memMove": "La última vez los ganamos con {move_k}: espera una defensa preparada para ello.",
   "memBreak": "La última vez los ganamos rompiendo la línea: espera una defensa más cerrada.",
   "memPhase": "La última vez los ganamos apretando en su 22: espera una defensa más cerrada.",
