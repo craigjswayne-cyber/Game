@@ -25,28 +25,32 @@ const SERIES_TESTS = new Set(['1st Test', '2nd Test', '3rd Test'])
  * opponent, and a defeat by five points or fewer. Checked against the
  * 2023-24 Top 14 and Pro D2 season pages: "1 bonus point for winning while
  * scoring at least 3 more tries than the opponent", "1 bonus point for
- * losing by 5 points (or fewer)". Every other competition keeps the rule it
- * had. (Super Rugby Pacific's real rule is also three tries more, with seven
- * for the losing bonus; it is left as it was, for the owner to decide:
- * docs/working-1.9.21.md.)
+ * losing by 5 points (or fewer)". Super Rugby Pacific (the Pacific
+ * Championship, 'srp') takes its own real rule from 1.9.21 on the owner's
+ * word: a point for three or more tries than the opponent, win or lose, and
+ * a defeat by seven or fewer (SANZAAR competition rules, used since 2016).
+ * Every other competition keeps the rule it had.
  */
 export interface BonusRule {
   /** the attacking bonus for this many tries or more, win or lose */
   tries?: number
-  /** or for a win by at least this many tries more than the opponent */
+  /** or for at least this many tries more than the opponent */
   moreTries?: number
+  /** ...and only in a win (the LNR wording); Super Rugby gives it either way */
+  moreTriesWinOnly?: boolean
   /** the losing bonus for a defeat by this many points or fewer */
   within: number
 }
 const STANDARD_BONUS: BonusRule = { tries: 4, within: 7 }
-const LNR_BONUS: BonusRule = { moreTries: 3, within: 5 }
-export const BONUS_RULES: Record<string, BonusRule> = { top14: LNR_BONUS, prod2: LNR_BONUS }
+const LNR_BONUS: BonusRule = { moreTries: 3, moreTriesWinOnly: true, within: 5 }
+const SANZAAR_BONUS: BonusRule = { moreTries: 3, within: 7 }
+export const BONUS_RULES: Record<string, BonusRule> = { top14: LNR_BONUS, prod2: LNR_BONUS, srp: SANZAAR_BONUS }
 export const bonusRule = (compId: string): BonusRule => BONUS_RULES[compId] ?? STANDARD_BONUS
 
 /** The bonus points one side takes from one result, under a rule: 0, 1 or 2. */
 export function bonusPoints(rule: BonusRule, score: number, oppScore: number, tries: number, oppTries: number): number {
   let bp = 0
-  if (rule.moreTries != null ? score > oppScore && tries - oppTries >= rule.moreTries : tries >= (rule.tries ?? 4)) bp++
+  if (rule.moreTries != null ? (!rule.moreTriesWinOnly || score > oppScore) && tries - oppTries >= rule.moreTries : tries >= (rule.tries ?? 4)) bp++
   if (score < oppScore && oppScore - score <= rule.within) bp++
   return bp
 }

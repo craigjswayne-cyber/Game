@@ -25,6 +25,14 @@ describe('the LNR rule, case by case', () => {
     expect(bonusPoints(lnr, 19, 25, 2, 3)).toBe(0)
     expect(bonusPoints(lnr, 20, 20, 2, 2)).toBe(0)
   })
+  it('Super Rugby: three tries more, win or lose, and a defeat by seven (owner, 11 Dec)', () => {
+    const sr = bonusRule('srp')
+    expect(bonusPoints(sr, 30, 20, 5, 2)).toBe(1) // three more tries
+    expect(bonusPoints(sr, 30, 20, 4, 2)).toBe(0) // two more
+    expect(bonusPoints(sr, 25, 27, 5, 2)).toBe(2) // three more tries in a two-point defeat: both
+    expect(bonusPoints(sr, 20, 27, 2, 2)).toBe(1) // seven down
+    expect(bonusPoints(sr, 20, 28, 2, 2)).toBe(0)
+  })
   it('Pro D2 plays the same rule, every other league keeps four tries and seven points', () => {
     expect(bonusRule('prod2')).toEqual(lnr)
     const std = bonusRule('prem')
