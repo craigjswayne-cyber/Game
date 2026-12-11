@@ -2,6 +2,7 @@
 // bid flow. Moved out of ai.ts because rivalbids (which ai.ts imports) closes
 // its own deals through it; with it here rivalbids no longer imports ai, and
 // ai.ts re-exports executeTransfer for every existing caller.
+import { starWage } from './stars'
 import type { GameState, Player } from './model'
 import { absWeek, addGrudge, contractYear, fmtMoney, isMyClub } from './model'
 import { tIn } from './i18n'
@@ -114,8 +115,8 @@ export function executeTransfer(state: GameState, p: Player, toClubId: string, f
   // an AI buyer offers what it can pay (aiecon.ts aiPayRate), and a man
   // stepping down to a club that cannot match his wage takes the cut to play
   p.wage = isMyClub(state, toClubId)
-    ? Math.max(p.wage, playerWage(p.ca, p.age))
-    : Math.round(Math.max(p.wage, playerWage(p.ca, p.age)) * aiPayRate(state, to) / 50) * 50
+    ? Math.max(p.wage, playerWage(p.ca, p.age), starWage(p, state.season))
+    : Math.round(Math.max(p.wage, playerWage(p.ca, p.age), starWage(p, state.season)) * aiPayRate(state, to) / 50) * 50
   p.contractEnds = state.season + 2 + (p.age < 30 ? 1 : 0)
   // a free agent has no selling club, and 'free agency' is a phrase, not a
   // name: it cannot ride in through {from} or it reaches a French screen in

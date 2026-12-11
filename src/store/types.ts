@@ -208,6 +208,10 @@ export interface Store {
   simAhead: () => void
   /** one engine tick for the 2.0 match screen, held where advanceLive holds */
   liveStep: () => void
+  /** Play on to the stoppage (1.9.21): reveal the lines the engine has
+   *  already played, so a sheet opened now shows nothing the commentary has
+   *  not. 'inj' when it stopped at one of his men going down instead. */
+  toStoppage: () => 'ok' | 'inj'
   skipToBreak: () => void
   decide: (choice: 'posts' | 'corner' | 'tap') => string
   matchCursor: (cursor: number, playing: boolean) => void

@@ -7,6 +7,7 @@ import { t, tIn } from '../i18n'
 import { clamp, wpick } from '../rng'
 import { MOVE_BY_ID, moveHash } from '../moves'
 import { clutchKick } from '../habits'
+import { penReadCut } from '../oppcoach'
 import { teamShort } from './selection'
 import { refFor } from './referee'
 import { TAP_PLAY_W, backTowards, colour, describeRestart, moveTryLine, penPlay, styleSalt, tryLine } from './commentary'
@@ -396,6 +397,11 @@ function decide(
   // posts" went up from your own 43 (kickrangeprobe, 1 in 533). Absent on a
   // decision saved before 1.8.0, which keeps the old behaviour.
   if (d.fld != null) ctx.field = d.fld
+  // his answer goes on the tape the league reads (oppcoach.ts facetRead)
+  if (mine.teamId === state.userClubId) {
+    const pc = (ctx.fx.penCalls ??= {})
+    pc[choice] = (pc[choice] ?? 0) + 1
+  }
   if (choice === 'posts') {
     ctx.penWide = d.wide // the kick is taken from the mark he was shown (1.9.17)
     takePenaltyShot(state, ctx, mine, min)
@@ -429,6 +435,9 @@ export function aiPenaltyCall(_state: GameState, ctx: LiveCtx, side: SideCtx, op
   const appetite = (h % 1000) / 1000   // 0 = always the posts, 1 = loves the corner
   // the last ten minutes, more than a kick behind: three points will not do
   if (min >= 70 && behind > 3) return toLine <= 8 && pace > 1 ? 'tap' : 'corner'
+  // a coach who has told his side to throw everything at it (aiadapt.ts)
+  // wants tries from the hour when he is more than a score down
+  if (side.adapt?.mode === 'hard' && min >= 60 && behind > 7) return toLine <= 8 && pace > 1 ? 'tap' : 'corner'
   // ahead late, or level and the kick puts them in front: take the points
   if (min >= 60 && behind <= 0) return 'posts'
   // five metres out with backs who have the beating of them
@@ -458,7 +467,8 @@ export function kickToCorner(state: GameState, ctx: LiveCtx, mine: SideCtx, opp:
     // engine stops the clock for should not have one answer.
     const drive = mine.units.lineout * 0.6 + mine.units.scrum * 0.4
     const stop = opp.units.defence * 0.5 + opp.units.breakdown * 0.5
-    const pTry = clamp(0.34 + (drive - stop) * 0.030, 0.15, 0.62)
+    // less against a side that knows he goes to the corner (oppcoach.ts penReadCut)
+    const pTry = clamp(0.34 + (drive - stop) * 0.030 - penReadCut(state, mine, opp, 'corner'), 0.15, 0.62)
     pushLine(state, ctx, min, 'SUB', mine, 'comm.maulToCorner')
     // HELD UP OVER THE LINE (1.9.1, owner: "occasionally it should be held up
     // and no try scored ... Especially in close games towards the end of the
@@ -525,7 +535,7 @@ export function tapAndGo(state: GameState, ctx: LiveCtx, mine: SideCtx, opp: Sid
   mine.poss += 1.4
   const toLine = mine === ctx.home ? 100 - ctx.field : ctx.field
   const pen = penPlay(state, mine, opp)
-  const pTap = clamp(0.42 - toLine * 0.006 + (mine.units.attack - opp.units.defence) * 0.03 + (pen ? pen.gain * TAP_PLAY_W : 0), 0.10, 0.55)
+  const pTap = clamp(0.42 - toLine * 0.006 + (mine.units.attack - opp.units.defence) * 0.03 + (pen ? pen.gain * TAP_PLAY_W : 0) - penReadCut(state, mine, opp, 'tap'), 0.10, 0.55)
   if (rng() < pTap) {
     ctx.moveTry = pen ? { id: pen.id, launch: 'tap', maker: pen.maker?.id ?? null } : null
     scoreTry(state, ctx, mine, min, undefined)

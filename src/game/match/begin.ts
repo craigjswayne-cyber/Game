@@ -4,7 +4,7 @@ import type { Fixture, GameState } from '../model'
 import { subjectVar } from '../gender'
 import { prepLeaked } from '../talkingpoints'
 import { CHEM_SLOTS, careerRows, chemKey, demandCeiling, formGuide, grudgeBetween, oldBoyApps, unbeatenRun } from '../model'
-import { analystShift, respectLayers } from '../oppcoach'
+import { analystShift, readCosts, respectLayers, styleStaleness } from '../oppcoach'
 import { derbyName, isDerby } from '../rivalries'
 import { analystEdge, settleAnalyst } from '../analyst'
 import { venueEffect, HOME_EDGE } from '../venue'
@@ -153,6 +153,8 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
     rematch = rematchOf(state, oppId)
     callAdapt = withRematch(adaptMap(state, oppId), rematch)
     tallyCalls(state, fx)
+    // his penalty answers are counted afresh for this match (scoring.ts decide)
+    delete fx.penCalls
   }
   // The analysts were watching. Calling the same move every week is how it stops
   // working, so the tally is kept here, once per match, for both clubs. The
@@ -443,6 +445,15 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   // from no rng: an empty tendency window means nothing happens, which is
   // every calibrated harness and every fresh world.
   for (const side of [home, away]) {
+    // THE SAME TRICK EVERY WEEK (1.9.21, oppcoach.ts styleStaleness): the
+    // manager's attack, read by the coach he is facing, has lost some edge
+    if (side.isUser && side.teamId === state.userClubId) {
+      const oppId = side === home ? away.teamId : home.teamId
+      layer(side, 'attack', styleStaleness(state, oppId))
+      // and the rest of his game they have read (owner 11 Dec 10:41,
+      // oppcoach.ts readCosts): his defence, his kicking game, his 10
+      for (const [u, m] of Object.entries(readCosts(state, oppId))) if (m !== 1) layer(side, u as keyof SideMods, m)
+    }
     if (side.isUser || !ctx.isUser) continue
     // A BIG NAME IS RESPECTED (E9, oppcoach.setUpForUser): a coach who has
     // set up to spoil the manager's game also works harder at it, a little

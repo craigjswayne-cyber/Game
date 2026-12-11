@@ -12,6 +12,7 @@ import { Band, Code, Section, Sheet } from '../kit/index'
 import { MkHead } from '../marketParts'
 import '../styles/s9-common.css'
 import '../styles/s9-tables.css'
+import { compPool } from '../../game/leaders'
 
 export default function Tables({ initial }: { initial?: string }) {
   const game = useStore(s => s.game)!
@@ -92,25 +93,27 @@ function Leaders({ compId }: { compId: string }) {
   const go = useStore(s => s.go)
   const comp = game.comps[compId]
   if (!comp || comp.type === 'intl') return null
-  const teamSet = new Set(comp.teamIds)
-  const pool = Object.values(game.players).filter(p => p.clubId && teamSet.has(p.clubId) && p.stats.apps > 0)
+  // THIS COMPETITION'S FIGURES (1.9.21, feedback of 8 Dec 2026): a cup's
+  // leaders were the season's, league tries and all (game/match/compstats.ts)
+  const pool = compPool(game, compId)
   if (!pool.length) return null
-  const tries = [...pool].sort((a, b) => b.stats.tries - a.stats.tries).slice(0, 5)
-  const points = [...pool].sort((a, b) => b.stats.points - a.stats.points).slice(0, 5)
-  const rated = pool.filter(p => p.stats.apps >= 4)
-    .sort((a, b) => b.stats.ratingSum / b.stats.apps - a.stats.ratingSum / a.stats.apps).slice(0, 5)
-  const rows = (list: typeof tries, n: (p: (typeof tries)[0]) => number, dp = 0): BoardRow[] => list.map(p => ({
-    key: p.id, name: p.name, n: n(p), text: n(p).toFixed(dp), me: p.clubId === game.userClubId,
+  const tries = [...pool].sort((a, b) => b.s.tries - a.s.tries).slice(0, 5)
+  const points = [...pool].sort((a, b) => b.s.points - a.s.points).slice(0, 5)
+  const rated = pool.filter(e => e.s.apps >= 4)
+    .sort((a, b) => b.s.ratingSum / b.s.apps - a.s.ratingSum / a.s.apps).slice(0, 5)
+  const rows = (list: typeof tries, n: (e: (typeof tries)[0]) => number, dp = 0): BoardRow[] => list.map(({ p, s }) => ({
+    key: p.id, name: p.name, n: n({ p, s }), text: n({ p, s }).toFixed(dp), me: p.clubId === game.userClubId,
     mark: size => <Code size={size}>{p.pos}</Code>,
     sub: <ClubLink g={game} clubId={p.clubId!} />,
     onPick: () => go('player', p.id),
   }))
-  // "all comps, this season" sat under each heading: it is behind the "?" now
+  // "this competition, this season" (1.9.21) sits behind the "?" with the
+  // other board rules (help.tables.boards)
   return (
     <Sheet className="ss9 t9-leaders ln" data-t9-leaders>
-      <LeaderBoard title={t('tables.topTryScorers')} rows={rows(tries, p => p.stats.tries)} help="tables.boards" />
-      <LeaderBoard title={t('tables.topPointsScorers')} rows={rows(points, p => p.stats.points)} />
-      <LeaderBoard title={t('tables.formPlayers')} rows={rows(rated, p => p.stats.ratingSum / p.stats.apps, 2)} base={5} />
+      <LeaderBoard title={t('tables.topTryScorers')} rows={rows(tries, e => e.s.tries)} help="tables.boards" />
+      <LeaderBoard title={t('tables.topPointsScorers')} rows={rows(points, e => e.s.points)} />
+      <LeaderBoard title={t('tables.formPlayers')} rows={rows(rated, e => e.s.ratingSum / e.s.apps, 2)} base={5} />
     </Sheet>
   )
 }

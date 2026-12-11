@@ -187,17 +187,21 @@ export const PREM_A: RawClub[] = [
       { name: 'Mike Austin', pos: 'SH', age: 22, nat: 'ENG', q: 61 },
       { name: 'Ross Byrne', pos: 'FH', age: 31, nat: 'IRE', q: 82, gk: true, intl: true },
       { name: 'Adam Hastings', pos: 'FH', age: 29, nat: 'SCO', q: 78, gk: true, intl: true },
-      { name: 'Charlie Atkinson', pos: 'FH', alt: ['FB'], age: 24, nat: 'ENG', q: 76, gk: true },
+      // 76 to 79 (owner, 11 Dec): the 2026-27 fly-half the side runs through (Rugby World PREM preview, 17 Sep 2026); try and conversion v Newcastle
+      { name: 'Charlie Atkinson', pos: 'FH', alt: ['FB'], age: 24, nat: 'ENG', q: 79, gk: true },
       { name: 'Max Llewellyn', pos: 'CE', age: 26, nat: 'WAL', q: 79, intl: true },
       { name: 'Seb Atkinson', pos: 'CE', age: 23, nat: 'ENG', q: 82, intl: true },
-      { name: 'Will Joseph', pos: 'CE', age: 23, nat: 'ENG', q: 72 },
+      // 72 to 80 and an international (owner, 11 Dec): England's left wing in the Nov 2026 Nations Championship, five tries v Japan, kept for New Zealand (PA, Express & Star, 19 Nov 2026)
+      { name: 'Will Joseph', pos: 'CE', age: 23, nat: 'ENG', q: 80, intl: true },
       { name: 'Will Butler', pos: 'CE', age: 27, nat: 'ENG', q: 68 },
       { name: 'Ollie Thorley', pos: 'WG', age: 29, nat: 'ENG', q: 80, intl: true },
       { name: 'Josh Hathaway', pos: 'WG', alt: ['FB'], age: 22, nat: 'WAL', q: 79 },
-      { name: 'Ben Loader', pos: 'WG', alt: ['FB'], age: 26, nat: 'ENG', q: 76 },
+      // 76 to 78 (owner, 11 Dec): tries in the 48-0 over Harlequins and the 53-21 over Newcastle, 'impressive form' (RugbyPass)
+      { name: 'Ben Loader', pos: 'WG', alt: ['FB'], age: 26, nat: 'ENG', q: 78 },
       { name: 'Jake Morris', pos: 'WG', age: 23, nat: 'ENG', q: 64 },
       { name: 'Ben Redshaw', pos: 'WG', age: 22, nat: 'ENG', q: 62 },
-      { name: 'George Barton', pos: 'FB', alt: ['FH'], age: 24, nat: 'ENG', q: 74 },
+      // 74 to 77 (owner, 11 Dec): the starting full-back, a try and five conversions in the 53-21 over Newcastle (RugbyPass)
+      { name: 'George Barton', pos: 'FB', alt: ['FH'], age: 24, nat: 'ENG', q: 77 },
     ],
   },
   {

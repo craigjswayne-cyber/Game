@@ -20,6 +20,7 @@ import { readMatchPrefs, writeMatchPrefs, setMatchScreen, type MatchPrefs } from
 import { canDraw } from '../../../world/device'
 import { AdSlot } from '../../AdSlot'
 import { HighlightClip, buildClip, nextMoment, tokenColor, type ClipSpec } from '../../HighlightClip'
+import { offShirts } from '../../highlight/build'
 import { sortTable } from '../../../game/schedule'
 import { kitColours, kitInk, pageSpares } from '../../kit'
 import { IcoFastForward, IcoPause, IcoPeople, IcoPlay } from '../../icons'
@@ -378,6 +379,11 @@ export function Live() {
         const id = sd.lineup[shirt - 1]
         return id != null ? shirtNumber(sd, id) : undefined
       })
+    // fourteen on the pitch while a man is in the bin (1.9.21): the men off
+    // at this line, each side, read off the lines as the scoreboard reads them
+    const attTeam = spec.attackHome ? fixture.homeId : fixture.awayId
+    spec.attOff = offShirts(events, nx.at, attTeam, shirtOf)
+    spec.defOff = offShirts(events, nx.at, attTeam === fixture.homeId ? fixture.awayId : fixture.homeId, shirtOf)
     // the clip starts with its build-up, so the commentary never jumps: the
     // ticker reads on until it reaches the first line of it (in Key Moments,
     // which skips lines anyway, it is brought straight there)
@@ -529,6 +535,19 @@ export function Live() {
           // --danger has the same disease in both modes (1.0-1.8:1). Found
           // by nightcontrast the first run after it learned to name names.
           const penC = (n: number) => n >= binAt ? 'var(--danger-fill)' : n === binAt - 1 ? 'var(--gold-fill)' : undefined
+          // THE NEEDLE IS MOMENTUM, READ OFF THE LINES SHOWN (1.9.21, feedback
+          // of 4 Dec 2026). It read ctx.momo, which is the engine's, up to a
+          // tick ahead of the ticker and eased once a tick, so a turnover and
+          // a try at the other end in the same four minutes never moved it,
+          // and players took it for how close they were to the line. Each line
+          // now carries the needle where it moved (MatchEvent.mo), a try, a
+          // turnover or a break jumps it (moSnap: no easing), and the white
+          // mark is where play is (the line's fld, 0 the home line).
+          let moAt = shown.length - 1
+          while (moAt >= 0 && shown[moAt].mo == null) moAt--
+          const mo = moAt >= 0 ? shown[moAt].mo! : 0
+          const snap = moAt >= 0 && !!shown[moAt].moSnap && moAt >= shown.length - 2
+          const fld = last?.fld
           return (
             <div className="last10">
               <span className="l10-pens" title={t('matchday.pensTitle')}>
@@ -536,8 +555,8 @@ export function Live() {
               </span>
               {/* the flanking numbers are penalties conceded, and a phone cannot
                   hover a tooltip to find that out - so the label says it */}
-              <span className="l10-label">{t(live ? 'matchday.penPossLabel' : 'matchday.penAwaiting')}</span>
-              <div className="l10-bar" title={t('matchday.ballTitle')} style={live ? undefined : { opacity: .35 }}>
+              <span className="l10-label">{t(live ? 'matchday.penPossMomoLabel' : 'matchday.penAwaiting')}</span>
+              <div className="l10-bar" title={t('matchday.momoTitle')} data-momo={mo} style={live ? undefined : { opacity: .35 }}>
                 {/* away is the whole bar; home is drawn over it and scaled. See
                     .l10-fills in theme.css for why this is not a flex row any
                     more - a scaled box does not push its sibling, and transform
@@ -546,9 +565,14 @@ export function Live() {
                   <div className="l10-away" style={{ background: kits.away[0] }} />
                   <div className="l10-home" style={{ transform: `scaleX(${share})`, background: kits.home[0] }} />
                 </div>
-                <div className="momo-track" style={{ transform: `translateX(${50 + ctx.momo * 44}%)` }}>
+                <div className={`momo-track${snap ? ' snap' : ''}`} style={{ transform: `translateX(${50 + mo * 44}%)` }}>
                   <div className="momo-needle" />
                 </div>
+                {live && fld != null && (
+                  <div className="terr-track" style={{ transform: `translateX(${Math.max(2, Math.min(98, fld))}%)` }}>
+                    <div className="terr-mark" />
+                  </div>
+                )}
               </div>
               <span className="l10-pens" title={t('matchday.pensTitle')}>
                 <b style={{ color: penC(ctx.away.consPens) }}>{ctx.away.consPens}</b> <Glyph name="warning" />
@@ -711,17 +735,31 @@ export function Live() {
             title={t('matchday.squadTitle')}
             aria-label={t('matchday.squadTitle')}
             onClick={() => {
-              matchCursor(cursor, false)
+              // play on to the stoppage first (1.9.21, store toStoppage): the
+              // sheet then shows nothing the commentary has not said yet
+              const at = useStore.getState().toStoppage()
+              const now = useStore.getState().liveMatch?.cursor ?? cursor
+              if (now !== cursor) setClip(null)
+              matchCursor(now, false)
               setSettings(false)
               setDrawer(false)
-              setSheet(true)
+              if (at === 'ok') setSheet(true)
             }}><IcoPeople /></button>
         )}
         {/* the match menu (1.8.0): line-ups, the room, who did what, where
             it has been played, the 22 - paused while you read it */}
         <button className="btn ghost" data-ctl="menu"
           title={t('mpanel.open')} aria-label={t('mpanel.open')}
-          onClick={() => { matchCursor(cursor, false); setSettings(false); setDrawer(false); setMpanels(true) }}><Glyph name="chart" /></button>
+          onClick={() => {
+            // the same stoppage as the squad sheet (1.9.21): the panels read
+            // the engine, which must not be ahead of the commentary
+            const at = useStore.getState().toStoppage()
+            const now = useStore.getState().liveMatch?.cursor ?? cursor
+            if (now !== cursor) setClip(null)
+            matchCursor(now, false)
+            setSettings(false); setDrawer(false)
+            if (at === 'ok') setMpanels(true)
+          }}><Glyph name="chart" /></button>
         <button className={`btn ${settings ? 'gold' : 'ghost'}`} data-ctl="settings"
           title={t('matchday.settingsTitle')} aria-label={t('matchday.settingsTitle')}
           onClick={() => { setDrawer(false); setSettings(!settings) }}><Glyph name="settings" /></button>

@@ -2,6 +2,7 @@
 import { wageRoom as wageRoomOf } from './cap'
 import { askingPrice } from './transferRules'
 import { playerValue } from './attributes'
+import { starFloor } from './stars'
 // Knowledge grows by shortlisting, playing against them, and via the
 // chief scout. Your own squad is always fully known, bar a young man's ceiling
 // (youthPaMargin below: nobody can read what he will become as a number).
@@ -24,7 +25,7 @@ export { knowledge, margin, attrRange, fuzzedCa, caKnown, shownCa, CA_KNOW, WATC
 export function seenValue(state: GameState, p: Player): number {
   if (knowledge(state, p) >= 95) return p.value
   return playerValue(Math.round(fuzzedCa(state, p)), p.age, Math.round(scoutPa(state, p)), p.pos, p.form,
-    p.clubId ? p.contractEnds - state.season : undefined, p.caps)
+    p.clubId ? p.contractEnds - state.season : undefined, p.caps, starFloor(p, state.season))
 }
 
 /** The Wonderkid chip: the staff's estimate at your own club (1.8.2: an

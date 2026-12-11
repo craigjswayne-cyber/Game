@@ -36,6 +36,7 @@
 .inf-cost span { font-size: 0.6875rem; color: var(--text-secondary); }
 .inf-buy .btn { padding: 5px 12px; font-size: 0.75rem; line-height: 1.25; min-height: 44px; flex-shrink: 0; }
 .inf-btn-sub { font-size: 0.6875rem; font-weight: 500; }
+.inf-door { margin-top: 6px; font-size: 0.75rem; font-weight: 700; color: var(--gold); }
 .inf-reply { font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
 .inf-rowpick { all: unset; cursor: pointer; font: inherit; color: inherit; }
 .inf-rowpick:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
@@ -96,6 +97,8 @@
 .app .content .inf-sheet.ln .inf-buy .btn { min-height: 48px; padding: 4px 16px; font-size: var(--t-b1); font-weight: var(--t-hw); line-height: 1.2; }
 .app .content .inf-sheet.ln .inf-btn-sub { font-size: var(--t-b3); font-weight: var(--t-bw); }
 .app .content .inf-sheet.ln .inf-reply { margin-top: 8px; padding: 0 0 0 8px; border: 0; border-left: 2px solid var(--gold); font-size: var(--t-b1); line-height: 1.4; color: var(--t-value); }
+/* the board turned the last request down and will not hear another yet (1.9.21) */
+.app .content .inf-sheet.ln .inf-door { margin-top: 8px; font-size: var(--t-b1); font-weight: var(--t-hw); line-height: 1.4; color: var(--gold); }
 
 /* pips: five, gold, drawn the same in every language */
 .app .content .inf-sheet.ln .inf-pips { gap: 4px; }

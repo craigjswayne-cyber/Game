@@ -1,6 +1,7 @@
 import type { GameState, Personality, Player } from './model'
 import { bigMatchTemper } from './attributes'
 import { mulberry32 } from './rng'
+import { moodSwitch } from './harmony'
 
 /**
  * ---- READING THE ROOM (owner, round 4) ----
@@ -369,5 +370,10 @@ export function bestTone<T extends Tone>(tones: readonly T[], state: GameState, 
 
 /** Morale a man takes home from how the talk landed (and how the day went). */
 export function talkMorale(r: number, won: boolean): number {
+  // A HARSH WORD IS REMEMBERED (1.9.21, owner 1 Dec: unhappy players bite
+  // harder). A talk that landed well still lifts a man by at most 0.4, a
+  // win more than a defeat; one that went down badly now costs up to 0.8,
+  // and a defeat on top of it makes it worse, not better
+  if (r < 0 && moodSwitch.on) return clampN(r * (won ? 0.7 : 0.9), -0.8, 0)
   return clampN(r * (won ? 0.7 : 0.45), -0.4, 0.4)
 }

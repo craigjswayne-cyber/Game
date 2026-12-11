@@ -32,7 +32,7 @@ FAILED_NAMES=""
 
 # no pass/fail to give: these print numbers or write screenshots. perfrun is
 # the release-to-release performance comparison (run in two worktrees).
-REPORTERS="firesaleprobe preseasonprobe analysis leaguestrength gapreport icons shots qa-shots qa-shots2 newspeak boardprobe disttest loantest nattest summertest dataaudit squaddiff premmerge stancecheck womensvoice newsmix perfrun"
+REPORTERS="firesaleprobe preseasonprobe analysis leaguestrength gapreport icons shots qa-shots qa-shots2 newspeak boardprobe disttest loantest nattest summertest dataaudit squaddiff premmerge stancecheck womensvoice newsmix perfrun seasonswing"
 # minutes each, not seconds: only on request
 # dialweight is here too (v1.2.2): a qualitative balance audit that sims
 # ~290 paired seasons and alone took ten of the Gate's thirty minutes. Its
@@ -43,8 +43,10 @@ REPORTERS="firesaleprobe preseasonprobe analysis leaguestrength gapreport icons 
 # plays every line in French; both finish in 12 alone and ran past 15 under a
 # four-shard load. analystprobe joined them in 1.9.1: 13.7 minutes under a
 # four-shard load on a four-core box, printing its verdict as the 15-minute
-# timeout killed it.
-LONG="memoryloopprobe frliveprobe analystprobe"
+# timeout killed it. adaptprobe, moodbite and hoardprobe (1.9.21) play paired
+# matches and three seasons, and their full samples run past ten minutes on
+# two shared cores.
+LONG="memoryloopprobe frliveprobe analystprobe adaptprobe moodbite hoardprobe"
 # runtimematrix (1.9.1, was scripts/qa2/matrix.ts): fifteen seasons on three
 # seeds in each world with every invariant checked every season.
 SLOW="soakhealth soakui stresstest deepsave e2edeep releasesim dialweight optionsprobe autopilotprobe aiecon stackprobe distressprobe runtimematrix contractendprobe starvewide tacticsimpactprobe moodimpactprobe"
@@ -74,7 +76,7 @@ PRBROWSER="a11yprobe tapsize textscale nightcontrast contrastprobe motionprobe s
 # with AREA_SOAKS=1.
 AREA_save="savefuzz migrate.test savequeue.test settleweek.test listsaves.test savedetprobe reloaddetprobe determinism.test cloneprobe replayprobe resumeprobe backupprobe importprobe listsavesprobe settleguardprobe personaprobe deepsave savequeue reloadprobe resilience backupreach"
 AREA_money="moneyprobe refund.test spend.test tillprobe creditprobe spendprobe billprobe rewardedprobe netprobe storeprobe purchasestate proprompt exportui"
-AREA_match="fingerprint fingerprint.test bandcheck engine10k simtest splitprobe blowprobe scrumlaw packprobe forfeitprobe perfprobe dialweight stackprobe dramaprobe"
+AREA_match="fingerprint fingerprint.test bandcheck engine10k simtest splitprobe blowprobe scrumlaw packprobe forfeitprobe perfprobe dialweight stackprobe dramaprobe cardsprobe decideprobe aiadaptprobe"
 AREA_rollover="rolloverprobe calinvariant invariants closeprobe seasonplanprobe pledgeprobe pledge.test runtimematrix releasesim soakhealth"
 AREA_fuzz="actionfuzz marketfuzz sheetfuzz fuzz2 fuzz25d breakit breaker chaosui"
 AREA_ui="e2e portraitqa devicematrix overlapaudit scrollaudit stickyaudit uiqaprobe paletteqa iconshots tidyshots cssaudit tokenlint"
@@ -210,7 +212,7 @@ case "$MODE" in browser|smoke|pr|soak|area) ENGINE=0;; *) ENGINE=1;; esac
   run "$n" timeout 900 npx vite-node "$f"
 done
 
-BROWSER="e2e e2enight restsquadprobe buytermui unitsessionsui wageaskui backprobe savequeue resilience reloadprobe subsprobe dramaprobe jobsprobe hubprobe tapsize motionprobe drawui portraitqa densityaudit stickyaudit scrollaudit overlapaudit blockprobe pickaudit nightcontrast contrastprobe colouraudit breaker subreach injurygate nobenchprobe offlineprobe instantverdictprobe tapcontrols dealcardui unemployedprobe stakesprobe devicematrix backlogprobe annualprobe geosweep strangerpath hireprobe bidprobe deskgate textscale langprobe skinui sackui engageui tillface keyscreen storeprobe proprompt feedbackui backupreach replyreach subline testsheet healrefresh sidescroll adsprobe womensui mgrgender joboffer matchad boardroomui pressureprobe introprobe tabletprobe ambientprobe overlayprobe tidyprobe ipprobe slotprobe feedprobe tryflash loanlistui floorad everypagead ruckui visitback retrainui womens19ui sheetroot ui1913 budgetfilter penaltywaitui preplanui marqueeui freeagentui dualroleui intlstageui prochallengeui typezoomui natonlyui helpcentre
+BROWSER="e2e e2enight restsquadprobe buytermui unitsessionsui wageaskui doorshutui backprobe savequeue resilience reloadprobe subsprobe dramaprobe jobsprobe hubprobe tapsize motionprobe drawui portraitqa densityaudit stickyaudit scrollaudit overlapaudit blockprobe pickaudit nightcontrast contrastprobe colouraudit breaker subreach injurygate nobenchprobe offlineprobe instantverdictprobe tapcontrols dealcardui unemployedprobe stakesprobe devicematrix backlogprobe annualprobe geosweep strangerpath hireprobe bidprobe deskgate textscale langprobe skinui sackui engageui tillface keyscreen storeprobe proprompt feedbackui backupreach replyreach subline testsheet healrefresh sidescroll adsprobe womensui mgrgender joboffer matchad boardroomui pressureprobe introprobe tabletprobe ambientprobe overlayprobe tidyprobe ipprobe slotprobe feedprobe tryflash loanlistui floorad everypagead ruckui visitback retrainui womens19ui sheetroot ui1913 budgetfilter penaltywaitui preplanui marqueeui freeagentui dualroleui intlstageui prochallengeui typezoomui natonlyui helpcentre
   brandprobe chaosui coachriftui countryui intlstart rowprobe devpickui exportui formerui ftprobe hlliveprobe injurysheet loannameui pagereset pressbaroprobe scoutscreen roomui screensave setpieceui sheetprobe spotadui teamtalkui temperui uiqaprobe telemetryui traitcard
   a11yprobe smalltype
   purchasestate paletteqa iconshots tidyshots kitprobe"

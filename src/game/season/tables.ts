@@ -14,6 +14,47 @@ import { tIn } from '../i18n'
 
 const SERIES_COMPS = new Set(['lions', 'w:lions'])
 const SERIES_TESTS = new Set(['1st Test', '2nd Test', '3rd Test'])
+
+/**
+ * ---- BONUS POINTS ARE THE COMPETITION'S OWN (1.9.21) ----
+ *
+ * Feedback, 8 Dec 2026, a French player at Bayonne: the Top 14 bonus points
+ * were wrong. Every table used one rule, four tries for a bonus and a defeat
+ * by seven or fewer for the other. The LNR's rule for the Top 14 and Pro D2
+ * (unchanged since 2014-15) is a win by at least three tries more than the
+ * opponent, and a defeat by five points or fewer. Checked against the
+ * 2023-24 Top 14 and Pro D2 season pages: "1 bonus point for winning while
+ * scoring at least 3 more tries than the opponent", "1 bonus point for
+ * losing by 5 points (or fewer)". Super Rugby Pacific (the Pacific
+ * Championship, 'srp') takes its own real rule from 1.9.21 on the owner's
+ * word: a point for three or more tries than the opponent, win or lose, and
+ * a defeat by seven or fewer (SANZAAR competition rules, used since 2016).
+ * Every other competition keeps the rule it had.
+ */
+export interface BonusRule {
+  /** the attacking bonus for this many tries or more, win or lose */
+  tries?: number
+  /** or for at least this many tries more than the opponent */
+  moreTries?: number
+  /** ...and only in a win (the LNR wording); Super Rugby gives it either way */
+  moreTriesWinOnly?: boolean
+  /** the losing bonus for a defeat by this many points or fewer */
+  within: number
+}
+const STANDARD_BONUS: BonusRule = { tries: 4, within: 7 }
+const LNR_BONUS: BonusRule = { moreTries: 3, moreTriesWinOnly: true, within: 5 }
+const SANZAAR_BONUS: BonusRule = { moreTries: 3, within: 7 }
+export const BONUS_RULES: Record<string, BonusRule> = { top14: LNR_BONUS, prod2: LNR_BONUS, srp: SANZAAR_BONUS }
+export const bonusRule = (compId: string): BonusRule => BONUS_RULES[compId] ?? STANDARD_BONUS
+
+/** The bonus points one side takes from one result, under a rule: 0, 1 or 2. */
+export function bonusPoints(rule: BonusRule, score: number, oppScore: number, tries: number, oppTries: number): number {
+  let bp = 0
+  if (rule.moreTries != null ? (!rule.moreTriesWinOnly || score > oppScore) && tries - oppTries >= rule.moreTries : tries >= (rule.tries ?? 4)) bp++
+  if (score < oppScore && oppScore - score <= rule.within) bp++
+  return bp
+}
+
 export function applyToTable(comp: Competition, fx: Fixture) {
   // knockout games don't affect tables. The Isles tour's three Tests DO: the
   // tour's table is the Test series, and with the Tests skipped the table
@@ -31,11 +72,12 @@ export function applyToTable(comp: Competition, fx: Fixture) {
   if (fx.homeScore > fx.awayScore) { h.w++; a.l++; h.pts += 4 }
   else if (fx.homeScore < fx.awayScore) { a.w++; h.l++; a.pts += 4 }
   else { h.d++; a.d++; h.pts += 2; a.pts += 2 }
-  // bonus points
-  if (fx.homeTries >= 4) { h.bp++; h.pts++ }
-  if (fx.awayTries >= 4) { a.bp++; a.pts++ }
-  if (fx.homeScore < fx.awayScore && fx.awayScore - fx.homeScore <= 7) { h.bp++; h.pts++ }
-  if (fx.awayScore < fx.homeScore && fx.homeScore - fx.awayScore <= 7) { a.bp++; a.pts++ }
+  // bonus points, by the competition's own rule (BONUS_RULES)
+  const rule = bonusRule(comp.id)
+  const hb = bonusPoints(rule, fx.homeScore, fx.awayScore, fx.homeTries, fx.awayTries)
+  const ab = bonusPoints(rule, fx.awayScore, fx.homeScore, fx.awayTries, fx.homeTries)
+  h.bp += hb; h.pts += hb
+  a.bp += ab; a.pts += ab
 }
 
 /**

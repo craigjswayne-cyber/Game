@@ -29,7 +29,7 @@ import { W, type Gender, isWomensId, staffGender } from './gender'
 import { INTL_2026 } from '../data/intl2026'
 import type { Club, GameState, MgrOrigin, NewsItem, Player, Pos } from './model'
 import { buildPlayer, playerValue, resetIds , repriceAcademies, peekPid } from './attributes'
-import { regenName } from './nations'
+import { clubSurnames, regenName } from './nations'
 import { inheritStaff } from './staff'
 import { seedPhilosophies } from './philosophy'
 import { defaultBriefs, splitFor } from './bench'
@@ -48,6 +48,7 @@ import { ACAD_SHAPE, ACADEMY_SIZE, acadQuality, ensureAcademyLeague } from './ac
 import { t, tIn } from './i18n'
 import { SQUAD_LIMIT, askingPrice, seniorsOf } from './transferRules'
 import { boardTarget, setSeasonAim } from './chairman'
+import { markStars, starFloor, starWage } from './stars'
 
 export interface Challenge {
   id: string
@@ -464,34 +465,118 @@ export function listOpeners(state: GameState): void {
  * and a club at or under the limit is not touched, so every other world opens
  * exactly as it did.
  */
+/** ROOM TO SIGN (1.9.21): a new world opens a club two under the 46 where its
+ *  youngest seniors allow it. The 2026-27 squad pages put five clubs (three
+ *  in the Premiership, two in the URC) at exactly 46 on day one, so a manager
+ *  there could sign nobody, not even a free agent, without first releasing a
+ *  man. The room is made only the gentle way: under-22 seniors to the
+ *  academy, lowest rated first, and never one whose shirt would drop below
+ *  the matchday minimum. Nobody is released for it; the hard limit (46) is
+ *  still met first, exactly as before. The rollover still holds AI clubs to
+ *  46. */
+export const OPEN_ROOM = 2
+const SHIRT_MIN: Partial<Record<Pos, number>> = { LP: 2, HK: 2, TP: 2, LK: 3, FL: 3, N8: 1, SH: 2, FH: 2, CE: 3, WG: 3, FB: 1 }
 function trimToLimit(state: GameState): void {
   for (const club of Object.values(state.clubs)) {
-    let over = seniorsOf(state, club) - SQUAD_LIMIT
-    if (over <= 0) continue
-    const seniors = club.players.map(id => state.players[id])
+    const drop = (id: number) => { club.tactic.lineup = club.tactic.lineup.map(x => (x === id ? null : x)) }
+    const seniorsByCa = () => club.players.map(id => state.players[id])
       .filter(p => p && !p.acad)
       .sort((a, b) => a.ca - b.ca || b.id - a.id)
-    const drop = (id: number) => { club.tactic.lineup = club.tactic.lineup.map(x => (x === id ? null : x)) }
+    let over = seniorsOf(state, club) - SQUAD_LIMIT
+    if (over > 0) {
+      const seniors = seniorsByCa()
+      for (const p of seniors) {
+        if (over <= 0) break
+        if (p.age > 21) continue
+        p.acad = true
+        drop(p.id)
+        over--
+      }
+      for (const p of seniors) {
+        if (over <= 0) break
+        if (p.acad) continue
+        club.players = club.players.filter(id => id !== p.id)
+        drop(p.id)
+        p.clubId = null
+        over--
+      }
+    }
+    // the room: two more of the youngest, where the shirts can spare them
+    let room = seniorsOf(state, club) - (SQUAD_LIMIT - OPEN_ROOM)
+    if (room <= 0) continue
+    const seniors = seniorsByCa()
+    const count = (pos: Pos) => seniors.filter(q => !q.acad && q.pos === pos).length
     for (const p of seniors) {
-      if (over <= 0) break
-      if (p.age > 21) continue
+      if (room <= 0) break
+      if (p.age > 21 || count(p.pos) <= (SHIRT_MIN[p.pos] ?? 0)) continue
       p.acad = true
       drop(p.id)
-      over--
-    }
-    for (const p of seniors) {
-      if (over <= 0) break
-      if (p.acad) continue
-      club.players = club.players.filter(id => id !== p.id)
-      drop(p.id)
-      p.clubId = null
-      over--
+      room--
     }
   }
 }
 
 /** How many senior free agents a new world opens with. */
 export const START_FREE_AGENTS = 33
+
+/**
+ * THE CEILING ON A FREE AGENT AT THE START (1.9.21). Owner, 1.9.16: some
+ * free agents at the start, but AVERAGE ones. The average senior's rating in
+ * the manager's own league, rounded down: the level he is judged at. An
+ * unemployed start (no club) reads the strongest league of his world's
+ * gender at its own average, which is where the free agents' best band
+ * already sat.
+ */
+export function startFaCap(state: GameState): number {
+  const league = state.clubs[state.userClubId]?.leagueId
+  const clubs = Object.values(state.clubs).filter(c => (league ? c.leagueId === league : true))
+  let sum = 0, n = 0
+  for (const c of clubs) {
+    for (const id of c.players) {
+      const p = state.players[id]
+      if (p && !p.acad) { sum += p.ca; n++ }
+    }
+  }
+  return n ? Math.floor(sum / n) : 70
+}
+
+/**
+ * NO STAR OPENS WITHOUT A CLUB (1.9.21, feedback 8 Dec: an England fly-half
+ * was a free agent in season one). Three doors put a man in the pool at the
+ * start: the generated free agents above (now capped), a data row a club's
+ * own list leaves out (RawPlayer.released: Bristol's women carry five, one
+ * of them rated 78), and a row whose club is missing from the world. The
+ * last two are data, and the Stage 3 data pass places the men themselves;
+ * this is the rule that holds whatever the data says. Any senior free agent
+ * who is a current international (named in a 2026 squad, capped, or marked
+ * international) or rated above the start ceiling is placed with the AI club
+ * nearest his level that has room in the squad, never the manager's. No rng:
+ * the club is chosen by arithmetic and the id, so a seed keeps its world.
+ * The academy prospects nobody has scouted (the hidden gems) are not
+ * seniors and are left alone; scripts/freeagentcap.ts holds it.
+ */
+export function placeStartStars(state: GameState): number {
+  const cap = startFaCap(state)
+  const stars = Object.values(state.players)
+    .filter(p => p.clubId == null && !p.acad &&
+      (p.sq26 || (p.caps ?? 0) > 0 || p.intl || p.ca > cap))
+    .sort((a, b) => b.ca - a.ca || a.id - b.id)
+  let placed = 0
+  for (const p of stars) {
+    let best: Club | null = null, bestD = Infinity
+    for (const c of Object.values(state.clubs)) {
+      if (c.id === state.userClubId || seniorsOf(state, c) >= SQUAD_LIMIT) continue
+      const depth = c.players.reduce((k, id) => k + (state.players[id]?.pos === p.pos && !state.players[id]?.acad ? 1 : 0), 0)
+      const d = Math.abs(c.rep - p.ca) + depth * 2
+      if (d < bestD || (d === bestD && best && c.id < best.id)) { bestD = d; best = c }
+    }
+    if (!best) continue
+    p.clubId = best.id
+    best.players.push(p.id)
+    placed++
+  }
+  return placed
+}
 
 /**
  * THERE IS SOMEBODY TO SIGN ON DAY ONE (1.9.16).
@@ -516,7 +601,14 @@ function seedFreeAgents(state: GameState, seed: number, gender: Gender, seenName
   const home = state.clubs[state.userClubId]?.country ?? 'ENG'
   const homeNat = home === 'EUR' ? 'ENG' : home
   const WORLD = ['ENG', 'FRA', 'IRE', 'WAL', 'SCO', 'RSA', 'NZL', 'AUS', 'ARG', 'FIJ', 'ITA', 'GEO', 'SAM', 'TGA', 'JPN', 'USA']
-  const TIERS: [number, number][] = [[45, 52], [54, 61], [63, 70]]
+  // AVERAGE FOR THE LEVEL (1.9.21, feedback 8 Dec: "free agents are super
+  // strong, I've got a crazy team"). The top band was 63 to 70 in every
+  // world, which is a first-team man in a second tier and a star in a third.
+  // No band now reaches past the average senior in the manager's own league
+  // (startFaCap); the draws are the same, only the ceiling moves.
+  const cap = startFaCap(state)
+  const TIERS: [number, number][] = ([[45, 52], [54, 61], [63, 70]] as [number, number][])
+    .map(([lo, hi]) => [Math.min(lo, cap - 7), Math.min(hi, cap)])
   let i = 0
   for (const pos of POS_ORDER) {
     for (const [lo, hi] of TIERS) {
@@ -683,7 +775,7 @@ export function newGame(userClubId: string, managerName: string, seed: number, c
       // seenNames already holds every real player in the world, so the guard has
       // the whole database to avoid and not just the generated men before him.
       // regenName does the retrying and the registering now.
-      const name = regenName(rng, club.country, seenNames, gender)
+      const name = regenName(rng, club.country, seenNames, gender, clubSurnames(state, club))
       const p = buildPlayer(
         { name, pos, age, nat: club.country, q, gk: (pos === 'FH' || pos === 'FB') && rng() < 0.3 },
         club.id, seed + club.players.length * 31 + i, 0)
@@ -714,7 +806,7 @@ export function newGame(userClubId: string, managerName: string, seed: number, c
       const k = planted.findIndex(x => x.pos === pos)
       if (k >= 0) {
         const pr = planted.splice(k, 1)[0]
-        regenName(rng, club.country, seenNames, gender) // the name he replaces, burned
+        regenName(rng, club.country, seenNames, gender, clubSurnames(state, club)) // the name he replaces, burned
         // and the goal-kicker roll, which mkExtra only draws for a 10 or a 15
         if (pos === 'FH' || pos === 'FB') rng()
         // lowercase, like every other writer and reader of this set: registered
@@ -1109,6 +1201,20 @@ export function newGame(userClubId: string, managerName: string, seed: number, c
   // finished world, and it draws nothing from `rng`: a seed keeps every other
   // fact it had.
   applyIntl2026(state)
+  // and no international or above-average man opens without a club (after
+  // the real squads, so a man they name is known to be one)
+  placeStartStars(state)
+  // Rugby World's Top 50 open as the 50 dearest men, in its order (stars.ts).
+  // Last, once every man is at his club; men's world only; no rng.
+  if (gender === 'm') {
+    markStars(state)
+    for (const p of Object.values(state.players)) {
+      if (!p.star) continue
+      p.value = playerValue(p.ca, p.age, p.pa, p.pos, undefined, undefined, p.caps, starFloor(p, state.season))
+      // best paid (owner, 11 Dec), cheaper with age (stars.ts starWage)
+      p.wage = Math.max(p.wage, starWage(p, state.season))
+    }
+  }
   return state
 }
 

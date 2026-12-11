@@ -206,6 +206,16 @@ export interface LiveCtx {
   /** the mud after each tick, for the world view (picture only) */
   mudAt?: number[]
   skyTickNow?: number
+  /** every man's season figures as the first tick kicked off (1.9.21,
+   *  compstats.ts), so the final whistle can file what this match added under
+   *  its competition. Rebuilt by a resumed match as it replays. */
+  stat0?: Map<number, number[]>
+  /** how many decisions have stirred the dice (1.9.21, day.ts stirDice) */
+  stirs?: number
+  /** the needle as last written on a line, and whether it has just jumped
+   *  (1.9.21, snapMomo): pictures only */
+  moShown?: number
+  moSnap?: boolean
 }
 
 /** The manager's four touchline dials, in LEVER_DIALS order: his club's
@@ -367,11 +377,38 @@ function pushEvent(
   min = clockTo(ctx, min, type)
   // only the writing down is for the watcher
   if (!ctx.detail) return
+  // a try is the biggest swing there is: the needle goes to the scorers
+  if (type === 'TRY' && side) snapMomo(ctx, side, 0.9)
+  const mo = Math.round(ctx.momo * 100) / 100
+  const moved = mo !== ctx.moShown
+  ctx.moShown = mo
   ctx.events.push({
     min, type, teamId: side?.teamId ?? '', fld: Math.round(ctx.field ?? 50),
+    ...(moved ? { mo } : {}), ...(moved && ctx.moSnap ? { moSnap: true as const } : {}),
     playerId, playerName: playerId != null ? state.players[playerId]?.name : undefined,
     text, k, v, fx, homeScore: ctx.home.score, awayScore: ctx.away.score,
   })
+  ctx.moSnap = false
+}
+
+/**
+ * ---- THE NEEDLE JUMPS (1.9.21) ----
+ *
+ * Feedback, 4 Dec 2026: "sometimes you're 5% away from getting over the line
+ * and somehow they are scoring a try against you ... quick turnovers and line
+ * breaks, maybe the needle gauge should show that and rapidly change." The
+ * needle is momentum (who has had the better of the last few minutes),
+ * smoothed at the end of each tick, so a turnover and a try at the other end
+ * inside four minutes never showed. A try, a turnover, an interception and a
+ * line break now put it straight over to the side that made them; the easing
+ * at the end of the tick carries on from there. ctx.momo is read by nothing
+ * in the simulation: no result moves.
+ */
+export function snapMomo(ctx: LiveCtx, side: SideCtx, to: number): void {
+  const v = side === ctx.home ? to : -to
+  if ((v > 0 && ctx.momo >= v) || (v < 0 && ctx.momo <= v)) return
+  ctx.momo = v
+  ctx.moSnap = true
 }
 
 /** A minute that passed with nothing said: a words-only line that the

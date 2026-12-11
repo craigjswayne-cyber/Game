@@ -15,7 +15,7 @@ import { talkingPoints } from './talkingpoints'
 import { aiFireSale, aiWeeklyFinance } from './aiecon'
 import { insolvencyWarning } from './insolvency'
 import { advanceHunt } from './living'
-import { aiFreeAgents, aiSummerMarket, aiYouthHunt, rivalPushWeek, settleRivalBids } from './rivalbids'
+import { aiFreeAgents, aiProspectSignings, aiSummerMarket, aiYouthHunt, rivalPushWeek, settleRivalBids } from './rivalbids'
 import { rivalBeat } from './boss'
 import { auditCaps, lightNextSeason, refreshCaps } from './cap'
 import { AWARD_EVERY, managerOfMonth, runLine, runVars } from './awards'
@@ -1394,7 +1394,7 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
       scoutOpponent(state, userFx.homeId === state.userClubId ? userFx.awayId : userFx.homeId)
       // the analysts' tape: this week's dials go in the tendency window, and
       // the repetition streaks tick (pillar 2) - a habit is now a fact
-      recordTendency(state)
+      recordTendency(state, userFx)
       stepIdentity(state) // the club's identity drifts toward how it is run (identity.ts)
     } else {
       // Test match: national duty counts on the manager's record
@@ -2334,6 +2334,7 @@ If you go, your assistant takes your national side for the duration. Nobody prep
   rivalPushWeek(state)
   aiYouthHunt(state)
   aiFreeAgents(state)
+  aiProspectSignings(state) // the unattached gems (hoard.ts)
   yield
   aiSummerMarket(state)
   yield

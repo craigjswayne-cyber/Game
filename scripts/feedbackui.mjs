@@ -246,7 +246,7 @@ try {
     const report = await page.locator('.fb-card .fb-report').textContent()
     ok(/Help shape the game/.test(text) && /Nothing is sent unless you send it/.test(text), 'it says plainly what it is and that nothing is sent')
     ok(/FEEDBACK REPORT/.test(report) && /SCREENS OPENED/.test(report) && /NEVER OPENED/.test(report) && /ACTIONS/.test(report), 'the whole report is on screen')
-    ok(/platform\s+web/.test(report) && /weeks\s+\d\d\n/.test(report) && /finished\s+1 season\n/.test(report) && /device\s+phone/.test(report) && /game\s+men's/.test(report), 'with the device lines, a season of weeks and the season finished')
+    ok(/platform\s+web, phone/.test(report) && /weeks\s+\d\d\n/.test(report) && /finished\s+1 season\n/.test(report) && /game\s+men's/.test(report) && /\nsent\s+\d{4}-\d\d-\d\d\n/.test(report), 'with the device lines, the day it was sent, a season of weeks and the season finished')
     ok(!/Gaffer|Leicester|Tigers/.test(report), 'and no manager or club name in it')
     const href = await page.locator('.fb-card a.fb-btn').getAttribute('href')
     ok(href.startsWith('mailto:info@fwdsandbcks.com'), `Email is a mailto to the studio (${href.slice(0, 40)})`)

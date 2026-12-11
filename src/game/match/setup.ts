@@ -15,6 +15,7 @@ import { moveTempoF } from '../moves'
 import { actualSplit } from '../bench'
 import { styleDrain, styleFitsRel, stylesOf } from '../styles'
 import { wetness } from '../conditions'
+import { harmonyF, moodF, squadHarmony } from '../harmony'
 import { HABITS, HABITS_OFF, habitFx } from '../habits'
 import { TANK_K, lineupFor, teamUnits } from './selection'
 
@@ -114,9 +115,19 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
     const xv = shirts.map(id => id != null ? state.players[id] : null).filter(Boolean)
     if (xv.length) {
       const avgMor = xv.reduce((s, p) => s + p!.morale, 0) / xv.length
-      const mF = 1 + (avgMor - 6.5) * 0.009 // roughly ±3% at the extremes
+      // roughly ±3% at the extremes; the manager's sour XV costs more than a
+      // happy one gains (1.9.21, harmony.ts moodF)
+      const user = club.id === state.userClubId
+      const mF = moodF(avgMor, user)
       side.units.attack *= mF
       side.units.defence *= mF
+      // and the whole senior squad's harmony, not just the fifteen picked
+      // (1.9.21, harmony.ts): nothing above HARMONY_OK, the manager's club only
+      if (user) {
+        const hF = harmonyF(squadHarmony(state, club.id))
+        side.units.attack *= hF
+        side.units.defence *= hF
+      }
       // close friends side by side, or two men not speaking (bonds.ts): ±0.6% at most
       const bF = bondCohesion(state, club.id, shirts)
       side.units.attack *= bF
@@ -244,7 +255,9 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
     // THE STYLES (1.8.2, styles.ts): what this side plays with and without
     // the ball, how well the men in the shirts suit it, and the legs it
     // costs. Read here so a substitution or a change of style re-reads it.
-    const sty = stylesOf(state, club)
+    const sty0 = stylesOf(state, club)
+    // a defence the AI coach changed to during the match (aiadapt.ts)
+    const sty = sty0 && side.defOver ? { ...sty0, def: side.defOver } : sty0
     if (sty) {
       const at = (shirt: number, a: keyof Player['a']) => {
         const pid = shirts[shirt - 1]

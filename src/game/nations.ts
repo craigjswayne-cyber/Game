@@ -2,6 +2,7 @@
 import { t, tIn, type Lang } from './i18n'
 import type { Gender } from './gender'
 import type { GameState, Player } from './model'
+import { KIN_MORE_RSA, MORE, MORE_WF } from './namepools'
 
 interface Nation {
   code: string
@@ -319,9 +320,39 @@ const KIN: Record<string, { first: Set<string>; last: Set<string> }> = {
  * generate byte-identically to how it did before v1.5, or every seeded world
  * shifts under saves that already exist.
  */
-export function regenName(rng: () => number, nat: string, taken?: Set<string>, g: Gender = 'm'): string {
-  const pool = N[nat] ?? N.ENG
-  const firsts = g === 'w' ? (WF[nat] ?? WF.ENG) : pool[0]
+/** The pools regenName draws from: nations.ts's own lists with namepools.ts's
+ *  added (1.9.21). A women's first name that is also a men's one for the same
+ *  union is left out, as the note on WF requires. Built once. */
+const uniq = (a: string[]) => [...new Set(a)]
+const POOL: Record<string, [string[], string[]]> = Object.fromEntries(
+  uniq([...Object.keys(N), ...Object.keys(MORE)]).map(nat => [nat, [
+    uniq([...(N[nat]?.[0] ?? []), ...(MORE[nat]?.[0] ?? [])]),
+    uniq([...(N[nat]?.[1] ?? []), ...(MORE[nat]?.[1] ?? [])]),
+  ]]),
+)
+const WPOOL: Record<string, string[]> = Object.fromEntries(
+  uniq([...Object.keys(WF), ...Object.keys(MORE_WF)]).map(nat => {
+    const men = new Set(POOL[nat]?.[0] ?? [])
+    return [nat, uniq([...(WF[nat] ?? []), ...(MORE_WF[nat] ?? [])]).filter(f => !men.has(f))]
+  }),
+)
+for (const f of KIN_MORE_RSA.first) KIN.RSA.first.add(f)
+for (const l of KIN_MORE_RSA.last) KIN.RSA.last.add(l)
+
+/** A generated name's surname, lowercased: everything after the first word. */
+export const surnameOf = (name: string): string => name.slice(name.indexOf(' ') + 1).toLowerCase()
+
+/** The surnames a club already carries, lowercased, for regenName's `avoid`
+ *  (1.9.21: "the youngsters all have the same names, so you get lost"). */
+export function clubSurnames(state: { players: Record<number, { name: string } | undefined> }, club: { players: number[] } | undefined): Set<string> {
+  const out = new Set<string>()
+  for (const id of club?.players ?? []) { const p = state.players[id]; if (p) out.add(surnameOf(p.name)) }
+  return out
+}
+
+export function regenName(rng: () => number, nat: string, taken?: Set<string>, g: Gender = 'm', avoid?: Set<string>): string {
+  const pool = POOL[nat] ?? POOL.ENG
+  const firsts = g === 'w' ? (WPOOL[nat] ?? WPOOL.ENG) : pool[0]
   const first = () => firsts[Math.floor(rng() * firsts.length)]
   // A SURNAME FROM THE SAME COMMUNITY AS THE FIRST NAME (1.9.19). South
   // Africa's pool is two naming traditions in one list, and drawing each half
@@ -336,9 +367,15 @@ export function regenName(rng: () => number, nat: string, taken?: Set<string>, g
   }
   const full = () => { const f = first(); return `${f} ${lastFor(f)}` }
   let name = full()
+  // NO SURNAME TWICE AT ONE CLUB (1.9.21): a caller that names the club's
+  // surnames gets a boy whose surname it does not have yet, if thirty draws
+  // find one. The draws come before the uniqueness guard's, so a world with no
+  // clash draws exactly what it drew before.
+  if (avoid) for (let i = 0; i < 30 && avoid.has(surnameOf(name)); i++) name = full()
   if (!taken) return name
 
-  for (let i = 0; i < 30 && taken.has(name.toLowerCase()); i++) name = full()
+  // (a redraw for a name already taken keeps clear of the club's surnames too)
+  for (let i = 0; i < 30 && (taken.has(name.toLowerCase()) || !!avoid?.has(surnameOf(name))); i++) name = full()
   if (taken.has(name.toLowerCase())) {
     for (let i = 0; i < 30; i++) {
       // (a nation with two traditions keeps the retry's draw order: first

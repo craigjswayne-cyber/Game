@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest'
 import { newGame } from '../src/game/newgame'
 import { regenName } from '../src/game/nations'
+import { KIN_MORE_RSA } from '../src/game/namepools'
 import { mulberry32 } from '../src/game/rng'
 import { loanBand, loanIn, loansIn, loanTargets, MAX_LOANS_IN } from '../src/game/loans'
 import { summerWageBudget, SUMMER_ROOM_FLOOR, SUMMER_ROOM_TOP } from '../src/game/grants'
@@ -13,7 +14,9 @@ import { respondToOffer } from '../src/game/ai'
 import { windowOpen } from '../src/game/window'
 import { XV_SLOTS } from '../src/game/model'
 
-const NGUNI_SOTHO = new Set(['Mbeki', 'Nkosi', 'Radebe', 'Sithole', 'Zulu', 'Buthelezi', 'Dlamini', 'Gxoyiya', 'Hlongwane', 'Khumalo', 'Ndlovu', 'Mahlangu', 'Mokoena', 'Ngcobo', 'Mthembu', 'Zungu', 'Cele', 'Mkhize', 'Ntuli', 'Shabalala', 'Mazibuko', 'Gumede', 'Molefe', 'Tshabalala', 'Ngubane', 'Mabuza'])
+const NGUNI_SOTHO = new Set(['Mbeki', 'Nkosi', 'Radebe', 'Sithole', 'Zulu', 'Buthelezi', 'Dlamini', 'Gxoyiya', 'Hlongwane', 'Khumalo', 'Ndlovu', 'Mahlangu', 'Mokoena', 'Ngcobo', 'Mthembu', 'Zungu', 'Cele', 'Mkhize', 'Ntuli', 'Shabalala', 'Mazibuko', 'Gumede', 'Molefe', 'Tshabalala', 'Ngubane', 'Mabuza',
+  // 1.9.21: the Nguni, Sotho and Xhosa surnames namepools.ts added to the pool
+  ...KIN_MORE_RSA.last])
 const AFRIKAANS_FIRST = ['Gerhard', 'Pieter', 'Johan', 'Hendrik', 'Schalk', 'Kobus', 'Jaco', 'Barend']
 const NGUNI_FIRST = ['Sibusiso', 'Thabo', 'Sipho', 'Lukhanyo', 'Mzwandile', 'Siyabonga', 'Bongani']
 

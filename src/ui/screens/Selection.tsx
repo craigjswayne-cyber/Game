@@ -411,8 +411,11 @@ export default function SelectionPane() {
           of it back, so the same XV cannot go every week. Nothing on the sheet
           said so. Three or more starters in the tired band (condition.ts) and
           the sheet now names the three ways out. */}
-      {tiredXV >= 3 && (
-        <div className="muted" data-tired-hint style={{ padding: '4px 14px 0' }}>
+      {/* AND SAID SO IT IS SEEN (1.9.21, feedback 8 Dec: matches lost late on
+          exhausted legs). From two tired starters, and in the risk colour
+          rather than the grey of a footnote. */}
+      {tiredXV >= 2 && (
+        <div data-tired-hint style={{ padding: '4px 14px 0', color: 'var(--danger)', fontWeight: 600 }}>
           {t('selection.tiredHint', { n: tiredXV })}
         </div>
       )}

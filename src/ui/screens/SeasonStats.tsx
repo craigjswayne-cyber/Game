@@ -99,7 +99,8 @@ export default function SeasonStats({ compId }: { compId: string }) {
     </Section>
   )
   if (empty) return <Sheet className="ss9 ln">{in22 ?? <div className="ss9-none">{t('tables.statsNone')}</div>}</Sheet>
-  // the rules that sat under every heading ("all comps, this season", "made
+  // the rules that sat under every heading ("all comps, this season", now
+  // "this competition, this season" since 1.9.21 compstats.ts, "made
   // against missed", "a red counting double") are behind one "?" on the first
   // board (help.tables.boards); the kickers' floor stays as a short reading
   return (

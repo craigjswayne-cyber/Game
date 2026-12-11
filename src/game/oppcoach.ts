@@ -22,8 +22,10 @@
 import { mgrReputation, type GameState } from './model'
 import { lineupFor, teamUnits } from './match/selection'
 import { hashString, mulberry32 } from './rng'
-import { tendencyProfile, type TendencyProfile } from './tendency'
+import { kickKey, tendencyProfile, type Facet, type TendencyProfile } from './tendency'
+import { leaguePos } from './schedule'
 import { COUNTER } from './philosophy'
+import { ATK_PRESET, ATK_STYLES, DEF_PRESET, DEF_STYLES, MATCHUP, PH_STYLES, stylesOf, type AtkStyle, type DefStyle } from './styles'
 
 export type Archetype = 'stubborn' | 'analyst' | 'reactive'
 
@@ -200,14 +202,301 @@ export function respectFor(state: GameState, clubId: string): number {
  * null on every week without a plan, so a fresh world and every calibrated
  * harness are untouched.
  */
-export function respectLayers(state: GameState, clubId: string): Partial<Record<'defence' | 'breakdown', number>> | null {
+export function respectLayers(state: GameState, clubId: string): Partial<Record<'defence' | 'breakdown' | 'attack', number>> | null {
   const v = state.clubs[clubId]?.vsUser
-  if (!v) return null
-  return { defence: 1 + 0.04 * v.r, breakdown: 1 + 0.03 * v.r }
+  if (!v || (!v.r && !v.def && !v.atk)) return null
+  // and a side that has drilled a defence all week to stop the manager's
+  // attack (counterStyle, 1.9.21) knows its job a little better on the day
+  const drilled = v.def ? 1 + COUNTER_DRILL * Math.min(1, v.k ?? 1) : 1
+  const out: Partial<Record<'defence' | 'breakdown' | 'attack', number>> = { defence: (1 + 0.04 * v.r) * drilled, breakdown: 1 + 0.03 * v.r }
+  // and so does an attack drilled to get at his defence (counterAtk)
+  if (v.atk) out.attack = 1 + ATK_DRILL * Math.min(1, v.reads?.def?.k ?? 0)
+  return out
 }
 
 /** below this a coach does not change a thing */
 export const RESPECT_MIN = 0.15
+
+/**
+ * ---- THEY HAVE WORKED YOU OUT (1.9.21, feedback 8 Dec) ----
+ *
+ * A French player, on Discord: "once you find the right tactic you go on a
+ * long win streak". He was right, and the code said why. The analyst above
+ * reads the manager's DIALS and moves the opposition's dials a shade, which
+ * measured as nothing a player could feel, and no AI coach ever changed his
+ * DEFENCE. The styles' matchup (styles.ts MATCHUP) is where a habit pays:
+ * width into a choke tackle is two steps up, and the French league plays the
+ * choke and man-to-man most weeks. So a manager who found width in France
+ * found it against nearly every side, every week, for a season.
+ *
+ * Now the league learns him, and each coach works it out from what he could
+ * actually know (owner, 11 Dec: "it should be worked out"). habitRead is his
+ * reading of the manager's attack, 0 to 1, the product of four things:
+ *   CLARITY. The attack he played last time is the habit to read, and it is
+ *     only a habit if it is most of his season: nothing at READ_SHARE of his
+ *     club matches or less, all of it at every match. It must also be his
+ *     attack two matches running (two thirds of the read) or three (all of
+ *     it). A manager who varies gives nothing to read, and one who changes
+ *     attack clears it at once.
+ *   EVIDENCE. How often it has been seen this season (state.atkSeason): every
+ *     club match is on the league's tape, and a coach who faced it saw it up
+ *     close, OWN_MEETING more matches' worth. 1 - e^(-seen/READ_SCALE): a
+ *     coach who has seen little reads little.
+ *   SUCCESS. How well it has worked: half from the win rate (nothing at 40%,
+ *     all of it at 80%) and half from the average margin (all of it at 12
+ *     points). A habit he is losing with is not worth a week's homework.
+ *   THE COACH. An analyst reads fully, a reactive coach most of the way, a
+ *     stubborn one a little under half; the club's analysis suite
+ *     (facilities.briefing, 0 to 5) takes it from 60% to all of it.
+ * The read decides HOW OFTEN and HOW HARD: whether this week's coach sets his
+ * defence against it is a coin of the world, the club and the week (no rng
+ * drawn) that comes up with that chance, and a countering side's defence is
+ * COUNTER_DRILL sharper times the read. The attack itself loses STALE_MAX of
+ * its edge times the read, against whoever has read it (styleStaleness),
+ * since the moves are on that coach's laptop. An analyst or reactive coach
+ * picks the defence that meets the attack best of all five; a stubborn one
+ * stays inside his own game (the two defences his philosophy plays).
+ *   IT DOES NOT PILE UP. The tape is this season's: a new season starts
+ *     every count at nothing (tendency.ts), so a manager who cruised one
+ *     season is not a marked man the next.
+ *   WHAT IT AIMS AT. The habit, not this week's sheet: a manager who changes
+ *     his attack for the match has stepped round the plan, which is the
+ *     reward for reading the report.
+ * NOT SAID (owner, 11 Dec 10:47: "Don't give it away that they've read it.
+ * It shouldn't be impossible to win, just more of a challenge"). Neither the
+ * report nor the preview says they have read him; he finds it in the results
+ * and in the side's setup, which the preview's dials line shows as always.
+ * The ceiling, the clearest habit at the sharpest dugout, is about the old
+ * fixed rule's effect late in a season (4 to 7 points of win rate for a
+ * dominant one-tactic club); most coaches read less (scripts/adaptprobe.ts).
+ */
+/** a countering side's defence, drilled for the week, at a full read (respectLayers) */
+export const COUNTER_DRILL = 0.03
+/** off switches for the probes that measure both halves (scripts/adaptprobe.ts) */
+export const adaptSwitch = { counter: true, stale: true, facets: true }
+/** a share of his season at or under this is no habit */
+export const READ_SHARE = 0.4
+/** the matches of tape that take a coach to 63% of a full reading */
+export const READ_SCALE = 10
+/** a meeting with him counts as this many more matches of tape */
+export const OWN_MEETING = 2
+const READ_BY: Record<Archetype, number> = { analyst: 1, reactive: 0.85, stubborn: 0.45 }
+
+type TapeRec = { n: number; w: number; pd: number; vs: string[] }
+
+/** A season's tape on one part of his game, read as a habit: the call he
+ *  made last time, how clearly it is his (its share of his season, and two
+ *  or three matches running), how much has been seen and how well it worked.
+ *  Null when there is nothing to read. Pure. The attack and every facet
+ *  below read through this one function, so they follow the same rules. */
+function readTape(run: { s: string; n: number }, by: Record<string, TapeRec>): { s: string; clarity: number; n: number; success: number; vs: string[] } | null {
+  const rec = by[run.s]
+  if (!rec || rec.n <= 0) return null
+  const total = Object.values(by).reduce((t, r) => t + r.n, 0)
+  const share = rec.n / Math.max(1, total)
+  // a habit is a call made at least twice running: one match after a change
+  // shows nothing new, so a change clears the read at once
+  const clarity = run.n < 2 ? 0 : Math.max(0, Math.min(1, (share - READ_SHARE) / (1 - READ_SHARE))) * Math.min(1, run.n / 3)
+  const wr = rec.w / rec.n, margin = rec.pd / rec.n
+  const success = Math.max(0, Math.min(1, 0.5 * Math.max(0, (wr - 0.4) / 0.4) + 0.5 * Math.max(0, margin / 12)))
+  if (clarity <= 0 || success <= 0) return null
+  return { s: run.s, clarity, n: rec.n, success, vs: rec.vs }
+}
+
+/** What the league can see of the manager's current attack this season, or
+ *  null when there is no habit to read. Pure. */
+export function habitTape(state: GameState): { atk: AtkStyle; clarity: number; n: number; success: number; vs: string[] } | null {
+  const run = state.atkRun, tape = state.atkSeason
+  // this season's tape only: a habit never carries over the summer
+  if (!run || run.season !== state.season || !tape || tape.season !== state.season) return null
+  const r = readTape(run, tape.by)
+  return r ? { atk: r.s as AtkStyle, clarity: r.clarity, n: r.n, success: r.success, vs: r.vs } : null
+}
+
+/** How much a coach makes of a tape: the evidence he has (his own meetings
+ *  count extra) and the kind of coach he is with the suite he has. */
+function coachRead(state: GameState, clubId: string, tape: { clarity: number; n: number; success: number; vs: string[] }): number {
+  const club = state.clubs[clubId]
+  const met = tape.vs.reduce((t, id) => t + (id === clubId ? 1 : 0), 0)
+  const seen = tape.n + OWN_MEETING * met
+  const evidence = 1 - Math.exp(-seen / READ_SCALE)
+  const suite = Math.max(0, Math.min(5, club.facilities?.briefing ?? 0))
+  const coach = READ_BY[archetypeOf(clubId, club.rep)] * (0.6 + 0.08 * suite)
+  return Math.round(tape.clarity * evidence * tape.success * coach * formDamp(state) * 1000) / 1000
+}
+
+/**
+ * ---- IT STIFFENS WINNERS, NOT STRUGGLERS (coordinator, 11 Dec, from an
+ * in-game report: a title, then 4th, 16th and 13th by a manager who changed
+ * his plan three times in 120 matches) ----
+ * A side in a losing run, or in the bottom third of its league, is not the
+ * one a coach spends his week on: every read is scaled down, to half after
+ * three defeats in his last five club matches this season (a quarter after
+ * four) and to half in the bottom third of the table. Pure.
+ */
+export function formDamp(state: GameState): number {
+  const last = (state.tendency ?? []).filter(e => e.season === state.season && e.res).slice(-5)
+  const lost = last.filter(e => e.res === 'L').length
+  let d = lost >= 4 ? 0.25 : lost >= 3 ? 0.5 : 1
+  const club = state.clubs[state.userClubId]
+  const table = club ? state.comps[club.leagueId]?.table : undefined
+  const pos = leaguePos(table, state.userClubId)
+  if (pos && table && pos > Math.ceil(table.length * 2 / 3)) d = Math.min(d, 0.5)
+  return d
+}
+
+/** How well this club's coach has read the manager's attack (0 nothing, 1 a
+ *  dominant habit, fully seen, at the sharpest dugout), or null. Pure. */
+export function habitRead(state: GameState, clubId: string): { atk: AtkStyle; read: number } | null {
+  const club = state.clubs[clubId]
+  if (!club || clubId === state.userClubId || (!adaptSwitch.counter && !adaptSwitch.stale)) return null
+  const tape = habitTape(state)
+  if (!tape) return null
+  const read = coachRead(state, clubId, tape)
+  return read > 0 ? { atk: tape.atk, read } : null
+}
+
+/**
+ * ---- THEY HAVE READ THE REST OF YOUR GAME (1.9.21, owner 11 Dec 10:41) ----
+ *
+ * "The game must be challenging; opponents should learn how you play." The
+ * attack was the only part of the manager's game the league read. Now the
+ * same evidence (tendency.ts gameTape, per season, readTape and coachRead
+ * above: clear, repeated, winning habits are read, varied ones give nothing,
+ * an analyst reads faster, a change clears it) is kept on four more facets,
+ * and a coach who has read one sets up for it, modestly and capped:
+ *   DEFENCE. He picks the attack that beats it (styles.ts MATCHUP), on a coin
+ *     that comes up as often as the read, as counterStyle does for the
+ *     defence; a side drilled all week on it attacks ATK_DRILL sharper times
+ *     the read, and the manager's defence loses DEF_STALE of its edge.
+ *   KICKING GAME. His back three and his chase are set for it: touch-finding
+ *     and a big boot (territory, heavy) lose KICK_READ of the kicking unit,
+ *     the contest kick loses it at the breakdown where the chase is fought,
+ *     the grubber and the cross-kick lose it in attack. A mixed kicking game
+ *     is no habit.
+ *   PENALTIES. A side that knows he goes to the corner has drilled its maul
+ *     defence (the corner's try chance PEN_READ.corner lower times the read,
+ *     scoring.ts kickToCorner), and one that knows he taps is set for it
+ *     (PEN_READ.tap, tapAndGo). Nobody can defend a kick at goal, so the
+ *     posts are no habit to read. The lineout and scrum calls were already
+ *     read on their own tape (playbook.ts routineEffect, armsrace.ts).
+ *   THE MAN AT 10. A fly-half who starts every week is the man who runs the
+ *     game, and a coach who has read it puts a man on him: the attack loses
+ *     KEY_READ times the read, only with him at 10. Rest him and it is gone.
+ * Each applies only while the manager still plays what was read (a change on
+ * the day steps round the plan), and all of them are scaled down for a side
+ * out of form (formDamp). None of it is said in words (owner, 11 Dec 10:47,
+ * above): the counter attack shows as the side's setup, nothing more.
+ */
+export const ATK_DRILL = 0.03
+export const DEF_STALE = 0.02
+export const KICK_READ = 0.05
+export const PEN_READ = { corner: 0.12, tap: 0.1 } as const
+export const KEY_READ = 0.015
+/** calls that are no habit: a mixed kicking game, the posts */
+const UNREAD = new Set(['kick:mixed', 'pen:posts'])
+
+/** How well this club's coach has read one facet of the manager's game this
+ *  season, or null. Pure. */
+export function facetRead(state: GameState, clubId: string, f: Facet): { s: string; read: number } | null {
+  const club = state.clubs[clubId]
+  if (!club || clubId === state.userClubId || !adaptSwitch.facets) return null
+  const g = state.gameTape
+  if (!g || g.season !== state.season) return null
+  const tape = g.f[f]
+  if (!tape || UNREAD.has(`${f}:${tape.run.s}`)) return null
+  const r = readTape(tape.run, tape.by)
+  if (!r) return null
+  const read = coachRead(state, clubId, r)
+  return read > 0 ? { s: r.s, read } : null
+}
+
+/** The attack this club's coach picks to beat the manager's habitual
+ *  defence, or null when he keeps his own. Pure: a hashed coin, no rng. */
+export function counterAtk(state: GameState, clubId: string, read: { s: string; read: number } | null): AtkStyle | null {
+  const club = state.clubs[clubId]
+  if (!read || !club?.philosophy || !PH_STYLES[club.philosophy] || !(DEF_STYLES as string[]).includes(read.s)) return null
+  const def = read.s as DefStyle
+  const own = stylesOf(state, { ...club, vsUser: undefined })
+  if (!own) return null
+  const u = mulberry32(hashString(`${state.seed}|${clubId}|${state.season}|${state.week}|catk`))()
+  if (u >= read.read) return null
+  const options: AtkStyle[] = archetypeOf(clubId, club.rep) === 'stubborn' ? [...PH_STYLES[club.philosophy].atk] : ATK_STYLES
+  let best: AtkStyle = own.atk
+  for (const a of options) if (MATCHUP[a][def] > MATCHUP[best][def]) best = a
+  return best === own.atk ? null : best
+}
+
+/** What the reads this week's opponent holds cost the manager's side, as
+ *  unit multipliers for begin.ts, only for the parts of his game he is still
+ *  playing as they were read. Empty on any week without a plan. */
+export function readCosts(state: GameState, oppId: string): Partial<Record<'attack' | 'defence' | 'kicking' | 'breakdown', number>> {
+  const reads = state.clubs[oppId]?.vsUser?.reads
+  const club = state.clubs[state.userClubId]
+  const out: Partial<Record<'attack' | 'defence' | 'kicking' | 'breakdown', number>> = {}
+  if (!reads || !club || !adaptSwitch.facets) return out
+  const mul = (u: keyof typeof out, m: number) => { out[u] = (out[u] ?? 1) * m }
+  const k = (x: number) => Math.min(1, Math.max(0, x))
+  const sty = stylesOf(state, club)
+  if (reads.def && sty?.def === reads.def.s) mul('defence', 1 - DEF_STALE * k(reads.def.k))
+  if (reads.kick && kickKey(club.tactic) === reads.kick.s) {
+    // the chase is fought at the breakdown, the grubber in the attack's own
+    // currency (smaller: the attack is the unit that decides most), and the
+    // touch-finder and the big boot in the kicking battle
+    const s = reads.kick.s, kk = k(reads.kick.k)
+    if (s === 'contest') mul('breakdown', 1 - KICK_READ * 0.6 * kk)
+    else if (s === 'attack') mul('attack', 1 - KICK_READ * 0.4 * kk)
+    else mul('kicking', 1 - KICK_READ * kk)
+  }
+  if (reads.key && String(club.tactic.lineup?.[9] ?? '') === reads.key.s) mul('attack', 1 - KEY_READ * k(reads.key.k))
+  return out
+}
+
+/** How much less a penalty option is worth against a side that has read the
+ *  manager making it (scoring.ts kickToCorner and tapAndGo): a cut on the
+ *  try chance, 0 for anyone else. Pure. */
+export function penReadCut(state: GameState, mine: { teamId: string; isUser?: boolean }, opp: { teamId: string }, call: 'corner' | 'tap'): number {
+  if (!mine.isUser || mine.teamId !== state.userClubId || !adaptSwitch.facets) return 0
+  const r = state.clubs[opp.teamId]?.vsUser?.reads?.pen
+  return r && r.s === call ? PEN_READ[call] * Math.min(1, r.k) : 0
+}
+
+/** The defence this club's coach picks to stop the manager's habit, or null
+ *  when he keeps his own. Pure: no rng, nothing written. */
+export function counterStyle(state: GameState, clubId: string): { def: DefStyle; vs: AtkStyle; read: number } | null {
+  const club = state.clubs[clubId]
+  if (!club || clubId === state.userClubId || !club.philosophy || !PH_STYLES[club.philosophy]) return null
+  const habit = adaptSwitch.counter ? habitRead(state, clubId) : null
+  if (!habit) return null
+  const vs = habit.atk
+  const own = stylesOf(state, { ...club, vsUser: undefined })
+  if (!own) return null
+  const arch = archetypeOf(clubId, club.rep)
+  const u = mulberry32(hashString(`${state.seed}|${clubId}|${state.season}|${state.week}|ctr`))()
+  if (u >= habit.read) return null
+  const options: DefStyle[] = arch === 'stubborn' ? [...PH_STYLES[club.philosophy].def] : DEF_STYLES
+  let best: DefStyle = own.def
+  for (const d of options) if (MATCHUP[vs][d] < MATCHUP[vs][best]) best = d
+  return best === own.def ? null : { def: best, vs, read: habit.read }
+}
+
+/**
+ * ---- THE SAME TRICK EVERY WEEK (1.9.21) ----
+ * An attack the opposition has read loses some of its edge: STALE_MAX of the
+ * attack at a full read (habitRead, written into this week's plan as
+ * vsUser.k), nothing when he plays another attack than the one they read.
+ * The manager's side only, like repetitionFatigue: an AI philosophy is an
+ * identity, not a weekly choice. Returns the multiplier for the attack unit.
+ */
+export const STALE_MAX = 0.03
+
+export function styleStaleness(state: GameState, oppId?: string): number {
+  const club = state.clubs[state.userClubId]
+  const now = club ? stylesOf(state, club)?.atk : undefined
+  const v = oppId ? state.clubs[oppId]?.vsUser : undefined
+  if (!adaptSwitch.stale || !now || !v?.k || v.vs !== now) return 1
+  return 1 - STALE_MAX * Math.min(1, v.k)
+}
 
 type Weak = 'scrum' | 'lineout' | 'breakdown' | 'kicking' | 'defence'
 
@@ -252,16 +541,42 @@ export function setUpForUser(state: GameState, fx: { homeId: string; awayId: str
   // an AI club with a coach's idea of the game; a Test side has no club record
   if (!club || !oppId || !club.philosophy) return
   const r = respectFor(state, oppId)
-  if (r < RESPECT_MIN) return
+  const ctr = counterStyle(state, oppId)
+  // how well he has read the manager's attack, said in the report and paid
+  // for in the attack's edge (styleStaleness) whether or not he moves his
+  // defence; below a few hundredths it is not worth writing down
+  const read = habitRead(state, oppId)
+  const k = read && read.read >= 0.02 ? read.read : 0
+  // and the rest of his game (owner 11 Dec 10:41, facetRead), each worth
+  // writing down from the same few hundredths
+  const reads: NonNullable<NonNullable<typeof club.vsUser>['reads']> = {}
+  for (const f of ['def', 'kick', 'pen', 'key'] as const) {
+    const fr = facetRead(state, oppId, f)
+    if (fr && fr.read >= 0.02) reads[f] = { s: fr.s, k: fr.read }
+  }
+  const catk = counterAtk(state, oppId, reads.def ? { s: reads.def.s, read: reads.def.k } : null)
+  const anyRead = Object.keys(reads).length > 0
+  if (r < RESPECT_MIN && !ctr && !k && !anyRead) return
   const tac = club.tactic
-  const unit = userWeakness(state, oppId) ?? undefined
+  const unit = r >= RESPECT_MIN ? userWeakness(state, oppId) ?? undefined : undefined
   club.vsUser = {
-    ph: club.philosophy, r: Math.round(r * 100) / 100, unit,
+    ph: club.philosophy, r: r >= RESPECT_MIN ? Math.round(r * 100) / 100 : 0, unit,
     base: {
       style: tac.style, tempo: tac.tempo, kicking: tac.kicking, aggression: tac.aggression,
       defLine: tac.defLine, defWidth: tac.defWidth, kickStyle: tac.kickStyle, ruckContest: tac.ruckContest,
+      ruckCommit: tac.ruckCommit,
     },
+    ...(k && read ? { vs: read.atk, k } : {}),
+    ...(ctr ? { def: ctr.def, vs: ctr.vs } : {}),
+    ...(catk ? { atk: catk } : {}),
+    ...(anyRead ? { reads } : {}),
   }
+  // the counters first: the attack's and the defence's own levers, as a
+  // coach picking them would set them (styles.ts applyAtkStyle and
+  // applyDefStyle), and the respect plan on top of them
+  if (catk) Object.assign(tac, ATK_PRESET[catk])
+  if (ctr) Object.assign(tac, DEF_PRESET[ctr.def])
+  if (r < RESPECT_MIN) return
   // caution: slower and tighter, kicking for territory, and a game played
   // without the ball - a line that comes up hard and a contest at every
   // breakdown. MEASURED, not assumed (scripts/respectprobe.ts, and the dial

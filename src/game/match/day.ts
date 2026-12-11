@@ -1,7 +1,7 @@
 // The day's form: each unit up or down on the day, on its own stream. Split
 // out of matchEngine.ts, which re-exports the public parts.
 import type { GameState } from '../model'
-import { clamp, mulberry32, type Rng } from '../rng'
+import { clamp, hashString, mulberry32, type Rng } from '../rng'
 import { teamShort } from './selection'
 import { colour } from './commentary'
 import { type SideCtx, layer } from './side'
@@ -48,6 +48,40 @@ export function incRng(ctx: LiveCtx, tick: number, side: SideCtx | null, salt: n
   const s = ((ctx.kickSeed ?? (ctx.fx.id | 0)) ^ Math.imul(tick + 11, 0x9e3779b1) ^ Math.imul(salt | 0, 0x85ebca6b)
     ^ (side == null ? 0x2f1 : side === ctx.home ? 0x1d0f5 : 0x7a31b)) >>> 0
   return mulberry32(s || 1)
+}
+
+/**
+ * ---- A DECISION MOVES THE DICE (1.9.21) ----
+ *
+ * Feedback of 8 Dec 2026: "results are decided in advance ... if you make a
+ * change before, you already know who gets the yellow". The match is played a
+ * tick at a time, so a change did reach the next tick; but the dice it met
+ * were the ones it would have met anyway. The main stream (rng) is one
+ * sequence for the match, and the incident streams (incRng) are seeded from
+ * kickSeed and the tick alone, so the card roll of the 52nd minute came up the
+ * same whatever had been done at the 50th, and a man who was out there either
+ * way walked for it.
+ *
+ * Every decision the manager makes (the side and the talk before kick-off, a
+ * replacement, an undo, a swap of shirts, his pick for an injured man, the
+ * half-time talk, the dials) now stirs both: one draw from the stream, mixed
+ * with what was decided, seeds the stream from here and the incident seed.
+ * The rolls from that moment on are new ones; nothing already played moves.
+ *
+ * A RELOAD STILL REPLAYS THE MATCH (resume.ts, noscumprobe): the record keeps
+ * every decision against the tick it was made on, so the replay stirs at the
+ * same moments with the same words and lands on the same dice. A match with
+ * no decision in it is the match it always was. Matches nobody manages (the
+ * world's fixtures, the assistant's instant result past kick-off) are never
+ * stirred, so the fingerprint and every seeded probe are untouched.
+ */
+export function stirDice(ctx: LiveCtx, what: string): void {
+  const n = (ctx.stirs ?? 0) + 1
+  ctx.stirs = n
+  const draw = Math.floor(ctx.rng() * 4294967296) >>> 0
+  const s = (draw ^ hashString(`${what}|${n}|${ctx.tick}`)) >>> 0
+  ctx.rng = mulberry32(s || 1)
+  ctx.kickSeed = ((ctx.kickSeed ?? (ctx.fx.id | 0)) ^ Math.imul(s | 0, 0x9e3779b1)) >>> 0
 }
 
 /** run `fn` with ctx.rng set to `r`, so whatever it draws comes off `r` */

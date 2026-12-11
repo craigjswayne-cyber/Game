@@ -24,6 +24,78 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // REBASELINED for 1.9.21 (owner, 11 Dec 2026 10:41), for the AI's change
+  // of plan during a match (match/aiadapt.ts): every AI coach now looks at
+  // the game at the break, after a score against, at 56', 60' and 68', and
+  // may chase, protect a lead, fix the breakdown or the set piece, or change
+  // his defence. These six are all AI against AI, so they move where a coach
+  // acted: two of six. With the 1.9.20 rule (AI_ADAPT.mode 'old') the six
+  // are exactly the ones before, so nothing else moved. Quick bandcheck on
+  // this tree: 49.0 points, 6.45 tries, 54.2% home, 1.9% draws, 5.4%
+  // blowouts (the 1.9.20 rule on the same tree: 49.0, 6.46, 54.1%, 2.0%,
+  // 5.9%). The six before were:
+  //   harlequins 11-41 northampton, bristol 35-31 leicester, gloucester 56-25 exeter,
+  //   bath 48-17 newcastle, sale 38-55 saracens, bristol 19-26 harlequins
+  //
+  // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for Premiership DATA again:
+  // 44 academy and squad men from second sources (additions.ts PREM_2627_B).
+  // The world re-deals. Quick bandcheck passed on this tree: 49.3 points,
+  // 6.51 tries, 54.9% home, 1.8% draws, 6.0% blowouts.
+  // The six before were:
+  //   bristol 34-24 gloucester, newcastle 7-19 northampton, sale 48-25 exeter,
+  //   saracens 37-21 harlequins, bath 42-31 leicester, newcastle 24-26 bristol
+  //
+  // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for URC DATA (batch 2):
+  // 91 men from the URC's squad pages and profiles (additions.ts URC_2627)
+  // and six men put back whom batch 1 had wrongly taken out because the
+  // pages spell them differently. Quick bandcheck on this tree: 49.4 points,
+  // 6.52 tries, 54.0% home, 1.7% draws, 6.3% blowouts. The six before were:
+  //   exeter 31-41 bath, gloucester 12-37 saracens, northampton 35-16 newcastle,
+  //   bristol 45-7 harlequins, sale 46-40 leicester, gloucester 36-30 exeter
+  //
+  // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for URC DATA (batch 1):
+  // 35 departures and moves from the URC's 2026/27 squad pages (verified.ts),
+  // six stale hand-added rows out (additions.ts). The world re-deals.
+  // bandcheck is run on the URC data with its additions (batch 2). The six
+  // before this were:
+  //   newcastle 17-23 northampton, sale 24-43 exeter, bristol 24-25 harlequins,
+  //   bath 33-36 saracens, leicester 17-44 gloucester, sale 21-30 newcastle
+  //
+  // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for Premiership DATA:
+  // 45 men from premrugby.com's squad pages and the clubs' profiles
+  // (additions.ts PREM_2627), four moves and four announced departures
+  // (verified.ts). The world re-deals. Quick bandcheck passed on this data
+  // with six more men in (49.3 points, 6.51 tries, 53.7% home, 1.8% draws,
+  // 6.4% blowouts). The six before this were:
+  //   exeter 24-20 bristol, gloucester 18-12 harlequins, northampton 32-10 newcastle,
+  //   leicester 50-26 sale, saracens 21-33 bath, gloucester 12-40 exeter
+  //
+  // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for NAMES: the generated
+  // players' pools are four to six times wider (namepools.ts), a club's new
+  // boys are kept off the surnames it already has (nations.ts regenName
+  // avoid), and Japan League One's generated men under 25 are rated as young
+  // pros (jl1.ts). The world draws different names, the uniqueness guard
+  // redraws a different number of times, and the fixture list re-deals. No
+  // engine change. bandcheck (quick, four worlds) passed on this tree.
+  // The six before this were:
+  //   northampton 39-18 bristol, leicester 24-37 gloucester, exeter 45-34 newcastle,
+  //   sale 36-14 bath, saracens 36-15 harlequins, leicester 7-29 northampton
+  //
+  // The sixth moved again when this data met the match commit of the same
+  // evening (bd7be68, decisions stir the match dice): 'leicester 14-33
+  // northampton' on the data alone, 'leicester 7-29 northampton' with both.
+  //
+  // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for squad DATA: the 2026-27
+  // Top 14 from the LNR's own squad pages (additions.ts LNR_2627 and
+  // LNR_2627_REGULARS, 177 first-team men; verified.ts, 78 departures and
+  // moves and four older pins corrected), and one selection repair (selection.ts coverFrontRow: a sheet
+  // short of front-row MEN no longer swaps a front-rower for a front-rower).
+  // The world re-deals, so all six are different matches. bandcheck (quick,
+  // four worlds) passed on this tree: 49.5 points, 6.51 tries, 54.7% home,
+  // 1.8% draws, 5.9% blowouts. The six before this were:
+  //   harlequins 35-20 newcastle, saracens 24-20 gloucester, sale 21-53 bath,
+  //   northampton 60-10 bristol, exeter 14-32 leicester, saracens 21-29 harlequins
+  //
   // REBASELINED A THIRD TIME for 1.9.19 (3 Dec 2026), for squad DATA again:
   // real players at the six Welsh clubs that had none (cymru.ts: Llandovery,
   // Cardiff Athletic, Aberavon, Carmarthen, Swansea Whites, North Wales), 144
@@ -764,12 +836,12 @@ export const EXPECTED: string[] = [
   // bandcheck, eight worlds, 8,136 league games: points 49.8, tries 6.51,
   // home 53.8%, draws 1.8%, blowouts 9.0%, every band holds.
   // Four of six moved; sale-bristol and harlequins-leicester held.
-  'harlequins 35-20 newcastle',
-  'saracens 24-20 gloucester',
-  'sale 21-53 bath',
-  'northampton 60-10 bristol',
-  'exeter 14-32 leicester',
-  'saracens 21-29 harlequins',
+  'harlequins 11-41 northampton',
+  'bristol 35-31 leicester',
+  'gloucester 60-25 exeter',
+  'bath 48-17 newcastle',
+  'sale 38-55 saracens',
+  'bristol 19-21 harlequins',
 ]
 // REBASELINED for 1.8.2 depth (claude/182-depth), FIVE of six moved, and
 // WITHOUT a new draw on the shared stream: the match still takes the one draw

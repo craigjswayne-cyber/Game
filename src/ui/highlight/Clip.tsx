@@ -6,6 +6,7 @@ import { drawField, FIELD_W, isLight, PAD, readInk, refereeColour } from './draw
 import { clamp, type Pt } from './geometry'
 import type { ClipSpec } from './types'
 import { reduceMotion } from '../../world/device'
+import { hiddenSlots } from './build'
 
 // ---------------------------------------------------------------- the component
 
@@ -29,7 +30,11 @@ export function HighlightClip({ spec, speed = 1, paused, onReveal, onDone }: {
   useEffect(() => {
     const cv = canvas.current
     if (!cv) return
-    const tl = bakeOf(spec).tl
+    const baked = bakeOf(spec)
+    const tl = baked.tl
+    // a man in the bin or sent off is not out there (1.9.21, build.ts)
+    const hideAtt = hiddenSlots(spec.attOff, baked.carry, baked.n, 0)
+    const hideDef = hiddenSlots(spec.defOff, baked.carry, baked.n, 15)
     let raf = 0, clock = 0, lastNow = performance.now(), revealed = 0, landed = false, finished = false, reviewing = false, isDown = false
     const reduce = reduceMotion()
     const ink = readInk()
@@ -99,8 +104,8 @@ export function HighlightClip({ spec, speed = 1, paused, onReveal, onDone }: {
         g.globalAlpha = 1
       }
 
-      for (let i = 0; i < 15; i++) dot(f.def[i], spec.def[0], spec.def[1], spec.defNum?.[i] ?? i + 1, f.carrying[15 + i] > 0.5, f.down[15 + i] > 0.5, f.aloft[15 + i])
-      for (let i = 0; i < 15; i++) dot(f.att[i], spec.att[0], spec.att[1], spec.attNum?.[i] ?? i + 1, f.carrying[i] > 0.5 && !finishing, f.down[i] > 0.5, f.aloft[i])
+      for (let i = 0; i < 15; i++) if (!hideDef.has(i)) dot(f.def[i], spec.def[0], spec.def[1], spec.defNum?.[i] ?? i + 1, f.carrying[15 + i] > 0.5, f.down[15 + i] > 0.5, f.aloft[15 + i])
+      for (let i = 0; i < 15; i++) if (!hideAtt.has(i)) dot(f.att[i], spec.att[0], spec.att[1], spec.attNum?.[i] ?? i + 1, f.carrying[i] > 0.5 && !finishing, f.down[i] > 0.5, f.aloft[i])
 
       // THE REFEREE (owner, 1.8.0): a circle like everybody else, told apart
       // by the colour neither side wears, no number, and a dark edge. Full

@@ -27,6 +27,12 @@ describe('the 2026-27 squads', () => {
     }
     const league = Object.values(g.clubs).filter(c => c.leagueId === g.clubs.gloucester.leagueId).map(c => c.id)
     const better = league.filter(id => best23(id) > best23('gloucester')).length
+    // Owner, 11 Dec 2026: "Gloucester are playing well", top half. They are
+    // second in the real table after six rounds (21 points, +98, the league's
+    // best attack: ESPN, read 11 Dec 2026). The men carrying it were rated
+    // for it (Will Joseph, England's wing this autumn, 72 to 80; Charlie
+    // Atkinson, Barton, Loader, Lake), and Gloucester open third of ten on
+    // their best 23 (78.1), behind Saracens and Bath.
     expect(better).toBeLessThanOrEqual(4)
     // and not the best side in it: Bath and Sarries are still the benchmark
     expect(better).toBeGreaterThanOrEqual(1)

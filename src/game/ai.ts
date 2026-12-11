@@ -1,4 +1,5 @@
 import { cleanFee } from './bidstep'
+import { starWage } from './stars'
 import type { GameState, NewsItem, Player, TransferOffer } from './model'
 import { proBlocksSigning } from './prochallenge'
 import { MARQUEE_SLOTS, capBill, capWage } from './cap'
@@ -22,6 +23,16 @@ import { isDeadlineWeek, nextOpening, nextWeek, openDate, windowOpen } from './w
 import { FREE_RESALE, INK_WEEKS, SQUAD_LIMIT, askingPrice, embargoed, seniorsOf, freeDeal, pendingDeal, promisedElsewhere, squadFull } from './transferRules'
 
 import { executeTransfer, realMoney } from './transfer'
+import { hoardRefuses, topU21, topU21At } from './hoard'
+
+/** ONE CLUB CANNOT HAVE THEM ALL (1.9.21, hoard.ts): one of the world's best
+ *  under-21s may turn down a club that already holds some of them, more
+ *  likely the more it holds (owner 11 Dec: a chance, not a hard rule). */
+const hoardNo = (state: GameState, p: Player): { ok: false; msg: string } | null => {
+  const top = topU21(state)
+  return hoardRefuses(state, state.userClubId, p, top)
+    ? { ok: false, msg: t('reply.hoardProspect', { name: p.name, n: topU21At(state, state.userClubId, top) }) } : null
+}
 import { aiShoppingTarget } from './aishop'
 import { surname } from './surname'
 
@@ -407,7 +418,7 @@ export function personalTermsDemand(state: GameState, p: Player): number {
   // club to point at opens higher, genuine or not, and his agent's memory of
   // your dealings with their clients moves the number both ways. An unsettled
   // man drops the premium and asks for less (recruit.ts unsettledTerms)
-  return Math.round(playerWage(p.ca, p.age) * step * interestPremium(state, p) * talkPremium(state, p) * agentTermsLift(state, p) * unsettledTerms(p))
+  return Math.round(Math.max(playerWage(p.ca, p.age), starWage(p, state.season)) * step * interestPremium(state, p) * talkPremium(state, p) * agentTermsLift(state, p) * unsettledTerms(p))
 }
 
 /**
@@ -441,6 +452,7 @@ export function agreeFee(state: GameState, playerId: number, fee: number): { ok:
   const user = state.clubs[state.userClubId]
   if (!p || !p.clubId) return { ok: false, msg: t('reply.playerUnavailable') }
   if (p.clubId === user.id) return { ok: false, msg: t('reply.alreadyYours') }
+  { const no = hoardNo(state, p); if (no) return no }
   // OUTSIDE THE WINDOW A FEE CAN STILL BE AGREED (1.8.15): the move waits for
   // the window, and the money with it (signOnTerms, settlePendingDeals)
   if (pendingDeal(state, p.id)) return { ok: false, msg: t('reply.dealAlreadyAgreed', { name: p.name }) }
@@ -555,6 +567,7 @@ export function signOnTerms(state: GameState, playerId: number, fee: number, wag
   // rival already had their say when the terms were agreed.
   const later = !windowOpen(state.week) && !completing
   if (!completing && pendingDeal(state, p.id)) return { ok: false, msg: t('reply.dealAlreadyAgreed', { name: p.name }) }
+  if (!completing) { const no = hoardNo(state, p); if (no) return no }
   const seller = state.clubs[p.clubId]
   // THE INK IS STILL WET, CHECKED AGAIN (owner, v1.1.3: "if a club signs a
   // player and the player tries to buy for their club the bid should be
@@ -705,6 +718,7 @@ export function offerFreeAgent(state: GameState, playerId: number, offer: number
   // and executeTransfer quietly voided the deal he had signed
   if ((state.preContracts ?? []).some(pc => pc.playerId === p.id)) return { ok: false, msg: t('reply.preContractElsewhere', { name: p.name }) }
   const term: FreeTerm = (FREE_TERMS as readonly number[]).includes(years) ? years as FreeTerm : 2
+  { const no = hoardNo(state, p); if (no) return no }
   if (squadFull(state, user)) return { ok: false, msg: squadFullMsg(state, user) }
   if (embargoed(state, user.id)) {
     noteBlocked(state, p.id, 'emb')
@@ -925,6 +939,7 @@ export function agreePreContract(state: GameState, playerId: number): { ok: bool
   if (p.contractEnds > state.season) return { ok: false, msg: t('reply.underContractBeyond') }
   if (p.loanFrom || p.onLoan) return { ok: false, msg: t('reply.onLoanParent') }
   if (p.retiring) return { ok: false, msg: t('reply.retiringNothingToSign', { name: p.name }) }
+  { const no = hoardNo(state, p); if (no) return no }
   if (state.week < 25) return { ok: false, msg: t('reply.preContractFromWeek', { n: 25 }) }
   state.preContracts ??= []
   if (state.preContracts.some(pc => pc.playerId === p.id)) return { ok: false, msg: t('reply.preContractAlready') }
@@ -1201,7 +1216,7 @@ export function aiRenewals(state: GameState, rng: Rng) {
         // a scholar is renewed on the academy scale, as the summer reprice
         // would put him: the senior or cut rate here paid him outside the
         // academy band until then (1.8.5 save audit). Same draws either way.
-        p.wage = p.acad ? playerWage(p.ca, p.age, true) : aiRenewalWage(p, rate)
+        p.wage = p.acad ? playerWage(p.ca, p.age, true) : Math.max(aiRenewalWage(p, rate), starWage(p, state.season))
       }
     }
   }

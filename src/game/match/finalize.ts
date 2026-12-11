@@ -21,6 +21,7 @@ import type { SimResult } from './lines'
 import { type LiveCtx, pushLine, userDials } from './live'
 import { FW_POS, teamRatingTerm } from './energy'
 import { matchToll } from '../condition'
+import { bankCompStats } from './compstats'
 
 /**
  * Simulate the next 4-minute tick. Returns what the clock hit:
@@ -362,6 +363,9 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
     fx.motm = motmId
   }
   ctx.motmId = motmId
+  // what this match added to each man's season, filed under its competition
+  // (1.9.21, compstats.ts): the cup's boards read the cup
+  bankCompStats(state, ctx)
 
   // a debut worth the back page: a new face who scored, took MOTM or
   // simply played out of his skin gets his moment in print

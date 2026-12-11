@@ -29,7 +29,8 @@ const EFFECT: Record<FacilityId, (lvl: number) => string> = {
   paddock: l => t('world.fxPaddock', { pct: l * 20 }),
   kicking: l => t('world.fxKicking', { pct: (l * 0.5).toFixed(1) }),
   briefing: l => t('world.fxBriefing', { pct: l * 15 }),
-  academy: l => t('world.fxAcademy', { pct: (l * 1.2).toFixed(1) }),
+  // each level adds three points to a boy's wonderkid chance (rollover/intake.ts WONDER_STEP, 1.9.21)
+  academy: l => t('world.fxAcademy', { pct: (l * 3).toFixed(0) }),
   shop: l => t('world.fxShop', { amount: fmtMoney(Math.round(l * 9_000 * 1.2)) }),
   hospitality: l => t('world.fxHospitality', { pct: l * 4 }),
 }
@@ -108,6 +109,18 @@ export default function Infrastructure() {
   const standBuild = game.stadiumBuild ?? null
   const standWeeks = standBuild ? Math.max(1, weeksBetween100(standBuild.done, abs)) : 0
   const busy = game.facilityBuild != null || standBuild != null
+  // THE DOOR IS SHUT, AND THE SCREEN SAYS SO (1.9.21, a player on Discord:
+  // "sat on 1.8 mil in the bank ... the board isn't letting me upgrade the
+  // training field or any other amenities"). A refusal closes the boardroom to
+  // every building request for eight weeks, and asking inside that window is
+  // pressing the board: the first press halves its confidence. The buttons
+  // looked exactly as they did before the refusal, so a manager who was told
+  // no on one building and tried the next paid for it without being told
+  // there was a price. Now the request buttons are off until the door reopens
+  // and a line says when. A building the chairman has already granted is not
+  // a request (requestFacility), so its button stays live.
+  const doorShut = !game.unemployed && (game.facilityAskCooldown ?? 0) > abs
+  const doorWeeks = doorShut ? Math.max(1, weeksBetween100(game.facilityAskCooldown ?? abs, abs)) : 0
   const ids = Object.keys(FACILITY_INFO) as FacilityId[]
 
   // where the estate ranks in your own league - the only comparison that stings
@@ -164,7 +177,7 @@ export default function Infrastructure() {
             <span>{t('world.infBuildWeeks', { n: groundBuildWeeks(plan.nextLevel) })}</span>
           </div>
           <button className="btn gold"
-            disabled={club.capacity >= 82_000 || club.capacity >= demandCeiling(club) * 0.95 || plan.seats < 100 || busy}
+            disabled={club.capacity >= 82_000 || club.capacity >= demandCeiling(club) * 0.95 || plan.seats < 100 || busy || doorShut}
             onClick={() => { setMsg({ key: 'expand', text: requestExpansion(game) }); touch() }}>
             {t('world.infAskExpand')}<br />
             <span className="inf-btn-sub">{t('world.infSeatsCost', { seats: plan.seats.toLocaleString(localeTag()), cost: fmtMoney(plan.cost) })}</span>
@@ -172,6 +185,11 @@ export default function Infrastructure() {
         </div>
       )}
       {msg?.key === 'expand' && <div className="inf-reply">{msg.text}</div>}
+      {doorShut && (
+        <div className="inf-door" data-door-shut>
+          {t(doorWeeks === 1 ? 'world.infDoorShutOne' : 'world.infDoorShut', { n: doorWeeks })}
+        </div>
+      )}
     </div>
   )
   const facilityPanel = (fid: FacilityId) => {
@@ -206,7 +224,7 @@ export default function Infrastructure() {
               <b>{fmtMoney(facilityCost(info, lvl))}</b>
               <span>{t('world.infBuildWeeks', { n: buildWeeks(lvl + 1) })}</span>
             </div>
-            <button className="btn gold" disabled={busy}
+            <button className="btn gold" disabled={busy || (doorShut && !(game.boardGrant ?? []).includes(fid))}
               onClick={() => { setMsg({ key: `panel-${fid}`, text: requestFacility(game, fid) }); touch() }}>
               {t('world.infAskBoard')}<br />
               <span className="inf-btn-sub">{t('world.infLevelCost', { n: lvl + 1, cost: fmtMoney(facilityCost(info, lvl)) })}</span>
@@ -214,6 +232,11 @@ export default function Infrastructure() {
           </div>
         )}
         {msg?.key === `panel-${fid}` && <div className="inf-reply">{msg.text}</div>}
+        {doorShut && (
+          <div className="inf-door" data-door-shut>
+            {t(doorWeeks === 1 ? 'world.infDoorShutOne' : 'world.infDoorShut', { n: doorWeeks })}
+          </div>
+        )}
       </div>
     )
   }
@@ -293,12 +316,17 @@ export default function Infrastructure() {
           )}
           {groundLevel(club.capacity) < GROUND_TIERS.length - 1 && (
             <button className="btn ghost inf-word"
-              disabled={club.capacity >= 82_000 || club.capacity >= demandCeiling(club) * 0.95 || plan.seats < 100 || busy}
+              disabled={club.capacity >= 82_000 || club.capacity >= demandCeiling(club) * 0.95 || plan.seats < 100 || busy || doorShut}
               onClick={() => { setMsg({ key: 'expand', text: requestExpansion(game) }); touch() }}>
               {t('world.infAskExpand')} · {t('world.infSeatsCost', { seats: plan.seats.toLocaleString(localeTag()), cost: fmtMoney(plan.cost) })}
             </button>
           )}
           {msg?.key === 'expand' && <div className="inf-reply">{msg.text}</div>}
+          {doorShut && (
+            <div className="inf-door" data-door-shut>
+              {t(doorWeeks === 1 ? 'world.infDoorShutOne' : 'world.infDoorShut', { n: doorWeeks })}
+            </div>
+          )}
         </Section>
         <Section className="ln-group" title={t('world.infLeagueEstates')} sub={t('world.infLeagueEstatesSub')}>
           {/* A CLUB A ROW: its name bold over its verdict and its seats, its
@@ -348,6 +376,13 @@ export default function Infrastructure() {
         {focus === 'stadium' ? stadiumPanel : facilityPanel(focus)}
       </Section>
       <Section className="ln-group" title={t('world.infFacilities')} help="infra.levels">
+      {/* said again here (1.9.21): the refusal is given in this list, and that
+          is where the manager is looking when it lands */}
+      {doorShut && (
+        <div className="inf-door" data-door-shut-list>
+          {t(doorWeeks === 1 ? 'world.infDoorShutOne' : 'world.infDoorShut', { n: doorWeeks })}
+        </div>
+      )}
       {/* A FACILITY A ROW (the approved look): its name (a tap picks it in
           the picture), its level as pips, what the level gives in a quiet
           line, and the ask as a green word at the right */}
@@ -377,7 +412,7 @@ export default function Infrastructure() {
                   {building && <span className="inf-builders">{t(weeksLeft === 1 ? 'world.infBuildersOne' : 'world.infBuilders', { n: weeksLeft })}</span>}
                 </div>
                 {!building && lvl < MAX_FACILITY && (
-                  <button className="btn ghost inf-ask" disabled={busy}
+                  <button className="btn ghost inf-ask" disabled={busy || (doorShut && !(game.boardGrant ?? []).includes(fid))}
                     onClick={() => { setMsg({ key: fid, text: requestFacility(game, fid) }); touch() }}>
                     {t('world.infAskBoard')}<br />
                     <span className="inf-btn-sub">{t('world.infLevelCost', { n: lvl + 1, cost: fmtMoney(cost) })}</span>

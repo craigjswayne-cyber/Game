@@ -198,8 +198,7 @@ node -e '
 # ride along with iPad switched off: Mac (Designed for iPad) and Apple Vision
 # (Designed for iPad). Nobody has tested the game on either.
 #
-# ORIENTATION: the iPhone is portrait only (owner, 6 Dec 2026; set below where
-# Info.plist is written). Capacitor's Info.plist lists all four orientations for iPad
+# ORIENTATION: Capacitor's Info.plist lists all four orientations for iPad
 # (UISupportedInterfaceOrientations~ipad), which Apple requires of an iPad app
 # that takes part in multitasking. Leave it: the game has a landscape layout
 # and tablet mode covers both (src/ui/tablet.ts).
@@ -309,12 +308,21 @@ node -e '
     fs.writeFileSync(pl, p)
   }
   console.log("    export compliance: ITSAppUsesNonExemptEncryption = NO")
-  // the game is played upright on a phone (owner, 6 Dec 2026): the iPhone list
-  // is portrait only; the iPad list keeps all four, as multitasking requires
+  // iPhone is portrait only (1.9.21). A player turned his phone sideways and
+  // found every menu "very zoomed in": the phone layout is built for
+  // portrait, and the owner has ruled the game stays portrait on phones.
+  // Android has been portrait since its first build (MainActivity in
+  // android/scaffold.sh). Only the iPhone key changes: the ~ipad key keeps all
+  // four, which Apple requires for iPad multitasking, and tablet mode has a
+  // landscape layout. Rewritten on every run, so a regenerated plist is
+  // patched again.
   p = fs.readFileSync(pl, "utf8")
-  p = p.replace(/(<key>UISupportedInterfaceOrientations<\/key>\s*<array>)[\s\S]*?(<\/array>)/, "$1\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t$2")
-  fs.writeFileSync(pl, p)
-  console.log("    iPhone: portrait only; iPad: all four")
+  const phoneKey = /(<key>UISupportedInterfaceOrientations<\/key>\s*<array>)[\s\S]*?(<\/array>)/
+  if (phoneKey.test(p)) {
+    p = p.replace(phoneKey, "$1\n\t\t<string>UIInterfaceOrientationPortrait</string>\n\t$2")
+    fs.writeFileSync(pl, p)
+    console.log("    iPhone portrait only (iPad keeps all four)")
+  } else console.log("!! no UISupportedInterfaceOrientations in Info.plist - set iPhone to Portrait in Xcode > General > Deployment Info")
   const ver = require("../../package.json").version
   const pbx = "ios/App/App.xcodeproj/project.pbxproj"
   fs.writeFileSync(pbx, fs.readFileSync(pbx, "utf8").replace(/MARKETING_VERSION = [^;]+;/g, "MARKETING_VERSION = " + ver + ";"))

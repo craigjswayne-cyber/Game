@@ -3,12 +3,13 @@
 import { ageAttributes, gapGrowth, PRODIGY_PA, softCeilings, youthPace } from '../ageing'
 import { aiPayRate, aiWageRooms } from '../aiecon'
 import { assignPersonality, benchDrag, deriveAttrs, EARLY_FADE, isLateBloomer, LATE_PEAK, nextPid, playerValue, playerWage } from '../attributes'
+import { starFloor } from '../stars'
 import { COE_MEAN, learning, tempoF } from '../devproject'
 import { genderOf } from '../gender'
 import { rememberDeparture } from '../memory'
 import { mentorBond, mentorBoost, pairWeeks } from '../mentoring'
 import { BASE_YEAR, careerRows, emptyStats, fmtMoney, type GameState, type Player } from '../model'
-import { regenName, worldNames } from '../nations'
+import { clubSurnames, regenName, worldNames } from '../nations'
 import { clamp, mulberry32, type Rng } from '../rng'
 import { activePlan } from '../season/training'
 
@@ -187,7 +188,7 @@ export function agePlayers(state: GameState, rng: Rng, rooms?: Map<string, numbe
     if (rng() < retireChance) retirees.push(p)
     // the summer price: position curve and contract length, form left to
     // the season to write
-    p.value = playerValue(p.ca, p.age, p.pa, p.pos, undefined, p.contractEnds - state.season, p.caps)
+    p.value = playerValue(p.ca, p.age, p.pa, p.pos, undefined, p.contractEnds - state.season, p.caps, starFloor(p, state.season))
   }
   // THE DEVELOPMENT DEAL ENDS AT 21, AND IT IS THE MANAGER'S CALL (user: "we
   // also need an age where they need to either be upgraded or released... the
@@ -354,7 +355,7 @@ export function agePlayers(state: GameState, rng: Rng, rooms?: Map<string, numbe
       const club = state.clubs[clubId]
       const q = 42 + Math.floor(rng() * 14)
       const raw = {
-        name: regenName(rng, p.nat in { ENG:1, FRA:1, IRE:1, SCO:1, WAL:1, ITA:1, NZL:1, AUS:1, RSA:1, ARG:1, FIJ:1, SAM:1, TGA:1, JPN:1, GEO:1, USA:1 } ? p.nat : club.country, worldNames(state), genderOf(state)),
+        name: regenName(rng, p.nat in { ENG:1, FRA:1, IRE:1, SCO:1, WAL:1, ITA:1, NZL:1, AUS:1, RSA:1, ARG:1, FIJ:1, SAM:1, TGA:1, JPN:1, GEO:1, USA:1 } ? p.nat : club.country, worldNames(state), genderOf(state), clubSurnames(state, club)),
         pos: p.pos, age: 17 + Math.floor(rng() * 2), nat: p.nat, q,
         gk: p.gk && rng() < 0.6,
       }
