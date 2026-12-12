@@ -50,9 +50,10 @@
 .app .content .ln .btn.lg9-btn.quiet { background: none; border: 1.5px solid var(--glass-line-2); color: var(--t-value); }
 /* the record: a ring beside four figures, the money under them */
 .lg9-lead { display: flex; align-items: center; gap: 16px; }
-.lg9-figs { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.lg9-figs.lg9-money { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--glass-line); }
-.lg9-money .t9-f:nth-child(2) { grid-column: span 2; }
+/* the record as lines beside the ring (12 Dec, fix 1: they were figures) */
+.lg9-lines { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); }
+.app .content .ln .lg9-lines b { font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .ln .lg9-lines b.danger { color: var(--text-negative); }
 .app .content .ln.lg9 .k-ring > b { font-family: var(--t-fig); font-size: var(--t-b1); font-weight: var(--t-hw); color: var(--t-value); }
 .app .content .ln.lg9 .k-ring-l { font-size: var(--t-b3); color: var(--t-label); text-align: center; }
 .app .content .ln.lg9 .k-ring-t { stroke: var(--glass-line); }

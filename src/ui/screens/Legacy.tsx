@@ -176,25 +176,19 @@ export default function Legacy() {
           first still arrives as its own piece of news when it happens, which is
           where a first belongs. What has gone is the list of them. */}
 
-      {/* THE RECORD IN FIGURES: the win share as a ring beside the four
-          counts, the money under them */}
+      {/* THE RECORD (12 Dec, fix 1): the win share as a ring beside the
+          record as plain lines; they were six figures in two rows */}
       <Section className="ln-group lg9-rec" title={t('legacy.lgCareerRecord')}>
         <div className="lg9-lead">
           <Ring pct={winPct / 100} centre={`${winPct}%`} label={t('profile.winRate')} tone="action" size={64} />
-          <div className="lg9-figs">
-            <span className="t9-f"><b className="k-n">{m.m}</b><small>{t('profile.matches')}</small></span>
-            <span className="t9-f"><b className="k-n">{m.w}</b><small>{t('profile.won')}</small></span>
-            <span className="t9-f"><b className="k-n">{m.d}</b><small>{t('profile.drawn')}</small></span>
-            <span className={`t9-f${m.l > m.w ? ' danger' : ''}`}><b className="k-n">{m.l}</b><small>{t('profile.lost')}</small></span>
+          <div className="lg9-lines" data-lg-record>
+            <div>{t('profile.matches')} <b>{m.m}</b> · {t('profile.won')} <b>{m.w}</b> · {t('profile.drawn')} <b>{m.d}</b> · {t('profile.lost')} <b className={m.l > m.w ? 'danger' : undefined}>{m.l}</b></div>
+            {/* a coach who has never had a club has no signings to count (1.9.17) */}
+            {(!(game.unemployed && game.natTeam) || m.signings > 0) && (
+              <div>{t('legacy.lgSignings')} <b>{m.signings}</b> · {t('legacy.lgSpent')} <b>{fmtMoney(m.spent)}</b></div>
+            )}
           </div>
         </div>
-        {/* a coach who has never had a club has no signings to count (1.9.17) */}
-        {(!(game.unemployed && game.natTeam) || m.signings > 0) && (
-          <div className="lg9-figs lg9-money">
-            <span className="t9-f"><b className="k-n">{m.signings}</b><small>{t('legacy.lgSignings')}</small></span>
-            <span className="t9-f gold"><b className="k-n">{fmtMoney(m.spent)}</b><small>{t('legacy.lgSpent')}</small></span>
-          </div>
-        )}
       </Section>
 
       {/* WHAT YOU ARE CHASING (C4).
