@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useStore } from '../../store'
-import { STAFF_INFO, fmtMoney, fmtWage, injuryDesc, type TrainLoad, type TrainingFocus, weeksBetween100 } from '../../game/model'
+import { STAFF_INFO, fmtMoney, fmtWage, injuryDesc, type TrainingFocus, weeksBetween100 } from '../../game/model'
 import { activeRetrains, loadOf, oddsWord, retrainProgress, stopRetrain } from '../../game/retrain'
 import { noteUse } from '../../game/usage'
 import { badgeLabel, appointBlock, appointStaff, backroomFund, courseBlock, courseFee, sackCost, sackStaff, sendToCourse, staffCandidates, staffInterest, type StaffRole } from '../../game/staff'
@@ -19,25 +19,8 @@ import { NatStaffCard } from '../NatStaff'
 import { campWindow } from '../../game/country'
 import { campFocus } from '../../game/natcamp'
 
-/* keys, not words - see docs/i18n.md */
-const FOCUSES: { id: TrainingFocus; name: string; desc: string }[] = [
-  { id: 'balanced', name: 'training.focusBalanced', desc: 'training.focusBalancedDesc' },
-  { id: 'scrum', name: 'training.focusScrum', desc: 'training.focusScrumDesc' },
-  { id: 'lineout', name: 'training.focusLineout', desc: 'training.focusLineoutDesc' },
-  { id: 'attack', name: 'training.focusAttack', desc: 'training.focusAttackDesc' },
-  { id: 'defence', name: 'training.focusDefence', desc: 'training.focusDefenceDesc' },
-  { id: 'fitness', name: 'training.focusFitness', desc: 'training.focusFitnessDesc' },
-  { id: 'kicking', name: 'training.focusKicking', desc: 'training.focusKickingDesc' },
-]
-
-/** the mark each focus wears on the board */
-const FOCUS_MARK: Record<TrainingFocus, string> = { balanced: 'scales', scrum: 'tight', lineout: 'target', attack: 'attack', defence: 'wall', fitness: 'gym', kicking: 'kicking' }
-
-const LOADS: { id: TrainLoad; name: string; desc: string }[] = [
-  { id: 'light', name: 'training.loadLight', desc: 'training.loadLightDesc' },
-  { id: 'normal', name: 'training.loadNormal', desc: 'training.loadNormalDesc' },
-  { id: 'hard', name: 'training.loadHard', desc: 'training.loadHardDesc' },
-]
+import { FOCUSES, FOCUS_MARK, LOADS } from './trainingData'
+import { CondSquadRow, StaffA, StaffB, TrainingA, TrainingB, optionFlag } from './TrainingOptions'
 
 /** Who is learning a new shirt, how far along, and the coaches' read
  *  (retrain.ts). A row a man: his name, the progress and the odds under it,
@@ -93,6 +76,9 @@ export default function Training() {
   const avgFit = seniors.length ? seniors.reduce((n, p) => n + p.cond, 0) / seniors.length : 0
   const avgSharp = seniors.length ? seniors.reduce((n, p) => n + p.sharp, 0) / seniors.length : 0
   const load = loadOf(game)
+  // the 12 Dec options behind dev flags (TrainingOptions.tsx); null is today's page
+  const trainV = optionFlag('trainv')
+  const staffV = optionFlag('staffv')
 
   /** one row of the seven focuses: a mark and a name each, the chosen one lit */
   const focusRow = (cur: TrainingFocus, pick: (f: TrainingFocus) => void, label: string, unit?: 'fwd' | 'bck') => (
@@ -126,7 +112,9 @@ export default function Training() {
       </div>
       {tab === 'plan' && <div style={{ paddingTop: 4 }}><PreseasonPlan /></div>}
       {tab === 'camp' && <div style={{ padding: '12px 14px 0' }}><CampFocus /><NatStaffCard /></div>}
-      {tab === 'training' && (
+      {tab === 'training' && trainV === 'a' && <TrainingA />}
+      {tab === 'training' && trainV === 'b' && <TrainingB />}
+      {tab === 'training' && !trainV && (
         /* THE WEEK ON ONE SHEET (2.0, the approved menu look): the squad's
            legs as two readings, then the focus as a board of seven marks, the
            load as three small drawings, who is retraining, and the
@@ -205,7 +193,7 @@ export default function Training() {
           </Notes>
         </Sheet>
       )}
-      {tab === 'staff' && <StaffPanel />}
+      {tab === 'staff' && (staffV === 'a' ? <StaffA /> : staffV === 'b' ? <StaffB /> : <StaffPanel />)}
       {tab === 'cond' && (
         /* THE CONDITION REPORT AS A LIST (2.0): worst first, one line a man
            at the team sheet's density (Craig, 10 Dec: "tighter like other
@@ -221,6 +209,7 @@ export default function Training() {
                 <span className="tr9-fig" role="columnheader">{t('training.colFitness')}</span>
                 <span className="tr9-fig" role="columnheader">{t('training.colSharpness')}</span>
               </div>
+              {trainV && <CondSquadRow fit={avgFit} sharp={avgSharp} />}
               {players.map(p => {
                 // "Available" on every other row was noise: as on the team
                 // sheet, a status is written only when something is wrong

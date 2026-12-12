@@ -2329,6 +2329,8 @@
   "badge1": "Bronce",
   "badge2": "Plata",
   "badge3": "Oro",
+  "stOnCourse": "En el curso",
+  "stFailed": "Suspendido",
   "blockNoClub": "Sin club",
   "blockNoClubLong": "No tienes club en el que colocarlo.",
   "blockNoClubLong_w": "No tienes club en el que colocarla.",

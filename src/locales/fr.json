@@ -2342,6 +2342,8 @@
     "badge1": "Bronze",
     "badge2": "Argent",
     "badge3": "Or",
+    "stOnCourse": "En formation",
+    "stFailed": "Échoué",
     "blockNoClub": "Aucun club",
     "blockNoClubLong": "Vous n'avez aucun club où le nommer.",
     "blockNoClubLong_w": "Vous n'avez aucun club où la nommer.",
