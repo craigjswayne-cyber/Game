@@ -1,11 +1,11 @@
 // THE 1.9.21 SAVES FOR THE CARRY-OVER CHECK (2.0 merge of 1.9.21, 11 Dec 2026).
-// Run on a 1.9.21 checkout (main f3318e3), not on 2.0: it writes
+// Run on a 1.9.21 checkout (main f3318e3; d96b10c since 12 Dec), not on 2.0: it writes
 // /tmp/save121.json, three careers made and played 14 weeks on 1.9.21, so
 // they carry its competition figures (Player.cstats), the league's reads of
 // the manager (vsUser, tape) and Rugby World's Top 50 (Player.star). Then on
 // 2.0: npx vite-node scripts/carryover20.ts (it reads save120 and save121).
 //
-//   git worktree add /tmp/main121 f3318e3 && cp scripts/carryover21make.ts /tmp/main121/scripts/
+//   git worktree add /tmp/main121 d96b10c && cp scripts/carryover21make.ts /tmp/main121/scripts/
 //   cd /tmp/main121 && npx vite-node scripts/carryover21make.ts
 import { writeFileSync } from 'node:fs'
 import { newGame } from '../src/game/newgame'
