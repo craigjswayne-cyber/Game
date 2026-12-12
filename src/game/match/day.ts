@@ -75,9 +75,15 @@ export function incRng(ctx: LiveCtx, tick: number, side: SideCtx | null, salt: n
  * world's fixtures, the assistant's instant result past kick-off) are never
  * stirred, so the fingerprint and every seeded probe are untouched.
  */
+/** For a probe only (decisionprobe): with `off` set, a decision leaves the
+ *  dice where they were, so two arms of a paired run meet the same rolls and
+ *  the difference between them is the decision alone. The game never sets it. */
+export const STIR = { off: false }
+
 export function stirDice(ctx: LiveCtx, what: string): void {
   const n = (ctx.stirs ?? 0) + 1
   ctx.stirs = n
+  if (STIR.off) return
   const draw = Math.floor(ctx.rng() * 4294967296) >>> 0
   const s = (draw ^ hashString(`${what}|${n}|${ctx.tick}`)) >>> 0
   ctx.rng = mulberry32(s || 1)

@@ -1,0 +1,273 @@
+/**
+ * ---- EVERY CALL AFFECTS THE RESULT (1.9.21, owner 11 Dec 23:53) ----
+ *
+ * "Every decision has an impact. Every call affects the results." Squad
+ * strength was made to count more the same evening (tick.ts STRENGTH,
+ * favprobe), and that must not drown out the manager. So each kind of
+ * decision is played both ways on the same matches and the same dice, and
+ * the difference is what the decision is worth:
+ *
+ *   talk       the pre-match talk the room takes best against the one it takes worst
+ *   tactic     the attack that suits their defence (styles.ts MATCHUP) against the one that does not
+ *   subs       fresh legs like for like at 56' against no replacements at all
+ *   setpiece   the best-drilled lineout and scrum calls against the least drilled
+ *   penalty    posts in range and the corner when chasing late, against tapping every one
+ *   position   his fly-half at 10 and a wing on the wing, against the two swapped
+ *   rest       five tired starters (45% condition) rested for the best fresh men, against played
+ *
+ * The manager's club is a mid-table side (Bayonne), against every league
+ * opponent home and away, REPS times each. The dice are not stirred by the
+ * decisions here (day.ts STIR, a probe hook): in the game every decision
+ * stirs them, which is right for play and is noise for a measurement. Each
+ * pair is played twice, with the 1.9.20 strength curve (tick.ts STRENGTH
+ * { pow 1, damp from 28, base 0.0690 }) and with this build's, on the same
+ * dice, so the before and after differ only by the curve.
+ *
+ * The properties: every decision moves the result the right way after the
+ * change (the better call wins on margin), and none is worth less after the
+ * change than before, beyond the pair's own noise.
+ *
+ *   npx vite-node scripts/decisionprobe.ts      (PROBE_QUICK=1: fewer reps)
+ */
+import { newGame } from '../src/game/newgame'
+import { autoSelect } from '../src/game/matchEngine'
+import { beginMatch } from '../src/game/match/begin'
+import { applyPreTalk, makeSubstitution, stepTick } from '../src/game/match/control'
+import { resolveDecision } from '../src/game/match/scoring'
+import { STRENGTH } from '../src/game/match/tick'
+import { STIR } from '../src/game/match/day'
+import type { LiveCtx } from '../src/game/match/live'
+import type { SideCtx } from '../src/game/match/side'
+import { setUpForUser } from '../src/game/oppcoach'
+import { ATK_STYLES, MATCHUP, applyAtkStyle, stylesOf } from '../src/game/styles'
+import { ROUTINES, routineEffect } from '../src/game/playbook'
+import { PRE_TONES, type PreTone } from '../src/game/teamtalk'
+import { mulberry32 } from '../src/game/rng'
+import type { Fixture, GameState, Player } from '../src/game/model'
+import { check, done } from './lib/probe'
+
+const QUICK = !!process.env.PROBE_QUICK
+const REPS = Number(process.env.REPS ?? (QUICK ? 2 : 6))
+const CLUB = process.env.CLUB ?? 'bayonne'
+const SEED = 11
+const BEFORE = { pow: 1, dampFrom: 28, tryBase: 0.0690 }
+const AFTER = { ...STRENGTH }
+
+STIR.off = true
+
+type Arm = {
+  /** before kick-off, on the world copy */
+  pre?: (w: GameState, fx: Fixture) => void
+  /** once the match is set up */
+  start?: (w: GameState, ctx: LiveCtx) => void
+  /** at the stoppage before each tick */
+  tick?: (w: GameState, ctx: LiveCtx) => void
+  /** his answer to a kickable penalty */
+  pen?: (ctx: LiveCtx) => 'posts' | 'corner' | 'tap'
+  /** the assistant runs the bench (the default) */
+  bench?: boolean
+}
+
+const mineOf = (ctx: LiveCtx): SideCtx => (ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away)
+const oppOf = (ctx: LiveCtx): SideCtx => (ctx.home.teamId === ctx.userSideId ? ctx.away : ctx.home)
+
+type Out = { margin: number; xm: number; pen: number }
+function play(w: GameState, fx: Fixture, seed: number, arm: Arm): Out {
+  arm.pre?.(w, fx)
+  setUpForUser(w, fx)
+  const ctx = beginMatch(w, fx, mulberry32(seed), false)
+  ctx.assistantSubs = arm.bench !== false
+  arm.start?.(w, ctx)
+  let pen = 0
+  const answer = () => {
+    const m = mineOf(ctx), s0 = m.score
+    resolveDecision(w, ctx, arm.pen ? arm.pen(ctx) : 'posts')
+    pen += m.score - s0
+  }
+  for (;;) {
+    ctx.awaiting = null
+    if (ctx.decision) answer()
+    arm.tick?.(w, ctx)
+    const r = stepTick(w, ctx)
+    if (ctx.decision) answer()
+    if (r === 'FT') break
+  }
+  const home = fx.homeId === w.userClubId
+  // the expected margin from open play: the try chances each side was given,
+  // tick by tick (SideCtx.xTry), at seven points a try. The realised score
+  // rides on a few dozen rolls and parts company between two arms at the
+  // first one that differs; the chances do not, so this is the measure a
+  // paired run can read a point off.
+  const xm = 7 * ((mineOf(ctx).xTry ?? 0) - (oppOf(ctx).xTry ?? 0))
+  return { margin: home ? fx.homeScore - fx.awayScore : fx.awayScore - fx.homeScore, xm, pen }
+}
+
+const FWD = new Set(['LP', 'HK', 'TP', 'LK', 'FL', 'N8'])
+const sameGroup = (a: Player, b: Player) => a.pos === b.pos || (FWD.has(a.pos) === FWD.has(b.pos))
+
+/** like-for-like fresh legs: the n most tired starters off for bench men of the same position (else unit) */
+function freshLegs(w: GameState, ctx: LiveCtx, n: number) {
+  const me = mineOf(ctx)
+  const bench = me.lineup.slice(15, 23).filter((id): id is number => id != null && !me.onPitch.has(id) && !!w.players[id] && !w.players[id].injury)
+  const tired = [...me.onPitch].sort((a, b) => (me.energy.get(a) ?? 100) - (me.energy.get(b) ?? 100))
+  let made = 0
+  for (const out of tired) {
+    if (made >= n) break
+    const po = w.players[out]
+    const pick = bench.find(id => w.players[id].pos === po.pos) ?? bench.find(id => sameGroup(w.players[id], po))
+    if (pick == null) continue
+    makeSubstitution(w, ctx, out, pick)
+    bench.splice(bench.indexOf(pick), 1)
+    made++
+  }
+}
+
+/** the room's verdict on a tone: the mean mood shift the talk leaves in the XV */
+function toneScore(base: GameState, fx: Fixture, tone: PreTone): number {
+  const w = structuredClone(base)
+  setUpForUser(w, fx)
+  const ctx = beginMatch(w, fx, mulberry32(1), false)
+  applyPreTalk(w, ctx, tone)
+  const sh = [...(mineOf(ctx).talkShift?.values() ?? [])]
+  return sh.reduce((s, x) => s + x, 0) / Math.max(1, sh.length)
+}
+
+const g: GameState = newGame(CLUB, 'Decide', SEED)
+const me = g.clubs[CLUB]
+const opps = Object.values(g.clubs).filter(c => c.leagueId === me.leagueId && c.id !== CLUB).sort((a, b) => (a.id < b.id ? -1 : 1))
+for (const c of [me, ...opps]) {
+  const pool = c.players.map(x => g.players[x]).filter((p): p is Player => !!p && !p.acad && !p.injury && !p.onLoan)
+  c.tactic.lineup = autoSelect(g, pool, c.tactic.split)
+}
+me.tactic.userPicked = true
+me.tactic.penaltyCall = 'ask'
+// the calls the playbook has drilled best and worst, for each set piece
+const callsBy = (kind: string) => ROUTINES.filter(r => r.kind === kind).map(r => ({ id: r.id, m: routineEffect(me, r.id).mult })).sort((a, b) => b.m - a.m)
+const lo = callsBy('lineout'), sc = callsBy('scrum')
+
+type Decision = { id: string; what: string; good: (fx: Fixture) => Arm; poor: (fx: Fixture) => Arm }
+const toneCache = new Map<number, { best: PreTone; worst: PreTone }>()
+const DECISIONS: Decision[] = [
+  {
+    id: 'talk', what: 'pre-match talk, the best-received against the worst',
+    good: fx => ({ start: (w, ctx) => { applyPreTalk(w, ctx, toneCache.get(fx.id)!.best) } }),
+    poor: fx => ({ start: (w, ctx) => { applyPreTalk(w, ctx, toneCache.get(fx.id)!.worst) } }),
+  },
+  {
+    id: 'tactic', what: 'attack that suits their defence against one that does not',
+    good: () => ({ pre: (w, fx) => pickAtk(w, fx, 1) }),
+    poor: () => ({ pre: (w, fx) => pickAtk(w, fx, -1) }),
+  },
+  {
+    id: 'subs', what: 'five fresh legs like for like at 56 against none',
+    good: () => ({ bench: false, tick: (w, ctx) => { if (ctx.tick === 14 && !ctx.subsUsed) freshLegs(w, ctx, 5) } }),
+    poor: () => ({ bench: false }),
+  },
+  {
+    id: 'setpiece', what: 'best-drilled lineout and scrum calls against least drilled',
+    good: () => ({ pre: w => { w.clubs[CLUB].tactic.lineoutCall = lo[0].id; w.clubs[CLUB].tactic.scrumCall = sc[0].id } }),
+    poor: () => ({ pre: w => { w.clubs[CLUB].tactic.lineoutCall = lo[lo.length - 1].id; w.clubs[CLUB].tactic.scrumCall = sc[sc.length - 1].id } }),
+  },
+  {
+    id: 'penalty', what: 'posts in range, corner when chasing late, against tapping every one',
+    good: () => ({
+      pen: ctx => {
+        const m = mineOf(ctx), o = oppOf(ctx)
+        const up = m === ctx.home ? (ctx.decision?.fld ?? 50) : 100 - (ctx.decision?.fld ?? 50)
+        return up >= 78 && ctx.tick >= 15 && o.score - m.score > 3 ? 'corner' : 'posts'
+      },
+    }),
+    poor: () => ({ pen: () => 'tap' }),
+  },
+  {
+    id: 'position', what: 'fly-half at 10 and wing on the wing, against the two swapped',
+    good: () => ({}),
+    poor: () => ({ pre: w => { const l = w.clubs[CLUB].tactic.lineup; [l[9], l[13]] = [l[13], l[9]] } }),
+  },
+  {
+    id: 'rest', what: 'five tired starters rested for fresh men, against played at 45%',
+    good: () => ({ pre: w => rest(w, true) }),
+    poor: () => ({ pre: w => rest(w, false) }),
+  },
+]
+
+/** the attack that best (dir 1) or worst (dir -1) meets the opposition's defence */
+function pickAtk(w: GameState, fx: Fixture, dir: 1 | -1) {
+  const oppId = fx.homeId === CLUB ? fx.awayId : fx.homeId
+  const def = stylesOf(w, w.clubs[oppId])?.def ?? 'drift'
+  const best = [...ATK_STYLES].sort((a, b) => dir * (MATCHUP[b][def] - MATCHUP[a][def]))[0]
+  applyAtkStyle(w.clubs[CLUB].tactic, best)
+}
+
+/** shirts 1, 4, 7, 12, 15 at 45% condition; rested, each gives way to the best fresh senior of his position outside the 23 */
+function rest(w: GameState, rested: boolean) {
+  const l = w.clubs[CLUB].tactic.lineup
+  const in23 = new Set(l.slice(0, 23))
+  for (const slot of [0, 3, 6, 11, 14]) {
+    const id = l[slot]
+    if (id == null) continue
+    const p = w.players[id]
+    p.cond = 45
+    if (!rested) continue
+    const sub = w.clubs[CLUB].players.map(x => w.players[x])
+      .filter(q => q && !q.acad && !q.injury && !q.onLoan && !in23.has(q.id) && q.pos === p.pos)
+      .sort((a, b) => b.ca - a.ca)[0]
+    if (!sub) continue
+    sub.cond = 95
+    l[slot] = sub.id
+    in23.add(sub.id)
+  }
+}
+
+const fixtures: Fixture[] = []
+opps.forEach((o, j) => {
+  for (const home of [true, false]) {
+    fixtures.push({ id: 910000 + j * 2 + (home ? 0 : 1), week: 4 + j, homeId: home ? CLUB : o.id, awayId: home ? o.id : CLUB, compId: me.leagueId, played: false } as unknown as Fixture)
+  }
+})
+for (const fx of fixtures) {
+  STRENGTH.pow = AFTER.pow
+  const s = PRE_TONES.map(t => ({ t, v: toneScore(g, fx, t) })).sort((a, b) => b.v - a.v)
+  toneCache.set(fx.id, { best: s[0].t, worst: s[s.length - 1].t })
+}
+
+const mean = (a: number[]) => a.reduce((s, x) => s + x, 0) / Math.max(1, a.length)
+const sd = (a: number[]) => { const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2))) }
+console.log(`  ${CLUB}, ${fixtures.length} league fixtures x ${REPS} dice; margin gain and win-rate gain of the better call\n`)
+console.log('  points a match the better call is worth: expected (the measure), realised margin, and wins')
+console.log('  decision    before:  exp   real   wins      after:  exp   real   wins     change in exp (se)')
+/** DECS=tactic,penalty to run only some, while tuning */
+const ONLY = process.env.DECS?.split(',')
+for (const d of DECISIONS.filter(x => !ONLY || ONLY.includes(x.id))) {
+  const diff = { before: [] as number[], after: [] as number[] }
+  const real = { before: [] as number[], after: [] as number[] }
+  const wins = { before: [0, 0], after: [0, 0] }
+  for (const fx of fixtures) {
+    for (let r = 0; r < REPS; r++) {
+      const seed = 50000 + fx.id * 31 + r
+      for (const [k, tune] of [['before', BEFORE], ['after', AFTER]] as const) {
+        Object.assign(STRENGTH, tune)
+        const a = structuredClone(g), b = structuredClone(g)
+        const fa = { ...fx }, fb = { ...fx }
+        const og = play(a, fa, seed, d.good(fx)), op = play(b, fb, seed, d.poor(fx))
+        // the penalty call is read off the points its answers put on the
+        // board; every other decision off the chances it gave in open play
+        diff[k].push(d.id === 'penalty' ? og.pen - op.pen : og.xm - op.xm)
+        real[k].push(og.margin - op.margin)
+        wins[k][0] += og.margin > 0 ? 1 : 0; wins[k][1] += op.margin > 0 ? 1 : 0
+      }
+    }
+  }
+  Object.assign(STRENGTH, AFTER)
+  const n = diff.after.length
+  const change = diff.after.map((x, i) => x - diff.before[i])
+  const se = sd(change) / Math.sqrt(n), seA = sd(diff.after) / Math.sqrt(n)
+  const wb = (wins.before[0] - wins.before[1]) / n * 100, wa = (wins.after[0] - wins.after[1]) / n * 100
+  console.log(`  ${d.id.padEnd(10)}  ${mean(diff.before).toFixed(2).padStart(6)} ${mean(real.before).toFixed(2).padStart(6)} ${wb.toFixed(1).padStart(5)}pp` +
+    `   ${mean(diff.after).toFixed(2).padStart(6)} ${mean(real.after).toFixed(2).padStart(6)} ${wa.toFixed(1).padStart(5)}pp   ` +
+    `${(mean(change) >= 0 ? '+' : '') + mean(change).toFixed(2)} (${se.toFixed(2)})`)
+  check(mean(diff.after) > 0, `${d.id}: the better call is worth more after the change (${d.what}: ${mean(diff.after).toFixed(2)} points, se ${seA.toFixed(2)})`)
+  check(mean(change) >= -2 * se, `${d.id}: worth no less than before (${mean(diff.before).toFixed(2)} to ${mean(diff.after).toFixed(2)} points a match)`)
+}
+console.log('')
+done('DECISION PROBE', 'every kind of decision moves the result the right way, and none is worth less with squad strength counting more')
