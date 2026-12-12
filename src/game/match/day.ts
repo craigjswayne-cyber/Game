@@ -41,7 +41,7 @@ const DAY_UNITS: DayUnit[] = ['scrum', 'lineout', 'breakdown', 'kicking', 'attac
 const DAY_SD: Record<DayUnit, number> = { scrum: 0.05, lineout: 0.06, breakdown: 0.045, kicking: 0.05, attack: 0.022, defence: 0.022 }
 /** how far the plan clicks or stalls on the day: scales what called moves
  *  and zone plans are worth, never their direction */
-const EXEC_SD = 0.15
+export const DAY_K = { exec: 0.15, units: 1 }
 
 /** a stream for one decision: the match, the tick, the side and the question */
 export function incRng(ctx: LiveCtx, tick: number, side: SideCtx | null, salt: number): Rng {
@@ -117,7 +117,7 @@ export function dealTheDay(ctx: LiveCtx, uncontested = false) {
     const r = incRng(ctx, -2, side, 0xDA7)
     const day: Partial<Record<DayUnit, number>> = {}
     for (const u of DAY_UNITS) {
-      const sd = DAY_SD[u]
+      const sd = DAY_SD[u] * DAY_K.units
       const m = Math.exp(sd * normalOf(r) - (sd * sd) / 2)
       day[u] = clamp(m, 1 - 3 * sd, 1 + 3 * sd)
       // an uncontested scrum has no good day or bad one (the draw is still
@@ -126,7 +126,7 @@ export function dealTheDay(ctx: LiveCtx, uncontested = false) {
       layer(side, u, day[u]!)
     }
     side.day = day
-    side.exec = clamp(Math.exp(EXEC_SD * normalOf(r) - (EXEC_SD * EXEC_SD) / 2), 0.4, 1.8)
+    side.exec = clamp(Math.exp(DAY_K.exec * normalOf(r) - (DAY_K.exec * DAY_K.exec) / 2), 0.4, 1.8)
   }
 }
 

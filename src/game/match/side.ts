@@ -2,7 +2,7 @@
 // Split out of matchEngine.ts, which re-exports the public parts.
 import type { Contest } from '../contest'
 import type { BenchSplit } from '../bench'
-import type { DefStyle, SideStyle } from '../styles'
+import type { AtkStyle, DefStyle, SideStyle } from '../styles'
 import type { AiAdapt } from './aiadapt'
 import type { Units } from './selection'
 import type { MoveInPlay } from './commentary'
@@ -236,6 +236,8 @@ export interface SideCtx {
   /** a defence the AI coach has switched to during the match, read by
    *  applyModifiers over his own (aiadapt.ts counter) */
   defOver?: DefStyle
+  /** an attack an AI underdog chose for this match against the favourite's defence (begin.ts underdogPlan) */
+  atkOver?: AtkStyle
   /** how many kicks from hand the side puts in, against its dials (aiadapt.ts:
    *  a side chasing the game kicks less, one protecting a lead more) */
   kickF?: number

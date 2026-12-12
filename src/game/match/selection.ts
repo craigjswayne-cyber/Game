@@ -342,6 +342,22 @@ export function teamUnits(state: GameState, lineup: (number | null)[], day?: { f
     }
     return f
   }
+  // OUT OF POSITION IS OUT OF POSITION (1.9.21, owner 12 Dec: "team set up
+  // ... should be key"). A man's attributes were read the same in any shirt,
+  // so a fly-half on the wing cost only what his pace lacked. Now his craft
+  // reads OUT_POS_K of the way to his worth there (attributes.ts effAt: 0.92
+  // in a listed second position, 0.8 in a neighbouring one, 0.55 anywhere
+  // else): 0.96, 0.9 and 0.775 of himself. Cached per shirt, no draw.
+  const posCache = new Map<number, number>()
+  const posF = (p: Player, i: number) => {
+    let f = posCache.get(i)
+    if (f == null) {
+      const slot = XV_SLOTS[i]?.pos
+      f = slot && p.ca > 0 ? 1 - OUT_POS_K * (1 - effAt(p, slot) / p.ca) : 1
+      posCache.set(i, f)
+    }
+    return f
+  }
   const at = (i: number, k: keyof Player['a']) => {
     const p = P(i)
     if (!p) return 5
@@ -360,7 +376,7 @@ export function teamUnits(state: GameState, lineup: (number | null)[], day?: { f
     const frm = 0.9 + 0.02 * p.form
     // match sharpness: a player eased back after a layoff is a touch off the pace
     const shp = 0.945 + 0.055 * ((p.sharp ?? 70) / 100)
-    return p.a[k] * fit * frm * shp * df(p)
+    return p.a[k] * fit * frm * shp * df(p) * posF(p, i)
   }
   const fw = [0, 1, 2, 3, 4, 5, 6, 7]
   const bk = [8, 9, 10, 11, 12, 13, 14]
@@ -502,7 +518,9 @@ export function teamShort(state: GameState, teamId: string): string {
  *  energy tank). 1.8.14 took them to 0.18 and 0.45; 1.8.17 half way back.
  *  autopilotprobe, 54 worlds: picking the side worth 6.9 points a season
  *  (3.1 before); bandcheck inside every band. */
-const FIT_W = 0.22
+// 1.9.21 (owner 12 Dec): 0.3 from 0.22, so a tired man is clearly worse and
+// resting him is worth it again (decisionprobe rest read about nothing)
+const FIT_W = 0.3
 /** ABILITY STILL DECIDES (1.9.21, feedback 8 Dec: "if you've got guys rated
  *  50 but at 100% fitness, that's much better"). Below this condition a man's
  *  craft costs no more: the empty legs are paid for in the tank and the last
@@ -512,11 +530,22 @@ const FIT_W = 0.22
  *  alternated): a fresh side of 50s beat a side of 75s at 35% condition 23%
  *  of the time before and 16% after, and at 25% condition 31% before and 17%
  *  after; a fresh 75 side still beats a tired 75 side 85% of the time. */
-export const CRAFT_COND_FLOOR = 60
+// 50 from 60 (1.9.21, owner 12 Dec, a partial step back from 8 Dec's "ability
+// still decides": a man at 45% now plays as one at 50%, not 60%)
+export const CRAFT_COND_FLOOR = 50
 /** read by the engine, so a probe can set it to 0 to measure the old rule
  *  beside the new one (scripts/fatiguecap.ts) */
 export const fatigueCap = { craftFloor: CRAFT_COND_FLOOR }
-export const TANK_K = 0.75
+/** how much of the drop to a man's worth out of position his craft pays
+ *  (teamUnits, 1.9.21): a fly-half on the wing plays at 0.775 of himself, and
+ *  picking men in their positions is worth about 3.8 points a match
+ *  (decisionprobe, 18 reps) where it read under 1 */
+export const OUT_POS_K = 0.5
+/** 1.0 from 0.75 (1.9.21, owner 12 Dec: "a tired man should be clearly
+ *  worse"): a man starts a match carrying all of last week's lost condition,
+ *  so resting five tired starters for fresh men is a call worth making
+ *  (decisionprobe rest). With FIT_W 0.3 and the craft floor at 50 below. */
+export const TANK_K = 1.0
 export function lineupFor(state: GameState, teamId: string): (number | null)[] {
   const club = state.clubs[teamId]
   // A team sheet that is not an array at all - a save from before the field

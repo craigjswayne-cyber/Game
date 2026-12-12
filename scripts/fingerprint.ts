@@ -24,6 +24,22 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // REBASELINED for 1.9.21 (owner, 12 Dec 2026 09:21 and 09:23: close games,
+  // the sin bin, the team talk, and upsets from the weather, the opposition's
+  // plan and the referee). Deliberate, every try roll moves: the edge's power
+  // 1.55 to 2.8 with the styles' at 1.9, game management from the 48th minute
+  // (a lead over 2 protected, the side behind chasing), the garbage-time damp
+  // from 18, TRY_BASE 0.0570, a home edge of 3% on the ratio, the wet and the
+  // whistle levelling the edge, the weather and the referee's two
+  // interpretations reading the styles (styles.ts COND_K, refStyleF), the
+  // matchup at 0.09 a step and an AI underdog's coach setting up against the
+  // favourite (begin.ts underdogPlan, AI against AI, as all six are), a
+  // missing man worth more (MAN_DOWN 0.14, STRENGTH.binTry, CARD_SHARE 0.85)
+  // and a tired man starting with less in the tank (TANK_K 0.9).
+  // All six move. The six before were:
+  //   harlequins 22-34 northampton, bristol 33-24 leicester, gloucester 70-42 exeter,
+  //   bath 36-14 newcastle, sale 19-26 saracens, bristol 39-16 harlequins
+  //
   // REBASELINED for 1.9.21 (owner, 11 Dec 2026 23:35 and 23:53: favourites
   // win as often as in real rugby, and every call still counts). Deliberate:
   // the attack-against-defence edge each tick is raised to a power of 1.55
@@ -864,12 +880,12 @@ export const EXPECTED: string[] = [
   // bandcheck, eight worlds, 8,136 league games: points 49.8, tries 6.51,
   // home 53.8%, draws 1.8%, blowouts 9.0%, every band holds.
   // Four of six moved; sale-bristol and harlequins-leicester held.
-  'harlequins 22-34 northampton',
-  'bristol 33-24 leicester',
-  'gloucester 70-42 exeter',
-  'bath 36-14 newcastle',
-  'sale 19-26 saracens',
-  'bristol 39-16 harlequins',
+  'harlequins 41-34 northampton',
+  'bristol 33-28 leicester',
+  'gloucester 46-16 exeter',
+  'bath 46-7 newcastle',
+  'sale 30-14 saracens',
+  'bristol 38-15 harlequins',
 ]
 // REBASELINED for 1.8.2 depth (claude/182-depth), FIVE of six moved, and
 // WITHOUT a new draw on the shared stream: the match still takes the one draw

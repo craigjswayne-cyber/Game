@@ -143,6 +143,24 @@ export function demandedFinish(state: GameState, clubId: string, teams = 14): { 
   const steps = ladder(teams)
   const i = steps.findIndex(s => s.text === base.text)
   if (i < 0) return base
+  // THE AIM IS SET BY THE SQUAD'S RANK (1.9.21, owner 12 Dec: "mid-table
+  // careers swing too hard"). Stature set the aim and the squad only ever
+  // lowered it one step (Bayonne, stature 79 and the tenth-best squad of
+  // fourteen, was asked for the top half before that step). The board now
+  // looks at where its squad ranks in the
+  // league and asks for the first rung of the ladder at or below that place:
+  // the best squad the title, the second the top two, the third and fourth
+  // the top four, the fifth and sixth the playoffs, the seventh the top
+  // half, the rest to stay up, the last two not to finish bottom. The kind
+  // of job can only make the aim easier from there (a club in trouble, an
+  // academy); a giant or a newcomer asks no more than its squad can give.
+  const rank = squadRank(state, clubId)
+  if (rank != null) {
+    let r = steps.findIndex(s => s.pos >= rank)
+    if (r < 0) r = steps.length - 1
+    const j = Math.max(0, Math.min(steps.length - 1, r + Math.max(0, SHIFT[profileOf(state, clubId)])))
+    return nameAim(state, clubId, j === i ? base : steps[j], teams)
+  }
   let j = Math.max(0, Math.min(steps.length - 1, i + SHIFT[profileOf(state, clubId)]))
   // A BOARD THAT HAS LOOKED AT ITS OWN SQUAD (owner, 1.8.14: "expect a bit
   // less"). Stature alone set the aim, so Leicester's board asked a new man
@@ -159,9 +177,6 @@ export function demandedFinish(state: GameState, clubId: string, teams = 14): { 
   // failure: an engaged manager's board there fell into crisis in 9 seasons of
   // 36 and its lowest point averaged 35, against 4 and 48 on 1.8.13
   // (autopilotprobe). The second-best squad is asked for the top two.
-  const rank = squadRank(state, clubId)
-  const short = rank != null && ((steps[j].pos <= teams / 2 && rank - steps[j].pos >= 2) || (steps[j].pos === 1 && rank > 1))
-  if (short) j = Math.min(steps.length - 1, j + 1)
   return nameAim(state, clubId, j === i ? base : steps[j], teams)
 }
 
@@ -185,16 +200,37 @@ function nameAim(state: GameState, clubId: string, aim: { text: string; pos: num
   return aim
 }
 
-/** Where a club's squad stands in its league on paper: the mean current
- *  ability of its best 23 senior men, ranked. Null outside a league. */
+/**
+ * THE STATURE THE BOARD JUDGES BY (1.9.21, owner 12 Dec: board targets by
+ * the club's strength rank). A board's patience and the weight it gives a
+ * result were read off the club's name alone (rep), so a big name with the
+ * tenth-best squad in its league was judged like a contender every week. The
+ * board now judges by the smaller of the name and what the squad's rank in
+ * its league would make it: the best squad reads 93, the worst 48, in a
+ * straight line. A club whose squad matches its name is judged as before.
+ */
+export function boardStature(state: GameState, clubId: string): number {
+  const club = state.clubs[clubId]
+  const rep = club?.rep ?? 60
+  const n = state.comps[club?.leagueId ?? '']?.teamIds?.length ?? 0
+  const rank = squadRank(state, clubId)
+  if (rank == null || n < 2) return rep
+  return Math.min(rep, 93 - ((rank - 1) / (n - 1)) * 45)
+}
+
+/** A club's squad on paper: the mean current ability of its best 23 senior men. */
+export function squadDepth(state: GameState, id: string): number {
+  const ca = (state.clubs[id]?.players ?? []).map(pid => state.players[pid]).filter(p => p && !p.acad).map(p => p.ca).sort((a, b) => b - a).slice(0, 23)
+  return ca.length ? ca.reduce((a, b) => a + b, 0) / ca.length : 0
+}
+
+/** Where a club's squad stands in its league on paper (squadDepth), ranked.
+ *  Null outside a league. */
 function squadRank(state: GameState, clubId: string): number | null {
   const club = state.clubs[clubId]
   const ids = state.comps[club?.leagueId ?? '']?.teamIds
   if (!club || !ids?.includes(clubId)) return null
-  const depth = (id: string) => {
-    const ca = (state.clubs[id]?.players ?? []).map(pid => state.players[pid]).filter(p => p && !p.acad).map(p => p.ca).sort((a, b) => b - a).slice(0, 23)
-    return ca.length ? ca.reduce((a, b) => a + b, 0) / ca.length : 0
-  }
+  const depth = (id: string) => squadDepth(state, id)
   const mine = depth(clubId)
   return 1 + ids.filter(id => id !== clubId && depth(id) > mine).length
 }

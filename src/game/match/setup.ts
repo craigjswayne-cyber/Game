@@ -25,7 +25,9 @@ import { TANK_K, lineupFor, teamUnits } from './selection'
  *  nobody rotated paid nothing more for the next week's knackered men. Under
  *  the floor he now keeps half the shortfall: 33% and up is as it was, 20%
  *  starts at 45 rather than 50. The floor itself stays (setup's note below
- *  on why it is load-bearing), only softened. */
+ *  on why it is load-bearing), only softened. (Those figures are at TANK_K
+ *  0.75; at 1.0, since 1.9.21, the line meets the floor at 50% and 20%
+ *  starts at 35.) */
 const TANK_SOFT = 0.5
 const TANK_FLOOR = 50
 /** the tank a man kicks off with from his condition */
@@ -257,7 +259,9 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
     // costs. Read here so a substitution or a change of style re-reads it.
     const sty0 = stylesOf(state, club)
     // a defence the AI coach changed to during the match (aiadapt.ts)
-    const sty = sty0 && side.defOver ? { ...sty0, def: side.defOver } : sty0
+    const sty1 = sty0 && side.defOver ? { ...sty0, def: side.defOver } : sty0
+    // and an attack an AI underdog chose to meet the favourite's defence
+    const sty = sty1 && side.atkOver ? { atk: side.atkOver, def: sty1.def } : sty1
     if (sty) {
       const at = (shirt: number, a: keyof Player['a']) => {
         const pid = shirts[shirt - 1]

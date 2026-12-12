@@ -9,7 +9,7 @@ import { resolveContest } from '../contest'
 import { tIn } from '../i18n'
 import { clamp, wpick } from '../rng'
 import { moveHash } from '../moves'
-import { styleTerr, styleTick, TURN_BASE, TURN_M } from '../styles'
+import { MATCH_K, styleTerr, styleTick, TURN_BASE, TURN_M } from '../styles'
 import { injuryF, styleWx } from '../conditions'
 import { teamShort } from './selection'
 import { refFor } from './referee'
@@ -135,10 +135,43 @@ const STYLE_PULL = 1
  * (scripts/decisionprobe.ts). Raised to the same power it is worth what it
  * was or more (2.9).
  *
+ * THE OWNER'S RULE, 12 DEC 09:23 ("team set up, tactics, strength, should be
+ * key and then factors like weather, opposition tactics, referee should
+ * impact the game and help cause upsets"). On 1.9.21 before it, 1,000 AI
+ * matches: favourites won 73.3% but only 20% of games ended within 7. Now:
+ *
+ *   pow 2.8        the edge counts for more again (sty 1.9 for the styles'
+ *                  try factor with it). Not higher: above about 2.5 to 3
+ *                  resting a tired man and picking men in their positions
+ *                  stopped being worth anything (decisionprobe), so the
+ *                  favourites win about 68-70% now that the conditions below
+ *                  explain part of what strength used to (favprobe)
+ *   mgmt*, ease,   GAME MANAGEMENT from the 48th minute (tick 12): a side in
+ *   chase          front by more than two plays for territory and the posts
+ *                  (its try chance falls by up to `ease`, 50%, full at ten
+ *                  up) and the side behind chases (up by up to `chase`, 60%).
+ *                  Real second halves look like this. Kept moderate on
+ *                  purpose: stronger management closes more games, but a
+ *                  better call builds a lead and the lead is then managed
+ *                  away, so every decision is worth less (decisionprobe)
+ *   dampFrom 18    the garbage-time damp from a lead of 18
+ *   wxLevel 0.45   a wet or windy day blunts the better side's edge (the
+ *                  exponent loses up to 45% of itself): rain levels
+ *   refLevel 0.45  so does a strict whistle (a stop-start game of penalties),
+ *                  and a lenient one lets the better side run (half as much)
+ *   hfa 1.03       a home edge on the ratio
+ *   binTry 2.4     the gap a missing man leaves (see the sin bin below)
+ *   fieldNoise 86  the dice on the line each tick, as it was (a hook)
+ *
+ * The weather and the referee also decide which STYLE has the day
+ * (styles.ts COND_K, refStyleF) and the underdog's plan counts for more
+ * (MATCH_K.dog, begin.ts underdogPlan). favprobe measures what each of the
+ * three adds to the upsets.
+ *
  * An object so a probe can play the same matches with the 1.9.20 values
  * ({ pow: 1, dampFrom: 28, tryBase: 0.0690, sty: 1 }); the game never writes it.
  */
-export const STRENGTH = { pow: 1.55, dampFrom: 20, tryBase: 0.0662, sty: 1.55 }
+export const STRENGTH = { pow: 2.8, dampFrom: 18, tryBase: 0.0570, sty: 1.9, mgmtTick: 12, mgmtLead: 2, mgmtSpan: 8, ease: 0.5, chase: 0.6, wxLevel: 0.35, refLevel: 0.33, hfa: 1.03, binTry: 2.4, fieldNoise: 86 }
 
 export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
   const { rng, detail, derby, home, away } = ctx
@@ -309,8 +342,12 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
   // and the styles' kicking games (1.8.2): a box-kick-and-chase side walks
   // the line up the pitch, as far as the other side's defence lets it
   const windy = ctx.weather === 'Wind'
+  // the day and the whistle level the contest (STRENGTH.wxLevel, refLevel)
+  const refStyle = refFor(ctx.fx.id).style
+  const level = STRENGTH.wxLevel * Math.min(1, styleWx(ctx.weather, ctx.surface).wet + (windy ? 0.5 : 0))
+    + STRENGTH.refLevel * (refStyle === 'strict' ? 1 : refStyle === 'lenient' ? -0.5 : 0)
   const styPush = (styleTerr(home.sty, away.sty, windy) - styleTerr(away.sty, home.sty, windy)) * STYLE_PULL
-  const push = kickEdge * 7 + (rng() - 0.5) * 86 + (planOf(home).terr - planOf(away).terr) * ZONE_PULL + styPush
+  const push = kickEdge * 7 + (rng() - 0.5) * STRENGTH.fieldNoise + (planOf(home).terr - planOf(away).terr) * ZONE_PULL + styPush
   ctx.field = clamp(ctx.field * 0.965 + 50 * 0.035 + push, 4, 96)
   // AND READ AGAIN AFTER THE LINE HAS MOVED. The push above is what a side
   // does FROM where it was; the scoring roll below happens WHERE IT ENDED UP,
@@ -348,7 +385,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     const st = styleTick(side.sty, opp.sty, {
       attSet: side.units.scrum + side.units.lineout, defSet: opp.units.scrum + opp.units.lineout,
       attack: side.units.attack, defence: opp.units.defence,
-    }, styleWx(ctx.weather, ctx.surface))
+    }, styleWx(ctx.weather, ctx.surface), refFor(ctx.fx.id))
     // sure hands in the backs (habits.ts) hold on to more of it
     st.turnP *= side.handsF ?? 1
     side.fwdF = clamp(st.turnP / TURN_BASE, 0.5, 2)
@@ -363,8 +400,18 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // that then loses men it cannot replace) read a negative strength, and
     // a negative ratio raised to a fractional power is NaN, which then sat
     // in possession and pressure for the rest of the match (audit, forced).
-    const numF = Math.max(0, 1 - MAN_DOWN * ([...side.yellowUntil.values()].filter(u => u > min).length + side.sent + side.short))
-    const oppNumF = Math.max(0, 1 - MAN_DOWN * ([...opp.yellowUntil.values()].filter(u => u > min).length + opp.sent + opp.short))
+    const ownOff = [...side.yellowUntil.values()].filter(u => u > min).length + side.sent + side.short
+    const oppOff = [...opp.yellowUntil.values()].filter(u => u > min).length + opp.sent + opp.short
+    const numF = Math.max(0, 1 - MAN_DOWN.k * ownOff)
+    const oppNumF = Math.max(0, 1 - MAN_DOWN.k * oppOff)
+    // AND THE GAP IN THE LINE (1.9.21, owner 12 Dec: "the sin bin is too
+    // mild"). The strength a missing man takes is in the ratio above; the
+    // space he leaves is where the tries come from. A defence a man short
+    // gives up STRENGTH.binTry more try chance for each missing man, and a
+    // side a man short carries a little less threat (half that). Measured by
+    // cardsprobe: a yellow's ten minutes cost the fourteen about 3.5 points,
+    // the professional game's figure. No draw.
+    const binF = (1 + STRENGTH.binTry * oppOff) / (1 + STRENGTH.binTry * 0.5 * ownOff)
     // the breakdown dials (1.7.3): your commitment protects your own ball, and
     // their contest attacks it - both exactly 1 when nobody has touched them
     const att = (side.units.attack * 0.55 + side.units.breakdown * 0.25 * (side.ruckSecure ?? 1) + side.units.scrum * 0.1 + side.units.lineout * 0.1) * eF(side)
@@ -418,11 +465,18 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // side going forward draws the whistle. Replaces the old unit ratio.
     const scrumEdge = clamp(1 + SP_PEN_W * ((side.spPens ?? 0) - (opp.spPens ?? 0)), 0.65, 1.7)
     const penWindow = opp.penRisk * (side === home ? ap : hp).penF * Math.pow(up / 50, PEN_LEAN) * scrumEdge * (contest?.penF ?? 1) * mvPen * st.penF
-    let ratio = ((att * adv * numF * terr) / Math.max(1, def * oppNumF)) * Math.pow(att / Math.max(1, def), STRENGTH.pow - 1)
+    let ratio = ((att * adv * (side === home ? STRENGTH.hfa : 1) * numF * terr) / Math.max(1, def * oppNumF)) * Math.pow(att / Math.max(1, def), STRENGTH.pow - 1 - STRENGTH.pow * level)
     if (derby) ratio = Math.pow(ratio, 0.72) // form book out the window
     else if (ctx.grudge) ratio = Math.pow(ratio, 0.85) // needle levels the contest
     side.poss += ratio
-    let pTry = clamp(STRENGTH.tryBase * Math.pow(ratio, 2.6) * (1 + (plan.tryF - 1) * (side.exec ?? 1)) * (contest?.tryF ?? 1) * mvTry * Math.pow(st.tryF, STRENGTH.sty) * (side.spTryF ?? 1), 0.01, 0.42)
+    // THE UNDERDOG'S PLAN (1.9.21, owner 12 Dec 09:23: upsets should come from
+    // "opposition tactics", an underdog whose plan suits the matchup). The
+    // matchup counts the same for both sides above; a plan that suits it is
+    // worth more again to the weaker side, which has nothing else to win the
+    // day with, in proportion to how much weaker it is. Nothing for the
+    // stronger side, and nothing for a plan that does not suit. No draw.
+    const dogPlan = st.m > 0 ? 1 + MATCH_K.k * MATCH_K.dog * st.m * clamp(Math.log(Math.max(1, def) / Math.max(1, att)) * 4, 0, 1) : 1
+    let pTry = clamp(STRENGTH.tryBase * Math.pow(ratio, 2.6) * (1 + (plan.tryF - 1) * (side.exec ?? 1)) * (contest?.tryF ?? 1) * mvTry * Math.pow(st.tryF, STRENGTH.sty) * dogPlan * binF * (side.spTryF ?? 1), 0.01, 0.42)
     // THE LAST QUARTER OPENS UP (audit 16D). Measured before this existed:
     // tries were dead flat across the 80 (11.6-14.0% per ten-minute bucket)
     // because both sides drain together and the mutual exhaustion cancels in
@@ -491,6 +545,12 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // the trailing side's try chance only. The same draws either way: only
     // the threshold the roll is compared against moves, as above.
     if (lead < -TRAIL_FROM) pTry *= 1 + Math.min(TRAIL_MAX, (-lead - TRAIL_FROM) / TRAIL_SPAN)
+    // GAME MANAGEMENT (1.9.21, STRENGTH above): the lead protected, the chase on.
+    // Thresholds only, no draw.
+    if (tick >= STRENGTH.mgmtTick && Math.abs(lead) > STRENGTH.mgmtLead) {
+      const k = Math.min(1, (Math.abs(lead) - STRENGTH.mgmtLead) / STRENGTH.mgmtSpan)
+      pTry *= lead > 0 ? 1 - STRENGTH.ease * k : 1 + STRENGTH.chase * k
+    }
     if (side.score === 0 && tick >= NIL_FROM_TICK) pTry *= NIL_LIFT
 
     /**
