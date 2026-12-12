@@ -17,8 +17,7 @@ import { condBand } from '../../game/condition'
 import { Glyph } from '../glyphs'
 import { rowNavTr } from '../rowNav'
 import { DataTable, type Col, type SortState } from '../DataTable'
-import { wageRoom } from '../../game/cap'
-import { Code, Figure, FigureRow, Help, Section, Sheet } from '../kit/index'
+import { Code } from '../kit/index'
 import '../styles/s9-squad.css'
 
 // Handheld squad layout: the team sheet first, then the tables - Pkd chip,
@@ -338,8 +337,9 @@ export default function Squad() {
         const club = game.clubs[game.userClubId]
         if (!club) return null
         const n = seniorsOf(game, club)
-        // on the tables the count is the first of the lead figures
-        if (view !== 'selection') return null
+        // ONE QUIET LINE ON EVERY TAB (12 Dec, fix 1): the places taken was
+        // the first of four figures over the tables; it is the only one a
+        // signing is decided on, so it stays, as the team sheet has it
         return (
           <div className="meta" data-senior-places={n} style={{ padding: '6px 12px 0', fontWeight: 500, color: n >= SQUAD_LIMIT ? 'var(--gold)' : undefined }}>
             {t('squad.seniorPlaces', { n, max: SQUAD_LIMIT })}
@@ -381,29 +381,6 @@ export default function Squad() {
       </StickyControls>
 
       {view === 'selection' && <SelectionPane />}
-      {/* THE LEAD (2.0 menus): how the squad stands, as four figures, above
-          every table. Places taken of the limit (the count every signing
-          reads, seniorsOf), average age and fitness of the first team, and
-          the one wage room figure (cap.ts wageRoom). */}
-      {view !== 'selection' && (() => {
-        const n = seniorsOf(game, club)
-        const first = club.players.map(id => game.players[id]).filter(p => p && !p.acad)
-        const mean = (f: (p: Player) => number) => first.length ? first.reduce((a, p) => a + f(p), 0) / first.length : 0
-        const room = wageRoom(game, club)
-        return (
-          <Sheet className="sq9-lead" data-senior-places={n}>
-            <Section>
-              <span className="sq9-help"><Help id="squad.lead" /></span>
-              <FigureRow>
-                <Figure value={n} still unit={`/${SQUAD_LIMIT}`} label={t('squad.firstTeam')} tone={n >= SQUAD_LIMIT ? 'gold' : undefined} />
-                <Figure value={mean(p => p.age).toFixed(1)} label={t('squad.leadAge')} />
-                <Figure value={Math.round(mean(p => p.cond))} still unit="%" label={t('player.fitness')} tone={mean(p => p.cond) < 80 ? 'danger' : undefined} />
-                <Figure value={room} format={fmtWage} label={t('transfers.wageRoom')} tone={room < 0 ? 'danger' : undefined} memo="sqWageRoom" />
-              </FigureRow>
-            </Section>
-          </Sheet>
-        )
-      })()}
       {/* ---- why this table is told its column widths ----
           .tblwrap sets overflow-x: auto, and CSS computes the other axis to
           auto with it, so the wrapper became the table's vertical scrollport.
