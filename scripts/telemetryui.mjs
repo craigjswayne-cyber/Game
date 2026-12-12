@@ -3,9 +3,10 @@
 // Two screens changed shape in 1.9.0 and neither is on any other probe's path
 // in the form it now has, so this drives both in a real browser at 412x915:
 //
-//   HOME: one hero card (the desk: what to decide, then the match) and the
-//     rest as compact tiles in a two-column grid, every tile still a button,
-//     and the gold attention edge on at most one of them.
+//   HOME: the decisions and the next match on top, then one plain list.
+//     A question waiting is answered right there, with exactly the press
+//     room's effect, and the next match carries its words (competition and
+//     ground, hook, stakes, the run) as quiet lines, never chips.
 //
 //   THE MATCH MENU'S FIRST PANEL: all 23 of the manager's men in one table,
 //     every row on the screen without scrolling AND the scoreboard still in
@@ -125,6 +126,131 @@ try {
   ok(home.old === 0, `the old tiles, panels and widgets are gone (${home.old})`)
   ok(home.continueBtn && home.match, 'Continue and the next match with its prep link are both there')
   await page.screenshot({ path: `${SHOTS}/home-night-412.png`, fullPage: true })
+
+  // ---- A QUESTION ANSWERED ON HOME (Craig, 12 Dec 11:33, "Yes to both")
+  // The first question waiting is drawn in the Decisions as itself, its
+  // answers under it as subtle boxes (a faint fill, no outline, small
+  // corners), nothing boxing the whole. A tap answers it, and it must do
+  // exactly what the press room's own button does: the same start, answered
+  // once from Home and once from the room, ends in the same save.
+  await page.evaluate(() => {
+    const st = window.rugbyStore.getState(); const g = st.game
+    for (const q of g.press) q.answered = true
+    g.press.push({ id: g.nextId++, week: g.week, season: g.season, outlet: 'The Probe', answered: false,
+      question: 'Is the pack good enough to win the league?',
+      options: [{ label: 'They will answer on the pitch', morale: 3, board: -1 }, { label: 'We have work to do', morale: -1, board: 2 }, { label: 'Ask me in May', morale: 0, board: 0 }] })
+    window.__home4 = structuredClone(g)
+    st.touch(); st.go('home')
+  })
+  await page.waitForSelector('[data-home-hero] .hm-q', { timeout: 5000 })
+  const q = await page.evaluate(() => {
+    const el = document.querySelector('[data-home-hero] .hm-q')
+    const opts = [...el.querySelectorAll('.hm-opt')]
+    const cs = e => getComputedStyle(e)
+    const rgba = c => (c.match(/[\d.]+/g) ?? []).map(Number)
+    const fill = opts.map(o => rgba(cs(o).backgroundColor))
+    return {
+      inDecisions: !!el.closest('.hm-dec'),
+      text: el.querySelector('.hm-qrow .hm-qtext')?.textContent ?? '',
+      rowDoor: el.querySelector('.hm-qrow')?.tagName === 'BUTTON',
+      n: opts.length,
+      words: opts.map(o => o.textContent),
+      minH: Math.min(...opts.map(o => o.getBoundingClientRect().height)),
+      outline: opts.filter(o => parseFloat(cs(o).borderTopWidth) > 0 || parseFloat(cs(o).borderLeftWidth) > 0).length,
+      radius: opts.map(o => parseFloat(cs(o).borderTopLeftRadius)),
+      faint: fill.every(f => f.length === 4 ? f[3] > 0 && f[3] <= 0.08 : false),
+      wrapBoxed: (() => { const c = cs(el); return (c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent') || parseFloat(c.borderLeftWidth) > 0 || parseFloat(c.borderBottomWidth) > 0 })(),
+      chips: el.querySelectorAll('.chip').length,
+    }
+  })
+  ok(q.inDecisions && q.text.includes('Is the pack good enough'), `the question is the row's words, in the Decisions ("${q.text}")`)
+  ok(q.rowDoor, 'and the row still opens the press room')
+  ok(q.n === 3 && q.words.every(w => w.length > 2), `its three answers sit under it (${q.words.join(' / ')})`)
+  ok(q.minH >= 44, `every answer meets the 44px tap rule (${Math.round(q.minH)}px)`)
+  ok(q.outline === 0 && q.chips === 0, `the answers are subtle boxes: no outline, no chips (${q.outline} outlined, ${q.chips} chips)`)
+  ok(q.radius.every(r => r >= 4 && r <= 6), `with small corners (${q.radius.join(', ')}px)`)
+  ok(q.faint, 'and a fill only a shade off the page')
+  ok(!q.wrapBoxed, 'nothing boxes the question and its answers as a whole')
+  await page.locator('[data-home-hero] .hm-q .hm-opt').nth(1).click()
+  await page.waitForTimeout(300)
+  const viaHome = await page.evaluate(() => {
+    const g = window.rugbyStore.getState().game
+    return { left: document.querySelectorAll('[data-home-hero] .hm-q').length, save: JSON.stringify(g), answered: g.press[g.press.length - 1].answered }
+  })
+  ok(viaHome.answered && viaHome.left === 0, `a tap answers it on Home and the question goes (${viaHome.left} left)`)
+  await page.evaluate(() => { const st = window.rugbyStore; st.setState({ game: structuredClone(window.__home4) }); st.getState().touch(); st.getState().go('press') })
+  await page.waitForSelector('.pr9-opts button', { timeout: 5000 })
+  await page.locator('.pr9-opts button').nth(1).click()
+  await page.waitForTimeout(300)
+  const viaRoom = await page.evaluate(() => JSON.stringify(window.rugbyStore.getState().game))
+  ok(viaRoom === viaHome.save, `the answer on Home does exactly what the press room's does (${viaRoom.length === viaHome.save.length ? 'same length' : `${viaHome.save.length} v ${viaRoom.length}`})`)
+  await page.evaluate(() => window.rugbyStore.getState().go('home'))
+  await page.waitForSelector('[data-home-hero]', { timeout: 5000 })
+
+  // ---- THE NEXT MATCH IN WORDS (Craig, 12 Dec 11:33)
+  // Under "vs X (h) in n days": the competition and the ground on one quiet
+  // line that never wraps (a ground that does not fit is not shown), the
+  // derby or grudge hook in sentence case, the stakes, and the run as words,
+  // in the danger ink only for a run without a win. No chips anywhere on top.
+  // Planted on a copy of the save and put back before the match: the next
+  // match made the East Midlands derby, four results without a win.
+  await page.evaluate(() => {
+    const st = window.rugbyStore.getState(); const g = st.game; const me = g.userClubId
+    window.__home4 = structuredClone(g)
+    const fx = g.fixtures.filter(f => !f.played && f.week >= g.week && (f.homeId === me || f.awayId === me)).sort((a, b) => a.week - b.week)[0]
+    const key = fx.homeId === me ? 'awayId' : 'homeId'
+    const was = fx[key]
+    const lf = g.fixtures.find(f => f.week === fx.week && !f.played && (f.homeId === 'leicester' || f.awayId === 'leicester'))
+    if (lf && was !== 'leicester') { if (lf.homeId === 'leicester') lf.homeId = was; else lf.awayId = was; fx[key] = 'leicester' }
+    ;['bath', 'saracens', 'sale', 'gloucester'].forEach((o, i) => g.fixtures.push({ id: 990000 + i, compId: fx.compId === 'fr' ? 'prem' : fx.compId, week: g.week - 1 - i, season: g.season,
+      homeId: i % 2 ? me : o, awayId: i % 2 ? o : me, played: true, homeScore: i % 2 ? 12 : 27, awayScore: i % 2 ? 19 : 10, homeTries: 1, awayTries: 2 }))
+    st.touch()
+  })
+  await page.waitForSelector('[data-home-streak]', { timeout: 5000 })
+  const det = await page.evaluate(() => {
+    const m = document.querySelector('[data-home-meta]')
+    const line = e => e ? parseFloat(getComputedStyle(e).lineHeight) : 0
+    const v = m?.querySelector('.hm-venue')
+    const hook = document.querySelector('[data-home-hook]')?.textContent ?? ''
+    const streak = document.querySelector('[data-home-streak]')
+    const fx = document.querySelector('[data-home-match] .hm-fx')
+    return {
+      meta: m?.textContent ?? '', metaH: m ? m.getBoundingClientRect().height : 0, metaLine: line(m),
+      venueIn: v ? v.getBoundingClientRect().bottom <= m.getBoundingClientRect().bottom + 1 : false,
+      underFx: !!(m && fx && m.getBoundingClientRect().top >= fx.getBoundingClientRect().bottom - 1),
+      hook, shouty: hook.length > 4 && hook === hook.toUpperCase(),
+      stakes: document.querySelector('[data-home-stakes]')?.textContent ?? '',
+      streak: streak?.textContent ?? '', streakInk: streak ? getComputedStyle(streak).color : '',
+      danger: getComputedStyle(document.documentElement).getPropertyValue('--text-negative').trim(),
+      chips: document.querySelectorAll('[data-home-hero] .chip').length,
+    }
+  })
+  ok(det.meta.length > 0 && det.metaH <= det.metaLine * 1.2 && det.underFx, `the competition and the ground on one line under the fixture ("${det.meta}", ${Math.round(det.metaH)}px)`)
+  ok(det.venueIn, 'the ground fits beside the competition at 412px')
+  ok(/East Midlands Derby/.test(det.hook) && !det.shouty, `the derby hook in sentence case ("${det.hook}")`)
+  ok(det.stakes.length > 0, `the stakes line ("${det.stakes}")`)
+  ok(/4 without a win/.test(det.streak), `the run as words ("${det.streak}")`)
+  ok(det.chips === 0, `no chips on top (${det.chips})`)
+  // the danger ink: the streak's colour is the role's, whatever the skin
+  const inkOk = await page.evaluate(() => {
+    const s = document.querySelector('[data-home-streak]'); const probe = document.createElement('span')
+    probe.style.color = 'var(--text-negative)'; s.parentElement.appendChild(probe)
+    const same = getComputedStyle(probe).color === getComputedStyle(s).color; probe.remove(); return same
+  })
+  ok(inkOk, `a run without a win is in the danger ink (${det.streakInk})`)
+  // a ground too long to sit beside the competition is not shown, and the line still does not wrap
+  await page.evaluate(() => { const st = window.rugbyStore.getState(); const g = st.game; const me = g.userClubId
+    const fx = g.fixtures.filter(f => !f.played && f.week >= g.week && (f.homeId === me || f.awayId === me)).sort((a, b) => a.week - b.week)[0]
+    g.clubs[fx.homeId].stadium = 'The Extraordinarily Long Named Memorial Ground and Community Stadium'; st.touch() })
+  await page.waitForTimeout(300)
+  const long = await page.evaluate(() => {
+    const m = document.querySelector('[data-home-meta]'); const v = m.querySelector('.hm-venue')
+    return { h: m.getBoundingClientRect().height, line: parseFloat(getComputedStyle(m).lineHeight), shown: v.getBoundingClientRect().top < m.getBoundingClientRect().bottom - 2 }
+  })
+  ok(long.h <= long.line * 1.2 && !long.shown, `a ground that will not fit is left off, and the line stays one line (${Math.round(long.h)}px, shown ${long.shown})`)
+  await page.screenshot({ path: `${SHOTS}/home-match-words-412.png`, fullPage: true })
+  await page.evaluate(() => { const st = window.rugbyStore; st.setState({ game: structuredClone(window.__home4) }); st.getState().touch() })
+  await page.waitForTimeout(300)
 
   // ---- TO THE MATCH
   for (let tap = 0; tap < 8; tap++) {
