@@ -11009,6 +11009,19 @@
   "momentBody": "{pack}: {moves} join your playbook.",
   "momentOk": "Noted"
  },
+ "clash": {
+  "kicking_up": "This plan kicks far more than your philosophy asks for ({style_k}).",
+  "kicking_down": "This plan kicks far less than your philosophy asks for ({style_k}).",
+  "style_up": "This plan spreads it far wider than your philosophy asks for ({style_k}).",
+  "style_down": "This plan keeps it far tighter than your philosophy asks for ({style_k}).",
+  "tempo_up": "This plan plays far faster than your philosophy asks for ({style_k}).",
+  "tempo_down": "This plan plays far slower than your philosophy asks for ({style_k}).",
+  "aggression_up": "This plan is far more physical than your philosophy asks for ({style_k}).",
+  "aggression_down": "This plan is far softer than your philosophy asks for ({style_k}).",
+  "fresh": "The squad will be unsure of it for a few weeks.",
+  "settling": "The squad are getting used to it.",
+  "match": "The players are not sure of it yet, and it shows in attack."
+ },
  "help": {
   "jobs": {
    "reputation": {

@@ -11062,6 +11062,19 @@
   "momentBody": "{pack}: {moves} entrano nel tuo playbook.",
   "momentOk": "Ricevuto"
  },
+ "clash": {
+  "kicking_up": "Questo piano calcia molto più di quanto chieda la tua filosofia ({style_k}).",
+  "kicking_down": "Questo piano calcia molto meno di quanto chieda la tua filosofia ({style_k}).",
+  "style_up": "Questo piano allarga il gioco molto più di quanto chieda la tua filosofia ({style_k}).",
+  "style_down": "Questo piano stringe il gioco molto più di quanto chieda la tua filosofia ({style_k}).",
+  "tempo_up": "Questo piano gioca molto più veloce di quanto chieda la tua filosofia ({style_k}).",
+  "tempo_down": "Questo piano gioca molto più lento di quanto chieda la tua filosofia ({style_k}).",
+  "aggression_up": "Questo piano è molto più fisico di quanto chieda la tua filosofia ({style_k}).",
+  "aggression_down": "Questo piano è molto più morbido di quanto chieda la tua filosofia ({style_k}).",
+  "fresh": "La squadra sarà incerta per qualche settimana.",
+  "settling": "La squadra ci si sta abituando.",
+  "match": "I giocatori non ne sono ancora convinti, e in attacco si vede."
+ },
  "help": {
   "jobs": {
    "reputation": {

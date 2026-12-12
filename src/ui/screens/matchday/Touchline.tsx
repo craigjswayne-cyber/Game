@@ -8,6 +8,7 @@ import { MAX_SUBS } from '../../../game/matchEngine'
 import { PRESETS, SLIDER_INFO, sliderReadout } from '../../../game/tactics'
 import { posName, t } from '../../../game/i18n'
 import { currentPlan, planFollowed } from '../../../game/oppreport'
+import { clashWords } from '../../../game/philclash'
 import { TalkReactions } from '../../TalkReactions'
 import type { HtTone } from '../../../game/teamtalk'
 import { Glyph } from '../../glyphs'
@@ -60,6 +61,8 @@ export function TouchlinePanel({ title, showTalk, onResume, resumeLabel }: {
       .sort((a, b) => a.r - b.r)[0]
     if (poor) advice.push(t('matchday.advicePoor', { player: poor.p!.name, rating: poor.r.toFixed(1) }))
   }
+  // the plan against the philosophy (philclash.ts, M2): said once, first
+  if (isClubMatch) { const w = clashWords(game, 'match'); if (w) advice.unshift(w.join(' ')) }
   for (const e of live.events.slice(0, live.cursor)) {
     if (e.type === 'YC' && e.playerId != null && mine.onPitch.has(e.playerId) && (mine.yellowUntil.get(e.playerId) ?? 0) <= min) {
       const p = game.players[e.playerId]

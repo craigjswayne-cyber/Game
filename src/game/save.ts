@@ -1,4 +1,5 @@
 import { healBackToAcademy } from './acadcall'
+import { COACHING_STYLES } from './tactics'
 import { healWageRoom } from './grants'
 import { healRetrains } from './retrain'
 import type { CareerRow, Club, FacilityId, GameState, Player } from './model'
@@ -1137,6 +1138,12 @@ function migrateManagerAndNation(s: GameState): void {
   if (s.natFormAt != null && typeof s.natFormAt !== 'number') delete s.natFormAt
   if (s.natTerm != null && (typeof s.natTerm !== 'object' || typeof s.natTerm.nat !== 'string' || !Number.isFinite(s.natTerm.rank) || !Number.isFinite(s.natTerm.since))) delete s.natTerm
   if (s.natUnveil != null && (typeof s.natUnveil !== 'object' || typeof s.natUnveil.nat !== 'string')) delete s.natUnveil
+  // the philosophy and the plan (philclash.ts, M2): an unknown style is no
+  // style, and a damaged clash clock is no clock (the side starts afresh)
+  if (s.mgrStyle != null && (typeof s.mgrStyle !== 'string' || !COACHING_STYLES.some(st => st.id === s.mgrStyle))) delete s.mgrStyle
+  for (const c of Object.values(s.clubs ?? {}) as Club[]) {
+    if (c.clash != null && (typeof c.clash !== 'object' || typeof c.clash.sig !== 'string' || !Number.isFinite(c.clash.since))) delete c.clash
+  }
   // Pro challenges (1.9.14): damaged, the challenge is dropped, never a crash
   if (s.proChallenge != null && (typeof s.proChallenge !== 'object' || !['academy', 'shoestring', 'firesale'].includes(s.proChallenge.id) ||
     typeof s.proChallenge.clubId !== 'string' || !Number.isFinite(s.proChallenge.since) || !Number.isFinite(s.proChallenge.streak))) delete s.proChallenge

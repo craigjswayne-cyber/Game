@@ -11001,6 +11001,19 @@
   "momentBody": "{pack}: {moves} se suman a tu libro de jugadas.",
   "momentOk": "Entendido"
  },
+ "clash": {
+  "kicking_up": "Este plan patea mucho más de lo que pide tu filosofía ({style_k}).",
+  "kicking_down": "Este plan patea mucho menos de lo que pide tu filosofía ({style_k}).",
+  "style_up": "Este plan abre el juego mucho más de lo que pide tu filosofía ({style_k}).",
+  "style_down": "Este plan cierra el juego mucho más de lo que pide tu filosofía ({style_k}).",
+  "tempo_up": "Este plan juega mucho más rápido de lo que pide tu filosofía ({style_k}).",
+  "tempo_down": "Este plan juega mucho más lento de lo que pide tu filosofía ({style_k}).",
+  "aggression_up": "Este plan es mucho más físico de lo que pide tu filosofía ({style_k}).",
+  "aggression_down": "Este plan es mucho más blando de lo que pide tu filosofía ({style_k}).",
+  "fresh": "La plantilla dudará durante unas semanas.",
+  "settling": "La plantilla se está acostumbrando.",
+  "match": "Los jugadores aún no lo tienen claro y se nota en ataque."
+ },
  "help": {
   "jobs": {
    "reputation": {

@@ -478,6 +478,9 @@ export interface Player {
 }
 
 export interface Club {
+  /** the clash between this side's plan and its philosophy that it is
+   *  getting used to, and the absolute week it began (philclash.ts) */
+  clash?: { sig: string; since: number }
   id: string
   name: string
   short: string
@@ -1336,6 +1339,12 @@ export interface GameState {
    *  books.ts). Optional: an older save opens its books the first week it plays. */
   books?: import('../books').SeasonBooks
   booksPrev?: import('../books').SeasonBooks
+  /** The coaching philosophy chosen on the new-career screen (a
+   *  tactics.ts COACHING_STYLES id), the manager's for the whole career.
+   *  A game plan that pulls against it confuses the side until it is used
+   *  to it (philclash.ts, Craig 12 Dec). Absent on an older save, which
+   *  plays exactly as before. */
+  mgrStyle?: string
   /** what the dressing room makes of you, 0-100. Optional so old saves load. */
   mgrTrust?: number
   /** the manager's backstory, chosen at career creation (18B) */
