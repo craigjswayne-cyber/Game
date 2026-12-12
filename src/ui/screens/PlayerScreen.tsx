@@ -47,7 +47,7 @@ const TL_KEYS: [number, string][] = [
 import ScoutReportCard from '../ScoutReport'
 import { surname } from '../../game/surname'
 import { CountUp } from '../CountUp'
-import { Bar, Figure, FigureRow, RadioRow, RatingStrip, Ring, RingRow, Section, Sheet } from '../kit/index'
+import { Bar, Figure, FigureRow, RadioRow, RatingStrip, Reading, ReadingRow, Section, Sheet } from '../kit/index'
 import { feel } from '../audio'
 
 /** Set by the scout report's Make an offer (Scouting.tsx): the page opens
@@ -270,16 +270,18 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
       </div>
       <Sheet className="p9-sheet ln" data-p9-sheet>
       {ptab === 'profile' && <>
-      {/* ---- FITNESS, SHARPNESS AND MORALE, AS THREE RINGS ---- */}
+      {/* ---- FITNESS, SHARPNESS AND MORALE, AS PLAIN READINGS (12 Dec, fix 2:
+          they were three rings). Fitness is the one scale that matters, so
+          it alone keeps a thin bar; morale is a word in its colour. ---- */}
       <Section className="p9-gauges">
-        <RingRow>
-          <Ring size={52} pct={p.cond / 100} centre={`${Math.round(p.cond)}`} label={t('player.fitness')} title={t('player.fitnessTitle')}
+        <ReadingRow>
+          <Reading value={Math.round(p.cond)} bar={p.cond} label={t('player.fitness')} title={t('player.fitnessTitle')}
             tone={p.cond >= 90 ? 'action' : p.cond >= 72 ? 'gold' : 'danger'} />
-          <Ring size={52} pct={p.sharp / 100} centre={`${Math.round(p.sharp)}`} label={t('player.sharpness')} title={t('player.sharpnessTitle')}
+          <Reading value={Math.round(p.sharp)} label={t('player.sharpness')} title={t('player.sharpnessTitle')}
             tone={p.sharp >= 80 ? 'action' : p.sharp >= 55 ? 'gold' : 'danger'} />
-          <Ring size={52} pct={p.morale / 10} centre={`${Math.round(p.morale * 10)}`} label={`${t('player.morale')} · ${moraleWord(p.morale)}`} title={t('player.moraleTitle')}
+          <Reading value={moraleWord(p.morale)} word label={t('player.morale')} title={t('player.moraleTitle')}
             tone={p.morale >= 6 ? 'action' : p.morale >= 5 ? 'gold' : 'danger'} />
-        </RingRow>
+        </ReadingRow>
       </Section>
 
       {/* ---- THE FORM STRIP (owner, v1.2.7: "is he declining or did he have a

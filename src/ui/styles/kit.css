@@ -154,6 +154,11 @@
 .k-read-v.danger { color: var(--text-negative); }
 .k-read-v.info { color: var(--info); }
 .k-track.k-read-bar { height: 4px; max-width: 120px; }
+.app .content .k-read .k-track.k-read-bar > i { background: var(--text-secondary); }
+.app .content .k-read .k-track.k-read-bar > i.action { background: var(--primary); }
+.app .content .k-read .k-track.k-read-bar > i.gold { background: var(--gold); }
+.app .content .k-read .k-track.k-read-bar > i.danger { background: var(--danger); }
+.app .content .k-read .k-track.k-read-bar > i.info { background: var(--info); }
 .k-read-l { font-size: 0.8125rem; color: var(--t-label, var(--text-secondary)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---- bars: a label, a track, a figure ---- */

@@ -62,9 +62,6 @@
 
 /* the rings: 52px, the figure 15 in the condensed face */
 .app .content .p9-sheet.ln .p9-gauges { padding-top: 16px; }
-.app .content .p9-sheet.ln .k-ring > b { font-family: var(--t-fig); font-size: var(--t-b1); font-weight: 700; color: var(--t-value); }
-.app .content .p9-sheet.ln .k-ring-l { font-size: var(--t-b3); color: var(--t-label); text-align: center; }
-.app .content .p9-sheet.ln .k-ring-t { stroke: color-mix(in srgb, var(--text-primary) 12%, transparent); }
 
 /* the last ten: ten places, quiet bars, green for a good game and gold for a
    poor one; the figures are each bar's own (title and the strip's label) */

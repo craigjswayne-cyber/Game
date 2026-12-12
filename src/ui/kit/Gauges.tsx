@@ -27,14 +27,14 @@ export interface ReadingProps {
 }
 
 /** A READING AS PLAIN TYPE (12 Dec, fix 2): the figure or a status word in
- *  its colour, a quiet label under it, and at most one thin bar. It replaced
+ *  its colour, a quiet label under it, and at most one thin bar under that. It replaced
  *  the progress ring, which drew a circle round a number that said it all. */
 export function Reading({ value, label, tone, word, bar, help, title, className }: ReadingProps) {
   return (
     <div className={`k-read${className ? ' ' + className : ''}`} title={title}>
       <b className={`k-n k-read-v${word ? ' w' : ''}${tone ? ' ' + tone : ''}`}>{value}</b>
-      {bar != null && <span className="k-track k-read-bar" aria-hidden><i className={tone ?? ''} style={{ width: `${clamp01(bar / 100) * 100}%` }} /></span>}
       {help ? <span className="k-fig-lr"><span className="k-read-l">{label}</span><Help id={help} /></span> : <span className="k-read-l">{label}</span>}
+      {bar != null && <span className="k-track k-read-bar" aria-hidden><i className={tone ?? ''} style={{ width: `${clamp01(bar / 100) * 100}%` }} /></span>}
     </div>
   )
 }
