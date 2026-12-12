@@ -6,7 +6,7 @@ import { CrestT, Stars, TwoStep } from '../components'
 import { statusOf } from '../../game/gametime'
 import { today } from '../../game/days'
 import { t } from '../../game/i18n'
-import { Band, Bar, Figure, FigureRow, Help, Notes, Section, Sheet, Tag } from '../kit/index'
+import { Band, Bar, Help, Notes, Section, Sheet, Tag } from '../kit/index'
 import { Door, MkHead, Steps, Versus, Who, windowClock } from '../marketParts'
 
 /** A bid for one of your players, and you are answering it now (feedback 10E).
@@ -103,15 +103,16 @@ export default function Offers({ focus }: { focus?: number }) {
               <span className="of-ca"><Stars ca={p.ca} /></span>
             </span>
           </Door>
-          <FigureRow layout="grid" cols={3}>
-            <Figure still value={days} tone={deadline ? 'danger' : undefined} label={t('transfers.bidDays')} />
-            <Figure value={fmtMoney(p.value)} label={t('squad.colValue')} />
-            <Figure value={`${over > 0 ? '+' : over < 0 ? '-' : ''}${fmtMoney(Math.abs(over))}`} trend={over > 0 ? 'up' : over < 0 ? 'down' : 'flat'}
-              tone={over < 0 ? 'danger' : undefined} label={t(over > 0 ? 'world.ofOverL' : over < 0 ? 'world.ofUnderL' : 'world.ofAtL')} />
-            <Figure value={fmtWage(p.wage)} unit={t('common.perWeek')} label={t('search.colWage')} />
-            <Figure still value={contractYear(p.contractEnds)} label={t('search.colUntil')} />
-            <Figure still value={p.age} label={t('squad.colAge')} />
-          </FigureRow>
+          {/* TWO QUIET LINES, NOT SIX FIGURES (12 Dec, fix 1): the deadline
+              and the bid against his value first, what he is on under it */}
+          <div className="of-facts" data-of-facts>
+            <div>{t('transfers.bidDays')} <b className={deadline ? 'danger' : undefined}>{days}</b>
+              {' · '}{t('squad.colValue')} <b>{fmtMoney(p.value)}</b>
+              {' · '}{t(over > 0 ? 'world.ofOverL' : over < 0 ? 'world.ofUnderL' : 'world.ofAtL')} <b className={over < 0 ? 'danger' : undefined}>{`${over > 0 ? '+' : over < 0 ? '-' : ''}${fmtMoney(Math.abs(over))}`}</b></div>
+            <div>{t('search.colWage')} <b>{fmtWage(p.wage)}{t('common.perWeek')}</b>
+              {' · '}{t('search.colUntil')} <b>{contractYear(p.contractEnds)}</b>
+              {' · '}{t('squad.colAge')} <b>{p.age}</b></div>
+          </div>
           {/* the bid against his value: the bar is the bid, the tick his value */}
           <Bar className="of-bar" value={shownMoney(o.fee)} max={Math.max(shownMoney(o.fee), shownMoney(p.value)) * 1.12} tick={shownMoney(p.value)}
             tone={over < 0 ? 'danger' : 'gold'} title={t('world.ofValuedAt', { value: fmtMoney(p.value) })} />

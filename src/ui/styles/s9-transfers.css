@@ -315,6 +315,10 @@
 .of-ca { flex: none; }
 .app .content .ln .k-figs.grid { gap: 16px 8px; }
 .of-bar { margin-top: 16px; padding: 0; }
+/* the bid's facts as two quiet lines (12 Dec, fix 1) */
+.app .content .ln .of-facts { display: flex; flex-direction: column; gap: 4px; font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); }
+.app .content .ln .of-facts b { font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .ln .of-facts b.danger { color: var(--text-negative); }
 .of-answer { display: flex; flex-direction: column; gap: 12px; }
 .of-state .mk-steps { flex: 1 1 auto; }
 .of-clear { padding: 0 20px; }
