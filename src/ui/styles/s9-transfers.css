@@ -380,6 +380,11 @@
 .app .content .ln .jb-head .k-ring > b.w { padding: 0 6px; line-height: 1.1; }
 /* the one line of voice a job keeps */
 .app .content .ln .jb-voice { font-size: var(--t-b1); line-height: 1.4; color: var(--t-value); }
+/* a club's facts in a line (12 Dec, fix 1) */
+.app .content .ln .jb-facts { font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); }
+.app .content .ln .jb-facts b { font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .ln .jb-facts b.gold { color: var(--gold); }
+.app .content .mk-head .mk-sub.jb-rec { padding-top: 4px; flex-wrap: wrap; }
 .app .content .ln .jb-shut { font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--text-negative); }
 .jb-aim { display: flex; align-items: flex-start; gap: 12px; }
 .app .content .ln .jb-aim-l { flex: none; padding-top: 2px; max-width: 6.5em; font-size: var(--t-b3); line-height: 1.2; color: var(--t-label); }

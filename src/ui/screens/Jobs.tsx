@@ -7,7 +7,7 @@ import { squadValue } from '../../game/analysis'
 import { leaguePos } from '../../game/schedule'
 import { Crest } from '../components'
 import { ord, t, compLabel } from '../../game/i18n'
-import { Bar, Figure, FigureRow, Help, Notes, Ring, Section, Sheet, Tag, Timeline } from '../kit/index'
+import { Bar, Help, Notes, Ring, Section, Sheet, Tag, Timeline } from '../kit/index'
 import { MkHead } from '../marketParts'
 import '../styles/s9-transfers.css'
 
@@ -80,12 +80,11 @@ export default function Jobs() {
       </div>
     )
   }
+  // the club in one quiet line, not three figures (12 Dec, fix 1)
   const clubFigures = (club: Club) => (
-    <FigureRow>
-      <Figure size="sm" still value={club.rep} label={t('world.jbClubRepL')} />
-      <Figure size="sm" value={fmtMoney(squadValue(game, club.id))} label={t('world.jbSquadL')} />
-      <Figure size="sm" value={fmtMoney(club.budget)} tone="gold" label={t('transfers.budget')} />
-    </FigureRow>
+    <div className="jb-facts" data-jb-facts>
+      {t('world.jbClubRepL')} <b>{club.rep}</b> · {t('world.jbSquadL')} <b>{fmtMoney(squadValue(game, club.id))}</b> · {t('transfers.budget')} <b className="gold">{fmtMoney(club.budget)}</b>
+    </div>
   )
 
   const jobCard = ({ v, club }: typeof vacancies[number]) => {
@@ -192,17 +191,15 @@ export default function Jobs() {
 
   return (
     <>
-      {/* THE HEAD (2.0): reputation and what it is built on, as figures,
-          and the bar to the test the unions set */}
+      {/* THE HEAD (2.0): reputation and what it is built on, as one quiet
+          line (12 Dec, fix 1: they were four figures), and the bar to the
+          test the unions set */}
       <MkHead className="jb-head9" data-jb-lead
         state={<span className="mk-state">{t(game.unemployed ? (game.natTeam ? 'world.jbNoClubJob' : 'world.jbBetweenJobs') : 'world.jbMarket')}</span>}
-        help={<Help id="jobs.reputation" />}
-        figs={[
-          { key: 'rep', v: <>{rep}<small>/95</small></>, l: t('world.jbRepL') },
-          { key: 'm', v: game.mgr.m, l: t('world.jbMatchesL') },
-          { key: 'w', v: <>{pct}<small>%</small></>, l: t('world.jbWonL') },
-          { key: 'tr', v: game.mgr.trophies.length, tone: game.mgr.trophies.length ? 'gold' : undefined, l: t('world.jbTrophiesL') },
-        ]}>
+        help={<Help id="jobs.reputation" />}>
+        <div className="mk-sub jb-rec" data-jb-rec>
+          <span>{t('world.jbRepL')} <b>{rep}/95</b> · {t('world.jbMatchesL')} <b>{game.mgr.m}</b> · {t('world.jbWonL')} <b>{pct}%</b> · {t('world.jbTrophiesL')} <b className={game.mgr.trophies.length ? 'gold' : undefined}>{game.mgr.trophies.length}</b></span>
+        </div>
         {!game.natTeam && <Bar className="jb-test" label={t('world.jbTestBar')} value={rep} max={95} tick={64} figure={64} tone="info" />}
       </MkHead>
       {offer && (
