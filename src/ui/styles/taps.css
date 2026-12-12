@@ -137,6 +137,6 @@ html:not(#tap1) .app :where(.content:not(.ticker):not([data-screen="training"]),
 
 /* the quiet button (.btn.ghost) lost its outline in the no-boxes pass; the
    box is its sign now, words in the action colour */
-.app .content:not(.ticker):not([data-screen="training"]) .btn.ghost { color: var(--primary); min-height: 40px; }
+.app .content:not(.ticker):not([data-screen="training"]) .btn.ghost { color: var(--primary); min-height: 44px; }
 .app .content:not(.ticker):not([data-screen="training"]) .btn.ghost.warn,
 .app .content:not(.ticker):not([data-screen="training"]) .btn.ghost.danger { color: var(--text-negative); }
