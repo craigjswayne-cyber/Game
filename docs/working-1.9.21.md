@@ -718,7 +718,7 @@ Fixed in the code:
 - **rivalbidprobe**: the Player screen filled the terms box with personalTermsDemand, but signOnTerms judges against buyTermsDemand (rounded up to £50), so offering exactly what the camp opened at could be turned down as too low. The box now opens at buyTermsDemand; the probe offers that figure.
 - **frenchprobe**: ten French entries had a breakable space before : ! ? (no-break space now).
 - **handbookprobe**: the TMO entry still said "roughly a third" are chalked off; TMO_OVERTURN has been 0.14 since 11 Dec. Six languages now say about one in seven.
-- **valuationprobe**: MINUTES_CENTRE 0.015 to 0.0015, re-centred on the 2026-27 young pros (the term read -0.0136 against a bound of 0.01; now -0.0001).
+- **valuationprobe**: the probe computed the minutes term with a flat -0.10 for a man with two starts or fewer, but ageing.ts has scaled that by his benchDrag since 1.8.0. Read as the game applies it, the term averaged -0.0100 on the 2026-27 young pros; MINUTES_CENTRE 0.015 to 0.005 puts it at 0.0000. (A first attempt at 0.0015, centred on the probe's old formula, pushed freeagentcap over its bounds, 9.27 stars a window week against 7; at 0.005 it reads 5.93.)
 Stale expectations, with the reason in each probe:
 - **fixprobe**: the kicking order moved to Leadership on the Team screen on 11 Dec; the probe's list of controls now knows it.
 - **careerloop**: World Rugby dropped the home weighting from 1 July 2026 (natrank.ts HOME_EDGE 0), so a home draw between equals moves nothing.
@@ -728,4 +728,8 @@ Stale expectations, with the reason in each probe:
 - **exileprobe**: the sacked manager's physio was checked against a fixed 25-point week; this man's own recovery is 26. Now paired: a level-3 physio and none give the same week (66 and 66).
 Not fixed tonight, needing the owner's call:
 - **teamtalkprobe** (3 balance checks) and **favprobe** (close games, the referee): the misses shipped as known at 17:28; they need tuning runs against decisionprobe.
-- **capprobe**: the division's biggest spender sits at 94% of the cap, against a 95% floor; the cap is the median bill times 1.16 (cap.ts CAP_OVER_MEDIAN), and moving that moves every division's economy.
+- **capprobe** (fixed later on the owner's order): CAP_OVER_MEDIAN 1.16 to 1.145, a small economy shift. Every division's median-rule cap is about 1.3% lower; the opening floor still keeps every club out of breach. The Premiership's biggest spender is now at 95% (94%). 1.14 left 13 of 123 clubs over the line after five seasons (limit 12); 1.145 leaves 9 (6 at 1.16). The probe now reads the constant instead of a hard-coded 1.16. econparity, freeagentcap, hoardprobe and squad2627probe pass with it.
+
+### favprobe and teamtalkprobe, tried and not changed
+- **favprobe**: with STRENGTH.refLevel 0.6 (from 0.33) the referee adds +2.7 points of upsets (se 0.8) and every check passes, close games included; but favourites fall to 68.6% and away to 69.2%, under the 70-75 and 71-78 bands (they pass only by the probe's one-standard-error widening). refLevel 0.45 moved the referee only to +1.3. Adding pow 3.0 and more game management did not bring favourites back (68.5%) and the plan dropped to +1.5. Every extra point of upsets from a source comes off the favourites, the trade written down at 09:21; not changed without the owner's choice between the two.
+- **teamtalkprobe**: the even-game swing (20.9pp), a wrong talk costing an underdog less than an even side (6.5pp against 12.8pp) and a habit of silence costing 8.6pp (limit 8) all come from the edge's power of 2.8 amplifying small multipliers. Each needs tuning runs against decisionprobe's talk band; not changed tonight.
