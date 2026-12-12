@@ -14,7 +14,7 @@ import { logDecision } from '../model'
 import { clamp } from '../rng'
 import { askBoard, type BoardAsk } from '../boardroom'
 import { historyWeight } from '../history'
-import { boardTarget, chairSwing } from '../chairman'
+import { boardStature, boardTarget, chairSwing, squadDepth } from '../chairman'
 import { t, tIn } from '../i18n'
 import { runSpotlight } from './training'
 import { mgrMilestones } from './news'
@@ -390,8 +390,15 @@ export function boardReaction(state: GameState, fx: Fixture, delegated = false) 
   const isHome = fx.homeId === club.id
   const us = isHome ? fx.homeScore : fx.awayScore
   const them = isHome ? fx.awayScore : fx.homeScore
-  const oppRep = state.clubs[isHome ? fx.awayId : fx.homeId]?.rep ?? 70
-  const diff = (oppRep - club.rep) / 25
+  const oppId = isHome ? fx.awayId : fx.homeId
+  const oppRep = state.clubs[oppId]?.rep ?? 70
+  // WHO WAS STRONGER ON PAPER (1.9.21, owner 12 Dec): the squads, not the
+  // names. A big name with a mid-table squad lost to a smaller name with a
+  // better one and the board read it as a shock. The two squads' depth
+  // (chairman.ts squadDepth), twelve points of ability counting as the
+  // twenty-five of stature it replaces; the names where either has no squad.
+  const depthMe = squadDepth(state, club.id), depthOpp = state.clubs[oppId] ? squadDepth(state, oppId) : 0
+  const diff = depthMe > 0 && depthOpp > 0 ? clamp((depthOpp - depthMe) / 12, -1.5, 1.5) : (oppRep - club.rep) / 25
   // derbies echo in the boardroom; an earned rivalry or a return to a club
   // that remembers you echoes a little (history.ts, never above 1.3)
   const derbyF = fx.derby ? 1.8 : historyWeight(state, fx)
@@ -444,7 +451,7 @@ export function boardReaction(state: GameState, fx: Fixture, delegated = false) 
   // and THE MAN IN THE CHAIR (chairman.ts): a stability chairman is a shade
   // calmer about a result, an ambitious one a shade louder, and a newcomer's
   // board is in a hurry. Hidden, and a tenth either way at most.
-  const patienceF = boardPatience(club.rep) * chairSwing(state)
+  const patienceF = boardPatience(boardStature(state, club.id)) * chairSwing(state)
   // THE SEASON PLAN (1.8.2, seasonplan.ts): the competition the manager put
   // first is watched harder, the one he put last more gently. 1 with no plan.
   const prioF = boardPriorityF(state, fx.compId)
@@ -671,7 +678,8 @@ export function boardReadsTheTable(state: GameState, lean = 1) {
   // the aim for the kind of job this is (chairman.ts), not stature alone
   const objPos = Math.min(boardTarget(state, club.id).pos, tableLen)
   const devFrac = (posNow - objPos) / Math.max(1, tableLen - 1)
-  const patience = boardPatience(club.rep)
+  // judged by what the squad is, not the name alone (chairman.ts boardStature)
+  const patience = boardPatience(boardStature(state, club.id))
   const floor = clamp(30 - patience * 14, 2, 26)
   const target = clamp(70 - devFrac * 108, floor, 96)
   // AT MOST 40% OF THE WAY IN ONE READING (1.9.0, was 62%). A giant's board

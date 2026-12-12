@@ -513,7 +513,13 @@ export default function Supporter() {
   // owned AND already applied to this career - an unapplied one still has a button
   row('charter', ownsCharter && !(inCareer && !!game && !game.uncapped),
       <Row icon="pen" title={t('store.charter')} line={t('store.charterLine')} msg={msgs[CHARTER_SKU]}
-        right={ownsCharter ? <OwnedChip /> : <BuyBtn sku={CHARTER_SKU} busy={isBusy(CHARTER_SKU)} onBuy={() => void buyNC(CHARTER_SKU)} />}>
+        right={ownsCharter ? <OwnedChip /> : <BuyBtn sku={CHARTER_SKU} busy={isBusy(CHARTER_SKU)} onBuy={() => void buyNC(CHARTER_SKU, inCareer ? () => { signCharter() } : undefined)} />}>
+        {/* BOUGHT IN A CAREER MEANS ON IN THAT CAREER (player report, 12 Dec,
+            1.9.21: "I bought the one time salary cap remover. The purchase has
+            not been applied to the save"). Paying is the confirmation, so a
+            purchase made with a career open now signs it on that career at
+            once. The two-tap Activate stays for a receipt already owned and
+            a new save, which is the case it was built for. */}
         {/* ALREADY PAID FOR MEANS ACTIVATE, NOT PAY AGAIN (owner, v1.1.13: "if
             they've paid for it previously and started a new game it should be
             an activate option. but not pay again").

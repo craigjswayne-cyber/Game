@@ -246,9 +246,10 @@ export function standingAim(state: GameState, clubId: string): BoardAim {
 const SHIFT: Record<JobProfile, number> = { giant: -1, fallen: -1, newcomer: -1, academy: 1, troubled: 1, minnow: 0, steady: 0 }
 
 /**
- * The target this board would set this club today: the standing's rung, one
- * rung up or down for the kind of job it is, and one easier for a squad that
- * is not up to it. Read live; the season's own target is stamped from it
+ * The target this board would set this club today: the first rung at or
+ * below its squad's rank in the league (1.9.21), eased a rung for a job in
+ * trouble or an academy; the standing's rung, moved for the kind of job,
+ * where there is no league rank. Read live; the season's own target is stamped from it
  * (setSeasonAim) so it holds all year.
  */
 export function chooseAim(state: GameState, clubId: string): BoardAim {
@@ -256,19 +257,26 @@ export function chooseAim(state: GameState, clubId: string): BoardAim {
   const base = standingAim(state, clubId)
   if (ARC_OFF.on || !club) return base
   const steps = aimLadder(state, club.leagueId)
-  const i = steps.findIndex(s => s.rung === base.rung)
-  let j = Math.max(0, Math.min(steps.length - 1, i + SHIFT[profileOf(state, clubId)]))
-  // A BOARD THAT HAS LOOKED AT ITS OWN SQUAD (owner, 1.8.14: "expect a bit
-  // less"). When the aim is in the top half and the squad ranks two or more
-  // places below it, the aim drops one rung; and a title is only demanded of
-  // the best squad (1.8.15: the second-best squad asked for the title was
-  // asked for a three-in-four failure). The terraces do not lower theirs
-  // (season.ts, terraces.ts).
-  const n = leagueShape(state, club.leagueId).n
+  // THE AIM IS SET BY THE SQUAD'S RANK (1.9.21, owner 12 Dec: "mid-table
+  // careers swing too hard"). Stature set the aim and the squad only ever
+  // lowered it one step (Bayonne, stature 79 and the tenth-best squad of
+  // fourteen, was asked for the top half before that step). The board now
+  // looks at where its squad ranks in the league and asks for the first rung
+  // of the league's own ladder (aimLadder, 2.0) at or below that place: the
+  // best squad the title, the second the final (or the top two), then the
+  // top four, the play-offs, the top half or top N, and the rest to stay up.
+  // The kind of job can only make the aim easier from there (a club in
+  // trouble, an academy); a giant or a newcomer asks no more than its squad
+  // can give. The standing (reputation, budget, last finish) sets the aim
+  // only where there is no league rank to read.
   const rank = squadRank(state, clubId)
-  const short = rank != null && ((steps[j].pos <= n / 2 && rank - steps[j].pos >= 2) || (steps[j].pos === 1 && rank > 1))
-  if (short) j = Math.min(steps.length - 1, j + 1)
-  return steps[j]
+  if (rank != null) {
+    let r = steps.findIndex(s => s.pos >= rank)
+    if (r < 0) r = steps.length - 1
+    return steps[Math.max(0, Math.min(steps.length - 1, r + Math.max(0, SHIFT[profileOf(state, clubId)])))]
+  }
+  const i = steps.findIndex(s => s.rung === base.rung)
+  return steps[Math.max(0, Math.min(steps.length - 1, i + SHIFT[profileOf(state, clubId)]))]
 }
 
 /**
@@ -393,16 +401,37 @@ export function migrateBoardAim(state: GameState): void {
   }
 }
 
-/** Where a club's squad stands in its league on paper: the mean current
- *  ability of its best 23 senior men, ranked. Null outside a league. */
+/**
+ * THE STATURE THE BOARD JUDGES BY (1.9.21, owner 12 Dec: board targets by
+ * the club's strength rank). A board's patience and the weight it gives a
+ * result were read off the club's name alone (rep), so a big name with the
+ * tenth-best squad in its league was judged like a contender every week. The
+ * board now judges by the smaller of the name and what the squad's rank in
+ * its league would make it: the best squad reads 93, the worst 48, in a
+ * straight line. A club whose squad matches its name is judged as before.
+ */
+export function boardStature(state: GameState, clubId: string): number {
+  const club = state.clubs[clubId]
+  const rep = club?.rep ?? 60
+  const n = state.comps[club?.leagueId ?? '']?.teamIds?.length ?? 0
+  const rank = squadRank(state, clubId)
+  if (rank == null || n < 2) return rep
+  return Math.min(rep, 93 - ((rank - 1) / (n - 1)) * 45)
+}
+
+/** A club's squad on paper: the mean current ability of its best 23 senior men. */
+export function squadDepth(state: GameState, id: string): number {
+  const ca = (state.clubs[id]?.players ?? []).map(pid => state.players[pid]).filter(p => p && !p.acad).map(p => p.ca).sort((a, b) => b - a).slice(0, 23)
+  return ca.length ? ca.reduce((a, b) => a + b, 0) / ca.length : 0
+}
+
+/** Where a club's squad stands in its league on paper (squadDepth), ranked.
+ *  Null outside a league. */
 function squadRank(state: GameState, clubId: string): number | null {
   const club = state.clubs[clubId]
   const ids = state.comps[club?.leagueId ?? '']?.teamIds
   if (!club || !ids?.includes(clubId)) return null
-  const depth = (id: string) => {
-    const ca = (state.clubs[id]?.players ?? []).map(pid => state.players[pid]).filter(p => p && !p.acad).map(p => p.ca).sort((a, b) => b - a).slice(0, 23)
-    return ca.length ? ca.reduce((a, b) => a + b, 0) / ca.length : 0
-  }
+  const depth = (id: string) => squadDepth(state, id)
   const mine = depth(clubId)
   return 1 + ids.filter(id => id !== clubId && depth(id) > mine).length
 }

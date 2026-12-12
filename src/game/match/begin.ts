@@ -8,7 +8,7 @@ import { analystShift, readCosts, respectLayers, styleStaleness } from '../oppco
 import { derbyName, isDerby } from '../rivalries'
 import { analystEdge, settleAnalyst } from '../analyst'
 import { venueEffect, HOME_EDGE } from '../venue'
-import { clamp, gauss, mulberry32, type Rng } from '../rng'
+import { clamp, gauss, hashString, mulberry32, type Rng } from '../rng'
 import { DEFAULT_LINEOUT, DEFAULT_SCRUM, playbookOf } from '../playbook'
 import { calledIds, callsOf } from '../moves'
 import { adaptMap, tallyCalls } from '../armsrace'
@@ -18,6 +18,8 @@ import { teamShort } from './selection'
 import { frontRowCover, homeCrowdLean, refFor } from './referee'
 import { dealTheDay } from './day'
 import { lateWithdrawal } from './incidents'
+import { ATK_STYLES, DEF_STYLES, MATCHUP, stylesOf } from '../styles'
+import { archetypeOf } from '../oppcoach'
 import { noteSpecialists, recomputeSideUnits } from './field'
 import { type SideCtx, type SideMods, layer, refPenPrice } from './side'
 import { mkSide, weatherUnits } from './setup'
@@ -539,6 +541,17 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
       }
     }
   }
+  // THE UNDERDOG SETS UP TO STOP THEM (1.9.21, owner 12 Dec 09:23: upsets
+  // should come from "opposition tactics", an underdog whose plan suits the
+  // matchup). Between two AI sides the weaker one's coach often builds his
+  // week around the favourite: he picks the defence that best meets their
+  // attack and the attack that best gets at their defence (styles.ts
+  // MATCHUP). A favourite plays its own game. A stubborn
+  // coach seldom (one week in five); a reader of the game (analyst) four in
+  // five, a reactive one three in five, and only when his side is clearly the weaker on
+  // the day's units. Off a hash of the fixture, no draw. Matches with the
+  // manager in them are left to oppcoach.ts, which already counters him.
+  if (!ctx.isUser && DOG_PLAN.on) underdogPlan(state, fx, home, away)
   // ONE CANONICAL BUILD AT KICK-OFF (1.8.16): the day, the respect, the
   // rematch and the analyst each layer onto the units one multiplication at a
   // time, and the rebuild multiplies the same mods in another order, so the two
@@ -566,3 +579,27 @@ export function shirtNumber(side: SideCtx, id: number): number | undefined {
   return i >= 0 ? i + 1 : undefined
 }
 
+/** A probe hook (favprobe): the underdog's plan, off when a probe measures what it adds. The game never writes it. */
+export const DOG_PLAN: { on: boolean } = { on: true }
+
+/** the weaker AI side's coach sets his defence to meet the favourite's attack
+ *  (see beginMatch); writes the side's defOver, which the rebuild reads */
+function underdogPlan(state: GameState, fx: Fixture, home: SideCtx, away: SideCtx) {
+  const power = (s: SideCtx) => s.units.attack * 0.55 + s.units.defence * 0.3 + s.units.breakdown * 0.15
+  const [dog, fav] = power(home) <= power(away) ? [home, away] : [away, home]
+  const gap = power(fav) / Math.max(1, power(dog)) - 1
+  if (gap < 0.02) return
+  const club = state.clubs[dog.teamId]
+  const favSty = stylesOf(state, state.clubs[fav.teamId]), mine = stylesOf(state, club)
+  if (!club || !favSty || !mine) return
+  const arch = archetypeOf(dog.teamId, club.rep ?? 78)
+  const p = arch === 'analyst' ? 0.8 : arch === 'reactive' ? 0.6 : 0.2
+  if ((hashString(`${state.seed}|${fx.id}|dogplan`) % 1000) / 1000 >= p) return
+  let best = DEF_STYLES[0]
+  for (const d of DEF_STYLES) if (MATCHUP[favSty.atk][d] < MATCHUP[favSty.atk][best]) best = d
+  if (MATCHUP[favSty.atk][best] < MATCHUP[favSty.atk][mine.def]) dog.defOver = best
+  // and the attack that best gets at their defence (a pod side keeps its shape)
+  let atk = ATK_STYLES[0]
+  for (const a of ATK_STYLES) if (MATCHUP[a][favSty.def] > MATCHUP[atk][favSty.def]) atk = a
+  if (atk !== 'pods' && MATCHUP[atk][favSty.def] > MATCHUP[mine.atk][favSty.def]) dog.atkOver = atk
+}

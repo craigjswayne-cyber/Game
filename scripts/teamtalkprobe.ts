@@ -9,8 +9,11 @@
  *
  * This holds the rule:
  *
- *   1. no talk spends a draw of the shared match rng, and a match nobody
- *      spoke in is the match it always was (the units do not move)
+ *   1. a talk stirs the dice from the moment it is given (1.9.21, Stage 1:
+ *      every manager decision does, day.ts stirDice): one draw from the
+ *      stream it found, a new stream after it, and the same talk on the same
+ *      match replays to the same afternoon, so a reload cannot reroll it. A
+ *      kick-off rebuild with nobody spoken to leaves the units as they were
  *   2. every man in the 23 reacts, in plain words from the dictionary, with
  *      no number and no trait name in them
  *   3. the room is read: in each classic situation the right tone helps and
@@ -29,6 +32,7 @@ import { newGame } from '../src/game/newgame'
 import { applyPreTalk, applyTeamTalk, beginMatch, lineupFor, openDressingRoom, playHalf, paperOverall, recomputeSideUnits, talkListen, type LiveCtx } from '../src/game/matchEngine'
 import { HT_TONES, PRE_TONES, TALK_CAP, TALK_CAP_MAX, baseState, bestTone, logPreTalk, roomMood, silenceReads, silenceWeight, talkFactor, talkReads, talkSetting, type HtTone, type PreTone, type TalkSetting } from '../src/game/teamtalk'
 import { mulberry32 } from '../src/game/rng'
+import { STIR } from '../src/game/match/day'
 import { processWeekAndAdvance, userFixtureThisWeek, weekRng } from '../src/game/season'
 import type { Fixture, GameState } from '../src/game/model'
 import { ok, done } from './lib/probe'
@@ -41,8 +45,15 @@ const mineOf = (ctx: LiveCtx) => ctx.home.teamId === ctx.userSideId ? ctx.home :
 const userFx = (g: GameState) => g.fixtures.filter(f => (f.homeId === g.userClubId || f.awayId === g.userClubId) && g.clubs[f.homeId] && g.clubs[f.awayId])
 
 // ---------------------------------------------------------------------------
-console.log('--- 1. no shared-rng draws; a silent room is the match it always was')
+console.log('--- 1. a talk stirs the dice from that point, and a reload replays it')
 {
+  // THE STAGE 1 RULE (1.9.21, feedback of 8 Dec: "if you make a change
+  // before, you already know who gets the yellow"). Until 1.9.20 this asserted
+  // that a talk drew nothing from the match rng, so a talk changed the units
+  // and met the very same rolls. Every manager decision now takes one draw,
+  // mixes it with what was decided and reseeds the match from there (day.ts
+  // stirDice), on purpose. What must hold: one draw and no more, a new stream
+  // after it, and the same talk on the same match is the same match twice.
   const g = clone(base)
   const fx = userFx(g)[0]
   let draws = 0
@@ -55,16 +66,28 @@ console.log('--- 1. no shared-rng draws; a silent room is the match it always wa
   ok(JSON.stringify(mine.units) === before, 'a rebuild at kick-off with nobody spoken to leaves the units exactly as they were')
   const d0 = draws
   applyPreTalk(g, ctx, 'fire')
-  ok(draws === d0, `the pre-match talk drew nothing from the match rng (${draws - d0})`)
+  ok(draws === d0 + 1 && ctx.rng !== rng, `the pre-match talk stirs the dice: one draw from the stream it found (${draws - d0}), a new stream from there`)
   playHalf(g, ctx)
-  const d1 = draws
+  const half = ctx.rng
+  let d1 = 0
+  const counted = () => { d1++; return half() }
+  ctx.rng = counted
   applyTeamTalk(g, ctx, 'criticise')
-  ok(draws === d1, `the half-time talk drew nothing from the match rng (${draws - d1})`)
-  // and the same talk on the same match twice is the same reactions twice
-  const g2 = clone(base)
-  const ctx2 = beginMatch(g2, fx, mulberry32(99), true)
-  applyPreTalk(g2, ctx2, 'fire')
-  ok(JSON.stringify(ctx2.preReads) === JSON.stringify(ctx.preReads), 'the same talk to the same room lands the same way every time')
+  ok(d1 === 1 && ctx.rng !== counted, `the half-time talk stirs them too: one draw (${d1}), a new stream for the second half`)
+  // a reload: the same talks on the same match, played through twice, are the same match
+  const replay = (pre: PreTone, ht: HtTone) => {
+    const w = clone(base)
+    const c = beginMatch(w, userFx(w)[0], mulberry32(99), true)
+    applyPreTalk(w, c, pre)
+    playHalf(w, c)
+    applyTeamTalk(w, c, ht)
+    playHalf(w, c)
+    return { reads: JSON.stringify(c.preReads), match: JSON.stringify([c.home.score, c.away.score, c.events.map(e => [e.min, e.type, e.k, e.playerId])]) }
+  }
+  const a = replay('fire', 'criticise'), b = replay('fire', 'criticise')
+  ok(a.reads === b.reads, 'the same talk to the same room lands the same way every time')
+  ok(a.match === b.match, 'and the same talks on the same match replay to the same afternoon, line for line (a reload rerolls nothing)')
+  ok(replay('calm', 'criticise').match !== a.match, 'a different talk is a different afternoon from the moment it is given')
 }
 
 // ---------------------------------------------------------------------------
@@ -216,6 +239,14 @@ function world(club: string, seed: number) {
 }
 
 const N = QUICK ? 60 : 220
+// THE SAME DICE FOR ALL THREE ARMS (1.9.21). Under the Stage 1 rule a talk
+// stirs the dice from the moment it is given (section 1 holds that), so the
+// silent, best and worst arms of a pair would play three different matches
+// after kick-off and the swing would be mostly the dice. For this measurement
+// only, the stir is switched off (day.ts STIR, the probe hook decisionprobe
+// uses): the three arms meet the same rolls and differ by the talk alone. The
+// game never sets it; it is back on before section 8 counts draws.
+STIR.off = true
 const rows: { band: string; none: number; best: number; worst: number; bm: number; wm: number; n: number; fb: string; fw: string }[] = []
 for (const [band, lo, hi] of [['evenly matched', -0.25, 0.25], ['clear favourites', 0.4, 1.01], ['clear underdogs', -1.01, -0.4]] as const) {
   let n = 0, wn = 0, wb = 0, ww = 0, mb = 0, mw = 0, fb1 = 0, fb2 = 0, fw1 = 0, fw2 = 0
@@ -298,6 +329,7 @@ console.log('--- 6. morale carries a little of it home')
 }
 
 // ---------------------------------------------------------------------------
+STIR.off = false
 console.log('--- 8. saying nothing: once is nothing, a habit drains the room (owner, round 6)')
 {
   const en = JSON.parse(readFileSync('src/locales/en.json', 'utf8'))
@@ -315,7 +347,9 @@ console.log('--- 8. saying nothing: once is nothing, a habit drains the room (ow
     const msg = openDressingRoom(g, ctx, null)
     ok(msg === null && !ctx.preReads && !mine.talkF, 'one silence: no reactions, no line, no multiplier')
     ok(JSON.stringify([ctx.home.units, ctx.away.units]) === units, 'and both sides\' units are exactly as they were')
-    ok(draws === d0, 'and the match rng was not touched')
+    // nothing said still stirs the dice once, for the side and the plan the
+    // manager sent out (control.ts stirPreMatch, 1.9.21), and no more
+    ok(draws === d0 + 1, `and the match rng gave the one draw the side and plan stir (${draws - d0}), nothing for the silence itself`)
     ok(g.preTalkLog === 'N', `the room remembers it (${g.preTalkLog})`)
   }
   // twice in five is forgiven; the third is a habit
@@ -341,7 +375,7 @@ console.log('--- 8. saying nothing: once is nothing, a habit drains the room (ow
     const d0 = draws
     const msg = openDressingRoom(g, ctx, null)
     const reads = ctx.preReads ?? []
-    ok(draws === d0, 'the habit draws nothing from the match rng')
+    ok(draws === d0 + 1, `the habit draws nothing from the match rng beyond the side and plan's one stir (${draws - d0})`)
     ok(reads.length === mine.lineup.slice(0, 23).filter(id => id != null).length, `the third silence in five: all ${reads.length} react`)
     ok(reads.every(r => r.r < 0), 'and every one of them takes it as a small knock')
     ok(typeof msg === 'string' && msg.length > 0 && !/\d/.test(msg), `the assistant says it once, in words: "${msg}"`)

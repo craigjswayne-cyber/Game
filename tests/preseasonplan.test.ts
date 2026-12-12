@@ -41,9 +41,12 @@ describe('the season plan', () => {
       expect(planOpen(g)).toBe(true)
       expect(planSeason(g)).toBe(s0 + 1)
       setPreseasonPlan(g, 'backs', 'attack')
-      // (2.0 with 1.9.21's 12 Dec engine: on this re-dealt world Leicester are
-      // drawn into a play-off after the league ends, a competitive game that
-      // shuts the plan until it is played, as the season's games do above)
+      // open all summer, except while a tie added after the last round is
+      // still to play (a bottom club's promotion/relegation play-off shuts
+      // it until played, as planOpen's spec says: 1.9.21's 12 Dec engine
+      // has Leicester finish bottom on this seed (on 2.0's re-dealt world they
+      // are drawn into a play-off too), and the window then shut
+      // for the play-off week)
       while (g.season === s0 && guard++ < 120) { expect(planOpen(g)).toBe(!mine().some(f => !f.played)); processWeekAndAdvance(g) }
     }
     // the new pre-season: still open, and a summer plan counts for it

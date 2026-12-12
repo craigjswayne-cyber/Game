@@ -69,9 +69,14 @@ export function giveRed(state: GameState, ctx: LiveCtx, side: SideCtx, p: Player
 
 /** the share of the old card roll that still fires, now that the
  *  professional foul, the TMO and the scuffle give cards of their own */
-export const CARD_SHARE = 0.75
+/** 0.85 from 0.75 (1.9.21, 12 Dec): game management and the stronger sin bin
+ *  left fewer professional fouls and penalty-try yellows; this keeps yellows
+ *  at about 1.45 a match and reds at about 0.10 (cardsprobe) */
+export const CARD_SHARE = 0.85
 /** the strength each missing man (bin, red, unreplaced) takes from a side */
-export const MAN_DOWN = 0.1
+/** 0.14 from 0.1 (1.9.21, owner 12 Dec: "the sin bin is too mild"), with
+ *  tick.ts STRENGTH.binTry: a yellow's ten minutes cost about 3.5 points */
+export const MAN_DOWN = { k: 0.14 }
 /**
  * ---- EVERY CARD HAS A REASON (1.9.21) ----
  *

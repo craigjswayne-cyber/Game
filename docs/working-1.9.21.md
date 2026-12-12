@@ -617,3 +617,68 @@ typecheck, lint, orphancheck (favprobe and decisionprobe in the match area, deci
 ## Final check, 12 Dec 05:20
 - Every check run on main 445b250: typecheck, lint, build, 715 tests, fingerprint, bandcheck, favprobe, decisionprobe, cardsprobe, maulprobe, replay, resume, decide, hiastandin, squad2627probe, dataaudit, freeagentcap, adaptprobe, aiadaptprobe, hoardprobe, orphancheck all passed.
 - moodbite failed one check after the favourites change: on seed 3 an unhappy squad started 5 new feuds against a content squad's 4, though its feud stories ran 21 against 4 (16 were "still frosty" sequels). The check now counts feud stories (new rifts and sequels), which is what the manager sees; quick and full runs pass.
+
+## Owner follow-up, 12 Dec 09:21 (final fixes before release)
+
+The owner's rule (12 Dec 09:23) governed every number here: "Team set up, tactics, strength, should be key and then factors like weather, opposition tactics, referee should impact the game and help cause upsets." Where the targets conflicted, decisions came first (the coordinator's ruling).
+
+### What changed
+- **Team talk** (teamtalk.ts): cap and slopes scaled by 0.8 together (TALK_CAP 0.12 to 0.096, slopes 0.2/0.15 to 0.16/0.12). decisionprobe now asserts the best talk against the worst at 4.5 to 7 points a match.
+- **Strength and game management** (tick.ts STRENGTH): the edge's power 1.55 to 2.8, the styles' power 1.55 to 1.9, TRY_BASE 0.0662 to 0.0570, the garbage-time damp from 20 to 18, a 3% home edge on the ratio. From the 48th minute a side more than 2 up plays for territory and the posts (its try chance down by up to 50%, full at ten up) and the side behind chases (up by up to 60%).
+- **Weather** (styles.ts COND_K, tick.ts wxLevel): a wet or windy day blunts the stronger side's edge (up to 35% of the exponent), the wet suits the direct and kicking games and costs the wide and offload games (about 10-12% at full wet, then the styles' power), and wind favours the carrying games.
+- **Opposition tactics**: between two AI sides the weaker side's coach often sets his defence and attack to meet the favourite's (begin.ts underdogPlan: analyst 4 in 5, reactive 3 in 5, stubborn 1 in 5, only when clearly weaker on the day's units). A plan that suits the matchup is worth a little more to the weaker side (tick.ts dogPlan, at most about +24%). The matchup is 0.09 a step (0.04).
+- **Referee**: a strict whistle levels the edge (refLevel 0.33) and a lenient one lets the better side run; the scrum and breakdown dials now suit styles (styles.ts refStyleF: a scrum pedant suits the set-piece attacks, a whistle that lets the jackal work slows the quick-ball attacks and rewards a contest defence), within about 12% at the panel's extremes.
+- **Sin bin**: a missing man takes 14% of the side's strength (10%), and the defence a man short gives up more try chance (STRENGTH.binTry 2.4 a man, half that off the short side's attack). CARD_SHARE 0.75 to 0.85 keeps the yellow rate where it was.
+- **Selection** (selection.ts OUT_POS_K 0.5): a man out of position plays below himself in the match (0.96 in a listed second position, 0.9 in a neighbouring one, 0.775 elsewhere; before, only his attributes counted).
+- **Fatigue** (selection.ts): TANK_K 0.75 to 1.0, FIT_W 0.22 to 0.3, craft floor 60 to 50. This partly walks back the 8 Dec feedback "ability still decides": a man at 45% now plays like one at 50%, not 60%, and starts with less in the tank. Without it, resting five tired men read about nothing.
+- **Board targets by strength rank** (chairman.ts, season/board.ts): the aim is the first rung of the ladder at or below the squad's rank in its league (best squad the title, 2nd top two, 3rd-4th top four, 5th-6th playoffs, 7th top half, then stay up, then not bottom); the kind of job can only ease it. Patience and the weight of a result read the smaller of the club's stature and what its squad rank makes it (boardStature), and a result is judged against the two squads' depth, not their names.
+- **Probes**: favprobe measures what the weather, the opposition plan and the referee each add to the upsets (each switched off in turn on the same fixtures and dice, four sets), asserts each is positive beyond two standard errors and the three together at least 4 points. cardsprobe measures a bin's ten minutes. teamtalkprobe follows the Stage 1 dice rule (a talk stirs the dice; one draw, a new stream, a reload replays it) and switches the stir off only for its paired measurement. referee.ts REF_HOOK and begin.ts DOG_PLAN are probe hooks the game never writes.
+
+### Before and after
+| | main 445b250 | this build |
+|---|---|---|
+| favourites (gap > 1.5) | 73.3% | 70.5% |
+| home clearly stronger | 84.5% | 77.4% |
+| away clearly stronger | 77.7% | 73.8% |
+| upsets | 25.3% | 28.7% |
+| within 7 | 20.0% | 22.4% |
+| one fixture 60 times, sd | 16.0 | 14.3 |
+| bandcheck points / tries / home / draws / blowouts | 49.0 / 6.44 / 54.0 / 1.8 / 5.7 | 48.7 / 6.38 / 53.5 / 2.3 / 2.7 |
+| yellows / reds a match | 1.45 / 0.104 | 1.49 / 0.111 |
+| a bin's ten minutes, points to the fifteen | 2.19 | 3.79 |
+
+Where the upsets come from (favprobe, four sets of dice): the weather adds 1.6 points (se 0.7), the opposition plan 2.5 (0.8), the referee 1.2 (0.8), all three together 4.3; with all three neutral 25.4% of favourites are beaten.
+
+decisionprobe, points a match the better call is worth (main / this build, full run):
+| decision | main | this build |
+|---|---|---|
+| talk | 9.66 | 4.56 |
+| tactic | 2.60 | 4.08 |
+| subs | 3.06 | 2.05 |
+| set piece | 2.96 | 3.66 |
+| penalty | 0.12 | 0.61 |
+| position (selection) | 1.46 | 3.28 |
+| rest | 0.62 | 0.84 |
+
+A single run's standard error is 0.4 to 1.1 a decision. On 18 reps: position 3.82 (se about 0.6) and tactic 3.10 with the out-of-position factor in; rest 0.46 (se about 0.4) with the fatigue settings above.
+
+### The trade-offs, plainly
+- **Close games against decisions.** Strong game management (a lead over 2 losing up to 90% of its try chance from 40', the chase up 115%, the power at 7) put 28.8% of games within 7 with favourites at 73.0% and the three sources adding 7.5 points (each about 4), dice-only upsets at 18.1%. But a better call builds a lead and the lead is then managed away: selection fell to 0.50 points and resting tired men to -0.47. The owner's rule puts decisions first, so management is moderate and close games are 22-25% (20.0% on main), not 28-33%.
+- **Strength against decisions.** Above a power of about 2.5-3 picking men in their positions and resting tired men stopped being worth anything, so the edge could not rise to pay for the upsets the three sources add; the favourites' bands moved to 70-75%, 77-83% at home and 71-78% away. Selection now carries real weight (OUT_POS_K), which brought them back up from about 68%.
+- **The dice.** Cutting the per-phase noise not tied to a decision or a condition (the line's dice, the contest's try tilt, the day's form and plan spread) did not move the dice-only upset rate (23% either way): it sits in the try rolls themselves and in favprobe's measure of strength (the best 23's ability), not in noise that can be trimmed.
+- **The same fixture replayed**: the floor is now sd 8 (was 12); the strong-management build read 8.4. This build reads about 14.
+- **Leicester in tests/preseasonplan.test.ts** (seed 3) finishes bottom: its squad ranks 8th of 10 (75.5; only Exeter and Newcastle weaker), it won 1 of its first 8 and 7 of its last 11. The plan window correctly shuts for its play-off week; the test now expects that.
+
+### Not met at release
+- **favprobe, close games**: 22.4% within 7 against a floor of 24 (the run before the fatigue change read 24.8%; 20.0% on main). Not loosened.
+- **favprobe, the referee**: adds 1.2 points of upsets (se 0.8), short of the asserted two standard errors; the run before the fatigue change read +2.0 (se 0.8). The weather (+1.6) and the plan (+2.5) pass; all three together +4.3 against a floor of 4.
+- **teamtalkprobe, three balance checks** in its paired section: the even-game swing is 20.2pp (band 8 to 20, target 10 to 18); a wrong talk costs an underdog 6.5pp against an even side's 13.1pp (the probe wants at least as much); and a habit of silence is no longer smaller than a badly judged talk. The dice-rule checks (section 1, the four that had failed since 1.9.20) all pass. The talk is 4.56 points a match in decisionprobe, inside its new band.
+- **seasonswing**: Bayonne sacked in 1 of 3 seeds (seed 11, season three), from 3 of 3; Toulouse 1 of 3 (seed 11, season four, after a title in season three). Bayonne season means: finish 7.7, 8.3, 11.5, 13.0, so the slide over four seasons is still there.
+
+### Checks
+Final build, all on this tree: typecheck, lint, build passed; vitest full run 714 of 715 passed, the one failure tests/condition.test.ts, which hard-coded TANK_K 0.75's figures; made to follow TANK_K and rerun with preseasonplan.test.ts (above) and fingerprint.test.ts, 18 of 18 passed; fingerprint rebaselined and passed (all six moved, the reason in scripts/fingerprint.ts); orphancheck, bandcheck, cardsprobe, maulprobe, replayprobe, resumeprobe, decideprobe, hiastandin, squad2627probe, dataaudit, freeagentcap, decisionprobe (full) passed; adaptprobe, aiadaptprobe, hoardprobe, moodbite passed (quick, as on 12 Dec 05:20; adaptprobe Toulouse late cost 5.6, band 4 to 10). favprobe failed 2 and teamtalkprobe 3, as listed above.
+
+## Owner follow-up, 12 Dec 17:28 (release call and salary cap remover)
+
+- Owner's call: merge everything done for release tonight. The misses listed in the section above ship as known and are written down there: close games 22.4% against the floor of 24, the referee's upset effect not clearly above zero (+1.2, se 0.8), three teamtalkprobe balance checks, and one seasonswing seed where Toulouse's manager is sacked the season after a title. They are first in line for 1.9.22.
+- Player report (12 Dec): "I bought the one time salary cap remover. The purchase has not been applied to the save." The purchase had worked; buying only granted the entitlement, and the save needed a second tap on "Activate on this career". A purchase made with a career open now signs the charter on that career at once (Supporter row and the Boardroom desk). The two-tap Activate stays for a receipt already owned and a new save.
