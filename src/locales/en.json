@@ -2683,7 +2683,6 @@
   "weekNet": "Weekly net",
   "tagPaysWay": "Pays its way",
   "tagBlankLoss": "Blank-week loss",
-  "wageFloat": "Wage float",
   "aim": "Aim",
   "placeNow": "Now",
   "sponsorIncome": "Sponsor income",
@@ -2897,15 +2896,17 @@
   "noLimit": "No limit",
   "treasurySlide": "Move to the transfer budget",
   "treasuryMove": "Move {amount}",
+  "inEightWeeks": "In eight weeks",
+  "treasuryRedNow": "This takes the accounts {red} into the red. The board will not like it.",
+  "treasuryRedSoon": "Within eight weeks the accounts are about {red} in the red. The board will not like it.",
+  "treasuryMoveAnyway": "Move {amount} anyway",
+  "treasuryMovedRed": "{step} moved. Transfer budget {budget}. The board have noted the accounts heading {red} into the red.",
   "treasuryEmpty": "Less than {step} in the bank. Nothing to move.",
   "showLedgerLines": "Show the lines",
   "hideLedgerLines": "Hide the lines",
   "showAllEarners": "Show all {n} earners",
   "showFewerEarners": "Show the top five",
   "treasuryBadAmount": "That is not an amount the treasury can move.",
-  "treasuryMovedDeep": "{step} moved. Balance {balance}, transfer budget {budget}. The board have noted that this dips into the wage float.",
-  "treasurySafe": "{safe} of this is spare cash. Past that you are spending the wage float, and the board will notice.",
-  "treasuryDeep": "{under} of this comes out of the wage float, the money the club runs on. The board will not like it.",
   "lgMen_f": "{n} women",
   "noMarquee_f": "No marquee players named. Open a player and use the marquee button to take her wage out of the calculation."
  },
@@ -7114,6 +7115,8 @@
   },
   "cashRunwaySubj": "Cash is running low",
   "cashRunway": "About {amount} left in the bank, and {burn} more going out each week than coming in. At this rate the club is overdrawn within two months. The board would like the wage bill or the spending brought under control before then.",
+  "treasuryRedSubj": "Board concerned about the accounts",
+  "treasuryRed": "You moved {amount} into the transfer budget. On the board's figures that takes the accounts about {red} into the red. They expect it put right.",
   "debtOpenedSubj": "The overdraft",
   "grudgeAbove": "The table now reads {mine} and {theirs}, in that order. It has not read that way for a while, and the supporters' forum has noticed at once.",
   "grudgeAboveSubj": "Above {rival}",
@@ -11182,8 +11185,8 @@
    },
    "reserve": {
     "title": "Moving money",
-    "body": "Cash in the bank can be moved into the transfer budget, a step at a time. The wage float is a season of wages plus a buffer: spend past it and the board will notice.",
-    "example": "Example: 3m in the bank with a 2m float leaves 1m of spare cash."
+    "body": "Cash in the bank can be moved into the transfer budget. Taking the wage float down is your call. Taking the accounts into the red, now or within eight weeks, is not: the board warn you first and hold it against you.",
+    "example": "Example: 3m in the bank and 1m going out over eight weeks. Moving 2m is fine; moving 2.5m puts the club in the red."
    },
    "diary": {
     "title": "The summer diary",
