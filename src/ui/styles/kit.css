@@ -107,6 +107,7 @@
 .k-fig > b small { font-size: 0.75rem; color: var(--text-secondary); font-family: var(--sans); font-weight: 500; }
 .k-fig > b.gold { color: var(--gold); }
 .k-fig > b.danger { color: var(--text-negative); }
+.k-fig > b.action { color: var(--primary); }
 .k-fig-lr { display: flex; align-items: center; min-width: 0; }
 .k-arrow { font-style: normal; font-size: 0.75rem; margin-left: 3px; }
 .k-arrow.up { color: var(--text-positive); }

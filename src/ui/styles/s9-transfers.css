@@ -58,6 +58,7 @@
 .app .content .ln .k-figs > .k-fig.lg > b.k-n { font-size: var(--t-h1); }
 .app .content .ln .k-fig > b.k-n.gold { color: var(--gold); }
 .app .content .ln .k-fig > b.k-n.danger { color: var(--text-negative); }
+.app .content .ln .k-fig > b.k-n.action { color: var(--primary); }
 .app .content .ln .k-fig > b small { font-family: var(--t-font); font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); }
 .app .content .ln .k-fig .k-fig-l { font-size: var(--t-b3); font-weight: var(--t-bw); letter-spacing: 0; text-transform: none; color: var(--t-label); white-space: normal; overflow: visible; }
 .app .content .ln .k-fig .k-unsure, .app .content .ln .k-arrow { font-family: var(--t-font); font-size: var(--t-b3); }

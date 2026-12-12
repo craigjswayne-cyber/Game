@@ -114,7 +114,7 @@ button.f9-slot:focus-visible { outline: 2px solid var(--focus-ring); outline-off
 
 /* ---- the board: confidence as a ring, the aim on the league's ladder ---- */
 .f9-boardlead { display: flex; align-items: center; gap: 16px; }
-.f9-boardlead > .k-ring-w { flex: none; }
+.f9-boardlead > .f9-aim { flex: 1; min-width: 0; }
 .f9-aim { flex: 1 1 auto; min-width: 0; }
 .f9-ladder { display: flex; gap: 2px; margin-top: 34px; }
 .f9-ladder i { position: relative; flex: 1 1 0; height: 8px; border-radius: 2px; background: var(--glass-line-2); }
@@ -358,9 +358,6 @@ button.f9-slot:focus-visible { outline: 2px solid var(--focus-ring); outline-off
 
 /* ---- the board ---- */
 .app .content .f9-sheet.ln .f9-boardlead { gap: 24px; }
-.app .content .f9-sheet.ln .k-ring > b { font-family: var(--t-fig); font-size: var(--t-h2); font-weight: 700; color: var(--t-value); }
-.app .content .f9-sheet.ln .k-ring-l { font-size: var(--t-b3); color: var(--t-label); text-align: center; }
-.app .content .f9-sheet.ln .k-ring-t { stroke: color-mix(in srgb, var(--text-primary) 12%, transparent); }
 .app .content .f9-sheet.ln .f9-ladder { margin-top: 32px; }
 .app .content .f9-sheet.ln .f9-ladder i { height: 4px; border-radius: 0; background: color-mix(in srgb, var(--text-primary) 14%, transparent); }
 .app .content .f9-sheet.ln .f9-ladder i.aim { background: var(--gold); }

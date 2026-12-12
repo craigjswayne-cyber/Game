@@ -3,7 +3,7 @@ import { CountUp } from '../CountUp'
 import { Help } from './Help'
 import '../styles/kit.css'
 
-export type FigureTone = 'gold' | 'danger'
+export type FigureTone = 'gold' | 'danger' | 'action'
 
 export interface FigureProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** a number counts up (under a second, off with motion off); anything else is drawn as given */
@@ -16,7 +16,7 @@ export interface FigureProps extends Omit<HTMLAttributes<HTMLDivElement>, 'child
   unit?: ReactNode
   /** which way it is heading */
   trend?: 'up' | 'down' | 'flat'
-  /** gold for value, danger for loss or risk; plain otherwise */
+  /** gold for value, danger for loss or risk, action for good; plain otherwise */
   tone?: FigureTone
   /** 'lg' is the one lead figure of a header; 'sm' is a figure in a grid */
   size?: 'sm' | 'md' | 'lg'

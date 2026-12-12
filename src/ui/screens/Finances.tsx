@@ -37,7 +37,7 @@ import { proBlocksMoney } from '../../game/prochallenge'
 import '../styles/s9-common.css'
 import '../styles/s9-finances.css'
 import { FAN_CAUSES } from '../../game/fans'
-import { Bar, Figure, FigureRow, Help, Meter, Notes, Ring, Section, Sheet, StatGrid, Tabs, Tag, TagRow, Timeline, type TagItem } from '../kit/index'
+import { Bar, Figure, FigureRow, Help, Meter, Notes, Section, Sheet, StatGrid, Tabs, Tag, TagRow, Timeline, type TagItem } from '../kit/index'
 import { brandLook } from '../../world/sponsors'
 import { MkHead } from '../marketParts'
 import { CountUp } from '../CountUp'
@@ -603,7 +603,7 @@ export default function Finances() {
       {ftab === 'board' && (() => {
         // THE BOARD ON ONE SHEET (2.0 menus). The lead is the aim drawn on
         // the league's own ladder with the club's crest where it stands
-        // today, beside the board's confidence as a ring. The chairman gets
+        // today, under the board's confidence as a figure. The chairman gets
         // one line; what the board expects in words, and his wish, are in
         // the Notes. The confidence also stays on Club information, where
         // the board's doors are (owner, 1.8.0).
@@ -618,10 +618,12 @@ export default function Finances() {
           <Sheet className="f9-sheet ln" data-fin-board>
             <Section className="ln-group f9-lead" title={t('finances.seasonObjectives')} help="finances.boardAim">
               <div className="f9-boardlead">
-                <Ring pct={conf / 100} centre={conf} label={t('finances.boardConfidence')} size={72}
-                  tone={conf > 60 ? 'action' : conf > 30 ? 'gold' : 'danger'} />
                 <div className="f9-aim">
+                  {/* one row of plain figures led by the board's confidence
+                      (12 Dec, fix 2: it was a ring beside them) */}
                   <FigureRow>
+                    <Figure value={conf} still label={t('finances.boardConfidence')}
+                      tone={conf > 60 ? 'action' : conf > 30 ? 'gold' : 'danger'} />
                     <Figure tone="gold" value={ord(aim.pos)} label={t('finances.aim')} />
                     <Figure value={now ? ord(now) : '-'} tone={now > aim.pos ? 'danger' : undefined} label={t('finances.placeNow')} />
                   </FigureRow>
