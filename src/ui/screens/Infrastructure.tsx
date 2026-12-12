@@ -234,17 +234,18 @@ export default function Infrastructure() {
   return (
     <>
       {/* THE HEAD (2.0, the approved menu look, as the Transfer centre): the
-          ground's seats, the estate's grade and its place in the league as
-          three figures, then the tabs as plain words */}
-      <MkHead className="inf-top-head" data-infra-head figs={[
-        { key: 'seats', v: club.capacity.toLocaleString(localeTag()), l: t('club.capacity') },
-        { key: 'grade', v: t(grade.label), tone: 'gold', l: t('world.infEstate'), title: t('world.infRankLine', { sum: grade.sum, max: grade.max, ord, n: peers.length }) },
-        { key: 'rank', v: <>{ord}<small>/{peers.length}</small></>, l: t('world.infLeagueRank') },
-      ]}
+          estate's grade and its place in the league as one quiet line, then
+          the tabs as plain words. They were three figures with the ground's
+          seats (12 Dec, fix 1); the seats are on the ground's own row. */}
+      <MkHead className="inf-top-head" data-infra-head
         tabs={<Tabs value={itab} onChange={setItab} label={t('groups.infra')} tabs={[
           { id: 'ours', label: t('world.infOurEstate') },
           { id: 'league', label: t('world.infTheLeague') },
-        ]} />} />
+        ]} />}>
+        <div className="mk-sub" data-infra-grade>
+          {t('world.infEstate')} <b className="gold">{t(grade.label)}</b> · {t('world.infRankLine', { sum: grade.sum, max: grade.max, ord, n: peers.length })}
+        </div>
+      </MkHead>
       {/* ---- THE WHOLE ESTATE, AT THE TOP ----
           Owner, 1.5.8: "max upgrade facilities should be at the top of the club
           infrastructure page. In a future update I want us to develop this part
