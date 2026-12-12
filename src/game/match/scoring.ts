@@ -760,6 +760,10 @@ export function heldUpOver(state: GameState, ctx: LiveCtx, side: SideCtx, opp: S
 }
 
 /** The quick tap, for whichever side has the penalty. */
+/** the share of the ground a failed tap keeps (the rest goes back toward
+ *  halfway); an object so decisionprobe can play 1.9.20's rule (1) */
+export const TAP_FAIL = { keep: 0.6 }
+
 export function tapAndGo(state: GameState, ctx: LiveCtx, mine: SideCtx, opp: SideCtx, min: number): string {
   const rng = ctx.rng
   // TAP AND GO READS THE PLACE AND THE MATCHUP (1.8.0, optionsprobe). It
@@ -788,6 +792,14 @@ export function tapAndGo(state: GameState, ctx: LiveCtx, mine: SideCtx, opp: Sid
     return t('touch.quickTapWorks')
   }
   pushLine(state, ctx, min, 'SUB', mine, 'comm.quickTapPhases', { team: teamShort(state, mine.teamId) })
+  // AND A TAP THAT COMES TO NOTHING GIVES THE GROUND BACK (1.9.21, owner 11
+  // Dec 23:53, "every call affects the results"; decisionprobe). The phases
+  // end in a turnover or a clearance, so play goes back toward halfway as it
+  // does after a kick at goal (kicking.ts, the restart). Before, a failed tap
+  // left the side camped where the penalty was given, and tapping every
+  // penalty from forty metres was worth as much over a match as the posts in
+  // range, though the posts put more on the board call for call. No draw.
+  ctx.field = ctx.field * TAP_FAIL.keep + 50 * (1 - TAP_FAIL.keep)
   return t('touch.tempoLifted')
 }
 

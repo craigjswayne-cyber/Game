@@ -74,7 +74,8 @@ import { takePenaltyShot, penWide } from './kicking'
 // about 0.2 tries a match where it ruled out 0.44, and fewer attacks end held
 // up, so the scoring roll hands out that many fewer and the pooled rate stays
 // at 6.5 a game (bandcheck quick: 6.68 at 0.0730 with the change, 6.47 here).
-const TRY_BASE = 0.0690
+// 0.0662 from 0.0690 (1.9.21, owner 11 Dec 23:35), and TRY_BASE now lives
+// in STRENGTH.tryBase below, beside the strength curve it is paired with.
 /** the trailing side's lift: from this many points down, rising to TRAIL_MAX
  *  over TRAIL_SPAN more (see the note under GARBAGE TIME in simTick) */
 const TRAIL_FROM = 18
@@ -103,6 +104,41 @@ const ZONE_PULL = 2
  *  push is a constant a tick, and the line's decay multiplies a constant by
  *  about 28, so this is small on purpose (see ZonePlan.terr) */
 const STYLE_PULL = 1
+/**
+ * SQUAD STRENGTH COUNTS A LITTLE MORE (1.9.21, owner 11 Dec 23:35).
+ *
+ * Measured over 1,000 AI league matches in four worlds (scripts/favprobe.ts),
+ * the side stronger by more than 1.5 (average ability of its best 23 fit
+ * seniors) won only about two in three, a clearly stronger side away about
+ * 62 to 69%; betting favourites in real rugby win about 75% (URC 2016-17
+ * 74.8%, 2017-18 75.7%). The edge each phase is decided by is the attack
+ * against the defence (att / def below), and before this it went into the
+ * try chance at the same power as everything else in the ratio. `pow` raises
+ * that edge, and only that edge: the home lean, a man in the bin and field
+ * position are worth exactly what they were. Everything a unit carries moves
+ * with it (the players, and the manager's tactics, talk, fitness and set
+ * piece, which are all unit multipliers), so a decision is worth at least
+ * what it was (scripts/decisionprobe.ts).
+ *
+ * A stronger edge means bigger wins as well as more of them, so the
+ * garbage-time damp starts at a lead of 20 rather than 28 (`dampFrom`), which
+ * keeps the routs where bandcheck holds them, and TRY_BASE comes down 4% for
+ * the extra tries the steeper curve hands out (convex, as the territory term
+ * above).
+ *
+ * THE STYLES' EDGE GROWS WITH IT (`sty`, owner 11 Dec 23:53: "every call
+ * affects the results"). The attack against their defence (styles.ts
+ * styleTick: the matchup, the fit of the men to the plan, the weather)
+ * multiplies the try chance directly rather than through the units, so it did
+ * not grow with the edge above while the dials a style sets did; picking the
+ * attack that suits their defence fell from about 2.4 points a match to 1.2
+ * (scripts/decisionprobe.ts). Raised to the same power it is worth what it
+ * was or more (2.9).
+ *
+ * An object so a probe can play the same matches with the 1.9.20 values
+ * ({ pow: 1, dampFrom: 28, tryBase: 0.0690, sty: 1 }); the game never writes it.
+ */
+export const STRENGTH = { pow: 1.55, dampFrom: 20, tryBase: 0.0662, sty: 1.55 }
 
 export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
   const { rng, detail, derby, home, away } = ctx
@@ -382,11 +418,11 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // side going forward draws the whistle. Replaces the old unit ratio.
     const scrumEdge = clamp(1 + SP_PEN_W * ((side.spPens ?? 0) - (opp.spPens ?? 0)), 0.65, 1.7)
     const penWindow = opp.penRisk * (side === home ? ap : hp).penF * Math.pow(up / 50, PEN_LEAN) * scrumEdge * (contest?.penF ?? 1) * mvPen * st.penF
-    let ratio = ((att * adv * numF * terr) / Math.max(1, def * oppNumF))
+    let ratio = ((att * adv * numF * terr) / Math.max(1, def * oppNumF)) * Math.pow(att / Math.max(1, def), STRENGTH.pow - 1)
     if (derby) ratio = Math.pow(ratio, 0.72) // form book out the window
     else if (ctx.grudge) ratio = Math.pow(ratio, 0.85) // needle levels the contest
     side.poss += ratio
-    let pTry = clamp(TRY_BASE * Math.pow(ratio, 2.6) * (1 + (plan.tryF - 1) * (side.exec ?? 1)) * (contest?.tryF ?? 1) * mvTry * st.tryF * (side.spTryF ?? 1), 0.01, 0.42)
+    let pTry = clamp(STRENGTH.tryBase * Math.pow(ratio, 2.6) * (1 + (plan.tryF - 1) * (side.exec ?? 1)) * (contest?.tryF ?? 1) * mvTry * Math.pow(st.tryF, STRENGTH.sty) * (side.spTryF ?? 1), 0.01, 0.42)
     // THE LAST QUARTER OPENS UP (audit 16D). Measured before this existed:
     // tries were dead flat across the 80 (11.6-14.0% per ten-minute bucket)
     // because both sides drain together and the mutual exhaustion cancels in
@@ -441,7 +477,10 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // than most weeks, and blowprobe's mismatch tail went from 34 to 49 in
     // 20,000 past 90. Below 28 up nothing changes; at 56 up the leading side
     // keeps 38% of its chance rather than 50%.
-    if (lead > 28) pTry *= Math.max(0.2, Math.pow(28 / lead, 1.4))
+    // 1.9.21: from 20 up, not 28 (STRENGTH.dampFrom): with squad strength
+    // counting more the strong side's leads grow, and this keeps the routs
+    // on bandcheck's band and the margins where they were (favprobe)
+    if (lead > STRENGTH.dampFrom) pTry *= Math.max(0.2, Math.pow(STRENGTH.dampFrom / lead, 1.4))
     // AND THE OTHER HALF OF GARBAGE TIME (1.9.12, owner's stats scan: a side
     // was held scoreless in 6% of league matches and to five points or fewer
     // in 13%, where the professional game manages about one nil in a
