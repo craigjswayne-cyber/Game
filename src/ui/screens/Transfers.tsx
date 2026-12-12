@@ -343,7 +343,8 @@ export default function Transfers() {
   return (
     <>
       {/* THE HEAD (2.0, as the Player page): the window's state in a word,
-          three figures, the season's line, then the tabs as plain words. */}
+          two figures, wage room as a line, the season's line, then the tabs
+          as plain words. */}
       <MkHead data-x9-top
         state={<span className={`mk-state ${clock.deadline ? 'deadline' : clock.open ? 'open' : 'shut'}`}
           title={!clock.open ? t('transfers.windowClosed', openDate(game)) : t(clock.deadline ? 'transfers.deadlineWindow' : 'transfers.windowOpen', shutDate(game))}>
@@ -353,8 +354,6 @@ export default function Transfers() {
         figs={[
           { key: 'days', v: clock.days, tone: clock.deadline ? 'danger' : undefined, l: t(clock.open ? 'transfers.daysLeft' : 'transfers.daysToOpen') },
           { key: 'budget', v: fmtMoney(user.budget), tone: 'gold', l: t('transfers.budget') },
-          { key: 'room', v: capped ? <>{fmtWage(Math.max(0, wageRoom(game, user)))}<small>{t('common.perWeek')}</small></> : t('finances.noLimit'),
-            tone: 'gold', l: <>{t('transfers.wageRoom')} <Help id="finances.wageCap" /></> },
         ]}
         tabs={<Tabs value={xtab} onChange={setXtab} tabs={[
           { id: 'market', label: t('transfers.tabMarket') },
@@ -362,6 +361,13 @@ export default function Transfers() {
           // a bid for one of yours needs an answer: the tab says how many
           { id: 'deals', label: t('transfers.tabDeals'), n: offers.length },
         ]} />}>
+        {/* TWO FIGURES, THE WINDOW'S (12 Dec, fix 1): days left and the
+            budget are what a bid is decided on. Wage room was a third figure;
+            it is one quiet line now, with its "?" */}
+        <div className="mk-sub" data-x9-room>
+          {t('transfers.wageRoom')} <b className="k-n">{capped ? <>{fmtWage(Math.max(0, wageRoom(game, user)))}{t('common.perWeek')}</> : t('finances.noLimit')}</b>
+          <Help id="finances.wageCap" />
+        </div>
         <WindowLine game={game} />
       </MkHead>
 
