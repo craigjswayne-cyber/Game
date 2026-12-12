@@ -46,7 +46,7 @@ REPORTERS="firesaleprobe preseasonprobe analysis leaguestrength gapreport icons 
 # timeout killed it. adaptprobe, moodbite and hoardprobe (1.9.21) play paired
 # matches and three seasons, and their full samples run past ten minutes on
 # two shared cores.
-LONG="memoryloopprobe frliveprobe analystprobe adaptprobe moodbite hoardprobe"
+LONG="memoryloopprobe frliveprobe analystprobe adaptprobe moodbite hoardprobe decisionprobe"
 # runtimematrix (1.9.1, was scripts/qa2/matrix.ts): fifteen seasons on three
 # seeds in each world with every invariant checked every season.
 SLOW="soakhealth soakui stresstest deepsave e2edeep releasesim dialweight optionsprobe autopilotprobe aiecon stackprobe distressprobe runtimematrix contractendprobe starvewide tacticsimpactprobe moodimpactprobe"
@@ -76,7 +76,7 @@ PRBROWSER="a11yprobe tapsize textscale nightcontrast contrastprobe motionprobe s
 # with AREA_SOAKS=1.
 AREA_save="savefuzz migrate.test savequeue.test settleweek.test listsaves.test savedetprobe reloaddetprobe determinism.test cloneprobe replayprobe resumeprobe backupprobe importprobe listsavesprobe settleguardprobe personaprobe deepsave savequeue reloadprobe resilience backupreach"
 AREA_money="moneyprobe refund.test spend.test tillprobe creditprobe spendprobe billprobe rewardedprobe netprobe storeprobe purchasestate proprompt exportui"
-AREA_match="fingerprint fingerprint.test bandcheck engine10k simtest splitprobe blowprobe scrumlaw packprobe forfeitprobe perfprobe dialweight stackprobe dramaprobe cardsprobe decideprobe aiadaptprobe maulprobe hiastandin"
+AREA_match="fingerprint fingerprint.test bandcheck engine10k simtest splitprobe blowprobe scrumlaw packprobe forfeitprobe perfprobe dialweight stackprobe dramaprobe cardsprobe decideprobe aiadaptprobe maulprobe hiastandin favprobe decisionprobe"
 AREA_rollover="rolloverprobe calinvariant invariants closeprobe seasonplanprobe pledgeprobe pledge.test runtimematrix releasesim soakhealth"
 AREA_fuzz="actionfuzz marketfuzz sheetfuzz fuzz2 fuzz25d breakit breaker chaosui"
 AREA_ui="e2e portraitqa devicematrix overlapaudit scrollaudit stickyaudit uiqaprobe paletteqa iconshots tidyshots cssaudit tokenlint"

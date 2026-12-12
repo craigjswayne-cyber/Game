@@ -24,6 +24,20 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // REBASELINED for 1.9.21 (owner, 11 Dec 2026 23:35 and 23:53: favourites
+  // win as often as in real rugby, and every call still counts). Deliberate:
+  // the attack-against-defence edge each tick is raised to a power of 1.55
+  // (tick.ts STRENGTH.pow), the styles' try factor with it (STRENGTH.sty),
+  // the garbage-time damp starts at a lead of 20 (28) and TRY_BASE 0.0690 to
+  // 0.0662 for the extra tries the steeper curve hands out; and a failed tap
+  // gives 40% of the ground back toward halfway (scoring.ts TAP_FAIL). Every
+  // try roll is compared against a new threshold, so five of six move (the
+  // sixth, sale v saracens, is the same score). Full bandcheck on this tree:
+  // 49.0 points, 6.44 tries, 54.0% home, 1.8% draws, 5.7% blowouts (before:
+  // 49.0, 6.47, 55.2%, 1.9%, 5.7%). The six before were:
+  //   harlequins 10-41 northampton, bristol 35-31 leicester, gloucester 60-25 exeter,
+  //   bath 54-5 newcastle, sale 19-26 saracens, bristol 26-29 harlequins
+  //
   // REBASELINED for 1.9.21 (owner, 11 Dec 2026 19:36: mauls, held up, the
   // TMO). Deliberate, on several fronts at once: the corner is now a maul, a
   // strike off the top or a peel, and a stalled maul is "use it" with a draw
@@ -850,12 +864,12 @@ export const EXPECTED: string[] = [
   // bandcheck, eight worlds, 8,136 league games: points 49.8, tries 6.51,
   // home 53.8%, draws 1.8%, blowouts 9.0%, every band holds.
   // Four of six moved; sale-bristol and harlequins-leicester held.
-  'harlequins 10-41 northampton',
-  'bristol 35-31 leicester',
-  'gloucester 60-25 exeter',
-  'bath 54-5 newcastle',
+  'harlequins 22-34 northampton',
+  'bristol 33-24 leicester',
+  'gloucester 70-42 exeter',
+  'bath 36-14 newcastle',
   'sale 19-26 saracens',
-  'bristol 26-29 harlequins',
+  'bristol 39-16 harlequins',
 ]
 // REBASELINED for 1.8.2 depth (claude/182-depth), FIVE of six moved, and
 // WITHOUT a new draw on the shared stream: the match still takes the one draw

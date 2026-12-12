@@ -126,10 +126,19 @@ const STYLE_PULL = 1
  * the extra tries the steeper curve hands out (convex, as the territory term
  * above).
  *
+ * THE STYLES' EDGE GROWS WITH IT (`sty`, owner 11 Dec 23:53: "every call
+ * affects the results"). The attack against their defence (styles.ts
+ * styleTick: the matchup, the fit of the men to the plan, the weather)
+ * multiplies the try chance directly rather than through the units, so it did
+ * not grow with the edge above while the dials a style sets did; picking the
+ * attack that suits their defence fell from about 2.4 points a match to 1.2
+ * (scripts/decisionprobe.ts). Raised to the same power it is worth what it
+ * was or more (2.9).
+ *
  * An object so a probe can play the same matches with the 1.9.20 values
- * ({ pow: 1, dampFrom: 28, tryBase: 0.0690 }); the game never writes it.
+ * ({ pow: 1, dampFrom: 28, tryBase: 0.0690, sty: 1 }); the game never writes it.
  */
-export const STRENGTH = { pow: 1.55, dampFrom: 20, tryBase: 0.0662 }
+export const STRENGTH = { pow: 1.55, dampFrom: 20, tryBase: 0.0662, sty: 1.55 }
 
 export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
   const { rng, detail, derby, home, away } = ctx
@@ -413,7 +422,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     if (derby) ratio = Math.pow(ratio, 0.72) // form book out the window
     else if (ctx.grudge) ratio = Math.pow(ratio, 0.85) // needle levels the contest
     side.poss += ratio
-    let pTry = clamp(STRENGTH.tryBase * Math.pow(ratio, 2.6) * (1 + (plan.tryF - 1) * (side.exec ?? 1)) * (contest?.tryF ?? 1) * mvTry * st.tryF * (side.spTryF ?? 1), 0.01, 0.42)
+    let pTry = clamp(STRENGTH.tryBase * Math.pow(ratio, 2.6) * (1 + (plan.tryF - 1) * (side.exec ?? 1)) * (contest?.tryF ?? 1) * mvTry * Math.pow(st.tryF, STRENGTH.sty) * (side.spTryF ?? 1), 0.01, 0.42)
     // THE LAST QUARTER OPENS UP (audit 16D). Measured before this existed:
     // tries were dead flat across the 80 (11.6-14.0% per ten-minute bucket)
     // because both sides drain together and the mutual exhaustion cancels in

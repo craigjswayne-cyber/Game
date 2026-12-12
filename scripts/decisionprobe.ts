@@ -10,18 +10,25 @@
  *   talk       the pre-match talk the room takes best against the one it takes worst
  *   tactic     the attack that suits their defence (styles.ts MATCHUP) against the one that does not
  *   subs       fresh legs like for like at 56' against no replacements at all
- *   setpiece   the best-drilled lineout and scrum calls against the least drilled
+ *   setpiece   the lineout and scrum calls he has drilled (the maul and the shove) against the least drilled
  *   penalty    posts in range and the corner when chasing late, against tapping every one
  *   position   his fly-half at 10 and a wing on the wing, against the two swapped
- *   rest       five tired starters (45% condition) rested for the best fresh men, against played
+ *   rest       five tired starters (45% condition) rested for fresh men within three of their ability, against played
  *
  * The manager's club is a mid-table side (Bayonne), against every league
  * opponent home and away, REPS times each. The dice are not stirred by the
  * decisions here (day.ts STIR, a probe hook): in the game every decision
  * stirs them, which is right for play and is noise for a measurement. Each
- * pair is played twice, with the 1.9.20 strength curve (tick.ts STRENGTH
- * { pow 1, damp from 28, base 0.0690 }) and with this build's, on the same
- * dice, so the before and after differ only by the curve.
+ * pair is played twice, with 1.9.20's numbers (tick.ts STRENGTH { pow 1,
+ * damp from 28, base 0.0690, sty 1 } and a failed tap keeping all its ground,
+ * scoring.ts TAP_FAIL) and with this build's, on the same dice, so the before
+ * and after differ only by those.
+ *
+ * The measure is the expected margin: the try chances each side was given
+ * tick by tick, at seven points a try (the realised score parts company
+ * between two arms at the first roll that differs, so it needs thousands of
+ * pairs to read a point; it is printed beside it). The penalty call is read
+ * off the points its answers put on the board, per call, times the calls.
  *
  * The properties: every decision moves the result the right way after the
  * change (the better call wins on margin), and none is worth less after the
@@ -33,14 +40,14 @@ import { newGame } from '../src/game/newgame'
 import { autoSelect } from '../src/game/matchEngine'
 import { beginMatch } from '../src/game/match/begin'
 import { applyPreTalk, makeSubstitution, stepTick } from '../src/game/match/control'
-import { resolveDecision } from '../src/game/match/scoring'
+import { TAP_FAIL, resolveDecision } from '../src/game/match/scoring'
 import { STRENGTH } from '../src/game/match/tick'
 import { STIR } from '../src/game/match/day'
 import type { LiveCtx } from '../src/game/match/live'
 import type { SideCtx } from '../src/game/match/side'
 import { setUpForUser } from '../src/game/oppcoach'
 import { ATK_STYLES, MATCHUP, applyAtkStyle, stylesOf } from '../src/game/styles'
-import { ROUTINES, routineEffect } from '../src/game/playbook'
+import { ROUTINES, playbookOf, routineEffect } from '../src/game/playbook'
 import { PRE_TONES, type PreTone } from '../src/game/teamtalk'
 import { mulberry32 } from '../src/game/rng'
 import type { Fixture, GameState, Player } from '../src/game/model'
@@ -50,8 +57,9 @@ const QUICK = !!process.env.PROBE_QUICK
 const REPS = Number(process.env.REPS ?? (QUICK ? 2 : 6))
 const CLUB = process.env.CLUB ?? 'bayonne'
 const SEED = 11
-const BEFORE = { pow: 1, dampFrom: 28, tryBase: 0.0690 }
-const AFTER = { ...STRENGTH }
+const BEFORE = { pow: 1, dampFrom: 28, tryBase: 0.0690, sty: 1, tapKeep: 1 }
+const AFTER = { ...STRENGTH, tapKeep: TAP_FAIL.keep }
+const tune = (t: typeof BEFORE) => { const { tapKeep, ...st } = t; Object.assign(STRENGTH, st); TAP_FAIL.keep = tapKeep }
 
 STIR.off = true
 
@@ -71,18 +79,19 @@ type Arm = {
 const mineOf = (ctx: LiveCtx): SideCtx => (ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away)
 const oppOf = (ctx: LiveCtx): SideCtx => (ctx.home.teamId === ctx.userSideId ? ctx.away : ctx.home)
 
-type Out = { margin: number; xm: number; pen: number }
+type Out = { margin: number; xm: number; pen: number; calls: number }
 function play(w: GameState, fx: Fixture, seed: number, arm: Arm): Out {
   arm.pre?.(w, fx)
   setUpForUser(w, fx)
   const ctx = beginMatch(w, fx, mulberry32(seed), false)
   ctx.assistantSubs = arm.bench !== false
   arm.start?.(w, ctx)
-  let pen = 0
+  let pen = 0, calls = 0
   const answer = () => {
     const m = mineOf(ctx), s0 = m.score
     resolveDecision(w, ctx, arm.pen ? arm.pen(ctx) : 'posts')
     pen += m.score - s0
+    calls++
   }
   for (;;) {
     ctx.awaiting = null
@@ -99,7 +108,7 @@ function play(w: GameState, fx: Fixture, seed: number, arm: Arm): Out {
   // first one that differs; the chances do not, so this is the measure a
   // paired run can read a point off.
   const xm = 7 * ((mineOf(ctx).xTry ?? 0) - (oppOf(ctx).xTry ?? 0))
-  return { margin: home ? fx.homeScore - fx.awayScore : fx.awayScore - fx.homeScore, xm, pen }
+  return { margin: home ? fx.homeScore - fx.awayScore : fx.awayScore - fx.homeScore, xm, pen, calls }
 }
 
 const FWD = new Set(['LP', 'HK', 'TP', 'LK', 'FL', 'N8'])
@@ -141,9 +150,15 @@ for (const c of [me, ...opps]) {
 }
 me.tactic.userPicked = true
 me.tactic.penaltyCall = 'ask'
+// a playbook with work in it: the maul and the shove drilled to the top, as a
+// manager who has trained them for a season would have them, and the rest as
+// a new world leaves them. The decision is calling what he has drilled.
+playbookOf(me).drilled.lo_maul = 100
+playbookOf(me).drilled.sc_shove = 100
 // the calls the playbook has drilled best and worst, for each set piece
 const callsBy = (kind: string) => ROUTINES.filter(r => r.kind === kind).map(r => ({ id: r.id, m: routineEffect(me, r.id).mult })).sort((a, b) => b.m - a.m)
 const lo = callsBy('lineout'), sc = callsBy('scrum')
+console.log(`  calls by drill: lineout ${lo.map(x => `${x.id} ${x.m.toFixed(3)}`).join(', ')}; scrum ${sc.map(x => `${x.id} ${x.m.toFixed(3)}`).join(', ')}`)
 
 type Decision = { id: string; what: string; good: (fx: Fixture) => Arm; poor: (fx: Fixture) => Arm }
 const toneCache = new Map<number, { best: PreTone; worst: PreTone }>()
@@ -164,7 +179,7 @@ const DECISIONS: Decision[] = [
     poor: () => ({ bench: false }),
   },
   {
-    id: 'setpiece', what: 'best-drilled lineout and scrum calls against least drilled',
+    id: 'setpiece', what: 'the drilled maul and shove called, against the least drilled lineout and scrum calls',
     good: () => ({ pre: w => { w.clubs[CLUB].tactic.lineoutCall = lo[0].id; w.clubs[CLUB].tactic.scrumCall = sc[0].id } }),
     poor: () => ({ pre: w => { w.clubs[CLUB].tactic.lineoutCall = lo[lo.length - 1].id; w.clubs[CLUB].tactic.scrumCall = sc[sc.length - 1].id } }),
   },
@@ -185,7 +200,7 @@ const DECISIONS: Decision[] = [
     poor: () => ({ pre: w => { const l = w.clubs[CLUB].tactic.lineup; [l[9], l[13]] = [l[13], l[9]] } }),
   },
   {
-    id: 'rest', what: 'five tired starters rested for fresh men, against played at 45%',
+    id: 'rest', what: 'five tired starters (45%) rested for fresh men within 3 of their ability, against played',
     good: () => ({ pre: w => rest(w, true) }),
     poor: () => ({ pre: w => rest(w, false) }),
   },
@@ -199,23 +214,26 @@ function pickAtk(w: GameState, fx: Fixture, dir: 1 | -1) {
   applyAtkStyle(w.clubs[CLUB].tactic, best)
 }
 
-/** shirts 1, 4, 7, 12, 15 at 45% condition; rested, each gives way to the best fresh senior of his position outside the 23 */
+/** the five starters with a fresh man of the same position outside the 23
+ *  within three points of ability (the rotation a manager actually has), at
+ *  45% condition; rested, each gives way to that man */
 function rest(w: GameState, rested: boolean) {
   const l = w.clubs[CLUB].tactic.lineup
   const in23 = new Set(l.slice(0, 23))
-  for (const slot of [0, 3, 6, 11, 14]) {
+  let n = 0
+  for (let slot = 0; slot < 15 && n < 5; slot++) {
     const id = l[slot]
     if (id == null) continue
     const p = w.players[id]
-    p.cond = 45
-    if (!rested) continue
     const sub = w.clubs[CLUB].players.map(x => w.players[x])
-      .filter(q => q && !q.acad && !q.injury && !q.onLoan && !in23.has(q.id) && q.pos === p.pos)
+      .filter(q => q && !q.acad && !q.injury && !q.onLoan && !in23.has(q.id) && q.pos === p.pos && q.ca >= p.ca - 3)
       .sort((a, b) => b.ca - a.ca)[0]
     if (!sub) continue
+    n++
+    p.cond = 45
     sub.cond = 95
-    l[slot] = sub.id
     in23.add(sub.id)
+    if (rested) l[slot] = sub.id
   }
 }
 
@@ -226,7 +244,7 @@ opps.forEach((o, j) => {
   }
 })
 for (const fx of fixtures) {
-  STRENGTH.pow = AFTER.pow
+  tune(AFTER)
   const s = PRE_TONES.map(t => ({ t, v: toneScore(g, fx, t) })).sort((a, b) => b.v - a.v)
   toneCache.set(fx.id, { best: s[0].t, worst: s[s.length - 1].t })
 }
@@ -245,20 +263,24 @@ for (const d of DECISIONS.filter(x => !ONLY || ONLY.includes(x.id))) {
   for (const fx of fixtures) {
     for (let r = 0; r < REPS; r++) {
       const seed = 50000 + fx.id * 31 + r
-      for (const [k, tune] of [['before', BEFORE], ['after', AFTER]] as const) {
-        Object.assign(STRENGTH, tune)
+      for (const [k, tn] of [['before', BEFORE], ['after', AFTER]] as const) {
+        tune(tn)
         const a = structuredClone(g), b = structuredClone(g)
         const fa = { ...fx }, fb = { ...fx }
         const og = play(a, fa, seed, d.good(fx)), op = play(b, fb, seed, d.poor(fx))
         // the penalty call is read off the points its answers put on the
         // board; every other decision off the chances it gave in open play
-        diff[k].push(d.id === 'penalty' ? og.pen - op.pen : og.xm - op.xm)
+        // (points a call, the better answers against the poorer, times the calls
+        // the match asked for: the two arms can be asked a different number)
+        diff[k].push(d.id === 'penalty'
+          ? (og.calls ? og.pen / og.calls - (op.calls ? op.pen / op.calls : 0) : 0) * og.calls
+          : og.xm - op.xm)
         real[k].push(og.margin - op.margin)
         wins[k][0] += og.margin > 0 ? 1 : 0; wins[k][1] += op.margin > 0 ? 1 : 0
       }
     }
   }
-  Object.assign(STRENGTH, AFTER)
+  tune(AFTER)
   const n = diff.after.length
   const change = diff.after.map((x, i) => x - diff.before[i])
   const se = sd(change) / Math.sqrt(n), seA = sd(diff.after) / Math.sqrt(n)
