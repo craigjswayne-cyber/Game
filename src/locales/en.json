@@ -2292,6 +2292,8 @@
   "badge1": "Bronze",
   "badge2": "Silver",
   "badge3": "Gold",
+  "stOnCourse": "On course",
+  "stFailed": "Failed",
   "blockNoClub": "No club",
   "blockNoClubLong": "You have no club to appoint him to.",
   "blockBiggerClub": "Wants a bigger club",

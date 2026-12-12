@@ -1,0 +1,129 @@
+/* STAFF AND TRAINING OPTIONS (12 Dec night, M6 M7; TrainingOptions.tsx).
+   Only on the dev flags ?trainv= and ?staffv=. The subtle box: a fill a shade
+   lighter than the page, no outline, 6px corners; the chosen one a tint of
+   the action colour with its words in the accent. Type is 24/18/15/13 only
+   through the --t-* scale. Prefix nx- (nxs- for staff). */
+
+.app .content .nx { --nx-box: color-mix(in srgb, var(--text-primary) 4%, transparent); }
+
+.app .content .nx .nx-box {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; padding: 0 12px;
+  background: var(--nx-box); border: 0; border-radius: 6px; box-shadow: none; cursor: pointer;
+  font-family: var(--t-font); font-size: var(--t-b3); font-weight: var(--t-hw); letter-spacing: 0; text-transform: none;
+  color: var(--t-value); text-align: left;
+}
+.app .content .nx .nx-box:active { background: var(--row-hover-bg); }
+.app .content .nx .nx-box.sel { background: var(--primary-tint); color: var(--primary); }
+.app .content .nx .nx-box:disabled { color: var(--text-muted); cursor: default; }
+.app .content .nx .nx-box:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* a small box at a heading's right (Split by unit) */
+.app .content .nx .nx-mini { min-height: 36px; padding: 0 10px; color: var(--primary); }
+/* an action word in a box on a row's right (Stop, Appoint, Market, Sack) */
+.app .content .nx .nx-act { flex: none; justify-content: center; min-width: 64px; color: var(--primary); }
+.app .content .nx .nx-act.nxs-sack { color: var(--t-label); }
+.app .content .nx .nx-act.nxs-sack.armed { color: var(--danger); }
+
+/* grids of choices */
+.app .content .nx .nx-grid { display: grid; gap: 8px; }
+.app .content .nx .nx-c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.app .content .nx .nx-c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.app .content .nx .nx-c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.app .content .nx .nx-opt { font-size: var(--t-h3); color: var(--t-label); }
+.app .content .nx .nx-opt.sel { color: var(--primary); }
+.app .content .nx .nx-center { justify-content: center; }
+.nx-ring { flex: none; display: flex; align-items: center; justify-content: center; width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--text-secondary); }
+.nx-ring i { display: none; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+.nx-box.sel .nx-ring { border-color: var(--primary); }
+.nx-box.sel .nx-ring i { display: block; }
+/* a tile: a mark over a short name (option B) */
+.app .content .nx .nx-tile { flex-direction: column; justify-content: center; gap: 4px; min-height: 64px; padding: 8px 2px; text-align: center; color: var(--t-label); }
+.app .content .nx .nx-tile.sel { color: var(--primary); }
+.app .content .nx .nx-tile-l { display: block; max-width: 100%; font-size: var(--t-b3); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nx-ico, .nx-ico svg { display: block; width: 22px; height: 22px; }
+.nx-bars { display: flex; align-items: flex-end; gap: 4px; height: 22px; }
+.nx-bars i { width: 7px; border-radius: 1px; background: var(--glass-line-2); }
+.nx-bars i:nth-child(1) { height: 8px; } .nx-bars i:nth-child(2) { height: 15px; } .nx-bars i:nth-child(3) { height: 22px; }
+.nx-tile.sel .nx-bars i.on { background: var(--primary); }
+.nx-tile.sel.hard .nx-bars i.on { background: var(--gold); }
+.app .content .nx .nx-tile.sel.hard { color: var(--gold); }
+
+.app .content .nx .nx-unit + .nx-unit { margin-top: 16px; }
+.app .content .nx .nx-unit-l { margin-bottom: 8px; font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--t-label); }
+.app .content .nx .nx-line { margin-top: 8px; font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); }
+
+/* rows: retraining, candidates */
+.app .content .nx .nx-list { display: flex; flex-direction: column; }
+.app .content .nx .nx-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0; border-bottom: 1px solid var(--glass-line); }
+.app .content .nx .nx-row:last-child { border-bottom: 0; }
+.app .content .nx .nx-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.app .content .nx .nx-name { font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.25; color: var(--t-value); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .content .nx .nx-sub { font-size: var(--t-b3); font-weight: var(--t-bw); line-height: 1.35; color: var(--t-label); }
+.app .content .nx :is(.nx-sub, .nx-sub span).bad, .app .content .nx .nxs-flag.bad { color: var(--danger); }
+.app .content .nx :is(.nx-sub, .nx-sub span).warn, .app .content .nx .nxs-flag.warn { color: var(--gold); }
+.app .content .nx .nx-sub span.ok { color: var(--primary); }
+
+/* option B: doors to the pages one tap away */
+.app .content .nx .nx-doors { display: flex; flex-direction: column; gap: 8px; }
+.app .content .nx .nx-door { width: 100%; min-height: 52px; font-size: var(--t-h3); }
+.app .content .nx .nx-door-l { flex: 1 1 auto; min-width: 0; }
+.app .content .nx .nx-door-v { flex: none; font-family: var(--t-fig); font-size: var(--t-h3); font-weight: 700; color: var(--t-label); font-variant-numeric: tabular-nums; }
+.app .content .nx .nx-chev { flex: none; font-size: var(--t-h2); line-height: 1; color: var(--t-label); }
+.app .content .nx .nx-subhead { display: flex; align-items: center; gap: 12px; padding-top: 16px; }
+.app .content .nx .nx-back { color: var(--primary); }
+.app .content .nx .nx-subtitle { font-size: var(--t-h2); font-weight: var(--t-hw); color: var(--t-value); }
+
+/* the development lists inside an option: Add, Remove and the plan pickers as boxes */
+.app .content .nx .nx-dev { padding-top: 8px; }
+.app .content .nx .nx-dev .dev9-views { margin-top: 8px; gap: 8px; }
+.app .content .nx .nx-dev .dev9-views button { padding: 0 12px; border-radius: 6px; background: var(--nx-box); font-size: var(--t-b3); }
+.app .content .nx .nx-dev .dev9-views button.sel { background: var(--primary-tint); }
+.app .content .nx .nx-dev .btn.dev-act { min-width: 72px; padding: 0 12px; border-radius: 6px; background: var(--nx-box); }
+.app .content .nx .nx-dev .dev9-filter .filter-btn { padding: 0 12px; border-radius: 6px; background: var(--nx-box); }
+.app .content .nx .nx-dev .dev9-filter .filter-btn.on { background: var(--primary-tint); }
+.app .content .nx .nx-dev .dev9-select { padding: 0 8px; border: 0; border-radius: 6px; background: var(--nx-box); }
+.app .content .nx .nx-dev .dev9-more { padding: 0 12px; border-radius: 6px; background: var(--nx-box); }
+.app .content .nx .dev9-add {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; margin: 8px 0 0;
+  background: var(--nx-box); border: 0; border-radius: 6px; cursor: pointer;
+  font-family: var(--t-font); font-size: var(--t-h3); font-weight: var(--t-hw); color: var(--primary);
+}
+
+/* ---- staff ---- */
+.app .content .nx .nxs-list { display: flex; flex-direction: column; gap: 8px; }
+.app .content .nx .nxs-line { display: flex; align-items: stretch; gap: 8px; }
+.app .content .nx .nxs-main { flex: 1 1 auto; min-width: 0; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 8px 12px; }
+.app .content .nx .nxs-main.sel { background: color-mix(in srgb, var(--text-primary) 8%, transparent); color: var(--t-value); }
+.app .content .nx .nxs-postname { font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); }
+.app .content .nx .nxs-n { display: flex; align-items: center; gap: 8px; max-width: 100%; min-width: 0; font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.25; color: var(--t-value); }
+.app .content .nx .nxs-n .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app .content .nx .nxs-n.vacant { color: var(--gold); }
+.app .content .nx .nxs-n .k-pips { width: 40px; flex: none; }
+/* Assess: a paid action, so a tinted button with its fee */
+.app .content .nx .nxs-assess {
+  flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 116px; min-height: 44px; padding: 0 12px; margin: 0;
+  background: var(--primary-tint); border: 0; border-radius: 6px; cursor: pointer;
+  font-family: var(--t-font); font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--primary); letter-spacing: 0; text-transform: none;
+}
+.app .content .nx .nxs-assess.wide { width: 100%; margin-top: 16px; font-size: var(--t-h3); }
+.app .content .nx .nxs-assess:disabled { background: var(--nx-box); color: var(--text-muted); cursor: default; }
+.app .content .nx .nxs-fee { font-weight: var(--t-bw); }
+.app .content .nx .nxs-why { padding: 4px 12px 0; }
+.app .content .nx .nxs-said { padding: 8px 12px 0; font-size: var(--t-b3); line-height: 1.4; color: var(--t-value); }
+.app .content .nx .nxs-more { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px 4px; }
+.app .content .nx .nxs-doors { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.app .content .nx .nxs-doors > * { width: 100%; justify-content: center; }
+.app .content .nx .nxs-cands { margin-top: 4px; }
+/* option B: one box a post, a word on the right only when it needs a look */
+.app .content .nx .nxs-b { flex-direction: row; align-items: center; gap: 12px; width: 100%; min-height: 56px; }
+.app .content .nx .nxs-b-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.app .content .nx .nxs-flag { flex: none; font-size: var(--t-b3); font-weight: var(--t-hw); }
+.app .content .nx .nxs-page { display: flex; flex-direction: column; gap: 4px; }
+.app .content .nx .nxs-big { display: flex; align-items: center; gap: 8px; font-size: var(--t-h1); font-weight: var(--t-hw); line-height: 1.2; color: var(--t-value); }
+.app .content .nx .nxs-big.vacant { color: var(--gold); }
+.app .content .nx .nxs-badge { display: flex; align-items: center; gap: 8px; font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--t-label); }
+.app .content .nx .nxs-badge .k-pips { width: 40px; }
+.app .content .nx .nxs-page .nxs-doors { margin-top: 8px; }
+
+/* condition: the squad's averages as the first row */
+.app .content .tr9-sheet.ln .tr9-cond .nx-squad .tr9-name { color: var(--t-label); }

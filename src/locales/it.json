@@ -2335,6 +2335,8 @@
   "badge1": "Bronzo",
   "badge2": "Argento",
   "badge3": "Oro",
+  "stOnCourse": "Al corso",
+  "stFailed": "Bocciato",
   "blockNoClub": "Nessun club",
   "blockNoClubLong": "Non hai un club in cui nominarlo.",
   "blockNoClubLong_w": "Non hai un club in cui nominarla.",

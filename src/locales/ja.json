@@ -2249,6 +2249,8 @@
   "badge1": "ブロンズ",
   "badge2": "シルバー",
   "badge3": "ゴールド",
+  "stOnCourse": "講習中",
+  "stFailed": "不合格",
   "blockNoClub": "クラブなし",
   "blockNoClubLong": "招聘する先のクラブがない。",
   "blockBiggerClub": "もっと大きなクラブ志望",

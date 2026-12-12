@@ -34,18 +34,25 @@ type Unit = 'all' | 'fwd' | 'back'
  * why not. The rules and the places are the game's (game/development.ts),
  * stated above the list, with the count of free places in the title.
  */
-export default function DevelopmentPanel() {
+export default function DevelopmentPanel({ startView = 'focus', collapse = false }: {
+  /** which list opens first (the 12 Dec options open either from a row) */
+  startView?: 'focus' | 'plans'
+  /** the 12 Dec option A: only the chosen men until "Add" opens the rest */
+  collapse?: boolean
+} = {}) {
   const game = useStore(s => s.game)!
   const touch = useStore(s => s.touch)
   // a pick is a career decision: it goes to disk, not only to the screen
   const persist = useStore(s => s.persist)
   const save = () => { touch(); void persist() }
-  const [view, setView] = useState<'focus' | 'plans'>('focus')
+  const [view, setView] = useState<'focus' | 'plans'>(startView)
   const [q, setQ] = useState('')
   const [unit, setUnit] = useState<Unit>('all')
   const [showAll, setShowAll] = useState(false)
   // the refusal belongs to the row that was tapped (the StaffPanel lesson)
   const [said, setSaid] = useState<number | null>(null)
+  const [adding, setAdding] = useState(false)
+  const short = collapse && !adding
   const club = game.clubs[game.userClubId]
   const squad = club.players.map(id => game.players[id]).filter((p): p is Player => !!p)
 
@@ -70,14 +77,14 @@ export default function DevelopmentPanel() {
   const chosen = squad.filter(p => isOn(p)).sort(order)
   const eligible = squad.filter(p => !isOn(p) && !block(p)).sort(order)
   const ineligible = squad.filter(p => !isOn(p) && block(p)).sort(order)
-  const rows = [...chosen, ...eligible.filter(match), ...(showAll ? ineligible.filter(match) : [])]
+  const rows = short ? chosen : [...chosen, ...eligible.filter(match), ...(showAll ? ineligible.filter(match) : [])]
   const hiddenIneligible = ineligible.filter(match).length
 
   const roomKey = (p: Player) => room(p) >= 12 ? 'training.roomLots' : room(p) >= 5 ? 'training.roomSome' : 'training.roomLittle'
   const absorbKey = (p: Player) => p.age <= 23 ? 'training.absorbFull' : p.age <= 28 ? 'training.absorbNormal' : 'training.absorbLess'
 
   return (
-    <div className="dev9">
+    <div className="dev9" data-dev-anchor>
       {/* the two lists as two words, the chosen one green (the approved
           look's views under a tab), each with its places taken */}
       <div className="dev9-views" role="tablist">
@@ -93,7 +100,7 @@ export default function DevelopmentPanel() {
           lead the list, each marked in gold */}
       <Section className="dev9-head" help={view === 'focus' ? 'training.dev' : 'training.plans'}
         title={free > 0 ? t('training.placesFree', { n: free, cap }) : t('training.placesNone', { cap })}>
-      <div className="dev9-filter">
+      {!short && <div className="dev9-filter">
         <label className="dev9-search">
           <span className="dev9-search-i" aria-hidden="true"><IcoSearch /></span>
           <input value={q} onChange={e => setQ(e.target.value)} placeholder={t('training.searchName')}
@@ -104,9 +111,9 @@ export default function DevelopmentPanel() {
             {t(u === 'all' ? 'training.unitAll' : u === 'fwd' ? 'training.unitFwd' : 'training.unitBack')}
           </button>
         ))}
-      </div>
+      </div>}
       <div className="dev9-list">
-        {rows.length === 0 && <div className="dev9-none">{t('training.noMatch')}</div>}
+        {rows.length === 0 && !short && <div className="dev9-none">{t('training.noMatch')}</div>}
         {rows.map(p => {
           const on = isOn(p)
           const no = block(p)
@@ -177,7 +184,12 @@ export default function DevelopmentPanel() {
           )
         })}
       </div>
-      {hiddenIneligible > 0 || showAll ? (
+      {collapse && (
+        <button type="button" className="dev9-add" data-tr-open="dev" aria-expanded={adding} onClick={() => { setAdding(!adding); setShowAll(false); setQ('') }}>
+          {adding ? t('common.hide') : `+ ${t('training.add')}`}
+        </button>
+      )}
+      {!short && (hiddenIneligible > 0 || showAll) ? (
         <button className="btn ghost dev-act dev9-more" onClick={() => setShowAll(!showAll)}>
           {showAll ? t('training.hideIneligible') : t('training.showIneligible', { n: hiddenIneligible })}
         </button>
