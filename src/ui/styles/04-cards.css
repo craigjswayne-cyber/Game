@@ -361,15 +361,6 @@ button.card { display: block; width: calc(100% - 28px); text-align: left; }
   .app.tablet .card-grid > .card { margin: 0; width: auto; }
   .app.tablet .card-grid.one { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: no-preference) {
-  /* Home deals its cards in, 30ms apart, the first eight only */
-  [data-motion="on"] .content[data-screen="home"] .card-grid > * { animation: m-rise .22s cubic-bezier(.2, 0, 0, 1) backwards; }
-  [data-motion="on"] .content[data-screen="home"] .card-grid > :nth-child(2) { animation-delay: .03s; }
-  [data-motion="on"] .content[data-screen="home"] .card-grid > :nth-child(3) { animation-delay: .06s; }
-  [data-motion="on"] .content[data-screen="home"] .card-grid > :nth-child(4) { animation-delay: .09s; }
-  [data-motion="on"] .content[data-screen="home"] .card-grid > :nth-child(5) { animation-delay: .12s; }
-  [data-motion="on"] .content[data-screen="home"] .card-grid > :nth-child(6) { animation-delay: .15s; }
-  [data-motion="on"] .content[data-screen="home"] .card-grid > :nth-child(7) { animation-delay: .18s; }
-  [data-motion="on"] .content[data-screen="home"] .card-grid > :nth-child(n+8) { animation-delay: .21s; }
   /* cards that open something give under the thumb, 100ms */
   [data-motion="on"] button.card {
     transition: transform .1s ease, background-color .15s ease;
@@ -417,29 +408,6 @@ button.card.challenge-card { width: 100%; }
 .app.tablet .card-grid > .card { margin: 0; width: auto; }
 .app.tablet .card-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .app.tablet .card-grid.one { grid-template-columns: minmax(0, 1fr); }
-
-.card-grid.home-tiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-flow: row dense;
-  gap: 8px;
-  padding: 0 12px 8px;
-  align-items: stretch;
-}
-
-@media (min-width: 640px) {
-  .card-grid.home-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0 14px 8px; } }
-
-@media (orientation: landscape) and (min-width: 640px) {
-  .card-grid.home-tiles { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); align-items: stretch; padding: 0 14px 8px; } }
-/* 12px ON TOP on a tablet (owner, 18 Oct 2026: "space between Store box and
-   next match box too close"). The tablet round gives the hero no bottom margin
-   and every grid a 12px top pad, and this rule's padding put the top back to
-   0, so the Store sat 2px under the match. */
-.app.tablet .card-grid.home-tiles { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); align-items: stretch; padding: 12px 14px 8px; }
-/* a card that is not a tile (the store shelf, the old app's warning) keeps
-   its own look and takes the whole row */
-.card-grid.home-tiles > .card { grid-column: 1 / -1; margin: 0; width: auto; }
 
 /* The "?" that holds a screen's instructions (components HelpButton).
    Small (18px) and quiet, centred on the line of text it sits beside: after
