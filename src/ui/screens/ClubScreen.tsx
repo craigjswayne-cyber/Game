@@ -5,7 +5,7 @@ import { useStore } from '../../store'
 import { CHEM_SLOTS, careerRows, chemKey, chemTier, fmtMoney, grudgeReason, POS_ORDER, seasonLabel } from '../../game/model'
 import '../styles/s9-common.css'
 import '../styles/s9-club.css'
-import { Bar, Notes, Ring, Section, Sheet, Tabs, TagRow, Timeline } from '../kit/index'
+import { Bar, Notes, Reading, Section, Sheet, Tabs, TagRow, Timeline } from '../kit/index'
 import '../styles/s9-transfers.css'
 import { Crest, Nat, Stars } from '../components'
 import { nationName } from '../../game/nations'
@@ -344,8 +344,9 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
             {mine && (
               <Section className="bd9-conf ln-group" title={t('finances.boardConfidence')}>
                 <div className="bd9-row">
-                  <Ring pct={conf / 100} centre={Math.round(conf)} label={t('finances.boardConfidence')}
-                    tone={conf > 60 ? 'action' : conf > 30 ? 'gold' : 'danger'} size={64} />
+                  {/* the figure and the board's word, no ring (12 Dec, fix 2) */}
+                  <Reading value={Math.round(conf)} label={t('finances.boardConfidence')}
+                    tone={conf > 60 ? 'action' : conf > 30 ? 'gold' : 'danger'} />
                   <div className="bd9-word">
                     {t(conf > 75 ? 'finances.boardDelighted' : conf > 50 ? 'finances.boardSatisfied' : conf > 30 ? 'finances.boardExpectsBetter' : 'finances.boardImpatient')}
                   </div>
@@ -365,7 +366,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
             {mine && (
               <Section className="ln-group" title={t('club.dressingRoom')}>
                 <div className="bd9-row">
-                  <Ring pct={avg / 10} centre={avg.toFixed(1)} label={t('player.morale')} size={64}
+                  <Reading value={avg.toFixed(1)} label={t('player.morale')}
                     tone={avg >= 6 ? 'action' : avg >= 4.5 ? 'gold' : 'danger'} />
                   <div className="bd9-word">{rows.length ? verdict : `${verdict} ${t('club.nobodyAgitating')}`}</div>
                 </div>

@@ -105,14 +105,13 @@
 }
 .app .content .cl9-sheet.ln .btn.cl9-act::after { content: '›'; flex: none; margin-left: auto; padding-left: 8px; font-size: var(--t-h2); font-weight: var(--t-bw); color: var(--t-label); }
 
-/* a ring and its word */
+/* a reading and its word (12 Dec, fix 2: it was a ring) */
 .app .content .cl9-sheet.ln .bd9-row { gap: 24px; }
 .app .content .cl9-sheet.ln .bd9-conf, .app .content .cl9-sheet.ln .bd9-asks { padding: 16px 0; }
-.app .content .cl9-sheet.ln .bd9-conf .k-ring-l { display: none; }
+.app .content .cl9-sheet.ln .bd9-conf .k-read-l { display: none; }
+.app .content .cl9-sheet.ln .bd9-row > .k-read { flex: none; }
+.app .content .cl9-sheet.ln .bd9-row .k-read-v { font-size: var(--t-h1); }
 .app .content .cl9-sheet.ln .bd9-word { font-size: var(--t-b1); line-height: 1.4; color: var(--t-value); }
-.app .content .cl9-sheet.ln .k-ring > b { font-family: var(--t-fig); font-size: var(--t-h2); font-weight: 700; color: var(--t-value); }
-.app .content .cl9-sheet.ln .k-ring-l { font-size: var(--t-b3); color: var(--t-label); text-align: center; }
-.app .content .cl9-sheet.ln .k-ring-t { stroke: color-mix(in srgb, var(--text-primary) 12%, transparent); }
 
 /* the board's doors: the ask bold, the knock a green word at the right */
 .app .content .cl9-sheet.ln .cl9-ask { padding: 0; border-top: 1px solid var(--glass-line); }
