@@ -7,7 +7,7 @@ import { squadValue } from '../../game/analysis'
 import { leaguePos } from '../../game/schedule'
 import { Crest } from '../components'
 import { ord, t, compLabel } from '../../game/i18n'
-import { Bar, Help, Notes, Ring, Section, Sheet, Tag, Timeline } from '../kit/index'
+import { Bar, Help, Notes, Reading, Section, Sheet, Tag, Timeline } from '../kit/index'
 import { MkHead } from '../marketParts'
 import '../styles/s9-transfers.css'
 
@@ -94,8 +94,8 @@ export default function Jobs() {
     // "Long shot" beside a live Apply invites a tap that can never land.
     const cold = sackCooloff(game, club.id)
     const fit = jobFit(game, club.id)
-    // the odds as a ring: the word the card always gave, the ring filled by
-    // the same four bands, so it shows no more than the word does
+    // the odds as the word the card always gave, in its colour, read off
+    // four bands (12 Dec, fix 2: it was set in a ring)
     const band = chance > 0.75 ? 4 : chance > 0.5 ? 3 : chance > 0.3 ? 2 : 1
     const word = t(band === 4 ? 'world.jbExcellent' : band === 3 ? 'world.jbGood' : band === 2 ? 'world.jbOutsideShot' : 'world.jbLongShot')
     if (cold === 0 && fit) notes.push(<><b>{club.short}</b>: {t(jobFitLine(game, club.id, fit))}</>)
@@ -113,7 +113,8 @@ export default function Jobs() {
           </span>
           {/* THE ODDS BEFORE THE ANSWER (1.8.6): the one fact that decides it */}
           {cold === 0 && (
-            <Ring size={64} pct={band / 4} centre={word} word label={t('world.jbOddsL')} title={`${t('world.jbProspects')}${word}`}
+            /* the word in its colour, no ring round it (12 Dec, fix 2) */
+            <Reading className="jb-odds" value={word} word label={t('world.jbOddsL')} title={`${t('world.jbProspects')}${word}`}
               tone={chance > 0.65 ? 'action' : chance > 0.35 ? 'gold' : 'danger'} />
           )}
         </div>

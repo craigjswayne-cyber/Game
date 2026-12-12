@@ -76,10 +76,6 @@
 .app .content .ln .k-meter-n small, .app .content .ln .k-meter-l { font-size: var(--t-b3); }
 .app .content .ln .k-bar-l { font-size: var(--t-b3); color: var(--t-label); }
 .app .content .ln .k-bar-n { font-family: var(--t-fig); font-size: var(--t-b1); font-weight: 700; }
-.app .content .ln .k-ring > b { font-family: var(--t-fig); font-size: var(--t-b1); font-weight: 700; color: var(--t-value); }
-.app .content .ln .k-ring > b.w { font-family: var(--t-font); font-size: var(--t-b3); }
-.app .content .ln .k-ring-l { font-size: var(--t-b3); color: var(--t-label); text-transform: none; letter-spacing: 0; }
-.app .content .ln .k-ring-t { stroke: color-mix(in srgb, var(--text-primary) 12%, transparent); }
 .app .content .ln .k-notes-v { font-size: var(--t-b1); }
 
 /* ---------------------------------------------------------------- controls
@@ -381,8 +377,7 @@
 .app .content .ln .jb-name small { font-size: var(--t-b3); color: var(--t-label); }
 .jb-name .k-tags { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 0; }
 .app .content .ln .k-tag.jb-fit { color: var(--primary); }
-.jb-head .k-ring-w { flex: none; gap: 4px; }
-.app .content .ln .jb-head .k-ring > b.w { padding: 0 6px; line-height: 1.1; }
+.jb-head .k-read.jb-odds { flex: none; align-items: flex-end; text-align: right; }
 /* the one line of voice a job keeps */
 .app .content .ln .jb-voice { font-size: var(--t-b1); line-height: 1.4; color: var(--t-value); }
 /* a club's facts in a line (12 Dec, fix 1) */
