@@ -94,6 +94,10 @@ const board = page => R(page, () => {
     cards: [...(r?.querySelectorAll('.sb-card') ?? [])].map(c => c.textContent), pens: [q('.sb-pen.hp b')?.textContent, q('.sb-pen.ap b')?.textContent].map(Number),
     needle: q('.sb-needle')?.style.left ?? '', react: !!q('.match.story-on .st-react:not([hidden]) li'), reacting: q('.st-react')?.hidden === false,
     mid: q('.sb-mid')?.getBoundingClientRect().height ?? 0, sb: q('.scorebug')?.getBoundingClientRect().height ?? 0,
+    // the tense class read in the same frame as the height (the 1.9.21 merge's
+    // closer finishes toggle it often enough that a read one call earlier
+    // could pair a tense height with a calm label)
+    tense: !!q('.scorebug.tense'),
     // the yellow cards the story has told whose ten minutes are not up, read in the same frame
     binned: (() => {
       const lm = window.rugbyStore.getState().liveMatch, at = window.__match3d?.at() ?? 0
@@ -232,7 +236,7 @@ async function playMatch(page, n, want) {
     if (st.card && !saw.tunnel) { saw.tunnel = true; if (want.tunnel) { await shot(page, '11-tunnel'); want.tunnel = false } }
     // the scoreboard: a card for every man the story has put in the bin, the pens, the needle
     const b = await board(page)
-    saw.midH.add(`${st.tense ? 't' : 'n'}${Math.round(b.mid)}`)
+    saw.midH.add(`${b.tense ? 't' : 'n'}${Math.round(b.mid)}`)
     if (b.pens.some(x => x > 0)) saw.pensShown = true
     if (b.needle) saw.needles.add(b.needle)
     if (b.binned && b.cards.length) { saw.card = true; missed = 0; if (want.card) { await shot(page, 'm-01-card'); want.card = false } }
