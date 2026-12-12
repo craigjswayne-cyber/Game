@@ -9,7 +9,7 @@ import { Flag } from '../flags'
 import { TwoStep } from '../components'
 import '../styles/s9-common.css'
 import '../styles/s9-training.css'
-import { Choices, Figure, FigureRow, Line, Notes, Pips, Ring, RingRow, Section, Sheet } from '../kit/index'
+import { Choices, Line, Notes, Pips, Ring, RingRow, Section, Sheet } from '../kit/index'
 import { t } from '../../game/i18n'
 import { Glyph } from '../glyphs'
 import { planOpen, planThisSeason } from '../../game/preseasonplan'
@@ -138,11 +138,12 @@ export default function Training() {
               <Ring pct={avgFit / 100} centre={Math.round(avgFit)} label={t('training.colFitness')} tone={avgFit < 70 ? 'danger' : avgFit < 85 ? 'gold' : 'action'} />
               <Ring pct={avgSharp / 100} centre={Math.round(avgSharp)} label={t('training.colSharpness')} tone={avgSharp < 70 ? 'danger' : avgSharp < 85 ? 'gold' : 'action'} />
             </RingRow>
+            {/* last week's session as a line under the rings, not two
+                figures beside them (12 Dec, fix 1) */}
             {game.trainLog && (
-              <FigureRow>
-                <Figure value={game.trainLog.pts} label={t('training.n9Gains')} still />
-                <Figure value={game.trainLog.inj} label={t('training.n9Hurt')} tone={game.trainLog.inj ? 'danger' : undefined} still />
-              </FigureRow>
+              <div className="tr9-log" data-tr-log>
+                {t('training.lastWeek', { load_k: LOADS.find(l => l.id === game.trainLog!.load)?.name ?? 'training.loadNormal', pts: game.trainLog.pts, inj: game.trainLog.inj })}
+              </div>
             )}
           </Section>
           {/* UNIT SESSIONS (1.9.18): one word at the heading's right splits

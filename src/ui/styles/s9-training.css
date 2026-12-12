@@ -17,9 +17,9 @@
 .app .content .tr9-sheet.ln .ln-group > .k-h .k-hx { text-transform: none; letter-spacing: 0; }
 
 /* ---- the lead: two rings and last week's two figures ---- */
-.app .content .tr9-sheet.ln .tr9-lead { display: flex; align-items: center; gap: 16px; padding-top: 16px; }
+.app .content .tr9-sheet.ln .tr9-lead { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding-top: 16px; }
 .tr9-lead > .k-rings { flex: 1 1 0; }
-.tr9-lead > .k-figs { flex: 1 1 0; }
+.app .content .tr9-sheet.ln .tr9-log { flex: 1 0 100%; font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); }
 
 /* ---- the focus and the load: the board's choices ---- */
 .app .content .tr9-sheet.ln .tr9-focus { row-gap: 16px; }
@@ -170,4 +170,3 @@
 .app .content .tr9-sheet.ln .dev9-select option { background: var(--surface-1); color: var(--text-primary); }
 .app .content .tr9-sheet.ln .dev9-none { padding: 8px 0; font-size: var(--t-b3); color: var(--t-label); }
 .app .content .tr9-sheet.ln .tr9-condsec { padding-top: 16px; }
-.app .content .tr9-sheet.ln .tr9-lead .k-fig .k-n { font-size: var(--t-h1); }
