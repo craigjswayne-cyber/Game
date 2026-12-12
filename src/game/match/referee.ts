@@ -97,8 +97,15 @@ const REF_PANEL: Referee[] = ([
   { name: 'Aimee Barrett-Theron', style: 'strict', scrum: 1.04, breakdown: 0.94, patience: 4, flow: 0.98, cards: 1.30 },
 ] as Referee[]).map((r, _i, all) => ({ ...r, cards: +(r.cards * CARD_MEAN / (all.reduce((t, x) => t + x.cards, 0) / all.length)).toFixed(3) }))
 
+/** A probe hook (favprobe, 1.9.21): every fixture gets a referee with no
+ *  opinions, every dial at the panel's mean, to measure what the whistle adds
+ *  to the upsets. The game never sets it. */
+export const REF_HOOK: { neutral: boolean } = { neutral: false }
+const NEUTRAL_REF: Referee = { name: 'Neutral', style: 'fair', scrum: 1, breakdown: 1, patience: 5, flow: 1, cards: CARD_MEAN }
+
 /** The man (or woman) in the middle - fixed per fixture, big influence. */
 export function refFor(fxId: number): Referee {
+  if (REF_HOOK.neutral) return NEUTRAL_REF
   const h = (fxId * 2654435761) >>> 0
   return REF_PANEL[h % REF_PANEL.length]
 }

@@ -26,9 +26,12 @@ describe('kick-off tank', () => {
     }
     expect(kickoffTank(EDGE)).toBeCloseTo(50, 9)
   })
-  it('keeps half the shortfall under it: 20% kicks off at 45, not 50', () => {
-    expect(kickoffTank(20)).toBeCloseTo(45, 9)
-    expect(kickoffTank(0)).toBeCloseTo(37.5, 9)
+  // the figures follow TANK_K: at 0.75 (1.9.4 to 1.9.20) 20% kicked off at
+  // 45 and 0% at 37.5; at 1.0 (1.9.21, 12 Dec, a tired man clearly worse) the
+  // linear tank meets the floor at 50% and 20% kicks off at 35, 0% at 25
+  it('keeps half the shortfall under it: below the floor a man is half way between it and the line', () => {
+    for (const c of [0, 20]) expect(kickoffTank(c)).toBeCloseTo(50 - (50 - linear(c)) * 0.5, 9)
+    if (TANK_K === 1) { expect(kickoffTank(20)).toBeCloseTo(35, 9); expect(kickoffTank(0)).toBeCloseTo(25, 9) }
   })
   it('is continuous at the edge and never falls as condition rises', () => {
     expect(Math.abs(kickoffTank(EDGE - 1e-6) - kickoffTank(EDGE + 1e-6))).toBeLessThan(1e-5)
