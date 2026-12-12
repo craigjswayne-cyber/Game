@@ -12,6 +12,10 @@
  * only one on nothing. Now the ask comes after 8 matches, again 30 matches
  * later and once more 60 after that, and then never again.
  *
+ * SOONER (Dec 2026, owner): after six weeks Google Play had 10 ratings from
+ * about 270 players, because most players never reach match 8. The first ask
+ * now comes after 3 matches; the later gaps are unchanged.
+ *
  * Device-level, like the Pro funnel (rm-pro) and the usage counts (rm-use):
  * never in the save, so a second career does not reset it.
  *
@@ -28,7 +32,9 @@
  */
 export const REVIEW_KEY = 'rm-rev'
 /** competitive matches finished on this device before the first ask */
-export const REVIEW_AFTER = 8
+export const REVIEW_AFTER = 3
+/** where 1.9.3's bare '1' flag was set: the first ask used to come at 8 */
+const LEGACY_FIRST_ASK = 8
 /** matches between one ask and the next, after the first */
 export const REVIEW_GAPS = [30, 60] as const
 /** matches on the device before a high can ask: nobody rates a game after one afternoon */
@@ -48,7 +54,7 @@ export interface ReviewState {
 
 /** 1.9.3 stored a bare '1' for "asked once"; that reads as one ask at 8. */
 export function parseReview(raw: string | null): ReviewState {
-  if (raw === '1') return { n: 1, at: REVIEW_AFTER }
+  if (raw === '1') return { n: 1, at: LEGACY_FIRST_ASK }
   try {
     const o = raw ? JSON.parse(raw) as Partial<ReviewState> : null
     if (o && Number.isFinite(o.n) && Number.isFinite(o.at)) return { n: Math.max(0, Math.floor(o.n!)), at: Math.max(0, Math.floor(o.at!)) }
