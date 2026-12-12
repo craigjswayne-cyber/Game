@@ -15,7 +15,6 @@ import { PRO_CHALLENGE_IDS, PRO_SEASONS, startProChallenge, type ProChallengeId 
 import { SLOTS as SAVE_SLOTS, slotName } from './Saves'
 import { rowNav } from '../rowNav'
 import '../styles/s9-newgame.css'
-import { Figure, FigureRow } from '../kit/index'
 import { acc } from '../accent'
 import { reduceMotion } from '../../world/device'
 
@@ -369,19 +368,19 @@ export default function NewGame() {
             {club && (
               <div className="card detail-panel ng9-club">
                 {/* 2.0 stage 9: the crest with its kit disc and the name on the
-                    glass, the money as big figures, the rest as small facts */}
+                    glass, then the club as small facts */}
                 <div className="ng9-id">
                   <span className="crest9"><Crest club={club} size={44} mr={0} /></span>
                   <div className="ng9-name"><h3>{club.name}</h3><div className="meta">{club.stadium} · {club.capacity.toLocaleString(localeTag())}</div></div>
                 </div>
-                <FigureRow className="ng9-stats">
-                  <Figure value={pv ? fmtMoney(pv.budget) : '…'} label={t('wizard.transferBudget')} tone="gold" />
-                  <Figure value={pv ? fmtMoney(pv.squadValue) : '…'} label={t('wizard.squadValue')} />
-                  <Figure value={squad.length} label={t('wizard.squadSize')} still />
-                </FigureRow>
-                <div className="fact-grid">
-                  <div><label>{t('wizard.reputation')}</label><ClubStars rep={club.rep} /></div>
+                {/* the money and the squad are facts in the grid with the
+                    rest, not a row of big figures over it (12 Dec, fix 1) */}
+                <div className="fact-grid" data-ng-facts>
+                  <div><label>{t('wizard.transferBudget')}</label><span style={{ color: 'var(--gold)', fontWeight: 700 }}>{pv ? fmtMoney(pv.budget) : '…'}</span></div>
                   <div><label>{t('wizard.finances')}</label><span style={{ color: finances(pv?.budget ?? club.budget)[1], fontWeight: 700 }}>{pv ? t(finances(pv.budget)[0]) : '…'}</span></div>
+                  <div><label>{t('wizard.squadValue')}</label><span>{pv ? fmtMoney(pv.squadValue) : '…'}</span></div>
+                  <div><label>{t('wizard.squadSize')}</label><span>{squad.length}</span></div>
+                  <div><label>{t('wizard.reputation')}</label><ClubStars rep={club.rep} /></div>
                   <div><label>{t('wizard.starPlayer')}</label><span>{starPlayer?.name}</span></div>
                   <div><label>{t('wizard.mediaVerdict')}</label><span>{mediaVerdict(club, league ?? defs.find(d => d.clubs.some(c => c.id === club.id))!)}</span></div>
                 </div>
