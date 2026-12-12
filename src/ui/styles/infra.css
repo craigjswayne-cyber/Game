@@ -133,3 +133,23 @@
 .app .content .inf-sheet.ln .inf-lrow-v { flex: none; font-family: var(--t-fig); font-size: var(--t-h2); font-weight: 700; color: var(--t-value); }
 .app .content .inf-sheet.ln .inf-lrow-v small { font-family: var(--t-font); font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); }
 .app .content .inf-sheet.ln .k-sub::first-letter { text-transform: uppercase; }
+
+/* A FACILITY A ROW, with its detail back (12 Dec night, M14): the name as a
+   boxed pick (taps.css), then what this level and the next give as two short
+   lines, then the next level's cost and build time beside the ask. */
+.app .content .inf-sheet.ln .inf-row { padding: 10px 0 12px; }
+.app .content .inf-sheet.ln .inf-row.on { box-shadow: none; padding-left: 0; }
+.app .content .inf-sheet.ln .inf-row .inf-rowpick {
+  display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; min-height: 40px; padding: 6px 10px;
+  font-size: var(--t-h3); color: var(--t-value);
+}
+.app .content .inf-sheet.ln .inf-row .inf-rowpick b { flex: 1; font-weight: var(--t-hw); text-align: left; }
+.app .content .inf-sheet.ln .inf-row.on .inf-rowpick b { color: var(--gold); }
+.app .content .inf-sheet.ln .inf-fx { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 8px 10px 0; font-size: var(--t-b3); line-height: 1.35; }
+.app .content .inf-sheet.ln .inf-fx dt { color: var(--t-label); letter-spacing: .6px; text-transform: uppercase; white-space: nowrap; }
+.app .content .inf-sheet.ln .inf-fx dd { margin: 0; color: var(--t-value); }
+.app .content .inf-sheet.ln .inf-row-buy { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 6px 0 0 10px; }
+.app .content .inf-sheet.ln .inf-row-cost { font-size: var(--t-b3); color: var(--t-label); }
+.app .content .inf-sheet.ln .inf-row-cost b { font-size: var(--t-b1); color: var(--gold); }
+.app .content .inf-sheet.ln .inf-row .btn.inf-ask { flex: none; min-height: 40px; padding: 8px 14px; font-size: var(--t-b3); }
+.app .content .inf-sheet.ln .inf-row .inf-builders, .app .content .inf-sheet.ln .inf-row .inf-max, .app .content .inf-sheet.ln .inf-row .inf-reply { margin: 6px 10px 0; }

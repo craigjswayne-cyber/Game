@@ -11,7 +11,7 @@ import { t, localeTag, compLabel } from '../../game/i18n'
 import { listSaves, type SaveMeta } from '../../game/save'
 import { SUPPORTER_SKU, buyOwnable, proChallengesOpen, saveSlotLimit } from '../../game/monetise'
 import { PRO_CHALLENGE_IDS, PRO_SEASONS, startProChallenge, type ProChallengeId } from '../../game/prochallenge'
-import { SLOTS as SAVE_SLOTS, slotName } from './Saves'
+import { OverwriteConfirm, SLOTS as SAVE_SLOTS, slotName } from './Saves'
 import { rowNav } from '../rowNav'
 import '../styles/s9-newgame.css'
 import { acc } from '../accent'
@@ -91,6 +91,9 @@ export default function NewGame() {
   const activeSlot = useStore(s => s.saveSlot)
   const [saves, setSaves] = useState<SaveMeta[] | null>(null)
   const [pickSlot, setPickSlot] = useState<string | null>(null)
+  // a new career that takes a used slot asks first, naming the career it
+  // deletes (Craig, 12 Dec night, M3)
+  const [askOver, setAskOver] = useState(false)
   useEffect(() => { void listSaves().then(setSaves).catch(() => setSaves([])) }, [])
   const usedSlots = new Set((saves ?? []).map(sv => sv.slot))
   // the free game keeps one career (monetise.saveSlotLimit): at the limit a
@@ -186,6 +189,8 @@ export default function NewGame() {
   const next = () => {
     if (step < 3) { if (step === 2) setName(n => capitaliseName(n.trim())); setStep(step + 1); return }
     if (!club || !targetSlot) return
+    if (usedSlots.has(targetSlot) && !askOver) { setAskOver(true); return }
+    setAskOver(false)
     useStore.getState().setSlot(targetSlot)
     // The origin tiles (18B's "Your Story") were cut at the user's request:
     // "this feature isnt too much of interest". Every career takes the
@@ -512,6 +517,10 @@ export default function NewGame() {
           {step === 3 ? t('wizard.startCareer') : t('wizard.confirm')}
         </button>
       </div>
+      {askOver && targetSlot && (() => {
+        const meta = (saves ?? []).find(sv => sv.slot === targetSlot)
+        return meta ? <OverwriteConfirm slot={targetSlot} meta={meta} onNo={() => setAskOver(false)} onYes={next} /> : null
+      })()}
     </>
   )
 }

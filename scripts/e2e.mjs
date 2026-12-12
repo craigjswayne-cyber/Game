@@ -331,7 +331,7 @@ try {
   await page.click('.bottom-nav button[title="Manager"]')
   await page.click('.submenu-item >> text=Save / load game')
   await page.waitForSelector('text=Save slots')
-  await page.click('button.slot-act >> text=/^Save$/ >> nth=0')
+  await page.click('button.sv-slot.cur')
   await page.waitForSelector('text=Career saved')
   await shot('07d-saves')
 

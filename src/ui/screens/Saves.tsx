@@ -5,8 +5,9 @@ import { seasonLabel, weekDate } from '../../game/model'
 import { SectionTitle } from '../components'
 import { t, localeTag } from '../../game/i18n'
 import { canShareNatively, shareSaveNatively } from '../../game/nativeshare'
-import { saveSlotLimit } from '../../game/monetise'
-import { acc } from '../accent'
+import { SUPPORTER_SKU, buyOwnable, saveSlotLimit, tillOpen } from '../../game/monetise'
+import { Veil } from '../Veil'
+import '../styles/saves.css'
 
 export const SLOTS = ['slot1', 'slot2', 'slot3', 'slot4']
 /* keys, not words - t()d wherever a slot is named */
@@ -19,6 +20,35 @@ export const slotName = (slot: string) => {
   return imp ? t('world.svSlotImported', { n: imp[1] ?? '1' }) : slot
 }
 
+/** What a used slot holds, in one line: who, where and when in the game. */
+export function careerLine(m: SaveMeta) {
+  return t('world.svLine', { manager: m.managerName, club: m.club, season: seasonLabel(m.season), date: weekDate(m.season, m.week) })
+}
+
+/**
+ * THE WARNING BEFORE A CAREER IS LOST (Craig, 12 Dec night, M3: "overwriting
+ * a save needs a warning + confirm that the old game is deleted"). Names the
+ * career that goes, in its own words, and does nothing until it is answered.
+ * Used by Save slots and by New career when a new career takes a used slot.
+ */
+export function OverwriteConfirm({ slot, meta, onYes, onNo, kind = 'over' }: {
+  slot: string; meta: SaveMeta; onYes: () => void; onNo: () => void; kind?: 'over' | 'delete'
+}) {
+  return (
+    <Veil onClose={onNo} boxClassName="modal sv-warn" role="dialog" label={t(kind === 'over' ? 'world.svOverTitle' : 'world.svDelTitle', { slot: slotName(slot) })}>
+      <div className="grab" />
+      <h3>{t(kind === 'over' ? 'world.svOverTitle' : 'world.svDelTitle', { slot: slotName(slot) })}</h3>
+      <p className="sv-warn-body" data-sv-warn={slot}>
+        {t(kind === 'over' ? 'world.svOverBody' : 'world.svDelBody', { manager: meta.managerName, club: meta.club, season: seasonLabel(meta.season) })}
+      </p>
+      <div className="sv-warn-btns">
+        <button type="button" className="btn danger" data-sv-yes onClick={onYes}>{t(kind === 'over' ? 'world.svOverYes' : 'world.svDelYes')}</button>
+        <button type="button" className="btn ghost" data-sv-no onClick={onNo}>{t('world.svKeep')}</button>
+      </div>
+    </Veil>
+  )
+}
+
 /** Game Status: multi-slot save & load, FM style. */
 export default function Saves() {
   const game = useStore(s => s.game)!
@@ -26,7 +56,9 @@ export default function Saves() {
   const { setGame } = useStore.getState()
   const [saves, setSaves] = useState<SaveMeta[]>([])
   const [msg, setMsg] = useState<string | null>(null)
-  const [confirmDel, setConfirmDel] = useState<string | null>(null)
+  // the slot tapped (its sheet), and the warning waiting on an answer
+  const [open, setOpen] = useState<string | null>(null)
+  const [warn, setWarn] = useState<{ slot: string; kind: 'over' | 'delete' } | null>(null)
 
   const refresh = () => { void listSaves().then(setSaves) }
   // the free game keeps one career (monetise.saveSlotLimit): an empty slot
@@ -75,8 +107,27 @@ export default function Saves() {
 
   const doDelete = async (slot: string) => {
     await deleteSave(slot)
-    setConfirmDel(null)
+    setWarn(null)
     refresh()
+  }
+
+  // THE PAID DOOR STAYS (AGENT-COMMON: never hide a store entry point): in
+  // the free game the slots past the first are Pro Manager's, and a tap on one
+  // offers it
+  const limited = slotLimit < SLOTS.length
+  const getPro = async () => {
+    if (!tillOpen()) return
+    const out = await buyOwnable(SUPPORTER_SKU)
+    if (out === 'owned') { useStore.getState().claimSupporter(); refresh() }
+  }
+
+  /** A tap on a slot: an empty one takes a copy at once; the career being
+   *  played saves over itself; any other career opens its sheet. */
+  const tapSlot = (slot: string) => {
+    const meta = saves.find(s => s.slot === slot)
+    if (slot === saveSlot || (!meta && !atLimit)) { void doSave(slot); return }
+    if (!meta) { void getPro(); return }
+    setOpen(slot)
   }
 
   const fileRef = useRef<HTMLInputElement>(null)
@@ -207,66 +258,49 @@ export default function Saves() {
 
   return (
     <>
-      <div className="card" style={{ ...acc('var(--gold)') }}>
-        <h3 style={{ fontSize: '0.9375rem' }}>{t('world.svAutosaveOn')}</h3>
-        <div className="meta">
-          {t('world.svAutosaveBody')}<b>{slotName(saveSlot)}</b>{t('world.svAutosaveRest')}
-        </div>
-        {msg && <div className="meta" style={{ color: 'var(--text-positive)', fontWeight: 700, marginTop: 6 }}>{msg}</div>}
-      </div>
+      {/* one line, not a card of explanation (12 Dec night, M11) */}
+      <div className="meta sv-auto">{t('world.svAutoLine', { slot: slotName(saveSlot) })}</div>
+      {msg && <div className="meta sv-msg" role="status">{msg}</div>}
 
       {/* the In-Game Editor's door lived here (v1.1.0-v1.1.2). Removed on the
           owner's call, 27 Aug: "this isnt needed for this game". Nothing was
           ever sold - the product never existed in any store - so there is no
           owner to grandfather and no stamp on any save. */}
 
+      {/* A BOX PER SLOT (Craig, 12 Dec night, M3): each slot is one box you
+          tap, showing the club, the season and when it was saved, or that it
+          is empty. Its actions are on a sheet, so there is no box inside the
+          box, and saving over another career asks first, by name. */}
       <SectionTitle>{t('world.svSaveSlots')}</SectionTitle>
-      {slotLimit < SLOTS.length && (
-        <div className="meta" style={{ margin: '0 0 8px' }}>{t('world.svFreeLimit')}</div>
-      )}
-      {SLOTS.map(slot => {
-        const meta = saves.find(s => s.slot === slot)
-        const isCurrent = slot === saveSlot
-        return (
-          <div key={slot} className="card" style={isCurrent ? { ...acc('var(--club1)') } : undefined}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <h3 style={{ fontSize: '0.9375rem' }}>
-                  {slotName(slot)}{isCurrent ? t('world.svActive') : ''}
-                </h3>
-                {meta ? (
-                  <div className="meta">
-                    {meta.managerName} - {meta.club}<br />
-                    {t('world.svSavedAt', { season: seasonLabel(meta.season), date: weekDate(meta.season, meta.week), when: new Date(meta.savedAt).toLocaleString(localeTag()) })}
-                  </div>
-                ) : (
-                  <div className="meta">{t('world.svEmpty')}</div>
-                )}
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <button className="btn slot-act" style={{ fontSize: '0.8125rem', padding: '7px 14px' }} disabled={!meta && atLimit} onClick={() => void doSave(slot)}>
-                  {t('world.svSave')}
-                </button>
-                {meta && !isCurrent && (
-                  <button className="btn ghost slot-act" style={{ fontSize: '0.8125rem', padding: '7px 14px' }} onClick={() => void doLoad(slot)}>
-                    {t('world.svLoad')}
-                  </button>
-                )}
-                {/* NOT THE CAREER ON SCREEN (owner, 1.9.5): deleting it lasted
-                    only until the next autosave wrote it back, so the button
-                    promised something it could not do. Load another first. */}
-                {meta && !isCurrent && (
-                  confirmDel === slot
-                    ? <button className="btn danger slot-act" style={{ fontSize: '0.8125rem', padding: '7px 8px' }} onClick={() => void doDelete(slot)}>{t('world.svSure')}</button>
-                    : <button className="btn ghost slot-act" style={{ fontSize: '0.8125rem', padding: '7px 14px', color: 'var(--text-negative)' }} onClick={() => setConfirmDel(slot)}>{t('world.svDelete')}</button>
-                )}
-              </div>
-            </div>
-          </div>
-        )
-      })}
+      <div className="sv-slots">
+        {SLOTS.map(slot => {
+          const meta = saves.find(s => s.slot === slot)
+          const isCurrent = slot === saveSlot
+          const locked = !meta && atLimit
+          return (
+            <button key={slot} type="button" className={`sv-slot${isCurrent ? ' cur' : ''}${meta ? ' used' : ' empty'}${locked ? ' locked' : ''}`}
+              data-slot={slot} disabled={locked && !tillOpen()} onClick={() => tapSlot(slot)}>
+              <span className="sv-top">
+                <span className="sv-name">{slotName(slot)}</span>
+                {isCurrent && <span className="sv-tag">{t('world.svPlaying')}</span>}
+                {locked && <span className="sv-tag pro">{t('world.svLocked')}</span>}
+              </span>
+              {meta ? (
+                <>
+                  <span className="sv-club">{meta.club}</span>
+                  <span className="sv-line">{careerLine(meta)}</span>
+                  <span className="sv-when">{t('world.svSavedWhen', { when: new Date(meta.savedAt).toLocaleString(localeTag(), { dateStyle: 'medium', timeStyle: 'short' }) })}</span>
+                </>
+              ) : (
+                <span className="sv-club sv-none">{t('world.svEmptyShort')}</span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+      {limited && <div className="meta sv-auto">{t('world.svFreeLimit')}</div>}
 
-      <SectionTitle sub={t('world.svBackupSub')}>{t('world.svBackup')}</SectionTitle>
+      <SectionTitle>{t('world.svBackup')}</SectionTitle>
       <div className="card">
         <div className="meta" style={{ marginBottom: 8 }}>
           {t('world.svBackupBody')}
@@ -276,7 +310,6 @@ export default function Saves() {
             <button className="btn gold block" style={{ marginBottom: 8 }} disabled={sharing} onClick={() => { void doShare() }}>
               {t('world.svShare')}
             </button>
-            <div className="meta" style={{ marginBottom: 8 }}>{t('world.svBackupPhone')}</div>
           </>
         )}
         <div className="btn-row" style={{ margin: 0 }}>
@@ -304,6 +337,34 @@ export default function Saves() {
         </>
       )}
       <div className="spacer" />
+      {open && !warn && (() => {
+        const meta = saves.find(s => s.slot === open)
+        if (!meta) return null
+        return (
+          <Veil onClose={() => setOpen(null)} boxClassName="modal sv-sheet" role="dialog" label={slotName(open)}>
+            <div className="grab" />
+            <h3>{slotName(open)}</h3>
+            <p className="sv-warn-body">{meta.club} · {careerLine(meta)}</p>
+            <div className="sv-warn-btns col">
+              <button type="button" className="btn gold" data-sv-load onClick={() => { setOpen(null); void doLoad(open) }}>{t('world.svLoad')}</button>
+              <button type="button" className="btn ghost" data-sv-over onClick={() => setWarn({ slot: open, kind: 'over' })}>{t('world.svSaveOver')}</button>
+              <button type="button" className="btn ghost sv-del" data-sv-del onClick={() => setWarn({ slot: open, kind: 'delete' })}>{t('world.svDelete')}</button>
+            </div>
+          </Veil>
+        )
+      })()}
+      {warn && (() => {
+        const meta = saves.find(s => s.slot === warn.slot)
+        if (!meta) return null
+        return <OverwriteConfirm slot={warn.slot} meta={meta} kind={warn.kind}
+          onNo={() => { setWarn(null); setOpen(null) }}
+          onYes={() => {
+            const sl = warn.slot
+            setWarn(null); setOpen(null)
+            if (warn.kind === 'delete') void doDelete(sl)
+            else void doSave(sl)
+          }} />
+      })()}
     </>
   )
 }

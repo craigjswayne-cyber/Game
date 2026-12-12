@@ -4,6 +4,12 @@ import { inInbox, markRead } from '../../game/days'
 import { countScreen } from '../../game/usage'
 import type { GetState, SetState, Store } from '../types'
 
+/** The Hub items that wear a "start here" tag in a first season (App.tsx).
+ *  Each tag goes for good the first time its screen is opened (Craig, 12 Dec
+ *  night, M10): the visit is written on the save, so it stays gone after a
+ *  reload and on another phone. */
+export const START_HERE = ['tactics', 'squad', 'training'] as const
+
 export const navSlice = (set: SetState, get: GetState) => ({
   nav: [{ screen: 'menu' }],
   wireQueue: [],
@@ -75,7 +81,14 @@ export const navSlice = (set: SetState, get: GetState) => ({
     return { inboxId: left.length ? left.sort((a, b) => b.id - a.id)[0].id : null, tick: s.tick + 1 }
   }); void get().persist() },
 
-  go: (screen, param) => set(s => { const nav = [...s.nav, { screen, param }]; noteWhere(s.saveSlot, nav); noteScreen(screen, param); return { nav } }),
+  go: (screen, param) => {
+    set(s => { const nav = [...s.nav, { screen, param }]; noteWhere(s.saveSlot, nav); noteScreen(screen, param); return { nav } })
+    const g = get().game
+    if (g && (START_HERE as readonly string[]).includes(screen) && !(g.startSeen ?? []).includes(screen)) {
+      g.startSeen = [...(g.startSeen ?? []), screen]
+      void get().persist()
+    }
+  },
   back: () => set(s => {
     const nav = s.nav.length > 1 ? s.nav.slice(0, -1) : s.nav
     noteWhere(s.saveSlot, nav)

@@ -375,9 +375,12 @@ export default function Infrastructure() {
           {t(doorWeeks === 1 ? 'world.infDoorShutOne' : 'world.infDoorShut', { n: doorWeeks })}
         </div>
       )}
-      {/* A FACILITY A ROW (the approved look): its name (a tap picks it in
-          the picture), its level as pips, what the level gives in a quiet
-          line, and the ask as a green word at the right */}
+      {/* A FACILITY A ROW (the approved look), with the detail the 1.9.21 and
+          first 2.0 lists carried back in (Craig, 12 Dec night, M14: "good but
+          missing detail of previous version"): its name (a tap picks it in the
+          picture) and its level as pips; what this level gives; what the next
+          level would give; what the next level costs and how long the builders
+          take; the ask. Short label words, the figures doing the talking. */}
       <div className="inf-list">
         {ids.filter(fid => shown(fid)).map(fid => {
           const info = FACILITY_INFO[fid]
@@ -385,33 +388,32 @@ export default function Infrastructure() {
           const cost = facilityCost(info, lvl)
           const building = game.facilityBuild?.id === fid ? game.facilityBuild : null
           const weeksLeft = building ? Math.max(1, weeksBetween100(building.done, abs)) : 0
+          const top = lvl >= MAX_FACILITY
           return (
-            <div className={`inf-row${focus === fid ? ' on' : ''}`} key={fid} id={`fac-${fid}`}>
-              <div className="inf-row-top">
-                <div className="inf-row-t">
-                  {/* A TAP ON THE NAME picks it too, ringing it in the picture and opening it in the panel */}
-                  <b>
-                    <button className="inf-rowpick" onClick={() => pick(fid, 'list')}>
-                      <Glyph name={info.icon} /> {t(info.name)}
-                    </button>
-                    <Pips n={lvl} />
-                  </b>
-                  <span>
-                    {lvl === 0 && fid !== 'pitch'
-                      ? t('world.infNothing')
-                      : t('world.infLevelIs', { n: lvl, effect: EFFECT[fid](lvl) })}
-                  </span>
-                  {building && <span className="inf-builders">{t(weeksLeft === 1 ? 'world.infBuildersOne' : 'world.infBuilders', { n: weeksLeft })}</span>}
-                </div>
-                {!building && lvl < MAX_FACILITY && (
+            <div className={`inf-row${focus === fid ? ' on' : ''}`} key={fid} id={`fac-${fid}`} data-fac={fid}>
+              {/* A TAP ON THE NAME picks it too, ringing it in the picture and opening it in the panel */}
+              <button className="inf-rowpick" onClick={() => pick(fid, 'list')}>
+                <Glyph name={info.icon} /> <b>{t(info.name)}</b>
+                <Pips n={lvl} />
+              </button>
+              <dl className="inf-fx">
+                <dt>{t('world.infNow')}</dt>
+                <dd>{lvl === 0 && fid !== 'pitch' ? t('world.infNothing') : EFFECT[fid](lvl)}</dd>
+                {!top && <>
+                  <dt>{t('world.infNextLevel', { n: lvl + 1 })}</dt>
+                  <dd data-fac-next>{EFFECT[fid](lvl + 1)}</dd>
+                </>}
+              </dl>
+              {building && <div className="inf-builders">{t(weeksLeft === 1 ? 'world.infBuildersOne' : 'world.infBuilders', { n: weeksLeft })}</div>}
+              {top ? <div className="inf-max">{t('world.infWorldClass')}</div> : !building && (
+                <div className="inf-row-buy">
+                  <span className="inf-row-cost"><b className="k-n">{fmtMoney(cost)}</b> · {t('world.infWeeksShort', { n: buildWeeks(lvl + 1) })}</span>
                   <button className="btn ghost inf-ask" disabled={busy || (doorShut && !(game.boardGrant ?? []).includes(fid))}
                     onClick={() => { setMsg({ key: fid, text: requestFacility(game, fid) }); touch() }}>
-                    {t('world.infAskBoard')}<br />
-                    <span className="inf-btn-sub">{t('world.infLevelCost', { n: lvl + 1, cost: fmtMoney(cost) })}</span>
+                    {t('world.infAskBoard')}
                   </button>
-                )}
-                {lvl >= MAX_FACILITY && <span className="inf-max">{t('world.infWorldClass')}</span>}
-              </div>
+                </div>
+              )}
               {msg?.key === fid && <div className="inf-reply">{msg.text}</div>}
             </div>
           )

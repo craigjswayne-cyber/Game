@@ -5,6 +5,7 @@ import { CareerOver } from './CareerOver'
 import { NatUnveiling } from './NatOccasion'
 import { preloadAllArt, preloadCampus } from './artPreload'
 import { effectiveSkin, useStore, type Screen } from '../store'
+import { START_HERE } from '../store/slices/nav'
 import { celebrationHeadline, celebrationSub, seasonLabel } from '../game/model'
 import { nationName } from '../game/nations'
 import { t } from '../game/i18n'
@@ -529,7 +530,7 @@ interface MenuItem {
  * else in the Hub is either a readout or a job for a week when there is one, and
  * a first-timer cannot tell which from a list of eleven equal rows.
  */
-const FIRST_JOBS = new Set<Screen>(['tactics', 'squad', 'training'])
+const FIRST_JOBS = new Set<Screen>(START_HERE)
 
 export default function App() {
   const nav = useStore(s => s.nav)
@@ -1025,7 +1026,7 @@ export default function App() {
               is worse than a long one. So nothing is taken away. Three items
               are marked instead, for the same three weeks as the Home hint, and
               then the marks go. */}
-          {menu === 'hub' && firstWeeks && (
+          {menu === 'hub' && firstWeeks && START_HERE.some(sc => !(game.startSeen ?? []).includes(sc)) && (
             <div className="submenu-note">{t('groups.firstJobs')}</div>
           )}
           {/* ONE PLAIN LIST (1.9.3, owner): the 1.9.2 section headings made the
@@ -1042,7 +1043,7 @@ export default function App() {
               onClick={() => { setMenu(null); if (it.action) it.action(); else go(it.screen) }}>
               <span className="mico">{it.ico}</span>
               <span style={{ flex: 1, textAlign: 'left' }}>{it.label}</span>
-              {menu === 'hub' && firstWeeks && FIRST_JOBS.has(it.screen)
+              {menu === 'hub' && firstWeeks && FIRST_JOBS.has(it.screen) && !(game.startSeen ?? []).includes(it.screen)
                 ? <span className="mstart">{t('groups.startHere')}</span> : null}
               {it.badge ? <span className="mbadge">{it.badge > 9 ? '9+' : it.badge}</span> : null}
             </button>

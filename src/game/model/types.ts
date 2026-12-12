@@ -1349,6 +1349,9 @@ export interface GameState {
    *  in a first week, or in Settings. Until then Home asks, because "he" was a
    *  default nobody chose (player report: "the app assumes I am male"). */
   pronounSet?: true
+  /** The Hub screens opened at least once, of those that carry a "start
+   *  here" tag in a first season (store/slices/nav.ts START_HERE). */
+  startSeen?: string[]
   /** the analyst's coin, drawn once per career: the strings about the
    *  analyst say "he" or "she" by it (i18n.ts `_w`). Absent on an older
    *  save until the migration draws it. */
