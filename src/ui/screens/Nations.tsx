@@ -125,7 +125,7 @@ export default function Nations() {
           panel appears when they have written, and disappears once he answers.
           While he is on tour it stays, saying what he took on. */}
       {/* THE HEAD (the approved look, 8 Dec, as the Transfer centre): who you
-          coach and where they stand as figures, the Test year on its lines,
+          coach and where they stand as a line, the Test year on its lines,
           then the tournaments as plain words over the green line. Without a
           Test job: the three sides at the top of the world. */}
       <MkHead className="n9w-head" data-n9w-lead
@@ -135,15 +135,6 @@ export default function Nations() {
           <span className="n9w-sub">{myNat === 'LIO' ? t('isles.short') : t('world.natYouCoach', { nat: nationName(myNat), ...nationVars(myNat) })}</span>
         </span> : <span className="n9w-who"><b>{t('world.agTestTitle')}</b></span>}
         help={myNat ? <Tag tone={mySquad.length ? 'gold' : undefined}>{t(mySquad.length ? 'world.natTagCamp' : 'world.natTagBetween')}</Tag> : undefined}
-        figs={myNat ? (() => {
-          const rank = natRankOrder(game).indexOf(myNat) + 1
-          const men = (mySquad.length ? mySquad : myPool).slice(0, 26)
-          return rank > 0 ? [
-            { key: 'rank', v: rank, l: t('world.natFigRank') },
-            { key: 'pts', v: (game.natRank?.[myNat] ?? 0).toFixed(2), l: t('world.natFigPts') },
-            { key: 'men', v: men.length, l: t(mySquad.length ? 'world.natFigCamp' : 'world.natFigLikely') },
-          ] : undefined
-        })() : undefined}
         tabs={
           <div className="tab-bar seg9" role="tablist" aria-label={t('groups.nations')}>
             {tabs.map(([id, name]) => (
@@ -151,6 +142,17 @@ export default function Nations() {
             ))}
             <button role="tab" aria-selected={compId === 'rank'} className={compId === 'rank' ? 'active' : ''} onClick={() => setCompId('rank')}>{t('world.agTestNations')}</button>
           </div>}>
+        {/* where your side stands as one quiet line (12 Dec, fix 1: it was
+            three figures); the squad is in the list at the foot */}
+        {myNat && (() => {
+          const rank = natRankOrder(game).indexOf(myNat) + 1
+          const men = (mySquad.length ? mySquad : myPool).slice(0, 26)
+          return rank > 0 ? (
+            <div className="mk-sub n9w-line" data-n9w-line>
+              <span>{t('world.natFigRank')} <b>{rank}</b> · {t('world.natFigPts')} <b>{(game.natRank?.[myNat] ?? 0).toFixed(2)}</b> · {t(mySquad.length ? 'world.natFigCamp' : 'world.natFigLikely')} <b>{men.length}</b></span>
+            </div>
+          ) : null
+        })()}
         {!myNat && (() => {
           const order = natRankOrder(game).slice(0, 3)
           const prev = game.natRankPrev ?? []
