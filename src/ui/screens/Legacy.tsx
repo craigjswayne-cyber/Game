@@ -5,7 +5,7 @@ import { fmtMoney, seasonLabel } from '../../game/model'
 import { Crest } from '../components'
 import '../styles/s9-tables.css'
 import '../styles/s9-legacy.css'
-import { Bar, Ring, Section, Sheet } from '../kit/index'
+import { Bar, Section, Sheet } from '../kit/index'
 import { careerVerdict, clockLine, mayRetire, retire } from '../../game/career'
 import { nemesis, protegeLine } from '../../game/records'
 import { CHALLENGES } from '../../game/newgame'
@@ -176,13 +176,12 @@ export default function Legacy() {
           first still arrives as its own piece of news when it happens, which is
           where a first belongs. What has gone is the list of them. */}
 
-      {/* THE RECORD (12 Dec, fix 1): the win share as a ring beside the
-          record as plain lines; they were six figures in two rows */}
+      {/* THE RECORD (12 Dec, fixes 1 and 2): plain lines, the win rate
+          first; they were six figures in two rows beside a ring */}
       <Section className="ln-group lg9-rec" title={t('legacy.lgCareerRecord')}>
         <div className="lg9-lead">
-          <Ring pct={winPct / 100} centre={`${winPct}%`} label={t('profile.winRate')} tone="action" size={64} />
           <div className="lg9-lines" data-lg-record>
-            <div>{t('profile.matches')} <b>{m.m}</b> · {t('profile.won')} <b>{m.w}</b> · {t('profile.drawn')} <b>{m.d}</b> · {t('profile.lost')} <b className={m.l > m.w ? 'danger' : undefined}>{m.l}</b></div>
+            <div>{t('profile.winRate')} <b>{winPct}%</b> · {t('profile.matches')} <b>{m.m}</b> · {t('profile.won')} <b>{m.w}</b> · {t('profile.drawn')} <b>{m.d}</b> · {t('profile.lost')} <b className={m.l > m.w ? 'danger' : undefined}>{m.l}</b></div>
             {/* a coach who has never had a club has no signings to count (1.9.17) */}
             {(!(game.unemployed && game.natTeam) || m.signings > 0) && (
               <div>{t('legacy.lgSignings')} <b>{m.signings}</b> · {t('legacy.lgSpent')} <b>{fmtMoney(m.spent)}</b></div>
