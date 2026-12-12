@@ -86,7 +86,7 @@
 .app .content .cl9-top .cl9-id { display: flex; align-items: center; gap: 16px; padding: 0; }
 .app .content .cl9-top .cl9-name h3 { margin: 0; font-family: var(--t-font); font-size: var(--t-h1); font-weight: var(--t-hw); line-height: 1.15; color: var(--t-value); overflow-wrap: anywhere; }
 .app .content .cl9-top .cl9-sub { margin-top: 4px; font-size: var(--t-b3); color: var(--t-label); }
-.app .content .cl9-top .mk-figs { padding-top: 16px; }
+
 
 .app .content .cl9-sheet.ln { margin-top: 8px; }
 .app .content .cl9-sheet.ln .k-sec { padding: 16px 0; }

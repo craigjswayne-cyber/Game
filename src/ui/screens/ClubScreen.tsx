@@ -5,7 +5,7 @@ import { useStore } from '../../store'
 import { CHEM_SLOTS, careerRows, chemKey, chemTier, fmtMoney, grudgeReason, POS_ORDER, seasonLabel } from '../../game/model'
 import '../styles/s9-common.css'
 import '../styles/s9-club.css'
-import { Bar, Notes, Ring, Section, Sheet, StatGrid, Tabs, TagRow, Timeline } from '../kit/index'
+import { Bar, Notes, Ring, Section, Sheet, Tabs, TagRow, Timeline } from '../kit/index'
 import '../styles/s9-transfers.css'
 import { Crest, Nat, Stars } from '../components'
 import { nationName } from '../../game/nations'
@@ -145,20 +145,18 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
   return (
     <>
       {/* THE HEAD (2.0, the approved menu look, as the Player page and the
-          Transfer centre): the crest, the name and the league, three figures,
-          then the tabs as plain words. On every tab, for any club. */}
+          Transfer centre): the crest, the name, the league and a line of
+          facts, then the tabs as plain words. On every tab, for any club. */}
       <div className="ln mk-head cl9-top" data-club-head>
         <div className="cl9-id">
           <span className="crest9"><Crest club={club} size={44} mr={0} /></span>
           <div className="cl9-name">
             <h3>{club.name}</h3>
             <div className="cl9-sub">{compLabel(league?.name) ?? ''}</div>
+            {/* one quiet line, not three figures (12 Dec, fix 1): the squad's
+                size is the Team screen's, or this club's Squad tab */}
+            <div className="cl9-sub" data-club-facts>{t('club.reputation')} {club.rep} · {t('club.squadValue')} {fmtMoney(squadValue(game, club.id))}</div>
           </div>
-        </div>
-        <div className="mk-figs">
-          <div className="mk-fig"><b className="k-n">{club.rep}</b><span>{t('club.reputation')}</span></div>
-          <div className="mk-fig"><b className="k-n">{players.length}</b><span>{t('club.squad')}</span></div>
-          <div className="mk-fig"><b className="k-n gold">{fmtMoney(squadValue(game, club.id))}</b><span>{t('club.squadValue')}</span></div>
         </div>
         <Tabs value={ctab} onChange={setCtab} label={club.name} tabs={[
           { id: 'club', label: t('club.tabClub') },
@@ -170,7 +168,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
           It is never blank: a new career has no trophies, nobody near 100
           appearances, no record gate and no derby ledger, and the tab once
           rendered nothing at all (user: "history page on Newcastle is blank
-          currently"). The figures at the top are always true; the "?" names
+          currently"). The line at the top is always true; the "?" names
           what will fill the rest in. */}
       {ctab === 'story' && (() => {
         // the career's record, unless the era card below gives this job's own
@@ -202,11 +200,12 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
         return (
           <Sheet className="cl9-sheet ln" data-club-story>
             <Section className="ln-group" title={t('club.storySoFar')} help="club.legends" sub={`${club.stadium} · ${club.city} · ${compLabel(league?.name) ?? t('club.noLeague')}`}>
-              <StatGrid cols={3} items={[
-                { n: club.capacity.toLocaleString(localeTag()), l: t('club.capacity') },
-                { n: capped, l: t('club.capped') },
-                { n: honours.length, l: t('tables.honours'), tone: honours.length ? 'gold' : undefined },
-              ]} />
+              {/* a line, not three figures (12 Dec, fix 1); the honours
+                  have their own count on the board below, or the line under
+                  this says there are none */}
+              <div className="cl9-line" data-club-story-facts>
+                {t('club.capacity')} {club.capacity.toLocaleString(localeTag())} · {t('club.capped')} {capped}
+              </div>
               {rec && (
                 <div className="cl9-line">
                   {t(rec.m === 1 ? 'club.mgrRecordOne' : 'club.mgrRecord', { name: game.managerName, m: rec.m, w: rec.w, d: rec.d, l: rec.l })}
