@@ -18,7 +18,7 @@
 
 /* ---- the lead: two rings and last week's two figures ---- */
 .app .content .tr9-sheet.ln .tr9-lead { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding-top: 16px; }
-.tr9-lead > .k-rings { flex: 1 1 0; }
+.tr9-lead > .k-reads { flex: 1 1 0; }
 .app .content .tr9-sheet.ln .tr9-log { flex: 1 0 100%; font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); }
 
 /* ---- the focus and the load: the board's choices ---- */

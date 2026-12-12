@@ -9,7 +9,7 @@ import { Flag } from '../flags'
 import { TwoStep } from '../components'
 import '../styles/s9-common.css'
 import '../styles/s9-training.css'
-import { Choices, Line, Notes, Pips, Ring, RingRow, Section, Sheet } from '../kit/index'
+import { Choices, Line, Notes, Pips, Reading, ReadingRow, Section, Sheet } from '../kit/index'
 import { t } from '../../game/i18n'
 import { Glyph } from '../glyphs'
 import { planOpen, planThisSeason } from '../../game/preseasonplan'
@@ -128,16 +128,18 @@ export default function Training() {
       {tab === 'camp' && <div style={{ padding: '12px 14px 0' }}><CampFocus /><NatStaffCard /></div>}
       {tab === 'training' && (
         /* THE WEEK ON ONE SHEET (2.0, the approved menu look): the squad's
-           legs as two rings, then the focus as a board of seven marks, the
+           legs as two readings, then the focus as a board of seven marks, the
            load as three small drawings, who is retraining, and the
            development lists. No boxes: space and the group labels do the
            grouping; what each part means is behind its "?". */
         <Sheet className="tr9-sheet ln" data-tr="training">
           <Section className="tr9-lead">
-            <RingRow cols={2}>
-              <Ring pct={avgFit / 100} centre={Math.round(avgFit)} label={t('training.colFitness')} tone={avgFit < 70 ? 'danger' : avgFit < 85 ? 'gold' : 'action'} />
-              <Ring pct={avgSharp / 100} centre={Math.round(avgSharp)} label={t('training.colSharpness')} tone={avgSharp < 70 ? 'danger' : avgSharp < 85 ? 'gold' : 'action'} />
-            </RingRow>
+            {/* the squad's legs as two plain readings (12 Dec, fix 2: they
+                were rings); fitness keeps the one thin bar */}
+            <ReadingRow cols={2}>
+              <Reading value={Math.round(avgFit)} bar={avgFit} label={t('training.colFitness')} tone={avgFit < 70 ? 'danger' : avgFit < 85 ? 'gold' : 'action'} />
+              <Reading value={Math.round(avgSharp)} label={t('training.colSharpness')} tone={avgSharp < 70 ? 'danger' : avgSharp < 85 ? 'gold' : 'action'} />
+            </ReadingRow>
             {/* last week's session as a line under the rings, not two
                 figures beside them (12 Dec, fix 1) */}
             {game.trainLog && (
