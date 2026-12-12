@@ -12,7 +12,7 @@ import { scoutPa } from '../../game/scout'
 import { rowNavTr } from '../rowNav'
 import '../styles/s9-common.css'
 import '../styles/s9-academy.css'
-import { Bar, Figure, FigureRow } from '../kit/index'
+import { Bar } from '../kit/index'
 
 /** The academy section: the squad, the A League table, and the fixtures.
  *
@@ -52,25 +52,23 @@ export default function Academy() {
 
   return (
     <>
-      {/* THE ACADEMY AT A GLANCE (2.0 stage 9): three figures, who runs it
-          and where it plays on one line, how the side is picked one tap away */}
+      {/* THE ACADEMY AT A GLANCE (2.0 stage 9): its strength, who runs it
+          and where it plays on one quiet line (12 Dec, fix 1: they were three
+          figures; the XV count is on the scholars' heading), the scholars
+          against the limit, how the side is picked one tap away */}
       <div className="p9 ac9-top">
         <div className="p9-sec">
           <div className="h9">{t('report.acTitle', { club: club.short })}</div>
-          <FigureRow className="ac9-figs">
-            <Figure value={Math.round(academyStrength(game, club))} label={t('report.n9Strength')} size="lg" still />
+          <div className="meta ac9-line" data-ac-line>
+            {t('report.n9Strength')} <b>{Math.round(academyStrength(game, club))}</b>{' · '}
+            {coach ? t('report.acCoachRuns', { name: coach }) : t(level > 0 ? 'report.acCoachGeneric' : 'report.acNoCoach')}
             {/* no place before a ball is kicked (blocker B1) */}
-            <Figure value={pos > 0 ? ord(pos) : '–'} label={t('report.n9Place')} size="lg" />
-            <Figure value={squad.filter(p => xv.has(p.id)).length} label={t('report.acXV')} size="lg" still />
-          </FigureRow>
+            {l ? (pos > 0 ? t('report.acLeaguePos', { league: acadLeagueName(game, l), pos: ord(pos) }) : t('report.acLeagueNoPos', { league: acadLeagueName(game, l) })) : ''}
+          </div>
           {/* registered against the usual 27, the tick at the limit; the
               intake can stand above it after a summer (QA, 6 Dec 2026) */}
           <Bar value={squad.length} max={Math.max(squad.length, ACADEMY_SIZE)} tick={ACADEMY_SIZE} label={t('report.n9Scholars')}
             figure={`${squad.length}/${ACADEMY_SIZE}`} tone={squad.length > ACADEMY_SIZE ? 'gold' : 'action'} />
-          <div className="meta ac9-line">
-            {coach ? t('report.acCoachRuns', { name: coach }) : t(level > 0 ? 'report.acCoachGeneric' : 'report.acNoCoach')}
-            {l ? t('report.acLeagueNoPos', { league: acadLeagueName(game, l) }) : ''}
-          </div>
         </div>
         <details className="d9">
           <summary className="more9">{t('report.n9How')}</summary>
