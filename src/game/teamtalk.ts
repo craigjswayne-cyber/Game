@@ -139,7 +139,10 @@ const HT_FLAT = 0.15
 const SILENCE_WINDOW = 5
 const SILENCE_FORGIVEN = 2
 const SILENCE_BELIEF = 0.08
-const SILENCE_R = 0.035
+// 0.03 from 0.035 (12 Dec 2026, owner): with the edge's power at 2.8 a habit
+// of silence cost an even side 8.6pp of wins, more than the probe's 8 for "a
+// slow leak, not a cliff" (teamtalkprobe)
+const SILENCE_R = 0.03
 
 /** Silences among the last SILENCE_WINDOW rooms in a log. */
 function silenceCount(log: string | undefined): number {
