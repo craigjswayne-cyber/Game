@@ -11,7 +11,7 @@ import { teamShort } from '../../game/matchEngine'
 import { derbyName, rivalsOf } from '../../game/rivalries'
 import { OBJECTIVE_DEFS } from '../../game/objectives'
 import { dreamPct, dreamState } from '../../game/dream'
-import { seasonTentpoles } from '../../game/stakes'
+import { matchStakes, seasonTentpoles } from '../../game/stakes'
 import { huntLine } from '../../game/living'
 import { SectionTitle } from '../components'
 import { InboxList } from './Inbox'
@@ -153,6 +153,8 @@ export default function Home() {
       const ours = testFx.homeId === game.natTeam || testFx.homeId === 'LIO'
       const opp = ours ? testFx.awayId : testFx.homeId
       const ha = testFx.venue ? t('home.neutralShort') : t(ours ? 'common.h' : 'common.a').toLowerCase()
+      const testName = compLabel(game.comps[testFx.compId]?.name) ?? ''
+      const testComp = `${testName}${testFx.stage ? `${testName ? ' · ' : ''}${stageName(testFx.stage)}` : ''}`
       return (
         <button className="hm-next desk-match" data-home-match data-desk-test onClick={() => go('country')}>
           <span className="hm-nx">
@@ -161,6 +163,12 @@ export default function Home() {
           </span>
           <span className="hm-prep">{t('home.matchPrep')}</span>
           <Chev />
+          {(testComp || testFx.venue) && (
+            <span className="hm-sub hm-meta" data-home-meta>
+              {testComp && <span className="hm-comp">{testComp}</span>}
+              {testFx.venue && <span className="hm-venue">{testComp ? '\u00a0·\u00a0' : ''}{testFx.venue.name}</span>}
+            </span>
+          )}
           {assistantFx && (
             <span className="hm-sub" data-desk-assistant>
               {t('home.assistantHas', { home: teamShort(game, assistantFx.homeId), away: teamShort(game, assistantFx.awayId) })}
@@ -172,6 +180,17 @@ export default function Home() {
     if (!fx) return <BlankWeek hook={weekHook(game, fx)} />
     const home = fx.homeId === club.id
     const ha = fx.venue ? t('home.neutralShort') : t(home ? 'common.h' : 'common.a').toLowerCase()
+    // THE MATCH IN WORDS (Craig, 12 Dec 11:33, "Yes to both"): what the desk
+    // card said about it before the list, as quiet lines under the one line.
+    // The competition and the ground share a line that never wraps: the
+    // ground rides only if it fits beside the competition (.hm-meta).
+    const comp = game.comps[fx.compId]
+    const compName = compLabel(comp?.name) ?? (fx.compId === 'fr' ? t('common.clubFriendly') : '')
+    const compLine = `${compName}${fx.stage ? `${compName ? ' · ' : ''}${stageName(fx.stage)}` : ''}`
+    const venue = fx.venue?.name ?? game.clubs[fx.homeId]?.stadium ?? t('common.neutralVenue')
+    const hook = weekHook(game, fx, true)
+    // what this match means, the loudest true thing, this week only
+    const stakes = fx.week === game.week ? matchStakes(game, fx) : null
     return (
       <button className="hm-next desk-match" data-home-match onClick={() => go(assistants ? 'country' : 'tactics', assistants ? undefined : 'prep')}>
         <span className="hm-nx">
@@ -180,6 +199,15 @@ export default function Home() {
         </span>
         {!assistants && <span className="hm-prep">{t('home.matchPrep')}</span>}
         <Chev />
+        <span className="hm-sub hm-meta" data-home-meta>
+          {compLine && <span className="hm-comp">{compLine}</span>}
+          {venue && <span className="hm-venue">{compLine ? '\u00a0·\u00a0' : ''}{venue}</span>}
+        </span>
+        {hook.hook && <span className="hm-sub hm-hook" data-home-hook>{hook.hook}</span>}
+        {stakes && <span className="hm-sub hm-stakes" data-home-stakes>{stakes}</span>}
+        {/* the run the club is on, in words; the danger ink only for a run
+            without a win, as the old chip had it */}
+        {hook.streak && <span className={`hm-sub hm-streak${hook.winless ? ' bad' : ''}`} data-home-streak>{hook.streak}</span>}
         {/* the analyst's one hedged line on them, this week only (oppreport.ts) */}
         {desk.match?.analyst && <span className="hm-sub desk-analyst">{deskText(desk.match.analyst)}</span>}
         {assistants && <span className="hm-sub">{t('home.assistantTakesIt')}</span>}
@@ -450,14 +478,16 @@ export function stageShort(s: string): string {
 
 /** Why THIS week matters, and the run the club is on: the line that used to
  *  be a card of its own above the fixture and now rides inside it. */
-function weekHook(game: GameState, fx: Fixture | undefined): { hook: string | null; streak: string | null; winless: boolean } {
+function weekHook(game: GameState, fx: Fixture | undefined, quiet = false): { hook: string | null; streak: string | null; winless: boolean } {
   const club = game.clubs[game.userClubId]
   const grudge = fx ? grudgeBetween(game, fx.homeId, fx.awayId) : null
   const derby = fx ? derbyName(fx.homeId, fx.awayId) : null
-  const hook = derby ? t('home.derbyWeek', { derby: derby.toUpperCase() })
-    : grudge ? t('home.grudge', { reason: grudgeReason(grudge) })
-    : fx?.stage ? t('home.knockout', { stage: stageName(fx.stage) })
-    : isDeadlineWeek(game.week) ? t('home.deadlineWeek')
+  // `quiet`: the same hook in sentence case, for the quiet lines under the
+  // next match (the blank week keeps its bold capitals)
+  const hook = derby ? (quiet ? t('home.derbyLine', { derby }) : t('home.derbyWeek', { derby: derby.toUpperCase() }))
+    : grudge ? t(quiet ? 'home.grudgeLine' : 'home.grudge', { reason: grudgeReason(grudge) })
+    : fx?.stage ? t(quiet ? 'home.knockoutLine' : 'home.knockout', { stage: stageName(fx.stage) })
+    : isDeadlineWeek(game.week) ? t(quiet ? 'home.deadlineLine' : 'home.deadlineWeek')
     : null
   if (!club) return { hook, streak: null, winless: false }
   // streak framing: the cheapest dopamine in sport

@@ -68,9 +68,33 @@
   line-height: 1.3; letter-spacing: 0; text-transform: none; color: var(--t-value);
 }
 /* the decision rows sit under their heading without a rule above the first */
-.app .content .hm.ln .hm-dec .hm-row:first-of-type { border-top: 0; }
+.app .content .hm.ln .hm-dec > .hm-h2 + .hm-row,
+.app .content .hm.ln .hm-dec > .hm-h2 + .hm-q { border-top: 0; }
 .app .content .hm.ln .hm-dec .hm-row { min-height: 44px; padding: 6px 0; }
 .app .content .hm.ln .hm-dec .hm-row.urgent .hm-l { color: var(--text-negative); font-weight: var(--t-hw); }
+/* a question answered here (Craig, 12 Dec 11:33): the question is the row's
+   words, wrapping as a sentence does, and its answers sit under it as subtle
+   boxes (a fill a shade lighter than the page, no outline, small corners).
+   Nothing boxes the whole: the hairline above is the row's own. The question
+   is a sentence, not a label, so it keeps the reading ink even when it is the
+   one Continue stops on; the answers under it already say it is waiting. */
+.app .content .hm.ln .hm-q { border-top: 1px solid var(--glass-line); padding-bottom: 12px; }
+.app .content .hm.ln .hm-q > .hm-qrow { border-top: 0; align-items: flex-start; padding: 10px 0 8px; }
+.app .content .hm.ln .hm-q > .hm-qrow .hm-qtext,
+.app .content .hm.ln .hm-q > .hm-qrow.urgent .hm-qtext {
+  display: block; white-space: normal; overflow: visible; line-height: 1.4;
+  font-weight: var(--t-bw); color: var(--t-value);
+}
+.app .content .hm.ln .hm-q > .hm-qrow .chev { margin-top: 2px; }
+.app .content .hm.ln .hm-opts { display: flex; flex-direction: column; gap: 6px; }
+.app .content .hm.ln .hm-opt {
+  display: flex; align-items: center; width: 100%; min-height: 44px; margin: 0; padding: 8px 12px;
+  background: color-mix(in srgb, var(--text-primary) 4%, transparent); border: 0; border-radius: 6px; box-shadow: none;
+  text-align: left; font-family: var(--t-font); color: var(--t-value);
+}
+.app .content .hm.ln .hm-opt:active { background: var(--primary-tint); }
+.app .content .hm.ln .hm-opt .opt-main { font-size: var(--t-b2); font-weight: var(--t-bw); line-height: 1.35; }
+.app .content .hm.ln .hm-opt .opt-detail { font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); }
 
 /* the match: heading and the one line, the prep link on the right */
 .app .content .hm.ln .hm-next {
@@ -90,6 +114,20 @@
 .app .content .hm.ln .hm-next .chev { color: var(--t-label); }
 /* the analyst's hunch, or who has the club match: a quiet line under it */
 .app .content .hm.ln .hm-sub { flex: 1 0 100%; margin-top: 6px; font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); }
+/* the match in words (Craig, 12 Dec 11:33): the competition and the ground on
+   one line that never wraps (a ground that will not fit beside the
+   competition drops to a second line, which is clipped, so it is simply not
+   shown), then the hook, the stakes in the value ink they always had, and the
+   run as words, in the danger ink only for a run without a win */
+.app .content .hm.ln .hm-next .hm-meta {
+  display: flex; flex-wrap: wrap; height: 1.4em; overflow: hidden; margin-top: 4px;
+}
+.app .content .hm.ln .hm-meta > span { white-space: nowrap; }
+.app .content .hm.ln .hm-meta > .hm-comp { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.app .content .hm.ln .hm-next :is(.hm-hook, .hm-stakes, .hm-streak) { margin-top: 2px; }
+.app .content .hm.ln .hm-hook { color: var(--t-value); }
+.app .content .hm.ln .hm-stakes { color: var(--gold); }
+.app .content .hm.ln .hm-streak.bad { color: var(--text-negative); }
 /* a week with no match: why it matters, and the friendlies to arrange */
 .app .content .hm.ln .desk-blank { margin: 8px 0 0; padding: 12px 0; border-top: 1px solid var(--glass-line); }
 .app .content .hm.ln .hm-top > .desk-blank:first-child { border-top: 0; margin-top: 0; }
