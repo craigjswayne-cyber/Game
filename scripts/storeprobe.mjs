@@ -541,9 +541,9 @@ try {
     ok(await page.locator('text=Board injection (small)').count() === 0,
       'the Boardroom sells no injections any more - the store does')
     await page.locator('.card', { hasText: 'Remove the salary cap' }).locator('.btn.gold').click()
-    await page.waitForSelector('text=You own this')
-    await page.locator('button', { hasText: 'Remove it on this save' }).click()
-    await page.locator('button', { hasText: 'Remove it for good. There is no way back.' }).click()
+    // BOUGHT IN A CAREER IS ON IN THAT CAREER (player report, 12 Dec, 1.9.21):
+    // paying is the confirmation, so the purchase signs the Charter on this
+    // save at once. The two-tap Remove stays for a receipt already owned.
     await page.waitForSelector('text=The salary cap no longer applies')
     const chartered = await page.evaluate(() => {
       const g = window.rugbyStore.getState().game
