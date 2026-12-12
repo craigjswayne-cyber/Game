@@ -289,6 +289,10 @@ for (const d of DECISIONS.filter(x => !ONLY || ONLY.includes(x.id))) {
     `   ${mean(diff.after).toFixed(2).padStart(6)} ${mean(real.after).toFixed(2).padStart(6)} ${wa.toFixed(1).padStart(5)}pp   ` +
     `${(mean(change) >= 0 ? '+' : '') + mean(change).toFixed(2)} (${se.toFixed(2)})`)
   check(mean(diff.after) > 0, `${d.id}: the better call is worth more after the change (${d.what}: ${mean(diff.after).toFixed(2)} points, se ${seA.toFixed(2)})`)
+  // THE TALK IN ITS BAND (owner, 12 Dec 09:21: "team talk is too strong"):
+  // 9.7 points a match on 1.9.21 before, more than any other call; now about
+  // five to six, asserted 4.5 to 7 (the pair's standard error is about one)
+  if (d.id === 'talk') check(mean(diff.after) >= 4.5 && mean(diff.after) <= 7, `talk: the best talk against the worst is worth 4.5 to 7 points a match (${mean(diff.after).toFixed(2)})`)
   check(mean(change) >= -2 * se, `${d.id}: worth no less than before (${mean(diff.before).toFixed(2)} to ${mean(diff.after).toFixed(2)} points a match)`)
 }
 console.log('')

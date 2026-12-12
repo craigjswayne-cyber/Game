@@ -88,14 +88,21 @@ export interface TalkSetting {
  *  and the stakes grow with the opposition (TALK_UNDERDOG_*): in front of a
  *  stronger side a wrong word costs up to 1.75x what it does in an even game,
  *  and the right one is worth up to 1.4x, because that is where an upset is
- *  made. Favourites keep the even-game scale. */
-export const TALK_CAP = 0.12
+ *  made. Favourites keep the even-game scale.
+ *
+ *  AND FOUR FIFTHS OF THAT (1.9.21, owner 12 Dec: "team talk is too strong").
+ *  With squad strength counting more the best talk against the worst was
+ *  worth 9.7 points a match (decisionprobe), more than any tactic or
+ *  selection call. Cap and slopes are scaled by 0.8 together (12% to 9.6%,
+ *  0.2 and 0.15 to 0.16 and 0.12): the room is read exactly as before, and a
+ *  well-judged talk is worth about 5 to 6 points. */
+export const TALK_CAP = 0.096
 /** reaction -> multiplier slope: a reaction of +1 is worth +TALK_K_UP, one
  *  of -1 costs TALK_K_DOWN. The engine gives back less for a lift than it
  *  takes for a slump (measured, scripts/teamtalkprobe.ts), so the upside is
  *  set a little steeper to keep a well-judged talk worth having. */
-const TALK_K_UP = 0.2
-const TALK_K_DOWN = 0.15
+const TALK_K_UP = 0.16
+const TALK_K_DOWN = 0.12
 /** extra stake per unit of underdog (exp -1 is a heavy underdog) */
 const TALK_UNDERDOG_DOWN = 0.75
 const TALK_UNDERDOG_UP = 0.4
