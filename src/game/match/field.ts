@@ -173,4 +173,7 @@ export const TACKLE_LINES = new Set(['comm.flavPac5', 'comm.flav8', 'comm.flav12
 
 export function cameOn(side: SideCtx, id: number, min: number) {
   (side.onAt ??= new Map()).set(id, min)
+  // an HIA stand-in coming back on is a replacement now: replaced again, he is
+  // done (side.ts usedUp)
+  side.hiaStood?.delete(id)
 }

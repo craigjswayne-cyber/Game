@@ -176,10 +176,11 @@ try {
   // and its Set Piece tab, where the attacking moves' chips live (1.8.1).
   // Three views since 1.8.2 (the segmented control, [data-sp-sub]), so each
   // is opened and measured: the control's own buttons, the calls, the moves'
-  // chips, and the kicking tiles and goal-kicker rows
+  // chips, and the kicking tiles (the goal-kicker rows are on the Team
+  // screen's leadership card since 11 Dec 2026, measured with Team above)
   await page.click('.tab-bar >> text=Set piece')
   await page.waitForSelector('[data-sp-sub]')
-  for (const [v, sel] of [['calls', '.sp-call'], ['moves', '.mv-card'], ['kicking', '.kick-btn']]) {
+  for (const [v, sel] of [['calls', '.sp-call'], ['moves', '.mv-card'], ['kicking', '.sp-card']]) {
     await page.click(`[data-sp-sub="${v}"]`)
     await page.waitForSelector(sel)
     await check(`Tactics: Set Piece ${v}`)

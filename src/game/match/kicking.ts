@@ -96,6 +96,15 @@ export function markAdj(m: { len: number; wide: number }): number {
   return clamp(PEN_LEN_K * (PEN_LEN0 - m.len) - PEN_WIDE_K * (Math.abs(m.wide) - PEN_WIDE0), -0.22, 0.12)
 }
 
+/** FOR scripts/maulprobe.ts ONLY (1.9.21): every kick at goal from a
+ *  penalty and every corner call reports what it made, so the probe can set
+ *  points per corner call against points per shot at goal. Nothing in the
+ *  game sets these; unset, they cost a property read. */
+export const SET_TAP: {
+  posts?: (side: SideCtx, up: number, pts: number) => void
+  corner?: (r: { side: SideCtx; up: number; play: string; out: string; pts: number; min: number }) => void
+} = {}
+
 /** how often the shot clock beats a kicker (1.8.16) */
 const SHOT_CLOCK_P = 0.006
 /** Take the three points: roll the kick at goal. */
@@ -121,6 +130,7 @@ export function takePenaltyShot(state: GameState, ctx: LiveCtx, side: SideCtx, m
   const pPen = clamp(kickChance(state, kicker, 0.53, 54, ctx.goalPenalty ?? 0, side) + windKick(state.seed, kicker, ctx.skyAt?.wind ?? 0) + markAdj(mark) + clutchKick(state.seed, kicker, min, side.score - other.score), 0.3, 0.92)
   const penOver = rng() < pPen
   noteKick(ctx, side, penOver)
+  SET_TAP.posts?.(side, side === ctx.home ? ctx.field : 100 - ctx.field, penOver ? 3 : 0)
   // every kick taken, over or not (1.9.12). The shot clock above is not a
   // kick: it returns before here.
   if (kicker && onRecord(state, ctx, side)) kicker.stats.penA = (kicker.stats.penA ?? 0) + 1

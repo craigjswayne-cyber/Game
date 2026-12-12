@@ -1,5 +1,6 @@
 // The match-day squad sheet and the assistant's read on how fresh the XV is.
 
+import { usedUp } from '../../../game/match/side'
 import { useEffect, useState } from 'react'
 import { useStore } from '../../../store'
 import { MAX_SUBS, isFrontRower, needsFrontRower, type SideCtx, shirtNumber, uncontestedNote } from '../../../game/matchEngine'
@@ -17,7 +18,7 @@ import { Veil } from '../../Veil'
 export function usableChanges(game: { players: Record<number, Player> }, side: SideCtx, subsUsed: number): number {
   const fit = side.lineup.slice(15).filter(id => {
     const p = id != null ? game.players[id] : null
-    return !!p && !p.injury && !side.onPitch.has(p.id) && !side.ratings.has(p.id)
+    return !!p && !p.injury && !side.onPitch.has(p.id) && !usedUp(side, p.id)
   }).length
   return Math.max(0, Math.min(MAX_SUBS - subsUsed, fit))
 }
@@ -104,7 +105,7 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
 
   const fresh = mine.lineup.slice(15)
     .map(id => (id != null ? game.players[id] : null))
-    .filter((p): p is Player => !!p && !p.injury && !mine.onPitch.has(p.id) && !mine.ratings.has(p.id))
+    .filter((p): p is Player => !!p && !p.injury && !mine.onPitch.has(p.id) && !usedUp(mine, p.id))
   // with the bench spent, a replaced front-rower may come back on for an
   // injured front-rower (Law 3.35), so he is a choice too
   const waitP = waitId != null && waiting() ? game.players[waitId] : null

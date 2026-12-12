@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { usedUp } from '../game/match/side'
 import { useStore } from '../store'
 import { XV_SLOTS, type MatchEvent, type Player } from '../game/model'
 import { t } from '../game/i18n'
@@ -163,7 +164,7 @@ function Telemetry({ ctx, shown, opp }: { ctx: LiveCtx; shown: MatchEvent[]; opp
           // off and done for the day: replaced, sent off or carried off. A
           // man in the bin is coming back, and a replacement not yet used has
           // played no part (no rating yet), so neither is greyed
-          const gone = !!p && !on && !binned && s.ratings.has(p.id)
+          const gone = !!p && !on && !binned && usedUp(s, p.id)
           const cls = [slot === 15 ? 'bench-first' : '', gone ? 'off' : '', binned ? 'binned' : ''].filter(Boolean).join(' ')
           return (
             <tr key={slot} className={cls || undefined} data-pid={p?.id}>

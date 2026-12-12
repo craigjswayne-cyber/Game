@@ -3,10 +3,10 @@ import { useState } from 'react'
 import { useVisitState } from '../visitState'
 import { noteStep } from '../../game/firststeps'
 import { planSlots, useStore } from '../../store'
-import { XV_SLOTS, type Player } from '../../game/model'
+import { XV_SLOTS } from '../../game/model'
 import { DEF_SLIDER_INFO, PRESETS, SLIDER_INFO, ZONE_PLANS, defSliderReadout, sliderReadout, zonePlan, type ZoneId, BRK_SLIDER_INFO, brkSliderReadout } from '../../game/tactics'
 import { ROLE_BY_ID, rolesForSlot } from '../../game/roles'
-import { PosBadge, SectionTitle } from '../components'
+import { SectionTitle } from '../components'
 import { Disc, DiscScope } from '../Disc'
 import { analystClaim, analystForm, analystRead, prepLabel, unitLabel } from '../../game/analyst'
 import { assistantAdvice } from '../../game/analysis'
@@ -24,7 +24,6 @@ import { OppReportCard, ResponsePlans, usePrepOpponent } from '../OppReport'
 import MovesSection from '../MovesSection'
 import StylesSection from '../StylesSection'
 import { atkName, defName, stylesOf } from '../../game/styles'
-import { rowNavTr } from '../rowNav'
 import { Veil } from '../Veil'
 import { acc } from '../accent'
 import { surname } from '../../game/surname'
@@ -124,7 +123,6 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
     try { sessionStorage.setItem(SP_SUB_KEY, v) } catch { /* the choice lasts this visit only */ }
   }
   const [roleSlot, setRoleSlot] = useState<number | null>(null)
-  const [kickSlot, setKickSlot] = useState<number | null>(null)
   /** what the last one-tap plan set, so a control whose sliders are three
    *  screenfuls away still answers the tap that pressed it */
   const [planMsg, setPlanMsg] = useState<string | null>(null)
@@ -371,33 +369,10 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
 
       {ttab === 'setp' && spSub === 'kicking' && <>
         <Sheet className="tq-sheet ln" data-tq="kicking">
-        {/* THE KICKERS, UNDER THE POSTS (2.0 menus): the two jobs as two discs
-            on the grass, first and second, each a door to the squad in
-            goal-kicking order. THE WHOLE SQUAD, not the fifteen (owner,
-            v1.1.18). Naming a man who is not on the pitch is safe: the engine
-            only honours a named kicker it finds on the field and uninjured,
-            so otherwise the assistant's best-boot pick stands. The rule is
-            the "?" (help.tactics.kickers). */}
-        <Section title={t('tacticsScreen.goalKickers')} help="tactics.kickers">
-          {/* the two jobs as rows (board Kicking): his shirt number, the
-              job, who has it or the assistant's pick, and a chevron to the
-              squad */}
-          <div className="tq-kick-rows">
-            {[0, 1].map(slot => {
-              const cur = (tac.kickers ?? [])[slot] ?? null
-              const p = cur != null ? game.players[cur] : undefined
-              const at = cur != null ? tac.lineup.indexOf(cur) : -1
-              return (
-                <button key={slot} className="kick-btn tq-kicker" onClick={() => setKickSlot(slot)} aria-haspopup="dialog">
-                  <span className="k-n tq-kicker-no" aria-hidden="true">{p && at >= 0 ? at + 1 : ''}</span>
-                  <span className="tq-kicker-job">{t(slot === 0 ? 'tacticsScreen.firstKicker' : 'tacticsScreen.secondKicker')}</span>
-                  <span className="tq-kicker-nm">{p ? `${surname(p.name)} · ${p.a.goa}` : t('tacticsScreen.assistantPicks')}</span>
-                  <svg className="tq-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
-                </button>
-              )
-            })}
-          </div>
-        </Section>
+        {/* The goal kickers left this view for the leadership card on the
+            Team screen (player feedback, 11 Dec 2026: "put kicking order in
+            the team responsibilities bit with the captain"), as the same two
+            rows and the same sheet (screens/Selection.tsx). */}
         {/* THREE CHOICES, EACH DRAWN: getting out of the 22, the kind of
             kick, and the kickable penalty. Four drawings abreast on the
             grass; the chosen one's line under them. Unset is no exit plan,
@@ -430,40 +405,6 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
           </Section>
         ))}
         </Sheet>
-        {kickSlot != null && (() => {
-          const setKicker = (v: number | null) => {
-            const ks = [...(tac.kickers ?? [null, null])]
-            ks[kickSlot] = v
-            tac.kickers = ks
-            setKickSlot(null)
-            touch()
-          }
-          const club = game.clubs[game.userClubId]
-          const squad = club.players.map(id => game.players[id])
-            .filter((p): p is Player => !!p && !p.onLoan)
-            .sort((a, b) => b.a.goa - a.a.goa)
-          const cur = (tac.kickers ?? [])[kickSlot] ?? null
-          const title = t(kickSlot === 0 ? 'tacticsScreen.first' : 'tacticsScreen.second')
-          return (
-            <Veil onClose={() => setKickSlot(null)} boxClassName="modal lead-sheet" role="dialog" label={title}>
-              <div className="grab" />
-              <SectionTitle sub={t('tacticsScreen.kickerSheetSub')}>{t('tacticsScreen.goalKickers')}: {title}</SectionTitle>
-              <div className="lead-list">
-                <table className="dtable"><tbody>
-                  {squad.map(p => (
-                    <tr key={p.id} className={p.id === cur ? 'sel' : undefined} {...rowNavTr(() => setKicker(p.id))}>
-                      <td><PosBadge pos={p.pos} /></td>
-                      <td className="name">{p.name}</td>
-                      <td className="lead-bar"><span style={{ width: `${p.a.goa * 5}%` }} /></td>
-                      <td className="num"><b>{p.a.goa}</b></td>
-                    </tr>
-                  ))}
-                </tbody></table>
-              </div>
-              <button className="btn ghost block" onClick={() => setKicker(null)}>{t('tacticsScreen.assistantPicks')}</button>
-            </Veil>
-          )
-        })()}
 
         <div className="spacer" />
       </>}

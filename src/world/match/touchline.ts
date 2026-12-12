@@ -24,6 +24,8 @@
  * applyTacticsChange. The words are 1.9.20's own keys.
  */
 import { markup } from './markup'
+// an HIA stand-in sent back when the man passes may come on again (1.9.21)
+import { usedUp } from '../../game/match/side'
 import { Glyph } from '../../ui/glyphs'
 import { t, posName } from '../../game/i18n'
 import {
@@ -66,7 +68,7 @@ export const energyTone = (e: number): 'green' | 'amber' | 'red' => e >= 70 ? 'g
 export function usableChanges(g: GameState, side: SideCtx, subsUsed: number): number {
   const fit = side.lineup.slice(15).filter(id => {
     const p = id != null ? g.players[id] : null
-    return !!p && !p.injury && !side.onPitch.has(p.id) && !side.ratings.has(p.id)
+    return !!p && !p.injury && !side.onPitch.has(p.id) && !usedUp(side, p.id)
   }).length
   return Math.max(0, Math.min(MAX_SUBS - subsUsed, fit))
 }
@@ -205,7 +207,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
   const advice = (mine: SideCtx): string[] => {
     const out: string[] = []
     const bench = mine.lineup.slice(15).map(id => id != null ? g.players[id] : null)
-      .filter(p => p && !p.injury && !mine.onPitch.has(p.id) && !mine.ratings.has(p.id))
+      .filter(p => p && !p.injury && !mine.onPitch.has(p.id) && !usedUp(mine, p.id))
     if (ctx.subsUsed < 5) {
       const tired = [...mine.onPitch].map(id => ({ p: g.players[id], e: mine.energy.get(id) ?? 100 }))
         .filter(x => x.p && x.e < 38).sort((a, b) => a.e - b.e)
@@ -432,7 +434,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
       shirt: (id != null ? shirtNumber(mine, id) : undefined) ?? i + 1, p: id != null ? g.players[id] : null,
     })).filter((r): r is { shirt: number; p: Player } => !!r.p)
     const fresh = mine.lineup.slice(15).map(id => (id != null ? g.players[id] : null))
-      .filter((p): p is Player => !!p && !p.injury && !mine.onPitch.has(p.id) && !mine.ratings.has(p.id))
+      .filter((p): p is Player => !!p && !p.injury && !mine.onPitch.has(p.id) && !usedUp(mine, p.id))
     const waitP = m.waitId != null && waiting(m) ? g.players[m.waitId] : null
     // with the bench spent, a replaced front-rower may come back on for an injured one (Law 3.35)
     const bench = fresh.length || !waitP || !isFrontRower(waitP) ? fresh : mine.lineup.slice(15)
@@ -686,7 +688,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     const mine = mineOf()
     if (!mine || view || ctx.subsUsed >= 5 || ctx.seg === 3) return
     const bench = mine.lineup.slice(15).map(id => id != null ? g.players[id] : null)
-      .filter(p => p && !p.injury && !mine.onPitch.has(p.id) && !mine.ratings.has(p.id))
+      .filter(p => p && !p.injury && !mine.onPitch.has(p.id) && !usedUp(mine, p.id))
     for (const id of mine.onPitch) {
       const e = mine.energy.get(id) ?? 100
       const p = g.players[id]

@@ -237,6 +237,9 @@
 .mv-callchip b { font-size: 0.6875rem; line-height: 1.2; }
 .mv-callchip span { font-size: 0.6875rem; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .mv-chips { margin-top: 0; }
+/* the moves in groups (player feedback, 11 Dec 2026): a small label over each row */
+.mv-group { display: flex; flex-direction: column; gap: 4px; }
+.mv-grouphead { font-size: 0.6875rem; font-weight: 600; }
 .mv-preview { display: flex; flex-direction: column; gap: 7px; }
 .mv-preview .dg { max-height: 210px; }
 .mv-anim { aspect-ratio: 16 / 9; }

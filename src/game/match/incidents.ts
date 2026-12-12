@@ -9,7 +9,7 @@ import { isForward } from '../bench'
 import { teamShort } from './selection'
 import { refFor } from './referee'
 import { backTowards, colour, describeRestart, inShirt, onField, said, upOf } from './commentary'
-import { concedePenalty, scoreTry } from './scoring'
+import { concedePenalty, heldUpOver, scoreTry } from './scoring'
 import { benchTank, isFrontRower } from './subs'
 import { incRng, withRng } from './day'
 import { giveRed, giveYellow, leadDamp, manFor } from './discipline'
@@ -138,29 +138,24 @@ export function interceptTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp
 }
 
 /**
- * ---- HELD UP, AND THE GOAL-LINE DROP-OUT (items 19, 27) ----
+ * ---- HELD UP IN OPEN PLAY (items 19, 27) ----
  *
- * Over the line and the ball never touches the grass: a body underneath it,
- * an arm in the way. Since the 2022 law it restarts with a drop-out from the
- * defending side's own goal line, so being held up is a real defensive win:
- * the attack had the ball five metres out and now receives it near halfway.
+ * A carrier over the line and held up, and the goal-line drop-out (scoring.ts
+ * heldUpOver), when a tick close to the line came to nothing.
+ *
+ * 0.16 A TICK, NOT 0.24 (1.9.21, feedback of 11 Dec 2026: "completely
+ * remove the held up tries, they seem to be so badly distributed"). 0.24 made
+ * 0.41 a match in open play, and the corner's maul 0.13 more: one every other
+ * match. With the maul held up less (scoring.ts maulDrive) held-up tries of
+ * every kind now come about one in three matches (maulprobe). Still on its own
+ * dice, so the main stream does not move with it.
  */
-const HELD_UP_P = 0.24
+const HELD_UP_P = 0.16
 export function heldUpTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp: SideCtx, min: number, tick: number, up: number): boolean {
   if (up < 86) return false
   const r = incRng(ctx, tick, side, 0x4E1D)
   if (r() >= HELD_UP_P) return false
-  const carrier = manFor(r, onField(state, side), { N8: 2, FL: 2, LK: 1.5, HK: 2, LP: 1, TP: 1, CE: 1.2, WG: 1 })
-  const stopper = manFor(r, onField(state, opp), { FL: 2, N8: 2, LK: 1.5, CE: 1.2, SH: 1, WG: 1, FB: 1 })
-  if (stopper) opp.ratings.set(stopper.id, (opp.ratings.get(stopper.id) ?? 6) + 0.15)
-  pushLine(state, ctx, min, 'SUB', opp, `comm.heldUp${1 + (min % 3)}`, {
-    team: teamShort(state, opp.teamId), opp: teamShort(state, side.teamId),
-    player: stopper?.name ?? teamShort(state, opp.teamId), carrier: carrier?.name ?? teamShort(state, side.teamId),
-  }, stopper?.id)
-  pushLine(state, ctx, min, 'SUB', opp, `comm.gldo${1 + (min % 2)}`, { team: teamShort(state, opp.teamId) })
-  backTowards(ctx, side, 45)
-  side.pressure = clamp(side.pressure * 0.6, 0, 100)
-  opp.pressure = clamp(opp.pressure + 15, 0, 100)
+  heldUpOver(state, ctx, side, opp, min, r)
   return true
 }
 

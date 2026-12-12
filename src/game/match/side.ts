@@ -241,6 +241,10 @@ export interface SideCtx {
   kickF?: number
   /** an active Head Injury Assessment: who went off, who covers, verdict due */
   hia?: { pid: number; subId: number; failed: boolean; returnTick: number; upTo?: number; atTick?: number }
+  /** HIA stand-ins who went back to the bench when the assessed man passed
+   *  (1.9.21, player feedback). Law 3: a temporary replacement has not been
+   *  replaced, so he may still come on. Cleared when he does. */
+  hiaStood?: Set<number>
   /** THE LAST INJURY STOPPAGE, as the engine resolved it (owner, round 6):
    *  who went down, who the assistant sent on (null when nobody could go on)
    *  and where the stoppage's own lines end in ctx.events. The injury sheet
@@ -348,6 +352,13 @@ export interface SideCtx {
   /** the tries this side has gone over for, stood or not, which keys the
    *  forward-pass hash; and how many the TMO ruled out or let stand for one */
   tryCalls?: number
+  /** the minute this side last kicked from hand inside the opposition 22
+   *  (kickplay.ts), so the TMO can ask about offside at the kick in a try's
+   *  build-up only when there was a kick (1.9.21) */
+  atkKickMin?: number
+  /** the corner calls this side has made this match, which keys the hash
+   *  that picks how each is played (scoring.ts cornerPlay, 1.9.21) */
+  cornerCalls?: number
   fwdRuledOut?: number
   fwdStood?: number
   /** a man taken off under Law 3 while a front-rower sits a yellow, back on
@@ -512,4 +523,13 @@ export function personnelKey(side: SideCtx): number {
   let set = side.onPitch.size
   for (const id of side.onPitch) set = (set + Math.imul(id ^ (id >>> 7), 0x9e3779b1)) | 0
   return (h ^ Math.imul(set, 0x85ebca6b)) | 0
+}
+
+/** Has this man been replaced, so he may not come on again? Anyone who has
+ *  played has a rating, except an HIA stand-in sent back to the bench when the
+ *  man he covered passed his assessment (Law 3, temporary replacement: player
+ *  feedback 11 Dec, "if the player passes, the one who came on can't come
+ *  back on"). */
+export function usedUp(side: Pick<SideCtx, 'ratings' | 'hiaStood'>, id: number): boolean {
+  return side.ratings.has(id) && !side.hiaStood?.has(id)
 }
