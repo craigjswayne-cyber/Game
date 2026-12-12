@@ -72,11 +72,12 @@ try {
   ok(true, 'the card opens the Club & country screen')
 
   // the desk states its numbers
-  // 2.0 menus: the sentence that held all three is figures now, a ranking
-  // figure, the record as three counts and the confidence in a ring
+  // 2.0 menus: the sentence that held all three is the ranking and the
+  // record as quiet lines (12 Dec, fix 1: they were figures) and the
+  // confidence in a ring
   const head = (await page.locator('[data-c9-lead]').innerText()).replace(/\s+/g, ' ')
-  ok(/\d+ World ranking/i.test(head), 'the header names the world ranking')
-  ok(/3 Won 0 Drawn 2 Lost/i.test(head), 'and the tenure Test record')
+  ok(/World ranking \d+/i.test(head), 'the header names the world ranking')
+  ok(/Won 3 · Drawn 0 · Lost 2/i.test(head), 'and the tenure Test record')
   ok(/63 Union confidence/i.test(head), 'and the union confidence')
 
   // both appointments, both doors out - two taps to leave, one to think again

@@ -77,15 +77,17 @@ export default function Country() {
       <TourOffice />
       {onTour ? <IslesHead /> : <>
       <NatBand nat={natId} sub={t('natera.headCoach', { g: game.mgrGender ?? 'm' })} />
-      {/* THE LEAD (2.0 menus): the world ranking as the one big figure, the
-          union's confidence as a ring, the Test record as three counts. The
+      {/* THE LEAD (2.0 menus): the world ranking as a line, the union's
+          confidence as a ring, the Test record as a line (12 Dec, fix 1:
+          they were figures). The
           sentence that held all three is gone; the sacking line is behind the
           ring's "?" (help.country.confidence). */}
       <Sheet className="c9 c9-lead ln" data-c9-lead>
         <div className="c9-top">
-          <div className="t9-figs c9-figs">
-            <span className="t9-f"><b className="k-n">{rank > 0 ? rank : '-'}</b><small>{t(rank > 0 ? 'world.natFigRank' : 'legacy.coUnranked')}</small></span>
-            <span className="t9-f"><b className="k-n">{(game.natRank?.[natId] ?? 0).toFixed(2)}</b><small>{t('tables.figPoints')}</small></span>
+          {/* the ranking as a line beside the ring (12 Dec, fix 1: it was
+              two big figures) */}
+          <div className="t9-line c9-line" data-c9-rank>
+            {rank > 0 ? <>{t('world.natFigRank')} <b>{rank}</b></> : t('legacy.coUnranked')} · {t('tables.figPoints')} <b>{(game.natRank?.[natId] ?? 0).toFixed(2)}</b>
           </div>
           {conf != null && (
             <Ring pct={conf / 100} centre={conf} label={t('legacy.coFigUnion')} help="country.confidence" size={64}
@@ -94,10 +96,8 @@ export default function Country() {
         </div>
         {rec && (
           <div className="c9-rec" role="img" aria-label={t('legacy.coTestsUnder', { w: rec.w, d: rec.d, l: rec.l }).replace(/^[\s·]+/, '')}>
-            <div className="t9-figs c9-figs">
-              <span className="t9-f"><b className="k-n">{rec.w}</b><small>{t('fixtures.n9Won')}</small></span>
-              <span className="t9-f"><b className="k-n">{rec.d}</b><small>{t('fixtures.n9Drawn')}</small></span>
-              <span className={`t9-f${rec.l > rec.w ? ' danger' : ''}`}><b className="k-n">{rec.l}</b><small>{t('fixtures.n9Lost')}</small></span>
+            <div className="t9-line c9-line">
+              {t('fixtures.n9Won')} <b>{rec.w}</b> · {t('fixtures.n9Drawn')} <b>{rec.d}</b> · {t('fixtures.n9Lost')} <b className={rec.l > rec.w ? 'danger' : undefined}>{rec.l}</b>
             </div>
             <span className="c9-recbar" aria-hidden="true">
               <i className="w" style={{ flex: rec.w }} /><i className="d" style={{ flex: rec.d }} /><i className="l" style={{ flex: rec.l }} />
@@ -435,9 +435,8 @@ export function NatSquad() {
             const wks = weeksToSquad(game)
             return wks == null
               ? <div className="c9-none">{t('legacy.coNoWindowLeft')}</div>
-              : <div className="t9-figs c9-figs">
-                  <span className="t9-f"><b className="k-n">{Math.max(0, wks) * 7}</b><small>{t('legacy.coDaysToCamp')}</small></span>
-                  <span className="t9-f"><b className="k-n">{(pool.length ? pool : squad).slice(0, NAT_SQUAD_SIZE).length}</b><small>{t('world.natFigLikely')}</small></span>
+              : <div className="t9-line c9-line">
+                  {t('legacy.coDaysToCamp')} <b>{Math.max(0, wks) * 7}</b> · {t('world.natFigLikely')} <b>{(pool.length ? pool : squad).slice(0, NAT_SQUAD_SIZE).length}</b>
                 </div>
           })()}
           {/* THE LIKELY SQUAD BY UNIT, AS DISCS (2.0 menus): nothing can be

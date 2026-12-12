@@ -43,16 +43,15 @@ export default function History() {
         </Sheet>
       ) : (
         <>
-          {/* ONE SHEET, NO BOXES (the approved look, class ln): three
-              figures, your league's champions as a line of crests, then the
+          {/* ONE SHEET, NO BOXES (the approved look, class ln): a line of
+              counts, your league's champions as a line of crests, then the
               roll a season at a time */}
           <Sheet className="hy9 hy9-lead ln" data-hy9-lead data-hy9>
             {/* no heading: the masthead already says Roll of honour */}
             <Section className="hy9-top" title={undefined}>
-              <div className="hy9-figs" title={t('week.rollSub')}>
-                <span className={`t9-f${mine.length ? ' gold' : ''}`}><b className="k-n">{mine.length}</b><small>{t('week.yourTitles')}</small></span>
-                <span className="t9-f"><b className="k-n">{seasons.length}</b><small>{t('week.seasonsDone')}</small></span>
-                <span className="t9-f"><b className="k-n">{game.history.length}</b><small>{t('week.trophiesDecided')}</small></span>
+              {/* the counts as a line, not three figures (12 Dec, fix 1) */}
+              <div className="t9-line hy9-line" title={t('week.rollSub')} data-hy9-line>
+                {t('week.yourTitles')} <b className={mine.length ? 'gold' : undefined}>{mine.length}</b> · {t('week.seasonsDone')} <b>{seasons.length}</b> · {t('week.trophiesDecided')} <b>{game.history.length}</b>
               </div>
             </Section>
             {line.length > 0 && (

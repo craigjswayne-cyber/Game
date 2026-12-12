@@ -3,7 +3,7 @@
    sheet with the class `ln` (styles/lines.css): the record as four figures,
    the season on a line, the next match, this weekend, the season's list as a
    real table and the friendlies, each a group under a small label. Rows and
-   figures share s9-tables.css (t9-fx, t9-f). The competition filter is a row
+   figures share s9-tables.css (t9-fx, t9-line). The competition filter is a row
    of words, the chosen one bright over a green line. Sizes only through the
    --t-* scale, accents only through var(--primary) and the colour roles. */
 

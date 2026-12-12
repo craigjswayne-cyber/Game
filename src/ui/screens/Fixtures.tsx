@@ -141,11 +141,9 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
         const w = played.filter(won).length, l = played.filter(lost).length, d = played.length - w - l
         return (
           <div className="fx9-lead">
-            <div className="t9-figs">
-              <span className="t9-f"><b className="k-n">{w}</b><small>{t('fixtures.n9Won')}</small></span>
-              <span className="t9-f"><b className="k-n">{d}</b><small>{t('fixtures.n9Drawn')}</small></span>
-              <span className={`t9-f${l > w ? ' danger' : ''}`}><b className="k-n">{l}</b><small>{t('fixtures.n9Lost')}</small></span>
-              <span className="t9-f"><b className="k-n">{played.length}/{all.length}</b><small>{t('fixtures.n9Played')}</small></span>
+            {/* the record as a line, not four figures (12 Dec, fix 1) */}
+            <div className="t9-line" data-fx-record>
+              {t('fixtures.n9Won')} <b>{w}</b> · {t('fixtures.n9Drawn')} <b>{d}</b> · {t('fixtures.n9Lost')} <b className={l > w ? 'danger' : undefined}>{l}</b> · {t('fixtures.n9Played')} <b>{played.length}/{all.length}</b>
             </div>
             <Timeline label={t('fixtures.seasonFixtures')} now={Math.max(0, Math.min(1, at(game.week)))}
               points={all.map(f => ({

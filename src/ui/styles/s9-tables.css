@@ -27,13 +27,13 @@
 /* the head carries only the tabs here */
 .app .content .mk-head.t9-head { padding-top: 0; }
 
-/* ---------------------------------------------------------------- figures (Country.tsx) */
-.t9-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.t9-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.app .content .ln .t9-f b { font-size: var(--t-h1); font-weight: var(--t-hw); line-height: 1.1; color: var(--t-value); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.app .content .ln .t9-f.gold b { color: var(--gold); }
-.app .content .ln .t9-f.danger b { color: var(--text-negative); }
-.app .content .ln .t9-f small { font-size: var(--t-b3); color: var(--t-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* ---------------------------------------------------------------- lines (12 Dec: the t9-f figure rows are gone) */
+/* a record or a count as one quiet line, where a row of figures was
+   (12 Dec, fix 1): Fixtures, Roll of honour, Club & country */
+.app .content .ln .t9-line { font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); }
+.app .content .ln .t9-line b { font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .ln .t9-line b.danger { color: var(--text-negative); }
+.app .content .ln .t9-line b.gold { color: var(--gold); }
 
 /* ---------------------------------------------------------------- the league table (LeagueTable.tsx) */
 .t9-tsec .k-h { margin-bottom: 0; }
@@ -140,7 +140,6 @@
 
 /* ---------------------------------------------------------------- Roll of honour (History.tsx) */
 .hy9-top { padding-top: 16px; }
-.hy9-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .hy9-rail { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 4px 20px; position: relative; }
 .hy9-rail::-webkit-scrollbar { display: none; }
 .hy9-stop { flex: 0 0 72px; min-height: 44px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; cursor: pointer; position: relative; }

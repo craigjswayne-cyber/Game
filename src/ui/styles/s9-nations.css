@@ -74,12 +74,11 @@
 .app .content .ln .c9-none { padding: 8px 0; font-size: var(--t-b1); color: var(--t-label); }
 /* the lead: the ranking and its points, the union's ring at the right; the record under */
 .c9-top { display: flex; align-items: center; gap: 16px; padding: 16px 0 0; }
-.c9-top > .c9-figs { flex: 1; min-width: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.c9-top > .c9-line { flex: 1; min-width: 0; }
 .app .content .ln.c9 .k-ring > b { font-family: var(--t-fig); font-size: var(--t-b1); font-weight: var(--t-hw); color: var(--t-value); }
 .app .content .ln.c9 .k-ring-l { font-size: var(--t-b3); color: var(--t-label); text-align: center; }
 .app .content .ln.c9 .k-ring-t { stroke: var(--glass-line); }
 .c9-rec { padding: 16px 0 4px; margin-top: 16px; border-top: 1px solid var(--glass-line); }
-.c9-rec > .c9-figs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .c9-recbar { display: flex; gap: 2px; height: 4px; margin-top: 12px; border-radius: 2px; overflow: hidden; }
 .c9-recbar i { min-width: 0; }
 .c9-recbar i.w { background: var(--primary); }
