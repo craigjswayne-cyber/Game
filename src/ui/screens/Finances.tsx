@@ -748,7 +748,11 @@ function BoardFunds() {
   const buyCharter = async () => {
     setBusy(true)
     const out = await buyOwnable(CHARTER_SKU)
-    if (out === 'owned') { claim(); setMsg({ key: 'charter', text: t('till.charterOwned') }) }
+    if (out === 'owned') {
+      claim()
+      // paid for with this career open: on for this career now (12 Dec, 1.9.21)
+      setMsg({ key: 'charter', text: signCharter() ? t('till.charterDone') : t('till.charterOwned') })
+    }
     else sayOutcome('charter', out)
     setBusy(false)
   }

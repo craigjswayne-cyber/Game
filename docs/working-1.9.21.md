@@ -677,3 +677,8 @@ A single run's standard error is 0.4 to 1.1 a decision. On 18 reps: position 3.8
 
 ### Checks
 Final build, all on this tree: typecheck, lint, build passed; vitest full run 714 of 715 passed, the one failure tests/condition.test.ts, which hard-coded TANK_K 0.75's figures; made to follow TANK_K and rerun with preseasonplan.test.ts (above) and fingerprint.test.ts, 18 of 18 passed; fingerprint rebaselined and passed (all six moved, the reason in scripts/fingerprint.ts); orphancheck, bandcheck, cardsprobe, maulprobe, replayprobe, resumeprobe, decideprobe, hiastandin, squad2627probe, dataaudit, freeagentcap, decisionprobe (full) passed; adaptprobe, aiadaptprobe, hoardprobe, moodbite passed (quick, as on 12 Dec 05:20; adaptprobe Toulouse late cost 5.6, band 4 to 10). favprobe failed 2 and teamtalkprobe 3, as listed above.
+
+## Owner follow-up, 12 Dec 17:28 (release call and salary cap remover)
+
+- Owner's call: merge everything done for release tonight. The misses listed in the section above ship as known and are written down there: close games 22.4% against the floor of 24, the referee's upset effect not clearly above zero (+1.2, se 0.8), three teamtalkprobe balance checks, and one seasonswing seed where Toulouse's manager is sacked the season after a title. They are first in line for 1.9.22.
+- Player report (12 Dec): "I bought the one time salary cap remover. The purchase has not been applied to the save." The purchase had worked; buying only granted the entitlement, and the save needed a second tap on "Activate on this career". A purchase made with a career open now signs the charter on that career at once (Supporter row and the Boardroom desk). The two-tap Activate stays for a receipt already owned and a new save.
