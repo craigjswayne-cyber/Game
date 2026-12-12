@@ -68,7 +68,10 @@ const wk = await page.evaluate(() => { const g = window.rugbyStore.getState().ga
 ok(wk.club.length === 1 && wk.test.length === 1, `week ${wk.week}: ${wk.club[0]} and ${wk.test[0]}`)
 const hero = page.locator('[data-desk-test]')
 ok(await hero.count() === 1, 'the Home hero is the Test')
-ok((await hero.textContent()).includes('England'), 'and it names England')
+ok((await hero.textContent()).includes('Your Test') && wk.test[0]?.includes('ENG'), `and it is England's Test (${wk.test[0]})`)
+// the line names the other side, never the club's opponent
+const clubOpp = wk.club[0]?.split(' v ').find(id => id !== 'LEI')
+ok(!!clubOpp && !(await hero.locator('.hm-fx').textContent()).includes(await page.evaluate(id => window.rugbyStore.getState().game.clubs[id]?.short ?? id, clubOpp)), 'and its line is the Test, not the club match')
 ok(await page.locator('[data-desk-assistant]').count() === 1, 'the club match is one line under it, saying the assistant has it')
 ok(await page.locator('text=Assistant\'s match').count() === 0, 'and the club match is no longer in the hero place')
 if (OUT) await page.screenshot({ path: OUT + '/dual_home.png' })

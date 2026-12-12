@@ -80,43 +80,50 @@ try {
   await page.waitForTimeout(400)
 
   // ---- HOME
+  // Craig's left option (12 Dec): the decisions and the next match on top
+  // ([data-home-hero]), then one plain list with hairlines and chevrons in
+  // his order, each row a label, one quiet value and a chevron, never boxed
+  // and never wrapped, the Discord link the last row. The old tiles, panels
+  // and widgets are gone.
   const home = await page.evaluate(() => {
     const hero = document.querySelector('[data-home-hero]')
-    const tiles = [...document.querySelectorAll('.home-tiles .home-tile')]
+    const list = document.querySelector('.hm-list')
+    const rows = list ? [...list.querySelectorAll(':scope > .hm-row')] : []
     const r = el => el.getBoundingClientRect()
-    const grid = document.querySelector('.home-tiles')
-    const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length : 0
-    const gold = [...document.querySelectorAll('.content .card, .content .home-tile, .content [data-home-hero]')]
-      .filter(el => getComputedStyle(el).borderLeftWidth === '4px' && el.classList.contains('attn'))
+    const clear = c => c === 'rgba(0, 0, 0, 0)' || c === 'transparent'
+    const boxed = [...document.querySelectorAll('.content .hm-row, .content .hm-next, .content [data-home-hero]')].filter(el => {
+      const cs = getComputedStyle(el)
+      return !clear(cs.backgroundColor) || parseFloat(cs.borderLeftWidth) > 0 || parseFloat(cs.borderRightWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0
+    })
+    const wraps = rows.filter(x => [...x.querySelectorAll('.hm-l, .hm-v')].some(e => r(e).height > parseFloat(getComputedStyle(e).lineHeight) * 1.5))
     return {
       hero: !!hero,
-      heroH: hero ? r(hero).height : 0,
       heroTop: hero ? r(hero).top : 0,
-      tileTop: tiles.length ? Math.min(...tiles.map(t => r(t).top)) : 0,
-      n: tiles.length,
-      buttons: tiles.filter(t => t.tagName === 'BUTTON').length,
-      maxH: tiles.length ? Math.max(...tiles.map(t => r(t).height)) : 0,
-      medH: tiles.length ? tiles.map(t => r(t).height).sort((a, b) => a - b)[tiles.length >> 1] : 0,
-      minH: tiles.length ? Math.min(...tiles.map(t => r(t).height)) : 0,
-      cols,
-      attn: gold.length,
+      listTop: list ? r(list).top : 0,
+      n: rows.length,
+      labels: rows.map(x => (x.querySelector('.hm-l')?.textContent ?? '').trim()),
+      doors: rows.filter(x => x.tagName === 'BUTTON' || x.tagName === 'A').length,
+      minH: rows.length ? Math.min(...rows.map(x => r(x).height)) : 0,
+      last: rows.length ? rows[rows.length - 1].matches('a.home-community') : false,
+      boxed: boxed.length,
+      wraps: wraps.length,
+      old: document.querySelectorAll('.home-tile, .hub-widget, .dash-panel, .home-tiles').length,
       continueBtn: !!document.querySelector('.continue-btn'),
-      dash: document.querySelectorAll('.dash-panel').length,
-      widgets: document.querySelectorAll('.hub-widget[data-w]').length,
+      match: !!document.querySelector('[data-home-match] .hm-prep'),
     }
   })
-  ok(home.hero, 'Home has one hero card ([data-home-hero])')
-  ok(home.hero && home.heroTop < home.tileTop, `the hero sits above the tiles (hero ${Math.round(home.heroTop)}px, tiles ${Math.round(home.tileTop)}px)`)
-  ok(home.n >= 4, `the rest of Home is compact tiles (${home.n})`)
-  ok(home.n > 0 && home.buttons === home.n, `every tile is a button (${home.buttons} of ${home.n})`)
-  // compact, measured as a typical tile and a ceiling: the fixtures panel
-  // carries five lines (two results, three to come) and is the tallest
-  ok(home.n > 0 && home.medH <= 80 && home.maxH <= 120, `the tiles are compact: median ${Math.round(home.medH)}px, tallest ${Math.round(home.maxH)}px, shortest ${Math.round(home.minH)}px`)
-  ok(home.hero && home.heroH > home.maxH, `the hero is the biggest thing on Home (${Math.round(home.heroH)}px against ${Math.round(home.maxH)}px)`)
-  ok(home.minH >= 44, `every tile meets the 44px tap rule (${Math.round(home.minH)}px)`)
-  ok(home.cols === 2, `two columns of tiles on a phone (${home.cols})`)
-  ok(home.attn <= 1, `the gold attention edge is on at most one thing (${home.attn})`)
-  ok(home.continueBtn && home.dash >= 2 && home.widgets === 3, `Continue, the dash panels and the three widgets are all still there (${home.dash} panels, ${home.widgets} widgets)`)
+  const ORDER = ['Finances', 'Dressing room', 'Season', 'Form', 'Board', 'Fans', 'Objectives', 'Season ahead', 'Fixtures', 'Medical', 'Rival watch']
+  const seen = home.labels.filter(l => ORDER.includes(l))
+  ok(home.hero, 'Home has the decisions and the match on top ([data-home-hero])')
+  ok(home.hero && home.heroTop < home.listTop, `the top sits above the list (top ${Math.round(home.heroTop)}px, list ${Math.round(home.listTop)}px)`)
+  ok(JSON.stringify(seen) === JSON.stringify(ORDER), `the list has Craig's eleven rows in his order (${seen.join(', ')})`)
+  ok(home.n > 0 && home.doors === home.n, `every row is a door (${home.doors} of ${home.n})`)
+  ok(home.minH >= 44, `every row meets the 44px tap rule (${Math.round(home.minH)}px)`)
+  ok(home.last, 'the Discord link is the last row')
+  ok(home.boxed === 0, `no row, and not the top, is a box (${home.boxed})`)
+  ok(home.wraps === 0, `no row wraps onto a second line (${home.wraps})`)
+  ok(home.old === 0, `the old tiles, panels and widgets are gone (${home.old})`)
+  ok(home.continueBtn && home.match, 'Continue and the next match with its prep link are both there')
   await page.screenshot({ path: `${SHOTS}/home-night-412.png`, fullPage: true })
 
   // ---- TO THE MATCH

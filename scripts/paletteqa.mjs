@@ -82,11 +82,11 @@ try {
       const c = getComputedStyle(b).backgroundColor
       return c === 'rgb(52, 192, 111)'
     })
-    const board = [...document.querySelectorAll('.hub-widget')].find(w => w.textContent.includes('confidence'))
+    const board = document.querySelector('.hm-row[data-w="board"]')
     return {
       masthead: bg('.masthead'), nav: bg('.bottom-nav'), continueBtn: bg('.continue-btn'),
       filledPrimaryCount: filledPrimary.length,
-      boardNumber: board ? getComputedStyle(board.querySelector('b')).color : null,
+      boardNumber: board ? getComputedStyle(board.querySelector('.hm-v')).color : null,
     }
   })
   // 2.0 stage 4 (the Art Bible): no gradients on the interface. The club
@@ -99,8 +99,10 @@ try {
     'Continue is the filled primary action, on-primary ink')
   ok(chrome.filledPrimaryCount <= 1,
     `at most one filled-primary button in the view (saw ${chrome.filledPrimaryCount})`)
-  ok(chrome.boardNumber === hex('f0f4f2'),
-    `a key number renders in text-primary, not green (saw ${chrome.boardNumber})`)
+  // Home's rows (12 Dec) are settings-style: the value is the quiet ink,
+  // and still never the action green
+  ok(chrome.boardNumber === hex('b3bdb9'),
+    `a key number renders in a reading ink, not green (saw ${chrome.boardNumber})`)
 
   const nav = await page.evaluate(() => {
     const btns = [...document.querySelectorAll('.bottom-nav button')]

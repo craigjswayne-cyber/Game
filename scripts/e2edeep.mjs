@@ -70,7 +70,7 @@ try {
     await page.locator('.celebrate-veil').click({ position: { x: 5, y: 5 } })
     await page.waitForTimeout(300)
   }
-  await page.waitForSelector('.dash-head', { timeout: 15000 })
+  await page.waitForSelector('.hm-list', { timeout: 15000 })
   await shot('deep-01-home')
 
   // the Annual: annals table + POTY roll of honour, 12 seasons deep
