@@ -36,6 +36,7 @@ import { defaultBriefs, splitFor } from './bench'
 import { seedDeals } from './commercial'
 import { clamp } from './rng'
 import { assistantJudgement, autoSelect } from './matchEngine'
+import { repairSheet } from './match/selection'
 import { buildChampionsCup, buildInternationals, buildWomensInternationals, buildLeague, schedulePreseason, buildWomensContinentalCup, buildMrcCup } from './schedule'
 import { punditPredictions } from './gossip'
 import { POS_ORDER, WEEK_BASIS, CHEM_SLOTS, RELEGATES, chemKey, fmtMoney, initFacilities, isWorldCupSeason, worldCupSeasonFor } from './model'
@@ -1147,6 +1148,15 @@ export function newGame(userClubId: string, managerName: string, seed: number, c
 
   // nobody opens over the registration limit (see trimToLimit)
   trimToLimit(state)
+  // AND THE SHIRT A TRIMMED MAN LEAVES IS FILLED (sheetprobe). The trim sends
+  // a man to the academy and empties his shirt, after the opening sheets were
+  // picked, so Bath (seed 4242) opened with shirt 19 empty and the first
+  // repair at kick-off brought in two men nobody had named. The hole is
+  // repaired at once, the same way a kick-off repair would fill it; every
+  // other shirt keeps its man. No draw.
+  for (const club of Object.values(state.clubs)) {
+    if (club.tactic.lineup.slice(0, 23).some(x => x == null)) club.tactic.lineup = repairSheet(state, club, club.tactic.lineup)
+  }
 
   // every academy man on a development deal, BEFORE the cap is measured so the
   // cap is taken from a bill that is actually true (see repriceAcademies)
