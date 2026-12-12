@@ -711,3 +711,21 @@ The Gate on the merge of PR #141 failed 14 engine probes that were green before 
 
 ### Checks
 On this branch: typecheck, lint, build passed; vitest 715 of 715 (100 files); fingerprint unchanged; bandcheck 48.7 points, 6.38 tries, 53.8% home, 2.4% draws, 2.5% blowouts (all inside); decisionprobe, cardsprobe, depthprobe, analystprobe, careerarcprobe, econparity, awaymoraleprobe, packprobe, pointsprobe, starveprobe, chargeprobe, commvoiceprobe, fatiguecap, auditprobe passed; favprobe failed the two known misses above; suite.sh smoke passed (11 of 11). decisionprobe, points a match: talk 4.57, tactic 4.08, subs 2.12, set piece 3.67, penalty 0.62, position 3.28, rest 0.90.
+
+### Probes already failing on main (owner, 21:33: "All issues should be fixed")
+Fixed in the code:
+- **sheetprobe**: the opening trim (trimToLimit) sends men to the academy after the sheets are picked and left their shirt empty (Bath opened with shirt 19 blank). The hole is now repaired at once (repairSheet, no draw). Fingerprint unchanged.
+- **rivalbidprobe**: the Player screen filled the terms box with personalTermsDemand, but signOnTerms judges against buyTermsDemand (rounded up to £50), so offering exactly what the camp opened at could be turned down as too low. The box now opens at buyTermsDemand; the probe offers that figure.
+- **frenchprobe**: ten French entries had a breakable space before : ! ? (no-break space now).
+- **handbookprobe**: the TMO entry still said "roughly a third" are chalked off; TMO_OVERTURN has been 0.14 since 11 Dec. Six languages now say about one in seven.
+- **valuationprobe**: MINUTES_CENTRE 0.015 to 0.0015, re-centred on the 2026-27 young pros (the term read -0.0136 against a bound of 0.01; now -0.0001).
+Stale expectations, with the reason in each probe:
+- **fixprobe**: the kicking order moved to Leadership on the Team screen on 11 Dec; the probe's list of controls now knows it.
+- **careerloop**: World Rugby dropped the home weighting from 1 July 2026 (natrank.ts HOME_EDGE 0), so a home draw between equals moves nothing.
+- **billprobe**: seed 77's ninth league match is now a derby, which rightly outranks the run; the probe finds a world where it is not.
+- **acadprobe**: since the opening trim, an academy holds 27 scholars plus the real seniors sent down (Bath 33 = 27 + 6); the probe counts the scholars.
+- **devprojectprobe**: the user's squad no longer has a quick handler slow at the set piece; the probe takes the first in the world.
+- **exileprobe**: the sacked manager's physio was checked against a fixed 25-point week; this man's own recovery is 26. Now paired: a level-3 physio and none give the same week (66 and 66).
+Not fixed tonight, needing the owner's call:
+- **teamtalkprobe** (3 balance checks) and **favprobe** (close games, the referee): the misses shipped as known at 17:28; they need tuning runs against decisionprobe.
+- **capprobe**: the division's biggest spender sits at 94% of the cap, against a 95% floor; the cap is the median bill times 1.16 (cap.ts CAP_OVER_MEDIAN), and moving that moves every division's economy.
