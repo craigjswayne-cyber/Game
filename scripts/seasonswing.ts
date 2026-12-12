@@ -18,6 +18,8 @@
  *   CASUAL=1: a manager who never touches the tactics (coordinator, 11 Dec,
  *   from a real report: 3 changes in 120 matches), the club's own plan all career
  */
+import { STRENGTH } from '../src/game/match/tick'
+import { TAP_FAIL } from '../src/game/match/scoring'
 import { newGame } from '../src/game/newgame'
 import { processWeekAndAdvance } from '../src/game/season'
 import { autoSelect } from '../src/game/matchEngine'
@@ -30,6 +32,9 @@ import { adaptSwitch } from '../src/game/oppcoach'
 // MOOD_OFF=1 or ADAPT_OFF=1 run the 1.9.21 build with one change switched off,
 // to see which change a difference comes from
 if (process.env.MOOD_OFF) moodSwitch.on = false
+// STRENGTH_1920=1: 1.9.20's strength curve and tap rule (tick.ts STRENGTH,
+// scoring.ts TAP_FAIL), to read a career before and after 11 Dec 23:35
+if (process.env.STRENGTH_1920) { Object.assign(STRENGTH, { pow: 1, dampFrom: 28, tryBase: 0.0690, sty: 1 }); TAP_FAIL.keep = 1 }
 if (process.env.ADAPT_OFF) adaptSwitch.counter = adaptSwitch.stale = adaptSwitch.facets = false
 if (process.env.FACETS_OFF) adaptSwitch.facets = false
 const CASUAL = !!process.env.CASUAL

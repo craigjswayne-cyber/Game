@@ -541,3 +541,75 @@ A player, 11 Dec 2026: "Could you group the set pieces into categories and put k
 ## Player feedback 11 Dec 22:46: an HIA stand-in may come on again
 - "If you do get HIA, the player who comes on, if [the] player passes, the one who came on can't come back on." Law 3: a temporary replacement has not been replaced. When the assessed man passes and returns, his stand-in goes back to the bench and may still come on (side.ts `hiaStood`, `usedUp`; the squad sheet, touchline and match panels use it). Come on again and replaced again, he is done; a man tactically replaced still cannot return.
 - `scripts/hiastandin.ts`: 8 passed HIAs found, 8 stand-ins came back on, 8 refused a third time, the old rule held in 8. Fingerprint unchanged, bandcheck, replay, resume and decide probes pass, 715 tests pass.
+
+## Owner follow-up, 11 Dec 23:35 (favourites win as often as in real rugby)
+
+### The finding
+Over 1,000 AI matches in four worlds (strength = average current ability of each club's best 23 fit seniors), the side stronger by more than 1.5 won only 63.6%; a home side clearly stronger (gap over 4) 72% at home, an away side clearly stronger only 62%, even matchups 57% to the home side. Real rugby: betting favourites win about 75% (URC 74.8% in 2016-17, 75.7% in 2017-18, olbg.com). One fixture replayed 60 times: margin sd 20, -48 to +47.
+
+### Where strength turns into play
+Every tick each side's try chance is `TRY_BASE x ratio^2.6 x` the move, style, contest and set-piece factors, where `ratio` is the attack unit against the defence unit times the home lean, the men on the pitch and field position (tick.ts). The units are the players' attributes with the tactics, talk, fitness and coaching on top (selection.ts teamUnits, setup.ts). The penalty window does not read strength at all, and the contest layer is centred, so the unit edge is the one place a squad's quality reaches the scoreboard.
+
+### What changed (one lever, two companions)
+- **The edge is raised to a power** (`STRENGTH.pow` 1.55, tick.ts): `ratio` now carries `(att / def)^0.55` more. Only the attack against the defence: the home lean, a man in the bin and field position are worth what they were. Raising the home lean with it was tried (home even-match share 59%, bandcheck home 56%) and dropped.
+- **The garbage-time damp starts at a lead of 20, not 28** (`STRENGTH.dampFrom`): with the steeper edge, the 8+ gap matches went over 40 points 15% of the time (11% before) and the pooled routs to 8.8%; starting the damp earlier brings them back to where they were.
+- **TRY_BASE 0.0690 to 0.0662** (`STRENGTH.tryBase`): the curve is convex, so it hands out more tries; this keeps the rate on 6.5.
+
+### Numbers (scripts/favprobe.ts, the owner's measurement; 1.9.21 before against after)
+| | before | after (1,000) | after (5,446) |
+|---|---|---|---|
+| favourites (gap > 1.5) win | 67.2% to 68.0% (this probe's samples; owner's 63.6%) | 73.3% | 73.0% |
+| home clearly stronger (gap > 4) | 77.9% to 78.6% | 84.5% | 83.7% |
+| away clearly stronger (gap > 4) | 66.8% to 69.1% | 77.7% | 77.4% |
+| even (gap 1.5 or less), home wins | 56.3% to 58.4% | 53.1% | 55.8% |
+| favourite beaten (upsets) | 30.3% | 25.3% | 25.6% |
+| margins within 7 / 8-14 / 15-28 / 29+ | 24.7 / 21.8 / 32.9 / 20.6% | 20.0 / 18.7 / 36.6 / 24.7% | 21.8 / 19.5 / 35.7 / 23.0% |
+| over 40 | 5.5% | 7.3% | 5.5% |
+| one fixture 60 times (valence v angouleme) | sd 15.4, -38 to 33, home 23 of 60 | sd 16.0, -37 to 33, home 25 of 60 | |
+
+By gap (5,446 matches after, against the same sample size before): 1.5-4 the favourite wins 61.6% (57.9%), 4-8 76.1% (69.9%), 8+ 87.6% (79.3%). The even-match home share is the noisiest figure (about 1.5 points of standard error on 1,200 matches; repeated runs read 53 to 57%). The margins: this pool is every AI league in four worlds, lower tiers included, and had fewer close games than the top flight (about a third within 7) before the change too; it lost about 2 points of the within-7 share, to 15-28. Routs are where they were.
+
+**bandcheck (full, eight worlds):** before 49.0 points, 6.47 tries, 55.2% home, 1.9% draws, 5.7% blowouts; after 49.0, 6.44, 54.0%, 1.8%, 5.7%.
+
+### Owner, 11 Dec 23:53: "Every decision has an impact. Every call affects the results."
+**scripts/decisionprobe.ts** (new, match area, LONG): Bayonne against every league opponent home and away, six dice each, every decision played both ways on the same dice (decisions do not stir the dice here, day.ts `STIR`, a probe hook), each pair with 1.9.20's numbers and with this build's. The measure is the expected margin (the try chances each side was given, at seven a try), because the realised score parts between two arms at the first differing roll; realised margins are printed too. Points a match the better call is worth, before and after (full run):
+
+| decision | before | after |
+|---|---|---|
+| talk: best-received pre-match talk against worst | 5.6 | 9.7 |
+| tactic: attack that suits their defence against one that does not | 2.0 (2.4 in a second run) | 2.6 (2.9) |
+| subs: five fresh legs like for like at 56' against none | 2.4 | 3.1 |
+| set piece: the drilled maul and shove called against the least drilled calls | 2.3 | 3.0 |
+| penalty: posts in range (corner late when chasing) against tapping every one, per call | 0.9 | 0.1 (see below) |
+| position: fly-half at 10, wing on the wing, against the two swapped | 1.8 (2.1 in another run) | 1.5 (1.6 and 2.2 in two other runs) |
+| rest: five tired starters (45%) rested for fresh men within three of their ability | -0.3 | 0.6 |
+
+What it took:
+- **The styles' edge grows with the units** (`STRENGTH.sty` 1.55, tick.ts): the matchup, the fit of the men to the plan and the weather multiply the try chance directly (styles.ts styleTick), so they did not grow with the unit edge while the dials a style sets did; the tactic call fell from 2.4 to 1.2 points. Raising MATCH_K to 0.06 or 0.07 was tried and gave 1.5 and 1.9; the style factor raised to the same power as the units gives 2.6 to 2.9.
+- **A failed tap gives the ground back** (scoring.ts `TAP_FAIL.keep` 0.6): the penalty call had no effect over a match. Call for call the posts were already worth more (a tap from 40 to 50 metres 1.05 points against 2.3 to 2.4 at the posts, unchanged by this work), but a tap that came to nothing left the side camped where the penalty was given, so tapping every penalty was worth as much over a match as the posts (1.9.20 rules, 416 matches each: always posts -7.5 a match, always tap -7.3). Now play goes 40% of the way back toward halfway, as after a kick at goal: always posts -7.1, always tap -9.0. The per-call column above moves with which penalties each arm happens to be given (its standard error is 0.4); the direct per-call table (Bayonne, 12 reps) is the same before and after.
+- **Rest** had no effect in the realised or expected margin before (Stage 2's 60% craft floor and the kick-off tank's floor mean a man at 45% plays almost like one at 60%). After, it is about half a point, from the stronger unit edge alone. Lowering the craft floor to 50 was tried and moved it by 0.1 (noise), so Stage 2's floor stays. Resting also spares injuries, which no margin counts.
+- Set piece: on a new world's playbook every call is close to orthodox (the best and worst lineout calls are x1.00 and x0.95 on the unit) and the call was worth nothing measurable (0.0 before and after). A manager who has drilled a call is the real case, so the probe drills the maul and the shove: then it is 2.3 before and 3.0 after. No engine change.
+
+decisionprobe asserts each better call is worth more than nothing after the change, and no less than before beyond two standard errors of the pair. PROBE_QUICK runs two dice a fixture.
+
+### The manager's side
+- **adaptprobe** (quick, passed): Toulouse with one plan 74.4% unread, read late 65.6% (8.9 points, band 4 to 10; 6.1 on the evening's full run before this); Bayonne (34%) and Vannes never read; the ceiling leaves a clearly stronger side 39% at worst (owner's floor a third).
+- **aiadaptprobe** (quick), **cardsprobe** (1.45 yellows, 0.104 reds a match), **maulprobe** (quick), **replayprobe**, **resumeprobe**, **decideprobe**: passed.
+- **seasonswing** (three seeds, four seasons, width and drift; `STRENGTH_1920=1` plays 1.9.20's curve and tap; finish / won / board, season means):
+  - Toulouse before: 2.3 / 23.3 / 66, 2.7 / 22.7 / 70, 4.7 / 18.7 / 39, 5.5 / 19.0 / 31; one sacked (seed 11, season four).
+  - Toulouse after: 5.0 / 20.3 / 41, 2.5 / 28.0 / 74, 1.0 / 28.5 / 98, 2.5 / 23.5 / 92; one sacked (seed 3, in season two after third in season one).
+  - Bayonne before: 8.0 / 14.7 / 53, 11.0 / 13.7 / 35, 9.3 / 11.3 / 32, 12.0 / 8.0 / 8; two sacked in season four.
+  - Bayonne after: 8.3 / 17.7 / 67, 4.7 / 18.3 / 78, 12.0 / 12.0 / 28; three sacked (seasons three, three and four), after finishes of 4th, 2nd and 4th along the way.
+  The top club, once settled, wins more (28 a season in seasons two and three against 23); the mid club is not hopeless (second and fourth places in season two) but swings harder. Three seeds cannot separate these runs (one changed match re-deals a season), as every seasonswing note this week has said.
+
+### Checks
+typecheck, lint, orphancheck (favprobe and decisionprobe in the match area, decisionprobe LONG, docs/testing.md), fingerprint (rebaselined, five of six moved, the reason in scripts/fingerprint.ts), bandcheck full, favprobe (full and quick), decisionprobe (full), replayprobe, resumeprobe, decideprobe, cardsprobe, maulprobe (quick), aiadaptprobe (quick), adaptprobe (quick), `npx vitest run` 100 files, 715 tests passed.
+
+### For the owner
+- The strength of the edge is one number (`STRENGTH.pow` 1.55); 1.45 gives favourites about 72%, 1.55 about 73%, 2.0 about 79% with routs and the home share out of band.
+- Close games: about 22% of this pool is within 7 after, 25% before; real top flights about a third. More close games needs less scoring noise, not a weaker favourite; not touched.
+- The mid club's careers swing harder in three seeds; ten or more seeds would say whether that is real.
+- Not run: the browser harnesses (nothing in the UI changed), the full Gate.
+
+### Files and commits
+- tick.ts (`STRENGTH`: the edge, the damp, TRY_BASE, the styles' power), scoring.ts (`TAP_FAIL`), day.ts (`STIR`, probe hook), scripts/favprobe.ts and scripts/decisionprobe.ts (new), scripts/seasonswing.ts (`STRENGTH_1920`), scripts/fingerprint.ts, scripts/suite.sh, docs/testing.md.
