@@ -786,7 +786,7 @@ function AnalystCard() {
     <div className="card" style={{ ...acc('var(--gold)') }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <div className="fact-label">{t('analyst.analystOn', { club: opp.short })}</div>
-        <div className="meta" style={{ fontSize: '0.6875rem' }}>{analystForm(game)}</div>
+        <div className="meta" style={{ fontSize: '0.8125rem' }}>{analystForm(game)}</div>
       </div>
       <div className="meta" style={{ marginTop: 2 }}>
         <b style={{ color: 'var(--gold)' }}>{unitLabel(read.unit)}.</b> {analystClaim(read)}

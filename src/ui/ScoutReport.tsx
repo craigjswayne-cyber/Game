@@ -60,9 +60,9 @@ export default function ScoutReportCard({ game, p, onMsg }: { game: GameState; p
     <div className="card scout-report">
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
         <span className="fact-label">{t('recruit.title')}</span>
-        <span style={{ fontSize: '0.75rem', ...(r.confPct < 30 ? tone('gold') : { fontWeight: 700 }) }}>{t('recruit.confPct', { n: r.confPct })}</span>
+        <span style={{ fontSize: '0.8125rem', ...(r.confPct < 30 ? tone('gold') : { fontWeight: 700 }) }}>{t('recruit.confPct', { n: r.confPct })}</span>
       </div>
-      <div className="muted" style={{ fontSize: '0.6875rem', marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.4 }}>{t('recruit.known')}</div>
+      <div className="muted" style={{ fontSize: '0.8125rem', marginTop: 4, textTransform: 'uppercase', letterSpacing: 0.4 }}>{t('recruit.known')}</div>
       {/* two columns of rows where the screen is wide enough (a landscape
           phone), one on a portrait phone: the card stays one glance tall */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '3px 16px', fontSize: '0.8125rem', marginTop: 2 }}>

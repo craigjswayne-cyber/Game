@@ -8,7 +8,6 @@ import type { RawClub } from '../../data/types'
 import { ClubStars, Crest } from '../components'
 import { fmtMoney, seasonLabel } from '../../game/model'
 import { t, localeTag, compLabel } from '../../game/i18n'
-import { Glyph } from '../glyphs'
 import { listSaves, type SaveMeta } from '../../game/save'
 import { SUPPORTER_SKU, buyOwnable, proChallengesOpen, saveSlotLimit } from '../../game/monetise'
 import { PRO_CHALLENGE_IDS, PRO_SEASONS, startProChallenge, type ProChallengeId } from '../../game/prochallenge'
@@ -273,30 +272,38 @@ export default function NewGame() {
       <main className="content s9f ng9" style={{ paddingBottom: 150 }}>
         {step === 0 && (
           <>
+            {/* WHICH GAME, FIRST (Craig, 12 Dec night, M1: "Men's game / Women's
+                game at the top, pick which side you manage, like 1.9.21"). The
+                1.9.21 behaviour: two choices above everything, because the
+                competitions, the clubs and the challenges all answer to it;
+                changing it clears whatever was picked underneath, since a men's
+                league index means nothing in the women's list. The
+                .new-career-m / .new-career-w names stay for scripts/womensui.mjs. */}
+            <div className="game-pick ng9-game" role="radiogroup" aria-label={t('wizard.whichGame')}>
+              {(['m', 'w'] as const).map(g => (
+                <button key={g} type="button" role="radio" aria-checked={newGender === g} data-game={g}
+                  className={`${g === 'w' ? 'new-career-w' : 'new-career-m'}${newGender === g ? ' sel' : ''}`}
+                  onClick={() => {
+                    if (newGender === g) return
+                    setNewGender(g)
+                    setLeagueIdx(null); setClubId(null); setChallengeId(null)
+                  }}>
+                  {t(g === 'w' ? 'wizard.gameWomen' : 'wizard.gameMen')}
+                </button>
+              ))}
+            </div>
             {/* compact rows, not tiles: every league and challenge on one
                 screen with no scrolling (8-batch feedback) */}
-            <div className="wizard-hint">{t('wizard.pickCompetition')}</div>
+            <div className="wizard-hint">{t('wizard.competitions')}</div>
             <div className="ng9-list" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
               {defs.map((d, i) => (
                 <button key={d.id} data-league={d.id} className={`club-pick${leagueIdx === i ? ' sel' : ''}`} style={{ margin: 0 }}
                   onClick={() => { setLeagueIdx(i); setClubId(null); setStep(1) }}>
-                  <span style={{ fontSize: '1rem', color: 'var(--gold)' }}><Glyph name="trophy" /></span>
                   <span className="cname">{compLabel(d.name)}</span>
                   <span className="muted">{t('wizard.clubCount', { n: d.clubs.length })}</span>
                 </button>
               ))}
             </div>
-            {/* THE OTHER GAME (fix9, Craig 8 Dec): men's or women's was a
-                step of its own above the list. The men's game is the default
-                and the women's game is one quiet line under its competitions,
-                still the only door into it. Switching clears whatever was
-                picked, because a league index means nothing in the other
-                list. The .new-career-m / .new-career-w class names stay for
-                scripts/womensui.mjs. */}
-            <GameSwitch gender={newGender} onSwitch={g => {
-              setNewGender(g)
-              setLeagueIdx(null); setClubId(null); setChallengeId(null)
-            }} />
             {/* The four challenges are each pinned to a specific men's club -
                 Montauban, Newcastle, Munster, Cornwall - and none of those
                 clubs exists in the women's world. Rendered there, every card
@@ -306,7 +313,7 @@ export default function NewGame() {
                 women's game will have its own when it has the leagues to hang
                 them on. */}
             {challenges.length > 0 && <>
-            <div className="wizard-hint">{t('wizard.orChallenge')}</div>
+            <div className="wizard-hint">{t('wizard.challenges')}</div>
             <div className="ng9-list" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
               {challenges.map(ch => {
                 const chClub = defs.flatMap(d => d.clubs).find(c => c.id === ch.clubId)
@@ -314,8 +321,8 @@ export default function NewGame() {
                   <button key={ch.id} className="card challenge-card" style={{ margin: 0 }} onClick={() => pickChallenge(ch.id)}>
                     {chClub && <Crest club={chClub} size={28} mr={10} />}
                     <span style={{ flex: 1, textAlign: 'left', minWidth: 0 }}>
-                      <b style={{ fontFamily: 'var(--serif)', fontSize: '0.875rem', color: 'var(--text-primary)' }}>{t(ch.title)}</b>
-                      <span className="meta" style={{ fontSize: '0.75rem', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{t(ch.desc)}</span>
+                      <b style={{ fontFamily: 'var(--serif)', fontSize: '0.9375rem', color: 'var(--text-primary)' }}>{t(ch.title)}</b>
+                      <span className="meta" style={{ fontSize: '0.8125rem', overflow: 'hidden', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>{t(ch.desc)}</span>
                     </span>
                   </button>
                 )
@@ -329,8 +336,8 @@ export default function NewGame() {
                 <button key={id} type="button" className={`card challenge-card pro-card${proId === id ? ' sel' : ''}`} style={{ margin: 0 }} data-pro={id}
                   aria-pressed={proId === id} onClick={() => { void pickPro(id) }}>
                   <span style={{ flex: 1, textAlign: 'left', minWidth: 0 }}>
-                    <b style={{ display: 'block', fontFamily: 'var(--serif)', fontSize: '0.875rem', color: 'var(--text-primary)' }}>{t(`pro.${id}`)}{!isPro && <span className="pro-badge">PRO</span>}</b>
-                    <span className="meta" style={{ display: 'block', fontSize: '0.75rem' }}>{t(`pro.${id}Desc`, { n: PRO_SEASONS[id] })}</span>
+                    <b style={{ display: 'block', fontFamily: 'var(--serif)', fontSize: '0.9375rem', color: 'var(--text-primary)' }}>{t(`pro.${id}`)}{!isPro && <span className="pro-badge">PRO</span>}</b>
+                    <span className="meta" style={{ display: 'block', fontSize: '0.8125rem' }}>{t(`pro.${id}Desc`, { n: PRO_SEASONS[id] })}</span>
                   </span>
                 </button>
               ))}
@@ -395,13 +402,13 @@ export default function NewGame() {
             <div className="wizard-hint">{t('wizard.profileAt', { club: club.name })}</div>
             {challenge && (
               <div className="card" style={{ ...acc('var(--gold)') }}>
-                <h3 style={{ fontSize: '1rem' }}>{t('wizard.challengeAccepted', { title: t(challenge.title) })}</h3>
+                <h3 style={{ fontSize: '0.9375rem' }}>{t('wizard.challengeAccepted', { title: t(challenge.title) })}</h3>
                 <div className="meta">{t(challenge.desc)}</div>
               </div>
             )}
             {proId && (
               <div className="card" style={{ ...acc('var(--gold)') }} data-pro-banner>
-                <h3 style={{ fontSize: '1rem' }}>{t('wizard.challengeAccepted', { title: t(`pro.${proId}`) })}<span className="pro-badge">PRO</span></h3>
+                <h3 style={{ fontSize: '0.9375rem' }}>{t('wizard.challengeAccepted', { title: t(`pro.${proId}`) })}<span className="pro-badge">PRO</span></h3>
                 <div className="meta">{t(`pro.${proId}Desc`, { n: PRO_SEASONS[proId] })}</div>
               </div>
             )}
@@ -500,7 +507,7 @@ export default function NewGame() {
       <div className="action-bar wiz-bar">
         {needed && <div className="wiz-need">{needed}</div>}
         <button className="btn ghost" onClick={prev}>{step === 0 ? t('wizard.mainMenu') : t('wizard.back')}</button>
-        <button className="btn gold" style={{ flex: 1.6, fontSize: '1rem' }} disabled={!canNext} onClick={next}
+        <button className="btn gold" style={{ flex: 1.6, fontSize: '0.9375rem' }} disabled={!canNext} onClick={next}
           title={needed ?? undefined}>
           {step === 3 ? t('wizard.startCareer') : t('wizard.confirm')}
         </button>

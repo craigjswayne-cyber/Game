@@ -114,6 +114,9 @@
     "settings": "Réglages"
   },
   "wizard": {
+    "challenges": "Défis",
+    "competitions": "Compétitions",
+    "whichGame": "Rugby masculin ou féminin",
     "title": "Nouvelle carrière",
     "step": "Étape {step} sur {total}",
     "stepCompetition": "Compétition",

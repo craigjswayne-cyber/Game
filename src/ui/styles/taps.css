@@ -1,0 +1,142 @@
+/* EVERYTHING YOU CAN TAP HAS A BOX (Craig, 12 Dec night, M9): "No boxes =
+   unclear where to click. Add square boxes at low opacity on clickable things."
+
+   The 8 Dec no-boxes pass (noboxes.css) took the heavy outlined cards away,
+   and with them every sign of what can be pressed. This puts one subtle box
+   back on everything tappable in the menus, and only on those things:
+
+     - a fill a shade lighter than the ground (the ink at 5%), no outline,
+       a 5px corner (inside Craig's 4 to 6px)
+     - chosen: a slightly stronger tint of the action colour, its words in
+       the action colour
+     - pressed: a touch stronger again
+     - no box inside a box: a row that holds its own buttons is not boxed, its
+       buttons are; a section is never boxed
+
+   What is left as it was, on purpose: the tab row at the top of a screen (an
+   underline is the tab's own sign), a table's sort headings, the "?" marks,
+   the "more ›" links in a heading (words in the action colour), toggles,
+   discs and crests, and buttons that already have a fill of their own (the
+   green, gold and red ones and the plain .btn).
+
+   Training and Staff are being redesigned elsewhere (12 Dec night), so their
+   screen is left alone. The live match is not in .content:not(.ticker).
+
+   Order: this file is imported after noboxes.css, and the screens' own
+   stylesheets arrive later still, so the box itself carries !important, as
+   noboxes.css does for taking boxes away. */
+
+.app {
+  --tap: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  --tap-press: color-mix(in srgb, var(--text-primary) 9%, transparent);
+  --tap-solid: color-mix(in srgb, var(--glass-tone), var(--text-primary) 5%);
+  --tap-sel: color-mix(in srgb, var(--primary) 15%, transparent);
+  --tap-sel-press: color-mix(in srgb, var(--primary) 22%, transparent);
+  --tap-r: 5px;
+}
+
+/* Specificity: html:not(#tap1) counts as an id, so the box wins over the
+   class-heavy rules that took boxes away (noboxes.css, the screens' own),
+   and html:not(#tap1):not(#tap2) lets a chosen box win over a plain one.
+   Everything else in the selectors sits in :where() and counts for nothing. */
+/* ---- the box ---- */
+html:not(#tap1) .app :where(.content:not(.ticker):not([data-screen="training"]), .submenu) :where(
+    button, a[href], [role="button"], [tabindex="0"]:not(tr, main, section, div.card, .k-sheet),
+    select, textarea, summary, input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"], [type="file"])
+  ):where(:not(
+    .tab-bar *, .seg9 *, .th-btn, .help-q, .k-help *, .k-more, .back-btn, .toggle, .toggle *, [role="switch"],
+    .btn.gold:not(.rowact), .btn.danger:not(.mk-quiet), .btn.primary, .btn.block:not(.ghost), .btn:not(.ghost, .rowact, .mk-quiet, .tiny),
+    .continue-btn, svg *, .no-tap-box, [data-xv-pitch] *, [data-xv-bench] *, .pb-spot, .st-step,
+    :has(button, a[href], select, input:not([type="hidden"]))
+  )) {
+  background-color: var(--tap) !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  border-radius: var(--tap-r) !important;
+  outline: 0;
+  box-shadow: none !important;
+}
+/* pressed */
+html:not(#tap1) .app :where(.content:not(.ticker):not([data-screen="training"]), .submenu) :where(
+    button, a[href], [role="button"], [tabindex="0"]:not(tr, main, section, div.card, .k-sheet), summary
+  ):where(:not(.tab-bar *, .seg9 *, .th-btn, .help-q, .k-help *, .k-more, .back-btn, .toggle, .toggle *, [role="switch"],
+    .btn.gold:not(.rowact), .btn.danger:not(.mk-quiet), .btn.primary, .btn.block:not(.ghost), .btn:not(.ghost, .rowact, .mk-quiet, .tiny),
+    .continue-btn, svg *, .no-tap-box, [data-xv-pitch] *, [data-xv-bench] *, .pb-spot, .st-step,
+    :has(button, a[href], select, input:not([type="hidden"])))):active {
+  background-color: var(--tap-press) !important;
+}
+/* chosen */
+html:not(#tap1):not(#tap2) .app :where(.content:not(.ticker):not([data-screen="training"])) :where(button, [role="button"], [role="radio"], [tabindex="0"]):where(
+    .sel, .on, .cur, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]
+  ):where(:not(.tab-bar *, .seg9 *, .th-btn, .toggle, [role="switch"], .btn:not(.ghost), .no-tap-box, [data-xv-pitch] *, [data-xv-bench] *, tr)) {
+  background-color: var(--tap-sel) !important;
+  border-bottom-color: transparent !important;
+  color: var(--primary);
+}
+html:not(#tap1):not(#tap2) .app :where(.content:not(.ticker):not([data-screen="training"])) :where(button, [role="button"], [role="radio"], [tabindex="0"]):where(
+    .sel, .on, .cur, [aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]
+  ):where(:not(.tab-bar *, .seg9 *, .th-btn, .toggle, [role="switch"], .btn:not(.ghost), .no-tap-box, [data-xv-pitch] *, [data-xv-bench] *, tr)):active {
+  background-color: var(--tap-sel-press) !important;
+}
+html:not(#tap1):not(#tap2) .app :where(.content:not(.ticker):not([data-screen="training"])) :where(button, [role="button"], [role="radio"]):where(.sel, [aria-pressed="true"], [aria-checked="true"]):where(:not(.tab-bar *, .seg9 *, .btn:not(.ghost), .no-tap-box)) :where(b, .nm, .cname, .nm9) {
+  color: var(--primary) !important;
+}
+
+/* ---- no box inside a box ---- */
+/* a control inside a boxed button (a chip on a card, a link in a row) is
+   words on that box */
+html:not(#tap1):not(#tap2) .app :where(.content:not(.ticker):not([data-screen="training"])) :where(button, a[href]) :where(button, a[href], [role="button"]) {
+  background-color: transparent !important;
+}
+
+/* ---- rows of a list that open something: a box each, 4px apart ---- */
+/* the hairline that parted them gives way to the gap between the boxes */
+html:not(#tap1) .app :where(.content:not(.ticker):not([data-screen="training"]), .submenu) :where(
+    .hm-row, .hm-next, .fs-row, .lead-row, .scout-row, button.row9, .med9-row, .physio-row, .club-pick,
+    .challenge-card, .mv-row, .ln-radio, .plan-opt, .submenu-item, .ctx-link, .tl-main, .dc-row, .who-chip,
+    .wr-motm, .news-row, .ib9-row, .inbox-li > button, .st-row, .jb-row, .fx9-row, .lg-row, .p9b-act,
+    .set-row, .slot-row, .sv-slot
+  ):where(:not(.no-tap-box)) {
+  border-top: 0 !important; border-bottom: 0 !important;
+  padding-left: 12px !important; padding-right: 12px !important;
+  margin-bottom: 4px;
+}
+/* a challenge with a gold edge keeps the edge as its mark (Pro) */
+.app .content:not(.ticker) .challenge-card.pro-card { border-left: 3px solid var(--gold) !important; border-radius: var(--tap-r) !important; }
+
+/* ---- a table whose rows open a player: each row a box ---- */
+/* the boxes stand in from the page's edge, as every other row does */
+.app .content:not(.ticker):not([data-screen="training"]) .tblwrap:has(> table > tbody > tr[tabindex="0"]) { padding-left: 12px; padding-right: 12px; }
+.app .content:not(.ticker):not([data-screen="training"]) table:has(> tbody > tr[tabindex="0"]) {
+  border-collapse: separate !important; border-spacing: 0 3px;
+}
+.app .content:not(.ticker):not([data-screen="training"]) tr[tabindex="0"] > td {
+  background-color: var(--tap-solid) !important;
+  border-top: 0 !important; border-bottom: 0 !important;
+}
+.app .content:not(.ticker):not([data-screen="training"]) tr[tabindex="0"] > td:first-child { border-radius: var(--tap-r) 0 0 var(--tap-r); }
+.app .content:not(.ticker):not([data-screen="training"]) tr[tabindex="0"] > td:last-child { border-radius: 0 var(--tap-r) var(--tap-r) 0; }
+.app .content:not(.ticker):not([data-screen="training"]) tr[tabindex="0"]:active > td { background-color: color-mix(in srgb, var(--glass-tone), var(--text-primary) 9%) !important; }
+.app .content:not(.ticker):not([data-screen="training"]) tr[tabindex="0"]:is(.sel, .on, [aria-selected="true"]) > td {
+  background-color: color-mix(in srgb, var(--glass-tone), var(--primary) 15%) !important;
+}
+
+/* ---- chips and small choices: a box with room inside it ---- */
+.app .content:not(.ticker):not([data-screen="training"]) :is(button.chip, .preset-chip, .fx9-chip, .inf-filter button, .filter-btn, .form-chip, .game-pick button, .fa-switch button, .mode-pick button) {
+  padding: 6px 10px !important; min-height: 36px;
+  border-bottom: 0 !important;
+}
+.app .content:not(.ticker) :is(.chips, .preset-row, .filter-row, .zone-row, .fx9-chips, .inf-filter, .plan-slots, .game-pick, .fa-switch) { column-gap: 6px !important; row-gap: 6px !important; }
+
+/* a choice tile (philosophy, dream, set-piece call): room inside the box */
+.app .content:not(.ticker):not([data-screen="training"]) :is(.speech-tile, .tile, .spec-tile, .ln-choice, .skin-card, .mode-opt) {
+  border-bottom: 0 !important;
+  padding: 8px 10px !important;
+}
+.app .content:not(.ticker):not([data-screen="training"]) :is(.speech-grid, .tile-grid, .spec-grid) { row-gap: 6px !important; column-gap: 6px !important; }
+
+/* the quiet button (.btn.ghost) lost its outline in the no-boxes pass; the
+   box is its sign now, words in the action colour */
+.app .content:not(.ticker):not([data-screen="training"]) .btn.ghost { color: var(--primary); min-height: 40px; }
+.app .content:not(.ticker):not([data-screen="training"]) .btn.ghost.warn,
+.app .content:not(.ticker):not([data-screen="training"]) .btn.ghost.danger { color: var(--text-negative); }

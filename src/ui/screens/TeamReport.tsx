@@ -9,7 +9,6 @@ import { PosBadge, SectionTitle, Stars } from '../components'
 import { t } from '../../game/i18n'
 import MentoringPanel from './MentoringPanel'
 import DepthPane from './DepthChart'
-import { Glyph } from '../glyphs'
 import { rowNav, rowNavTr } from '../rowNav'
 import { acc } from '../accent'
 
@@ -60,15 +59,15 @@ export default function TeamReport({ initial }: { initial?: string }) {
         <button className={rtab === 'mentoring' ? 'active' : ''} onClick={() => setRtab('mentoring')}>{t('training.mentoring')}</button>
       </div>
       {(rtab === 'standing' || rtab === 'xv') && <div className="card" style={{ ...acc('var(--gold)') }}>
-        <h3 style={{ fontSize: '0.875rem' }}>{t('report.trVerdict')}</h3>
+        <h3 style={{ fontSize: '0.9375rem' }}>{t('report.trVerdict')}</h3>
         <div className="meta" style={{  }}>{assistantAdvice(game)}</div>
       </div>}
       {rtab === 'mentoring' && <MentoringPanel />}
       {rtab === 'depth' && <DepthPane />}
 
       {rtab === 'standing' && <>
-      <SectionTitle>{t('report.trWhereWeStand')}</SectionTitle>
-      <div className="chip-row" style={{ padding: '0 14px', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      {/* no heading that repeats the tab (12 Dec night, M4/M11) */}
+      <div className="chip-row" style={{ padding: '4px 16px 0', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
         <span className="chip">{t('report.trLeaguePos')} <b>{pos > 0 ? `${pos} / ${leagueClubs.length}` : '-'}</b></span>
         <span className="chip">{t('report.trSquadValue')} <b>{fmtMoney(squadValue(game, club.id))}</b>{t('report.trValueRank', { n: valueRank })}</span>
         <span className="chip">{t('report.trRepRank')} <b>{repRank} / {leagueClubs.length}</b></span>
@@ -76,7 +75,7 @@ export default function TeamReport({ initial }: { initial?: string }) {
         <span className="chip">{t('report.trSquadSize')} <b>{squad.length}</b></span>
       </div>
 
-      <SectionTitle sub={t('report.trStarSub')}>{t('report.trStarPlayers')}</SectionTitle>
+      <SectionTitle>{t('report.trStarPlayers')}</SectionTitle>
       {/* Fixed columns, because auto layout let the name take what it wanted and
           pushed the value off the right-hand edge of the phone (user: "star player
           money doesnt stay within phone boundaries"). The name is the only thing
@@ -90,7 +89,7 @@ export default function TeamReport({ initial }: { initial?: string }) {
         {squad.filter(p => stars.has(p.id)).map(p => (
           <tr key={p.id} {...rowNavTr(() => go('player', p.id))}>
             <td><PosBadge pos={p.pos} /></td>
-            <td className="name"><Glyph name="star" /> {p.name}</td>
+            <td className="name">{p.name}</td>
             <td><Stars ca={p.ca} /></td>
             <td className="num">{fmtMoney(p.value)}</td>
           </tr>
@@ -98,7 +97,7 @@ export default function TeamReport({ initial }: { initial?: string }) {
         </tbody>
       </table></div>
 
-      <SectionTitle sub={t('report.trAgeSub')}>{t('report.trAgeProfile')}</SectionTitle>
+      <SectionTitle>{t('report.trAgeProfile')}</SectionTitle>
       {/* 12px of air above the bars. In portrait the section title's hint wraps
           onto its own line, which put "a healthy squad peaks in the middle"
           directly against the top of the tallest bar with nothing between them
@@ -106,16 +105,15 @@ export default function TeamReport({ initial }: { initial?: string }) {
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 10, height: 102, padding: '12px 24px 4px' }}>
         {buckets.map(b => (
           <div key={b.label} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-            <span style={{ fontSize: '0.6875rem', fontWeight: 700 }}>{b.n}</span>
+            <span style={{ fontSize: '0.8125rem', fontWeight: 700 }}>{b.n}</span>
             <div style={{ width: '100%', height: `${(b.n / maxB) * 58}px`, background: 'var(--club-show, var(--club1))', borderRadius: '4px 4px 0 0', minHeight: 2 }} />
-            <span style={{ fontSize: '0.6875rem', color: 'var(--text-muted)' }}>{b.label}</span>
+            <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>{b.label}</span>
           </div>
         ))}
       </div>
 
       </>}
       {rtab === 'xv' && <>
-      <SectionTitle>{t('report.trCurrentXV')}</SectionTitle>
       <div className="tblwrap"><table className="dtable"><tbody>
         {bestXi.map(({ slot, p }, i) => (
           <tr key={i} {...(p ? rowNav(() => go('player', p.id)) : {})}>

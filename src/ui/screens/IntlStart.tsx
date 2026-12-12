@@ -128,7 +128,7 @@ export default function IntlStart() {
       <div className="action-bar wiz-bar">
         {needed && <div className="wiz-need">{needed}</div>}
         <button className="btn ghost" onClick={back}>{t('wizard.mainMenu')}</button>
-        <button className="btn gold" style={{ flex: 1.6, fontSize: '1rem' }} disabled={!!needed || busy} data-intl-go onClick={() => void go()}>
+        <button className="btn gold" style={{ flex: 1.6, fontSize: '0.9375rem' }} disabled={!!needed || busy} data-intl-go onClick={() => void go()}>
           {busy ? t('till.asking') : t(owned ? 'intl.start' : 'intl.buyStart')}
         </button>
       </div>

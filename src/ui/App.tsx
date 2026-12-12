@@ -42,6 +42,8 @@ import { resetPage, watchTypingZoom } from './pageReset'
 import { feel } from './audio'
 import './styles/s9-flat.css'
 import './styles/noboxes.css'
+import './styles/taps.css'
+import './styles/type.css'
 
 /** 2.0 stage 9, batch two: the screens that wear one glass level (s9-flat.css) */
 const S9F = new Set(['medical', 'training', 'scouting', 'academy', 'fixtures', 'press', 'legacy', 'club', 'dreamteam'])

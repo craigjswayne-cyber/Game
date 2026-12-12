@@ -111,6 +111,9 @@
   "settings": "Instellings"
  },
  "wizard": {
+  "challenges": "Uitdagings",
+  "competitions": "Kompetisies",
+  "whichGame": "Mans- of vrouespel",
   "title": "Nuwe loopbaan",
   "step": "Stap {step} van {total}",
   "stepCompetition": "Kompetisie",

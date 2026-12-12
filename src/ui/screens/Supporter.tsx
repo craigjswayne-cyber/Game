@@ -64,7 +64,7 @@ function Row({ icon, title, line, right, msg, children, hero }: {
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <span className="row-ico" style={{ fontSize: hero ? '1.5rem' : '1.25rem' }}><Glyph name={icon} /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontWeight: 700, fontSize: hero ? '1rem' : '0.875rem' }}>{title}</div>
+          <div style={{ fontWeight: 700, fontSize: hero ? '1.125rem' : '0.9375rem' }}>{title}</div>
           <div className="meta" style={{ marginTop: 1 }}>{line}</div>
         </div>
         {right}
@@ -607,7 +607,7 @@ export default function Supporter() {
       </button>
       {msgs.restore && <div className="meta sheet-log" style={{ margin: '0 16px' }}>{msgs.restore}</div>}
 
-      <div className="muted" style={{ padding: '10px 16px', fontSize: '0.75rem' }}>{t('store.fineprint')}</div>
+      <div className="muted" style={{ padding: '10px 16px', fontSize: '0.8125rem' }}>{t('store.fineprint')}</div>
       <div className="spacer" />
     </>
   )

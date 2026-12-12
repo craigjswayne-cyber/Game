@@ -111,6 +111,9 @@
   "settings": "設定"
  },
  "wizard": {
+  "challenges": "チャレンジ",
+  "competitions": "大会",
+  "whichGame": "男子か女子か",
   "title": "新しいキャリア",
   "step": "ステップ{step}／{total}",
   "stepCompetition": "大会",

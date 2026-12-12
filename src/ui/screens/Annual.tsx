@@ -49,7 +49,7 @@ export default function Annual({ season: past }: { season?: number } = {}) {
         {t('week.annualTitle', { label })}
       </SectionTitle>
       {(game.licensed || game.uncapped) && (
-        <div className="muted" style={{ padding: '0 16px 4px', fontSize: '0.75rem' }}>
+        <div className="muted" style={{ padding: '0 16px 4px', fontSize: '0.8125rem' }}>
           {game.licensed && <><Glyph name="academy" /> </>}{game.uncapped && <><Glyph name="pen" /> </>}
           {[game.licensed && t('till.stampLicensed'), game.uncapped && t('till.stampCharter')].filter(Boolean).join(' · ')}
         </div>

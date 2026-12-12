@@ -36,3 +36,14 @@
 .app .content.ng9:not(.ticker) .ng9-list > .club-pick { padding-left: 0; padding-right: 0; }
 .app .content.ng9:not(.ticker) .ng9-list > .card { width: 100%; margin: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
 .app .content.ng9:not(.ticker) .ng9-list > .card.pro-card { padding-left: 12px !important; }
+
+/* Men's or women's game, first (Craig, 12 Dec night, M1): two boxes abreast
+   at the top, the chosen one tinted (taps.css) */
+.app .content.ng9:not(.ticker) .game-pick.ng9-game {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 16px 16px 0;
+}
+.app .content.ng9:not(.ticker) .game-pick.ng9-game button {
+  min-height: 44px; justify-content: center; text-align: center;
+  font-size: 0.9375rem; font-weight: 700; color: var(--text-secondary);
+}
+.app .content.ng9:not(.ticker) .game-pick.ng9-game button.sel { color: var(--primary); }

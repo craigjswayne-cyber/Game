@@ -68,7 +68,7 @@ export default function Legacy() {
           <div className="meta" style={{ marginTop: 3 }}>
             {game.licensed && <span title={t('till.stampLicensed')}><Glyph name="academy" /> </span>}
             {game.uncapped && <span title={t('till.stampCharter')}><Glyph name="pen" /> </span>}
-            <span className="muted" style={{ fontSize: '0.75rem' }}>
+            <span className="muted" style={{ fontSize: '0.8125rem' }}>
               {[game.licensed && t('till.stampLicensed'), game.uncapped && t('till.stampCharter')].filter(Boolean).join(' · ')}
             </span>
           </div>

@@ -148,7 +148,7 @@ export default function Profile() {
           <div className="meta" style={{ marginTop: 4 }}>
             {t('profile.dressingRoomLine', { n: Math.round(trust), word: trustWord(trust) })}
           </div>
-          <div className="meta" style={{ marginTop: 2, fontSize: '0.6875rem' }}>
+          <div className="meta" style={{ marginTop: 2, fontSize: '0.8125rem' }}>
             {t('profile.teamTalkWorth', { pct: Math.round(trustFactor(game) * standing(game).talk * 100) })}
           </div>
           {(() => {
@@ -157,7 +157,7 @@ export default function Profile() {
             const a = standing(game)
             if (game.unemployed) return null
             return (
-              <div className="meta" style={{ marginTop: 6, fontSize: '0.6875rem', color: a.bite > 0.35 ? 'var(--text-negative)' : undefined }}>
+              <div className="meta" style={{ marginTop: 6, fontSize: '0.8125rem', color: a.bite > 0.35 ? 'var(--text-negative)' : undefined }}>
                 {t('profile.squadStanding', { profile: a.profile, rep: a.rep, word: standingWord(a) })}
                 {a.bite > 0.05 && t('profile.drillLonger', { pct: Math.round((1 - a.familiarity) * 100) })}
               </div>
@@ -197,7 +197,7 @@ export default function Profile() {
                     <span className="muted">{s!.pct}%</span>
                   </div>
                   <span className="rt-bar"><i style={{ width: `${s!.pct}%` }} /></span>
-                  <div className="meta" style={{ fontSize: '0.6875rem' }}>
+                  <div className="meta" style={{ fontSize: '0.8125rem' }}>
                     {dreamNote(s!.p)}
                     {(a.log ?? []).map(x => ` · ${t('arc.ambMark', { pct: x.p, season: seasonLabel(x.s) })}`).join('')}
                   </div>
@@ -209,7 +209,7 @@ export default function Profile() {
       })()}
       {game.natOffer && (
         <div className="card" style={{ ...acc('var(--gold)') }}>
-          <h3 style={{ fontSize: '1rem' }}>{t('profile.natOffer', { nat: nationName(game.natOffer.nat) })}</h3>
+          <h3 style={{ fontSize: '0.9375rem' }}>{t('profile.natOffer', { nat: nationName(game.natOffer.nat) })}</h3>
           <div className="meta">{t('profile.natOfferBody')}</div>
           <div className="meta" style={{ fontStyle: 'italic' }}>{t('arc.profile.national')}</div>
           {/* v1.1.5 (owner): taking the national side asks about the club job
@@ -252,7 +252,7 @@ export default function Profile() {
           back on the screen. */}
       {game.natKeepAsk && game.natTeam && !game.unemployed && club && (
         <div className="card" style={{ ...acc('var(--text-positive)') }}>
-          <h3 style={{ fontSize: '1rem' }}>{t('profile.natKeepAskTitle', { nat: nationName(game.natKeepAsk) })}</h3>
+          <h3 style={{ fontSize: '0.9375rem' }}>{t('profile.natKeepAskTitle', { nat: nationName(game.natKeepAsk) })}</h3>
           <div className="meta">{t('profile.natKeepAskBody', { nat: nationName(game.natKeepAsk), club: club.short })}</div>
           <div className="btn-row" style={{ marginTop: 10 }}>
             <button className="btn danger" onClick={() => answerNatKeep(false)}>{t('profile.natResignClub')}</button>
@@ -264,7 +264,7 @@ export default function Profile() {
         <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span className="row-ico"><Glyph name="nations" /></span>
           <div style={{ flex: 1 }}>
-            <h3 style={{ fontSize: '0.875rem' }}><Flag code={game.natTeam} /> {t('profile.natHeadCoach', { nat: nationName(game.natTeam) })}</h3>
+            <h3 style={{ fontSize: '0.9375rem' }}><Flag code={game.natTeam} /> {t('profile.natHeadCoach', { nat: nationName(game.natTeam) })}</h3>
             <div className="meta">
               {t('profile.testWeeksYours')}
               {game.natConfidence != null && (
@@ -273,8 +273,8 @@ export default function Profile() {
             </div>
           </div>
           {confirmNatResign
-            ? <button className="btn danger" style={{ fontSize: '0.75rem' }} onClick={() => { resignNat(); setConfirmNatResign(false) }}>{t('profile.confirm')}</button>
-            : <button className="btn ghost" style={{ fontSize: '0.75rem', color: 'var(--text-negative)' }} onClick={() => setConfirmNatResign(true)}>{t('profile.stepDown')}</button>}
+            ? <button className="btn danger" style={{ fontSize: '0.8125rem' }} onClick={() => { resignNat(); setConfirmNatResign(false) }}>{t('profile.confirm')}</button>
+            : <button className="btn ghost" style={{ fontSize: '0.8125rem', color: 'var(--text-negative)' }} onClick={() => setConfirmNatResign(true)}>{t('profile.stepDown')}</button>}
         </div>
       )}
       {/* the international record outlives the job (user: "your international
@@ -282,7 +282,7 @@ export default function Profile() {
           current, stays on the CV for good */}
       {((game.natHistory ?? []).length > 0 || (game.natTeam && game.natRecord)) && (
         <div className="card" style={{ ...acc('var(--text-positive)') }}>
-          <h3 style={{ fontSize: '1rem' }}>{t('profile.intlRecord')}</h3>
+          <h3 style={{ fontSize: '0.9375rem' }}>{t('profile.intlRecord')}</h3>
           {(game.natHistory ?? []).map((ten, i) => (
             <div key={i} className="meta" style={{ padding: '3px 0' }}>
               <Flag code={ten.nat} /> <b>{nationName(ten.nat)}</b> · {t(ten.m === 1 ? 'profile.testLineOne' : 'profile.testLine', { m: ten.m, w: ten.w, d: ten.d, l: ten.l })}
@@ -300,7 +300,7 @@ export default function Profile() {
       )}
       {(game.challengesDone ?? []).length > 0 && (
         <div className="card" style={{ ...acc('var(--gold)') }}>
-          <h3 style={{ fontSize: '1rem' }}>{t('profile.challengesConquered')}</h3>
+          <h3 style={{ fontSize: '0.9375rem' }}>{t('profile.challengesConquered')}</h3>
           {(game.challengesDone ?? []).map(id => (
             <div key={id} className="meta" style={{ padding: '3px 0', fontWeight: 700 }}>
               {t(CHALLENGES.find(c => c.id === id)?.title ?? id)}
@@ -312,7 +312,7 @@ export default function Profile() {
         <div className="card" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span className="row-ico"><Glyph name="target" /></span>
           <div>
-            <h3 style={{ fontSize: '0.875rem' }}>{t(CHALLENGES.find(c => c.id === game.challenge)?.title ?? game.challenge)}</h3>
+            <h3 style={{ fontSize: '0.9375rem' }}>{t(CHALLENGES.find(c => c.id === game.challenge)?.title ?? game.challenge)}</h3>
             <div className="meta">{t('profile.challengeLive')}</div>
           </div>
         </div>
@@ -359,7 +359,7 @@ export default function Profile() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span className="row-ico"><Glyph name="crown" /></span>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <h3 style={{ fontSize: '0.875rem' }}>{t('profile.supportersClub')}</h3>
+              <h3 style={{ fontSize: '0.9375rem' }}>{t('profile.supportersClub')}</h3>
               <div className="meta">{t('profile.supportersCount', { n: supportCount() })}</div>
             </div>
           </div>
@@ -388,7 +388,7 @@ export default function Profile() {
         <div className="card" style={{ padding: '6px 10px' }}>
           {game.decisions!.slice(0, 12).map((d, i) => (
             <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '3px 0', borderTop: i ? '1px solid var(--border)' : undefined }}>
-              <span className="muted" style={{ fontFamily: 'var(--cond)', fontSize: '0.6875rem', width: 70, flexShrink: 0, whiteSpace: 'nowrap' }}>
+              <span className="muted" style={{ fontFamily: 'var(--cond)', fontSize: '0.8125rem', width: 70, flexShrink: 0, whiteSpace: 'nowrap' }}>
                 {seasonLabel(d.season)} w{d.week}
               </span>
               {/* A FIXED COLUMN FOR THE MARKER (owner: "on the decisions bit
@@ -399,10 +399,10 @@ export default function Profile() {
                   different x positions. Width plus centring makes the marker a
                   column rather than a character, and the size is pinned so the
                   triangles stop riding above the 11.5px line beside them. */}
-              <span style={{ flexShrink: 0, width: 13, textAlign: 'center', fontSize: '0.6875rem', lineHeight: '13px', color: d.good === true ? 'var(--text-positive)' : d.good === false ? 'var(--text-negative)' : 'var(--border-strong)', fontWeight: 700 }}>
+              <span style={{ flexShrink: 0, width: 13, textAlign: 'center', fontSize: '0.8125rem', lineHeight: '13px', color: d.good === true ? 'var(--text-positive)' : d.good === false ? 'var(--text-negative)' : 'var(--border-strong)', fontWeight: 700 }}>
                 {d.good === true ? '▲' : d.good === false ? '▼' : '•'}
               </span>
-              <span className="meta" style={{ fontSize: '0.75rem' }}>{decisionText(d)}</span>
+              <span className="meta" style={{ fontSize: '0.8125rem' }}>{decisionText(d)}</span>
             </div>
           ))}
         </div>

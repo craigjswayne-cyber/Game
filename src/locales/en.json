@@ -111,6 +111,9 @@
   "settings": "Settings"
  },
  "wizard": {
+  "challenges": "Challenges",
+  "competitions": "Competitions",
+  "whichGame": "Men's or women's game",
   "title": "New career",
   "step": "Step {step} of {total}",
   "stepCompetition": "Competition",

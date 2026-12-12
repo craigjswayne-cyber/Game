@@ -1,0 +1,98 @@
+/* ONE TITLE, FOUR SIZES (Craig, 12 Dec night, M4, M5, M11).
+
+   "Titles consistent across the whole game", "font size consistency", and
+   the 8 Dec scale: 24, 18, 15, 13 and nothing else. The audit
+   (/home/claude/shared/N12-CONSISTENCY.md) found four styles doing the one
+   job of a section title and fifteen sizes in use. This file is the one
+   place they are set, for every menu screen:
+
+     --sec-*   the section title: 13px, medium, small capitals in the quiet
+               ink, tracked .6px. Every heading that names a section wears it:
+               the kit's Section (.k-h), the old .section-title, stage 9's .h9,
+               the wizard's hints, a card's first h3.
+     sizes     13 for labels, notes, table cells and small print; 15 for a
+               row's words, names in lists, tabs, body; 18 for a chosen
+               thing's name; 24 for the one big figure or name on a page.
+
+   Like taps.css, the rules carry html:not(#type1) (an id's weight) so they
+   win over the class-heavy rules in the screens' own files, which arrive
+   later. Training and Staff are being redesigned elsewhere and are left as
+   they are; the live match is not .content:not(.ticker). Flip the section
+   title's look here and it moves everywhere at once. */
+
+.app {
+  --sec-font: var(--sans);
+  --sec-size: 0.8125rem;
+  --sec-weight: 500;
+  --sec-track: .6px;
+  --sec-ink: var(--text-secondary);
+}
+
+/* ---- the section title ---- */
+html:not(#type1) .app :where(.content:not(.ticker):not([data-screen="training"])) :where(
+    .k-h, .section-title, .h9, .wizard-hint, .card:not([style*="--band"]) > h3:first-child:not(.p9-name, .lg9-name)
+  ) {
+  font-family: var(--sec-font) !important; font-size: var(--sec-size) !important; font-weight: var(--sec-weight) !important;
+  letter-spacing: var(--sec-track) !important; text-transform: uppercase !important; color: var(--sec-ink) !important;
+  line-height: 1.3;
+}
+html:not(#type1) .app :where(.content:not(.ticker):not([data-screen="training"])) :where(.k-h, .section-title, .h9) > :where(span:first-child, .k-ht) :where(span, b) {
+  font: inherit !important; letter-spacing: inherit !important; text-transform: inherit !important; color: inherit !important;
+}
+/* a band heading (accent.ts --band) keeps its colour role */
+html:not(#type1) .app :where(.content:not(.ticker):not([data-screen="training"])) :where([style*="--band"] > :is(h3, .fact-label):first-child) {
+  font-family: var(--sec-font) !important; font-size: var(--sec-size) !important; font-weight: var(--sec-weight) !important;
+  letter-spacing: var(--sec-track) !important; text-transform: uppercase !important;
+}
+/* what sits at the right of a title, and the line under it: sentence case, 13 */
+html:not(#type1) .app :where(.content:not(.ticker):not([data-screen="training"])) :where(.k-hx, .section-title .sub, .h9 .sub, .k-sub, .section-title .sect-act .btn) {
+  font-family: var(--sans) !important; font-size: 0.8125rem !important; letter-spacing: 0 !important; text-transform: none !important;
+}
+html:not(#type1) .app :where(.content:not(.ticker):not([data-screen="training"])) :where(.k-hx b, .section-title .sub b) { font-size: 0.9375rem !important; }
+/* the declutter sheets drew a section title at 18 and gave it a 44px row
+   for the "?"; it keeps the reach, at the title's size */
+html:not(#type1) .app :where(.content:not(.ticker):not([data-screen="training"])) :where(.ln .k-h) { min-height: 32px; margin-bottom: 6px; }
+html:not(#type1) .app :where(.content:not(.ticker):not([data-screen="training"])) :where(.section-title) { padding-top: 16px; padding-bottom: 8px; }
+html:not(#type1) .app :where(.content:not(.ticker):not([data-screen="training"])) :where(.wizard-hint) { padding-top: 20px; padding-bottom: 8px; }
+
+/* ---- 13: labels, notes, table cells, small print ---- */
+html:not(#type1) .app :where(.content:not(.ticker):not([data-screen="training"])) :where(
+    .meta, .muted, .fact-label, .fact-grid label, span.chip, .chip b, .speech-tile .d, .spec-tile .d, .club-tile b,
+    .dtable td, .dtable th, table.dtable :is(td, th) :is(span, b), .th-btn, .nm-line .nm, .nm-line > span, .nm-line > b, .pos-badge, .val-trend,
+    .depth-name, .depth-ca, .depth-count, .depth-why, .news-item .when, .news-item .body, .toggle-sub, .gv-style,
+    .mentor-intro, .baro-expect, .lead-row .fact-label, .lead-who .muted, .btn.slot-act, .sticky-controls .meta,
+    .k-fig-l, .k-meter-l, .pro-badge, .club-pick .muted, .depth-pos .pos-badge, .ng9-name .meta, .k-tag, .k-sub
+  ):where(:not(.k-n, .disc-num, .help-q, svg *)) {
+  font-size: 0.8125rem !important;
+}
+/* table numbers keep the figure face, at 13 */
+html:not(#type1) .app :where(.content:not(.ticker):not([data-screen="training"])) :where(table td.num) { font-size: 0.8125rem !important; }
+
+/* ---- 15: a row's words, names in a list, tabs, body ---- */
+html:not(#type1) .app :where(.content:not(.ticker):not([data-screen="training"])) :where(
+    .tab-bar button, .club-pick .cname, .news-item .subj, .toggle-label, .tl > div, .set-title-case, .ts-label,
+    .lite-row > div:first-child, .challenge-card b
+  ) {
+  font-size: 0.9375rem !important;
+}
+
+/* ---- 18: a chosen thing's name ---- */
+html:not(#type1) .app :where(.content:not(.ticker):not([data-screen="training"])) :where(.ng9-name h3, .k-bar-n) {
+  font-size: 1.125rem !important;
+}
+
+/* ---- 24: the one big figure ---- */
+html:not(#type1) .app :where(.content:not(.ticker):not([data-screen="training"])) :where(.med9-one b.k-n, .baro-word) {
+  font-size: 1.5rem !important;
+}
+
+/* ---- one size per kind of number (M5) ----
+   Ability is a 15 bold figure in every list and table (Team sheet, Academy,
+   Transfers, Team report, Scouting); the Player page's one big figure is 24.
+   A name in a list or table is 15; the other cells 13. */
+html:not(#type1) .app :where(.content:not(.ticker):not([data-screen="training"])) :where(.ovr) {
+  font-family: var(--cond) !important; font-weight: 700 !important; font-size: 0.9375rem !important;
+}
+html:not(#type1) .app :where(.content:not(.ticker):not([data-screen="training"])) :where(table td.name, table td.name > :not(.pos-badge, .muted, small), .nm-line .nm) {
+  font-size: 0.9375rem !important;
+}

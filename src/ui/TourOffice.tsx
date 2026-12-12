@@ -39,7 +39,7 @@ export function TourOffice() {
   const staffFull = TOUR_ROLES.every(r => st[r])
   return (
     <div className="card tour-office" data-tour-office style={{ ...acc('var(--gold)') }}>
-      <h3 style={{ fontSize: '1rem' }}>{t('isles.office')}</h3>
+      <h3 style={{ fontSize: '0.9375rem' }}>{t('isles.office')}</h3>
       <div className="meta" style={{ marginTop: 2 }}>{t('isles.allFiles')}</div>
 
       {/* 1. the coaching team */}

@@ -93,7 +93,7 @@ export default function Settings() {
           the opposite of where you are. Night is the default; the live match
           stays at night whichever is chosen (App.tsx), and the line says so. */}
       <div className="card">
-        <div style={{ fontWeight: 700, fontSize: '0.875rem' }}>{t('settings.mode')}</div>
+        <div style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{t('settings.mode')}</div>
         <div className="meta" style={{ marginTop: 1 }}>{t('settings.modeLine')}</div>
         <div className="mode-pick" role="group" aria-label={t('settings.mode')}>
           {([true, false] as const).map(n => (
@@ -109,7 +109,7 @@ export default function Settings() {
 
       {/* ---- the skins ---- */}
       <div className="card">
-        <div style={{ fontWeight: 700, fontSize: '0.875rem' }}>{t('settings.skin')}</div>
+        <div style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{t('settings.skin')}</div>
         <div className="meta" style={{ marginTop: 1 }}>{t('settings.skinLine')}</div>
       </div>
       {/* A locked skin still shows its name, its line and its full swatch row.
@@ -126,7 +126,7 @@ export default function Settings() {
             onClick={() => locked ? go('supporter') : setSkin(s)}>
             <div className="skin-card-top">
               <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
-                <div style={{ fontWeight: 700, fontSize: '0.875rem' }}>{t(SKIN_KEYS[s].name)}</div>
+                <div style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{t(SKIN_KEYS[s].name)}</div>
                 <div className="meta" style={{ marginTop: 1 }}>{t(SKIN_KEYS[s].line)}</div>
               </div>
               {skin === s && !locked && <span className="chip" style={{ flexShrink: 0, color: 'var(--gold)', fontWeight: 700 }}>✓</span>}
@@ -159,7 +159,7 @@ export default function Settings() {
           label={t('settings.motion')} sub={t('settings.motionLine')} />
       </div>
       <div className="card lite-row">
-        <div style={{ fontWeight: 700, fontSize: '0.875rem' }}>{t('settings.lite')}</div>
+        <div style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{t('settings.lite')}</div>
         <div className="meta" style={{ marginTop: 1 }}>{t('settings.liteLine')}</div>
         <div className="btn-row" style={{ marginTop: 8 }} role="radiogroup" aria-label={t('settings.lite')}>
           {(['auto', 'on', 'off'] as const).map(v => (
@@ -192,7 +192,7 @@ export default function Settings() {
           <div style={{ flex: 1, minWidth: 0 }}>
             {/* the title screen's label is capitals; here it sits among
                 sentence-case titles, so it is put into their case (UI QA) */}
-            <div className="set-title-case" style={{ fontWeight: 700, fontSize: '0.875rem' }}>{t('menu.language')}</div>
+            <div className="set-title-case" style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{t('menu.language')}</div>
             <div className="meta" style={{ marginTop: 1 }}>{t('settings.langLine')}</div>
           </div>
         </div>
@@ -220,7 +220,7 @@ export default function Settings() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span className="row-ico" style={{ fontSize: '1.25rem' }}><Glyph name="paper" /></span>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontWeight: 700, fontSize: '0.875rem' }}>{t('settings.adPrivacy')}</div>
+              <div style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{t('settings.adPrivacy')}</div>
               <div className="meta" style={{ marginTop: 1 }}>{adPrivacyMsg ?? t('settings.adPrivacyLine')}</div>
             </div>
           </div>
@@ -252,7 +252,7 @@ export default function Settings() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <span className="row-ico" style={{ fontSize: '1.25rem' }}><Glyph name="paper" /></span>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontWeight: 700, fontSize: '0.875rem' }}>{t('settings.pronoun')}</div>
+              <div style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{t('settings.pronoun')}</div>
               <div className="meta" style={{ marginTop: 1 }}>{t('settings.pronounLine')}</div>
             </div>
           </div>
@@ -278,7 +278,7 @@ export default function Settings() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span className="row-ico" style={{ fontSize: '1.25rem' }}><Glyph name="text" /></span>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div className="ts-label" style={{ fontWeight: 700, fontSize: '0.875rem' }}>{t('settings.textSize')}</div>
+            <div className="ts-label" style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{t('settings.textSize')}</div>
             <div className="meta" style={{ marginTop: 1 }}>{t('settings.textSizeLine')}</div>
           </div>
         </div>
@@ -293,7 +293,7 @@ export default function Settings() {
         </div>
       </div>
 
-      <div className="muted" style={{ padding: '10px 16px', fontSize: '0.75rem' }}>
+      <div className="muted" style={{ padding: '10px 16px', fontSize: '0.8125rem' }}>
         {t('settings.fineprint', { lang: LANGS.find(l => l.code === getLang())?.label ?? '' })}
       </div>
       <div className="spacer" />
