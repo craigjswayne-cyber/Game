@@ -542,5 +542,5 @@
 /* the plan against the philosophy (philclash.ts, M2): the assistant's two
    sentences under the plan tabs, in the warning colour, no box (it is not
    something to tap) */
-.app .content .tq-clash { margin: 10px 16px 2px; font-size: var(--t-b3); line-height: 1.4; color: var(--text-negative); }
+.app .content .tq-clash { margin: 10px 20px 2px; font-size: var(--t-b3); line-height: 1.4; color: var(--text-negative); }
 .app .content .tq-clash b { color: var(--t-value); font-weight: 700; margin-right: 2px; }
