@@ -4095,6 +4095,8 @@
     "mScreen3d": "Le stade",
     "mScreenClassic": "Classique",
     "mScreenSub": "Le stade dessine l'enceinte de votre club. Classique est l'écran de la 1.9, plus léger pour les téléphones anciens.",
+    "rotateTitle": "Remettez votre téléphone à la verticale",
+    "rotateBody": "Le match est en pause en attendant.",
     "matchStats": "Statistiques",
     "commentary": "Commentaires",
     "stopHeldUp": "Ballon porté",

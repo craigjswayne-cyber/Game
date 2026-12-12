@@ -14,6 +14,7 @@ import { CrestT, Toggle } from '../../components'
 import { stageName } from '../Home'
 import { matchSfx, soundOn, toggleSound } from '../../audio'
 import { TalkReactions } from '../../TalkReactions'
+import { RotateNotice, usePhoneTurned } from './RotateGuard'
 import { MatchPanels } from '../../MatchPanels'
 import { useTablet } from '../../tablet'
 import { readMatchPrefs, writeMatchPrefs, setMatchScreen, type MatchPrefs } from '../../matchPrefs'
@@ -152,6 +153,14 @@ export function Live() {
     <TalkReactions game={game} reads={ctx.preReads!} lineup={ctx.home.teamId === ctx.userSideId ? ctx.home.lineup : ctx.away.lineup}
       msg={live.preTalkMsg} onClose={() => setPreSeen(true)} />
   ) : null
+
+  // UPRIGHT ONLY (G4, RotateGuard.tsx): turned on its side, the match stops where it is
+  // and the notice covers it; Play carries on once the phone is upright again
+  const turned = usePhoneTurned()
+  useEffect(() => {
+    const lm = useStore.getState().liveMatch
+    if (turned && lm?.playing) matchCursor(lm.cursor, false)
+  }, [turned]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // coming back from another app can strand the heartbeat - kick it awake
   useEffect(() => {
@@ -1040,6 +1049,7 @@ export function Live() {
           supporter never sees it at all. */}
       {!atHalfTime && !atBreak && !atDecision
         && !sheet && !drawer && !settings && !injury && <AdSlot place="match-foot" />}
+      {turned && <RotateNotice />}
     </div>
   )
 }

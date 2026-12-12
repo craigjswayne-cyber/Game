@@ -20,6 +20,7 @@ import { RatingsPanel } from './Ratings'
 import { ScoreCard } from './ScoreCard'
 import { StatsPanel } from './Stats'
 import { MatchVerdict } from './Verdict'
+import { RotateNotice, usePhoneTurned } from './RotateGuard'
 
 /**
  * THE MATCH IN THE GROUND (2.0 stage 6). The screen the test page built
@@ -66,6 +67,10 @@ export function Live3D({ onFail }: { onFail: () => void }) {
   const failRef = useRef(onFail)
   failRef.current = onFail
   const ad = adsAllowed('match-foot') && !!adBridge()
+  // UPRIGHT ONLY (G4): on its side the match holds behind the notice
+  const turned = usePhoneTurned()
+  const turnedRef = useRef(turned)
+  turnedRef.current = turned
 
   // the screen, once: everything after this is the store and the screen talking
   useEffect(() => {
@@ -110,6 +115,7 @@ export function Live3D({ onFail }: { onFail: () => void }) {
             if (i + 1 > lm2.cursor) s.matchCursor(i + 1, true)
           },
         })
+        if (turnedRef.current) screen.current.pause(true)
       } catch (err) {
         console.warn('[match] the ground could not be drawn, using the classic screen', err)
         failRef.current()
@@ -136,8 +142,14 @@ export function Live3D({ onFail }: { onFail: () => void }) {
     return () => { el.shadowRoot?.removeEventListener('webglcontextlost', lost, true); el.removeEventListener('webglcontextlost', lost, true) }
   })
 
+  // turned on its side: held; upright again: on, unless one of the sheets is open
+  useEffect(() => {
+    if (turned) screen.current?.pause(true)
+    else if (!menu && !settings) screen.current?.pause(false)
+  }, [turned]) // eslint-disable-line react-hooks/exhaustive-deps
+
   const { ctx, fixture } = live
-  const resume = () => screen.current?.pause(false)
+  const resume = () => { if (!turnedRef.current) screen.current?.pause(false) }
   const last = ctx.events[ctx.events.length - 1]
   const hs = last?.homeScore ?? 0, as = last?.awayScore ?? 0
 
@@ -239,6 +251,7 @@ export function Live3D({ onFail }: { onFail: () => void }) {
           {showLog && <FullLog />}
         </div>
       )}
+      {turned && <RotateNotice />}
     </div>
   )
 }

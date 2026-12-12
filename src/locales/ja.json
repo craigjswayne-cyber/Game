@@ -3855,6 +3855,8 @@
   "mScreen3d": "スタジアム",
   "mScreenClassic": "クラシック",
   "mScreenSub": "スタジアムはクラブの本拠地を描きます。クラシックは1.9の画面で、古いスマートフォンでも軽快です。",
+  "rotateTitle": "スマートフォンを縦向きにしてください",
+  "rotateBody": "縦向きに戻すまで試合は一時停止します。",
   "matchStats": "試合スタッツ",
   "commentary": "実況",
   "stopHeldUp": "ヘルドアップ",

@@ -4045,6 +4045,8 @@
   "mScreen3d": "Lo stadio",
   "mScreenClassic": "Classica",
   "mScreenSub": "Lo stadio disegna il campo del tuo club. Classica è la schermata della 1.9, più leggera sui telefoni datati.",
+  "rotateTitle": "Rimetti il telefono in verticale",
+  "rotateBody": "La partita è in pausa fino ad allora.",
   "matchStats": "Statistiche",
   "commentary": "Telecronaca",
   "stopHeldUp": "Pallone tenuto alto",
