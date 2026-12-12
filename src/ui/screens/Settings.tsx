@@ -83,7 +83,8 @@ export default function Settings() {
 
   return (
     <>
-      <SectionTitle sub={t('settings.sub')}>{t('settings.title')}</SectionTitle>
+      {/* no heading that repeats the masthead, and no line under each setting
+          that says what its name says (Craig, 12 Dec night, M11) */}
 
       {/* ---- day and night (2.0) ----
           The switch lived in the header until 1.9.2 (owner, 18 Oct 2026:
@@ -94,7 +95,6 @@ export default function Settings() {
           stays at night whichever is chosen (App.tsx), and the line says so. */}
       <div className="card">
         <div style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{t('settings.mode')}</div>
-        <div className="meta" style={{ marginTop: 1 }}>{t('settings.modeLine')}</div>
         <div className="mode-pick" role="group" aria-label={t('settings.mode')}>
           {([true, false] as const).map(n => (
             <button key={n ? 'night' : 'day'} type="button" className={`mode-opt${night === n ? ' on' : ''}`}
@@ -108,10 +108,7 @@ export default function Settings() {
       </div>
 
       {/* ---- the skins ---- */}
-      <div className="card">
-        <div style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{t('settings.skin')}</div>
-        <div className="meta" style={{ marginTop: 1 }}>{t('settings.skinLine')}</div>
-      </div>
+      <SectionTitle>{t('settings.skin')}</SectionTitle>
       {/* A locked skin still shows its name, its line and its full swatch row.
           Hiding what is behind the door sells nothing: the point of putting
           the three palettes on this page is that somebody scrolls past them,
@@ -127,7 +124,6 @@ export default function Settings() {
             <div className="skin-card-top">
               <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
                 <div style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{t(SKIN_KEYS[s].name)}</div>
-                <div className="meta" style={{ marginTop: 1 }}>{t(SKIN_KEYS[s].line)}</div>
               </div>
               {skin === s && !locked && <span className="chip" style={{ flexShrink: 0, color: 'var(--gold)', fontWeight: 700 }}>✓</span>}
               {locked && <span className="chip" style={{ flexShrink: 0, color: 'var(--gold)', fontWeight: 700 }}>{t('settings.skinPro')}</span>}
@@ -145,7 +141,7 @@ export default function Settings() {
       {/* ---- haptics (1.9.13): the buzz on its own switch, audio.ts ---- */}
       <div className="card">
         <Toggle on={haptics} onChange={v => { setHapticsOn(v); setHaptics(v) }}
-          label={t('settings.haptics')} sub={t('settings.hapticsLine')} />
+          label={t('settings.haptics')} />
       </div>
 
       {/* ---- motion and lighter graphics (2.0, QA 6 Dec 2026) ----
@@ -156,14 +152,13 @@ export default function Settings() {
           now the player's to overrule either way. device.ts keeps both. */}
       <div className="card">
         <Toggle on={motion} onChange={v => { setMotionPref(v, typeof navigator !== 'undefined' && navigator.webdriver); setMotion(v) }}
-          label={t('settings.motion')} sub={t('settings.motionLine')} />
+          label={t('settings.motion')} />
       </div>
       <div className="card lite-row">
         <div style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{t('settings.lite')}</div>
-        <div className="meta" style={{ marginTop: 1 }}>{t('settings.liteLine')}</div>
         <div className="btn-row" style={{ marginTop: 8 }} role="radiogroup" aria-label={t('settings.lite')}>
           {(['auto', 'on', 'off'] as const).map(v => (
-            <button key={v} className={`btn lite-btn ${lite === v ? 'gold' : 'ghost'}`}
+            <button key={v} className={`btn ghost lite-btn${lite === v ? ' sel' : ''}`}
               style={{ flex: 1 }} role="radio" aria-checked={lite === v}
               onClick={() => { setLitePref(v); setLite(v) }}>
               {t(v === 'auto' ? 'settings.liteAuto' : v === 'on' ? 'settings.liteOn' : 'settings.liteOff')}
@@ -176,7 +171,7 @@ export default function Settings() {
       {/* ---- the opening titles (1.8.0): on by default, off for good here ---- */}
       <div className="card">
         <Toggle on={intro} onChange={v => { setIntroOn(v); setIntro(v) }}
-          label={t('settings.intro')} sub={t('settings.introLine')} />
+          label={t('settings.intro')} />
       </div>
 
       {/* ---- language: the same picker as the title screen ----
@@ -193,7 +188,6 @@ export default function Settings() {
             {/* the title screen's label is capitals; here it sits among
                 sentence-case titles, so it is put into their case (UI QA) */}
             <div className="set-title-case" style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{t('menu.language')}</div>
-            <div className="meta" style={{ marginTop: 1 }}>{t('settings.langLine')}</div>
           </div>
         </div>
         <select className="inline-input lang-select" value={lang} aria-label={t('menu.language')}
@@ -253,12 +247,11 @@ export default function Settings() {
             <span className="row-ico" style={{ fontSize: '1.25rem' }}><Glyph name="paper" /></span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{t('settings.pronoun')}</div>
-              <div className="meta" style={{ marginTop: 1 }}>{t('settings.pronounLine')}</div>
             </div>
           </div>
           <div className="btn-row" style={{ marginTop: 8 }} role="radiogroup" aria-label={t('settings.pronoun')}>
             {(['m', 'w'] as const).map(g => (
-              <button key={g} className={`btn mgr-gender-btn ${mgrGender === g ? 'gold' : 'ghost'}`}
+              <button key={g} className={`btn ghost mgr-gender-btn${mgrGender === g ? ' sel' : ''}`}
                 style={{ flex: 1 }} role="radio" aria-checked={mgrGender === g}
                 onClick={() => setMgrGender(g)}>
                 {t(g === 'w' ? 'settings.pronounShe' : 'settings.pronounHe')}
@@ -279,12 +272,11 @@ export default function Settings() {
           <span className="row-ico" style={{ fontSize: '1.25rem' }}><Glyph name="text" /></span>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div className="ts-label" style={{ fontWeight: 700, fontSize: '0.9375rem' }}>{t('settings.textSize')}</div>
-            <div className="meta" style={{ marginTop: 1 }}>{t('settings.textSizeLine')}</div>
           </div>
         </div>
         <div className="btn-row" style={{ marginTop: 8 }}>
           {[1, 1.15, 1.3].map(v => (
-            <button key={v} className={`btn text-scale-btn ${textScale === v ? 'gold' : 'ghost'}`}
+            <button key={v} className={`btn ghost text-scale-btn${textScale === v ? ' sel' : ''}`}
               style={{ flex: 1 }} aria-pressed={textScale === v}
               onClick={() => setTextScale(v)}>
               {t(v === 1 ? 'settings.textNormal' : v === 1.15 ? 'settings.textBigger' : 'settings.textBiggest')}
