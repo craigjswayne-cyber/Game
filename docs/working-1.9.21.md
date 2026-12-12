@@ -682,3 +682,25 @@ Final build, all on this tree: typecheck, lint, build passed; vitest full run 71
 
 - Owner's call: merge everything done for release tonight. The misses listed in the section above ship as known and are written down there: close games 22.4% against the floor of 24, the referee's upset effect not clearly above zero (+1.2, se 0.8), three teamtalkprobe balance checks, and one seasonswing seed where Toulouse's manager is sacked the season after a title. They are first in line for 1.9.22.
 - Player report (12 Dec): "I bought the one time salary cap remover. The purchase has not been applied to the save." The purchase had worked; buying only granted the entitlement, and the save needed a second tap on "Activate on this career". A purchase made with a career open now signs the charter on that career at once (Supporter row and the Boardroom desk). The two-tap Activate stays for a receipt already owned and a new save.
+
+## CI regressions after the 12 Dec merge
+
+The Gate on the merge of PR #141 failed 14 engine probes that were green before it (storeprobe fixed in #142). Branch ci-fix-1921. Each was run locally on main, and where needed on the commit before the merge, to tell a bug from a figure the owner moved on purpose.
+
+### Real bugs, fixed in the code
+- **depthprobe** (selection.ts teamUnits): the new out-of-position factor charged a tighthead at loosehead (effAt reads the other prop shirt as a neighbouring position, 0.9 of himself) and stacked on the specialist charge for a non-specialist prop (16% on the scrum became more). A prop now pays nothing in either prop shirt, and in the unit a specialist charge already covers (the props' and hooker's scrum, the hooker's lineout, the nine's attack and kicking) the specialist charge is his out-of-position cost; his other units still pay OUT_POS_K. Fingerprint unchanged.
+- **analystprobe** (setup.ts, homework 0.09 to 0.13, now ANALYST_K): the fatigue settings (TANK_K 1.0, FIT_W 0.3, craft floor 50) made a fitness week worth more again, and following sound reads read -22.9 points a season against always preparing fitness. The same collapse as 16D, 1.8.0 and 1.8.14, with the same remedy. At 0.13: +29.4 over 48 seasons, ahead in 33.
+- **careerarcprobe** (chairman.ts demandedFinish): the new squad-rank aim sat behind the career arc's probe switch, so with the arc off the board read its old stature aim and with it on the squad-rank aim; the two worlds' boards differed from week one, which moved the shared id counter by 32 and the fixtures from week 33. The rung is the board's rule and now stands either way; only the kind of job is the arc's. 0 and identical over 58 weeks.
+- **commvoiceprobe** (scoring.ts): a conversion's words are drawn on the match's dice and never went through the commentary's memory, so two conversions a few lines apart could read the same. More tries close together (the bin's gap, the chase) took repeats from 0.94% to 1.03%. After the draw the next fresh line in the bank is used, so the stream is untouched: 0.79%.
+
+### The owner's changes, bands moved with a reason in the probe
+- **fatiguecap**: fresh 50s against tired 75s win 22.5% (35%) and 23.0% (25%), from 9.0% and 11.0%, by the 12 Dec fatigue call. Bound 22 to 28; the floor still cuts it from 35.5% and 44.5% with no floor.
+- **auditprobe**: game management from the 48th minute takes late tries away by design (24.5% after the hour, 25.2% without it). The fatigue floor of 25.0% is now asserted with management off; with it on, the probe asserts it stays above flat play (23.7%).
+- **careerarcprobe, the newcomer's aim**: the 12 Dec rule says a newcomer asks no more than its squad can give, so the check that it asks more than its stature is turned round with the rule.
+- **chargeprobe**: the edge's power and the bin put more tries in one-sided games (8,271 to 8,566 tries over the 1,200 matches) and the long tail of lines with them. The band's top moves from 165 to 170 lines, 95% still required; the mean is 148.7 (147.6).
+- **packprobe**: the side that makes no changes, the drain itself, is unchanged (36.6 against 36.9). The home side's figure includes the AI's bench, which now makes 6.3 changes a match (6.0), so it ends fresher: its baseline moves from 53.3 to 56.1, same width.
+
+### Neither: probes made steadier, band unchanged
+- **awaymoraleprobe**: the stream picked a man with 4 games of 6, inside the bench drag's three-game grace for the first week, so he paid one week where the claim is about two. The probe now picks a man the drag applies to from week one.
+- **econparity**: the women's step against the men's read 1.40 on one world (1.35 before the merge); with the board change reverted it still read 1.40, so it is the season's results moving one median club's budget by £100k. Seeds 100 to 102 read 1.30, 1.38, 1.37. The step is now the mean over seeds 99 to 101; the band stays 0.7 to 1.4.
+- **starveprobe**: starve was +2.94 a match against +1.96 for the best other plan on the merge, about one standard error. On this branch it reads +1.10 against +4.78 and passes. No change made.

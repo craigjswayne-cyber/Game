@@ -34,7 +34,15 @@ const club = base.clubs[base.userClubId]
 // from (so he stays out without touching the sheet), not a key player
 const sheet = new Set(club.tactic.lineup)
 const candidates = club.players.map(id => base.players[id])
-  .filter(p => p && !sheet.has(p.id) && !p.acad && !p.injury && !p.natSquad && p.bans === 0 && !p.onLoan && p.stats.apps >= 1 && p.status !== 'key')
+  // AND SHORT OF GAMES ON THE LEDGER FROM THE FIRST WEEK (CI fix after the 12
+  // Dec merge). The bench drag (season/training.ts) only bites once a man has
+  // played three fewer games than he was available for. The 12 Dec engine
+  // moved the stream and the first candidate became a man with 4 games of 6,
+  // inside that grace for the first of the two weeks, so the fit arm paid one
+  // week's drag where the claim is about two (-0.45 against -0.28). Asking for
+  // a man the drag applies to from week one keeps the comparison the claim.
+  .filter(p => p && !sheet.has(p.id) && !p.acad && !p.injury && !p.natSquad && p.bans === 0 && !p.onLoan && p.stats.apps >= 1 && p.status !== 'key'
+    && p.stats.apps + 3 < (p.avail ?? 0))
   .sort((a, b) => a.id - b.id)
 /** Two weeks of the scenario under test, on a copy of the world. */
 const scenario = (id: number, injured: boolean, playedLastWeek = false) => {

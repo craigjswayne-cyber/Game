@@ -74,8 +74,18 @@ for (const [name, ...r] of rows) {
   res[name] = [before, after]
   console.log(`  ${name.padEnd(24)} wins ${before.toFixed(1)}% before, ${after.toFixed(1)}% after (n=${N})`)
 }
-ok(res['fresh 50s v 75s at 35%'][1] < 22, `fresh 50s rarely beat tired 75s at 35% (${res['fresh 50s v 75s at 35%'][1].toFixed(1)}%)`)
-ok(res['fresh 50s v 75s at 25%'][1] < 22, `nor at 25% (${res['fresh 50s v 75s at 25%'][1].toFixed(1)}%)`)
+// THE OWNER'S 12 DEC CALL (docs/working-1.9.21.md, "Owner follow-up, 12 Dec
+// 09:21", Fatigue): TANK_K 0.75 to 1.0, FIT_W 0.22 to 0.3 and the craft floor
+// 60 to 50, a deliberate partial step back from 8 Dec's "ability still
+// decides" so that a tired man is clearly worse and resting him is worth it.
+// Fresh 50s against tired 75s went from 9.0% (35%) and 11.0% (25%) on the
+// build before it to 22.5% and 23.0% (n=200, se about 3). The bound moves
+// from 22 to 28, about two standard errors above what the owner's settings
+// read: ability still wins about three in four of these, and the floor still
+// cuts the upset rate well below no floor at all (35.5% and 44.5%, the check
+// below it).
+ok(res['fresh 50s v 75s at 35%'][1] < 28, `fresh 50s rarely beat tired 75s at 35% (${res['fresh 50s v 75s at 35%'][1].toFixed(1)}%)`)
+ok(res['fresh 50s v 75s at 25%'][1] < 28, `nor at 25% (${res['fresh 50s v 75s at 25%'][1].toFixed(1)}%)`)
 ok(res['fresh 50s v 75s at 25%'][1] < res['fresh 50s v 75s at 25%'][0], 'the cap is what changed it')
 ok(res['fresh 75s v 75s at 35%'][1] >= 70, `fatigue still counts: fresh 75s beat tired 75s ${res['fresh 75s v 75s at 35%'][1].toFixed(1)}% of the time`)
 done('FATIGUE CAP', 'ability decides most matches, and tired legs still cost')

@@ -348,17 +348,30 @@ export function teamUnits(state: GameState, lineup: (number | null)[], day?: { f
   // reads OUT_POS_K of the way to his worth there (attributes.ts effAt: 0.92
   // in a listed second position, 0.8 in a neighbouring one, 0.55 anywhere
   // else): 0.96, 0.9 and 0.775 of himself. Cached per shirt, no draw.
+  // Two exceptions (CI fix after the 12 Dec merge, depthprobe):
+  // - a prop is a prop on either side of the scrum (specialistGaps already
+  //   reads loosehead and tighthead as one trade), so a tighthead at
+  //   loosehead pays nothing here;
+  // - a non-specialist in a specialist shirt (props, hooker, scrum-half)
+  //   already pays the specialist charge on the unit that trade carries
+  //   (SPEC_PROP on the scrum, the hooker's scrum and lineout, the nine's
+  //   attack and kicking). In that unit the specialist charge IS his
+  //   out-of-position cost, so posF is not stacked on it (`spec` below); his
+  //   other units still pay it.
   const posCache = new Map<number, number>()
   const posF = (p: Player, i: number) => {
     let f = posCache.get(i)
     if (f == null) {
       const slot = XV_SLOTS[i]?.pos
-      f = slot && p.ca > 0 ? 1 - OUT_POS_K * (1 - effAt(p, slot) / p.ca) : 1
+      const props: Pos[] = ['LP', 'TP']
+      const propSwap = slot != null && props.includes(slot) && (props.includes(p.pos) || p.alt.some(a => props.includes(a)))
+      f = slot && p.ca > 0 && !propSwap ? 1 - OUT_POS_K * (1 - effAt(p, slot) / p.ca) : 1
       posCache.set(i, f)
     }
     return f
   }
-  const at = (i: number, k: keyof Player['a']) => {
+  const gaps = specialistGaps(xv)
+  const at = (i: number, k: keyof Player['a'], spec = false) => {
     const p = P(i)
     if (!p) return 5
     // CONDITION COSTS LESS OF A MAN'S CRAFT (1.8.14). At 0.75 + 0.25 a squad at
@@ -376,12 +389,12 @@ export function teamUnits(state: GameState, lineup: (number | null)[], day?: { f
     const frm = 0.9 + 0.02 * p.form
     // match sharpness: a player eased back after a layoff is a touch off the pace
     const shp = 0.945 + 0.055 * ((p.sharp ?? 70) / 100)
-    return p.a[k] * fit * frm * shp * df(p) * posF(p, i)
+    return p.a[k] * fit * frm * shp * df(p) * (spec && gaps.includes(i) ? 1 : posF(p, i))
   }
   const fw = [0, 1, 2, 3, 4, 5, 6, 7]
   const bk = [8, 9, 10, 11, 12, 13, 14]
-  let scrum = avg([at(0, 'scr'), at(1, 'scr'), at(2, 'scr'), at(3, 'str'), at(4, 'str'), at(0, 'str'), at(2, 'str')])
-  let lineout = avg([at(1, 'lin'), at(3, 'lin'), at(4, 'lin'), at(5, 'lin'), at(7, 'lin')])
+  let scrum = avg([at(0, 'scr', true), at(1, 'scr', true), at(2, 'scr', true), at(3, 'str'), at(4, 'str'), at(0, 'str', true), at(2, 'str', true)])
+  let lineout = avg([at(1, 'lin', true), at(3, 'lin'), at(4, 'lin'), at(5, 'lin'), at(7, 'lin')])
   // ---- NO ONE ATTRIBUTE IS A WHOLE UNIT (1.8.0, scripts/ladderprobe.ts) ----
   // Measured exactly (ladderprobe: what +2 across a 23 does to the attacking
   // and defending strength every tick is decided by): tackling raised it 9.0%,
@@ -398,14 +411,14 @@ export function teamUnits(state: GameState, lineup: (number | null)[], day?: { f
   // only what each attribute is worth moves.
   let breakdown = avg(fw.map(i => at(i, 'ruc') * 0.7 + at(i, 'str') * 0.3)) * UNIT_NORM.breakdown
   let attack = avg([
-    ...bk.map(i => at(i, 'han')),
-    at(9, 'vis') * 1.5, at(8, 'pas') * 1.3, at(11, 'pac'), at(12, 'pac'),
+    ...bk.map(i => at(i, 'han', i === 8)),
+    at(9, 'vis') * 1.5, at(8, 'pas', true) * 1.3, at(11, 'pac'), at(12, 'pac'),
     at(10, 'pac'), at(13, 'pac'), at(14, 'pos'),
-    at(8, 'dec'), at(9, 'dec') * 1.2, at(11, 'agi'), at(13, 'agi'), at(14, 'agi'),
+    at(8, 'dec', true), at(9, 'dec') * 1.2, at(11, 'agi'), at(13, 'agi'), at(14, 'agi'),
   ]) * UNIT_NORM.attack
   const dman = (i: number) => at(i, 'tac') * 0.6 + at(i, 'pos') * 0.2 + at(i, 'wor') * 0.2
   let defence = avg([...fw.map(dman), ...bk.map(dman), at(14, 'pos') * 1.2]) * UNIT_NORM.defence
-  let kicking = avg([at(9, 'kic') * 1.6, at(8, 'kic'), at(14, 'kic')])
+  let kicking = avg([at(9, 'kic') * 1.6, at(8, 'kic', true), at(14, 'kic')])
   // partnership chemistry: combinations that have played together click
   if (state.chem) {
     const games = (i: number, j: number) => {
@@ -438,7 +451,6 @@ export function teamUnits(state: GameState, lineup: (number | null)[], day?: { f
   // nine who has never passed off the base slows every ruck. So the platform
   // pays heavily for a non-specialist in those shirts, on top of what his own
   // attributes already cost it (specialistGaps says which).
-  const gaps = specialistGaps(xv)
   for (const g of gaps) {
     if (g === 0 || g === 2) scrum *= SPEC_PROP
     else if (g === 1) { scrum *= SPEC_HOOK_SCRUM; lineout *= SPEC_HOOK_LINEOUT }

@@ -42,7 +42,7 @@ import { ARC_OFF, arcOf, flushArcNews, migrateArc, type Conduct } from '../src/g
 import { coachAfterMatch, coachAppoint, coachAt, coachSacked, coachStakes, coachWeek, coachYearEnd, rivalCoach, RIVAL_AT } from '../src/game/rivalcoach'
 import { mgrTraits, reputeYearEnd, traitLine } from '../src/game/repute'
 import { offerCite } from '../src/game/jobs'
-import { boardSummer, chairAskTilt, chairMemoRow, chairSwing, chairWish, chairmanOf, CHAIR_TYPES, demandedFinish, jobProfile, type ChairType } from '../src/game/chairman'
+import { boardSummer, chairAskTilt, chairMemoRow, chairSwing, chairWish, chairmanOf, CHAIR_TYPES, demandedFinish, jobProfile, squadDepth, type ChairType } from '../src/game/chairman'
 import { ambitionsOf, ambitionsWeek, setAmbitions } from '../src/game/ambitions'
 import { buildEra, eraYearEnd, openEra } from '../src/game/erastory'
 import { identityInterestLift } from '../src/game/identity'
@@ -208,7 +208,15 @@ const keepBoard = (g: GameState) => {
   ok(jobProfile(g, 'bedford') === 'troubled', 'a club in the red is a club in trouble')
   const nc = g.clubs.newcastle
   const base = boardObjective(nc.rep, 10).pos, asked = demandedFinish(g, 'newcastle', 10).pos
-  ok(asked < base, `a newcomer's board asks for more than its stature would (${base} -> ${asked})`)
+  // THE OWNER'S 12 DEC CALL (docs/working-1.9.21.md, "Board targets by strength
+  // rank"): the aim is the first rung at or below the squad's rank in its
+  // league, and the kind of job can only ease it ("a giant or a newcomer asks
+  // no more than its squad can give"). Until then a newcomer's board asked one
+  // rung more than its stature; it now asks what its squad can give (on this
+  // seed stature says 8th; the squad is the league's weakest, so the lowest
+  // rung, not to finish bottom, 9th of 10). The claim is turned round with the rule.
+  const ncRank = 1 + g.comps[nc.leagueId].teamIds.filter(id => id !== 'newcastle' && squadDepth(g, id) > squadDepth(g, 'newcastle')).length
+  ok(asked >= Math.min(ncRank, 10 - 1), `a newcomer's board asks no more than its squad can give (squad ${ncRank}th of 10, stature ${base}, asked ${asked})`)
   const dar = g.clubs.rosslyn
   ok(demandedFinish(g, 'rosslyn', 14).pos < boardObjective(dar.rep, 14).pos, 'and so does a fallen giant\'s')
   const acad = Object.values(g.clubs).find(c => c.players.length && jobProfile(g, c.id) === 'academy')

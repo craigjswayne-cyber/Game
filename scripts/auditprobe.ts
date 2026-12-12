@@ -22,6 +22,7 @@ import { loanTargets, loanIn, loanTerms } from '../src/game/loans'
 import { mulberry32 } from '../src/game/rng'
 import type { GameState } from '../src/game/model'
 import { ok, done } from './lib/probe'
+import { STRENGTH } from '../src/game/match/tick'
 
 const freshBothSquads = (g: GameState, homeId: string, awayId: string) => {
   for (const cid of [homeId, awayId]) {
@@ -77,6 +78,30 @@ const freshBothSquads = (g: GameState, homeId: string, awayId: string) => {
   }
   ok(binViolations === 0, `nobody scores from inside the sin bin (${binViolations} violations in ${matches} matches)`)
   const lateShare = (100 * lateTries) / Math.max(1, tries)
+  // GAME MANAGEMENT IS NOT FATIGUE (CI fix after the 12 Dec merge). The owner's
+  // 12 Dec rebalance added game management from the 48th minute (tick.ts
+  // STRENGTH.ease/chase): a side more than 2 up plays for territory and the
+  // posts, so fewer tries come after the hour by design (24.5% on these seeds
+  // with it, 25.2% without; 1.9.21 before the merge read above 25). What this
+  // section guards is the fatigue mechanism, so the floor is asserted on the
+  // same 750 matches with management switched off (a probe hook the game never
+  // writes), and the shipped figure is printed beside it.
+  const shipped = lateShare
+  const ease = STRENGTH.ease, chase = STRENGTH.chase
+  STRENGTH.ease = 0; STRENGTH.chase = 0
+  let nmTries = 0, nmLate = 0
+  for (const seed of [7, 88, 999, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13]) {
+    const g = newGame('leicester', 'Audit', seed)
+    const fxs = g.fixtures.filter(f => f.compId === 'prem').slice(0, 50)
+    fxs.forEach((fx, i) => {
+      freshBothSquads(g, fx.homeId, fx.awayId)
+      simMatch(g, fx, mulberry32(seed * 31 + i), true)
+      for (const e of fx.events ?? []) if (e.type === 'TRY') { nmTries++; if (e.min > 60) nmLate++ }
+    })
+  }
+  STRENGTH.ease = ease; STRENGTH.chase = chase
+  const fatigueShare = (100 * nmLate) / Math.max(1, nmTries)
+  console.log(`        with game management on (as shipped): ${shipped.toFixed(1)}% after the hour`)
   // 1.8.2: the TMO now rules out nine in ten tries with a forward pass in the
   // build-up (2% of handled tries). On these seeds that moves the late share
   // from 26.2% to 25.6%: open, loose late rugby is where hands tries come.
@@ -85,7 +110,8 @@ const freshBothSquads = (g: GameState, homeId: string, awayId: string) => {
   // front-rower, and these fifteen worlds read 25.4%. Paired on the same 4,000
   // fixtures and seeds it moved 26.48% -> 26.52%: the dice, not the engine.
   // The floor moves to 25.0, still more than a point clear of flat play.
-  ok(lateShare > 25.0, `the last quarter opens up: ${lateShare.toFixed(1)}% of ${tries} tries came after the hour (flat play is ~23.7%, want > 25.0%)`)
+  ok(fatigueShare > 25.0, `the last quarter opens up: ${fatigueShare.toFixed(1)}% of ${nmTries} tries came after the hour, game management off (flat play is ~23.7%, want > 25.0%)`)
+  ok(shipped > 23.7, `and game management does not close it back to flat play (${shipped.toFixed(1)}% with it on)`)
 }
 
 // ---- 2: the kicking dial reaches the scoreline ------------------------------

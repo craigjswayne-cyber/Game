@@ -312,6 +312,23 @@ export function scoreTry(
     // swap after the draw, so the stream and the fingerprint are untouched.
     let conKey = CON_LINES[Math.floor(rng() * CON_LINES.length)]
     if (UNDER_POSTS.has(tryKey) && TOUCHLINE_CON.has(conKey)) conKey = 'comm.con4'
+    // AND NOT THE ONE JUST SAID (CI fix after the 12 Dec merge, commvoiceprobe).
+    // The conversion's words are drawn on the match's own dice, so they never
+    // went through said()'s memory: two conversions a few lines apart could
+    // read the same. The 12 Dec rebalance (a bin's gap worth more, the chase)
+    // put more tries close together and the repeats crossed the probe's 1%.
+    // Same shape as the swap above: after the draw, the next fresh line in the
+    // bank, so the stream and every score are untouched.
+    const recent = (ctx.recent ??= [])
+    if (recent.includes(conKey)) {
+      const at = CON_LINES.indexOf(conKey)
+      for (let s = 1; s < CON_LINES.length; s++) {
+        const k = CON_LINES[(at + s) % CON_LINES.length]
+        if (!recent.includes(k) && !(UNDER_POSTS.has(tryKey) && TOUCHLINE_CON.has(k))) { conKey = k; break }
+      }
+    }
+    recent.push(conKey)
+    if (recent.length > 12) recent.shift()
     pushLine(state, ctx, min + 1, 'CON', side, conKey,
       { player: kicker?.name ?? tIn('en', 'comm.theKicker') }, kicker?.id)
   } else {

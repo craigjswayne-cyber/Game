@@ -39,8 +39,8 @@ const ok = (cond: boolean, what: string) => {
 const med = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1]
 const m = (n: number) => '£' + Math.round(n).toLocaleString('en-GB')
 
-function world(g: 'm' | 'w'): GameState {
-  return newGame(LEAGUE_DEFS(g)[0].clubs[0].id, 'Parity', 99, undefined, 'coach', g)
+function world(g: 'm' | 'w', seed = 99): GameState {
+  return newGame(LEAGUE_DEFS(g)[0].clubs[0].id, 'Parity', seed, undefined, 'coach', g)
 }
 // LIKE FOR LIKE (1.9.19). The men's world has a third tier and the women's has
 // none: National One, and now the ten clubs of the Welsh Super Division, whose
@@ -100,8 +100,18 @@ const budgets = (g: GameState) => Object.values(g.clubs).filter(c => leagueTier(
 // both worlds. A women's career that leapt further than a men's would be the
 // defect; opening poor and then being handed a working budget is the design.
 {
-  const step = (w: 'm' | 'w') => {
-    const g = world(w)
+  // THREE WORLDS, NOT ONE (CI fix after the 12 Dec merge). One world's median
+  // budget is a single club's, rounded to £50k, and the season it follows is
+  // the match engine's: the 12 Dec rebalance moved seed 99's men's median from
+  // £2.7m to £2.6m and the ratio from 1.35 to 1.40, on the line, with the
+  // board change reverted as well (so not the board). Seeds 100 to 102 read
+  // 1.30, 1.38 and 1.37. The claim is about the economy, not one season's
+  // results, so each world's step is the mean over seeds 99 to 101; the band
+  // is where it was.
+  const SEEDS = [99, 100, 101]
+  const step = (w: 'm' | 'w') => SEEDS.reduce((a, sd) => a + step1(w, sd), 0) / SEEDS.length
+  const step1 = (w: 'm' | 'w', seed: number) => {
+    const g = world(w, seed)
     const before = med(budgets(g))
     const target = g.season + 1
     let guard = 0
@@ -110,7 +120,7 @@ const budgets = (g: GameState) => Object.values(g.clubs).filter(c => leagueTier(
       processWeekAndAdvance(g)
     }
     const after = med(budgets(g))
-    console.log(`  ${w === 'm' ? "men's  " : "women's"} S1 ${m(before)} -> S2 ${m(after)}  (${(after / before).toFixed(2)}x)`)
+    console.log(`  ${w === 'm' ? "men's  " : "women's"} seed ${seed} S1 ${m(before)} -> S2 ${m(after)}  (${(after / before).toFixed(2)}x)`)
     return after / before
   }
   const mStep = step('m'), wStep = step('w')

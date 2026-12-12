@@ -82,8 +82,17 @@ ok(frE < wgE - 4, `the front row ends the match more tired than the wings (${frE
 // "+10% energy at half time"), with the second-half drain raised to keep the
 // match balance (energy.ts DRAIN_HT_K). A side that makes no changes now
 // ends fresher than it did, by design: 53.3 and 36.9 on the 2026-27 squads.
+// REBASELINED 12 Dec 2026 (1.9.21, the owner's match-engine rebalance of 12
+// Dec 09:21: the edge's power, game management, the sin bin and the upsets).
+// The side that makes no changes is the drain itself, and it has not moved
+// (36.6 against 36.9). The home side's figure is the drain plus the AI's
+// bench, and the rebalance changed the matches its bench reads: 6.3
+// replacements a match where the build before made 6.0, at the same minute
+// (59 against 59), so it ends fresher, 56.1 (55.7 the build before, already
+// 2.4 over the 1.9.2 figure). The home baseline moves to this build's figure;
+// the band is the same width and the drain's own figure is unchanged.
 const homeE = fresh.homeE / N, awayE = fresh.awayE / N
-ok(Math.abs(homeE - 53.3) <= 2.5 && Math.abs(awayE - 36.9) <= 2.5,
-  `a side tires as fast as it did, only different men (${homeE.toFixed(1)} and ${awayE.toFixed(1)} at full time, were 53.3 and 36.9)`)
+ok(Math.abs(homeE - 56.1) <= 2.5 && Math.abs(awayE - 36.9) <= 2.5,
+  `a side tires as fast as it did, only different men (${homeE.toFixed(1)} and ${awayE.toFixed(1)} at full time, were 56.1 and 36.9)`)
 
 done('PACK PROBE', 'the scrum and the lineout are contested, and the front row tires by its own work', { exit: true, blank: false })
