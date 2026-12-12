@@ -44,50 +44,6 @@ export function ReadingRow({ cols, className, children }: { cols?: number; class
   return <div className={`k-reads${className ? ' ' + className : ''}`} style={cols ? { '--k-cols': cols } as CSSProperties : undefined}>{children}</div>
 }
 
-/** @deprecated fix 2 (12 Dec): use Reading; removed once no screen draws a ring */
-export interface RingProps {
-  /** the share filled, 0 to 1 */
-  pct: number
-  /** what is written in the middle: the figure, or one word */
-  centre: ReactNode
-  /** the small label under the ring */
-  label: string
-  tone?: Tone
-  /** the middle is a word, not a figure: set smaller so it fits */
-  word?: boolean
-  /** on-screen size in CSS pixels (default 72) */
-  size?: number
-  title?: string
-  /** a help entry (`help.<id>`): draws the "?" beside the label */
-  help?: string
-}
-
-/** A ring filled to a share of the whole, the reading in the middle, a small label under it. */
-export function Ring({ pct, centre, label, tone, word, size, title, help }: RingProps) {
-  const r = 23
-  const c = 2 * Math.PI * r
-  const f = clamp01(pct)
-  const say = typeof centre === 'string' || typeof centre === 'number' ? `${label}: ${centre}` : label
-  return (
-    <div className="k-ring-w" title={title}>
-      <span className="k-ring" role="img" aria-label={say} style={size ? { '--k-ring': `${size}px` } as CSSProperties : undefined}>
-        <svg viewBox="0 0 54 54" aria-hidden>
-          <circle className="k-ring-t" cx="27" cy="27" r={r} />
-          <circle className={`k-ring-f${tone ? ' ' + tone : ''}`} cx="27" cy="27" r={r}
-            strokeDasharray={c} strokeDashoffset={c * (1 - f)} transform="rotate(-90 27 27)" />
-        </svg>
-        <b className={`k-n${word ? ' w' : ''}`}>{centre}</b>
-      </span>
-      {help ? <span className="k-fig-lr"><span className="k-ring-l">{label}</span><Help id={help} /></span> : <span className="k-ring-l">{label}</span>}
-    </div>
-  )
-}
-
-/** Rings abreast (three by default). */
-export function RingRow({ cols, className, children }: { cols?: number; className?: string; children: ReactNode }) {
-  return <div className={`k-rings${className ? ' ' + className : ''}`} style={cols ? { '--k-cols': cols } as CSSProperties : undefined}>{children}</div>
-}
-
 export interface BarProps {
   /** how full, 0 to 100 (or 0 to `max`) */
   value: number

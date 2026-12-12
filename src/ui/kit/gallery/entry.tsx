@@ -17,7 +17,7 @@ import '../../theme.css'
 import { ensureLang, setLang, t, type Lang } from '../../../game/i18n'
 import { Crest } from '../../crest'
 import {
-  Band, Bar, CrestRow, PlayerRow, Figure, FigureRow, Help, Meter, Notes, Pips, RatingStrip, Ring, RingRow,
+  Band, Bar, CrestRow, PlayerRow, Figure, FigureRow, Help, Meter, Notes, Pips, RatingStrip, Reading, ReadingRow,
   SceneHeader, Section, Sheet, StatGrid, Strip, Tabs, TagRow, Timeline,
 } from '../index'
 
@@ -63,11 +63,11 @@ function Gallery() {
               </FigureRow>
             </Section>
             <Section title="Rings" help="player.sharpness">
-              <RingRow>
-                <Ring pct={0.94} centre="94%" label="Fitness" tone="action" />
-                <Ring pct={0.62} centre="62%" label="Sharpness" tone="gold" help="player.sharpness" />
-                <Ring pct={0.4} centre="Low" word label="Morale" tone="danger" />
-              </RingRow>
+              <ReadingRow>
+                <Reading value={94} bar={94} label="Fitness" tone="action" />
+                <Reading value={62} label="Sharpness" tone="gold" help="player.sharpness" />
+                <Reading value="Low" word label="Morale" tone="danger" />
+              </ReadingRow>
             </Section>
             <Section title="Bars" more={{ label: 'All', onClick: () => setTab('screen') }}>
               <Bar label="Set piece" value={84} tone="action" />
@@ -136,11 +136,11 @@ function Gallery() {
               <PlayerRow items={[{ id: 10, num: 10, name: 'Smith', caption: 'Smith' }]} />
             </Section>
             <Section title="Board" help="finances.boardAim">
-              <RingRow>
-                <Ring pct={0.71} centre="71" label="Confidence" tone="action" />
-                <Ring pct={0.5} centre="3rd" label="Place" />
-                <Ring pct={0.85} centre="Top 4" word label="Aim" tone="gold" />
-              </RingRow>
+              <ReadingRow>
+                <Reading value={71} label="Confidence" tone="action" />
+                <Reading value="3rd" label="Place" />
+                <Reading value="Top 4" word label="Aim" tone="gold" />
+              </ReadingRow>
             </Section>
             <Section title="Sponsors">
               <Timeline label="Shirt deal" now={0.35} from="2026" to="2029" points={[{ at: 0, label: 'Signed' }, { at: 1, label: 'Ends', tone: 'gold', big: true }]} />
