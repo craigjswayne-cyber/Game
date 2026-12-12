@@ -122,7 +122,7 @@ html:not(#tap1) .app :where(.content:not(.ticker):not([data-screen="training"]),
 }
 
 /* ---- chips and small choices: a box with room inside it ---- */
-.app .content:not(.ticker):not([data-screen="training"]) :is(button.chip, .preset-chip, .fx9-chip, .inf-filter button, .filter-btn, .form-chip, .game-pick button, .fa-switch button, .mode-pick button) {
+.app .content:not(.ticker):not([data-screen="training"]) :is(button.chip, .preset-chip, .fx9-chip, .inf-filter button, .filter-btn, .game-pick button, .fa-switch button, .mode-pick button) {
   padding: 6px 10px !important; min-height: 36px;
   border-bottom: 0 !important;
 }
