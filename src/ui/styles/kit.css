@@ -17,7 +17,7 @@
 /* figures: the bold condensed face, tabular digits */
 .k-n { font-family: var(--cond); font-weight: 700; font-variant-numeric: tabular-nums; }
 /* a small label in capitals (CSS only: the words stay sentence case) */
-.k-fig-l, .k-ring-l, .k-meter-l {
+.k-fig-l, .k-meter-l {
   font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: 0.8px;
   text-transform: uppercase; color: var(--text-secondary);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -91,7 +91,7 @@
 .k-pop-x:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -6px; border-radius: var(--radius); }
 @media (prefers-reduced-motion: no-preference) {
   [data-motion='on'] .k-pop { animation: k-pop-in .22s cubic-bezier(.2, 0, 0, 1) backwards; }
-  [data-motion='on'] .k-track > i, [data-motion='on'] .k-ring-f { transition: width .35s cubic-bezier(.2, 0, 0, 1), stroke-dashoffset .35s cubic-bezier(.2, 0, 0, 1); }
+  [data-motion='on'] .k-track > i { transition: width .35s cubic-bezier(.2, 0, 0, 1); }
 }
 @keyframes k-pop-in { from { opacity: 0; transform: translateY(6px); } }
 
@@ -123,6 +123,8 @@
 .k-figs.grid .k-fig-l { white-space: normal; line-height: 1.15; }
 
 /* ---- rings ---- */
+/* RINGS: going (fix 2), removed with the last ring */
+.k-ring-l { font-family: var(--cond); font-weight: 700; font-size: 0.6875rem; letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .k-rings { display: grid; grid-template-columns: repeat(var(--k-cols, 3), 1fr); gap: 8px; }
 .k-ring-w { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
 .k-ring { position: relative; width: var(--k-ring, 72px); height: var(--k-ring, 72px); display: block; }
@@ -139,6 +141,20 @@
 }
 .k-ring > b.w { font-size: 0.8125rem; padding: 0 9px; line-height: 1.05; }
 .k-ring-l { max-width: 100%; }
+
+/* readings (12 Dec, fix 2: they were rings): the value bright in its
+   colour, a quiet sentence-case label under it, one thin bar at most */
+.k-reads { display: grid; grid-template-columns: repeat(var(--k-cols, 3), minmax(0, 1fr)); gap: 12px; }
+.k-reads > .k-read + .k-read { padding-left: 12px; border-left: 1px solid var(--glass-line); }
+.k-read { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.k-read-v { font-family: var(--t-fig, var(--cond)); font-size: var(--t-h2, 1.125rem); line-height: 1.1; color: var(--t-value, var(--text-primary)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-read-v.w { font-family: var(--t-font, var(--sans)); font-weight: var(--t-hw, 700); }
+.k-read-v.action { color: var(--primary); }
+.k-read-v.gold { color: var(--gold); }
+.k-read-v.danger { color: var(--text-negative); }
+.k-read-v.info { color: var(--info); }
+.k-track.k-read-bar { height: 4px; max-width: 120px; }
+.k-read-l { font-size: 0.8125rem; color: var(--t-label, var(--text-secondary)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---- bars: a label, a track, a figure ---- */
 .k-bar { display: grid; grid-template-columns: minmax(0, 9.5em) minmax(0, 1fr) 3.2em; gap: 10px; align-items: center; padding: 5px 0; }

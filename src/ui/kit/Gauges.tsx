@@ -8,6 +8,43 @@ export type Tone = 'action' | 'gold' | 'danger' | 'info'
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, Number.isFinite(x) ? x : 0))
 
+export interface ReadingProps {
+  /** the figure, or one word ("Good", "Long shot") */
+  value: ReactNode
+  /** the small label under it, sentence case */
+  label: ReactNode
+  /** the colour role of the value (and of the bar) */
+  tone?: Tone
+  /** the value is a word, not a figure: set in the text face */
+  word?: boolean
+  /** 0 to 100: one thin bar under the value. Only where the scale itself
+   *  matters (fitness); everywhere else a reading is the figure alone */
+  bar?: number
+  /** a help entry (`help.<id>`): draws the "?" beside the label */
+  help?: string
+  title?: string
+  className?: string
+}
+
+/** A READING AS PLAIN TYPE (12 Dec, fix 2): the figure or a status word in
+ *  its colour, a quiet label under it, and at most one thin bar. It replaced
+ *  the progress ring, which drew a circle round a number that said it all. */
+export function Reading({ value, label, tone, word, bar, help, title, className }: ReadingProps) {
+  return (
+    <div className={`k-read${className ? ' ' + className : ''}`} title={title}>
+      <b className={`k-n k-read-v${word ? ' w' : ''}${tone ? ' ' + tone : ''}`}>{value}</b>
+      {bar != null && <span className="k-track k-read-bar" aria-hidden><i className={tone ?? ''} style={{ width: `${clamp01(bar / 100) * 100}%` }} /></span>}
+      {help ? <span className="k-fig-lr"><span className="k-read-l">{label}</span><Help id={help} /></span> : <span className="k-read-l">{label}</span>}
+    </div>
+  )
+}
+
+/** Readings abreast (three by default), a hairline between them. */
+export function ReadingRow({ cols, className, children }: { cols?: number; className?: string; children: ReactNode }) {
+  return <div className={`k-reads${className ? ' ' + className : ''}`} style={cols ? { '--k-cols': cols } as CSSProperties : undefined}>{children}</div>
+}
+
+/** @deprecated fix 2 (12 Dec): use Reading; removed once no screen draws a ring */
 export interface RingProps {
   /** the share filled, 0 to 1 */
   pct: number

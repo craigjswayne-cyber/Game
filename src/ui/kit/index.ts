@@ -8,7 +8,7 @@
 export { Help, type HelpProps } from './Help'
 export { Sheet, Section, Sec, type SectionProps } from './Sheet'
 export { Figure, FigureRow, StatGrid, type FigureProps, type FigureRowProps, type FigureTone } from './Figure'
-export { Ring, RingRow, Bar, Strip, RatingStrip, Pips, Meter, Timeline, type Tone, type RingProps, type BarProps, type StripItem, type TimelinePoint } from './Gauges'
+export { Reading, ReadingRow, Ring, RingRow, Bar, Strip, RatingStrip, Pips, Meter, Timeline, type Tone, type ReadingProps, type BarProps, type StripItem, type TimelinePoint } from './Gauges'
 export { Tag, TagRow, Code, PlayerRow, DiscRow, CrestRow, type TagItem, type TagTone, type PlayerItem, type DiscItem, type CrestItem } from './Rows'
 export { SceneHeader, type SceneHeaderProps, type SceneFact } from './SceneHeader'
 export { Tabs, Notes, Band } from './Extras'
