@@ -1,5 +1,5 @@
 import type { GameState, Player } from '../game/model'
-import { Figure, FigureRow, Notes, Sheet } from './kit/index'
+import { Notes, Sheet } from './kit/index'
 import { t } from '../game/i18n'
 import { baseState, roomMood, type TalkSetting } from '../game/teamtalk'
 
@@ -35,8 +35,8 @@ export function moodOf(p: Player, starting: boolean): Mood {
  * this one is already won" and a frightened underdog "nervous": exactly the
  * state the talk will be heard from, and the read the manager has to judge.
  */
-/** fold (2.0 stage 9): the three counts as big figures, each player's mood
- *  one tap away under them, for the match day's Talk tab */
+/** fold (2.0 stage 9): the three counts as one line, each player's mood
+ *  one tap away under it, for the match day's Talk tab */
 export function MoodTable({ game, lineup, room, fold }: { game: GameState; lineup: (number | null)[]; room?: { s: TalkSetting; fxId: number }; fold?: boolean }) {
   const rows = lineup.slice(0, 23)
     .map((id, i) => ({ id, i, p: id != null ? game.players[id] : undefined }))
@@ -67,11 +67,10 @@ export function MoodTable({ game, lineup, room, fold }: { game: GameState; lineu
   )
   if (fold) return (
     <Sheet className="mood9">
-      <FigureRow>
-        <Figure value={counts.good} label={t('mood.upFor9')} still size="lg" />
-        <Figure value={counts.ok} label={t('mood.steady9')} still size="lg" />
-        <Figure value={counts.low} label={t('mood.lift9')} tone={counts.low ? 'danger' : undefined} still size="lg" />
-      </FigureRow>
+      {/* one quiet line, not three big figures (12 Dec, fix 1) */}
+      <div className="mood-sum mood9-sum" data-mood-sum>
+        {t('mood.summary', { good: counts.good, ok: counts.ok, low: counts.low })}
+      </div>
       <Notes title={t('mood.each9')}>{table}</Notes>
     </Sheet>
   )

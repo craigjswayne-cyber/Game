@@ -404,6 +404,8 @@
 /* ---- the room before the team talk (1.8.0, MoodTable.tsx) ---- */
 .mood-wrap { padding: 0 14px 8px; }
 .mood-sum { font-size: 0.75rem; color: var(--text-muted); margin: 2px 0 6px; }
+/* the Talk tab's line (12 Dec, fix 1): the counts said once, at body size */
+.mood9 .mood9-sum { font-size: 0.8125rem; color: var(--text-secondary); margin: 0 0 4px; }
 .mood-table td.nm { font-weight: 500; white-space: nowrap; }
 .mood-table td.num { width: 26px; font-variant-numeric: tabular-nums; color: var(--text-muted); }
 .mood-chip {
