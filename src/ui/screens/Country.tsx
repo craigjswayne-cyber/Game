@@ -10,7 +10,7 @@ import { natFixtureThisWeek } from '../../game/season'
 import { NAT_SQUAD_SIZE } from '../../game/nations'
 import { NAT_SQUAD_FLOOR, deskNat, natBarOf, natCallUp, natDrop, natEligible, natShort, natUnavailable, natWindow, suggestNatSquad, weeksToSquad } from '../../game/country'
 import { ClubLink, CrestT, InjuryMark } from '../components'
-import { Band, Bar, Code, Notes, Ring, Section, Sheet, Tag, Timeline } from '../kit/index'
+import { Band, Bar, Code, Notes, Reading, Section, Sheet, Tag, Timeline } from '../kit/index'
 import '../styles/s9-common.css'
 import '../styles/s9-tables.css'
 import '../styles/s9-nations.css'
@@ -78,7 +78,7 @@ export default function Country() {
       {onTour ? <IslesHead /> : <>
       <NatBand nat={natId} sub={t('natera.headCoach', { g: game.mgrGender ?? 'm' })} />
       {/* THE LEAD (2.0 menus): the world ranking as a line, the union's
-          confidence as a ring, the Test record as a line (12 Dec, fix 1:
+          confidence as a figure, the Test record as a line (12 Dec, fix 1:
           they were figures). The
           sentence that held all three is gone; the sacking line is behind the
           ring's "?" (help.country.confidence). */}
@@ -90,7 +90,8 @@ export default function Country() {
             {rank > 0 ? <>{t('world.natFigRank')} <b>{rank}</b></> : t('legacy.coUnranked')} · {t('tables.figPoints')} <b>{(game.natRank?.[natId] ?? 0).toFixed(2)}</b>
           </div>
           {conf != null && (
-            <Ring pct={conf / 100} centre={conf} label={t('legacy.coFigUnion')} help="country.confidence" size={64}
+            /* the figure in its colour, no ring (12 Dec, fix 2) */
+            <Reading className="c9-conf" value={conf} label={t('legacy.coFigUnion')} help="country.confidence"
               tone={conf >= 60 ? 'action' : conf >= 40 ? 'gold' : 'danger'} />
           )}
         </div>
