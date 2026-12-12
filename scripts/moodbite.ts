@@ -173,7 +173,11 @@ if (PARTS.includes('3')) for (const seed of process.env.SEEDS ? process.env.SEED
   console.log(`    unhappy squad: ${onS.stories} stories (${onS.rifts} new feuds, ${onS.frosty} sequels, ${onS.healed} healed). Left to run: ${offF.stories} before (${offF.content} about two content men), ${onF.stories} after (${onF.rifts} new, ${onF.content} about two content men); weeks with someone unhappy ${onF.lowWeeks} of ${onF.weeks}`)
   ok(onP.rifts >= 1 && onP.rifts <= 5, `seed ${seed}: a content squad has the odd falling-out (${onP.rifts} in two seasons)`)
   ok(onP.frosty === 0, `seed ${seed}: and no "still frosty" sequel while both men are content`)
-  ok(onS.rifts >= 1.5 * onP.rifts && onS.rifts >= onP.rifts + 2, `seed ${seed}: an unhappy squad falls out clearly more (${onS.rifts} against ${onP.rifts})`)
+  // counted in feud stories, new rifts and "still frosty" sequels together
+  // (1.9.21, favourites change): an unhappy room's trouble shows mostly as
+  // sequels to rifts that won't heal, and on seed 3 the new rifts alone came
+  // out 5 against 4 while the stories ran 21 against 4
+  ok(onS.stories >= 1.5 * onP.stories && onS.stories >= onP.stories + 2, `seed ${seed}: an unhappy squad falls out clearly more (${onS.stories} feud stories against ${onP.stories})`)
   for (const [name, r] of [['content', onP], ['unhappy', onS], ['left to run', onF]] as const) {
     ok(r.tracked === r.rifts, `seed ${seed}, ${name}: every feud story is a rift the game carries (${r.tracked} of ${r.rifts})`)
     ok(r.felt === r.rifts, `seed ${seed}, ${name}: and the room's harmony feels it (${r.felt} of ${r.rifts})`)

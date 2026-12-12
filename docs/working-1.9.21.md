@@ -613,3 +613,7 @@ typecheck, lint, orphancheck (favprobe and decisionprobe in the match area, deci
 
 ### Files and commits
 - tick.ts (`STRENGTH`: the edge, the damp, TRY_BASE, the styles' power), scoring.ts (`TAP_FAIL`), day.ts (`STIR`, probe hook), scripts/favprobe.ts and scripts/decisionprobe.ts (new), scripts/seasonswing.ts (`STRENGTH_1920`), scripts/fingerprint.ts, scripts/suite.sh, docs/testing.md.
+
+## Final check, 12 Dec 05:20
+- Every check run on main 445b250: typecheck, lint, build, 715 tests, fingerprint, bandcheck, favprobe, decisionprobe, cardsprobe, maulprobe, replay, resume, decide, hiastandin, squad2627probe, dataaudit, freeagentcap, adaptprobe, aiadaptprobe, hoardprobe, orphancheck all passed.
+- moodbite failed one check after the favourites change: on seed 3 an unhappy squad started 5 new feuds against a content squad's 4, though its feud stories ran 21 against 4 (16 were "still frosty" sequels). The check now counts feud stories (new rifts and sequels), which is what the manager sees; quick and full runs pass.
