@@ -6,7 +6,7 @@ import AttrGrid, { bestInShirt } from '../AttrGrid'
 import { POS_ORDER, SEASON_WEEKS, careerRows, kickRecord, fmtMoney, fmtWage, shownMoney, injuryDesc, type GameState, type Player, type Pos, type TrainingFocus, contractYear, seasonLabel } from '../../game/model'
 import { liveRivalBid } from '../../game/rivalbids'
 import { keepJoker, keepJokerTerms } from '../../game/joker'
-import { agreeFee, agreePreContract, askingPrice, buyTerm, buyTermsDemand, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, personalTermsDemand, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
+import { agreeFee, agreePreContract, askingPrice, buyTerm, buyTermsDemand, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
 import { openDate } from '../../game/window'
 import { FormPill, InjuryMark, PosBadge, SectionTitle, Stars, TwoStep, RewardedButton, spotNote } from '../components'
 import { deskNat, natBarOf, natCallUp, natDrop, natWindow } from '../../game/country'
@@ -693,7 +693,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             const r = agreeFee(game, p.id, counter)
             noteUse('bid')
             setMsg(r.msg); setCounter(r.counter ?? null)
-            if (r.ok) { setTermsFee(counter); setWage(personalTermsDemand(game, p)); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
+            if (r.ok) { setTermsFee(counter); setWage(buyTermsDemand(game, p, buyTerm(p))); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
             touch()
           }}>{t('player.meetTheirPrice', { fee: fmtMoney(counter) })}</button>
         )}
@@ -1145,7 +1145,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                 const r = agreeFee(game, p.id, ask)
                 noteUse('bid')
                 setMsg(r.msg); setCounter(r.counter ?? null)
-                if (r.ok) { setTermsFee(ask); setWage(personalTermsDemand(game, p)); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
+                if (r.ok) { setTermsFee(ask); setWage(buyTermsDemand(game, p, buyTerm(p))); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
                 touch()
               }}>
                 {ask > game.clubs[game.userClubId].budget
@@ -1235,7 +1235,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                     const r = agreeFee(game, p.id, bid)
                     noteUse('bid')
                     setMsg(r.msg); setCounter(r.counter ?? null); setBidding(false)
-                    if (r.ok) { setTermsFee(bid); setWage(personalTermsDemand(game, p)); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
+                    if (r.ok) { setTermsFee(bid); setWage(buyTermsDemand(game, p, buyTerm(p))); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
                     touch()
                   }}>{t('player.submitBid')}</button>
                 </div>

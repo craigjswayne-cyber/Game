@@ -27,7 +27,7 @@
  */
 import { newGame } from '../src/game/newgame'
 import { processWeekAndAdvance } from '../src/game/season'
-import { agreeFee, askingPrice, floorPrice, personalTermsDemand, signOnTerms } from '../src/game/ai'
+import { agreeFee, askingPrice, buyTerm, buyTermsDemand, floorPrice, personalTermsDemand, signOnTerms } from '../src/game/ai'
 import { aiFreeAgents, backResponders, chooseBetween, liveRivalBid, minutesAt, respondersTo, rivalFor, type RivalBid } from '../src/game/rivalbids'
 import { migrate } from '../src/game/save'
 import { tIn } from '../src/game/i18n'
@@ -157,7 +157,11 @@ ok(badMoney === 0, `and every one can pay the fee (${badMoney} not)`)
       if (!rb) continue
       const rival = g.clubs[rb.clubId]
       ok(r.msg.includes(rival.short), `the agreed-fee reply names the rival (${rival.short})`)
-      const demand = personalTermsDemand(g, p)
+      // what the camp opens at on the Player screen, the figure its terms box is
+      // filled with: buyTermsDemand at his own length, rounded to £50 (signOnTerms
+      // judges against that; personalTermsDemand is the unrounded figure under it,
+      // and an offer of it was told to come up before it was told about the rival)
+      const demand = buyTermsDemand(g, p, buyTerm(p))
       // terms he will turn down: the reply says who and why, and nothing moves
       const low = chooseBetween(g, p, rb, { wage: demand, signOn: 0, promise: false })
       if (low.mine) continue
@@ -196,7 +200,7 @@ ok(badMoney === 0, `and every one can pay the fee (${badMoney} not)`)
       if (!agreeFee(g, p.id, fee).ok) continue
       const rb = liveRivalBid(g, p.id)
       if (!rb) continue
-      const demand = personalTermsDemand(g, p)
+      const demand = buyTermsDemand(g, p, buyTerm(p))
       if (chooseBetween(g, p, rb, { wage: demand, signOn: 0, promise: false }).mine) continue
       const better = { wage: Math.round(demand * 1.3), signOn: 0, promise: true }
       if (!chooseBetween(g, p, rb, better).mine) continue
