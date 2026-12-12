@@ -39,6 +39,10 @@ const CONTROLS = [
   'Selection', 'Tactics', 'Roles tab', 'Set Piece', 'Bench', 'Prep', 'Game Plan',
   'Match-Day Squad', 'Style', 'Tempo', 'Kicking', 'Physicality',
   'leadership group', 'preset', 'Club Infrastructure',
+  // the goal kickers moved to the Team screen's Leadership section beside the
+  // captain on 11 Dec 2026 (Selection.tsx, player feedback "put kicking order
+  // in the team responsibilities bit with the captain"); the fix names it
+  'Leadership on the Team screen',
 ]
 
 const g: GameState = newGame('northampton', 'Fix Probe', 1717)
