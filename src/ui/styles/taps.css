@@ -45,7 +45,7 @@ html:not(#tap1) .app :where(.content:not(.ticker):not([data-screen="training"]),
     select, textarea, summary, input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"], [type="file"])
   ):where(:not(
     .tab-bar *, .seg9 *, .th-btn, .help-q, .k-help *, .k-more, .back-btn, .toggle, .toggle *, [role="switch"],
-    .btn.gold:not(.rowact, .cl9-knock), .btn.danger:not(.mk-quiet), .btn.primary, .btn.block:not(.ghost), .btn:not(.ghost, .rowact, .mk-quiet, .tiny),
+    .btn.gold:not(.rowact, .cl9-knock), .btn.danger:not(.mk-quiet), .btn.primary, .btn.block:not(.ghost), .btn:not(.ghost, .rowact, .mk-quiet, .tiny, .cl9-knock),
     .continue-btn, svg *, .no-tap-box, [data-xv-pitch] *, [data-xv-bench] *, .pb-spot, .st-step,
     :has(button, a[href], select, input:not([type="hidden"]))
   )) {
@@ -60,7 +60,7 @@ html:not(#tap1) .app :where(.content:not(.ticker):not([data-screen="training"]),
 html:not(#tap1) .app :where(.content:not(.ticker):not([data-screen="training"]), .submenu) :where(
     button, a[href], [role="button"], [tabindex="0"]:not(tr, main, section, div.card, .k-sheet), summary
   ):where(:not(.tab-bar *, .seg9 *, .th-btn, .help-q, .k-help *, .k-more, .back-btn, .toggle, .toggle *, [role="switch"],
-    .btn.gold:not(.rowact, .cl9-knock), .btn.danger:not(.mk-quiet), .btn.primary, .btn.block:not(.ghost), .btn:not(.ghost, .rowact, .mk-quiet, .tiny),
+    .btn.gold:not(.rowact, .cl9-knock), .btn.danger:not(.mk-quiet), .btn.primary, .btn.block:not(.ghost), .btn:not(.ghost, .rowact, .mk-quiet, .tiny, .cl9-knock),
     .continue-btn, svg *, .no-tap-box, [data-xv-pitch] *, [data-xv-bench] *, .pb-spot, .st-step,
     :has(button, a[href], select, input:not([type="hidden"])))):active {
   background-color: var(--tap-press) !important;
