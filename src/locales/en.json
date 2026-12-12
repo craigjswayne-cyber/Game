@@ -615,6 +615,7 @@
   "n9AtRisk": "At risk",
   "n9Doubtful": "Doubtful",
   "n9Out": "Out",
+  "n9Unavailable": "unavailable",
   "headPhysio": "Head physio",
   "reportTitle": "Medical report: {who}",
   "recLight": "Too many tired or overloaded bodies. Ease off this week.",

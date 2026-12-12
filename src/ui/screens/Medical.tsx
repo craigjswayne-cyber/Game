@@ -11,7 +11,7 @@ import { rewardedAvailable } from '../../game/monetise'
 import '../styles/s9-medical.css'
 import { RewardedButton, spotNote, Stars } from '../components'
 import FullFitness from '../FullFitness'
-import { Bar, Figure, FigureRow, Help, Notes, Section, Sheet } from '../kit/index'
+import { Bar, Help, Notes, Section, Sheet } from '../kit/index'
 import { t } from '../../game/i18n'
 import { rowNav } from '../rowNav'
 import { Veil } from '../Veil'
@@ -115,10 +115,8 @@ export default function Medical() {
       </Section>
     )
   }
-  // the lead's three figures, read off the same lists as the rows below
+  // the lead figure, read off the same lists as the rows below
   const outN = injured.length + banned.length
-  const doubtN = knocks.length + rusty.length
-  const riskN = physioReport(game).rows.length
   const allClear = !injured.length && !rusty.length && !banned.length && !tired.length && !loaded.length && !away.length && !knocks.length
 
   return (
@@ -129,13 +127,15 @@ export default function Medical() {
           heading carried are in Notes at the foot. */}
       <Sheet className="med9-sheet ln">
       <Section className="med9-top">
-        {/* three figures (MENUS-DIRECTION 6): out today, doubtful for the
-            weekend, at risk on the physio's read */}
-        <FigureRow className="med9-figs">
-          <Figure value={outN} label={t('medical.n9Out')} tone={outN ? 'danger' : undefined} size="lg" still help="medical.lead" />
-          <Figure value={doubtN} label={t('medical.n9Doubtful')} tone={doubtN ? 'gold' : undefined} size="lg" still />
-          <Figure value={riskN} label={t('medical.n9AtRisk')} tone={riskN ? 'gold' : undefined} size="lg" still />
-        </FigureRow>
+        {/* ONE FIGURE (12 Dec, Craig's fix 1 mockup): how many cannot play,
+            because that is the number the week is picked around. Doubtful and
+            at risk were figures beside it; each is its own group below, so
+            the counts said the lists twice. */}
+        <div className="med9-one" data-med-out={outN}>
+          <b className={`k-n${outN ? ' danger' : ''}`}>{outN}</b>
+          <span>{t('medical.n9Unavailable')}</span>
+          <Help id="medical.lead" />
+        </div>
         {/* a vacant post keeps its words: that line is the only place the
             room says where to hire one */}
         <div className={'med-staff med9-staff' + (game.staff.physio === 0 ? ' wrap' : '')}>
@@ -163,8 +163,6 @@ export default function Medical() {
           there is no till and where there is nobody to heal, so a quiet room
           stays quiet. */}
       <FullFitness />
-
-      <PhysioReportCard />
 
       {allClear && (
         <div className="med9-clear">
@@ -198,7 +196,8 @@ export default function Medical() {
         return {
           back: (total - left) / total,
           pill: { text: t('common.weeksOut', { n: left }), tone },
-          info: upFirst(injuryDesc(p.injury!)),
+          // what is wrong, in red, as the mockup has it (12 Dec)
+          info: <span className="neg">{upFirst(injuryDesc(p.injury!))}</span>,
           extra: cover && <span className="gold">{t('medical.jokerCovered', { name: cover.name })}</span>,
           // PLAY THROUGH IT is never offered on a head injury, and the room
           // says so rather than leaving the button to go missing
@@ -248,6 +247,22 @@ export default function Medical() {
         }
       }, injured.length)}
 
+      {section(t('medical.returning'), t('medical.returningSub'), rusty, p => ({
+        // the word is in capitals for the status chips elsewhere; here it
+        // sits in a sentence-case line
+        info: <span className="gold">{sentence(t('medical.rusty', { n: p.rust ?? 0 }))}</span>,
+        act: [game.cottonWk !== game.season * 100 + game.week && (
+          <button key="wool" className="btn ghost rowact"
+            onClick={e => { e.stopPropagation(); setMsg({ id: p.id, text: cottonWool(game, p.id) }); touch() }}>
+            {t('medical.cottonWool')}
+          </button>
+        )],
+      }))}
+
+      {/* the physio's read of who is next to break down, under the men
+          already in the room (12 Dec: the screen opens on who is out) */}
+      <PhysioReportCard />
+
       {section(t('medical.knockTitle'), t('medical.knockSub'), knocks, p => ({
         info: <span className="gold">{t('medical.knockRow', { n: Math.max(0, p.knock!.until - game.week), pct: Math.round(flareChance(p.knock!.early) * 100) })}</span>,
         act: [
@@ -265,18 +280,6 @@ export default function Medical() {
 
       {section(t('medical.redZone'), t('medical.redZoneSub'), loaded, p => ({
         info: <span className="neg">{t('medical.minsThisSeason', { mins: p.stats.mins })}</span>,
-      }))}
-
-      {section(t('medical.returning'), t('medical.returningSub'), rusty, p => ({
-        // the word is in capitals for the status chips elsewhere; here it
-        // sits in a sentence-case line
-        info: <span className="gold">{sentence(t('medical.rusty', { n: p.rust ?? 0 }))}</span>,
-        act: [game.cottonWk !== game.season * 100 + game.week && (
-          <button key="wool" className="btn ghost rowact"
-            onClick={e => { e.stopPropagation(); setMsg({ id: p.id, text: cottonWool(game, p.id) }); touch() }}>
-            {t('medical.cottonWool')}
-          </button>
-        )],
       }))}
 
       {section(t('medical.suspended'), t('medical.suspendedSub'), banned, p => ({

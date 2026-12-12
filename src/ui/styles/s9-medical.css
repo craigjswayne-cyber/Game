@@ -13,9 +13,12 @@
 
 /* ---- the lead ---- */
 .app .content .med9-sheet.ln .med9-top { padding-top: 16px; padding-bottom: 0; }
-.app .content .med9-sheet.ln .med9-figs { padding: 0 0 16px; }
-.app .content .med9-sheet.ln .med9-figs .k-fig.lg > b { font-size: var(--t-h1); line-height: 1; }
-.app .content .med9-sheet.ln .med9-figs .k-fig.lg .k-n { font-size: 2rem; }
+/* one figure (12 Dec): the number who cannot play, the word beside it */
+.app .content .med9-sheet.ln .med9-one { display: flex; align-items: baseline; gap: 8px; padding: 0 0 16px; }
+.app .content .med9-sheet.ln .med9-one .k-n { font-size: 2rem; line-height: 1; color: var(--t-value); }
+.app .content .med9-sheet.ln .med9-one .k-n.danger { color: var(--text-negative); }
+.app .content .med9-sheet.ln .med9-one > span { font-size: var(--t-h2); color: var(--t-label); }
+.app .content .med9-sheet.ln .med9-one .k-help { align-self: center; }
 .app .content .med9-sheet.ln .med9-staff.med-staff {
   margin: 0; padding: 12px 0 0; background: none; border: 0; border-top: 1px solid var(--glass-line); border-radius: 0;
   font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); white-space: normal;
