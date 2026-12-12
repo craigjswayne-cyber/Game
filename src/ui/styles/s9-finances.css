@@ -209,6 +209,8 @@ button.f9-slot:focus-visible { outline: 2px solid var(--focus-ring); outline-off
 /* lines and replies */
 .app .content .f9-sheet.ln .f9-line { margin-top: 8px; font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); }
 .app .content .f9-sheet.ln .f9-line b { color: var(--t-value); }
+.app .content .f9-sheet.ln .f9-line b.f9-neg { color: var(--text-negative); }
+.app .content .f9-sheet.ln .f9-line b.gold { color: var(--gold); }
 .app .content .f9-sheet.ln .f9-line.danger { color: var(--text-negative); }
 .app .content .f9-sheet.ln .f9-said { margin-top: 8px; padding: 0 0 0 8px; border-left: 2px solid var(--gold); font-size: var(--t-b1); line-height: 1.4; color: var(--t-value); }
 .app .content .f9-sheet.ln .f9-fine { margin-top: 8px; font-size: var(--t-b3); color: var(--t-label); }

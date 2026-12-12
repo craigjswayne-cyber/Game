@@ -109,13 +109,14 @@ export default function Finances() {
   return (
     <>
       {/* THE HEAD (2.0, the approved menu look, as the Transfer centre): the
-          money at a glance as three figures, then the tabs as plain words.
+          two figures money is decided on, cash and the transfer budget (Craig,
+          12 Dec), then the tabs as plain words. The weekly net was a third
+          figure; it sits with the week's ledger now, which is what makes it.
           The cash counts on from the figure the last visit showed. */}
       <MkHead className="f9-head" data-fin-head figs={[
         { key: 'cash', v: <CountUp value={club.balance} format={fmtMoney} memo={`bal:${game.seed}`} align="start" />,
           tone: club.balance < 0 ? 'danger' : 'gold', l: t('finances.cashInBank') },
         { key: 'budget', v: <CountUp value={club.budget} format={fmtMoney} memo={`budget:${game.seed}`} align="start" />, l: t('transfers.budget') },
-        { key: 'week', v: signedMoney(weekNet), tone: weekNet < 0 ? 'danger' : undefined, l: t('finances.weekNet') },
       ]}
         tabs={<Tabs value={ftab} onChange={setFtab} label={t('titles.finances')} tabs={[
           { id: 'money', label: t('finances.tabFinances') },
@@ -246,10 +247,13 @@ export default function Finances() {
             </Section>
             <Section className="ln-group" title={t('finances.weeklyLedger')} help={isCloseSeason(game.week) ? undefined : 'finances.week'}
               right={<Tag tone={weekNet >= 0 ? 'gold' : 'danger'}>{t(weekNet >= 0 ? 'finances.tagPaysWay' : 'finances.tagBlankLoss')}</Tag>}>
-              {/* the net is the head's third figure; here, what makes it */}
               <div className="f9-inout">
                 <Bar label={t('finances.income')} value={weekIn} max={weekTop} tone="action" figure={fmtMoney(weekIn)} />
                 <Bar label={t('finances.spending')} value={weekOut} max={weekTop} figure={fmtMoney(weekOut)} />
+              </div>
+              {/* the net, under what makes it (it was the head's third figure) */}
+              <div className="f9-line f9-net" data-fin-weeknet>
+                {t('finances.weekNet')} <b className={`k-n${weekNet < 0 ? ' f9-neg' : ''}`}>{signedMoney(weekNet)}</b>
               </div>
               {ledgerOpen && (
                 <div className="f9-lines" data-fin-lines>
@@ -369,11 +373,13 @@ export default function Finances() {
         return (
           <Sheet className="f9-sheet ln" data-fin-deals>
             <Section className="ln-group f9-lead" title={t('finances.commercialDept')} help="finances.deals">
-              <FigureRow>
-                <Figure size="lg" tone="gold" value={commercialWeekly(game)} format={fmtMoney} unit={t('common.perWeek')} label={t('finances.sponsorIncome')} memo={`deals:${game.seed}`} />
-                <Figure value={<>{sold}<small>/{SLOTS.length}</small></>} label={t('finances.slotsSold')} />
-                {ends.length > 0 && <Figure value={2026 + Math.min(...ends)} still label={t('finances.nextToEnd')} />}
-              </FigureRow>
+              {/* ONE LINE, NOT THREE FIGURES (12 Dec, fix 1): what the deals
+                  bring in a week and how many slots are sold. Each slot's end
+                  year is on its own row below. */}
+              <div className="f9-line f9-dealsum" data-fin-dealsum>
+                {t('finances.sponsorIncome')} <b className="k-n gold">{fmtMoney(commercialWeekly(game))}{t('common.perWeek')}</b>
+                {' · '}{t('finances.lgSlotsSold', { n: sold })}
+              </div>
               {dealMsg && <div className="f9-said" role="status">{dealMsg}</div>}
             </Section>
             {/* v1.1.5, "the commercial page is very messy, too much text": the
