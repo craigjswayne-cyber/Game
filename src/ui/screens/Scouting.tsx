@@ -464,22 +464,15 @@ export function ShortlistBody() {
  *  Centre's Shortlist tab is a short door to it (ShortlistBody). */
 export default function Scouting({ initial }: { initial?: number }) {
   useStore(s => s.tick)
-  const game = useStore(s => s.game)!
   const [open, setOpen] = useState<number | null>(initial ?? null)
   useEffect(() => { if (initial != null) setOpen(initial) }, [initial])
   const [tab, setTab] = useVisitState<'players' | 'scouts'>('scoutTab', 'players')
-  const verdicts = scoutList(game).filter(r => game.players[r.playerId]?.clubId !== game.userClubId).length
-  const slots = watchSlots(game)
-  const watching = scoutWatchList(game).length
   return (
     <>
-      {/* THE HEAD (2.0, as the Player page): three figures, then the tabs
-          as words */}
-      <MkHead className="sc9-top" figs={[
-        { key: 'v', v: verdicts, l: t('scouting.n9Verdicts') },
-        { key: 'w', v: <>{watching}<small>/{slots}</small></>, l: t('scouting.n9InPerson') },
-        { key: 's', v: game.shortlist.length, l: t('scouting.n9Shortlist') },
-      ]} tabs={<Tabs value={tab} onChange={setTab} tabs={[
+      {/* THE HEAD: the tabs as words, straight into the lists (12 Dec, fix 1).
+          The three figures over them (verdicts, in person, shortlist) were
+          each list's own count, which its heading already carries. */}
+      <MkHead className="sc9-top" tabs={<Tabs value={tab} onChange={setTab} tabs={[
         { id: 'players', label: t('scouting.tab9Players') },
         { id: 'scouts', label: t('scouting.tab9Scouts') },
       ]} />} />

@@ -17,6 +17,9 @@
 
 /* ---------------------------------------------------------------- the head */
 .app .content .mk-head { padding: 16px 20px 0; color: var(--t-label); }
+/* a head that is only its tabs (12 Dec, fix 1: no figures over them) sits
+   where Tables' does, the tab bar's own margin the only gap */
+.app .content .mk-head.sc9-top { padding-top: 0; }
 .mk-head-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
 .app .content .ln .mk-state { font-size: var(--t-b3); font-weight: var(--t-hw); letter-spacing: .6px; text-transform: uppercase; color: var(--info); }
 .app .content .ln .mk-state.open { color: var(--primary); }
