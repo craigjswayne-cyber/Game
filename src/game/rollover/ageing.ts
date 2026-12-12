@@ -14,11 +14,11 @@ import { clamp, mulberry32, type Rng } from '../rng'
 import { activePlan } from '../season/training'
 
 /** The minutes term's centring, so the young pros' growth mean is unmoved
- *  (valuationprobe holds it). 0.0015 from 0.015 (12 Dec 2026): with the
- *  2026-27 squads more of the young pros start ten or more games, and the
- *  term averaged -0.0136 over the gate population against the probe's 0.01;
- *  re-centred on what that population now reads. */
-export const MINUTES_CENTRE = 0.0015
+ *  (valuationprobe holds it). */
+// 0.005 from 0.015 (12 Dec 2026): valuationprobe now reads the term as this
+// file applies it (the no-minutes drag scaled by benchDrag since 1.8.0), and
+// on the 2026-27 squads that mean was -0.0100. Re-centred by that much.
+export const MINUTES_CENTRE = 0.005
 import { RIFT_DEV, riftDrag } from '../staffrift'
 import { forget } from './registry'
 
