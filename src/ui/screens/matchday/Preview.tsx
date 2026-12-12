@@ -36,7 +36,7 @@ import { surname } from '../../../game/surname'
 import { matchKits, testColours } from '../../../world/kit'
 import '../../styles/s9-common.css'
 import '../../styles/s9-matchday.css'
-import { Bar, Code, Ring, RingRow, Sheet } from '../../kit/index'
+import { Bar, Code, Reading, ReadingRow, Sheet } from '../../kit/index'
 
 /**
  * ---- THE BRIEFING IS A PAGE, NOT A DOSSIER (1.9.16) ----
@@ -1070,7 +1070,8 @@ export function Preview({ fxId }: { fxId: number }) {
           </div>
         )}
         {/* THE SIDE AT A GLANCE (2.0 menus): how fresh and how sharp the XV
-            is, and what the bench has left, as three rings */}
+            is, and what the bench has left, as three plain readings (12 Dec,
+            fix 2: they were rings); the XV's fitness keeps one thin bar */}
         {(() => {
           const men = (ids: (number | null)[]) => ids.map(id => (id != null ? game.players[id] : undefined)).filter((x): x is Player => !!x)
           const xv = men(tac.lineup.slice(0, 15)), bench = men(tac.lineup.slice(15, 23))
@@ -1079,11 +1080,11 @@ export function Preview({ fxId }: { fxId: number }) {
           const fit = avg(xv, x => x.cond), sharp = avg(xv, x => x.sharp), bf = avg(bench, x => x.cond)
           return (
             <Sheet className="md9-rings">
-              <RingRow>
-                <Ring pct={fit / 100} centre={Math.round(fit)} label={t('matchday.n9Fitness')} tone={tone(fit)} />
-                <Ring pct={sharp / 100} centre={Math.round(sharp)} label={t('matchday.n9Sharp')} tone={tone(sharp)} />
-                <Ring pct={bf / 100} centre={Math.round(bf)} label={t('matchday.n9Bench')} tone={tone(bf)} />
-              </RingRow>
+              <ReadingRow>
+                <Reading value={Math.round(fit)} bar={fit} label={t('matchday.n9Fitness')} tone={tone(fit)} />
+                <Reading value={Math.round(sharp)} label={t('matchday.n9Sharp')} tone={tone(sharp)} />
+                <Reading value={Math.round(bf)} label={t('matchday.n9Bench')} tone={tone(bf)} />
+              </ReadingRow>
             </Sheet>
           )
         })()}
