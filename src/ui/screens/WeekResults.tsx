@@ -98,14 +98,12 @@ export default function WeekResults({ param }: { param: string }) {
       </>)}
       {tab === 'table' && rows.length > 0 && (
         <Sheet className="wr-sheet ln">
-          {/* the lead: where the club stands, as figures */}
+          {/* the lead: where the club stands, as one quiet line (12 Dec,
+              fix 1: it was four figures over the table that holds the row) */}
           {myRow && (
             <Section className="ln-group" title={t('week.wrHowTable')} right={title}>
-              <div className="wr-lead">
-                <span className="wr-f"><b className="k-n">{ord(myPos)}</b><small>{teamShort(game, game.userClubId)}</small></span>
-                <span className="wr-f gold"><b className="k-n"><CountUp value={myRow.pts} memo={`wr-pts-${compId}-${myRow.teamId}`} /></b><small>{t('squad.colPts')}</small></span>
-                <span className="wr-f"><b className="k-n">{myRow.w}/{myRow.p}</b><small>{t('common.w')}</small></span>
-                <span className="wr-f"><b className="k-n">{myRow.pf - myRow.pa > 0 ? `+${myRow.pf - myRow.pa}` : myRow.pf - myRow.pa}</b><small>{t('tables.colDiff')}</small></span>
+              <div className="wr-line" data-wr-line>
+                {teamShort(game, game.userClubId)} <b>{ord(myPos)}</b> · {t('squad.colPts')} <b className="gold">{myRow.pts}</b> · {t('common.w')} <b>{myRow.w}/{myRow.p}</b> · {t('tables.colDiff')} <b>{myRow.pf - myRow.pa > 0 ? `+${myRow.pf - myRow.pa}` : myRow.pf - myRow.pa}</b>
               </div>
             </Section>
           )}

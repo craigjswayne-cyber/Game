@@ -115,12 +115,10 @@
 .wr-motm:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; border-radius: var(--radius-sm); }
 .wr-fx:not(:has(.wr-motm)) { padding-bottom: 12px; }
 .app .content .wr-sheet .wr-none { padding: 8px 0 16px; color: var(--t-label); }
-/* the table's lead: four figures, the condensed face at the one big size */
-.wr-lead { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.wr-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.app .content .wr-sheet .wr-f b { font-size: var(--t-h1); font-weight: var(--t-hw); line-height: 1.1; color: var(--t-value); font-variant-numeric: tabular-nums; }
-.app .content .wr-sheet .wr-f.gold b { color: var(--gold); }
-.app .content .wr-sheet .wr-f small { font-size: var(--t-b3); color: var(--t-label); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the table's lead: one quiet line (12 Dec, fix 1: it was four figures) */
+.app .content .wr-sheet .wr-line { font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); }
+.app .content .wr-sheet .wr-line b { font-weight: var(--t-hw); color: var(--t-value); }
+.app .content .wr-sheet .wr-line b.gold { color: var(--gold); }
 /* the table: no fill under the head, hairlines between rows */
 .wr-sheet .wr-table { margin: 0; }
 .wr-sheet .wr-table thead th { background: none; }
