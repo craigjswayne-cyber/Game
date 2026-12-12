@@ -216,23 +216,18 @@ try {
   // half-width hub widgets and four half-width dash panels, all of them sized
   // for English words. "Transfer budget" becomes "Budget transferts" and
   // "confidence" becomes "confiance"; either can push a panel out of its row.
-  const hub = await page.locator('.hub-widget label').allInnerTexts()
-  say(`  hub widgets in French: ${hub.join(' | ')}`)
-  ok(hub.some(h => h.toLowerCase().includes('forme')), 'the hub widgets are French')
-  // the desk's rows (1.8.2): the league position is the season row now
-  const desk = await page.locator('.desk-row .dr-l').allInnerTexts()
-  say(`  desk rows in French: ${desk.join(' | ')}`)
-  ok(desk.some(h => h.toLowerCase().includes('saison')), 'the desk rows are French')
-
-  const dashHeads = await page.locator('.dash-head').allInnerTexts()
-  say(`  dash panels in French: ${dashHeads.join(' | ')}`)
-  ok(dashHeads.length > 2, `the dashboard rendered (${dashHeads.length} panels)`)
-  ok(dashHeads.some(h => h.toLowerCase().includes('calendrier')), 'and its panel headings are French')
+  // Home's list (12 Dec): every row a label in French
+  const rows = await page.locator('.hm-list > .hm-row .hm-l').allInnerTexts()
+  say(`  Home rows in French: ${rows.join(' | ')}`)
+  ok(rows.some(h => h.toLowerCase().includes('forme')), 'the form row is French')
+  ok(rows.some(h => h.toLowerCase().includes('saison')), 'the season rows are French')
+  ok(rows.length > 10, `the list rendered (${rows.length} rows)`)
+  ok(rows.some(h => h.toLowerCase().includes('calendrier')), 'and the fixtures row is French')
 
   const homeOverflow = await page.evaluate(() => {
     const w = document.documentElement.clientWidth
     const bad = []
-    for (const el of document.querySelectorAll('.hub-widget span, .hub-widget label, .dash-head, .dash-line span, .dash-line b, .desk-row .dr-l, .desk-row .dr-t, .desk-sub')) {
+    for (const el of document.querySelectorAll('.hm-row .hm-l, .hm-row .hm-v, .hm-h2, .hm-nx .hm-h, .hm-fx, .hm-prep')) {
       const r = el.getBoundingClientRect()
       if (r.width === 0) continue
       // clipped by its own box, or hanging off the screen

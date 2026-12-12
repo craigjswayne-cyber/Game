@@ -93,26 +93,23 @@ try {
     ok(shell.tablet, 'tablet mode is on')
     ok(Math.abs(shell.w - d.w) <= 2, `the app fills the width (${shell.w} of ${d.w})`)
     ok(shell.zoom > 1.1, `the type steps up (zoom ${shell.zoom})`)
-    const cols = await page.evaluate(() => {
-      const g = document.querySelector('.card-grid')
-      return g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 0
-    })
-    ok(cols >= 2, `Home lays its cards out in columns (${cols})`)
-    // "the home page is a bit disjointed": no card alone on half a row, and
-    // every block on Home shares one right-hand edge
+    // Home is one list since 12 Dec (Craig's left option): the top and
+    // every row of the list run the full width to one shared right edge, so
+    // nothing sits alone on half a row and the page is not disjointed
     const home = await page.evaluate(() => {
-      const g = document.querySelector('.card-grid')
-      const kids = g ? [...g.children] : []
-      const gr = g?.getBoundingClientRect()
-      const lone = kids.filter(k => { const b = k.getBoundingClientRect(); return !kids.some(o => o !== k && Math.abs(o.getBoundingClientRect().top - b.top) < 2) && b.width < (gr.width - 40) * 0.75 }).length
-      const edges = [...document.querySelectorAll('.content > .card, .card-grid, .hub-row, .dash-row')].map(e => {
-        const b = e.getBoundingClientRect(), cs = getComputedStyle(e)
-        // a card's own edge; a grid's edge is where its cards stop
-        return Math.round(e.classList.contains('card') ? b.right : b.right - parseFloat(cs.paddingRight))
-      })
-      return { lone, spread: Math.max(...edges) - Math.min(...edges) }
+      const rows = [...document.querySelectorAll('.hm-list > .hm-row')]
+      // the top's own last block (the next match), not the section and its gutter
+      const top = document.querySelector('[data-home-hero] > :last-child')
+      const content = document.querySelector('.content').getBoundingClientRect()
+      const blocks = [top, ...rows].filter(Boolean).map(e => e.getBoundingClientRect())
+      return {
+        n: rows.length,
+        spread: blocks.length ? Math.round(Math.max(...blocks.map(b => b.right)) - Math.min(...blocks.map(b => b.right))) : 99,
+        fill: rows.length ? Math.min(...rows.map(r => r.getBoundingClientRect().width)) / content.width : 0,
+      }
     })
-    ok(home.lone === 0, `Home: no card sits alone on half a row (${home.lone})`)
+    ok(home.n >= 11, `Home lays the club out as one list (${home.n} rows)`)
+    ok(home.fill > 0.85, `Home: every row runs the width (${Math.round(home.fill * 100)}%)`)
     ok(home.spread <= 4, `Home: every block shares one right edge (spread ${home.spread}px)`)
     ok((await overflow(page)).length === 0, `Home: nothing past the right edge ${JSON.stringify(await overflow(page))}`)
     await page.screenshot({ path: `shots/tablet-${d.name}-home.png` })

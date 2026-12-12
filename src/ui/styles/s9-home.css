@@ -1,29 +1,18 @@
-/* HOME (Home.tsx): the 1.9.20 Home in the 2.0 look (Craig, 9 Dec 08:46:
-   "simplify this right down, I like how 1.9.20 is with the options - just
-   need the new style applying to it"). Top to bottom, as 1.9.20 had it: the
-   desk (what waits on the manager, then the next match), the tiles, the
-   fixtures, medical and rival panels, the community link. No stadium on
-   top since 10 Dec (Craig: "cheap and tacky and too cartoony"): the page
-   starts with the desk, under the masthead's Continue.
+/* HOME (Home.tsx), Craig's left option (12 Dec, inspo/craig-12dec-fix3-home.png):
+   the decisions, the next match, then one plain list with hairlines and
+   chevrons, the Discord link as its last row. No boxes, no tiles, no icons
+   beyond Discord's; no page title (the masthead names the club and holds
+   Continue). Each row of the list is a label, the one value that answers it
+   in quiet ink on the right, and a chevron, settings-style, and never wraps:
+   the value gives way with an ellipsis first.
 
-   Everything on Home sits in `.hm.ln`: the declutter pattern's
-   type (lines.css), so a size exists only where a rule below names one from
-   the scale: --t-h3 15 bold for names and values, --t-b2 15 for a line,
-   --t-b3 13 for labels and quiet lines. The desk is a section, so no box;
-   its parts are parted by hairlines. The tiles were tiles in 1.9.20, so they
-   keep a subtle box (Craig, 9 Dec 08:50): a fill a shade lighter than the
-   page, no outline, a small corner. Accents only through the colour roles. */
+   Type from the declutter scale (lines.css): 18 bold for the two headings,
+   15 for a row's words, 13 for values and quiet lines. Colour only through
+   the roles: the primary for the match prep link, danger for an urgent
+   decision or an alert, gold for the country job's nudges. */
 
-.app .content .hm.ln { --hm-x: 16px; --hm-box: color-mix(in srgb, var(--text-primary) 4%, transparent); }
+.app .content .hm.ln { --hm-x: 16px; }
 .app .content .hm.ln.no-scene { padding-top: 8px; }
-
-/* a group label: small capitals in the quiet ink */
-.app .content .hm.ln :is(.desk-sub, .desk-ml, .ht-l, .hub-widget label, .dash-head, .fact-label) {
-  font-size: var(--t-b3); font-weight: var(--t-bw); letter-spacing: .6px; text-transform: uppercase;
-  line-height: 1.4; color: var(--t-label);
-}
-.app .content .hm.ln :is(.desk-sub, .ht-l) * { letter-spacing: .6px; text-transform: uppercase; }
-.app .content .hm.ln .ht-none { font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); }
 
 /* ---- the one-time asks: he or she, and the first hint ------------------- */
 .app .content .hm.ln .pronoun-card { padding: 16px 0; margin-top: 0; }
@@ -33,49 +22,83 @@
 .app .content .hm.ln .pronoun-btn { font-size: var(--t-h3); font-weight: var(--t-hw); }
 .app .content .hm.ln .first-hint {
   margin: 0 var(--hm-x) !important; padding: 16px 0 !important; border-top: 1px solid var(--glass-line) !important;
+  background: none; border-radius: 0;
   font-size: var(--t-b3); line-height: 1.4; color: var(--t-label);
 }
 .app .content .hm.ln .first-hint b { color: var(--t-value); font-weight: var(--t-hw); }
 
-/* ---- the desk: what waits on the manager, then the next match ----------- */
-.app .content:not(.ticker) .hm.ln .desk-card.home-hero { margin-top: 0; margin-bottom: 0; padding-top: 16px; padding-bottom: 8px; }
-.app .content .hm.ln .desk-head { min-height: 24px; margin-bottom: 4px; }
-.app .content .hm.ln .desk-sub { gap: 8px; }
-.app .content .hm.ln .desk-today { color: var(--gold); }
-.app .content .hm.ln .desk-n {
-  background: none; padding: 0; min-width: 0; border-radius: 0;
-  font-family: var(--t-fig); font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1; color: var(--gold);
+/* ---- a row: label, quiet value, chevron, one line ----------------------- */
+.app .content .hm.ln .hm-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; margin: 0;
+  padding: 8px 0; background: none; border: 0; border-top: 1px solid var(--glass-line); border-radius: 0;
+  text-align: left; text-decoration: none; color: var(--t-value);
+  font-family: var(--t-font); font-size: var(--t-b2); font-weight: var(--t-bw); line-height: 1.3;
 }
-.app .content .hm.ln .desk-link { font-size: var(--t-b2); line-height: 1.3; color: var(--t-value); padding: 8px 0; }
-.app .content .hm.ln .desk-link b { font-weight: var(--t-hw); }
-.app .content .hm.ln .desk-headline { display: block; margin-top: 4px; font-size: var(--t-b3); color: var(--t-label); }
-.app .content .hm.ln .desk-qtext { font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); }
-.app .content .hm.ln .desk-opts { gap: 8px; padding: 8px 0; }
-.app .content .hm.ln .desk-opts .chip, .app .content .hm.ln .desk-blank .chip { font-size: var(--t-b3); font-weight: var(--t-hw); }
-.app .content .hm.ln .desk-clear { font-size: var(--t-b3); color: var(--t-label); padding: 0 0 8px; }
-/* the match: the card's last part, under a hairline, no panel or edge */
-.app .content:not(.ticker) .hm.ln .desk-match {
-  margin: 0; padding: 16px 0 8px; background: none !important;
-  border: 0 !important; border-top: 1px solid var(--glass-line) !important; border-radius: 0 !important;
+.app .content .hm.ln .hm-row:active { background: var(--row-hover-bg); }
+.app .content .hm.ln .hm-l {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.app .content .hm.ln .desk-match:active { background: var(--row-hover-bg) !important; }
-.app .content .hm.ln .desk-mhead { gap: 8px; }
-.app .content .hm.ln .desk-mhead .chip { font-size: var(--t-b3); }
-.app .content .hm.ln .fx-line {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 8px 0 4px;
-  font-size: var(--t-h2); font-weight: var(--t-hw); line-height: 1.25; color: var(--t-value);
+/* an ellipsis needs a text box, not a flex one: the label's own text sits
+   in it directly, so only a label with an icon (Discord) is flex */
+.app .content .hm.ln .hm-l:not(:has(svg)) { display: block; }
+.app .content .hm.ln .hm-l svg { width: 18px; height: 18px; flex: none; }
+.app .content .hm.ln .hm-v {
+  flex: 0 1 auto; min-width: 0; max-width: 62%; text-align: right;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: var(--t-b3); font-weight: var(--t-bw); color: var(--t-label); font-variant-numeric: tabular-nums;
 }
-.app .content .hm.ln .fx-line .crest, .app .content .hm.ln .fx-line svg { margin-right: 0 !important; }
-.app .content .hm.ln .desk-match .meta { font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); }
-.app .content .hm.ln .desk-match .muted { font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); margin-top: 4px !important; }
-.app .content .hm.ln .desk-hook { margin-top: 4px; font-size: var(--t-b3); color: var(--t-value); }
-.app .content .hm.ln .desk-hook b { font-weight: var(--t-hw); }
-.app .content .hm.ln .desk-stakes { margin-top: 4px; font-size: var(--t-b3); font-weight: var(--t-hw); color: var(--gold); }
-.app .content .hm.ln .desk-analyst { margin-top: 4px; font-size: var(--t-b3); font-weight: var(--t-bw) !important; color: var(--t-value) !important; }
-/* the week with no match: why it matters, and the friendlies to arrange */
-.app .content .hm.ln .desk-blank { cursor: default; }
-.app .content .hm.ln .desk-blank .desk-mhead b { font-size: var(--t-h3) !important; font-weight: var(--t-hw); }
+.app .content .hm.ln .hm-row .chev { color: var(--t-label); }
+.app .content .hm.ln .hm-row.alert .hm-v { color: var(--text-negative); }
+.app .content .hm.ln .hm-row.gold .hm-v { color: var(--gold); }
+/* the last five, and a score, as coloured letters and figures */
+.app .content .hm.ln .hm-form { display: inline-flex; gap: 6px; }
+.app .content .hm.ln .form-pip, .app .content .hm.ln .hm-res {
+  display: inline; width: auto; height: auto; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none;
+  line-height: 1.3; font-family: var(--t-fig); font-size: var(--t-b2); font-weight: var(--t-hw); color: var(--t-label);
+}
+.app .content .hm.ln .hm-res { font-size: var(--t-b3); }
+.app .content .hm.ln :is(.form-pip, .hm-res).W { color: var(--text-positive); }
+.app .content .hm.ln :is(.form-pip, .hm-res).L { color: var(--text-negative); }
+
+/* ---- the top: the decisions, then the next match ------------------------ */
+.app .content .hm.ln .hm-top { padding: 8px var(--hm-x) 0; }
+.app .content .hm.ln .hm-h2 {
+  margin: 8px 0 4px; font-family: var(--t-font); font-size: var(--t-h2); font-weight: var(--t-hw);
+  line-height: 1.3; letter-spacing: 0; text-transform: none; color: var(--t-value);
+}
+/* the decision rows sit under their heading without a rule above the first */
+.app .content .hm.ln .hm-dec .hm-row:first-of-type { border-top: 0; }
+.app .content .hm.ln .hm-dec .hm-row { min-height: 44px; padding: 6px 0; }
+.app .content .hm.ln .hm-dec .hm-row.urgent .hm-l { color: var(--text-negative); font-weight: var(--t-hw); }
+
+/* the match: heading and the one line, the prep link on the right */
+.app .content .hm.ln .hm-next {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; width: 100%; margin: 8px 0 0;
+  padding: 12px 0; background: none !important; border: 0 !important; border-top: 1px solid var(--glass-line) !important;
+  border-radius: 0 !important; text-align: left; color: var(--t-value); cursor: pointer;
+}
+.app .content .hm.ln .hm-top > .hm-next:first-child { border-top: 0 !important; margin-top: 0; }
+.app .content .hm.ln .hm-next:active { background: var(--row-hover-bg) !important; }
+.app .content .hm.ln .hm-nx { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.app .content .hm.ln .hm-nx .hm-h { font-size: var(--t-h2); font-weight: var(--t-hw); line-height: 1.3; color: var(--t-value); }
+.app .content .hm.ln .hm-fx {
+  font-size: var(--t-b2); font-weight: var(--t-bw); line-height: 1.3; color: var(--t-label);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.app .content .hm.ln .hm-prep { flex: none; font-size: var(--t-b2); font-weight: var(--t-hw); color: var(--primary); }
+.app .content .hm.ln .hm-next .chev { color: var(--t-label); }
+/* the analyst's hunch, or who has the club match: a quiet line under it */
+.app .content .hm.ln .hm-sub { flex: 1 0 100%; margin-top: 6px; font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); }
+/* a week with no match: why it matters, and the friendlies to arrange */
+.app .content .hm.ln .desk-blank { margin: 8px 0 0; padding: 12px 0; border-top: 1px solid var(--glass-line); }
+.app .content .hm.ln .hm-top > .desk-blank:first-child { border-top: 0; margin-top: 0; }
+.app .content .hm.ln .desk-blank .desk-mhead { display: flex; align-items: center; gap: 8px; }
+.app .content .hm.ln .desk-blank .desk-mhead b { font-size: var(--t-b2) !important; font-weight: var(--t-hw); }
+.app .content .hm.ln .desk-blank .desk-mhead .chip { margin-left: auto; font-size: var(--t-b3); }
+.app .content .hm.ln .desk-blank .fact-label { font-size: var(--t-h2); font-weight: var(--t-hw); color: var(--t-value); text-transform: none; letter-spacing: 0; }
 .app .content .hm.ln .desk-blank .meta { margin-top: 4px; font-size: var(--t-b3); color: var(--t-label); }
+.app .content .hm.ln .desk-blank .chip { font-size: var(--t-b3); font-weight: var(--t-hw); }
 
 /* ---- the first season's checklist --------------------------------------- */
 .app .content .hm.ln .first-steps { border-top: 1px solid var(--glass-line) !important; padding: 16px 0 8px; }
@@ -89,37 +112,11 @@
 .app .content .hm.ln .first-steps :is(.fs-go, .fs-tick) { font-size: var(--t-b3); }
 .app .content .hm.ln .first-steps .fs-foot .btn { font-size: var(--t-b3); }
 
-/* ---- the tiles, as 1.9.20 laid them out, each a subtle box --------------- */
-.app .content:not(.ticker) .hm.ln .card-grid.home-tiles {
-  gap: 8px; padding: 16px var(--hm-x) 0; margin: 8px 0 0; border-top: 1px solid var(--glass-line);
-}
-.app .content:not(.ticker) .hm.ln .home-tiles > :is(.home-tile, .hub-widget, .dash-panel, .store-card) {
-  background: var(--hm-box) !important; border: 0 !important; border-radius: 6px !important;
-  gap: 4px; padding: 8px !important; margin: 0 !important;
-}
-.app .content .hm.ln .home-tiles > :is(.home-tile, .hub-widget, .dash-panel):active { background: var(--row-hover-bg) !important; }
-.app .content .hm.ln :is(.ht-v, .hub-widget b) {
-  font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.3; color: var(--t-value);
-}
-.app .content .hm.ln :is(.ht-s, .hub-widget span, .ht-list span) { font-size: var(--t-b3); line-height: 1.4; color: var(--t-label); }
-.app .content .hm.ln .ht-s.ht-strong { color: var(--t-value); font-weight: var(--t-hw); }
-.app .content .hm.ln .home-tile.alert .ht-l { color: var(--text-negative); }
-.app .content .hm.ln .ht-list b { font-weight: var(--t-bw); }
-.app .content .hm.ln .hub-widget[data-w="board"] b { font-family: var(--t-fig); }
-/* the last five as coloured letters, never chips */
-.app .content .hm.ln .hub-widget[data-w="form"] b { gap: 8px !important; }
-.app .content .hm.ln .form-pip {
-  display: inline; width: auto; height: auto; min-width: 0; padding: 0; border: 0; border-radius: 0; background: none;
-  font-family: var(--t-fig); font-size: var(--t-h3); font-weight: var(--t-hw); line-height: 1.3; color: var(--t-label);
-}
-.app .content .hm.ln .form-pip.W { color: var(--text-positive); }
-.app .content .hm.ln .form-pip.L { color: var(--text-negative); }
-.app .content .hm.ln .hub-face { font-size: var(--t-h1); }
-/* the fixtures, the medical room and the rival: a heading over short lines */
-.app .content .hm.ln .dash-head { padding-bottom: 4px; border-bottom: 0; }
-.app .content .hm.ln .dash-line { font-size: var(--t-b3); line-height: 1.4; min-height: 0; padding: 0; margin-top: 0; border-bottom: 0; color: var(--t-value); }
-.app .content .hm.ln .dash-line b { font-weight: var(--t-hw); }
-/* a shelf or a warning that is not a tile */
-.app .content .hm.ln :is(.store-word, .home-community) { font-size: var(--t-h3); font-weight: var(--t-hw); }
-.app .content .hm.ln .store-sub, .app .content .hm.ln .home-tiles > .card .meta { font-size: var(--t-b3); }
-.app .content .hm.ln .home-community { margin: 24px var(--hm-x) 0; width: calc(100% - 2 * var(--hm-x)); }
+/* ---- the list ------------------------------------------------------------ */
+.app .content .hm.ln .hm-list { display: block; margin: 8px var(--hm-x) 0; border-top: 1px solid var(--glass-line); }
+.app .content .hm.ln .hm-list > .hm-row:first-child { border-top: 0; }
+/* the Discord link closes the list, a little apart from the club's rows */
+.app .content .hm.ln .hm-list > .home-community { margin-top: 16px; }
+.app .content .hm.ln .hm-list > .home-community .hm-l { color: var(--t-value); }
+/* the out-of-work Home carries only the country row */
+.app .content .hm.ln.hm-solo .hm-list { margin-top: 0; border-top: 0; }

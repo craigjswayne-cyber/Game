@@ -137,8 +137,10 @@ try {
   ok(await card.count() === 1, 'the Store card is on Home with a bridge attached')
   const sub = await card.locator('.store-sub').innerText().catch(() => '')
   ok(/Upgrade your team/i.test(sub), `and it carries the line the owner asked for ("${sub.trim()}")`)
-  const edge = await card.evaluate(el => getComputedStyle(el).borderTopWidth)
-  ok(edge !== '0px', `and it is edged all the way round, not just on the left (${edge})`)
+  // a plain row of Home's list since 12 Dec (AI design audit 19): no box,
+  // the word and its line on one row with a chevron, like every other door
+  const look = await card.evaluate(el => { const cs = getComputedStyle(el); return { row: el.classList.contains('hm-row'), side: cs.borderLeftWidth, bg: cs.backgroundColor, chev: !!el.querySelector('.chev') } })
+  ok(look.row && look.side === '0px' && look.chev, `and it is a plain row with a chevron, not a gold box (${JSON.stringify(look)})`)
 
   // ---- 5. Full Fitness says when it is next available ----
   //

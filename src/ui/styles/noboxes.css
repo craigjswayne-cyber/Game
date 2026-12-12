@@ -50,10 +50,10 @@
 .app .content:not(.ticker) button.card { width: calc(100% - 32px); }
 /* a section inside a section, or inside a grid that keeps the measure itself,
    brings no second margin */
-.app .content:not(.ticker) :is(.card, .p9, .t9-panel, .dt-board, .card-grid.home-tiles) :is(.card, .p9, .t9-panel) {
+.app .content:not(.ticker) :is(.card, .p9, .t9-panel, .dt-board) :is(.card, .p9, .t9-panel) {
   margin-left: 0 !important; margin-right: 0 !important;
 }
-.app .content:not(.ticker) :is(.card, .p9, .t9-panel, .card-grid.home-tiles) button.card { width: 100%; }
+.app .content:not(.ticker) :is(.card, .p9, .t9-panel) button.card { width: 100%; }
 @media (orientation: landscape) and (min-width: 640px) {
   .app .content:not(.ticker) .card-grid > .card { margin-left: 0 !important; margin-right: 0 !important; }
 }
@@ -61,9 +61,9 @@
 .app .content:not(.ticker) .section-title { padding-left: 16px; padding-right: 16px; }
 .app .content:not(.ticker) :is(.card, .p9) .section-title { padding-left: 0; padding-right: 0; }
 .app .content:not(.ticker) > .tab-bar:not(.seg9) { padding-left: 5px; }
-.app .content:not(.ticker) :is(.card-grid.home-tiles, .spec-grid, .speech-grid, .tile-grid, .fact-grid) { padding-left: 16px; padding-right: 16px; column-gap: 16px; }
+.app .content:not(.ticker) :is(.spec-grid, .speech-grid, .tile-grid, .fact-grid) { padding-left: 16px; padding-right: 16px; column-gap: 16px; }
 .app .content:not(.ticker) :is(.card, .p9) :is(.spec-grid, .speech-grid, .tile-grid, .fact-grid) { padding-left: 0; padding-right: 0; }
-.app .content:not(.ticker) :is(.home-tile, .spec-tile, .speech-tile, .tile, .mv-row, .dt-head) { padding-left: 0; padding-right: 0; }
+.app .content:not(.ticker) :is(.spec-tile, .speech-tile, .tile, .mv-row, .dt-head) { padding-left: 0; padding-right: 0; }
 .app .content:not(.ticker) :is(.news-item, .inbox-li) { padding-left: 16px; padding-right: 16px; }
 
 /* one hairline between sections that follow one another, and no other */
@@ -86,7 +86,7 @@
 .app .content:not(.ticker) [style*="--band: var(--danger)"] > :is(h3, .fact-label):first-child { color: var(--text-negative); }
 
 /* ------------------------------------------------- 2. nothing inside is framed */
-.app .content:not(.ticker) :is(.speech-tile, .tile, .home-tile, .dash-panel, .hub-widget, .spec-tile, .mv-row,
+.app .content:not(.ticker) :is(.speech-tile, .tile, .spec-tile, .mv-row,
   .tr9-tile, .tr9-step, .skin-card, .mode-opt, .challenge-card, .h9-day, .depth-man, .scout-row, .fs-row) {
   background: none !important;
   border-radius: 0 !important;
@@ -114,7 +114,7 @@
 .app .content:not(.ticker) .speech-tile svg.dg { border-radius: 0; }
 
 /* rows of a list: a hairline under each, nothing round them */
-.app .content:not(.ticker) :is(.mv-row, .home-tile, .dash-panel, .hub-widget, .challenge-card, .depth-man) { border: 0 !important; }
+.app .content:not(.ticker) :is(.mv-row, .challenge-card, .depth-man) { border: 0 !important; }
 .app .content:not(.ticker) .mv-row { border-bottom: 1px solid var(--glass-line) !important; }
 .app .content:not(.ticker) .mv-row.on b { color: var(--primary); }
 
