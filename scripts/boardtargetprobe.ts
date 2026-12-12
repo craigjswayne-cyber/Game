@@ -74,7 +74,11 @@ console.log('--- the season\'s target holds')
   ok(s.boardAim?.c === s.userClubId && s.boardAim.s === s.season && s.boardAim.r === was.rung, `a new career stamps the season's target (${was.rung})`)
   const club = s.clubs[s.userClubId]
   club.rep = 30; club.budget = 1
-  ok(boardTarget(s, s.userClubId).rung === was.rung, 'a collapse in reputation and budget mid-season does not move it')
+  // and the squad with them: since 1.9.21 (owner 12 Dec, merged into 2.0) a
+  // league club's aim is set by its squad's rank, so a collapse the board
+  // would read today has to reach the squad too
+  for (const pid of club.players) { const p = s.players[pid]; if (p) p.ca = Math.min(p.ca, 40) }
+  ok(boardTarget(s, s.userClubId).rung === was.rung, 'a collapse in reputation, budget and squad mid-season does not move it')
   ok(chooseAim(s, s.userClubId).rung !== was.rung, `while a board setting it today would ask for less (${chooseAim(s, s.userClubId).rung})`)
   s.season += 1
   ok(boardTarget(s, s.userClubId).rung === chooseAim(s, s.userClubId).rung, 'a new season reads afresh until it is stamped')
