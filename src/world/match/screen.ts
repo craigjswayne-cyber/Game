@@ -61,7 +61,6 @@ import { createTouchline, type Touchline, type TouchActions } from './touchline'
 import { isHighlight } from '../../game/highlights'
 import { refFor } from '../../game/match/referee'
 import { surname } from '../../game/surname'
-import { XV_SLOTS } from '../../game/model'
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
@@ -701,8 +700,9 @@ const fit = () => {
   if (wide) {
     // the pitch in the room left of the column, under the scorebug and over the ad,
     // clear of the notch where the phone has one on that side (the scorebug's own inset)
-    const side = $('.side').getBoundingClientRect(), ad = $('.ad').getBoundingClientRect()
-    band = [top, Math.round(box.bottom - ad.top + 6), Math.round(Math.max(0, sb.left - box.left - 12)), Math.round(box.right - side.left + 6)]
+    // (no ad row at all for a supporter or a probe: the pitch runs to the foot of the screen)
+    const side = $('.side').getBoundingClientRect(), adTop = root.querySelector('.ad')?.getBoundingClientRect().top ?? box.bottom - 6
+    band = [top, Math.round(box.bottom - adTop + 6), Math.round(Math.max(0, sb.left - box.left - 12)), Math.round(box.right - side.left + 6)]
   } else {
     // THE PITCH ENDS WHERE THE COMMENTARY BAND BEGINS (owner, 6 Dec: "the action happened
     // underneath the commentary notes"): the band is one line of fixed height under the
@@ -977,10 +977,15 @@ let lastNow = performance.now()
     ci = c < 0 ? clips.length : c
   }
 }
-const STEP = 0.7                       // seconds a short line of commentary stays on its own
+const STEP = 0.64                      // seconds a short line of commentary stays on its own (1.9.21's Normal beat)
 /** ONE LINE AT A TIME, MOVING FAST (owner, 6 Dec 2026): each line holds the band about
- *  as long as it takes to read, a short one 0.7 s and the longest 1.3 s, never longer */
-const lineHold = (i: number) => Math.max(STEP, Math.min(1.3, 0.35 + (events[i]?.text?.length ?? 0) * 0.008))
+ *  as long as it takes to read. IN TUNE WITH 1.9.21 (Craig, 12 Dec, G7): 1.9.21's ticker
+ *  moves a line every 640 ms at Normal; this held 0.7 to 1.3 s, so a match on the ground
+ *  ran half as long again. Now a short line is 1.9.21's beat and the longest 1.1 s. */
+const lineHold = (i: number) => Math.max(STEP, Math.min(1.1, 0.3 + (events[i]?.text?.length ?? 0) * 0.007))
+/** THE MOMENT AT 1.9.21's PACE (G5): its clips run at 1/0.9 of real time at Normal
+ *  (Clip.tsx, speed 0.9), the ground's ran at 1, so every try came a tenth later */
+const CLIP_RATE = 1 / 0.9
 /** NO SLOW REVEALS (owner, 6 Dec 2026: "when a kick goes over, the outcome is shown far
  *  too slowly"): a moment is given the instant it is decided, a kick at goal as the ball
  *  crosses the line of the posts (goalkick.ts, the same flight the picture draws), a try
@@ -994,8 +999,8 @@ function givenOf(i: number): number {
 }
 /** where the pitch hands back: a breath after the moment is given */
 const endOf = (i: number) => { const c = clips[i]; return c.spec.kind === 'attack' && !stops[i] ? c.len : Math.min(c.len, givenOf(i) + (c.spec.kind === 'kick' ? 0.75 : 1.6)) }
-/** the pause on the last frame before the story carries on */
-const HOLD = 0.6
+/** the pause on the last frame before the story carries on (1.9.21 has none) */
+const HOLD = 0.3
 const keyNow = () => !!o.keyMoments?.()
 /** how many times key moments has passed over quiet lines (for the probes) */
 let keySkips = 0
@@ -1013,8 +1018,35 @@ function nextKey(i: number, end: number): number {
 const tag = $('.tag')
 let tagTimer = 0
 const KIND_WORD: Record<string, string> = { TRY: 'world.mAttack', CON: 'world.kickCon', PEN: 'world.mPenKick', DG: 'world.kickDrop' }
-function enterClip(i: number) {
-  mode = 'clip'; ci = i; t = 0; hold = 0
+/** the first line the story had not told when moment i came up (its build-up is told
+ *  in step with the picture from there, G5) */
+let clipFrom = 0
+/** WHERE THE PITCH TAKES OVER (Craig, 12 Dec, G5: "after a try it took a few seconds to
+ *  show the try"). The story used to tell a try's build-up line by line and only then
+ *  bring the pitch up, which played the same build-up again before the ball was down:
+ *  up to three lines told twice. 1.9.21's ticker brings the clip on at the first line
+ *  of its build-up and tells those lines in step with the picture; so does this now.
+ *  A line in between that must be told on its own (a card, an injury, the half-time
+ *  whistle) keeps the old order: the story tells up to the moment itself. */
+function entryOf(i: number, from: number): number {
+  const c = clips[i]
+  const first = c.spec.beats.find(b => b.line >= 0)?.line ?? c.at
+  const start = Math.min(c.at, Math.max(from, first))
+  for (let k = start; k < c.at; k++) {
+    const e = events[k]
+    if (!e || halfAhead(k) || ['YC', 'RC', 'INJ', 'HT'].includes(e.type)) return c.at
+  }
+  return start
+}
+/** the last build-up line the picture has reached at clip time `time` (clipTimeline reveals) */
+function revealTo(i: number, time: number): number {
+  const c = clips[i]
+  let k = clipFrom - 1
+  for (const r of clipTimeline(c.spec).reveals) if (r.t <= time && r.line < c.at && r.line > k) k = r.line
+  return Math.max(0, k)
+}
+function enterClip(i: number, from = clips[i].at) {
+  mode = 'clip'; ci = i; t = 0; hold = 0; clipFrom = Math.min(from, clips[i].at)
   // the match has moved on: the room's reactions have had their moment
   preSeen = true
   // A MOMENT STARTS CLEAN (owner, 5 Dec: "it cuts to a moment on pitch and the
@@ -1023,7 +1055,7 @@ function enterClip(i: number) {
   feed.innerHTML = ''
   $('.match').classList.remove('story-on'); view.setActive(true)
   // and its own card goes up with it: the build-up, never an older line
-  shownTo = -1; showLines(Math.max(0, clips[i].at - 1))
+  shownTo = -1; showLines(Math.max(0, clipFrom - 1))
   const e = events[clips[i].at]
   // (the side with the ball: a held-up line is the defence's, the moment the attack's)
   const side = sideName(clips[i].spec.kind === 'heldup' ? sideIdOf(clips[i].spec.attackHome) : e?.teamId === mfx.homeId ? mfx.homeId : mfx.awayId)
@@ -1055,19 +1087,19 @@ const statRows: StatRow[] = [
  *  moment comes up on the pitch */
 let preSeen = false
 const preReads = ctx.preReads ?? []
+/** ONE LINE, NOT THE ROOM (Craig, 12 Dec, G2: "after the intro chat the player list stays
+ *  on screen", untidy). The talk's verdict is one row over the stats (how many lifted,
+ *  steady, rattled) with Got it, for the opening ten minutes or until the first moment;
+ *  each man's reaction is in the match menu's room panel, a tap away. */
+const REACT_UNTIL = 10
 function showReactions(upTo: number) {
-  const on = !preSeen && preReads.length > 0 && (events[upTo]?.min ?? 0) < 20 && upTo < ftLine()
+  const on = !preSeen && preReads.length > 0 && (events[upTo]?.min ?? 0) < REACT_UNTIL && upTo < ftLine()
   const box = $('.st-react')
-  $('.st-rows').hidden = on
   if (!on) { if (!box.hidden) { box.hidden = true; box.innerHTML = '' } return }
   if (!box.hidden) return
-  const mine = ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away
-  const shirt = (pid: number) => { const i = mine.lineup.indexOf(pid); return i < 0 ? '' : i < 15 ? String(XV_SLOTS[i].shirt) : String(i + 1) }
   const up = preReads.filter(r => r.dir > 0).length, down = preReads.filter(r => r.dir < 0).length
   box.innerHTML = `<div class="sr-head"><div><b>${esc(tr('tt.reactions'))}</b><span>${esc(tr('tt.summary', { up, flat: preReads.length - up - down, down }))}</span></div>`
     + `<button type="button" data-act="pre-seen">${esc(tr('tt.gotIt'))}</button></div>`
-    + (o.preTalkMsg ? `<p class="sr-msg">${esc(o.preTalkMsg)}</p>` : '')
-    + `<ul>${preReads.map(r => { const p = g.players[r.pid]; return p ? `<li${mine.lineup.indexOf(r.pid) >= 15 ? ' class="bench"' : ''}><span>${shirt(r.pid)}</span><span>${esc(p.name)}</span><i class="${r.dir > 0 ? 'up' : r.dir < 0 ? 'down' : 'flat'}">${esc(tr(r.k))}</i></li>` : '' }).join('')}</ul>`
   box.hidden = false
 }
 function story(upTo: number) {
@@ -1245,8 +1277,11 @@ function tick(now: number) {
       if (acc >= lineHold(storyAt - 1) * (tenseAt(storyAt) ? 1.45 : 1)) {
         acc = 0
         // the engine plays on as far as the story needs (runner.ts)
-        playOn(storyAt + 4)
-        const target = ci < clips.length ? clips[ci].at : events.length
+        // (six lines ahead: a try's build-up is up to three lines before it, and its moment
+        // is only drawn once the two lines after it are played, so the pitch can come up
+        // on the first line of the build-up, G5)
+        playOn(storyAt + 6)
+        const target = ci < clips.length ? entryOf(ci, storyAt) : events.length
         // THE ENDS CHANGE (owner, 6 Dec 2026): the first line of the second
         // half, told or played, waits for the second-half kick-off at the
         // other end (walkout.ts); the clips turn round with it (attacksRight)
@@ -1269,7 +1304,7 @@ function tick(now: number) {
             else if (k < target && !halfAhead(k)) story(storyAt++)
             else acc = STEP
           } else story(storyAt++)
-        } else if (ci < clips.length) enterClip(ci)
+        } else if (ci < clips.length) enterClip(ci, storyAt)
         // the first half is told and the engine waits at half time: the hold, and the panel over it
         else if (!restarted && runner.stop() === 'HT') { restarted = true; halfTime() }
         // everything played has been told: the match waits on the manager (touchline.ts)
@@ -1287,7 +1322,7 @@ function tick(now: number) {
           else enterStory()
         }
       } else {
-        t += dt
+        t += dt * CLIP_RATE
         // THE TRY IS GIVEN WHEN IT IS GROUNDED (owner, 5 Dec: "tries are scored
         // and it takes a while for the referee to confirm"): the call, the score
         // and the line go up as the ball is put down, or after the TMO's look
@@ -1300,7 +1335,7 @@ function tick(now: number) {
         if (t >= end) {
           t = end; hold = HOLD
           showLines(c.at)
-        } else if (t > 0.05 && t < given) showLines(Math.max(0, c.at - 1))
+        } else if (t > 0.05 && t < given) showLines(revealTo(ci, t))
         // (a stop's own line arrives with its band, not before)
       }
       if (mode === 'clip') view.setFrame(toFrame(clips[Math.min(ci, clips.length - 1)].spec, t))
@@ -1396,7 +1431,7 @@ root.querySelector('[data-act=speed]')!.addEventListener('click', () => {
   if (htHold > 0) { if (!htWait) endHalfTime(); return }
   if (mode === 'story') {
     while (ci >= clips.length && !runner.stop()) playOn(events.length + 20)
-    if (ci < clips.length && clips[ci].at >= storyAt) { storyAt = clips[ci].at; story(storyAt - 1); enterClip(ci) }
+    if (ci < clips.length && clips[ci].at >= storyAt) { storyAt = entryOf(ci, storyAt); story(storyAt - 1); enterClip(ci, storyAt) }
     else if (runner.stop()) { storyAt = events.length; ci = clips.length; story(storyAt - 1) }
   } else if (mode === 'clip') { t = endOf(ci) }
 })
