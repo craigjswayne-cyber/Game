@@ -741,3 +741,60 @@ Not fixed tonight, needing the owner's call:
 - **respectprobe**, failing on every Gate since 11 Dec 12:35, not this branch. Since the owner's 11 Dec reads (counterStyle, habitRead, facetRead), a coach writes vsUser at any standing when he has read the manager's tape, and the probe counts any vsUser as a respect plan and takes the reads off with the plan in its "without" arm. So a new name's 45 "plans" are tape reads at respect 0, and the 1.3pp is what the reads cost him. A stale measurement after an owner-approved change; not changed.
 - **freeagentcap** failed on the Gate after the alerts fix (7.13 stars a window week, limit 7; 5.93 on de4ad67). One world, and dice: over 16 worlds the mean is 5.66 after the fix and 5.60 before, 2 and 3 worlds above 7. Not changed.
 Checks after the fix: typecheck, lint passed; vitest 715 of 715 (100 files); fingerprint unchanged; bandcheck 48.7 points, 6.39 tries, 53.6% home, 2.3% draws, 2.5% blowouts; decisionprobe, cardsprobe, capprobe, sheetprobe, analystprobe (+31.5 over 48 seasons), careerarcprobe, depthprobe and bondsprobe passed.
+
+## Owner approvals, 13 Dec 07:14
+
+The owner approved six changes in chat on 13 Dec at 07:14: "Yes to 68%" for the referee and the favourites' bands, then "Yes to all five" for the other five. Each is a separate commit on ci-fix-1921, with the approval and the reason written into the code or probe it changes.
+
+### 1. The referee helps cause upsets (tick.ts, favprobe, fingerprint)
+STRENGTH.refLevel 0.33 to 0.6, by the owner's 12 Dec 09:23 rule that the referee helps cause upsets. Every extra point of upsets comes off the favourites, so favprobe's bands move: favourites 68-74% (was 70-75), away 69-77% (was 71-78), home stays 77-83%. Quick mode (the Gate's PROBE_QUICK run: 300 matches, 2 sets of dice) now asserts the three sources together and the bands; one source's paired difference has a standard error of about 1.6 points there, so a source adding 2 to 3 points cannot clear two standard errors (the weather read -0.6, se 1.6). Each source on its own is still checked in the full run. Fingerprint rebaselined: three of six results move.
+
+| favprobe, full run | before (this branch, 12 Dec) | after |
+|---|---|---|
+| favourites (gap over 1.5) | 70.1% | 68.6% |
+| home clearly stronger | 77.7% | 78.8% |
+| away clearly stronger | 71.5% | 69.2% |
+| within 7 (floor 24%) | 23.0% | 27.1% |
+| the referee adds | +1.2 (se 0.8) | +2.7 (se 0.8) |
+| the weather adds | +1.8 | +2.4 (se 0.7) |
+| the opposition plan adds | +2.6 | +1.6 (se 0.8) |
+| all three | +4.7 | +6.2 (se 0.8) |
+
+Quick run after: favourites 70.1%, home 81.5%, away 67.1% (inside its two-error widening), within 7 25.7%, all three +5.4 (se 2.1). Both modes pass.
+
+bandcheck: 48.7 points, 6.39 tries, 53.6% home, 2.3% draws, 2.5% blowouts before; 48.3, 6.32, 53.5%, 2.1%, 2.7% after.
+
+### 2. The team talk (teamtalk.ts, teamtalkprobe, decisionprobe)
+The cap and both slopes are scaled by TALK_SCALE 0.95 (cap 0.096 to 0.0912). An underdog's downside stake TALK_UNDERDOG_DOWN goes from 0.75 to 3.0, because underdogs have more riding on the dressing room and a side already likely to lose has less win rate left to lose; the stakes bound TALK_CAP_MAX widens from 0.17 to 0.36. The upside is unchanged. decisionprobe's talk floor moves from 4.5 to 4.0.
+
+| teamtalkprobe, full run | before | after |
+|---|---|---|
+| even-game swing (band 8-20) | 20.2 to 20.9pp | 16.8pp |
+| favourites' swing | | 13.9pp |
+| a wrong talk costs an underdog / an even side | 6.5pp / 13.1pp | 13.2pp / 9.0pp |
+| the right talk lifts an underdog | | 3.6pp |
+| a habit of silence (limit 8) | 8.6pp | 3.9pp |
+
+decisionprobe, points a match the better call is worth (before is this branch on 12 Dec, after is the final tree): talk 4.57 to 5.21, tactic 4.08 to 3.74, subs 2.12 to 2.07, set piece 3.67 to 2.81, penalty 0.62 to 0.93, position 3.28 to 3.28, rest 0.90 to 0.29. Every check passes and none was loosened beyond the talk floor. The talk came out above the 4.2 the owner expected because the underdog's stake now counts for more in Bayonne's fixtures. Tactic, set piece and rest moved with the referee change (the same values on the referee commit alone), each within about one standard error (0.7 to 1.0).
+
+### 3. Dressing-room feuds (harmony.ts, gossip.ts)
+At most two new feuds a season in a content squad (CONTENT_FEUDS_A_SEASON). The count rides in the save, so a reload replays the same weeks, and the check comes after every draw the spark takes, so the week's stream is the same whether or not the cap holds a feud back. A sour room is not capped. bondsprobe passes.
+
+moodbite: seed 31 passes (3 new feuds in two seasons; 6 before). Seed 3 fails the floor: 0 new feuds in a content squad in two seasons (6 before). The cap cannot cause that, since it only acts from the third feud in a season: the referee change re-dealt the world, and over 97 weekly checks the smallest spark draw was 0.055 against SPARK_CONTENT 0.05. Not loosened. It needs the owner's call: a higher content rate now that the cap holds the top, a floor read over more worlds, or accept it.
+
+### 4. Save size (model/players.ts, save.ts and the readers)
+A career table keeps its newest five seasons as rows and packs the older ones of its twenty as [season, club, apps, tries, points] (careerPack). An injury log keeps its newest three and this season's whole and the rest of its twenty as season and weeks (injOld). The Player page, the totals, the scouts' durability read, the development timeline and every "has he played" check read them through careerTable and injuryRecord, so nothing a screen shows is lost. An older save is packed on load, and a packed field that cannot be read is dropped.
+
+| perfprobe | before | after |
+|---|---|---|
+| ten-season save, characters (limit 12,000,000) | 12,050,005 on the Gate, 12,023,058 on this branch | 11,428,701 |
+| fresh / 5 seasons / 10 seasons | | 6.59 / 10.24 / 10.90 MB |
+| growth, second five against first | | 0.18x |
+
+perfprobe's fresh-week timing check fails on this two-core workspace: 19.7x the calibration run against a limit of 17.3x after, and 18.5x on the untouched 45aa3cd. The week is no slower (274 to 280ms a week after, 289ms before). On the Gate, perfprobe's only reported failure was the save size.
+
+### 5. respectprobe
+Since the 11 Dec opposition reads, a coach who has read the manager's tape writes vsUser at any standing with respect 0. The probe now counts only respect plans (vsUser.r over 0), and its "without" arm takes off only the respect (the coach's own dials back, the read counters on top, r and the weak unit cleared), so both arms carry the same reads. No change to the game. Before: a new name had 45 "plans", all tape reads, and the check failed. After: low standing 0 plans in 90 matches, 0.0pp; high standing a plan in 81 of 90, 1.6pp of wins and 0.81 points of margin a match (floor 0.5).
+
+### 6. freeagentcap
+The stars-a-window-week average is pooled over three worlds (Northampton seeds 3, 4, 5), as econparity was on 12 Dec; the limit stays 7. Before: 7.13 on one world (5.93 on the commit before the alerts fix). After: 4.22 (by world 4.49, 3.87, 4.31), 33 at most against 35.
