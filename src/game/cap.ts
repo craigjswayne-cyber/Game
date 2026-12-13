@@ -59,8 +59,15 @@ import { t } from './i18n'
  * sport upward and never drops a club into breach for something it did not do.
  */
 
-/** A shade above the median club: most have room, the top of the league does not. */
-const CAP_OVER_MEDIAN = 1.16
+/** A shade above the median club: most have room, the top of the league does not.
+ *  1.145 from 1.16 (12 Dec 2026, owner): on the 2026-27 squads the Premiership's
+ *  biggest spender sat at 94% of a cap at 1.16, with room the rule says the top
+ *  of the league does not have (capprobe wants 95% or more). At 1.145 it is at
+ *  95%. A small economy shift: every division's median-rule cap is about 1.3%
+ *  lower, still floored so nobody opens in breach. 1.14 went further and left
+ *  13 of 123 clubs over the line after five seasons (capprobe's limit 12);
+ *  1.145 leaves 9 (6 at 1.16). */
+export const CAP_OVER_MEDIAN = 1.145
 
 /**
  * At world creation, the richest club in a division sits at most this far up its

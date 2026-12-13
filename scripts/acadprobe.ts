@@ -43,7 +43,14 @@ const clubs = Object.values(g.clubs)
 
 // ---- the squad is 27, in shape, everywhere ---------------------------------
 {
-  const sizes = clubs.map(c => academySquad(g, c).length)
+  // THE SCHOLARS, NOT THE MEN THE OPENING TRIM SENT DOWN (12 Dec 2026). Since
+  // 1.9.21 a club over the registration limit, or at it (OPEN_ROOM), sends its
+  // youngest real seniors to its own academy (newgame.ts trimToLimit), so Bath
+  // opens with 33 in the academy: 27 scholars and 6 men from its squad page.
+  // The generated intake is what this section measures, and those men carry
+  // `real` (they came from the squad pages); the scholars do not.
+  const scholars = (c: (typeof clubs)[number]) => academySquad(g, c).filter(p => !p.real)
+  const sizes = clubs.map(c => scholars(c).length)
   console.log(`academy sizes: ${Math.min(...sizes)}-${Math.max(...sizes)} across ${clubs.length} clubs`)
   ok(sizes.every(n => n === ACADEMY_SIZE), `every club carries exactly ${ACADEMY_SIZE} scholars`)
 
@@ -51,7 +58,7 @@ const clubs = Object.values(g.clubs)
   for (const p of ACAD_SHAPE) want[p] = (want[p] ?? 0) + 1
   const wrong = clubs.filter(c => {
     const have: Partial<Record<Pos, number>> = {}
-    for (const p of academySquad(g, c)) have[p.pos] = (have[p.pos] ?? 0) + 1
+    for (const p of scholars(c)) have[p.pos] = (have[p.pos] ?? 0) + 1
     return (Object.keys(want) as Pos[]).some(k => have[k] !== want[k])
   })
   ok(wrong.length === 0, `and in ACAD_SHAPE, not the seniors' gaps (${wrong.length} off-shape)`)

@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../../store'
 import { scrollContentTo } from '../pageReset'
 import AttrGrid, { bestInShirt } from '../AttrGrid'
-import { POS_ORDER, SEASON_WEEKS, careerRows, kickRecord, fmtMoney, fmtWage, shownMoney, injuryDesc, type GameState, type Player, type Pos, type TrainingFocus, contractYear, seasonLabel } from '../../game/model'
+import { POS_ORDER, SEASON_WEEKS, careerRows, careerTable, injuryRecord, kickRecord, fmtMoney, fmtWage, shownMoney, injuryDesc, type GameState, type Player, type Pos, type TrainingFocus, contractYear, seasonLabel } from '../../game/model'
 import { liveRivalBid } from '../../game/rivalbids'
 import { keepJoker, keepJokerTerms } from '../../game/joker'
-import { agreeFee, agreePreContract, askingPrice, buyTerm, buyTermsDemand, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, personalTermsDemand, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
+import { agreeFee, agreePreContract, askingPrice, buyTerm, buyTermsDemand, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
 import { openDate } from '../../game/window'
 import { FormPill, InjuryMark, PosBadge, SectionTitle, Stars, TwoStep, RewardedButton, spotNote } from '../components'
 import { deskNat, natBarOf, natCallUp, natDrop, natWindow } from '../../game/country'
@@ -406,7 +406,9 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             )
           })()}
           {(p.injLog?.length ?? 0) > 0 && (() => {
-            const log = p.injLog!
+            // the whole record, packed and whole (injuryRecord); the last
+            // three named below are always whole (injLog)
+            const log = injuryRecord(p)
             const weeks = log.reduce((s, e) => s + e.weeks, 0)
             const seasons = Math.max(1, game.season - log[0].s + 1)
             const perSeason = weeks / seasons
@@ -416,7 +418,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                 <div className="fact-label" style={{ marginTop: (p.ratings?.length ?? 0) > 0 ? 8 : 0 }}>{t('player.injuryRecord')}</div>
                 <div className="meta">{t('player.injuryTally', { n: log.length })}, {t('player.injuryWeeksOut', { n: weeks })} · <b>{t(read)}</b></div>
                 <div className="meta muted" style={{ fontSize: '0.75rem' }}>
-                  {log.slice(-3).reverse().map((e, i) => (
+                  {p.injLog!.slice(-3).reverse().map((e, i) => (
                     <span key={i}>{i > 0 ? ' · ' : ''}{injuryDesc({ desc: e.dk, dk: e.dk })} ({t('player.injWeeks', { n: e.weeks })})</span>
                   ))}
                 </div>
@@ -656,7 +658,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           <div className="tblwrap"><table className="dtable">
             <thead><tr><th>{t('player.colSeason')}</th><th>{t('player.colClub')}</th><th className="num">{t('club.colApps')}</th><th className="num">{t('club.colTries')}</th><th className="num">{t('squad.colPts')}</th></tr></thead>
             <tbody>
-              {[...p.career].reverse().map((c, i) => (
+              {[...careerTable(p)].reverse().map((c, i) => (
                 <tr key={i}>
                   <td>{seasonLabel(c.season)}</td>
                   <td>{game.clubs[c.clubId]?.short ?? c.clubId}</td>
@@ -693,7 +695,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             const r = agreeFee(game, p.id, counter)
             noteUse('bid')
             setMsg(r.msg); setCounter(r.counter ?? null)
-            if (r.ok) { setTermsFee(counter); setWage(personalTermsDemand(game, p)); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
+            if (r.ok) { setTermsFee(counter); setWage(buyTermsDemand(game, p, buyTerm(p))); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
             touch()
           }}>{t('player.meetTheirPrice', { fee: fmtMoney(counter) })}</button>
         )}
@@ -1145,7 +1147,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                 const r = agreeFee(game, p.id, ask)
                 noteUse('bid')
                 setMsg(r.msg); setCounter(r.counter ?? null)
-                if (r.ok) { setTermsFee(ask); setWage(personalTermsDemand(game, p)); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
+                if (r.ok) { setTermsFee(ask); setWage(buyTermsDemand(game, p, buyTerm(p))); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
                 touch()
               }}>
                 {ask > game.clubs[game.userClubId].budget
@@ -1235,7 +1237,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                     const r = agreeFee(game, p.id, bid)
                     noteUse('bid')
                     setMsg(r.msg); setCounter(r.counter ?? null); setBidding(false)
-                    if (r.ok) { setTermsFee(bid); setWage(personalTermsDemand(game, p)); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
+                    if (r.ok) { setTermsFee(bid); setWage(buyTermsDemand(game, p, buyTerm(p))); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
                     touch()
                   }}>{t('player.submitBid')}</button>
                 </div>

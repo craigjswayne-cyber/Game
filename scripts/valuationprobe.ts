@@ -30,6 +30,7 @@ import { devFactor } from '../src/game/rollover'
 import { counterIncomingOffer } from '../src/game/ai'
 import { SEASON_WEEKS } from '../src/game/model'
 import { MINUTES_CENTRE } from '../src/game/rollover/ageing'
+import { benchDrag } from '../src/game/attrtemplates'
 import type { Player, TransferOffer } from '../src/game/model'
 import { ok, done } from './lib/probe'
 
@@ -138,8 +139,12 @@ for (const seed of [9, 777]) {
   // the mean stays put: the minutes term averaged over the exact gate
   // population must sit on zero (MINUTES_CENTRE is that correction)
   const pop = Object.values(g.players).filter(p => !p.acad && p.age <= 23 && p.lastStarts != null)
-  const term = (ls: number) => (ls >= 10 ? 0.10 : ls <= 2 ? -0.10 : -0.012) - MINUTES_CENTRE
-  const m = mean(pop.map(p => term(p.lastStarts!)))
+  // the term as ageing.ts applies it: since 1.8.0 (E7) the no-minutes drag is
+  // scaled by the man's benchDrag (a professional loses less of it). The probe
+  // still read a flat -0.10 and so measured a term the game does not apply
+  // (-0.0136 on the 2026-27 squads, when the real term is near zero).
+  const term = (p: Player) => { const ls = p.lastStarts!; return (ls >= 10 ? 0.10 : ls <= 2 ? -0.10 * benchDrag(p) : -0.012) - MINUTES_CENTRE }
+  const m = mean(pop.map(term))
   ok(pop.length > 300, `the gate population is real: ${pop.length} young pros carried starts through the summer`)
   ok(Math.abs(m) < 0.01, `the minutes term is mean-neutral over them (${m.toFixed(4)})`)
 }

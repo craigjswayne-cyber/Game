@@ -4,7 +4,7 @@ import { healRetrains } from './retrain'
 import type { CareerRow, Club, FacilityId, GameState, Player } from './model'
 import { LEGEND_APPS, service } from './legends'
 import { migrateRivalBids } from './rivalbids'
-import { ATTR_KEYS, FACILITY_INFO, MAX_FACILITY, POS_ORDER, SEASON_WEEKS, WEEK_BASIS, emptyStats, finalVenue, foldCareer, initFacilities } from './model'
+import { ATTR_KEYS, FACILITY_INFO, MAX_FACILITY, POS_ORDER, SEASON_WEEKS, WEEK_BASIS, emptyStats, finalVenue, foldCareer, careerTable, initFacilities, logInjury } from './model'
 import { ensureCaptains } from './analysis'
 import { ACADEMY_MAX, ACADEMY_MIN, buildPlayer, deriveCaps, deriveHist, deriveTrait, peekPid, resetIds, playerWage } from './attributes'
 import { LEAGUE_DEFS, seedExClubs } from './newgame'
@@ -911,7 +911,22 @@ function migrateWorldRefs(s: GameState): void {
       p.careerOld = Array.isArray(p.careerOld) ? p.careerOld.filter(careerRow) : undefined
       if (!p.careerOld?.length) delete p.careerOld
     }
+    // THE SAVE'S SIZE (13 Dec, owner-approved: a ten-season save was
+    // 12,050,005 characters against perfprobe's 12,000,000). An older save's
+    // table is packed past its newest CAREER_FULL seasons (foldCareer) and
+    // its injury log past the newest INJ_FULL (logInjury); nothing is lost,
+    // the page reads both through careerTable and injuryRecord. A packed
+    // field that cannot be read is dropped rather than summed
+    if (p.careerPack != null) {
+      p.careerPack = Array.isArray(p.careerPack)
+        ? p.careerPack.filter(r => Array.isArray(r) && r.length === 5 && typeof r[1] === 'string' && [r[0], r[2], r[3], r[4]].every(Number.isFinite))
+        : undefined
+      if (!p.careerPack?.length) delete p.careerPack
+    }
+    if (p.injOld != null && (!Array.isArray(p.injOld) || p.injOld.length % 2 || !p.injOld.every(Number.isFinite))) delete p.injOld
+    if (p.injLog != null && !Array.isArray(p.injLog)) delete p.injLog
     foldCareer(p)
+    if (p.injLog?.length || p.injOld?.length) logInjury(p)
   }
   // the personal plans' second programme and tally (1.8.2): a plan entry that
   // is not an object, or a second programme that is not a programme (or is the
@@ -1229,7 +1244,7 @@ function migrateDialsAndRecords(s: GameState): void {
   // and a graduate yet to play is still where he graduated, or on loan from it
   for (const p of Object.values(s.players)) {
     if (!p?.homegrown || p.gradClub) continue
-    const first = Array.isArray(p.career) ? p.career[0] : undefined
+    const first = Array.isArray(p.career) ? careerTable(p)[0] : undefined
     const at = first?.clubId ?? p.loanFrom ?? p.clubId
     if (at) p.gradClub = at
     if (first && Number.isFinite(first.season)) p.gradS = first.season

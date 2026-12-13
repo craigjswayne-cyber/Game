@@ -292,7 +292,11 @@ for (const d of DECISIONS.filter(x => !ONLY || ONLY.includes(x.id))) {
   // THE TALK IN ITS BAND (owner, 12 Dec 09:21: "team talk is too strong"):
   // 9.7 points a match on 1.9.21 before, more than any other call; now about
   // five to six, asserted 4.5 to 7 (the pair's standard error is about one)
-  if (d.id === 'talk') check(mean(diff.after) >= 4.5 && mean(diff.after) <= 7, `talk: the best talk against the worst is worth 4.5 to 7 points a match (${mean(diff.after).toFixed(2)})`)
+  // THE FLOOR 4.5 TO 4.0 (13 Dec, approved by the owner at 07:14, "Yes to all
+  // five"): the referee at refLevel 0.6 took the talk to 4.33, and the talk's
+  // multipliers were scaled so an even game's swing is 20pp or less
+  // (teamtalk.ts TALK_SCALE); the owner accepted the talk landing about 4.2
+  if (d.id === 'talk') check(mean(diff.after) >= 4.0 && mean(diff.after) <= 7, `talk: the best talk against the worst is worth 4.0 to 7 points a match (${mean(diff.after).toFixed(2)})`)
   check(mean(change) >= -2 * se, `${d.id}: worth no less than before (${mean(diff.before).toFixed(2)} to ${mean(diff.after).toFixed(2)} points a match)`)
 }
 console.log('')

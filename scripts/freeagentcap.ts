@@ -25,7 +25,8 @@
  * from 75 (rivalbids.ts aiFreeAgents). Measured on 1.9.20 (this seed): 17.2
  * such men in the pool a window week on average, 69 at the worst week; on
  * 1.9.21, 3.6 and 27 (a world re-dealt by any change reads 3 to 6). Held
- * here: under 7 on average, and never 35.
+ * here: under 7 on average over three worlds (13 Dec, owner-approved; see
+ * below), and never 35.
  * The few left are men no board can carry the wage of.
  *
  * Run: npx vite-node scripts/freeagentcap.ts
@@ -53,20 +54,34 @@ for (const [club, gender, seed] of WORLDS) {
   ok(intl.length === 0, `${club}/${seed}: no international in the pool${intl.length ? ` (${intl.map(p => p.name).join(', ')})` : ''}`)
   ok(seniors.length >= 20, `${club}/${seed}: still somebody to sign (${seniors.length})`)
 }
+// THREE WORLDS, NOT ONE (13 Dec, approved by the owner at 07:14, "Yes to all
+// five"; the same remedy as econparity's on 12 Dec). One world's average is
+// one fixture list's dice: after the dressing-room alerts fix (de4ad67 to
+// 4fe63bd) seed 3 read 7.13 stars a window week against 5.93 before, with no
+// change to free agency, and over 16 worlds the mean was 5.66 after and 5.60
+// before, 2 and 3 worlds above 7. The claim is about the market, not one
+// world's seasons, so the average is pooled over three worlds (Northampton,
+// seeds 3 to 5); the limit stays 7, and the worst week of any world stays
+// under 35
 {
-  const g: GameState = newGame('northampton', 'Probe', 3)
   const intl = (p: { sq26?: boolean; caps?: number; ca: number }) => !!p.sq26 || ((p.caps ?? 0) >= 5 && p.ca >= 72)
-  let weeks = 0, sum = 0, most = 0, guard = 0
-  const names = new Set<string>()
-  while (g.season < 3 && guard++ < SEASON_WEEKS * 3 + 10) {
-    processWeekAndAdvance(g)
-    if (!windowOpen(g.week)) continue
-    const stars = Object.values(g.players).filter(p => p.clubId == null && !p.acad && !p.retiring && p.age <= 33 && (intl(p) || p.ca >= 80))
-    weeks++; sum += stars.length; most = Math.max(most, stars.length)
-    for (const p of stars) names.add(`${p.name} ${p.ca}`)
+  let weeks = 0, sum = 0, most = 0
+  const per: string[] = []
+  for (const seed of [3, 4, 5]) {
+    const g: GameState = newGame('northampton', 'Probe', seed)
+    let w = 0, s = 0, m = 0, guard = 0
+    const names = new Set<string>()
+    while (g.season < 3 && guard++ < SEASON_WEEKS * 3 + 10) {
+      processWeekAndAdvance(g)
+      if (!windowOpen(g.week)) continue
+      const stars = Object.values(g.players).filter(p => p.clubId == null && !p.acad && !p.retiring && p.age <= 33 && (intl(p) || p.ca >= 80))
+      w++; s += stars.length; m = Math.max(m, stars.length)
+      for (const p of stars) names.add(`${p.name} ${p.ca}`)
+    }
+    console.log(`  three seasons at Northampton, seed ${seed}: ${w} window weeks, internationals or 80+ in the pool ${(s / Math.max(1, w)).toFixed(2)} a week on average, ${m} at most (${[...names].slice(0, 6).join(', ')})`)
+    weeks += w; sum += s; most = Math.max(most, m); per.push((s / Math.max(1, w)).toFixed(2))
   }
-  console.log(`  three seasons at Northampton: ${weeks} window weeks, internationals or 80+ in the pool ${(sum / Math.max(1, weeks)).toFixed(2)} a week on average, ${most} at most (${[...names].slice(0, 6).join(', ')})`)
-  ok(most < 35, `never a crowd of stars in the pool at a window week (${most}; 69 on 1.9.20)`)
-  ok(sum / Math.max(1, weeks) < 7, `and few on average (${(sum / Math.max(1, weeks)).toFixed(2)} a window week; 17.2 on 1.9.20)`)
+  ok(most < 35, `never a crowd of stars in the pool at a window week (${most} at most over three worlds; 69 on 1.9.20)`)
+  ok(sum / Math.max(1, weeks) < 7, `and few on average (${(sum / Math.max(1, weeks)).toFixed(2)} a window week over three worlds, by world ${per.join(', ')}; 17.2 on 1.9.20)`)
 }
 done('FREE AGENT CAP', 'the first morning\'s free agents are average for the level, and none is an international')

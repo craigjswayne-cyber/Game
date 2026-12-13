@@ -176,9 +176,12 @@ says('medical joker', [`${WORD[JOKER_MIN_WEEKS]} weeks or more`, 'outside the sa
 says('play through it', [`last ${WORD[KNOCK_MAX_WEEKS]} weeks`, `${Math.round(flareChance(1) * 100)}% a match`,
   `${Math.round(flareChance(KNOCK_MAX_WEEKS) * 100)}% ${WORD[KNOCK_MAX_WEEKS]} weeks early`, 'head injury is never'],
   `the knock entry has the ${KNOCK_MAX_WEEKS}-week window, the ${Math.round(flareChance(1) * 100)}-${Math.round(flareChance(KNOCK_MAX_WEEKS) * 100)}% risk and the head rule`)
-ok(Math.round(1 / TMO_REVIEW) === 6 && Math.round(TMO_OVERTURN * 3) === 1,
-  `TMO_REVIEW (${TMO_REVIEW}) is "about one try in six" and TMO_OVERTURN (${TMO_OVERTURN}) "roughly a third"`)
-says('what is the tmo', ['one try in six', 'a third of those'], 'the TMO entry says a try can be ruled out, and how often')
+// TMO_OVERTURN went from 0.33 to 0.14 on 11 Dec (feedback "the TMO check is
+// always bad", scoring.ts); the handbook still said "roughly a third", in six
+// languages. The words now say one in seven, and the check follows the number.
+ok(Math.round(1 / TMO_REVIEW) === 6 && Math.round(1 / TMO_OVERTURN) === 7,
+  `TMO_REVIEW (${TMO_REVIEW}) is "about one try in six" and TMO_OVERTURN (${TMO_OVERTURN}) "about one in seven"`)
+says('what is the tmo', ['one try in six', 'one in seven of those'], 'the TMO entry says a try can be ruled out, and how often')
 says('sway the referee', ['crowd, not the referee'], 'the crowd entry puts the lean on the crowd, not a named official')
 
 if (fails) { console.error(`\nHANDBOOK PROBE: ${fails} failures`); process.exit(1) }

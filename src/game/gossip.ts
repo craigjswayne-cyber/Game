@@ -9,7 +9,7 @@ import { clamp, gauss, pick, shuffled, type Rng } from './rng'
 import { t, tIn, type Vars } from './i18n'
 import { nextTelling } from './tellings'
 import { JANUARY_SHUT, nextWeek, prevWeek, windowOpen as dealWeek } from './window'
-import { SPARK_CONTENT, SPARK_SOUR, feudMood, moodSwitch } from './harmony'
+import { CONTENT_FEUDS_A_SEASON, SPARK_CONTENT, SPARK_SOUR, feudMood, moodSwitch } from './harmony'
 
 /** File a Wire story.
  *
@@ -208,6 +208,22 @@ function dressingRoomFallout(state: GameState, rng: Rng) {
     break
   }
   if (!pair) return
+  // AT MOST TWO A SEASON IN A CONTENT ROOM (13 Dec, approved by the owner at
+  // 07:14, "Yes to all five"). SPARK_CONTENT 0.05 a week made about 2.2 new
+  // feuds a season in a content squad, and some worlds' dice ran to four or
+  // five in two seasons (moodbite: 4 of 16 worlds past its 5), more than the
+  // "occasional" the owner asked for on 11 Dec. The count rides in the save
+  // (a soft field, like the feuds themselves), so a reload replays the same
+  // weeks, and the check comes after every draw the spark takes, so the
+  // week's stream is the same whether or not the cap holds it back. A sour
+  // room (two unhappy men who clash) is not capped: that is the mood talking
+  const cap = state as GameState & { contentFeuds?: { s: number; n: number } }
+  const content = moodSwitch.on && !anySour
+  if (content) {
+    if (cap.contentFeuds?.s !== state.season) cap.contentFeuds = { s: state.season, n: 0 }
+    if (cap.contentFeuds.n >= CONTENT_FEUDS_A_SEASON) return
+    cap.contentFeuds.n++
+  }
   const [a, b] = pair
   active.push({ a: a.id, b: b.id, week: state.week })
   a.morale = clamp(a.morale - 0.9, 1, 10)

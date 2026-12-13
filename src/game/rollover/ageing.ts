@@ -15,7 +15,10 @@ import { activePlan } from '../season/training'
 
 /** The minutes term's centring, so the young pros' growth mean is unmoved
  *  (valuationprobe holds it). */
-export const MINUTES_CENTRE = 0.015
+// 0.005 from 0.015 (12 Dec 2026): valuationprobe now reads the term as this
+// file applies it (the no-minutes drag scaled by benchDrag since 1.8.0), and
+// on the 2026-27 squads that mean was -0.0100. Re-centred by that much.
+export const MINUTES_CENTRE = 0.005
 import { RIFT_DEV, riftDrag } from '../staffrift'
 import { forget } from './registry'
 

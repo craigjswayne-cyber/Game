@@ -522,7 +522,13 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
       // x1.03 on our OWN unit of the same name, so a read of their defence
       // lifted our defence as well as our attack: one read paid twice, once
       // on a unit it had nothing to do with.
-      const homework = 0.09 * prepF
+      // 0.13 from 12 Dec 2026 (CI fix after the owner's match-engine
+      // rebalance): TANK_K 1.0, FIT_W 0.3 and the craft floor at 50 made a
+      // fitness week worth more again, the same collapse as 16D, 1.8.0 and
+      // 1.8.14, and following sound reads read -22.9 points a season against
+      // always preparing fitness (GitHub Gate, 48 seasons). Following a sound
+      // read has to beat the safe default, so the homework rises with it.
+      const homework = ANALYST_K.homework * prepF
       side.units[EXPLOITED_BY[read.unit]] *= 1 + homework
     }
   }
@@ -669,3 +675,8 @@ export function tryScorer(state: GameState, side: SideCtx, rng: Rng): Player | n
   })
   return wpick(rng, ps, w)
 }
+
+/** The analyst's homework (applyModifiers): what a sound read, acted on, adds
+ *  to the unit that attacks the soft spot. An object so a probe can measure
+ *  it at other values; the game never writes it. */
+export const ANALYST_K = { homework: 0.13 }

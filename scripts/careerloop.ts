@@ -256,7 +256,11 @@ console.log('\n--- 6. the wider world')
   ok(g.natRank.ENG === 80 && g.natRank.FRA === 80, 'a World Championship draw between equals moves nothing')
   g.natRank = { ENG: 80, FRA: 80 }
   updateNatRank(g, fx('aut', 20, 20))
-  ok(g.natRank.ENG < 80, 'a home draw between equals still costs the hosts')
+  // World Rugby removed the home weighting from 1 July 2026 (natrank.ts
+  // HOME_EDGE 0, 1.9.21): where a Test is played has no bearing on the
+  // exchange, so a home draw between equals now moves nothing, as at a World
+  // Championship. The old claim (it cost the hosts) was the pre-July rule.
+  ok(g.natRank.ENG === 80 && g.natRank.FRA === 80, 'a home draw between equals moves nothing either (no home weighting since July 2026)')
 }
 
 // ---- 7. the news: variety, not volume (1.8.1) -------------------------------

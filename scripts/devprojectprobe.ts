@@ -161,7 +161,13 @@ console.log('--- 2. the drivers pull the right way, and are bounded')
   h.clubs[h.userClubId].tactic.lineup = lu
   ok(own === 0 && wrong < alt && alt < 0, `position: his own shirt ${own}, a second shirt ${alt}, a wrong one ${wrong}`)
   // style fit: dials that reward his quick group, then his slow one
-  const fitMan = Object.values(h.players).find(p => mine(p) && learning(h.seed, p).quick === 'attack' && learning(h.seed, p).slow === 'setpiece')
+  // in his squad if there is one; the 2026-27 squads left the user's club
+  // without this profile on this seed, so otherwise the first such man in the
+  // world, read as if he were on the manager's books (styleFit reads only his
+  // club's dials and his own learning)
+  const profile = (p: Player) => learning(h.seed, p).quick === 'attack' && learning(h.seed, p).slow === 'setpiece'
+  const found = Object.values(h.players).find(p => mine(p) && profile(p)) ?? Object.values(h.players).find(p => !!p.clubId && profile(p))
+  const fitMan = found ? { ...found, clubId: h.userClubId } : undefined
   if (fitMan) {
     const tc = h.clubs[h.userClubId].tactic
     const keep = { ...tc }

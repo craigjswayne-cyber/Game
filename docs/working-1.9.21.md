@@ -682,3 +682,172 @@ Final build, all on this tree: typecheck, lint, build passed; vitest full run 71
 
 - Owner's call: merge everything done for release tonight. The misses listed in the section above ship as known and are written down there: close games 22.4% against the floor of 24, the referee's upset effect not clearly above zero (+1.2, se 0.8), three teamtalkprobe balance checks, and one seasonswing seed where Toulouse's manager is sacked the season after a title. They are first in line for 1.9.22.
 - Player report (12 Dec): "I bought the one time salary cap remover. The purchase has not been applied to the save." The purchase had worked; buying only granted the entitlement, and the save needed a second tap on "Activate on this career". A purchase made with a career open now signs the charter on that career at once (Supporter row and the Boardroom desk). The two-tap Activate stays for a receipt already owned and a new save.
+
+## CI regressions after the 12 Dec merge
+
+The Gate on the merge of PR #141 failed 14 engine probes that were green before it (storeprobe fixed in #142). Branch ci-fix-1921. Each was run locally on main, and where needed on the commit before the merge, to tell a bug from a figure the owner moved on purpose.
+
+### Real bugs, fixed in the code
+- **depthprobe** (selection.ts teamUnits): the new out-of-position factor charged a tighthead at loosehead (effAt reads the other prop shirt as a neighbouring position, 0.9 of himself) and stacked on the specialist charge for a non-specialist prop (16% on the scrum became more). A prop now pays nothing in either prop shirt, and in the unit a specialist charge already covers (the props' and hooker's scrum, the hooker's lineout, the nine's attack and kicking) the specialist charge is his out-of-position cost; his other units still pay OUT_POS_K. Fingerprint unchanged.
+- **analystprobe** (setup.ts, homework 0.09 to 0.13, now ANALYST_K): the fatigue settings (TANK_K 1.0, FIT_W 0.3, craft floor 50) made a fitness week worth more again, and following sound reads read -22.9 points a season against always preparing fitness. The same collapse as 16D, 1.8.0 and 1.8.14, with the same remedy. At 0.13: +29.4 over 48 seasons, ahead in 33.
+- **careerarcprobe** (chairman.ts demandedFinish): the new squad-rank aim sat behind the career arc's probe switch, so with the arc off the board read its old stature aim and with it on the squad-rank aim; the two worlds' boards differed from week one, which moved the shared id counter by 32 and the fixtures from week 33. The rung is the board's rule and now stands either way; only the kind of job is the arc's. 0 and identical over 58 weeks.
+- **commvoiceprobe** (scoring.ts): a conversion's words are drawn on the match's dice and never went through the commentary's memory, so two conversions a few lines apart could read the same. More tries close together (the bin's gap, the chase) took repeats from 0.94% to 1.03%. After the draw the next fresh line in the bank is used, so the stream is untouched: 0.79%.
+
+### The owner's changes, bands moved with a reason in the probe
+- **fatiguecap**: fresh 50s against tired 75s win 22.5% (35%) and 23.0% (25%), from 9.0% and 11.0%, by the 12 Dec fatigue call. Bound 22 to 28; the floor still cuts it from 35.5% and 44.5% with no floor.
+- **auditprobe**: game management from the 48th minute takes late tries away by design (24.5% after the hour, 25.2% without it). The fatigue floor of 25.0% is now asserted with management off; with it on, the probe asserts it stays above flat play (23.7%).
+- **careerarcprobe, the newcomer's aim**: the 12 Dec rule says a newcomer asks no more than its squad can give, so the check that it asks more than its stature is turned round with the rule.
+- **chargeprobe**: the edge's power and the bin put more tries in one-sided games (8,271 to 8,566 tries over the 1,200 matches) and the long tail of lines with them. The band's top moves from 165 to 170 lines, 95% still required; the mean is 148.7 (147.6).
+- **packprobe**: the side that makes no changes, the drain itself, is unchanged (36.6 against 36.9). The home side's figure includes the AI's bench, which now makes 6.3 changes a match (6.0), so it ends fresher: its baseline moves from 53.3 to 56.1, same width.
+
+### Neither: probes made steadier, band unchanged
+- **awaymoraleprobe**: the stream picked a man with 4 games of 6, inside the bench drag's three-game grace for the first week, so he paid one week where the claim is about two. The probe now picks a man the drag applies to from week one.
+- **econparity**: the women's step against the men's read 1.40 on one world (1.35 before the merge); with the board change reverted it still read 1.40, so it is the season's results moving one median club's budget by £100k. Seeds 100 to 102 read 1.30, 1.38, 1.37. The step is now the mean over seeds 99 to 101; the band stays 0.7 to 1.4.
+- **starveprobe**: starve was +2.94 a match against +1.96 for the best other plan on the merge, about one standard error. On this branch it reads +1.10 against +4.78 and passes. No change made.
+- **pointsprobe**: on the merge the empty ground's board sat 4.0 points above the full one where the football was equal (7 worlds); with the board change reverted it read 4.2, so the board change is not the cause. On this branch it passes (-28.1 over 5 like worlds). No change made; the claim rests on few worlds and is worth a bigger sample in 1.9.22.
+
+### Still failing, as shipped
+- **favprobe** (full run): close games 23.0% against the floor of 24 and the referee +1.2 (se 0.8), the two misses the owner shipped as known. The weather (+1.8) and the plan (+2.6) pass, all three +4.7. The Gate runs it with PROBE_QUICK (2 sets, 300 matches), where the per-source checks cannot reach two standard errors; not changed. Bands: favourites 70.1% (70.5 on the merge), home 77.7% (77.4), away 71.5% (73.8), all inside.
+
+### Checks
+On this branch: typecheck, lint, build passed; vitest 715 of 715 (100 files); fingerprint unchanged; bandcheck 48.7 points, 6.38 tries, 53.8% home, 2.4% draws, 2.5% blowouts (all inside); decisionprobe, cardsprobe, depthprobe, analystprobe, careerarcprobe, econparity, awaymoraleprobe, packprobe, pointsprobe, starveprobe, chargeprobe, commvoiceprobe, fatiguecap, auditprobe passed; favprobe failed the two known misses above; suite.sh smoke passed (11 of 11). decisionprobe, points a match: talk 4.57, tactic 4.08, subs 2.12, set piece 3.67, penalty 0.62, position 3.28, rest 0.90.
+
+### Probes already failing on main (owner, 21:33: "All issues should be fixed")
+Fixed in the code:
+- **sheetprobe**: the opening trim (trimToLimit) sends men to the academy after the sheets are picked and left their shirt empty (Bath opened with shirt 19 blank). The hole is now repaired at once (repairSheet, no draw). Fingerprint unchanged.
+- **rivalbidprobe**: the Player screen filled the terms box with personalTermsDemand, but signOnTerms judges against buyTermsDemand (rounded up to £50), so offering exactly what the camp opened at could be turned down as too low. The box now opens at buyTermsDemand; the probe offers that figure.
+- **frenchprobe**: ten French entries had a breakable space before : ! ? (no-break space now).
+- **handbookprobe**: the TMO entry still said "roughly a third" are chalked off; TMO_OVERTURN has been 0.14 since 11 Dec. Six languages now say about one in seven.
+- **valuationprobe**: the probe computed the minutes term with a flat -0.10 for a man with two starts or fewer, but ageing.ts has scaled that by his benchDrag since 1.8.0. Read as the game applies it, the term averaged -0.0100 on the 2026-27 young pros; MINUTES_CENTRE 0.015 to 0.005 puts it at 0.0000. (A first attempt at 0.0015, centred on the probe's old formula, pushed freeagentcap over its bounds, 9.27 stars a window week against 7; at 0.005 it reads 5.93.)
+Stale expectations, with the reason in each probe:
+- **fixprobe**: the kicking order moved to Leadership on the Team screen on 11 Dec; the probe's list of controls now knows it.
+- **careerloop**: World Rugby dropped the home weighting from 1 July 2026 (natrank.ts HOME_EDGE 0), so a home draw between equals moves nothing.
+- **billprobe**: seed 77's ninth league match is now a derby, which rightly outranks the run; the probe finds a world where it is not.
+- **acadprobe**: since the opening trim, an academy holds 27 scholars plus the real seniors sent down (Bath 33 = 27 + 6); the probe counts the scholars.
+- **devprojectprobe**: the user's squad no longer has a quick handler slow at the set piece; the probe takes the first in the world.
+- **exileprobe**: the sacked manager's physio was checked against a fixed 25-point week; this man's own recovery is 26. Now paired: a level-3 physio and none give the same week (66 and 66).
+Not fixed tonight, needing the owner's call:
+- **teamtalkprobe** (3 balance checks) and **favprobe** (close games, the referee): the misses shipped as known at 17:28; they need tuning runs against decisionprobe.
+- **capprobe** (fixed later on the owner's order): CAP_OVER_MEDIAN 1.16 to 1.145, a small economy shift. Every division's median-rule cap is about 1.3% lower; the opening floor still keeps every club out of breach. The Premiership's biggest spender is now at 95% (94%). 1.14 left 13 of 123 clubs over the line after five seasons (limit 12); 1.145 leaves 9 (6 at 1.16). The probe now reads the constant instead of a hard-coded 1.16. econparity, freeagentcap, hoardprobe and squad2627probe pass with it.
+
+### favprobe and teamtalkprobe, tried and not changed
+- **favprobe**: with STRENGTH.refLevel 0.6 (from 0.33) the referee adds +2.7 points of upsets (se 0.8) and every check passes, close games included; but favourites fall to 68.6% and away to 69.2%, under the 70-75 and 71-78 bands (they pass only by the probe's one-standard-error widening). refLevel 0.45 moved the referee only to +1.3. Adding pow 3.0 and more game management did not bring favourites back (68.5%) and the plan dropped to +1.5. Every extra point of upsets from a source comes off the favourites, the trade written down at 09:21; not changed without the owner's choice between the two.
+- **teamtalkprobe**: the even-game swing (20.9pp), a wrong talk costing an underdog less than an even side (6.5pp against 12.8pp) and a habit of silence costing 8.6pp (limit 8) all come from the edge's power of 2.8 amplifying small multipliers. Each needs tuning runs against decisionprobe's talk band; not changed tonight.
+
+### The four Gate failures on de4ad67 (13 Dec)
+- **bondsprobe**, fixed in the code (alerts.ts). The dressing-room alerts (low morale, try drought, slump, 1.9.13) only tell the manager what the week holds, but each took a whole id from state.nextId. The ledger lifts a man's morale in one twin and not the other, so a low-morale alert fired in one world only (w0.44) and the knockout ties minted after it carried different ids, while every AI result in the run matched. The prop fix in selection.ts (a8c110c) moved the stream so this landed after the last AI result; on main the twins part earlier (w0.38) and the list check is skipped. The alerts now file on a held id (heldnews.ts), like memory, bonds, room and fallout. Fingerprint unchanged.
+- **moodbite**, not caused by a commit. The content room's feud count is dice: over 16 worlds (two seasons, mood held at 7.5) main and this branch both average 4.4 new feuds, and 4 of 16 go past the probe's 5 on each; every code change only moves which worlds those are (seed 3 read 5 on main, 6, 6, 5, 8, 8, 8 across this branch's commits, 6 after the alerts fix, and seed 31 now 6). SPARK_CONTENT 0.05 makes 2.2 a season, above the "about 1.7" first measured; 0.04 and 0.035 averaged 3.8 and 3.6 and still left seed 31 at 6. Not changed: it needs the owner's call (a lower rate, a cap of two a season, or more worlds in the probe).
+- **perfprobe**, failing on every Gate since 11 Dec 12:35, not this branch. The ten-season save is 12,050,005 characters against a limit of 12,000,000 (11.49 in the probe's MB, which divides by 1,048,576). On 10 Dec it was 11,989,137; the 61k is careers and injury logs (more men with longer records), no new field. Not changed.
+- **respectprobe**, failing on every Gate since 11 Dec 12:35, not this branch. Since the owner's 11 Dec reads (counterStyle, habitRead, facetRead), a coach writes vsUser at any standing when he has read the manager's tape, and the probe counts any vsUser as a respect plan and takes the reads off with the plan in its "without" arm. So a new name's 45 "plans" are tape reads at respect 0, and the 1.3pp is what the reads cost him. A stale measurement after an owner-approved change; not changed.
+- **freeagentcap** failed on the Gate after the alerts fix (7.13 stars a window week, limit 7; 5.93 on de4ad67). One world, and dice: over 16 worlds the mean is 5.66 after the fix and 5.60 before, 2 and 3 worlds above 7. Not changed.
+Checks after the fix: typecheck, lint passed; vitest 715 of 715 (100 files); fingerprint unchanged; bandcheck 48.7 points, 6.39 tries, 53.6% home, 2.3% draws, 2.5% blowouts; decisionprobe, cardsprobe, capprobe, sheetprobe, analystprobe (+31.5 over 48 seasons), careerarcprobe, depthprobe and bondsprobe passed.
+
+## Owner approvals, 13 Dec 07:14
+
+The owner approved six changes in chat on 13 Dec at 07:14: "Yes to 68%" for the referee and the favourites' bands, then "Yes to all five" for the other five. Each is a separate commit on ci-fix-1921, with the approval and the reason written into the code or probe it changes.
+
+### 1. The referee helps cause upsets (tick.ts, favprobe, fingerprint)
+STRENGTH.refLevel 0.33 to 0.6, by the owner's 12 Dec 09:23 rule that the referee helps cause upsets. Every extra point of upsets comes off the favourites, so favprobe's bands move: favourites 68-74% (was 70-75), away 69-77% (was 71-78), home stays 77-83%. Quick mode (the Gate's PROBE_QUICK run: 300 matches, 2 sets of dice) now asserts the three sources together and the bands; one source's paired difference has a standard error of about 1.6 points there, so a source adding 2 to 3 points cannot clear two standard errors (the weather read -0.6, se 1.6). Each source on its own is still checked in the full run. Fingerprint rebaselined: three of six results move.
+
+| favprobe, full run | before (this branch, 12 Dec) | after |
+|---|---|---|
+| favourites (gap over 1.5) | 70.1% | 68.6% |
+| home clearly stronger | 77.7% | 78.8% |
+| away clearly stronger | 71.5% | 69.2% |
+| within 7 (floor 24%) | 23.0% | 27.1% |
+| the referee adds | +1.2 (se 0.8) | +2.7 (se 0.8) |
+| the weather adds | +1.8 | +2.4 (se 0.7) |
+| the opposition plan adds | +2.6 | +1.6 (se 0.8) |
+| all three | +4.7 | +6.2 (se 0.8) |
+
+Quick run after: favourites 70.1%, home 81.5%, away 67.1% (inside its two-error widening), within 7 25.7%, all three +5.4 (se 2.1). Both modes pass.
+
+bandcheck: 48.7 points, 6.39 tries, 53.6% home, 2.3% draws, 2.5% blowouts before; 48.3, 6.32, 53.5%, 2.1%, 2.7% after.
+
+### 2. The team talk (teamtalk.ts, teamtalkprobe, decisionprobe)
+The cap and both slopes are scaled by TALK_SCALE 0.95 (cap 0.096 to 0.0912). An underdog's downside stake TALK_UNDERDOG_DOWN goes from 0.75 to 3.0, because underdogs have more riding on the dressing room and a side already likely to lose has less win rate left to lose; the stakes bound TALK_CAP_MAX widens from 0.17 to 0.36. The upside is unchanged. decisionprobe's talk floor moves from 4.5 to 4.0.
+
+| teamtalkprobe, full run | before | after |
+|---|---|---|
+| even-game swing (band 8-20) | 20.2 to 20.9pp | 16.8pp |
+| favourites' swing | | 13.9pp |
+| a wrong talk costs an underdog / an even side | 6.5pp / 13.1pp | 13.2pp / 9.0pp |
+| the right talk lifts an underdog | | 3.6pp |
+| a habit of silence (limit 8) | 8.6pp | 3.9pp |
+
+decisionprobe, points a match the better call is worth (before is this branch on 12 Dec, after is the final tree): talk 4.57 to 5.21, tactic 4.08 to 3.74, subs 2.12 to 2.07, set piece 3.67 to 2.81, penalty 0.62 to 0.93, position 3.28 to 3.28, rest 0.90 to 0.29. Every check passes and none was loosened beyond the talk floor. The talk came out above the 4.2 the owner expected because the underdog's stake now counts for more in Bayonne's fixtures. Tactic, set piece and rest moved with the referee change (the same values on the referee commit alone), each within about one standard error (0.7 to 1.0).
+
+### 3. Dressing-room feuds (harmony.ts, gossip.ts)
+At most two new feuds a season in a content squad (CONTENT_FEUDS_A_SEASON). The count rides in the save, so a reload replays the same weeks, and the check comes after every draw the spark takes, so the week's stream is the same whether or not the cap holds a feud back. A sour room is not capped. bondsprobe passes.
+
+moodbite: seed 31 passes (3 new feuds in two seasons; 6 before). Seed 3 fails the floor: 0 new feuds in a content squad in two seasons (6 before). The cap cannot cause that, since it only acts from the third feud in a season: the referee change re-dealt the world, and over 97 weekly checks the smallest spark draw was 0.055 against SPARK_CONTENT 0.05. Not loosened. It needs the owner's call: a higher content rate now that the cap holds the top, a floor read over more worlds, or accept it.
+
+### 4. Save size (model/players.ts, save.ts and the readers)
+A career table keeps its newest five seasons as rows and packs the older ones of its twenty as [season, club, apps, tries, points] (careerPack). An injury log keeps its newest three and this season's whole and the rest of its twenty as season and weeks (injOld). The Player page, the totals, the scouts' durability read, the development timeline and every "has he played" check read them through careerTable and injuryRecord, so nothing a screen shows is lost. An older save is packed on load, and a packed field that cannot be read is dropped.
+
+| perfprobe | before | after |
+|---|---|---|
+| ten-season save, characters (limit 12,000,000) | 12,050,005 on the Gate, 12,023,058 on this branch | 11,428,701 |
+| fresh / 5 seasons / 10 seasons | | 6.59 / 10.24 / 10.90 MB |
+| growth, second five against first | | 0.18x |
+
+perfprobe's fresh-week timing check fails on this two-core workspace: 19.7x the calibration run against a limit of 17.3x after, and 18.5x on the untouched 45aa3cd. The week is no slower (274 to 280ms a week after, 289ms before). On the Gate, perfprobe's only reported failure was the save size.
+
+### 5. respectprobe
+Since the 11 Dec opposition reads, a coach who has read the manager's tape writes vsUser at any standing with respect 0. The probe now counts only respect plans (vsUser.r over 0), and its "without" arm takes off only the respect (the coach's own dials back, the read counters on top, r and the weak unit cleared), so both arms carry the same reads. No change to the game. Before: a new name had 45 "plans", all tape reads, and the check failed. After: low standing 0 plans in 90 matches, 0.0pp; high standing a plan in 81 of 90, 1.6pp of wins and 0.81 points of margin a match (floor 0.5).
+
+### 6. freeagentcap
+The stars-a-window-week average is pooled over three worlds (Northampton seeds 3, 4, 5), as econparity was on 12 Dec; the limit stays 7. Before: 7.13 on one world (5.93 on the commit before the alerts fix). After: 4.22 (by world 4.49, 3.87, 4.31), 33 at most against 35.
+
+### Checks
+On the final tree: typecheck, lint, build passed; vitest 715 of 715 (100 files); fingerprint passed (rebaselined on the referee commit); bandcheck 48.3 points, 6.32 tries, 53.5% home, 2.1% draws, 2.7% blowouts; decisionprobe passed (numbers above); favprobe passed in full and quick mode; teamtalkprobe, bondsprobe, respectprobe, freeagentcap, econparity (the women's step 1.38 of the men's), cardsprobe (0.111 reds, 1.51 yellows a match), capprobe, resumeprobe, replayprobe, savefuzz and the save vitest files passed; suite.sh smoke passed (11 of 11). Failing: moodbite on seed 3's floor and perfprobe's fresh-week timing on this workspace, both written down above.
+
+## Gate round 3, 13 Dec
+
+The Gate on 5085879 (run 49087224292) failed nine probes. Note: the round's brief had two lines swapped; on the Gate "the right play is worth more than the wrong one over a match" is tapplayprobe's and "and one where it only stood almost always does too (3/4)" is fwdpassprobe's. Probes run with PROBE_QUICK, as the Gate runs them, unless said.
+
+### Fixed in the code
+- **savedetprobe** (model/players.ts logInjury, save.ts). The injury log keeps every injury from "this season" whole, but the game drew that line at the entry's own season and the load repair at the calendar's. A man last hurt in season 1 and loaded in season 2 had his season-1 entries packed on load and not in the game played straight through. The line is now the season of the newest entry, in the game and on load alike: on a save of this build the repair changes nothing, and an older save is packed by the game's own rule. No draw moves. Identical over 30 weeks with a save and load every week; fingerprint unchanged.
+- **perfprobe** (selection.ts, habits.ts, devproject.ts, field.ts). Not one hot new path: this branch's week read 4 to 8% slower than 45aa3cd's here, inside the box's noise, and the career and injury helpers, the feud cap and the commentary memory do not show in a profile. A season's profile put 14% of the week in rebuilding units when a side's men change (about 29,000 rebuilds a season, the same on 45aa3cd). teamUnits now works each shirt's condition, form, sharpness, match-day and position factors out once a rebuild, not at each of its eighty attribute reads (the product in the same order, so the same to the last bit); a man's habits and his learning profile, pure hashes read every rebuild and every week, are kept per world's seed; the tackle count sums its weights once a tick. The whole state after 60 weeks hashes the same before and after. Fresh week 16.67x and, on the final tree, 16.47x the calibration run (limit 17.3x, unchanged; 19.7x before on this box, 18.1 to 19.8x on 45aa3cd).
+- **fwdpassprobe** (scoring.ts). A forward-pass try that stood took the ordinary review's verdict draw and set it aside, so a try the TMO would have chalked off for something else (TMO_OVERTURN, 14% of those he looks at) stood with the forward pass on and was chalked off with it off. That verdict is now read: such a try is ruled out with the pass. The same draws, so the stream holds; a forward pass that stands can no longer change a score. 70 of 73 ruled out (95.9%, band 90 +/- 14), stood-only matches 3 of 3 the same (3 of 4).
+- **decisionprobe rest and auditprobe** (tick.ts; bisected: green on 45aa3cd, moved on 072eeed alone). The edge's power was taken on att/def, which carry the legs (eF) as well as the craft (units). At refLevel 0.6 a strict referee, one match in three, took that power from 1.8 to 0.12, so a fresher side's legs counted for next to nothing: the rested XV, the bench and the tired defence of the last quarter all lost their edge. Now the craft reads the full level (weather and referee, as approved) and the legs the weather's level only: a stop-start game does not make tired men fresh. Fingerprint rebaselined, one of six moves.
+
+| after the legs fix | before (5085879) | after |
+|---|---|---|
+| decisionprobe rest, quick / full | -0.32 (Gate) / 0.29 | +0.31 (se 1.27) / 0.45 (se 0.86) |
+| decisionprobe talk, quick / full (4.0-7) | | 4.22 / 4.77 |
+| decisionprobe position, tactic (full) | 3.28, 3.74 | 3.43, 3.70 |
+| auditprobe, after the hour, management off (floor 25.0) | 24.9% | 25.0% (passes) |
+| favprobe full: favourites (68-74), home, away | 68.6%, 78.8%, 69.2% | 68.1%, 79.4%, 70.8% |
+| favprobe full: within 7 (floor 24), all three sources | 27.1%, +6.2 | 24.9%, +6.6 (se 0.8) |
+| favprobe quick: favourites, within 7, all three | 70.1%, 25.7%, +5.4 | 71.3%, 25.7%, +4.2 (se 2.1) |
+| bandcheck: points, tries, home, draws, blowouts | 48.3, 6.32, 53.5%, 2.1%, 2.7% | 48.2, 6.32, 54.7%, 2.3%, 2.5% |
+
+Rest is positive in both modes but still small, under one standard error in the quick run. Favourites (68.1%), close games (24.9%) and bandcheck's points (48.2) all sit near their edges.
+
+### Passing now, without a fix of their own
+- **legsprobe**. Not fatigue and not the injury log: in the re-dealt world the camp bug (gossip.ts sicknessSweep, 4.5% a week, 12 to 22 points off two to four men) hit Fischetti and Langdon in the week after the friendly, 48 to 62 and 57 where the rest reached 77 to 100. The legs fix re-dealt the stream and the bug no longer lands that week: 77%, nobody under the flag. Nothing in the code was changed for it; any later change to the stream can bring the bug back into that week. It needs the owner's call (keep the sweep as it is, keep it off men in the week after a match, or let the probe skip men the bug hit).
+- **moodbite**. Re-dealt by the legs fix: seed 3 has 3 new feuds in two seasons, seed 31 has 4 (1 to 5 wanted; full run passed). No change to the content rate: with the cap holding the top at two a season, the floor's miss at SPARK_CONTENT 0.05 is about 0.95^97, under 1% of worlds.
+
+### Still failing: tapplayprobe, over a match
+Bisected: right minus wrong +0.64 on 45aa3cd, -0.53 on 072eeed, -0.76 (se 0.56) on the final tree (240 pairs: no play -6.26, the right play -1.21, the wrong one -0.45). The play itself works: section 2 passes (the right play +12.7% on the tap's chance, the wrong one -3.3%), and over the match the right play scores 0.65 tap tries against 0.46 with no play and 0.42 with the wrong one. Those extra tries do not reach the margin: the score-led levellers (game management from the 48th minute, the chase, the trailing lift) give most of a trailing side's try back, so the true gap over a match is under one standard error and the referee change re-dealt it negative. Taking the play off the open red-zone ticks was tried (-0.23, se 0.39) and is not the cause. Not changed: a code fix means a stronger tap play (section 2 caps it at fifteen points of the chance) or softer levellers, both balance calls for the owner, or fishing for a stream that lands the coin heads.
+
+### Checks
+On the final tree: typecheck, lint, build passed; vitest 715 of 715 (100 files); fingerprint passed (rebaselined, reason above EXPECTED); bandcheck passed (48.2 points, 6.32 tries, 54.7% home, 2.3% draws, 2.5% blowouts); decisionprobe passed in quick and full mode (talk 4.22 / 4.77); favprobe passed in quick and full mode; teamtalkprobe (even-game swing 14.4pp, favourites 12.5pp, a wrong talk costs an underdog 14.2pp against 9.0pp, the right one lifts an underdog 4.6pp), bondsprobe, respectprobe, freeagentcap (5.66 a window week over three worlds), capprobe, cardsprobe (1.44 yellows, 0.130 reds a match) passed; savedetprobe, perfprobe, legsprobe, fwdpassprobe, auditprobe and moodbite (full) passed; tapplayprobe failed on the one check above; suite.sh smoke passed (11 of 11).
+
+## Owner calls, 13 Dec 11:41
+
+- **legsprobe:** the owner chose "Test ignores ill players". Section 1 now leaves out any man the training-ground bug (gossip.ts sicknessSweep) named that week, and holds the rest of the XV to the same bar (68% fit, nobody under 62%). Illness is not tiredness. No game change.
+- **tapplayprobe:** the owner chose "Ship, fix in 1.9.22". The check "the right play is worth more than the wrong one over a match" stays failing and is not loosened. The right play still scores more tap tries (0.65 a match against 0.42 for the wrong one); since the referee change the comeback rules hand most of that back in the final margin. First in line for 1.9.22.
+
+## fatiguecap, 13 Dec
+
+The Gate on ffe319f failed fatiguecap: fresh 50s beat tired 75s 38.3% of the time at 35% condition and 40.8% at 25% (limit 28; last night 22.5% and 23.0%). Bisected to 63d8289 (25.0% and 25.8% on 0241776, 38.3% and 40.8% on 63d8289, quick mode). That commit stopped the strict whistle levelling the legs, so under a strict referee a 75's craft was levelled but the full power of the tank gap still counted for the fresher side.
+
+Fix (tick.ts): the edge's power term on the legs (the eF ratio) is capped at STRENGTH.legsCap 1.11, so it reads at most an 11% gap either way. The plain ratio still carries the whole gap, so tired men still cost. The whistle still levels the craft and not the legs. tryBase 0.0570 to 0.0573 gives back the scoring the cap took (teamtalkprobe's band read 47.9 against a floor of 48 without it).
+
+Tried and rejected: the whistle levelling half the legs gap (fatiguecap 26.7% and 33.3%, fails); a strict-only cap (26.7% and 30.8%, fails); global caps 1.05 to 1.10 (auditprobe 24.9% or favprobe's "all three" under 4 in quick mode); 1.12 and above (fatiguecap 28.3% or close to it).
+
+Measured on the final tree: fatiguecap 25.0% and 25.0% full, 24.2% and 25.8% quick (fresh 75s beat tired 75s 92.5%); decisionprobe full passed (rest 0.36, talk 5.12, position 3.56, tactic 3.62); auditprobe 25.3% after the hour; favprobe full passed (favourites 67.0%, all three +6.7, se 0.8) and quick passed (68.8%, all three +4.8, se 2.1); bandcheck 48.3 points, 6.32 tries, 53.9% home, 2.4% draws, 2.7% blowouts; teamtalkprobe 48.2 points; legsprobe, cardsprobe, perfprobe (15.69x run alone), savedetprobe, moodbite passed; typecheck and lint passed. Fingerprint unchanged, so no rebaseline. Note: rest in decisionprobe is positive but inside its noise (0.36, se about 0.9), as it was on 63d8289 (0.45).
+
+jobstest (Gate on 5a0345e, shard 5): not a board code change. Bisected: passes on main and 0241776, fails on 63d8289 and 5a0345e, passes again on this commit. In the failing stream Montauban, held at 0 by the test, beat a stronger squad in week 14 and the board's reaction lifted confidence to 4.1, over the sack line of 3, which resets the three-week count by design ("a win buys a week"). Since 60fa299 (on main) the board reads squad depth, so an upset win can be worth about 4 points, and the test's premise that no single result lifts 0 clear no longer holds in every stream. No code changed for it; making it hold in every stream (for example, a win at the floor cannot clear the line on its own) is a balance call for the owner.

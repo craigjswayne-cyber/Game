@@ -19,7 +19,8 @@
  *   3. the room is read: in each classic situation the right tone helps and
  *      the wrong tone backfires, the way the owner described
  *   4. bounded: no man's multiplier leaves 1 +/- TALK_CAP in an even game,
- *      or 1 +/- TALK_CAP_MAX against the strongest opposition
+ *      or 1 +/- TALK_CAP_MAX against the strongest opposition (0.36 since
+ *      13 Dec, owner-approved: the underdog's downside stake, section 5)
  *   5. it matters: paired simulations of identical matches with the best and
  *      the worst talk, evenly matched and mismatched, report the win-rate
  *      swing; even games swing in the target range, mismatches less
@@ -280,6 +281,11 @@ if (ev) {
   // probe's 592 carry a standard error near two points, so a floor of ten was
   // a coin (10.1 on 1.9.11, 9.4 on 1.9.12, same talk, same slopes). Eight is
   // one error below the measured value; the target is still 10 to 18.
+  // 20.2 TO 20.9pp ON 12 DEC, OVER THE TOP (13 Dec, approved by the owner at
+  // 07:14, "Yes to all five"): the talk's cap and slopes are scaled by
+  // teamtalk.ts TALK_SCALE 0.95 so the swing is 20pp or less, and
+  // decisionprobe's talk floor moved from 4.5 to 4.0 points a match with it.
+  // The band is unchanged
   ok(sw >= 8 && sw <= 20, `the even-game swing is in the target band (${sw.toFixed(1)}pp, target ~10-18 since 1.9.2)`)
   const fav = rows.find(r => r.band === 'clear favourites')
   // 0.035, not 0.03 (1.9.3): the full sample sat on the line, 2.9pp over
@@ -291,6 +297,12 @@ if (ev) {
   // a good side and it heavily impacts the team"): against a stronger side the
   // wrong word costs more than it does in an even game, and the right one is
   // still worth having
+  // (13 Dec, approved by the owner at 07:14, "Yes to all five"): this read
+  // 6.5pp against an even side's 13.1pp, because a side already likely to
+  // lose has less win rate left to lose. The underdog's downside stake is
+  // raised (teamtalk.ts TALK_UNDERDOG_DOWN 0.75 to 3.0), since underdogs have
+  // more riding on the dressing room, and the stakes bound in section 4
+  // widens with it (TALK_CAP_MAX, 0.17 to 0.36). The check is unchanged
   const dog = rows.find(r => r.band === 'clear underdogs')
   if (dog) {
     ok(dog.none - dog.worst >= (ev.none - ev.worst) - (QUICK ? 0.02 : 0.01), `a wrong talk costs an underdog at least what it costs an even side (${((dog.none - dog.worst) * 100).toFixed(1)}pp against ${((ev.none - ev.worst) * 100).toFixed(1)}pp)`)

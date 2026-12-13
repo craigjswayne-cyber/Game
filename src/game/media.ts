@@ -1,7 +1,7 @@
 import type { GameState, Player, PressItem, PressOption } from './model'
 import { proBlocksMoney } from './prochallenge'
 import { subjectVar } from './gender'
-import {absWeek, careerRows, SEASON_WEEKS, pledgeDue, fmtMoney, formGuide, logDecision, poss, weeksBetween100, stamp100 } from './model'
+import {absWeek, careerRows, careerTable, SEASON_WEEKS, pledgeDue, fmtMoney, formGuide, logDecision, poss, weeksBetween100, stamp100 } from './model'
 import { loanOut } from './loans'
 import { academyCalls, acadCallLive, resolveAcadCall } from './acadcall'
 import { resolveRoom, roomLive } from './room'
@@ -426,7 +426,7 @@ export function generatePress(state: GameState, rng: Rng) {
     const fx = state.fixtures.find(f => !f.played && f.week === state.week && (f.homeId === club.id || f.awayId === club.id) && f.compId !== 'fr')
     const oppId = fx ? (fx.homeId === club.id ? fx.awayId : fx.homeId) : null
     const p = oppId ? squad.find(q => xvIds.includes(q.id) &&
-      q.career.some(c => c.clubId === oppId && c.season >= state.season - 2) &&
+      careerTable(q).some(c => c.clubId === oppId && c.season >= state.season - 2) &&
       !askedThisSeason('press.oldboyQ', q.id)) : null
     if (p && oppId) {
       candidates.push(mk(state,
@@ -441,7 +441,7 @@ export function generatePress(state: GameState, rng: Rng) {
 
   // 5. THE ACADEMY KID - nineteen or under, first start, this week
   {
-    const kid = squad.find(q => q.age <= 19 && xvIds.includes(q.id) && q.stats.starts === 0 && !q.career.some(c => c.apps > 0) && !askedThisSeason('press.kidstartQ', q.id))
+    const kid = squad.find(q => q.age <= 19 && xvIds.includes(q.id) && q.stats.starts === 0 && !careerTable(q).some(c => c.apps > 0) && !askedThisSeason('press.kidstartQ', q.id))
     if (kid) {
       const senior = squad.filter(q => q.pos === kid.pos && q.id !== kid.id && !xvIds.includes(q.id)).sort((a, b) => b.ca - a.ca)[0]
       candidates.push(mk(state,

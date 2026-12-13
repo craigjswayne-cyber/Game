@@ -42,8 +42,20 @@ const roll = (seed: number, id: number, salt: number) =>
 /** the share of men who carry each (its world rate) */
 export const HABIT_RATE: Record<keyof Habits, number> = { lc: 0.12, ck: 0.2, pr: 0.1, sh: 0.12, dl: 0.1, md: 0.12 }
 
+/** A man's habits never change for a world (seed, id), and every unit
+ *  rebuild in every match read all fifteen afresh: six hashes a man, about
+ *  2.6% of a week (perfprobe, 13 Dec). Kept per world's seed; the same
+ *  answer, no draw. Read only, never changed by a caller. */
+let memoSeed = NaN
+const memo = new Map<number, Habits>()
 /** Salts differ from attributes.ts and formtraits.ts so no habit tracks a tendency. */
 export function habits(seed: number, id: number): Habits {
+  if (seed !== memoSeed) { memo.clear(); memoSeed = seed }
+  let h = memo.get(id)
+  if (!h) { h = rollHabits(seed, id); memo.set(id, h) }
+  return h
+}
+function rollHabits(seed: number, id: number): Habits {
   return {
     lc: roll(seed, id, 0x2545F491) < HABIT_RATE.lc,
     ck: roll(seed, id, 0x4F1BBCDD) < HABIT_RATE.ck,
@@ -71,8 +83,10 @@ const K = { lineout: 0.03, pen: 0.025, defence: 0.008, hands: 0.08, mud: 0.015 }
  */
 export function habitFx(seed: number, shirts: (Player | null)[], wet: number): HabitFx {
   let callers = 0, pen = 0, drift = 0, hands = 0, mud = 0
-  shirts.slice(0, 15).forEach((p, i) => {
-    if (!p) return
+  const n = Math.min(15, shirts.length)
+  for (let i = 0; i < n; i++) {
+    const p = shirts[i]
+    if (!p) continue
     const h = habits(seed, p.id)
     // only a man in the lineout calls it: the hooker and the five behind him
     if (h.lc && (i === 1 || (i >= 3 && i <= 7))) callers++
@@ -80,7 +94,7 @@ export function habitFx(seed: number, shirts: (Player | null)[], wet: number): H
     if (h.dl) drift++
     if (h.sh && i >= 8) hands++
     if (h.md) mud++
-  })
+  }
   // the chance an average pack of six has a caller at all, so a side with one
   // gains what a side without one gives up
   const pCaller = 1 - (1 - HABIT_RATE.lc) ** 6

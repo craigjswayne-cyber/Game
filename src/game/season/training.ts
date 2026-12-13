@@ -3,7 +3,7 @@
 import type { Fixture, GameState, Player, TrainingFocus } from '../model'
 import { genderOf, mayTakeMaternityLeave, MATERNITY_WEEKS } from '../gender'
 import { telling } from '../tellings'
-import { absWeek, facLevel, fixtureDayOff, fmtMoney, formGuide, unbeatenRun } from '../model'
+import { absWeek, facLevel, logInjury, fixtureDayOff, fmtMoney, formGuide, unbeatenRun } from '../model'
 import { pickTrainingInjury } from '../matchEngine'
 import { benchDrag, playerValue, playerWage } from '../attributes'
 import { starFloor } from '../stars'
@@ -373,7 +373,7 @@ export function weeklyTraining(state: GameState, rng: Rng) {
             if (care > 0) weeks = Math.max(1, Math.round(weeks * (1 - care)))
           }
           p.injury = { desc: tIn('en', dk), dk, until: state.week + weeks, weeks }
-          p.injLog = [...(p.injLog ?? []), { s: state.season, w: state.week, dk, weeks }].slice(-20)
+          logInjury(p, { s: state.season, w: state.week, dk, weeks })
           // NO TICKER TO CARRY IT. A match injury is narrated as it happens;
           // this one has nowhere to be seen, so the manager is written to or
           // he finds out by opening the team sheet and wondering.

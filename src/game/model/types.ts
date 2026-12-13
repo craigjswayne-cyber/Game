@@ -201,6 +201,13 @@ export interface Player {
    *  it (careerRows). Absent until a career outgrows the table; a row cut
    *  before 1.8.3 is gone and nothing can bring it back. */
   careerOld?: CareerRow[]
+  /** The table's older seasons, packed (13 Dec, owner-approved: a ten-season
+   *  save was over its 12,000,000-character limit). career keeps the newest
+   *  CAREER_FULL seasons as rows; the seasons before them, up to
+   *  CAREER_ROWS in all, are here as [season, clubId, apps, tries, points],
+   *  oldest first, and the page still shows every one (careerTable). Absent
+   *  until a man has more than CAREER_FULL seasons. */
+  careerPack?: [number, string, number, number, number][]
   transferListed: boolean
   /** Put up for sale in his AI club's summer clear-out (rivalbids.ts
    *  aiSummerMarket): taken back off the list when the window shuts. */
@@ -278,8 +285,15 @@ export interface Player {
   /** Every injury he has had in this career, oldest first (v1.2.7): the
    *  season and week it happened, the complaint's key and the weeks it cost.
    *  A fragile man and an unlucky one look identical with only the current
-   *  injury stored. Capped at twenty entries. */
+   *  injury stored. Capped at twenty entries, with injOld (injuryRecord).
+   *  Since 13 Dec only the newest INJ_FULL and this season's are kept whole
+   *  here: the page names the last three, and nothing reads the complaint
+   *  or the week of an older one. */
   injLog?: { s: number; w: number; dk: string; weeks: number }[]
+  /** The older injuries of the twenty, packed flat as season, weeks, season,
+   *  weeks..., oldest first (13 Dec, owner-approved, the save's size). Every
+   *  count, total and per-season sum still reads them (injuryRecord). */
+  injOld?: number[]
   lastWk?: number
   /** the last week of this season he could not be picked: injured, away
    *  with his country, suspended or out on loan (1.9.13, training.ts). The

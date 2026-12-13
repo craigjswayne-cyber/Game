@@ -4,7 +4,7 @@ import { brittleF } from '../formtraits'
 import type { GameState } from '../model'
 import { genderOf } from '../gender'
 import { zoneAt, zonePlan } from '../tactics'
-import { facLevel, inRedZone } from '../model'
+import { facLevel, inRedZone, logInjury } from '../model'
 import { resolveContest } from '../contest'
 import { tIn } from '../i18n'
 import { clamp, wpick } from '../rng'
@@ -157,11 +157,20 @@ const STYLE_PULL = 1
  *   dampFrom 18    the garbage-time damp from a lead of 18
  *   wxLevel 0.45   a wet or windy day blunts the better side's edge (the
  *                  exponent loses up to 45% of itself): rain levels
- *   refLevel 0.45  so does a strict whistle (a stop-start game of penalties),
- *                  and a lenient one lets the better side run (half as much)
+ *   refLevel 0.6   so does a strict whistle (a stop-start game of penalties),
+ *                  and a lenient one lets the better side run (half as much).
+ *                  0.33 to 0.6 on 13 Dec, approved by the owner (07:14, "Yes
+ *                  to 68%"): his 12 Dec 09:23 rule is that the referee helps
+ *                  cause upsets, and at 0.33 the referee added +1.2 points of
+ *                  upsets (se 0.8), not clearly above zero; at 0.6 +2.7 (se
+ *                  0.8). The cost, accepted by the owner: favourites win about
+ *                  68%, not 70-75 (favprobe's bands moved with it)
  *   hfa 1.03       a home edge on the ratio
  *   binTry 2.4     the gap a missing man leaves (see the sin bin below)
  *   fieldNoise 86  the dice on the line each tick, as it was (a hook)
+ *   legsCap 1.11   the edge's power reads the legs' gap (eF ratio) only up
+ *                  to 11% either way (13 Dec, fatiguecap): see the ratio.
+ *                  tryBase 0.0570 to 0.0573 with it, the scoring the cap took
  *
  * The weather and the referee also decide which STYLE has the day
  * (styles.ts COND_K, refStyleF) and the underdog's plan counts for more
@@ -171,7 +180,7 @@ const STYLE_PULL = 1
  * An object so a probe can play the same matches with the 1.9.20 values
  * ({ pow: 1, dampFrom: 28, tryBase: 0.0690, sty: 1 }); the game never writes it.
  */
-export const STRENGTH = { pow: 2.8, dampFrom: 18, tryBase: 0.0570, sty: 1.9, mgmtTick: 12, mgmtLead: 2, mgmtSpan: 8, ease: 0.5, chase: 0.6, wxLevel: 0.35, refLevel: 0.33, hfa: 1.03, binTry: 2.4, fieldNoise: 86 }
+export const STRENGTH = { pow: 2.8, dampFrom: 18, tryBase: 0.0573, sty: 1.9, mgmtTick: 12, mgmtLead: 2, mgmtSpan: 8, ease: 0.5, chase: 0.6, wxLevel: 0.35, refLevel: 0.6, hfa: 1.03, binTry: 2.4, fieldNoise: 86, legsCap: 1.11 }
 
 export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
   const { rng, detail, derby, home, away } = ctx
@@ -344,8 +353,8 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
   const windy = ctx.weather === 'Wind'
   // the day and the whistle level the contest (STRENGTH.wxLevel, refLevel)
   const refStyle = refFor(ctx.fx.id).style
-  const level = STRENGTH.wxLevel * Math.min(1, styleWx(ctx.weather, ctx.surface).wet + (windy ? 0.5 : 0))
-    + STRENGTH.refLevel * (refStyle === 'strict' ? 1 : refStyle === 'lenient' ? -0.5 : 0)
+  const wxLevel = STRENGTH.wxLevel * Math.min(1, styleWx(ctx.weather, ctx.surface).wet + (windy ? 0.5 : 0))
+  const level = wxLevel + STRENGTH.refLevel * (refStyle === 'strict' ? 1 : refStyle === 'lenient' ? -0.5 : 0)
   const styPush = (styleTerr(home.sty, away.sty, windy) - styleTerr(away.sty, home.sty, windy)) * STYLE_PULL
   const push = kickEdge * 7 + (rng() - 0.5) * STRENGTH.fieldNoise + (planOf(home).terr - planOf(away).terr) * ZONE_PULL + styPush
   ctx.field = clamp(ctx.field * 0.965 + 50 * 0.035 + push, 4, 96)
@@ -465,7 +474,28 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // side going forward draws the whistle. Replaces the old unit ratio.
     const scrumEdge = clamp(1 + SP_PEN_W * ((side.spPens ?? 0) - (opp.spPens ?? 0)), 0.65, 1.7)
     const penWindow = opp.penRisk * (side === home ? ap : hp).penF * Math.pow(up / 50, PEN_LEAN) * scrumEdge * (contest?.penF ?? 1) * mvPen * st.penF
-    let ratio = ((att * adv * (side === home ? STRENGTH.hfa : 1) * numF * terr) / Math.max(1, def * oppNumF)) * Math.pow(att / Math.max(1, def), STRENGTH.pow - 1 - STRENGTH.pow * level)
+    // THE WHISTLE LEVELS THE CRAFT, NOT THE LEGS (CI fix, 13 Dec). The edge's
+    // power reads two things: the sides' craft (their units) and their legs
+    // (eF, the tank). A strict referee's stop-start game blunts the better
+    // side's craft, the owner's 12 Dec rule, but it does not make a tired
+    // side fresh: at refLevel 0.6 a strict whistle took the edge's power on
+    // the legs from 1.8 to 0.12, so under one referee in three the bench and
+    // a rested XV counted for almost nothing (decisionprobe's rest 0.90 to
+    // 0.29) and the last quarter closed up (auditprobe). The weather still
+    // levels both: a heavy pitch is heavy for everyone's legs.
+    // THE LEGS' EDGE IS CAPPED (fatiguecap, 13 Dec): with the whistle no
+    // longer levelling the legs, a strict referee levelled a 75's craft
+    // against a fresh 50 but let the full power of the tank gap through, and
+    // fresh 50s beat 75s at 35% condition 38% of the time (limit 28, the
+    // owner's 8 Dec "ability still decides"). The power term on the legs
+    // now reads the gap only up to STRENGTH.legsCap (11% either way); the
+    // plain ratio above it still carries the whole gap, so tired men still
+    // cost (fatiguecap's fresh 75s v tired 75s, decisionprobe's rest).
+    const legsRaw = eF(side) / Math.max(1e-6, eF(opp))
+    const legs = clamp(legsRaw, 1 / STRENGTH.legsCap, STRENGTH.legsCap)
+    const craft = att / Math.max(1, def) / legsRaw
+    let ratio = ((att * adv * (side === home ? STRENGTH.hfa : 1) * numF * terr) / Math.max(1, def * oppNumF))
+      * Math.pow(craft, STRENGTH.pow - 1 - STRENGTH.pow * level) * Math.pow(legs, STRENGTH.pow - 1 - STRENGTH.pow * wxLevel)
     if (derby) ratio = Math.pow(ratio, 0.72) // form book out the window
     else if (ctx.grudge) ratio = Math.pow(ratio, 0.85) // needle levels the contest
     side.poss += ratio
@@ -892,7 +922,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
             if (care > 0) weeks = Math.max(1, Math.round(weeks * (1 - care)))
           }
           p.injury = { desc: tIn('en', dk), dk, until: state.week + weeks, weeks }
-          p.injLog = [...(p.injLog ?? []), { s: state.season, w: state.week, dk, weeks }].slice(-20)
+          logInjury(p, { s: state.season, w: state.week, dk, weeks })
           side.onPitch.delete(p.id)
           pushLine(state, ctx, min, 'INJ', side, 'comm.injuryDown', {
             player: p.name, injury_k: dk,
@@ -936,7 +966,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
           // was the one complaint on the Medical screen that ignored the
           // reader's language (release audit, 25 Aug).
           p.injury = { desc: tIn('en', 'injury.hiaFail'), dk: 'injury.hiaFail', until: state.week + rtp, weeks: rtp }
-          p.injLog = [...(p.injLog ?? []), { s: state.season, w: state.week, dk: 'injury.hiaFail', weeks: rtp }].slice(-20)
+          logInjury(p, { s: state.season, w: state.week, dk: 'injury.hiaFail', weeks: rtp })
           const slot = side.lineup.indexOf(pid)
           const bSlot = side.lineup.indexOf(subId)
           if (slot >= 0 && slot < 15) { side.lineup[slot] = subId; if (bSlot >= 0) side.lineup[bSlot] = pid }

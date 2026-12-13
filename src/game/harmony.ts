@@ -47,6 +47,10 @@ export const FEUD_MOOD = 5.5
  *  a content room; gossip.ts dressingRoomFallout) */
 export const SPARK_SOUR = 0.12
 export const SPARK_CONTENT = 0.05
+/** new feuds a season in a content room, at most (13 Dec, owner-approved:
+ *  0.05 a week alone made about 2.2 and some worlds four or five in two
+ *  seasons). A sour room is not capped. gossip.ts dressingRoomFallout */
+export const CONTENT_FEUDS_A_SEASON = 2
 
 /** The senior squad's harmony, 1..10: its mean mood, less the open rifts and
  *  feuds. NaN-free: an empty squad reads as content. */

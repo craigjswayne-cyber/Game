@@ -2,7 +2,7 @@
 // specialists' notes, minutes, the goal kicker and the tackle count. Split
 // out of matchEngine.ts, which re-exports the public parts.
 import type { GameState, Player } from '../model'
-import { clamp, mulberry32, wpick } from '../rng'
+import { clamp, mulberry32 } from '../rng'
 import { specialistGaps, teamShort, teamUnits } from './selection'
 import { colour } from './commentary'
 import { type SideCtx, fieldLineup, personnelKey } from './side'
@@ -157,8 +157,18 @@ export function countTackles(state: GameState, ctx: LiveCtx, tick: number, dh: n
       return shirt * (0.7 + 0.6 * p.a.tac / 20) * (0.6 + 0.4 * (def.energy.get(p.id) ?? 80) / 100)
     })
     const made = (def.tackles ??= new Map()), miss = (def.missed ??= new Map())
+    // wpick's draw, with the weights' sum taken once rather than at every
+    // one of the tick's thirty-odd attempts (perfprobe, 13 Dec): the same
+    // sum in the same order, so the same man every time
+    let tw = 0
+    for (const w of weights) tw += w
     for (let i = 0; i < n; i++) {
-      const p = wpick(rng, men, weights)
+      let r = rng() * tw
+      let p = men[men.length - 1]
+      for (let j = 0; j < men.length; j++) {
+        r -= weights[j]
+        if (r <= 0) { p = men[j]; break }
+      }
       const hold = clamp(0.8 + (p.a.tac - 12) * 0.012, 0.62, 0.96)
       if (rng() < hold) made.set(p.id, (made.get(p.id) ?? 0) + 1)
       else miss.set(p.id, (miss.get(p.id) ?? 0) + 1)

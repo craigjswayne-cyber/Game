@@ -9,7 +9,7 @@ import { resetIds, nextPid } from '../src/game/attributes'
 import { processWeekAndAdvance } from '../src/game/season'
 import { playbookOf } from '../src/game/playbook'
 import { RETIRED_NAMES_KEPT, worldNames } from '../src/game/nations'
-import { CAREER_ROWS, archiveSeason, careerRows, type GameState } from '../src/game/model'
+import { CAREER_FULL, CAREER_ROWS, archiveSeason, careerRows, careerTable, type GameState } from '../src/game/model'
 
 const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x))
 
@@ -132,7 +132,12 @@ describe('migrate() heals and keeps', () => {
     const a = migrate(pre as unknown as GameState)
     const L = a.players[Number(ids[0])], B = a.players[Number(ids[1])], W = a.players[Number(ids[2])]
     const apps = careerRows(L).reduce((n, c) => n + c.apps, 0)
-    expect(L.career.length).toBe(CAREER_ROWS)
+    // the table keeps CAREER_ROWS seasons, the newest CAREER_FULL as rows and
+    // the rest packed (13 Dec, the save's size), every one still on the page
+    expect(careerTable(L).length).toBe(CAREER_ROWS)
+    expect(L.career.length).toBe(CAREER_FULL)
+    expect(L.careerPack?.length).toBe(CAREER_ROWS - CAREER_FULL)
+    expect(careerTable(L)[0]).toEqual({ season: 4 - 30, clubId: 'bath', apps: 20, tries: 2, points: 10 })
     expect(apps).toBe(24 * 20)
     expect(L.careerOld?.length).toBe(1)
     expect(L.careerOld?.[0].apps).toBe(4 * 20)
@@ -142,9 +147,10 @@ describe('migrate() heals and keeps', () => {
     expect(W.careerOld).toBeUndefined()
     expect(Object.values(a.players).some(p => p.careerOld !== undefined && !Array.isArray(p.careerOld))).toBe(false)
     // the summer folds the same way: the table stays at CAREER_ROWS, the totals do not shrink
-    const p = { career: [...L.career], careerOld: L.careerOld?.map(r => ({ ...r })) }
+    const p = { career: [...L.career], careerOld: L.careerOld?.map(r => ({ ...r })), careerPack: L.careerPack?.map(r => [...r] as typeof r) }
     archiveSeason(p, { season: 1, clubId: 'leicester', apps: 7, tries: 1, points: 5 })
-    expect(p.career.length).toBe(CAREER_ROWS)
+    expect(careerTable(p).length).toBe(CAREER_ROWS)
+    expect(p.career.length).toBe(CAREER_FULL)
     expect(careerRows(p).reduce((n, c) => n + c.apps, 0)).toBe(apps + 7)
   })
 

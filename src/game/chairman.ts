@@ -139,7 +139,7 @@ const SHIFT: Record<JobProfile, number> = { giant: -1, fallen: -1, newcomer: -1,
 export function demandedFinish(state: GameState, clubId: string, teams = 14): { text: string; pos: number } {
   const club = state.clubs[clubId]
   const base = boardObjective(club?.rep ?? 60, teams)
-  if (ARC_OFF.on || !club) return nameAim(state, clubId, base, teams)
+  if (!club) return nameAim(state, clubId, base, teams)
   const steps = ladder(teams)
   const i = steps.findIndex(s => s.text === base.text)
   if (i < 0) return base
@@ -154,13 +154,20 @@ export function demandedFinish(state: GameState, clubId: string, teams = 14): { 
   // half, the rest to stay up, the last two not to finish bottom. The kind
   // of job can only make the aim easier from there (a club in trouble, an
   // academy); a giant or a newcomer asks no more than its squad can give.
+  // The squad-rank rung is the board's rule, not the career arc's, so it
+  // stands with the arc switched off too (scripts/careerarcprobe.ts plays the
+  // same world with ARC_OFF on and off and needs every id and score to match;
+  // with the rung behind the arc's switch the two arms' boards read different
+  // aims from week one, and that moved the shared id counter by week 33). Only
+  // the kind of job (SHIFT) is the arc's.
   const rank = squadRank(state, clubId)
   if (rank != null) {
     let r = steps.findIndex(s => s.pos >= rank)
     if (r < 0) r = steps.length - 1
-    const j = Math.max(0, Math.min(steps.length - 1, r + Math.max(0, SHIFT[profileOf(state, clubId)])))
+    const j = Math.max(0, Math.min(steps.length - 1, r + (ARC_OFF.on ? 0 : Math.max(0, SHIFT[profileOf(state, clubId)]))))
     return nameAim(state, clubId, j === i ? base : steps[j], teams)
   }
+  if (ARC_OFF.on) return nameAim(state, clubId, base, teams)
   let j = Math.max(0, Math.min(steps.length - 1, i + SHIFT[profileOf(state, clubId)]))
   // A BOARD THAT HAS LOOKED AT ITS OWN SQUAD (owner, 1.8.14: "expect a bit
   // less"). Stature alone set the aim, so Leicester's board asked a new man

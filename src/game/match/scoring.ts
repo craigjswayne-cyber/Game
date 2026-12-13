@@ -121,10 +121,11 @@ export function scoreTry(
   // for (moveHash off styleSalt, as the style turnovers are). The ordinary
   // review's first draw is still taken for every reviewable try, and its
   // second is taken whenever it would have been, so a forward-pass try that
-  // stands spends exactly the draws it always did (the one exception: a try
-  // the ordinary review would have chalked off for something else now
-  // stands). A try ruled out moves what follows (no conversion is kicked),
-  // which is the point.
+  // stands spends exactly the draws it always did, and one the ordinary
+  // review would have chalked off for something else is ruled out with the
+  // pass (13 Dec), so a forward pass that stands never changes a score. A
+  // try ruled out moves what follows (no conversion is kicked), which is the
+  // point.
   const tryIdx = side.tryCalls = (side.tryCalls ?? 0) + 1
   // WHERE IT CAME FROM (1.9.21): the caller's word, else the move that made
   // it, else a kick into their 22 in the last tick, else phase play
@@ -156,12 +157,18 @@ export function scoreTry(
   // went in at the corner
   const clipV = (qq: number) => ({ from, clip: qq ? reviewClip(from, qq) : 'overlap', wide: qq === 3 || qq === 4 ? 1 : 0 })
   if (fwdPass) {
-    if (upstairs) rng() // the ordinary review's verdict draw, taken and set aside
+    // the ordinary review's verdict draw, taken whenever it always was. The
+    // TMO has the whole build-up on his screen: a try he would have chalked
+    // off for anything else does not stand because the pass was flat (CI fix,
+    // 13 Dec, fwdpassprobe). Before, the draw was set aside and that try
+    // stood, so a stood forward pass could change a match's score and the
+    // world played without the forward pass parted from it there.
+    const otherNo = upstairs && rng() < TMO_OVERTURN
     const fq = 1 + ((min + (scorer?.id ?? 0)) % 2)
     const team = { team: teamShort(state, side.teamId) }
     const oppSide = side === ctx.home ? ctx.away : ctx.home
     pushLine(state, ctx, min, 'SUB', side, `comm.tmoReviewFwd${fq}`, { ...team, ...clipV(0) }, scorer?.id)
-    if (moveHash(styleSalt(state, ctx), min, side === ctx.home ? 1 : 2, tryIdx, 0x52554c45) < FWD_PASS.ruledOut) {
+    if (otherNo || moveHash(styleSalt(state, ctx), min, side === ctx.home ? 1 : 2, tryIdx, 0x52554c45) < FWD_PASS.ruledOut) {
       // No points, no conversion, no credit. The scrum goes to the defending
       // side where the pass was thrown, a few metres back up the field, and
       // the attack's momentum goes with it.
@@ -312,6 +319,23 @@ export function scoreTry(
     // swap after the draw, so the stream and the fingerprint are untouched.
     let conKey = CON_LINES[Math.floor(rng() * CON_LINES.length)]
     if (UNDER_POSTS.has(tryKey) && TOUCHLINE_CON.has(conKey)) conKey = 'comm.con4'
+    // AND NOT THE ONE JUST SAID (CI fix after the 12 Dec merge, commvoiceprobe).
+    // The conversion's words are drawn on the match's own dice, so they never
+    // went through said()'s memory: two conversions a few lines apart could
+    // read the same. The 12 Dec rebalance (a bin's gap worth more, the chase)
+    // put more tries close together and the repeats crossed the probe's 1%.
+    // Same shape as the swap above: after the draw, the next fresh line in the
+    // bank, so the stream and every score are untouched.
+    const recent = (ctx.recent ??= [])
+    if (recent.includes(conKey)) {
+      const at = CON_LINES.indexOf(conKey)
+      for (let s = 1; s < CON_LINES.length; s++) {
+        const k = CON_LINES[(at + s) % CON_LINES.length]
+        if (!recent.includes(k) && !(UNDER_POSTS.has(tryKey) && TOUCHLINE_CON.has(k))) { conKey = k; break }
+      }
+    }
+    recent.push(conKey)
+    if (recent.length > 12) recent.shift()
     pushLine(state, ctx, min + 1, 'CON', side, conKey,
       { player: kicker?.name ?? tIn('en', 'comm.theKicker') }, kicker?.id)
   } else {
