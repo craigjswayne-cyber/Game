@@ -348,6 +348,16 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   let frame: PitchFrame | null = null
   const sx = new Float32Array(30), sy = new Float32Array(30), ox = new Float32Array(30), oy = new Float32Array(30)
   const mx1 = new Float32Array(30), my1 = new Float32Array(30)   // the first stage of the nudge's glide
+  // THE WAY EACH MAN RUNS (Craig, 12 Dec, G6: "discs running sideways"). A disc had no front:
+  // its number stays upright for the camera, and about half of all running in a clip is
+  // across the pitch (the drift, the line spreading), so most men read as crabbing. Each disc
+  // now leads with a nose on its rim, turned to where it is going: the velocity of the disc
+  // as drawn, eased over a fifth of a second so a jink is a turn, not a twitch, and faded
+  // out as he slows to a stand. Only the picture changes.
+  const hx = new Float32Array(30), hy = new Float32Array(30)      // where each disc was drawn last frame
+  const hvx = new Float32Array(30), hvy = new Float32Array(30)    // its eased velocity, field metres a second
+  const hShow = new Float32Array(30)
+  let hHave = false
   // two discs closer than this (field metres) are eased apart: about three-quarters of a disc
   const SPREAD = DISC_R * 2 * 0.8
   const times: number[] = []
@@ -429,12 +439,23 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
         ox[i] += (mx1[i] - ox[i]) * ease; oy[i] += (my1[i] - oy[i]) * ease
       }
       // one scratch point for every disc, not a new object for each of the 30 a frame (review M-6)
-      for (let i = 0; i < 15; i++) {
-        pp.x = frame.home[i].x + ox[i]; pp.y = frame.home[i].y + oy[i]
-        place(home[i], pp, frame.down[i] ?? 0, frame.aloft[i] ?? 0)
-        pp.x = frame.away[i].x + ox[15 + i]; pp.y = frame.away[i].y + oy[15 + i]
-        place(away[i], pp, frame.down[15 + i] ?? 0, frame.aloft[15 + i] ?? 0)
+      const hEase = 1 - Math.exp(-frameDt / 0.2), sEase = 1 - Math.exp(-frameDt / 0.25)
+      for (let i = 0; i < 30; i++) {
+        const p = i < 15 ? frame.home[i] : frame.away[i - 15]
+        pp.x = p.x + ox[i]; pp.y = p.y + oy[i]
+        place(all[i], pp, frame.down[i] ?? 0, frame.aloft[i] ?? 0)
+        // the heading: a jump faster than any man runs is a new clip or a scene cut, not a run
+        const dx = pp.x - hx[i], dy = pp.y - hy[i]
+        if (!hHave || frameDt <= 0 || Math.hypot(dx, dy) > Math.max(1.5, 14 * frameDt)) { hvx[i] = 0; hvy[i] = 0; hShow[i] = 0 }
+        else { hvx[i] += (dx / frameDt - hvx[i]) * hEase; hvy[i] += (dy / frameDt - hvy[i]) * hEase }
+        hx[i] = pp.x; hy[i] = pp.y
+        const speed = Math.hypot(hvx[i], hvy[i])
+        // nothing below a walk, all of it from a jog (metres a second); a man down shows none
+        const want = (frame.down[i] ?? 0) > 0.5 ? 0 : Math.max(0, Math.min(1, (speed - 1.2) / 1.8))
+        hShow[i] += (want - hShow[i]) * sEase
+        all[i].setHeading(Math.atan2(-hvy[i], hvx[i]), hShow[i])
       }
+      hHave = true
       W(frame.ball.x, frame.ball.y, bv)
       const carried = frame.carrier >= 0 && frame.lift < 0.3
       ball.position.set(bv.x, carried ? 1.0 : 0.6 + frame.lift, bv.z)

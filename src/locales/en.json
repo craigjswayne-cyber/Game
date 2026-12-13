@@ -4026,6 +4026,8 @@
   "mScreen3d": "The ground",
   "mScreenClassic": "Classic",
   "mScreenSub": "The ground draws your club's own stadium. Classic is the 1.9 screen, lighter on older phones.",
+  "rotateTitle": "Turn your phone upright",
+  "rotateBody": "The match is paused until you do.",
   "matchStats": "Match stats",
   "commentary": "Commentary",
   "stopHeldUp": "Held up",

@@ -92,7 +92,7 @@ const board = page => R(page, () => {
   const q = s => r?.querySelector(s)
   return {
     cards: [...(r?.querySelectorAll('.sb-card') ?? [])].map(c => c.textContent), pens: [q('.sb-pen.hp b')?.textContent, q('.sb-pen.ap b')?.textContent].map(Number),
-    needle: q('.sb-needle')?.style.left ?? '', react: !!q('.match.story-on .st-react:not([hidden]) li'), reacting: q('.st-react')?.hidden === false,
+    needle: q('.sb-needle')?.style.left ?? '', react: !!q('.match.story-on .st-react:not([hidden]) .sr-head'), reacting: q('.st-react')?.hidden === false,
     mid: q('.sb-mid')?.getBoundingClientRect().height ?? 0, sb: q('.scorebug')?.getBoundingClientRect().height ?? 0,
     // the tense class read in the same frame as the height (the 1.9.21 merge's
     // closer finishes toggle it often enough that a read one call earlier
@@ -297,7 +297,7 @@ try {
   ok(seen.sub, 'a replacement made from the squad sheet at half time')
   ok(seen.brk, 'the hour: the touchline, then the final quarter')
   ok(seen.inj, 'an injury stops the match and he names the man')
-  ok(seen.react && seen.gotIt, "the room's reactions to the pre-match talk, in the stats' place, and Got it puts the stats back")
+  ok(seen.react && seen.gotIt, "the room's verdict on the pre-match talk, one row over the stats (G2, 12 Dec), and Got it clears it")
   ok(seen.card || seen.cardMiss === 0, `a man in the bin is on the scoreboard with his minutes (${seen.card ? 'seen' : 'no card in these matches'}, missed ${seen.cardMiss})`)
   ok(seen.cardMiss === 0, 'no yellow card the story told was missing from the scoreboard')
   ok(seen.pensShown, 'penalties conceded counted either side of the bar')

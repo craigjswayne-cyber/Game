@@ -115,7 +115,9 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
   box-shadow: inset 0 -4px 0 rgba(0,0,0,.35), inset 0 2px 0 rgba(255,255,255,.07); padding: 0; }
 .puck svg { width: 22px; height: 22px; }
 .puck:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 rgba(0,0,0,.35); }
-.puck.play { width: 64px; height: 64px; margin-top: -14px; border: 3px solid var(--green); color: #fff;
+/* G1 (Craig, 12 Dec): the big puck rose 14 px out of the dock, up into the status line and
+   the assistant's nudge laid over it; it rises 8 px now and always draws on top */
+.puck.play { width: 64px; height: 64px; margin-top: -8px; z-index: 3; border: 3px solid var(--green); color: #fff;
   background: radial-gradient(circle at 50% 38%, #2f8f58 0%, #1d5c39 75%); }
 .puck.play svg { width: 28px; height: 28px; }
 .puck.play.stopped { border-color: var(--gold); background: radial-gradient(circle at 50% 38%, #b89040 0%, #7c5f22 75%); }
@@ -137,6 +139,8 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
 .story { grid-row: 2 / 4; position: relative; margin: 8px 12px 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
   overflow: hidden; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .45s ease, transform .45s ease; }
 .story-on .story { opacity: 1; transform: none; pointer-events: auto; }
+/* the stats go at once when a moment comes up, so they never ghost over the pitch (G8) */
+.match:not(.story-on) .story { transition-duration: .16s; }
 /* the ground stays behind the glass, held still, dimmed and blurred (art
    direction: the world blurred behind glass; QA 6 Dec 2026: a flat sky colour
    behind the stats read as an empty page). A weak phone drops the blur first. */
