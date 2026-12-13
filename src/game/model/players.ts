@@ -52,30 +52,93 @@ export const chemTier = (g: number) =>
 /** How many seasons Player.career lists before the oldest is folded away. */
 export const CAREER_ROWS = 20
 
+/** How many of the table's seasons stay whole rows in Player.career; the
+ *  older ones are packed in careerPack (13 Dec, owner-approved: a ten-season
+ *  save was 12,050,005 characters against perfprobe's 12,000,000, and a
+ *  row's key names were most of it). */
+export const CAREER_FULL = 5
+
+type CareerHolder = { career: CareerRow[]; careerOld?: CareerRow[]; careerPack?: [number, string, number, number, number][] }
+
+/** The table on his page: every season CAREER_ROWS keeps, oldest first, the
+ *  packed ones unpacked. What reads "has he played", his first club, or
+ *  shows the seasons, reads this, not career alone. */
+export function careerTable(p: CareerHolder): CareerRow[] {
+  if (!p.careerPack?.length) return p.career
+  return [...p.careerPack.map(([season, clubId, apps, tries, points]) => ({ season, clubId, apps, tries, points })), ...p.career]
+}
+
 /** Every season of his club career this world has seen: the folded seasons
- *  (careerOld) and the table (career). What totals and club tallies read;
- *  career alone is the last CAREER_ROWS seasons and undercounts a long one. */
-export function careerRows(p: { career: CareerRow[]; careerOld?: CareerRow[] }): CareerRow[] {
-  return p.careerOld?.length ? [...p.careerOld, ...p.career] : p.career
+ *  (careerOld) and the table (careerTable). What totals and club tallies
+ *  read; the table alone is the last CAREER_ROWS seasons and undercounts a
+ *  long one. */
+export function careerRows(p: CareerHolder): CareerRow[] {
+  const table = careerTable(p)
+  return p.careerOld?.length ? [...p.careerOld, ...table] : table
 }
 
 /** Push this season's row and fold whatever the table no longer has room for
  *  into careerOld, one summed row per club (rollover.ts). */
-export function archiveSeason(p: Pick<Player, 'career' | 'careerOld'>, row: CareerRow): void {
+export function archiveSeason(p: Pick<Player, 'career' | 'careerOld' | 'careerPack'>, row: CareerRow): void {
   p.career.push(row)
   foldCareer(p)
 }
 
-/** Fold the rows past CAREER_ROWS out of the table and into careerOld. */
-export function foldCareer(p: Pick<Player, 'career' | 'careerOld'>): void {
-  while (p.career.length > CAREER_ROWS) {
-    const old = p.career.shift()!
+/** Fold the rows past CAREER_ROWS out of the table and into careerOld, then
+ *  pack all but the newest CAREER_FULL (careerPack). Also the load-time
+ *  migration (save.ts): an older save's rows are packed the same way. */
+export function foldCareer(p: Pick<Player, 'career' | 'careerOld' | 'careerPack'>): void {
+  const pack = p.careerPack ?? []
+  while (pack.length + p.career.length > CAREER_ROWS) {
+    const o = pack.length ? pack.shift()! : null
+    const old: CareerRow = o ? { season: o[0], clubId: o[1], apps: o[2], tries: o[3], points: o[4] } : p.career.shift()!
     const into = (p.careerOld ??= []).find(r => r.clubId === old.clubId)
     if (into) {
       into.apps += old.apps; into.tries += old.tries; into.points += old.points
       into.season = Math.max(into.season, old.season)
     } else p.careerOld.push({ ...old })
   }
+  while (p.career.length > CAREER_FULL) {
+    const r = p.career.shift()!
+    pack.push([r.season, r.clubId, r.apps, r.tries, r.points])
+  }
+  if (pack.length) p.careerPack = pack
+  else delete p.careerPack
+}
+
+/** How many of the newest injuries stay whole in injLog (13 Dec,
+ *  owner-approved, the save's size): the page names the last three. */
+export const INJ_FULL = 3
+/** The injury record's length, as it always was: the newest twenty. */
+export const INJ_KEEP = 20
+
+/** File an injury: the newest INJ_FULL whole in injLog, and every one from
+ *  this season (`season`, the entry's own when one is filed), the older ones
+ *  of the twenty as season and weeks in injOld. Also the load-time
+ *  migration (save.ts, with no entry and the save's season). No draw. */
+export function logInjury(p: Pick<Player, 'injLog' | 'injOld'>, e?: { s: number; w: number; dk: string; weeks: number }, season = e?.s ?? Infinity): void {
+  // new arrays, as the old [...log, e].slice(-20) made: nothing that held
+  // the last record sees it change under it
+  const log = [...(p.injLog ?? [])]
+  if (e) log.push(e)
+  const old = [...(p.injOld ?? [])]
+  while (log.length > INJ_FULL && log[0].s < season) { const x = log.shift()!; old.push(x.s, x.weeks) }
+  // the twenty, as before: the oldest goes first, packed or whole
+  while (old.length / 2 + log.length > INJ_KEEP) { if (old.length) old.splice(0, 2); else log.shift() }
+  if (log.length) p.injLog = log
+  else delete p.injLog
+  if (old.length) p.injOld = old
+  else delete p.injOld
+}
+
+/** His injury record, oldest first, as season and weeks out: the packed
+ *  ones and the whole ones. What every count and total reads. */
+export function injuryRecord(p: Pick<Player, 'injLog' | 'injOld'>): { s: number; weeks: number }[] {
+  const out: { s: number; weeks: number }[] = []
+  const old = p.injOld ?? []
+  for (let i = 0; i + 1 < old.length; i += 2) out.push({ s: old[i], weeks: old[i + 1] })
+  for (const e of p.injLog ?? []) out.push({ s: e.s, weeks: e.weeks })
+  return out
 }
 
 /** Appearances this player made for a club he has since left - 0 if he is

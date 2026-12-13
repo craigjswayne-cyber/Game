@@ -30,7 +30,7 @@
  * hashes, and draws nothing from the shared rng: the fingerprint holds.
  */
 import type { Attrs, GameState, Personality, Player, Pos } from './model'
-import { ATTR_KEYS, absWeek } from './model'
+import { ATTR_KEYS, absWeek, injuryRecord } from './model'
 import { attrWeight } from './attributes'
 import { isForward } from './bench'
 import { aiShoppingTarget } from './aishop'
@@ -205,7 +205,7 @@ function notesFrom(
 
 /** What the public record says: games lost to injury, and cards. */
 function publicRecord(state: GameState, p: Player): { durability: boolean; discipline: boolean } {
-  const log = p.injLog ?? []
+  const log = injuryRecord(p)
   const weeks = log.reduce((s, e) => s + e.weeks, 0)
   const seasons = log.length ? Math.max(1, state.season - log[0].s + 1) : 1
   const cards = (p.stats?.yc ?? 0) + 2 * (p.stats?.rc ?? 0)

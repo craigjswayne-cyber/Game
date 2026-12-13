@@ -2,7 +2,7 @@
 // penalty try, intercepts, held-up tries, the TMO, scuffles) and the
 // contested set piece. Split out of matchEngine.ts.
 import type { GameState, Player, Pos } from '../model'
-import { XV_SLOTS } from '../model'
+import { XV_SLOTS, logInjury } from '../model'
 import { tIn } from '../i18n'
 import { clamp, type Rng } from '../rng'
 import { isForward } from '../bench'
@@ -383,7 +383,7 @@ export function lateWithdrawal(state: GameState, ctx: LiveCtx, side: SideCtx) {
   side.since?.delete(out.id)
   side.since?.set(b.id, 0)
   out.injury = { desc: tIn('en', 'injury.warmup'), dk: 'injury.warmup', until: state.week + 1, weeks: 1 }
-  out.injLog = [...(out.injLog ?? []), { s: state.season, w: state.week, dk: 'injury.warmup', weeks: 1 }].slice(-20)
+  logInjury(out, { s: state.season, w: state.week, dk: 'injury.warmup', weeks: 1 })
   recomputeSideUnits(state, ctx, side)
   pushLine(state, ctx, 0, 'SUB', side, 'comm.lateWithdrawal', { team: teamShort(state, side.teamId), player: out.name, sub: b.name }, b.id)
 }

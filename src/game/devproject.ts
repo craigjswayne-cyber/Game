@@ -45,7 +45,7 @@
 // scripts/devprojectprobe.ts, growthprobe, gapprobe and releasesim hold it.
 
 import type { Attrs, Club, GameState, Player, Pos, TrainingFocus } from './model'
-import { absWeek, XV_SLOTS } from './model'
+import { absWeek, careerTable, injuryRecord, XV_SLOTS } from './model'
 import { attrWeight, benchDrag, isLateBloomer } from './attrtemplates'
 import { clamp, mulberry32 } from './rng'
 
@@ -358,10 +358,10 @@ export function seasonReview(state: GameState, p: Player, planned = false): Revi
     }
   }
   if (p.clubId === state.userClubId) {
-    if (apps > 0 && p.career.every(c => c.apps === 0) && !(p.hist?.apps)) flags |= TL.debut
+    if (apps > 0 && careerTable(p).every(c => c.apps === 0) && !(p.hist?.apps)) flags |= TL.debut
     const seasonStart = absWeek(state.season, 1)
     if (p.joinedAt != null && p.joinedAt >= seasonStart) flags |= TL.joined
-    const hurt = (p.injLog ?? []).filter(e => e.s === state.season).reduce((s, e) => s + e.weeks, 0)
+    const hurt = injuryRecord(p).filter(e => e.s === state.season).reduce((s, e) => s + e.weeks, 0)
     if (hurt >= 8) flags |= TL.injury
     if (planned) flags |= TL.plan
     if (!driftAge(seed, p)) flags &= ~(TL.breakthrough | TL.stall)

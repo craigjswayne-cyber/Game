@@ -21,6 +21,7 @@
 // week, so it never touches a match's draws and the same week always ends the
 // same way.
 import type { GameState, Player } from './model'
+import { logInjury } from './model'
 import { mulberry32 } from './rng'
 import { tIn } from './i18n'
 import { remember } from './memory'
@@ -127,7 +128,7 @@ export function settleKnocks(state: GameState) {
         const out = Math.max(0, k.until - state.week) + extra
         p.knock = undefined
         p.injury = { desc: k.desc, dk: k.dk || undefined, until: state.week + out, weeks: out }
-        if (k.dk) p.injLog = [...(p.injLog ?? []), { s: state.season, w: state.week, dk: k.dk, weeks: out }].slice(-20)
+        if (k.dk) logInjury(p, { s: state.season, w: state.week, dk: k.dk, weeks: out })
         const v = { name: p.name, n: out }
         state.news.push({
           id: state.nextId++, week: state.week, season: state.season, type: 'injury', read: false,

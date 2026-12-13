@@ -2,6 +2,7 @@
 // and the wonderkids coming for their thrones.
 
 import type { GameState, Player } from './model'
+import { careerTable } from './model'
 import { natRankOrder } from './natrank'
 import { nationNameIn, nationVars } from './nations'
 import { hashString, mulberry32 } from './rng'
@@ -46,7 +47,7 @@ export function agencySeniors(state: GameState): Player[] {
  */
 export function agencyCanSee(p: Player): boolean {
   return (p.stats?.apps ?? 0) > 0 || (p.caps ?? 0) > 0 || (p.hist?.apps ?? 0) > 0 ||
-    (p.career ?? []).some(r => r.apps > 0)
+    careerTable({ career: p.career ?? [], careerPack: p.careerPack }).some(r => r.apps > 0)
 }
 
 /** Current world top 20 wonderkids (21 and under) by ceiling, of those the

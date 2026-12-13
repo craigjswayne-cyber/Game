@@ -4,7 +4,7 @@ import { brittleF } from '../formtraits'
 import type { GameState } from '../model'
 import { genderOf } from '../gender'
 import { zoneAt, zonePlan } from '../tactics'
-import { facLevel, inRedZone } from '../model'
+import { facLevel, inRedZone, logInjury } from '../model'
 import { resolveContest } from '../contest'
 import { tIn } from '../i18n'
 import { clamp, wpick } from '../rng'
@@ -898,7 +898,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
             if (care > 0) weeks = Math.max(1, Math.round(weeks * (1 - care)))
           }
           p.injury = { desc: tIn('en', dk), dk, until: state.week + weeks, weeks }
-          p.injLog = [...(p.injLog ?? []), { s: state.season, w: state.week, dk, weeks }].slice(-20)
+          logInjury(p, { s: state.season, w: state.week, dk, weeks })
           side.onPitch.delete(p.id)
           pushLine(state, ctx, min, 'INJ', side, 'comm.injuryDown', {
             player: p.name, injury_k: dk,
@@ -942,7 +942,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
           // was the one complaint on the Medical screen that ignored the
           // reader's language (release audit, 25 Aug).
           p.injury = { desc: tIn('en', 'injury.hiaFail'), dk: 'injury.hiaFail', until: state.week + rtp, weeks: rtp }
-          p.injLog = [...(p.injLog ?? []), { s: state.season, w: state.week, dk: 'injury.hiaFail', weeks: rtp }].slice(-20)
+          logInjury(p, { s: state.season, w: state.week, dk: 'injury.hiaFail', weeks: rtp })
           const slot = side.lineup.indexOf(pid)
           const bSlot = side.lineup.indexOf(subId)
           if (slot >= 0 && slot < 15) { side.lineup[slot] = subId; if (bSlot >= 0) side.lineup[bSlot] = pid }
