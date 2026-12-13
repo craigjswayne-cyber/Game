@@ -168,6 +168,9 @@ const STYLE_PULL = 1
  *   hfa 1.03       a home edge on the ratio
  *   binTry 2.4     the gap a missing man leaves (see the sin bin below)
  *   fieldNoise 86  the dice on the line each tick, as it was (a hook)
+ *   legsCap 1.11   the edge's power reads the legs' gap (eF ratio) only up
+ *                  to 11% either way (13 Dec, fatiguecap): see the ratio.
+ *                  tryBase 0.0570 to 0.0573 with it, the scoring the cap took
  *
  * The weather and the referee also decide which STYLE has the day
  * (styles.ts COND_K, refStyleF) and the underdog's plan counts for more
@@ -177,7 +180,7 @@ const STYLE_PULL = 1
  * An object so a probe can play the same matches with the 1.9.20 values
  * ({ pow: 1, dampFrom: 28, tryBase: 0.0690, sty: 1 }); the game never writes it.
  */
-export const STRENGTH = { pow: 2.8, dampFrom: 18, tryBase: 0.0570, sty: 1.9, mgmtTick: 12, mgmtLead: 2, mgmtSpan: 8, ease: 0.5, chase: 0.6, wxLevel: 0.35, refLevel: 0.6, hfa: 1.03, binTry: 2.4, fieldNoise: 86 }
+export const STRENGTH = { pow: 2.8, dampFrom: 18, tryBase: 0.0573, sty: 1.9, mgmtTick: 12, mgmtLead: 2, mgmtSpan: 8, ease: 0.5, chase: 0.6, wxLevel: 0.35, refLevel: 0.6, hfa: 1.03, binTry: 2.4, fieldNoise: 86, legsCap: 1.11 }
 
 export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
   const { rng, detail, derby, home, away } = ctx
@@ -480,8 +483,17 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // a rested XV counted for almost nothing (decisionprobe's rest 0.90 to
     // 0.29) and the last quarter closed up (auditprobe). The weather still
     // levels both: a heavy pitch is heavy for everyone's legs.
-    const legs = eF(side) / Math.max(1e-6, eF(opp))
-    const craft = att / Math.max(1, def) / legs
+    // THE LEGS' EDGE IS CAPPED (fatiguecap, 13 Dec): with the whistle no
+    // longer levelling the legs, a strict referee levelled a 75's craft
+    // against a fresh 50 but let the full power of the tank gap through, and
+    // fresh 50s beat 75s at 35% condition 38% of the time (limit 28, the
+    // owner's 8 Dec "ability still decides"). The power term on the legs
+    // now reads the gap only up to STRENGTH.legsCap (11% either way); the
+    // plain ratio above it still carries the whole gap, so tired men still
+    // cost (fatiguecap's fresh 75s v tired 75s, decisionprobe's rest).
+    const legsRaw = eF(side) / Math.max(1e-6, eF(opp))
+    const legs = clamp(legsRaw, 1 / STRENGTH.legsCap, STRENGTH.legsCap)
+    const craft = att / Math.max(1, def) / legsRaw
     let ratio = ((att * adv * (side === home ? STRENGTH.hfa : 1) * numF * terr) / Math.max(1, def * oppNumF))
       * Math.pow(craft, STRENGTH.pow - 1 - STRENGTH.pow * level) * Math.pow(legs, STRENGTH.pow - 1 - STRENGTH.pow * wxLevel)
     if (derby) ratio = Math.pow(ratio, 0.72) // form book out the window
