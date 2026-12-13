@@ -35,6 +35,7 @@ import { migrate } from '../src/game/save'
 import { COACHING_STYLES } from '../src/game/tactics'
 import { t, tIn, type Locale } from '../src/game/i18n'
 import type { GameState } from '../src/game/model'
+import { firstSteps } from '../src/game/firststeps'
 import { ok, done } from './lib/probe'
 
 const CLUB = process.env.CLUB ?? 'leicester'
@@ -101,6 +102,11 @@ for (const id of PRO_CHALLENGE_IDS) {
   ok(proActive(g)?.id === id && c0?.clubId === uid && c0.since === g.season, `the career starts under ${id} (${JSON.stringify(c0)})`)
   ok(g.news.some(n => n.k === (id === 'firesale' ? 'news.proStartSold' : 'news.proStart')), 'with the board letter that says so')
   ok(g.clubs[uid].tactic.style === style.tactic.style, 'and the philosophy\'s dials on top (NewGame order)')
+  // the pre-season checklist offers only what the rule allows: under Academy
+  // only "Sign a player" could never be ticked (fixed 12 Dec; in 1.9.21 too)
+  g.firstSteps ??= { seen: [] }
+  const signStep = (firstSteps(g) ?? []).some(st => st.id === 'sign')
+  ok(id === 'academy' ? !signStep : signStep, `the pre-season checklist ${id === 'academy' ? 'leaves out' : 'keeps'} "Sign a player"`)
 
   // who was where on day one: an arrival who existed before at another club,
   // or as a free agent, is an outside signing
