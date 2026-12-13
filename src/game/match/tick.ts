@@ -350,8 +350,8 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
   const windy = ctx.weather === 'Wind'
   // the day and the whistle level the contest (STRENGTH.wxLevel, refLevel)
   const refStyle = refFor(ctx.fx.id).style
-  const level = STRENGTH.wxLevel * Math.min(1, styleWx(ctx.weather, ctx.surface).wet + (windy ? 0.5 : 0))
-    + STRENGTH.refLevel * (refStyle === 'strict' ? 1 : refStyle === 'lenient' ? -0.5 : 0)
+  const wxLevel = STRENGTH.wxLevel * Math.min(1, styleWx(ctx.weather, ctx.surface).wet + (windy ? 0.5 : 0))
+  const level = wxLevel + STRENGTH.refLevel * (refStyle === 'strict' ? 1 : refStyle === 'lenient' ? -0.5 : 0)
   const styPush = (styleTerr(home.sty, away.sty, windy) - styleTerr(away.sty, home.sty, windy)) * STYLE_PULL
   const push = kickEdge * 7 + (rng() - 0.5) * STRENGTH.fieldNoise + (planOf(home).terr - planOf(away).terr) * ZONE_PULL + styPush
   ctx.field = clamp(ctx.field * 0.965 + 50 * 0.035 + push, 4, 96)
@@ -471,7 +471,19 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // side going forward draws the whistle. Replaces the old unit ratio.
     const scrumEdge = clamp(1 + SP_PEN_W * ((side.spPens ?? 0) - (opp.spPens ?? 0)), 0.65, 1.7)
     const penWindow = opp.penRisk * (side === home ? ap : hp).penF * Math.pow(up / 50, PEN_LEAN) * scrumEdge * (contest?.penF ?? 1) * mvPen * st.penF
-    let ratio = ((att * adv * (side === home ? STRENGTH.hfa : 1) * numF * terr) / Math.max(1, def * oppNumF)) * Math.pow(att / Math.max(1, def), STRENGTH.pow - 1 - STRENGTH.pow * level)
+    // THE WHISTLE LEVELS THE CRAFT, NOT THE LEGS (CI fix, 13 Dec). The edge's
+    // power reads two things: the sides' craft (their units) and their legs
+    // (eF, the tank). A strict referee's stop-start game blunts the better
+    // side's craft, the owner's 12 Dec rule, but it does not make a tired
+    // side fresh: at refLevel 0.6 a strict whistle took the edge's power on
+    // the legs from 1.8 to 0.12, so under one referee in three the bench and
+    // a rested XV counted for almost nothing (decisionprobe's rest 0.90 to
+    // 0.29) and the last quarter closed up (auditprobe). The weather still
+    // levels both: a heavy pitch is heavy for everyone's legs.
+    const legs = eF(side) / Math.max(1e-6, eF(opp))
+    const craft = att / Math.max(1, def) / legs
+    let ratio = ((att * adv * (side === home ? STRENGTH.hfa : 1) * numF * terr) / Math.max(1, def * oppNumF))
+      * Math.pow(craft, STRENGTH.pow - 1 - STRENGTH.pow * level) * Math.pow(legs, STRENGTH.pow - 1 - STRENGTH.pow * wxLevel)
     if (derby) ratio = Math.pow(ratio, 0.72) // form book out the window
     else if (ctx.grudge) ratio = Math.pow(ratio, 0.85) // needle levels the contest
     side.poss += ratio
