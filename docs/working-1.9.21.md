@@ -798,3 +798,6 @@ Since the 11 Dec opposition reads, a coach who has read the manager's tape write
 
 ### 6. freeagentcap
 The stars-a-window-week average is pooled over three worlds (Northampton seeds 3, 4, 5), as econparity was on 12 Dec; the limit stays 7. Before: 7.13 on one world (5.93 on the commit before the alerts fix). After: 4.22 (by world 4.49, 3.87, 4.31), 33 at most against 35.
+
+### Checks
+On the final tree: typecheck, lint, build passed; vitest 715 of 715 (100 files); fingerprint passed (rebaselined on the referee commit); bandcheck 48.3 points, 6.32 tries, 53.5% home, 2.1% draws, 2.7% blowouts; decisionprobe passed (numbers above); favprobe passed in full and quick mode; teamtalkprobe, bondsprobe, respectprobe, freeagentcap, econparity (the women's step 1.38 of the men's), cardsprobe (0.111 reds, 1.51 yellows a match), capprobe, resumeprobe, replayprobe, savefuzz and the save vitest files passed; suite.sh smoke passed (11 of 11). Failing: moodbite on seed 3's floor and perfprobe's fresh-week timing on this workspace, both written down above.
