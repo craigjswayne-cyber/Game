@@ -926,7 +926,7 @@ function migrateWorldRefs(s: GameState): void {
     if (p.injOld != null && (!Array.isArray(p.injOld) || p.injOld.length % 2 || !p.injOld.every(Number.isFinite))) delete p.injOld
     if (p.injLog != null && !Array.isArray(p.injLog)) delete p.injLog
     foldCareer(p)
-    if (p.injLog?.length || p.injOld?.length) logInjury(p, undefined, Number.isFinite(s.season) ? s.season : Infinity)
+    if (p.injLog?.length || p.injOld?.length) logInjury(p)
   }
   // the personal plans' second programme and tally (1.8.2): a plan entry that
   // is not an object, or a second programme that is not a programme (or is the

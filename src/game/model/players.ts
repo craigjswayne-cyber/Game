@@ -113,14 +113,19 @@ export const INJ_FULL = 3
 export const INJ_KEEP = 20
 
 /** File an injury: the newest INJ_FULL whole in injLog, and every one from
- *  this season (`season`, the entry's own when one is filed), the older ones
- *  of the twenty as season and weeks in injOld. Also the load-time
- *  migration (save.ts, with no entry and the save's season). No draw. */
-export function logInjury(p: Pick<Player, 'injLog' | 'injOld'>, e?: { s: number; w: number; dk: string; weeks: number }, season = e?.s ?? Infinity): void {
+ *  the season of the newest entry, the older ones of the twenty as season
+ *  and weeks in injOld. Also the load-time migration (save.ts, with no
+ *  entry). The line is always drawn at the newest entry's own season, never
+ *  the calendar's: a load in a later season than his last injury packs
+ *  nothing the game played straight through would not have, so a reloaded
+ *  career replays the same (savedetprobe, 13 Dec). Run twice it changes
+ *  nothing. No draw. */
+export function logInjury(p: Pick<Player, 'injLog' | 'injOld'>, e?: { s: number; w: number; dk: string; weeks: number }): void {
   // new arrays, as the old [...log, e].slice(-20) made: nothing that held
   // the last record sees it change under it
   const log = [...(p.injLog ?? [])]
   if (e) log.push(e)
+  const season = log.length ? log[log.length - 1].s : Infinity
   const old = [...(p.injOld ?? [])]
   while (log.length > INJ_FULL && log[0].s < season) { const x = log.shift()!; old.push(x.s, x.weeks) }
   // the twenty, as before: the oldest goes first, packed or whole
