@@ -371,9 +371,14 @@ export function teamUnits(state: GameState, lineup: (number | null)[], day?: { f
     return f
   }
   const gaps = specialistGaps(xv)
-  const at = (i: number, k: keyof Player['a'], spec = false) => {
+  // Each shirt's factors are the same for every attribute read from it, so
+  // they are worked out once a shirt (perfprobe, 13 Dec: about eighty reads
+  // a rebuild, each repeating them). The product is taken in the order it
+  // always was, so every figure is the same to the last bit.
+  const fitC: number[] = [], frmC: number[] = [], shpC: number[] = [], dfC: number[] = [], posC: number[] = [], gapC: boolean[] = []
+  for (let i = 0; i < 15; i++) {
     const p = P(i)
-    if (!p) return 5
+    if (!p) continue
     // CONDITION COSTS LESS OF A MAN'S CRAFT (1.8.14). At 0.75 + 0.25 a squad at
     // 80% condition lost 21 points of win rate on this term and the energy
     // tank together - more than tactics, morale and staff combined, which made
@@ -385,11 +390,18 @@ export function teamUnits(state: GameState, lineup: (number | null)[], day?: { f
     // under autopilotprobe's bar of 5; the owner chose to restore some of the
     // cost. 0.22 is about half way back. The tempo trade that closed the
     // low-tempo exploit in 1.8.14 is untouched.
-    const fit = (1 - FIT_W) + FIT_W * (Math.max(p.cond, fatigueCap.craftFloor) / 100)
-    const frm = 0.9 + 0.02 * p.form
+    fitC[i] = (1 - FIT_W) + FIT_W * (Math.max(p.cond, fatigueCap.craftFloor) / 100)
+    frmC[i] = 0.9 + 0.02 * p.form
     // match sharpness: a player eased back after a layoff is a touch off the pace
-    const shp = 0.945 + 0.055 * ((p.sharp ?? 70) / 100)
-    return p.a[k] * fit * frm * shp * df(p) * (spec && gaps.includes(i) ? 1 : posF(p, i))
+    shpC[i] = 0.945 + 0.055 * ((p.sharp ?? 70) / 100)
+    dfC[i] = df(p)
+    posC[i] = posF(p, i)
+    gapC[i] = gaps.includes(i)
+  }
+  const at = (i: number, k: keyof Player['a'], spec = false) => {
+    const p = P(i)
+    if (!p) return 5
+    return p.a[k] * fitC[i] * frmC[i] * shpC[i] * dfC[i] * (spec && gapC[i] ? 1 : posC[i])
   }
   const fw = [0, 1, 2, 3, 4, 5, 6, 7]
   const bk = [8, 9, 10, 11, 12, 13, 14]

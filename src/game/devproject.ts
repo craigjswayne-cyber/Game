@@ -87,8 +87,21 @@ function groupFits(pos: Pos, g: Group): boolean {
 export const EARLY_RATE = 0.085
 
 /** His hidden learning profile. Pure: the same answer on every screen and in
- *  every save, nothing stored. */
+ *  every save, nothing stored. Kept per world's seed, by man and position
+ *  (a retrained man is worked out again): read for every man in the world
+ *  twice a week, it was about 2.7% of a week (perfprobe, 13 Dec). Read
+ *  only, never changed by a caller. */
+let learnSeed = NaN
+const learnMemo = new Map<number, { pos: Pos; l: Learning }>()
 export function learning(seed: number, p: Pick<Player, 'id' | 'pos'>): Learning {
+  if (seed !== learnSeed) { learnMemo.clear(); learnSeed = seed }
+  const m = learnMemo.get(p.id)
+  if (m && m.pos === p.pos) return m.l
+  const l = learnFresh(seed, p)
+  learnMemo.set(p.id, { pos: p.pos, l })
+  return l
+}
+function learnFresh(seed: number, p: Pick<Player, 'id' | 'pos'>): Learning {
   const tempo: Tempo = isLateBloomer(seed, p.id) ? 'late'
     : devHash(seed, p.id, 1) < EARLY_RATE ? 'early' : 'steady'
   const opts = GROUPS.filter(g => groupFits(p.pos, g))
