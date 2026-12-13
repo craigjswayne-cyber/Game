@@ -930,5 +930,5 @@
 .m3d-rotate { position: fixed; inset: 0; z-index: 90; display: grid; place-content: center; justify-items: center; gap: 10px;
   padding: 24px; text-align: center; background: var(--canvas, #101412); color: var(--text, #f0f4f2); }
 .m3d-rotate svg { color: var(--primary, #34c06f); margin-bottom: 4px; }
-.m3d-rotate b { font: 700 1.125rem/1.25 var(--font-head, inherit); }
+.m3d-rotate b { font-weight: 700; font-size: 1.125rem; line-height: 1.25; }
 .m3d-rotate span { font-size: .9375rem; color: var(--text-secondary, #b3bdb9); max-width: 30ch; }
