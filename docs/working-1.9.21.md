@@ -834,3 +834,8 @@ Bisected: right minus wrong +0.64 on 45aa3cd, -0.53 on 072eeed, -0.76 (se 0.56) 
 
 ### Checks
 On the final tree: typecheck, lint, build passed; vitest 715 of 715 (100 files); fingerprint passed (rebaselined, reason above EXPECTED); bandcheck passed (48.2 points, 6.32 tries, 54.7% home, 2.3% draws, 2.5% blowouts); decisionprobe passed in quick and full mode (talk 4.22 / 4.77); favprobe passed in quick and full mode; teamtalkprobe (even-game swing 14.4pp, favourites 12.5pp, a wrong talk costs an underdog 14.2pp against 9.0pp, the right one lifts an underdog 4.6pp), bondsprobe, respectprobe, freeagentcap (5.66 a window week over three worlds), capprobe, cardsprobe (1.44 yellows, 0.130 reds a match) passed; savedetprobe, perfprobe, legsprobe, fwdpassprobe, auditprobe and moodbite (full) passed; tapplayprobe failed on the one check above; suite.sh smoke passed (11 of 11).
+
+## Owner calls, 13 Dec 11:41
+
+- **legsprobe:** the owner chose "Test ignores ill players". Section 1 now leaves out any man the training-ground bug (gossip.ts sicknessSweep) named that week, and holds the rest of the XV to the same bar (68% fit, nobody under 62%). Illness is not tiredness. No game change.
+- **tapplayprobe:** the owner chose "Ship, fix in 1.9.22". The check "the right play is worth more than the wrong one over a match" stays failing and is not loosened. The right play still scores more tap tries (0.65 a match against 0.42 for the wrong one); since the referee change the comeback rules hand most of that back in the final margin. First in line for 1.9.22.
