@@ -174,6 +174,9 @@ export function mountGameMatch(o: GameMatchOpts): MatchScreen {
     // outranks .tl-nudge[hidden], so the assistant's empty nudge sat over the top of the
     // dock all match. Anything the screen hides stays hidden, whatever rule names it.
     + '[hidden] { display: none !important; }'
+    // the app's sheets over the screen (Live3D.tsx): nothing of the screen shows through them
+    + ':host(.sheet-open) .story, :host(.sheet-open) .feed, :host(.sheet-open) .tag, :host(.sheet-open) .controls { visibility: hidden; }'
+    + ':host(.ft-open) .ft-card, :host(.ft-open) .controls { visibility: hidden; }'
   shadow.appendChild(style)
   const root = document.createElement('div')
   root.style.height = '100%'

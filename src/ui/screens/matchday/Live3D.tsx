@@ -62,6 +62,11 @@ export function Live3D({ onFail }: { onFail: () => void }) {
   level.current = prefs.highlights
   // LARGE COMMENTARY (Match settings): the screen's own sizes; off, 1.9.20's smaller type
   useEffect(() => { host.current?.classList.toggle('small-text', !prefs.bigText) }, [prefs.bigText])
+  // ONE THING AT A TIME (G8): with a sheet open the stats and the commentary behind it go,
+  // so they never show through its glass; at full time the review stands alone, without
+  // the ground's own full-time card and the controls under it (game.ts)
+  useEffect(() => { host.current?.classList.toggle('sheet-open', menu || settings) }, [menu, settings])
+  useEffect(() => { host.current?.classList.toggle('ft-open', fullTime) }, [fullTime])
   /** the screen is being let go (its own context loss is not a failure) */
   const leaving = useRef(false)
   const failRef = useRef(onFail)
