@@ -62,11 +62,6 @@ export interface Disc {
   setKit: (k: Kit) => void
   /** turn the number to read upright from a camera that has swung round (view.ts setYaw) */
   turnFace: (r: number) => void
-  /** THE WAY HE IS RUNNING (Craig, 12 Dec, G6: "discs running sideways"): the nose on the
-   *  rim points along `angle` (radians about the vertical, 0 along the pitch towards the
-   *  away try line), shown by `show` 0..1 (gone when he stands still). The number stays
-   *  upright to read; the nose says which way the man is facing. */
-  setHeading: (angle: number, show: number) => void
   kit: Kit
   num: number
 }
@@ -79,24 +74,6 @@ const footGeo = new THREE.CircleGeometry(DISC_R, 40)
 const faceGeo = new THREE.CircleGeometry(TOP_R, 40)
 /** the side of the puck: the kit colour in shade, never black */
 const sideOf = (fill: string) => new THREE.Color(fill).lerp(new THREE.Color('#141414'), 0.38)
-/** the nose: a short, broad point on the rim, lying on the top of the puck and just past its
- *  edge, so a running disc leads with it. Pointing along +x before it is turned. */
-const noseGeo = (() => {
-  const sh = new THREE.Shape()
-  sh.moveTo(DISC_R * 1.72, 0)
-  sh.lineTo(DISC_R * 0.66, DISC_R * 0.62)
-  sh.lineTo(DISC_R * 0.66, -DISC_R * 0.62)
-  sh.closePath()
-  const geo = new THREE.ShapeGeometry(sh)
-  geo.rotateX(-Math.PI / 2)
-  return geo
-})()
-/** the colour of the white band on the top (faceTexture): the nose is drawn in it */
-const bandOf = (kit: Kit) => {
-  const fc = new THREE.Color(kit.fill)
-  const pale = 0.299 * fc.r + 0.587 * fc.g + 0.114 * fc.b > 0.72
-  return pale ? (kit.ring.toLowerCase() === kit.fill.toLowerCase() ? '#1b1f24' : kit.ring) : '#f6f3ec'
-}
 
 let stack = 0
 export function makeDisc(kit: Kit, num: number): Disc {
@@ -111,20 +88,12 @@ export function makeDisc(kit: Kit, num: number): Disc {
   const bevel = new THREE.Mesh(bevelGeo, bevelM); bevel.position.y = h + BEVEL / 2; bevel.castShadow = true
   const foot = new THREE.Mesh(footGeo, sideM); foot.rotation.x = -Math.PI / 2; foot.position.y = 0.02
   const face = new THREE.Mesh(faceGeo, faceM); face.rotation.set(-Math.PI / 2, 0, FACE_TURN); face.position.y = h + BEVEL + 0.005
-  const noseM = new THREE.MeshLambertMaterial({ color: bandOf(kit), transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })
-  const nose = new THREE.Mesh(noseGeo, noseM); nose.position.y = h + BEVEL + 0.012; nose.visible = false
-  group.add(foot, side, bevel, face, nose)
+  group.add(foot, side, bevel, face)
   const d: Disc = {
     group, kit, num,
     setNumber(n) { if (n !== d.num) { d.num = n; faceM.map = faceTexture(n, d.kit); faceM.needsUpdate = true } },
-    setKit(k) { d.kit = k; sideM.color.copy(sideOf(k.fill)); bevelM.color.set(k.fill).lerp(new THREE.Color('#ffffff'), 0.08); faceM.map = faceTexture(d.num, k); faceM.needsUpdate = true; noseM.color.set(bandOf(k)) },
+    setKit(k) { d.kit = k; sideM.color.copy(sideOf(k.fill)); bevelM.color.set(k.fill).lerp(new THREE.Color('#ffffff'), 0.08); faceM.map = faceTexture(d.num, k); faceM.needsUpdate = true },
     turnFace(r) { face.rotation.z = r },
-    setHeading(angle, show) {
-      nose.visible = show > 0.02
-      if (!nose.visible) return
-      nose.rotation.y = angle
-      noseM.opacity = Math.min(1, show)
-    },
   }
   return d
 }
