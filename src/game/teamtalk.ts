@@ -79,6 +79,16 @@ export interface TalkSetting {
   margin?: number
 }
 
+/** THE TALK SCALED DOWN AGAIN (13 Dec, approved by the owner at 07:14, "Yes
+ *  to all five"). The cap and both slopes below are multiplied by this,
+ *  together, so the room is read exactly as before. At 1 the best talk
+ *  against the worst swung an even game by 20.2 to 20.9pp of wins
+ *  (teamtalkprobe, band 8 to 20); the owner asked for 20pp or less, with the
+ *  talk's worth in decisionprobe allowed down to about 4.2 points a match
+ *  (its floor 4.5 to 4.0). */
+const TALK_SCALE = 0.95
+const TALK_UNDERDOG_DOWN_K = 3.0
+
 /** Per-man multiplier ceiling, either way, in an even game.
  *
  *  RAISED IN 1.9.2 (owner, 18 Oct 2026: "The right team talk against the right
@@ -96,15 +106,25 @@ export interface TalkSetting {
  *  selection call. Cap and slopes are scaled by 0.8 together (12% to 9.6%,
  *  0.2 and 0.15 to 0.16 and 0.12): the room is read exactly as before, and a
  *  well-judged talk is worth about 5 to 6 points. */
-export const TALK_CAP = 0.096
+export const TALK_CAP = TALK_SCALE * 0.096
 /** reaction -> multiplier slope: a reaction of +1 is worth +TALK_K_UP, one
  *  of -1 costs TALK_K_DOWN. The engine gives back less for a lift than it
  *  takes for a slump (measured, scripts/teamtalkprobe.ts), so the upside is
  *  set a little steeper to keep a well-judged talk worth having. */
-const TALK_K_UP = 0.16
-const TALK_K_DOWN = 0.12
-/** extra stake per unit of underdog (exp -1 is a heavy underdog) */
-const TALK_UNDERDOG_DOWN = 0.75
+const TALK_K_UP = TALK_SCALE * 0.16
+const TALK_K_DOWN = TALK_SCALE * 0.12
+/** extra stake per unit of underdog (exp -1 is a heavy underdog).
+ *
+ *  THE DOWNSIDE 0.75 TO TALK_UNDERDOG_DOWN_K (13 Dec, approved by the owner at
+ *  07:14, "Yes to all five"). The owner's 1.9.2 rule is that a bad talk
+ *  against a good side heavily impacts the team, and underdogs have more
+ *  riding on the dressing room. With the edge's power at 2.8 a side already
+ *  likely to lose has less win rate left to lose, so at 0.75 a wrong talk
+ *  cost an underdog 6.5pp of wins against an even side's 13.1pp
+ *  (teamtalkprobe). The stake is raised until it costs the underdog at least
+ *  what it costs an even side, and the stakes bound (TALK_CAP_MAX) widens
+ *  with it. The upside is unchanged. */
+const TALK_UNDERDOG_DOWN = TALK_UNDERDOG_DOWN_K
 const TALK_UNDERDOG_UP = 0.4
 /** The largest multiplier swing any talk can reach, either way. */
 export const TALK_CAP_MAX = TALK_CAP * (1 + TALK_UNDERDOG_DOWN)
