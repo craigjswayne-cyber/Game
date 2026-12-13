@@ -157,8 +157,14 @@ const STYLE_PULL = 1
  *   dampFrom 18    the garbage-time damp from a lead of 18
  *   wxLevel 0.45   a wet or windy day blunts the better side's edge (the
  *                  exponent loses up to 45% of itself): rain levels
- *   refLevel 0.45  so does a strict whistle (a stop-start game of penalties),
- *                  and a lenient one lets the better side run (half as much)
+ *   refLevel 0.6   so does a strict whistle (a stop-start game of penalties),
+ *                  and a lenient one lets the better side run (half as much).
+ *                  0.33 to 0.6 on 13 Dec, approved by the owner (07:14, "Yes
+ *                  to 68%"): his 12 Dec 09:23 rule is that the referee helps
+ *                  cause upsets, and at 0.33 the referee added +1.2 points of
+ *                  upsets (se 0.8), not clearly above zero; at 0.6 +2.7 (se
+ *                  0.8). The cost, accepted by the owner: favourites win about
+ *                  68%, not 70-75 (favprobe's bands moved with it)
  *   hfa 1.03       a home edge on the ratio
  *   binTry 2.4     the gap a missing man leaves (see the sin bin below)
  *   fieldNoise 86  the dice on the line each tick, as it was (a hook)
@@ -171,7 +177,7 @@ const STYLE_PULL = 1
  * An object so a probe can play the same matches with the 1.9.20 values
  * ({ pow: 1, dampFrom: 28, tryBase: 0.0690, sty: 1 }); the game never writes it.
  */
-export const STRENGTH = { pow: 2.8, dampFrom: 18, tryBase: 0.0570, sty: 1.9, mgmtTick: 12, mgmtLead: 2, mgmtSpan: 8, ease: 0.5, chase: 0.6, wxLevel: 0.35, refLevel: 0.33, hfa: 1.03, binTry: 2.4, fieldNoise: 86 }
+export const STRENGTH = { pow: 2.8, dampFrom: 18, tryBase: 0.0570, sty: 1.9, mgmtTick: 12, mgmtLead: 2, mgmtSpan: 8, ease: 0.5, chase: 0.6, wxLevel: 0.35, refLevel: 0.6, hfa: 1.03, binTry: 2.4, fieldNoise: 86 }
 
 export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
   const { rng, detail, derby, home, away } = ctx

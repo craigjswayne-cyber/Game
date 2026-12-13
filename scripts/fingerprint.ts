@@ -24,6 +24,15 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // REBASELINED for 1.9.21 (13 Dec 2026, approved by the owner at 07:14, "Yes
+  // to 68%"): STRENGTH.refLevel 0.33 to 0.6 (tick.ts), so a strict whistle
+  // levels the edge more and a lenient one lets it run more, by his 12 Dec
+  // 09:23 rule that the referee helps cause upsets. Deliberate: the edge each
+  // tick reads the referee's style, so three of six move. Full bandcheck on
+  // this tree: 48.3 points, 6.32 tries, 53.5% home, 2.1% draws, 2.7% blowouts. The six before were:
+  //   harlequins 41-34 northampton, bristol 33-28 leicester, gloucester 46-16 exeter,
+  //   bath 46-7 newcastle, sale 30-14 saracens, bristol 38-15 harlequins
+  //
   // REBASELINED for 1.9.21 (owner, 12 Dec 2026 09:21 and 09:23: close games,
   // the sin bin, the team talk, and upsets from the weather, the opposition's
   // plan and the referee). Deliberate, every try roll moves: the edge's power
@@ -880,12 +889,12 @@ export const EXPECTED: string[] = [
   // bandcheck, eight worlds, 8,136 league games: points 49.8, tries 6.51,
   // home 53.8%, draws 1.8%, blowouts 9.0%, every band holds.
   // Four of six moved; sale-bristol and harlequins-leicester held.
-  'harlequins 41-34 northampton',
+  'harlequins 26-33 northampton',
   'bristol 33-28 leicester',
   'gloucester 46-16 exeter',
   'bath 46-7 newcastle',
-  'sale 30-14 saracens',
-  'bristol 38-15 harlequins',
+  'sale 17-33 saracens',
+  'bristol 51-15 harlequins',
 ]
 // REBASELINED for 1.8.2 depth (claude/182-depth), FIVE of six moved, and
 // WITHOUT a new draw on the shared stream: the match still takes the one draw

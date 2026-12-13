@@ -221,9 +221,17 @@ const band = (p: number, n: number, lo: number, hi: number) => p >= lo - K * se(
 // position plays below himself, selection.ts OUT_POS_K) the favourites came
 // back to about 72%: the better squads are the ones with a man for every
 // shirt. So the bands are a little wider and lower than before
-check(band(favW, fav.length, 0.70, 0.75), `favourites win about seven in ten or a little more (${pct(favW)}, band 70-75%)`)
+// THE BANDS MOVE AGAIN (13 Dec, approved by the owner at 07:14: "Yes to
+// 68%"). His 12 Dec 09:23 rule is that the referee helps cause upsets; at
+// STRENGTH.refLevel 0.33 the referee added +1.2 points (se 0.8), not clearly
+// above zero. At 0.6 it adds +2.7 (se 0.8), and every extra point of upsets
+// comes off the favourites: 68.6% overall and 69.2% away on the full run
+// (home 78.8%). The owner chose the referee's effect over the old bands, so
+// favourites are 68-74% (was 70-75) and a clearly stronger away side 69-77%
+// (was 71-78). Home stays 77-83%
+check(band(favW, fav.length, 0.68, 0.74), `favourites win about seven in ten (${pct(favW)}, band 68-74%)`)
 check(band(hcW, homeClear.length, 0.77, 0.83), `a clearly stronger side wins at home 77-83% (${pct(hcW)})`)
-check(band(acW, awayClear.length, 0.71, 0.78), `a clearly stronger side wins away 71-78% (${pct(acW)})`)
+check(band(acW, awayClear.length, 0.69, 0.77), `a clearly stronger side wins away 69-77% (${pct(acW)})`)
 check(band(homeEven, even.length, 0.55, 0.58), `an even match still leans to the home side, 55-58% (${pct(homeEven)})`)
 ok(favW <= 6 / 7, `upsets still happen: the favourite loses at least one in seven (${pct(1 - favW)} not won)`)
 // CLOSE GAMES (owner, 12 Dec 09:21): this pool is every AI league in four
@@ -249,9 +257,25 @@ ok(sd > 8 && homeWinsReplay > 0 && homeWinsReplay < 60, `the same fixture replay
 // points. The upsets left with all three neutral (the dice, home advantage,
 // form, injuries, cards) are printed above, not asserted: about 22% on the
 // build that shipped (docs/working-1.9.21.md says why it is not lower)
-for (const [name] of SOURCES.slice(0, 3)) {
-  ok(adds[name].d > Math.max(0.01, 2 * adds[name].se), `${name} raises the upset rate (${(adds[name].d * 100).toFixed(1)} points, se ${(adds[name].se * 100).toFixed(1)})`)
+//
+// QUICK MODE TESTS ONLY WHAT ITS SAMPLE CAN RESOLVE (13 Dec, approved by the
+// owner at 07:14, "Yes to all five" covering this probe's quick run). The Gate
+// runs PROBE_QUICK: 300 matches on 2 sets of dice, where one source's paired
+// difference has a standard error of about 1.6 points. A source adding 2 to 3
+// points cannot clear two standard errors there, so the per-source checks
+// failed on sample size, not on the game (the weather read -0.6, se 1.6, in
+// quick mode against +1.8, se 0.7, in the full run). Quick mode now asserts
+// the three together (an effect of 5 to 7 points, which its sample does
+// resolve) and the bands above; each source on its own is checked in the
+// full run (1,000 matches, 4 sets of dice), which keeps every check it had
+const QUICK = !!process.env.PROBE_QUICK
+if (!QUICK) {
+  for (const [name] of SOURCES.slice(0, 3)) {
+    ok(adds[name].d > Math.max(0.01, 2 * adds[name].se), `${name} raises the upset rate (${(adds[name].d * 100).toFixed(1)} points, se ${(adds[name].se * 100).toFixed(1)})`)
+  }
+} else {
+  console.log('  quick run: each source on its own is printed above and checked only in the full run (its sample cannot resolve 2 to 3 points)')
 }
-ok(adds['all three'].d >= 0.04, `the three together add at least 4 points of upsets (${(adds['all three'].d * 100).toFixed(1)})`)
+ok(adds['all three'].d >= 0.04 && adds['all three'].d > 2 * adds['all three'].se, `the three together add at least 4 points of upsets, clear of the noise (${(adds['all three'].d * 100).toFixed(1)}, se ${(adds['all three'].se * 100).toFixed(1)})`)
 
 done('FAVOURITES PROBE', 'favourites win about seven in ten, close games are more common, and the upsets come from the weather, the plan and the whistle')
