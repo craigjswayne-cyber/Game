@@ -2620,7 +2620,6 @@
   "weekNet": "週次収支",
   "tagPaysWay": "黒字運営",
   "tagBlankLoss": "試合なし週は赤字",
-  "wageFloat": "給与準備金",
   "aim": "目標",
   "placeNow": "現在",
   "sponsorIncome": "スポンサー収入",
@@ -2834,15 +2833,17 @@
   "noLimit": "上限なし",
   "treasurySlide": "移籍予算へ移す",
   "treasuryMove": "{amount}を移す",
+  "inEightWeeks": "8週間後",
+  "treasuryRedNow": "口座が{red}の赤字になる。取締役会は良い顔をしない。",
+  "treasuryRedSoon": "8週間以内に約{red}の赤字になる。取締役会は良い顔をしない。",
+  "treasuryMoveAnyway": "それでも{amount}を移す",
+  "treasuryMovedRed": "{step}を移した。移籍予算は{budget}。取締役会は口座が{red}の赤字に向かうことを把握した。",
   "treasuryEmpty": "銀行に{step}未満。動かせる金はない。",
   "showLedgerLines": "内訳を表示",
   "hideLedgerLines": "内訳を隠す",
   "showAllEarners": "{n}人全員を表示",
   "showFewerEarners": "上位5人を表示",
-  "treasuryBadAmount": "それは財務が動かせる金額ではない。",
-  "treasuryMovedDeep": "{step}を移した。残高{balance}、移籍予算{budget}。給与の予備費に手をつけたことは、取締役会が記録している。",
-  "treasurySafe": "このうち{safe}は余剰資金だ。それを超えると給与の予備費に手をつけることになり、取締役会は目ざとく気づく。",
-  "treasuryDeep": "このうち{under}は給与の予備費、つまりクラブを日々回している金から出る。取締役会は良い顔をしない。"
+  "treasuryBadAmount": "それは財務が動かせる金額ではない。"
  },
  "club": {
   "capacity": "収容人数",
@@ -6943,6 +6944,8 @@
   },
   "cashRunwaySubj": "資金が底をつきかけている",
   "cashRunway": "銀行残高は約{amount}。毎週、収入より{burn}多く出ていっている。このままでは2か月以内に赤字になる。取締役会はそれまでに人件費か支出を抑えるよう求めている。",
+  "treasuryRedSubj": "取締役会が財務を懸念",
+  "treasuryRed": "{amount}を移籍予算へ移した。取締役会の試算では口座は約{red}の赤字になる。立て直しを求めている。",
   "debtOpenedSubj": "当座貸越",
   "grudgeAbove": "順位表はいま{mine}、{theirs}の順に並んでいる。しばらくそうは並んでいなかったし、サポーターズフォーラムはすぐに気づいた。",
   "grudgeAboveSubj": "{rival}の上に",
@@ -10549,6 +10552,19 @@
   "momentBody": "{pack}：{moves}がプレーブックに加わった。",
   "momentOk": "確認"
  },
+ "clash": {
+  "kicking_up": "この作戦は、あなたの哲学（{style_k}）が求めるよりずっと多く蹴る。",
+  "kicking_down": "この作戦は、あなたの哲学（{style_k}）が求めるよりずっと蹴らない。",
+  "style_up": "この作戦は、あなたの哲学（{style_k}）が求めるよりずっと横に広げる。",
+  "style_down": "この作戦は、あなたの哲学（{style_k}）が求めるよりずっと狭く攻める。",
+  "tempo_up": "この作戦は、あなたの哲学（{style_k}）が求めるよりずっと速い。",
+  "tempo_down": "この作戦は、あなたの哲学（{style_k}）が求めるよりずっと遅い。",
+  "aggression_up": "この作戦は、あなたの哲学（{style_k}）が求めるよりずっと激しい。",
+  "aggression_down": "この作戦は、あなたの哲学（{style_k}）が求めるよりずっと大人しい。",
+  "fresh": "選手たちは数週間、戸惑うだろう。",
+  "settling": "選手たちは慣れてきている。",
+  "match": "選手たちはまだ迷っていて、攻撃に表れている。"
+ },
  "help": {
   "jobs": {
    "reputation": {
@@ -10725,8 +10741,8 @@
    },
    "reserve": {
     "title": "資金の移動",
-    "body": "預金は一定額ずつ移籍予算に移せます。給与準備金は1季分の給与と余裕分で、これに手を付けると理事会が気づきます。",
-    "example": "例：預金3m、準備金2mなら、自由に使えるのは1m。"
+    "body": "預金は移籍予算に移せます。給与準備金に手を付けるかはあなたの判断です。今または8週間以内に赤字になる移動は別で、取締役会が事前に警告し、評価を下げます。",
+    "example": "例：預金3m、8週間の支出1m。2mの移動は問題なし、2.5mだと赤字になる。"
    },
    "diary": {
     "title": "夏の予定表",

@@ -16,7 +16,7 @@
 // a punishment.
 import { newGame } from '../src/game/newgame'
 import { upkeepWeek } from '../src/game/upkeep'
-import { RELEASE_STEP, belowReserve, cashReserve, releasable, releaseBlock, releaseToBudget } from '../src/game/treasury'
+import { RELEASE_STEP, belowReserve, cashReserve, releasable, releaseBlock, releaseOutlook, releaseToBudget } from '../src/game/treasury'
 import { mulberry32 } from '../src/game/rng'
 import { ok, done } from './lib/probe'
 
@@ -130,24 +130,41 @@ console.log('\n--- 4. the treasury moves the whole balance, and says what that c
   ok(belowReserve(g, 4_000_000) === 0, 'a move that stays above the line costs nothing')
   ok(belowReserve(g, most) > 0, 'and one that empties the account is priced')
 
-  // above the line: housekeeping, and the board do not care
+  // THE FLOAT IS HIS, THE RED IS THE BOARD'S (Craig, 12 Dec, M12): under the
+  // float is the manager's call and costs nothing; only a move that takes the
+  // accounts into the red, now or within eight weeks, is warned and charged
   const boardBefore = club.boardConfidence
   const budget0 = club.budget
   const r = releaseToBudget(g, 4_000_000)
   ok(r.ok && club.budget === budget0 + 4_000_000, `one drag moves the lot (${k(4_000_000)} in one go)`)
   ok(club.boardConfidence === boardBefore, 'and a move within the spare cash passes without comment')
 
-  // below it: allowed, and it costs
+  // under the float, still in credit in eight weeks: allowed, and free
+  const f = newGame('northampton', 'Upkeep', 9)
+  const fclub = f.clubs[f.userClubId]
+  fclub.balance = cashReserve(f) - 2_000_000
+  fclub.boardConfidence = 70
+  const under = releaseOutlook(f, 4_000_000)
+  ok(belowReserve(f, 4_000_000) > 0 && under.red === 0, `a move under the float that stays in credit is not red (in eight weeks ${k(under.ahead)})`)
+  const fl = releaseToBudget(f, 4_000_000)
+  ok(fl.ok && fclub.boardConfidence === 70, 'and the board say nothing about the float (70 stays 70)')
+
+  // into the red: allowed, warned and charged
   const h = newGame('northampton', 'Upkeep', 9)
   const hclub = h.clubs[h.userClubId]
-  hclub.balance = cashReserve(h) + 1_000_000
+  hclub.balance = 1_500_000
   hclub.boardConfidence = 70
-  const deep = releaseToBudget(h, releasable(h))
+  const all = releasable(h)
+  const out = releaseOutlook(h, all)
+  ok(out.red > 0, `emptying a small account reads as red within eight weeks (${k(out.ahead)})`)
+  const news0 = h.news.length
+  const deep = releaseToBudget(h, all)
   ok(deep.ok, 'the manager may empty the account if he decides to')
   ok(hclub.boardConfidence < 70,
-    `and the board mind, in proportion (70 -> ${hclub.boardConfidence.toFixed(1)})`)
+    `and the board mind the red, in proportion (70 -> ${hclub.boardConfidence.toFixed(1)})`)
   ok(70 - hclub.boardConfidence <= 12,
     `but it is disquiet, not a sacking (${(70 - hclub.boardConfidence).toFixed(1)} points)`)
+  ok(h.news.slice(news0).some(n => n.k === 'news.treasuryRed'), 'and they write to say so')
 
   // the engine clamps, not the screen: a stale control cannot overdraw
   const j = newGame('northampton', 'Upkeep', 10)

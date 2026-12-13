@@ -197,7 +197,7 @@ export function ScoutSheet({ playerId, onClose }: { playerId: number; onClose: (
       <div className="mk-figs scout-facts" style={{ '--n': ours ? 3 : 4 } as CSSProperties} title={t(rec ? 'scouting.starsNote' : 'scouting.starsFile')}>
         <div className="mk-fig"><b className="k-n"><Stars ca={rec || shownCa(game, p) != null ? cur : null} /></b><span>{t('scouting.current')}</span></div>
         <div className="mk-fig"><b className="k-n"><Stars ca={pot} /></b><span>{t('scouting.potential')}</span></div>
-        {!ours && <div className="mk-fig"><b className="k-n gold">{fmtMoney(seenValue(game, p))}<small>?</small></b><span>{t('scouting.value')}</span></div>}
+        {!ours && <div className="mk-fig"><b className="k-n gold">{fmtMoney(seenValue(game, p))}{p.clubId != null && <small>?</small>}</b><span>{t('scouting.value')}</span></div>}
         <div className="mk-fig"><b className="k-n">{fmtWage(p.wage)}<small>{t('common.perWeek')}</small></b><span>{t('scouting.wage')}</span></div>
       </div>
       {rec && (

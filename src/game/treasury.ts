@@ -23,9 +23,11 @@
 // The trade is unchanged in every other respect: cash moved to the budget is
 // cash the summer sweep can no longer turn into facilities.
 
-import type { GameState } from './model'
+import type { Fixture, GameState } from './model'
 import { proBlocksMoney } from './prochallenge'
-import {absWeek, SEASON_WEEKS, fmtMoney, logDecision, operatingCost } from './model'
+import {absWeek, SEASON_WEEKS, LEDGER_WEEKS, facLevel, fmtMoney, logDecision, operatingCost, weeklyCentral } from './model'
+import { staffWageBill } from './staff'
+import { commercialWeekly } from './commercial'
 import { boardTarget } from './chairman'
 import { leaguePos } from './schedule'
 import { t, tIn } from './i18n'
@@ -93,6 +95,77 @@ export function belowReserve(state: GameState, amount: number): number {
   return Math.max(0, Math.min(amount, cashReserve(state) - after))
 }
 
+/**
+ * ---- THE FLOAT IS HIS, THE RED IS THE BOARD'S (Craig, 12 Dec, M12) ----
+ *
+ * "Club fine taking money out of the float, but should be mindful if
+ * accounts go red." Until now the board charged confidence for any move
+ * that dipped under the wage float (a season of wages plus £4m), which at
+ * most clubs is more than the bank holds, so nearly every move was frowned
+ * on. The float is now only a figure on the page. What the board minds is
+ * the accounts going red: the cash after the move, and the cash projected
+ * over the next eight weeks of bills.
+ *
+ * EIGHT WEEKS, THE FINANCE DIRECTOR'S HORIZON (debtWeek's runway letter).
+ * The projection is the weekly settlement read forward (season/finance.ts):
+ * wages, staff and upkeep out; central money, the three deals and the shop
+ * in; and a gate for each home match in those weeks at this season's average
+ * crowd (three quarters of the ground before the first). A season-end
+ * horizon was tried first and cried wolf: the money that is not booked week
+ * by week (cup and international payments, prize money, events) is about
+ * £2.4m a season at Leicester, so on day one every club with a weekly loss
+ * read as heading for the red when it finished the season in credit. Over
+ * eight weeks the same gap is a few hundred thousand, on the careful side.
+ * The money moved is counted as spent, because that is what it is for.
+ */
+export const OUTLOOK_WEEKS = 8
+
+export interface Outlook {
+  /** cash in the bank once this move's money has been spent */
+  now: number
+  /** the same after the next eight weeks of bills */
+  ahead: number
+  /** how far into the red the move takes the accounts (0 when it does not) */
+  red: number
+  /** the red is today's (true) or only projected (false) */
+  actual: boolean
+}
+
+/** The steady weekly flow and the home gates over the next eight weeks of
+ *  the season's ledger, this week's included (its bills are paid on
+ *  Continue). Mirrors weeklyFinance line for line. */
+export function flowAhead(state: GameState): number {
+  const club = state.clubs[state.userClubId]
+  if (!club || state.unemployed) return 0
+  const last = Math.min(LEDGER_WEEKS, state.week + OUTLOOK_WEEKS - 1)
+  const weeks = Math.max(0, last - state.week + 1)
+  if (!weeks) return 0
+  const wages = club.players.reduce((s, id) => {
+    const p = state.players[id]
+    return s + (!p ? 0 : p.loanFrom ? Math.round(p.wage * (p.loanShare ?? 0.5)) : p.wage)
+  }, 0)
+  const shopLvl = facLevel(state, 'shop')
+  const shop = shopLvl > 0 ? Math.round(shopLvl * 9_000 * (0.6 + (state.fanMood ?? 60) / 100)) : 0
+  const weekly = weeklyCentral(club) + commercialWeekly(state) + shop - wages - staffWageBill(state) - operatingCost(state)
+  const homeGate = (f: Fixture) => f.homeId === club.id && f.compId !== 'fr' && !f.venue
+  const played = state.fixtures.filter(f => f.played && f.att && homeGate(f))
+  const crowd = played.length ? played.reduce((s, f) => s + (f.att ?? 0), 0) / played.length : club.capacity * 0.75
+  const toCome = state.fixtures.filter(f => !f.played && homeGate(f) && f.week >= state.week && f.week <= last).length
+  const gates = toCome * Math.round(crowd * 30 * (1 + facLevel(state, 'hospitality') * 0.04))
+  return Math.round(weekly * weeks + gates)
+}
+
+/** What moving `amount` does to the accounts, now and over the next eight
+ *  weeks. The red is the lower of the two below zero. */
+export function releaseOutlook(state: GameState, amount: number): Outlook {
+  const club = state.clubs[state.userClubId]
+  if (!club) return { now: 0, ahead: 0, red: 0, actual: false }
+  const now = club.balance - releasedSoFar(state) - amount
+  const ahead = now + flowAhead(state)
+  const low = Math.min(now, ahead)
+  return { now, ahead, red: Math.max(0, -low), actual: now < 0 }
+}
+
 /** Why nothing can move, or null if something can. Read by the CONTROL (to
  *  disable itself and say the shortfall) and by the ACTION (to refuse) - the
  *  reason sits in front of the decision, through one predicate both sides share
@@ -130,24 +203,32 @@ export function releaseToBudget(state: GameState, amount?: number): { ok: boolea
   const most = releasable(state)
   const want = amount == null ? RELEASE_STEP : Math.round(amount)
   const move = Math.max(RELEASE_STEP, Math.min(most, want))
-  const under = belowReserve(state, move)
+  // read before the move: the outlook counts this move as spent
+  const out = releaseOutlook(state, move)
   // the allowance rises; the cash leaves when a fee is paid (see releasedSoFar)
   club.budget += move
   state.releasedThisSeason = releasedSoFar(state) + move
-  // THE BOARD MIND, IN PROPORTION. Emptying the wage float to buy players is a
-  // real decision with a real cost, charged once here rather than as a rule
-  // that refuses. Capped, because this is disquiet rather than a sacking: the
-  // results still decide that, and insolvency.ts owns what happens if the
-  // money actually runs out.
-  if (under > 0) {
-    const reserve = Math.max(1, cashReserve(state))
-    club.boardConfidence = Math.max(0, club.boardConfidence - Math.min(12, (under / reserve) * 14))
+  // THE BOARD MINDS THE RED, NOT THE FLOAT (Craig, 12 Dec, M12). Taking the
+  // float down is the manager's call and costs nothing. Taking the accounts
+  // into the red, today or by the season's end, costs confidence once, here,
+  // in proportion to how deep against a season of wages, capped as before
+  // (12): disquiet, not a sacking. The weekly debt bite (debtWeek) and
+  // insolvency.ts still own what happens if the red becomes real.
+  if (out.red > 0) {
+    const yearWages = Math.max(1, cashReserve(state) - 4_000_000)
+    club.boardConfidence = Math.max(0, club.boardConfidence - Math.min(12, 3 + (out.red / yearWages) * 18))
+    state.news.push({
+      id: state.nextId++, week: state.week, season: state.season, type: 'board', read: false,
+      subject: tIn('en', 'news.treasuryRedSubj'),
+      body: tIn('en', 'news.treasuryRed', { amount: fmtMoney(move), red: fmtMoney(out.red) }),
+      k: 'news.treasuryRed', v: { amount: fmtMoney(move), red: fmtMoney(out.red) },
+    })
   }
   logDecision(state, 'dec.movedToTransferBudget', { amount: fmtMoney(move) }, true)
   return {
     ok: true,
-    msg: under > 0
-      ? t('finances.treasuryMovedDeep', { step: fmtMoney(move), balance: fmtMoney(club.balance), budget: fmtMoney(club.budget) })
+    msg: out.red > 0
+      ? t('finances.treasuryMovedRed', { step: fmtMoney(move), budget: fmtMoney(club.budget), red: fmtMoney(out.red) })
       : t('finances.treasuryMoved', { step: fmtMoney(move), balance: fmtMoney(club.balance), budget: fmtMoney(club.budget) }),
   }
 }

@@ -2731,7 +2731,6 @@
   "weekNet": "Netto settimanale",
   "tagPaysWay": "Si mantiene",
   "tagBlankLoss": "Perdita senza gara",
-  "wageFloat": "Riserva ingaggi",
   "aim": "Obiettivo",
   "placeNow": "Ora",
   "sponsorIncome": "Entrate da sponsor",
@@ -2945,15 +2944,17 @@
   "noLimit": "Nessun limite",
   "treasurySlide": "Sposta nel budget mercato",
   "treasuryMove": "Sposta {amount}",
+  "inEightWeeks": "Tra otto settimane",
+  "treasuryRedNow": "I conti vanno in rosso di {red}. Al consiglio non piacerà.",
+  "treasuryRedSoon": "Entro otto settimane i conti sono in rosso di circa {red}. Al consiglio non piacerà.",
+  "treasuryMoveAnyway": "Sposta comunque {amount}",
+  "treasuryMovedRed": "{step} spostati. Budget mercato {budget}. Il consiglio ha notato che i conti vanno in rosso di {red}.",
   "treasuryEmpty": "In banca c'è meno di {step}. Niente da spostare.",
   "showLedgerLines": "Mostra le voci",
   "hideLedgerLines": "Nascondi le voci",
   "showAllEarners": "Mostra tutti i {n} stipendi",
   "showFewerEarners": "Mostra i primi cinque",
   "treasuryBadAmount": "Non è un importo che la tesoreria possa spostare.",
-  "treasuryMovedDeep": "{step} spostati. Saldo {balance}, budget mercato {budget}. Il consiglio ha preso nota che stai intaccando la scorta ingaggi.",
-  "treasurySafe": "{safe} di questa cifra è denaro libero. Oltre, stai spendendo la scorta ingaggi, e il consiglio se ne accorgerà.",
-  "treasuryDeep": "{under} di questa cifra esce dal fondo stipendi, i soldi con cui il club va avanti. Al consiglio non piacerà.",
   "lgWages_f": "Ingaggi giocatrici",
   "lgMen_f": "{n} giocatrici",
   "marqueePlayers_f": "Giocatrici marquee",
@@ -7307,6 +7308,8 @@
   },
   "cashRunwaySubj": "La cassa si sta esaurendo",
   "cashRunway": "Restano circa {amount} in banca, e ogni settimana escono {burn} in più di quanto entri. Di questo passo il club andrà in rosso entro due mesi. Il consiglio vuole che il monte ingaggi o le spese siano sotto controllo prima di allora.",
+  "treasuryRedSubj": "Il consiglio è preoccupato per i conti",
+  "treasuryRed": "Hai spostato {amount} nel budget mercato. Secondo i calcoli del consiglio, i conti vanno in rosso di circa {red}. Si aspettano che tu rimedi.",
   "debtOpenedSubj": "Lo scoperto",
   "grudgeAbove": "La classifica ora dice {mine} e {theirs}, in quest'ordine. Non lo diceva da un pezzo, e il forum dei tifosi se n'è accorto all'istante.",
   "grudgeAboveSubj": "Davanti a {rival}",
@@ -11081,6 +11084,19 @@
   "momentBody": "{pack}: {moves} entrano nel tuo playbook.",
   "momentOk": "Ricevuto"
  },
+ "clash": {
+  "kicking_up": "Questo piano calcia molto più di quanto chieda la tua filosofia ({style_k}).",
+  "kicking_down": "Questo piano calcia molto meno di quanto chieda la tua filosofia ({style_k}).",
+  "style_up": "Questo piano allarga il gioco molto più di quanto chieda la tua filosofia ({style_k}).",
+  "style_down": "Questo piano stringe il gioco molto più di quanto chieda la tua filosofia ({style_k}).",
+  "tempo_up": "Questo piano gioca molto più veloce di quanto chieda la tua filosofia ({style_k}).",
+  "tempo_down": "Questo piano gioca molto più lento di quanto chieda la tua filosofia ({style_k}).",
+  "aggression_up": "Questo piano è molto più fisico di quanto chieda la tua filosofia ({style_k}).",
+  "aggression_down": "Questo piano è molto più morbido di quanto chieda la tua filosofia ({style_k}).",
+  "fresh": "La squadra sarà incerta per qualche settimana.",
+  "settling": "La squadra ci si sta abituando.",
+  "match": "I giocatori non ne sono ancora convinti, e in attacco si vede."
+ },
  "help": {
   "jobs": {
    "reputation": {
@@ -11257,8 +11273,8 @@
    },
    "reserve": {
     "title": "Spostare denaro",
-    "body": "La cassa può passare al budget trasferimenti, un passo alla volta. La riserva ingaggi è una stagione di stipendi più un margine: superala e il consiglio se ne accorge.",
-    "example": "Esempio: 3m in cassa con 2m di riserva lasciano 1m libero."
+    "body": "La cassa può passare al budget trasferimenti. Intaccare la riserva ingaggi è una tua scelta. Mandare i conti in rosso, ora o entro otto settimane, no: il consiglio ti avvisa prima e te lo farà pesare.",
+    "example": "Esempio: 3m in cassa e 1m di uscite in otto settimane. Spostare 2m va bene; spostare 2,5m manda il club in rosso."
    },
    "diary": {
     "title": "L'agenda estiva",

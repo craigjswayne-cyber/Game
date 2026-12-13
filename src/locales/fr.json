@@ -2744,7 +2744,6 @@
     "weekNet": "Solde hebdo",
     "tagPaysWay": "À l'équilibre",
     "tagBlankLoss": "Perte sans match",
-    "wageFloat": "Réserve salariale",
     "aim": "Objectif",
     "placeNow": "Actuel",
     "sponsorIncome": "Revenus sponsors",
@@ -2958,15 +2957,17 @@
     "noLimit": "Sans limite",
     "treasurySlide": "Transférer vers le budget transferts",
     "treasuryMove": "Transférer {amount}",
+    "inEightWeeks": "Dans huit semaines",
+    "treasuryRedNow": "Les comptes passent à {red} dans le rouge. Le conseil n'appréciera pas.",
+    "treasuryRedSoon": "D'ici huit semaines, les comptes sont à environ {red} dans le rouge. Le conseil n'appréciera pas.",
+    "treasuryMoveAnyway": "Transférer {amount} quand même",
+    "treasuryMovedRed": "{step} transférés. Budget transferts {budget}. Le conseil a noté que les comptes filent vers {red} dans le rouge.",
     "treasuryEmpty": "Moins de {step} en caisse. Rien à transférer.",
     "showLedgerLines": "Voir le détail",
     "hideLedgerLines": "Masquer le détail",
     "showAllEarners": "Voir les {n} salaires",
     "showFewerEarners": "Voir les cinq premiers",
     "treasuryBadAmount": "Ce n'est pas un montant que la trésorerie peut transférer.",
-    "treasuryMovedDeep": "{step} transférés. Solde {balance}, budget transferts {budget}. Le conseil a noté que cela entame la réserve salariale.",
-    "treasurySafe": "{safe} sont de la trésorerie disponible. Au-delà, vous entamez la réserve salariale, et le conseil le remarquera.",
-    "treasuryDeep": "{under} de ce montant sortent de la réserve salariale, l'argent qui fait tourner le club. Le conseil n'appréciera pas.",
     "lgWages_f": "Salaires des joueuses",
     "lgMen_f": "{n} joueuses",
     "losesMoney_f": "Le club perd de l'argent sur une semaine sans match : la billetterie et les ventes de joueuses doivent combler l'écart.",
@@ -7348,6 +7349,8 @@
     },
     "cashRunwaySubj": "La trésorerie s'amenuise",
     "cashRunway": "Il reste environ {amount} en banque, et {burn} de plus sortent chaque semaine qu'il n'en rentre. À ce rythme, le club sera à découvert d'ici deux mois. Le conseil souhaite que la masse salariale ou les dépenses soient maîtrisées d'ici là.",
+    "treasuryRedSubj": "Le conseil s'inquiète des comptes",
+    "treasuryRed": "Vous avez transféré {amount} vers le budget transferts. Selon les chiffres du conseil, les comptes passent à environ {red} dans le rouge. Il attend que cela soit corrigé.",
     "debtOpenedSubj": "Le découvert",
     "grudgeAbove": "Le classement affiche désormais {mine} et {theirs}, dans cet ordre. Ça n'était plus arrivé depuis un moment, et le forum des supporters l'a remarqué aussitôt.",
     "grudgeAboveSubj": "Devant {rival}",
@@ -11269,6 +11272,19 @@
     "momentBody": "{pack} : {moves} rejoignent votre répertoire.",
     "momentOk": "Noté"
   },
+  "clash": {
+    "kicking_up": "Ce plan tape beaucoup plus au pied que votre philosophie ne le demande ({style_k}).",
+    "kicking_down": "Ce plan tape beaucoup moins au pied que votre philosophie ne le demande ({style_k}).",
+    "style_up": "Ce plan écarte beaucoup plus le jeu que votre philosophie ne le demande ({style_k}).",
+    "style_down": "Ce plan resserre beaucoup plus le jeu que votre philosophie ne le demande ({style_k}).",
+    "tempo_up": "Ce plan joue beaucoup plus vite que votre philosophie ne le demande ({style_k}).",
+    "tempo_down": "Ce plan joue beaucoup plus lentement que votre philosophie ne le demande ({style_k}).",
+    "aggression_up": "Ce plan est beaucoup plus physique que votre philosophie ne le demande ({style_k}).",
+    "aggression_down": "Ce plan est beaucoup plus tendre que votre philosophie ne le demande ({style_k}).",
+    "fresh": "Le groupe va hésiter pendant quelques semaines.",
+    "settling": "Le groupe commence à s'y habituer.",
+    "match": "Les joueurs ne sont pas encore à l'aise avec, et ça se voit en attaque."
+  },
   "help": {
     "jobs": {
       "reputation": {
@@ -11445,8 +11461,8 @@
       },
       "reserve": {
         "title": "Déplacer de l'argent",
-        "body": "La trésorerie peut passer dans le budget transferts, palier par palier. La réserve salariale couvre une saison de salaires plus une marge : entamez-la et le conseil le remarquera.",
-        "example": "Exemple : 3m en banque avec 2m de réserve laissent 1m disponible."
+        "body": "La trésorerie peut passer dans le budget transferts. Entamer la réserve salariale, c'est votre choix. Mettre les comptes dans le rouge, maintenant ou d'ici huit semaines, ne l'est pas : le conseil vous prévient d'abord et vous le reprochera.",
+        "example": "Exemple : 3m en banque et 1m de sorties sur huit semaines. Transférer 2m, ça passe ; 2,5m met le club dans le rouge."
       },
       "diary": {
         "title": "L'agenda d'été",

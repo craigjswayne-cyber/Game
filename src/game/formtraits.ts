@@ -106,3 +106,66 @@ export function formTrend(p: Pick<Player, 'ratings'>): FormTrend | null {
   const slope = num / den
   return slope >= 0.1 ? 'up' : slope <= -0.1 ? 'down' : 'flat'
 }
+
+/**
+ * ---- THE FIRST MORNING OF PRE-SEASON (Craig, 12 Dec, M8) ----
+ *
+ * "Condition: every player starts 100/70; randomise so it feels authentic."
+ * A new world used to open with every man in it on condition 100 and match
+ * sharpness 70, the same to the point, which reads as a spreadsheet rather
+ * than a squad back from the summer. Now each man comes back as he would:
+ *
+ *   condition 82-100: older legs and the front five come back heavier, a
+ *   big engine (stamina) and an iron constitution come back fitter, a
+ *   brittle man a little behind; a man with no club trained on his own.
+ *   sharpness 55-85: a summer of Tests keeps an international sharp, the
+ *   young and the slow starters are rustier, the professionals did the work.
+ *
+ * Plus a man's own spread (about five points of condition, eight of
+ * sharpness). Condition averages about 93, where it was 100: a squad back
+ * from the summer is not match fit, and the first weeks' recovery closes
+ * it. bandcheck pooled 48.9 points a game before and 48.6 with this (band
+ * 48-53); see the 12 Dec n12logic report. Deterministic: each man's numbers come from (seed, id) on a
+ * stream of their own, never the world's rng, so a seed is still the same
+ * career twice and nothing else in the world moves. Only newGame calls it:
+ * a saved career, carried over or not, keeps the numbers it has.
+ */
+export const START_COND: [number, number] = [82, 100]
+export const START_SHARP: [number, number] = [55, 85]
+const FRONT_FIVE = new Set(['LP', 'HK', 'TP', 'LK'])
+
+export function startingCondition(seed: number, p: Player): { cond: number; sharp: number } {
+  const rng = mulberry32((seed ^ Math.imul(p.id + 1, 0x2C1B3C6D) ^ 0x5EA50) >>> 0)
+  const tr = formTraits(seed, p.id)
+  const free = p.clubId == null
+  let cond = 96
+  if (p.age >= 30) cond -= (p.age - 29) * 1.3
+  else if (p.age <= 21) cond += 1
+  if (FRONT_FIVE.has(p.pos)) cond -= 2
+  cond += ((p.a?.sta ?? 12) - 12) * 0.5
+  if (tr.iron) cond += 3
+  if (tr.brit) cond -= 4
+  if (free) cond -= 3
+  cond += (rng() - 0.5) * 10
+  // centred so the world's mean sharpness stays on the old 70 (measured
+  // 69.9 on seed 4242): the spread is new, the average is not
+  let sharp = 71
+  if (p.intl) sharp += 8
+  if (p.age <= 20) sharp -= 5
+  if (tr.slow) sharp -= 6
+  if (p.pers === 'Professional') sharp += 3
+  if (free) sharp -= 6
+  sharp += (rng() - 0.5) * 16
+  const fit = (v: number, [lo, hi]: [number, number]) => Math.round(Math.min(hi, Math.max(lo, v)))
+  return { cond: fit(cond, START_COND), sharp: fit(sharp, START_SHARP) }
+}
+
+/** Every man in a brand-new world, on his first morning (newGame only). */
+export function applyStartingCondition(state: GameState): void {
+  for (const p of Object.values(state.players)) {
+    if (p.injury || p.retiring) continue
+    const s = startingCondition(state.seed, p)
+    p.cond = s.cond
+    p.sharp = s.sharp
+  }
+}

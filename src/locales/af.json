@@ -2686,7 +2686,6 @@
   "weekNet": "Weeklikse netto",
   "tagPaysWay": "Betaal sy pad",
   "tagBlankLoss": "Verlies sonder wedstryd",
-  "wageFloat": "Loonreserwe",
   "aim": "Mikpunt",
   "placeNow": "Nou",
   "sponsorIncome": "Borg-inkomste",
@@ -2900,15 +2899,17 @@
   "noLimit": "Geen limiet",
   "treasurySlide": "Skuif na die oordragbegroting",
   "treasuryMove": "Skuif {amount}",
+  "inEightWeeks": "Oor agt weke",
+  "treasuryRedNow": "Die rekeninge gaan {red} in die rooi. Die raad sal nie daarvan hou nie.",
+  "treasuryRedSoon": "Binne agt weke is die rekeninge sowat {red} in die rooi. Die raad sal nie daarvan hou nie.",
+  "treasuryMoveAnyway": "Skuif {amount} in elk geval",
+  "treasuryMovedRed": "{step} geskuif. Oordragbegroting {budget}. Die raad het opgemerk dat die rekeninge {red} in die rooi gaan.",
   "treasuryEmpty": "Minder as {step} in die bank. Niks om te skuif nie.",
   "showLedgerLines": "Wys die besonderhede",
   "hideLedgerLines": "Verberg die besonderhede",
   "showAllEarners": "Wys al {n} verdieners",
   "showFewerEarners": "Wys die top vyf",
   "treasuryBadAmount": "Dit is nie 'n bedrag wat die tesourie kan skuif nie.",
-  "treasuryMovedDeep": "{step} geskuif. Balans {balance}, oordragbegroting {budget}. Die Raad het opgemerk dat dit die salarisbuffer aantas.",
-  "treasurySafe": "{safe} hiervan is los kontant. Daarbo spandeer jy die salarisbuffer, en die Raad sal dit opmerk.",
-  "treasuryDeep": "{under} hiervan kom uit die salarisbuffer, die geld waarop die klub loop. Die Raad sal nie daarvan hou nie.",
   "lgMen_f": "{n} speelsters",
   "noMarquee_f": "Geen hoofspelers benoem nie. Maak 'n speler oop en gebruik die hoofspeler-knoppie om haar salaris uit die berekening te haal."
  },
@@ -7151,6 +7152,8 @@
   },
   "cashRunwaySubj": "Die kontant raak min",
   "cashRunway": "Daar is omtrent {amount} oor in die bank, en elke week gaan {burn} meer uit as wat inkom. Teen hierdie tempo is die klub binne twee maande oortrokke. Die raad wil hê die loonrekening of die besteding moet voor dan onder beheer wees.",
+  "treasuryRedSubj": "Raad bekommerd oor die rekeninge",
+  "treasuryRed": "Jy het {amount} na die oordragbegroting geskuif. Volgens die raad se syfers gaan die rekeninge sowat {red} in die rooi. Hulle verwag dat jy dit regmaak.",
   "debtOpenedSubj": "Die oortrokke rekening",
   "grudgeAbove": "Die puntestand lees nou {mine} en {theirs}, in daardie volgorde. Dit het lank laas so gelees, en die ondersteunersforum het dit dadelik opgemerk.",
   "grudgeAboveSubj": "Bo {rival}",
@@ -11072,6 +11075,19 @@
   "momentBody": "{pack}: {moves} sluit by jou spelboek aan.",
   "momentOk": "Reg so"
  },
+ "clash": {
+  "kicking_up": "Hierdie plan skop baie meer as wat jou filosofie vra ({style_k}).",
+  "kicking_down": "Hierdie plan skop baie minder as wat jou filosofie vra ({style_k}).",
+  "style_up": "Hierdie plan versprei die spel baie wyer as wat jou filosofie vra ({style_k}).",
+  "style_down": "Hierdie plan hou die spel baie nouer as wat jou filosofie vra ({style_k}).",
+  "tempo_up": "Hierdie plan speel baie vinniger as wat jou filosofie vra ({style_k}).",
+  "tempo_down": "Hierdie plan speel baie stadiger as wat jou filosofie vra ({style_k}).",
+  "aggression_up": "Hierdie plan is baie meer fisiek as wat jou filosofie vra ({style_k}).",
+  "aggression_down": "Hierdie plan is baie sagter as wat jou filosofie vra ({style_k}).",
+  "fresh": "Die groep sal 'n paar weke onseker wees.",
+  "settling": "Die groep raak daaraan gewoond.",
+  "match": "Die spelers is nog nie seker daarvan nie, en dit wys in die aanval."
+ },
  "help": {
   "jobs": {
    "reputation": {
@@ -11248,8 +11264,8 @@
    },
    "reserve": {
     "title": "Geld skuif",
-    "body": "Kontant in die bank kan stap vir stap na die oordragbegroting skuif. Die loonreserwe is 'n seisoen se lone plus 'n buffer: spandeer verby dit en die raad sal dit opmerk.",
-    "example": "Voorbeeld: 3m in die bank met 'n reserwe van 2m laat 1m se spaarkontant."
+    "body": "Kontant in die bank kan na die oordragbegroting skuif. Of jy die loonreserwe aanspreek, is jou besluit. Die rekeninge in die rooi sit, nou of binne agt weke, is nie: die raad waarsku jou eers en hou dit teen jou.",
+    "example": "Voorbeeld: 3m in die bank en 1m wat oor agt weke uitgaan. 2m skuif is reg; 2,5m sit die klub in die rooi."
    },
    "diary": {
     "title": "Die somerdagboek",

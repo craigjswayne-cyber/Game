@@ -251,7 +251,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           {/* a national coach with no club deals in caps, not fees (1.9.15) */}
           {!natOnly && (
             <div className="p9b-fig" title={t('player.valueTitle')}>
-              <b className="k-n gold">{fmtMoney(seenValue(game, p))}{!mine && know < 95 && <span className="p9-q">?</span>}</b>
+              <b className="k-n gold">{fmtMoney(seenValue(game, p))}{!mine && know < 95 && p.clubId != null && <span className="p9-q">?</span>}</b>
               <span>{t('player.value')}</span>
             </div>
           )}

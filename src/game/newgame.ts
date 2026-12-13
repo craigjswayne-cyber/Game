@@ -49,6 +49,7 @@ import { t, tIn } from './i18n'
 import { SQUAD_LIMIT, askingPrice, seniorsOf } from './transferRules'
 import { boardTarget, setSeasonAim } from './chairman'
 import { markStars, starFloor, starWage } from './stars'
+import { applyStartingCondition } from './formtraits'
 
 export interface Challenge {
   id: string
@@ -1215,6 +1216,10 @@ export function newGame(userClubId: string, managerName: string, seed: number, c
       p.wage = Math.max(p.wage, starWage(p, state.season))
     }
   }
+  // back from the summer: condition and sharpness by age, position and
+  // fitness, seeded per man (formtraits.ts, Craig 12 Dec M8). Last, once
+  // every man is where he starts, so a free agent is known to be one.
+  applyStartingCondition(state)
   return state
 }
 
