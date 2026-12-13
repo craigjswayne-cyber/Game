@@ -10,7 +10,7 @@
  *   Manager's License, 95) sees most of the league set up for it.
  *   IT COSTS THE MANAGER. The same fixtures, the same squads, the same dice:
  *   every user match is played K times from a copy of the save, once with the
- *   respectful plan and once with it taken off (restoreOpposition), and the
+ *   respectful plan and once with it taken off (stripRespect), and the
  *   manager's result must be worse at high standing (fewer or equal wins and
  *   at least a quarter of a point of margin a match) and untouched at low. It is a
  *   nudge, not a wall: the fall is bounded. The tactic dials are neutral by
@@ -20,14 +20,28 @@
  *   THE WORLD IS UNTOUCHED. No AI-v-AI fixture ever sees a plan (it is set on
  *   the manager's opponent only, and the opponent plays one match a week).
  *
+ *   RESPECT, NOT THE READS (13 Dec, approved by the owner at 07:14, "Yes to all
+ *   five"). Since the owner's 11 Dec opposition reads (counterStyle, habitRead,
+ *   facetRead), a coach who has read the manager's tape writes vsUser at any
+ *   standing, with r 0 and only the reads in it. This probe counted any vsUser
+ *   as a respect plan and took the reads off with the plan in its "without"
+ *   arm, so a new name's 45 "plans" were tape reads at respect 0 and his
+ *   1.3pp was what the reads cost him: a stale measurement, not a fault in the
+ *   game. A respect plan is now vsUser.r > 0, and the "without" arm takes off
+ *   only the respect (the dials go back to the coach's own with the counters
+ *   on top, as setUpForUser sets them for a coach who does not respect him,
+ *   and r and the weak unit are cleared), so both arms carry the same reads.
+ *   No change to the game.
+ *
  * Run: npx vite-node scripts/respectprobe.ts [K] [weeks]
  */
 import { newGame } from '../src/game/newgame'
 import { processWeekAndAdvance, userFixtureThisWeek, weekRng } from '../src/game/season'
 import { simMatch } from '../src/game/matchEngine'
 import { answerPress } from '../src/game/media'
-import { respectFor, restoreOpposition, RESPECT_MIN } from '../src/game/oppcoach'
+import { respectFor, RESPECT_MIN } from '../src/game/oppcoach'
 import { PHILOSOPHY_BY_ID } from '../src/game/philosophy'
+import { ATK_PRESET, DEF_PRESET } from '../src/game/styles'
 import { mulberry32 } from '../src/game/rng'
 import type { GameState } from '../src/game/model'
 import { readFileSync, readdirSync } from 'node:fs'
@@ -56,6 +70,24 @@ const WEEKS = Number(process.argv[3] ?? 34)
 // left where it was for the lead to decide.
 const WORLDS: [string, number][] = [['northampton', 9], ['leicester', 777], ['bath', 31], ['sale', 4242], ['exeter', 99], ['northampton', 2025]]
 
+/** Take the respect plan off every club carrying one and leave its reads:
+ *  the dials back to the coach's own, the counters the reads chose on top of
+ *  them (setUpForUser's order), r and the weak unit cleared. What
+ *  setUpForUser leaves on a club below RESPECT_MIN with the same reads. */
+function stripRespect(g: GameState): void {
+  for (const club of Object.values(g.clubs)) {
+    const v = club.vsUser
+    if (!v || !(v.r > 0)) continue
+    if (club.philosophy === v.ph) {
+      Object.assign(club.tactic, v.base)
+      if (v.atk) Object.assign(club.tactic, ATK_PRESET[v.atk as keyof typeof ATK_PRESET])
+      if (v.def) Object.assign(club.tactic, DEF_PRESET[v.def as keyof typeof DEF_PRESET])
+    }
+    v.r = 0
+    delete v.unit
+  }
+}
+
 interface Tally { games: number; planned: number; winOn: number; winOff: number; marginOn: number; marginOff: number; respect: number; leaks: number; replays: number; replayed: number }
 
 function run(club: string, seed: number, licensed: boolean): Tally {
@@ -71,7 +103,8 @@ function run(club: string, seed: number, licensed: boolean): Tally {
       const oppId = fx.homeId === g.userClubId ? fx.awayId : fx.homeId
       t.games++
       t.respect += respectFor(g, oppId)
-      if (g.clubs[oppId]?.vsUser) t.planned++
+      // a respect plan, not a tape read at respect 0 (see the header)
+      if ((g.clubs[oppId]?.vsUser?.r ?? 0) > 0) t.planned++
       // RESTORED IN PLACE, NOT RE-PARSED (28 Sep 2026): a JSON copy of the
       // world per sim was about 40 ms of the 50 each took. The two clubs, their
       // men and the chemistry ledger are all a match reads or writes that the
@@ -95,7 +128,7 @@ function run(club: string, seed: number, licensed: boolean): Tally {
       }
       const sim = (on: boolean, k: number) => {
         restore()
-        if (!on) restoreOpposition(g)
+        if (!on) stripRespect(g)
         const f = { ...fx, played: false, homeScore: 0, awayScore: 0, homeTries: 0, awayTries: 0 }
         simMatch(g, f, mulberry32((fx.id * 7919 + k * 104729 + seed) >>> 0), false)
         return f.homeId === g.userClubId ? f.homeScore - f.awayScore : f.awayScore - f.homeScore
