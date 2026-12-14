@@ -210,7 +210,7 @@ export function ScoutSheet({ playerId, onClose }: { playerId: number; onClose: (
       <div className="card scout-facts">
         <div className="scout-fact"><span className="muted">{t('scouting.current')}</span><Stars ca={rec || shownCa(game, p) != null ? cur : null} /></div>
         <div className="scout-fact"><span className="muted">{t('scouting.potential')}</span><Stars ca={pot} /></div>
-        {!ours && <div className="scout-fact"><span className="muted">{t('scouting.value')}</span><b>{t('scouting.about', { fee: fmtMoney(seenValue(game, p)) })}</b></div>}
+        {!ours && <div className="scout-fact"><span className="muted">{t('scouting.value')}</span><b>{p.clubId == null ? fmtMoney(0) : t('scouting.about', { fee: fmtMoney(seenValue(game, p)) })}</b></div>}
         <div className="scout-fact"><span className="muted">{t('scouting.wage')}</span><b>{fmtWage(p.wage)}{t('common.perWeek')}</b></div>
         <div className="meta muted" style={{ fontSize: '0.6875rem', marginTop: 4 }}>{t(rec ? 'scouting.starsNote' : 'scouting.starsFile')}</div>
       </div>

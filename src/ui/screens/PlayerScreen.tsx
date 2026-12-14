@@ -445,7 +445,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
       <div className="chips">
         {/* a national coach with no club deals in caps, not fees: the money
             is a club desk's business (owner, 1.9.15) */}
-        {!natOnly && <span className="chip" title={t('player.valueTitle')}>{t('player.value')} <b>{fmtMoney(seenValue(game, p))}</b>{!mine && know < 95 && <span className="muted"> ?</span>}</span>}
+        {!natOnly && <span className="chip" title={t('player.valueTitle')}>{t('player.value')} <b>{fmtMoney(seenValue(game, p))}</b>{!mine && know < 95 && p.clubId != null && <span className="muted"> ?</span>}</span>}
         {/* the ceiling as the scouts read it (1.8.2): a band that narrows as
             they watch him, nothing at all before they have */}
         {!mine && p.age <= 23 && (() => {
