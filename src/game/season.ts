@@ -26,6 +26,7 @@ import { absWeek, addGrudge, careerRows, boardPatience, FACILITY_INFO, finalVenu
 import { simMatch, teamShort } from './matchEngine'
 import { BARRAGE_WEEK } from './calendar'
 import { pitchInspections } from './postpone'
+import { R2 } from './release2'
 import { leaguePos, sortTable, snIdFor, snWeeksFor, tableRule, TRC_WEEKS } from './schedule'
 import { aiPreContractPoach, aiRenewals, aiTransfers, askingPrice, settlePendingDeals } from './ai'
 import { isDeadlineWeek, nextWeek, postWindowNotes, prevWeek } from './window'
@@ -228,7 +229,7 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
   // old save loaded mid-window, a nation too thin to reach the floor, a coach
   // appointed after the camp opened. A Test is never played with twelve men.
   fillShortNatSquad(state)
-  pitchInspections(state)
+  if (R2.matchRules) pitchInspections(state)
   const thisWeek = state.fixtures.filter(f => f.week === state.week && !f.played)
   let simmedUserFx: Fixture | null = null
   // his club's rearranged midweek game, when the loop played it (postpone.ts)
@@ -2526,7 +2527,7 @@ If you go, your assistant takes your national side for the duration. Nobody prep
   // MONDAY'S PITCH INSPECTIONS (postpone.ts): the new week's league fixtures
   // on frozen or waterlogged club fields are called off and rearranged now,
   // before the manager prepares for a game that is not going to happen
-  pitchInspections(state)
+  if (R2.matchRules) pitchInspections(state)
 
   // trim news LAST, so the 250 ceiling holds at the end of every tick - it used
   // to sit above the advance, which let the season rollover file its honours,

@@ -26,7 +26,8 @@ import {
   restructure, slotOpen, talksOf, walkChance, type Structure,
 } from '../../game/sponsortalks'
 import { sheetOf } from '../../game/books'
-import { RELEASE_STEP, cashReserve, releasable, releaseBlock, releaseOutlook, releaseToBudget } from '../../game/treasury'
+import { RELEASE_STEP, belowReserve, cashReserve, releasable, releaseBlock, releaseOutlook, releaseToBudget } from '../../game/treasury'
+import { R2 } from '../../game/release2'
 import { requestFunds } from '../../game/season'
 import { optionParts, prose } from '../../game/quotes'
 import { OptionLabel } from '../OptionLabel'
@@ -340,7 +341,7 @@ export default function Finances() {
         // over the next eight weeks, is said before the tap and asks for a second
         // one (treasury.ts releaseOutlook)
         const out = releaseOutlook(game, amount)
-        const red = most > 0 && out.red > 0
+        const red = R2.fixFloat && most > 0 && out.red > 0
         const armed = red && relWarned === amount
         return (
           <>
@@ -364,7 +365,18 @@ export default function Finances() {
                       as broken from the first week of every career. The whole
                       balance moves now, and the readout says which side of the
                       line the manager is standing on before he commits. */}
-                  {red ? (
+                  {!R2.fixFloat ? (() => {
+                    // 1.9.22's line (release2.ts fixFloat off): which side of the wage float
+                    const under = belowReserve(game, amount)
+                    const safe = Math.max(0, club.balance - cashReserve(game))
+                    return (
+                      <div className="meta" style={{ fontSize: '0.75rem', marginBottom: 8, color: under > 0 ? 'var(--text-negative)' : undefined }}>
+                        {under > 0
+                          ? t('finances.treasuryDeep', { under: fmtMoney(under) })
+                          : t('finances.treasurySafe', { safe: fmtMoney(safe) })}
+                      </div>
+                    )
+                  })() : red ? (
                     <div className="meta" data-fin-red role={armed ? 'alert' : undefined}
                       style={{ fontSize: '0.75rem', marginBottom: 8, color: 'var(--text-negative)' }}>
                       {t(out.actual ? 'finances.treasuryRedNow' : 'finances.treasuryRedSoon', { red: fmtMoney(out.red) })}

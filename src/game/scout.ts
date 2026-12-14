@@ -1,4 +1,5 @@
 // Scouting knowledge: attributes of unscouted players show as ranges.
+import { R2 } from './release2'
 import { wageRoom as wageRoomOf } from './cap'
 import { askingPrice } from './transferRules'
 import { playerValue } from './attributes'
@@ -27,7 +28,7 @@ export function seenValue(state: GameState, p: Player): number {
   // £0, the price a club pays to sign him. His wage is the cost, and the
   // free agents list shows that. p.value itself is untouched (wages, awards
   // and the AI read it), only what the market shows and sorts on.
-  if (p.clubId == null) return 0
+  if (p.clubId == null && R2.fixFreeAgent) return 0
   if (knowledge(state, p) >= 95) return p.value
   return playerValue(Math.round(fuzzedCa(state, p)), p.age, Math.round(scoutPa(state, p)), p.pos, p.form,
     p.clubId ? p.contractEnds - state.season : undefined, p.caps, starFloor(p, state.season))

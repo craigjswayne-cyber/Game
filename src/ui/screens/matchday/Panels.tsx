@@ -1,5 +1,6 @@
 // The half-time word from the assistant and the kickable-penalty decision.
 
+import { R2 } from '../../../game/release2'
 import { useStore } from '../../../store'
 import { goalKicker, teamShort, refFor } from '../../../game/matchEngine'
 import { markAdj, penMark } from '../../../game/match/kicking'
@@ -110,7 +111,7 @@ export function DecisionPanel() {
       <div style={{ display: 'grid', gap: 8 }}>
         {options.map(o => (
           <button key={o.id} className="btn ghost" style={{ textAlign: 'left', padding: '10px 12px', display: 'flex', gap: 10, alignItems: 'center' }}
-            onClick={() => { decide(o.id); feel('decision') }}>
+            onClick={() => { decide(o.id); if (R2.match3d) feel('decision') }}>
             <span style={{ fontSize: '1.25rem' }}><Glyph name={o.icon} /></span>
             <span>
               <b style={{ display: 'block', fontSize: '0.875rem' }}>{o.name}</b>

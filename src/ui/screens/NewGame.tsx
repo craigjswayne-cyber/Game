@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { R2 } from '../../game/release2'
 import { useStore } from '../../store'
 import { CHALLENGES, LEAGUE_DEFS, mediaVerdict, challengesFor, resolveSquads, wizardAim } from '../../game/newgame'
 import { dreamsFor, dreamTitle, type DreamContext } from '../../game/dream'
@@ -155,7 +156,7 @@ export default function NewGame() {
   const next = () => {
     if (step < 3) { setStep(step + 1); return }
     if (!club || !targetSlot) return
-    if (usedSlots.has(targetSlot) && !askOver) { setAskOver(true); return }
+    if (R2.fixSaveWarn && usedSlots.has(targetSlot) && !askOver) { setAskOver(true); return }
     setAskOver(false)
     useStore.getState().setSlot(targetSlot)
     // The origin tiles (18B's "Your Story") were cut at the user's request:

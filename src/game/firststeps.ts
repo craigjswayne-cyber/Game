@@ -16,6 +16,7 @@
 
 import type { GameState } from './model'
 import { proBlocksSigning } from './prochallenge'
+import { R2 } from './release2'
 
 export type StepId = 'pick' | 'plan' | 'match' | 'sign' | 'academy'
 
@@ -62,7 +63,7 @@ export function firstSteps(state: GameState): Step[] | null {
     // not under Academy only (prochallenge.ts): nobody can be signed, so the
     // step could never be ticked and the list would never clear (C1, 12 Dec;
     // in 1.9.21 too)
-    ...(proBlocksSigning(state) ? [] : [{ id: 'sign' as const, done: (state.mgr?.signings ?? 0) > 0, screen: 'transfers' as const }]),
+    ...(R2.fixAcademyStep && proBlocksSigning(state) ? [] : [{ id: 'sign' as const, done: (state.mgr?.signings ?? 0) > 0, screen: 'transfers' as const }]),
     { id: 'academy', done: seen.has('academy'), screen: 'academy' },
   ]
   return steps.every(s => s.done) ? null : steps

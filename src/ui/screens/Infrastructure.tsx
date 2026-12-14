@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { R2 } from '../../game/release2'
 import { useStore } from '../../store'
 import {
   FACILITY_INFO, GROUND_TIERS, MAX_FACILITY, buildWeeks, demandCeiling, estateGrade, facilityCost, fmtMoney, groundBuildWeeks, groundLevel,
@@ -138,7 +139,7 @@ export default function Infrastructure() {
             <h3 style={{ fontSize: '1rem', margin: 0 }}>
               <Glyph name="stadium" /> {club.stadium} <span style={{ color: 'var(--gold)', letterSpacing: 1 }}>{pips(groundLevel(club.capacity))}</span>
             </h3>
-            <div className="meta" data-ground-word>{t(GROUND_WORD[groundLevel(club.capacity)])}</div>
+            {R2.facilityRules && <div className="meta" data-ground-word>{t(GROUND_WORD[groundLevel(club.capacity)])}</div>}
             <div className="meta">
               {t('world.infSeats', { n: club.capacity.toLocaleString(localeTag()) })}
               {plan.played >= 1 && t('world.infAvgGate', { avg: plan.avg.toLocaleString(localeTag()), pct: Math.round(plan.fill * 100) })}
@@ -154,7 +155,7 @@ export default function Infrastructure() {
               })}
             </div>
             {/* THE NEXT RUNG (2.0's facility rules): what the ground becomes and how long the builders take */}
-            {groundLevel(club.capacity) < GROUND_TIERS.length - 1 && !standBuild && (
+            {R2.facilityRules && groundLevel(club.capacity) < GROUND_TIERS.length - 1 && !standBuild && (
               <div className="meta" data-next-level style={{ fontSize: '0.6875rem' }}>
                 {t('world.infLevelIs', { n: groundLevel(club.capacity) + 1, effect: t(GROUND_WORD[groundLevel(club.capacity) + 1]) })}
                 {' · '}{t('world.infBuildWeeks', { n: groundBuildWeeks(groundLevel(club.capacity) + 1) })}
@@ -203,7 +204,9 @@ export default function Infrastructure() {
       {/* 2.0.0: THE CLUB'S OWN GROUND IN 3D, seen from above, built from this save, where
           the map was; a bought facility rises in it and a tap on a building walks to its
           card as the map did. Without WebGL the 1.9.20 map is shown exactly as it was. */}
-      <GroundView game={game} onPick={pick} fallback={<CampusMap game={game} onPick={pick} />} overhead selected={focus} />
+      {R2.grounds3d
+        ? <GroundView game={game} onPick={pick} fallback={<CampusMap game={game} onPick={pick} />} overhead selected={focus} />
+        : <CampusMap game={game} onPick={pick} />}
       <SectionTitle sub={t('world.infFacilitiesSub')}>{t('world.infFacilities')}</SectionTitle>
       {/* said again here: the refusal is given in this list, a screen below the
           stand card, and that is where the manager is looking when it lands */}
@@ -233,7 +236,7 @@ export default function Infrastructure() {
                       : t('world.infLevelIs', { n: lvl, effect: EFFECT[fid](lvl) })}
                   </div>
                   {/* THE NEXT RUNG (2.0's facility rules): what it gives and how long the builders take */}
-                  {!building && lvl < MAX_FACILITY && (
+                  {R2.facilityRules && !building && lvl < MAX_FACILITY && (
                     <div className="meta" data-next-level style={{ fontSize: '0.6875rem' }}>
                       {t('world.infLevelIs', { n: lvl + 1, effect: EFFECT[fid](lvl + 1) })} · {t('world.infBuildWeeks', { n: buildWeeks(lvl + 1) })}
                     </div>

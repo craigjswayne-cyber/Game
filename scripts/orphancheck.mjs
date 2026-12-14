@@ -48,6 +48,7 @@ const LIBRARIES = new Set([
   'scripts/lib/preview.mjs',
   'scripts/lib/sheet.mjs',        // answer the injury-wait sheet, then tap a match button (1.9.1)
   'scripts/lib/probe.ts',
+  'scripts/lib/golden.ts',         // the seeded matches and careers resultsgolden and release2probe hash (2.0.0)
   'scripts/lib/probe.mjs',
   'scripts/lib/storefiles.ts',     // the store's source files, for probes that read it (1.9.1)
   'scripts/lib/bondstwin.ts',

@@ -1,5 +1,6 @@
 // The match-day squad sheet and the assistant's read on how fresh the XV is.
 
+import { R2 } from '../../../game/release2'
 import { usedUp } from '../../../game/match/side'
 import { useEffect, useState } from 'react'
 import { useStore } from '../../../store'
@@ -148,7 +149,8 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
   const frOnly = off ? needsFrontRower(game, mine, off.id, isFreeSwap ? off.id : undefined) : false
   const blocked = (p: Player) => frOnly && !isFrontRower(p)
   const hurtP = hurtId != null ? game.players[hurtId] : null
-  const unc = hurtP ? uncontestedNote(game, ctx, mine) : null
+  // (release2.ts matchRules off: 1.9.22's one line, whoever ran out)
+  const unc = !hurtP ? null : R2.matchRules ? uncontestedNote(game, ctx, mine) : ctx.uncontested ? { k: 'matchday.injUncontested' } : null
   const isWait = waitP != null && offId === waitP.id
   const doSub = (inP: Player) => {
     if (offId == null || blocked(inP)) return

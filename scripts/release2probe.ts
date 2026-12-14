@@ -1,0 +1,88 @@
+// ---- THE 2.0.0 SWITCHES (Craig, 14 Dec 2026: "step by step so nothing ruins the game") ----
+//
+// src/game/release2.ts has one switch for each part of 2.0 that 2.0.0 carries.
+// With every switch off the game must be 1.9.22 to the bit; with every switch
+// on it must be 2.0.0 as recorded; and a career played with them on must load
+// and play on with them off, and the other way round.
+//
+//   1. all off: the seeded matches and careers hash exactly as main 26820ae
+//      (scripts/resultsgolden-1922.json, recorded on main) and the six
+//      fingerprint matches score as main's EXPECTED
+//   2. all on: exactly as scripts/resultsgolden.json and fingerprint.ts EXPECTED
+//   3. only the switches that touch results off (matchRules, fixStartCond,
+//      fixPhilClash): main again, so the screens' switches cannot move a result
+//   4. a career played 20 weeks with everything on (postponements, a chosen
+//      philosophy, a clash clock) saved, loaded with everything off and played
+//      20 more; and the other way round
+//
+// Run: npx vite-node scripts/release2probe.ts
+import { readFileSync } from 'node:fs'
+import { ALL_OFF, RELEASE2_DEFAULTS, setRelease2 } from '../src/game/release2'
+import { goldenHashes } from './lib/golden'
+import { EXPECTED, fingerprint } from './fingerprint'
+import { newGame } from '../src/game/newgame'
+import { processWeekAndAdvance } from '../src/game/season'
+import { migrate } from '../src/game/save'
+import { COACHING_STYLES } from '../src/game/tactics'
+import type { GameState } from '../src/game/model'
+import { ok, done } from './lib/probe'
+
+/** main 26820ae's six (scripts/fingerprint.ts history, "The six before were") */
+const EXPECTED_1922 = ['harlequins 29-26 northampton', 'bristol 33-28 leicester', 'gloucester 46-16 exeter',
+  'bath 46-7 newcastle', 'sale 17-33 saracens', 'bristol 51-15 harlequins']
+const read = (f: string) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')) as Record<string, string>
+const same = (a: Record<string, string>, b: Record<string, string>) => {
+  const keys = Object.keys(b)
+  const bad = keys.filter(k => a[k] !== b[k])
+  return { ok: bad.length === 0 && Object.keys(a).length === keys.length, bad }
+}
+
+console.log('--- 1. every switch off: 1.9.22')
+setRelease2(ALL_OFF)
+{
+  const r = same(goldenHashes(), read('./resultsgolden-1922.json'))
+  ok(r.ok, `the seeded matches and careers hash as main 26820ae${r.bad.length ? ' (moved: ' + r.bad.join(', ') + ')' : ''}`)
+  const fp = fingerprint()
+  ok(fp.every((x, i) => x === EXPECTED_1922[i]), `the six fingerprint matches score as main (${fp.join('; ')})`)
+}
+
+console.log('\n--- 2. every switch on: 2.0.0')
+setRelease2(RELEASE2_DEFAULTS)
+{
+  const r = same(goldenHashes(), read('./resultsgolden.json'))
+  ok(r.ok, `the seeded matches and careers hash as the recorded 2.0.0 baseline${r.bad.length ? ' (moved: ' + r.bad.join(', ') + ')' : ''}`)
+  const fp = fingerprint()
+  ok(fp.every((x, i) => x === EXPECTED[i]), 'the six fingerprint matches score as the 2.0.0 EXPECTED')
+}
+
+console.log('\n--- 3. only the switches that touch results off')
+setRelease2({ ...RELEASE2_DEFAULTS, matchRules: false, fixStartCond: false, fixPhilClash: false })
+{
+  const r = same(goldenHashes(), read('./resultsgolden-1922.json'))
+  ok(r.ok, `with the screens' switches on, results are still main's${r.bad.length ? ' (moved: ' + r.bad.join(', ') + ')' : ''}`)
+}
+
+console.log('\n--- 4. a career crosses the switches both ways')
+function play(g: GameState, weeks: number): { weeks: number; err?: string } {
+  let n = 0
+  try { for (; n < weeks; n++) { g.clubs[g.userClubId].boardConfidence = Math.max(g.clubs[g.userClubId].boardConfidence, 55); processWeekAndAdvance(g) } }
+  catch (e) { return { weeks: n, err: (e as Error).message } }
+  return { weeks: n }
+}
+for (const [from, to, label] of [[RELEASE2_DEFAULTS, ALL_OFF, 'on, then off'], [ALL_OFF, RELEASE2_DEFAULTS, 'off, then on']] as const) {
+  setRelease2(from)
+  const g = newGame('northampton', 'Switch', 6120)
+  g.mgrStyle = COACHING_STYLES[1].id
+  const a = play(g, 20)
+  const moved = g.fixtures.filter(f => f.postponedFrom != null).length
+  const saved = JSON.parse(JSON.stringify(g)) as GameState
+  setRelease2(to)
+  const back = migrate(saved)
+  const b = play(back, 20)
+  const unplayed = back.fixtures.filter(f => f.postponedFrom != null && !f.played && f.week < back.week && f.season <= back.season).length
+  ok(!a.err && !b.err && a.weeks === 20 && b.weeks === 20,
+    `${label}: 20 weeks, saved, loaded and 20 more${a.err || b.err ? ' THREW ' + (a.err ?? b.err) : ''} (${moved} game${moved === 1 ? '' : 's'} called off before the switch)`)
+  ok(unplayed === 0, `${label}: every rearranged game was played (${unplayed} left over)`)
+}
+setRelease2(RELEASE2_DEFAULTS)
+done('RELEASE 2 PROBE', 'every switch off is 1.9.22 to the bit, every switch on is 2.0.0, and a career crosses them both ways')

@@ -36,6 +36,7 @@
 import type { GameState, Player } from './model'
 import { mulberry32 } from './rng'
 import { readLevel } from './temperament'
+import { R2 } from './release2'
 
 export interface Habits { lc: boolean; ck: boolean; pr: boolean; sh: boolean; dl: boolean; md: boolean; wk: boolean }
 
@@ -146,7 +147,7 @@ export function habitHint(state: GameState, p: Player): string | null {
   const fwd = ['HK', 'LK', 'FL', 'N8'].includes(p.pos)
   if (h.lc && fwd) return 'player.hintThrow'
   if (h.ck && p.a.goa >= 12) return 'player.hintTee'
-  if (h.wk && p.a.goa >= 12) return 'player.hintWind'
+  if (R2.matchRules && h.wk && p.a.goa >= 12) return 'player.hintWind'
   if (h.sh && !['LP', 'HK', 'TP', 'LK', 'FL', 'N8'].includes(p.pos)) return 'player.hintHold'
   if (h.md) return 'player.hintHeavy'
   if (h.pr) return 'player.hintWhistle'

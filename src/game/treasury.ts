@@ -30,6 +30,7 @@ import { staffWageBill } from './staff'
 import { commercialWeekly } from './commercial'
 import { leaguePos } from './schedule'
 import { t, tIn } from './i18n'
+import { R2 } from './release2'
 
 export const RELEASE_STEP = 500_000
 
@@ -202,6 +203,24 @@ export function releaseToBudget(state: GameState, amount?: number): { ok: boolea
   const most = releasable(state)
   const want = amount == null ? RELEASE_STEP : Math.round(amount)
   const move = Math.max(RELEASE_STEP, Math.min(most, want))
+  // 1.9.22's rule (release2.ts fixFloat off): any move under the wage float
+  // costs confidence, in proportion and capped
+  if (!R2.fixFloat) {
+    const under = belowReserve(state, move)
+    club.budget += move
+    state.releasedThisSeason = releasedSoFar(state) + move
+    if (under > 0) {
+      const reserve = Math.max(1, cashReserve(state))
+      club.boardConfidence = Math.max(0, club.boardConfidence - Math.min(12, (under / reserve) * 14))
+    }
+    logDecision(state, 'dec.movedToTransferBudget', { amount: fmtMoney(move) }, true)
+    return {
+      ok: true,
+      msg: under > 0
+        ? t('finances.treasuryMovedDeep', { step: fmtMoney(move), balance: fmtMoney(club.balance), budget: fmtMoney(club.budget) })
+        : t('finances.treasuryMoved', { step: fmtMoney(move), balance: fmtMoney(club.balance), budget: fmtMoney(club.budget) }),
+    }
+  }
   // read before the move: the outlook counts this move as spent
   const out = releaseOutlook(state, move)
   // the allowance rises; the cash leaves when a fee is paid (see releasedSoFar)

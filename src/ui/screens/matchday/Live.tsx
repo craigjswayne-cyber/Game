@@ -1,5 +1,6 @@
 // The match as it is played: the ticker, the pitch, the controls and the sheets.
 
+import { R2 } from '../../../game/release2'
 import { TestVerdict } from '../../TestVerdict'
 import { isTest, ONE_SCORE, TENSE_FROM } from '../../../game/match/tension'
 import { natKit } from '../../../data/natcolours'
@@ -155,7 +156,7 @@ export function Live() {
 
   // UPRIGHT ONLY (G4, RotateGuard.tsx): turned on its side, the match stops where it is
   // and the notice covers it; Play carries on once the phone is upright again
-  const turned = usePhoneTurned()
+  const turned = usePhoneTurned(R2.match3d)
   useEffect(() => {
     const lm = useStore.getState().liveMatch
     if (turned && lm?.playing) matchCursor(lm.cursor, false)
@@ -173,7 +174,7 @@ export function Live() {
 
   // whistles & haptics on key events (skip when fast-forwarding)
   useEffect(() => {
-    if (last && speedIdx < 2 && playing) matchSfx(last.fx === 'NOTRY' ? 'NOTRY' : last.type, !ctx.userSideId || last.teamId === ctx.userSideId)
+    if (last && speedIdx < 2 && playing) matchSfx(last.fx === 'NOTRY' ? 'NOTRY' : last.type, R2.match3d ? !ctx.userSideId || last.teamId === ctx.userSideId : undefined)
   }, [cursor])
 
   // A serious injury stops the clock and opens the match-day squad (feedback
@@ -901,7 +902,7 @@ export function Live() {
             <div className="ms-note">{t(prefs.highlights === 'key' ? 'mset.hlKeySub' : 'mset.hlExtendedSub')}</div>
             {/* THE GROUND OR THIS SCREEN (2.0): offered only where the ground can be drawn,
                 and taken up from the line he has read (MatchDay.tsx swaps the two) */}
-            {canDraw() && !done && <>
+            {R2.match3d && canDraw() && !done && <>
               <div className="set-label">{t('world.mScreen')}</div>
               <div className="btn-row ms-seg">
                 <button className="btn ghost" style={{ flex: 1 }} data-screen="3d"

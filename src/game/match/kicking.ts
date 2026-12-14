@@ -1,6 +1,7 @@
 // Goal kicking: the chance of a kick, its tally and the shot at goal. Split
 // out of matchEngine.ts.
 import { windKick } from '../habits'
+import { R2 } from '../release2'
 import { pressureKick } from './tension'
 import type { GameState, Player } from '../model'
 import { tIn } from '../i18n'
@@ -155,7 +156,7 @@ export function takePenaltyShot(state: GameState, ctx: LiveCtx, side: SideCtx, m
     if (ctx.weather !== 'Rain' && ctx.weather !== 'Snow' && PEN_WET[line]) line = PEN_WET[line]
     // now and then it goes in off the post (2.0, owner: "sometimes it hits and
     // goes over"): words and picture only, on the commentary dice
-    if (detail && kicker && ctx.crng() < 0.05) line = 'comm.penPostIn'
+    if (R2.matchRules && detail && kicker && ctx.crng() < 0.05) line = 'comm.penPostIn'
     pushLine(state, ctx, min, 'PEN', side, line,
       { player: kicker?.name ?? tIn('en', 'comm.theKicker') }, kicker?.id)
     // restart, as after any score - AFTER the line, so the line is stamped

@@ -11,40 +11,12 @@
 //
 //   npx vite-node scripts/resultsgolden.ts          check against the golden file
 //   npx vite-node scripts/resultsgolden.ts --write  re-record the 2.0 baseline (bandcheck first)
-import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
-import { newGame } from '../src/game/newgame'
-import { processWeekAndAdvance } from '../src/game/season'
-import { beginMatch, playHalf } from '../src/game/matchEngine'
-import { mulberry32 } from '../src/game/rng'
+import { goldenHashes } from './lib/golden'
 import { ok, done } from './lib/probe'
 
 const FILE = new URL('./resultsgolden.json', import.meta.url)
-const hash = (v: unknown) => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16)
-
-const out: Record<string, string> = {}
-
-// 1. detailed matches: every line of commentary, every score
-for (let seed = 1; seed <= 12; seed++) {
-  const g = newGame('leicester', 'Golden', 9000 + seed)
-  const fx = g.fixtures.find(f => f.week >= 2 + seed % 5 && g.clubs[f.homeId] && g.clubs[f.awayId])!
-  const ctx = beginMatch(g, fx, mulberry32(300 + seed), true)
-  playHalf(g, ctx); playHalf(g, ctx)
-  out[`match-${seed}`] = hash(ctx.events.map(e => [e.min, e.type, e.teamId, e.playerId, e.text, e.fld]))
-}
-
-// 2. careers: weeks played through, then everything a player would see change
-const CAREERS: [string, number][] = [['leicester', 1201], ['bath', 1202], ['connacht', 1203]]
-for (const [club, seed] of CAREERS) {
-  let g
-  try { g = newGame(club, 'Golden', seed) } catch { continue }
-  for (let w = 0; w < 14; w++) processWeekAndAdvance(g)
-  const results = g.fixtures.filter(f => f.played).map(f => [f.id, f.homeId, f.awayId, f.homeScore, f.awayScore])
-  const money = Object.values(g.clubs).map(c => [c.id, Math.round(c.budget)])
-  const squads = Object.values(g.clubs).map(c => [c.id, c.players.join(',')])
-  const people = Object.values(g.players).map(p => [p.id, JSON.stringify(p)])
-  out[`career-${club}`] = hash({ results, money, squads, people, week: g.week, season: g.season })
-}
+const out = goldenHashes()
 
 if (process.argv.includes('--write')) {
   writeFileSync(FILE, JSON.stringify(out, null, 2) + '\n')

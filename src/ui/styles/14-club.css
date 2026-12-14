@@ -291,3 +291,5 @@ button.marquee-row { width: 100%; justify-content: space-between; align-items: c
 .staff-name > b { flex-shrink: 0; }
 .staff-acts { display: flex; gap: 6px; }
 .staff-acts > * { flex: 1 1 0; min-width: 0; min-height: 36px !important; }
+/* the 2.0.0 logo in the first paint (release2.ts brand; vite.config.ts writes it in) */
+.boot-splash .bs-logo { display: block; width: min(74vw, 380px); height: auto; margin: 0 auto 18px; filter: drop-shadow(0 8px 24px rgba(0, 0, 0, .55)); }

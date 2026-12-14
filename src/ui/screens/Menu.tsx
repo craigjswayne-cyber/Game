@@ -5,8 +5,9 @@ import { listSaves, loadGame, deleteSave, peekResumes, type SaveMeta } from '../
 import type { LiveStamp } from '../../game/resume'
 import { seasonLabel } from '../../game/model'
 import { LANGS, t } from '../../game/i18n'
-import { StudioMark } from '../components'
+import { BrandMark, StudioMark } from '../components'
 import logoArt from '../phase-logo.webp'
+import { R2 } from '../../game/release2'
 import { dismiss, dismissed, isAndroidShell } from '../../game/shell'
 
 export default function Menu() {
@@ -36,14 +37,22 @@ export default function Menu() {
 
   return (
     <div className="title-screen">
-      {/* THE 2.0.0 LOGO (Craig, 14 Dec): the wordmark and its panel as one picture, in
-          place of the drawn badge and the three set lines; the heading keeps its name */}
-      <h1 className="title-logo">
-        <img src={logoArt} alt="" width={859} height={381} draggable={false} />
-        {/* the name in words as well, for a screen reader and for every harness that
-            knows the title screen by its RUGBY (128 of them) */}
-        <span className="sr-only">PHASE: RUGBY MANAGER</span>
-      </h1>
+      {R2.brand ? (
+        /* THE 2.0.0 LOGO (Craig, 14 Dec; release2.ts brand): the wordmark and its panel
+           as one picture, in place of the drawn badge and the three set lines; the
+           name in words as well, for a screen reader and for every harness that
+           knows the title screen by its RUGBY */
+        <h1 className="title-logo">
+          <img src={logoArt} alt="" width={859} height={381} draggable={false} />
+          <span className="sr-only">PHASE: RUGBY MANAGER</span>
+        </h1>
+      ) : <>
+        <BrandMark size={60} />
+        <hr className="rules" />
+        {/* three lines, as the key art sets it (owner: "Phase Rugby Manager
+            should be over three lines on the title screen") */}
+        <h1 aria-label="PHASE: Rugby Manager"><b>PHASE</b><br />RUGBY<br />MANAGER</h1>
+      </>}
       {/* set in caps at the user's request, so it reads as a strapline under the
           title rather than as a sentence someone left there */}
       <div className="tagline">{t('menu.tagline')}</div>

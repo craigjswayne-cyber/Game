@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import pkg from './package.json' with { type: 'json' }
+import { R2 } from './src/game/release2'
 // THE VERSION THE APP SHOWS (2.0 QA, 6 Dec 2026): the 2.0 build called itself
 // v1.9.20, so a tester's report could not be told from a 1.9.20 one. The app
 // shows displayVersion where package.json has one; `version` stays the store's
@@ -110,8 +111,28 @@ function swCacheName() {
   }
 }
 
+/* THE 2.0.0 BRAND IN THE FIRST PAINT (release2.ts `brand`): the html carries
+   data-brand="2" from the first byte, so the boot splash already shows the new
+   art and the logo before any script runs (01-base.css, 07-title.css). Off, the
+   page is 1.9.22's exactly. */
+function release2Html() {
+  return {
+    name: 'release2-html',
+    transformIndexHtml: {
+      order: 'pre' as const,
+      handler(html: string) {
+        if (!R2.brand) return html
+        return html
+          .replace('<html lang="en">', '<html lang="en" data-brand="2">')
+          .replace(/<img class="bs-mark"[^>]*\/>\s*<hr class="bs-rule" \/>\s*<div class="bs-word">.*?<\/div>/,
+            '<img class="bs-logo" src="/src/ui/phase-logo.webp" width="859" height="381" alt="" />')
+      },
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), swCacheName()],
+  plugins: [react(), swCacheName(), release2Html()],
   // the dictionaries are 700 to 840 KB each: shipped as a JSON.parse of one
   // string rather than a JavaScript object literal, which a phone parses
   // several times faster (1.9.1)

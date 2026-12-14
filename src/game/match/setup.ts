@@ -1,6 +1,7 @@
 // Building a side for kick-off: the weather on its units, the modifiers and
 // the try scorer. Split out of matchEngine.ts.
 import { clashCost, noteClash } from '../philclash'
+import { R2 } from '../release2'
 import type { GameState, Player, Weather } from '../model'
 import { ROLE_FX, rolesForSlot } from '../roles'
 import { facLevel } from '../model'
@@ -464,7 +465,7 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
   // first time the side takes the field with it.
   {
     const club = state.clubs[side.teamId]
-    if (club) {
+    if (club && R2.fixPhilClash) {
       noteClash(state, club)
       const cost = clashCost(state, club)
       if (cost > 0) {

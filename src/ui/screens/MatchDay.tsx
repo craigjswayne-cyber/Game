@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { R2 } from '../../game/release2'
 import { useStore } from '../../store'
 import { canDraw } from '../../world/device'
 import { onMatchScreen, readMatchPrefs } from '../matchPrefs'
@@ -17,8 +18,9 @@ export default function MatchDay() {
   // it and the manager has not picked the classic screen in Match settings; the
   // classic screen for a match the assistant has already played (Instant Result's
   // full-time card) and whenever the ground cannot be drawn or fetched.
-  const [classic, setClassic] = useState(() => readMatchPrefs().screen === 'classic' || !canDraw())
-  useEffect(() => onMatchScreen(screen => setClassic(screen === 'classic' || !canDraw())), [])
+  // (release2.ts match3d off: 1.9.22's screen, always)
+  const [classic, setClassic] = useState(() => !R2.match3d || readMatchPrefs().screen === 'classic' || !canDraw())
+  useEffect(() => onMatchScreen(screen => setClassic(!R2.match3d || screen === 'classic' || !canDraw())), [])
 
   // ONE DECISION POINT, OR THE SCREEN LIES.
   //

@@ -22,9 +22,11 @@ const phoneTurned = (): boolean => {
 type Lockable = ScreenOrientation & { lock?: (o: string) => Promise<void>; unlock?: () => void }
 
 /** whether the phone is on its side now; locks the screen upright while mounted, where allowed */
-export function usePhoneTurned(): boolean {
-  const [turned, setTurned] = useState(phoneTurned)
+export function usePhoneTurned(enabled = true): boolean {
+  const [turned, setTurned] = useState(() => enabled && phoneTurned())
   useEffect(() => {
+    // switched off (release2.ts match3d off on 1.9.22's screen): no lock, no notice
+    if (!enabled) return
     const check = () => setTurned(phoneTurned())
     const so = window.screen?.orientation as Lockable | undefined
     addEventListener('resize', check)
@@ -38,8 +40,8 @@ export function usePhoneTurned(): boolean {
       so?.removeEventListener?.('change', check)
       try { so?.unlock?.() } catch { /* nothing was locked */ }
     }
-  }, [])
-  return turned
+  }, [enabled])
+  return enabled && turned
 }
 
 /** the notice over the match while the phone is on its side */

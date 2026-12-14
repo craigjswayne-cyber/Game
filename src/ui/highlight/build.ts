@@ -1,5 +1,6 @@
 // Which moments become clips, and the spec each one is played from.
 
+import { R2 } from '../../game/release2'
 import type { MatchEvent } from '../../game/model'
 import { MOVE_BY_ID, moveOfKey } from '../../game/moves'
 import { atkStyleOf, defStyleOf, tracksFor, type StyleDials } from '../clipPlays'
@@ -65,7 +66,7 @@ const isKick = (e: MatchEvent) =>
   || /^comm\.dropMiss\d/.test(e.k ?? '')
   // and one that hits an upright and stays out (owner, 6 Dec 2026): the line
   // says the post was hit, so the picture shows it
-  || /^comm\.(penPost\d|conPost)$/.test(e.k ?? '')
+  || (R2.match3d && /^comm\.(penPost\d|conPost)$/.test(e.k ?? ''))
 const isTryMoment = (e: MatchEvent) => e.type === 'TRY' || e.fx === 'NOTRY'
 
 /** a stable 0..1 from a number, so a clip replays identically */
@@ -145,7 +146,7 @@ export function momentAt(events: MatchEvent[], i: number, homeId: string, level:
   if (e.fx === 'NOTRY') return 'notry'
   // THE ALMOST (1.9.1, owner: "occasionally it should be held up and no try
   // scored ... shown in animation as an almost chance"): always on, like a try
-  if (e.k === 'comm.maulHeldUp' || /^comm\.heldUp\d$/.test(e.k ?? '')) return 'heldup'
+  if (e.k === 'comm.maulHeldUp' || (R2.match3d && /^comm\.heldUp\d$/.test(e.k ?? ''))) return 'heldup'
   if (level !== 'extended' && !lateAndClose(events, i)) return null
   if (isKick(e)) return 'kick'
   // into the opposition 22 from outside it, and no try in the next two lines
@@ -216,7 +217,7 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
   const nums = (home: boolean) => numOf ? Array.from({ length: 15 }, (_, i) => numOf(home, i + 1) ?? i + 1) : undefined
   // THE ENDS (owner, 6 Dec 2026): a second-half moment is drawn at the other
   // end, so it reads the way the engine's wind and low sun already turn
-  const secondHalf = secondHalfAt(e.min)
+  const secondHalf = R2.match3d && secondHalfAt(e.min)
   const right = attacksRight({ attackHome, secondHalf })
   const up = (f: number) => attackHome ? f : 100 - f       // metres towards their line (the engine's field is the home side's)
   const toX = (u: number) => right ? u : 100 - u           // and where that is on the picture
@@ -231,7 +232,7 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
     // the engine's field position, which at that moment is where the move
     // that scored STARTED. Over 30 matches the missed ones were drawn 22 to
     // 42 m out (33 in the middle) and nowhere near the line of the try.
-    const con = e.type === 'CON' || e.k === 'comm.conWide' || e.k === 'comm.conPost'
+    const con = e.type === 'CON' || e.k === 'comm.conWide' || (R2.match3d && e.k === 'comm.conPost')
     // A CONVERSION IS TAKEN IN LINE WITH THE TRY (owner, 1.8.12: a maul try
     // in the corner had its kick drawn in front of the posts). The try's own
     // clip is worked out the same way the try was shown, and the kick goes
@@ -255,7 +256,7 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
       : 100 - penaltyBack(100 - up(e.fld ?? 72))
     return {
       kind, style: 'phases', attackHome, secondHalf, beats: [], finish: { x: toX(u), y, carrier: shirtOf(e.playerId) ?? 10 }, endLine: m, attNum: nums(attackHome), defNum: nums(!attackHome), ...styles,
-      kickGood: good, kickEnd: kickEndOf(e), drop, label: good ? labels.good : labels.wide, att, def, misses: 0,
+      kickGood: good, kickEnd: R2.match3d ? kickEndOf(e) : undefined, drop, label: good ? labels.good : labels.wide, att, def, misses: 0,
       sub: nameOf(e.playerId),
     }
   }
@@ -361,7 +362,7 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
   if (review >= 0 && events[review].v?.wide === 1) fy = fy < 35 ? 4 + 4 * hash(m * 19) : 66 - 4 * hash(m * 19)
   const shirt = shirtOf(e.playerId)
   // (a held-up line names the defender underneath it, never the man driving)
-  const scorer = kind === 'heldup' ? 8 : style === 'maul' ? (shirt && shirt <= 8 ? shirt : 2)
+  const scorer = R2.match3d && kind === 'heldup' ? 8 : style === 'maul' ? (shirt && shirt <= 8 ? shirt : 2)
     : style === 'crossfield' ? (shirt === 11 || shirt === 14 ? shirt : 14)
     : shirt ?? (hash(m) < 0.5 ? 14 : 11)
   // an attack that did not score ends as it did: the ball lost if the next

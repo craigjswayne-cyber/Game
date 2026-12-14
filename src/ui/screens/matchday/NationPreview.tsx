@@ -1,5 +1,6 @@
 // The pre-match screen for a Test, when you are coaching your country.
 
+import { R2 } from '../../../game/release2'
 import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../../../store'
 import { teamShort, teamUnits, rosterOf, autoSelect, availablePlayers } from '../../../game/matchEngine'
@@ -261,7 +262,7 @@ export function NationPreview({ fxId }: { fxId: number }) {
                 if (view === 'instant') instantResult(speech ?? undefined, true)
                 // THE GROUND HAS ITS OWN WALK-OUT AND ANTHEMS (2.0): a Test watched on it goes
                 // straight there; the 1.9.20 walk-out sheet is for the classic screen only
-                else if (readMatchPrefs().screen === '3d' && canDraw()) kickOff(speech ?? undefined, view)
+                else if (R2.match3d && readMatchPrefs().screen === '3d' && canDraw()) kickOff(speech ?? undefined, view)
                 else setWalk(true)
               }}>
               {t(view === 'instant' ? 'matchday.letHimTakeIt' : 'matchday.takeField')}

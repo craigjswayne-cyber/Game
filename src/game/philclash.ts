@@ -46,6 +46,7 @@ import { absWeek } from './model'
 import { COACHING_STYLES } from './tactics'
 import { PHILOSOPHY_BY_ID } from './philosophy'
 import { t } from './i18n'
+import { R2 } from './release2'
 
 export type ClashAxis = 'style' | 'tempo' | 'kicking' | 'aggression'
 const AXES: ClashAxis[] = ['style', 'tempo', 'kicking', 'aggression']
@@ -124,6 +125,7 @@ export function clashFade(state: GameState, club: Club, c: Clash): number {
 
 /** The share of the attack and kicking units the confusion costs today. */
 export function clashCost(state: GameState, club: Club | undefined): number {
+  if (!R2.fixPhilClash) return 0
   const c = clubClash(state, club)
   if (!c || !club) return 0
   return CLASH_MAX * c.degree * clashFade(state, club, c)
@@ -144,7 +146,7 @@ export function noteClash(state: GameState, club: Club | undefined): void {
  *  squad have got used to it). `where` picks the second sentence: on the
  *  tactics screen, or on the touchline during a match. */
 export function clashWords(state: GameState, where: 'tactics' | 'match'): string[] | null {
-  if (state.unemployed) return null
+  if (!R2.fixPhilClash || state.unemployed) return null
   const club = state.clubs[state.userClubId]
   const c = clubClash(state, club)
   if (!c || !club) return null

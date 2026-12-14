@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { R2 } from '../../game/release2'
 import { useStore } from '../../store'
 import { deleteSave, listSaves, loadGame, readImport, saveGame, type SaveMeta } from '../../game/save'
 import { seasonLabel, weekDate } from '../../game/model'
@@ -259,7 +260,7 @@ export default function Saves() {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <button className="btn slot-act" style={{ fontSize: '0.75rem', padding: '7px 14px' }} disabled={!meta && atLimit}
-                  onClick={() => { if (meta && !isCurrent) setAskOver(slot); else void doSave(slot) }}>
+                  onClick={() => { if (R2.fixSaveWarn && meta && !isCurrent) setAskOver(slot); else void doSave(slot) }}>
                   {t('world.svSave')}
                 </button>
                 {meta && !isCurrent && (

@@ -51,6 +51,7 @@ import { SQUAD_LIMIT, askingPrice, seniorsOf } from './transferRules'
 import { demandedFinish } from './chairman'
 import { markStars, starFloor, starWage } from './stars'
 import { applyStartingCondition } from './formtraits'
+import { R2 } from './release2'
 
 export interface Challenge {
   id: string
@@ -1207,7 +1208,7 @@ export function newGame(userClubId: string, managerName: string, seed: number, c
   // back from the summer: condition and sharpness by age, position and
   // fitness, seeded per man (formtraits.ts, Craig 12 Dec M8). Last, once
   // every man is where he starts, so a free agent is known to be one.
-  applyStartingCondition(state)
+  if (R2.fixStartCond) applyStartingCondition(state)
   return state
 }
 

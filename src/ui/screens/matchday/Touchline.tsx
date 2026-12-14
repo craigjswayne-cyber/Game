@@ -1,5 +1,6 @@
 // The touchline panel: team talk, tactics and replacements.
 
+import { R2 } from '../../../game/release2'
 import { usedUp } from '../../../game/match/side'
 import { useState } from 'react'
 import { NatPlanDials } from './TestDay'
@@ -109,7 +110,7 @@ export function TouchlinePanel({ title, showTalk, onResume, resumeLabel }: {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 6 }}>
             {talks.map(([k, label]) => (
               <button key={k} className="btn ghost" style={{ fontSize: '0.8125rem', padding: '9px 6px' }}
-                onClick={() => { teamTalk(k); feel('decision') }}>{t(label)}</button>
+                onClick={() => { teamTalk(k); if (R2.match3d) feel('decision') }}>{t(label)}</button>
             ))}
           </div>
         </>

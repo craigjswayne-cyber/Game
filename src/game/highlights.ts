@@ -21,6 +21,7 @@
  * is still shown in full. Reading only the lines already simulated keeps the
  * build-up rule honest: it looks one line ahead, and only when that line exists.
  */
+import { R2 } from './release2'
 import type { MatchEvent } from './model'
 
 const ALWAYS = new Set<MatchEvent['type']>(['TRY', 'PEN', 'DG', 'YC', 'RC', 'HT', 'BRK', 'FT'])
@@ -48,7 +49,7 @@ export function isHighlight(events: MatchEvent[], i: number, homeId: string): bo
   if (tension === 'rout') return false
   // a maul held up over the line is the try that nearly was (1.9.1); in a
   // rout it is one more stoppage nobody needs to see
-  if (e.k === 'comm.maulHeldUp' || /^comm\.heldUp\d$/.test(e.k ?? '')) return true
+  if (e.k === 'comm.maulHeldUp' || (R2.match3d && /^comm\.heldUp\d$/.test(e.k ?? ''))) return true
   if (USUAL.has(e.type)) return true
   if (tension !== 'close') return false
   // the build-up: the line before a try (a penalty goal's build-up is the
