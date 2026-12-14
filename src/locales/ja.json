@@ -2677,7 +2677,12 @@
   "treasuryBadAmount": "それは財務が動かせる金額ではない。",
   "treasuryMovedDeep": "{step}を移した。残高{balance}、移籍予算{budget}。給与の予備費に手をつけたことは、取締役会が記録している。",
   "treasurySafe": "このうち{safe}は余剰資金だ。それを超えると給与の予備費に手をつけることになり、取締役会は目ざとく気づく。",
-  "treasuryDeep": "このうち{under}は給与の予備費、つまりクラブを日々回している金から出る。取締役会は良い顔をしない。"
+  "treasuryDeep": "このうち{under}は給与の予備費、つまりクラブを日々回している金から出る。取締役会は良い顔をしない。",
+  "inEightWeeks": "8週間後",
+  "treasuryRedNow": "口座が{red}の赤字になる。取締役会は良い顔をしない。",
+  "treasuryRedSoon": "8週間以内に約{red}の赤字になる。取締役会は良い顔をしない。",
+  "treasuryMoveAnyway": "それでも{amount}を移す",
+  "treasuryMovedRed": "{step}を移した。移籍予算は{budget}。取締役会は口座が{red}の赤字に向かうことを把握した。"
  },
  "club": {
   "tabClub": "クラブ",
@@ -6935,7 +6940,9 @@
   "ppMidweek": "（ミッドウィークの試合として、別の試合がある週に入るので脚が試される）",
   "ppWeekend": "（両チームとも試合のない週に入った）",
   "ppPlayedSubj": "ミッドウィーク：{home} {hs}-{ascore} {away}",
-  "ppPlayed": "再日程のミッドウィークの試合は{home} {hs}-{ascore} {away}で終了。週末の準備をしている間、アシスタントがタッチラインに立った。"
+  "ppPlayed": "再日程のミッドウィークの試合は{home} {hs}-{ascore} {away}で終了。週末の準備をしている間、アシスタントがタッチラインに立った。",
+  "treasuryRedSubj": "取締役会が財務を懸念",
+  "treasuryRed": "{amount}を移籍予算へ移した。取締役会の試算では口座は約{red}の赤字になる。立て直しを求めている。"
  },
  "comm": {
   "day_scrumUp": "今日は{team}のスクラムが優勢だ。投入のたびに前へ押している。",

@@ -2804,7 +2804,12 @@
     "lgMen_f": "{n} joueuses",
     "losesMoney_f": "Le club perd de l'argent sur une semaine sans match : la billetterie et les ventes de joueuses doivent combler l'écart.",
     "marqueePlayers_f": "Joueuses hors plafond",
-    "noMarquee_f": "Aucune joueuse hors plafond désignée. Ouvrez une fiche de joueuse et utilisez le bouton hors plafond pour sortir son salaire du calcul."
+    "noMarquee_f": "Aucune joueuse hors plafond désignée. Ouvrez une fiche de joueuse et utilisez le bouton hors plafond pour sortir son salaire du calcul.",
+    "inEightWeeks": "Dans huit semaines",
+    "treasuryRedNow": "Les comptes passent à {red} dans le rouge. Le conseil n'appréciera pas.",
+    "treasuryRedSoon": "D'ici huit semaines, les comptes sont à environ {red} dans le rouge. Le conseil n'appréciera pas.",
+    "treasuryMoveAnyway": "Transférer {amount} quand même",
+    "treasuryMovedRed": "{step} transférés. Budget transferts {budget}. Le conseil a noté que les comptes filent vers {red} dans le rouge."
   },
   "club": {
     "tabClub": "Le club",
@@ -7450,7 +7455,9 @@
     "ppMidweek": " en semaine, lors d'une semaine qui compte déjà un match : les jambes vont souffrir",
     "ppWeekend": ", lors d'une semaine où les deux équipes étaient libres",
     "ppPlayedSubj": "En semaine : {home} {hs}-{ascore} {away}",
-    "ppPlayed": "Le match reporté, joué en semaine, s'est terminé sur le score de {home} {hs}-{ascore} {away}. Votre adjoint était sur le bord du terrain pendant que vous prépariez le week-end."
+    "ppPlayed": "Le match reporté, joué en semaine, s'est terminé sur le score de {home} {hs}-{ascore} {away}. Votre adjoint était sur le bord du terrain pendant que vous prépariez le week-end.",
+    "treasuryRedSubj": "Le conseil s'inquiète des comptes",
+    "treasuryRed": "Vous avez transféré {amount} vers le budget transferts. Selon les chiffres du conseil, les comptes passent à environ {red} dans le rouge. Il attend que cela soit corrigé."
   },
   "comm": {
     "day_scrumUp": "La mêlée de {team} domine aujourd'hui. Elle avance sur chaque introduction.",

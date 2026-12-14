@@ -26,7 +26,7 @@ import {
   restructure, slotOpen, talksOf, walkChance, type Structure,
 } from '../../game/sponsortalks'
 import { sheetOf } from '../../game/books'
-import { RELEASE_STEP, belowReserve, cashReserve, releasable, releaseBlock, releaseToBudget } from '../../game/treasury'
+import { RELEASE_STEP, cashReserve, releasable, releaseBlock, releaseOutlook, releaseToBudget } from '../../game/treasury'
 import { requestFunds } from '../../game/season'
 import { optionParts, prose } from '../../game/quotes'
 import { OptionLabel } from '../OptionLabel'
@@ -60,6 +60,9 @@ export default function Finances() {
   /** where the treasury slider is sitting; 0 means "not touched yet", which
    *  falls back to one step so the control is useful before it is dragged */
   const [relAmt, setRelAmt] = useState(0)
+  /** the amount the manager has been warned about and must tap again to move
+   *  (M12: the warning shows before the move is confirmed) */
+  const [relWarned, setRelWarned] = useState<number | null>(null)
   const club = game.clubs[game.userClubId]
   // The ask itself lives in the engine now (requestFunds, season.ts) where
   // the escalation ledger can see it. The button stays LIVE inside a refusal
@@ -332,6 +335,13 @@ export default function Finances() {
         const block = releaseBlock(game)
         const most = releasable(game)
         const amount = Math.max(RELEASE_STEP, Math.min(most, relAmt || RELEASE_STEP))
+        // THE FLOAT IS HIS, THE RED IS THE BOARD'S (Craig, 12 Dec, M12): taking the
+        // float down is free; a move that takes the accounts into the red, now or
+        // over the next eight weeks, is said before the tap and asks for a second
+        // one (treasury.ts releaseOutlook)
+        const out = releaseOutlook(game, amount)
+        const red = most > 0 && out.red > 0
+        const armed = red && relWarned === amount
         return (
           <>
             {relMsg && <div className="card" style={{ ...acc('var(--gold)') }}>{relMsg}</div>}
@@ -343,7 +353,7 @@ export default function Finances() {
                     <input type="range" style={{ flex: 1 }}
                       min={RELEASE_STEP} max={most} step={RELEASE_STEP}
                       value={amount} aria-label={t('finances.treasurySlide')} aria-valuetext={fmtMoney(amount)}
-                      onChange={e => setRelAmt(Number(e.target.value))} />
+                      onChange={e => { setRelAmt(Number(e.target.value)); setRelWarned(null) }} />
                     <b style={{ minWidth: 74, textAlign: 'right' }}>{fmtMoney(amount)}</b>
                   </div>
                   {/* THE RESERVE IS A LINE ON THE BAR NOW, NOT ITS FAR END
@@ -354,22 +364,26 @@ export default function Finances() {
                       as broken from the first week of every career. The whole
                       balance moves now, and the readout says which side of the
                       line the manager is standing on before he commits. */}
-                  {(() => {
-                    const under = belowReserve(game, amount)
-                    const safe = Math.max(0, club.balance - cashReserve(game))
-                    return (
-                      <div className="meta" style={{ fontSize: '0.75rem', marginBottom: 8, color: under > 0 ? 'var(--text-negative)' : undefined }}>
-                        {under > 0
-                          ? t('finances.treasuryDeep', { under: fmtMoney(under) })
-                          : t('finances.treasurySafe', { safe: fmtMoney(safe) })}
-                      </div>
-                    )
-                  })()}
+                  {red ? (
+                    <div className="meta" data-fin-red role={armed ? 'alert' : undefined}
+                      style={{ fontSize: '0.75rem', marginBottom: 8, color: 'var(--text-negative)' }}>
+                      {t(out.actual ? 'finances.treasuryRedNow' : 'finances.treasuryRedSoon', { red: fmtMoney(out.red) })}
+                    </div>
+                  ) : (
+                    <div className="meta" data-fin-ahead style={{ fontSize: '0.75rem', marginBottom: 8 }}>
+                      {t('finances.inEightWeeks')}: <b>{fmtMoney(out.ahead)}</b>
+                    </div>
+                  )}
                 </>
               )}
-              <button className="btn ghost block" disabled={!!block}
-                onClick={() => { const r = releaseToBudget(game, amount); setRelMsg(r.msg); setRelAmt(0); touch() }}>
-                {most > 0 ? t('finances.treasuryMove', { amount: fmtMoney(amount) }) : t('finances.moveMoney', { amount: fmtMoney(RELEASE_STEP) })}
+              <button className="btn ghost block" disabled={!!block} data-fin-move={armed ? 'confirm' : 'move'}
+                onClick={() => {
+                  if (red && !armed) { setRelWarned(amount); return }
+                  const r = releaseToBudget(game, amount); setRelMsg(r.msg); setRelAmt(0); setRelWarned(null); touch()
+                }}>
+                {most <= 0 ? t('finances.moveMoney', { amount: fmtMoney(RELEASE_STEP) })
+                  : armed ? t('finances.treasuryMoveAnyway', { amount: fmtMoney(amount) })
+                  : t('finances.treasuryMove', { amount: fmtMoney(amount) })}
               </button>
               <div className="meta" style={{ paddingTop: 6, fontSize: '0.75rem' }}>
                 {block ?? t('finances.reserveNote', { reserve: fmtMoney(cashReserve(game)), step: fmtMoney(RELEASE_STEP) })}

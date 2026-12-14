@@ -2745,7 +2745,12 @@
   "treasurySafe": "{safe} hiervan is los kontant. Daarbo spandeer jy die salarisbuffer, en die Raad sal dit opmerk.",
   "treasuryDeep": "{under} hiervan kom uit die salarisbuffer, die geld waarop die klub loop. Die Raad sal nie daarvan hou nie.",
   "lgMen_f": "{n} speelsters",
-  "noMarquee_f": "Geen hoofspelers benoem nie. Maak 'n speler oop en gebruik die hoofspeler-knoppie om haar salaris uit die berekening te haal."
+  "noMarquee_f": "Geen hoofspelers benoem nie. Maak 'n speler oop en gebruik die hoofspeler-knoppie om haar salaris uit die berekening te haal.",
+  "inEightWeeks": "Oor agt weke",
+  "treasuryRedNow": "Die rekeninge gaan {red} in die rooi. Die raad sal nie daarvan hou nie.",
+  "treasuryRedSoon": "Binne agt weke is die rekeninge sowat {red} in die rooi. Die raad sal nie daarvan hou nie.",
+  "treasuryMoveAnyway": "Skuif {amount} in elk geval",
+  "treasuryMovedRed": "{step} geskuif. Oordragbegroting {budget}. Die raad het opgemerk dat die rekeninge {red} in die rooi gaan."
  },
  "club": {
   "tabClub": "Die klub",
@@ -7306,7 +7311,9 @@
   "ppMidweek": " as 'n middelweekse wedstryd, in 'n week met nog 'n wedstryd in, so die bene sal getoets word",
   "ppWeekend": ", in 'n week wat albei spanne vry was",
   "ppPlayedSubj": "Middelweeks: {home} {hs}-{ascore} {away}",
-  "ppPlayed": "Die herskeduleerde middelweekse wedstryd het {home} {hs}-{ascore} {away} geëindig. Jou assistent was op die kantlyn terwyl jy vir die naweek voorberei het."
+  "ppPlayed": "Die herskeduleerde middelweekse wedstryd het {home} {hs}-{ascore} {away} geëindig. Jou assistent was op die kantlyn terwyl jy vir die naweek voorberei het.",
+  "treasuryRedSubj": "Raad bekommerd oor die rekeninge",
+  "treasuryRed": "Jy het {amount} na die oordragbegroting geskuif. Volgens die raad se syfers gaan die rekeninge sowat {red} in die rooi. Hulle verwag dat jy dit regmaak."
  },
  "comm": {
   "day_scrumUp": "Die {team}-skrum is vandag bo. Vorentoe op elke invoer.",

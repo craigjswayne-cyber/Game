@@ -2791,7 +2791,12 @@
   "lgWages_f": "Ingaggi giocatrici",
   "lgMen_f": "{n} giocatrici",
   "marqueePlayers_f": "Giocatrici marquee",
-  "noMarquee_f": "Nessuna giocatrice marquee designata. Apri una giocatrice e usa il pulsante marquee per togliere il suo ingaggio dal conteggio."
+  "noMarquee_f": "Nessuna giocatrice marquee designata. Apri una giocatrice e usa il pulsante marquee per togliere il suo ingaggio dal conteggio.",
+  "inEightWeeks": "Tra otto settimane",
+  "treasuryRedNow": "I conti vanno in rosso di {red}. Al consiglio non piacerà.",
+  "treasuryRedSoon": "Entro otto settimane i conti sono in rosso di circa {red}. Al consiglio non piacerà.",
+  "treasuryMoveAnyway": "Sposta comunque {amount}",
+  "treasuryMovedRed": "{step} spostati. Budget mercato {budget}. Il consiglio ha notato che i conti vanno in rosso di {red}."
  },
  "club": {
   "tabClub": "Il Club",
@@ -7336,7 +7341,9 @@
   "ppMidweek": " come turno infrasettimanale, in una settimana che ha già un'altra partita: le gambe ne risentiranno",
   "ppWeekend": ", in una settimana libera per entrambe le squadre",
   "ppPlayedSubj": "Infrasettimanale: {home} {hs}-{ascore} {away}",
-  "ppPlayed": "Il recupero infrasettimanale è finito {home} {hs}-{ascore} {away}. In panchina c'era il tuo vice mentre preparavi il fine settimana."
+  "ppPlayed": "Il recupero infrasettimanale è finito {home} {hs}-{ascore} {away}. In panchina c'era il tuo vice mentre preparavi il fine settimana.",
+  "treasuryRedSubj": "Il consiglio è preoccupato per i conti",
+  "treasuryRed": "Hai spostato {amount} nel budget mercato. Secondo i calcoli del consiglio, i conti vanno in rosso di circa {red}. Si aspettano che tu rimedi."
  },
  "comm": {
   "day_scrumUp": "La mischia di {team} oggi domina. Avanza a ogni introduzione.",

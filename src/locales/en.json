@@ -2747,7 +2747,12 @@
   "treasurySafe": "{safe} of this is spare cash. Past that you are spending the wage float, and the board will notice.",
   "treasuryDeep": "{under} of this comes out of the wage float, the money the club runs on. The board will not like it.",
   "lgMen_f": "{n} women",
-  "noMarquee_f": "No marquee players named. Open a player and use the marquee button to take her wage out of the calculation."
+  "noMarquee_f": "No marquee players named. Open a player and use the marquee button to take her wage out of the calculation.",
+  "inEightWeeks": "In eight weeks",
+  "treasuryRedNow": "This takes the accounts {red} into the red. The board will not like it.",
+  "treasuryRedSoon": "Within eight weeks the accounts are about {red} in the red. The board will not like it.",
+  "treasuryMoveAnyway": "Move {amount} anyway",
+  "treasuryMovedRed": "{step} moved. Transfer budget {budget}. The board have noted the accounts heading {red} into the red."
  },
  "club": {
   "tabClub": "The Club",
@@ -7272,7 +7277,9 @@
   "ppMidweek": " as a midweek game, in a week with another game in it, so the legs will be tested",
   "ppWeekend": ", in a week both sides had free",
   "ppPlayedSubj": "Midweek: {home} {hs}-{ascore} {away}",
-  "ppPlayed": "The rearranged midweek game finished {home} {hs}-{ascore} {away}. Your assistant had the touchline while you got ready for the weekend."
+  "ppPlayed": "The rearranged midweek game finished {home} {hs}-{ascore} {away}. Your assistant had the touchline while you got ready for the weekend.",
+  "treasuryRedSubj": "Board concerned about the accounts",
+  "treasuryRed": "You moved {amount} into the transfer budget. On the board's figures that takes the accounts about {red} into the red. They expect it put right."
  },
  "comm": {
   "oppCoachNamed": "{coach} has done his homework: {team} are set up to stop {pattern_k}. Change the picture, or play through it.",

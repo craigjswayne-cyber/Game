@@ -2786,7 +2786,12 @@
   "lgMen_f": "{n} jugadoras",
   "losesMoney_f": "El club pierde dinero en una semana sin partido, así que la taquilla y las ventas de jugadoras tienen que tapar el agujero.",
   "marqueePlayers_f": "Jugadoras franquicia",
-  "noMarquee_f": "No hay jugadoras franquicia designadas. Abre una jugadora y usa el botón de franquicia para sacar su ficha del cálculo."
+  "noMarquee_f": "No hay jugadoras franquicia designadas. Abre una jugadora y usa el botón de franquicia para sacar su ficha del cálculo.",
+  "inEightWeeks": "En ocho semanas",
+  "treasuryRedNow": "Las cuentas quedan {red} en números rojos. A la directiva no le va a gustar.",
+  "treasuryRedSoon": "En ocho semanas las cuentas estarán unos {red} en números rojos. A la directiva no le va a gustar.",
+  "treasuryMoveAnyway": "Mover {amount} de todos modos",
+  "treasuryMovedRed": "{step} movidos. Presupuesto de fichajes {budget}. La directiva ha visto que las cuentas van {red} hacia los números rojos."
  },
  "club": {
   "tabClub": "El club",
@@ -7293,7 +7298,9 @@
   "ppMidweek": " entre semana, en una semana que ya tiene otro partido, así que las piernas lo notarán",
   "ppWeekend": ", en una semana que ambos equipos tenían libre",
   "ppPlayedSubj": "Entre semana: {home} {hs}-{ascore} {away}",
-  "ppPlayed": "El partido aplazado, jugado entre semana, terminó {home} {hs}-{ascore} {away}. Tu asistente estuvo en la banda mientras preparabas el fin de semana."
+  "ppPlayed": "El partido aplazado, jugado entre semana, terminó {home} {hs}-{ascore} {away}. Tu asistente estuvo en la banda mientras preparabas el fin de semana.",
+  "treasuryRedSubj": "La directiva, preocupada por las cuentas",
+  "treasuryRed": "Has movido {amount} al presupuesto de fichajes. Según las cifras de la directiva, las cuentas quedan unos {red} en números rojos. Esperan que lo arregles."
  },
  "comm": {
   "day_scrumUp": "La melé de {team} manda hoy. Avanza en cada introducción.",
