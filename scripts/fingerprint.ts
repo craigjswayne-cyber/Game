@@ -24,6 +24,18 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // REBASELINED for 2.0.0 (14 Dec 2026): 2.0's match rules came across on
+  // purpose. The conditions engine draws the day through the match (rain that
+  // starts and clears, wind with the ends, the light, dew, mud, frost) on the
+  // match's own streams, and new careers start on a seeded condition and
+  // sharpness instead of 100/70 (formtraits.ts, M8), so five of six move.
+  // scripts/resultsgolden.ts was re-recorded in the same tree; the 1,200
+  // seeded fixtures against main 26820ae: points 50.86 -> 51.43, favourites
+  // win 68.9% -> 66.9%, 30+ margins 9.8% -> 10.5%, draws 2.1% -> 2.4%.
+  // The six before were:
+  //   harlequins 29-26 northampton, bristol 33-28 leicester, gloucester 46-16 exeter,
+  //   bath 46-7 newcastle, sale 17-33 saracens, bristol 51-15 harlequins
+  //
   // REBASELINED for 1.9.21 (13 Dec 2026, Gate round 3): the strict whistle
   // levels the sides' craft but no longer their legs (tick.ts: the edge's
   // power on eF reads the weather's level only, not the referee's). At
@@ -902,12 +914,12 @@ export const EXPECTED: string[] = [
   // bandcheck, eight worlds, 8,136 league games: points 49.8, tries 6.51,
   // home 53.8%, draws 1.8%, blowouts 9.0%, every band holds.
   // Four of six moved; sale-bristol and harlequins-leicester held.
-  'harlequins 29-26 northampton',
-  'bristol 33-28 leicester',
-  'gloucester 46-16 exeter',
+  'harlequins 41-34 northampton',
+  'bristol 25-34 leicester',
+  'gloucester 46-20 exeter',
   'bath 46-7 newcastle',
-  'sale 17-33 saracens',
-  'bristol 51-15 harlequins',
+  'sale 16-38 saracens',
+  'bristol 38-27 harlequins',
 ]
 // REBASELINED for 1.8.2 depth (claude/182-depth), FIVE of six moved, and
 // WITHOUT a new draw on the shared stream: the match still takes the one draw
