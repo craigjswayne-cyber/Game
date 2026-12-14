@@ -8,6 +8,7 @@ import { MAX_SUBS } from '../../../game/matchEngine'
 import { PRESETS, SLIDER_INFO, sliderReadout } from '../../../game/tactics'
 import { posName, t } from '../../../game/i18n'
 import { currentPlan, planFollowed } from '../../../game/oppreport'
+import { clashWords } from '../../../game/philclash'
 import { TalkReactions } from '../../TalkReactions'
 import type { HtTone } from '../../../game/teamtalk'
 import { Glyph } from '../../glyphs'
@@ -15,6 +16,7 @@ import { rowNav } from '../../rowNav'
 import { condWord, EnergyBars, SquadSheet, usableChanges } from './SquadSheet'
 import { StatsPanel } from './Stats'
 import { acc } from '../../accent'
+import { feel } from '../../audio'
 
 /** The touchline panel: team talk (HT only), tactics with plain-English
  *  readouts and one-tap presets, and substitutions with energy bars. */
@@ -59,6 +61,8 @@ export function TouchlinePanel({ title, showTalk, onResume, resumeLabel }: {
       .sort((a, b) => a.r - b.r)[0]
     if (poor) advice.push(t('matchday.advicePoor', { player: poor.p!.name, rating: poor.r.toFixed(1) }))
   }
+  // the plan against the philosophy (philclash.ts, M2): said once, first
+  if (isClubMatch) { const w = clashWords(game, 'match'); if (w) advice.unshift(w.join(' ')) }
   for (const e of live.events.slice(0, live.cursor)) {
     if (e.type === 'YC' && e.playerId != null && mine.onPitch.has(e.playerId) && (mine.yellowUntil.get(e.playerId) ?? 0) <= min) {
       const p = game.players[e.playerId]
@@ -105,7 +109,7 @@ export function TouchlinePanel({ title, showTalk, onResume, resumeLabel }: {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 6 }}>
             {talks.map(([k, label]) => (
               <button key={k} className="btn ghost" style={{ fontSize: '0.8125rem', padding: '9px 6px' }}
-                onClick={() => teamTalk(k)}>{t(label)}</button>
+                onClick={() => { teamTalk(k); feel('decision') }}>{t(label)}</button>
             ))}
           </div>
         </>

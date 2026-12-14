@@ -9,6 +9,7 @@ import { ROLE_BY_ID, rolesForSlot } from '../../game/roles'
 import { HelpTip, Jersey, PosBadge, SectionTitle } from '../components'
 import { analystClaim, analystForm, analystRead, prepLabel, unitLabel } from '../../game/analyst'
 import { assistantAdvice } from '../../game/analysis'
+import { clashWords } from '../../game/philclash'
 import { userFixtureThisWeek } from '../../game/season'
 import { counterTo, dialLine, philosophyOf } from '../../game/philosophy'
 import { repetitionFatigue } from '../../game/oppcoach'
@@ -638,6 +639,18 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
             data-plan-sub={id} onClick={() => setPlanSub(id)}>{t(label)}</button>
         ))}
       </div>}
+
+      {/* THE PHILOSOPHY AND THE PLAN (Craig, 12 Dec, M2; philclash.ts): when the plan
+          pulls against the philosophy chosen at the start, the assistant says so in
+          two plain sentences, until the squad are used to it */}
+      {ttab === 'plan' && (() => {
+        const w = clashWords(game, 'tactics')
+        return w ? (
+          <div className="card" data-clash role="status" style={{ marginTop: 4, ...acc('var(--gold)') }}>
+            <div className="meta"><b>{t('tacticsScreen.assistant')}</b> {w.join(' ')}</div>
+          </div>
+        ) : null
+      })()}
 
       {ttab === 'plan' && planSub === 'styles' && <>
         {/* TWO KINDS OF ATTACK, ONE LINE APART (owner, 1.8.3: "why am I

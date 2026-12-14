@@ -10851,5 +10851,18 @@
     "oneOff": "Achat unique. La carrière en club reste gratuite.",
     "needNation": "Choisissez un pays pour continuer.",
     "failed": "Ce pays ne joue aucun test dans ce jeu. Choisissez-en un autre."
+  },
+  "clash": {
+    "fresh": "Le groupe va hésiter pendant quelques semaines.",
+    "settling": "Le groupe commence à s'y habituer.",
+    "match": "Les joueurs ne sont pas encore à l'aise avec, et ça se voit en attaque.",
+    "kicking_up": "Ce plan tape beaucoup plus au pied que votre philosophie ne le demande ({style_k}).",
+    "kicking_down": "Ce plan tape beaucoup moins au pied que votre philosophie ne le demande ({style_k}).",
+    "style_up": "Ce plan écarte beaucoup plus le jeu que votre philosophie ne le demande ({style_k}).",
+    "style_down": "Ce plan resserre beaucoup plus le jeu que votre philosophie ne le demande ({style_k}).",
+    "tempo_up": "Ce plan joue beaucoup plus vite que votre philosophie ne le demande ({style_k}).",
+    "tempo_down": "Ce plan joue beaucoup plus lentement que votre philosophie ne le demande ({style_k}).",
+    "aggression_up": "Ce plan est beaucoup plus physique que votre philosophie ne le demande ({style_k}).",
+    "aggression_down": "Ce plan est beaucoup plus tendre que votre philosophie ne le demande ({style_k})."
   }
 }

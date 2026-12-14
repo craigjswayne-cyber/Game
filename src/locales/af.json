@@ -10651,5 +10651,18 @@
   "oneOff": "Eenmalige aankoop. Die klubloopbaan bly gratis.",
   "needNation": "Kies 'n land om voort te gaan.",
   "failed": "Daardie land speel geen toetse in hierdie spel nie. Kies 'n ander een."
+ },
+ "clash": {
+  "fresh": "Die groep sal 'n paar weke onseker wees.",
+  "settling": "Die groep raak daaraan gewoond.",
+  "match": "Die spelers is nog nie seker daarvan nie, en dit wys in die aanval.",
+  "kicking_up": "Hierdie plan skop baie meer as wat jou filosofie vra ({style_k}).",
+  "kicking_down": "Hierdie plan skop baie minder as wat jou filosofie vra ({style_k}).",
+  "style_up": "Hierdie plan versprei die spel baie wyer as wat jou filosofie vra ({style_k}).",
+  "style_down": "Hierdie plan hou die spel baie nouer as wat jou filosofie vra ({style_k}).",
+  "tempo_up": "Hierdie plan speel baie vinniger as wat jou filosofie vra ({style_k}).",
+  "tempo_down": "Hierdie plan speel baie stadiger as wat jou filosofie vra ({style_k}).",
+  "aggression_up": "Hierdie plan is baie meer fisiek as wat jou filosofie vra ({style_k}).",
+  "aggression_down": "Hierdie plan is baie sagter as wat jou filosofie vra ({style_k})."
  }
 }

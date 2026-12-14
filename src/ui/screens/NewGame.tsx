@@ -166,6 +166,9 @@ export default function NewGame() {
     const chosen = COACHING_STYLES.find(s => s.id === styleId)
     if (g && chosen) {
       Object.assign(g.clubs[g.userClubId].tactic, chosen.tactic)
+      // and it stays the manager's (philclash.ts, Craig 12 Dec M2): a plan
+      // that pulls against it later confuses the side for a few weeks
+      g.mgrStyle = chosen.id
     }
     // the ambition is stamped on the save the moment the career begins, and
     // never moves again: it is what this save is FOR

@@ -1,5 +1,6 @@
 // Building a side for kick-off: the weather on its units, the modifiers and
 // the try scorer. Split out of matchEngine.ts.
+import { clashCost, noteClash } from '../philclash'
 import type { GameState, Player, Weather } from '../model'
 import { ROLE_FX, rolesForSlot } from '../roles'
 import { facLevel } from '../model'
@@ -452,6 +453,26 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
     side.units.attack *= ex
     side.units.defence *= ex
     side.units.breakdown *= ex
+  }
+
+  // THE PHILOSOPHY AND THE PLAN (Craig, 12 Dec, M2; philclash.ts). A game
+  // plan pulling against the side's own philosophy confuses it until it is
+  // used to it: attack and kicking lose up to 6% in the first week, the
+  // breakdown half that, fading to nothing in the fifth. Every club side,
+  // the manager's against the style he chose and the rest against their
+  // coach's; a Test side has no club and no clash. The clock starts the
+  // first time the side takes the field with it.
+  {
+    const club = state.clubs[side.teamId]
+    if (club) {
+      noteClash(state, club)
+      const cost = clashCost(state, club)
+      if (cost > 0) {
+        side.units.attack *= 1 - cost
+        side.units.kicking *= 1 - cost
+        side.units.breakdown *= 1 - cost / 2
+      }
+    }
   }
 
   // your backroom staff sharpen the matchday units (club only - Test
