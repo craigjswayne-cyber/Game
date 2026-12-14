@@ -34,3 +34,4 @@ android.keystore
 *.p12
 packaging/twa/app-release-*.a*
 packaging/twa/app-release-*.apk
+dist-world

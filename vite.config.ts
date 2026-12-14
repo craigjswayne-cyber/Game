@@ -1,7 +1,12 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import pkg from './package.json' with { type: 'json' }
-const { version } = pkg
+// THE VERSION THE APP SHOWS (2.0 QA, 6 Dec 2026): the 2.0 build called itself
+// v1.9.20, so a tester's report could not be told from a 1.9.20 one. The app
+// shows displayVersion where package.json has one; `version` stays the store's
+// last release, which Android's versionName and the landing page read, so no
+// store number moves until 2.0 is released.
+const version = (pkg as { displayVersion?: string }).displayVersion ?? pkg.version
 
 // This file compiles under tsconfig.node.json, which has no @types/node: the
 // project has never needed them and one string is not a reason to start. So the
@@ -72,8 +77,31 @@ function swCacheName() {
       // taken the page, so they were never in its cache, and an update's new
       // cache dropped the rest: offline, once the browser's own cache let them
       // go, the titles fell back to the phone's sans. 22 files, about 400 KB.
-      const assets = (await readdir(`${outDir}/assets`).catch(() => [] as string[]))
-        .filter(f => /\.(js|css|woff2)$/.test(f) && !/^[a-z]{2}-/.test(f))
+      const files = await readdir(`${outDir}/assets`).catch(() => [] as string[])
+      // NOT THREE.JS (2.0, review I-7), NOR ANYTHING THAT LOADS IT. three-*.js
+      // and the world code are only for the ground (the Infrastructure screen
+      // and, since stage 6, the match screen). A new install would otherwise
+      // download them in the background whether or not the player ever opens
+      // either; the fetch handler caches them on first use. Read off the built
+      // chunks themselves: every chunk that imports three-*.js, or imports one
+      // that does, and so on (the chunk names are the bundler's to choose, and
+      // the world code is shared between the two screens' chunks).
+      const statics = new Map<string, string[]>()
+      for (const f of files.filter(x => x.endsWith('.js'))) {
+        const code = await readFile(`${outDir}/assets/${f}`, 'utf8')
+        // from"./x.js" and import"./x.js"; a lazy import("./x.js") is a door, not a load
+        statics.set(f, [...code.matchAll(/(?:from|import)\s*["']\.\/([^"']+\.js)["']/g)].map(m => m[1]))
+      }
+      const world = new Set(files.filter(f => /^three-/.test(f)))
+      for (let grew = true; grew;) {
+        grew = false
+        for (const [f, deps] of statics) if (!world.has(f) && deps.some(d => world.has(d))) { world.add(f); grew = true }
+      }
+      // and the first download never carries it: an index that loads three is a broken split
+      const boot = [...world].find(f => /^index-/.test(f))
+      if (boot) throw new Error(`sw-cache-name: ${boot} loads three.js at boot`)
+      const assets = files
+        .filter(f => /\.(js|css|woff2)$/.test(f) && !/^[a-z]{2}-/.test(f) && !world.has(f))
         .map(f => `./assets/${f}`)
       await writeFile(file, src
         .replace(/const CACHE = '[^']*'/, `const CACHE = '${name}'`)
@@ -109,6 +137,9 @@ export default defineConfig({
         // app chunk: vendor (react etc) and data (the squad database) change
         // far less often than game code
         manualChunks(id) {
+          // THREE.JS IS NEVER IN THE FIRST DOWNLOAD (2.0): only the ground on the
+          // Infrastructure screen uses it, through import(), so it is its own chunk
+          if (id.includes('/node_modules/three/')) return 'three'
           if (id.includes('node_modules')) return 'vendor'
           if (id.includes('/src/data/')) return 'data'
           // English is read by every career, including the engine's stored
