@@ -127,6 +127,9 @@ async function startCareer(page) {
   const replace = page.locator('.card:has-text("Your free save slot is in use") .speech-tile:not([disabled])')
   if (await replace.count()) await replace.first().click()
   await page.click('text="Start Career"')
+  // a used slot asks before the career in it is deleted (2.0.0, M3): this one may go
+  await page.locator('[data-sv-yes]').or(page.locator('.tut-box')).or(page.locator('.bottom-nav')).first().waitFor({ timeout: 20000 })
+  if (await page.locator('[data-sv-yes]').count()) await page.click('[data-sv-yes]')
   await page.locator('.tut-box').or(page.locator('.bottom-nav')).first().waitFor({ timeout: 20000 })
   // the tutorial is a modal: no card may open over it
   if (await page.locator('.tut-box').count()) {
