@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { BrandMark } from './components'
 import { t } from '../game/i18n'
 import { introSound, introUnlocked, soundOn, unlockAudio } from './audio'
 import titleArt from './title-bg.webp'
+import logoArt from './phase-logo.webp'
 import { preloadAllArt } from './artPreload'
 import { Glyph } from './glyphs'
 
@@ -150,9 +150,9 @@ export function Intro() {
       </div>
       <div className="intro-dark" />
       <div className="intro-lockup">
-        <div className="intro-badge"><BrandMark size={84} /></div>
-        <div className="intro-word">PHASE</div>
-        <div className="intro-sub"><span>RUGBY</span><span>MANAGER</span></div>
+        {/* THE 2.0.0 LOGO (Craig, 14 Dec): the wordmark and its panel as one picture,
+            in place of the drawn badge and the set words; it lands when the word did */}
+        <img className="intro-logo" src={logoArt} alt="PHASE Rugby Manager" width={859} height={381} draggable={false} />
         <div className="intro-rule"><span /><i /><span /></div>
         <div className="intro-tag">{words.join(' ')} <b>{lastWord}</b></div>
       </div>

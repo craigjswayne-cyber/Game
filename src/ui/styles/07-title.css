@@ -754,6 +754,20 @@
 }
 .intro-badge svg { display: block; filter: drop-shadow(0 6px 22px rgba(0, 0, 0, .6)); }
 @keyframes intro-badge { from { opacity: 0; transform: translateY(-18px) scale(.8); } to { opacity: 1; transform: none; } }
+/* THE 2.0.0 LOGO (Craig, 14 Dec; placement from his mockup, brand/title-mockup.jpg):
+   one picture for the badge, PHASE and RUGBY MANAGER, about 72% of the screen's width,
+   centred, its middle at about 40% of the screen's height, a soft dark shadow, landing on
+   the word's old beat (2.6s). The rule and the tagline follow under it as before. */
+.intro-lockup:has(.intro-logo) {
+  --logo-w: min(72vw, 460px);
+  margin-top: max(calc(40vh - var(--logo-w) * 0.2218), 24px);
+  margin-top: max(calc(40dvh / var(--zoom, 1) - var(--logo-w) * 0.2218), 24px);
+}
+.intro-logo {
+  display: block; width: var(--logo-w, 72vw); height: auto;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, .55)); user-select: none; pointer-events: none;
+  opacity: 0; animation: intro-slam .55s cubic-bezier(.2, 0, 0, 1) 2.6s forwards;
+}
 .intro-word, .intro-sub span {
   font-family: var(--cond); font-weight: 800; line-height: .9; letter-spacing: -.01em;
   text-shadow: 0 4px 28px rgba(0, 0, 0, .7);
@@ -823,3 +837,14 @@ button.card.intl-start-card { display: block; width: 100%; box-sizing: border-bo
 }
 .intl-tile .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .intl-tile.sel { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface-1)); }
+
+/* THE 2.0.0 LOGO ON THE TITLE SCREEN (Craig, 14 Dec): the picture in place of the
+   badge and the three set lines, about 72% of a phone's width, with the soft shadow
+   of his mockup (brand/title-mockup.jpg); the tagline and the version follow */
+.title-screen h1.title-logo { margin: 0; font-size: 0; line-height: 0; letter-spacing: 0; }
+.title-screen h1.title-logo img {
+  display: block; width: min(72vw, 360px); height: auto; margin: 0 auto;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, .55));
+  user-select: none; pointer-events: none;
+}
+@media (max-height: 480px) { .title-screen h1.title-logo img { width: min(46vw, 260px); } }
