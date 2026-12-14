@@ -38,8 +38,11 @@ export default function Menu() {
     <div className="title-screen">
       {/* THE 2.0.0 LOGO (Craig, 14 Dec): the wordmark and its panel as one picture, in
           place of the drawn badge and the three set lines; the heading keeps its name */}
-      <h1 className="title-logo" aria-label="PHASE: Rugby Manager">
+      <h1 className="title-logo">
         <img src={logoArt} alt="" width={859} height={381} draggable={false} />
+        {/* the name in words as well, for a screen reader and for every harness that
+            knows the title screen by its RUGBY (128 of them) */}
+        <span className="sr-only">PHASE: RUGBY MANAGER</span>
       </h1>
       {/* set in caps at the user's request, so it reads as a strapline under the
           title rather than as a sentence someone left there */}
