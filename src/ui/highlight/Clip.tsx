@@ -5,6 +5,7 @@ import { bakeOf, frameAt } from './bake'
 import { drawField, FIELD_W, isLight, PAD, readInk, refereeColour } from './draw'
 import { clamp, type Pt } from './geometry'
 import type { ClipSpec } from './types'
+import { reduceMotion } from '../../world/device'
 import { hiddenSlots } from './build'
 
 // ---------------------------------------------------------------- the component
@@ -35,7 +36,7 @@ export function HighlightClip({ spec, speed = 1, paused, onReveal, onDone }: {
     const hideAtt = hiddenSlots(spec.attOff, baked.carry, baked.n, 0)
     const hideDef = hiddenSlots(spec.defOff, baked.carry, baked.n, 15)
     let raf = 0, clock = 0, lastNow = performance.now(), revealed = 0, landed = false, finished = false, reviewing = false, isDown = false
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const reduce = reduceMotion()
     const ink = readInk()
     const refKit = refereeColour([...spec.att, ...spec.def], [ink.refPink, ink.refOrange, ink.refCyan])
 

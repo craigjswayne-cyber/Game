@@ -9,6 +9,7 @@ import { SLIDER_INFO } from '../../../game/tactics'
 import { t } from '../../../game/i18n'
 import { Glyph } from '../../glyphs'
 import { acc } from '../../accent'
+import { feel } from '../../audio'
 
 /** THE ASSISTANT'S WORD AT HALF TIME (1.8.2 depth): one or two plain lines
  *  read off what the first forty did against the referee and the day
@@ -109,7 +110,7 @@ export function DecisionPanel() {
       <div style={{ display: 'grid', gap: 8 }}>
         {options.map(o => (
           <button key={o.id} className="btn ghost" style={{ textAlign: 'left', padding: '10px 12px', display: 'flex', gap: 10, alignItems: 'center' }}
-            onClick={() => decide(o.id)}>
+            onClick={() => { decide(o.id); feel('decision') }}>
             <span style={{ fontSize: '1.25rem' }}><Glyph name={o.icon} /></span>
             <span>
               <b style={{ display: 'block', fontSize: '0.875rem' }}>{o.name}</b>

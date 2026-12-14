@@ -14,9 +14,11 @@ import { CrestT, Toggle } from '../../components'
 import { stageName } from '../Home'
 import { matchSfx, soundOn, toggleSound } from '../../audio'
 import { TalkReactions } from '../../TalkReactions'
+import { RotateNotice, usePhoneTurned } from './RotateGuard'
 import { MatchPanels } from '../../MatchPanels'
 import { useTablet } from '../../tablet'
-import { readMatchPrefs, writeMatchPrefs, type MatchPrefs } from '../../matchPrefs'
+import { readMatchPrefs, writeMatchPrefs, setMatchScreen, type MatchPrefs } from '../../matchPrefs'
+import { canDraw } from '../../../world/device'
 import { AdSlot } from '../../AdSlot'
 import { HighlightClip, buildClip, nextMoment, tokenColor, type ClipSpec } from '../../HighlightClip'
 import { offShirts } from '../../highlight/build'
@@ -151,6 +153,14 @@ export function Live() {
       msg={live.preTalkMsg} onClose={() => setPreSeen(true)} />
   ) : null
 
+  // UPRIGHT ONLY (G4, RotateGuard.tsx): turned on its side, the match stops where it is
+  // and the notice covers it; Play carries on once the phone is upright again
+  const turned = usePhoneTurned()
+  useEffect(() => {
+    const lm = useStore.getState().liveMatch
+    if (turned && lm?.playing) matchCursor(lm.cursor, false)
+  }, [turned]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // coming back from another app can strand the heartbeat - kick it awake
   useEffect(() => {
     const wake = () => {
@@ -163,7 +173,7 @@ export function Live() {
 
   // whistles & haptics on key events (skip when fast-forwarding)
   useEffect(() => {
-    if (last && speedIdx < 2 && playing) matchSfx(last.fx === 'NOTRY' ? 'NOTRY' : last.type)
+    if (last && speedIdx < 2 && playing) matchSfx(last.fx === 'NOTRY' ? 'NOTRY' : last.type, !ctx.userSideId || last.teamId === ctx.userSideId)
   }, [cursor])
 
   // A serious injury stops the clock and opens the match-day squad (feedback
@@ -889,6 +899,17 @@ export function Live() {
                 title={t('mset.hlExtendedSub')} onClick={() => setPref({ highlights: 'extended' })}>{t('mset.hlExtended')}</button>
             </div>
             <div className="ms-note">{t(prefs.highlights === 'key' ? 'mset.hlKeySub' : 'mset.hlExtendedSub')}</div>
+            {/* THE GROUND OR THIS SCREEN (2.0): offered only where the ground can be drawn,
+                and taken up from the line he has read (MatchDay.tsx swaps the two) */}
+            {canDraw() && !done && <>
+              <div className="set-label">{t('world.mScreen')}</div>
+              <div className="btn-row ms-seg">
+                <button className="btn ghost" style={{ flex: 1 }} data-screen="3d"
+                  onClick={() => { setSettings(false); matchCursor(cursor, false); setMatchScreen('3d') }}>{t('world.mScreen3d')}</button>
+                <button className="btn gold" style={{ flex: 1 }} data-screen="classic">{t('world.mScreenClassic')}</button>
+              </div>
+              <div className="ms-note">{t('world.mScreenSub')}</div>
+            </>}
           </div>
           <div className="ms-toggles">
             {/* One switch, and it has to name everything it turns off. The
@@ -1026,6 +1047,7 @@ export function Live() {
           feed under the pitch. A supporter never sees it at all. */}
       {clip && !panelActive && !tablet && !done && !atHalfTime && !atBreak && !atDecision
         && !sheet && !drawer && !settings && !injury && <AdSlot place="match-foot" />}
+      {turned && <RotateNotice />}
     </div>
   )
 }

@@ -3,7 +3,7 @@
 import { usedUp } from '../../../game/match/side'
 import { useEffect, useState } from 'react'
 import { useStore } from '../../../store'
-import { MAX_SUBS, isFrontRower, needsFrontRower, type SideCtx, shirtNumber } from '../../../game/matchEngine'
+import { MAX_SUBS, isFrontRower, needsFrontRower, type SideCtx, shirtNumber, uncontestedNote } from '../../../game/matchEngine'
 import { fieldLineup } from '../../../game/match/side'
 import { XV_SLOTS, type Player, type Pos } from '../../../game/model'
 import { BRIEF_BY_ID, briefForSeat } from '../../../game/bench'
@@ -148,6 +148,7 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
   const frOnly = off ? needsFrontRower(game, mine, off.id, isFreeSwap ? off.id : undefined) : false
   const blocked = (p: Player) => frOnly && !isFrontRower(p)
   const hurtP = hurtId != null ? game.players[hurtId] : null
+  const unc = hurtP ? uncontestedNote(game, ctx, mine) : null
   const isWait = waitP != null && offId === waitP.id
   const doSub = (inP: Player) => {
     if (offId == null || blocked(inP)) return
@@ -203,8 +204,8 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
             <Glyph name="medical" /> <b>{hurtName}</b>{t('matchday.casualty')}{hurtDesc ? t('matchday.casualtyDesc', { desc: hurtDesc }) : ''}
           </div>
         )}
-        {hurtP && ctx.uncontested && (
-          <div className="meta sheet-hint" style={{ fontWeight: 700 }}>{t('matchday.injUncontested')}</div>
+        {hurtP && unc && (
+          <div className="meta sheet-hint" style={{ fontWeight: 700 }}>{t(unc.k, unc.v)}</div>
         )}
         <div className="meta sheet-hint">
           {note ? <>{note}{' '}</> : null}
