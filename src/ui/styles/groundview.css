@@ -1,0 +1,88 @@
+/* 2.0.0: 1.9.22 has no glass tokens of its own, so the ground's card builds
+   2.0's here from the canvas, exactly as 2.0's tokens.css does (night: the
+   canvas at 85%, by day the white surface), scoped to the picture alone. */
+.gv {
+  --gv-tone: var(--canvas);
+  --glass: color-mix(in srgb, var(--gv-tone) 85%, transparent);
+  --glass-2: color-mix(in srgb, color-mix(in srgb, var(--gv-tone), var(--text-primary) 6%) 88%, transparent);
+  --glass-line: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  --glass-blur: 16px;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --edge-dark: rgba(0, 0, 0, 0.25);
+}
+.app:not(.night) .gv { --gv-tone: var(--surface-1); }
+
+/* THE GROUND ON THE INFRASTRUCTURE SCREEN (2.0 stage 5, GroundView.tsx).
+   The picture fills the card; the glass over it is dark, quiet and small, so
+   the ground is the thing you look at. */
+.gv {
+  position: relative; overflow: hidden; border-radius: var(--radius); margin: 0 12px 10px;
+  height: clamp(250px, 68vw, 460px); cursor: pointer;
+  border: 1px solid var(--glass-line);
+  outline: 1px solid var(--edge-dark); outline-offset: -1px;
+}
+.gv-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gv-wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-secondary); font-size: 0.8125rem; background: var(--glass-2); }
+.gv-tag, .gv-cap {
+  position: absolute; left: 10px; z-index: 1; pointer-events: none;
+  background: var(--glass); color: var(--text-primary);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1);
+  border: 1px solid var(--glass-line); border-radius: var(--radius);
+}
+.gv-tag { top: 10px; padding: 6px 10px 7px; display: flex; flex-direction: column; gap: 1px; max-width: calc(100% - 20px); }
+.gv-tag b { font-family: var(--display); font-weight: 700; font-size: 0.875rem; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gv-tag span { font-size: 0.6875rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.gv-cap { bottom: 10px; right: 10px; left: 10px; padding: 8px 11px; font-size: 0.75rem; font-weight: 500; line-height: 1.3; }
+.gv-new { border-color: var(--gold); }
+html[data-motion='on'] .gv-new { animation: gv-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes gv-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { html[data-motion='on'] .gv-new { animation: none; } }
+
+/* THE ESTATE IN YOUR CLUB'S STYLE (game/estatestyle.ts): the button on the picture
+   opens a small glass sheet under it; each style shows in the picture as it is chosen */
+.gv-style {
+  position: absolute; top: 10px; right: 10px; z-index: 2; min-height: 36px;
+  padding: 6px 10px; font-size: 0.75rem; font-weight: 700; color: var(--text-primary);
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1);
+}
+.gv-sheet {
+  margin: -4px 12px 10px; padding: 10px 12px 12px;
+  background: var(--glass); color: var(--text-primary);
+  -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-line); border-radius: var(--radius);
+}
+html[data-motion='on'] .gv-sheet { animation: gv-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { html[data-motion='on'] .gv-sheet { animation: none; } }
+.gv-sheet-head { font-family: var(--display); font-weight: 700; font-size: 0.9375rem; }
+.gv-sheet-sub { font-size: 0.75rem; color: var(--text-secondary); margin-top: 2px; line-height: 1.35; }
+.gv-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+.gv-chip {
+  min-height: 44px; padding: 6px 4px; font-size: 0.75rem; font-weight: 700; color: var(--text-primary);
+  background: var(--glass-2); border: 1px solid var(--glass-line); border-radius: var(--radius-sm);
+}
+.gv-chip.on { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
+.gv-sheet-line { font-size: 0.75rem; color: var(--text-secondary); margin-top: 8px; min-height: 2.7em; line-height: 1.35; }
+.gv-sheet-pro { font-size: 0.75rem; font-weight: 700; color: var(--gold); margin-top: 4px; }
+.gv-sheet-acts { display: flex; gap: 8px; margin-top: 8px; }
+.gv-sheet-acts .btn { flex: 1; min-height: 44px; }
+
+/* THE ESTATE FROM ABOVE (Infrastructure, owner 6 Dec 2026): a taller card for the high camera,
+   the whole estate in it with the panel for the picked building under it */
+/* the picked building's ring, and the light shade over what is not picked or not in the filter */
+.gv-mark { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.gv-shade { fill: var(--scrim); fill-opacity: 0.55; }
+.gv-ring { fill: var(--gold); fill-opacity: 0.1; stroke: var(--gold); stroke-width: 2; stroke-linejoin: round; }
+/* from above: the caption at the top (the style button keeps the bottom corner), the picked
+   building's name over its ring */
+.gv.gv-over { height: clamp(280px, 85vw, 500px); }
+.gv-over .gv-cap-top { top: 10px; bottom: auto; right: 10px; }
+.gv-over .gv-style { top: auto; bottom: 10px; }
+.gv-label {
+  position: absolute; z-index: 1; pointer-events: none; transform: translate(-50%, -100%);
+  padding: 2px 7px; font-size: 0.6875rem; font-weight: 700; color: var(--text-primary); white-space: nowrap;
+  max-width: 60%; overflow: hidden; text-overflow: ellipsis;
+  background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius-sm);
+}
+.gv-label.below { transform: translate(-50%, 0); }

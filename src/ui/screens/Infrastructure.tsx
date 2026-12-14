@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '../../store'
 import {
-  FACILITY_INFO, GROUND_TIERS, MAX_FACILITY, demandCeiling, estateGrade, facilityCost, fmtMoney, groundLevel,
+  FACILITY_INFO, GROUND_TIERS, MAX_FACILITY, buildWeeks, demandCeiling, estateGrade, facilityCost, fmtMoney, groundBuildWeeks, groundLevel,
   type Club, type FacilityId, weeksBetween100 } from '../../game/model'
 import { expansionPlan, requestExpansion, requestFacility } from '../../game/season'
 import { SectionTitle } from '../components'
@@ -9,6 +9,7 @@ import { ESTATE_SKU, hasEntitlement, tillOpen } from '../../game/monetise'
 import { estateBuiltHere } from '../../game/grants'
 import { ord as ordUI, t, localeTag } from '../../game/i18n'
 import CampusMap from '../CampusMap'
+import GroundView from '../GroundView'
 import type { CampusId } from '../../game/campusPlots'
 import { Glyph } from '../glyphs'
 import { acc } from '../accent'
@@ -32,6 +33,10 @@ const EFFECT: Record<FacilityId, (lvl: number) => string> = {
 }
 
 const pips = (lvl: number) => '●'.repeat(lvl) + '○'.repeat(MAX_FACILITY - lvl)
+
+/** what each of the six grounds is, by the stage the pips show (2.0's facility
+ *  rules, shown in 1.9.22's cards: the next rung and the builders' weeks) */
+const GROUND_WORD = ['world.infGround0', 'world.infGround1', 'world.infGround2', 'world.infGround3', 'world.infGround4', 'world.infGround5']
 
 /**
  * The Club Infrastructure page (user request): the ground and every facility
@@ -133,6 +138,7 @@ export default function Infrastructure() {
             <h3 style={{ fontSize: '1rem', margin: 0 }}>
               <Glyph name="stadium" /> {club.stadium} <span style={{ color: 'var(--gold)', letterSpacing: 1 }}>{pips(groundLevel(club.capacity))}</span>
             </h3>
+            <div className="meta" data-ground-word>{t(GROUND_WORD[groundLevel(club.capacity)])}</div>
             <div className="meta">
               {t('world.infSeats', { n: club.capacity.toLocaleString(localeTag()) })}
               {plan.played >= 1 && t('world.infAvgGate', { avg: plan.avg.toLocaleString(localeTag()), pct: Math.round(plan.fill * 100) })}
@@ -147,6 +153,13 @@ export default function Infrastructure() {
                   : t('world.infMoreThanHolds', { n: (demandCeiling(club) - club.capacity).toLocaleString(localeTag()) }),
               })}
             </div>
+            {/* THE NEXT RUNG (2.0's facility rules): what the ground becomes and how long the builders take */}
+            {groundLevel(club.capacity) < GROUND_TIERS.length - 1 && !standBuild && (
+              <div className="meta" data-next-level style={{ fontSize: '0.6875rem' }}>
+                {t('world.infLevelIs', { n: groundLevel(club.capacity) + 1, effect: t(GROUND_WORD[groundLevel(club.capacity) + 1]) })}
+                {' · '}{t('world.infBuildWeeks', { n: groundBuildWeeks(groundLevel(club.capacity) + 1) })}
+              </div>
+            )}
             {standBuild && (
               <div className="meta" style={{ fontSize: '0.6875rem', color: 'var(--gold)', fontWeight: 700 }}>
                 {t(standWeeks === 1 ? 'world.infBuildersOne' : 'world.infBuilders', { n: standWeeks })}
@@ -187,7 +200,10 @@ export default function Infrastructure() {
       {/* THE CAMPUS ITSELF, above the list. Owner, v1.6.6: "get it working so
           when you upgrade the map updates". Every tile is read from the live
           save, so the map is the estate rather than a picture of one. */}
-      <CampusMap game={game} onPick={pick} />
+      {/* 2.0.0: THE CLUB'S OWN GROUND IN 3D, seen from above, built from this save, where
+          the map was; a bought facility rises in it and a tap on a building walks to its
+          card as the map did. Without WebGL the 1.9.20 map is shown exactly as it was. */}
+      <GroundView game={game} onPick={pick} fallback={<CampusMap game={game} onPick={pick} />} overhead selected={focus} />
       <SectionTitle sub={t('world.infFacilitiesSub')}>{t('world.infFacilities')}</SectionTitle>
       {/* said again here: the refusal is given in this list, a screen below the
           stand card, and that is where the manager is looking when it lands */}
@@ -216,6 +232,12 @@ export default function Infrastructure() {
                       ? t('world.infNothing')
                       : t('world.infLevelIs', { n: lvl, effect: EFFECT[fid](lvl) })}
                   </div>
+                  {/* THE NEXT RUNG (2.0's facility rules): what it gives and how long the builders take */}
+                  {!building && lvl < MAX_FACILITY && (
+                    <div className="meta" data-next-level style={{ fontSize: '0.6875rem' }}>
+                      {t('world.infLevelIs', { n: lvl + 1, effect: EFFECT[fid](lvl + 1) })} · {t('world.infBuildWeeks', { n: buildWeeks(lvl + 1) })}
+                    </div>
+                  )}
                   {building && <div className="meta" style={{ fontSize: '0.6875rem', color: 'var(--gold)', fontWeight: 700 }}>{t(weeksLeft === 1 ? 'world.infBuildersOne' : 'world.infBuilders', { n: weeksLeft })}</div>}
                 </div>
                 {!building && lvl < MAX_FACILITY && (
