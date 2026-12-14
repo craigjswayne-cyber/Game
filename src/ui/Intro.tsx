@@ -53,9 +53,9 @@ let playedThisLaunch = false
 
 /** the art's own size, and where things are in it (fractions of the picture).
  *  2.0.0 (Craig, 14 Dec): the coach's office at night, the floodlit ground
- *  through the window (art/masters/title-bg-v3-src.png, 830 wide, cut to
- *  src/ui/title-bg.webp at 1080 by Lanczos with a light sharpen, webp q85; a
- *  larger file from Craig drops in the same way). Measured off that picture.
+ *  through the window (art/masters/title-bg-v3-src.png, 830 wide; Craig's own
+ *  1080 wide upscale is src/ui/title-bg.webp, 1080 x 2466, and a larger file
+ *  drops in the same way). Measured off that picture.
  *  The old art's framed match on the wall (the flickering TV) is gone with it. */
 const ART = { w: 1080, h: 2466 }
 /** where the crop sits across the art: the middle, the picture is composed

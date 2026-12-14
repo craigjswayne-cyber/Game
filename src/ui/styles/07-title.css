@@ -81,8 +81,8 @@
  * faded to near-black in the file, so the scrim eases off again at the foot. The art carries no lockup of its own, so there
  * is nothing to paint out; it goes on screen as it is, at `cover`, centred, the
  * whole room in view on a phone (the picture is cut to a phone's shape).
- * Source: art/masters/title-bg-v3-src.png (830 wide); the webp is that at 1080
- * by Lanczos with a light sharpen, q85, until Craig sends a larger file.
+ * Source: art/masters/title-bg-v3-src.png (830 wide); the webp is Craig's own
+ * 1080 wide upscale of it (1080 x 2466), until a larger file comes.
  *
  * The darkening lives here rather than baked into the file, so the balance is a
  * few numbers. It is light at the top, where the sky is already dark and the
