@@ -4085,7 +4085,11 @@
   "stylePro": "Deel van Pro-bestuurder. Soos gebou is gratis.",
   "styleCancel": "Kanselleer",
   "gvLabel": "Jou veld. Tik op 'n gebou om dit hieronder te vind.",
-  "gvLoading": "Die veld word gebou…"
+  "gvLoading": "Die veld word gebou…",
+  "svKeep": "Hou dit",
+  "svOverYes": "Vee uit en stoor",
+  "svOverBody": "Dit vee die loopbaan van {manager} by {club} ({season}) uit. Dit kan nie ongedaan gemaak word nie.",
+  "svOverTitle": "Oor {slot} stoor?"
  },
  "facilities": {
   "pitch": "Oefenveld",

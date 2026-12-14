@@ -7,11 +7,37 @@ import { t, localeTag } from '../../game/i18n'
 import { canShareNatively, shareSaveNatively } from '../../game/nativeshare'
 import { saveSlotLimit } from '../../game/monetise'
 import { acc } from '../accent'
+import { Veil } from '../Veil'
 
 export const SLOTS = ['slot1', 'slot2', 'slot3', 'slot4']
 /* keys, not words - t()d wherever a slot is named */
 const SLOT_NAMES: Record<string, string> = { slot1: 'world.svSlotA', slot2: 'world.svSlotB', slot3: 'world.svSlotC', slot4: 'world.svSlotD' }
 export const slotName = (slot: string) => (SLOT_NAMES[slot] ? t(SLOT_NAMES[slot]) : slot)
+
+/**
+ * THE WARNING BEFORE A CAREER IS LOST (Craig, 12 Dec night, M3: "overwriting
+ * a save needs a warning + confirm that the old game is deleted"). Names the
+ * career that goes, and does nothing until it is answered. Used by Save slots
+ * (saving over another career) and by New career when it takes a used slot.
+ * 2.0.0: 2.0's rule in 1.9.22's own modal.
+ */
+export function OverwriteConfirm({ slot, meta, onYes, onNo }: {
+  slot: string; meta: SaveMeta; onYes: () => void; onNo: () => void
+}) {
+  const title = t('world.svOverTitle', { slot: slotName(slot) })
+  return (
+    <Veil onClose={onNo} role="dialog" label={title}>
+      <h3 style={{ fontSize: '1rem', margin: '0 0 6px' }}>{title}</h3>
+      <div className="meta" data-sv-warn={slot} style={{ marginBottom: 12 }}>
+        {t('world.svOverBody', { manager: meta.managerName, club: meta.club, season: seasonLabel(meta.season) })}
+      </div>
+      <div className="btn-row" style={{ margin: 0 }}>
+        <button type="button" className="btn danger" style={{ flex: 1 }} data-sv-yes onClick={onYes}>{t('world.svOverYes')}</button>
+        <button type="button" className="btn ghost" style={{ flex: 1 }} data-sv-no onClick={onNo}>{t('world.svKeep')}</button>
+      </div>
+    </Veil>
+  )
+}
 
 /** Game Status: multi-slot save & load, FM style. */
 export default function Saves() {
@@ -21,6 +47,8 @@ export default function Saves() {
   const [saves, setSaves] = useState<SaveMeta[]>([])
   const [msg, setMsg] = useState<string | null>(null)
   const [confirmDel, setConfirmDel] = useState<string | null>(null)
+  /** a save over another career, waiting on the warning's answer (M3) */
+  const [askOver, setAskOver] = useState<string | null>(null)
 
   const refresh = () => { void listSaves().then(setSaves) }
   // the free game keeps one career (monetise.saveSlotLimit): an empty slot
@@ -230,7 +258,8 @@ export default function Saves() {
                 )}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <button className="btn slot-act" style={{ fontSize: '0.75rem', padding: '7px 14px' }} disabled={!meta && atLimit} onClick={() => void doSave(slot)}>
+                <button className="btn slot-act" style={{ fontSize: '0.75rem', padding: '7px 14px' }} disabled={!meta && atLimit}
+                  onClick={() => { if (meta && !isCurrent) setAskOver(slot); else void doSave(slot) }}>
                   {t('world.svSave')}
                 </button>
                 {meta && !isCurrent && (
@@ -290,6 +319,12 @@ export default function Saves() {
         </>
       )}
       <div className="spacer" />
+      {askOver && (() => {
+        const meta = saves.find(sv => sv.slot === askOver)
+        if (!meta) return null
+        return <OverwriteConfirm slot={askOver} meta={meta} onNo={() => setAskOver(null)}
+          onYes={() => { const sl = askOver; setAskOver(null); void doSave(sl) }} />
+      })()}
     </>
   )
 }

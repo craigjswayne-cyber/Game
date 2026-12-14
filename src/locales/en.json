@@ -4080,7 +4080,11 @@
   "stylePro": "Part of Pro Manager. As built is free.",
   "styleCancel": "Cancel",
   "gvLabel": "Your ground. Tap a building to find it below.",
-  "gvLoading": "Building the ground…"
+  "gvLoading": "Building the ground…",
+  "svKeep": "Keep it",
+  "svOverYes": "Delete it and save",
+  "svOverBody": "This deletes the career of {manager} at {club} ({season}). It cannot be undone.",
+  "svOverTitle": "Save over {slot}?"
  },
  "facilities": {
   "pitch": "Training Pitch",

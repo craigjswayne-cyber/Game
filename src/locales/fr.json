@@ -4180,7 +4180,11 @@
     "stylePro": "Fait partie de Pro Manager. Le style Tel quel est gratuit.",
     "styleCancel": "Annuler",
     "gvLabel": "Votre stade. Touchez un bâtiment pour le retrouver plus bas.",
-    "gvLoading": "Construction du stade…"
+    "gvLoading": "Construction du stade…",
+    "svKeep": "La garder",
+    "svOverYes": "Effacer et sauvegarder",
+    "svOverBody": "Cela efface la carrière de {manager} à {club} ({season}). C'est définitif.",
+    "svOverTitle": "Écraser {slot} ?"
   },
   "facilities": {
     "pitch": "Pelouse d'entraînement",

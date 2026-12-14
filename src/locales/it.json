@@ -4127,7 +4127,11 @@
   "stylePro": "Fa parte di Pro Manager. Lo stile Com'è è gratis.",
   "styleCancel": "Annulla",
   "gvLabel": "Il tuo stadio. Tocca un edificio per trovarlo qui sotto.",
-  "gvLoading": "Costruzione dello stadio…"
+  "gvLoading": "Costruzione dello stadio…",
+  "svKeep": "Tienila",
+  "svOverYes": "Cancella e salva",
+  "svOverBody": "Questo cancella la carriera di {manager} al {club} ({season}). Non si può annullare.",
+  "svOverTitle": "Salvare sopra {slot}?"
  },
  "facilities": {
   "pitch": "Campo d'allenamento",
