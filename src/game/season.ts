@@ -25,6 +25,7 @@ import { upkeepWeek } from './upkeep'
 import { absWeek, addGrudge, careerRows, boardPatience, FACILITY_INFO, finalVenue, fmtMoney, formGuide, mgrReputation, RELEGATES, SEASON_WEEKS, seasonLabel, stamp100, mgrWinWeight, tieWinner } from './model'
 import { simMatch, teamShort } from './matchEngine'
 import { BARRAGE_WEEK } from './calendar'
+import { pitchInspections } from './postpone'
 import { leaguePos, sortTable, snIdFor, snWeeksFor, tableRule, TRC_WEEKS } from './schedule'
 import { aiPreContractPoach, aiRenewals, aiTransfers, askingPrice, settlePendingDeals } from './ai'
 import { isDeadlineWeek, nextWeek, postWindowNotes, prevWeek } from './window'
@@ -227,8 +228,11 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
   // old save loaded mid-window, a nation too thin to reach the floor, a coach
   // appointed after the camp opened. A Test is never played with twelve men.
   fillShortNatSquad(state)
+  pitchInspections(state)
   const thisWeek = state.fixtures.filter(f => f.week === state.week && !f.played)
   let simmedUserFx: Fixture | null = null
+  // his club's rearranged midweek game, when the loop played it (postpone.ts)
+  let midweekMine: Fixture | null = null
   for (const fx of thisWeek) {
     const mine = isMyClub(state, fx.homeId) || isMyClub(state, fx.awayId) ||
       (state.natTeam != null && (fx.homeId === state.natTeam || fx.awayId === state.natTeam ||
@@ -241,6 +245,16 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
       continue
     }
     simMatch(state, fx, rng, false)
+    // the manager's rearranged midweek game, run by the assistant while he
+    // had the weekend one: a line in the inbox so he knows how it went
+    if (mine && fx.midweek && fx.postponedFrom != null && isMyClub(state, fx.homeId) !== isMyClub(state, fx.awayId)) {
+      const v = { home: teamShort(state, fx.homeId), away: teamShort(state, fx.awayId), hs: fx.homeScore, ascore: fx.awayScore }
+      state.news.push({
+        id: state.nextId++, week: state.week, season: state.season, type: 'general', read: false,
+        subject: tIn('en', 'news.ppPlayedSubj', v), body: tIn('en', 'news.ppPlayed', v),
+        k: 'news.ppPlayed', v, fixtureId: fx.id,
+      })
+    }
     const comp = state.comps[fx.compId]
     if (comp) {
       // A PROVINCIAL TOUR GAME IS NOT PART OF THE SERIES. It carries a `stage`
@@ -254,7 +268,10 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
         fx.tableApplied = true
       }
     }
-    if (mine) simmedUserFx = fx
+    // (a rearranged midweek game beside his weekend one is not his afternoon;
+    // it is counted below, as the assistant's Wednesday)
+    if (mine && !(fx.midweek && fx.postponedFrom != null)) simmedUserFx = fx
+    else if (mine && isMyClub(state, fx.homeId) !== isMyClub(state, fx.awayId)) midweekMine = fx
     // a breath for the screen after every match in the world (weekSteps)
     yield
   }
@@ -1298,6 +1315,28 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
       { comp_k: comp?.short ? 'news.grudgeCompNamed' : 'news.grudgeCup', comp: comp?.short ?? '' })
   }
 
+  // ---- THE ASSISTANT'S WEDNESDAY (2.0, review I-3) ----
+  // A rearranged league game played midweek beside his weekend one was put on
+  // the table and nowhere else: the board, the terraces and the club's memory
+  // never saw it, so a loss cost league points with no consequence. It counts
+  // now, before the weekend's afternoon below because it came first in the
+  // week, exactly as the assistant's Saturday does: the board and the fans
+  // react, the club's history files it, and his own W-D-L is left alone
+  // because the touchline was the assistant's (the inbox line says so).
+  //
+  // KNOWN ORDER (review I-4, accepted for 2.0): the loop above simulates the
+  // Wednesday after the manager has already played Saturday live, so
+  // Saturday's knocks and tired legs reach the midweek side. Playing it at the
+  // week's opening instead would move it onto other dice and shift results;
+  // this keeps the engine as it is.
+  const weekendMine = state.fixtures.some(f => f !== midweekMine && f.week === state.week && f.played &&
+    !(f.compId === 'fr' && f.devSide) && (isMyClub(state, f.homeId) || isMyClub(state, f.awayId)))
+  if (midweekMine && weekendMine && !state.unemployed) {
+    boardReaction(state, midweekMine, true)
+    afterClubMatch(state, midweekMine)
+    scoutOpponent(state, midweekMine.homeId === state.userClubId ? midweekMine.awayId : midweekMine.homeId)
+  }
+
   // The user's match, whoever played it.
   //
   // Watched through MatchDay it arrives here `played && !tableApplied`, so the
@@ -1316,6 +1355,9 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
      (state.natTeam != null && (f.homeId === state.natTeam || f.awayId === state.natTeam ||
        (islesCoach(state) && (f.homeId === 'LIO' || f.awayId === 'LIO'))))))
     ?? simmedUserFx
+    // the rearranged midweek game when it is his only game of the week: that
+    // is his afternoon, in full
+    ?? (midweekMine && !weekendMine ? midweekMine : null)
   if (userFx) {
     // A sacked manager's old club still plays every week, and the fixture
     // still carries his old id - but the afternoon is not his. Reading it
@@ -2481,6 +2523,10 @@ If you go, your assistant takes your national side for the duration. Nobody prep
     expireLoans(state, rng)
     state.week += 1
   }
+  // MONDAY'S PITCH INSPECTIONS (postpone.ts): the new week's league fixtures
+  // on frozen or waterlogged club fields are called off and rearranged now,
+  // before the manager prepares for a game that is not going to happen
+  pitchInspections(state)
 
   // trim news LAST, so the 250 ceiling holds at the end of every tick - it used
   // to sit above the advance, which let the season rollover file its honours,

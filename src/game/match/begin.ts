@@ -13,7 +13,7 @@ import { DEFAULT_LINEOUT, DEFAULT_SCRUM, playbookOf } from '../playbook'
 import { calledIds, callsOf } from '../moves'
 import { adaptMap, tallyCalls } from '../armsrace'
 import { rematchOf, withRematch, type Rematch } from '../rematch'
-import { ART_HOME, clubSurface, goalPenaltyOf, hotDay, matchConditions, surfaceOf, type Surface } from '../conditions'
+import { ART_HOME, clubSurface, goalPenaltyOf, hotDay, matchConditions, pitchLevelOf, surfaceOf, type Surface } from '../conditions'
 import { teamShort } from './selection'
 import { frontRowCover, homeCrowdLean, refFor } from './referee'
 import { dealTheDay } from './day'
@@ -23,6 +23,7 @@ import { archetypeOf } from '../oppcoach'
 import { noteSpecialists, recomputeSideUnits } from './field'
 import { type SideCtx, type SideMods, layer, refPenPrice } from './side'
 import { mkSide, weatherUnits } from './setup'
+import { planDay } from './elements'
 import { type LiveCtx, pushLine, userDials } from './live'
 
 export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: boolean, userTeamId: string | null = state.userClubId): LiveCtx {
@@ -42,6 +43,12 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   const surface: Surface = surfaceOf(state, fx)
   fx.weather = weather
   fx.derby = derby
+  // THE DAY AS A TIMELINE (2.0, elements.ts): the forecast is how it starts
+  const hostC = state.clubs[fx.homeId]
+  const sky = planDay(state, fx, weather, {
+    capacity: fx.venue?.capacity ?? hostC?.capacity ?? 20000, surface,
+    pitchLevel: pitchLevelOf(hostC),
+  })
   let goalPenalty = 0
   const ref = refFor(fx.id)
   for (const side of [home, away]) {
@@ -322,6 +329,18 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
     // of 25,849 at Welford Road for one, paying £730k at the gate - a bigger
     // payday than most league Saturdays, for a game that does not count.
     if (fx.compId === 'fr') interest *= 0.38
+    // THE WEATHER AT THE GATE (2.0): rain, snow and a bitter evening keep the
+    // walk-up crowd at home, and a small club lives on its walk-up; a big
+    // club's seats are sold to season-ticket holders who come anyway. A warm
+    // dry day brings a few more. (The rain at kick-off, off the timeline.)
+    {
+      const s0 = sky.ticks[0]
+      const walkUp = hostClub.capacity < 8000 ? 1 : hostClub.capacity < 20000 ? 0.6 : 0.3
+      const wetGate = s0.snow ? 0.14 : s0.rain >= 0.55 ? 0.1 : s0.rain >= 0.2 ? 0.04 : 0
+      const coldGate = sky.frozen ? 0.04 : 0
+      const fair = !s0.snow && s0.rain < 0.05 && s0.wind < 0.5 && !sky.frozen ? 0.02 : 0
+      interest *= 1 - (wetGate + coldGate) * walkUp + fair
+    }
     // a live count, never a round sell-out figure twice
     const jitter = Math.floor(rng() * Math.max(60, hostClub.capacity * 0.012))
     // seats you can actually shift: the smaller of the ground and the catchment
@@ -393,8 +412,12 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   // Nothing on grass or hybrid, nothing between two artificial grounds.
   else if (surface === 'artificial' && state.clubs[fx.awayId] && clubSurface(state.clubs[fx.awayId]) !== 'artificial') hfa *= ART_HOME
 
+  // THE VISITORS' LEGS ON PLASTIC (owner, 5 Dec 2026: "away games on artificial
+  // should increase injuries slightly"): a side raised on grass playing away on
+  // an artificial pitch picks up a few more knocks than the home side used to it
+  const awayArt = surface === 'artificial' && !!state.clubs[fx.awayId] && clubSurface(state.clubs[fx.awayId]) !== 'artificial'
   const ctx: LiveCtx = {
-    fx, home, away, rng, detail, weather, surface, derby, goalPenalty,
+    fx, home, away, rng, detail, weather, surface, derby, goalPenalty, awayArt,
     crng: mulberry32(((Math.imul(fx.id | 0, 2654435761) ^ Math.imul(state.season | 0, 40503) ^ 0x5eed) >>> 0) || 1),
     hfa,
     events: [], lastMin: 0,
@@ -414,6 +437,8 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   lateWithdrawal(state, ctx, home)
   lateWithdrawal(state, ctx, away)
   ctx.hot = hotDay(state, fx, weather)
+  ctx.sky = sky
+  ctx.mud = weather === 'Rain' || weather === 'Snow' ? 0.25 * (1 - sky.drains) : weather === 'Damp' ? 0.1 * (1 - sky.drains) : 0
   ctx.koDials = userDials(state, ctx)
 
   // THE ANALYST'S HOMEWORK (pillar 2): an analyst-archetype dugout facing the
@@ -486,6 +511,7 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   noteSpecialists(state, ctx, away)
   if (uncontested) {
     ctx.uncontested = true
+    ctx.uncontestedBy = [...(!homeFR.legal ? [fx.homeId] : []), ...(!awayFR.legal ? [fx.awayId] : [])]
     const short = !homeFR.legal
       ? teamShort(state, fx.homeId)
       : teamShort(state, fx.awayId)

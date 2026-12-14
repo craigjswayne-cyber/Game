@@ -90,13 +90,26 @@ export function surfaceOf(state: GameState, fx: Pick<Fixture, 'homeId' | 'venue'
  * one does, so the wet share came down as the damp one went in, and the
  * world's attack gives up to the weather about what it did before.
  */
-export function matchConditions(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'homeId' | 'venue'>): Weather {
+/** THE GROUND'S YEAR (2.0, one sum for the engine, the call-offs and the
+ *  world view): where the ground is, how far through the season the week
+ *  is, and `winter`, 0 at the height of that ground's summer to 1 in the
+ *  depth of its winter (the southern hemisphere's year the other way round).
+ *  A fixture at a named venue is in that venue's city. */
+export function groundYear(state: GameState, fx: Pick<Fixture, 'week' | 'homeId' | 'venue'>) {
   const home = state.clubs[fx.homeId]
   const v = fx.venue ? venueOf(fx.venue.city, undefined) : venueOf(home?.city, home?.country ?? fx.homeId)
   const lat = v?.lat ?? 50
   const phase = (fx.week - 1) / Math.max(1, SEASON_WEEKS - 1)
   const north = 0.5 - 0.5 * Math.cos(phase * 2 * Math.PI) // 0 at the season's ends, 1 mid-season
-  const winter = lat >= 0 ? north : 1 - north
+  return { v, lat, phase, winter: lat >= 0 ? north : 1 - north }
+}
+
+/** The host's pitch facility level (0 to 5) as the weather reads it. A club
+ *  with no level on record is taken as a decent club pitch, 3. */
+export const pitchLevelOf = (club: Pick<Club, 'facilities'> | undefined): number => club?.facilities?.pitch ?? 3
+
+export function matchConditions(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'homeId' | 'venue'>): Weather {
+  const { v, lat, winter } = groundYear(state, fx)
   const climate = v ? climateOf(v) : 'temperate'
   const c = climate === 'temperate' ? 1.1 : climate === 'tropical' ? 1.05 : 0.8
   const pSnow = climate === 'temperate' && Math.abs(lat) >= 45 && winter > 0.8 ? 0.04 : 0

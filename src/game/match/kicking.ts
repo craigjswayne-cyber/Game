@@ -1,5 +1,6 @@
 // Goal kicking: the chance of a kick, its tally and the shot at goal. Split
 // out of matchEngine.ts.
+import { windKick } from '../habits'
 import { pressureKick } from './tension'
 import type { GameState, Player } from '../model'
 import { tIn } from '../i18n'
@@ -126,7 +127,7 @@ export function takePenaltyShot(state: GameState, ctx: LiveCtx, side: SideCtx, m
   // the mark (above): the manager's own is carried from the call, the AI's is read here
   const mark = penMark(ctx, side, ctx.penWide ?? penWide(ctx, side, min))
   ctx.penWide = undefined
-  const pPen = clamp(kickChance(state, kicker, 0.53, 54, ctx.goalPenalty ?? 0, side) + markAdj(mark) + clutchKick(state.seed, kicker, min, side.score - other.score), 0.3, 0.92)
+  const pPen = clamp(kickChance(state, kicker, 0.53, 54, ctx.goalPenalty ?? 0, side) + windKick(state.seed, kicker, ctx.skyAt?.wind ?? 0) + markAdj(mark) + clutchKick(state.seed, kicker, min, side.score - other.score), 0.3, 0.92)
   const penOver = rng() < pPen
   noteKick(ctx, side, penOver)
   SET_TAP.posts?.(side, side === ctx.home ? ctx.field : 100 - ctx.field, penOver ? 3 : 0)
@@ -152,6 +153,9 @@ export function takePenaltyShot(state: GameState, ctx: LiveCtx, side: SideCtx, m
     let line = PEN_LINES[Math.floor(rng() * PEN_LINES.length)]
     if ((!kicker || kicker.a.goa < 12) && PEN_LONG[line]) line = PEN_LONG[line]
     if (ctx.weather !== 'Rain' && ctx.weather !== 'Snow' && PEN_WET[line]) line = PEN_WET[line]
+    // now and then it goes in off the post (2.0, owner: "sometimes it hits and
+    // goes over"): words and picture only, on the commentary dice
+    if (detail && kicker && ctx.crng() < 0.05) line = 'comm.penPostIn'
     pushLine(state, ctx, min, 'PEN', side, line,
       { player: kicker?.name ?? tIn('en', 'comm.theKicker') }, kicker?.id)
     // restart, as after any score - AFTER the line, so the line is stamped

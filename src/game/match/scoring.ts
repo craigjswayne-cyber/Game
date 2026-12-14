@@ -1,5 +1,6 @@
 // Tries, the TMO and the penalty decisions. Split out of matchEngine.ts,
 // which re-exports the public parts.
+import { windKick } from '../habits'
 import type { GameState, Player } from '../model'
 import { careerRows } from '../model'
 import { t, tIn } from '../i18n'
@@ -302,7 +303,7 @@ export function scoreTry(
     side.ratings.set(scorer.id, (side.ratings.get(scorer.id) ?? 6) + 0.2)
   }
   const kicker = goalKicker(state, side)
-  const pCon = clamp(kickChance(state, kicker, 0.495, 54, goalPenalty, side)
+  const pCon = clamp(kickChance(state, kicker, 0.495, 54, goalPenalty, side) + windKick(state.seed, kicker, ctx.skyAt?.wind ?? 0)
     + clutchKick(state.seed, kicker, min, side.score - (side === ctx.home ? ctx.away : ctx.home).score), 0.3, 0.92)
   const conOver = rng() < pCon
   noteKick(ctx, side, conOver)
@@ -319,6 +320,8 @@ export function scoreTry(
     // swap after the draw, so the stream and the fingerprint are untouched.
     let conKey = CON_LINES[Math.floor(rng() * CON_LINES.length)]
     if (UNDER_POSTS.has(tryKey) && TOUCHLINE_CON.has(conKey)) conKey = 'comm.con4'
+    // and now and then it goes over off the upright (2.0), commentary dice only
+    if (ctx.detail && kicker && !UNDER_POSTS.has(tryKey) && ctx.crng() < 0.05) conKey = 'comm.conPostIn'
     // AND NOT THE ONE JUST SAID (CI fix after the 12 Dec merge, commvoiceprobe).
     // The conversion's words are drawn on the match's own dice, so they never
     // went through said()'s memory: two conversions a few lines apart could

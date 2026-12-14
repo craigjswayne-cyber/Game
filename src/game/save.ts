@@ -1,4 +1,5 @@
 import { healBackToAcademy } from './acadcall'
+import { COACHING_STYLES } from './tactics'
 import { healWageRoom } from './grants'
 import { healRetrains } from './retrain'
 import type { CareerRow, Club, FacilityId, GameState, Player } from './model'
@@ -28,7 +29,9 @@ import { migrateMemory } from './memory'
 import { migrateTacLoop } from './oppreport'
 import { migrateEvidence } from './evidence'
 import { migrateHistory } from './history'
+import { tIn } from './i18n'
 import { migrateArc } from './arcbook'
+import { isEstateStyle } from './estatestyle'
 import { canReachCup } from './dream'
 import { KNOCK_MAX_WEEKS } from './knock'
 
@@ -945,6 +948,30 @@ function migrateWorldRefs(s: GameState): void {
   }
 }
 
+/** LIGHTNING TAKEN OUT (2.0, owner 6 Dec 2026: "Pull that lightning
+ *  feature. Not needed."). A save from a 2.0 build that had it may hold a
+ *  fixture that was voided by a storm and rearranged, one whose score stood
+ *  after an abandonment, the inbox line that said so and the commentary of
+ *  the storm. The rearranged game stays where it is (it is simply a called-off
+ *  game now); the minute it stopped is forgotten, the inbox line gives the
+ *  weather as the reason and the storm's lines leave the match story. */
+const STORM_LINES = new Set(['comm.skyLightning', 'comm.skyResume', 'comm.skyAbandonVoid', 'comm.skyAbandonStands'])
+function migrateLightning(s: GameState): void {
+  for (const fx of s.fixtures ?? []) {
+    const old = fx as Omit<typeof fx, 'postponedWhy'> & { postponedWhy?: string; abandonedAt?: number }
+    if (old.postponedWhy === 'lightning') delete old.postponedWhy
+    delete old.abandonedAt
+    if (Array.isArray(fx.events)) fx.events = fx.events.filter(e => !STORM_LINES.has((e as { k?: string }).k ?? ''))
+  }
+  for (const n of s.news ?? []) {
+    if (n.k === 'news.postponed' && n.v?.why_k === 'news.ppStorm') {
+      n.v = { ...n.v, why_k: 'news.ppWeather' }
+      n.subject = tIn('en', 'news.postponedSubj', n.v)
+      n.body = tIn('en', 'news.postponed', n.v)
+    }
+  }
+}
+
 function migrateClubColours(s: GameState): void {
   // ---- CLUB COLOURS ARE COLOURS (1.8.18) ----
   // They go straight into inline CSS (club banners, the match-day bars, the
@@ -966,6 +993,9 @@ function migrateClubColours(s: GameState): void {
 
   for (const c of Object.values(s.clubs)) {
     if (!c || typeof c !== 'object') continue
+    // THE GROUND'S STYLE (2.0, estatestyle.ts): absent is the ground as built, and
+    // anything that is not one of the styles is dropped back to it
+    if (c.estateStyle != null && (!isEstateStyle(c.estateStyle) || c.estateStyle === 'standard')) delete c.estateStyle
     if (!Array.isArray(c.players)) c.players = []
     // a roster lists only men who say they play here: an id naming nobody, or
     // naming somebody whose club is now elsewhere (or nowhere, because the club
@@ -1117,6 +1147,12 @@ function migrateManagerAndNation(s: GameState): void {
   if (s.natFormAt != null && typeof s.natFormAt !== 'number') delete s.natFormAt
   if (s.natTerm != null && (typeof s.natTerm !== 'object' || typeof s.natTerm.nat !== 'string' || !Number.isFinite(s.natTerm.rank) || !Number.isFinite(s.natTerm.since))) delete s.natTerm
   if (s.natUnveil != null && (typeof s.natUnveil !== 'object' || typeof s.natUnveil.nat !== 'string')) delete s.natUnveil
+  // the philosophy and the plan (philclash.ts, M2): an unknown style is no
+  // style, and a damaged clash clock is no clock (the side starts afresh)
+  if (s.mgrStyle != null && (typeof s.mgrStyle !== 'string' || !COACHING_STYLES.some(st => st.id === s.mgrStyle))) delete s.mgrStyle
+  for (const c of Object.values(s.clubs ?? {}) as Club[]) {
+    if (c.clash != null && (typeof c.clash !== 'object' || typeof c.clash.sig !== 'string' || !Number.isFinite(c.clash.since))) delete c.clash
+  }
   // Pro challenges (1.9.14): damaged, the challenge is dropped, never a crash
   if (s.proChallenge != null && (typeof s.proChallenge !== 'object' || !['academy', 'shoestring', 'firesale'].includes(s.proChallenge.id) ||
     typeof s.proChallenge.clubId !== 'string' || !Number.isFinite(s.proChallenge.since) || !Number.isFinite(s.proChallenge.streak))) delete s.proChallenge
@@ -1731,6 +1767,7 @@ export function migrate(s: GameState): GameState {
   migrateIdCounter(s)
   migrateWorldRefs(s)
   migrateClubColours(s)
+  migrateLightning(s)
   migrateStandings(s)
   migrateManagerAndNation(s)
   migrateDialsAndRecords(s)

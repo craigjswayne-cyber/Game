@@ -492,6 +492,9 @@ export interface Player {
 }
 
 export interface Club {
+  /** the clash between this side's plan and its philosophy that it is
+   *  getting used to, and the absolute week it began (philclash.ts) */
+  clash?: { sig: string; since: number }
   id: string
   name: string
   short: string
@@ -585,7 +588,15 @@ export interface Club {
   playbook?: Playbook
   /** bricks and mortar: levels 0-5 per facility, set from the club's standing */
   facilities?: Partial<Record<FacilityId, number>>
+  /** HOW THE GROUND IS BUILT (2.0, The Estate in your club's style, estatestyle.ts):
+   *  brick, timber or concrete for the clubhouse, the estate's buildings, the gate
+   *  and the stands. Looks only: nothing the engine, the books or the board reads.
+   *  Absent: the ground as built (standard), which every save before it reads as. */
+  estateStyle?: EstateStyle
 }
+
+/** the architecture a club's ground is built in (estatestyle.ts) */
+export type EstateStyle = 'standard' | 'brick' | 'timber' | 'concrete'
 
 export interface Tactic {
   style: number      // 0 forwards-oriented .. 100 expansive
@@ -764,6 +775,12 @@ export interface Fixture {
    *  place: set at creation by finalVenue(), it overrides the stadium line,
    *  the gate and home advantage */
   venue?: FinalVenue
+  /** CALLED OFF AND REARRANGED (2.0, postpone.ts): the week the fixture was
+   *  first meant to be played in. Set once, the first time it moves, so a game
+   *  called off twice still remembers its original Saturday. */
+  postponedFrom?: number
+  /** why it moved: a frozen pitch or a waterlogged one */
+  postponedWhy?: 'frozen' | 'waterlogged'
 }
 
 /** A neutral showpiece ground for a final. */
@@ -1336,6 +1353,12 @@ export interface GameState {
    *  books.ts). Optional: an older save opens its books the first week it plays. */
   books?: import('../books').SeasonBooks
   booksPrev?: import('../books').SeasonBooks
+  /** The coaching philosophy chosen on the new-career screen (a
+   *  tactics.ts COACHING_STYLES id), the manager's for the whole career.
+   *  A game plan that pulls against it confuses the side until it is used
+   *  to it (philclash.ts, Craig 12 Dec). Absent on an older save, which
+   *  plays exactly as before. */
+  mgrStyle?: string
   /** what the dressing room makes of you, 0-100. Optional so old saves load. */
   mgrTrust?: number
   /** the manager's backstory, chosen at career creation (18B) */
