@@ -159,7 +159,7 @@ export function Live() {
   useEffect(() => {
     const lm = useStore.getState().liveMatch
     if (turned && lm?.playing) matchCursor(lm.cursor, false)
-  }, [turned]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [turned]) // the turn alone, on purpose
 
   // coming back from another app can strand the heartbeat - kick it awake
   useEffect(() => {

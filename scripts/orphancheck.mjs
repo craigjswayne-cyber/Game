@@ -34,6 +34,13 @@ const TOOLS = new Set([
   'scripts/browserperf.mjs',   // two builds side by side, for a release note
   'scripts/tools/voicepatch.mjs', // a one-off text rewriter run by hand
   'scripts/tools/probemod.mjs',   // the codemod that moved probes onto lib/probe (1.9.2)
+  'scripts/worldfile.mjs',        // folds the world test page's build into one HTML file (a build step, 2.0.0)
+  // 2.0.0: these three have a verdict but need a dev server (the world test page, or
+  // PREVIEW_URL), not the built preview the browser list runs on; run by hand before
+  // a release (docs/release-2.0.0.md lists the commands)
+  'scripts/commprobe3d.mjs',      // every commentary line against the 3D pitch
+  'scripts/lightprobe3d.mjs',     // the 3D ground's light by ground and kick-off time
+  'scripts/proseasonui.mjs',      // the Pro challenges bought, started, won and lost on the phone
 ])
 // imported or spawned by harnesses, never run on their own
 const LIBRARIES = new Set([

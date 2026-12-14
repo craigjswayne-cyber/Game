@@ -32,7 +32,10 @@ FAILED_NAMES=""
 
 # no pass/fail to give: these print numbers or write screenshots. perfrun is
 # the release-to-release performance comparison (run in two worktrees).
-REPORTERS="firesaleprobe preseasonprobe analysis leaguestrength gapreport icons shots qa-shots qa-shots2 newspeak boardprobe disttest loantest nattest summertest dataaudit squaddiff premmerge stancecheck womensvoice newsmix perfrun seasonswing"
+# carryover21make and carryover20 (2.0.0) need saves made on an older checkout
+# (carryover21make.ts's header says how): run by hand before a release, never in
+# the engine loop, where the files are not there.
+REPORTERS="carryover21make carryover20 firesaleprobe preseasonprobe analysis leaguestrength gapreport icons shots qa-shots qa-shots2 newspeak boardprobe disttest loantest nattest summertest dataaudit squaddiff premmerge stancecheck womensvoice newsmix perfrun seasonswing"
 # minutes each, not seconds: only on request
 # dialweight is here too (v1.2.2): a qualitative balance audit that sims
 # ~290 paired seasons and alone took ten of the Gate's thirty minutes. Its
@@ -212,7 +215,7 @@ case "$MODE" in browser|smoke|pr|soak|area) ENGINE=0;; *) ENGINE=1;; esac
   run "$n" timeout 900 npx vite-node "$f"
 done
 
-BROWSER="e2e e2enight restsquadprobe buytermui unitsessionsui wageaskui doorshutui backprobe savequeue resilience reloadprobe subsprobe dramaprobe jobsprobe hubprobe tapsize motionprobe drawui portraitqa densityaudit stickyaudit scrollaudit overlapaudit blockprobe pickaudit nightcontrast contrastprobe colouraudit breaker subreach injurygate nobenchprobe offlineprobe instantverdictprobe tapcontrols dealcardui unemployedprobe stakesprobe devicematrix backlogprobe annualprobe geosweep strangerpath hireprobe bidprobe deskgate textscale langprobe skinui sackui engageui tillface keyscreen storeprobe proprompt feedbackui backupreach replyreach subline testsheet healrefresh sidescroll adsprobe womensui mgrgender joboffer matchad boardroomui pressureprobe introprobe tabletprobe ambientprobe overlayprobe tidyprobe ipprobe slotprobe feedprobe tryflash loanlistui floorad everypagead ruckui visitback retrainui womens19ui sheetroot ui1913 budgetfilter penaltywaitui preplanui marqueeui freeagentui dualroleui intlstageui prochallengeui typezoomui natonlyui
+BROWSER="e2e e2enight restsquadprobe buytermui unitsessionsui wageaskui doorshutui backprobe savequeue resilience reloadprobe subsprobe dramaprobe jobsprobe hubprobe tapsize motionprobe drawui portraitqa densityaudit stickyaudit scrollaudit overlapaudit blockprobe pickaudit nightcontrast contrastprobe colouraudit breaker subreach injurygate nobenchprobe offlineprobe instantverdictprobe tapcontrols dealcardui unemployedprobe stakesprobe devicematrix backlogprobe annualprobe geosweep strangerpath hireprobe bidprobe deskgate textscale langprobe skinui sackui engageui tillface keyscreen storeprobe proprompt feedbackui backupreach replyreach subline testsheet healrefresh sidescroll adsprobe womensui mgrgender joboffer matchad boardroomui pressureprobe introprobe tabletprobe ambientprobe overlayprobe tidyprobe ipprobe slotprobe feedprobe tryflash loanlistui floorad everypagead ruckui visitback retrainui womens19ui sheetroot ui1913 budgetfilter penaltywaitui preplanui marqueeui freeagentui dualroleui intlstageui prochallengeui typezoomui natonlyui live3dprobe
   brandprobe chaosui coachriftui countryui intlstart rowprobe devpickui exportui formerui ftprobe hlliveprobe injurysheet loannameui pagereset pressbaroprobe scoutscreen roomui screensave setpieceui sheetprobe spotadui teamtalkui temperui uiqaprobe telemetryui traitcard
   a11yprobe smalltype
   purchasestate paletteqa iconshots tidyshots"

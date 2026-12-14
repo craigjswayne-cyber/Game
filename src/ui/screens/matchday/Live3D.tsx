@@ -151,7 +151,7 @@ export function Live3D({ onFail }: { onFail: () => void }) {
   useEffect(() => {
     if (turned) screen.current?.pause(true)
     else if (!menu && !settings) screen.current?.pause(false)
-  }, [turned]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [turned]) // the turn alone, on purpose
 
   const { ctx, fixture } = live
   const resume = () => { if (!turnedRef.current) screen.current?.pause(false) }

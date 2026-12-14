@@ -19,6 +19,10 @@
  *     colours are, and no skin may repaint them; the grey of the blank flag
  *     for a nation with no drawing sits with them. Every other file in
  *     src/ui is held as before.
+ *   - src/world/** (2.0.0): the 3D ground and match are drawn through WebGL.
+ *     Brick, turf, steel, kits and the light are materials, not theme, and no
+ *     skin repaints them; the match screen's glass in its shadow root reads
+ *     the --m3d- tokens from tokens.css like any other component.
  *
  * Also bans the RETIRED token names (--ink, --paper, --gold-bright, ...) so
  * the old palette cannot creep back through a fallback.
@@ -50,6 +54,7 @@ const RETIRED = /var\(--(ink|paper|cream|hairline|gold-bright|gold-dark|gold-dee
 for (const f of files) {
   if (f.endsWith('tokens.css')) continue
   if (f.replace(/\\/g, '/').endsWith('src/ui/flags.tsx')) continue
+  if (f.replace(/\\/g, '/').includes('src/world/')) continue
   const lines = readFileSync(f, 'utf8').split('\n')
   let inBlock = false
   lines.forEach((l, i) => {
