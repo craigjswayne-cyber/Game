@@ -52,17 +52,18 @@ const LENGTH_MS = 5000
 let playedThisLaunch = false
 
 /** the art's own size, and where things are in it (fractions of the picture).
- *  The key art was redrawn on 28 Sep 2026 (owner: the STARTING XV sheet showed
- *  a football pitch; the new art has a rugby pitch, posts and all), so these
- *  are measured off the new picture. */
-const ART = { w: 1024, h: 1536 }
-/** where the crop sits across the art: near the left edge, so the mug (far
- *  left of the picture) stays in frame on a portrait phone. theme.css matches it. */
-const POS_X = 0.06
+ *  2.0.0 (Craig, 14 Dec): the coach's office at night, the floodlit ground
+ *  through the window (art/masters/title-bg-v3-src.png, 830 wide, cut to
+ *  src/ui/title-bg.webp at 1080 by Lanczos with a light sharpen, webp q85; a
+ *  larger file from Craig drops in the same way). Measured off that picture.
+ *  The old art's framed match on the wall (the flickering TV) is gone with it. */
+const ART = { w: 1080, h: 2466 }
+/** where the crop sits across the art: the middle, the picture is composed
+ *  round its centre (the window, the desk). 07-title.css and 01-base.css match it. */
+const POS_X = 0.5
 const SPOT = {
-  mug: { x: 0.059, y: 0.505 },   // the coffee's surface
-  lamp: { x: 0.088, y: 0.173 },  // under the shade
-  tv: { x: 0.054, y: 0.042, w: 0.283, h: 0.179 }, // the framed match, top left
+  mug: { x: 0.181, y: 0.522 },   // the coffee's surface
+  lamp: { x: 0.181, y: 0.377 },  // under the shade
 }
 
 export function introOn(): boolean {
@@ -129,7 +130,6 @@ export function Intro() {
   const at = (x: number, y: number) => ({ left: ox + x * ART.w * k, top: oy + y * ART.h * k })
   const mug = at(SPOT.mug.x, SPOT.mug.y)
   const lamp = at(SPOT.lamp.x, SPOT.lamp.y)
-  const tv = at(SPOT.tv.x, SPOT.tv.y)
   const words = t('menu.tagline').split(' ')
   const lastWord = words.pop()
 
@@ -140,7 +140,6 @@ export function Intro() {
         <div className="intro-art" />
         {k > 0 && (
           <>
-            <div className="intro-tv" style={{ left: tv.left, top: tv.top, width: SPOT.tv.w * ART.w * k, height: SPOT.tv.h * ART.h * k }} />
             <div className="intro-lamp" style={{ left: lamp.left, top: lamp.top }} />
             <div className="intro-steam" style={{ left: mug.left, top: mug.top }}>
               <i /><i /><i />
