@@ -44,7 +44,7 @@
   "name": "PHASE: Rugby Manager",
   "launcherName": "PHASE",
   "display": "standalone",
-  "orientation": "default",
+  "orientation": "portrait",
   "themeColor": "#1a201e",
   "themeColorDark": "#1a201e",
   "navigationColor": "#1a201e",

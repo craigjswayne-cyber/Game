@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { t } from '../../../game/i18n'
+import { useStore } from '../../../store'
+import { R2 } from '../../../game/release2'
 
 /**
  * THE MATCH IS PLAYED UPRIGHT (Craig, 12 Dec, G4: "don't allow landscape"). The match
@@ -20,6 +22,9 @@ const phoneTurned = (): boolean => {
 }
 
 type Lockable = ScreenOrientation & { lock?: (o: string) => Promise<void>; unlock?: () => void }
+/** how many guards hold the lock (the whole game's and the match's): it is let go
+ *  only when the last one goes, so leaving a match keeps the game's own lock */
+let holders = 0
 
 /** whether the phone is on its side now; locks the screen upright while mounted, where allowed */
 export function usePhoneTurned(enabled = true): boolean {
@@ -32,20 +37,33 @@ export function usePhoneTurned(enabled = true): boolean {
     addEventListener('resize', check)
     addEventListener('orientationchange', check)
     so?.addEventListener?.('change', check)
+    holders++
     try { so?.lock?.('portrait')?.catch(() => { /* a browser tab: the notice covers it */ }) } catch { /* no lock here */ }
     check()
     return () => {
       removeEventListener('resize', check)
       removeEventListener('orientationchange', check)
       so?.removeEventListener?.('change', check)
-      try { so?.unlock?.() } catch { /* nothing was locked */ }
+      holders = Math.max(0, holders - 1)
+      if (!holders) try { so?.unlock?.() } catch { /* nothing was locked */ }
     }
   }, [enabled])
   return enabled && turned
 }
 
-/** the notice over the match while the phone is on its side */
-export function RotateNotice() {
+/** THE WHOLE GAME UPRIGHT (Craig, 15 Dec 22:35; release2 portraitLock): on a phone
+ *  turned on its side, every screen shows the notice, not only the match, and the
+ *  screen is locked upright where the browser allows. Tablets and desktop windows are
+ *  left alone, as in the match. The live match draws its own notice (it pauses the
+ *  match too), so this one stands aside while a match is being played. */
+export function PortraitGuard() {
+  const live = useStore(s => !!s.liveMatch)
+  const turned = usePhoneTurned(R2.portraitLock)
+  return turned && !live ? <RotateNotice body={t('world.rotateBodyApp')} /> : null
+}
+
+/** the notice over the match (or any screen) while the phone is on its side */
+export function RotateNotice({ body }: { body?: string } = {}) {
   return (
     <div className="m3d-rotate" role="alertdialog" aria-modal="true" aria-labelledby="m3d-rotate-t" data-rotate>
       <svg viewBox="0 0 48 48" width="56" height="56" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -55,7 +73,7 @@ export function RotateNotice() {
         <path d="M34.5 34.8l-2.5.2.2-2.6" />
       </svg>
       <b id="m3d-rotate-t">{t('world.rotateTitle')}</b>
-      <span>{t('world.rotateBody')}</span>
+      <span>{body ?? t('world.rotateBody')}</span>
     </div>
   )
 }

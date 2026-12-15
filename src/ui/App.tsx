@@ -39,6 +39,7 @@ import { TurningVeil } from './TurningVeil'
 import { VisitContext, noteScroll, scrollFor } from './visitState'
 import { Veil } from './Veil'
 import { resetPage, watchTypingZoom } from './pageReset'
+import { PortraitGuard } from './screens/matchday/RotateGuard'
 
 /* A SCREEN WHOSE FILE IS GONE RELOADS THE GAME ONCE (1.9.1 re-audit). After
    a new build replaces the old one, a tab still running the old build asks
@@ -289,6 +290,8 @@ function Overlays() {
       <TurningVeil />
       <Tutorial />
       <Celebration />
+      {/* the whole game upright on a phone (2.0.0, RotateGuard.tsx) */}
+      <PortraitGuard />
       {/* the union unveils its new head coach (1.9.14, NatOccasion.tsx) */}
       <NatUnveiling />
       {/* a Pro challenge run out ends the career (1.9.14) */}
