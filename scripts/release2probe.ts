@@ -17,7 +17,7 @@
 //
 // Run: npx vite-node scripts/release2probe.ts
 import { readFileSync } from 'node:fs'
-import { ALL_OFF, RELEASE2_DEFAULTS, setRelease2 } from '../src/game/release2'
+import { ALL_OFF, RELEASE2_DEFAULTS, RELEASE2_PRESETS, setRelease2 } from '../src/game/release2'
 import { goldenHashes } from './lib/golden'
 import { EXPECTED, fingerprint } from './fingerprint'
 import { newGame } from '../src/game/newgame'
@@ -60,6 +60,23 @@ setRelease2({ ...RELEASE2_DEFAULTS, matchRules: false, fixStartCond: false, fixP
 {
   const r = same(goldenHashes(), read('./resultsgolden-1922.json'))
   ok(r.ok, `with the screens' switches on, results are still main's${r.bad.length ? ' (moved: ' + r.bad.join(', ') + ')' : ''}`)
+}
+
+console.log('\n--- 3b. the step presets (Craig\'s launch week, 15 Dec)')
+{
+  // step 2 turns on the 3D match, 1.9.21's commentary over it, the 3D grounds and the
+  // facility detail, and none of them may move a result: step 2 is step 1 to the bit,
+  // and without step 1's two result fixes (M8 starting condition, M2 philosophy clash)
+  // both are main's
+  setRelease2(RELEASE2_PRESETS.step1)
+  const s1 = goldenHashes(), fp1 = fingerprint()
+  setRelease2(RELEASE2_PRESETS.step2)
+  const s2 = goldenHashes(), fp2 = fingerprint()
+  const r = same(s2, s1)
+  ok(r.ok && fp2.join() === fp1.join(), `step2 hashes and scores exactly as step1${r.bad.length ? ' (moved: ' + r.bad.join(', ') + ')' : ''}`)
+  setRelease2({ ...RELEASE2_PRESETS.step2, fixStartCond: false, fixPhilClash: false })
+  const m = same(goldenHashes(), read('./resultsgolden-1922.json'))
+  ok(m.ok, `step2 without M8 and M2 hashes as main 26820ae${m.bad.length ? ' (moved: ' + m.bad.join(', ') + ')' : ''}`)
 }
 
 console.log('\n--- 4. a career crosses the switches both ways')
