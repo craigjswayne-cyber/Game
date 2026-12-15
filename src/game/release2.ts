@@ -67,7 +67,8 @@ export interface Release2 {
  *  the new logo and title art, every 2.0 match and ground part off. `step2` is
  *  step1 plus the 3D match with 1.9.21's commentary over it, the 3D grounds and
  *  the facility detail; the match rules stay off, so every result is still
- *  1.9.22's (release2probe proves it). */
+ *  1.9.22's (release2probe proves it). `step3` is step2 plus the match rules
+ *  (2.0's conditions engine): the first step that moves results. */
 export const RELEASE2_PRESETS = {
   full: {
     match3d: true, commentary1921: true, matchRules: true, grounds3d: true, facilityRules: true,
@@ -84,11 +85,16 @@ export const RELEASE2_PRESETS = {
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
     brand: true,
   },
+  step3: {
+    match3d: true, commentary1921: true, matchRules: true, grounds3d: true, facilityRules: true,
+    fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
+    brand: true,
+  },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS
 
 /** THE BUILD'S PRESET. Change this line to build another step, or set
- *  VITE_RELEASE2=step1 (or step2) when building (npx vite build, or the scaffolds' build):
+ *  VITE_RELEASE2=step1 (or step2, step3) when building (npx vite build, or the scaffolds' build):
  *  the environment wins over this line. */
 export const RELEASE2_PRESET: Release2Preset = 'full'
 
