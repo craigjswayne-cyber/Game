@@ -8,6 +8,7 @@
  *   ?style=brick      standard, brick, timber or concrete
  *   ?look=sun         any of the eight light looks
  *   ?h=420            the card's height in CSS pixels (the width is the page's)
+ *   ?over=1           the estate from above, as Infrastructure shows it (the plan)
  */
 import { newGame } from '../../game/newgame'
 import { groundFor } from '../fromgame'
@@ -31,7 +32,7 @@ const root = document.getElementById('root')!
 const box = document.createElement('div')
 box.style.cssText = `position:relative;width:100vw;height:${Number(q.get('h')) || 420}px;overflow:hidden`
 root.appendChild(box)
-const v = createEstateView({ lite: q.get('lite') === '1', motion: false })
+const v = createEstateView({ lite: q.get('lite') === '1', motion: false, overhead: q.get('over') === '1' })
 v.canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'
 box.appendChild(v.canvas)
 v.rebuild(spec, look)
