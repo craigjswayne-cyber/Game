@@ -222,6 +222,15 @@ export function estateLand(P: Parts, L: THREE.Group, o: LandLayout, rnd: () => n
   for (const u of [-RU, RU]) roadDown(u, -RV + hw, RV - hw)
   // the corners squared off with a patch of tarmac
   for (const su of [-1, 1]) for (const sv of [-1, 1]) R(su * RU - hw, su * RU + hw, sv * RV - hw, sv * RV + hw, ASPHALT, Y + 0.005)
+  // the roads out to the town, off each side of the picture, and their junctions
+  const exits: [number, number][] = [[-1, 8], [1, -40]]
+  for (const [su, v] of exits) {
+    const u0 = su < 0 ? -UE - 40 : RU + hw, u1 = su < 0 ? -RU - hw : UE + 40
+    roadAcross(v, u0, u1)
+    // the give-way lines across the end where it meets the ring road
+    const ue = su < 0 ? -RU - hw - 1 : RU + hw + 1
+    for (let s = -hw + 0.3; s < 0; s += 1.2) R(ue - 0.2, ue + 0.2, v + s, v + s + 0.6, LINE, Y + 0.04)
+  }
   // ZEBRA CROSSINGS where the paths meet the road, with the white stripes across it
   const zebraAcross = (u: number, v: number) => { for (let s = -hw + 0.6; s < hw - 0.4; s += 1.4) R(u - 2.2, u + 2.2, v + s, v + s + 0.7, LINE, Y + 0.04) }
   const zebraDown = (u: number, v: number) => { for (let s = -hw + 0.6; s < hw - 0.4; s += 1.4) R(u + s, u + s + 0.7, v - 2.2, v + 2.2, LINE, Y + 0.04) }
@@ -413,6 +422,7 @@ export function estateLand(P: Parts, L: THREE.Group, o: LandLayout, rnd: () => n
     [pu0 - 2, pu1 + 2, 158, 182], [-UE - 20, UE + 20, ball[0] - 2, 182.5], // the platforms and the line
     [6, 122, RV, 160.5], [-3, 6, RV, spurV1 + 1],                        // the car park and the spur
     [-145, -99, 138, 164],                                               // the pond
+    ...exits.map(([su, v]) => [su < 0 ? -UE - 60 : RU, su < 0 ? -RU : UE + 60, v - hw - 3, v + hw + 3] as [number, number, number, number]),
   ]
   const bad = (u: number, v: number) => keepOut.some(([a, b, c, d]) => u > a && u < b && v > c && v < d)
     || Math.abs(v - river(u)) < RHW + 3.4 || Math.abs(v - tow(u)) < 2.4
