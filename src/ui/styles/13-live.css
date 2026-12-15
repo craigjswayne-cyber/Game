@@ -927,3 +927,8 @@
 .m3d-rotate svg { color: var(--primary); margin-bottom: 4px; }
 .m3d-rotate b { font-weight: 700; font-size: 1.125rem; line-height: 1.25; }
 .m3d-rotate span { font-size: .9375rem; color: var(--text-secondary); max-width: 30ch; }
+/* 1.9.21's commentary under full time (release2 commentary1921, Live3D.tsx): the review
+   sits between the scoreboard and the commentary panel, which keeps the whole match's
+   commentary in view below it; each scrolls on its own */
+.m3d.c1921 .m3d-ft { bottom: var(--c1921-foot, 0px); max-height: none; top: var(--c1921-head, 24%); border-radius: 14px;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: 16px; }

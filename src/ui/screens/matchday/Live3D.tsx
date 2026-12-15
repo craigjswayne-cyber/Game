@@ -197,15 +197,35 @@ export function Live3D({ onFail }: { onFail: () => void }) {
     else if (!menu && !settings) screen.current?.pause(false)
   }, [turned]) // the turn alone, on purpose
 
+  // FULL TIME OVER 1.9.21'S COMMENTARY (Craig, 15 Dec 13:38): the review ends where the
+  // commentary panel begins, so the whole match's commentary stays in view under it and
+  // scrolls on its own (Comm1921.tsx); the review keeps its own scroll above
+  const wrap = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!band || !fullTime) return
+    const place = () => {
+      const el = wrap.current, sb = band.getRootNode() instanceof ShadowRoot ? (band.getRootNode() as ShadowRoot).querySelector('.scorebug') : null
+      if (!el) return
+      const box = el.getBoundingClientRect(), b = band.getBoundingClientRect()
+      el.style.setProperty('--c1921-foot', `${Math.max(0, Math.round(box.bottom - b.top))}px`)
+      el.style.setProperty('--c1921-head', `${Math.round((sb?.getBoundingClientRect().bottom ?? box.top + 120) - box.top + 8)}px`)
+    }
+    place()
+    const ro = new ResizeObserver(place); ro.observe(band); if (wrap.current) ro.observe(wrap.current)
+    // the panel grows to the log a frame after full time comes up
+    const late = window.setTimeout(place, 400)
+    return () => { ro.disconnect(); window.clearTimeout(late) }
+  }, [band, fullTime])
+
   const { ctx, fixture } = live
   const resume = () => { if (!turnedRef.current) screen.current?.pause(false) }
   const last = ctx.events[ctx.events.length - 1]
   const hs = last?.homeScore ?? 0, as = last?.awayScore ?? 0
 
   return (
-    <div className="m3d">
+    <div className={`m3d${band ? ' c1921' : ''}`} ref={wrap}>
       <div className="m3d-host" ref={host} data-m3d />
-      {band && <Comm1921 target={band} />}
+      {band && <Comm1921 target={band} fullTime={fullTime} />}
       {ad && !fullTime && <div className="m3d-ad"><AdSlot place="match-foot" /></div>}
 
       {menu && <MatchPanels onClose={() => { setMenu(false); resume() }} />}

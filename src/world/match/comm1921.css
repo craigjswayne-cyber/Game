@@ -7,33 +7,42 @@
    the play, only over the near stand and touchline under it.
 
    Copied, not shared: a shadow root does not see the app's stylesheet. The rules
-   are 1.9.21's own, with 1.9.21's numbers; what is added is the scrim, a soft
-   fade of the screen's own tone from the foot of the band up, edge to edge with
-   no outline, so the older lines read over the grass and the stands without a
-   box round the box each line already is. Only injected with the switch on. */
+   are 1.9.21's own, on a solid panel, with the older lines dimmed less than 1.9.21
+   dims them so each still reads at 4.5:1 or better on the panel (Craig, 15 Dec:
+   "so you can clearly see the commentary"). Only injected with the switch on. */
 
 :host(.c1921) .feed {
   /* 1.9.21's fixed box: the same height whatever the lines say */
   height: clamp(96px, calc(17dvh / var(--zoom, 1)), 150px);
-  margin: 0; padding: 0 10px 2px;
-  display: block; gap: 0; overflow: visible;
-}
-:host(.c1921) .feed::before {
-  content: ''; position: absolute; left: 0; right: 0; top: -24px; bottom: -6px; pointer-events: none;
-  /* the ground's own dark glass (the dock's tone), whatever the menus' skin: the
-     scoreboard and the controls are dark by day too, so the feed reads as 1.9.21's
-     night feed between them */
-  background: linear-gradient(to top, rgba(12, 16, 15, .93) 0, rgba(12, 16, 15, .86) 70%, rgba(12, 16, 15, 0) 100%);
+  margin: 0; padding: 6px 10px 2px;
+  display: block; gap: 0; overflow: hidden;
+  /* A SOLID PANEL, NOT A FADE (Craig, 15 Dec 13:37: "I am not a big fan of the fades
+     commentary into the screen. Make this so you can clearly see the commentary"):
+     1.9.21's own ground under its feed (the night canvas), opaque, with a clean
+     hairline top edge. The pitch stops at it; nothing shows through. */
+  background: #1a201e;
+  border-top: 1px solid rgba(240, 244, 242, .12);
 }
 /* 1.9.21's night colours for the lines, set here because the feed always sits on the
-   dark scrim (the app's day tokens would put dark ink on it) */
+   dark panel (the app's day tokens would put dark ink on it) */
 :host(.c1921) .feed { --text-secondary: #b3bdb9; --text-primary: #eef2f0; --surface-1: #242b29; --border-strong: #4a5553; --info: #5aa9e6; }
+
+/* HALF TIME AND FULL TIME: THE WHOLE COMMENTARY, SCROLLED (Craig, 15 Dec 13:38:
+   "Scroll up and down on commentary"). The panel stays up under the half-time
+   sheet (which ends above it) and under the full-time review (Live3D places it
+   above), grows to show more, and holds every line of the match so far, newest
+   at the foot, scrolled by touch. In play it is the last five lines as before. */
+:host(.c1921) .match:has(.tl[data-view="HT"]:not([hidden])) .feed,
+:host(.c1921) .match:has(.tl[data-view="BRK"]:not([hidden])) .feed,
+:host(.c1921.ft-open) .feed { visibility: visible; opacity: 1; pointer-events: auto; height: var(--c1921-log); }
+:host(.c1921) .tl[data-view="HT"], :host(.c1921) .tl[data-view="BRK"] { max-height: calc(var(--tl-max, 60%) - var(--c1921-log) - 8px); }
+:host(.c1921) { --c1921-live: clamp(96px, calc(17dvh / var(--zoom, 1)), 150px); --c1921-log: clamp(150px, calc(28dvh / var(--zoom, 1)), 300px); }
+.comm-feed.log { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: thin; }
+.comm-feed.log .comm-list { position: static; padding-bottom: 4px; }
+.comm-feed.log .comm-line.cur { min-height: 0; }
 
 .comm-feed {
   position: relative; overflow: hidden; height: 100%;
-  /* the older lines fade out over the top edge rather than being cut */
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26px);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 26px);
 }
 .comm-list {
   position: absolute; left: 0; right: 0; bottom: 0;
@@ -48,7 +57,6 @@
   font-size: 0.875rem; line-height: 1.4;
   color: var(--text-secondary);
   background: transparent;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .55);
   transition: background-color .2s ease, color .2s ease, box-shadow .2s ease, opacity .2s ease, border-color .2s ease;
 }
 .comm-line .min {
@@ -56,11 +64,13 @@
   color: var(--info); flex-shrink: 0; min-width: 30px;
   font-variant-numeric: tabular-nums;
 }
-.comm-line.cur { min-height: 54px; background: var(--surface-1); border-left-color: var(--border-strong); color: var(--text-primary); text-shadow: none; }
+.comm-line.cur { min-height: 54px; background: var(--surface-1); border-left-color: var(--border-strong); color: var(--text-primary); }
 .comm-line.cur.fresh { animation: c1921-in .22s cubic-bezier(.25, .1, .25, 1) backwards; }
-.comm-line.old { opacity: .62; }
-.comm-line.old.a2 { opacity: .42; }
-.comm-line.old.a3 { opacity: .28; }
+.comm-line.old { opacity: .92; }
+.comm-line.old.a2 { opacity: .86; }
+.comm-line.old.a3 { opacity: .8; }
+/* a line the panel has no room for whole goes rather than showing cut in half (Comm1921.tsx) */
+.comm-line.cut { visibility: hidden; }
 .comm-line.big .txt { font-weight: 700; font-size: 1rem; }
 .comm-line.tmo .txt { font-weight: 700; }
 .comm-line.big { border-left-color: var(--gold); }
