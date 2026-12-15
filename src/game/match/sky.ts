@@ -107,8 +107,24 @@ export function skyInjury(ctx: LiveCtx): number {
 }
 
 const q = (v: number, steps: number) => Math.round(v * steps)
-const keyOf = (ctx: LiveCtx, sky: Sky, tick: number) =>
-  `${q(sky.dew ?? 0, 4)}|${q(sky.vis < 0.8 ? sky.vis : 0.8, 10)}|${q(sky.sunLow, 4)}|${q(sky.fog, 4)}|${q(ctx.mud ?? 0, 8)}|${q(sky.wind, 6)}|${tick >= 10 ? 2 : 1}|${sky.snow ? 1 : 0}`
+const WORD: Record<string, number> = { Dry: 0, Damp: 1, Rain: 2, Snow: 3, Wind: 4 }
+/** WHAT THE SKY DOES TO THE UNITS, AS ONE NUMBER (step 3, perfprobe): the
+ *  weather word and each quantised level packed in a mixed radix, so two
+ *  ticks share a key exactly when the old string key ("Rain|2|8|0|...") was
+ *  the same, without building a string on every tick of every match. Each
+ *  digit's range: dew 0-4, light 0-8, low sun 0-4, fog 0-4, mud 0-8, wind
+ *  0-6, the half 1-2, snow 0-1 (a radix of 16 each leaves room to spare). */
+const keyOf = (w: string, ctx: LiveCtx, sky: Sky, tick: number) => {
+  let k = WORD[w] ?? 5
+  k = k * 16 + q(sky.dew ?? 0, 4)
+  k = k * 16 + q(sky.vis < 0.8 ? sky.vis : 0.8, 10)
+  k = k * 16 + q(sky.sunLow, 4)
+  k = k * 16 + q(sky.fog, 4)
+  k = k * 16 + q(ctx.mud ?? 0, 8)
+  k = k * 16 + q(sky.wind, 6)
+  k = k * 4 + (tick >= 10 ? 2 : 1)
+  return k * 2 + (sky.snow ? 1 : 0)
+}
 
 /**
  * The top of every tick: move the sky on, rebuild what it changed, and say
@@ -156,7 +172,7 @@ export function skyTick(state: GameState, ctx: LiveCtx, tick: number, min: numbe
   if ((ctx.mud ?? 0) >= 0.45 && said['comm.skyMud'] == null) say('comm.skyMud')
 
   // rebuild only when what the sky does to the units has moved
-  const key = `${w}|${keyOf(ctx, sky, tick)}`
+  const key = keyOf(w, ctx, sky, tick)
   if (key !== ctx.skyKey) {
     ctx.skyKey = key
     skyUnits(state, ctx, ctx.home)

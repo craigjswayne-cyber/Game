@@ -8,7 +8,7 @@ import type { Units } from './selection'
 import type { MoveInPlay } from './commentary'
 import type { DayUnit } from './day'
 import type { LiveCtx } from './live'
-import type { GameState } from '../model'
+import type { GameState, Weather } from '../model'
 
 /** In-match multipliers that must outlive a unit recompute. */
 export interface SideMods {
@@ -107,9 +107,22 @@ export function layer(side: SideCtx, k: keyof SideMods, m: number) {
   else side.units[k] *= m
 }
 
+/** the part of a side applyModifiers writes, kept for the sky's rebuilds (field.ts) */
+export interface ModsSnap {
+  /** the inputs it was made from: the weather word and the match's own layers */
+  w: Weather | null; mods: SideMods; refPenF?: number; defOver?: SideCtx['defOver']; atkOver?: SideCtx['atkOver']
+  units: Units
+  goalBonus: number; tempoF: number; drainF: number; cardRisk: number; aggF: number; penRisk: number
+  styleMisfit?: number; ruckSecure?: number; ruckContest?: number; handsF?: number
+  sty?: SideStyle; styFit?: { k: string; atkFit: number; defFit: number }
+}
+
 export interface SideCtx {
   /** the raw units of the last full rebuild (field.ts), for the sky's own rebuilds */
   baseUnits?: SideCtx['units']
+  /** what applyModifiers made of baseUnits, by the weather word and the
+   *  match's own layers (field.ts skyUnits); emptied on every full rebuild */
+  modsMemo?: ModsSnap[]
   teamId: string
   lineup: (number | null)[]
   units: Units

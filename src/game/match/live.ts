@@ -206,7 +206,7 @@ export interface LiveCtx {
    *  older build: one sky all day. */
   sky?: import('./elements').DayPlan
   skyAt?: import('./elements').Sky
-  skyKey?: string
+  skyKey?: number
   skySaid?: Record<string, number>
   mud?: number
   /** the mud after each tick, for the world view (picture only) */
