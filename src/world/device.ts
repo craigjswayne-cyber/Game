@@ -15,8 +15,10 @@
  */
 // THE PLAYER'S OWN SWITCHES (QA, 6 Dec 2026: there were none). Settings
 // writes them, per device like the sound and the haptics:
-//   rm-motion  '0' turns motion off whatever the phone says; anything else
-//              leaves it to the phone's reduce-motion setting
+//   rm-motion  '0' Reduce motion on (motion off whatever the phone says), '1'
+//              Reduce motion off (motion on in the game's own script, even
+//              where the phone asks for less), absent: the phone decides
+//              (prefers-reduced-motion). Settings' Reduce motion switch, 2.0.0.
 //   rm-lite    '1' lighter graphics on, '0' off, absent: the phone decides
 //              (a guess from its memory and cores, which can be wrong both ways)
 const MOTION_KEY = 'rm-motion'
@@ -56,6 +58,22 @@ export function liteOn(): boolean {
 
 /** The game's motion setting alone (on unless the player turned it off). */
 export function motionPref(): boolean { return read(MOTION_KEY) !== '0' }
+/** Reduce motion as Settings shows it: the player's own choice, or the phone's
+ *  (prefers-reduced-motion) until he makes one */
+export function reduceMotionOn(): boolean {
+  const v = read(MOTION_KEY)
+  if (v === '0') return true
+  if (v === '1') return false
+  return phoneReduces()
+}
+/** Settings' Reduce motion switch: kept on this device */
+export function setReduceMotion(on: boolean, automated = false): void {
+  write(MOTION_KEY, on ? '0' : '1')
+  applyMotion(automated)
+}
+function phoneReduces(): boolean {
+  try { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches } catch { return false }
+}
 /** Turns the game's motion on or off, on the page at once: data-motion for
  *  the motion layer and the world, data-still for everything else that
  *  moves (tokens.css). */
@@ -80,8 +98,7 @@ export function applyMotion(automated: boolean): void {
  *  phone's reduce-motion setting, either of which can say no. For the
  *  places that ask in script rather than in CSS. */
 export function reduceMotion(): boolean {
-  if (!motionPref()) return true
-  try { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches } catch { return false }
+  return reduceMotionOn()
 }
 
 export function motionOn(): boolean {

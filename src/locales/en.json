@@ -3755,6 +3755,7 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "rotateBodyApp": "PHASE is played with your phone upright.",
   "dtLeadHow": "Leads are rumours. Shortlist likely names in the market, focus the scouting network on the league or brief the chief scout, and they come into focus.",
   "agFirstList": "Current standings: the first list publishes shortly",
   "agFoot": " · your players highlighted · tap a name to scout him",
@@ -9421,6 +9422,15 @@
   "healNext": "Used this round. Available again after your next match."
  },
  "settings": {
+  "reduceMotionLine": "Fewer camera moves, shakes, flashes and glides. Follows your phone until you change it.",
+  "reduceMotion": "Reduce motion",
+  "liteGuessOff": "Automatic has chosen full graphics for this phone.",
+  "liteGuessOn": "Automatic has chosen lighter graphics for this phone.",
+  "liteOff": "Off",
+  "liteOn": "On",
+  "liteAuto": "Automatic",
+  "liteLine": "For cheaper phones: the 3D match and grounds drawn with less detail.",
+  "lite": "Lighter graphics",
   "adPrivacy": "Advert privacy choices",
   "adPrivacyLine": "Change what you agreed to about adverts and data, at any time.",
   "adPrivacyOpen": "Review choices",

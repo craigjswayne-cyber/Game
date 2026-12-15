@@ -3788,6 +3788,7 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "rotateBodyApp": "PHASE se juega con el móvil en vertical.",
   "dtLeadHow": "Las pistas son rumores. Añade a tu lista los nombres probables del mercado, centra la red de ojeadores en la liga o envía al jefe de ojeadores, y se irán aclarando.",
   "agFirstList": "Clasificación actual. La primera lista se publica en breve",
   "agFoot": " · tus jugadores destacados · toca un nombre para ojearlo",
@@ -9350,6 +9351,15 @@
   "healNext": "Ya usado en esta jornada. Volverá a estar disponible tras tu próximo partido."
  },
  "settings": {
+  "reduceMotionLine": "Menos movimientos de cámara, sacudidas, destellos y deslizamientos. Sigue a tu teléfono hasta que lo cambies.",
+  "reduceMotion": "Reducir movimiento",
+  "liteGuessOff": "El modo automático ha elegido gráficos completos para este teléfono.",
+  "liteGuessOn": "El modo automático ha elegido gráficos ligeros para este teléfono.",
+  "liteOff": "Desactivado",
+  "liteOn": "Activado",
+  "liteAuto": "Automático",
+  "liteLine": "Para móviles modestos: el partido y los estadios en 3D con menos detalle.",
+  "lite": "Gráficos ligeros",
   "adPrivacy": "Privacidad de los anuncios",
   "adPrivacyLine": "Cambia en cualquier momento lo que aceptaste sobre anuncios y datos.",
   "adPrivacyOpen": "Revisar mis opciones",

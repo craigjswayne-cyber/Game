@@ -165,6 +165,10 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   // the crowd's own meshes (ground.ts marks them), each with where it sits, for the roar
   const crowds: { o: THREE.Object3D; y: number; ph: number }[] = []
   g.root.traverse(o => { if (o.userData.crowd) crowds.push({ o, y: o.position.y, ph: crowds.length * 1.7 }) })
+  // LIGHTER GRAPHICS (Settings, 2.0.0, for cheaper phones): a thinner crowd, three
+  // people in five kept evenly through every stand, so the ground still looks full
+  // from the camera but draws 40% fewer figures (the drain and the roar read the rest)
+  if (lite) for (const { o } of crowds) thinCrowd(o as THREE.InstancedMesh, 3, 5)
   let roar = 0, roarNow = 0
   const light = makeLighting(scene, g.lamps, g.windows, world, g.surfaces, { lite, readable: true })
   // THE RIPPLES (owner, 5 Dec: rain "is just lines ... make this feel more damp"):
@@ -595,3 +599,25 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
 }
 
 export { DISC_R }
+
+/** keep `keep` of every `of` instances of a crowd mesh, evenly, with their colours
+ *  and home or away flags (Lighter graphics) */
+function thinCrowd(im: THREE.InstancedMesh, keep: number, of: number) {
+  if (!im.isInstancedMesh || im.count < of) return
+  const m = new THREE.Matrix4(), c = new THREE.Color()
+  const away = im.userData.away as Uint8Array | null | undefined
+  let k = 0
+  for (let i = 0; i < im.count; i++) {
+    if (i % of >= keep) continue
+    if (k !== i) {
+      im.getMatrixAt(i, m); im.setMatrixAt(k, m)
+      if (im.instanceColor) { im.getColorAt(i, c); im.setColorAt(k, c) }
+      if (away) away[k] = away[i]
+    }
+    k++
+  }
+  im.count = k
+  im.instanceMatrix.needsUpdate = true
+  if (im.instanceColor) im.instanceColor.needsUpdate = true
+  if (away) im.userData.away = away.subarray(0, k)
+}

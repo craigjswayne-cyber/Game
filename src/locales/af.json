@@ -3760,6 +3760,7 @@
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
+  "rotateBodyApp": "PHASE word gespeel met jou foon regop.",
   "dtLeadHow": "Leidrade is gerugte. Sit waarskynlike name op jou kortlys in die mark, rig die talentnetwerk op die liga of stuur die hooftalentsoeker uit, en hulle kom in fokus.",
   "agFirstList": "Huidige stand: die eerste lys verskyn binnekort",
   "agFoot": " · jou spelers uitgelig · tik op 'n naam om hom te verken",
@@ -9463,6 +9464,15 @@
   "healNext": "Hierdie rondte gebruik. Weer beskikbaar ná jou volgende wedstryd."
  },
  "settings": {
+  "reduceMotionLine": "Minder kamerabewegings, skuddings, flitse en glye. Volg jou foon totdat jy dit verander.",
+  "reduceMotion": "Minder beweging",
+  "liteGuessOff": "Outomaties het volle grafika vir hierdie foon gekies.",
+  "liteGuessOn": "Outomaties het ligter grafika vir hierdie foon gekies.",
+  "liteOff": "Af",
+  "liteOn": "Aan",
+  "liteAuto": "Outomaties",
+  "liteLine": "Vir goedkoper fone: die 3D-wedstryd en -terreine met minder detail.",
+  "lite": "Ligter grafika",
   "adPrivacy": "Advertensie-privaatheid",
   "adPrivacyLine": "Verander enige tyd waartoe jy ingestem het oor advertensies en data.",
   "adPrivacyOpen": "Hersien keuses",
