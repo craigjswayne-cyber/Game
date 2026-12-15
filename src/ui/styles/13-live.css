@@ -762,24 +762,24 @@
    (world/match/touchline.css): the dark sheet, the small capital labels, the pills, the
    chosen one in the green of the Play puck, each switch on its own tile */
 .modal.settings-sheet.m3d-set {
-  background: rgba(18, 23, 22, .97); color: #eef2f0;
+  background: var(--m3d-sheet); color: var(--m3d-sheet-ink);
   border: 1px solid rgba(240, 244, 242, .12); border-bottom: 0; border-radius: 18px 18px 0 0;
-  --text-primary: #eef2f0; --text-secondary: #b3bdb9; --text-muted: #b3bdb9; --border: rgba(240, 244, 242, .12);
+  --text-primary: var(--m3d-sheet-ink); --text-secondary: var(--m3d-sheet-ink-2); --text-muted: var(--m3d-sheet-ink-2); --border: rgba(240, 244, 242, .12);
 }
 .m3d-set .grab { background: rgba(240, 244, 242, .3); }
-.m3d-set h3 { font-family: var(--display); font-weight: 700; font-size: 1.2rem !important; letter-spacing: .02em; color: #eef2f0; }
-.m3d-set .set-label { font: 700 .74rem var(--display); letter-spacing: .08em; text-transform: uppercase; color: #b3bdb9; margin-top: 8px; }
+.m3d-set h3 { font-family: var(--display); font-weight: 700; font-size: 1.2rem !important; letter-spacing: .02em; color: var(--m3d-sheet-ink); }
+.m3d-set .set-label { font: 700 .74rem var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--m3d-sheet-ink-2); margin-top: 8px; }
 .m3d-set .ms-seg { gap: 8px; }
 .m3d-set .ms-seg .btn { min-height: 42px; height: 42px; padding: 0 12px; border-radius: 21px; border: 1px solid rgba(240, 244, 242, .16);
-  background: rgba(255, 255, 255, .06); color: #eef2f0; font: 700 .95rem var(--display); letter-spacing: .02em; box-shadow: none; }
-.m3d-set .ms-seg .btn.gold { border: 2px solid #34c46e; background: radial-gradient(circle at 50% 30%, #2f8f58 0%, #1d5c39 85%); color: #fff; }
-.m3d-set .ms-note { color: #b3bdb9; font-size: .8rem; margin: 2px 2px 4px; }
+  background: rgba(255, 255, 255, .06); color: var(--m3d-sheet-ink); font: 700 .95rem var(--display); letter-spacing: .02em; box-shadow: none; }
+.m3d-set .ms-seg .btn.gold { border: 2px solid var(--m3d-sheet-go); background: radial-gradient(circle at 50% 30%, var(--m3d-sheet-go-lit) 0%, var(--m3d-sheet-go-deep) 85%); color: var(--m3d-sheet-go-ink); }
+.m3d-set .ms-note { color: var(--m3d-sheet-ink-2); font-size: .8rem; margin: 2px 2px 4px; }
 .m3d-set .ms-toggles { border-top: 0; gap: 8px; }
-.m3d-set .toggle-row { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(240, 244, 242, .1); color: #eef2f0; }
-.m3d-set .toggle-label { color: #eef2f0; }
-.m3d-set .toggle-sub { color: #b3bdb9; }
-.m3d-set > .btn.gold.block { height: 48px; border-radius: 24px; border: 2px solid #34c46e; background: radial-gradient(circle at 50% 30%, #2f8f58 0%, #1d5c39 85%);
-  color: #fff; font: 700 1.05rem var(--display); letter-spacing: .03em; box-shadow: none; margin-bottom: max(14px, env(safe-area-inset-bottom)); }
+.m3d-set .toggle-row { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(240, 244, 242, .1); color: var(--m3d-sheet-ink); }
+.m3d-set .toggle-label { color: var(--m3d-sheet-ink); }
+.m3d-set .toggle-sub { color: var(--m3d-sheet-ink-2); }
+.m3d-set > .btn.gold.block { height: 48px; border-radius: 24px; border: 2px solid var(--m3d-sheet-go); background: radial-gradient(circle at 50% 30%, var(--m3d-sheet-go-lit) 0%, var(--m3d-sheet-go-deep) 85%);
+  color: var(--m3d-sheet-go-ink); font: 700 1.05rem var(--display); letter-spacing: .03em; box-shadow: none; margin-bottom: max(14px, env(safe-area-inset-bottom)); }
 @media (orientation: landscape) {
 
 /* THE MATCH ON A TABLET IN LANDSCAPE (1.8.0, iPad). The glass is wide, so the

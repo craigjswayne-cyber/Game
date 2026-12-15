@@ -27,7 +27,7 @@
 }
 /* 1.9.21's night colours for the lines, set here because the feed always sits on the
    dark panel (the app's day tokens would put dark ink on it) */
-:host(.c1921) .feed { --text-secondary: #c9d1cd; --text-primary: #eef2f0; --surface-1: #242b29; --border-strong: #4a5553; --info: #5aa9e6; }
+:host(.c1921) .feed { --c1921-box: #1a201e; --text-secondary: #c9d1cd; --text-primary: #eef2f0; --surface-1: #242b29; --border-strong: #4a5553; --info: #5aa9e6; }
 
 /* HALF TIME AND FULL TIME: THE WHOLE COMMENTARY, SCROLLED (Craig, 15 Dec 13:38:
    "Scroll up and down on commentary"). The panel stays up under the half-time
@@ -61,7 +61,7 @@
   font-size: 0.875rem; line-height: 1.4;
   color: var(--text-secondary);
   /* an older line's own solid box (its side's tint is set on it, Comm1921.tsx) */
-  background: #1a201e;
+  background: var(--c1921-box, #1a201e);
   transition: background-color .2s ease, color .2s ease, opacity .2s ease;
 }
 .comm-line .min {

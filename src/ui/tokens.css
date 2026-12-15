@@ -867,6 +867,13 @@
   --m3d-stop-lit: #b89040;
   --m3d-stop-deep: #7c5f22;
 }
+/* MATCH SETTINGS ON THE GROUND (Live3D.tsx .m3d-set): the sheet is drawn at the app
+   root, outside .m3d, so its glass colours are named here; the touchline's own
+   (world/match/touchline.css), night and day alike, as the ground is */
+.m3d-set {
+  --m3d-sheet: rgba(18, 23, 22, .97); --m3d-sheet-ink: #eef2f0; --m3d-sheet-ink-2: #b3bdb9;
+  --m3d-sheet-go: #34c46e; --m3d-sheet-go-lit: #2f8f58; --m3d-sheet-go-deep: #1d5c39; --m3d-sheet-go-ink: #fff;
+}
 .app:not(.night) .m3d { --m3d-tone: var(--surface-1); }
 .app[class*="skin-"] .m3d {
   --m3d-dock: color-mix(in srgb, var(--m3d-tone) 55%, transparent);

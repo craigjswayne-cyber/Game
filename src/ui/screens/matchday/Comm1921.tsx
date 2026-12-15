@@ -116,7 +116,7 @@ export function Comm1921({ target, fullTime }: { target: HTMLElement; fullTime: 
   const oldStyle = (e: MatchEvent): React.CSSProperties | undefined => {
     if (!e.teamId) return undefined
     const fill = (e.teamId === fixture.awayId ? kits.away : kits.home)[0]
-    return { background: `color-mix(in srgb, ${fill} 16%, #1a201e)` }
+    return { background: `color-mix(in srgb, ${fill} 16%, var(--c1921-box))` }
   }
   const flashStyle = (e: MatchEvent, i: number) => {
     if (i !== flash || !e.teamId) return undefined
