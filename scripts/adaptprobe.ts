@@ -45,7 +45,8 @@
  * Run: npx vite-node scripts/adaptprobe.ts      (PROBE_QUICK: fewer reps)
  * CLUBS=toulouse,bayonne,vannes to choose the clubs (top, mid, struggling).
  */
-import { newGame } from '../src/game/newgame'
+import { newGame as newGame0 } from '../src/game/newgame'
+import { setRelease2 } from '../src/game/release2'
 import { autoSelect, simMatch } from '../src/game/matchEngine'
 import { adaptSwitch, setUpForUser } from '../src/game/oppcoach'
 import { recordTendency } from '../src/game/tendency'
@@ -53,6 +54,18 @@ import { ATK_PRESET, ATK_STYLES, DEF_STYLES, MATCHUP, applyAtkStyle, applyDefSty
 import { mulberry32 } from '../src/game/rng'
 import type { Fixture, GameState, Player, Tactic } from '../src/game/model'
 import { ok, done } from './lib/probe'
+
+/** THE SQUADS START FIT, AS EVERY FRESH WORLD DID BEFORE M8 (step 3, 15 Dec).
+ *  Every one of the thirty matches is played from a copy of a new world, so
+ *  since M8 (release2.ts fixStartCond, on from step 1) each was played with
+ *  the squads' summer condition, held for thirty weeks: a fixed one-plan
+ *  Toulouse read 11.7 points late on step 2 (no weather) and 5.6 with M8
+ *  off. In a career the summer is gone in a few weeks; the thing measured
+ *  here is the league reading a plan, so the worlds are dealt without it. */
+function newGame(...a: Parameters<typeof newGame0>) {
+  const old = setRelease2({ fixStartCond: false })
+  try { return newGame0(...a) } finally { setRelease2(old) }
+}
 
 const QUICK = !!process.env.PROBE_QUICK
 const REPS = Number(process.env.REPS ?? (QUICK ? 6 : 12))

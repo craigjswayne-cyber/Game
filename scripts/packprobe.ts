@@ -15,13 +15,25 @@
 //     so the world's scoring does not move (bandcheck holds that)
 //
 // Run: npx vite-node scripts/packprobe.ts
-import { newGame } from '../src/game/newgame'
+import { newGame as newGame0 } from '../src/game/newgame'
+import { setRelease2 } from '../src/game/release2'
 import { beginMatch, playHalf, matchStats, sideEnergy } from '../src/game/matchEngine'
 import { mulberry32 } from '../src/game/rng'
 import type { GameState } from '../src/game/model'
 import { ok, done } from './lib/probe'
 
 const FR = new Set(['LP', 'HK', 'TP'])
+/** THE SQUADS START FIT, AS EVERY FRESH WORLD DID BEFORE M8 (step 3, 15 Dec).
+ *  This probe measures what a match takes out of the legs, from a new world's
+ *  squads. Since M8 (release2.ts fixStartCond, on from step 1) a new career's
+ *  squad comes back from the summer below full condition, so every side
+ *  started these forty matches with less in the tank and ended them more
+ *  tired (52.7 and 31.9 against 56.1 and 36.9, with or without the weather).
+ *  The worlds here are dealt without it: the drain is the thing measured. */
+function newGame(...a: Parameters<typeof newGame0>) {
+  const old = setRelease2({ fixStartCond: false })
+  try { return newGame0(...a) } finally { setRelease2(old) }
+}
 const N = 40
 
 type Tot = { scrums: number; lineouts: number; kept: number; fed: number; awayKept2: number; awayFed2: number; frE: number; frN: number; wgE: number; wgN: number; homeE: number; awayE: number }
