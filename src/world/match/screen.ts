@@ -120,6 +120,11 @@ export interface MatchScreenOpts {
   /** what the dressing room heard before kick-off (store liveMatch.preTalkMsg), shown
    *  with the room's reactions for the opening minutes */
   preTalkMsg?: string | null
+  /** THE HOST DRAWS THE COMMENTARY (2.0.0 commentary1921, Craig 15 Dec): the band
+   *  keeps its place in the layout (and the camera still frames the pitch above it),
+   *  but the screen's own one-line card is told to a detached element, so the host's
+   *  1.9.21 feed can live in the band. The probes' line notes are kept. */
+  ownFeed?: boolean
 }
 
 export interface MatchScreen {
@@ -861,7 +866,7 @@ function buildUpRow(j: number): { k: number; html: string } {
   return lineRow(fake, -1 - j, 'card glass build')
 }
 let walk: Walkout | undefined = undefined   // set once the clips are ready below; the walk-out, full time and the bench (walkout.ts)
-const feed = $('.feed')
+const feed = o.ownFeed ? document.createElement('div') : $('.feed')
 /** the story has got as far as line i: the bench, the touchline's stops and the host hear of it */
 function passTo(upTo: number) {
   walk?.passed(upTo)
@@ -1260,6 +1265,9 @@ function callMoment(i: number) {
   if (tenseAt(c.at) && (pointsOf(e) || st)) roarBurst = lead != null ? 3.2 : 2.2
 }
 function tick(now: number) {
+  // a frame asked for before the screen was let go (the match switched to the classic
+  // screen, or left) runs after dispose has emptied the root: it has nothing to draw
+  if (!alive) return
   const realDt = Math.min(0.1, (now - lastNow) / 1000)
   const dt = realDt * speedOf(); lastNow = now
   driveSky(minuteNow(), realDt)
