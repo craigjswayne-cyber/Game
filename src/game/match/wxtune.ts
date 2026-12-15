@@ -35,13 +35,21 @@ export const WX_TUNE = {
    *  and the opposition plan +1.0 (main +2.3).
    *  Now the surface dries this much a four-minute tick once the rain stops:
    *  a pitch that has been rained on stays wet or damp for the rest of the
-   *  afternoon, as a real one does. Measured on favprobe's fixtures (four
-   *  sets of dice, about 3,050 paired matches each), the weather then adds
-   *  +2.1 points of upsets (0.04 a tick: +1.2; 0.02: +1.7). The season's
-   *  minutes are 39.5% wet or damp (forecasts 35.0%): rain that arrives
-   *  during a dry-forecast match now leaves the pitch wet behind it. The rain
-   *  itself, the mud, the commentary and the picture follow the sky as before. */
+   *  afternoon, as a real one does. The rain itself, the mud, the commentary
+   *  and the picture follow the sky as before. */
   dryRate: 0.01,
+  /** AND RAIN ARRIVES IN A DRY-FORECAST MATCH LESS OFTEN, so the season stays
+   *  as wet as its forecasts. With the pitch holding it, rain that arrives
+   *  now changes the rest of the match, and at 2.0's rate (17% of dry
+   *  forecasts saw some) the season's minutes went to 39.5% wet or damp and
+   *  the world's scoring fell (1,200 seeded fixtures 50.0 points, step 2
+   *  50.7; teamtalkprobe's world season under its 48 floor). At this share of
+   *  2.0's rate 7% of dry forecasts see rain arrive, the minutes are 35.3%
+   *  wet or damp (forecasts 35.0%) and the scoring is step 2's (50.8).
+   *  Measured on favprobe's fixtures (four sets of dice, about 3,060 paired
+   *  matches): the weather adds +2.1 points of upsets (2.0 as recorded +0.8,
+   *  rules off with the forecast all match +2.6). */
+  arrive: 0.35,
 }
 
 /** the tuning is on for this match */
