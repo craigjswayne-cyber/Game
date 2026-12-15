@@ -62,3 +62,7 @@ export function onMatchScreen(fn: (screen: MatchScreenPref) => void): () => void
   screenWatchers.add(fn)
   return () => { screenWatchers.delete(fn) }
 }
+
+/** set (sessionStorage) when the 3D screen handed a match to the classic one because
+ *  the phone could not keep up; the classic screen says so once and clears it */
+export const SLOW_NOTE = 'phase.slowFallback'

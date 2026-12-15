@@ -1,5 +1,6 @@
 // The match as it is played: the ticker, the pitch, the controls and the sheets.
 
+import { acc } from '../../accent'
 import { R2 } from '../../../game/release2'
 import { TestVerdict } from '../../TestVerdict'
 import { isTest, ONE_SCORE, TENSE_FROM } from '../../../game/match/tension'
@@ -18,7 +19,7 @@ import { TalkReactions } from '../../TalkReactions'
 import { RotateNotice, usePhoneTurned } from './RotateGuard'
 import { MatchPanels } from '../../MatchPanels'
 import { useTablet } from '../../tablet'
-import { readMatchPrefs, writeMatchPrefs, setMatchScreen, type MatchPrefs } from '../../matchPrefs'
+import { readMatchPrefs, writeMatchPrefs, setMatchScreen, SLOW_NOTE, type MatchPrefs } from '../../matchPrefs'
 import { canDraw } from '../../../world/device'
 import { AdSlot } from '../../AdSlot'
 import { HighlightClip, buildClip, nextMoment, tokenColor, type ClipSpec } from '../../HighlightClip'
@@ -157,6 +158,11 @@ export function Live() {
   // UPRIGHT ONLY (G4, RotateGuard.tsx): turned on its side, the match stops where it is
   // and the notice covers it; Play carries on once the phone is upright again
   const turned = usePhoneTurned(R2.match3d)
+  const [slowNote, setSlowNote] = useState(() => {
+    try { return R2.match3d && sessionStorage.getItem(SLOW_NOTE) === '1' } catch { return false }
+  })
+  // said once: cleared as it is shown (an effect, so a strict-mode double render keeps it)
+  useEffect(() => { if (slowNote) try { sessionStorage.removeItem(SLOW_NOTE) } catch { /* private mode */ } }, [slowNote])
   useEffect(() => {
     const lm = useStore.getState().liveMatch
     if (turned && lm?.playing) matchCursor(lm.cursor, false)
@@ -484,6 +490,13 @@ export function Live() {
   return (
     <div className={`live-wrap${prefs.bigText ? ' big-text' : ''}`}>
       <MatchAnnouncer game={game} shown={shown} homeId={fixture.homeId} awayId={fixture.awayId} />
+      {/* the 3D ground handed this match over because the phone could not keep up (Live3D) */}
+      {slowNote && (
+        <button type="button" className="card" data-slow-note onClick={() => setSlowNote(false)}
+          style={{ display: 'block', width: 'calc(100% - 24px)', textAlign: 'left', fontSize: '0.8125rem', ...acc('var(--gold)') }}>
+          {t('world.mSlowFallback')}
+        </button>
+      )}
       <div className="scoreboard" style={{ '--home-c': kits.home[0], '--away-c': kits.away[0] } as React.CSSProperties}>
         <div className="teams">
           <div className="tname"><CrestT g={game} teamId={fixture.homeId} size={26} />{teamShort(game, fixture.homeId)}<span className="clubbar" style={{ background: kits.home[0] }} /></div>

@@ -21,6 +21,7 @@ import { ScoreCard } from './ScoreCard'
 import { StatsPanel } from './Stats'
 import { MatchVerdict } from './Verdict'
 import { RotateNotice, usePhoneTurned } from './RotateGuard'
+import { SLOW_NOTE } from '../../matchPrefs'
 
 /**
  * THE MATCH IN THE GROUND (2.0 stage 6). The screen the test page built
@@ -76,6 +77,39 @@ export function Live3D({ onFail }: { onFail: () => void }) {
   const turned = usePhoneTurned()
   const turnedRef = useRef(turned)
   turnedRef.current = turned
+
+  // TOO SLOW FOR THE GROUND (2.0.0, launch: "a working fallback if the phone is too
+  // slow, and the choice remembered"). Once the walk-out is under way the page's own
+  // frames are timed for eight seconds; a phone that cannot keep a frame inside 80 ms
+  // (about 12 a second) half the time is handed the classic screen on the line he
+  // had read, and Match settings remembers it (setMatchScreen), so the next match
+  // opens there too. He is told once, on the classic screen (SLOW_NOTE), and can
+  // switch back in Match settings. Automated browsers draw the ground in software
+  // at 4 to 8 frames a second, so they are left alone unless a probe asks (?slowtest=1).
+  useEffect(() => {
+    let auto = false
+    try { auto = !!navigator.webdriver && !/[?&]slowtest=1\b/.test(location.search) } catch { /* no navigator */ }
+    if (auto) return
+    let raf = 0, last = 0, dead = false
+    const gaps: number[] = []
+    const start = window.setTimeout(() => {
+      const step = (now: number) => {
+        if (dead) return
+        if (last && !document.hidden && !host.current?.classList.contains('sheet-open')) gaps.push(now - last)
+        last = now
+        if (gaps.length < 400 && gaps.reduce((a, b) => a + b, 0) < 8000) { raf = requestAnimationFrame(step); return }
+        const slow = gaps.filter(g => g > 80).length / Math.max(1, gaps.length)
+        if (gaps.length >= 20 && slow >= 0.5 && !leaving.current) {
+          try { sessionStorage.setItem(SLOW_NOTE, '1') } catch { /* private mode: no note */ }
+          const lm = useStore.getState().liveMatch
+          if (lm) useStore.getState().matchCursor(lm.cursor, false)
+          setMatchScreen('classic')
+        }
+      }
+      raf = requestAnimationFrame(step)
+    }, 6000)
+    return () => { dead = true; clearTimeout(start); cancelAnimationFrame(raf) }
+  }, []) // once, for the match
 
   // the screen, once: everything after this is the store and the screen talking
   useEffect(() => {
