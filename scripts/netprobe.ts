@@ -41,7 +41,9 @@ const BANNED: [RegExp, string][] = [
   [/\bNotification\s*\(/, 'Notification()'],
   [/googletagmanager|google-analytics|gtag\(|firebase|sentry|amplitude|mixpanel|admob|googlesyndication/i, 'a third-party SDK'],
   // a remote asset is a request too, and one that leaks an IP address
-  [/["'`]https?:\/\/(?!localhost)/, 'an absolute http(s) URL'],
+  // (an XML namespace is a name, not an address: the 3D match's inline SVG noise
+  // texture, a data: URL, declares xmlns='http://www.w3.org/2000/svg'; 2.0.0)
+  [/["'`]https?:\/\/(?!localhost|www\.w3\.org\/2000\/svg["'`])/, 'an absolute http(s) URL'],
 ]
 
 const files: string[] = []
