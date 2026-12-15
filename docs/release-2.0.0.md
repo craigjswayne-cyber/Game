@@ -1,8 +1,21 @@
 # PHASE: Rugby Manager 2.0.0
 
-Version 2.0.0, Play versionCode 85. Baseline: 1.9.21, code 84. 1.9.22 does not ship on its own (Craig, 14 Dec 2026): its changes are in 2.0.0. iOS: MARKETING_VERSION 2.0.0 comes from package.json; set the build number in Xcode one higher than the 1.9.21 upload (there is no field for it in the repository).
+Version 2.0.0, Play versionCode 85. Baseline: 1.9.21, code 84, the last release (origin/main 26820ae carries it and the fixes made on main since; they ship in 2.0.0). The next release after 1.9.21 is 2.0.0, submitted on Thursday 17 Dec as step3 plus the 15 Dec fixes below (Craig, 15 Dec 22:36). iOS: MARKETING_VERSION 2.0.0 comes from package.json; set the build number in Xcode one higher than the 1.9.21 upload (there is no field for it in the repository).
 
-2.0.0 is 1.9.22 as it looks and plays, plus a few parts of the 2.0 work. Everything else from 2.0 (the menu redesign, the office, move packs, the board's target ladder) stays parked on v2.0-conditions.
+2.0.0 is 1.9.21 (main 26820ae) as it looks and plays, plus a few parts of the 2.0 work. Everything else from 2.0 (the menu redesign, the office, move packs, the board's target ladder) stays parked on v2.0-conditions.
+
+## Store listing
+
+- Subtitle (App Store) / short description lead (Play): **Think you'd do better? Prove it.** (Craig approved, 15 Dec 22:35.)
+
+## Craig's decisions (15 Dec 22:35)
+
+- Ship the tuned weather (`weatherTune`, step3).
+- Accept the two near-misses: favprobe close games 23.3% against a floor of 24, and decisionprobe's quick team-talk 3.96 against a band starting at 4.0 (the full decisionprobe run passes at 4.11).
+- Approve the probe harness changes: packprobe, adaptprobe and decisionprobe dealt their worlds as before M8; fatiguecap at 1,000 matches a row (600 quick), same bound.
+- Keep M8 (random starting fitness) and M2 (the philosophy clash).
+- Keep the ground style chooser free (see "The ground style chooser" below: built, held for now).
+- Planned for the first update after launch (2.0.1): more variety in the moves, smoother moves, and more commentary written from match transcriptions Craig will send (plumbing ready: docs/commentary-bank.md).
 
 ## Release notes (for the stores)
 
@@ -10,7 +23,7 @@ Short version (Play "What's new", App Store "What's New in This Version"):
 
 > Your club's own ground, in 3D. Watch every match from the stands, with the weather changing as the game goes on: rain that comes and goes, wind that turns with the ends, low sun, mud and frost. A frozen or waterlogged pitch can now call a game off, and it is played midweek instead. See your club's grounds from above on the Infrastructure screen, and watch each new building rise.
 >
-> Also new: a warning before a save goes over another career, squads that come back from the summer at different fitness, a coaching philosophy that matters when your game plan fights it, free agents valued at £0, and a fresh new look on the title screen.
+> Also new: replacements made at the next stoppage, a warning before a save goes over another career, squads that come back from the summer at different fitness, a coaching philosophy that matters when your game plan fights it, free agents valued at £0, lighter graphics and reduce motion settings for every phone, and a fresh new look on the title screen.
 
 Longer notes, plain:
 
@@ -24,34 +37,42 @@ Longer notes, plain:
 - Free agents show a value of £0 everywhere, because they cost no fee.
 - Academy only: the pre-season list no longer asks you to sign a player.
 - A new logo and title screen.
+- Replacements at a stoppage. Ask for a change while the ball is in play and the match plays on to the next stoppage (a score, a penalty, a scrum or lineout, an injury, a card), then pauses and opens your bench. At a stoppage the bench opens straight away.
+- Match settings on the ground. The gear on the 3D match opens every match setting: commentary speed, what the ticker stops for, highlights, sound and buzz, large commentary and the match screen.
+- Clearer commentary on the ground: each line is its own coloured box.
+- For every phone: Settings has Lighter graphics (Automatic, On or Off) for cheaper phones, and Reduce motion, which follows your phone's own setting until you change it.
+- Played upright. On a phone the whole game asks to be turned upright; tablets keep every orientation.
+- News: Next unread sits between the arrows, leaving more room for the story.
 
 ## The switches (src/game/release2.ts)
 
-Every 2.0 part in 2.0.0 has one switch in `src/game/release2.ts` (`RELEASE2_DEFAULTS`). Set one to `false` and rebuild: that part is 1.9.22 again, with no other code change. All are on for 2.0.0.
+Every 2.0 part in 2.0.0 has one switch in `src/game/release2.ts` (`RELEASE2_DEFAULTS`). Set one to `false` and rebuild: that part is main's (26820ae) again, with no other code change. All are on for 2.0.0.
 
 | switch | what it turns on | off is |
 |---|---|---|
 | `commentary1921` | inside `match3d`: 1.9.21's commentary feed (stacked lines, kit colours, key-moment stripes, the try flash) over the 3D view on a dark scrim, in place of the ground's one-line band (Craig, 15 Dec) | the ground's own band |
-| `match3d` | the 3D match screen, the Test walk-out on the ground, upright only on phones, count-ups and haptics on the match screens, 2.0's goal-kick and change-of-ends highlight clips | 1.9.22's match screen |
-| `matchRules` | the conditions engine: the day through the match, wind reader, kicks off the upright, weather at the gate, grass sides on plastic, pitch inspections and rearranged games, whose front row ran out | 1.9.22's results, to the bit |
+| `match3d` | the 3D match screen, the Test walk-out on the ground, upright only on phones, count-ups and haptics on the match screens, 2.0's goal-kick and change-of-ends highlight clips | main's match screen |
+| `matchRules` | the conditions engine: the day through the match, wind reader, kicks off the upright, weather at the gate, grass sides on plastic, pitch inspections and rearranged games, whose front row ran out | main's results, to the bit |
 | `weatherTune` | inside `matchRules`: step 3's tuning of the conditions engine (src/game/match/wxtune.ts): the units read the sky's step, the pitch stays wet after the rain, rain arrives in a dry-forecast match less often, the try rate lifted 2% | 2.0's rules exactly as recorded on 15 Dec (`step3raw`) |
 | `grounds3d` | the 3D grounds on Infrastructure | the campus map |
-| `facilityRules` | the ground's stage, each card's next rung and builders' weeks | 1.9.22's cards |
-| `fixSaveWarn` | the named warning before a save goes over a career (M3) | 1.9.22's slots |
+| `facilityRules` | the ground's stage, each card's next rung and builders' weeks | main's cards |
+| `fixSaveWarn` | the named warning before a save goes over a career (M3) | main's slots |
 | `fixStartCond` | seeded starting condition and sharpness, new careers (M8) | 100 and 70 |
 | `fixPhilClash` | the philosophy clash (M2) | no clash |
-| `fixFloat` | the board minds the red, not the float (M12) | 1.9.22's float rule |
+| `fixFloat` | the board minds the red, not the float (M12) | main's float rule |
 | `fixFreeAgent` | free agents at £0 (M13) | their market value |
 | `fixAcademyStep` | Academy only without "Sign a player" (C1) | the step shown |
-| `brand` | the new logo and title art, first paint included | 1.9.22's badge, words and art |
+| `brand` | the new logo and title art, first paint included | main's badge, words and art |
+| `subsAtStoppage` | replacements asked for in play wait for the next stoppage, on both match screens (Craig, 15 Dec) | the sheet at once, after the lines already played (1.9.21) |
+| `portraitLock` | the whole game upright on phones: the notice on every screen, the lock asked for (Craig, 15 Dec) | only the match screens ask |
 
-Presets: `RELEASE2_PRESETS.full` (2.0.0, every part on), `RELEASE2_PRESETS.step1` (Craig's first step: the six fixes and the brand, every 2.0 match and ground part off) , `RELEASE2_PRESETS.step2` (step1 plus `match3d`, `commentary1921`, `grounds3d`, `facilityRules`; `matchRules` off, so results are step1's to the bit, and main's without M8 and M2: release2probe 3b) and `RELEASE2_PRESETS.step3` (step2 plus `matchRules` with `weatherTune`: every switch on, the same as `full`). `RELEASE2_PRESETS.step3raw` is step3 with `weatherTune` off, 2.0's rules as recorded on 15 Dec, kept to compare against (release2probe 3c). `RELEASE2_PRESET` picks one; `VITE_RELEASE2=step1 npx vite build` (or `step2`, `step3`) builds that step without editing the file. For probes in Node, `PHASE_R2='{"fixStartCond":false}'` changes single switches over the preset. To take a single part out, set its value in the preset.
+Presets: `RELEASE2_PRESETS.full` (2.0.0, every part on), `RELEASE2_PRESETS.step1` (Craig's first step: the six fixes and the brand, every 2.0 match and ground part off) , `RELEASE2_PRESETS.step2` (step1 plus `match3d`, `commentary1921`, `grounds3d`, `facilityRules`; `matchRules` off, so results are step1's to the bit, and main's without M8 and M2: release2probe 3b) and `RELEASE2_PRESETS.step3` (step2 plus `matchRules` with `weatherTune`, `subsAtStoppage` and `portraitLock`: every switch on, the same as `full`; step1 and step2 keep the two 15 Dec switches off, as they were built). `RELEASE2_PRESETS.step3raw` is step3 with `weatherTune` off, 2.0's rules as recorded on 15 Dec, kept to compare against (release2probe 3c). `RELEASE2_PRESET` picks one; `VITE_RELEASE2=step1 npx vite build` (or `step2`, `step3`) builds that step without editing the file. For probes in Node, `PHASE_R2='{"fixStartCond":false}'` changes single switches over the preset. To take a single part out, set its value in the preset.
 
 Proof: `npx vite-node scripts/release2probe.ts`. With every switch off the seeded matches and careers hash exactly as main 26820ae and the fingerprint scores as main; with every switch on they are the recorded 2.0.0; with only the result switches off (`matchRules`, `fixStartCond`, `fixPhilClash`) results are main's again; a career played with the switches on loads and plays on with them off, and the other way round. In a browser, the dev server reads `localStorage['phase.r2']` (for example `{"match3d":false}`) so a screen can be checked both ways; a built game ignores it. With every switch off, all 35 screens at 390x844 are pixel-identical to main except the version number and the save times.
 
 ## Every change against 1.9.21
 
-### From 1.9.22 (main after 1.9.21, 260da41..26820ae)
+### Fixed on main since 1.9.21 (260da41..26820ae), first released in 2.0.0
 
 - Match: the legs' power term capped at an 11% gap; a strict referee levels the craft, not the legs; the referee's part in upsets raised (refLevel 0.33 to 0.6); the TMO rules out a forward-pass try with the pass.
 - Team talks scaled to 0.95, silence costs a little less; at most two new feuds a season in a content squad.
@@ -63,10 +84,10 @@ Proof: `npx vite-node scripts/release2probe.ts`. With every switch off the seede
 
 ### 2.0 parts (each behind its switch)
 
-- The 3D match (`match3d`): Live3D and the world code (src/world, without the office), the walk-out and anthems on the ground, the moment on the pitch with the commentary in step, the scorebug with cards, penalties and momentum, the story so far at stoppages, the 1.9.20 match menu, settings and full-time review over the ground; the 12 and 13 Dec in-game fixes (the play button clear of the empty assistant bar, the talk verdict on one row, tries at 1.9.21's pace, nothing showing through the sheets, upright only on phones on both match screens); no markers on the discs. The 1.9.22 screen stays as the fallback and as a choice in Match settings, remembered; a phone too slow for the ground (half its frames over 80 ms for eight seconds) is handed the classic screen, told once, and the choice is kept.
+- The 3D match (`match3d`): Live3D and the world code (src/world, without the office), the walk-out and anthems on the ground, the moment on the pitch with the commentary in step, the scorebug with cards, penalties and momentum, the story so far at stoppages, the 1.9.20 match menu, settings and full-time review over the ground; the 12 and 13 Dec in-game fixes (the play button clear of the empty assistant bar, the talk verdict on one row, tries at 1.9.21's pace, nothing showing through the sheets, upright only on phones on both match screens); no markers on the discs. The classic screen stays as the fallback and as a choice in Match settings, remembered; a phone too slow for the ground (half its frames over 80 ms for eight seconds) is handed the classic screen, told once, and the choice is kept.
 - The match rules (`matchRules`): see the switch table. Results move: see "Results" below.
-- The 3D grounds (`grounds3d`) and the facility detail (`facilityRules`) on Infrastructure, in 1.9.22's cards. 2.0 did not change the facility levels, costs, build times or effects; they are 1.9.21's.
-- The six fixes, each in 1.9.22's style: M3, M8, M2, M12, M13, C1 (above).
+- The 3D grounds (`grounds3d`) and the facility detail (`facilityRules`) on Infrastructure, in the 1.9 cards. 2.0 did not change the facility levels, costs, build times or effects; they are 1.9.21's.
+- The six fixes, each in the 1.9 style: M3, M8, M2, M12, M13, C1 (above).
 - The brand (`brand`): Craig's logo and the coach's office title art on the intro, the title screen, the first paint and the store card on Home.
 
 ### Not switches
@@ -77,7 +98,7 @@ Proof: `npx vite-node scripts/release2probe.ts`. With every switch off the seede
 
 ### Left on v2.0-conditions (not in 2.0.0)
 
-The 2.0 menu redesign (Home, Tactics, Transfers, Finances, Staff, Training, kit, type, boxes); the office; move packs; the board's target ladder; the analyst's hedged hint; Team of the week by round; surname particles in the menus (the match uses them); Saracens' black and gold; the estate style chooser (a Pro Manager perk in 2.0, flag off in 2.0.0); the help centre; the lighter graphics and motion switches in Settings (the 3D screens use the phone's own guess and reduce-motion); the portrait lock for the whole game (2.0.0 locks only the match screens; the Android build was already portrait).
+The 2.0 menu redesign (Home, Tactics, Transfers, Finances, Staff, Training, kit, type, boxes); the office; move packs; the board's target ladder; the analyst's hedged hint; Team of the week by round; surname particles in the menus (the match uses them); Saracens' black and gold; the estate style chooser (a Pro Manager perk in 2.0, flag off in 2.0.0; Craig wants it free, held, see below); the help centre.
 
 ## Results (the match rules move them on purpose)
 
@@ -188,6 +209,22 @@ What the weather does in the same fixtures, by the forecast (points a match, att
 | bandcheck | pass | pass | pass |
 | perfprobe | see Speed: over 17.3x on this box late in the day for all three; step3 within about 1% of step2 |
 
+## The 15 Dec fixes (Craig's notes from playing step3 on his phone)
+
+On v2.0-lite after the step 3 merge, each its own commit. Shots in /home/claude/shared/launch-shots/ (before-* and after-*).
+
+- Commentary boxes (comm1921.css, Comm1921.tsx): each line on the 3D match is just its coloured box. The outline, the side stripe and the dark panel round the feed are gone; the newest line is in its side's kit, older lines are a dark box tinted with their side, the key moments by the minute's colour. Try, card, TMO and penalty lines and Large commentary checked.
+- Match settings on the ground: the 3D match's gear already opened every 1.9.21 match setting (commentary speed, what the ticker stops for, highlights key or extended, sound and buzz, large commentary) plus the screen choice, saved as 1.9.21 saves them (matchPrefs, audio). What was missing was a recognisable button: the app's settings glyph is a ring of rays and read as a sun on the puck. The puck now has a toothed cog, and the sheet is drawn in the ground's glass (the touchline's look). Auto-pause is not a 1.9.21 setting (the match pauses itself at a call, an injury and the intervals, unchanged).
+- Replacements at a stoppage (`subsAtStoppage`): 1.9.21 did not wait; it read out the lines already played and opened the sheet at once. Now, in play, a tap on Squad is an ask: the status line reads "Changes at the next stoppage", the puck is ringed in gold, the match plays on (a paused one starts again) and a second tap takes it back. Once a line that stops the game has been told (src/game/stoppage.ts: a try or conversion, a penalty or kick at goal, a drop goal, a card, an injury or head check, a scrum, a lineout or the kick into touch, a free kick, the TMO, the intervals) the engine plays no further, the story tells what was already played (no line skipped, nothing known early) and the bench opens with the match held. At a dead ball, at half time, at a call or after an injury it opens at once. Same rule on the classic screen. AI replacements untouched; resultsgolden and release2probe pass.
+- Settings: Lighter graphics (Automatic, On, Off; Automatic guesses from the phone's memory and cores and says what it chose) and Reduce motion (follows prefers-reduced-motion until changed), both per device (localStorage rm-lite, rm-motion), all six languages. Lighter graphics caps the pixel ratio at 1, turns off antialiasing, halves the shadow map, draws 60 rain ripples instead of 140, takes the blur from the panels and (new) thins the crowd to three in five. Never forced, except the existing slow-phone hand-over to the classic screen. Frame time at 4x CPU throttle, the world test match at 390x844 and a 3x pixel ratio, software WebGL (no GPU here, so only the ratios mean anything): full graphics with motion 683 ms median (p95 867), full without motion 400 (433), lighter with motion 133 (183), lighter without motion 100 (117).
+- Upright everywhere (`portraitLock`): on a phone (touch, short side under 600 px) every screen shows "Turn your phone upright" in landscape and the lock is asked for (errors caught); the live match keeps its own notice, which also pauses it. Tablets and desktop unaffected. public/manifest.webmanifest orientation any to portrait; packaging/twa/twa-manifest.json default to portrait. The Capacitor Android build was already portrait (packaging/android/scaffold.sh) and iPhone portrait-only from 1.9.21 (packaging/ios/scaffold.sh, iPad all four).
+- News: Next unread, with the count, sits between the arrows in place of "6 of 10"; with nothing unread the position shows as before and Clear read stays below. 44 px tall.
+- Commentary bank for 2.0.1: docs/commentary-bank.md, docs/commentary-bank-template.csv and scripts/importcomm.ts (no new lines).
+
+### The ground style chooser
+
+It exists (src/game/estatestyle.ts, the chooser in src/ui/GroundView.tsx, behind `ESTATE_STYLE_FLAG = false`, with keeping a style tied to Pro Manager). Not switched on for 2.0.0: another agent is rebuilding the Infrastructure grounds view this week and asked that it is not touched. Making it free is a small change once that lands: a release2 switch read in place of the flag, stylesOwned() true with it on, and Infrastructure passing onStyle to GroundView.
+
 ## Checks
 
 On v2.0-lite at the final commit (15 Dec), with every switch on unless said:
@@ -226,11 +263,11 @@ Each item with its proof (15 Dec, the release build, the test billing bridge the
 
 ## Launch checklist: what still needs Craig
 
-- Decide the open questions at the end of LITE-STATUS.txt (fatigue in bad weather, the estate style chooser, the Settings switches).
+- The ground style chooser: say when the grounds rework is in, so it can be switched on free (above).
 - Store screenshots: the old set shows the 1.9.x title and match. New ones wanted: the 3D match (walk-out, a try, full time), the 3D grounds on Infrastructure, the new title with the logo. Candidates at 390x844 in /home/claude/shared/lite-shots/. The logo for the listing art: /home/claude/shared/brand/phase-logo.png (transparent, 859x381) and phase-logo.webp. App icons are unchanged (the green ball).
 - Store listing text: the short release notes above; the description could add "your club's ground in 3D" and "weather that changes the match".
 - Permissions: none new. three.js is JavaScript; no plugin, no native code, no new Android or iOS permission. WebGL needs none.
-- Orientation: the Android build was already portrait (screenOrientation portrait, the portrait feature declared not required since 1.9.14). The web manifest stays "any"; on a phone the match screens ask to be turned upright and hold until they are, and lock upright where the browser allows. iPad keeps every orientation and the match is not locked there (short side 600 px or more).
+- Orientation: the Android build was already portrait (screenOrientation portrait, the portrait feature declared not required since 1.9.14), iPhone portrait-only and iPad all four (the iOS scaffold). 2.0.0 sets the web manifest and the TWA manifest to portrait, and on a phone every screen asks to be turned upright and locks where the browser allows. Nothing to change in Android Studio or Xcode; if a TWA build is still published, rebuild it so the new orientation is in it.
 - Privacy policy and support pages: unchanged in what they say (the game still collects nothing itself; ads and consent are 1.9.21's). The dates on them are 16 Nov and 10 Oct 2026; nothing in 2.0.0 needs them changed.
-- Test on a real phone, in this order: a cheap Android (3D match frame rate, heat, the fallback if it stutters: Match settings, Classic screen), an S25 Ultra at 384x832, an iPhone; turn the phone sideways in a match; a 1.9.21 career loaded and played to its next match; buy Full Fitness on day one of a new career (it heals at once now, since the squad starts below full condition); the Max upgrade facilities row and Restore purchases on the shelf; a rewarded advert and the banner during the 3D match; airplane mode on Infrastructure and in a match (three.js is fetched on first use and then cached).
+- Test on a real phone, in this order: a cheap Android (3D match frame rate, heat, Settings, Lighter graphics On, the fallback if it stutters: Match settings, Classic screen), a replacement asked for in open play (the status line, then the bench at the next stoppage), the gear on the 3D match, a menu screen turned sideways, an S25 Ultra at 384x832, an iPhone; turn the phone sideways in a match; a 1.9.21 career loaded and played to its next match; buy Full Fitness on day one of a new career (it heals at once now, since the squad starts below full condition); the Max upgrade facilities row and Restore purchases on the shelf; a rewarded advert and the banner during the 3D match; airplane mode on Infrastructure and in a match (three.js is fetched on first use and then cached).
 - App size: the first download adds nothing (three.js and the world code load when a match or Infrastructure first opens, about 580 KB of three.js and the world chunks, cached after).
