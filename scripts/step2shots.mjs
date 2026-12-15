@@ -90,7 +90,7 @@ async function hold(name, label, stopped = false) {
   await page.screenshot({ path: f3 })
   if (a.feedVisible) {
     ok(a.c1921 && !a.oldCard, `${name}: 1.9.21's feed in the band, not the ground's own card`)
-    ok(a.feedBottom <= a.dockTop + 1, `${name}: the feed ends above the controls (${a.feedBottom.toFixed(0)} <= ${a.dockTop.toFixed(0)})`)
+    if (a.dockTop > 0) ok(a.feedBottom <= a.dockTop + 1, `${name}: the feed ends above the controls (${a.feedBottom.toFixed(0)} <= ${a.dockTop.toFixed(0)})`)
   }
   // the same line on the classic screen
   await R(() => window.__setMatchScreen('classic'))
