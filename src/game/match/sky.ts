@@ -29,6 +29,7 @@ import { skyUnits } from './field'
 import { type LiveCtx, pushLine } from './live'
 import type { SideCtx } from './side'
 import { teamShort } from './selection'
+import { WX_TUNE, wxTuned } from './wxtune'
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 
@@ -57,8 +58,12 @@ export function inTheSun(plan: Pick<DayPlan, 'homeFirst' | 'sunEnd'>, home: bool
  * a second call lands where the first did.
  */
 export function applySky(state: GameState, ctx: LiveCtx, side: SideCtx) {
-  const plan = ctx.sky, sky = ctx.skyAt
-  if (!plan || !sky) return
+  const plan = ctx.sky, sky0 = ctx.skyAt
+  if (!plan || !sky0) return
+  // step 3 (wxtune.ts quantise): the step of sky the rebuild key reads, not
+  // the exact levels of the tick it rebuilt on
+  const qz = WX_TUNE.quantise && wxTuned(ctx)
+  const sky = qz ? stepOf(sky0) : sky0
   const home = side === ctx.home
   const second = (ctx.skyTickNow ?? ctx.tick) >= 10
   const u = side.units
@@ -75,7 +80,7 @@ export function applySky(state: GameState, ctx: LiveCtx, side: SideCtx) {
   // DEW: a greasy ball on a dry evening, a touch of what rain does to hands
   if ((sky.dew ?? 0) > 0) u.attack *= 1 - 0.03 * (sky.dew ?? 0)
   // MUD
-  const mud = ctx.mud ?? 0
+  const mud = qz ? q(ctx.mud ?? 0, 8) / 8 : ctx.mud ?? 0
   if (mud > 0) {
     u.attack *= 1 - 0.035 * mud
     side.penRisk *= 1 + 0.12 * mud
@@ -107,6 +112,13 @@ export function skyInjury(ctx: LiveCtx): number {
 }
 
 const q = (v: number, steps: number) => Math.round(v * steps)
+/** the sky as the rebuild key sees it (keyOf): each level on its step */
+function stepOf(sky: Sky): Sky {
+  return {
+    ...sky, dew: q(sky.dew ?? 0, 4) / 4, vis: sky.vis < 0.8 ? q(sky.vis, 10) / 10 : sky.vis,
+    sunLow: q(sky.sunLow, 4) / 4, fog: q(sky.fog, 4) / 4, wind: q(sky.wind, 6) / 6,
+  }
+}
 const WORD: Record<string, number> = { Dry: 0, Damp: 1, Rain: 2, Snow: 3, Wind: 4 }
 /** WHAT THE SKY DOES TO THE UNITS, AS ONE NUMBER (step 3, perfprobe): the
  *  weather word and each quantised level packed in a mixed radix, so two

@@ -23,6 +23,10 @@
  *                  the gate, grass sides away on plastic, pitch inspections
  *                  and rearranged games, whose front row ran out. Off: every
  *                  result is main's to the bit (scripts/release2probe.ts).
+ *   weatherTune    inside matchRules: the step 3 tuning of 2.0's weather
+ *                  (see match/wxtune.ts for each change and why). Off: 2.0's
+ *                  conditions engine exactly as recorded on 15 Dec. Nothing
+ *                  without matchRules.
  *   grounds3d      the club's 3D grounds on Infrastructure. Off: the campus map.
  *   facilityRules  2.0's facility detail on Infrastructure: what the ground is,
  *                  the next rung of each building and the builders' weeks.
@@ -51,6 +55,7 @@ export interface Release2 {
   match3d: boolean
   commentary1921: boolean
   matchRules: boolean
+  weatherTune: boolean
   grounds3d: boolean
   facilityRules: boolean
   fixSaveWarn: boolean
@@ -68,25 +73,32 @@ export interface Release2 {
  *  step1 plus the 3D match with 1.9.21's commentary over it, the 3D grounds and
  *  the facility detail; the match rules stay off, so every result is still
  *  1.9.22's (release2probe proves it). `step3` is step2 plus the match rules
- *  (2.0's conditions engine): the first step that moves results. */
+ *  (2.0's conditions engine) with their step 3 tuning (weatherTune): the
+ *  first step that moves results. `step3raw` is step3 with the tuning off,
+ *  2.0's weather as recorded on 15 Dec, kept to compare against. */
 export const RELEASE2_PRESETS = {
   full: {
-    match3d: true, commentary1921: true, matchRules: true, grounds3d: true, facilityRules: true,
+    match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
     brand: true,
   },
   step1: {
-    match3d: false, commentary1921: false, matchRules: false, grounds3d: false, facilityRules: false,
+    match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, facilityRules: false,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
     brand: true,
   },
   step2: {
-    match3d: true, commentary1921: true, matchRules: false, grounds3d: true, facilityRules: true,
+    match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
     brand: true,
   },
   step3: {
-    match3d: true, commentary1921: true, matchRules: true, grounds3d: true, facilityRules: true,
+    match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, facilityRules: true,
+    fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
+    brand: true,
+  },
+  step3raw: {
+    match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
     brand: true,
   },
@@ -106,9 +118,18 @@ function presetFromEnv(): Release2Preset | null {
   } catch { return null }
 }
 
+/** FOR PROBES IN NODE ONLY: PHASE_R2='{"fixStartCond":false}' changes single
+ *  switches on top of the preset (a built game has no process.env) */
+function switchesFromEnv(): Partial<Release2> {
+  try {
+    const raw = (globalThis as unknown as { process?: { env?: Record<string, string | undefined> } }).process?.env?.PHASE_R2
+    return raw ? JSON.parse(raw) as Partial<Release2> : {}
+  } catch { return {} }
+}
+
 /** THE SWITCHES FOR THE BUILD: the preset's. To take one part out on its own,
  *  change its value in the preset above. */
-export const RELEASE2_DEFAULTS: Readonly<Release2> = { ...RELEASE2_PRESETS[presetFromEnv() ?? RELEASE2_PRESET] }
+export const RELEASE2_DEFAULTS: Readonly<Release2> = { ...RELEASE2_PRESETS[presetFromEnv() ?? RELEASE2_PRESET], ...switchesFromEnv() }
 
 /** the switches as the game reads them */
 export const R2: Release2 = { ...RELEASE2_DEFAULTS }
