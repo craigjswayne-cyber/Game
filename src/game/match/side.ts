@@ -108,13 +108,16 @@ export function layer(side: SideCtx, k: keyof SideMods, m: number) {
 }
 
 /** the part of a side applyModifiers writes, kept for the sky's rebuilds (field.ts) */
+/** the fit of the men in the shirts to the styles, kept until either changes (setup.ts) */
+export interface StyFit { atk: AtkStyle; def: DefStyle; shirts: (number | null)[]; atkFit: number; defFit: number }
+
 export interface ModsSnap {
   /** the inputs it was made from: the weather word and the match's own layers */
   w: Weather | null; mods: SideMods; refPenF?: number; defOver?: SideCtx['defOver']; atkOver?: SideCtx['atkOver']
   units: Units
   goalBonus: number; tempoF: number; drainF: number; cardRisk: number; aggF: number; penRisk: number
   styleMisfit?: number; ruckSecure?: number; ruckContest?: number; handsF?: number
-  sty?: SideStyle; styFit?: { k: string; atkFit: number; defFit: number }
+  sty?: SideStyle; styFit?: StyFit
 }
 
 export interface SideCtx {
@@ -353,7 +356,7 @@ export interface SideCtx {
    *  Test side), which the style arithmetic reads as neutral. */
   sty?: SideStyle
   /** the style fits, kept against the shirts and styles they were scored on */
-  styFit?: { k: string; atkFit: number; defFit: number }
+  styFit?: StyFit
   /** turnovers this side's defence won through its style, and how many of
    *  its own ticks it lost the ball in (styleprobe reads both) */
   styTurnWon?: number
