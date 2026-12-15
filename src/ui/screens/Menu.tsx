@@ -55,7 +55,7 @@ export default function Menu() {
       </>}
       {/* set in caps at the user's request, so it reads as a strapline under the
           title rather than as a sentence someone left there */}
-      <div className="tagline">{t('menu.tagline')}</div>
+      <div className={R2.brand ? 'tagline tagline2' : 'tagline'}>{t(R2.brand ? 'menu.tagline2' : 'menu.tagline')}</div>
       {/* the release under the strapline reads from the same build stamp as the
           footer (vite.config.ts defines it from package.json), so the version
           on the tin can never drift from the version in the box */}

@@ -20,6 +20,7 @@
   "savedAt": "{season}・第{week}週",
   "matchLive": "{opp}戦は未完了：読み込み時に最後まで進めます",
   "tagline": "物語、シーズン、そして栄冠",
+  "tagline2": "80分間。言い訳はなし。",
   "importHintTitle": "旧バージョンからの引き継ぎですか？",
   "importHintBody": "旧Playアプリでキャリアをエクスポートした方は、新しく始める前にここで取り込んでください。",
   "importHintNo": "いいえ、新規で始める",

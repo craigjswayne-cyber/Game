@@ -150,7 +150,7 @@ export function Intro() {
   const mug = at(SPOT.mug.x, SPOT.mug.y)
   const lamp = at(SPOT.lamp.x, SPOT.lamp.y)
   const tv = at(SPOT_1922.tv.x, SPOT_1922.tv.y)
-  const words = t('menu.tagline').split(' ')
+  const words = t(brand ? 'menu.tagline2' : 'menu.tagline').split(' ')
   const lastWord = words.pop()
 
   return (
