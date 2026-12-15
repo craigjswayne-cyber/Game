@@ -108,6 +108,8 @@ export function layer(side: SideCtx, k: keyof SideMods, m: number) {
 }
 
 export interface SideCtx {
+  /** the raw units of the last full rebuild (field.ts), for the sky's own rebuilds */
+  baseUnits?: SideCtx['units']
   teamId: string
   lineup: (number | null)[]
   units: Units

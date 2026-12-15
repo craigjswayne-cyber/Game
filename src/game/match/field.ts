@@ -15,10 +15,31 @@ export function recomputeSideUnits(state: GameState, ctx: LiveCtx, side: SideCtx
   // same fixture, same day: the match-day wobble a recompute rebuilds is the
   // one kick-off dealt, because it is keyed on (seed, fixture, player)
   side.units = teamUnits(state, fieldLineup(side), { fxId: ctx.fx.id, big: !!ctx.fx.stage || ctx.derby, chemToday: ctx.chemToday, talk: side.talkF })
+  // kept for the sky's own rebuilds (skyUnits): the men, their talk and their
+  // plan are what they were at this build until the next full one
+  side.baseUnits = { ...side.units }
   applyModifiers(state, side, ctx.weather)
   applySky(state, ctx, side)
   if (ctx.derby) side.cardRisk *= 1.35
   side.unitsKey = personnelKey(side)
+}
+
+/**
+ * THE SKY MOVED, NOTHING ELSE DID (2.0.0, perfprobe). sky.ts rebuilds both
+ * sides whenever the weather's hold on the units moves (a shower, the wind
+ * rising, the mud a step deeper). The men, their talk and their plan have not
+ * changed since the last full rebuild (every one of those changes rebuilds in
+ * full, through recomputeSideUnits), so their raw units are the ones that
+ * build made: kept, copied, and only the modifiers and the sky laid on again.
+ * The same numbers to the bit (resultsgolden), at a fraction of the cost:
+ * teamUnits is most of a rebuild, and the sky asked for one on most ticks.
+ */
+export function skyUnits(state: GameState, ctx: LiveCtx, side: SideCtx) {
+  if (!side.baseUnits || side.unitsKey !== personnelKey(side)) { recomputeSideUnits(state, ctx, side); return }
+  side.units = { ...side.baseUnits }
+  applyModifiers(state, side, ctx.weather)
+  applySky(state, ctx, side)
+  if (ctx.derby) side.cardRisk *= 1.35
 }
 
 /**

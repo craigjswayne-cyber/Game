@@ -25,7 +25,7 @@
 import type { GameState } from '../model'
 import { goalPenaltyOf } from '../conditions'
 import { type DayPlan, type Sky, weatherAt } from './elements'
-import { recomputeSideUnits } from './field'
+import { skyUnits } from './field'
 import { type LiveCtx, pushLine } from './live'
 import type { SideCtx } from './side'
 import { teamShort } from './selection'
@@ -159,7 +159,7 @@ export function skyTick(state: GameState, ctx: LiveCtx, tick: number, min: numbe
   const key = `${w}|${keyOf(ctx, sky, tick)}`
   if (key !== ctx.skyKey) {
     ctx.skyKey = key
-    recomputeSideUnits(state, ctx, ctx.home)
-    recomputeSideUnits(state, ctx, ctx.away)
+    skyUnits(state, ctx, ctx.home)
+    skyUnits(state, ctx, ctx.away)
   }
 }

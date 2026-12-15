@@ -54,20 +54,39 @@ export interface Release2 {
   brand: boolean
 }
 
-/** THE SWITCHES FOR THE BUILD. Change a value here to take a part out of 2.0.0. */
-export const RELEASE2_DEFAULTS: Readonly<Release2> = {
-  match3d: true,
-  matchRules: true,
-  grounds3d: true,
-  facilityRules: true,
-  fixSaveWarn: true,
-  fixStartCond: true,
-  fixPhilClash: true,
-  fixFloat: true,
-  fixFreeAgent: true,
-  fixAcademyStep: true,
-  brand: true,
+/** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
+ *  every part on. `step1` is the first step: 1.9.22 with only the six fixes and
+ *  the new logo and title art, every 2.0 match and ground part off. */
+export const RELEASE2_PRESETS = {
+  full: {
+    match3d: true, matchRules: true, grounds3d: true, facilityRules: true,
+    fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
+    brand: true,
+  },
+  step1: {
+    match3d: false, matchRules: false, grounds3d: false, facilityRules: false,
+    fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
+    brand: true,
+  },
+} as const satisfies Record<string, Release2>
+export type Release2Preset = keyof typeof RELEASE2_PRESETS
+
+/** THE BUILD'S PRESET. Change this line to build another step, or set
+ *  VITE_RELEASE2=step1 when building (npx vite build, or the scaffolds' build):
+ *  the environment wins over this line. */
+export const RELEASE2_PRESET: Release2Preset = 'full'
+
+function presetFromEnv(): Release2Preset | null {
+  try {
+    const v = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_RELEASE2
+      ?? (globalThis as unknown as { process?: { env?: Record<string, string | undefined> } }).process?.env?.VITE_RELEASE2
+    return v && v in RELEASE2_PRESETS ? v as Release2Preset : null
+  } catch { return null }
 }
+
+/** THE SWITCHES FOR THE BUILD: the preset's. To take one part out on its own,
+ *  change its value in the preset above. */
+export const RELEASE2_DEFAULTS: Readonly<Release2> = { ...RELEASE2_PRESETS[presetFromEnv() ?? RELEASE2_PRESET] }
 
 /** the switches as the game reads them */
 export const R2: Release2 = { ...RELEASE2_DEFAULTS }
