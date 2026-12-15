@@ -209,11 +209,12 @@ export function planDay(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'hom
 
 /** The 1.9.20 weather word for one tick of the timeline, so every lever the
  *  engine already pulls for rain, damp, snow and wind follows the sky as it
- *  changes. */
-export function weatherAt(sky: Sky): Weather {
+ *  changes. `rain` is how wet it is, the sky's rain unless a caller reads
+ *  the surface (sky.ts, step 3: the pitch stays wet after the rain). */
+export function weatherAt(sky: Sky, rain: number = sky.rain): Weather {
   if (sky.snow) return 'Snow'
-  if (sky.rain >= 0.55) return 'Rain'
-  if (sky.rain >= 0.2) return 'Damp'
+  if (rain >= 0.55) return 'Rain'
+  if (rain >= 0.2) return 'Damp'
   if (sky.wind >= 0.62) return 'Wind'
   return 'Dry'
 }

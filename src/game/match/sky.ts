@@ -154,19 +154,30 @@ export function skyTick(state: GameState, ctx: LiveCtx, tick: number, min: numbe
   // kept by tick for the world view, so the picture reads the engine's own mud
   ;(ctx.mudAt ??= [])[tick] = ctx.mud
 
+  // what the sky is doing (the commentary's word), and what the pitch and the
+  // ball are (the engine's word): the same, unless the step 3 tuning keeps
+  // the surface wet after the rain stops (wxtune.ts dryRate)
   const w = weatherAt(sky)
-  const changed = w !== ctx.weather
+  let wEng = w
+  const tuned = wxTuned(ctx)
+  if (tuned && WX_TUNE.dryRate > 0) {
+    ctx.surfWet = ctx.surfWet == null ? sky.rain : Math.max(sky.rain, ctx.surfWet - WX_TUNE.dryRate)
+    wEng = weatherAt(sky, ctx.surfWet)
+  }
+  const was0 = tuned ? ctx.skyWord ?? ctx.weather : ctx.weather
+  const changed = w !== was0
   const said = (ctx.skySaid ??= {})
   const say = (k: string, v?: Record<string, string | number>) => { if (said[k] == null || tick - said[k] >= 5) { said[k] = tick; pushLine(state, ctx, min, 'SUB', null, k, v) } }
   if (changed && tick > 0) {
     const wet = (x: string) => x === 'Rain' || x === 'Snow'
-    if (wet(w) && !wet(ctx.weather)) say(ctx.weather === 'Damp' ? 'comm.skyRainHeavy' : 'comm.skyRainStart')
-    else if (w === 'Damp' && ctx.weather !== 'Rain') say('comm.skyDrizzle')
-    else if ((w === 'Dry' || w === 'Wind') && (ctx.weather === 'Rain' || ctx.weather === 'Damp')) say('comm.skyRainClear')
-    if (w === 'Wind' && ctx.weather !== 'Wind') say('comm.skyWindUp')
+    if (wet(w) && !wet(was0)) say(was0 === 'Damp' ? 'comm.skyRainHeavy' : 'comm.skyRainStart')
+    else if (w === 'Damp' && was0 !== 'Rain') say('comm.skyDrizzle')
+    else if ((w === 'Dry' || w === 'Wind') && (was0 === 'Rain' || was0 === 'Damp')) say('comm.skyRainClear')
+    if (w === 'Wind' && was0 !== 'Wind') say('comm.skyWindUp')
   }
-  ctx.weather = w
-  ctx.goalPenalty = goalPenaltyOf(w) + 0.04 * sky.fog + (sky.vis < 0.6 ? 0.02 : 0)
+  if (tuned) ctx.skyWord = w
+  ctx.weather = wEng
+  ctx.goalPenalty = goalPenaltyOf(wEng) + 0.04 * sky.fog + (sky.vis < 0.6 ? 0.02 : 0)
 
   // the moments a watcher sees coming
   if (tick === 0 && plan.frozen) say('comm.skyFrozen')
@@ -184,7 +195,7 @@ export function skyTick(state: GameState, ctx: LiveCtx, tick: number, min: numbe
   if ((ctx.mud ?? 0) >= 0.45 && said['comm.skyMud'] == null) say('comm.skyMud')
 
   // rebuild only when what the sky does to the units has moved
-  const key = keyOf(w, ctx, sky, tick)
+  const key = keyOf(wEng, ctx, sky, tick)
   if (key !== ctx.skyKey) {
     ctx.skyKey = key
     skyUnits(state, ctx, ctx.home)

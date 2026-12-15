@@ -11,6 +11,8 @@
 //   2. all on: exactly as scripts/resultsgolden.json and fingerprint.ts EXPECTED
 //   3. only the switches that touch results off (matchRules, fixStartCond,
 //      fixPhilClash): main again, so the screens' switches cannot move a result
+//   3c. step3 is full and hashes as recorded; step3raw (weatherTune off) hashes
+//      as 2.0's rules did on 15 Dec, before the step 3 tuning
 //   4. a career played 20 weeks with everything on (postponements, a chosen
 //      philosophy, a clash clock) saved, loaded with everything off and played
 //      20 more; and the other way round
@@ -30,6 +32,9 @@ import { ok, done } from './lib/probe'
 /** main 26820ae's six (scripts/fingerprint.ts history, "The six before were") */
 const EXPECTED_1922 = ['harlequins 29-26 northampton', 'bristol 33-28 leicester', 'gloucester 46-16 exeter',
   'bath 46-7 newcastle', 'sale 17-33 saracens', 'bristol 51-15 harlequins']
+/** the six as 2.0's rules scored them before the step 3 tuning (15 Dec; fingerprint.ts history) */
+const EXPECTED_STEP3RAW = ['harlequins 41-34 northampton', 'bristol 25-34 leicester', 'gloucester 46-20 exeter',
+  'bath 46-7 newcastle', 'sale 16-38 saracens', 'bristol 38-27 harlequins']
 const read = (f: string) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')) as Record<string, string>
 const same = (a: Record<string, string>, b: Record<string, string>) => {
   const keys = Object.keys(b)
@@ -77,6 +82,23 @@ console.log('\n--- 3b. the step presets (Craig\'s launch week, 15 Dec)')
   setRelease2({ ...RELEASE2_PRESETS.step2, fixStartCond: false, fixPhilClash: false })
   const m = same(goldenHashes(), read('./resultsgolden-1922.json'))
   ok(m.ok, `step2 without M8 and M2 hashes as main 26820ae${m.bad.length ? ' (moved: ' + m.bad.join(', ') + ')' : ''}`)
+}
+
+console.log('\n--- 3c. step 3: the match rules, tuned and as recorded')
+{
+  // step 3 is step 2 plus the match rules with their tuning (weatherTune), and
+  // it is 2.0.0 as built (full): the recorded baseline. With the tuning off
+  // (step3raw) the rules are 2.0's exactly as recorded on 15 Dec, before step 3
+  // (scripts/resultsgolden-step3raw.json and the six it scored)
+  const same3 = JSON.stringify(RELEASE2_PRESETS.step3) === JSON.stringify(RELEASE2_PRESETS.full)
+  ok(same3, 'step3 is every switch on (full)')
+  setRelease2(RELEASE2_PRESETS.step3)
+  const r = same(goldenHashes(), read('./resultsgolden.json'))
+  ok(r.ok && fingerprint().every((x, i) => x === EXPECTED[i]), `step3 hashes and scores as the recorded baseline${r.bad.length ? ' (moved: ' + r.bad.join(', ') + ')' : ''}`)
+  setRelease2(RELEASE2_PRESETS.step3raw)
+  const raw = same(goldenHashes(), read('./resultsgolden-step3raw.json'))
+  const fpr = fingerprint()
+  ok(raw.ok && fpr.every((x, i) => x === EXPECTED_STEP3RAW[i]), `step3raw (the tuning off) hashes and scores as 2.0's rules recorded on 15 Dec${raw.bad.length ? ' (moved: ' + raw.bad.join(', ') + ')' : ''} (${fpr.join('; ')})`)
 }
 
 console.log('\n--- 4. a career crosses the switches both ways')

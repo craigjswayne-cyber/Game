@@ -22,6 +22,26 @@ export const WX_TUNE = {
    *  later. The units now read the step itself: any rebuild under the same
    *  sky lands on the same numbers. */
   quantise: true,
+  /** THE PITCH STAYS WET AFTER THE RAIN (favprobe). 2.0 dried the pitch and
+   *  the ball the minute the rain stopped: the weather word the engine reads
+   *  for a wet ball (the units, the levelled contest, the plans that suit the
+   *  wet, the goal kicking) followed the rain itself, and rain clears far more
+   *  often than it arrives in an afternoon. Over six worlds' seasons (24,000
+   *  ticks) the engine played 25.3% of its minutes wet or damp against 35.0%
+   *  of forecasts, and a wet day was rarely wet for the whole match, so the
+   *  two things the 1.9.21 balance gives a wet day (a levelled contest and
+   *  the plans that suit it, tick.ts wxLevel and styles.ts COND_K) lost their
+   *  hold: favprobe read the weather adding +0.1 points of upsets (main +1.8)
+   *  and the opposition plan +1.0 (main +2.3).
+   *  Now the surface dries this much a four-minute tick once the rain stops:
+   *  a pitch that has been rained on stays wet or damp for the rest of the
+   *  afternoon, as a real one does. Measured on favprobe's fixtures (four
+   *  sets of dice, about 3,050 paired matches each), the weather then adds
+   *  +2.1 points of upsets (0.04 a tick: +1.2; 0.02: +1.7). The season's
+   *  minutes are 39.5% wet or damp (forecasts 35.0%): rain that arrives
+   *  during a dry-forecast match now leaves the pitch wet behind it. The rain
+   *  itself, the mud, the commentary and the picture follow the sky as before. */
+  dryRate: 0.01,
 }
 
 /** the tuning is on for this match */
