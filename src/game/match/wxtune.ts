@@ -63,6 +63,12 @@ export const WX_TUNE = {
   tryLift: 1.02,
 }
 
+// for probes in Node only: PHASE_WXTUNE='{"tryLift":1}' tries other values
+try {
+  const raw = (globalThis as unknown as { process?: { env?: Record<string, string | undefined> } }).process?.env?.PHASE_WXTUNE
+  if (raw) Object.assign(WX_TUNE, JSON.parse(raw))
+} catch { /* not JSON: the values above */ }
+
 /** the tuning is on for this match */
 export function wxTuned(ctx: Pick<LiveCtx, 'sky'>): boolean {
   return !!ctx.sky && R2.matchRules && R2.weatherTune
