@@ -50,6 +50,17 @@ export const WX_TUNE = {
    *  matches): the weather adds +2.1 points of upsets (2.0 as recorded +0.8,
    *  rules off with the forecast all match +2.6). */
   arrive: 0.35,
+  /** THE TRY RATE KEEPS THE WORLD'S SCORING (bandcheck, teamtalkprobe). With
+   *  the wet days wet again, what 2.0 adds on top of the weather (dusk at a
+   *  ground with poor lights, dew on a still evening, fog, mud) takes about
+   *  half a point a match off a season: 1,200 seeded fixtures spread through
+   *  the season read 48.5 points against step 2's 49.0, and teamtalkprobe's
+   *  world seasons 47.7, under its 48 floor (step 2 48.0; main's bandcheck
+   *  48.3 on a 48 floor). The base try rate is lifted 2% with the tuned rules,
+   *  the way tick.ts recalibrated tryBase when the legs' cap took scoring
+   *  (0.0570 to 0.0573): the same fixtures read 49.0. What the weather does
+   *  between a dry day and a wet one is unchanged. */
+  tryLift: 1.02,
 }
 
 /** the tuning is on for this match */
