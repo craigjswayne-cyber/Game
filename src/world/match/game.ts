@@ -22,6 +22,7 @@
 import screenCss from './screen.css?inline'
 import walkoutCss from './walkout.css?inline'
 import touchlineCss from './touchline.css?inline'
+import comm1921Css from './comm1921.css?inline'
 import type { GameState, Fixture } from '../../game/model'
 import type { LiveCtx } from '../../game/matchEngine'
 import type { HtTone } from '../../game/teamtalk'
@@ -144,6 +145,8 @@ export interface GameMatchOpts {
   level?: () => 'key' | 'extended'
   keyMoments?: () => boolean
   preTalkMsg?: string | null
+  /** 1.9.21's commentary in the band, drawn by the host (Live3D, release2 commentary1921) */
+  ownFeed?: boolean
 }
 
 export function mountGameMatch(o: GameMatchOpts): MatchScreen {
@@ -153,7 +156,7 @@ export function mountGameMatch(o: GameMatchOpts): MatchScreen {
   const shadow = o.host.shadowRoot ?? o.host.attachShadow({ mode: 'open' })
   shadow.innerHTML = ''
   const style = document.createElement('style')
-  style.textContent = shadowCss(screenCss) + shadowCss(walkoutCss) + shadowCss(touchlineCss)
+  style.textContent = shadowCss(screenCss) + shadowCss(walkoutCss) + shadowCss(touchlineCss) + (o.ownFeed ? comm1921Css : '')
     // the host fills the screen it is given and nothing outside it
     + ':host { display: block; position: relative; height: 100%; overflow: hidden; contain: strict; }'
     // the skin (2.0): the screen's colour names read the app's tokens, which
@@ -194,6 +197,7 @@ export function mountGameMatch(o: GameMatchOpts): MatchScreen {
     lite: o.lite, motion: o.motion, speed: o.speed,
     ad: o.ad ? '' : null,
     onSettings: o.onSettings, onMenu: o.onMenu, onFullTime: o.onFullTime, onPassed: o.onPassed,
+    ownFeed: o.ownFeed,
   })
   return screen
 }

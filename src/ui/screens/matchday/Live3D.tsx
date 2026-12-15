@@ -22,6 +22,8 @@ import { StatsPanel } from './Stats'
 import { MatchVerdict } from './Verdict'
 import { RotateNotice, usePhoneTurned } from './RotateGuard'
 import { SLOW_NOTE } from '../../matchPrefs'
+import { R2 } from '../../../game/release2'
+import { Comm1921 } from './Comm1921'
 
 /**
  * THE MATCH IN THE GROUND (2.0 stage 6). The screen the test page built
@@ -55,6 +57,10 @@ export function Live3D({ onFail }: { onFail: () => void }) {
   const [showRatings, setShowRatings] = useState(false)
   const [sound, setSound] = useState(soundOn())
   const [prefs, setPrefs] = useState(readMatchPrefs)
+  // 1.9.21'S COMMENTARY OVER THE GROUND (release2 commentary1921): read once, for the
+  // match, and drawn into the ground's band once the screen is up (Comm1921.tsx)
+  const [c1921] = useState(() => R2.match3d && R2.commentary1921)
+  const [band, setBand] = useState<HTMLElement | null>(null)
   const setPref = (p: Partial<MatchPrefs>) => setPrefs(o => { const n = { ...o, ...p }; writeMatchPrefs(n); return n })
   const pace = useRef<number>(PACE[prefs.speed] ?? 1)
   pace.current = probePace || (PACE[prefs.speed] ?? 1)
@@ -120,6 +126,8 @@ export function Live3D({ onFail }: { onFail: () => void }) {
     let passed = -1
     import('../../../world/match/game').then(m => {
       if (dead || !host.current) return
+      // before the screen is built, so its first framing already leaves 1.9.21's box
+      host.current.classList.toggle('c1921', c1921)
       const st = useStore.getState()
       const lm = st.liveMatch
       if (!lm) return
@@ -130,6 +138,7 @@ export function Live3D({ onFail }: { onFail: () => void }) {
           level: () => level.current,
           keyMoments: () => useStore.getState().liveMatch?.mode === 'highlights',
           preTalkMsg: lm.preTalkMsg,
+          ownFeed: c1921,
           // a match already under way (switched to from the classic screen) carries on from where he was
           from: lm.cursor > 0 ? lm.cursor : undefined,
           probe: typeof navigator !== 'undefined' && navigator.webdriver,
@@ -155,6 +164,7 @@ export function Live3D({ onFail }: { onFail: () => void }) {
           },
         })
         if (turnedRef.current) screen.current.pause(true)
+        if (c1921) setBand(host.current.shadowRoot?.querySelector<HTMLElement>('.feed') ?? null)
       } catch (err) {
         console.warn('[match] the ground could not be drawn, using the classic screen', err)
         failRef.current()
@@ -164,7 +174,7 @@ export function Live3D({ onFail }: { onFail: () => void }) {
       console.warn('[match] the ground could not be fetched, using the classic screen', err)
       failRef.current()
     })
-    return () => { dead = true; leaving.current = true; screen.current?.dispose(); screen.current = null }
+    return () => { dead = true; leaving.current = true; setBand(null); screen.current?.dispose(); screen.current = null }
   }, [])
 
   // a lost drawing context (a phone that runs out of graphics memory) is a fallback too
@@ -195,6 +205,7 @@ export function Live3D({ onFail }: { onFail: () => void }) {
   return (
     <div className="m3d">
       <div className="m3d-host" ref={host} data-m3d />
+      {band && <Comm1921 target={band} />}
       {ad && !fullTime && <div className="m3d-ad"><AdSlot place="match-foot" /></div>}
 
       {menu && <MatchPanels onClose={() => { setMenu(false); resume() }} />}

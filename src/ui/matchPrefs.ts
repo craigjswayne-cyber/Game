@@ -58,6 +58,9 @@ export function setMatchScreen(screen: MatchScreenPref) {
   writeMatchPrefs({ ...readMatchPrefs(), screen })
   for (const f of screenWatchers) f(screen)
 }
+// the probes' handle on the same swap (scripts/step2shots.mjs holds one moment on both
+// screens), as store.ts hands them window.rugbyStore: what a thumb does in Match settings
+if (typeof window !== 'undefined') (window as unknown as { __setMatchScreen?: typeof setMatchScreen }).__setMatchScreen = setMatchScreen
 export function onMatchScreen(fn: (screen: MatchScreenPref) => void): () => void {
   screenWatchers.add(fn)
   return () => { screenWatchers.delete(fn) }

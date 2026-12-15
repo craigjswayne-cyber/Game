@@ -1,0 +1,95 @@
+/* ---- 1.9.21'S COMMENTARY OVER THE GROUND (2.0.0 release2 commentary1921) ----
+   Craig, 15 Dec: "I love the commentary style in 1.9.21 so overlay that over the
+   2.0.0 dev style." The classic screen's feed (13-live.css .comm-feed and
+   .comm-line, Live.tsx), drawn by Live3D.tsx into the ground's own commentary
+   band, which keeps its place in the layout: the camera still frames the whole
+   pitch above the band's top edge (screen.ts fit), so the stack never lies over
+   the play, only over the near stand and touchline under it.
+
+   Copied, not shared: a shadow root does not see the app's stylesheet. The rules
+   are 1.9.21's own, with 1.9.21's numbers; what is added is the scrim, a soft
+   fade of the screen's own tone from the foot of the band up, edge to edge with
+   no outline, so the older lines read over the grass and the stands without a
+   box round the box each line already is. Only injected with the switch on. */
+
+:host(.c1921) .feed {
+  /* 1.9.21's fixed box: the same height whatever the lines say */
+  height: clamp(96px, calc(17dvh / var(--zoom, 1)), 150px);
+  margin: 0; padding: 0 10px 2px;
+  display: block; gap: 0; overflow: visible;
+}
+:host(.c1921) .feed::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -24px; bottom: -6px; pointer-events: none;
+  /* the ground's own dark glass (the dock's tone), whatever the menus' skin: the
+     scoreboard and the controls are dark by day too, so the feed reads as 1.9.21's
+     night feed between them */
+  background: linear-gradient(to top, rgba(12, 16, 15, .93) 0, rgba(12, 16, 15, .86) 70%, rgba(12, 16, 15, 0) 100%);
+}
+/* 1.9.21's night colours for the lines, set here because the feed always sits on the
+   dark scrim (the app's day tokens would put dark ink on it) */
+:host(.c1921) .feed { --text-secondary: #b3bdb9; --text-primary: #eef2f0; --surface-1: #242b29; --border-strong: #4a5553; --info: #5aa9e6; }
+
+.comm-feed {
+  position: relative; overflow: hidden; height: 100%;
+  /* the older lines fade out over the top edge rather than being cut */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 26px);
+}
+.comm-list {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; flex-direction: column; gap: 4px;
+  will-change: transform;
+}
+.comm-line {
+  display: flex; gap: 10px; align-items: center;
+  padding: 8px 14px; border-radius: 10px;
+  border-left: 4px solid transparent;
+  font-family: var(--body, inherit);
+  font-size: 0.875rem; line-height: 1.4;
+  color: var(--text-secondary);
+  background: transparent;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .55);
+  transition: background-color .2s ease, color .2s ease, box-shadow .2s ease, opacity .2s ease, border-color .2s ease;
+}
+.comm-line .min {
+  font-family: var(--cond, var(--display)); font-weight: 800; font-size: 0.9375rem;
+  color: var(--info); flex-shrink: 0; min-width: 30px;
+  font-variant-numeric: tabular-nums;
+}
+.comm-line.cur { min-height: 54px; background: var(--surface-1); border-left-color: var(--border-strong); color: var(--text-primary); text-shadow: none; }
+.comm-line.cur.fresh { animation: c1921-in .22s cubic-bezier(.25, .1, .25, 1) backwards; }
+.comm-line.old { opacity: .62; }
+.comm-line.old.a2 { opacity: .42; }
+.comm-line.old.a3 { opacity: .28; }
+.comm-line.big .txt { font-weight: 700; font-size: 1rem; }
+.comm-line.tmo .txt { font-weight: 700; }
+.comm-line.big { border-left-color: var(--gold); }
+.comm-line.big .min { color: var(--gold); }
+.comm-line.card-y { border-left-color: var(--prop-yellow-deep); }
+.comm-line.card-r { border-left-color: var(--prop-red); }
+.comm-line.inj { border-left-color: var(--danger); }
+.comm-line.tmo { border-left-color: var(--gold); }
+.comm-line.pen { border-left-color: var(--info); }
+.comm-line.kit.cur .min { color: inherit; opacity: .8; }
+/* Large commentary (Match settings), as .live-wrap.big-text has it */
+:host(:not(.small-text)) .comm-line .txt { font-size: 1rem; line-height: 1.35; }
+:host(:not(.small-text)) .comm-line.big .txt { font-size: 1.125rem; }
+:host(:not(.small-text)) .comm-line .min { font-size: 1rem; }
+@keyframes c1921-in { from { opacity: 0; } }
+/* A TRY FLASHES in its colours the other way round for about a second */
+.comm-line.try-flash, .comm-line.cur.fresh.try-flash {
+  animation: c1921-in .22s cubic-bezier(.25, .1, .25, 1) backwards, c1921-flash 1s linear;
+}
+@keyframes c1921-flash {
+  0%, 80% { background-color: var(--flash-bg); color: var(--flash-fg); box-shadow: inset 0 0 0 1px var(--flash-fg); }
+}
+.comm-line.try-flash .min { color: inherit; }
+:host(.still) .comm-line { transition: none; }
+:host(.still) .comm-line.cur.fresh { animation: none; }
+:host(.still) .comm-line.try-flash, :host(.still) .comm-line.cur.fresh.try-flash { animation: none; background-color: var(--flash-bg) !important; color: var(--flash-fg) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .comm-line { transition: none; }
+  .comm-line.cur.fresh { animation: none; }
+  .comm-line.try-flash, .comm-line.cur.fresh.try-flash { animation: none; background-color: var(--flash-bg) !important; color: var(--flash-fg) !important; }
+  .comm-list { will-change: auto; }
+}
