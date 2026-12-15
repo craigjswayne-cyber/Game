@@ -31,6 +31,7 @@ Every 2.0 part in 2.0.0 has one switch in `src/game/release2.ts` (`RELEASE2_DEFA
 
 | switch | what it turns on | off is |
 |---|---|---|
+| `commentary1921` | inside `match3d`: 1.9.21's commentary feed (stacked lines, kit colours, key-moment stripes, the try flash) over the 3D view on a dark scrim, in place of the ground's one-line band (Craig, 15 Dec) | the ground's own band |
 | `match3d` | the 3D match screen, the Test walk-out on the ground, upright only on phones, count-ups and haptics on the match screens, 2.0's goal-kick and change-of-ends highlight clips | 1.9.22's match screen |
 | `matchRules` | the conditions engine: the day through the match, wind reader, kicks off the upright, weather at the gate, grass sides on plastic, pitch inspections and rearranged games, whose front row ran out | 1.9.22's results, to the bit |
 | `grounds3d` | the 3D grounds on Infrastructure | the campus map |
@@ -43,7 +44,7 @@ Every 2.0 part in 2.0.0 has one switch in `src/game/release2.ts` (`RELEASE2_DEFA
 | `fixAcademyStep` | Academy only without "Sign a player" (C1) | the step shown |
 | `brand` | the new logo and title art, first paint included | 1.9.22's badge, words and art |
 
-Presets: `RELEASE2_PRESETS.full` (2.0.0, every part on) and `RELEASE2_PRESETS.step1` (Craig's first step: the six fixes and the brand, every 2.0 match and ground part off). `RELEASE2_PRESET` picks one; `VITE_RELEASE2=step1 npx vite build` builds Step 1 without editing the file. To take a single part out, set its value in the preset.
+Presets: `RELEASE2_PRESETS.full` (2.0.0, every part on), `RELEASE2_PRESETS.step1` (Craig's first step: the six fixes and the brand, every 2.0 match and ground part off) and `RELEASE2_PRESETS.step2` (step1 plus `match3d`, `commentary1921`, `grounds3d`, `facilityRules`; `matchRules` off, so results are step1's to the bit, and main's without M8 and M2: release2probe 3b). `RELEASE2_PRESET` picks one; `VITE_RELEASE2=step1 npx vite build` (or `step2`) builds that step without editing the file. To take a single part out, set its value in the preset.
 
 Proof: `npx vite-node scripts/release2probe.ts`. With every switch off the seeded matches and careers hash exactly as main 26820ae and the fingerprint scores as main; with every switch on they are the recorded 2.0.0; with only the result switches off (`matchRules`, `fixStartCond`, `fixPhilClash`) results are main's again; a career played with the switches on loads and plays on with them off, and the other way round. In a browser, the dev server reads `localStorage['phase.r2']` (for example `{"match3d":false}`) so a screen can be checked both ways; a built game ignores it. With every switch off, all 35 screens at 390x844 are pixel-identical to main except the version number and the save times.
 
