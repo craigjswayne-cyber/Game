@@ -102,7 +102,12 @@ async function groundTo(page, want) {
       continue
     }
     // on to the next stoppage, as the referee plays on (the probe hook)
-    await page.evaluate(() => { try { window.__match3d?.toStop() } catch { /* mid-walk */ } })
+    // (not once the final whistle is told: the side walking down the tunnel is the way to full time)
+    await page.evaluate(() => {
+      const lm = window.rugbyStore.getState().liveMatch, ft = lm?.ctx.events.findIndex(e => e.type === 'FT') ?? -1
+      if (ft >= 0 && lm.cursor > ft) return
+      try { window.__match3d?.toStop() } catch { /* mid-walk */ }
+    })
     await page.waitForTimeout(700)
   }
   return false
@@ -121,7 +126,9 @@ async function checkLog(page, cdp, tag, where, n) {
   ok(back && back.st + back.ch >= back.sh - 2, `${tag} ${where}: and back down to the latest`)
 }
 
-const SIZES = [{ w: 360, h: 640 }, { w: 390, h: 844 }, { w: 412, h: 915 }, { w: 390, h: 844, big: true }]
+const ALL = [{ w: 360, h: 640 }, { w: 390, h: 844 }, { w: 412, h: 915 }, { w: 390, h: 844, big: true }, { w: 360, h: 640, big: true }]
+// ONLY=360x640-bigtype,412x915 runs those alone; CLASSIC=0 skips the classic screen
+const SIZES = process.env.ONLY ? ALL.filter(s => process.env.ONLY.split(',').includes(`${s.w}x${s.h}${s.big ? '-bigtype' : ''}`)) : ALL
 try {
   for (const s of SIZES) {
     const tag = `${s.w}x${s.h}${s.big ? '-bigtype' : ''}`
@@ -167,7 +174,7 @@ try {
     await ctx.close()
   }
   // ---- the classic screen (1.9.21): its half time and full time scroll by touch too ----
-  for (const s of [{ w: 360, h: 640 }, { w: 412, h: 915 }]) {
+  for (const s of process.env.CLASSIC === '0' ? [] : [{ w: 360, h: 640 }, { w: 412, h: 915 }]) {
     const tag = `${s.w}x${s.h}`
     const ctx = await browser.newContext({ viewport: { width: s.w, height: s.h }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 })
     const page = await ctx.newPage()
@@ -179,10 +186,18 @@ try {
     const TICK = () => document.querySelector('.content.ticker')
     // Skip to the break, as the skip button does
     for (let n = 0; n < 80 && !(await page.locator('text=/Start second half/i').count()); n++) {
+      // a man hurt: the injury sheet holds play until a replacement is named (the second column is the bench)
+      if (await page.locator('.modal .sheet-casualty').count()) {
+        await page.locator('.modal .sheet-col').last().locator('button.sheet-row:not([disabled])').first().click().catch(() => {})
+        await page.locator('.modal .btn.gold, .modal .btn.block').last().click().catch(() => {})
+        await page.waitForTimeout(400)
+        continue
+      }
       if (await page.locator('[data-pen], .decision-panel button').count()) await page.locator('[data-pen="posts"], .decision-panel button').first().click().catch(() => {})
       else await page.locator('[data-ctl="skip"]').click().catch(() => {})
       await page.waitForTimeout(500)
     }
+    await page.keyboard.press('Escape').catch(() => {})
     const ht = await scrollAll(page, cdp, TICK, 1)
     ok(!!ht && (ht.sh <= ht.ch + 2 || ht.st > 0), `${tag} classic half time: the panel scrolls to its foot (${ht?.st}/${ht ? ht.sh - ht.ch : '?'})`)
     await page.screenshot({ path: `${OUT}/classic-halftime-bottom-${tag}.png` })

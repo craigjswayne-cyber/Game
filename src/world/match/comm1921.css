@@ -35,6 +35,7 @@
 :host(.c1921) .match:has(.tl[data-view="HT"]:not([hidden])) .feed,
 :host(.c1921) .match:has(.tl[data-view="BRK"]:not([hidden])) .feed,
 :host(.c1921.ft-open) .feed { visibility: visible; opacity: 1; pointer-events: auto; height: var(--c1921-log); }
+:host(.c1921.ft-open) .controls { display: none; }
 :host(.c1921) .tl[data-view="HT"], :host(.c1921) .tl[data-view="BRK"] { max-height: calc(var(--tl-max, 60%) - var(--c1921-log) - 8px); }
 :host(.c1921) { --c1921-live: clamp(96px, calc(17dvh / var(--zoom, 1)), 150px); --c1921-log: clamp(150px, calc(28dvh / var(--zoom, 1)), 300px); }
 .comm-feed.log { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: thin; }

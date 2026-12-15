@@ -207,8 +207,10 @@ export function Live3D({ onFail }: { onFail: () => void }) {
       const el = wrap.current, sb = band.getRootNode() instanceof ShadowRoot ? (band.getRootNode() as ShadowRoot).querySelector('.scorebug') : null
       if (!el) return
       const box = el.getBoundingClientRect(), b = band.getBoundingClientRect()
-      el.style.setProperty('--c1921-foot', `${Math.max(0, Math.round(box.bottom - b.top))}px`)
-      el.style.setProperty('--c1921-head', `${Math.round((sb?.getBoundingClientRect().bottom ?? box.top + 120) - box.top + 8)}px`)
+      // in the page's own pixels: the text size is a zoom, and rects come back zoomed
+      const z = el.offsetHeight > 0 ? box.height / el.offsetHeight : 1
+      el.style.setProperty('--c1921-foot', `${Math.max(0, Math.round((box.bottom - b.top) / z))}px`)
+      el.style.setProperty('--c1921-head', `${Math.round(((sb?.getBoundingClientRect().bottom ?? box.top + 120) - box.top) / z + 8)}px`)
     }
     place()
     const ro = new ResizeObserver(place); ro.observe(band); if (wrap.current) ro.observe(wrap.current)

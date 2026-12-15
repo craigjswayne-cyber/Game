@@ -197,8 +197,15 @@ export function createTouchline(d: TouchlineDeps): Touchline {
       bottom = Math.round(box.bottom - ctl.top + 6)
       host.style.setProperty('--tl-right', '12px')
     }
-    host.style.setProperty('--tl-top', `${top}px`)
-    host.style.setProperty('--tl-max', `${Math.max(160, Math.round(box.height - top - bottom))}px`)
+    // THE GAME'S TEXT SIZE IS A ZOOM (App.tsx): rects come back in screen pixels and
+    // a length set here is zoomed again, so at 1.3 the sheet ran 30% past its room and
+    // down over the controls and the commentary. Measured back to the page's own pixels
+    // (the ratio of the drawn box to its layout box, whichever way the engine reports it).
+    const z = match.offsetHeight > 0 ? box.height / match.offsetHeight : 1
+    top = top / z; bottom = bottom / z
+    if (document.documentElement.classList.contains('wide') && z !== 1) host.style.setProperty('--tl-right', `${Math.round(parseFloat(host.style.getPropertyValue('--tl-right')) / z)}px`)
+    host.style.setProperty('--tl-top', `${Math.round(top)}px`)
+    host.style.setProperty('--tl-max', `${Math.max(160, Math.round(box.height / z - top - bottom))}px`)
   }
   new ResizeObserver(() => { if (view) place() }).observe(match)
 
