@@ -10,6 +10,13 @@
  *                  only on phones, count-ups and haptics on the match screens,
  *                  2.0's goal-kick and change-of-ends highlight clips).
  *                  Off: 1.9.22's match screen, exactly.
+ *   commentary1921 inside match3d: 1.9.21's commentary (the classic screen's
+ *                  feed: the stacked lines, the kit colours, the key-moment
+ *                  stripes, the try flash, the glide) laid over the 3D view
+ *                  in place of the ground's own one-line band (Craig, 15 Dec:
+ *                  "I love the commentary style in 1.9.21 so overlay that over
+ *                  the 2.0.0 dev style"). Off: the ground's own band. Nothing
+ *                  without match3d. Changes no result.
  *   matchRules     2.0's conditions engine: the day through the match (rain,
  *                  wind with the ends, light, dew, mud, frost, fog), the wind
  *                  reader at the tee, kicks off the upright, the weather at
@@ -42,6 +49,7 @@
  */
 export interface Release2 {
   match3d: boolean
+  commentary1921: boolean
   matchRules: boolean
   grounds3d: boolean
   facilityRules: boolean
@@ -56,15 +64,23 @@ export interface Release2 {
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
  *  every part on. `step1` is the first step: 1.9.22 with only the six fixes and
- *  the new logo and title art, every 2.0 match and ground part off. */
+ *  the new logo and title art, every 2.0 match and ground part off. `step2` is
+ *  step1 plus the 3D match with 1.9.21's commentary over it, the 3D grounds and
+ *  the facility detail; the match rules stay off, so every result is still
+ *  1.9.22's (release2probe proves it). */
 export const RELEASE2_PRESETS = {
   full: {
-    match3d: true, matchRules: true, grounds3d: true, facilityRules: true,
+    match3d: true, commentary1921: true, matchRules: true, grounds3d: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
     brand: true,
   },
   step1: {
-    match3d: false, matchRules: false, grounds3d: false, facilityRules: false,
+    match3d: false, commentary1921: false, matchRules: false, grounds3d: false, facilityRules: false,
+    fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
+    brand: true,
+  },
+  step2: {
+    match3d: true, commentary1921: true, matchRules: false, grounds3d: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
     brand: true,
   },
@@ -72,7 +88,7 @@ export const RELEASE2_PRESETS = {
 export type Release2Preset = keyof typeof RELEASE2_PRESETS
 
 /** THE BUILD'S PRESET. Change this line to build another step, or set
- *  VITE_RELEASE2=step1 when building (npx vite build, or the scaffolds' build):
+ *  VITE_RELEASE2=step1 (or step2) when building (npx vite build, or the scaffolds' build):
  *  the environment wins over this line. */
 export const RELEASE2_PRESET: Release2Preset = 'full'
 
