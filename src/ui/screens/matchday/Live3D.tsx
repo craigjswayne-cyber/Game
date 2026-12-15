@@ -233,7 +233,12 @@ export function Live3D({ onFail }: { onFail: () => void }) {
       {menu && <MatchPanels onClose={() => { setMenu(false); resume() }} />}
 
       {settings && (
-        <Veil onClose={() => { setSettings(false); resume() }} boxClassName="modal settings-sheet">
+        // MATCH SETTINGS IN THE GROUND'S OWN LOOK (Craig, 15 Dec 22:35: "The in-game
+        // settings in 1.9.21 should be in 2.0.0 in the new style"): every choice 1.9.21's
+        // sheet has (speed, what the ticker stops for, highlights, sound and buzz, large
+        // commentary), saved the same way (matchPrefs, audio), plus the screen choice,
+        // drawn in the touchline's glass (13-live.css .m3d-set)
+        <Veil onClose={() => { setSettings(false); resume() }} boxClassName="modal settings-sheet m3d-set">
           <div className="grab" />
           <h3 style={{ fontSize: '1rem', margin: '2px 16px 8px' }}>{t('matchday.matchSettings')}</h3>
           <div className="ms-rows">

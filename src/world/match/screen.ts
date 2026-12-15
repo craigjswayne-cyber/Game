@@ -66,8 +66,20 @@ const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt
 
 // the same five icons as the 1.9.20 match screen, drawn once as markup
 const ico = (c: () => unknown, props?: object) => markup(c, props)
+/** A COG THAT READS AS ONE (Craig, 15 Dec 22:35: "the in game is missing the settings
+ *  option"): the app's settings glyph is a ring of short rays, which on the ground's
+ *  puck reads as a sun, so the puck gets a toothed cog of its own (eight teeth) */
+const COG = (() => {
+  const pt = (r: number, a: number) => `${(12 + r * Math.cos(a)).toFixed(2)} ${(12 + r * Math.sin(a)).toFixed(2)}`
+  let d = ''
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2, w = Math.PI / 8
+    d += `${k ? 'L' : 'M'}${pt(7.2, a - w * 0.62)}L${pt(9.8, a - w * 0.36)}L${pt(9.8, a + w * 0.36)}L${pt(7.2, a + w * 0.62)}`
+  }
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="${d}Z"/><circle cx="12" cy="12" r="3"/></svg>`
+})()
 const ICONS = { play: ico(IcoPlay), pause: ico(IcoPause), skip: ico(IcoFastForward), squad: ico(IcoPeople),
-  chart: ico(Glyph as never, { name: 'chart' }), settings: ico(Glyph as never, { name: 'settings' }),
+  chart: ico(Glyph as never, { name: 'chart' }), settings: COG,
   warning: ico(Glyph as never, { name: 'warning' }) }
 
 export interface MatchScreenOpts {
