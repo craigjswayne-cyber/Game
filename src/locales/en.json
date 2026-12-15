@@ -9753,6 +9753,8 @@
   }
  },
  "mstatus": {
+  "subsWaitAria": "Replacements: the bench opens at the next stoppage. Tap again to cancel.",
+  "subsWait": "Changes at the next stoppage",
   "subs": "Replacements {left}/{max}"
  },
  "mpanel": {

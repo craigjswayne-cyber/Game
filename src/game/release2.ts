@@ -38,6 +38,10 @@
  *   fixFloat       M12: the board minds the red, not the float
  *   fixFreeAgent   M13: free agents show £0 wherever a value is listed
  *   fixAcademyStep C1: Academy only drops "Sign a player" from pre-season
+ *   subsAtStoppage replacements asked for while the ball is in play wait for the
+ *                  next stoppage (Craig, 15 Dec 22:35), on both match screens:
+ *                  the button says so, and the bench opens at the stop.
+ *                  Off: 1.9.21's, the sheet at once (after the lines played).
  *   brand          the new logo and the coach's office title art. Off: 1.9.22's
  *                  badge and words and its title art.
  *
@@ -64,6 +68,7 @@ export interface Release2 {
   fixFloat: boolean
   fixFreeAgent: boolean
   fixAcademyStep: boolean
+  subsAtStoppage: boolean
   brand: boolean
 }
 
@@ -80,26 +85,31 @@ export const RELEASE2_PRESETS = {
   full: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
+    subsAtStoppage: true,
     brand: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, facilityRules: false,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
+    subsAtStoppage: false,
     brand: true,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
+    subsAtStoppage: false,
     brand: true,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
+    subsAtStoppage: true,
     brand: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
+    subsAtStoppage: true,
     brand: true,
   },
 } as const satisfies Record<string, Release2>

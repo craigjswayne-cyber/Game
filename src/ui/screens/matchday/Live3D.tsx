@@ -139,6 +139,7 @@ export function Live3D({ onFail }: { onFail: () => void }) {
           keyMoments: () => useStore.getState().liveMatch?.mode === 'highlights',
           preTalkMsg: lm.preTalkMsg,
           ownFeed: c1921,
+          subsAtStoppage: R2.subsAtStoppage,
           // a match already under way (switched to from the classic screen) carries on from where he was
           from: lm.cursor > 0 ? lm.cursor : undefined,
           probe: typeof navigator !== 'undefined' && navigator.webdriver,

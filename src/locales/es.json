@@ -9684,6 +9684,8 @@
   }
  },
  "mstatus": {
+  "subsWaitAria": "Cambios: el banquillo se abre en la próxima interrupción. Toca otra vez para cancelar.",
+  "subsWait": "Cambios en la próxima interrupción",
   "subs": "Cambios {left}/{max}"
  },
  "mpanel": {

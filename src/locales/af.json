@@ -9795,6 +9795,8 @@
   }
  },
  "mstatus": {
+  "subsWaitAria": "Vervangings: die bank maak oop by die volgende onderbreking. Tik weer om te kanselleer.",
+  "subsWait": "Wisselings by die volgende onderbreking",
   "subs": "Vervangings {left}/{max}"
  },
  "mpanel": {

@@ -39,6 +39,7 @@ import { MatchVerdict } from './Verdict'
 import { FEED_ROWS, useFeedGlide } from './feedGlide'
 import { WEATHER_ICON, weatherWord } from './weather'
 import { Veil } from '../../Veil'
+import { isStoppage } from '../../../game/stoppage'
 
 // ------------------------------------------------------------------
 // Live match
@@ -448,6 +449,37 @@ export function Live() {
     if (thenSkip) skipToBreak()
   }
   const paused = !playing && !done && !atHalfTime && !atBreak
+
+  // ---- REPLACEMENTS AT A STOPPAGE (Craig, 15 Dec 22:35: "Substitutions should wait
+  // for a stoppage in play. You shouldn't be able to make a sub while the pitch is
+  // shown"; release2 subsAtStoppage). The ball is dead at an interval, a call, the
+  // whistle, or on a line that stops the game (game/stoppage.ts) with no moment on
+  // the pitch: there the sheet opens at once, as in 1.9.21. Anywhere else a tap on
+  // Squad is an ask (subAsk: the line it was made on): the match plays on, and once a
+  // line that stops the game has been read and the ticker has caught up with what
+  // the engine has played, it pauses there and the bench opens, so no line is
+  // skipped and nothing is known early.
+  const [subAsk, setSubAsk] = useState<number | null>(null)
+  const stopNow = atInterval || atDecision || done || (!clip && (cursor <= 0 || isStoppage(events[cursor - 1])))
+  /** the 1.9.21 way in: the lines already played read out first (store toStoppage), then the sheet */
+  const openSquad = () => {
+    // play on to the stoppage first (1.9.21, store toStoppage): the
+    // sheet then shows nothing the commentary has not said yet
+    const at = useStore.getState().toStoppage()
+    const now = useStore.getState().liveMatch?.cursor ?? cursor
+    if (now !== cursor) setClip(null)
+    matchCursor(now, false)
+    setSettings(false)
+    setDrawer(false)
+    if (at === 'ok') setSheet(true)
+  }
+  const askReady = subAsk != null && !clip && !sheet && !injury
+    && (atInterval || atDecision || done || (caughtUp && events.slice(subAsk, cursor).some(isStoppage)))
+  useEffect(() => {
+    if (!askReady) return
+    setSubAsk(null)
+    if (!done) openSquad()
+  }, [askReady])
   // THE LINE WEARS THE KIT (owner, 27 Sep 2026: "The commentary lines on the
   // in game should be the colour of who is being talked about"). A line about
   // a side is filled with that side's first colour, its text in whichever of
@@ -753,19 +785,23 @@ export function Live() {
             pressing it wants. Tactics still live behind the same panel via the
             drawer button on the squad sheet. */}
         {!done && ctx.seg < 3 && (
-          <button className={`btn ctl-ico ${sheet ? 'gold' : 'ghost'}`} data-ctl="squad"
-            title={t('matchday.squadTitle')}
-            aria-label={t('matchday.squadTitle')}
+          <button className={`btn ctl-ico ${sheet || subAsk != null ? 'gold' : 'ghost'}`} data-ctl="squad"
+            data-wait={subAsk != null ? '' : undefined}
+            title={t(subAsk != null ? 'mstatus.subsWaitAria' : 'matchday.squadTitle')}
+            aria-label={t(subAsk != null ? 'mstatus.subsWaitAria' : 'matchday.squadTitle')}
             onClick={() => {
-              // play on to the stoppage first (1.9.21, store toStoppage): the
-              // sheet then shows nothing the commentary has not said yet
-              const at = useStore.getState().toStoppage()
-              const now = useStore.getState().liveMatch?.cursor ?? cursor
-              if (now !== cursor) setClip(null)
-              matchCursor(now, false)
-              setSettings(false)
-              setDrawer(false)
-              if (at === 'ok') setSheet(true)
+              // AT THE NEXT STOPPAGE (release2 subsAtStoppage): in play, the tap asks
+              // for the bench and the match plays on to the next stop; a second tap
+              // takes the ask back
+              if (R2.subsAtStoppage && !stopNow) {
+                setSettings(false); setDrawer(false)
+                if (subAsk != null) { setSubAsk(null); return }
+                setSubAsk(cursor)
+                if (!playing) matchCursor(cursor, true)
+                return
+              }
+              setSubAsk(null)
+              openSquad()
             }}><IcoPeople /></button>
         )}
         {/* the match menu (1.8.0): line-ups, the room, who did what, where
@@ -795,7 +831,7 @@ export function Live() {
           {/* the touchline at a glance (1.8.0): replacements left and how you
               are kicking, the two things a manager changes mid-match */}
           <div className="match-status">
-            <span>⇄ {t('mstatus.subs', { left: usableChanges(game, ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away, ctx.subsUsed), max: MAX_SUBS })}</span>
+            <span data-subs-wait={subAsk != null ? '' : undefined}>⇄ {subAsk != null ? t('mstatus.subsWait') : t('mstatus.subs', { left: usableChanges(game, ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away, ctx.subsUsed), max: MAX_SUBS })}</span>
             <span>{t(KICK_STYLE_LABEL[game.clubs[ctx.userSideId ?? '']?.tactic.kickStyle ?? 'balanced'] ?? 'tacticsScreen.kickBalanced')}</span>
           </div>
           {/* THE FEED (round 5): a fixed box, newest line at the foot, the

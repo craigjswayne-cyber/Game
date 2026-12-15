@@ -61,6 +61,7 @@ import { createTouchline, type Touchline, type TouchActions } from './touchline'
 import { isHighlight } from '../../game/highlights'
 import { refFor } from '../../game/match/referee'
 import { surname } from '../../game/surname'
+import { isStoppage } from '../../game/stoppage'
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
@@ -137,6 +138,8 @@ export interface MatchScreenOpts {
    *  but the screen's own one-line card is told to a detached element, so the host's
    *  1.9.21 feed can live in the band. The probes' line notes are kept. */
   ownFeed?: boolean
+  /** replacements asked for in play wait for the next stoppage (release2 subsAtStoppage) */
+  subsAtStoppage?: boolean
 }
 
 export interface MatchScreen {
@@ -1284,6 +1287,7 @@ function tick(now: number) {
   const dt = realDt * speedOf(); lastNow = now
   driveSky(minuteNow(), realDt)
   if (roarBurst > 0) { roarBurst -= dt; view.setRoar(roarBurst > 0 ? 1 : tenseAt(Math.max(0, shownTo)) ? 0.45 : 0) }
+  if (!held) askAtStop()
   if (!paused && !held && !walk?.tick(dt)) {
     if (htHold > 0) {
       // HALF TIME (owner, 6 Dec 2026): the stats held on screen, then a cut to
@@ -1300,7 +1304,8 @@ function tick(now: number) {
         // (six lines ahead: a try's build-up is up to three lines before it, and its moment
         // is only drawn once the two lines after it are played, so the pitch can come up
         // on the first line of the build-up, G5)
-        playOn(storyAt + 6)
+        // (not once an asked-for replacement has its stoppage: the story catches up, askAtStop)
+        if (!askStopped()) playOn(storyAt + 6)
         const target = ci < clips.length ? entryOf(ci, storyAt) : events.length
         // THE ENDS CHANGE (owner, 6 Dec 2026): the first line of the second
         // half, told or played, waits for the second-half kick-off at the
@@ -1457,7 +1462,9 @@ root.querySelector('[data-act=speed]')!.addEventListener('click', () => {
 })
 // THE TOUCHLINE (touchline.ts): the penalty call, half time, the hour, the squad
 let touch: Touchline | undefined = undefined
-touch = createTouchline({ g, runner, actions: o.actions, match: $('.match'), pause: setPaused, changed: () => { buildClips(); touch?.status() } })
+/** a replacement asked for in play, waiting on the next stoppage (below) */
+let subAsk = false
+touch = createTouchline({ g, runner, actions: o.actions, match: $('.match'), pause: setPaused, changed: () => { buildClips(); touch?.status() }, waiting: () => subAsk })
 // the match menu: the game's own (line-ups, the room, who did what)
 /** PLAY ON TO THE STOPPAGE (1.9.21, store toStoppage; feedback of 8 Dec 2026:
  *  "if you make a change before, you already know who gets the yellow"). The
@@ -1484,7 +1491,49 @@ function toStoppage() {
   while (ci < clips.length && clips[ci].at < storyAt) ci++
 }
 if (o.onMenu) { const f = o.onMenu; $('[data-act=menu]').addEventListener('click', () => { toStoppage(); f() }) }
-$('[data-act=squad]').addEventListener('click', () => { toStoppage(); touch?.openSquad() })
+/** REPLACEMENTS AT A STOPPAGE (Craig, 15 Dec 22:35: "Substitutions should wait for a
+ *  stoppage in play. You shouldn't be able to make a sub while the pitch is shown";
+ *  release2 subsAtStoppage). The ball is dead when the story rests on a line that
+ *  stops the game (game/stoppage.ts) with no moment on the pitch, at half time and
+ *  whenever a sheet is up: there the bench opens at once, as in 1.9.21. Anywhere else
+ *  a tap on Squad is an ask: the status line says the changes come at the next
+ *  stoppage and the match plays on (a paused one starts again). Once a line that stops
+ *  the game has been told, the engine plays no further and the story tells what has
+ *  already been played, so no line is skipped and nothing is known early, and the
+ *  bench opens there with the match held (the sheet holds it, touchline.ts show).
+ *  A second tap takes the ask back. (subAsk is declared with the touchline, which
+ *  reads it as it is made.) */
+let askAt = -1
+const deadBall = () => mode === 'story' && !walk?.busy() && (storyAt <= 0 || isStoppage(events[storyAt - 1]))
+/** a line that stops the game has been told since the ask */
+const askStopped = () => { if (!subAsk) return false; for (let i = Math.max(0, askAt); i < Math.min(storyAt, events.length); i++) if (isStoppage(events[i])) return true; return false }
+function showAsk() {
+  const puck = $('[data-act=squad]')
+  puck.classList.toggle('asked', subAsk)
+  puck.setAttribute('aria-label', tr(subAsk ? 'mstatus.subsWaitAria' : 'matchday.squadTitle'))
+  touch?.status()
+}
+function openBench() { toStoppage(); touch?.openSquad() }
+$('[data-act=squad]').addEventListener('click', () => {
+  if (o.subsAtStoppage && !touch?.busy() && htHold <= 0 && !deadBall()) {
+    subAsk = !subAsk
+    askAt = storyAt
+    if (subAsk && paused) setPaused(false)
+    showAsk()
+    return
+  }
+  if (subAsk) { subAsk = false; showAsk() }
+  openBench()
+})
+/** each frame: an ask waiting on the ball going dead (a sheet of the match's own, half
+ *  time or an injury, answers it: each has the replacements in it) */
+function askAtStop() {
+  if (!subAsk) return
+  if (touch?.busy() || htHold > 0) { subAsk = false; showAsk(); return }
+  if (mode !== 'story' || walk?.busy() || !askStopped() || storyAt < events.length) return
+  subAsk = false; showAsk()
+  openBench()   // the sheet holds the match until it is closed (touchline.ts show)
+}
 $('.st-react').addEventListener('click', ev => {
   if (!(ev.target as HTMLElement).closest('[data-act=pre-seen]')) return
   preSeen = true; showReactions(storyAt)

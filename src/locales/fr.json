@@ -9927,6 +9927,8 @@
     }
   },
   "mstatus": {
+    "subsWaitAria": "Remplacements : le banc s’ouvre au prochain arrêt de jeu. Touchez à nouveau pour annuler.",
+    "subsWait": "Changements au prochain arrêt de jeu",
     "subs": "Remplacements {left}/{max}"
   },
   "mpanel": {

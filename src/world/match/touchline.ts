@@ -137,6 +137,8 @@ export interface TouchlineDeps {
   pause: (p: boolean) => void
   /** the engine has new lines or a changed side: the story reads it again */
   changed: () => void
+  /** a replacement is asked for and waits on the next stoppage (screen.ts subAsk) */
+  waiting?: () => boolean
 }
 export interface Touchline {
   /** the story has told everything played: open whatever the match is waiting on */
@@ -746,7 +748,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     const subs = match.querySelector<HTMLElement>('.status .subs'), badge = match.querySelector<HTMLElement>('.puck .badge')
     if (!mine) { if (subs) subs.textContent = ''; if (badge) badge.hidden = true; return }
     const left = usableChanges(g, mine, ctx.subsUsed)
-    if (subs) subs.textContent = `⇄ ${t('mstatus.subs', { left, max: MAX_SUBS })}`
+    if (subs) subs.textContent = `⇄ ${d.waiting?.() ? t('mstatus.subsWait') : t('mstatus.subs', { left, max: MAX_SUBS })}`
     if (badge) {
       badge.textContent = String(left)
       // amber while a man is out on his feet and there is someone to send on

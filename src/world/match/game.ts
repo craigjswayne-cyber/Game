@@ -147,6 +147,8 @@ export interface GameMatchOpts {
   preTalkMsg?: string | null
   /** 1.9.21's commentary in the band, drawn by the host (Live3D, release2 commentary1921) */
   ownFeed?: boolean
+  /** replacements asked for in play wait for the next stoppage (release2 subsAtStoppage) */
+  subsAtStoppage?: boolean
 }
 
 export function mountGameMatch(o: GameMatchOpts): MatchScreen {
@@ -197,7 +199,7 @@ export function mountGameMatch(o: GameMatchOpts): MatchScreen {
     lite: o.lite, motion: o.motion, speed: o.speed,
     ad: o.ad ? '' : null,
     onSettings: o.onSettings, onMenu: o.onMenu, onFullTime: o.onFullTime, onPassed: o.onPassed,
-    ownFeed: o.ownFeed,
+    ownFeed: o.ownFeed, subsAtStoppage: o.subsAtStoppage,
   })
   return screen
 }

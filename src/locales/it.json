@@ -9747,6 +9747,8 @@
   }
  },
  "mstatus": {
+  "subsWaitAria": "Cambi: la panchina si apre alla prossima interruzione. Tocca di nuovo per annullare.",
+  "subsWait": "Cambi alla prossima interruzione",
   "subs": "Cambi {left}/{max}"
  },
  "mpanel": {

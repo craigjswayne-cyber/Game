@@ -9274,6 +9274,8 @@
   }
  },
  "mstatus": {
+  "subsWaitAria": "交代：次のプレー中断でベンチが開きます。もう一度タップで取り消し。",
+  "subsWait": "次のプレー中断で交代",
   "subs": "交代 {left}/{max}"
  },
  "mpanel": {

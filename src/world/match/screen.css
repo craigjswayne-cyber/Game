@@ -121,6 +121,8 @@ body { background: #1a201e; color: var(--text); font-family: var(--body); overfl
   background: radial-gradient(circle at 50% 38%, #2f8f58 0%, #1d5c39 75%); }
 .puck.play svg { width: 28px; height: 28px; }
 .puck.play.stopped { border-color: var(--gold); background: radial-gradient(circle at 50% 38%, #b89040 0%, #7c5f22 75%); }
+/* a replacement asked for, waiting on the next stoppage (screen.ts subAsk): the Squad puck ringed in gold */
+.puck.asked { border-color: var(--gold); color: var(--gold); }
 .puck .badge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; border-radius: 10px; padding: 0 5px;
   background: var(--green); color: #0d1a13; font: 700 .8rem/20px var(--display); font-style: normal; }
 .lite .dock { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(16, 20, 19, .92); }
