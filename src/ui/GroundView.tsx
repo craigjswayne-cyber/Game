@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { EstateStyle, FacilityId, GameState } from '../game/model'
-import { FACILITY_INFO, groundLevel } from '../game/model'
+import { FACILITY_INFO, MAX_FACILITY, groundLevel } from '../game/model'
 import type { CampusId } from '../game/campusPlots'
 import { t, localeTag } from '../game/i18n'
 import type { EstateView } from '../world/estate'
@@ -9,6 +9,7 @@ import { groundFor } from '../world/fromgame'
 import { worldDay } from '../world/season'
 import { canDraw, liteOn, motionOn } from '../world/device'
 import { ESTATE_STYLES, canChooseStyle, canKeepStyle, estateStyleOf } from '../game/estatestyle'
+import { Glyph } from './glyphs'
 import './styles/groundview.css'
 
 /**
@@ -173,6 +174,19 @@ export default function GroundView({ game, onPick, fallback, onStyle, onStore, o
   const ring = selected ? marks.at[selected] : undefined
   const clear = (lit ?? (selected ? [selected] : null))
   const shade = !!clear && mode === 'on' && ready > 0
+  // where each badge sits: the middle of its plot's lower edge (the briefing room's on the far
+  // edge of the performance building it is in), then nudged apart where two would touch
+  const badges = ([...FACS, 'stadium'] as CampusId[]).flatMap(id => {
+    const h = marks.at[id]
+    if (!h) return []
+    const xs = h.map(q => q[0]), ys = h.map(q => q[1])
+    return [{ id, x: (Math.min(...xs) + Math.max(...xs)) / 2, y: id === 'briefing' ? Math.min(...ys) + 2 : Math.max(...ys) - 2 }]
+  })
+  for (let pass = 0; pass < 4; pass++) for (let i = 0; i < badges.length; i++) for (let j = i + 1; j < badges.length; j++) {
+    const a = badges[i], b = badges[j], dx = b.x - a.x, need = 58 - Math.abs(dx)
+    if (Math.abs(b.y - a.y) < 20 && need > 0) { const s = dx >= 0 ? 1 : -1; a.x -= s * need / 2; b.x += s * need / 2 }
+  }
+  for (const b of badges) { b.x = Math.max(28, Math.min(marks.w - 28, b.x)); b.y = Math.max(12, Math.min(marks.h - 12, b.y)) }
   return (<>
     <div className={`gv${overhead ? ' gv-over' : ''}`} ref={box} style={{ background: backdrop }}>
       {(shade || ring) && (
@@ -213,6 +227,25 @@ export default function GroundView({ game, onPick, fallback, onStyle, onStore, o
           </div>
         )
       })()}
+      {/* THE BADGES (as on 1.9.21's map): each facility's icon and level on its plot, and the
+          ground's, tappable like the plot itself. Under each plot; the briefing room is inside
+          the performance building, so its badge sits on that building's far side */}
+      {overhead && ready > 0 && badges.map(({ id, x, y }) => {
+        const lvl = id === 'stadium' ? groundLevel(club.capacity) : levels[id] ?? 0
+        const onSite = id === 'stadium' ? !!game.stadiumBuild : game.facilityBuild?.id === id
+        const name = siteName(id)
+        const text = !onSite ? `${lvl}/${MAX_FACILITY}`
+          : id === 'stadium' ? `+${(game.stadiumBuild?.seats ?? 0).toLocaleString(localeTag())}` : `L${game.facilityBuild?.level ?? lvl + 1}`
+        return (
+          <button key={id} type="button" className={`gv-badge${onSite ? ' site' : ''}${selected === id ? ' on' : ''}`} data-badge={id}
+            aria-label={`${name} ${text}`} title={name}
+            style={{ left: x, top: y }}
+            onClick={e => { e.stopPropagation(); onPick?.(id) }}>
+            <Glyph name={onSite ? 'build' : id === 'stadium' ? 'stadium' : FACILITY_INFO[id].icon} />
+            <span>{text}</span>
+          </button>
+        )
+      })}
       {(caption || siteLine) && (
         <div className={`gv-cap${caption ? ' gv-new' : ''}${overhead ? ' gv-cap-top' : ''}`} key={caption?.key ?? 'site'} aria-live="polite">
           {caption?.text ?? siteLine}

@@ -124,7 +124,7 @@ function ribbon(f: (u: number) => number, hw: number, u0: number, u1: number, se
 }
 
 /** THE TREES: one instanced draw per green, one for the trunks, one for the shade under them */
-export function forest(P: Parts, spots: [number, number, number][], rnd: () => number, lite: boolean): THREE.Object3D[] {
+export function forest(P: Parts, spots: [number, number, number, number?][], rnd: () => number, lite: boolean): THREE.Object3D[] {
   const greens = ['#3f5f2a', '#4b6b2f', '#35552a', '#5a7634', '#2f4d26', '#6a8a3c']
   const ROUND = new THREE.IcosahedronGeometry(1, 0)
   const CONE = new THREE.ConeGeometry(1, 2.4, 6, 1).translate(0, 1.2, 0)
@@ -136,7 +136,7 @@ export function forest(P: Parts, spots: [number, number, number][], rnd: () => n
     q.setFromEuler(e.set(0, ry, 0)); at.set(x, y, z); one.set(sx, sy, sz)
     list.push({ m: new THREE.Matrix4().compose(at, q, one) })
   }
-  for (const [u, v, s] of spots) {
+  for (const [u, v, s, most = 3] of spots) {
     const x = v, z = -u, col = Math.floor(rnd() * greens.length)
     if (rnd() < 0.18) {
       // a conifer: dark, tall and narrow
@@ -144,7 +144,7 @@ export function forest(P: Parts, spots: [number, number, number][], rnd: () => n
       put(trunks, x, 0, z, s, 1.4 * s, s)
       put(cones[rnd() < 0.6 ? 4 : 2], x, 1.2 * s, z, r, h / 2.4, r, rnd() * 3)
     } else {
-      const n = 1 + Math.floor(rnd() * 3), base = (1.7 + rnd() * 1.1) * s
+      const n = 1 + Math.floor(rnd() * most), base = (1.7 + rnd() * 1.1) * s
       put(trunks, x, 0, z, s, 2.6 * s, s)
       for (let i = 0; i < n; i++) {
         const r = base * (1 - i * 0.18)
@@ -165,10 +165,12 @@ export function forest(P: Parts, spots: [number, number, number][], rnd: () => n
   }
   greens.forEach((g, i) => {
     const m = P.leaf(g)
-    inst(ROUND, m, crowns[i], true)
-    inst(CONE, m, cones[i], true)
+    // no shadow pass for the woods: the soft shade under each tree does that job for a
+    // fraction of the cost (lighter graphics keeps the real shadows off the trees too)
+    inst(ROUND, m, crowns[i], false)
+    inst(CONE, m, cones[i], false)
   })
-  inst(TRUNK, P.mat('#5a3f2b'), trunks, true)
+  inst(TRUNK, P.mat('#5a3f2b'), trunks, false)
   if (blobs.length) {
     const bm = new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, opacity: 0.32, depthWrite: false, color: '#000000' })
     const BLOB = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0.05, 0)
@@ -364,7 +366,7 @@ export function estateLand(P: Parts, L: THREE.Group, o: LandLayout, rnd: () => n
       B(a, b, tv - 1.5, tv + 1.5, 3, '#e8e8e4', 0.5)
       B(a, b, tv - 1.52, tv + 1.52, 0.7, '#2b5d8a', 1.1, false)
       B(a + 1, b - 1, tv - 1.53, tv + 1.53, 0.7, '#2a3440', 2.2, false)
-      B(a + 0.4, b - 0.4, tv - 1.3, tv + 1.3, 0.3, '#9aa0a6', 3.5)
+      B(a + 0.4, b - 0.4, tv - 1.3, tv + 1.3, 0.3, '#2b5d8a', 3.5)
     }
     B(cu0 - 1.2, cu0, tv - 1.4, tv + 1.4, 2.6, '#d9b43a', 0.5)
   }
@@ -417,15 +419,16 @@ export function estateLand(P: Parts, L: THREE.Group, o: LandLayout, rnd: () => n
     || [-64, 58].some(bu => Math.abs(u - bu) < 3.5 && v < -RV && v > tow(bu))
   const ph = [rnd() * 6, rnd() * 6, rnd() * 6]
   const clump = (u: number, v: number) => 0.55 + 0.3 * Math.sin(u * 0.07 + ph[0]) * Math.cos(v * 0.09 + ph[1]) + 0.25 * Math.sin((u + v) * 0.16 + ph[2])
-  const spots: [number, number, number][] = []
-  const step = lite ? 6.2 : 4.4
-  for (let v = VT - 10; v < VB + 10; v += step) for (let u = -UE - 10; u < UE + 10; u += step) {
+  const spots: [number, number, number, number?][] = []
+  const step = lite ? 6.4 : 5
+  for (let v = VT - 18; v < VB + 22; v += step) for (let u = -UE - 26; u < UE + 26; u += step) {
     const x = u + (rnd() - 0.5) * step * 0.9, y = v + (rnd() - 0.5) * step * 0.9
     if (bad(x, y)) continue
     // the bands at the very top and bottom are woodland; elsewhere trees stand in clumps
     const deep = y < tow(x) - 3 || y > 183 || Math.abs(x) > RU + hw + 6
     if (!deep && clump(x, y) < 0.42) continue
-    spots.push([x, y, 1.15 + rnd() * 0.65])
+    // deep in the woods one or two crowns a tree is enough: only the tops are seen
+    spots.push([x, y, 1.2 + rnd() * 0.7, deep ? 2 : 3])
   }
   // the ones the plan asks for, and trees inside each hedge wherever the plot is clear
   for (const t of o.extraTrees) spots.push(t)
