@@ -24,6 +24,11 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // NOT REBASELINED for step 3's tuning of the match rules (15 Dec 2026,
+  // release2.ts weatherTune, match/wxtune.ts): the six score as before with it
+  // on. scripts/resultsgolden.json was re-recorded for it (7 of 15 hashes
+  // move); the rules as recorded before it are resultsgolden-step3raw.json.
+  //
   // REBASELINED for 2.0.0 (14 Dec 2026): 2.0's match rules came across on
   // purpose. The conditions engine draws the day through the match (rain that
   // starts and clears, wind with the ends, the light, dew, mud, frost) on the

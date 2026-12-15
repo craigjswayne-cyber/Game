@@ -206,7 +206,12 @@ export interface LiveCtx {
    *  older build: one sky all day. */
   sky?: import('./elements').DayPlan
   skyAt?: import('./elements').Sky
-  skyKey?: string
+  skyKey?: number
+  /** step 3 (wxtune.ts dryRate): how wet the pitch and the ball are, the rain
+   *  or what it left, drying after it stops; and the sky's own word, which the
+   *  commentary follows while ctx.weather follows the pitch */
+  surfWet?: number
+  skyWord?: Weather
   skySaid?: Record<string, number>
   mud?: number
   /** the mud after each tick, for the world view (picture only) */

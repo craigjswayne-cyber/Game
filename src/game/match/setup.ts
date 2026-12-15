@@ -63,6 +63,12 @@ export function weatherUnits(state: GameState, side: SideCtx, weather: Weather |
   }
 }
 
+const sameShirts = (a: readonly (number | null)[] | undefined, b: readonly (number | null)[]) => {
+  if (!a || a.length !== b.length) return false
+  for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) return false
+  return true
+}
+
 /** Tactic + weather + coaching modifiers, applied to freshly computed units. */
 export function applyModifiers(state: GameState, side: SideCtx, weather: Weather | null) {
   const club = state.clubs[side.teamId]
@@ -273,12 +279,15 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
       // a man's attributes do not move during a match, so the fit only
       // changes with the shirts or the styles: kept until one of them does
       // (perfprobe, 1.8.16: every rebuild scored the XV twice over)
-      const k = `${sty.atk}|${sty.def}|${shirts.join(',')}`
-      if (side.styFit?.k !== k) {
+      // (step 3, perfprobe: compared field by field rather than through a
+      // string of all fifteen ids built on every rebuild; the same test)
+      const was = side.styFit
+      if (!was || was.atk !== sty.atk || was.def !== sty.def || !sameShirts(was.shirts, shirts)) {
         const [atkFit, defFit] = styleFitsRel([sty.atk, sty.def], at)
-        side.styFit = { k, atkFit, defFit }
+        side.styFit = { atk: sty.atk, def: sty.def, shirts: shirts.slice(), atkFit, defFit }
       }
-      side.sty = { ...sty, atkFit: side.styFit.atkFit, defFit: side.styFit.defFit }
+      const fit = side.styFit!
+      side.sty = { ...sty, atkFit: fit.atkFit, defFit: fit.defFit }
       side.tempoF *= styleDrain(sty)
     }
 

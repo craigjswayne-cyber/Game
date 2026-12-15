@@ -34,6 +34,7 @@ Every 2.0 part in 2.0.0 has one switch in `src/game/release2.ts` (`RELEASE2_DEFA
 | `commentary1921` | inside `match3d`: 1.9.21's commentary feed (stacked lines, kit colours, key-moment stripes, the try flash) over the 3D view on a dark scrim, in place of the ground's one-line band (Craig, 15 Dec) | the ground's own band |
 | `match3d` | the 3D match screen, the Test walk-out on the ground, upright only on phones, count-ups and haptics on the match screens, 2.0's goal-kick and change-of-ends highlight clips | 1.9.22's match screen |
 | `matchRules` | the conditions engine: the day through the match, wind reader, kicks off the upright, weather at the gate, grass sides on plastic, pitch inspections and rearranged games, whose front row ran out | 1.9.22's results, to the bit |
+| `weatherTune` | inside `matchRules`: step 3's tuning of the conditions engine (src/game/match/wxtune.ts): the units read the sky's step, the pitch stays wet after the rain, rain arrives in a dry-forecast match less often, the try rate lifted 2% | 2.0's rules exactly as recorded on 15 Dec (`step3raw`) |
 | `grounds3d` | the 3D grounds on Infrastructure | the campus map |
 | `facilityRules` | the ground's stage, each card's next rung and builders' weeks | 1.9.22's cards |
 | `fixSaveWarn` | the named warning before a save goes over a career (M3) | 1.9.22's slots |
@@ -44,7 +45,7 @@ Every 2.0 part in 2.0.0 has one switch in `src/game/release2.ts` (`RELEASE2_DEFA
 | `fixAcademyStep` | Academy only without "Sign a player" (C1) | the step shown |
 | `brand` | the new logo and title art, first paint included | 1.9.22's badge, words and art |
 
-Presets: `RELEASE2_PRESETS.full` (2.0.0, every part on), `RELEASE2_PRESETS.step1` (Craig's first step: the six fixes and the brand, every 2.0 match and ground part off) and `RELEASE2_PRESETS.step2` (step1 plus `match3d`, `commentary1921`, `grounds3d`, `facilityRules`; `matchRules` off, so results are step1's to the bit, and main's without M8 and M2: release2probe 3b). `RELEASE2_PRESET` picks one; `VITE_RELEASE2=step1 npx vite build` (or `step2`) builds that step without editing the file. To take a single part out, set its value in the preset.
+Presets: `RELEASE2_PRESETS.full` (2.0.0, every part on), `RELEASE2_PRESETS.step1` (Craig's first step: the six fixes and the brand, every 2.0 match and ground part off) , `RELEASE2_PRESETS.step2` (step1 plus `match3d`, `commentary1921`, `grounds3d`, `facilityRules`; `matchRules` off, so results are step1's to the bit, and main's without M8 and M2: release2probe 3b) and `RELEASE2_PRESETS.step3` (step2 plus `matchRules` with `weatherTune`: every switch on, the same as `full`). `RELEASE2_PRESETS.step3raw` is step3 with `weatherTune` off, 2.0's rules as recorded on 15 Dec, kept to compare against (release2probe 3c). `RELEASE2_PRESET` picks one; `VITE_RELEASE2=step1 npx vite build` (or `step2`, `step3`) builds that step without editing the file. For probes in Node, `PHASE_R2='{"fixStartCond":false}'` changes single switches over the preset. To take a single part out, set its value in the preset.
 
 Proof: `npx vite-node scripts/release2probe.ts`. With every switch off the seeded matches and careers hash exactly as main 26820ae and the fingerprint scores as main; with every switch on they are the recorded 2.0.0; with only the result switches off (`matchRules`, `fixStartCond`, `fixPhilClash`) results are main's again; a career played with the switches on loads and plays on with them off, and the other way round. In a browser, the dev server reads `localStorage['phase.r2']` (for example `{"match3d":false}`) so a screen can be checked both ways; a built game ignores it. With every switch off, all 35 screens at 390x844 are pixel-identical to main except the version number and the save times.
 
@@ -119,6 +120,73 @@ main's own match probes, run on main and on 2.0.0 (PROBE_QUICK unless said):
 | creditprobe | pass | FAIL 2, the same on untouched v2.0-conditions: the sky's rebuild is quantised, so units at the end of a tick can differ in the last places from a fresh rebuild |
 
 What the failures have in common: 2.0's weather drains legs (mud, cold, heat) and levels the sides in the wet, on top of 1.9.21's fatigue tuning. Each is a matter of tuning, not a fault, so nothing was retuned without Craig.
+
+## Step 3 (15 Dec, branch v2.0-step3): the match rules, tuned
+
+Step 3 is step 2 plus `matchRules` with `weatherTune` (`RELEASE2_PRESETS.step3`, the same switches as `full`). `step3raw` is the same with `weatherTune` off: 2.0's rules exactly as recorded before step 3. The table above and the 2.0.0 column below it are `step3raw`. scripts/resultsgolden.json is now step 3 (re-recorded twice on purpose, 7 of 15 hashes move; the six fingerprint matches do not); `step3raw`'s is kept in scripts/resultsgolden-step3raw.json and release2probe 3c holds it.
+
+### Speed (no result changed)
+
+- The sky's rebuilds (37% of ticks, both sides) ran the whole modifier stack each time. It is now kept per side by the weather word and the match's own layers until the next full rebuild, and the sky is laid on the copy (match/field.ts skyUnits). The rebuild key is a number, not a string. The style fit's cache compares the shirts instead of joining them.
+- Same results to the bit: resultsgolden and release2probe pass; SKYMEMO_CHECK=1 compared 134,552 reuses against fresh builds over three two-season careers, all identical.
+- In one process, CPU time for a season: the rules cost 2.6% to 6.7% over step 2 before, and 0% to 2% now (tuned included).
+- perfprobe's fresh week (limit 17.3x): step3 read 17.01x (pass) at 14:15 after the change. Later in the afternoon the same box read step2 17.89x, step3 17.41x, step3raw 17.82x, all over the limit; cold single seasons straight after: step2 17.50 and 17.71, step3 17.69 and 17.81, step3raw 20.51 and 19.04. The rules no longer cost the week anything measurable; whether the probe passes on this box now depends on the box (main read 15.8x to 17.0x earlier in the day). The limit is unchanged.
+
+### The tuning (`weatherTune`, src/game/match/wxtune.ts)
+
+Each item acts only with `matchRules` and `weatherTune` on and a day plan in the match.
+
+1. The units read the sky's step (creditprobe). A rebuild laid the exact light, mud and wind of the tick it happened on while the rebuild key reads them in steps, so a fresh build a tick later could differ (creditprobe failed 2, on untouched 2.0 too). Now any rebuild under the same step lands on the same units: creditprobe passes.
+2. The pitch stays wet after the rain (favprobe). 2.0 dried the pitch and the ball the minute rain stopped, and rain clears far more often than it arrives in an afternoon: over six worlds' seasons the engine played 25.3% of its minutes wet or damp against 35.0% of forecasts, so the weather and the opposition plan stopped causing upsets (favprobe +0.1 and +1.0; main +1.8 and +2.3). Now the surface dries 0.01 a four-minute tick after the rain stops. The rain itself, the mud, the commentary and the 3D picture still follow the sky.
+3. Rain arrives in a dry-forecast match at 0.35 of 2.0's rate (7% of dry forecasts see some, from 17%), so with the pitch holding it the season is as wet as its forecasts (35.3% of minutes) and not wetter (39.5%).
+4. The base try rate is 2% higher with the tuned rules. With wet days wet again, dusk at grounds with poor lights, dew, fog and mud took about half a point a match off a season (teamtalkprobe's world 47.7 on a 48 floor). Dry against wet is unchanged.
+
+### Checks on v2.0-step3
+
+tsc (app), resultsgolden (step3), release2probe (with 3c), langparity, carryover20, vitest 715 of 715, `VITE_RELEASE2=step3 npx vite build` (the preset inlined), the world build and worldfile, the world smoke (errors 0), and a full 3D match on the step3 build in rain and a gale plus a frozen-pitch call-off in a browser (0 page errors; shots in /home/claude/shared/step3-shots/). packsprobe is 2.0's (not in 2.0.0). orphancheck fails on three step 2 scripts (slotwarnfit, step2shots, step2smoke), as on v2.0-lite.
+
+### Probe harnesses: M8, not the weather
+
+packprobe, adaptprobe and decisionprobe play many matches from a new world's squads, and since M8 (`fixStartCond`, on from step 1) those squads start below full condition. All three failed on step 2, with no weather at all: packprobe 52.7 and 31.9 (were 56.1 and 36.9), adaptprobe's Toulouse 11.7 points late (band 4 to 10; 5.6 with M8 off, 10.6 with M2 off), decisionprobe's rest -0.85 (quick; +0.30 with M8 off). Their worlds are now dealt as before M8. The game is unchanged.
+
+fatiguecap now plays 1,000 matches a row (600 quick) against the same bound. At 200 a row its standard error was about 3 points, one above the true rate: 1,000 a row on the same dice read step 2 26.5% and 25.5%, step3 26.8% and 26.4%, step3raw 26.5% and 25.8% (bound 28), while 200 read anywhere from 25 to 29.5 on these builds. The weather does not move it.
+
+### Results, 1,200 seeded fixtures (lite's six worlds, the same fixtures and dice)
+
+| per match | main 26820ae | step2 | step3raw | step3 |
+|---|---|---|---|---|
+| points | 50.86 | 50.71 | 51.43 | 50.56 |
+| 30+ margins | 9.8% | 10.3% | 10.5% | 11.3% |
+| favourites win | 68.9% | 65.2% | 66.9% | 66.0% |
+| draws | 2.1% | 2.3% | 2.4% | 1.9% |
+
+(step2 differs from main only by M8 and M2: release2probe.) bandcheck, about 10,000 games: step2 48.3 points, 2.3% draws, 2.2% blowouts; step3raw 48.3, 2.5%, 2.7%; step3 48.1, 2.3%, 2.3%; all pass.
+
+What the weather does in the same fixtures, by the forecast (points a match, attack unit against its raw build at half and full time, goal kicks landed):
+
+| | step2 dry / wet | step3raw dry / wet / heavy mud | step3 dry / wet / heavy mud |
+|---|---|---|---|
+| points | 53.3 / 44.9 | 52.8 / 47.4 / 44.7 | 53.7 / 43.1 / 42.4 |
+| attack (handling) | 1.044 / 0.933 | 1.034 / 0.965 / 0.911 | 1.038 / 0.933 / 0.900 |
+| goal kicks | 79.3% / 68.1% | 78.7% / 72.0% / 69.9% | 78.8% / 69.0% / 70.9% |
+| energy at full time | 24.4 / 20.9 | 24.4 / 20.5 / 20.3 | 24.6 / 20.6 / 20.5 |
+
+### Match probes, three ways (PROBE_QUICK for cards, maul, board, careerarc, decision, moodbite, adapt; full for fav, fatiguecap, teamtalk, bandcheck)
+
+| probe | step2 | step3raw | step3 |
+|---|---|---|---|
+| favprobe | pass | FAIL 2 (weather +0.1, plan +1.0) | FAIL 1: close games 23.3% (floor 24); weather +2.0, plan +2.4, referee +3.7, favourites 67.6% all pass. With the try rate unlifted it passes (26.2% close) |
+| decisionprobe | pass | FAIL 1 (talk 3.71, band 4-7) | FAIL 1 (talk 3.96, band 4-7); the full run passes (talk 4.11; step2 5.12) |
+| cardsprobe, maulprobe | pass | pass | pass |
+| fatiguecap (1,000 a row) | pass | pass | pass |
+| careerarcprobe, boardprobe | pass | pass | pass |
+| teamtalkprobe | pass (48.0) | pass (48.2) | pass (48.3) |
+| adaptprobe | pass | FAIL 1 (Toulouse 3.3 late, band 4-10) | pass (4.4) |
+| packprobe | pass | pass | pass |
+| creditprobe | pass | FAIL 2 | pass |
+| moodbite | pass | FAIL 1 (8.5 points "in all") | pass |
+| bandcheck | pass | pass | pass |
+| perfprobe | see Speed: over 17.3x on this box late in the day for all three; step3 within about 1% of step2 |
 
 ## Checks
 

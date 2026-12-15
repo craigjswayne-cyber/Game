@@ -25,7 +25,15 @@ import { mulberry32 } from '../src/game/rng'
 import type { Fixture, GameState, Player } from '../src/game/model'
 import { ok, done } from './lib/probe'
 
-const N = Number(process.env.N ?? (process.env.PROBE_QUICK ? 120 : 200))
+// 1,000 MATCHES A ROW, 600 QUICK (step 3, 15 Dec 2026). At 200 (120 quick) a
+// row's standard error was about 3 points (4 quick) against a bound 28 that
+// sits about one of them above the true rate: played 1,000 a row on the same
+// dice, fresh 50s beat tired 75s 26.8% (35%) and 25.5% (25%) with every 2.0
+// switch off, as main plays, and 26.3% and 26.4% with step 3's rules on. The
+// 22.5% and 23.0% below were a good draw of 200; the same build could read
+// 29% on another. The bound is unchanged; the sample is now big enough that
+// a pass or a fail says something about the game.
+const N = Number(process.env.N ?? (process.env.PROBE_QUICK ? 600 : 1000))
 const g: GameState = newGame('bath', 'Probe', 5)
 const [H, A] = Object.values(g.clubs).filter(c => c.leagueId === 'prem' && c.id !== g.userClubId).map(c => c.id)
 

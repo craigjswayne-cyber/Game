@@ -29,6 +29,7 @@ import { type LiveCtx, binUntil, pushLine, snapMomo, styledKick } from './live'
 import { drainEnergy, sideEnergy } from './energy'
 import { takePenaltyShot, penWide } from './kicking'
 import { skyTick, windPush, skyInjury } from './sky'
+import { WX_TUNE, wxTuned } from './wxtune'
 
 /** Base try chance per tick at ratio 1. Was a flat 0.115 for the whole match;
  *  the last-quarter surge in simTick spends the difference, so the season's
@@ -377,6 +378,8 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
   waterBreak(state, ctx, tick)
   scuffleTick(state, ctx, tick, min)
 
+  // the try rate's lift with the tuned match rules (wxtune.ts tryLift): 1 without
+  const tryLift = wxTuned(ctx) ? WX_TUNE.tryLift : 1
   for (const [side, opp, adv] of [[home, away, ctx.hfa], [away, home, 1]] as [SideCtx, SideCtx, number][]) {
     // THE SECOND LAYER (E12, contest.ts): this tick's phase is a contest
     // between men - a carrier into a tackler, a jackal at the ruck - drawn
@@ -511,7 +514,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // day with, in proportion to how much weaker it is. Nothing for the
     // stronger side, and nothing for a plan that does not suit. No draw.
     const dogPlan = st.m > 0 ? 1 + MATCH_K.k * MATCH_K.dog * st.m * clamp(Math.log(Math.max(1, def) / Math.max(1, att)) * 4, 0, 1) : 1
-    let pTry = clamp(STRENGTH.tryBase * Math.pow(ratio, 2.6) * (1 + (plan.tryF - 1) * (side.exec ?? 1)) * (contest?.tryF ?? 1) * mvTry * Math.pow(st.tryF, STRENGTH.sty) * dogPlan * binF * (side.spTryF ?? 1), 0.01, 0.42)
+    let pTry = clamp(STRENGTH.tryBase * tryLift * Math.pow(ratio, 2.6) * (1 + (plan.tryF - 1) * (side.exec ?? 1)) * (contest?.tryF ?? 1) * mvTry * Math.pow(st.tryF, STRENGTH.sty) * dogPlan * binF * (side.spTryF ?? 1), 0.01, 0.42)
     // THE LAST QUARTER OPENS UP (audit 16D). Measured before this existed:
     // tries were dead flat across the 80 (11.6-14.0% per ten-minute bucket)
     // because both sides drain together and the mutual exhaustion cancels in
