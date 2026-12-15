@@ -120,6 +120,10 @@ try {
     await page.click('.speech-tile >> text=Slot C')
     ok(await startBtn(page).isEnabled(), 'choosing Slot C frees it')
     await startBtn(page).click()
+    // 2.0.0 (M3): taking a used slot names the career it deletes and asks first
+    await page.waitForSelector('[data-sv-warn="slot3"]', { timeout: 5000 })
+    ok(/Old Manager slot3/.test(await page.locator('[data-sv-warn="slot3"]').innerText()), 'and asks first, naming the career it deletes')
+    await page.click('[data-sv-yes]')
     const o = await waitForSave(page, 'Replacement')
     ok(o.slot3 === 'Replacement', `the new career took Slot C (${o.slot3})`)
     ok(o.slot1 === 'Old Manager slot1' && o.slot2 === 'Old Manager slot2' && o.slot4 === 'Old Manager slot4',

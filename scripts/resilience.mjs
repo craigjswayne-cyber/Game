@@ -317,6 +317,8 @@ try {
   await page.click('.submenu-item >> text=Save / Load Game')
   await page.waitForSelector('text=Save Slots', { timeout: 8000 })
   await page.click('button.slot-act >> text=/^Save$/ >> nth=0')
+  // Slot A holds an earlier career here, so 2.0.0 asks before saving over it (M3): yes
+  await page.locator('[data-sv-yes]').click({ timeout: 3000 }).catch(() => {})
   await page.waitForSelector('.save-warn', { timeout: 20000 })
   check(/Could not save/.test(await page.textContent('.card') ?? ''), 'and the Saves screen says so where you asked for the save')
   const warn = await page.textContent('.save-warn')
