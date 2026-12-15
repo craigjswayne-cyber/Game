@@ -16,9 +16,9 @@ import { FEED_ROWS, useFeedGlide } from './feedGlide'
  * This is Live.tsx's phone feed, line for line: the last five lines in a fixed
  * box, newest at the foot, the stack gliding up by the new line's height
  * (useFeedGlide), the current line in its side's kit with the text in whichever
- * ink reads on it, older lines letting go of the fill, dimming a step each line
- * they age and keeping the side as a stripe; gold for a score, the card colours,
- * the TMO, blue for a penalty; and a try flashing in its colours the other way
+ * ink reads on it, older lines in a dark box tinted with their side, dimming a
+ * step each line they age; gold for a score, the card colours, the TMO, blue for
+ * a penalty, on the minute; each line just its box, no outline (Craig, 15 Dec); and a try flashing in its colours the other way
  * round for a second. Same classes, same rules (copied into the shadow root as
  * world/match/comm1921.css).
  *
@@ -105,18 +105,18 @@ export function Comm1921({ target, fullTime }: { target: HTMLElement; fullTime: 
   const kits = kitColours(pageSpares(tokenColor),
     game.clubs[fixture.homeId]?.colors ?? natKit(fixture.homeId) ?? undefined,
     game.clubs[fixture.awayId]?.colors ?? natKit(fixture.awayId) ?? undefined)
+  // JUST THE COLOUR BOX (Craig, 15 Dec 22:35: "The commentary box shouldn't have a black
+  // outline - it should just be the colour box"): the newest line is its side's kit and
+  // nothing round it; an older line is a dark box with a touch of its side's colour
   const lineStyle = (e: MatchEvent): React.CSSProperties | undefined => {
     if (!e.teamId) return undefined
-    const [fill, edge] = e.teamId === fixture.awayId ? kits.away : kits.home
-    return {
-      background: kitInk(fill).fill, color: kitInk(fill).ink,
-      boxShadow: `inset 0 0 0 1px ${edge ?? 'var(--border-strong)'}`,
-      ...(!cls(e) ? { borderLeftColor: edge ?? fill } : {}),
-    }
+    const [fill] = e.teamId === fixture.awayId ? kits.away : kits.home
+    return { background: kitInk(fill).fill, color: kitInk(fill).ink }
   }
   const oldStyle = (e: MatchEvent): React.CSSProperties | undefined => {
-    if (!e.teamId || cls(e)) return undefined
-    return { borderLeftColor: (e.teamId === fixture.awayId ? kits.away : kits.home)[0] }
+    if (!e.teamId) return undefined
+    const fill = (e.teamId === fixture.awayId ? kits.away : kits.home)[0]
+    return { background: `color-mix(in srgb, ${fill} 16%, #1a201e)` }
   }
   const flashStyle = (e: MatchEvent, i: number) => {
     if (i !== flash || !e.teamId) return undefined

@@ -7,25 +7,27 @@
    the play, only over the near stand and touchline under it.
 
    Copied, not shared: a shadow root does not see the app's stylesheet. The rules
-   are 1.9.21's own, on a solid panel, with the older lines dimmed less than 1.9.21
-   dims them so each still reads at 4.5:1 or better on the panel (Craig, 15 Dec:
-   "so you can clearly see the commentary"). Only injected with the switch on. */
+   are 1.9.21's own, each line on its own solid box with no outline and no panel
+   round it, the older lines dimmed less than 1.9.21 dims them so each still reads
+   at 4.5:1 or better on its box (Craig, 15 Dec: "so you can clearly see the
+   commentary"; 22:35: "it should just be the colour box"). Only injected with the switch on. */
 
 :host(.c1921) .feed {
   /* 1.9.21's fixed box: the same height whatever the lines say */
   height: clamp(96px, calc(17dvh / var(--zoom, 1)), 150px);
   margin: 0; padding: 6px 10px 2px;
   display: block; gap: 0; overflow: hidden;
-  /* A SOLID PANEL, NOT A FADE (Craig, 15 Dec 13:37: "I am not a big fan of the fades
-     commentary into the screen. Make this so you can clearly see the commentary"):
-     1.9.21's own ground under its feed (the night canvas), opaque, with a clean
-     hairline top edge. The pitch stops at it; nothing shows through. */
-  background: #1a201e;
-  border-top: 1px solid rgba(240, 244, 242, .12);
+  /* JUST THE COLOUR BOXES (Craig, 15 Dec 22:35: "The commentary box shouldn't have a
+     black outline - it should just be the colour box"). No panel, no edge: each line
+     is its own solid box (below), so it still reads clearly over the ground (Craig,
+     15 Dec 13:37: "Make this so you can clearly see the commentary"), and nothing
+     dark frames it. */
+  background: transparent;
+  border: 0;
 }
 /* 1.9.21's night colours for the lines, set here because the feed always sits on the
    dark panel (the app's day tokens would put dark ink on it) */
-:host(.c1921) .feed { --text-secondary: #b3bdb9; --text-primary: #eef2f0; --surface-1: #242b29; --border-strong: #4a5553; --info: #5aa9e6; }
+:host(.c1921) .feed { --text-secondary: #c9d1cd; --text-primary: #eef2f0; --surface-1: #242b29; --border-strong: #4a5553; --info: #5aa9e6; }
 
 /* HALF TIME AND FULL TIME: THE WHOLE COMMENTARY, SCROLLED (Craig, 15 Dec 13:38:
    "Scroll up and down on commentary"). The panel stays up under the half-time
@@ -53,34 +55,37 @@
 .comm-line {
   display: flex; gap: 10px; align-items: center;
   padding: 8px 14px; border-radius: 10px;
-  border-left: 4px solid transparent;
+  /* no outline and no side stripe: the line is its box (Craig, 15 Dec 22:35) */
+  border: 0; box-shadow: none;
   font-family: var(--body, inherit);
   font-size: 0.875rem; line-height: 1.4;
   color: var(--text-secondary);
-  background: transparent;
-  transition: background-color .2s ease, color .2s ease, box-shadow .2s ease, opacity .2s ease, border-color .2s ease;
+  /* an older line's own solid box (its side's tint is set on it, Comm1921.tsx) */
+  background: #1a201e;
+  transition: background-color .2s ease, color .2s ease, opacity .2s ease;
 }
 .comm-line .min {
   font-family: var(--cond, var(--display)); font-weight: 800; font-size: 0.9375rem;
   color: var(--info); flex-shrink: 0; min-width: 30px;
   font-variant-numeric: tabular-nums;
 }
-.comm-line.cur { min-height: 54px; background: var(--surface-1); border-left-color: var(--border-strong); color: var(--text-primary); }
+.comm-line.cur { min-height: 54px; background: var(--surface-1); color: var(--text-primary); }
 .comm-line.cur.fresh { animation: c1921-in .22s cubic-bezier(.25, .1, .25, 1) backwards; }
-.comm-line.old { opacity: .92; }
-.comm-line.old.a2 { opacity: .86; }
-.comm-line.old.a3 { opacity: .8; }
+/* older lines dim their words a step a line, not their box (a see-through box would
+   let the ground show through it) */
+.comm-line.old .txt { opacity: .94; }
+.comm-line.old.a2 .txt { opacity: .88; }
+.comm-line.old.a3 .txt { opacity: .82; }
 /* a line the panel has no room for whole goes rather than showing cut in half (Comm1921.tsx) */
 .comm-line.cut { visibility: hidden; }
 .comm-line.big .txt { font-weight: 700; font-size: 1rem; }
 .comm-line.tmo .txt { font-weight: 700; }
-.comm-line.big { border-left-color: var(--gold); }
-.comm-line.big .min { color: var(--gold); }
-.comm-line.card-y { border-left-color: var(--prop-yellow-deep); }
-.comm-line.card-r { border-left-color: var(--prop-red); }
-.comm-line.inj { border-left-color: var(--danger); }
-.comm-line.tmo { border-left-color: var(--gold); }
-.comm-line.pen { border-left-color: var(--info); }
+/* the key moments by the minute's colour, on an older line (the newest line is in
+   its side's kit, the minute in its ink) */
+.comm-line.big .min, .comm-line.tmo .min { color: var(--gold); }
+.comm-line.card-y .min { color: var(--prop-yellow, #f2c230); }
+.comm-line.card-r .min { color: #ff6b5e; }
+.comm-line.inj .min { color: #ff8a7a; }
 .comm-line.kit.cur .min { color: inherit; opacity: .8; }
 /* Large commentary (Match settings), as .live-wrap.big-text has it */
 :host(:not(.small-text)) .comm-line .txt { font-size: 1rem; line-height: 1.35; }
@@ -92,7 +97,7 @@
   animation: c1921-in .22s cubic-bezier(.25, .1, .25, 1) backwards, c1921-flash 1s linear;
 }
 @keyframes c1921-flash {
-  0%, 80% { background-color: var(--flash-bg); color: var(--flash-fg); box-shadow: inset 0 0 0 1px var(--flash-fg); }
+  0%, 80% { background-color: var(--flash-bg); color: var(--flash-fg); }
 }
 .comm-line.try-flash .min { color: inherit; }
 :host(.still) .comm-line { transition: none; }
