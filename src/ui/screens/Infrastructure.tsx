@@ -11,6 +11,7 @@ import { estateBuiltHere } from '../../game/grants'
 import { ord as ordUI, t, localeTag } from '../../game/i18n'
 import CampusMap from '../CampusMap'
 import GroundView from '../GroundView'
+import { setEstateStyle } from '../../game/estatestyle'
 import type { CampusId } from '../../game/campusPlots'
 import { Glyph } from '../glyphs'
 import { acc } from '../accent'
@@ -205,7 +206,8 @@ export default function Infrastructure() {
           the map was; a bought facility rises in it and a tap on a building walks to its
           card as the map did. Without WebGL the 1.9.20 map is shown exactly as it was. */}
       {R2.grounds3d
-        ? <GroundView game={game} onPick={pick} fallback={<CampusMap game={game} onPick={pick} />} overhead selected={focus} />
+        ? <GroundView game={game} onPick={pick} fallback={<CampusMap game={game} onPick={pick} />} overhead selected={focus}
+            onStyle={R2.groundStyle ? st => { if (setEstateStyle(game, st)) touch() } : undefined} />
         : <CampusMap game={game} onPick={pick} />}
       <SectionTitle sub={t('world.infFacilitiesSub')}>{t('world.infFacilities')}</SectionTitle>
       {/* said again here: the refusal is given in this list, a screen below the

@@ -38,7 +38,7 @@ const writeSeen = (g: GameState, s: Seen) => { try { localStorage.setItem(seenKe
 /** a plot's outline on the canvas, as an SVG polygon's points */
 const pts = (h: [number, number][]) => h.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
 
-export default function GroundView({ game, onPick, fallback, onStyle, onStore, overhead, selected, lit }: {
+export default function GroundView({ game, onPick, fallback, onStyle, overhead, selected, lit }: {
   game: GameState
   onPick?: (fid: CampusId) => void
   /** THE ESTATE FROM ABOVE (Infrastructure, owner 6 Dec 2026): the high, near top-down camera
@@ -53,8 +53,6 @@ export default function GroundView({ game, onPick, fallback, onStyle, onStore, o
   /** THE ESTATE IN YOUR CLUB'S STYLE (game/estatestyle.ts): keep a chosen style. Given,
    *  and the manager can choose, the chooser shows under the picture */
   onStyle?: (style: EstateStyle) => void
-  /** the way to the Store, for a style that is part of Pro Manager and not yet owned */
-  onStore?: () => void
 }) {
   const [mode, setMode] = useState<'on' | 'off'>(() => (canDraw() ? 'on' : 'off'))
   const box = useRef<HTMLDivElement>(null)
@@ -257,26 +255,23 @@ export default function GroundView({ game, onPick, fallback, onStyle, onStore, o
         </button>
       )}
     </div>
+    {/* THE STYLE CHOOSER (free for every player, Craig 15 Dec 2026), in 1.9.21's own card,
+        chips and buttons: each style shows in the picture as it is chosen, Keep saves it */}
     {chooser && preview && (
-      <div className="gv-sheet" role="dialog" aria-label={t('world.styleTitle')}>
-        <div className="gv-sheet-head">{t('world.styleTitle')}</div>
-        <div className="gv-sheet-sub">{t('world.styleSub')}</div>
-        <div className="gv-chips" role="radiogroup">
+      <div className="card gv-styles" role="dialog" aria-label={t('world.styleTitle')}>
+        <h3 style={{ fontSize: '0.875rem', margin: 0 }}>{t('world.styleTitle')}</h3>
+        <div className="meta" style={{ fontSize: '0.6875rem' }}>{t('world.styleSub')}</div>
+        <div className="gv-style-chips" role="radiogroup">
           {ESTATE_STYLES.map(st => (
-            <button key={st} role="radio" aria-checked={shown === st} className={`gv-chip${shown === st ? ' on' : ''}`} onClick={() => setPreview(st)}>
+            <button key={st} role="radio" aria-checked={shown === st} className={`chip${shown === st ? ' on' : ''}`} onClick={() => setPreview(st)}>
               {word(st)}
             </button>
           ))}
         </div>
-        <div className="gv-sheet-line">{t(`world.style${shown[0].toUpperCase()}${shown.slice(1)}Line`)}</div>
-        {/* PART OF PRO MANAGER (estatestyle.ts): anyone can look at every style in the
-            picture; As built is free, the others are kept with Pro Manager */}
-        {!canKeepStyle(shown) && <div className="gv-sheet-pro">{t('world.stylePro')}</div>}
-        <div className="gv-sheet-acts">
+        <div className="meta" style={{ fontSize: '0.75rem', minHeight: '2.7em' }}>{t(`world.style${shown[0].toUpperCase()}${shown.slice(1)}Line`)}</div>
+        <div className="gv-styles-acts">
           <button className="btn ghost" onClick={() => setPreview(null)}>{t('world.styleCancel')}</button>
-          {canKeepStyle(shown)
-            ? <button className="btn gold" disabled={shown === styleNow} onClick={() => { onStyle?.(shown); setPreview(null) }}>{t('world.styleKeep')}</button>
-            : <button className="btn gold" onClick={() => { setPreview(null); onStore?.() }}>{t('world.styleStore')}</button>}
+          <button className="btn gold" disabled={shown === styleNow || !canKeepStyle(shown)} onClick={() => { onStyle?.(shown); setPreview(null) }}>{t('world.styleKeep')}</button>
         </div>
       </div>
     )}

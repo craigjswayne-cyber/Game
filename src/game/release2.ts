@@ -28,6 +28,10 @@
  *                  conditions engine exactly as recorded on 15 Dec. Nothing
  *                  without matchRules.
  *   grounds3d      the club's 3D grounds on Infrastructure. Off: the campus map.
+ *   groundStyle    the ground's style chooser on Infrastructure (estatestyle.ts),
+ *                  free for every player (Craig, 15 Dec 2026): As built, brick,
+ *                  timber or concrete, kept on the club in the save. Looks only.
+ *                  Off: every ground drawn as built (the save keeps a choice).
  *   facilityRules  2.0's facility detail on Infrastructure: what the ground is,
  *                  the next rung of each building and the builders' weeks.
  *                  (The levels, costs, build times and effects themselves are
@@ -57,6 +61,7 @@ export interface Release2 {
   matchRules: boolean
   weatherTune: boolean
   grounds3d: boolean
+  groundStyle: boolean
   facilityRules: boolean
   fixSaveWarn: boolean
   fixStartCond: boolean
@@ -78,27 +83,27 @@ export interface Release2 {
  *  2.0's weather as recorded on 15 Dec, kept to compare against. */
 export const RELEASE2_PRESETS = {
   full: {
-    match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, facilityRules: true,
+    match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
     brand: true,
   },
   step1: {
-    match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, facilityRules: false,
+    match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
     brand: true,
   },
   step2: {
-    match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, facilityRules: true,
+    match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
     brand: true,
   },
   step3: {
-    match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, facilityRules: true,
+    match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
     brand: true,
   },
   step3raw: {
-    match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, facilityRules: true,
+    match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
     brand: true,
   },
