@@ -43,6 +43,8 @@ Every 2.0 part in 2.0.0 has one switch in `src/game/release2.ts` (`RELEASE2_DEFA
 | `fixAcademyStep` | Academy only without "Sign a player" (C1) | the step shown |
 | `brand` | the new logo and title art, first paint included | 1.9.22's badge, words and art |
 
+Presets: `RELEASE2_PRESETS.full` (2.0.0, every part on) and `RELEASE2_PRESETS.step1` (Craig's first step: the six fixes and the brand, every 2.0 match and ground part off). `RELEASE2_PRESET` picks one; `VITE_RELEASE2=step1 npx vite build` builds Step 1 without editing the file. To take a single part out, set its value in the preset.
+
 Proof: `npx vite-node scripts/release2probe.ts`. With every switch off the seeded matches and careers hash exactly as main 26820ae and the fingerprint scores as main; with every switch on they are the recorded 2.0.0; with only the result switches off (`matchRules`, `fixStartCond`, `fixPhilClash`) results are main's again; a career played with the switches on loads and plays on with them off, and the other way round. In a browser, the dev server reads `localStorage['phase.r2']` (for example `{"match3d":false}`) so a screen can be checked both ways; a built game ignores it. With every switch off, all 35 screens at 390x844 are pixel-identical to main except the version number and the save times.
 
 ## Every change against 1.9.21
@@ -59,7 +61,7 @@ Proof: `npx vite-node scripts/release2probe.ts`. With every switch off the seede
 
 ### 2.0 parts (each behind its switch)
 
-- The 3D match (`match3d`): Live3D and the world code (src/world, without the office), the walk-out and anthems on the ground, the moment on the pitch with the commentary in step, the scorebug with cards, penalties and momentum, the story so far at stoppages, the 1.9.20 match menu, settings and full-time review over the ground; the 12 and 13 Dec in-game fixes (the play button clear of the empty assistant bar, the talk verdict on one row, tries at 1.9.21's pace, nothing showing through the sheets, upright only on phones on both match screens); no markers on the discs. The 1.9.22 screen stays as the fallback and as a choice in Match settings, remembered.
+- The 3D match (`match3d`): Live3D and the world code (src/world, without the office), the walk-out and anthems on the ground, the moment on the pitch with the commentary in step, the scorebug with cards, penalties and momentum, the story so far at stoppages, the 1.9.20 match menu, settings and full-time review over the ground; the 12 and 13 Dec in-game fixes (the play button clear of the empty assistant bar, the talk verdict on one row, tries at 1.9.21's pace, nothing showing through the sheets, upright only on phones on both match screens); no markers on the discs. The 1.9.22 screen stays as the fallback and as a choice in Match settings, remembered; a phone too slow for the ground (half its frames over 80 ms for eight seconds) is handed the classic screen, told once, and the choice is kept.
 - The match rules (`matchRules`): see the switch table. Results move: see "Results" below.
 - The 3D grounds (`grounds3d`) and the facility detail (`facilityRules`) on Infrastructure, in 1.9.22's cards. 2.0 did not change the facility levels, costs, build times or effects; they are 1.9.21's.
 - The six fixes, each in 1.9.22's style: M3, M8, M2, M12, M13, C1 (above).
@@ -77,15 +79,81 @@ The 2.0 menu redesign (Home, Tactics, Transfers, Finances, Staff, Training, kit,
 
 ## Results (the match rules move them on purpose)
 
-RESULTS_PLACEHOLDER
+All with `matchRules`, `fixStartCond` and `fixPhilClash` on; with them off every result is main's to the bit (release2probe).
+
+1,200 seeded league fixtures (six worlds, the same fixtures and dice on both trees, 15 Dec):
+
+| per match | main 26820ae | 2.0.0 |
+|---|---|---|
+| points | 50.86 | 51.43 |
+| margin | 14.50 | 14.57 |
+| 30+ margins | 9.8% | 10.5% |
+| favourites win (834 clear favourites) | 68.9% | 66.9% |
+| home wins | 56.2% | 55.4% |
+| draws | 2.1% | 2.4% |
+| tries | 6.50 | 6.59 |
+| yellows / reds | 1.52 / 0.111 | 1.50 / 0.112 |
+| identical final score | | 89 of 1,200 |
+
+bandcheck, eight worlds, about 10,000 games: main 48.3 points, 6.32 tries, 53.9% home, 2.4% draws, 2.7% blowouts; 2.0.0 48.3, 6.32, 53.8%, 2.5%, 2.7%. Both pass every band.
+
+resultsgolden re-recorded on purpose (every hash moves); the fingerprint rebaselined on purpose (five of six move). scripts/resultsgolden-1922.json keeps main's for release2probe.
+
+main's own match probes, run on main and on 2.0.0 (PROBE_QUICK unless said):
+
+| probe | main | 2.0.0 |
+|---|---|---|
+| bandcheck (quick and full) | pass | pass |
+| favprobe (full) | pass | FAIL 2: the weather adds +0.1 points of upsets (main +1.8), the opposition plan +1.0 (main +2.3); all three together 5.1 (pass, bound 4); favourites win 68.9% (band 68-74) |
+| decisionprobe | pass | pass |
+| cardsprobe | pass | pass |
+| maulprobe | pass | pass |
+| fatiguecap (full) | pass | FAIL 2: fresh 50s beat tired 75s 29.0% at 35% and 28.5% at 25% (bound 28; main reads 22.5 and 23.0) |
+| packprobe | pass | FAIL 1: sides end a match more tired (53.2 and 31.5, were 56.1 and 36.9) |
+| adaptprobe | pass | FAIL 1: Toulouse's fixed plan loses 12.2 points late (band 4 to 10) |
+| careerarcprobe, boardprobe, teamtalkprobe | pass | pass |
+| decideprobe, aiadaptprobe, blowprobe, scrumlaw, forfeitprobe, splitprobe, hiastandin, legsprobe, freeagentcap, hoardprobe, simtest | pass | pass |
+| moodbite | pass | not rerun after the environment restart |
+| perfprobe | pass (15.8x to 17.0x) | FAIL 1: a fresh week costs 18.2x to 18.4x the calibration (limit 17.3x); the live match, instant result and saves pass |
+| creditprobe | pass | FAIL 2, the same on untouched v2.0-conditions: the sky's rebuild is quantised, so units at the end of a tick can differ in the last places from a fresh rebuild |
+
+What the failures have in common: 2.0's weather drains legs (mud, cold, heat) and levels the sides in the wet, on top of 1.9.21's fatigue tuning. Each is a matter of tuning, not a fault, so nothing was retuned without Craig.
 
 ## Checks
 
-CHECKS_PLACEHOLDER
+On v2.0-lite at the final commit (15 Dec), with every switch on unless said:
+
+- Pass: `npx tsc -b --noEmit`; textlint, tokenlint, cssaudit, eslint (src/ui and src/world), orphancheck; langparity and i18nprobe; vitest 715 of 715 (the fingerprint rebaselined); resultsgolden; release2probe; carryover20 on 1.9.20, 1.9.21 (260da41 and main 26820ae) and 2.0-dev saves (two seasons each through the winter, every rearranged game played); `npx vite build`; the world build and worldfile; the world smoke (errors 0); live3dprobe (four matches on the ground, penalties, half time, the hour, an injury, a reload mid-match, a Test's walk-out on the ground, the classic screen without WebGL, no console errors); commprobe3d (565 checks); lightprobe3d; e2e; resilience; reloadprobe; savequeue; slotprobe; backupreach; keyscreen; exportui; telemetryui; philclashprobe; proseasonprobe; proseasonui; econprobe; upkeepprobe.
+- helpcentre and packsprobe are 2.0's (the help centre and move packs are not in 2.0.0): not applicable.
+- Screens: every menu screen shot at 390x844 on main and on 2.0.0 (/home/claude/shared/lite-shots/menus/main-*, lite-*, off-*). With every switch on, 27 of 35 are pixel-identical to main (Home differs by sub-pixel antialiasing only); the other seven differ only where 2.0.0 means them to: the title (logo and art), About (the version), Infrastructure (the 3D grounds), Squad, the player page and Match day (the seeded starting condition), Saves (the times). With every switch off, all are identical but the version and the save times.
+- Shots: the intro and title at 390x844, 360x640 and 1080x2400, night and day (lite-shots/lite-intro-*, lite-title-*); the 3D match frames from live3dprobe (lite-shots/match/); the grounds (lite-shots/grounds/); the slow-phone fallback (lite-shots/match-slow-fallback.png); the save warning (lite-shots/fix-M3-saves-warning.png).
+- Performance, 4x CPU throttle in Playwright (this box draws WebGL in software, with no GPU, so the 3D frame rates below are far worse than any phone): the title ready in 1.7 s (main 2.0 s), 10 MB heap; Home 60 fps; the grounds drawn in 3.0 s and holding 60 fps (drawn on demand), 33 MB heap; the 3D match up in 5.0 s, about 4 fps in software GL, 29 MB heap. The build's assets grow from 7.8 MB to 8.9 MB, none of it in the first download.
+- Release build: `npm run build` (tsc -b and vite build) passes; the service worker's precache leaves three.js and the world code out; index.html carries the brand from the first byte. The Android and iOS scaffolds were not run here (no SDKs on this box).
 
 ## Commercial readiness
 
-COMMERCIAL_PLACEHOLDER
+Each item with its proof (15 Dec, the release build, the test billing bridge the store probes use):
+
+| item | result | proof |
+|---|---|---|
+| every store item on the shelf, bought, acknowledged and banked once | pass | storeprobe 107 checks, tillprobe, spendprobe, moneyprobe |
+| Pro Manager, save slots (one free, four with Pro), the Pro prompt | pass | storeprobe, proprompt, slotprobe |
+| Max upgrade facilities on sale and working (off sale in 2.0) | pass | storeprobe's shelf rows; Infrastructure keeps its sign; SELLABLE_SKUS is 1.9.21's |
+| the salary cap remover (Charter), supporter items, board injections | pass | storeprobe, purchasestate, healrefresh |
+| Restore purchases, cancelled purchases, receipts kept across reload, language change, import and a new career | pass | purchasestate (its day-one heal step now starts from a fresh squad: with M8 the squad starts below full condition, so Full Fitness heals at once instead of banking) |
+| rewarded and banner adverts, consent first, the no-ads entitlement | pass | adsprobe, rewardedprobe, everypagead, floorad, matchad, spotadui |
+| no price drawn by the game, the store quotes | pass | tillface |
+| nothing double-charged | pass | tillprobe, spendprobe, purchasestate |
+| 1.9.x entitlements carry over | pass | entitlements live outside the save (monetise.ts) and are untouched; purchasestate's restore; carryover20 loads 1.9.20 and 1.9.21 careers |
+| zero page errors: e2e, resilience, a season | pass | e2e, resilience, reloadprobe, live3dprobe, the shot runs (page errors 0); a full autopilot season in the browser was not run, engine seasons in carryover20 and release2probe |
+| a 1.9.21 career loads and plays a full season | pass (engine) | carryover20: two full seasons from 1.9.21 saves (260da41 and main 26820ae) and from 2.0-dev saves; not run end to end in the browser |
+| the 3D match falls back if WebGL fails or the phone is too slow, and remembers | pass | live3dprobe (no WebGL, a lost context); the slow fallback at 4x throttle handed over after 16 s with the note and the choice kept |
+| privacy policy and support pages current | pass | public/privacy.html (16 Nov) and support.html (10 Oct): the game still collects nothing itself, ads and consent unchanged |
+| no new permissions | pass | no new plugin or native code; three.js is JavaScript; netprobe: nothing shipped reaches the network |
+| orientation lock and store rules | pass | Android was already portrait with the portrait feature not required (1.9.14's fix); the match's lock is a request a browser may refuse; tablets left alone |
+| telemetry and consent unchanged | pass | telemetryui; no change to the consent or telemetry code against main |
+| third-party licences | pass | three.js's MIT notice added to public/third-party-notices.txt |
+| Gate: perfprobe | FAIL | a fresh week 18.2x to 18.4x against a 17.3x limit with the conditions engine on (main 15.8x to 17.0x); see Results |
 
 ## Launch checklist: what still needs Craig
 
