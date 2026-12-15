@@ -26,15 +26,25 @@ export function OverwriteConfirm({ slot, meta, onYes, onNo }: {
   slot: string; meta: SaveMeta; onYes: () => void; onNo: () => void
 }) {
   const title = t('world.svOverTitle', { slot: slotName(slot) })
+  // 1.9.22's own confirm sheet (the match-day ready sheet): the grab, an 18px
+  // gutter (.modal sets no side padding of its own) and .btn-row's own 14px
+  // inset. Step 1 shipped this with margin 0 and no gutter, so on Craig's
+  // phone (15 Dec) the words touched the glass and "Keep it" ran off the right
+  // edge. Each button may wrap its words and the pair stacks once there is no
+  // room for both side by side (360px, or the largest system font); the sheet
+  // itself scrolls inside .modal's dvh ceiling if it must.
   return (
     <Veil onClose={onNo} role="dialog" label={title}>
-      <h3 style={{ fontSize: '1rem', margin: '0 0 6px' }}>{title}</h3>
-      <div className="meta" data-sv-warn={slot} style={{ marginBottom: 12 }}>
-        {t('world.svOverBody', { manager: meta.managerName, club: meta.club, season: seasonLabel(meta.season) })}
+      <div className="grab" />
+      <div className="sv-over" style={{ padding: '0 18px 4px' }}>
+        <h3 style={{ fontSize: '1.125rem', margin: '2px 0 8px', overflowWrap: 'anywhere' }}>{title}</h3>
+        <div className="meta" data-sv-warn={slot} style={{ overflowWrap: 'anywhere' }}>
+          {t('world.svOverBody', { manager: meta.managerName, club: meta.club, season: seasonLabel(meta.season) })}
+        </div>
       </div>
-      <div className="btn-row" style={{ margin: 0 }}>
-        <button type="button" className="btn danger" style={{ flex: 1 }} data-sv-yes onClick={onYes}>{t('world.svOverYes')}</button>
-        <button type="button" className="btn ghost" style={{ flex: 1 }} data-sv-no onClick={onNo}>{t('world.svKeep')}</button>
+      <div className="btn-row sv-over-btns">
+        <button type="button" className="btn danger" data-sv-yes onClick={onYes}>{t('world.svOverYes')}</button>
+        <button type="button" className="btn ghost" data-sv-no onClick={onNo}>{t('world.svKeep')}</button>
       </div>
     </Veil>
   )

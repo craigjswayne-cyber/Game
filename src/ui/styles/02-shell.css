@@ -415,6 +415,13 @@
   /* the date keeps its own width and the title takes the ellipsis if either has
      to give, because a truncated date tells you nothing */
   .mast-text .date { flex: 0 0 auto; margin: 0; }
+  /* ...but never wider than the row itself (2.0.0, Craig 15 Dec: "Override
+     save doesn't fit on the screen"). With the phone's largest font the date
+     alone outgrew a 360px screen, the page scrolled sideways, and every sheet
+     (sized to the page, not the glass) ran its right edge and buttons off
+     screen. Capped, it takes the ellipsis only then; at any usual size it is
+     far narrower than this and nothing moves. */
+  .mast-text .date { max-width: 100%; }
   .mast-ctl { flex: 1 1 100%; display: flex; gap: 8px; align-items: center; }
   .mast-ctl .continue-btn { flex: 1; }
   /* AND THE SAME FOR A MASTHEAD THAT HAS NO CONTROL GROUP (owner, v1.1.13:

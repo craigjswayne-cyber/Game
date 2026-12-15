@@ -375,3 +375,8 @@
 /* the physio's report on Medical (1.9.13, game/physio.ts) */
 .physio-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 6px 0; border-top: 1px solid var(--border); cursor: pointer; }
 .physio-row .meta { flex-basis: 100%; }
+
+/* the warning before a save goes over a career (2.0.0, M3): two buttons side
+   by side while each has 132px, stacked below that (360px phones, the largest
+   system font); the words wrap inside a button rather than push it off screen */
+.sv-over-btns .btn { flex: 1 1 132px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
