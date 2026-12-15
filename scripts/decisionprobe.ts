@@ -36,7 +36,8 @@
  *
  *   npx vite-node scripts/decisionprobe.ts      (PROBE_QUICK=1: fewer reps)
  */
-import { newGame } from '../src/game/newgame'
+import { newGame as newGame0 } from '../src/game/newgame'
+import { setRelease2 } from '../src/game/release2'
 import { autoSelect } from '../src/game/matchEngine'
 import { beginMatch } from '../src/game/match/begin'
 import { applyPreTalk, makeSubstitution, stepTick } from '../src/game/match/control'
@@ -141,6 +142,17 @@ function toneScore(base: GameState, fx: Fixture, tone: PreTone): number {
   return sh.reduce((s, x) => s + x, 0) / Math.max(1, sh.length)
 }
 
+/** THE SQUADS START FIT, AS EVERY FRESH WORLD DID BEFORE M8 (step 3, 15 Dec).
+ *  Every match here is played from a copy of a new world, so since M8
+ *  (release2.ts fixStartCond, on from step 1) the men around the five rested
+ *  starters, the "fresh" replacements' team-mates and the opposition all
+ *  played every fixture on their summer condition: rest read -0.85 points a
+ *  match on step 2 in the quick run (no weather) and +0.30 with M8 off. What
+ *  is measured is the decision, so the world is dealt without it. */
+function newGame(...a: Parameters<typeof newGame0>) {
+  const old = setRelease2({ fixStartCond: false })
+  try { return newGame0(...a) } finally { setRelease2(old) }
+}
 const g: GameState = newGame(CLUB, 'Decide', SEED)
 const me = g.clubs[CLUB]
 const opps = Object.values(g.clubs).filter(c => c.leagueId === me.leagueId && c.id !== CLUB).sort((a, b) => (a.id < b.id ? -1 : 1))
