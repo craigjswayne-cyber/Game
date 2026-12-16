@@ -76,7 +76,8 @@ const measure = () => page.evaluate(({ MIN, FLOOR }) => {
   const owns = (el, hit) => !!hit && (el === hit || el.contains(hit))
   // with a sheet open, only what is in the sheet can be tapped: the page under
   // the veil is covered on purpose and is measured on its own stage
-  const sheet = document.querySelector('.modal-veil .modal')
+  // (the tables page's competition list is the same: its backdrop covers the page)
+  const sheet = document.querySelector('.modal-veil .modal') ?? document.querySelector('.tv2-menu')
   for (const el of document.querySelectorAll('button:not([disabled])')) {
     if (sheet && !sheet.contains(el)) continue
     if (el.getBoundingClientRect().height === 0) continue
@@ -177,6 +178,19 @@ try {
     await page.click(`[data-sp-sub="${v}"]`)
     await page.waitForSelector(sel)
     await check(`Tactics: Set Piece ${v}`)
+  }
+
+  // THE TABLES PAGE LIKE FM'S (2.0.0, release2 tablesV2): the picker, its
+  // open list, the leader rows and the ways on. Off in the build, 1.9.22's
+  // tab row, measured the same way.
+  await page.evaluate(() => window.rugbyStore.getState().go('tables'))
+  await page.waitForSelector('.dtable')
+  await check('Competitions')
+  if (await page.locator('.tv2-drop').count()) {
+    await page.click('.tv2-drop')
+    await page.waitForSelector('.tv2-menu')
+    await check('Competitions: the competition list open')
+    await page.keyboard.press('Escape')
   }
 
   await page.click('.bottom-nav button[title="Hub"]')
