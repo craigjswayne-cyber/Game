@@ -30,6 +30,7 @@ import { clockOnly, type LiveCtx, pushLine } from './live'
 import type { SideCtx } from './side'
 import { teamShort } from './selection'
 import { WX_TUNE, wxTuned } from './wxtune'
+import { R2 } from '../release2'
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
 
@@ -190,9 +191,10 @@ export function skyTick(state: GameState, ctx: LiveCtx, tick: number, min: numbe
   const wet = (x: string) => x === 'Rain' || x === 'Snow'
   if (ctx.skyTold == null) ctx.skyTold = wet(was0) ? 'rain' : 'dry'
   if (changed && tick > 0) {
-    const told = ctx.skyTold
+    // off (commText), every line is said as 1.9.22 said it
+    const told = R2.commText ? ctx.skyTold : 'keep'
     if (wet(w) && !wet(was0)) { say(was0 === 'Damp' ? 'comm.skyRainHeavy' : 'comm.skyRainStart', undefined, told === 'rain'); ctx.skyTold = 'rain' }
-    else if (w === 'Damp' && was0 !== 'Rain') { say('comm.skyDrizzle', undefined, told !== 'dry'); if (told === 'dry') ctx.skyTold = 'drizzle' }
+    else if (w === 'Damp' && was0 !== 'Rain') { say('comm.skyDrizzle', undefined, told === 'rain' || told === 'drizzle'); if (ctx.skyTold === 'dry') ctx.skyTold = 'drizzle' }
     else if ((w === 'Dry' || w === 'Wind') && (was0 === 'Rain' || was0 === 'Damp')) { say('comm.skyRainClear', undefined, told === 'dry'); ctx.skyTold = 'dry' }
     if (w === 'Wind' && was0 !== 'Wind') say('comm.skyWindUp')
   }
