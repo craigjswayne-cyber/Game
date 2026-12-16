@@ -46,7 +46,7 @@ export function OverwriteConfirm({ slot, meta, onYes, onNo }: {
   // room for both side by side (360px, or the largest system font); the sheet
   // itself scrolls inside .modal's dvh ceiling if it must.
   return (
-    <Veil onClose={onNo} role="dialog" label={title}>
+    <Veil onClose={onNo} role="dialog" label={title} settleMs={300}>
       <div className="grab" />
       <div className="sv-over" style={{ padding: '0 18px 4px' }}>
         <h3 style={{ fontSize: '1.125rem', margin: '2px 0 8px', overflowWrap: 'anywhere' }}>{title}</h3>
