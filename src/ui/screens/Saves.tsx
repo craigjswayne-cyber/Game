@@ -54,9 +54,11 @@ export function OverwriteConfirm({ slot, meta, onYes, onNo }: {
           {t('world.svOverBody', { manager: meta.managerName, club: meta.club, season: seasonLabel(meta.season) })}
         </div>
       </div>
+      {/* THE SAFE CHOICE IS THE FILLED ONE (QA MIN-14): "Keep it" is the button the
+          eye lands on, "Delete it and save" plain, in the danger colour */}
       <div className="btn-row sv-over-btns">
-        <button type="button" className="btn danger" data-sv-yes onClick={onYes}>{t('world.svOverYes')}</button>
-        <button type="button" className="btn ghost" data-sv-no onClick={onNo}>{t('world.svKeep')}</button>
+        <button type="button" className="btn ghost sv-over-del" data-sv-yes onClick={onYes}>{t('world.svOverYes')}</button>
+        <button type="button" className="btn" data-sv-no onClick={onNo}>{t('world.svKeep')}</button>
       </div>
     </Veil>
   )
