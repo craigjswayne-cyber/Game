@@ -467,6 +467,10 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
     preTalk: null, decision: null, momo: 0, grudge: grudge?.reason ?? null,
     callAdapt,
     ...(rematch ? { rematch } : {}),
+    // what he heard in his last watched matches, so the lines rotate across a
+    // career and not only inside one match (QA audit N3)
+    ...(detail && state.commHeard?.length && (fx.homeId === userTeamId || fx.awayId === userTeamId)
+      ? { heard: new Set(state.commHeard.flat()) } : {}),
   }
   ctx.kickSeed = Math.floor(rng() * 4294967296) >>> 0
   ctx.chemToday = chemToday

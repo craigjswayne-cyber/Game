@@ -16,6 +16,8 @@ import { blowFullTime, blowHalfTime } from './finalize'
 import { cameOn, fieldChanged, recomputeSideUnits } from './field'
 import { type SideCtx, layer, usedUp } from './side'
 import { type LiveCtx, pushLine, userDials } from './live'
+import { rotateLine } from './commentary'
+import { PEN_ASK } from './lines'
 import { snapStats } from './compstats'
 import { stirDice } from './day'
 import { AI_ADAPT, aiAdapt, legacyShift } from './aiadapt'
@@ -57,7 +59,7 @@ function flushAsk(state: GameState, ctx: LiveCtx): void {
   if (!a) return
   ctx.askLine = null
   const side = a.home ? ctx.home : ctx.away
-  pushLine(state, ctx, a.min, 'SUB', side, 'comm.penKickableAsk', { team: teamShort(state, side.teamId) })
+  pushLine(state, ctx, a.min, 'SUB', side, 'comm.penKickableAsk', { team: teamShort(state, side.teamId), ...(ctx.detail ? { ask_k: rotateLine(ctx, PEN_ASK, 'ask_k') } : {}) })
   const e = ctx.detail ? ctx.events[ctx.events.length - 1] : undefined
   if (e && e.k === 'comm.penKickableAsk' && ctx.decision?.fld != null) e.fld = Math.round(ctx.decision.fld)
 }

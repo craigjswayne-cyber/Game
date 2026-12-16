@@ -11,7 +11,7 @@ import { clutchKick } from '../habits'
 import { penReadCut } from '../oppcoach'
 import { teamShort } from './selection'
 import { refFor } from './referee'
-import { TAP_PLAY_W, type MoveInPlay, backTowards, colour, cornerCalls, describeRestart, inShirt, moveTryLine, onField, penPlay, said, styleSalt, tryLine, upOf } from './commentary'
+import { TAP_PLAY_W, type MoveInPlay, backTowards, colour, cornerCalls, describeRestart, inShirt, moveTryLine, onField, penPlay, rotateLine, said, saidOrHeard, styleSalt, tryLine, upOf } from './commentary'
 import { checkFrontRow } from './subs'
 import { describeOffence, describeWarning, manFor } from './discipline'
 import { blowFullTime, blowHalfTime } from './finalize'
@@ -19,7 +19,7 @@ import { fieldChanged, goalKicker } from './field'
 import { incRng } from './day'
 import { type SideCtx, evPts, onRecord } from './side'
 import { tryScorer } from './setup'
-import { CON_LINES, TOUCHLINE_CON, TRY_LINES, TRY_LINES_DERBY, TRY_LINES_WET, UNDER_POSTS, fitReview, fitTryLine } from './lines'
+import { CON_LINES, CON_WIDE, TOUCHLINE_CON, TRY_LINES, TRY_LINES_DERBY, TRY_LINES_WET, UNDER_POSTS, fitReview, fitTryLine } from './lines'
 import { DEPICTS, type LiveCtx, binUntil, pushLine } from './live'
 import { FW_POS } from './energy'
 import { SET_TAP, kickChance, noteKick, takePenaltyShot, markAdj, penMark, penWide } from './kicking'
@@ -260,11 +260,11 @@ export function scoreTry(
     // first and the line after, from one pool, so a fly-half could finish a
     // maul and a prop could "arc outside his man". A line that does not fit
     // his position is swapped after the draw, so the stream is untouched.
-    else tryKey = fitTryLine(tryKey, scorer)
+    else tryKey = fitTryLine(tryKey, scorer, saidOrHeard(ctx))
     // AND THE TRY SHOWN IS THE TRY THAT WAS CHECKED (1.9.21): a touchline
     // check is a try in the corner, offside at the kick a kick through, a
     // knock-on in the build-up a handled try. Swapped after the draw.
-    if (!mt && q) tryKey = fitReview(tryKey, q, scorer)
+    if (!mt && q) tryKey = fitReview(tryKey, q, scorer, saidOrHeard(ctx))
     pushLine(state, ctx, min, 'TRY', side, tryKey, mt ? mt.v : { player: scorer.name }, scorer.id)
     // the debate that follows a tight call comes straight after the try it
     // is about (1.9.12: a hat-trick try that stood put the hat-trick line
@@ -343,8 +343,9 @@ export function scoreTry(
     pushLine(state, ctx, min + 1, 'CON', side, conKey,
       { player: kicker?.name ?? tIn('en', 'comm.theKicker') }, kicker?.id)
   } else {
-    pushLine(state, ctx, min + 1, 'SUB', side, ctx.detail && kicker && ctx.crng() < 0.12 ? 'comm.conPost' : 'comm.conWide',
-      { player: kicker?.name ?? '' }, kicker?.id)
+    const wideKey = ctx.detail && kicker && ctx.crng() < 0.12 ? 'comm.conPost' : 'comm.conWide'
+    pushLine(state, ctx, min + 1, 'SUB', side, wideKey,
+      { player: kicker?.name ?? '', ...(wideKey === 'comm.conWide' && ctx.detail ? { miss_k: rotateLine(ctx, CON_WIDE, 'miss_k') } : {}) }, kicker?.id)
   }
   describeRestart(state, ctx, side)
 }

@@ -1526,6 +1526,11 @@ export interface GameState {
   analyst?: import('../analyst').AnalystRead | null
   /** how often following his read has paid off */
   analystRecord?: { right: number; wrong: number }
+  /** THE COMMENTARY HE HAS HEARD LATELY (QA audit N3, 16 Dec 2026): the
+   *  commentary keys of the manager's last two watched matches, newest last,
+   *  so the next one reaches for lines he has not just heard (match/live.ts
+   *  heard). Words only; an older save without it starts empty. */
+  commHeard?: string[][]
   /** the Matchday game plan already applied to this fixture, and how many of
    *  its reads, so the button cannot stack the same nudges twice (1.8.1) */
   planApplied?: { fx: number; n: number }

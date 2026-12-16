@@ -40,6 +40,21 @@ function remember(ctx: LiveCtx, k: string) {
   r.push(k)
   if (r.length > RECENT_LINES) r.shift()
 }
+/** AND NOT ONE HE HEARD LAST WEEK EITHER (QA audit N3, 16 Dec 2026). The
+ *  memory was one match long, so "Grubber in behind, and X wins the race to
+ *  it!" came up five times in seven matches and the same penalty call eleven.
+ *  ctx.heard holds the lines of the manager's last watched matches
+ *  (GameState.commHeard): of the lines not said in this match, one not heard
+ *  then is chosen while any is left. Same one draw, so neither stream moves,
+ *  and a match with nothing heard (every seeded match) picks as before. */
+function unheard<T>(ctx: LiveCtx, fresh: T[]): T[] {
+  const heard = R2.commText ? ctx.heard : undefined
+  if (!heard || !fresh.length) return fresh
+  const f = fresh.filter(x => !heard.has(x as unknown as string))
+  return f.length ? f : fresh
+}
+/** a line this match or the last ones said, for the swaps made after a draw */
+export const saidOrHeard = (ctx: LiveCtx) => R2.commText ? (k: string) => (ctx.recent ?? []).includes(k) || !!ctx.heard?.has(k) : undefined
 /** THE VERB AGREES WITH THE CALL (QA audit N4, 16 Dec 2026). "The pods with
  *  the back door has been grinding them down": three open-play calls read as
  *  plurals (wide carries, edge runners, pods with the back door). The two
@@ -47,11 +62,26 @@ function remember(ctx: LiveCtx, k: string) {
  *  not, after the draw (commText). */
 const AGREED: Record<string, string> = { 'comm.shapeTry1': 'comm.shapeTry1b', 'comm.shapeMisfire2': 'comm.shapeMisfire2b' }
 const agreed = (k: string) => (R2.commText && AGREED[k]) || k
+/** A LINE THAT CANNOT DRAW, WORDED MORE THAN ONE WAY (QA audit N3). The missed
+ *  conversion and the kickable-penalty call are read by key all over the game
+ *  (the pitch, the highlights, the penalty wait), so they keep their keys and
+ *  carry their wording as a fragment ({miss_k}, {ask_k}). Which wording: the
+ *  first this match has not used and the last matches did not, then the next
+ *  in turn. No dice at all: the calls sit where the commentary's stream
+ *  cannot be touched. */
+export function rotateLine(ctx: LiveCtx, frags: readonly string[], fieldOf: string): string {
+  if (!R2.commText) return frags[0]
+  const used = ctx.events.map(e => (e.v as Record<string, unknown> | undefined)?.[fieldOf]).filter((k): k is string => typeof k === 'string')
+  const inMatch = new Set(used)
+  const fresh = frags.filter(k => !inMatch.has(k))
+  const unheardFresh = fresh.filter(k => !ctx.heard?.has(k))
+  return unheardFresh[0] ?? fresh[0] ?? frags[used.length % frags.length]
+}
 export function said<T>(ctx: LiveCtx, xs: readonly T[]): T {
   const roll = ctx.crng()
   if (xs.length < 2 || typeof xs[0] !== 'string') return xs[Math.floor(roll * xs.length)]
   const recent = ctx.recent ?? []
-  const fresh = xs.filter(x => !(recent as readonly unknown[]).includes(x))
+  const fresh = unheard(ctx, xs.filter(x => !(recent as readonly unknown[]).includes(x)))
   const pool = fresh.length ? fresh : xs
   const pick = pool[Math.floor(roll * pool.length)]
   remember(ctx, pick as string)
@@ -81,7 +111,7 @@ export function tryLine(ctx: LiveCtx, side: SideCtx, pool: readonly string[], sc
   const before = side.score - 5 - opp.score // the try is already on the board
   const roll = ctx.crng()
   const recent = ctx.recent ?? []
-  const fresh = (xs: readonly string[]) => xs.filter(k => !recent.includes(k))
+  const fresh = (xs: readonly string[]) => unheard(ctx, xs.filter(k => !recent.includes(k)))
   let moment: readonly string[] = []
   // late AND it matters: level or within a converted try. A consolation at
   // 5-48 is not 'what a time to find the line'

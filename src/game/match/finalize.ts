@@ -416,6 +416,13 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
     state.in22 = { season: state.season, v: r.v + us.visits, p: r.p + us.pts, ov: r.ov + them.visits, op: r.op + them.pts, m: r.m + 1 }
   }
 
+  // the lines he heard, kept for the next match he watches (QA audit N3):
+  // this match's and the one before, newest last. Words only.
+  if (detail && isUser && ctx.events.length) {
+    const keys = [...new Set(ctx.events.map(e => e.k).filter((k): k is string => !!k && k.startsWith('comm.')))]
+    state.commHeard = [...(state.commHeard ?? []).slice(-1), keys]
+  }
+
   // the morning paper: a proper match report for every game you took charge of
   if (detail && isUser) {
     const usHome = ctx.userSideId === fx.homeId

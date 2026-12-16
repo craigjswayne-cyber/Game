@@ -216,6 +216,10 @@ export interface LiveCtx {
   /** the rain as the commentary last described it (QA audit N2): falling
    *  ('rain'), a drizzle, or not falling ('dry'); words only */
   skyTold?: 'rain' | 'drizzle' | 'dry'
+  /** the commentary the manager heard in his last watched matches (QA audit
+   *  N3, GameState.commHeard): a bank's line he heard then is passed over
+   *  while one he has not heard is left. Words only; the dice draw as ever */
+  heard?: ReadonlySet<string>
   mud?: number
   /** the mud after each tick, for the world view (picture only) */
   mudAt?: number[]
