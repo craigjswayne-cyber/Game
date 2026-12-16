@@ -24,6 +24,7 @@
 import * as THREE from 'three'
 import * as PR from './props'
 import { bx, fl, gableRoof, glassPane, type Parts } from './props'
+import { fillEstate } from './estatefill'
 
 /** the turn that puts a builder's front (-z) towards the camera, at the bottom of the picture */
 export const FACE = -Math.PI / 2
@@ -43,6 +44,8 @@ export interface LandLayout {
   hedged: [number, number, number, number][]
   /** what stands on the plots, [u0, u1, v0, v1]: the trees planted inside each hedge keep clear */
   blocked?: [number, number, number, number][]
+  /** the hole the ground stands in, [u0, u1, v0, v1] */
+  hole: [number, number, number, number]
 }
 
 const ASPHALT = '#55585a', KERB = '#cfc8b8', LINE = '#efece4', PAVING = '#c2b9a6', GRAVEL = '#b9ab8c'
@@ -136,7 +139,8 @@ export function forest(P: Parts, spots: [number, number, number, number?][], rnd
     q.setFromEuler(e.set(0, ry, 0)); at.set(x, y, z); one.set(sx, sy, sz)
     list.push({ m: new THREE.Matrix4().compose(at, q, one) })
   }
-  for (const [u, v, s, most = 3] of spots) {
+  for (const [u, v, s, most0 = 3] of spots) {
+    const most = lite ? 1 : most0
     const x = v, z = -u, col = Math.floor(rnd() * greens.length)
     if (rnd() < 0.18) {
       // a conifer: dark, tall and narrow
@@ -170,7 +174,8 @@ export function forest(P: Parts, spots: [number, number, number, number?][], rnd
     inst(ROUND, m, crowns[i], false)
     inst(CONE, m, cones[i], false)
   })
-  inst(TRUNK, P.mat('#5a3f2b'), trunks, false)
+  // (from above a trunk is barely seen: lighter graphics leaves them out)
+  if (!lite) inst(TRUNK, P.mat('#5a3f2b'), trunks, false)
   if (blobs.length) {
     const bm = new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, opacity: 0.32, depthWrite: false, color: '#000000' })
     const BLOB = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0.05, 0)
@@ -223,9 +228,10 @@ export function estateLand(P: Parts, L: THREE.Group, o: LandLayout, rnd: () => n
   // the corners squared off with a patch of tarmac
   for (const su of [-1, 1]) for (const sv of [-1, 1]) R(su * RU - hw, su * RU + hw, sv * RV - hw, sv * RV + hw, ASPHALT, Y + 0.005)
   // the roads out to the town, off each side of the picture, and their junctions
+  // (out as far as the town's side streets; estatefill.ts carries them on past)
   const exits: [number, number][] = [[-1, 8], [1, -40]]
   for (const [su, v] of exits) {
-    const u0 = su < 0 ? -UE - 40 : RU + hw, u1 = su < 0 ? -RU - hw : UE + 40
+    const u0 = su < 0 ? -RU - 17 : RU + hw, u1 = su < 0 ? -RU - hw : RU + 17
     roadAcross(v, u0, u1)
     // the give-way lines across the end where it meets the ring road
     const ue = su < 0 ? -RU - hw - 1 : RU + hw + 1
@@ -263,7 +269,7 @@ export function estateLand(P: Parts, L: THREE.Group, o: LandLayout, rnd: () => n
   }
 
   // ---- THE RIVER along the top, a towpath on the far bank, two footbridges ----
-  const RC = (VT + (-RV - hw)) / 2 + 1
+  const RC = -RV - hw - 34
   const river = (u: number) => RC + 3.2 * Math.sin(u / 34 + 0.6) + 1.4 * Math.sin(u / 13)
   const RHW = 6.5
   L.add(ribbon(river, RHW + 2.2, -UE - 6, UE + 6, 96, 0.02, paint(BANK)))
@@ -415,31 +421,16 @@ export function estateLand(P: Parts, L: THREE.Group, o: LandLayout, rnd: () => n
     R(pu + 2, pu + 5, RV + hw + 0.7, pv - rz - 1, GRAVEL, 0.05)
   }
 
-  // ---- THE WOODS: every gap filled, in clumps, varied in size and green ----
-  const keepOut: [number, number, number, number][] = [
-    [-RU - hw - 2.5, RU + hw + 2.5, -RV - hw - 2.5, RV + hw + 2.5],      // the ring and all inside it
-    [fc[0] - 2, fc[1] + 2, RV, 160],                                     // the forecourt and the station
-    [pu0 - 2, pu1 + 2, 158, 182], [-UE - 20, UE + 20, ball[0] - 2, 182.5], // the platforms and the line
-    [6, 122, RV, 160.5], [-3, 6, RV, spurV1 + 1],                        // the car park and the spur
-    [-145, -99, 138, 164],                                               // the pond
-    ...exits.map(([su, v]) => [su < 0 ? -UE - 60 : RU, su < 0 ? -RU : UE + 60, v - hw - 3, v + hw + 3] as [number, number, number, number]),
-  ]
-  const bad = (u: number, v: number) => keepOut.some(([a, b, c, d]) => u > a && u < b && v > c && v < d)
-    || Math.abs(v - river(u)) < RHW + 3.4 || Math.abs(v - tow(u)) < 2.4
-    || [-64, 58].some(bu => Math.abs(u - bu) < 3.5 && v < -RV && v > tow(bu))
-  const ph = [rnd() * 6, rnd() * 6, rnd() * 6]
-  const clump = (u: number, v: number) => 0.55 + 0.3 * Math.sin(u * 0.07 + ph[0]) * Math.cos(v * 0.09 + ph[1]) + 0.25 * Math.sin((u + v) * 0.16 + ph[2])
+  // ---- THE REST OF THE PLACE (estatefill.ts): the town, the amenities, the fields, the
+  // sidings and warehouses, the bus corner, tree lines, each plot landscaped, the traffic.
+  // The woods are a fringe at the very edges, no more (Craig, 16 Dec: "fully filled up")
   const spots: [number, number, number, number?][] = []
-  const step = lite ? 6.4 : 5
-  for (let v = VT - 18; v < VB + 22; v += step) for (let u = -UE - 26; u < UE + 26; u += step) {
-    const x = u + (rnd() - 0.5) * step * 0.9, y = v + (rnd() - 0.5) * step * 0.9
-    if (bad(x, y)) continue
-    // the bands at the very top and bottom are woodland; elsewhere trees stand in clumps
-    const deep = y < tow(x) - 3 || y > 183 || Math.abs(x) > RU + hw + 6
-    if (!deep && clump(x, y) < 0.42) continue
-    // deep in the woods one or two crowns a tree is enough: only the tops are seen
-    spots.push([x, y, 1.2 + rnd() * 0.7, deep ? 2 : 3])
-  }
+  fillEstate({ P, L, rnd, lite, R, B, at, disc, ring, roadAcross, spots, taken: [] }, {
+    RU, RV, hw, UE, VT, VB, river, RHW, tow, exits, hedged: o.hedged, blocked: o.blocked ?? [],
+    pathU: o.crossU, pathV: o.crossV, hole: o.hole,
+  })
+  // the pond, the station and its car park keep a few trees round them
+  for (const [u, v] of [[-146, 140], [-144, 160], [-102, 140], [-100, 162], [124, 162], [2, 162], [-4, 140]] as const) spots.push([u, v, 0.95, 3])
   // the ones the plan asks for, and trees inside each hedge wherever the plot is clear
   for (const t of o.extraTrees) spots.push(t)
   const busy = o.blocked ?? []
@@ -455,4 +446,7 @@ export function estateLand(P: Parts, L: THREE.Group, o: LandLayout, rnd: () => n
     for (let v = v0 + inset + gs; v < v1 - inset - 0.01; v += gs) { try_(u0 + inset, v); try_(u1 - inset, v) }
   }
   for (const obj of forest(P, spots, rnd, lite)) L.add(obj)
+  // lighter graphics: the land round the plots throws no shadow, only the club's buildings and
+  // the ground do (the shadow pass is most of what a weak phone pays for the picture)
+  if (lite) L.traverse(m => { m.castShadow = false })
 }

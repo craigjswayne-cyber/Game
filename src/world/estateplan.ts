@@ -78,7 +78,7 @@ const PATH = '#bdb39f', PAD = '#7d9c4a', PLOT = '#7aa24a'
 // THE RING ROAD round the plots (centre lines), its width, and how far the land reaches:
 // the woods at the sides, the river above, the station and the railway below
 const RW = 8, RU = CU1 + 8, RVR = RV1 + 8
-const UE = RU + 18, VT = -RVR - 56, VB = 196
+const UE = RU + 34, VT = -RVR - 74, VB = 218
 
 export function estatePlan(P: Parts, F: FacLevels, seat: string, trim: string, building: SiteId | null, style: EstateStyle | undefined,
   ground: { x0: number; x1: number; z0: number; z1: number }, kit: PlanKit): { group: THREE.Group; plots: Plot[]; extent: PlanOut } {
@@ -310,7 +310,7 @@ export function estatePlan(P: Parts, F: FacLevels, seat: string, trim: string, b
       crossU: [-(HU / 2 + G / 2), HU / 2 + G / 2], crossV: [-(HV / 2 + G / 2), HV / 2 + G / 2],
       extraTrees: inside,
       hedged: [PLAN_CELLS.tl, PLAN_CELLS.tc, PLAN_CELLS.tr, PLAN_CELLS.ml, PLAN_CELLS.mr, PLAN_CELLS.bl, PLAN_CELLS.br],
-      blocked,
+      blocked, hole: [-HU / 2, HU / 2, -HV / 2, HV / 2],
     }, kit.rnd, !!kit.lite)
   }
 
