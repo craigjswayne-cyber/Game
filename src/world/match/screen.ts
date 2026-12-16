@@ -1483,7 +1483,7 @@ root.querySelector('[data-act=speed]')!.addEventListener('click', () => {
 let touch: Touchline | undefined = undefined
 /** a replacement asked for in play, waiting on the next stoppage (below) */
 let subAsk = false
-touch = createTouchline({ g, runner, actions: o.actions, match: $('.match'), pause: setPaused, changed: () => { buildClips(); touch?.status() }, waiting: () => subAsk })
+touch = createTouchline({ g, runner, actions: o.actions, match: $('.match'), pause: setPaused, changed: () => { buildClips(); touch?.status() }, waiting: () => subAsk, askSquad: o.subsAtStoppage ? () => squadTap(true) : undefined })
 // the match menu: the game's own (line-ups, the room, who did what)
 /** PLAY ON TO THE STOPPAGE (1.9.21, store toStoppage; feedback of 8 Dec 2026:
  *  "if you make a change before, you already know who gets the yellow"). The
@@ -1533,8 +1533,12 @@ function showAsk() {
   touch?.status()
 }
 function openBench() { toStoppage(); touch?.openSquad() }
-$('[data-act=squad]').addEventListener('click', () => {
+/** a tap on Squad, or on the assistant's note about a tiring man (`keep`: the note
+ *  only ever asks, it never takes an ask back). Every way in to the bench in play
+ *  comes through here (QA E3: the note used to open it at once, mid-phase). */
+function squadTap(keep = false) {
   if (o.subsAtStoppage && !touch?.busy() && htHold <= 0 && !deadBall()) {
+    if (keep && subAsk) return
     subAsk = !subAsk
     askAt = storyAt
     if (subAsk && paused) setPaused(false)
@@ -1543,7 +1547,8 @@ $('[data-act=squad]').addEventListener('click', () => {
   }
   if (subAsk) { subAsk = false; showAsk() }
   openBench()
-})
+}
+$('[data-act=squad]').addEventListener('click', () => squadTap())
 /** each frame: an ask waiting on the ball going dead (a sheet of the match's own, half
  *  time or an injury, answers it: each has the replacements in it) */
 function askAtStop() {
@@ -1738,6 +1743,9 @@ if (o.probe) {
     at: () => storyAt,
     length: () => events.length,
     mode: () => mode,
+    /** the ball is dead now (the Squad puck opens the bench at once), and line i stops the game (scripts/subsstopprobe.mjs) */
+    dead: () => deadBall(),
+    stopLine: (i: number) => isStoppage(events[i]),
     busy: () => !!touch?.busy() || !!walk?.busy(),
     half: () => htHold > 0,
     toStop: () => { walk?.cancel(); while (!runner.stop()) playOn(events.length + 20); clearHalfTime(); mode = 'story'; storyAt = events.length; ci = clips.length; restarted = restarted || secondHalfAt(events[storyAt - 1]?.min ?? 0); story(storyAt - 1); $('.match').classList.add('story-on') },

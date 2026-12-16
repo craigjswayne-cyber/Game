@@ -139,6 +139,11 @@ export interface TouchlineDeps {
   changed: () => void
   /** a replacement is asked for and waits on the next stoppage (screen.ts subAsk) */
   waiting?: () => boolean
+  /** ASK FOR THE BENCH THE WAY THE SQUAD PUCK DOES (2.0.0, QA E3): the note about a
+   *  tiring man goes through the screen's rule for replacements at a stoppage
+   *  (release2 subsAtStoppage), so in open play it is an ask and the bench opens
+   *  only once the ball is dead. Absent: the bench at once, as 1.9.21. */
+  askSquad?: () => void
 }
 export interface Touchline {
   /** the story has told everything played: open whatever the match is waiting on */
@@ -648,7 +653,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     row.querySelector('b')!.textContent = input.value
     input.setAttribute('aria-valuetext', `${input.value}: ${sliderReadout(key, dials[key])}`)
   })
-  nudge.addEventListener('click', () => { nudge.hidden = true; openSquad() })
+  nudge.addEventListener('click', () => { nudge.hidden = true; if (d.askSquad) d.askSquad(); else openSquad() })
 
   // ---- the stops ----
   const userInj = (e: MatchEvent) => !!ctx.userSideId && e.teamId === ctx.userSideId && e.playerId != null
