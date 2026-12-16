@@ -14,7 +14,7 @@ Version 2.0.0, Play versionCode 85. Baseline: 1.9.21, code 84, the last release 
 - Accept the two near-misses: favprobe close games 23.3% against a floor of 24, and decisionprobe's quick team-talk 3.96 against a band starting at 4.0 (the full decisionprobe run passes at 4.11).
 - Approve the probe harness changes: packprobe, adaptprobe and decisionprobe dealt their worlds as before M8; fatiguecap at 1,000 matches a row (600 quick), same bound.
 - Keep M8 (random starting fitness) and M2 (the philosophy clash).
-- Keep the ground style chooser free (see "The ground style chooser" below: built, held for now).
+- Keep the ground style chooser free (see "The ground style chooser" below: with the grounds work).
 - Planned for the first update after launch (2.0.1): more variety in the moves, smoother moves, and more commentary written from match transcriptions Craig will send (plumbing ready: docs/commentary-bank.md).
 
 ## Release notes (for the stores)
@@ -98,7 +98,7 @@ Proof: `npx vite-node scripts/release2probe.ts`. With every switch off the seede
 
 ### Left on v2.0-conditions (not in 2.0.0)
 
-The 2.0 menu redesign (Home, Tactics, Transfers, Finances, Staff, Training, kit, type, boxes); the office; move packs; the board's target ladder; the analyst's hedged hint; Team of the week by round; surname particles in the menus (the match uses them); Saracens' black and gold; the estate style chooser (a Pro Manager perk in 2.0, flag off in 2.0.0; Craig wants it free, held, see below); the help centre.
+The 2.0 menu redesign (Home, Tactics, Transfers, Finances, Staff, Training, kit, type, boxes); the office; move packs; the board's target ladder; the analyst's hedged hint; Team of the week by round; surname particles in the menus (the match uses them); Saracens' black and gold; the estate style chooser (a Pro Manager perk in 2.0, flag off in 2.0.0; Craig wants it free, with the grounds work, see below); the help centre.
 
 ## Results (the match rules move them on purpose)
 
@@ -223,7 +223,7 @@ On v2.0-lite after the step 3 merge, each its own commit. Shots in /home/claude/
 
 ### The ground style chooser
 
-It exists (src/game/estatestyle.ts, the chooser in src/ui/GroundView.tsx, behind `ESTATE_STYLE_FLAG = false`, with keeping a style tied to Pro Manager). Not switched on for 2.0.0: another agent is rebuilding the Infrastructure grounds view this week and asked that it is not touched. Making it free is a small change once that lands: a release2 switch read in place of the flag, stylesOwned() true with it on, and Infrastructure passing onStyle to GroundView.
+It exists (src/game/estatestyle.ts, the chooser in src/ui/GroundView.tsx, behind `ESTATE_STYLE_FLAG = false`, with keeping a style tied to Pro Manager). Making it free for everyone has moved to the grounds work (the agent rebuilding the Infrastructure grounds view this week), so it lands with that: a release2 switch read in place of the flag, stylesOwned() true with it on, and Infrastructure passing onStyle to GroundView.
 
 ## Checks
 
@@ -263,7 +263,7 @@ Each item with its proof (15 Dec, the release build, the test billing bridge the
 
 ## Launch checklist: what still needs Craig
 
-- The ground style chooser: say when the grounds rework is in, so it can be switched on free (above).
+- The ground style chooser, free: comes with the grounds work (above).
 - Store screenshots: the old set shows the 1.9.x title and match. New ones wanted: the 3D match (walk-out, a try, full time), the 3D grounds on Infrastructure, the new title with the logo. Candidates at 390x844 in /home/claude/shared/lite-shots/. The logo for the listing art: /home/claude/shared/brand/phase-logo.png (transparent, 859x381) and phase-logo.webp. App icons are unchanged (the green ball).
 - Store listing text: the short release notes above; the description could add "your club's ground in 3D" and "weather that changes the match".
 - Permissions: none new. three.js is JavaScript; no plugin, no native code, no new Android or iOS permission. WebGL needs none.
