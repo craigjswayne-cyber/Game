@@ -1,16 +1,18 @@
 import { useEffect } from 'react'
 import { useVisitState } from '../visitState'
 import { noteStep } from '../../game/firststeps'
-import { DataTable } from '../DataTable'
+import { DataTable, type SortState } from '../DataTable'
 import { useStore } from '../../store'
 import { teamShort } from '../../game/matchEngine'
-import { fixtureDate, type Player } from '../../game/model'
+import { POS_ORDER, fixtureDate, type Player } from '../../game/model'
 import { CrestT, Mark, PosBadge, SectionTitle, Stars } from '../components'
 import { acadLeagueName, acadStandings, academySquad, academyStrength, academyXV, ensureAcademyLeague, ACADEMY_SIZE } from '../../game/academy'
 import { ord, t } from '../../game/i18n'
 import { scoutPa } from '../../game/scout'
 import { rowNavTr } from '../rowNav'
 import { acc } from '../accent'
+
+type AcadSort = 'best' | 'pos' | 'name' | 'age' | 'ca' | 'apps' | 'form'
 
 /** The academy section: the squad, the A League table, and the fixtures.
  *
@@ -28,6 +30,14 @@ export default function Academy() {
   // a visit here is the first season checklist's "check the academy" (firststeps.ts)
   useEffect(() => { if (noteStep(game, 'academy')) touch() }, [game, touch])
   const [tab, setTab] = useVisitState<'squad' | 'table' | 'fixtures'>('tab', 'squad')
+  // SORT BY THE HEADINGS, AS THE SQUAD LIST DOES (fan report, 2.0.0: "Being
+  // able to sort the academy team by rating, position or age across the
+  // top"). Same buttons, same arrow, same first direction per column as
+  // Squad.tsx, kept for the visit like every other table. Every heading is a
+  // 44px target: the row is 44 tall (th-tall) and the short columns 44 wide. 'best' is the order
+  // the list always had (ability with potential), with no heading lit.
+  const [sort, setSort] = useVisitState<AcadSort>('sort', 'best')
+  const [desc, setDesc] = useVisitState('desc', false)
 
   const club = game.clubs[game.userClubId]
   // an old save arriving here for the first time gets its A League built now.
@@ -38,6 +48,25 @@ export default function Academy() {
 
   const squad = academySquad(game, club)
   const xv = new Set(academyXV(game, club).map(p => p.id))
+  const apps = (p: Player) => (p.stats.acadApps ?? 0) + p.stats.apps
+  const dir = desc ? -1 : 1
+  const best = (a: Player, b: Player) => b.ca + scoutPa(game, b) / 2 - (a.ca + scoutPa(game, a) / 2)
+  const sorted = [...squad].sort((a, b) => {
+    switch (sort) {
+      // the shirt order, 1 to 15, not the alphabet; the better man first within it
+      case 'pos': return (POS_ORDER.indexOf(a.pos) - POS_ORDER.indexOf(b.pos) || b.ca - a.ca) * dir
+      case 'name': return a.name.localeCompare(b.name) * dir
+      case 'age': return (a.age - b.age || best(a, b)) * dir
+      case 'ca': return (b.ca - a.ca || best(a, b)) * dir
+      case 'apps': return (apps(b) - apps(a) || best(a, b)) * dir
+      case 'form': return (b.form - a.form || best(a, b)) * dir
+      default: return best(a, b)
+    }
+  })
+  const sortState: SortState = {
+    key: sort, desc,
+    onSort: k => { if (sort === k) setDesc(!desc); else { setSort(k as AcadSort); setDesc(false) } },
+  }
   const coach = game.staffPeople?.academyCoach?.name
   const level = game.staff?.academyCoach ?? 0
   const me = game.userClubId
@@ -77,15 +106,15 @@ export default function Academy() {
           <SectionTitle sub={t('report.acInXV', { n: squad.filter(p => xv.has(p.id)).length })}>{t('report.acScholars')}</SectionTitle>
           {squad.length ? (
             <div className="tblwrap">
-              <DataTable<Player> rows={[...squad].sort((a, b) => b.ca + scoutPa(game, b) / 2 - (a.ca + scoutPa(game, a) / 2))}
+              <DataTable<Player> rows={sorted} sort={sortState} focusKey="acad" headClass="th-tall" className="acad-squad"
                 rowKey={p => p.id} rowProps={p => ({ ...rowNavTr(() => go('player', p.id)), style: { cursor: 'pointer' } })}
                 cols={[
-                  { id: 'pos', head: t('squad.colPos'), cell: p => <PosBadge pos={p.pos} /> },
-                  { id: 'name', head: t('squad.colName'), className: 'name', cell: p => <>{p.name}{p.injury && <> <Mark name="medical" color="var(--danger)" title={t('selection.injured')} /></>}</> },
-                  { id: 'age', head: t('report.acColAge'), align: 'right', td: () => ({ className: 'muted' }), cell: p => p.age },
-                  { id: 'ability', head: t('transfers.colAbility'), cell: p => <Stars ca={p.ca} /> },
-                  { id: 'apps', head: t('report.acColApps'), align: 'right', cell: p => (p.stats.acadApps ?? 0) + p.stats.apps },
-                  { id: 'form', head: t('report.acColForm'), align: 'right', cell: p => p.form.toFixed(1) },
+                  { id: 'pos', head: t('squad.colPos'), sort: 'pos', ascFirst: true, cell: p => <PosBadge pos={p.pos} /> },
+                  { id: 'name', head: t('squad.colName'), className: 'name', sort: 'name', ascFirst: true, cell: p => <>{p.name}{p.injury && <> <Mark name="medical" color="var(--danger)" title={t('selection.injured')} /></>}</> },
+                  { id: 'age', head: t('report.acColAge'), width: 44, align: 'right', sort: 'age', ascFirst: true, td: () => ({ className: 'muted' }), cell: p => p.age },
+                  { id: 'ability', head: t('transfers.colAbility'), sort: 'ca', cell: p => <Stars ca={p.ca} /> },
+                  { id: 'apps', head: t('report.acColApps'), width: 44, align: 'right', sort: 'apps', cell: p => apps(p) },
+                  { id: 'form', head: t('report.acColForm'), width: 44, align: 'right', sort: 'form', cell: p => p.form.toFixed(1) },
                   { id: 'xv', align: 'right', td: () => ({ className: 'muted' }), cell: p => (xv.has(p.id) ? t('report.acXV') : '') },
                 ]} />
             </div>
