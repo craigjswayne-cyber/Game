@@ -3,6 +3,8 @@
 // (ageing, intake, contracts, squads, development, awards, review, national,
 // finance, competitions, registry, pledges). The names below are re-exported
 // so every caller keeps importing from './rollover'.
+import { R2 } from './release2'
+import { aiFreeAgents } from './rivalbids'
 import { reviewNatWindow } from './natwin'
 import { applyShoestring, proCheck } from './prochallenge'
 import { closeAcademySeason, topUpAcademy } from './academy'
@@ -349,4 +351,9 @@ export function rebuildSeason(state: GameState) {
   state.tryOfSeason = null // the new season starts its own reel
   challengeCheck(state)
   proCheck(state) // Pro challenges: won, run out, or void (prochallenge.ts)
+  // THE SUMMER'S FREE AGENTS GO FIRST (release2 eliteFreeAgents; QA M6): the
+  // men released at the rollover (contracts up, the cap, the debts) are what
+  // the boards' summer is for, so they look twice before the first week, on
+  // the new season's budgets, under aiFreeAgents' own tests
+  if (R2.eliteFreeAgents) { aiFreeAgents(state, '|summer1'); aiFreeAgents(state, '|summer2') }
 }

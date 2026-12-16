@@ -1,3 +1,4 @@
+import { R2 } from './release2'
 import { windowOpen } from './window'
 import { userCap, userWageBudget } from './grants'
 import { LEDGER_WEEKS, fmtMoney, fmtWage, type Club, type GameState, type Player } from './model'
@@ -264,7 +265,12 @@ function trimToCap(state: GameState, club: Club) {
     // fired: the only brake was the three-a-summer cap (CAP-01, 1.6.5)
     const seniorCount = club.players.filter(id => { const p = state.players[id]; return p && !(p.acad && !p.demoted) }).length
     if (seniorCount <= CAP_FLOOR || !seniors.length) break
-    const going = seniors[0]
+    // NOT THE STARS FIRST (release2 eliteFreeAgents; QA M6): the highest
+    // earner went whoever he was, which put men rated 85 to 92 into the pool
+    // every summer. A board under the cap lets the dearest man outside its
+    // best eight go, and a top man only when nobody else is left to cut.
+    const best8 = R2.eliteFreeAgents ? new Set(seniors.slice().sort((a, b) => b.ca - a.ca).slice(0, 8).map(p => p.id)) : null
+    const going = (best8 && seniors.find(p => !best8.has(p.id))) || seniors[0]
     club.players = club.players.filter(id => id !== going.id)
     club.tactic.lineup = club.tactic.lineup.map(id => (id === going.id ? null : id))
     if (club.captain === going.id) club.captain = null

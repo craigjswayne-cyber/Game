@@ -97,6 +97,10 @@
  *   longKicks      S3: penalty kicks from 45 m and beyond succeed less.
  *   nationsTrophy  S5: the Nations Trophy's champion is not a two-horse script.
  *   redWarning     O2: the board's red warning sees across the season's end.
+ *   freeAgentPool  M6, Craig 16 Dec: "more free agents of lower quality just
+ *                  to make it harder to find the good players": journeymen,
+ *                  released academy men and veterans in the pool (fapool.ts),
+ *                  refreshed through the season, retiring when long unsigned.
  *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
@@ -139,6 +143,7 @@ export interface Release2 {
   longKicks: boolean
   nationsTrophy: boolean
   redWarning: boolean
+  freeAgentPool: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -173,6 +178,7 @@ export const RELEASE2_PRESETS = {
     longKicks: true,
     nationsTrophy: true,
     redWarning: true,
+    freeAgentPool: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -193,6 +199,7 @@ export const RELEASE2_PRESETS = {
     longKicks: false,
     nationsTrophy: false,
     redWarning: false,
+    freeAgentPool: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -213,6 +220,7 @@ export const RELEASE2_PRESETS = {
     longKicks: false,
     nationsTrophy: false,
     redWarning: false,
+    freeAgentPool: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -233,6 +241,7 @@ export const RELEASE2_PRESETS = {
     longKicks: true,
     nationsTrophy: true,
     redWarning: true,
+    freeAgentPool: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -253,6 +262,7 @@ export const RELEASE2_PRESETS = {
     longKicks: false,
     nationsTrophy: false,
     redWarning: false,
+    freeAgentPool: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

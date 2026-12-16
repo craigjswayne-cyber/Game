@@ -37,6 +37,7 @@
  * season; nothing is drawn from the shared weekly rng, so the match stream and
  * the fingerprint are untouched. New state is optional and cleaned in migrate.
  */
+import { R2 } from './release2'
 import { starWage } from './stars'
 import type { Club, GameState, Player, Pos } from './model'
 import { XV_SLOTS, absWeek, careerRows, fmtMoney, fmtWage, isMyClub, leagueTier } from './model'
@@ -441,17 +442,24 @@ const FREE_CUT = 0.85
  * going is a little over a third in a window week and about one in eight in
  * any other, so the manager can still beat them to him, but not at leisure.
  */
-export function aiFreeAgents(state: GameState): void {
+export function aiFreeAgents(state: GameState, salt = ''): void {
   // a free agent has no registration to move, so he can sign in any week;
   // boards do most of it in the windows, when they are looking anyway
-  const chance = windowOpen(state.week) ? 0.35 : 0.12
+  // GOOD FREE AGENTS GO QUICKLY (release2 eliteFreeAgents; QA M6, 16 Dec):
+  // 25 to 35 men rated 75 and up sat in the pool at every season's start,
+  // some of them 85 to 92, for the manager to sign for a wage. Any man of 75
+  // and up is now looked at, not only stars and internationals, and more
+  // often (half the window weeks, a quarter of the rest); the club must still
+  // start him and carry his wage, so the economy's guard below is unchanged.
+  const elite = R2.eliteFreeAgents
+  const chance = windowOpen(state.week) ? (elite ? 0.5 : 0.35) : (elite ? 0.25 : 0.12)
   const pool = Object.values(state.players)
     // and a current international, from 75 (1.9.21): a capped man out of
     // contract was left for the manager alone below the star line
     .filter(p => !p.clubId && !p.retiring && !p.acad && p.age <= 33 &&
-      (p.ca >= FREE_MIN_CA || (p.ca >= FREE_INTL_CA && (p.sq26 || (p.caps ?? 0) >= 5))))
+      (p.ca >= FREE_MIN_CA || (p.ca >= FREE_INTL_CA && (elite || p.sq26 || (p.caps ?? 0) >= 5))))
     .sort((a, b) => b.ca - a.ca || a.id - b.id)
-  const tries = pool.slice(0, 30).filter(p => rand(`fa|${state.seed}|${p.id}|${state.season}|${state.week}`) < chance)
+  const tries = pool.slice(0, elite ? 45 : 30).filter(p => rand(`fa|${state.seed}|${p.id}|${state.season}|${state.week}${salt}`) < chance)
   if (!tries.length) return
   const clubs = Object.values(state.clubs).filter(c => !isMyClub(state, c.id) && !embargoed(state, c.id) &&
     seniorsOf(state, c) < SQUAD_LIMIT && clubIntent(state, c) !== 'breakup')

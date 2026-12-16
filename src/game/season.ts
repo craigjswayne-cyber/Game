@@ -1,3 +1,4 @@
+import { freeAgentPoolWeek } from './fapool'
 import { testNoise } from './natnoise'
 import { talkbackWeek } from './talkback'
 import { leavingWeek } from './leaving'
@@ -2345,6 +2346,7 @@ If you go, your assistant takes your national side for the duration. Nobody prep
   aiYouthHunt(state)
   aiFreeAgents(state)
   aiProspectSignings(state) // the unattached gems (hoard.ts)
+  freeAgentPoolWeek(state) // journeymen in the pool (fapool.ts, release2 freeAgentPool)
   yield
   aiSummerMarket(state)
   yield

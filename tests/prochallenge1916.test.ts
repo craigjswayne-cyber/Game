@@ -38,7 +38,12 @@ const fresh = () => newGame(CLUB, 'Audit', SEED)
 const started = (id: ProChallengeId) => { const g = fresh(); startProChallenge(g, id); return g }
 const clone = (g: GameState): GameState => structuredClone(g)
 const seniors = (g: GameState) => g.clubs[g.userClubId].players.map(id => g.players[id]).filter((p): p is Player => !!p && !p.acad)
+// With release2 freeAgentPool the day-one pool is 420 deep (fapool.ts), and a
+// clone of the world for each man took these tests past their time. The rule
+// is the same for every man, so: the best 60 by rating (every man the 1.9.16
+// pool held, and the ones a manager would want) and every tenth of the rest.
 const freeAgents = (g: GameState) => Object.values(g.players).filter(p => p.clubId == null && !p.retiring)
+  .sort((a, b) => b.ca - a.ca || a.id - b.id).filter((_, i) => i < 60 || i % 10 === 0)
 const has = (g: GameState, pid: number) => g.clubs[g.userClubId].players.includes(pid)
 const PRO_ACADEMY = () => t('reply.proAcademy')
 const PRO_NOFUNDS = () => t('reply.proNoFunds')

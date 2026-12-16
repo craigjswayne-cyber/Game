@@ -382,6 +382,9 @@ export interface Player {
   poty?: number
   /** in the academy squad - hidden from first-team auto-selection until promoted */
   acad?: boolean
+  /** release2 freeAgentPool (fapool.ts): the absolute week he was first seen
+   *  without a club; a long-unsigned journeyman retires from it */
+  faSince?: number
   /** The season he joined an academy, as an intake scholar (1.8.1). The summer
    *  decision reads it: a first-year is signed or released at the end of his
    *  first season. Absent on anybody who arrived before it was stamped. */
