@@ -18,6 +18,7 @@ import { fileFindings } from '../../game/matchfindings'
 import { fileEvidence } from '../../game/evidence'
 import { noteUse } from '../../game/usage'
 import type { GetState, SetState, Store } from '../types'
+import { setMatchTicker } from '../../ui/matchPrefs'
 
 /** Where in which match the last in-match tactics change was counted (usage.ts). */
 let lastLiveTactics = ''
@@ -655,6 +656,9 @@ export const matchSlice = (set: SetState, get: GetState) => ({
     // standing answer for next week rather than a one-off. Written here, not
     // inside the set() updater, which must not change anything it is handed.
     if (game) game.viewPref = { ...(game.viewPref ?? {}), [liveMatch.fixture.compId]: mode }
+    // and this device's, for every match after it (Craig, 16 Dec: settings remembered
+    // each time a game is played; ui/matchPrefs.ts ticker)
+    setMatchTicker(mode)
     set(s => (s.liveMatch ? { liveMatch: { ...s.liveMatch, mode }, tick: s.tick + 1 } : {}))
     // viewPref is on GameState and is meant to be a STANDING answer - the
     // comment above says so - but nothing wrote it, so "remembered for the

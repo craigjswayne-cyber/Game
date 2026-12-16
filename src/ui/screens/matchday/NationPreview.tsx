@@ -16,7 +16,7 @@ import { rowNavTr } from '../../rowNav'
 import { SPEECHES, type SpeechId, ViewPicker } from './prematch'
 import { Veil } from '../../Veil'
 import { acc } from '../../accent'
-import { readMatchPrefs } from '../../matchPrefs'
+import { readMatchPrefs, setMatchTicker, watchView } from '../../matchPrefs'
 import { canDraw } from '../../../world/device'
 import { AnalystReport, NatCaptain, NatPlanDials, WalkOut } from './TestDay'
 import { NatBand } from '../../NatOccasion'
@@ -57,9 +57,12 @@ export function NationPreview({ fxId }: { fxId: number }) {
   const { touch } = useStore.getState()
 
   // a Test week gets the same choice as a club week (F5)
-  const view = game.viewPref?.[fx.compId] ?? 'full'
+  // full or big moments is this device's (matchPrefs ticker, Craig 16 Dec: remembered
+  // every match); Instant result stays the career's, per competition
+  const view = watchView(game.viewPref, fx.compId)
   const setView = (v: 'full' | 'highlights' | 'instant') => {
     game.viewPref = { ...(game.viewPref ?? {}), [fx.compId]: v }
+    if (v !== 'instant') setMatchTicker(v)
     touch()
   }
 

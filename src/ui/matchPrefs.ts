@@ -21,13 +21,23 @@
  *               ticker, and the classic screen is the one they were written
  *               for. ?match=classic or ?match=3d chooses for this page.
  *
+ *   ticker      what the ticker stops for, 'full' (every line) or 'highlights'
+ *               (big moments). Craig, 16 Dec 2026: "Make sure if someone selects a
+ *               setting in the settings menu it remembers each time a game is
+ *               played." It was kept per competition in the career (viewPref), so
+ *               a cup tie, a Test or another save opened on Full commentary again;
+ *               now it is this device's, like the rest. Instant result stays the
+ *               career's, per competition (viewPref), as it is a choice not to
+ *               watch at all (watchView below).
+ *
  * The overlay and condition-ring switches belonged to the always-on pitch and
  * went with it.
  */
 export type MatchScreenPref = '3d' | 'classic'
-export type MatchPrefs = { highlights: 'key' | 'extended'; bigText: boolean; speed: 0 | 1 | 2; screen: MatchScreenPref }
+export type MatchTicker = 'full' | 'highlights'
+export type MatchPrefs = { highlights: 'key' | 'extended'; bigText: boolean; speed: 0 | 1 | 2; screen: MatchScreenPref; ticker: MatchTicker }
 const KEY = 'phase.matchPrefs'
-const DEFAULTS: MatchPrefs = { highlights: 'key', bigText: true, speed: 1, screen: '3d' }
+const DEFAULTS: MatchPrefs = { highlights: 'key', bigText: true, speed: 1, screen: '3d', ticker: 'full' }
 /** ?match=3d or ?match=classic, for this page only */
 function screenParam(): MatchScreenPref | null {
   try { const m = /[?&]match=(3d|classic)\b/.exec(location.search); return m ? m[1] as MatchScreenPref : null } catch { return null }
@@ -44,6 +54,7 @@ export function readMatchPrefs(): MatchPrefs {
       bigText: typeof raw.bigText === 'boolean' ? raw.bigText : DEFAULTS.bigText,
       speed: raw.speed === 0 || raw.speed === 2 ? raw.speed : DEFAULTS.speed,
       screen: screenParam() ?? (raw.screen === 'classic' || raw.screen === '3d' ? raw.screen : screenDefault()),
+      ticker: raw.ticker === 'highlights' ? 'highlights' : 'full',
     }
   } catch { return { ...DEFAULTS, screen: screenParam() ?? screenDefault() } }
 }
@@ -69,3 +80,13 @@ export function onMatchScreen(fn: (screen: MatchScreenPref) => void): () => void
 /** set (sessionStorage) when the 3D screen handed a match to the classic one because
  *  the phone could not keep up; the classic screen says so once and clears it */
 export const SLOW_NOTE = 'phase.slowFallback'
+
+/** HOW A MATCH IS WATCHED, as the match day screens offer it: Instant result where
+ *  the career chose it for this competition, otherwise this device's ticker choice */
+export function watchView(viewPref: Record<string, 'full' | 'highlights' | 'instant'> | undefined, compId: string): 'full' | 'highlights' | 'instant' {
+  return viewPref?.[compId] === 'instant' ? 'instant' : readMatchPrefs().ticker
+}
+/** the ticker choice, kept on this device (Match settings, the match day chooser) */
+export function setMatchTicker(ticker: MatchTicker) {
+  writeMatchPrefs({ ...readMatchPrefs(), ticker })
+}

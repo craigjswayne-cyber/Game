@@ -221,6 +221,22 @@ On v2.0-lite after the step 3 merge, each its own commit. Shots in /home/claude/
 - News: Next unread, with the count, sits between the arrows in place of "6 of 10"; with nothing unread the position shows as before and Clear read stays below. 44 px tall.
 - Commentary bank for 2.0.1: docs/commentary-bank.md, docs/commentary-bank-template.csv and scripts/importcomm.ts (no new lines).
 
+### 16 Dec: half time and settings that stay (Craig, 08:21)
+
+- No commentary at half time or the hour on the 3D match ("Remove commentary from the half time bit"): the half-time sheet stands alone and now runs down to the controls (412x915: 657 px tall, was 393 with the log under it). Full time keeps its scrollable commentary under the review. The classic screen's half time is unchanged.
+- Settings that stay ("Make sure if someone selects a setting in the settings menu it remembers each time a game is played"). Two faults found and fixed: what the ticker stops for (Full commentary or Big moments) was kept per competition in the career, so a cup tie, a Test or another save opened on Full commentary again; and any later choice in the same sheet wrote the sheet's stale copy back over it. It is now this device's, and each choice is written over what is stored. scripts/settingspersist.mjs checks every setting across the next match, a reload, another career and the classic screen (in suite.sh BROWSER).
+- Where each setting lives:
+
+| setting | kept |
+|---|---|
+| commentary speed, what the ticker stops for, highlights (key or extended), large commentary, match screen (the ground or classic) | this device (localStorage phase.matchPrefs), every career |
+| sound and buzz | this device (rm-sound) |
+| haptics | this device (rm-haptics) |
+| lighter graphics, reduce motion | this device (rm-lite, rm-motion) |
+| floodlights, skin, text size, language, opening titles | this device |
+| manager's pronouns | the career, and this device as the default for a new career |
+| Instant result (not watching a competition's matches) | the career, per competition |
+
 ### The ground style chooser
 
 It exists (src/game/estatestyle.ts, the chooser in src/ui/GroundView.tsx, behind `ESTATE_STYLE_FLAG = false`, with keeping a style tied to Pro Manager). Making it free for everyone has moved to the grounds work (the agent rebuilding the Infrastructure grounds view this week), so it lands with that: a release2 switch read in place of the flag, stylesOwned() true with it on, and Infrastructure passing onStyle to GroundView.

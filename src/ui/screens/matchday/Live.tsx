@@ -134,7 +134,9 @@ export function Live() {
   const [preSeen, setPreSeen] = useState(false)
   const tablet = useTablet()
   const [prefs, setPrefs] = useState(readMatchPrefs)
-  const setPref = (p: Partial<MatchPrefs>) => setPrefs(o => { const n = { ...o, ...p }; writeMatchPrefs(n); return n })
+  // written over what is stored, not over this screen's copy: a choice made elsewhere since
+  // it opened (the ticker, the screen) must not be put back (settingspersist.mjs)
+  const setPref = (p: Partial<MatchPrefs>) => setPrefs(o => { writeMatchPrefs({ ...readMatchPrefs(), ...p }); return { ...o, ...p } })
   const speedIdx = prefs.speed
   const setSpeedIdx = (i: number) => setPref({ speed: i === 0 || i === 2 ? i : 1 })
   const tickerRef = useRef<HTMLDivElement>(null)

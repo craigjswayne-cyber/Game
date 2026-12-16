@@ -32,6 +32,7 @@ import { SPEECHES, type SpeechId, ViewPicker } from './prematch'
 import { WEATHER_ICON, weatherWord } from './weather'
 import { Veil } from '../../Veil'
 import { acc, accLine } from '../../accent'
+import { setMatchTicker, watchView } from '../../matchPrefs'
 
 /**
  * ---- THE BRIEFING IS A PAGE, NOT A DOSSIER (1.9.16) ----
@@ -407,9 +408,12 @@ export function Preview({ fxId }: { fxId: number }) {
   /** How this one gets watched (F5). Remembered per competition, because the
    *  answer for a Premier Division Saturday is rarely the answer for a pre-season
    *  friendly, and being asked afresh forty times a season is its own tax. */
-  const view = game.viewPref?.[fx.compId] ?? 'full'
+  // full or big moments is this device's (matchPrefs ticker, Craig 16 Dec: remembered
+  // every match); Instant result stays the career's, per competition
+  const view = watchView(game.viewPref, fx.compId)
   const setView = (v: 'full' | 'highlights' | 'instant') => {
     game.viewPref = { ...(game.viewPref ?? {}), [fx.compId]: v }
+    if (v !== 'instant') setMatchTicker(v)
     touch()
   }
   const goDownTheTunnel = (sp: SpeechId | null) => {

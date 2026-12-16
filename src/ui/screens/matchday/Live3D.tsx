@@ -61,7 +61,9 @@ export function Live3D({ onFail }: { onFail: () => void }) {
   // match, and drawn into the ground's band once the screen is up (Comm1921.tsx)
   const [c1921] = useState(() => R2.match3d && R2.commentary1921)
   const [band, setBand] = useState<HTMLElement | null>(null)
-  const setPref = (p: Partial<MatchPrefs>) => setPrefs(o => { const n = { ...o, ...p }; writeMatchPrefs(n); return n })
+  // written over what is stored, not over this screen's copy: a choice made elsewhere since
+  // it opened (the ticker, the screen) must not be put back (settingspersist.mjs)
+  const setPref = (p: Partial<MatchPrefs>) => setPrefs(o => { writeMatchPrefs({ ...readMatchPrefs(), ...p }); return { ...o, ...p } })
   const pace = useRef<number>(PACE[prefs.speed] ?? 1)
   pace.current = probePace || (PACE[prefs.speed] ?? 1)
   // the highlight level, read by the screen as it draws each moment
