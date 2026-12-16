@@ -80,7 +80,7 @@ b.green, .nrg.green { background: var(--green); } b.amber, .nrg.amber { backgrou
 .tl-sum { font: 700 .85rem var(--display); color: var(--text); }
 
 /* the match-day squad: the XV and the bench side by side */
-.tl-top { display: grid; gap: 6px; position: sticky; top: -14px; margin: -14px -14px 0; padding: 14px 14px 8px; background: rgba(18, 23, 22, .97); z-index: 1; border-bottom: 1px solid var(--glass-line); }
+.tl-top { display: grid; gap: 6px; position: sticky; top: -14px; margin: -14px -14px 0; padding: 14px 14px 8px; background: rgb(18, 23, 22); z-index: 2; border-bottom: 1px solid var(--glass-line); }
 .tl-casualty { display: flex; align-items: center; gap: 6px; font-size: .9rem; color: var(--text); }
 .tl-casualty svg { width: 16px; height: 16px; color: var(--red); }
 .tl-hint { font-size: .84rem; line-height: 1.35; color: var(--text-2); }
