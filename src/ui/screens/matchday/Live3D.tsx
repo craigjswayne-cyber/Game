@@ -350,7 +350,19 @@ export function Live3D({ onFail }: { onFail: () => void }) {
 function FullLog() {
   const live = useStore(s => s.liveMatch)!
   const box = useRef<HTMLDivElement>(null)
-  useEffect(() => { const b = box.current; if (b) b.scrollTop = b.scrollHeight }, [])
+  // on the latest line, and again once the sheet has finished rising and the type has
+  // settled (big type lays the list out a frame late), unless he has started scrolling
+  useEffect(() => {
+    const b = box.current
+    if (!b) return
+    let touched = false
+    const mark = () => { touched = true }
+    const go = () => { if (!touched) b.scrollTop = b.scrollHeight }
+    go()
+    const raf = requestAnimationFrame(go), late = window.setTimeout(go, 300)
+    b.addEventListener('touchstart', mark, { passive: true }); b.addEventListener('wheel', mark, { passive: true })
+    return () => { cancelAnimationFrame(raf); window.clearTimeout(late); b.removeEventListener('touchstart', mark); b.removeEventListener('wheel', mark) }
+  }, [])
   return (
     <div className="m3d-log-list" ref={box} data-ft-lines>
       {live.ctx.events.filter(e => eventText(e)).map((e, i) => (

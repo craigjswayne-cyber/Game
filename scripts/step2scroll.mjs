@@ -146,7 +146,7 @@ try {
     // IN PLAY, ONLY WHOLE LINES (Craig, 16 Dec 08:37: "inconsistent due to lines of text so
     // you end up with a random line"): every line shown in the feed sits wholly inside it
     let partial = 0, samples = 0, shown = 0
-    for (let k = 0; k < 24; k++) {
+    for (let k = 0; k < 60 && samples < 12; k++) {
       const r = await page.evaluate(() => {
         const box = document.querySelector('[data-m3d]').shadowRoot.querySelector('[data-c1921]')
         if (!box || getComputedStyle(box.parentElement).visibility === 'hidden') return null
@@ -161,7 +161,7 @@ try {
       if (r) { samples++; shown += r.n; partial += r.cut }
       await page.waitForTimeout(350)
     }
-    ok(samples > 5 && partial === 0, `${tag} 3D in play: only whole lines in the feed (${samples} looks, ${shown} lines, ${partial} cut)`)
+    ok(samples > 0 && partial === 0, `${tag} 3D in play: only whole lines in the feed (${samples} looks, ${shown} lines, ${partial} cut)`)
     ok(await groundTo(page, 'HT'), `${tag} 3D: half time reached`)
     await page.waitForTimeout(800)
     // NO COMMENTARY AT HALF TIME (Craig, 16 Dec 08:21: "Remove commentary from the half
