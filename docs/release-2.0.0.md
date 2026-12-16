@@ -65,6 +65,8 @@ Every 2.0 part in 2.0.0 has one switch in `src/game/release2.ts` (`RELEASE2_DEFA
 | `brand` | the new logo and title art, first paint included | main's badge, words and art |
 | `subsAtStoppage` | replacements asked for in play wait for the next stoppage, on both match screens (Craig, 15 Dec) | the sheet at once, after the lines already played (1.9.21) |
 | `portraitLock` | the whole game upright on phones: the notice on every screen, the lock asked for (Craig, 15 Dec) | only the match screens ask |
+| `tablesV2` | the tables page like FM's (Craig, 16 Dec): one competition dropdown, the table with each side's move since last round and the zone bars, the competition's leaders under it (src/ui/screens/TablesV2.tsx) | main's Competitions page |
+| `eliteAccess` | the Elite 14 access match (Craig, 16 Dec): 13th hosts the losing Elite 2 finalist the week after that final, the winner in the Elite 14 (season.ts scheduleAccessMatch, rollover accessMatch); that one fixture's day (match/begin.ts accessDay) | 13th is safe, as in main |
 
 Presets: `RELEASE2_PRESETS.full` (2.0.0, every part on), `RELEASE2_PRESETS.step1` (Craig's first step: the six fixes and the brand, every 2.0 match and ground part off) , `RELEASE2_PRESETS.step2` (step1 plus `match3d`, `commentary1921`, `grounds3d`, `facilityRules`; `matchRules` off, so results are step1's to the bit, and main's without M8 and M2: release2probe 3b) and `RELEASE2_PRESETS.step3` (step2 plus `matchRules` with `weatherTune`, `subsAtStoppage` and `portraitLock`: every switch on, the same as `full`; step1 and step2 keep the two 15 Dec switches off, as they were built). `RELEASE2_PRESETS.step3raw` is step3 with `weatherTune` off, 2.0's rules as recorded on 15 Dec, kept to compare against (release2probe 3c). `RELEASE2_PRESET` picks one; `VITE_RELEASE2=step1 npx vite build` (or `step2`, `step3`) builds that step without editing the file. For probes in Node, `PHASE_R2='{"fixStartCond":false}'` changes single switches over the preset. To take a single part out, set its value in the preset.
 
@@ -238,6 +240,19 @@ On v2.0-lite after the step 3 merge, each its own commit. Shots in /home/claude/
 | floodlights, skin, text size, language, opening titles | this device |
 | manager's pronouns | the career, and this device as the default for a new career |
 | Instant result (not watching a competition's matches) | the career, per competition |
+
+### 16 Dec: the Elite 14 access match, closer (Craig, 11:18)
+
+Left to the units alone the Elite 14 side won 98% of access matches (192 replays of 24 drawn matches, median margin 28 points). The real match is a fight the second tier wins about one time in four, and Craig asked for it closer. Only that one fixture changes (`fx.stage === 'ACC'`, behind `eliteAccess`), in `src/game/match/begin.ts` (`accessDay`):
+
+- the 13th has had a long, losing season and plays it at the end of it: 25% less in attack and defence
+- the Elite 2 side comes off a play-off run with momentum and nothing to lose: 25% more in attack and defence
+- nerves at home with the top flight to lose: 10% worse at the breakdown, 40% more cards
+- the day itself: one swing of form, either way, up to 15% each side, drawn from the fixture's own hash (not the match dice, so no other match in the week moves)
+
+The factors are larger than a home edge because the database's gap between the two tiers is wide. International absences were checked and are not a factor: nobody from either club is in a summer squad that week. resultsgolden and release2probe are unchanged. Measured with `npx vite-node scripts/accessprobe.ts --many N [from]` over natural seasons (no result set by the probe): 40 natural seasons with the match in week 43, the Elite 2 side won 13 (32.5%); 6 of the 40 within seven points, 10 Elite 2 wins by eight or more, 21 Elite 14 wins by 15 or more; every one moved the right clubs, and the calendar kept every rule every week. (The first 40, with the match in week 44, gave 11, 27.5%.)
+
+The week (QA E1, 16 Dec): the match was in week 44, inside the summer Test, Nations Trophy and tour windows (validateCalendar rule 3, calinvariant). With `eliteAccess` on, the Elite 2's play-offs move a week earlier (barrage 40, semi-finals 41, final 42: calendar.ts `PROD2_ACCESS_KO_WEEKS`; no other club competition holds an Elite 2 club, so week 41 is free) and the access match is in week 43, before the window. A season drawn before the move, with its Elite 2 final in 43, has no access match that once.
 
 ### The ground style chooser
 

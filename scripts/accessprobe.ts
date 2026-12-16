@@ -16,6 +16,18 @@ import { accessWeek, processWeekAndAdvance } from '../src/game/season'
 import { sortTable, tableRule } from '../src/game/schedule'
 import { tieWinner, type Fixture, type GameState } from '../src/game/model'
 import { setRelease2 } from '../src/game/release2'
+import { validateCalendar, type CalWorld } from '../src/game/calendar'
+import { genderOf } from '../src/game/gender'
+import { nationByCode } from '../src/game/nations'
+
+/** the calendar's own rules (calendar.ts validateCalendar), on this career now */
+function calendarFaults(g: GameState): string[] {
+  const w: CalWorld = {
+    gender: genderOf(g), fixtures: g.fixtures, comps: g.comps as unknown as CalWorld['comps'],
+    isClub: id => !!g.clubs[id], isNation: id => id === 'LIO' || !!nationByCode(id),
+  }
+  return validateCalendar(w)
+}
 
 let fails = 0
 const ok = (c: boolean, what: string) => { console.log(`${c ? '  ok  ' : 'FAIL  '}${what}`); if (!c) fails++ }
@@ -77,6 +89,41 @@ function season(club: string, seed: number, on: boolean, force: Force = {}) {
     ok(g.news.some(x => x.k === want), `the manager's own story is ${want}`)
   }
   ok(g.comps.top14.teamIds.length === n && g.comps.prod2.teamIds.length === 16, 'both leagues keep their size')
+}
+
+// --many N [from]: N natural seasons (no result set by the probe), the Elite 2
+// side's win rate and the margins, and every one must move the right clubs.
+// Craig's target (16 Dec 11:18): the Elite 2 side wins roughly 25 to 35%.
+const many = process.argv.indexOf('--many')
+if (many >= 0) {
+  const N = Number(process.argv[many + 1] ?? 40), from = Number(process.argv[many + 2] ?? 0)
+  const clubs = ['leicester', 'vannes', 'bath', 'montauban', 'toulouse', 'leinster', 'perpignan', 'grenoble']
+  setRelease2({ eliteAccess: true })
+  const rows: string[] = []
+  const faults = new Set<string>()
+  for (let i = from; i < from + N; i++) {
+    const g: GameState = newGame(clubs[i % clubs.length], 'Access', 20000 + i)
+    let acc: Fixture | undefined, guard = 0
+    while (g.season === 0 && guard++ < 60) {
+      g.clubs[g.userClubId].boardConfidence = Math.max(g.clubs[g.userClubId].boardConfidence, 60)
+      processWeekAndAdvance(g)
+      acc = acc ?? g.fixtures.find(f => f.compId === 'top14' && f.stage === 'ACC')
+      // and the calendar keeps its rules all season (QA E1: the match sat in
+      // the summer Test window when it was played in week 44)
+      if (g.season === 0) for (const v of calendarFaults(g)) { if (!faults.has(v)) { faults.add(v); ok(false, `season ${i} week ${g.week}: ${v}`) } }
+    }
+    if (acc && acc.week !== 43) ok(false, `season ${i}: the access match is in week ${acc.week}, not 43`)
+    if (!acc?.played) { ok(false, `season ${i}: no access match played`); continue }
+    const w = tieWinner(acc), l = w === acc.homeId ? acc.awayId : acc.homeId
+    const moved = g.clubs[w].leagueId === 'top14' && g.clubs[l].leagueId === 'prod2'
+    if (!moved) ok(false, `season ${i}: ${w} should be in the Elite 14 and ${l} in the Elite 2`)
+    const line = `ACC ${i} ${acc.homeId} ${acc.homeScore}-${acc.awayScore} ${acc.awayId} ${w === acc.awayId ? 'UP' : 'kept'}${acc.decider ? ` (${acc.decider.by})` : ''}${moved ? '' : ' WRONG'}`
+    rows.push(line); console.log(line)
+  }
+  const ups = rows.filter(r => r.includes(' UP')).length
+  console.log(`\n${rows.length} seasons: the Elite 2 side won ${ups} (${Math.round(100 * ups / Math.max(1, rows.length))}%)`)
+  console.log(fails ? `ACCESS MATCH SEASONS FAILED (${fails})` : 'ACCESS MATCH SEASONS PASSED: every one moved the right clubs')
+  process.exit(fails ? 1 : 0)
 }
 
 season('vannes', 7101, true)

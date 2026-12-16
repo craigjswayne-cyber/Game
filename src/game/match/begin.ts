@@ -27,6 +27,10 @@ import { planDay } from './elements'
 import { R2 } from '../release2'
 import { type LiveCtx, pushLine, userDials } from './live'
 
+/** THE ACCESS MATCH'S DAY (see beginMatch): exported so the probe can show
+ *  what each part does; the game never changes it. */
+export const accessDay = { tired: 0.25, momentum: 0.25, nerves: 0.10, swing: 0.15 }
+
 export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: boolean, userTeamId: string | null = state.userClubId): LiveCtx {
   const derby = isDerby(fx.homeId, fx.awayId)
   // a big day: a knockout tie or a derby - the matches with an atmosphere
@@ -117,6 +121,40 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
       layer(dog, 'attack', 1 + squeeze)
       layer(dog, 'defence', 1 + squeeze)
     }
+  }
+  // THE ACCESS MATCH (2.0.0, release2 eliteAccess; Craig, 16 Dec 11:18: "should
+  // be closer"). The Elite 14's 13th against the losing Elite 2 finalist
+  // (season.ts scheduleAccessMatch) is the only fixture of its kind and the
+  // only one this touches. Left to the units alone the top-flight side won
+  // 98% (192 replays of 24 drawn matches, median margin 28 points), where
+  // the real match is a genuine fight that the second tier wins about one
+  // time in four. The database's gap between the two tiers is wide, so these
+  // are larger than a home edge, and each is a rugby reason:
+  //   - the 13th has had a long, losing season and plays it in June: tired
+  //     legs and heads, less in attack and defence (accessDay.tired, 25%)
+  //   - the Elite 2 side comes off a play-off run with momentum and nothing
+  //     to lose: more in attack and defence (accessDay.momentum, 25%)
+  //   - nerves at home with the top flight to lose: worse at the breakdown and
+  //     more cards for the hosts (accessDay.nerves)
+  // and the day itself: one swing of form either way, drawn from the fixture
+  // (not from the match's dice, so nothing else in the week moves), up to
+  // accessDay.swing, which is what gives the odd upset by more than a score.
+  // Measured by scripts/accessprobe.ts --many over natural seasons: the Elite 2
+  // side wins about a quarter to a third. Internationals are not a factor:
+  // nobody from either club is in a summer squad that week (measured: none).
+  if (fx.stage === 'ACC' && R2.eliteAccess) {
+    const d = accessDay
+    layer(home, 'attack', 1 - d.tired)
+    layer(home, 'defence', 1 - d.tired)
+    layer(away, 'attack', 1 + d.momentum)
+    layer(away, 'defence', 1 + d.momentum)
+    layer(home, 'breakdown', 1 - d.nerves)
+    layer(home, 'card', 1 + d.nerves * 4)
+    const swing = (mulberry32(hashString(`acc:${state.season}:${fx.id}`))() * 2 - 1) * d.swing
+    layer(away, 'attack', 1 + swing)
+    layer(away, 'defence', 1 + swing)
+    layer(home, 'attack', 1 - swing)
+    layer(home, 'defence', 1 - swing)
   }
   // Law 3: if either side cannot cover the front row, nobody contests the scrum.
   // Both sides lose the weapon, so the side with the better pack pays for the

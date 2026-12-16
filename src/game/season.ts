@@ -2589,10 +2589,15 @@ If you go, your assistant takes your national side for the duration. Nobody prep
   state.pidNext = peekPid()
 }
 
-/** The week of the Elite 14 access match: the week after the Elite 2 final. */
+/** The week of the Elite 14 access match: the week after the Elite 2 final,
+ *  which is week 43 (calendar.ts PROD2_ACCESS_KO_WEEKS), clear of the summer
+ *  Test window from week 44 (validateCalendar rule 3). A season drawn before
+ *  the final moved (its final in 43) has no week for it before the window,
+ *  so it has no access match: 13th is safe that once, as in 1.9.22. */
+export const ACCESS_WEEK = 43
 export function accessWeek(state: GameState): number {
   const ko = state.comps['prod2']?.koWeeks ?? []
-  return (ko[ko.length - 1] ?? 43) + 1
+  return (ko[ko.length - 1] ?? ACCESS_WEEK) + 1
 }
 
 /** 13th in the Elite 14 v the losing Elite 2 finalist, at the Elite 14
@@ -2602,7 +2607,7 @@ export function scheduleAccessMatch(state: GameState): void {
   const low = state.comps['prod2']
   if (!top || !low || !RELEGATES.includes('top14') || top.table.length < 3) return
   const week = accessWeek(state)
-  if (state.week !== week - 1 || week > SEASON_WEEKS) return
+  if (state.week !== week - 1 || week > ACCESS_WEEK) return
   if (state.fixtures.some(f => f.compId === 'top14' && f.stage === 'ACC')) return
   const final = state.fixtures.find(f => f.compId === 'prod2' && f.stage === 'F' && f.played)
   if (!final) return
