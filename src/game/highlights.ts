@@ -23,7 +23,7 @@
  */
 import { R2 } from './release2'
 import type { MatchEvent } from './model'
-import { defMomentAt, isBigDef } from './defmoments'
+import { defMomentAt, isBigDef, isBigSiege, siegeMomentAt } from './defmoments'
 
 const ALWAYS = new Set<MatchEvent['type']>(['TRY', 'PEN', 'DG', 'YC', 'RC', 'HT', 'BRK', 'FT'])
 const USUAL = new Set<MatchEvent['type']>(['CON', 'INJ'])
@@ -55,6 +55,12 @@ export function isHighlight(events: MatchEvent[], i: number, homeId: string, lev
   // rout it is one more stoppage nobody needs to see
   if (e.k === 'comm.maulHeldUp' || (R2.match3d && /^comm\.heldUp\d$/.test(e.k ?? ''))) return true
   if (USUAL.has(e.type)) return true
+  // THE GOAL-LINE SIEGE (2.0.0, defmoments.ts siegeMomentAt): how it ended,
+  // at Key when it was held up or stopped after four or more phases
+  if (R2.goalSiege) {
+    const sm = siegeMomentAt(events, i, homeId)
+    if (sm) return level === 'extended' || isBigSiege(sm)
+  }
   // THE DEFENCE'S MOMENTS (2.0.0, defmoments.ts): a try saved, the ball won
   // back in the 22, a pass picked off, a knock-on that cost a chance
   if (R2.defHighlights) {

@@ -28,9 +28,16 @@ import { beginMatch, playHalf } from '../src/game/matchEngine'
 import { mulberry32 } from '../src/game/rng'
 import { RELEASE2_DEFAULTS, setRelease2 } from '../src/game/release2'
 import { ok, done } from './lib/probe'
+import { RESULT_SWITCHES_16DEC_OFF } from './lib/r2sets'
 
 const hash = (v: unknown) => createHash('sha256').update(JSON.stringify(v)).digest('hex').slice(0, 16)
-setRelease2(RELEASE2_DEFAULTS)
+// THE SWITCHES. The baseline was recorded on step 3 before the text fixes
+// (v2.0-lite f789f08). The switches added since that move results (the QA
+// audit's simulation fixes, the goal-line siege) are off here, as in
+// release2probe section 3d, so the only difference left is commText's: run
+// with it on (the default) and with --text-off; both must match.
+//   npx vite-node scripts/textblindgolden.ts [--text-off]
+setRelease2({ ...RELEASE2_DEFAULTS, ...RESULT_SWITCHES_16DEC_OFF, ...(process.argv.includes('--text-off') ? { commText: false } : {}) })
 const out: Record<string, string> = {}
 for (let seed = 1; seed <= 12; seed++) {
   const g = newGame('leicester', 'Golden', 9000 + seed)

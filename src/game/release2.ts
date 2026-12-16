@@ -109,6 +109,18 @@
  *                  to make it harder to find the good players": journeymen,
  *                  released academy men and veterans in the pool (fapool.ts),
  *                  refreshed through the season, retiring when long unsigned.
+ *   goalSiege      the goal-line siege (Craig, 16 Dec: "teams are camped on
+ *                  their line - can they hold off wave after wave of
+ *                  attacks"): an attack on the line plays out phase by phase
+ *                  (pick-and-go, carries, the odd pass wide) and ends in a
+ *                  try, held up, a knock-on, bundled into touch, a turnover,
+ *                  a jackal penalty or a penalty to the attack, the odds read
+ *                  off the two sides (match/siege.ts). It shares out the try
+ *                  chance the engine already had near the line, so the
+ *                  season's scoring stays where it was. Moves results.
+ *                  Highlights: Key for a held-up try or a try-saving stop
+ *                  after four or more phases, Extended otherwise. Off: every
+ *                  result is v2.0-lite's (step3) to the bit.
  *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
@@ -152,6 +164,7 @@ export interface Release2 {
   longKicks: boolean
   redWarning: boolean
   freeAgentPool: boolean
+  goalSiege: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -165,7 +178,8 @@ export interface Release2 {
  *  2.0's weather as recorded on 15 Dec, kept to compare against. The tables
  *  page like FM's (tablesV2, 16 Dec) and the Elite 14 access match
  *  (eliteAccess) come with step3 and stay off before it, and so do the
- *  defence's highlights (defHighlights, 16 Dec), which step3raw leaves off. */
+ *  defence's highlights (defHighlights, 16 Dec), which step3raw leaves off,
+ *  and the goal-line siege (goalSiege, 16 Dec), likewise. */
 export const RELEASE2_PRESETS = {
   full: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -187,6 +201,7 @@ export const RELEASE2_PRESETS = {
     longKicks: true,
     redWarning: true,
     freeAgentPool: true,
+    goalSiege: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -208,6 +223,7 @@ export const RELEASE2_PRESETS = {
     longKicks: false,
     redWarning: false,
     freeAgentPool: false,
+    goalSiege: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -229,6 +245,7 @@ export const RELEASE2_PRESETS = {
     longKicks: false,
     redWarning: false,
     freeAgentPool: false,
+    goalSiege: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -250,6 +267,7 @@ export const RELEASE2_PRESETS = {
     longKicks: true,
     redWarning: true,
     freeAgentPool: true,
+    goalSiege: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -271,6 +289,7 @@ export const RELEASE2_PRESETS = {
     longKicks: false,
     redWarning: false,
     freeAgentPool: false,
+    goalSiege: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

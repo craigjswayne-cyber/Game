@@ -6,7 +6,7 @@ import { MOVE_BY_ID, moveOfKey } from '../../game/moves'
 import { atkStyleOf, defStyleOf, tracksFor, type StyleDials } from '../clipPlays'
 import { trackFrame } from './plays'
 import { conversionBack, penaltyBack, kickEndOf } from './goalkick'
-import { defMomentAt, defMomentAhead, isBigDef } from '../../game/defmoments'
+import { defMomentAt, defMomentAhead, isBigDef, isBigSiege, isSiegePhase, siegeMomentAt, siegePhasesBefore } from '../../game/defmoments'
 import { attacksRight, secondHalfAt, type ClipKind, type ClipLabels, type ClipSpec, type ClipStyle } from './types'
 
 // ---------------------------------------------------------------- building
@@ -148,6 +148,14 @@ export function momentAt(events: MatchEvent[], i: number, homeId: string, level:
   // THE ALMOST (1.9.1, owner: "occasionally it should be held up and no try
   // scored ... shown in animation as an almost chance"): always on, like a try
   if (e.k === 'comm.maulHeldUp' || (R2.match3d && /^comm\.heldUp\d$/.test(e.k ?? ''))) return 'heldup'
+  // THE GOAL-LINE SIEGE (2.0.0, game/defmoments.ts siegeMomentAt): its ending is
+  // the moment, played as the run of phases near the line; its phases are not
+  // moments of their own (a siege that ends in a try is the try's, above)
+  if (R2.goalSiege) {
+    if (isSiegePhase(e)) return null
+    const sm = siegeMomentAt(events, i, homeId)
+    if (sm) return level === 'extended' || isBigSiege(sm) ? 'attack' : null
+  }
   // THE DEFENCE'S MOMENTS (2.0.0, game/defmoments.ts): played as the attack
   // that was stopped, ending in the tackle or the ball lost. Extended shows
   // them all; Key the biggest (late in a close match); a knock-on Extended only
@@ -164,7 +172,9 @@ export function momentAt(events: MatchEvent[], i: number, homeId: string, level:
     const soon = events.slice(i + 1, i + 3).some(isTryMoment)
     // (2.0.0) an attack the defence stops in the next two lines is played
     // once, as the defence's moment
-    const stopped = R2.defHighlights && defMomentAhead(events, i, homeId, e.teamId)
+    const stopped = (R2.defHighlights && defMomentAhead(events, i, homeId, e.teamId))
+      // (and one that lays siege next is played as the siege)
+      || (R2.goalSiege && events.slice(i + 1, i + 3).some(a => isSiegePhase(a) && a.teamId === e.teamId))
     if (up(e.fld) >= 78 && was < 78 && !soon && !stopped && !STOP.has(e.type) && !NOT_A_CARRY.test(e.k ?? '')) return 'attack'
   }
   return null
@@ -210,18 +220,20 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
   tacticOf?: (home: boolean) => StyleDials | undefined,
   numOf?: (home: boolean, shirt: number) => number | undefined): ClipSpec {
   const e = events[m]
-  // THE STYLES (1.8.2): the defending side's system, the attacking side's style
-  const styles = {
-    defStyle: defStyleOf(tacticOf?.(e.teamId !== homeId)),
-    atkStyle: atkStyleOf(tacticOf?.(e.teamId === homeId)),
-    // the pod shape inside a pod game (1.8.2 depth), off the same tactic
-    podShape: tacticOf?.(e.teamId === homeId)?.podShape,
-  }
   // a held-up line is the defending side's (they survived), so the side
   // driving the maul is the other one; a defence's moment (2.0.0) says whose
-  // attack it stopped, whichever side's line it is
-  const dm = kind === 'attack' && R2.defHighlights ? defMomentAt(events, m, homeId) : null
-  const atkTeam = dm ? dm.atkId : e.teamId
+  // attack it stopped, whichever side's line it is, and so does a siege's
+  const sm = R2.goalSiege && (kind === 'attack' || kind === 'try') ? siegeMomentAt(events, m, homeId) : null
+  const dm = kind === 'attack' && R2.defHighlights && !sm ? defMomentAt(events, m, homeId) : null
+  const atkTeam = sm ? sm.atkId : dm ? dm.atkId : e.teamId
+  const atkIsHome = sm ? atkTeam === homeId : e.teamId === homeId
+  // THE STYLES (1.8.2): the defending side's system, the attacking side's style
+  const styles = {
+    defStyle: defStyleOf(tacticOf?.(!atkIsHome)),
+    atkStyle: atkStyleOf(tacticOf?.(atkIsHome)),
+    // the pod shape inside a pod game (1.8.2 depth), off the same tactic
+    podShape: tacticOf?.(atkIsHome)?.podShape,
+  }
   const attackHome = kind === 'heldup' ? e.teamId !== homeId : atkTeam === homeId
   const paces = (home: boolean) => paceOf ? Array.from({ length: 15 }, (_, i) => paceOf(home, i + 1)) : undefined
   // the number on each back: a replacement keeps the one he walked out in
@@ -275,6 +287,55 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
 
   // a review line just before the verdict is part of this moment
   const review = events[m - 1]?.fx === 'TMO' ? m - 1 : -1
+
+  // THE GOAL-LINE SIEGE (2.0.0, release2 goalSiege): its last few phases, each
+  // a ruck a metre or two from the line where the engine's line put it across
+  // the field, the carrier the man it names; then how it ended, with the count
+  if (sm) {
+    const phs = siegePhasesBefore(events, review >= 0 ? review : m, sm.atkId).slice(-3)
+    const FWD = [8, 4, 6, 1, 5, 7, 3, 2]
+    const yOf = (k: number) => Math.max(4, Math.min(66, Number(events[k]?.v?.y ?? 20 + 30 * hash(k))))
+    // (across the field as the engine put it, but at most eight metres a phase
+    // in the clip, so a pass wide is a pass and not a forty-metre trek)
+    let yy0 = phs.length ? yOf(phs[0]) : 35
+    const beats: ClipSpec['beats'] = phs.map((k, j) => {
+      yy0 = j === 0 ? yy0 : yy0 + Math.max(-8, Math.min(8, yOf(k) - yy0))
+      return { x: toX(91 + Math.min(5, j * 1.4) + hash(k * 3) * 1.2), y: yy0, line: k,
+        carrier: shirtOf(events[k].playerId) ?? FWD[Math.floor(hash(k) * FWD.length)] }
+    })
+    while (beats.length < 2) beats.unshift({ x: toX(90 - beats.length), y: beats[0]?.y ?? 35, line: -1, carrier: FWD[beats.length] })
+    // nobody carries twice running (he is on the floor), and the man who goes
+    // over (or is stopped) on the last phase is the finisher, not the last ruck's carrier
+    const fin = sm.out === 'try' ? shirtOf(e.playerId) : shirtOf(events[phs[phs.length - 1] ?? -1]?.playerId)
+    for (let j = beats.length - 1; j >= 0; j--) {
+      const next = j === beats.length - 1 ? fin : beats[j + 1].carrier
+      if (beats[j].carrier === next || (j > 0 && beats[j].carrier === beats[j - 1].carrier)) {
+        beats[j].carrier = FWD.find(f => f !== next && f !== beats[j - 1]?.carrier && f !== beats[j + 1]?.carrier) ?? 8
+      }
+    }
+    const last = beats[beats.length - 1]
+    const ty = last.y + Math.max(-8, Math.min(8, Number(e.v?.y ?? last.y) - last.y))
+    const out = sm.out
+    const fy = out === 'touch' ? (ty < 35 ? 1 : 69) : Math.max(5, Math.min(65, ty))
+    const endU = out === 'try' ? 102.5 : out === 'heldup' ? 100.8 : out === 'touch' ? 97.5 : 98.2
+    const ending: ClipSpec['ending'] = out === 'try' ? undefined : out === 'heldup' || out === 'touch' || out === 'pen' ? 'saved' : 'turnover'
+    const carrier = fin ?? FWD.find(f => f !== last.carrier) ?? 8
+    return {
+      kind: out === 'try' ? kind : 'attack', style: 'phases', attackHome, secondHalf, beats,
+      finish: { x: toX(endU), y: fy, carrier },
+      endLine: m,
+      reviewLine: review >= 0 ? review : undefined,
+      reviewLabel: labels.review,
+      misses: 0,
+      ending,
+      label: out === 'try' ? labels.try : out === 'heldup' ? labels.heldup : out === 'touch' ? labels.touch ?? labels.saved
+        : out === 'knock' ? labels.knockon ?? labels.turnover : out === 'jackal' ? labels.jackal ?? labels.turnover
+        : out === 'pen' ? labels.siegePen ?? '' : labels.turnover,
+      sub: labels.siegeLine?.(sm) ?? sm.player,
+      att, def,
+      attPace: paces(attackHome), defPace: paces(!attackHome), attNum: nums(attackHome), defNum: nums(!attackHome), ...styles,
+    }
+  }
   // the build-up: the last three phases at most, the same side, no stoppage
   // between (five phases of a forward carrying 14 m across ran to 22 s)
   const from: number[] = []

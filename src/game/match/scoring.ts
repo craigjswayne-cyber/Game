@@ -22,6 +22,7 @@ import { tryScorer } from './setup'
 import { CON_LINES, CON_WIDE, TOUCHLINE_CON, TRY_LINES, TRY_LINES_DERBY, TRY_LINES_WET, UNDER_POSTS, fitReview, fitTryLine } from './lines'
 import { DEPICTS, type LiveCtx, binUntil, pushLine } from './live'
 import { FW_POS } from './energy'
+import { SIEGE, runSiege, siegePlan } from './siege'
 import { SET_TAP, kickChance, noteKick, takePenaltyShot, markAdj, penMark, penWide } from './kicking'
 
 /** How often a try goes to the TMO, and how often a review chalks it off.
@@ -42,7 +43,7 @@ export const FWD_PASS = { rate: 0.012, ruledOut: 0.9 }
  *  peel off the corner's lineout, a strike off the top of it, a lineout,
  *  scrum or tap move, the backs' phase after a maul the referee told them to
  *  use, a kick into the 22 just before, or phase play. */
-export type TryFrom = 'maul' | 'peel' | 'top' | 'lineout' | 'scrum' | 'tap' | 'useit' | 'kick' | 'phase'
+export type TryFrom = 'maul' | 'peel' | 'top' | 'lineout' | 'scrum' | 'tap' | 'useit' | 'kick' | 'phase' | 'siege'
 /** THE QUESTIONS THE TMO CAN ASK about each kind of try (comm.tmoReview1-7):
  *  1 the grounding, 2 a knock-on in the build-up, 3 the final pass in the
  *  corner, 4 the touchline, 5 offside at the kick, 6 a blocker, 7 offside at
@@ -55,6 +56,8 @@ export type TryFrom = 'maul' | 'peel' | 'top' | 'lineout' | 'scrum' | 'tap' | 'u
 export const TMO_REASONS: Record<string, number[]> = {
   maul: [1, 7], peel: [1, 7], top: [1, 2, 6, 7], lineout: [1, 2, 6, 7], scrum: [1, 2, 6], tap: [1, 2, 6],
   useit: [1, 2, 3, 4, 6, 7], kick: [1, 2, 3, 4, 5, 6], phase: [1, 2, 3, 4, 6],
+  // the goal-line siege (2.0.0, siege.ts): the grounding, or a knock-on in the phases
+  siege: [1, 2],
 }
 /** how often each question is the one asked, where it can apply */
 const REASON_W = [0, 3, 2, 1, 1, 1.5, 1, 1]
@@ -652,7 +655,31 @@ function useIt(state: GameState, ctx: LiveCtx, mine: SideCtx, opp: SideCtx, min:
   mine.poss += 0.8
   pushLine(state, ctx, min, 'SUB', mine, said(ctx, USE_IT), { team, opp: oppT })
   const pT = clamp(0.26 + backs * 0.03 - cut * 0.5, 0.1, 0.45)
-  const r = rng()
+  let r = rng()
+  // THE GOAL-LINE SIEGE (2.0.0, siege.ts): five metres out, the use-it is
+  // where a siege starts. The same roll, shared out so the tries expected
+  // are pT either way; the rest of the roll keeps its old endings in their
+  // old proportions. Off: exactly as before.
+  const sp = siegePlan(ctx, mine, opp, min, pT, 'useit')
+  if (sp) {
+    if (r >= sp.d && r < sp.d + sp.s) {
+      const sg = runSiege(state, ctx, mine, opp, min, 'useit', false)
+      if (sg.out === 'try') {
+        const [o, m] = cornerTry(state, ctx, mine, sg.at, 'siege', 'touch.useItDelivers', sg.line, sg.scorer, sg.v)
+        return [o === 'try' ? 'useit-try' : 'useit-tmo', m]
+      }
+      if (sg.out === 'pen') {
+        concedePenalty(state, ctx, opp, sg.at, null)
+        return ['useit-pen', t('touch.pinnedNoPoints')]
+      }
+      return [sg.out === 'heldup' ? 'useit-heldup' : 'useit-lost', t('touch.useItNothing')]
+    }
+    if (r >= sp.d) {
+      // past the siege's share: the old endings that were not a try, in their old shares
+      const u = (r - sp.d - sp.s) / Math.max(1e-9, 1 - sp.d - sp.s)
+      r = pT + u * (1 - pT)
+    } else r = 0
+  }
   if (r < pT) {
     const [o, m] = cornerTry(state, ctx, mine, min, 'useit', 'touch.useItDelivers')
     return [o === 'try' ? 'useit-try' : 'useit-tmo', m]
@@ -812,7 +839,22 @@ export function tapAndGo(state: GameState, ctx: LiveCtx, mine: SideCtx, opp: Sid
   const toLine = mine === ctx.home ? 100 - ctx.field : ctx.field
   const pen = penPlay(state, mine, opp)
   const pTap = clamp(0.42 - toLine * 0.006 + (mine.units.attack - opp.units.defence) * 0.03 + (pen ? pen.gain * TAP_PLAY_W : 0) - penReadCut(state, mine, opp, 'tap'), 0.10, 0.55)
-  if (rng() < pTap) {
+  const r = rng()
+  // THE GOAL-LINE SIEGE (2.0.0, siege.ts): a tap five metres out is a siege
+  // on a share of the same roll, the tries expected the same either way
+  const sp = toLine <= SIEGE.tapTo ? siegePlan(ctx, mine, opp, min, pTap, 'tap') : null
+  if (sp && r >= sp.d && r < sp.d + sp.s) {
+    const sg = runSiege(state, ctx, mine, opp, min, 'tap')
+    if (sg.out === 'try') {
+      ctx.tryFrom = 'siege'
+      scoreTry(state, ctx, mine, sg.at, sg.line, sg.scorer, sg.v)
+      ctx.tryFrom = null
+      return t('touch.quickTapWorks')
+    }
+    if (sg.out === 'pen') concedePenalty(state, ctx, opp, sg.at, null)
+    return t('touch.tempoLifted')
+  }
+  if (r < (sp ? sp.d : pTap)) {
     ctx.moveTry = pen ? { id: pen.id, launch: 'tap', maker: pen.maker?.id ?? null } : null
     ctx.tryFrom = 'tap'
     scoreTry(state, ctx, mine, min, undefined)

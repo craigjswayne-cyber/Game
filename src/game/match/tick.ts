@@ -30,6 +30,7 @@ import { drainEnergy, sideEnergy } from './energy'
 import { takePenaltyShot, penWide } from './kicking'
 import { skyTick, windPush, skyInjury } from './sky'
 import { WX_TUNE, wxTuned } from './wxtune'
+import { SIEGE, runSiege, siegeOn, siegePlan } from './siege'
 
 /** Base try chance per tick at ratio 1. Was a flat 0.115 for the whole match;
  *  the last-quarter surge in simTick spends the difference, so the season's
@@ -608,21 +609,43 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     side.pressure = clamp(side.pressure * 0.72 + floor * 0.28, 0, 100)
 
     const r = rng()
-    if (r < pTry) {
+    // THE GOAL-LINE SIEGE (2.0.0, release2 goalSiege, siege.ts). Camped on
+    // their line, the tick's roll is shared out: a share of it is a siege,
+    // played phase by phase on the incident dice, a share an ordinary try,
+    // so the tries expected here are what pTry always said; the penalties a
+    // siege gives the attack come out of the penalty window. Off, or not
+    // close enough: the roll reads exactly as it always did.
+    const sp = up >= SIEGE.up && siegeOn() ? siegePlan(ctx, side, opp, min, pTry, 'open', 1 - penWindow - dropChance(ctx, side, opp, up, tick)) : null
+    const sg = sp && r >= sp.d && r < sp.d + sp.s ? runSiege(state, ctx, side, opp, min, 'open') : null
+    let kind: 'try' | 'pen' | 'drop' | 'none' | 'siege'
+    if (sg) kind = sg.out === 'try' ? 'try' : sg.out === 'pen' ? 'pen' : 'siege'
+    else {
+      const tc = sp ? sp.d : pTry
+      const pc = sp ? sp.d + sp.s + Math.max(0, penWindow - sp.pen) : pTry + penWindow
+      kind = r < tc ? 'try' : r < pc ? 'pen' : r < pc + dropChance(ctx, side, opp, up, tick) ? 'drop' : 'none'
+    }
+    // nothing came of the tick for this side (the old `r >= pTry + penWindow`)
+    const quiet = kind === 'drop' || kind === 'none'
+    if (kind === 'try') {
       side.pressure = clamp(side.pressure + 42, 0, 100)
       opp.pressure = clamp(opp.pressure * 0.55, 0, 100)
-      ctx.moveTry = moveTryOf(state, ctx, side, mv, tick)
+      ctx.moveTry = sg ? null : moveTryOf(state, ctx, side, mv, tick)
       // what the try is put down to (EV_CAUSES, in that order)
       ctx.evWhy = ctx.moveTry ? 'move' : evOf(side).lastTurn >= tick - 1 ? 'turn' : pTry >= BREAK_P ? 'break' : 'phase'
       const tries0 = side.tries
-      scoreTry(state, ctx, side, min)
+      if (sg) {
+        // the siege broken: its last carrier goes over, on its own words
+        ctx.tryFrom = 'siege'
+        scoreTry(state, ctx, side, sg.at, sg.line, sg.scorer, sg.v)
+        ctx.tryFrom = null
+      } else scoreTry(state, ctx, side, min)
       if (ctx.moveTry && side.tries > tries0) {
         const c = evOf(side).calls[ctx.moveTry.id]
         if (c) c[2] += 1
       }
       ctx.moveTry = null
       ctx.evWhy = null
-    } else if (r < pTry + penWindow) {
+    } else if (kind === 'pen') {
       // a penalty won is a side on the front foot, whatever it does with it
       side.pressure = clamp(side.pressure + 17, 0, 100)
       opp.pressure = clamp(opp.pressure * 0.86, 0, 100)
@@ -633,7 +656,8 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
       // advantage draw below is still taken, so the stream after it is where
       // it always was.
       const reversed = reversedPenalty(state, ctx, side, opp, min, tick)
-      if (!reversed) concedePenalty(state, ctx, opp, min)
+      // (a siege's penalty line has already said what it was for)
+      if (!reversed) concedePenalty(state, ctx, opp, min, sg ? null : undefined)
       const cyn = reversed ? null : cynicalIncident(state, ctx, side, opp, min, tick, up, pTry)
       /**
        * ---- ADVANTAGE (design review, v1.6.7) ----
@@ -746,14 +770,14 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
           takePenaltyShot(state, ctx, side, min)
         }
       }
-    } else if (r < pTry + penWindow + dropChance(ctx, side, opp, up, tick)) {
+    } else if (kind === 'drop') {
       dropGoalAttempt(state, ctx, side, min, up)
     }
 
     // A MOVE THAT CAME TO NOTHING STILL MOVED THE BALL (moves.ts): one that
     // came off won the gain line and the ground with it; one that misfired
     // was caught behind it, and a risky one gives away more. No draw.
-    if (mv && r >= pTry + penWindow && side.score + opp.score === scores0) {
+    if (mv && quiet && side.score + opp.score === scores0) {
       const m = mv.gain >= 0 ? mv.gain * 20 : mv.gain * 40 * mv.risk
       backTowards(ctx, side, -m)
       describeMoveOutcome(state, ctx, side, opp, mv)
@@ -767,7 +791,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // tick, because a fixture's id alone repeats from world to world (every
     // new career's first fixture is the same number) and the same ticks
     // would be turned over in all of them.
-    if (r >= pTry + penWindow && side.score + opp.score === scores0 && side.sty && opp.sty) {
+    if (quiet && side.score + opp.score === scores0 && side.sty && opp.sty) {
       if (st.ground) backTowards(ctx, side, -st.ground)
       if (moveHash(styleSalt(state, ctx), tick, side === home ? 3 : 4, 0x57) < st.turnP) {
         // where it was lost, for the evidence, before the line moves
@@ -789,8 +813,9 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // tick came to nothing, held up over the line close in or a pass picked
     // off further out; and whatever the tick was, the set piece's short arm,
     // the throw that is not straight, and the TMO calling back foul play
-    if (r >= pTry + penWindow && side.score + opp.score === scores0) {
-      if (!heldUpTick(state, ctx, side, opp, min, tick, up)) interceptTick(state, ctx, side, opp, min, tick, up)
+    // (with the siege on, held up close in is the siege's to give: sp)
+    if (quiet && side.score + opp.score === scores0) {
+      if (sp || !heldUpTick(state, ctx, side, opp, min, tick, up)) interceptTick(state, ctx, side, opp, min, tick, up)
     }
     setPieceTick(state, ctx, side, opp, min, tick)
     tmoFoulTick(state, ctx, side, opp, min, tick)
@@ -798,7 +823,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // the kicks from hand this side puts in, and any that are charged down
     kicksFromHand(state, ctx, side, opp, min, tick)
     // and when nothing came of the tick, a word for the side that stopped it
-    if (side.score + opp.score === scores0) describeDefence(state, ctx, opp, side, contest)
+    if (side.score + opp.score === scores0 && !sg) describeDefence(state, ctx, opp, side, contest)
 
     // a one-score Test going into its last ten says so, once (tension.ts)
     lastTenCall(state, ctx, min)

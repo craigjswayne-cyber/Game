@@ -30,6 +30,7 @@
  * of the last line played) and the classic ticker judge a line the same way.
  */
 import type { MatchEvent } from './model'
+import { SIEGE_END, SIEGE_PHASE, SIEGE_TRY, siegeEndOf, type SiegeOut } from './match/siegelines'
 
 export type DefKind = 'trysaver' | 'turnover' | 'intercept' | 'heldup' | 'knockon'
 export interface DefMoment {
@@ -172,4 +173,83 @@ export function defMomentAhead(events: MatchEvent[], i: number, homeId: string, 
 export function defLineKey(m: DefMoment, i: number): string {
   const n = m.kind === 'knockon' || m.kind === 'intercept' ? 2 : 3
   return `hldef.${m.kind}${m.player ? '' : 'Team'}${1 + (i % n)}`
+}
+
+// ---------------------------------------------------------------- the siege
+
+/**
+ * ---- THE GOAL-LINE SIEGE AS A HIGHLIGHT (2.0.0, release2 goalSiege) ----
+ *
+ * A siege (match/siege.ts) writes its phases and then one line saying how it
+ * ended. That ending line is the moment: the pitch plays the run of phases
+ * near the line, the count, and the ending. A siege that ends in a try is the
+ * try's own moment (always on), played the same way.
+ *
+ * Key: held up, or a stop by the defence (bundled into touch, the ball won
+ * back, a jackal penalty) after four or more phases. Extended: every other
+ * ending (a knock-on, a penalty to the attack, a short siege). Its lines are
+ * the siege's own, so the try-saver and held-up reads above never see them:
+ * one passage, one moment.
+ */
+export interface SiegeMoment {
+  out: SiegeOut
+  /** phases it ran to */
+  n: number
+  /** the side that kept them out (for a try or a penalty, the side defending) */
+  defId: string
+  atkId: string
+  /** the man the line names: the stopper, the knocker, the try scorer, the man penalised */
+  player?: string
+  playerId?: number
+}
+
+/** Line i as a siege's ending (or its try), or null. Reads only line i and
+ *  the lines before it. */
+export function siegeMomentAt(events: MatchEvent[], i: number, _homeId: string): SiegeMoment | null {
+  const e = events[i]
+  if (!e?.k || !e.teamId) return null
+  const n = Number(e.v?.n ?? 0)
+  if (e.type === 'TRY' && SIEGE_TRY.test(e.k)) {
+    const def = otherOf(events, i, e.teamId)
+    return def ? { out: 'try', n, defId: def, atkId: e.teamId, player: e.playerName, playerId: e.playerId } : null
+  }
+  if (!SIEGE_END.test(e.k)) return null
+  const out = siegeEndOf(e.k)
+  // (a penalty inside a use-it or a tap, tapped again: the siege goes on)
+  if (!out || e.v?.reset === 1) return null
+  // the ending is the defence's line, but a penalty to the attack is the attack's
+  const other = otherOf(events, i, e.teamId)
+  if (!other) return null
+  const atkId = out === 'pen' ? e.teamId : other, defId = out === 'pen' ? other : e.teamId
+  return { out, n, defId, atkId, player: e.playerName ?? (e.v?.player as string | undefined), playerId: e.playerId }
+}
+
+/** Does this siege come on at Key? Held up always; a stop after four or more phases. */
+export function isBigSiege(m: SiegeMoment): boolean {
+  if (m.out === 'heldup' || m.out === 'try') return true
+  return m.n >= 4 && (m.out === 'touch' || m.out === 'turn' || m.out === 'jackal')
+}
+
+/** a line that is one of a siege's phases (or its start): part of the moment, never one of its own */
+export const isSiegePhase = (e: MatchEvent | undefined): boolean => !!e && SIEGE_PHASE.test(e.k ?? '')
+
+/** the siege's phases before line i, oldest first: the attack's own lines back to its start */
+export function siegePhasesBefore(events: MatchEvent[], i: number, atkId: string): number[] {
+  const out: number[] = []
+  for (let k = i - 1; k >= Math.max(0, i - 30); k--) {
+    const b = events[k]
+    if (!b) break
+    if (b.teamId === atkId && isSiegePhase(b)) { out.unshift(k); if (/^comm\.siege(Start|Tap)\d$/.test(b.k ?? '') || b.v?.ph === 1) break; continue }
+    // (the penalty a reset gave away, and the tap again, sit inside the siege)
+    if (/^comm\.siegePen\d$/.test(b.k ?? '') || b.type === 'YC' || /^comm\.(off_|warn|ref)/.test(b.k ?? '')) continue
+    // (a use-it's own line is where its siege starts)
+    if (b.teamId === atkId && /^comm\.maulUseIt\d$/.test(b.k ?? '')) { out.unshift(k); break }
+    break
+  }
+  return out
+}
+
+/** the moment's own line (locales hlsiege.*) */
+export function siegeLineKey(m: SiegeMoment): string {
+  return `hlsiege.${m.out}`
 }

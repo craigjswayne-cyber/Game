@@ -2,7 +2,7 @@
 
 import type { AtkStyle, DefStyle } from '../clipPlays'
 import type { KickEnd } from './goalkick'
-import type { DefMoment } from '../../game/defmoments'
+import type { DefMoment, SiegeMoment } from '../../game/defmoments'
 
 /** 'heldup' (1.9.1): a maul driven over the line and held up, no try */
 export type ClipKind = 'try' | 'review' | 'notry' | 'kick' | 'attack' | 'heldup'
@@ -101,4 +101,9 @@ export interface ClipLabels {
    *  and the moment's own line under it (absent: the man's name) */
   intercept?: string; knockon?: string
   defLine?: (m: DefMoment, at: number) => string
+  /** the goal-line siege (release2 goalSiege, match/siege.ts): the banners for
+   *  bundled into touch, a jackal penalty and a penalty to the attack, and the
+   *  siege's own line under it with its count of phases */
+  touch?: string; jackal?: string; siegePen?: string
+  siegeLine?: (m: SiegeMoment) => string
 }

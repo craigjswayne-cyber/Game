@@ -14,6 +14,10 @@
 //      screens' switches cannot move a result
 //   3c. step3 is full and hashes as recorded; step3raw (weatherTune off) hashes
 //      as 2.0's rules did on 15 Dec, before the step 3 tuning
+//   3d. step3 with the goal-line siege off (goalSiege), and the QA audit's
+//      commentary words (commText) and simulation fixes off, hashes as
+//      v2.0-lite's step 3 did before the siege and the audit
+//      (scripts/resultsgolden-step3-nosiege.json, recorded at f789f08)
 //   4. a career played 20 weeks with everything on (postponements, a chosen
 //      philosophy, a clash clock) saved, loaded with everything off and played
 //      20 more; and the other way round
@@ -29,12 +33,16 @@ import { migrate } from '../src/game/save'
 import { COACHING_STYLES } from '../src/game/tactics'
 import type { GameState } from '../src/game/model'
 import { ok, done } from './lib/probe'
+import { AUDIT_SIM_OFF } from './lib/r2sets'
 
 /** main 26820ae's six (scripts/fingerprint.ts history, "The six before were") */
 const EXPECTED_1922 = ['harlequins 29-26 northampton', 'bristol 33-28 leicester', 'gloucester 46-16 exeter',
   'bath 46-7 newcastle', 'sale 17-33 saracens', 'bristol 51-15 harlequins']
 /** the six as 2.0's rules scored them before the step 3 tuning (15 Dec; fingerprint.ts history) */
 const EXPECTED_STEP3RAW = ['harlequins 41-34 northampton', 'bristol 25-34 leicester', 'gloucester 46-20 exeter',
+  'bath 46-7 newcastle', 'sale 16-38 saracens', 'bristol 38-27 harlequins']
+/** the six as step 3 scored them without the goal-line siege (v2.0-lite f789f08, 16 Dec) */
+const EXPECTED_NOSIEGE = ['harlequins 41-34 northampton', 'bristol 25-34 leicester', 'gloucester 46-20 exeter',
   'bath 46-7 newcastle', 'sale 16-38 saracens', 'bristol 38-27 harlequins']
 const read = (f: string) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')) as Record<string, string>
 const same = (a: Record<string, string>, b: Record<string, string>) => {
@@ -66,7 +74,6 @@ console.log('\n--- 3. only the switches that touch results off')
 // so it goes off with the result switches here (QA audit text fixes, 16 Dec):
 // textblindgolden.ts holds that it moves no result
 // the QA audit's simulation fixes (16 Dec) move results too, each behind its own switch
-const AUDIT_SIM_OFF = { premPlayoff: false, boardReview: false, philClashFair: false, pacificMoney: false, aiMarket: false, eliteFreeAgents: false, freeAgentPool: false, moraleDrift: false, midweekRearrange: false, longKicks: false, redWarning: false }
 setRelease2({ ...RELEASE2_DEFAULTS, matchRules: false, fixStartCond: false, fixPhilClash: false, commText: false, ...AUDIT_SIM_OFF })
 {
   const r = same(goldenHashes(), read('./resultsgolden-1922.json'))
@@ -105,6 +112,20 @@ console.log('\n--- 3c. step 3: the match rules, tuned and as recorded')
   const raw = same(goldenHashes(), read('./resultsgolden-step3raw.json'))
   const fpr = fingerprint()
   ok(raw.ok && fpr.every((x, i) => x === EXPECTED_STEP3RAW[i]), `step3raw (the tuning off) hashes and scores as 2.0's rules recorded on 15 Dec${raw.bad.length ? ' (moved: ' + raw.bad.join(', ') + ')' : ''} (${fpr.join('; ')})`)
+}
+
+console.log('\n--- 3d. step 3 without the goal-line siege and the audit: v2.0-lite as recorded')
+{
+  // the siege (goalSiege), the audit's commentary words (commText) and its
+  // simulation fixes (AUDIT_SIM_OFF) are the switches added to step 3 on 16 Dec
+  // after v2.0-lite f789f08 recorded it: with all of them off every seeded match
+  // and career hashes as f789f08 recorded them
+  // (scripts/resultsgolden-step3-nosiege.json) and the six score as they did;
+  // and with matchRules off the siege is nothing (3 above)
+  setRelease2({ ...RELEASE2_PRESETS.step3, goalSiege: false, commText: false, ...AUDIT_SIM_OFF })
+  const r = same(goldenHashes(), read('./resultsgolden-step3-nosiege.json'))
+  const fpn = fingerprint()
+  ok(r.ok && fpn.every((x, i) => x === EXPECTED_NOSIEGE[i]), `step3 with goalSiege, commText and the audit's simulation fixes off hashes and scores as v2.0-lite f789f08${r.bad.length ? ' (moved: ' + r.bad.join(', ') + ')' : ''} (${fpn.join('; ')})`)
 }
 
 console.log('\n--- 4. a career crosses the switches both ways')
