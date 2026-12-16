@@ -102,6 +102,8 @@ b.green, .nrg.green { background: var(--green); } b.amber, .nrg.amber { backgrou
 .tl-row .rt { font: 700 .74rem var(--display); color: var(--text-2); font-variant-numeric: tabular-nums; min-width: 20px; text-align: right; }
 .tl-row .nrg { font: 700 .72rem var(--display); color: #0d1a13; border-radius: 6px; padding: 1px 4px; min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; }
 .tl-row.armed { border-color: var(--gold); background: rgba(233,190,104,.16); }
+/* the man play is waiting on, shown again at the head of the bench (QA MIN-1): not a control */
+.tl-row.tl-waiting { grid-column: 1 / -1; grid-template-columns: 18px 22px minmax(0, 1fr) auto; cursor: default; }
 .tl-row.cover { border-color: rgba(52,192,111,.55); }
 .tl-row:disabled { opacity: .42; cursor: default; }
 .tl-row .flag { font-style: normal; display: inline-block; }
