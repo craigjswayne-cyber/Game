@@ -22,6 +22,7 @@ import { type LiveCtx, pushLine, userDials } from './live'
 import { FW_POS, teamRatingTerm } from './energy'
 import { matchToll } from '../condition'
 import { bankCompStats } from './compstats'
+import { reportOpener, scorePath } from './scorepath'
 
 /**
  * Simulate the next 4-minute tick. Returns what the clock hit:
@@ -442,13 +443,15 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
     // the same world. Every opener is handed both team names whether its own
     // wording uses them or not, because which one a translation reaches for is
     // the translation's business.
-    const say = (opts: string[]) => opts[Math.floor(rng() * opts.length)]
-    const openerK = margin >= 20 ? say(['news.mrRout1', 'news.mrRout2', 'news.mrRout3'])
-      : margin > 7 ? say(['news.mrComfort1', 'news.mrComfort2', 'news.mrComfort3'])
-      : margin > 0 ? say(['news.mrNarrow1', 'news.mrNarrow2', 'news.mrNarrow3'])
-      : margin === 0 ? say(['news.mrDraw1', 'news.mrDraw2', 'news.mrDraw3'])
-      : margin >= -7 ? say(['news.mrNearMiss1', 'news.mrNearMiss2', 'news.mrNearMiss3'])
-      : say(['news.mrBeaten1', 'news.mrBeaten2', 'news.mrBeaten3'])
+    //
+    // AND THE LINE IS TRUE OF THE MATCH (QA audit MAJ-2, 16 Dec 2026). It was
+    // chosen from the final margin alone, so a win from 8-0 down that was a
+    // point in it at 71' read "Ahead early, managed from there". The family
+    // now comes from the score path (scorepath.ts: a comeback, a lead thrown
+    // away, a late winner or loser, then the margin) and only a line whose
+    // claim holds is drawn. Still exactly one draw on rng, so the world's
+    // stream is the one it was.
+    const openerK = reportOpener(scorePath(ctx.events, usHome, home.score, away.score), rng())
 
     // The report is a column, so it is filed as a _ll list of fragment keys.
     // Where a slot can hold either a name or a word - the ground with no name,
