@@ -51,6 +51,11 @@
  *                  upright where allowed. Off: only the match screens ask.
  *   brand          the new logo and the coach's office title art. Off: 1.9.22's
  *                  badge and words and its title art.
+ *   tablesV2       the tables page like FM's (Craig, 16 Dec): one competition
+ *                  dropdown, the table with each side's move since last round
+ *                  and the zone bars, and the competition's leaders under it
+ *                  (screens/TablesV2.tsx). Reads the save, writes nothing.
+ *                  Off: 1.9.22's Competitions page, its tab row and tables.
  *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
@@ -79,6 +84,7 @@ export interface Release2 {
   subsAtStoppage: boolean
   portraitLock: boolean
   brand: boolean
+  tablesV2: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -89,37 +95,43 @@ export interface Release2 {
  *  1.9.22's (release2probe proves it). `step3` is step2 plus the match rules
  *  (2.0's conditions engine) with their step 3 tuning (weatherTune): the
  *  first step that moves results. `step3raw` is step3 with the tuning off,
- *  2.0's weather as recorded on 15 Dec, kept to compare against. */
+ *  2.0's weather as recorded on 15 Dec, kept to compare against. The tables
+ *  page like FM's (tablesV2, 16 Dec) comes with step3 and stays off before it. */
 export const RELEASE2_PRESETS = {
   full: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
     subsAtStoppage: true, portraitLock: true,
     brand: true,
+    tablesV2: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
     subsAtStoppage: false, portraitLock: false,
     brand: true,
+    tablesV2: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
     subsAtStoppage: false, portraitLock: false,
     brand: true,
+    tablesV2: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
     subsAtStoppage: true, portraitLock: true,
     brand: true,
+    tablesV2: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
     fixSaveWarn: true, fixStartCond: true, fixPhilClash: true, fixFloat: true, fixFreeAgent: true, fixAcademyStep: true,
     subsAtStoppage: true, portraitLock: true,
     brand: true,
+    tablesV2: true,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

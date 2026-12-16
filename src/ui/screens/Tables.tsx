@@ -8,8 +8,15 @@ import { stageName } from './Home'
 import { t, compLabel } from '../../game/i18n'
 import { rowNavTr } from '../rowNav'
 import { compPool } from '../../game/leaders'
+import { R2 } from '../../game/release2'
+import TablesV2 from './TablesV2'
 
+/** 2.0.0's page like FM's (release2 tablesV2, Craig 16 Dec); off, 1.9.22's below */
 export default function Tables({ initial }: { initial?: string }) {
+  return R2.tablesV2 ? <TablesV2 initial={initial} /> : <Tables1922 initial={initial} />
+}
+
+function Tables1922({ initial }: { initial?: string }) {
   const game = useStore(s => s.game)!
   const go = useStore(s => s.go)
   const comps = ['prem', 'champ', 'natl1', 'top14', 'prod2', 'urc', 'cymru', 'srp', 'jl1', 'mrc', 'cc', 'chc'].filter(id => game.comps[id])

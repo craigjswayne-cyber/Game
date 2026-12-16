@@ -1,0 +1,137 @@
+/*  tables-v2.css: the 2.0.0 tables page (screens/TablesV2.tsx, release2
+    tablesV2). FM's mechanic in PHASE's look: 1.9.21's table type and colours,
+    the 24/18/15/13 sizes, subtle boxes (a fill a shade off the ground, no
+    outline, 6px corners) on what you tap, none inside another.  */
+
+.tv2 { position: relative; }
+
+/* ---- the competition picker ---- */
+.tv2-pick { position: relative; padding: 12px 14px 6px; z-index: 20; }
+.tv2-drop {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; min-height: 44px; padding: 0 12px;
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  border: 0; border-radius: 6px; color: var(--text-primary);
+  font: inherit; font-size: 0.9375rem; font-weight: 700; text-align: left; cursor: pointer;
+}
+.tv2-drop-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv2-chev { flex: none; color: var(--text-secondary); transition: transform .15s ease; }
+.tv2-drop.open .tv2-chev { transform: rotate(180deg); }
+.tv2-back { position: fixed; inset: 0; z-index: 19; }
+.tv2-menu {
+  position: absolute; left: 14px; right: 14px; top: calc(100% - 2px); z-index: 21;
+  background: var(--surface-2); border-radius: 6px; padding: 4px 0;
+  max-height: min(62vh, 520px); max-height: min(calc(62dvh / var(--zoom, 1)), 520px); overflow-y: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .35);
+}
+.tv2-menu-head {
+  padding: 10px 12px 4px; font-size: 0.8125rem; font-weight: 600; color: var(--text-muted);
+}
+.tv2-opt {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; min-height: 44px; padding: 0 12px;
+  background: none; border: 0; color: var(--text-primary); font: inherit; font-size: 0.9375rem; text-align: left; cursor: pointer;
+}
+.tv2-opt-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv2-opt:active { background: var(--row-hover-bg); }
+.tv2-opt.sel { color: var(--primary); font-weight: 700; background: color-mix(in srgb, var(--primary) 12%, transparent); }
+
+.tv2-meta { padding: 4px 16px 2px; font-size: 0.8125rem; color: var(--text-secondary); }
+
+/* ---- the table ---- */
+.tv2-pool { padding: 12px 16px 4px; font-size: 0.8125rem; font-weight: 700; color: var(--text-secondary); }
+.tv2-wrap { margin-top: 6px; container: tv2 / inline-size; }
+/* BIG TEXT ON A SMALL PHONE (text size 1.3 at 360px leaves a table 277px
+   wide): draws and bonus points step aside so the name and the points stay.
+   Both are in the points already; the full table is back at any normal size. */
+@container tv2 (max-width: 330px) {
+  .tv2-table .tv2-d, .tv2-table .tv2-bp { display: none; }
+}
+.tv2-table th.c-pos { width: 30px; }
+.tv2-table th.c-mv { width: 16px; }
+.tv2-table th.c-n { width: 23px; }
+.tv2-table th.c-pd { width: 38px; }
+.tv2-table th.c-bp { width: 26px; }
+.tv2-table th.c-pts { width: 40px; }
+.dtable.tv2-table th, .dtable.tv2-table td { padding-left: 2px; padding-right: 2px; }
+.dtable.tv2-table th:first-child, .dtable.tv2-table td:first-child { padding-left: 8px; padding-right: 4px; }
+.dtable.tv2-table th:last-child, .dtable.tv2-table td:last-child { padding-right: 14px; }
+.dtable.tv2-table td { padding-top: 8px; padding-bottom: 8px; }
+.tv2-table td.tv2-mvc { padding-left: 0; padding-right: 0; text-align: center; }
+.tv2-table td.name { padding-left: 4px; }
+.tv2-team { display: flex; align-items: center; min-width: 0; }
+.tv2-team > :first-child { flex: none; }
+.tv2-tn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dtable td.tv2-pts { font-weight: 700; color: var(--text-primary); }
+
+/* the move since last round: a chevron up in green, down in red, a dash */
+.tv2-mv { display: inline-flex; align-items: center; justify-content: center; width: 12px; line-height: 1; }
+.tv2-mv.up { color: var(--positive); }
+.tv2-mv.down { color: var(--danger); }
+.tv2-mv.same { color: var(--text-muted); font-size: 0.75rem; }
+
+/* your club: a tint and its name in the accent */
+.dtable.tv2-table tr.tv2-me td { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.dtable tr.tv2-me td .tv2-tn, .dtable tr.tv2-me td.tv2-pos { color: var(--primary); font-weight: 700; }
+
+/* the zones: a bar down the left edge, what the place is worth in May */
+.tv2-table tr.z-cup td:first-child { box-shadow: inset 3px 0 0 var(--info); }
+.tv2-table tr.z-shield td:first-child { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--info) 40%, transparent); }
+.tv2-table tr.z-up td:first-child { box-shadow: inset 3px 0 0 var(--positive); }
+.tv2-table tr.z-down td:first-child,
+.tv2-table tr.z-downPlayoff td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
+/* and the play-off cut, 1.9.21's gold line */
+.tv2-table tr.tv2-cut td { border-bottom: 2px solid var(--gold); }
+
+.tv2-key { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 16px 2px; font-size: 0.8125rem; color: var(--text-secondary); }
+.tv2-key-i { display: inline-flex; align-items: center; gap: 6px; }
+.tv2-key-i i { display: inline-block; width: 3px; height: 12px; border-radius: 1px; }
+.tv2-key-i i.z-cup { background: var(--info); }
+.tv2-key-i i.z-shield { background: color-mix(in srgb, var(--info) 40%, transparent); }
+.tv2-key-i i.z-up { background: var(--positive); }
+.tv2-key-i i.z-down, .tv2-key-i i.z-downPlayoff { background: var(--danger); }
+.tv2-key-i i.cut { width: 12px; height: 2px; background: var(--gold); }
+
+/* ---- the leaders ---- */
+.tv2-leads { display: flex; flex-direction: column; gap: 4px; padding: 2px 14px 4px; }
+.tv2-lead {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 52px; padding: 8px 12px;
+  background: color-mix(in srgb, var(--text-primary) 4%, transparent); border-radius: 6px; cursor: pointer;
+}
+.tv2-lead:active { background: var(--row-hover-bg); }
+.tv2-lead-l { min-width: 0; flex: 1; }
+.tv2-lead-name { font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.3; }
+.tv2-who { display: flex; align-items: center; min-width: 0; margin-top: 2px; }
+.tv2-who > :first-child { flex: none; }
+.tv2-pl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9375rem; font-weight: 700; color: var(--text-primary); }
+.tv2-lead-v {
+  flex: none; display: flex; flex-direction: column; align-items: flex-end;
+  font-family: var(--cond); font-size: 1.125rem; font-weight: 700; color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.tv2-small { font-family: var(--sans, inherit); font-size: 0.8125rem; font-weight: 500; color: var(--text-muted); }
+.tv2-empty { margin: 2px 14px; padding: 12px; font-size: 0.8125rem; color: var(--text-secondary); background: color-mix(in srgb, var(--text-primary) 4%, transparent); border-radius: 6px; }
+
+/* ---- the ways on ---- */
+.tv2-links { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 14px 0; }
+.tv2-link {
+  flex: 1 1 auto; min-height: 44px; padding: 0 12px;
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent); border: 0; border-radius: 6px;
+  color: var(--text-primary); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer;
+}
+.tv2-link:active { background: var(--row-hover-bg); }
+
+/* ---- a board in full ---- */
+.tv2-sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 2px 16px 8px; }
+.tv2-sheet-title { font-size: 1.125rem; font-weight: 700; color: var(--text-primary); }
+.tv2-sheet-sub { font-size: 0.8125rem; color: var(--text-secondary); margin-top: 2px; }
+.tv2-close { flex: none; min-height: 44px; }
+.tv2-sheet-list { max-height: min(60vh, 520px); max-height: min(calc(60dvh / var(--zoom, 1)), 520px); overflow-y: auto; }
+.tv2-sheet-list tr { cursor: pointer; }
+.tv2-sheet-list td.name { max-width: none; }
+.tv2-sheet-list .tv2-rank { width: 28px; }
+.tv2-sheet-v { display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 8px; }
+.tv2-sheet-v b { font-family: var(--cond); font-size: 0.9375rem; color: var(--text-primary); }
+.dtable.tv2-sheet-list tr.tv2-me td, .tv2-sheet-list tr.tv2-me td { background: color-mix(in srgb, var(--primary) 10%, transparent); }
