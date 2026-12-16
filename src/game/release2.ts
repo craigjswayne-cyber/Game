@@ -95,7 +95,6 @@
  *                  match, a pre-season reset, and a floor.
  *   midweekRearrange S1: a postponed game goes to the nearest legal midweek.
  *   longKicks      S3: penalty kicks from 45 m and beyond succeed less.
- *   nationsTrophy  S5: the Nations Trophy's champion is not a two-horse script.
  *   redWarning     O2: the board's red warning sees across the season's end.
  *   freeAgentPool  M6, Craig 16 Dec: "more free agents of lower quality just
  *                  to make it harder to find the good players": journeymen,
@@ -141,7 +140,6 @@ export interface Release2 {
   moraleDrift: boolean
   midweekRearrange: boolean
   longKicks: boolean
-  nationsTrophy: boolean
   redWarning: boolean
   freeAgentPool: boolean
 }
@@ -176,7 +174,6 @@ export const RELEASE2_PRESETS = {
     moraleDrift: true,
     midweekRearrange: true,
     longKicks: true,
-    nationsTrophy: true,
     redWarning: true,
     freeAgentPool: true,
   },
@@ -197,7 +194,6 @@ export const RELEASE2_PRESETS = {
     moraleDrift: false,
     midweekRearrange: false,
     longKicks: false,
-    nationsTrophy: false,
     redWarning: false,
     freeAgentPool: false,
   },
@@ -218,7 +214,6 @@ export const RELEASE2_PRESETS = {
     moraleDrift: false,
     midweekRearrange: false,
     longKicks: false,
-    nationsTrophy: false,
     redWarning: false,
     freeAgentPool: false,
   },
@@ -239,7 +234,6 @@ export const RELEASE2_PRESETS = {
     moraleDrift: true,
     midweekRearrange: true,
     longKicks: true,
-    nationsTrophy: true,
     redWarning: true,
     freeAgentPool: true,
   },
@@ -260,7 +254,6 @@ export const RELEASE2_PRESETS = {
     moraleDrift: false,
     midweekRearrange: false,
     longKicks: false,
-    nationsTrophy: false,
     redWarning: false,
     freeAgentPool: false,
   },
