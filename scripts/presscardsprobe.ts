@@ -41,6 +41,9 @@ function ask(setup: (g: GameState) => void, trials = 120): PressItem[] {
     const g = structuredClone(base)
     for (const f of g.fixtures) if (f.homeId === club || f.awayId === club) f.events = []
     g.press = []
+    // a different world's dice each time: the chance of a question the old
+    // room never drew comes off the world and the week, not the stream
+    g.seed = 7000 + s
     // the press room sits in the week the match was played (season.ts runs
     // generatePress after the week's matches)
     g.week = thisWeek.week
@@ -87,6 +90,7 @@ const outletIn = (week: number) => {
     const g = structuredClone(base)
     for (const f of g.fixtures) if (f.homeId === club || f.awayId === club) f.events = []
     g.press = []
+    g.seed = 9000 + s
     const f = fxOf(g, x => x.id === thisWeek.id)!
     f.events = [card(xv[0], 20), card(xv[0], 70)]
     g.week = week

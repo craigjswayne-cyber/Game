@@ -123,6 +123,16 @@ export function roundMoney(v: number): number {
   return v < 100_000 ? Math.round(v / 1_000) * 1_000 : Math.round(v / 25_000) * 25_000
 }
 
+/** a press question built without taking a number from the shared counter */
+const UNNUMBERED = -1
+
+/** A chance that costs the shared stream nothing: off the week and the salt. */
+function noRoll(state: GameState, salt: number): number {
+  let h = (state.seed ^ Math.imul(state.season * 100 + state.week, 2654435761) ^ Math.imul(salt, 40503)) >>> 0
+  h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0
+  return ((h ^ (h >>> 13)) >>> 0) % 1000 / 1000
+}
+
 /** Weekly press generation for the user's club. */
 export function generatePress(state: GameState, rng: Rng) {
   // the barometer reads the week's results first, so whatever is asked below
@@ -317,6 +327,8 @@ export function generatePress(state: GameState, rng: Rng) {
   }
 
   const candidates: PressItem[] = []
+  // the cards question against the old room's draws (QA audit MAJ-1, below)
+  let ghostCards = false, newCards = false
 
   // hot streak player
   const hot = squad.filter(p => p.form >= 8 && p.stats.apps >= 3)
@@ -699,7 +711,21 @@ export function generatePress(state: GameState, rng: Rng) {
   const carded = lastFx?.events?.filter(e =>
     (e.type === 'YC' || e.type === 'RC') && e.teamId === club.id && e.playerId != null) ?? []
   const askedAbout = lastFx != null && state.press.some(q => (q.qk ?? '').startsWith('press.cardsQ') && q.qv?.fx === lastFx.id)
-  if (lastFx && !askedAbout && carded.length >= 2 && rng() < 0.6) {
+  // THE DICE ARE THROWN AS THEY ALWAYS WERE. The shared stream decides every
+  // result after this, so the room draws exactly when 1.9.22's room drew: on
+  // the old reading of "the last match" (the array's last played fixture of
+  // the club's, friendlies included) with two or more cards in it. The
+  // question asked is the true one; when the true one has no old draw to ride
+  // (a league match's cards the old reading never saw) its chance comes off
+  // the match itself, without the stream.
+  const oldFx = [...state.fixtures].reverse().find(f => f.played && (f.homeId === club.id || f.awayId === club.id))
+  const oldDraws = (oldFx?.events?.filter(e => (e.type === 'YC' || e.type === 'RC') && e.teamId === club.id && e.playerId != null).length ?? 0) >= 2
+  const cardRoll = oldDraws ? rng() : noRoll(state, 3 + (lastFx?.id ?? 0))
+  // the old room put a cards question in the hat here; the true room may not
+  if (oldDraws && cardRoll < 0.6) ghostCards = true
+  if (lastFx && !askedAbout && carded.length >= 2 && cardRoll < 0.6) {
+    if (!oldDraws || !(cardRoll < 0.6)) newCards = true
+    ghostCards = false
     const own = new Map<number, number>()
     for (const e of carded) own.set(e.playerId!, (own.get(e.playerId!) ?? 0) + 1)
     // the man with most cards; on a tie, the one carded last
@@ -712,7 +738,10 @@ export function generatePress(state: GameState, rng: Rng) {
     const named = repeat && repeat.name ? repeat : null
     const k = named ? 'press.cardsQ2' : voice(10, ['press.cardsQ1', 'press.cardsQ3'])
     const who = named ? { id: named.id, name: named.name } : { id: ev.playerId!, name: ev.playerName ?? '' }
-    candidates.push(mk(state,
+    // the id counter is shared with everything the world files, so a question
+    // the old room never built takes no number now; it borrows one if asked
+    const idWas = state.nextId
+    const item = mk(state,
       {
         k,
         v: {
@@ -725,8 +754,12 @@ export function generatePress(state: GameState, rng: Rng) {
         opt({ morale: 0.8, board: -0.4, lk: 'press.cardsDefend', rk: 'press.cardsDefendR' }),
         opt({ morale: -0.6, board: 0.6, lk: 'press.cardsAddress', rk: 'press.cardsAddressR' }),
         opt({ morale: 0.4, board: -0.5, lk: 'press.cardsBlame', rk: 'press.cardsBlameR' }),
-      ], rng, lastFx.id))
+      ], rng, lastFx.id)
+    if (newCards) { state.nextId = idWas; item.id = UNNUMBERED }
+    candidates.push(item)
   }
+  // and the old room's cards question, built and not asked, took its number
+  if (ghostCards) state.nextId++
 
   // the new owner has landed: the room wants your first words on him
   if (state.newOwnerUntil != null && state.newOwnerUntil - state.week >= 6 && rng() < 0.7) {
@@ -1117,8 +1150,17 @@ export function generatePress(state: GameState, rng: Rng) {
     }
   }
 
-  if (candidates.length && rng() < 0.75) {
-    const chosen = candidates[Math.floor(rng() * candidates.length)]
+  // the hat as the old room had it: one question fewer when the true cards
+  // question is one the old room never drew, one more when the old room's
+  // cards question is no longer asked. The draws follow the old hat, so the
+  // stream is the old stream (QA audit MAJ-1).
+  const oldHat = candidates.length - (newCards ? 1 : 0) + (ghostCards ? 1 : 0)
+  const roomRoll = oldHat ? rng() : noRoll(state, 1)
+  if (candidates.length && roomRoll < 0.75) {
+    const chosen = candidates[Math.floor((oldHat ? rng() : noRoll(state, 2)) * candidates.length)]
+    // a question that took no number borrows one from a question not asked
+    // (built, numbered and dropped, as the old room dropped it)
+    if (chosen.id === UNNUMBERED) chosen.id = candidates.find(c => c !== chosen)?.id ?? -state.nextId
     if (!reacted) state.press.push(chosen)
     // the office writes its memo when the man knocks, so that whatever the
     // manager says - or does not say - he is not back next week with the
@@ -1126,7 +1168,7 @@ export function generatePress(state: GameState, rng: Rng) {
     if (!reacted && chosen.topic && chosen.playerId != null) rememberAsk(state, chosen.playerId, chosen.topic)
     // keep press list bounded
     if (state.press.length > 40) state.press = state.press.slice(-40)
-  }
+  } else if (!candidates.length && oldHat && roomRoll < 0.75) rng() // the old room's pick
 
   // ONE ROOM, ONE QUESTION. A live screenshot showed two outlets asking the
   // word-for-word same question in the same week. Whatever pushed it twice,
