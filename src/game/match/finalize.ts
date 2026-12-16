@@ -1,6 +1,7 @@
 // The whistles and the final whistle: half time, full time, finalizeMatch,
 // forfeits and knockout records. Split out of matchEngine.ts, which
 // re-exports the public parts.
+import { noteClashPlayed } from '../philclash'
 import type { Fixture, GameState, MatchEvent, Player } from '../model'
 import { addGrudge, fmtMoney } from '../model'
 import { updateNatRank } from '../natrank'
@@ -104,6 +105,9 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
     hs: home.score, ascore: away.score,
   })
   if (detail) fx.events = ctx.events
+  // a match played under a philosophy clash teaches the squad the plan
+  // (release2 philClashFair, philclash.ts): counted once, here
+  for (const side of [home, away]) noteClashPlayed(state, state.clubs[side.teamId], fx.id, side.starters ? [...side.starters] : side.lineup)
 
   // Test rugby keeps score beyond the scoreboard: the world rankings move
   // (1.9.14, nattest.ts) and the coach's own Test keeps a ledger of it

@@ -6885,6 +6885,9 @@
   "boardPushed": "Jy het 'n antwoord gekry en tog weer aan die deur kom klop. Die Raad sien dit as 'n uitdaging aan sy gesag en het dit op skrif gesê. Die antwoord het nie verander nie, sy vertroue in jou oordeel het 'n swaar knou gekry, en elke herhaling van hierdie gesprek gaan jou meer kos.",
   "sackedPushedSubj": "AFGEDANK: {club} en {manager} gaan uitmekaar",
   "sackedPushed": "Op skrif gewaarsku, en binne die maand nogtans terug by die Raadskamer se deur. Die Raad het besluit die klub het 'n bestuurder nodig wat die woord nee kan hoor. {era} Die storie van hoe dit geëindig het, gaan jou na jou volgende pos volg.",
+  "sackedReviewSubj": "AFGEDANK: {club} en {manager} gaan uiteen",
+  "sackedReview": "Die Raad het ná die seisoen vergader en besluit dit kan nie so aangaan nie: {why_k} {era} Jou reputasie gaan saam met jou, en die volgende kans sal van die Werksentrum af kom.",
+  "reviewWhyDown": "relegasie, en die vertroue wat daarmee heen is.",
   "dreamRefocusSubj": "Die droom is verwesenlik",
   "dreamRefocus": "Jy het uitgesit om {dream_k}, en jy het dit gedoen. Dit bly vir goed op rekord. Wanneer jy gereed is, kies 'n nuwe droom.",
   "sponsorEndedSubj": "{sponsor} vroeg vrygestel",
@@ -10800,6 +10803,10 @@
   "failed": "Daardie land speel geen toetse in hierdie spel nie. Kies 'n ander een."
  },
  "clash": {
+  "costLeft": {
+   "one": "Vir nou kos dit omtrent {pct}% in die aanval en die skopwerk; nog een wedstryd daarmee en hulle sal dit onder die knie hê.",
+   "other": "Vir nou kos dit omtrent {pct}% in die aanval en die skopwerk; nog {n} wedstryde daarmee en hulle sal dit onder die knie hê."
+  },
   "fresh": "Die groep sal 'n paar weke onseker wees.",
   "settling": "Die groep raak daaraan gewoond.",
   "match": "Die spelers is nog nie seker daarvan nie, en dit wys in die aanval.",

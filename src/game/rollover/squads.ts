@@ -9,6 +9,8 @@ import { clubSurnames, regenName, worldNames } from '../nations'
 import { clamp, pick, type Rng } from '../rng'
 import { YOUTH_POS } from './intake'
 import { forget } from './registry'
+import { R2 } from '../release2'
+import { POOL_TARGET } from '../fapool'
 
 /** Any club left short of bodies signs free agents (board-driven squad fillers).
  *
@@ -134,6 +136,8 @@ export function pruneFreeAgents(state: GameState) {
   const fas = Object.values(state.players)
     .filter(p => !p.clubId)
     .sort((a, b) => b.ca - a.ca)
-  for (const p of fas.slice(120)) forget(state, p)
-  for (const p of fas.slice(0, 120)) if (p.age >= 35) forget(state, p)
+  // a deeper pool with freeAgentPool (fapool.ts): its target, the best kept
+  const keep = R2.freeAgentPool ? POOL_TARGET[genderOf(state)] : 120
+  for (const p of fas.slice(keep)) forget(state, p)
+  for (const p of fas.slice(0, keep)) if (p.age >= 35) forget(state, p)
 }

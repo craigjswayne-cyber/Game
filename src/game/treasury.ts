@@ -139,7 +139,7 @@ export function flowAhead(state: GameState): number {
   if (!club || state.unemployed) return 0
   const last = Math.min(LEDGER_WEEKS, state.week + OUTLOOK_WEEKS - 1)
   const weeks = Math.max(0, last - state.week + 1)
-  if (!weeks) return 0
+  if (!weeks && !nextSeasonWeeks(state)) return 0
   const wages = club.players.reduce((s, id) => {
     const p = state.players[id]
     return s + (!p ? 0 : p.loanFrom ? Math.round(p.wage * (p.loanShare ?? 0.5)) : p.wage)
@@ -152,7 +152,20 @@ export function flowAhead(state: GameState): number {
   const crowd = played.length ? played.reduce((s, f) => s + (f.att ?? 0), 0) / played.length : club.capacity * 0.75
   const toCome = state.fixtures.filter(f => !f.played && homeGate(f) && f.week >= state.week && f.week <= last).length
   const gates = toCome * Math.round(crowd * 30 * (1 + facLevel(state, 'hospitality') * 0.04))
-  return Math.round(weekly * weeks + gates)
+  return Math.round(weekly * (weeks + nextSeasonWeeks(state)) + gates)
+}
+
+/** ACROSS THE SEASON'S END (release2 redWarning; QA O2, 16 Dec). The eight
+ *  weeks used to stop at the ledger's last week, so a move in week 44 saw
+ *  one week of bills and none of the next season's: the summer dip every
+ *  club has (the close season earns little, then pre-season pays wages with
+ *  no gate) was out of sight. With the switch on the eight weeks are
+ *  calendar weeks: the close season counts as nothing, and whatever is left
+ *  runs on into next season's first weeks at the same weekly flow, with no
+ *  gate (pre-season). Off: 0, the outlook as before. */
+export function nextSeasonWeeks(state: GameState): number {
+  if (!R2.redWarning) return 0
+  return Math.max(0, state.week + OUTLOOK_WEEKS - 1 - SEASON_WEEKS)
 }
 
 /** What moving `amount` does to the accounts, now and over the next eight

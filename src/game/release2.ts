@@ -82,6 +82,34 @@
  *                  their English, so it is off with the screens' switches in
  *                  release2probe. Off: 1.9.22's commentary words.
  *
+ *  THE QA AUDIT'S SIMULATION FIXES (16 Dec, "Lets make all fixes from the
+ *  audit"). Each changes results, so each has its own switch, on in step3 and
+ *  full, off elsewhere; off is the game before the fix exactly. Measured
+ *  against the same seeds with the switch off (docs/release-2.0.0.md):
+ *   premPlayoff    M2b: the Premier play-off's day, as the access match's
+ *                  (match/begin.ts playoffDay): the Championship side wins
+ *                  about a third, not one in fifteen.
+ *   boardReview    M1: a season-end review (Craig, 16 Dec: "very unhappy
+ *                  board"): relegated with confidence under 25 ends the job.
+ *   philClashFair  M3/E2: a philosophy clash costs half as much, counts
+ *                  matches played with it (not weeks), fades when unused and
+ *                  resets at the rollover or after a big turnover of the XV.
+ *   pacificMoney   M4: Pacific clubs' central funding, and no club releases a
+ *                  top man mid-season except in real crisis, nor an injured one.
+ *   aiMarket       M5: AI clubs buy to need between themselves, loan young men
+ *                  down, and reputations move with results.
+ *   eliteFreeAgents M6: AI clubs sign good free agents quickly; fewer stars
+ *                  released for the cap or debt.
+ *   moraleDrift    M7: morale drifts back toward neutral in weeks without a
+ *                  match, a pre-season reset, and a floor.
+ *   midweekRearrange S1: a postponed game goes to the nearest legal midweek.
+ *   longKicks      S3: penalty kicks from 45 m and beyond succeed less.
+ *   redWarning     O2: the board's red warning sees across the season's end.
+ *   freeAgentPool  M6, Craig 16 Dec: "more free agents of lower quality just
+ *                  to make it harder to find the good players": journeymen,
+ *                  released academy men and veterans in the pool (fapool.ts),
+ *                  refreshed through the season, retiring when long unsigned.
+ *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
  * a chosen philosophy is kept and simply not charged). The migrations in
@@ -113,6 +141,17 @@ export interface Release2 {
   eliteAccess: boolean
   defHighlights: boolean
   commText: boolean
+  premPlayoff: boolean
+  boardReview: boolean
+  philClashFair: boolean
+  pacificMoney: boolean
+  aiMarket: boolean
+  eliteFreeAgents: boolean
+  moraleDrift: boolean
+  midweekRearrange: boolean
+  longKicks: boolean
+  redWarning: boolean
+  freeAgentPool: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -137,6 +176,17 @@ export const RELEASE2_PRESETS = {
     eliteAccess: true,
     defHighlights: true,
     commText: true,
+    premPlayoff: true,
+    boardReview: true,
+    philClashFair: true,
+    pacificMoney: true,
+    aiMarket: true,
+    eliteFreeAgents: true,
+    moraleDrift: true,
+    midweekRearrange: true,
+    longKicks: true,
+    redWarning: true,
+    freeAgentPool: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -147,6 +197,17 @@ export const RELEASE2_PRESETS = {
     eliteAccess: false,
     defHighlights: false,
     commText: false,
+    premPlayoff: false,
+    boardReview: false,
+    philClashFair: false,
+    pacificMoney: false,
+    aiMarket: false,
+    eliteFreeAgents: false,
+    moraleDrift: false,
+    midweekRearrange: false,
+    longKicks: false,
+    redWarning: false,
+    freeAgentPool: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -157,6 +218,17 @@ export const RELEASE2_PRESETS = {
     eliteAccess: false,
     defHighlights: false,
     commText: false,
+    premPlayoff: false,
+    boardReview: false,
+    philClashFair: false,
+    pacificMoney: false,
+    aiMarket: false,
+    eliteFreeAgents: false,
+    moraleDrift: false,
+    midweekRearrange: false,
+    longKicks: false,
+    redWarning: false,
+    freeAgentPool: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -167,6 +239,17 @@ export const RELEASE2_PRESETS = {
     eliteAccess: true,
     defHighlights: true,
     commText: true,
+    premPlayoff: true,
+    boardReview: true,
+    philClashFair: true,
+    pacificMoney: true,
+    aiMarket: true,
+    eliteFreeAgents: true,
+    moraleDrift: true,
+    midweekRearrange: true,
+    longKicks: true,
+    redWarning: true,
+    freeAgentPool: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -177,6 +260,17 @@ export const RELEASE2_PRESETS = {
     eliteAccess: true,
     defHighlights: false,
     commText: false,
+    premPlayoff: false,
+    boardReview: false,
+    philClashFair: false,
+    pacificMoney: false,
+    aiMarket: false,
+    eliteFreeAgents: false,
+    moraleDrift: false,
+    midweekRearrange: false,
+    longKicks: false,
+    redWarning: false,
+    freeAgentPool: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

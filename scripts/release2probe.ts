@@ -65,7 +65,9 @@ console.log('\n--- 3. only the switches that touch results off')
 // commText is words, not results, but the seeded matches hash their English,
 // so it goes off with the result switches here (QA audit text fixes, 16 Dec):
 // textblindgolden.ts holds that it moves no result
-setRelease2({ ...RELEASE2_DEFAULTS, matchRules: false, fixStartCond: false, fixPhilClash: false, commText: false })
+// the QA audit's simulation fixes (16 Dec) move results too, each behind its own switch
+const AUDIT_SIM_OFF = { premPlayoff: false, boardReview: false, philClashFair: false, pacificMoney: false, aiMarket: false, eliteFreeAgents: false, freeAgentPool: false, moraleDrift: false, midweekRearrange: false, longKicks: false, redWarning: false }
+setRelease2({ ...RELEASE2_DEFAULTS, matchRules: false, fixStartCond: false, fixPhilClash: false, commText: false, ...AUDIT_SIM_OFF })
 {
   const r = same(goldenHashes(), read('./resultsgolden-1922.json'))
   ok(r.ok, `with the screens' switches on, results are still main's${r.bad.length ? ' (moved: ' + r.bad.join(', ') + ')' : ''}`)

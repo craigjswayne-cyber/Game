@@ -6870,6 +6870,9 @@
   "boardPushed": "You were given an answer and came back to the door anyway. The board takes that as a challenge to its authority and has said so in writing. The answer hasn't changed, its confidence in your judgement has taken a heavy knock, and every repeat of this conversation will cost you more.",
   "sackedPushedSubj": "DISMISSED: {club} part company with {manager}",
   "sackedPushed": "Warned in writing, and back at the boardroom door within the month anyway. The board decided the club needed a manager who could hear the word no. {era} The story of how it ended will follow you to your next job.",
+  "sackedReviewSubj": "SACKED: {club} part company with {manager}",
+  "sackedReview": "The board met when the season was over and decided it could not go on: {why_k} {era} Your reputation goes with you, and the Job Centre is where the next chance will come from.",
+  "reviewWhyDown": "relegation, and the confidence that went with it.",
   "dreamRefocusSubj": "The dream is realised",
   "dreamRefocus": "You set out to {dream_k}, and you've done it. That stays on the record for good. When you're ready, pick a new dream.",
   "sponsorEndedSubj": "{sponsor} released early",
@@ -10756,6 +10759,10 @@
   "failed": "That country has no Tests in this game. Choose another."
  },
  "clash": {
+  "costLeft": {
+   "one": "For now it costs about {pct}% in attack and kicking; one more match with it and they will have it.",
+   "other": "For now it costs about {pct}% in attack and kicking; {n} more matches with it and they will have it."
+  },
   "fresh": "The squad will be unsure of it for a few weeks.",
   "settling": "The squad are getting used to it.",
   "match": "The players are not sure of it yet, and it shows in attack.",

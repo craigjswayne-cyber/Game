@@ -382,6 +382,9 @@ export interface Player {
   poty?: number
   /** in the academy squad - hidden from first-team auto-selection until promoted */
   acad?: boolean
+  /** release2 freeAgentPool (fapool.ts): the absolute week he was first seen
+   *  without a club; a long-unsigned journeyman retires from it */
+  faSince?: number
   /** The season he joined an academy, as an intake scholar (1.8.1). The summer
    *  decision reads it: a first-year is signed or released at the end of his
    *  first season. Absent on anybody who arrived before it was stamped. */
@@ -494,7 +497,12 @@ export interface Player {
 export interface Club {
   /** the clash between this side's plan and its philosophy that it is
    *  getting used to, and the absolute week it began (philclash.ts) */
-  clash?: { sig: string; since: number }
+  clash?: {
+    sig: string; since: number
+    /** release2 philClashFair: matches played under it, the absolute week of
+     *  the last, its season, the fixture last counted, and who has played it */
+    n?: number; last?: number; season?: number; fx?: number; seen?: number[]
+  }
   id: string
   name: string
   short: string

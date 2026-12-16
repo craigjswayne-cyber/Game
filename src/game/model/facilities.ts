@@ -1,5 +1,6 @@
 // The estate: facility levels, the ground ladder, build times, and what the
 // buildings cost to run each week.
+import { R2 } from '../release2'
 import type { Club, FacilityId, GameState } from './types'
 
 export const MAX_FACILITY = 5
@@ -300,6 +301,8 @@ const COMPANY_BACKING = 55_000
  *  losses, it does not fund a war chest (distressprobe: a cheque paid every
  *  week took the top flight's median balance at season 14 from £7.3m to £10.8m) */
 const COMPANY_FLOOR = 750_000
+/** the Pacific unions' weekly grant (release2 pacificMoney), paid like COMPANY_BACKING */
+const UNION_GRANT = 40_000
 
 /** the leagues whose small grounds draw the solidarity share (weeklyCentral) */
 const SOLIDARITY = ['prem', 'top14', 'urc']
@@ -351,7 +354,15 @@ export function weeklyCentral(club: Club): number {
   // while the club's balance is low (COMPANY_FLOOR): it covers losses and
   // stops when the club is on its feet.
   const company = club.leagueId === 'jl1' && club.balance < COMPANY_FLOOR ? COMPANY_BACKING : 0
-  return Math.round(commercial + missingSeats * perSeat + shortSeason + company)
+  // THE UNIONS BEHIND THE PACIFIC CLUBS (release2 pacificMoney; QA M4, 16
+  // Dec). Six to eight of the eleven Pacific Championship clubs ended every
+  // season in the red (49% of club-seasons, the mean club -£0.34m a season)
+  // and shed internationals rated 78 to 86 mid-season to cope. In the real
+  // competition the national unions hold the players' contracts and fund the
+  // franchises centrally. So, like Japan's company cheque, a union grant while
+  // the club's balance is low; it stops once the club is on its feet.
+  const union = R2.pacificMoney && club.leagueId === 'srp' && club.balance < COMPANY_FLOOR ? UNION_GRANT : 0
+  return Math.round(commercial + missingSeats * perSeat + shortSeason + company + union)
 }
 
 /**

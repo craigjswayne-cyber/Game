@@ -476,7 +476,7 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
     const club = state.clubs[side.teamId]
     if (club && R2.fixPhilClash) {
       noteClash(state, club)
-      const cost = clashCost(state, club)
+      const cost = clashCost(state, club, R2.philClashFair ? (side.starters ? [...side.starters] : side.lineup) : undefined)
       if (cost > 0) {
         side.units.attack *= 1 - cost
         side.units.kicking *= 1 - cost

@@ -34,7 +34,7 @@ import {
   type SideCtx, type LiveCtx,
 } from '../../game/matchEngine'
 import { fieldLineup } from '../../game/match/side'
-import { penMark, markAdj } from '../../game/match/kicking'
+import { penMark, markAdj, longKickAdj } from '../../game/match/kicking'
 import { XV_SLOTS, type GameState, type Player, type Pos } from '../../game/model'
 import { injuryDesc } from '../../game/model/text'
 import { PRESETS, SLIDER_INFO, sliderReadout } from '../../game/tactics'
@@ -296,7 +296,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     const dc = ctx.decision
     const mark = penMark(ctx, mine, dc?.wide ?? 0, dc?.fld ?? ctx.field)
     const acrossM = Math.round(Math.abs(mark.wide))
-    const adj = markAdj(mark)
+    const adj = markAdj(mark) + longKickAdj(mark)
     const markLine = t(acrossM < 5 ? 'matchday.penMarkFront' : mark.wide < 0 ? 'matchday.penMarkLeft' : 'matchday.penMarkRight', { dist: mark.dist, wide: acrossM })
     const markWord = t(adj >= 0.04 ? 'matchday.penMarkEasy' : adj <= -0.1 ? 'matchday.penMarkHard' : 'matchday.penMarkFair')
     const options = [

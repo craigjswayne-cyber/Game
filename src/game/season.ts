@@ -1,3 +1,5 @@
+import { moralePreseason, moraleWeek } from './moraledrift'
+import { freeAgentPoolWeek } from './fapool'
 import { testNoise } from './natnoise'
 import { talkbackWeek } from './talkback'
 import { leavingWeek } from './leaving'
@@ -2345,6 +2347,7 @@ If you go, your assistant takes your national side for the duration. Nobody prep
   aiYouthHunt(state)
   aiFreeAgents(state)
   aiProspectSignings(state) // the unattached gems (hoard.ts)
+  freeAgentPoolWeek(state) // journeymen in the pool (fapool.ts, release2 freeAgentPool)
   yield
   aiSummerMarket(state)
   yield
@@ -2517,6 +2520,8 @@ If you go, your assistant takes your national side for the duration. Nobody prep
   // the coach's camp opens the week before its window (1.9.15): a Test is
   // never played before the squad exists
   if (state.week < SEASON_WEEKS) { callUpsAhead(state, rng); openUserCampAhead(state, 1) }
+  // morale finds its level (moraledrift.ts, release2 moraleDrift)
+  moraleWeek(state)
   // advance
   if (state.week >= SEASON_WEEKS) {
     // the summer cap audit happens on the old season's wage bill, before the
@@ -2524,6 +2529,7 @@ If you go, your assistant takes your national side for the duration. Nobody prep
     auditCaps(state)
     yield
     rebuildSeason(state)
+    moralePreseason(state)
     // a window in the new season's first week has no week before it
     callUpsAhead(state, rng, 0)
     openUserCampAhead(state, 0)

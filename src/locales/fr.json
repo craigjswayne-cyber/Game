@@ -7085,6 +7085,9 @@
     "boardPushed": "On vous avait donné une réponse et vous êtes revenu frapper à la porte quand même. Le conseil y voit un défi à son autorité et l'a écrit noir sur blanc. La réponse n'a pas changé, sa confiance en votre jugement a pris un gros coup, et chaque nouvelle tentative vous coûtera davantage.",
     "sackedPushedSubj": "LICENCIÉ : {club} se sépare de {manager}",
     "sackedPushed": "Averti par écrit, et de retour à la porte du conseil dans le mois quand même. Le conseil a décidé que le club avait besoin d'un entraîneur capable d'entendre le mot non. {era} L'histoire de cette fin vous suivra jusqu'à votre prochain poste.",
+    "sackedReviewSubj": "LIMOGÉ : {club} se sépare de {manager}",
+    "sackedReview": "Le conseil s'est réuni à la fin de la saison et a décidé de ne pas continuer : {why_k} {era} Votre réputation part avec vous, et c'est par la Bourse aux postes que viendra la prochaine chance.",
+    "reviewWhyDown": "la relégation, et la confiance perdue avec elle.",
     "dreamRefocusSubj": "Le rêve est réalisé",
     "dreamRefocus": "Vous vous étiez promis de {dream_k}, et c'est fait. Ça reste au palmarès pour de bon. Quand vous serez prêt, choisissez un nouveau rêve.",
     "sponsorEndedSubj": "{sponsor} libéré avant terme",
@@ -11003,6 +11006,10 @@
     "failed": "Ce pays ne joue aucun test dans ce jeu. Choisissez-en un autre."
   },
   "clash": {
+    "costLeft": {
+     "one": "Pour l'instant, cela coûte environ {pct} % en attaque et au pied ; encore un match avec et ils l'auront assimilé.",
+     "other": "Pour l'instant, cela coûte environ {pct} % en attaque et au pied ; encore {n} matchs avec et ils l'auront assimilé."
+    },
     "fresh": "Le groupe va hésiter pendant quelques semaines.",
     "settling": "Le groupe commence à s'y habituer.",
     "match": "Les joueurs ne sont pas encore à l'aise avec, et ça se voit en attaque.",

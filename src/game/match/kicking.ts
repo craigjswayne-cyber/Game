@@ -97,6 +97,36 @@ export function markAdj(m: { len: number; wide: number }): number {
   return clamp(PEN_LEN_K * (PEN_LEN0 - m.len) - PEN_WIDE_K * (Math.abs(m.wide) - PEN_WIDE0), -0.22, 0.12)
 }
 
+// ---- THE LONG ONES (release2 longKicks; QA S3, 16 Dec) ----
+// Penalties from 50 metres out and more went over 57% of the time (n 393),
+// 40 to 49 metres 62%. In the professional game a kick from halfway is a
+// big boot's shot, made by the best in the low thirties to forties and
+// falling fast with every metre. The line above flattens out at -22%, so a
+// kick of 55 metres was barely harder than one of 45. Beyond LONG_FROM
+// metres of kick each metre now costs LONG_K more, the floor of the chance
+// goes down with it, and a captain still decides on the mark as before
+// (scoring.ts aiPenaltyCall reads markAdj), so the shots taken are the same
+// shots and only how often the long ones go over moves.
+const LONG_FROM = 40
+const LONG_K = 0.016
+// AND THE SHORT ONES GO OVER MORE. The other end of the same curve: from in
+// front and close, a professional kicker hardly misses (the line above gives
+// 78% under 22 metres out), and the points the long ones no longer score are
+// about what the short ones should: the kicking percentage and the match's
+// points stay where the bands hold them. SHORT_K a metre under SHORT_TO.
+const SHORT_TO = 32
+const SHORT_K = 0.0035
+/** The extra a long kick costs, 0 to about -0.32, and a short one gains, up to
+ *  about +0.07 (switch off: 0). */
+export function longKickAdj(m: { len: number }): number {
+  if (!R2.longKicks) return 0
+  return -LONG_K * Math.max(0, m.len - LONG_FROM) + SHORT_K * Math.max(0, SHORT_TO - m.len)
+}
+/** The floor of a penalty kick's chance: 30%, and 15% for a long one with longKicks. */
+export function penFloor(m: { len: number }): number {
+  return R2.longKicks && m.len > LONG_FROM ? 0.15 : 0.3
+}
+
 /** FOR scripts/maulprobe.ts ONLY (1.9.21): every kick at goal from a
  *  penalty and every corner call reports what it made, so the probe can set
  *  points per corner call against points per shot at goal. Nothing in the
@@ -128,7 +158,7 @@ export function takePenaltyShot(state: GameState, ctx: LiveCtx, side: SideCtx, m
   // the mark (above): the manager's own is carried from the call, the AI's is read here
   const mark = penMark(ctx, side, ctx.penWide ?? penWide(ctx, side, min))
   ctx.penWide = undefined
-  const pPen = clamp(kickChance(state, kicker, 0.53, 54, ctx.goalPenalty ?? 0, side) + windKick(state.seed, kicker, ctx.skyAt?.wind ?? 0) + markAdj(mark) + clutchKick(state.seed, kicker, min, side.score - other.score), 0.3, 0.92)
+  const pPen = clamp(kickChance(state, kicker, 0.53, 54, ctx.goalPenalty ?? 0, side) + windKick(state.seed, kicker, ctx.skyAt?.wind ?? 0) + markAdj(mark) + longKickAdj(mark) + clutchKick(state.seed, kicker, min, side.score - other.score), penFloor(mark), 0.92)
   const penOver = rng() < pPen
   noteKick(ctx, side, penOver)
   SET_TAP.posts?.(side, side === ctx.home ? ctx.field : 100 - ctx.field, penOver ? 3 : 0)

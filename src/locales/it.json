@@ -7038,6 +7038,9 @@
   "boardPushed": "Ti era stata data una risposta e sei tornato a bussare lo stesso. Il consiglio la considera una sfida alla propria autorità e lo ha messo per iscritto. La risposta non è cambiata, la fiducia nel tuo giudizio ha preso un brutto colpo, e ogni replica di questa conversazione ti costerà di più.",
   "sackedPushedSubj": "ESONERATO: il {club} saluta {manager}",
   "sackedPushed": "Richiamato per iscritto, e di nuovo alla porta del consiglio nel giro di un mese. Il consiglio ha deciso che al club serviva un allenatore capace di sentirsi dire di no. {era} La storia di com'è finita ti seguirà nel prossimo incarico.",
+  "sackedReviewSubj": "ESONERATO: {club} si separa da {manager}",
+  "sackedReview": "Il consiglio si è riunito a fine stagione e ha deciso di non andare avanti: {why_k} {era} La tua reputazione se ne va con te, e la prossima occasione arriverà dal Centro per l'Impiego.",
+  "reviewWhyDown": "la retrocessione, e la fiducia persa con essa.",
   "dreamRefocusSubj": "Il sogno è realtà",
   "dreamRefocus": "Ti eri prefissato di {dream_k}, e ce l'hai fatta. Resta agli atti per sempre. Quando sei pronto, scegli un nuovo sogno.",
   "sponsorEndedSubj": "Addio anticipato a {sponsor}",
@@ -10815,6 +10818,10 @@
   "failed": "Quel paese non gioca test in questo gioco. Scegline un altro."
  },
  "clash": {
+  "costLeft": {
+   "one": "Per ora costa circa il {pct}% in attacco e nel gioco al piede; ancora una partita con questo piano e lo avranno assimilato.",
+   "other": "Per ora costa circa il {pct}% in attacco e nel gioco al piede; ancora {n} partite con questo piano e lo avranno assimilato."
+  },
   "fresh": "La squadra sarà incerta per qualche settimana.",
   "settling": "La squadra ci si sta abituando.",
   "match": "I giocatori non ne sono ancora convinti, e in attacco si vede.",

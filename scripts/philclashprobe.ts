@@ -19,6 +19,12 @@
  *   6. SAVES. An old save has no style and plays as before; a damaged one
  *      loses the style, never the career.
  *
+ *   7. FAIRER (release2 philClashFair; QA M3 and E2, 16 Dec). Half the
+ *      cost; the squad learns the plan by matches played with it, not by
+ *      weeks; unused it fades; a new season or a mostly new XV starts it
+ *      again; the Tactics line gives the cost and the matches left. Sections
+ *      1 to 5 read the rule as it was (switch off); 5 is run again with it on.
+ *
  * Run: npx vite-node scripts/philclashprobe.ts   (PROBE_QUICK=1 skips 4-5)
  */
 import { newGame } from '../src/game/newgame'
@@ -29,11 +35,14 @@ import { beginMatch } from '../src/game/match/begin'
 import { mulberry32 } from '../src/game/rng'
 import { migrate } from '../src/game/save'
 import { absWeek, type GameState } from '../src/game/model'
+import { setRelease2 } from '../src/game/release2'
+import { CLASH_MATCHES, CLASH_MAX_FAIR, clashMatchesLeft, noteClashPlayed } from '../src/game/philclash'
 import { CLASH_MAX, clashCost, clashOf, clashWords, clubClash, noteClash, philosophyDials } from '../src/game/philclash'
 import { COACHING_STYLES } from '../src/game/tactics'
 import { ok, done } from './lib/probe'
 
 const QUICK = !!process.env.PROBE_QUICK
+setRelease2({ fixPhilClash: true, philClashFair: false })
 const near = (a: number, b: number, eps = 1e-9) => Math.abs(a - b) <= eps
 const offload = COACHING_STYLES.find(s => s.id === 'offload')!.tactic as Record<string, number>
 const forwards = COACHING_STYLES.find(s => s.id === 'forwards')!.tactic as Record<string, number>
@@ -124,8 +133,9 @@ if (!QUICK) {
     console.log(`  info  ${oppClash} of ${weeks} opponents set a plan against the manager that turned their own idea over, paying ${oppClash ? (100 * oppCost / oppClash).toFixed(1) : '0'}% on average that day`)
   }
 
-  console.log('\n--- 5. what it costs in results: the manager\'s fixtures, paired, fresh\n')
-  {
+  const costInResults = (fair: boolean) => {
+    setRelease2({ philClashFair: fair })
+    console.log(`\n--- 5${fair ? 'b' : ''}. what it costs in results: the manager's fixtures, paired, fresh${fair ? ' (philClashFair on)' : ''}\n`)
     const WORLDS: [string, number][] = [['leicester', 11], ['bath', 22], ['toulouse', 33], ['leinster', 44]]
     let n = 0, marginA = 0, marginB = 0, winA = 0, winB = 0, ptsA = 0, ptsB = 0
     for (const [clubId, seed] of WORLDS) {
@@ -154,11 +164,14 @@ if (!QUICK) {
     }
     const f = (x: number) => (x / n).toFixed(2)
     const deg = clashOf(forwards, { ...{ style: 50, tempo: 50, kicking: 50, aggression: 50 }, ...expansive } as never)!.degree
-    console.log(`  info  ${n} fixtures, the expansive plan under a forward-dominance philosophy (pull ${deg.toFixed(2)}, ${(CLASH_MAX * deg * 100).toFixed(1)}% fresh) against the same plan with no philosophy, every match fresh:`)
+    console.log(`  info  ${n} fixtures, the expansive plan under a forward-dominance philosophy (pull ${deg.toFixed(2)}, ${((fair ? CLASH_MAX_FAIR : CLASH_MAX) * deg * 100).toFixed(1)}% fresh) against the same plan with no philosophy, every match fresh:`)
     console.log(`  info  margin ${f(marginA)} -> ${f(marginB)} a match; points scored ${f(ptsA)} -> ${f(ptsB)}; won ${(100 * winA / n).toFixed(1)}% -> ${(100 * winB / n).toFixed(1)}%`)
     ok(marginB <= marginA, 'a confused side is no better for it')
-    ok((marginA - marginB) / n < 6, `and the cost is modest: ${((marginA - marginB) / n).toFixed(2)} points of margin a match at its worst`)
+    ok((marginA - marginB) / n < (fair ? 3.5 : 6), `and the cost is modest: ${((marginA - marginB) / n).toFixed(2)} points of margin a match at its worst`)
+    setRelease2({ philClashFair: false })
   }
+  costInResults(false)
+  costInResults(true)
 }
 
 console.log('\n--- 6. saves\n')
@@ -177,5 +190,53 @@ console.log('\n--- 6. saves\n')
   const m3 = migrate(JSON.parse(JSON.stringify(g)))
   ok(m3.mgrStyle === 'offload', 'a chosen style survives a save and load')
 }
+
+console.log('\n--- 7. fairer (philClashFair on)\n')
+{
+  setRelease2({ fixPhilClash: true, philClashFair: true })
+  const g = newGame('leicester', 'Clash', 81)
+  const club = g.clubs[g.userClubId]
+  g.mgrStyle = 'offload'
+  Object.assign(club.tactic, offload, { kicking: 90 })
+  const xv = (club.tactic.lineup ?? []).slice(0, 15)
+  ok(xv.filter(x => x != null).length === 15, 'the sheet has fifteen')
+  ok(near(clashCost(g, club), CLASH_MAX_FAIR) && near(CLASH_MAX_FAIR, CLASH_MAX / 2), `fresh and full: ${(clashCost(g, club) * 100).toFixed(1)}%, half of the old ${(CLASH_MAX * 100).toFixed(0)}%`)
+  const c = clubClash(g, club)!
+  noteClash(g, club)
+  g.week += 3
+  ok(near(clashCost(g, club), CLASH_MAX_FAIR), 'weeks alone teach nothing: three weeks on, never played, still fresh')
+  const costs: number[] = [clashCost(g, club)]
+  for (let k = 1; k <= CLASH_MATCHES; k++) { noteClashPlayed(g, club, 9000 + k, xv); noteClashPlayed(g, club, 9000 + k, xv); g.week++; costs.push(clashCost(g, club)) }
+  ok(costs.every((x, k) => near(x, CLASH_MAX_FAIR * Math.max(0, 1 - k / CLASH_MATCHES))), `a quarter less for each match played with it, counted once a match, gone after ${CLASH_MATCHES} (${costs.map(x => (x * 100).toFixed(2)).join(' / ')}%)`)
+  ok(clashWords(g, 'tactics') == null && clashMatchesLeft(g, club, c) === 0, 'learnt: the assistant says nothing')
+  const learnt = g.week
+  g.week = learnt + 3
+  ok(clashCost(g, club) === 0, 'three weeks unused: still known')
+  g.week = learnt + 5
+  ok(near(clashCost(g, club), CLASH_MAX_FAIR * 0.5), `unused for longer, it fades: ${(clashCost(g, club) * 100).toFixed(2)}% six weeks after the last match with it`)
+  g.week = learnt + 10
+  ok(near(clashCost(g, club), CLASH_MAX_FAIR), 'and after ten weeks unused it is fresh again (the E2 exploit: played once in pre-season, free for good)')
+  g.week = learnt
+  ok(clashCost(g, club) === 0, '(back to the week it was learnt: known)')
+  const other = Object.values(g.players).filter(p => p.clubId === club.id && !xv.includes(p.id)).map(p => p.id)
+  const newXv = [...xv.slice(0, 7), ...other.slice(0, 8)]
+  ok(near(clashCost(g, club, newXv), CLASH_MAX_FAIR), 'an XV where eight of fifteen have never played it starts again')
+  ok(clashCost(g, club, [...xv.slice(0, 8), ...other.slice(0, 7)]) === 0, 'eight who know it are enough')
+  g.season += 1
+  ok(near(clashCost(g, club), CLASH_MAX_FAIR), 'a new season: fresh again')
+  g.season -= 1
+  noteClashPlayed(g, club, 9100, xv)
+  const w = clashWords(g, 'tactics')
+  ok(w == null, 'known: nothing said')
+  club.clash = undefined
+  const w2 = clashWords(g, 'tactics')
+  ok(!!w2 && /3%/.test(w2[1]) && /4 more matches/.test(w2[1]) && !/[{}]/.test(w2.join(' ')), `the Tactics line names the cost and the matches left: "${w2?.join(' ')}"`)
+  noteClashPlayed(g, club, 9101, xv); noteClashPlayed(g, club, 9102, xv); noteClashPlayed(g, club, 9103, xv)
+  const w3 = clashWords(g, 'tactics')
+  ok(!!w3 && /one more match /.test(w3[1]), `and the last one in the singular: "${w3?.[1]}"`)
+  setRelease2({ philClashFair: false })
+  ok(near(clashCost(g, club), CLASH_MAX * clashFade0(g)), 'switch off: the old rule reads the same record without fault')
+}
+function clashFade0(g: GameState): number { const club = g.clubs[g.userClubId]; const c = clubClash(g, club)!; return Math.max(0, 1 - Math.max(0, absWeek(g.season, g.week) - club.clash!.since) / 4) * c.degree }
 
 done('PHILOSOPHY CLASH PROBE', 'a plan against the philosophy costs a modest, fading price, said in plain words, the same for every club')

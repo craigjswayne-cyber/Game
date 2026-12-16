@@ -38,6 +38,7 @@ import { windowSpans } from './calendar'
 import { groundYear, matchConditions, pitchLevelOf, surfaceOf } from './conditions'
 import { planDay, type DayPlan } from './match/elements'
 import { tIn } from './i18n'
+import { R2 } from './release2'
 
 export type CallOff = 'frozen' | 'waterlogged'
 
@@ -138,7 +139,7 @@ export function findSlot(state: GameState, fx: Fixture): { week: number; midweek
   const games = new Map<string, number>()
   const mid = new Set<string>()
   for (const f of state.fixtures) {
-    if (f === fx || f.devSide || f.week < from || f.week > to) continue
+    if (f === fx || f.devSide || f.week < from - 1 || f.week > to + 1) continue
     for (const t of teams) {
       if (f.homeId !== t && f.awayId !== t) continue
       const k = `${t}|${f.week}`
@@ -147,6 +148,24 @@ export function findSlot(state: GameState, fx: Fixture): { week: number; midweek
     }
   }
   const n = (t: string, w: number) => games.get(`${t}|${w}`) ?? 0
+  // THE NEAREST DATE (release2 midweekRearrange; QA S1, 16 Dec). Most games
+  // went to the next free weekend, often six to nine weeks on, and only 2 of
+  // 132 went midweek. Real rearrangements are usually within a few weeks,
+  // and midweek is common below the top flight. So the first of the next
+  // MIDWEEK_WITHIN weeks with a free weekend or a legal midweek wins (a free
+  // weekend first in the same week). Legal midweek, as below, and the rest
+  // rule: neither club has another midweek game that week or the weeks
+  // either side of it (rule 6 lets a midweek game share a week with a weekend
+  // one; never two midweeks running).
+  if (R2.midweekRearrange) {
+    const MIDWEEK_WITHIN = 3
+    const midNear = (t: string, w: number) => mid.has(`${t}|${w - 1}`) || mid.has(`${t}|${w}`) || mid.has(`${t}|${w + 1}`)
+    for (let w = from; w <= Math.min(to, from + MIDWEEK_WITHIN - 1); w++) {
+      if (held.has(w)) continue
+      if (teams.every(t => n(t, w) === 0)) return { week: w, midweek: false }
+      if (teams.every(t => n(t, w) <= 1 && !midNear(t, w))) return { week: w, midweek: true }
+    }
+  }
   for (let w = from; w <= to; w++) {
     if (held.has(w)) continue
     if (teams.every(t => n(t, w) === 0)) return { week: w, midweek: false }
