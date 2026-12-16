@@ -109,6 +109,12 @@
  *                  to make it harder to find the good players": journeymen,
  *                  released academy men and veterans in the pool (fapool.ts),
  *                  refreshed through the season, retiring when long unsigned.
+ *   pressFacts     MAJ-1 and fan report 2.0.0: a press question states the
+ *                  facts (a cards question is the named man's own cards in
+ *                  the last competitive match) and names only a man still at
+ *                  the club (not sold, released, loaned out, or, for cards,
+ *                  transfer-listed); a question about a man who left while it
+ *                  sat on the desk is withdrawn.
  *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
@@ -152,6 +158,7 @@ export interface Release2 {
   longKicks: boolean
   redWarning: boolean
   freeAgentPool: boolean
+  pressFacts: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -187,6 +194,7 @@ export const RELEASE2_PRESETS = {
     longKicks: true,
     redWarning: true,
     freeAgentPool: true,
+    pressFacts: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -208,6 +216,7 @@ export const RELEASE2_PRESETS = {
     longKicks: false,
     redWarning: false,
     freeAgentPool: false,
+    pressFacts: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -229,6 +238,7 @@ export const RELEASE2_PRESETS = {
     longKicks: false,
     redWarning: false,
     freeAgentPool: false,
+    pressFacts: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -250,6 +260,7 @@ export const RELEASE2_PRESETS = {
     longKicks: true,
     redWarning: true,
     freeAgentPool: true,
+    pressFacts: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -271,6 +282,7 @@ export const RELEASE2_PRESETS = {
     longKicks: false,
     redWarning: false,
     freeAgentPool: false,
+    pressFacts: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

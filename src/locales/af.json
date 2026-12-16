@@ -3968,6 +3968,8 @@
   "prQuietNat": "Die perskamer is vir eers stil. Ná elke toets land wat die koerante en die ondersteuners daarvan gedink het in jou Nuus.",
   "prRecentCoverage": "Onlangse dekking",
   "prView": "Bekyk {player} ›",
+  "prGone": "{player} het die klub verlaat sedert dit gevra is. Die storie het koud geword.",
+  "prGoneMoveOn": "Gaan aan",
   "prYouSaid": "Jy: {answer}. {reaction}",
   "prNoAnswer": "Geen antwoord gegee nie.",
   "svActive": " · AKTIEF",
