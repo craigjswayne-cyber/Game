@@ -1824,6 +1824,16 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
     }
   }
 
+  // THE ELITE 14 ACCESS MATCH (2.0.0, release2 eliteAccess; Craig, 16 Dec:
+  // "make it a thing against the league below"). The French trapdoor as the
+  // LNR runs it: the bottom club goes down and the Elite 2 champion comes up
+  // as before (rollover swapDivisions), and the 13th club now hosts the losing
+  // Elite 2 finalist in one match the week after that final, the winner in the
+  // Elite 14 next season. A new stage, 'ACC', because 'BAR' is already the
+  // six-team play-off's first round in both French leagues. The rollover reads
+  // the result (rollover/competitions.ts accessMatch).
+  if (R2.eliteAccess) scheduleAccessMatch(state)
+
   // Career milestone salutes for your own men.
   //
   // These used to flood the inbox in the opening weeks (user screenshot: four
@@ -2578,3 +2588,43 @@ If you go, your assistant takes your national side for the duration. Nobody prep
   // the counter the save carries, after every mint this week made (1.6.4)
   state.pidNext = peekPid()
 }
+
+/** The week of the Elite 14 access match: the week after the Elite 2 final. */
+export function accessWeek(state: GameState): number {
+  const ko = state.comps['prod2']?.koWeeks ?? []
+  return (ko[ko.length - 1] ?? 43) + 1
+}
+
+/** 13th in the Elite 14 v the losing Elite 2 finalist, at the Elite 14
+ *  club's ground, once that final is played (release2 eliteAccess). */
+export function scheduleAccessMatch(state: GameState): void {
+  const top = state.comps['top14']
+  const low = state.comps['prod2']
+  if (!top || !low || !RELEGATES.includes('top14') || top.table.length < 3) return
+  const week = accessWeek(state)
+  if (state.week !== week - 1 || week > SEASON_WEEKS) return
+  if (state.fixtures.some(f => f.compId === 'top14' && f.stage === 'ACC')) return
+  const final = state.fixtures.find(f => f.compId === 'prod2' && f.stage === 'F' && f.played)
+  if (!final) return
+  const winner = tieWinner(final)
+  const challenger = winner === final.homeId ? final.awayId : final.homeId
+  const order = sortTable(top.table, tableRule('top14')).map(r => r.teamId)
+  const thirteenth = order[order.length - 2]
+  if (!thirteenth || !challenger || !state.clubs[thirteenth] || !state.clubs[challenger]) return
+  const fx: Fixture = {
+    id: state.nextId++, compId: 'top14', round: 99, week,
+    homeId: thirteenth, awayId: challenger, played: false,
+    homeScore: 0, awayScore: 0, homeTries: 0, awayTries: 0, stage: 'ACC',
+  }
+  state.fixtures.push(fx)
+  const v = {
+    a: teamShort(state, thirteenth), b: teamShort(state, challenger),
+    aName: state.clubs[thirteenth].name, bName: state.clubs[challenger].name,
+  }
+  state.news.push({
+    id: state.nextId++, week: state.week, season: state.season, type: 'general', read: false,
+    subject: tIn('en', 'news.accessSubj', v), body: tIn('en', 'news.access', v),
+    k: 'news.access', v, fixtureId: fx.id,
+  })
+}
+

@@ -56,6 +56,11 @@
  *                  and the zone bars, and the competition's leaders under it
  *                  (screens/TablesV2.tsx). Reads the save, writes nothing.
  *                  Off: 1.9.22's Competitions page, its tab row and tables.
+ *   eliteAccess    the Elite 14 access match (Craig, 16 Dec): 13th hosts the
+ *                  losing Elite 2 finalist the week after that final, the
+ *                  winner in the Elite 14 next season (season.ts, rollover).
+ *                  Off: 13th is safe, as in 1.9.22. A save keeps a match already
+ *                  drawn either way.
  *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
@@ -85,6 +90,7 @@ export interface Release2 {
   portraitLock: boolean
   brand: boolean
   tablesV2: boolean
+  eliteAccess: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -96,7 +102,8 @@ export interface Release2 {
  *  (2.0's conditions engine) with their step 3 tuning (weatherTune): the
  *  first step that moves results. `step3raw` is step3 with the tuning off,
  *  2.0's weather as recorded on 15 Dec, kept to compare against. The tables
- *  page like FM's (tablesV2, 16 Dec) comes with step3 and stays off before it. */
+ *  page like FM's (tablesV2, 16 Dec) and the Elite 14 access match
+ *  (eliteAccess) come with step3 and stay off before it. */
 export const RELEASE2_PRESETS = {
   full: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -104,6 +111,7 @@ export const RELEASE2_PRESETS = {
     subsAtStoppage: true, portraitLock: true,
     brand: true,
     tablesV2: true,
+    eliteAccess: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -111,6 +119,7 @@ export const RELEASE2_PRESETS = {
     subsAtStoppage: false, portraitLock: false,
     brand: true,
     tablesV2: false,
+    eliteAccess: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -118,6 +127,7 @@ export const RELEASE2_PRESETS = {
     subsAtStoppage: false, portraitLock: false,
     brand: true,
     tablesV2: false,
+    eliteAccess: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -125,6 +135,7 @@ export const RELEASE2_PRESETS = {
     subsAtStoppage: true, portraitLock: true,
     brand: true,
     tablesV2: true,
+    eliteAccess: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -132,6 +143,7 @@ export const RELEASE2_PRESETS = {
     subsAtStoppage: true, portraitLock: true,
     brand: true,
     tablesV2: true,
+    eliteAccess: true,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS
