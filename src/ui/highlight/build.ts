@@ -292,21 +292,34 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
   // a ruck a metre or two from the line where the engine's line put it across
   // the field, the carrier the man it names; then how it ended, with the count
   if (sm) {
-    const phs = siegePhasesBefore(events, review >= 0 ? review : m, sm.atkId).slice(-4)
+    const phs = siegePhasesBefore(events, review >= 0 ? review : m, sm.atkId).slice(-3)
     const FWD = [8, 4, 6, 1, 5, 7, 3, 2]
     const yOf = (k: number) => Math.max(4, Math.min(66, Number(events[k]?.v?.y ?? 20 + 30 * hash(k))))
-    const beats: ClipSpec['beats'] = phs.map((k, j) => ({
-      x: toX(91 + Math.min(5, j * 1.4) + hash(k * 3) * 1.2), y: yOf(k), line: k,
-      carrier: shirtOf(events[k].playerId) ?? FWD[Math.floor(hash(k) * FWD.length)],
-    }))
+    // (across the field as the engine put it, but at most eight metres a phase
+    // in the clip, so a pass wide is a pass and not a forty-metre trek)
+    let yy0 = phs.length ? yOf(phs[0]) : 35
+    const beats: ClipSpec['beats'] = phs.map((k, j) => {
+      yy0 = j === 0 ? yy0 : yy0 + Math.max(-8, Math.min(8, yOf(k) - yy0))
+      return { x: toX(91 + Math.min(5, j * 1.4) + hash(k * 3) * 1.2), y: yy0, line: k,
+        carrier: shirtOf(events[k].playerId) ?? FWD[Math.floor(hash(k) * FWD.length)] }
+    })
     while (beats.length < 2) beats.unshift({ x: toX(90 - beats.length), y: beats[0]?.y ?? 35, line: -1, carrier: FWD[beats.length] })
+    // nobody carries twice running (he is on the floor), and the man who goes
+    // over (or is stopped) on the last phase is the finisher, not the last ruck's carrier
+    const fin = sm.out === 'try' ? shirtOf(e.playerId) : shirtOf(events[phs[phs.length - 1] ?? -1]?.playerId)
+    for (let j = beats.length - 1; j >= 0; j--) {
+      const next = j === beats.length - 1 ? fin : beats[j + 1].carrier
+      if (beats[j].carrier === next || (j > 0 && beats[j].carrier === beats[j - 1].carrier)) {
+        beats[j].carrier = FWD.find(f => f !== next && f !== beats[j - 1]?.carrier && f !== beats[j + 1]?.carrier) ?? 8
+      }
+    }
     const last = beats[beats.length - 1]
-    const ty = Number(e.v?.y ?? last.y)
+    const ty = last.y + Math.max(-8, Math.min(8, Number(e.v?.y ?? last.y) - last.y))
     const out = sm.out
     const fy = out === 'touch' ? (ty < 35 ? 1 : 69) : Math.max(5, Math.min(65, ty))
     const endU = out === 'try' ? 102.5 : out === 'heldup' ? 100.8 : out === 'touch' ? 97.5 : 98.2
     const ending: ClipSpec['ending'] = out === 'try' ? undefined : out === 'heldup' || out === 'touch' || out === 'pen' ? 'saved' : 'turnover'
-    const carrier = out === 'try' ? shirtOf(e.playerId) ?? last.carrier : shirtOf(events[phs[phs.length - 1] ?? -1]?.playerId) ?? last.carrier
+    const carrier = fin ?? FWD.find(f => f !== last.carrier) ?? 8
     return {
       kind: out === 'try' ? kind : 'attack', style: 'phases', attackHome, secondHalf, beats,
       finish: { x: toX(endU), y: fy, carrier },
