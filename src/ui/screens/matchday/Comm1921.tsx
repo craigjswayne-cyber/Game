@@ -38,23 +38,12 @@ export function Comm1921({ target, fullTime }: { target: HTMLElement; fullTime: 
   const { ctx, fixture, cursor } = live
   const events = ctx.events
 
-  // HALF TIME AND FULL TIME: THE WHOLE COMMENTARY (Craig, 15 Dec 13:38: "Scroll up and
-  // down on commentary"). The ground's half-time and hour sheets are its touchline
-  // (.tl, data-view HT or BRK); full time is Live3D's review. While either is up the
-  // feed is every line so far, scrolled by touch, opened on the latest line.
-  const [interval, setInterval_] = useState(false)
-  useEffect(() => {
-    const root = target.getRootNode() as ShadowRoot | Document
-    const read = () => {
-      const tl = root.querySelector<HTMLElement>('.tl')
-      setInterval_(!!tl && !tl.hidden && (tl.dataset.view === 'HT' || tl.dataset.view === 'BRK'))
-    }
-    read()
-    const mo = new MutationObserver(read)
-    mo.observe(root, { subtree: true, attributes: true, attributeFilter: ['hidden', 'data-view'], childList: true })
-    return () => mo.disconnect()
-  }, [target])
-  const log = interval || fullTime
+  // FULL TIME: THE WHOLE COMMENTARY (Craig, 15 Dec 13:38: "Scroll up and down on
+  // commentary"). While Live3D's review is up the feed is every line of the match,
+  // scrolled by touch, opened on the latest line. Not at half time or the hour
+  // (Craig, 16 Dec 08:21: "Remove commentary from the half time bit"): the feed is
+  // hidden under those sheets (comm1921.css).
+  const log = fullTime
 
   // the lines told so far that say something (a line the screen keeps silent is silent here too)
   const told: { e: MatchEvent; i: number }[] = []

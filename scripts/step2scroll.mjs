@@ -4,9 +4,9 @@
 // "Scroll up and down on commentary I mean." On the step 2 build (the 3D match with
 // 1.9.21's commentary), at each phone size and with big type, with real touch
 // drags (CDP touch events, as a thumb sends them):
-//   half time: the commentary panel holds every line so far, opens on the latest,
-//     drags up to the first line and back down to the latest; the half-time sheet
-//     scrolls to its foot and its buttons are reachable; the two do not overlap
+//   half time: the half-time sheet alone (no commentary under it since Craig, 16 Dec:
+//     "Remove commentary from the half time bit"), scrolling to its foot with its
+//     buttons reachable
 //   full time: the same for the whole match's commentary, and the review scrolls
 //     to its foot and back, Continue reachable; the two do not overlap
 // and the classic screen (1.9.21) at half time and full time scrolls the same way.
@@ -145,18 +145,18 @@ try {
     await page.waitForTimeout(2500)
     ok(await groundTo(page, 'HT'), `${tag} 3D: half time reached`)
     await page.waitForTimeout(800)
-    const told = await page.evaluate(() => { const lm = window.rugbyStore.getState().liveMatch; return lm.ctx.events.slice(0, lm.cursor).filter(e => e.text).length })
-    await checkLog(page, cdp, tag, '3D half time', told)
+    // NO COMMENTARY AT HALF TIME (Craig, 16 Dec 08:21: "Remove commentary from the half
+    // time bit"): the sheet stands alone; the feed is hidden and holds no log
+    const feed = await page.evaluate(() => { const r = document.querySelector('[data-m3d]').shadowRoot, f = r.querySelector('.feed')
+      return { shown: !!f && getComputedStyle(f).visibility !== 'hidden', log: r.querySelectorAll('.feed [data-log]').length } })
+    ok(!feed.shown && feed.log === 0, `${tag} 3D half time: no commentary under the sheet (${JSON.stringify(feed)})`)
     const tl = await scrollAll(page, cdp, TL, 1)
-    const lg = await probe(page, LOG)
     ok(!!tl && tl.st + tl.ch >= tl.sh - 2, `${tag} 3D half time: the sheet scrolls to its foot (${tl?.st}/${tl ? tl.sh - tl.ch : '?'})`)
-    ok(!!tl && !!lg && tl.bottom <= lg.top + 1, `${tag} 3D half time: the sheet ends above the commentary (${tl?.bottom.toFixed(0)} <= ${lg?.top.toFixed(0)})`)
     const go = await page.evaluate(() => { const b = document.querySelector('[data-m3d]').shadowRoot.querySelector('.tl [data-act="done"], .tl [data-act="go"]')?.getBoundingClientRect(); return b ? { t: b.top, b: b.bottom } : null })
     ok(!!go && go.t >= 0 && go.b <= s.h, `${tag} 3D half time: its button is on screen at the foot`)
     await page.screenshot({ path: `${OUT}/3d-halftime-bottom-${tag}.png` })
     await scrollAll(page, cdp, TL, -1)
-    await scrollAll(page, cdp, LOG, -1)
-    await page.screenshot({ path: `${OUT}/3d-halftime-log-top-${tag}.png` })
+    await page.screenshot({ path: `${OUT}/3d-halftime-top-${tag}.png` })
     ok(await groundTo(page, 'FT'), `${tag} 3D: full time reached`)
     await page.waitForTimeout(2000)
     const toldFt = await page.evaluate(() => { const lm = window.rugbyStore.getState().liveMatch; return lm.ctx.events.slice(0, lm.cursor).filter(e => e.text).length })
@@ -210,6 +210,6 @@ try {
   fails++; console.log(`FAIL  THREW: ${e?.message ?? e}`)
 } finally {
   await browser.close(); server.stop()
-  console.log(fails ? `\nSTEP 2 SCROLL FAILED (${fails})` : '\nSTEP 2 SCROLL PASSED: half time and full time scroll by touch, the commentary with them')
+  console.log(fails ? `\nSTEP 2 SCROLL FAILED (${fails})` : '\nSTEP 2 SCROLL PASSED: half time and full time scroll by touch, the commentary with full time')
   done(fails)
 }

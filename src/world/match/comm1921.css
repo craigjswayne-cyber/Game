@@ -29,16 +29,17 @@
    dark panel (the app's day tokens would put dark ink on it) */
 :host(.c1921) .feed { --c1921-box: #1a201e; --text-secondary: #c9d1cd; --text-primary: #eef2f0; --surface-1: #242b29; --border-strong: #4a5553; --info: #5aa9e6; }
 
-/* HALF TIME AND FULL TIME: THE WHOLE COMMENTARY, SCROLLED (Craig, 15 Dec 13:38:
-   "Scroll up and down on commentary"). The panel stays up under the half-time
-   sheet (which ends above it) and under the full-time review (Live3D places it
-   above), grows to show more, and holds every line of the match so far, newest
-   at the foot, scrolled by touch. In play it is the last five lines as before. */
-:host(.c1921) .match:has(.tl[data-view="HT"]:not([hidden])) .feed,
-:host(.c1921) .match:has(.tl[data-view="BRK"]:not([hidden])) .feed,
+/* FULL TIME: THE WHOLE COMMENTARY, SCROLLED (Craig, 15 Dec 13:38: "Scroll up and
+   down on commentary"). Under the full-time review (Live3D places it above) the
+   panel grows and holds every line of the match, newest at the foot, scrolled by
+   touch. In play it is the last five lines as before.
+   NOT AT HALF TIME OR THE HOUR (Craig, 16 Dec 08:21: "Remove commentary from the
+   half time bit"): the half-time sheet stands alone and takes the room, and the
+   feed is hidden under it, as under every other touchline sheet. */
 :host(.c1921.ft-open) .feed { visibility: visible; opacity: 1; pointer-events: auto; height: var(--c1921-log); }
+:host(.c1921) .match:has(.tl[data-view="HT"]:not([hidden])) .feed,
+:host(.c1921) .match:has(.tl[data-view="BRK"]:not([hidden])) .feed { visibility: hidden; }
 :host(.c1921.ft-open) .controls { display: none; }
-:host(.c1921) .tl[data-view="HT"], :host(.c1921) .tl[data-view="BRK"] { max-height: calc(var(--tl-max, 60%) - var(--c1921-log) - 8px); }
 :host(.c1921) { --c1921-live: clamp(96px, calc(17dvh / var(--zoom, 1)), 150px); --c1921-log: clamp(150px, calc(28dvh / var(--zoom, 1)), 300px); }
 .comm-feed.log { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: thin; }
 .comm-feed.log .comm-list { position: static; padding-bottom: 4px; }
