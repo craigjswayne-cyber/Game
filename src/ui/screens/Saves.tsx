@@ -58,7 +58,7 @@ export function OverwriteConfirm({ slot, meta, onYes, onNo }: {
           eye lands on, "Delete it and save" plain, in the danger colour */}
       <div className="btn-row sv-over-btns">
         <button type="button" className="btn ghost sv-over-del" data-sv-yes onClick={onYes}>{t('world.svOverYes')}</button>
-        <button type="button" className="btn" data-sv-no onClick={onNo}>{t('world.svKeep')}</button>
+        <button type="button" className="btn gold" data-sv-no onClick={onNo}>{t('world.svKeep')}</button>
       </div>
     </Veil>
   )
