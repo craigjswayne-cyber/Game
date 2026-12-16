@@ -223,7 +223,9 @@ On v2.0-lite after the step 3 merge, each its own commit. Shots in /home/claude/
 
 ### 16 Dec: half time and settings that stay (Craig, 08:21)
 
-- No commentary at half time or the hour on the 3D match ("Remove commentary from the half time bit"): the half-time sheet stands alone and now runs down to the controls (412x915: 657 px tall, was 393 with the log under it). Full time keeps its scrollable commentary under the review. The classic screen's half time is unchanged.
+- No commentary at half time or the hour on the 3D match ("Remove commentary from the half time bit"): the half-time sheet stands alone and now runs down to the controls (412x915: 657 px tall, was 393 with the log under it). The classic screen's half time is unchanged.
+- Full time (Craig, 08:37: "put it behind a button at full time so you click and it opens up and you scroll. Currently it's inconsistent due to lines of text so you end up with a random line"): no commentary under the review, which now runs to the foot of the screen. Commentary (n) in the review opens the whole match's commentary in its own sheet that scrolls, opened on the latest line, Close back to the review.
+- In play the feed shows only lines that fit whole, fewer when they run long, worked out again whenever the feed changes size (Large commentary, text size, a turn). step2scroll checks it at every size and with big type.
 - Settings that stay ("Make sure if someone selects a setting in the settings menu it remembers each time a game is played"). Two faults found and fixed: what the ticker stops for (Full commentary or Big moments) was kept per competition in the career, so a cup tie, a Test or another save opened on Full commentary again; and any later choice in the same sheet wrote the sheet's stale copy back over it. It is now this device's, and each choice is written over what is stored. scripts/settingspersist.mjs checks every setting across the next match, a reload, another career and the classic screen (in suite.sh BROWSER).
 - Where each setting lives:
 
