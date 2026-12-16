@@ -10,7 +10,9 @@
 //
 // Honest or nothing: if replaying every result does not give back the table
 // the save holds (a table repaired on load, a hand edit), there is no trusted
-// "before" to compare with and every row shows a dash. The same goes for the
+// "before" to compare with and every row shows a dash. Points alone may differ
+// (a season begun under 1.9.20's bonus rules): the before is then the held
+// table less the last round. The same goes for the
 // first round of a season: there is no table before it.
 import type { Competition, GameState, TableRow } from '../../game/model'
 import { emptyRow, sortTable, tableRule } from '../../game/schedule'
@@ -39,6 +41,19 @@ function replay(state: GameState, comp: Competition, beforeWeek: number): TableR
   return rows
 }
 
+/** The held table less what the last round added to each row (now less before,
+ *  both replayed under today's rules). */
+function heldLessLast(comp: Competition, now: TableRow[], before: TableRow[]): TableRow[] {
+  const n = new Map(now.map(r => [r.teamId, r])), b = new Map(before.map(r => [r.teamId, r]))
+  const keys = ['p', 'w', 'd', 'l', 'pf', 'pa', 'tf', 'ta', 'bp', 'pts'] as const
+  return comp.table.map(h => {
+    const row = { ...h }
+    const x = n.get(h.teamId), y = b.get(h.teamId)
+    if (x && y) for (const k of keys) row[k] = h[k] - ((x[k] ?? 0) - (y[k] ?? 0))
+    return row
+  })
+}
+
 /** Each side's move since the last round: positive is up the table, negative
  *  down, 0 the same place. Null when there is no honest answer (see above). */
 export function tableMoves(state: GameState, comp: Competition): Map<string, number> | null {
@@ -58,11 +73,19 @@ export function tableMoves(state: GameState, comp: Competition): Map<string, num
   // the whole season replayed must be the table the save holds
   const now = replay(state, comp, Infinity)
   const held = new Map(comp.table.map(r => [r.teamId, r]))
+  let pointsOnly = false
   for (const r of now) {
     const h = held.get(r.teamId)
-    if (!h || h.p !== r.p || h.pts !== r.pts || h.pf !== r.pf || h.pa !== r.pa) return null
+    if (!h || h.p !== r.p || h.pf !== r.pf || h.pa !== r.pa) return null
+    if (h.pts !== r.pts) pointsOnly = true
   }
-  const prev = replay(state, comp, last)
+  // A SEASON CARRIED OVER FROM 1.9.20 (EDGE P1): its Elite 14, Elite 2 and Super
+  // Rugby tables were scored under that version's bonus rules, so today's replay
+  // agrees on every game and every score but not on the points, and the whole
+  // season showed dashes. The games are the save's own, so the round before is
+  // the table the save holds less the last round's results; the arrows then read
+  // off the stored standings, as they were shown.
+  const prev = pointsOnly ? heldLessLast(comp, now, replay(state, comp, last)) : replay(state, comp, last)
   const out = new Map<string, number>()
   for (const group of tableGroups(comp)) {
     const was = sortedGroup(comp, prev, group).map(r => r.teamId)
