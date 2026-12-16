@@ -44,6 +44,7 @@ import {
 } from './facilities'
 import { kitOf, type EstateStyle } from './style'
 import { estateLand, lawnTexture } from './estateland'
+import { EDGE } from './estatefill'
 
 /** how far the whole plan reaches, and the ground in the middle of it, in ground metres */
 export interface PlanOut {
@@ -126,9 +127,9 @@ export function estatePlan(P: Parts, F: FacLevels, seat: string, trim: string, b
 
   // THE GREEN under the whole plan: a mown lawn with soft patches in it, one draw
   {
-    const W = (VB - VT + 80) * k, D = (UE * 2 + 80) * k
+    const W = (VB - VT + 80) * k, D = (UE * 2 + 2 * EDGE) * k
     const lm = new THREE.MeshLambertMaterial({ map: lawnTexture(kit.rnd) })
-    lm.map!.repeat.set((VB - VT + 80) / 46, (UE * 2 + 80) / 46)
+    lm.map!.repeat.set((VB - VT + 80) / 46, (UE * 2 + 2 * EDGE) / 46)
     const lawn = new THREE.Mesh(new THREE.PlaneGeometry(W, D), lm)
     lawn.rotation.x = -Math.PI / 2; lawn.position.set(X((VT + VB) / 2), -0.25, Z(0)); lawn.receiveShadow = true
     group.add(lawn)

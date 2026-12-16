@@ -35,6 +35,11 @@ const seenKey = (g: GameState) => `rm-ground-seen:${g.seed}:${g.userClubId}`
 const readSeen = (g: GameState): Seen | null => { try { const s = localStorage.getItem(seenKey(g)); return s ? JSON.parse(s) as Seen : null } catch { return null } }
 const writeSeen = (g: GameState, s: Seen) => { try { localStorage.setItem(seenKey(g), JSON.stringify(s)) } catch { /* private mode: the reveal just plays again */ } }
 
+/** the card's size in its own CSS pixels: the text size setting zooms the page, and the
+ *  canvas, the outlines and the badges all live inside that zoom (getBoundingClientRect
+ *  would give the zoomed size and put every badge off its plot) */
+const layoutSize = (el: HTMLElement | null) => (el ? { width: el.offsetWidth, height: el.offsetHeight } : null)
+
 /** a plot's outline on the canvas, as an SVG polygon's points */
 const pts = (h: [number, number][]) => h.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
 
@@ -64,14 +69,18 @@ export default function GroundView({ game, onPick, fallback, onStyle, overhead, 
   // bumped when the renderer has arrived, so the first build runs
   const [ready, setReady] = useState(0)
   // where each facility falls on the canvas, measured after every build and resize
-  const [marks, setMarks] = useState<{ w: number; h: number; at: Partial<Record<CampusId, [number, number][]>> }>({ w: 1, h: 1, at: {} })
+  const [marks, setMarks] = useState<{ w: number; h: number; at: Partial<Record<CampusId, [number, number][]>>; foot: Partial<Record<CampusId, [number, number][]>> }>({ w: 1, h: 1, at: {}, foot: {} })
   const measure = () => {
-    const v = view.current, r = box.current?.getBoundingClientRect()
+    const v = view.current, r = layoutSize(box.current)
     if (!v || !r) return
     const at: Partial<Record<CampusId, [number, number][]>> = {}
     // the briefing room is inside the performance building: its ring is that building's
-    for (const id of [...FACS, 'stadium'] as CampusId[]) { const h = v.hull(id === 'briefing' ? 'gym' : id); if (h && h.length > 2) at[id] = h }
-    setMarks({ w: r.width, h: r.height, at })
+    const foot: Partial<Record<CampusId, [number, number][]>> = {}
+    for (const id of [...FACS, 'stadium'] as CampusId[]) {
+      const h = v.hull(id === 'briefing' ? 'gym' : id); if (h && h.length > 2) at[id] = h
+      const f = v.footprint(id === 'briefing' ? 'gym' : id); if (f && f.length > 2) foot[id] = f
+    }
+    setMarks({ w: r.width, h: r.height, at, foot })
   }
   const measureRef = useRef(measure)
   measureRef.current = measure
@@ -103,11 +112,12 @@ export default function GroundView({ game, onPick, fallback, onStyle, overhead, 
       // A TAP ON A BUILDING walks you to its card, as the map's plots did. A pointer
       // convenience only: every card is in the list below for the keyboard and a reader.
       v.canvas.addEventListener('click', e => {
-        const r = v.canvas.getBoundingClientRect()
-        const id = v.pick(e.clientX - r.left, e.clientY - r.top)
+        // (the text size setting zooms the page: the tap is brought back to the canvas's own pixels)
+        const r = v.canvas.getBoundingClientRect(), kx = v.canvas.offsetWidth / (r.width || 1), ky = v.canvas.offsetHeight / (r.height || 1)
+        const id = v.pick((e.clientX - r.left) * kx, (e.clientY - r.top) * ky)
         if (id) pickRef.current?.(id)
       })
-      const ro = new ResizeObserver(() => { const r = box.current?.getBoundingClientRect(); if (r) { v.resize(r.width, r.height); measureRef.current() } })
+      const ro = new ResizeObserver(() => { const r = layoutSize(box.current); if (r) { v.resize(r.width, r.height); measureRef.current() } })
       ro.observe(box.current)
       ;(v as EstateView & { ro?: ResizeObserver }).ro = ro
       setReady(n => n + 1)
@@ -144,7 +154,7 @@ export default function GroundView({ game, onPick, fallback, onStyle, overhead, 
       const spec = groundFor(game, game.userClubId, { reveal })
       if (preview) spec.style = preview
       v.rebuild(spec, worldDay(game, { week: game.week, homeId: game.userClubId }, 'Dry').look)
-      const r = box.current?.getBoundingClientRect()
+      const r = layoutSize(box.current)
       if (r) v.resize(r.width, r.height)
       setBackdrop(v.backdrop())
       measure()
@@ -169,37 +179,72 @@ export default function GroundView({ game, onPick, fallback, onStyle, overhead, 
   // THE PICKED BUILDING AND THE FILTER on the picture: a ring round the one picked and a
   // light shade over everything the filter is not showing (or, with no filter, everything
   // but the one picked). Drawn over the canvas, so the ground is never rebuilt for a tap.
-  const ring = selected ? marks.at[selected] : undefined
+  // FROM ABOVE (Craig 16 Dec 07:11, "make it clearer which facilities you change"): every
+  // facility's own plot is outlined on the picture, the scenery round them sits a shade back,
+  // each badge sits inside its own plot, and the one picked glows with its name on its badge
+  const shape = (id: CampusId) => (overhead ? marks.foot[id] : marks.at[id])
+  // a narrow card (a 360 phone): smaller badges
+  const compact = marks.w < 360
+  const ring = selected ? shape(selected) : undefined
   const clear = (lit ?? (selected ? [selected] : null))
   const shade = !!clear && mode === 'on' && ready > 0
-  // where each badge sits: the middle of its plot's lower edge (the briefing room's on the far
-  // edge of the performance building it is in), then nudged apart where two would touch
+  const calm = overhead && !shade && mode === 'on' && ready > 0
+  const plotIds = ([...FACS, 'stadium'] as CampusId[]).filter(id => id !== 'briefing' && marks.foot[id])
+  // where each badge sits: inside its plot, just above the plot's lower edge (the briefing
+  // room's at the top of the performance building it is in, the Game pitch's at the top of the
+  // pitch, the ground's along the foot of its stands), then nudged apart where two would touch
   const badges = ([...FACS, 'stadium'] as CampusId[]).flatMap(id => {
-    const h = marks.at[id]
+    const h = shape(id)
     if (!h) return []
     const xs = h.map(q => q[0]), ys = h.map(q => q[1])
-    // the Game pitch's badge on the pitch's far touchline, clear of the ground's under the stands
-    return [{ id, x: (Math.min(...xs) + Math.max(...xs)) / 2, y: id === 'briefing' || id === 'pitch' ? Math.min(...ys) + (id === 'pitch' ? 14 : 2) : Math.max(...ys) - 2 }]
+    const top = Math.min(...ys), bot = Math.max(...ys)
+    const inset = Math.min(13, (bot - top) / 2)
+    const y = id === 'pitch' ? top + inset : bot - inset
+    return [{ id, x: (Math.min(...xs) + Math.max(...xs)) / 2, y, x0: Math.min(...xs), x1: Math.max(...xs) }]
   })
+  // THE PERFORMANCE BUILDING holds three facilities (recovery's wing, the gym, the briefing room
+  // inside) on a plot too small for three badges on a phone: theirs sit in a row along the top
+  // edge of that plot, over the road above it where no other plot is
+  {
+    const g = shape('gym'), r = shape('recovery')
+    if (g) {
+      const all = [...g, ...(r ?? [])], top = Math.min(...all.map(q => q[1]))
+      const cx = (Math.min(...all.map(q => q[0])) + Math.max(...all.map(q => q[0]))) / 2
+      const gap = compact ? 50 : 56
+      ;(['recovery', 'gym', 'briefing'] as CampusId[]).forEach((id, i) => {
+        const b = badges.find(q => q.id === id)
+        if (b) { b.x = cx + (i - 1) * gap; b.y = top - 1; b.x0 = b.x - 1; b.x1 = b.x + 1 }
+      })
+    }
+  }
+  const trio = (id: CampusId) => id === 'gym' || id === 'recovery' || id === 'briefing'
   for (let pass = 0; pass < 4; pass++) for (let i = 0; i < badges.length; i++) for (let j = i + 1; j < badges.length; j++) {
+    if (trio(badges[i].id) && trio(badges[j].id)) continue
     const a = badges[i], b = badges[j], dx = b.x - a.x, need = 58 - Math.abs(dx)
     if (Math.abs(b.y - a.y) < 20 && need > 0) { const s = dx >= 0 ? 1 : -1; a.x -= s * need / 2; b.x += s * need / 2 }
   }
-  for (const b of badges) { b.x = Math.max(28, Math.min(marks.w - 28, b.x)); b.y = Math.max(12, Math.min(marks.h - 12, b.y)) }
+  // never pushed off its own plot
+  for (const b of badges) {
+    if (trio(b.id)) { /* placed above */ } else if (b.x1 - b.x0 > 56) b.x = Math.max(b.x0 + 28, Math.min(b.x1 - 28, b.x)); else b.x = (b.x0 + b.x1) / 2
+    b.x = Math.max(28, Math.min(marks.w - 28, b.x)); b.y = Math.max(12, Math.min(marks.h - 12, b.y))
+  }
   return (<>
     <div className={`gv${overhead ? ' gv-over' : ''}`} ref={box} style={{ background: backdrop }}>
-      {(shade || ring) && (
+      {(shade || ring || calm) && (
         <svg className="gv-mark" viewBox={`0 0 ${marks.w} ${marks.h}`} preserveAspectRatio="none" aria-hidden="true">
-          {shade && <>
+          {(shade || calm) && <>
             <defs>
               <mask id="gv-hole" maskUnits="userSpaceOnUse" x="0" y="0" width={marks.w} height={marks.h}>
                 <rect width={marks.w} height={marks.h} fill="white" />
-                {clear!.map(id => marks.at[id] && <polygon key={id} points={pts(marks.at[id]!)} fill="black" />)}
+                {(shade ? clear! : plotIds).map(id => shape(id) && <polygon key={id} points={pts(shape(id)!)} fill="black" />)}
               </mask>
             </defs>
-            <rect className="gv-shade" width={marks.w} height={marks.h} mask="url(#gv-hole)" />
+            <rect className={shade ? 'gv-shade' : 'gv-calm'} width={marks.w} height={marks.h} mask="url(#gv-hole)" />
           </>}
-          {ring && <polygon className="gv-ring" points={pts(ring)} />}
+          {overhead && plotIds.map(id => id !== selected && (
+            <polygon key={id} className={`gv-plot${id === 'pitch' ? ' inner' : ''}`} points={pts(marks.foot[id]!)} />
+          ))}
+          {ring && <polygon className={`gv-ring${overhead ? ' glow' : ''}`} points={pts(ring)} />}
         </svg>
       )}
       {/* the box is not empty while the world code arrives (QA, 6 Dec 2026) */}
@@ -213,7 +258,7 @@ export default function GroundView({ game, onPick, fallback, onStyle, overhead, 
       )}
       {/* the picked building's name, small and quiet, just above its ring (the ground and
           its pitch need no name: the ring round them is the whole middle of the picture) */}
-      {overhead && ring && selected && selected !== 'stadium' && selected !== 'pitch' && (() => {
+      {!overhead && ring && selected && selected !== 'stadium' && selected !== 'pitch' && (() => {
         const top = Math.min(...ring.map(q => q[1])), xs = ring.map(q => q[0])
         const x = (Math.min(...xs) + Math.max(...xs)) / 2
         // under the ring when the top of the picture is taken (its edge, or the caption there)
@@ -237,11 +282,12 @@ export default function GroundView({ game, onPick, fallback, onStyle, overhead, 
         const text = !onSite ? `${lvl}/${MAX_FACILITY}`
           : id === 'stadium' ? `+${(game.stadiumBuild?.seats ?? 0).toLocaleString(localeTag())}` : `L${game.facilityBuild?.level ?? lvl + 1}`
         return (
-          <button key={id} type="button" className={`gv-badge${onSite ? ' site' : ''}${selected === id ? ' on' : ''}`} data-badge={id}
+          <button key={id} type="button" className={`gv-badge${compact ? ' sm' : ''}${onSite ? ' site' : ''}${selected === id ? ' on' : ''}`} data-badge={id}
             aria-label={`${name} ${text}`} title={name}
             style={{ left: x, top: y }}
             onClick={e => { e.stopPropagation(); onPick?.(id) }}>
             <Glyph name={onSite ? 'build' : id === 'stadium' ? 'stadium' : FACILITY_INFO[id].icon} />
+            {selected === id && <span className="gv-badge-name">{name}</span>}
             <span>{text}</span>
           </button>
         )

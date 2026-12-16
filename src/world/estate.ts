@@ -35,6 +35,9 @@ export interface EstateView {
   hull: (id: SiteId) => [number, number][] | null
   /** the middle of a facility's plot on the canvas (CSS pixels), for a quiet label or a probe's tap */
   centre: (id: SiteId) => [number, number] | null
+  /** a facility's plot as it lies on the ground (no height), CSS pixels: the outline drawn
+   *  round it on the picture so each facility reads as its own place (Craig 16 Dec 07:11) */
+  footprint: (id: SiteId) => [number, number][] | null
   /** the backdrop to put behind the canvas for the light */
   backdrop: () => string
   level: () => Level
@@ -172,8 +175,8 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean; overh
   /** every plot, the bowl last (it is only ever the answer where nothing smaller is) */
   const allPlots = (): Plot[] => (g ? (bowl ? [...g.plots, bowl] : g.plots) : [])
   /** a plot seen as a box on the canvas, CSS pixels */
-  const plotHull = (p: Plot): [number, number][] => {
-    const h = p.built && p.id !== 'pitch' && p.id !== 'hospitality' && p.id !== 'stadium' ? PICK_H : 0
+  const plotHull = (p: Plot, flat = false): [number, number][] => {
+    const h = !flat && p.built && p.id !== 'pitch' && p.id !== 'hospitality' && p.id !== 'stadium' ? PICK_H : 0
     const v = new THREE.Vector3(), pts: [number, number][] = []
     for (const py of h ? [0, h] : [0]) {
       for (const [px, pz] of [[p.x - p.w / 2, p.z - p.d / 2], [p.x + p.w / 2, p.z - p.d / 2], [p.x + p.w / 2, p.z + p.d / 2], [p.x - p.w / 2, p.z + p.d / 2]]) {
@@ -293,7 +296,12 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean; overh
       // a facility can have more than one plot (the builders' site beside it): the outline round all of them
       const ps = allPlots().filter(p => p.id === id)
       if (!ps.length) return null
-      return ps.length === 1 ? plotHull(ps[0]) : convexHull(ps.flatMap(plotHull))
+      return ps.length === 1 ? plotHull(ps[0]) : convexHull(ps.flatMap(p => plotHull(p)))
+    },
+    footprint: id => {
+      const ps = allPlots().filter(p => p.id === id)
+      if (!ps.length) return null
+      return ps.length === 1 ? plotHull(ps[0], true) : convexHull(ps.flatMap(p => plotHull(p, true)))
     },
     centre: id => {
       const h = api.hull(id)

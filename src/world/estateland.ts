@@ -24,7 +24,7 @@
 import * as THREE from 'three'
 import * as PR from './props'
 import { bx, fl, gableRoof, glassPane, type Parts } from './props'
-import { fillEstate } from './estatefill'
+import { fillEstate, EDGE } from './estatefill'
 
 /** the turn that puts a builder's front (-z) towards the camera, at the bottom of the picture */
 export const FACE = -Math.PI / 2
@@ -188,6 +188,10 @@ export function forest(P: Parts, spots: [number, number, number, number?][], rnd
 /** the land round the plots, onto the plan's layer L */
 export function estateLand(P: Parts, L: THREE.Group, o: LandLayout, rnd: () => number, lite: boolean): void {
   const { RU, RV, RW, UE, VT, VB } = o
+  // THROUGH, NOT ENDING (Craig 16 Dec 07:11: "the river doesn't run to the end of the image, same
+  // as the railway"): the river, the line and everything that runs along them carry on well
+  // past the plan's edge, so at any card size they leave the picture on both sides
+  const X = EDGE
   const paint = (c: string) => P.mat(c)
   /** a flat rectangle in plan units */
   const R = (u0: number, u1: number, v0: number, v1: number, c: string | THREE.Material, y: number) =>
@@ -272,14 +276,14 @@ export function estateLand(P: Parts, L: THREE.Group, o: LandLayout, rnd: () => n
   const RC = -RV - hw - 34
   const river = (u: number) => RC + 3.2 * Math.sin(u / 34 + 0.6) + 1.4 * Math.sin(u / 13)
   const RHW = 6.5
-  L.add(ribbon(river, RHW + 2.2, -UE - 6, UE + 6, 96, 0.02, paint(BANK)))
+  L.add(ribbon(river, RHW + 2.2, -UE - X, UE + X, 180, 0.02, paint(BANK)))
   {
     const wm = new THREE.MeshLambertMaterial({ map: waterTexture(rnd), color: '#ffffff' })
     wm.map!.repeat.set(1, 1)
-    L.add(ribbon(river, RHW, -UE - 6, UE + 6, 96, 0.07, wm, 40))
+    L.add(ribbon(river, RHW, -UE - X, UE + X, 180, 0.07, wm, 40))
   }
   const tow = (u: number) => river(u) - RHW - 6.5
-  L.add(ribbon(tow, 1.3, -UE - 6, UE + 6, 64, 0.05, paint(GRAVEL)))
+  L.add(ribbon(tow, 1.3, -UE - X, UE + X, 120, 0.05, paint(GRAVEL)))
   for (const bu of [-64, 58]) {
     const rv = river(bu)
     // the path from the road to the bank, and on the far side up to the towpath
@@ -350,21 +354,21 @@ export function estateLand(P: Parts, L: THREE.Group, o: LandLayout, rnd: () => n
   // a shelter on platform two
   B(-60, -44, 177.8, 179.6, 2.6, P.glass, 0.9); B(-61, -43, 177.4, 180, 0.25, '#2f4a38', 3.5)
   // the ballast, the rails and the sleepers, right across the picture
-  R(-UE - 8, UE + 8, ball[0] - 1, ball[1] + 1, BALLAST, 0.04)
+  R(-UE - X, UE + X, ball[0] - 1, ball[1] + 1, BALLAST, 0.04)
   const tracks = [167, 172.5]
-  for (const tv of tracks) for (const s of [-0.75, 0.75]) B(-UE - 8, UE + 8, tv + s - 0.12, tv + s + 0.12, 0.28, RAIL, 0.18, false)
+  for (const tv of tracks) for (const s of [-0.75, 0.75]) B(-UE - X, UE + X, tv + s - 0.12, tv + s + 0.12, 0.28, RAIL, 0.18, false)
   {
     const SL = new THREE.BoxGeometry(0.6, 0.18, 1).translate(0, 0.09, 0)
-    const step = lite ? 2.4 : 1.6, n = Math.ceil((UE + 8) * 2 / step) * tracks.length
+    const step = lite ? 2.4 : 1.6, n = Math.ceil((UE + X) * 2 / step) * tracks.length
     const im = new THREE.InstancedMesh(SL, paint(SLEEPER), n)
     const m = new THREE.Matrix4()
     let i = 0
-    for (const tv of tracks) for (let u = -UE - 8; u < UE + 8 && i < n; u += step) { m.makeScale(1, 1, 2.6); m.setPosition(tv, 0.06, -u); im.setMatrixAt(i++, m) }
+    for (const tv of tracks) for (let u = -UE - X; u < UE + X && i < n; u += step) { m.makeScale(1, 1, 2.6); m.setPosition(tv, 0.06, -u); im.setMatrixAt(i++, m) }
     im.count = i; im.receiveShadow = true; im.computeBoundingSphere()
     L.add(im)
   }
   // a low fence along the far side of the line
-  B(-UE - 8, UE + 8, 181.5, 181.7, 1.1, '#3a3f44', 0, false)
+  B(-UE - X, UE + X, 181.5, 181.7, 1.1, '#3a3f44', 0, false)
   // the footbridge over the line: stairs at each end, a covered deck across
   {
     const bu = -82, d0 = p1[0] + 1.5, d1 = p2[1] - 1.5, H = 6.5

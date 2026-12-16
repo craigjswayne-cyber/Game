@@ -24,6 +24,10 @@ import { gableRoof, type Parts } from './props'
 
 export type Rect = [number, number, number, number]
 
+/** how far past the plan's edge the river, the railway, the rows along them and the roads out
+ *  run, so at any card size they leave the picture on both sides (Craig 16 Dec 07:11) */
+export const EDGE = 150
+
 export interface FillKit {
   P: Parts; L: THREE.Group; rnd: () => number; lite: boolean
   R: (u0: number, u1: number, v0: number, v1: number, c: string | THREE.Material, y: number) => void
@@ -218,7 +222,7 @@ export function fillEstate(K: FillKit, o: FillLayout): void {
 
   // ---- THE ROADS OUT, carried on from the side streets to the edge ----
   for (const [s, v] of o.exits) {
-    const u0 = s < 0 ? -UE - 50 : SU, u1 = s < 0 ? -SU : UE + 50
+    const u0 = s < 0 ? -UE - EDGE : SU, u1 = s < 0 ? -SU : UE + EDGE
     K.roadAcross(v, u0, u1)
     take([u0, u1, v - hw - 2, v + hw + 2])
   }
@@ -310,7 +314,7 @@ export function fillEstate(K: FillKit, o: FillLayout): void {
 
   // ---- OVER THE RIVER: trees along the towpath, fields and hedgerows, a farm, the woods ----
   {
-    for (let u = -UE - 20; u < UE + 20; u += 7 + rnd() * 3) {
+    for (let u = -UE - 70; u < UE + 70; u += 7 + rnd() * 3) {
       if ([-64, 58].some(b => Math.abs(u - b) < 5)) continue
       K.spots.push([u, o.tow(u) - 3.2, 0.95 + rnd() * 0.3, 2])
       K.spots.push([u + 3, o.river(u + 3) + o.RHW + 4.2, 0.8 + rnd() * 0.3, 2])
@@ -318,8 +322,8 @@ export function fillEstate(K: FillKit, o: FillLayout): void {
     const f0 = Math.min(...Array.from({ length: 30 }, (_, i) => o.tow(-UE + i * UE / 15))) - 6.5
     const f1 = VT - 4
     const crops = [['#c9b66a', '#bba85c'], ['#8a6a4a', '#7a5c3e'], ['#86a94e', '#7a9c46'], ['#d9c84a', '#cbb93e'], ['#9cb25a', '#8fa64e']]
-    let u = -UE - 40
-    while (u < UE + 40) {
+    let u = -UE - EDGE
+    while (u < UE + EDGE) {
       const w = 34 + rnd() * 26, [c1, c2] = pick(crops)
       R(u, u + w, f1, f0, c1, 0.03)
       if (!lite) for (let x = u + 1.5; x < u + w - 1; x += 3) R(x, x + 1.3, f1 + 0.5, f0 - 0.5, c2, 0.04)
@@ -328,19 +332,19 @@ export function fillEstate(K: FillKit, o: FillLayout): void {
       if (rnd() < 0.8) K.spots.push([u + w, f1 + (f0 - f1) * (0.3 + rnd() * 0.4), 1.1, 3])
       u += w + 1.4
     }
-    B(-UE - 40, UE + 40, f0 - 0.7, f0 + 0.7, 1.4, P.leaf('#3c5d2a'))
+    B(-UE - EDGE, UE + EDGE, f0 - 0.7, f0 + 0.7, 1.4, P.leaf('#3c5d2a'))
     // a farmhouse and its barn off a track
     { const fu = 96, fv = (f0 + f1) / 2; R(fu - 1.4, fu + 1.4, fv, f0, GRAVEL, 0.05); house(fu - 6, fu + 6, fv - 8, fv - 1, 4.4, '#e2ddd2', '#5a4a44'); B(fu + 8, fu + 20, fv - 9, fv, 5.5, '#8a3a2e'); L.add(gableRoof(9.4, 12.6, 2.6, P.roofOf('#5d6369'), 5.5, fv - 4.5, -(fu + 14))) }
-    take([-UE - 60, UE + 60, VT - 60, f0 + 1])
+    take([-UE - EDGE, UE + EDGE, VT - 60, f0 + 1])
     // the woods along the very top: a fringe, no more
-    for (let uu = -UE - 30; uu < UE + 30; uu += lite ? 10 : 5) for (let vv = f1 - 1; vv > VT - 26; vv -= lite ? 10 : 5) K.spots.push([uu + rnd() * 3, vv - rnd() * 3, 1.2 + rnd() * 0.5, 2])
+    for (let uu = -UE - 70; uu < UE + 70; uu += lite ? 10 : 5) for (let vv = f1 - 1; vv > VT - 26; vv -= lite ? 10 : 5) K.spots.push([uu + rnd() * 3, vv - rnd() * 3, 1.2 + rnd() * 0.5, 2])
   }
 
   // ---- PAST THE RAILWAY: sidings, the signal box, warehouses, a goods yard ----
   {
     const s0 = 185, s1 = 194
-    R(-UE - 50, UE + 50, s0, s1, '#7d776c', 0.04)
-    for (const tv of [187.5, 191.5]) for (const d of [-0.75, 0.75]) B(-UE - 50, UE + 50, tv + d - 0.12, tv + d + 0.12, 0.26, '#9aa0a6', 0.12, false)
+    R(-UE - EDGE, UE + EDGE, s0, s1, '#7d776c', 0.04)
+    for (const tv of [187.5, 191.5]) for (const d of [-0.75, 0.75]) B(-UE - EDGE, UE + EDGE, tv + d - 0.12, tv + d + 0.12, 0.26, '#9aa0a6', 0.12, false)
     // wagons on the sidings
     const wag = ['#6a3a2e', '#3a4a5a', '#5a5a4a', '#2f4a38', '#8a6a3a']
     for (let i = 0; i < 9; i++) { const a = 10 + i * 13.5; B(a, a + 12.5, 186.2, 188.8, 2.6, wag[i % wag.length], 0.4) }
@@ -349,8 +353,9 @@ export function fillEstate(K: FillKit, o: FillLayout): void {
     { const su = -112, sv = 183.4; B(su - 3, su + 3, sv - 1.6, sv + 1.6, 3.2, '#9a5f4a'); B(su - 3, su + 3, sv - 1.6, sv + 1.6, 2, P.glass, 3.2); L.add(PR.pyramid(7.2, 1.8, 4, P.roofOf('#4a525c'), sv, 5.2, -su)); bit(su + 3, su + 5, sv - 0.5, sv + 0.5, 2.8, '#7d5a42') }
     // warehouses with their yards and lorries
     const w0 = 197, w1 = 214
-    R(-UE - 50, UE + 50, w0 - 1.5, w1 + 4, '#8f8b82', 0.03)
-    const sheds: [number, number, string][] = [[-176, -128, '#8fa0a8'], [-122, -84, '#c4bba9'], [-78, -30, '#7a8a7c'], [-24, 14, '#a8a49a']]
+    R(-UE - EDGE, UE + EDGE, w0 - 1.5, w1 + 4, '#8f8b82', 0.03)
+    const sheds: [number, number, string][] = []
+    for (let a = 14, i = 0; a > -UE - 70; i++) { const w = 38 + (i % 3) * 6; sheds.push([a - w, a, ['#a8a49a', '#7a8a7c', '#c4bba9', '#8fa0a8'][i % 4]]); a -= w + 6 }
     for (const [a0, a1, c] of sheds) {
       B(a0, a1, w0 + 4, w1, 7, c)
       L.add(gableRoof(w1 - w0 - 4 + 0.6, a1 - a0 + 0.6, 1.6, P.roofOf('#5d6369'), 7, (w0 + 4 + w1) / 2, -(a0 + a1) / 2))
@@ -359,12 +364,13 @@ export function fillEstate(K: FillKit, o: FillLayout): void {
     }
     // a goods yard of containers on the right
     const cont = ['#b84a3a', '#2f6a8a', '#d9a23a', '#3e7a3a', '#7a2f6a', '#8a8f95']
-    for (let i = 0; i < 24; i++) {
-      const cu0 = 24 + (i % 8) * 13, cv0 = w0 + Math.floor(i / 8) * 5.2
+    const cols = Math.ceil((UE + 70 - 24) / 13)
+    for (let i = 0; i < cols * 3; i++) {
+      const cu0 = 24 + (i % cols) * 13, cv0 = w0 + Math.floor(i / cols) * 5.2
       B(cu0, cu0 + 12, cv0, cv0 + 4.4, 2.6 * (i % 3 === 0 ? 2 : 1), cont[(i * 7) % cont.length])
     }
-    take([-UE - 60, UE + 60, s0 - 1, w1 + 5])
-    for (let uu = -UE - 30; uu < UE + 30; uu += lite ? 10 : 5) for (let vv = w1 + 6; vv < VB + 26; vv += lite ? 10 : 5) K.spots.push([uu + rnd() * 3, vv + rnd() * 3, 1.2 + rnd() * 0.5, 2])
+    take([-UE - EDGE, UE + EDGE, s0 - 1, w1 + 5])
+    for (let uu = -UE - 70; uu < UE + 70; uu += lite ? 10 : 5) for (let vv = w1 + 6; vv < VB + 26; vv += lite ? 10 : 5) K.spots.push([uu + rnd() * 3, vv + rnd() * 3, 1.2 + rnd() * 0.5, 2])
   }
 
   // ---- THE BUS CORNER by the station car park: a stand, a shelter, buses waiting ----
