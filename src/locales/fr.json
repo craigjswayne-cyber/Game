@@ -3488,7 +3488,8 @@
     "hintWhistle": "Les arbitres le trouvent au sol plus souvent que les autres.",
     "hintWhistle_f": "Les arbitres la trouvent au sol plus souvent que les autres.",
     "hintLine": "Peut se faire prendre hors de position quand la défense est étirée.",
-    "hintWind": "Lit le vent mieux que la plupart au moment de buter. Un jour venteux le gêne moins."
+    "hintWind": "Lit le vent mieux que la plupart au moment de buter. Un jour venteux le gêne moins.",
+    "hintWind_f": "Lit le vent mieux que la plupart au moment de buter. Un jour venteux la gêne moins."
   },
   "challenges": {
     "sapiac": "Sauvez Sapiac",
@@ -4157,7 +4158,7 @@
     "mScreen": "Écran de match",
     "mScreen3d": "Le stade",
     "mScreenClassic": "Classique",
-    "mScreenSub": "Le stade dessine l'enceinte de votre club. Classique est l'écran de la 1.9, plus léger pour les téléphones anciens.",
+    "mScreenSub": "Le stade dessine l'enceinte de votre club. Classique est le terrain à plat en 2D, plus léger pour les téléphones anciens.",
     "mSlowFallback": "Le stade en 3D tournait lentement sur ce téléphone : le match continue donc en vue classique. Vous pouvez revenir à la 3D dans les réglages du match.",
     "rotateTitle": "Remettez votre téléphone à la verticale",
     "rotateBody": "Le match est en pause en attendant.",

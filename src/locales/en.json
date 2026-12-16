@@ -3422,7 +3422,8 @@
   "hintWhistle": "Referees find him at the breakdown more often than most.",
   "hintWhistle_f": "Referees find her at the breakdown more often than most.",
   "hintLine": "Can be caught out of position when the defence is stretched.",
-  "hintWind": "Reads the wind at the tee better than most. A blowing day bothers him less."
+  "hintWind": "Reads the wind at the tee better than most. A blowing day bothers him less.",
+  "hintWind_f": "Reads the wind at the tee better than most. A blowing day bothers her less."
  },
  "challenges": {
   "sapiac": "Sauvez Sapiac",
@@ -4057,7 +4058,7 @@
   "mScreen": "Match screen",
   "mScreen3d": "The ground",
   "mScreenClassic": "Classic",
-  "mScreenSub": "The ground draws your club's own stadium. Classic is the 1.9 screen, lighter on older phones.",
+  "mScreenSub": "The ground draws your club's own stadium. Classic is the flat 2D pitch, lighter on older phones.",
   "mSlowFallback": "The 3D ground was running slowly on this phone, so the match carries on in the classic view. You can switch back in Match settings.",
   "rotateTitle": "Turn your phone upright",
   "rotateBody": "The match is paused until you do.",

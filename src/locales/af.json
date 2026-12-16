@@ -3427,7 +3427,8 @@
   "hintWhistle": "Skeidsregters vind hom meer as die meeste by die afbreekpunt.",
   "hintWhistle_f": "Skeidsregters vind haar meer as die meeste by die afbreekpunt.",
   "hintLine": "Kan uit posisie betrap word wanneer die verdediging gerek word.",
-  "hintWind": "Lees die wind op die skopbeker beter as die meeste. 'n Winderige dag pla hom minder."
+  "hintWind": "Lees die wind op die skopbeker beter as die meeste. 'n Winderige dag pla hom minder.",
+  "hintWind_f": "Lees die wind op die skopbeker beter as die meeste. 'n Winderige dag pla haar minder."
  },
  "challenges": {
   "sapiac": "Sauvez Sapiac",
@@ -4062,7 +4063,7 @@
   "mScreen": "Wedstrydskerm",
   "mScreen3d": "Die stadion",
   "mScreenClassic": "Klassiek",
-  "mScreenSub": "Die stadion teken jou klub se eie veld. Klassiek is die 1.9-skerm, ligter op ouer fone.",
+  "mScreenSub": "Die stadion teken jou klub se eie veld. Klassiek is die plat 2D-veld, ligter op ouer fone.",
   "mSlowFallback": "Die 3D-stadion het stadig op hierdie foon geloop, so die wedstryd gaan voort in die klassieke aansig. Jy kan in Wedstrydinstellings terugskakel.",
   "rotateTitle": "Draai jou foon regop",
   "rotateBody": "Die wedstryd wag totdat jy dit doen.",
