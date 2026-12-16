@@ -50,7 +50,7 @@ try {
     const g = await page.evaluate(() => {
       const r = (el) => el && el.getBoundingClientRect()
       const bar = document.querySelector('.reader-bar')
-      const btns = [...bar.querySelectorAll(':scope > .btn')].map(r)
+      const btns = [...bar.querySelectorAll(':scope > .btn:not(.reader-next)')].map(r)  // the arrows (Next unread sits between them since 2.0.0)
       const pos = r(bar.querySelector('.reader-pos, .reader-next'))
       const acts = [...bar.querySelectorAll('.reader-acts > *')].map(r)
       return { btns, pos, acts, barW: r(bar).width, scrollW: document.documentElement.scrollWidth, vw: innerWidth }

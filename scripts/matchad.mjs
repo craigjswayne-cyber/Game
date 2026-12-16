@@ -170,6 +170,8 @@ try {
   const squad = page.locator('.speed-controls [data-ctl=squad]')
   if (await squad.count()) {
     await squad.first().click()
+    // in play the bench opens at the next stoppage (2.0.0, release2 subsAtStoppage)
+    await page.waitForSelector('.squad-sheet', { timeout: 60000 }).catch(() => {})
     await page.waitForTimeout(400)
     ok(!(await slotUp()), 'no banner while the squad sheet is open for a sub')
     await page.keyboard.press('Escape')
