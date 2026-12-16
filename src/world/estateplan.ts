@@ -13,7 +13,14 @@
  *     academy          THE GROUND      clubhouse and
  *     and its pitch                    function room
  *
- *     club shop        the main gate   car park
+ *     club shop        the main gate   training ground
+ *
+ * THE GAME PITCH (Craig 16 Dec 2026: "Change to game pitch"): the pitch facility
+ * is the pitch inside the ground. The training ground at the bottom right is every
+ * club's and no facility. The car park moved down by the station.
+ *
+ * Round the ring (estateland.ts): the ring road, the river along the top, the
+ * railway and its station along the bottom, the pond, the hedges and the woods.
  *
  * The plan is drawn in its own units round a hole the ground fits into, then
  * scaled as one so the ground fills the hole: every club's ring is the same size
@@ -36,6 +43,7 @@ import {
   buildingSite, styledTurnstiles, type FacLevels, type Plot, type SiteId,
 } from './facilities'
 import { kitOf, type EstateStyle } from './style'
+import { estateLand, lawnTexture } from './estateland'
 
 /** how far the whole plan reaches, and the ground in the middle of it, in ground metres */
 export interface PlanOut {
@@ -48,13 +56,14 @@ export interface PlanKit {
   flat: (w: number, d: number, colour: string, x: number, z: number, y?: number) => THREE.Object3D
   clubhouse: () => THREE.Object3D
   rnd: () => number
+  /** lighter graphics (device.ts liteOn): fewer trees, no soft shade under them */
+  lite?: boolean
 }
 
 // THE PLAN'S SHAPE, in plan units (u across the picture, v down it). The hole is
 // what the ground is scaled into; G the green and the path between the hole and
-// the plots; CU the width of a side plot, RV the depth of a top or bottom one; M
-// the margin round the outside with its path and its trees.
-const HU = 100, HV = 120, G = 12, CU = 66, RV = 52, M = 12
+// the plots; CU the width of a side plot, RV the depth of a top or bottom one.
+const HU = 100, HV = 120, G = 12, CU = 66, RV = 52
 const CU0 = HU / 2 + G, CU1 = CU0 + CU, RV0 = HV / 2 + G, RV1 = RV0 + RV
 /** [u0, u1, v0, v1] for each plot */
 type Cell = [number, number, number, number]
@@ -65,7 +74,11 @@ export const PLAN_CELLS: Record<'tl' | 'tc' | 'tr' | 'ml' | 'mr' | 'bl' | 'bc' |
 }
 /** the turn that puts a builder's front (-z) towards the camera, at the bottom of the picture */
 const FACE = -Math.PI / 2
-const PATH = '#b5ada0', LAWN = '#6f9442', PAD = '#7d9c4a'
+const PATH = '#bdb39f', PAD = '#7d9c4a', PLOT = '#7aa24a'
+// THE RING ROAD round the plots (centre lines), its width, and how far the land reaches:
+// the woods at the sides, the river above, the station and the railway below
+const RW = 8, RU = CU1 + 8, RVR = RV1 + 8
+const UE = RU + 34, VT = -RVR - 74, VB = 218
 
 export function estatePlan(P: Parts, F: FacLevels, seat: string, trim: string, building: SiteId | null, style: EstateStyle | undefined,
   ground: { x0: number; x1: number; z0: number; z1: number }, kit: PlanKit): { group: THREE.Group; plots: Plot[]; extent: PlanOut } {
@@ -111,16 +124,21 @@ export function estatePlan(P: Parts, F: FacLevels, seat: string, trim: string, b
     return place(buildingSite(P, wu / s, dv / s, seat, crane), u, v, FACE, s)
   }
 
-  // THE GREEN under the whole plan, and the paths: a cross of paths either side of the
-  // ground and between the rows of plots, one round the outside, the avenue from the gate
-  const UE = CU1 + M, VE = RV1 + M
-  // (well under everything, so nothing flickers against it; the land under the plan is lower still)
-  pad(-UE, UE, -VE, VE, LAWN, -0.25)
-  const pw = 4
-  for (const u of [-(HU / 2 + G / 2), HU / 2 + G / 2]) pad(u - pw / 2, u + pw / 2, -(RV1 + 5), RV1 + 5, PATH, 0.011)
-  for (const v of [-(HV / 2 + G / 2), HV / 2 + G / 2]) pad(-(CU1 + 5), CU1 + 5, v - pw / 2, v + pw / 2, PATH, 0.011)
-  for (const u of [-(CU1 + 5), CU1 + 5]) pad(u - pw / 2, u + pw / 2, -(RV1 + 5) - pw / 2, RV1 + 5 + pw / 2, PATH, 0.011)
-  for (const v of [-(RV1 + 5), RV1 + 5]) pad(-(CU1 + 5), CU1 + 5, v - pw / 2, v + pw / 2, PATH, 0.011)
+  // THE GREEN under the whole plan: a mown lawn with soft patches in it, one draw
+  {
+    const W = (VB - VT + 80) * k, D = (UE * 2 + 80) * k
+    const lm = new THREE.MeshLambertMaterial({ map: lawnTexture(kit.rnd) })
+    lm.map!.repeat.set((VB - VT + 80) / 46, (UE * 2 + 80) / 46)
+    const lawn = new THREE.Mesh(new THREE.PlaneGeometry(W, D), lm)
+    lawn.rotation.x = -Math.PI / 2; lawn.position.set(X((VT + VB) / 2), -0.25, Z(0)); lawn.receiveShadow = true
+    group.add(lawn)
+  }
+  // each plot a shade lighter, mown, inside its hedge
+  for (const c of [PLAN_CELLS.tl, PLAN_CELLS.tc, PLAN_CELLS.tr, PLAN_CELLS.ml, PLAN_CELLS.mr, PLAN_CELLS.bl, PLAN_CELLS.br]) pad(c[0] + 0.6, c[1] - 0.6, c[2] + 0.6, c[3] - 0.6, PLOT, -0.2)
+  // the paths: a cross either side of the ground and between the rows of plots, out to the road
+  const pw = 4, roadIn = RW / 2 + 0.7
+  for (const u of [-(HU / 2 + G / 2), HU / 2 + G / 2]) pad(u - pw / 2, u + pw / 2, -RVR + roadIn, RVR - roadIn, PATH, 0.011)
+  for (const v of [-(HV / 2 + G / 2), HV / 2 + G / 2]) pad(-RU + roadIn, RU - roadIn, v - pw / 2, v + pw / 2, PATH, 0.011)
   // a path in to each plot from the cross, across the green
   for (const c of [PLAN_CELLS.tl, PLAN_CELLS.tr, PLAN_CELLS.bl, PLAN_CELLS.br]) {
     const [u] = mid(c), top = c[2] < 0
@@ -131,21 +149,20 @@ export function estatePlan(P: Parts, F: FacLevels, seat: string, trim: string, b
     pad(left ? c[1] - 4 : HU / 2 + G / 2, left ? -(HU / 2 + G / 2) : c[0] + 4, v - pw / 2, v + pw / 2, PATH, 0.012)
   }
   pad(-pw / 2, pw / 2, PLAN_CELLS.tc[3] - 4, -(HV / 2 + G / 2), PATH, 0.012)
-  // the avenue from the main gate up to the ground, paved, wider than the paths
-  pad(-6, 6, HV / 2 + G / 2, RV1 + M, '#c4bba9', 0.013)
+  // the avenue from the main gate up to the ground, paved, wider than the paths, out to the roundabout
+  pad(-6, 6, HV / 2 + G / 2, RVR - RW / 2 - 6, '#c4bba9', 0.013)
+  // benches and bins along the avenue
+  for (const v of [RV0 + 10, RV0 + 34]) for (const su of [-1, 1]) {
+    group.add(place(PR.bench(P), su * 7.6, v, su < 0 ? 0 : Math.PI, 1.4), place(PR.bin(P), su * 7.6, v + 3, 0, 1.4))
+  }
 
-  // THE TREES: a line round the outside, and a few in the corners by the ground
-  for (let u = -UE + 4; u <= UE - 4; u += 9 + kit.rnd() * 3) {
-    for (const v of [-VE + 3.5, VE - 3.5]) if (v < 0 || Math.abs(u) > 12) group.add(kit.tree(X(v + (kit.rnd() - 0.5) * 2), Z(u), (1.25 + kit.rnd() * 0.35) * k))
-  }
-  for (let v = -VE + 13; v <= VE - 13; v += 9 + kit.rnd() * 3) {
-    for (const u of [-UE + 3.5, UE - 3.5]) group.add(kit.tree(X(v), Z(u + (kit.rnd() - 0.5) * 2), (1.25 + kit.rnd() * 0.35) * k))
-  }
-  // the avenue lined with trees from the gate to the ground
-  for (let v = RV0 + 6; v <= RV1 - 4; v += 8) for (const u of [-11, 11]) group.add(kit.tree(X(v), Z(u), 1.05 * k))
+  // THE TREES inside the ring: the avenue lined from the gate to the ground, a few in the
+  // corners by the ground (the woods outside the ring are estateland.ts's)
+  const inside: [number, number, number][] = []
+  for (let v = RV0 + 6; v <= RV1 - 4; v += 8) for (const u of [-11, 11]) inside.push([u, v, 0.85])
   for (const su of [-1, 1]) for (const sv of [-1, 1]) {
     const u = su * (HU / 2 + 3.5), v = sv * (HV / 2 + 3.5)
-    group.add(kit.tree(X(v), Z(u), 1.2 * k), kit.tree(X(v - sv * 7), Z(u + su * 0.5), 1.0 * k))
+    inside.push([u, v, 1.0], [u + su * 0.5, v - sv * 7, 0.85])
   }
 
   // TOP LEFT: THE PERFORMANCE BUILDING. The gym in the main block, recovery the wing on
@@ -239,16 +256,66 @@ export function estatePlan(P: Parts, F: FacLevels, seat: string, trim: string, b
     const sk = kitOf(style)
     group.add(place(sk ? styledTurnstiles(P, sk, 4, seat) : PR.turnstiles(P, 4, seat), 0, gv, FACE, 1.5))
     for (const [i, u] of [-14, -9, 9, 14].entries()) group.add(place(PR.flagPole(P, i % 2 ? trim : seat, 9, i % 2 ? seat : trim), u, gv - 4, FACE, 1.3))
+    // either side of the avenue: the players' and staff car park, and a garden with a fountain
+    group.add(place(PR.carPark(P, 34, 24, 0.75, kit.rnd, '#5f6264'), -32, c[2] + 20, FACE, 1))
+    pad(-50, -14, c[2] + 7, c[2] + 33, '#9d9a92', -0.12)
+    pad(-17, -14, c[2] + 33, HV / 2 + G / 2, '#5f6264', 0.012)
+    pad(14, 50, c[2] + 6, c[2] + 40, '#c9bfa8', 0.009)
+    pad(16, 48, c[2] + 8, c[2] + 38, '#79a24a', 0.012)
+    pad(30, 34, c[2] + 6, c[2] + 40, '#c9bfa8', 0.015)
+    pad(14, 50, c[2] + 21, c[2] + 25, '#c9bfa8', 0.015)
+    {
+      const f = new THREE.Group()
+      f.add(new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.4, 0.8, 14), P.mat('#cfc8b8')))
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 0.82, 14), P.mat('#4f93ad')); f.add(w)
+      f.add(PR.bx(0.8, 2.2, 0.8, P.mat('#e8e4da'), 0, 0, 0))
+      f.children.forEach(m => { m.castShadow = true; m.receiveShadow = true; if (m !== f.children[2]) m.position.y = 0.4 })
+      group.add(place(f, 32, c[2] + 23, 0, 1))
+    }
+    for (const [u, dv] of [[20, 12], [44, 12], [20, 34], [44, 34]] as const) group.add(place(PR.bench(P), u, c[2] + dv, FACE, 1.4))
+    for (const [u, dv] of [[18, 9], [46, 9], [18, 37], [46, 37], [24, 30], [40, 16]] as const) inside.push([u, c[2] + dv, 0.95])
   }
 
-  // BOTTOM RIGHT: THE CAR PARK (no facility: where the players and the staff leave their cars)
+  // BOTTOM RIGHT: THE TRAINING GROUND, every club's (no facility: Craig 16 Dec 2026 made the
+  // pitch facility the Game pitch, the pitch inside the ground). A mown pitch with posts, a
+  // scrum machine, short floodlights, and the groundsman's shed and roller by the corner
   {
     const c = PLAN_CELLS.br, [u, v] = mid(c)
-    group.add(place(PR.carPark(P, 46, 34, 0.55, kit.rnd), u, v, FACE, 1))
+    const g = practicePitch(P, 50, 30, { posts: true, sled: true, lights: true, turf: '#5f8c3d', stripes: '#6a9646' })
+    g.add(PR.bx(5, 2.8, 3.4, P.mat('#7d5a42'), 22, 0, 22), PR.gableRoof(5.4, 3.8, 1.2, P.roofOf('#4d5560'), 2.8, 22, 22))
+    g.add(PR.bx(2.2, 1.1, 1.2, P.mat('#3e5c46'), 16, 0, 22.4))
+    group.add(place(g, u, v - 2, FACE, 1))
+  }
+
+  // THE LAND ROUND IT ALL, on a layer in plan units (x down the picture is v, z is -u). Laid
+  // last, so the trees planted inside each hedge can keep clear of what stands on the plot
+  {
+    // what stands on the plots, as boxes in plan units (flat things, the lawns and the paths, are not in the way)
+    group.updateMatrixWorld(true)
+    const blocked: [number, number, number, number][] = []
+    const bb = new THREE.Box3()
+    for (const ch of group.children) {
+      bb.setFromObject(ch)
+      if (bb.isEmpty() || bb.max.y - bb.min.y < 0.5) continue
+      const u0 = -(bb.max.z - cz) / k, u1 = -(bb.min.z - cz) / k, v0 = (bb.min.x - cx) / k, v1 = (bb.max.x - cx) / k
+      // the stadium and the plan's own lawn are not plots
+      if (u1 - u0 > 200) continue
+      blocked.push([u0, u1, v0, v1])
+    }
+    const L = new THREE.Group()
+    L.position.set(cx, 0, cz); L.scale.setScalar(k)
+    group.add(L)
+    estateLand(P, L, {
+      RU, RV: RVR, RW, UE, VT, VB, inner: [-CU1, CU1, -RV1, RV1],
+      crossU: [-(HU / 2 + G / 2), HU / 2 + G / 2], crossV: [-(HV / 2 + G / 2), HV / 2 + G / 2],
+      extraTrees: inside,
+      hedged: [PLAN_CELLS.tl, PLAN_CELLS.tc, PLAN_CELLS.tr, PLAN_CELLS.ml, PLAN_CELLS.mr, PLAN_CELLS.bl, PLAN_CELLS.br],
+      blocked, hole: [-HU / 2, HU / 2, -HV / 2, HV / 2],
+    }, kit.rnd, !!kit.lite)
   }
 
   return {
     group, plots,
-    extent: { x0: X(-VE), x1: X(VE), z0: Z(UE), z1: Z(-UE), stadium: { ...ground } },
+    extent: { x0: X(VT), x1: X(VB), z0: Z(UE), z1: Z(-UE), stadium: { ...ground } },
   }
 }

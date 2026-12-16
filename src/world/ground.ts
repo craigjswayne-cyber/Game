@@ -70,6 +70,9 @@ export interface GroundSpec {
    *  streets, the lanes and the car rows round the ground are left out, and the shop, the
    *  function room, the clubhouse and the training campus stand on the ring instead. */
   plan?: boolean
+  /** lighter graphics (device.ts liteOn): the plan plants fewer trees and leaves out the
+   *  soft shade under them (estateland.ts). The one quality flag the setting drives. */
+  lite?: boolean
 }
 
 /** THE PITCH ON THE DAY (owner, 5 Dec: "pitches to be in different
@@ -1680,7 +1683,8 @@ export function buildGround(spec: GroundSpec): Ground {
     add(holder, cxS, czS)
     plots.push({ id: 'stadium', x: cxS, z: czS, w: 8, d: 8, built: true })
   }
-  // THE PITCH: its plot, and the groundstaff's kit by the far touchline while it is relaid
+  // THE PITCH (the Game pitch facility, Craig 16 Dec 2026): its plot, and the groundstaff's
+  // kit by the far touchline while it is relaid
   plots.push({ id: 'pitch', x: 0, z: 0, w: halfL * 2, d: halfW * 2 })
   if (site === 'pitch') {
     const works = new THREE.Group(); works.userData.fac = 'pitch'
@@ -1887,6 +1891,7 @@ export function buildGround(spec: GroundSpec): Ground {
       flat: (w, d, colour, x, z, y) => flat(w, d, colour, x, z, y),
       clubhouse: () => DR.clubhouse(P, S, T, CLUBLIT, sign, cr, spec.style).group,
       rnd: pr,
+      lite: !!spec.lite,
     })
     root.add(out.group)
     plots.push(...out.plots)

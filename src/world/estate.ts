@@ -212,7 +212,7 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean; overh
       world = new THREE.Group(); world.rotation.y = yaw; scene.add(world)
       const motion = opts.motion !== false
       // from above, the estate plan: the ground in the middle, every facility on the ring round it
-      g = buildGround(over ? { ...spec, plan: true } : spec)
+      g = buildGround(over ? { ...spec, plan: true, lite: !!opts.lite } : spec)
       world.add(g.root)
       world.updateMatrixWorld(true)
       light = makeLighting(scene, g.lamps, g.windows, world, g.surfaces, { lite: opts.lite })

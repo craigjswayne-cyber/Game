@@ -150,10 +150,12 @@ export function performanceCentre(P: Parts, gym: number, rec: number, seat: stri
 // THE TRAINING PITCHES (paddock) and THE ACADEMY
 
 /** a training pitch, w along x by d along z: grass, lines, optional posts and lights */
-export function practicePitch(P: Parts, w: number, d: number, o: { posts?: boolean; lights?: boolean; art?: boolean; fence?: boolean; lines?: boolean; sled?: boolean }): THREE.Group {
+export function practicePitch(P: Parts, w: number, d: number, o: { posts?: boolean; lights?: boolean; art?: boolean; fence?: boolean; lines?: boolean; sled?: boolean; turf?: string; stripes?: string }): THREE.Group {
   const g = new THREE.Group()
   // a mown rectangle a shade darker than the grass round it (or the artificial pitch's bluer green)
-  g.add(fl(w + 6, d + 6, o.art ? P.mat('#3f7a4c') : P.mat(TURF), 0, 0, 0.006))
+  g.add(fl(w + 6, d + 6, o.art ? P.mat('#3f7a4c') : P.mat(o.turf ?? TURF), 0, 0, 0.006))
+  // the mowing: bands across the length in a second green
+  if (o.stripes) for (let x = -w / 2 + w / 16; x < w / 2; x += w / 4) g.add(fl(w / 8, d + 6, P.mat(o.stripes), x, 0, 0.009))
   if (o.lines !== false) {
     const paint = P.mat('#eeeae0')
     // lines a touch heavier than real ones, so they hold at the estate camera's distance
