@@ -3669,7 +3669,7 @@
   "fxHospitality": "ホームの入場収入+{pct}%",
   "fxKicking": "プレースキック成功率+{pct}%",
   "fxPaddock": "トレーニング効果の発生+{pct}%",
-  "fxPitch": "ブレイクダウンとハンドリングが{pct}%、育成速度もそれに見合う",
+  "fxPitch": "平均的なピッチと比べてブレイクダウンとハンドリングが{pct}%、育成速度もそれに見合う",
   "fxRecovery": "負傷の離脱期間-{pct}%",
   "fxShop": "週あたり約{amount}",
   "infAskBoard": "取締役会に打診",

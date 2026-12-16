@@ -3822,7 +3822,7 @@
   "fxHospitality": "+{pct}% on every home gate",
   "fxKicking": "+{pct}% off the tee",
   "fxPaddock": "training bites {pct}% more often",
-  "fxPitch": "{pct}% at the breakdown and in the hands, and the squad develops to match",
+  "fxPitch": "{pct}% at the breakdown and in the hands against an average pitch, and the squad develops to match",
   "fxRecovery": "injuries {pct}% shorter",
   "fxShop": "about {amount} a week",
   "infAskBoard": "Ask board",

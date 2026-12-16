@@ -3864,7 +3864,7 @@
   "fxHospitality": "+{pct}% su ogni incasso casalingo",
   "fxKicking": "+{pct}% dalla piazzola",
   "fxPaddock": "l'allenamento incide il {pct}% più spesso",
-  "fxPitch": "{pct}% a terra e con le mani, e la rosa cresce di conseguenza",
+  "fxPitch": "{pct}% a terra e con le mani rispetto a un campo medio, e la rosa cresce di conseguenza",
   "fxRecovery": "infortuni più corti del {pct}%",
   "fxShop": "circa {amount} a settimana",
   "infAskBoard": "Chiedi al consiglio",

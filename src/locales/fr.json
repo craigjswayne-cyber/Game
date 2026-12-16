@@ -3914,7 +3914,7 @@
     "fxHospitality": "+{pct} % sur chaque recette à domicile",
     "fxKicking": "+{pct} % au tir au but",
     "fxPaddock": "l'entraînement prend {pct} % plus souvent",
-    "fxPitch": "{pct}% au sol et à la main, et le groupe progresse en conséquence",
+    "fxPitch": "{pct}% au sol et à la main par rapport à un terrain moyen, et le groupe progresse en conséquence",
     "fxRecovery": "blessures {pct} % plus courtes",
     "fxShop": "environ {amount} par semaine",
     "infAskBoard": "Saisir le conseil",

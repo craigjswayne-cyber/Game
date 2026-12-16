@@ -22,7 +22,8 @@ const EFFECT: Record<FacilityId, (lvl: number) => string> = {
   // whose bottom rung is a PENALTY rather than an absence: a squad doing its
   // ruck work on a bog is worse at the breakdown than one that has no
   // opinion. Centred on level three, matching the engine.
-  pitch: l => t('world.fxPitch', { pct: (l * 1.8 - 4.5).toFixed(1) }),
+  // With its sign and what it is measured against (QA MIN-11: "2.7% of what?").
+  pitch: l => { const v = l * 1.8 - 4.5; return t('world.fxPitch', { pct: `${v > 0 ? '+' : ''}${v.toFixed(1)}` }) },
   gym: l => t('world.fxGym', { n: (l * 0.9).toFixed(1) }),
   recovery: l => t('world.fxRecovery', { pct: l * 3 }),
   paddock: l => t('world.fxPaddock', { pct: l * 20 }),
