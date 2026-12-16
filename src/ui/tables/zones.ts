@@ -11,6 +11,7 @@
 // rollover does not give is worse than no key.
 import type { GameState } from '../../game/model'
 import { RELEGATES } from '../../game/model'
+import { R2 } from '../../game/release2'
 
 export type Zone = 'cup' | 'shield' | 'up' | 'down' | 'downPlayoff'
 
@@ -28,7 +29,7 @@ export interface Zones {
   cut: number
   /** what the cut leads to: 'playoffs', 'playoffsUp' (the winner goes up),
    *  'playoffsBar' (the winner to the promotion play-off) or a stage key */
-  cutKind: 'playoffs' | 'playoffsUp' | 'playoffsBar' | 'R16' | 'QF' | 'SF' | null
+  cutKind: 'playoffs' | 'playoffsUp' | 'playoffsBar' | 'playoffsAcc' | 'R16' | 'QF' | 'SF' | null
   /** the zones that occur in this table, in key order */
   present: Zone[]
 }
@@ -53,11 +54,15 @@ export function zonesFor(state: GameState, compId: string): Zones {
   const relegates = RELEGATES.includes(compId) && !!below && !!state.comps[below[1]]
   // the English trapdoor is a play-off (season.ts, the relegation play-off)
   const barDown = relegates && compId === 'prem'
+  // and the French one is an access match for 13th (season.ts, release2
+  // eliteAccess); the bottom club still goes straight down
+  const access = R2.eliteAccess && relegates && compId === 'top14' && !!state.comps['prod2']
   const promotes = !!above && RELEGATES.includes(above[0]) && !!state.comps[above[0]]
   // with a play-off the champion is the final's winner, not the table's top
   const upByTable = promotes && !comp.playoffTeams
   const at = (i: number, n: number): Zone | null => {
     if (relegates && i === n - 1) return barDown ? 'downPlayoff' : 'down'
+    if (access && i === n - 2) return 'downPlayoff'
     if (upByTable && i === 0) return 'up'
     if (i < cup) return 'cup'
     if (shield && i >= shield[0] && i < shield[1]) return 'shield'
@@ -67,7 +72,10 @@ export function zonesFor(state: GameState, compId: string): Zones {
   if (upByTable) present.push('up')
   if (cup) present.push('cup')
   if (shield) present.push('shield')
+  if (access) present.push('downPlayoff')
   if (relegates) present.push(barDown ? 'downPlayoff' : 'down')
-  const cutKind = !comp.playoffTeams ? null : promotes ? (above![0] === 'prem' ? 'playoffsBar' : 'playoffsUp') : 'playoffs'
+  const lowAccess = R2.eliteAccess && compId === 'prod2' && !!state.comps['top14'] && RELEGATES.includes('top14')
+  const cutKind = !comp.playoffTeams ? null
+    : promotes ? (above![0] === 'prem' ? 'playoffsBar' : lowAccess ? 'playoffsAcc' : 'playoffsUp') : 'playoffs'
   return { at, cut: comp.playoffTeams || 0, cutKind, present }
 }

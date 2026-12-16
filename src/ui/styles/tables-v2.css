@@ -41,13 +41,25 @@
 
 /* ---- the table ---- */
 .tv2-pool { padding: 12px 16px 4px; font-size: 0.8125rem; font-weight: 700; color: var(--text-secondary); }
-.tv2-wrap { margin-top: 6px; container: tv2 / inline-size; }
-/* BIG TEXT ON A SMALL PHONE (text size 1.3 at 360px leaves a table 277px
-   wide): draws and bonus points step aside so the name and the points stay.
-   Both are in the points already; the full table is back at any normal size. */
-@container tv2 (max-width: 330px) {
-  .tv2-table .tv2-d, .tv2-table .tv2-bp { display: none; }
+.tv2-scroll { position: relative; margin-top: 6px; }
+.tv2-wrap { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.tv2-wrap::-webkit-scrollbar { display: none; }
+/* every column kept: below this width the figures scroll under the name */
+.dtable.tv2-table { min-width: 340px; }
+/* the pinned columns: place, arrow, crest and name */
+.tv2-table th:nth-child(-n+3), .tv2-table td:nth-child(-n+3) { position: sticky; z-index: 1; background: var(--surface-1); }
+.tv2-table thead th:nth-child(-n+3) { z-index: 3; }
+.tv2-table th:nth-child(1), .tv2-table td:nth-child(1) { left: 0; }
+.tv2-table th:nth-child(2), .tv2-table td:nth-child(2) { left: 30px; }
+.tv2-table th:nth-child(3), .tv2-table td:nth-child(3) { left: 46px; }
+.tv2-scroll.moved .tv2-table th:nth-child(3), .tv2-scroll.moved .tv2-table td:nth-child(3) { box-shadow: 6px 0 6px -4px rgba(0, 0, 0, .45); }
+/* the edge hint: the figures run on past the right-hand side */
+.tv2-scroll::after {
+  content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 28px; pointer-events: none; z-index: 4;
+  background: linear-gradient(to right, transparent, var(--surface-1)); opacity: 0; transition: opacity .15s ease;
 }
+.tv2-scroll.more::after { opacity: 1; }
+
 .tv2-table th.c-pos { width: 30px; }
 .tv2-table th.c-mv { width: 16px; }
 .tv2-table th.c-n { width: 23px; }
@@ -72,15 +84,16 @@
 .tv2-mv.same { color: var(--text-muted); font-size: 0.75rem; }
 
 /* your club: a tint and its name in the accent */
-.dtable.tv2-table tr.tv2-me td { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+.dtable.tv2-table tr.tv2-me td { background: color-mix(in srgb, var(--primary) 10%, var(--surface-1)); }
 .dtable tr.tv2-me td .tv2-tn, .dtable tr.tv2-me td.tv2-pos { color: var(--primary); font-weight: 700; }
 
 /* the zones: a bar down the left edge, what the place is worth in May */
 .tv2-table tr.z-cup td:first-child { box-shadow: inset 3px 0 0 var(--info); }
 .tv2-table tr.z-shield td:first-child { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--info) 40%, transparent); }
 .tv2-table tr.z-up td:first-child { box-shadow: inset 3px 0 0 var(--positive); }
-.tv2-table tr.z-down td:first-child,
-.tv2-table tr.z-downPlayoff td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
+.tv2-table tr.z-down td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
+/* a play-off for the place: the same red, a shade back */
+.tv2-table tr.z-downPlayoff td:first-child { box-shadow: inset 3px 0 0 color-mix(in srgb, var(--danger) 50%, transparent); }
 /* and the play-off cut, 1.9.21's gold line */
 .tv2-table tr.tv2-cut td { border-bottom: 2px solid var(--gold); }
 
@@ -90,7 +103,8 @@
 .tv2-key-i i.z-cup { background: var(--info); }
 .tv2-key-i i.z-shield { background: color-mix(in srgb, var(--info) 40%, transparent); }
 .tv2-key-i i.z-up { background: var(--positive); }
-.tv2-key-i i.z-down, .tv2-key-i i.z-downPlayoff { background: var(--danger); }
+.tv2-key-i i.z-down { background: var(--danger); }
+.tv2-key-i i.z-downPlayoff { background: color-mix(in srgb, var(--danger) 50%, transparent); }
 .tv2-key-i i.cut { width: 12px; height: 2px; background: var(--gold); }
 
 /* ---- the leaders ---- */

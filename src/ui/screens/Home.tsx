@@ -735,7 +735,7 @@ function BlankWeek({ hook }: { hook: ReturnType<typeof weekHook> }) {
 /** Shared with Tables, Fixtures and MatchDay, which is why it lives in the
  *  common namespace rather than under home. */
 export function stageName(s: string): string {
-  const key = { R16: 'common.stageR16', QF: 'common.stageQF', SF: 'common.stageSF', BRZ: 'common.stageBRZ', F: 'common.stageF', BAR: 'common.stageBAR' }[s]
+  const key = { R16: 'common.stageR16', QF: 'common.stageQF', SF: 'common.stageSF', BRZ: 'common.stageBRZ', F: 'common.stageF', BAR: 'common.stageBAR', ACC: 'common.stageACC' }[s]
   return key ? t(key) : s
 }
 
@@ -752,7 +752,7 @@ export function stageName(s: string): string {
  * a semi-final should be called a semi-final. This is only for the list.
  */
 export function stageShort(s: string): string {
-  const key = { R16: 'common.stageR16Short', QF: 'common.stageQFShort', SF: 'common.stageSFShort', BRZ: 'common.stageBRZShort', F: 'common.stageFShort', BAR: 'common.stageBARShort' }[s]
+  const key = { R16: 'common.stageR16Short', QF: 'common.stageQFShort', SF: 'common.stageSFShort', BRZ: 'common.stageBRZShort', F: 'common.stageFShort', BAR: 'common.stageBARShort', ACC: 'common.stageACCShort' }[s]
   return key ? t(key) : s
 }
 

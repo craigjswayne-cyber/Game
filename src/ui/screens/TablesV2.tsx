@@ -20,7 +20,7 @@
 // one would otherwise lose stays: the knockout ties, the champion, the
 // pundits' tip, and the ways on to fixtures and results, the internationals
 // and the honours. Behind release2 tablesV2 (Tables.tsx): off, 1.9.21's page.
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useStore } from '../../store'
 import { teamShort } from '../../game/matchEngine'
 import { fxDate, type GameState } from '../../game/model'
@@ -145,7 +145,7 @@ const ZONE_KEY: Record<Zone, string> = {
   cup: '', shield: '', up: 'tables.v2ZoneUp', down: 'tables.v2ZoneDown', downPlayoff: 'tables.v2ZoneDownPlayoff',
 }
 const CUT_KEY = {
-  playoffs: 'tables.v2CutPlayoffs', playoffsUp: 'tables.v2CutPlayoffsUp', playoffsBar: 'tables.v2CutPlayoffsBar',
+  playoffs: 'tables.v2CutPlayoffs', playoffsUp: 'tables.v2CutPlayoffsUp', playoffsBar: 'tables.v2CutPlayoffsBar', playoffsAcc: 'tables.v2CutPlayoffsAcc',
   R16: 'tables.v2CutR16', QF: 'tables.v2CutQF', SF: 'tables.v2CutSF',
 } as const
 
@@ -161,6 +161,38 @@ function Move({ n }: { n: number | undefined }) {
         <path d={up ? 'M2 7l3-3 3 3' : 'M2 3l3 3 3-3'} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </span>
+  )
+}
+
+/**
+ * THE TABLE SCROLLS SIDEWAYS WHEN IT HAS TO (Craig, 16 Dec 08:40, big text on
+ * a small phone: "as long as it's scrollable"). Every column stays; place,
+ * arrow, crest and name are pinned on the left so a row is always known, and
+ * the figures slide under them. A fade on the right edge says there is more,
+ * and a shadow on the pinned edge says the figures have moved. At ordinary
+ * sizes the table fits and nothing scrolls.
+ */
+function SideScroll({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [edge, setEdge] = useState({ more: false, moved: false })
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const read = () => {
+      const more = el.scrollLeft + el.clientWidth < el.scrollWidth - 2
+      const moved = el.scrollLeft > 2
+      setEdge(e => (e.more === more && e.moved === moved ? e : { more, moved }))
+    }
+    read()
+    el.addEventListener('scroll', read, { passive: true })
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(read) : null
+    ro?.observe(el)
+    return () => { el.removeEventListener('scroll', read); ro?.disconnect() }
+  }, [])
+  return (
+    <div className={`tv2-scroll${edge.more ? ' more' : ''}${edge.moved ? ' moved' : ''}`}>
+      <div ref={ref} className="tblwrap tv2-wrap">{children}</div>
+    </div>
   )
 }
 
@@ -184,7 +216,7 @@ function CompTable({ compId }: { compId: string }) {
         return (
           <div key={gi}>
             {pooled && <div className="tv2-pool">{t('tables.v2Pool', { n: gi + 1 })}</div>}
-            <div className="tblwrap fitwrap tv2-wrap"><table className="dtable fit tv2-table">
+            <SideScroll><table className="dtable fit tv2-table">
               <thead>
                 <tr><th className="num c-pos">{t('tables.colRank')}</th><th className="c-mv" /><th>{t('tables.colTeam')}</th><th className="num c-n">{t('tables.colP')}</th><th className="num c-n">{t('common.w')}</th>
                   <th className="num c-n tv2-d">{t('common.d')}</th><th className="num c-n">{t('common.l')}</th><th className="num c-pd">{t('tables.colDiff')}</th>
@@ -213,7 +245,7 @@ function CompTable({ compId }: { compId: string }) {
                   )
                 })}
               </tbody>
-            </table></div>
+            </table></SideScroll>
           </div>
         )
       })}
@@ -265,17 +297,12 @@ function Leaders({ compId }: { compId: string }) {
   const [sheet, setSheet] = useState<Board['id'] | null>(null)
   const boards = compBoards(game, compId).filter(b => b.rows.length)
   const shown = sheet ? boards.find(b => b.id === sheet) : null
-  const who = (r: BoardRow) => r.p ? (
+  // the whole row opens the board (Craig, 16 Dec 08:40: "opens the full list
+  // of stats"); the players are reached from the list
+  const who = (r: BoardRow) => (
     <span className="tv2-who">
       {r.teamId && <CrestT g={game} teamId={r.teamId} size={15} />}
-      <span className="tv2-pl club-jump" role="link" tabIndex={0}
-        onClick={e => { e.stopPropagation(); go('player', r.p!.id) }}
-        onKeyDown={e => { if (e.key === 'Enter') { e.stopPropagation(); go('player', r.p!.id) } }}>{r.p.name}</span>
-    </span>
-  ) : (
-    <span className="tv2-who">
-      {r.teamId && <CrestT g={game} teamId={r.teamId} size={15} />}
-      <span className="tv2-pl"><ClubLink g={game} clubId={r.teamId}>{r.teamId ? teamShort(game, r.teamId) : ''}</ClubLink></span>
+      <span className="tv2-pl">{r.p ? r.p.name : r.teamId ? teamShort(game, r.teamId) : ''}</span>
     </span>
   )
   return (

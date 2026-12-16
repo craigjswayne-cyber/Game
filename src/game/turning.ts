@@ -164,7 +164,7 @@ export function eraBuilt(state: GameState, e: Era): Built {
  */
 export function noteDecider(state: GameState, fx: Fixture, ev: CausalEvidence): void {
   if (HIST_OFF.on || state.unemployed) return
-  if (fx.stage !== 'F' && fx.stage !== 'BAR') return
+  if (fx.stage !== 'F' && fx.stage !== 'BAR' && fx.stage !== 'ACC') return
   const uid = state.userClubId
   if (fx.homeId !== uid && fx.awayId !== uid) return
   const last = ev.lead[ev.lead.length - 1]
@@ -173,7 +173,7 @@ export function noteDecider(state: GameState, fx: Fixture, ev: CausalEvidence): 
   if (won !== last > 0) return
   moment(state, uid, won ? 85 : 80, won ? 'hist.anTurnWon' : 'hist.anTurnLost', {
     comp: state.comps[fx.compId]?.short ?? fx.compId, cid: fx.compId,
-    stage_k: fx.stage === 'BAR' ? 'hist.stagePlayoff' : 'hist.stageFinal',
+    stage_k: fx.stage === 'BAR' || fx.stage === 'ACC' ? 'hist.stagePlayoff' : 'hist.stageFinal',
     min: Math.abs(last), us: ev.us, them: ev.them,
   })
 }
