@@ -1152,6 +1152,7 @@ function migrateManagerAndNation(s: GameState): void {
   if (s.mgrStyle != null && (typeof s.mgrStyle !== 'string' || !COACHING_STYLES.some(st => st.id === s.mgrStyle))) delete s.mgrStyle
   for (const c of Object.values(s.clubs ?? {}) as Club[]) {
     if (c.clash != null && (typeof c.clash !== 'object' || typeof c.clash.sig !== 'string' || !Number.isFinite(c.clash.since))) delete c.clash
+    if (c.clash && c.clash.seen != null && !Array.isArray(c.clash.seen)) delete c.clash.seen
   }
   // Pro challenges (1.9.14): damaged, the challenge is dropped, never a crash
   if (s.proChallenge != null && (typeof s.proChallenge !== 'object' || !['academy', 'shoestring', 'firesale'].includes(s.proChallenge.id) ||

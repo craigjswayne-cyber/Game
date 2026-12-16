@@ -494,7 +494,12 @@ export interface Player {
 export interface Club {
   /** the clash between this side's plan and its philosophy that it is
    *  getting used to, and the absolute week it began (philclash.ts) */
-  clash?: { sig: string; since: number }
+  clash?: {
+    sig: string; since: number
+    /** release2 philClashFair: matches played under it, the absolute week of
+     *  the last, its season, the fixture last counted, and who has played it */
+    n?: number; last?: number; season?: number; fx?: number; seen?: number[]
+  }
   id: string
   name: string
   short: string

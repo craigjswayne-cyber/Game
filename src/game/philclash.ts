@@ -39,6 +39,20 @@
 // a counter that turns his idea of the game upside down is paid for in the
 // same coin. Measured in scripts/philclashprobe.ts.
 //
+// FAIRER (release2 philClashFair; QA M3 and E2, 16 Dec). The cost above was
+// harsher than "modest" (a fresh clash took 10.5 to 5.9 points off the
+// winning margin and 72% to 60% off the wins for a month), and the clock was
+// calendar weeks from the first use that never reset, so a clash played once
+// in a pre-season friendly was free for good. With the switch on:
+//   - half the cost (CLASH_MAX_FAIR, 3%)
+//   - the squad learns a plan by playing it: CLASH_MATCHES matches with the
+//     same clash and it is gone, counted when a match ends (noteClashPlayed)
+//   - unused, it fades: after CLASH_IDLE weeks without a match under it, one
+//     match's worth of familiarity goes each further week
+//   - it starts again at the rollover (a new season, a new squad) and when
+//     most of today's XV (more than half) has never played it
+// The Tactics screen says the cost and the matches left in plain words.
+//
 // Deterministic: no draw from any rng. Old saves have no mgrStyle and play
 // exactly as before.
 import type { Club, GameState, Tactic } from './model'
@@ -55,6 +69,15 @@ const AXES: ClashAxis[] = ['style', 'tempo', 'kicking', 'aggression']
 export const CLASH_MAX = 0.06
 /** weeks for the squad to get used to it */
 export const CLASH_WEEKS = 4
+/** philClashFair: the most a fresh, full clash costs (half of CLASH_MAX) */
+export const CLASH_MAX_FAIR = 0.03
+/** philClashFair: matches with the clash for the squad to learn it */
+export const CLASH_MATCHES = 4
+/** philClashFair: weeks a learnt clash keeps before it starts to fade */
+export const CLASH_IDLE = 3
+/** philClashFair: today's XV must hold at least this many men who have
+ *  played the clash, or the squad starts again */
+const CLASH_XV_KNOWN = 8
 /** how far from the middle a dial must sit to have a view, either side */
 const VIEW = 10
 
@@ -118,22 +141,61 @@ export function clashWeeks(state: GameState, club: Club, c: Clash): number {
   return Math.max(0, absWeek(state.season, state.week) - r.since)
 }
 
+/** philClashFair: matches' worth of familiarity the side has with this
+ *  clash today (0 = fresh). `xv` is the fifteen who take the field (the
+ *  club's sheet when not given). */
+export function clashKnown(state: GameState, club: Club, c: Clash, xv?: (number | null)[]): number {
+  const r = club.clash
+  if (!r || r.sig !== c.sig || r.season !== state.season || !r.n) return 0
+  const now = absWeek(state.season, state.week)
+  const idle = now - (r.last ?? r.since) - 1
+  const n = r.n - Math.max(0, idle - CLASH_IDLE)
+  if (n <= 0) return 0
+  const fifteen = (xv ?? club.tactic.lineup ?? []).slice(0, 15).filter((id): id is number => id != null)
+  const seen = new Set(r.seen ?? [])
+  if (fifteen.length && fifteen.filter(id => seen.has(id)).length < Math.min(CLASH_XV_KNOWN, fifteen.length)) return 0
+  return Math.min(CLASH_MATCHES, n)
+}
+
 /** 0..1: how much of the confusion is still there. */
-export function clashFade(state: GameState, club: Club, c: Clash): number {
+export function clashFade(state: GameState, club: Club, c: Clash, xv?: (number | null)[]): number {
+  if (R2.philClashFair) return Math.max(0, 1 - clashKnown(state, club, c, xv) / CLASH_MATCHES)
   return Math.max(0, 1 - clashWeeks(state, club, c) / CLASH_WEEKS)
 }
 
 /** The share of the attack and kicking units the confusion costs today. */
-export function clashCost(state: GameState, club: Club | undefined): number {
+export function clashCost(state: GameState, club: Club | undefined, xv?: (number | null)[]): number {
   if (!R2.fixPhilClash) return 0
   const c = clubClash(state, club)
   if (!c || !club) return 0
-  return CLASH_MAX * c.degree * clashFade(state, club, c)
+  return (R2.philClashFair ? CLASH_MAX_FAIR : CLASH_MAX) * c.degree * clashFade(state, club, c, xv)
+}
+
+/** philClashFair: matches still to play with the clash before the squad has it. */
+export function clashMatchesLeft(state: GameState, club: Club, c: Clash): number {
+  return Math.max(0, CLASH_MATCHES - clashKnown(state, club, c))
+}
+
+/** philClashFair: a match played under the clash, counted once when it ends
+ *  (match/finalize.ts). A different clash, a new season or an XV that has
+ *  mostly never played it starts the count again. */
+export function noteClashPlayed(state: GameState, club: Club | undefined, fxId: number, xv: (number | null)[]): void {
+  if (!R2.fixPhilClash || !R2.philClashFair || !club) return
+  const c = clubClash(state, club)
+  if (!c) return
+  const r = club.clash
+  if (r?.fx === fxId) return
+  const known = r && r.sig === c.sig ? clashKnown(state, club, c, xv) : 0
+  const now = absWeek(state.season, state.week)
+  const fifteen = xv.slice(0, 15).filter((id): id is number => id != null)
+  const seen = known > 0 ? [...new Set([...(r!.seen ?? []), ...fifteen])].slice(-40) : fifteen
+  club.clash = { sig: c.sig, since: known > 0 ? r!.since : now, n: known + 1, last: now, season: state.season, fx: fxId, seen }
 }
 
 /** Start the clock on a new clash; a clash already known keeps its clock,
  *  and a plan back in line keeps the record (the squad remembers it). */
 export function noteClash(state: GameState, club: Club | undefined): void {
+  if (R2.philClashFair) return // counted by matches played (noteClashPlayed)
   const c = clubClash(state, club)
   if (!c || !club) return
   if (club.clash?.sig === c.sig) return
@@ -154,6 +216,10 @@ export function clashWords(state: GameState, where: 'tactics' | 'match'): string
   if (fade <= 0) return null
   const st = COACHING_STYLES.find(s => s.id === state.mgrStyle)
   const first = t(`clash.${c.axis}_${c.dir}`, { style_k: st?.name ?? 'tactics.styleBalanced' })
+  if (R2.philClashFair && where === 'tactics') {
+    const pct = Math.max(1, Math.round(100 * CLASH_MAX_FAIR * c.degree * fade))
+    return [first, t('clash.costLeft', { pct, n: clashMatchesLeft(state, club, c) })]
+  }
   const second = where === 'match' ? t('clash.match') : t(fade >= 1 ? 'clash.fresh' : 'clash.settling')
   return [first, second]
 }

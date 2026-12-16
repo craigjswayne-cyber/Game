@@ -10760,6 +10760,10 @@
   "failed": "Daardie land speel geen toetse in hierdie spel nie. Kies 'n ander een."
  },
  "clash": {
+  "costLeft": {
+   "one": "Vir nou kos dit omtrent {pct}% in die aanval en die skopwerk; nog een wedstryd daarmee en hulle sal dit onder die knie hê.",
+   "other": "Vir nou kos dit omtrent {pct}% in die aanval en die skopwerk; nog {n} wedstryde daarmee en hulle sal dit onder die knie hê."
+  },
   "fresh": "Die groep sal 'n paar weke onseker wees.",
   "settling": "Die groep raak daaraan gewoond.",
   "match": "Die spelers is nog nie seker daarvan nie, en dit wys in die aanval.",

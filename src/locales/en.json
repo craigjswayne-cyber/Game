@@ -10716,6 +10716,10 @@
   "failed": "That country has no Tests in this game. Choose another."
  },
  "clash": {
+  "costLeft": {
+   "one": "For now it costs about {pct}% in attack and kicking; one more match with it and they will have it.",
+   "other": "For now it costs about {pct}% in attack and kicking; {n} more matches with it and they will have it."
+  },
   "fresh": "The squad will be unsure of it for a few weeks.",
   "settling": "The squad are getting used to it.",
   "match": "The players are not sure of it yet, and it shows in attack.",

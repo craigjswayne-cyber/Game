@@ -10772,6 +10772,10 @@
   "failed": "Quel paese non gioca test in questo gioco. Scegline un altro."
  },
  "clash": {
+  "costLeft": {
+   "one": "Per ora costa circa il {pct}% in attacco e nel gioco al piede; ancora una partita con questo piano e lo avranno assimilato.",
+   "other": "Per ora costa circa il {pct}% in attacco e nel gioco al piede; ancora {n} partite con questo piano e lo avranno assimilato."
+  },
   "fresh": "La squadra sarà incerta per qualche settimana.",
   "settling": "La squadra ci si sta abituando.",
   "match": "I giocatori non ne sono ancora convinti, e in attacco si vede.",
