@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { EstateStyle, FacilityId, GameState } from '../game/model'
+import { STYLE_SKETCH } from '../world/styleSketch'
 import { FACILITY_INFO, MAX_FACILITY, groundLevel } from '../game/model'
 import type { CampusId } from '../game/campusPlots'
 import { t, localeTag } from '../game/i18n'
@@ -49,17 +50,11 @@ const pts = (h: [number, number][]) => h.map(([x, y]) => `${x.toFixed(1)},${y.to
  * elevation of a club building in that style's own walls, plinth, trim and roof:
  * a gable for brick and timber, a flat roof behind a fascia for concrete, a
  * shallow steel shed as built. Colours from world/style.ts (KITS) and
- * world/facilities.ts (the standard cladding), copied rather than imported so the
- * menu does not load the 3D code to draw four chips.
+ * world/facilities.ts (the standard cladding), kept in world/styleSketch.ts, which
+ * imports nothing, so the menu does not load the 3D code to draw four chips.
  */
-const SKETCH: Record<EstateStyle, { wall: string; base: string; trim: string; roof: string; rise: number }> = {
-  standard: { wall: '#c3c6c4', base: '#8d887e', trim: '#aeb2b1', roof: '#6f757c', rise: 3 },
-  brick: { wall: '#9a5844', base: '#5f3a32', trim: '#ece6d9', roof: '#5c646e', rise: 8 },
-  timber: { wall: '#35322e', base: '#6a5448', trim: '#b78d5e', roof: '#596066', rise: 7 },
-  concrete: { wall: '#c3beb3', base: '#8d887e', trim: '#4c5359', roof: '#dcd8ce', rise: 0 },
-}
 function StyleSketch({ style }: { style: EstateStyle }) {
-  const k = SKETCH[style]
+  const k = STYLE_SKETCH[style]
   // a 40x24 elevation: plinth, wall, two windows and a door, the roof over it
   const top = 9
   return (
