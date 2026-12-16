@@ -10,7 +10,8 @@
 //      fingerprint matches score as main's EXPECTED
 //   2. all on: exactly as scripts/resultsgolden.json and fingerprint.ts EXPECTED
 //   3. only the switches that touch results off (matchRules, fixStartCond,
-//      fixPhilClash): main again, so the screens' switches cannot move a result
+//      fixPhilClash), and the commentary's words (commText): main again, so the
+//      screens' switches cannot move a result
 //   3c. step3 is full and hashes as recorded; step3raw (weatherTune off) hashes
 //      as 2.0's rules did on 15 Dec, before the step 3 tuning
 //   4. a career played 20 weeks with everything on (postponements, a chosen
@@ -61,7 +62,10 @@ setRelease2(RELEASE2_DEFAULTS)
 }
 
 console.log('\n--- 3. only the switches that touch results off')
-setRelease2({ ...RELEASE2_DEFAULTS, matchRules: false, fixStartCond: false, fixPhilClash: false })
+// commText is words, not results, but the seeded matches hash their English,
+// so it goes off with the result switches here (QA audit text fixes, 16 Dec):
+// textblindgolden.ts holds that it moves no result
+setRelease2({ ...RELEASE2_DEFAULTS, matchRules: false, fixStartCond: false, fixPhilClash: false, commText: false })
 {
   const r = same(goldenHashes(), read('./resultsgolden-1922.json'))
   ok(r.ok, `with the screens' switches on, results are still main's${r.bad.length ? ' (moved: ' + r.bad.join(', ') + ')' : ''}`)

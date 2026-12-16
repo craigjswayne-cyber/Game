@@ -72,6 +72,15 @@
  *                  first match about Key, Extended and Full commentary.
  *                  Presentation only: no result changes. Off: 1.9.22's
  *                  highlights and no tip.
+ *   commText       the QA audit's commentary words (16 Dec): the weather lines
+ *                  follow what was last said about the rain (N2), lines heard
+ *                  in the last watched matches are passed over and the swaps
+ *                  after a draw run down a list (N3), and the open-play calls
+ *                  agree with their verbs (N4). Words only: the commentary's
+ *                  dice draw as before and no result moves
+ *                  (scripts/textblindgolden.ts), but the seeded matches hash
+ *                  their English, so it is off with the screens' switches in
+ *                  release2probe. Off: 1.9.22's commentary words.
  *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
@@ -103,6 +112,7 @@ export interface Release2 {
   tablesV2: boolean
   eliteAccess: boolean
   defHighlights: boolean
+  commText: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -126,6 +136,7 @@ export const RELEASE2_PRESETS = {
     tablesV2: true,
     eliteAccess: true,
     defHighlights: true,
+    commText: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -135,6 +146,7 @@ export const RELEASE2_PRESETS = {
     tablesV2: false,
     eliteAccess: false,
     defHighlights: false,
+    commText: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -144,6 +156,7 @@ export const RELEASE2_PRESETS = {
     tablesV2: false,
     eliteAccess: false,
     defHighlights: false,
+    commText: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -153,6 +166,7 @@ export const RELEASE2_PRESETS = {
     tablesV2: true,
     eliteAccess: true,
     defHighlights: true,
+    commText: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -162,6 +176,7 @@ export const RELEASE2_PRESETS = {
     tablesV2: true,
     eliteAccess: true,
     defHighlights: false,
+    commText: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS
