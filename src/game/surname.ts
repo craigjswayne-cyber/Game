@@ -30,3 +30,26 @@ export function surname(name: string): string {
   while (i > 1 && PARTICLES.has(parts[i - 1].toLowerCase())) i--
   return parts.slice(i).join(' ')
 }
+
+/** SHORT NAMES THAT NEVER CLASH (QA MIN-4, 16 Dec 2026). Fin Smith in the bin
+ *  and Robbie Smith's try both read "Smith", beside the other side's Smith.
+ *  Given every name on the pitch (both match-day squads), the short form is
+ *  the surname alone, or the initial and surname wherever two people there
+ *  share it: "F. Smith", "R. Smith". */
+export function shortNamer(names: Iterable<string>): (name: string) => string {
+  const count = new Map<string, number>()
+  const seen = new Set<string>()
+  for (const n of names) {
+    const full = (n ?? '').trim()
+    if (!full || seen.has(full)) continue
+    seen.add(full)
+    const s = surname(full).toLowerCase()
+    count.set(s, (count.get(s) ?? 0) + 1)
+  }
+  return (name: string) => {
+    const full = (name ?? '').trim()
+    const s = surname(full)
+    if ((count.get(s.toLowerCase()) ?? 0) < 2 || !full.includes(' ')) return s
+    return `${full[0]}. ${s}`
+  }
+}

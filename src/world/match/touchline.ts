@@ -42,7 +42,7 @@ import { halfTimeHints } from '../../game/conditions'
 import { natPlanOf, NAT_DIALS } from '../../game/natcamp'
 import { LEVERS, buildEvidence, halfSides, htEvidence, type WhyCause } from '../../game/evidence'
 import type { HtTone } from '../../game/teamtalk'
-import { surname } from '../../game/surname'
+import { shortNamer, surname } from '../../game/surname'
 import type { MatchEvent } from '../../game/model'
 import type { Runner, Stop } from './runner'
 import { BRIEF_BY_ID, briefForSeat, type Brief } from '../../game/bench'
@@ -322,6 +322,11 @@ export function createTouchline(d: TouchlineDeps): Touchline {
   const nameOf = (e: MatchEvent) => e.playerId != null ? g.players[e.playerId]?.name ?? e.playerName ?? teamShort(g, e.teamId ?? '') : e.playerName ?? teamShort(g, e.teamId ?? '')
   const storyHtml = (interval: boolean) => {
     const lines = told()
+    // initial and surname where two on the pitch share one (QA MIN-4)
+    const short = shortNamer([
+      ...[...ctx.home.lineup, ...ctx.away.lineup].map(id => (id != null ? g.players[id]?.name ?? '' : '')),
+      ...lines.map(e => (e.playerId != null ? g.players[e.playerId]?.name ?? e.playerName ?? '' : e.playerName ?? '')),
+    ])
     if (!interval) {
       const scores = lines.filter(e => e.type === 'TRY' || e.type === 'PEN' || e.type === 'DG')
       return `<div class="tl-story" data-story-so-far><em>${esc(t('matchday.storySoFar'))}</em>${scores.length ? scores.map(e =>
@@ -334,7 +339,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
         if (e.teamId !== teamId) continue
         const full = e.playerId != null ? g.players[e.playerId]?.name : e.playerName
         if (!full) continue
-        const who = surname(full)
+        const who = short(full)
         if (e.type === 'TRY') tries.set(who, [...(tries.get(who) ?? []), Math.min(80, e.min)])
         else if (e.type === 'CON' || e.type === 'PEN' || e.type === 'DG') {
           const k = kicks.get(who) ?? { c: 0, p: 0, dg: 0 }

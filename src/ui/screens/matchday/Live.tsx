@@ -34,6 +34,7 @@ import { MatchAnnouncer } from '../../MatchAnnouncer'
 import { DecisionPanel, HalfTimeWord } from './Panels'
 import { RatingsPanel } from './Ratings'
 import { ScoreCard } from './ScoreCard'
+import { shortNamer } from '../../../game/surname'
 import { SquadSheet, usableChanges } from './SquadSheet'
 import { LiveStats, StatsPanel } from './Stats'
 import { TouchlinePanel } from './Touchline'
@@ -558,11 +559,16 @@ export function Live() {
             bin and for how many more minutes, and who has been sent off. Read
             off the lines already shown, so it never runs ahead of the feed. */}
         {(() => {
+          // initial and surname where two on the pitch share one (QA MIN-4)
+          const short = shortNamer([
+            ...[...ctx.home.lineup, ...ctx.away.lineup].map(id => (id != null ? game.players[id]?.name ?? '' : '')),
+            ...shown.map(e => (e.playerId != null ? game.players[e.playerId]?.name ?? e.playerName ?? '' : e.playerName ?? '')),
+          ])
           const cards = (teamId: string) => {
             const out: { id: number; who: string; red: boolean; left: number }[] = []
             for (const e of shown) {
               if (e.teamId !== teamId || e.playerId == null || (e.type !== 'YC' && e.type !== 'RC')) continue
-              const who = (game.players[e.playerId]?.name ?? e.playerName ?? '').split(' ').slice(-1)[0]
+              const who = short(game.players[e.playerId]?.name ?? e.playerName ?? '')
               const i = out.findIndex(c => c.id === e.playerId)
               if (i >= 0) out.splice(i, 1)
               if (e.type === 'RC') out.push({ id: e.playerId, who, red: true, left: 0 })
