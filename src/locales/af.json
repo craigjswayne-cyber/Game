@@ -8781,6 +8781,8 @@
   "punditsSplit": "Die kenners is verdeeld oor jou.",
   "stanceQ1": "Seisoenbekendstelling, en die vertrek wil 'n syfer hê. {pred_k} Waar sê jy eindig hierdie klub?",
   "stanceQ2": "Die voorsitter en die borge wil dieselfde reël van jou hoor. {pred_k} Waarvoor mik jy?",
+  "stanceAimQ1": "Seisoenbekendstelling, en die vertrek wil 'n syfer hê. {pred_k} Die Raad se verwagting: {aim_k}. Waar sê jy eindig hierdie klub?",
+  "stanceAimQ2": "Die voorsitter en die borge wil dieselfde reël van jou hoor. {pred_k} Die Raad se verwagting: {aim_k}. Waarvoor mik jy?",
   "stanceHigh": "Beoordeel ons in Mei: mik hoog (+{fund} oorlogskas)",
   "stanceHighR": "Die Raad sit {fund} daaragter. Klop die kenners se syfer, of daardie geld kom met rente uit volgende somer se begroting uit. {room_k} Van hier af gaan die Raad elke uitslag strenger oordeel, goed en sleg.",
   "stanceHighUnrated": "Niemand het hoë verwagtinge van hierdie span gehad nie, en die kleedkamer loop 'n voet langer omdat hulle 'n afrigter hoor wat wel glo.",

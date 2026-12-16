@@ -187,6 +187,14 @@ export function demandedFinish(state: GameState, clubId: string, teams = 14): { 
   return nameAim(state, clubId, j === i ? base : steps[j], teams)
 }
 
+/** The board's aim for the manager's club as it stands: the one reading every
+ *  screen goes through (the summary, the letters, Home, Finances, the week 2
+ *  call), so none of them can say something different. */
+export function boardAimNow(state: GameState): { text: string; pos: number } {
+  const uc = state.clubs[state.userClubId]
+  return demandedFinish(state, state.userClubId, state.comps[uc?.leagueId ?? '']?.table.length || 14)
+}
+
 /**
  * THE WORDS SAY THE NUMBER (1.8.15). Two rungs of the ladder carry fixed
  * places, sixth for the playoffs and seventh for the top half, which are only

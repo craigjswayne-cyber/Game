@@ -8774,6 +8774,8 @@
   "punditsSplit": "Gli opinionisti su di te sono divisi.",
   "stanceQ1": "Giorno di presentazione della stagione, e la sala vuole un numero. {pred_k} Dove chiude questo club, secondo te?",
   "stanceQ2": "Il presidente e gli sponsor vogliono la stessa frase da te. {pred_k} A cosa punti?",
+  "stanceAimQ1": "Giorno di presentazione della stagione, e la sala vuole un numero. {pred_k} Il consiglio ti chiede di {aim_k}. Dove chiude questo club, secondo te?",
+  "stanceAimQ2": "Il presidente e gli sponsor vogliono la stessa frase da te. {pred_k} Il consiglio ti chiede di {aim_k}. A cosa punti?",
   "stanceHigh": "Giudicateci a maggio: puntiamo in alto (+{fund} di tesoretto)",
   "stanceHighR": "Il consiglio ci mette dietro {fund}. Batti il pronostico degli opinionisti, o quei soldi usciranno dal budget della prossima estate, con gli interessi. {room_k} Da qui in avanti il consiglio giudicherà ogni risultato con più forza, nel bene e nel male.",
   "stanceHighUnrated": "Nessuno dava credito a questa rosa, e lo spogliatoio cammina a testa alta nel sentire un allenatore che invece ci crede.",

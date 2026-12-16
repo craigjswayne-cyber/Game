@@ -8719,6 +8719,8 @@
   "punditsSplit": "Los analistas no se ponen de acuerdo contigo.",
   "stanceQ1": "Día de presentación de la temporada, y la sala quiere un número. {pred_k} ¿Dónde dices que va a terminar este club?",
   "stanceQ2": "El presidente y los patrocinadores quieren la misma frase de ti. {pred_k} ¿A qué aspiras?",
+  "stanceAimQ1": "Día de presentación de la temporada, y la sala quiere un número. {pred_k} La junta espera de ti {aim_k}. ¿Dónde dices que va a terminar este club?",
+  "stanceAimQ2": "El presidente y los patrocinadores quieren la misma frase de ti. {pred_k} La junta espera de ti {aim_k}. ¿A qué aspiras?",
   "stanceHigh": "Juzgadnos en mayo: apuntamos alto (+{fund} de presupuesto extra)",
   "stanceHighR": "La junta pone {fund} encima de la mesa. Supera el número de los analistas o ese dinero saldrá del presupuesto del próximo verano, con intereses. {room_k} A partir de aquí la junta juzgará cada resultado con más dureza, para bien y para mal.",
   "stanceHighUnrated": "Nadie daba un duro por esta plantilla, y el vestuario camina un palmo más alto al oír a un míster que sí cree.",

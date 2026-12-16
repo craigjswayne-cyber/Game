@@ -48,7 +48,8 @@ import { hashString, mulberry32 } from './rng'
 import { ACAD_SHAPE, ACADEMY_SIZE, acadQuality, ensureAcademyLeague } from './academy'
 import { t, tIn } from './i18n'
 import { SQUAD_LIMIT, askingPrice, seniorsOf } from './transferRules'
-import { demandedFinish } from './chairman'
+import { boardAimNow } from './chairman'
+import { startProChallenge, type ProChallengeId } from './prochallenge'
 import { markStars, starFloor, starWage } from './stars'
 import { applyStartingCondition } from './formtraits'
 import { R2 } from './release2'
@@ -274,30 +275,44 @@ export function openingBudget(raw: number, leagueId: string): number {
 }
 
 /**
- * THE AIM THE WIZARD SHOWS, before a world exists (arc, 1.8.2). The board's
- * aim depends on the kind of job (chairman.ts demandedFinish), and the kind of
- * job reads budgets, grounds and facilities across the world. So the wizard
- * builds those same numbers, on the same seed the career will be started with,
- * and asks the same question the game will ask on day one. No rng is drawn.
+ * THE AIM THE WIZARD SHOWS IS THE AIM THE BOARD SETS (QA audit MAJ-3, 16 Dec
+ * 2026). It was read off a sketch of the world with no players in it, so the
+ * board's squad-rank rung (chairman.ts demandedFinish, 1.9.21) never applied
+ * and the summary said "Win the title" while the welcome letter, Home and the
+ * Finances page, reading the real squads, said "finish in the top seven"
+ * (Northampton; five of six Premier clubs differed on one seed). The wizard
+ * now builds the career it is about to start, on the same seed and with the
+ * same choices (newGame is deterministic on them, and a Pro challenge is laid
+ * over it as start() lays it), and asks demandedFinish of that. The player id
+ * counter newGame resets is put back, so a career open in memory is untouched.
  */
-export function wizardAim(defs: LeagueDef[], clubId: string, seed: number): string {
-  const clubs: Record<string, Club> = {}
-  for (const def of defs) {
-    for (const rc of def.clubs) {
-      const budget = openingBudget(rc.budget, def.id)
-      const club = {
-        id: rc.id, rep: rc.rep, leagueId: def.id, capacity: rc.capacity, capacity0: rc.capacity,
-        budget, balance: Math.round(budget * 0.6), players: rc.players.length ? [0] : [],
-      } as Club
-      club.facilities = initFacilities(club, seed)
-      clubs[rc.id] = club
-    }
+export function wizardAim(clubId: string, seed: number, opts: {
+  challengeId?: string; gender?: Gender; mgrGender?: Gender; proId?: ProChallengeId
+} = {}): string {
+  const keep = peekPid()
+  try {
+    const g = newGame(clubId, 'Wizard', seed, opts.challengeId, 'coach', opts.gender ?? 'm', opts.mgrGender ?? 'm')
+    if (opts.proId) startProChallenge(g, opts.proId)
+    return boardAimNow(g).text
+  } finally {
+    resetIds(keep)
   }
-  const def = defs.find(d => d.clubs.some(c => c.id === clubId))
-  // a sketch of a world, holding only what demandedFinish reads: not a GameState
-  // by type, and never saved or simulated
-  const state = { seed, season: 0, week: 1, userClubId: clubId, clubs, history: [], comps: {}, mgr: { trophies: [], finishes: [] } } as unknown as GameState
-  return demandedFinish(state, clubId, def?.clubs.length ?? 14).text
+}
+
+/** After something reshapes the squad before a ball is kicked (a Pro
+ *  challenge's fire sale), the two opening letters that quote the board's aim
+ *  are brought up to date, so they say what Home says (QA audit MAJ-3). */
+export function restampOpeningAim(state: GameState): void {
+  const aim = boardAimNow(state).text
+  for (const n of state.news) {
+    if (n.season !== 0 || n.week !== 1 || !n.v) continue
+    const v = n.v as Record<string, string | number>
+    const field = n.k === 'news.appoint' || n.k === 'news.appointChallenge' ? 'expect_k' : n.k === 'news.squadRead' ? 'aim_k' : null
+    if (!field || v[field] === aim) continue
+    const was = typeof v[field] === 'string' ? tIn('en', v[field] as string) : ''
+    v[field] = aim
+    if (was && n.body) n.body = n.body.replace(was, tIn('en', aim))
+  }
 }
 
 /**
@@ -1090,7 +1105,7 @@ export function newGame(userClubId: string, managerName: string, seed: number, c
   // own scale ("a playoff push is expected") while the board, the desk and
   // the Finances page read demandedFinish, so a first week could carry two
   // different aims. One source now.
-  const aimK = demandedFinish(state, uc.id, state.comps[uc.leagueId]?.table.length ?? 14).text
+  const aimK = boardAimNow(state).text
   state.news.push({
     id: state.nextId++, week: 1, season: 0, type: 'board', read: false,
     subject: challenge ? `THE CHALLENGE: ${tIn('en', challenge.title)}` : `Welcome to ${uc.name}`,
@@ -1364,7 +1379,7 @@ function squadAssessment(state: GameState): NewsItem {
       + (thin.length
         ? `Short at ${thin.join(', ')} - one injury there and someone plays out of position.\n`
         : `Every position has cover.\n`)
-      + `Board expects you to ${tIn('en', demandedFinish(state, uc.id, state.comps[uc.leagueId]?.table.length ?? 14).text)}. Budget ${fmtMoney(uc.budget)}, wages ${fmtMoney(squad.reduce((s, p) => s + p.wage, 0))} a week.\n\n`
+      + `Board expects you to ${tIn('en', boardAimNow(state).text)}. Budget ${fmtMoney(uc.budget)}, wages ${fmtMoney(squad.reduce((s, p) => s + p.wage, 0))} a week.\n\n`
       + `I will have a read on the first opponent by Friday."`,
     k: 'news.squadRead',
     v: {
@@ -1372,7 +1387,7 @@ function squadAssessment(state: GameState): NewsItem {
       best: bestList,
       depth_k: thin.length ? 'news.depthThin' : 'news.depthFull',
       thin: thin.join(', '),
-      aim_k: demandedFinish(state, uc.id, state.comps[uc.leagueId]?.table.length ?? 14).text,
+      aim_k: boardAimNow(state).text,
       budget: fmtMoney(uc.budget), wages: fmtMoney(wages),
     },
   }

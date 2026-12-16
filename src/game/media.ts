@@ -18,6 +18,7 @@ import { tIn, type Vars } from './i18n'
 import { clubGamesPlayed, competitiveMatchIn } from './handshake'
 import { OFFICE_OUTLET, isBoardroom, askedRecently, rememberAsk } from './office'
 import { moveFans } from './fans'
+import { boardAimNow } from './chairman'
 
 // The office outlet and its ask memory live in office.ts (a leaf) so the
 // office's conversation modules need not import media back.
@@ -183,8 +184,14 @@ export function generatePress(state: GameState, rng: Rng) {
     // finishes no better than the pundits said - see rebuildSeason.
     const fund = warChest(club.budget)
     const round1 = (x: number) => Math.round(x * 10) / 10
+    // THE BOARD'S OWN AIM, BESIDE THE PUNDITS' NUMBER (QA audit MAJ-3, 16 Dec).
+    // The call asked "the pundits have you 2nd: what are you aiming for?" with
+    // no word of the board's target, so a new manager read three different
+    // targets in his first week. The question now quotes both, each as whose
+    // it is, and the board's is the one every screen reads (boardAimNow).
+    const aim_k = boardAimNow(state).text
     const item = mk(state,
-      { k: voice(21, ['press.stanceQ1', 'press.stanceQ2']), v: { pred_k, pred_o: pred ?? 0 } },
+      { k: voice(21, ['press.stanceAimQ1', 'press.stanceAimQ2']), v: { pred_k, pred_o: pred ?? 0, aim_k } },
       undefined, [
         opt({
           morale: round1(0.2 + 0.4 * (1 - stature)), board: 0.3, stance: 'high', fund,

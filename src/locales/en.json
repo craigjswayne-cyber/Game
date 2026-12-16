@@ -8745,6 +8745,8 @@
   "punditsSplit": "The pundits are split on you.",
   "stanceQ1": "Season launch day, and the room wants a number. {pred_k} Where do you say this club finishes?",
   "stanceQ2": "The chairman and the sponsors want the same line from you. {pred_k} What are you aiming for?",
+  "stanceAimQ1": "Season launch day, and the room wants a number. {pred_k} The board expects you to {aim_k}. Where do you say this club finishes?",
+  "stanceAimQ2": "The chairman and the sponsors want the same line from you. {pred_k} The board expects you to {aim_k}. What are you aiming for?",
   "stanceHigh": "Judge us in May: aim high (+{fund} war chest)",
   "stanceHighR": "The board puts {fund} behind it. Beat the pundits' number, or that money comes back out of next summer's budget, with interest. {room_k} From here the board will judge every result harder, good and bad.",
   "stanceHighUnrated": "Nobody rated this squad, and the dressing room walks a foot taller for hearing a manager who does.",

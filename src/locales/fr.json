@@ -8924,6 +8924,8 @@
     "punditsSplit": "Les experts sont partagés à votre sujet.",
     "stanceQ1": "Jour de lancement de la saison, et la salle veut un chiffre. {pred_k} Où ce club va-t-il finir, selon vous ?",
     "stanceQ2": "Le président et les sponsors attendent la même phrase de vous. {pred_k} Quel est votre objectif ?",
+    "stanceAimQ1": "Jour de lancement de la saison, et la salle veut un chiffre. {pred_k} Le conseil attend de vous de {aim_k}. Où ce club va-t-il finir, selon vous ?",
+    "stanceAimQ2": "Le président et les sponsors attendent la même phrase de vous. {pred_k} Le conseil attend de vous de {aim_k}. Quel est votre objectif ?",
     "stanceHigh": "Jugez-nous en mai : on vise haut (+{fund} de trésor de guerre)",
     "stanceHighR": "Le conseil met {fund} derrière. Faites mieux que le pronostic des experts, ou cet argent repartira du budget de l'été prochain, avec les intérêts. {room_k} À partir de maintenant, le conseil jugera chaque résultat plus durement, en bien comme en mal.",
     "stanceHighUnrated": "Personne ne croyait en cet effectif, et le vestiaire se redresse d'un cran en entendant un entraîneur qui y croit.",

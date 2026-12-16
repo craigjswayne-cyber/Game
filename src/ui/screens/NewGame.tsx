@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { R2 } from '../../game/release2'
 import { useStore } from '../../store'
-import { CHALLENGES, LEAGUE_DEFS, mediaVerdict, challengesFor, resolveSquads, wizardAim } from '../../game/newgame'
+import { CHALLENGES, LEAGUE_DEFS, mediaVerdict, challengesFor, resolveSquads, restampOpeningAim, wizardAim } from '../../game/newgame'
+import { readMgrGender } from '../../store/skins'
 import { dreamsFor, dreamTitle, type DreamContext } from '../../game/dream'
 import { setAmbitions } from '../../game/ambitions'
 import { COACHING_STYLES } from '../../game/tactics'
@@ -105,6 +106,26 @@ export default function NewGame() {
     : null
   const challenge = challengeId ? CHALLENGES.find(c => c.id === challengeId) : null
 
+  /* THE BOARD'S AIM ON THE SUMMARY (QA audit MAJ-3). Read off the career the
+     button is about to start (newgame.ts wizardAim builds it on the same seed
+     and choices), so it is the aim the welcome letter, Home and Finances will
+     show. Built after the summary paints, not during it: a world takes a
+     moment, and the line shows an ellipsis until it is there. */
+  const [aimK, setAimK] = useState<string | null>(null)
+  const aimFor = step === 3 && club ? `${club.id}|${seed}|${challengeId ?? ''}|${newGender}|${proId ?? ''}` : ''
+  useEffect(() => {
+    setAimK(null)
+    if (!aimFor || !club) return
+    const id = club.id
+    const timer = setTimeout(() => {
+      try {
+        setAimK(wizardAim(id, seed, { challengeId: challengeId ?? undefined, gender: newGender, mgrGender: readMgrGender(), proId: proId ?? undefined }))
+      } catch { setAimK(null) }
+    }, 30)
+    return () => clearTimeout(timer)
+    // aimFor carries every choice the aim depends on
+  }, [aimFor])
+
   /* THE DREAM (design review, wave 1): the last thing the wizard asks is the
      only thing it asks about YOU. What is offered depends on the club - a
      Championship side can dream of the top flight and a Premier Division side
@@ -166,7 +187,8 @@ export default function NewGame() {
     // start() takes the device's last answer when nothing is passed.
     start(club.id, name.trim(), challengeId ?? undefined, undefined, undefined, undefined, seed)
     // the Pro challenge goes on before anything else is saved
-    if (proId) { const g0 = useStore.getState().game; if (g0) startProChallenge(g0, proId) }
+    // and the letters that quote the board's aim say the aim the sale leaves (QA MAJ-3)
+    if (proId) { const g0 = useStore.getState().game; if (g0) { startProChallenge(g0, proId); restampOpeningAim(g0) } }
     // coaching philosophy shapes your starting game plan
     const g = useStore.getState().game
     const chosen = COACHING_STYLES.find(s => s.id === styleId)
@@ -459,7 +481,7 @@ export default function NewGame() {
                 <div><label>{t('wizard.season')}</label><span>{seasonLabel(0)}</span></div>
                 {challenge && <div><label>{t('wizard.challenge')}</label><span>{t(challenge.title)}</span></div>}
                 {proId && <div><label>{t('wizard.challenge')}</label><span>{t(`pro.${proId}`)}</span></div>}
-                <div><label>{t('wizard.objective')}</label><span>{(() => { const s = t(wizardAim(defs, club.id, seed)); return s.charAt(0).toLocaleUpperCase(localeTag()) + s.slice(1) })()}</span></div>
+                <div><label>{t('wizard.objective')}</label><span data-wizard-aim={aimK ?? ''}>{aimK ? (() => { const s = t(aimK); return s.charAt(0).toLocaleUpperCase(localeTag()) + s.slice(1) })() : '…'}</span></div>
               </div>
             </div>
             <div className="card">
