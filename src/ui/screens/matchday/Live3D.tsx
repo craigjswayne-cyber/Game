@@ -24,6 +24,7 @@ import { RotateNotice, usePhoneTurned } from './RotateGuard'
 import { SLOW_NOTE } from '../../matchPrefs'
 import { R2 } from '../../../game/release2'
 import { Comm1921 } from './Comm1921'
+import { HlTip } from './HlTip'
 
 /**
  * THE MATCH IN THE GROUND (2.0 stage 6). The screen the test page built
@@ -232,6 +233,8 @@ export function Live3D({ onFail }: { onFail: () => void }) {
       <div className="m3d-host" ref={host} data-m3d />
       {band && <Comm1921 target={band} />}
       {ad && !fullTime && <div className="m3d-ad"><AdSlot place="match-foot" /></div>}
+      {/* the first match's tip: where Key, Extended and Full commentary are (2.0.0) */}
+      {!fullTime && <HlTip where="3d" onShow={() => { screen.current?.pause(true); setSettings(true) }} />}
 
       {menu && <MatchPanels onClose={() => { setMenu(false); resume() }} />}
 
@@ -262,11 +265,11 @@ export function Live3D({ onFail }: { onFail: () => void }) {
             <div className="set-label">{t('mset.highlights')}</div>
             <div className="btn-row ms-seg">
               <button className={`btn ${prefs.highlights === 'key' ? 'gold' : 'ghost'}`} style={{ flex: 1 }} data-hl="key"
-                title={t('mset.hlKeySub')} onClick={() => setPref({ highlights: 'key' })}>{t('mset.hlKey')}</button>
+                title={t((R2.defHighlights ? 'mset.hlKeySubDef' : 'mset.hlKeySub'))} onClick={() => setPref({ highlights: 'key' })}>{t('mset.hlKey')}</button>
               <button className={`btn ${prefs.highlights === 'extended' ? 'gold' : 'ghost'}`} style={{ flex: 1 }} data-hl="extended"
-                title={t('mset.hlExtendedSub')} onClick={() => setPref({ highlights: 'extended' })}>{t('mset.hlExtended')}</button>
+                title={t((R2.defHighlights ? 'mset.hlExtendedSubDef' : 'mset.hlExtendedSub'))} onClick={() => setPref({ highlights: 'extended' })}>{t('mset.hlExtended')}</button>
             </div>
-            <div className="ms-note">{t(prefs.highlights === 'key' ? 'mset.hlKeySub' : 'mset.hlExtendedSub')}</div>
+            <div className="ms-note">{t(prefs.highlights === 'key' ? (R2.defHighlights ? 'mset.hlKeySubDef' : 'mset.hlKeySub') : (R2.defHighlights ? 'mset.hlExtendedSubDef' : 'mset.hlExtendedSub'))}</div>
             <div className="set-label">{t('world.mScreen')}</div>
             <div className="btn-row ms-seg">
               <button className="btn gold" style={{ flex: 1 }} data-screen="3d">{t('world.mScreen3d')}</button>

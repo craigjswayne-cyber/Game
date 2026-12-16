@@ -6,6 +6,7 @@ import { MOVE_BY_ID, moveOfKey } from '../../game/moves'
 import { atkStyleOf, defStyleOf, tracksFor, type StyleDials } from '../clipPlays'
 import { trackFrame } from './plays'
 import { conversionBack, penaltyBack, kickEndOf } from './goalkick'
+import { defMomentAt, defMomentAhead, isBigDef } from '../../game/defmoments'
 import { attacksRight, secondHalfAt, type ClipKind, type ClipLabels, type ClipSpec, type ClipStyle } from './types'
 
 // ---------------------------------------------------------------- building
@@ -147,6 +148,11 @@ export function momentAt(events: MatchEvent[], i: number, homeId: string, level:
   // THE ALMOST (1.9.1, owner: "occasionally it should be held up and no try
   // scored ... shown in animation as an almost chance"): always on, like a try
   if (e.k === 'comm.maulHeldUp' || (R2.match3d && /^comm\.heldUp\d$/.test(e.k ?? ''))) return 'heldup'
+  // THE DEFENCE'S MOMENTS (2.0.0, game/defmoments.ts): played as the attack
+  // that was stopped, ending in the tackle or the ball lost. Extended shows
+  // them all; Key the biggest (late in a close match); a knock-on Extended only
+  const dm = R2.defHighlights ? defMomentAt(events, i, homeId) : null
+  if (dm && dm.kind !== 'heldup') return level === 'extended' || isBigDef(events, i, dm) ? 'attack' : null
   if (level !== 'extended' && !lateAndClose(events, i)) return null
   if (isKick(e)) return 'kick'
   // into the opposition 22 from outside it, and no try in the next two lines
@@ -156,7 +162,10 @@ export function momentAt(events: MatchEvent[], i: number, homeId: string, level:
     const prev = lastOwnLine(events, i)
     const was = prev?.fld != null ? up(prev.fld) : 0
     const soon = events.slice(i + 1, i + 3).some(isTryMoment)
-    if (up(e.fld) >= 78 && was < 78 && !soon && !STOP.has(e.type) && !NOT_A_CARRY.test(e.k ?? '')) return 'attack'
+    // (2.0.0) an attack the defence stops in the next two lines is played
+    // once, as the defence's moment
+    const stopped = R2.defHighlights && defMomentAhead(events, i, homeId, e.teamId)
+    if (up(e.fld) >= 78 && was < 78 && !soon && !stopped && !STOP.has(e.type) && !NOT_A_CARRY.test(e.k ?? '')) return 'attack'
   }
   return null
 }
@@ -209,8 +218,11 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
     podShape: tacticOf?.(e.teamId === homeId)?.podShape,
   }
   // a held-up line is the defending side's (they survived), so the side
-  // driving the maul is the other one
-  const attackHome = kind === 'heldup' ? e.teamId !== homeId : e.teamId === homeId
+  // driving the maul is the other one; a defence's moment (2.0.0) says whose
+  // attack it stopped, whichever side's line it is
+  const dm = kind === 'attack' && R2.defHighlights ? defMomentAt(events, m, homeId) : null
+  const atkTeam = dm ? dm.atkId : e.teamId
+  const attackHome = kind === 'heldup' ? e.teamId !== homeId : atkTeam === homeId
   const paces = (home: boolean) => paceOf ? Array.from({ length: 15 }, (_, i) => paceOf(home, i + 1)) : undefined
   // the number on each back: a replacement keeps the one he walked out in
   // (owner, 1.8.16: "if they are number 23 on the bench they should be 23")
@@ -269,7 +281,9 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
   const reach = (review >= 0 ? review : m) - (STYLE[e.k ?? ''] === 'maul' || STYLE[e.k ?? ''] === 'phases' ? 3 : 2)
   for (let k = (review >= 0 ? review : m) - 1; k >= Math.max(0, reach); k--) {
     const b = events[k]
-    if (!b || STOP.has(b.type) || (b.teamId && b.teamId !== e.teamId)) break
+    // (a defence's moment: its own lines just before are the stop, not the build-up)
+    if (dm && b && !STOP.has(b.type) && b.teamId && b.teamId !== atkTeam) continue
+    if (!b || STOP.has(b.type) || (b.teamId && b.teamId !== atkTeam)) break
     from.unshift(k)
   }
   // THE CALLED MOVE THAT MADE IT (1.8.1, game/moves.ts): the try line
@@ -368,7 +382,8 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
   // an attack that did not score ends as it did: the ball lost if the next
   // lines say so or the other side has it next, else a try-saving tackle
   let ending: ClipSpec['ending']
-  if (kind === 'attack') {
+  if (dm) ending = dm.kind === 'trysaver' ? 'saved' : 'turnover'
+  else if (kind === 'attack') {
     const after = events.slice(m + 1, m + 4)
     // the ball is lost when the next lines say so, or when the other side's
     // next line has them carrying it; their tackle or a word about the
@@ -388,8 +403,12 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
     heldOver: kind === 'notry' && e.k === 'comm.tmoNoTry1' ? true : undefined,
     label: kind === 'try' ? labels.try : kind === 'review' ? labels.review : kind === 'notry' ? labels.notry
       : kind === 'heldup' ? labels.heldup
+      : dm?.kind === 'intercept' && labels.intercept ? labels.intercept
+      : dm?.kind === 'knockon' && labels.knockon ? labels.knockon
       : ending === 'turnover' ? labels.turnover : ending === 'saved' ? labels.saved : '',
-    sub: kind === 'attack' ? undefined : nameOf(e.playerId),
+    sub: dm ? (labels.defLine?.(dm, m) ?? dm.player)
+      : kind === 'heldup' && R2.defHighlights && labels.defLine ? (() => { const h = defMomentAt(events, m, homeId); return h ? labels.defLine!(h, m) : nameOf(e.playerId) })()
+      : kind === 'attack' ? undefined : nameOf(e.playerId),
     att, def,
     attPace: paces(attackHome), defPace: paces(!attackHome), attNum: nums(attackHome), defNum: nums(!attackHome), ...styles,
     // a phase-play shape: the build-up is played in its pods

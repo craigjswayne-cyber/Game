@@ -4067,6 +4067,8 @@
   "stopNoTry": "No try",
   "stopTackle": "Try-saving tackle",
   "stopTurnover": "Turnover won",
+  "stopIntercept": "Intercepted",
+  "stopKnockOn": "Knock-on",
   "saveTackle": "{player} gets across to make the tackle short of the line. Try saved.",
   "saveTackleTeam": "{team} scramble across and stop the carrier short of the line. Try saved.",
   "closeLevel": "All square",
@@ -9909,7 +9911,9 @@
   "hlKey": "Key",
   "hlExtended": "Extended",
   "hlKeySub": "The pitch shows tries, and the kicks and attacks late in a close match.",
-  "hlExtendedSub": "The pitch shows tries, kicks at goal and breaks into the 22."
+  "hlExtendedSub": "The pitch shows tries, kicks at goal and breaks into the 22.",
+  "hlKeySubDef": "The pitch shows tries, tries held up, and the kicks, attacks and try-saving tackles late in a close match.",
+  "hlExtendedSubDef": "The pitch shows tries, kicks at goal, breaks into the 22 and the defence's big stops: try-saving tackles, turnovers in the 22, interceptions and costly knock-ons."
  },
  "mem": {
   "howReleased": "You released {player} in {season}.",
@@ -9948,6 +9952,40 @@
   "agentsSubj": "Agents talk: your word on the market",
   "agents": "Word travels between agents. The story doing the rounds this window is the promise you broke to {player} at {club}, and anyone weighing up a move to you wants more money up front before taking you at your word."
  },
+ "hltip": {
+  "title": "How much of the match you see",
+  "body": "The gear opens Match settings. Highlights: Key shows the big moments, Extended adds kicks, breaks and try-saving defence. Full commentary tells every minute.",
+  "show": "Show me",
+  "close": "Got it"
+ },
+ "hldef": {
+  "trysaver1": "{player} gets there. The try is saved.",
+  "trysaver2": "Last-ditch from {player}, and {team} hold out.",
+  "trysaver3": "{player} hauls him down short of the line. Not today.",
+  "trysaverTeam1": "Held short of the line. {team} survive.",
+  "trysaverTeam2": "{team} stand firm on their own line.",
+  "trysaverTeam3": "Inches short, and {team} keep them out.",
+  "turnover1": "{player} wins it back in the {team} 22.",
+  "turnover2": "Ball back for {team}, and {player} is the one who won it.",
+  "turnover3": "{player} turns it over with the line under threat.",
+  "turnoverTeam1": "Ball back for {team}, deep in their own 22.",
+  "turnoverTeam2": "{team} win it back with the line under threat.",
+  "turnoverTeam3": "The chance is gone, and {team} have the ball.",
+  "intercept1": "{player} reads it and picks it off. Danger over for {team}.",
+  "intercept2": "Picked off by {player}, and the attack is over.",
+  "interceptTeam1": "{team} read it and pick it off. Danger over.",
+  "interceptTeam2": "Picked off by {team}, and the attack is over.",
+  "heldup1": "{player} gets under it. Held up, and {team} survive.",
+  "heldup2": "Over the line, but {player} keeps the ball off the grass.",
+  "heldup3": "Held up by {player}. That is a try saved.",
+  "heldupTeam1": "Held up over the line. {team} survive.",
+  "heldupTeam2": "Bodies under the ball, and {team} hold out.",
+  "heldupTeam3": "No grounding. {team} keep them out.",
+  "knockon1": "{player} knocks on with the line in sight. Chance gone.",
+  "knockon2": "Dropped by {player} in the 22, and {team} are let off.",
+  "knockonTeam1": "Knocked on in the 22, and {team} are let off.",
+  "knockonTeam2": "The ball goes forward with the line in sight. {team} breathe again."
+ },
  "hl": {
   "try": "TRY!",
   "review": "TMO CHECK",
@@ -9956,7 +9994,9 @@
   "good": "GOOD",
   "wide": "WIDE",
   "turnover": "TURNOVER",
-  "saved": "TRY SAVER"
+  "saved": "TRY SAVER",
+  "intercept": "INTERCEPTED",
+  "knockon": "KNOCK-ON"
  },
  "compName": {
   "prem": "English Premier Division",

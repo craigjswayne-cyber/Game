@@ -4072,6 +4072,8 @@
   "stopNoTry": "Geen drie",
   "stopTackle": "Drieredder-duikslag",
   "stopTurnover": "Bal teruggewen",
+  "stopIntercept": "Onderskep",
+  "stopKnockOn": "Aangeslaan",
   "saveTackle": "{player} kom betyds terug en lak die draer voor die lyn. Drie gered.",
   "saveTackleTeam": "{team} skarrel terug en keer die draer voor die lyn. Drie gered.",
   "closeLevel": "Gelykop",
@@ -9951,7 +9953,9 @@
   "hlKey": "Kern",
   "hlExtended": "Uitgebrei",
   "hlKeySub": "Die veld wys drieë, en die skoppe en aanvalle laat in 'n kop-aan-kop-wedstryd.",
-  "hlExtendedSub": "Die veld wys drieë, doelskoppe en deurbrake in die 22."
+  "hlExtendedSub": "Die veld wys drieë, doelskoppe en deurbrake in die 22.",
+  "hlKeySubDef": "Die veld wys drieë, drieë wat opgehou word, en die skoppe, aanvalle en drieverhoedende duikslae laat in 'n kop-aan-kop-wedstryd.",
+  "hlExtendedSubDef": "Die veld wys drieë, doelskoppe, deurbrake in die 22 en die verdediging se groot keerslae: drieverhoedende duikslae, bal teruggewen in die 22, onderskeppings en duur aanslane."
  },
  "mem": {
   "howReleased": "Jy het {player} in {season} vrygestel.",
@@ -9990,6 +9994,40 @@
   "agentsSubj": "Agente praat: jou woord op die mark",
   "agents": "Nuus versprei tussen agente. Die storie wat hierdie venster die rondte doen, is die belofte wat jy by {club} aan {player} verbreek het, en wie ook al oorweeg om na jou toe te kom, wil vooraf meer geld hê voordat jy op jou woord geneem word."
  },
+ "hltip": {
+  "title": "Hoeveel van die wedstryd jy sien",
+  "body": "Die rat maak wedstrydinstellings oop. Hoogtepunte: Kern wys die groot oomblikke, Uitgebrei voeg skoppe, deurbrake en drieverhoedende verdediging by. Volle kommentaar vertel elke minuut.",
+  "show": "Wys my",
+  "close": "Reg so"
+ },
+ "hldef": {
+  "trysaver1": "{player} kom betyds. Die drie is verhoed.",
+  "trysaver2": "'n Laaste-sloot-duikslag van {player}, en {team} hou uit.",
+  "trysaver3": "{player} bring hom voor die lyn neer. Nie vandag nie.",
+  "trysaverTeam1": "Voor die lyn gekeer. {team} oorleef.",
+  "trysaverTeam2": "{team} staan vas op hul eie lyn.",
+  "trysaverTeam3": "Duime kort, en {team} hou hulle uit.",
+  "turnover1": "{player} wen dit terug in die {team} 22.",
+  "turnover2": "Bal terug vir {team}, en {player} het dit gewen.",
+  "turnover3": "{player} wen die bal terug met die lyn onder druk.",
+  "turnoverTeam1": "Bal terug vir {team}, diep in hul eie 22.",
+  "turnoverTeam2": "{team} wen dit terug met die lyn onder druk.",
+  "turnoverTeam3": "Die kans is weg, en {team} het die bal.",
+  "intercept1": "{player} lees dit en onderskep. Gevaar verby vir {team}.",
+  "intercept2": "Onderskep deur {player}, en die aanval is verby.",
+  "interceptTeam1": "{team} lees dit en onderskep. Gevaar verby.",
+  "interceptTeam2": "Onderskep deur {team}, en die aanval is verby.",
+  "heldup1": "{player} kom onder die bal in. Opgehou, en {team} oorleef.",
+  "heldup2": "Oor die lyn, maar {player} hou die bal van die gras af.",
+  "heldup3": "Opgehou deur {player}. Dis 'n drie verhoed.",
+  "heldupTeam1": "Opgehou oor die lyn. {team} oorleef.",
+  "heldupTeam2": "Lywe onder die bal, en {team} hou uit.",
+  "heldupTeam3": "Geen druk nie. {team} hou hulle uit.",
+  "knockon1": "{player} slaan aan met die lyn in sig. Kans verby.",
+  "knockon2": "{player} laat val dit in die 22, en {team} kom daarmee weg.",
+  "knockonTeam1": "Aangeslaan in die 22, en {team} kom daarmee weg.",
+  "knockonTeam2": "Die bal gaan vorentoe met die lyn in sig. {team} haal weer asem."
+ },
  "hl": {
   "try": "DRIE!",
   "review": "TMO-KONTROLE",
@@ -9998,7 +10036,9 @@
   "good": "OOR",
   "wide": "MIS",
   "turnover": "OMKEER",
-  "saved": "DRIE VERHOED"
+  "saved": "DRIE VERHOED",
+  "intercept": "ONDERSKEP",
+  "knockon": "AANSLAAN"
  },
  "compName": {
   "prem": "Engelse Premier-afdeling",

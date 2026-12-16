@@ -960,3 +960,22 @@
    commentary in view below it; each scrolls on its own */
 .m3d.c1921 .m3d-ft { bottom: var(--c1921-foot, 0px); max-height: none; top: var(--c1921-head, 24%); border-radius: 14px;
   overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: 16px; }
+
+/* THE FIRST MATCH'S TIP (2.0.0, HlTip.tsx): once per device, where the highlight level
+   and Full commentary are. On the ground it floats under the scorebug in the
+   touchline's glass and the match plays on beneath it; on the classic screen it sits
+   in the flow above the scoreboard, as the slow-phone note does. It wraps at any width
+   and any text size, and with motion off it simply appears. */
+.hl-tip { color: var(--text-primary); padding: 10px 12px; border-radius: 12px; font-size: .875rem; line-height: 1.35; }
+.hl-tip b { display: block; font-weight: 700; font-size: .9375rem; margin-bottom: 2px; }
+.hl-tip p { margin: 0 0 8px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.hl-tip-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.hl-tip-btns .btn { min-height: 36px; padding: 6px 14px; }
+.hl-tip.classic { margin: 0 12px 8px; background: var(--surface-1); border: 1px solid var(--border); }
+.hl-tip.on3d { position: absolute; z-index: 3; left: 10px; right: 10px; top: calc(env(safe-area-inset-top) + 124px);
+  max-width: 440px; margin: 0 auto; max-height: 50vh; overflow-y: auto;
+  background: rgba(26, 32, 30, .92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, .1); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="on"] .hl-tip { animation: m3d-up .3s cubic-bezier(.2, 0, 0, 1) backwards; }
+}

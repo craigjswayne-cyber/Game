@@ -18,7 +18,7 @@ import { fileFindings } from '../../game/matchfindings'
 import { fileEvidence } from '../../game/evidence'
 import { noteUse } from '../../game/usage'
 import type { GetState, SetState, Store } from '../types'
-import { setMatchTicker } from '../../ui/matchPrefs'
+import { readMatchPrefs, setMatchTicker } from '../../ui/matchPrefs'
 
 /** Where in which match the last in-match tactics change was counted (usage.ts). */
 let lastLiveTactics = ''
@@ -366,7 +366,7 @@ export const matchSlice = (set: SetState, get: GetState) => ({
       // log, so the full commentary is there at full-time for anyone who wants
       // it - this only changes what the ticker stops on.
       const step = liveMatch.mode === 'highlights'
-        ? nextHighlight(ctx.events, cursor, liveMatch.fixture.homeId)
+        ? nextHighlight(ctx.events, cursor, liveMatch.fixture.homeId, readMatchPrefs().highlights)
         : cursor + 1
       // NO TICK FOR A REVEAL (1.9.1). The line was simulated already, so the
       // career has not changed: only the screens that read liveMatch need to
