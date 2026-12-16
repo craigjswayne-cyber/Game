@@ -254,13 +254,11 @@ export function createEstateView(opts: { lite?: boolean; motion?: boolean; overh
       frame()
       // THE REVEAL
       if (motion && g.reveals.length) {
-        // (the match pitch rolls out like new turf; on the plan the pitch facility is the
-        // training pitch on its own plot, and rises like any other)
-        const items = g.reveals.map((r, i) => ({ obj: r.obj, pitch: r.id === 'pitch' && !g!.plan, delay: 260 + i * 160 }))
+        const items = g.reveals.map((r, i) => ({ obj: r.obj, pitch: r.id === 'pitch', delay: 260 + i * 160 }))
         for (const it of items) { if (it.pitch) it.obj.scale.x = 0.001; else { it.obj.scale.y = 0.001; it.obj.visible = false } }
         // the outline of each plot marked out on the grass, as the groundstaff would, in a warm white
         const bands: THREE.BufferGeometry[] = []
-        for (const r of g.reveals) for (const p of g.plots.filter(q => q.id === r.id && (q.id !== 'pitch' || g!.plan))) {
+        for (const r of g.reveals) for (const p of g.plots.filter(q => q.id === r.id && q.id !== 'pitch')) {
           const x0 = p.x - p.w / 2 - 1.5, x1 = p.x + p.w / 2 + 1.5, z0 = p.z - p.d / 2 - 1.5, z1 = p.z + p.d / 2 + 1.5, t = 1.4
           for (const [cx, cz, w, d] of [[(x0 + x1) / 2, z0, x1 - x0 + t, t], [(x0 + x1) / 2, z1, x1 - x0 + t, t], [x0, (z0 + z1) / 2, t, z1 - z0], [x1, (z0 + z1) / 2, t, z1 - z0]])
             bands.push(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate(cx, 0.09, cz))

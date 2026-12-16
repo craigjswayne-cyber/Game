@@ -1683,11 +1683,10 @@ export function buildGround(spec: GroundSpec): Ground {
     add(holder, cxS, czS)
     plots.push({ id: 'stadium', x: cxS, z: czS, w: 8, d: 8, built: true })
   }
-  // THE PITCH: its plot, and the groundstaff's kit by the far touchline while it is relaid.
-  // On the estate plan the pitch facility is the training pitch on its own plot (estateplan.ts,
-  // Craig 15 Dec 2026): the pitch in the ground is the match pitch, part of the ground
-  if (!PLAN) plots.push({ id: 'pitch', x: 0, z: 0, w: halfL * 2, d: halfW * 2 })
-  if (site === 'pitch' && !PLAN) {
+  // THE PITCH (the Game pitch facility, Craig 16 Dec 2026): its plot, and the groundstaff's
+  // kit by the far touchline while it is relaid
+  plots.push({ id: 'pitch', x: 0, z: 0, w: halfL * 2, d: halfW * 2 })
+  if (site === 'pitch') {
     const works = new THREE.Group(); works.userData.fac = 'pitch'
     for (let i = 0; i < 6; i++) works.add(bx(1.2, 0.5 + (i % 2) * 0.5, 1.2, mat('#5d8a3a'), -6 + (i % 3) * 1.5, 0, Math.floor(i / 3) * 1.5))
     works.add(bx(1.6, 1.4, 2.6, mat('#c98a2b'), 3, 0, 0.6), bx(1.8, 0.9, 0.9, mat('#3e5c46'), 3, 0, -1.6))
@@ -1991,7 +1990,7 @@ export function buildGround(spec: GroundSpec): Ground {
       root.attach(o); root.remove(o)
       reveals.push({ id: o.userData.fac as SiteId, obj: o })
     }
-    if (want.has('pitch') && !PLAN) reveals.push({ id: 'pitch', obj: pitch })
+    if (want.has('pitch')) reveals.push({ id: 'pitch', obj: pitch })
   }
 
   // one draw per material for everything that never moves

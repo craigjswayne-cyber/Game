@@ -13,12 +13,11 @@
  *     academy          THE GROUND      clubhouse and
  *     and its pitch                    function room
  *
- *     club shop        the main gate   training pitch
+ *     club shop        the main gate   training ground
  *
- * THE TRAINING PITCH (Craig 15 Dec 2026: "training pitch should be game pitch"):
- * the pitch facility is the pitch the squad trains on, so it has a plot of its
- * own here as it had on 1.9.21's map, and the pitch inside the ground is the
- * match pitch, part of the ground. The car park moved down by the station.
+ * THE GAME PITCH (Craig 16 Dec 2026: "Change to game pitch"): the pitch facility
+ * is the pitch inside the ground. The training ground at the bottom right is every
+ * club's and no facility. The car park moved down by the station.
  *
  * Round the ring (estateland.ts): the ring road, the river along the top, the
  * railway and its station along the bottom, the pond, the hedges and the woods.
@@ -277,38 +276,15 @@ export function estatePlan(P: Parts, F: FacLevels, seat: string, trim: string, b
     for (const [u, dv] of [[18, 9], [46, 9], [18, 37], [46, 37], [24, 30], [40, 16]] as const) inside.push([u, c[2] + dv, 0.95])
   }
 
-  // BOTTOM RIGHT: THE TRAINING PITCH (the pitch facility: Craig 15 Dec 2026, "training pitch
-  // should be game pitch"). Its own plot, as on 1.9.21's map, so the pitch inside the ground
-  // reads as the match pitch. Worn and bare at the first level; posts, then the mowing and a
-  // scrum machine, then floodlights, then a small covered stand and a perfect surface
+  // BOTTOM RIGHT: THE TRAINING GROUND, every club's (no facility: Craig 16 Dec 2026 made the
+  // pitch facility the Game pitch, the pitch inside the ground). A mown pitch with posts, a
+  // scrum machine, short floodlights, and the groundsman's shed and roller by the corner
   {
-    const c = PLAN_CELLS.br, [u, v] = mid(c), h = holder('pitch'), p = F.pitch
-    if (site('pitch')) h.add(works(u, v, 56, 36, false))
-    else if (p) {
-      const turf = ['', '#86904f', '#73914a', '#5f8c3d', '#548a3b', '#4a8a3d'][Math.min(5, p)]
-      const stripes = p >= 3 ? ['', '', '', '#6a9646', '#5f9545', '#56964a'][Math.min(5, p)] : undefined
-      const g = practicePitch(P, 50, 30, { posts: p >= 2, sled: p >= 3, lights: p >= 4, turf, stripes })
-      if (p <= 2) {
-        // bare patches where the work is done: in front of the posts and down the middle
-        const mud = P.mat(p === 1 ? '#8a7650' : '#8d8257')
-        for (const [x, z, w, d] of [[-21, 0, 6, 9], [21, 0, 6, 9], [0, 0, 10, 6], [-8, 7, 5, 4], [9, -6, 6, 4]] as const) g.add(fl(w * (p === 1 ? 1 : 0.6), d * (p === 1 ? 1 : 0.6), mud, x, z, 0.011))
-      }
-      // the groundsman's shed and a roller by the corner
-      if (p >= 2) {
-        g.add(PR.bx(5, 2.8, 3.4, P.mat('#7d5a42'), 22, 0, 22), PR.gableRoof(5.4, 3.8, 1.2, P.roofOf('#4d5560'), 2.8, 22, 22))
-        g.add(PR.bx(2.2, 1.1, 1.2, P.mat('#3e5c46'), 16, 0, 22.4))
-      }
-      if (p >= 5) {
-        // a small covered stand along the far touchline, in the club's colour
-        const st = new THREE.Group()
-        for (let r = 0; r < 4; r++) st.add(PR.bx(20, 0.5 + r * 0.55, 1.2, P.mat(r % 2 ? seat : trim), 0, 0, r * 1.2))
-        st.add(PR.bx(21, 0.25, 6, P.roofOf('#c4ccd2'), 0, 4.4, 1.8))
-        for (const x of [-10, 10]) st.add(PR.bx(0.3, 4.4, 0.3, P.mat('#5d6369'), x, 0, 4.4))
-        st.position.set(0, 0, 18.5); g.add(st)
-      }
-      h.add(place(g, u, v - 2, FACE, 1))
-    } else h.add(marked(u, v, 56, 36))
-    plots.push(plotOf('pitch', c, p > 0 || site('pitch')))
+    const c = PLAN_CELLS.br, [u, v] = mid(c)
+    const g = practicePitch(P, 50, 30, { posts: true, sled: true, lights: true, turf: '#5f8c3d', stripes: '#6a9646' })
+    g.add(PR.bx(5, 2.8, 3.4, P.mat('#7d5a42'), 22, 0, 22), PR.gableRoof(5.4, 3.8, 1.2, P.roofOf('#4d5560'), 2.8, 22, 22))
+    g.add(PR.bx(2.2, 1.1, 1.2, P.mat('#3e5c46'), 16, 0, 22.4))
+    group.add(place(g, u, v - 2, FACE, 1))
   }
 
   // THE LAND ROUND IT ALL, on a layer in plan units (x down the picture is v, z is -u). Laid

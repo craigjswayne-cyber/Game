@@ -178,7 +178,8 @@ export default function GroundView({ game, onPick, fallback, onStyle, overhead, 
     const h = marks.at[id]
     if (!h) return []
     const xs = h.map(q => q[0]), ys = h.map(q => q[1])
-    return [{ id, x: (Math.min(...xs) + Math.max(...xs)) / 2, y: id === 'briefing' ? Math.min(...ys) + 2 : Math.max(...ys) - 2 }]
+    // the Game pitch's badge on the pitch's far touchline, clear of the ground's under the stands
+    return [{ id, x: (Math.min(...xs) + Math.max(...xs)) / 2, y: id === 'briefing' || id === 'pitch' ? Math.min(...ys) + (id === 'pitch' ? 14 : 2) : Math.max(...ys) - 2 }]
   })
   for (let pass = 0; pass < 4; pass++) for (let i = 0; i < badges.length; i++) for (let j = i + 1; j < badges.length; j++) {
     const a = badges[i], b = badges[j], dx = b.x - a.x, need = 58 - Math.abs(dx)
@@ -227,7 +228,8 @@ export default function GroundView({ game, onPick, fallback, onStyle, overhead, 
       })()}
       {/* THE BADGES (as on 1.9.21's map): each facility's icon and level on its plot, and the
           ground's, tappable like the plot itself. Under each plot; the briefing room is inside
-          the performance building, so its badge sits on that building's far side */}
+          the performance building, so its badge sits on that building's far side, and the Game
+          pitch's sits on the pitch itself, the ground's under its stands */}
       {overhead && ready > 0 && badges.map(({ id, x, y }) => {
         const lvl = id === 'stadium' ? groundLevel(club.capacity) : levels[id] ?? 0
         const onSite = id === 'stadium' ? !!game.stadiumBuild : game.facilityBuild?.id === id
