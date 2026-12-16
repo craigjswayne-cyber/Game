@@ -3,6 +3,7 @@ import { R2 } from '../../game/release2'
 import { useStore } from '../../store'
 import { deleteSave, listSaves, loadGame, readImport, saveGame, type SaveMeta } from '../../game/save'
 import { seasonLabel, weekDate } from '../../game/model'
+import { dayDate, type DayIndex } from '../../game/days'
 import { SectionTitle } from '../components'
 import { t, localeTag } from '../../game/i18n'
 import { canShareNatively, shareSaveNatively } from '../../game/nativeshare'
@@ -14,6 +15,10 @@ export const SLOTS = ['slot1', 'slot2', 'slot3', 'slot4']
 /* keys, not words - t()d wherever a slot is named */
 const SLOT_NAMES: Record<string, string> = { slot1: 'world.svSlotA', slot2: 'world.svSlotB', slot3: 'world.svSlotC', slot4: 'world.svSlotD' }
 export const slotName = (slot: string) => (SLOT_NAMES[slot] ? t(SLOT_NAMES[slot]) : slot)
+/** THE GAME'S OWN DATE ON A SLOT (QA MIN-5): the day the career stands on, as the
+ *  header prints it ("Mon 12 Oct"), not the Saturday of its week. A save from
+ *  before the day was kept reads as the week's date, as it always did. */
+const slotDate = (meta: SaveMeta) => (meta.day != null ? dayDate(meta.season, meta.week, meta.day as DayIndex) : weekDate(meta.season, meta.week))
 
 /**
  * THE WARNING BEFORE A CAREER IS LOST (Craig, 12 Dec night, M3: "overwriting
@@ -262,7 +267,7 @@ export default function Saves() {
                 {meta ? (
                   <div className="meta">
                     {meta.managerName} - {meta.club}<br />
-                    {t('world.svSavedAt', { season: seasonLabel(meta.season), date: weekDate(meta.season, meta.week), when: new Date(meta.savedAt).toLocaleString(localeTag()) })}
+                    {t('world.svSavedAt', { season: seasonLabel(meta.season), date: slotDate(meta), when: new Date(meta.savedAt).toLocaleString(localeTag()) })}
                   </div>
                 ) : (
                   <div className="meta">{t('world.svEmpty')}</div>
