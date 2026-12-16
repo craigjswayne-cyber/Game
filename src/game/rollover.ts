@@ -5,6 +5,7 @@
 // so every caller keeps importing from './rollover'.
 import { R2 } from './release2'
 import { aiFreeAgents } from './rivalbids'
+import { reviewAfter, reviewBefore } from './boardreview'
 import { reviewNatWindow } from './natwin'
 import { applyShoestring, proCheck } from './prochallenge'
 import { closeAcademySeason, topUpAcademy } from './academy'
@@ -86,6 +87,7 @@ export function rebuildSeason(state: GameState) {
   // wiped. The "+£250k budget" this verdict prints fell into exactly that
   // hole for two versions - the favour (boardOwed) was the only part of the
   // reward that ever arrived.
+  const review = reviewBefore(state) // the summer review (boardreview.ts, release2 boardReview)
   const { userFinishPos, userWonLeague, objBonus } = boardVerdict(state)
 
   // the sponsors' performance bonuses (1.8.0) are read off the same final
@@ -165,6 +167,8 @@ export function rebuildSeason(state: GameState) {
   // Promotion & relegation between each top flight and its second tier
   swapDivisions(state)
 
+  // the board's summer review, on the divisions as they now stand
+  reviewAfter(state, review)
   // Continental Cup qualification for next season from final league standings
   const { euroSlots, chcSlots } = cupQualifiers(state)
 
