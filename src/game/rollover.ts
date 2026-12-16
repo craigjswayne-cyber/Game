@@ -32,7 +32,7 @@ import { settleSponsorBonuses } from './sponsortalks'
 import { agePlayers, announceFarewell } from './rollover/ageing'
 import { challengeCheck, invinciblesCheck, seasonAwards, settleRecords, tryOfTheSeason, worldPlayerOfTheYear } from './rollover/awards'
 import { cupQualifiers, rebuildCompetitions, swapDivisions } from './rollover/competitions'
-import { applyStanding } from './standing'
+import { applyWorldStanding, applyStanding } from './standing'
 import { handleContracts } from './rollover/contracts'
 import { closeSeasonStats, reviewSights } from './rollover/development'
 import { boardReinvests, growGrounds, offerSponsorChoices, resetBudgets, settleBoardMoney, settlePrizeMoney } from './rollover/finance'
@@ -163,12 +163,13 @@ export function rebuildSeason(state: GameState) {
   // the manager's club's name moves with the season it has had (standing.ts,
   // 1.9.18), read off the final table before the divisions swap
   applyStanding(state)
+  applyWorldStanding(state) // and every other club's, gently (release2 aiMarket)
 
   // Promotion & relegation between each top flight and its second tier
   swapDivisions(state)
-
   // the board's summer review, on the divisions as they now stand
   reviewAfter(state, review)
+
   // Continental Cup qualification for next season from final league standings
   const { euroSlots, chcSlots } = cupQualifiers(state)
 

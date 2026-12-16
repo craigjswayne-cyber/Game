@@ -512,6 +512,10 @@ const SUMMER_BUY = 0
 // men he can buy, and bids come in for his own fringe men. AI clubs still
 // trade at the ordinary window rate in aiTransfers.
 const SUMMER_SELL = 0
+/** release2 aiMarket: a club's chance each summer week of buying for need, and
+ *  a listed man's of finding a buyer (measured in docs/release-2.0.0.md) */
+const AI_SUMMER_BUY = 0.06
+const AI_SUMMER_SELL = 0.3
 /** The chance, each summer week, of an approach for one of the manager's
  *  fringe men. */
 const SUMMER_BID = 0.6
@@ -614,9 +618,16 @@ export function aiSummerMarket(state: GameState): void {
     sell.clearOut = true
   }
 
+  // THE AI MARKET MOVES (release2 aiMarket; QA M5, 16 Dec): 123 clubs made 16
+  // to 42 moves between them a season, where a real top-flight club changes 8
+  // to 15 senior men a summer. With the switch the need and the listed move
+  // run (AI_SUMMER_BUY, AI_SUMMER_SELL), under the same tests as ever: the
+  // buyer would play him and can carry his wage and his fee.
+  const buyRate = R2.aiMarket ? AI_SUMMER_BUY : SUMMER_BUY
+  const sellRate = R2.aiMarket ? AI_SUMMER_SELL : SUMMER_SELL
   // need
-  if (SUMMER_BUY > 0) for (const c of clubs) {
-    if (rand(`smbuy|${key}|${c.id}`) >= SUMMER_BUY) continue
+  if (buyRate > 0) for (const c of clubs) {
+    if (rand(`smbuy|${key}|${c.id}`) >= buyRate) continue
     if (c.budget < 800_000 || embargoed(state, c.id) || seniorsOf(state, c) >= SQUAD_LIMIT) continue
     const p = aiShoppingTarget(state, c)?.target
     if (!p || !free(p) || !carries(c, p)) continue
@@ -624,11 +635,11 @@ export function aiSummerMarket(state: GameState): void {
   }
 
   // the listed move
-  const listed = SUMMER_SELL <= 0 ? [] : Object.values(state.players)
+  const listed = sellRate <= 0 ? [] : Object.values(state.players)
     .filter(p => p.clearOut && p.transferListed && p.clubId && !isMyClub(state, p.clubId) && free(p))
     .sort((a, b) => a.id - b.id)
-  if (SUMMER_SELL > 0) for (const p of listed) {
-    if (rand(`smsell|${key}|${p.id}`) >= SUMMER_SELL) continue
+  if (sellRate > 0) for (const p of listed) {
+    if (rand(`smsell|${key}|${p.id}`) >= sellRate) continue
     const fee = askingPrice(state, p)
     let best: Club | null = null, bestKeen = -Infinity
     for (const c of clubs) {
