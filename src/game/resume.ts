@@ -305,6 +305,13 @@ export function playOut(state: GameState, ctx: LiveCtx): void {
   ctx.awaiting = null
 }
 
+/** A match replayed to its whistle with no last kick waiting on the manager:
+ *  he watched it to the end, so there is nothing for the assistant to see out
+ *  and no "played out" story to file (QA audit N5). */
+export function watchedToWhistle(ctx: Pick<LiveCtx, 'seg' | 'decision'>): boolean {
+  return ctx.seg >= 3 && !ctx.decision
+}
+
 /** The inbox's word on it: the match was left running and has been finished.
  *  Filed in English with its key, like every story (model.ts NewsItem). */
 export function notePlayedOut(state: GameState, fx: Fixture, fromMin: number): void {

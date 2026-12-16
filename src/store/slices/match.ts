@@ -11,7 +11,7 @@ import {
 } from '../../game/matchEngine'
 import { clearResume, getResume, migrate, peekResumes, putResume } from '../../game/save'
 import {
-  notePlayedOut, playOut, recordReach, replayMatch, resumeFits, sameCareer, stampedRecord, stampedSave,
+  notePlayedOut, playOut, watchedToWhistle, recordReach, replayMatch, resumeFits, sameCareer, stampedRecord, stampedSave,
   type LiveStamp, type MatchCmdBody, type MatchResume,
 } from '../../game/resume'
 import { fileFindings } from '../../game/matchfindings'
@@ -95,12 +95,18 @@ export const matchSlice = (set: SetState, get: GetState) => ({
       // finishMatch does, once: the findings, the week turned, the record
       // dropped only when the finished career is on disk.
       const fromMin = out.ctx.events[out.ctx.events.length - 1]?.min ?? 0
+      // A MATCH WATCHED TO THE WHISTLE WAS WATCHED (QA audit N5, 16 Dec). Closed
+      // on the full-time review, the record replays to the whistle, and the
+      // inbox said the match was "left running at 80'" and the assistant "saw
+      // it out from there", with nothing left to see out. At full time, with no
+      // last kick waiting on the manager, there is no story to file.
+      const watched = watchedToWhistle(out.ctx)
       playOut(base, out.ctx)
       // a tie level at the whistle is settled there, as the live match does
       settleKnockout(base, out.ctx)
       fileFindings(base, out.ctx)
       fileEvidence(base, out.ctx)
-      notePlayedOut(base, out.fixture, fromMin)
+      if (!watched) notePlayedOut(base, out.fixture, fromMin)
       countForPro(base, out.fixture)
       base.newsFrom = base.nextId
       settleWeek(base, get)
