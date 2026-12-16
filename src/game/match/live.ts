@@ -213,6 +213,9 @@ export interface LiveCtx {
   surfWet?: number
   skyWord?: Weather
   skySaid?: Record<string, number>
+  /** the rain as the commentary last described it (QA audit N2): falling
+   *  ('rain'), a drizzle, or not falling ('dry'); words only */
+  skyTold?: 'rain' | 'drizzle' | 'dry'
   mud?: number
   /** the mud after each tick, for the world view (picture only) */
   mudAt?: number[]

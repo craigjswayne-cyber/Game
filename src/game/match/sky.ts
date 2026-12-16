@@ -26,7 +26,7 @@ import type { GameState } from '../model'
 import { goalPenaltyOf } from '../conditions'
 import { type DayPlan, type Sky, weatherAt } from './elements'
 import { skyUnits } from './field'
-import { type LiveCtx, pushLine } from './live'
+import { clockOnly, type LiveCtx, pushLine } from './live'
 import type { SideCtx } from './side'
 import { teamShort } from './selection'
 import { WX_TUNE, wxTuned } from './wxtune'
@@ -167,12 +167,33 @@ export function skyTick(state: GameState, ctx: LiveCtx, tick: number, min: numbe
   const was0 = tuned ? ctx.skyWord ?? ctx.weather : ctx.weather
   const changed = w !== was0
   const said = (ctx.skySaid ??= {})
-  const say = (k: string, v?: Record<string, string | number>) => { if (said[k] == null || tick - said[k] >= 5) { said[k] = tick; pushLine(state, ctx, min, 'SUB', null, k, v) } }
+  // `quiet`: the line is not true of what the commentary has told the watcher,
+  // so it is not written; its minute still moves the clock and its gate is
+  // still stamped, exactly as if it had been said, so the match is the same
+  // match to the minute (live.ts clockOnly, the silent match's rule)
+  const say = (k: string, v?: Record<string, string | number>, quiet = false) => {
+    if (said[k] == null || tick - said[k] >= 5) {
+      said[k] = tick
+      if (quiet) clockOnly(ctx, min)
+      else pushLine(state, ctx, min, 'SUB', null, k, v)
+    }
+  }
+  // WHAT THE WATCHER HAS BEEN TOLD ABOUT THE RAIN (QA audit N2, 16 Dec 2026).
+  // The lines followed the sky's word from tick to tick, and the word "Damp"
+  // covers both a wet pitch after the morning's rain and a drizzle falling,
+  // so a Damp kick-off ("a greasy surface after the morning's rain") that
+  // dried out was told "The rain has cleared" with no rain fallen, and rain
+  // easing to Damp and back read "The heavens have opened" twice with no
+  // clearing between. The commentary now keeps the last state it described:
+  // rain is only said to start when it was not already falling as far as the
+  // watcher knows, and only said to clear when rain or drizzle was described.
+  const wet = (x: string) => x === 'Rain' || x === 'Snow'
+  if (ctx.skyTold == null) ctx.skyTold = wet(was0) ? 'rain' : 'dry'
   if (changed && tick > 0) {
-    const wet = (x: string) => x === 'Rain' || x === 'Snow'
-    if (wet(w) && !wet(was0)) say(was0 === 'Damp' ? 'comm.skyRainHeavy' : 'comm.skyRainStart')
-    else if (w === 'Damp' && was0 !== 'Rain') say('comm.skyDrizzle')
-    else if ((w === 'Dry' || w === 'Wind') && (was0 === 'Rain' || was0 === 'Damp')) say('comm.skyRainClear')
+    const told = ctx.skyTold
+    if (wet(w) && !wet(was0)) { say(was0 === 'Damp' ? 'comm.skyRainHeavy' : 'comm.skyRainStart', undefined, told === 'rain'); ctx.skyTold = 'rain' }
+    else if (w === 'Damp' && was0 !== 'Rain') { say('comm.skyDrizzle', undefined, told !== 'dry'); if (told === 'dry') ctx.skyTold = 'drizzle' }
+    else if ((w === 'Dry' || w === 'Wind') && (was0 === 'Rain' || was0 === 'Damp')) { say('comm.skyRainClear', undefined, told === 'dry'); ctx.skyTold = 'dry' }
     if (w === 'Wind' && was0 !== 'Wind') say('comm.skyWindUp')
   }
   if (tuned) ctx.skyWord = w
