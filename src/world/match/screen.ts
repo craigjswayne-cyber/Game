@@ -60,8 +60,8 @@ import type { Runner } from './runner'
 import { createTouchline, type Touchline, type TouchActions } from './touchline'
 import { isHighlight } from '../../game/highlights'
 import { R2 } from '../../game/release2'
-import { defMomentAt } from '../../game/defmoments'
-import { defLineFor } from '../../ui/highlight/defline'
+import { defMomentAt, siegeMomentAt } from '../../game/defmoments'
+import { defLineFor, siegeLineFor } from '../../ui/highlight/defline'
 import { refFor } from '../../game/match/referee'
 import { surname } from '../../game/surname'
 import { isStoppage } from '../../game/stoppage'
@@ -237,7 +237,8 @@ const shirtOf = (pid?: number) => {
 }
 const labels = { try: tr('hl.try'), review: tr('hl.review'), notry: tr('hl.notry'), good: tr('hl.good'), wide: tr('hl.wide'),
   turnover: tr('hl.turnover'), saved: tr('hl.saved'), heldup: tr('hl.heldup'),
-  intercept: tr('hl.intercept'), knockon: tr('hl.knockon'), defLine: defLineFor(tr, id => sideName(id)) }
+  intercept: tr('hl.intercept'), knockon: tr('hl.knockon'), defLine: defLineFor(tr, id => sideName(id)),
+  touch: tr('hl.touch'), jackal: tr('hl.jackal'), siegePen: tr('hl.siegePen'), siegeLine: siegeLineFor(tr, id => sideName(id)) }
 const clips: { at: number; spec: ClipSpec; len: number }[] = []
 /** the line of the final whistle: anything after it (a knockout's extra time and
  *  kicks, store/live.ts settleKnockout) is told as commentary, never drawn */
@@ -284,7 +285,7 @@ const sideIdOf = (home: boolean) => home ? mfx.homeId : mfx.awayId
  *  try-saving tackle (named when the defence's next line names the tackler),
  *  the ball won back on the line, or a try ruled out upstairs. `line` is the
  *  commentary line that says so, shown with the moment as a key line. */
-interface Stop { word: string; name: string; home: boolean; line: number; kind: 'heldup' | 'notry' | 'tackle' | 'turnover' | 'intercept' | 'knockon'
+interface Stop { word: string; name: string; home: boolean; line: number; kind: 'heldup' | 'notry' | 'tackle' | 'turnover' | 'intercept' | 'knockon' | 'touch' | 'jackal'
   /** the defence's moment in its own words (release2 defHighlights): the notice's line, and the commentary's */
   say?: string }
 const STOP_TACKLE = /^comm\.(defHit\d|defSet\d+)$/
@@ -301,6 +302,18 @@ function stopOf(c: { at: number; spec: ClipSpec }): Stop | null {
       if ((anySide || x.teamId === defId) && re.test(x.k ?? '')) return { name: x.teamId === defId ? x.playerName : undefined, line: k }
     }
     return null
+  }
+  // THE GOAL-LINE SIEGE (2.0.0, release2 goalSiege): how the defence ended it,
+  // and its own line with the count of phases for the notice and the feed. A
+  // penalty to the attack is not a stop: the kick or the corner follows.
+  const sm = R2.goalSiege && c.spec.kind === 'attack' ? siegeMomentAt(events, c.at, mfx.homeId) : null
+  if (sm) {
+    if (sm.out === 'pen' || sm.out === 'try') return null
+    const name = sm.out === 'knock' ? sm.player ?? sideName(sm.atkId) : sm.player ?? sideName(defId)
+    const kind: Stop['kind'] = sm.out === 'heldup' ? 'heldup' : sm.out === 'knock' ? 'knockon' : sm.out === 'touch' ? 'touch' : sm.out === 'jackal' ? 'jackal' : 'turnover'
+    const word = tr(kind === 'heldup' ? 'world.stopHeldUp' : kind === 'knockon' ? 'world.stopKnockOn' : kind === 'touch' ? 'world.stopTouch'
+      : kind === 'jackal' ? 'world.stopJackal' : 'world.stopTurnover')
+    return { word, name, home: defHome, line: c.at, kind, say: labels.siegeLine(sm) }
   }
   // THE DEFENCE'S MOMENTS (2.0.0, game/defmoments.ts): what the engine's line
   // says the defence did, with a line of its own for the notice and the feed
@@ -1097,9 +1110,12 @@ function enterClip(i: number, from = clips[i].at) {
   shownTo = -1; showLines(Math.max(0, clipFrom - 1))
   const e = events[clips[i].at]
   // (the side with the ball: a held-up line is the defence's, the moment the attack's)
-  const side = sideName(clips[i].spec.kind === 'heldup' || (R2.defHighlights && clips[i].spec.kind === 'attack') ? sideIdOf(clips[i].spec.attackHome) : e?.teamId === mfx.homeId ? mfx.homeId : mfx.awayId)
-  // every moment says what it is, so two kicks in a row never look like one kick twice
-  tag.innerHTML = `<b>${e?.min ?? 0}'</b><span>${side} · ${tr(KIND_WORD[e?.type ?? ''] ?? (clips[i].spec.kind === 'kick' ? 'world.mKickGoal' : 'world.mAttack'))}</span>${tights[i] ? `<i class="tight">${tr('world.tightCall')}</i>` : ''}`
+  const side = sideName(clips[i].spec.kind === 'heldup' || ((R2.defHighlights || R2.goalSiege) && clips[i].spec.kind === 'attack') ? sideIdOf(clips[i].spec.attackHome) : e?.teamId === mfx.homeId ? mfx.homeId : mfx.awayId)
+  // every moment says what it is, so two kicks in a row never look like one kick twice;
+  // a goal-line siege says so, with its count of phases (release2 goalSiege)
+  const sgm = R2.goalSiege && (clips[i].spec.kind === 'attack' || clips[i].spec.kind === 'try') ? siegeMomentAt(events, clips[i].at, mfx.homeId) : null
+  const what = sgm ? tr('hlsiege.tag', { n: sgm.n }) : tr(KIND_WORD[e?.type ?? ''] ?? (clips[i].spec.kind === 'kick' ? 'world.mKickGoal' : 'world.mAttack'))
+  tag.innerHTML = `<b>${e?.min ?? 0}'</b><span>${side} · ${what}</span>${tights[i] ? `<i class="tight">${tr('world.tightCall')}</i>` : ''}`
   tag.classList.toggle('is-tight', tights[i])
   tag.classList.remove('in'); void tag.offsetWidth; tag.classList.add('in')
   // with motion off the tag has no animation to fade it, so a timer does

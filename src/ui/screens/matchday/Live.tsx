@@ -23,7 +23,7 @@ import { readMatchPrefs, writeMatchPrefs, setMatchScreen, SLOW_NOTE, type MatchP
 import { canDraw } from '../../../world/device'
 import { AdSlot } from '../../AdSlot'
 import { HighlightClip, buildClip, nextMoment, tokenColor, type ClipSpec } from '../../HighlightClip'
-import { defLineFor } from '../../highlight/defline'
+import { defLineFor, siegeLineFor } from '../../highlight/defline'
 import { HlTip } from './HlTip'
 import { offShirts } from '../../highlight/build'
 import { sortTable } from '../../../game/schedule'
@@ -384,7 +384,9 @@ export function Live() {
       { try: t('hl.try'), review: t('hl.review'), notry: t('hl.notry'), good: t('hl.good'), wide: t('hl.wide'),
         turnover: t('hl.turnover'), saved: t('hl.saved'), heldup: t('hl.heldup'),
         // the defence's moments (release2 defHighlights): their banner and their own line
-        intercept: t('hl.intercept'), knockon: t('hl.knockon'), defLine: defLineFor(t, id => teamShort(game, id)) },
+        intercept: t('hl.intercept'), knockon: t('hl.knockon'), defLine: defLineFor(t, id => teamShort(game, id)),
+        // the goal-line siege (release2 goalSiege): its banners and its line with the count
+        touch: t('hl.touch'), jackal: t('hl.jackal'), siegePen: t('hl.siegePen'), siegeLine: siegeLineFor(t, id => teamShort(game, id)) },
       pid => (pid != null ? game.players[pid]?.name : undefined),
       (home, shirt) => { const id = (home ? ctx.home : ctx.away).lineup[shirt - 1]; return id != null ? game.players[id]?.a.pac : undefined },
       // how each side attacks and defends, for the clip's shapes (1.8.2): the

@@ -379,6 +379,9 @@ export interface SideCtx {
   /** the corner calls this side has made this match, which keys the hash
    *  that picks how each is played (scoring.ts cornerPlay, 1.9.21) */
   cornerCalls?: number
+  /** the goal-line sieges this side has laid this match (siege.ts), which
+   *  keys each one's dice */
+  siegeN?: number
   fwdRuledOut?: number
   fwdStood?: number
   /** a man taken off under Law 3 while a front-rower sits a yellow, back on

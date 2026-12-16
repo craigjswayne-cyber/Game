@@ -24,6 +24,21 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // REBASELINED for 2.0.0's goal-line siege (16 Dec 2026, release2.ts
+  // goalSiege, match/siege.ts; Craig: "teams are camped on their line - can
+  // they hold off wave after wave of attacks"). Deliberate: an attack on the
+  // line is now played phase by phase on the incident dice, so the near-line
+  // ticks draw differently and five of six move. The tries expected near the
+  // line are the tick's own (shared out, not added), with a 2% lift that
+  // bandcheck asked for: eight worlds, 9,975 games, 48.2 points, 6.34 tries,
+  // 53.6% home, 2.3% draws, 2.6% blowouts (the switch off on the same tree:
+  // 48.1, 6.29, 54.1%, 2.3%, 2.3%). scripts/resultsgolden.json re-recorded
+  // in the same commit; the six and the hashes without the siege are kept for
+  // release2probe 3d (EXPECTED_NOSIEGE there, resultsgolden-step3-nosiege.json).
+  // The six before were:
+  //   harlequins 41-34 northampton, bristol 25-34 leicester, gloucester 46-20 exeter,
+  //   bath 46-7 newcastle, sale 16-38 saracens, bristol 38-27 harlequins
+  //
   // NOT REBASELINED for step 3's tuning of the match rules (15 Dec 2026,
   // release2.ts weatherTune, match/wxtune.ts): the six score as before with it
   // on. scripts/resultsgolden.json was re-recorded for it (7 of 15 hashes
@@ -919,12 +934,12 @@ export const EXPECTED: string[] = [
   // bandcheck, eight worlds, 8,136 league games: points 49.8, tries 6.51,
   // home 53.8%, draws 1.8%, blowouts 9.0%, every band holds.
   // Four of six moved; sale-bristol and harlequins-leicester held.
-  'harlequins 41-34 northampton',
-  'bristol 25-34 leicester',
+  'harlequins 14-30 northampton',
+  'bristol 39-12 leicester',
   'gloucester 46-20 exeter',
-  'bath 46-7 newcastle',
-  'sale 16-38 saracens',
-  'bristol 38-27 harlequins',
+  'bath 45-0 newcastle',
+  'sale 42-38 saracens',
+  'bristol 51-39 harlequins',
 ]
 // REBASELINED for 1.8.2 depth (claude/182-depth), FIVE of six moved, and
 // WITHOUT a new draw on the shared stream: the match still takes the one draw
