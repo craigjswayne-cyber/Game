@@ -3829,6 +3829,8 @@
   "mon9": "Ott",
   "mon10": "Nov",
   "mon11": "Dic",
+  "long": "{d} {mon_k} {y}",
+  "dm": "{d} {mon_k}",
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {

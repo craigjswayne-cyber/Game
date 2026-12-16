@@ -1,6 +1,6 @@
 import { isBoardroom } from './media'
 import type { GameState, NewsItem } from './model'
-import { seasonStart, dayAbbr, fixtureDayOff, fxDate, injuryDesc, monthName } from './model'
+import { seasonStart, fixtureDayOff, fxDate, injuryDesc, shortDate } from './model'
 import { userMatchThisWeek } from './season/whose'
 import { t } from './i18n'
 import { isDeadlineWeek, windowNoteDue } from './window'
@@ -91,7 +91,7 @@ export function today(state: GameState): DayIndex {
 export function dayDate(season: number, week: number, day: DayIndex): string {
   const start = seasonStart(season)
   const d = new Date(start + ((week - 1) * 7 + (day - MATCH_DAY)) * 86400000)
-  return `${dayAbbr(d.getUTCDay())} ${d.getUTCDate()} ${monthName(d.getUTCMonth())}`
+  return shortDate(d)
 }
 
 /**

@@ -3634,6 +3634,8 @@
   "mon9": "10月",
   "mon10": "11月",
   "mon11": "12月",
+  "long": "{y}年{mon_k}{d}日",
+  "dm": "{mon_k}{d}日",
   "short": "{mon_k}{d}日（{dow_k}）"
  },
  "world": {

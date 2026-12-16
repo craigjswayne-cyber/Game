@@ -3787,6 +3787,8 @@
   "mon9": "Oct",
   "mon10": "Nov",
   "mon11": "Dec",
+  "long": "{d} {mon_k} {y}",
+  "dm": "{d} {mon_k}",
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
