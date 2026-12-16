@@ -14,7 +14,14 @@ import { Veil } from '../Veil'
 export const SLOTS = ['slot1', 'slot2', 'slot3', 'slot4']
 /* keys, not words - t()d wherever a slot is named */
 const SLOT_NAMES: Record<string, string> = { slot1: 'world.svSlotA', slot2: 'world.svSlotB', slot3: 'world.svSlotC', slot4: 'world.svSlotD' }
-export const slotName = (slot: string) => (SLOT_NAMES[slot] ? t(SLOT_NAMES[slot]) : slot)
+/** an imported career's slot reads as one, never as its storage key (QA MIN-6:
+ *  "Your career autosaves to imported") */
+export const slotName = (slot: string) => {
+  if (SLOT_NAMES[slot]) return t(SLOT_NAMES[slot])
+  if (slot === 'imported') return t('world.svSlotImported')
+  const n = /^imported-(\d+)$/.exec(slot)
+  return n ? t('world.svSlotImportedN', { n: n[1] }) : slot
+}
 /** THE GAME'S OWN DATE ON A SLOT (QA MIN-5): the day the career stands on, as the
  *  header prints it ("Mon 12 Oct"), not the Saturday of its week. A save from
  *  before the day was kept reads as the week's date, as it always did. */
@@ -322,13 +329,14 @@ export default function Saves() {
         <>
           <SectionTitle>{t('world.svOtherSaves')}</SectionTitle>
           {saves.filter(s => !SLOTS.includes(s.slot)).map(s => (
-            <div key={s.slot} className="card">
+            <div key={s.slot} className="card" style={s.slot === saveSlot ? { ...acc('var(--club1)') } : undefined}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <div style={{ flex: 1 }}>
-                  <h3 style={{ fontSize: '0.875rem' }}>{s.slot}</h3>
+                  {/* its name, and marked as the one autosave writes to, as a slot is (QA MIN-6) */}
+                  <h3 style={{ fontSize: '0.875rem' }}>{slotName(s.slot)}{s.slot === saveSlot ? t('world.svActive') : ''}</h3>
                   <div className="meta">{t('world.svOtherLine', { manager: s.managerName, club: s.club, season: seasonLabel(s.season), week: s.week })}</div>
                 </div>
-                <button className="btn ghost slot-act" style={{ fontSize: '0.75rem' }} onClick={() => void doLoad(s.slot)}>{t('world.svLoad')}</button>
+                {s.slot !== saveSlot && <button className="btn ghost slot-act" style={{ fontSize: '0.75rem' }} onClick={() => void doLoad(s.slot)}>{t('world.svLoad')}</button>}
               </div>
             </div>
           ))}

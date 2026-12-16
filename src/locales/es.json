@@ -4012,6 +4012,8 @@
   "svSlotB": "Ranura B",
   "svSlotC": "Ranura C",
   "svSlotD": "Ranura D",
+  "svSlotImported": "Carrera importada",
+  "svSlotImportedN": "Carrera importada {n}",
   "svSure": "¿Seguro?",
   "svSure_w": "¿Segura?",
   "svUnreadable": "No se pudo leer ese archivo. ¿Seguro que es una partida de PHASE: Rugby Manager?",
