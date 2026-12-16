@@ -4102,6 +4102,8 @@
   "stopNoTry": "Ensayo anulado",
   "stopTackle": "Placaje salvador",
   "stopTurnover": "Balón recuperado",
+  "stopIntercept": "Interceptado",
+  "stopKnockOn": "Avant",
   "saveTackle": "{player} llega a tiempo y hace el placaje antes de la línea. Ensayo salvado.",
   "saveTackleTeam": "{team} se reorganizan y frenan al portador antes de la línea. Ensayo salvado.",
   "closeLevel": "Empate",
@@ -9842,7 +9844,9 @@
   "hlKey": "Clave",
   "hlExtended": "Ampliadas",
   "hlKeySub": "El campo muestra los ensayos, y las patadas y los ataques al final de un partido igualado.",
-  "hlExtendedSub": "El campo muestra ensayos, patadas a palos y entradas en el 22."
+  "hlExtendedSub": "El campo muestra ensayos, patadas a palos y entradas en el 22.",
+  "hlKeySubDef": "El campo muestra los ensayos, los balones retenidos, y las patadas, los ataques y los placajes salvadores al final de un partido igualado.",
+  "hlExtendedSubDef": "El campo muestra ensayos, patadas a palos, entradas en el 22 y las grandes paradas de la defensa: placajes salvadores, recuperaciones en el 22, intercepciones y avants que cuestan caro."
  },
  "mem": {
   "howReleased": "Liberaste a {player} en {season}.",
@@ -9883,6 +9887,40 @@
   "agentsSubj": "Los agentes hablan de tu palabra",
   "agents": "Entre agentes todo se sabe. La historia que circula en este mercado es la promesa que le rompiste a {player} en {club}, y quien se plantea fichar por ti pide más dinero por adelantado antes de fiarse de tu palabra."
  },
+ "hltip": {
+  "title": "Cuánto ves del partido",
+  "body": "El engranaje abre los ajustes del partido. Jugadas destacadas: Clave muestra los grandes momentos, Ampliadas añade patadas, rupturas y la defensa que salva ensayos. Relato completo narra cada minuto.",
+  "show": "Enséñamelo",
+  "close": "Entendido"
+ },
+ "hldef": {
+  "trysaver1": "{player} llega a tiempo. Ensayo salvado.",
+  "trysaver2": "Placaje desesperado de {player}, y {team} aguanta.",
+  "trysaver3": "{player} lo derriba antes de la línea. Hoy no.",
+  "trysaverTeam1": "Frenado antes de la línea. {team} sobrevive.",
+  "trysaverTeam2": "{team} se mantiene firme en su propia línea.",
+  "trysaverTeam3": "Por centímetros, y {team} lo impide.",
+  "turnover1": "{player} recupera el balón en el 22 de {team}.",
+  "turnover2": "Balón para {team}, y quien lo ganó fue {player}.",
+  "turnover3": "{player} recupera el balón con la línea amenazada.",
+  "turnoverTeam1": "Balón para {team}, en lo más hondo de su 22.",
+  "turnoverTeam2": "{team} recupera el balón con la línea amenazada.",
+  "turnoverTeam3": "La ocasión se fue, y el balón es de {team}.",
+  "intercept1": "{player} lee el pase y lo intercepta. Peligro superado para {team}.",
+  "intercept2": "Interceptado por {player}, y se acabó el ataque.",
+  "interceptTeam1": "{team} lee el pase y lo intercepta. Peligro superado.",
+  "interceptTeam2": "Interceptado por {team}, y se acabó el ataque.",
+  "heldup1": "{player} se mete debajo. Retenido, y {team} sobrevive.",
+  "heldup2": "Pasa la línea, pero {player} impide que el balón toque el suelo.",
+  "heldup3": "Retenido por {player}. Un ensayo salvado.",
+  "heldupTeam1": "Retenido tras la línea. {team} sobrevive.",
+  "heldupTeam2": "Cuerpos bajo el balón, y {team} aguanta.",
+  "heldupTeam3": "No hay apoyo. {team} lo impide.",
+  "knockon1": "{player} comete un avant con la línea a la vista. Ocasión perdida.",
+  "knockon2": "Se le cae a {player} en el 22, y {team} se salva.",
+  "knockonTeam1": "Avant en el 22, y {team} se salva.",
+  "knockonTeam2": "El balón va hacia delante con la línea a la vista. {team} respira."
+ },
  "hl": {
   "try": "¡ENSAYO!",
   "review": "REVISIÓN TMO",
@@ -9891,7 +9929,9 @@
   "good": "DENTRO",
   "wide": "FUERA",
   "turnover": "RECUPERACIÓN",
-  "saved": "PLACAJE SALVADOR"
+  "saved": "PLACAJE SALVADOR",
+  "intercept": "INTERCEPTADO",
+  "knockon": "AVANT"
  },
  "compName": {
   "prem": "Premier Division inglesa",

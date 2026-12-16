@@ -61,6 +61,17 @@
  *                  winner in the Elite 14 next season (season.ts, rollover).
  *                  Off: 13th is safe, as in 1.9.22. A save keeps a match already
  *                  drawn either way.
+ *   defHighlights  the defence's moments as highlights (Craig, 16 Dec, from a
+ *                  fan's note: "stopping break throughs or tackles that are try
+ *                  saving in the corner and knock ons"): try-saving tackles, a
+ *                  turnover won in the own 22, an interception that stops an
+ *                  attack, held up, and a knock-on that ends an attack in the
+ *                  22 (Extended only), read off the engine's own lines
+ *                  (game/defmoments.ts), on the pitch, in the highlights ticker
+ *                  and with a line of their own; and the one-time tip at the
+ *                  first match about Key, Extended and Full commentary.
+ *                  Presentation only: no result changes. Off: 1.9.22's
+ *                  highlights and no tip.
  *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
@@ -91,6 +102,7 @@ export interface Release2 {
   brand: boolean
   tablesV2: boolean
   eliteAccess: boolean
+  defHighlights: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -103,7 +115,8 @@ export interface Release2 {
  *  first step that moves results. `step3raw` is step3 with the tuning off,
  *  2.0's weather as recorded on 15 Dec, kept to compare against. The tables
  *  page like FM's (tablesV2, 16 Dec) and the Elite 14 access match
- *  (eliteAccess) come with step3 and stay off before it. */
+ *  (eliteAccess) come with step3 and stay off before it, and so do the
+ *  defence's highlights (defHighlights, 16 Dec), which step3raw leaves off. */
 export const RELEASE2_PRESETS = {
   full: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -112,6 +125,7 @@ export const RELEASE2_PRESETS = {
     brand: true,
     tablesV2: true,
     eliteAccess: true,
+    defHighlights: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -120,6 +134,7 @@ export const RELEASE2_PRESETS = {
     brand: true,
     tablesV2: false,
     eliteAccess: false,
+    defHighlights: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -128,6 +143,7 @@ export const RELEASE2_PRESETS = {
     brand: true,
     tablesV2: false,
     eliteAccess: false,
+    defHighlights: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -136,6 +152,7 @@ export const RELEASE2_PRESETS = {
     brand: true,
     tablesV2: true,
     eliteAccess: true,
+    defHighlights: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -144,6 +161,7 @@ export const RELEASE2_PRESETS = {
     brand: true,
     tablesV2: true,
     eliteAccess: true,
+    defHighlights: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

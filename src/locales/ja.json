@@ -3913,6 +3913,8 @@
   "stopNoTry": "ノートライ",
   "stopTackle": "トライを防ぐタックル",
   "stopTurnover": "ターンオーバー",
+  "stopIntercept": "インターセプト",
+  "stopKnockOn": "ノックオン",
   "saveTackle": "{player}が戻ってラインの手前でタックル。トライを防いだ。",
   "saveTackleTeam": "{team}が戻ってラインの手前でボールキャリアを止める。トライを防いだ。",
   "closeLevel": "同点",
@@ -9430,7 +9432,9 @@
   "hlKey": "主要",
   "hlExtended": "拡張",
   "hlKeySub": "トライの場面と、僅差の終盤のキックと攻撃をピッチで表示する。",
-  "hlExtendedSub": "トライ、ゴールキック、22m侵入をピッチで表示する。"
+  "hlExtendedSub": "トライ、ゴールキック、22m侵入をピッチで表示する。",
+  "hlKeySubDef": "トライとヘルドアップ、僅差の終盤のキック、攻撃、トライセーブタックルをピッチで表示する。",
+  "hlExtendedSubDef": "トライ、ゴールキック、22m侵入に加え、守備の大きな場面（トライセーブタックル、22m内のターンオーバー、インターセプト、痛いノックオン）をピッチで表示する。"
  },
  "mem": {
   "howReleased": "君は{season}シーズンに{player}を放出した。",
@@ -9469,6 +9473,40 @@
   "agentsSubj": "代理人たちの噂：君の言葉の重み",
   "agents": "代理人の間では何でも伝わる。この移籍期間に出回っている話は、君が{club}で{player}に対して破った約束のことだ。君のもとへの移籍を考える選手たちは、君の言葉を信じる前に、より多くの前払いを求めている。"
  },
+ "hltip": {
+  "title": "試合をどこまで見るか",
+  "body": "歯車で試合設定を開ける。ハイライトは「主要」で大きな場面を、「拡張」でキック、ブレイク、トライを防ぐ守備も表示する。「フル実況」は毎分を伝える。",
+  "show": "設定を見る",
+  "close": "了解"
+ },
+ "hldef": {
+  "trysaver1": "{player}が間に合った。トライを防いだ。",
+  "trysaver2": "{player}の捨て身のタックルで{team}が耐える。",
+  "trysaver3": "{player}がラインの手前で倒す。今日はやらせない。",
+  "trysaverTeam1": "ラインの手前で止めた。{team}がしのぐ。",
+  "trysaverTeam2": "{team}が自陣ゴール前で踏ん張る。",
+  "trysaverTeam3": "あと数センチ、{team}が守り切る。",
+  "turnover1": "{player}が{team}の22m内でボールを奪い返す。",
+  "turnover2": "{team}ボール。奪ったのは{player}だ。",
+  "turnover3": "ゴールライン目前、{player}がターンオーバー。",
+  "turnoverTeam1": "{team}ボール。自陣22mの奥深くで奪い返した。",
+  "turnoverTeam2": "ゴールライン目前、{team}がボールを奪い返す。",
+  "turnoverTeam3": "チャンスは消えた。ボールは{team}へ。",
+  "intercept1": "{player}が読んでインターセプト。{team}は危機を脱した。",
+  "intercept2": "{player}がインターセプト。攻撃はここで終わり。",
+  "interceptTeam1": "{team}が読んでインターセプト。危機を脱した。",
+  "interceptTeam2": "{team}がインターセプト。攻撃はここで終わり。",
+  "heldup1": "{player}が下に入る。ヘルドアップで{team}がしのぐ。",
+  "heldup2": "ラインは越えたが、{player}がボールを地面に着けさせない。",
+  "heldup3": "{player}のヘルドアップ。トライを防いだ。",
+  "heldupTeam1": "ゴールライン上でヘルドアップ。{team}がしのぐ。",
+  "heldupTeam2": "ボールの下に体を入れ、{team}が耐える。",
+  "heldupTeam3": "グラウンディングなし。{team}が守り切る。",
+  "knockon1": "ゴールを目前に{player}がノックオン。チャンスを逃す。",
+  "knockon2": "22m内で{player}が落球。{team}は命拾い。",
+  "knockonTeam1": "22m内でノックオン。{team}は命拾い。",
+  "knockonTeam2": "ゴールを目前にボールが前へ。{team}はひと息つく。"
+ },
  "hl": {
   "try": "トライ！",
   "review": "TMO確認",
@@ -9477,7 +9515,9 @@
   "good": "成功",
   "wide": "失敗",
   "turnover": "ターンオーバー",
-  "saved": "トライセーブ"
+  "saved": "トライセーブ",
+  "intercept": "インターセプト",
+  "knockon": "ノックオン"
  },
  "compName": {
   "prem": "イングランド・プレミアディビジョン",

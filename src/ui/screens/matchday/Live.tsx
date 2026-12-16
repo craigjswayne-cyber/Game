@@ -23,6 +23,8 @@ import { readMatchPrefs, writeMatchPrefs, setMatchScreen, SLOW_NOTE, type MatchP
 import { canDraw } from '../../../world/device'
 import { AdSlot } from '../../AdSlot'
 import { HighlightClip, buildClip, nextMoment, tokenColor, type ClipSpec } from '../../HighlightClip'
+import { defLineFor } from '../../highlight/defline'
+import { HlTip } from './HlTip'
 import { offShirts } from '../../highlight/build'
 import { sortTable } from '../../../game/schedule'
 import { kitColours, kitInk, pageSpares } from '../../kit'
@@ -380,7 +382,9 @@ export function Live() {
     const spec = buildClip(events, nx.at, nx.kind, fixture.homeId, shirtOf,
       { home: [hc[0], hc[1] ?? white], away: [ac[0], ac[1] ?? white] },
       { try: t('hl.try'), review: t('hl.review'), notry: t('hl.notry'), good: t('hl.good'), wide: t('hl.wide'),
-        turnover: t('hl.turnover'), saved: t('hl.saved'), heldup: t('hl.heldup') },
+        turnover: t('hl.turnover'), saved: t('hl.saved'), heldup: t('hl.heldup'),
+        // the defence's moments (release2 defHighlights): their banner and their own line
+        intercept: t('hl.intercept'), knockon: t('hl.knockon'), defLine: defLineFor(t, id => teamShort(game, id)) },
       pid => (pid != null ? game.players[pid]?.name : undefined),
       (home, shirt) => { const id = (home ? ctx.home : ctx.away).lineup[shirt - 1]; return id != null ? game.players[id]?.a.pac : undefined },
       // how each side attacks and defends, for the clip's shapes (1.8.2): the
@@ -525,6 +529,8 @@ export function Live() {
     <div className={`live-wrap${prefs.bigText ? ' big-text' : ''}`}>
       <MatchAnnouncer game={game} shown={shown} homeId={fixture.homeId} awayId={fixture.awayId} />
       {/* the 3D ground handed this match over because the phone could not keep up (Live3D) */}
+      {/* the first match's tip: where Key, Extended and Full commentary are (2.0.0) */}
+      {!done && <HlTip where="classic" onShow={() => { setDrawer(false); setSettings(true) }} />}
       {slowNote && (
         <button type="button" className="card" data-slow-note onClick={() => setSlowNote(false)}
           style={{ display: 'block', width: 'calc(100% - 24px)', textAlign: 'left', fontSize: '0.8125rem', ...acc('var(--gold)') }}>
@@ -946,11 +952,11 @@ export function Live() {
             <div className="set-label">{t('mset.highlights')}</div>
             <div className="btn-row ms-seg">
               <button className={`btn ${prefs.highlights === 'key' ? 'gold' : 'ghost'}`} style={{ flex: 1 }}
-                title={t('mset.hlKeySub')} onClick={() => setPref({ highlights: 'key' })}>{t('mset.hlKey')}</button>
+                title={t((R2.defHighlights ? 'mset.hlKeySubDef' : 'mset.hlKeySub'))} onClick={() => setPref({ highlights: 'key' })}>{t('mset.hlKey')}</button>
               <button className={`btn ${prefs.highlights === 'extended' ? 'gold' : 'ghost'}`} style={{ flex: 1 }}
-                title={t('mset.hlExtendedSub')} onClick={() => setPref({ highlights: 'extended' })}>{t('mset.hlExtended')}</button>
+                title={t((R2.defHighlights ? 'mset.hlExtendedSubDef' : 'mset.hlExtendedSub'))} onClick={() => setPref({ highlights: 'extended' })}>{t('mset.hlExtended')}</button>
             </div>
-            <div className="ms-note">{t(prefs.highlights === 'key' ? 'mset.hlKeySub' : 'mset.hlExtendedSub')}</div>
+            <div className="ms-note">{t(prefs.highlights === 'key' ? (R2.defHighlights ? 'mset.hlKeySubDef' : 'mset.hlKeySub') : (R2.defHighlights ? 'mset.hlExtendedSubDef' : 'mset.hlExtendedSub'))}</div>
             {/* THE GROUND OR THIS SCREEN (2.0): offered only where the ground can be drawn,
                 and taken up from the line he has read (MatchDay.tsx swaps the two) */}
             {R2.match3d && canDraw() && !done && <>

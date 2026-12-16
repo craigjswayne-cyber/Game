@@ -59,6 +59,9 @@ import type { LiveCtx } from '../../game/matchEngine'
 import type { Runner } from './runner'
 import { createTouchline, type Touchline, type TouchActions } from './touchline'
 import { isHighlight } from '../../game/highlights'
+import { R2 } from '../../game/release2'
+import { defMomentAt } from '../../game/defmoments'
+import { defLineFor } from '../../ui/highlight/defline'
 import { refFor } from '../../game/match/referee'
 import { surname } from '../../game/surname'
 import { isStoppage } from '../../game/stoppage'
@@ -233,7 +236,8 @@ const shirtOf = (pid?: number) => {
   return undefined
 }
 const labels = { try: tr('hl.try'), review: tr('hl.review'), notry: tr('hl.notry'), good: tr('hl.good'), wide: tr('hl.wide'),
-  turnover: tr('hl.turnover'), saved: tr('hl.saved'), heldup: tr('hl.heldup') }
+  turnover: tr('hl.turnover'), saved: tr('hl.saved'), heldup: tr('hl.heldup'),
+  intercept: tr('hl.intercept'), knockon: tr('hl.knockon'), defLine: defLineFor(tr, id => sideName(id)) }
 const clips: { at: number; spec: ClipSpec; len: number }[] = []
 /** the line of the final whistle: anything after it (a knockout's extra time and
  *  kicks, store/live.ts settleKnockout) is told as commentary, never drawn */
@@ -280,7 +284,9 @@ const sideIdOf = (home: boolean) => home ? mfx.homeId : mfx.awayId
  *  try-saving tackle (named when the defence's next line names the tackler),
  *  the ball won back on the line, or a try ruled out upstairs. `line` is the
  *  commentary line that says so, shown with the moment as a key line. */
-interface Stop { word: string; name: string; home: boolean; line: number; kind: 'heldup' | 'notry' | 'tackle' | 'turnover' }
+interface Stop { word: string; name: string; home: boolean; line: number; kind: 'heldup' | 'notry' | 'tackle' | 'turnover' | 'intercept' | 'knockon'
+  /** the defence's moment in its own words (release2 defHighlights): the notice's line, and the commentary's */
+  say?: string }
 const STOP_TACKLE = /^comm\.(defHit\d|defSet\d+)$/
 const STOP_TURN = /^comm\.(flav3|flav16|pbpRuck\d+|interceptCaught\d|howler[35])$/
 /** an attack line that itself says the carrier was stopped at the line */
@@ -295,6 +301,18 @@ function stopOf(c: { at: number; spec: ClipSpec }): Stop | null {
       if ((anySide || x.teamId === defId) && re.test(x.k ?? '')) return { name: x.teamId === defId ? x.playerName : undefined, line: k }
     }
     return null
+  }
+  // THE DEFENCE'S MOMENTS (2.0.0, game/defmoments.ts): what the engine's line
+  // says the defence did, with a line of its own for the notice and the feed
+  const dm = R2.defHighlights && (c.spec.kind === 'attack' || c.spec.kind === 'heldup') ? defMomentAt(events, c.at, mfx.homeId) : null
+  if (dm) {
+    const say = labels.defLine(dm, c.at)
+    // (a knock-on is the attack's: the man who dropped it, or his side)
+    const name = dm.kind === 'knockon' ? dm.player ?? sideName(dm.atkId) : dm.player ?? sideName(defId)
+    const kind: Stop['kind'] = dm.kind === 'trysaver' ? 'tackle' : dm.kind
+    const word = tr(dm.kind === 'trysaver' ? 'world.stopTackle' : dm.kind === 'turnover' ? 'world.stopTurnover' : dm.kind === 'heldup' ? 'world.stopHeldUp'
+      : dm.kind === 'intercept' ? 'world.stopIntercept' : 'world.stopKnockOn')
+    return { word, name, home: defHome, line: c.at, kind, say }
   }
   if (c.spec.kind === 'heldup') return { word: tr('world.stopHeldUp'), name: e.playerName ?? sideName(defId), home: defHome, line: c.at, kind: 'heldup' }
   if (c.spec.kind === 'notry') return { word: tr('world.stopNoTry'), name: sideName(defId), home: defHome, line: c.at, kind: 'notry' }
@@ -954,8 +972,9 @@ function celebrate(word: string, ours = true, who?: { name?: string; min?: numbe
  *  marked in the defending side's kit colour: "No try", then how and who, as the
  *  1.9.20 screen would say it. A turnover won in the 22 says just that. */
 function stopNotice(st: Stop, min: number) {
-  const head = st.kind === 'turnover' ? st.word : tr('world.stopNoTry')
-  const how = st.kind === 'turnover' || st.kind === 'notry' ? '' : `${st.word} · `
+  const own = st.kind === 'turnover' || st.kind === 'intercept' || st.kind === 'knockon'
+  const head = own ? st.word : tr('world.stopNoTry')
+  const how = own || st.kind === 'notry' ? '' : `${st.word} · `
   // the side's readable colour on the glass (kit.ts statColours; a Test's shirt with its edge)
   const side = TC ? TC[st.home ? 'home' : 'away'] : null
   note('notice', { kind: st.kind, home: st.home, name: st.name })
@@ -1031,7 +1050,7 @@ const halfAhead = (i: number) => !restarted && i > 0 && i < events.length && sec
 function nextKey(i: number, end: number): number {
   for (let k = i; k < end; k++) {
     if (halfAhead(k)) return k
-    if (isHighlight(events, k, mfx.homeId)) return k
+    if (isHighlight(events, k, mfx.homeId, levelNow())) return k
   }
   return end
 }
@@ -1078,7 +1097,7 @@ function enterClip(i: number, from = clips[i].at) {
   shownTo = -1; showLines(Math.max(0, clipFrom - 1))
   const e = events[clips[i].at]
   // (the side with the ball: a held-up line is the defence's, the moment the attack's)
-  const side = sideName(clips[i].spec.kind === 'heldup' ? sideIdOf(clips[i].spec.attackHome) : e?.teamId === mfx.homeId ? mfx.homeId : mfx.awayId)
+  const side = sideName(clips[i].spec.kind === 'heldup' || (R2.defHighlights && clips[i].spec.kind === 'attack') ? sideIdOf(clips[i].spec.attackHome) : e?.teamId === mfx.homeId ? mfx.homeId : mfx.awayId)
   // every moment says what it is, so two kicks in a row never look like one kick twice
   tag.innerHTML = `<b>${e?.min ?? 0}'</b><span>${side} · ${tr(KIND_WORD[e?.type ?? ''] ?? (clips[i].spec.kind === 'kick' ? 'world.mKickGoal' : 'world.mAttack'))}</span>${tights[i] ? `<i class="tight">${tr('world.tightCall')}</i>` : ''}`
   tag.classList.toggle('is-tight', tights[i])
@@ -1260,9 +1279,9 @@ function callMoment(i: number) {
     stopNotice(st, e?.min ?? 0)
     // and the commentary reacts to it: a tackle that saved a try says so (the engine's
     // own line for it is a plain tackle, or none at all)
-    if (st.kind === 'tackle') {
+    if (st.kind === 'tackle' || st.say) {
       const named = st.name !== sideName(sideIdOf(st.home))
-      const text = named ? tr('world.saveTackle', { player: st.name }) : tr('world.saveTackleTeam', { team: st.name })
+      const text = st.say ?? (named ? tr('world.saveTackle', { player: st.name }) : tr('world.saveTackleTeam', { team: st.name }))
       const fake = { min: e?.min ?? 0, type: 'SAVE', teamId: sideIdOf(st.home), text } as unknown as MatchEvent
       feedTo(feed, [lineRow(fake, -1000 - i, 'card glass key')])
     }
@@ -1464,7 +1483,7 @@ root.querySelector('[data-act=speed]')!.addEventListener('click', () => {
 let touch: Touchline | undefined = undefined
 /** a replacement asked for in play, waiting on the next stoppage (below) */
 let subAsk = false
-touch = createTouchline({ g, runner, actions: o.actions, match: $('.match'), pause: setPaused, changed: () => { buildClips(); touch?.status() }, waiting: () => subAsk })
+touch = createTouchline({ g, runner, actions: o.actions, match: $('.match'), pause: setPaused, changed: () => { buildClips(); touch?.status() }, waiting: () => subAsk, askSquad: o.subsAtStoppage ? () => squadTap(true) : undefined })
 // the match menu: the game's own (line-ups, the room, who did what)
 /** PLAY ON TO THE STOPPAGE (1.9.21, store toStoppage; feedback of 8 Dec 2026:
  *  "if you make a change before, you already know who gets the yellow"). The
@@ -1514,8 +1533,12 @@ function showAsk() {
   touch?.status()
 }
 function openBench() { toStoppage(); touch?.openSquad() }
-$('[data-act=squad]').addEventListener('click', () => {
+/** a tap on Squad, or on the assistant's note about a tiring man (`keep`: the note
+ *  only ever asks, it never takes an ask back). Every way in to the bench in play
+ *  comes through here (QA E3: the note used to open it at once, mid-phase). */
+function squadTap(keep = false) {
   if (o.subsAtStoppage && !touch?.busy() && htHold <= 0 && !deadBall()) {
+    if (keep && subAsk) return
     subAsk = !subAsk
     askAt = storyAt
     if (subAsk && paused) setPaused(false)
@@ -1524,7 +1547,8 @@ $('[data-act=squad]').addEventListener('click', () => {
   }
   if (subAsk) { subAsk = false; showAsk() }
   openBench()
-})
+}
+$('[data-act=squad]').addEventListener('click', () => squadTap())
 /** each frame: an ask waiting on the ball going dead (a sheet of the match's own, half
  *  time or an injury, answers it: each has the replacements in it) */
 function askAtStop() {
@@ -1719,6 +1743,9 @@ if (o.probe) {
     at: () => storyAt,
     length: () => events.length,
     mode: () => mode,
+    /** the ball is dead now (the Squad puck opens the bench at once), and line i stops the game (scripts/subsstopprobe.mjs) */
+    dead: () => deadBall(),
+    stopLine: (i: number) => isStoppage(events[i]),
     busy: () => !!touch?.busy() || !!walk?.busy(),
     half: () => htHold > 0,
     toStop: () => { walk?.cancel(); while (!runner.stop()) playOn(events.length + 20); clearHalfTime(); mode = 'story'; storyAt = events.length; ci = clips.length; restarted = restarted || secondHalfAt(events[storyAt - 1]?.min ?? 0); story(storyAt - 1); $('.match').classList.add('story-on') },

@@ -90,7 +90,9 @@ for (const seed of SEEDS) {
       } else {
         const top = Math.max(at, c.stopLine ?? -1)
         if (x.k >= 0 && (x.k < at || x.k > top)) flag(seed, 'line after the call is not the moment', { at, k: x.k, text: x.text })
-        if (x.k <= -1000 && c.stop !== 'tackle') flag(seed, 'a try-saving line for a moment that is not a tackle', { x })
+        // (2.0.0, release2 defHighlights: each of the defence's moments has a line of its own
+        // too, held up, a turnover, an interception or a knock-on; never a TMO's no try)
+        if (x.k <= -1000 && !['tackle', 'heldup', 'turnover', 'intercept', 'knockon'].includes(c.stop)) flag(seed, 'a defence\'s line for a moment that is not the defence\'s', { x })
         if (x.score !== scoreTo(top)) flag(seed, 'score after the call is not the moment\'s', { want: scoreTo(top), got: x.score })
         if (e && (c.kind === 'try' || c.kind === 'kick') && e.pts && e.team !== (c.attackHome ? f.homeId : f.awayId)) flag(seed, 'the scoring line names the other side', { x, c })
         if (c.kind === 'kick' && x.t > x.given + 0.35) flag(seed, 'the kick was told late', { t: x.t, given: x.given })

@@ -2,6 +2,7 @@
 
 import type { AtkStyle, DefStyle } from '../clipPlays'
 import type { KickEnd } from './goalkick'
+import type { DefMoment } from '../../game/defmoments'
 
 /** 'heldup' (1.9.1): a maul driven over the line and held up, no try */
 export type ClipKind = 'try' | 'review' | 'notry' | 'kick' | 'attack' | 'heldup'
@@ -95,4 +96,9 @@ export const secondHalfAt = (min: number): boolean => min > 40
 export interface ClipLabels {
   try: string; review: string; notry: string; good: string; wide: string
   turnover: string; saved: string; heldup: string
+  /** the defence's moments (release2 defHighlights, game/defmoments.ts): the
+   *  banner for a pass picked off and for a costly knock-on (absent: turnover),
+   *  and the moment's own line under it (absent: the man's name) */
+  intercept?: string; knockon?: string
+  defLine?: (m: DefMoment, at: number) => string
 }

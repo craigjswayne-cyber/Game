@@ -4114,6 +4114,8 @@
   "stopNoTry": "Meta annullata",
   "stopTackle": "Placcaggio salva-meta",
   "stopTurnover": "Pallone recuperato",
+  "stopIntercept": "Intercetto",
+  "stopKnockOn": "In avanti",
   "saveTackle": "{player} arriva in tempo e placca il portatore prima della linea. Meta salvata.",
   "saveTackleTeam": "{team} rientrano e fermano il portatore prima della linea. Meta salvata.",
   "closeLevel": "In parità",
@@ -9905,7 +9907,9 @@
   "hlKey": "Principali",
   "hlExtended": "Estesi",
   "hlKeySub": "Il campo mostra le mete, e i calci e gli attacchi nel finale di una partita equilibrata.",
-  "hlExtendedSub": "Il campo mostra mete, calci piazzati e ingressi nei 22."
+  "hlExtendedSub": "Il campo mostra mete, calci piazzati e ingressi nei 22.",
+  "hlKeySubDef": "Il campo mostra le mete, i palloni tenuti, e i calci, gli attacchi e i placcaggi salva-meta nel finale di una partita equilibrata.",
+  "hlExtendedSubDef": "Il campo mostra mete, calci piazzati, ingressi nei 22 e i grandi stop della difesa: placcaggi salva-meta, palloni recuperati nei 22, intercetti e in avanti che costano cari."
  },
  "mem": {
   "howReleased": "Hai svincolato {player} nella stagione {season}.",
@@ -9946,6 +9950,40 @@
   "agentsSubj": "Gli agenti parlano della tua parola",
   "agents": "Tra agenti tutto si sa. La storia che gira in questa finestra di mercato è la promessa infranta con {player} ai tempi di {club}, e chi valuta un trasferimento da te chiede più soldi in anticipo prima di fidarsi della tua parola."
  },
+ "hltip": {
+  "title": "Quanto vedi della partita",
+  "body": "L'ingranaggio apre le impostazioni partita. Momenti salienti: Principali mostra i grandi momenti, Estesi aggiunge calci, break e la difesa che salva la meta. Cronaca completa racconta ogni minuto.",
+  "show": "Mostrami",
+  "close": "Ho capito"
+ },
+ "hldef": {
+  "trysaver1": "{player} arriva in tempo. Meta salvata.",
+  "trysaver2": "Placcaggio disperato di {player}, e {team} resiste.",
+  "trysaver3": "{player} lo abbatte prima della linea. Non oggi.",
+  "trysaverTeam1": "Fermato prima della linea. {team} si salva.",
+  "trysaverTeam2": "{team} tiene duro sulla propria linea.",
+  "trysaverTeam3": "Per pochi centimetri, e {team} resiste.",
+  "turnover1": "{player} recupera il pallone nei 22 di {team}.",
+  "turnover2": "Pallone a {team}, e a vincerlo è stato {player}.",
+  "turnover3": "{player} recupera il pallone con la linea in pericolo.",
+  "turnoverTeam1": "Pallone a {team}, in fondo ai propri 22.",
+  "turnoverTeam2": "{team} recupera il pallone con la linea in pericolo.",
+  "turnoverTeam3": "L'occasione è sfumata, e il pallone è di {team}.",
+  "intercept1": "{player} legge il passaggio e lo intercetta. Pericolo scampato per {team}.",
+  "intercept2": "Intercettato da {player}, e l'attacco è finito.",
+  "interceptTeam1": "{team} legge il passaggio e lo intercetta. Pericolo scampato.",
+  "interceptTeam2": "Intercettato da {team}, e l'attacco è finito.",
+  "heldup1": "{player} si infila sotto. Pallone tenuto, e {team} si salva.",
+  "heldup2": "Oltre la linea, ma {player} tiene il pallone lontano dall'erba.",
+  "heldup3": "Pallone tenuto da {player}. Una meta salvata.",
+  "heldupTeam1": "Pallone tenuto oltre la linea. {team} si salva.",
+  "heldupTeam2": "Corpi sotto il pallone, e {team} resiste.",
+  "heldupTeam3": "Niente schiacciata. {team} resiste.",
+  "knockon1": "{player} commette un in avanti con la linea a portata. Occasione persa.",
+  "knockon2": "Il pallone sfugge a {player} nei 22, e {team} la scampa.",
+  "knockonTeam1": "In avanti nei 22, e {team} la scampa.",
+  "knockonTeam2": "Il pallone va in avanti con la linea a portata. {team} respira."
+ },
  "hl": {
   "try": "META!",
   "review": "CONTROLLO TMO",
@@ -9954,7 +9992,9 @@
   "good": "DENTRO",
   "wide": "FUORI",
   "turnover": "TURNOVER",
-  "saved": "SALVATAGGIO"
+  "saved": "SALVATAGGIO",
+  "intercept": "INTERCETTO",
+  "knockon": "IN AVANTI"
  },
  "compName": {
   "prem": "Premier Division inglese",

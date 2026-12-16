@@ -23,6 +23,7 @@
  */
 import { R2 } from './release2'
 import type { MatchEvent } from './model'
+import { defMomentAt, isBigDef } from './defmoments'
 
 const ALWAYS = new Set<MatchEvent['type']>(['TRY', 'PEN', 'DG', 'YC', 'RC', 'HT', 'BRK', 'FT'])
 const USUAL = new Set<MatchEvent['type']>(['CON', 'INJ'])
@@ -40,8 +41,11 @@ export function tensionAt(events: MatchEvent[], i: number): Tension {
 }
 
 /** Is line i worth stopping the Highlights ticker for? homeId says which way
- *  the field runs: fld 0 is the home side's own line, 100 the away side's. */
-export function isHighlight(events: MatchEvent[], i: number, homeId: string): boolean {
+ *  the field runs: fld 0 is the home side's own line, 100 the away side's.
+ *  `level` is Match settings' highlight level, read only for the defence's
+ *  moments (release2 defHighlights, game/defmoments.ts): Extended stops on all
+ *  of them, Key on the biggest. */
+export function isHighlight(events: MatchEvent[], i: number, homeId: string, level: 'key' | 'extended' = 'key'): boolean {
   const e = events[i]
   if (!e) return false
   if (ALWAYS.has(e.type) || e.fx === 'TMO' || e.fx === 'NOTRY') return true
@@ -51,6 +55,12 @@ export function isHighlight(events: MatchEvent[], i: number, homeId: string): bo
   // rout it is one more stoppage nobody needs to see
   if (e.k === 'comm.maulHeldUp' || (R2.match3d && /^comm\.heldUp\d$/.test(e.k ?? ''))) return true
   if (USUAL.has(e.type)) return true
+  // THE DEFENCE'S MOMENTS (2.0.0, defmoments.ts): a try saved, the ball won
+  // back in the 22, a pass picked off, a knock-on that cost a chance
+  if (R2.defHighlights) {
+    const dm = defMomentAt(events, i, homeId)
+    if (dm && (level === 'extended' || isBigDef(events, i, dm))) return true
+  }
   if (tension !== 'close') return false
   // the build-up: the line before a try (a penalty goal's build-up is the
   // penalty itself, which is already a line of its own)...
