@@ -867,6 +867,10 @@
   --m3d-stop-lit: #b89040;
   --m3d-stop-deep: #7c5f22;
 }
+/* THE GROUNDS FROM ABOVE (GroundView.tsx, groundview.css): the badge and style chip ink
+   over the picture, the plot outlines and the shade over the scenery, night and day
+   alike, as the picture is the same */
+:root { --gv-ink: #fff; --gv-plot: #fff; --gv-calm: #0b1410; }
 /* MATCH SETTINGS ON THE GROUND (Live3D.tsx .m3d-set): the sheet is drawn at the app
    root, outside .m3d, so its glass colours are named here; the touchline's own
    (world/match/touchline.css), night and day alike, as the ground is */
