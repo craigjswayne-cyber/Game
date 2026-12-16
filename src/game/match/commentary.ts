@@ -6,6 +6,7 @@ import { clamp, hashString } from '../rng'
 import { MOVE_BY_ID, MOVE_MAKER, RED_ZONE, anyCall, callForTick, callsOf, launchOf, mixHash, moveEdge, moveFit, moveHash, moveMatchup, sayKey, type Launch } from '../moves'
 import { atkSay, defSay, moveAffinity } from '../styles'
 import { teamShort } from './selection'
+import { R2 } from '../release2'
 import type { SideCtx } from './side'
 import { DEF_HIT, DEF_SET, LATE_CHASE, LATE_HOLD, LATE_LEVEL, PBP_DEEP, PBP_MID, PBP_PHASES, PBP_RED, PBP_RUCK, PBP_WET, RESTART, SP_LINEOUT, SP_SCRUM, SP_SCRUM_UNCONTESTED, TERR_CAMPED, TERR_MIDDLE } from './lines'
 import { type LiveCtx, pushLine } from './live'
@@ -39,6 +40,13 @@ function remember(ctx: LiveCtx, k: string) {
   r.push(k)
   if (r.length > RECENT_LINES) r.shift()
 }
+/** THE VERB AGREES WITH THE CALL (QA audit N4, 16 Dec 2026). "The pods with
+ *  the back door has been grinding them down": three open-play calls read as
+ *  plurals (wide carries, edge runners, pods with the back door). The two
+ *  lines that hung a verb on the call's name are said in a wording that does
+ *  not, after the draw (commText). */
+const AGREED: Record<string, string> = { 'comm.shapeTry1': 'comm.shapeTry1b', 'comm.shapeMisfire2': 'comm.shapeMisfire2b' }
+const agreed = (k: string) => (R2.commText && AGREED[k]) || k
 export function said<T>(ctx: LiveCtx, xs: readonly T[]): T {
   const roll = ctx.crng()
   if (xs.length < 2 || typeof xs[0] !== 'string') return xs[Math.floor(roll * xs.length)]
@@ -311,7 +319,7 @@ export function describeMoveOutcome(state: GameState, ctx: LiveCtx, side: SideCt
   if (!ctx.detail) return
   const v = { team: teamShort(state, side.teamId), opp: teamShort(state, opp.teamId), move_k: sayKey(mv.id) }
   if (mv.gain < 0 && ctx.crng() < 0.5) {
-    if (mv.launch === 'open') colour(state, ctx, side, said(ctx, SHAPE_MISFIRE), v)
+    if (mv.launch === 'open') colour(state, ctx, side, agreed(said(ctx, SHAPE_MISFIRE)), v)
     else if (mv.maker) colour(state, ctx, side, said(ctx, MOVE_MISFIRE), { ...v, player: mv.maker.name }, mv.maker.id)
   } else if (mv.gain > 0.02 && mv.launch !== 'open' && mv.maker && ctx.crng() < 0.3) {
     colour(state, ctx, side, said(ctx, MOVE_GAIN), { ...v, player: mv.maker.name }, mv.maker.id)
@@ -364,7 +372,7 @@ export function moveTryLine(state: GameState, mt: NonNullable<LiveCtx['moveTry']
   const bank = MOVE_TRY[mt.launch]
   const move_k = sayKey(mt.id)
   if (!maker || maker.id === scorer.id) return { k: bank.self, v: { player: scorer.name, move_k } }
-  return { k: bank.lines[(min + scorer.id) % bank.lines.length], v: { player: scorer.name, maker: maker.name, move_k } }
+  return { k: agreed(bank.lines[(min + scorer.id) % bank.lines.length]), v: { player: scorer.name, maker: maker.name, move_k } }
 }
 const MOVE_TRY: Record<Launch, { self: string; lines: string[] }> = {
   lineout: { self: 'comm.moveTryLoSelf', lines: ['comm.moveTryLo1', 'comm.moveTryLo2', 'comm.moveTryLo3'] },
