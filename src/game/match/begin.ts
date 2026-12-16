@@ -30,6 +30,10 @@ import { type LiveCtx, pushLine, userDials } from './live'
 /** THE ACCESS MATCH'S DAY (see beginMatch): exported so the probe can show
  *  what each part does; the game never changes it. */
 export const accessDay = { tired: 0.25, momentum: 0.25, nerves: 0.10, swing: 0.15 }
+/** THE PREMIER PLAY-OFF'S DAY (release2 premPlayoff; QA M2b): the same four
+ *  parts for the Premier Division's bottom club at home to the Championship
+ *  winner (stage 'BAR' in the prem). Exported for scripts/premplayoffprobe.ts. */
+export const playoffDay = { tired: 0.12, momentum: 0.12, nerves: 0.10, swing: 0.12 }
 
 export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: boolean, userTeamId: string | null = state.userClubId): LiveCtx {
   const derby = isDerby(fx.homeId, fx.awayId)
@@ -142,15 +146,22 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   // Measured by scripts/accessprobe.ts --many over natural seasons: the Elite 2
   // side wins about a quarter to a third. Internationals are not a factor:
   // nobody from either club is in a summer squad that week (measured: none).
-  if (fx.stage === 'ACC' && R2.eliteAccess) {
-    const d = accessDay
+  // THE PREMIER PLAY-OFF (release2 premPlayoff; QA M2b, 16 Dec): the same
+  // day for England's one-off tie, the Premier Division's bottom club at home
+  // to the Championship winner. Left alone the top-flight side won 14 of 15
+  // (Worcester won the Championship 8 times and lost all 8); Craig wanted
+  // promotion ties closer, as with the access match. Only this fixture, and
+  // the swing is the fixture's own hash: no dice drawn anywhere else.
+  const accessLike = (fx.stage === 'ACC' && R2.eliteAccess) || (fx.stage === 'BAR' && fx.compId === 'prem' && R2.premPlayoff)
+  if (accessLike) {
+    const d = fx.stage === 'ACC' ? accessDay : playoffDay
     layer(home, 'attack', 1 - d.tired)
     layer(home, 'defence', 1 - d.tired)
     layer(away, 'attack', 1 + d.momentum)
     layer(away, 'defence', 1 + d.momentum)
     layer(home, 'breakdown', 1 - d.nerves)
     layer(home, 'card', 1 + d.nerves * 4)
-    const swing = (mulberry32(hashString(`acc:${state.season}:${fx.id}`))() * 2 - 1) * d.swing
+    const swing = (mulberry32(hashString(`${fx.stage === 'ACC' ? 'acc' : 'bar'}:${state.season}:${fx.id}`))() * 2 - 1) * d.swing
     layer(away, 'attack', 1 + swing)
     layer(away, 'defence', 1 + swing)
     layer(home, 'attack', 1 - swing)
