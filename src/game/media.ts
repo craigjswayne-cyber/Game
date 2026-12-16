@@ -44,7 +44,7 @@ export const PRESS_KEEP_WEEKS = 2
  *  saves written before this existed, and the screen renders the key. */
 type Q = { k: string; v?: Vars }
 
-function mk(state: GameState, q: Q, playerId: number | undefined, options: PressItem['options'], _rng: Rng): PressItem {
+function mk(state: GameState, q: Q, playerId: number | undefined, options: PressItem['options'], _rng: Rng, about?: number): PressItem {
   // THE OUTLET IS CHOSEN WITHOUT THE SHARED RNG (v1.2.2). It was pick(rng,
   // OUTLETS), one draw per candidate built - and most candidates are built
   // only to be discarded by the one-question-per-week draw. So every room
@@ -54,7 +54,9 @@ function mk(state: GameState, q: Q, playerId: number | undefined, options: Press
   // question's wording with zero stream footprint for exactly this reason;
   // the outlet follows the same rule. Deterministic on the week and the
   // question, so the same story still wears different mastheads.
-  let h = state.season * 31 + state.week * 7 + (playerId ?? 0) * 3
+  // A question about one match (its cards, its red card) wears the same masthead
+  // whichever week it is asked in: keyed on the match, not the week (QA MAJ-1).
+  let h = about != null ? about * 37 + (playerId ?? 0) * 3 : state.season * 31 + state.week * 7 + (playerId ?? 0) * 3
   for (let i = 0; i < q.k.length; i++) h = (h * 33 + q.k.charCodeAt(i)) >>> 0
   return {
     id: state.nextId++,
@@ -278,7 +280,7 @@ export function generatePress(state: GameState, rng: Rng) {
           opt({ morale: 0.6, board: 0, appeal: true, lk: 'press.banAppeal', rk: 'press.banAppealR' }),
           opt({ morale: -0.2, board: 0.4, lk: 'press.banAccept', rk: 'press.banAcceptR' }),
           opt({ morale: 0.8, board: -0.5, lk: 'press.banBlast', rk: 'press.banBlastR' }),
-        ], rng))
+        ], rng, f!.id))
       return
     }
   }
@@ -669,26 +671,54 @@ export function generatePress(state: GameState, rng: Rng) {
   }
 
   // discipline row: cards in the last match
-  const lastFx = [...state.fixtures].reverse().find(f =>
-    f.played && (f.homeId === club.id || f.awayId === club.id))
+  //
+  // THE CARDS ARE THE MAN'S OWN, AND THE MATCH IS THE LAST ONE (QA audit MAJ-1,
+  // 16 Dec 2026). The question read "Henry Pollock in the book again: 3 cards
+  // in one afternoon" when Pollock had one yellow and the three were the
+  // team's (Davison, Robbie Smith, Pollock), in a pre-season friendly three
+  // weeks before. Two things made that: the last match was found by its place
+  // in the fixtures array, where the friendlies sit after the league, so a
+  // friendly stayed "the last match" for weeks; and the count was the team's,
+  // hung on whichever man was carded last. And because nothing marked the
+  // match as asked about, the room came back to it week after week, under a
+  // new masthead each time. Now: the club's latest competitive match, played
+  // this week or last; "in the book again" only for a man carded twice or
+  // more in it, with his own count; the team's count otherwise; once per
+  // match, and the outlet keyed on the match, not the week.
+  const lastFx = state.fixtures
+    .filter(f => f.played && f.compId !== 'fr' && (f.homeId === club.id || f.awayId === club.id) &&
+      f.week <= state.week && state.week - f.week <= 1)
+    .sort((a, b) => b.week - a.week || b.id - a.id)[0]
   const carded = lastFx?.events?.filter(e =>
     (e.type === 'YC' || e.type === 'RC') && e.teamId === club.id && e.playerId != null) ?? []
-  if (carded.length >= 2 && rng() < 0.6) {
+  const askedAbout = lastFx != null && state.press.some(q => (q.qk ?? '').startsWith('press.cardsQ') && q.qv?.fx === lastFx.id)
+  if (lastFx && !askedAbout && carded.length >= 2 && rng() < 0.6) {
+    const own = new Map<number, number>()
+    for (const e of carded) own.set(e.playerId!, (own.get(e.playerId!) ?? 0) + 1)
+    // the man with most cards; on a tie, the one carded last
+    let repeat: { id: number; n: number; name: string } | null = null
+    for (const e of carded) {
+      const n = own.get(e.playerId!)!
+      if (n >= 2 && (!repeat || n >= repeat.n)) repeat = { id: e.playerId!, n, name: e.playerName ?? state.players[e.playerId!]?.name ?? '' }
+    }
     const ev = carded[carded.length - 1]
+    const named = repeat && repeat.name ? repeat : null
+    const k = named ? 'press.cardsQ2' : voice(10, ['press.cardsQ1', 'press.cardsQ3'])
+    const who = named ? { id: named.id, name: named.name } : { id: ev.playerId!, name: ev.playerName ?? '' }
     candidates.push(mk(state,
       {
-        k: voice(10, ['press.cardsQ1', 'press.cardsQ2', 'press.cardsQ3']),
+        k,
         v: {
-          n: carded.length, player: ev.playerName ?? '',
-          man_k: ev.playerName ? 'press.cardsNamed' : 'press.cardsYourMan',
-          Man_k: ev.playerName ? 'press.cardsNamed' : 'press.cardsYourManCap',
+          n: named ? named.n : carded.length, player: who.name, fx: lastFx.id,
+          man_k: who.name ? 'press.cardsNamed' : 'press.cardsYourMan',
+          Man_k: who.name ? 'press.cardsNamed' : 'press.cardsYourManCap',
         },
       },
-      ev.playerId, [
+      who.id, [
         opt({ morale: 0.8, board: -0.4, lk: 'press.cardsDefend', rk: 'press.cardsDefendR' }),
         opt({ morale: -0.6, board: 0.6, lk: 'press.cardsAddress', rk: 'press.cardsAddressR' }),
         opt({ morale: 0.4, board: -0.5, lk: 'press.cardsBlame', rk: 'press.cardsBlameR' }),
-      ], rng))
+      ], rng, lastFx.id))
   }
 
   // the new owner has landed: the room wants your first words on him
