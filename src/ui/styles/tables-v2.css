@@ -53,9 +53,16 @@
 .tv2-table th:nth-child(2), .tv2-table td:nth-child(2) { left: 30px; }
 .tv2-table th:nth-child(3), .tv2-table td:nth-child(3) { left: 46px; }
 .tv2-scroll.moved .tv2-table th:nth-child(3), .tv2-scroll.moved .tv2-table td:nth-child(3) { box-shadow: 6px 0 6px -4px rgba(0, 0, 0, .45); }
-/* the edge hint: the figures run on past the right-hand side */
+/* POINTS PINNED ON THE RIGHT (QA MIN-2, Craig 16 Dec: "names and points stay
+   visible"): at the biggest text on a 360 phone PTS and BP opened off the right
+   edge. Points now hold the right-hand side as the names hold the left, and the
+   figures in between slide under both. */
+.tv2-table th:last-child, .tv2-table td:last-child { position: sticky; right: 0; z-index: 1; background: var(--surface-1); }
+.tv2-table thead th:last-child { z-index: 3; }
+.tv2-scroll.more .tv2-table th:last-child, .tv2-scroll.more .tv2-table td:last-child { box-shadow: -6px 0 6px -4px rgba(0, 0, 0, .45); }
+/* the edge hint: the figures run on under the points (a fade just inside them) */
 .tv2-scroll::after {
-  content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 28px; pointer-events: none; z-index: 4;
+  content: ''; position: absolute; top: 0; right: var(--tv2-pin, 0px); bottom: 0; width: 28px; pointer-events: none; z-index: 4;
   background: linear-gradient(to right, transparent, var(--surface-1)); opacity: 0; transition: opacity .15s ease;
 }
 .tv2-scroll.more::after { opacity: 1; }

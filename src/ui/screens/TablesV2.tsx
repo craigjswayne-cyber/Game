@@ -168,8 +168,10 @@ function Move({ n }: { n: number | undefined }) {
  * THE TABLE SCROLLS SIDEWAYS WHEN IT HAS TO (Craig, 16 Dec 08:40, big text on
  * a small phone: "as long as it's scrollable"). Every column stays; place,
  * arrow, crest and name are pinned on the left so a row is always known, and
- * the figures slide under them. A fade on the right edge says there is more,
- * and a shadow on the pinned edge says the figures have moved. At ordinary
+ * the figures slide under them. The points are pinned on the right the same
+ * way (QA MIN-2: "names and points stay visible"), with a fade just inside
+ * them while there is more, and a shadow on the pinned edge says the figures
+ * have moved. At ordinary
  * sizes the table fits and nothing scrolls.
  */
 function SideScroll({ children }: { children: ReactNode }) {
@@ -181,6 +183,9 @@ function SideScroll({ children }: { children: ReactNode }) {
     const read = () => {
       const more = el.scrollLeft + el.clientWidth < el.scrollWidth - 2
       const moved = el.scrollLeft > 2
+      // the fade sits just inside the pinned points column (QA MIN-2)
+      const pin = el.querySelector<HTMLElement>('thead th:last-child')?.offsetWidth ?? 0
+      el.parentElement?.style.setProperty('--tv2-pin', `${pin}px`)
       setEdge(e => (e.more === more && e.moved === moved ? e : { more, moved }))
     }
     read()
