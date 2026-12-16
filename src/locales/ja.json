@@ -6647,7 +6647,6 @@
   "sackedReviewSubj": "解任: {club}が{manager}と契約解除",
   "sackedReview": "シーズン終了後に取締役会が開かれ、続投はないと決まった。理由は{why_k} {era} 評判もあなたと共に去る。次のチャンスは求人情報から来るだろう。",
   "reviewWhyDown": "降格と、それに伴って失われた信頼。",
-  "reviewWhyTarget": "掲げた目標を大きく下回る順位。",
   "dreamRefocusSubj": "夢は叶った",
   "dreamRefocus": "あなたは{dream_k}という夢を掲げ、それを成し遂げた。記録にずっと残る。準備ができたら、新しい夢を選ぼう。",
   "sponsorEndedSubj": "{sponsor}との契約を早期解消",

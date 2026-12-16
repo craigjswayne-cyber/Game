@@ -6843,7 +6843,6 @@
   "sackedReviewSubj": "SACKED: {club} part company with {manager}",
   "sackedReview": "The board met when the season was over and decided it could not go on: {why_k} {era} Your reputation goes with you, and the Job Centre is where the next chance will come from.",
   "reviewWhyDown": "relegation, and the confidence that went with it.",
-  "reviewWhyTarget": "a finish far below the target it set.",
   "dreamRefocusSubj": "The dream is realised",
   "dreamRefocus": "You set out to {dream_k}, and you've done it. That stays on the record for good. When you're ready, pick a new dream.",
   "sponsorEndedSubj": "{sponsor} released early",

@@ -80,8 +80,8 @@
  *   premPlayoff    M2b: the Premier play-off's day, as the access match's
  *                  (match/begin.ts playoffDay): the Championship side wins
  *                  about a third, not one in fifteen.
- *   boardReview    M1: a season-end review after relegation or a clearly
- *                  failed target, and a realistic sacking line in the season.
+ *   boardReview    M1: a season-end review (Craig, 16 Dec: "very unhappy
+ *                  board"): relegated with confidence under 25 ends the job.
  *   philClashFair  M3/E2: a philosophy clash costs half as much, counts
  *                  matches played with it (not weeks), fades when unused and
  *                  resets at the rollover or after a big turnover of the XV.

@@ -6973,7 +6973,6 @@
   "sackedReviewSubj": "DESPEDIDO: {club} prescinde de {manager}",
   "sackedReview": "La junta se reunió al acabar la temporada y decidió no seguir: {why_k} {era} Tu reputación se va contigo, y la próxima oportunidad llegará por la bolsa de trabajo.",
   "reviewWhyDown": "el descenso, y la confianza que se fue con él.",
-  "reviewWhyTarget": "una clasificación muy por debajo del objetivo marcado.",
   "dreamRefocusSubj": "El sueño, cumplido",
   "dreamRefocus": "Te propusiste {dream_k}, y lo has conseguido. Eso queda en el historial para siempre. Cuando estés listo, elige un nuevo sueño.",
   "sponsorEndedSubj": "{sponsor}, rescindido antes de tiempo",

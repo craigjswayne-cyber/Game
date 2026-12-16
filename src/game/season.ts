@@ -1,4 +1,3 @@
-import { FLOOR_FAIR } from './boardreview'
 import { moralePreseason, moraleWeek } from './moraledrift'
 import { freeAgentPoolWeek } from './fapool'
 import { testNoise } from './natnoise'
@@ -1512,7 +1511,7 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
   // board pressure: warnings, then the sack
   if (!state.unemployed) {
     const club = state.clubs[state.userClubId]
-    if (club.boardConfidence <= (R2.boardReview ? 15 : 10) && club.boardConfidence > (R2.boardReview ? FLOOR_FAIR : 3) && state.week % 3 === 0) {
+    if (club.boardConfidence <= 10 && club.boardConfidence > 3 && state.week % 3 === 0) {
       state.news.push({
         id: state.nextId++, week: state.week, season: state.season, type: 'board', read: false,
         subject: 'FINAL WARNING from the board',
@@ -1540,10 +1539,7 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
     // expect results"): week 32 at a club of reputation 50 or less, falling
     // in a straight line to week 12 at 88 or more (honeymoonEnd). The final
     // warnings above still go out, so he can feel the clock.
-    // the line is 8, not 3, with release2 boardReview (boardreview.ts, QA M1)
-    // (his first season at the club keeps the old line: a new man's grace)
-    const sackLine = R2.boardReview && (state.tenureStart ?? -1) < state.season ? FLOOR_FAIR : 3
-    state.boardFloorWeeks = club.boardConfidence <= sackLine ? (state.boardFloorWeeks ?? 0) + 1 : 0
+    state.boardFloorWeeks = club.boardConfidence <= 3 ? (state.boardFloorWeeks ?? 0) + 1 : 0
     const honeymoon = (state.tenureStart ?? -1) === state.season && state.week < honeymoonEnd(club.rep)
     // SILVERWARE BUYS TIME (1.8.14). A manager who had won the club two titles
     // was sacked inside one mid-season slump, on the same three weeks as a man
@@ -1558,7 +1554,7 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
     // decorated manager in a real collapse still goes.
     const mine = (state.mgr?.trophies ?? []).filter(x => x.clubId === club.id)
     const silver = Math.min(3, Math.min(2, mine.filter(x => x.season >= state.season - 1).length) + Math.min(2, Math.floor(mine.length / 4)))
-    if (club.boardConfidence <= sackLine && state.week > 8 && !reprieved && !honeymoon && state.boardFloorWeeks >= 3 + 3 * silver) {
+    if (club.boardConfidence <= 3 && state.week > 8 && !reprieved && !honeymoon && state.boardFloorWeeks >= 3 + 3 * silver) {
       // the mechanics live in sackManager (jobs.ts) - shared with the
       // pushed-once-too-often dismissal of the board-request escalation
       sackManager(state, 'news.sacked')
