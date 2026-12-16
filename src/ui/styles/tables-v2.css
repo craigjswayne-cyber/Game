@@ -41,13 +41,19 @@
 
 /* ---- the table ---- */
 .tv2-pool { padding: 12px 16px 4px; font-size: 0.8125rem; font-weight: 700; color: var(--text-secondary); }
-.tv2-wrap { margin-top: 6px; }
-.tv2-table col.c-pos { width: 30px; }
-.tv2-table col.c-mv { width: 16px; }
-.tv2-table col.c-n { width: 23px; }
-.tv2-table col.c-pd { width: 38px; }
-.tv2-table col.c-bp { width: 26px; }
-.tv2-table col.c-pts { width: 40px; }
+.tv2-wrap { margin-top: 6px; container: tv2 / inline-size; }
+/* BIG TEXT ON A SMALL PHONE (text size 1.3 at 360px leaves a table 277px
+   wide): draws and bonus points step aside so the name and the points stay.
+   Both are in the points already; the full table is back at any normal size. */
+@container tv2 (max-width: 330px) {
+  .tv2-table .tv2-d, .tv2-table .tv2-bp { display: none; }
+}
+.tv2-table th.c-pos { width: 30px; }
+.tv2-table th.c-mv { width: 16px; }
+.tv2-table th.c-n { width: 23px; }
+.tv2-table th.c-pd { width: 38px; }
+.tv2-table th.c-bp { width: 26px; }
+.tv2-table th.c-pts { width: 40px; }
 .dtable.tv2-table th, .dtable.tv2-table td { padding-left: 2px; padding-right: 2px; }
 .dtable.tv2-table th:first-child, .dtable.tv2-table td:first-child { padding-left: 8px; padding-right: 4px; }
 .dtable.tv2-table th:last-child, .dtable.tv2-table td:last-child { padding-right: 14px; }
@@ -126,6 +132,6 @@
 .tv2-sheet-list tr { cursor: pointer; }
 .tv2-sheet-list td.name { max-width: none; }
 .tv2-sheet-list .tv2-rank { width: 28px; }
-.tv2-sheet-v { display: flex; align-items: baseline; justify-content: flex-end; gap: 8px; }
+.tv2-sheet-v { display: inline-flex; align-items: baseline; justify-content: flex-end; gap: 8px; }
 .tv2-sheet-v b { font-family: var(--cond); font-size: 0.9375rem; color: var(--text-primary); }
 .dtable.tv2-sheet-list tr.tv2-me td, .tv2-sheet-list tr.tv2-me td { background: color-mix(in srgb, var(--primary) 10%, transparent); }

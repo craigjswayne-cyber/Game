@@ -68,6 +68,8 @@ export default function TablesV2({ initial }: { initial?: string }) {
     setOpen(false)
     try { localStorage.setItem(REMEMBER, JSON.stringify({ club: game.userClubId, comp: id })) } catch { /* private mode: not remembered */ }
   }
+  // a way in that names a competition (a result's "view competition") wins
+  useEffect(() => { if (initial && game.comps[initial]?.table?.length) setCompId(initial) }, [initial])
   // Escape closes the list, as it closes a sheet
   useEffect(() => {
     if (!open) return
@@ -170,7 +172,9 @@ function CompTable({ compId }: { compId: string }) {
   const played = game.fixtures.reduce((n, f) => n + (f.played && f.compId === compId ? 1 : 0), 0)
   // replayed when a result lands, not on every paint
   const moves = useMemo(() => tableMoves(game, comp), [game, compId, played, game.week, game.season])
-  const zones = zonesFor(game, compId)
+  // no bars before a ball is kicked: an alphabetical table earns nobody a place
+  const started = comp.table.some(r => r.p > 0)
+  const zones = started ? zonesFor(game, compId) : { at: () => null, cut: 0, cutKind: null, present: [] as Zone[] }
   const pooled = !!comp.pools?.length
   const zoneName = (z: Zone) => z === 'cup' ? label(game, 'cc') : z === 'shield' ? label(game, 'chc') : t(ZONE_KEY[z])
   return (
@@ -181,11 +185,10 @@ function CompTable({ compId }: { compId: string }) {
           <div key={gi}>
             {pooled && <div className="tv2-pool">{t('tables.v2Pool', { n: gi + 1 })}</div>}
             <div className="tblwrap fitwrap tv2-wrap"><table className="dtable fit tv2-table">
-              <colgroup><col className="c-pos" /><col className="c-mv" /><col /><col className="c-n" /><col className="c-n" /><col className="c-n" /><col className="c-n" /><col className="c-pd" /><col className="c-bp" /><col className="c-pts" /></colgroup>
               <thead>
-                <tr><th className="num">{t('tables.colRank')}</th><th /><th>{t('tables.colTeam')}</th><th className="num">{t('tables.colP')}</th><th className="num">{t('common.w')}</th>
-                  <th className="num">{t('common.d')}</th><th className="num">{t('common.l')}</th><th className="num">{t('tables.colDiff')}</th>
-                  <th className="num">{t('tables.colBP')}</th><th className="num">{t('squad.colPts')}</th></tr>
+                <tr><th className="num c-pos">{t('tables.colRank')}</th><th className="c-mv" /><th>{t('tables.colTeam')}</th><th className="num c-n">{t('tables.colP')}</th><th className="num c-n">{t('common.w')}</th>
+                  <th className="num c-n tv2-d">{t('common.d')}</th><th className="num c-n">{t('common.l')}</th><th className="num c-pd">{t('tables.colDiff')}</th>
+                  <th className="num c-bp tv2-bp">{t('tables.colBP')}</th><th className="num c-pts">{t('squad.colPts')}</th></tr>
               </thead>
               <tbody>
                 {rows.map((r, i) => {
@@ -201,10 +204,10 @@ function CompTable({ compId }: { compId: string }) {
                       <td className="name"><span className="tv2-team"><CrestT g={game} teamId={r.teamId} size={17} /><span className="tv2-tn">{teamShort(game, r.teamId)}</span></span></td>
                       <td className="num">{r.p}</td>
                       <td className="num">{r.w}</td>
-                      <td className="num">{r.d}</td>
+                      <td className="num tv2-d">{r.d}</td>
                       <td className="num">{r.l}</td>
                       <td className="num">{pd > 0 ? `+${pd}` : pd}</td>
-                      <td className="num">{r.bp}</td>
+                      <td className="num tv2-bp">{r.bp}</td>
                       <td className="num tv2-pts">{r.pts}</td>
                     </tr>
                   )
@@ -318,7 +321,7 @@ function Leaders({ compId }: { compId: string }) {
                     <td className="name">
                       <span className="tv2-team">{r.teamId && <CrestT g={game} teamId={r.teamId} size={15} />}<span className="tv2-tn">{r.p ? r.p.name : r.teamId ? teamShort(game, r.teamId) : ''}</span></span>
                     </td>
-                    <td className="num tv2-sheet-v">{v.small && <span className="tv2-small">{v.small}</span>}<b>{v.big}</b></td>
+                    <td className="num"><span className="tv2-sheet-v">{v.small && <span className="tv2-small">{v.small}</span>}<b>{v.big}</b></span></td>
                   </tr>
                 )
               })}
