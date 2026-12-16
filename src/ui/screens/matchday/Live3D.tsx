@@ -200,24 +200,24 @@ export function Live3D({ onFail }: { onFail: () => void }) {
     else if (!menu && !settings) screen.current?.pause(false)
   }, [turned]) // the turn alone, on purpose
 
-  // FULL TIME OVER 1.9.21'S COMMENTARY (Craig, 15 Dec 13:38): the review ends where the
-  // commentary panel begins, so the whole match's commentary stays in view under it and
-  // scrolls on its own (Comm1921.tsx); the review keeps its own scroll above
+  // FULL TIME: the review runs from under the scorebug to the foot of the screen. The
+  // whole match's commentary is behind its button, in a sheet of its own (Craig, 16 Dec
+  // 08:37: "put it behind a button at full time so you click and it opens up and you
+  // scroll"), not a panel under the review
   const wrap = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!band || !fullTime) return
     const place = () => {
       const el = wrap.current, sb = band.getRootNode() instanceof ShadowRoot ? (band.getRootNode() as ShadowRoot).querySelector('.scorebug') : null
       if (!el) return
-      const box = el.getBoundingClientRect(), b = band.getBoundingClientRect()
+      const box = el.getBoundingClientRect()
       // in the page's own pixels: the text size is a zoom, and rects come back zoomed
       const z = el.offsetHeight > 0 ? box.height / el.offsetHeight : 1
-      el.style.setProperty('--c1921-foot', `${Math.max(0, Math.round((box.bottom - b.top) / z))}px`)
+      el.style.setProperty('--c1921-foot', '0px')
       el.style.setProperty('--c1921-head', `${Math.round(((sb?.getBoundingClientRect().bottom ?? box.top + 120) - box.top) / z + 8)}px`)
     }
     place()
     const ro = new ResizeObserver(place); ro.observe(band); if (wrap.current) ro.observe(wrap.current)
-    // the panel grows to the log a frame after full time comes up
     const late = window.setTimeout(place, 400)
     return () => { ro.disconnect(); window.clearTimeout(late) }
   }, [band, fullTime])
@@ -230,7 +230,7 @@ export function Live3D({ onFail }: { onFail: () => void }) {
   return (
     <div className={`m3d${band ? ' c1921' : ''}`} ref={wrap}>
       <div className="m3d-host" ref={host} data-m3d />
-      {band && <Comm1921 target={band} fullTime={fullTime} />}
+      {band && <Comm1921 target={band} />}
       {ad && !fullTime && <div className="m3d-ad"><AdSlot place="match-foot" /></div>}
 
       {menu && <MatchPanels onClose={() => { setMenu(false); resume() }} />}
@@ -323,30 +323,42 @@ export function Live3D({ onFail }: { onFail: () => void }) {
             <button className="btn ghost" onClick={() => setShowRatings(!showRatings)}>
               {t(showRatings ? 'matchday.hideRatings' : 'matchday.showRatings')}
             </button>
-            <button className="btn ghost" onClick={() => setShowLog(!showLog)}>
-              {showLog ? t('matchday.hideCommentary') : t('matchday.showCommentary', { n: ctx.events.length })}
+            <button className="btn ghost" data-ft-log onClick={() => setShowLog(true)}>
+              {t('matchday.showCommentary', { n: ctx.events.filter(e => eventText(e)).length })}
             </button>
           </div>
           {showRatings && <RatingsPanel />}
-          {showLog && <FullLog />}
         </div>
+      )}
+      {/* THE WHOLE COMMENTARY, ON A TAP (Craig, 16 Dec 08:37): a sheet that scrolls,
+          oldest at the top, opened on the latest line, closed back to the review */}
+      {fullTime && showLog && (
+        <Veil onClose={() => setShowLog(false)} boxClassName="modal settings-sheet m3d-set m3d-log">
+          <div className="grab" />
+          <h3 style={{ fontSize: '1rem', margin: '2px 16px 8px' }}>{t('matchday.showCommentary', { n: ctx.events.filter(e => eventText(e)).length })}</h3>
+          <FullLog />
+          <button className="btn gold block" style={{ marginTop: 10 }} onClick={() => setShowLog(false)}>{t('matchday.close')}</button>
+        </Veil>
       )}
       {turned && <RotateNotice />}
     </div>
   )
 }
 
-/** the whole commentary at full time, as the 1.9.20 screen lists it */
+/** the whole commentary at full time, as the 1.9.20 screen lists it: every line that
+ *  says something, in its own scroll box, opened on the latest line */
 function FullLog() {
   const live = useStore(s => s.liveMatch)!
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => { const b = box.current; if (b) b.scrollTop = b.scrollHeight }, [])
   return (
-    <>
-      {live.ctx.events.map((e, i) => (
+    <div className="m3d-log-list" ref={box} data-ft-lines>
+      {live.ctx.events.filter(e => eventText(e)).map((e, i) => (
         <div key={i} className="tick-event">
-          <span className="min">{e.min}'</span>
+          <span className="min">{Math.min(80, e.min)}'</span>
           <span className="txt">{eventText(e)}</span>
         </div>
       ))}
-    </>
+    </div>
   )
 }

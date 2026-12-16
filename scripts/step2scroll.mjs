@@ -143,6 +143,25 @@ try {
     await career(page, '?match=3d&m3dspeed=6')
     await page.waitForSelector('[data-m3d]', { timeout: 30000 })
     await page.waitForTimeout(2500)
+    // IN PLAY, ONLY WHOLE LINES (Craig, 16 Dec 08:37: "inconsistent due to lines of text so
+    // you end up with a random line"): every line shown in the feed sits wholly inside it
+    let partial = 0, samples = 0, shown = 0
+    for (let k = 0; k < 24; k++) {
+      const r = await page.evaluate(() => {
+        const box = document.querySelector('[data-m3d]').shadowRoot.querySelector('[data-c1921]')
+        if (!box || getComputedStyle(box.parentElement).visibility === 'hidden') return null
+        // (mid-glide the new line slides up from under the foot: judged at rest)
+        const list = box.querySelector('.comm-list'), tf = list && getComputedStyle(list).transform
+        if (tf && tf !== 'none' && !/^matrix\(1, 0, 0, 1, 0, 0\)$/.test(tf)) return null
+        const b = box.getBoundingClientRect()
+        const lines = [...box.querySelectorAll('.comm-line')].filter(l => getComputedStyle(l).visibility !== 'hidden')
+          .map(l => l.getBoundingClientRect()).filter(l => l.bottom > b.top + 1 && l.top < b.bottom - 1)
+        return { n: lines.length, cut: lines.filter(l => l.top < b.top - 1 || l.bottom > b.bottom + 1).length }
+      })
+      if (r) { samples++; shown += r.n; partial += r.cut }
+      await page.waitForTimeout(350)
+    }
+    ok(samples > 5 && partial === 0, `${tag} 3D in play: only whole lines in the feed (${samples} looks, ${shown} lines, ${partial} cut)`)
     ok(await groundTo(page, 'HT'), `${tag} 3D: half time reached`)
     await page.waitForTimeout(800)
     // NO COMMENTARY AT HALF TIME (Craig, 16 Dec 08:21: "Remove commentary from the half
@@ -159,13 +178,30 @@ try {
     await page.screenshot({ path: `${OUT}/3d-halftime-top-${tag}.png` })
     ok(await groundTo(page, 'FT'), `${tag} 3D: full time reached`)
     await page.waitForTimeout(2000)
-    const toldFt = await page.evaluate(() => { const lm = window.rugbyStore.getState().liveMatch; return lm.ctx.events.slice(0, lm.cursor).filter(e => e.text).length })
-    await checkLog(page, cdp, tag, '3D full time', toldFt)
+    // NO COMMENTARY UNDER THE REVIEW (Craig, 16 Dec 08:37: "put it behind a button at
+    // full time"): the feed is hidden, the review runs to the foot of the screen
+    const ftFeed = await page.evaluate(() => { const f = document.querySelector('[data-m3d]').shadowRoot.querySelector('.feed'); return !!f && getComputedStyle(f).visibility !== 'hidden' })
+    ok(!ftFeed, `${tag} 3D full time: no commentary under the review`)
     const ft = await scrollAll(page, cdp, FT, 1)
-    const lg2 = await probe(page, LOG)
     ok(!!ft && ft.st + ft.ch >= ft.sh - 2 && ft.st > 0, `${tag} 3D full time: the review scrolls to its foot (${ft?.st})`)
-    ok(!!ft && !!lg2 && ft.bottom <= lg2.top + 1, `${tag} 3D full time: the review ends above the commentary (${ft?.bottom.toFixed(0)} <= ${lg2?.top.toFixed(0)})`)
+    ok(!!ft && ft.bottom >= s.h - 4, `${tag} 3D full time: and runs to the foot of the screen (${ft?.bottom.toFixed(0)} of ${s.h})`)
     await page.screenshot({ path: `${OUT}/3d-fulltime-bottom-${tag}.png` })
+    // the whole commentary, behind its button, in a sheet that scrolls
+    await page.locator('[data-ft-log]').click()
+    await page.waitForSelector('[data-ft-lines]', { timeout: 5000 })
+    await page.waitForTimeout(300)
+    const FTLOG = () => document.querySelector('[data-ft-lines]')
+    const fl = await probe(page, FTLOG)
+    const toldFt = await page.evaluate(() => { const lm = window.rugbyStore.getState().liveMatch; return lm.ctx.events.filter(e => e.text).length })
+    const nLines = await page.evaluate(() => document.querySelectorAll('[data-ft-lines] .tick-event').length)
+    ok(nLines > 20 && nLines <= toldFt, `${tag} 3D full time: the sheet holds the whole commentary (${nLines} lines)`)
+    ok(!!fl && fl.st + fl.ch >= fl.sh - 2, `${tag} 3D full time: it opens on the latest line`)
+    await page.screenshot({ path: `${OUT}/3d-fulltime-log-${tag}.png` })
+    const flTop = await scrollAll(page, cdp, FTLOG, -1)
+    ok(!!flTop && flTop.st <= 0, `${tag} 3D full time: a thumb drags it up to the first line`)
+    await page.locator('.m3d-log button.block').click()
+    await page.waitForTimeout(300)
+    ok(await page.locator('[data-ft-lines]').count() === 0, `${tag} 3D full time: and it closes back to the review`)
     const ftTop = await scrollAll(page, cdp, FT, -1)
     ok(!!ftTop && ftTop.st <= 0, `${tag} 3D full time: and back to the top`)
     const cont = await page.evaluate(() => { const b = document.querySelector('.m3d-ft .ft-continue')?.getBoundingClientRect(); return b ? { t: b.top, b: b.bottom } : null })

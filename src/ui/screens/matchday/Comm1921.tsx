@@ -30,7 +30,7 @@ import { FEED_ROWS, useFeedGlide } from './feedGlide'
  * .feed), so it takes the band's place in the layout and goes wherever the band
  * goes: hidden under a sheet, the touchline, the walk-out and full time.
  */
-export function Comm1921({ target, fullTime }: { target: HTMLElement; fullTime: boolean }) {
+export function Comm1921({ target }: { target: HTMLElement }) {
   const live = useStore(s => s.liveMatch)!
   const game = useStore(s => s.game)!
   const listRef = useRef<HTMLDivElement>(null)
@@ -38,34 +38,37 @@ export function Comm1921({ target, fullTime }: { target: HTMLElement; fullTime: 
   const { ctx, fixture, cursor } = live
   const events = ctx.events
 
-  // FULL TIME: THE WHOLE COMMENTARY (Craig, 15 Dec 13:38: "Scroll up and down on
-  // commentary"). While Live3D's review is up the feed is every line of the match,
-  // scrolled by touch, opened on the latest line. Not at half time or the hour
-  // (Craig, 16 Dec 08:21: "Remove commentary from the half time bit"): the feed is
-  // hidden under those sheets (comm1921.css).
-  const log = fullTime
-
+  // NO LOG ON THE GROUND (Craig, 16 Dec 08:21 and 08:37: "Remove commentary from the
+  // half time bit"; "put it behind a button at full time ... Currently it's inconsistent
+  // due to lines of text so you end up with a random line"). The feed is only ever the
+  // live lines; at half time, the hour and full time it is hidden (comm1921.css), and
+  // the whole match's commentary is a sheet behind a button in the full-time review
+  // (Live3D.tsx).
   // the lines told so far that say something (a line the screen keeps silent is silent here too)
   const told: { e: MatchEvent; i: number }[] = []
   for (let i = 0; i < Math.min(cursor, events.length); i++) if (eventText(events[i])) told.push({ e: events[i], i })
-  const rows = log ? told : told.slice(-FEED_ROWS)
+  const rows = told.slice(-FEED_ROWS)
   const newest = told.length ? told[told.length - 1].i : -1
 
-  // the log opens on the latest line
-  useLayoutEffect(() => {
-    const box = boxRef.current
-    if (log && box) box.scrollTop = box.scrollHeight
-  }, [log, told.length])
-  // IN PLAY, NO LINE CUT IN HALF: a line the fixed panel has no room for whole is not
-  // shown (its resting place, without the glide, starts above the panel's top)
-  useLayoutEffect(() => {
+  // NO LINE CUT IN HALF, EVER: a line the fixed panel has no room for whole is not
+  // shown (its resting place, without the glide, starts above the panel's top), so the
+  // panel shows only whole lines, fewer of them when they run long. Worked out again
+  // whenever the panel or the list changes size (Large commentary, the type size, a
+  // font arriving, a turn of the phone), not only when a line is added.
+  const markCut = () => {
     const list = listRef.current, box = boxRef.current
-    // (set on the nodes, not through React, so a log must take every mark off again)
-    if (log) { box?.querySelectorAll('.comm-line.cut').forEach(el => el.classList.remove('cut')); return }
     if (!list || !box) return
     const room = box.clientHeight, h = list.offsetHeight
     for (const el of Array.from(list.children) as HTMLElement[]) el.classList.toggle('cut', room - h + el.offsetTop < -1)
-  })
+  }
+  useLayoutEffect(markCut)
+  useEffect(() => {
+    const list = listRef.current, box = boxRef.current
+    if (!list || !box || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => markCut())
+    ro.observe(box); ro.observe(list)
+    return () => ro.disconnect()
+  }, [])
 
   // A TRY FLASHES (Live.tsx): only a try line the story has just stepped onto
   const [flash, setFlash] = useState(-1)
@@ -82,7 +85,7 @@ export function Comm1921({ target, fullTime }: { target: HTMLElement; fullTime: 
     return () => clearTimeout(timer)
   }, [flash])
 
-  useFeedGlide(listRef, log ? -1 : told.length)
+  useFeedGlide(listRef, told.length)
 
   const cls = (e: MatchEvent) =>
     e.fx === 'TMO' || e.fx === 'NOTRY' ? 'tmo'
@@ -114,8 +117,8 @@ export function Comm1921({ target, fullTime }: { target: HTMLElement; fullTime: 
   }
 
   return createPortal(
-    <div className={`comm-feed${log ? ' log' : ''}`} aria-live="off" data-c1921 data-log={log ? '' : undefined} ref={boxRef}>
-      <div className="comm-list" ref={log ? undefined : listRef}>
+    <div className="comm-feed" aria-live="off" data-c1921 ref={boxRef}>
+      <div className="comm-list" ref={listRef}>
         {rows.map(({ e, i }, j) => {
           const age = Math.min(rows.length - 1 - j, 3)
           return (

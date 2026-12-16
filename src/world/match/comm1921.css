@@ -29,21 +29,16 @@
    dark panel (the app's day tokens would put dark ink on it) */
 :host(.c1921) .feed { --c1921-box: #1a201e; --text-secondary: #c9d1cd; --text-primary: #eef2f0; --surface-1: #242b29; --border-strong: #4a5553; --info: #5aa9e6; }
 
-/* FULL TIME: THE WHOLE COMMENTARY, SCROLLED (Craig, 15 Dec 13:38: "Scroll up and
-   down on commentary"). Under the full-time review (Live3D places it above) the
-   panel grows and holds every line of the match, newest at the foot, scrolled by
-   touch. In play it is the last five lines as before.
-   NOT AT HALF TIME OR THE HOUR (Craig, 16 Dec 08:21: "Remove commentary from the
-   half time bit"): the half-time sheet stands alone and takes the room, and the
-   feed is hidden under it, as under every other touchline sheet. */
-:host(.c1921.ft-open) .feed { visibility: visible; opacity: 1; pointer-events: auto; height: var(--c1921-log); }
+/* NO COMMENTARY AT HALF TIME, THE HOUR OR FULL TIME (Craig, 16 Dec 08:21 and 08:37:
+   "Remove commentary from the half time bit"; "put it behind a button at full time").
+   The sheets stand alone and take the room; at full time the whole commentary is a
+   sheet behind a button in the review (Live3D.tsx). In play the feed is the last
+   lines that fit whole. */
 :host(.c1921) .match:has(.tl[data-view="HT"]:not([hidden])) .feed,
-:host(.c1921) .match:has(.tl[data-view="BRK"]:not([hidden])) .feed { visibility: hidden; }
+:host(.c1921) .match:has(.tl[data-view="BRK"]:not([hidden])) .feed,
+:host(.c1921.ft-open) .feed { visibility: hidden; }
 :host(.c1921.ft-open) .controls { display: none; }
-:host(.c1921) { --c1921-live: clamp(96px, calc(17dvh / var(--zoom, 1)), 150px); --c1921-log: clamp(150px, calc(28dvh / var(--zoom, 1)), 300px); }
-.comm-feed.log { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; scrollbar-width: thin; }
-.comm-feed.log .comm-list { position: static; padding-bottom: 4px; }
-.comm-feed.log .comm-line.cur { min-height: 0; }
+:host(.c1921) { --c1921-live: clamp(96px, calc(17dvh / var(--zoom, 1)), 150px); }
 
 .comm-feed {
   position: relative; overflow: hidden; height: 100%;
