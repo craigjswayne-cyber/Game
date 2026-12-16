@@ -8,5 +8,6 @@ export const AUDIT_SIM_OFF: Partial<Release2> = {
 }
 
 /** every switch added to step 3 on 16 Dec that moves a result: the audit's
- *  simulation fixes and the goal-line siege (commText moves words only) */
-export const RESULT_SWITCHES_16DEC_OFF: Partial<Release2> = { ...AUDIT_SIM_OFF, goalSiege: false }
+ *  simulation fixes, the goal-line siege and the press room's facts (MAJ-1,
+ *  whose answers move morale and the board); commText moves words only */
+export const RESULT_SWITCHES_16DEC_OFF: Partial<Release2> = { ...AUDIT_SIM_OFF, goalSiege: false, pressFacts: false }

@@ -121,6 +121,14 @@
  *                  Highlights: Key for a held-up try or a try-saving stop
  *                  after four or more phases, Extended otherwise. Off: every
  *                  result is v2.0-lite's (step3) to the bit.
+ *   pressFacts     the QA audit's MAJ-1 press fix (16 Dec): the cards question
+ *                  is about the club's latest competitive match (this week or
+ *                  last), names a man only for his own two or more cards, is
+ *                  asked once per match, and a question about one match keeps
+ *                  one outlet (media.ts). A different question asked means a
+ *                  different answer's morale and board effect, so a long
+ *                  career moves (the room's dice are thrown as before). Off:
+ *                  1.9.22's press room exactly.
  *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
@@ -165,6 +173,7 @@ export interface Release2 {
   redWarning: boolean
   freeAgentPool: boolean
   goalSiege: boolean
+  pressFacts: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -202,6 +211,7 @@ export const RELEASE2_PRESETS = {
     redWarning: true,
     freeAgentPool: true,
     goalSiege: true,
+    pressFacts: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -224,6 +234,7 @@ export const RELEASE2_PRESETS = {
     redWarning: false,
     freeAgentPool: false,
     goalSiege: false,
+    pressFacts: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -246,6 +257,7 @@ export const RELEASE2_PRESETS = {
     redWarning: false,
     freeAgentPool: false,
     goalSiege: false,
+    pressFacts: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -268,6 +280,7 @@ export const RELEASE2_PRESETS = {
     redWarning: true,
     freeAgentPool: true,
     goalSiege: true,
+    pressFacts: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -290,6 +303,7 @@ export const RELEASE2_PRESETS = {
     redWarning: false,
     freeAgentPool: false,
     goalSiege: false,
+    pressFacts: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

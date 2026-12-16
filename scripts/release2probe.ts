@@ -15,7 +15,8 @@
 //   3c. step3 is full and hashes as recorded; step3raw (weatherTune off) hashes
 //      as 2.0's rules did on 15 Dec, before the step 3 tuning
 //   3d. step3 with the goal-line siege off (goalSiege), and the QA audit's
-//      commentary words (commText) and simulation fixes off, hashes as
+//      commentary words (commText), press facts (pressFacts) and simulation
+//      fixes off, hashes as
 //      v2.0-lite's step 3 did before the siege and the audit
 //      (scripts/resultsgolden-step3-nosiege.json, recorded at f789f08)
 //   4. a career played 20 weeks with everything on (postponements, a chosen
@@ -33,7 +34,7 @@ import { migrate } from '../src/game/save'
 import { COACHING_STYLES } from '../src/game/tactics'
 import type { GameState } from '../src/game/model'
 import { ok, done } from './lib/probe'
-import { AUDIT_SIM_OFF } from './lib/r2sets'
+import { AUDIT_SIM_OFF, RESULT_SWITCHES_16DEC_OFF } from './lib/r2sets'
 
 /** main 26820ae's six (scripts/fingerprint.ts history, "The six before were") */
 const EXPECTED_1922 = ['harlequins 29-26 northampton', 'bristol 33-28 leicester', 'gloucester 46-16 exeter',
@@ -74,7 +75,7 @@ console.log('\n--- 3. only the switches that touch results off')
 // so it goes off with the result switches here (QA audit text fixes, 16 Dec):
 // textblindgolden.ts holds that it moves no result
 // the QA audit's simulation fixes (16 Dec) move results too, each behind its own switch
-setRelease2({ ...RELEASE2_DEFAULTS, matchRules: false, fixStartCond: false, fixPhilClash: false, commText: false, ...AUDIT_SIM_OFF })
+setRelease2({ ...RELEASE2_DEFAULTS, matchRules: false, fixStartCond: false, fixPhilClash: false, commText: false, ...RESULT_SWITCHES_16DEC_OFF })
 {
   const r = same(goldenHashes(), read('./resultsgolden-1922.json'))
   ok(r.ok, `with the screens' switches on, results are still main's${r.bad.length ? ' (moved: ' + r.bad.join(', ') + ')' : ''}`)
@@ -116,16 +117,16 @@ console.log('\n--- 3c. step 3: the match rules, tuned and as recorded')
 
 console.log('\n--- 3d. step 3 without the goal-line siege and the audit: v2.0-lite as recorded')
 {
-  // the siege (goalSiege), the audit's commentary words (commText) and its
-  // simulation fixes (AUDIT_SIM_OFF) are the switches added to step 3 on 16 Dec
+  // the siege (goalSiege), the audit's commentary words (commText), its press
+  // facts (pressFacts) and its simulation fixes (AUDIT_SIM_OFF) are the switches added to step 3 on 16 Dec
   // after v2.0-lite f789f08 recorded it: with all of them off every seeded match
   // and career hashes as f789f08 recorded them
   // (scripts/resultsgolden-step3-nosiege.json) and the six score as they did;
   // and with matchRules off the siege is nothing (3 above)
-  setRelease2({ ...RELEASE2_PRESETS.step3, goalSiege: false, commText: false, ...AUDIT_SIM_OFF })
+  setRelease2({ ...RELEASE2_PRESETS.step3, commText: false, ...RESULT_SWITCHES_16DEC_OFF })
   const r = same(goldenHashes(), read('./resultsgolden-step3-nosiege.json'))
   const fpn = fingerprint()
-  ok(r.ok && fpn.every((x, i) => x === EXPECTED_NOSIEGE[i]), `step3 with goalSiege, commText and the audit's simulation fixes off hashes and scores as v2.0-lite f789f08${r.bad.length ? ' (moved: ' + r.bad.join(', ') + ')' : ''} (${fpn.join('; ')})`)
+  ok(r.ok && fpn.every((x, i) => x === EXPECTED_NOSIEGE[i]), `step3 with goalSiege, commText, pressFacts and the audit's simulation fixes off hashes and scores as v2.0-lite f789f08${r.bad.length ? ' (moved: ' + r.bad.join(', ') + ')' : ''} (${fpn.join('; ')})`)
 }
 
 console.log('\n--- 4. a career crosses the switches both ways')

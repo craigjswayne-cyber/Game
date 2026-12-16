@@ -19,6 +19,7 @@ import { clubGamesPlayed, competitiveMatchIn } from './handshake'
 import { OFFICE_OUTLET, isBoardroom, askedRecently, rememberAsk } from './office'
 import { moveFans } from './fans'
 import { boardAimNow } from './chairman'
+import { R2 } from './release2'
 
 // The office outlet and its ask memory live in office.ts (a leaf) so the
 // office's conversation modules need not import media back.
@@ -57,7 +58,8 @@ function mk(state: GameState, q: Q, playerId: number | undefined, options: Press
   // question, so the same story still wears different mastheads.
   // A question about one match (its cards, its red card) wears the same masthead
   // whichever week it is asked in: keyed on the match, not the week (QA MAJ-1).
-  let h = about != null ? about * 37 + (playerId ?? 0) * 3 : state.season * 31 + state.week * 7 + (playerId ?? 0) * 3
+  // (pressFacts off: the week's key, as 1.9.22)
+  let h = about != null && R2.pressFacts ? about * 37 + (playerId ?? 0) * 3 : state.season * 31 + state.week * 7 + (playerId ?? 0) * 3
   for (let i = 0; i < q.k.length; i++) h = (h * 33 + q.k.charCodeAt(i)) >>> 0
   return {
     id: state.nextId++,
@@ -690,76 +692,102 @@ export function generatePress(state: GameState, rng: Rng) {
   }
 
   // discipline row: cards in the last match
-  //
-  // THE CARDS ARE THE MAN'S OWN, AND THE MATCH IS THE LAST ONE (QA audit MAJ-1,
-  // 16 Dec 2026). The question read "Henry Pollock in the book again: 3 cards
-  // in one afternoon" when Pollock had one yellow and the three were the
-  // team's (Davison, Robbie Smith, Pollock), in a pre-season friendly three
-  // weeks before. Two things made that: the last match was found by its place
-  // in the fixtures array, where the friendlies sit after the league, so a
-  // friendly stayed "the last match" for weeks; and the count was the team's,
-  // hung on whichever man was carded last. And because nothing marked the
-  // match as asked about, the room came back to it week after week, under a
-  // new masthead each time. Now: the club's latest competitive match, played
-  // this week or last; "in the book again" only for a man carded twice or
-  // more in it, with his own count; the team's count otherwise; once per
-  // match, and the outlet keyed on the match, not the week.
-  const lastFx = state.fixtures
-    .filter(f => f.played && f.compId !== 'fr' && (f.homeId === club.id || f.awayId === club.id) &&
-      f.week <= state.week && state.week - f.week <= 1)
-    .sort((a, b) => b.week - a.week || b.id - a.id)[0]
-  const carded = lastFx?.events?.filter(e =>
-    (e.type === 'YC' || e.type === 'RC') && e.teamId === club.id && e.playerId != null) ?? []
-  const askedAbout = lastFx != null && state.press.some(q => (q.qk ?? '').startsWith('press.cardsQ') && q.qv?.fx === lastFx.id)
-  // THE DICE ARE THROWN AS THEY ALWAYS WERE. The shared stream decides every
-  // result after this, so the room draws exactly when 1.9.22's room drew: on
-  // the old reading of "the last match" (the array's last played fixture of
-  // the club's, friendlies included) with two or more cards in it. The
-  // question asked is the true one; when the true one has no old draw to ride
-  // (a league match's cards the old reading never saw) its chance comes off
-  // the match itself, without the stream.
-  const oldFx = [...state.fixtures].reverse().find(f => f.played && (f.homeId === club.id || f.awayId === club.id))
-  const oldDraws = (oldFx?.events?.filter(e => (e.type === 'YC' || e.type === 'RC') && e.teamId === club.id && e.playerId != null).length ?? 0) >= 2
-  const cardRoll = oldDraws ? rng() : noRoll(state, 3 + (lastFx?.id ?? 0))
-  // the old room put a cards question in the hat here; the true room may not
-  if (oldDraws && cardRoll < 0.6) ghostCards = true
-  if (lastFx && !askedAbout && carded.length >= 2 && cardRoll < 0.6) {
-    if (!oldDraws || !(cardRoll < 0.6)) newCards = true
-    ghostCards = false
-    const own = new Map<number, number>()
-    for (const e of carded) own.set(e.playerId!, (own.get(e.playerId!) ?? 0) + 1)
-    // the man with most cards; on a tie, the one carded last
-    let repeat: { id: number; n: number; name: string } | null = null
-    for (const e of carded) {
-      const n = own.get(e.playerId!)!
-      if (n >= 2 && (!repeat || n >= repeat.n)) repeat = { id: e.playerId!, n, name: e.playerName ?? state.players[e.playerId!]?.name ?? '' }
-    }
-    const ev = carded[carded.length - 1]
-    const named = repeat && repeat.name ? repeat : null
-    const k = named ? 'press.cardsQ2' : voice(10, ['press.cardsQ1', 'press.cardsQ3'])
-    const who = named ? { id: named.id, name: named.name } : { id: ev.playerId!, name: ev.playerName ?? '' }
-    // the id counter is shared with everything the world files, so a question
-    // the old room never built takes no number now; it borrows one if asked
-    const idWas = state.nextId
-    const item = mk(state,
-      {
-        k,
-        v: {
-          n: named ? named.n : carded.length, player: who.name, fx: lastFx.id,
-          man_k: who.name ? 'press.cardsNamed' : 'press.cardsYourMan',
-          Man_k: who.name ? 'press.cardsNamed' : 'press.cardsYourManCap',
+  if (R2.pressFacts) {
+    //
+    // THE CARDS ARE THE MAN'S OWN, AND THE MATCH IS THE LAST ONE (QA audit MAJ-1,
+    // 16 Dec 2026). The question read "Henry Pollock in the book again: 3 cards
+    // in one afternoon" when Pollock had one yellow and the three were the
+    // team's (Davison, Robbie Smith, Pollock), in a pre-season friendly three
+    // weeks before. Two things made that: the last match was found by its place
+    // in the fixtures array, where the friendlies sit after the league, so a
+    // friendly stayed "the last match" for weeks; and the count was the team's,
+    // hung on whichever man was carded last. And because nothing marked the
+    // match as asked about, the room came back to it week after week, under a
+    // new masthead each time. Now: the club's latest competitive match, played
+    // this week or last; "in the book again" only for a man carded twice or
+    // more in it, with his own count; the team's count otherwise; once per
+    // match, and the outlet keyed on the match, not the week.
+    const lastFx = state.fixtures
+      .filter(f => f.played && f.compId !== 'fr' && (f.homeId === club.id || f.awayId === club.id) &&
+        f.week <= state.week && state.week - f.week <= 1)
+      .sort((a, b) => b.week - a.week || b.id - a.id)[0]
+    const carded = lastFx?.events?.filter(e =>
+      (e.type === 'YC' || e.type === 'RC') && e.teamId === club.id && e.playerId != null) ?? []
+    const askedAbout = lastFx != null && state.press.some(q => (q.qk ?? '').startsWith('press.cardsQ') && q.qv?.fx === lastFx.id)
+    // THE DICE ARE THROWN AS THEY ALWAYS WERE. The shared stream decides every
+    // result after this, so the room draws exactly when 1.9.22's room drew: on
+    // the old reading of "the last match" (the array's last played fixture of
+    // the club's, friendlies included) with two or more cards in it. The
+    // question asked is the true one; when the true one has no old draw to ride
+    // (a league match's cards the old reading never saw) its chance comes off
+    // the match itself, without the stream.
+    const oldFx = [...state.fixtures].reverse().find(f => f.played && (f.homeId === club.id || f.awayId === club.id))
+    const oldDraws = (oldFx?.events?.filter(e => (e.type === 'YC' || e.type === 'RC') && e.teamId === club.id && e.playerId != null).length ?? 0) >= 2
+    const cardRoll = oldDraws ? rng() : noRoll(state, 3 + (lastFx?.id ?? 0))
+    // the old room put a cards question in the hat here; the true room may not
+    if (oldDraws && cardRoll < 0.6) ghostCards = true
+    if (lastFx && !askedAbout && carded.length >= 2 && cardRoll < 0.6) {
+      if (!oldDraws || !(cardRoll < 0.6)) newCards = true
+      ghostCards = false
+      const own = new Map<number, number>()
+      for (const e of carded) own.set(e.playerId!, (own.get(e.playerId!) ?? 0) + 1)
+      // the man with most cards; on a tie, the one carded last
+      let repeat: { id: number; n: number; name: string } | null = null
+      for (const e of carded) {
+        const n = own.get(e.playerId!)!
+        if (n >= 2 && (!repeat || n >= repeat.n)) repeat = { id: e.playerId!, n, name: e.playerName ?? state.players[e.playerId!]?.name ?? '' }
+      }
+      const ev = carded[carded.length - 1]
+      const named = repeat && repeat.name ? repeat : null
+      const k = named ? 'press.cardsQ2' : voice(10, ['press.cardsQ1', 'press.cardsQ3'])
+      const who = named ? { id: named.id, name: named.name } : { id: ev.playerId!, name: ev.playerName ?? '' }
+      // the id counter is shared with everything the world files, so a question
+      // the old room never built takes no number now; it borrows one if asked
+      const idWas = state.nextId
+      const item = mk(state,
+        {
+          k,
+          v: {
+            n: named ? named.n : carded.length, player: who.name, fx: lastFx.id,
+            man_k: who.name ? 'press.cardsNamed' : 'press.cardsYourMan',
+            Man_k: who.name ? 'press.cardsNamed' : 'press.cardsYourManCap',
+          },
         },
-      },
-      who.id, [
-        opt({ morale: 0.8, board: -0.4, lk: 'press.cardsDefend', rk: 'press.cardsDefendR' }),
-        opt({ morale: -0.6, board: 0.6, lk: 'press.cardsAddress', rk: 'press.cardsAddressR' }),
-        opt({ morale: 0.4, board: -0.5, lk: 'press.cardsBlame', rk: 'press.cardsBlameR' }),
-      ], rng, lastFx.id)
-    if (newCards) { state.nextId = idWas; item.id = UNNUMBERED }
-    candidates.push(item)
+        who.id, [
+          opt({ morale: 0.8, board: -0.4, lk: 'press.cardsDefend', rk: 'press.cardsDefendR' }),
+          opt({ morale: -0.6, board: 0.6, lk: 'press.cardsAddress', rk: 'press.cardsAddressR' }),
+          opt({ morale: 0.4, board: -0.5, lk: 'press.cardsBlame', rk: 'press.cardsBlameR' }),
+        ], rng, lastFx.id)
+      if (newCards) { state.nextId = idWas; item.id = UNNUMBERED }
+      candidates.push(item)
+    }
+    // and the old room's cards question, built and not asked, took its number
+    if (ghostCards) state.nextId++
+  } else {
+    // pressFacts off: 1.9.22's room exactly (the array's last played match,
+    // the team's count on the last man carded, asked every week it stands)
+    const lastFx = [...state.fixtures].reverse().find(f =>
+      f.played && (f.homeId === club.id || f.awayId === club.id))
+    const carded = lastFx?.events?.filter(e =>
+      (e.type === 'YC' || e.type === 'RC') && e.teamId === club.id && e.playerId != null) ?? []
+    if (carded.length >= 2 && rng() < 0.6) {
+      const ev = carded[carded.length - 1]
+      candidates.push(mk(state,
+        {
+          k: voice(10, ['press.cardsQ1', 'press.cardsQ2', 'press.cardsQ3']),
+          v: {
+            n: carded.length, player: ev.playerName ?? '',
+            man_k: ev.playerName ? 'press.cardsNamed' : 'press.cardsYourMan',
+            Man_k: ev.playerName ? 'press.cardsNamed' : 'press.cardsYourManCap',
+          },
+        },
+        ev.playerId, [
+          opt({ morale: 0.8, board: -0.4, lk: 'press.cardsDefend', rk: 'press.cardsDefendR' }),
+          opt({ morale: -0.6, board: 0.6, lk: 'press.cardsAddress', rk: 'press.cardsAddressR' }),
+          opt({ morale: 0.4, board: -0.5, lk: 'press.cardsBlame', rk: 'press.cardsBlameR' }),
+        ], rng))
+    }
   }
-  // and the old room's cards question, built and not asked, took its number
-  if (ghostCards) state.nextId++
 
   // the new owner has landed: the room wants your first words on him
   if (state.newOwnerUntil != null && state.newOwnerUntil - state.week >= 6 && rng() < 0.7) {
@@ -1153,7 +1181,8 @@ export function generatePress(state: GameState, rng: Rng) {
   // the hat as the old room had it: one question fewer when the true cards
   // question is one the old room never drew, one more when the old room's
   // cards question is no longer asked. The draws follow the old hat, so the
-  // stream is the old stream (QA audit MAJ-1).
+  // stream is the old stream (QA audit MAJ-1). With pressFacts off neither
+  // flag is set and this is 1.9.22's hat: one draw when there are candidates.
   const oldHat = candidates.length - (newCards ? 1 : 0) + (ghostCards ? 1 : 0)
   const roomRoll = oldHat ? rng() : noRoll(state, 1)
   if (candidates.length && roomRoll < 0.75) {

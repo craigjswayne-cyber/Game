@@ -45,6 +45,8 @@ setRelease2(PRESET === 'off' ? ALL_OFF : RELEASE2_PRESETS[PRESET as 'step3'])
 // it was), AUDIT=name1,name2 turns on only those
 const AUDIT_SW = ['premPlayoff', 'boardReview', 'philClashFair', 'pacificMoney', 'aiMarket', 'eliteFreeAgents', 'freeAgentPool', 'moraleDrift', 'midweekRearrange', 'longKicks', 'redWarning'] as const
 if (process.env.AUDIT) { const on = process.env.AUDIT.split(','); setRelease2(Object.fromEntries(AUDIT_SW.map(k => [k, on.includes(k)]))) }
+// any other switch on top (16 Dec, integration): PHASE_R2='{"goalSiege":false}'
+if (process.env.PHASE_R2) setRelease2(JSON.parse(process.env.PHASE_R2))
 
 const t0 = Date.now()
 const g: GameState = newGame(CLUB, 'QA Sim', SEED, undefined, 'coach', GENDER)
