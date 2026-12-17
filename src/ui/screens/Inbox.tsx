@@ -230,11 +230,13 @@ export default function Inbox() {
           ? <button className="btn gold tiny reader-next" data-next-unread
               aria-label={`${t('inbox.nextUnread')}${t('inbox.someUnread', { n: unread })}`}
               onClick={() => openInbox()}>{t('inbox.nextUnread')} ({unread})</button>
-          : <span className="reader-pos">
-              {/* a story older than the browse window has no position in it */}
-              {i >= 0 ? t('inbox.position', { i: i + 1, n: window20.length }) : t('inbox.backlog')}
-              {t('inbox.allRead')}
-            </span>}
+          /* CLEAR READ BETWEEN THE ARROWS TOO (Craig, 2.0.0: "clear read needs to be in
+             the middle ... like it is during other parts of the inbox"): with nothing
+             left to read the middle of the bar is the one thing left to do, and the
+             "1 of 5 · all read" row it replaces is said in its label */
+          : <button className="btn ghost tiny reader-next" data-clear-read
+              aria-label={`${t('inbox.clearRead')}: ${i >= 0 ? t('inbox.position', { i: i + 1, n: window20.length }) : t('inbox.backlog')}${t('inbox.allRead')}`}
+              onClick={() => clearRead()}>{t('inbox.clearRead')}</button>}
         <button className="btn ghost tiny" disabled={i <= 0}
           title={t('inbox.newerMessage')} aria-label={t('inbox.newerMessage')}
           onClick={() => inboxStep(1)}>▶</button>
@@ -244,7 +246,6 @@ export default function Inbox() {
             unread count is said once, in the position line. */}
         <span className="reader-acts">
           <ResponseNeeded />
-          {unread === 0 && <button className="btn ghost tiny" onClick={() => clearRead()}>{t('inbox.clearRead')}</button>}
         </span>
       </div>
 
