@@ -1554,7 +1554,12 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
     // decorated manager in a real collapse still goes.
     const mine = (state.mgr?.trophies ?? []).filter(x => x.clubId === club.id)
     const silver = Math.min(3, Math.min(2, mine.filter(x => x.season >= state.season - 1).length) + Math.min(2, Math.floor(mine.length / 4)))
-    if (club.boardConfidence <= 3 && state.week > 8 && !reprieved && !honeymoon && state.boardFloorWeeks >= 3 + 3 * silver) {
+    // AN INJECTION BUYS THE SEASON (2.0.0, overnight balance test), behind the
+    // boardReview switch. A season the manager bought an injection: spending the
+    // board's own money in full sacked a title-winning Newcastle on the books
+    // (META MAJ-5).
+    const paidIn = R2.boardReview && (state.injectedThisSeason ?? 0) > 0
+    if (club.boardConfidence <= 3 && state.week > 8 && !reprieved && !honeymoon && !paidIn && state.boardFloorWeeks >= 3 + 3 * silver) {
       // the mechanics live in sackManager (jobs.ts) - shared with the
       // pushed-once-too-often dismissal of the board-request escalation
       sackManager(state, 'news.sacked')
