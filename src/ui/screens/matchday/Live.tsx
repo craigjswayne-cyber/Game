@@ -1018,7 +1018,6 @@ export function Live() {
             at kick-off. All of it is read from state already on this screen -
             no rng, no engine. */}
         {(atDecision || atHalfTime || atBreak) && (() => {
-          const scores = shown.filter(e => e.type === 'TRY' || e.type === 'PEN' || e.type === 'DG')
           const comp = game.comps[fixture.compId]
           const order = comp?.type === 'league' && comp.id === game.clubs[game.userClubId]?.leagueId
             ? sortTable(comp.table) : null
@@ -1028,18 +1027,6 @@ export function Live() {
             : null
           return (
             <>
-              {/* at the intervals the broadcast card above has the scorers */}
-              {atDecision && <div className="card" style={{ margin: '8px 14px' }}>
-                <div className="fact-label">{t('matchday.storySoFar')}</div>
-                {scores.length === 0 && <div className="meta muted">{t('matchday.noScores')}</div>}
-                {scores.map((e, i) => (
-                  <div key={i} className="meta" style={{ display: 'flex', gap: 8 }}>
-                    <span className="muted" style={{ flex: '0 0 26px' }}>{Math.min(80, e.min)}'</span>
-                    <span style={{ flex: 1 }}>{e.playerId != null ? game.players[e.playerId]?.name ?? teamShort(game, e.teamId ?? '') : teamShort(game, e.teamId ?? '')}</span>
-                    <b>{e.homeScore}-{e.awayScore}</b>
-                  </div>
-                ))}
-              </div>}
               {slice && (
                 <div className="card" style={{ margin: '8px 14px' }}>
                   <div className="fact-label">{t('matchday.asItStood')}</div>
