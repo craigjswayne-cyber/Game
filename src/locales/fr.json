@@ -1321,6 +1321,7 @@
     "dialSpreadDef": "défense étalée"
   },
   "matchday": {
+    "penMarkEasy_f": "Un coup de pied qu'elle doit réussir.",
     "refLabel": "Arbitre",
     "warnPromise": "{player} s'est vu promettre une titularisation et ne figure pas dans le XV.",
     "adviceCard": "{player} marche sur un fil : une faute de plus et c'est rouge.",

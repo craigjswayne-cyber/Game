@@ -1296,6 +1296,7 @@
   "dialSpreadDef": "spread defence"
  },
  "matchday": {
+  "penMarkEasy_f": "She'd expect to kick this.",
   "refLabel": "Referee",
   "warnPromise": "{player} was promised a start and is not in the XV.",
   "adviceCard": "{player} is walking a tightrope. One more infringement and it's red.",

@@ -1294,6 +1294,7 @@
   "dialSpreadDef": "gespreide verdediging"
  },
  "matchday": {
+  "penMarkEasy_f": "'n Skop wat sy behoort oor te sit.",
   "refLabel": "Skeidsregter",
   "warnPromise": "{player} is 'n beginplek belowe en is nie in die XV nie.",
   "adviceCard": "{player} loop op 'n slap draad. Nog een oortreding en dis rooi.",
