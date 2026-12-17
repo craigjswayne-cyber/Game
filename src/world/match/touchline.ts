@@ -487,7 +487,11 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     const hurtP = m.hurtId != null ? g.players[m.hurtId] : null
     const isWait = !!waitP && sq.offId === waitP.id
     const coverOn = m.freeCoverId != null && mine.onPitch.has(m.freeCoverId)
-    const settled = m.waitId != null ? !waiting(m) : !m.mustDecide || sq.decided || !sq.freeLeft
+    // THE ASSISTANT'S COVER ALREADY ON IS A DECISION MADE (overnight play test, Major 6):
+    // keeping him needed a tap on his row and then the confirm, both under the dock at
+    // 390x844, so the sheet looked like a frozen match and Play did nothing. With the
+    // cover on the pitch the sheet is settled: Play closes it and keeps him.
+    const settled = m.waitId != null ? !waiting(m) : !m.mustDecide || sq.decided || !sq.freeLeft || coverOn
     return { mine, lawLeft, xv, waitP, bench, benchSorted, left, off, shirtPos, covers, isFreeSwap, frShirt, frOnly, blocked, hurtP, isWait, coverOn, settled }
   }
   const squadHtml = () => {

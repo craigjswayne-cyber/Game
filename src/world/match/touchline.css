@@ -114,6 +114,9 @@ b.green, .nrg.green { background: var(--green); } b.amber, .nrg.amber { backgrou
 .tl-log { font-size: .84rem; color: var(--text); }
 .tl-log.warn { color: var(--red); font-weight: 700; }
 .tl-foot { display: flex; gap: 8px; align-items: center; margin-top: 2px; }
+/* the confirm never scrolls out of sight under the dock (overnight play test, Major 6):
+   it sticks to the foot of the sheet as the top block sticks to its head */
+.tl-foot { position: sticky; bottom: -16px; margin: 2px -14px -16px; padding: 8px 14px 16px; background: rgb(18, 23, 22); z-index: 2; border-top: 1px solid var(--glass-line); }
 .tl-foot .tl-pill { height: 48px; padding: 0 18px; border-radius: 24px; }
 
 /* the assistant's word over the controls when a man is out on his feet */
