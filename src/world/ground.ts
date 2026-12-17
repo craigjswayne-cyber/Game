@@ -1150,13 +1150,15 @@ export function buildGround(spec: GroundSpec): Ground {
   }
   /** THE CLUB IN THE SEATS (level 4 up): its name, or its initials where the name will not
    *  fit, and a stripe either side, in the second colour across a straight stand's seats.
-   *  Laid out to read from the camera: along -x, the top of the letters towards +z */
+   *  Laid out to read from the pitch, the top of the letters at the back rows. Facing a stand
+   *  from the pitch, its right hand is -x on the +z side and +x on the -z side; reading -x on
+   *  both mirrored the -z stand (Craig, 17 Dec: "Durban on the right stand is the wrong way round") */
   const letterStand = (ax: number, az: number, bx2: number, bz: number, nx: number, nz: number, rows: SeatRow[], pxW: number) => {
     const name = (spec.name ?? '').toUpperCase().replace(/[^A-Z ]/g, '').trim(), code = (spec.code ?? '').toUpperCase()
     const len = Math.hypot(bx2 - ax, bz - az)
     const text = name && (name.length * 6 - 1) * pxW < len * 0.72 ? name : code
     if (!text) return
-    const out = seatLetters(ax, az, bx2, bz, nx, nz, rows, text, -1, 0, nz > 0 ? 1 : -1, pxW)
+    const out = seatLetters(ax, az, bx2, bz, nx, nz, rows, text, nz > 0 ? -1 : 1, 0, nz > 0 ? 1 : -1, pxW)
     // a club whose second colour is pale against the seats gets its first colour's dark twin instead
     // the letters are in the seats, so they rise with them
     for (const [geo, c] of [[out.letters, T], [out.stripes, T]] as const) if (geo) { const m = new THREE.Mesh(geo, mat(c)); m.receiveShadow = true; root.add(standTag(m)) }
