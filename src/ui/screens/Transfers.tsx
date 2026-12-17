@@ -227,7 +227,16 @@ export default function Transfers() {
         case 'age': return (a.age - b.age) * dir
         case 'name': return a.name.localeCompare(b.name) * dir
         case 'form': return (b.form - a.form) * dir
-        default: return (searchKey(game, b, 'ca') - searchKey(game, a, 'ca')) * dir
+        default: {
+          // UNSCOUTED ROWS BY NAME (overnight play test, Major 1): every "?" keyed -1,
+          // so the stable sort kept creation order and the world's first-made
+          // prospects, the hidden wonderkids, led page 1. Unknowns stay below the
+          // scouted and sort alphabetically among themselves, which says nothing.
+          const ka = searchKey(game, a, 'ca'), kb = searchKey(game, b, 'ca')
+          if (ka < 0 && kb < 0) return a.name.localeCompare(b.name)
+          if (ka < 0 || kb < 0) return ka < 0 ? 1 : -1
+          return (kb - ka) * dir
+        }
       }
     })
     return list.slice(0, 120)
