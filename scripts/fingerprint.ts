@@ -24,6 +24,15 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // NOT REBASELINED for the QA audit's simulation fixes, its press facts and
+  // commText (16 Dec 2026, integration on v2.0-lite): with every switch on the
+  // six score as the goal-line siege left them (none of the audit's switches
+  // touches these six). scripts/resultsgolden.json was re-recorded for them
+  // (10 of 15 hashes move). Combined soak, 8 careers x 4 seasons against the
+  // same seeds with the new switches off: points 48.0 to 48.0, tries 6.28 to
+  // 6.30, favourites 70.3% to 68.7%, draws 2.2% to 2.3%, 30+ margins 13.1% to
+  // 12.4%; bandcheck 48.4 points, 6.33 tries, 53.1% home, 2.4% draws, pass.
+  //
   // REBASELINED for 2.0.0's goal-line siege (16 Dec 2026, release2.ts
   // goalSiege, match/siege.ts; Craig: "teams are camped on their line - can
   // they hold off wave after wave of attacks"). Deliberate: an attack on the

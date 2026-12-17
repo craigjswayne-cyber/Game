@@ -322,6 +322,32 @@ Probes with the switch on (step3): bandcheck pass, 48.2 points, 6.34 tries, 53.6
 
 Other checks on v2.0-siege: tsc, langparity, release2probe (with 3d), resultsgolden, calinvariant, carryover20, vitest 715 of 715, defhlprobe (presentation unchanged by it: the defence's own moments now 1.70 a match at Extended, 0.09 at Key, as held-ups near the line are sieges' now), commprobe3d (614 checks, a siege held up among them), live3dprobe (47 checks; two earlier runs lost the renderer mid-match on the loaded box, the third passed), subsstopprobe (passed on the second run; the first did not see the tired-player note inside its five-minute clock), the step3 build and a smoke on its own port (0 errors). runtimematrix was run reduced (both worlds, one seed, three seasons, clean): the full 90 seasons do not fit this box tonight. Siege clips: the last three phases, median 12 s, longest 17 s. Shots at 390x844, normal and big text: /home/claude/shared/siege-shots/ (siege-heldup-*, siege-try-*).
 
+### 16 Dec night: the combined build (text, simulation, press facts and the siege)
+
+v2.0-lite with the QA audit's text fixes (`commText`), its simulation fixes (the eleven switches above), the MAJ-1 press fix behind its own switch (`pressFacts`: without one a long career moved with every other new switch off, Bath 101 from season 4, week 34) and the goal-line siege (`goalSiege`). Every one is on in step3 and full. Measured against the same seeds with every new switch off.
+
+| | new switches off | all on |
+|---|---|---|
+| soak, 8 careers x 4 seasons, 40,872 league matches: points | 48.0 | 48.0 |
+| tries | 6.28 | 6.30 |
+| margin / 30+ margins | 15.5 / 13.1% | 15.4 / 12.4% |
+| favourites (gap 1.5+) | 70.3% | 68.7% |
+| draws | 2.2% | 2.3% |
+| yellows / reds a match | 1.57 / 0.092 | 1.58 / 0.095 |
+| sackings in 32 career-seasons | 2 | 3 (Gloucester, Leicester, Perpignan) |
+| bandcheck, eight worlds: points, tries, home, draws, blowouts | 48.1, 6.29, 54.1%, 2.3%, 2.3% (pass) | 48.4, 6.33, 53.1%, 2.4%, 2.5% (pass) |
+| favprobe (1,000 matches) | 67.6% (fails close games, 23.3%) | 64.7% (fails favourites, band 68-74, and away wins 63.7%) |
+| favprobe at FAV_N=3000 | 70.6% (fails the even-match home lean, 52.7%) | 68.2% (pass) |
+| siegeprobe, 3,000 fixtures, siege off / on | favourites 71.9%, points 48.27 | 68.7%, 48.42 (pass) |
+
+favprobe at 1,000 matches with one switch off at a time: `goalSiege` off 68.6%, `longKicks` off 65.4%, every other new switch off 64.7% (no change: they act over a season, not inside a match). The siege is the switch that lowers favourites, by about two to three points; at 3,000 matches the combined build passes.
+
+Two probes fail only with `goalSiege` and `longKicks` both on (each alone passes); nothing was changed for them, the call is Craig's:
+- decisionprobe, penalty: posts in range and the corner when chasing late are worth -0.02 points a match against tapping every penalty (se 0.46); `longKicks` off 0.37, `goalSiege` off 0.87. Long kicks at goal got harder and a quick tap five metres out became a siege, so tapping everything is now about as good as the sensible call.
+- fatiguecap: fresh 50s beat tired 75s 28.6% and 28.1% (bound 28); `longKicks` off 27.9 and 27.8, `goalSiege` off 27.7 and 26.9.
+
+Passed on the combined build: cardsprobe (1.47 yellows, 0.101 reds), calinvariant, carryover20, runtimematrix reduced (men and women, one seed, five seasons). resultsgolden re-recorded (10 of 15 move); the fingerprint's six do not move. release2probe passes in full, 3d with `goalSiege`, `commText`, `pressFacts` and the simulation fixes off against f789f08; textblindgolden passes with `commText` on and off.
+
 ### The ground style chooser
 
 It exists (src/game/estatestyle.ts, the chooser in src/ui/GroundView.tsx, behind `ESTATE_STYLE_FLAG = false`, with keeping a style tied to Pro Manager). Making it free for everyone has moved to the grounds work (the agent rebuilding the Infrastructure grounds view this week), so it lands with that: a release2 switch read in place of the flag, stylesOwned() true with it on, and Infrastructure passing onStyle to GroundView.
