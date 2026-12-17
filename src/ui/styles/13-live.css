@@ -231,42 +231,6 @@
   overflow: visible;
 }
 .momo-fill { position: absolute; inset: 0; border-radius: 4px; opacity: .5; }
-/* full-time stamp: one big honest moment at the whistle, then it clears */
-.ft-stamp {
-  /* THE TOP OF THE SCREEN, AND SHORTER (1.9.3). It sat in the middle for
-     2.8s with a second copy of the score under it, over the scoreboard and
-     "Continue to Results" (UI audit, 19 Oct 2026). Now it lands in the top
-     third, clears in 2s, and leaves the button and the score alone. */
-  position: fixed; left: 0; right: 0; top: 0; height: 46vh; height: 46dvh; z-index: 60;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  pointer-events: none;
-  animation: ftstamp 2s ease-out forwards;
-  /* a dark veil so the stamp never fights the pitch behind it */
-  background: radial-gradient(ellipse at center, rgba(6, 12, 24, .5) 0%, rgba(6, 12, 24, .26) 48%, rgba(6, 12, 24, 0) 74%);
-}
-.ft-stamp b {
-  /* sized to the phone, on one line: "MATCH NUL" at a flat 64px broke onto
-     two lines and ran off both edges of a 320 screen, and off a 412 one in
-     French (1.8.4 m12) */
-  font-family: var(--cond); font-size: min(64px, 13vw); font-weight: 900;
-  letter-spacing: min(6px, 1.4vw); transform: rotate(-6deg); white-space: nowrap;
-  padding: 4px min(26px, 5vw); border: 5px solid currentColor; border-radius: 10px;
-  background: rgba(255, 255, 255, .88);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
-}
-.ft-stamp span {
-  margin-top: 10px; font-family: var(--cond); font-size: 1.625rem; font-weight: 800;
-  color: var(--prop-ink); text-shadow: 0 2px 8px rgba(0, 0, 0, .6);
-}
-.ft-stamp.w b { color: var(--text-positive); }
-.ft-stamp.l b { color: var(--text-negative); }
-.ft-stamp.d b { color: var(--text-muted); }
-@keyframes ftstamp {
-  0% { opacity: 0; transform: scale(1.9); }
-  14% { opacity: 1; transform: scale(1); }
-  72% { opacity: 1; }
-  100% { opacity: 0; transform: scale(.98); }
-}
 
 /* last-10-minutes possession strip with the momentum needle riding it */
 .last10 {
@@ -599,11 +563,6 @@
 .sc-head {
   font-family: var(--cond);
   font-weight: 700;
-}
-@media (prefers-reduced-motion: reduce) {
-  .ft-stamp { animation: rm-hold 2.8s linear forwards !important; }
-
-  @keyframes rm-hold { 0%, 86% { opacity: 1; } 100% { opacity: 0; } }
 }
 .mstart {
   font-family: var(--cond);

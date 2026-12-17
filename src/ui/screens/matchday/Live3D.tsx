@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../../../store'
 import { t } from '../../../game/i18n'
-import { tieWinner, eventText } from '../../../game/model'
-import { isKnockoutTie } from '../../../game/season'
+import { eventText } from '../../../game/model'
 import { adBridge, adsAllowed } from '../../../game/monetise'
 import { liteOn, motionOn } from '../../../world/device'
 import type { MatchScreen } from '../../../world/match/screen'
@@ -225,8 +224,6 @@ export function Live3D({ onFail }: { onFail: () => void }) {
 
   const { ctx, fixture } = live
   const resume = () => { if (!turnedRef.current) screen.current?.pause(false) }
-  const last = ctx.events[ctx.events.length - 1]
-  const hs = last?.homeScore ?? 0, as = last?.awayScore ?? 0
 
   return (
     <div className={`m3d${band ? ' c1921' : ''}`} ref={wrap}>
@@ -290,23 +287,6 @@ export function Live3D({ onFail }: { onFail: () => void }) {
         </Veil>
       )}
 
-      {/* the 1.9.20 stamp, over the top of the screen for two seconds (outside the sheet: its
-          blur would make it the box the stamp is fixed to) */}
-      {fullTime && <>
-        {ctx.userSideId && !(isKnockoutTie(fixture) && hs === as && !fixture.decider) && (() => {
-          const isHome = ctx.userSideId === fixture.homeId
-          const us = isHome ? hs : as, them = isHome ? as : hs
-          const dec = us === them && fixture.decider && fixture.homeScore === fixture.awayScore ? fixture.decider : null
-          const won = dec ? tieWinner(fixture) === ctx.userSideId : us > them
-          const lost = dec ? !won : us < them
-          return (
-            <div className={`ft-stamp ${won ? 'w' : lost ? 'l' : 'd'}`}>
-              <b>{t(won ? 'matchday.victory' : lost ? 'matchday.defeat' : 'matchday.drawn')}</b>
-              {dec && <span>{hs} - {as} {t(dec.by === 'tries' ? 'matchday.onTries' : 'matchday.onKicks')}</span>}
-            </div>
-          )
-        })()}
-      </>}
       {/* FULL TIME: the side has gone down the tunnel; the 1.9.20 review, and the way on first */}
       {fullTime && (
         <div className="m3d-ft" role="region" aria-label={t('matchday.fullTime')}>

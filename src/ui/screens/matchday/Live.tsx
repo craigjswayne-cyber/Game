@@ -8,8 +8,7 @@ import { natKit } from '../../../data/natcolours'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../../../store'
 import { teamShort, refFor, MAX_SUBS, shirtNumber } from '../../../game/matchEngine'
-import { eventText, injuryDesc, tieWinner, type MatchEvent } from '../../../game/model'
-import { isKnockoutTie } from '../../../game/season'
+import { eventText, injuryDesc, type MatchEvent } from '../../../game/model'
 import { t, localeTag, compLabel } from '../../../game/i18n'
 import { MatchFindings } from '../../OppReport'
 import { CrestT, Toggle } from '../../components'
@@ -715,33 +714,6 @@ export function Live() {
           </button>
         </div>
       )}
-
-      {/* NOT WHILE THE TIE IS STILL LEVEL. The stamp reads the score off the
-          event under the cursor, and in a knockout the engine's own full time
-          lands BEFORE sudden death has been played - so a tie stamped DRAWN at
-          19-19, then flipped to a 22-19 win a moment later. The owner watched
-          exactly that against Loughborough and went away believing the game had
-          changed a result behind his back. Level and still to be settled means
-          no verdict yet; the stamp waits for the extra-time event. */}
-      {done && ctx.userSideId && !(isKnockoutTie(fixture) && hs === as && !fixture.decider) && (() => {
-        const isHome = ctx.userSideId === fixture.homeId
-        const us = isHome ? hs : as
-        const them = isHome ? as : hs
-        // LEVEL AFTER EXTRA TIME (1.8.16): the score stays level and the try
-        // count or the kicks decided it, so the verdict reads the decider
-        const dec = us === them && fixture.decider && fixture.homeScore === fixture.awayScore ? fixture.decider : null
-        const won = dec ? tieWinner(fixture) === ctx.userSideId : us > them
-        const lost = dec ? !won : us < them
-        const kind = won ? 'w' : lost ? 'l' : 'd'
-        return (
-          <div className={`ft-stamp ${kind}`} key={`stamp-${fixture.id}`}>
-            <b>{t(won ? 'matchday.victory' : lost ? 'matchday.defeat' : 'matchday.drawn')}</b>
-            {/* the score is on the scoreboard already: only a tie-break says
-                anything the board does not (1.9.3) */}
-            {dec && <span>{hs} - {as} {t(dec.by === 'tries' ? 'matchday.onTries' : 'matchday.onKicks')}</span>}
-          </div>
-        )
-      })()}
 
       {/* THE CONTROLS SIT UNDER THE PITCH (owner, v1.1.16: "4 buttons in match
           mode - should be directly underneath the pitch at the top").
