@@ -17,10 +17,25 @@
 //   D  last week's match, already asked about: not asked again
 //   E  the outlet of a question about a match is the same in any week
 //
+// And the men named must still be the manager's (fan report, 2.0.0: "I put
+// him up for transfer as I got rid of him a couple of months ago in-game, so
+// I am unsure why I am still being asked about him"):
+//
+//   F  carded twice, then sold before the press room: never named
+//   G  carded twice, then released: never named
+//   H  carded twice, then loaned out: never named
+//   I  an academy lad carded twice in the development side's midweek game
+//      (the assistant's, not a first-team match): no question at all; carded
+//      twice for the first team, he is named like anyone else
+//   J  carded twice, and on the transfer list: not named in a cards question
+//   K  every man the room names, in any question, is at the club; a question
+//      asked about a man sold since is shown gone cold and withdrawn by its
+//      answer, with no effect on the board
+//
 // Run: npx vite-node scripts/presscardsprobe.ts
 import { newGame } from '../src/game/newgame'
 import { processWeekAndAdvance } from '../src/game/season'
-import { generatePress } from '../src/game/media'
+import { answerPress, generatePress, pressSubjectGone } from '../src/game/media'
 import { mulberry32 } from '../src/game/rng'
 import { RELEASE2_PRESETS, setRelease2 } from '../src/game/release2'
 import type { GameState, MatchEvent, PressItem } from '../src/game/model'
@@ -103,4 +118,66 @@ const outletIn = (week: number) => {
 }
 const o1 = outletIn(thisWeek.week + 1), o2 = outletIn(thisWeek.week + 2)
 ok(o1 != null && o1 === o2, `E: the question about one match keeps its outlet from week to week (${o1} / ${o2})`)
+// F, G, H, J: the man carded twice has gone, or is going
+const gone = (how: 'sold' | 'released' | 'loaned' | 'listed') => ask(g => {
+  const f = fxOf(g, x => x.id === thisWeek.id)!
+  f.events = [card(xv[0], 20), card(xv[1], 40), card(xv[0], 70)]
+  const p = g.players[xv[0].id]
+  const mineClub = g.clubs[club]
+  if (how === 'sold' || how === 'released') {
+    mineClub.players = mineClub.players.filter(id => id !== p.id)
+    const buyer = Object.values(g.clubs).find(c => c.id !== club)!
+    if (how === 'sold') { p.clubId = buyer.id; buyer.players.push(p.id) } else p.clubId = null
+  }
+  if (how === 'loaned') p.onLoan = true
+  if (how === 'listed') p.transferListed = true
+})
+for (const how of ['sold', 'released', 'loaned', 'listed'] as const) {
+  const qs = gone(how)
+  const tag = { sold: 'F', released: 'G', loaned: 'H', listed: 'J' }[how]
+  ok(qs.length > 0, `${tag}: the side's cards are still asked about (${qs.length})`)
+  ok(qs.every(q => q.playerId !== xv[0].id && !(q.question ?? '').includes(xv[0].name)), `${tag}: the man carded twice and ${how} is never named`)
+  ok(qs.every(q => q.qk !== 'press.cardsQ2'), `${tag}: and nobody is "in the book again" in his place`)
+  ok(qs.every(q => q.playerId == null || q.playerId === xv[1].id), `${tag}: a man named is the other man carded, who is still here`)
+}
+
+// I: an academy lad in the development side's midweek game, then for the first team
+const lad = base.clubs[club].players.map(id => base.players[id]).find(p => p.acad)!
+ok(!!lad, `an academy player to card (${lad?.name})`)
+const dev = ask(g => {
+  for (const f of g.fixtures) if ((f.homeId === club || f.awayId === club) && f.week === g.week && f.compId !== 'fr') f.events = []
+  const src = fxOf(g, x => x.id === thisWeek.id)!
+  g.fixtures.push({ ...src, id: 990001, compId: 'fr', devSide: true, midweek: true, stage: undefined,
+    events: [card(lad, 22), card(lad, 61)] })
+})
+ok(dev.length === 0, `I: two cards for an academy lad in the development side's game are not asked about (${dev.length})`)
+const first = ask(g => { const f = fxOf(g, x => x.id === thisWeek.id)!; f.events = [card(lad, 22), card(xv[1], 40), card(lad, 61)] })
+ok(first.some(q => q.qk === 'press.cardsQ2' && q.playerId === lad.id), 'I: carded twice for the first team, he is "in the book again" like anyone else')
+
+// K: every question the room asks names only men at the club, over a season
+{
+  const g = structuredClone(base)
+  let named = 0, bad = 0
+  for (let w = 0; w < 30 && g.week < 38; w++) {
+    processWeekAndAdvance(g)
+    for (const q of g.press) {
+      if (q.playerId == null || typeof q.qv?.player !== 'string' || !q.qv.player || q.week !== g.week - 1) continue
+      named++
+    }
+    // sell the man named in an open question, as the fan did, and answer it
+    const open = g.press.find(q => !q.answered && q.playerId != null && typeof q.qv?.player === 'string' && q.qv.player && q.season === g.season)
+    if (open) {
+      const p = g.players[open.playerId!]
+      const before = g.clubs[club].boardConfidence
+      g.clubs[club].players = g.clubs[club].players.filter(id => id !== p.id); p.clubId = null
+      if (!pressSubjectGone(g, open)) bad++
+      answerPress(g, open.id, 0)
+      if (g.press.some(q => q.id === open.id) || g.clubs[club].boardConfidence !== before) bad++
+      // and the room never names him again
+      for (let k = 0; k < 3; k++) { processWeekAndAdvance(g); if (g.press.some(q => q.playerId === p.id && !q.answered)) bad++ }
+    }
+  }
+  ok(bad === 0, `K: a man sold with a question on the desk shows it gone cold, its answer withdraws it at no cost, and he is not asked about again (${bad} faults; ${named} named questions seen)`)
+}
+
 done('PRESS CARDS', 'a cards question counts the named man\'s own cards, in the club\'s last competitive match, once')

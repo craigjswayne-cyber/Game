@@ -132,8 +132,11 @@
  *                  asked once per match, and a question about one match keeps
  *                  one outlet (media.ts). A different question asked means a
  *                  different answer's morale and board effect, so a long
- *                  career moves (the room's dice are thrown as before). Off:
- *                  1.9.22's press room exactly.
+ *                  career moves (the room's dice are thrown as before). And
+ *                  (fan report, 2.0.0) a question names only a man still at
+ *                  the club (not sold, released, loaned out, or, for cards,
+ *                  transfer-listed); one about a man who left while it sat on
+ *                  the desk is withdrawn. Off: 1.9.22's press room exactly.
  *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,

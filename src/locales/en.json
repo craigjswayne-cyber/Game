@@ -3965,6 +3965,8 @@
   "prQuietNat": "The press room is quiet for now. After every Test, what the papers and the supporters made of it lands in your News.",
   "prRecentCoverage": "Recent Coverage",
   "prView": "View {player} ›",
+  "prGone": "{player} has left the club since this was asked. The story has gone cold.",
+  "prGoneMoveOn": "Move on",
   "prYouSaid": "You: {answer}. {reaction}",
   "prNoAnswer": "No answer given.",
   "svActive": " · ACTIVE",

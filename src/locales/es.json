@@ -4000,6 +4000,8 @@
   "prQuietNat": "La sala de prensa está tranquila por ahora. Después de cada test, lo que opinaron los periódicos y la afición llega a tus Noticias.",
   "prRecentCoverage": "Cobertura reciente",
   "prView": "Ver a {player} ›",
+  "prGone": "{player} ha dejado el club desde que se hizo la pregunta. La historia se ha enfriado.",
+  "prGoneMoveOn": "Pasar página",
   "prYouSaid": "Tú: {answer}. {reaction}",
   "prNoAnswer": "Sin respuesta.",
   "svActive": " · ACTIVA",

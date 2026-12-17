@@ -4064,6 +4064,8 @@
     "prQuietNat": "La salle de presse est calme pour l'instant. Après chaque test, ce qu'en ont pensé les journaux et les supporters arrive dans vos Actualités.",
     "prRecentCoverage": "Couverture récente",
     "prView": "Voir {player} ›",
+    "prGone": "{player} a quitté le club depuis la question. L'histoire est retombée.",
+    "prGoneMoveOn": "Passer à autre chose",
     "prYouSaid": "Vous : {answer}. {reaction}",
     "prNoAnswer": "Aucune réponse donnée.",
     "svActive": " · ACTIF",

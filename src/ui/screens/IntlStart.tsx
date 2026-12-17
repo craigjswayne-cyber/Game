@@ -9,7 +9,7 @@ import { seasonLabel } from '../../game/model'
 import { Flag } from '../flags'
 import { endingText } from '../purchase'
 import { SLOTS as SAVE_SLOTS, slotName } from './Saves'
-import { capitaliseName } from './NewGame'
+import { normaliseName } from '../nameCase'
 
 /**
  * ---- START AS AN INTERNATIONAL COACH (1.9.16, game/intlstart.ts) ----
@@ -63,7 +63,7 @@ export default function IntlStart() {
       setOwned(true)
     }
     useStore.getState().setSlot(targetSlot)
-    if (!startIntl(nat, name.trim())) setMsg(t('intl.failed'))
+    if (!startIntl(nat, normaliseName(name.trim()))) setMsg(t('intl.failed'))
   }
 
   return (
@@ -108,8 +108,9 @@ export default function IntlStart() {
 
         <div className="card">
           <label className="fact-label" htmlFor="intl-name">{t('wizard.yourName')}</label>
-          <input id="intl-name" className="inline-input" placeholder={t('wizard.namePlaceholder')} autoCapitalize="words"
-            value={name} onChange={e => setName(capitaliseName(e.target.value))} style={{ width: '100%', boxSizing: 'border-box' }} />
+          <input id="intl-name" className="inline-input" placeholder={t('wizard.namePlaceholder')} autoCapitalize="words" autoComplete="off"
+            // typed as the keyboard types it, put right on blur and at the start (nameCase.ts)
+            value={name} onChange={e => setName(e.target.value)} onBlur={() => setName(n => normaliseName(n))} style={{ width: '100%', boxSizing: 'border-box' }} />
         </div>
 
         {saves != null && (freeSlot ? (

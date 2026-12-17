@@ -3811,6 +3811,8 @@
   "prQuietNat": "プレスルームは今のところ静かだ。テストのたびに、新聞とサポーターの反応がニュースに届く。",
   "prRecentCoverage": "最近の報道",
   "prView": "{player}を見る ›",
+  "prGone": "この質問の後、{player}はクラブを去った。もう話題ではない。",
+  "prGoneMoveOn": "次へ",
   "prYouSaid": "あなた：{answer}。{reaction}",
   "prNoAnswer": "回答なし。",
   "svActive": " · 使用中",

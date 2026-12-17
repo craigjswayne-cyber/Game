@@ -18,6 +18,7 @@ import { PRO_CHALLENGE_IDS, PRO_SEASONS, startProChallenge, type ProChallengeId 
 import { OverwriteConfirm, SLOTS as SAVE_SLOTS, slotName } from './Saves'
 import { rowNav } from '../rowNav'
 import { acc } from '../accent'
+import { normaliseName } from '../nameCase'
 
 // Guided setup: STEP x OF 4, breadcrumbs, tile grids,
 // a club detail panel, and a persistent bottom action bar.
@@ -185,7 +186,7 @@ export default function NewGame() {
     // engine's default coach background.
     // The pronoun is not asked here any more (v1.5.3): Settings owns it, and
     // start() takes the device's last answer when nothing is passed.
-    start(club.id, name.trim(), challengeId ?? undefined, undefined, undefined, undefined, seed)
+    start(club.id, normaliseName(name.trim()), challengeId ?? undefined, undefined, undefined, undefined, seed)
     // the Pro challenge goes on before anything else is saved
     // and the letters that quote the board's aim say the aim the sale leaves (QA MAJ-3)
     if (proId) { const g0 = useStore.getState().game; if (g0) { startProChallenge(g0, proId); restampOpeningAim(g0) } }
@@ -419,11 +420,13 @@ export default function NewGame() {
             <div className="card">
               <label className="fact-label" htmlFor="mgr-name">{t('wizard.yourName')}</label>
               <input id="mgr-name" className="inline-input" placeholder={t('wizard.namePlaceholder')}
-                autoCapitalize="words"
-                // a name starts with a capital, whatever the keyboard did (owner,
-                // 18 Oct 2026): the first letter of each word, the rest as typed,
-                // so an inner capital such as McAllister's survives
-                value={name} onChange={e => setName(capitaliseName(e.target.value))}
+                autoCapitalize="words" autoComplete="off"
+                // the keyboard capitalises while typing; the name is put right
+                // when the field loses focus and again when the career starts
+                // (nameCase.ts: rewriting the value on every keystroke kept a
+                // Samsung keyboard on shift, so names came out in capitals)
+                value={name} onChange={e => setName(e.target.value)}
+                onBlur={() => setName(n => normaliseName(n))}
                 onFocus={e => {
                   // keep the field visible above the software keyboard
                   const el = e.target
@@ -518,7 +521,3 @@ export default function NewGame() {
   )
 }
 
-/** Upper-case the first letter of every word, leaving the rest as typed. */
-export function capitaliseName(s: string): string {
-  return s.replace(/(^|[\s-])(\p{Ll})/gu, (_, sep: string, ch: string) => sep + ch.toLocaleUpperCase(localeTag()))
-}
