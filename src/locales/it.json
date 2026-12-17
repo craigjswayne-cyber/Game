@@ -3665,6 +3665,12 @@
   "wirePrevStory": "Notizia precedente"
  },
  "dayroom": {
+  "satLive": "La tua partita è ancora aperta",
+  "satLiveBody": "Torna alla partita per arrivare al fischio finale e vedere i risultati.",
+  "satLiveBtn": "Torna alla partita",
+  "satReady": "Ora tocca alla partita",
+  "satReadyBody": "Scegli la squadra, imposta il piano e dai il calcio d'inizio dal giorno della partita.",
+  "satReadyBtn": "Vai al giorno della partita",
   "available": "{fit} disponibili su {all}.",
   "availableOut": "{fit} disponibili su {all}, {n} indisponibili.",
   "away": "trasferta",

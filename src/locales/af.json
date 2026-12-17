@@ -3634,6 +3634,12 @@
   "wirePrevStory": "Vorige storie"
  },
  "dayroom": {
+  "satLive": "Jou wedstryd is nog oop",
+  "satLiveBody": "Gaan terug daarheen om tot die eindfluitjie te speel en die uitslae te sien.",
+  "satLiveBtn": "Terug na die wedstryd",
+  "satReady": "Die wedstryd is volgende",
+  "satReadyBody": "Kies die span, stel die plan en skop af vanaf wedstryddag.",
+  "satReadyBtn": "Gaan na wedstryddag",
   "available": "{fit} van {all} beskikbaar.",
   "availableOut": "{fit} van {all} beskikbaar, {n} onbeskikbaar.",
   "away": "weg",

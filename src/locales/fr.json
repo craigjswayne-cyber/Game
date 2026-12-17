@@ -3713,6 +3713,12 @@
     "wirePrevStory": "Article précédent"
   },
   "dayroom": {
+    "satLive": "Votre match est toujours ouvert",
+    "satLiveBody": "Revenez-y pour aller jusqu'au coup de sifflet final et voir les résultats.",
+    "satLiveBtn": "Retour au match",
+    "satReady": "Le match arrive",
+    "satReadyBody": "Choisissez l'équipe, fixez le plan de jeu et lancez le match depuis le jour de match.",
+    "satReadyBtn": "Aller au jour de match",
     "available": "{fit} disponibles sur {all}.",
     "availableOut": "{fit} disponibles sur {all}, {n} indisponibles.",
     "away": "à l'extérieur",

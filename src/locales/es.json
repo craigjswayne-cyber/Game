@@ -3655,6 +3655,12 @@
   "wirePrevStory": "Noticia anterior"
  },
  "dayroom": {
+  "satLive": "Tu partido sigue abierto",
+  "satLiveBody": "Vuelve a él para llegar al final y ver los resultados.",
+  "satLiveBtn": "Volver al partido",
+  "satReady": "Ahora toca el partido",
+  "satReadyBody": "Elige el equipo, fija el plan y da el pitido inicial desde el día de partido.",
+  "satReadyBtn": "Ir al día de partido",
   "available": "{fit} de {all} disponibles.",
   "availableOut": "{fit} de {all} disponibles, {n} de baja.",
   "away": "fuera",

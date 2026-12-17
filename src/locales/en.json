@@ -3629,6 +3629,12 @@
   "wirePrevStory": "Previous story"
  },
  "dayroom": {
+  "satLive": "Your match is still open",
+  "satLiveBody": "Go back to it to see full time through and get the results.",
+  "satLiveBtn": "Back to the match",
+  "satReady": "The match is next",
+  "satReadyBody": "Pick the side, set the plan and kick off from match day.",
+  "satReadyBtn": "Go to match day",
   "available": "{fit} of {all} available.",
   "availableOut": "{fit} of {all} available, {n} unavailable.",
   "away": "away",

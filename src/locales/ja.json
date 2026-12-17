@@ -3485,6 +3485,12 @@
   "wirePrevStory": "前の記事"
  },
  "dayroom": {
+  "satLive": "試合はまだ終わっていません",
+  "satLiveBody": "試合に戻ってフルタイムまで進め、結果を確認しましょう。",
+  "satLiveBtn": "試合に戻る",
+  "satReady": "次は試合です",
+  "satReadyBody": "マッチデーでメンバーと作戦を決めてキックオフしましょう。",
+  "satReadyBtn": "マッチデーへ",
   "available": "{all}人中{fit}人が出場可能。",
   "availableOut": "{all}人中{fit}人が出場可能、{n}人は離脱中。",
   "away": "アウェイ",
