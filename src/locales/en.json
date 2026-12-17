@@ -1296,6 +1296,7 @@
   "dialSpreadDef": "spread defence"
  },
  "matchday": {
+  "refLabel": "Referee",
   "warnPromise": "{player} was promised a start and is not in the XV.",
   "adviceCard": "{player} is walking a tightrope. One more infringement and it's red.",
   "advicePoor": "{player} is having one of those days ({rating}). Might be time for fresh legs.",

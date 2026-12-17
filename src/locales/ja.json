@@ -1280,6 +1280,7 @@
   "dialSpreadDef": "広めの防御"
  },
  "matchday": {
+  "refLabel": "レフリー",
   "warnPromise": "{player}に先発を約束しているが、先発15人に入っていない。",
   "adviceCard": "{player}は綱渡り状態。あと1回の反則でレッドだ。",
   "advicePoor": "{player}は今日は冴えない（{rating}）。そろそろ脚を替えてもいい。",

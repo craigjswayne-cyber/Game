@@ -5,12 +5,12 @@ import { useStore } from '../../../store'
 import { analystArmed } from '../../../game/rewarded'
 import { rewardedAvailable } from '../../../game/monetise'
 import {
-  teamShort, teamUnits, paperOverall, rosterOf, assistantJudgement, autoSelect, availablePlayers, refFor, refNotes, homeCrowdLean, frontRowCover,
+  teamShort, teamUnits, paperOverall, rosterOf, assistantJudgement, autoSelect, availablePlayers, refFor, frontRowCover,
   repairSheet,
 } from '../../../game/matchEngine'
 import { MIDWEEK_OFF, CHEM_SLOTS, XV_SLOTS, careerRows, chemKey, chemTier, fixtureDate, fixtureDayOff, grudgeBetween, inRedZone, type Player, type Pos } from '../../../game/model'
 import { BRIEF_BY_ID, SPLIT_BY_ID, benchSeats, briefForSeat, splitFor } from '../../../game/bench'
-import { matchConditions, surfKey, surfaceNote, surfaceOf, wxEffectKey } from '../../../game/conditions'
+import { matchConditions, surfKey, surfaceOf } from '../../../game/conditions'
 import { effAt } from '../../../game/attributes'
 import { fuzzedCa } from '../../../game/scout'
 import type { SliderKey } from '../../../game/tactics'
@@ -793,26 +793,18 @@ export function Preview({ fxId }: { fxId: number }) {
                 </div>
               )}
               {(() => {
-                // His actual opinions, not a bucket label. This used to read
-                // "a stickler" or "firm but fair", which told you nothing you
-                // could pick a back row around.
+                // THE CONDITIONS, KEPT SIMPLE (Craig, 2.0.0: "referee in conditions
+                // should just have a name, not detail about him. Keep it simple about
+                // conditions too"): who has the whistle, the sky and the ground, a
+                // word each. The referee's habits still shape the match engine.
                 const ref = refFor(fx.id)
-                const notes = refNotes(ref)
-                // the ground's, not the referee's (matchEngine.homeCrowdLean)
-                if (homeCrowdLean(game, fx) >= 0.03) notes.push(t('matchday.refCrowd', { team: teamShort(game, fx.homeId) }))
-                // THE CONDITIONS (1.8.2 depth): the man with the whistle, the
-                // sky and the ground, on one card, each read off the fixture
                 const surface = surfaceOf(game, fx)
                 return (
                   <details className="card brief-fold" data-conditions={`${forecast}/${surface}`}>
                     <BriefSum label={t('matchday.theConditions')} hint={`${ref.name} · ${weatherWord(forecast)} · ${t(surfKey(surface))}`} />
-                    <div className="meta" style={{ marginBottom: 4 }}>
-                      <b>{ref.name}</b>{t('matchday.refAppointed')}
-                    </div>
-                    {notes.map((n, i) => <div key={i} className="meta">· {n}</div>)}
-                    {notes.length === 0 && <div className="meta">{t('matchday.refNothing')}</div>}
-                    <div className="meta">· <Glyph name={WEATHER_ICON[forecast]} /> <b>{weatherWord(forecast)}.</b> {t(wxEffectKey(forecast))}</div>
-                    <div className="meta">· <b>{t(surfKey(surface))}.</b> {t(surfaceNote(surface))}</div>
+                    <div className="meta">{t('matchday.refLabel')}: <b>{ref.name}</b></div>
+                    <div className="meta"><Glyph name={WEATHER_ICON[forecast]} /> <b>{weatherWord(forecast)}</b></div>
+                    <div className="meta"><b>{t(surfKey(surface))}</b></div>
                   </details>
                 )
               })()}

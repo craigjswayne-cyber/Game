@@ -1294,6 +1294,7 @@
   "dialSpreadDef": "gespreide verdediging"
  },
  "matchday": {
+  "refLabel": "Skeidsregter",
   "warnPromise": "{player} is 'n beginplek belowe en is nie in die XV nie.",
   "adviceCard": "{player} loop op 'n slap draad. Nog een oortreding en dis rooi.",
   "advicePoor": "{player} het een van daardie dae ({rating}). Dalk tyd vir vars bene.",

@@ -1317,6 +1317,7 @@
   "dialSpreadDef": "defensa abierta"
  },
  "matchday": {
+  "refLabel": "Árbitro",
   "warnPromise": "Prometiste la titularidad a {player} y no está en el XV.",
   "adviceCard": "{player} camina por la cuerda floja: una infracción más y es roja.",
   "advicePoor": "{player} tiene uno de esos días ({rating}). Quizá toque meter piernas frescas.",

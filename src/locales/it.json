@@ -1314,6 +1314,7 @@
   "dialSpreadDef": "difesa larga"
  },
  "matchday": {
+  "refLabel": "Arbitro",
   "warnPromise": "A {player} è stata promessa una maglia da titolare, ma non è nel XV.",
   "adviceCard": "{player} cammina sul filo: un altro fallo ed è rosso.",
   "advicePoor": "{player} è in una di quelle giornate ({rating}). Forse è il momento di gambe fresche.",
