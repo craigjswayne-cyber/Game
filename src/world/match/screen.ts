@@ -798,6 +798,17 @@ function fitNames() {
     if (el.scrollWidth > el.clientWidth) el.style.letterSpacing = '0'
     for (let rem = 0.75; el.scrollWidth > el.clientWidth && rem > 0.66; rem -= 0.03) el.style.fontSize = `${rem.toFixed(2)}rem`
   }
+  // ONE SIZE FOR BOTH (Craig, 2.0.0: "northampton small / bordeaux big"): each name was
+  // fitted on its own, so a long one shrank beside a short one at full size. Both now
+  // wear the smaller of the two fits, and the tighter spacing if either needed it.
+  const els = [$('.sb-team.home span'), $('.sb-team.away span')]
+  const rems = els.map(el => parseFloat(el.style.fontSize) || 1.15)
+  const tight = els.some(el => el.style.letterSpacing === '0')
+  const min = Math.min(...rems)
+  for (const el of els) {
+    el.style.fontSize = min < 1.15 ? `${min.toFixed(2)}rem` : ''
+    el.style.letterSpacing = tight ? '0' : ''
+  }
 }
 // and again once the faces have arrived: measured in the fallback face, a long name
 // fitted and then overflowed when Barlow came in at its own width
