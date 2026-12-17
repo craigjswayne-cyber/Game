@@ -8,8 +8,8 @@ import {
   teamShort, teamUnits, paperOverall, rosterOf, assistantJudgement, autoSelect, availablePlayers, refFor, frontRowCover,
   repairSheet,
 } from '../../../game/matchEngine'
-import { MIDWEEK_OFF, CHEM_SLOTS, XV_SLOTS, careerRows, chemKey, chemTier, fixtureDate, fixtureDayOff, grudgeBetween, inRedZone, type Player, type Pos } from '../../../game/model'
-import { BRIEF_BY_ID, SPLIT_BY_ID, benchSeats, briefForSeat, splitFor } from '../../../game/bench'
+import { MIDWEEK_OFF, XV_SLOTS, careerRows, fixtureDate, fixtureDayOff, grudgeBetween, inRedZone, type Player, type Pos } from '../../../game/model'
+import { SPLIT_BY_ID, benchSeats, splitFor } from '../../../game/bench'
 import { matchConditions, surfKey, surfaceOf } from '../../../game/conditions'
 import { effAt } from '../../../game/attributes'
 import { fuzzedCa } from '../../../game/scout'
@@ -23,7 +23,6 @@ import { talkSetting } from '../../../game/teamtalk'
 import { isDerby } from '../../../game/rivalries'
 import { derbyName } from '../../../game/rivalries'
 import { matchStakes } from '../../../game/stakes'
-import { dialLine, philosophyOf } from '../../../game/philosophy'
 import { venueEffect } from '../../../game/venue'
 import { sortTable } from '../../../game/schedule'
 import { Glyph } from '../../glyphs'
@@ -697,9 +696,6 @@ export function Preview({ fxId }: { fxId: number }) {
           const oppClub = game.clubs[opp]
           const meetings = game.fixtures.filter(f => f.played &&
             ((f.homeId === opp && f.awayId === game.userClubId) || (f.homeId === game.userClubId && f.awayId === opp)))
-          const QUOTES = [
-            'matchday.quote1', 'matchday.quote2', 'matchday.quote3', 'matchday.quote4', 'matchday.quote5',
-          ]
           return (
             <>
               {game.matchPrep && (
@@ -808,47 +804,6 @@ export function Preview({ fxId }: { fxId: number }) {
                   </details>
                 )
               })()}
-              {oppClub?.coach && (
-                // open when he has changed his plan for you: that is news, not background
-                <details className="card brief-fold" open={!!oppClub.vsUser}>
-                  <BriefSum label={t('matchday.oppositeNumber')} hint={`${oppClub.coach}${philosophyOf(oppClub) ? ` · ${t(philosophyOf(oppClub)!.name)}` : ''}`} />
-                  <div className="meta">
-                    <b>{oppClub.coach}</b>
-                    {t('matchday.oppCoachLine', { club: oppClub.short, quote: t(QUOTES[(fx.id + game.week) % QUOTES.length]) })}
-                  </div>
-                  {/* F23: what he actually asks of them. How a side plays is
-                      public knowledge - you can watch them - so the philosophy
-                      and the dials are always here. Where it leaves them open is
-                      analysis, and analysis needs a briefing suite. */}
-                  {(() => {
-                    const ph = philosophyOf(oppClub)
-                    if (!ph) return null
-                    const suite = game.clubs[game.userClubId]?.facilities?.briefing ?? 0
-                    return (
-                      <>
-                        <div className="meta" style={{ marginTop: 4 }}>
-                          <b>{t(ph.name)}.</b> {t(ph.blurb)}
-                        </div>
-                        <div className="meta muted">{dialLine(oppClub.tactic)}</div>
-                        {/* THEY RESPECT YOU NOW (1.8.0, E9): the dials above are
-                            already this week's plan for you (oppcoach.ts
-                            setUpForUser); this says why, and what it goes after */}
-                        {!!oppClub.vsUser?.r && (
-                          <div className="meta respect-line">
-                            <b>{t('matchday.respectLine')}</b>
-                            {oppClub.vsUser.unit && <> {t(`matchday.respectAt_${oppClub.vsUser.unit}`)}</>}
-                          </div>
-                        )}
-                        {suite >= 1 && (
-                          <div className="meta" style={{ marginTop: 4 }}>
-                            <b>{t('matchday.theAngle')}</b> {t(ph.soft)}
-                          </div>
-                        )}
-                      </>
-                    )
-                  })()}
-                </details>
-              )}
               {(() => {
                 const bowing = oppLineup
                   .map(id => id != null ? game.players[id] : null)
@@ -904,31 +859,6 @@ export function Preview({ fxId }: { fxId: number }) {
                   </div>
                 )
               })()}
-              {(() => {
-                // The bench plan, in words, before you go out (F4). The split is
-                // set on the Tactics bench page; this is where you find out what
-                // you actually named without counting shirts.
-                const def = SPLIT_BY_ID[splitFor(club)]
-                const briefed = seats
-                  .map((_, i) => ({ i, b: briefForSeat(club, i), id: tac.lineup[15 + i] }))
-                  .filter(x => x.b !== 'orders' && x.id != null)
-                return (
-                  <details className="card brief-fold">
-                    <BriefSum label={t('matchday.finishers')} hint={t(def.name)} />
-                    <div className="meta" style={{ marginBottom: briefed.length ? 4 : 0 }}>
-                      <b>{t(def.name)}.</b> {t(def.desc)}
-                    </div>
-                    {briefed.map(x => (
-                      <div key={x.i} className="meta">
-                        · {game.players[x.id!]?.name}: {t(BRIEF_BY_ID[x.b].name).toLowerCase()}
-                      </div>
-                    ))}
-                    {briefed.length === 0 && (
-                      <div className="meta">{t('matchday.finishersNone')}</div>
-                    )}
-                  </details>
-                )
-              })()}
               {/* F27: the trip itself. Only when WE are the ones travelling - the
                   home side has no journey to be briefed about - and only when
                   there is something worth saying, which noteFor decides. */}
@@ -973,36 +903,6 @@ export function Preview({ fxId }: { fxId: number }) {
                   </details>
                 )
               })()}
-            </>
-          )
-        })()}
-        {(() => {
-          const label: Record<number, string> = {
-            0: t('matchday.partFrontRow'), 3: t('matchday.partLocks'),
-            8: t('matchday.partHalfbacks'), 11: t('matchday.partCentres'),
-          }
-          const rows = CHEM_SLOTS.filter(([i]) => label[i]).map(([i, j]) => {
-            const a = tac.lineup[i] != null ? game.players[tac.lineup[i]!] : null
-            const b = tac.lineup[j] != null ? game.players[tac.lineup[j]!] : null
-            if (!a || !b) return null
-            const g = game.chem?.[chemKey(a.id, b.id)] ?? 0
-            return { key: label[i], a, b, g, tier: chemTier(g) }
-          }).filter(Boolean) as { key: string; a: Player; b: Player; g: number; tier: string }[]
-          if (!rows.length) return null
-          const surname = (n: string) => n.split(' ').slice(-1)[0]
-          return (
-            <>
-              <details className="card brief-fold">
-                <BriefSum label={t('matchday.partnerships')} hint={rows.map(r => r.tier).filter((x, i, a) => a.indexOf(x) === i).join(' · ')} />
-                {rows.map(r => (
-                  <div key={r.key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0', borderBottom: '1px solid var(--border)', fontSize: '0.8125rem' }}>
-                    <span><span style={{ color: 'var(--text-muted)', fontFamily: 'var(--cond)', textTransform: 'uppercase', letterSpacing: .5, fontSize: '0.6875rem' }}>{r.key}</span> · {surname(r.a.name)} & {surname(r.b.name)}</span>
-                    <span style={{ color: r.g >= 25 ? 'var(--text-positive)' : r.g < 5 ? 'var(--text-negative)' : 'var(--text-secondary)', fontWeight: 600 }}>
-                      {t('matchday.partTogether', { n: r.g, tier: r.tier })}
-                    </span>
-                  </div>
-                ))}
-              </details>
             </>
           )
         })()}
