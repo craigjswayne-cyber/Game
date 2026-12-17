@@ -104,6 +104,11 @@
  *                  match, a pre-season reset, and a floor.
  *   midweekRearrange S1: a postponed game goes to the nearest legal midweek.
  *   longKicks      S3: penalty kicks from 45 m and beyond succeed less.
+ *                  OFF in step3 and full (17 Dec, integration): with the
+ *                  goal-line siege on, kicking at goal from anywhere was worth
+ *                  no more than tapping every penalty (decisionprobe -0.02
+ *                  points; softened versions 0.09 to 0.20, se 0.45, none with
+ *                  a clear margin). Kept for a retune with the siege.
  *   redWarning     O2: the board's red warning sees across the season's end.
  *   freeAgentPool  M6, Craig 16 Dec: "more free agents of lower quality just
  *                  to make it harder to find the good players": journeymen,
@@ -207,7 +212,7 @@ export const RELEASE2_PRESETS = {
     eliteFreeAgents: true,
     moraleDrift: true,
     midweekRearrange: true,
-    longKicks: true,
+    longKicks: false,
     redWarning: true,
     freeAgentPool: true,
     goalSiege: true,
@@ -276,7 +281,7 @@ export const RELEASE2_PRESETS = {
     eliteFreeAgents: true,
     moraleDrift: true,
     midweekRearrange: true,
-    longKicks: true,
+    longKicks: false,
     redWarning: true,
     freeAgentPool: true,
     goalSiege: true,
