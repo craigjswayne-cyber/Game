@@ -3806,6 +3806,8 @@
   "mon9": "Oct",
   "mon10": "Nov",
   "mon11": "Dec",
+  "long": "{d} {mon_k} {y}",
+  "dm": "{d} {mon_k}",
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
@@ -3839,7 +3841,7 @@
   "fxHospitality": "+{pct}% on every home gate",
   "fxKicking": "+{pct}% off the tee",
   "fxPaddock": "training bites {pct}% more often",
-  "fxPitch": "{pct}% at the breakdown and in the hands, and the squad develops to match",
+  "fxPitch": "{pct}% at the breakdown and in the hands against an average pitch, and the squad develops to match",
   "fxRecovery": "injuries {pct}% shorter",
   "fxShop": "about {amount} a week",
   "infAskBoard": "Ask board",
@@ -3996,6 +3998,8 @@
   "svSlotB": "Slot B",
   "svSlotC": "Slot C",
   "svSlotD": "Slot D",
+  "svSlotImported": "Imported career",
+  "svSlotImportedN": "Imported career {n}",
   "svSure": "Sure?",
   "svUnreadable": "Could not read that file. Is it a PHASE: Rugby Manager save?",
   "jbOffered": "{club} want you. The offer is on this page, and it is yours to take or turn down.",

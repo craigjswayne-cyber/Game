@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { EstateStyle, FacilityId, GameState } from '../game/model'
+import { STYLE_SKETCH } from '../world/styleSketch'
 import { FACILITY_INFO, MAX_FACILITY, groundLevel } from '../game/model'
 import type { CampusId } from '../game/campusPlots'
 import { t, localeTag } from '../game/i18n'
@@ -42,6 +43,33 @@ const layoutSize = (el: HTMLElement | null) => (el ? { width: el.offsetWidth, he
 
 /** a plot's outline on the canvas, as an SVG polygon's points */
 const pts = (h: [number, number][]) => h.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
+
+/**
+ * EACH STYLE DRAWN ON ITS CHIP (QA MIN-11: "no preview before Keep"). From above,
+ * the estate shows a style only in its roofs, so each choice carries a small
+ * elevation of a club building in that style's own walls, plinth, trim and roof:
+ * a gable for brick and timber, a flat roof behind a fascia for concrete, a
+ * shallow steel shed as built. Colours from world/style.ts (KITS) and
+ * world/facilities.ts (the standard cladding), kept in world/styleSketch.ts, which
+ * imports nothing, so the menu does not load the 3D code to draw four chips.
+ */
+function StyleSketch({ style }: { style: EstateStyle }) {
+  const k = STYLE_SKETCH[style]
+  // a 40x24 elevation: plinth, wall, two windows and a door, the roof over it
+  const top = 9
+  return (
+    <svg className="gv-sketch" width="40" height="24" viewBox="0 0 40 24" aria-hidden="true">
+      {k.rise > 0
+        ? <polygon points={`2,${top} 20,${top - k.rise} 38,${top}`} fill={k.roof} />
+        : <rect x="3" y={top - 3} width="34" height="3" fill={k.roof} />}
+      <rect x="5" y={top} width="30" height="12" fill={k.wall} />
+      <rect x="5" y="21" width="30" height="2" fill={k.base} />
+      <rect x="8" y={top + 3} width="6" height="4" fill={k.trim} />
+      <rect x="26" y={top + 3} width="6" height="4" fill={k.trim} />
+      <rect x="17" y={top + 4} width="6" height="8" fill={k.trim} />
+    </svg>
+  )
+}
 
 export default function GroundView({ game, onPick, fallback, onStyle, overhead, selected, lit }: {
   game: GameState
@@ -312,6 +340,7 @@ export default function GroundView({ game, onPick, fallback, onStyle, overhead, 
         <div className="gv-style-chips" role="radiogroup">
           {ESTATE_STYLES.map(st => (
             <button key={st} role="radio" aria-checked={shown === st} className={`chip${shown === st ? ' on' : ''}`} onClick={() => setPreview(st)}>
+              <StyleSketch style={st} />
               {word(st)}
             </button>
           ))}

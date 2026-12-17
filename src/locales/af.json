@@ -3811,6 +3811,8 @@
   "mon9": "Okt",
   "mon10": "Nov",
   "mon11": "Des",
+  "long": "{d} {mon_k} {y}",
+  "dm": "{d} {mon_k}",
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
@@ -3844,7 +3846,7 @@
   "fxHospitality": "+{pct}% op elke tuishek",
   "fxKicking": "+{pct}% met doelskoppe",
   "fxPaddock": "oefening vat {pct}% meer dikwels",
-  "fxPitch": "{pct}% by die afbreekpunt en in die hande, en die span ontwikkel daarby",
+  "fxPitch": "{pct}% by die afbreekpunt en in die hande teenoor 'n gemiddelde veld, en die span ontwikkel daarby",
   "fxRecovery": "beserings {pct}% korter",
   "fxShop": "sowat {amount} per week",
   "infAskBoard": "Vra Raad",
@@ -4001,6 +4003,8 @@
   "svSlotB": "Gleuf B",
   "svSlotC": "Gleuf C",
   "svSlotD": "Gleuf D",
+  "svSlotImported": "Ingevoerde loopbaan",
+  "svSlotImportedN": "Ingevoerde loopbaan {n}",
   "svSure": "Seker?",
   "svUnreadable": "Kon nie daardie lêer lees nie. Is dit 'n PHASE: Rugby Manager-stoorlêer?",
   "jbOffered": "{club} wil jou hê. Die aanbod is op hierdie bladsy, en dis joune om te vat of van die hand te wys.",

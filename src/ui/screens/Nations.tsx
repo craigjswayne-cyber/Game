@@ -8,7 +8,7 @@ import { MoveCell, sinceLine } from './Agency'
 import type { GameState } from '../../game/model'
 import { ClubLink, SectionTitle } from '../components'
 import { answerIsles, islesCoach } from '../../game/isles'
-import { weekDate, fixtureDate, MIDWEEK_OFF } from '../../game/model'
+import { weekDayMonth, fixtureDate, MIDWEEK_OFF } from '../../game/model'
 import { t, compLabel } from '../../game/i18n'
 import { rowNavTr } from '../rowNav'
 import { acc } from '../accent'
@@ -257,7 +257,7 @@ export default function Nations() {
       <div className="tblwrap"><table className="dtable"><tbody>
         {game.fixtures.filter(f => f.compId === compId && !(comp?.pools && comp.pools.length >= 2 && f.stage)).sort((a, b) => a.week - b.week).map(f => (
           <tr key={f.id}>
-            <td className="muted">{f.midweek ? fixtureDate(game.season, f.week, f.id, MIDWEEK_OFF) : weekDate(game.season, f.week).slice(0, -5)}{f.stage ? ` · ${stageShort(f.stage)}` : ''}</td>
+            <td className="muted">{f.midweek ? fixtureDate(game.season, f.week, f.id, MIDWEEK_OFF) : weekDayMonth(game.season, f.week)}{f.stage ? ` · ${stageShort(f.stage)}` : ''}</td>
             <td className="name">{side(f.homeId)} {t('common.v')} {sideR(f.awayId)}</td>
             <td className="num">{f.played ? `${f.homeScore}-${f.awayScore}` : '-'}</td>
           </tr>

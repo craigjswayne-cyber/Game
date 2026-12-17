@@ -3848,6 +3848,8 @@
   "mon9": "Ott",
   "mon10": "Nov",
   "mon11": "Dic",
+  "long": "{d} {mon_k} {y}",
+  "dm": "{d} {mon_k}",
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
@@ -3881,7 +3883,7 @@
   "fxHospitality": "+{pct}% su ogni incasso casalingo",
   "fxKicking": "+{pct}% dalla piazzola",
   "fxPaddock": "l'allenamento incide il {pct}% più spesso",
-  "fxPitch": "{pct}% a terra e con le mani, e la rosa cresce di conseguenza",
+  "fxPitch": "{pct}% a terra e con le mani rispetto a un campo medio, e la rosa cresce di conseguenza",
   "fxRecovery": "infortuni più corti del {pct}%",
   "fxShop": "circa {amount} a settimana",
   "infAskBoard": "Chiedi al consiglio",
@@ -4043,6 +4045,8 @@
   "svSlotB": "Slot B",
   "svSlotC": "Slot C",
   "svSlotD": "Slot D",
+  "svSlotImported": "Carriera importata",
+  "svSlotImportedN": "Carriera importata {n}",
   "svSure": "Sicuro?",
   "svSure_w": "Sicura?",
   "svUnreadable": "Impossibile leggere quel file. È un salvataggio di PHASE: Rugby Manager?",

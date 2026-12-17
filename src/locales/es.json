@@ -3838,6 +3838,8 @@
   "mon9": "Oct",
   "mon10": "Nov",
   "mon11": "Dic",
+  "long": "{d} {mon_k} {y}",
+  "dm": "{d} {mon_k}",
   "short": "{dow_k} {d} {mon_k}"
  },
  "world": {
@@ -3871,7 +3873,7 @@
   "fxHospitality": "+{pct}% de taquilla en cada partido en casa",
   "fxKicking": "+{pct}% de acierto a palos",
   "fxPaddock": "el entrenamiento surte efecto un {pct}% más a menudo",
-  "fxPitch": "{pct}% en el suelo y en las manos, y la plantilla se desarrolla acorde",
+  "fxPitch": "{pct}% en el suelo y en las manos frente a un campo medio, y la plantilla se desarrolla acorde",
   "fxRecovery": "lesiones un {pct}% más cortas",
   "fxShop": "alrededor de {amount} a la semana",
   "infAskBoard": "Pedir a la junta",
@@ -4031,6 +4033,8 @@
   "svSlotB": "Ranura B",
   "svSlotC": "Ranura C",
   "svSlotD": "Ranura D",
+  "svSlotImported": "Carrera importada",
+  "svSlotImportedN": "Carrera importada {n}",
   "svSure": "¿Seguro?",
   "svSure_w": "¿Segura?",
   "svUnreadable": "No se pudo leer ese archivo. ¿Seguro que es una partida de PHASE: Rugby Manager?",

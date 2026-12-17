@@ -3652,6 +3652,8 @@
   "mon9": "10月",
   "mon10": "11月",
   "mon11": "12月",
+  "long": "{y}年{mon_k}{d}日",
+  "dm": "{mon_k}{d}日",
   "short": "{mon_k}{d}日（{dow_k}）"
  },
  "world": {
@@ -3685,7 +3687,7 @@
   "fxHospitality": "ホームの入場収入+{pct}%",
   "fxKicking": "プレースキック成功率+{pct}%",
   "fxPaddock": "トレーニング効果の発生+{pct}%",
-  "fxPitch": "ブレイクダウンとハンドリングが{pct}%、育成速度もそれに見合う",
+  "fxPitch": "平均的なピッチと比べてブレイクダウンとハンドリングが{pct}%、育成速度もそれに見合う",
   "fxRecovery": "負傷の離脱期間-{pct}%",
   "fxShop": "週あたり約{amount}",
   "infAskBoard": "取締役会に打診",
@@ -3842,6 +3844,8 @@
   "svSlotB": "スロットB",
   "svSlotC": "スロットC",
   "svSlotD": "スロットD",
+  "svSlotImported": "読み込んだキャリア",
+  "svSlotImportedN": "読み込んだキャリア{n}",
   "svSure": "本当に？",
   "svUnreadable": "ファイルを読み込めなかった。PHASE: Rugby Managerのセーブだろうか？",
   "jbOffered": "{club}があなたを求めている。オファーはこのページにある。受けるか断るかはあなた次第だ。",

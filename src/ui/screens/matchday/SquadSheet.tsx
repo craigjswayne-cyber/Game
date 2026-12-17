@@ -2,7 +2,7 @@
 
 import { R2 } from '../../../game/release2'
 import { usedUp } from '../../../game/match/side'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useStore } from '../../../store'
 import { MAX_SUBS, isFrontRower, needsFrontRower, type SideCtx, shirtNumber, uncontestedNote } from '../../../game/matchEngine'
 import { fieldLineup } from '../../../game/match/side'
@@ -179,6 +179,19 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
   // a forced stop is satisfied by any change, including keeping the assistant's
   // man - tapping him again is a decision, it is just the same decision
   const settled = waitId != null ? !waiting() : !mustDecide || decided || !freeLeft
+  // WHEN THE MATCH WAITS ON A REPLACEMENT (QA MIN-1): the bench is under the XV, below
+  // the fold of a phone, so the sheet opens scrolled to it, under the sticky brief
+  // that names the man coming off
+  const benchCol = useRef<HTMLDivElement>(null)
+  const openWait = useRef(isWait)
+  useLayoutEffect(() => {
+    const col = benchCol.current
+    const box = col?.closest<HTMLElement>('.modal')
+    if (!openWait.current || !col || !box) return
+    const top = box.querySelector<HTMLElement>('.sheet-top')?.offsetHeight ?? 0
+    const y = col.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop
+    box.scrollTop = Math.max(0, y - top - 8)
+  }, [])
   return (
     <Veil portal onClose={() => { if (settled) close() }} boxClassName="modal squad-sheet">
       <div className="grab" />
@@ -302,7 +315,7 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
             )
           })}
         </div>
-        <div className="sheet-col">
+        <div className="sheet-col" ref={benchCol}>
           <div className="fact-label">{shirtPos ? t('matchday.benchCover', { pos: posName(shirtPos) }) : t('matchday.bench')}</div>
           {/* the front row is the one shirt with a rule on it, said where the
               choice is made rather than discovered as a refusal */}

@@ -134,6 +134,9 @@ export interface SaveMeta {
   club: string
   season: number
   week: number
+  /** the day of the week the career stood on (0 Monday .. 5 match day), so a
+   *  slot shows the game's own date (QA MIN-5); absent on a save from before */
+  day?: number
   savedAt: number
   managerName: string
 }
@@ -158,6 +161,7 @@ export async function saveGame(slot: string, state: GameState): Promise<void> {
       club: saveLabel(state),
       season: state.season,
       week: state.week,
+      day: state.day != null && state.day >= 0 && state.day <= 5 ? state.day : 0,
       savedAt: Date.now(),
       managerName: state.managerName,
     }

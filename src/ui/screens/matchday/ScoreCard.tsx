@@ -5,7 +5,7 @@ import { teamShort } from '../../../game/matchEngine'
 import { t } from '../../../game/i18n'
 import { CrestT } from '../../components'
 import { Glyph } from '../../glyphs'
-import { surname } from '../../../game/surname'
+import { shortNamer } from '../../../game/surname'
 import { CountUp, LiftIn } from '../../CountUp'
 
 /**
@@ -26,6 +26,12 @@ export function ScoreCard({ label, story = false, count = false }: { label: stri
   const last = shown[shown.length - 1]
   const hs = last?.homeScore ?? 0
   const as = last?.awayScore ?? 0
+  // initial and surname where two on the pitch share one (QA MIN-4: Fin and Robbie
+  // Smith beside the other side's Smith)
+  const short = shortNamer([
+    ...[...ctx.home.lineup, ...ctx.away.lineup].map(id => (id != null ? game.players[id]?.name ?? '' : '')),
+    ...shown.map(e => (e.playerId != null ? game.players[e.playerId]?.name ?? e.playerName ?? '' : e.playerName ?? '')),
+  ])
   const scorers = (teamId: string) => {
     const tries = new Map<string, number[]>()
     const kicks = new Map<string, { c: number; p: number; dg: number }>()
@@ -33,7 +39,7 @@ export function ScoreCard({ label, story = false, count = false }: { label: stri
       if (e.teamId !== teamId) continue
       const full = e.playerId != null ? game.players[e.playerId]?.name : e.playerName
       if (!full) continue
-      const who = surname(full)
+      const who = short(full)
       if (e.type === 'TRY') tries.set(who, [...(tries.get(who) ?? []), Math.min(80, e.min)])
       else if (e.type === 'CON' || e.type === 'PEN' || e.type === 'DG') {
         // counted, in the scoreline's own shorthand (2c, 1p, 1dg), not a row of emoji

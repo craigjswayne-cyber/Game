@@ -80,7 +80,7 @@ b.green, .nrg.green { background: var(--green); } b.amber, .nrg.amber { backgrou
 .tl-sum { font: 700 .85rem var(--display); color: var(--text); }
 
 /* the match-day squad: the XV and the bench side by side */
-.tl-top { display: grid; gap: 6px; position: sticky; top: -14px; margin: -14px -14px 0; padding: 14px 14px 8px; background: rgba(18, 23, 22, .97); z-index: 1; border-bottom: 1px solid var(--glass-line); }
+.tl-top { display: grid; gap: 6px; position: sticky; top: -14px; margin: -14px -14px 0; padding: 14px 14px 8px; background: rgb(18, 23, 22); z-index: 2; border-bottom: 1px solid var(--glass-line); }
 .tl-casualty { display: flex; align-items: center; gap: 6px; font-size: .9rem; color: var(--text); }
 .tl-casualty svg { width: 16px; height: 16px; color: var(--red); }
 .tl-hint { font-size: .84rem; line-height: 1.35; color: var(--text-2); }
@@ -102,6 +102,8 @@ b.green, .nrg.green { background: var(--green); } b.amber, .nrg.amber { backgrou
 .tl-row .rt { font: 700 .74rem var(--display); color: var(--text-2); font-variant-numeric: tabular-nums; min-width: 20px; text-align: right; }
 .tl-row .nrg { font: 700 .72rem var(--display); color: #0d1a13; border-radius: 6px; padding: 1px 4px; min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; }
 .tl-row.armed { border-color: var(--gold); background: rgba(233,190,104,.16); }
+/* the man play is waiting on, shown again at the head of the bench (QA MIN-1): not a control */
+.tl-row.tl-waiting { grid-column: 1 / -1; grid-template-columns: 18px 22px minmax(0, 1fr) auto; cursor: default; }
 .tl-row.cover { border-color: rgba(52,192,111,.55); }
 .tl-row:disabled { opacity: .42; cursor: default; }
 .tl-row .flag { font-style: normal; display: inline-block; }

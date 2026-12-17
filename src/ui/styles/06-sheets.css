@@ -380,3 +380,4 @@
    by side while each has 132px, stacked below that (360px phones, the largest
    system font); the words wrap inside a button rather than push it off screen */
 .sv-over-btns .btn { flex: 1 1 132px; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.sv-over-btns .btn.sv-over-del { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }

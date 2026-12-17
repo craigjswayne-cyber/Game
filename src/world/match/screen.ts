@@ -63,7 +63,7 @@ import { R2 } from '../../game/release2'
 import { defMomentAt, siegeMomentAt } from '../../game/defmoments'
 import { defLineFor, siegeLineFor } from '../../ui/highlight/defline'
 import { refFor } from '../../game/match/referee'
-import { surname } from '../../game/surname'
+import { shortNamer } from '../../game/surname'
 import { isStoppage } from '../../game/stoppage'
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
@@ -527,6 +527,12 @@ function showDiscipline(upTo: number) {
 /** CARDS ON THE SCOREBOARD (1.9.20 parity, 1.9.17's sb-cards): who is in the bin and
  *  the minutes he has left, and who has been sent off, under his side's name. Read off
  *  the lines the story has told, so it never runs ahead of the commentary. */
+/** a short name for the scorebug: the surname, or initial and surname where two
+ *  on the pitch share it (QA MIN-4: "Smith 10'" beside another Smith) */
+const pitchShort = shortNamer([
+  ...[...ctx.home.lineup, ...ctx.away.lineup].map(id => (id != null ? g.players[id]?.name ?? '' : '')),
+  ...events.map(e => (e.playerId != null ? g.players[e.playerId]?.name ?? e.playerName ?? '' : e.playerName ?? '')),
+])
 function showCards(upTo: number) {
   const min = events[upTo]?.min ?? 0
   const over = upTo >= ftLine()
@@ -535,7 +541,7 @@ function showCards(upTo: number) {
     for (let k = 0; k <= upTo && k < events.length; k++) {
       const e = events[k]
       if (e.teamId !== teamId || e.playerId == null || (e.type !== 'YC' && e.type !== 'RC')) continue
-      const who = surname(g.players[e.playerId]?.name ?? e.playerName ?? '')
+      const who = pitchShort(g.players[e.playerId]?.name ?? e.playerName ?? '')
       const i = out.findIndex(c => c.id === e.playerId)
       if (i >= 0) out.splice(i, 1)
       if (e.type === 'RC') out.push({ id: e.playerId, who, red: true, left: 0 })

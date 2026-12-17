@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '../../store'
 import { teamShort } from '../../game/matchEngine'
-import { MIDWEEK_OFF, fixtureDate, fxDate, tieWinner, weekDate, type Fixture, type MatchEvent } from '../../game/model'
+import { MIDWEEK_OFF, fixtureDate, fixtureDayOff, fxDate, tieWinner, weekDate, type Fixture, type MatchEvent } from '../../game/model'
 import { ClubLink, CrestT, Jersey, SectionTitle } from '../components'
 import LeagueTable from '../LeagueTable'
 import { stageShort } from './Home'
@@ -48,6 +48,14 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
   const weekend = game.fixtures
     .filter(f => f.compId === leagueId && f.week === game.week && !f.played)
     .slice(0, 7)
+  // ONE DATE FOR THE WEEKEND (QA MIN-5): the header read the week's Saturday ("17
+  // Oct") over a list and a Home card that said "Fri 16 Oct". It now prints the
+  // manager's own kick-off, the date every other screen gives that match, or the
+  // round's earliest kick-off when he is not in it.
+  const myRound = game.fixtures.find(f => f.compId === leagueId && f.week === game.week && !f.played && (f.homeId === me || f.awayId === me))
+  const kickDay = (f: Fixture) => (f.midweek ? MIDWEEK_OFF : fixtureDayOff(f.id))
+  const firstKO = weekend.reduce<Fixture | undefined>((a, f) => (!a || kickDay(f) < kickDay(a) ? f : a), undefined)
+  const weekendDate = myRound ?? firstKO ? fxDate(game.season, (myRound ?? firstKO)!) : weekDate(game.season, game.week)
 
   // The table page follows the chip where it can. "All comps" has no table of
   // its own, and neither does a friendly, so both fall back to the league the
@@ -117,7 +125,7 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
       {weekend.length > 0 && (
         <div className="card" style={{ padding: '10px 0' }}>
           <h3 style={{ textAlign: 'center', fontFamily: 'var(--cond)', letterSpacing: 3, fontSize: '1rem' }}>{t('fixtures.thisWeekend')}</h3>
-          <div className="meta" style={{ textAlign: 'center', marginBottom: 4 }}>{weekDate(game.season, game.week)} · {compLabel(game.comps[leagueId!]?.short)}</div>
+          <div className="meta" style={{ textAlign: 'center', marginBottom: 4 }}>{weekendDate} · {compLabel(game.comps[leagueId!]?.short)}</div>
           {weekend.map(f => (
             /* YOUR game is marked by tinting the row and bolding YOUR name, and the V
                stays in the middle like every other row (user: "highlight the team
