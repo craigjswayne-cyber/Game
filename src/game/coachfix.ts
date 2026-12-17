@@ -95,7 +95,14 @@ export function unitBattles(ctx: LiveCtx, mine: SideCtx, opp: SideCtx): UnitBatt
     return all >= 4 ? Math.round(((won[me] + lost[them]) / all) * 100) : null
   }
   const counted: Partial<Record<UnitKey, number | null>> = {
-    scrum: share(st.scrumsWon, st.scrumsLost),
+    // THE SCRUM ON OUR OWN BALL (overnight play test, Major 2): the share of all
+    // scrums blamed the front row of a side that kept every feed it had but had
+    // fewer of them ("38% won, bullied" with five of five kept). The scrum is now
+    // judged on the share of our own feeds we kept.
+    scrum: (() => {
+      const feeds = st.scrumsWon[me] + st.scrumsLost[me]
+      return feeds >= 3 ? Math.round((st.scrumsWon[me] / feeds) * 100) : null
+    })(),
     lineout: share(st.lineoutsWon, st.lineoutsLost),
   }
   return keys.map(([key, salt]) => {
