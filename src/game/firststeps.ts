@@ -54,6 +54,11 @@ export function preseasonOver(state: GameState): boolean {
 export function firstSteps(state: GameState): Step[] | null {
   const fs = state.firstSteps
   if (!fs || fs.skipped || state.unemployed || preseasonOver(state)) return null
+  // GONE AFTER THE FIRST FRIENDLY (Craig, 2.0.0: "your pre season should
+  // disappear after the first friendly"): once the club has played a match the
+  // checklist has done its job, whatever is left unticked on it
+  const uc = state.userClubId
+  if (state.fixtures.some(f => f.played && (f.homeId === uc || f.awayId === uc))) return null
   const club = state.clubs[state.userClubId]
   const seen = new Set(fs.seen)
   const steps: Step[] = [
