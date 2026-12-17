@@ -214,7 +214,12 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     host.style.setProperty('--tl-top', `${Math.round(top)}px`)
     host.style.setProperty('--tl-max', `${Math.max(160, Math.round(box.height / z - top - bottom))}px`)
   }
-  new ResizeObserver(() => { if (view) place() }).observe(match)
+  // THE SHEET SITS UNDER THE SCOREBUG AS IT IS NOW (Craig, 17 Dec 23:07: half time
+  // opened half way down the page while the hour sat right under the bug). The bug
+  // can be taller for a moment when the sheet is placed (the half-time stats card),
+  // so the sheet follows the bug and the controls as they change, not only the page.
+  { const ro = new ResizeObserver(() => { if (view) place() }); ro.observe(match)
+    for (const sel of ['.scorebug', '.controls']) { const el = match.querySelector(sel); if (el) ro.observe(el) } }
 
   // ---- the assistant's whisper (Touchline.tsx): who is gassed, who is
   // struggling, who is on thin ice ----
@@ -295,6 +300,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
   const draw = () => {
     if (!view) return
     host.dataset.view = view.kind === 'board' ? view.which : view.kind
+    place()
     host.innerHTML = view.kind === 'decision' ? decisionHtml() : view.kind === 'board' ? boardHtml(view.which) : squadHtml()
     status()
   }
