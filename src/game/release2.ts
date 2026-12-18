@@ -214,6 +214,10 @@
  *                  to a smaller club in the same tier or the one below that
  *                  would play him, the same league only rarely. Home at the
  *                  rollover. Off: no loans between AI clubs, as 1.9.22.
+ *   chatsBite      office chats land well or badly, on odds set by the man's
+ *                  character and form, and move his form and morale by
+ *                  enough to see (chats.ts biteChat). Off: the fixed
+ *                  outcomes, as 1.9.22.
  *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
@@ -269,6 +273,7 @@ export interface Release2 {
   possCurve: boolean
   storyGaps: boolean
   aiLoans: boolean
+  chatsBite: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -317,6 +322,7 @@ export const RELEASE2_PRESETS = {
     possCurve: true,
     storyGaps: true,
     aiLoans: true,
+    chatsBite: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -350,6 +356,7 @@ export const RELEASE2_PRESETS = {
     possCurve: false,
     storyGaps: false,
     aiLoans: false,
+    chatsBite: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -383,6 +390,7 @@ export const RELEASE2_PRESETS = {
     possCurve: false,
     storyGaps: false,
     aiLoans: false,
+    chatsBite: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -416,6 +424,7 @@ export const RELEASE2_PRESETS = {
     possCurve: true,
     storyGaps: true,
     aiLoans: true,
+    chatsBite: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -449,6 +458,7 @@ export const RELEASE2_PRESETS = {
     possCurve: false,
     storyGaps: false,
     aiLoans: false,
+    chatsBite: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

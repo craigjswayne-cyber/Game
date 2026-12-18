@@ -10,6 +10,10 @@ import { canChat, chatBudget, praisePlayer, warnPlayer } from '../src/game/chats
 import { recruitmentMeeting } from '../src/game/scout'
 import { askingPrice } from '../src/game/ai'
 import type { Player } from '../src/game/model'
+import { setRelease2 } from '../src/game/release2'
+// the fixed office chats of 1.9.22; the 2.0 chats that land well or badly
+// by character are chatbiteprobe's (release2 chatsBite)
+setRelease2({ chatsBite: false })
 
 let fails = 0
 const ok = (cond: boolean, what: string) => {
