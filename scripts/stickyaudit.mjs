@@ -60,6 +60,12 @@ const check = async (name) => {
     const held = wraps.map(w => {
       const th = w.querySelector('th')
       if (!th) return null
+      // THE 2.0 LEAGUE TABLE PINS SIDEWAYS (release2 tablesV2, MIN-2, 16 Dec):
+      // names on the left and points on the right stay put while the figures
+      // scroll under them, so the table scrolls inside its own box, and a box
+      // that scrolls sideways is where a sticky heading sticks, not the page
+      // (CSS pins to the nearest scrolling box). It cannot hold both ways.
+      if (w.querySelector('.tv2-table') || w.closest('.tv2-scroll')) return null
       const wr = w.getBoundingClientRect()
       return {
         top: Math.round(th.getBoundingClientRect().top),

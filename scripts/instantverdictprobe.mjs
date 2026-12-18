@@ -63,6 +63,8 @@ try {
   await page.waitForTimeout(300)
   const go = page.locator('button', { hasText: 'Let Him Take It' }).first()
   if (await go.count()) await go.click()
+  // the room's reaction comes after the warnings (2.0.0, release2 talkReact)
+  await page.locator('.talk-heard .btn.gold').click({ timeout: 3000 }).catch(() => {})
   await page.waitForSelector('text=Continue to Results', { timeout: 15000 })
 
   const at = await page.evaluate(() => {

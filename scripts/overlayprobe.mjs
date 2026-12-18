@@ -105,8 +105,9 @@ try {
   await page.locator('.settings-sheet [role=switch]').nth(1).click()
   ok(await page.evaluate(() => !document.querySelector('.live-wrap')?.classList.contains('big-text')), 'turning Large commentary off returns the old size')
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('phase.matchPrefs') ?? '{}'))
-  // speed joined the stored keys in 1.8.9 (the owner asked for it remembered)
-  ok(saved.highlights === 'extended' && saved.bigText === false && saved.speed === 2 && Object.keys(saved).sort().join() === 'bigText,highlights,speed',
+  // speed joined the stored keys in 1.8.9 (the owner asked for it remembered);
+  // 2.0.0 adds the match screen (3D or classic) and the commentary ticker
+  ok(saved.highlights === 'extended' && saved.bigText === false && saved.speed === 2 && ['bigText,highlights,speed', 'bigText,highlights,screen,speed,ticker'].includes(Object.keys(saved).sort().join()),
     `the choices are remembered on this device, and nothing else is (${JSON.stringify(saved)})`)
   await tapPast(page, '.settings-sheet > .btn.gold.block')
   await page.waitForTimeout(300)
