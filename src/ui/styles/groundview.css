@@ -42,7 +42,7 @@ html[data-motion='on'] .gv-new { animation: gv-in 420ms cubic-bezier(0.2, 0.7, 0
 /* THE ESTATE IN YOUR CLUB'S STYLE (game/estatestyle.ts): the button on the picture
    opens a small glass sheet under it; each style shows in the picture as it is chosen */
 .gv-style {
-  position: absolute; top: 10px; right: 10px; z-index: 2; min-height: 36px;
+  position: absolute; top: 10px; right: 10px; z-index: 2; min-height: 44px; /* a finger, not a pointer (geosweep) */
   padding: 6px 10px; font-size: 0.75rem; font-weight: 700; color: var(--text-primary);
   background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--radius);
   -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1);
