@@ -93,6 +93,9 @@
 /* your club: a tint and its name in the accent */
 .dtable.tv2-table tr.tv2-me td { background: color-mix(in srgb, var(--primary) 10%, var(--surface-1)); }
 .dtable tr.tv2-me td .tv2-tn, .dtable tr.tv2-me td.tv2-pos { color: var(--primary); font-weight: 700; }
+/* Heritage at night: its red on its own red-tinted row read 4.33:1, under AA
+   (nightcontrast); the skin's lighter red reads 5.33:1 there */
+.app.night.skin-heritage .dtable tr.tv2-me td .tv2-tn, .app.night.skin-heritage .dtable tr.tv2-me td.tv2-pos { color: var(--primary-hover); }
 
 /* the zones: a bar down the left edge, what the place is worth in May */
 .tv2-table tr.z-cup td:first-child { box-shadow: inset 3px 0 0 var(--info); }
