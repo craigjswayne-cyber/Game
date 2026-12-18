@@ -54,7 +54,9 @@ export function topU21(state: GameState): Set<number> {
 /** How many of them this club holds (a man out on loan is still its own). */
 export function topU21At(state: GameState, clubId: string, top = topU21(state)): number {
   let n = 0
-  for (const id of top) if (state.players[id]?.clubId === clubId) n++
+  // a man lent between AI clubs (ailoans.ts) is his parent club's, as the
+  // manager's own loanees always were: count him where he belongs
+  for (const id of top) { const p = state.players[id]; if (p && (p.loanFrom ?? p.clubId) === clubId) n++ }
   return n
 }
 
