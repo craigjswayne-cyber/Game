@@ -3,6 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { newGame } from '../src/game/newgame'
 import { chatBudget, armRoundPlayer, praisePlayer } from '../src/game/chats'
 import type { Player } from '../src/game/model'
+import { setRelease2 } from '../src/game/release2'
+
+// the fixed chats of 1.9.22; the 2.0 chats that land well or badly by
+// character are scripts/chatbiteprobe.ts (release2 chatsBite)
+setRelease2({ chatsBite: false })
 
 function setup(pers: Player['pers'], form: number) {
   const g = newGame('northampton', 'Chat', 3)
