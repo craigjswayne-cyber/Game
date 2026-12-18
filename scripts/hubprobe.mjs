@@ -142,6 +142,8 @@ try {
     .then(() => page.click('.talk-modal .speech-tile >> text=Calm the nerves')).catch(() => {})
   await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
     .then(() => page.click('text="Take the Field"')).catch(() => {})
+  // the room's reaction before kick-off (2.0.0, release2 talkReact)
+  await page.locator('.talk-heard .btn.gold').click({ timeout: 4000 }).catch(() => {})
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   ok(true, 'reached the pitch')
 
