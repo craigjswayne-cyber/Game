@@ -209,6 +209,11 @@
  *                  weeks later at the rollover. Words only, but a story
  *                  takes an id, which later draws can read, so it is
  *                  switched. Off: 1.9.22's news.
+ *   aiLoans        AI clubs lend young men to each other (ailoans.ts, owner
+ *                  18 Dec): 23 or under, never one of the lender's best 23,
+ *                  to a smaller club in the same tier or the one below that
+ *                  would play him, the same league only rarely. Home at the
+ *                  rollover. Off: no loans between AI clubs, as 1.9.22.
  *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
@@ -263,6 +268,7 @@ export interface Release2 {
   playoffHome: boolean
   possCurve: boolean
   storyGaps: boolean
+  aiLoans: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -310,6 +316,7 @@ export const RELEASE2_PRESETS = {
     playoffHome: true,
     possCurve: true,
     storyGaps: true,
+    aiLoans: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -342,6 +349,7 @@ export const RELEASE2_PRESETS = {
     playoffHome: false,
     possCurve: false,
     storyGaps: false,
+    aiLoans: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -374,6 +382,7 @@ export const RELEASE2_PRESETS = {
     playoffHome: false,
     possCurve: false,
     storyGaps: false,
+    aiLoans: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -406,6 +415,7 @@ export const RELEASE2_PRESETS = {
     playoffHome: true,
     possCurve: true,
     storyGaps: true,
+    aiLoans: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -438,6 +448,7 @@ export const RELEASE2_PRESETS = {
     playoffHome: false,
     possCurve: false,
     storyGaps: false,
+    aiLoans: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

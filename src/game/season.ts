@@ -29,9 +29,10 @@ import { simMatch, teamShort } from './matchEngine'
 import { BARRAGE_WEEK } from './calendar'
 import { pitchInspections } from './postpone'
 import { R2 } from './release2'
+import { aiLoans } from './ailoans'
 import { leaguePos, sortTable, snIdFor, snWeeksFor, tableRule, TRC_WEEKS } from './schedule'
 import { aiPreContractPoach, aiRenewals, aiTransfers, askingPrice, settlePendingDeals } from './ai'
-import { isDeadlineWeek, nextWeek, postWindowNotes, prevWeek } from './window'
+import { isDeadlineWeek, nextWeek, postWindowNotes, prevWeek, SUMMER_SHUT } from './window'
 import { OFFICE_OUTLET, PRESS_KEEP_WEEKS, generatePress, isBoardroom } from './media'
 import { debtWeek } from './treasury'
 import { generateGossip } from './gossip'
@@ -2383,6 +2384,8 @@ If you go, your assistant takes your national side for the duration. Nobody prep
   freeAgentPoolWeek(state) // journeymen in the pool (fapool.ts, release2 freeAgentPool)
   yield
   aiSummerMarket(state)
+  // the young men lent between AI clubs, once the window shuts (ailoans.ts)
+  if (R2.aiLoans && state.week === SUMMER_SHUT) aiLoans(state)
   yield
   aiRenewals(state, rng)
   if (!state.unemployed) aiPreContractPoach(state, rng)
