@@ -1814,17 +1814,22 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
       const bottom = sortTable(prem.table).map(r => r.teamId).pop()
       const up = champ.champion ?? sortTable(champ.table)[0]?.teamId
       if (bottom && up && bottom !== up && state.clubs[bottom] && state.clubs[up]) {
+        // AT THE CHAMPION'S GROUND (release2 playoffHome, Craig 18 Dec): the
+        // Championship winner has earned the home tie
+        const atUp = R2.playoffHome
         const fx: Fixture = {
           id: state.nextId++, compId: 'prem', round: 99, week: barWeek,
-          homeId: bottom, awayId: up, played: false,
+          homeId: atUp ? up : bottom, awayId: atUp ? bottom : up, played: false,
           homeScore: 0, awayScore: 0, homeTries: 0, awayTries: 0, stage: 'BAR',
         }
         state.fixtures.push(fx)
         state.news.push({
           id: state.nextId++, week: state.week, season: state.season, type: 'general', read: false,
-          subject: `The relegation play-off: ${teamShort(state, bottom)} v ${teamShort(state, up)}`,
-          body: `One game for a Premier Division place. ${state.clubs[bottom].name} finished bottom and get to defend their status at home; ${state.clubs[up].name} won the Championship and come to take it. Winner plays top-flight rugby next season.`,
-          k: 'news.barrage',
+          subject: atUp ? `The relegation play-off: ${teamShort(state, up)} v ${teamShort(state, bottom)}` : `The relegation play-off: ${teamShort(state, bottom)} v ${teamShort(state, up)}`,
+          body: atUp
+            ? `One game for a Premier Division place. ${state.clubs[up].name} won the Championship and have earned home advantage. ${state.clubs[bottom].name} finished bottom and must defend their place on the road. Winner plays top-flight rugby next season.`
+            : `One game for a Premier Division place. ${state.clubs[bottom].name} finished bottom and get to defend their status at home; ${state.clubs[up].name} won the Championship and come to take it. Winner plays top-flight rugby next season.`,
+          k: atUp ? 'news.barrageAtUp' : 'news.barrage',
           v: {
             a: teamShort(state, bottom), b: teamShort(state, up),
             aName: state.clubs[bottom].name, bName: state.clubs[up].name,

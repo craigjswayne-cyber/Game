@@ -2,6 +2,7 @@
 // forfeits and knockout records. Split out of matchEngine.ts, which
 // re-exports the public parts.
 import { noteClashPlayed } from '../philclash'
+import { possShare } from './stats'
 import type { Fixture, GameState, MatchEvent, Player } from '../model'
 import { addGrudge, fmtMoney } from '../model'
 import { updateNatRank } from '../natrank'
@@ -46,9 +47,8 @@ export function blowHalfTime(state: GameState, ctx: LiveCtx) {
     home: teamShort(state, ctx.fx.homeId), away: teamShort(state, ctx.fx.awayId),
     hs: ctx.home.score, ascore: ctx.away.score,
   })
-  const possTotal = ctx.home.poss + ctx.away.poss || 1
   pushLine(state, ctx, 40, 'SUB', null, 'comm.halfTimeNumbers', {
-    hposs: Math.round((ctx.home.poss / possTotal) * 100), aposs: Math.round((ctx.away.poss / possTotal) * 100),
+    hposs: Math.round(possShare(ctx, ctx.home) * 100), aposs: Math.round(possShare(ctx, ctx.away) * 100),
     htries: ctx.home.tries, atries: ctx.away.tries, hpens: ctx.home.pens, apens: ctx.away.pens,
   })
   if (ctx.userSideId) {

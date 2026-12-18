@@ -156,17 +156,23 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   const accessLike = (fx.stage === 'ACC' && R2.eliteAccess) || (fx.stage === 'BAR' && fx.compId === 'prem' && R2.premPlayoff)
   if (accessLike) {
     const d = fx.stage === 'ACC' ? accessDay : playoffDay
-    layer(home, 'attack', 1 - d.tired)
-    layer(home, 'defence', 1 - d.tired)
-    layer(away, 'attack', 1 + d.momentum)
-    layer(away, 'defence', 1 + d.momentum)
-    layer(home, 'breakdown', 1 - d.nerves)
-    layer(home, 'card', 1 + d.nerves * 4)
+    // the top-flight club carries the tired legs and the nerves, the
+    // challenger the momentum, wherever the tie is played (release2
+    // playoffHome puts England's at the challenger's ground); with the top
+    // club at home, as always before, these are home and away exactly
+    const topAway = fx.stage === 'BAR' && state.clubs[fx.homeId]?.leagueId !== 'prem' && state.clubs[fx.awayId]?.leagueId === 'prem'
+    const top = topAway ? away : home, chal = topAway ? home : away
+    layer(top, 'attack', 1 - d.tired)
+    layer(top, 'defence', 1 - d.tired)
+    layer(chal, 'attack', 1 + d.momentum)
+    layer(chal, 'defence', 1 + d.momentum)
+    layer(top, 'breakdown', 1 - d.nerves)
+    layer(top, 'card', 1 + d.nerves * 4)
     const swing = (mulberry32(hashString(`${fx.stage === 'ACC' ? 'acc' : 'bar'}:${state.season}:${fx.id}`))() * 2 - 1) * d.swing
-    layer(away, 'attack', 1 + swing)
-    layer(away, 'defence', 1 + swing)
-    layer(home, 'attack', 1 - swing)
-    layer(home, 'defence', 1 - swing)
+    layer(chal, 'attack', 1 + swing)
+    layer(chal, 'defence', 1 + swing)
+    layer(top, 'attack', 1 - swing)
+    layer(top, 'defence', 1 - swing)
   }
   // Law 3: if either side cannot cover the front row, nobody contests the scrum.
   // Both sides lose the weapon, so the side with the better pack pays for the

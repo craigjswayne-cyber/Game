@@ -61,7 +61,11 @@ for (let i = from; i < from + N; i++) {
   }
   if (!bar || bar.played) { ok(false, `season ${i}: no play-off drawn`); continue }
   ok(bar.week === 42, `season ${i}: the play-off is in week ${bar.week}, not 42`)
-  gaps.push(top23(g, bar.homeId) - top23(g, bar.awayId))
+  // who is who by league, not by venue (release2 playoffHome puts the tie at
+  // the Championship winner's ground)
+  const topId = g.clubs[bar.homeId]?.leagueId === 'prem' ? bar.homeId : bar.awayId
+  const chalId = topId === bar.homeId ? bar.awayId : bar.homeId
+  gaps.push(top23(g, topId) - top23(g, chalId))
   const snap = JSON.stringify(g)
   if (cf && !cached) writeFileSync(cf, snap)
   for (const mode of ['off', 'on'] as const) {
@@ -70,7 +74,7 @@ for (let i = from; i < from + N; i++) {
     processWeekAndAdvance(w)
     const fx = w.fixtures.find(f => f.id === bar!.id)!
     if (!fx.played) { ok(false, `season ${i} ${mode}: not played`); continue }
-    const win = tieWinner(fx), up = win === fx.awayId
+    const win = tieWinner(fx), up = win === chalId
     const line = `${mode} ${i} ${fx.homeId} ${fx.homeScore}-${fx.awayScore} ${fx.awayId} ${up ? 'UP' : 'kept'}${fx.decider ? ` (${fx.decider.by})` : ''}`
     res[mode].push({ up, margin: Math.abs(fx.homeScore - fx.awayScore), line })
     console.log(line)

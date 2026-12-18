@@ -41,7 +41,7 @@
  */
 import type { GameState } from './model'
 import { EV_CAUSES, evOf, type EvCause, type SideCtx } from './match/side'
-import { matchStats } from './match/stats'
+import { matchStats, possShare } from './match/stats'
 import type { LiveCtx } from './match/live'
 import { sayKey } from './moves'
 import { atkSay, defSay } from './styles'
@@ -61,7 +61,7 @@ export function sidesOf(ctx: LiveCtx): { mine: SideCtx; opp: SideCtx } | null {
 
 /** A side's share of the ball, as the stats panel rounds it. */
 export function possPct(ctx: LiveCtx, side: SideCtx): number {
-  return Math.round((side.poss / (ctx.home.poss + ctx.away.poss || 1)) * 100)
+  return Math.round(possShare(ctx, side) * 100)
 }
 
 /** A side's score at a minute, read off the commentary: the last line

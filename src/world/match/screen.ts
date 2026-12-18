@@ -29,6 +29,7 @@
  * the afternoon (elements.ts), minute by minute. Choosing a preview day,
  * week or weather in the test page's settings sheet keeps one fixed look.
  */
+import { possShare } from '../../game/match/stats'
 import { buildClip, lateAndClose, momentAt, frameAt, clipLength, clipTimeline, attacksRight, secondHalfAt, type ClipSpec } from '../../ui/HighlightClip'
 import { statColours, matchKits, testColours } from '../kit'
 import { createWorldView, type PitchFrame } from '../view'
@@ -175,7 +176,8 @@ const TKL = runner.tkl
 const tickTo = (i: number) => { let t = TKL[0]; for (const x of TKL) { if (x.ev <= i + 1) t = x; else break } return t }
 const tacklesTo = (i: number) => { const t = tickTo(i); return [t.h, t.a] as const }
 /** each side's share of the ball by the time the story reaches event i (50/50 before a tick is played) */
-const possessionTo = (i: number) => { const t = tickTo(i), tot = t.ph + t.pa; return tot ? [Math.round(t.ph / tot * 100), 100 - Math.round(t.ph / tot * 100)] as const : [50, 50] as const }
+// on the same curve as the stats panel (match/stats.ts possShare)
+const possessionTo = (i: number) => { const t = tickTo(i), tot = t.ph + t.pa; if (!tot) return [50, 50] as const; const h = Math.round(possShare({ home: { poss: t.ph }, away: { poss: t.pa } } as never, { poss: t.ph }) * 100); return [h, 100 - h] as const }
 const events: MatchEvent[] = ctx.events
 const homeClub = g.clubs[fx.homeId], awayClub = g.clubs[fx.awayId]
 /** the club whose ground it is (a Test's day on the test page is still a club's ground for its size) */

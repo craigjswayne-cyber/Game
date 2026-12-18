@@ -190,6 +190,17 @@
  *                  (half his value), a real prospect for it (his potential in
  *                  its first fifteen) four fifths (ai.ts needFactor). Off:
  *                  1.9.22's.
+ *   playoffHome    the promotion play-off at the Championship winner's
+ *                  ground (Craig, 18 Dec, after measuring 30 to 32% for the
+ *                  Championship side with the Premier club at home: "Yes" to
+ *                  the venue move). The day's tired legs and nerves stay with
+ *                  the Premier club and the momentum with the challenger,
+ *                  whoever is at home. Off: the Premier club hosts, as 1.9.22.
+ *   possCurve      the possession figure in rugby's bounds (overnight test:
+ *                  "12 of 40 women's games had a side under 25% of the
+ *                  ball"): the share shown is eased toward real bounds
+ *                  (match/stats.ts possShare). Words and figures only: no
+ *                  result reads it. Off: the raw share, as 1.9.22.
  *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
@@ -241,6 +252,8 @@ export interface Release2 {
   boardRaise: boolean
   trainBalance: boolean
   fringePrices: boolean
+  playoffHome: boolean
+  possCurve: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -285,6 +298,8 @@ export const RELEASE2_PRESETS = {
     boardRaise: true,
     trainBalance: true,
     fringePrices: true,
+    playoffHome: true,
+    possCurve: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -314,6 +329,8 @@ export const RELEASE2_PRESETS = {
     boardRaise: false,
     trainBalance: false,
     fringePrices: false,
+    playoffHome: false,
+    possCurve: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -343,6 +360,8 @@ export const RELEASE2_PRESETS = {
     boardRaise: false,
     trainBalance: false,
     fringePrices: false,
+    playoffHome: false,
+    possCurve: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -372,6 +391,8 @@ export const RELEASE2_PRESETS = {
     boardRaise: true,
     trainBalance: true,
     fringePrices: true,
+    playoffHome: true,
+    possCurve: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -401,6 +422,8 @@ export const RELEASE2_PRESETS = {
     boardRaise: false,
     trainBalance: false,
     fringePrices: false,
+    playoffHome: false,
+    possCurve: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS
