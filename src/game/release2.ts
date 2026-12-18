@@ -138,6 +138,27 @@
  *                  transfer-listed); one about a man who left while it sat on
  *                  the desk is withdrawn. Off: 1.9.22's press room exactly.
  *
+ *  THE 2.0.0 BALANCE PASS (Craig, 17 Dec, the list after the overnight test).
+ *  Each moves results, so each has its own switch, on in step3 and full:
+ *   talkReact      team talks (Craig, 17 Dec: "i hit calm the nerves and
+ *                  nothing changes. There should be a reaction to each team
+ *                  talk. Positive and negative. They probably shouldn't be
+ *                  nervous for a friendly"): Calm settles a nervous man
+ *                  properly (it left half of them unmoved), a friendly
+ *                  leaves nobody nervous and a silence before one is not
+ *                  counted as neglect, and the room's reaction is shown the
+ *                  moment the talk is chosen, before the tunnel. Off: 1.9.22's
+ *                  talk, and the screen goes straight out as before.
+ *   climateTable   the weather by place and time of year (Craig, 17 Dec:
+ *                  "its not snowing in south Africa in the height of
+ *                  summer"): a climate table per region and calendar month
+ *                  (climate.ts) for southern Africa, New Zealand, Australia,
+ *                  the Pacific, Japan and the United States, so the rainy
+ *                  season, frost, snow, hot days and the 3D ground's season
+ *                  follow the place and the real date. Britain, Ireland,
+ *                  France and Italy keep the calibrated curve. Off: one curve
+ *                  for the world, as 1.9.22.
+ *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
  * a chosen philosophy is kept and simply not charged). The migrations in
@@ -182,6 +203,8 @@ export interface Release2 {
   freeAgentPool: boolean
   goalSiege: boolean
   pressFacts: boolean
+  talkReact: boolean
+  climateTable: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -220,6 +243,8 @@ export const RELEASE2_PRESETS = {
     freeAgentPool: true,
     goalSiege: true,
     pressFacts: true,
+    talkReact: true,
+    climateTable: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -243,6 +268,8 @@ export const RELEASE2_PRESETS = {
     freeAgentPool: false,
     goalSiege: false,
     pressFacts: false,
+    talkReact: false,
+    climateTable: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -266,6 +293,8 @@ export const RELEASE2_PRESETS = {
     freeAgentPool: false,
     goalSiege: false,
     pressFacts: false,
+    talkReact: false,
+    climateTable: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -289,6 +318,8 @@ export const RELEASE2_PRESETS = {
     freeAgentPool: true,
     goalSiege: true,
     pressFacts: true,
+    talkReact: true,
+    climateTable: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -312,6 +343,8 @@ export const RELEASE2_PRESETS = {
     freeAgentPool: false,
     goalSiege: false,
     pressFacts: false,
+    talkReact: false,
+    climateTable: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

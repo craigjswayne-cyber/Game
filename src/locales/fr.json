@@ -10967,7 +10967,8 @@
     "verdict_good": "Ça porte : presque tout le vestiaire a l'air prêt.",
     "verdict_mixed": "Ça porte chez certains, pas chez d'autres.",
     "verdict_mixed_f": "Ça porte chez certaines, pas chez d'autres.",
-    "verdict_bad": "Ça tombe à plat : le vestiaire n'était pas d'humeur."
+    "verdict_bad": "Ça tombe à plat : le vestiaire n'était pas d'humeur.",
+    "verdict_settled": "Rien à corriger\u00a0: le vestiaire était déjà serein et prêt."
   },
   "story": {
     "grad": {"one": "Formé dans votre centre de formation à {club} en {season} : {n} match depuis.", "other": "Formé dans votre centre de formation à {club} en {season} : {n} matchs depuis."},

@@ -19,7 +19,10 @@ import { subjectVar } from '../../../game/gender'
 import { CrestT, Jersey, PosBadge, SectionTitle, Stars, RewardedButton, spotNote, availabilityTag } from '../../components'
 import { stageName } from '../Home'
 import { MoodTable } from '../../MoodTable'
-import { talkSetting } from '../../../game/teamtalk'
+import { roomVerdict, talkSetting, type TalkRead } from '../../../game/teamtalk'
+import { heardBeforeKickOff } from '../../../game/match/heard'
+import { R2 } from '../../../game/release2'
+import { TalkReactions } from '../../TalkReactions'
 import { isDerby } from '../../../game/rivalries'
 import { derbyName } from '../../../game/rivalries'
 import { matchStakes } from '../../../game/stakes'
@@ -77,6 +80,13 @@ export function Preview({ fxId }: { fxId: number }) {
    */
   const [talkOpen, setTalkOpen] = useState(false)
   const [talkDone, setTalkDone] = useState(false)
+  /** HOW THEY TOOK IT, BEFORE THE TUNNEL (release2 talkReact, Craig 17 Dec:
+   *  "There should be a reaction to each team talk. Positive and negative").
+   *  The room's reaction is shown the moment the talk is given, read the way
+   *  the engine will read it at kick-off (the same setting as the moods
+   *  above, teamtalkreactprobe checks they agree), and the tone cannot be
+   *  changed once it is heard: no peeking at every tone's reaction. */
+  const [reacted, setReacted] = useState<{ sp: SpeechId; reads: TalkRead[] } | null>(null)
 
   const fx = game.fixtures.find(f => f.id === fxId)!
   const comp = game.comps[fx.compId]
@@ -97,7 +107,7 @@ export function Preview({ fxId }: { fxId: number }) {
   // the engine reads at kick-off, so the moods are the ones that answer
   const room = {
     s: talkSetting(paperOverall(game, game.userClubId, tac.lineup), paperOverall(game, opp, oppLineup),
-      isHome, !!fx.stage || isDerby(fx.homeId, fx.awayId)),
+      isHome, !!fx.stage || isDerby(fx.homeId, fx.awayId), undefined, fx.compId === 'fr'),
     fxId: fx.id,
   }
 
@@ -415,10 +425,21 @@ export function Preview({ fxId }: { fxId: number }) {
     if (v !== 'instant') setMatchTicker(v)
     touch()
   }
-  const goDownTheTunnel = (sp: SpeechId | null) => {
-    if (warnings.length) { setConfirm(true); return }
+  /** out of the dressing room: the reaction first (talkReact), then the match */
+  const launch = (sp: SpeechId | null, heard = false) => {
+    if (R2.talkReact && sp && !heard) {
+      setTalkOpen(false)
+      // the room as kick-off will open it, on the sheet as it is now (the
+      // ready check may have just fixed it): what is shown is what is played
+      setReacted({ sp, reads: heardBeforeKickOff(game, fx, sp) })
+      return
+    }
     if (view === 'instant') instantResult(sp ?? undefined, true)
     else kickOff(sp ?? undefined, view)
+  }
+  const goDownTheTunnel = (sp: SpeechId | null) => {
+    if (warnings.length) { setConfirm(true); return }
+    launch(sp)
   }
   const tryKickOff = () => {
     if (!talkDone && !speech) { setTalkOpen(true); return }
@@ -549,8 +570,7 @@ export function Preview({ fxId }: { fxId: number }) {
               onClick={() => {
                 if (hasBad && fixedLineup) { tac.lineup = fixedLineup; touch() }
                 setConfirm(false)
-                if (view === 'instant') instantResult(speech ?? undefined, true)
-                else kickOff(speech ?? undefined, view)
+                launch(speech)
               }}>
               {hasBad && fixedLineup ? t('matchday.fixItPrefix') : ''}{t(view === 'instant' ? 'matchday.letHimTakeIt' : 'matchday.takeField')}
             </button>
@@ -975,6 +995,20 @@ export function Preview({ fxId }: { fxId: number }) {
       </main>
       {picker()}
       {readyModal()}
+      {reacted && (
+        <Veil onClose={() => { setReacted(null); launch(reacted.sp, true) }} boxClassName="modal talk-heard">
+          <div className="grab" />
+          <div style={{ padding: '0 12px 10px' }} data-talk-verdict={roomVerdict(reacted.reads)}>
+            <SectionTitle>{t(SPEECHES.find(s => s.id === reacted.sp)?.name ?? '')}</SectionTitle>
+            <div className={`talk-verdict ${roomVerdict(reacted.reads)}`}>{t(`tt.verdict_${roomVerdict(reacted.reads)}`)}</div>
+            <TalkReactions game={game} reads={reacted.reads} lineup={tac.lineup} />
+            <button className="btn gold block" style={{ marginTop: 8, fontSize: '1rem' }}
+              onClick={() => { const sp = reacted.sp; setReacted(null); launch(sp, true) }}>
+              {t(view === 'instant' ? 'matchday.instantResult' : view === 'highlights' ? 'matchday.kickOffHighlights' : 'matchday.kickOff')}
+            </button>
+          </div>
+        </Veil>
+      )}
       {talkOpen && (
         <Veil onClose={() => setTalkOpen(false)} boxClassName="modal talk-modal">
           <div className="grab" />

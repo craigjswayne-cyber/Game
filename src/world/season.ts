@@ -28,9 +28,11 @@ export interface WorldDay {
 }
 
 /** the ground's year: the game's own sum (conditions.ts groundYear) */
-export function winterOf(state: GameState, fx: Pick<Fixture, 'week' | 'homeId' | 'venue'>): { winter: number; late: boolean } {
-  const { winter, phase } = groundYear(state, fx)
-  return { winter, late: phase > 0.5 }
+export function winterOf(state: GameState, fx: Pick<Fixture, 'week' | 'homeId' | 'venue'>): { winter: number; late: boolean; frosty: boolean } {
+  const { winter, phase, clim, warming } = groundYear(state, fx)
+  // a midwinter frost on the grass only where that month has frosts
+  // (release2 climateTable, climate.ts): Auckland's July is wet, not white
+  return { winter, late: warming ?? phase > 0.5, frosty: clim ? clim.frost >= 0.1 : true }
 }
 
 // the day's words in the player's language (review M-16): the match screen's own weather words
@@ -38,13 +40,13 @@ const WEATHER_KEY: Record<Weather, string> = { Dry: 'matchday.wxDry', Damp: 'mat
 const TIME_KEY = { Summer: 'world.summer', Midwinter: 'world.midwinter', Spring: 'world.spring', Autumn: 'world.autumn' } as const
 
 export function worldDay(state: GameState, fx: Pick<Fixture, 'week' | 'homeId' | 'venue'>, weather: Weather, hot = false): WorldDay {
-  const { winter, late } = winterOf(state, fx)
+  const { winter, late, frosty } = winterOf(state, fx)
   const time = hot || winter < 0.2 ? 'Summer' : winter >= 0.75 ? 'Midwinter' : late ? 'Spring' : 'Autumn'
   let look: LightLook
   if (weather === 'Snow') look = 'snow'
   else if (weather === 'Rain' || weather === 'Damp') look = 'wet'
   else if (time === 'Summer') look = 'summer'
-  else if (time === 'Midwinter') look = 'frost'
+  else if (time === 'Midwinter') look = frosty ? 'frost' : late ? 'sun' : 'autumn'
   else if (time === 'Autumn') look = 'autumn'
   else look = 'sun'                                 // a spring evening: the concept's own light
   return { look, winter, words: `${tr(TIME_KEY[time])} · ${tr(hot ? 'world.hot' : WEATHER_KEY[weather])}`, rain: weather === 'Rain', wind: weather === 'Wind' }

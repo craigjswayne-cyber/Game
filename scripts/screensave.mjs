@@ -263,8 +263,8 @@ try {
     ok(!/every minute|ruck by ruck/i.test(modal) && /Full commentary/.test(modal),
       'the pre-match choice says "Full commentary" and promises no minute-by-minute watching')
   }
-  await page.click('.talk-modal .speech-tile >> nth=0')
-  try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"') } catch { /* clean sheet */ }
+  await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
+  try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch { /* clean sheet */ }
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   await page.waitForTimeout(3000)
   const inMatch = await stats(page)

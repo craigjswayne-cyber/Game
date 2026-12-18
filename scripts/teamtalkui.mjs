@@ -106,10 +106,10 @@ try {
   await page.screenshot({ path: `${OUT}/talk-pre-room.png` })
 
   // ---- 2. give it, and see how every man took it
-  await page.click('.talk-modal .speech-tile >> text=I believe in you')
+  await page.click('.talk-modal .speech-tile >> text=I believe in you'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   try {
     await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"')
+    await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   } catch { /* clean sheet */ }
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   await page.evaluate(() => {

@@ -112,7 +112,7 @@ export function floodsOf(capacity: number): number {
  */
 export function planDay(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'homeId' | 'venue' | 'midweek' | 'compId' | 'postponedFrom'>,
   weather: Weather, opts: { capacity: number; surface: 'grass' | 'hybrid' | 'artificial'; pitchLevel: number }): DayPlan {
-  const { v, lat, winter } = groundYear(state, fx)
+  const { v, lat, winter, clim } = groundYear(state, fx)
   const climate = v ? climateOf(v) : 'temperate'
 
   // ---- THE CLOCK ----
@@ -156,8 +156,9 @@ export function planDay(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'hom
 
   // ---- FROST, DRAINAGE ----
   const rf = hashOf(state, fx, 0x510E527F)
-  const cold = climate === 'temperate' && Math.abs(lat) >= 45 && winter > 0.82
-  const frozen = cold && (weather === 'Dry' || weather === 'Wind') && rf() < 0.35
+  // where the place has a table (climate.ts), the month's chance of a frost
+  const cold = clim ? clim.frost > 0 : climate === 'temperate' && Math.abs(lat) >= 45 && winter > 0.82
+  const frozen = cold && (weather === 'Dry' || weather === 'Wind') && rf() < (clim ? clim.frost : 0.35)
   const drains = opts.surface === 'artificial' ? 1 : clamp(0.15 + opts.pitchLevel * 0.13 + (opts.surface === 'hybrid' ? 0.2 : 0), 0, 0.95)
 
   // ---- RAIN THROUGH THE AFTERNOON ----
@@ -168,7 +169,7 @@ export function planDay(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'hom
   const wetClimate = climate === 'temperate' ? 1.1 : climate === 'tropical' ? 1.05 : 0.8
   let rain = weather === 'Rain' ? 0.62 + rr() * 0.3 : weather === 'Snow' ? 0.7 : weather === 'Damp' ? 0.32 + rr() * 0.15 : 0
   const snow = weather === 'Snow'
-  const pArrive = (0.004 + 0.013 * winter) * wetClimate * (R2.matchRules && R2.weatherTune ? WX_TUNE.arrive : 1)
+  const pArrive = (0.004 + 0.013 * (clim ? clim.wet : winter)) * wetClimate * (R2.matchRules && R2.weatherTune ? WX_TUNE.arrive : 1)
   const pClear = weather === 'Rain' || weather === 'Snow' ? 0.035 : 0.075
   // fog: still winter afternoons into evening, never in rain or a breeze
   const fogDay = !snow && weather !== 'Rain' && weather !== 'Wind' && winter > 0.6 && climate === 'temperate' && rr() < 0.05 * winter

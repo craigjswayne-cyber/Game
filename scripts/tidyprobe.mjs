@@ -80,8 +80,8 @@ try {
   await page.click('.bottom-nav button[title="Home"]').catch(() => {})
   for (let k = 0; k < 8; k++) { if (await page.locator('text="Kick Off"').count()) break; await page.click('.continue-btn'); await page.waitForTimeout(450) }
   await page.locator('text="Kick Off"').first().click()
-  await page.locator('.talk-modal').waitFor({ timeout: 5000 }); await page.click('.talk-modal .speech-tile >> nth=0')
-  try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"') } catch {}
+  await page.locator('.talk-modal').waitFor({ timeout: 5000 }); await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
+  try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch {}
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   const kits = await page.evaluate(() => {
     const s = window.rugbyStore.getState()

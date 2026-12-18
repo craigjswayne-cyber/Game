@@ -10717,7 +10717,8 @@
   "verdict_good": "Cala: casi todo el vestuario parece listo.",
   "verdict_mixed": "Cala en unos y en otros no.",
   "verdict_mixed_f": "Cala en unas y en otras no.",
-  "verdict_bad": "No cala: el vestuario no estaba para eso."
+  "verdict_bad": "No cala: el vestuario no estaba para eso.",
+  "verdict_settled": "Nada que corregir: el vestuario ya estaba tranquilo y listo."
  },
  "story": {
   "grad": {"one": "Salido de tu cantera en {club} en {season}: {n} partido desde entonces.", "other": "Salido de tu cantera en {club} en {season}: {n} partidos desde entonces."},

@@ -10774,7 +10774,8 @@
   "ht_fire2": "Stem op, kraag los. Die kleedkamer word stil, en dan baie luid.",
   "verdict_good": "Dit tref: byna die hele kleedkamer lyk gereed.",
   "verdict_mixed": "Dit tref by party, en by ander nie.",
-  "verdict_bad": "Dit mis: die kleedkamer was nie lus daarvoor nie."
+  "verdict_bad": "Dit mis: die kleedkamer was nie lus daarvoor nie.",
+  "verdict_settled": "Niks om reg te maak nie: die kleedkamer was reeds kalm en gereed."
  },
  "story": {
   "grad": {"one": "Deur jou akademie by {club} in {season}: {n} wedstryd sedertdien.", "other": "Deur jou akademie by {club} in {season}: {n} wedstryde sedertdien."},

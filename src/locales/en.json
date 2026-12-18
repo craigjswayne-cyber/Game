@@ -10730,7 +10730,8 @@
   "ht_fire2": "Voice up, collar loose. The room goes silent, then very loud.",
   "verdict_good": "It lands: most of the room looks ready.",
   "verdict_mixed": "It lands with some and not with others.",
-  "verdict_bad": "It misses: the room was in no mood for that."
+  "verdict_bad": "It misses: the room was in no mood for that.",
+  "verdict_settled": "Nothing to fix: the room was already settled and ready to go."
  },
  "story": {
   "grad": {"one": "Came through your academy at {club} in {season}: {n} appearance since.", "other": "Came through your academy at {club} in {season}: {n} appearances since."},

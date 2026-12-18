@@ -59,7 +59,7 @@ try {
   await page.waitForTimeout(200)
   await page.locator('button', { hasText: /Instant Result/ }).first().click()
   await page.waitForTimeout(300)
-  if (await page.locator('.talk-modal .speech-tile').count()) await page.click('.talk-modal .speech-tile >> nth=0')
+  if (await page.locator('.talk-modal .speech-tile').count()) await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   await page.waitForTimeout(300)
   const go = page.locator('button', { hasText: 'Let Him Take It' }).first()
   if (await go.count()) await go.click()

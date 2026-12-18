@@ -10780,7 +10780,8 @@
   "verdict_good": "Fa presa: quasi tutto lo spogliatoio sembra pronto.",
   "verdict_mixed": "Fa presa su alcuni, su altri no.",
   "verdict_mixed_f": "Fa presa su alcune, su altre no.",
-  "verdict_bad": "Non fa presa: lo spogliatoio non era dell'umore giusto."
+  "verdict_bad": "Non fa presa: lo spogliatoio non era dell'umore giusto.",
+  "verdict_settled": "Niente da sistemare: lo spogliatoio era già sereno e pronto."
  },
  "story": {
   "grad": {"one": "Cresciuto nel tuo vivaio a {club} nel {season}: {n} presenza da allora.", "other": "Cresciuto nel tuo vivaio a {club} nel {season}: {n} presenze da allora."},

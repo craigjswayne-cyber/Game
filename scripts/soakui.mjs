@@ -437,7 +437,7 @@ try {
     }
     if (v.talk) {
       await pickAssistant()
-      await page.click('.talk-modal .speech-tile >> nth=0').catch(() => {})
+      await page.click('.talk-modal .speech-tile >> nth=0').catch(() => {}); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
       await page.waitForTimeout(250)
       continue
     }

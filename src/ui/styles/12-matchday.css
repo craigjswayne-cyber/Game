@@ -179,3 +179,14 @@
 .brief-fold[open] > summary::after { transform: rotate(90deg); }
 .brief-fold[open] > summary { margin-bottom: 2px; }
 @media (prefers-reduced-motion: reduce) { .brief-fold > summary::after { transition: none; } }
+
+/* HOW THEY TOOK IT, BEFORE THE TUNNEL (release2 talkReact, Craig 17 Dec): the
+   room's verdict in one line, coloured the way the mood chips are */
+.talk-verdict { margin: 2px 0 8px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-strong);
+  font-weight: 600; font-size: 0.875rem; line-height: 1.35; }
+.talk-verdict.good, .talk-verdict.settled { border-color: var(--primary); background: var(--primary-tint); }
+.talk-verdict.bad { border-color: var(--danger); background: var(--danger-tint); }
+.talk-heard { max-height: 92vh; max-height: calc(92dvh / var(--zoom, 1)); }
+.talk-heard .section-title { padding: 6px 2px 4px; }
+.talk-heard .talk-react { margin: 0; box-shadow: none; }
+.talk-heard .talk-react .tr-list { max-height: 44vh; max-height: calc(44dvh / var(--zoom, 1)); }

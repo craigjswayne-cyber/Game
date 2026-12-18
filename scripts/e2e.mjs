@@ -89,7 +89,7 @@ async function playMatch(speech = 'Calm the nerves') {
   // a clean team sheet skips the ready-check modal entirely
   try {
     await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"')
+    await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   } catch { /* no modal - straight to the tunnel */ }
   await page.waitForSelector('.scoreboard', { timeout: 15000 })
   await skipTo('Start Second Half')
