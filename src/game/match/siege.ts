@@ -363,6 +363,8 @@ export function runSiege(state: GameState, ctx: LiveCtx, side: SideCtx, opp: Sid
       eo.lastTurn = ctx.tick
       opp.styTurnWon = (opp.styTurnWon ?? 0) + 1
       side.styTurnLost = (side.styTurnLost ?? 0) + 1
+      // counted apart too, so a probe can judge the open play's own losses
+      side.siegeTurnLost = (side.siegeTurnLost ?? 0) + 1
       backTowards(ctx, side, SIEGE.back.turn)
     }
     return { out, phases, at }

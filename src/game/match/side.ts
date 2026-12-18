@@ -363,6 +363,8 @@ export interface SideCtx {
   /** the ball this side lost in its own ticks that came to nothing (the
    *  half-time read counts it) */
   styTurnLost?: number
+  /** of those, the balls lost at the goal-line siege (siege.ts) */
+  siegeTurnLost?: number
   /** its backs' sure hands (habits.ts): a multiplier on the chance a tick
    *  that comes to nothing is turned over, 1 for an average side */
   handsF?: number

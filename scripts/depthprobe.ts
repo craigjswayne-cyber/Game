@@ -37,7 +37,7 @@ import {
   ATK_FX, ATK_STYLES, DEF_STYLES, LEAGUE_LEAN, PH_STYLES, POD_FX, POD_SHAPES, WIND_TERR, applyAtkStyle, applyDefStyle, applyPodShape, atkFx,
   styleTerr, styleTick, stylesOf, type AtkStyle, type DefStyle, type PodShape, type SideStyle,
 } from '../src/game/styles'
-import { INJ_NORM, SURFACES, clubSurface, halfTimeHints, injuryF, matchConditions, surfKey, surfaceNote, surfaceOf, wxEffectKey } from '../src/game/conditions'
+import { INJ_NORM, SURFACES, clubSurface, groundYear, halfTimeHints, injuryF, matchConditions, surfKey, surfaceNote, surfaceOf, wxEffectKey } from '../src/game/conditions'
 import { HABITS, HABIT_RATE, clutchKick, habitFx, habitHint, habits } from '../src/game/habits'
 import { ensureLang, tIn, type Lang } from '../src/game/i18n'
 import { buildClip } from '../src/ui/HighlightClip'
@@ -84,7 +84,8 @@ function playMany(w: Weather, set: (tac: GameState['clubs'][string]['tactic']) =
     for (const id of [f.homeId, f.awayId]) { const c = h.clubs[id]; c.philosophy = undefined; set(c.tactic); c.tactic.penaltyCall = 'posts' }
     const ctx = beginMatch(h, f, mulberry32(4400 + i), detail, null)
     playOut(h, ctx)
-    for (const s of [ctx.home, ctx.away]) { lost += s.styTurnLost ?? 0; x += s.xTry ?? 0; n++ }
+    // the open play's own losses: the goal-line siege (release2 goalSiege) is not the pod shape's
+    for (const s of [ctx.home, ctx.away]) { lost += (s.styTurnLost ?? 0) - (s.siegeTurnLost ?? 0); x += s.xTry ?? 0; n++ }
     pts += ctx.home.score + ctx.away.score
   })
   return { lost: lost / n, x: x / n, pts: pts / MANY.length }
@@ -171,8 +172,16 @@ console.log('\n--- 2. the weather\n')
   const south = (f: Fixture) => g.clubs[f.homeId].leagueId === 'srp'
   const mid = (f: Fixture) => f.week >= 17 && f.week <= 31
   const nWin = wetShare(f => north(f) && mid(f)), nEnd = wetShare(f => north(f) && !mid(f))
-  const sWin = wetShare(f => south(f) && mid(f)), sEnd = wetShare(f => south(f) && !mid(f))
-  console.log(`  wet days: England mid-season ${pct(nWin)} v the ends ${pct(nEnd)};  the Pacific mid-season ${pct(sWin)} v the ends ${pct(sEnd)}`)
+  // the south is judged on how wintry the ground's day is, not on rain: with
+  // the climate table on (2.0) a Pacific ground keeps its own rainy season
+  // (Suva's is the southern summer, Auckland's barely moves), so the wet
+  // share there is the place's, while the cold still runs the other way round
+  const cold = (pred: (f: Fixture) => boolean) => {
+    const fs = g.fixtures.filter(f => g.clubs[f.homeId] && pred(f))
+    return fs.reduce((s, f) => s + groundYear(g, f).winter, 0) / Math.max(1, fs.length)
+  }
+  const sWin = cold(f => south(f) && mid(f)), sEnd = cold(f => south(f) && !mid(f))
+  console.log(`  wet days: England mid-season ${pct(nWin)} v the ends ${pct(nEnd)};  the Pacific's winter mid-season ${sWin.toFixed(2)} v the ends ${sEnd.toFixed(2)}`)
   ok(nWin > nEnd && sEnd > sWin, 'the English winter is mid-season, the southern winter at the ends of it')
   // a probe's day is kept, the game's is the hash; no draw on the shared rng
   const h = structuredClone(g)
@@ -218,7 +227,7 @@ console.log('\n--- 3. the briefing\n')
   const src = engineSource()
   ok(['Luke Pearce', 'Karl Dickson', 'Nika Amashukeli', 'Pierre Brousset', 'Hollie Davidson', 'Sara Cox'].every(n => src.includes(`name: '${n}'`)), 'the referee panel keeps its real names')
   const md = readFileSync('src/ui/screens/matchday/Preview.tsx', 'utf8')
-  ok(md.includes('data-conditions') && md.includes('refNotes(ref)') && md.includes('surfaceOf(game, fx)'), 'the pre-match card reads the referee, the weather and the ground')
+  ok(md.includes('data-conditions') && md.includes('refFor(fx.id)') && md.includes('{ref.name}') && md.includes('surfaceOf(game, fx)'), 'the pre-match card reads the referee, the weather and the ground')
   const ref = { name: 'A. Referee', scrum: 1, breakdown: 0.9, patience: 5, flow: 1 }
   const calm = { consPens: 1, turnLost: 0, turnWon: 1, scrum: 15, score: 7 }
   const hot = { consPens: 4, turnLost: 4, turnWon: 0, scrum: 13, score: 3 }
