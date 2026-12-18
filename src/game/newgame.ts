@@ -1227,7 +1227,7 @@ export function newGame(userClubId: string, managerName: string, seed: number, c
   if (R2.fixStartCond) applyStartingCondition(state)
   // the free-agent pool as deep as a real one (fapool.ts, release2
   // freeAgentPool): last, so nothing above draws or numbers differently
-  if (R2.freeAgentPool) { freeAgentPoolWeek(state); state.pidNext = peekPid() }
+  if (R2.freeAgentPool) { freeAgentPoolWeek(state, startFaCap(state)); state.pidNext = peekPid() }
   return state
 }
 

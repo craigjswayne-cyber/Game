@@ -58,8 +58,12 @@ export function freeAgentsOf(state: GameState): Player[] {
   return Object.values(state.players).filter(p => !p.clubId && !p.retiring)
 }
 
-/** The week's pool: stamp the new, retire the long unsigned, top it up. */
-export function freeAgentPoolWeek(state: GameState): void {
+/** The week's pool: stamp the new, retire the long unsigned, top it up.
+ *  `cap`, on the first morning only (newgame.ts): nobody made above the start
+ *  ceiling, the average senior in the manager's own league (1.9.21, owner:
+ *  "some free agents at the start, but average ones"; freeagentcap.ts). The
+ *  draws are the same, only the rating is held under it. */
+export function freeAgentPoolWeek(state: GameState, cap = Infinity): void {
   if (!R2.freeAgentPool) return
   const now = absWeek(state.season, state.week)
   let n = 0
@@ -86,11 +90,12 @@ export function freeAgentPoolWeek(state: GameState): void {
     const nat = rng() < 0.2 ? EXTRA_NATS[Math.floor(rng() * EXTRA_NATS.length)] : nats[Math.floor(rng() * nats.length)] ?? 'ENG'
     const pos = YOUTH_POS[Math.floor(rng() * YOUTH_POS.length)]
     // journeymen most, then released academy men, then veterans
-    const [age, q, pa] = kind < 0.55
+    const [age, q0, pa] = kind < 0.55
       ? [24 + Math.floor(rng() * 8), 48 + Math.floor(rng() * 19), 0]
       : kind < 0.8
         ? [21 + Math.floor(rng() * 3), 42 + Math.floor(rng() * 17), 8 + Math.floor(rng() * 13)]
         : [31 + Math.floor(rng() * 4), 54 + Math.floor(rng() * 16), 0]
+    const q = Math.min(q0, cap)
     const raw = { name: regenName(rng, nat, names, g), pos, age, nat, q, gk: (pos === 'FH' || pos === 'FB') && rng() < 0.3 }
     const a = deriveAttrs(raw, state.seed + state.season * 977 + state.week * 31 + i)
     const p: Player = {
