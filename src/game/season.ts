@@ -19,12 +19,12 @@ import { insolvencyWarning } from './insolvency'
 import { advanceHunt } from './living'
 import { aiFreeAgents, aiProspectSignings, aiSummerMarket, aiYouthHunt, rivalPushWeek, settleRivalBids } from './rivalbids'
 import { rivalBeat } from './boss'
-import { auditCaps, lightNextSeason, refreshCaps } from './cap'
+import { auditCaps, capPosition, lightNextSeason, refreshCaps } from './cap'
 import { AWARD_EVERY, managerOfMonth, runLine, runVars } from './awards'
 import { boardMemo } from './boardmemo'
 import { terraceWeek } from './terraces'
 import { upkeepWeek } from './upkeep'
-import { absWeek, addGrudge, careerRows, boardPatience, FACILITY_INFO, finalVenue, fmtMoney, formGuide, mgrReputation, RELEGATES, SEASON_WEEKS, seasonLabel, stamp100, mgrWinWeight, tieWinner } from './model'
+import { absWeek, addGrudge, careerRows, boardPatience, FACILITY_INFO, finalVenue, fmtMoney, fmtWage, formGuide, mgrReputation, RELEGATES, SEASON_WEEKS, seasonLabel, stamp100, mgrWinWeight, tieWinner } from './model'
 import { simMatch, teamShort } from './matchEngine'
 import { BARRAGE_WEEK } from './calendar'
 import { pitchInspections } from './postpone'
@@ -955,6 +955,25 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
           ].filter(Boolean).join(' '),
         })
       }
+    }
+  }
+
+  // THE PLAY-OFF, TOLD THE DAY IT IS PLAYED (release2 storyGaps; overnight
+  // test: "There's no story after losing a promotion play-off"). The verdict
+  // came weeks later at the rollover; the afternoon itself had nothing.
+  if (R2.storyGaps) {
+    const po = state.fixtures.find(f => f.played && f.week === state.week && (f.stage === 'BAR' || f.stage === 'ACC') &&
+      (f.homeId === state.userClubId || f.awayId === state.userClubId))
+    if (po) {
+      const top = state.clubs[po.homeId]?.leagueId === state.comps[po.compId]?.id ? po.homeId : po.awayId
+      const mineTop = top === state.userClubId
+      const won = tieWinner(po) === state.userClubId
+      const k = mineTop ? (won ? 'news.poStayed' : 'news.poWentDown') : (won ? 'news.poWentUp' : 'news.poFellShort')
+      const v = { score: `${teamShort(state, po.homeId)} ${po.homeScore}-${po.awayScore} ${teamShort(state, po.awayId)}`, short: teamShort(state, state.userClubId) }
+      state.news.push({
+        id: state.nextId++, week: state.week, season: state.season, type: 'board', read: false,
+        subject: tIn('en', `${k}Subj`, v), body: tIn('en', k, v), k, v, fixtureId: po.id,
+      })
     }
   }
 
@@ -2534,6 +2553,23 @@ If you go, your assistant takes your national side for the duration. Nobody prep
   // the coach's camp opens the week before its window (1.9.15): a Test is
   // never played before the squad exists
   if (state.week < SEASON_WEEKS) { callUpsAhead(state, rng); openUserCampAhead(state, 1) }
+  // THE CAP AUDIT IS COMING (release2 storyGaps; overnight test: "a
+  // salary-cap fine lands with no warning"). Eight weeks and three weeks
+  // before the summer audit, a manager over the cap is told by how much, what
+  // it will cost and how to get under. Read off the wage bill, no draw.
+  if (R2.storyGaps && !state.unemployed && (state.week === SEASON_WEEKS - 8 || state.week === SEASON_WEEKS - 3)) {
+    const pos = capPosition(state, state.userClubId)
+    if (pos.over && pos.cap != null) {
+      const over = pos.bill - pos.cap
+      const repeat = (state.clubs[state.userClubId]?.capBreaches ?? 0) > 0
+      const v = { over: fmtWage(over), cap: fmtWage(pos.cap), fine: fmtMoney(Math.round(over * 3)), weeks: SEASON_WEEKS - state.week }
+      const k = repeat ? 'news.capWarnEmbargo' : 'news.capWarn'
+      state.news.push({
+        id: state.nextId++, week: state.week, season: state.season, type: 'board', read: false,
+        subject: tIn('en', `${k}Subj`, v), body: tIn('en', k, v), k, v,
+      })
+    }
+  }
   // morale finds its level (moraledrift.ts, release2 moraleDrift)
   moraleWeek(state)
   // advance

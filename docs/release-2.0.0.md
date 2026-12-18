@@ -386,6 +386,16 @@ Each item moves results, so each has its own switch in src/game/release2.ts, on 
 
 **10. Long kicks back on (`longKicks` on in step3 and full).** Shipped off on 17 Dec because, with the siege, kicking at goal read as worth no more than tapping every penalty (decisionprobe -0.02). Broken down by distance out (decisionprobe BANDS=1), posts beat the tap by 0.6 to 0.8 points a call beyond 25 m and match it inside 25 m with long kicks on; the flat aggregate came from the probe's good captain going for the corner late when chasing, a right call a points measure cannot value (1.2 points a call from 15 to 25 m out). Posts against tapping every one, 12 dice a fixture: +0.56 points a match with long kicks off, +0.45 on. The probe's penalty decision is now that: kicking at goal against tapping every one (+0.17 to +0.20 at six dice; passes). Close-in kicks go over a little more (SHORT_K 0.0035 to 0.0055: under 22 m out 83.5%, 40-49 m 53.9%, 50 m and more 37.7%, overall 74.5% against 74.0% off), so the world's points hold: bandcheck 48.0 pooled, 6.27 tries, pass (at 0.0035 it read 47.97, just under the floor). longkickprobe, siegeprobe, release2probe pass; resultsgolden re-recorded.
 
+**11. Small items (`storyGaps` on in step3 and full; words only, resultsgolden unchanged).**
+- Play-off defeat story: the news now says what the play-off meant on the day it is played (went up, fell short, stayed up, went down), in place of the old "kept, just" line.
+- Headline repeats: the boss's "not looking down" and pressure lines wait eight weeks before they are said again (boss.ts saidAlready); bossprobe passes on and off.
+- Salary-cap warning: a club over the cap is told eight weeks and three weeks before the audit, with the amount over and the cap (Bath, £20k a week over a £311k cap: weeks 40 and 45).
+- Goal-kicker value, measured, no change: the named kicker takes 81 to 94% of the kicks when he plays, and naming the worst boot (goal kicking 5 against 15) drops success from 79.7% to 65.0%, about 1.5 points a match (Bayonne, 78 matches each way, switch tested and reverted as it changed nothing). The overnight season read of -0.07 is the rotation: when he is rested, the best boot on the pitch takes over.
+- Captain value, measured, no change: with this squad's best and worst leaders (12 against 9) the armband is worth 0.25 points a match over 312 matches; a leadership-20 captain is worth 1.4. A wider lift (0.35% a point from 8) was tried and read 0.0 on the real squad, so it was not worth moving every match for and was reverted.
+- Full Fitness: kept as it is (owner, 18 Dec).
+- Not done: contract expiry (warnings already go out at 26, 13, 4 and 2 weeks; an absent manager reads none of them, and an assistant that renews on his behalf is a design change), office chats, shop and hospitality payback, AI loans.
+
+
 The whole pass on (step3): bandcheck 48.1 points, 6.31 tries, 53.9% home, 2.4% draws, 2.6% blowouts (pass); release2probe passes.
 
 resultsgolden re-recorded on purpose (careers leicester, bath and connacht move; the twelve seeded matches and the fingerprint's six do not). release2probe and textblindgolden pass.
