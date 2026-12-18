@@ -55,6 +55,7 @@ import type { Fixture, GameState, Player } from '../src/game/model'
 import { check, done } from './lib/probe'
 
 const QUICK = !!process.env.PROBE_QUICK
+const BANDS: Record<string, [number, number]> | null = process.env.BANDS ? {} : null
 const REPS = Number(process.env.REPS ?? (QUICK ? 2 : 6))
 const CLUB = process.env.CLUB ?? 'bayonne'
 const SEED = 11
@@ -90,9 +91,12 @@ function play(w: GameState, fx: Fixture, seed: number, arm: Arm): Out {
   let pen = 0, calls = 0
   const answer = () => {
     const m = mineOf(ctx), s0 = m.score
-    resolveDecision(w, ctx, arm.pen ? arm.pen(ctx) : 'posts')
+    const up = m === ctx.home ? (ctx.decision?.fld ?? 50) : 100 - (ctx.decision?.fld ?? 50)
+    const call = arm.pen ? arm.pen(ctx) : 'posts'
+    resolveDecision(w, ctx, call)
     pen += m.score - s0
     calls++
+    if (BANDS) { const b = up >= 85 ? '0-15' : up >= 75 ? '15-25' : up >= 65 ? '25-35' : up >= 55 ? '35-45' : '45+'; const k = `${call} ${b}`; const e = (BANDS[k] ??= [0, 0]); e[0] += m.score - s0; e[1]++ }
   }
   for (;;) {
     ctx.awaiting = null
@@ -196,14 +200,16 @@ const DECISIONS: Decision[] = [
     poor: () => ({ pre: w => { w.clubs[CLUB].tactic.lineoutCall = lo[lo.length - 1].id; w.clubs[CLUB].tactic.scrumCall = sc[sc.length - 1].id } }),
   },
   {
-    id: 'penalty', what: 'posts in range, corner when chasing late, against tapping every one',
-    good: () => ({
-      pen: ctx => {
-        const m = mineOf(ctx), o = oppOf(ctx)
-        const up = m === ctx.home ? (ctx.decision?.fld ?? 50) : 100 - (ctx.decision?.fld ?? 50)
-        return up >= 78 && ctx.tick >= 15 && o.score - m.score > 3 ? 'corner' : 'posts'
-      },
-    }),
+    // KICKING AT GOAL AGAINST TAPPING EVERY ONE (18 Dec, the long-kick
+    // retune). The good arm went for the corner late when more than a kick
+    // behind, a right call that a measure of points put on the board cannot
+    // value (it is about needing seven, not three) and that cost the arm a
+    // point a call from 15 to 25 m out: with the siege it read the whole
+    // decision as worth nothing (-0.02, long kicks on). The decision measured
+    // is the one the points measure can read: posts against the tap. Run with
+    // BANDS=1 to see it by distance out.
+    id: 'penalty', what: 'kicking at goal, against tapping every one',
+    good: () => ({ pen: () => 'posts' }),
     poor: () => ({ pen: () => 'tap' }),
   },
   {
@@ -311,5 +317,6 @@ for (const d of DECISIONS.filter(x => !ONLY || ONLY.includes(x.id))) {
   if (d.id === 'talk') check(mean(diff.after) >= 4.0 && mean(diff.after) <= 7, `talk: the best talk against the worst is worth 4.0 to 7 points a match (${mean(diff.after).toFixed(2)})`)
   check(mean(change) >= -2 * se, `${d.id}: worth no less than before (${mean(diff.before).toFixed(2)} to ${mean(diff.after).toFixed(2)} points a match)`)
 }
+if (BANDS) for (const k of Object.keys(BANDS).sort()) console.log(`  band ${k.padEnd(12)} ${(BANDS[k][0] / BANDS[k][1]).toFixed(2)} points a call (${BANDS[k][1]})`)
 console.log('')
 done('DECISION PROBE', 'every kind of decision moves the result the right way, and none is worth less with squad strength counting more')

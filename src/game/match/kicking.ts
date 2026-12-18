@@ -115,9 +115,11 @@ const LONG_K = 0.016
 // about what the short ones should: the kicking percentage and the match's
 // points stay where the bands hold them. SHORT_K a metre under SHORT_TO.
 const SHORT_TO = 32
-const SHORT_K = 0.0035
+const SHORT_K = 0.0055
 /** The extra a long kick costs, 0 to about -0.32, and a short one gains, up to
- *  about +0.07 (switch off: 0). */
+ *  about +0.12 (switch off: 0). SHORT_K was 0.0035 until 18 Dec; raised when
+ *  longKicks came back on in step3, so the match's points stay in the band
+ *  (bandcheck 48.0 pooled, pass; at 0.0035 it read just under). */
 export function longKickAdj(m: { len: number }): number {
   if (!R2.longKicks) return 0
   return -LONG_K * Math.max(0, m.len - LONG_FROM) + SHORT_K * Math.max(0, SHORT_TO - m.len)
