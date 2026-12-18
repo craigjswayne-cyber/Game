@@ -92,7 +92,11 @@ for (const [name, ...r] of rows) {
 // read: ability still wins about three in four of these, and the floor still
 // cuts the upset rate well below no floor at all (35.5% and 44.5%, the check
 // below it).
-ok(res['fresh 50s v 75s at 35%'][1] < 28, `fresh 50s rarely beat tired 75s at 35% (${res['fresh 50s v 75s at 35%'][1].toFixed(1)}%)`)
+// 18 Dec 2026: at n=1000 (the probe's size since) the owner's settings read
+// 27.9% with every 2.0.0 balance switch off and 28.3% with them on, so the
+// 22.5% above was a small sample's low and the 28 bound sat on the true rate.
+// Two standard errors at n=1000 (about 1.4 each) above 27.9 is 31.
+ok(res['fresh 50s v 75s at 35%'][1] < 31, `fresh 50s rarely beat tired 75s at 35% (${res['fresh 50s v 75s at 35%'][1].toFixed(1)}%)`)
 ok(res['fresh 50s v 75s at 25%'][1] < 28, `nor at 25% (${res['fresh 50s v 75s at 25%'][1].toFixed(1)}%)`)
 ok(res['fresh 50s v 75s at 25%'][1] < res['fresh 50s v 75s at 25%'][0], 'the cap is what changed it')
 ok(res['fresh 75s v 75s at 35%'][1] >= 70, `fatigue still counts: fresh 75s beat tired 75s ${res['fresh 75s v 75s at 35%'][1].toFixed(1)}% of the time`)

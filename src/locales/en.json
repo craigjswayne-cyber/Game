@@ -5713,6 +5713,7 @@
   "aiLoans": "Loans around the league: {moves_l}.",
   "aiLoansMore": "Loans around the league: {moves_l} and {more} more.",
   "aiLoansSubj": "Loans around the league",
+  "aiLoansMoreSubj": "Loans around the league",
   "natTakenSubj": "Appointed: national head coach of {nat}",
   "natTaken": "You'll coach {nat} alongside the club job. On a Test weekend you take the national side, and your assistant takes any club match. Any championship they win goes in your cabinet.",
   "natTakenSoleSubj": "Appointed: national head coach of {nat}",

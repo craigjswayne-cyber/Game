@@ -245,12 +245,12 @@ export function swapMarquee(state: GameState, outId: number, inId: number): bool
  */
 /** Cap trimming never cuts a senior squad below this many. */
 const CAP_FLOOR = 23
-function trimToCap(state: GameState, club: Club) {
+export function trimToCap(state: GameState, club: Club, most = 3) {
   const cap = club.leagueId ? state.caps?.[club.leagueId] : null
   if (typeof cap !== 'number' || cap <= 0) return
   const marquee = new Set((club.marquee ?? []).slice(0, MARQUEE_SLOTS))
   let released = 0
-  while (released < 3 && capBill(state, club) > cap) {
+  while (released < most && capBill(state, club) > cap) {
     const seniors = club.players
       .map(id => state.players[id])
       // the men the bill counts (capBill, ai.ts): not the academy, not the two
@@ -430,6 +430,9 @@ export function capWage(_state: GameState, club: { marquee?: number[] }, p: Play
   // a hand-demoted senior still counts (v1.1.18): demotion moves a man to
   // the academy LIST, not out of the wage bill - or the button is a cap dodge
   if (p.acad && !p.demoted) return 0
+  // ...and an academy man lent between AI clubs is still an academy man
+  // (ailoans.ts: he plays as a senior at the borrower, flag held in loanAcad)
+  if (p.loanAcad) return 0
   // a medical joker's wage is outside the cap while he covers (joker.ts):
   // the club still pays him, the cap just does not count him
   if (p.joker != null) return 0

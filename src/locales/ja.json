@@ -5528,6 +5528,7 @@
   "aiLoans": "リーグ内のローン移籍：{moves_l}。",
   "aiLoansMore": "リーグ内のローン移籍：{moves_l}、ほか{more}件。",
   "aiLoansSubj": "リーグ内のローン移籍",
+  "aiLoansMoreSubj": "リーグ内のローン移籍",
   "natTakenSubj": "就任：{nat}代表ヘッドコーチ",
   "natTaken": "クラブと兼任で{nat}を率いる。テストマッチの週末は代表を指揮し、クラブの試合があればアシスタントが受け持つ。代表が獲ったタイトルはあなたの棚にも並ぶ。",
   "natTakenSoleSubj": "就任：{nat}代表ヘッドコーチ",

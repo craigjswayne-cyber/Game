@@ -19,7 +19,7 @@ import { insolvencyWarning } from './insolvency'
 import { advanceHunt } from './living'
 import { aiFreeAgents, aiProspectSignings, aiSummerMarket, aiYouthHunt, rivalPushWeek, settleRivalBids } from './rivalbids'
 import { rivalBeat } from './boss'
-import { auditCaps, capPosition, lightNextSeason, refreshCaps } from './cap'
+import { auditCaps, capPosition, lightNextSeason, refreshCaps, trimToCap } from './cap'
 import { AWARD_EVERY, managerOfMonth, runLine, runVars } from './awards'
 import { boardMemo } from './boardmemo'
 import { terraceWeek } from './terraces'
@@ -46,7 +46,7 @@ import { OBJECTIVE_DEFS, objectiveBonus } from './objectives'
 import { applyPlanSheet } from './seasonplan'
 import { derbyName, isDerby } from './rivalries'
 import { pickableNations, nationByCode, nationNameIn, nationVars } from './nations'
-import { isMyClub, LAST_PLEDGE_WEEK, logDecision } from './model'
+import { isMyClub, LAST_PLEDGE_WEEK, leagueTier, logDecision } from './model'
 import { resolveCourses } from './staff'
 import { staffRiftWeek } from './staffrift'
 import { resolveCommission, scoutPostcard } from './commission'
@@ -2581,6 +2581,8 @@ If you go, your assistant takes your national side for the duration. Nobody prep
     // rollover moves anybody on (F6)
     auditCaps(state)
     yield
+    // the leagues as they stood, to find who went down (release2 playoffHome)
+    const leagueBefore = new Map(Object.values(state.clubs).map(c => [c.id, c.leagueId]))
     rebuildSeason(state)
     moralePreseason(state)
     // a window in the new season's first week has no week before it
@@ -2588,6 +2590,21 @@ If you go, your assistant takes your national side for the duration. Nobody prep
     openUserCampAhead(state, 0)
     // and the new season's ceiling is measured from the league as it now stands
     refreshCaps(state)
+    // A RELEGATED AI CLUB TRIMS TO ITS NEW LEAGUE'S CAP STRAIGHT AWAY (18 Dec
+    // 2026). The audit runs on the old season's bill before anybody moves, so
+    // a club that went down carried top-flight wages under the lower cap for a
+    // whole season and was fined for it a summer later. With the play-off at
+    // the Championship winner's ground (playoffHome) more top-flight clubs go
+    // down, and capprobe read 16 of 123 clubs over the line after five seasons
+    // against 9 with the old venue. It trims the way the audit does, never
+    // the best eight, five men at most: a drop is a bigger gap than a year's drift.
+    if (R2.playoffHome) {
+      for (const c of Object.values(state.clubs)) {
+        const was = leagueBefore.get(c.id)
+        if (c.id === state.userClubId || !was || !c.leagueId || was === c.leagueId) continue
+        if (leagueTier(c.leagueId) > leagueTier(was)) trimToCap(state, c, 5)
+      }
+    }
   } else {
     // a loan struck to a date goes home the week it falls due (v1.2.8)
     expireLoans(state, rng)

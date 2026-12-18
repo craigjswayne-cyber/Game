@@ -35,7 +35,7 @@
 // season and the week.
 import type { GameState, Player } from './model'
 import { absWeek, emptyStats } from './model'
-import { assignPersonality, deriveAttrs, nextPid, playerValue, playerWage } from './attributes'
+import { assignPersonality, deriveAttrs, deriveTrait, nextPid, playerValue, playerWage } from './attributes'
 import { genderOf } from './gender'
 import { regenName, worldNames } from './nations'
 import { clamp, hashString, mulberry32 } from './rng'
@@ -101,6 +101,10 @@ export function freeAgentPoolWeek(state: GameState): void {
       transferListed: false, pers: assignPersonality(rng, a), sc: 0, faSince: now,
     }
     p.value = playerValue(p.ca, p.age, p.pa, p.pos)
+    // his signature now, as buildPlayer and the summer sweep give one: a man
+    // made mid-season without it took one at the next reload instead, so a
+    // saved and loaded career ran a different world (savedetprobe, 18 Dec)
+    p.trait = deriveTrait(p)
     state.players[p.id] = p
   }
 }
