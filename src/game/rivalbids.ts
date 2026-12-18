@@ -41,7 +41,7 @@ import { R2 } from './release2'
 import { starWage } from './stars'
 import type { Club, GameState, Player, Pos } from './model'
 import { XV_SLOTS, absWeek, careerRows, fmtMoney, fmtWage, isMyClub, leagueTier } from './model'
-import { FREE_RESALE, INK_WEEKS, askingPrice, freeDeal, embargoed, promisedElsewhere, seniorsOf, SQUAD_LIMIT } from './transferRules'
+import { FREE_RESALE, INK_WEEKS, askingPrice, freeDeal, embargoed, promisedElsewhere, seniorsOf, SQUAD_LIMIT, needFactor } from './transferRules'
 import { aiShoppingTarget } from './aishop'
 import { capBill } from './cap'
 import { executeTransfer } from './transfer'
@@ -670,7 +670,7 @@ export function aiSummerMarket(state: GameState): void {
   if (!bidders.length) return
   const bidder = bidders[hashString(`smbidc|${key}|${p.id}`) % bidders.length]
   const fee = Math.round(p.value * (0.9 + rand(`smfee|${key}|${p.id}`) * 0.25) * unsettledFee(p) *
-    (freeDeal(state, p) ? FREE_RESALE : 1) / 10_000) * 10_000
+    (freeDeal(state, p) ? FREE_RESALE : 1) * needFactor(state, bidder.id, p) / 10_000) * 10_000
   if (fee <= 0) return
   // a squad man's bid starts no bidding war: marked as one that has run its
   // raises, so aiTransfers' war loop passes it before its draw and the shared

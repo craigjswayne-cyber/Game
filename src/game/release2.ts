@@ -182,6 +182,14 @@
  *                  sharper (retrain.ts LOAD_EDGE), and the Training screen
  *                  says so, and that Balanced keeps every attribute's shape.
  *                  Off: 1.9.22's.
+ *   fringePrices   the money tap (overnight test: "AI clubs pay £2m to £4m
+ *                  for 60-rated 22-year-olds. Newcastle went from £1.3m to
+ *                  £24.9m without signing anyone"): a club bidding for one of
+ *                  the manager's men pays what he is worth to it. A man who
+ *                  would not make its matchday 23 draws a squad-filler bid
+ *                  (half his value), a real prospect for it (his potential in
+ *                  its first fifteen) four fifths (ai.ts needFactor). Off:
+ *                  1.9.22's.
  *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
@@ -232,6 +240,7 @@ export interface Release2 {
   counterCost: boolean
   boardRaise: boolean
   trainBalance: boolean
+  fringePrices: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -275,6 +284,7 @@ export const RELEASE2_PRESETS = {
     counterCost: true,
     boardRaise: true,
     trainBalance: true,
+    fringePrices: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -303,6 +313,7 @@ export const RELEASE2_PRESETS = {
     counterCost: false,
     boardRaise: false,
     trainBalance: false,
+    fringePrices: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -331,6 +342,7 @@ export const RELEASE2_PRESETS = {
     counterCost: false,
     boardRaise: false,
     trainBalance: false,
+    fringePrices: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -359,6 +371,7 @@ export const RELEASE2_PRESETS = {
     counterCost: true,
     boardRaise: true,
     trainBalance: true,
+    fringePrices: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -387,6 +400,7 @@ export const RELEASE2_PRESETS = {
     counterCost: false,
     boardRaise: false,
     trainBalance: false,
+    fringePrices: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

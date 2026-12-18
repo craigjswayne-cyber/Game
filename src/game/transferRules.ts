@@ -3,6 +3,7 @@
 // the modules ai.ts itself imports (living, recruit, scout, aiecon, rivalbids)
 // can read them without importing ai back; ai.ts re-exports all of them.
 import type { GameState, PendingDeal, Player } from './model'
+import { R2 } from './release2'
 import { unsettledFee } from './unsettled'
 
 /** Is the club barred from signing anybody for a cap breach? */
@@ -116,3 +117,26 @@ export function seniorsOf(state: GameState, club: { players: number[] }): number
     return n + (p && (!p.acad || p.demoted) ? 1 : 0)
   }, 0)
 }
+
+/**
+ * WHAT HE IS WORTH TO THE BUYER (release2 fringePrices, 2.0.0; overnight
+ * test: "AI clubs pay £2m to £4m for 60-rated 22-year-olds. Newcastle went
+ * from £1.3m to £24.9m without signing anyone", and accepting every bid
+ * banked £15m to £73m a season). A bid for the manager's man was his price
+ * whoever made it, so a fringe youngster fetched a starter's fee from a club
+ * he would never play for. Now the bidder looks at its own squad: a man who
+ * would not make its matchday 23 is a squad filler, bid at half his value,
+ * unless his potential would put him in its first fifteen, when he is a
+ * prospect worth four fifths. A man who would make its 23 is bid as before.
+ * Read off the squads, no draw.
+ */
+export const FRINGE_BID = 0.5
+export const PROSPECT_BID = 0.8
+export function needFactor(state: GameState, bidderId: string, p: Player): number {
+  if (!R2.fringePrices) return 1
+  const cas = (state.clubs[bidderId]?.players ?? []).map(id => state.players[id]).filter(x => x && !x.acad && !x.loanFrom).map(x => x.ca).sort((a, b) => b - a)
+  if (cas.length < 23) return 1
+  if (p.ca >= cas[22]) return 1
+  return p.pa >= cas[14] ? PROSPECT_BID : FRINGE_BID
+}
+
