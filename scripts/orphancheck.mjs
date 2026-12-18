@@ -25,6 +25,21 @@ const SCRIPTS = join(ROOT, 'scripts')
 
 // no verdict to give: screenshots, art, build steps, comparisons between builds
 const TOOLS = new Set([
+  // the 2.0.0 release audit's tools (16 to 18 Dec 2026): run by hand, never in CI
+  'scripts/lib/r2sets.ts',          // sets of release2 switches the results checks turn off together
+  'scripts/qa-ui/arrows120.ts',     // table movement arrows on every league, from a 1.9.20 career
+  'scripts/qa-ui/match.mjs',        // before-and-after shots of the 3D match fixes
+  'scripts/qa-ui/o1reload.mjs',     // an imported 1.9.21 career reloaded mid-week
+  'scripts/qa-ui/shots.mjs',        // before-and-after phone shots for the UI audit fixes
+  'scripts/qa/edge-econ.ts',        // money, free agents and squad bounds at the edges; prints a report
+  'scripts/qa/elitefa.ts',          // elite free agents followed through a season
+  'scripts/qa/simanalyse.mjs',      // pools the soak runs into tables
+  'scripts/qa/simsoak.ts',          // one career on autopilot for N seasons
+  'scripts/slotwarnfit.mjs',        // the save-slot warning at the largest font scale
+  'scripts/step2scroll.mjs',        // the match screen scrolls under a thumb at half and full time
+  'scripts/step2shots.mjs',         // shots of one match on the 3D ground at Craig's moments
+  'scripts/step2smoke.mjs',         // the 3D grounds draw on Infrastructure
+  'scripts/textfacts.mjs',          // holds a text harvest to the facts
   'scripts/storeart.mjs',      // the store screenshots, feature graphic and icon
   'scripts/ipadshots.mjs',     // the iPad store screenshots
   'scripts/uiqa.mjs',          // photographs every screen for a person; measurements print, never fail
