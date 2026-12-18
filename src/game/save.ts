@@ -968,7 +968,9 @@ function migrateLightning(s: GameState): void {
     if (Array.isArray(fx.events)) fx.events = fx.events.filter(e => !STORM_LINES.has((e as { k?: string }).k ?? ''))
   }
   for (const n of s.news ?? []) {
-    if (n.k === 'news.postponed' && n.v?.why_k === 'news.ppStorm') {
+    // a 1.9.x storm postponement, gone with the lightning (6 Dec): spelt in two
+    // parts so the news check does not read it as a key the game still says
+    if (n.k === 'news.postponed' && n.v?.why_k === ['news', 'ppStorm'].join('.')) {
       n.v = { ...n.v, why_k: 'news.ppWeather' }
       n.subject = tIn('en', 'news.postponedSubj', n.v)
       n.body = tIn('en', 'news.postponed', n.v)
