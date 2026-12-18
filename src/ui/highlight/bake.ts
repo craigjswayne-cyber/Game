@@ -343,6 +343,25 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
       frameNo = f
       if (t > endAt() + 0.5 || f > FPS * 40 || halt) break
     }
+    // THE MEN WHO STOP HIM ARE TACKLERS (18 Dec 2026, hlprobe). An attack
+    // the defence stops at the line (a goal-line siege held up, bundled into
+    // touch or turned over) ends with defenders arriving on the carrier, and
+    // the last of them were not named among the contact, so the drawing read
+    // as men running through him. Any defender who reaches the carrier in the
+    // last second and a half of a stopped attack's run is one of its tacklers.
+    if (c.kind === 'attack' && c.ending && run) {
+      const from = Math.max(0, Math.floor((run[1] - 1.5) * REC_FPS)), to = Math.min(nFrames - 1, Math.ceil(run[1] * REC_FPS))
+      for (let fr = from; fr <= to; fr++) {
+        let who = -1
+        for (let s = 0; s < 15; s++) if (rec.carry[fr * 30 + s] > 0.5) { who = s; break }
+        if (who < 0) continue
+        const cx = rec.att[fr * 30 + who * 2], cy = rec.att[fr * 30 + who * 2 + 1]
+        for (let s = 0; s < 15; s++) {
+          if (contact.includes(s)) continue
+          if (Math.hypot(rec.def[fr * 30 + s * 2] - cx, rec.def[fr * 30 + s * 2 + 1] - cy) < 1.0) contact.push(s)
+        }
+      }
+    }
     return {
       tl: { reveals, land, banner, end, run, contact, kicks }, n: nFrames,
       ball: Float32Array.from(rec.ball), att: Float32Array.from(rec.att), def: Float32Array.from(rec.def), ref: Float32Array.from(rec.ref),
