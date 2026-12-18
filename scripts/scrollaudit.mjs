@@ -7,7 +7,11 @@ import { startPreview } from './lib/preview.mjs'
 const server = await startPreview(0, 2500)
 
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM ?? '/opt/pw-browsers/chromium' })
-const page = await browser.newPage({ viewport: { width: 844, height: 390 } })
+// 2.0.0 LOCKS PHONES TO PORTRAIT (owner, 15 Dec; scaffold.sh in both shells): the
+// 844x390 phone held sideways this audit measured can no longer happen, and the
+// only landscape left is an iPad's, so that is the size measured.
+const VW = Number(process.env.SCROLL_W ?? 1024), VH = Number(process.env.SCROLL_H ?? 768)
+const page = await browser.newPage({ viewport: { width: VW, height: VH } })
 // ONE WORLD, EVERY RUN (1.8.2 QA). The career the wizard starts took its seed
 // from Math.random, so each run measured a different world, and a page whose
 // depth is its content measured a different man: the scouted player at another
