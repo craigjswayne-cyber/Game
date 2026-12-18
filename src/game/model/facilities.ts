@@ -2,6 +2,7 @@
 // buildings cost to run each week.
 import { R2 } from '../release2'
 import type { Club, FacilityId, GameState } from './types'
+import { LEDGER_WEEKS } from './calendar'
 
 export const MAX_FACILITY = 5
 export const FACILITY_INFO: Record<FacilityId, { name: string; icon: string; desc: string; base: number }> = {
@@ -22,6 +23,86 @@ export const FACILITY_INFO: Record<FacilityId, { name: string; icon: string; des
   hospitality: { name: 'Hospitality & Boxes', icon: 'hospitality', desc: 'Corporate boxes and lounges: every home crowd is worth more at the gate.', base: 460_000 },
 }
 export const facilityCost = (info: { base: number }, level: number) => info.base * (level + 1)
+
+/**
+ * ---- THE SHOP AND THE BOXES EARN THEIR KEEP (release2 estateValue, owner
+ * 18 Dec: "find a way to make them more value") ----
+ *
+ * Each level costs more than the one before (facilityCost), and both earned
+ * the same at every level, so the top of the ladder never paid back. Played
+ * a season at each level (Leicester and Bedford, seed 4242): a shop level
+ * made about 230k to 350k a season after running costs, so the fifth level
+ * took five to eight seasons to repay; a hospitality level made 80k at
+ * Leicester and LOST money at Bedford, whose gate is a sixth of Leicester's
+ * against the same flat 2,800 a week for the boxes.
+ *
+ * Now each level is worth more than the last, as a bigger shop and more boxes
+ * are, so every step repays in about the same time; and the boxes' running
+ * cost goes with the ground (BOX_UPKEEP_SEAT a seat a level), so a small
+ * ground's boxes are cheap to run and earn little, and a big one's cost more
+ * and earn a lot. The Infrastructure screen says how long a level takes to
+ * repay at this ground. Off: 9,000 a level, 4% a level and 2,800 a level.
+ */
+/** the shop's weekly takings by level, at a neutral crowd, in thousands */
+export const SHOP_WEEK = [0, 9, 20, 33, 48, 65]
+/** what the boxes add to every home gate, by level */
+export const HOSP_LIFT = [0, 0.06, 0.13, 0.21, 0.3, 0.4]
+/** the boxes' weekly running cost, a seat a level */
+export const BOX_UPKEEP_SEAT = 0.05
+
+/** the shop's weekly takings at this level and this crowd mood */
+export function shopTakings(level: number, fanMood: number): number {
+  if (level <= 0) return 0
+  const mood = 0.6 + fanMood / 100
+  return Math.round((R2.estateValue ? SHOP_WEEK[Math.min(level, 5)] * 1000 : level * 9_000) * mood)
+}
+/** the boxes' takings on a home match day, a floor by level in thousands: a
+ *  small ground's lounges and sponsors' tables still sell, whatever its gate */
+export const HOSP_MATCH = [0, 20, 44, 72, 104, 140]
+/** what the boxes add to one home gate (the gate before them): the gate's
+ *  lift or the match-day floor, whichever is bigger */
+export function hospTakings(level: number, gate: number): number {
+  const l = Math.min(Math.max(level, 0), 5)
+  if (!R2.estateValue) return Math.round(gate * l * 0.04)
+  return l ? Math.round(Math.max(gate * HOSP_LIFT[l], HOSP_MATCH[l] * 1000)) : 0
+}
+/** what the boxes multiply a home gate by (the money forecast's reading) */
+export function hospGate(level: number, gate = 0): number {
+  if (R2.estateValue && gate > 0) return 1 + hospTakings(level, gate) / gate
+  return 1 + (R2.estateValue ? HOSP_LIFT[Math.min(Math.max(level, 0), 5)] : level * 0.04)
+}
+/**
+ * How many seasons the next level of the shop or the boxes takes to repay its
+ * list price at this club, from the same sums the weekly ledger runs: the
+ * shop's takings at today's crowd mood, the boxes' takings on this season's
+ * home gates (or three-quarters full before the first), less the level's
+ * running cost, over the ledger's weeks. null: it never repays here.
+ */
+export function repaySeasons(state: GameState, fid: FacilityId): number | null {
+  const club = state.clubs[state.userClubId]
+  if (!club || (fid !== 'shop' && fid !== 'hospitality')) return null
+  const l = club.facilities?.[fid] ?? 0
+  if (l >= MAX_FACILITY) return null
+  const cost = facilityCost(FACILITY_INFO[fid], l)
+  let earn: number
+  if (fid === 'shop') {
+    const mood = state.fanMood ?? 60
+    earn = (shopTakings(l + 1, mood) - shopTakings(l, mood)) * LEDGER_WEEKS
+  } else {
+    const home = state.fixtures.filter(f => f.homeId === club.id && f.compId !== 'fr' && !f.venue)
+    const played = home.filter(f => f.played && f.att)
+    const crowd = played.length ? played.reduce((a, f) => a + (f.att ?? 0), 0) / played.length : club.capacity * 0.75
+    const gate = Math.round(crowd * 30)
+    earn = home.length * (hospTakings(l + 1, gate) - hospTakings(l, gate))
+  }
+  const net = earn - levelUpkeep(club, fid) * LEDGER_WEEKS
+  return net > 0 ? cost / net : null
+}
+
+/** the weekly running cost a level of this building adds */
+export function levelUpkeep(club: Club, fid: FacilityId): number {
+  return 1_400 + (fid === 'hospitality' ? (R2.estateValue ? Math.round(club.capacity * BOX_UPKEEP_SEAT) : 2_800) : 0)
+}
 
 /**
  * HOW LONG THE BUILDERS ARE ON SITE, by the level being built (owner, v1.6.6).
@@ -255,7 +336,7 @@ export function operatingCost(state: GameState): number {
   // one. That is correct rather than a flaw - boxes at a 40,000 stadium really
   // are better business - but it does mean the ratio is nearer 3x for a giant,
   // and anybody raising the 4% should re-read that sentence first.
-  const boxes = (club.facilities?.hospitality ?? 0) * 2_800
+  const boxes = (club.facilities?.hospitality ?? 0) * (R2.estateValue ? Math.round(club.capacity * BOX_UPKEEP_SEAT) : 2_800)
   // THE SAME GROUND COSTS THE SAME TO RUN, whoever owns it. This charged the
   // user 1.1 a seat a week while aiecon charges every other club in the world
   // 3.1 (UPKEEP_PER_SEAT) - so a 25,000-seat ground cost the manager £27.5k a

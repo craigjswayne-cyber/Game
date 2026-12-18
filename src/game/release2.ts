@@ -218,6 +218,10 @@
  *                  character and form, and move his form and morale by
  *                  enough to see (chats.ts biteChat). Off: the fixed
  *                  outcomes, as 1.9.22.
+ *   estateValue    the shop and the boxes earn more at each level than the
+ *                  one below, and the boxes cost a seat a level to run
+ *                  (model/facilities.ts SHOP_WEEK, HOSP_LIFT). Off: 9,000 a
+ *                  level, 4% a level and 2,800 a level, as 1.9.22.
  *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
@@ -274,6 +278,7 @@ export interface Release2 {
   storyGaps: boolean
   aiLoans: boolean
   chatsBite: boolean
+  estateValue: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -323,6 +328,7 @@ export const RELEASE2_PRESETS = {
     storyGaps: true,
     aiLoans: true,
     chatsBite: true,
+    estateValue: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -357,6 +363,7 @@ export const RELEASE2_PRESETS = {
     storyGaps: false,
     aiLoans: false,
     chatsBite: false,
+    estateValue: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -391,6 +398,7 @@ export const RELEASE2_PRESETS = {
     storyGaps: false,
     aiLoans: false,
     chatsBite: false,
+    estateValue: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -425,6 +433,7 @@ export const RELEASE2_PRESETS = {
     storyGaps: true,
     aiLoans: true,
     chatsBite: true,
+    estateValue: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -459,6 +468,7 @@ export const RELEASE2_PRESETS = {
     storyGaps: false,
     aiLoans: false,
     chatsBite: false,
+    estateValue: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

@@ -25,7 +25,7 @@
 
 import type { Fixture, GameState } from './model'
 import { proBlocksMoney } from './prochallenge'
-import {absWeek, SEASON_WEEKS, LEDGER_WEEKS, boardObjective, facLevel, fmtMoney, logDecision, operatingCost, weeklyCentral } from './model'
+import {absWeek, SEASON_WEEKS, LEDGER_WEEKS, boardObjective, facLevel, fmtMoney, hospGate, shopTakings, logDecision, operatingCost, weeklyCentral } from './model'
 import { staffWageBill } from './staff'
 import { commercialWeekly } from './commercial'
 import { leaguePos } from './schedule'
@@ -145,13 +145,13 @@ export function flowAhead(state: GameState): number {
     return s + (!p ? 0 : p.loanFrom ? Math.round(p.wage * (p.loanShare ?? 0.5)) : p.wage)
   }, 0)
   const shopLvl = facLevel(state, 'shop')
-  const shop = shopLvl > 0 ? Math.round(shopLvl * 9_000 * (0.6 + (state.fanMood ?? 60) / 100)) : 0
+  const shop = shopTakings(shopLvl, state.fanMood ?? 60)
   const weekly = weeklyCentral(club) + commercialWeekly(state) + shop - wages - staffWageBill(state) - operatingCost(state)
   const homeGate = (f: Fixture) => f.homeId === club.id && f.compId !== 'fr' && !f.venue
   const played = state.fixtures.filter(f => f.played && f.att && homeGate(f))
   const crowd = played.length ? played.reduce((s, f) => s + (f.att ?? 0), 0) / played.length : club.capacity * 0.75
   const toCome = state.fixtures.filter(f => !f.played && homeGate(f) && f.week >= state.week && f.week <= last).length
-  const gates = toCome * Math.round(crowd * 30 * (1 + facLevel(state, 'hospitality') * 0.04))
+  const gates = toCome * Math.round(crowd * 30 * hospGate(facLevel(state, 'hospitality'), crowd * 30))
   return Math.round(weekly * (weeks + nextSeasonWeeks(state)) + gates)
 }
 

@@ -2,7 +2,8 @@
 import type { GameState } from '../model'
 import { commercialWeekly } from '../commercial'
 import { book } from '../books'
-import { facLevel, fmtMoney, LEDGER_WEEKS, operatingCost, weeklyCentral } from '../model'
+import { R2 } from '../release2'
+import { facLevel, fmtMoney, hospTakings, LEDGER_WEEKS, operatingCost, shopTakings, weeklyCentral } from '../model'
 import { staffWageBill } from '../staff'
 import { clamp, type Rng } from '../rng'
 
@@ -65,16 +66,20 @@ export function weeklyFinance(state: GameState, _rng: Rng) {
   // F31: boxes and lounges mean the same crowd is worth more. 4% a level, so a
   // maxed block lifts a £30 head to £36. operatingCost documents why this one
   // facility carries an extra weekly bill.
-  const hosp = 1 + facLevel(state, 'hospitality') * 0.04
   if (home?.att) {
-    const gate = Math.round(home.att * 30 * hosp)
+    const lvl = facLevel(state, 'hospitality')
+    // the boxes' takings on top of the gate (release2 estateValue); off, the
+    // 1.9.22 sum to the penny
+    const gate = R2.estateValue
+      ? Math.round(home.att * 30) + hospTakings(lvl, Math.round(home.att * 30))
+      : Math.round(home.att * 30 * (1 + lvl * 0.04))
     club.balance += gate
     book(state, 'gate', gate)
   }
   // the club shop: replica shirts shift faster when the terraces are happy
   const shop = facLevel(state, 'shop')
   if (shop > 0) {
-    const takings = Math.round(shop * 9_000 * (0.6 + (state.fanMood ?? 60) / 100))
+    const takings = shopTakings(shop, state.fanMood ?? 60)
     club.balance += takings
     book(state, 'shop', takings)
   }

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { R2 } from '../../game/release2'
 import { useStore } from '../../store'
 import {
-  FACILITY_INFO, GROUND_TIERS, MAX_FACILITY, buildWeeks, demandCeiling, estateGrade, facilityCost, fmtMoney, groundBuildWeeks, groundLevel,
+  FACILITY_INFO, GROUND_TIERS, HOSP_LIFT, HOSP_MATCH, repaySeasons, shopTakings, MAX_FACILITY, buildWeeks, demandCeiling, estateGrade, facilityCost, fmtMoney, groundBuildWeeks, groundLevel,
   type Club, type FacilityId, weeksBetween100 } from '../../game/model'
 import { expansionPlan, requestExpansion, requestFacility } from '../../game/season'
 import { SectionTitle } from '../components'
@@ -31,8 +31,10 @@ const EFFECT: Record<FacilityId, (lvl: number) => string> = {
   briefing: l => t('world.fxBriefing', { pct: l * 15 }),
   // each level adds three points to a boy's wonderkid chance (rollover/intake.ts WONDER_STEP, 1.9.21)
   academy: l => t('world.fxAcademy', { pct: (l * 3).toFixed(0) }),
-  shop: l => t('world.fxShop', { amount: fmtMoney(Math.round(l * 9_000 * 1.2)) }),
-  hospitality: l => t('world.fxHospitality', { pct: l * 4 }),
+  shop: l => t('world.fxShop', { amount: fmtMoney(R2.estateValue ? shopTakings(l, 60) : Math.round(l * 9_000 * 1.2)) }),
+  hospitality: l => R2.estateValue && l > 0
+    ? t('world.fxHospitality2', { pct: Math.round(HOSP_LIFT[Math.min(l, 5)] * 100), amount: fmtMoney(HOSP_MATCH[Math.min(l, 5)] * 1000) })
+    : t('world.fxHospitality', { pct: l * 4 }),
 }
 
 const pips = (lvl: number) => '●'.repeat(lvl) + '○'.repeat(MAX_FACILITY - lvl)
@@ -244,6 +246,16 @@ export default function Infrastructure() {
                       {t('world.infLevelIs', { n: lvl + 1, effect: EFFECT[fid](lvl + 1) })} · {t('world.infBuildWeeks', { n: buildWeeks(lvl + 1) })}
                     </div>
                   )}
+                  {/* WHAT IT PAYS BACK (release2 estateValue): the shop and the boxes are
+                      money, so the card says how long the next level takes to repay */}
+                  {R2.estateValue && !building && lvl < MAX_FACILITY && (fid === 'shop' || fid === 'hospitality') && (() => {
+                    const n = repaySeasons(game, fid)
+                    return (
+                      <div className="meta" data-repay style={{ fontSize: '0.6875rem', fontWeight: 600, color: n == null ? 'var(--text-negative)' : 'var(--text-positive)' }}>
+                        {n == null ? t('world.infNoRepay') : Math.round(n) <= 1 ? t('world.infRepaysOne') : t('world.infRepays', { n: Math.round(n) })}
+                      </div>
+                    )
+                  })()}
                   {building && <div className="meta" style={{ fontSize: '0.6875rem', color: 'var(--gold)', fontWeight: 700 }}>{t(weeksLeft === 1 ? 'world.infBuildersOne' : 'world.infBuilders', { n: weeksLeft })}</div>}
                 </div>
                 {!building && lvl < MAX_FACILITY && (
