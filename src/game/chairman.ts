@@ -42,6 +42,7 @@
  * and by a few points at most.
  */
 import type { Club, GameState } from './model'
+import { R2 } from './release2'
 import { boardObjective, leagueTier } from './model'
 import { leaguePos } from './schedule'
 import { isWomensId } from './gender'
@@ -164,7 +165,11 @@ export function demandedFinish(state: GameState, clubId: string, teams = 14): { 
   if (rank != null) {
     let r = steps.findIndex(s => s.pos >= rank)
     if (r < 0) r = steps.length - 1
-    const j = Math.max(0, Math.min(steps.length - 1, r + (ARC_OFF.on ? 0 : Math.max(0, SHIFT[profileOf(state, clubId)]))))
+    let j = Math.max(0, Math.min(steps.length - 1, r + (ARC_OFF.on ? 0 : Math.max(0, SHIFT[profileOf(state, clubId)]))))
+    // SUCCESS RAISES THE BAR (release2 boardRaise): never asked for less than
+    // his own last season said he could do
+    const raised = raisedRung(state, clubId, steps)
+    if (raised != null && raised < j) j = raised
     return nameAim(state, clubId, j === i ? base : steps[j], teams)
   }
   if (ARC_OFF.on) return nameAim(state, clubId, base, teams)
@@ -185,6 +190,30 @@ export function demandedFinish(state: GameState, clubId: string, teams = 14): { 
   // 36 and its lowest point averaged 35, against 4 and 48 on 1.8.13
   // (autopilotprobe). The second-best squad is asked for the top two.
   return nameAim(state, clubId, j === i ? base : steps[j], teams)
+}
+
+/**
+ * SUCCESS RAISES THE BAR (release2 boardRaise, 2.0.0; overnight test: "Bath,
+ * while winning titles, was asked for 1st, then 2nd, then 6th to 7th", and
+ * Newcastle was asked to stay up after finishing first). The aim followed the
+ * squad's rank alone, which falls as a winning squad ages, so success made
+ * the job easier. Now the manager's own last season in this league with this
+ * club sets a floor: after a top-four finish the board asks for the first
+ * rung at or below one place under it (champions the top two, third the top
+ * four), and after two titles running, the title. A mid-table or worse finish
+ * leaves the squad's rung as it was, and a new club or a new league starts
+ * from the squad. Only for the manager's own club.
+ */
+function raisedRung(state: GameState, clubId: string, steps: { text: string; pos: number }[]): number | null {
+  if (!R2.boardRaise || clubId !== state.userClubId) return null
+  const club = state.clubs[clubId]
+  const mine = (state.mgr?.finishes ?? []).filter(f => f.clubId === clubId && f.leagueId === club?.leagueId)
+  const last = mine.find(f => f.season === state.season - 1)
+  if (!last || last.pos > 4) return null
+  const before = mine.find(f => f.season === state.season - 2)
+  const want = last.pos === 1 && before?.pos === 1 ? 1 : last.pos + 1
+  const r = steps.findIndex(s => s.pos >= want)
+  return r < 0 ? null : r
 }
 
 /** The board's aim for the manager's club as it stands: the one reading every

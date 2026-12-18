@@ -166,6 +166,13 @@
  *                  or reactive) facing a manager who has counter-picked in two
  *                  of his last five matches expects the counter and sets up
  *                  against it (oppcoach.ts counterRead). Off: 1.9.22's.
+ *   boardRaise     the board's target rises with success (overnight test:
+ *                  "Bath, while winning titles, was asked for 1st, then 2nd,
+ *                  then 6th to 7th"): after a top-four finish in the same
+ *                  league with the same club the board asks for no less than
+ *                  one place below it, and after two titles running for the
+ *                  title (chairman.ts demandedFinish). Off: the squad's rank
+ *                  alone, as 1.9.22.
  *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
@@ -214,6 +221,7 @@ export interface Release2 {
   talkReact: boolean
   climateTable: boolean
   counterCost: boolean
+  boardRaise: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -255,6 +263,7 @@ export const RELEASE2_PRESETS = {
     talkReact: true,
     climateTable: true,
     counterCost: true,
+    boardRaise: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -281,6 +290,7 @@ export const RELEASE2_PRESETS = {
     talkReact: false,
     climateTable: false,
     counterCost: false,
+    boardRaise: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -307,6 +317,7 @@ export const RELEASE2_PRESETS = {
     talkReact: false,
     climateTable: false,
     counterCost: false,
+    boardRaise: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -333,6 +344,7 @@ export const RELEASE2_PRESETS = {
     talkReact: true,
     climateTable: true,
     counterCost: true,
+    boardRaise: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -359,6 +371,7 @@ export const RELEASE2_PRESETS = {
     talkReact: false,
     climateTable: false,
     counterCost: false,
+    boardRaise: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS
