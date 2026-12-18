@@ -60,7 +60,9 @@ for (const [club, seed] of WORLDS) {
       const k = e.k ?? ''
       if (e.type === 'TRY') tries++
       if (k === 'comm.maulHeldUp') heldMaul++
-      if (/^comm\.heldUp\d$/.test(k)) {
+      // the goal-line siege's held-up ends are held-up tries in open play too
+      // (release2 goalSiege, 16 Dec: it shares out the try chance near the line)
+      if (/^comm\.heldUp\d$/.test(k) || /^comm\.siegeHeld\d$/.test(k)) {
         // a held-up in the phase after a maul that stalled is the "use it" play's
         if (ev.slice(Math.max(0, j - 3), j).some(x => /^comm\.maulUseIt\d$/.test(x.k ?? ''))) heldUseIt++
         else heldOpen++
