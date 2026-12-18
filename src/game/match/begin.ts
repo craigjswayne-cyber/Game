@@ -25,6 +25,7 @@ import { type SideCtx, type SideMods, layer, refPenPrice } from './side'
 import { mkSide, weatherUnits } from './setup'
 import { planDay } from './elements'
 import { R2 } from '../release2'
+import { LOAD_EDGE, loadOf } from '../retrain'
 import { type LiveCtx, pushLine, userDials } from './live'
 
 /** THE ACCESS MATCH'S DAY (see beginMatch): exported so the probe can show
@@ -512,6 +513,11 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
       // and the rest of his game they have read (owner 11 Dec 10:41,
       // oppcoach.ts readCosts): his defence, his kicking game, his 10
       for (const [u, m] of Object.entries(readCosts(state, oppId))) if (m !== 1) layer(side, u as keyof SideMods, m)
+      // THE WEEK'S TRAINING ON THE DAY (release2 trainBalance, retrain.ts LOAD_EDGE)
+      if (R2.trainBalance) {
+        const edge = LOAD_EDGE[loadOf(state)]
+        if (edge !== 1) for (const u of ['attack', 'defence', 'breakdown'] as const) layer(side, u, edge)
+      }
       // A PLAN NEW THIS WEEK (release2 counterCost, oppcoach.ts newPlanCost)
       const tac = state.clubs[side.teamId]?.tactic
       const fresh = tac ? newPlanCost(state, tac) : 1

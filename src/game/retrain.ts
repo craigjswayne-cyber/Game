@@ -202,6 +202,24 @@ export const LOAD: Record<TrainLoad, { grow: number; inj: number; rec: number }>
   hard: { grow: 1.6, inj: 1.35, rec: -2 },
 }
 
+/**
+ * THE WEEK'S INTENSITY IN THE NEXT MATCH (release2 trainBalance, 2.0.0). The
+ * overnight test measured Light as the best load everywhere and Hard as
+ * worse than Normal, and the reason is above: the extra learning is paid for
+ * attribute by attribute, so a hard week bought no ability, and a light one's
+ * extra recovery was free. Measured again (20 paired seasons each at
+ * Northampton and Bath, the best fit XV every week): Light +2.1 league points
+ * a season against Normal at both, Hard -0.2 and -2.6, top-23 ability the same
+ * to the hundredth. Now the week's work is also in the side's edge on the day:
+ * the contact, the reps and the speed of a hard week make it a touch sharper
+ * in attack, defence and at the breakdown, and a light week a touch rustier.
+ * Each multiplier is worth about two league points a season, so Light buys
+ * fresh legs and fewer knocks for its edge, and Hard an edge for its legs and
+ * knocks: a choice that turns on how tired the squad is and how many games
+ * are coming, which is what the physio's recommendation already reads.
+ */
+export const LOAD_EDGE: Record<TrainLoad, number> = { light: 0.993, normal: 1, hard: 1.012 }
+
 export function loadOf(state: GameState): TrainLoad {
   return state.trainLoad ?? 'normal'
 }
