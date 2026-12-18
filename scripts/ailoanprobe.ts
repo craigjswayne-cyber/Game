@@ -56,6 +56,8 @@ for (const p of L) {
   if (from.id === g.userClubId || to.id === g.userClubId) user++
 }
 const clubs = Object.keys(g.clubs).length
+const acad = L.filter(p => p.loanAcad).length
+console.log(`  ${acad} of them from academies`)
 console.log(`  ${L.length} loans between ${clubs} clubs; same league ${same}; ages ${[...new Set(L.map(p => p.age))].sort().join(',')}`)
 for (const p of L.slice(0, 6)) console.log(`    ${p.name} (${p.age}, ${p.pos}, ${p.ca}) ${g.clubs[p.loanFrom!].short} -> ${g.clubs[p.clubId!].short}`)
 check(L.length >= 20, `AI clubs lend to each other (${L.length} loans)`)
@@ -74,10 +76,14 @@ const ids = L.map(p => ({ id: p.id, home: p.loanFrom! }))
 const s0 = g.season
 let n = 0
 while (!(g.season > s0 && g.week >= 2) && n++ < 70) playWeek(g)
+const acadIds = new Set(L.filter(p => p.loanAcad).map(p => p.id))
 const back = ids.filter(x => { const p = g.players[x.id]; return !p || (!p.loanFrom && (p.clubId === x.home || !g.clubs[x.home]?.players.includes(p.id) === false)) })
 const stray = ids.filter(x => { const p = g.players[x.id]; return p && p.loanFrom })
 const lost = ids.filter(x => { const p = g.players[x.id]; return p && p.clubId && !g.clubs[p.clubId]?.players.includes(p.id) })
 console.log(`  after the rollover: ${back.length} of ${ids.length} home or moved on; ${stray.length} still on loan`)
+const reAcad = [...acadIds].filter(id => { const p = g.players[id]; return p && p.clubId && !p.loanAcad && (p.acad || p.age >= 0) }).length
+check(acad > 0, `academy men are lent too (${acad})`)
+check([...acadIds].every(id => { const p = g.players[id]; return !p || (!p.loanAcad && !p.loanYouth && (p.acad || p.clubId == null || p.age > 0)) }), `every academy man is back as one (${reAcad} of ${acadIds.size})`)
 check(stray.length === 0, `every loan ended at the rollover (${stray.length} still out)`)
 check(lost.length === 0, `every man is on his club's books (${lost.length} not)`)
 done('AI LOAN PROBE', 'young men go out for games, and come home')

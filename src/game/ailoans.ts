@@ -12,8 +12,11 @@
  *
  *   WHO      23 or under, outside the club's best 23 and behind enough men in
  *            his position that he would not play (rivalbids.minutesAt 0).
- *            Never the academy, an injured man, a national squad man, a man
- *            listed for sale or one whose deal ends this season.
+ *            The academy can be lent (owner, 18 Dec): he plays as a senior at
+ *            the borrower (selection skips the academy) and goes back into his
+ *            academy when he comes home. Never an injured
+ *            man, a national squad man, a man listed for sale or one whose
+ *            deal ends this season.
  *   WHERE    an AI club of lower reputation in the same country that would
  *            play him (minutes 1 or more), in the same tier or a tier below. The same league only
  *            rarely (SAME_LEAGUE_P), on a hash, so the same save always makes
@@ -40,7 +43,7 @@ import { tIn } from './i18n'
 export const AI_LOAN_AGE = 23
 /** the share of eligible men a club lends in a summer */
 export const LEND_P = 0.4
-/** the chance a loan inside the same league is allowed, per pairing */
+/** the chance a man may be lent inside his own league */
 export const SAME_LEAGUE_P = 0.1
 /** the most a club lends, and the most it borrows */
 export const MAX_OUT = 2
@@ -52,9 +55,10 @@ const rand = (s: string): number => mulberry32(hashString(s))()
 
 /** The young men a club would lend: never one of its best. */
 export function lendable(state: GameState, c: Club): Player[] {
-  const squad = c.players.map(id => state.players[id]).filter((p): p is Player => !!p && !p.acad && !p.youth)
-  const cut = squad.map(p => p.ca).sort((a, b) => b - a)[22] ?? -1
-  return squad
+  // the best 23 is read off the seniors; the academy can be lent (owner, 18 Dec)
+  const all = c.players.map(id => state.players[id]).filter((p): p is Player => !!p)
+  const cut = all.filter(p => !p.acad).map(p => p.ca).sort((a, b) => b - a)[22] ?? -1
+  return all
     .filter(p => p.age <= AI_LOAN_AGE && p.ca < cut && p.ca >= LOAN_FLOOR &&
       !p.onLoan && !p.loanFrom && !p.retiring && !p.injury && !p.natSquad && !p.transferListed &&
       p.contractEnds > state.season && c.captain !== p.id && c.vice !== p.id &&
@@ -76,13 +80,16 @@ export function aiLoans(state: GameState): { p: Player; from: Club; to: Club }[]
       if (out >= MAX_OUT) break
       if (rand(`ailend|${key}|${p.id}`) >= LEND_P) continue
       const tier = leagueTier(from.leagueId)
+      // one draw a man, not one a club: with twenty clubs to try, a per-club
+      // gate let a fifth of loans stay inside one league
+      const sameOk = rand(`aisame|${key}|${p.id}`) < SAME_LEAGUE_P
       let best: Club | null = null, bestKeen = -Infinity
       for (const to of clubs) {
         // the same country: a young man is lent down his own pyramid, not abroad
         if (to.id === from.id || to.rep >= from.rep || to.country !== from.country) continue
         const tt = leagueTier(to.leagueId)
         if (tt < tier || tt > tier + 1) continue
-        if (to.leagueId === from.leagueId && rand(`aisame|${key}|${p.id}|${to.id}`) >= SAME_LEAGUE_P) continue
+        if (to.leagueId === from.leagueId && !sameOk) continue
         if ((inCount.get(to.id) ?? 0) >= MAX_IN || embargoed(state, to.id) || seniorsOf(state, to) >= SQUAD_LIMIT) continue
         const mins = minutesAt(state, to, p)
         if (mins < 1) continue
@@ -111,6 +118,8 @@ function lend(p: Player, from: Club, to: Club): void {
   p.loanFrom = from.id
   p.loanShare = 0.5
   p.loanUntil = undefined
+  if (p.acad) { p.acad = false; p.loanAcad = true }
+  if (p.youth) { p.youth = false; p.loanYouth = true }
 }
 
 /** One line in the manager's inbox for the loans that touch his league. */

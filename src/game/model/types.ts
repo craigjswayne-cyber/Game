@@ -428,6 +428,11 @@ export interface Player {
   loanCa?: number
   /** parent club when this player is on loan AT the user's club */
   loanFrom?: string | null
+  /** an academy man lent between AI clubs (ailoans.ts): he plays as a senior
+   *  at the borrower and goes back into his academy when he comes home */
+  loanAcad?: boolean
+  /** ...and was on the academy's youth list (youth) before he went */
+  loanYouth?: boolean
   /** absolute week (season * SEASON_WEEKS + week) a loan-in ends early;
    *  absent = the end of the season, as every loan was before v1.2.8 */
   loanUntil?: number
