@@ -1893,7 +1893,10 @@ export interface GameState {
   tendency?: { season: number; week: number; style: number; tempo: number; kicking: number; aggression: number; defLine: number; defWidth: number
     /** the attacking and defensive styles played, and the result (1.9.21,
      *  oppcoach.ts counterStyle): absent on entries written before them */
-    atk?: string; def?: string; res?: 'W' | 'D' | 'L' }[]
+    atk?: string; def?: string; res?: 'W' | 'D' | 'L'
+    /** the dials were the counter to that opponent's philosophy (release2
+     *  counterCost, oppcoach.ts counterRead): absent before 2.0.0 */
+    ctr?: boolean }[]
   /** THE HABIT (1.9.21, oppcoach.ts counterStyle): the attacking style of the
    *  manager's last club match, how many club matches in a row he has played
    *  it, and how many of those he won. A change of attack starts it again,

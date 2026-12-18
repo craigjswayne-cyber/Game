@@ -7384,6 +7384,8 @@
  "comm": {
   "oppCoachNamed": "{coach} has done his homework: {team} are set up to stop {pattern_k}. Change the picture, or play through it.",
   "oppCoach": "The opposition coach has done his homework: {team} are set up to stop {pattern_k}. Change the picture, or play through it.",
+  "oppReadCounter": "{team} saw the counter coming and have set up against it. Something they have not seen might work better.",
+  "planNew": "{team} are still learning this week's plan: a new game plan takes a match to run smoothly.",
   "oppRematch": "{team} haven't forgotten the last meeting. They've changed the plan for it.",
   "patternPack": "your forward game",
   "patternWidth": "your wide attack",

@@ -4,7 +4,7 @@ import type { Fixture, GameState } from '../model'
 import { subjectVar } from '../gender'
 import { prepLeaked } from '../talkingpoints'
 import { CHEM_SLOTS, careerRows, chemKey, demandCeiling, formGuide, grudgeBetween, oldBoyApps, unbeatenRun } from '../model'
-import { analystShift, readCosts, respectLayers, styleStaleness } from '../oppcoach'
+import { analystShift, counterRead, newPlanCost, readCosts, respectLayers, styleStaleness } from '../oppcoach'
 import { derbyName, isDerby } from '../rivalries'
 import { analystEdge, settleAnalyst } from '../analyst'
 import { venueEffect, HOME_EDGE } from '../venue'
@@ -512,6 +512,13 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
       // and the rest of his game they have read (owner 11 Dec 10:41,
       // oppcoach.ts readCosts): his defence, his kicking game, his 10
       for (const [u, m] of Object.entries(readCosts(state, oppId))) if (m !== 1) layer(side, u as keyof SideMods, m)
+      // A PLAN NEW THIS WEEK (release2 counterCost, oppcoach.ts newPlanCost)
+      const tac = state.clubs[side.teamId]?.tactic
+      const fresh = tac ? newPlanCost(state, tac) : 1
+      if (fresh < 1) {
+        for (const u of ['attack', 'defence', 'breakdown'] as const) layer(side, u, fresh)
+        if (fresh <= 0.985) pushLine(state, ctx, 0, 'SUB', side, 'comm.planNew', { team: teamShort(state, side.teamId) })
+      }
     }
     if (side.isUser || !ctx.isUser) continue
     // A BIG NAME IS RESPECTED (E9, oppcoach.setUpForUser): a coach who has
@@ -526,6 +533,15 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
     if (rm) {
       if (rm.unit && rm.layer !== 1) layer(side, rm.unit, rm.layer)
       pushLine(state, ctx, 0, 'SUB', side, 'comm.oppRematch', { team: teamShort(state, side.teamId) })
+    }
+    // THE COUNTER SEEN COMING (release2 counterCost, oppcoach.ts counterRead):
+    // in place of the habit's homework, which a counter-picker has none of
+    const userTac = ctx.userSideId ? state.clubs[ctx.userSideId]?.tactic : undefined
+    const seen = userTac ? counterRead(state, side.teamId, userTac) : null
+    if (seen) {
+      for (const [u, m] of Object.entries(seen.layers)) layer(side, u as keyof SideMods, m)
+      pushLine(state, ctx, 0, 'SUB', side, 'comm.oppReadCounter', { team: teamShort(state, side.teamId) })
+      continue
     }
     const shift = analystShift(state, side.teamId)
     if (!shift) continue

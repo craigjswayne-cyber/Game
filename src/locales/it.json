@@ -7681,6 +7681,8 @@
   "etKicksSudden": "Morte improvvisa nella sfida dei calci piazzati, e {team} la vince {n}-{m}!",
   "oppCoachNamed": "{coach} ha fatto i compiti: {team} si è schierato per fermare {pattern_k}. Cambia le carte, o vai avanti lo stesso.",
   "oppCoach": "L'allenatore avversario ha fatto i compiti: {team} si è schierato per fermare {pattern_k}. Cambia le carte, o vai avanti lo stesso.",
+  "oppReadCounter": "{team} ha visto arrivare la contromossa e si è organizzato per fermarla. Qualcosa di inedito potrebbe funzionare meglio.",
+  "planNew": "{team} sta ancora imparando il piano della settimana: un nuovo piano di gioco richiede una partita per girare bene.",
   "oppCoach_w": "L'allenatrice avversaria ha fatto i compiti: {team} si è schierato per fermare {pattern_k}. Cambia le carte, o vai avanti lo stesso.",
   "oppRematch": "{team} non ha dimenticato l'ultimo incontro. E ha cambiato piano.",
   "patternPack": "il tuo gioco con gli avanti",

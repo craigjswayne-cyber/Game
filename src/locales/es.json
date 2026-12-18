@@ -7637,6 +7637,8 @@
   "etKicksSudden": "Muerte súbita en la tanda de patadas a palos, ¡y {team} la gana {n}-{m}!",
   "oppCoachNamed": "{coach} ha hecho los deberes: {team} sale preparado para frenar {pattern_k}. Cambia el guion o juega a través de su defensa.",
   "oppCoach": "El entrenador rival ha hecho los deberes: {team} sale preparado para frenar {pattern_k}. Cambia el guion o juega a través de su defensa.",
+  "oppReadCounter": "{team} vio venir el contraplan y se ha preparado para frenarlo. Algo que no hayan visto podría funcionar mejor.",
+  "planNew": "{team} todavía está aprendiendo el plan de la semana: un plan de juego nuevo necesita un partido para rodar bien.",
   "oppCoach_w": "La entrenadora rival ha hecho los deberes: {team} sale preparado para frenar {pattern_k}. Cambia el guion o juega a través de su defensa.",
   "oppRematch": "{team} no ha olvidado el último partido. Ha cambiado el plan.",
   "patternPack": "tu juego de delantera",

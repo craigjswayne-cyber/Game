@@ -7652,6 +7652,8 @@
   "etKicksSudden": "Skielike dood in die plekskopkompetisie, en {team} wen dit {n}-{m}!",
   "oppCoachNamed": "{coach} het sy huiswerk gedoen: {team} is opgestel om {pattern_k} te stop. Verander die prentjie, of speel daardeur.",
   "oppCoach": "Die opponerende afrigter het sy huiswerk gedoen: {team} is opgestel om {pattern_k} te stop. Verander die prentjie, of speel daardeur.",
+  "oppReadCounter": "{team} het die teenplan sien kom en is daarteen opgestel. Iets wat hulle nog nie gesien het nie, werk dalk beter.",
+  "planNew": "{team} leer nog hierdie week se plan: 'n nuwe spelplan neem 'n wedstryd om glad te loop.",
   "oppRematch": "{team} het nie die vorige ontmoeting vergeet nie. Hulle het die plan daarvoor verander.",
   "patternPack": "jou voorspelerspel",
   "patternWidth": "jou wye aanval",

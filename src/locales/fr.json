@@ -7796,6 +7796,8 @@
     "etKicksSudden": "Mort subite dans le concours de tirs au but, et {team} l'emporte {n}-{m} !",
     "oppCoachNamed": "{coach} a fait ses devoirs : {team} s'est organisé pour contrer {pattern_k}. Changez de registre, ou passez à travers.",
     "oppCoach": "L'entraîneur adverse a fait ses devoirs : {team} s'est organisé pour contrer {pattern_k}. Changez de registre, ou passez à travers.",
+    "oppReadCounter": "{team} a vu venir le contre et s'est organisé en conséquence. Quelque chose d'inédit marcherait peut-être mieux.",
+    "planNew": "{team} apprend encore le plan de la semaine\u00a0: un nouveau plan de jeu demande un match pour tourner rond.",
     "oppCoach_w": "L'entraîneuse adverse a fait ses devoirs : {team} s'est organisé pour contrer {pattern_k}. Changez de registre, ou passez à travers.",
     "oppRematch": "{team} n'a pas oublié la dernière rencontre. Le plan a changé en conséquence.",
     "patternPack": "votre jeu d'avants",
