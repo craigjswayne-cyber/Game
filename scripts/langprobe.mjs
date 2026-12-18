@@ -102,7 +102,7 @@ try {
   ok(hit.w >= 44 && hit.h >= 24, 'the dropdown is big enough to tap (native pickers open full-screen on a phone)')
 
   // ---- English first, then the switch -------------------------------------
-  ok((await page.locator('.tagline').innerText()).includes('SILVERWARE'), 'it opens in English on an en-GB device')
+  ok((await page.locator('.tagline').innerText()).includes('NO EXCUSES'), 'it opens in English on an en-GB device') // "Eighty minutes. No excuses." (owner, 15 Dec)
   ok(await page.getAttribute('html', 'lang') === 'en', 'and stamps <html lang="en">')
 
   await page.selectOption('.lang-select', 'fr')
@@ -112,7 +112,7 @@ try {
   await page.waitForTimeout(100)
   const fr = await page.locator('.tagline').innerText()
   say(`  tagline after the switch: "${fr}"`)
-  ok(fr.includes('TROPHÉES'), 'the strapline is French straight away, with no navigation needed')
+  ok(fr.includes('AUCUNE EXCUSE'), 'the strapline is French straight away, with no navigation needed')
   ok(await page.locator('text=Nouvelle carrière').count() === 1, 'and so is the New Career button')
   ok(await page.getAttribute('html', 'lang') === 'fr', 'the document says lang="fr", so a screen reader changes voice')
   ok(await page.locator('.lang-select').inputValue() === 'fr', 'the picker shows which language is on')
@@ -153,7 +153,7 @@ try {
   // ---- and it is remembered ------------------------------------------------
   await page.reload()
   await page.waitForSelector('.tagline')
-  ok((await page.locator('.tagline').innerText()).includes('TROPHÉES'), 'the choice survives a reload')
+  ok((await page.locator('.tagline').innerText()).includes('AUCUNE EXCUSE'), 'the choice survives a reload')
   ok(await page.getAttribute('html', 'lang') === 'fr', 'including the lang attribute on the very first paint')
 
   // ---- a French career: the chrome is translated and still fits ------------
@@ -574,7 +574,8 @@ try {
       ok(!commEng.test(commSeen), `the commentary is French${commEng.test(commSeen) ? ` - found "${(commSeen.match(commEng) ?? [''])[0]}"` : ''}`)
 
       // to full time: Skip, and press through half-time and the hour
-      for (let i = 0; i < 60 && !(await page.locator('.ft-stamp').count()); i++) {
+      // full time is the way on to the results: the stamp went on 17 Dec
+      for (let i = 0; i < 60 && !(await page.locator('.ft-continue').count()); i++) {
         // the injury-wait sheet (1.9.1) holds the match until it is answered
         await answerSheet(page)
         const skip = page.locator('.speed-controls [data-ctl=skip]')
@@ -584,11 +585,9 @@ try {
         }
         await page.waitForTimeout(700)
       }
-      ok(await page.locator('.ft-stamp').count() > 0, 'the match reaches full time')
-      if (await page.locator('.ft-stamp').count()) {
-        const stamp = (await page.locator('.ft-stamp').innerText()).replace(/\s+/g, ' ')
-        say(`  full time: "${stamp.trim()}"`)
-        ok(/VICTOIRE|DÉFAITE|MATCH NUL/i.test(stamp), 'the full-time stamp is French')
+      ok(await page.locator('.ft-continue').count() > 0, 'the match reaches full time')
+      // the full-time report, in French (the victory/defeat stamp went on 17 Dec)
+      if (await page.locator('.ft-continue').count()) {
         const report = await page.locator('.panel-area').innerText()
         const ftEng = ["Coach's Verdict", 'The Unit Battles', 'Star Player', 'Match Stats',
           'Continue to Results', 'Player ratings', 'The Two Fixes', 'The Fix']

@@ -96,6 +96,8 @@ try {
   ok(/Fix It &/i.test(goldLabel), 'the only way forward carries the fix')
 
   await page.locator('.modal .btn.gold').click()
+  // the room's reaction comes after the warnings (2.0.0, release2 talkReact)
+  await page.locator('.talk-heard .btn.gold').click({ timeout: 5000 }).catch(() => {})
   await page.waitForSelector('.scoreboard', { timeout: 15000 })
 
   const after = await page.evaluate(([hurtId, loanId]) => {
