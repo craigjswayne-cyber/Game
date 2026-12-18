@@ -120,6 +120,28 @@ First release.
 ```
 *(236 - and the French version is under `Nouveautés` in the French listing below)*
 
+### What's new (500 max) - v2.0.0, Play version code 85 (confirm 84 is accepted on the Console first)
+
+84 (1.9.21) is the last code submitted. 1.9.22 never shipped; its changes are in 2.0.0. Written 18 Dec 2026. The tactical reads and the Isles XV are deliberately not mentioned (owner, 11 Dec and 21 Nov).
+
+**en-GB, Play and App Store** (489)
+PHASE 2.0: watch your matches in a new 3D view, at grounds that grow with your club. Weather now follows the region and the season: rain, wind, frost and pitch inspections. Team talks show how the room took them, long-range kicks at goal are back, and every training load has a real trade-off. AI clubs loan young players to each other. Office chats can lift a player or backfire, depending on character. The shop and hospitality boxes pay their way, and the board expects more as you win.
+
+**fr-FR, Play and App Store** (491)
+PHASE 2.0 : suivez vos matchs dans une nouvelle vue 3D, dans des stades qui grandissent avec votre club. La météo suit la région et la saison : pluie, vent, gel et inspections du terrain. Les causeries montrent la réaction du vestiaire, les tirs au but de loin reviennent et chaque charge d'entraînement a un vrai prix. Les clubs IA se prêtent leurs jeunes. Un entretien au bureau peut remotiver un joueur ou se retourner contre vous, selon son caractère. Boutique et loges rapportent enfin.
+
+**es-ES, Play and App Store** (486)
+PHASE 2.0: sigue tus partidos en una nueva vista 3D, en estadios que crecen con tu club. El tiempo sigue la región y la estación: lluvia, viento, heladas e inspecciones del campo. Las charlas muestran cómo reacciona el vestuario, vuelven los tiros a palos de larga distancia y cada carga de entrenamiento tiene su precio. Los clubes de la IA se ceden jóvenes. Una charla en el despacho puede animar a un jugador o salir mal, según su carácter. La tienda y los palcos por fin dan dinero.
+
+**it-IT, Play and App Store** (482)
+PHASE 2.0: segui le partite in una nuova vista 3D, in stadi che crescono con il tuo club. Il meteo segue la regione e la stagione: pioggia, vento, gelo e ispezioni del campo. I discorsi mostrano la reazione dello spogliatoio, tornano i calci piazzati dalla lunga distanza e ogni carico di allenamento ha un prezzo. I club IA si prestano i giovani. Un colloquio in ufficio può caricare un giocatore o ritorcersi contro, secondo il carattere. Negozio e tribune VIP finalmente rendono.
+
+**ja-JP, Play and App Store** (206)
+PHASE 2.0：新しい3Dビューで試合を観戦。スタジアムはクラブとともに成長します。天候は地域と季節に連動し、雨、風、霜、ピッチ検査も。チームトークへのロッカールームの反応が見え、ロングレンジのゴールキックが復活。トレーニング負荷にはそれぞれ代償があります。AIクラブ同士が若手をローン移籍。監督室での面談は選手の性格次第で奮起させることも、裏目に出ることも。ショップとホスピタリティ席がしっかり稼ぐように。
+
+**af, Play and App Store** (442)
+PHASE 2.0: kyk jou wedstryde in 'n nuwe 3D-aansig, by velde wat saam met jou klub groei. Die weer volg nou die streek en die seisoen: reën, wind, ryp en veldinspeksies. Spanpraatjies wys hoe die kleedkamer reageer, pale-skoppe van ver af is terug en elke oefenlading het 'n prys. KI-klubs leen jong spelers aan mekaar. Kantoorgesprekke kan 'n speler opbou of terugslaan, na gelang van karakter. Die winkel en onthaalsuites betaal nou hul pad.
+
 ### What's new (500 max) - v1.9.21, Play version code 84
 
 83 (1.9.20) was uploaded to both stores on 4 Dec 2026. Players' feedback of 6 to 11 Dec 2026 (rewritten 11 Dec to cover the whole release; the reads of the manager's habits are deliberately not mentioned, owner 11 Dec).
