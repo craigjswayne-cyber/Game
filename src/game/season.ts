@@ -2565,7 +2565,7 @@ If you go, your assistant takes your national side for the duration. Nobody prep
     if (pos.over && pos.cap != null) {
       const over = pos.bill - pos.cap
       const repeat = (state.clubs[state.userClubId]?.capBreaches ?? 0) > 0
-      const v = { over: fmtWage(over), cap: fmtWage(pos.cap), fine: fmtMoney(Math.round(over * 3)), weeks: SEASON_WEEKS - state.week }
+      const v = { over: fmtWage(over), cap: fmtWage(pos.cap), fine: fmtMoney(Math.round(over * 3)), n: SEASON_WEEKS - state.week }
       const k = repeat ? 'news.capWarnEmbargo' : 'news.capWarn'
       state.news.push({
         id: state.nextId++, week: state.week, season: state.season, type: 'board', read: false,

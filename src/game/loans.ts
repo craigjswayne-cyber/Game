@@ -349,9 +349,13 @@ export function returnLoanIn(state: GameState, p: Player, rng: () => number, wee
   p.loanShare = undefined
   p.loanOpt = undefined
   p.loanApps = undefined
-  // an academy man lent between AI clubs goes back into his academy
-  if (p.loanAcad) { p.acad = true; p.loanAcad = undefined }
-  if (p.loanYouth) { p.youth = true; p.loanYouth = undefined }
+  // an academy man lent between AI clubs goes back into his academy, unless
+  // he has aged out of it while away (the summer sweep releases or graduates
+  // scholars at 21 and he was not there for it): then he comes home a senior
+  // (acadgate: no AI club carries a 22-year-old scholar)
+  const backToAcademy = p.age <= 20
+  if (p.loanAcad) { p.acad = backToAcademy; p.loanAcad = undefined }
+  if (p.loanYouth) { p.youth = backToAcademy; p.loanYouth = undefined }
   // the growth is the payoff of a loan that ran its course; one cut short
   // pays none, and draws nothing from the stream
   if (!early && p.ca < p.pa) p.ca = clamp(p.ca + 1 + Math.floor(rng() * 3), 1, p.pa)
