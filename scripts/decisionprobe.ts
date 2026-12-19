@@ -34,7 +34,7 @@
  * change (the better call wins on margin), and none is worth less after the
  * change than before, beyond the pair's own noise.
  *
- *   npx vite-node scripts/decisionprobe.ts      (PROBE_QUICK=1: fewer reps)
+ *   npx vite-node scripts/decisionprobe.ts      (six dice either way; REPS to change it)
  */
 import { newGame as newGame0 } from '../src/game/newgame'
 import { setRelease2 } from '../src/game/release2'
@@ -54,9 +54,11 @@ import { mulberry32 } from '../src/game/rng'
 import type { Fixture, GameState, Player } from '../src/game/model'
 import { check, done } from './lib/probe'
 
-const QUICK = !!process.env.PROBE_QUICK
 const BANDS: Record<string, [number, number]> | null = process.env.BANDS ? {} : null
-const REPS = Number(process.env.REPS ?? (QUICK ? 2 : 6))
+// six dice in quick mode too (18 Dec): at two, the penalty and rest calls read
+// -0.02 (se 0.83) and -0.13 (se 1.39) in CI, noise either side of a value
+// that six dice put at +0.17 and +0.87; the whole probe takes minutes at six
+const REPS = Number(process.env.REPS ?? 6)
 const CLUB = process.env.CLUB ?? 'bayonne'
 const SEED = 11
 const BEFORE = { pow: 1, dampFrom: 28, tryBase: 0.0690, sty: 1, tapKeep: 1 }
