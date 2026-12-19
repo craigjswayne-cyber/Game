@@ -20,7 +20,7 @@ import { bidRefused, flattered } from './fallout'
 import { saleAgreedFelt } from './restless'
 import { isDeadlineWeek, nextOpening, nextWeek, openDate, windowOpen } from './window'
 
-import { FREE_RESALE, INK_WEEKS, SQUAD_LIMIT, askingPrice, embargoed, seniorsOf, freeDeal, pendingDeal, promisedElsewhere, squadFull } from './transferRules'
+import { FREE_RESALE, INK_WEEKS, SQUAD_LIMIT, askingPrice, embargoed, seniorsOf, freeDeal, pendingDeal, promisedElsewhere, squadFull, needFactor } from './transferRules'
 
 import { executeTransfer, realMoney } from './transfer'
 import { hoardRefuses, topU21, topU21At } from './hoard'
@@ -315,7 +315,7 @@ export function aiTransfers(state: GameState, rng: Rng) {
     // player wants it, so the bid comes in near value rather than over it. A
     // low mood alone takes the same graded slice off as the asking price does
     // (unsettledFee); the rng draw is unchanged
-    const fee = Math.round(aiBidFee(p, rng, bidDeadline) * (freeDeal(state, p) ? FREE_RESALE : 1) / 10_000) * 10_000
+    const fee = Math.round(aiBidFee(p, rng, bidDeadline) * (freeDeal(state, p) ? FREE_RESALE : 1) * needFactor(state, bidder.id, p) / 10_000) * 10_000
     // A BID LANDS WHENEVER IT IS MADE (1.8.15). It used to be drawn and held in
     // a week it could not be accepted; an accepted bid outside a window is now
     // an agreed sale that completes when the window opens (pendingDeals).

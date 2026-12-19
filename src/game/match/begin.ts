@@ -4,7 +4,7 @@ import type { Fixture, GameState } from '../model'
 import { subjectVar } from '../gender'
 import { prepLeaked } from '../talkingpoints'
 import { CHEM_SLOTS, careerRows, chemKey, demandCeiling, formGuide, grudgeBetween, oldBoyApps, unbeatenRun } from '../model'
-import { analystShift, readCosts, respectLayers, styleStaleness } from '../oppcoach'
+import { analystShift, counterRead, newPlanCost, readCosts, respectLayers, styleStaleness } from '../oppcoach'
 import { derbyName, isDerby } from '../rivalries'
 import { analystEdge, settleAnalyst } from '../analyst'
 import { venueEffect, HOME_EDGE } from '../venue'
@@ -13,7 +13,7 @@ import { DEFAULT_LINEOUT, DEFAULT_SCRUM, playbookOf } from '../playbook'
 import { calledIds, callsOf } from '../moves'
 import { adaptMap, tallyCalls } from '../armsrace'
 import { rematchOf, withRematch, type Rematch } from '../rematch'
-import { ART_HOME, clubSurface, goalPenaltyOf, hotDay, matchConditions, surfaceOf, type Surface } from '../conditions'
+import { ART_HOME, clubSurface, goalPenaltyOf, hotDay, matchConditions, pitchLevelOf, surfaceOf, type Surface } from '../conditions'
 import { teamShort } from './selection'
 import { frontRowCover, homeCrowdLean, refFor } from './referee'
 import { dealTheDay } from './day'
@@ -23,7 +23,18 @@ import { archetypeOf } from '../oppcoach'
 import { noteSpecialists, recomputeSideUnits } from './field'
 import { type SideCtx, type SideMods, layer, refPenPrice } from './side'
 import { mkSide, weatherUnits } from './setup'
+import { planDay } from './elements'
+import { R2 } from '../release2'
+import { LOAD_EDGE, loadOf } from '../retrain'
 import { type LiveCtx, pushLine, userDials } from './live'
+
+/** THE ACCESS MATCH'S DAY (see beginMatch): exported so the probe can show
+ *  what each part does; the game never changes it. */
+export const accessDay = { tired: 0.25, momentum: 0.25, nerves: 0.10, swing: 0.15 }
+/** THE PREMIER PLAY-OFF'S DAY (release2 premPlayoff; QA M2b): the same four
+ *  parts for the Premier Division's bottom club at home to the Championship
+ *  winner (stage 'BAR' in the prem). Exported for scripts/premplayoffprobe.ts. */
+export const playoffDay = { tired: 0.12, momentum: 0.12, nerves: 0.10, swing: 0.12 }
 
 export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: boolean, userTeamId: string | null = state.userClubId): LiveCtx {
   const derby = isDerby(fx.homeId, fx.awayId)
@@ -42,6 +53,13 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   const surface: Surface = surfaceOf(state, fx)
   fx.weather = weather
   fx.derby = derby
+  // THE DAY AS A TIMELINE (2.0, elements.ts): the forecast is how it starts
+  // (release2.ts matchRules off: one sky all day, as in 1.9.22)
+  const hostC = state.clubs[fx.homeId]
+  const sky = R2.matchRules ? planDay(state, fx, weather, {
+    capacity: fx.venue?.capacity ?? hostC?.capacity ?? 20000, surface,
+    pitchLevel: pitchLevelOf(hostC),
+  }) : undefined
   let goalPenalty = 0
   const ref = refFor(fx.id)
   for (const side of [home, away]) {
@@ -108,6 +126,53 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
       layer(dog, 'attack', 1 + squeeze)
       layer(dog, 'defence', 1 + squeeze)
     }
+  }
+  // THE ACCESS MATCH (2.0.0, release2 eliteAccess; Craig, 16 Dec 11:18: "should
+  // be closer"). The Elite 14's 13th against the losing Elite 2 finalist
+  // (season.ts scheduleAccessMatch) is the only fixture of its kind and the
+  // only one this touches. Left to the units alone the top-flight side won
+  // 98% (192 replays of 24 drawn matches, median margin 28 points), where
+  // the real match is a genuine fight that the second tier wins about one
+  // time in four. The database's gap between the two tiers is wide, so these
+  // are larger than a home edge, and each is a rugby reason:
+  //   - the 13th has had a long, losing season and plays it in June: tired
+  //     legs and heads, less in attack and defence (accessDay.tired, 25%)
+  //   - the Elite 2 side comes off a play-off run with momentum and nothing
+  //     to lose: more in attack and defence (accessDay.momentum, 25%)
+  //   - nerves at home with the top flight to lose: worse at the breakdown and
+  //     more cards for the hosts (accessDay.nerves)
+  // and the day itself: one swing of form either way, drawn from the fixture
+  // (not from the match's dice, so nothing else in the week moves), up to
+  // accessDay.swing, which is what gives the odd upset by more than a score.
+  // Measured by scripts/accessprobe.ts --many over natural seasons: the Elite 2
+  // side wins about a quarter to a third. Internationals are not a factor:
+  // nobody from either club is in a summer squad that week (measured: none).
+  // THE PREMIER PLAY-OFF (release2 premPlayoff; QA M2b, 16 Dec): the same
+  // day for England's one-off tie, the Premier Division's bottom club at home
+  // to the Championship winner. Left alone the top-flight side won 14 of 15
+  // (Worcester won the Championship 8 times and lost all 8); Craig wanted
+  // promotion ties closer, as with the access match. Only this fixture, and
+  // the swing is the fixture's own hash: no dice drawn anywhere else.
+  const accessLike = (fx.stage === 'ACC' && R2.eliteAccess) || (fx.stage === 'BAR' && fx.compId === 'prem' && R2.premPlayoff)
+  if (accessLike) {
+    const d = fx.stage === 'ACC' ? accessDay : playoffDay
+    // the top-flight club carries the tired legs and the nerves, the
+    // challenger the momentum, wherever the tie is played (release2
+    // playoffHome puts England's at the challenger's ground); with the top
+    // club at home, as always before, these are home and away exactly
+    const topAway = fx.stage === 'BAR' && state.clubs[fx.homeId]?.leagueId !== 'prem' && state.clubs[fx.awayId]?.leagueId === 'prem'
+    const top = topAway ? away : home, chal = topAway ? home : away
+    layer(top, 'attack', 1 - d.tired)
+    layer(top, 'defence', 1 - d.tired)
+    layer(chal, 'attack', 1 + d.momentum)
+    layer(chal, 'defence', 1 + d.momentum)
+    layer(top, 'breakdown', 1 - d.nerves)
+    layer(top, 'card', 1 + d.nerves * 4)
+    const swing = (mulberry32(hashString(`${fx.stage === 'ACC' ? 'acc' : 'bar'}:${state.season}:${fx.id}`))() * 2 - 1) * d.swing
+    layer(chal, 'attack', 1 + swing)
+    layer(chal, 'defence', 1 + swing)
+    layer(top, 'attack', 1 - swing)
+    layer(top, 'defence', 1 - swing)
   }
   // Law 3: if either side cannot cover the front row, nobody contests the scrum.
   // Both sides lose the weapon, so the side with the better pack pays for the
@@ -322,6 +387,18 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
     // of 25,849 at Welford Road for one, paying £730k at the gate - a bigger
     // payday than most league Saturdays, for a game that does not count.
     if (fx.compId === 'fr') interest *= 0.38
+    // THE WEATHER AT THE GATE (2.0): rain, snow and a bitter evening keep the
+    // walk-up crowd at home, and a small club lives on its walk-up; a big
+    // club's seats are sold to season-ticket holders who come anyway. A warm
+    // dry day brings a few more. (The rain at kick-off, off the timeline.)
+    if (sky) {
+      const s0 = sky.ticks[0]
+      const walkUp = hostClub.capacity < 8000 ? 1 : hostClub.capacity < 20000 ? 0.6 : 0.3
+      const wetGate = s0.snow ? 0.14 : s0.rain >= 0.55 ? 0.1 : s0.rain >= 0.2 ? 0.04 : 0
+      const coldGate = sky.frozen ? 0.04 : 0
+      const fair = !s0.snow && s0.rain < 0.05 && s0.wind < 0.5 && !sky.frozen ? 0.02 : 0
+      interest *= 1 - (wetGate + coldGate) * walkUp + fair
+    }
     // a live count, never a round sell-out figure twice
     const jitter = Math.floor(rng() * Math.max(60, hostClub.capacity * 0.012))
     // seats you can actually shift: the smaller of the ground and the catchment
@@ -393,8 +470,12 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   // Nothing on grass or hybrid, nothing between two artificial grounds.
   else if (surface === 'artificial' && state.clubs[fx.awayId] && clubSurface(state.clubs[fx.awayId]) !== 'artificial') hfa *= ART_HOME
 
+  // THE VISITORS' LEGS ON PLASTIC (owner, 5 Dec 2026: "away games on artificial
+  // should increase injuries slightly"): a side raised on grass playing away on
+  // an artificial pitch picks up a few more knocks than the home side used to it
+  const awayArt = R2.matchRules && surface === 'artificial' && !!state.clubs[fx.awayId] && clubSurface(state.clubs[fx.awayId]) !== 'artificial'
   const ctx: LiveCtx = {
-    fx, home, away, rng, detail, weather, surface, derby, goalPenalty,
+    fx, home, away, rng, detail, weather, surface, derby, goalPenalty, awayArt,
     crng: mulberry32(((Math.imul(fx.id | 0, 2654435761) ^ Math.imul(state.season | 0, 40503) ^ 0x5eed) >>> 0) || 1),
     hfa,
     events: [], lastMin: 0,
@@ -404,6 +485,10 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
     preTalk: null, decision: null, momo: 0, grudge: grudge?.reason ?? null,
     callAdapt,
     ...(rematch ? { rematch } : {}),
+    // what he heard in his last watched matches, so the lines rotate across a
+    // career and not only inside one match (QA audit N3)
+    ...(detail && state.commHeard?.length && (fx.homeId === userTeamId || fx.awayId === userTeamId)
+      ? { heard: new Set(state.commHeard.flat()) } : {}),
   }
   ctx.kickSeed = Math.floor(rng() * 4294967296) >>> 0
   ctx.chemToday = chemToday
@@ -414,6 +499,10 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   lateWithdrawal(state, ctx, home)
   lateWithdrawal(state, ctx, away)
   ctx.hot = hotDay(state, fx, weather)
+  if (sky) {
+    ctx.sky = sky
+    ctx.mud = weather === 'Rain' || weather === 'Snow' ? 0.25 * (1 - sky.drains) : weather === 'Damp' ? 0.1 * (1 - sky.drains) : 0
+  }
   ctx.koDials = userDials(state, ctx)
 
   // THE ANALYST'S HOMEWORK (pillar 2): an analyst-archetype dugout facing the
@@ -430,6 +519,18 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
       // and the rest of his game they have read (owner 11 Dec 10:41,
       // oppcoach.ts readCosts): his defence, his kicking game, his 10
       for (const [u, m] of Object.entries(readCosts(state, oppId))) if (m !== 1) layer(side, u as keyof SideMods, m)
+      // THE WEEK'S TRAINING ON THE DAY (release2 trainBalance, retrain.ts LOAD_EDGE)
+      if (R2.trainBalance) {
+        const edge = LOAD_EDGE[loadOf(state)]
+        if (edge !== 1) for (const u of ['attack', 'defence', 'breakdown'] as const) layer(side, u, edge)
+      }
+      // A PLAN NEW THIS WEEK (release2 counterCost, oppcoach.ts newPlanCost)
+      const tac = state.clubs[side.teamId]?.tactic
+      const fresh = tac ? newPlanCost(state, tac) : 1
+      if (fresh < 1) {
+        for (const u of ['attack', 'defence', 'breakdown'] as const) layer(side, u, fresh)
+        if (fresh <= 0.985) pushLine(state, ctx, 0, 'SUB', side, 'comm.planNew', { team: teamShort(state, side.teamId) })
+      }
     }
     if (side.isUser || !ctx.isUser) continue
     // A BIG NAME IS RESPECTED (E9, oppcoach.setUpForUser): a coach who has
@@ -444,6 +545,15 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
     if (rm) {
       if (rm.unit && rm.layer !== 1) layer(side, rm.unit, rm.layer)
       pushLine(state, ctx, 0, 'SUB', side, 'comm.oppRematch', { team: teamShort(state, side.teamId) })
+    }
+    // THE COUNTER SEEN COMING (release2 counterCost, oppcoach.ts counterRead):
+    // in place of the habit's homework, which a counter-picker has none of
+    const userTac = ctx.userSideId ? state.clubs[ctx.userSideId]?.tactic : undefined
+    const seen = userTac ? counterRead(state, side.teamId, userTac) : null
+    if (seen) {
+      for (const [u, m] of Object.entries(seen.layers)) layer(side, u as keyof SideMods, m)
+      pushLine(state, ctx, 0, 'SUB', side, 'comm.oppReadCounter', { team: teamShort(state, side.teamId) })
+      continue
     }
     const shift = analystShift(state, side.teamId)
     if (!shift) continue
@@ -486,6 +596,7 @@ export function beginMatch(state: GameState, fx: Fixture, rng: Rng, detail: bool
   noteSpecialists(state, ctx, away)
   if (uncontested) {
     ctx.uncontested = true
+    ctx.uncontestedBy = [...(!homeFR.legal ? [fx.homeId] : []), ...(!awayFR.legal ? [fx.awayId] : [])]
     const short = !homeFR.legal
       ? teamShort(state, fx.homeId)
       : teamShort(state, fx.awayId)

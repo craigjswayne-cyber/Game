@@ -40,14 +40,25 @@ export const TRY_LINES = [
  *  ones only a back does (outpacing, chips, the wraparound) */
 const TRY_FWD_ONLY = new Set(['comm.try4', 'comm.try15', 'comm.tryWet5'])
 const TRY_BACK_ONLY = new Set(['comm.try9', 'comm.try14', 'comm.try17', 'comm.try19', 'comm.tryWet1'])
-export function fitTryLine(k: string, scorer: Player): string {
+/** THE SWAPS RUN DOWN A LIST, NOT TO ONE LINE (QA audit N3, 16 Dec 2026). Every
+ *  swap below used to land on one fixed line, so a back given a forward's line
+ *  was always "Right through the hands" (try6: 18 times in one harvested
+ *  career) and every try the TMO checked for offside at the kick was "Grubber
+ *  in behind" (try8: 5 times in 7 matches of the UX run). A swap now takes the
+ *  first line of its list that fits the same facts and was not said in this
+ *  match or heard in the last ones (`avoid`), and the first line when all of
+ *  them were. No draw: the dice are where they were. */
+const BACK_ANY = ['comm.try6', 'comm.try3', 'comm.try16', 'comm.try23', 'comm.try24'] as const
+const FWD_ANY = ['comm.try1', 'comm.try11', 'comm.try18', 'comm.try3', 'comm.try24'] as const
+const firstOf = (xs: readonly string[], avoid?: (k: string) => boolean) => xs.find(k => !avoid?.(k)) ?? xs[0]
+export function fitTryLine(k: string, scorer: Player, avoid?: (k: string) => boolean): string {
   const fwd = FW_POS.has(scorer.pos)
   // picking from the base is a number eight's or a scrum-half's try
-  if (k === 'comm.try10' && !fwd && scorer.pos !== 'SH') return 'comm.try6'
+  if (k === 'comm.try10' && !fwd && scorer.pos !== 'SH') return firstOf(BACK_ANY, avoid)
   // "in comes the blindside wing" names a wing
-  if (k === 'comm.try22' && scorer.pos !== 'WG') return fwd ? 'comm.try1' : 'comm.try6'
-  if (!fwd && TRY_FWD_ONLY.has(k)) return 'comm.try6'
-  if (fwd && TRY_BACK_ONLY.has(k)) return 'comm.try1'
+  if (k === 'comm.try22' && scorer.pos !== 'WG') return firstOf(fwd ? FWD_ANY : BACK_ANY, avoid)
+  if (!fwd && TRY_FWD_ONLY.has(k)) return firstOf(BACK_ANY, avoid)
+  if (fwd && TRY_BACK_ONLY.has(k)) return firstOf(FWD_ANY, avoid)
   return k
 }
 /** THE TRY LINE FITS WHAT THE TMO CHECKED (1.9.21, feedback of 11 Dec
@@ -61,14 +72,22 @@ const MAULISH = new Set(['comm.try4', 'comm.tryWet5', 'comm.tryPackDrive', 'comm
 const KICKED = new Set(['comm.try2', 'comm.try8', 'comm.try14', 'comm.tryWet1'])
 /** close in, or under the posts: nowhere near a touchline */
 const CLOSE = new Set(['comm.try1', 'comm.try5', 'comm.try7', 'comm.try10', 'comm.try15', 'comm.try21', 'comm.try25', 'comm.tryWet2', 'comm.tryWet4'])
-export function fitReview(k: string, q: number, scorer: Player): string {
+/** the lists each check swaps down, each line fitting the check and the man */
+const KICK_THROUGH = (fwd: boolean) => fwd ? ['comm.try8', 'comm.try2'] : ['comm.try8', 'comm.try14', 'comm.try2']
+const OUT_WIDE = (fwd: boolean) => fwd ? ['comm.try6', 'comm.try20'] : ['comm.try26', 'comm.try6', 'comm.try20']
+const HANDLED = (fwd: boolean) => fwd ? ['comm.try6', 'comm.try24', 'comm.try12'] : ['comm.try2', 'comm.try6', 'comm.try24', 'comm.try12', 'comm.try16']
+const NOT_MAUL = (fwd: boolean) => fwd ? ['comm.try1', 'comm.try11', 'comm.try18'] : [...BACK_ANY]
+export function fitReview(k: string, q: number, scorer: Player, avoid?: (k: string) => boolean): string {
   const fwd = FW_POS.has(scorer.pos)
-  if (q === 5) return KICKED.has(k) ? k : 'comm.try8'
-  if (q === 3) return MAULISH.has(k) || KICKED.has(k) || CLOSE.has(k) ? (fwd ? 'comm.try6' : 'comm.try26') : k
-  if (q === 4) return MAULISH.has(k) || CLOSE.has(k) || (KICKED.has(k) && k !== 'comm.try2') ? (fwd ? 'comm.try6' : 'comm.try2') : k
-  if (q === 2 || q === 6) return MAULISH.has(k) ? (fwd ? 'comm.try1' : 'comm.try6') : k
+  if (q === 5) return KICKED.has(k) ? k : firstOf(KICK_THROUGH(fwd), avoid)
+  if (q === 3) return MAULISH.has(k) || KICKED.has(k) || CLOSE.has(k) ? firstOf(OUT_WIDE(fwd), avoid) : k
+  if (q === 4) return MAULISH.has(k) || CLOSE.has(k) || (KICKED.has(k) && k !== 'comm.try2') ? firstOf(HANDLED(fwd), avoid) : k
+  if (q === 2 || q === 6) return MAULISH.has(k) ? firstOf(NOT_MAUL(fwd), avoid) : k
   return k
 }
+/** the missed conversion's and the penalty call's wordings (commentary.ts rotateLine) */
+export const CON_WIDE = ['comm.conWideA', 'comm.conWideB', 'comm.conWideC'] as const
+export const PEN_ASK = ['comm.penAskA', 'comm.penAskB', 'comm.penAskC'] as const
 export const TRY_LINES_WET = [
   'comm.tryWet1',
   'comm.tryWet2',

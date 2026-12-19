@@ -36,8 +36,8 @@ try {
   }
   await page.locator('text="Kick Off"').first().click({ timeout: 20000 })
   await page.locator('.talk-modal').waitFor({ timeout: 6000 })
-  await page.click('.talk-modal .speech-tile >> nth=0')
-  await page.locator('text="Take the Field"').click({ timeout: 2500 }).catch(() => {})
+  await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
+  await page.locator('text="Take the Field"').click({ timeout: 2500 }).catch(() => {}); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
 
   const S = () => page.evaluate(() => { const lm = window.rugbyStore.getState().liveMatch; return lm && { dec: !!lm.ctx.decision, cursor: lm.cursor, n: lm.ctx.events.length, seg: lm.ctx.seg, awaiting: lm.ctx.awaiting, playing: lm.playing } })

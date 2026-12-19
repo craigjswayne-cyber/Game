@@ -222,11 +222,21 @@ export default function Inbox() {
         <button className="btn ghost tiny" disabled={i >= window20.length - 1}
           title={t('inbox.olderMessage')} aria-label={t('inbox.olderMessage')}
           onClick={() => inboxStep(-1)}>◀</button>
-        <span className="reader-pos">
-          {/* a story older than the browse window has no position in it */}
-          {i >= 0 ? t('inbox.position', { i: i + 1, n: window20.length }) : t('inbox.backlog')}
-          {unread > 0 ? t('inbox.someUnread', { n: unread }) : t('inbox.allRead')}
-        </span>
+        {/* NEXT UNREAD BETWEEN THE ARROWS (Craig, 15 Dec 23:08: "Next unread should be
+            between the arrows where 6 of 10 is. Gives us more space below"): with mail
+            left to read the middle of the bar is the button, the count on it; with none
+            left it is the position as before, so it never points nowhere */}
+        {unread > 0
+          ? <button className="btn gold tiny reader-next" data-next-unread
+              aria-label={`${t('inbox.nextUnread')}${t('inbox.someUnread', { n: unread })}`}
+              onClick={() => openInbox()}>{t('inbox.nextUnread')} ({unread})</button>
+          /* CLEAR READ BETWEEN THE ARROWS TOO (Craig, 2.0.0: "clear read needs to be in
+             the middle ... like it is during other parts of the inbox"): with nothing
+             left to read the middle of the bar is the one thing left to do, and the
+             "1 of 5 · all read" row it replaces is said in its label */
+          : <button className="btn ghost tiny reader-next" data-clear-read
+              aria-label={`${t('inbox.clearRead')}: ${i >= 0 ? t('inbox.position', { i: i + 1, n: window20.length }) : t('inbox.backlog')}${t('inbox.allRead')}`}
+              onClick={() => clearRead()}>{t('inbox.clearRead')}</button>}
         <button className="btn ghost tiny" disabled={i <= 0}
           title={t('inbox.newerMessage')} aria-label={t('inbox.newerMessage')}
           onClick={() => inboxStep(1)}>▶</button>
@@ -236,9 +246,6 @@ export default function Inbox() {
             unread count is said once, in the position line. */}
         <span className="reader-acts">
           <ResponseNeeded />
-          {unread > 0
-            ? <button className="btn gold tiny" onClick={() => openInbox()}>{t('inbox.nextUnread')}</button>
-            : <button className="btn ghost tiny" onClick={() => clearRead()}>{t('inbox.clearRead')}</button>}
         </span>
       </div>
 

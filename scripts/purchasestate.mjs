@@ -92,6 +92,15 @@ try {
   page.on('pageerror', e => errs.push(e.message))
   page.setDefaultTimeout(12000)
   await startCareer(page)
+  // NOBODY TO HEAL (2.0.0): a new career's squad now starts back from the summer
+  // below full condition (formtraits.ts, M8), which Full Fitness would put right
+  // at once. This part is about a heal the career cannot use yet, so the squad
+  // is set fresh first, as every career started before 2.0.0 was.
+  await page.evaluate(() => {
+    const st = window.rugbyStore.getState(), g = st.game
+    for (const id of g.clubs[g.userClubId].players) { const p = g.players[id]; if (p) { p.cond = 100; p.injury = null } }
+    st.touch()
+  })
   await go(page, 'supporter')
   await page.waitForSelector('.card >> text=Pro Manager')
 

@@ -254,7 +254,10 @@ async function play(seed: number, plan: { at: Point; door: Door } | null): Promi
       ok(matchSig(g, fxId) === instantFrom(rec.pre, fxId, side, 'calm'),
         '...which, reopened at the kick-off, is the assistant\'s instant result')
     }
-    ok(g.news.filter(n => n.k === 'news.playedOut').length === 1, '...and the inbox says so, once')
+    // reopened at the whistle he had watched it all, so there is no story to
+    // file (resume.ts watchedToWhistle, QA audit N5); anywhere else, one
+    const want = plan!.at === 'ft' ? 0 : 1
+    ok(g.news.filter(n => n.k === 'news.playedOut').length === want, want ? '...and the inbox says so, once' : '...and, watched to the whistle, the inbox files no story')
   }
   const g = st.getState().game!
   const sig = resultSig(g, fxId, side)

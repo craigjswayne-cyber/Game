@@ -13,6 +13,7 @@ import { acc } from '../accent'
 import { planOpen, planThisSeason } from '../../game/preseasonplan'
 import { PreseasonPlan } from '../PreseasonPlan'
 import { CampFocus } from '../CampFocus'
+import { R2 } from '../../game/release2'
 import { NatStaffCard } from '../NatStaff'
 import { campWindow } from '../../game/country'
 import { campFocus } from '../../game/natcamp'
@@ -33,6 +34,10 @@ const LOADS: { id: TrainLoad; name: string; desc: string }[] = [
   { id: 'normal', name: 'training.loadNormal', desc: 'training.loadNormalDesc' },
   { id: 'hard', name: 'training.loadHard', desc: 'training.loadHardDesc' },
 ]
+/** the words for the load and for Balanced as release2 trainBalance plays them:
+ *  a load is also the side's edge on the day, and Balanced moves nothing */
+const tb = (k: string) => (R2.trainBalance && TB_KEYS.has(k) ? `${k}2` : k)
+const TB_KEYS = new Set(['training.loadSub', 'training.loadLightDesc', 'training.loadHardDesc', 'training.focusBalancedDesc'])
 
 /** Who is learning a new shirt, how far along, and the coaches' read (retrain.ts). */
 function RetrainPanel() {
@@ -125,7 +130,7 @@ export default function Training() {
                   </button>
                 ))}
               </div>
-              <div className="meta muted" style={{ padding: '0 16px' }}>{t(FOCUSES.find(f => f.id === game.unitFocus![u])!.desc)}</div>
+              <div className="meta muted" style={{ padding: '0 16px' }}>{t(tb(FOCUSES.find(f => f.id === game.unitFocus![u])!.desc))}</div>
             </div>
           ))}
           <div className="meta muted" data-unit-rule style={{ padding: '8px 16px 0' }}>{t('training.unitRule')}</div>
@@ -137,19 +142,19 @@ export default function Training() {
             onClick={() => { if (game.training !== f.id) noteUse('training'); game.training = f.id; touch() }}>
             <span style={{ fontSize: '1rem' }}>{game.training === f.id ? '●' : '○'}</span>
             <span className="cname">{t(f.name)}</span>
-            <span className="muted" style={{ maxWidth: '52%', textAlign: 'right', fontSize: '0.6875rem' }}>{t(f.desc)}</span>
+            <span className="muted" style={{ maxWidth: '52%', textAlign: 'right', fontSize: '0.6875rem' }}>{t(tb(f.desc))}</span>
           </button>
         ))}
       </div>}
       {/* THE LOAD (1.9.10, retrain.ts): the trade the focus never had */}
-      <SectionTitle sub={t('training.loadSub')}>{t('training.loadTitle')}</SectionTitle>
+      <SectionTitle sub={t(tb('training.loadSub'))}>{t('training.loadTitle')}</SectionTitle>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 4, padding: '0 14px' }}>
         {LOADS.map(l => (
           <button key={l.id} className={`club-pick${loadOf(game) === l.id ? ' sel' : ''}`} style={{ margin: 0 }}
             onClick={() => { if (loadOf(game) !== l.id) noteUse('training'); game.trainLoad = l.id; touch() }}>
             <span style={{ fontSize: '1rem' }}>{loadOf(game) === l.id ? '●' : '○'}</span>
             <span className="cname">{t(l.name)}</span>
-            <span className="muted" style={{ maxWidth: '52%', textAlign: 'right', fontSize: '0.6875rem' }}>{t(l.desc)}</span>
+            <span className="muted" style={{ maxWidth: '52%', textAlign: 'right', fontSize: '0.6875rem' }}>{t(tb(l.desc))}</span>
           </button>
         ))}
       </div>

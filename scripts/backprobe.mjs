@@ -206,8 +206,8 @@ try {
   await page.waitForSelector('text="Kick Off"', { timeout: 20000 })
   await page.locator('text="Kick Off"').first().click()
   await page.locator('.talk-modal').waitFor({ timeout: 6000 }).catch(() => {})
-  await page.click('.talk-modal .speech-tile >> nth=1').catch(() => {})
-  await page.locator('text="Take the Field"').click({ timeout: 3000 }).catch(() => {})
+  await page.click('.talk-modal .speech-tile >> nth=1').catch(() => {}); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
+  await page.locator('text="Take the Field"').click({ timeout: 3000 }).catch(() => {}); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   await page.waitForTimeout(2500)
 

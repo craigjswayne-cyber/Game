@@ -117,7 +117,10 @@ function record(mode: Mode, g: GameState, ctx: LiveCtx, at60: [number, number], 
         const s = said[k]
         if (!s) return
         const [e, i] = s
-        if (e.min < x.t * 4 || e.min > x.t * 4 + 1) { lineMiss++; return }
+        // inside its tick: a tick is four minutes and stamps its lines t*4+1 to
+        // t*4+4 (highlight/types.ts), and with the goal-line siege calling its
+        // phases in the same tick the change's line can land a minute or two in
+        if (e.min < x.t * 4 || e.min > x.t * 4 + 4) { lineMiss++; return }
         if (ctx.events.slice(0, i).some(p => p.min > e.min)) lineOrder++
         // and the next tick's lines (the minutes it changes) all come after it
         if (ctx.events.slice(i + 1).some(p => p.min < e.min)) lineOrder++
@@ -247,7 +250,12 @@ ok(lineSeen > 20 && lineMiss === 0, `every change has its line at its minute (${
 ok(lineOrder === 0, `and the line comes before the minutes it changes (${lineOrder} out of order)`)
 const cbNew = pc(N.comeback, N.behind8), cbOff = pc(T.off.comeback, T.off.behind8), cbOld = pc(T.old.comeback, T.old.behind8)
 // the sample's own noise: a share's standard error, twice, and never under half a point
-const cbTol = Math.max(0.5, 200 * Math.sqrt((cbOff / 100) * (1 - cbOff / 100) / Math.max(1, T.off.behind8)))
+// (18 Dec 2026) both shares are samples, so the gap between them carries
+// both their noises: two standard errors of the DIFFERENCE, not of one share.
+// At 8 reps the old tolerance read 8.2% against 10.2% as a fault; at 24 reps
+// the same build read 8.1% against 8.3%.
+const seOf = (p: number, n: number) => Math.sqrt((p / 100) * (1 - p / 100) / Math.max(1, n))
+const cbTol = Math.max(0.5, 200 * Math.hypot(seOf(cbOff, T.off.behind8), seOf(cbNew, N.behind8)))
 ok(cbNew >= cbOff - cbTol && cbNew <= Math.max(2 * cbOff, cbOff + 6), `comebacks possible, not common: ${cbNew.toFixed(1)}% new, ${cbOld.toFixed(1)}% old, ${cbOff.toFixed(1)}% off (noise ${cbTol.toFixed(1)})`)
 const wNew = pc(N.userW, N.userN), wOff = pc(T.off.userW, T.off.userN)
 // the same fixtures on the same dice: the manager's margin, match by match

@@ -89,7 +89,7 @@ async function playMatch(speech = 'Calm the nerves') {
   // a clean team sheet skips the ready-check modal entirely
   try {
     await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"')
+    await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   } catch { /* no modal - straight to the tunnel */ }
   await page.waitForSelector('.scoreboard', { timeout: 15000 })
   await skipTo('Start Second Half')
@@ -383,10 +383,11 @@ try {
   // the next unread is up when the subject changes; "all read" leaves it, so 2 s at most
   await until(page, prev => (document.querySelector('.reader h2')?.textContent ?? '') !== prev, firstSubject, 2000)
   const secondSubject = await page.locator('.reader h2').innerText()
-  const posDbg = await page.locator('.reader-pos').innerText()
+  // the middle of the bar: Next unread (with the count) while mail is left, else the position (2.0.0)
+  const posDbg = await page.locator('.reader-pos, .reader-next').first().innerText()
   console.log(`inbox queue: "${firstSubject.slice(0, 40)}" then "${secondSubject.slice(0, 40)}" | pos: ${posDbg}`)
   if (firstSubject === secondSubject) {
-    const pos = await page.locator('.reader-pos').innerText()
+    const pos = await page.locator('.reader-pos, .reader-next').first().innerText()
     // .reader-pos is uppercased by CSS, and innerText returns what is rendered
     if (!/all read/i.test(pos)) throw new Error('the mail icon did not advance to the next unread')
   }
@@ -436,11 +437,12 @@ try {
       await shot('12z-cue-debug')
       throw e
     }
-    const pos = await page.locator('.reader-pos').innerText()
+    const pos = await page.locator('.reader-pos, .reader-next').first().innerText()
     console.log(`inbox cue promised ${promised} unread; reader header: "${pos}"`)
     // serving the first one leaves promised-1 behind; a stale already-read
     // story leaves all of them and this line still says the full count
-    const leftBehind = parseInt(/(\d+) unread/i.exec(pos)?.[1] ?? '0', 10)
+    // (Next unread carries the count in brackets, 2.0.0)
+    const leftBehind = parseInt((/\((\d+)\)/.exec(pos) ?? /(\d+) unread/i.exec(pos))?.[1] ?? '0', 10)
     if (promised > 0 && leftBehind !== promised - 1) {
       throw new Error(`the cue promised ${promised} unread but the tap served none of them (reader says ${leftBehind})`)
     }

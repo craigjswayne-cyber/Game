@@ -82,7 +82,7 @@ try {
 
   await page.locator('text="Kick Off"').first().click()
   await page.locator('.talk-modal').waitFor({ timeout: 5000 })
-  await page.click('.talk-modal .speech-tile >> nth=0')
+  await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   await page.locator('.modal .btn.gold').waitFor({ timeout: 5000 })
 
   const modalText = await page.locator('.modal').innerText()
@@ -96,6 +96,8 @@ try {
   ok(/Fix It &/i.test(goldLabel), 'the only way forward carries the fix')
 
   await page.locator('.modal .btn.gold').click()
+  // the room's reaction comes after the warnings (2.0.0, release2 talkReact)
+  await page.locator('.talk-heard .btn.gold').click({ timeout: 5000 }).catch(() => {})
   await page.waitForSelector('.scoreboard', { timeout: 15000 })
 
   const after = await page.evaluate(([hurtId, loanId]) => {

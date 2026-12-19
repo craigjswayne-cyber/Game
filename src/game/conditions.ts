@@ -29,7 +29,9 @@
 // the conditions card reads out before the match; at half time the assistant
 // reads what has actually happened against them (halfTimeHints).
 import type { Club, Fixture, GameState, Weather } from './model'
-import { SEASON_WEEKS } from './model'
+import { SEASON_WEEKS, seasonStart } from './model'
+import { climateDay } from './climate'
+import { R2 } from './release2'
 import { venueOf, climateOf, warmth } from './geo'
 import { mulberry32 } from './rng'
 import { ATK_CONTACT, DEF_HITS, DEF_OWN, type SideStyle, type StyleWx } from './styles'
@@ -90,19 +92,44 @@ export function surfaceOf(state: GameState, fx: Pick<Fixture, 'homeId' | 'venue'
  * one does, so the wet share came down as the damp one went in, and the
  * world's attack gives up to the weather about what it did before.
  */
-export function matchConditions(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'homeId' | 'venue'>): Weather {
+/** THE GROUND'S YEAR (2.0, one sum for the engine, the call-offs and the
+ *  world view): where the ground is, how far through the season the week
+ *  is, and `winter`, 0 at the height of that ground's summer to 1 in the
+ *  depth of its winter (the southern hemisphere's year the other way round).
+ *  A fixture at a named venue is in that venue's city. */
+export function groundYear(state: GameState, fx: Pick<Fixture, 'week' | 'homeId' | 'venue'>) {
   const home = state.clubs[fx.homeId]
   const v = fx.venue ? venueOf(fx.venue.city, undefined) : venueOf(home?.city, home?.country ?? fx.homeId)
   const lat = v?.lat ?? 50
   const phase = (fx.week - 1) / Math.max(1, SEASON_WEEKS - 1)
   const north = 0.5 - 0.5 * Math.cos(phase * 2 * Math.PI) // 0 at the season's ends, 1 mid-season
   const winter = lat >= 0 ? north : 1 - north
+  // THE PLACE AND THE MONTH (release2 climateTable, climate.ts): where the
+  // ground has a climate of its own, its winter is that month's there, and
+  // the wet season, snow, frost, heat and wind come from the same table.
+  // Elsewhere (and with the switch off) `clim` is null and every sum below
+  // is the game's own curve.
+  const at = seasonStart(state.season) + (fx.week - 1) * 7 * 86400000 + 3 * 86400000
+  const clim = R2.climateTable && v ? climateDay(v, new Date(at)) : null
+  // spring is the months getting warmer there: a month on is less wintry
+  const warming = clim ? (climateDay(v, new Date(at + 30 * 86400000))?.cold ?? clim.cold) < clim.cold : null
+  return { v, lat, phase, winter: clim ? clim.cold : winter, clim, warming }
+}
+
+/** The host's pitch facility level (0 to 5) as the weather reads it. A club
+ *  with no level on record is taken as a decent club pitch, 3. */
+export const pitchLevelOf = (club: Pick<Club, 'facilities'> | undefined): number => club?.facilities?.pitch ?? 3
+
+export function matchConditions(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'homeId' | 'venue'>): Weather {
+  const { v, lat, winter, clim } = groundYear(state, fx)
   const climate = v ? climateOf(v) : 'temperate'
   const c = climate === 'temperate' ? 1.1 : climate === 'tropical' ? 1.05 : 0.8
-  const pSnow = climate === 'temperate' && Math.abs(lat) >= 45 && winter > 0.8 ? 0.04 : 0
-  const pRain = c * (0.07 + 0.22 * winter)
-  const pDamp = c * (0.12 + 0.08 * winter)
-  const pWind = 0.1 + 0.05 * winter + (Math.abs(lat) >= 40 ? 0.02 : 0)
+  // the rainy season is the place's own month (climate.ts), on the same scale
+  const wet = clim ? clim.wet : winter
+  const pSnow = clim ? clim.snow : climate === 'temperate' && Math.abs(lat) >= 45 && winter > 0.8 ? 0.04 : 0
+  const pRain = c * (0.07 + 0.22 * wet)
+  const pDamp = c * (0.12 + 0.08 * wet)
+  const pWind = 0.1 + 0.05 * winter + (Math.abs(lat) >= 40 ? 0.02 : 0) + (clim ? clim.wind : 0)
   const u = mulberry32(((state.seed ^ Math.imul(fx.id | 0, 0x2C1B3C6D) ^ Math.imul(state.season | 0, 0x297A2D39)) >>> 0) || 1)()
   if (u < pSnow) return 'Snow'
   if (u < pSnow + pRain) return 'Rain'
@@ -123,7 +150,8 @@ export function hotDay(state: GameState, fx: Pick<Fixture, 'id' | 'week' | 'home
   const home = state.clubs[fx.homeId]
   const v = fx.venue ? venueOf(fx.venue.city, undefined) : venueOf(home?.city, home?.country ?? fx.homeId)
   if (!v) return false
-  const w = warmth(v, fx.week, SEASON_WEEKS)
+  const clim = groundYear(state, fx).clim
+  const w = clim ? clim.warm : warmth(v, fx.week, SEASON_WEEKS)
   const u = mulberry32(((state.seed ^ Math.imul(fx.id | 0, 0x3C6EF372) ^ Math.imul(state.season | 0, 0x407)) >>> 0) || 1)()
   return w >= 0.45 && u < (w - 0.4) * 4
 }

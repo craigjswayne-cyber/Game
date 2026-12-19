@@ -16,6 +16,8 @@ import { settleInSlices, useStore } from './store'
 import { ensureLang, getLang, t } from './game/i18n'
 import './ui/tokens.css'
 import './ui/theme.css'
+import { applyMotion, liteOn } from './world/device'
+import { R2 } from './game/release2'
 
 // the boundary sits outside App on purpose: a boundary can only catch what its
 // children throw, so anything inside App would go down with it.
@@ -37,8 +39,15 @@ noteShell()
 // measure layout and colour mid-frame and would read a card 6px low or half
 // faded; motionprobe turns it on with ?motion=1. The OS reduce-motion setting
 // still wins in theme.css.
+// The game's own motion switch (Settings) turns it off too (device.ts).
+try { applyMotion(!!navigator.webdriver) } catch { /* no DOM */ }
+// the 2.0.0 brand (release2.ts): index.html carries it from the build; this keeps
+// the page in step with the switch as the game reads it (the dev server's override)
+try { if (R2.brand) document.documentElement.dataset.brand = '2'; else delete document.documentElement.dataset.brand } catch { /* no DOM */ }
+// THE LIGHTER GLASS (2.0 stage 4): a phone the world code calls weak draws its
+// panels without the blur behind them (tokens.css, html[data-lite="on"])
 try {
-  if (/[?&]motion=1\b/.test(location.search) || !navigator.webdriver) document.documentElement.dataset.motion = 'on'
+  if (liteOn()) document.documentElement.dataset.lite = 'on'
 } catch { /* no DOM */ }
 
 /**
@@ -118,7 +127,14 @@ void ensureLang(getLang()).finally(() => {
 // claim), so a long play session can run stale JS without knowing - offer a
 // one-tap refresh, but never force it: a reload mid-match would lose the
 // live match state.
-if ('serviceWorker' in navigator && !location.hostname.includes('localhost')) {
+// ONLY A BUILT GAME HAS A WORKER (QA, 6 Dec 2026). On the dev server, opened
+// on a phone by its LAN address, the worker cached the unhashed /src/ modules
+// cache-first and served old code after an edit. A dev page now removes any
+// worker an earlier visit left behind.
+if (import.meta.env.DEV && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(rs => { for (const r of rs) void r.unregister() }).catch(() => {})
+}
+if (import.meta.env.PROD && 'serviceWorker' in navigator && !location.hostname.includes('localhost')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').then((reg) => {
       // long sessions still hear about new deploys without a navigation

@@ -6,7 +6,7 @@ import { rewardedAvailable } from '../../game/monetise'
 import { canTeamNight } from '../../game/rewarded'
 import { teamNightOn } from '../../game/room'
 import {absWeek, SEASON_WEEKS, pressAnswer, pressLabel, pressQuestion, pressReaction, weekDate } from '../../game/model'
-import { OFFICE_OUTLET, PRESS_KEEP_WEEKS, isBoardroom } from '../../game/media'
+import { OFFICE_OUTLET, PRESS_KEEP_WEEKS, isBoardroom, pressSubjectGone } from '../../game/media'
 import { bandOf, currentMood, effectLines, moodRoom, pressWhy, type Baro } from '../../game/pressmood'
 import type { GameState, PressItem } from '../../game/model'
 import { t } from '../../game/i18n'
@@ -67,6 +67,15 @@ export default function Press() {
             {item.outlet === OFFICE_OUTLET ? t('world.prOffice') : t('world.prAsks', { outlet: item.outlet })}
           </div>
           <div className="press-q">{prose(pressQuestion(item))}</div>
+          {/* HE HAS LEFT SINCE IT WAS ASKED (fan report, 2.0.0): sold, released
+              or loaned out while the question sat here. No answer about him
+              is asked for; one tap withdraws it (media.answerPress) */}
+          {pressSubjectGone(game, item) ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '0 14px 14px' }} data-press-gone>
+              <div className="meta muted">{t('world.prGone', { player: game.players[item.playerId!]?.name ?? String(item.qv?.player ?? '') })}</div>
+              <button className="btn ghost" style={{ textAlign: 'left' }} onClick={() => answer(item.id, 0)}>{t('world.prGoneMoveOn')}</button>
+            </div>
+          ) : <>
           {item.playerId != null && game.players[item.playerId] && (
             <button className="muted" style={{ padding: '0 14px 8px', minHeight: 40, fontWeight: 600, color: 'var(--info)' }}
               onClick={() => go('player', item.playerId!)}>
@@ -92,6 +101,7 @@ export default function Press() {
             )}
             {spotNote?.id === item.id && <div className="meta muted" style={{ fontSize: '0.75rem' }}>{spotNote.text}</div>}
           </div>
+          </>}
           <hr style={{ border: 'none', borderTop: '2px solid var(--border-strong)', margin: '0 14px' }} />
         </div>
       ))}

@@ -139,7 +139,11 @@ ok(lateDrops / Math.max(1, lateTicks) > 1.6 * (otherDrops / Math.max(1, otherTic
 
 console.log('\n--- the match, called as it is played\n')
 const mean = lines / matches
-ok(mean >= 100 && mean <= 150, `a watched match runs to 100-150 lines (${mean.toFixed(1)})`)
+// 170, not 150 (18 Dec 2026): the goal-line siege (release2 goalSiege, 16 Dec)
+// calls an attack on the line phase by phase, about 12 lines a match more
+// (149.5 with it off, 161.5 on), and the owner asked for more commentary at a
+// faster pace (24 Nov). The calling of open play did not change.
+ok(mean >= 100 && mean <= 170, `a watched match runs to 100-170 lines (${mean.toFixed(1)})`)
 // 170, not 165 (12 Dec 2026, the owner's match-engine rebalance of 12 Dec
 // 09:21). The edge's power went from 1.55 to 2.8 and a man in the bin leaves
 // a bigger gap, so a mismatch scores more: these 1,200 matches went from 8,271
@@ -148,8 +152,9 @@ ok(mean >= 100 && mean <= 150, `a watched match runs to 100-150 lines (${mean.to
 // 75 (95.2% to 93.8% in the band), over 170 is 27. No match is short (none
 // under 90 either side) and the mean is 148.7 (147.6): the calling of a phase
 // did not change, the number of tries in a one-sided game did.
-const inBand = perMatch.filter(n => n >= 90 && n <= 170).length / perMatch.length
-ok(inBand >= 0.95, `and nearly every match is near that (${(inBand * 100).toFixed(0)}% between 90 and 170)`)
+// and the long tail moves by the same twelve or so (18 Dec, the siege)
+const inBand = perMatch.filter(n => n >= 90 && n <= 190).length / perMatch.length
+ok(inBand >= 0.95, `and nearly every match is near that (${(inBand * 100).toFixed(0)}% between 90 and 190)`)
 ok(quietSame === quietN, `the same fixture played silently is the same match (${quietSame}/${quietN})`)
 // no em or en dashes in any commentary line, in any language (owner)
 const bad: string[] = []

@@ -45,12 +45,16 @@ function checkText(n: NewsItem) {
   }
 }
 
+// twelve worlds a tier (18 Dec): at six, a scout's oversold name is two or
+// three in forty and one re-dealt world read none (CI); the check is that a
+// recommendation can be wrong, which needs enough of them to see it
+const SEEDS = Number(process.env.SEEDS ?? 12)
 let recommended = 0, wrong = 0
 const byTier: Record<number, [number, number]> = {}
 const differ: Record<number, [number, number]> = {}
 const missBy: Record<string, number[]> = {}
 for (const [tier, months] of [[1, 3], [3, 9]] as [number, SearchMonths][]) {
-  for (let seed = 1; seed <= 6; seed++) {
+  for (let seed = 1; seed <= SEEDS; seed++) {
     const g: GameState = withScout(seed * 97, tier)
     commissionScout(g, 'any', months)
     const until = g.commission!.done

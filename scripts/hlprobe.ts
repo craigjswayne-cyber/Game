@@ -1,3 +1,4 @@
+// Direction is attacksRight (the side changes ends at half time, 14 Dec), never attackHome.
 // Probe: the match highlights are smooth and show tries properly (1.8.0).
 //
 // The old pitch drew from wherever the last line happened to put the ball, so
@@ -15,7 +16,7 @@
 import { newGame } from '../src/game/newgame'
 import { beginMatch, playHalf } from '../src/game/matchEngine'
 import { mulberry32 } from '../src/game/rng'
-import { buildClip, momentAt, lateAndClose, frameAt, clipLength, clipTimeline, refereeColour, type ClipSpec, type ClipKind, type ClipStyle } from '../src/ui/HighlightClip'
+import { attacksRight, buildClip, momentAt, lateAndClose, frameAt, clipLength, clipTimeline, refereeColour, type ClipSpec, type ClipKind, type ClipStyle } from '../src/ui/HighlightClip'
 import type { MatchEvent } from '../src/game/model'
 import { MOVES } from '../src/game/moves'
 import { ok, done } from './lib/probe'
@@ -166,7 +167,7 @@ ok(worst.player <= PLAYER_MAX, `fastest player ${worst.player.toFixed(1)} m/s (l
 ok(worst.ball <= BALL_MAX, `fastest ball ${worst.ball.toFixed(1)} m/s (limit ${BALL_MAX}) ${worstAt.ball}`)
 
 console.log('\n--- tries shown properly\n')
-const over = (s: ClipSpec) => { const b = frameAt(s, clipLength(s)).ball; return s.attackHome ? b.x >= 100 : b.x <= 0 }
+const over = (s: ClipSpec) => { const b = frameAt(s, clipLength(s)).ball; return attacksRight(s) ? b.x >= 100 : b.x <= 0 }
 const tries = specs.filter(s => s.kind === 'try' || s.kind === 'notry')
 const notOver = tries.filter(s => !over(s.spec))
 ok(notOver.length === 0, `every try ends with the ball grounded over the line (${tries.length - notOver.length}/${tries.length})${notOver.length ? ' not: ' + [...new Set(notOver.map(s => s.spec.style))].join(', ') : ''}`)
@@ -182,7 +183,7 @@ const tooLong = tries.filter(s => clipLength(s.spec) > (s.spec.reviewLine != nul
 ok(lens.every(l => l >= 4) && tooLong.length === 0, `a try clip runs between 4 and 16.1 seconds, 17.5 with a review (${Math.min(...lens).toFixed(1)} to ${Math.max(...lens).toFixed(1)})`)
 const fwd = tries.every(({ spec }) => {
   const xs = [...spec.beats.map(b => b.x), spec.finish.x]
-  return xs.every((x, i) => i === 0 || (spec.attackHome ? x >= xs[i - 1] : x <= xs[i - 1]))
+  return xs.every((x, i) => i === 0 || (attacksRight(spec) ? x >= xs[i - 1] : x <= xs[i - 1]))
 })
 ok(fwd, 'the build-up only ever goes forward')
 const reviewed = tries.filter(s => s.spec.reviewLine != null)
@@ -203,7 +204,7 @@ const styles = new Set(tries.map(s => s.spec.style))
 const want: ClipStyle[] = ['phases', 'overlap', 'maul', 'intercept', 'chip', 'grubber', 'crossfield', 'charge']
 ok(want.every(w => styles.has(w)), `every kind of try is played: ${want.map(w => `${w} ${tries.filter(s => s.spec.style === w).length}`).join(', ')}`)
 // an intercept is a long run from their half; a maul goes over at a walk
-const runFrom = (s: ClipSpec) => { const tl = clipTimeline(s); const f = frameAt(s, tl.run ? tl.run[0] : 0).ball; return s.attackHome ? 100 - f.x : f.x }
+const runFrom = (s: ClipSpec) => { const tl = clipTimeline(s); const f = frameAt(s, tl.run ? tl.run[0] : 0).ball; return attacksRight(s) ? 100 - f.x : f.x }
 ok(tries.filter(s => s.spec.style === 'intercept').every(s => runFrom(s.spec) >= 40), 'an intercept is run in from 40 m or more')
 const maulPace = tries.filter(s => s.spec.style === 'maul').map(s => { const tl = clipTimeline(s.spec); const a = frameAt(s.spec, tl.land - 2).ball, b = frameAt(s.spec, tl.land - 1).ball; return Math.abs(a.x - b.x) })
 ok(maulPace.every(v => v > 0.4 && v < 2), `a maul drives over at a walk (${maulPace.length ? Math.max(...maulPace).toFixed(2) : '-'} m/s at most)`)
@@ -222,7 +223,7 @@ const charges = tries.filter(s => s.spec.style === 'charge').map(s => s.spec)
 const chargeOk = charges.every(s => {
   const tl = clipTimeline(s)
   const kickerHas = [0.9, 1.3].some(t => frameAt(s, t).carrying[15 + 9] > 0.5)
-  const own = (x: number) => s.attackHome ? x : 100 - x
+  const own = (x: number) => attacksRight(s) ? x : 100 - x
   // the moment it is blocked the ball is moving back towards their line
   const a = frameAt(s, 1.55).ball, b = frameAt(s, 1.95).ball
   const back = own(b.x) > own(a.x)
@@ -266,12 +267,28 @@ ok(farRef.length === 0, `the referee is on the pitch and near the ball${farRef.l
 
 console.log('\n--- kicks and attacks\n')
 const kicks = specs.filter(s => s.kind === 'kick').map(s => s.spec)
-const atPosts = (s: ClipSpec) => { const b = frameAt(s, clipLength(s)).ball; return Math.abs(b.x - (s.attackHome ? 100 : 0)) < 0.5 }
-ok(kicks.every(atPosts), 'every kick ends at the posts')
-ok(kicks.every(s => { const b = frameAt(s, clipLength(s)).ball; return (Math.abs(b.y - 35) < 3) === !!s.kickGood }), 'a good kick goes between the posts and a wide one does not')
-ok(kicks.every(s => { const m = frameAt(s, 1.65); return m.lift > 5 }), 'the ball is in the air mid-kick')
+// THE GOAL LINE, NOT THE RESTING PLACE (owner, 6 Dec 2026: "a successful kick
+// must visibly go over the crossbar and between the posts"): since 14 Dec a
+// kick at goal flies on over the line and comes down in the in-goal
+// (highlight/goalkick.ts), so it is judged where it crosses the goal line.
+const crossing = (s: ClipSpec) => {
+  const L = clipLength(s)
+  for (let t = 0; t <= L; t += 0.02) { const f = frameAt(s, t); if (attacksRight(s) ? f.ball.x >= 100 : f.ball.x <= 0) return f }
+  return null
+}
+const between = (s: ClipSpec) => { const f = crossing(s); return !!f && Math.abs(f.ball.y - 35) < 4 }
+// the highest the ball goes between the boot and the landing
+const apex = (s: ClipSpec) => { const tl = clipTimeline(s); let m = 0; for (let t = tl.kicks?.[0] ?? 0.9; t <= tl.land; t += 0.02) m = Math.max(m, frameAt(s, t).lift); return m }
+ok(kicks.every(s => !s.kickGood || !!crossing(s)), 'every good kick reaches the goal line')
+ok(kicks.every(s => between(s) === !!s.kickGood || (!s.kickGood && (crossing(s)?.lift ?? 0) < 1)), 'a good kick goes between the posts and a wide one does not')
+ok(kicks.every(s => apex(s) > 3), `the ball is in the air mid-kick, above the 3 m crossbar (lowest apex ${Math.min(...kicks.map(apex)).toFixed(1)})`)
 const attacks = specs.filter(s => s.kind === 'attack').map(s => s.spec)
-ok(attacks.every(s => !over(s)), 'an attack that did not score does not cross the line')
+// HELD UP IS OVER THE LINE (release2 goalSiege, 16 Dec): a siege that ends
+// with the ball held up finishes 0.8 m over (build.ts endU 100.8), which is
+// the law; anything further over without a try is a drawing fault
+const heldUpOver = (s: ClipSpec) => { const b = frameAt(s, clipLength(s)).ball; const past = attacksRight(s) ? b.x - 100 : -b.x; return past >= 0 && past <= 1 }
+const crossed = attacks.filter(s => over(s) && !heldUpOver(s))
+ok(crossed.length === 0, `an attack that did not score does not cross the line${crossed.length ? ` (${crossed.length}: ${crossed.slice(0, 3).map(s => `${s.style} line ${s.endLine} second ${!!(s as unknown as { secondHalf?: boolean }).secondHalf} home ${s.attackHome} ends ${frameAt(s, clipLength(s)).ball.x.toFixed(1)}`).join('; ')})` : ''}`)
 ok(attacks.every(s => s.ending === 'saved' || s.ending === 'turnover'), `an attack ends with a try-saving tackle or the ball lost (${attacks.filter(s => s.ending === 'saved').length} saved, ${attacks.filter(s => s.ending === 'turnover').length} turned over)`)
 const saver = attacks.filter(s => s.ending === 'saved').every(s => { const tl = clipTimeline(s); const f = frameAt(s, tl.land + 0.4); const who = f.carrying.findIndex(x => x > 0.5); return who >= 0 && Math.hypot(f.def[14].x - f.att[who].x, f.def[14].y - f.att[who].y) < 2.5 })
 ok(saver, 'the full-back makes the try-saving tackle')
@@ -307,7 +324,7 @@ ok(inField, 'all thirty and the referee are inside the touchlines and dead-ball 
 let behind = '', deepest = 0
 for (const { spec, kind } of specs) {
   if (kind === 'kick' || spec.style === 'intercept' || spec.style === 'charge') continue
-  const own = (x: number) => spec.attackHome ? x : 100 - x
+  const own = (x: number) => attacksRight(spec) ? x : 100 - x
   for (let t = 0; t < clipLength(spec); t += 0.1) {
     const f = frameAt(spec, t)
     f.def.forEach((p, i) => {
@@ -348,7 +365,7 @@ console.log('\n--- the chase after a break (1.8.2)\n')
     const tl = clipTimeline(spec)
     if (!tl.run) continue
     runs++
-    const d = spec.attackHome ? 1 : -1
+    const d = attacksRight(spec) ? 1 : -1
     const t0 = tl.run[0], t1 = tl.run[1]
     const changed: number[] = Array(15).fill(t0)
     const wasAhead: boolean[] = []
@@ -419,7 +436,7 @@ console.log('\n--- set pieces, backlines and moves (1.8.2)\n')
   const flag = (k: string, s: ClipSpec, why: string) => { if (process.env.HLDIAG) console.log('DIAG', k, s.move, s.launch, why); bad[k] ??= `${s.move}/${s.launch} line ${s.endLine}: ${why}` }
   let scrums = 0, lineouts = 0, bites = 0, paced = 0, pacedOk = 0
   for (const s of moves) {
-    const tl = clipTimeline(s), d = s.attackHome ? 1 : -1, mark = s.beats[0]
+    const tl = clipTimeline(s), d = attacksRight(s) ? 1 : -1, mark = s.beats[0]
     const set = tl.set!
     // held still: the ball does not move for the first half second
     const b0 = frameAt(s, 0).ball, b5 = frameAt(s, 0.5).ball
@@ -503,7 +520,7 @@ console.log('\n--- set pieces, backlines and moves (1.8.2)\n')
   const one = moves.find(s => s.launch === 'scrum')!
   const upBy = (st: 'blitz' | 'drift') => {
     const s = { ...one, defStyle: st }
-    const tl = clipTimeline(s), d = s.attackHome ? 1 : -1
+    const tl = clipTimeline(s), d = attacksRight(s) ? 1 : -1
     const a = frameAt(s, tl.set!.out), b = frameAt(s, tl.set!.out + 1.2)
     return [9, 11, 12].reduce((m, i) => m + (a.def[i].x - b.def[i].x) * d, 0) / 3
   }
@@ -541,7 +558,8 @@ ok(conLines.length >= 5 && conLines.every(d => d < 0.01), `every conversion is k
   ok(spec.style === 'maul' && spec.attackHome && spec.label === 'HELD UP', 'played as the home maul, captioned HELD UP')
   const tl = clipTimeline(spec)
   const endFrame = frameAt(spec, clipLength(spec) - 0.05), endBall = endFrame.ball
-  ok(tl.land > 0 && endBall.x > 100 && endBall.x < 102.5, `the drive gets over the line and stops there (ball at ${endBall.x.toFixed(1)})`)
+  const past = attacksRight(spec) ? endBall.x - 100 : -endBall.x
+  ok(tl.land > 0 && past > 0 && past < 2.5, `the drive gets over the line and stops there (ball ${past.toFixed(1)} m over)`)
   ok(endFrame.lift > 0, 'and the ball never touches the grass')
 }
 

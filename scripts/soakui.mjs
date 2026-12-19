@@ -160,6 +160,7 @@ async function look() {
       celebrate: !!q('.celebrate-veil'),
       sack: !!q('.sack-veil'),
       talk: !!q('.talk-modal'),
+      heard: !!q('.talk-heard'),
       modal: !!q('.modal-veil'),
       rotate: !!q('.rotate-veil'),
       title: txt(q('.masthead h1')),
@@ -435,9 +436,15 @@ try {
       await page.waitForTimeout(180)
       continue
     }
+    // the room's reaction before kick-off (2.0.0, release2 talkReact)
+    if (v.heard) {
+      await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
+      await page.waitForTimeout(250)
+      continue
+    }
     if (v.talk) {
       await pickAssistant()
-      await page.click('.talk-modal .speech-tile >> nth=0').catch(() => {})
+      await page.click('.talk-modal .speech-tile >> nth=0').catch(() => {}); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
       await page.waitForTimeout(250)
       continue
     }
@@ -463,6 +470,8 @@ try {
         const b = page.locator('button', { hasText: label }).first()
         if (await b.count()) { await b.click().catch(() => {}); await page.waitForTimeout(200); break }
       }
+      // then the room's reaction, and out (2.0.0, release2 talkReact)
+      await page.locator('.talk-heard .btn.gold').click({ timeout: 2000 }).catch(() => {})
       await page.waitForTimeout(400)
       matchesPlayed++
       continue

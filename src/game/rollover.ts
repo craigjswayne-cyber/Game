@@ -3,6 +3,9 @@
 // (ageing, intake, contracts, squads, development, awards, review, national,
 // finance, competitions, registry, pledges). The names below are re-exported
 // so every caller keeps importing from './rollover'.
+import { R2 } from './release2'
+import { aiFreeAgents } from './rivalbids'
+import { reviewAfter, reviewBefore } from './boardreview'
 import { reviewNatWindow } from './natwin'
 import { applyShoestring, proCheck } from './prochallenge'
 import { closeAcademySeason, topUpAcademy } from './academy'
@@ -29,7 +32,7 @@ import { settleSponsorBonuses } from './sponsortalks'
 import { agePlayers, announceFarewell } from './rollover/ageing'
 import { challengeCheck, invinciblesCheck, seasonAwards, settleRecords, tryOfTheSeason, worldPlayerOfTheYear } from './rollover/awards'
 import { cupQualifiers, rebuildCompetitions, swapDivisions } from './rollover/competitions'
-import { applyStanding } from './standing'
+import { applyWorldStanding, applyStanding } from './standing'
 import { handleContracts } from './rollover/contracts'
 import { closeSeasonStats, reviewSights } from './rollover/development'
 import { boardReinvests, growGrounds, offerSponsorChoices, resetBudgets, settleBoardMoney, settlePrizeMoney } from './rollover/finance'
@@ -84,6 +87,7 @@ export function rebuildSeason(state: GameState) {
   // wiped. The "+£250k budget" this verdict prints fell into exactly that
   // hole for two versions - the favour (boardOwed) was the only part of the
   // reward that ever arrived.
+  const review = reviewBefore(state) // the summer review (boardreview.ts, release2 boardReview)
   const { userFinishPos, userWonLeague, objBonus } = boardVerdict(state)
 
   // the sponsors' performance bonuses (1.8.0) are read off the same final
@@ -159,9 +163,12 @@ export function rebuildSeason(state: GameState) {
   // the manager's club's name moves with the season it has had (standing.ts,
   // 1.9.18), read off the final table before the divisions swap
   applyStanding(state)
+  applyWorldStanding(state) // and every other club's, gently (release2 aiMarket)
 
   // Promotion & relegation between each top flight and its second tier
   swapDivisions(state)
+  // the board's summer review, on the divisions as they now stand
+  reviewAfter(state, review)
 
   // Continental Cup qualification for next season from final league standings
   const { euroSlots, chcSlots } = cupQualifiers(state)
@@ -349,4 +356,9 @@ export function rebuildSeason(state: GameState) {
   state.tryOfSeason = null // the new season starts its own reel
   challengeCheck(state)
   proCheck(state) // Pro challenges: won, run out, or void (prochallenge.ts)
+  // THE SUMMER'S FREE AGENTS GO FIRST (release2 eliteFreeAgents; QA M6): the
+  // men released at the rollover (contracts up, the cap, the debts) are what
+  // the boards' summer is for, so they look twice before the first week, on
+  // the new season's budgets, under aiFreeAgents' own tests
+  if (R2.eliteFreeAgents) { aiFreeAgents(state, '|summer1'); aiFreeAgents(state, '|summer2') }
 }

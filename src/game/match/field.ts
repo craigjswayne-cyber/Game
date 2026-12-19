@@ -5,8 +5,9 @@ import type { GameState, Player } from '../model'
 import { clamp, mulberry32 } from '../rng'
 import { specialistGaps, teamShort, teamUnits } from './selection'
 import { colour } from './commentary'
-import { type SideCtx, fieldLineup, personnelKey } from './side'
+import { type ModsSnap, type SideCtx, fieldLineup, personnelKey } from './side'
 import { applyModifiers } from './setup'
+import { applySky } from './sky'
 import type { LiveCtx } from './live'
 
 /** Rebuild a side's unit strengths from its current lineup, tactics and conditions. */
@@ -14,9 +15,79 @@ export function recomputeSideUnits(state: GameState, ctx: LiveCtx, side: SideCtx
   // same fixture, same day: the match-day wobble a recompute rebuilds is the
   // one kick-off dealt, because it is keyed on (seed, fixture, player)
   side.units = teamUnits(state, fieldLineup(side), { fxId: ctx.fx.id, big: !!ctx.fx.stage || ctx.derby, chemToday: ctx.chemToday, talk: side.talkF })
+  // kept for the sky's own rebuilds (skyUnits): the men, their talk and their
+  // plan are what they were at this build until the next full one
+  side.baseUnits = { ...side.units }
   applyModifiers(state, side, ctx.weather)
+  side.modsMemo = ctx.sky ? [snap(ctx, side)] : undefined
+  applySky(state, ctx, side)
   if (ctx.derby) side.cardRisk *= 1.35
   side.unitsKey = personnelKey(side)
+}
+
+/**
+ * THE SKY MOVED, NOTHING ELSE DID (2.0.0, perfprobe). sky.ts rebuilds both
+ * sides whenever the weather's hold on the units moves (a shower, the wind
+ * rising, the mud a step deeper). The men, their talk and their plan have not
+ * changed since the last full rebuild (every one of those changes rebuilds in
+ * full, through recomputeSideUnits), so their raw units are the ones that
+ * build made: kept, copied, and only the modifiers and the sky laid on again.
+ * The same numbers to the bit (resultsgolden), at a fraction of the cost:
+ * teamUnits is most of a rebuild, and the sky asked for one on most ticks.
+ */
+export function skyUnits(state: GameState, ctx: LiveCtx, side: SideCtx) {
+  if (!side.baseUnits || side.unitsKey !== personnelKey(side)) { recomputeSideUnits(state, ctx, side); return }
+  // THE MODIFIERS ONCE PER WEATHER WORD (step 3, perfprobe). Between two full
+  // rebuilds applyModifiers reads the same raw units, the same men, the same
+  // plan and the same layers, so its answer only moves with the weather word
+  // and the match's own layers (side.mods, the referee's price, an AI side's
+  // change of style), which are the memo's key. Most sky rebuilds are the mud
+  // a step deeper or the wind a notch up, under the same word: those copy the
+  // memo and lay the sky on, the same numbers to the bit (resultsgolden;
+  // SKYMEMO_CHECK=1 compares every one against a fresh build).
+  const memo = (side.modsMemo ??= [])
+  let m = memo.find(x => sameInputs(x, ctx, side))
+  if (!m || SKYMEMO_CHECK) {
+    side.units = { ...side.baseUnits }
+    applyModifiers(state, side, ctx.weather)
+    const fresh = snap(ctx, side)
+    if (m && SKYMEMO_CHECK) { checkSnap(m, fresh); memo[memo.indexOf(m)] = fresh } else memo.push(fresh)
+    m = fresh
+  }
+  restore(side, m)
+  applySky(state, ctx, side)
+  if (ctx.derby) side.cardRisk *= 1.35
+}
+
+const SKYMEMO_CHECK = !!(globalThis as unknown as { process?: { env?: Record<string, string | undefined> } }).process?.env?.SKYMEMO_CHECK
+let skyMemoChecks = 0
+/** for probes: how many memo hits SKYMEMO_CHECK compared */
+export const skyMemoChecked = () => skyMemoChecks
+function checkSnap(a: ModsSnap, b: ModsSnap) {
+  skyMemoChecks++
+  const ja = JSON.stringify(a), jb = JSON.stringify(b)
+  if (ja !== jb) throw new Error(`skyUnits memo differs from a fresh build:\n${ja}\n${jb}`)
+}
+/** the memo's key: the weather word and the match's own layers */
+function sameInputs(x: ModsSnap, ctx: LiveCtx, side: SideCtx): boolean {
+  const a = x.mods, b = side.mods
+  return x.w === ctx.weather && x.refPenF === side.refPenF && x.defOver === side.defOver && x.atkOver === side.atkOver
+    && a.scrum === b.scrum && a.lineout === b.lineout && a.breakdown === b.breakdown && a.attack === b.attack
+    && a.defence === b.defence && a.kicking === b.kicking && a.tempo === b.tempo && a.card === b.card
+}
+function snap(ctx: LiveCtx, side: SideCtx): ModsSnap {
+  return {
+    w: ctx.weather, mods: { ...side.mods }, refPenF: side.refPenF, defOver: side.defOver, atkOver: side.atkOver,
+    units: { ...side.units }, goalBonus: side.goalBonus, tempoF: side.tempoF, drainF: side.drainF, cardRisk: side.cardRisk,
+    aggF: side.aggF, penRisk: side.penRisk, styleMisfit: side.styleMisfit, ruckSecure: side.ruckSecure,
+    ruckContest: side.ruckContest, handsF: side.handsF, sty: side.sty, styFit: side.styFit,
+  }
+}
+function restore(side: SideCtx, m: ModsSnap) {
+  side.units = { ...m.units }
+  side.goalBonus = m.goalBonus; side.tempoF = m.tempoF; side.drainF = m.drainF; side.cardRisk = m.cardRisk
+  side.aggF = m.aggF; side.penRisk = m.penRisk; side.styleMisfit = m.styleMisfit; side.ruckSecure = m.ruckSecure
+  side.ruckContest = m.ruckContest; side.handsF = m.handsF; side.sty = m.sty; side.styFit = m.styFit
 }
 
 /**

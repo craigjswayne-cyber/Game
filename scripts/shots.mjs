@@ -52,6 +52,8 @@ try {
   await page.waitForSelector('text=Kick Off', { timeout: 15000 })
   await shot('r6-preview')
   await page.click('text="Kick Off"')
+  // the room's reaction before kick-off (2.0.0, release2 talkReact)
+  await page.locator('.talk-heard .btn.gold').click({ timeout: 4000 }).catch(() => {})
   await page.waitForSelector('.scoreboard', { timeout: 15000 })
   await page.waitForTimeout(4500)
   await shot('r7-live')

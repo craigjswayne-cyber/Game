@@ -6,6 +6,7 @@
 // swapping the two clubs blind. Both outcomes are forced here by writing
 // the scoreline before the rollover reads it, so the probe proves the swap
 // logic rather than waiting for a seed to produce each ending.
+import { R2 } from '../src/game/release2'
 import { newGame } from '../src/game/newgame'
 import { processWeekAndAdvance, userFixtureThisWeek, weekRng } from '../src/game/season'
 import { simMatch } from '../src/game/matchEngine'
@@ -32,7 +33,11 @@ function runSeason(seed: number, bend: (bar: Fixture, g: GameState) => void) {
     if (g.week === BARRAGE_WEEK) {
       bar = g.fixtures.find(f => f.compId === 'prem' && f.stage === 'BAR')
       if (bar) {
-        bottom = bar.homeId; up = bar.awayId
+        // BY LEAGUE, NOT BY VENUE (18 Dec 2026): since release2 playoffHome the
+        // Championship winner hosts the play-off, so the Premiership's bottom
+        // club is whichever of the two is in the Premiership now
+        const homePrem = g.clubs[bar.homeId]?.leagueId === 'prem'
+        bottom = homePrem ? bar.homeId : bar.awayId; up = homePrem ? bar.awayId : bar.homeId
         // the fixture may not have settled yet this week - let processWeek
         // play it, then bend the result before the season rolls over
       }
@@ -40,7 +45,13 @@ function runSeason(seed: number, bend: (bar: Fixture, g: GameState) => void) {
     const preSeason = g.season
     processWeekAndAdvance(g)
     if (g.week === BARRAGE_WEEK + 1 || (g.season === preSeason && g.week > BARRAGE_WEEK)) {
-      if (bar?.played) bend(bar, g)
+      // each scenario writes its score as bottom club (home score) against the
+      // challenger (away score); swap it onto the fixture when the bottom club
+      // is the away side
+      if (bar?.played) {
+        bend(bar, g)
+        if (bar.homeId !== bottom) { const h = bar.homeScore; bar.homeScore = bar.awayScore; bar.awayScore = h }
+      }
     }
     if (g.season !== preSeason) break
   }
@@ -52,8 +63,15 @@ function runSeason(seed: number, bend: (bar: Fixture, g: GameState) => void) {
   const { g, bar, bottom, up } = runSeason(5, () => {})
   ok(!!bar, `week ${BARRAGE_WEEK} holds the relegation playoff`)
   if (bar) {
-    ok(bar.homeId === bottom && g.clubs[bottom] != null, `the Premiership's bottom club hosts (${g.clubs[bottom]?.short})`)
-    ok(g.clubs[up] != null && bar.awayId === up, `the Championship winner travels (${g.clubs[up]?.short})`)
+    // the owner, 18 Dec 2026: the play-off is at the Championship winner's
+    // ground (release2 playoffHome); off, the 1.9.22 rule, the bottom club hosts
+    if (R2.playoffHome) {
+      ok(bar.homeId === up && g.clubs[up] != null, `the Championship winner hosts (${g.clubs[up]?.short})`)
+      ok(g.clubs[bottom] != null && bar.awayId === bottom, `the Premiership's bottom club travels (${g.clubs[bottom]?.short})`)
+    } else {
+      ok(bar.homeId === bottom && g.clubs[bottom] != null, `the Premiership's bottom club hosts (${g.clubs[bottom]?.short})`)
+      ok(g.clubs[up] != null && bar.awayId === up, `the Championship winner travels (${g.clubs[up]?.short})`)
+    }
     ok(bar.played, 'and the game was actually played')
     ok(g.news.some(n => /relegation play-?off/i.test(n.subject)), 'the playoff was announced when the finals settled')
   }

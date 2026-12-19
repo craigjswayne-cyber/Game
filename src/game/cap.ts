@@ -1,3 +1,4 @@
+import { R2 } from './release2'
 import { windowOpen } from './window'
 import { userCap, userWageBudget } from './grants'
 import { LEDGER_WEEKS, fmtMoney, fmtWage, type Club, type GameState, type Player } from './model'
@@ -244,12 +245,12 @@ export function swapMarquee(state: GameState, outId: number, inId: number): bool
  */
 /** Cap trimming never cuts a senior squad below this many. */
 const CAP_FLOOR = 23
-function trimToCap(state: GameState, club: Club) {
+export function trimToCap(state: GameState, club: Club, most = 3) {
   const cap = club.leagueId ? state.caps?.[club.leagueId] : null
   if (typeof cap !== 'number' || cap <= 0) return
   const marquee = new Set((club.marquee ?? []).slice(0, MARQUEE_SLOTS))
   let released = 0
-  while (released < 3 && capBill(state, club) > cap) {
+  while (released < most && capBill(state, club) > cap) {
     const seniors = club.players
       .map(id => state.players[id])
       // the men the bill counts (capBill, ai.ts): not the academy, not the two
@@ -264,7 +265,12 @@ function trimToCap(state: GameState, club: Club) {
     // fired: the only brake was the three-a-summer cap (CAP-01, 1.6.5)
     const seniorCount = club.players.filter(id => { const p = state.players[id]; return p && !(p.acad && !p.demoted) }).length
     if (seniorCount <= CAP_FLOOR || !seniors.length) break
-    const going = seniors[0]
+    // NOT THE STARS FIRST (release2 eliteFreeAgents; QA M6): the highest
+    // earner went whoever he was, which put men rated 85 to 92 into the pool
+    // every summer. A board under the cap lets the dearest man outside its
+    // best eight go, and a top man only when nobody else is left to cut.
+    const best8 = R2.eliteFreeAgents ? new Set(seniors.slice().sort((a, b) => b.ca - a.ca).slice(0, 8).map(p => p.id)) : null
+    const going = (best8 && seniors.find(p => !best8.has(p.id))) || seniors[0]
     club.players = club.players.filter(id => id !== going.id)
     club.tactic.lineup = club.tactic.lineup.map(id => (id === going.id ? null : id))
     if (club.captain === going.id) club.captain = null
@@ -424,6 +430,9 @@ export function capWage(_state: GameState, club: { marquee?: number[] }, p: Play
   // a hand-demoted senior still counts (v1.1.18): demotion moves a man to
   // the academy LIST, not out of the wage bill - or the button is a cap dodge
   if (p.acad && !p.demoted) return 0
+  // ...and an academy man lent between AI clubs is still an academy man
+  // (ailoans.ts: he plays as a senior at the borrower, flag held in loanAcad)
+  if (p.loanAcad) return 0
   // a medical joker's wage is outside the cap while he covers (joker.ts):
   // the club still pays him, the cap just does not count him
   if (p.joker != null) return 0

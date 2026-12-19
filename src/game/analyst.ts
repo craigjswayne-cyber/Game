@@ -36,6 +36,11 @@ export interface AnalystRead {
   confidence: number
   /** his record has already been updated for this read */
   settled?: boolean
+  /** which of his ways of putting it (QA audit N3): the soft spot's wording
+   *  (0-2) and the week's advice (0-1). Absent on a read filed before them,
+   *  which reads in the first wording as it always did */
+  vw?: number
+  vh?: number
 }
 
 /** The week's prep that works on each soft spot. One table for the club read
@@ -195,8 +200,21 @@ export function analystRead(state: GameState, oppId: string): AnalystRead | null
     attack: 'Defensive drills. Squeeze the space and let them run out of ideas.',
   }
   const sure = confidence >= 0.85 ? 'I would stake my job on this' : confidence >= 0.7 ? 'I am fairly confident' : 'It is a hunch, but a decent one'
+  // NOT THE SAME SENTENCE TWO FRIDAYS RUNNING (QA audit N3, 16 Dec 2026). Each
+  // soft spot had one wording, so a defence read against Cape Town and another
+  // against Kobe a week later were word for word the same. He now has three
+  // ways of saying the weakness and two of the advice, picked on the week and
+  // the opponent (no rng), and never the one he used last week for the same
+  // unit.
+  const prev = cached && cached.abs !== abs ? cached : null
+  let vw = hash(state.seed, abs, `${oppId}|w`) % 3
+  let vh = hash(state.seed, abs, `${oppId}|h`) % 2
+  if (prev && prev.unit === unit) {
+    if ((prev.vw ?? 0) === vw) vw = (vw + 1) % 3
+    if ((prev.vh ?? 0) === vh) vh = (vh + 1) % 2
+  }
   const read: AnalystRead = {
-    abs, oppId, unit, prep: UNIT_PREP[unit], right, confidence,
+    abs, oppId, unit, prep: UNIT_PREP[unit], right, confidence, vw, vh,
     man: man?.name,
     claim: `${sure}: ${wordFor[unit]}${man ? `, and ${man.name} is the one to test` : ''}. ${how[unit]}`,
   }
@@ -253,11 +271,12 @@ export function analystClaim(r: AnalystRead): string {
   const cap = (u: string) => u[0].toUpperCase() + u.slice(1)
   const sure = t(r.confidence >= 0.85 ? 'analyst.sureStake'
     : r.confidence >= 0.7 ? 'analyst.sureFairly' : 'analyst.sureHunch')
+  const n = (v: number | undefined) => (v ? String(v + 1) : '')
   return t('analyst.claim', {
     sure,
-    weakness: t(`analyst.weak${cap(r.unit)}`),
+    weakness: t(`analyst.weak${cap(r.unit)}${n(r.vw)}`),
     who: r.man ? t('analyst.andTest', { name: r.man }) : '',
-    how: t(`analyst.how${cap(r.unit)}`),
+    how: t(`analyst.how${cap(r.unit)}${n(r.vh)}`),
   })
 }
 

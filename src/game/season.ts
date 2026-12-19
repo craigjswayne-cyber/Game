@@ -1,3 +1,5 @@
+import { moralePreseason, moraleWeek } from './moraledrift'
+import { freeAgentPoolWeek } from './fapool'
 import { testNoise } from './natnoise'
 import { talkbackWeek } from './talkback'
 import { leavingWeek } from './leaving'
@@ -17,17 +19,20 @@ import { insolvencyWarning } from './insolvency'
 import { advanceHunt } from './living'
 import { aiFreeAgents, aiProspectSignings, aiSummerMarket, aiYouthHunt, rivalPushWeek, settleRivalBids } from './rivalbids'
 import { rivalBeat } from './boss'
-import { auditCaps, lightNextSeason, refreshCaps } from './cap'
+import { auditCaps, capPosition, lightNextSeason, refreshCaps, trimToCap } from './cap'
 import { AWARD_EVERY, managerOfMonth, runLine, runVars } from './awards'
 import { boardMemo } from './boardmemo'
 import { terraceWeek } from './terraces'
 import { upkeepWeek } from './upkeep'
-import { absWeek, addGrudge, careerRows, boardPatience, FACILITY_INFO, finalVenue, fmtMoney, formGuide, mgrReputation, RELEGATES, SEASON_WEEKS, seasonLabel, stamp100, mgrWinWeight, tieWinner } from './model'
+import { absWeek, addGrudge, careerRows, boardPatience, FACILITY_INFO, finalVenue, fmtMoney, fmtWage, formGuide, mgrReputation, RELEGATES, SEASON_WEEKS, seasonLabel, stamp100, mgrWinWeight, tieWinner } from './model'
 import { simMatch, teamShort } from './matchEngine'
 import { BARRAGE_WEEK } from './calendar'
+import { pitchInspections } from './postpone'
+import { R2 } from './release2'
+import { aiLoans } from './ailoans'
 import { leaguePos, sortTable, snIdFor, snWeeksFor, tableRule, TRC_WEEKS } from './schedule'
 import { aiPreContractPoach, aiRenewals, aiTransfers, askingPrice, settlePendingDeals } from './ai'
-import { isDeadlineWeek, nextWeek, postWindowNotes, prevWeek } from './window'
+import { isDeadlineWeek, nextWeek, postWindowNotes, prevWeek, SUMMER_SHUT } from './window'
 import { OFFICE_OUTLET, PRESS_KEEP_WEEKS, generatePress, isBoardroom } from './media'
 import { debtWeek } from './treasury'
 import { generateGossip } from './gossip'
@@ -41,7 +46,7 @@ import { OBJECTIVE_DEFS, objectiveBonus } from './objectives'
 import { applyPlanSheet } from './seasonplan'
 import { derbyName, isDerby } from './rivalries'
 import { pickableNations, nationByCode, nationNameIn, nationVars } from './nations'
-import { isMyClub, LAST_PLEDGE_WEEK, logDecision } from './model'
+import { isMyClub, LAST_PLEDGE_WEEK, leagueTier, logDecision } from './model'
 import { resolveCourses } from './staff'
 import { staffRiftWeek } from './staffrift'
 import { resolveCommission, scoutPostcard } from './commission'
@@ -227,8 +232,11 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
   // old save loaded mid-window, a nation too thin to reach the floor, a coach
   // appointed after the camp opened. A Test is never played with twelve men.
   fillShortNatSquad(state)
+  if (R2.matchRules) pitchInspections(state)
   const thisWeek = state.fixtures.filter(f => f.week === state.week && !f.played)
   let simmedUserFx: Fixture | null = null
+  // his club's rearranged midweek game, when the loop played it (postpone.ts)
+  let midweekMine: Fixture | null = null
   for (const fx of thisWeek) {
     const mine = isMyClub(state, fx.homeId) || isMyClub(state, fx.awayId) ||
       (state.natTeam != null && (fx.homeId === state.natTeam || fx.awayId === state.natTeam ||
@@ -241,6 +249,16 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
       continue
     }
     simMatch(state, fx, rng, false)
+    // the manager's rearranged midweek game, run by the assistant while he
+    // had the weekend one: a line in the inbox so he knows how it went
+    if (mine && fx.midweek && fx.postponedFrom != null && isMyClub(state, fx.homeId) !== isMyClub(state, fx.awayId)) {
+      const v = { home: teamShort(state, fx.homeId), away: teamShort(state, fx.awayId), hs: fx.homeScore, ascore: fx.awayScore }
+      state.news.push({
+        id: state.nextId++, week: state.week, season: state.season, type: 'general', read: false,
+        subject: tIn('en', 'news.ppPlayedSubj', v), body: tIn('en', 'news.ppPlayed', v),
+        k: 'news.ppPlayed', v, fixtureId: fx.id,
+      })
+    }
     const comp = state.comps[fx.compId]
     if (comp) {
       // A PROVINCIAL TOUR GAME IS NOT PART OF THE SERIES. It carries a `stage`
@@ -254,7 +272,10 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
         fx.tableApplied = true
       }
     }
-    if (mine) simmedUserFx = fx
+    // (a rearranged midweek game beside his weekend one is not his afternoon;
+    // it is counted below, as the assistant's Wednesday)
+    if (mine && !(fx.midweek && fx.postponedFrom != null)) simmedUserFx = fx
+    else if (mine && isMyClub(state, fx.homeId) !== isMyClub(state, fx.awayId)) midweekMine = fx
     // a breath for the screen after every match in the world (weekSteps)
     yield
   }
@@ -938,6 +959,25 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
     }
   }
 
+  // THE PLAY-OFF, TOLD THE DAY IT IS PLAYED (release2 storyGaps; overnight
+  // test: "There's no story after losing a promotion play-off"). The verdict
+  // came weeks later at the rollover; the afternoon itself had nothing.
+  if (R2.storyGaps) {
+    const po = state.fixtures.find(f => f.played && f.week === state.week && (f.stage === 'BAR' || f.stage === 'ACC') &&
+      (f.homeId === state.userClubId || f.awayId === state.userClubId))
+    if (po) {
+      const top = state.clubs[po.homeId]?.leagueId === state.comps[po.compId]?.id ? po.homeId : po.awayId
+      const mineTop = top === state.userClubId
+      const won = tieWinner(po) === state.userClubId
+      const k = mineTop ? (won ? 'news.poStayed' : 'news.poWentDown') : (won ? 'news.poWentUp' : 'news.poFellShort')
+      const v = { score: `${teamShort(state, po.homeId)} ${po.homeScore}-${po.awayScore} ${teamShort(state, po.awayId)}`, short: teamShort(state, state.userClubId) }
+      state.news.push({
+        id: state.nextId++, week: state.week, season: state.season, type: 'board', read: false,
+        subject: tIn('en', `${k}Subj`, v), body: tIn('en', k, v), k, v, fixtureId: po.id,
+      })
+    }
+  }
+
   // giant-killings: a cup upset is the sport's oldest story, and it makes
   // the back page - one a week, the biggest gap wins the ink
   {
@@ -1298,6 +1338,28 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
       { comp_k: comp?.short ? 'news.grudgeCompNamed' : 'news.grudgeCup', comp: comp?.short ?? '' })
   }
 
+  // ---- THE ASSISTANT'S WEDNESDAY (2.0, review I-3) ----
+  // A rearranged league game played midweek beside his weekend one was put on
+  // the table and nowhere else: the board, the terraces and the club's memory
+  // never saw it, so a loss cost league points with no consequence. It counts
+  // now, before the weekend's afternoon below because it came first in the
+  // week, exactly as the assistant's Saturday does: the board and the fans
+  // react, the club's history files it, and his own W-D-L is left alone
+  // because the touchline was the assistant's (the inbox line says so).
+  //
+  // KNOWN ORDER (review I-4, accepted for 2.0): the loop above simulates the
+  // Wednesday after the manager has already played Saturday live, so
+  // Saturday's knocks and tired legs reach the midweek side. Playing it at the
+  // week's opening instead would move it onto other dice and shift results;
+  // this keeps the engine as it is.
+  const weekendMine = state.fixtures.some(f => f !== midweekMine && f.week === state.week && f.played &&
+    !(f.compId === 'fr' && f.devSide) && (isMyClub(state, f.homeId) || isMyClub(state, f.awayId)))
+  if (midweekMine && weekendMine && !state.unemployed) {
+    boardReaction(state, midweekMine, true)
+    afterClubMatch(state, midweekMine)
+    scoutOpponent(state, midweekMine.homeId === state.userClubId ? midweekMine.awayId : midweekMine.homeId)
+  }
+
   // The user's match, whoever played it.
   //
   // Watched through MatchDay it arrives here `played && !tableApplied`, so the
@@ -1316,6 +1378,9 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
      (state.natTeam != null && (f.homeId === state.natTeam || f.awayId === state.natTeam ||
        (islesCoach(state) && (f.homeId === 'LIO' || f.awayId === 'LIO'))))))
     ?? simmedUserFx
+    // the rearranged midweek game when it is his only game of the week: that
+    // is his afternoon, in full
+    ?? (midweekMine && !weekendMine ? midweekMine : null)
   if (userFx) {
     // A sacked manager's old club still plays every week, and the fixture
     // still carries his old id - but the afternoon is not his. Reading it
@@ -1509,7 +1574,16 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
     // decorated manager in a real collapse still goes.
     const mine = (state.mgr?.trophies ?? []).filter(x => x.clubId === club.id)
     const silver = Math.min(3, Math.min(2, mine.filter(x => x.season >= state.season - 1).length) + Math.min(2, Math.floor(mine.length / 4)))
-    if (club.boardConfidence <= 3 && state.week > 8 && !reprieved && !honeymoon && state.boardFloorWeeks >= 3 + 3 * silver) {
+    // TWO MORE THINGS BUY THE SEASON (2.0.0, overnight balance test), behind the
+    // boardReview switch. A season the manager bought an injection: spending the
+    // board's own money in full sacked a title-winning Newcastle on the books
+    // (META MAJ-5). And the season after a top-four finish at this club, unless it
+    // has since gone down: four of eight Clermont careers were sacked straight
+    // after one.
+    const paidIn = R2.boardReview && (state.injectedThisSeason ?? 0) > 0
+    const topFour = R2.boardReview && (state.mgr?.finishes ?? []).some(f =>
+      f.season === state.season - 1 && f.clubId === club.id && f.pos <= 4 && f.leagueId === club.leagueId)
+    if (club.boardConfidence <= 3 && state.week > 8 && !reprieved && !honeymoon && !paidIn && !topFour && state.boardFloorWeeks >= 3 + 3 * silver) {
       // the mechanics live in sackManager (jobs.ts) - shared with the
       // pushed-once-too-often dismissal of the board-request escalation
       sackManager(state, 'news.sacked')
@@ -1760,17 +1834,22 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
       const bottom = sortTable(prem.table).map(r => r.teamId).pop()
       const up = champ.champion ?? sortTable(champ.table)[0]?.teamId
       if (bottom && up && bottom !== up && state.clubs[bottom] && state.clubs[up]) {
+        // AT THE CHAMPION'S GROUND (release2 playoffHome, Craig 18 Dec): the
+        // Championship winner has earned the home tie
+        const atUp = R2.playoffHome
         const fx: Fixture = {
           id: state.nextId++, compId: 'prem', round: 99, week: barWeek,
-          homeId: bottom, awayId: up, played: false,
+          homeId: atUp ? up : bottom, awayId: atUp ? bottom : up, played: false,
           homeScore: 0, awayScore: 0, homeTries: 0, awayTries: 0, stage: 'BAR',
         }
         state.fixtures.push(fx)
         state.news.push({
           id: state.nextId++, week: state.week, season: state.season, type: 'general', read: false,
-          subject: `The relegation play-off: ${teamShort(state, bottom)} v ${teamShort(state, up)}`,
-          body: `One game for a Premier Division place. ${state.clubs[bottom].name} finished bottom and get to defend their status at home; ${state.clubs[up].name} won the Championship and come to take it. Winner plays top-flight rugby next season.`,
-          k: 'news.barrage',
+          subject: atUp ? `The relegation play-off: ${teamShort(state, up)} v ${teamShort(state, bottom)}` : `The relegation play-off: ${teamShort(state, bottom)} v ${teamShort(state, up)}`,
+          body: atUp
+            ? `One game for a Premier Division place. ${state.clubs[up].name} won the Championship and have earned home advantage. ${state.clubs[bottom].name} finished bottom and must defend their place on the road. Winner plays top-flight rugby next season.`
+            : `One game for a Premier Division place. ${state.clubs[bottom].name} finished bottom and get to defend their status at home; ${state.clubs[up].name} won the Championship and come to take it. Winner plays top-flight rugby next season.`,
+          k: atUp ? 'news.barrageAtUp' : 'news.barrage',
           v: {
             a: teamShort(state, bottom), b: teamShort(state, up),
             aName: state.clubs[bottom].name, bName: state.clubs[up].name,
@@ -1780,6 +1859,16 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
       }
     }
   }
+
+  // THE ELITE 14 ACCESS MATCH (2.0.0, release2 eliteAccess; Craig, 16 Dec:
+  // "make it a thing against the league below"). The French trapdoor as the
+  // LNR runs it: the bottom club goes down and the Elite 2 champion comes up
+  // as before (rollover swapDivisions), and the 13th club now hosts the losing
+  // Elite 2 finalist in one match the week after that final, the winner in the
+  // Elite 14 next season. A new stage, 'ACC', because 'BAR' is already the
+  // six-team play-off's first round in both French leagues. The rollover reads
+  // the result (rollover/competitions.ts accessMatch).
+  if (R2.eliteAccess) scheduleAccessMatch(state)
 
   // Career milestone salutes for your own men.
   //
@@ -2292,8 +2381,11 @@ If you go, your assistant takes your national side for the duration. Nobody prep
   aiYouthHunt(state)
   aiFreeAgents(state)
   aiProspectSignings(state) // the unattached gems (hoard.ts)
+  freeAgentPoolWeek(state) // journeymen in the pool (fapool.ts, release2 freeAgentPool)
   yield
   aiSummerMarket(state)
+  // the young men lent between AI clubs, once the window shuts (ailoans.ts)
+  if (R2.aiLoans && state.week === SUMMER_SHUT) aiLoans(state)
   yield
   aiRenewals(state, rng)
   if (!state.unemployed) aiPreContractPoach(state, rng)
@@ -2464,23 +2556,64 @@ If you go, your assistant takes your national side for the duration. Nobody prep
   // the coach's camp opens the week before its window (1.9.15): a Test is
   // never played before the squad exists
   if (state.week < SEASON_WEEKS) { callUpsAhead(state, rng); openUserCampAhead(state, 1) }
+  // THE CAP AUDIT IS COMING (release2 storyGaps; overnight test: "a
+  // salary-cap fine lands with no warning"). Eight weeks and three weeks
+  // before the summer audit, a manager over the cap is told by how much, what
+  // it will cost and how to get under. Read off the wage bill, no draw.
+  if (R2.storyGaps && !state.unemployed && (state.week === SEASON_WEEKS - 8 || state.week === SEASON_WEEKS - 3)) {
+    const pos = capPosition(state, state.userClubId)
+    if (pos.over && pos.cap != null) {
+      const over = pos.bill - pos.cap
+      const repeat = (state.clubs[state.userClubId]?.capBreaches ?? 0) > 0
+      const v = { over: fmtWage(over), cap: fmtWage(pos.cap), fine: fmtMoney(Math.round(over * 3)), n: SEASON_WEEKS - state.week }
+      const k = repeat ? 'news.capWarnEmbargo' : 'news.capWarn'
+      state.news.push({
+        id: state.nextId++, week: state.week, season: state.season, type: 'board', read: false,
+        subject: tIn('en', `${k}Subj`, v), body: tIn('en', k, v), k, v,
+      })
+    }
+  }
+  // morale finds its level (moraledrift.ts, release2 moraleDrift)
+  moraleWeek(state)
   // advance
   if (state.week >= SEASON_WEEKS) {
     // the summer cap audit happens on the old season's wage bill, before the
     // rollover moves anybody on (F6)
     auditCaps(state)
     yield
+    // the leagues as they stood, to find who went down (release2 playoffHome)
+    const leagueBefore = new Map(Object.values(state.clubs).map(c => [c.id, c.leagueId]))
     rebuildSeason(state)
+    moralePreseason(state)
     // a window in the new season's first week has no week before it
     callUpsAhead(state, rng, 0)
     openUserCampAhead(state, 0)
     // and the new season's ceiling is measured from the league as it now stands
     refreshCaps(state)
+    // A RELEGATED AI CLUB TRIMS TO ITS NEW LEAGUE'S CAP STRAIGHT AWAY (18 Dec
+    // 2026). The audit runs on the old season's bill before anybody moves, so
+    // a club that went down carried top-flight wages under the lower cap for a
+    // whole season and was fined for it a summer later. With the play-off at
+    // the Championship winner's ground (playoffHome) more top-flight clubs go
+    // down, and capprobe read 16 of 123 clubs over the line after five seasons
+    // against 9 with the old venue. It trims the way the audit does, never
+    // the best eight, five men at most: a drop is a bigger gap than a year's drift.
+    if (R2.playoffHome) {
+      for (const c of Object.values(state.clubs)) {
+        const was = leagueBefore.get(c.id)
+        if (c.id === state.userClubId || !was || !c.leagueId || was === c.leagueId) continue
+        if (leagueTier(c.leagueId) > leagueTier(was)) trimToCap(state, c, 5)
+      }
+    }
   } else {
     // a loan struck to a date goes home the week it falls due (v1.2.8)
     expireLoans(state, rng)
     state.week += 1
   }
+  // MONDAY'S PITCH INSPECTIONS (postpone.ts): the new week's league fixtures
+  // on frozen or waterlogged club fields are called off and rearranged now,
+  // before the manager prepares for a game that is not going to happen
+  if (R2.matchRules) pitchInspections(state)
 
   // trim news LAST, so the 250 ceiling holds at the end of every tick - it used
   // to sit above the advance, which let the season rollover file its honours,
@@ -2531,3 +2664,48 @@ If you go, your assistant takes your national side for the duration. Nobody prep
   // the counter the save carries, after every mint this week made (1.6.4)
   state.pidNext = peekPid()
 }
+
+/** The week of the Elite 14 access match: the week after the Elite 2 final,
+ *  which is week 43 (calendar.ts PROD2_ACCESS_KO_WEEKS), clear of the summer
+ *  Test window from week 44 (validateCalendar rule 3). A season drawn before
+ *  the final moved (its final in 43) has no week for it before the window,
+ *  so it has no access match: 13th is safe that once, as in 1.9.22. */
+export const ACCESS_WEEK = 43
+export function accessWeek(state: GameState): number {
+  const ko = state.comps['prod2']?.koWeeks ?? []
+  return (ko[ko.length - 1] ?? ACCESS_WEEK) + 1
+}
+
+/** 13th in the Elite 14 v the losing Elite 2 finalist, at the Elite 14
+ *  club's ground, once that final is played (release2 eliteAccess). */
+export function scheduleAccessMatch(state: GameState): void {
+  const top = state.comps['top14']
+  const low = state.comps['prod2']
+  if (!top || !low || !RELEGATES.includes('top14') || top.table.length < 3) return
+  const week = accessWeek(state)
+  if (state.week !== week - 1 || week > ACCESS_WEEK) return
+  if (state.fixtures.some(f => f.compId === 'top14' && f.stage === 'ACC')) return
+  const final = state.fixtures.find(f => f.compId === 'prod2' && f.stage === 'F' && f.played)
+  if (!final) return
+  const winner = tieWinner(final)
+  const challenger = winner === final.homeId ? final.awayId : final.homeId
+  const order = sortTable(top.table, tableRule('top14')).map(r => r.teamId)
+  const thirteenth = order[order.length - 2]
+  if (!thirteenth || !challenger || !state.clubs[thirteenth] || !state.clubs[challenger]) return
+  const fx: Fixture = {
+    id: state.nextId++, compId: 'top14', round: 99, week,
+    homeId: thirteenth, awayId: challenger, played: false,
+    homeScore: 0, awayScore: 0, homeTries: 0, awayTries: 0, stage: 'ACC',
+  }
+  state.fixtures.push(fx)
+  const v = {
+    a: teamShort(state, thirteenth), b: teamShort(state, challenger),
+    aName: state.clubs[thirteenth].name, bName: state.clubs[challenger].name,
+  }
+  state.news.push({
+    id: state.nextId++, week: state.week, season: state.season, type: 'general', read: false,
+    subject: tIn('en', 'news.accessSubj', v), body: tIn('en', 'news.access', v),
+    k: 'news.access', v, fixtureId: fx.id,
+  })
+}
+

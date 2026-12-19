@@ -1,5 +1,6 @@
 // The pre-match screen for a Test, when you are coaching your country.
 
+import { R2 } from '../../../game/release2'
 import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../../../store'
 import { teamShort, teamUnits, rosterOf, autoSelect, availablePlayers } from '../../../game/matchEngine'
@@ -15,6 +16,8 @@ import { rowNavTr } from '../../rowNav'
 import { SPEECHES, type SpeechId, ViewPicker } from './prematch'
 import { Veil } from '../../Veil'
 import { acc } from '../../accent'
+import { readMatchPrefs, setMatchTicker, watchView } from '../../matchPrefs'
+import { canDraw } from '../../../world/device'
 import { AnalystReport, NatCaptain, NatPlanDials, WalkOut } from './TestDay'
 import { NatBand } from '../../NatOccasion'
 
@@ -54,9 +57,12 @@ export function NationPreview({ fxId }: { fxId: number }) {
   const { touch } = useStore.getState()
 
   // a Test week gets the same choice as a club week (F5)
-  const view = game.viewPref?.[fx.compId] ?? 'full'
+  // full or big moments is this device's (matchPrefs ticker, Craig 16 Dec: remembered
+  // every match); Instant result stays the career's, per competition
+  const view = watchView(game.viewPref, fx.compId)
   const setView = (v: 'full' | 'highlights' | 'instant') => {
     game.viewPref = { ...(game.viewPref ?? {}), [fx.compId]: v }
+    if (v !== 'instant') setMatchTicker(v)
     touch()
   }
 
@@ -257,6 +263,9 @@ export function NationPreview({ fxId }: { fxId: number }) {
               onClick={() => {
                 setConfirm(false)
                 if (view === 'instant') instantResult(speech ?? undefined, true)
+                // THE GROUND HAS ITS OWN WALK-OUT AND ANTHEMS (2.0): a Test watched on it goes
+                // straight there; the 1.9.20 walk-out sheet is for the classic screen only
+                else if (R2.match3d && readMatchPrefs().screen === '3d' && canDraw()) kickOff(speech ?? undefined, view)
                 else setWalk(true)
               }}>
               {t(view === 'instant' ? 'matchday.letHimTakeIt' : 'matchday.takeField')}

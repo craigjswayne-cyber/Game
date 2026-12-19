@@ -5,9 +5,13 @@ import type { Fixture, GameState } from '../model'
 import { islesCoach } from '../isles'
 
 export function userFixtureThisWeek(state: GameState): Fixture | undefined {
-  return state.fixtures.find(f =>
+  const mine = state.fixtures.filter(f =>
     f.week === state.week && !f.played &&
     (f.homeId === state.userClubId || f.awayId === state.userClubId))
+  // a rearranged game can put a midweek fixture beside the weekend one
+  // (postpone.ts): the weekend one is the manager's, the assistant takes the
+  // Wednesday and the settle plays it
+  return mine.find(f => !f.midweek) ?? mine[0]
 }
 
 /** The national side's fixture this week, when the user also coaches one.

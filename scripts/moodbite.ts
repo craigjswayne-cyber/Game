@@ -36,6 +36,7 @@ import { talkMorale } from '../src/game/teamtalk'
 import { mulberry32 } from '../src/game/rng'
 import { SEASON_WEEKS, type Fixture, type GameState, type Player } from '../src/game/model'
 import { ok, done } from './lib/probe'
+import { R2, setRelease2 } from '../src/game/release2'
 
 const QUICK = !!process.env.PROBE_QUICK
 const REPS = Number(process.env.REPS ?? (QUICK ? 10 : 20))
@@ -85,6 +86,13 @@ ok(Math.abs(after.happy - before.happy) < 4, `a content room plays as it did (${
 // ---- 2. the week --------------------------------------------------------------
 function runOf(on: boolean, res: 'W' | 'L'): number {
   moodSwitch.on = on
+  // the six results are on the record but the weeks after have no match, and
+  // 2.0's morale drift (release2 moraleDrift, moraledrift.ts) settles a squad
+  // that did not play a quarter of the way to neutral each week: a real
+  // losing run plays every week, so the drift is held off here and
+  // judged on its own (moraledrift.ts): this is the mood rules alone
+  const drift = R2.moraleDrift
+  setRelease2({ moraleDrift: false })
   const g: GameState = newGame(CLUB, 'Mood', 23)
   // six club defeats (or wins) in a row on the record, then six quiet weeks
   for (let k = 0; k < 6; k++) {
@@ -100,6 +108,7 @@ function runOf(on: boolean, res: 'W' | 'L'): number {
     processWeekAndAdvance(g)
   }
   moodSwitch.on = true
+  setRelease2({ moraleDrift: drift })
   const s = seniors()
   return s.reduce((a, p) => a + p.morale, 0) / s.length
 }

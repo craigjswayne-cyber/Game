@@ -1,4 +1,9 @@
+import { useEffect, useState } from 'react'
+import { R2 } from '../../game/release2'
 import { useStore } from '../../store'
+import { canDraw } from '../../world/device'
+import { onMatchScreen, readMatchPrefs } from '../matchPrefs'
+import { Live3D } from './matchday/Live3D'
 import { userMatchThisWeek } from '../../game/season'
 import { t } from '../../game/i18n'
 import { Live } from './matchday/Live'
@@ -9,6 +14,13 @@ export default function MatchDay() {
   const game = useStore(s => s.game)!
   const live = useStore(s => s.liveMatch)
   const { back } = useStore.getState()
+  // THE 2.0 SCREEN OR THE 1.9.20 ONE (stage 6). The ground when this phone can draw
+  // it and the manager has not picked the classic screen in Match settings; the
+  // classic screen for a match the assistant has already played (Instant Result's
+  // full-time card) and whenever the ground cannot be drawn or fetched.
+  // (release2.ts match3d off: 1.9.22's screen, always)
+  const [classic, setClassic] = useState(() => !R2.match3d || readMatchPrefs().screen === 'classic' || !canDraw())
+  useEffect(() => onMatchScreen(screen => setClassic(!R2.match3d || screen === 'classic' || !canDraw())), [])
 
   // ONE DECISION POINT, OR THE SCREEN LIES.
   //
@@ -29,7 +41,7 @@ export default function MatchDay() {
       </div>
     )
   }
-  if (live) return <Live />
+  if (live) return classic || (live.done && live.cursor >= live.events.length) ? <Live /> : <Live3D onFail={() => setClassic(true)} />
   const isClubMatch = fx.homeId === game.userClubId || fx.awayId === game.userClubId
   return isClubMatch ? <Preview fxId={fx.id} /> : <NationPreview fxId={fx.id} />
 }

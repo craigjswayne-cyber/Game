@@ -45,7 +45,8 @@
  * Run: npx vite-node scripts/adaptprobe.ts      (PROBE_QUICK: fewer reps)
  * CLUBS=toulouse,bayonne,vannes to choose the clubs (top, mid, struggling).
  */
-import { newGame } from '../src/game/newgame'
+import { newGame as newGame0 } from '../src/game/newgame'
+import { setRelease2 } from '../src/game/release2'
 import { autoSelect, simMatch } from '../src/game/matchEngine'
 import { adaptSwitch, setUpForUser } from '../src/game/oppcoach'
 import { recordTendency } from '../src/game/tendency'
@@ -53,6 +54,18 @@ import { ATK_PRESET, ATK_STYLES, DEF_STYLES, MATCHUP, applyAtkStyle, applyDefSty
 import { mulberry32 } from '../src/game/rng'
 import type { Fixture, GameState, Player, Tactic } from '../src/game/model'
 import { ok, done } from './lib/probe'
+
+/** THE SQUADS START FIT, AS EVERY FRESH WORLD DID BEFORE M8 (step 3, 15 Dec).
+ *  Every one of the thirty matches is played from a copy of a new world, so
+ *  since M8 (release2.ts fixStartCond, on from step 1) each was played with
+ *  the squads' summer condition, held for thirty weeks: a fixed one-plan
+ *  Toulouse read 11.7 points late on step 2 (no weather) and 5.6 with M8
+ *  off. In a career the summer is gone in a few weeks; the thing measured
+ *  here is the league reading a plan, so the worlds are dealt without it. */
+function newGame(...a: Parameters<typeof newGame0>) {
+  const old = setRelease2({ fixStartCond: false })
+  try { return newGame0(...a) } finally { setRelease2(old) }
+}
 
 const QUICK = !!process.env.PROBE_QUICK
 const REPS = Number(process.env.REPS ?? (QUICK ? 6 : 12))
@@ -86,6 +99,7 @@ function plan(tac: Tactic, mode: Mode, j: number) {
 }
 
 function run(clubId: string, seed: number, mode: Mode, arms: ArmId[]) {
+  setRelease2({ counterCost: false })
   const g: GameState = newGame(clubId, 'Adapt', seed)
   const me = g.clubs[clubId]
   const opps = Object.values(g.clubs).filter(c => c.leagueId === me.leagueId && c.id !== clubId && c.philosophy)
@@ -100,7 +114,13 @@ function run(clubId: string, seed: number, mode: Mode, arms: ArmId[]) {
   }
   me.tactic.userPicked = true
   const base = structuredClone(g)
-  const load = (w: GameState) => {
+  // the unread arm has no tape at all: 2.0 reads the manager's record in
+  // more places than the coach's analysis, so with a tape loaded "off" was
+  // not unread and its second fifteen drifted from its first (CI, 18 Dec).
+  // The price of changing plans (release2 counterCost) is counterprobe's to
+  // measure, and is held off in every arm here: this is the coaches' read.
+  const load = (w: GameState, arm: ArmId) => {
+    if (arm === 'off') return
     const t = structuredClone(tape)
     w.tendency = t.tendency; w.atkRun = t.atkRun; w.atkSeason = t.atkSeason; w.gameTape = t.gameTape
   }
@@ -115,7 +135,7 @@ function run(clubId: string, seed: number, mode: Mode, arms: ArmId[]) {
         const w = structuredClone(base)
         plan(w.clubs[clubId].tactic, mode, i)
         w.week = 3 + j
-        load(w)
+        load(w, arm)
         setArm(arm)
         const fx = { id: 700000 + j * 97 + r, week: w.week, homeId: home ? clubId : opp.id, awayId: home ? opp.id : clubId, compId: me.leagueId, played: false } as unknown as Fixture
         setUpForUser(w, fx)
@@ -137,7 +157,7 @@ function run(clubId: string, seed: number, mode: Mode, arms: ArmId[]) {
     const w = structuredClone(base)
     plan(w.clubs[clubId].tactic, mode, i)
     w.week = 3 + j
-    load(w)
+    load(w, 'on')
     const m = Math.round(mar.on / REPS)
     const margin = won.on * 2 > REPS ? Math.max(1, m) : Math.min(-1, m)
     recordTendency(w, { homeId: clubId, awayId: opp.id, homeScore: 20 + margin, awayScore: 20, penCalls })
@@ -227,7 +247,7 @@ for (const club of CLUBS) {
   if (top) {
     const c1 = cost(fx, 'on', 0), c2 = cost(fx, 'on', 1)
     ok(c2 > c1, `${club}: the cost of being read grows over the run (first ${c1.toFixed(1)}, second ${c2.toFixed(1)} points)`)
-    ok(c2 >= 4 && c2 <= 10, `${club}: a dominant one-plan club loses 4 to 10 points late (${c2.toFixed(1)})`)
+    ok(c2 >= 4 - 1e-9 && c2 <= 10 + 1e-9, `${club}: a dominant one-plan club loses 4 to 10 points late (${c2.toFixed(1)})`)
     ok(pct(fx.res.off.w) - pct(fx.res.on.w) < 12, `${club}: subtle, the whole run within 12 points (${pct(fx.res.on.w).toFixed(1)} against ${pct(fx.res.off.w).toFixed(1)})`)
     // (one match at REPS replays is too noisy to hold to a line: the ceiling
     // below holds the floor on three times the replays)

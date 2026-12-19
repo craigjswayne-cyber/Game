@@ -4,6 +4,7 @@
 import type { GameState, Player } from '../model'
 import { trustFactor } from '../model'
 import { standing } from '../authority'
+import { R2 } from '../release2'
 import { HT_TONES, PRE_CARRY, PRE_TONES, hotShare, logPreTalk, roomVerdict, silenceReads, silenceWeight, talkFactor, talkReads, talkSetting, type HtTone, type PreTone, type TalkRead, type TalkSetting } from '../teamtalk'
 import { t, tIn } from '../i18n'
 import { hashString } from '../rng'
@@ -16,6 +17,8 @@ import { blowFullTime, blowHalfTime } from './finalize'
 import { cameOn, fieldChanged, recomputeSideUnits } from './field'
 import { type SideCtx, layer, usedUp } from './side'
 import { type LiveCtx, pushLine, userDials } from './live'
+import { rotateLine } from './commentary'
+import { PEN_ASK } from './lines'
 import { snapStats } from './compstats'
 import { stirDice } from './day'
 import { AI_ADAPT, aiAdapt, legacyShift } from './aiadapt'
@@ -57,7 +60,7 @@ function flushAsk(state: GameState, ctx: LiveCtx): void {
   if (!a) return
   ctx.askLine = null
   const side = a.home ? ctx.home : ctx.away
-  pushLine(state, ctx, a.min, 'SUB', side, 'comm.penKickableAsk', { team: teamShort(state, side.teamId) })
+  pushLine(state, ctx, a.min, 'SUB', side, 'comm.penKickableAsk', { team: teamShort(state, side.teamId), ...(ctx.detail ? { ask_k: rotateLine(ctx, PEN_ASK, 'ask_k') } : {}) })
   const e = ctx.detail ? ctx.events[ctx.events.length - 1] : undefined
   if (e && e.k === 'comm.penKickableAsk' && ctx.decision?.fld != null) e.fld = Math.round(ctx.decision.fld)
 }
@@ -144,7 +147,7 @@ export function playHalf(state: GameState, ctx: LiveCtx) {
  *  so the room the manager reads is the room the engine hears. */
 function talkSettingFor(state: GameState, ctx: LiveCtx, mine: SideCtx, opp: SideCtx, margin?: number): TalkSetting {
   return talkSetting(paperOverall(state, mine.teamId, mine.lineup), paperOverall(state, opp.teamId, opp.lineup),
-    mine === ctx.home, !!ctx.fx.stage || ctx.derby, margin)
+    mine === ctx.home, !!ctx.fx.stage || ctx.derby, margin, ctx.fx.compId === 'fr')
 }
 
 /** How much of the room is listening, 0..1: trust earned here times the
@@ -213,6 +216,12 @@ export function openDressingRoom(state: GameState, ctx: LiveCtx, kind: PreTone |
     const msg = applyPreTalk(state, ctx, kind)
     state.preTalkLog = logPreTalk(state.preTalkLog, true)
     return msg
+  }
+  // A FRIENDLY (release2 talkReact): leaving the room to itself before a
+  // pre-season run-out is no neglect, so it is not counted with the others
+  if (R2.talkReact && ctx.fx.compId === 'fr') {
+    stirPreMatch(state, ctx, null)
+    return null
   }
   // nothing said: the side and the plan still stir the dice (a talk does it
   // in applyPreTalk, which every door to a match with words passes through)

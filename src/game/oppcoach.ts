@@ -22,9 +22,10 @@
 import { mgrReputation, type GameState } from './model'
 import { lineupFor, teamUnits } from './match/selection'
 import { hashString, mulberry32 } from './rng'
-import { kickKey, tendencyProfile, type Facet, type TendencyProfile } from './tendency'
+import { kickKey, patternOfDials, tendencyProfile, type Facet, type TendencyProfile } from './tendency'
+import { R2 } from './release2'
 import { leaguePos } from './schedule'
-import { COUNTER } from './philosophy'
+import { COUNTER, philosophyOf } from './philosophy'
 import { ATK_PRESET, ATK_STYLES, DEF_PRESET, DEF_STYLES, MATCHUP, PH_STYLES, stylesOf, type AtkStyle, type DefStyle } from './styles'
 
 export type Archetype = 'stubborn' | 'analyst' | 'reactive'
@@ -124,6 +125,83 @@ export function analystShift(state: GameState, clubId: string): AnalystShift | n
     if (Math.abs(ratio - 1) > 0.0005) layers[u] = ratio
   }
   return Object.keys(layers).length ? { layers, pull, pattern: prof.pattern } : null
+}
+
+/**
+ * ---- THE COUNTER-PICK, PRICED AND READ (release2 counterCost, 2.0.0) ----
+ *
+ * The overnight test: picking the report's counter to every opponent, week
+ * after week, won titles and never stopped working, because switching plan
+ * cost nothing and the analysts read only habits (a manager who changes
+ * everything every week has none). Two prices, both small, both his to see:
+ *
+ * A NEW PLAN IS ROUGH THE FIRST TIME. The dials moved since his last match
+ * (style, tempo, kicking and aggression, summed) cost the side a little
+ * execution in attack, defence and at the breakdown for this match: a full
+ * switch to a counter (about 60 to 100 points of dial) costs 2 to 3 per cent,
+ * a tweak nothing worth noticing, the same plan again nothing at all.
+ *
+ * THE SHARP DUGOUT SEES IT COMING. An analyst or a reactive coach facing a
+ * manager who has counter-picked in two or more of his last five matches
+ * expects the counter to his own side, and when it comes he has already
+ * planned against it: his plan is pulled toward the counter to the dials the
+ * manager is actually playing, as the analyst's homework is pulled toward the
+ * counter to a habit (analystShift), by his club's quality and never fully.
+ * A stubborn coach does not do homework. Nothing is drawn: no rng anywhere.
+ */
+const NEW_PLAN_K = 0.0003
+const NEW_PLAN_CAP = 0.03
+/** The cost of a plan new this week: a multiplier for attack, defence and the
+ *  breakdown (1 with the switch off, before three matches of tape, or with the
+ *  dials where they were). */
+export function newPlanCost(state: GameState, dials: { style: number; tempo: number; kicking: number; aggression: number }): number {
+  if (!R2.counterCost) return 1
+  const w = state.tendency ?? []
+  const last = w[w.length - 1]
+  if (!last || last.season !== state.season) return 1
+  const moved = (['style', 'tempo', 'kicking', 'aggression'] as const)
+    .reduce((a, k) => a + Math.abs((Number.isFinite(dials[k]) ? dials[k] : 50) - last[k]), 0)
+  return 1 - Math.min(NEW_PLAN_CAP, moved * NEW_PLAN_K)
+}
+
+/** How many of the manager's last five matches this season were counter-picks. */
+export function counterPicks(state: GameState): number {
+  return (state.tendency ?? []).filter(e => e.ctr && e.season === state.season).length
+}
+
+/** The sharp coach's answer to a counter he saw coming, or null. `dials` are
+ *  the manager's for this match. */
+export function counterRead(state: GameState, clubId: string, dials: { style: number; tempo: number; kicking: number; aggression: number }): AnalystShift | null {
+  if (!R2.counterCost) return null
+  const club = state.clubs[clubId]
+  if (!club) return null
+  if (archetypeOf(clubId, club.rep ?? 78) === 'stubborn') return null
+  const picks = counterPicks(state)
+  if (picks < 2) return null
+  // he only sees it coming if it is the counter to HIS side this week
+  const ph = philosophyOf(club)
+  const mine = ph ? COUNTER[ph.id] : null
+  if (!mine) return null
+  const isIt = (['style', 'tempo', 'kicking', 'aggression'] as const).every(k => Math.abs((Number.isFinite(dials[k]) ? dials[k] : 50) - mine.dials[k]) <= 6)
+  if (!isIt) return null
+  const pattern = patternOfDials({ ...dials, defLine: state.clubs[state.userClubId]?.tactic.defLine ?? 50 })
+  const counter = pattern ? COUNTER[pattern] : null
+  if (!pattern || !counter) return null
+  const skill = Math.max(0.5, Math.min(0.95, club.rep / 100))
+  const pull = skill * 0.45 * Math.min(1, picks / 3)
+  const own = club.tactic
+  const shifted = {
+    style: own.style + (counter.dials.style - own.style) * pull,
+    tempo: own.tempo + (counter.dials.tempo - own.tempo) * pull,
+    kicking: own.kicking + (counter.dials.kicking - own.kicking) * pull,
+    aggression: own.aggression + (counter.dials.aggression - own.aggression) * pull,
+  }
+  const layers: AnalystShift['layers'] = {}
+  for (const u of ['attack', 'scrum', 'breakdown', 'kicking', 'defence', 'tempo'] as const) {
+    const ratio = dialFactor(u, shifted) / dialFactor(u, own)
+    if (Math.abs(ratio - 1) > 0.0005) layers[u] = ratio
+  }
+  return Object.keys(layers).length ? { layers, pull, pattern } : null
 }
 
 /** The user's loudest current habit, for the reactive coach's live read. */

@@ -15,6 +15,8 @@ import type { TryFrom } from './scoring'
  *  tick, 20 ticks) so tactics changes and substitutions genuinely change
  *  what happens next, at any point in the game. */
 export interface LiveCtx {
+  /** 2.0: the away side is a grass side playing on an artificial pitch (a few more knocks) */
+  awayArt?: boolean
   fx: Fixture
   /** the salt of the styles' turnover hash (styleSalt), set on first use */
   stySalt?: number
@@ -149,6 +151,11 @@ export interface LiveCtx {
    *  that cannot cover the front row, or mid-match when the last trained
    *  loosehead, hooker or tighthead goes off. Read before ordering them twice. */
   uncontested?: boolean
+  /** the side or sides whose front row ran out (team ids), so a touchline
+   *  sheet says whose shortage it was rather than blaming the manager's own
+   *  bench for the other side's (QA, 6 Dec 2026). Absent on a match begun
+   *  before it was kept. */
+  uncontestedBy?: string[]
   /** a penalty just kicked to touch: whose throw the lineout is (commentary) */
   touchThrow?: { teamId: string; min: number } | null
   /** the levelling factors a sin-bin ordered, kept so the scrum can be
@@ -193,6 +200,30 @@ export interface LiveCtx {
   /** a hot afternoon (1.8.16): legs go sooner and the referee calls water
    *  breaks at the quarters. Set at kick-off from the conditions, no draw. */
   hot?: boolean
+  /** THE DAY AS IT CHANGES (2.0, elements.ts): the timeline for the eighty
+   *  minutes, the sky this tick, the mud the rain has made so far, what the
+   *  commentary has already said about it. Absent on a match begun by an
+   *  older build: one sky all day. */
+  sky?: import('./elements').DayPlan
+  skyAt?: import('./elements').Sky
+  skyKey?: number
+  /** step 3 (wxtune.ts dryRate): how wet the pitch and the ball are, the rain
+   *  or what it left, drying after it stops; and the sky's own word, which the
+   *  commentary follows while ctx.weather follows the pitch */
+  surfWet?: number
+  skyWord?: Weather
+  skySaid?: Record<string, number>
+  /** the rain as the commentary last described it (QA audit N2): falling
+   *  ('rain'), a drizzle, or not falling ('dry'); words only */
+  skyTold?: 'rain' | 'drizzle' | 'dry'
+  /** the commentary the manager heard in his last watched matches (QA audit
+   *  N3, GameState.commHeard): a bank's line he heard then is passed over
+   *  while one he has not heard is left. Words only; the dice draw as ever */
+  heard?: ReadonlySet<string>
+  mud?: number
+  /** the mud after each tick, for the world view (picture only) */
+  mudAt?: number[]
+  skyTickNow?: number
   /** every man's season figures as the first tick kicked off (1.9.21,
    *  compstats.ts), so the final whistle can file what this match added under
    *  its competition. Rebuilt by a resumed match as it replays. */

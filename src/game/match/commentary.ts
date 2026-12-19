@@ -6,6 +6,7 @@ import { clamp, hashString } from '../rng'
 import { MOVE_BY_ID, MOVE_MAKER, RED_ZONE, anyCall, callForTick, callsOf, launchOf, mixHash, moveEdge, moveFit, moveHash, moveMatchup, sayKey, type Launch } from '../moves'
 import { atkSay, defSay, moveAffinity } from '../styles'
 import { teamShort } from './selection'
+import { R2 } from '../release2'
 import type { SideCtx } from './side'
 import { DEF_HIT, DEF_SET, LATE_CHASE, LATE_HOLD, LATE_LEVEL, PBP_DEEP, PBP_MID, PBP_PHASES, PBP_RED, PBP_RUCK, PBP_WET, RESTART, SP_LINEOUT, SP_SCRUM, SP_SCRUM_UNCONTESTED, TERR_CAMPED, TERR_MIDDLE } from './lines'
 import { type LiveCtx, pushLine } from './live'
@@ -39,11 +40,48 @@ function remember(ctx: LiveCtx, k: string) {
   r.push(k)
   if (r.length > RECENT_LINES) r.shift()
 }
+/** AND NOT ONE HE HEARD LAST WEEK EITHER (QA audit N3, 16 Dec 2026). The
+ *  memory was one match long, so "Grubber in behind, and X wins the race to
+ *  it!" came up five times in seven matches and the same penalty call eleven.
+ *  ctx.heard holds the lines of the manager's last watched matches
+ *  (GameState.commHeard): of the lines not said in this match, one not heard
+ *  then is chosen while any is left. Same one draw, so neither stream moves,
+ *  and a match with nothing heard (every seeded match) picks as before. */
+function unheard<T>(ctx: LiveCtx, fresh: T[]): T[] {
+  const heard = R2.commText ? ctx.heard : undefined
+  if (!heard || !fresh.length) return fresh
+  const f = fresh.filter(x => !heard.has(x as unknown as string))
+  return f.length ? f : fresh
+}
+/** a line this match or the last ones said, for the swaps made after a draw */
+export const saidOrHeard = (ctx: LiveCtx) => R2.commText ? (k: string) => (ctx.recent ?? []).includes(k) || !!ctx.heard?.has(k) : undefined
+/** THE VERB AGREES WITH THE CALL (QA audit N4, 16 Dec 2026). "The pods with
+ *  the back door has been grinding them down": three open-play calls read as
+ *  plurals (wide carries, edge runners, pods with the back door). The two
+ *  lines that hung a verb on the call's name are said in a wording that does
+ *  not, after the draw (commText). */
+const AGREED: Record<string, string> = { 'comm.shapeTry1': 'comm.shapeTry1b', 'comm.shapeMisfire2': 'comm.shapeMisfire2b' }
+const agreed = (k: string) => (R2.commText && AGREED[k]) || k
+/** A LINE THAT CANNOT DRAW, WORDED MORE THAN ONE WAY (QA audit N3). The missed
+ *  conversion and the kickable-penalty call are read by key all over the game
+ *  (the pitch, the highlights, the penalty wait), so they keep their keys and
+ *  carry their wording as a fragment ({miss_k}, {ask_k}). Which wording: the
+ *  first this match has not used and the last matches did not, then the next
+ *  in turn. No dice at all: the calls sit where the commentary's stream
+ *  cannot be touched. */
+export function rotateLine(ctx: LiveCtx, frags: readonly string[], fieldOf: string): string {
+  if (!R2.commText) return frags[0]
+  const used = ctx.events.map(e => (e.v as Record<string, unknown> | undefined)?.[fieldOf]).filter((k): k is string => typeof k === 'string')
+  const inMatch = new Set(used)
+  const fresh = frags.filter(k => !inMatch.has(k))
+  const unheardFresh = fresh.filter(k => !ctx.heard?.has(k))
+  return unheardFresh[0] ?? fresh[0] ?? frags[used.length % frags.length]
+}
 export function said<T>(ctx: LiveCtx, xs: readonly T[]): T {
   const roll = ctx.crng()
   if (xs.length < 2 || typeof xs[0] !== 'string') return xs[Math.floor(roll * xs.length)]
   const recent = ctx.recent ?? []
-  const fresh = xs.filter(x => !(recent as readonly unknown[]).includes(x))
+  const fresh = unheard(ctx, xs.filter(x => !(recent as readonly unknown[]).includes(x)))
   const pool = fresh.length ? fresh : xs
   const pick = pool[Math.floor(roll * pool.length)]
   remember(ctx, pick as string)
@@ -73,7 +111,7 @@ export function tryLine(ctx: LiveCtx, side: SideCtx, pool: readonly string[], sc
   const before = side.score - 5 - opp.score // the try is already on the board
   const roll = ctx.crng()
   const recent = ctx.recent ?? []
-  const fresh = (xs: readonly string[]) => xs.filter(k => !recent.includes(k))
+  const fresh = (xs: readonly string[]) => unheard(ctx, xs.filter(k => !recent.includes(k)))
   let moment: readonly string[] = []
   // late AND it matters: level or within a converted try. A consolation at
   // 5-48 is not 'what a time to find the line'
@@ -311,7 +349,7 @@ export function describeMoveOutcome(state: GameState, ctx: LiveCtx, side: SideCt
   if (!ctx.detail) return
   const v = { team: teamShort(state, side.teamId), opp: teamShort(state, opp.teamId), move_k: sayKey(mv.id) }
   if (mv.gain < 0 && ctx.crng() < 0.5) {
-    if (mv.launch === 'open') colour(state, ctx, side, said(ctx, SHAPE_MISFIRE), v)
+    if (mv.launch === 'open') colour(state, ctx, side, agreed(said(ctx, SHAPE_MISFIRE)), v)
     else if (mv.maker) colour(state, ctx, side, said(ctx, MOVE_MISFIRE), { ...v, player: mv.maker.name }, mv.maker.id)
   } else if (mv.gain > 0.02 && mv.launch !== 'open' && mv.maker && ctx.crng() < 0.3) {
     colour(state, ctx, side, said(ctx, MOVE_GAIN), { ...v, player: mv.maker.name }, mv.maker.id)
@@ -364,7 +402,7 @@ export function moveTryLine(state: GameState, mt: NonNullable<LiveCtx['moveTry']
   const bank = MOVE_TRY[mt.launch]
   const move_k = sayKey(mt.id)
   if (!maker || maker.id === scorer.id) return { k: bank.self, v: { player: scorer.name, move_k } }
-  return { k: bank.lines[(min + scorer.id) % bank.lines.length], v: { player: scorer.name, maker: maker.name, move_k } }
+  return { k: agreed(bank.lines[(min + scorer.id) % bank.lines.length]), v: { player: scorer.name, maker: maker.name, move_k } }
 }
 const MOVE_TRY: Record<Launch, { self: string; lines: string[] }> = {
   lineout: { self: 'comm.moveTryLoSelf', lines: ['comm.moveTryLo1', 'comm.moveTryLo2', 'comm.moveTryLo3'] },

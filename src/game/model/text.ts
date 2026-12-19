@@ -5,7 +5,15 @@ import type { Decision, GameState, MatchEvent, NewsItem, PressItem, PressOption 
 
 /** A commentary line in the reader's language, or the English it was called in
  *  if this event predates the key. */
-export const eventText = (e: MatchEvent): string => (e.k ? t(e.k, e.v) : e.text)
+/** Lines that carry their wording as a fragment (QA audit N3: match/commentary.ts
+ *  rotateLine). A line filed before the fragment existed reads in the first
+ *  wording, which is the wording it was said in. */
+const FRAG_DEFAULT: Record<string, Record<string, string>> = {
+  'comm.conWide': { miss_k: 'comm.conWideA' },
+  'comm.penKickableAsk': { ask_k: 'comm.penAskA' },
+}
+export const eventText = (e: MatchEvent): string =>
+  (e.k ? t(e.k, FRAG_DEFAULT[e.k] ? { ...FRAG_DEFAULT[e.k], ...(e.v ?? {}) } : e.v) : e.text)
 
 /** The byline a story carries on screen, or null for the game's own voice.
  *  A proper name, the same in every language, so it is a constant rather than

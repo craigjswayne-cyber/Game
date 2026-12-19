@@ -15,6 +15,8 @@
 import type { Fixture, GameState, Tactic } from './model'
 import { clamp } from './rng'
 import { stylesOf } from './styles'
+import { R2 } from './release2'
+import { COUNTER, philosophyOf } from './philosophy'
 
 type TendencyEntry = NonNullable<GameState['tendency']>[number]
 
@@ -56,6 +58,8 @@ export function recordTendency(state: GameState, fx?: Pick<Fixture, 'homeId' | '
     // the styles played and how it went (1.9.21): what an opposing coach
     // reads when he decides whether the manager's game needs stopping
     ...(sty ? { atk: sty.atk, def: sty.def } : {}),
+    // a counter-pick: the dials the report's counter to this opponent (2.0.0)
+    ...(R2.counterCost && isCounterPick(state, t, fx) ? { ctr: true } : {}),
   }
   let margin = 0
   if (fx && fx.homeScore != null && fx.awayScore != null) {
@@ -140,7 +144,13 @@ export function tendencyProfile(state: GameState): TendencyProfile | null {
   const spread = Math.max(...DIALS.map(sd)) / 25
   const predictability = clamp(extremity * (1 - Math.min(1, spread)), 0, 1)
 
-  // which habit is loudest, in the language the COUNTER table already speaks
+  return { dials, predictability, pattern: patternOfDials(dials) }
+}
+
+/** Which habit a set of dials is loudest in, in the language the COUNTER
+ *  table already speaks (the analyst's read of a window, and since 2.0.0 the
+ *  sharp coach's read of a counter he saw coming, oppcoach.ts counterRead). */
+export function patternOfDials(dials: Pick<TendencyProfile['dials'], 'style' | 'tempo' | 'kicking' | 'aggression' | 'defLine'>): TendencyProfile['pattern'] {
   const d = (v: number) => v - 50
   const scores: [TendencyProfile['pattern'], number][] = [
     ['pack', -d(dials.style) + d(dials.aggression) * 0.5],
@@ -153,6 +163,16 @@ export function tendencyProfile(state: GameState): TendencyProfile | null {
     ['structure', -d(dials.tempo) * 0.7 - d(dials.aggression) * 0.3],
   ]
   scores.sort((a, b) => b[1] - a[1])
-  const pattern = scores[0][1] >= 12 ? scores[0][0] : null
-  return { dials, predictability, pattern }
+  return scores[0][1] >= 12 ? scores[0][0] : null
+}
+
+/** The dials are within a few points of the report's counter to the
+ *  opponent's philosophy on all four plan dials (release2 counterCost). */
+export function isCounterPick(state: GameState, t: Pick<Tactic, 'style' | 'tempo' | 'kicking' | 'aggression'>, fx?: { homeId: string; awayId?: string }): boolean {
+  if (!fx) return false
+  const oppId = fx.homeId === state.userClubId ? fx.awayId : fx.homeId
+  const ph = oppId ? philosophyOf(state.clubs[oppId]) : null
+  const c = ph ? COUNTER[ph.id] : null
+  if (!c) return false
+  return (['style', 'tempo', 'kicking', 'aggression'] as const).every(k => Math.abs((Number.isFinite(t[k]) ? t[k] : 50) - c.dials[k]) <= 6)
 }

@@ -8,7 +8,7 @@ import { simMatch } from '../src/game/matchEngine'
 import { staffWageBill } from '../src/game/staff'
 import { facLevel, FACILITY_INFO, operatingCost, weeklyCentral, type FacilityId } from '../src/game/model'
 import { commercialWeekly } from '../src/game/commercial'
-import { cashReserve, releaseBlock, releaseToBudget } from '../src/game/treasury'
+import { cashReserve, releasable, releaseBlock, releaseOutlook, releaseToBudget } from '../src/game/treasury'
 
 const SEASONS = Number(process.argv[2] ?? 4)
 const CLUB = process.argv[3] ?? 'northampton'
@@ -150,17 +150,29 @@ if (worst > 12) fails.push(`runaway wealth: one career reached ${worst.toFixed(1
   }
   const second = releaseToBudget(t)
   if (!second.ok) fails.push('the second affordable slice was refused')
-  // the third slice dips under the line, and is allowed - with the board's
-  // disquiet as its price rather than a refusal
+  // the third slice dips under the line, and is allowed. THE FLOAT IS HIS,
+  // THE RED IS THE BOARD'S (Craig, 12 Dec, M12): still in credit, the board
+  // say nothing; only a move into the red (treasury.ts releaseOutlook) costs
   const boardBefore = club.boardConfidence
+  const redBefore = releaseOutlook(t, 500_000).red
   const third = releaseToBudget(t)
   if (!third.ok) fails.push('a slice below the reserve was refused - the wall was supposed to be a line')
-  if (club.boardConfidence >= boardBefore) {
-    fails.push(`dipping under the reserve cost the board nothing (${boardBefore} -> ${club.boardConfidence})`)
+  if (redBefore === 0 && club.boardConfidence !== boardBefore) {
+    fails.push(`dipping under the float while in credit cost the board (${boardBefore} -> ${club.boardConfidence})`)
   }
   // and the pounds add up whichever side of the line they came from
   if (club.balance !== bal0 || club.budget !== bud0 + 1_500_000) {
     fails.push(`the ledger does not balance: balance ${bal0} -> ${club.balance}, budget ${bud0} -> ${club.budget} after three slices`)
+  }
+  // and a move into the red is allowed, warned and charged
+  {
+    const r = newGame('northampton', 'Treasury', 4)
+    const rc = r.clubs[r.userClubId]
+    rc.balance = 1_000_000
+    const all = releasable(r)
+    const before = rc.boardConfidence
+    if (releaseOutlook(r, all).red <= 0) fails.push('emptying a 1M account did not read as red within eight weeks')
+    else if (!releaseToBudget(r, all).ok || rc.boardConfidence >= before) fails.push(`a move into the red cost the board nothing (${before} -> ${rc.boardConfidence})`)
   }
   // the one refusal left is having nothing to move
   club.balance = 100_000

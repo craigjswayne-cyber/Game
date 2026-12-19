@@ -16,20 +16,24 @@ function week(g: GameState) {
 }
 
 describe('the pre-season checklist', () => {
-  it('shows through the friendlies and goes when they are played', () => {
+  it('shows until the first friendly and goes once it is played', () => {
     const g = newGame('northampton', 'Steps', 11)
     const mine = g.fixtures.filter(f => f.homeId === g.userClubId || f.awayId === g.userClubId)
     const first = Math.min(...mine.filter(f => f.compId !== 'fr').map(f => f.week))
     const friendlies = mine.filter(f => f.compId === 'fr' && f.week < first)
     expect(friendlies.length).toBe(3)
     expect(firstSteps(g)).not.toBeNull()
+    // GONE AFTER THE FIRST FRIENDLY (owner, 2.0.0: "your pre season should
+    // disappear after the first friendly"): shown until the club has played
     let shown = 0
     while (!preseasonOver(g)) {
-      expect(firstSteps(g)).not.toBeNull()
-      shown++
+      const played = g.fixtures.some(f => f.played && (f.homeId === g.userClubId || f.awayId === g.userClubId))
+      if (played) expect(firstSteps(g)).toBeNull()
+      else { expect(firstSteps(g)).not.toBeNull(); shown++ }
       week(g)
       expect(shown).toBeLessThan(10)
     }
+    expect(shown).toBeGreaterThan(0)
     expect(friendlies.every(f => g.fixtures.find(x => x.id === f.id)?.played)).toBe(true)
     // not every step was done (nobody signed anyone), and it is gone anyway
     expect(g.mgr.signings ?? 0).toBe(0)

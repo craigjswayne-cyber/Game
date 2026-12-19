@@ -100,6 +100,8 @@ try {
   // selling Pollock left a hole in the XV: the gate offers to repair the sheet
   await page.locator('text="Fix It & Take the Field"').waitFor({ timeout: 2500 })
     .then(() => page.click('text="Fix It & Take the Field"')).catch(() => {})
+  // the room's reaction before kick-off (2.0.0, release2 talkReact)
+  await page.locator('.talk-heard .btn.gold').click({ timeout: 4000 }).catch(() => {})
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   for (let i = 0; i < 200; i++) {
     const s = await page.evaluate(() => {

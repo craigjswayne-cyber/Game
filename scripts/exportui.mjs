@@ -193,7 +193,8 @@ try {
     await page.evaluate(() => window.rugbyStore.getState().go('saves'))
     await page.waitForSelector('text=Other Saves')
     const other = await page.locator('.content').innerText()
-    ok(/imported\b/.test(other) && /imported-2/.test(other), 'both are listed under Other Saves, ready to load')
+    // named slots since MIN-6 (16 Dec): "Imported career" and "Imported career 2"
+    ok(/Imported career(?! 2)/.test(other) && /Imported career 2/.test(other) && /Second Gaffer/.test(other) && other.includes(want.mgr), 'both are listed under Other Saves, ready to load')
     ok(errs.length === 0, `no page errors${errs.length ? ': ' + errs[0] : ''}`)
     await ctx.close()
   }

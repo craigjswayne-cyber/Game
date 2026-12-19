@@ -1,4 +1,5 @@
 import { feeSteps, stepFee, wageDown, wageStep } from '../../game/bidstep'
+import { R2 } from '../../game/release2'
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../../store'
 import { scrollContentTo } from '../pageReset'
@@ -52,6 +53,8 @@ export const offerFocus: { id: number | null } = { id: null }
  *  scout sheet's Attributes button, 1.9.12): set before go('player', id). */
 export const tabFocus: { id: number | null; tab: 'attrs' | 'career' } = { id: null, tab: 'attrs' }
 
+const signed = (x: number) => `${x >= 0 ? '+' : ''}${(Math.round(x * 10) / 10).toFixed(1)}`
+
 export default function PlayerScreen({ playerId }: { playerId: number }) {
   const game = useStore(s => s.game)!
   const touch = useStore(s => s.touch)
@@ -83,6 +86,14 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
   // the conclusion of the contract talks, shown inside the talks card
   const [talkOutcome, setTalkOutcome] = useState<string | null>(null)
   const [chatMsg, setChatMsg] = useState<string | null>(null)
+  // what the chat did to him, shown under his reply (release2 chatsBite)
+  const [chatFx, setChatFx] = useState<{ m: number; f: number } | null>(null)
+  const chat = (fn: (g: typeof game, q: typeof p) => string) => {
+    const m0 = p.morale, f0 = p.form
+    setChatMsg(fn(game, p))
+    setChatFx(R2.chatsBite ? { m: p.morale - m0, f: p.form - f0 } : null)
+    noteUse('chat'); touch()
+  }
   const [natMsg, setNatMsg] = useState<string | null>(null)
   const [talkSigned, setTalkSigned] = useState(false)
   const [bidding, setBidding] = useState(false)
@@ -445,7 +456,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
       <div className="chips">
         {/* a national coach with no club deals in caps, not fees: the money
             is a club desk's business (owner, 1.9.15) */}
-        {!natOnly && <span className="chip" title={t('player.valueTitle')}>{t('player.value')} <b>{fmtMoney(seenValue(game, p))}</b>{!mine && know < 95 && <span className="muted"> ?</span>}</span>}
+        {!natOnly && <span className="chip" title={t('player.valueTitle')}>{t('player.value')} <b>{fmtMoney(seenValue(game, p))}</b>{!mine && know < 95 && (p.clubId != null || !R2.fixFreeAgent) && <span className="muted"> ?</span>}</span>}
         {/* the ceiling as the scouts read it (1.8.2): a band that narrows as
             they watch him, nothing at all before they have */}
         {!mine && p.age <= 23 && (() => {
@@ -501,7 +512,14 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         <div className="card" style={{ ...acc('var(--gold)') }}>
           <div className="fact-label">{t('player.theOffice')}</div>
           {chatMsg
-            ? <div className="meta" style={{ fontStyle: 'italic' }}>{chatMsg}</div>
+            ? <>
+                <div className="meta" style={{ fontStyle: 'italic' }}>{chatMsg}</div>
+                {chatFx && (
+                  <div className="meta" style={{ marginTop: 4, fontWeight: 600, color: chatFx.m + chatFx.f >= 0 ? 'var(--text-positive)' : 'var(--text-negative)' }}>
+                    {t('player.chatEffect', { m: signed(chatFx.m), f: signed(chatFx.f) })}
+                  </div>
+                )}
+              </>
             : canChat(game, p)
               ? <div className="meta muted">{t(chatBudget(game) === 1 ? 'player.callHimInOne' : 'player.callHimIn', { n: chatBudget(game) })}</div>
               : <div className="meta muted">{t(p.lastChatWk === game.season * SEASON_WEEKS + game.week ? 'player.spokenAlready' : 'player.noConversations')}</div>}
@@ -509,13 +527,13 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             <div className="btn-row" style={{ marginTop: 6 }}>
               <button className="btn ghost" style={{ flex: 1 }}
                 title={t(p.form >= 6.8 ? 'player.praiseTitleGood' : 'player.praiseTitleBad')}
-                onClick={() => { setChatMsg(praisePlayer(game, p)); noteUse('chat'); touch() }}>{t('player.praiseForm')}</button>
+                onClick={() => chat(praisePlayer)}>{t('player.praiseForm')}</button>
               <button className="btn ghost" style={{ flex: 1 }}
                 title={t(p.form < 6.8 ? 'player.warnTitleGood' : 'player.warnTitleBad')}
-                onClick={() => { setChatMsg(warnPlayer(game, p)); noteUse('chat'); touch() }}>{t('player.quietWord')}</button>
+                onClick={() => chat(warnPlayer)}>{t('player.quietWord')}</button>
               {/* the safe word for a bad run (1.9.13, chats.ts armRoundPlayer) */}
               <button className="btn ghost" style={{ flex: 1 }} title={t('player.armRoundTitle')}
-                onClick={() => { setChatMsg(armRoundPlayer(game, p)); noteUse('chat'); touch() }}>{t('player.armRound')}</button>
+                onClick={() => chat(armRoundPlayer)}>{t('player.armRound')}</button>
             </div>
           )}
         </div>

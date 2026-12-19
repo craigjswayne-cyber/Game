@@ -172,8 +172,8 @@ try {
       }
       await page.locator('text="Kick Off"').first().click()
       await page.locator('.talk-modal').waitFor({ timeout: 5000 })
-      await page.click('.talk-modal .speech-tile >> nth=0')
-      try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"') } catch { /* clean sheet */ }
+      await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
+      try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch { /* clean sheet */ }
       await page.waitForSelector('.scoreboard', { timeout: 20000 })
       // TABLET ROUND (owner, 9 Oct 2026): "you can't see the commentary when it
       // shows the team and their mood unless you press Got it". The room's
@@ -218,7 +218,8 @@ try {
       // at random: answer it first, as on the phone (lib/sheet.mjs)
       await answerSheet(page)
       await tapPast(page, '.speed-controls [data-ctl="squad"]')
-      await page.waitForSelector('.squad-sheet', { timeout: 5000 })
+      // in play the bench opens at the next stoppage (2.0.0, release2 subsAtStoppage)
+      await page.waitForSelector('.squad-sheet', { timeout: 60000 })
       await page.waitForTimeout(500)
       const sh = await page.evaluate(() => { const b = document.querySelector('.squad-sheet').getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom) } })
       ok(sh.top >= 0 && sh.bottom <= d.h + 1, `match: the squad sheet fits the glass, top to bottom (${JSON.stringify(sh)} of ${d.h})`)

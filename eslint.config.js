@@ -40,4 +40,20 @@ export default tseslint.config(
       }],
     },
   },
+  // THE WORLD CODE (2.0, src/world): the 3D ground and the match view. It
+  // draws through WebGL rather than the DOM, so the accessibility rules above
+  // have nothing to read; what it needs is the TypeScript set, type-aware, so
+  // dead code, unused values and promises nobody waits on are caught.
+  ...tseslint.configs.recommendedTypeChecked.map(c => ({ ...c, files: ['src/world/**/*.ts'] })),
+  {
+    files: ['src/world/**/*.ts'],
+    languageOptions: {
+      parser: tseslint.parser,
+      parserOptions: { project: './tsconfig.app.json', tsconfigRootDir: import.meta.dirname },
+    },
+    linterOptions: { reportUnusedDisableDirectives: 'error' },
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['error', { args: 'after-used', argsIgnorePattern: '^_', caughtErrors: 'none' }],
+    },
+  },
 )

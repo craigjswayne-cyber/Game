@@ -5,7 +5,8 @@ import { useVisitState } from '../visitState'
 import { useStore } from '../../store'
 import { ATTR_KEYS, clubCode, fmtMoney, fmtWage, POS_ORDER, contractYear, type Attrs, type Player, type Pos } from '../../game/model'
 import { fineAttr } from '../../game/attributes'
-import { counterIncomingOffer, renewalDemand, respondToOffer, windowOpen } from '../../game/ai'
+import { counterIncomingOffer, freeAgentDemand, freeAgentTerm, renewalDemand, respondToOffer, windowOpen } from '../../game/ai'
+import { R2 } from '../../game/release2'
 import { askingPrice } from '../../game/transferRules'
 import { isDeadlineWeek, openDate, shutDate } from '../../game/window'
 import { LOAN_LENGTHS, LOAN_SHARES, loanHasOption, loanIn, loanMarket, loanTargets, loansIn, MAX_LOANS_IN, type LoanLength } from '../../game/loans'
@@ -140,6 +141,8 @@ export default function Transfers() {
     key: msort, desc: mdesc,
     onSort: k => { if (msort === k) setMdesc(!mdesc); else { setMsort(k as typeof msort); setMdesc(false) } },
   }
+  const faPriced = (p: Player) => !p.clubId && R2.fixFreeAgent
+  const faAsk = (p: Player) => freeAgentDemand(p, freeAgentTerm(p))
   const posCol: Col<Player> = { id: 'pos', head: t('squad.colPos'), cell: p => <PosBadge pos={p.pos} /> }
   const nameCol = (extra?: (p: Player) => ReactNode): Col<Player> => ({
     id: 'name', head: t('squad.colName'), className: 'name', sort: 'name', ascFirst: true,
@@ -179,7 +182,15 @@ export default function Transfers() {
     { id: 'club', head: t('transfers.colClub'), td: () => ({ className: 'muted' }), cell: p => (p.clubId ? clubCode(game.clubs[p.clubId]?.short ?? '') : '-') }, // a dash, not the words "Free agent" (1.9.16): they made this the widest column and pushed Value off a phone
     { id: 'ca', head: t('transfers.colAbility'), sort: 'ca', cell: p => { const ca = shownCa(game, p); return <><Stars ca={ca} />{ca != null && knowledge(game, p) < 95 && !hasSupporter() && <span className="muted">?</span>}</> } },
     { id: 'form', head: t('transfers.colForm'), align: 'right', sort: 'form', narrowHide: true, cell: p => <FormPill v={p.form} /> },
-    { id: 'value', head: t('squad.colValue'), align: 'right', sort: 'value', cell: p => fmtMoney(seenValue(game, p)) },
+    // A FREE AGENT'S PRICE IS HIS WAGE (QA audit EDGE P2, 16 Dec). With M13 every
+    // free agent lists at £0, so the value column and a sort on it told them
+    // apart not at all. He is shown, and sorted, by the wage he asks (at the
+    // length he would choose), marked as a weekly wage; on the free agents
+    // list the column says so.
+    {
+      id: 'value', head: league === 'FA' && R2.fixFreeAgent ? t('transfers.colWageAsk') : t('squad.colValue'), align: 'right', sort: 'value',
+      cell: p => (faPriced(p) ? <span title={t('transfers.faAskTitle')}>{t('transfers.faAskCell', { wage: fmtWage(faAsk(p)) })}</span> : fmtMoney(seenValue(game, p))),
+    },
   ]
 
   const results = useMemo(() => {
@@ -208,13 +219,34 @@ export default function Transfers() {
     if (persF !== 'ALL') list = list.filter(p => p.pers === persF && persKnown(game, p))
     if (traitF !== 'ALL') list = list.filter(p => p.trait === traitF && reportStage(game, p) >= 2)
     const dir = mdesc ? -1 : 1
+    // A FREE AGENT THE SCOUTS HAVE NOT SEEN IS NO BARGAIN ON PAGE 1 (Craig, 17 Dec:
+    // "it should be hard to find good free players"). His wage ask is drawn from
+    // his true ability, so on Value and Ability he sits after every row the
+    // scouts can read, by name, whichever way the column is turned.
+    const hiddenFa = (p: Player) => !p.clubId && shownCa(game, p) == null
     list.sort((a, b) => {
+      if (msort === 'value' || msort === 'ca') {
+        const ha = hiddenFa(a), hb = hiddenFa(b)
+        if (ha && hb) return a.name.localeCompare(b.name)
+        if (ha || hb) return ha ? 1 : -1
+      }
       switch (msort) {
-        case 'value': return (searchKey(game, b, 'value') - searchKey(game, a, 'value')) * dir
+        // free agents (all £0) among themselves by the wage they ask; below
+        // anyone who costs a fee, as £0 always sorted
+        case 'value': return (faPriced(a) && faPriced(b) ? faAsk(b) - faAsk(a) : searchKey(game, b, 'value') - searchKey(game, a, 'value')) * dir
         case 'age': return (a.age - b.age) * dir
         case 'name': return a.name.localeCompare(b.name) * dir
         case 'form': return (b.form - a.form) * dir
-        default: return (searchKey(game, b, 'ca') - searchKey(game, a, 'ca')) * dir
+        default: {
+          // UNSCOUTED ROWS BY NAME (overnight play test, Major 1): every "?" keyed -1,
+          // so the stable sort kept creation order and the world's first-made
+          // prospects, the hidden wonderkids, led page 1. Unknowns stay below the
+          // scouted and sort alphabetically among themselves, which says nothing.
+          const ka = searchKey(game, a, 'ca'), kb = searchKey(game, b, 'ca')
+          if (ka < 0 && kb < 0) return a.name.localeCompare(b.name)
+          if (ka < 0 || kb < 0) return ka < 0 ? 1 : -1
+          return (kb - ka) * dir
+        }
       }
     })
     return list.slice(0, 120)
@@ -229,7 +261,6 @@ export default function Transfers() {
     ? (setLoanDeal({ id, length: 'season', share: 0.5 }), setMsg(null))
     : go('player', id)
 
-  const freeCount = Object.values(game.players).filter(p => !p.clubId).length
   return (
     <>
       <div className="chips" style={{
@@ -458,21 +489,8 @@ export default function Transfers() {
         : t('transfers.marketSub', { n: results.length === 120 ? t('transfers.best120') : results.length })}>
         {t(deal === 'loan' ? 'transfers.loanMarket' : 'transfers.scoutTheMarket')}
       </SectionTitle>
-      {/* EVERYONE, OR THE MEN WITHOUT A CLUB (1.9.16). Owner: "there should be a
-          filter option in transfer for free agents". It existed as an entry in
-          the League menu inside the filter sheet, and he never found it. Its
-          first home was a gold chip beside Budget and Wage room, and he called
-          that "a weird random place": those are facts, and this is a choice.
-          So it sits here, as the first choice of what to look at, above the
-          search it narrows. */}
-      {deal !== 'loan' && (
-        <div className="fa-switch" role="radiogroup" aria-label={t('transfers.scoutTheMarket')}>
-          <button type="button" role="radio" aria-checked={league !== 'FA'} className={league !== 'FA' ? 'on' : ''}
-            onClick={() => { setLeague('ALL'); setPage(0) }}>{t('squad.everyone')}</button>
-          <button type="button" role="radio" aria-checked={league === 'FA'} className={league === 'FA' ? 'on' : ''} data-fa-chip
-            onClick={() => { setLeague('FA'); setPage(0) }}>{t('transfers.freeAgents')}&nbsp;<b>{freeCount}</b></button>
-        </div>
-      )}
+      {/* NO EVERYONE / FREE AGENTS SWITCH (Craig, 17 Dec): the list is everyone,
+          free agents included; "Free agents only" is a filter in the sheet. */}
       {/* ---- six filters, two tidy rows, nothing bigger than it needs to be ----
           These controls were three different sizes: a flex-grow search box, a
           116px select whose label "All positions" did not fit inside it, and

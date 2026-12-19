@@ -76,11 +76,11 @@ try {
   await page.locator('text="Kick Off"').first().click()
   try {
     await page.locator('.talk-modal').waitFor({ timeout: 3000 })
-    await page.click('.talk-modal .speech-tile >> text=Calm the nerves')
+    await page.click('.talk-modal .speech-tile >> text=Calm the nerves'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   } catch { /* a talk was already given */ }
   try {
     await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"')
+    await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   } catch { /* clean sheet, no ready check */ }
   await page.waitForSelector('.scoreboard', { timeout: 15000 })
 
@@ -156,25 +156,16 @@ try {
   await page.waitForTimeout(300)
   await skipTo(page, 'Continue to Results')
 
-  // THE MOMENT. The stamp is mounted for as long as the match is done, so its
-  // opacity is the only thing that says whether full time was announced at all.
+  // NO STAMP AT FULL TIME (Craig, 17 Dec, ac34965c: "full time goes straight
+  // to the review: the victory/defeat stamp is gone"). The reduced-motion
+  // guard it needed has nothing left to guard, so the check is that nothing is
+  // parked over the pitch at the whistle, with motion reduced or allowed.
   const early = await anim('.ft-stamp')
-  say(`  full-time stamp at the whistle: ${early?.name} ${early?.dur} opacity ${early?.opacity}`)
-  ok(!!early, 'the full-time stamp is on screen at all')
-  ok(!!early && early.name === 'rm-hold', 'it holds rather than collapsing to its hidden frame')
-  ok(!!early && early.opacity > 0.5, 'and it is visible when the whistle goes')
-
-  await page.waitForTimeout(3200)
-  const late = await anim('.ft-stamp')
-  say(`  and 3.2s later: opacity ${late?.opacity}`)
-  ok(!!late, 'the stamp is still mounted (nothing unmounts it - the fade is the dismissal)')
-  ok(!!late && late.opacity < 0.05, 'it has faded out, so it is not parked over the pitch')
-
-  // with motion allowed, the original animation is back
+  ok(!early, 'no full-time stamp over the pitch at the whistle (it was removed, 17 Dec)')
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   const normal = await anim('.ft-stamp')
-  say(`  with motion allowed: ${normal?.name} ${normal?.dur}`)
-  ok(!!normal && normal.name === 'ftstamp', 'motion-allowed phones still get the real stamp animation')
+  ok(!normal, 'nor with motion allowed')
+  await page.waitForSelector('text=Continue to Results', { timeout: 5000 }).then(() => ok(true, 'full time still offers the way on to the results')).catch(() => ok(false, 'full time still offers the way on to the results'))
 
   ok(errs.length === 0, `no console errors${errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''}`)
 } catch (e) {

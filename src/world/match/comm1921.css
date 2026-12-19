@@ -1,0 +1,107 @@
+/* ---- 1.9.21'S COMMENTARY OVER THE GROUND (2.0.0 release2 commentary1921) ----
+   Craig, 15 Dec: "I love the commentary style in 1.9.21 so overlay that over the
+   2.0.0 dev style." The classic screen's feed (13-live.css .comm-feed and
+   .comm-line, Live.tsx), drawn by Live3D.tsx into the ground's own commentary
+   band, which keeps its place in the layout: the camera still frames the whole
+   pitch above the band's top edge (screen.ts fit), so the stack never lies over
+   the play, only over the near stand and touchline under it.
+
+   Copied, not shared: a shadow root does not see the app's stylesheet. The rules
+   are 1.9.21's own, each line on its own solid box with no outline and no panel
+   round it, the older lines dimmed less than 1.9.21 dims them so each still reads
+   at 4.5:1 or better on its box (Craig, 15 Dec: "so you can clearly see the
+   commentary"; 22:35: "it should just be the colour box"). Only injected with the switch on. */
+
+:host(.c1921) .feed {
+  /* 1.9.21's fixed box: the same height whatever the lines say */
+  height: clamp(96px, calc(17dvh / var(--zoom, 1)), 150px);
+  margin: 0; padding: 6px 10px 2px;
+  display: block; gap: 0; overflow: hidden;
+  /* JUST THE COLOUR BOXES (Craig, 15 Dec 22:35: "The commentary box shouldn't have a
+     black outline - it should just be the colour box"). No panel, no edge: each line
+     is its own solid box (below), so it still reads clearly over the ground (Craig,
+     15 Dec 13:37: "Make this so you can clearly see the commentary"), and nothing
+     dark frames it. */
+  background: transparent;
+  border: 0;
+}
+/* 1.9.21's night colours for the lines, set here because the feed always sits on the
+   dark panel (the app's day tokens would put dark ink on it) */
+:host(.c1921) .feed { --c1921-box: #1a201e; --text-secondary: #c9d1cd; --text-primary: #eef2f0; --surface-1: #242b29; --border-strong: #4a5553; --info: #5aa9e6; }
+
+/* NO COMMENTARY AT HALF TIME, THE HOUR OR FULL TIME (Craig, 16 Dec 08:21 and 08:37:
+   "Remove commentary from the half time bit"; "put it behind a button at full time").
+   The sheets stand alone and take the room; at full time the whole commentary is a
+   sheet behind a button in the review (Live3D.tsx). In play the feed is the last
+   lines that fit whole. */
+:host(.c1921) .match:has(.tl[data-view="HT"]:not([hidden])) .feed,
+:host(.c1921) .match:has(.tl[data-view="BRK"]:not([hidden])) .feed,
+:host(.c1921.ft-open) .feed { visibility: hidden; }
+:host(.c1921.ft-open) .controls { display: none; }
+:host(.c1921) { --c1921-live: clamp(96px, calc(17dvh / var(--zoom, 1)), 150px); }
+
+.comm-feed {
+  position: relative; overflow: hidden; height: 100%;
+}
+.comm-list {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; flex-direction: column; gap: 4px;
+  will-change: transform;
+}
+.comm-line {
+  display: flex; gap: 10px; align-items: center;
+  padding: 8px 14px; border-radius: 10px;
+  /* no outline and no side stripe: the line is its box (Craig, 15 Dec 22:35) */
+  border: 0; box-shadow: none;
+  font-family: var(--body, inherit);
+  font-size: 0.875rem; line-height: 1.4;
+  color: var(--text-secondary);
+  /* an older line's own solid box (its side's tint is set on it, Comm1921.tsx) */
+  background: var(--c1921-box, #1a201e);
+  transition: background-color .2s ease, color .2s ease, opacity .2s ease;
+}
+.comm-line .min {
+  font-family: var(--cond, var(--display)); font-weight: 800; font-size: 0.9375rem;
+  color: var(--info); flex-shrink: 0; min-width: 30px;
+  font-variant-numeric: tabular-nums;
+}
+.comm-line.cur { min-height: 54px; background: var(--surface-1); color: var(--text-primary); }
+.comm-line.cur.fresh { animation: c1921-in .22s cubic-bezier(.25, .1, .25, 1) backwards; }
+/* older lines dim their words a step a line, not their box (a see-through box would
+   let the ground show through it) */
+.comm-line.old .txt { opacity: .94; }
+.comm-line.old.a2 .txt { opacity: .88; }
+.comm-line.old.a3 .txt { opacity: .82; }
+/* a line the panel has no room for whole goes rather than showing cut in half (Comm1921.tsx) */
+.comm-line.cut { visibility: hidden; }
+.comm-line.big .txt { font-weight: 700; font-size: 1rem; }
+.comm-line.tmo .txt { font-weight: 700; }
+/* the key moments by the minute's colour, on an older line (the newest line is in
+   its side's kit, the minute in its ink) */
+.comm-line.big .min, .comm-line.tmo .min { color: var(--gold); }
+.comm-line.card-y .min { color: var(--prop-yellow, #f2c230); }
+.comm-line.card-r .min { color: #ff6b5e; }
+.comm-line.inj .min { color: #ff8a7a; }
+.comm-line.kit.cur .min { color: inherit; opacity: .8; }
+/* Large commentary (Match settings), as .live-wrap.big-text has it */
+:host(:not(.small-text)) .comm-line .txt { font-size: 1rem; line-height: 1.35; }
+:host(:not(.small-text)) .comm-line.big .txt { font-size: 1.125rem; }
+:host(:not(.small-text)) .comm-line .min { font-size: 1rem; }
+@keyframes c1921-in { from { opacity: 0; } }
+/* A TRY FLASHES in its colours the other way round for about a second */
+.comm-line.try-flash, .comm-line.cur.fresh.try-flash {
+  animation: c1921-in .22s cubic-bezier(.25, .1, .25, 1) backwards, c1921-flash 1s linear;
+}
+@keyframes c1921-flash {
+  0%, 80% { background-color: var(--flash-bg); color: var(--flash-fg); }
+}
+.comm-line.try-flash .min { color: inherit; }
+:host(.still) .comm-line { transition: none; }
+:host(.still) .comm-line.cur.fresh { animation: none; }
+:host(.still) .comm-line.try-flash, :host(.still) .comm-line.cur.fresh.try-flash { animation: none; background-color: var(--flash-bg) !important; color: var(--flash-fg) !important; }
+@media (prefers-reduced-motion: reduce) {
+  .comm-line { transition: none; }
+  .comm-line.cur.fresh { animation: none; }
+  .comm-line.try-flash, .comm-line.cur.fresh.try-flash { animation: none; background-color: var(--flash-bg) !important; color: var(--flash-fg) !important; }
+  .comm-list { will-change: auto; }
+}

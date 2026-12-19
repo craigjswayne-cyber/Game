@@ -60,6 +60,12 @@ const check = async (name) => {
     const held = wraps.map(w => {
       const th = w.querySelector('th')
       if (!th) return null
+      // THE 2.0 LEAGUE TABLE PINS SIDEWAYS (release2 tablesV2, MIN-2, 16 Dec):
+      // names on the left and points on the right stay put while the figures
+      // scroll under them, so the table scrolls inside its own box, and a box
+      // that scrolls sideways is where a sticky heading sticks, not the page
+      // (CSS pins to the nearest scrolling box). It cannot hold both ways.
+      if (w.querySelector('.tv2-table') || w.closest('.tv2-scroll')) return null
       const wr = w.getBoundingClientRect()
       return {
         top: Math.round(th.getBoundingClientRect().top),
@@ -200,11 +206,11 @@ try {
   // Kick Off opens the dressing room; the speech carries on down the tunnel
   try {
     await page.locator('.talk-modal').waitFor({ timeout: 3000 })
-    await page.click('.talk-modal .speech-tile >> nth=0')
+    await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   } catch { /* no dressing room */ }
   try {
     await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"')
+    await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   } catch { /* a clean team sheet skips the ready-check */ }
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   for (const next of ['Start Second Half', 'Play the Final Quarter']) {

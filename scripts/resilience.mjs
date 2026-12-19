@@ -269,6 +269,18 @@ try {
   })
   console.log(`  .. ready check: ${twin2}`)
   await page.waitForTimeout(1200)
+  // THE ROOM'S REACTION (2.0.0, release2 talkReact): the talk is heard before
+  // kick-off and Kick off leaves the sheet; the same fat thumb on that button
+  // must start one match, not two
+  const twinHeard = await page.evaluate(() => {
+    const b = document.querySelector('.talk-heard .btn.gold')
+    if (!b) return 'no reaction sheet'
+    b.click()
+    b.click()
+    return 'both dispatched'
+  })
+  console.log(`  .. the room's reaction: ${twinHeard}`)
+  await page.waitForTimeout(1200)
   // FROM 1.8.15 INSTANT RESULT STOPS AT THE FULL-TIME CARD, and the week turns
   // on Continue to Results - the same twin tap, on the button that turns it
   const twin3 = await page.evaluate(() => {
@@ -317,6 +329,8 @@ try {
   await page.click('.submenu-item >> text=Save / Load Game')
   await page.waitForSelector('text=Save Slots', { timeout: 8000 })
   await page.click('button.slot-act >> text=/^Save$/ >> nth=0')
+  // Slot A holds an earlier career here, so 2.0.0 asks before saving over it (M3): yes
+  await page.locator('[data-sv-yes]').click({ timeout: 3000 }).catch(() => {})
   await page.waitForSelector('.save-warn', { timeout: 20000 })
   check(/Could not save/.test(await page.textContent('.card') ?? ''), 'and the Saves screen says so where you asked for the save')
   const warn = await page.textContent('.save-warn')

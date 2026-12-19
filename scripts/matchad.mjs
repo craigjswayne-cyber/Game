@@ -129,11 +129,11 @@ try {
   try {
     await page.locator('.talk-modal').waitFor({ timeout: 3000 })
     ok(!(await slotUp()), 'no banner over the dressing-room team talk')
-    await page.click('.talk-modal .speech-tile >> text=Calm the nerves')
+    await page.click('.talk-modal .speech-tile >> text=Calm the nerves'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   } catch { /* no dressing room */ }
   try {
     await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"')
+    await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   } catch { /* straight down the tunnel */ }
 
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
@@ -170,6 +170,8 @@ try {
   const squad = page.locator('.speed-controls [data-ctl=squad]')
   if (await squad.count()) {
     await squad.first().click()
+    // in play the bench opens at the next stoppage (2.0.0, release2 subsAtStoppage)
+    await page.waitForSelector('.squad-sheet', { timeout: 60000 }).catch(() => {})
     await page.waitForTimeout(400)
     ok(!(await slotUp()), 'no banner while the squad sheet is open for a sub')
     await page.keyboard.press('Escape')

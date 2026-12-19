@@ -177,8 +177,8 @@ try {
   if (atKick) {
     await tap('text="Kick Off"')
     await page.locator('.talk-modal').waitFor({ timeout: 6000 }).catch(() => {})
-    await tap('.talk-modal .speech-tile >> nth=0')
-    await tap('text="Take the Field"')
+    await tap('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
+    await tap('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
     await page.waitForSelector('.scoreboard', { timeout: 20000 }).catch(() => {})
     // let a few minutes run, then reload
     await tap('.speed-controls .btn >> nth=0')

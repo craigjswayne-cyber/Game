@@ -17,6 +17,7 @@
  * The same body is the Transfer Centre's Scouting tab, so the two can never
  * disagree; this page is the door to it from the Hub.
  */
+import { R2 } from '../../game/release2'
 import { useEffect, useState } from 'react'
 import { useStore } from '../../store'
 import { clubCode, fmtMoney, fmtWage, newsBody, newsSubject, POS_ORDER, weekDate, weeksBetween100, type GameState, type Player, type Pos } from '../../game/model'
@@ -210,7 +211,7 @@ export function ScoutSheet({ playerId, onClose }: { playerId: number; onClose: (
       <div className="card scout-facts">
         <div className="scout-fact"><span className="muted">{t('scouting.current')}</span><Stars ca={rec || shownCa(game, p) != null ? cur : null} /></div>
         <div className="scout-fact"><span className="muted">{t('scouting.potential')}</span><Stars ca={pot} /></div>
-        {!ours && <div className="scout-fact"><span className="muted">{t('scouting.value')}</span><b>{t('scouting.about', { fee: fmtMoney(seenValue(game, p)) })}</b></div>}
+        {!ours && <div className="scout-fact"><span className="muted">{t('scouting.value')}</span><b>{p.clubId == null && R2.fixFreeAgent ? fmtMoney(0) : t('scouting.about', { fee: fmtMoney(seenValue(game, p)) })}</b></div>}
         <div className="scout-fact"><span className="muted">{t('scouting.wage')}</span><b>{fmtWage(p.wage)}{t('common.perWeek')}</b></div>
         <div className="meta muted" style={{ fontSize: '0.6875rem', marginTop: 4 }}>{t(rec ? 'scouting.starsNote' : 'scouting.starsFile')}</div>
       </div>

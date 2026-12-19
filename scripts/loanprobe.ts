@@ -84,7 +84,11 @@ function loanInvariants(g: GameState, when: string) {
     if (p.loanFrom) {
       if (!g.clubs[p.loanFrom]) return breach(`${when}: ${p.name} is on loan from ${p.loanFrom}, which is not a club`)
       if (p.loanFrom === p.clubId) return breach(`${when}: ${p.name} is on loan from the club he plays for`)
-      if (p.clubId !== g.userClubId) return breach(`${when}: ${p.name} is on loan from ${p.loanFrom} but registered at ${p.clubId}`)
+      // since 2.0.0 AI clubs lend to each other (ailoans.ts, release2 aiLoans):
+      // a man on loan from one club may be at any other, but he must be on that
+      // club's books and on nobody else's
+      if (!p.clubId || !g.clubs[p.clubId]?.players.includes(p.id)) return breach(`${when}: ${p.name} is on loan from ${p.loanFrom} but on no club's books at ${p.clubId}`)
+      if (g.clubs[p.loanFrom].players.includes(p.id)) return breach(`${when}: ${p.name} is on loan but still on ${p.loanFrom}'s books`)
       if (p.loanUntil != null && p.loanUntil <= absWeek(g.season, g.week)) {
         return breach(`${when}: ${p.name}'s loan expired at ${p.loanUntil} and he is still here`)
       }

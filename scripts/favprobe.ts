@@ -28,6 +28,7 @@
  *
  *   npx vite-node scripts/favprobe.ts      (PROBE_QUICK=1: 300 matches; else 1,000)
  */
+import { RELEASE2_DEFAULTS, setRelease2 } from '../src/game/release2'
 import { newGame } from '../src/game/newgame'
 import { simMatch } from '../src/game/matchEngine'
 import { rosterOf } from '../src/game/match/selection'
@@ -73,6 +74,9 @@ const MATCH_K0 = MATCH_K.k
 function pool(off: Off, withReplay = false, rep = 0): Row[] {
   const out: Row[] = []
   REF_HOOK.neutral = !!off.ref
+  // 2.0.0: the weather is also the day through the match (release2.ts matchRules,
+  // the conditions engine): without the weather, without that too
+  setRelease2({ matchRules: RELEASE2_DEFAULTS.matchRules && !off.wx })
   MATCH_K.k = off.tac ? 0 : MATCH_K0
   DOG_PLAN.on = !off.tac
   for (const [club, seed] of WORLDS) {

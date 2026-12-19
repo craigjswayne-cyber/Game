@@ -284,11 +284,11 @@ try {
   try {
     await page.locator('.talk-modal').waitFor({ timeout: 3000 })
     await shot('07b-dressing-room')
-    await page.click('.talk-modal .speech-tile >> nth=0')
+    await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   } catch { /* no dressing room */ }
   try {
     await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"')
+    await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   } catch { /* straight to the tunnel */ }
   await page.waitForSelector('.scoreboard', { timeout: 15000 })
   await page.waitForTimeout(1500)

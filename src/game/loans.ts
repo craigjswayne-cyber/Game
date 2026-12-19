@@ -335,7 +335,9 @@ const cap1 = (s: string) => s[0].toUpperCase() + s.slice(1)
  */
 export function returnLoanIn(state: GameState, p: Player, rng: () => number, week = state.week, early = false): void {
   if (!p.loanFrom || !state.clubs[p.loanFrom]) return
-  const user = state.clubs[state.userClubId]
+  // the club he is at: the manager's, or an AI borrower's (ailoans.ts)
+  const user = state.clubs[p.clubId ?? ''] ?? state.clubs[state.userClubId]
+  const mine = user.id === state.userClubId
   user.players = user.players.filter(id => id !== p.id)
   user.tactic.lineup = user.tactic.lineup.map(id => (id === p.id ? null : id))
   if (user.captain === p.id) user.captain = null
@@ -347,9 +349,18 @@ export function returnLoanIn(state: GameState, p: Player, rng: () => number, wee
   p.loanShare = undefined
   p.loanOpt = undefined
   p.loanApps = undefined
+  // an academy man lent between AI clubs goes back into his academy, unless
+  // he has aged out of it while away (the summer sweep releases or graduates
+  // scholars at 21 and he was not there for it): then he comes home a senior
+  // (acadgate: no AI club carries a 22-year-old scholar)
+  const backToAcademy = p.age <= 20
+  if (p.loanAcad) { p.acad = backToAcademy; p.loanAcad = undefined }
+  if (p.loanYouth) { p.youth = backToAcademy; p.loanYouth = undefined }
   // the growth is the payoff of a loan that ran its course; one cut short
   // pays none, and draws nothing from the stream
   if (!early && p.ca < p.pa) p.ca = clamp(p.ca + 1 + Math.floor(rng() * 3), 1, p.pa)
+  // a loan between two AI clubs goes home without a word to the manager
+  if (!mine) return
   if (early) {
     const v = { player: p.name, club: state.clubs[p.clubId]?.short ?? '' }
     state.news.push({

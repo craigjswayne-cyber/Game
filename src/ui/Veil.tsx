@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 /**
@@ -17,9 +17,13 @@ import { createPortal } from 'react-dom'
  * and Escape clicks the top veil, which is the same tap a thumb makes.
  */
 /* eslint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- the veil is a tap-outside-to-close backdrop and Escape closes it (a11y.ts); the box only swallows taps inside the sheet so it stays open. Neither is a control: the sheet has its own buttons. */
-export function Veil({ onClose, className = 'modal-veil', boxClassName = 'modal', role, label, portal = true, children }: {
+export function Veil({ onClose, className = 'modal-veil', boxClassName = 'modal', role, label, portal = true, settleMs = 0, children }: {
   /** what a tap on the veil (or Escape, via a11y.ts) does */
   onClose: () => void
+  /** A tap on the veil this soon after the sheet opened is the second half of a
+   *  double tap on whatever opened it, not an answer (EDGE P3: a double tap on
+   *  Save over a used slot opened the warning and closed it again). Ignored. */
+  settleMs?: number
   /** the veil's class: `modal-veil`, or the hub menu's and the tutorial's own */
   className?: string
   /** the box's class: `modal` plus the sheet's own, or another box entirely */
@@ -51,8 +55,9 @@ export function Veil({ onClose, className = 'modal-veil', boxClassName = 'modal'
   portal?: boolean
   children: ReactNode
 }) {
+  const opened = useRef(Date.now())
   const veil = (
-    <div className={className} onClick={onClose}>
+    <div className={className} onClick={() => { if (settleMs <= 0 || Date.now() - opened.current >= settleMs) onClose() }}>
       <div className={boxClassName} role={role} aria-label={label} onClick={e => e.stopPropagation()}>
         {children}
       </div>

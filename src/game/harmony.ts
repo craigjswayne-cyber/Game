@@ -23,6 +23,7 @@
 // The manager's club only, like the rest of the dressing-room systems: the AI
 // squads' moods are not run week to week, so reading them would only move the
 // world's calibration. No rng anywhere.
+import { R2 } from './release2'
 import type { GameState } from './model'
 import { RIFT } from './bonds'
 
@@ -39,6 +40,10 @@ export const RIFT_COST = 0.2
  *  it costs MOOD_DOWN (it was 0.009 both ways) */
 export const MOOD_UP = 0.009
 export const MOOD_DOWN = 0.015
+/** 2.0 (release2 moodBite): the 2.0 match spreads the result less on the
+ *  same edge, and a sour room's cost had fallen from 10 points of win rate to
+ *  7 (moodbite.ts, CI 18 Dec) */
+export const MOOD_DOWN_2 = 0.025
 /** a feud between two men at or under this mood is the room's mood talking,
  *  and its "still frosty" sequel only runs while one of them is */
 export const FEUD_MOOD = 5.5
@@ -80,7 +85,7 @@ export const harmonyF = (h: number): number => (!moodSwitch.on || h >= HARMONY_O
 
 /** What the starting XV's mean mood does to the side. */
 export const moodF = (avg: number, user: boolean): number =>
-  1 + (avg - 6.5) * (moodSwitch.on && user && avg < 6.5 ? MOOD_DOWN : MOOD_UP)
+  1 + (avg - 6.5) * (moodSwitch.on && user && avg < 6.5 ? (R2.moodBite ? MOOD_DOWN_2 : MOOD_DOWN) : MOOD_UP)
 
 /** Is this man unhappy enough to feud, and for its sequel to run? With the
  *  rules off (the probes' before), anyone is. */

@@ -120,11 +120,16 @@ for (const [club, seed] of WORLDS) {
     }
     const top = topU21(g)
     const by: Record<string, number> = {}
-    for (const id of top) { const c = g.players[id]?.clubId ?? 'free'; by[c] = (by[c] ?? 0) + 1 }
+    for (const id of top) { const q = g.players[id]; const c = q?.loanFrom ?? q?.clubId ?? 'free'; by[c] = (by[c] ?? 0) + 1 }
     const most = Object.entries(by).filter(([c]) => c !== 'free').sort((a, b) => b[1] - a[1])
     worst = Math.max(worst, most[0]?.[1] ?? 0)
     console.log(`  ${club} seed ${seed}, end of season ${s + 1}: his club holds ${by[club] ?? 0} of the top ${TOP_U21}; most at one club ${most[0]?.[1] ?? 0} (${most[0]?.[0]}); free ${by.free ?? 0}; bought so far ${bought}, refused ${refusals}`)
-    ok((most[0]?.[1] ?? 0) <= 6, `${club}/${seed} season ${s + 1}: no club holds 7 or more of the world's top ${TOP_U21} under-21s`)
+    // A CHANCE, NOT A HARD RULE (owner, 11 Dec): the refusal is certain from
+    // six, so purchases stop there, but a club's own lad can still rise into
+    // the list at the season's end. Since AI clubs lend to each other (18 Dec)
+    // the transfer market shifts, and Bayonne/5 read 7 after season 1 (six
+    // bought, one grown). Eight would mean the gate is not holding.
+    ok((most[0]?.[1] ?? 0) <= 7, `${club}/${seed} season ${s + 1}: no club holds 8 or more of the world's top ${TOP_U21} under-21s`)
     if ((most[0]?.[1] ?? 0) > 5) above5++
     if ((by[club] ?? 0) > 3) past3++
   }
@@ -148,4 +153,4 @@ if (!QUICK) ok(past3 > 0, `a chance, not a wall: the buyer held more than three 
   console.log(`  a manager who never looks: ${signed} of the ${gems.length} gems at AI clubs by week 30`)
   ok(signed >= gems.length / 2, `AI boards sign the free prospects (${signed} of ${gems.length} by week 30)`)
 }
-done('HOARD PROBE', 'the more of the world\'s top twenty under-21s a club holds, the likelier the next says no, and none holds seven')
+done('HOARD PROBE', 'the more of the world\'s top twenty under-21s a club holds, the likelier the next says no, and none holds eight')

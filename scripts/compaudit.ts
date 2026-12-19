@@ -296,7 +296,9 @@ function play(run: Run) {
             () => `${bar.homeId} v ${bar.awayId}, bottom ${down}, champion ${up}`)
         }
         const moved = Object.values(g.clubs).filter(c => leagueOf.get(c.id) !== c.leagueId)
-        check(moved.length <= 6, `${tag0} season ${season}: only the swapped clubs changed league`, () => moved.map(c => `${c.id} ${leagueOf.get(c.id)}->${c.leagueId}`).join(', '))
+        // two swaps in England and up to two in France: the Elite 14 access
+        // match (release2 eliteAccess, 16 Dec) can send the 13th down as well
+        check(moved.length <= 8, `${tag0} season ${season}: only the swapped clubs changed league`, () => moved.map(c => `${c.id} ${leagueOf.get(c.id)}->${c.leagueId}`).join(', '))
       } else {
         // THE WOMEN'S GAME GOES UP AND DOWN TOO (1.9.19). It was ringfenced
         // and this audit said so. Bottom of each top flight for the champion

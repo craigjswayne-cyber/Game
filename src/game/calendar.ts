@@ -47,6 +47,7 @@
  * different, existing teams.
  */
 import { W, type Gender } from './gender'
+import { R2 } from './release2'
 
 const SEASON_LEN = 48
 
@@ -200,8 +201,16 @@ export const BARRAGE_WEEK = 42
  *  twice). Four clubs only: there is no free week for a bigger bracket. */
 const CHAMP_KO_WEEKS = [39, 40]
 
+/** The Elite 2's play-offs a week earlier when the Elite 14 access match is
+ *  on (release2 eliteAccess): barrage 40, semi-finals 41, final 42, so the
+ *  losing finalist meets the Elite 14's 13th in week 43, before the summer
+ *  Test window opens in 44 (validateCalendar rule 3; QA E1, 16 Dec). No other
+ *  club competition shares an Elite 2 club, so week 41 is free for them. */
+const PROD2_ACCESS_KO_WEEKS = [40, 41, 42]
+
 export function playoffWeeksFor(playoffTeams: number, leagueId = ''): number[] {
   if (leagueId === 'champ') return CHAMP_KO_WEEKS
+  if (leagueId === 'prod2' && R2.eliteAccess) return PROD2_ACCESS_KO_WEEKS
   if (leagueId === 'mrc') return MRC_PLAYOFF_WEEKS
   return playoffTeams > 4 ? [40, 42, 43] : [42, 43]
 }

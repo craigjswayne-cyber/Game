@@ -34,6 +34,7 @@
 import type { GameState } from './model'
 import { sortTable } from './schedule'
 import { tIn } from './i18n'
+import { R2 } from './release2'
 
 export const STANDING_MAX_UP = 6
 export const STANDING_MAX_DOWN = -3
@@ -89,4 +90,33 @@ export function applyStanding(state: GameState): void {
     id: state.nextId++, week: state.week, season: state.season, type: 'board', read: false,
     subject: tIn('en', `${k}Subj`, v), body: tIn('en', k, v), k, v,
   })
+}
+
+/**
+ * EVERY CLUB'S NAME MOVES A LITTLE (release2 aiMarket; QA M5, 16 Dec). Above,
+ * only the manager's club moved, so across 123 clubs reputation changed by
+ * 0.17 a season on average and the same clubs won year after year: a club
+ * that overachieved could not attract better men, and one that collapsed kept
+ * its pull. With the switch every other club moves too, more gently than the
+ * manager's (the leagues and budgets were balanced against these numbers):
+ * three to five places better than its name +1, six or more +2; three to five
+ * worse -1, six or more -2; a top-flight title +1; between 30 and 92. Run
+ * where applyStanding runs, off the same final tables, no draw.
+ */
+export function applyWorldStanding(state: GameState): void {
+  if (!R2.aiMarket) return
+  for (const comp of Object.values(state.comps)) {
+    if (comp.type !== 'league' || !comp.table?.length) continue
+    const order = sortTable(comp.table).map(r => r.teamId).filter(id => state.clubs[id])
+    order.forEach((id, i) => {
+      if (id === state.userClubId && !state.unemployed) return
+      const club = state.clubs[id]
+      const pos = i + 1
+      const expected = 1 + order.filter(o => o !== id && (state.clubs[o]?.rep ?? 0) > club.rep).length
+      const over = expected - pos
+      let delta = over >= 6 ? 2 : over >= 3 ? 1 : over <= -6 ? -2 : over <= -3 ? -1 : 0
+      if (comp.champion === id && !SECOND_TIERS.some(t => comp.id.endsWith(t))) delta += 1
+      club.rep = Math.max(30, Math.min(92, club.rep + delta))
+    })
+  }
 }

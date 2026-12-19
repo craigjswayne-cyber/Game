@@ -133,7 +133,7 @@ export function applyAdminPenalties(comp: Competition, state?: GameState) {
  * Test match, which is a perfectly ordinary result and sometimes a famous one,
  * had three points added to one side by a coin weighted on squad strength.
  */
-export const KO_STAGES = new Set(['R16', 'QF', 'SF', 'BRZ', 'F', 'BAR'])
+export const KO_STAGES = new Set(['R16', 'QF', 'SF', 'BRZ', 'F', 'BAR', 'ACC'])
 export function isKnockoutTie(fx: Fixture): boolean {
   return !!fx.stage && KO_STAGES.has(fx.stage)
 }

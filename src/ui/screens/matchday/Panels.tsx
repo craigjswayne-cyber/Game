@@ -1,14 +1,16 @@
 // The half-time word from the assistant and the kickable-penalty decision.
 
+import { R2 } from '../../../game/release2'
 import { useStore } from '../../../store'
 import { goalKicker, teamShort, refFor } from '../../../game/matchEngine'
-import { markAdj, penMark } from '../../../game/match/kicking'
+import { longKickAdj, markAdj, penMark } from '../../../game/match/kicking'
 import { halfTimeHints } from '../../../game/conditions'
 import { LEVERS, buildEvidence, halfSides, htEvidence, type WhyCause } from '../../../game/evidence'
 import { SLIDER_INFO } from '../../../game/tactics'
 import { t } from '../../../game/i18n'
 import { Glyph } from '../../glyphs'
 import { acc } from '../../accent'
+import { feel } from '../../audio'
 
 /** THE ASSISTANT'S WORD AT HALF TIME (1.8.2 depth): one or two plain lines
  *  read off what the first forty did against the referee and the day
@@ -75,7 +77,7 @@ export function DecisionPanel() {
   const d = ctx.decision
   const mark = penMark(ctx, mine, d?.wide ?? 0, d?.fld ?? ctx.field)
   const acrossM = Math.round(Math.abs(mark.wide))
-  const adj = markAdj(mark)
+  const adj = markAdj(mark) + longKickAdj(mark)
   const markLine = t(acrossM < 5 ? 'matchday.penMarkFront' : mark.wide < 0 ? 'matchday.penMarkLeft' : 'matchday.penMarkRight', { dist: mark.dist, wide: acrossM })
   const markWord = t(adj >= 0.04 ? 'matchday.penMarkEasy' : adj <= -0.1 ? 'matchday.penMarkHard' : 'matchday.penMarkFair')
 
@@ -99,7 +101,8 @@ export function DecisionPanel() {
     <div className="card" data-pen-call style={{ margin: '12px 0', ...acc('var(--danger)') }}>
       <h3 style={{ fontSize: '1rem' }}>{t('matchday.penCall')}</h3>
       <div className="meta" style={{ marginBottom: 8 }}>
-        {t('matchday.penScore', { home: teamShort(game, mine.teamId), hs: mine.score, as: opp.score, away: teamShort(game, opp.teamId) })}
+        {/* home first, as the scoreboard reads (QA MIN-3); "1 ahead" says whose call it is */}
+        {t('matchday.penScore', { home: teamShort(game, ctx.home.teamId), hs: ctx.home.score, as: ctx.away.score, away: teamShort(game, ctx.away.teamId) })}
         {diff < 0 ? t('matchday.penBehind', { n: -diff }) : diff > 0 ? t('matchday.penAhead', { n: diff }) : t('matchday.penLevel')}
         {t('matchday.penMin', { min: ctx.lastMin })}
       </div>
@@ -109,7 +112,7 @@ export function DecisionPanel() {
       <div style={{ display: 'grid', gap: 8 }}>
         {options.map(o => (
           <button key={o.id} className="btn ghost" style={{ textAlign: 'left', padding: '10px 12px', display: 'flex', gap: 10, alignItems: 'center' }}
-            onClick={() => decide(o.id)}>
+            onClick={() => { decide(o.id); if (R2.match3d) feel('decision') }}>
             <span style={{ fontSize: '1.25rem' }}><Glyph name={o.icon} /></span>
             <span>
               <b style={{ display: 'block', fontSize: '0.875rem' }}>{o.name}</b>

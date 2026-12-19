@@ -382,6 +382,9 @@ export interface Player {
   poty?: number
   /** in the academy squad - hidden from first-team auto-selection until promoted */
   acad?: boolean
+  /** release2 freeAgentPool (fapool.ts): the absolute week he was first seen
+   *  without a club; a long-unsigned journeyman retires from it */
+  faSince?: number
   /** The season he joined an academy, as an intake scholar (1.8.1). The summer
    *  decision reads it: a first-year is signed or released at the end of his
    *  first season. Absent on anybody who arrived before it was stamped. */
@@ -425,6 +428,11 @@ export interface Player {
   loanCa?: number
   /** parent club when this player is on loan AT the user's club */
   loanFrom?: string | null
+  /** an academy man lent between AI clubs (ailoans.ts): he plays as a senior
+   *  at the borrower and goes back into his academy when he comes home */
+  loanAcad?: boolean
+  /** ...and was on the academy's youth list (youth) before he went */
+  loanYouth?: boolean
   /** absolute week (season * SEASON_WEEKS + week) a loan-in ends early;
    *  absent = the end of the season, as every loan was before v1.2.8 */
   loanUntil?: number
@@ -492,6 +500,14 @@ export interface Player {
 }
 
 export interface Club {
+  /** the clash between this side's plan and its philosophy that it is
+   *  getting used to, and the absolute week it began (philclash.ts) */
+  clash?: {
+    sig: string; since: number
+    /** release2 philClashFair: matches played under it, the absolute week of
+     *  the last, its season, the fixture last counted, and who has played it */
+    n?: number; last?: number; season?: number; fx?: number; seen?: number[]
+  }
   id: string
   name: string
   short: string
@@ -585,7 +601,15 @@ export interface Club {
   playbook?: Playbook
   /** bricks and mortar: levels 0-5 per facility, set from the club's standing */
   facilities?: Partial<Record<FacilityId, number>>
+  /** HOW THE GROUND IS BUILT (2.0, The Estate in your club's style, estatestyle.ts):
+   *  brick, timber or concrete for the clubhouse, the estate's buildings, the gate
+   *  and the stands. Looks only: nothing the engine, the books or the board reads.
+   *  Absent: the ground as built (standard), which every save before it reads as. */
+  estateStyle?: EstateStyle
 }
+
+/** the architecture a club's ground is built in (estatestyle.ts) */
+export type EstateStyle = 'standard' | 'brick' | 'timber' | 'concrete'
 
 export interface Tactic {
   style: number      // 0 forwards-oriented .. 100 expansive
@@ -764,6 +788,12 @@ export interface Fixture {
    *  place: set at creation by finalVenue(), it overrides the stadium line,
    *  the gate and home advantage */
   venue?: FinalVenue
+  /** CALLED OFF AND REARRANGED (2.0, postpone.ts): the week the fixture was
+   *  first meant to be played in. Set once, the first time it moves, so a game
+   *  called off twice still remembers its original Saturday. */
+  postponedFrom?: number
+  /** why it moved: a frozen pitch or a waterlogged one */
+  postponedWhy?: 'frozen' | 'waterlogged'
 }
 
 /** A neutral showpiece ground for a final. */
@@ -1336,6 +1366,12 @@ export interface GameState {
    *  books.ts). Optional: an older save opens its books the first week it plays. */
   books?: import('../books').SeasonBooks
   booksPrev?: import('../books').SeasonBooks
+  /** The coaching philosophy chosen on the new-career screen (a
+   *  tactics.ts COACHING_STYLES id), the manager's for the whole career.
+   *  A game plan that pulls against it confuses the side until it is used
+   *  to it (philclash.ts, Craig 12 Dec). Absent on an older save, which
+   *  plays exactly as before. */
+  mgrStyle?: string
   /** what the dressing room makes of you, 0-100. Optional so old saves load. */
   mgrTrust?: number
   /** the manager's backstory, chosen at career creation (18B) */
@@ -1503,6 +1539,11 @@ export interface GameState {
   analyst?: import('../analyst').AnalystRead | null
   /** how often following his read has paid off */
   analystRecord?: { right: number; wrong: number }
+  /** THE COMMENTARY HE HAS HEARD LATELY (QA audit N3, 16 Dec 2026): the
+   *  commentary keys of the manager's last two watched matches, newest last,
+   *  so the next one reaches for lines he has not just heard (match/live.ts
+   *  heard). Words only; an older save without it starts empty. */
+  commHeard?: string[][]
   /** the Matchday game plan already applied to this fixture, and how many of
    *  its reads, so the button cannot stack the same nudges twice (1.8.1) */
   planApplied?: { fx: number; n: number }
@@ -1857,7 +1898,10 @@ export interface GameState {
   tendency?: { season: number; week: number; style: number; tempo: number; kicking: number; aggression: number; defLine: number; defWidth: number
     /** the attacking and defensive styles played, and the result (1.9.21,
      *  oppcoach.ts counterStyle): absent on entries written before them */
-    atk?: string; def?: string; res?: 'W' | 'D' | 'L' }[]
+    atk?: string; def?: string; res?: 'W' | 'D' | 'L'
+    /** the dials were the counter to that opponent's philosophy (release2
+     *  counterCost, oppcoach.ts counterRead): absent before 2.0.0 */
+    ctr?: boolean }[]
   /** THE HABIT (1.9.21, oppcoach.ts counterStyle): the attacking style of the
    *  manager's last club match, how many club matches in a row he has played
    *  it, and how many of those he won. A change of attack starts it again,

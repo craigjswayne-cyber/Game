@@ -1,5 +1,7 @@
 // Building a side for kick-off: the weather on its units, the modifiers and
 // the try scorer. Split out of matchEngine.ts.
+import { clashCost, noteClash } from '../philclash'
+import { R2 } from '../release2'
 import type { GameState, Player, Weather } from '../model'
 import { ROLE_FX, rolesForSlot } from '../roles'
 import { facLevel } from '../model'
@@ -59,6 +61,12 @@ export function weatherUnits(state: GameState, side: SideCtx, weather: Weather |
     const shirts = fieldLineup(side).slice(0, 15).map(id => (id != null && side.onPitch.has(id) ? state.players[id] ?? null : null))
     side.units.attack *= habitFx(state.seed, shirts, wet).mudAtk
   }
+}
+
+const sameShirts = (a: readonly (number | null)[] | undefined, b: readonly (number | null)[]) => {
+  if (!a || a.length !== b.length) return false
+  for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) return false
+  return true
 }
 
 /** Tactic + weather + coaching modifiers, applied to freshly computed units. */
@@ -271,12 +279,15 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
       // a man's attributes do not move during a match, so the fit only
       // changes with the shirts or the styles: kept until one of them does
       // (perfprobe, 1.8.16: every rebuild scored the XV twice over)
-      const k = `${sty.atk}|${sty.def}|${shirts.join(',')}`
-      if (side.styFit?.k !== k) {
+      // (step 3, perfprobe: compared field by field rather than through a
+      // string of all fifteen ids built on every rebuild; the same test)
+      const was = side.styFit
+      if (!was || was.atk !== sty.atk || was.def !== sty.def || !sameShirts(was.shirts, shirts)) {
         const [atkFit, defFit] = styleFitsRel([sty.atk, sty.def], at)
-        side.styFit = { k, atkFit, defFit }
+        side.styFit = { atk: sty.atk, def: sty.def, shirts: shirts.slice(), atkFit, defFit }
       }
-      side.sty = { ...sty, atkFit: side.styFit.atkFit, defFit: side.styFit.defFit }
+      const fit = side.styFit!
+      side.sty = { ...sty, atkFit: fit.atkFit, defFit: fit.defFit }
       side.tempoF *= styleDrain(sty)
     }
 
@@ -452,6 +463,26 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
     side.units.attack *= ex
     side.units.defence *= ex
     side.units.breakdown *= ex
+  }
+
+  // THE PHILOSOPHY AND THE PLAN (Craig, 12 Dec, M2; philclash.ts). A game
+  // plan pulling against the side's own philosophy confuses it until it is
+  // used to it: attack and kicking lose up to 6% in the first week, the
+  // breakdown half that, fading to nothing in the fifth. Every club side,
+  // the manager's against the style he chose and the rest against their
+  // coach's; a Test side has no club and no clash. The clock starts the
+  // first time the side takes the field with it.
+  {
+    const club = state.clubs[side.teamId]
+    if (club && R2.fixPhilClash) {
+      noteClash(state, club)
+      const cost = clashCost(state, club, R2.philClashFair ? (side.starters ? [...side.starters] : side.lineup) : undefined)
+      if (cost > 0) {
+        side.units.attack *= 1 - cost
+        side.units.kicking *= 1 - cost
+        side.units.breakdown *= 1 - cost / 2
+      }
+    }
   }
 
   // your backroom staff sharpen the matchday units (club only - Test

@@ -106,10 +106,10 @@ try {
   await page.screenshot({ path: `${OUT}/talk-pre-room.png` })
 
   // ---- 2. give it, and see how every man took it
-  await page.click('.talk-modal .speech-tile >> text=I believe in you')
+  await page.click('.talk-modal .speech-tile >> text=I believe in you'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   try {
     await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"')
+    await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   } catch { /* clean sheet */ }
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   await page.evaluate(() => {
@@ -176,7 +176,16 @@ try {
   const p2 = await browser.newPage({ viewport: { width: 390, height: 844 } })
   await toKickOff(p2, 'Silent')
   // four silences already behind this room: the deepest the habit goes
-  await p2.evaluate(() => { window.rugbyStore.getState().game.preTalkLog = 'NNNN' })
+  // and played as a league match: since 18 Dec (release2 talkReact) silence
+  // before a pre-season friendly is no neglect and the room does not react,
+  // and the first matchday of a career is a friendly
+  await p2.evaluate(() => {
+    const g = window.rugbyStore.getState().game
+    g.preTalkLog = 'NNNN'
+    const uc = g.userClubId
+    const fx = g.fixtures.filter(f => !f.played && (f.homeId === uc || f.awayId === uc)).sort((a, b) => a.week - b.week)[0]
+    if (fx && fx.compId === 'fr') fx.compId = g.clubs[uc].leagueId
+  })
   await p2.locator('text="Kick Off"').first().click()
   await p2.locator('.talk-modal').waitFor({ timeout: 5000 })
   await p2.click('.talk-modal >> text=Say nothing. Straight out.')

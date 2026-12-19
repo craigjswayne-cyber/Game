@@ -65,8 +65,8 @@ async function run(port) {
   }
   await page.locator('text="Kick Off"').first().click()
   await page.locator('.talk-modal').waitFor({ timeout: 8000 }).catch(() => {})
-  await page.click('.talk-modal .speech-tile >> nth=1').catch(() => {})
-  await page.locator('text="Take the Field"').click({ timeout: 4000 }).catch(() => {})
+  await page.click('.talk-modal .speech-tile >> nth=1').catch(() => {}); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
+  await page.locator('text="Take the Field"').click({ timeout: 4000 }).catch(() => {}); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   await page.waitForSelector('.scoreboard')
   await page.waitForTimeout(1500)
   out.match = await page.evaluate(() => new Promise(res => {
