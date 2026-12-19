@@ -66,6 +66,16 @@ export function freeAgentsOf(state: GameState): Player[] {
 export function freeAgentPoolWeek(state: GameState, cap = Infinity): void {
   if (!R2.freeAgentPool) return
   const now = absWeek(state.season, state.week)
+  // a man somebody is talking about stays: a scout's report, the shortlist,
+  // an offer, a pledge, a pre-contract or the agency (invariants.ts, CI 18 Dec)
+  const held = new Set<number>([
+    ...(state.scoutFinds ?? []).map(f => f.playerId),
+    ...(state.shortlist ?? []),
+    ...(state.offers ?? []).map(o => o.playerId),
+    ...(state.pledges ?? []).map(x => x.playerId),
+    ...(state.preContracts ?? []).map(x => x.playerId),
+    ...(state.agency?.seniors ?? []), ...(state.agency?.kids ?? []),
+  ])
   let n = 0
   for (const p of Object.values(state.players)) {
     if (p.clubId) { if (p.faSince != null) delete p.faSince; continue }
@@ -74,7 +84,7 @@ export function freeAgentPoolWeek(state: GameState, cap = Infinity): void {
     const long = now - p.faSince >= UNSIGNED_WEEKS && p.ca < KEEP_CA
     // the unattached teenagers with big ceilings are hoard.ts's, not ours
     const gem = p.age <= 21 && p.pa >= 82
-    if (!gem && (long || p.age >= 35)) { forget(state, p); continue }
+    if (!gem && !held.has(p.id) && (long || p.age >= 35)) { forget(state, p); continue }
     n++
   }
   const g = genderOf(state)

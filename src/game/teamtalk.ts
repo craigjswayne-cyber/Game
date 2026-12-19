@@ -127,10 +127,16 @@ const TALK_K_DOWN = TALK_SCALE * 0.12
  *  (teamtalkprobe). The stake is raised until it costs the underdog at least
  *  what it costs an even side, and the stakes bound (TALK_CAP_MAX) widens
  *  with it. The upside is unchanged. */
-const TALK_UNDERDOG_DOWN = TALK_UNDERDOG_DOWN_K
+/** 2.0 (release2 talkReact): the 2.0 match spreads results less on the same
+ *  edge, and the underdog's wrong talk fell back under the even side's
+ *  (10.6pp against 11.8pp, teamtalkprobe, 18 Dec), so its stake goes up again
+ *  to keep the owner's rule */
+const TALK_UNDERDOG_DOWN_2 = 3.6
+const underdogDown = (): number => (R2.talkReact ? TALK_UNDERDOG_DOWN_2 : TALK_UNDERDOG_DOWN_K)
 const TALK_UNDERDOG_UP = 0.4
-/** The largest multiplier swing any talk can reach, either way. */
-export const TALK_CAP_MAX = TALK_CAP * (1 + TALK_UNDERDOG_DOWN)
+/** The largest multiplier swing any talk can reach, either way (the bigger
+ *  of the two stakes, so the bound holds with the switch either way). */
+export const TALK_CAP_MAX = TALK_CAP * (1 + Math.max(TALK_UNDERDOG_DOWN_K, TALK_UNDERDOG_DOWN_2))
 /** how much of the pre-match reaction is still in the legs after the break */
 export const PRE_CARRY = 0.5
 /** where an unspoken-to room sits, below settled, before kick-off and at the break */
@@ -391,7 +397,7 @@ export function talkFactor(r: number, exp = 0): number {
     const k = 1 + TALK_UNDERDOG_UP * dog
     return 1 + clampN(r * TALK_K_UP * k, 0, TALK_CAP * k)
   }
-  const k = 1 + TALK_UNDERDOG_DOWN * dog
+  const k = 1 + underdogDown() * dog
   return 1 - clampN(-r * TALK_K_DOWN * k, 0, TALK_CAP * k)
 }
 

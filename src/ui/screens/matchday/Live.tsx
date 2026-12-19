@@ -603,7 +603,9 @@ export function Live() {
           // warning count, invisible to anybody who taps the sun icon - and
           // --danger has the same disease in both modes (1.0-1.8:1). Found
           // by nightcontrast the first run after it learned to name names.
-          const penC = (n: number) => n >= binAt ? 'var(--danger-fill)' : n === binAt - 1 ? 'var(--gold-fill)' : undefined
+          // a warning is a chip, fill and its own ink: bare gold or red text on a
+          // club's scoreboard colour fell under AA (nightcontrast, heritage red)
+          const penC = (n: number) => n >= binAt ? 'danger' : n === binAt - 1 ? 'gold' : undefined
           // THE NEEDLE IS MOMENTUM, READ OFF THE LINES SHOWN (1.9.21, feedback
           // of 4 Dec 2026). It read ctx.momo, which is the engine's, up to a
           // tick ahead of the ticker and eased once a tick, so a turnover and
@@ -620,7 +622,7 @@ export function Live() {
           return (
             <div className="last10">
               <span className="l10-pens" title={t('matchday.pensTitle')}>
-                <Glyph name="warning" /> <b style={{ color: penC(ctx.home.consPens) }}>{ctx.home.consPens}</b>
+                <Glyph name="warning" /> <b data-warn={penC(ctx.home.consPens)}>{ctx.home.consPens}</b>
               </span>
               {/* the flanking numbers are penalties conceded, and a phone cannot
                   hover a tooltip to find that out - so the label says it */}
@@ -644,7 +646,7 @@ export function Live() {
                 )}
               </div>
               <span className="l10-pens" title={t('matchday.pensTitle')}>
-                <b style={{ color: penC(ctx.away.consPens) }}>{ctx.away.consPens}</b> <Glyph name="warning" />
+                <b data-warn={penC(ctx.away.consPens)}>{ctx.away.consPens}</b> <Glyph name="warning" />
               </span>
             </div>
           )

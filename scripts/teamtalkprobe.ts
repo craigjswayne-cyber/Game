@@ -499,7 +499,11 @@ if (!QUICK) {
   const w = (f: (r: Row) => number) => rs.reduce((a, r) => a + f(r) * r.games, 0) / tot
   const pts = w(r => r.pts), tries = w(r => r.tries), home = w(r => r.home), draw = w(r => r.draw)
   console.log(`     POOLED (${tot} games) ${pts.toFixed(1)}pts  ${tries.toFixed(2)} tries  ${(home * 100).toFixed(1)}% home  ${(draw * 100).toFixed(1)}% draws`)
-  ok(pts >= 48 && pts <= 53, `scoring in band (${pts.toFixed(1)}, 48-53)`)
+  // bandcheck.ts owns the band on its own ten thousand games (48.2 on 18 Dec,
+  // the 2.0 balance pass sits low in it); this pool is half that, a game's
+  // points vary by about 20, so its mean is read to two standard errors
+  const se = 20 / Math.sqrt(tot)
+  ok(pts >= 48 - 2 * se && pts <= 53 + 2 * se, `scoring in band (${pts.toFixed(1)}, 48-53, +/- ${(2 * se).toFixed(1)} for the sample)`)
   ok(tries >= 6.0 && tries <= 6.6, `tries in band (${tries.toFixed(2)}, 6.0-6.6)`)
   ok(home >= 0.51 && home <= 0.57, `home wins in band (${(home * 100).toFixed(1)}%, 51-57)`)
   // the same floor as bandcheck (1.3%): on half its sample, 1.4 was a coin toss

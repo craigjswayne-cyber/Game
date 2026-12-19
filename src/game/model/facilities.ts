@@ -44,7 +44,7 @@ export const facilityCost = (info: { base: number }, level: number) => info.base
  * repay at this ground. Off: 9,000 a level, 4% a level and 2,800 a level.
  */
 /** the shop's weekly takings by level, at a neutral crowd, in thousands */
-export const SHOP_WEEK = [0, 9, 20, 33, 48, 65]
+export const SHOP_WEEK = [0, 9, 19, 30, 42, 55]
 /** what the boxes add to every home gate, by level */
 export const HOSP_LIFT = [0, 0.06, 0.13, 0.21, 0.3, 0.4]
 /** the boxes' weekly running cost, a seat a level */

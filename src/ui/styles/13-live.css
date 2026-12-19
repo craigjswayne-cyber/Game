@@ -295,6 +295,9 @@
 }
 .last10 .l10-pens { color: rgba(255, 255, 255, .7); font-weight: 600; white-space: nowrap; }
 .last10 .l10-pens b { font-family: var(--cond); font-size: 0.75rem; }
+.last10 .l10-pens b[data-warn] { padding: 0 4px; border-radius: 3px; }
+.last10 .l10-pens b[data-warn='gold'] { background: var(--gold-fill); color: var(--on-gold-fill); }
+.last10 .l10-pens b[data-warn='danger'] { background: var(--danger-fill); color: var(--on-danger); }
 .momo-needle {
   position: absolute; top: -2.5px; left: 0;
   width: 4px; height: 12px;

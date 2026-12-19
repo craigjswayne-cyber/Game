@@ -218,6 +218,9 @@
  *                  character and form, and move his form and morale by
  *                  enough to see (chats.ts biteChat). Off: the fixed
  *                  outcomes, as 1.9.22.
+ *   moodBite       a sour room bites harder: each point of the starting XV's
+ *                  mood under 6.5 costs 2.5% (1.9.21: 1.5%), so the 2.0 match
+ *                  keeps the sour room's cost the owner asked for (moodbite)
  *   estateValue    the shop and the boxes earn more at each level than the
  *                  one below, and the boxes cost a seat a level to run
  *                  (model/facilities.ts SHOP_WEEK, HOSP_LIFT). Off: 9,000 a
@@ -279,6 +282,7 @@ export interface Release2 {
   aiLoans: boolean
   chatsBite: boolean
   estateValue: boolean
+  moodBite: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -329,6 +333,7 @@ export const RELEASE2_PRESETS = {
     aiLoans: true,
     chatsBite: true,
     estateValue: true,
+    moodBite: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -364,6 +369,7 @@ export const RELEASE2_PRESETS = {
     aiLoans: false,
     chatsBite: false,
     estateValue: false,
+    moodBite: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -399,6 +405,7 @@ export const RELEASE2_PRESETS = {
     aiLoans: false,
     chatsBite: false,
     estateValue: false,
+    moodBite: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -434,6 +441,7 @@ export const RELEASE2_PRESETS = {
     aiLoans: true,
     chatsBite: true,
     estateValue: true,
+    moodBite: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -469,6 +477,7 @@ export const RELEASE2_PRESETS = {
     aiLoans: false,
     chatsBite: false,
     estateValue: false,
+    moodBite: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS
