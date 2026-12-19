@@ -4215,6 +4215,8 @@
     "saveTackle": "{player} revient à temps et plaque le porteur juste avant la ligne. Essai sauvé.",
     "saveTackleTeam": "{team} reviennent en nombre et stoppent le porteur juste avant la ligne. Essai sauvé.",
     "closeLevel": "À égalité",
+    "sbFirstHalf": "1re mi-temps",
+    "sbSecondHalf": "2e mi-temps",
     "closeOne": "1 point d’écart",
     "closePoints": {"one": "{n} point d’écart", "other": "{n} points d’écart"},
     "leadLevel": "À égalité",

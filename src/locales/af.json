@@ -4119,6 +4119,8 @@
   "saveTackle": "{player} kom betyds terug en lak die draer voor die lyn. Drie gered.",
   "saveTackleTeam": "{team} skarrel terug en keer die draer voor die lyn. Drie gered.",
   "closeLevel": "Gelykop",
+  "sbFirstHalf": "Eerste helfte",
+  "sbSecondHalf": "Tweede helfte",
   "closeOne": "1 punt verskil",
   "closePoints": {"one": "{n} punt verskil", "other": "{n} punte verskil"},
   "leadLevel": "Gelykop",

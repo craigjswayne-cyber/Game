@@ -425,10 +425,10 @@ root.innerHTML = `
   <div class="scorebug glass">
     <div class="sb-row">
       <div class="sb-team home"><i class="sb-dot"></i><span></span></div>
-      <div class="sb-score">0 – 0</div>
+      <div class="sb-score"><b class="h">0</b><i class="d"> – </i><b class="a">0</b></div>
       <div class="sb-team away"><span></span><i class="sb-dot"></i></div>
     </div>
-    <div class="sb-mid" data-sb-cards><div class="sb-cards h"></div><div class="sb-clock"><b>0'</b><span class="sb-close"></span></div><div class="sb-cards a"></div></div>
+    <div class="sb-mid" data-sb-cards><div class="sb-cards h"></div><div class="sb-clock"><b>0'</b><em class="sb-half"></em><span class="sb-close"></span></div><div class="sb-cards a"></div></div>
     <div class="sb-poss"><span class="sb-pen hp" title="${tr('matchday.pensTitle')}"><i aria-hidden="true">${ICONS.warning}</i><b>0</b></span><span class="h"></span><span class="sb-bar" title="${tr('matchday.momoTitleMatch')}"><i><b></b></i><u class="sb-needle" aria-hidden="true"></u><s class="sb-terr" aria-hidden="true"></s></span><span class="a"></span><span class="sb-pen ap" title="${tr('matchday.pensTitle')}"><b>0</b><i aria-hidden="true">${ICONS.warning}</i></span></div>
     <div class="sb-label">${tr('matchday.penPossMomoLabel')}</div>
   </div>
@@ -789,6 +789,12 @@ undo.push(() => window.clearTimeout(fitTimer))
 // left each name 68 px at 384, so the names are fitted again whenever the score's width
 // changes, and a name still too long at 0.75rem closes its letter-spacing and steps on
 // to 0.66rem before the ellipsis.
+/** THE SCORE, ONE ROW PER SIDE (owner, 19 Dec, option C: "TV style"): each side's
+ *  points sit at the end of its own row; the dash between them stays in the markup,
+ *  hidden, so the scorebug still reads "7 – 7" to a screen reader and to the checks */
+function setScore(h: number, a: number) {
+  $('.sb-score .h').textContent = String(h); $('.sb-score .a').textContent = String(a)
+}
 let namesAt: number | string = -1
 function fitNames() {
   const key = `${$('.scorebug').clientWidth}|${$('.sb-score').textContent?.length ?? 0}`
@@ -796,7 +802,7 @@ function fitNames() {
   namesAt = key
   for (const el of [$('.sb-team.home span'), $('.sb-team.away span')]) {
     el.style.fontSize = ''; el.style.letterSpacing = ''
-    for (let rem = 1.15; el.scrollWidth > el.clientWidth && rem > 0.75; rem -= 0.05) el.style.fontSize = `${rem.toFixed(2)}rem`
+    for (let rem = 1.1; el.scrollWidth > el.clientWidth && rem > 0.75; rem -= 0.05) el.style.fontSize = `${rem.toFixed(2)}rem`
     if (el.scrollWidth > el.clientWidth) el.style.letterSpacing = '0'
     for (let rem = 0.75; el.scrollWidth > el.clientWidth && rem > 0.66; rem -= 0.03) el.style.fontSize = `${rem.toFixed(2)}rem`
   }
@@ -804,11 +810,11 @@ function fitNames() {
   // fitted on its own, so a long one shrank beside a short one at full size. Both now
   // wear the smaller of the two fits, and the tighter spacing if either needed it.
   const els = [$('.sb-team.home span'), $('.sb-team.away span')]
-  const rems = els.map(el => parseFloat(el.style.fontSize) || 1.15)
+  const rems = els.map(el => parseFloat(el.style.fontSize) || 1.1)
   const tight = els.some(el => el.style.letterSpacing === '0')
   const min = Math.min(...rems)
   for (const el of els) {
-    el.style.fontSize = min < 1.15 ? `${min.toFixed(2)}rem` : ''
+    el.style.fontSize = min < 1.1 ? `${min.toFixed(2)}rem` : ''
     el.style.letterSpacing = tight ? '0' : ''
   }
 }
@@ -943,9 +949,10 @@ function showLines(upTo: number) {
   shownTo = upTo
   passTo(upTo)
   const [h, a] = scoreTo(upTo)
-  $('.sb-score').textContent = `${h} – ${a}`
+  setScore(h, a)
   fitNames()
   $('.sb-clock b').textContent = `${events[upTo]?.min ?? 0}'`
+  $('.sb-half').textContent = tr(restarted ? 'world.sbSecondHalf' : 'world.sbFirstHalf')
   // the line with the score it belongs to (the score first, so they change together)
   feedTo(feed, lineNow(upTo))
   showClose(upTo)
@@ -1315,7 +1322,7 @@ function halfTime() {
   tag.classList.remove('in'); moment.innerHTML = ''; clearNotice()
   $('.match').classList.add('story-on', 'halftime')
   $('.st-head b').textContent = tr('world.halfTime')
-  $('.sb-clock b').textContent = tr('world.halfTimeShort')
+  $('.sb-clock b').textContent = tr('world.halfTimeShort'); $('.sb-half').textContent = ''
   later(() => { if (htHold > 0) view.setActive(false) }, 600)
 }
 /** the half-time hold is over (or dropped by a seek): the stats are headed as usual again */
@@ -1740,7 +1747,7 @@ if (o.testPage) Object.assign(window, {
     // nil-nil at the walk-out and at the last line of the match at full time, then the
     // scene itself (which puts Kick-off or FT on the clock)
     walkout: (t: number) => {
-      $('.sb-score').textContent = '0 – 0'; showPossession(-1)
+      setScore(0, 0); showPossession(-1)
       view.setScore(hName.textContent ?? '', aName.textContent ?? '', 0, 0, 0); walk?.at('walkout', t)
     },
     fulltime: (t: number) => { whole(); const last = events.length - 1; shownTo = -1; showLines(last); showPossession(last); walk?.at('fulltime', t) },

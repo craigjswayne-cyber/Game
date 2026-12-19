@@ -4114,6 +4114,8 @@
   "saveTackle": "{player} gets across to make the tackle short of the line. Try saved.",
   "saveTackleTeam": "{team} scramble across and stop the carrier short of the line. Try saved.",
   "closeLevel": "All square",
+  "sbFirstHalf": "First half",
+  "sbSecondHalf": "Second half",
   "closeOne": "1 point in it",
   "closePoints": {"one": "{n} point in it", "other": "{n} points in it"},
   "leadLevel": "All square",
