@@ -336,7 +336,7 @@ try {
   sh = await sheet()
   ok(sh.armed === s6.hurt, `the injured man's shirt is the one to fill (${sh.armed})`)
   ok(!sh.goldOn, 'and the match cannot go on until somebody is named')
-  ok(/cannot go on/i.test(sh.text), 'the sheet says so')
+  ok(/pick (his|her) replacement from the bench/i.test(sh.text), 'the sheet says so')
   await page.locator('.modal-veil').first().click({ position: { x: 5, y: 5 } }).catch(() => {})
   await page.waitForTimeout(250)
   ok(await page.locator('.sheet-casualty').count() > 0, 'a tap outside the sheet does not close it')

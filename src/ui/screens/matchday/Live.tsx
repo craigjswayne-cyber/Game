@@ -895,7 +895,7 @@ export function Live() {
       )}
       {injury && (
         <SquadSheet
-          title={t(injury.hia ? 'matchday.hiaOff' : 'matchday.injOff', { player: injury.hurt })}
+          title={t(injury.hia ? 'matchday.hiaOff' : 'matchday.injTitle', { player: injury.hurt })}
           hurtName={injury.hurt}
           hurtDesc={injury.hia ? t('matchday.hiaDesc') : t('matchday.injDesc', { desc: injury.desc, n: injury.weeks })}
           hurtId={injury.hurtId}

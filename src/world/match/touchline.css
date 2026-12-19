@@ -82,7 +82,9 @@ b.green, .nrg.green { background: var(--green); } b.amber, .nrg.amber { backgrou
 /* the match-day squad: the XV and the bench side by side */
 .tl-top { display: grid; gap: 6px; position: sticky; top: -14px; margin: -14px -14px 0; padding: 14px 14px 8px; background: rgb(18, 23, 22); z-index: 2; border-bottom: 1px solid var(--glass-line); }
 .tl-casualty { display: flex; align-items: center; gap: 6px; font-size: .9rem; color: var(--text); }
-.tl-casualty svg { width: 16px; height: 16px; color: var(--red); }
+.tl-casualty svg { width: 16px; height: 16px; color: var(--red); flex: none; }
+.tl-casualty span { display: inline-block; }
+.tl-casualty span::first-letter { text-transform: uppercase; }
 .tl-hint { font-size: .84rem; line-height: 1.35; color: var(--text-2); }
 .tl-hint.small { font-size: .78rem; }
 .tl-cols { display: grid; grid-template-columns: 1fr; gap: 10px; }

@@ -214,9 +214,12 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
         </div>
         {/* who is hurt, named in his own line rather than buried in a
             paragraph of instructions */}
-        {hurtName && (
+        {/* the title names him ("Callum Chick is injured"), so this line
+            only says how badly, and the hint only says what to do: three lines
+            had all said he was off (owner, 19 Dec) */}
+        {hurtName && hurtDesc && (
           <div className="sheet-casualty">
-            <Glyph name="medical" /> <b>{hurtName}</b>{t('matchday.casualty')}{hurtDesc ? t('matchday.casualtyDesc', { desc: hurtDesc }) : ''}
+            <Glyph name="medical" /> <span>{hurtDesc}</span>
           </div>
         )}
         {hurtP && unc && (
@@ -226,7 +229,7 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
           {note ? <>{note}{' '}</> : null}
           {hurtP && !coverOn && bench.length === 0 ? t('matchday.injNoCover')
             : isFreeSwap && off ? t('matchday.hintFree', { player: off.name })
-            : isWait && off ? t('matchday.hintWait', { player: off.name })
+            : isWait && off ? t('matchday.hintInjured')
             : off ? t('matchday.hintArmed', { player: off.name })
             : left <= 0 ? t('matchday.hintNoneLeft')
             : t('matchday.hintTap')}
@@ -360,9 +363,11 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
           setOffId(null)
         }}>{t('matchday.takeBackAll')}</button>
       )}
-      {mustDecide && !settled && (
+      {/* waiting for an injured man's shirt, the hint at the top already
+          says it: no second red line under the bench */}
+      {mustDecide && !settled && !waitP && (
         <div className="meta sheet-log" style={{ color: 'var(--danger)', fontWeight: 700 }}>
-          {t(waitP ? 'matchday.mustDecideWait' : 'matchday.mustDecide')}
+          {t('matchday.mustDecide')}
         </div>
       )}
       <div className="btn-row" style={{ marginTop: 8 }}>

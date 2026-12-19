@@ -1010,11 +1010,31 @@ function stopNotice(st: Stop, min: number) {
   // the side's readable colour on the glass (kit.ts statColours; a Test's shirt with its edge)
   const side = TC ? TC[st.home ? 'home' : 'away'] : null
   note('notice', { kind: st.kind, home: st.home, name: st.name })
-  moment.innerHTML = `<div class="notice" style="--nc:${side ? side.fill : SC[st.home ? 'home' : 'away']};--ne:${side ? side.edge : 'transparent'}"><i></i><b>${esc(head)}</b><span>${esc(how + st.name)} · ${min}'</span></div>`
+  const html = `<div class="notice" style="--nc:${side ? side.fill : SC[st.home ? 'home' : 'away']};--ne:${side ? side.edge : 'transparent'}"><i></i><b>${esc(head)}</b><span>${esc(how + st.name)} · ${min}'</span></div>`
   tag.classList.remove('in')
-  const box = moment.firstElementChild!
-  if (!MOTION) { later(() => { if (moment.contains(box)) moment.innerHTML = '' }, 2200); return }
-  box.addEventListener('animationend', ev => { if ((ev as AnimationEvent).animationName === 'noticeOut') moment.innerHTML = '' })
+  // WITH THE STATS UP, THE NOTICE TAKES THE PANEL'S OWN HEADING ROW (owner,
+  // 19 Dec: "No try, held up" sat on top of the stats heading, text on text).
+  // It stands in for "Match stats" and its two names while it shows, inside the
+  // panel, and the heading comes back when it goes. Over the ground it is the
+  // floating notice under the scoreboard, as before.
+  clearNotice()
+  let box: Element
+  if ($('.match').classList.contains('story-on')) {
+    $('.st-head').insertAdjacentHTML('afterend', html)
+    box = $('.st-head').nextElementSibling!
+    $('.story').classList.add('noted')
+  } else {
+    moment.innerHTML = html
+    box = moment.firstElementChild!
+  }
+  const gone = () => { if (box.isConnected) { box.remove(); $('.story').classList.remove('noted') } }
+  if (!MOTION) { later(gone, 2200); return }
+  box.addEventListener('animationend', ev => { if ((ev as AnimationEvent).animationName === 'noticeOut') gone() })
+}
+/** a notice still up in the stats panel (a reset, a seek, the next notice) */
+function clearNotice() {
+  const s = $('.story'); s.classList.remove('noted')
+  for (const n of [...s.querySelectorAll(':scope > .notice')]) n.remove()
 }
 /** what the band says for a lead changing late: "Saracens lead", or level */
 const leadNote = (side: number) => side === 0 ? tr('world.leadLevel') : tr('world.leadNow', { team: side > 0 ? hName.textContent ?? '' : aName.textContent ?? '' })
@@ -1142,8 +1162,17 @@ function enterClip(i: number, from = clips[i].at) {
 }
 function enterStory() {
   mode = 'story'; acc = STEP
-  $('.match').classList.add('story-on')
-  later(() => { if (mode === 'story') view.setActive(false) }, 600)   // no 3D drawn while it is hidden
+  // THE BAND OR THE NOTICE FINISHES OVER THE GROUND FIRST (owner, 19 Dec: "No
+  // try, held up" and the try band were drawn on top of the stats heading,
+  // text on text). Both are called as the moment ends; the stats come up when
+  // they have gone, so nothing is ever written over the panel.
+  const up = () => {
+    if (mode !== 'story') return
+    if (moment.childElementCount) { later(up, 120); return }
+    $('.match').classList.add('story-on')
+    later(() => { if (mode === 'story') view.setActive(false) }, 600)   // no 3D drawn while it is hidden
+  }
+  up()
 }
 // counted from the events, or (tackles) read off the engine's own count
 type StatRow = [string, (seen: MatchEvent[], upTo: number) => readonly [number, number]]
@@ -1283,7 +1312,7 @@ function halfTime() {
   // nobody to ask: the engine plays on, the hold is timed
   if (!htWait && runner.stop() === 'HT') { runner.resume(); buildClips() }
   mode = 'story'
-  tag.classList.remove('in'); moment.innerHTML = ''
+  tag.classList.remove('in'); moment.innerHTML = ''; clearNotice()
   $('.match').classList.add('story-on', 'halftime')
   $('.st-head b').textContent = tr('world.halfTime')
   $('.sb-clock b').textContent = tr('world.halfTimeShort')
