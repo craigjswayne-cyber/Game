@@ -595,7 +595,7 @@ export function createWalkout(d: WalkoutDeps): Walkout {
   function start() {
     scene = 'walkout'; t = 0
     benchKey = ''; benchAt(-1)
-    const sc = $('.sb-score'); if (sc) sc.textContent = '0 – 0'
+    for (const b of match.querySelectorAll<HTMLElement>('.sb-score b')) b.textContent = '0'
     buildWalkout()
     step()
   }

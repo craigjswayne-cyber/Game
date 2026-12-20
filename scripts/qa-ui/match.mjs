@@ -46,7 +46,7 @@ async function toKickOff() {
   if (await page.locator('text=Fix it & take the field').count()) await page.click('text=Fix it & take the field')
 }
 const sheet = () => page.evaluate(S(`const h = r.querySelector('.tl'); if (!h || h.hidden) return null
-  return { view: h.dataset.view, text: h.innerText.slice(0, 400), wait: /cannot go on/.test(h.innerText), scroll: h.scrollTop,
+  return { view: h.dataset.view, text: h.innerText.slice(0, 400), wait: /pick (his|her) replacement from the bench/i.test(h.innerText), scroll: h.scrollTop,
     bench: (() => { const b = r.querySelector('.tl-bench') ?? [...r.querySelectorAll('.tl-col')][1]; if (!b) return null; const bb = b.getBoundingClientRect(), hb = h.getBoundingClientRect(); return { top: Math.round(bb.top), sheetTop: Math.round(hb.top), sheetBottom: Math.round(hb.bottom), vh: innerHeight } })() }`))
 const clickIn = sel => page.evaluate(S(`const b = [...r.querySelectorAll(${JSON.stringify(sel)})].find(x => !x.disabled); if (b) { b.click(); return true } return false`))
 for (let m = 0; m < +MAXM && !(got.pen && got.wait && got.ht); m++) {

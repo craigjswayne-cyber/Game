@@ -230,24 +230,23 @@ export default function Infrastructure() {
           return (
             <div className="card" key={fid} id={`fac-${fid}`} style={{ margin: 0, padding: '8px 10px', ...ring(fid) }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <div style={{ minWidth: 0 }}>
+                {/* LESS TO READ (owner, 19 Dec: "too text heavy"): the name says what
+                    it is, so the description line is gone; what it gives now and what
+                    the next level gives sit as two short rows, and the cost and the
+                    build time are on the button that asks for it */}
+                <div style={{ minWidth: 0, flex: 1 }}>
                   <h3 style={{ fontSize: '0.875rem', margin: 0 }}>
                     <Glyph name={info.icon} /> {t(info.name)} <span style={{ color: 'var(--gold)', letterSpacing: 1 }}>{pips(lvl)}</span>
                   </h3>
-                  <div className="meta" style={{ fontSize: '0.6875rem' }}>{t(info.desc)}</div>
-                  <div className="meta" style={{ fontSize: '0.6875rem', fontWeight: 700 }}>
-                    {lvl === 0 && fid !== 'pitch'
-                      ? t('world.infNothing')
-                      : t('world.infLevelIs', { n: lvl, effect: EFFECT[fid](lvl) })}
-                  </div>
-                  {/* THE NEXT RUNG (2.0's facility rules): what it gives and how long the builders take */}
-                  {R2.facilityRules && !building && lvl < MAX_FACILITY && (
-                    <div className="meta" data-next-level style={{ fontSize: '0.6875rem' }}>
-                      {t('world.infLevelIs', { n: lvl + 1, effect: EFFECT[fid](lvl + 1) })} · {t('world.infBuildWeeks', { n: buildWeeks(lvl + 1) })}
-                    </div>
-                  )}
-                  {/* WHAT IT PAYS BACK (release2 estateValue): the shop and the boxes are
-                      money, so the card says how long the next level takes to repay */}
+                  <dl className="fac-rungs">
+                    <dt>{t('world.infNow')}</dt>
+                    <dd className="now">{lvl === 0 && fid !== 'pitch' ? t('world.infNothing') : EFFECT[fid](lvl)}</dd>
+                    {R2.facilityRules && !building && lvl < MAX_FACILITY && <>
+                      <dt>{t('world.infNext')}</dt>
+                      <dd data-next-level>{EFFECT[fid](lvl + 1)}</dd>
+                    </>}
+                  </dl>
+                  {/* WHAT IT PAYS BACK (release2 estateValue): the shop and the boxes are money */}
                   {R2.estateValue && !building && lvl < MAX_FACILITY && (fid === 'shop' || fid === 'hospitality') && (() => {
                     const n = repaySeasons(game, fid)
                     return (
@@ -259,11 +258,13 @@ export default function Infrastructure() {
                   {building && <div className="meta" style={{ fontSize: '0.6875rem', color: 'var(--gold)', fontWeight: 700 }}>{t(weeksLeft === 1 ? 'world.infBuildersOne' : 'world.infBuilders', { n: weeksLeft })}</div>}
                 </div>
                 {!building && lvl < MAX_FACILITY && (
-                  <button className="btn gold" style={{ padding: '5px 9px', fontSize: '0.6875rem', lineHeight: 1.25, flexShrink: 0, minHeight: 44 }}
+                  <button className="btn gold" style={{ padding: '5px 9px', fontSize: '0.75rem', lineHeight: 1.25, flexShrink: 0, minHeight: 44 }}
                     disabled={busy || (doorShut && !(game.boardGrant ?? []).includes(fid))}
                     onClick={() => { setMsg({ key: fid, text: requestFacility(game, fid) }); touch() }}>
                     {t('world.infAskBoard')}<br />
-                    <span style={{ fontSize: '0.6875rem', fontWeight: 600 }}>{t('world.infLevelCost', { n: lvl + 1, cost: fmtMoney(cost) })}</span>
+                    <span style={{ fontSize: '0.6875rem', fontWeight: 600 }}>{R2.facilityRules
+                      ? t('world.infCostWeeks', { n: buildWeeks(lvl + 1), cost: fmtMoney(cost) })
+                      : t('world.infLevelCost', { n: lvl + 1, cost: fmtMoney(cost) })}</span>
                   </button>
                 )}
                 {lvl >= MAX_FACILITY && <span className="meta" style={{ flexShrink: 0, color: 'var(--gold)', fontWeight: 700 }}>{t('world.infWorldClass')}</span>}

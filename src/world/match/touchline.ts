@@ -508,11 +508,13 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     if (M.waitP && M.bench.length === 0 && m.waitId != null) { A.injPick(m.waitId, null); d.changed() }
     const hint = M.hurtP && !M.coverOn && M.bench.length === 0 ? t('matchday.injNoCover')
       : M.isFreeSwap && off ? t('matchday.hintFree', { player: off.name })
-      : M.isWait && off ? t('matchday.hintWait', { player: off.name })
+      : M.isWait && off ? t('matchday.hintInjured')
       : off ? t('matchday.hintArmed', { player: off.name })
       : M.left <= 0 ? t('matchday.hintNoneLeft') : t('matchday.hintTap')
     let html = `<div class="tl-top"><div class="tl-head"><b>${esc(m.title ?? t('matchday.matchDaySquad'))}</b><span>${esc(t('matchday.changesLeft', { n: M.left }))}</span></div>`
-    if (m.hurtName) html += `<div class="tl-casualty">${glyph('medical')}<b>${esc(m.hurtName)}</b>${esc(t('matchday.casualty'))}${m.hurtDesc ? esc(t('matchday.casualtyDesc', { desc: m.hurtDesc })) : ''}</div>`
+    // the title names him; this line says how badly, the hint what to do
+    // (three lines had all said he was off, and the name broke over two: owner, 19 Dec)
+    if (m.hurtName && m.hurtDesc) html += `<div class="tl-casualty">${glyph('medical')}<span>${esc(m.hurtDesc)}</span></div>`
     const unc = M.hurtP ? uncontestedNote(g, ctx, mine) : null
     if (unc) html += `<p class="tl-hint"><b>${esc(t(unc.k, unc.v))}</b></p>`
     html += `<p class="tl-hint">${m.note ? `${esc(m.note)} ` : ''}${esc(hint)}</p></div>`
@@ -556,7 +558,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     html += sq.log.map(l => `<p class="tl-log">${esc(l)}</p>`).join('')
     const undo = ctx.subStack ?? (ctx.lastSub ? [ctx.lastSub] : [])
     if (undo.length) html += `<button type="button" class="tl-wide" data-act="undo" data-take-back>${esc(t('matchday.takeBackAll'))}</button>`
-    if (m.mustDecide && !M.settled) html += `<p class="tl-log warn">${esc(t(M.waitP ? 'matchday.mustDecideWait' : 'matchday.mustDecide'))}</p>`
+    if (m.mustDecide && !M.settled && !M.waitP) html += `<p class="tl-log warn">${esc(t('matchday.mustDecide'))}</p>`
     const fromBoard = stack.length > 0
     html += `<div class="tl-foot">${!fromBoard && !m.mustDecide && isClubMatch() ? `<button type="button" class="tl-pill" data-act="tactics">${esc(t('matchday.tacticsBtn'))}</button>` : ''}
       <button type="button" class="tl-go" data-act="done"${M.settled ? '' : ' disabled'}>${esc(sq.made ? t('matchday.doneChanges', { n: sq.made }) : t(M.settled ? 'matchday.backToMatch' : 'matchday.nameFirst'))}</button></div>`
@@ -703,7 +705,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     // the match waits for him (1.9.1): nobody has gone on yet
     const w = ctx.injWait?.find(x => x.hurtId === hurt.id)
     if (w && hurt.injury) {
-      return { title: t('matchday.injOff', { player: hurt.name }), hurtName: hurt.name, hurtId: hurt.id,
+      return { title: t('matchday.injTitle', { player: hurt.name }), hurtName: hurt.name, hurtId: hurt.id,
         hurtDesc: t('matchday.injDesc', { desc: injuryDesc(hurt.injury), n: hurt.injury.weeks ?? 0 }), waitId: hurt.id, mustDecide: true }
     }
     // a head check: the assistant's stand-in is on, and it is the manager's call
@@ -714,7 +716,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     }
     if (e.type !== 'INJ' || !hurt.injury) return null
     const li = mine.lastInj && mine.lastInj.hurtId === hurt.id ? mine.lastInj : null
-    return { title: t('matchday.injOff', { player: hurt.name }), hurtName: hurt.name, hurtId: hurt.id,
+    return { title: t('matchday.injTitle', { player: hurt.name }), hurtName: hurt.name, hurtId: hurt.id,
       hurtDesc: t('matchday.injDesc', { desc: injuryDesc(hurt.injury), n: hurt.injury.weeks ?? 0 }),
       freeCoverId: li?.coverId ?? undefined, note: li?.coverId != null ? t('matchday.injNote') : undefined, mustDecide: true }
   }

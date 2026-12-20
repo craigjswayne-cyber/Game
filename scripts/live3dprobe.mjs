@@ -65,10 +65,17 @@ async function newCareer(page, q = Q) {
 async function toKickOff(page) {
   await toMatchDay(page)
   await page.locator('text=/^Kick off$/i').first().click()
-  await page.locator('.talk-modal').waitFor({ timeout: 8000 }); await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
+  await page.locator('.talk-modal').waitFor({ timeout: 8000 }); await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 5000 }).catch(() => {})
   try { await page.locator('text=/^Take the field$/i').waitFor({ timeout: 2500 }); await page.click('text=/^Take the field$/i') } catch { /* straight on */ }
+  // the room's reaction to the talk comes after Take the field (release2 talkReact): its Kick Off
+  await page.locator('.talk-heard .btn.gold').click({ timeout: 5000 }).catch(() => {})
   // a man hurt last week still on the sheet: the assistant mends it, as the button offers
   if (await page.locator('text=Fix it & take the field').count()) await page.click('text=Fix it & take the field')
+  // the room's reaction can still be coming up (an away day, a slow phone): its Kick Off, whenever it shows
+  for (let i = 0; i < 40 && !(await page.locator('[data-m3d]').count()); i++) {
+    if (await page.locator('.talk-heard .btn.gold').count()) await page.locator('.talk-heard .btn.gold').click({ timeout: 2000 }).catch(() => {})
+    await page.waitForTimeout(250)
+  }
 }
 /** the week walked to its match day, where Kick off is offered */
 async function toMatchDay(page) {
@@ -116,7 +123,7 @@ const shownScore = page => page.evaluate(() => (document.querySelector('[data-m3
 /** play one match on the ground through to the full-time review; what it saw */
 async function playMatch(page, n, want) {
   const saw = { pens: 0, corner: false, ht: false, talk: false, sub: false, brk: false, inj: false, try: false, tense: false, tunnel: false, ft: false,
-    react: false, gotIt: false, card: false, cardMiss: 0, pensShown: false, needles: new Set(), storyAtCall: false, storyAtHt: false, table: false,
+    react: false, gotIt: false, card: false, cardMiss: 0, pensShown: false, needles: new Set(), storyAtCall: false, storyShownAtCall: false, storyAtHt: false, table: false,
     briefs: false, benchBelow: null, midH: new Set() }
   await page.waitForSelector('[data-m3d]', { timeout: 30000 })
   ok(await page.locator('.scoreboard').count() === 0, `match ${n}: the ground screen, not the classic one`)
@@ -161,11 +168,12 @@ async function playMatch(page, n, want) {
       const kind = await tl.getAttribute('data-view')
       if (kind === 'decision') {
         if (!saw.pens && n === 1) await shot(page, '03-penalty')
-        if (await page.locator('.tl [data-story-so-far]').count()) {
-          saw.storyAtCall = true
-          saw.table ||= await page.locator('.tl [data-as-it-stood]').count() > 0
-          if (want.storyCall) { await page.locator('.tl [data-story-so-far]').scrollIntoViewIfNeeded(); await shot(page, 'm-03-story-call'); want.storyCall = false }
-        }
+        // the call no longer tells the story so far (2f, owner 17 Dec): the score line says it;
+        // the league table as it stood still comes with it
+        saw.storyAtCall = true
+        saw.storyShownAtCall ||= await page.locator('.tl [data-story-so-far]').count() > 0
+        saw.table ||= await page.locator('.tl [data-as-it-stood]').count() > 0
+        if (want.storyCall) { await shot(page, 'm-03-story-call'); want.storyCall = false }
         const choice = !saw.corner ? 'corner' : 'posts'
         await page.locator(`[data-pen="${choice}"]`).click()
         saw.pens++; if (choice === 'corner') saw.corner = true
@@ -263,7 +271,7 @@ try {
   const want = { ht: true, brk: true, inj: true, try: true, tense: true, tunnel: true, moment: true,
     react: true, table: true, storyCall: true, storyHt: true, briefs: true, card: true, pens: true, settings: false }
   const seen = { pens: 0, corner: false, ht: false, talk: false, sub: false, brk: false, inj: false,
-    react: false, gotIt: false, card: false, cardMiss: 0, pensShown: false, storyAtCall: false, storyAtHt: false, table: false, briefs: false, benchBelow: false }
+    react: false, gotIt: false, card: false, cardMiss: 0, pensShown: false, storyAtCall: false, storyShownAtCall: false, storyAtHt: false, table: false, briefs: false, benchBelow: false }
   const needles = new Set(), mids = new Set()
   for (let n = 1; n <= 4; n++) {
     await toKickOff(page)
@@ -303,7 +311,7 @@ try {
   ok(seen.pensShown, 'penalties conceded counted either side of the bar')
   ok(needles.size > 2, `the momentum needle moves (${needles.size} places)`)
   ok([...mids].filter(x => x[0] === 'n').length <= 1 && [...mids].filter(x => x[0] === 't').length <= 1, `a card never changes the scorebug's height (clock row ${[...mids].join(',')} px)`)
-  ok(seen.storyAtCall, 'the story so far at a kickable penalty call')
+  ok(seen.storyAtCall && !seen.storyShownAtCall, 'a kickable penalty call, without the story so far (2f, 17 Dec)')
   ok(seen.storyAtHt, 'the story so far (score and scorers) at half time')
   ok(seen.briefs, 'bench brief icons in the squad sheet')
   ok(seen.benchBelow, 'the bench sits under the XV in the squad sheet')
