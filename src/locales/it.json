@@ -1360,10 +1360,6 @@
   },
   "brinkTry": "è a una meta da quota {n} in carriera, e ha la forma per trovarla",
   "callFirst": "La prima chiamata dalla laterale è tua",
-  "changesLeft": {
-   "one": "{n} cambio rimasto",
-   "other": "{n} cambi rimasti"
-  },
   "clearSlot": "Svuota la casella",
   "close": "Chiudi",
   "clubFriendly": "Amichevole di club",

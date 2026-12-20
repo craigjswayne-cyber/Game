@@ -1320,10 +1320,6 @@
   },
   "brinkTry": "通算{n}トライまであと1本、しかも決め切れるだけの好調ぶりだ",
   "callFirst": "最初の判断は君のもの",
-  "changesLeft": {
-   "one": "交代枠 残り{n}",
-   "other": "交代枠 残り{n}"
-  },
   "clearSlot": "枠を空ける",
   "close": "閉じる",
   "clubFriendly": "クラブ親善試合",

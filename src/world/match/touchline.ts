@@ -511,7 +511,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
       : M.isWait && off ? t('matchday.hintInjured')
       : off ? t('matchday.hintArmed', { player: off.name })
       : M.left <= 0 ? t('matchday.hintNoneLeft') : t('matchday.hintTap')
-    let html = `<div class="tl-top"><div class="tl-head"><b>${esc(m.title ?? t('matchday.matchDaySquad'))}</b><span>${esc(t('matchday.changesLeft', { n: M.left }))}</span></div>`
+    let html = `<div class="tl-top"><div class="tl-head"><b>${esc(m.title ?? t('matchday.matchDaySquad'))}</b></div>`
     // the title names him; this line says how badly, the hint what to do
     // (three lines had all said he was off, and the name broke over two: owner, 19 Dec)
     if (m.hurtName && m.hurtDesc) html += `<div class="tl-casualty">${glyph('medical')}<span>${esc(m.hurtDesc)}</span></div>`

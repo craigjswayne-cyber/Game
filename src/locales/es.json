@@ -1358,10 +1358,6 @@
   },
   "brinkTry": "está a un ensayo de los {n} en su carrera, y anda en forma para lograrlo",
   "callFirst": "La primera decisión desde la banda es tuya",
-  "changesLeft": {
-   "one": "queda {n} cambio",
-   "other": "quedan {n} cambios"
-  },
   "clearSlot": "Vaciar puesto",
   "close": "Cerrar",
   "clubFriendly": "Amistoso de club",

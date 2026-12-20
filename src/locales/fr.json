@@ -1365,10 +1365,6 @@
     "brinkTry": "n'est qu'à un essai de son {n}e en carrière, et il est en forme pour le marquer",
     "brinkTry_f": "n'est qu'à un essai de son {n}e en carrière, et elle est en forme pour le marquer",
     "callFirst": "La décision de touche vous revient d'abord",
-    "changesLeft": {
-      "one": "{n} changement restant",
-      "other": "{n} changements restants"
-    },
     "clearSlot": "Vider le poste",
     "close": "Fermer",
     "clubFriendly": "Match amical de club",

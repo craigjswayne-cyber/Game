@@ -1337,10 +1337,6 @@
   },
   "brinkTry": "is one try away from {n} in his career, and he is in the form to get it",
   "callFirst": "The touchline call is yours first",
-  "changesLeft": {
-   "one": "{n} change left",
-   "other": "{n} changes left"
-  },
   "clearSlot": "Clear Slot",
   "close": "Close",
   "clubFriendly": "Club Friendly",
