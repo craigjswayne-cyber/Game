@@ -85,9 +85,12 @@ try {
 
     // ---- the women's top flight has a trapdoor (1.9.19) ----
     const w = await career(width, 'w:sale', 'w')
-    const league = await w.evaluate(() => { const S = window.rugbyStore.getState(); const l = S.game.clubs[S.game.userClubId]?.leagueId; S.go('tables'); return l })
+    // the 2.0 tables (release2 tablesV2) draw their zones once a ball is kicked: one round on the record
+    const league = await w.evaluate(() => { const S = window.rugbyStore.getState(); const l = S.game.clubs[S.game.userClubId]?.leagueId
+      for (const r of S.game.comps[l]?.table ?? []) r.p = 1
+      S.touch(); S.go('tables'); return l })
     ok(league === 'w:pwr', `${width}: a women's Premier Division career (${league})`)
-    await w.waitForSelector('text=Bottom: relegation', { timeout: 8000 })
+    await w.locator('.tv2-key-i', { hasText: 'Relegation' }).or(w.locator('text=Bottom: relegation')).first().waitFor({ timeout: 8000 })
     ok(await w.locator('[data-closed-note]').count() === 0, `${width}: the table shows the relegation line and no closed-league note`)
     ok(await over(w) <= 0, `${width}: the tables are no wider than the screen`)
     await w.close()

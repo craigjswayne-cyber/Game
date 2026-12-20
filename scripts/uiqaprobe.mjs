@@ -78,10 +78,11 @@ try {
 
   // ---- league table: the rank never reaches the crest
   await go('tables')
-  const rank = await page.evaluate(() => [...document.querySelectorAll('.ltable tbody tr')].map(tr => {
+  // the 2.0 tables (release2 tablesV2) are .tv2-table, with the movement arrow between rank and crest
+  const rank = await page.evaluate(() => [...document.querySelectorAll('.tv2-table tbody tr, .ltable tbody tr')].map(tr => {
     const r = tr.children[0].getBoundingClientRect(), txt = tr.children[0]
     const range = document.createRange(); range.selectNodeContents(txt)
-    const crest = tr.children[1].firstElementChild?.getBoundingClientRect()
+    const crest = (tr.querySelector('.tv2-team > :first-child') ?? tr.children[1].firstElementChild)?.getBoundingClientRect()
     return { n: txt.textContent, textRight: range.getBoundingClientRect().right, cellRight: r.right, crestLeft: crest?.left ?? 9999 }
   }))
   const hit = rank.filter(x => x.textRight > x.crestLeft - 2)

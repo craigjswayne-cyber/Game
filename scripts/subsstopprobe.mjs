@@ -53,6 +53,11 @@ async function toKickOff(page) {
   await page.locator('.talk-modal').waitFor({ timeout: 10000 }); await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   try { await page.locator('text=/^Take the field$/i').waitFor({ timeout: 2500 }); await page.click('text=/^Take the field$/i') } catch { /* straight on */ }
   if (await page.locator('text=Fix it & take the field').count()) await page.click('text=Fix it & take the field')
+  // the room's reaction to the talk (release2 talkReact) waits for its Kick Off, whenever it shows
+  for (let i = 0; i < 40 && !(await page.locator('[data-m3d], [data-ctl="squad"]').count()); i++) {
+    if (await page.locator('.talk-heard .btn.gold').count()) await page.locator('.talk-heard .btn.gold').click({ timeout: 2000 }).catch(() => {})
+    await page.waitForTimeout(250)
+  }
 }
 const S = fn => `(() => { const r = document.querySelector('[data-m3d]')?.shadowRoot; if (!r) return null; ${fn} })()`
 
