@@ -84,6 +84,8 @@ const STYLE: Record<string, ClipStyle> = {
   'comm.tryPeel1': 'maul', 'comm.tryPeel2': 'maul', 'comm.tryPeel3': 'maul',
   'comm.try13': 'intercept', 'comm.try14': 'chip', 'comm.try8': 'grubber', 'comm.tryWet1': 'grubber',
   'comm.try2': 'crossfield',
+  // the breakaway from deep (2.0.0, incidents.ts breakawayTick): the long run in
+  'comm.tryBreak1': 'overlap', 'comm.tryBreak2': 'overlap', 'comm.tryBreak3': 'overlap', 'comm.tryBreak4': 'overlap',
   // a charge-down called by the engine (matchEngine chargeDown, 1.8.0): the
   // kick is blocked and the side that blocked it scores
   'comm.tryCharge1': 'charge', 'comm.tryCharge2': 'charge', 'comm.tryCharge3': 'charge', 'comm.tryCharge4': 'charge',

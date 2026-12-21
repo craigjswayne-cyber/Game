@@ -43,7 +43,7 @@ export const FWD_PASS = { rate: 0.012, ruledOut: 0.9 }
  *  peel off the corner's lineout, a strike off the top of it, a lineout,
  *  scrum or tap move, the backs' phase after a maul the referee told them to
  *  use, a kick into the 22 just before, or phase play. */
-export type TryFrom = 'maul' | 'peel' | 'top' | 'lineout' | 'scrum' | 'tap' | 'useit' | 'kick' | 'phase' | 'siege'
+export type TryFrom = 'maul' | 'peel' | 'top' | 'lineout' | 'scrum' | 'tap' | 'useit' | 'kick' | 'phase' | 'siege' | 'break'
 /** THE QUESTIONS THE TMO CAN ASK about each kind of try (comm.tmoReview1-7):
  *  1 the grounding, 2 a knock-on in the build-up, 3 the final pass in the
  *  corner, 4 the touchline, 5 offside at the kick, 6 a blocker, 7 offside at
@@ -58,6 +58,8 @@ export const TMO_REASONS: Record<string, number[]> = {
   useit: [1, 2, 3, 4, 6, 7], kick: [1, 2, 3, 4, 5, 6], phase: [1, 2, 3, 4, 6],
   // the goal-line siege (2.0.0, siege.ts): the grounding, or a knock-on in the phases
   siege: [1, 2],
+  // the breakaway from deep (2.0.0, incidents.ts breakawayTick): the grounding, the touchline
+  break: [1, 4],
 }
 /** how often each question is the one asked, where it can apply */
 const REASON_W = [0, 3, 2, 1, 1, 1.5, 1, 1]
@@ -65,6 +67,7 @@ const REASON_W = [0, 3, 2, 1, 1, 1.5, 1, 1]
  *  (a try ruled out has no try line): build.ts reads it off the review line */
 function reviewClip(from: TryFrom, q: number): string {
   if (from === 'maul' || from === 'peel') return 'maul'
+  if (from === 'break') return 'overlap'
   if (q === 5) return 'grubber'
   if (q === 3 || q === 4 || q === 6) return 'overlap'
   return 'phases'

@@ -14,6 +14,7 @@ import { benchTank, isFrontRower } from './subs'
 import { incRng, withRng } from './day'
 import { giveRed, giveYellow, leadDamp, manFor } from './discipline'
 import { recomputeSideUnits } from './field'
+import { R2 } from '../release2'
 import { type SideCtx, evOf, evPts, zoneIdx } from './side'
 import { type LiveCtx, pushLine, snapMomo } from './live'
 
@@ -133,6 +134,72 @@ export function interceptTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp
     backTowards(ctx, side, Math.min(60, up * 0.7))
     opp.pressure = clamp(opp.pressure + 25, 0, 100)
     pushLine(state, ctx, min, 'SUB', opp, `comm.interceptCaught${1 + (min % 2)}`, { player: man.name, team: teamShort(state, opp.teamId) }, man.id)
+  }
+  return true
+}
+
+/**
+ * ---- THE BREAKAWAY (2.0.0, release2 openTries; owner, 21 Dec: "tries from a
+ * team's own half are possible too. There should be a breakaway and a race
+ * between players ... if it's a prop it's unlikely, if it's a winger then it
+ * should be a higher chance but it should happen occasionally") ----
+ *
+ * Off a tick that came to nothing, from a side's own half or the middle of the
+ * field: somebody beats the first man and there is grass in front of him. Who
+ * it is goes by position and pace (the back three and the centres; a forward
+ * only now and then), and the race is his pace against the quickest of their
+ * cover, over the metres left: a wing from halfway usually makes it, a prop
+ * from his own 22 is almost always run down. Caught, the ground is made and
+ * the attack is camped where it ended. On its own dice, as the intercept is:
+ * the main stream only moves on the try it becomes.
+ */
+const BREAK_P = 0.045
+const BREAK_FROM = 62   // only from inside this far up: further on it is the tick's own try
+const BREAK_TRY = ['comm.tryBreak1', 'comm.tryBreak2', 'comm.tryBreak3', 'comm.tryBreak4']
+const BREAK_W: Partial<Record<Pos, number>> = { WG: 5, FB: 4, CE: 2.6, FH: 1.4, SH: 1.2, FL: 0.45, N8: 0.4, HK: 0.12, LK: 0.1, LP: 0.04, TP: 0.04 }
+export function breakawayTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp: SideCtx, min: number, tick: number, up: number): boolean {
+  if (!R2.openTries || up >= BREAK_FROM) return false
+  const r = incRng(ctx, tick, side, 0xB4EA)
+  // a side that moves the ball and has the legs out wide breaks more often
+  const mine = onField(state, side), theirs = onField(state, opp)
+  const pace = (ps: Player[], pos: Pos[]) => {
+    const xs = ps.filter(p => pos.includes(p.pos)).map(p => p.a.pac)
+    return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 12
+  }
+  const edge = clamp((pace(mine, ['WG', 'FB', 'CE']) - pace(theirs, ['WG', 'FB', 'CE'])) / 6, -1, 1)
+  const style = (state.clubs[side.teamId]?.tactic.style ?? 50) / 100
+  const p = BREAK_P * (0.75 + 0.5 * style) * (1 + 0.45 * edge) * leadDamp(side, opp)
+  if (r() >= p) return false
+  // who: position first, then pace (the square makes the quick men count)
+  const runner = mine.length
+    ? (() => {
+      const w = mine.map(m => (BREAK_W[m.pos] ?? 0.05) * Math.pow(Math.max(4, m.a.pac) / 12, 2))
+      let x = r() * w.reduce((a, b) => a + b, 0)
+      for (let i = 0; i < mine.length; i++) { x -= w[i]; if (x < 0) return mine[i] }
+      return mine[mine.length - 1]
+    })()
+    : null
+  if (!runner) return false
+  // the cover: their quickest man who can get across
+  const cover = theirs.filter(m => ['WG', 'FB', 'SH', 'CE'].includes(m.pos))
+  const chaser = (cover.length ? cover : theirs).reduce((a, b) => (b.a.pac > a.a.pac ? b : a))
+  const metres = Math.round(100 - up)
+  const pAway = clamp(0.6 + (runner.a.pac - chaser.a.pac) * 0.055 - (metres - 45) * 0.006, 0.04, 0.92)
+  side.ratings.set(runner.id, (side.ratings.get(runner.id) ?? 6) + 0.3)
+  snapMomo(ctx, side, 0.7)
+  if (r() < pAway) {
+    opp.pressure = clamp(opp.pressure * 0.55, 0, 100)
+    side.pressure = clamp(side.pressure + 42, 0, 100)
+    ctx.evWhy = 'break'
+    ctx.tryFrom = 'break'
+    withRng(ctx, r, () => scoreTry(state, ctx, side, min, said(ctx, BREAK_TRY), runner, { player: runner.name, m: metres }, true))
+    ctx.tryFrom = null
+    ctx.evWhy = null
+  } else {
+    // run down: the ground is his, and they are camped where he went to ground
+    backTowards(ctx, opp, Math.round(metres * (0.55 + r() * 0.3)))
+    side.pressure = clamp(side.pressure + 30, 0, 100)
+    pushLine(state, ctx, min, 'SUB', side, `comm.breakCaught${1 + (min % 3)}`, { player: runner.name, chaser: chaser.name, team: teamShort(state, side.teamId) }, runner.id)
   }
   return true
 }
