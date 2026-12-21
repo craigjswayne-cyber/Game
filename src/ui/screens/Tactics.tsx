@@ -266,6 +266,17 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
       )}
 
       {ttab === 'tactics' && <>
+        {/* THE DREAM TEAM BOARD (2.0.0, Craig, 21 Dec: "present the roles page
+            more like the attached image but with phase colours"): the magazine
+            team sheet the Team of the Week already wears, club over title on
+            the PHASE strips, the shirts on striped grass, each surname under
+            its shirt and the role in the gold box where the magazine had the
+            price. Same buttons, same order, same role sheet behind them. */}
+        <div className="dt-board roles-board">
+        <div className="dt-head">
+          <span className="dt-league">{club.name}</span>
+          <span className="dt-title">{t('tacticsScreen.tabRoles')}</span>
+        </div>
         <div className="form-pitch">
           {SPOTS.map(([x, y], i) => {
             const pid = tac.lineup[i]
@@ -290,6 +301,7 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
               </button>
             )
           })}
+        </div>
         </div>
         <HelpTip text={t('tacticsScreen.rolesNote')} className="pad" />
         {/* under the roles, never beside a dial (owner, 1.9.17) */}

@@ -69,10 +69,13 @@ try {
   const chips = await page.evaluate(() => [...document.querySelectorAll('.form-chip')].map(c => ({
     rim: getComputedStyle(c.querySelector('.fc-kit')).filter,
     label: getComputedStyle(c.querySelector('.fc-name')).backgroundColor,
+    shadow: getComputedStyle(c.querySelector('.fc-name')).textShadow,
   })))
   ok(chips.length === 15, `fifteen shirts on the pitch (${chips.length})`)
   ok(chips.every(c => /rgba\(255, 255, 255, 0\.95\)/.test(c.rim)), 'every shirt has a light rim round its outline')
-  ok(chips.every(c => c.label !== 'rgba(0, 0, 0, 0)'), 'every name sits on a dark label')
+  // 2.0.0 dream-team board: the name is magazine type over the grass, so a
+  // dark shadow carries it instead of the old dark label; one or the other
+  ok(chips.every(c => c.label !== 'rgba(0, 0, 0, 0)' || /rgba\(0, 0, 0, 0\.85\)/.test(c.shadow)), 'every name sits on a dark label or a dark shadow')
   await page.locator('.form-pitch, .form-chip >> nth=0').first().scrollIntoViewIfNeeded()
   await page.screenshot({ path: `${SHOTS}/roles.png` })
 
