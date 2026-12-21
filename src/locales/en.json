@@ -27,6 +27,7 @@
   "importHintGo": "Import a backup"
  },
  "nav": {
+  "sideLabel": "Game menu",
   "news": "News",
   "home": "Home",
   "jobs": "Jobs",
@@ -308,6 +309,14 @@
   "memSetWorse": "Your {unit_k} has slipped over the last {m} matches: own ball lost, {a}% to {b}%"
  },
  "home": {
+  "tabSide": "Your club at a glance",
+  "tabPos": "{pos} of {n}",
+  "tabTable": "League table",
+  "tabNoTable": "The table fills in after the first league match",
+  "tabBalance": "Balance",
+  "tabBudget": "Transfer budget",
+  "tabNews": "Latest news",
+  "tabAllNews": "All news",
   "jobCentre": "The Job Centre",
   "clubJobsOpen": {
    "one": "{n} club job available. Take one alongside your country, or carry on as you are.",
@@ -542,6 +551,7 @@
   "untouched_w": "Your assistant picked this side and won't update it. Change a shirt and it's your team."
  },
  "fixtures": {
+  "tapReport": "Tap a played match to read its report here",
   "tabFixtures": "Fixtures",
   "tabTable": "Table",
   "tabStats": "Stats",
@@ -654,6 +664,10 @@
   "listLabel": "Messages"
  },
  "tables": {
+  "colPF": "PF",
+  "colPA": "PA",
+  "colTF": "TF",
+  "colForm5": "Last five",
   "internationals": "Internationals",
   "honours": "Honours",
   "knockoutStages": "Knockout Stages",

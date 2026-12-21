@@ -30,6 +30,8 @@ import { DeskCard, DeskTile, deskRows } from '../Desk'
 import { rowNav } from '../rowNav'
 import { acc } from '../accent'
 import { FirstSteps } from '../FirstSteps'
+import { HomeSide } from '../HomeSide'
+import { useTablet } from '../tablet'
 
 
 /**
@@ -72,6 +74,7 @@ function useFillLastRow(tick: unknown) {
 
 export default function Home() {
   const game = useStore(s => s.game)!
+  const tablet = useTablet()
   const tilesRef = useFillLastRow(useStore(s => s.tick))
   // The unread count and its headline moved into the desk's decisions
   // (game/desk.ts), which counts with the reader's own predicate (inInbox) and
@@ -242,7 +245,7 @@ export default function Home() {
     )
   }
 
-  return (
+  const body = (
     <>
       {/* THE FIRST THREE WEEKS TELL YOU WHAT THE GAME IS.
           Found in the studio audit: nothing teaches the core loop. The tutorial
@@ -684,6 +687,14 @@ export default function Home() {
       <div className="spacer" />
     </>
   )
+  // A TABLET READS HOME IN TWO COLUMNS (2.0.0): the week's business on the
+  // left, the club at a glance on the right (HomeSide.tsx); the phone is as it was
+  return tablet && !game.unemployed ? (
+    <div className="home-split">
+      <div className="home-main">{body}</div>
+      <HomeSide />
+    </div>
+  ) : body
 }
 
 /**

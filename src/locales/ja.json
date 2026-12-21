@@ -27,6 +27,7 @@
   "importHintGo": "バックアップを取り込む"
  },
  "nav": {
+  "sideLabel": "ゲームメニュー",
   "news": "ニュース",
   "home": "ホーム",
   "jobs": "求人",
@@ -309,6 +310,14 @@
   "memSetWorse": "直近{m}試合で{unit_k}が悪化：自軍ボールの喪失率{a}%から{b}%へ"
  },
  "home": {
+  "tabSide": "クラブの概要",
+  "tabPos": "{n}チーム中{pos}",
+  "tabTable": "リーグ順位表",
+  "tabNoTable": "順位表はリーグ初戦の後に表示されます",
+  "tabBalance": "残高",
+  "tabBudget": "移籍予算",
+  "tabNews": "最新ニュース",
+  "tabAllNews": "すべてのニュース",
   "jobCentre": "求人センター",
   "clubJobsOpen": {
    "one": "クラブの求人が{n}件ある。代表と兼任するか、このまま続けよう。",
@@ -533,6 +542,7 @@
   "pfCulture": "規律の番人"
  },
  "fixtures": {
+  "tapReport": "終了した試合をタップすると、ここでレポートを読めます",
   "tabFixtures": "日程",
   "tabTable": "順位表",
   "tabStats": "スタッツ",
@@ -642,6 +652,10 @@
   "listLabel": "メッセージ"
  },
  "tables": {
+  "colPF": "得点",
+  "colPA": "失点",
+  "colTF": "トライ",
+  "colForm5": "直近5試合",
   "internationals": "国際試合",
   "honours": "タイトル",
   "knockoutStages": "ノックアウトステージ",
