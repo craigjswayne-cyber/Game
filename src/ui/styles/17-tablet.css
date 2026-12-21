@@ -104,16 +104,14 @@ html.tablet .app.side > .content.detail-pane { grid-area: detail; }
   .side-item:hover, .side-primary button:hover { background: color-mix(in srgb, var(--text-primary) 6%, transparent); }
 }
 
-/* ---------------- tap feedback: everything answers a finger ---------------- */
-html.tablet .side-item, html.tablet .side-primary button, html.tablet .home-tile, html.tablet .hs-card,
-html.tablet .btn, html.tablet .tab-bar button, html.tablet .chip {
+/* ---------------- tap feedback: everything answers a finger ----------------
+   (the management screens only: .no-rail is the match, the title and the
+   wizard, which keep their own feel) */
+html.tablet .app:not(.no-rail) :is(.side-item, .side-primary button, .home-tile, .hs-card, .hs-story, .btn, .tab-bar button, .chip) {
   transition: transform .12s ease, background-color .15s ease, box-shadow .15s ease;
 }
-html.tablet .side-item:active, html.tablet .side-primary button:active,
-html.tablet .home-tile:active, html.tablet .hs-card:active, html.tablet .chip:active {
-  transform: scale(.97);
-}
-html.tablet .btn:active { transform: scale(.96); }
+html.tablet .app:not(.no-rail) :is(.side-item, .side-primary button, .home-tile, .hs-card, .chip):active { transform: scale(.97); }
+html.tablet .app:not(.no-rail) .btn:active { transform: scale(.96); }
 
 /* ---------------- the player pane ---------------- */
 .detail-pane {
@@ -226,7 +224,7 @@ html.tablet .home-side {
 .fx-side > .card { margin: 0; max-width: none; }
 .fx-report { max-height: calc(100dvh / var(--zoom, 1) - 190px); overflow-y: auto; padding: 4px 10px 10px; }
 .fx-hint { padding: 22px 12px; text-align: center; }
-html.tablet .dtable tr[role="button"]:active, html.tablet .dtable tr[tabindex]:active { background: color-mix(in srgb, var(--primary) 14%, transparent); }
+html.tablet .app:not(.no-rail) .dtable tr[role="button"]:active, html.tablet .app:not(.no-rail) .dtable tr[tabindex]:active { background: color-mix(in srgb, var(--primary) 14%, transparent); }
 
 /* ---------------- Roles: the board fills the room ---------------- */
 html.tablet .roles-board .form-pitch { height: max(420px, calc(100dvh / var(--zoom, 1) - 270px)); }
@@ -242,3 +240,10 @@ html.tablet .xv-split .dtable td.name { max-width: 240px; }
 /* beside a player pane the sheet is one list again, at full width */
 html.tablet .app.has-detail .xv-split { display: block; padding-right: 0; }
 html.tablet .app.has-detail .xv-split .dtable td.name { max-width: none; }
+
+/* ---------------- tables: the whole table ---------------- */
+.lt-wide .lt-form { white-space: nowrap; }
+.lt-wide .lt-form .hs-f { width: 20px; height: 20px; font-size: 0.6875rem; margin-right: 3px; }
+.lt-wide .lt-formh { padding-left: 8px; }
+html.tablet .app:not(.no-rail) .dtable td, html.tablet .app:not(.no-rail) .dtable th { padding-top: 9px; padding-bottom: 9px; }
+html.tablet .app:not(.no-rail) .dtable tbody tr { transition: background-color .15s ease; }

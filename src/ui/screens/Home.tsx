@@ -689,7 +689,7 @@ export default function Home() {
   )
   // A TABLET READS HOME IN TWO COLUMNS (2.0.0): the week's business on the
   // left, the club at a glance on the right (HomeSide.tsx); the phone is as it was
-  return tablet ? (
+  return tablet && !game.unemployed ? (
     <div className="home-split">
       <div className="home-main">{body}</div>
       <HomeSide />

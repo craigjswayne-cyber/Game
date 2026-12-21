@@ -680,6 +680,10 @@
   "listLabel": "Mensajes"
  },
  "tables": {
+  "colPF": "PF",
+  "colPA": "PC",
+  "colTF": "EM",
+  "colForm5": "Últimos cinco",
   "internationals": "Internacionales",
   "honours": "Palmarés",
   "knockoutStages": "Eliminatorias",

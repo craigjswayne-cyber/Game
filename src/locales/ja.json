@@ -652,6 +652,10 @@
   "listLabel": "メッセージ"
  },
  "tables": {
+  "colPF": "得点",
+  "colPA": "失点",
+  "colTF": "トライ",
+  "colForm5": "直近5試合",
   "internationals": "国際試合",
   "honours": "タイトル",
   "knockoutStages": "ノックアウトステージ",

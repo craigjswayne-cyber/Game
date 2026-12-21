@@ -23,7 +23,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useStore } from '../../store'
 import { teamShort } from '../../game/matchEngine'
-import { fxDate, type GameState } from '../../game/model'
+import { formGuide, fxDate, type GameState } from '../../game/model'
+import { useTablet } from '../tablet'
 import { ClubLink, CrestT, SectionTitle } from '../components'
 import { stageName } from './Home'
 import { compLabel, ord, t } from '../../game/i18n'
@@ -205,6 +206,8 @@ function SideScroll({ children }: { children: ReactNode }) {
 function CompTable({ compId }: { compId: string }) {
   const game = useStore(s => s.game)!
   const go = useStore(s => s.go)
+  // the whole table on a tablet (2.0.0): points for and against, tries, the last five
+  const wide = useTablet()
   const comp = game.comps[compId]
   const played = game.fixtures.reduce((n, f) => n + (f.played && f.compId === compId ? 1 : 0), 0)
   // replayed when a result lands, not on every paint
@@ -221,11 +224,14 @@ function CompTable({ compId }: { compId: string }) {
         return (
           <div key={gi}>
             {pooled && <div className="tv2-pool">{t('tables.v2Pool', { n: gi + 1 })}</div>}
-            <SideScroll><table className="dtable fit tv2-table">
+            <SideScroll><table className={`dtable fit tv2-table${wide ? ' lt-wide' : ''}`}>
               <thead>
                 <tr><th className="num c-pos">{t('tables.colRank')}</th><th className="c-mv" /><th>{t('tables.colTeam')}</th><th className="num c-n">{t('tables.colP')}</th><th className="num c-n">{t('common.w')}</th>
-                  <th className="num c-n tv2-d">{t('common.d')}</th><th className="num c-n">{t('common.l')}</th><th className="num c-pd">{t('tables.colDiff')}</th>
-                  <th className="num c-bp tv2-bp">{t('tables.colBP')}</th><th className="num c-pts">{t('squad.colPts')}</th></tr>
+                  <th className="num c-n tv2-d">{t('common.d')}</th><th className="num c-n">{t('common.l')}</th>
+                  {wide && <><th className="num c-pd">{t('tables.colPF')}</th><th className="num c-pd">{t('tables.colPA')}</th><th className="num c-n">{t('tables.colTF')}</th></>}
+                  <th className="num c-pd">{t('tables.colDiff')}</th>
+                  <th className="num c-bp tv2-bp">{t('tables.colBP')}</th><th className="num c-pts">{t('squad.colPts')}</th>
+                  {wide && <th className="lt-formh">{t('tables.colForm5')}</th>}</tr>
               </thead>
               <tbody>
                 {rows.map((r, i) => {
@@ -243,9 +249,11 @@ function CompTable({ compId }: { compId: string }) {
                       <td className="num">{r.w}</td>
                       <td className="num tv2-d">{r.d}</td>
                       <td className="num">{r.l}</td>
+                      {wide && <><td className="num muted">{r.pf}</td><td className="num muted">{r.pa}</td><td className="num muted">{r.tf}</td></>}
                       <td className="num">{pd > 0 ? `+${pd}` : pd}</td>
                       <td className="num tv2-bp">{r.bp}</td>
                       <td className="num tv2-pts">{r.pts}</td>
+                      {wide && <td className="lt-form">{formGuide(game, r.teamId, 5, true).map((f, k) => <i key={k} className={`hs-f hs-f${f}`}>{t(f === 'W' ? 'common.w' : f === 'L' ? 'common.l' : 'common.d')}</i>)}</td>}
                     </tr>
                   )
                 })}

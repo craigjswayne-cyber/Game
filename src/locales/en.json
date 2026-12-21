@@ -664,6 +664,10 @@
   "listLabel": "Messages"
  },
  "tables": {
+  "colPF": "PF",
+  "colPA": "PA",
+  "colTF": "TF",
+  "colForm5": "Last five",
   "internationals": "Internationals",
   "honours": "Honours",
   "knockoutStages": "Knockout Stages",

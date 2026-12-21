@@ -662,6 +662,10 @@
   "listLabel": "Boodskappe"
  },
  "tables": {
+  "colPF": "PV",
+  "colPA": "PT",
+  "colTF": "DV",
+  "colForm5": "Laaste vyf",
   "internationals": "Internasionale",
   "honours": "Eerbewyse",
   "knockoutStages": "Uitklopfases",

@@ -677,6 +677,10 @@
   "listLabel": "Messaggi"
  },
  "tables": {
+  "colPF": "PF",
+  "colPA": "PS",
+  "colTF": "MF",
+  "colForm5": "Ultime cinque",
   "internationals": "Internazionali",
   "honours": "Palmarès",
   "knockoutStages": "Fasi a eliminazione",

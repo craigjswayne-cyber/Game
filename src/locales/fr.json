@@ -681,6 +681,10 @@
     "listLabel": "Messages"
   },
   "tables": {
+    "colPF": "PP",
+    "colPA": "PC",
+    "colTF": "EM",
+    "colForm5": "Cinq derniers",
     "internationals": "Internationaux",
     "honours": "Palmarès",
     "knockoutStages": "Phases finales",
