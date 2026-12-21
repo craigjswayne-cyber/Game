@@ -218,6 +218,9 @@
  *                  character and form, and move his form and morale by
  *                  enough to see (chats.ts biteChat). Off: the fixed
  *                  outcomes, as 1.9.22.
+ *   openTries      tries from anywhere: a breakaway from deep (a race, the
+ *                  winger's more than the prop's), and charge-down tries one in
+ *                  eleven charge-downs rather than one in two (owner, 21 Dec)
  *   moodBite       a sour room bites harder: each point of the starting XV's
  *                  mood under 6.5 costs 2.5% (1.9.21: 1.5%), so the 2.0 match
  *                  keeps the sour room's cost the owner asked for (moodbite)
@@ -283,6 +286,7 @@ export interface Release2 {
   chatsBite: boolean
   estateValue: boolean
   moodBite: boolean
+  openTries: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -334,6 +338,7 @@ export const RELEASE2_PRESETS = {
     chatsBite: true,
     estateValue: true,
     moodBite: true,
+    openTries: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -370,6 +375,7 @@ export const RELEASE2_PRESETS = {
     chatsBite: false,
     estateValue: false,
     moodBite: false,
+    openTries: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -406,6 +412,7 @@ export const RELEASE2_PRESETS = {
     chatsBite: false,
     estateValue: false,
     moodBite: false,
+    openTries: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -442,6 +449,7 @@ export const RELEASE2_PRESETS = {
     chatsBite: true,
     estateValue: true,
     moodBite: true,
+    openTries: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -478,6 +486,7 @@ export const RELEASE2_PRESETS = {
     chatsBite: false,
     estateValue: false,
     moodBite: false,
+    openTries: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

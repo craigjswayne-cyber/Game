@@ -49,18 +49,21 @@ try {
   ok(await page.locator('main.content button:has-text("Season stats")').count() === 1, 'the Team of the Week has a Season stats button')
   ok(!/Top Tacklers/.test(await text()), 'and no longer carries the leaderboards itself')
 
-  // ---- Week Results: every result's Player of the Match ----
+  // ---- Week Results: his own result's Player of the Match (2.0.0, Craig, 21 Dec:
+  // only the match you manage, not every match) ----
   await game(() => {
     const g = window.rugbyStore.getState().game
-    // a played round, staged: three league results with a Player of the Match each
-    const fx = g.fixtures.filter(f => f.compId === g.clubs[g.userClubId].leagueId).slice(0, 3)
+    // a played round, staged: his own league result and two others, each with a Player of the Match
+    const lg = g.clubs[g.userClubId].leagueId
+    const mine = g.fixtures.find(f => f.compId === lg && (f.homeId === g.userClubId || f.awayId === g.userClubId))
+    const fx = [mine, ...g.fixtures.filter(f => f.compId === lg && f.week === mine.week && f !== mine).slice(0, 2)]
     const pid = g.clubs[fx[0].homeId].players[0]
     for (const f of fx) if (!f.played) { f.played = true; f.homeScore = 20; f.awayScore = 13; f.motm = pid; f.week = g.week }
   })
-  const at = await game(() => { const f = window.rugbyStore.getState().game.fixtures.find(x => x.played && x.motm != null); return `${f.compId}:${f.week}` })
+  const at = await game(() => { const g = window.rugbyStore.getState().game; const f = g.fixtures.find(x => x.played && x.motm != null && (x.homeId === g.userClubId || x.awayId === g.userClubId)); return `${f.compId}:${f.week}` })
   await go('results', at)
   await page.waitForTimeout(400)
-  ok(await page.locator('main.content .rs-motm').count() > 0, `Week Results names a Player of the Match under a result (${at})`)
+  ok(await page.locator('main.content .rs-motm').count() === 1, `Week Results names the Player of the Match under his own result only (${at}, ${await page.locator('main.content .rs-motm').count()})`)
 
   // ---- the Job Centre badge ----
   await game(() => {

@@ -158,6 +158,12 @@ export const HANDBOOK: HandbookEntry[] = [
   },
 
   // ---------------- Squad ----------------
+  // the captain and the four jobs: moved here off the Selection screen (owner, 20 Dec)
+  {
+    cat: 'squad',
+    q: 'handbook.qRoles',
+    a: 'handbook.aRoles',
+  },
   {
     cat: 'squad',
     q: 'handbook.q21',

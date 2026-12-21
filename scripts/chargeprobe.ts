@@ -24,6 +24,8 @@
 // Run: npx vite-node scripts/chargeprobe.ts
 import { newGame } from '../src/game/newgame'
 import { beginMatch, playHalf, matchStats, CHARGE_RATE, CHARGE_TRY } from '../src/game/matchEngine'
+import { CHARGE_TRY_2 } from '../src/game/match/kickplay'
+import { R2 } from '../src/game/release2'
 import { mulberry32 } from '../src/game/rng'
 import { buildClip, momentAt, lateAndClose } from '../src/ui/HighlightClip'
 import { readFileSync } from 'node:fs'
@@ -123,8 +125,10 @@ console.log('--- charge-downs\n')
 // binomial tolerance: about four standard errors either side
 const rate = charged / hand, want = CHARGE_RATE, se = Math.sqrt(want * (1 - want) / hand)
 ok(Math.abs(rate - want) < 4 * se, `1 in 40 kicks from hand is charged down (1 in ${(1 / rate).toFixed(1)}, ${charged} of ${hand})`)
-const tr = chargeTries / hand, wantT = CHARGE_RATE * CHARGE_TRY, seT = Math.sqrt(wantT * (1 - wantT) / hand)
-ok(Math.abs(tr - wantT) < 4 * seT, `1 in 80 kicks from hand ends in a try for the chargers (1 in ${(1 / tr).toFixed(1)}, ${chargeTries})`)
+// 2.0.0 (openTries): a charge-down scores about one match in twelve, not one in two
+const tryP = R2.openTries ? CHARGE_TRY_2 : CHARGE_TRY
+const tr = chargeTries / hand, wantT = CHARGE_RATE * tryP, seT = Math.sqrt(wantT * (1 - wantT) / hand)
+ok(Math.abs(tr - wantT) < 4 * seT, `1 in ${Math.round(1 / wantT)} kicks from hand ends in a try for the chargers (1 in ${(1 / tr).toFixed(1)}, ${chargeTries})`)
 ok((hand / matches) >= 25 && (hand / matches) <= 45, `a believable number of kicks from hand (${(hand / matches).toFixed(1)} a match)`)
 ok(chargeTryBad === 0, `every charge-down try is a TRY for the side that charged it (${chargeTryBad} not)`)
 ok(chargeNoCon === 0, `and every one gets its conversion attempt (${chargeNoCon} did not)`)

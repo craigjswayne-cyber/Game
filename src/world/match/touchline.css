@@ -26,11 +26,11 @@
 
 /* the three calls, each a glass card with its icon on a disc */
 .tl-options { display: grid; gap: 8px; }
-.tl-opt { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; text-align: left; padding: 12px; border-radius: 12px; cursor: pointer;
+.tl-opt { display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 12px; cursor: pointer;
   background: rgba(255,255,255,.05); border: 1px solid rgba(240,244,242,.14); color: var(--text); font: inherit; }
 .tl-opt:hover, .tl-opt:focus-visible { border-color: var(--gold); background: rgba(233,190,104,.10); outline: none; }
 .tl-opt:active { transform: translateY(1px); }
-.tl-opt i { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 1.3rem;
+.tl-opt i { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 1.3rem;
   background: radial-gradient(circle at 50% 38%, #39433f 0%, #232a28 70%); border: 2px solid rgba(233,190,104,.6); color: var(--gold); }
 .tl-opt i svg { width: 22px; height: 22px; }
 .tl-opt b { display: block; font: 700 1.05rem var(--display); letter-spacing: .02em; }
@@ -134,9 +134,9 @@ html.still .tl, html.still .tl-nudge, html.still .tl.nudge { animation: none; }
 /* on its side (html.wide) */
 :where(html.wide) .tl { left: max(12px, env(safe-area-inset-left)); padding: 12px 14px 14px; gap: 8px; }
 :where(html.wide) .tl-top { top: -12px; margin: -12px -14px 0; padding: 12px 14px 8px; }
-:where(html.wide) .tl-options { grid-template-columns: 1fr 1fr 1fr; }
-:where(html.wide) .tl-opt { grid-template-columns: 1fr; justify-items: start; gap: 8px; align-content: start; }
-:where(html.wide) .tl-talks { grid-template-columns: 1fr 1fr 1fr; }
+/* (2.0.0: the sheet is a pop-up 420 wide on the left of the pitch, so the calls
+   and the talks keep the phone's own columns) */
+:where(html.wide) .tl-talks { grid-template-columns: 1fr 1fr; }
 :where(html.wide) .tl-nudge { padding: 6px 12px; font-size: .8125rem; }
 
 
@@ -166,3 +166,17 @@ html.still .tl, html.still .tl-nudge, html.still .tl.nudge { animation: none; }
   border-radius: 14px; white-space: nowrap; overflow: hidden; font-size: .9rem; background: rgba(26, 32, 30, .96); }
 :where(html:not(.wide)) .tl-nudge em { flex: none; }
 :where(html:not(.wide)) .tl-nudge span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* QUICK GAME PLANS IN A GRID (owner, 20 Dec: "looks messy"): two even columns,
+   every tile the same height, the icon and the name left-aligned in each; the
+   fifth plan takes the whole last row rather than hanging on its own */
+.tl-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tl-plans .tl-chip { height: 44px; border-radius: 12px; justify-content: flex-start; padding: 0 12px; min-width: 0; }
+.tl-plans .tl-chip:last-child:nth-child(odd) { grid-column: 1 / -1; justify-content: center; }
+/* a screen of its own on a tablet on its side (2.0.0): edge to edge under the top bar,
+   its rows kept to a readable width in the middle */
+:where(html.wide) .tl { left: 0; right: 0; border-radius: 0; height: var(--tl-max); max-height: var(--tl-max); padding: 16px max(24px, calc((100% - 760px) / 2)) 18px; background: rgba(18, 23, 22, .99); }
+/* team on the left, tactics on the right (2.0.0, Craig, 21 Dec 19:14) */
+:where(html.wide) .tl { padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
+:where(html.wide) .tl-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+:where(html.wide) .tl-side { display: grid; gap: 8px; min-width: 0; align-content: start; }

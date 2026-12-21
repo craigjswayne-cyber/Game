@@ -19,7 +19,8 @@ describe('the season boards', () => {
     expect(b.tries.length).toBeGreaterThan(0)
     expect(b.tackles.length).toBeGreaterThan(0)
     expect(b.teamTries.length).toBeGreaterThan(0)
-    for (const r of [...b.tries, ...b.points, ...b.tackles, ...b.motm]) expect(inLeague(r.p.clubId)).toBe(true)
+    // (a man lent out since, 2.0.0 aiLoans, still belongs to the league club that lent him)
+    for (const r of [...b.tries, ...b.points, ...b.tackles, ...b.motm]) expect(inLeague(r.p.clubId) || inLeague(r.p.loanFrom)).toBe(true)
   })
   it('ranks each board from the top down, five at most', () => {
     for (const rows of [b.tries, b.points, b.tackles, b.motm, b.cards]) {

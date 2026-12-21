@@ -24,6 +24,16 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // REBASELINED for 2.0.0's tries from anywhere (21 Dec 2026, release2.ts
+  // openTries, incidents.ts breakawayTick, kickplay.ts CHARGE_TRY_2; Craig:
+  // "Lets sort the chargedowns and add in the full length tries"). Deliberate:
+  // a breakaway from deep can take a quiet tick, and a charge-down scores about
+  // one match in twelve, not one in two. bandcheck 48.0 points, 6.29 tries,
+  // 54.1% home, 2.4% draws, 2.1% blowouts (switch off on the same tree: 48.2,
+  // 6.30, 53.5%, 2.4%, 2.3%). The six before were:
+  //   harlequins 14-30 northampton, bristol 39-12 leicester, gloucester 46-20 exeter,
+  //   bath 45-0 newcastle, sale 42-38 saracens, bristol 51-39 harlequins
+  //
   // NOT REBASELINED for the QA audit's simulation fixes, its press facts and
   // commText (16 Dec 2026, integration on v2.0-lite): with every switch on the
   // six score as the goal-line siege left them (none of the audit's switches
@@ -943,12 +953,12 @@ export const EXPECTED: string[] = [
   // bandcheck, eight worlds, 8,136 league games: points 49.8, tries 6.51,
   // home 53.8%, draws 1.8%, blowouts 9.0%, every band holds.
   // Four of six moved; sale-bristol and harlequins-leicester held.
-  'harlequins 14-30 northampton',
-  'bristol 39-12 leicester',
-  'gloucester 46-20 exeter',
-  'bath 45-0 newcastle',
-  'sale 42-38 saracens',
-  'bristol 51-39 harlequins',
+  'harlequins 46-16 northampton',
+  'bristol 44-34 leicester',
+  'gloucester 37-17 exeter',
+  'bath 29-7 newcastle',
+  'sale 33-21 saracens',
+  'bristol 52-31 harlequins',
 ]
 // REBASELINED for 1.8.2 depth (claude/182-depth), FIVE of six moved, and
 // WITHOUT a new draw on the shared stream: the match still takes the one draw

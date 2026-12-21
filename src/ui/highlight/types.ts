@@ -7,11 +7,14 @@ import type { DefMoment, SiegeMoment } from '../../game/defmoments'
 /** 'heldup' (1.9.1): a maul driven over the line and held up, no try */
 export type ClipKind = 'try' | 'review' | 'notry' | 'kick' | 'attack' | 'heldup'
 /** How the moment is played out, read off the engine's own commentary. */
-export type ClipStyle = 'phases' | 'overlap' | 'maul' | 'intercept' | 'chip' | 'grubber' | 'crossfield' | 'charge' | 'move'
+export type ClipStyle = 'phases' | 'overlap' | 'maul' | 'intercept' | 'chip' | 'grubber' | 'crossfield' | 'charge' | 'move' | 'break'
 
 export interface ClipSpec {
   kind: ClipKind
   style: ClipStyle
+  /** an intercept's pick-off, or the ruck a breakaway starts from, in metres
+   *  towards their line (2.0.0); halfway when absent */
+  pickAt?: number
   /** the attacking side is the home side (its colours, its numbers) */
   attackHome: boolean
   /** THE ENDS CHANGE AT HALF TIME (owner, 6 Dec 2026): a moment from the

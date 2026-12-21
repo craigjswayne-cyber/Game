@@ -94,6 +94,9 @@ try {
   let story = false
   for (let i = 0; i < 80; i++) {
     if (await page.locator('text=The Story So Far').count()) { story = true; break }
+    // the room's reaction to the talk (release2 talkReact) waits for its Kick Off
+    const heard = page.locator('.talk-heard .btn.gold')
+    if (await heard.count()) { await heard.first().click().catch(() => {}); await page.waitForTimeout(300); continue }
     // a touchline call pauses the skip: take the points and move on
     const call = page.locator('.panel-area .speech-tile, .panel-area .dec-tile')
     if (await call.count()) { await call.first().click(); await page.waitForTimeout(300); continue }

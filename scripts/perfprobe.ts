@@ -96,7 +96,12 @@ const MATCH_TOLERANCE = 3
 const limit = (ref: number, tol = TOLERANCE) => ref * tol
 
 // REF RATIOS (work / calibration): dev container, 16 Oct 2026. See the header.
-const REF_WEEK = 11.5
+// 2.0.0 (20 Dec): the week carries the 2.0 parts (the deeper free-agent pool,
+// AI loans, morale drift, the estate's takings, the climate table), measured
+// at 16.0x with every switch off and 18.3x to 18.9x with them on, the same
+// machine and hour; no one part is the cost (each off alone reads 19.0x-19.3x,
+// inside the noise). The guard is against the next regression, from here.
+const REF_WEEK = 13
 const REF_LIVE = 0.4
 const REF_INSTANT = 0.27
 

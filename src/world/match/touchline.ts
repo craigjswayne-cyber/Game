@@ -29,7 +29,7 @@ import { usedUp } from '../../game/match/side'
 import { Glyph } from '../../ui/glyphs'
 import { t, posName } from '../../game/i18n'
 import {
-  MAX_SUBS, goalKicker, teamShort, refFor, isFrontRower, needsFrontRower, shirtNumber, uncontestedNote,
+  MAX_SUBS, goalKicker, teamShort, isFrontRower, needsFrontRower, shirtNumber, uncontestedNote,
   makeSubstitution, swapInjuryCover, coverInjury, swapShirts, undoSubstitution, applyTeamTalk, applyTacticsChange,
   type SideCtx, type LiveCtx,
 } from '../../game/matchEngine'
@@ -38,9 +38,7 @@ import { penMark, markAdj, longKickAdj } from '../../game/match/kicking'
 import { XV_SLOTS, type GameState, type Player, type Pos } from '../../game/model'
 import { injuryDesc } from '../../game/model/text'
 import { PRESETS, SLIDER_INFO, sliderReadout } from '../../game/tactics'
-import { halfTimeHints } from '../../game/conditions'
 import { natPlanOf, NAT_DIALS } from '../../game/natcamp'
-import { LEVERS, buildEvidence, halfSides, htEvidence, type WhyCause } from '../../game/evidence'
 import type { HtTone } from '../../game/teamtalk'
 import { shortNamer, surname } from '../../game/surname'
 import type { MatchEvent } from '../../game/model'
@@ -190,14 +188,21 @@ export function createTouchline(d: TouchlineDeps): Touchline {
   // ---- where the sheet sits: between the scorebug and the controls on a
   // tall phone; over the pitch, left of the stats column, on its side ----
   // (as tall as what it holds, never taller than the room)
+  // wide is the page's flag on the test page and the shadow host's in the game (game.ts)
+  const isWide = () => document.documentElement.classList.contains('wide')
+    || !!((match.getRootNode() as ShadowRoot).host as HTMLElement | undefined)?.classList?.contains('wide')
   const place = () => {
     const box = match.getBoundingClientRect()
     let top: number, bottom: number
-    if (document.documentElement.classList.contains('wide')) {
-      const side = match.querySelector('.side')!.getBoundingClientRect(), ad = match.querySelector('.ad')!.getBoundingClientRect()
-      top = 8
-      bottom = Math.round(box.bottom - ad.top + 6)
-      host.style.setProperty('--tl-right', `${Math.round(box.right - side.left + 6)}px`)
+    if (isWide()) {
+      // A SCREEN OF ITS OWN (2.0.0, Craig, 21 Dec 18:50, tablet landscape: "Team and
+      // sub should be on a screen that takes over the main screen over split screen.
+      // Then you return to the game"): the squad, half time and the calls fill
+      // everything under the top bar, and closing them is back to the pitch
+      const ad = match.querySelector('.ad')?.getBoundingClientRect(), sb = match.querySelector('.scorebug')!.getBoundingClientRect()
+      top = Math.round(sb.bottom - box.top)
+      bottom = ad ? Math.round(box.bottom - ad.top) : 0
+      host.style.setProperty('--tl-right', '0px')
     } else {
       const sb = match.querySelector('.scorebug')!.getBoundingClientRect(), ctl = match.querySelector('.controls')!.getBoundingClientRect()
       top = Math.round(sb.bottom - box.top + 8)
@@ -210,7 +215,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     // (the ratio of the drawn box to its layout box, whichever way the engine reports it).
     const z = match.offsetHeight > 0 ? box.height / match.offsetHeight : 1
     top = top / z; bottom = bottom / z
-    if (document.documentElement.classList.contains('wide') && z !== 1) host.style.setProperty('--tl-right', `${Math.round(parseFloat(host.style.getPropertyValue('--tl-right')) / z)}px`)
+    if (isWide() && z !== 1) host.style.setProperty('--tl-right', `${Math.round(parseFloat(host.style.getPropertyValue('--tl-right')) / z)}px`)
     host.style.setProperty('--tl-top', `${Math.round(top)}px`)
     host.style.setProperty('--tl-max', `${Math.max(160, Math.round(box.height / z - top - bottom))}px`)
   }
@@ -327,7 +332,6 @@ export function createTouchline(d: TouchlineDeps): Touchline {
       { id: 'tap', icon: 'bolt', name: t('matchday.optTap'), desc: t('matchday.optTapD') },
     ]
     return `<div class="tl-head"><b>${esc(t('matchday.penCall'))}</b></div>
-      <div class="tl-meta">${esc(t('matchday.penScore', { home: teamShort(g, ctx.home.teamId), hs: ctx.home.score, as: ctx.away.score, away: teamShort(g, ctx.away.teamId) }))}${esc(diff < 0 ? t('matchday.penBehind', { n: -diff }) : diff > 0 ? t('matchday.penAhead', { n: diff }) : t('matchday.penLevel'))}${esc(t('matchday.penMin', { min: ctx.lastMin }))}</div>
       <div class="tl-mark" data-pen-mark><b>${esc(markLine)}</b> ${esc(markWord)}</div>
       <div class="tl-options">${options.map(o => `<button type="button" class="tl-opt" data-pen="${o.id}"><i>${glyph(o.icon)}</i><span><b>${esc(o.name)}</b><em>${esc(o.desc)}</em></span></button>`).join('')}</div>`
       + tableHtml()
@@ -386,54 +390,65 @@ export function createTouchline(d: TouchlineDeps): Touchline {
   // ---- HALF TIME, THE HOUR, A PAUSE (Touchline.tsx TouchlinePanel) ----
   /** what a dial row says when its name is tapped */
   let explain = ''
-  const boardHtml = (which: 'HT' | 'BRK' | 'paused') => {
-    const mine = mineOf()!
-    const club = g.clubs[g.userClubId]
-    const title = t(which === 'HT' ? 'matchday.halfTimeTitle' : which === 'BRK' ? 'matchday.breakTitle' : 'matchday.pausedTitle')
-    const notes = advice(mine).slice(0, 3)
-    let html = `<div class="tl-head"><b>${esc(title)}</b></div>`
-    if (which !== 'paused') html += storyHtml(true)
-    if (notes.length) html += `<div class="tl-notes"><em>${esc(t('matchday.assistantNotes'))}</em>${notes.map(n => `<p>${esc(n)}</p>`).join('')}</div>`
-    if (which === 'HT') html += htWordHtml()
-    if (which === 'HT') {
-      if (!ctx.talkUsed) {
-        const talks: [HtTone, string][] = [['calm', 'matchday.talkCalm'], ['faith', 'matchday.talkFaith'], ['praise', 'matchday.talkPraise'],
-          ['fire', 'matchday.talkFire'], ['demand', 'matchday.talkDemand'], ['criticise', 'matchday.talkCriticise']]
-        html += `<em class="tl-label">${esc(t('matchday.teamTalk'))}</em><div class="tl-talks">${talks.map(([k, l]) => `<button type="button" class="tl-pill" data-talk="${k}">${esc(t(l))}</button>`).join('')}</div>`
-      } else html += reactionsHtml(mine)
-    }
+  /** THE SIDE'S TACTICS on a sheet: a Test's four dials, or the club's quick plans and dials */
+  const tacticsHtml = () => {
+    const club = g.clubs[g.userClubId], mine = mineOf()
+    let html = ''
     // A TEST HAS A TOUCHLINE TOO (Touchline.tsx, 1.9.14): the national plan's four dials
-    const plan = !isClubMatch() && g.natTeam && mine.teamId === g.natTeam ? natPlanOf(g) : null
+    const plan = !isClubMatch() && g.natTeam && mine?.teamId === g.natTeam ? natPlanOf(g) : null
     if (plan) {
       html += `<em class="tl-label">${esc(t('testday.plan'))} <span>${esc(t('matchday.tapAName'))}</span></em><div class="tl-dials">${NAT_DIALS.map(k => { const s = SLIDER_INFO.find(x => x.key === k)!; return `<label class="tl-dial" data-dial="${k}" data-nat-dial="${k}"><span data-explain="${k}">${esc(t(s.label))}</span><input type="range" min="0" max="100" value="${plan[k]}" aria-label="${esc(t(s.label))}" aria-valuetext="${plan[k]}: ${esc(sliderReadout(k, plan[k]))}"><b>${plan[k]}</b></label>` }).join('')}</div>`
       html += `<p class="tl-explain"${explain ? '' : ' hidden'}>${esc(explain)}</p>`
     }
     if (isClubMatch() && club) {
-      html += `<em class="tl-label">${esc(t('matchday.quickPlans'))}</em><div class="tl-chips">${PRESETS.map(p => `<button type="button" class="tl-chip" data-preset="${p.id}" title="${esc(t(p.desc))}"><i>${glyph(p.icon)}</i>${esc(t(p.name))}</button>`).join('')}</div>`
+      html += `<em class="tl-label">${esc(t('matchday.quickPlans'))}</em><div class="tl-chips tl-plans">${PRESETS.map(p => `<button type="button" class="tl-chip" data-preset="${p.id}" title="${esc(t(p.desc))}"><i>${glyph(p.icon)}</i>${esc(t(p.name))}</button>`).join('')}</div>`
       html += `<em class="tl-label">${esc(t('matchday.inMatchTactics'))} <span>${esc(t('matchday.tapAName'))}</span></em><div class="tl-dials">${SLIDER_INFO.map(s => `<label class="tl-dial" data-dial="${s.key}"><span data-explain="${s.key}">${esc(t(s.label))}</span><input type="range" min="0" max="100" value="${club.tactic[s.key]}" aria-label="${esc(t(s.label))}" aria-valuetext="${club.tactic[s.key]}: ${esc(sliderReadout(s.key, club.tactic[s.key]))}"><b>${club.tactic[s.key]}</b></label>`).join('')}</div>`
       html += `<p class="tl-explain"${explain ? '' : ' hidden'}>${esc(explain)}</p>`
     }
-    const left = usableChanges(g, mine, ctx.subsUsed)
-    html += `<em class="tl-label">${esc(t('matchday.replacementsLeft', { left, max: MAX_SUBS }))}</em>`
-    html += `<button type="button" class="tl-wide" data-act="squad"${ctx.subsUsed >= MAX_SUBS ? ' disabled' : ''}>${glyph('team')}${esc(t(ctx.subsUsed >= MAX_SUBS ? 'matchday.allChangesUsed' : 'matchday.makeReplacements'))}</button>`
-    html += eyeHtml(mine)
-    if (which !== 'paused') html += tableHtml()
-    html += `<button type="button" class="tl-go" data-act="go">${esc(t(which === 'HT' ? 'matchday.startSecondHalf' : which === 'BRK' ? 'matchday.playFinalQuarter' : 'matchday.resumePlay'))}</button>`
     return html
   }
-  /** THE ASSISTANT'S WORD AT HALF TIME (Panels.tsx HalfTimeWord) */
-  const htWordHtml = () => {
-    const ev = buildEvidence(g, ctx)
-    if (!ev) return ''
-    const [mine, opp] = halfSides(ev)
-    const lines = halfTimeHints(refFor(ctx.fx.id), ctx.weather, mine, opp, !!ctx.uncontested, htEvidence(ev))
-    if (!lines.length) return ''
-    const hurt = lines.find(l => l.tag === 'hurt')
-    const lever = isClubMatch() && hurt?.cause ? LEVERS[hurt.cause as WhyCause] : undefined
-    const info = lever ? SLIDER_INFO.find(s => s.key === lever.dial) : undefined
-    return `<div class="tl-word" data-halftime-word="${lines.length}"><em>${esc(t('matchday.htWord'))}</em>${lines.map(l =>
-      `<p>${l.tag ? `<b class="${l.tag === 'work' ? 'up' : 'down'}">${esc(t(l.tag === 'work' ? 'matchday.htWorking' : 'matchday.htHurting'))}</b> ` : ''}${esc(t(l.k, l.v))}</p>`).join('')}${
-      lever && info ? `<button type="button" class="tl-chip" data-lever="${lever.dial}"><i>${glyph('tactics')}</i>${esc(t(lever.dir < 0 ? 'matchday.htLeverDown' : 'matchday.htLeverUp', { dial_k: info.label, n: g.clubs[g.userClubId].tactic[lever.dial] }))}</button>` : ''}</div>`
+  const boardHtml = (which: 'HT' | 'BRK' | 'paused') => {
+    const mine = mineOf()!
+    const title = t(which === 'HT' ? 'matchday.halfTimeTitle' : which === 'BRK' ? 'matchday.breakTitle' : 'matchday.pausedTitle')
+    const notes = advice(mine).slice(0, 3)
+    const head = `<div class="tl-head"><b>${esc(title)}</b></div>` + (which !== 'paused' ? storyHtml(true) : '')
+    let html = isWide() ? '' : head
+    if (notes.length) html += `<div class="tl-notes"><em>${esc(t('matchday.assistantNotes'))}</em>${notes.map(n => `<p>${esc(n)}</p>`).join('')}</div>`
+    // no assistant's word at half time (owner, 20 Dec): the story so far and the talk are enough
+    if (which === 'HT') {
+      if (!ctx.talkUsed) {
+        const talks: [HtTone, string][] = [['calm', 'matchday.talkCalm'], ['faith', 'matchday.talkFaith'], ['praise', 'matchday.talkPraise'],
+          ['fire', 'matchday.talkFire'], ['demand', 'matchday.talkDemand'], ['criticise', 'matchday.talkCriticise']]
+        html += `<em class="tl-label">${esc(t('matchday.teamTalk'))}</em><div class="tl-talks">${talks.map(([k, l]) => `<button type="button" class="tl-pill" data-talk="${k}">${esc(t(l))}</button>`).join('')}</div>`
+      } else html += isWide() ? xvHtml(mine) : reactionsHtml(mine)
+    }
+    const left = usableChanges(g, mine, ctx.subsUsed)
+    let team = `<em class="tl-label">${esc(t('matchday.replacementsLeft', { left, max: MAX_SUBS }))}</em>`
+    team += `<button type="button" class="tl-wide" data-act="squad"${ctx.subsUsed >= MAX_SUBS ? ' disabled' : ''}>${glyph('team')}${esc(t(ctx.subsUsed >= MAX_SUBS ? 'matchday.allChangesUsed' : 'matchday.makeReplacements'))}</button>`
+    team += eyeHtml(mine)
+    if (which !== 'paused') team += tableHtml()
+    // SPLIT ON A TABLET ON ITS SIDE (2.0.0, Craig, 21 Dec 19:14: "team on left,
+    // tactics on the right"): the story, the talk and the changes on the left, the
+    // plans and dials on the right
+    // (the title and the story so far head the right-hand side: Craig, 21 Dec 19:25)
+    if (isWide()) html = `<div class="tl-split"><div class="tl-side">${html}${team}</div><div class="tl-side">${head}${tacticsHtml()}`
+    else html += tacticsHtml() + team
+    html += `<button type="button" class="tl-go" data-act="go">${esc(t(which === 'HT' ? 'matchday.startSecondHalf' : which === 'BRK' ? 'matchday.playFinalQuarter' : 'matchday.resumePlay'))}</button>`
+    if (isWide()) html += '</div></div>'
+    return html
+  }
+  /** THE XV AT A GLANCE (2.0.0, Craig, 21 Dec 19:44: "Once the team talk has been
+   *  picked, it should show the xv"): on a tablet, once the talk is given, the side
+   *  as it stands takes its place, shirt, name, rating and legs; a row opens the squad */
+  const xvHtml = (mine: SideCtx) => {
+    const M = squadModel()
+    let html = `<em class="tl-label">${esc(t('matchday.onThePitch'))}</em><div class="tl-col tl-xv">`
+    for (const { shirt, p } of M.xv) {
+      const e = Math.round(mine.energy.get(p.id) ?? 70)
+      const r = mine.ratings.get(p.id)
+      html += `<button type="button" class="tl-row" data-act="squad"><span class="n">${shirt}</span><span class="pos">${esc(p.pos)}</span><span class="nm" title="${esc(p.name)}">${esc(surname(p.name))}</span>${r != null ? `<span class="rt">${r.toFixed(1)}</span>` : '<span class="rt"></span>'}<span class="nrg ${energyTone(e)}" title="${esc(condWord(e))}">${e}%</span></button>`
+    }
+    return html + '</div>'
   }
   /** HOW THEY TOOK IT (TalkReactions.tsx), the room after the talk */
   const reactionsHtml = (mine: SideCtx) => {
@@ -511,7 +526,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
       : M.isWait && off ? t('matchday.hintInjured')
       : off ? t('matchday.hintArmed', { player: off.name })
       : M.left <= 0 ? t('matchday.hintNoneLeft') : t('matchday.hintTap')
-    let html = `<div class="tl-top"><div class="tl-head"><b>${esc(m.title ?? t('matchday.matchDaySquad'))}</b><span>${esc(t('matchday.changesLeft', { n: M.left }))}</span></div>`
+    let html = `<div class="tl-top"><div class="tl-head"><b>${esc(m.title ?? t('matchday.matchDaySquad'))}</b></div>`
     // the title names him; this line says how badly, the hint what to do
     // (three lines had all said he was off, and the name broke over two: owner, 19 Dec)
     if (m.hurtName && m.hurtDesc) html += `<div class="tl-casualty">${glyph('medical')}<span>${esc(m.hurtDesc)}</span></div>`
@@ -562,6 +577,11 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     const fromBoard = stack.length > 0
     html += `<div class="tl-foot">${!fromBoard && !m.mustDecide && isClubMatch() ? `<button type="button" class="tl-pill" data-act="tactics">${esc(t('matchday.tacticsBtn'))}</button>` : ''}
       <button type="button" class="tl-go" data-act="done"${M.settled ? '' : ' disabled'}>${esc(sq.made ? t('matchday.doneChanges', { n: sq.made }) : t(M.settled ? 'matchday.backToMatch' : 'matchday.nameFirst'))}</button></div>`
+    // the team on the left, the tactics on the right, on a tablet on its side (2.0.0)
+    if (isWide() && !m.mustDecide) {
+      const tac = tacticsHtml()
+      if (tac) return `<div class="tl-split"><div class="tl-side">${html.replace(/<button type="button" class="tl-pill" data-act="tactics">[^<]*<\/button>/, '')}</div><div class="tl-side">${tac}</div></div>`
+    }
     return html
   }
   const log = (s: string) => { if (s) sq.log = [s, ...sq.log].slice(0, MAX_SUBS) }
@@ -771,7 +791,9 @@ export function createTouchline(d: TouchlineDeps): Touchline {
   }
   const openSquad = () => {
     if (!mineOf() || ctx.seg === 3) return
-    if (view) return
+    // at a stoppage's own sheet (half time, the hour) the puck does what the sheet's
+    // "Make replacements" does (owner, 20 Dec: the puck did nothing at the 60' stop)
+    if (view && view.kind !== 'board') return
     show({ kind: 'squad', mode: {} })
   }
   const onPlay = () => {

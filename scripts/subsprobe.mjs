@@ -303,8 +303,8 @@ try {
   ok(benchBefore > 0, `the bench is listed (${benchBefore} available)`)
 
   const subsLeft = async () => {
-    const t = await page.locator('.sheet-head .meta').textContent()
-    return parseInt(t ?? '0', 10)
+    // the sheet's count, in the bar's words ("Replacements 8/8", owner 20 Dec)
+    return Number(await page.locator('.sheet-head [data-subs-left]').getAttribute('data-subs-left'))
   }
   const before = await subsLeft()
   // THE BENCH, not a number. Five was the old cap; union lets a side use all eight

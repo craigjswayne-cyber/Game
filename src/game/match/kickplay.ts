@@ -1,6 +1,7 @@
 // Kicks from hand, the 50:22, charge-downs and drop goals. Split out of
 // matchEngine.ts, which re-exports the public parts.
 import type { GameState, Pos, Tactic } from '../model'
+import { R2 } from '../release2'
 import { zoneAt, zonePlan } from '../tactics'
 import { clamp, mulberry32, wpick } from '../rng'
 import { ATK_KICKS } from '../styles'
@@ -53,6 +54,10 @@ import { noteKick } from './kicking'
 const HAND_KICKS_BY_PLAN: Record<string, number> = { long: 1.25, box: 1.1, play: 0.6, terr: 1.15, hand: 0.8 }
 export const CHARGE_RATE = 1 / 40
 export const CHARGE_TRY = 0.5
+/** 2.0.0 (release2 openTries; owner, 21 Dec: "charge downs happen but tries from
+ *  them lower"): one charge-down in eleven is a try, about one match in twelve,
+ *  where one in two was half a try a match; the tries from deep make up the points */
+export const CHARGE_TRY_2 = 0.11
 export function kicksFromHand(state: GameState, ctx: LiveCtx, side: SideCtx, opp: SideCtx, min: number, tick: number) {
   const rng = mulberry32((((ctx.kickSeed ?? ctx.fx.id) ^ Math.imul(tick + 1, 104729) ^ (side === ctx.home ? 0x4b1c : 0x2e7d)) >>> 0) || 1)
   const up = upOf(ctx, side)
@@ -161,7 +166,8 @@ function chargeDown(state: GameState, ctx: LiveCtx, kick: SideCtx, charge: SideC
   colour(state, ctx, charge, said(ctx, CHARGE_DOWN), { team, opp: oppT, player: charger.name, kicker: kicker?.name ?? oppT }, charger.id)
   charge.ratings.set(charger.id, (charge.ratings.get(charger.id) ?? 6) + 0.2)
   const o = rng()
-  if (o < CHARGE_TRY) {
+  const pTry = R2.openTries ? CHARGE_TRY_2 : CHARGE_TRY
+  if (o < pTry) {
     // loose behind them, and the chargers get there first. The line is left
     // where the kick was taken: moving it onto the kicking side's own line
     // first made every charge-down try restart the game deep in their 22,
@@ -175,7 +181,7 @@ function chargeDown(state: GameState, ctx: LiveCtx, kick: SideCtx, charge: SideC
   }
   // otherwise one of four, evenly: touch, a scrum, the chargers regather, or
   // the kicking side does. Every one of them costs the kicker ground.
-  const k = Math.min(3, Math.floor((o - CHARGE_TRY) / ((1 - CHARGE_TRY) / 4)))
+  const k = Math.min(3, Math.floor((o - pTry) / ((1 - pTry) / 4)))
   if (k === 0) {
     backTowards(ctx, kick, 5)
     colour(state, ctx, kick, said(ctx, CHARGE_LINEOUT), { team: oppT, opp: team })

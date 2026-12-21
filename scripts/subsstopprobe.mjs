@@ -53,6 +53,11 @@ async function toKickOff(page) {
   await page.locator('.talk-modal').waitFor({ timeout: 10000 }); await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   try { await page.locator('text=/^Take the field$/i').waitFor({ timeout: 2500 }); await page.click('text=/^Take the field$/i') } catch { /* straight on */ }
   if (await page.locator('text=Fix it & take the field').count()) await page.click('text=Fix it & take the field')
+  // the room's reaction to the talk (release2 talkReact) waits for its Kick Off, whenever it shows
+  for (let i = 0; i < 40 && !(await page.locator('[data-m3d], [data-ctl="squad"]').count()); i++) {
+    if (await page.locator('.talk-heard .btn.gold').count()) await page.locator('.talk-heard .btn.gold').click({ timeout: 2000 }).catch(() => {})
+    await page.waitForTimeout(250)
+  }
 }
 const S = fn => `(() => { const r = document.querySelector('[data-m3d]')?.shadowRoot; if (!r) return null; ${fn} })()`
 
@@ -69,7 +74,7 @@ async function threeD() {
   const state = () => page.evaluate(S(`const m = r.querySelector('.match'); const p = r.querySelector('[data-act=squad]'); return { open: m.classList.contains('tl-open'), asked: p.classList.contains('asked'), at: window.__match3d.at(), len: window.__match3d.length(), mode: window.__match3d.mode(), nudge: !(r.querySelector('.tl-nudge')?.hidden ?? true) }`))
   const closeSheet = async () => {
     for (let k = 0; k < 6; k++) {
-      const r = await page.evaluate(S(`const b = r.querySelector('[data-act=done]'); if (!b) return 'none'; if (!b.disabled) { b.click(); return 'closed' }
+      const r = await page.evaluate(S(`const tk = r.querySelector('[data-talk="calm"]'); if (tk) tk.click(); const pen = r.querySelector('[data-pen=posts]'); if (pen) { pen.click(); return 'closed' } const go = r.querySelector('.tl [data-act=go]'); if (go && !go.disabled) { go.click(); return 'closed' } const b = r.querySelector('[data-act=done]'); if (!b) return 'none'; if (!b.disabled) { b.click(); return 'closed' }
         const bench = [...r.querySelectorAll('[data-bench]')].find(x => !x.disabled); if (bench) { bench.click(); return 'bench' }
         const xv = [...r.querySelectorAll('[data-xv]')].find(x => !x.disabled); if (xv) { xv.click(); return 'xv' } return 'stuck'`))
       if (r === 'closed' || r === 'none' || r === 'stuck') return r

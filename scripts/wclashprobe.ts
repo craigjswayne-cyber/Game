@@ -44,7 +44,9 @@ for (const [gender, club, seed] of [['w', 'w:saracens', 7], ['w', 'w:blues', 3],
       const wk = g.week
       processWeekAndAdvance(g)
       for (const f of g.fixtures) {
-        if (f.week === wk && f.played && !f.events && (f.homeId === club || f.awayId === club)) {
+        // (a rearranged midweek game beside his weekend one is the assistant's by
+        // design, season/whose.ts: only the weekend match is his to play)
+        if (f.week === wk && f.played && !f.events && !f.midweek && (f.homeId === club || f.awayId === club)) {
           stolen.push(`s${g.season}w${wk}:${f.compId}/${f.stage ?? 'r' + f.round}`)
         }
       }

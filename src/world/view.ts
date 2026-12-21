@@ -78,6 +78,10 @@ export interface WorldView {
    *  floodlights fall on the pitch exactly as they did; the numbers turn to stay upright.
    *  Nothing (undefined) is the turn the world was built with. */
   setYaw: (yaw?: number) => void
+  /** THE CAMERA'S ANGLE OVER THE PITCH, radians above the horizon (2.0.0, Craig, 21 Dec
+   *  2026, tablet landscape: "this angle", an overhead view of the whole pitch). Nothing
+   *  (undefined) is the angle the world was built with (0.85, or ?elev=). */
+  setTilt: (elev?: number) => void
   /** WHERE THE SUN IS ON THE PICTURE (owner, 6 Dec: lighting "must feel authentic, not
    *  random"): the sun's direction as the camera sees it, 0..1 across and down the canvas
    *  (off the top when it is above the frame), and whether it is in front of the camera at
@@ -256,10 +260,12 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   let kitNow = kits
   const ref = makeRef(refColour(kits.home, kits.away)); world.add(ref.group)
 
-  const camera = new THREE.PerspectiveCamera(num('fov', 36), 1, 10, 1200)
+  const camera = new THREE.PerspectiveCamera(num('fov', 36), 1, 10, 3000)
   const aim = new THREE.Vector3(0, 0, num('aimz', 0))
   /** how far the camera has swung round the ground from where the world was built for (setYaw) */
   let swing = 0
+  /** the camera's angle over the pitch when a screen asks for its own (setTilt) */
+  let tilt: number | undefined
   const up = new THREE.Vector3(0, 1, 0)
 
   // THE FRAMING: the whole pitch, try line to try line plus the in-goals, sits
@@ -273,7 +279,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
   })()
   const look = new THREE.Vector3()
   const project = (dist: number) => {
-    const elev = num('elev', 0.85)   // high enough that the numbers read face-on (owner, 5 Dec)
+    const elev = tilt ?? num('elev', 0.85)   // high enough that the numbers read face-on (owner, 5 Dec)
     camera.position.set(0, Math.sin(elev) * dist, -Math.cos(elev) * dist + aim.z).applyAxisAngle(up, swing)
     camera.lookAt(look.copy(aim).applyAxisAngle(up, swing)); camera.updateMatrixWorld(); camera.updateProjectionMatrix()
     let x0 = 1, x1 = -1, y0 = 1, y1 = -1
@@ -295,9 +301,9 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     // clearer"): the pitch is framed 13% bigger than the band, so the camera sits about
     // that much nearer. What goes is the far corners of the in-goals at the ends and the
     // stands; both try lines, both sets of posts and the play stay in the picture.
-    const close = num('close', 1.13)
+    const close = tilt != null ? num('lclose', 0.86) : num('close', 1.13)
     const wantH = (usable / h) * 2 * 0.97 * close, wantW = (across / w) * 2 * num('fitw', 0.97) * close
-    let lo = 60, hi = 900
+    let lo = 60, hi = 2400
     for (let i = 0; i < 28; i++) {
       const mid = (lo + hi) / 2, b = project(mid)
       if (b.y1 - b.y0 > wantH || b.x1 - b.x0 > wantW) lo = mid; else hi = mid
@@ -548,6 +554,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     setNumbers: (h, a) => { home.forEach((d, i) => d.setNumber(h[i] ?? i + 1)); away.forEach((d, i) => d.setNumber(a[i] ?? i + 1)) },
     resize,
     setBand: (top, bottom, left = 0, right = 0) => { band = { top, bottom, left, right }; frameCamera() },
+    setTilt: elev => { if (elev === tilt) return; tilt = elev; frameCamera() },
     setYaw: yaw => {
       const want = yaw == null ? 0 : YAW - yaw
       if (Math.abs(want - swing) < 1e-4) return

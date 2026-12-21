@@ -210,7 +210,9 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
       <div className="sheet-top">
         <div className="sheet-head">
           <h3>{title ?? t('matchday.matchDaySquad')}</h3>
-          <span className="meta">{t('matchday.changesLeft', { n: left })}</span>
+          {/* the count in the bar's own words, "Replacements 8/8" (owner, 20 Dec): on
+              this screen the bar is hidden while the sheet is up, so the sheet carries it */}
+          <span className="meta" data-subs-left={left}>⇄ {t('mstatus.subs', { left, max: MAX_SUBS })}</span>
         </div>
         {/* who is hurt, named in his own line rather than buried in a
             paragraph of instructions */}

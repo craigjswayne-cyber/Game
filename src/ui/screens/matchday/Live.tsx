@@ -30,7 +30,7 @@ import { kitColours, kitInk, pageSpares } from '../../kit'
 import { IcoFastForward, IcoPause, IcoPeople, IcoPlay } from '../../icons'
 import { Glyph } from '../../glyphs'
 import { MatchAnnouncer } from '../../MatchAnnouncer'
-import { DecisionPanel, HalfTimeWord } from './Panels'
+import { DecisionPanel } from './Panels'
 import { RatingsPanel } from './Ratings'
 import { ScoreCard } from './ScoreCard'
 import { shortNamer } from '../../../game/surname'
@@ -975,7 +975,7 @@ export function Live() {
         {(atHalfTime || atBreak) && (
           <ScoreCard label={t(atBreak ? 'matchday.breakSixty' : 'matchday.halfTime')} story />
         )}
-        {atHalfTime && <HalfTimeWord />}
+        {/* no assistant's word at half time (owner, 20 Dec): the story so far and the talk are enough */}
         {(atHalfTime || atBreak) && (
           <TouchlinePanel
             title={t(atBreak ? 'matchday.breakTitle' : 'matchday.halfTimeTitle')}

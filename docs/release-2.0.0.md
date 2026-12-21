@@ -23,7 +23,13 @@ Short version (Play "What's new", App Store "What's New in This Version"):
 
 > Your club's own ground, in 3D. Watch every match from the stands, with the weather changing as the game goes on: rain that comes and goes, wind that turns with the ends, low sun, mud and frost. A frozen or waterlogged pitch can now call a game off, and it is played midweek instead. See your club's grounds from above on the Infrastructure screen, and watch each new building rise.
 >
-> Also new: replacements made at the next stoppage, a warning before a save goes over another career, squads that come back from the summer at different fitness, a coaching philosophy that matters when your game plan fights it, free agents valued at £0, lighter graphics and reduce motion settings for every phone, and a fresh new look on the title screen.
+> Tries from anywhere: breakaways from deep that turn into a race for the line, intercepts picked off all over the pitch, and charge-downs that score only now and then. On a tablet, turn it on its side for the whole pitch from above, with the score and your buttons in one bar and the squad and tactics side by side.
+>
+> Also new: Skip goes straight to half time, 60 minutes and full time, replacements made at the next stoppage, a warning before a save goes over another career, squads that come back from the summer at different fitness, a coaching philosophy that matters when your game plan fights it, free agents valued at £0, lighter graphics and reduce motion settings for every phone, and a fresh new look on the title screen.
+
+Google Play "What's new" (500 characters at most; 352):
+
+> Your club's own ground in 3D, with weather that changes as you play. Tries from anywhere: breakaways from deep, intercepts all over the pitch. On a tablet, turn it sideways for the whole pitch from above. Skip goes to half time, 60 minutes and full time. Plus replacements at the next stoppage, a philosophy that matters, tidier screens and a new look.
 
 Longer notes, plain:
 
@@ -42,6 +48,11 @@ Longer notes, plain:
 - Clearer commentary on the ground: each line is its own coloured box.
 - For every phone: Settings has Lighter graphics (Automatic, On or Off) for cheaper phones, and Reduce motion, which follows your phone's own setting until you change it.
 - Played upright. On a phone the whole game asks to be turned upright; tablets keep every orientation.
+- Tries from anywhere. A breakaway from deep is a race: a quick winger or full-back can run in from his own half, a slow man is hauled down by the cover and you keep the ground. Intercepts come from anywhere between 25 and 75 metres out, and a charge-down scores about one match in a dozen. Each has its own replay.
+- Tablets on their side. The camera looks down on the whole pitch; the clock, the score and the match buttons share one bar along the top; big moments come up as a caption along the foot of the pitch; the squad, half time and the 60-minute break are full screens with your team on the left and your tactics on the right, and the XV shows once the team talk is given.
+- Skip goes to the next break: half time, 60 minutes, then full time. Kickable penalties on the way go for the posts, as in 1.9; an injury to one of your men still stops it.
+- Straighter running: in the replays, a carrier off a ruck runs at the line, with the pass covering the ground across.
+- Tidier screens: no score line under the penalty call, so it fits without scrolling; player of the match only under your own result; the Wooden Spoon talk only for the Six Nations; no wage ask or status columns on the transfer list (wage ask is a filter on the free agents list); a dark shirt has a light edge on the team sheet; the captain and roles explainer is in the handbook; shorter text on scouting, the manager profile, the academy, team selection and the job centre.
 - News: Next unread sits between the arrows, leaving more room for the story.
 
 ## The switches (src/game/release2.ts)

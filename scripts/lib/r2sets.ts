@@ -10,7 +10,7 @@ export const AUDIT_SIM_OFF: Partial<Release2> = {
 /** the 2.0.0 balance pass (17 Dec on, Craig's list after the overnight test):
  *  each moves results. Every later switch of the pass is added here, so the
  *  checks that hold the 16 Dec build hold it with the whole pass off */
-export const BALANCE_PASS_OFF: Partial<Release2> = { talkReact: false, climateTable: false, counterCost: false, boardRaise: false, trainBalance: false, fringePrices: false, playoffHome: false, possCurve: false, storyGaps: false, aiLoans: false, chatsBite: false, estateValue: false, moodBite: false }
+export const BALANCE_PASS_OFF: Partial<Release2> = { talkReact: false, climateTable: false, counterCost: false, boardRaise: false, trainBalance: false, fringePrices: false, playoffHome: false, possCurve: false, storyGaps: false, aiLoans: false, chatsBite: false, estateValue: false, moodBite: false, openTries: false }
 
 /** every switch added to step 3 on 16 Dec that moves a result: the audit's
  *  simulation fixes, the goal-line siege and the press room's facts (MAJ-1,

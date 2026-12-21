@@ -126,7 +126,9 @@ for (const [w, h] of [[412, 915], [360, 800]]) {
       await page.screenshot({ path: `${OUT}/respect-${w}.png` })
     }
     const lineText = (await line.count()) ? await line.first().innerText() : null
-    ok(!!lineText && /They respect you now/.test(lineText) && /lineout/.test(lineText), `${w}px: the opposite number card against ${opp}: "${lineText}"`)
+    // 2c (Craig, 17 Dec): the pre-game drops the opposite number card, so the
+    // respect line is not shown before kick-off at all any more
+    ok(lineText == null, `${w}px: no opposite number card before ${opp} (2c, 17 Dec)`)
   } catch (e) {
     ok(false, `${w}px walk broke: ${String(e).slice(0, 200)}`)
   }

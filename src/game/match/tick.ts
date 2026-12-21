@@ -19,7 +19,7 @@ import { aiPenaltyCall, concedePenalty, kickToCorner, resolveDecision, scoreTry,
 import { aiAutoSubs, applyFinishers, benchTank, checkFrontRow, frontRowCoverEnds, injuryCoverFor, liveFrontRowCover, pickBenchSub, sendOnForInjury } from './subs'
 import { describeDay } from './day'
 import { CARD_SHARE, MAN_DOWN, cardCause } from './discipline'
-import { SP_PEN_W, cynicalIncident, heldUpTick, interceptTick, reversedPenalty, scuffleTick, setPieceContest, setPieceTick, tmoFoulTick, waterBreak } from './incidents'
+import { SP_PEN_W, breakawayTick, cynicalIncident, heldUpTick, interceptTick, reversedPenalty, scuffleTick, setPieceContest, setPieceTick, tmoFoulTick, waterBreak } from './incidents'
 import { pickInjury } from './injuries'
 import { TACKLE_LINES, cameOn, countTackles, fieldChanged } from './field'
 import { BREAK_P, type SideCtx, evOf, evTick, layer, zoneIdx } from './side'
@@ -815,7 +815,8 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // the throw that is not straight, and the TMO calling back foul play
     // (with the siege on, held up close in is the siege's to give: sp)
     if (quiet && side.score + opp.score === scores0) {
-      if (sp || !heldUpTick(state, ctx, side, opp, min, tick, up)) interceptTick(state, ctx, side, opp, min, tick, up)
+      // (the breakaway from deep, 2.0.0 openTries, comes first: off, it never fires)
+      if (sp || !heldUpTick(state, ctx, side, opp, min, tick, up)) { if (!breakawayTick(state, ctx, side, opp, min, tick, up)) interceptTick(state, ctx, side, opp, min, tick, up) }
     }
     setPieceTick(state, ctx, side, opp, min, tick)
     tmoFoulTick(state, ctx, side, opp, min, tick)
