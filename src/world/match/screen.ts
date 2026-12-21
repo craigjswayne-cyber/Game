@@ -741,7 +741,9 @@ function turned(): boolean | null {
 const wideFor = (w: number, h: number) => w > h && (turned() ?? true)
 let wideNow = wideFor(innerWidth, innerHeight)
 o.flags.classList.toggle('wide', wideNow)
-const LAND_YAW = Number(q.get('lyaw')) || 0.12
+const LAND_YAW = q.has('lyaw') ? Number(q.get('lyaw')) : 0   // square to the screen from above (it was 0.12 for the old raised angle)
+/** the camera's angle on a tablet turned on its side: from above (?ltilt= to try others) */
+const LAND_TILT = Number(q.get('ltilt')) || 1.5
 /** the smallest page worth framing for: anything less is a page on its way somewhere */
 const MIN_FIT = 200
 let fitKey = ''
@@ -757,11 +759,13 @@ const fit = () => {
   const top = Math.round(sb.bottom - box.top + 6)
   let band: [number, number, number, number]
   if (wide) {
-    // the pitch in the room left of the column, under the scorebug and over the ad,
-    // clear of the notch where the phone has one on that side (the scorebug's own inset)
+    // THE WHOLE PITCH FROM ABOVE (2.0.0, Craig, 21 Dec 2026, tablet landscape: "Only
+    // focus on the pitch", "This angle"): the camera looks down on the field and the
+    // pitch fills the screen above the ad; the scorebug, the commentary caption and
+    // the controls float over its edges, and the squad and stats are pop-ups
     // (no ad row at all for a supporter or a probe: the pitch runs to the foot of the screen)
-    const side = $('.side').getBoundingClientRect(), adTop = root.querySelector('.ad')?.getBoundingClientRect().top ?? box.bottom - 6
-    band = [top, Math.round(box.bottom - adTop + 6), Math.round(Math.max(0, sb.left - box.left - 12)), Math.round(box.right - side.left + 6)]
+    const adTop = root.querySelector('.ad')?.getBoundingClientRect().top ?? box.bottom - 6
+    band = [6, Math.round(box.bottom - adTop + 4), 0, 0]
   } else {
     // THE PITCH ENDS WHERE THE COMMENTARY BAND BEGINS (owner, 6 Dec: "the action happened
     // underneath the commentary notes"): the band is one line of fixed height under the
@@ -775,6 +779,7 @@ const fit = () => {
   fitKey = key
   view.resize(w, h)
   view.setYaw(wide ? LAND_YAW : undefined)
+  view.setTilt(wide ? LAND_TILT : undefined)
   view.setBand(...band)
   if (TIMELINE) placeSun()
 }

@@ -134,9 +134,9 @@ html.still .tl, html.still .tl-nudge, html.still .tl.nudge { animation: none; }
 /* on its side (html.wide) */
 :where(html.wide) .tl { left: max(12px, env(safe-area-inset-left)); padding: 12px 14px 14px; gap: 8px; }
 :where(html.wide) .tl-top { top: -12px; margin: -12px -14px 0; padding: 12px 14px 8px; }
-:where(html.wide) .tl-options { grid-template-columns: 1fr 1fr 1fr; }
-:where(html.wide) .tl-opt { grid-template-columns: 1fr; justify-items: start; gap: 8px; align-content: start; }
-:where(html.wide) .tl-talks { grid-template-columns: 1fr 1fr 1fr; }
+/* (2.0.0: the sheet is a pop-up 420 wide on the left of the pitch, so the calls
+   and the talks keep the phone's own columns) */
+:where(html.wide) .tl-talks { grid-template-columns: 1fr 1fr; }
 :where(html.wide) .tl-nudge { padding: 6px 12px; font-size: .8125rem; }
 
 

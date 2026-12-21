@@ -507,3 +507,28 @@ html.still .story > .notice { animation: none; }
 .sb-half { font-style: normal; }
 .sb-half:not(:empty)::before { content: '·'; margin-right: 6px; }
 .sb-clock { gap: 6px; }
+
+/* TABLET LANDSCAPE: THE WHOLE PITCH FROM ABOVE (2.0.0, Craig, 21 Dec 2026: "Only
+   focus on the pitch", "This angle", "Copy the commentary on this"). The pitch has
+   the screen above the ad (screen.ts fit, LAND_TILT); nothing stands beside it.
+   The scorebug sits small at the top left, the commentary is one caption along
+   the foot of the pitch, the controls float at the bottom right, and the stats
+   come up over the middle at a stoppage. The squad is a pop-up from the left
+   (touchline.ts place). */
+:where(html.wide) .match { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) 50px; }
+:where(html.wide) .scorebug { position: relative; z-index: 5; width: min(320px, 34%); }
+:where(html.wide) .side { grid-column: 1; grid-row: 1 / 3; position: relative; z-index: 4; display: block; padding: 0; pointer-events: none; }
+:where(html.wide) .side > * { pointer-events: auto; }
+:where(html.wide) .feed { position: absolute; left: 50%; bottom: 10px; transform: translateX(-60%); width: min(520px, 46%); height: auto; margin: 0; }
+:where(html.wide) .feed > .card { min-height: 0; border-radius: 14px; padding: 10px 16px; box-shadow: 0 6px 22px rgba(0, 0, 0, .35); }
+:where(html.wide) .controls { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: 8px; margin: 0; }
+:where(html.wide) .story { position: absolute; left: 50%; top: 50%; width: min(440px, 46%); max-height: 76%; margin: 0; transform: translate(-50%, -46%); }
+:where(html.wide) .story-on .story { transform: translate(-50%, -50%); }
+:where(html.wide) .moment { right: 0; }
+:where(html.wide) .sheet { right: auto; width: min(420px, 45%); }
+:where(html.wide) .hud { right: 12px; }
+/* the stats are not laid over the pitch between moments: the pitch stays in view and
+   unblurred, and the stats are the chart button's (the match menu) */
+:where(html.wide) .story { display: none; }
+:where(html.wide) .story-on .world { opacity: 1; filter: none; }
+:where(html.wide) .story-on .focus { opacity: 1; }

@@ -188,14 +188,19 @@ export function createTouchline(d: TouchlineDeps): Touchline {
   // ---- where the sheet sits: between the scorebug and the controls on a
   // tall phone; over the pitch, left of the stats column, on its side ----
   // (as tall as what it holds, never taller than the room)
+  // wide is the page's flag on the test page and the shadow host's in the game (game.ts)
+  const isWide = () => document.documentElement.classList.contains('wide')
+    || !!((match.getRootNode() as ShadowRoot).host as HTMLElement | undefined)?.classList?.contains('wide')
   const place = () => {
     const box = match.getBoundingClientRect()
     let top: number, bottom: number
-    if (document.documentElement.classList.contains('wide')) {
-      const side = match.querySelector('.side')!.getBoundingClientRect(), ad = match.querySelector('.ad')!.getBoundingClientRect()
-      top = 8
-      bottom = Math.round(box.bottom - ad.top + 6)
-      host.style.setProperty('--tl-right', `${Math.round(box.right - side.left + 6)}px`)
+    if (isWide()) {
+      // a pop-up from the left over the pitch (2.0.0, tablet landscape: the pitch has
+      // the whole screen, and the squad, half time and the calls open over its left side)
+      const ad = match.querySelector('.ad')?.getBoundingClientRect(), sb = match.querySelector('.scorebug')!.getBoundingClientRect()
+      top = Math.round(sb.bottom - box.top + 8)
+      bottom = ad ? Math.round(box.bottom - ad.top + 6) : 8
+      host.style.setProperty('--tl-right', `${Math.round(Math.max(12, box.width - 430))}px`)
     } else {
       const sb = match.querySelector('.scorebug')!.getBoundingClientRect(), ctl = match.querySelector('.controls')!.getBoundingClientRect()
       top = Math.round(sb.bottom - box.top + 8)
@@ -208,7 +213,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     // (the ratio of the drawn box to its layout box, whichever way the engine reports it).
     const z = match.offsetHeight > 0 ? box.height / match.offsetHeight : 1
     top = top / z; bottom = bottom / z
-    if (document.documentElement.classList.contains('wide') && z !== 1) host.style.setProperty('--tl-right', `${Math.round(parseFloat(host.style.getPropertyValue('--tl-right')) / z)}px`)
+    if (isWide() && z !== 1) host.style.setProperty('--tl-right', `${Math.round(parseFloat(host.style.getPropertyValue('--tl-right')) / z)}px`)
     host.style.setProperty('--tl-top', `${Math.round(top)}px`)
     host.style.setProperty('--tl-max', `${Math.max(160, Math.round(box.height / z - top - bottom))}px`)
   }
