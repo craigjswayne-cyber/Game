@@ -1,6 +1,6 @@
 import { useStore } from '../store'
 import { t, ord } from '../game/i18n'
-import { fmtMoney, formGuide, newsSubject } from '../game/model'
+import { fmtMoney, formGuide, fxDate, newsSubject } from '../game/model'
 import { sortTable } from '../game/schedule'
 import { capBill } from '../game/cap'
 import { userWageBudget } from '../game/grants'
@@ -34,6 +34,9 @@ export function HomeSide() {
   const wages = capBill(game, club)
   const wBudget = Math.max(1, userWageBudget(game, club))
   const wPct = Math.min(100, Math.round((wages / wBudget) * 100))
+  const next = game.fixtures.filter(f => !f.played && (f.homeId === club.id || f.awayId === club.id))
+    .sort((a, b) => a.week - b.week || a.id - b.id)[0]
+  const opp = next ? game.clubs[next.homeId === club.id ? next.awayId : next.homeId] : undefined
   const news = game.news.filter(n => inInbox(game, n)).sort((a, b) => b.id - a.id).slice(0, 4)
   return (
     <aside className="home-side" aria-label={t('home.tabSide')}>
@@ -53,11 +56,25 @@ export function HomeSide() {
         <span className="hs-kit"><Jersey club={club} size={54} /></span>
       </button>
 
+      {/* THE NEXT MATCH, shirt against shirt */}
+      {next && opp && (
+        <button className="hs-card hs-next" onClick={() => go('squad')}
+          style={{ background: `linear-gradient(100deg, color-mix(in srgb, ${game.clubs[next.homeId]?.colors[0] ?? club.colors[0]} 40%, var(--surface-2)) 0%, var(--surface-2) 45%, var(--surface-2) 55%, color-mix(in srgb, ${game.clubs[next.awayId]?.colors[0] ?? opp.colors[0]} 40%, var(--surface-2)) 100%)` }}>
+          <div className="hs-head">{t('home.nextMatch')}<span>{fxDate(game.season, next)}</span></div>
+          <div className="hs-vs">
+            <span className="hs-side">{game.clubs[next.homeId] && <Jersey club={game.clubs[next.homeId]} size={58} />}<b>{teamShort(game, next.homeId)}</b></span>
+            <span className="hs-v">{t('common.v')}</span>
+            <span className="hs-side">{game.clubs[next.awayId] && <Jersey club={game.clubs[next.awayId]} size={58} />}<b>{teamShort(game, next.awayId)}</b></span>
+          </div>
+        </button>
+      )}
+
       {/* THE TABLE, around us */}
       {rows.length > 0 && (
         <button className="hs-card hs-table" onClick={() => go('tables')}>
           <div className="hs-head">{t('home.tabTable')}<span>{comp?.short ?? ''}</span></div>
           <div className="hs-rows">
+            <div className="hs-row hs-th"><span /><span /><span /><span className="hs-num">{t('tables.colP')}</span><span className="hs-num">{t('tables.colDiff')}</span><span className="hs-num">{t('squad.colPts')}</span></div>
             {rows.map(r => {
               const pos = table.indexOf(r) + 1
               return (
