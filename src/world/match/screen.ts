@@ -1539,16 +1539,26 @@ const setPaused = (p: boolean) => { paused = p; playBtn.innerHTML = p ? ICONS.pl
 // Play answers the touchline first: at half time it restarts the match, and a
 // call that is the manager's to make stays on screen (touchline.ts onPlay)
 playBtn.addEventListener('click', () => { if (touch?.onPlay()) return; setPaused(!paused) })
-// skip: straight to the next moment on the pitch, but never past a call that is the manager's;
-// a timed half-time hold cuts to the second-half kick-off
+// SKIP GOES TO THE NEXT BREAK (Craig, 21 Dec 2026: "it should fast forward to
+// half time, 60 and then full time", as 1.9's match screen did, store
+// skipToBreak). Kickable penalties on the way are the assistant's (posts), as
+// they were there; his own man going down still stops it, as that pick is his.
+// A timed half-time hold cuts to the second-half kick-off.
 root.querySelector('[data-act=speed]')!.addEventListener('click', () => {
   if (walk?.skip() || touch?.busy()) return
   if (htHold > 0) { if (!htWait) endHalfTime(); return }
-  if (mode === 'story') {
-    while (ci >= clips.length && !runner.stop()) playOn(events.length + 20)
-    if (ci < clips.length && clips[ci].at >= storyAt) { storyAt = entryOf(ci, storyAt); story(storyAt - 1); enterClip(ci, storyAt) }
-    else if (runner.stop()) { storyAt = events.length; ci = clips.length; story(storyAt - 1) }
-  } else if (mode === 'clip') { t = endOf(ci) }
+  if (mode !== 'story' && mode !== 'clip') return
+  for (let guard = 0; guard < 400; guard++) {
+    const s = runner.stop()
+    if (s === 'decision') { runner.decide('posts'); continue }
+    if (s) break
+    playOn(events.length + 20)
+  }
+  buildClips()
+  if (mode === 'clip') enterStory()
+  storyAt = events.length; ci = clips.length
+  restarted = restarted || secondHalfAt(events[storyAt - 1]?.min ?? 0)
+  story(storyAt - 1)
 })
 // THE TOUCHLINE (touchline.ts): the penalty call, half time, the hour, the squad
 let touch: Touchline | undefined = undefined
