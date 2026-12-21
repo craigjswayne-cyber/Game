@@ -5,6 +5,7 @@ import { devHash } from './devproject'
 import { tIn } from './i18n'
 import { clamp } from './rng'
 import { planCap } from './season/training'
+import { R2 } from './release2'
 
 /**
  * ---- LEARNING A NEW SHIRT ----
@@ -45,6 +46,57 @@ export function reachOf(p: Player, to: Pos): Reach {
   return FORWARDS.has(p.pos) === FORWARDS.has(to) ? 'unit' : 'cross'
 }
 
+/**
+ * ---- HOW FAR THE MOVE IS, BY THE POSITIONS (release2 retrainMix, 2.0.0) ----
+ *
+ * Owner (21 Dec 2026): "It should be more minor than a prop retraining to be a
+ * fly half... backs and forwards should rarely retrain to swap apart from the
+ * odd flanker." reachOf reads the distance off effAt's fallbacks, so every
+ * forward could try every back's shirt at one in eight. With retrainMix the
+ * positions themselves say how far it is:
+ *   near     the shirt next door: a prop to the other side or to hooker, the
+ *            locks and back row among themselves, nine to ten, ten to
+ *            twelve or fifteen, the back three and the centres
+ *   unit     the same unit but a real change: a hooker to the back row and
+ *            back, a nine or a ten out wide
+ *   far      the same unit, a different body: a prop at lock or in the back
+ *            row, a lock at hooker. Rare, slow
+ *   cross    the odd back-rower out to centre or wing, or a centre or wing
+ *            into the back row. Rarer still
+ *   blocked  everything else across the units: a prop at fly-half, a lock at
+ *            scrum-half, a wing at prop. Not offered, with a reason
+ */
+export type Move = 'near' | 'unit' | 'far' | 'cross' | 'blocked'
+const NEAR: Record<Pos, Pos[]> = {
+  LP: ['TP', 'HK'], TP: ['LP', 'HK'], HK: ['LP', 'TP'],
+  LK: ['FL', 'N8'], FL: ['LK', 'N8'], N8: ['FL', 'LK'],
+  SH: ['FH'], FH: ['SH', 'CE', 'FB'], CE: ['FH', 'WG', 'FB'], WG: ['CE', 'FB'], FB: ['WG', 'CE', 'FH'],
+}
+const UNIT: Partial<Record<Pos, Pos[]>> = {
+  HK: ['FL'], FL: ['HK'],
+  SH: ['CE', 'WG', 'FB'], FH: ['WG'], CE: ['SH'], WG: ['SH', 'FH'], FB: ['SH'],
+}
+const CROSS: Partial<Record<Pos, Pos[]>> = { FL: ['CE', 'WG'], N8: ['CE'], CE: ['FL', 'N8'], WG: ['FL'] }
+
+export function moveOf(from: Pos, to: Pos): Move {
+  if (NEAR[from].includes(to)) return 'near'
+  if (UNIT[from]?.includes(to)) return 'unit'
+  if (FORWARDS.has(from) === FORWARDS.has(to)) return 'far'
+  return CROSS[from]?.includes(to) ? 'cross' : 'blocked'
+}
+
+const BASE2: Record<Move, number> = { near: 0.6, unit: 0.3, far: 0.12, cross: 0.06, blocked: 0 }
+const CAP2: Record<Move, number> = { near: 0.85, unit: 0.55, far: 0.25, cross: 0.12, blocked: 0 }
+const WEEKS2: Record<Move, number> = { near: 8, unit: 12, far: 16, cross: 16, blocked: 16 }
+/** Of the men it will not take for, the share who find it so hard they ask to
+ *  stop part-way; the rest grind on to the end and are told no. */
+const QUIT: Record<Move, number> = { near: 0.4, unit: 0.5, far: 0.6, cross: 0.65, blocked: 1 }
+/** a man who has asked and been ignored this long walks away himself */
+const ASK_WAIT = 2
+/** a man pushed on after asking to stop turns it round this often */
+const TURNAROUND = 0.2
+const SALT_SPEED = 74, SALT_WHEN = 75, SALT_LATE = 76
+
 // tuned against a real squad (1.9.10): a 26-year-old who asked, with a
 // one-badge assistant, reads about 0.6 / 0.3 / 0.05; young, keen and well
 // coached is the best case, near 0.75 at a neighbour
@@ -64,23 +116,27 @@ function fitAt(p: Player, pos: Pos): number {
 
 /** The chance a retrain to `to` lands, 0.02 to 0.9. */
 export function retrainOdds(state: GameState, p: Player, to: Pos, asked: boolean): number {
+  const move = R2.retrainMix ? moveOf(p.pos, to) : null
+  if (move === 'blocked') return 0
   const reach = reachOf(p, to)
   const age = p.age <= 23 ? 0.08 : p.age >= 30 ? -0.12 : 0
   // the positions' weights overlap a great deal, so the gap is small: one
   // attribute point worse suited to the new shirt than to his own is about
   // an eighth off (a flanker at prop is a point down, a wing at prop nearly two)
   const fit = clamp((fitAt(p, to) - fitAt(p, p.pos)) * 0.12, -0.25, 0.1)
-  const odds = BASE[reach] + age + fit + (state.staff?.assistant ?? 0) * 0.03 + (asked ? 0.05 : 0)
-  return clamp(odds, 0.02, CAP[reach])
+  const lift = age + fit + (state.staff?.assistant ?? 0) * 0.03 + (asked ? 0.05 : 0)
+  if (move) return clamp(BASE2[move] + lift, 0.02, CAP2[move])
+  return clamp(BASE[reach] + lift, 0.02, CAP[reach])
 }
 
 export function retrainWeeks(p: Player, to: Pos): number {
-  return WEEKS[reachOf(p, to)]
+  return R2.retrainMix ? WEEKS2[moveOf(p.pos, to)] : WEEKS[reachOf(p, to)]
 }
 
 /** The word for odds, for the screens: never the bare percentage, which reads
  *  as a promise. */
 export function oddsWord(odds: number): string {
+  if (odds <= 0) return 'training.retrainOddsNo'
   return odds >= 0.6 ? 'training.retrainOddsLikely' : odds >= 0.35 ? 'training.retrainOddsEven' : odds >= 0.15 ? 'training.retrainOddsUnlikely' : 'training.retrainOddsLongShot'
 }
 
@@ -115,6 +171,7 @@ export function retrainBlock(state: GameState, p: Player, to: Pos): string | nul
   if (!mine(state, p.id) || p.acad) return 'training.retrainWhyNotSenior'
   if (to === p.pos || p.alt.includes(to)) return 'training.retrainWhyKnown'
   if (retrainOf(state, p.id)) return 'training.retrainWhyBusy'
+  if (R2.retrainMix && moveOf(p.pos, to) === 'blocked') return 'training.retrainWhyTooFar'
   if ((state.retrainFails ?? []).some(f => f.id === p.id && f.to === to && f.season === state.season)) return 'training.retrainWhyFailed'
   // a man on a plan gives that place up for the retrain, so he needs none spare
   const onPlan = (state.plans ?? []).some(x => x.id === p.id)
@@ -137,9 +194,44 @@ export function startRetrain(state: GameState, id: number, to: Pos, asked: boole
 }
 
 export function stopRetrain(state: GameState, id: number): boolean {
-  const had = !!retrainOf(state, id)
-  state.retrains = activeRetrains(state).filter(r => r.id !== id)
-  return had
+  const r = retrainOf(state, id)
+  state.retrains = activeRetrains(state).filter(x => x.id !== id)
+  // he asked to stop and was let go (retrainMix): relieved, and the shirt is
+  // done with for the season, as if it had failed at the end
+  if (r?.ask != null) {
+    const p = state.players[id]
+    if (p) p.morale = clamp(p.morale + 0.2, 1, 10)
+    failed(state, r)
+  }
+  return !!r
+}
+
+/** He asked to stop, and the manager says no (retrainMix): he carries on,
+ *  unhappy about it, and every so often it comes good after all. */
+export function pushOnRetrain(state: GameState, id: number): boolean {
+  const r = retrainOf(state, id)
+  const p = state.players[id]
+  if (!r || r.ask == null || !p) return false
+  r.ask = undefined
+  r.pushed = true
+  p.morale = clamp(p.morale - 0.5, 1, 10)
+  return true
+}
+
+/** Has he asked to stop, and is he waiting on the manager? */
+export function askedToStop(r: NonNullable<GameState['retrains']>[number]): boolean {
+  return r.ask != null
+}
+
+function failed(state: GameState, r: { id: number; to: Pos }): void {
+  state.retrainFails = [...(state.retrainFails ?? []).filter(f => f.season === state.season), { id: r.id, to: r.to, season: state.season }]
+}
+
+function tell(state: GameState, k: string, v: Record<string, string>): void {
+  state.news.push({
+    id: state.nextId++, week: state.week, season: state.season, type: 'general', read: false,
+    subject: tIn('en', k + 'Subj', v), body: tIn('en', k, v), k, v,
+  })
 }
 
 /** Weeks done and weeks in all, for the progress line. */
@@ -150,6 +242,7 @@ export function retrainProgress(state: GameState, r: NonNullable<GameState['retr
 /** Once a week, after training: a retrain whose weeks are up lands or fails,
  *  and the manager is told either way. */
 export function settleRetrains(state: GameState): void {
+  if (R2.retrainMix) { settleMixed(state); return }
   const now = absWeek(state.season, state.week)
   const keep: NonNullable<GameState['retrains']> = []
   for (const r of activeRetrains(state)) {
@@ -172,6 +265,68 @@ export function settleRetrains(state: GameState): void {
         subject: tIn('en', 'news.retrainFailSubj', v), body: tIn('en', 'news.retrainFail', v), k: 'news.retrainFail', v,
       })
     }
+  }
+  state.retrains = keep
+}
+
+/**
+ * THE MIXED WEEK (release2 retrainMix). Whether it lands is the same roll as
+ * 1.9.22's, a hash of the seed, the man and his first week, so it is fixed
+ * the day he starts. How it goes on the way there is read off three more
+ * hashes:
+ *   it will land   three in ten pick it up early (at three fifths of the
+ *                  weeks), one in five need four weeks more (told at the end
+ *                  of the planned weeks), the rest land on time
+ *   it will not    QUIT of them (more the further the move) find it so hard
+ *                  they ask to stop, a third to three fifths of the way in.
+ *                  The manager lets him go (stopRetrain) or pushes him on
+ *                  (pushOnRetrain); left unanswered ASK_WAIT weeks, he walks
+ *                  away himself. Pushed on, TURNAROUND of them make it at the
+ *                  end after all. The rest are told no at the end, as before.
+ */
+function settleMixed(state: GameState): void {
+  const now = absWeek(state.season, state.week)
+  const keep: NonNullable<GameState['retrains']> = []
+  for (const r of activeRetrains(state)) {
+    const p = state.players[r.id]
+    if (!p) continue
+    const v = { player: p.name, pos_k: `pos.${r.to}` }
+    const done = now - r.start
+    const speed = devHash(state.seed, r.id, SALT_SPEED, r.start)
+    const land = (k: string, lift: number) => {
+      if (!p.alt.includes(r.to) && p.pos !== r.to) p.alt = [...p.alt, r.to]
+      p.morale = clamp(p.morale + lift, 1, 10)
+      tell(state, k, v)
+    }
+    if (devHash(state.seed, r.id, SALT_RETRAIN, r.start) < r.odds) {
+      if (speed < 0.3 && !r.slow && done >= Math.max(3, Math.round(r.weeks * 0.6))) land('news.retrainQuick', 0.5)
+      else if (done < r.weeks) keep.push(r)
+      else if (speed >= 0.8 && !r.slow) {
+        keep.push({ ...r, weeks: r.weeks + 4, slow: true })
+        tell(state, 'news.retrainSlow', v)
+      } else land('news.retrainDone', 0.3)
+      continue
+    }
+    const move = moveOf(p.pos, r.to)
+    if (r.ask != null) {
+      if (now - r.ask < ASK_WAIT) { keep.push(r); continue }
+      p.morale = clamp(p.morale - 0.3, 1, 10)
+      failed(state, r)
+      tell(state, 'news.retrainQuit', v)
+      continue
+    }
+    const quitAt = Math.max(2, Math.round(r.weeks * (0.35 + 0.25 * devHash(state.seed, r.id, SALT_WHEN, r.start))))
+    if (!r.pushed && speed < QUIT[move] && done >= quitAt && done < r.weeks) {
+      p.morale = clamp(p.morale - 0.4, 1, 10)
+      keep.push({ ...r, ask: now })
+      tell(state, 'news.retrainAsk', v)
+      continue
+    }
+    if (done < r.weeks) { keep.push(r); continue }
+    if (r.pushed && devHash(state.seed, r.id, SALT_LATE, r.start) < TURNAROUND) { land('news.retrainLate', 0.6); continue }
+    p.morale = clamp(p.morale - (r.pushed ? 0.6 : 0.4), 1, 10)
+    failed(state, r)
+    tell(state, 'news.retrainFail', v)
   }
   state.retrains = keep
 }
@@ -233,7 +388,11 @@ export function healRetrains(s: GameState): void {
   if (s.retrains !== undefined) {
     s.retrains = Array.isArray(s.retrains)
       ? s.retrains.filter(r => r && typeof r === 'object' && num(r.id) && okPos(r.to) && num(r.start) && num(r.weeks) && num(r.odds))
-        .map(r => ({ id: r.id, to: r.to, start: r.start, weeks: clamp(Math.round(r.weeks), 1, 52), odds: clamp(r.odds, 0, 1), asked: !!r.asked }))
+        .map(r => ({
+          id: r.id, to: r.to, start: r.start, weeks: clamp(Math.round(r.weeks), 1, 52), odds: clamp(r.odds, 0, 1), asked: !!r.asked,
+          // retrainMix (2.0.0): his request to stop, a push past it, a slow learner's extra weeks
+          ...(num(r.ask) ? { ask: r.ask } : {}), ...(r.pushed === true ? { pushed: true } : {}), ...(r.slow === true ? { slow: true } : {}),
+        }))
       : []
   }
   if (s.retrainFails !== undefined) {
