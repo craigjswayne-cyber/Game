@@ -28,6 +28,7 @@
   "disclaimer_f": "Non ufficiale e indipendente. Non affiliato ad alcun club, lega o giocatrice."
  },
  "nav": {
+  "sideLabel": "Menu di gioco",
   "news": "News",
   "home": "Home",
   "jobs": "Panchine",
@@ -311,6 +312,14 @@
   "memSetWorse": "Negli ultimi {m} incontri la tua {unit_k} è peggiorata: palla propria persa dal {a}% al {b}%"
  },
  "home": {
+  "tabSide": "Il tuo club in breve",
+  "tabPos": "{pos} su {n}",
+  "tabTable": "Classifica",
+  "tabNoTable": "La classifica si riempie dopo la prima partita di campionato",
+  "tabBalance": "Saldo",
+  "tabBudget": "Budget trasferimenti",
+  "tabNews": "Ultime notizie",
+  "tabAllNews": "Tutte le notizie",
   "jobCentre": "Il Centro per l'impiego",
   "clubJobsOpen": {
    "one": "{n} panchina di club disponibile. Accettala insieme alla nazionale, o resta così.",
@@ -552,6 +561,7 @@
   "injured_f": "infortunata"
  },
  "fixtures": {
+  "tapReport": "Tocca una partita giocata per leggerne la cronaca qui",
   "tabFixtures": "Calendario",
   "tabTable": "Classifica",
   "tabStats": "Statistiche",

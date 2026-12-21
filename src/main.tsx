@@ -18,6 +18,7 @@ import './ui/tokens.css'
 import './ui/theme.css'
 import { applyMotion, liteOn } from './world/device'
 import { R2 } from './game/release2'
+import { installTablet } from './ui/tablet'
 
 // the boundary sits outside App on purpose: a boundary can only catch what its
 // children throw, so anything inside App would go down with it.
@@ -26,6 +27,8 @@ import { R2 } from './game/release2'
 // Those are the ones players report as "it just stopped responding" - the
 // report screen attaches them, so they no longer depend on being noticed.
 installCrashCapture()
+// html.tablet before the first paint (ui/tablet.ts: the one tablet switch)
+installTablet()
 // ask the browser not to evict the saves under disk pressure (1.9.3)
 askPersistentStorage()
 installDialogA11y()

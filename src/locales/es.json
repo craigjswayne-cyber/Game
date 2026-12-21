@@ -28,6 +28,7 @@
   "disclaimer_f": "Juego no oficial e independiente. Sin vínculo con ningún club, liga ni jugadora."
  },
  "nav": {
+  "sideLabel": "Menú del juego",
   "news": "Noticias",
   "home": "Inicio",
   "jobs": "Empleo",
@@ -312,6 +313,14 @@
   "memSetWorse": "Bajón en {unit_k} en los últimos {m} partidos: balón propio perdido, del {a}% al {b}%"
  },
  "home": {
+  "tabSide": "Tu club de un vistazo",
+  "tabPos": "{pos} de {n}",
+  "tabTable": "Clasificación",
+  "tabNoTable": "La clasificación se completa tras el primer partido de liga",
+  "tabBalance": "Saldo",
+  "tabBudget": "Presupuesto de fichajes",
+  "tabNews": "Últimas noticias",
+  "tabAllNews": "Todas las noticias",
   "jobCentre": "La oficina de empleo",
   "clubJobsOpen": {
    "one": "{n} puesto en un club disponible. Acéptalo junto a tu selección, o sigue como estás.",
@@ -553,6 +562,7 @@
   "injured_f": "lesionada"
  },
  "fixtures": {
+  "tapReport": "Toca un partido jugado para leer su crónica aquí",
   "tabFixtures": "Calendario",
   "tabTable": "Clasificación",
   "tabStats": "Estadísticas",

@@ -27,6 +27,7 @@
   "importHintGo": "Laai 'n vorige kopie terug"
  },
  "nav": {
+  "sideLabel": "Spelkieslys",
   "news": "Nuus",
   "home": "Tuis",
   "jobs": "Poste",
@@ -308,6 +309,14 @@
   "memSetWorse": "Jou {unit_k} het die afgelope {m} wedstryde verswak: eie bal verloor, van {a}% tot {b}%"
  },
  "home": {
+  "tabSide": "Jou klub in een oogopslag",
+  "tabPos": "{pos} van {n}",
+  "tabTable": "Puntelys",
+  "tabNoTable": "Die puntelys vul ná die eerste ligawedstryd",
+  "tabBalance": "Saldo",
+  "tabBudget": "Oordragbegroting",
+  "tabNews": "Jongste nuus",
+  "tabAllNews": "Alle nuus",
   "jobCentre": "Die Werksentrum",
   "clubJobsOpen": {
    "one": "{n} klubpos beskikbaar. Neem dit saam met jou land, of gaan voort soos jy is.",
@@ -541,6 +550,7 @@
   "untouched_w": "Jou assistent het hierdie span gekies en sal dit nie bywerk nie. Verander een trui en dis jou span."
  },
  "fixtures": {
+  "tapReport": "Tik op 'n gespeelde wedstryd om die verslag hier te lees",
   "tabFixtures": "Wedstryde",
   "tabTable": "Puntestand",
   "tabStats": "Statistiek",

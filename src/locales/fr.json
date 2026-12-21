@@ -28,6 +28,7 @@
     "disclaimer_f": "Non officiel et indépendant. Sans lien avec aucun club, ligue ou joueuse."
   },
   "nav": {
+    "sideLabel": "Menu du jeu",
     "news": "Actus",
     "home": "Accueil",
     "jobs": "Postes",
@@ -314,6 +315,14 @@
     "memSetWorse": "Votre {unit_k} recule sur les {m} derniers matchs : ballons perdus sur votre introduction, de {a} % à {b} %"
   },
   "home": {
+    "tabSide": "Votre club en un coup d'œil",
+    "tabPos": "{pos} sur {n}",
+    "tabTable": "Classement",
+    "tabNoTable": "Le classement se remplit après le premier match de championnat",
+    "tabBalance": "Solde",
+    "tabBudget": "Budget transferts",
+    "tabNews": "Dernières nouvelles",
+    "tabAllNews": "Toutes les nouvelles",
     "jobCentre": "La bourse aux postes",
     "clubJobsOpen": {
       "one": "{n} poste en club disponible. Prenez-le en plus de la sélection, ou continuez ainsi.",
@@ -557,6 +566,7 @@
     "injured_f": "blessée"
   },
   "fixtures": {
+    "tapReport": "Touchez un match joué pour lire son compte rendu ici",
     "tabFixtures": "Calendrier",
     "tabTable": "Classement",
     "tabStats": "Stats",
