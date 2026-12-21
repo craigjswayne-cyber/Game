@@ -533,9 +533,6 @@ export default function SelectionPane() {
           return <div key={pf.id}>{roleButton(pf.id, pf.icon, t(pf.name), cur)}</div>
         })}
         </div>
-        <div className="meta" style={{ marginTop: 5 }}>
-          {t('selection.leadershipNote')}
-        </div>
       </div>
       </div>
       </div>

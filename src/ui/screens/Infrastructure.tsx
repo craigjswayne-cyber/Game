@@ -72,7 +72,7 @@ export default function Infrastructure() {
     })
   }
   const ring = (fid: CampusId) => focus === fid
-    ? { boxShadow: '0 0 0 2px var(--gold)' }
+    ? { boxShadow: 'inset 0 0 0 2px var(--gold)' }   // inset: the cards run edge to edge, an outer ring was cut off (owner, 20 Dec)
     : undefined
   const club = game.clubs[game.userClubId]
   const abs = game.season * 100 + game.week
@@ -143,28 +143,22 @@ export default function Infrastructure() {
             <h3 style={{ fontSize: '1rem', margin: 0 }}>
               <Glyph name="stadium" /> {club.stadium} <span style={{ color: 'var(--gold)', letterSpacing: 1 }}>{pips(groundLevel(club.capacity))}</span>
             </h3>
-            {R2.facilityRules && <div className="meta" data-ground-word>{t(GROUND_WORD[groundLevel(club.capacity)])}</div>}
-            <div className="meta">
-              {t('world.infSeats', { n: club.capacity.toLocaleString(localeTag()) })}
-              {plan.played >= 1 && t('world.infAvgGate', { avg: plan.avg.toLocaleString(localeTag()), pct: Math.round(plan.fill * 100) })}
-            </div>
-            {/* the board will not build seats it cannot sell, so say out loud
-                how many this club could shift on its name alone */}
-            <div className="meta" style={{ fontSize: '0.6875rem' }}>
-              {t('world.infCatchment', {
-                n: demandCeiling(club).toLocaleString(localeTag()),
-                rest: club.capacity >= demandCeiling(club) * 0.95
-                  ? t('world.infHoldsAll')
-                  : t('world.infMoreThanHolds', { n: (demandCeiling(club) - club.capacity).toLocaleString(localeTag()) }),
-              })}
-            </div>
-            {/* THE NEXT RUNG (2.0's facility rules): what the ground becomes and how long the builders take */}
-            {R2.facilityRules && groundLevel(club.capacity) < GROUND_TIERS.length - 1 && !standBuild && (
-              <div className="meta" data-next-level style={{ fontSize: '0.6875rem' }}>
-                {t('world.infLevelIs', { n: groundLevel(club.capacity) + 1, effect: t(GROUND_WORD[groundLevel(club.capacity) + 1]) })}
-                {' · '}{t('world.infBuildWeeks', { n: groundBuildWeeks(groundLevel(club.capacity) + 1) })}
-              </div>
-            )}
+            {/* THE GROUND IN THE SAME ROWS AS THE FACILITIES (owner, 20 Dec: less text):
+                what it is now, what it becomes, and the crowd it could draw (the board
+                will not build seats it cannot sell) */}
+            <dl className="fac-rungs">
+              <dt>{t('world.infNow')}</dt>
+              <dd className="now" data-ground-word>
+                {R2.facilityRules ? `${t(GROUND_WORD[groundLevel(club.capacity)])} · ` : ''}{t('world.infSeats', { n: club.capacity.toLocaleString(localeTag()) })}
+                {plan.played >= 1 && t('world.infAvgGate', { avg: plan.avg.toLocaleString(localeTag()), pct: Math.round(plan.fill * 100) })}
+              </dd>
+              {R2.facilityRules && groundLevel(club.capacity) < GROUND_TIERS.length - 1 && !standBuild && <>
+                <dt>{t('world.infNext')}</dt>
+                <dd data-next-level>{t(GROUND_WORD[groundLevel(club.capacity) + 1])}</dd>
+              </>}
+              <dt>{t('world.infCrowd')}</dt>
+              <dd>{t('world.infCrowdVal', { n: demandCeiling(club).toLocaleString(localeTag()) })}</dd>
+            </dl>
             {standBuild && (
               <div className="meta" style={{ fontSize: '0.6875rem', color: 'var(--gold)', fontWeight: 700 }}>
                 {t(standWeeks === 1 ? 'world.infBuildersOne' : 'world.infBuilders', { n: standWeeks })}
@@ -185,7 +179,9 @@ export default function Infrastructure() {
             disabled={club.capacity >= 82_000 || club.capacity >= demandCeiling(club) * 0.95 || plan.seats < 100 || busy || doorShut}
             onClick={() => { setMsg({ key: 'expand', text: requestExpansion(game) }); touch() }}>
             {t('world.infAskExpand')}<br />
-            <span style={{ fontSize: '0.6875rem', fontWeight: 600 }}>{t('world.infSeatsCost', { seats: plan.seats.toLocaleString(localeTag()), cost: fmtMoney(plan.cost) })}</span>
+            <span style={{ fontSize: '0.6875rem', fontWeight: 600 }}>{R2.facilityRules
+              ? t('world.infCostWeeks', { n: groundBuildWeeks(groundLevel(club.capacity) + 1), cost: t('world.infSeatsCost', { seats: plan.seats.toLocaleString(localeTag()), cost: fmtMoney(plan.cost) }) })
+              : t('world.infSeatsCost', { seats: plan.seats.toLocaleString(localeTag()), cost: fmtMoney(plan.cost) })}</span>
           </button>
           )}
         </div>

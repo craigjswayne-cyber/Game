@@ -29,7 +29,7 @@ import { usedUp } from '../../game/match/side'
 import { Glyph } from '../../ui/glyphs'
 import { t, posName } from '../../game/i18n'
 import {
-  MAX_SUBS, goalKicker, teamShort, refFor, isFrontRower, needsFrontRower, shirtNumber, uncontestedNote,
+  MAX_SUBS, goalKicker, teamShort, isFrontRower, needsFrontRower, shirtNumber, uncontestedNote,
   makeSubstitution, swapInjuryCover, coverInjury, swapShirts, undoSubstitution, applyTeamTalk, applyTacticsChange,
   type SideCtx, type LiveCtx,
 } from '../../game/matchEngine'
@@ -38,9 +38,7 @@ import { penMark, markAdj, longKickAdj } from '../../game/match/kicking'
 import { XV_SLOTS, type GameState, type Player, type Pos } from '../../game/model'
 import { injuryDesc } from '../../game/model/text'
 import { PRESETS, SLIDER_INFO, sliderReadout } from '../../game/tactics'
-import { halfTimeHints } from '../../game/conditions'
 import { natPlanOf, NAT_DIALS } from '../../game/natcamp'
-import { LEVERS, buildEvidence, halfSides, htEvidence, type WhyCause } from '../../game/evidence'
 import type { HtTone } from '../../game/teamtalk'
 import { shortNamer, surname } from '../../game/surname'
 import type { MatchEvent } from '../../game/model'
@@ -394,7 +392,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     let html = `<div class="tl-head"><b>${esc(title)}</b></div>`
     if (which !== 'paused') html += storyHtml(true)
     if (notes.length) html += `<div class="tl-notes"><em>${esc(t('matchday.assistantNotes'))}</em>${notes.map(n => `<p>${esc(n)}</p>`).join('')}</div>`
-    if (which === 'HT') html += htWordHtml()
+    // no assistant's word at half time (owner, 20 Dec): the story so far and the talk are enough
     if (which === 'HT') {
       if (!ctx.talkUsed) {
         const talks: [HtTone, string][] = [['calm', 'matchday.talkCalm'], ['faith', 'matchday.talkFaith'], ['praise', 'matchday.talkPraise'],
@@ -409,7 +407,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
       html += `<p class="tl-explain"${explain ? '' : ' hidden'}>${esc(explain)}</p>`
     }
     if (isClubMatch() && club) {
-      html += `<em class="tl-label">${esc(t('matchday.quickPlans'))}</em><div class="tl-chips">${PRESETS.map(p => `<button type="button" class="tl-chip" data-preset="${p.id}" title="${esc(t(p.desc))}"><i>${glyph(p.icon)}</i>${esc(t(p.name))}</button>`).join('')}</div>`
+      html += `<em class="tl-label">${esc(t('matchday.quickPlans'))}</em><div class="tl-chips tl-plans">${PRESETS.map(p => `<button type="button" class="tl-chip" data-preset="${p.id}" title="${esc(t(p.desc))}"><i>${glyph(p.icon)}</i>${esc(t(p.name))}</button>`).join('')}</div>`
       html += `<em class="tl-label">${esc(t('matchday.inMatchTactics'))} <span>${esc(t('matchday.tapAName'))}</span></em><div class="tl-dials">${SLIDER_INFO.map(s => `<label class="tl-dial" data-dial="${s.key}"><span data-explain="${s.key}">${esc(t(s.label))}</span><input type="range" min="0" max="100" value="${club.tactic[s.key]}" aria-label="${esc(t(s.label))}" aria-valuetext="${club.tactic[s.key]}: ${esc(sliderReadout(s.key, club.tactic[s.key]))}"><b>${club.tactic[s.key]}</b></label>`).join('')}</div>`
       html += `<p class="tl-explain"${explain ? '' : ' hidden'}>${esc(explain)}</p>`
     }
@@ -420,20 +418,6 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     if (which !== 'paused') html += tableHtml()
     html += `<button type="button" class="tl-go" data-act="go">${esc(t(which === 'HT' ? 'matchday.startSecondHalf' : which === 'BRK' ? 'matchday.playFinalQuarter' : 'matchday.resumePlay'))}</button>`
     return html
-  }
-  /** THE ASSISTANT'S WORD AT HALF TIME (Panels.tsx HalfTimeWord) */
-  const htWordHtml = () => {
-    const ev = buildEvidence(g, ctx)
-    if (!ev) return ''
-    const [mine, opp] = halfSides(ev)
-    const lines = halfTimeHints(refFor(ctx.fx.id), ctx.weather, mine, opp, !!ctx.uncontested, htEvidence(ev))
-    if (!lines.length) return ''
-    const hurt = lines.find(l => l.tag === 'hurt')
-    const lever = isClubMatch() && hurt?.cause ? LEVERS[hurt.cause as WhyCause] : undefined
-    const info = lever ? SLIDER_INFO.find(s => s.key === lever.dial) : undefined
-    return `<div class="tl-word" data-halftime-word="${lines.length}"><em>${esc(t('matchday.htWord'))}</em>${lines.map(l =>
-      `<p>${l.tag ? `<b class="${l.tag === 'work' ? 'up' : 'down'}">${esc(t(l.tag === 'work' ? 'matchday.htWorking' : 'matchday.htHurting'))}</b> ` : ''}${esc(t(l.k, l.v))}</p>`).join('')}${
-      lever && info ? `<button type="button" class="tl-chip" data-lever="${lever.dial}"><i>${glyph('tactics')}</i>${esc(t(lever.dir < 0 ? 'matchday.htLeverDown' : 'matchday.htLeverUp', { dial_k: info.label, n: g.clubs[g.userClubId].tactic[lever.dial] }))}</button>` : ''}</div>`
   }
   /** HOW THEY TOOK IT (TalkReactions.tsx), the room after the talk */
   const reactionsHtml = (mine: SideCtx) => {
@@ -771,7 +755,9 @@ export function createTouchline(d: TouchlineDeps): Touchline {
   }
   const openSquad = () => {
     if (!mineOf() || ctx.seg === 3) return
-    if (view) return
+    // at a stoppage's own sheet (half time, the hour) the puck does what the sheet's
+    // "Make replacements" does (owner, 20 Dec: the puck did nothing at the 60' stop)
+    if (view && view.kind !== 'board') return
     show({ kind: 'squad', mode: {} })
   }
   const onPlay = () => {

@@ -166,3 +166,10 @@ html.still .tl, html.still .tl-nudge, html.still .tl.nudge { animation: none; }
   border-radius: 14px; white-space: nowrap; overflow: hidden; font-size: .9rem; background: rgba(26, 32, 30, .96); }
 :where(html:not(.wide)) .tl-nudge em { flex: none; }
 :where(html:not(.wide)) .tl-nudge span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* QUICK GAME PLANS IN A GRID (owner, 20 Dec: "looks messy"): two even columns,
+   every tile the same height, the icon and the name left-aligned in each; the
+   fifth plan takes the whole last row rather than hanging on its own */
+.tl-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tl-plans .tl-chip { height: 44px; border-radius: 12px; justify-content: flex-start; padding: 0 12px; min-width: 0; }
+.tl-plans .tl-chip:last-child:nth-child(odd) { grid-column: 1 / -1; justify-content: center; }
