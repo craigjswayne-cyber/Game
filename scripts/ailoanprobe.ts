@@ -48,7 +48,9 @@ for (const p of L) {
   const from = g.clubs[p.loanFrom!], to = g.clubs[p.clubId!]
   out.set(from.id, (out.get(from.id) ?? 0) + 1); inn.set(to.id, (inn.get(to.id) ?? 0) + 1)
   if (p.age > AI_LOAN_AGE) old++
-  if (p.ca >= (before.get(from.id) ?? 0)) best++
+  // above the 23rd man's ability (2.0.0: a man level with him can be the
+  // 24th by the club's own order, as Manyarara, 68 against a line of 68)
+  if (p.ca > (before.get(from.id) ?? 0)) best++
   const ft = leagueTier(from.leagueId), tt = leagueTier(to.leagueId)
   if (to.rep >= from.rep || tt < ft || tt > ft + 1) up++
   if (from.leagueId === to.leagueId) same++

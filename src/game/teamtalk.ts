@@ -88,8 +88,13 @@ export interface TalkSetting {
  *  against the worst swung an even game by 20.2 to 20.9pp of wins
  *  (teamtalkprobe, band 8 to 20); the owner asked for 20pp or less, with the
  *  talk's worth in decisionprobe allowed down to about 4.2 points a match
- *  (its floor 4.5 to 4.0). */
-const TALK_SCALE = 0.95
+ *  (its floor 4.5 to 4.0).
+ *
+ *  0.88 WITH TRIES FROM ANYWHERE (2.0.0, release2 openTries). Fewer random
+ *  charge-down tries left the better-prepared side's edge plainer, and the
+ *  talk's worth rose from 6.9 to 7.6 points a match (decisionprobe, band 4 to
+ *  7). Scaled back to where it was (0.82 measured 6.9 to 7.0). */
+const TALK_SCALE = R2.openTries ? 0.82 : 0.95
 const TALK_UNDERDOG_DOWN_K = 3.0
 
 /** Per-man multiplier ceiling, either way, in an even game.

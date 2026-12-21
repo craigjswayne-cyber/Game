@@ -168,7 +168,7 @@ export function breakawayTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp
   }
   const edge = clamp((pace(mine, ['WG', 'FB', 'CE']) - pace(theirs, ['WG', 'FB', 'CE'])) / 6, -1, 1)
   const style = (state.clubs[side.teamId]?.tactic.style ?? 50) / 100
-  const p = BREAK_P * (0.75 + 0.5 * style) * (1 + 0.45 * edge) * leadDamp(side, opp)
+  const p = BREAK_P * (0.9 + 0.2 * style) * (1 + 0.45 * edge) * leadDamp(side, opp)
   if (r() >= p) return false
   // who: position first, then pace (the square makes the quick men count)
   const runner = mine.length
@@ -182,6 +182,7 @@ export function breakawayTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp
   if (!runner) return false
   // the cover: their quickest man who can get across
   const cover = theirs.filter(m => ['WG', 'FB', 'SH', 'CE'].includes(m.pos))
+  if (!theirs.length) return false
   const chaser = (cover.length ? cover : theirs).reduce((a, b) => (b.a.pac > a.a.pac ? b : a))
   const metres = Math.round(100 - up)
   const pAway = clamp(0.6 + (runner.a.pac - chaser.a.pac) * 0.055 - (metres - 45) * 0.006, 0.04, 0.92)

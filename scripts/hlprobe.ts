@@ -13,6 +13,7 @@
 // posts, and each clip reveals its own commentary lines in order.
 //
 // Run: npx vite-node scripts/hlprobe.ts
+import { R2 } from '../src/game/release2'
 import { newGame } from '../src/game/newgame'
 import { beginMatch, playHalf } from '../src/game/matchEngine'
 import { mulberry32 } from '../src/game/rng'
@@ -203,9 +204,11 @@ console.log('\n--- the try the commentary called\n')
 const styles = new Set(tries.map(s => s.spec.style))
 const want: ClipStyle[] = ['phases', 'overlap', 'maul', 'intercept', 'chip', 'grubber', 'crossfield', 'charge']
 ok(want.every(w => styles.has(w)), `every kind of try is played: ${want.map(w => `${w} ${tries.filter(s => s.spec.style === w).length}`).join(', ')}`)
-// an intercept is a long run from their half; a maul goes over at a walk
+// an intercept is a long run (2.0.0, openTries: from 25 to 75 m out, where the
+// engine had it picked off); a maul goes over at a walk
 const runFrom = (s: ClipSpec) => { const tl = clipTimeline(s); const f = frameAt(s, tl.run ? tl.run[0] : 0).ball; return attacksRight(s) ? 100 - f.x : f.x }
-ok(tries.filter(s => s.spec.style === 'intercept').every(s => runFrom(s.spec) >= 40), 'an intercept is run in from 40 m or more')
+const icMin = R2.openTries ? 15 : 40
+ok(tries.filter(s => s.spec.style === 'intercept').every(s => runFrom(s.spec) >= icMin), `an intercept is run in from ${icMin} m or more`)
 const maulPace = tries.filter(s => s.spec.style === 'maul').map(s => { const tl = clipTimeline(s.spec); const a = frameAt(s.spec, tl.land - 2).ball, b = frameAt(s.spec, tl.land - 1).ball; return Math.abs(a.x - b.x) })
 ok(maulPace.every(v => v > 0.4 && v < 2), `a maul drives over at a walk (${maulPace.length ? Math.max(...maulPace).toFixed(2) : '-'} m/s at most)`)
 // a backs move is passes: the ball changes hands at least three times after the last ruck

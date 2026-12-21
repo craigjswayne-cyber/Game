@@ -349,8 +349,12 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
     // the last of them were not named among the contact, so the drawing read
     // as men running through him. Any defender who reaches the carrier in the
     // last second and a half of a stopped attack's run is one of its tacklers.
-    if (c.kind === 'attack' && c.ending && run) {
-      const from = Math.max(0, Math.floor((run[1] - 1.5) * REC_FPS)), to = Math.min(nFrames - 1, Math.ceil(run[1] * REC_FPS))
+    // (2.0.0: and on a try's run, any defender who gets to the scorer is one
+    // who went for him and missed: with tries from anywhere the cover comes
+    // from every side, hlprobe)
+    const tryRun = R2.openTries && c.kind === 'try' && run
+    if ((c.kind === 'attack' && c.ending && run) || tryRun) {
+      const from = Math.max(0, Math.floor(((tryRun ? run![0] : run![1] - 1.5)) * REC_FPS)), to = Math.min(nFrames - 1, Math.ceil(run![1] * REC_FPS))
       for (let fr = from; fr <= to; fr++) {
         let who = -1
         for (let s = 0; s < 15; s++) if (rec.carry[fr * 30 + s] > 0.5) { who = s; break }
