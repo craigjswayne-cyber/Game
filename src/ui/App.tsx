@@ -544,6 +544,20 @@ export default function App() {
     const top = scrollFor(cur)
     if (mainRef.current && top != null) mainRef.current.scrollTop = top
   }, [cur])
+  // A TAB OPENS AT ITS TOP (2.0.0, Craig, 21 Dec 22:52: "When you hit any tab on any
+  // page within the game it should start at the top of that tab, not half way
+  // down"): a tap on any tab bar's button, or a segmented control's, takes the
+  // page back to its top, so the new tab is read from its first line
+  useEffect(() => {
+    const el = mainRef.current
+    if (!el) return
+    const onTap = (e: Event) => {
+      const b = (e.target as HTMLElement | null)?.closest('.tab-bar button, [role="tab"]')
+      if (b && el.contains(b)) requestAnimationFrame(() => { el.scrollTop = 0 })
+    }
+    el.addEventListener('click', onTap)
+    return () => el.removeEventListener('click', onTap)
+  }, [])
   // a zoom or a dragged page belongs to the screen it happened on (pageReset.ts)
   useEffect(() => { resetPage() }, [cur.screen, cur.param])
   // and a zoom a text box brought goes when the typing stops (pageReset.ts)

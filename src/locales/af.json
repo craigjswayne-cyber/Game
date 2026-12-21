@@ -2094,6 +2094,7 @@
   "change": "Verander"
  },
  "tacticsScreen": {
+  "goalKickers": "Doelskoppers",
   "tabRoles": "Rolle",
   "tabSetPiece": "Vaste spel",
   "spSubCalls": "Lynstaan & Skrum",
@@ -4155,8 +4156,8 @@
   "styleCancel": "Kanselleer",
   "gvLabel": "Jou veld. Tik op 'n gebou om dit hieronder te vind.",
   "gvLoading": "Die veld word gebou…",
-  "svKeep": "Hou dit",
-  "svOverYes": "Vee uit en stoor",
+  "svKeep": "Moenie stoor nie",
+  "svOverYes": "Stoor en vervang",
   "svOverBody": "Dit vee die loopbaan van {manager} by {club} ({season}) uit. Dit kan nie ongedaan gemaak word nie.",
   "svOverTitle": "Oor {slot} stoor?",
   "stopTouch": "Buite",

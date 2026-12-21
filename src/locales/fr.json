@@ -2148,6 +2148,7 @@
     "change": "Modifier"
   },
   "tacticsScreen": {
+    "goalKickers": "Buteurs",
     "tabRoles": "Rôles",
     "tabSetPiece": "Conquête",
     "spSubCalls": "Touche et mêlée",
@@ -4251,8 +4252,8 @@
     "styleCancel": "Annuler",
     "gvLabel": "Votre stade. Touchez un bâtiment pour le retrouver plus bas.",
     "gvLoading": "Construction du stade…",
-    "svKeep": "La garder",
-    "svOverYes": "Effacer et sauvegarder",
+    "svKeep": "Ne pas sauvegarder",
+    "svOverYes": "Sauvegarder et remplacer",
     "svOverBody": "Cela efface la carrière de {manager} à {club} ({season}). C'est définitif.",
     "svOverTitle": "Écraser {slot} ?",
     "stopTouch": "En touche",

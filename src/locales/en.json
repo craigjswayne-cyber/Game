@@ -2096,6 +2096,7 @@
   "change": "Change"
  },
  "tacticsScreen": {
+  "goalKickers": "Goal kickers",
   "tabRoles": "Roles",
   "tabSetPiece": "Set Piece",
   "spSubCalls": "Lineout & Scrum",
@@ -4150,8 +4151,8 @@
   "styleCancel": "Cancel",
   "gvLabel": "Your ground. Tap a building to find it below.",
   "gvLoading": "Building the ground…",
-  "svKeep": "Keep it",
-  "svOverYes": "Delete it and save",
+  "svKeep": "Don't save",
+  "svOverYes": "Save and replace",
   "svOverBody": "This deletes the career of {manager} at {club} ({season}). It cannot be undone.",
   "svOverTitle": "Save over {slot}?",
   "stopTouch": "Into touch",

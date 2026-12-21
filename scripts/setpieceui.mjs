@@ -257,10 +257,9 @@ async function setPiece(page, label, full) {
   ok(await view(page, 'kicking'), `${label}: the kicking view is picked`)
   const dgk = await diagrams(page, '.sp-card')
   ok(dgk.length === 12 && dgk.every(n => n >= 10), `${label}: every kicking option carries a diagram (${dgk.length} buttons, fewest shapes ${Math.min(...dgk)})`)
-  // the goal kickers moved to the leadership card on the Team screen (player
-  // feedback, 11 Dec 2026): none left here
-  ok(await page.locator('button.kick-btn').count() === 0 && await page.locator('.sp-call, .mv-card').count() === 0,
-    `${label}: no goal kickers on the kicking view any more, and no calls or moves`)
+  // the goal kickers are back on the kicking view (2.0.0, Craig, 21 Dec 22:52)
+  ok(await page.locator('button.kick-btn').count() === 2 && await page.locator('.sp-call, .mv-card').count() === 0,
+    `${label}: the two goal kickers on the kicking view, and no calls or moves`)
   if (full) {
     const groups = { exit: ['box', 'long', 'counter', 'fifty22'], kick: ['territory', 'contest', 'attack', 'balanced'], pen: ['ask', 'posts', 'corner', 'tap'] }
     const field = { exit: 'exit', kick: 'kickStyle', pen: 'penaltyCall' }
@@ -288,20 +287,19 @@ async function setPiece(page, label, full) {
 
 /** THE GOAL KICKERS, WITH THE CAPTAIN (player feedback, 11 Dec 2026: "put
  *  kicking order in the team responsibilities bit with the captain"). Two
- *  rows on the Team screen's leadership card, under the captain and vice;
+ *  rows, on Set Piece, Kicking again since 2.0.0 (from the leadership card);
  *  a row opens the squad by goal kicking; a name tapped is the kicker; the
  *  sheet's last button hands it back to the assistant. */
 async function kickers(page, label) {
+  // (2.0.0: back on Set Piece, Kicking; the leadership card keeps the armbands)
   await page.evaluate(() => window.rugbyStore.getState().go('squad'))
+  await page.waitForTimeout(400)
+  ok(await page.locator('button.kick-btn').count() === 0, `${label}: no goal kickers on the Team screen's leadership card`)
+  await tab(page, 1)
+  await view(page, 'kicking')
   await page.waitForSelector('button.kick-btn')
-  const card = await page.evaluate(() => {
-    const k = [...document.querySelectorAll('button.kick-btn')]
-    const card = k[0]?.closest('.card')
-    const rows = card ? [...card.querySelectorAll('button.lead-btn')].map(b => b.classList.contains('kick-btn') ? `k${b.dataset.kicker}` : b.querySelector('.lead-tag')?.textContent) : []
-    return { n: k.length, rows: rows.slice(0, 4).join() }
-  })
-  ok(card.n === 2 && card.rows === 'C,VC,k0,k1',
-    `${label}: two goal kicker rows on the leadership card, straight under the captain and vice (${card.rows})`)
+  const n = await page.locator('button.kick-btn').count()
+  ok(n === 2, `${label}: two goal kicker rows on Set Piece, Kicking (${n})`)
   await page.locator('button.kick-btn').first().click()
   await page.waitForSelector('.lead-sheet')
   ok(await page.locator('.lead-sheet [data-kicker-note]').count() === 1, `${label}: the sheet says what the first and second kicker do`)

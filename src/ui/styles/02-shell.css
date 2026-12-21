@@ -100,6 +100,11 @@
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
   padding-bottom: 10px;
+  /* an opaque scroller (2.0.0, Craig's Transfer Centre, 21 Dec): with a see-
+     through one, Android WebView kept stale tiles of the last menu ("Roll of
+     Honour", "Competitions") under the new page until something repainted */
+  background: var(--canvas);
+  isolation: isolate;
 }
 
 .section-title {

@@ -97,9 +97,12 @@ try {
 
   say('\n--- the goal kickers open a sheet')
   {
-    // the kickers are on the Team screen's leadership card, with the captain,
-    // since 11 Dec 2026 (they were on Tactics, Set Piece, Kicking from 1.8.2)
-    await go(page, 'squad')
+    // the kickers are on Tactics, Set Piece, Kicking again (2.0.0; the Team
+    // screen's leadership card had them from 11 Dec 2026)
+    await go(page, 'tactics')
+    await page.waitForSelector('.tab-bar')
+    await page.locator('.tab-bar button').nth(1).click()
+    await page.locator('[data-sp-sub="kicking"]').click()
     await page.waitForSelector('button.kick-btn')
     const btns = page.locator('button.kick-btn')
     ok(await btns.count() === 2, `two kicker rows (${await btns.count()})`)

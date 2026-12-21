@@ -270,8 +270,9 @@ export default function Transfers() {
         background: 'color-mix(in srgb, var(--canvas) 92%, transparent)', backdropFilter: 'blur(6px)',
         borderBottom: '1px solid var(--border)',
       }}>
+        {/* the window beside the budget (2.0.0, Craig, 21 Dec 22:52: "Window open
+            should be on the same line as budget"), the wage room after them */}
         <span className="chip">{t('transfers.budget')} <b>{fmtMoney(user.budget)}</b></span>
-        <span className="chip">{t('transfers.wageRoom')} <b>{Number.isFinite(userWageBudget(game, user)) ? `${fmtWage(Math.max(0, wageRoom(game, user)))}${t('common.perWeek')}` : t('finances.noLimit')}</b></span>
         <span className="chip" style={{
           color: windowOpen(game.week) ? 'var(--text-positive)' : 'var(--text-muted)',
           fontWeight: 700,
@@ -279,6 +280,7 @@ export default function Transfers() {
           {!windowOpen(game.week) ? t('transfers.windowClosed', openDate(game))
             : t(isDeadlineWeek(game.week) ? 'transfers.deadlineWindow' : 'transfers.windowOpen', shutDate(game))}
         </span>
+        <span className="chip">{t('transfers.wageRoom')} <b>{Number.isFinite(userWageBudget(game, user)) ? `${fmtWage(Math.max(0, wageRoom(game, user)))}${t('common.perWeek')}` : t('finances.noLimit')}</b></span>
       </div>
 
       <div className="tab-bar">

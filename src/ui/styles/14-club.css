@@ -49,7 +49,7 @@
   .fin-col { display: block; min-width: 0; } }
 .bs-cash { text-align: left; }
 .bs-cash-amt {
-  font-family: var(--cond); font-weight: 800; font-size: 2.375rem; line-height: 1.05;
+  font-family: var(--cond); font-weight: 800; font-size: 3.5rem; line-height: 1;   /* bigger (2.0.0, Craig, 21 Dec: "Make the cash in the bank number bigger") */
   font-variant-numeric: tabular-nums; color: var(--text-primary); margin-top: 2px;
 }
 .bs-cash-amt.neg { color: var(--text-negative); }

@@ -2135,6 +2135,7 @@
   "change": "Cambiar"
  },
  "tacticsScreen": {
+  "goalKickers": "Pateadores a palos",
   "tabRoles": "Roles",
   "tabSetPiece": "Estáticas",
   "spSubCalls": "Touch y melé",
@@ -4184,8 +4185,8 @@
   "styleCancel": "Cancelar",
   "gvLabel": "Tu estadio. Toca un edificio para encontrarlo abajo.",
   "gvLoading": "Construyendo el estadio…",
-  "svKeep": "Conservarla",
-  "svOverYes": "Borrar y guardar",
+  "svKeep": "No guardar",
+  "svOverYes": "Guardar y reemplazar",
   "svOverBody": "Esto borra la carrera de {manager} en {club} ({season}). No se puede deshacer.",
   "svOverTitle": "¿Guardar encima de {slot}?",
   "stopTouch": "Fuera",

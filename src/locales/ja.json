@@ -2056,6 +2056,7 @@
   "change": "変更"
  },
  "tacticsScreen": {
+  "goalKickers": "プレースキッカー",
   "tabRoles": "役割",
   "tabSetPiece": "セットプレー",
   "spSubCalls": "ラインアウト・スクラム",
@@ -3993,8 +3994,8 @@
   "styleCancel": "キャンセル",
   "gvLabel": "あなたのグラウンド。建物をタップすると下の一覧に移動します。",
   "gvLoading": "スタジアムを描画中…",
-  "svKeep": "残す",
-  "svOverYes": "消去して保存",
+  "svKeep": "保存しない",
+  "svOverYes": "上書き保存",
   "svOverBody": "{club}での{manager}のキャリア（{season}）が消えます。元に戻せません。",
   "svOverTitle": "{slot}に上書きしますか？",
   "stopTouch": "タッチ",

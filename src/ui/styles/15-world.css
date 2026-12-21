@@ -16,12 +16,14 @@
   padding: 14px 10px 10px;
 }
 .dt-head span {
-  background: var(--info); color: var(--on-info);
+  /* PHASE colours (2.0.0, Craig, 21 Dec: "Make it more PHASE coloured"): the
+     title on the gold, the league and the round on the green, in gold */
+  background: var(--primary-tint); color: var(--gold); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
   font-family: var(--cond); font-weight: 700; letter-spacing: 3px;
   padding: 3px 14px;
 }
 .dt-head .dt-league { font-size: 0.6875rem; }
-.dt-head .dt-title { font-size: 1.375rem; letter-spacing: 4px; padding: 4px 20px; }
+.dt-head .dt-title { font-size: 1.375rem; letter-spacing: 4px; padding: 4px 20px; background: var(--gold-fill); color: var(--on-gold-fill); border-color: transparent; }
 .dt-head .dt-sub { font-size: 0.6875rem; }
 .dt-pitch {
   margin: 8px 12px 14px;
@@ -44,7 +46,7 @@
   max-width: 86px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .dt-score {
-  background: var(--info); color: var(--on-info);
+  background: var(--gold-fill); color: var(--on-gold-fill);
   font-family: var(--cond); font-weight: 700; font-size: 0.6875rem;
   padding: 1px 10px; border-radius: 3px;
   box-shadow: 0 1px 3px rgba(0,0,0,.35);

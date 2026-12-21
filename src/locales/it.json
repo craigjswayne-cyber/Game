@@ -2138,6 +2138,7 @@
   "change": "Cambia"
  },
  "tacticsScreen": {
+  "goalKickers": "Calciatori",
   "tabRoles": "Ruoli",
   "tabSetPiece": "Fasi statiche",
   "spSubCalls": "Touche e mischia",
@@ -4197,8 +4198,8 @@
   "styleCancel": "Annulla",
   "gvLabel": "Il tuo stadio. Tocca un edificio per trovarlo qui sotto.",
   "gvLoading": "Costruzione dello stadio…",
-  "svKeep": "Tienila",
-  "svOverYes": "Cancella e salva",
+  "svKeep": "Non salvare",
+  "svOverYes": "Salva e sostituisci",
   "svOverBody": "Questo cancella la carriera di {manager} al {club} ({season}). Non si può annullare.",
   "svOverTitle": "Salvare sopra {slot}?",
   "stopTouch": "In touche",
