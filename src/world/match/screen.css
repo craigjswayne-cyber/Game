@@ -532,3 +532,15 @@ html.still .story > .notice { animation: none; }
 :where(html.wide) .story { display: none; }
 :where(html.wide) .story-on .world { opacity: 1; filter: none; }
 :where(html.wide) .story-on .focus { opacity: 1; }
+/* the big moment's caption (a try, a card, a kick at goal: crest, word, who and
+   when) comes up where the commentary is, along the foot of the pitch, and the
+   commentary steps aside for it (Craig, 21 Dec: "Copy the commentary on this") */
+:where(html.wide) .moment { top: auto; bottom: 10px; left: 50%; right: auto; width: min(560px, 50%); transform: translateX(-60%); }
+:where(html.wide) .moment > * { width: 100%; max-width: none; }
+:where(html.wide) .match:has(.moment > *) .feed { opacity: 0; }
+:where(html.wide) .sting { background: rgba(247, 248, 246, .97); border-color: rgba(0, 0, 0, .08); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+:where(html.wide) .sting b { color: #14201a; font-size: 2rem; }
+:where(html.wide) .sting span { color: #3d4a45; }
+:where(html.wide) .sting.theirs b { color: #3d4a45; font-size: 1.6rem; }
+:where(html.wide) .sting .crest { align-self: stretch; display: grid; place-items: center; padding: 0 14px; background: rgba(20, 32, 26, .06); }
+:where(html.wide) .sting .sheen { background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.7) 50%, rgba(255,255,255,0) 100%); }
