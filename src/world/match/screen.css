@@ -580,3 +580,5 @@ html.still .story > .notice { animation: none; }
 :where(html.wide) .sb-team > span { font-size: 1rem; }
 :where(html.wide) .sb-poss { width: 210px; grid-template-columns: auto 34px minmax(60px, 1fr) 34px auto; }
 :where(html.wide) .scorebug { padding-right: 336px; }
+:where(html.wide) .sb-poss > .h, :where(html.wide) .sb-poss > .a { display: none; }
+:where(html.wide) .sb-poss { width: 170px; grid-template-columns: auto minmax(60px, 1fr) auto; }
