@@ -582,3 +582,34 @@ html.still .story > .notice { animation: none; }
 :where(html.wide) .scorebug { padding-right: 336px; }
 :where(html.wide) .sb-poss > .h, :where(html.wide) .sb-poss > .a { display: none; }
 :where(html.wide) .sb-poss { width: 170px; grid-template-columns: auto minmax(60px, 1fr) auto; }
+/* the bar, bigger and centred (Craig, 21 Dec 18:41: "middle alignment needs
+   sorting. Top bar needs to be bigger"): the score sits on the screen's own
+   middle, the clock and the possession bar stacked at the left, the buttons at
+   the right */
+:where(html.wide) .scorebug { min-height: 76px; padding: max(8px, env(safe-area-inset-top)) 300px 8px 300px; column-gap: 12px;
+  grid-template-columns: auto 32px auto auto auto auto auto auto 32px; grid-template-areas: "hc hn hk hs as ak an ac" ; justify-content: center;
+  grid-template-columns: 32px auto auto auto auto auto auto 32px; }
+:where(html.wide) .sb-clock { position: absolute; left: max(18px, env(safe-area-inset-left)); top: 14px; border-right: 0; padding: 0; font-size: 1rem; }
+:where(html.wide) .sb-poss { position: absolute; left: max(18px, env(safe-area-inset-left)); top: 44px; width: 220px; margin: 0; }
+:where(html.wide) .sb-team > span { font-size: 1.3rem; }
+:where(html.wide) .sb-score b { font-size: 2.1rem; }
+:where(html.wide) .sb-crest, :where(html.wide) .sb-crest svg { width: 32px; }
+:where(html.wide) .controls { height: 76px; }
+:where(html.wide) .puck { width: 48px; height: 48px; }
+:where(html.wide) .puck.play { width: 56px; height: 56px; }
+:where(html.wide) .scorebug { padding-left: 286px; padding-right: 286px; column-gap: 10px; }
+:where(html.wide) .sb-team > span { font-size: 1.15rem; }
+:where(html.wide) .sb-score b { font-size: 1.9rem; }
+:where(html.wide) .dock { gap: 4px; }
+:where(html.wide) .puck { width: 46px; height: 46px; }
+:where(html.wide) .puck.play { width: 54px; height: 54px; }
+:where(html.wide) .sb-poss { width: 200px; }
+:where(html.wide) .scorebug { padding-left: 240px; padding-right: 330px; align-items: center; }
+:where(html.wide) .dock { gap: 6px; }
+/* both names take the same room, so the score is the bar's middle whatever the names */
+:where(html.wide) .scorebug { justify-content: stretch; grid-template-columns: 32px minmax(0, 1fr) auto auto auto auto minmax(0, 1fr) 32px; }
+:where(html.wide) .sb-team.home > span { text-align: right; }
+/* the crests stand by the score: NAME [crest] 10 – 0 [crest] NAME */
+:where(html.wide) .scorebug { grid-template-areas: "hn hc hk hs as ak ac an"; grid-template-columns: minmax(0, 1fr) 32px auto auto auto auto 32px minmax(0, 1fr); }
+:where(html.wide) .scorebug { padding-left: 226px; padding-right: 326px; column-gap: 8px; }
+:where(html.wide) .sb-team > span { overflow: hidden; }
