@@ -173,3 +173,6 @@ html.still .tl, html.still .tl-nudge, html.still .tl.nudge { animation: none; }
 .tl-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .tl-plans .tl-chip { height: 44px; border-radius: 12px; justify-content: flex-start; padding: 0 12px; min-width: 0; }
 .tl-plans .tl-chip:last-child:nth-child(odd) { grid-column: 1 / -1; justify-content: center; }
+/* a screen of its own on a tablet on its side (2.0.0): edge to edge under the top bar,
+   its rows kept to a readable width in the middle */
+:where(html.wide) .tl { left: 0; right: 0; border-radius: 0; height: var(--tl-max); max-height: var(--tl-max); padding: 16px max(24px, calc((100% - 760px) / 2)) 18px; background: rgba(18, 23, 22, .99); }

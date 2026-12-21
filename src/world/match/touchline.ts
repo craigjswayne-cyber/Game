@@ -195,12 +195,14 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     const box = match.getBoundingClientRect()
     let top: number, bottom: number
     if (isWide()) {
-      // a pop-up from the left over the pitch (2.0.0, tablet landscape: the pitch has
-      // the whole screen, and the squad, half time and the calls open over its left side)
+      // A SCREEN OF ITS OWN (2.0.0, Craig, 21 Dec 18:50, tablet landscape: "Team and
+      // sub should be on a screen that takes over the main screen over split screen.
+      // Then you return to the game"): the squad, half time and the calls fill
+      // everything under the top bar, and closing them is back to the pitch
       const ad = match.querySelector('.ad')?.getBoundingClientRect(), sb = match.querySelector('.scorebug')!.getBoundingClientRect()
-      top = Math.round(sb.bottom - box.top + 8)
-      bottom = ad ? Math.round(box.bottom - ad.top + 6) : 8
-      host.style.setProperty('--tl-right', `${Math.round(Math.max(12, box.width - 430))}px`)
+      top = Math.round(sb.bottom - box.top)
+      bottom = ad ? Math.round(box.bottom - ad.top) : 0
+      host.style.setProperty('--tl-right', '0px')
     } else {
       const sb = match.querySelector('.scorebug')!.getBoundingClientRect(), ctl = match.querySelector('.controls')!.getBoundingClientRect()
       top = Math.round(sb.bottom - box.top + 8)

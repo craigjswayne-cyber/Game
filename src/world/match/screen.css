@@ -613,3 +613,12 @@ html.still .story > .notice { animation: none; }
 :where(html.wide) .scorebug { grid-template-areas: "hn hc hk hs as ak ac an"; grid-template-columns: minmax(0, 1fr) 32px auto auto auto auto 32px minmax(0, 1fr); }
 :where(html.wide) .scorebug { padding-left: 226px; padding-right: 326px; column-gap: 8px; }
 :where(html.wide) .sb-team > span { overflow: hidden; }
+/* the score on the screen's own middle (Craig, 21 Dec 18:50: "Centralise the score"):
+   equal room either side of it, the clock block and the buttons laid over those sides */
+:where(html.wide) .scorebug { padding-left: 336px; padding-right: 336px; }
+:where(html.wide) .scorebug { padding-left: 300px; padding-right: 300px; }
+/* a sin-binned man's name goes under the score, not between the name and it */
+:where(html.wide) .scorebug { grid-template-areas: "hn hc hs as ac an" "hk hk hk ak ak ak"; grid-template-columns: minmax(0, 1fr) 32px auto auto 32px minmax(0, 1fr); row-gap: 0; }
+:where(html.wide) .sb-cards { font-size: .75rem; }
+:where(html.wide) .sb-cards.h { justify-content: flex-end; }
+:where(html.wide) .sb-cards:empty { display: none; }
