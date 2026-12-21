@@ -120,7 +120,9 @@ const run = (capacity: number, seed: number) => {
 }
 // TWELVE WORLDS (1.8.17), so that enough of them have two sides who won
 // alike (the like-with-like reading below; seven of the twelve do).
-const WORLDS = [11, 15, 16, 12, 3, 7, 21, 33, 5, 9, 19, 27]
+// SIXTEEN WORLDS (2.0.0): tries from anywhere moved the stream and only three of
+// twelve came out like with like; four more give the gate its four
+const WORLDS = [11, 15, 16, 12, 3, 7, 21, 33, 5, 9, 19, 27, 41, 44, 47, 52]
 let seed4 = WORLDS[0]
 let f = run(1_000, seed4)    // a ground that cannot help selling out
 for (const sd of WORLDS.slice(1)) {
