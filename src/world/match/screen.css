@@ -632,8 +632,8 @@ html.still .story > .notice { animation: none; }
    tab, over the stand, never the grass: who has had the upper hand and every score
    and card where it happened */
 :where(html.wide) .flowbar { display: block; position: absolute; z-index: 5; left: 50%; top: calc(max(8px, env(safe-area-inset-top)) + 68px); transform: translateX(-50%);
-  width: min(600px, 52%); height: 46px; padding: 6px 16px 6px; border-radius: 0 0 14px 14px;
-  background: rgba(14, 18, 17, .86); border: 1px solid rgba(255, 255, 255, .08); border-top: 0; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); pointer-events: none; }
+  width: min(600px, 52%); height: 52px; padding: 7px 16px; border-radius: 0 0 14px 14px;
+  background: rgba(14, 18, 17, .94); border: 1px solid rgba(255, 255, 255, .08); border-top: 0; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); pointer-events: none; }
 :where(html.wide) .flowbar:empty { display: none; }
 :where(html.wide) .flowbar .flow, :where(html.wide) .flowbar .fl-plot { height: 100%; min-height: 0; }
 :where(html.wide) .match:has(> .tl:not([hidden])) .flowbar { visibility: hidden; }

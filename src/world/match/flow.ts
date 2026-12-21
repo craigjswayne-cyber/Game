@@ -24,9 +24,11 @@ const POSTS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3
 
 let seq = 0
 /** ink that reads on a side's colour: dark on a light shirt, white otherwise */
-const inkOn = (c: string) => {
-  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c.trim())
-  if (!m) return '#fff'
+export const inkOn = (c: string) => {
+  let h = c.trim().toLowerCase()
+  if (/^#[0-9a-f]{3}$/.test(h)) h = `#${h[1]}${h[1]}${h[2]}${h[2]}${h[3]}${h[3]}`
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/.exec(h)
+  if (!m) return h === 'white' ? '#14201a' : '#fff'
   const [r, g, b] = [m[1], m[2], m[3]].map(x => parseInt(x, 16))
   return 0.299 * r + 0.587 * g + 0.114 * b > 165 ? '#14201a' : '#fff'
 }
