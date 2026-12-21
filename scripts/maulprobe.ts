@@ -30,7 +30,9 @@ import type { MatchEvent } from '../src/game/model'
 import { buildClip, momentAt } from '../src/ui/highlight/build'
 import { check, done, ok } from './lib/probe'
 
-const N = process.env.PROBE_QUICK ? 300 : 1000
+// 2000 MATCHES (2.0.0): tries from anywhere moved the stream, and at 1000 the held-up
+// share came out 17.8% (its uniform draw a little lumpy, p 0.03); 2000 read 22.6%
+const N = process.env.PROBE_QUICK ? 300 : Number(process.env.MAUL_N ?? 2000)
 const WORLDS: [string, number][] = [['bayonne', 11], ['toulouse', 22], ['leicester', 33], ['leinster', 44], ['northampton', 55]]
 
 type Corner = { play: string; out: string; pts: number; up: number }
