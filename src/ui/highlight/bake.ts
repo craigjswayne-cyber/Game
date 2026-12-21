@@ -1210,6 +1210,11 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
     const ph = phases[p], k = t - ps
     // the next man to take a pass, drifting into place for it
     const next = phases.slice(p + 1).find(x => x.k === 'pass') as Extract<Phase, { k: 'pass' }> | undefined
+    // STRAIGHT CARRIES (2.0.0, Craig, 20 Dec 2026: "still sideways running"): the
+    // pass covers the ground across, so the man taking it stands in line with
+    // where his carry goes in, and runs at the line, not along it
+    const nextRun = next ? phases[phases.indexOf(next) + 1] : undefined
+    const carryTo = nextRun && nextRun.k === 'run' && nextRun.end === 'ruck' ? nextRun.to : null
     const kickNext = phases.slice(p).find(x => x.k === 'kick') as Extract<Phase, { k: 'kick' }> | undefined
     const ruckAt = ph.k === 'ruck' || ph.k === 'dig' ? ph.q : ph.k === 'run' && ph.end === 'ruck' ? ph.to : null
     const finishing = ph.k === 'run' && (ph.end === 'score' || ph.end === 'held')
@@ -1269,7 +1274,10 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
       const shirt = i + 1
       let tgt = shapeAtt(i, ball, d)
       let vm = i >= 8 ? V_SHAPE_BACK : V_SHAPE_FWD
-      if (next && next.who === shirt && ruckAt && ph.k !== 'pass') tgt = receiveSpot(ruckAt, shirt)
+      if (next && next.who === shirt && ruckAt && ph.k !== 'pass') {
+        tgt = receiveSpot(ruckAt, shirt)
+        if (carryTo) tgt = { x: tgt.x, y: fieldY(lerp(tgt.y, clamp(carryTo.y, ruckAt.y - 14, ruckAt.y + 14), 0.95)) }
+      }
       // outside the man with the ball, a step behind, running onto it
       if (next && next.who === shirt && ph.k === 'run' && ph.end === 'feed') { tgt = { x: fieldX(ball.x - d * 3.5), y: fieldY(ball.y + side * 5) }; vm = sprint(att, i, c.attPace) }
       if (ph.k === 'pass' && ph.who === shirt) { const r = att[i]; tgt = { x: r.x + d * 2, y: r.y }; vm = V_PLAYER }
