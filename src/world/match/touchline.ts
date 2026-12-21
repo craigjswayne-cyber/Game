@@ -411,8 +411,8 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     const mine = mineOf()!
     const title = t(which === 'HT' ? 'matchday.halfTimeTitle' : which === 'BRK' ? 'matchday.breakTitle' : 'matchday.pausedTitle')
     const notes = advice(mine).slice(0, 3)
-    let html = `<div class="tl-head"><b>${esc(title)}</b></div>`
-    if (which !== 'paused') html += storyHtml(true)
+    const head = `<div class="tl-head"><b>${esc(title)}</b></div>` + (which !== 'paused' ? storyHtml(true) : '')
+    let html = isWide() ? '' : head
     if (notes.length) html += `<div class="tl-notes"><em>${esc(t('matchday.assistantNotes'))}</em>${notes.map(n => `<p>${esc(n)}</p>`).join('')}</div>`
     // no assistant's word at half time (owner, 20 Dec): the story so far and the talk are enough
     if (which === 'HT') {
@@ -430,7 +430,8 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     // SPLIT ON A TABLET ON ITS SIDE (2.0.0, Craig, 21 Dec 19:14: "team on left,
     // tactics on the right"): the story, the talk and the changes on the left, the
     // plans and dials on the right
-    if (isWide()) html = `${html.slice(0, html.indexOf('</div>') + 6)}<div class="tl-split"><div class="tl-side">${html.slice(html.indexOf('</div>') + 6)}${team}</div><div class="tl-side">${tacticsHtml()}`
+    // (the title and the story so far head the right-hand side: Craig, 21 Dec 19:25)
+    if (isWide()) html = `<div class="tl-split"><div class="tl-side">${html}${team}</div><div class="tl-side">${head}${tacticsHtml()}`
     else html += tacticsHtml() + team
     html += `<button type="button" class="tl-go" data-act="go">${esc(t(which === 'HT' ? 'matchday.startSecondHalf' : which === 'BRK' ? 'matchday.playFinalQuarter' : 'matchday.resumePlay'))}</button>`
     if (isWide()) html += '</div></div>'
