@@ -301,7 +301,7 @@ export function createWorldView(ground: GroundSpec, kits: { home: Kit; away: Kit
     // clearer"): the pitch is framed 13% bigger than the band, so the camera sits about
     // that much nearer. What goes is the far corners of the in-goals at the ends and the
     // stands; both try lines, both sets of posts and the play stay in the picture.
-    const close = tilt != null ? num('lclose', 1.02) : num('close', 1.13)
+    const close = tilt != null ? num('lclose', 0.86) : num('close', 1.13)
     const wantH = (usable / h) * 2 * 0.97 * close, wantW = (across / w) * 2 * num('fitw', 0.97) * close
     let lo = 60, hi = 2400
     for (let i = 0; i < 28; i++) {
