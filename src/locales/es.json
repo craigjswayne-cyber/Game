@@ -4190,7 +4190,10 @@
   "svOverBody": "Esto borra la carrera de {manager} en {club} ({season}). No se puede deshacer.",
   "svOverTitle": "¿Guardar encima de {slot}?",
   "stopTouch": "Fuera",
-  "stopJackal": "Golpe ganado"
+  "stopJackal": "Golpe ganado",
+  "flowLabel": "Desarrollo del partido",
+  "ftMoments": "Momentos clave",
+  "ftMotm": "Jugador del partido"
  },
  "facilities": {
   "pitch": "Campo de juego",

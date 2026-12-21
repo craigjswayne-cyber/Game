@@ -4203,7 +4203,10 @@
   "svOverBody": "Questo cancella la carriera di {manager} al {club} ({season}). Non si può annullare.",
   "svOverTitle": "Salvare sopra {slot}?",
   "stopTouch": "In touche",
-  "stopJackal": "Punizione conquistata"
+  "stopJackal": "Punizione conquistata",
+  "flowLabel": "Andamento della partita",
+  "ftMoments": "Momenti chiave",
+  "ftMotm": "Migliore in campo"
  },
  "facilities": {
   "pitch": "Campo di gioco",

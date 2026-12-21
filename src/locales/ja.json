@@ -3999,7 +3999,10 @@
   "svOverBody": "{club}での{manager}のキャリア（{season}）が消えます。元に戻せません。",
   "svOverTitle": "{slot}に上書きしますか？",
   "stopTouch": "タッチ",
-  "stopJackal": "ペナルティ獲得"
+  "stopJackal": "ペナルティ獲得",
+  "flowLabel": "試合の流れ",
+  "ftMoments": "主な場面",
+  "ftMotm": "プレーヤー・オブ・ザ・マッチ"
  },
  "facilities": {
   "pitch": "試合用ピッチ",

@@ -4161,7 +4161,10 @@
   "svOverBody": "Dit vee die loopbaan van {manager} by {club} ({season}) uit. Dit kan nie ongedaan gemaak word nie.",
   "svOverTitle": "Oor {slot} stoor?",
   "stopTouch": "Buite",
-  "stopJackal": "Strafskop gewen"
+  "stopJackal": "Strafskop gewen",
+  "flowLabel": "Wedstrydverloop",
+  "ftMoments": "Sleutelmomente",
+  "ftMotm": "Speler van die wedstryd"
  },
  "facilities": {
   "pitch": "Wedstrydveld",
