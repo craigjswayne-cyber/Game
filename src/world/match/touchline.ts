@@ -420,7 +420,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
         const talks: [HtTone, string][] = [['calm', 'matchday.talkCalm'], ['faith', 'matchday.talkFaith'], ['praise', 'matchday.talkPraise'],
           ['fire', 'matchday.talkFire'], ['demand', 'matchday.talkDemand'], ['criticise', 'matchday.talkCriticise']]
         html += `<em class="tl-label">${esc(t('matchday.teamTalk'))}</em><div class="tl-talks">${talks.map(([k, l]) => `<button type="button" class="tl-pill" data-talk="${k}">${esc(t(l))}</button>`).join('')}</div>`
-      } else html += reactionsHtml(mine)
+      } else html += isWide() ? xvHtml(mine) : reactionsHtml(mine)
     }
     const left = usableChanges(g, mine, ctx.subsUsed)
     let team = `<em class="tl-label">${esc(t('matchday.replacementsLeft', { left, max: MAX_SUBS }))}</em>`
@@ -436,6 +436,19 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     html += `<button type="button" class="tl-go" data-act="go">${esc(t(which === 'HT' ? 'matchday.startSecondHalf' : which === 'BRK' ? 'matchday.playFinalQuarter' : 'matchday.resumePlay'))}</button>`
     if (isWide()) html += '</div></div>'
     return html
+  }
+  /** THE XV AT A GLANCE (2.0.0, Craig, 21 Dec 19:44: "Once the team talk has been
+   *  picked, it should show the xv"): on a tablet, once the talk is given, the side
+   *  as it stands takes its place, shirt, name, rating and legs; a row opens the squad */
+  const xvHtml = (mine: SideCtx) => {
+    const M = squadModel()
+    let html = `<em class="tl-label">${esc(t('matchday.onThePitch'))}</em><div class="tl-col tl-xv">`
+    for (const { shirt, p } of M.xv) {
+      const e = Math.round(mine.energy.get(p.id) ?? 70)
+      const r = mine.ratings.get(p.id)
+      html += `<button type="button" class="tl-row" data-act="squad"><span class="n">${shirt}</span><span class="pos">${esc(p.pos)}</span><span class="nm" title="${esc(p.name)}">${esc(surname(p.name))}</span>${r != null ? `<span class="rt">${r.toFixed(1)}</span>` : '<span class="rt"></span>'}<span class="nrg ${energyTone(e)}" title="${esc(condWord(e))}">${e}%</span></button>`
+    }
+    return html + '</div>'
   }
   /** HOW THEY TOOK IT (TalkReactions.tsx), the room after the talk */
   const reactionsHtml = (mine: SideCtx) => {
