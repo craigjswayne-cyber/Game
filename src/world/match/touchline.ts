@@ -325,7 +325,6 @@ export function createTouchline(d: TouchlineDeps): Touchline {
       { id: 'tap', icon: 'bolt', name: t('matchday.optTap'), desc: t('matchday.optTapD') },
     ]
     return `<div class="tl-head"><b>${esc(t('matchday.penCall'))}</b></div>
-      <div class="tl-meta">${esc(t('matchday.penScore', { home: teamShort(g, ctx.home.teamId), hs: ctx.home.score, as: ctx.away.score, away: teamShort(g, ctx.away.teamId) }))}${esc(diff < 0 ? t('matchday.penBehind', { n: -diff }) : diff > 0 ? t('matchday.penAhead', { n: diff }) : t('matchday.penLevel'))}${esc(t('matchday.penMin', { min: ctx.lastMin }))}</div>
       <div class="tl-mark" data-pen-mark><b>${esc(markLine)}</b> ${esc(markWord)}</div>
       <div class="tl-options">${options.map(o => `<button type="button" class="tl-opt" data-pen="${o.id}"><i>${glyph(o.icon)}</i><span><b>${esc(o.name)}</b><em>${esc(o.desc)}</em></span></button>`).join('')}</div>`
       + tableHtml()

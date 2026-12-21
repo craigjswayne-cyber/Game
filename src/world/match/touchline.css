@@ -26,11 +26,11 @@
 
 /* the three calls, each a glass card with its icon on a disc */
 .tl-options { display: grid; gap: 8px; }
-.tl-opt { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; text-align: left; padding: 12px; border-radius: 12px; cursor: pointer;
+.tl-opt { display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 12px; cursor: pointer;
   background: rgba(255,255,255,.05); border: 1px solid rgba(240,244,242,.14); color: var(--text); font: inherit; }
 .tl-opt:hover, .tl-opt:focus-visible { border-color: var(--gold); background: rgba(233,190,104,.10); outline: none; }
 .tl-opt:active { transform: translateY(1px); }
-.tl-opt i { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 1.3rem;
+.tl-opt i { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 1.3rem;
   background: radial-gradient(circle at 50% 38%, #39433f 0%, #232a28 70%); border: 2px solid rgba(233,190,104,.6); color: var(--gold); }
 .tl-opt i svg { width: 22px; height: 22px; }
 .tl-opt b { display: block; font: 700 1.05rem var(--display); letter-spacing: .02em; }

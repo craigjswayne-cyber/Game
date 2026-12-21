@@ -69,6 +69,7 @@ export default function Transfers() {
   // runs on a deferred copy, so the letter lands first and the list follows.
   const search = useDeferredValue(query)
   const [maxVal, setMaxVal] = useVisitState('maxVal', 0)
+  const [maxAsk, setMaxAsk] = useVisitState('maxAsk', 0)
   const [maxAge, setMaxAge] = useVisitState('maxAge', 0)
   const [league, setLeague] = useVisitState('league', 'ALL')
   const [listedOnly, setListedOnly] = useVisitState('listedOnly', false)
@@ -150,14 +151,13 @@ export default function Transfers() {
     cell: p => <>{initialName(p.name)}{extra?.(p)}</>,
   })
   const injuredMark = (p: Player) => p.injury && <> <Mark name="medical" color="var(--danger)" title={t('selection.injured')} /></>
+  // NO STATUS COLUMN (2.0.0, Craig, 21 Dec 2026: "Status doesnt need to be in
+  // there, it should just be on their profile"): listed, expiring and free
+  // are on his page, and the listed tag still sits by his name
   const CONTRACT_COLS: Col<Player>[] = [
     posCol, nameCol(injuredMark),
     { id: 'until', head: t('search.colUntil'), align: 'right', cell: p => (p.clubId ? contractYear(p.contractEnds) : '-') },
     { id: 'wage', head: t('search.colWage'), align: 'right', cell: p => fmtWage(p.wage) },
-    {
-      id: 'status', head: t('search.colStatus'), td: () => ({ className: 'muted' }),
-      cell: p => (p.transferListed ? t('search.listed') : p.clubId && p.contractEnds <= game.season ? t('search.expiringShort') : !p.clubId ? t('transfers.freeAgent') : ''),
-    },
   ]
   const attrCols = (v: keyof typeof VIEW_ATTRS): Col<Player>[] => [
     posCol, nameCol(injuredMark),
@@ -182,15 +182,15 @@ export default function Transfers() {
     { id: 'club', head: t('transfers.colClub'), td: () => ({ className: 'muted' }), cell: p => (p.clubId ? clubCode(game.clubs[p.clubId]?.short ?? '') : '-') }, // a dash, not the words "Free agent" (1.9.16): they made this the widest column and pushed Value off a phone
     { id: 'ca', head: t('transfers.colAbility'), sort: 'ca', cell: p => { const ca = shownCa(game, p); return <><Stars ca={ca} />{ca != null && knowledge(game, p) < 95 && !hasSupporter() && <span className="muted">?</span>}</> } },
     { id: 'form', head: t('transfers.colForm'), align: 'right', sort: 'form', narrowHide: true, cell: p => <FormPill v={p.form} /> },
-    // A FREE AGENT'S PRICE IS HIS WAGE (QA audit EDGE P2, 16 Dec). With M13 every
-    // free agent lists at £0, so the value column and a sort on it told them
-    // apart not at all. He is shown, and sorted, by the wage he asks (at the
-    // length he would choose), marked as a weekly wage; on the free agents
-    // list the column says so.
-    {
-      id: 'value', head: league === 'FA' && R2.fixFreeAgent ? t('transfers.colWageAsk') : t('squad.colValue'), align: 'right', sort: 'value',
-      cell: p => (faPriced(p) ? <span title={t('transfers.faAskTitle')}>{t('transfers.faAskCell', { wage: fmtWage(faAsk(p)) })}</span> : fmtMoney(seenValue(game, p))),
-    },
+    // NO WAGE ASK ON THE LIST (2.0.0, Craig, 21 Dec 2026: "Remove wage ask from
+    // the default transfer list, takes up space and makes it cramped - this
+    // should be a filter"). A free agent has no fee, so his value cell is a
+    // dash and the free agents list has no value column; what he asks is a
+    // filter there, and the figure itself is for the talks.
+    ...(league === 'FA' && R2.fixFreeAgent ? [] : [{
+      id: 'value', head: t('squad.colValue'), align: 'right', sort: 'value',
+      cell: (p: Player) => (faPriced(p) ? <span className="muted">-</span> : fmtMoney(seenValue(game, p))),
+    } as Col<Player>]),
   ]
 
   const results = useMemo(() => {
@@ -202,7 +202,9 @@ export default function Transfers() {
     if (q) list = list.filter(p => p.name.toLowerCase().includes(q) || (p.clubId ? game.clubs[p.clubId]?.short.toLowerCase().includes(q) : false))
     // value and ability are read through the scouts (1.8.2): a filter or sort
     // on the true figures ranked hidden ceilings for free
-    if (maxVal > 0) list = list.filter(p => seenValue(game, p) <= maxVal)
+    const askFilter = league === 'FA' && R2.fixFreeAgent
+    if (!askFilter && maxVal > 0) list = list.filter(p => seenValue(game, p) <= maxVal)
+    if (askFilter && maxAsk > 0) list = list.filter(p => faAsk(p) <= maxAsk)
     if (maxAge > 0) list = list.filter(p => p.age <= maxAge)
     if (league === 'FA') list = list.filter(p => !p.clubId)
     else if (league !== 'ALL') list = list.filter(p => p.clubId && game.clubs[p.clubId]?.leagueId === league)
@@ -250,8 +252,8 @@ export default function Transfers() {
       }
     })
     return list.slice(0, 120)
-  }, [game, game.players, game.clubs, pos, search, maxVal, maxAge, league, listedOnly, keenOnly, withInjured, expiringOnly, affordOnly, attrKeys, attrMin, persF, traitF, msort, mdesc, game.week, tick, deal, loanIds])
-  const activeFilters = [deal === 'loan', pos !== 'ALL', league !== 'ALL', maxVal > 0, maxAge > 0, attrKeys.length > 0,
+  }, [game, game.players, game.clubs, pos, search, maxVal, maxAsk, maxAge, league, listedOnly, keenOnly, withInjured, expiringOnly, affordOnly, attrKeys, attrMin, persF, traitF, msort, mdesc, game.week, tick, deal, loanIds])
+  const activeFilters = [deal === 'loan', pos !== 'ALL', league !== 'ALL', league === 'FA' && R2.fixFreeAgent ? maxAsk > 0 : maxVal > 0, maxAge > 0, attrKeys.length > 0,
     persF !== 'ALL', traitF !== 'ALL', listedOnly, keenOnly, expiringOnly, affordOnly && deal === 'transfer', !withInjured].filter(Boolean).length
   const pages = Math.max(1, Math.ceil(results.length / PER_PAGE))
   const pageSafe = Math.min(page, pages - 1)
@@ -545,6 +547,13 @@ export default function Transfers() {
                 <option key={c.id} value={c.id}>{compLabel(c.short)}</option>
               ))}
             </select>
+            {league === 'FA' && R2.fixFreeAgent ? <>
+            <label htmlFor="fs-value" title={t('transfers.faAskTitle')}>{t('transfers.colWageAsk')}</label>
+            <select id="fs-value" className="inline-input" value={maxAsk} onChange={e => { setMaxAsk(Number(e.target.value)); setPage(0) }}>
+              <option value={0}>{t('search.any')}</option>
+              {[3000, 4000, 5000, 6000].map(n => <option key={n} value={n}>{t('transfers.toValue', { amount: t('transfers.faAskCell', { wage: fmtWage(n) }) })}</option>)}
+            </select>
+            </> : <>
             <label htmlFor="fs-value">{t('transfers.filterValue')}</label>
             <select id="fs-value" className="inline-input" value={maxVal} onChange={e => { setMaxVal(Number(e.target.value)); setPage(0) }}>
               <option value={0}>{t('search.any')}</option>
@@ -553,6 +562,7 @@ export default function Transfers() {
               <option value={3000000}>{t('transfers.toValue', { amount: fmtMoney(3000000).replace(/[.,]0(?=\D)/, '') })}</option>
               <option value={8000000}>{t('transfers.toValue', { amount: fmtMoney(8000000).replace(/[.,]0(?=\D)/, '') })}</option>
             </select>
+            </>}
             <label htmlFor="fs-age">{t('transfers.filterAge')}</label>
             <select id="fs-age" className="inline-input" value={maxAge} onChange={e => { setMaxAge(Number(e.target.value)); setPage(0) }}>
               <option value={0}>{t('search.any')}</option>
@@ -609,7 +619,7 @@ export default function Transfers() {
           </div>
           <div className="btn-row" style={{ marginTop: 10 }}>
             <button className="btn ghost" onClick={() => {
-              setDeal('transfer'); setPos('ALL'); setLeague('ALL'); setMaxVal(0); setMaxAge(0); setAttrKeys([]); setPersF('ALL'); setTraitF('ALL')
+              setDeal('transfer'); setPos('ALL'); setLeague('ALL'); setMaxVal(0); setMaxAsk(0); setMaxAge(0); setAttrKeys([]); setPersF('ALL'); setTraitF('ALL')
               setListedOnly(false); setKeenOnly(false); setAffordOnly(false); setExpiringOnly(false); setWithInjured(true); setPage(0)
             }}>{t('search.reset')}</button>
             <button className="btn gold" style={{ flex: 2 }} onClick={() => setFiltersOpen(false)}>

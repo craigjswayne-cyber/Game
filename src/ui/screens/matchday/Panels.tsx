@@ -2,7 +2,7 @@
 
 import { R2 } from '../../../game/release2'
 import { useStore } from '../../../store'
-import { goalKicker, teamShort } from '../../../game/matchEngine'
+import { goalKicker } from '../../../game/matchEngine'
 import { longKickAdj, markAdj, penMark } from '../../../game/match/kicking'
 import { t } from '../../../game/i18n'
 import { Glyph } from '../../glyphs'
@@ -48,12 +48,6 @@ export function DecisionPanel() {
   return (
     <div className="card" data-pen-call style={{ margin: '12px 0', ...acc('var(--danger)') }}>
       <h3 style={{ fontSize: '1rem' }}>{t('matchday.penCall')}</h3>
-      <div className="meta" style={{ marginBottom: 8 }}>
-        {/* home first, as the scoreboard reads (QA MIN-3); "1 ahead" says whose call it is */}
-        {t('matchday.penScore', { home: teamShort(game, ctx.home.teamId), hs: ctx.home.score, as: ctx.away.score, away: teamShort(game, ctx.away.teamId) })}
-        {diff < 0 ? t('matchday.penBehind', { n: -diff }) : diff > 0 ? t('matchday.penAhead', { n: diff }) : t('matchday.penLevel')}
-        {t('matchday.penMin', { min: ctx.lastMin })}
-      </div>
       <div data-pen-mark style={{ fontSize: '0.8125rem', marginBottom: 8 }}>
         <b>{markLine}</b> {markWord}
       </div>

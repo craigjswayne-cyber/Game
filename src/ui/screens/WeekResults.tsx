@@ -43,9 +43,11 @@ export default function WeekResults({ param }: { param: string }) {
       <div className="tblwrap"><table className="dtable"><tbody>
         {results.map(f => {
           const mine = f.homeId === game.userClubId || f.awayId === game.userClubId
-          // EVERY MATCH'S PLAYER OF THE MATCH (1.9.13, owner: "not sure how to
-          // see other game motm"): under the score, a tap to the player's page
-          const star = f.motm != null ? game.players[f.motm] : null
+          // PLAYER OF THE MATCH FOR HIS OWN MATCH ONLY (2.0.0, Craig, 21 Dec 2026:
+          // "It should only show player of the match for the match you manage
+          // NOT every match"; 1.9.13 had one under every score): under the
+          // score, a tap to the player's page
+          const star = mine && f.motm != null ? game.players[f.motm] : null
           return (
             <Fragment key={f.id}>
             <tr className={mine ? 'me' : ''}>
