@@ -765,7 +765,7 @@ const fit = () => {
     // the controls float over its edges, and the squad and stats are pop-ups
     // (no ad row at all for a supporter or a probe: the pitch runs to the foot of the screen)
     const adTop = root.querySelector('.ad')?.getBoundingClientRect().top ?? box.bottom - 6
-    band = [6, Math.round(box.bottom - adTop + 4), 0, 0]
+    band = [Math.round(sb.bottom - box.top + 4), Math.round(box.bottom - adTop + 4), 0, 0]
   } else {
     // THE PITCH ENDS WHERE THE COMMENTARY BAND BEGINS (owner, 6 Dec: "the action happened
     // underneath the commentary notes"): the band is one line of fixed height under the

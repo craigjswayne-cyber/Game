@@ -544,3 +544,39 @@ html.still .story > .notice { animation: none; }
 :where(html.wide) .sting.theirs b { color: #3d4a45; font-size: 1.6rem; }
 :where(html.wide) .sting .crest { align-self: stretch; display: grid; place-items: center; padding: 0 14px; background: rgba(20, 32, 26, .06); }
 :where(html.wide) .sting .sheen { background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,.7) 50%, rgba(255,255,255,0) 100%); }
+
+/* ONE BAR ALONG THE TOP (2.0.0, Craig, 21 Dec 2026, tablet landscape: "integrating
+   the menu, score better"): the clock, both sides and the score read across one
+   row the width of the screen, the possession bar small at its end, and the
+   match's own buttons (squad, stats, play, skip, settings) at its right. The
+   pitch has everything below it. */
+:where(html.wide) .scorebug { position: absolute; z-index: 6; left: 0; right: 0; top: 0; width: auto; margin: 0; border-radius: 0;
+  padding: max(6px, env(safe-area-inset-top)) 330px 6px max(14px, env(safe-area-inset-left)); min-height: 58px;
+  grid-template-columns: auto 24px auto auto auto auto auto auto 24px minmax(120px, 220px); column-gap: 10px; row-gap: 0;
+  grid-template-areas: "clk hc hn hk hs as ak an ac pos"; justify-content: start;
+  background: rgba(14, 18, 17, .94); border: 0; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+:where(html.wide) .sb-clock { padding-right: 6px; border-right: 1px solid rgba(255, 255, 255, .12); font-size: .9rem; }
+:where(html.wide) .sb-team > span { font-size: 1.1rem; }
+:where(html.wide) .sb-team.away > span { text-align: left; }
+:where(html.wide) .sb-score b { font-size: 1.6rem; min-width: 1.1em; }
+:where(html.wide) .sb-score .h { text-align: right; }
+:where(html.wide) .sb-score .a { text-align: left; }
+:where(html.wide) .sb-score .a::before { content: '–'; margin-right: 10px; color: var(--text-2); }
+:where(html.wide) .sb-poss { margin: 0 0 0 10px; }
+:where(html.wide) .sb-label { display: none; }
+:where(html.wide) .controls { top: 0; bottom: auto; right: max(8px, env(safe-area-inset-right)); z-index: 7; height: 58px; display: grid; align-items: center; }
+:where(html.wide) .controls .status { display: none; }
+:where(html.wide) .dock { background: none; border: 0; box-shadow: none; padding: 0; gap: 6px; }
+:where(html.wide) .puck { width: 42px; height: 42px; }
+:where(html.wide) .puck.play { width: 48px; height: 48px; margin-top: 0; }
+:where(html.wide) .side { z-index: 7; }
+:where(html.wide) .sb-team > span { max-width: none !important; overflow: visible; text-overflow: clip; white-space: nowrap; }
+:where(html.wide) .sb-clock { white-space: nowrap; }
+:where(html.wide) .scorebug { grid-template-columns: auto 24px auto auto auto auto auto auto 24px minmax(170px, 240px); }
+:where(html.wide) .sb-poss { min-width: 170px; }
+:where(html.wide) .sb-score b { white-space: nowrap; }
+:where(html.wide) .scorebug { padding-right: 320px; column-gap: 8px; grid-template-columns: auto 24px auto auto auto auto auto auto 24px minmax(140px, 220px); }
+:where(html.wide) .sb-poss { min-width: 140px; margin-left: 6px; }
+:where(html.wide) .sb-team > span { font-size: 1rem; }
+:where(html.wide) .sb-poss { width: 210px; grid-template-columns: auto 34px minmax(60px, 1fr) 34px auto; }
+:where(html.wide) .scorebug { padding-right: 336px; }
