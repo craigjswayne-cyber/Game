@@ -67,7 +67,7 @@ const REASON_W = [0, 3, 2, 1, 1, 1.5, 1, 1]
  *  (a try ruled out has no try line): build.ts reads it off the review line */
 function reviewClip(from: TryFrom, q: number): string {
   if (from === 'maul' || from === 'peel') return 'maul'
-  if (from === 'break') return 'overlap'
+  if (from === 'break') return 'break'
   if (q === 5) return 'grubber'
   if (q === 3 || q === 4 || q === 6) return 'overlap'
   return 'phases'

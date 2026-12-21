@@ -84,8 +84,6 @@ const STYLE: Record<string, ClipStyle> = {
   'comm.tryPeel1': 'maul', 'comm.tryPeel2': 'maul', 'comm.tryPeel3': 'maul',
   'comm.try13': 'intercept', 'comm.try14': 'chip', 'comm.try8': 'grubber', 'comm.tryWet1': 'grubber',
   'comm.try2': 'crossfield',
-  // the breakaway from deep (2.0.0, incidents.ts breakawayTick): the long run in
-  'comm.tryBreak1': 'overlap', 'comm.tryBreak2': 'overlap', 'comm.tryBreak3': 'overlap', 'comm.tryBreak4': 'overlap',
   // a charge-down called by the engine (matchEngine chargeDown, 1.8.0): the
   // kick is blocked and the side that blocked it scores
   'comm.tryCharge1': 'charge', 'comm.tryCharge2': 'charge', 'comm.tryCharge3': 'charge', 'comm.tryCharge4': 'charge',
@@ -200,7 +198,13 @@ export function nextMoment(events: MatchEvent[], cursor: number, homeId: string,
   return null
 }
 
-const CLIP_STYLES = new Set<string>(['phases', 'overlap', 'maul', 'intercept', 'chip', 'grubber', 'crossfield', 'charge'])
+const CLIP_STYLES = new Set<string>(['phases', 'overlap', 'maul', 'intercept', 'chip', 'grubber', 'crossfield', 'charge', 'break'])
+/** 2.0.0 (openTries): the engine's intercept tries are drawn as the pick-off
+ *  (they were drawn as phases), and a breakaway as the long run from its ruck */
+const OPEN_STYLE: Record<string, ClipStyle> = {
+  'comm.tryIntercept1': 'intercept', 'comm.tryIntercept2': 'intercept', 'comm.tryIntercept3': 'intercept', 'comm.tryIntercept4': 'intercept',
+  'comm.tryBreak1': 'break', 'comm.tryBreak2': 'break', 'comm.tryBreak3': 'break', 'comm.tryBreak4': 'break',
+}
 /** how the try is played: the engine's line, or the line before it (a
  *  charge-down called just before the score). A try the TMO looked at, and
  *  one it ruled out, which has no try line of its own: the review line says
@@ -209,7 +213,7 @@ const CLIP_STYLES = new Set<string>(['phases', 'overlap', 'maul', 'intercept', '
 function styleOf(events: MatchEvent[], m: number, first: number, review: number): ClipStyle {
   const e = events[m]
   if (events[first - 1]?.k === 'comm.flavGrass8' || events[m - 1]?.k === 'comm.flavGrass8') return 'charge'
-  const s = e.k ? STYLE[e.k] : undefined
+  const s = e.k ? (R2.openTries ? OPEN_STYLE[e.k] : undefined) ?? STYLE[e.k] : undefined
   const told = review >= 0 ? events[review].v?.clip : undefined
   if (!s && typeof told === 'string' && CLIP_STYLES.has(told)) return told as ClipStyle
   return s ?? (hash(m * 5) < 0.55 ? 'overlap' : 'phases')
@@ -464,6 +468,9 @@ export function buildClip(events: MatchEvent[], m: number, kind: ClipKind, homeI
     misses: kind === 'attack' ? 0 : e.k && e.k in MISSES ? MISSES[e.k] : hash(m * 17) < 0.4 ? 1 : 0,
     ending,
     heldOver: kind === 'notry' && e.k === 'comm.tmoNoTry1' ? true : undefined,
+    // an intercept is picked off, and a breakaway starts, where the engine had
+    // it (2.0.0, openTries): from 25 to 75 metres out, not always on halfway
+    pickAt: (style === 'intercept' || style === 'break') && R2.openTries && e.fld != null ? Math.min(75, Math.max(25, up(e.fld))) : undefined,
     label: kind === 'try' ? labels.try : kind === 'review' ? labels.review : kind === 'notry' ? labels.notry
       : kind === 'heldup' ? labels.heldup
       : dm?.kind === 'intercept' && labels.intercept ? labels.intercept
