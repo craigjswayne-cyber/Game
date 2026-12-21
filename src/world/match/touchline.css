@@ -176,3 +176,7 @@ html.still .tl, html.still .tl-nudge, html.still .tl.nudge { animation: none; }
 /* a screen of its own on a tablet on its side (2.0.0): edge to edge under the top bar,
    its rows kept to a readable width in the middle */
 :where(html.wide) .tl { left: 0; right: 0; border-radius: 0; height: var(--tl-max); max-height: var(--tl-max); padding: 16px max(24px, calc((100% - 760px) / 2)) 18px; background: rgba(18, 23, 22, .99); }
+/* team on the left, tactics on the right (2.0.0, Craig, 21 Dec 19:14) */
+:where(html.wide) .tl { padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
+:where(html.wide) .tl-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+:where(html.wide) .tl-side { display: grid; gap: 8px; min-width: 0; align-content: start; }

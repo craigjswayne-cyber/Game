@@ -390,9 +390,25 @@ export function createTouchline(d: TouchlineDeps): Touchline {
   // ---- HALF TIME, THE HOUR, A PAUSE (Touchline.tsx TouchlinePanel) ----
   /** what a dial row says when its name is tapped */
   let explain = ''
+  /** THE SIDE'S TACTICS on a sheet: a Test's four dials, or the club's quick plans and dials */
+  const tacticsHtml = () => {
+    const club = g.clubs[g.userClubId], mine = mineOf()
+    let html = ''
+    // A TEST HAS A TOUCHLINE TOO (Touchline.tsx, 1.9.14): the national plan's four dials
+    const plan = !isClubMatch() && g.natTeam && mine?.teamId === g.natTeam ? natPlanOf(g) : null
+    if (plan) {
+      html += `<em class="tl-label">${esc(t('testday.plan'))} <span>${esc(t('matchday.tapAName'))}</span></em><div class="tl-dials">${NAT_DIALS.map(k => { const s = SLIDER_INFO.find(x => x.key === k)!; return `<label class="tl-dial" data-dial="${k}" data-nat-dial="${k}"><span data-explain="${k}">${esc(t(s.label))}</span><input type="range" min="0" max="100" value="${plan[k]}" aria-label="${esc(t(s.label))}" aria-valuetext="${plan[k]}: ${esc(sliderReadout(k, plan[k]))}"><b>${plan[k]}</b></label>` }).join('')}</div>`
+      html += `<p class="tl-explain"${explain ? '' : ' hidden'}>${esc(explain)}</p>`
+    }
+    if (isClubMatch() && club) {
+      html += `<em class="tl-label">${esc(t('matchday.quickPlans'))}</em><div class="tl-chips tl-plans">${PRESETS.map(p => `<button type="button" class="tl-chip" data-preset="${p.id}" title="${esc(t(p.desc))}"><i>${glyph(p.icon)}</i>${esc(t(p.name))}</button>`).join('')}</div>`
+      html += `<em class="tl-label">${esc(t('matchday.inMatchTactics'))} <span>${esc(t('matchday.tapAName'))}</span></em><div class="tl-dials">${SLIDER_INFO.map(s => `<label class="tl-dial" data-dial="${s.key}"><span data-explain="${s.key}">${esc(t(s.label))}</span><input type="range" min="0" max="100" value="${club.tactic[s.key]}" aria-label="${esc(t(s.label))}" aria-valuetext="${club.tactic[s.key]}: ${esc(sliderReadout(s.key, club.tactic[s.key]))}"><b>${club.tactic[s.key]}</b></label>`).join('')}</div>`
+      html += `<p class="tl-explain"${explain ? '' : ' hidden'}>${esc(explain)}</p>`
+    }
+    return html
+  }
   const boardHtml = (which: 'HT' | 'BRK' | 'paused') => {
     const mine = mineOf()!
-    const club = g.clubs[g.userClubId]
     const title = t(which === 'HT' ? 'matchday.halfTimeTitle' : which === 'BRK' ? 'matchday.breakTitle' : 'matchday.pausedTitle')
     const notes = advice(mine).slice(0, 3)
     let html = `<div class="tl-head"><b>${esc(title)}</b></div>`
@@ -406,23 +422,18 @@ export function createTouchline(d: TouchlineDeps): Touchline {
         html += `<em class="tl-label">${esc(t('matchday.teamTalk'))}</em><div class="tl-talks">${talks.map(([k, l]) => `<button type="button" class="tl-pill" data-talk="${k}">${esc(t(l))}</button>`).join('')}</div>`
       } else html += reactionsHtml(mine)
     }
-    // A TEST HAS A TOUCHLINE TOO (Touchline.tsx, 1.9.14): the national plan's four dials
-    const plan = !isClubMatch() && g.natTeam && mine.teamId === g.natTeam ? natPlanOf(g) : null
-    if (plan) {
-      html += `<em class="tl-label">${esc(t('testday.plan'))} <span>${esc(t('matchday.tapAName'))}</span></em><div class="tl-dials">${NAT_DIALS.map(k => { const s = SLIDER_INFO.find(x => x.key === k)!; return `<label class="tl-dial" data-dial="${k}" data-nat-dial="${k}"><span data-explain="${k}">${esc(t(s.label))}</span><input type="range" min="0" max="100" value="${plan[k]}" aria-label="${esc(t(s.label))}" aria-valuetext="${plan[k]}: ${esc(sliderReadout(k, plan[k]))}"><b>${plan[k]}</b></label>` }).join('')}</div>`
-      html += `<p class="tl-explain"${explain ? '' : ' hidden'}>${esc(explain)}</p>`
-    }
-    if (isClubMatch() && club) {
-      html += `<em class="tl-label">${esc(t('matchday.quickPlans'))}</em><div class="tl-chips tl-plans">${PRESETS.map(p => `<button type="button" class="tl-chip" data-preset="${p.id}" title="${esc(t(p.desc))}"><i>${glyph(p.icon)}</i>${esc(t(p.name))}</button>`).join('')}</div>`
-      html += `<em class="tl-label">${esc(t('matchday.inMatchTactics'))} <span>${esc(t('matchday.tapAName'))}</span></em><div class="tl-dials">${SLIDER_INFO.map(s => `<label class="tl-dial" data-dial="${s.key}"><span data-explain="${s.key}">${esc(t(s.label))}</span><input type="range" min="0" max="100" value="${club.tactic[s.key]}" aria-label="${esc(t(s.label))}" aria-valuetext="${club.tactic[s.key]}: ${esc(sliderReadout(s.key, club.tactic[s.key]))}"><b>${club.tactic[s.key]}</b></label>`).join('')}</div>`
-      html += `<p class="tl-explain"${explain ? '' : ' hidden'}>${esc(explain)}</p>`
-    }
     const left = usableChanges(g, mine, ctx.subsUsed)
-    html += `<em class="tl-label">${esc(t('matchday.replacementsLeft', { left, max: MAX_SUBS }))}</em>`
-    html += `<button type="button" class="tl-wide" data-act="squad"${ctx.subsUsed >= MAX_SUBS ? ' disabled' : ''}>${glyph('team')}${esc(t(ctx.subsUsed >= MAX_SUBS ? 'matchday.allChangesUsed' : 'matchday.makeReplacements'))}</button>`
-    html += eyeHtml(mine)
-    if (which !== 'paused') html += tableHtml()
+    let team = `<em class="tl-label">${esc(t('matchday.replacementsLeft', { left, max: MAX_SUBS }))}</em>`
+    team += `<button type="button" class="tl-wide" data-act="squad"${ctx.subsUsed >= MAX_SUBS ? ' disabled' : ''}>${glyph('team')}${esc(t(ctx.subsUsed >= MAX_SUBS ? 'matchday.allChangesUsed' : 'matchday.makeReplacements'))}</button>`
+    team += eyeHtml(mine)
+    if (which !== 'paused') team += tableHtml()
+    // SPLIT ON A TABLET ON ITS SIDE (2.0.0, Craig, 21 Dec 19:14: "team on left,
+    // tactics on the right"): the story, the talk and the changes on the left, the
+    // plans and dials on the right
+    if (isWide()) html = `${html.slice(0, html.indexOf('</div>') + 6)}<div class="tl-split"><div class="tl-side">${html.slice(html.indexOf('</div>') + 6)}${team}</div><div class="tl-side">${tacticsHtml()}`
+    else html += tacticsHtml() + team
     html += `<button type="button" class="tl-go" data-act="go">${esc(t(which === 'HT' ? 'matchday.startSecondHalf' : which === 'BRK' ? 'matchday.playFinalQuarter' : 'matchday.resumePlay'))}</button>`
+    if (isWide()) html += '</div></div>'
     return html
   }
   /** HOW THEY TOOK IT (TalkReactions.tsx), the room after the talk */
@@ -552,6 +563,11 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     const fromBoard = stack.length > 0
     html += `<div class="tl-foot">${!fromBoard && !m.mustDecide && isClubMatch() ? `<button type="button" class="tl-pill" data-act="tactics">${esc(t('matchday.tacticsBtn'))}</button>` : ''}
       <button type="button" class="tl-go" data-act="done"${M.settled ? '' : ' disabled'}>${esc(sq.made ? t('matchday.doneChanges', { n: sq.made }) : t(M.settled ? 'matchday.backToMatch' : 'matchday.nameFirst'))}</button></div>`
+    // the team on the left, the tactics on the right, on a tablet on its side (2.0.0)
+    if (isWide() && !m.mustDecide) {
+      const tac = tacticsHtml()
+      if (tac) return `<div class="tl-split"><div class="tl-side">${html.replace(/<button type="button" class="tl-pill" data-act="tactics">[^<]*<\/button>/, '')}</div><div class="tl-side">${tac}</div></div>`
+    }
     return html
   }
   const log = (s: string) => { if (s) sq.log = [s, ...sq.log].slice(0, MAX_SUBS) }
