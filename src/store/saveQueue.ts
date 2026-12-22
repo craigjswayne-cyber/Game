@@ -50,6 +50,31 @@ import type { Store } from './types'
  */
 const SAVE_IDLE_MS = 600
 
+/* NOT WHILE A THUMB IS STILL GOING (2.0.0, snappy pass; owner: "There's quite
+   a delay between loading pages"). The idle timer above starts at the first
+   mark and keeps it, so a manager skipping through the news, one tap a story,
+   met the career's copy a beat after his first tap: a quarter of a second
+   (measured under a 4x CPU throttle) in which the next tap did nothing. A
+   tap or key in the last SAVE_IDLE_MS now pushes the write back to the next
+   pause, for at most SAVE_DEFER_MAX_MS from the first mark, so a long burst
+   is still written while it is going. What is written, and the flush on the
+   way out, are unchanged. */
+const SAVE_DEFER_MAX_MS = 5000
+let lastInputAt = 0
+let inputWatched = false
+function watchInput(): void {
+  if (inputWatched || typeof document === 'undefined') return
+  inputWatched = true
+  const note = () => { lastInputAt = Date.now() }
+  document.addEventListener('pointerdown', note, { capture: true, passive: true })
+  document.addEventListener('keydown', note, { capture: true, passive: true })
+}
+/** a write now would land under a thumb that is still moving */
+function busyHands(firstMarkAt: number): boolean {
+  const now = Date.now()
+  return now - lastInputAt < SAVE_IDLE_MS && now - firstMarkAt < SAVE_DEFER_MAX_MS
+}
+
 /** What the harnesses read to prove coalescing happens. Not used by the game. */
 export const saveStats = { marks: 0, writes: 0, failures: 0 }
 
@@ -57,6 +82,8 @@ export const saveQueue = (() => {
   let timer: ReturnType<typeof setTimeout> | null = null
   let inFlight: Promise<void> | null = null
   let dirty = false
+  // when the oldest unwritten mark was made, so a deferral has a ceiling
+  let firstMarkAt = 0
   // a week settle threw (settleWeek): that career, and only that one, is not
   // fit to write until it has been put back from disk. Tied to the object, so
   // opening or starting another career saves normally (1.9.1 re-audit, N1).
@@ -157,6 +184,8 @@ export const saveQueue = (() => {
      *  after the last of them, not one write in the middle of the drag */
     mark(soft = false) {
       saveStats.marks++
+      watchInput()
+      if (!dirty && !timer) firstMarkAt = Date.now()
       dirty = true
       if (timer && !soft) return
       if (timer) clearTimeout(timer)
@@ -165,12 +194,17 @@ export const saveQueue = (() => {
       // desktop, and the idle timer used to drop that copy a beat after the
       // tap that caused it, where the next tap would meet it. Once the timer
       // runs out the write waits for an idle moment too, two seconds at most.
-      timer = setTimeout(() => {
-        timer = null
-        const idle = typeof requestIdleCallback === 'function' ? requestIdleCallback : null
-        if (idle) idle(() => { if (dirty) void run() }, { timeout: 2000 })
-        else void run()
-      }, SAVE_IDLE_MS)
+      const arm = (): void => {
+        timer = setTimeout(() => {
+          timer = null
+          // still tapping: wait for the next pause (see busyHands)
+          if (busyHands(firstMarkAt)) { arm(); return }
+          const idle = typeof requestIdleCallback === 'function' ? requestIdleCallback : null
+          if (idle) idle(() => { if (dirty) void run() }, { timeout: 2000 })
+          else void run()
+        }, SAVE_IDLE_MS)
+      }
+      arm()
     },
     /** True only when the career in memory is now on disk: nothing left
      *  dirty and the last write landed. A held, deferred or failed write

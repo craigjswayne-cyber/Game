@@ -93,6 +93,16 @@ export function compStatsOf(state: GameState, p: Player, compId: string): CompSt
   return unpack(Array.isArray(row) ? row : [])
 }
 
+/** Has he played in it at all: compStatsOf(...).apps > 0, without building
+ *  the whole record for every man in the world who has not (2.0.0, snappy
+ *  pass: the leaders' pool asked this of eight thousand men per visit). */
+export function playedInComp(state: GameState, p: Player, compId: string): boolean {
+  if (!p.cstats || typeof p.cstats !== 'object') return homeLeague(state, p) === compId ? p.stats.apps > 0 : false
+  const row = p.cstats[compId]
+  return Array.isArray(row) && num(row[APPS_AT]) > 0
+}
+const APPS_AT = (CS_KEYS as readonly string[]).indexOf('apps')
+
 function unpack(row: unknown[]): CompStats {
   const o: Record<string, number> = {}
   CS_KEYS.forEach((k, i) => { o[k] = num(row[i]) })

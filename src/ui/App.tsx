@@ -1,5 +1,5 @@
 import { FloorAd } from './FloorAd'
-import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { Suspense, createElement, lazy, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { proMoment, readFunnel, writeFunnel } from '../game/profunnel'
 import { CareerOver } from './CareerOver'
 import { NatUnveiling } from './NatOccasion'
@@ -48,9 +48,23 @@ import { PortraitGuard } from './screens/matchday/RotateGuard'
    new build instead; a second, in the same session, is a real fault and is
    thrown. The packaged apps read their own files and never reach this. */
 const CHUNK_RELOAD = 'rm-chunk-reload'
+/* AND FETCHED BEFORE THEY ARE ASKED FOR (2.0.0, snappy pass; owner: "There's
+   quite a delay between loading pages"). A screen's first visit used to wait
+   for its file to be fetched and run, with a blank page under the masthead
+   while it did. Once a career is on the glass the main screens are fetched
+   one at a time while the phone is idle (preloadScreens below), and a screen
+   whose file is already in hand is drawn straight away, without the
+   Suspense round that drew nothing first. A preload that fails is quiet: the
+   real visit asks again, under the reload-once rule above. */
 // React.lazy's own constraint is ComponentType<any>; nothing narrower satisfies it
-function lazyScreen<T extends { default: React.ComponentType<any> }>(load: () => Promise<T>) {
-  return lazy(() => load().then(m => {
+type ScreenModule = { default: React.ComponentType<any> }
+type LazyScreen<M extends ScreenModule> = ((props: React.ComponentProps<M['default']>) => ReactNode) & { preload: () => void }
+const PRELOAD: (() => void)[] = []
+function lazyScreen<M extends ScreenModule>(load: () => Promise<M>, preload = false): LazyScreen<M> {
+  let mod: M | null = null
+  let pending: Promise<M> | null = null
+  const fetchOnce = () => pending ??= load().then(m => { mod = m; return m }, (e: unknown) => { pending = null; throw e })
+  const Lazy = lazy(() => fetchOnce().then(m => {
     try { sessionStorage.removeItem(CHUNK_RELOAD) } catch { /* private mode */ }
     return m
   }, (e: unknown) => {
@@ -58,8 +72,34 @@ function lazyScreen<T extends { default: React.ComponentType<any> }>(load: () =>
     try { tried = sessionStorage.getItem(CHUNK_RELOAD) === '1'; sessionStorage.setItem(CHUNK_RELOAD, '1') } catch { /* private mode */ }
     if (tried) throw e
     location.reload()
-    return new Promise<T>(() => {})
+    return new Promise<M>(() => {})
   }))
+  const Screen = ((props: React.ComponentProps<M['default']>) =>
+    mod ? createElement(mod.default, props) : createElement(Lazy, props)) as LazyScreen<M>
+  Screen.preload = () => { void fetchOnce().catch(() => { /* the visit itself will ask again */ }) }
+  if (preload) PRELOAD.push(Screen.preload)
+  return Screen
+}
+
+/** The main screens' files, one per idle moment, so no single fetch holds up
+ *  a tap. Once per session; a no-op for a file already in hand. */
+let preloadStarted = false
+function preloadScreens(): void {
+  if (preloadStarted || typeof window === 'undefined') return
+  preloadStarted = true
+  const idle = (window as unknown as {
+    requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void
+  }).requestIdleCallback
+  const queue = [...PRELOAD]
+  const next = () => {
+    const job = queue.shift()
+    if (!job) return
+    job()
+    if (idle) idle(next, { timeout: 3000 })
+    else setTimeout(next, 200)
+  }
+  // after the first screen has settled, not in the middle of drawing it
+  setTimeout(() => { if (idle) idle(next, { timeout: 3000 }); else next() }, 1200)
 }
 
 /* SCREENS ON DEMAND (1.9.1). Every screen used to be in the boot chunk, so a
@@ -68,18 +108,18 @@ function lazyScreen<T extends { default: React.ComponentType<any> }>(load: () =>
    the wizard, Home, the day, the Wire, the inbox, the match) stay in it; the
    rest load the first time they are opened, which on a phone reading its own
    files is a few milliseconds. */
-const Offers = lazyScreen(() => import('./screens/Offers'))
-const Squad = lazyScreen(() => import('./screens/Squad'))
-const PlayerScreen = lazyScreen(() => import('./screens/PlayerScreen'))
-const Tactics = lazyScreen(() => import('./screens/Tactics'))
-const Fixtures = lazyScreen(() => import('./screens/Fixtures'))
-const Tables = lazyScreen(() => import('./screens/Tables'))
-const Transfers = lazyScreen(() => import('./screens/Transfers'))
-const Training = lazyScreen(() => import('./screens/Training'))
-const Scouting = lazyScreen(() => import('./screens/Scouting'))
-const Finances = lazyScreen(() => import('./screens/Finances'))
-const ClubScreen = lazyScreen(() => import('./screens/ClubScreen'))
-const Press = lazyScreen(() => import('./screens/Press'))
+const Squad = lazyScreen(() => import('./screens/Squad'), true)
+const Tactics = lazyScreen(() => import('./screens/Tactics'), true)
+const Fixtures = lazyScreen(() => import('./screens/Fixtures'), true)
+const Tables = lazyScreen(() => import('./screens/Tables'), true)
+const Transfers = lazyScreen(() => import('./screens/Transfers'), true)
+const Training = lazyScreen(() => import('./screens/Training'), true)
+const Scouting = lazyScreen(() => import('./screens/Scouting'), true)
+const Finances = lazyScreen(() => import('./screens/Finances'), true)
+const ClubScreen = lazyScreen(() => import('./screens/ClubScreen'), true)
+const PlayerScreen = lazyScreen(() => import('./screens/PlayerScreen'), true)
+const Press = lazyScreen(() => import('./screens/Press'), true)
+const Offers = lazyScreen(() => import('./screens/Offers'), true)
 const Nations = lazyScreen(() => import('./screens/Nations'))
 const History = lazyScreen(() => import('./screens/History'))
 const Legacy = lazyScreen(() => import('./screens/Legacy'))
@@ -88,19 +128,19 @@ const Settings = lazyScreen(() => import('./screens/Settings'))
 const BugReport = lazyScreen(() => import('./screens/BugReport'))
 const About = lazyScreen(() => import('./screens/About'))
 const Supporter = lazyScreen(() => import('./screens/Supporter'))
-const Jobs = lazyScreen(() => import('./screens/Jobs'))
-const Medical = lazyScreen(() => import('./screens/Medical'))
-const TeamReport = lazyScreen(() => import('./screens/TeamReport'))
-const Profile = lazyScreen(() => import('./screens/Profile'))
+const Jobs = lazyScreen(() => import('./screens/Jobs'), true)
+const Medical = lazyScreen(() => import('./screens/Medical'), true)
+const TeamReport = lazyScreen(() => import('./screens/TeamReport'), true)
+const Profile = lazyScreen(() => import('./screens/Profile'), true)
 const DrawRoom = lazyScreen(() => import('./screens/DrawRoom'))
 const Annual = lazyScreen(() => import('./screens/Annual'))
 const DreamTeam = lazyScreen(() => import('./screens/DreamTeam'))
 const WeekResults = lazyScreen(() => import('./screens/WeekResults'))
 const SeasonReview = lazyScreen(() => import('./screens/SeasonReview'))
 const Agency = lazyScreen(() => import('./screens/Agency'))
-const Country = lazyScreen(() => import('./screens/Country'))
-const Infrastructure = lazyScreen(() => import('./screens/Infrastructure'))
-const Academy = lazyScreen(() => import('./screens/Academy'))
+const Country = lazyScreen(() => import('./screens/Country'), true)
+const Infrastructure = lazyScreen(() => import('./screens/Infrastructure'), true)
+const Academy = lazyScreen(() => import('./screens/Academy'), true)
 
 /* The masthead title for every screen that is not Home (Home shows the club).
  *
@@ -370,6 +410,7 @@ function useCampusArt() {
   useEffect(() => {
     const g = useStore.getState().game
     if (g) preloadCampus(g)
+    if (g) preloadScreens()
   }, [hasGame])
 }
 
