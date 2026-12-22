@@ -220,7 +220,7 @@ try {
     ok(!/£2\.99/.test(till), "the store's own price is not printed on the shelf")
     ok(!/not named its prices|has not answered|answered for \d+ of|named no products|guide prices/i.test(till),
       'and the shelf says nothing about its health, because there is nothing wrong with it')
-    for (const row of ['Support the game', 'Full Fitness', 'Become an international coach', 'Max upgrade facilities', 'Remove the salary cap', 'Board funding']) {  // sentence case since 2.0.0
+    for (const row of ['Support the game', 'full fitness', 'Become an international coach', 'Max upgrade facilities', 'Remove the salary cap', 'Board funding']) {  // sentence case since 2.0.0
       ok(till.includes(row), `the ${row} row is on the shelf`)
     }
     // PRO MANAGER STAYS BUYABLE WITHOUT AN AD PROVIDER (1.8.1). It also
@@ -351,7 +351,7 @@ try {
     await screenShown(page, 'supporter')
 
     const jar = page.locator('.card', { hasText: 'Support the game' }).locator('.btn.gold')
-    const heal = page.locator('.card', { hasText: 'Full Fitness' }).locator('.btn.gold')
+    const heal = page.locator('.card', { hasText: /full fitness/i }).locator('.btn.gold')
     await jar.click()
     await page.waitForTimeout(900) // long past any honest round trip
 
@@ -368,7 +368,7 @@ try {
     // and it is not merely enabled-looking: it takes the money
     await heal.click()
     await page.waitForTimeout(900)
-    const healRow = await page.locator('.card', { hasText: 'Full Fitness' }).innerText()
+    const healRow = await page.locator('.card', { hasText: /full fitness/i }).innerText()
     ok(!/Nothing was charged|could not be reached/i.test(healRow),
        'a second product still sells while the first is stuck')
     ok(errs.length === 0, `no console errors${errs.length ? ': ' + errs[0] : ''}`)
@@ -507,7 +507,7 @@ try {
     await page.waitForTimeout(300)
     const order = await page.evaluate(() => {
       const done = ['Remove the salary cap', 'Max upgrade facilities', 'Board funding']  // sentence case since 2.0.0
-      const live = ['Support the game', 'Full Fitness']
+      const live = ['Support the game', 'full fitness']
       const tops = [...document.querySelectorAll('.card')]
       const at = (label) => {
         const i = tops.findIndex(c => c.textContent.includes(label))
