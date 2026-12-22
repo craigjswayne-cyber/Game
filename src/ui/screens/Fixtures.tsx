@@ -271,7 +271,10 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
             <div className="card fx-report">
               {replay ? replayBody : <div className="muted fx-hint">{t('fixtures.tapReport')}</div>}
             </div>
-            {tableComp?.table?.length ? <div className="fx-table"><LeagueTable compId={tableId!} /></div> : null}
+            {/* THE SIDE PANE IS A PHONE'S WIDTH (about 400px), so the table there has the phone's
+                columns: the whole table's PF, PA, TF and last five squeezed the team column to
+                nothing (QA play-through, 1180x820). The Table tab keeps the whole one. */}
+            {tableComp?.table?.length ? <div className="fx-table"><LeagueTable compId={tableId!} compact /></div> : null}
           </aside>
         </div>
       ) : (
