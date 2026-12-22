@@ -6,6 +6,7 @@ import { hapticsOn, setHapticsOn } from '../audio'
 import { LANGS, getLang, t } from '../../game/i18n'
 import { Glyph } from '../glyphs'
 import { adPrivacyAvailable, showAdPrivacy } from '../../game/monetise'
+import { liteGuess, litePref, reduceMotionOn, setLitePref, setReduceMotion, type LitePref } from '../../world/device'
 
 /**
  * SETTINGS. Above Report a Bug in the manager's menu, because it is the page a
@@ -74,6 +75,8 @@ export default function Settings() {
   const setTextScale = useStore(s => s.setTextScale)
   const [intro, setIntro] = useState(introOn)
   const [haptics, setHaptics] = useState(hapticsOn)
+  const [still, setStill] = useState(reduceMotionOn)
+  const [lite, setLite] = useState<LitePref>(litePref)
 
   return (
     <>
@@ -143,6 +146,32 @@ export default function Settings() {
       <div className="card">
         <Toggle on={haptics} onChange={v => { setHapticsOn(v); setHaptics(v) }}
           label={t('settings.haptics')} sub={t('settings.hapticsLine')} />
+      </div>
+
+      {/* ---- lighter graphics and reduce motion (2.0.0, Craig 15 Dec: for cheaper
+          phones). Both kept on this device (world/device.ts). Lighter graphics is the
+          weak-phone path for the 3D match and grounds: fewer pixels, simpler shadows,
+          no antialiasing, a thinner crowd, fewer raindrops; Automatic guesses from
+          the phone and says what it chose. Reduce motion follows the phone's own
+          setting until it is touched, and stills the camera moves, shakes, flashes
+          and glides. ---- */}
+      <div className="card" data-set="lite">
+        <div style={{ fontWeight: 700, fontSize: '0.875rem' }}>{t('settings.lite')}</div>
+        <div className="meta" style={{ marginTop: 1 }}>{t('settings.liteLine')}</div>
+        <div className="btn-row" style={{ marginTop: 8 }} role="radiogroup" aria-label={t('settings.lite')}>
+          {(['auto', 'on', 'off'] as const).map(v => (
+            <button key={v} className={`btn ${lite === v ? 'gold' : 'ghost'}`} style={{ flex: 1 }}
+              role="radio" aria-checked={lite === v} data-lite-opt={v}
+              onClick={() => { setLitePref(v); setLite(v) }}>
+              {t(v === 'auto' ? 'settings.liteAuto' : v === 'on' ? 'settings.liteOn' : 'settings.liteOff')}
+            </button>
+          ))}
+        </div>
+        {lite === 'auto' && <div className="meta" style={{ marginTop: 6 }}>{t(liteGuess() ? 'settings.liteGuessOn' : 'settings.liteGuessOff')}</div>}
+      </div>
+      <div className="card" data-set="motion">
+        <Toggle on={still} onChange={v => { setReduceMotion(v, typeof navigator !== 'undefined' && navigator.webdriver); setStill(v) }}
+          label={t('settings.reduceMotion')} sub={t('settings.reduceMotionLine')} />
       </div>
 
       {/* ---- the opening titles (1.8.0): on by default, off for good here ---- */}

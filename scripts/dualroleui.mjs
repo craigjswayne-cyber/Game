@@ -85,7 +85,7 @@ ok(await page.locator('.tab-bar button:has-text("Selection")').count() === 1, 'a
 await page.evaluate(() => window.rugbyStore.getState().go('training')); await page.waitForTimeout(500)
 ok(await page.locator('[data-tab="camp"]').count() === 1, 'Training & Staff has a Country tab')
 await page.locator('[data-tab="camp"]').click(); await page.waitForTimeout(200)
-ok(await page.locator('[data-camp="open"] [data-camp-focus]').count() === 3, 'with the camp open, three focuses')
+ok(await page.locator('[data-camp="open"] [data-camp-focus]').count() === 4, 'with the camp open, four focuses (defence joined in 1.9.19)')
 await page.locator('[data-camp-focus="setpiece"]').click(); await page.waitForTimeout(200)
 const camp = await page.evaluate(() => window.rugbyStore.getState().game.natCamp)
 ok(camp?.focus === 'setpiece' && camp?.nat === 'ENG', `the choice is stored for this window (${JSON.stringify(camp)})`)

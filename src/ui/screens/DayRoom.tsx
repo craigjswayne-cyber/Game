@@ -71,6 +71,7 @@ export default function DayRoom() {
           {day === 2 && <WednesdayBlocks />}
           {day === 3 && <ThursdayBlocks />}
           {day === 4 && <FridayBlocks />}
+          {day === 5 && <SaturdayBlock />}
         </>
       )}
 
@@ -229,6 +230,25 @@ function MondayBlocks() {
   )
 }
 
+/** SATURDAY WAS AN EMPTY PAGE (owner, 2.0.0: "came back from a match to an
+ *  empty screen"). Leaving the match screen with Back lands here with the match
+ *  still in hand, and Saturday had no blocks at all: a header, a button, then
+ *  nothing. The day now says where the match is and takes you to it. */
+function SaturdayBlock() {
+  const go = useStore(s => s.go)
+  const live = useStore(s => !!s.liveMatch)
+  const k = live ? 'satLive' : 'satReady'
+  return (
+    <div className="card" style={{ ...acc('var(--gold)') }}>
+      <div className="fact-label">{t(`dayroom.${k}`)}</div>
+      <div className="meta">{t(`dayroom.${k}Body`)}</div>
+      <button className="btn gold block" style={{ marginTop: 8 }} onClick={() => go('matchday')}>
+        {t(`dayroom.${k}Btn`)}
+      </button>
+    </div>
+  )
+}
+
 function TuesdayBlocks() {
   const game = useStore(s => s.game)!
   const go = useStore(s => s.go)
@@ -325,7 +345,7 @@ function WednesdayBlocks() {
                 {topKid.clubId ? <span className="muted"> ({teamShort(game, topKid.clubId)})</span> : null}
               </div>
             )}
-            <button className="btn ghost block" style={{ marginTop: 8 }} onClick={() => go('agency')}>
+            <button className="btn ghost block" style={{ marginTop: 8 }} onClick={() => go('scouting', 'seniors')}>
               {t('dayroom.agencyBtn')}
             </button>
           </div>

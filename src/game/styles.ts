@@ -113,8 +113,13 @@ export const MATCHUP: Record<AtkStyle, Record<DefStyle, number>> = {
 }
 
 /** what one step of the matchup is worth on the try chance (0.04 = 4%): measured
- *  on the pitch (styleprobe) at a little under a point of margin a match */
-const MATCH_K = 0.04
+ *  on the pitch (styleprobe) at a little under a point of margin a match.
+ *  1.9.21 (owner 12 Dec): 0.09, so the tactic call holds its worth beside the
+ *  stronger conditions (decisionprobe), and `dog`: a plan that suits the
+ *  matchup is worth up to dog x k x the steps again to the weaker side (tick.ts
+ *  dogPlan; at most about +31% at two steps and a clear gap). Objects so a
+ *  probe can switch them off (favprobe); the game never writes them. */
+export const MATCH_K = { k: 0.09, dog: 1.35 }
 
 interface StyleFx {
   /** multiplier on the attack's try chance: the line breaks it makes (an
@@ -139,8 +144,16 @@ interface StyleFx {
 export const ATK_FX: Record<AtkStyle, StyleFx> = {
   direct: { tryF: 0.95, penF: 1.05, turn: 0.75, ground: 0.15, terr: 0, drain: 1.0 },
   pods: { tryF: 1.0, penF: 1.0, turn: 0.95, ground: 0.2, terr: 0, drain: 1.01 },
-  width: { tryF: 1.08, penF: 0.95, turn: 1.1, ground: 0, terr: 0, drain: 1.02 },
-  kick: { tryF: 0.88, penF: 0.98, turn: 0.85, ground: 0, terr: 1.0, drain: 0.98 },
+  // WIDTH UP, THE KICKING GAME'S TERRITORY DOWN (1.9.20). Measured over 1,200
+  // matches a style against all five defences, the kicking game won by 4.70
+  // points a match and width by 1.41, with the other three between 3.06 and
+  // 3.82: a 3.3-point gap between two choices on the same screen, which a
+  // player reported as "swapping tactics doesn't seem to help" and the suite
+  // had been reading as just under its limit. Width was 1.08, 0.95, 1.1 and
+  // the kicking game's territory 1.0. Now width wins by 3.11 and the kicking
+  // game by 3.72, and the five sit within 0.8 of each other.
+  width: { tryF: 1.16, penF: 1.0, turn: 0.95, ground: 0, terr: 0, drain: 1.02 },
+  kick: { tryF: 0.88, penF: 0.98, turn: 0.85, ground: 0, terr: 0.8, drain: 0.98 },
   offload: { tryF: 1.15, penF: 0.97, turn: 1.2, ground: 0, terr: 0, drain: 1.03 },
 }
 
@@ -248,13 +261,18 @@ export function styleFitRel(id: AtkStyle | DefStyle, at: (shirt: number, a: keyo
   return styleFitsRel([id], at)[0]
 }
 
+const ALL_STYLES: readonly (AtkStyle | DefStyle)[] = [...ATK_STYLES, ...DEF_STYLES]
+
 /** styleFitRel for several styles off one scoring of the XV: the mean is the
  *  same for every style, so the engine's attack and defence fits share it. */
 export function styleFitsRel(ids: (AtkStyle | DefStyle)[], at: (shirt: number, a: keyof Attrs) => number | null): number[] {
-  const all = [...ATK_STYLES, ...DEF_STYLES]
-  const raw = Object.fromEntries(all.map(s => [s, styleFit(s, at)])) as Record<string, number>
-  const mean = all.reduce((t, s) => t + raw[s], 0) / all.length
-  return ids.map(id => clamp(raw[id] - mean, -1, 1))
+  // the same sums in the same order as a record of all ten and a reduce over
+  // it, without building either on every rebuild (2.0.0, perfprobe)
+  const raw: number[] = []
+  let t = 0
+  for (const s of ALL_STYLES) { const f = styleFit(s, at); raw.push(f); t = t + f }
+  const mean = t / ALL_STYLES.length
+  return ids.map(id => clamp(raw[ALL_STYLES.indexOf(id)] - mean, -1, 1))
 }
 
 
@@ -406,7 +424,7 @@ export const LEAGUE_LEAN: Record<string, Lean> = {
   top14: FRENCH, prod2: FRENCH, e1: FRENCH, e2: FRENCH,
   prem: ENGLISH, champ: ENGLISH, natl1: ENGLISH, pwr: ENGLISH,
   srp: SOUTHERN, pac: SOUTHERN,
-  urc: CELTIC, celt: CELTIC,
+  urc: CELTIC, celt: CELTIC, cymru: CELTIC,
   jl1: { atk: { width: 2, offload: 1.6, direct: 0.6, kick: 0.7 }, def: { blitz: 2.2, choke: 0.6 } },
   mrc: { atk: { direct: 1.8, width: 1.5, kick: 0.7 }, def: { man: 1.8, pendulum: 0.8 } },
 }
@@ -446,9 +464,15 @@ export function stylesOf(state: GameState, club: Club | undefined): Styles | nul
   // fractions of the one hash, so the attack does not decide the defence.
   const lean = leanOf(club.leagueId)
   const u1 = (h & 0xffff) / 0x10000, u2 = (h >>> 16) / 0x10000
-  const atk = leanPick(ph.atk, lean.atk, u1)
+  // a coach who has picked an attack to beat the manager's habitual defence
+  // plays it this week (oppcoach.ts counterAtk, written into vsUser)
+  const vsAtk = club.vsUser?.atk
+  const atk = isAtkStyle(vsAtk) ? vsAtk : leanPick(ph.atk, lean.atk, u1)
+  // a coach who has set his defence to stop the manager's habit plays it
+  // this week (oppcoach.ts counterStyle, written into vsUser for one match)
+  const vsDef = club.vsUser?.def
   return {
-    atk, def: leanPick(ph.def, lean.def, u2),
+    atk, def: isDefStyle(vsDef) ? vsDef : leanPick(ph.def, lean.def, u2),
     // an AI pod side's shape, by a hash of its own, a third each
     ...(atk === 'pods' ? { pod: POD_SHAPES[hashString(`${state.seed}|${club.id}|${club.coachGen ?? 0}|pod`) % 3] } : {}),
   }
@@ -501,11 +525,12 @@ interface StyleTick {
  * 0 ground, the base turnover rate) when either side has no style: a Test side.
  */
 export function styleTick(att: SideStyle | undefined, def: SideStyle | undefined,
-  units: { attSet: number; defSet: number; attack: number; defence: number }, wx?: StyleWx): StyleTick {
+  units: { attSet: number; defSet: number; attack: number; defence: number }, wx?: StyleWx,
+  ref?: { scrum: number; breakdown: number }): StyleTick {
   if (!att || !def) return { m: 0, tryF: 1, penF: 1, turnP: TURN_BASE, ground: 0 }
   const a = atkFx(att.atk, att.pod), d = DEF_FX[def.def]
   const m = MATCHUP[att.atk][def.def]
-  let tryF = TRY_NORM * a.tryF * d.tryF * (1 + MATCH_K * m) * (1 + FIT_K * att.atkFit) * (1 - FIT_K * def.defFit)
+  let tryF = TRY_NORM * a.tryF * d.tryF * (1 + MATCH_K.k * m) * (1 + FIT_K * att.atkFit) * (1 - FIT_K * def.defFit)
   if (def.def === 'choke') {
     const pack = clamp(Math.log(Math.max(1, units.attSet) / Math.max(1, units.defSet)) * 4, -1, 1)
     tryF *= 1 + 0.06 * pack
@@ -522,9 +547,10 @@ export function styleTick(att: SideStyle | undefined, def: SideStyle | undefined
     const handle = att.atk === 'pods' && att.pod === 'nine' ? 0.7 : WET_HANDLE[att.atk]
     turn *= 1 + WET_TURN * wx.wet * handle
     if (def.def === 'choke') turn *= 1 + 0.1 * wx.wet
-    tryF *= 1 + wx.wet * WET_TRY[att.atk] - (def.def === 'choke' ? 0.03 * wx.wet : 0)
+    tryF *= 1 + COND_K.wet * (wx.wet * WET_TRY[att.atk] - (def.def === 'choke' ? 0.03 * wx.wet : 0))
   }
-  if (wx?.windy && att.atk === 'kick') tryF *= 0.97
+  if (wx?.windy) tryF *= 1 + COND_K.wind * WIND_TRY[att.atk]
+  if (ref) tryF *= refStyleF(att, def, ref)
   const turnP = clamp(TURN_BASE * turn * (1 - 0.15 * m), 0, 0.3)
   return { m, tryF, penF, turnP, ground: a.ground }
 }
@@ -540,6 +566,48 @@ const WET_HANDLE: Record<AtkStyle, number> = { direct: 0.55, pods: 0.9, width: 1
  *  carrying and kicking games suit it, the handling games do not. Averages
  *  close to zero over the five, so the wet moves who scores more than how much */
 const WET_TRY: Record<AtkStyle, number> = { direct: 0.04, pods: 0, width: -0.04, kick: 0.04, offload: -0.05 }
+/** what a wind does to each attack's try chance (1.9.21, owner 12 Dec: "weather
+ *  should impact the game and help cause upsets"): the ball in hand into a
+ *  gale is the carrying game's afternoon, the long pass and the offload drift
+ *  and die, and the kick-and-chase loses its kicks (its territory is cut too,
+ *  WIND_TERR). Averages near zero over the five. */
+const WIND_TRY: Record<AtkStyle, number> = { direct: 0.05, pods: 0.03, width: -0.05, kick: -0.03, offload: -0.04 }
+/**
+ * THE CONDITIONS AND THE WHISTLE DECIDE WHOSE DAY IT IS (1.9.21, owner 12 Dec
+ * 09:23: "upsets should come from weather, opposition tactics, referee"). The
+ * scale on the wet and wind try effects (1 was 1.8.2's; at 3.5 a full wet day
+ * is worth +14% to the direct and kicking games and costs the wide game 14%
+ * and the offload game 17.5%, before the styles' power in tick.ts), and on
+ * what a referee's two interpretations do to each style (refStyleF). An
+ * object so a probe can try other values; the game never writes it.
+ */
+export const COND_K = { wet: 3, wind: 1.75, ref: 1.25 }
+/** how far each attack lives on the set piece (+1) or on quick ball away from
+ *  it (-1): a scrum pedant suits the first, and a whistle that lets the jackal
+ *  work punishes the second */
+const ATK_SET: Record<AtkStyle, number> = { direct: 1, pods: 0.5, width: -1, kick: 0.5, offload: -1 }
+/** how far each defence lives on the contest at the tackle: a whistle that
+ *  lets the jackal work suits the choke and the rush, a fussy one suits the
+ *  defences that fold and fan out */
+const DEF_JACKAL: Record<DefStyle, number> = { drift: -0.5, blitz: 0.5, pendulum: -0.5, man: 0, choke: 1 }
+/**
+ * THE REFEREE'S READ SUITS ONE STYLE (1.9.21). The panel's dials acted on both
+ * packs alike, so a scrum pedant or a whistle that lets the jackal work moved
+ * nothing between the two sides. Now each reads the styles: a pedant at the
+ * scrum (dial above 1) gives the set-piece attacks their penalties and their
+ * platform and starves the wide game; a whistle that lets the jackal work
+ * (breakdown above 1) slows the quick-ball attacks and rewards a defence built
+ * on the contest, and a fussy one the reverse. A multiplier on the attack's
+ * try chance, exactly 1 for a referee with neutral dials, within about 15%
+ * either way at the panel's extremes (COND_K.ref 1.5), and centred over the styles so the
+ * whistle moves who scores, not how much.
+ */
+export function refStyleF(att: Styles, def: Styles, ref: { scrum: number; breakdown: number }): number {
+  const scrum = (ref.scrum - 1) * ATK_SET[att.atk]
+  const jackal = (ref.breakdown - 1) * (-Math.max(0, -ATK_SET[att.atk]) * 1 + (att.atk === 'pods' ? -0.5 : 0) - DEF_JACKAL[def.def])
+  return 1 + COND_K.ref * (scrum + jackal)
+}
+
 /** the share of a kicking game's territory the wind leaves it: a long kick
  *  into a gale comes back, and one with it runs dead */
 export const WIND_TERR = 0.6

@@ -44,6 +44,9 @@ export default function SeasonStats({ compId }: { compId: string }) {
   )
 
   const all = t('tables.allCompsThisSeason')
+  // the boards are this competition's own (1.9.21, compstats.ts); the 22 is
+  // still every match the manager has played
+  const here = t('tables.thisCompThisSeason')
   const empty = !b.tries.length && !b.points.length && !b.tackles.length && !b.teamTries.length
   // YOUR SEASON IN THE 22 (1.9.13, rugby's xG: finalize.ts state.in22). Your
   // own matches only: the visits are read from a match's lines, and only the
@@ -66,14 +69,14 @@ export default function SeasonStats({ compId }: { compId: string }) {
   return (
     <>
       {in22}
-      {players(t('tables.topTryScorers'), b.tries, r => String(r.n), all)}
-      {players(t('tables.topPointsScorers'), b.points, r => String(r.n), all)}
-      {players(t('tables.topTacklers'), b.tackles, r => String(r.n), all)}
+      {players(t('tables.topTryScorers'), b.tries, r => String(r.n), here)}
+      {players(t('tables.topPointsScorers'), b.points, r => String(r.n), here)}
+      {players(t('tables.topTacklers'), b.tackles, r => String(r.n), here)}
       {players(t('tables.tackleRate'), b.tackleRate, r => t('player.kickLine', { ...r.line! }), t('tables.tackleRateSub'))}
       {players(t('tables.topKickers'), b.kickers, r => t('player.kickLine', { ...r.line! }), t('tables.topKickersSub', { n: MIN_KICKS }))}
-      {players(t('world.dtRatings'), b.rating, r => r.n.toFixed(2), all)}
-      {players(t('tables.motmAwards'), b.motm, r => String(r.n), all)}
-      {players(t('tables.dropGoals'), b.drops, r => String(r.n), all)}
+      {players(t('world.dtRatings'), b.rating, r => r.n.toFixed(2), here)}
+      {players(t('tables.motmAwards'), b.motm, r => String(r.n), here)}
+      {players(t('tables.dropGoals'), b.drops, r => String(r.n), here)}
       {players(t('tables.discipline'), b.cards, r => t('tables.cardLine', { y: r.y ?? 0, r: r.r ?? 0 }), t('tables.disciplineSub'))}
       {teams(t('tables.teamTries'), b.teamTries)}
       {teams(t('tables.bestDefence'), b.defence, t('tables.bestDefenceSub'))}

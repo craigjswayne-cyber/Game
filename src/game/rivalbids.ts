@@ -37,9 +37,11 @@
  * season; nothing is drawn from the shared weekly rng, so the match stream and
  * the fingerprint are untouched. New state is optional and cleaned in migrate.
  */
+import { R2 } from './release2'
+import { starWage } from './stars'
 import type { Club, GameState, Player, Pos } from './model'
 import { XV_SLOTS, absWeek, careerRows, fmtMoney, fmtWage, isMyClub, leagueTier } from './model'
-import { FREE_RESALE, INK_WEEKS, askingPrice, freeDeal, embargoed, promisedElsewhere, seniorsOf, SQUAD_LIMIT } from './transferRules'
+import { FREE_RESALE, INK_WEEKS, askingPrice, freeDeal, embargoed, promisedElsewhere, seniorsOf, SQUAD_LIMIT, needFactor } from './transferRules'
 import { aiShoppingTarget } from './aishop'
 import { capBill } from './cap'
 import { executeTransfer } from './transfer'
@@ -50,6 +52,7 @@ import { agentTone, unsettledFee } from './recruit'
 import { rivalsOf } from './rivalries'
 import { rivalCoach } from './rivalcoach'
 import { clamp, hashString, mulberry32, cmpStr } from './rng'
+import { hoardRefuses, topU21 } from './hoard'
 import { tIn, type Vars } from './i18n'
 import { JANUARY_OPEN, SUMMER_OPEN, SUMMER_SHUT, nextWeek, windowOpen } from './window'
 
@@ -200,7 +203,7 @@ function rivalWage(state: GameState, p: Player, club: Club): number {
   const rate = clamp(aiPayRate(state, club), 0.75, 1)
   const lift = clubIntent(state, club) === 'allin' ? 1.1 : 1
   const jig = 0.97 + 0.08 * rand(`rbwage|${state.seed}|${p.id}|${club.id}|${state.season}`)
-  const w = Math.max(p.wage, playerWage(p.ca, p.age) * rate * lift * jig)
+  const w = Math.max(p.wage, Math.max(playerWage(p.ca, p.age), starWage(p, state.season)) * rate * lift * jig)
   return Math.round(w / 50) * 50
 }
 
@@ -326,7 +329,7 @@ const isProspect = (p: Player): boolean =>
   p.age <= 21 && p.pa >= 82 && p.pa >= p.ca + 5 && !p.retiring && !p.onLoan && !p.loanFrom
 
 /** The prospect this AI club would go for this week, or null. Pure. */
-function youthTarget(state: GameState, club: Club, pool?: Player[]): Player | null {
+function youthTarget(state: GameState, club: Club, pool?: Player[], top?: Set<number>): Player | null {
   if (isMyClub(state, club.id) || club.admin || club.balance <= 0 || embargoed(state, club.id)) return null
   const intent = clubIntent(state, club)
   if (intent !== 'allin' && intent !== 'rebuild') return null
@@ -349,6 +352,8 @@ function youthTarget(state: GameState, club: Club, pool?: Player[]): Player | nu
     // squad balance: never into a position they already have plenty of
     if ((byPos[p.pos] ?? 0) >= (NEED_MIN[p.pos] ?? 2) + 3) return false
     if (p.joinedAt != null && absWeek(state.season, state.week) - p.joinedAt < INK_WEEKS) return false
+    // and he goes where he will play (hoard.ts): the same rule as the manager's
+    if (top && hoardRefuses(state, club.id, p, top)) return false
     return askingPrice(state, p) <= club.budget
   })
   if (!cands.length) return null
@@ -362,10 +367,56 @@ export function aiYouthHunt(state: GameState): void {
   const pool = Object.values(state.players).filter(isProspect)
   if (!pool.length) return
   const clubs = Object.values(state.clubs).sort((a, b) => b.rep - a.rep || cmpStr(a.id, b.id))
+  const top = topU21(state)
   for (const club of clubs) {
-    const p = youthTarget(state, club, pool)
+    const p = youthTarget(state, club, pool, top)
     if (!p) continue
     executeTransfer(state, p, club.id, askingPrice(state, p))
+  }
+}
+
+// ---------------------------------------------------------------- free prospects ---
+
+/** A free prospect's chance, each week, of an AI board coming for him. */
+const PROSPECT_WINDOW = 0.1
+const PROSPECT_OTHER = 0.035
+
+/**
+ * THE GEMS ARE NOT THE MANAGER'S ALONE (1.9.21, hoard.ts). The unattached
+ * teenagers with big ceilings (eight in a new world, three more a summer) were
+ * left in the pool by every AI board, because the youth hunt read only men
+ * with a club and the free-agent boards only seniors of 85 and over. Now each
+ * one, each week, has a chance of a board signing him: one in ten in a window
+ * week, about one in thirty in any other, so a manager whose scouts find him
+ * first still gets the first go, but not the whole season. The keenest board
+ * is a top-two-tier club with the academy to develop him, chosen by its
+ * standing, its academy and a hash. He signs as an academy prospect, as he is.
+ * The same hoard rule as the manager's: a club with three of the world's best
+ * under-21s is not where he goes. Deterministic, like aiFreeAgents.
+ */
+export function aiProspectSignings(state: GameState): void {
+  const chance = windowOpen(state.week) ? PROSPECT_WINDOW : PROSPECT_OTHER
+  const pool = Object.values(state.players)
+    .filter(p => !p.clubId && !p.retiring && p.age <= 21 && p.pa >= 82 && p.pa >= p.ca + 5 &&
+      !(state.preContracts ?? []).some(pc => pc.playerId === p.id))
+    .sort((a, b) => b.pa - a.pa || a.id - b.id)
+  const tries = pool.filter(p => rand(`fp|${state.seed}|${p.id}|${state.season}|${state.week}`) < chance)
+  if (!tries.length) return
+  const top = topU21(state)
+  const clubs = Object.values(state.clubs).filter(c => !isMyClub(state, c.id) && !c.admin && !embargoed(state, c.id) &&
+    leagueTier(c.leagueId) <= 2 && clubIntent(state, c) !== 'breakup')
+  const used = new Set<string>()
+  for (const p of tries) {
+    let best: Club | null = null, bestKeen = -Infinity
+    for (const c of clubs) {
+      if (used.has(c.id) || hoardRefuses(state, c.id, p, top)) continue
+      if (!p.acad && seniorsOf(state, c) >= SQUAD_LIMIT) continue
+      const keen = c.rep / 10 + (c.facilities?.academy ?? 0) + 2 * rand(`fpkeen|${state.seed}|${p.id}|${c.id}|${state.season}`)
+      if (keen > bestKeen) { bestKeen = keen; best = c }
+    }
+    if (!best) continue
+    used.add(best.id)
+    executeTransfer(state, p, best.id, 0)
   }
 }
 
@@ -377,6 +428,8 @@ export function aiYouthHunt(state: GameState): void {
  *  too put 45% of the lower leagues in the red at season fourteen against
  *  27% on stars alone (scripts/distressprobe.ts). */
 const FREE_MIN_CA = 85
+/** and a current international from this rating (1.9.21) */
+const FREE_INTL_CA = 75
 /** What a man out of contract takes on the club's rate for new deals. */
 const FREE_CUT = 0.85
 
@@ -389,14 +442,24 @@ const FREE_CUT = 0.85
  * going is a little over a third in a window week and about one in eight in
  * any other, so the manager can still beat them to him, but not at leisure.
  */
-export function aiFreeAgents(state: GameState): void {
+export function aiFreeAgents(state: GameState, salt = ''): void {
   // a free agent has no registration to move, so he can sign in any week;
   // boards do most of it in the windows, when they are looking anyway
-  const chance = windowOpen(state.week) ? 0.35 : 0.12
+  // GOOD FREE AGENTS GO QUICKLY (release2 eliteFreeAgents; QA M6, 16 Dec):
+  // 25 to 35 men rated 75 and up sat in the pool at every season's start,
+  // some of them 85 to 92, for the manager to sign for a wage. Any man of 75
+  // and up is now looked at, not only stars and internationals, and more
+  // often (half the window weeks, a quarter of the rest); the club must still
+  // start him and carry his wage, so the economy's guard below is unchanged.
+  const elite = R2.eliteFreeAgents
+  const chance = windowOpen(state.week) ? (elite ? 0.5 : 0.35) : (elite ? 0.25 : 0.12)
   const pool = Object.values(state.players)
-    .filter(p => !p.clubId && !p.retiring && !p.acad && p.ca >= FREE_MIN_CA && p.age <= 33)
+    // and a current international, from 75 (1.9.21): a capped man out of
+    // contract was left for the manager alone below the star line
+    .filter(p => !p.clubId && !p.retiring && !p.acad && p.age <= 33 &&
+      (p.ca >= FREE_MIN_CA || (p.ca >= FREE_INTL_CA && (elite || p.sq26 || (p.caps ?? 0) >= 5))))
     .sort((a, b) => b.ca - a.ca || a.id - b.id)
-  const tries = pool.slice(0, 30).filter(p => rand(`fa|${state.seed}|${p.id}|${state.season}|${state.week}`) < chance)
+  const tries = pool.slice(0, elite ? 45 : 30).filter(p => rand(`fa|${state.seed}|${p.id}|${state.season}|${state.week}${salt}`) < chance)
   if (!tries.length) return
   const clubs = Object.values(state.clubs).filter(c => !isMyClub(state, c.id) && !embargoed(state, c.id) &&
     seniorsOf(state, c) < SQUAD_LIMIT && clubIntent(state, c) !== 'breakup')
@@ -449,6 +512,10 @@ const SUMMER_BUY = 0
 // men he can buy, and bids come in for his own fringe men. AI clubs still
 // trade at the ordinary window rate in aiTransfers.
 const SUMMER_SELL = 0
+/** release2 aiMarket: a club's chance each summer week of buying for need, and
+ *  a listed man's of finding a buyer (measured in docs/release-2.0.0.md) */
+const AI_SUMMER_BUY = 0.06
+const AI_SUMMER_SELL = 0.3
 /** The chance, each summer week, of an approach for one of the manager's
  *  fringe men. */
 const SUMMER_BID = 0.6
@@ -551,9 +618,16 @@ export function aiSummerMarket(state: GameState): void {
     sell.clearOut = true
   }
 
+  // THE AI MARKET MOVES (release2 aiMarket; QA M5, 16 Dec): 123 clubs made 16
+  // to 42 moves between them a season, where a real top-flight club changes 8
+  // to 15 senior men a summer. With the switch the need and the listed move
+  // run (AI_SUMMER_BUY, AI_SUMMER_SELL), under the same tests as ever: the
+  // buyer would play him and can carry his wage and his fee.
+  const buyRate = R2.aiMarket ? AI_SUMMER_BUY : SUMMER_BUY
+  const sellRate = R2.aiMarket ? AI_SUMMER_SELL : SUMMER_SELL
   // need
-  if (SUMMER_BUY > 0) for (const c of clubs) {
-    if (rand(`smbuy|${key}|${c.id}`) >= SUMMER_BUY) continue
+  if (buyRate > 0) for (const c of clubs) {
+    if (rand(`smbuy|${key}|${c.id}`) >= buyRate) continue
     if (c.budget < 800_000 || embargoed(state, c.id) || seniorsOf(state, c) >= SQUAD_LIMIT) continue
     const p = aiShoppingTarget(state, c)?.target
     if (!p || !free(p) || !carries(c, p)) continue
@@ -561,11 +635,11 @@ export function aiSummerMarket(state: GameState): void {
   }
 
   // the listed move
-  const listed = SUMMER_SELL <= 0 ? [] : Object.values(state.players)
+  const listed = sellRate <= 0 ? [] : Object.values(state.players)
     .filter(p => p.clearOut && p.transferListed && p.clubId && !isMyClub(state, p.clubId) && free(p))
     .sort((a, b) => a.id - b.id)
-  if (SUMMER_SELL > 0) for (const p of listed) {
-    if (rand(`smsell|${key}|${p.id}`) >= SUMMER_SELL) continue
+  if (sellRate > 0) for (const p of listed) {
+    if (rand(`smsell|${key}|${p.id}`) >= sellRate) continue
     const fee = askingPrice(state, p)
     let best: Club | null = null, bestKeen = -Infinity
     for (const c of clubs) {
@@ -596,7 +670,7 @@ export function aiSummerMarket(state: GameState): void {
   if (!bidders.length) return
   const bidder = bidders[hashString(`smbidc|${key}|${p.id}`) % bidders.length]
   const fee = Math.round(p.value * (0.9 + rand(`smfee|${key}|${p.id}`) * 0.25) * unsettledFee(p) *
-    (freeDeal(state, p) ? FREE_RESALE : 1) / 10_000) * 10_000
+    (freeDeal(state, p) ? FREE_RESALE : 1) * needFactor(state, bidder.id, p) / 10_000) * 10_000
   if (fee <= 0) return
   // a squad man's bid starts no bidding war: marked as one that has run its
   // raises, so aiTransfers' war loop passes it before its draw and the shared

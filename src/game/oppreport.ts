@@ -43,7 +43,7 @@ import { legendsFacing } from './legends'
 import { lineupFor, teamUnits } from './matchEngine'
 import { LEVER_DIALS, lastEvidence, rankWhy, trimRecall } from './evidence'
 import { fuzzedCa, knowledge, margin } from './scout'
-import { analystShift, archetypeOf } from './oppcoach'
+import { archetypeOf } from './oppcoach'
 import { COUNTER, philosophyOf } from './philosophy'
 import { DEFAULT_LINEOUT, DEFAULT_SCRUM, playbookOf, routineEffect } from './playbook'
 import { benchSeats } from './bench'
@@ -334,8 +334,8 @@ function coachLines(state: GameState, club: Club, acc: number): ReportLine[] {
   if (acc >= 0.55) {
     const arch = archetypeOf(club.id, club.rep)
     out.push({ cat: 'coach', k: `oppreport.coach_${arch}`, ok: true })
-    const shift = analystShift(state, club.id)
-    if (shift) out.push({ cat: 'coach', k: 'oppreport.readingYou', ok: true })
+    // "They have been reading our tape" (1.8) is gone (owner, 11 Dec): never
+    // tell the manager he has been read; he finds out from results
   } else {
     out.push({ cat: 'coach', k: 'oppreport.coachUnknown' })
   }
@@ -347,7 +347,10 @@ function coachLines(state: GameState, club: Club, acc: number): ReportLine[] {
   const rv = rivalAt(state, club.id)
   if (rv) out.push({ cat: 'coach', k: rv.k, v: rv.v as Record<string, string | number>, ok: true })
   const v = club.vsUser
-  if (v) {
+  // THEY HAVE WORKED YOU OUT (1.9.21, oppcoach.ts habitRead and facetRead) is
+  // not said here (owner, 11 Dec 10:47: "Don't give it away that they've read
+  // it"): the manager finds it in the results and in the side they put out
+  if (v && v.r) {
     out.push(v.unit
       ? { cat: 'coach', k: 'oppreport.respectUnit', v: { unit_k: `oppreport.u_${v.unit}` }, ok: true }
       : { cat: 'coach', k: 'oppreport.respect', ok: true })

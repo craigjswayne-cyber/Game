@@ -1,4 +1,4 @@
-// Probe: Instant Result stops at the full-time card (1.8.15).
+// Probe: Instant result stops at the full-time card (1.8.15).
 //
 // Found in the release hardening play-through: a manager who let the assistant
 // take the match went straight from the match screen to the round-up, so the
@@ -6,12 +6,12 @@
 // two fixes and the marking of last week's homework. Watching was the only way
 // to learn why a result went the way it did.
 //
-// The walk: start a career, set this competition to Instant Result, press the
+// The walk: start a career, set this competition to Instant result, press the
 // big button through the dressing room, and hold the screen to account:
 //
 //   the match is over and the week has not turned yet
-//   the full-time card is up: the score, Continue to Results, the coach's word
-//   Continue to Results turns the week and lands on the round-up
+//   the full-time card is up: the score, Continue to results, the coach's word
+//   Continue to results turns the week and lands on the round-up
 import { chromium } from 'playwright-core'
 import { done, startPreview } from './lib/preview.mjs'
 import { writeSync } from 'node:fs'
@@ -32,21 +32,21 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Instant')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
 
   for (let tap = 0; tap < 10; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break  // sentence case since 2.0.0
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(450)
   }
-  await page.waitForSelector('text="Kick Off"', { timeout: 20000 })
+  await page.waitForSelector('text="Kick off"', { timeout: 20000 })  // sentence case since 2.0.0
 
   const before = await page.evaluate(() => {
     const st = window.rugbyStore.getState()
@@ -57,13 +57,15 @@ try {
     return { week: g.week, season: g.season, fx: fx.id }
   })
   await page.waitForTimeout(200)
-  await page.locator('button', { hasText: /Instant Result/ }).first().click()
+  await page.locator('button', { hasText: /Instant result/ }).first().click()  // sentence case since 2.0.0
   await page.waitForTimeout(300)
-  if (await page.locator('.talk-modal .speech-tile').count()) await page.click('.talk-modal .speech-tile >> nth=0')
+  if (await page.locator('.talk-modal .speech-tile').count()) await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   await page.waitForTimeout(300)
-  const go = page.locator('button', { hasText: 'Let Him Take It' }).first()
+  const go = page.locator('button', { hasText: 'Let him take it' }).first()  // sentence case since 2.0.0
   if (await go.count()) await go.click()
-  await page.waitForSelector('text=Continue to Results', { timeout: 15000 })
+  // the room's reaction comes after the warnings (2.0.0, release2 talkReact)
+  await page.locator('.talk-heard .btn.gold').click({ timeout: 3000 }).catch(() => {})
+  await page.waitForSelector('text=Continue to results', { timeout: 15000 })  // sentence case since 2.0.0
 
   const at = await page.evaluate(() => {
     const st = window.rugbyStore.getState()
@@ -72,8 +74,8 @@ try {
   })
   ok(at.live && at.seg === 3, 'the match has been played to the final whistle')
   ok(at.week === before.week, `the week has not turned under the full-time card (week ${at.week})`)
-  ok(await page.locator('text=Full Time').count() > 0, 'the full-time scorecard is up')
-  ok(await page.locator('.ft-continue').count() === 1, 'Continue to Results is on the card')
+  ok(await page.locator('text=Full time').count() > 0, 'the full-time scorecard is up')  // sentence case since 2.0.0
+  ok(await page.locator('.ft-continue').count() === 1, 'Continue to results is on the card')  // sentence case since 2.0.0
   const card = await page.locator('.review-grid').innerText().catch(() => '')
   ok(card.length > 200, `the coach's verdict and the match stats are on it (${card.length} characters)`)
 

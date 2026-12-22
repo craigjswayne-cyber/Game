@@ -26,11 +26,11 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Country')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
 
@@ -100,27 +100,27 @@ try {
 
   if (staged.windowed) {
     // the shaping controls are wired to the engine
-    ok(await page.locator('text=/Test Squad · 26\\/32/').count() > 0, 'the squad counts 26 of the 32 a camp holds (NAT_SQUAD_SIZE)')
+    ok(await page.locator('text=/Test squad · 26\\/32/i').count() > 0, 'the squad counts 26 of the 32 a camp holds (NAT_SQUAD_SIZE)')
     const dropBtn = page.locator('button', { hasText: 'Drop' }).first()
     ok(await dropBtn.count() > 0, 'the squad rows carry Drop buttons')
     await dropBtn.click()
     await page.waitForTimeout(300)
-    ok(await page.locator('text=/Test Squad · 25\\/32/').count() > 0, 'a drop leaves 25 in camp')
+    ok(await page.locator('text=/Test squad · 25\\/32/i').count() > 0, 'a drop leaves 25 in camp')
     const sq = await page.evaluate(() => window.rugbyStore.getState().game.natSquads['SCO'].length)
     ok(sq === 25, `and the engine agrees (${sq})`)
     const callBtn = page.locator('button', { hasText: 'Call up' }).first()
     ok(await callBtn.count() > 0, 'the next men in carry Call up buttons')
     await callBtn.click()
     await page.waitForTimeout(300)
-    ok(await page.locator('text=/Test Squad · 26\\/32/').count() > 0, 'the call-up refills the room')
+    ok(await page.locator('text=/Test squad · 26\\/32/i').count() > 0, 'the call-up refills the room')
   } else {
     say('  --  window staging unavailable this world: shaping buttons untested this run')
   }
 
   // the international record outlives the job, on the Manager Profile
   await page.evaluate(() => window.rugbyStore.getState().go('profile'))
-  await page.waitForSelector('text=International Record', { timeout: 10000 })
-  const recCard = await page.locator('.card', { hasText: 'International Record' }).innerText()
+  await page.waitForSelector('text=International record', { timeout: 10000 })  // sentence case since 2.0.0
+  const recCard = await page.locator('.card', { hasText: 'International record' }).innerText()  // sentence case since 2.0.0
   ok(/Wales.*14 Tests.*8W 1D 5L/s.test(recCard), 'the closed Wales tenure is still on the CV')
   ok(/Scotland.*5 Tests.*3W 0D 2L.*current/s.test(recCard), 'and the live Scotland tenure sits beside it, marked current')
 } catch (e) {

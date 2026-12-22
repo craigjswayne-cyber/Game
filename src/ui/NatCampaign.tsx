@@ -4,7 +4,7 @@ import { nationName } from '../game/nations'
 import { NAT_SQUAD_FLOOR, natEligible } from '../game/country'
 import { announceSquad, answerCampEvent, canAnnounce, natWinNow, type CampAnswer } from '../game/natwin'
 import { teamShort } from '../game/matchEngine'
-import { fxDate, weekDate } from '../game/model'
+import { fxDate, weekDayMonth } from '../game/model'
 import { Veil } from './Veil'
 import { SectionTitle } from './components'
 import { acc } from './accent'
@@ -49,7 +49,7 @@ export function NatCampaign() {
           // the window's first Test, on the day it is played: the Saturday the
           // week was anchored to read as a date already gone (owner, 1.9.15)
           const first = game.fixtures.filter(f => (f.homeId === w.nat || f.awayId === w.nat) && f.week >= w.start && f.week <= w.end).sort((a, b) => a.week - b.week)[0]
-          return first ? fxDate(game.season, first) : weekDate(game.season, w.start).slice(0, -5)
+          return first ? fxDate(game.season, first) : weekDayMonth(game.season, w.start)
         })()}</div>
         <ol className="nc-steps" aria-label={t('natwin.title')}>
           {steps.map(s => (

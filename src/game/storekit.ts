@@ -38,7 +38,7 @@ interface PhaseBillingPlugin {
   details(o: { skus: string[] }): Promise<{ products: { sku: string; price: string; title?: string; micros?: number }[] }>
   /** `cause` is optional: shells from 1.8.3 say which kind of "no" it was
    *  (see BillingCause in monetise.ts); older shells send the word alone. */
-  buy(o: { sku: string }): Promise<{ outcome: string; cause?: string }>
+  buy(o: { sku: string }): Promise<{ outcome: string; cause?: string; code?: string }>
   /** `ok` from 1.8.18: true only when the store really answered. An older
    *  shell sends no `ok`, which is read as "not known" - see ownedState. */
   owned(o?: { sync?: boolean }): Promise<{ skus: string[]; ok?: boolean }>
@@ -201,6 +201,9 @@ export function storeKitBridge(): BillingBridge | null {
       // pass hands it over the moment it does land.
       if (!got) { setBillingReason('the App Store did not answer inside 90 seconds'); return 'pending' }
       setBillingCause(got.cause)
+      // which StoreKit error it was (1.9.21), a fixed word from the shell,
+      // for the feedback report's failed: line. An older shell sends none.
+      setBillingCode(got.code)
       return asOutcome(got.outcome)
     } catch (e) {
       // the same rule the Android side learned: a store that would not sell

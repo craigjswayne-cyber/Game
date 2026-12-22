@@ -15,6 +15,8 @@
 // friendlies are played it goes, done or not.
 
 import type { GameState } from './model'
+import { proBlocksSigning } from './prochallenge'
+import { R2 } from './release2'
 
 export type StepId = 'pick' | 'plan' | 'match' | 'sign' | 'academy'
 
@@ -52,13 +54,21 @@ export function preseasonOver(state: GameState): boolean {
 export function firstSteps(state: GameState): Step[] | null {
   const fs = state.firstSteps
   if (!fs || fs.skipped || state.unemployed || preseasonOver(state)) return null
+  // GONE AFTER THE FIRST FRIENDLY (Craig, 2.0.0: "your pre season should
+  // disappear after the first friendly"): once the club has played a match the
+  // checklist has done its job, whatever is left unticked on it
+  const uc = state.userClubId
+  if (state.fixtures.some(f => f.played && (f.homeId === uc || f.awayId === uc))) return null
   const club = state.clubs[state.userClubId]
   const seen = new Set(fs.seen)
   const steps: Step[] = [
     { id: 'pick', done: club?.tactic.userPicked === true, screen: 'squad' },
     { id: 'plan', done: seen.has('plan'), screen: 'tactics' },
     { id: 'match', done: (state.mgr?.m ?? 0) > 0, screen: 'fixtures' },
-    { id: 'sign', done: (state.mgr?.signings ?? 0) > 0, screen: 'transfers' },
+    // not under Academy only (prochallenge.ts): nobody can be signed, so the
+    // step could never be ticked and the list would never clear (C1, 12 Dec;
+    // in 1.9.21 too)
+    ...(R2.fixAcademyStep && proBlocksSigning(state) ? [] : [{ id: 'sign' as const, done: (state.mgr?.signings ?? 0) > 0, screen: 'transfers' as const }]),
     { id: 'academy', done: seen.has('academy'), screen: 'academy' },
   ]
   return steps.every(s => s.done) ? null : steps

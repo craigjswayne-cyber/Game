@@ -165,6 +165,8 @@ export interface Usage {
   buys: Record<string, number>
   /** failed purchases by "product reason" (1.9.18), fixed words only */
   fails: Record<string, number>
+  /** Buy taps the player backed out of, by product (1.9.19) */
+  cancels?: Record<string, number>
 }
 
 export const USAGE_KEY = 'rm-use'
@@ -250,6 +252,7 @@ export function parseUsage(raw: string | null): Usage {
         : o.offered === true ? [1] : [],
       // a ledger from before 1.9.18 has neither: its failures stay uncounted
       buys: tally(o.buys, k => BUY_ID.test(k)),
+      cancels: tally(o.cancels, k => BUY_ID.test(k)),
       fails: tally(o.fails, k => { const [id, why, more] = k.split(' '); return more == null && BUY_ID.test(id ?? '') && BUY_WHY.test(why ?? '') }),
     }
   } catch { return freshUsage() }
@@ -400,6 +403,15 @@ export function noteBuyTap(sku: string): void {
   update(u => withBuyTap(withTime(u, now), sku))
 }
 
+/** The player backed out of that purchase (1.9.19). Reports read "taps 2,
+ *  cancelled 2" with no way to tell which product people look at and leave:
+ *  the game shows no prices, so the payment sheet is where the price is. */
+export function noteBuyCancel(sku: string): void {
+  const now = Date.now()
+  const id = sku.replace(/^phase\./, '')
+  update(u => { const n = withTime(u, now); return BUY_ID.test(id) && Object.keys(n.cancels ?? {}).length < MAX_BUYS ? { ...n, cancels: bump(n.cancels ?? {}, id) } : n })
+}
+
 /** That purchase failed, and this is the store's kind of "no". */
 export function noteBuyFail(sku: string, why: string): void {
   const now = Date.now()
@@ -466,6 +478,10 @@ interface FeedbackInput {
   prefs?: PrefsSnap
   usage: Usage
   version: string
+  /** the day the report was made, YYYY-MM-DD (1.9.21). The version line
+   *  carries the BUILD's time, so two reports from one build read the same
+   *  and neither said when it was sent. Optional: a probe leaves it out. */
+  sent?: string
   platform: string
   lang: string
   tablet: boolean
@@ -484,10 +500,16 @@ export function buildFeedbackReport(i: FeedbackInput): string {
   const u = i.usage
   let out = 'PHASE: RUGBY MANAGER - FEEDBACK REPORT\n\n'
   out += line('version', i.version)
-  out += line('platform', i.platform)
+  // the device rides on the platform line (1.9.21), which pays for the
+  // ALL CAREERS label below inside the same mail body
+  out += line('platform', `${i.platform}, ${i.tablet ? 'tablet' : 'phone'}`)
   out += line('language', i.lang)
-  out += line('device', i.tablet ? 'tablet' : 'phone')
   out += line('game', i.gender === 'w' ? "women's" : i.gender === 'm' ? "men's" : 'no career loaded')
+  // DEVICE, THEN SAVE (1.9.21): these counts, the play time, the screens
+  // and the actions are every career on this device since the game was
+  // installed; THIS SAVE below is one career. A report read "98 matches"
+  // over a record of 88 and "1h 32m" over four seasons, and both were right.
+  out += 'ALL CAREERS\n'
   out += line('weeks', u.weeks)
   out += line('seasons', u.seasons)
   out += line('finished', `${u.finished} season${u.finished === 1 ? '' : 's'}`)
@@ -505,7 +527,9 @@ export function buildFeedbackReport(i: FeedbackInput): string {
 
   if (i.career) {
     const c = i.career
-    out += 'CAREER\n'
+    // THIS SAVE ONLY (1.9.19): the counts at the top are every career played
+    // on the device, so a report read "seasons 5" over a single finish. Said.
+    out += 'THIS SAVE\n'
     out += `record ${c.w}-${c.d}-${c.l}, trophies ${c.trophies}, clubs ${c.clubs}\n`
     if (c.fin.length) out += 'finishes (pos/tier) ' + c.fin.map(f => `${f.pos}/${f.tier}`).join(', ') + '\n'
     out += `board ${c.board}, fans ${c.fans}, ${c.debt ? 'in debt' : 'in credit'}, squad ${c.squad}, ${c.pro ? 'Pro' : 'free'}\n\n`
@@ -553,13 +577,20 @@ export function buildFeedbackReport(i: FeedbackInput): string {
     }
     return ''
   }
-  let failed = '', tapped = ''
+  let failed = '', tapped = '', backed = ''
   if (i.store) {
     const room = REPORT_ROOM - head.length - out.length
     failed = fit('failed: ', u.fails, room)
     tapped = fit('tapped: ', u.buys, room - failed.length)
+    backed = fit('cancelled: ', u.cancels ?? {}, room - failed.length - tapped.length)
   }
-  return head + tapped + failed + out
+  const whole = head + tapped + backed + failed + out
+  // THE DAY IT WAS SENT (1.9.21) gives way like the product lines: under the
+  // version, where there is room, which is every report but the heaviest
+  const sent = i.sent ? line('sent', i.sent) : ''
+  if (!sent || whole.length + sent.length > REPORT_ROOM) return whole
+  const v = line('version', i.version)
+  return whole.replace(v, v + sent)
 }
 
 /** The main screens with no visits, in menu order. */

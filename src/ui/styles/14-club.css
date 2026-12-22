@@ -49,7 +49,7 @@
   .fin-col { display: block; min-width: 0; } }
 .bs-cash { text-align: left; }
 .bs-cash-amt {
-  font-family: var(--cond); font-weight: 800; font-size: 2.375rem; line-height: 1.05;
+  font-family: var(--cond); font-weight: 800; font-size: 3.5rem; line-height: 1;   /* bigger (2.0.0, Craig, 21 Dec: "Make the cash in the bank number bigger") */
   font-variant-numeric: tabular-nums; color: var(--text-primary); margin-top: 2px;
 }
 .bs-cash-amt.neg { color: var(--text-negative); }
@@ -291,3 +291,13 @@ button.marquee-row { width: 100%; justify-content: space-between; align-items: c
 .staff-name > b { flex-shrink: 0; }
 .staff-acts { display: flex; gap: 6px; }
 .staff-acts > * { flex: 1 1 0; min-width: 0; min-height: 36px !important; }
+/* the 2.0.0 logo in the first paint (release2.ts brand; vite.config.ts writes it in) */
+.boot-splash .bs-logo { display: block; width: min(74vw, 380px); height: auto; margin: 0 auto 18px; filter: drop-shadow(0 8px 24px rgba(0, 0, 0, .55)); }
+
+/* the facility card's two rungs (Infrastructure, 19 Dec): a short label column,
+   the effect beside it; now in the text colour, next muted */
+.fac-rungs { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; row-gap: 1px; margin: 3px 0 0; font-size: 0.75rem; line-height: 1.35; }
+.fac-rungs dt { color: var(--text-secondary); font-weight: 600; }
+.fac-rungs dd { margin: 0; color: var(--text-secondary); }
+.fac-rungs dd.now { color: var(--text-primary); font-weight: 700; }
+.fac-rungs dd::first-letter { text-transform: uppercase; }

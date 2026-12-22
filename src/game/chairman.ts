@@ -42,6 +42,7 @@
  * and by a few points at most.
  */
 import type { Club, GameState } from './model'
+import { R2 } from './release2'
 import { boardObjective, leagueTier } from './model'
 import { leaguePos } from './schedule'
 import { isWomensId } from './gender'
@@ -139,10 +140,39 @@ const SHIFT: Record<JobProfile, number> = { giant: -1, fallen: -1, newcomer: -1,
 export function demandedFinish(state: GameState, clubId: string, teams = 14): { text: string; pos: number } {
   const club = state.clubs[clubId]
   const base = boardObjective(club?.rep ?? 60, teams)
-  if (ARC_OFF.on || !club) return nameAim(state, clubId, base, teams)
+  if (!club) return nameAim(state, clubId, base, teams)
   const steps = ladder(teams)
   const i = steps.findIndex(s => s.text === base.text)
   if (i < 0) return base
+  // THE AIM IS SET BY THE SQUAD'S RANK (1.9.21, owner 12 Dec: "mid-table
+  // careers swing too hard"). Stature set the aim and the squad only ever
+  // lowered it one step (Bayonne, stature 79 and the tenth-best squad of
+  // fourteen, was asked for the top half before that step). The board now
+  // looks at where its squad ranks in the
+  // league and asks for the first rung of the ladder at or below that place:
+  // the best squad the title, the second the top two, the third and fourth
+  // the top four, the fifth and sixth the playoffs, the seventh the top
+  // half, the rest to stay up, the last two not to finish bottom. The kind
+  // of job can only make the aim easier from there (a club in trouble, an
+  // academy); a giant or a newcomer asks no more than its squad can give.
+  // The squad-rank rung is the board's rule, not the career arc's, so it
+  // stands with the arc switched off too (scripts/careerarcprobe.ts plays the
+  // same world with ARC_OFF on and off and needs every id and score to match;
+  // with the rung behind the arc's switch the two arms' boards read different
+  // aims from week one, and that moved the shared id counter by week 33). Only
+  // the kind of job (SHIFT) is the arc's.
+  const rank = squadRank(state, clubId)
+  if (rank != null) {
+    let r = steps.findIndex(s => s.pos >= rank)
+    if (r < 0) r = steps.length - 1
+    let j = Math.max(0, Math.min(steps.length - 1, r + (ARC_OFF.on ? 0 : Math.max(0, SHIFT[profileOf(state, clubId)]))))
+    // SUCCESS RAISES THE BAR (release2 boardRaise): never asked for less than
+    // his own last season said he could do
+    const raised = raisedRung(state, clubId, steps)
+    if (raised != null && raised < j) j = raised
+    return nameAim(state, clubId, j === i ? base : steps[j], teams)
+  }
+  if (ARC_OFF.on) return nameAim(state, clubId, base, teams)
   let j = Math.max(0, Math.min(steps.length - 1, i + SHIFT[profileOf(state, clubId)]))
   // A BOARD THAT HAS LOOKED AT ITS OWN SQUAD (owner, 1.8.14: "expect a bit
   // less"). Stature alone set the aim, so Leicester's board asked a new man
@@ -159,10 +189,39 @@ export function demandedFinish(state: GameState, clubId: string, teams = 14): { 
   // failure: an engaged manager's board there fell into crisis in 9 seasons of
   // 36 and its lowest point averaged 35, against 4 and 48 on 1.8.13
   // (autopilotprobe). The second-best squad is asked for the top two.
-  const rank = squadRank(state, clubId)
-  const short = rank != null && ((steps[j].pos <= teams / 2 && rank - steps[j].pos >= 2) || (steps[j].pos === 1 && rank > 1))
-  if (short) j = Math.min(steps.length - 1, j + 1)
   return nameAim(state, clubId, j === i ? base : steps[j], teams)
+}
+
+/**
+ * SUCCESS RAISES THE BAR (release2 boardRaise, 2.0.0; overnight test: "Bath,
+ * while winning titles, was asked for 1st, then 2nd, then 6th to 7th", and
+ * Newcastle was asked to stay up after finishing first). The aim followed the
+ * squad's rank alone, which falls as a winning squad ages, so success made
+ * the job easier. Now the manager's own last season in this league with this
+ * club sets a floor: after a top-four finish the board asks for the first
+ * rung at or below one place under it (champions the top two, third the top
+ * four), and after two titles running, the title. A mid-table or worse finish
+ * leaves the squad's rung as it was, and a new club or a new league starts
+ * from the squad. Only for the manager's own club.
+ */
+function raisedRung(state: GameState, clubId: string, steps: { text: string; pos: number }[]): number | null {
+  if (!R2.boardRaise || clubId !== state.userClubId) return null
+  const club = state.clubs[clubId]
+  const mine = (state.mgr?.finishes ?? []).filter(f => f.clubId === clubId && f.leagueId === club?.leagueId)
+  const last = mine.find(f => f.season === state.season - 1)
+  if (!last || last.pos > 4) return null
+  const before = mine.find(f => f.season === state.season - 2)
+  const want = last.pos === 1 && before?.pos === 1 ? 1 : last.pos + 1
+  const r = steps.findIndex(s => s.pos >= want)
+  return r < 0 ? null : r
+}
+
+/** The board's aim for the manager's club as it stands: the one reading every
+ *  screen goes through (the summary, the letters, Home, Finances, the week 2
+ *  call), so none of them can say something different. */
+export function boardAimNow(state: GameState): { text: string; pos: number } {
+  const uc = state.clubs[state.userClubId]
+  return demandedFinish(state, state.userClubId, state.comps[uc?.leagueId ?? '']?.table.length || 14)
 }
 
 /**
@@ -185,16 +244,37 @@ function nameAim(state: GameState, clubId: string, aim: { text: string; pos: num
   return aim
 }
 
-/** Where a club's squad stands in its league on paper: the mean current
- *  ability of its best 23 senior men, ranked. Null outside a league. */
+/**
+ * THE STATURE THE BOARD JUDGES BY (1.9.21, owner 12 Dec: board targets by
+ * the club's strength rank). A board's patience and the weight it gives a
+ * result were read off the club's name alone (rep), so a big name with the
+ * tenth-best squad in its league was judged like a contender every week. The
+ * board now judges by the smaller of the name and what the squad's rank in
+ * its league would make it: the best squad reads 93, the worst 48, in a
+ * straight line. A club whose squad matches its name is judged as before.
+ */
+export function boardStature(state: GameState, clubId: string): number {
+  const club = state.clubs[clubId]
+  const rep = club?.rep ?? 60
+  const n = state.comps[club?.leagueId ?? '']?.teamIds?.length ?? 0
+  const rank = squadRank(state, clubId)
+  if (rank == null || n < 2) return rep
+  return Math.min(rep, 93 - ((rank - 1) / (n - 1)) * 45)
+}
+
+/** A club's squad on paper: the mean current ability of its best 23 senior men. */
+export function squadDepth(state: GameState, id: string): number {
+  const ca = (state.clubs[id]?.players ?? []).map(pid => state.players[pid]).filter(p => p && !p.acad).map(p => p.ca).sort((a, b) => b - a).slice(0, 23)
+  return ca.length ? ca.reduce((a, b) => a + b, 0) / ca.length : 0
+}
+
+/** Where a club's squad stands in its league on paper (squadDepth), ranked.
+ *  Null outside a league. */
 function squadRank(state: GameState, clubId: string): number | null {
   const club = state.clubs[clubId]
   const ids = state.comps[club?.leagueId ?? '']?.teamIds
   if (!club || !ids?.includes(clubId)) return null
-  const depth = (id: string) => {
-    const ca = (state.clubs[id]?.players ?? []).map(pid => state.players[pid]).filter(p => p && !p.acad).map(p => p.ca).sort((a, b) => b - a).slice(0, 23)
-    return ca.length ? ca.reduce((a, b) => a + b, 0) / ca.length : 0
-  }
+  const depth = (id: string) => squadDepth(state, id)
   const mine = depth(clubId)
   return 1 + ids.filter(id => id !== clubId && depth(id) > mine).length
 }

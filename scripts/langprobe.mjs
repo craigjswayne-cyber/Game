@@ -102,7 +102,7 @@ try {
   ok(hit.w >= 44 && hit.h >= 24, 'the dropdown is big enough to tap (native pickers open full-screen on a phone)')
 
   // ---- English first, then the switch -------------------------------------
-  ok((await page.locator('.tagline').innerText()).includes('SILVERWARE'), 'it opens in English on an en-GB device')
+  ok((await page.locator('.tagline').innerText()).includes('NO EXCUSES'), 'it opens in English on an en-GB device') // "Eighty minutes. No excuses." (owner, 15 Dec)
   ok(await page.getAttribute('html', 'lang') === 'en', 'and stamps <html lang="en">')
 
   await page.selectOption('.lang-select', 'fr')
@@ -112,7 +112,7 @@ try {
   await page.waitForTimeout(100)
   const fr = await page.locator('.tagline').innerText()
   say(`  tagline after the switch: "${fr}"`)
-  ok(fr.includes('TROPHÉES'), 'the strapline is French straight away, with no navigation needed')
+  ok(fr.includes('AUCUNE EXCUSE'), 'the strapline is French straight away, with no navigation needed')
   ok(await page.locator('text=Nouvelle carrière').count() === 1, 'and so is the New Career button')
   ok(await page.getAttribute('html', 'lang') === 'fr', 'the document says lang="fr", so a screen reader changes voice')
   ok(await page.locator('.lang-select').inputValue() === 'fr', 'the picker shows which language is on')
@@ -153,7 +153,7 @@ try {
   // ---- and it is remembered ------------------------------------------------
   await page.reload()
   await page.waitForSelector('.tagline')
-  ok((await page.locator('.tagline').innerText()).includes('TROPHÉES'), 'the choice survives a reload')
+  ok((await page.locator('.tagline').innerText()).includes('AUCUNE EXCUSE'), 'the choice survives a reload')
   ok(await page.getAttribute('html', 'lang') === 'fr', 'including the lang attribute on the very first paint')
 
   // ---- a French career: the chrome is translated and still fits ------------
@@ -304,7 +304,8 @@ try {
   // to 26px, with headings that are already abbreviations in English. "Sél" for
   // "Pkd" and "CJ" for "YC" have to fit the same columns, and a heading that
   // wraps costs a row on every one of 42 players.
-  await page.locator('.submenu-item', { hasText: 'Équipe' }).first().click()
+  await page.locator('.submenu-veil').click({ position: { x: 5, y: 5 } })
+  await page.locator('.bottom-nav button[title="Équipe"]').click()
   await page.waitForSelector('.tab-bar')
   const tabs = await page.locator('.tab-bar button').allInnerTexts()
   say(`  squad tabs in French: ${tabs.join(' | ')}`)
@@ -348,10 +349,7 @@ try {
   await page.evaluate(() => localStorage.setItem('rm-lang', 'en'))
   await page.reload()
   await page.waitForSelector('.bottom-nav', { timeout: 15000 })
-  await page.locator('.bottom-nav button[data-group]').first().click()
-  await page.waitForSelector('.submenu')
-  await page.waitForTimeout(400)
-  await page.locator('.submenu-item', { hasText: 'Team' }).first().click()
+  await page.click('.bottom-nav button[title="Team"]')
   await page.waitForSelector('.tab-bar')
   const enCols = await squadHeadings()
   say(`  general columns (en): ${enCols.text.join(' | ')}`)
@@ -392,10 +390,7 @@ try {
   // label tables. Those are the ones that silently stay English, because the
   // screen renders whatever the table holds and no screen-level sweep can see
   // it. So this walks the tabs and looks at what the tables produced.
-  await page.locator('.bottom-nav button[data-group]').first().click()
-  await page.waitForSelector('.submenu')
-  await page.waitForTimeout(400)
-  await page.locator('.submenu-item', { hasText: 'Tactique' }).first().click()
+  await page.click('.bottom-nav button[title="Tactique"]')
   await page.waitForSelector('.tab-bar')
   const tTabs = await page.locator('.tab-bar button').allInnerTexts()
   say(`  tactics tabs: ${tTabs.join(' | ')}`)
@@ -407,7 +402,7 @@ try {
   const roleNames = await page.locator('.modal .club-pick .cname').allInnerTexts()
   say(`  role options: ${roleNames.join(' | ')}`)
   ok(roleNames.some(r => /naturel/i.test(r)), 'the role sheet is French')
-  ok(!roleNames.some(r => /^(Scrummager|Mobile Prop|Jackal|Playmaker)$/i.test(r)), 'and no role kept its English name')
+  ok(!roleNames.some(r => /^(Scrummager|Mobile prop|Jackal|Playmaker)$/i.test(r)), 'and no role kept its English name')  // sentence case since 2.0.0
   await page.locator('.modal-veil').click({ position: { x: 5, y: 5 } }).catch(() => {})
   await page.waitForTimeout(300)
 
@@ -416,21 +411,21 @@ try {
   await page.waitForSelector('.routine-grid')
   const routines = await page.locator('.routine-grid .speech-tile b').allInnerTexts()
   say(`  set-piece calls: ${routines.slice(0, 4).join(' | ')}`)
-  ok(!routines.some(r => /^(Front Ball|Middle Jump|Hold And Feed|Hard Shove)$/i.test(r)), 'the set-piece playbook is French')
+  ok(!routines.some(r => /^(Front ball|Middle jump|Hold and feed|Hard shove)$/i.test(r)), 'the set-piece playbook is French')  // sentence case since 2.0.0
 
   // the bench splits and finisher briefs, from game/bench.ts
   await page.locator('.tab-bar button', { hasText: 'Banc' }).click()
   await page.waitForSelector('.routine-grid')
   const splits = await page.locator('.routine-grid .speech-tile b').allInnerTexts()
   say(`  bench splits: ${splits.join(' | ')}`)
-  ok(!splits.some(x => /^(Five and Three|Six and Two|Four and Four)$/i.test(x)), 'the bench splits are French')
+  ok(!splits.some(x => /^(Five and three|Six and two|Four and four)$/i.test(x)), 'the bench splits are French')  // sentence case since 2.0.0
 
   // the week's preparation, from game/analyst.ts
   await page.locator('.tab-bar button', { hasText: 'Prépa' }).click()
   await page.waitForTimeout(300)
   const prepChips = await page.locator('.preset-chip').allInnerTexts()
   say(`  prep options: ${prepChips.join(' | ')}`)
-  ok(!prepChips.some(x => /Attacking Shapes|Defensive Drills|Conditioning|Recovery Week/i.test(x)), 'the preparation options are French')
+  ok(!prepChips.some(x => /Attacking shapes|Defensive drills|Conditioning|Recovery week/i.test(x)), 'the preparation options are French')  // sentence case since 2.0.0
 
   // the sliders and the opposition read, from game/tactics.ts and philosophy.ts
   await page.locator('.tab-bar button', { hasText: 'Plan de jeu' }).click()
@@ -438,7 +433,7 @@ try {
   await page.waitForSelector('[data-plan-sub="styles"]')
   {
     const styleText = await page.locator('.content').innerText()
-    const eng = ['Attack Style', 'Defence Style', 'Kick and Chase', 'Choke Tackle', 'Strong against', 'Your XV']
+    const eng = ['Attack Style', 'Defence Style', 'Kick and chase', 'Choke tackle', 'Strong against', 'Your XV']  // sentence case since 2.0.0
       .filter(w => styleText.includes(w))
     ok(eng.length === 0, `the attack and defence styles are French${eng.length ? ': ' + eng.join(', ') : ''}`)
   }
@@ -448,8 +443,9 @@ try {
   say(`  first dial: "${sliderText.replace(/\s+/g, ' ').trim().slice(0, 90)}"`)
   ok(!/Forwards \/ pick-and-go|Expansive \/ wide/i.test(sliderText), 'the dials are French')
   const planText = await page.locator('.content').innerText()
-  const engleft = ['All-Out Attack', 'Shut Up Shop', 'Keep It Tight', 'Kick the Corners', 'With the Ball', 'Without the Ball']
-    .filter(w => planText.includes(w))
+  // sentence case since 2.0.0: the English plan names matched without case
+  const engleft = ['All-out attack', 'Shut up shop', 'Keep it tight', 'Kick the corners', 'With the ball', 'Without the ball']
+    .filter(w => planText.toLowerCase().includes(w.toLowerCase()))
   ok(engleft.length === 0, `no English game plan left${engleft.length ? ': ' + engleft.join(', ') : ''}`)
 
   // ---- the day room and match day, the two longest screens in the game -----
@@ -483,7 +479,7 @@ try {
     ok(/Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi/i.test(head), 'the day is named in French')
     ok(/semaine/i.test(head), 'and so is the week line')  // the head is uppercased by CSS
     const dayText = await page.locator('.content, .day-head').first().innerText().catch(() => '')
-    const dayEng = ['The Review', 'The Morning Papers', 'On the wire', 'Treatment Room', 'The market',
+    const dayEng = ['The review', 'The morning papers', 'On the wire', 'Treatment room', 'The market',  // sentence case since 2.0.0
       'The boardroom', 'The training ground', 'Tomorrow', 'Continue']
       // whole words: the French Continue is "Continuer", which contains it
       .filter(w => new RegExp(`\\b${w}\\b`).test(dayText))
@@ -511,8 +507,8 @@ try {
     await page.locator('.tab-bar button', { hasText: 'Avant-match' }).click()
     await page.waitForTimeout(400)
     const brief = await page.locator('main.content').innerText()
-    const briefEng = ['The Stakes', 'The Whistle', 'The Finishers', 'Head to Head', "Assistant's Game Plan",
-      'The Opposite Number', 'Danger Man', 'The book on them', 'Partnerships', 'has the appointment']
+    const briefEng = ['The stakes', 'The Whistle', 'The finishers', 'Head to Head', "Assistant's game plan",  // sentence case since 2.0.0
+      'The opposite number', 'Danger man', 'The book on them', 'Partnerships', 'has the appointment']  // sentence case since 2.0.0
       .filter(w => brief.includes(w))
     ok(briefEng.length === 0, `no English left in the briefing${briefEng.length ? ': ' + briefEng.join(', ') : ''}`)
     ok(/Face à face|Mêlée|Touche/i.test(brief), 'and the head-to-head bars are French')
@@ -530,7 +526,7 @@ try {
     }
     if (await page.locator('.modal .btn.gold').count() && !(await page.locator('.live-wrap').count())) {
       const ready = await page.locator('.modal').innerText()
-      ok(!/Are you ready for the game\?|Not Yet|Take the Field/i.test(ready), 'the ready check is French')
+      ok(!/Are you ready for the game\?|Not yet|Take the field/i.test(ready), 'the ready check is French')  // sentence case since 2.0.0
       await page.locator('.modal .btn.gold').click()
       await page.waitForTimeout(600)
     }
@@ -574,7 +570,8 @@ try {
       ok(!commEng.test(commSeen), `the commentary is French${commEng.test(commSeen) ? ` - found "${(commSeen.match(commEng) ?? [''])[0]}"` : ''}`)
 
       // to full time: Skip, and press through half-time and the hour
-      for (let i = 0; i < 60 && !(await page.locator('.ft-stamp').count()); i++) {
+      // full time is the way on to the results: the stamp went on 17 Dec
+      for (let i = 0; i < 60 && !(await page.locator('.ft-continue').count()); i++) {
         // the injury-wait sheet (1.9.1) holds the match until it is answered
         await answerSheet(page)
         const skip = page.locator('.speed-controls [data-ctl=skip]')
@@ -584,14 +581,12 @@ try {
         }
         await page.waitForTimeout(700)
       }
-      ok(await page.locator('.ft-stamp').count() > 0, 'the match reaches full time')
-      if (await page.locator('.ft-stamp').count()) {
-        const stamp = (await page.locator('.ft-stamp').innerText()).replace(/\s+/g, ' ')
-        say(`  full time: "${stamp.trim()}"`)
-        ok(/VICTOIRE|DÉFAITE|MATCH NUL/i.test(stamp), 'the full-time stamp is French')
+      ok(await page.locator('.ft-continue').count() > 0, 'the match reaches full time')
+      // the full-time report, in French (the victory/defeat stamp went on 17 Dec)
+      if (await page.locator('.ft-continue').count()) {
         const report = await page.locator('.panel-area').innerText()
-        const ftEng = ["Coach's Verdict", 'The Unit Battles', 'Star Player', 'Match Stats',
-          'Continue to Results', 'Player ratings', 'The Two Fixes', 'The Fix']
+        const ftEng = ["Coach's verdict", 'The unit battles', 'Star player', 'Match Stats',  // sentence case since 2.0.0
+          'Continue to results', 'Player ratings', 'The two fixes', 'The fix']  // sentence case since 2.0.0
           .filter(w => report.includes(w))
         ok(ftEng.length === 0, `no English left in the full-time report${ftEng.length ? ': ' + ftEng.join(', ') : ''}`)
       }
@@ -613,7 +608,7 @@ try {
       await page.waitForTimeout(700)
     }
     ok(await page.locator('.bottom-nav').count() > 0, 'the match hands back to the rest of the game')
-    await page.locator('.bottom-nav button[data-group]').nth(1).click()
+    await page.locator('.bottom-nav button[data-group]').first().click()
     await page.waitForSelector('.submenu')
     await page.waitForTimeout(500)
     const about = page.locator('.submenu-item', { hasText: 'propos' })

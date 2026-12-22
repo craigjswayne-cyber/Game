@@ -1,7 +1,7 @@
 import { AdSlot } from '../AdSlot'
 import { useState } from 'react'
 import { useStore } from '../../store'
-import { decisionText, mgrReputation, seasonLabel, squadTrust, trustFactor, trustWord, type GameState } from '../../game/model'
+import { careerTable, decisionText, mgrReputation, seasonLabel, squadTrust, trustFactor, trustWord, type GameState } from '../../game/model'
 import { standing, standingWord } from '../../game/authority'
 import { CHALLENGES } from '../../game/newgame'
 import { nationName } from '../../game/nations'
@@ -55,7 +55,7 @@ export const SPECIALITIES: Speciality[] = [
     id: 'youth', name: 'profile.specYouth', icon: 'paddock',
     desc: 'profile.specYouthDesc',
     earned: g => Object.values(g.players).filter(p =>
-      p.clubId === g.userClubId && p.youth && (p.stats.apps > 0 || p.career.some(c => c.apps > 0))).length >= 5,
+      p.clubId === g.userClubId && p.youth && (p.stats.apps > 0 || careerTable(p).some(c => c.apps > 0))).length >= 5,
     hint: 'profile.specYouthHint',
   },
   {

@@ -33,13 +33,13 @@ for (let attempt = 1; attempt <= 5; attempt++) {
   await page.click('text=New Career'); await page.click('text=English Premier Division')
   await page.click('.tile >> text=Leicester'); await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'T'); await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.locator('.tut-box').or(page.locator('.bottom-nav')).first().waitFor({ timeout: 20000 })
   if (await page.locator('.tut-box').count()) await page.click('.tut-close .btn')
-  for (let i = 0; i < 15 && !(await page.locator('text="Kick Off"').count()); i++) { await page.evaluate(() => { const s = window.rugbyStore; s.setState({ lastAdvanceAt: 0 }); for (const q of s.getState().game.press) q.answered = true; s.getState().continueWeek() }); await page.waitForTimeout(600) }
-  await page.locator('text="Kick Off"').first().click()
-  try { await page.locator('.talk-modal').waitFor({ timeout: 3000 }); await page.click('.talk-modal .speech-tile >> nth=0') } catch {}
-  try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"') } catch {}
+  for (let i = 0; i < 15 && !(await page.locator('text="Kick off"').count()); i++) { await page.evaluate(() => { const s = window.rugbyStore; s.setState({ lastAdvanceAt: 0 }); for (const q of s.getState().game.press) q.answered = true; s.getState().continueWeek() }); await page.waitForTimeout(600) }  // sentence case since 2.0.0
+  await page.locator('text="Kick off"').first().click()  // sentence case since 2.0.0
+  try { await page.locator('.talk-modal').waitFor({ timeout: 3000 }); await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch {}
+  try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch {}  // sentence case since 2.0.0
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   await page.waitForTimeout(1500)
   const clean = await page.evaluate(() => {

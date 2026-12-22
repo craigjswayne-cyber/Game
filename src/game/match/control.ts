@@ -4,7 +4,7 @@
 import type { GameState, Player } from '../model'
 import { trustFactor } from '../model'
 import { standing } from '../authority'
-import { archetypeOf, loudestDial } from '../oppcoach'
+import { R2 } from '../release2'
 import { HT_TONES, PRE_CARRY, PRE_TONES, hotShare, logPreTalk, roomVerdict, silenceReads, silenceWeight, talkFactor, talkReads, talkSetting, type HtTone, type PreTone, type TalkRead, type TalkSetting } from '../teamtalk'
 import { t, tIn } from '../i18n'
 import { hashString } from '../rng'
@@ -15,8 +15,13 @@ import { COVER_ATT, COVER_DEF, applyBrief, benchTank, forcedSwitchCost, frontRow
 import { simTick } from './tick'
 import { blowFullTime, blowHalfTime } from './finalize'
 import { cameOn, fieldChanged, recomputeSideUnits } from './field'
-import { type SideCtx, layer } from './side'
+import { type SideCtx, layer, usedUp } from './side'
 import { type LiveCtx, pushLine, userDials } from './live'
+import { rotateLine } from './commentary'
+import { PEN_ASK } from './lines'
+import { snapStats } from './compstats'
+import { stirDice } from './day'
+import { AI_ADAPT, aiAdapt, legacyShift } from './aiadapt'
 
 /**
  * Send on the manager's choice for one of his injured men (1.9.1, injWait).
@@ -35,13 +40,14 @@ export function coverInjury(state: GameState, ctx: LiveCtx, hurtId: number, inId
     if (!c || c.injury || c.bans > 0 || slot < 15 || side.onPitch.has(inId) || side.binned.has(inId) || side.sentOff?.has(inId)) return t('touch.notAvailable')
     // a man already replaced may only come back as a front-rower for a
     // front-rower, and only when the bench has nobody else (Law 3.35)
-    if (side.ratings.has(inId) && !(isFrontRower(c) && isFrontRower(p) && !pickBenchSub(state, side, hurtId))) return t('touch.notAvailable')
+    if (usedUp(side, inId) && !(isFrontRower(c) && isFrontRower(p) && !pickBenchSub(state, side, hurtId))) return t('touch.notAvailable')
     if (!isFrontRower(c) && needsFrontRower(state, side, hurtId)) return t('touch.frontRowOnly')
     chosen = c
   }
   ctx.injWait = ctx.injWait!.filter(x => x !== w)
   side.short -= 1
   sendOnForInjury(state, ctx, side, p, w.min, chosen)
+  stirDice(ctx, `inj|${hurtId}|${chosen?.id ?? ''}`)
   return ''
 }
 
@@ -54,7 +60,7 @@ function flushAsk(state: GameState, ctx: LiveCtx): void {
   if (!a) return
   ctx.askLine = null
   const side = a.home ? ctx.home : ctx.away
-  pushLine(state, ctx, a.min, 'SUB', side, 'comm.penKickableAsk', { team: teamShort(state, side.teamId) })
+  pushLine(state, ctx, a.min, 'SUB', side, 'comm.penKickableAsk', { team: teamShort(state, side.teamId), ...(ctx.detail ? { ask_k: rotateLine(ctx, PEN_ASK, 'ask_k') } : {}) })
   const e = ctx.detail ? ctx.events[ctx.events.length - 1] : undefined
   if (e && e.k === 'comm.penKickableAsk' && ctx.decision?.fld != null) e.fld = Math.round(ctx.decision.fld)
 }
@@ -71,9 +77,16 @@ export function stepTick(state: GameState, ctx: LiveCtx): 'play' | 'HT' | 'BRK' 
   ctx.whistleAt = null
   // the dials the second half kicks off with, against the half-time read
   if (ctx.tick === 10 && ctx.htEv && !ctx.shDials) ctx.shDials = userDials(state, ctx)
+  // every man's figures as the ball is first kicked, for the competition's
+  // share of them at full time (1.9.21, compstats.ts). No draw.
+  if (ctx.tick === 0) snapStats(state, ctx)
+  // the AI coaches look at the game before the tick is played (aiadapt.ts):
+  // a change made at the stoppage just gone is in front of them, and the
+  // line saying what they change is the first of the minutes it changes
+  if (AI_ADAPT.mode === 'new') aiAdapt(state, ctx)
   simTick(state, ctx, ctx.tick)
   ctx.tick += 1
-  aiTacticShift(state, ctx)
+  if (AI_ADAPT.mode === 'old') legacyShift(state, ctx)
   // THE ASK IS THE LAST LINE OF THE TICK (1.9.15). It was written before the
   // other dugout's late change and the hour mark, so a call asked around the
   // hour had "the coach shuts up shop" or the 60' line after it, and the
@@ -110,72 +123,6 @@ export function stepTick(state: GameState, ctx: LiveCtx): 'play' | 'HT' | 'BRK' 
   return 'play'
 }
 
-/** The opposite number is not a statue: an AI side chasing the game opens
- *  up; an AI side protecting a lead late shuts up shop. Once per match. */
-function aiTacticShift(state: GameState, ctx: LiveCtx) {
-  for (const side of [ctx.home, ctx.away]) {
-    if (side.isUser) continue
-    const opp = side === ctx.home ? ctx.away : ctx.home
-    const diff = side.score - opp.score
-    const min = ctx.tick * 4
-    const coach = state.clubs[side.teamId]?.coach
-    const who = coach ?? `The ${teamShort(state, side.teamId)} coach`
-    // THE REACTIVE DUGOUT (pillar 2): a reactive-archetype coach who is being
-    // hurt reads the loudest thing the user is doing and counters it from the
-    // touchline - at most twice, each counter a trade rather than a free
-    // upgrade, and deterministic on the state of the match. He reads the
-    // scoreboard and the picture in front of him, not the tendency file.
-    if (opp.isUser && archetypeOf(side.teamId, state.clubs[side.teamId]?.rep ?? 78) === 'reactive' && (side.reacted ?? 0) < 2) {
-      const window = (side.reacted ?? 0) === 0 ? ctx.tick >= 5 && diff <= -5 : ctx.tick >= 14 && diff <= -10
-      if (window) {
-        const loud = loudestDial(state.clubs[opp.teamId]?.tactic ?? { style: 50, tempo: 50, kicking: 50, aggression: 50 })
-        if (loud) {
-          side.reacted = (side.reacted ?? 0) + 1
-          // `what` and `how` are the two halves of a sentence and each is a
-          // key: a French coach cannot see the problem in English.
-          const say = (what: string, how: string) => pushLine(state, ctx, min, 'SUB', side, 'comm.coachSees',
-            { who, what_k: what, how_k: how, team: teamShort(state, side.teamId) })
-          if (loud.dial === 'style' && loud.v > 50) {
-            layer(side, 'defence', 1.05); layer(side, 'breakdown', 0.96)
-            say('comm.seesWidth', 'comm.doesWidth')
-          } else if (loud.dial === 'style') {
-            layer(side, 'breakdown', 1.06); layer(side, 'defence', 0.97)
-            say('comm.seesMiddle', 'comm.doesMiddle')
-          } else if (loud.dial === 'kicking' && loud.v > 50) {
-            layer(side, 'defence', 1.04); layer(side, 'attack', 0.97)
-            say('comm.seesAerial', 'comm.doesAerial')
-          } else if (loud.dial === 'tempo' && loud.v > 50) {
-            layer(side, 'tempo', 0.92); layer(side, 'defence', 1.03)
-            say('comm.seesPace', 'comm.doesPace')
-          } else if (loud.dial === 'aggression' && loud.v > 50) {
-            layer(side, 'card', 0.85); layer(side, 'breakdown', 1.03)
-            say('comm.seesPhysical', 'comm.doesPhysical')
-          } else {
-            // a quiet, conservative habit: press it
-            layer(side, 'tempo', 1.08); layer(side, 'defence', 0.98)
-            say('comm.seesPassive', 'comm.doesPassive')
-          }
-        }
-      }
-    }
-    if (side.shifted) continue
-    if (ctx.tick >= 12 && diff <= -10) {
-      side.shifted = true
-      layer(side, 'attack', 1.06)
-      layer(side, 'defence', 0.95)
-      layer(side, 'tempo', 1.14)
-      layer(side, 'card', 1.15)
-      pushLine(state, ctx, min, 'SUB', side, 'comm.coachChases', { who, team: teamShort(state, side.teamId) })
-    } else if (ctx.tick >= 16 && diff >= 10) {
-      side.shifted = true
-      layer(side, 'defence', 1.05)
-      layer(side, 'attack', 0.94)
-      layer(side, 'tempo', 0.88)
-      pushLine(state, ctx, min, 'SUB', side, 'comm.coachManages', { who, team: teamShort(state, side.teamId) })
-    }
-  }
-}
-
 /** Play through to the next natural stop (HT, 60' or FT).
  *  Any pending touchline decision is auto-resolved (take the points). */
 export function playSegment(state: GameState, ctx: LiveCtx) {
@@ -200,7 +147,7 @@ export function playHalf(state: GameState, ctx: LiveCtx) {
  *  so the room the manager reads is the room the engine hears. */
 function talkSettingFor(state: GameState, ctx: LiveCtx, mine: SideCtx, opp: SideCtx, margin?: number): TalkSetting {
   return talkSetting(paperOverall(state, mine.teamId, mine.lineup), paperOverall(state, opp.teamId, opp.lineup),
-    mine === ctx.home, !!ctx.fx.stage || ctx.derby, margin)
+    mine === ctx.home, !!ctx.fx.stage || ctx.derby, margin, ctx.fx.compId === 'fr')
 }
 
 /** How much of the room is listening, 0..1: trust earned here times the
@@ -240,6 +187,7 @@ function landTalk(state: GameState, ctx: LiveCtx, side: SideCtx, reads: TalkRead
 export function applyPreTalk(state: GameState, ctx: LiveCtx, kind: PreTone): string {
   if (ctx.preTalk) return t('touch.speechMade')
   ctx.preTalk = kind
+  stirPreMatch(state, ctx, kind)
   // an id from a build that offered a tone this one does not: heard as
   // nothing, which is what the old switch did with it
   if (!PRE_TONES.includes(kind)) return ''
@@ -269,6 +217,15 @@ export function openDressingRoom(state: GameState, ctx: LiveCtx, kind: PreTone |
     state.preTalkLog = logPreTalk(state.preTalkLog, true)
     return msg
   }
+  // A FRIENDLY (release2 talkReact): leaving the room to itself before a
+  // pre-season run-out is no neglect, so it is not counted with the others
+  if (R2.talkReact && ctx.fx.compId === 'fr') {
+    stirPreMatch(state, ctx, null)
+    return null
+  }
+  // nothing said: the side and the plan still stir the dice (a talk does it
+  // in applyPreTalk, which every door to a match with words passes through)
+  stirPreMatch(state, ctx, null)
   // this silence counted with the ones before it, past the two a room forgives
   const k = silenceWeight(logPreTalk(state.preTalkLog, false))
   let msg: string | null = null
@@ -288,6 +245,25 @@ export function openDressingRoom(state: GameState, ctx: LiveCtx, kind: PreTone |
   return msg
 }
 
+/**
+ * THE DICE ARE THROWN AFTER THE TEAM IS PICKED (1.9.21, feedback of 8 Dec
+ * 2026: "if you make a change before, you already know who gets the
+ * yellow"). The manager's match was played on dice fixed by the career and
+ * the week (matchRng) and by the tick (incRng), whatever he did: a different
+ * XV, a different plan or a different talk met the same rolls, so the same
+ * man walked for the same card in the same minute. The side he sends out,
+ * the four dials and the words he says now stir the dice before the first
+ * one is thrown. A resumed match replays the same, because the pre-match
+ * save holds the same sheet and dials and the record holds the talk.
+ */
+function stirPreMatch(state: GameState, ctx: LiveCtx, kind: PreTone | null | undefined) {
+  const mine = ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.userSideId === ctx.away.teamId ? ctx.away : null
+  if (!mine) return
+  const tac = state.clubs[mine.teamId]?.tactic
+  const dials = tac ? `${tac.style}|${tac.tempo}|${tac.kicking}|${tac.aggression}|${tac.defLine ?? ''}|${tac.defWidth ?? ''}|${tac.kickStyle ?? ''}|${tac.ruckContest ?? ''}` : ''
+  stirDice(ctx, `pre|${kind ?? ''}|${mine.lineup.slice(0, 23).join(',')}|${dials}`)
+}
+
 /** Half-time team talk for the user's side. One per match. Read against the
  *  scoreline, and against whatever the pre-match talk left in each man; part
  *  of the pre-match reaction is still in the legs (PRE_CARRY). */
@@ -300,10 +276,11 @@ export function applyTeamTalk(state: GameState, ctx: LiveCtx, kind: HtTone): str
   const opp = mine === ctx.home ? ctx.away : ctx.home
   const s = talkSettingFor(state, ctx, mine, opp, mine.score - opp.score)
   // the men still in it: anyone already replaced has nothing left to give
-  const ids = mine.lineup.slice(0, 23).filter((id): id is number => id != null && (mine.onPitch.has(id) || !mine.ratings.has(id)))
+  const ids = mine.lineup.slice(0, 23).filter((id): id is number => id != null && (mine.onPitch.has(id) || !usedUp(mine, id)))
   const reads = talkReads(state, ids, s, kind, ctx.fx.id, talkListen(state), mine.talkShift)
   ctx.htReads = reads
   landTalk(state, ctx, mine, reads, PRE_CARRY, kind === 'fire', s.exp)
+  stirDice(ctx, `ht|${kind}`)
   return talkLine(state, ctx, kind, 'ht', roomVerdict(reads))
 }
 
@@ -338,7 +315,7 @@ export function makeSubstitution(state: GameState, ctx: LiveCtx, outId: number, 
   // tank. The MatchDay screen never offered him, but the rule belongs in the
   // engine, where every caller meets it. The sin bin and the HIA bring men
   // back through their own paths, not this one.
-  if (!pin || pin.injury || mine.ratings.has(inId)) return t('touch.notAvailable')
+  if (!pin || pin.injury || usedUp(mine, inId)) return t('touch.notAvailable')
   // only a man on the bench, and only one who is allowed to play (1.6.3: the
   // call accepted any id, so a suspended man or a man not in the 23 could come
   // on if a caller named him, scripts/qa/banned.ts)
@@ -351,9 +328,12 @@ export function makeSubstitution(state: GameState, ctx: LiveCtx, outId: number, 
   if (slotIn >= 0) mine.lineup[slotIn] = outId
   mine.onPitch.delete(outId)
   mine.onPitch.add(inId)
+  // an HIA stand-in coming back keeps the legs he left with (cameOn then
+  // takes him off the stood-down list: replaced again, he is done)
+  const stood = !!mine.hiaStood?.has(inId)
   cameOn(mine, inId, Math.min(79, Math.max(1, ctx.lastMin)))
   if (!mine.ratings.has(inId)) mine.ratings.set(inId, 6)
-  mine.energy.set(inId, benchTank(pin))
+  mine.energy.set(inId, stood ? mine.energy.get(inId) ?? benchTank(pin) : benchTank(pin))
   ctx.subsUsed += 1
   fieldChanged(state, ctx, mine, ctx.lastMin)
   const min = Math.min(79, Math.max(1, ctx.lastMin))
@@ -373,6 +353,7 @@ export function makeSubstitution(state: GameState, ctx: LiveCtx, outId: number, 
   ctx.subStack = [...(ctx.subStack ?? []), ctx.lastSub]
   pushLine(state, ctx, min, 'SUB', mine, 'comm.subFromBench',
     { on: pin.name, off: pout.name, brief_k: brief ?? 'common.nothing' }, pin.id)
+  stirDice(ctx, `sub|${outId}|${inId}`)
   return t('touch.willComeOn', { on: pin.name, off: pout.name })
 }
 
@@ -396,7 +377,7 @@ export function swapInjuryCover(state: GameState, ctx: LiveCtx, onId: number, in
   const pon = state.players[onId]
   const pin = state.players[inId]
   if (slotOn < 0 || slotOn > 14 || !pon || !mine.onPitch.has(onId)) return t('touch.notOnPitch')
-  if (!pin || pin.injury || mine.onPitch.has(inId) || mine.ratings.has(inId)) return t('touch.notAvailable')
+  if (!pin || pin.injury || mine.onPitch.has(inId) || usedUp(mine, inId)) return t('touch.notAvailable')
   // ONLY THE INJURY'S COVER. A starter has no "comes on" line for the check
   // below to find, so he could be swapped off here for free, outside the
   // count, with his mark wiped, and come back later as a fresh replacement.
@@ -503,6 +484,7 @@ export function swapInjuryCover(state: GameState, ctx: LiveCtx, onId: number, in
     pushLine(state, ctx, min, 'SUB', mine, 'comm.subChangeOfPlan',
       { on: pin.name, off: pon.name, brief_k: brief ?? 'common.nothing' }, pin.id)
   }
+  stirDice(ctx, `cover|${onId}|${inId}`)
   return t('touch.takesShirtInstead', { on: pin.name, off: pon.name })
 }
 
@@ -519,7 +501,7 @@ function swapHiaCover(state: GameState, ctx: LiveCtx, mine: SideCtx, onId: numbe
   const pin = state.players[inId]
   const hurt = state.players[h.pid]
   if (!pon || !mine.onPitch.has(onId)) return t('touch.notOnPitch')
-  if (!pin || pin.injury || mine.onPitch.has(inId) || mine.ratings.has(inId) || mine.lineup.indexOf(inId) < 15) return t('touch.notAvailable')
+  if (!pin || pin.injury || mine.onPitch.has(inId) || usedUp(mine, inId) || mine.lineup.indexOf(inId) < 15) return t('touch.notAvailable')
   if (h.upTo == null || h.atTick == null || ctx.tick !== h.atTick) return t('touch.tooLateToUndo')
   for (let i = h.upTo; i < ctx.events.length; i++) {
     if (ctx.events[i].playerId === onId) return t('touch.tooLateToUndo')
@@ -544,6 +526,7 @@ function swapHiaCover(state: GameState, ctx: LiveCtx, mine: SideCtx, onId: numbe
     hl.text = tIn('en', hl.k, hl.v as Record<string, string | number>)
   }
   fieldChanged(state, ctx, mine, ctx.lastMin)
+  stirDice(ctx, `cover|${onId}|${inId}`)
   return t('touch.takesShirtInstead', { on: pin.name, off: pon.name })
 }
 
@@ -607,6 +590,7 @@ export function undoSubstitution(state: GameState, ctx: LiveCtx, inId0?: number)
   const min = Math.min(79, Math.max(1, ctx.lastMin))
   pushLine(state, ctx, min, 'SUB', mine, pin ? 'comm.subUndoneNamed' : 'comm.subUndone',
     { off: pout.name, on: pin?.name ?? '' }, pout.id)
+  stirDice(ctx, `undo|${pout.id}|${pin?.id ?? ''}`)
   return t('touch.staysOn', { player: pout.name })
 }
 
@@ -632,6 +616,7 @@ export function swapShirts(state: GameState, ctx: LiveCtx, aId: number, bId: num
   const min = Math.min(79, Math.max(1, ctx.lastMin))
   pushLine(state, ctx, min, 'SUB', mine, 'comm.shirtSwap',
     { team: teamShort(state, mine.teamId), a: pa.name, b: pb.name }, pa.id)
+  stirDice(ctx, `swap|${aId}|${bId}`)
   return t('touch.swapPositions', { a: pa.name, b: pb.name })
 }
 
@@ -639,4 +624,9 @@ export function swapShirts(state: GameState, ctx: LiveCtx, aId: number, bId: num
 export function applyTacticsChange(state: GameState, ctx: LiveCtx) {
   const mine = ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away
   recomputeSideUnits(state, ctx, mine)
+  // the club's dials are a recorded command (store liveTactics, resume.ts
+  // 'dials'), so they stir the dice the same way live and on a reload; a
+  // Test's plan is not recorded, and stirring for it would part the two
+  const tac = ctx.userSideId === state.userClubId ? state.clubs[state.userClubId]?.tactic : undefined
+  if (tac) stirDice(ctx, `dials|${tac.style}|${tac.tempo}|${tac.kicking}|${tac.aggression}`)
 }

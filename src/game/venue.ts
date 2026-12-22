@@ -53,8 +53,12 @@ import { climateOf, distanceKm, tzShift, venueOf, warmth, type Venue } from './g
  *  into the compact domestic tiers (Pro D2 sixteen, National One and the
  *  Championship fourteen each), so the average trip got shorter and the old
  *  centre left the mean edge at 0.99975, outside venueprobe's tolerance.
- *  Re-measured by venueprobe on the new world, as the 1.8.0 change was. */
-export const RAW_MEAN = 0.0778
+ *  Re-measured by venueprobe on the new world, as the 1.8.0 change was.
+ *
+ *  0.0778 to 0.0735 for 1.9.19 (3 Dec 2026): the Welsh Super Division is ten
+ *  clubs within a few hours of each other, 90 short trips a season, and the
+ *  mean edge sat at 0.99978. Same remedy, measured the same way. */
+export const RAW_MEAN = 0.0735
 
 /** How far the home edge is allowed to swing either side of its old flat value.
  *  0.05 puts the highveld near 8.9 per cent and a local derby near 5.6, against

@@ -14,9 +14,11 @@
  * estimated them, what the file says the man is good and poor at, the price,
  * and what to do about him.
  *
- * The same body is the Transfer Centre's Scouting tab, so the two can never
- * disagree; this page is the door to it from the Hub.
+ * Since 21 Dec this is the only scouting page: the Transfer Centre's old
+ * Scouting tab and the World menu's Scouting Agency both open it (see the
+ * default export below).
  */
+import { R2 } from '../../game/release2'
 import { useEffect, useState } from 'react'
 import { useStore } from '../../store'
 import { clubCode, fmtMoney, fmtWage, newsBody, newsSubject, POS_ORDER, weekDate, weeksBetween100, type GameState, type Player, type Pos } from '../../game/model'
@@ -35,6 +37,8 @@ import AttrGrid, { bestInShirt } from '../AttrGrid'
 import { offerFocus, tabFocus } from './PlayerScreen'
 import { rowNav } from '../rowNav'
 import { Veil } from '../Veil'
+import { useVisitState } from '../visitState'
+import { AgencyList } from './Agency'
 
 /** The verdict's colour, the same ladder the old table used. */
 const gradeColour = (g: number) =>
@@ -210,7 +214,7 @@ export function ScoutSheet({ playerId, onClose }: { playerId: number; onClose: (
       <div className="card scout-facts">
         <div className="scout-fact"><span className="muted">{t('scouting.current')}</span><Stars ca={rec || shownCa(game, p) != null ? cur : null} /></div>
         <div className="scout-fact"><span className="muted">{t('scouting.potential')}</span><Stars ca={pot} /></div>
-        {!ours && <div className="scout-fact"><span className="muted">{t('scouting.value')}</span><b>{t('scouting.about', { fee: fmtMoney(seenValue(game, p)) })}</b></div>}
+        {!ours && <div className="scout-fact"><span className="muted">{t('scouting.value')}</span><b>{p.clubId == null && R2.fixFreeAgent ? fmtMoney(0) : t('scouting.about', { fee: fmtMoney(seenValue(game, p)) })}</b></div>}
         <div className="scout-fact"><span className="muted">{t('scouting.wage')}</span><b>{fmtWage(p.wage)}{t('common.perWeek')}</b></div>
         <div className="meta muted" style={{ fontSize: '0.6875rem', marginTop: 4 }}>{t(rec ? 'scouting.starsNote' : 'scouting.starsFile')}</div>
       </div>
@@ -262,7 +266,7 @@ export function ScoutSheet({ playerId, onClose }: { playerId: number; onClose: (
 }
 
 /** The men on the shortlist, as the same rows. */
-function ShortlistRows({ onOpen }: { onOpen: (id: number) => void }) {
+export function ShortlistRows({ onOpen }: { onOpen: (id: number) => void }) {
   const game = useStore(s => s.game)!
   const men = game.shortlist.map(id => game.players[id]).filter(Boolean)
   if (!men.length) return null
@@ -446,16 +450,15 @@ function ScoutReports() {
   )
 }
 
-/** The whole of scouting: the verdicts, the shortlist, the brief, the
- *  network's assignment and the filed reports. The Transfer Centre's Scouting
- *  tab shows a short preview of the verdicts and the rest of the same body. */
-export function ScoutingBody({ initial, preview }: { initial?: number; preview?: boolean }) {
+/** The whole of your own scouting: the verdicts, the watch list, the
+ *  shortlist, the brief, the network's assignment and the filed reports. */
+export function ScoutingBody({ initial }: { initial?: number }) {
   const [open, setOpen] = useState<number | null>(initial ?? null)
   useEffect(() => { if (initial != null) setOpen(initial) }, [initial])
   return (
     <>
-      <ScoutRecList onOpen={setOpen} limit={preview ? 3 : undefined} />
-      {!preview && <WatchRows onOpen={setOpen} />}
+      <ScoutRecList onOpen={setOpen} />
+      <WatchRows onOpen={setOpen} />
       <ShortlistRows onOpen={setOpen} />
       <ScoutCommission />
       <ScoutAssignment />
@@ -465,11 +468,25 @@ export function ScoutingBody({ initial, preview }: { initial?: number; preview?:
   )
 }
 
-export default function Scouting({ initial }: { initial?: number }) {
+export type ScoutTab = 'scouts' | 'seniors' | 'kids'
+
+/** SCOUTING IN ONE PLACE (owner, 21 Dec: "Check across the whole game for
+ *  duplicated pages. Scouting for example should be together"). There were
+ *  three doors to three pages: Scouting on the Hub, a cut-down copy of it as a
+ *  tab of the Transfer Centre, and the Scouting Agency's world rankings on the
+ *  World menu. One page now, three tabs: your own scouts, the world rankings
+ *  and the wonderkids. The Transfer Centre and the World menu are doors to it. */
+export default function Scouting({ initial, tab: startTab }: { initial?: number; tab?: ScoutTab }) {
   useStore(s => s.tick)
+  const [tab, setTab] = useVisitState<ScoutTab>('stab', startTab ?? 'scouts')
   return (
     <>
-      <ScoutingBody initial={initial} />
+      <div className="tab-bar">
+        <button className={tab === 'scouts' ? 'active' : ''} onClick={() => setTab('scouts')}>{t('scouting.tabScouts')}</button>
+        <button className={tab === 'seniors' ? 'active' : ''} onClick={() => setTab('seniors')}>{t('world.agWorldRankings')}</button>
+        <button className={tab === 'kids' ? 'active' : ''} onClick={() => setTab('kids')}>{t('world.agWonderkids')}</button>
+      </div>
+      {tab === 'scouts' ? <ScoutingBody initial={initial} /> : <AgencyList tab={tab} />}
       <div className="spacer" />
     </>
   )

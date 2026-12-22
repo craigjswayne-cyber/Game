@@ -90,10 +90,10 @@ try {
       await overflowOn(p, `${lang} ${where}`, tabsOnly)
     }
     await at('agency', 'Senior Rankings')
-    await at('agency', 'Wonderkids', 1)
+    await at('agency', 'Wonderkids', 2) // the rankings are tabs 1 and 2 of the Scouting page now (page audit, 21 Dec)
     await at('dreamteam', 'Team of the Week')
     await at('tables', 'Competitions')
-    await at('transfers', 'Transfer Centre')
+    await at('transfers', 'Transfer centre')  // sentence case since 2.0.0
     await at('squad', 'Squad')
     // the four player tables behind the team sheet (1.9.4, DataTable)
     await at('squad', 'Squad General Info', 1)

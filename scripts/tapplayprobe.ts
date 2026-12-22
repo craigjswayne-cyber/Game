@@ -65,7 +65,7 @@ function setUp(g: GameState, me: Club, opp: Club, a: Arm) {
 }
 /** a kickable penalty five metres out, tapped, with the tap's roll at `u`:
  *  did it score, and how many draws did the whole answer take */
-function tapAt(fxi: number, a: Arm, u: number) {
+function tapAt(fxi: number, a: Arm, u: number, out = 5) {
   const g = structuredClone(BASE)
   const fx = g.fixtures.find(f => f.id === FXS[fxi].id)!
   const me = g.clubs[ME], opp = g.clubs[fx.homeId === ME ? fx.awayId : fx.homeId]
@@ -76,7 +76,7 @@ function tapAt(fxi: number, a: Arm, u: number) {
   ctx.rng = () => { draws++; if (first) { first = false; return u } return base() }
   const home = ctx.home.teamId === ME
   const side = home ? ctx.home : ctx.away
-  const fld = home ? 95 : 5
+  const fld = home ? 100 - out : out
   ctx.field = fld
   ctx.decision = { kind: 'penalty', min: 30, fld }
   const before = side.score
@@ -118,7 +118,10 @@ console.log(`  on average: the right play +${pct(mean(pos))}, the wrong one ${pc
 
 console.log('\n--- 3. no new draws\n')
 {
-  const out = [0.999, 0.001].map(u => ['', ...TAPS.map(m => m.id)].map(pen => tapAt(1, { def: 'rush', pen: pen || undefined }, u)))
+  // ten metres out: inside SIEGE.tapTo (six) a share of the same roll is a
+  // goal-line siege (release2 goalSiege, siege.ts), and its try is the
+  // siege's, named as one; the play's own try is the open tap's
+  const out = [0.999, 0.001].map(u => ['', ...TAPS.map(m => m.id)].map(pen => tapAt(1, { def: 'rush', pen: pen || undefined }, u, 10)))
   ok(out.every(row => row.every(x => x.draws === row[0].draws)), `the tap takes the dice as often with a play or without (missed: ${out[0].map(x => x.draws).join('/')} draws; scored: ${out[1].map(x => x.draws).join('/')})`)
   ok(out[1].every(x => x.scored), 'and a roll under the chance scores every way')
   const named = out[1].slice(1)
@@ -173,7 +176,12 @@ function migratePlaybookOn(t: Club['tactic']) {
 // ------------------------------------------------------------------ 5
 console.log('\n--- 5. over a match, always tapping\n')
 {
-  const N = 120
+  // 480, NOT 120 (1.9.19). Half the seeds are skipped, so 120 was 60 paired
+  // matches, and the gap between the right play and the wrong one is a
+  // fraction of a point a match: 60 pairs is a coin toss, and the world
+  // re-dealt by the Welsh Super Division landed it tails (-1.98 against
+  // +0.55). Over 240 pairs on the same world it reads +0.70 against +0.49.
+  const N = 480
   const right: Record<string, string> = {}, wrong: Record<string, string> = {}
   for (const m of TAPS) { right[m.beats[0]] = m.id; wrong[m.weak[0]] = m.id }
   const pts = { right: [] as number[], wrong: [] as number[], none: [] as number[] }

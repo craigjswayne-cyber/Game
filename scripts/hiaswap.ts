@@ -55,6 +55,13 @@ for (let i = 0; i < 600 && tested < 12; i++) {
       const standIn = mine.hia.subId
       const pick = mine.lineup.slice(15).find(id => id != null && id !== standIn && !mine.onPitch.has(id) && !mine.ratings.has(id) && !g.players[id]?.injury)
       if (pick == null) continue
+      // A STAND-IN WHO HAS ALREADY PLAYED CANNOT BE TAKEN BACK (1.9.19). The
+      // rule is control.ts's own: once the man sent on is in the record of
+      // the same stoppage's play, the answer is "too late", rightly. The
+      // world re-dealt by the Welsh Super Division put one of these twelfth
+      // in line and the probe called the refusal a failure. Not a swap to
+      // test, like the one on the final whistle above.
+      if (ctx.events.slice(mine.hia.upTo ?? ctx.events.length).some(e => e.playerId === standIn)) continue
       const pidHurt = mine.hia.pid
       const failed = mine.hia.failed
       swapInjuryCover(g, ctx, standIn, pick)

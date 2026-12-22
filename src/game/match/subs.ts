@@ -6,7 +6,7 @@ import { effAt } from '../attributes'
 import { SPLIT_BY_ID, briefForSeat, isForward } from '../bench'
 import { teamShort } from './selection'
 import { cameOn, fieldChanged } from './field'
-import { type SideCtx, layer } from './side'
+import { type SideCtx, layer, usedUp } from './side'
 import { type LiveCtx, pushLine } from './live'
 
 /** AI (and injury-forced) bench management: tired starters are replaced. */
@@ -16,7 +16,7 @@ import { type LiveCtx, pushLine } from './live'
 export function pickBenchSub(state: GameState, side: SideCtx, outId: number): Player | null {
   const bench = side.lineup.slice(15)
     .map(id => id != null ? state.players[id] : null)
-    .filter((s): s is Player => !!s && !side.onPitch.has(s.id) && !s.injury && !side.ratings.has(s.id))
+    .filter((s): s is Player => !!s && !side.onPitch.has(s.id) && !s.injury && !usedUp(side, s.id))
   if (!bench.length) return null
   const slot = side.lineup.indexOf(outId)
   if (slot >= 0 && slot < 15) {
@@ -56,7 +56,7 @@ export function needsFrontRower(state: GameState, side: SideCtx, outId: number, 
   if (slot < 0 || slot > 2) return false
   if (alsoId != null && isFrontRower(state.players[alsoId])) return true
   for (const id of side.lineup.slice(15)) {
-    if (id == null || side.onPitch.has(id) || side.ratings.has(id) || side.binned.has(id)) continue
+    if (id == null || side.onPitch.has(id) || usedUp(side, id) || side.binned.has(id)) continue
     const p = state.players[id]
     if (p && !p.injury && p.bans === 0 && isFrontRower(p)) return true
   }
@@ -290,6 +290,7 @@ export function checkFrontRow(state: GameState, ctx: LiveCtx, side: SideCtx, min
   layer(home, 'scrum', homeF)
   layer(away, 'scrum', awayF)
   ctx.uncontested = true
+  ctx.uncontestedBy = [side.teamId]
   ctx.uncontestedUndo = cause === 'yellow' ? { home: homeF, away: awayF } : null
   pushLine(state, ctx, min, 'SUB', side, 'comm.uncontestedNow', { team: teamShort(state, side.teamId), player: lost.name }, lost.id)
   // an injured man nobody came on for has already left the side a man short
@@ -333,22 +334,29 @@ function assistantBench(state: GameState): { bulk: number; rolling: boolean } {
   return { bulk: [2, 2, 3, 4][lvl], rolling: lvl >= 2 }
 }
 
-export function aiAutoSubs(state: GameState, ctx: LiveCtx, side: SideCtx, min: number) {
+export function aiAutoSubs(state: GameState, ctx: LiveCtx, side: SideCtx, min: number,
+  fresh?: { slots: number[]; maxE: number; n: number }): number {
   // the user manages their own bench (except forced injury subs elsewhere),
   // unless they handed the match to the assistant
-  if (side.isUser && !ctx.assistantSubs) return
-  if (ctx.tick < 11) return
-  const bulk = ctx.tick === 15 // the classic bench emptying, 61-64'
+  if (side.isUser && !ctx.assistantSubs) return 0
+  // FRESH FORWARDS (1.9.21, aiadapt.ts): an AI coach losing the set piece or
+  // the breakdown sends on the bench early for the shirts named, on the same
+  // like-for-like rules as the rotation below
+  if (!fresh && ctx.tick < 11) return 0
+  const bulk = !fresh && ctx.tick === 15 // the classic bench emptying, 61-64'
   // his assistant runs it at the assistant's level (assistantBench)
   const asst = side.isUser ? assistantBench(state) : null
-  if (asst && !bulk && !asst.rolling) return
+  if (asst && !bulk && !asst.rolling) return 0
   let made = 0
-  for (let slot = 0; slot < 15 && made < (bulk ? (asst?.bulk ?? 4) : 1); slot++) {
+  const most = fresh ? fresh.n : bulk ? (asst?.bulk ?? 4) : 1
+  for (let slot = 0; slot < 15 && made < most; slot++) {
+    if (fresh && !fresh.slots.includes(slot)) continue
     const outId = side.lineup[slot]
     if (outId == null || !side.onPitch.has(outId)) continue
     const e = side.energy.get(outId) ?? 70
-    if (!bulk && e > 32) continue
-    if (bulk && e > 55) continue
+    if (fresh) { if (e > fresh.maxE) continue }
+    else if (!bulk && e > 32) continue
+    else if (bulk && e > 55) continue
     const pos = XV_SLOTS[slot].pos
     // best unused bench cover for the slot
     let best: Player | null = null
@@ -357,7 +365,7 @@ export function aiAutoSubs(state: GameState, ctx: LiveCtx, side: SideCtx, min: n
       const id = side.lineup[b]
       if (id == null) continue
       const p = state.players[id]
-      if (!p || p.injury || side.ratings.has(id) || side.onPitch.has(id)) continue
+      if (!p || p.injury || usedUp(side, id) || side.onPitch.has(id)) continue
       const s = effAt(p, pos)
       // A CHANGE FOR TIRED LEGS IS LIKE FOR LIKE. This took the best of
       // whatever was left, and once the bench prop had gone on for an injury
@@ -397,6 +405,7 @@ export function aiAutoSubs(state: GameState, ctx: LiveCtx, side: SideCtx, min: n
   // once for the lot, not once a man: nothing in the loop reads the units,
   // and the hour's bulk change used to rebuild them four times over
   if (made) fieldChanged(state, ctx, side, min)
+  return made
 }
 
 /** The last twenty minutes belong to the bench (F4).
@@ -598,4 +607,20 @@ export function sendOnForInjury(state: GameState, ctx: LiveCtx, side: SideCtx, p
   checkFrontRow(state, ctx, side, min, p, 'injury', !!sub)
   fieldChanged(state, ctx, side, min)
   side.lastInj = { hurtId: p.id, coverId: sub && !back ? sub.id : null, upTo: ctx.events.length }
+}
+
+/**
+ * WHOSE SHORTAGE IT IS, for the injury sheet (QA, 6 Dec 2026). The sheet read
+ * the match-wide flag and told the manager "nobody left is trained for the
+ * front row" while his own tighthead sat unused on the bench: the other side
+ * had run out. Null when the scrum is still contested; our own shortage gets
+ * the old line; the other side's names them. A match begun before the side
+ * was recorded reads our own bench instead.
+ */
+export function uncontestedNote(state: GameState, ctx: LiveCtx, mine: SideCtx): { k: string; v?: Record<string, string> } | null {
+  if (!ctx.uncontested) return null
+  const opp = mine === ctx.home ? ctx.away : ctx.home
+  const ours = ctx.uncontestedBy ? ctx.uncontestedBy.includes(mine.teamId) : !liveFrontRowCover(state, mine)
+  if (ours) return { k: 'matchday.injUncontested' }
+  return { k: 'matchday.injUncontestedOpp', v: { team: teamShort(state, opp.teamId) } }
 }

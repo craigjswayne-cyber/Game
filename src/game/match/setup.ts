@@ -1,5 +1,7 @@
 // Building a side for kick-off: the weather on its units, the modifiers and
 // the try scorer. Split out of matchEngine.ts.
+import { clashCost, noteClash } from '../philclash'
+import { R2 } from '../release2'
 import type { GameState, Player, Weather } from '../model'
 import { ROLE_FX, rolesForSlot } from '../roles'
 import { facLevel } from '../model'
@@ -15,6 +17,7 @@ import { moveTempoF } from '../moves'
 import { actualSplit } from '../bench'
 import { styleDrain, styleFitsRel, stylesOf } from '../styles'
 import { wetness } from '../conditions'
+import { harmonyF, moodF, squadHarmony } from '../harmony'
 import { HABITS, HABITS_OFF, habitFx } from '../habits'
 import { TANK_K, lineupFor, teamUnits } from './selection'
 
@@ -24,7 +27,9 @@ import { TANK_K, lineupFor, teamUnits } from './selection'
  *  nobody rotated paid nothing more for the next week's knackered men. Under
  *  the floor he now keeps half the shortfall: 33% and up is as it was, 20%
  *  starts at 45 rather than 50. The floor itself stays (setup's note below
- *  on why it is load-bearing), only softened. */
+ *  on why it is load-bearing), only softened. (Those figures are at TANK_K
+ *  0.75; at 1.0, since 1.9.21, the line meets the floor at 50% and 20%
+ *  starts at 35.) */
 const TANK_SOFT = 0.5
 const TANK_FLOOR = 50
 /** the tank a man kicks off with from his condition */
@@ -33,6 +38,8 @@ export function kickoffTank(c0: number): number {
   return raw >= TANK_FLOOR ? raw : TANK_FLOOR - (TANK_FLOOR - raw) * TANK_SOFT
 }
 import { applyCamp, applyNatPlan, applyTourStaff, natCaptain } from '../natcamp'
+import { clubCoaching } from './coaching'
+import { natCoachFactor } from '../natstaff'
 import { type SideCtx, aggPenRisk, fieldLineup, freshMods, personnelKey } from './side'
 
 /** WHAT THE SKY DOES TO THE UNITS (conditions.ts), one place for kick-off and
@@ -54,6 +61,12 @@ export function weatherUnits(state: GameState, side: SideCtx, weather: Weather |
     const shirts = fieldLineup(side).slice(0, 15).map(id => (id != null && side.onPitch.has(id) ? state.players[id] ?? null : null))
     side.units.attack *= habitFx(state.seed, shirts, wet).mudAtk
   }
+}
+
+const sameShirts = (a: readonly (number | null)[] | undefined, b: readonly (number | null)[]) => {
+  if (!a || a.length !== b.length) return false
+  for (let i = 0; i < b.length; i++) if (a[i] !== b[i]) return false
+  return true
 }
 
 /** Tactic + weather + coaching modifiers, applied to freshly computed units. */
@@ -112,9 +125,19 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
     const xv = shirts.map(id => id != null ? state.players[id] : null).filter(Boolean)
     if (xv.length) {
       const avgMor = xv.reduce((s, p) => s + p!.morale, 0) / xv.length
-      const mF = 1 + (avgMor - 6.5) * 0.009 // roughly ±3% at the extremes
+      // roughly ±3% at the extremes; the manager's sour XV costs more than a
+      // happy one gains (1.9.21, harmony.ts moodF)
+      const user = club.id === state.userClubId
+      const mF = moodF(avgMor, user)
       side.units.attack *= mF
       side.units.defence *= mF
+      // and the whole senior squad's harmony, not just the fifteen picked
+      // (1.9.21, harmony.ts): nothing above HARMONY_OK, the manager's club only
+      if (user) {
+        const hF = harmonyF(squadHarmony(state, club.id))
+        side.units.attack *= hF
+        side.units.defence *= hF
+      }
       // close friends side by side, or two men not speaking (bonds.ts): ±0.6% at most
       const bF = bondCohesion(state, club.id, shirts)
       side.units.attack *= bF
@@ -242,7 +265,11 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
     // THE STYLES (1.8.2, styles.ts): what this side plays with and without
     // the ball, how well the men in the shirts suit it, and the legs it
     // costs. Read here so a substitution or a change of style re-reads it.
-    const sty = stylesOf(state, club)
+    const sty0 = stylesOf(state, club)
+    // a defence the AI coach changed to during the match (aiadapt.ts)
+    const sty1 = sty0 && side.defOver ? { ...sty0, def: side.defOver } : sty0
+    // and an attack an AI underdog chose to meet the favourite's defence
+    const sty = sty1 && side.atkOver ? { atk: side.atkOver, def: sty1.def } : sty1
     if (sty) {
       const at = (shirt: number, a: keyof Player['a']) => {
         const pid = shirts[shirt - 1]
@@ -252,12 +279,15 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
       // a man's attributes do not move during a match, so the fit only
       // changes with the shirts or the styles: kept until one of them does
       // (perfprobe, 1.8.16: every rebuild scored the XV twice over)
-      const k = `${sty.atk}|${sty.def}|${shirts.join(',')}`
-      if (side.styFit?.k !== k) {
+      // (step 3, perfprobe: compared field by field rather than through a
+      // string of all fifteen ids built on every rebuild; the same test)
+      const was = side.styFit
+      if (!was || was.atk !== sty.atk || was.def !== sty.def || !sameShirts(was.shirts, shirts)) {
         const [atkFit, defFit] = styleFitsRel([sty.atk, sty.def], at)
-        side.styFit = { k, atkFit, defFit }
+        side.styFit = { atk: sty.atk, def: sty.def, shirts: shirts.slice(), atkFit, defFit }
       }
-      side.sty = { ...sty, atkFit: side.styFit.atkFit, defFit: side.styFit.defFit }
+      const fit = side.styFit!
+      side.sty = { ...sty, atkFit: fit.atkFit, defFit: fit.defFit }
       side.tempoF *= styleDrain(sty)
     }
 
@@ -405,14 +435,17 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
   // still names it while he is out of work, and it played with neither his
   // staff nor anybody else's, a few per cent weaker than every other side.
   if (side.teamId !== state.userClubId || state.unemployed) {
-    const rep = state.clubs[side.teamId]?.rep ?? 60
-    // 0 at rep 40, 1 at rep 90, so the tilt is gentle and bounded at both ends
-    const tilt = clamp((rep - 40) / 50, 0, 1)
-    const coach = 0.026 + 0.014 * tilt
-    side.units.attack *= 1 + coach
-    side.units.defence *= 1 + coach
-    side.units.scrum *= 1 + coach * 0.9
-    side.units.lineout *= 1 + coach * 0.9
+    // flat within a league, scaled by the division (coaching.ts, 1.9.19)
+    // once a match (side.coachF): reputations and divisions do not move while
+    // it is played, and the division's median was sorted afresh on every rebuild
+    const coach = side.coachF ??= clubCoaching(state, side.teamId)
+    // the manager's own national side reads its three assistants (natstaff.ts,
+    // 1.9.19): 1 for every other side, and 1 for his until he changes one
+    const nf = (post: 'fwd' | 'atk' | 'def') => natCoachFactor(state, side.teamId, post)
+    side.units.attack *= 1 + coach * nf('atk')
+    side.units.defence *= 1 + coach * nf('def')
+    side.units.scrum *= 1 + coach * 0.9 * nf('fwd')
+    side.units.lineout *= 1 + coach * 0.9 * nf('fwd')
     side.units.kicking *= 1 + coach * 0.8
     side.goalBonus = (side.goalBonus ?? 0) + coach * 0.22
   }
@@ -432,6 +465,26 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
     side.units.attack *= ex
     side.units.defence *= ex
     side.units.breakdown *= ex
+  }
+
+  // THE PHILOSOPHY AND THE PLAN (Craig, 12 Dec, M2; philclash.ts). A game
+  // plan pulling against the side's own philosophy confuses it until it is
+  // used to it: attack and kicking lose up to 6% in the first week, the
+  // breakdown half that, fading to nothing in the fifth. Every club side,
+  // the manager's against the style he chose and the rest against their
+  // coach's; a Test side has no club and no clash. The clock starts the
+  // first time the side takes the field with it.
+  {
+    const club = state.clubs[side.teamId]
+    if (club && R2.fixPhilClash) {
+      noteClash(state, club)
+      const cost = clashCost(state, club, R2.philClashFair ? (side.starters ? [...side.starters] : side.lineup) : undefined)
+      if (cost > 0) {
+        side.units.attack *= 1 - cost
+        side.units.kicking *= 1 - cost
+        side.units.breakdown *= 1 - cost / 2
+      }
+    }
   }
 
   // your backroom staff sharpen the matchday units (club only - Test
@@ -502,7 +555,13 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
       // x1.03 on our OWN unit of the same name, so a read of their defence
       // lifted our defence as well as our attack: one read paid twice, once
       // on a unit it had nothing to do with.
-      const homework = 0.09 * prepF
+      // 0.13 from 12 Dec 2026 (CI fix after the owner's match-engine
+      // rebalance): TANK_K 1.0, FIT_W 0.3 and the craft floor at 50 made a
+      // fitness week worth more again, the same collapse as 16D, 1.8.0 and
+      // 1.8.14, and following sound reads read -22.9 points a season against
+      // always preparing fitness (GitHub Gate, 48 seasons). Following a sound
+      // read has to beat the safe default, so the homework rises with it.
+      const homework = ANALYST_K.homework * prepF
       side.units[EXPLOITED_BY[read.unit]] *= 1 + homework
     }
   }
@@ -649,3 +708,8 @@ export function tryScorer(state: GameState, side: SideCtx, rng: Rng): Player | n
   })
   return wpick(rng, ps, w)
 }
+
+/** The analyst's homework (applyModifiers): what a sound read, acted on, adds
+ *  to the unit that attacks the soft spot. An object so a probe can measure
+ *  it at other values; the game never writes it. */
+export const ANALYST_K = { homework: 0.13 }

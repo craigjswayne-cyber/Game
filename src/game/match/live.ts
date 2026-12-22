@@ -9,11 +9,14 @@ import type { Rematch } from '../rematch'
 import { LEVER_DIALS, type CausalEvidence } from '../evidence'
 import type { Surface } from '../conditions'
 import type { EvCause, SideCtx } from './side'
+import type { TryFrom } from './scoring'
 
 /** Live match context. The match is simulated tick by tick (4 minutes per
  *  tick, 20 ticks) so tactics changes and substitutions genuinely change
  *  what happens next, at any point in the game. */
 export interface LiveCtx {
+  /** 2.0: the away side is a grass side playing on an artificial pitch (a few more knocks) */
+  awayArt?: boolean
   fx: Fixture
   /** the salt of the styles' turnover hash (styleSalt), set on first use */
   stySalt?: number
@@ -148,6 +151,11 @@ export interface LiveCtx {
    *  that cannot cover the front row, or mid-match when the last trained
    *  loosehead, hooker or tighthead goes off. Read before ordering them twice. */
   uncontested?: boolean
+  /** the side or sides whose front row ran out (team ids), so a touchline
+   *  sheet says whose shortage it was rather than blaming the manager's own
+   *  bench for the other side's (QA, 6 Dec 2026). Absent on a match begun
+   *  before it was kept. */
+  uncontestedBy?: string[]
   /** a penalty just kicked to touch: whose throw the lineout is (commentary) */
   touchThrow?: { teamId: string; min: number } | null
   /** the levelling factors a sin-bin ordered, kept so the scrum can be
@@ -165,6 +173,11 @@ export interface LiveCtx {
    *  in the try line instead of the pool's line, after the pool's draw has
    *  been taken, so the dice are the same either way. */
   moveTry?: { id: string; launch: Launch; maker: number | null } | null
+  /** WHERE THE TRY ABOUT TO BE SCORED CAME FROM (1.9.21, scoring.ts
+   *  TryFrom), set by a caller that knows (the corner, the tap) just before
+   *  scoreTry and cleared after it, as moveTry is. The TMO only asks what
+   *  can apply to a try made that way. Absent, scoreTry works it out. */
+  tryFrom?: TryFrom | null
   /** WHAT THE POINTS ABOUT TO GO ON THE BOARD ARE PUT DOWN TO (1.8.3,
    *  EvCount.pts): set just before a scoring call and cleared after it, as
    *  moveTry is. Read only by the counters. */
@@ -187,6 +200,40 @@ export interface LiveCtx {
   /** a hot afternoon (1.8.16): legs go sooner and the referee calls water
    *  breaks at the quarters. Set at kick-off from the conditions, no draw. */
   hot?: boolean
+  /** THE DAY AS IT CHANGES (2.0, elements.ts): the timeline for the eighty
+   *  minutes, the sky this tick, the mud the rain has made so far, what the
+   *  commentary has already said about it. Absent on a match begun by an
+   *  older build: one sky all day. */
+  sky?: import('./elements').DayPlan
+  skyAt?: import('./elements').Sky
+  skyKey?: number
+  /** step 3 (wxtune.ts dryRate): how wet the pitch and the ball are, the rain
+   *  or what it left, drying after it stops; and the sky's own word, which the
+   *  commentary follows while ctx.weather follows the pitch */
+  surfWet?: number
+  skyWord?: Weather
+  skySaid?: Record<string, number>
+  /** the rain as the commentary last described it (QA audit N2): falling
+   *  ('rain'), a drizzle, or not falling ('dry'); words only */
+  skyTold?: 'rain' | 'drizzle' | 'dry'
+  /** the commentary the manager heard in his last watched matches (QA audit
+   *  N3, GameState.commHeard): a bank's line he heard then is passed over
+   *  while one he has not heard is left. Words only; the dice draw as ever */
+  heard?: ReadonlySet<string>
+  mud?: number
+  /** the mud after each tick, for the world view (picture only) */
+  mudAt?: number[]
+  skyTickNow?: number
+  /** every man's season figures as the first tick kicked off (1.9.21,
+   *  compstats.ts), so the final whistle can file what this match added under
+   *  its competition. Rebuilt by a resumed match as it replays. */
+  stat0?: Map<number, number[]>
+  /** how many decisions have stirred the dice (1.9.21, day.ts stirDice) */
+  stirs?: number
+  /** the needle as last written on a line, and whether it has just jumped
+   *  (1.9.21, snapMomo): pictures only */
+  moShown?: number
+  moSnap?: boolean
 }
 
 /** The manager's four touchline dials, in LEVER_DIALS order: his club's
@@ -248,6 +295,18 @@ export const DEPICTS: Record<string, NonNullable<MatchEvent['fx']>> = {
   'comm.flavGrass1': 'MAUL',        // the back of a collapsing maul
   'comm.maulToCorner': 'MAUL',      // the maul assembles five metres out
   'comm.maulRepelledPenalty': 'MAUL',
+  'comm.cornerPeel1': 'MAUL',       // the peel off the back of the corner's maul (1.9.21)
+  'comm.cornerPeel2': 'MAUL',
+  'comm.cornerPeel3': 'MAUL',
+  'comm.tryPeel1': 'MAUL',
+  'comm.tryPeel2': 'MAUL',
+  'comm.tryPeel3': 'MAUL',
+  'comm.maulUseIt1': 'MAUL',        // the maul that stalls, and "use it" (1.9.21)
+  'comm.maulUseIt2': 'MAUL',
+  'comm.maulUseIt3': 'MAUL',
+  'comm.cornerTop1': 'LINEOUT',     // the corner's lineout won off the top (1.9.21)
+  'comm.cornerTop2': 'LINEOUT',
+  'comm.cornerTop3': 'LINEOUT',
   'comm.tryMaulRumbles': 'MAUL',    // and the ones that end in a try
   'comm.try4': 'MAUL',
   'comm.tryWet5': 'MAUL',
@@ -348,11 +407,38 @@ function pushEvent(
   min = clockTo(ctx, min, type)
   // only the writing down is for the watcher
   if (!ctx.detail) return
+  // a try is the biggest swing there is: the needle goes to the scorers
+  if (type === 'TRY' && side) snapMomo(ctx, side, 0.9)
+  const mo = Math.round(ctx.momo * 100) / 100
+  const moved = mo !== ctx.moShown
+  ctx.moShown = mo
   ctx.events.push({
     min, type, teamId: side?.teamId ?? '', fld: Math.round(ctx.field ?? 50),
+    ...(moved ? { mo } : {}), ...(moved && ctx.moSnap ? { moSnap: true as const } : {}),
     playerId, playerName: playerId != null ? state.players[playerId]?.name : undefined,
     text, k, v, fx, homeScore: ctx.home.score, awayScore: ctx.away.score,
   })
+  ctx.moSnap = false
+}
+
+/**
+ * ---- THE NEEDLE JUMPS (1.9.21) ----
+ *
+ * Feedback, 4 Dec 2026: "sometimes you're 5% away from getting over the line
+ * and somehow they are scoring a try against you ... quick turnovers and line
+ * breaks, maybe the needle gauge should show that and rapidly change." The
+ * needle is momentum (who has had the better of the last few minutes),
+ * smoothed at the end of each tick, so a turnover and a try at the other end
+ * inside four minutes never showed. A try, a turnover, an interception and a
+ * line break now put it straight over to the side that made them; the easing
+ * at the end of the tick carries on from there. ctx.momo is read by nothing
+ * in the simulation: no result moves.
+ */
+export function snapMomo(ctx: LiveCtx, side: SideCtx, to: number): void {
+  const v = side === ctx.home ? to : -to
+  if ((v > 0 && ctx.momo >= v) || (v < 0 && ctx.momo <= v)) return
+  ctx.momo = v
+  ctx.moSnap = true
 }
 
 /** A minute that passed with nothing said: a words-only line that the

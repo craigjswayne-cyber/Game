@@ -38,30 +38,28 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await dump('wizard: club pick')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Audit Gaffer')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await dump('wizard: manager')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   // The club is "Leicester RFC" since the IP rename; matching on the
   // prefix rather than the full name so the next rename does not kill
   // three harnesses in one go.
-  await page.waitForSelector('text=Welcome to Leicester', { timeout: 15000 })
+  await page.waitForSelector('.continue-btn', { timeout: 15000 })
   await dump('home')
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"')
+  await page.click('.bottom-nav button[title="Team"]')
   await page.waitForSelector('.dtable')
   await dump('team: selection')
-  await page.click('.tab-bar >> text=General Info')
+  await page.click('.tab-bar >> text=Info')
   await page.waitForTimeout(300)
   await dump('squad')
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Tactics')
+  await page.click('.bottom-nav button[title="Tactics"]')
   await page.waitForSelector('.tab-bar')
   await dump('tactics: roles')
 } catch (e) {

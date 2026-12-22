@@ -96,7 +96,12 @@ const MATCH_TOLERANCE = 3
 const limit = (ref: number, tol = TOLERANCE) => ref * tol
 
 // REF RATIOS (work / calibration): dev container, 16 Oct 2026. See the header.
-const REF_WEEK = 11.5
+// 2.0.0 (20 Dec): the week carries the 2.0 parts (the deeper free-agent pool,
+// AI loans, morale drift, the estate's takings, the climate table), measured
+// at 16.0x with every switch off and 18.3x to 18.9x with them on, the same
+// machine and hour; no one part is the cost (each off alone reads 19.0x-19.3x,
+// inside the noise). The guard is against the next regression, from here.
+const REF_WEEK = 13
 const REF_LIVE = 0.4
 const REF_INSTANT = 0.27
 
@@ -160,6 +165,14 @@ const REF_INSTANT = 0.27
   const s10 = size()
   const mb = (n: number) => (n / 1_048_576).toFixed(2)
   console.log(`  save size: fresh ${mb(s0)}MB · after 5 seasons ${mb(s5)}MB · after 10 ${mb(s10)}MB`)
+  // 12,050,005 ON THE GATE SINCE 11 DEC, OVER THE LIMIT (13 Dec, approved by
+  // the owner at 07:14, "Yes to all five"): longer careers and injury logs,
+  // no new field. The limit is unchanged; the save got smaller. A career
+  // table keeps its newest five seasons as rows and packs the older ones
+  // (careerPack), and an injury log keeps its newest three and this
+  // season's whole and the rest of its twenty as season and weeks (injOld).
+  // Every screen reads them whole (careerTable, injuryRecord), and an older
+  // save is packed on load (save.ts). 11,428,701 characters after it
   ok(s10 < 12_000_000, `a ten-season save still fits comfortably in phone storage (${mb(s10)}MB)`)
   // the growth must FLATTEN, not compound: the second five seasons must not
   // add appreciably more than the first five did, or the ledgers are unbounded

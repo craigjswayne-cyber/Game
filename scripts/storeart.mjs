@@ -108,6 +108,7 @@ async function walk(page, dir) {
     // the dressing room, then whatever the ready check says
     if (await page.locator('.talk-modal').count()) {
       await page.locator('.talk-modal .speech-tile').first().click()
+      await page.locator('.talk-heard .btn.gold').click({ timeout: 4000 }).catch(() => {})
       await page.waitForTimeout(700)
     }
     if (await page.locator('.modal .btn.gold').count() && !(await page.locator('.live-wrap').count())) {

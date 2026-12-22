@@ -41,6 +41,9 @@ async function bridgeCtx({ owns = [], cancel = [] } = {}) {
   return ctx
 }
 
+/** wait until fn (in the page) is true, or give up after ms and let the check say what it found */
+const settle = (page, fn, arg, ms = 15000) => page.waitForFunction(fn, arg, { timeout: ms, polling: 100 }).catch(() => {})
+
 const storage = (page) => page.evaluate(() => ({
   ent: localStorage.getItem('rm-ent'), credits: localStorage.getItem('rm-credits'),
 }))
@@ -57,18 +60,24 @@ async function startCareerInner(page) {
   await page.goto(URL)
   // a device with a career reopens it; the title is one step back
   await page.locator('text=New Career').or(page.locator('.bottom-nav')).first().waitFor()
-  if (await page.locator('.bottom-nav').count()) await page.evaluate(() => window.rugbyStore.getState().toTitle())
+  // A RELOAD IN THE SAME TAB RESUMES THE CAREER, AFTER THE TITLE HAS DRAWN
+  // (store.resume reads the save asynchronously). The title's New Career showed
+  // first and the career landed over it a beat later, so the tap below met Home
+  // (3 of 3 on v2.0-lite 2781b464 under load). Wait for the resume to land
+  // while its bookmark (rm-where) says one is coming.
+  await page.waitForFunction(() => !!window.rugbyStore?.getState().game || !localStorage.getItem('rm-where'), null, { timeout: 15000 }).catch(() => {})
+  await page.evaluate(() => { const st = window.rugbyStore.getState(); if (st.game) st.toTitle() })
   await page.waitForSelector('text=RUGBY')
   await page.click('text=New Career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   // the tutorial is a first-run thing: a second career goes straight to Home
   await page.locator('.tut-box').or(page.locator('.bottom-nav')).first().waitFor({ timeout: 15000 })
   if (await page.locator('.tut-box').count()) await page.click('.tut-close .btn')
@@ -92,18 +101,29 @@ try {
   page.on('pageerror', e => errs.push(e.message))
   page.setDefaultTimeout(12000)
   await startCareer(page)
+  // NOBODY TO HEAL (2.0.0): a new career's squad now starts back from the summer
+  // below full condition (formtraits.ts, M8), which Full Fitness would put right
+  // at once. This part is about a heal the career cannot use yet, so the squad
+  // is set fresh first, as every career started before 2.0.0 was.
+  await page.evaluate(() => {
+    const st = window.rugbyStore.getState(), g = st.game
+    for (const id of g.clubs[g.userClubId].players) { const p = g.players[id]; if (p) { p.cond = 100; p.injury = null } }
+    st.touch()
+  })
   await go(page, 'supporter')
   await page.waitForSelector('.card >> text=Pro Manager')
 
   console.log('--- buy, cancel, and a consumable the career cannot use yet')
   await page.locator('.card', { hasText: 'Pro Manager' }).locator('.btn.gold').click()
-  await page.waitForTimeout(700)
+  // WAIT FOR THE STATE, NOT THE CLOCK (22 Dec): the fixed sleeps here timed out
+  // the Gate on a loaded runner; each step now waits for what it wrote
+  await settle(page, () => (localStorage.getItem('rm-ent') ?? '').split(',').includes('phase.supporter'))
   await page.locator('.card', { hasText: 'Remove the salary cap' }).locator('.btn.gold').click()
   await page.waitForTimeout(700)
   const charterRow = await page.locator('.card', { hasText: 'Remove the salary cap' }).innerText()
   ok(!/Yours/.test(charterRow), 'a cancelled Charter row stays buyable')
   await page.locator('.card', { hasText: 'Full Fitness' }).locator('.btn.gold').first().click()
-  await page.waitForTimeout(1200)
+  await settle(page, () => { try { return (JSON.parse(localStorage.getItem('rm-credits') ?? '{}')['phase.heal'] ?? 0) > 0 } catch { return false } })
   const healRow = await page.locator('.card', { hasText: 'Full Fitness' }).innerText()
   console.log(`  heal row after buying with nobody to heal: ${healRow.replace(/\s+/g, ' ').slice(0, 160)}`)
   let s = await storage(page)
@@ -144,7 +164,7 @@ try {
   await go(page, 'saves')
   await page.waitForSelector('input[type=file]', { state: 'attached' })
   await page.setInputFiles('input[type=file]', file)
-  await page.waitForTimeout(1500)
+  await settle(page, () => window.rugbyStore.getState().saveSlot === 'imported')
   const slot = await page.evaluate(() => window.rugbyStore.getState().saveSlot)
   ok(slot === 'imported', `the import opened in the imported slot (${slot})`)
   s = await storage(page)
@@ -173,7 +193,8 @@ try {
   const before = credit(await storage(page), 'phase.heal')
   const healBtn = page.locator('.card', { hasText: 'Full Fitness' }).locator('.btn.gold').first()
   await healBtn.click()
-  await page.waitForTimeout(1200)
+  await settle(page, ([id, b]) => !window.rugbyStore.getState().game.players[id].injury
+    || (JSON.parse(localStorage.getItem('rm-credits') ?? '{}')['phase.heal'] ?? 0) !== b, [applied, before], 6000)
   const after = credit(await storage(page), 'phase.heal')
   const healed = await page.evaluate((id) => { const g = window.rugbyStore.getState().game; return !g.players[id].injury }, applied)
   console.log(`  credit ${before} -> ${after}, player healed: ${healed}; row: ${(await page.locator('.card', { hasText: 'Full Fitness' }).innerText()).replace(/\s+/g, ' ').slice(0, 120)}`)
@@ -187,7 +208,7 @@ try {
     const p2 = await ctx2.newPage()
     await p2.goto(URL)
     await p2.waitForSelector('text=RUGBY')
-    await p2.waitForTimeout(1500)
+    await settle(p2, () => (localStorage.getItem('rm-ent') ?? '').split(',').includes('phase.estate'))
     const s2 = await storage(p2)
     console.log(`  storage after boot: ${JSON.stringify(s2)}`)
     ok(entHas(s2, 'phase.supporter') && entHas(s2, 'phase.estate'), 'both non-consumables come back from the store at boot')

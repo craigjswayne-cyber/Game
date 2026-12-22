@@ -24,6 +24,229 @@ export function fingerprint(): string[] {
 }
 
 export const EXPECTED: string[] = [
+  // REBASELINED for 2.0.0's tries from anywhere (21 Dec 2026, release2.ts
+  // openTries, incidents.ts breakawayTick, kickplay.ts CHARGE_TRY_2; Craig:
+  // "Lets sort the chargedowns and add in the full length tries"). Deliberate:
+  // a breakaway from deep can take a quiet tick, and a charge-down scores about
+  // one match in twelve, not one in two. bandcheck 48.0 points, 6.29 tries,
+  // 54.1% home, 2.4% draws, 2.1% blowouts (switch off on the same tree: 48.2,
+  // 6.30, 53.5%, 2.4%, 2.3%). The six before were:
+  //   harlequins 14-30 northampton, bristol 39-12 leicester, gloucester 46-20 exeter,
+  //   bath 45-0 newcastle, sale 42-38 saracens, bristol 51-39 harlequins
+  //
+  // NOT REBASELINED for the QA audit's simulation fixes, its press facts and
+  // commText (16 Dec 2026, integration on v2.0-lite): with every switch on the
+  // six score as the goal-line siege left them (none of the audit's switches
+  // touches these six). scripts/resultsgolden.json was re-recorded for them
+  // (10 of 15 hashes move). Combined soak, 8 careers x 4 seasons against the
+  // same seeds with the new switches off: points 48.0 to 48.0, tries 6.28 to
+  // 6.30, favourites 70.3% to 68.7%, draws 2.2% to 2.3%, 30+ margins 13.1% to
+  // 12.4%; bandcheck 48.4 points, 6.33 tries, 53.1% home, 2.4% draws, pass.
+  //
+  // REBASELINED for 2.0.0's goal-line siege (16 Dec 2026, release2.ts
+  // goalSiege, match/siege.ts; Craig: "teams are camped on their line - can
+  // they hold off wave after wave of attacks"). Deliberate: an attack on the
+  // line is now played phase by phase on the incident dice, so the near-line
+  // ticks draw differently and five of six move. The tries expected near the
+  // line are the tick's own (shared out, not added), with a 2% lift that
+  // bandcheck asked for: eight worlds, 9,975 games, 48.2 points, 6.34 tries,
+  // 53.6% home, 2.3% draws, 2.6% blowouts (the switch off on the same tree:
+  // 48.1, 6.29, 54.1%, 2.3%, 2.3%). scripts/resultsgolden.json re-recorded
+  // in the same commit; the six and the hashes without the siege are kept for
+  // release2probe 3d (EXPECTED_NOSIEGE there, resultsgolden-step3-nosiege.json).
+  // The six before were:
+  //   harlequins 41-34 northampton, bristol 25-34 leicester, gloucester 46-20 exeter,
+  //   bath 46-7 newcastle, sale 16-38 saracens, bristol 38-27 harlequins
+  //
+  // NOT REBASELINED for step 3's tuning of the match rules (15 Dec 2026,
+  // release2.ts weatherTune, match/wxtune.ts): the six score as before with it
+  // on. scripts/resultsgolden.json was re-recorded for it (7 of 15 hashes
+  // move); the rules as recorded before it are resultsgolden-step3raw.json.
+  //
+  // REBASELINED for 2.0.0 (14 Dec 2026): 2.0's match rules came across on
+  // purpose. The conditions engine draws the day through the match (rain that
+  // starts and clears, wind with the ends, the light, dew, mud, frost) on the
+  // match's own streams, and new careers start on a seeded condition and
+  // sharpness instead of 100/70 (formtraits.ts, M8), so five of six move.
+  // scripts/resultsgolden.ts was re-recorded in the same tree; the 1,200
+  // seeded fixtures against main 26820ae: points 50.86 -> 51.43, favourites
+  // win 68.9% -> 66.9%, 30+ margins 9.8% -> 10.5%, draws 2.1% -> 2.4%.
+  // The six before were:
+  //   harlequins 29-26 northampton, bristol 33-28 leicester, gloucester 46-16 exeter,
+  //   bath 46-7 newcastle, sale 17-33 saracens, bristol 51-15 harlequins
+  //
+  // REBASELINED for 1.9.21 (13 Dec 2026, Gate round 3): the strict whistle
+  // levels the sides' craft but no longer their legs (tick.ts: the edge's
+  // power on eF reads the weather's level only, not the referee's). At
+  // refLevel 0.6 a strict referee took that power from 1.8 to 0.12, so under
+  // one referee in three a rested XV and the bench counted for almost
+  // nothing (decisionprobe rest 0.90 to 0.29) and the last quarter closed up
+  // (auditprobe 24.9% of tries after the hour against a floor of 25.0).
+  // Deliberate: the edge each tick reads the legs, so one of six moves.
+  // bandcheck on this tree: 48.2 points, 6.32 tries, 54.7% home, 2.3% draws,
+  // 2.5% blowouts. The six before were:
+  //   harlequins 26-33 northampton, bristol 33-28 leicester, gloucester 46-16 exeter,
+  //   bath 46-7 newcastle, sale 17-33 saracens, bristol 51-15 harlequins
+  //
+  // REBASELINED for 1.9.21 (13 Dec 2026, approved by the owner at 07:14, "Yes
+  // to 68%"): STRENGTH.refLevel 0.33 to 0.6 (tick.ts), so a strict whistle
+  // levels the edge more and a lenient one lets it run more, by his 12 Dec
+  // 09:23 rule that the referee helps cause upsets. Deliberate: the edge each
+  // tick reads the referee's style, so three of six move. Full bandcheck on
+  // this tree: 48.3 points, 6.32 tries, 53.5% home, 2.1% draws, 2.7% blowouts. The six before were:
+  //   harlequins 41-34 northampton, bristol 33-28 leicester, gloucester 46-16 exeter,
+  //   bath 46-7 newcastle, sale 30-14 saracens, bristol 38-15 harlequins
+  //
+  // REBASELINED for 1.9.21 (owner, 12 Dec 2026 09:21 and 09:23: close games,
+  // the sin bin, the team talk, and upsets from the weather, the opposition's
+  // plan and the referee). Deliberate, every try roll moves: the edge's power
+  // 1.55 to 2.8 with the styles' at 1.9, game management from the 48th minute
+  // (a lead over 2 protected, the side behind chasing), the garbage-time damp
+  // from 18, TRY_BASE 0.0570, a home edge of 3% on the ratio, the wet and the
+  // whistle levelling the edge, the weather and the referee's two
+  // interpretations reading the styles (styles.ts COND_K, refStyleF), the
+  // matchup at 0.09 a step and an AI underdog's coach setting up against the
+  // favourite (begin.ts underdogPlan, AI against AI, as all six are), a
+  // missing man worth more (MAN_DOWN 0.14, STRENGTH.binTry, CARD_SHARE 0.85)
+  // and a tired man starting with less in the tank (TANK_K 0.9).
+  // All six move. The six before were:
+  //   harlequins 22-34 northampton, bristol 33-24 leicester, gloucester 70-42 exeter,
+  //   bath 36-14 newcastle, sale 19-26 saracens, bristol 39-16 harlequins
+  //
+  // REBASELINED for 1.9.21 (owner, 11 Dec 2026 23:35 and 23:53: favourites
+  // win as often as in real rugby, and every call still counts). Deliberate:
+  // the attack-against-defence edge each tick is raised to a power of 1.55
+  // (tick.ts STRENGTH.pow), the styles' try factor with it (STRENGTH.sty),
+  // the garbage-time damp starts at a lead of 20 (28) and TRY_BASE 0.0690 to
+  // 0.0662 for the extra tries the steeper curve hands out; and a failed tap
+  // gives 40% of the ground back toward halfway (scoring.ts TAP_FAIL). Every
+  // try roll is compared against a new threshold, so five of six move (the
+  // sixth, sale v saracens, is the same score). Full bandcheck on this tree:
+  // 49.0 points, 6.44 tries, 54.0% home, 1.8% draws, 5.7% blowouts (before:
+  // 49.0, 6.47, 55.2%, 1.9%, 5.7%). The six before were:
+  //   harlequins 10-41 northampton, bristol 35-31 leicester, gloucester 60-25 exeter,
+  //   bath 54-5 newcastle, sale 19-26 saracens, bristol 26-29 harlequins
+  //
+  // REBASELINED for 1.9.21 (owner, 11 Dec 2026 19:36: mauls, held up, the
+  // TMO). Deliberate, on several fronts at once: the corner is now a maul, a
+  // strike off the top or a peel, and a stalled maul is "use it" with a draw
+  // of its own (scoring.ts kickToCorner); the TMO overturns 14% of reviews
+  // (33%) and finds a forward pass in 1.2% of handled tries (2%), so tries
+  // that used to be ruled out stand and take their conversion draws; the
+  // open-play held-up comes up less often (incidents.ts, its own dice, but
+  // the field it moves is read by everything after); and TRY_BASE 0.0730 to
+  // 0.0690 so the pooled rate stays at 6.5 a game. Quick bandcheck on this
+  // tree: 49.1 points, 6.47 tries, 54.7% home, 1.7% draws, 5.9% blowouts.
+  // Four of six move. The six before were:
+  //   harlequins 11-41 northampton, bristol 35-31 leicester, gloucester 60-25 exeter,
+  //   bath 48-17 newcastle, sale 38-55 saracens, bristol 19-21 harlequins
+  //
+  // REBASELINED for 1.9.21 (owner, 11 Dec 2026 10:41), for the AI's change
+  // of plan during a match (match/aiadapt.ts): every AI coach now looks at
+  // the game at the break, after a score against, at 56', 60' and 68', and
+  // may chase, protect a lead, fix the breakdown or the set piece, or change
+  // his defence. These six are all AI against AI, so they move where a coach
+  // acted: two of six. With the 1.9.20 rule (AI_ADAPT.mode 'old') the six
+  // are exactly the ones before, so nothing else moved. Quick bandcheck on
+  // this tree: 49.0 points, 6.45 tries, 54.2% home, 1.9% draws, 5.4%
+  // blowouts (the 1.9.20 rule on the same tree: 49.0, 6.46, 54.1%, 2.0%,
+  // 5.9%). The six before were:
+  //   harlequins 11-41 northampton, bristol 35-31 leicester, gloucester 56-25 exeter,
+  //   bath 48-17 newcastle, sale 38-55 saracens, bristol 19-26 harlequins
+  //
+  // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for Premiership DATA again:
+  // 44 academy and squad men from second sources (additions.ts PREM_2627_B).
+  // The world re-deals. Quick bandcheck passed on this tree: 49.3 points,
+  // 6.51 tries, 54.9% home, 1.8% draws, 6.0% blowouts.
+  // The six before were:
+  //   bristol 34-24 gloucester, newcastle 7-19 northampton, sale 48-25 exeter,
+  //   saracens 37-21 harlequins, bath 42-31 leicester, newcastle 24-26 bristol
+  //
+  // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for URC DATA (batch 2):
+  // 91 men from the URC's squad pages and profiles (additions.ts URC_2627)
+  // and six men put back whom batch 1 had wrongly taken out because the
+  // pages spell them differently. Quick bandcheck on this tree: 49.4 points,
+  // 6.52 tries, 54.0% home, 1.7% draws, 6.3% blowouts. The six before were:
+  //   exeter 31-41 bath, gloucester 12-37 saracens, northampton 35-16 newcastle,
+  //   bristol 45-7 harlequins, sale 46-40 leicester, gloucester 36-30 exeter
+  //
+  // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for URC DATA (batch 1):
+  // 35 departures and moves from the URC's 2026/27 squad pages (verified.ts),
+  // six stale hand-added rows out (additions.ts). The world re-deals.
+  // bandcheck is run on the URC data with its additions (batch 2). The six
+  // before this were:
+  //   newcastle 17-23 northampton, sale 24-43 exeter, bristol 24-25 harlequins,
+  //   bath 33-36 saracens, leicester 17-44 gloucester, sale 21-30 newcastle
+  //
+  // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for Premiership DATA:
+  // 45 men from premrugby.com's squad pages and the clubs' profiles
+  // (additions.ts PREM_2627), four moves and four announced departures
+  // (verified.ts). The world re-deals. Quick bandcheck passed on this data
+  // with six more men in (49.3 points, 6.51 tries, 53.7% home, 1.8% draws,
+  // 6.4% blowouts). The six before this were:
+  //   exeter 24-20 bristol, gloucester 18-12 harlequins, northampton 32-10 newcastle,
+  //   leicester 50-26 sale, saracens 21-33 bath, gloucester 12-40 exeter
+  //
+  // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for NAMES: the generated
+  // players' pools are four to six times wider (namepools.ts), a club's new
+  // boys are kept off the surnames it already has (nations.ts regenName
+  // avoid), and Japan League One's generated men under 25 are rated as young
+  // pros (jl1.ts). The world draws different names, the uniqueness guard
+  // redraws a different number of times, and the fixture list re-deals. No
+  // engine change. bandcheck (quick, four worlds) passed on this tree.
+  // The six before this were:
+  //   northampton 39-18 bristol, leicester 24-37 gloucester, exeter 45-34 newcastle,
+  //   sale 36-14 bath, saracens 36-15 harlequins, leicester 7-29 northampton
+  //
+  // The sixth moved again when this data met the match commit of the same
+  // evening (bd7be68, decisions stir the match dice): 'leicester 14-33
+  // northampton' on the data alone, 'leicester 7-29 northampton' with both.
+  //
+  // REBASELINED for 1.9.21 Stage 3 (10 Dec 2026), for squad DATA: the 2026-27
+  // Top 14 from the LNR's own squad pages (additions.ts LNR_2627 and
+  // LNR_2627_REGULARS, 177 first-team men; verified.ts, 78 departures and
+  // moves and four older pins corrected), and one selection repair (selection.ts coverFrontRow: a sheet
+  // short of front-row MEN no longer swaps a front-rower for a front-rower).
+  // The world re-deals, so all six are different matches. bandcheck (quick,
+  // four worlds) passed on this tree: 49.5 points, 6.51 tries, 54.7% home,
+  // 1.8% draws, 5.9% blowouts. The six before this were:
+  //   harlequins 35-20 newcastle, saracens 24-20 gloucester, sale 21-53 bath,
+  //   northampton 60-10 bristol, exeter 14-32 leicester, saracens 21-29 harlequins
+  //
+  // REBASELINED A THIRD TIME for 1.9.19 (3 Dec 2026), for squad DATA again:
+  // real players at the six Welsh clubs that had none (cymru.ts: Llandovery,
+  // Cardiff Athletic, Aberavon, Carmarthen, Swansea Whites, North Wales), 144
+  // men from the clubs' own pages. The day's engine changes (game time, match
+  // marks, South African names, loans, the summer wage budget, the sale
+  // letter) were all in when this probe last passed on the six below; the
+  // squad data then moved it. The six before this were:
+  //   northampton 16-13 saracens, newcastle 13-21 bath, leicester 32-26 bristol,
+  //   harlequins 28-31 gloucester, sale 37-36 exeter, newcastle 17-43 northampton
+  //
+  // REBASELINED AGAIN for 1.9.19 (2 Dec 2026), for the WORLD, not the engine: the
+  // Welsh Super Division (data/leagues/cymru.ts) puts ten clubs and their
+  // players into the men's world, so every id after them moves and the
+  // fixture list re-deals. All six are different matches. The later engine
+  // changes (a national side's assistants, the form book, prize money, the
+  // women's promotion) do not touch a men's Premier Division fixture: this
+  // probe passed on the six below with all of them in, before the league.
+  // The six before this were:
+  //   northampton 36-19 harlequins, sale 16-12 gloucester, newcastle 36-19 saracens,
+  //   bristol 57-10 leicester, exeter 19-68 bath, sale 12-29 northampton
+  //
+  // REBASELINED for 1.9.19 (2 Dec 2026), for squad DATA, not the engine:
+  // thirteen real South Africans added from a player's list (additions.ts,
+  // DISCORD_1919: six at Durban, three at Johannesburg, three at Cape Town,
+  // one at Nevers). The world is dealt from the squads, so the fixture list
+  // re-deals and all six are different matches. Shown, not assumed: with
+  // every other 1.9.19 change in and additions.ts put back as it was, this
+  // probe passed on the old six. That includes the one engine change, the AI
+  // coaching baseline scaled by division (match/coaching.ts), which is x1.00
+  // in every top flight and so does not touch a Premier Division fixture.
+  // The six before this were:
+  //   bristol 21-24 bath, harlequins 24-27 leicester, sale 31-23 northampton,
+  //   saracens 44-3 newcastle, exeter 14-34 gloucester, harlequins 15-37 bristol
+  //
   // REBASELINED ONCE for 1.9.16 (21 Nov 2026), for the world and for two
   // deliberate engine changes, all measured:
   //   DATA. Real 2026 national squads and caps laid over a new world
@@ -730,12 +953,12 @@ export const EXPECTED: string[] = [
   // bandcheck, eight worlds, 8,136 league games: points 49.8, tries 6.51,
   // home 53.8%, draws 1.8%, blowouts 9.0%, every band holds.
   // Four of six moved; sale-bristol and harlequins-leicester held.
-  'bristol 21-24 bath',
-  'harlequins 24-27 leicester',
-  'sale 31-23 northampton',
-  'saracens 44-3 newcastle',
-  'exeter 14-34 gloucester',
-  'harlequins 15-37 bristol',
+  'harlequins 46-16 northampton',
+  'bristol 44-34 leicester',
+  'gloucester 37-17 exeter',
+  'bath 29-7 newcastle',
+  'sale 33-21 saracens',
+  'bristol 52-31 harlequins',
 ]
 // REBASELINED for 1.8.2 depth (claude/182-depth), FIVE of six moved, and
 // WITHOUT a new draw on the shared stream: the match still takes the one draw

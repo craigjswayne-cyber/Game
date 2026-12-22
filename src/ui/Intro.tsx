@@ -2,7 +2,10 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { BrandMark } from './components'
 import { t } from '../game/i18n'
 import { introSound, introUnlocked, soundOn, unlockAudio } from './audio'
-import titleArt from './title-bg.webp'
+import titleArt1922 from './title-bg-1922.webp'
+import titleArt2 from './title-bg.webp'
+import logoArt from './phase-logo.webp'
+import { R2 } from '../game/release2'
 import { preloadAllArt } from './artPreload'
 import { Glyph } from './glyphs'
 
@@ -55,14 +58,26 @@ let playedThisLaunch = false
  *  The key art was redrawn on 28 Sep 2026 (owner: the STARTING XV sheet showed
  *  a football pitch; the new art has a rugby pitch, posts and all), so these
  *  are measured off the new picture. */
-const ART = { w: 1024, h: 1536 }
+const ART_1922 = { w: 1024, h: 1536 }
 /** where the crop sits across the art: near the left edge, so the mug (far
  *  left of the picture) stays in frame on a portrait phone. theme.css matches it. */
-const POS_X = 0.06
-const SPOT = {
+const POS_X_1922 = 0.06
+const SPOT_1922 = {
   mug: { x: 0.059, y: 0.505 },   // the coffee's surface
   lamp: { x: 0.088, y: 0.173 },  // under the shade
   tv: { x: 0.054, y: 0.042, w: 0.283, h: 0.179 }, // the framed match, top left
+}
+
+/** THE 2.0.0 ART (release2.ts `brand`; Craig, 14 Dec): the coach's office at
+ *  night, the floodlit ground through the window (art/masters/title-bg-v3-src.png,
+ *  830 wide; src/ui/title-bg.webp is Craig's own 1080 x 2466 upscale, and a larger
+ *  file drops in the same way). Centred; measured off that picture. It has no
+ *  framed match on the wall, so no TV flicker. */
+const ART_2 = { w: 1080, h: 2466 }
+const POS_X_2 = 0.5
+const SPOT_2 = {
+  mug: { x: 0.181, y: 0.522 },   // the coffee's surface
+  lamp: { x: 0.181, y: 0.377 },  // under the shade
 }
 
 export function introOn(): boolean {
@@ -124,13 +139,18 @@ export function Intro() {
   }
 
   // the art's cover crop, so a spot in the picture lands on the screen
+  const brand = R2.brand
+  const ART = brand ? ART_2 : ART_1922
+  const POS_X = brand ? POS_X_2 : POS_X_1922
+  const titleArt = brand ? titleArt2 : titleArt1922
   const k = Math.max(box.w / ART.w, box.h / ART.h) || 0
   const ox = (box.w - ART.w * k) * POS_X, oy = (box.h - ART.h * k) / 2
   const at = (x: number, y: number) => ({ left: ox + x * ART.w * k, top: oy + y * ART.h * k })
+  const SPOT = brand ? SPOT_2 : SPOT_1922
   const mug = at(SPOT.mug.x, SPOT.mug.y)
   const lamp = at(SPOT.lamp.x, SPOT.lamp.y)
-  const tv = at(SPOT.tv.x, SPOT.tv.y)
-  const words = t('menu.tagline').split(' ')
+  const tv = at(SPOT_1922.tv.x, SPOT_1922.tv.y)
+  const words = t(brand ? 'menu.tagline2' : 'menu.tagline').split(' ')
   const lastWord = words.pop()
 
   return (
@@ -140,7 +160,7 @@ export function Intro() {
         <div className="intro-art" />
         {k > 0 && (
           <>
-            <div className="intro-tv" style={{ left: tv.left, top: tv.top, width: SPOT.tv.w * ART.w * k, height: SPOT.tv.h * ART.h * k }} />
+            {!brand && <div className="intro-tv" style={{ left: tv.left, top: tv.top, width: SPOT_1922.tv.w * ART.w * k, height: SPOT_1922.tv.h * ART.h * k }} />}
             <div className="intro-lamp" style={{ left: lamp.left, top: lamp.top }} />
             <div className="intro-steam" style={{ left: mug.left, top: mug.top }}>
               <i /><i /><i />
@@ -150,9 +170,15 @@ export function Intro() {
       </div>
       <div className="intro-dark" />
       <div className="intro-lockup">
-        <div className="intro-badge"><BrandMark size={84} /></div>
-        <div className="intro-word">PHASE</div>
-        <div className="intro-sub"><span>RUGBY</span><span>MANAGER</span></div>
+        {brand ? (
+          // THE 2.0.0 LOGO (Craig, 14 Dec): the wordmark and its panel as one picture,
+          // in place of the drawn badge and the set words; it lands when the word did
+          <img className="intro-logo" src={logoArt} alt="PHASE Rugby Manager" width={859} height={381} draggable={false} />
+        ) : <>
+          <div className="intro-badge"><BrandMark size={84} /></div>
+          <div className="intro-word">PHASE</div>
+          <div className="intro-sub"><span>RUGBY</span><span>MANAGER</span></div>
+        </>}
         <div className="intro-rule"><span /><i /><span /></div>
         <div className="intro-tag">{words.join(' ')} <b>{lastWord}</b></div>
       </div>

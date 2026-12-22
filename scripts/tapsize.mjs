@@ -76,7 +76,8 @@ const measure = () => page.evaluate(({ MIN, FLOOR }) => {
   const owns = (el, hit) => !!hit && (el === hit || el.contains(hit))
   // with a sheet open, only what is in the sheet can be tapped: the page under
   // the veil is covered on purpose and is measured on its own stage
-  const sheet = document.querySelector('.modal-veil .modal')
+  // (the tables page's competition list is the same: its backdrop covers the page)
+  const sheet = document.querySelector('.modal-veil .modal') ?? document.querySelector('.tv2-menu')
   for (const el of document.querySelectorAll('button:not([disabled])')) {
     if (sheet && !sheet.contains(el)) continue
     if (el.getBoundingClientRect().height === 0) continue
@@ -139,12 +140,12 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Tap Size')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box')
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')
@@ -157,34 +158,46 @@ try {
   await check('Inbox reader')
 
   // and the densest screens
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"')
+  await page.click('.bottom-nav button[title="Team"]')
   await page.waitForSelector('.dtable')
   await check('Team')
 
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Tactics')
+  await page.click('.bottom-nav button[title="Tactics"]')
   await page.waitForSelector('.tab-bar')
   await check('Tactics')
   // and its Set Piece tab, where the attacking moves' chips live (1.8.1).
   // Three views since 1.8.2 (the segmented control, [data-sp-sub]), so each
   // is opened and measured: the control's own buttons, the calls, the moves'
-  // chips, and the kicking tiles and goal-kicker rows
+  // chips, and the kicking tiles (the goal-kicker rows are on the Team
+  // screen's leadership card since 11 Dec 2026, measured with Team above)
   await page.click('.tab-bar >> text=Set Piece')
   await page.waitForSelector('[data-sp-sub]')
-  for (const [v, sel] of [['calls', '.sp-call'], ['moves', '.mv-card'], ['kicking', '.kick-btn']]) {
+  for (const [v, sel] of [['calls', '.sp-call'], ['moves', '.mv-card'], ['kicking', '.sp-card']]) {
     await page.click(`[data-sp-sub="${v}"]`)
     await page.waitForSelector(sel)
     await check(`Tactics: Set Piece ${v}`)
   }
 
-  await page.click('.bottom-nav button[title="Hub"]')
+  // THE TABLES PAGE LIKE FM'S (2.0.0, release2 tablesV2): the picker, its
+  // open list, the leader rows and the ways on. Off in the build, 1.9.22's
+  // tab row, measured the same way.
+  await page.evaluate(() => window.rugbyStore.getState().go('tables'))
+  await page.waitForSelector('.dtable')
+  await check('Competitions')
+  if (await page.locator('.tv2-drop').count()) {
+    await page.click('.tv2-drop')
+    await page.waitForSelector('.tv2-menu')
+    await check('Competitions: the competition list open')
+    await page.keyboard.press('Escape')
+  }
+
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Finances')
   await page.waitForTimeout(400)
   await check('Finances')
 
   // THE TREATMENT ROOM WITH SOMEBODY IN IT (release audit 1.7.1). The walk
-  // above reaches no screen where the Medical Centre's row controls exist -
+  // above reaches no screen where the Medical centre's row controls exist -
   // nobody is hurt in week one - so the specialist, the physio favour, "play
   // through it", "sign a medical joker" and "rest instead" had never once been
   // measured, and all of them were ~20px tall in a wrapping row. Seeded here:

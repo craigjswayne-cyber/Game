@@ -168,6 +168,14 @@
 }
 .th-sort .th-btn::after { content: ''; position: absolute; inset: 0; }
 .th-sort.active { color: var(--primary); }
+/* A TALL HEADING ROW (fan report, 2.0.0: sort the academy "across the top").
+   A table that is not pressed for width gives its sortable headings the full
+   44px of height a tap needs; the button's ::after already fills the cell. */
+.dtable tr.th-tall th { height: 44px; padding-top: 0; padding-bottom: 0; vertical-align: middle; }
+.dtable tr.th-tall th.th-sort { min-width: 44px; box-sizing: border-box; }
+/* at 360px the academy's 44px headings leave the name the room that is left:
+   a long name ends in an ellipsis rather than pushing the XV mark off screen */
+@media (max-width: 360px) { .dtable.acad-squad td.name { max-width: 100px; } }
 
 /* lineup tap-to-swap: the player you're "holding" */
 .dtable tr.held-row td {
@@ -539,15 +547,6 @@
   /* and a column that is also on the player's page (Form) steps aside */
   .dtable .narrow-hide { display: none; }
 }
-
-/* ---- everyone, or free agents: the first choice on the market (1.9.16, Transfers.tsx) ---- */
-.fa-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 14px 8px; }
-.fa-switch button {
-  min-height: 44px; padding: 6px 10px; border-radius: 10px; cursor: pointer;
-  background: var(--surface-1); color: var(--text-secondary); border: 1.5px solid var(--border);
-  font: inherit; font-weight: 700; font-size: 0.875rem;
-}
-.fa-switch button.on { color: var(--gold); border-color: var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--surface-1)); }
 
 /* the knockout rounds on the Nations screen (1.9.16): a heading a round, the beaten side dimmed */
 .ko-round { padding: 10px 16px 2px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.6875rem; color: var(--gold); }

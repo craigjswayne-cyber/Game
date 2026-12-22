@@ -42,7 +42,7 @@ import { settleAcadCalls } from './acadcall'
 import { LEAGUE_WEEKS } from './schedule'
 import { buildPlayer, playerWage } from './attributes'
 import { gapGrowth } from './ageing'
-import { regenName, worldNames } from './nations'
+import { clubSurnames, regenName, worldNames } from './nations'
 
 /** A senior squad is 38. An academy is 27: a XV, a bench, and cover for the
  *  half of them who are away with age-group sides or carrying something. */
@@ -135,7 +135,7 @@ export function topUpAcademy(state: GameState, club: Club, rng: Rng, seedBase = 
   for (const pos of Object.keys(want) as Pos[]) {
     for (let k = have[pos] ?? 0; k < (want[pos] ?? 0); k++) {
       const p = buildPlayer({
-        name: regenName(rng, club.country === 'EUR' ? 'ENG' : club.country, worldNames(state), genderOf(state)),
+        name: regenName(rng, club.country === 'EUR' ? 'ENG' : club.country, worldNames(state), genderOf(state), clubSurnames(state, club)),
         pos,
         age: 17 + Math.floor(rng() * 3),
         nat: club.country === 'EUR' ? 'ENG' : club.country,

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '../../store'
 import { STAFF_INFO, fmtMoney, fmtWage, injuryDesc, type TrainLoad, type TrainingFocus, weeksBetween100 } from '../../game/model'
-import { activeRetrains, loadOf, oddsWord, retrainProgress, stopRetrain } from '../../game/retrain'
+import { activeRetrains, askedToStop, loadOf, oddsWord, pushOnRetrain, retrainProgress, stopRetrain } from '../../game/retrain'
 import { noteUse } from '../../game/usage'
 import { BADGE_COL, EXAM_PASS_PCT, badgeLabel, appointBlock, appointStaff, backroomFund, courseBlock, courseFee, sackCost, sackStaff, sendToCourse, staffCandidates, staffInterest, type StaffRole } from '../../game/staff'
 import DevelopmentPanel from './DevelopmentPanel'
@@ -13,6 +13,8 @@ import { acc } from '../accent'
 import { planOpen, planThisSeason } from '../../game/preseasonplan'
 import { PreseasonPlan } from '../PreseasonPlan'
 import { CampFocus } from '../CampFocus'
+import { R2 } from '../../game/release2'
+import { NatStaffCard } from '../NatStaff'
 import { campWindow } from '../../game/country'
 import { campFocus } from '../../game/natcamp'
 
@@ -32,6 +34,10 @@ const LOADS: { id: TrainLoad; name: string; desc: string }[] = [
   { id: 'normal', name: 'training.loadNormal', desc: 'training.loadNormalDesc' },
   { id: 'hard', name: 'training.loadHard', desc: 'training.loadHardDesc' },
 ]
+/** the words for the load and for Balanced as release2 trainBalance plays them:
+ *  a load is also the side's edge on the day, and Balanced moves nothing */
+const tb = (k: string) => (R2.trainBalance && TB_KEYS.has(k) ? `${k}2` : k)
+const TB_KEYS = new Set(['training.loadSub', 'training.loadLightDesc', 'training.loadHardDesc', 'training.focusBalancedDesc'])
 
 /** Who is learning a new shirt, how far along, and the coaches' read (retrain.ts). */
 function RetrainPanel() {
@@ -50,7 +56,9 @@ function RetrainPanel() {
             <div key={r.id} className="card retrain-row">
               <b>{p.name}</b>
               <div className="meta">{t('training.retrainProgress', { pos_k: `pos.${r.to}`, done, of })} · {t(oddsWord(r.odds))}</div>
+              {askedToStop(r) && <div className="meta">{t('training.retrainAsked', { player: p.name })}</div>}
               <button className="btn ghost" onClick={() => { stopRetrain(game, r.id); touch() }}>{t('training.retrainStop')}</button>
+              {askedToStop(r) && <button className="btn ghost" onClick={() => { pushOnRetrain(game, r.id); touch() }}>{t('training.retrainPushOn')}</button>}
             </div>
           )
         })}
@@ -91,7 +99,7 @@ export default function Training() {
         )}
       </div>
       {tab === 'plan' && <div style={{ padding: '12px 14px 0' }}><PreseasonPlan /></div>}
-      {tab === 'camp' && <div style={{ padding: '12px 14px 0' }}><CampFocus /></div>}
+      {tab === 'camp' && <div style={{ padding: '12px 14px 0' }}><CampFocus /><NatStaffCard /></div>}
       {tab === 'training' && <>
       {/* UNIT SESSIONS (1.9.18). A player asked to split the squad into
           training groups; the owner chose forwards and backs. One button
@@ -124,7 +132,7 @@ export default function Training() {
                   </button>
                 ))}
               </div>
-              <div className="meta muted" style={{ padding: '0 16px' }}>{t(FOCUSES.find(f => f.id === game.unitFocus![u])!.desc)}</div>
+              <div className="meta muted" style={{ padding: '0 16px' }}>{t(tb(FOCUSES.find(f => f.id === game.unitFocus![u])!.desc))}</div>
             </div>
           ))}
           <div className="meta muted" data-unit-rule style={{ padding: '8px 16px 0' }}>{t('training.unitRule')}</div>
@@ -136,19 +144,19 @@ export default function Training() {
             onClick={() => { if (game.training !== f.id) noteUse('training'); game.training = f.id; touch() }}>
             <span style={{ fontSize: '1rem' }}>{game.training === f.id ? '●' : '○'}</span>
             <span className="cname">{t(f.name)}</span>
-            <span className="muted" style={{ maxWidth: '52%', textAlign: 'right', fontSize: '0.6875rem' }}>{t(f.desc)}</span>
+            <span className="muted" style={{ maxWidth: '52%', textAlign: 'right', fontSize: '0.6875rem' }}>{t(tb(f.desc))}</span>
           </button>
         ))}
       </div>}
       {/* THE LOAD (1.9.10, retrain.ts): the trade the focus never had */}
-      <SectionTitle sub={t('training.loadSub')}>{t('training.loadTitle')}</SectionTitle>
+      <SectionTitle sub={t(tb('training.loadSub'))}>{t('training.loadTitle')}</SectionTitle>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))', gap: 4, padding: '0 14px' }}>
         {LOADS.map(l => (
           <button key={l.id} className={`club-pick${loadOf(game) === l.id ? ' sel' : ''}`} style={{ margin: 0 }}
             onClick={() => { if (loadOf(game) !== l.id) noteUse('training'); game.trainLoad = l.id; touch() }}>
             <span style={{ fontSize: '1rem' }}>{loadOf(game) === l.id ? '●' : '○'}</span>
             <span className="cname">{t(l.name)}</span>
-            <span className="muted" style={{ maxWidth: '52%', textAlign: 'right', fontSize: '0.6875rem' }}>{t(l.desc)}</span>
+            <span className="muted" style={{ maxWidth: '52%', textAlign: 'right', fontSize: '0.6875rem' }}>{t(tb(l.desc))}</span>
           </button>
         ))}
       </div>

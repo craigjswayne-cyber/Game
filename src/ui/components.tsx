@@ -1,3 +1,4 @@
+import { luma } from './kit'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { clubCode, type GameState, type Player } from '../game/model'
 import { Flag } from './flags'
@@ -202,12 +203,23 @@ export function StickyControls({ children }: { children: ReactNode }) {
     const el = ref.current
     if (!el) return
     const root = document.documentElement
-    const publish = () => root.style.setProperty('--stickyh', `${el.offsetHeight}px`)
-    publish()
-    if (typeof ResizeObserver === 'undefined') return
+    // WRITTEN ONLY WHEN IT CHANGES, AND LEFT IN PLACE (2.0.0, snappy pass). A
+    // custom property on <html> restyles the whole page, and this one was
+    // removed on every way out and set again on every way in, so each visit
+    // to the Team page paid a second full style and layout pass before its
+    // first paint. Only .sticky-controls ~ .tblwrap reads it, so a value left
+    // behind by the last page is read by nothing until the next block
+    // publishes its own height, in the same frame, before anything is drawn.
+    const publish = () => {
+      const h = `${el.offsetHeight}px`
+      if (root.style.getPropertyValue('--stickyh') !== h) root.style.setProperty('--stickyh', h)
+    }
+    // the observer's first report comes after layout and before paint, so the
+    // height is read once, from the layout the frame does anyway
+    if (typeof ResizeObserver === 'undefined') { publish(); return }
     const ro = new ResizeObserver(publish)
     ro.observe(el)
-    return () => { ro.disconnect(); root.style.removeProperty('--stickyh') }
+    return () => ro.disconnect()
   }, [])
   return <div className="sticky-controls" ref={ref}>{children}</div>
 }
@@ -522,6 +534,7 @@ export function Jersey({ club, size = 44 }: { club: CrestClub; size?: number }) 
   const trim = kitTrim(club.id)
   const quarters = kitQuarters(club.id)
   const clip = `kit-${club.id}`
+  const darkKit = luma(c1) < 70
   const BODY = 'M14 8 L20 4 H28 L34 8 L38 14 L33 17 L32 15 V30 H16 V15 L15 17 L10 14 Z'
   /** The two sleeves, as their own outlines - so a trim line can be drawn
    *  ALONG the sleeve rather than laid across it. */
@@ -572,7 +585,7 @@ export function Jersey({ club, size = 44 }: { club: CrestClub; size?: number }) 
   )
   return (
     <svg viewBox="0 0 48 34" width={size} height={Math.round(size * 34 / 48)} aria-hidden
-      style={{ flexShrink: 0 }}>
+      style={{ flexShrink: 0, filter: darkKit ? 'drop-shadow(0 0 3px rgba(255,255,255,.22))' : undefined }}>
       <defs><clipPath id={clip}><path d={BODY} /></clipPath></defs>
       <path d={BODY} fill={c1} />
       <g clipPath={`url(#${clip})`}>
@@ -682,6 +695,14 @@ export function Jersey({ club, size = 44 }: { club: CrestClub; size?: number }) 
         <path d="M31 12 L33 17" stroke="rgba(0,0,0,.22)" strokeWidth=".6" fill="none" />
         <rect x="16" y="29.1" width="16" height=".6" fill="rgba(0,0,0,.25)" />
       </g>
+      {/* A DARK SHIRT ON THE DARK CARD (owner, 20 Dec: Newcastle's navy "hard
+          to see"): a fine light edge round the cut and a faint glow behind it,
+          so the shape reads; a light shirt needs neither */}
+      {darkKit && <>
+        <path d={BODY} fill="none" stroke="rgba(255,255,255,.4)" strokeWidth=".7" strokeLinejoin="round" />
+        <path d={SLEEVE_L} fill="none" stroke="rgba(255,255,255,.4)" strokeWidth=".7" strokeLinejoin="round" />
+        <path d={SLEEVE_R} fill="none" stroke="rgba(255,255,255,.4)" strokeWidth=".7" strokeLinejoin="round" />
+      </>}
       <defs>
         <linearGradient id={`${clip}-cloth`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#fff" stopOpacity=".13" />

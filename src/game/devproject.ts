@@ -45,7 +45,7 @@
 // scripts/devprojectprobe.ts, growthprobe, gapprobe and releasesim hold it.
 
 import type { Attrs, Club, GameState, Player, Pos, TrainingFocus } from './model'
-import { absWeek, XV_SLOTS } from './model'
+import { absWeek, careerTable, injuryRecord, XV_SLOTS } from './model'
 import { attrWeight, benchDrag, isLateBloomer } from './attrtemplates'
 import { clamp, mulberry32 } from './rng'
 
@@ -87,8 +87,21 @@ function groupFits(pos: Pos, g: Group): boolean {
 export const EARLY_RATE = 0.085
 
 /** His hidden learning profile. Pure: the same answer on every screen and in
- *  every save, nothing stored. */
+ *  every save, nothing stored. Kept per world's seed, by man and position
+ *  (a retrained man is worked out again): read for every man in the world
+ *  twice a week, it was about 2.7% of a week (perfprobe, 13 Dec). Read
+ *  only, never changed by a caller. */
+let learnSeed = NaN
+const learnMemo = new Map<number, { pos: Pos; l: Learning }>()
 export function learning(seed: number, p: Pick<Player, 'id' | 'pos'>): Learning {
+  if (seed !== learnSeed) { learnMemo.clear(); learnSeed = seed }
+  const m = learnMemo.get(p.id)
+  if (m && m.pos === p.pos) return m.l
+  const l = learnFresh(seed, p)
+  learnMemo.set(p.id, { pos: p.pos, l })
+  return l
+}
+function learnFresh(seed: number, p: Pick<Player, 'id' | 'pos'>): Learning {
   const tempo: Tempo = isLateBloomer(seed, p.id) ? 'late'
     : devHash(seed, p.id, 1) < EARLY_RATE ? 'early' : 'steady'
   const opts = GROUPS.filter(g => groupFits(p.pos, g))
@@ -358,10 +371,10 @@ export function seasonReview(state: GameState, p: Player, planned = false): Revi
     }
   }
   if (p.clubId === state.userClubId) {
-    if (apps > 0 && p.career.every(c => c.apps === 0) && !(p.hist?.apps)) flags |= TL.debut
+    if (apps > 0 && careerTable(p).every(c => c.apps === 0) && !(p.hist?.apps)) flags |= TL.debut
     const seasonStart = absWeek(state.season, 1)
     if (p.joinedAt != null && p.joinedAt >= seasonStart) flags |= TL.joined
-    const hurt = (p.injLog ?? []).filter(e => e.s === state.season).reduce((s, e) => s + e.weeks, 0)
+    const hurt = injuryRecord(p).filter(e => e.s === state.season).reduce((s, e) => s + e.weeks, 0)
     if (hurt >= 8) flags |= TL.injury
     if (planned) flags |= TL.plan
     if (!driftAge(seed, p)) flags &= ~(TL.breakthrough | TL.stall)

@@ -24,7 +24,7 @@
  */
 import { proBlocksMoney } from './prochallenge'
 import { startTenure } from './natera'
-import { FACILITY_INFO, MAX_FACILITY, fmtMoney, logDecision, mgrReputation, type Club, type FacilityId, type GameState } from './model'
+import { SEASON_WEEKS, FACILITY_INFO, MAX_FACILITY, fmtMoney, logDecision, mgrReputation, type Club, type FacilityId, type GameState } from './model'
 import { tIn } from './i18n'
 import { nationVars, pickableNations } from './nations'
 
@@ -71,6 +71,33 @@ export function openingWageBudget(state: GameState, club: Club): number {
   }, 0)
   return Math.max(50_000, Math.round((bill * 1.18) / 1_000) * 1_000)
 }
+
+/**
+ * THE MANAGER'S SUMMER FIGURE ANSWERS TO THE BANK (1.9.19).
+ *
+ * The summer reset was the opening figure again: the bill plus 18%, whatever
+ * the club earned. A manager who spent to the line every year was handed 18%
+ * more every year, and one who kept his bill down was handed nothing, so the
+ * way to a bigger budget was to overspend (owner, 3 Dec 2026: "Tie it to the
+ * club's money"). He is always given 5% over the bill, so nobody is locked
+ * out of the market, which is what the reset was for (1.9.6). The rest, up
+ * to the old 18%, is what half the balance pays for over a season: the
+ * Boardroom wage ask's own sum (season/board.ts wageAsk).
+ *
+ * The manager's club only. Every other club's sheet is the AI economy's
+ * (aiecon.ts), measured as it stands.
+ */
+export function summerWageBudget(state: GameState, club: Club): number {
+  const bill = club.players.reduce((s, id) => {
+    const p = state.players[id]
+    return p && !p.acad ? s + p.wage : s
+  }, 0)
+  const afford = Math.floor((Math.max(0, club.balance) * 0.5) / SEASON_WEEKS / 1_000) * 1_000
+  const room = bill * SUMMER_ROOM_FLOOR + Math.min(bill * (SUMMER_ROOM_TOP - SUMMER_ROOM_FLOOR), afford)
+  return Math.max(50_000, Math.round((bill + room) / 1_000) * 1_000)
+}
+export const SUMMER_ROOM_FLOOR = 0.05
+export const SUMMER_ROOM_TOP = 0.18
 
 /** A save from before 1.9.7 kept the wage budget its career opened with, so
  *  a manager five seasons in could have no room at any club (player report,

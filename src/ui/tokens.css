@@ -26,7 +26,22 @@
 /* ---------------- night (default) ---------------- */
 :root,
 .app.night {
+  /* the Roles pitch (2.0.0) */
+  --grass-a: #14472c;
+  --grass-b: #17502f;
+  --grass-line: rgba(255, 255, 255, .28);
+  --disc-fill: #e8ede9;
+  --disc-edge: #ffffff;
+  --disc-ink: #101513;
+  --flat-canvas: #0d1110; --flat-head: #1a201e; --mh-gold: #f7da9a;
+  --pp-a: #0b6032; --pp-b: #08170f; --on-pp: #ffffff; --pp-num: #e9bd66;
+
   color-scheme: dark;
+
+  /* the referee's cards, the same on every skin and in daylight (the match
+     screen's chip colours): a card is that colour whatever the page is */
+  --card-yellow: #f6c935;
+  --card-red: #e0403a;
 
   /* surfaces: the five-step neutral ramp IS the elevation system */
   --canvas: #1a201e;
@@ -841,3 +856,50 @@
   background: var(--disabled-bg);
   box-shadow: none;
 }
+
+/* ---- THE 2.0 MATCH SCREEN (2.0.0; 13-live.css .m3d, world/match/game.ts) ---- */
+/* THE 3D SCREEN'S COLOURS. Its panels live in a shadow root with its own short
+   names for the colours (game.ts); custom properties inherit into a shadow
+   root, so these hand it the game's: 2.0's glass, the two reading inks and the
+   four colour roles. 1.9.22 has no glass tokens of its own, so the glass is
+   built here from the canvas exactly as 2.0's tokens.css builds it (the night
+   canvas at 85%, the hairline the ink at 10%); by day the pane is surface-1. */
+.m3d {
+  --m3d-tone: var(--canvas);
+  --m3d-glass: color-mix(in srgb, var(--m3d-tone) 85%, transparent);
+  --m3d-line: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  --m3d-text: var(--text-primary);
+  --m3d-text-2: var(--text-secondary);
+  --m3d-action: var(--primary);
+  --m3d-value: var(--gold);
+  --m3d-danger: var(--danger);
+  --m3d-info: var(--info);
+  --m3d-blur: 14px;
+  --m3d-dock: rgba(16, 20, 19, 0.55);
+  --m3d-dock-solid: rgba(16, 20, 19, 0.92);
+  --m3d-play-lit: #2f8f58;
+  --m3d-play-deep: #1d5c39;
+  --m3d-stop-lit: #b89040;
+  --m3d-stop-deep: #7c5f22;
+}
+/* THE GROUNDS FROM ABOVE (GroundView.tsx, groundview.css): the badge and style chip ink
+   over the picture, the plot outlines and the shade over the scenery, night and day
+   alike, as the picture is the same */
+:root { --gv-ink: #fff; --gv-plot: #fff; --gv-calm: #0b1410; }
+/* MATCH SETTINGS ON THE GROUND (Live3D.tsx .m3d-set): the sheet is drawn at the app
+   root, outside .m3d, so its glass colours are named here; the touchline's own
+   (world/match/touchline.css), night and day alike, as the ground is */
+.m3d-set {
+  --m3d-sheet: rgba(18, 23, 22, .97); --m3d-sheet-ink: #eef2f0; --m3d-sheet-ink-2: #b3bdb9;
+  --m3d-sheet-go: #34c46e; --m3d-sheet-go-lit: #2f8f58; --m3d-sheet-go-deep: #1d5c39; --m3d-sheet-go-ink: #fff;
+}
+.app:not(.night) .m3d { --m3d-tone: var(--surface-1); }
+.app[class*="skin-"] .m3d {
+  --m3d-dock: color-mix(in srgb, var(--m3d-tone) 55%, transparent);
+  --m3d-dock-solid: color-mix(in srgb, var(--m3d-tone) 92%, transparent);
+  --m3d-play-lit: color-mix(in srgb, var(--primary) 52%, #000);
+  --m3d-play-deep: color-mix(in srgb, var(--primary) 30%, #000);
+  --m3d-stop-lit: color-mix(in srgb, var(--gold) 56%, #000);
+  --m3d-stop-deep: color-mix(in srgb, var(--gold) 34%, #000);
+}
+.app.skin-stealth .m3d { --m3d-blur: 0px; }

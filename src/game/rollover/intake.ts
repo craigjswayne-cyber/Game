@@ -6,7 +6,7 @@ import { intakePicks } from '../devnews'
 import { genderOf } from '../gender'
 import { identityIntakeBonus } from '../identity'
 import { emptyStats, facLevel, type GameState, type Player, type Pos } from '../model'
-import { nationByCode, regenName, worldNames } from '../nations'
+import { clubSurnames, nationByCode, regenName, worldNames } from '../nations'
 import { clamp, pick, type Rng } from '../rng'
 import { scoutPa } from '../scout'
 
@@ -35,9 +35,15 @@ export function rollIntakeClass(state: GameState, rng: Rng): NonNullable<GameSta
     // flag is only a CEILING: whether he ever reaches it is now down to the
     // facilities, the coaching, a mentor and his own character (devFactor), so
     // a more generous intake makes more stories, not more free superstars.
-    const wonder = rng() < 0.13 + coe * 0.02
+    // THE ACADEMY DECIDES (1.9.21, feedback 8 Dec): the manager's chance was
+    // 13% a boy before a brick was laid against 2% at every AI club, so his
+    // academy minted wonderkids at six times the world's rate whatever it was
+    // like. Now it starts at 5% and each level of the Centre of Excellence
+    // adds three (level 3: 14%, the old figure; level 5: 20%), and AI clubs
+    // follow their own academy the same way (below). Same draw, same place.
+    const wonder = rng() < WONDER_BASE + coe * WONDER_STEP
     out.push({
-      name: regenName(rng, club.country === 'NZL' && club.id === 'moana' ? 'SAM' : club.country, worldNames(state), genderOf(state)),
+      name: regenName(rng, club.country === 'NZL' && club.id === 'moana' ? 'SAM' : club.country, worldNames(state), genderOf(state), clubSurnames(state, club)),
       pos, age: 17 + Math.floor(rng() * 2), q,
       pa: wonder ? clamp(87 + Math.floor(rng() * 13), q + 20, 99) : clamp(Math.min(q + 12 + Math.floor(rng() * rng() * 30), acadCeiling(club, rng)), q, 99),
       gk: (pos === 'FH' || pos === 'FB') && rng() < 0.4,
@@ -46,6 +52,16 @@ export function rollIntakeClass(state: GameState, rng: Rng): NonNullable<GameSta
   }
   return out
 }
+
+/** a boy's chance of being a wonderkid at the manager's club: the base, and
+ *  what each level of the academy adds */
+export const WONDER_BASE = 0.05
+export const WONDER_STEP = 0.03
+/** at an AI club: a level 2 academy is the old flat 2%, and each level either
+ *  way moves it by one point. Its quality moves with it, centred on level 2,
+ *  so the world's academies average what they did. */
+export const AI_WONDER_AT2 = 0.02
+export const AI_WONDER_STEP = 0.01
 
 const paStars = (pa: number) => pa >= 88 ? 5 : pa >= 80 ? 4 : pa >= 71 ? 3 : pa >= 62 ? 2 : 1
 
@@ -129,16 +145,17 @@ export function youthIntake(state: GameState, rng: Rng) {
     const n = 2 + Math.floor(rng() * 3)
     for (let i = 0; i < n; i++) {
       const pos = pick(rng, YOUTH_POS)
-      const q = 38 + Math.floor(rng() * 22) + Math.floor(club.rep / 12) + natTalentBonus(club.country)
+      const lvl = club.facilities?.academy ?? 2
+      const q = 38 + Math.floor(rng() * 22) + Math.floor(club.rep / 12) + natTalentBonus(club.country) + Math.round((lvl - 2) * 1.2)
       const raw = {
-        name: regenName(rng, club.country === 'NZL' && club.id === 'moana' ? 'SAM' : club.country, worldNames(state), genderOf(state)),
+        name: regenName(rng, club.country === 'NZL' && club.id === 'moana' ? 'SAM' : club.country, worldNames(state), genderOf(state), clubSurnames(state, club)),
         pos, age: 17 + Math.floor(rng() * 2), nat: club.country, q,
         gk: (pos === 'FH' || pos === 'FB') && rng() < 0.4,
       }
       const a = deriveAttrs(raw, state.seed + state.season * 977 + i)
       // one in fifty, capped near the club's own ceiling (1.6.3): at one in twelve with an
       // 87-99 ceiling, a hundred AI academies minted seventy future stars a summer
-      const wonder = rng() < 0.02
+      const wonder = rng() < Math.max(0, AI_WONDER_AT2 + (lvl - 2) * AI_WONDER_STEP)
       const p: Player = {
         id: nextPid(),
         name: raw.name, pos, alt: [], age: raw.age, nat: raw.nat, clubId: club.id,

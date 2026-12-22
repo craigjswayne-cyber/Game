@@ -11,6 +11,7 @@ import { activeWindows } from '../src/game/season'
 import type { GameState } from '../src/game/model'
 import { NAT_SQUAD_FLOOR, natCallUp, natDrop } from '../src/game/country'
 import { announceSquad, openNatWindow } from '../src/game/natwin'
+import { homeBased } from '../src/game/nations'
 
 function camp(seed: number, nat = 'ENG'): GameState {
   const g = newGame('leicester', 'Window', seed)
@@ -45,7 +46,9 @@ describe('dropping from the draft sheet', () => {
 
   it('a call and a drop before the announcement leaves him exactly as he was', () => {
     const g = camp(12)
-    const p = Object.values(g.players).filter(q => q.nat === 'ENG' && q.clubId && !q.injury).sort((a, b) => b.ca - a.ca)[0]
+    // the best man England may pick: since 11 Dec the best-rated Englishman is
+    // Jack Willis (Rugby World's #1), who plays in France and is refused
+    const p = Object.values(g.players).filter(q => q.nat === 'ENG' && q.clubId && !q.injury && homeBased(g, q, 'ENG')).sort((a, b) => b.ca - a.ca)[0]
     for (const start of [5, 9.8]) {
       p.morale = start
       expect(natCallUp(g, p.id)).toBeNull()

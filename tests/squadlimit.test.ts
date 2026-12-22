@@ -2,7 +2,7 @@
 // against a registration limit of 46, so that job began unable to sign anyone.
 // No club may open over the limit, and nobody is lost who need not be.
 import { describe, expect, it } from 'vitest'
-import { newGame } from '../src/game/newgame'
+import { newGame, OPEN_ROOM } from '../src/game/newgame'
 import { SQUAD_LIMIT, seniorsOf } from '../src/game/transferRules'
 
 describe('no club opens over the registration limit', () => {
@@ -20,7 +20,10 @@ describe('no club opens over the registration limit', () => {
   it('Sarries women keep everyone they can: the youngest go to the academy', () => {
     const g = newGame('w:saracens', 'Limit', 5, undefined, 'coach', 'w', 'm')
     const c = g.clubs['w:saracens']
-    expect(seniorsOf(g, c)).toBe(SQUAD_LIMIT)
+    // 1.9.21: two under the limit where the youngest allow it, so the job
+    // can sign somebody on day one (the owner's complaint in the first place)
+    expect(seniorsOf(g, c)).toBeLessThanOrEqual(SQUAD_LIMIT)
+    expect(seniorsOf(g, c)).toBeGreaterThanOrEqual(SQUAD_LIMIT - OPEN_ROOM)
     expect(c.tactic.lineup.slice(0, 15).every(id => id != null)).toBe(true)
   })
 })

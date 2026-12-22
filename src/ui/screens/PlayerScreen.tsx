@@ -1,23 +1,24 @@
 import { feeSteps, stepFee, wageDown, wageStep } from '../../game/bidstep'
+import { R2 } from '../../game/release2'
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../../store'
 import { scrollContentTo } from '../pageReset'
 import AttrGrid, { bestInShirt } from '../AttrGrid'
-import { POS_ORDER, SEASON_WEEKS, careerRows, kickRecord, fmtMoney, fmtWage, shownMoney, injuryDesc, type GameState, type Player, type Pos, type TrainingFocus, contractYear, seasonLabel } from '../../game/model'
+import { ATTR_KEYS, POS_ORDER, SEASON_WEEKS, careerRows, careerTable, injuryRecord, kickRecord, fmtMoney, fmtWage, shownMoney, injuryDesc, type Attrs, type GameState, type Player, type Pos, type TrainingFocus, contractYear, seasonLabel } from '../../game/model'
 import { liveRivalBid } from '../../game/rivalbids'
 import { keepJoker, keepJokerTerms } from '../../game/joker'
-import { agreeFee, agreePreContract, askingPrice, buyTerm, buyTermsDemand, callOffDeal, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, personalTermsDemand, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
+import { agreeFee, agreePreContract, askingPrice, buyTerm, buyTermsDemand, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
 import { openDate } from '../../game/window'
-import { FormPill, InjuryMark, PosBadge, SectionTitle, Stars, TwoStep, RewardedButton, spotNote } from '../components'
+import { InjuryMark, PosBadge, SectionTitle, Stars, TwoStep, RewardedButton, spotNote } from '../components'
 import { deskNat, natBarOf, natCallUp, natDrop, natWindow } from '../../game/country'
 import { natQualifies } from '../../game/nations'
 import { nationName } from '../../game/nations'
 import { Flag } from '../flags'
-import { effAt, firstProWage } from '../../game/attributes'
-import { oddsWord, retrainBlock, retrainOdds, retrainOf, retrainProgress, retrainTargets, retrainWeeks, startRetrain, stopRetrain } from '../../game/retrain'
-import { fuzzedCa, knowledge, shownCa, paRange, persKnown, reportStage, seenValue, wonderkidKnown } from '../../game/scout'
+import { effAt, fineAttr, firstProWage } from '../../game/attributes'
+import { askedToStop, oddsWord, pushOnRetrain, retrainBlock, retrainOdds, retrainOf, retrainProgress, retrainTargets, retrainWeeks, startRetrain, stopRetrain } from '../../game/retrain'
+import { attrRange, fuzzedCa, knowledge, shownCa, paRange, persKnown, reportStage, seenValue, wonderkidKnown } from '../../game/scout'
 import { benchNote, temperRead } from '../../game/temperament'
-import { formTrend, traitHints } from '../../game/formtraits'
+import { traitHints } from '../../game/formtraits'
 import { habitHint } from '../../game/habits'
 import { playerStory } from '../../game/stories'
 import { bondsLine } from '../../game/bonds'
@@ -26,7 +27,7 @@ import { rewardedAvailable } from '../../game/monetise'
 import { LOAN_BUY_MIN_WEEKS, LOAN_EARN_APPS, loanBuy, loanBuyOffer, loanHasOption, loanOut, loanOutBoost, loanRecall, loanSendBack } from '../../game/loans'
 import { noteUse } from '../../game/usage'
 import { releaseBlock, releaseCost, releasePlayer } from '../../game/release'
-import { MARQUEE_SLOTS, marqueeOpen, swapMarquee, toggleMarquee } from '../../game/cap'
+import { MARQUEE_SLOTS, marqueeOpen, swapMarquee, toggleMarquee, wageRoom } from '../../game/cap'
 import { answerRequest, canAnswerRequest, canChat, chatBudget, armRoundPlayer, praisePlayer, warnPlayer } from '../../game/chats'
 import { requestLocked, startPromise } from '../../game/handshake'
 import { persName, posName, traitName, t, tIn, localeTag } from '../../game/i18n'
@@ -51,6 +52,17 @@ export const offerFocus: { id: number | null } = { id: null }
 /** A caller that wants a man's page opened on a tab other than Profile (the
  *  scout sheet's Attributes button, 1.9.12): set before go('player', id). */
 export const tabFocus: { id: number | null; tab: 'attrs' | 'career' } = { id: null, tab: 'attrs' }
+
+/** the four attribute groups, as the grid heads them */
+const ATTR_GROUPS: [string, (keyof Attrs)[]][] = [
+  ['player.grpSetPiece', ['scr', 'lin', 'ruc', 'tac', 'str']],
+  ['player.grpSkills', ['han', 'pas', 'kic', 'goa']],
+  ['player.grpPhysical', ['pac', 'agi', 'sta']],
+  ['player.grpMental', ['vis', 'dec', 'pos', 'wor', 'agg', 'lea']],
+]
+const SHIRT: Record<Pos, number> = { LP: 1, HK: 2, TP: 3, LK: 4, FL: 6, N8: 8, SH: 9, FH: 10, WG: 11, CE: 12, FB: 15 }
+
+const signed = (x: number) => `${x >= 0 ? '+' : ''}${(Math.round(x * 10) / 10).toFixed(1)}`
 
 export default function PlayerScreen({ playerId }: { playerId: number }) {
   const game = useStore(s => s.game)!
@@ -83,6 +95,14 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
   // the conclusion of the contract talks, shown inside the talks card
   const [talkOutcome, setTalkOutcome] = useState<string | null>(null)
   const [chatMsg, setChatMsg] = useState<string | null>(null)
+  // what the chat did to him, shown under his reply (release2 chatsBite)
+  const [chatFx, setChatFx] = useState<{ m: number; f: number } | null>(null)
+  const chat = (fn: (g: typeof game, q: typeof p) => string) => {
+    const m0 = p.morale, f0 = p.form
+    setChatMsg(fn(game, p))
+    setChatFx(R2.chatsBite ? { m: p.morale - m0, f: p.form - f0 } : null)
+    noteUse('chat'); touch()
+  }
   const [natMsg, setNatMsg] = useState<string | null>(null)
   const [talkSigned, setTalkSigned] = useState(false)
   const [bidding, setBidding] = useState(false)
@@ -116,7 +136,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
   // another club's man: his development card is folded (1.8.2 trim, see below)
   const [devOpen, setDevOpen] = useState(false)
   // three pages instead of one long scroll (user: fewer scrolls, more pages)
-  const [ptab, setPtab] = useState<'profile' | 'attrs' | 'career'>(() => {
+  const [ptab, setPtab] = useState<'profile' | 'attrs' | 'career' | 'notes'>(() => {
     if (tabFocus.id !== playerId) return 'profile'
     tabFocus.id = null
     return tabFocus.tab
@@ -147,61 +167,51 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
   // one-tap comparison: this man against your best in the same shirt
   const rival = !mine ? bestInShirt(game, p) : null
 
+  // his shirt: where he sits on the sheet, or the number of his position
+  const seat = club ? club.tactic.lineup.indexOf(p.id) : -1
+  const shirt = seat >= 0 && seat < 23 ? seat + 1 : SHIRT[p.pos]
+
   return (
     <>
-      <div className="tab-bar">
-        <button className={ptab === 'profile' ? 'active' : ''} onClick={() => setPtab('profile')}>{t('player.tabProfile')}</button>
-        <button className={ptab === 'attrs' ? 'active' : ''} onClick={() => setPtab('attrs')}>{t('player.tabAttributes')}</button>
-        <button className={ptab === 'career' ? 'active' : ''} onClick={() => setPtab('career')}>{t('player.tabCareer')}</button>
-      </div>
-      {ptab === 'profile' && <>
-      <div className="card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-          <div>
-            <h3 style={{ fontSize: '1.25rem' }}>{p.name}</h3>
-            {/* HURT, SAID AT THE TOP (owner, 1.9.16: "it should show their
-                injury status in their profile"). The chip was eleventh in a
-                row of chips further down; a coach looking for his fly-half
-                needs it beside the name. */}
-            {p.injury && (
-              <div data-injury-top style={{ display: 'flex', alignItems: 'center', gap: 0, margin: '2px 0 4px -6px', color: 'var(--text-negative)', fontWeight: 700, fontSize: '0.8125rem' }}>
-                <InjuryMark p={p} week={game.week} weeks={false} />
-                <span style={{ marginLeft: 6 }}>{t('player.injuredChip', { desc: injuryDesc(p.injury), n: Math.max(0, p.injury.until - game.week) })}</span>
-              </div>
-            )}
-            <div className="meta">
-              <PosBadge pos={p.pos} /> {posName(p.pos)}
-              {p.alt.length > 0 && <span className="muted">{t('player.alsoPlays', { pos: p.alt.join(', ') })}</span>}
-            </div>
-            <div className="meta" style={{ marginTop: 3 }}>
-              <Flag code={p.nat} /> {t('player.natLine', { country: nationName(p.nat), age: p.age })}
-              {p.intl ? t('player.international') : ''}{p.youth ? t('player.academyGrad') : ''}
-            </div>
-            {club && (
-              <button className="meta club-link" style={{ color: 'var(--info)', fontWeight: 600, marginTop: 2 }}
-                onClick={() => go('club', club.id)}>
-                {club.name} ›
-              </button>
-            )}
+      {/* THE HEADER (2.0.0): who he is on his club's card with his shirt
+          number, then the four figures that decide whether you pick him */}
+      <div className="pp-hero">
+        <div className="pp-who">
+          <h3>{p.name}</h3>
+          <div className="pp-line">
+            {posName(p.pos)}
+            {p.alt.length > 0 && <span>{t('player.alsoPlays', { pos: p.alt.join(', ') })}</span>}
+            {club && <> · <button className="club-link" onClick={() => go('club', club.id)}>{club.short}</button></>}
           </div>
-          <div style={{ textAlign: 'right' }}>
-            <Stars ca={shownCa(game, p)} />{shownCa(game, p) != null && know < 95 && <span className="muted" title={t('player.estimated')}> ?</span>}
-            <div style={{ marginTop: 4 }}><FormPill v={p.form} trend={formTrend(p)} /></div>
+          <div className="pp-sub">
+            <Flag code={p.nat} /> {t('player.natLine', { country: nationName(p.nat), age: p.age })}
+            {(p.caps ?? 0) > 0 ? ` · ${p.caps} ${t('player.caps')}` : ''}
+            {p.intl ? t('player.international') : ''}{p.youth ? t('player.academyGrad') : ''}
           </div>
+          {p.injury && (
+            <div data-injury-top className="pp-inj">
+              <InjuryMark p={p} week={game.week} weeks={false} />
+              <span>{t('player.injuredChip', { desc: injuryDesc(p.injury), n: Math.max(0, p.injury.until - game.week) })}</span>
+            </div>
+          )}
         </div>
-        {/* HIS STORY WITH YOU (1.8.4, stories.ts): one to three lines for the
-            few men who have one, read from what the save already holds */}
-        {(() => {
-          const story = playerStory(game, p)
-          if (!story.length) return null
-          return (
-            <div className="player-story" style={{ marginTop: 8, paddingTop: 6, borderTop: '1px solid var(--border)' }}>
-              {story.map(l => <div key={l.why} className="meta" style={{ fontStyle: 'italic' }}>{t(l.k, l.v)}</div>)}
-            </div>
-          )
+        <b className="pp-num" aria-hidden="true">{shirt}</b>
+      </div>
+      <div className="stat-three pp-tiles">
+        <div title={t('player.overallTitle')}><b>{shownCa(game, p) == null ? '?' : Math.round(fuzzedCa(game, p))}{shownCa(game, p) != null && know < 95 && <small> ?</small>}</b><span>{t('transfers.colAbility')}</span></div>
+        <div><b>{p.form.toFixed(1)}</b><span>{t('transfers.colForm')}</span></div>
+        {!natOnly && <div title={t('player.valueTitle')}><b className="gold">{fmtMoney(seenValue(game, p))}{!mine && know < 95 && (p.clubId != null || !R2.fixFreeAgent) && <small> ?</small>}</b><span>{t('player.value')}</span></div>}
+        {p.age <= 23 && (() => {
+          const r = paRange(game, p)
+          return <div title={t(mine ? 'dev.ceilingStaffTitle' : 'player.ceilingTitle')}><b>{r ? (r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`) : '?'}</b><span>{t('player.ceiling')}</span></div>
         })()}
       </div>
-
+      <div className="tab-bar pp-tabs">
+        {([['profile', 'player.tabProfile'], ['attrs', 'player.tabAttributes'], ['career', 'player.tabCareer'], ['notes', 'player.tabNotes']] as const).map(([k, l]) => (
+          <button key={k} className={ptab === k ? 'active' : ''} onClick={() => setPtab(k)}>{t(l)}</button>
+        ))}
+      </div>
+      {ptab === 'notes' && <>
       {/* ---- what this man is, in one sentence, before any numbers ----
           The profile opened with a wall of eighteen chips, all the same size and
           weight, so the two facts that actually decide whether you pick him -
@@ -213,35 +223,17 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         <div className="meta" style={{ fontSize: '0.8125rem', lineHeight: 1.5 }}>{verdictLine(game, p, mine)}</div>
       </div>
 
-      {/* ---- THE CALL, FROM HIS OWN PAGE (owner, 1.9.16: "you should also be
-          able to call up from inside people's profiles") ----
-          A national coach reads a man's page to decide on him, then had to go
-          back to the desk and find him again in a list of two thousand. The
-          same two functions the desk calls, so every rule there holds here,
-          and a man who cannot be called says why. Only while a window is open
-          and only for a man who qualifies for the coach's side. */}
-      {(() => {
-        const nat = deskNat(game)
-        if (!nat || !natWindow(game) || !natQualifies(p, nat)) return null
-        const inSquad = (game.natSquads[nat] ?? []).includes(p.id)
-        const bar = inSquad ? null : natBarOf(game, p)
-        return (
-          <div className="card" data-nat-call style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-            <div style={{ minWidth: 0 }}>
-              <b style={{ fontSize: '0.875rem' }}>{t(inSquad ? 'player.natDeskIn' : 'player.natDeskOut')}</b>
-              {bar && <div className="meta" style={{ color: 'var(--text-negative)' }}>{t(bar === 'injured' ? 'legacy.coBarInjured' : bar === 'abroad' ? 'legacy.coBarAbroad' : 'legacy.coBarNoClub')}</div>}
-              {natMsg && <div className="meta" style={{ color: 'var(--text-negative)' }}>{natMsg}</div>}
+        {/* HIS STORY WITH YOU (1.8.4, stories.ts): one to three lines for the
+            few men who have one, read from what the save already holds */}
+        {(() => {
+          const story = playerStory(game, p)
+          if (!story.length) return null
+          return (
+            <div className="player-story" style={{ marginTop: 8, paddingTop: 6, padding: '6px 14px' }}>
+              {story.map(l => <div key={l.why} className="meta" style={{ fontStyle: 'italic' }}>{t(l.k, l.v)}</div>)}
             </div>
-            {!bar && (
-              <button className={`btn ${inSquad ? 'ghost' : 'gold'}`} data-nat-call-btn style={{ minHeight: 44 }}
-                onClick={() => { setNatMsg((inSquad ? natDrop : natCallUp)(game, p.id)); void useStore.getState().persist(); touch() }}>
-                {t(inSquad ? 'legacy.coDrop' : 'legacy.coCallUp')}
-              </button>
-            )}
-          </div>
-        )
-      })()}
-
+          )
+        })()}
       {/* THE READ AND THE CHARACTER, SIDE BY SIDE WHERE THERE IS ROOM (1.9.0):
           stacked they made a scouted man's page 3.15 screenfuls deep on a
           landscape phone (scrollaudit holds it under 3); abreast they cost
@@ -406,7 +398,9 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             )
           })()}
           {(p.injLog?.length ?? 0) > 0 && (() => {
-            const log = p.injLog!
+            // the whole record, packed and whole (injuryRecord); the last
+            // three named below are always whole (injLog)
+            const log = injuryRecord(p)
             const weeks = log.reduce((s, e) => s + e.weeks, 0)
             const seasons = Math.max(1, game.season - log[0].s + 1)
             const perSeason = weeks / seasons
@@ -416,7 +410,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                 <div className="fact-label" style={{ marginTop: (p.ratings?.length ?? 0) > 0 ? 8 : 0 }}>{t('player.injuryRecord')}</div>
                 <div className="meta">{t('player.injuryTally', { n: log.length })}, {t('player.injuryWeeksOut', { n: weeks })} · <b>{t(read)}</b></div>
                 <div className="meta muted" style={{ fontSize: '0.75rem' }}>
-                  {log.slice(-3).reverse().map((e, i) => (
+                  {p.injLog!.slice(-3).reverse().map((e, i) => (
                     <span key={i}>{i > 0 ? ' · ' : ''}{injuryDesc({ desc: e.dk, dk: e.dk })} ({t('player.injWeeks', { n: e.weeks })})</span>
                   ))}
                 </div>
@@ -426,13 +420,79 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         </div>
       )}
 
-      <div className="chips">
-        <span className="chip" title={t('player.overallTitle')}>
-          {t('player.overall')} <b style={{ fontSize: '0.8125rem' }}>{shownCa(game, p) == null ? '?' : Math.round(fuzzedCa(game, p))}</b><span className="muted">/100</span></span>
-        {(p.caps ?? 0) > 0 && <span className="chip"><Glyph name="nations" /> <b>{p.caps}</b> {t('player.caps')}</span>}
-        {!mine && <span className="chip" style={know < 55 ? { color: 'var(--gold)' } : undefined}>
-          {t('player.scouted')} <b>{Math.round(know)}%</b></span>}
+      </>}
+      {ptab === 'profile' && <>
+      <div className="card pp-gauges">
+        <div title={t('player.fitnessTitle')}>
+          <b className={p.cond >= 90 ? 'good' : p.cond >= 72 ? 'gold' : 'bad'}>{Math.round(p.cond)}</b><span>{t('player.fitness')}</span>
+          <i><i style={{ width: `${Math.round(p.cond)}%` }} /></i>
+        </div>
+        <div title={t('player.sharpnessTitle')}>
+          <b className={p.sharp >= 80 ? 'good' : p.sharp >= 55 ? 'gold' : 'bad'}>{Math.round(p.sharp)}</b><span>{t('player.sharpness')}</span>
+        </div>
+        <div title={t('player.moraleTitle')}>
+          <b className={p.morale >= 6 ? 'good' : p.morale >= 5 ? 'gold' : 'bad'}>{moraleWord(p.morale)}</b><span>{t('player.morale')}</span>
+        </div>
       </div>
+      <div className="card pp-groups">
+        <div className="pp-groups-head"><b>{t('player.attributes')}</b><button onClick={() => setPtab('attrs')}>{t('player.allAttrs')} ›</button></div>
+        {ATTR_GROUPS.map(([title, keys]) => {
+          // on the 1 to 100 scale the grid shows, as the club reads them
+          const rs = keys.map(k => { const n = ATTR_KEYS.indexOf(k); const [a, b] = attrRange(game, p, k); return [fineAttr(p.id, n, a), fineAttr(p.id, n, b)] })
+          const lo = Math.round(rs.reduce((x, r) => x + r[0], 0) / rs.length)
+          const hi = Math.round(rs.reduce((x, r) => x + r[1], 0) / rs.length)
+          return (
+            <div className="pp-bar" key={title}>
+              <span>{t(title)}</span><i><i style={{ width: `${Math.round((lo + hi) / 2)}%` }} /></i><b>{lo === hi ? lo : `${lo}-${hi}`}</b>
+            </div>
+          )
+        })}
+      </div>
+      <div className="card pp-money">
+        {!natOnly && <div title={t('player.wageTitle')}><b>{fmtWage(p.wage)}<small>{t('common.perWeek')}</small></b><span>{t('player.wage')}</span></div>}
+        {/* the month too (1.9.17): every deal runs to the end of June */}
+        <div title={t('player.contractToTitle')}>
+          <b className={p.contractEnds <= game.season ? 'bad' : ''}>{new Intl.DateTimeFormat(localeTag(), { month: 'short', year: 'numeric' }).format(new Date(contractYear(p.contractEnds), 5, 30))}</b><span>{t('player.contractTo')}</span>
+        </div>
+        {mine && !natOnly && !negotiating && !p.acad && !p.onLoan && !p.loanFrom && (
+          <button className="btn ghost pp-talks" aria-label={t('player.openContractTalks')} onClick={() => {
+            setRnYears(renewalTerm(p))
+            setNegotiating(true); setWageText(String(Math.round(renewalDemand(p) * 0.9 / 50) * 50))
+            setWageCounter(null); setTalkOutcome(null); setTalkSigned(false)
+            window.setTimeout(() => scrollContentTo(document.getElementById('deal-desk')), 60)
+          }}>{t('player.talksShort')}</button>
+        )}
+      </div>
+
+      {/* ---- THE CALL, FROM HIS OWN PAGE (owner, 1.9.16: "you should also be
+          able to call up from inside people's profiles") ----
+          A national coach reads a man's page to decide on him, then had to go
+          back to the desk and find him again in a list of two thousand. The
+          same two functions the desk calls, so every rule there holds here,
+          and a man who cannot be called says why. Only while a window is open
+          and only for a man who qualifies for the coach's side. */}
+      {(() => {
+        const nat = deskNat(game)
+        if (!nat || !natWindow(game) || !natQualifies(p, nat)) return null
+        const inSquad = (game.natSquads[nat] ?? []).includes(p.id)
+        const bar = inSquad ? null : natBarOf(game, p)
+        return (
+          <div className="card" data-nat-call style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
+            <div style={{ minWidth: 0 }}>
+              <b style={{ fontSize: '0.875rem' }}>{t(inSquad ? 'player.natDeskIn' : 'player.natDeskOut')}</b>
+              {bar && <div className="meta" style={{ color: 'var(--text-negative)' }}>{t(bar === 'injured' ? 'legacy.coBarInjured' : bar === 'abroad' ? 'legacy.coBarAbroad' : 'legacy.coBarNoClub')}</div>}
+              {natMsg && <div className="meta" style={{ color: 'var(--text-negative)' }}>{natMsg}</div>}
+            </div>
+            {!bar && (
+              <button className={`btn ${inSquad ? 'ghost' : 'gold'}`} data-nat-call-btn style={{ minHeight: 44 }}
+                onClick={() => { setNatMsg((inSquad ? natDrop : natCallUp)(game, p.id)); void useStore.getState().persist(); touch() }}>
+                {t(inSquad ? 'legacy.coDrop' : 'legacy.coCallUp')}
+              </button>
+            )}
+          </div>
+        )
+      })()}
+
       {!mine && (
         <div className="meta" style={{ padding: '2px 16px 4px', fontSize: '0.75rem' }}>
           <Glyph name="agency" /> {t(`scoutStage.${reportStage(game, p)}`)}
@@ -441,28 +501,13 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
       {/* what the staff believe (recruit.ts): strengths, fit, agent, rival talk */}
       {!mine && <ScoutReportCard game={game} p={p} onMsg={setMsg} />}
       <div className="chips">
-        {/* a national coach with no club deals in caps, not fees: the money
-            is a club desk's business (owner, 1.9.15) */}
-        {!natOnly && <span className="chip" title={t('player.valueTitle')}>{t('player.value')} <b>{fmtMoney(seenValue(game, p))}</b>{!mine && know < 95 && <span className="muted"> ?</span>}</span>}
-        {/* the ceiling as the scouts read it (1.8.2): a band that narrows as
-            they watch him, nothing at all before they have */}
-        {!mine && p.age <= 23 && (() => {
-          const r = paRange(game, p)
-          return <span className="chip" title={t('player.ceilingTitle')}>{t('player.ceiling')} <b>{r ? (r[0] === r[1] ? r[0] : `${r[0]}-${r[1]}`) : '?'}</b></span>
-        })()}
-        {!natOnly && <span className="chip" title={t('player.wageTitle')}>{t('player.wage')} <b>{fmtWage(p.wage)}{t('common.perWeek')}</b></span>}
-        {/* the month too (1.9.17, a player's report): every deal runs to the end of June */}
-        <span className="chip" title={t('player.contractToTitle')}>{t('player.contractTo')} <b>{new Intl.DateTimeFormat(localeTag(), { month: 'short', year: 'numeric' }).format(new Date(contractYear(p.contractEnds), 5, 30))}</b></span>
+        {!mine && <span className="chip" style={know < 55 ? { color: 'var(--gold)' } : undefined}>
+          {t('player.scouted')} <b>{Math.round(know)}%</b></span>}
         {(p.wantsDeal ?? 0) > 0 && <span className="chip" style={{ borderColor: 'var(--gold)', color: 'var(--gold)', fontWeight: 700 }}>
           {t('player.agentWantsTerms')}</span>}
         {(p.wantsOut ?? 0) > 0 && <span className="chip" style={{ borderColor: 'var(--text-negative)', color: 'var(--text-negative)', fontWeight: 700 }}
           title={t(p.reqWhy === 'mood' ? 'player.transferRequestMoodTitle' : 'player.transferRequestTitle')}>
           {t(requestLocked(p) ? 'player.transferRequestLocked' : 'player.transferRequest')}</span>}
-        <span className="chip" title={t('player.moraleTitle')}>{t('player.morale')} <b>{moraleWord(p.morale)}</b></span>
-        <span className="chip" title={t('player.fitnessTitle')}>{t('player.fitness')} <b>{Math.round(p.cond)}%</b></span>
-        <span className="chip" title={t('player.sharpnessTitle')}>{t('player.sharpness')} <b>{Math.round(p.sharp)}%</b></span>
-        {p.injury && <span className="chip" style={{ borderColor: 'var(--text-negative)', color: 'var(--text-negative)' }}>
-          {t('player.injuredChip', { desc: injuryDesc(p.injury), n: Math.max(0, p.injury.until - game.week) })}</span>}
         {p.bans > 0 && <span className="chip" style={{ color: 'var(--text-negative)' }}>{t(p.bans === 1 ? 'player.suspendedChipOne' : 'player.suspendedChip', { n: p.bans })}</span>}
         {p.acad && <span className="chip" style={{ color: 'var(--info)', fontWeight: 700 }}>{t('player.academySquad')}</span>}
         {p.natSquad && <span className="chip">{t('player.onIntlDuty')}</span>}
@@ -474,7 +519,8 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
       {/* AN AGREED DEAL WAITING ON THE WINDOW (1.8.15, owner: "if a transfer is
           happening it should be added to their profile"). A signing or a sale
           agreed while the window was shut: who, for what, and the day it goes
-          through, with the way out. Nothing is paid until then. */}
+          through. Nothing is paid until then. An agreed deal stands: the
+          owner ruled on 4 Dec that the manager cannot call one off (1.9.20). */}
       {(() => {
         const d = pendingDeal(game, p.id)
         if (!d) return null
@@ -483,9 +529,6 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           <div className="card" data-deal={d.kind} style={{ ...acc('var(--gold)') }}>
             <div className="meta" style={{ fontWeight: 600 }}>
               {t('player.dealPendingBuy', { club: to?.short ?? '', fee: fmtMoney(d.fee), ...openDate(game) })}
-            </div>
-            <div className="btn-row" style={{ marginTop: 6 }}>
-              <button className="btn ghost" onClick={() => { setMsg(callOffDeal(game, p.id)); touch() }}>{t('player.dealCallOff')}</button>
             </div>
           </div>
         )
@@ -501,7 +544,14 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         <div className="card" style={{ ...acc('var(--gold)') }}>
           <div className="fact-label">{t('player.theOffice')}</div>
           {chatMsg
-            ? <div className="meta" style={{ fontStyle: 'italic' }}>{chatMsg}</div>
+            ? <>
+                <div className="meta" style={{ fontStyle: 'italic' }}>{chatMsg}</div>
+                {chatFx && (
+                  <div className="meta" style={{ marginTop: 4, fontWeight: 600, color: chatFx.m + chatFx.f >= 0 ? 'var(--text-positive)' : 'var(--text-negative)' }}>
+                    {t('player.chatEffect', { m: signed(chatFx.m), f: signed(chatFx.f) })}
+                  </div>
+                )}
+              </>
             : canChat(game, p)
               ? <div className="meta muted">{t(chatBudget(game) === 1 ? 'player.callHimInOne' : 'player.callHimIn', { n: chatBudget(game) })}</div>
               : <div className="meta muted">{t(p.lastChatWk === game.season * SEASON_WEEKS + game.week ? 'player.spokenAlready' : 'player.noConversations')}</div>}
@@ -509,13 +559,13 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             <div className="btn-row" style={{ marginTop: 6 }}>
               <button className="btn ghost" style={{ flex: 1 }}
                 title={t(p.form >= 6.8 ? 'player.praiseTitleGood' : 'player.praiseTitleBad')}
-                onClick={() => { setChatMsg(praisePlayer(game, p)); noteUse('chat'); touch() }}>{t('player.praiseForm')}</button>
+                onClick={() => chat(praisePlayer)}>{t('player.praiseForm')}</button>
               <button className="btn ghost" style={{ flex: 1 }}
                 title={t(p.form < 6.8 ? 'player.warnTitleGood' : 'player.warnTitleBad')}
-                onClick={() => { setChatMsg(warnPlayer(game, p)); noteUse('chat'); touch() }}>{t('player.quietWord')}</button>
+                onClick={() => chat(warnPlayer)}>{t('player.quietWord')}</button>
               {/* the safe word for a bad run (1.9.13, chats.ts armRoundPlayer) */}
               <button className="btn ghost" style={{ flex: 1 }} title={t('player.armRoundTitle')}
-                onClick={() => { setChatMsg(armRoundPlayer(game, p)); noteUse('chat'); touch() }}>{t('player.armRound')}</button>
+                onClick={() => chat(armRoundPlayer)}>{t('player.armRound')}</button>
             </div>
           )}
         </div>
@@ -566,7 +616,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
       })()}
 
       </>}
-      {ptab === 'profile' && <>
+      {ptab === 'career' && <>
       <SectionTitle sub={t('player.avgRating', { n: avg ? avg.toFixed(2) : '-' })}>{t('player.thisSeason')}</SectionTitle>
       <div className="chips">
         <span className="chip">{t('player.apps')} <b>{p.stats.apps}</b> {t('player.appsStarts', { n: p.stats.starts })}</span>
@@ -658,7 +708,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
           <div className="tblwrap"><table className="dtable">
             <thead><tr><th>{t('player.colSeason')}</th><th>{t('player.colClub')}</th><th className="num">{t('club.colApps')}</th><th className="num">{t('club.colTries')}</th><th className="num">{t('squad.colPts')}</th></tr></thead>
             <tbody>
-              {[...p.career].reverse().map((c, i) => (
+              {[...careerTable(p)].reverse().map((c, i) => (
                 <tr key={i}>
                   <td>{seasonLabel(c.season)}</td>
                   <td>{game.clubs[c.clubId]?.short ?? c.clubId}</td>
@@ -695,7 +745,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             const r = agreeFee(game, p.id, counter)
             noteUse('bid')
             setMsg(r.msg); setCounter(r.counter ?? null)
-            if (r.ok) { setTermsFee(counter); setWage(personalTermsDemand(game, p)); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
+            if (r.ok) { setTermsFee(counter); setWage(buyTermsDemand(game, p, buyTerm(p))); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
             touch()
           }}>{t('player.meetTheirPrice', { fee: fmtMoney(counter) })}</button>
         )}
@@ -858,6 +908,22 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             }}>{t('player.recallFromLoan')}</button>
           </div>
         )
+      })()}
+      {/* SAID BEFORE THE BUTTON, NOT AFTER (1.9.19, player report: three men
+          up from the academy and the wage limit 3.8k in the red). An academy
+          man sits outside the wage budget and a first-team man does not, and
+          the button never said so: it re-prices him and adds him to the bill
+          with no check. It still does not refuse, because the manager may
+          mean it; it says what it costs. A returning senior never left the
+          bill, so there is nothing to say for him. */}
+      {mine && p.acad && !p.demoted && (() => {
+        const club = game.clubs[game.userClubId]
+        const over = club ? firstProWage(p.ca, p.age) - wageRoom(game, club) : 0
+        return over > 0 && Number.isFinite(over)
+          ? <div className="meta" data-promote-over style={{ margin: '6px 0', fontWeight: 700, color: 'var(--gold)' }}>
+              {t('player.promoteOverBudget', { wage: fmtWage(firstProWage(p.ca, p.age)), over: fmtWage(over) })}
+            </div>
+          : null
       })()}
       {mine && p.acad && (
         <button className="btn gold block" onClick={() => {
@@ -1063,13 +1129,6 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             </div>
           )}
           <div className="btn-row">
-            {!negotiating && !p.loanFrom && (
-              <button className="btn" onClick={() => {
-                setRnYears(renewalTerm(p))
-                setNegotiating(true); setWageText(String(Math.round(renewalDemand(p) * 0.9 / 50) * 50))
-                setWageCounter(null); setTalkOutcome(null); setTalkSigned(false)
-              }}>{t('player.openContractTalks')}</button>
-            )}
             {/* NOT A LOANEE (1.9.12, player report: "il est possible de les
                 mettre sur la liste des transferts, ce qui ne devrait pas être
                 possible"). He belongs to his parent club; only they can sell
@@ -1131,7 +1190,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                 const r = agreeFee(game, p.id, ask)
                 noteUse('bid')
                 setMsg(r.msg); setCounter(r.counter ?? null)
-                if (r.ok) { setTermsFee(ask); setWage(personalTermsDemand(game, p)); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
+                if (r.ok) { setTermsFee(ask); setWage(buyTermsDemand(game, p, buyTerm(p))); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
                 touch()
               }}>
                 {ask > game.clubs[game.userClubId].budget
@@ -1221,7 +1280,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
                     const r = agreeFee(game, p.id, bid)
                     noteUse('bid')
                     setMsg(r.msg); setCounter(r.counter ?? null); setBidding(false)
-                    if (r.ok) { setTermsFee(bid); setWage(personalTermsDemand(game, p)); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
+                    if (r.ok) { setTermsFee(bid); setWage(buyTermsDemand(game, p, buyTerm(p))); setBuyYears(null); setSignOn(0); setPromiseMin(false) }
                     touch()
                   }}>{t('player.submitBid')}</button>
                 </div>
@@ -1325,7 +1384,8 @@ function RetrainBox({ p }: { p: Player }) {
   const game = useStore(s => s.game)!
   const touch = useStore(s => s.touch)
   const targets = retrainTargets(p)
-  const [to, setTo] = useState<Pos>(targets[0] ?? p.pos)
+  // open on a shirt he could actually learn (retrainMix blocks the big jumps)
+  const [to, setTo] = useState<Pos>(targets.find(pos => retrainOdds(game, p, pos, false) > 0) ?? targets[0] ?? p.pos)
   const cur = retrainOf(game, p.id)
   if (cur) {
     const { done, of } = retrainProgress(game, cur)
@@ -1333,7 +1393,9 @@ function RetrainBox({ p }: { p: Player }) {
       <div className="card retrain-row">
         <b>{t('training.retrainTitle')}</b>
         <div className="meta">{t('training.retrainProgress', { pos_k: `pos.${cur.to}`, done, of })} · {t(oddsWord(cur.odds))}</div>
+        {askedToStop(cur) && <div className="meta">{t('training.retrainAsked', { player: p.name })}</div>}
         <button className="btn ghost" onClick={() => { stopRetrain(game, p.id); touch() }}>{t('training.retrainStop')}</button>
+        {askedToStop(cur) && <button className="btn ghost" onClick={() => { pushOnRetrain(game, p.id); touch() }}>{t('training.retrainPushOn')}</button>}
       </div>
     )
   }

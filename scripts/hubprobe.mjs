@@ -10,7 +10,7 @@
 //     coach's verdict, with the unit battle rows still below them.
 //
 //   THE INJURY BADGE CLEARS ONCE THE PAGE IS VIEWED (13E). Standing on the
-//     Medical Centre has to make the red dot go away and keep it away, which is a
+//     Medical centre has to make the red dot go away and keep it away, which is a
 //     round trip through the rail that no unit test can make.
 //
 // The verdict half needs a finished match, so this plays one for real. Skip is
@@ -38,10 +38,11 @@ page.setDefaultTimeout(4000)
 
 // Scouting sits directly under Training & Staff (owner, 1.8.17: "make it a
 // page underneath training and staff")
+// 2.0.0: Team and Tactics have their own bar buttons; the club's pages sit in
+// the Club section of the More sheet, in the order managers reach for them.
 const WANT = [
-  'Team', 'Team Report', 'Tactics', 'Academy', 'Training & Staff', 'Scouting',
-  'Medical Centre', 'Fixtures & Results', 'Finances', 'Transfer Centre',
-  'Club Infrastructure', 'Club Information',
+  'Fixtures & results', 'Transfer centre', 'Finances', 'Training & staff', 'Medical centre',  // sentence case since 2.0.0
+  'Scouting', 'Academy', 'Club infrastructure', 'Club information', 'Team report',
 ]
 
 try {
@@ -52,20 +53,20 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Hub Probe')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 20000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav', { timeout: 20000 })
 
   // ---- the Hub menu, in the user's order ----------------------------------
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.waitForSelector('.submenu-item', { timeout: 10000 })
-  const items = await page.evaluate(() => [...document.querySelectorAll('.submenu-item')]
+  const items = await page.evaluate(() => [...document.querySelectorAll('.more-group[data-group="club"] .submenu-item')]
     .map(el => (el.textContent ?? '').replace(/\s+/g, ' ').replace(/[0-9]+$|9\+$/, '').trim()))
   // The label sits after the icon glyph and a badge count can trail it, so the
   // rendered text is matched against the expected names rather than compared
@@ -81,67 +82,46 @@ try {
   ok(!labels.some(l => /Squad/.test(l)), 'nothing is called Squad any more')
   ok(!labels.some(l => /A League/.test(l)), 'and the Academy item does not mention the A League')
 
-  // ---- before the first match, three of the eleven are marked -------------
-  //
-  // Eleven equal rows and no order of business, found in the studio audit. Its
-  // own suggestion was to HIDE the bottom of the list until week four, which is
-  // wrong: pre-season is when a manager wants the Transfer Centre most. So the
-  // list stays whole and three rows are marked.
-  //
-  // The window is NOT a week count. It was, and the user was still being told
-  // "before your first match, these three are the job" in week 3 with matches
-  // played, because Continue walks day by day and three weeks of a pre-season is
-  // several games. The note now clears the moment he has managed one, which is
-  // what its own sentence promises - and that half is asserted after the match
-  // below, because this walk plays one anyway.
+  ok(await page.locator('.bottom-nav button[title="Team"]').count() === 1 && await page.locator('.bottom-nav button[title="Tactics"]').count() === 1, 'Team and Tactics are on the bar')
   {
-    const marked = await page.evaluate(() => [...document.querySelectorAll('.submenu-item')]
-      .filter(el => el.querySelector('.mstart'))
-      .map(el => (el.textContent ?? '').replace(/\s+/g, ' ').replace('start here', '').trim()))
-    say(`  marked as the first jobs: ${marked.join(', ') || '(none)'}`)
-    ok(marked.length === 3, `exactly three rows are marked (found ${marked.length})`)
-    for (const want of ['Tactics', 'Team', 'Training & Staff']) {
-      ok(marked.some(m => m.includes(want)), `${want} is one of them`)
-    }
-    ok(!marked.some(m => /Team Report/.test(m)), 'and Team Report is not, despite sharing a word with Team')
-    ok(await page.locator('.submenu-note').count() === 1, 'with one line above the list saying what the marks mean')
-    // a badge on the longest label is the case that overflows
     const over = await page.evaluate(() => [...document.querySelectorAll('.submenu-item')]
       .filter(el => el.scrollWidth > el.clientWidth + 1)
       .map(el => (el.textContent ?? '').replace(/\s+/g, ' ').trim()))
-    ok(over.length === 0, `no row is pushed past its own width by the mark${over.length ? ': ' + over.join(', ') : ''}`)
+    ok(over.length === 0, `no item is pushed past its own width${over.length ? ': ' + over.join(', ') : ''}`)
   }
 
   // ---- a real match, to full time -----------------------------------------
   //
   // Continue walks the week a day at a time, so reaching Saturday is a handful of
-  // taps rather than one, and Kick Off opens the dressing room before the tunnel.
+  // taps rather than one, and Kick off opens the dressing room before the tunnel.
   // The first version of this probe tapped a generic ".action-bar button" and got
   // nowhere near a pitch.
   // Leave the menu by USING it. Tapping the rail's Home button while the submenu
   // is open lands on the overlay, the .catch() swallows the miss, and the walk
   // then hunts for a Continue button on a screen that is still the menu.
-  await page.click('.submenu-item >> text=Fixtures & Results')
+  await page.click('.submenu-item >> text=Fixtures & results')  // sentence case since 2.0.0
   await page.waitForSelector('.tblwrap, .dtable', { timeout: 10000 })
   await page.click('.bottom-nav button[title="Home"]')
   await page.waitForSelector('.continue-btn', { timeout: 15000 })
 
   const walk = []
   for (let tap = 0; tap < 10; tap++) {
-    if (await page.locator('text=Kick Off').count()) break
+    if (await page.locator('text=Kick off').count()) break  // sentence case since 2.0.0
     walk.push((await page.locator('.continue-btn').innerText().catch(() => '?')).trim())
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(500)
   }
   say(`\nContinue taps: ${walk.join(' > ') || '(none)'}`)
-  ok(await page.locator('text=Kick Off').count() > 0, 'Continue walked the week to a matchday')
+  ok(await page.locator('text=Kick off').count() > 0, 'Continue walked the week to a matchday')  // sentence case since 2.0.0
 
-  await page.locator('text="Kick Off"').first().click().catch(() => {})
+  await page.locator('text="Kick off"').first().click().catch(() => {})  // sentence case since 2.0.0
   // the dressing room, then the ready check: both optional depending on the sheet
   await page.locator('.talk-modal').waitFor({ timeout: 3000 })
     .then(() => page.click('.talk-modal .speech-tile >> text=Calm the nerves')).catch(() => {})
-  await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    .then(() => page.click('text="Take the Field"')).catch(() => {})
+  await page.locator('text="Take the field"').waitFor({ timeout: 2500 })  // sentence case since 2.0.0
+    .then(() => page.click('text="Take the field"')).catch(() => {})  // sentence case since 2.0.0
+  // the room's reaction before kick-off (2.0.0, release2 talkReact)
+  await page.locator('.talk-heard .btn.gold').click({ timeout: 4000 }).catch(() => {})
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   ok(true, 'reached the pitch')
 
@@ -154,23 +134,23 @@ try {
     const s = await page.evaluate(() => {
       const body = document.body.textContent ?? ''
       return {
-        ft: !!document.querySelector('.ft-stamp') || body.includes('Continue to Results'),
+        ft: !!document.querySelector('.ft-stamp') || body.includes('Continue to results'),  // sentence case since 2.0.0
         call: body.includes('your call from the touchline'),
-        interval: /Start Second Half|Play the Final Quarter/.test(body),
+        interval: /Start second half|Play the final quarter/.test(body),  // sentence case since 2.0.0
       }
     })
     if (s.ft) break
-    if (s.call) await page.click('text=Take the Points').catch(() => {})
+    if (s.call) await page.click('text=Take the points').catch(() => {})  // sentence case since 2.0.0
     else if (s.interval) {
-      if (!htWord && await page.locator('text="Start Second Half"').count()) {
+      if (!htWord && await page.locator('text="Start second half"').count()) {  // sentence case since 2.0.0
         htWord = await page.evaluate(() => {
           const card = document.querySelector('[data-halftime-word]')
           if (!card) return { lines: [] }
           return { lines: [...card.querySelectorAll('.meta')].map(m => ({ tag: m.getAttribute('data-ht-tag'), text: (m.textContent ?? '').trim() })) }
         })
       }
-      await tapPast(page, 'text="Start Second Half"')
-        .catch(() => tapPast(page, 'text="Play the Final Quarter"').catch(() => {}))
+      await tapPast(page, 'text="Start second half"')  // sentence case since 2.0.0
+        .catch(() => tapPast(page, 'text="Play the final quarter"').catch(() => {}))  // sentence case since 2.0.0
     } else {
       await page.click('.speed-controls [data-ctl=skip]').catch(() => {})
     }
@@ -180,7 +160,7 @@ try {
   // ---- the two fixes, on screen -------------------------------------------
   const verdict = await page.evaluate(() => {
     const card = [...document.querySelectorAll('.card')]
-      .find(c => (c.textContent ?? '').includes("Coach's Verdict"))
+      .find(c => (c.textContent ?? '').includes("Coach's verdict"))  // sentence case since 2.0.0
     if (!card) return null
     const rows = [...card.querySelectorAll('.fix-row')].map(r => ({
       no: (r.querySelector('.fix-no')?.textContent ?? '').trim(),
@@ -190,8 +170,8 @@ try {
     const txt = card.textContent ?? ''
     return {
       rows,
-      heading: /The Two Fixes|The Fix/.test(txt),
-      unitsBelow: txt.indexOf('The Unit Battles') > txt.indexOf('Coach'),
+      heading: /The two fixes|The fix/.test(txt),  // sentence case since 2.0.0
+      unitsBelow: txt.indexOf('The unit battles') > txt.indexOf('Coach'),  // sentence case since 2.0.0
       pcts: [...txt.matchAll(/(\d+)% won/g)].map(m => Number(m[1])),
     }
   })
@@ -225,13 +205,13 @@ try {
   // nobody got hurt there is nothing to test and that is reported as skipped
   // rather than counted as a pass: a probe that quietly asserts nothing is worse
   // than no probe.
-  await page.click('text=Continue to Results').catch(() => {})
+  await page.click('text=Continue to results').catch(() => {})  // sentence case since 2.0.0
   await page.waitForTimeout(600)
-  await page.click('.bottom-nav button[title="Hub"]').catch(() => {})
+  await page.click('.bottom-nav button[data-group="more"]').catch(() => {})
   await page.waitForSelector('.submenu-item', { timeout: 10000 })
   const badgeOf = () => page.evaluate(() => {
     const row = [...document.querySelectorAll('.submenu-item')]
-      .find(el => (el.textContent ?? '').includes('Medical Centre'))
+      .find(el => (el.textContent ?? '').toLowerCase().includes('medical centre')) // sentence case since 2.0.0 (owner rule, 6 Dec): matched without case
     const b = row?.querySelector('.mbadge')
     return b ? Number((b.textContent ?? '0').trim()) || 0 : 0
   })
@@ -239,9 +219,9 @@ try {
   if (!before) {
     say('  skip  nobody was injured in that match, so the badge had nothing to show')
   } else {
-    await page.click('.submenu-item >> text=Medical Centre')
+    await page.click('.submenu-item >> text=Medical centre')  // sentence case since 2.0.0
     await page.waitForTimeout(700)
-    await page.click('.bottom-nav button[title="Hub"]')
+    await page.click('.bottom-nav button[data-group="more"]')
     await page.waitForSelector('.submenu-item', { timeout: 10000 })
     const after = await badgeOf()
     ok(after === 0, `the injury badge read ${before} and clears after viewing the page (now ${after})`)

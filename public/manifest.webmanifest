@@ -4,7 +4,7 @@
   "description": "A rugby union management game. Pick a club, pick a side, live with it.",
   "start_url": "./",
   "display": "standalone",
-  "orientation": "any",
+  "orientation": "portrait",
   "background_color": "#1a201e",
   "theme_color": "#1a201e",
   "icons": [

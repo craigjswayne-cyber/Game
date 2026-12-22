@@ -52,14 +52,15 @@ try {
   const tw = await walk('return (g.natSquads?.[g.natTeam]?.length ?? -1) === 0')
   ok(tw > 0, `the camp opens, empty, for the coach to name (week ${tw})`)
   await S(() => { const st = window.rugbyStore.getState(); st.go('country'); st.touch() }); await page.waitForTimeout(400)
-  await page.locator('button:has-text("Take the coaches")').click()
-  await page.waitForTimeout(300)
+  await page.locator('button:has-text("Take the coaches")').click({ timeout: 15000 })
+  // the squad is named when the store says so, not after a fixed 300ms (flaked under load, 22 Dec)
+  await page.waitForFunction(() => { const g = window.rugbyStore.getState().game; return (g.natSquads?.[g.natTeam]?.length ?? 0) > 0 }, null, { timeout: 15000 }).catch(() => {})
   const shape = await S(() => { const g = window.rugbyStore.getState().game
     const by = {}; for (const id of g.natSquads[g.natTeam] ?? []) { const p = g.players[id]; by[p.pos] = (by[p.pos] ?? 0) + 1 } return by })
   ok(['LP', 'HK', 'TP', 'LK', 'FL', 'N8', 'SH', 'FH', 'CE', 'WG', 'FB'].every(pos => (shape[pos] ?? 0) >= 2 || (pos === 'N8' && shape[pos] >= 1)), `the coaches' squad covers every shirt (${JSON.stringify(shape)})`)
   // no touch from here: the call-up itself has to bring Announce up
-  await page.locator('[data-nc-announce]').click({ timeout: 4000 })
-  await page.waitForSelector('[data-nc-social]', { timeout: 3000 })
+  await page.locator('[data-nc-announce]').click({ timeout: 15000 })
+  await page.waitForSelector('[data-nc-social]', { timeout: 15000 })
   ok(await page.locator('[data-nc-social] .nc-post').count() >= 2, 'the announcement draws social media posts')
   await page.locator('[data-nc-reveal] .btn.gold').click(); await page.waitForTimeout(300)
   const pid = await S(() => { const g = window.rugbyStore.getState().game; return g.natSquads[g.natTeam][0] })
@@ -73,19 +74,21 @@ try {
       if (g.natWin?.event && !g.natWin.event.answer) g.natWin.event.answer = 'b'
       window.rugbyStore.setState({ lastAdvanceAt: 0 }); st.continueWeek() })
     await page.waitForTimeout(350)
-    for (const b of ['On to the Week', 'Next Story', 'Matchday']) if (await page.locator(`text="${b}"`).count()) { await page.click(`text="${b}"`).catch(() => {}); await page.waitForTimeout(250) }
+    for (const b of ['On to the week', 'Next story', 'Matchday']) if (await page.locator(`text="${b}"`).count()) { await page.click(`text="${b}"`).catch(() => {}); await page.waitForTimeout(250) }  // sentence case since 2.0.0
   }
   ok(await page.locator('text=YOUR TEST XV').count() > 0, 'the Test sheet opens for a coach with no club')
   const rows = page.locator('table.dtable').first().locator('tr')
   ok(await rows.count() === 15, 'fifteen shirts to pick')
   await rows.nth(0).click(); await page.waitForTimeout(150)
-  await rows.nth(0).click(); await page.waitForTimeout(300)
+  await rows.nth(0).click()
   const picks = page.locator('.modal tr')
+  await page.waitForFunction(() => document.querySelectorAll('.modal tr').length >= 23, null, { timeout: 15000 }).catch(() => {})
   ok(await picks.count() >= 23, `the picker lists the squad (${await picks.count()})`)
   const before = await S(() => window.rugbyStore.getState().game.natLineup.lineup[0])
   const target = await S(b => { const g = window.rugbyStore.getState().game; return (g.natSquads[g.natTeam] ?? []).find(id => id !== b && !g.natLineup.lineup.includes(id)) }, before)
   const tname = await S(id => window.rugbyStore.getState().game.players[id].name, target)
-  await page.locator('.modal tr', { hasText: tname }).first().click(); await page.waitForTimeout(300)
+  await page.locator('.modal tr', { hasText: tname }).first().click()
+  await page.waitForFunction(t => window.rugbyStore.getState().game.natLineup.lineup[0] === t, target, { timeout: 15000 }).catch(() => {})
   ok(await S(() => window.rugbyStore.getState().game.natLineup.lineup[0]) === target, 'a pick goes into the shirt')
 } catch (e) {
   ok(false, `the harness threw: ${String(e).split('\n')[0].slice(0, 200)}`)

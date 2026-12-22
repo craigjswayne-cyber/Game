@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
+import { R2 } from '../../game/release2'
 import { useStore } from '../../store'
-import { CHALLENGES, LEAGUE_DEFS, mediaVerdict, challengesFor, resolveSquads, wizardAim } from '../../game/newgame'
+import { CHALLENGES, LEAGUE_DEFS, mediaVerdict, challengesFor, resolveSquads, restampOpeningAim, wizardAim } from '../../game/newgame'
+import { readMgrGender } from '../../store/skins'
 import { dreamsFor, dreamTitle, type DreamContext } from '../../game/dream'
 import { setAmbitions } from '../../game/ambitions'
 import { COACHING_STYLES } from '../../game/tactics'
@@ -13,9 +15,10 @@ import { Glyph } from '../glyphs'
 import { listSaves, type SaveMeta } from '../../game/save'
 import { SUPPORTER_SKU, buyOwnable, proChallengesOpen, saveSlotLimit } from '../../game/monetise'
 import { PRO_CHALLENGE_IDS, PRO_SEASONS, startProChallenge, type ProChallengeId } from '../../game/prochallenge'
-import { SLOTS as SAVE_SLOTS, slotName } from './Saves'
+import { OverwriteConfirm, SLOTS as SAVE_SLOTS, slotName } from './Saves'
 import { rowNav } from '../rowNav'
 import { acc } from '../accent'
+import { normaliseName } from '../nameCase'
 
 // Guided setup: STEP x OF 4, breadcrumbs, tile grids,
 // a club detail panel, and a persistent bottom action bar.
@@ -53,6 +56,7 @@ export default function NewGame() {
   const [clubId, setClubId] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [styleId, setStyleId] = useState('balanced')
+  const [mgr, setMgr] = useState(() => readMgrGender())
   const [challengeId, setChallengeId] = useState<string | null>(null)
   // a Pro challenge laid over the club picked next (1.9.14, prochallenge.ts)
   const [proId, setProId] = useState<ProChallengeId | null>(null)
@@ -82,6 +86,9 @@ export default function NewGame() {
   const [pickSlot, setPickSlot] = useState<string | null>(null)
   useEffect(() => { void listSaves().then(setSaves).catch(() => setSaves([])) }, [])
   const usedSlots = new Set((saves ?? []).map(sv => sv.slot))
+  // a new career that takes a used slot asks first, naming the career it
+  // deletes (Craig, 12 Dec night, M3)
+  const [askOver, setAskOver] = useState(false)
   // the free game keeps one career (monetise.saveSlotLimit): at the limit a
   // new career replaces one, it never takes an empty slot
   const limited = saveSlotLimit() < SAVE_SLOTS.length
@@ -100,6 +107,26 @@ export default function NewGame() {
     ? defs.flatMap(d => d.clubs).find(c => c.id === clubId) ?? null
     : null
   const challenge = challengeId ? CHALLENGES.find(c => c.id === challengeId) : null
+
+  /* THE BOARD'S AIM ON THE SUMMARY (QA audit MAJ-3). Read off the career the
+     button is about to start (newgame.ts wizardAim builds it on the same seed
+     and choices), so it is the aim the welcome letter, Home and Finances will
+     show. Built after the summary paints, not during it: a world takes a
+     moment, and the line shows an ellipsis until it is there. */
+  const [aimK, setAimK] = useState<string | null>(null)
+  const aimFor = step === 3 && club ? `${club.id}|${seed}|${challengeId ?? ''}|${newGender}|${proId ?? ''}` : ''
+  useEffect(() => {
+    setAimK(null)
+    if (!aimFor || !club) return
+    const id = club.id
+    const timer = setTimeout(() => {
+      try {
+        setAimK(wizardAim(id, seed, { challengeId: challengeId ?? undefined, gender: newGender, mgrGender: readMgrGender(), proId: proId ?? undefined }))
+      } catch { setAimK(null) }
+    }, 30)
+    return () => clearTimeout(timer)
+    // aimFor carries every choice the aim depends on
+  }, [aimFor])
 
   /* THE DREAM (design review, wave 1): the last thing the wizard asks is the
      only thing it asks about YOU. What is offered depends on the club - a
@@ -152,20 +179,27 @@ export default function NewGame() {
   const next = () => {
     if (step < 3) { setStep(step + 1); return }
     if (!club || !targetSlot) return
+    if (R2.fixSaveWarn && usedSlots.has(targetSlot) && !askOver) { setAskOver(true); return }
+    setAskOver(false)
     useStore.getState().setSlot(targetSlot)
     // The origin tiles (18B's "Your Story") were cut at the user's request:
     // "this feature isnt too much of interest". Every career takes the
     // engine's default coach background.
-    // The pronoun is not asked here any more (v1.5.3): Settings owns it, and
-    // start() takes the device's last answer when nothing is passed.
-    start(club.id, name.trim(), challengeId ?? undefined, undefined, undefined, undefined, seed)
+    // The pronoun is asked on the profile step again (2.0.0), in place of the
+    // card Home used to show, and stamped on the career as answered.
+    start(club.id, normaliseName(name.trim()), challengeId ?? undefined, undefined, undefined, mgr, seed)
+    useStore.getState().setMgrGender(mgr)
     // the Pro challenge goes on before anything else is saved
-    if (proId) { const g0 = useStore.getState().game; if (g0) startProChallenge(g0, proId) }
+    // and the letters that quote the board's aim say the aim the sale leaves (QA MAJ-3)
+    if (proId) { const g0 = useStore.getState().game; if (g0) { startProChallenge(g0, proId); restampOpeningAim(g0) } }
     // coaching philosophy shapes your starting game plan
     const g = useStore.getState().game
     const chosen = COACHING_STYLES.find(s => s.id === styleId)
     if (g && chosen) {
       Object.assign(g.clubs[g.userClubId].tactic, chosen.tactic)
+      // and it stays the manager's (philclash.ts, Craig 12 Dec M2): a plan
+      // that pulls against it later confuses the side for a few weeks
+      g.mgrStyle = chosen.id
     }
     // the ambition is stamped on the save the moment the career begins, and
     // never moves again: it is what this save is FOR
@@ -388,16 +422,29 @@ export default function NewGame() {
             <div className="card">
               <label className="fact-label" htmlFor="mgr-name">{t('wizard.yourName')}</label>
               <input id="mgr-name" className="inline-input" placeholder={t('wizard.namePlaceholder')}
-                autoCapitalize="words"
-                // a name starts with a capital, whatever the keyboard did (owner,
-                // 18 Oct 2026): the first letter of each word, the rest as typed,
-                // so an inner capital such as McAllister's survives
-                value={name} onChange={e => setName(capitaliseName(e.target.value))}
+                autoCapitalize="words" autoComplete="off"
+                // the keyboard capitalises while typing; the name is put right
+                // when the field loses focus and again when the career starts
+                // (nameCase.ts: rewriting the value on every keystroke kept a
+                // Samsung keyboard on shift, so names came out in capitals)
+                value={name} onChange={e => setName(e.target.value)}
+                onBlur={() => setName(n => normaliseName(n))}
                 onFocus={e => {
                   // keep the field visible above the software keyboard
                   const el = e.target
                   setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250)
                 }} />
+              {/* asked here, once, since 2.0.0: it was a card on Home */}
+              <label className="fact-label" style={{ marginTop: 10, display: 'block' }}>{t('settings.pronoun')}</label>
+              <div className="meta">{t('home.pronounLine')}</div>
+              <div className="btn-row" style={{ marginTop: 8 }} role="group" aria-label={t('settings.pronoun')}>
+                {(['m', 'w'] as const).map(g => (
+                  <button key={g} type="button" className={`btn ghost pronoun-btn${mgr === g ? ' sel' : ''}`} style={{ flex: 1 }}
+                    aria-pressed={mgr === g} onClick={() => setMgr(g)}>
+                    {t(g === 'w' ? 'settings.pronounShe' : 'settings.pronounHe')}
+                  </button>
+                ))}
+              </div>
               <label className="fact-label" style={{ marginTop: 10, display: 'block' }}>{t('wizard.club')}</label>
               <div className="meta">{club.name} · {compLabel(league?.name)}</div>
             </div>
@@ -450,7 +497,7 @@ export default function NewGame() {
                 <div><label>{t('wizard.season')}</label><span>{seasonLabel(0)}</span></div>
                 {challenge && <div><label>{t('wizard.challenge')}</label><span>{t(challenge.title)}</span></div>}
                 {proId && <div><label>{t('wizard.challenge')}</label><span>{t(`pro.${proId}`)}</span></div>}
-                <div><label>{t('wizard.objective')}</label><span>{(() => { const s = t(wizardAim(defs, club.id, seed)); return s.charAt(0).toLocaleUpperCase(localeTag()) + s.slice(1) })()}</span></div>
+                <div><label>{t('wizard.objective')}</label><span data-wizard-aim={aimK ?? ''}>{aimK ? (() => { const s = t(aimK); return s.charAt(0).toLocaleUpperCase(localeTag()) + s.slice(1) })() : '…'}</span></div>
               </div>
             </div>
             <div className="card">
@@ -479,11 +526,11 @@ export default function NewGame() {
           {step === 3 ? t('wizard.startCareer') : t('wizard.confirm')}
         </button>
       </div>
+      {askOver && targetSlot && (() => {
+        const meta = (saves ?? []).find(sv => sv.slot === targetSlot)
+        return meta ? <OverwriteConfirm slot={targetSlot} meta={meta} onNo={() => setAskOver(false)} onYes={next} /> : null
+      })()}
     </>
   )
 }
 
-/** Upper-case the first letter of every word, leaving the rest as typed. */
-export function capitaliseName(s: string): string {
-  return s.replace(/(^|[\s-])(\p{Ll})/gu, (_, sep: string, ch: string) => sep + ch.toLocaleUpperCase(localeTag()))
-}

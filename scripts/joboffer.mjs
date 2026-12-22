@@ -29,7 +29,7 @@ await page.addInitScript(() => localStorage.setItem('rm-night', '1'))
 // The Jobs tab on the rail is only there while a manager is out of work; in a
 // job it lives in the World menu (round 4; it was on the manager's before).
 const openJobs = async () => {
-  await page.locator('.bottom-nav button[data-group="world"]').click()
+  await page.locator('.bottom-nav button[data-group="more"]').click()
   await page.waitForSelector('.submenu')
   await page.waitForTimeout(300)
   await page.locator('.submenu-item', { hasText: 'Job Centre' }).click()
@@ -59,11 +59,11 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 20000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')

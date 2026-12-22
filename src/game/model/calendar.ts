@@ -162,9 +162,21 @@ export function seasonStart(season: number): number {
   return mid - back * 86400000
 }
 
+/** A date in the reader's own order (QA MIN-15): "Mon 12 Oct" and "17 Oct 2026"
+ *  in English and the European languages, 10月12日（月） and 2026年10月17日 in
+ *  Japanese, from the locale's date.short and date.long. */
+export const shortDate = (d: Date): string =>
+  t('date.short', { d: d.getUTCDate(), dow_k: `date.day${d.getUTCDay()}`, mon_k: `date.mon${d.getUTCMonth()}` })
+
+/** the week's Saturday without its year ("17 Oct", 10月17日) */
+export function weekDayMonth(season: number, week: number): string {
+  const d = new Date(seasonStart(season) + (week - 1) * 7 * 86400000)
+  return t('date.dm', { d: d.getUTCDate(), mon_k: `date.mon${d.getUTCMonth()}` })
+}
+
 export function weekDate(season: number, week: number): string {
   const d = new Date(seasonStart(season) + (week - 1) * 7 * 86400000)
-  return `${d.getUTCDate()} ${monthName(d.getUTCMonth())} ${d.getUTCFullYear()}`
+  return t('date.long', { d: d.getUTCDate(), mon_k: `date.mon${d.getUTCMonth()}`, y: String(d.getUTCFullYear()) })
 }
 
 /** Which day this fixture kicks off: -1 Friday, 0 Saturday, +1 Sunday.
@@ -187,7 +199,7 @@ export function fixtureDayOff(fxId: number): -1 | 0 | 1 {
 export function fixtureDate(season: number, week: number, fxId: number, dayOff?: number): string {
   const start = seasonStart(season) // the season's opening Saturday
   const d = new Date(start + ((week - 1) * 7 + (dayOff ?? fixtureDayOff(fxId))) * 86400000)
-  return `${dayAbbr(d.getUTCDay())} ${d.getUTCDate()} ${monthName(d.getUTCMonth())}`
+  return shortDate(d)
 }
 
 /** One fixture's kick-off date, midweek rounds included: the one call every

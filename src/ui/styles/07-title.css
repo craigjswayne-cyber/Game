@@ -74,7 +74,8 @@
 
 /* THE MANAGER'S OFFICE.
  *
- * src/ui/title-bg.webp is the key art with its own title lockup painted out
+ * src/ui/title-bg-1922.webp (1.9.22's art; 2.0.0's is under THE 2.0.0 BRAND at
+ * the end of this file) is the key art with its own title lockup painted out
  * and the wall behind it rebuilt - see scripts/titlebg.mjs, which also records
  * the three things that look like the answer and are not (crop it out, blur
  * it, or frame it above the viewport). Nothing else in the picture is touched,
@@ -110,7 +111,7 @@
       rgba(8, 12, 10, 0.58) 58%,
       rgba(8, 12, 10, 0.88) 74%,
       rgba(8, 12, 10, 0.92) 100%),
-    url('../title-bg.webp') 6% center / cover no-repeat,
+    url('../title-bg-1922.webp') 6% center / cover no-repeat,
     var(--canvas);
 }
 @media (prefers-reduced-data: reduce) {
@@ -148,7 +149,7 @@
   position: relative;
   overflow: hidden;
   background: color-mix(in srgb, var(--gold) 10%, var(--surface-1)); border-color: color-mix(in srgb, var(--gold) 38%, var(--border));
-  /* The scrim runs ACROSS, not down. title-bg.webp is a portrait photograph
+  /* The scrim runs ACROSS, not down. the title art is a portrait photograph
      and this card is a wide strip, so `cover` crops it to one thin band: at
      76% that band is the desk itself - the mug, the notebook, the team sheet,
      the spines of the three books with their green lettering. It is the most
@@ -164,7 +165,7 @@
       rgba(8, 12, 10, 0.94) 0%,
       rgba(8, 12, 10, 0.88) 44%,
       rgba(8, 12, 10, 0.58) 100%),
-    url('../title-bg.webp') center 76% / cover no-repeat,
+    url('../title-bg-1922.webp') center 76% / cover no-repeat,
     var(--canvas);
 }
 .store-card .store-word {
@@ -228,6 +229,7 @@
   letter-spacing: 4px;
 }
 .title-screen .tagline { font-family: var(--display); font-weight: 700; color: var(--text-secondary); margin-top: 8px; font-size: 1rem; }
+.title-screen .tagline2 { color: var(--text-primary); text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 12px rgba(0,0,0,.85), 0 0 24px rgba(0,0,0,.6); } /* 2.0.0 brand: the line sat on the lamp's glow (Craig, 15 Dec) */
 .title-screen .menu-btns { margin-top: 38px; display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 300px; }
 
 /* ---- the two how-it-reads controls, under the buttons ----
@@ -823,3 +825,81 @@ button.card.intl-start-card { display: block; width: 100%; box-sizing: border-bo
 }
 .intl-tile .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .intl-tile.sel { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, var(--surface-1)); }
+
+/* ==================================================================
+   THE 2.0.0 BRAND (Craig, 14 Dec; release2.ts `brand`, html[data-brand="2"],
+   set by vite.config.ts in index.html and by main.tsx). With the switch off
+   none of this applies and the title is 1.9.22's, above, exactly.
+
+   THE ART: the coach's office at night with the floodlit ground through the
+   window (src/ui/title-bg.webp; source art/masters/title-bg-v3-src.png, 830
+   wide; the webp is Craig's own 1080 x 2466 upscale until a larger file
+   comes). It carries no lockup of its own, so nothing is painted out; it sits
+   at `cover`, centred, the whole room in view on a phone. The night sky above
+   the posts is where the logo sits (his mockup, brand/title-mockup-v3.jpg);
+   the desk and its bright team sheet fill the lower half, and the bottom
+   quarter is already faded to near-black in the file. So the scrim is light
+   over the sky, heaviest over the lit sheet where the buttons and the
+   language picker land, and eases off at the foot where the art's own fade
+   does the work (no double darkening): the footer lines measure 7.9:1 and the
+   muted ink 4.8:1 at their brightest. Night only, as before.
+
+   THE LOGO: one picture (src/ui/phase-logo.webp) for the badge, PHASE and
+   RUGBY MANAGER, about 74% of a phone's width, centred, its middle near 20% of
+   the height, a soft dark shadow. On the intro it lands on the word's old beat
+   (2.6 s); the rule and the tagline follow under it as before.
+   ================================================================== */
+html[data-brand="2"] .app.night .title-screen {
+  background:
+    radial-gradient(120% 90% at 50% -20%, var(--primary-tint), transparent 60%),
+    linear-gradient(to bottom,
+      rgba(8, 12, 10, 0.20) 0%,
+      rgba(8, 12, 10, 0.24) 30%,
+      rgba(8, 12, 10, 0.50) 46%,
+      rgba(8, 12, 10, 0.78) 62%,
+      rgba(8, 12, 10, 0.78) 80%,
+      rgba(8, 12, 10, 0.50) 100%),
+    url('../title-bg.webp') center center / cover no-repeat,
+    var(--canvas);
+}
+@media (prefers-reduced-data: reduce) {
+  html[data-brand="2"] .app.night .title-screen {
+    background: radial-gradient(120% 90% at 50% -20%, var(--primary-tint), transparent 60%), var(--canvas);
+  }
+}
+html[data-brand="2"] .store-card {
+  background:
+    linear-gradient(100deg, rgba(8, 12, 10, 0.94) 0%, rgba(8, 12, 10, 0.88) 44%, rgba(8, 12, 10, 0.58) 100%),
+    url('../title-bg.webp') center 76% / cover no-repeat,
+    var(--canvas);
+}
+/* the intro: the new room, centred (Intro.tsx POS_X), its band lighter over the sky */
+html[data-brand="2"] .intro-art { background-position: center center; }
+html[data-brand="2"] .intro-dark::after {
+  background: linear-gradient(to bottom,
+    rgba(0, 0, 0, .25) 0%, rgba(0, 0, 0, .45) 14%, rgba(0, 0, 0, .55) 38%, rgba(0, 0, 0, .3) 60%, rgba(0, 0, 0, .25) 80%, rgba(0, 0, 0, .6) 100%);
+}
+.intro-lockup:has(.intro-logo) {
+  --logo-w: min(74vw, 460px);
+  margin-top: max(calc(20vh - var(--logo-w) * 0.2218), 16px);
+  margin-top: max(calc(20dvh / var(--zoom, 1) - var(--logo-w) * 0.2218), 16px);
+}
+.intro-logo {
+  display: block; width: var(--logo-w, 72vw); height: auto;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, .55)); user-select: none; pointer-events: none;
+  opacity: 0; animation: intro-slam .55s cubic-bezier(.2, 0, 0, 1) 2.6s forwards;
+}
+/* the title screen: the picture in place of the badge and the three set lines */
+.title-screen h1.title-logo { margin: 0; font-size: 0; line-height: 0; letter-spacing: 0; }
+.title-screen h1.title-logo img {
+  display: block; width: min(74vw, 380px); height: auto; margin: 0 auto;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, .55));
+  user-select: none; pointer-events: none;
+}
+@media (max-height: 480px) { .title-screen h1.title-logo img { width: min(46vw, 260px); } }
+/* on the night art the column starts at the top, so the logo sits on the sky above the posts */
+.app.night .title-screen:has(h1.title-logo) {
+  justify-content: flex-start;
+  padding-top: max(calc(var(--safe-area-inset-top) + 16px), calc(20vh - min(74vw, 380px) * 0.2218));
+  padding-top: max(calc(var(--safe-area-inset-top) + 16px), calc(20dvh / var(--zoom, 1) - min(74vw, 380px) * 0.2218));
+}

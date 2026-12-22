@@ -141,20 +141,18 @@ for (const dev of DEVICES) {
     await page.waitForSelector('.club-tile')
     await report(page, dev.name, 'wizard: club pick')
     await page.click('.tile >> text=Northampton')
-    await page.waitForSelector('text=Star Player')
+    await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
     await page.click('.action-bar >> text=Confirm')
     await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Matrix')
-    await page.click('.speech-tile >> text=Forward Dominance')
+    await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
     await page.click('.action-bar >> text=Confirm')
-    await page.click('text="Start Career"')
+    await page.click('text=/^Start career$/i') // sentence case since 2.0.0
     await page.waitForSelector('.tut-box', { timeout: 15000 })
     await page.click('.tut-close .btn')
     await page.waitForSelector('.bottom-nav', { timeout: 15000 })
     await report(page, dev.name, 'home')
 
-    await page.click('.bottom-nav button[title="Hub"]')
-    await page.waitForSelector('.submenu-item', { timeout: 8000 })
-    await page.click('.submenu-item >> text="Team"')
+    await page.click('.bottom-nav button[title="Team"]')
     await page.waitForSelector('.tab-bar', { timeout: 8000 })
     await report(page, dev.name, 'team: selection')
     // the squad tables are the widest thing in the game, so they carry the
@@ -187,13 +185,13 @@ for (const dev of DEVICES) {
         `${view}: the table fits ${dev.w}px (right edge ${t.tblRight})`)
     }
 
-    await page.click('.bottom-nav button[title="Hub"]')
-    await page.click('.submenu-item >> text=Fixtures & Results')
+    await page.click('.bottom-nav button[data-group="more"]')
+    await page.click('.submenu-item >> text=Fixtures & results')  // sentence case since 2.0.0
     await page.waitForTimeout(500)
     await report(page, dev.name, 'fixtures')
 
-    await page.click('.bottom-nav button[title="Hub"]')
-    await page.click('.submenu-item >> text=Transfer Centre')
+    await page.click('.bottom-nav button[data-group="more"]')
+    await page.click('.submenu-item >> text=Transfer centre')  // sentence case since 2.0.0
     await page.waitForSelector('.filter-line', { timeout: 8000 })
     const measureSpread = () => page.evaluate(() =>
       [...document.querySelectorAll('.filter-line')].map(row => {

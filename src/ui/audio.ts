@@ -132,10 +132,31 @@ function noiseBuffer(a: AudioContext, secs: number, brown: number): AudioBuffer 
   return buf
 }
 
-/** Play the right effect for a live-match event type. */
-export function matchSfx(type: string) {
+/**
+ * THE KEY MOMENTS OFF THE PITCH (2.0, stage 8: interaction and feel). A light
+ * touch in the hand for the few things a manager does that matter: a decision
+ * confirmed (a penalty call, a team talk, a man dropped into a shirt on the
+ * board), a signing, a trophy. Through the same path as the match's buzz
+ * (vibrate above): Capacitor Haptics in the shells, the browser's buzz on
+ * Android web, nothing on an iPhone in a browser, and silent with the
+ * haptics switch off, the sound off or the phone's reduced motion on.
+ */
+export type Moment = 'decision' | 'signing' | 'trophy' | 'tick'
+export function feel(m: Moment): void {
+  switch (m) {
+    case 'tick': vibrate(8, TAP('LIGHT')); break
+    case 'decision': vibrate(14, TAP('LIGHT')); break
+    case 'signing': vibrate([20, 40, 30], NOTE('SUCCESS')); break
+    case 'trophy': vibrate([40, 50, 40, 50, 90], NOTE('SUCCESS')); break
+  }
+}
+
+/** Play the right effect for a live-match event type. `ours` is false for
+ *  the other side's line: their try is not something to feel in the hand
+ *  (stage 8, "a try for your side"); left out, as before. */
+export function matchSfx(type: string, ours?: boolean) {
   switch (type) {
-    case 'TRY': vibrate([30, 40, 60], NOTE('SUCCESS')); break
+    case 'TRY': if (ours !== false) vibrate([30, 40, 60], NOTE('SUCCESS')); break
     // The strike, not the result. A kick that goes over gets one short tick, the
     // length of a keyboard tap - enough to feel the contact without competing
     // with the try. A miss is pushed as a plain commentary line by the engine and

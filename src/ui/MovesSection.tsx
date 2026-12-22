@@ -44,6 +44,30 @@ const SLOTS: SlotDef[] = [
   ['red', 'moves.slotRed', 'moveRed', m => isRedCall(m.id)],
   ['pen', 'moves.slotPen', 'movePen', m => isPenCall(m.id)],
 ]
+/** THE MOVES IN GROUPS (player feedback, 11 Dec 2026: "Could you group the
+ *  set pieces into categories"). Twenty-one chips in one wall read as a
+ *  list to learn. Each group is what a move is for, by the same tests the
+ *  slots use, so a move sits under the heading of the slot it can fill. A
+ *  move that passes two tests (any strike is also a red-zone call) is shown
+ *  once, under the first. One that passes none would go under "Other moves";
+ *  today there is none, so that heading is never drawn. */
+type GroupDef = [string, string, (m: Move) => boolean]
+const GROUPS: GroupDef[] = [
+  ['shape', 'moves.groupShape', m => m.group === 'shape'],
+  ['strike', 'moves.groupStrike', m => isStrike(m.id)],
+  ['red', 'moves.groupRed', m => isRedCall(m.id)],
+  ['pen', 'moves.groupPen', m => isPenCall(m.id)],
+]
+const grouped = (): [string, string, Move[]][] => {
+  const out: [string, string, Move[]][] = [...GROUPS.map(([id, label]): [string, string, Move[]] => [id, label, []]),
+    ['other', 'moves.groupOther', []]]
+  for (const m of MOVES) {
+    const i = GROUPS.findIndex(g => g[2](m))
+    out[i < 0 ? GROUPS.length : i][2].push(m)
+  }
+  return out.filter(g => g[2].length > 0)
+}
+
 const MIXES: [number, string][] = [[80, 'moves.mixLean'], [67, 'moves.mixTwo'], [50, 'moves.mixEven']]
 
 export default function MovesSection({ club, touch }: { game: GameState; club: Club; touch: () => void }) {
@@ -85,6 +109,16 @@ export default function MovesSection({ club, touch }: { game: GameState; club: C
     setChoosing(false)
   }
   const shown = wantS ? MOVES.filter(wantS[3]) : MOVES
+  const chipRow = (ms: Move[]) => (
+    <div className="preset-row mv-chips">
+      {ms.map(o => (
+        <button key={o.id} className={`preset-chip${pick === o.id ? ' on' : ''}${inBook.has(o.id) ? ' mv-in' : ''}`}
+          aria-pressed={pick === o.id} data-move={o.id} onClick={() => choose(o.id)}>
+          {t(o.name)}
+        </button>
+      ))}
+    </div>
+  )
 
   return <>
     <SectionTitle sub={t('moves.headingSub')}>{t('moves.heading')}</SectionTitle>
@@ -150,14 +184,15 @@ export default function MovesSection({ club, touch }: { game: GameState; club: C
         <span className="meta">{t('moves.pickFor', { slot: t(wantS[1]) })}</span>
         <button className="preset-chip" data-act="all" onClick={() => setWant(null)}>{t('moves.showAll')}</button>
       </div>}
-      <div className="preset-row mv-chips">
-        {shown.map(o => (
-          <button key={o.id} className={`preset-chip${pick === o.id ? ' on' : ''}${inBook.has(o.id) ? ' mv-in' : ''}`}
-            aria-pressed={pick === o.id} data-move={o.id} onClick={() => choose(o.id)}>
-            {t(o.name)}
-          </button>
+      {wantS
+        // an empty slot tapped: the moves that fit it, as one list
+        ? chipRow(shown)
+        : grouped().map(([id, label, ms]) => (
+          <div key={id} className="mv-group" data-group={id}>
+            <div className="meta mv-grouphead">{t(label)}</div>
+            {chipRow(ms)}
+          </div>
         ))}
-      </div>
     </div>
   </>
 }

@@ -1,6 +1,7 @@
 import type { GameState, Player } from './model'
 import { formTrend } from './formtraits'
 import { tIn } from './i18n'
+import { fileHeldNews } from './heldnews'
 
 /**
  * ---- THE DRESSING ROOM, IN THE INBOX (1.9.13) ----
@@ -33,12 +34,19 @@ export function noteTryRun(p: Player): void {
   p.tryMark = p.stats.tries
 }
 
+// ON A HELD ID (CI fix, 13 Dec 2026, bondsprobe). The alerts only tell the
+// manager what the week already holds, so like the memory, the bonds and the
+// room they file on a fraction above the last id (heldnews.ts) and never
+// spend state.nextId. On a whole id a low-morale alert moved every fixture
+// minted after it: the bonds ledger lifts a man's morale in one twin and not
+// the other, the alert fired in one world only, and the knockout ties drawn
+// later in the season carried different ids in the two worlds.
 function push(state: GameState, k: string, p: Player) {
   const v = { player: p.name }
-  state.news.push({
-    id: state.nextId++, week: state.week, season: state.season, type: 'general', read: false,
+  fileHeldNews(state, [{
+    week: state.week, season: state.season, type: 'general', read: false,
     subject: tIn('en', `${k}Subj`, v), body: tIn('en', k, v), k, v, playerId: p.id,
-  })
+  }])
 }
 
 const regular = (p: Player) => p.status === 'key' || p.status === 'rotation' || p.stats.apps >= 4

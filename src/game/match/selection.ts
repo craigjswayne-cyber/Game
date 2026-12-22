@@ -7,9 +7,11 @@ import type { Club, GameState, Player, Pos } from '../model'
 import { XV_SLOTS, chemKey } from '../model'
 import { bigMatchTemper, consistency, effAt } from '../attributes'
 import { nationName } from '../nations'
-import { clamp, mulberry32 } from '../rng'
+import { mulberry32 } from '../rng'
 import { seatsFor, splitFor, type BenchSplit } from '../bench'
 import { frontRowCover } from './referee'
+import type { UnitsMemo } from './side'
+import { clubCoaching } from './coaching'
 
 /**
  * How many replacements a side may make in a match.
@@ -208,6 +210,12 @@ function coverFrontRow(state: GameState, lineup: (number | null)[], pool: Player
       if (!p) { seat = i; break }
       const fr = FR.filter(pos => can(p, pos))
       if (fr.some(pos => cov[pos] <= 2)) continue
+      // short of MEN rather than of a position (every shirt covered twice,
+      // five front-rowers for six places): a front-rower's seat given to
+      // another front-rower leaves five, and the next pass does it again
+      // (1.9.21, frontrowsquadprobe on the Stage 3 world). Only a seat that is
+      // not a front-rower's adds a man.
+      if (!short && fr.length > 0) continue
       const spare = fr.length > 0
       const s = score(p, p.pos)
       if ((spare && !seatSpare) || (spare === seatSpare && s < seatS)) { seat = i; seatS = s; seatSpare = spare }
@@ -308,7 +316,10 @@ const avg = (ns: number[]) => ns.length ? ns.reduce((a, b) => a + b, 0) / ns.len
  *  engine's calibration stands */
 const UNIT_NORM = { breakdown: 0.98818, attack: 1.02380, defence: 1.05597 }
 
-export function teamUnits(state: GameState, lineup: (number | null)[], day?: { fxId: number; big: boolean; chemToday?: Set<string>; talk?: Map<number, number> }): Units {
+export function teamUnits(state: GameState, lineup: (number | null)[], day?: { fxId: number; big: boolean; chemToday?: Set<string>; talk?: Map<number, number>; memo?: UnitsMemo }): Units {
+  // a live rebuild's memo (side.ts UnitsMemo): only ever handed in for the
+  // talk and the day it was filled under (field.ts recomputeSideUnits)
+  const memo = day?.memo
   const xv = lineup.slice(0, 15).map(id => (id != null ? state.players[id] : null))
   const P = (i: number) => xv[i]
   // THE MATCH-DAY WOBBLE (25D-2). With `day` set - only ever by the live sim,
@@ -335,9 +346,47 @@ export function teamUnits(state: GameState, lineup: (number | null)[], day?: { f
     }
     return f
   }
-  const at = (i: number, k: keyof Player['a']) => {
+  // OUT OF POSITION IS OUT OF POSITION (1.9.21, owner 12 Dec: "team set up
+  // ... should be key"). A man's attributes were read the same in any shirt,
+  // so a fly-half on the wing cost only what his pace lacked. Now his craft
+  // reads OUT_POS_K of the way to his worth there (attributes.ts effAt: 0.92
+  // in a listed second position, 0.8 in a neighbouring one, 0.55 anywhere
+  // else): 0.96, 0.9 and 0.775 of himself. Cached per shirt, no draw.
+  // Two exceptions (CI fix after the 12 Dec merge, depthprobe):
+  // - a prop is a prop on either side of the scrum (specialistGaps already
+  //   reads loosehead and tighthead as one trade), so a tighthead at
+  //   loosehead pays nothing here;
+  // - a non-specialist in a specialist shirt (props, hooker, scrum-half)
+  //   already pays the specialist charge on the unit that trade carries
+  //   (SPEC_PROP on the scrum, the hooker's scrum and lineout, the nine's
+  //   attack and kicking). In that unit the specialist charge IS his
+  //   out-of-position cost, so posF is not stacked on it (`spec` below); his
+  //   other units still pay it.
+  const posCache = new Map<number, number>()
+  const posF = (p: Player, i: number) => {
+    let f = posCache.get(i)
+    if (f == null) {
+      const slot = XV_SLOTS[i]?.pos
+      const props: Pos[] = ['LP', 'TP']
+      const propSwap = slot != null && props.includes(slot) && (props.includes(p.pos) || p.alt.some(a => props.includes(a)))
+      f = slot && p.ca > 0 && !propSwap ? 1 - OUT_POS_K * (1 - effAt(p, slot) / p.ca) : 1
+      posCache.set(i, f)
+    }
+    return f
+  }
+  const gaps = specialistGaps(xv)
+  // Each shirt's factors are the same for every attribute read from it, so
+  // they are worked out once a shirt (perfprobe, 13 Dec: about eighty reads
+  // a rebuild, each repeating them). The product is taken in the order it
+  // always was, so every figure is the same to the last bit.
+  const fitC: number[] = [], frmC: number[] = [], shpC: number[] = [], dfC: number[] = [], posC: number[] = [], gapC: boolean[] = []
+  for (let i = 0; i < 15; i++) {
     const p = P(i)
-    if (!p) return 5
+    if (!p) continue
+    gapC[i] = gaps.includes(i)
+    const mk = p.id * 16 + i
+    const kept = memo?.shirt.get(mk)
+    if (kept) { fitC[i] = kept[0]; frmC[i] = kept[1]; shpC[i] = kept[2]; dfC[i] = kept[3]; posC[i] = kept[4]; continue }
     // CONDITION COSTS LESS OF A MAN'S CRAFT (1.8.14). At 0.75 + 0.25 a squad at
     // 80% condition lost 21 points of win rate on this term and the energy
     // tank together - more than tactics, morale and staff combined, which made
@@ -349,16 +398,23 @@ export function teamUnits(state: GameState, lineup: (number | null)[], day?: { f
     // under autopilotprobe's bar of 5; the owner chose to restore some of the
     // cost. 0.22 is about half way back. The tempo trade that closed the
     // low-tempo exploit in 1.8.14 is untouched.
-    const fit = (1 - FIT_W) + FIT_W * (p.cond / 100)
-    const frm = 0.9 + 0.02 * p.form
+    fitC[i] = (1 - FIT_W) + FIT_W * (Math.max(p.cond, fatigueCap.craftFloor) / 100)
+    frmC[i] = 0.9 + 0.02 * p.form
     // match sharpness: a player eased back after a layoff is a touch off the pace
-    const shp = 0.945 + 0.055 * ((p.sharp ?? 70) / 100)
-    return p.a[k] * fit * frm * shp * df(p)
+    shpC[i] = 0.945 + 0.055 * ((p.sharp ?? 70) / 100)
+    dfC[i] = df(p)
+    posC[i] = posF(p, i)
+    memo?.shirt.set(mk, [fitC[i], frmC[i], shpC[i], dfC[i], posC[i]])
+  }
+  const at = (i: number, k: keyof Player['a'], spec = false) => {
+    const p = P(i)
+    if (!p) return 5
+    return p.a[k] * fitC[i] * frmC[i] * shpC[i] * dfC[i] * (spec && gapC[i] ? 1 : posC[i])
   }
   const fw = [0, 1, 2, 3, 4, 5, 6, 7]
   const bk = [8, 9, 10, 11, 12, 13, 14]
-  let scrum = avg([at(0, 'scr'), at(1, 'scr'), at(2, 'scr'), at(3, 'str'), at(4, 'str'), at(0, 'str'), at(2, 'str')])
-  let lineout = avg([at(1, 'lin'), at(3, 'lin'), at(4, 'lin'), at(5, 'lin'), at(7, 'lin')])
+  let scrum = avg([at(0, 'scr', true), at(1, 'scr', true), at(2, 'scr', true), at(3, 'str'), at(4, 'str'), at(0, 'str', true), at(2, 'str', true)])
+  let lineout = avg([at(1, 'lin', true), at(3, 'lin'), at(4, 'lin'), at(5, 'lin'), at(7, 'lin')])
   // ---- NO ONE ATTRIBUTE IS A WHOLE UNIT (1.8.0, scripts/ladderprobe.ts) ----
   // Measured exactly (ladderprobe: what +2 across a 23 does to the attacking
   // and defending strength every tick is decided by): tackling raised it 9.0%,
@@ -375,21 +431,26 @@ export function teamUnits(state: GameState, lineup: (number | null)[], day?: { f
   // only what each attribute is worth moves.
   let breakdown = avg(fw.map(i => at(i, 'ruc') * 0.7 + at(i, 'str') * 0.3)) * UNIT_NORM.breakdown
   let attack = avg([
-    ...bk.map(i => at(i, 'han')),
-    at(9, 'vis') * 1.5, at(8, 'pas') * 1.3, at(11, 'pac'), at(12, 'pac'),
+    ...bk.map(i => at(i, 'han', i === 8)),
+    at(9, 'vis') * 1.5, at(8, 'pas', true) * 1.3, at(11, 'pac'), at(12, 'pac'),
     at(10, 'pac'), at(13, 'pac'), at(14, 'pos'),
-    at(8, 'dec'), at(9, 'dec') * 1.2, at(11, 'agi'), at(13, 'agi'), at(14, 'agi'),
+    at(8, 'dec', true), at(9, 'dec') * 1.2, at(11, 'agi'), at(13, 'agi'), at(14, 'agi'),
   ]) * UNIT_NORM.attack
   const dman = (i: number) => at(i, 'tac') * 0.6 + at(i, 'pos') * 0.2 + at(i, 'wor') * 0.2
   let defence = avg([...fw.map(dman), ...bk.map(dman), at(14, 'pos') * 1.2]) * UNIT_NORM.defence
-  let kicking = avg([at(9, 'kic') * 1.6, at(8, 'kic'), at(14, 'kic')])
+  let kicking = avg([at(9, 'kic') * 1.6, at(8, 'kic', true), at(14, 'kic')])
   // partnership chemistry: combinations that have played together click
   if (state.chem) {
     const games = (i: number, j: number) => {
       const a = lineup[i], b = lineup[j]
       if (a == null || b == null) return 0
+      const nk = a < b ? a * 67108864 + b : b * 67108864 + a
+      const kept = memo?.chem.get(nk)
+      if (kept !== undefined) return kept
       const k = chemKey(a, b)
-      return (state.chem![k] ?? 0) - (day?.chemToday?.has(k) ? 1 : 0)
+      const n = (state.chem![k] ?? 0) - (day?.chemToday?.has(k) ? 1 : 0)
+      memo?.chem.set(nk, n)
+      return n
     }
     const f = (g: number) => (g >= 50 ? 0.03 : g >= 25 ? 0.02 : g >= 10 ? 0.01 : 0)
     scrum *= 1 + (f(games(0, 1)) + f(games(1, 2))) / 2
@@ -415,7 +476,6 @@ export function teamUnits(state: GameState, lineup: (number | null)[], day?: { f
   // nine who has never passed off the base slows every ruck. So the platform
   // pays heavily for a non-specialist in those shirts, on top of what his own
   // attributes already cost it (specialistGaps says which).
-  const gaps = specialistGaps(xv)
   for (const g of gaps) {
     if (g === 0 || g === 2) scrum *= SPEC_PROP
     else if (g === 1) { scrum *= SPEC_HOOK_SCRUM; lineout *= SPEC_HOOK_LINEOUT }
@@ -444,8 +504,9 @@ export function paperOverall(state: GameState, teamId: string, lineup: (number |
   const u = teamUnits(state, lineup).overall
   if (teamId !== state.userClubId || state.unemployed) {
     if (!state.clubs[teamId]) return u
-    const tilt = clamp(((state.clubs[teamId]?.rep ?? 60) - 40) / 50, 0, 1)
-    return u * (1 + (0.026 + 0.014 * tilt) * 0.93)
+    // a national side has no club behind its name and is returned above; this
+    // is every other club, at its division's coaching
+    return u * (1 + clubCoaching(state, teamId) * 0.93)
   }
   const st = state.staff
   return st ? u * (1 + ((st.attack ?? 0) + (st.defence ?? 0)) * 0.016 * 0.46) : u
@@ -494,8 +555,34 @@ export function teamShort(state: GameState, teamId: string): string {
  *  energy tank). 1.8.14 took them to 0.18 and 0.45; 1.8.17 half way back.
  *  autopilotprobe, 54 worlds: picking the side worth 6.9 points a season
  *  (3.1 before); bandcheck inside every band. */
-const FIT_W = 0.22
-export const TANK_K = 0.75
+// 1.9.21 (owner 12 Dec): 0.3 from 0.22, so a tired man is clearly worse and
+// resting him is worth it again (decisionprobe rest read about nothing)
+const FIT_W = 0.3
+/** ABILITY STILL DECIDES (1.9.21, feedback 8 Dec: "if you've got guys rated
+ *  50 but at 100% fitness, that's much better"). Below this condition a man's
+ *  craft costs no more: the empty legs are paid for in the tank and the last
+ *  quarter (kickoffTank, eF), not in how well he passes and tackles too. At
+ *  20% a man's skills read 82% of themselves before; now 91% at worst.
+ *  Measured (scripts/fatiguecap.ts, 150 matches a row, home and away
+ *  alternated): a fresh side of 50s beat a side of 75s at 35% condition 23%
+ *  of the time before and 16% after, and at 25% condition 31% before and 17%
+ *  after; a fresh 75 side still beats a tired 75 side 85% of the time. */
+// 50 from 60 (1.9.21, owner 12 Dec, a partial step back from 8 Dec's "ability
+// still decides": a man at 45% now plays as one at 50%, not 60%)
+export const CRAFT_COND_FLOOR = 50
+/** read by the engine, so a probe can set it to 0 to measure the old rule
+ *  beside the new one (scripts/fatiguecap.ts) */
+export const fatigueCap = { craftFloor: CRAFT_COND_FLOOR }
+/** how much of the drop to a man's worth out of position his craft pays
+ *  (teamUnits, 1.9.21): a fly-half on the wing plays at 0.775 of himself, and
+ *  picking men in their positions is worth about 3.8 points a match
+ *  (decisionprobe, 18 reps) where it read under 1 */
+export const OUT_POS_K = 0.5
+/** 1.0 from 0.75 (1.9.21, owner 12 Dec: "a tired man should be clearly
+ *  worse"): a man starts a match carrying all of last week's lost condition,
+ *  so resting five tired starters for fresh men is a call worth making
+ *  (decisionprobe rest). With FIT_W 0.3 and the craft floor at 50 below. */
+export const TANK_K = 1.0
 export function lineupFor(state: GameState, teamId: string): (number | null)[] {
   const club = state.clubs[teamId]
   // A team sheet that is not an array at all - a save from before the field

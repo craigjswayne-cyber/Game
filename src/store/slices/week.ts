@@ -59,6 +59,19 @@ export const weekSlice = (set: SetState, get: GetState) => ({
     if (g.retired) return
     // a match may be on its way back from disk (setGame): that match comes first
     if (get().resuming) return
+    // A MATCH STILL IN HAND COMES FIRST (QA O1, 16 Dec 2026). The phone's Back
+    // button leaves the match screen like any other (App.tsx useHardwareBack), and
+    // Continue on the page under it turned the week with the match still held:
+    // nothing is written while a match is live (saveQueue), so every week after it
+    // stayed off the disk, and a reload came back to the match's own week. Continue
+    // now goes back to the match, where full time's own button settles it.
+    if (get().liveMatch) {
+      set(s => ({
+        nav: s.nav[s.nav.length - 1]?.screen === 'matchday' ? s.nav : [...s.nav, { screen: 'matchday' as const }],
+        tick: s.tick + 1,
+      }))
+      return
+    }
     /**
      * ONE TAP IS ONE WEEK.
      *

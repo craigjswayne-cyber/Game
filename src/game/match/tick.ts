@@ -4,30 +4,33 @@ import { brittleF } from '../formtraits'
 import type { GameState } from '../model'
 import { genderOf } from '../gender'
 import { zoneAt, zonePlan } from '../tactics'
-import { facLevel, inRedZone } from '../model'
+import { facLevel, inRedZone, logInjury } from '../model'
 import { resolveContest } from '../contest'
 import { tIn } from '../i18n'
 import { clamp, wpick } from '../rng'
 import { moveHash } from '../moves'
-import { styleTerr, styleTick, TURN_BASE, TURN_M } from '../styles'
+import { MATCH_K, styleTerr, styleTick, TURN_BASE, TURN_M } from '../styles'
 import { injuryF, styleWx } from '../conditions'
 import { teamShort } from './selection'
 import { refFor } from './referee'
-import { backTowards, describeDefence, describeMoveCall, describeMoveOutcome, describePlay, describeState, describeStyle, describeTurnover, moveInPlay, moveTryOf, said, styleSalt, upOf } from './commentary'
+import { backTowards, describeDefence, describeMoveCall, describeMoveOutcome, describePlay, describeState, describeStyle, describeTurnover, moveInPlay, moveTryOf, styleSalt, upOf } from './commentary'
 import { dropChance, dropGoalAttempt, kicksFromHand } from './kickplay'
 import { aiPenaltyCall, concedePenalty, kickToCorner, resolveDecision, scoreTry, tapAndGo } from './scoring'
 import { aiAutoSubs, applyFinishers, benchTank, checkFrontRow, frontRowCoverEnds, injuryCoverFor, liveFrontRowCover, pickBenchSub, sendOnForInjury } from './subs'
 import { describeDay } from './day'
-import { CARD_SHARE, MAN_DOWN, YC_REASONS } from './discipline'
-import { SP_PEN_W, cynicalIncident, heldUpTick, interceptTick, reversedPenalty, scuffleTick, setPieceContest, setPieceTick, tmoFoulTick, waterBreak } from './incidents'
+import { CARD_SHARE, MAN_DOWN, cardCause } from './discipline'
+import { SP_PEN_W, breakawayTick, cynicalIncident, heldUpTick, interceptTick, reversedPenalty, scuffleTick, setPieceContest, setPieceTick, tmoFoulTick, waterBreak } from './incidents'
 import { pickInjury } from './injuries'
 import { TACKLE_LINES, cameOn, countTackles, fieldChanged } from './field'
 import { BREAK_P, type SideCtx, evOf, evTick, layer, zoneIdx } from './side'
 import { lastTenCall, tenseLine } from './tension'
 import { FLAVOR, FLAVOR_DERBY, FLAVOR_FUN, FLAVOR_GRASSROOTS, FLAVOR_PACIFIC, FLAVOR_WET, FLAVOR_WIND, SCRUM_CONTEST_FLAV, TIRED_LINES } from './lines'
-import { type LiveCtx, binUntil, pushLine, styledKick } from './live'
+import { type LiveCtx, binUntil, pushLine, snapMomo, styledKick } from './live'
 import { drainEnergy, sideEnergy } from './energy'
 import { takePenaltyShot, penWide } from './kicking'
+import { skyTick, windPush, skyInjury } from './sky'
+import { WX_TUNE, wxTuned } from './wxtune'
+import { SIEGE, runSiege, siegeOn, siegePlan } from './siege'
 
 /** Base try chance per tick at ratio 1. Was a flat 0.115 for the whole match;
  *  the last-quarter surge in simTick spends the difference, so the season's
@@ -70,7 +73,12 @@ import { takePenaltyShot, penWide } from './kicking'
 // 0.0730 from 0.0815 (1.9.12): the trailing side's lift below adds tries at
 // the bottom of the scoreboard, and this takes the same number back out of
 // the middle, so the pooled rate stays where bandcheck holds it (6.5 a game).
-const TRY_BASE = 0.0730
+// 0.0690 from 0.0730 (1.9.21), the TMO the other way again: it now rules out
+// about 0.2 tries a match where it ruled out 0.44, and fewer attacks end held
+// up, so the scoring roll hands out that many fewer and the pooled rate stays
+// at 6.5 a game (bandcheck quick: 6.68 at 0.0730 with the change, 6.47 here).
+// 0.0662 from 0.0690 (1.9.21, owner 11 Dec 23:35), and TRY_BASE now lives
+// in STRENGTH.tryBase below, beside the strength curve it is paired with.
 /** the trailing side's lift: from this many points down, rising to TRAIL_MAX
  *  over TRAIL_SPAN more (see the note under GARBAGE TIME in simTick) */
 const TRAIL_FROM = 18
@@ -99,6 +107,83 @@ const ZONE_PULL = 2
  *  push is a constant a tick, and the line's decay multiplies a constant by
  *  about 28, so this is small on purpose (see ZonePlan.terr) */
 const STYLE_PULL = 1
+/**
+ * SQUAD STRENGTH COUNTS A LITTLE MORE (1.9.21, owner 11 Dec 23:35).
+ *
+ * Measured over 1,000 AI league matches in four worlds (scripts/favprobe.ts),
+ * the side stronger by more than 1.5 (average ability of its best 23 fit
+ * seniors) won only about two in three, a clearly stronger side away about
+ * 62 to 69%; betting favourites in real rugby win about 75% (URC 2016-17
+ * 74.8%, 2017-18 75.7%). The edge each phase is decided by is the attack
+ * against the defence (att / def below), and before this it went into the
+ * try chance at the same power as everything else in the ratio. `pow` raises
+ * that edge, and only that edge: the home lean, a man in the bin and field
+ * position are worth exactly what they were. Everything a unit carries moves
+ * with it (the players, and the manager's tactics, talk, fitness and set
+ * piece, which are all unit multipliers), so a decision is worth at least
+ * what it was (scripts/decisionprobe.ts).
+ *
+ * A stronger edge means bigger wins as well as more of them, so the
+ * garbage-time damp starts at a lead of 20 rather than 28 (`dampFrom`), which
+ * keeps the routs where bandcheck holds them, and TRY_BASE comes down 4% for
+ * the extra tries the steeper curve hands out (convex, as the territory term
+ * above).
+ *
+ * THE STYLES' EDGE GROWS WITH IT (`sty`, owner 11 Dec 23:53: "every call
+ * affects the results"). The attack against their defence (styles.ts
+ * styleTick: the matchup, the fit of the men to the plan, the weather)
+ * multiplies the try chance directly rather than through the units, so it did
+ * not grow with the edge above while the dials a style sets did; picking the
+ * attack that suits their defence fell from about 2.4 points a match to 1.2
+ * (scripts/decisionprobe.ts). Raised to the same power it is worth what it
+ * was or more (2.9).
+ *
+ * THE OWNER'S RULE, 12 DEC 09:23 ("team set up, tactics, strength, should be
+ * key and then factors like weather, opposition tactics, referee should
+ * impact the game and help cause upsets"). On 1.9.21 before it, 1,000 AI
+ * matches: favourites won 73.3% but only 20% of games ended within 7. Now:
+ *
+ *   pow 2.8        the edge counts for more again (sty 1.9 for the styles'
+ *                  try factor with it). Not higher: above about 2.5 to 3
+ *                  resting a tired man and picking men in their positions
+ *                  stopped being worth anything (decisionprobe), so the
+ *                  favourites win about 68-70% now that the conditions below
+ *                  explain part of what strength used to (favprobe)
+ *   mgmt*, ease,   GAME MANAGEMENT from the 48th minute (tick 12): a side in
+ *   chase          front by more than two plays for territory and the posts
+ *                  (its try chance falls by up to `ease`, 50%, full at ten
+ *                  up) and the side behind chases (up by up to `chase`, 60%).
+ *                  Real second halves look like this. Kept moderate on
+ *                  purpose: stronger management closes more games, but a
+ *                  better call builds a lead and the lead is then managed
+ *                  away, so every decision is worth less (decisionprobe)
+ *   dampFrom 18    the garbage-time damp from a lead of 18
+ *   wxLevel 0.45   a wet or windy day blunts the better side's edge (the
+ *                  exponent loses up to 45% of itself): rain levels
+ *   refLevel 0.6   so does a strict whistle (a stop-start game of penalties),
+ *                  and a lenient one lets the better side run (half as much).
+ *                  0.33 to 0.6 on 13 Dec, approved by the owner (07:14, "Yes
+ *                  to 68%"): his 12 Dec 09:23 rule is that the referee helps
+ *                  cause upsets, and at 0.33 the referee added +1.2 points of
+ *                  upsets (se 0.8), not clearly above zero; at 0.6 +2.7 (se
+ *                  0.8). The cost, accepted by the owner: favourites win about
+ *                  68%, not 70-75 (favprobe's bands moved with it)
+ *   hfa 1.03       a home edge on the ratio
+ *   binTry 2.4     the gap a missing man leaves (see the sin bin below)
+ *   fieldNoise 86  the dice on the line each tick, as it was (a hook)
+ *   legsCap 1.11   the edge's power reads the legs' gap (eF ratio) only up
+ *                  to 11% either way (13 Dec, fatiguecap): see the ratio.
+ *                  tryBase 0.0570 to 0.0573 with it, the scoring the cap took
+ *
+ * The weather and the referee also decide which STYLE has the day
+ * (styles.ts COND_K, refStyleF) and the underdog's plan counts for more
+ * (MATCH_K.dog, begin.ts underdogPlan). favprobe measures what each of the
+ * three adds to the upsets.
+ *
+ * An object so a probe can play the same matches with the 1.9.20 values
+ * ({ pow: 1, dampFrom: 28, tryBase: 0.0690, sty: 1 }); the game never writes it.
+ */
+export const STRENGTH = { pow: 2.8, dampFrom: 18, tryBase: 0.0573, sty: 1.9, mgmtTick: 12, mgmtLead: 2, mgmtSpan: 8, ease: 0.5, chase: 0.6, wxLevel: 0.35, refLevel: 0.6, hfa: 1.03, binTry: 2.4, fieldNoise: 86, legsCap: 1.11 }
 
 export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
   const { rng, detail, derby, home, away } = ctx
@@ -119,7 +204,13 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
       // Law 3: back from the bin to a shirt a front-row replacement wore
       const covered = frontRowCoverEnds(state, ctx, s, id, min)
       const p = state.players[id]
-      if (!covered && p && !p.injury && s.lineup.slice(0, 15).includes(id)) s.onPitch.add(id)
+      if (!covered && p && !p.injury && s.lineup.slice(0, 15).includes(id)) {
+        s.onPitch.add(id)
+        // and the commentary says so (1.9.21, feedback of 8 Dec 2026: "you're
+        // always 15 even with a card"): the ten minutes end on the ticker too.
+        // Words only, no draw, and the minute is the tick's own.
+        pushLine(state, ctx, min, 'SUB', s, 'comm.binBack', { player: p.name, team: teamShort(state, s.teamId) }, id)
+      }
       // Law 3: the man who went off with a binned front-rower comes back with him
       if (s.lawOut && s.lawOut.binned === id) {
         const o = state.players[s.lawOut.id]
@@ -164,12 +255,16 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     const acc = (s.setAcc ??= { scrum: 0, lineout: 0, breakdown: 0, n: 0 })
     acc.scrum += s.units.scrum; acc.lineout += s.units.lineout; acc.breakdown += s.units.breakdown; acc.n += 1
   }
+  // THE SKY MOVES ON (2.0, sky.ts): rain, light, wind, mud and the rest,
+  // before anything this tick is rolled
+  skyTick(state, ctx, tick, min)
   // a sin-binned front-rower is back and the cover with him: the scrum is a
   // contest again, the levelling his card ordered taken back off both packs
   if (ctx.uncontested && ctx.uncontestedUndo && liveFrontRowCover(state, home) && liveFrontRowCover(state, away)) {
     layer(home, 'scrum', 1 / ctx.uncontestedUndo.home)
     layer(away, 'scrum', 1 / ctx.uncontestedUndo.away)
     ctx.uncontested = false
+    ctx.uncontestedBy = undefined
     ctx.uncontestedUndo = null
     pushLine(state, ctx, min, 'SUB', null, 'comm.contestedAgain')
   }
@@ -263,8 +358,12 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
   // and the styles' kicking games (1.8.2): a box-kick-and-chase side walks
   // the line up the pitch, as far as the other side's defence lets it
   const windy = ctx.weather === 'Wind'
+  // the day and the whistle level the contest (STRENGTH.wxLevel, refLevel)
+  const refStyle = refFor(ctx.fx.id).style
+  const wxLevel = STRENGTH.wxLevel * Math.min(1, styleWx(ctx.weather, ctx.surface).wet + (windy ? 0.5 : 0))
+  const level = wxLevel + STRENGTH.refLevel * (refStyle === 'strict' ? 1 : refStyle === 'lenient' ? -0.5 : 0)
   const styPush = (styleTerr(home.sty, away.sty, windy) - styleTerr(away.sty, home.sty, windy)) * STYLE_PULL
-  const push = kickEdge * 7 + (rng() - 0.5) * 86 + (planOf(home).terr - planOf(away).terr) * ZONE_PULL + styPush
+  const push = kickEdge * 7 + (rng() - 0.5) * STRENGTH.fieldNoise + (planOf(home).terr - planOf(away).terr) * ZONE_PULL + styPush + windPush(ctx)
   ctx.field = clamp(ctx.field * 0.965 + 50 * 0.035 + push, 4, 96)
   // AND READ AGAIN AFTER THE LINE HAS MOVED. The push above is what a side
   // does FROM where it was; the scoring roll below happens WHERE IT ENDED UP,
@@ -280,6 +379,8 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
   waterBreak(state, ctx, tick)
   scuffleTick(state, ctx, tick, min)
 
+  // the try rate's lift with the tuned match rules (wxtune.ts tryLift): 1 without
+  const tryLift = wxTuned(ctx) ? WX_TUNE.tryLift : 1
   for (const [side, opp, adv] of [[home, away, ctx.hfa], [away, home, 1]] as [SideCtx, SideCtx, number][]) {
     // THE SECOND LAYER (E12, contest.ts): this tick's phase is a contest
     // between men - a carrier into a tackler, a jackal at the ruck - drawn
@@ -302,7 +403,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     const st = styleTick(side.sty, opp.sty, {
       attSet: side.units.scrum + side.units.lineout, defSet: opp.units.scrum + opp.units.lineout,
       attack: side.units.attack, defence: opp.units.defence,
-    }, styleWx(ctx.weather, ctx.surface))
+    }, styleWx(ctx.weather, ctx.surface), refFor(ctx.fx.id))
     // sure hands in the backs (habits.ts) hold on to more of it
     st.turnP *= side.handsF ?? 1
     side.fwdF = clamp(st.turnP / TURN_BASE, 0.5, 2)
@@ -317,8 +418,18 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // that then loses men it cannot replace) read a negative strength, and
     // a negative ratio raised to a fractional power is NaN, which then sat
     // in possession and pressure for the rest of the match (audit, forced).
-    const numF = Math.max(0, 1 - MAN_DOWN * ([...side.yellowUntil.values()].filter(u => u > min).length + side.sent + side.short))
-    const oppNumF = Math.max(0, 1 - MAN_DOWN * ([...opp.yellowUntil.values()].filter(u => u > min).length + opp.sent + opp.short))
+    const ownOff = [...side.yellowUntil.values()].filter(u => u > min).length + side.sent + side.short
+    const oppOff = [...opp.yellowUntil.values()].filter(u => u > min).length + opp.sent + opp.short
+    const numF = Math.max(0, 1 - MAN_DOWN.k * ownOff)
+    const oppNumF = Math.max(0, 1 - MAN_DOWN.k * oppOff)
+    // AND THE GAP IN THE LINE (1.9.21, owner 12 Dec: "the sin bin is too
+    // mild"). The strength a missing man takes is in the ratio above; the
+    // space he leaves is where the tries come from. A defence a man short
+    // gives up STRENGTH.binTry more try chance for each missing man, and a
+    // side a man short carries a little less threat (half that). Measured by
+    // cardsprobe: a yellow's ten minutes cost the fourteen about 3.5 points,
+    // the professional game's figure. No draw.
+    const binF = (1 + STRENGTH.binTry * oppOff) / (1 + STRENGTH.binTry * 0.5 * ownOff)
     // the breakdown dials (1.7.3): your commitment protects your own ball, and
     // their contest attacks it - both exactly 1 when nobody has touched them
     const att = (side.units.attack * 0.55 + side.units.breakdown * 0.25 * (side.ruckSecure ?? 1) + side.units.scrum * 0.1 + side.units.lineout * 0.1) * eF(side)
@@ -372,11 +483,39 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // side going forward draws the whistle. Replaces the old unit ratio.
     const scrumEdge = clamp(1 + SP_PEN_W * ((side.spPens ?? 0) - (opp.spPens ?? 0)), 0.65, 1.7)
     const penWindow = opp.penRisk * (side === home ? ap : hp).penF * Math.pow(up / 50, PEN_LEAN) * scrumEdge * (contest?.penF ?? 1) * mvPen * st.penF
-    let ratio = ((att * adv * numF * terr) / Math.max(1, def * oppNumF))
+    // THE WHISTLE LEVELS THE CRAFT, NOT THE LEGS (CI fix, 13 Dec). The edge's
+    // power reads two things: the sides' craft (their units) and their legs
+    // (eF, the tank). A strict referee's stop-start game blunts the better
+    // side's craft, the owner's 12 Dec rule, but it does not make a tired
+    // side fresh: at refLevel 0.6 a strict whistle took the edge's power on
+    // the legs from 1.8 to 0.12, so under one referee in three the bench and
+    // a rested XV counted for almost nothing (decisionprobe's rest 0.90 to
+    // 0.29) and the last quarter closed up (auditprobe). The weather still
+    // levels both: a heavy pitch is heavy for everyone's legs.
+    // THE LEGS' EDGE IS CAPPED (fatiguecap, 13 Dec): with the whistle no
+    // longer levelling the legs, a strict referee levelled a 75's craft
+    // against a fresh 50 but let the full power of the tank gap through, and
+    // fresh 50s beat 75s at 35% condition 38% of the time (limit 28, the
+    // owner's 8 Dec "ability still decides"). The power term on the legs
+    // now reads the gap only up to STRENGTH.legsCap (11% either way); the
+    // plain ratio above it still carries the whole gap, so tired men still
+    // cost (fatiguecap's fresh 75s v tired 75s, decisionprobe's rest).
+    const legsRaw = eF(side) / Math.max(1e-6, eF(opp))
+    const legs = clamp(legsRaw, 1 / STRENGTH.legsCap, STRENGTH.legsCap)
+    const craft = att / Math.max(1, def) / legsRaw
+    let ratio = ((att * adv * (side === home ? STRENGTH.hfa : 1) * numF * terr) / Math.max(1, def * oppNumF))
+      * Math.pow(craft, STRENGTH.pow - 1 - STRENGTH.pow * level) * Math.pow(legs, STRENGTH.pow - 1 - STRENGTH.pow * wxLevel)
     if (derby) ratio = Math.pow(ratio, 0.72) // form book out the window
     else if (ctx.grudge) ratio = Math.pow(ratio, 0.85) // needle levels the contest
     side.poss += ratio
-    let pTry = clamp(TRY_BASE * Math.pow(ratio, 2.6) * (1 + (plan.tryF - 1) * (side.exec ?? 1)) * (contest?.tryF ?? 1) * mvTry * st.tryF * (side.spTryF ?? 1), 0.01, 0.42)
+    // THE UNDERDOG'S PLAN (1.9.21, owner 12 Dec 09:23: upsets should come from
+    // "opposition tactics", an underdog whose plan suits the matchup). The
+    // matchup counts the same for both sides above; a plan that suits it is
+    // worth more again to the weaker side, which has nothing else to win the
+    // day with, in proportion to how much weaker it is. Nothing for the
+    // stronger side, and nothing for a plan that does not suit. No draw.
+    const dogPlan = st.m > 0 ? 1 + MATCH_K.k * MATCH_K.dog * st.m * clamp(Math.log(Math.max(1, def) / Math.max(1, att)) * 4, 0, 1) : 1
+    let pTry = clamp(STRENGTH.tryBase * tryLift * Math.pow(ratio, 2.6) * (1 + (plan.tryF - 1) * (side.exec ?? 1)) * (contest?.tryF ?? 1) * mvTry * Math.pow(st.tryF, STRENGTH.sty) * dogPlan * binF * (side.spTryF ?? 1), 0.01, 0.42)
     // THE LAST QUARTER OPENS UP (audit 16D). Measured before this existed:
     // tries were dead flat across the 80 (11.6-14.0% per ten-minute bucket)
     // because both sides drain together and the mutual exhaustion cancels in
@@ -431,7 +570,10 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // than most weeks, and blowprobe's mismatch tail went from 34 to 49 in
     // 20,000 past 90. Below 28 up nothing changes; at 56 up the leading side
     // keeps 38% of its chance rather than 50%.
-    if (lead > 28) pTry *= Math.max(0.2, Math.pow(28 / lead, 1.4))
+    // 1.9.21: from 20 up, not 28 (STRENGTH.dampFrom): with squad strength
+    // counting more the strong side's leads grow, and this keeps the routs
+    // on bandcheck's band and the margins where they were (favprobe)
+    if (lead > STRENGTH.dampFrom) pTry *= Math.max(0.2, Math.pow(STRENGTH.dampFrom / lead, 1.4))
     // AND THE OTHER HALF OF GARBAGE TIME (1.9.12, owner's stats scan: a side
     // was held scoreless in 6% of league matches and to five points or fewer
     // in 13%, where the professional game manages about one nil in a
@@ -442,6 +584,12 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // the trailing side's try chance only. The same draws either way: only
     // the threshold the roll is compared against moves, as above.
     if (lead < -TRAIL_FROM) pTry *= 1 + Math.min(TRAIL_MAX, (-lead - TRAIL_FROM) / TRAIL_SPAN)
+    // GAME MANAGEMENT (1.9.21, STRENGTH above): the lead protected, the chase on.
+    // Thresholds only, no draw.
+    if (tick >= STRENGTH.mgmtTick && Math.abs(lead) > STRENGTH.mgmtLead) {
+      const k = Math.min(1, (Math.abs(lead) - STRENGTH.mgmtLead) / STRENGTH.mgmtSpan)
+      pTry *= lead > 0 ? 1 - STRENGTH.ease * k : 1 + STRENGTH.chase * k
+    }
     if (side.score === 0 && tick >= NIL_FROM_TICK) pTry *= NIL_LIFT
 
     /**
@@ -455,25 +603,49 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
      */
     side.xTry = (side.xTry ?? 0) + pTry
     evTick(side, opp, pTry, up, mv, st, contest)
+    // a line break, as the evidence counts one: the needle jumps (snapMomo)
+    if (pTry >= BREAK_P) snapMomo(ctx, side, 0.6)
     const floor = clamp(pTry * 190, 4, 62)
     side.pressure = clamp(side.pressure * 0.72 + floor * 0.28, 0, 100)
 
     const r = rng()
-    if (r < pTry) {
+    // THE GOAL-LINE SIEGE (2.0.0, release2 goalSiege, siege.ts). Camped on
+    // their line, the tick's roll is shared out: a share of it is a siege,
+    // played phase by phase on the incident dice, a share an ordinary try,
+    // so the tries expected here are what pTry always said; the penalties a
+    // siege gives the attack come out of the penalty window. Off, or not
+    // close enough: the roll reads exactly as it always did.
+    const sp = up >= SIEGE.up && siegeOn() ? siegePlan(ctx, side, opp, min, pTry, 'open', 1 - penWindow - dropChance(ctx, side, opp, up, tick)) : null
+    const sg = sp && r >= sp.d && r < sp.d + sp.s ? runSiege(state, ctx, side, opp, min, 'open') : null
+    let kind: 'try' | 'pen' | 'drop' | 'none' | 'siege'
+    if (sg) kind = sg.out === 'try' ? 'try' : sg.out === 'pen' ? 'pen' : 'siege'
+    else {
+      const tc = sp ? sp.d : pTry
+      const pc = sp ? sp.d + sp.s + Math.max(0, penWindow - sp.pen) : pTry + penWindow
+      kind = r < tc ? 'try' : r < pc ? 'pen' : r < pc + dropChance(ctx, side, opp, up, tick) ? 'drop' : 'none'
+    }
+    // nothing came of the tick for this side (the old `r >= pTry + penWindow`)
+    const quiet = kind === 'drop' || kind === 'none'
+    if (kind === 'try') {
       side.pressure = clamp(side.pressure + 42, 0, 100)
       opp.pressure = clamp(opp.pressure * 0.55, 0, 100)
-      ctx.moveTry = moveTryOf(state, ctx, side, mv, tick)
+      ctx.moveTry = sg ? null : moveTryOf(state, ctx, side, mv, tick)
       // what the try is put down to (EV_CAUSES, in that order)
       ctx.evWhy = ctx.moveTry ? 'move' : evOf(side).lastTurn >= tick - 1 ? 'turn' : pTry >= BREAK_P ? 'break' : 'phase'
       const tries0 = side.tries
-      scoreTry(state, ctx, side, min)
+      if (sg) {
+        // the siege broken: its last carrier goes over, on its own words
+        ctx.tryFrom = 'siege'
+        scoreTry(state, ctx, side, sg.at, sg.line, sg.scorer, sg.v)
+        ctx.tryFrom = null
+      } else scoreTry(state, ctx, side, min)
       if (ctx.moveTry && side.tries > tries0) {
         const c = evOf(side).calls[ctx.moveTry.id]
         if (c) c[2] += 1
       }
       ctx.moveTry = null
       ctx.evWhy = null
-    } else if (r < pTry + penWindow) {
+    } else if (kind === 'pen') {
       // a penalty won is a side on the front foot, whatever it does with it
       side.pressure = clamp(side.pressure + 17, 0, 100)
       opp.pressure = clamp(opp.pressure * 0.86, 0, 100)
@@ -484,7 +656,8 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
       // advantage draw below is still taken, so the stream after it is where
       // it always was.
       const reversed = reversedPenalty(state, ctx, side, opp, min, tick)
-      if (!reversed) concedePenalty(state, ctx, opp, min)
+      // (a siege's penalty line has already said what it was for)
+      if (!reversed) concedePenalty(state, ctx, opp, min, sg ? null : undefined)
       const cyn = reversed ? null : cynicalIncident(state, ctx, side, opp, min, tick, up, pTry)
       /**
        * ---- ADVANTAGE (design review, v1.6.7) ----
@@ -597,14 +770,14 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
           takePenaltyShot(state, ctx, side, min)
         }
       }
-    } else if (r < pTry + penWindow + dropChance(ctx, side, opp, up, tick)) {
+    } else if (kind === 'drop') {
       dropGoalAttempt(state, ctx, side, min, up)
     }
 
     // A MOVE THAT CAME TO NOTHING STILL MOVED THE BALL (moves.ts): one that
     // came off won the gain line and the ground with it; one that misfired
     // was caught behind it, and a risky one gives away more. No draw.
-    if (mv && r >= pTry + penWindow && side.score + opp.score === scores0) {
+    if (mv && quiet && side.score + opp.score === scores0) {
       const m = mv.gain >= 0 ? mv.gain * 20 : mv.gain * 40 * mv.risk
       backTowards(ctx, side, -m)
       describeMoveOutcome(state, ctx, side, opp, mv)
@@ -618,7 +791,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // tick, because a fixture's id alone repeats from world to world (every
     // new career's first fixture is the same number) and the same ticks
     // would be turned over in all of them.
-    if (r >= pTry + penWindow && side.score + opp.score === scores0 && side.sty && opp.sty) {
+    if (quiet && side.score + opp.score === scores0 && side.sty && opp.sty) {
       if (st.ground) backTowards(ctx, side, -st.ground)
       if (moveHash(styleSalt(state, ctx), tick, side === home ? 3 : 4, 0x57) < st.turnP) {
         // where it was lost, for the evidence, before the line moves
@@ -627,6 +800,8 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
         const eo = evOf(opp)
         eo.turnWon[2 - z] += 1
         eo.lastTurn = tick
+        // the needle goes with the ball (1.9.21, live.ts snapMomo)
+        snapMomo(ctx, opp, 0.7)
         backTowards(ctx, side, TURN_M)
         opp.styTurnWon = (opp.styTurnWon ?? 0) + 1
         side.styTurnLost = (side.styTurnLost ?? 0) + 1
@@ -638,8 +813,10 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // tick came to nothing, held up over the line close in or a pass picked
     // off further out; and whatever the tick was, the set piece's short arm,
     // the throw that is not straight, and the TMO calling back foul play
-    if (r >= pTry + penWindow && side.score + opp.score === scores0) {
-      if (!heldUpTick(state, ctx, side, opp, min, tick, up)) interceptTick(state, ctx, side, opp, min, tick, up)
+    // (with the siege on, held up close in is the siege's to give: sp)
+    if (quiet && side.score + opp.score === scores0) {
+      // (the breakaway from deep, 2.0.0 openTries, comes first: off, it never fires)
+      if (sp || !heldUpTick(state, ctx, side, opp, min, tick, up)) { if (!breakawayTick(state, ctx, side, opp, min, tick, up)) interceptTick(state, ctx, side, opp, min, tick, up) }
     }
     setPieceTick(state, ctx, side, opp, min, tick)
     tmoFoulTick(state, ctx, side, opp, min, tick)
@@ -647,7 +824,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // the kicks from hand this side puts in, and any that are charged down
     kicksFromHand(state, ctx, side, opp, min, tick)
     // and when nothing came of the tick, a word for the side that stopped it
-    if (side.score + opp.score === scores0) describeDefence(state, ctx, opp, side, contest)
+    if (side.score + opp.score === scores0 && !sg) describeDefence(state, ctx, opp, side, contest)
 
     // a one-score Test going into its last ten says so, once (tension.ts)
     lastTenCall(state, ctx, min)
@@ -709,7 +886,9 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
           p.stats.rc += 1
           p.bans += 2 + Math.floor(rng() * 2)
           side.ratings.set(p.id, (side.ratings.get(p.id) ?? 6) - 2)
-          pushLine(state, ctx, min, 'RC', side, 'comm.redCard', { player: p.name }, p.id)
+          // what he did, then the card (1.9.21, discipline.ts cardCause)
+          const rk = cardCause(state, ctx, side, opp, p, min, true)
+          pushLine(state, ctx, min, 'RC', side, rk, { player: p.name, team: teamShort(state, side.teamId) }, p.id)
           checkFrontRow(state, ctx, side, min, p, 'red')
         } else if (side.onPitch.size > 13 && !side.yellowUntil.has(p.id)) {
           // NEVER BELOW THIRTEEN FOR A YELLOW (1.8.3): the repeated-penalty
@@ -725,8 +904,10 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
           side.binned.add(p.id)
           p.stats.yc += 1
           side.ratings.set(p.id, (side.ratings.get(p.id) ?? 6) - 0.7)
-          // and it says what it was for (item 26 among them), words only
-          pushLine(state, ctx, min, 'YC', side, ctx.detail ? said(ctx, YC_REASONS) : 'comm.yellowCard', { player: p.name, team: teamShort(state, side.teamId) }, p.id)
+          // and it says what he did, then what it was for (item 26; 1.9.21,
+          // discipline.ts cardCause: never a card without a reason), words only
+          const yk = cardCause(state, ctx, side, opp, p, min, false)
+          pushLine(state, ctx, min, 'YC', side, yk, { player: p.name, team: teamShort(state, side.teamId) }, p.id)
           checkFrontRow(state, ctx, side, min, p, 'yellow')
         }
         fieldChanged(state, ctx, side, min)
@@ -749,7 +930,8 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // moved the strongest club in France from 1.83rd to 2.0th: a big squad
     // shrugged off a crisis. A fifth more knocks makes depth a decision.
     // Same draw, a different threshold.)
-    if (rng() < 0.043 * injuryF(side.sty, opp.sty, ctx.surface ?? 'hybrid')) {
+    // (2.0: a visitor raised on grass, away on an artificial pitch, a tenth more)
+    if (rng() < 0.043 * injuryF(side.sty, opp.sty, ctx.surface ?? 'hybrid') * skyInjury(ctx) * (ctx.awayArt && side === ctx.away ? 1.1 : 1)) {
       const ids = [...side.onPitch]
       const ps = ids.map(id => state.players[id]).filter(p => p && !p.injury)
       if (ps.length) {
@@ -775,7 +957,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
             if (care > 0) weeks = Math.max(1, Math.round(weeks * (1 - care)))
           }
           p.injury = { desc: tIn('en', dk), dk, until: state.week + weeks, weeks }
-          p.injLog = [...(p.injLog ?? []), { s: state.season, w: state.week, dk, weeks }].slice(-20)
+          logInjury(p, { s: state.season, w: state.week, dk, weeks })
           side.onPitch.delete(p.id)
           pushLine(state, ctx, min, 'INJ', side, 'comm.injuryDown', {
             player: p.name, injury_k: dk,
@@ -819,7 +1001,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
           // was the one complaint on the Medical screen that ignored the
           // reader's language (release audit, 25 Aug).
           p.injury = { desc: tIn('en', 'injury.hiaFail'), dk: 'injury.hiaFail', until: state.week + rtp, weeks: rtp }
-          p.injLog = [...(p.injLog ?? []), { s: state.season, w: state.week, dk: 'injury.hiaFail', weeks: rtp }].slice(-20)
+          logInjury(p, { s: state.season, w: state.week, dk: 'injury.hiaFail', weeks: rtp })
           const slot = side.lineup.indexOf(pid)
           const bSlot = side.lineup.indexOf(subId)
           if (slot >= 0 && slot < 15) { side.lineup[slot] = subId; if (bSlot >= 0) side.lineup[bSlot] = pid }
@@ -828,6 +1010,8 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
         } else if (side.onPitch.has(subId)) {
           side.onPitch.delete(subId)
           side.onPitch.add(pid)
+          // a temporary replacement, not a replaced man: he may come on again
+          ;(side.hiaStood ??= new Set()).add(subId)
           pushLine(state, ctx, min, 'SUB', side, 'comm.hiaPassed', { player: p.name }, pid)
         } else if (side.binned.has(subId)) {
           // THE STAND-IN IS IN THE BIN. The side is a man down for the card
@@ -838,6 +1022,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
           side.binned.delete(subId)
           side.binned.add(pid)
           side.yellowUntil.set(pid, side.yellowUntil.get(subId) ?? min)
+          ;(side.hiaStood ??= new Set()).add(subId)
           pushLine(state, ctx, min, 'SUB', side, 'comm.hiaPassed', { player: p.name }, pid)
         }
         // otherwise the stand-in has already gone (sent off, or hurt and

@@ -137,8 +137,9 @@ export default function Medical() {
       <PhysioReportCard />
 
       {allClear && (
-        <div className="card center bar-sq" style={{ ...acc('var(--text-positive)') }}>
-          <h3 style={{ fontSize: '1rem' }}>{t(q ? 'medical.nothingOnHim' : 'medical.quietRoom')}</h3>
+        // left-aligned like every other empty-state card (page audit, 21 Dec)
+        <div className="card bar-sq" style={{ ...acc('var(--text-positive)') }}>
+          <h3>{t(q ? 'medical.nothingOnHim' : 'medical.quietRoom')}</h3>
           <div className="meta">{t(q ? 'medical.nothingOnHimSub' : 'medical.quietRoomSub')}</div>
         </div>
       )}

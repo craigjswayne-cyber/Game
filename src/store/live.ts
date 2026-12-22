@@ -36,9 +36,9 @@ export function countForPro(g: GameState, fx: Pick<Fixture, 'id' | 'compId'> | n
  *  substitutions but also for atmosphere lines, the half-time numbers and the
  *  penalty prompt. Touchline decisions and intervals still halt play through
  *  ctx.decision and ctx.awaiting, which is where those stops belong. */
-export function nextHighlight(events: MatchEvent[], cursor: number, homeId: string): number {
+export function nextHighlight(events: MatchEvent[], cursor: number, homeId: string, level: 'key' | 'extended' = 'key'): number {
   let c = cursor
-  while (c < events.length && !isHighlight(events, c, homeId)) c += 1
+  while (c < events.length && !isHighlight(events, c, homeId, level)) c += 1
   return Math.min(events.length, Math.max(cursor + 1, c + 1))
 }
 

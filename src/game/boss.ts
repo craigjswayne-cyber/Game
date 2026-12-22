@@ -18,6 +18,7 @@
 //
 // So: one identified rival per season, and a voice that moves with the table.
 import { subjectVar } from './gender'
+import { R2 } from './release2'
 import { type Vars } from './i18n'
 import { nextTelling } from './tellings'
 import { poss, type Club, type GameState } from './model'
@@ -66,6 +67,25 @@ const BOSS_BEATS = ['news.bossTight', 'news.bossNotLookingDown', 'news.bossPress
 const voice = (state: GameState, salt: number, opts: string[]) => nextTelling(state, opts, salt, BOSS_BEATS)
 
 /**
+ * ONCE IS A QUOTE, EVERY FIVE WEEKS IS A SIGN ON A WALL (release2 storyGaps;
+ * overnight test: "Headlines repeat every five weeks"). A rival twelve points
+ * clear said "We are not looking down" in weeks 20, 25, 30 and 35, word for
+ * word, because the gap never closed. He says it again only when the gap has
+ * grown by RESAY points since he last did; otherwise a quiet week. The same
+ * for the pressure line from twelve behind. Read off the news already filed.
+ */
+const RESAY = 8
+function saidAlready(state: GameState, k: string, n: number): boolean {
+  if (!R2.storyGaps) return false
+  for (let i = state.news.length - 1; i >= 0; i--) {
+    const x = state.news[i]
+    if (x.season !== state.season) break
+    if (x.k === k) return n - Number(x.v?.n ?? 0) < RESAY
+  }
+  return false
+}
+
+/**
  * The rival's voice for this week, or null on a quiet week.
  *
  * Every gate is calendar and table arithmetic. Nothing here touches the shared
@@ -109,9 +129,11 @@ export function rivalBeat(state: GameState): { k: string; v: Vars } | null {
     }
   }
   if (ahead >= 12) {
+    if (saidAlready(state, 'news.bossNotLookingDown', ahead)) return null
     return { k: 'news.bossNotLookingDown', v: { ...base, n: ahead } }
   }
   if (ahead <= -12) {
+    if (saidAlready(state, 'news.bossPressure', Math.abs(ahead))) return null
     return { k: 'news.bossPressure', v: { ...base, n: Math.abs(ahead) } }
   }
   return {

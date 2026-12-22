@@ -51,7 +51,7 @@ const answer = async () => {
   // an injury, or since 1.9.2 a head assessment, stops the match until the
   // manager names who goes on (the seeded match has an HIA in the first half)
   if (await page.locator('.squad-sheet').count()) { await answerSheet(page); return true }
-  for (const label of ['Take the Points', 'Kick for the Corner', 'Scrum']) {
+  for (const label of ['Take the points', 'Kick for the Corner', 'Scrum']) {  // sentence case since 2.0.0
     const b = page.locator(`button:has-text("${label}")`)
     if (await b.count()) { await b.first().click().catch(() => {}); await page.waitForTimeout(200); return true }
   }
@@ -66,17 +66,17 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Test Gaffer')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   for (let tap = 0; tap < 10; tap++) {
-    if (await page.locator('text=Kick Off').count()) break
-    for (const label of ['On to the Week', 'Next Story', 'Get On With The Week']) {
+    if (await page.locator('text=Kick off').count()) break  // sentence case since 2.0.0
+    for (const label of ['On to the week', 'Next story', 'Get On With The Week']) {  // sentence case since 2.0.0
       const b = page.locator(`text=${label}`)
       if (await b.count()) { await b.first().click(); await page.waitForTimeout(200) }
     }
@@ -87,32 +87,39 @@ try {
     await cont.click()
     await page.waitForTimeout(450)
   }
-  await page.waitForSelector('text=Kick Off', { timeout: 20000 })
-  await page.locator('text="Kick Off"').first().click()
+  await page.waitForSelector('text=Kick off', { timeout: 20000 })  // sentence case since 2.0.0
+  await page.locator('text="Kick off"').first().click()  // sentence case since 2.0.0
   try {
     await page.locator('.talk-modal').waitFor({ timeout: 3000 })
-    await page.click('.talk-modal .speech-tile >> text=Calm the nerves')
+    await page.click('.talk-modal .speech-tile >> text=Calm the nerves'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   } catch { /* no dressing room */ }
   try {
-    await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"')
+    await page.locator('text="Take the field"').waitFor({ timeout: 2500 })  // sentence case since 2.0.0
+    await page.click('text="Take the field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})  // sentence case since 2.0.0
   } catch { /* straight down the tunnel */ }
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
 
   // a frame-by-frame watch inside the page: every line that carries
   // .try-flash, when it got it and lost it, and how it looked on the way
   await page.evaluate(() => {
-    const W = (globalThis.__tf = { lines: {}, maxAtOnce: 0, nonTry: 0, stop: false })
+    const W = (globalThis.__tf = { lines: {}, maxAtOnce: 0, nonTry: 0, stop: false, ks: [] })
     const t0 = performance.now()
     const frame = () => {
       const now = performance.now() - t0
+      // how far the feed has moved in the last 600ms. At Fast a beat is 400ms,
+      // so live play moves it one or two lines; a skip moves it many at once.
+      let top = -1
+      for (const el of document.querySelectorAll('.comm-line')) top = Math.max(top, Number(el.dataset.k))
+      W.ks.push([now, top])
+      while (W.ks.length && now - W.ks[0][0] > 600) W.ks.shift()
+      const jump = top - W.ks[0][1]
       const on = [...document.querySelectorAll('.comm-line.try-flash')]
       W.maxAtOnce = Math.max(W.maxAtOnce, on.length)
       for (const el of on) {
         const k = el.dataset.k
         if (!el.classList.contains('big')) W.nonTry++
         const cs = getComputedStyle(el)
-        const L = (W.lines[k] ??= { k, from: now, to: now, txt: el.textContent, inverted: null, fill: null })
+        const L = (W.lines[k] ??= { k, from: now, to: now, txt: el.textContent, inverted: null, fill: null, jump })
         L.to = now
         if (L.inverted == null && now - L.from > 60) {
           // the pair it should wear, resolved by the browser
@@ -144,11 +151,15 @@ try {
     if (await answer()) continue
     const n = await page.evaluate(() => Object.values(globalThis.__tf.lines).filter(l => l.after).length)
     if (n >= 2) break
-    if (await page.locator('text=Start Second Half').count()) break
+    if (await page.locator('text=Start second half').count()) break  // sentence case since 2.0.0
     await page.waitForTimeout(250)
   }
   const W = await page.evaluate(() => globalThis.__tf)
-  const lines = Object.values(W.lines)
+  // only the flashes that have run their course. The watch stops the moment
+  // the second has settled, and since the Welsh clubs joined (1.9.19) this
+  // match scores quickly enough for a third to be a few frames old by then:
+  // it read as "flashed 0ms" and failed three checks that it had not reached.
+  const lines = Object.values(W.lines).filter(L => L.after)
   for (const L of lines) say(`      line ${L.k}: flashed ${Math.round(L.to - L.from)}ms, inverted ${L.inverted} ${JSON.stringify(L.got)} want ${JSON.stringify(L.want)}, after ${JSON.stringify(L.after)}`)
   ok(lines.length > 0, `a try line flashed (${lines.length})`)
   ok(lines.every(L => L.inverted), 'while flashing it wears its colours the other way round')
@@ -158,9 +169,8 @@ try {
   ok(W.nonTry === 0, 'only score lines flash')
 
   // ---- skipping flashes nothing ----
-  const before = lines.length
   for (let i = 0; i < 60; i++) {
-    if (await page.locator('text=Start Second Half').count()) break
+    if (await page.locator('text=Start second half').count()) break  // sentence case since 2.0.0
     await answer()
     // skip only between flashes, so one already running does not count
     if (!(await page.locator('.comm-line.try-flash').count())) {
@@ -169,11 +179,17 @@ try {
     }
     await page.waitForTimeout(400)
   }
-  await page.waitForSelector('text=Start Second Half', { timeout: 25000 })
-  const after = await page.evaluate(() => Object.keys(globalThis.__tf.lines).length)
+  await page.waitForSelector('text=Start second half', { timeout: 25000 })  // sentence case since 2.0.0
+  // The rule in Live.tsx: a try flashes only when the ticker has just stepped
+  // onto it, never when the feed jumped over it. A skip stops for a sheet or
+  // a penalty call and play runs on at Fast until the button is live again,
+  // so a try scored in that gap flashes, and should. Counting every new flash
+  // against the skip failed on main on 4 Dec 2026 ("1 new"). What must never
+  // happen is a flash on a line the feed jumped to.
+  const jumped = await page.evaluate(() => Object.values(globalThis.__tf.lines).filter(l => l.jump > 3).map(l => `line ${l.k} after a jump of ${l.jump}`))
   const scored = await page.evaluate(() => document.querySelector('.scoreboard')?.textContent)
-  ok(after === before, `skipping to half time flashed nothing (${after - before} new, score ${scored?.replace(/\s+/g, ' ')})`)
-  await tapPast(page, 'text="Start Second Half"')
+  ok(jumped.length === 0, `skipping to half time flashed nothing it jumped over (${jumped.join(', ') || 'none'}; score ${scored?.replace(/\s+/g, ' ')})`)
+  await tapPast(page, 'text="Start second half"')  // sentence case since 2.0.0
   await page.waitForSelector('.comm-line', { timeout: 5000 })
   await page.waitForTimeout(100)
   ok((await page.locator('.comm-line.try-flash').count()) === 0, 'coming back from half time does not replay old flashes')
@@ -210,8 +226,8 @@ try {
   let still = null, staged = false
   for (let i = 0; i < 600 && !still; i++) {
     if (await answer()) continue
-    if (await page.locator('text=Play the Final Quarter').count()) await tapPast(page, 'text="Play the Final Quarter"')
-    if (await page.locator('text=Continue to Results').count()) break
+    if (await page.locator('text=Play the final quarter').count()) await tapPast(page, 'text="Play the final quarter"')  // sentence case since 2.0.0
+    if (await page.locator('text=Continue to results').count()) break  // sentence case since 2.0.0
     still = await measure(false)
     if (!still) await page.waitForTimeout(100)
   }

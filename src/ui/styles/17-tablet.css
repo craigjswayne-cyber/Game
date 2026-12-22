@@ -1,0 +1,302 @@
+/* ================================================================
+   THE TABLET MODEL (2.0.0, Craig, 21 Dec 23:15: "treat the iPad/tablets as
+   its own separate model ... maximise the space to make it work as a really
+   good tablet game. Focus on making it really fun.")
+
+   Every rule here is under html.tablet, the one switch (ui/tablet.ts: a
+   screen whose short side is 600 CSS px or more, or ?tablet=1). A phone never
+   has the class, so nothing in this file can reach it. Last in the cascade
+   on purpose: it is the tablet's word on everything above it.
+
+   ON ITS SIDE (.app.side): a labelled side nav with every door open, the
+   masthead and Continue across the top, and a player opened from a list
+   sitting in a pane beside the list (.app.has-detail).
+   UPRIGHT: the bottom bar stays (a thumb reaches it), and the page uses the
+   width: two-column Home, wider tables.
+================================================================ */
+
+html.tablet { --side-w: 232px; --tab-gap: 16px; }
+
+/* ---------------- the shell, on its side ---------------- */
+html.tablet .app.side {
+  display: grid;
+  grid-template-columns: var(--side-w) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'side head' 'side main';
+}
+html.tablet .app.side.has-detail {
+  grid-template-columns: var(--side-w) minmax(0, 1fr) minmax(360px, 42%);
+  grid-template-areas: 'side head head' 'side main detail';
+}
+html.tablet .app.side > .bottom-nav { display: none; }
+html.tablet .app.side > .masthead { grid-area: head; padding-left: 18px; }
+html.tablet .app.side > .content { grid-area: main; }
+html.tablet .app.side > .content.detail-pane { grid-area: detail; }
+
+.side-nav {
+  grid-area: side;
+  display: flex; flex-direction: column;
+  min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: calc(var(--safe-area-inset-top) + 10px) 10px calc(var(--safe-area-inset-bottom) + var(--ad-inset, 0px) / var(--zoom, 1) + 14px) calc(var(--safe-area-inset-left) + 10px);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--club-show, var(--primary)) 16%, var(--surface-1)) 0, var(--surface-1) 180px);
+  border-right: 1px solid var(--border);
+  box-shadow: 4px 0 18px rgba(0, 0, 0, .22);
+  scrollbar-width: thin;
+}
+.side-brand {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 8px 12px; margin-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  text-align: left; color: var(--text-primary);
+}
+.side-brand .sb-txt { display: flex; flex-direction: column; min-width: 0; }
+.side-brand b { font-family: var(--title); font-size: 1.125rem; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-brand .sb-txt span { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-primary { display: flex; flex-direction: column; gap: 2px; margin-bottom: 4px; }
+.side-primary button {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 44px; padding: 0 10px; border-radius: 12px;
+  color: var(--text-secondary, var(--text-primary));
+  font-size: 0.9375rem; font-weight: 700; text-align: left;
+}
+.side-primary button .ico { display: inline-flex; width: 24px; justify-content: center; }
+.side-primary button svg { width: 22px; height: 22px; }
+.side-primary button .nlbl { flex: 1; }
+.side-primary button.active { background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary); }
+.side-primary .nbadge { position: relative; }
+.side-primary .dot {
+  position: absolute; top: -5px; right: -10px;
+  background: var(--danger); color: var(--on-danger); font-size: 0.6875rem; font-weight: 800;
+  min-width: 16px; height: 16px; border-radius: 8px; padding: 0 4px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid var(--surface-1);
+}
+.side-group { margin-top: 10px; }
+.side-head {
+  font-family: var(--cond); font-weight: 700; font-size: 0.6875rem;
+  letter-spacing: 1.4px; text-transform: uppercase; color: var(--gold);
+  padding: 6px 10px 4px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.side-item {
+  display: flex; align-items: center; gap: 11px;
+  width: 100%; min-height: 40px; padding: 0 10px; border-radius: 10px;
+  color: var(--text-primary); font-size: 0.875rem; font-weight: 600; text-align: left;
+  text-decoration: none;
+  position: relative;
+}
+.side-item .mico { flex: none; width: 22px; display: inline-flex; justify-content: center; color: var(--text-muted); font-size: 1.125rem; }
+/* a long label takes a second line rather than an ellipsis (2.0.0 audit:
+   "Training & …" beside its START HERE tag, "Entraîn…" in French) */
+.side-item .slbl { flex: 1; min-width: min-content; margin: 3px 0; line-height: 1.2; }
+.side-item.on { background: color-mix(in srgb, var(--text-primary) 10%, transparent); }
+.side-item.on::before {
+  content: ''; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 4px;
+  border-radius: 0 4px 4px 0; background: var(--primary);
+}
+.side-item.on .mico { color: var(--primary); }
+.side-item .mbadge {
+  background: var(--danger); color: var(--on-danger);
+  font-size: 0.6875rem; font-weight: 700;
+  min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+/* the START HERE tag gives way first and may take two lines of its own, so a
+   long label beside it (French "Entraînement et staff") keeps its words whole */
+.side-item .mstart { flex: 0 1 auto; min-width: min-content; text-align: center; line-height: 1.15; font-size: 0.625rem; padding: 2px 5px; }
+/* Japanese breaks anywhere, so min-content alone would leave the tag whole and
+   the label three lines deep: the tag folds onto two lines of its own instead */
+html:lang(ja) .side-item .mstart { max-width: 5.8em; }
+@media (hover: hover) {
+  .side-item:hover, .side-primary button:hover { background: color-mix(in srgb, var(--text-primary) 6%, transparent); }
+}
+
+/* ---------------- tap feedback: everything answers a finger ----------------
+   (the management screens only: .no-rail is the match, the title and the
+   wizard, which keep their own feel) */
+html.tablet .app:not(.no-rail) :is(.side-item, .side-primary button, .home-tile, .hs-card, .hs-story, .btn, .tab-bar button, .chip) {
+  transition: transform .12s ease, background-color .15s ease, box-shadow .15s ease;
+}
+html.tablet .app:not(.no-rail) :is(.side-item, .side-primary button, .home-tile, .hs-card, .chip):active { transform: scale(.97); }
+html.tablet .app:not(.no-rail) .btn:active { transform: scale(.96); }
+
+/* ---------------- the player pane ---------------- */
+.detail-pane {
+  grid-area: detail;
+  position: relative;
+  border-left: 1px solid var(--border-strong);
+  background: var(--surface-1);
+  box-shadow: -10px 0 30px rgba(0, 0, 0, .28);
+  overflow-y: auto; overscroll-behavior: contain;
+}
+@keyframes pane-in { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.detail-close {
+  position: sticky; top: 8px; float: right; z-index: 8;
+  margin: 8px 10px 0 0;
+  width: 36px; height: 36px; border-radius: 18px;
+  background: var(--surface-2); border: 1px solid var(--border-strong);
+  color: var(--text-primary); font-size: 1.375rem; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* ---------------- Home: the week on the left, the club on the right ---------------- */
+html.tablet .home-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(270px, 1fr);
+  gap: 0 var(--tab-gap);
+  align-items: start;
+  padding-right: 14px;
+}
+html.tablet .home-main { min-width: 0; }
+html.tablet .home-main > .card,
+html.tablet .home-main > .first-hint { margin-right: 0; }
+html.tablet .home-side {
+  position: sticky; top: 12px;
+  display: flex; flex-direction: column; gap: 12px;
+  padding-top: 12px;
+}
+.hs-card {
+  display: block; width: 100%; text-align: left;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  color: var(--text-primary);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .18);
+}
+.hs-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-family: var(--cond); font-weight: 700; font-size: 0.75rem;
+  letter-spacing: 1.2px; text-transform: uppercase; color: var(--gold);
+  margin-bottom: 8px;
+}
+.hs-head span { color: var(--text-muted); letter-spacing: .6px; }
+.hs-club { display: flex; align-items: center; gap: 12px; padding: 14px; overflow: hidden; position: relative; }
+.hs-crest { flex: none; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .4)); }
+.hs-id { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.hs-id b { font-family: var(--title); font-size: 1.25rem; line-height: 1.1; }
+.hs-sub { font-size: 0.8125rem; color: var(--text-secondary, var(--text-muted)); }
+.hs-kit { flex: none; opacity: .95; transform: rotate(6deg); }
+.hs-form { display: flex; gap: 4px; margin-top: 4px; }
+.hs-f {
+  font-style: normal; font-family: var(--cond); font-weight: 800; font-size: 0.75rem;
+  width: 22px; height: 22px; border-radius: 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface-3, rgba(255, 255, 255, .1)); color: var(--text-primary);
+}
+.hs-fW { background: var(--text-positive); color: var(--on-primary); }
+.hs-fL { background: var(--text-negative); color: var(--on-hero); }
+.hs-rows { display: flex; flex-direction: column; }
+.hs-row {
+  display: grid; grid-template-columns: 22px 18px minmax(0, 1fr) 26px 40px 32px;
+  align-items: center; gap: 6px;
+  padding: 5px 6px; border-radius: 8px;
+  font-size: 0.8125rem;
+}
+.hs-row.me { background: color-mix(in srgb, var(--primary) 22%, transparent); font-weight: 700; }
+.hs-pos { color: var(--text-muted); text-align: right; font-variant-numeric: tabular-nums; }
+.hs-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hs-num { text-align: right; font-variant-numeric: tabular-nums; }
+.hs-foot { font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; }
+.hs-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.hs-pair > span { display: flex; flex-direction: column; }
+.hs-pair b { font-family: var(--title); font-size: 1.5rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.hs-pair b.neg { color: var(--text-negative); }
+.hs-lbl { font-size: 0.75rem; color: var(--text-muted); }
+.hs-barlbl { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.hs-bar { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.hs-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--primary), var(--gold)); transition: width .4s ease; }
+.hs-bar i.full { background: var(--text-negative); }
+.hs-news { display: flex; flex-direction: column; gap: 2px; }
+.hs-story {
+  display: flex; align-items: flex-start; gap: 8px; width: 100%; text-align: left;
+  padding: 7px 6px; border-radius: 8px; color: var(--text-secondary, var(--text-primary));
+  font-size: 0.8125rem; line-height: 1.3;
+}
+.hs-story.unread { color: var(--text-primary); font-weight: 700; }
+.hs-story.unread .hs-ng { color: var(--primary); }
+.hs-ng { flex: none; width: 18px; display: inline-flex; justify-content: center; color: var(--text-muted); }
+.hs-subj { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hs-story:active { background: rgba(255, 255, 255, .06); }
+.hs-all { align-self: flex-start; margin-top: 6px; }
+
+/* ---------------- Fixtures: the list, and the match beside it ---------------- */
+.fx-split {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr);
+  gap: var(--tab-gap); align-items: start; padding-right: 14px;
+}
+.fx-main { min-width: 0; }
+.fx-side { position: sticky; top: 10px; display: flex; flex-direction: column; gap: 12px; padding-top: 10px; }
+.fx-side > .card { margin: 0; max-width: none; }
+.fx-report { max-height: calc(100dvh / var(--zoom, 1) - 190px); overflow-y: auto; padding: 4px 10px 10px; }
+.fx-hint { padding: 22px 12px; text-align: center; }
+html.tablet .app:not(.no-rail) .dtable tr[role="button"]:active, html.tablet .app:not(.no-rail) .dtable tr[tabindex]:active { background: color-mix(in srgb, var(--primary) 14%, transparent); }
+
+/* ---------------- Roles: the board fills the room ---------------- */
+html.tablet .flat-pitch .form-pitch { height: max(420px, calc(100dvh / var(--zoom, 1) - 270px)); }
+html.tablet .flat-pitch .form-chip .fc-disc { width: 36px; height: 36px; }
+html.tablet .flat-pitch .form-chip .fc-name { max-width: 120px; font-size: 0.8125rem; }
+@media (orientation: portrait) {
+  html.tablet .flat-pitch .form-pitch { height: max(560px, calc(100dvh / var(--zoom, 1) - 330px)); }
+}
+.fx-table { border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+
+/* ---------------- Team: the sheet has room for whole names ---------------- */
+html.tablet .xv-split .dtable td.name { max-width: 240px; }
+/* beside a player pane the sheet is one list again, at full width */
+html.tablet .app.has-detail .xv-split { display: block; padding-right: 0; }
+html.tablet .app.has-detail .xv-split .dtable td.name { max-width: none; }
+/* the scout's brief beside a player pane: three selects in a half-width
+   column cut "Best available" to "Best av…" (2.0.0 audit), so the aim takes
+   its own row and age and fee share the next */
+html.tablet .app.has-detail .scout-spec { grid-template-columns: 1fr 1fr; }
+html.tablet .app.has-detail .scout-spec > :first-child { grid-column: 1 / -1; }
+
+/* ---------------- tables: the whole table ---------------- */
+.lt-wide .lt-form { white-space: nowrap; }
+.lt-wide .lt-form .hs-f { width: 20px; height: 20px; font-size: 0.6875rem; margin-right: 3px; }
+.lt-wide .lt-formh { padding-left: 8px; }
+html.tablet .app:not(.no-rail) .dtable td, html.tablet .app:not(.no-rail) .dtable th { padding-top: 9px; padding-bottom: 9px; }
+html.tablet .app:not(.no-rail) .dtable tbody tr { transition: background-color .15s ease; }
+.hs-th { font-size: 0.6875rem; color: var(--text-muted); padding-top: 0; padding-bottom: 2px; font-weight: 700; }
+.hs-next { padding: 12px 14px 14px; }
+.hs-vs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; }
+.hs-side { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+.hs-side b { font-family: var(--title); font-size: 1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.hs-side svg { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); }
+.hs-v { font-family: var(--cond); font-weight: 800; font-size: 1.125rem; color: var(--gold); letter-spacing: 1px; }
+/* motion only where the game's motion layer is on (main.tsx sets data-motion
+   for people, not for automated browsers), and never against the OS setting */
+@media (prefers-reduced-motion: no-preference) {
+  html.tablet[data-motion="on"] .hs-next .hs-side:first-child svg { animation: hs-in-l .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+  html.tablet[data-motion="on"] .hs-next .hs-side:last-child svg { animation: hs-in-r .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+  html.tablet[data-motion="on"] .hs-bar i { animation: hs-grow .6s ease both; }
+  html.tablet[data-motion="on"] .detail-pane { animation: pane-in .18s ease; }
+}
+@keyframes hs-in-l { from { transform: translateX(-18px) rotate(-8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes hs-in-r { from { transform: translateX(18px) rotate(8deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes hs-grow { from { width: 0; } }
+.lt-wide th.lt-formh { width: 136px; padding-left: 16px; text-align: left; }
+.lt-wide td.lt-form { padding-left: 16px; }
+.hs-kit svg { width: 58px; height: auto; }
+
+/* ---------------- the smaller tablets ----------------
+   (media queries measure the real screen, not the zoomed page: a 1080px wide
+   screen is about 980 of the page's px under the 1.1 step) */
+@media (orientation: landscape) and (max-width: 1080px) {
+  html.tablet { --side-w: 204px; }
+  html.tablet .home-split { grid-template-columns: minmax(0, 1fr) 264px; }
+  html.tablet .app.side.has-detail { grid-template-columns: var(--side-w) minmax(0, 1fr) minmax(320px, 46%); }
+  html.tablet .hs-club .hs-kit { display: none; }
+  html.tablet .hs-club .hs-crest svg { width: 48px; height: auto; }
+}
+@media (orientation: portrait) and (max-width: 760px) {
+  html.tablet .home-split { display: block; padding-right: 0; }
+  html.tablet .home-side { position: static; display: grid; grid-template-columns: 1fr 1fr; padding: 12px 14px; }
+}
+/* a 768 upright tablet (devicematrix): the side table's short name was cut by
+   17px, so the points difference column gives way there */
+@media (max-width: 800px) {
+  html.tablet .hs-row { grid-template-columns: 20px 16px minmax(0, 1fr) 24px 30px; gap: 4px; }
+  html.tablet .hs-row > :nth-child(5) { display: none; }
+}

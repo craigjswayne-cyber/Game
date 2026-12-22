@@ -6,11 +6,14 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#1a201e">
 <title>PHASE: Rugby Manager</title>
-<meta name="description" content="Take a club from the bottom to the top. A deep, offline rugby union manager for iPhone and Android, with 171 clubs in fifteen leagues across the men's and women's game.">
+<meta name="description" content="Eighty minutes. No excuses. PHASE: Rugby Manager 2.0 puts every match in your club's own 3D ground. A deep rugby union manager that plays offline, on your phone, with 187 clubs in sixteen leagues across the men's and women's game.">
 <link rel="canonical" href="https://phaserugbymanager.com/">
 <!-- the hero picture is a CSS background and the font is named in CSS, so
-     the browser found both late: asked for here, they arrive with the page -->
-<link rel="preload" as="image" href="./img/hero.webp" type="image/webp" fetchpriority="high">
+     the browser found both late: asked for here, they arrive with the page.
+     2.0.0: the coach's office has two cuts, the whole room for a phone and the
+     window for a wide screen, and each width preloads only its own -->
+<link rel="preload" as="image" href="./img/hero-2.webp" type="image/webp" media="(max-width: 759px)" fetchpriority="high">
+<link rel="preload" as="image" href="./img/hero-2-wide.webp" type="image/webp" media="(min-width: 760px)" fetchpriority="high">
 <link rel="preload" as="font" href="./barlow-semi-condensed-latin-700-normal.woff2" type="font/woff2" crossorigin>
 <link rel="preload" as="font" href="./barlow-latin-400-normal.woff2" type="font/woff2" crossorigin>
 <link rel="icon" href="./img/icon.svg" type="image/svg+xml">
@@ -19,19 +22,19 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PHASE: Rugby Manager">
 <meta property="og:title" content="PHASE: Rugby Manager">
-<meta property="og:description" content="Take a club from the bottom to the top. A deep, offline rugby union manager.">
+<meta property="og:description" content="Eighty minutes. No excuses. A deep rugby union manager that plays offline, on your phone.">
 <meta property="og:url" content="https://phaserugbymanager.com/">
-<meta property="og:image" content="https://phaserugbymanager.com/img/og.jpg">
+<meta property="og:image" content="https://phaserugbymanager.com/img/og-2.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="PHASE: Rugby Manager. A manager's desk with a Starting XV team sheet.">
+<meta property="og:image:alt" content="The PHASE: Rugby Manager logo over a coach's office at night, looking out on a floodlit stadium.">
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PHASE: Rugby Manager">
-<meta name="twitter:description" content="Take a club from the bottom to the top. A deep, offline rugby union manager.">
-<meta name="twitter:image" content="https://phaserugbymanager.com/img/og.jpg">
-<meta name="twitter:image:alt" content="PHASE: Rugby Manager. A manager's desk with a Starting XV team sheet.">
+<meta name="twitter:description" content="Eighty minutes. No excuses. A deep rugby union manager that plays offline, on your phone.">
+<meta name="twitter:image" content="https://phaserugbymanager.com/img/og-2.jpg">
+<meta name="twitter:image:alt" content="The PHASE: Rugby Manager logo over a coach's office at night, looking out on a floodlit stadium.">
 <!-- the share card is a 1200x630 JPEG (1.9.3) because WebP is not shown by
      every app a link is pasted into; the TikTok and Instagram accounts are
      the rel="me" links in the footer -->
@@ -79,6 +82,11 @@
   The palette is a frozen copy of the night tokens in src/ui/tokens.css. It
   cannot read that file (no build step), so scripts/landingprobe.ts asserts the
   two stay in step.
+
+  2.0.0 (22 Dec): the new logo (src/ui/phase-logo.webp) and the coach's office
+  title art (src/ui/title-bg.webp) in the hero, a "New in 2.0" section and a
+  strip of 2.0.0 screenshots, phone and tablet. The strip scrolls sideways with
+  CSS alone; there is still no script on this page.
 -->
 <style>
 /* the game's faces (1.9.4): Barlow Semi Condensed Bold for the name,
@@ -138,12 +146,20 @@ a { color: var(--primary); }
 
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
 
-/* ---------------- hero ---------------- */
+/* ---------------- hero (2.0.0) ----------------
+   The coach's office at night. On a phone the whole room stands behind the
+   page as it does on the game's title screen: the logo on the sky above the
+   posts, the words and buttons over the desk where the scrim is heaviest. On a
+   wide screen the window alone, cut from the same picture. */
 .hero {
   position: relative;
-  padding: clamp(56px, 12vw, 110px) 0 clamp(40px, 8vw, 72px);
+  min-height: min(100svh, 900px);
+  padding: clamp(36px, 9vh, 88px) 0 clamp(40px, 8vw, 72px);
   text-align: center;
   overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 .hero::before {
   content: "";
@@ -151,39 +167,180 @@ a { color: var(--primary); }
   inset: 0;
   background:
     linear-gradient(to bottom,
-      rgba(8, 12, 10, 0.58) 0%,
-      rgba(8, 12, 10, 0.46) 40%,
-      rgba(8, 12, 10, 0.86) 82%,
+      rgba(8, 12, 10, 0.10) 0%,
+      rgba(8, 12, 10, 0.22) 26%,
+      rgba(8, 12, 10, 0.66) 44%,
+      rgba(8, 12, 10, 0.91) 58%,
+      rgba(8, 12, 10, 0.92) 84%,
       var(--canvas) 100%),
-    url('./img/hero.webp') center center / cover no-repeat;
+    url('./img/hero-2.webp') center top / cover no-repeat;
   z-index: 0;
+}
+@media (min-width: 760px) {
+  .hero::before {
+    background:
+      linear-gradient(to bottom,
+        rgba(8, 12, 10, 0.20) 0%,
+        rgba(8, 12, 10, 0.34) 34%,
+        rgba(8, 12, 10, 0.74) 62%,
+        rgba(8, 12, 10, 0.90) 86%,
+        var(--canvas) 100%),
+      url('./img/hero-2-wide.webp') center 30% / cover no-repeat;
+  }
 }
 .hero > * { position: relative; z-index: 1; }
 
-.mark { width: 84px; height: 84px; margin: 0 auto 18px; }
-h1 {
+h1.logo { margin: 0 auto; width: min(78vw, 440px); }
+h1.logo img { width: 100%; height: auto; filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.55)); }
+.hero .spacer { flex: 1 1 auto; min-height: clamp(120px, 34vh, 300px); }
+@media (min-width: 760px) { .hero .spacer { min-height: clamp(40px, 9vh, 110px); } }
+.titleline {
   font-family: var(--display);
-  font-size: clamp(34px, 8vw, 62px);
+  font-size: clamp(30px, 8vw, 64px);
   font-weight: 700;
   line-height: 1.02;
-  letter-spacing: -0.5px;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+  padding: 0 16px;
+  letter-spacing: -0.3px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
 }
-h1 .brand { color: var(--primary); display: block; }
-.tagline {
-  margin-top: 10px;
-  font-size: clamp(11px, 2.4vw, 14px);
+.subline {
+  margin-top: 12px;
+  font-family: var(--display);
+  font-size: clamp(19px, 3.6vw, 26px);
   font-weight: 700;
-  letter-spacing: 2.4px;
-  text-transform: uppercase;
-  color: var(--text-secondary);
+  color: var(--gold);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
 }
 .pitch {
-  margin: 22px auto 0;
-  max-width: 34ch;
-  font-size: clamp(17px, 2.6vw, 20px);
-  color: var(--text-primary);
+  margin: 16px auto 0;
+  max-width: 36ch;
+  padding: 0 20px;
+  font-size: clamp(16px, 2.4vw, 19px);
+  color: var(--text-secondary);
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+}
+.badge20 {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 5px 12px;
+  border: 1px solid rgba(52, 192, 111, 0.55);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--primary);
+  background: rgba(8, 12, 10, 0.55);
+  text-decoration: none;
+}
+
+/* ---------------- sections ---------------- */
+section { padding: clamp(48px, 8vw, 88px) 0 0; }
+.kicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+h2 {
+  margin-top: 8px;
+  font-family: var(--display);
+  font-size: clamp(28px, 5vw, 44px);
+  font-weight: 700;
+  line-height: 1.05;
+}
+.lead { margin-top: 12px; max-width: 60ch; color: var(--text-secondary); font-size: 17px; }
+
+.news {
+  margin-top: 30px;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+.news article {
+  padding: 20px 20px 22px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.news h3 {
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.news h3::before {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 3px;
+  margin-bottom: 14px;
+  border-radius: 2px;
+  background: var(--primary);
+}
+.news p { margin-top: 8px; color: var(--text-secondary); font-size: 15.5px; }
+
+/* the screenshot strips: CSS scroll snap, no script */
+.strip {
+  margin-top: 26px;
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 20px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.strip figure { flex: none; scroll-snap-align: center; }
+.strip img {
+  border-radius: 18px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-1);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+}
+.strip.phone img { width: clamp(200px, 56vw, 250px); height: auto; }
+.strip.tablet img { width: clamp(300px, 84vw, 620px); height: auto; border-radius: 14px; }
+.strip figcaption { margin-top: 10px; font-size: 13.5px; color: var(--text-muted); text-align: center; }
+/* on a wide screen the six phones fit in a row and the four tablets in two,
+   so nothing scrolls sideways where a mouse cannot easily follow */
+@media (min-width: 1100px) {
+  .strip { justify-content: center; overflow: visible; padding: 4px 20px 0; }
+  .strip.phone img { width: 168px; }
+  .strip.tablet { flex-wrap: wrap; max-width: 1120px; margin-left: auto; margin-right: auto; gap: 22px 18px; }
+  .strip.tablet img { width: 520px; }
+}
+@media (min-width: 1360px) { .strip.phone img { width: 196px; } }
+.strip-label {
+  margin-top: 30px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.facts {
+  margin-top: 26px;
+  display: grid;
+  gap: 1px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.facts div { padding: 18px 20px; background: var(--surface-1); }
+.facts b { display: block; font-family: var(--display); font-size: 22px; line-height: 1.1; }
+.facts span { display: block; margin-top: 4px; font-size: 14.5px; color: var(--text-secondary); }
+
+.cta { padding: clamp(56px, 9vw, 96px) 0 8px; text-align: center; }
+.cta .stores { margin-top: 22px; }
+.cta .tagline {
+  font-family: var(--display);
+  font-size: clamp(26px, 4.6vw, 40px);
+  font-weight: 700;
+  line-height: 1.08;
 }
 
 /* ---------------- store buttons ---------------- */
@@ -233,10 +390,12 @@ footer a:hover { color: var(--primary); }
 <body>
 
 <header class="hero">
-  <img class="mark" src="./img/icon.svg" alt="" width="84" height="84">
-  <h1><span class="brand">PHASE</span>Rugby Manager</h1>
-  <p class="tagline">Stories, seasons &amp; silverware</p>
-  <p class="pitch">Take a club from the bottom to the top. A deep rugby union manager that works with the aeroplane mode on.</p>
+  <h1 class="logo"><img src="./img/phase-logo.webp" alt="PHASE: Rugby Manager" width="859" height="381"></h1>
+  <a class="badge20" href="#new">New in 2.0</a>
+  <div class="spacer"></div>
+  <p class="titleline">Eighty minutes. No excuses.</p>
+  <p class="subline">Think you'd do better? Prove it.</p>
+  <p class="pitch">A deep rugby union manager that plays offline, on your phone.</p>
 
   <div class="stores">
     <a class="store live" href="https://play.google.com/store/apps/details?id=com.phaserugbymanager.app&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dstore_button%26utm_campaign%3Dlanding">
@@ -254,9 +413,101 @@ footer a:hover { color: var(--primary); }
   </div>
 </header>
 
+<main>
+<section id="new">
+  <div class="wrap">
+    <p class="kicker">New in 2.0</p>
+    <h2>Every match, in your own ground.</h2>
+    <p class="lead">Version 2.0 takes the match out of the commentary box and onto the grass, with conditions and officials that change how it is played.</p>
+    <div class="news">
+      <article>
+        <h3>The 3D match, in your club's own ground</h3>
+        <p>Watch the walk-out, the kick-off and every big moment from the stands. The ground grows with your facilities, and you can see the whole estate from above as each new building rises.</p>
+      </article>
+      <article>
+        <h3>Weather and wind that change matches</h3>
+        <p>Rain comes and goes during a game, the wind favours one end and swaps at half time and a heavy pitch tires legs. A frozen or waterlogged pitch can call a game off.</p>
+      </article>
+      <article>
+        <h3>Referees with their own style</h3>
+        <p>One lets it flow, another blows for everything and another reaches for a card early. Read the man in the middle before you pick your plan.</p>
+      </article>
+      <article>
+        <h3>Built for tablets</h3>
+        <p>Turn a tablet on its side for the whole pitch from above, with the score and your buttons in one bar and your squad and tactics side by side.</p>
+      </article>
+      <article>
+        <h3>Retraining that can go either way</h3>
+        <p>Move a player to a new position and the coaches give you the odds. It might be the making of him, or it might not.</p>
+      </article>
+      <article>
+        <h3>Breakaway and interception tries</h3>
+        <p>A break from deep becomes a race for the line, and intercepts can be picked off anywhere on the pitch. Each has its own replay.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="wrap">
+    <p class="kicker">Screenshots</p>
+    <h2>See 2.0 in action.</h2>
+    <p class="strip-label">On your phone</p>
+  </div>
+  <div class="strip phone">
+    <figure><img src="./img/shot-match.webp" alt="The 3D match: a try band and the scorebug over the club's own ground." width="540" height="1199" loading="lazy" decoding="async"><figcaption>The 3D match</figcaption></figure>
+    <figure><img src="./img/shot-ground.webp" alt="Club infrastructure: the club's estate in 3D, seen from above." width="540" height="1199" loading="lazy" decoding="async"><figcaption>Your ground, from above</figcaption></figure>
+    <figure><img src="./img/shot-team.webp" alt="The team sheet: the starting XV with ratings, form and fitness." width="540" height="1199" loading="lazy" decoding="async"><figcaption>The team sheet</figcaption></figure>
+    <figure><img src="./img/shot-roles.webp" alt="Tactics: the roles board with the XV laid out on the pitch." width="540" height="1199" loading="lazy" decoding="async"><figcaption>Tactics and roles</figcaption></figure>
+    <figure><img src="./img/shot-transfers.webp" alt="The transfer centre: the market with ability, form and value." width="540" height="1199" loading="lazy" decoding="async"><figcaption>Transfers</figcaption></figure>
+    <figure><img src="./img/shot-home.webp" alt="The club home screen: the next match, the week ahead and the pre-season checklist." width="540" height="1199" loading="lazy" decoding="async"><figcaption>Home</figcaption></figure>
+  </div>
+  <div class="wrap"><p class="strip-label">On a tablet</p></div>
+  <div class="strip tablet">
+    <figure><img src="./img/tab-match.webp" alt="The 3D match on a tablet, with the whole pitch from above." width="1180" height="820" loading="lazy" decoding="async"><figcaption>The whole pitch from above</figcaption></figure>
+    <figure><img src="./img/tab-team.webp" alt="The team sheet on a tablet, with the menu down the side." width="1180" height="820" loading="lazy" decoding="async"><figcaption>The team sheet</figcaption></figure>
+    <figure><img src="./img/tab-roles.webp" alt="The tactics roles board on a tablet." width="1180" height="820" loading="lazy" decoding="async"><figcaption>Tactics and roles</figcaption></figure>
+    <figure><img src="./img/tab-home.webp" alt="The club home screen on a tablet, with the league table and finances." width="1180" height="820" loading="lazy" decoding="async"><figcaption>Home</figcaption></figure>
+  </div>
+</section>
+
+<section id="game">
+  <div class="wrap">
+    <p class="kicker">The game</p>
+    <h2>Take a club from the bottom to the top.</h2>
+    <p class="lead">Build a squad, win over the board and handle the press, season after season. Every carry, tackle and breakdown is a contest between the players involved.</p>
+    <div class="facts">
+      <div><b>187 clubs</b><span>in sixteen leagues: ten in the men's game and six in the women's</span></div>
+      <div><b>Plays offline</b><span>no signal and no account needed, and your career stays on your device</span></div>
+      <div><b>Six languages</b><span>English, French, Spanish, Italian, Japanese and Afrikaans</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <p class="tagline">Your club. Your legacy. Your time.</p>
+    <div class="stores">
+    <a class="store live" href="https://play.google.com/store/apps/details?id=com.phaserugbymanager.app&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dstore_button%26utm_campaign%3Dlanding">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 1.8a1.4 1.4 0 0 0-.5 1.1v18.2c0 .45.18.85.5 1.1l10-10.2-10-10.2Zm11.1 9.1 2.9-3-9.5-5.4 6.6 8.4Zm0 2.2-6.6 8.4 9.5-5.4-2.9-3Zm4.3-2.2-2.4-1.4-3 3.1 3 3.1 2.4-1.4c.9-.5.9-2.4 0-2.9v-.5Z"/></svg>
+      <span><span class="l1">Get it on</span><span class="l2">Google Play</span></span>
+    </a>
+    <a class="store live" href="https://apps.apple.com/app/phase-rugby-manager/id6826581592?pt=129672104&amp;ct=website&amp;mt=8">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.7c0-2.2 1.8-3.3 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.7.8-3.3.8-.7 0-1.7-.8-2.8-.8-1.5 0-2.8.8-3.5 2.1-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.6 2.2 2.7 2.2 1.1 0 1.5-.7 2.8-.7 1.3 0 1.6.7 2.8.7 1.2 0 1.9-1.1 2.6-2.1.8-1.2 1.2-2.4 1.2-2.4s-2.3-.9-2.3-3.4ZM14.3 6c.6-.7 1-1.7.9-2.7-.9 0-2 .6-2.6 1.3-.6.6-1.1 1.7-.9 2.6 1 .1 2-.5 2.6-1.2Z"/></svg>
+      <span><span class="l1">Download on</span><span class="l2">the App Store</span></span>
+    </a>
+    <a class="store live" href="https://discord.gg/kJg5NdsRnq">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/><path d="M8 10h8M8 13h5"/></svg>
+      <span><span class="l1">Join the community</span><span class="l2">on Discord</span></span>
+    </a>
+  </div>
+  </div>
+</section>
+</main>
+
 <footer>
   <div class="wrap">
-    <span>PHASE: Rugby Manager &middot; version 1.9.18<br>
+    <span>PHASE: Rugby Manager &middot; version 2.0.0<br>
       A game by <a href="https://www.fwdsandbcks.com/">FWDS &amp; BCKS LTD</a>, 71-75 Shelton Street, London, WC2H 9JQ<br>
       An unofficial, independent game, not affiliated with, endorsed by or licensed by any player, club, league or governing body.</span>
     <nav>

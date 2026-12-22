@@ -31,12 +31,12 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Floor Test')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
 
@@ -50,8 +50,8 @@ try {
     const g = await page.evaluate(() => {
       const r = (el) => el && el.getBoundingClientRect()
       const bar = document.querySelector('.reader-bar')
-      const btns = [...bar.querySelectorAll(':scope > .btn')].map(r)
-      const pos = r(bar.querySelector('.reader-pos'))
+      const btns = [...bar.querySelectorAll(':scope > .btn:not(.reader-next)')].map(r)  // the arrows (Next unread sits between them since 2.0.0)
+      const pos = r(bar.querySelector('.reader-pos, .reader-next'))
       const acts = [...bar.querySelectorAll('.reader-acts > *')].map(r)
       return { btns, pos, acts, barW: r(bar).width, scrollW: document.documentElement.scrollWidth, vw: innerWidth }
     })
@@ -59,12 +59,13 @@ try {
     ok(older && newer && Math.abs(older.top - newer.top) < 2 && Math.abs(g.pos.top - older.top) < 30,
       'the arrows and the position share the first row')
     ok(newer && newer.right > g.barW - 30, 'the newer arrow holds the right-hand end of it')
-    ok(g.acts.length > 0 && g.acts.every(a => a.top > older.bottom - 1), `the actions sit on their own row (${g.acts.length})`)
+    // (Next unread sits between the arrows since 2.0.0, so the second row can be empty)
+    ok(g.acts.every(a => a.top > older.bottom - 1), `the actions sit on their own row (${g.acts.length})`)
     ok(g.acts.length < 2 || Math.abs(g.acts[0].width - g.acts[1].width) < 2, 'and share it in equal halves')
     ok(g.scrollW <= g.vw, 'no sideways scroll')
   }
 
-  await page.click('.bottom-nav >> text=Manager')
+  await page.click('.bottom-nav >> text=More')
   await page.waitForTimeout(300)
   await page.locator('text=Press Room').first().click()
   await page.waitForTimeout(500)
@@ -75,7 +76,7 @@ try {
     : 'a quiet press room mounts a banner (press-foot)')
 
   // every Finances tab
-  await page.click('.bottom-nav >> text=Hub')
+  await page.click('.bottom-nav >> text=More')
   await page.waitForTimeout(300)
   await page.locator('text=Finances').first().click()
   await page.waitForTimeout(400)

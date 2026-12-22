@@ -52,15 +52,15 @@ try {
   await step('tap Gallagher Premiership', () => page.click('text=English Premier Division', { timeout: 15000 }))
   await step('club tiles appear', () => page.waitForSelector('.club-tile', { timeout: 15000 }))
   await step('tap Northampton', () => page.click('.tile >> text=Northampton', { timeout: 15000 }))
-  await step('squad preview appears', () => page.waitForSelector('text=Star Player', { timeout: 15000 }))
+  await step('squad preview appears', () => page.waitForSelector('text=Star player', { timeout: 15000 }))  // sentence case since 2.0.0
   await step('confirm the club', () => page.click('.action-bar >> text=Confirm', { timeout: 15000 }))
   await step('name field appears', () => page.waitForSelector('input[placeholder="e.g. A. Gaffer"]', { timeout: 15000 }))
   await step('type a manager name', () => page.fill('input[placeholder="e.g. A. Gaffer"]', 'Annual'))
-  await step('origin tiles appear', () => page.waitForSelector('.speech-tile >> text=Forward Dominance', { timeout: 15000 }))
-  await step('pick an origin', () => page.click('.speech-tile >> text=Forward Dominance', { timeout: 15000 }))
+  await step('origin tiles appear', () => page.waitForSelector('.speech-tile >> text=Forward dominance', { timeout: 15000 }))  // sentence case since 2.0.0
+  await step('pick an origin', () => page.click('.speech-tile >> text=Forward dominance', { timeout: 15000 }))  // sentence case since 2.0.0
   await step('confirm the manager', () => page.click('.action-bar >> text=Confirm', { timeout: 15000 }))
-  await step('start button appears', () => page.waitForSelector('text="Start Career"', { timeout: 15000 }))
-  await step('tap Start Career', () => page.click('text="Start Career"', { timeout: 15000 }))
+  await step('start button appears', () => page.waitForSelector('text=/^Start career$/i', { timeout: 15000 }))
+  await step('tap Start Career', () => page.click('text=/^Start career$/i', { timeout: 15000 }))
   await step('tutorial appears', () => page.waitForSelector('.tut-box', { timeout: 15000 }))
   await step('close the tutorial', () => page.click('.tut-close .btn', { timeout: 15000 }))
   await step('the game is up', () => page.waitForSelector('.bottom-nav', { timeout: 15000 }))
@@ -73,7 +73,7 @@ try {
   await page.evaluate(async () => {
     // drive a whole season the way a real thumb would, at machine speed: clear
     // the desk, Continue through the day flow, and hand any matchday to the
-    // assistant's Instant Result. Stops the moment the rollover stamps annual.
+    // assistant's Instant result. Stops the moment the rollover stamps annual.
     // 900 was sized before the desk gate existed. Continue spends taps on the
     // desk now - one to hand the unread pile to the reader and, in v1.1.12,
     // one more to leave it - so a 44-week season costs more iterations than it

@@ -3,7 +3,7 @@
 import { ensureAcademyLeague } from '../academy'
 import { genderOf } from '../gender'
 import { tIn, type Vars } from '../i18n'
-import { RELEGATES, tieWinner, worldCupSeasonFor, type GameState } from '../model'
+import { CLOSED_SECOND, RELEGATES, tieWinner, worldCupSeasonFor, type Competition, type GameState } from '../model'
 import { LEAGUE_DEFS } from '../newgame'
 import type { Rng } from '../rng'
 import { buildChampionsCup, buildInternationals, buildLeague, buildMrcCup, buildWomensContinentalCup, buildWomensInternationals, schedulePreseason, sortTable } from '../schedule'
@@ -19,6 +19,10 @@ export function swapDivisions(state: GameState) {
     ['prem', 'champ', 'news.pyrPrem'],
     ['champ', 'natl1', 'news.pyrChamp'],
     ['top14', 'prod2', 'news.pyrTop14'],
+    // the women's world (1.9.19). A world only holds its own leagues, so a
+    // men's career skips these two rows and a women's skips the three above.
+    ['w:pwr', 'w:champ', 'news.pyrPrem'],
+    ['w:e1', 'w:e2', 'news.pyrWE1'],
   ]
   // your own promotion or relegation is the story of the season and keeps its
   // own headline. The other divisions' movements are one round-up: three
@@ -70,10 +74,7 @@ export function swapDivisions(state: GameState) {
         }
       }
     }
-    state.clubs[down].leagueId = lowId
-    state.clubs[down].rep = Math.max(44, state.clubs[down].rep - 4)
-    state.clubs[up].leagueId = topId
-    state.clubs[up].rep = Math.min(88, state.clubs[up].rep + 5)
+    swapClubs(state, topComp, topId, lowId, down, up)
     if (up === state.userClubId) {
       state.celebration = {
         headline: tIn('en', 'cel.promoted', { short: state.clubs[up].short.toUpperCase() }),
@@ -100,7 +101,9 @@ export function swapDivisions(state: GameState) {
       body: (() => {
         const bar = topId === 'prem' ? state.fixtures.find(f => f.compId === 'prem' && f.stage === 'BAR' && f.played) : null
         const how = bar
-          ? `${state.clubs[up].name} win the relegation play-off ${Math.max(bar.homeScore, bar.awayScore)}-${Math.min(bar.homeScore, bar.awayScore)} away from home and take the Premier Division place. ${state.clubs[down].name} lose it on their own ground and drop into the second tier.`
+          ? bar.homeId === up
+            ? `${state.clubs[up].name} win the relegation play-off ${Math.max(bar.homeScore, bar.awayScore)}-${Math.min(bar.homeScore, bar.awayScore)} at home and take the Premier Division place. ${state.clubs[down].name} lose it on the road and drop into the second tier.`
+            : `${state.clubs[up].name} win the relegation play-off ${Math.max(bar.homeScore, bar.awayScore)}-${Math.min(bar.homeScore, bar.awayScore)} away from home and take the Premier Division place. ${state.clubs[down].name} lose it on their own ground and drop into the second tier.`
           : `${state.clubs[up].name} have won promotion to ${tIn('en', topName)}. ${state.clubs[down].name} finished bottom and drop into the second tier.`
         return `${how}${down === state.userClubId ? ' The board is wounded and the budget will feel it - win the league and bounce straight back.' : ''}${up === state.userClubId ? ' The big time. The board urges cool heads: survival is the first objective.' : ''}`
       })(),
@@ -110,11 +113,32 @@ export function swapDivisions(state: GameState) {
         const bar = topId === 'prem' ? state.fixtures.find(f => f.compId === 'prem' && f.stage === 'BAR' && f.played) : null
         return {
           up: state.clubs[up].name, down: state.clubs[down].name, comp_k: topName,
-          how_k: bar ? 'news.upDownBar' : 'news.upDownAuto',
+          how_k: bar ? (bar.homeId === up ? 'news.upDownBarHome' : 'news.upDownBar') : 'news.upDownAuto',
           hi: bar ? Math.max(bar.homeScore, bar.awayScore) : 0,
           lo: bar ? Math.min(bar.homeScore, bar.awayScore) : 0,
         }
       })(),
+    })
+  }
+  // THE ELITE 14 ACCESS MATCH (2.0.0, season.ts scheduleAccessMatch): read
+  // whatever release2 says now, so a match already played is always honoured
+  accessMatch(state, swaps, swapRows)
+  // CHAMPIONS OF A LEAGUE NOBODY GOES UP FROM (1.9.19). The player who won the
+  // English Women's Championship found himself back in it with no word said,
+  // and asked whether promotion was in the game. It is not, in the women's
+  // world, by design, and the only place that said so was a Handbook answer.
+  // The manager who wins one is told on the day, once, in the board's voice.
+  for (const id of CLOSED_SECOND) {
+    const comp = state.comps[id]
+    if (!comp || state.unemployed) continue
+    const champ = comp.champion ?? sortTable(comp.table)[0]?.teamId
+    if (!champ || champ !== state.userClubId || !state.clubs[champ]) continue
+    const v = { club: state.clubs[champ].name }
+    state.news.push({
+      id: state.nextId++, week: state.week, season: state.season, type: 'board', read: false,
+      subject: tIn('en', 'news.closedChampionsSubj', v),
+      body: tIn('en', 'news.closedChampions', v),
+      k: 'news.closedChampions', v,
     })
   }
   if (swaps.length) {
@@ -124,6 +148,80 @@ export function swapDivisions(state: GameState) {
       body: `${swaps.join('. ')}. Fortunes made and unmade in a single afternoon, and next season's fixture lists are redrawn accordingly.`,
       k: 'news.upAndDown', v: { rows_l: JSON.stringify(swapRows) },
     })
+  }
+}
+
+/** The Elite 14's 13th v the losing Elite 2 finalist, played at the 13th's
+ *  ground (season.ts scheduleAccessMatch). The visitors winning swaps the two;
+ *  the hosts winning changes nothing but the news. Runs after the automatic
+ *  trapdoor, which has already sent the 14th down and the champion up. */
+function accessMatch(state: GameState, swaps: string[], swapRows: Vars[]) {
+  const fx = state.fixtures.find(f => f.compId === 'top14' && f.stage === 'ACC' && f.played)
+  const top = state.comps['top14']
+  if (!fx || !top || !state.comps['prod2']) return
+  const host = fx.homeId, visitor = fx.awayId
+  if (!state.clubs[host] || !state.clubs[visitor]) return
+  // only a club still where the match found it: nothing else can have moved them
+  if (state.clubs[host].leagueId !== 'top14' || state.clubs[visitor].leagueId !== 'prod2') return
+  const winner = tieWinner(fx)
+  const hi = Math.max(fx.homeScore, fx.awayScore), lo = Math.min(fx.homeScore, fx.awayScore)
+  const mine = host === state.userClubId || visitor === state.userClubId
+  if (winner === host) {
+    const lineV = { k: 'news.accKept', kept: state.clubs[host].name, stay: state.clubs[visitor].name, hi, lo }
+    if (!mine) { swaps.push(tIn('en', lineV.k, lineV)); swapRows.push(lineV); return }
+    const us = host === state.userClubId
+    const short = state.clubs[us ? host : visitor].short
+    const v = { ...lineV, line_k: lineV.k, short }
+    const k = us ? 'news.barSurvived' : 'news.accSoClose'
+    state.news.push({
+      id: state.nextId++, week: state.week, season: state.season, type: 'board', read: false,
+      subject: tIn('en', `${k}Subj`, v), body: tIn('en', k, v), k, v,
+    })
+    return
+  }
+  swapClubs(state, top, 'top14', 'prod2', host, visitor)
+  const how = { k: 'news.accUp', up: state.clubs[visitor].name, down: state.clubs[host].name, hi, lo }
+  if (!mine) { swaps.push(tIn('en', how.k, how)); swapRows.push(how); return }
+  if (visitor === state.userClubId) {
+    state.celebration = {
+      headline: tIn('en', 'cel.promoted', { short: state.clubs[visitor].short.toUpperCase() }),
+      sub: tIn('en', 'cel.promotedSub', { comp_k: 'news.pyrTop14', manager: state.managerName }),
+      icon: 'promoted',
+      hk: 'cel.promoted', hv: { short: state.clubs[visitor].short.toUpperCase() },
+      sk: 'cel.promotedSub', sv: { comp_k: 'news.pyrTop14', manager: state.managerName },
+    }
+  }
+  const k = host === state.userClubId ? 'news.relegated' : 'news.promoted'
+  const v = { up: state.clubs[visitor].name, down: state.clubs[host].name, comp_k: 'news.pyrTop14', how_k: 'news.accUp', hi, lo }
+  state.news.push({
+    id: state.nextId++, week: state.week, season: state.season, type: 'board', read: false,
+    subject: tIn('en', `${k}Subj`, v), body: tIn('en', k, v), k, v,
+  })
+}
+
+/** One club down, one up: the leagues, the reputations and the promoted
+ *  club's wage budget (shared by the trapdoors and the Elite 14 access match). */
+function swapClubs(state: GameState, topComp: Competition, topId: string, lowId: string, down: string, up: string) {
+  state.clubs[down].leagueId = lowId
+  state.clubs[down].rep = Math.max(44, state.clubs[down].rep - 4)
+  state.clubs[up].leagueId = topId
+  state.clubs[up].rep = Math.min(88, state.clubs[up].rep + 5)
+  // A PROMOTED CLUB BUDGETS FOR THE DIVISION IT IS GOING INTO (1.9.19,
+  // player report: "I've just taken Dings from Nat 1 to the Championship
+  // and there was barely any increase in the wage headroom"). The summer
+  // reset (finance.ts resetBudgets) only ever read the club's own bill, so
+  // a side went up on a third-tier ceiling: the median wage budget is 72k a
+  // week in National One and 119k in the Championship. The board now sets
+  // it at four fifths of the median of the clubs it is joining, if that is
+  // more than it has. Never lowered, nothing drawn, every promoted club.
+  {
+    const peers = topComp.teamIds.filter(id => id !== down && id !== up)
+      .map(id => state.clubs[id]?.wageBudget).filter((n): n is number => typeof n === 'number' && n > 0)
+      .sort((a, b) => a - b)
+    if (peers.length) {
+      const lift = Math.round((peers[Math.floor(peers.length / 2)] * 0.8) / 1_000) * 1_000
+      if (lift > state.clubs[up].wageBudget) state.clubs[up].wageBudget = lift
+    }
   }
 }
 

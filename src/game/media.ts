@@ -1,7 +1,8 @@
+import { R2 } from './release2'
 import type { GameState, Player, PressItem, PressOption } from './model'
 import { proBlocksMoney } from './prochallenge'
 import { subjectVar } from './gender'
-import {absWeek, careerRows, SEASON_WEEKS, pledgeDue, fmtMoney, formGuide, logDecision, poss, weeksBetween100, stamp100 } from './model'
+import {absWeek, careerRows, careerTable, SEASON_WEEKS, pledgeDue, fmtMoney, formGuide, logDecision, poss, weeksBetween100, stamp100 } from './model'
 import { loanOut } from './loans'
 import { academyCalls, acadCallLive, resolveAcadCall } from './acadcall'
 import { resolveRoom, roomLive } from './room'
@@ -18,6 +19,7 @@ import { tIn, type Vars } from './i18n'
 import { clubGamesPlayed, competitiveMatchIn } from './handshake'
 import { OFFICE_OUTLET, isBoardroom, askedRecently, rememberAsk } from './office'
 import { moveFans } from './fans'
+import { boardAimNow } from './chairman'
 
 // The office outlet and its ask memory live in office.ts (a leaf) so the
 // office's conversation modules need not import media back.
@@ -44,7 +46,7 @@ export const PRESS_KEEP_WEEKS = 2
  *  saves written before this existed, and the screen renders the key. */
 type Q = { k: string; v?: Vars }
 
-function mk(state: GameState, q: Q, playerId: number | undefined, options: PressItem['options'], _rng: Rng): PressItem {
+function mk(state: GameState, q: Q, playerId: number | undefined, options: PressItem['options'], _rng: Rng, about?: number): PressItem {
   // THE OUTLET IS CHOSEN WITHOUT THE SHARED RNG (v1.2.2). It was pick(rng,
   // OUTLETS), one draw per candidate built - and most candidates are built
   // only to be discarded by the one-question-per-week draw. So every room
@@ -54,7 +56,10 @@ function mk(state: GameState, q: Q, playerId: number | undefined, options: Press
   // question's wording with zero stream footprint for exactly this reason;
   // the outlet follows the same rule. Deterministic on the week and the
   // question, so the same story still wears different mastheads.
-  let h = state.season * 31 + state.week * 7 + (playerId ?? 0) * 3
+  // A question about one match (its cards, its red card) wears the same masthead
+  // whichever week it is asked in: keyed on the match, not the week (QA MAJ-1).
+  // (pressFacts off: the week's key, as 1.9.22)
+  let h = about != null && R2.pressFacts ? about * 37 + (playerId ?? 0) * 3 : state.season * 31 + state.week * 7 + (playerId ?? 0) * 3
   for (let i = 0; i < q.k.length; i++) h = (h * 33 + q.k.charCodeAt(i)) >>> 0
   return {
     id: state.nextId++,
@@ -120,6 +125,39 @@ export function roundMoney(v: number): number {
   return v < 100_000 ? Math.round(v / 1_000) * 1_000 : Math.round(v / 25_000) * 25_000
 }
 
+/** a press question built without taking a number from the shared counter */
+const UNNUMBERED = -1
+
+/** A chance that costs the shared stream nothing: off the week and the salt. */
+function noRoll(state: GameState, salt: number): number {
+  let h = (state.seed ^ Math.imul(state.season * 100 + state.week, 2654435761) ^ Math.imul(salt, 40503)) >>> 0
+  h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0
+  return ((h ^ (h >>> 13)) >>> 0) % 1000 / 1000
+}
+
+/**
+ * IS HE STILL OURS? (fan report, 2.0.0: "I put him up for transfer as I got
+ * rid of him a couple of months ago in-game, so I am unsure why I am still
+ * being asked about him".) A question that names a player is asked only while
+ * he is at the manager's club: on its books (clubId and the club's list) and
+ * not away on loan. Sold, released and loaned out all fail it. A man on the
+ * transfer list is still at the club and passes; the cards question is
+ * stricter about him (below).
+ */
+export function pressPlayerHere(state: GameState, playerId: number | undefined | null, clubId = state.userClubId): boolean {
+  if (playerId == null) return false
+  const p = state.players[playerId]
+  return !!p && p.clubId === clubId && !p.onLoan && (state.clubs[clubId]?.players.includes(playerId) ?? false)
+}
+
+/** An unanswered question that names a man who has left since it was asked
+ *  (sold, released or loaned out during the week it sat on the desk). The
+ *  room shows it as gone cold and answerPress withdraws it. */
+export function pressSubjectGone(state: GameState, item: PressItem): boolean {
+  return R2.pressFacts && !item.answered && item.playerId != null && typeof item.qv?.player === 'string' && item.qv.player !== '' &&
+    !pressPlayerHere(state, item.playerId)
+}
+
 /** Weekly press generation for the user's club. */
 export function generatePress(state: GameState, rng: Rng) {
   // the barometer reads the week's results first, so whatever is asked below
@@ -181,8 +219,14 @@ export function generatePress(state: GameState, rng: Rng) {
     // finishes no better than the pundits said - see rebuildSeason.
     const fund = warChest(club.budget)
     const round1 = (x: number) => Math.round(x * 10) / 10
+    // THE BOARD'S OWN AIM, BESIDE THE PUNDITS' NUMBER (QA audit MAJ-3, 16 Dec).
+    // The call asked "the pundits have you 2nd: what are you aiming for?" with
+    // no word of the board's target, so a new manager read three different
+    // targets in his first week. The question now quotes both, each as whose
+    // it is, and the board's is the one every screen reads (boardAimNow).
+    const aim_k = boardAimNow(state).text
     const item = mk(state,
-      { k: voice(21, ['press.stanceQ1', 'press.stanceQ2']), v: { pred_k, pred_o: pred ?? 0 } },
+      { k: voice(21, ['press.stanceAimQ1', 'press.stanceAimQ2']), v: { pred_k, pred_o: pred ?? 0, aim_k } },
       undefined, [
         opt({
           morale: round1(0.2 + 0.4 * (1 - stature)), board: 0.3, stance: 'high', fund,
@@ -270,7 +314,7 @@ export function generatePress(state: GameState, rng: Rng) {
       f.played && f.week === state.week && (f.homeId === club.id || f.awayId === club.id))
     const rcs = f?.events?.filter(e => e.type === 'RC' && e.teamId === club.id && e.playerId != null) ?? []
     const banned = rcs.length ? state.players[rcs[rcs.length - 1].playerId!] : null
-    if (banned && (banned.bans ?? 0) >= 1 && !state.press.some(p => p.options.some(o => o.appeal) && p.season === state.season && state.week - p.week <= 2)) {
+    if (banned && (banned.bans ?? 0) >= 1 && (!R2.pressFacts || pressPlayerHere(state, banned.id, club.id)) && !state.press.some(p => p.options.some(o => o.appeal) && p.season === state.season && state.week - p.week <= 2)) {
       const n = banned.bans
       state.press.push(mk(state,
         { k: voice(19, ['press.banQ1', 'press.banQ2', 'press.banQ3']), v: { player: banned.name, n } },
@@ -278,7 +322,7 @@ export function generatePress(state: GameState, rng: Rng) {
           opt({ morale: 0.6, board: 0, appeal: true, lk: 'press.banAppeal', rk: 'press.banAppealR' }),
           opt({ morale: -0.2, board: 0.4, lk: 'press.banAccept', rk: 'press.banAcceptR' }),
           opt({ morale: 0.8, board: -0.5, lk: 'press.banBlast', rk: 'press.banBlastR' }),
-        ], rng))
+        ], rng, f!.id))
       return
     }
   }
@@ -308,6 +352,8 @@ export function generatePress(state: GameState, rng: Rng) {
   }
 
   const candidates: PressItem[] = []
+  // the cards question against the old room's draws (QA audit MAJ-1, below)
+  let ghostCards = false, newCards = false
 
   // hot streak player
   const hot = squad.filter(p => p.form >= 8 && p.stats.apps >= 3)
@@ -426,7 +472,7 @@ export function generatePress(state: GameState, rng: Rng) {
     const fx = state.fixtures.find(f => !f.played && f.week === state.week && (f.homeId === club.id || f.awayId === club.id) && f.compId !== 'fr')
     const oppId = fx ? (fx.homeId === club.id ? fx.awayId : fx.homeId) : null
     const p = oppId ? squad.find(q => xvIds.includes(q.id) &&
-      q.career.some(c => c.clubId === oppId && c.season >= state.season - 2) &&
+      careerTable(q).some(c => c.clubId === oppId && c.season >= state.season - 2) &&
       !askedThisSeason('press.oldboyQ', q.id)) : null
     if (p && oppId) {
       candidates.push(mk(state,
@@ -441,7 +487,7 @@ export function generatePress(state: GameState, rng: Rng) {
 
   // 5. THE ACADEMY KID - nineteen or under, first start, this week
   {
-    const kid = squad.find(q => q.age <= 19 && xvIds.includes(q.id) && q.stats.starts === 0 && !q.career.some(c => c.apps > 0) && !askedThisSeason('press.kidstartQ', q.id))
+    const kid = squad.find(q => q.age <= 19 && xvIds.includes(q.id) && q.stats.starts === 0 && !careerTable(q).some(c => c.apps > 0) && !askedThisSeason('press.kidstartQ', q.id))
     if (kid) {
       const senior = squad.filter(q => q.pos === kid.pos && q.id !== kid.id && !xvIds.includes(q.id)).sort((a, b) => b.ca - a.ca)[0]
       candidates.push(mk(state,
@@ -669,26 +715,110 @@ export function generatePress(state: GameState, rng: Rng) {
   }
 
   // discipline row: cards in the last match
-  const lastFx = [...state.fixtures].reverse().find(f =>
-    f.played && (f.homeId === club.id || f.awayId === club.id))
-  const carded = lastFx?.events?.filter(e =>
-    (e.type === 'YC' || e.type === 'RC') && e.teamId === club.id && e.playerId != null) ?? []
-  if (carded.length >= 2 && rng() < 0.6) {
-    const ev = carded[carded.length - 1]
-    candidates.push(mk(state,
-      {
-        k: voice(10, ['press.cardsQ1', 'press.cardsQ2', 'press.cardsQ3']),
-        v: {
-          n: carded.length, player: ev.playerName ?? '',
-          man_k: ev.playerName ? 'press.cardsNamed' : 'press.cardsYourMan',
-          Man_k: ev.playerName ? 'press.cardsNamed' : 'press.cardsYourManCap',
+  if (R2.pressFacts) {
+    //
+    // THE CARDS ARE THE MAN'S OWN, AND THE MATCH IS THE LAST ONE (QA audit MAJ-1,
+    // 16 Dec 2026). The question read "Henry Pollock in the book again: 3 cards
+    // in one afternoon" when Pollock had one yellow and the three were the
+    // team's (Davison, Robbie Smith, Pollock), in a pre-season friendly three
+    // weeks before. Two things made that: the last match was found by its place
+    // in the fixtures array, where the friendlies sit after the league, so a
+    // friendly stayed "the last match" for weeks; and the count was the team's,
+    // hung on whichever man was carded last. And because nothing marked the
+    // match as asked about, the room came back to it week after week, under a
+    // new masthead each time. Now: the club's latest competitive match, played
+    // this week or last; "in the book again" only for a man carded twice or
+    // more in it, with his own count; the team's count otherwise; once per
+    // match, and the outlet keyed on the match, not the week.
+    const lastFx = state.fixtures
+      .filter(f => f.played && f.compId !== 'fr' && !f.devSide && (f.homeId === club.id || f.awayId === club.id) &&
+        f.week <= state.week && state.week - f.week <= 1)
+      .sort((a, b) => b.week - a.week || b.id - a.id)[0]
+    const carded = lastFx?.events?.filter(e =>
+      (e.type === 'YC' || e.type === 'RC') && e.teamId === club.id && e.playerId != null) ?? []
+    const askedAbout = lastFx != null && state.press.some(q => (q.qk ?? '').startsWith('press.cardsQ') && q.qv?.fx === lastFx.id)
+    // THE DICE ARE THROWN AS THEY ALWAYS WERE. The shared stream decides every
+    // result after this, so the room draws exactly when 1.9.22's room drew: on
+    // the old reading of "the last match" (the array's last played fixture of
+    // the club's, friendlies included) with two or more cards in it. The
+    // question asked is the true one; when the true one has no old draw to ride
+    // (a league match's cards the old reading never saw) its chance comes off
+    // the match itself, without the stream.
+    const oldFx = [...state.fixtures].reverse().find(f => f.played && (f.homeId === club.id || f.awayId === club.id))
+    const oldDraws = (oldFx?.events?.filter(e => (e.type === 'YC' || e.type === 'RC') && e.teamId === club.id && e.playerId != null).length ?? 0) >= 2
+    const cardRoll = oldDraws ? rng() : noRoll(state, 3 + (lastFx?.id ?? 0))
+    // the old room put a cards question in the hat here; the true room may not
+    if (oldDraws && cardRoll < 0.6) ghostCards = true
+    if (lastFx && !askedAbout && carded.length >= 2 && cardRoll < 0.6) {
+      if (!oldDraws || !(cardRoll < 0.6)) newCards = true
+      ghostCards = false
+      const own = new Map<number, number>()
+      for (const e of carded) own.set(e.playerId!, (own.get(e.playerId!) ?? 0) + 1)
+      // ONLY A MAN STILL HERE IS NAMED (fan report, 2.0.0: an academy lad the
+      // manager had put up for sale was "in the book again"). He was carded for
+      // the first team in that match, so he was in its matchday squad; and he is
+      // at the club now, not sold, released or out on loan. A man on the
+      // transfer list is not named either: the manager has said he is going, and
+      // a question on his discipline is a question about a player he has
+      // already decided on. The side's count is the side's, whoever got them.
+      const nameable = (id: number) => !R2.pressFacts || (pressPlayerHere(state, id, club.id) && !state.players[id]?.transferListed)
+      // the man with most cards; on a tie, the one carded last
+      let repeat: { id: number; n: number; name: string } | null = null
+      for (const e of carded) {
+        const n = own.get(e.playerId!)!
+        if (n >= 2 && nameable(e.playerId!) && (!repeat || n >= repeat.n)) repeat = { id: e.playerId!, n, name: e.playerName ?? state.players[e.playerId!]?.name ?? '' }
+      }
+      const ev = R2.pressFacts ? [...carded].reverse().find(e => nameable(e.playerId!) && !!e.playerName) : carded[carded.length - 1]
+      const named = repeat && repeat.name ? repeat : null
+      // nobody left to name: the question about the side alone (cardsQ3)
+      const k = named ? 'press.cardsQ2' : ev ? voice(10, ['press.cardsQ1', 'press.cardsQ3']) : 'press.cardsQ3'
+      const who = named ? { id: named.id, name: named.name } : ev ? { id: ev.playerId!, name: ev.playerName ?? '' } : null
+      // the id counter is shared with everything the world files, so a question
+      // the old room never built takes no number now; it borrows one if asked
+      const idWas = state.nextId
+      const item = mk(state,
+        {
+          k,
+          v: {
+            n: named ? named.n : carded.length, player: who?.name ?? '', fx: lastFx.id,
+            man_k: who?.name ? 'press.cardsNamed' : 'press.cardsYourMan',
+            Man_k: who?.name ? 'press.cardsNamed' : 'press.cardsYourManCap',
+          },
         },
-      },
-      ev.playerId, [
-        opt({ morale: 0.8, board: -0.4, lk: 'press.cardsDefend', rk: 'press.cardsDefendR' }),
-        opt({ morale: -0.6, board: 0.6, lk: 'press.cardsAddress', rk: 'press.cardsAddressR' }),
-        opt({ morale: 0.4, board: -0.5, lk: 'press.cardsBlame', rk: 'press.cardsBlameR' }),
-      ], rng))
+        who?.id, [
+          opt({ morale: 0.8, board: -0.4, lk: 'press.cardsDefend', rk: 'press.cardsDefendR' }),
+          opt({ morale: -0.6, board: 0.6, lk: 'press.cardsAddress', rk: 'press.cardsAddressR' }),
+          opt({ morale: 0.4, board: -0.5, lk: 'press.cardsBlame', rk: 'press.cardsBlameR' }),
+        ], rng, lastFx.id)
+      if (newCards) { state.nextId = idWas; item.id = UNNUMBERED }
+      candidates.push(item)
+    }
+    // and the old room's cards question, built and not asked, took its number
+    if (ghostCards) state.nextId++
+  } else {
+    // pressFacts off: 1.9.22's room exactly (the array's last played match,
+    // the team's count on the last man carded, asked every week it stands)
+    const lastFx = [...state.fixtures].reverse().find(f =>
+      f.played && (f.homeId === club.id || f.awayId === club.id))
+    const carded = lastFx?.events?.filter(e =>
+      (e.type === 'YC' || e.type === 'RC') && e.teamId === club.id && e.playerId != null) ?? []
+    if (carded.length >= 2 && rng() < 0.6) {
+      const ev = carded[carded.length - 1]
+      candidates.push(mk(state,
+        {
+          k: voice(10, ['press.cardsQ1', 'press.cardsQ2', 'press.cardsQ3']),
+          v: {
+            n: carded.length, player: ev.playerName ?? '',
+            man_k: ev.playerName ? 'press.cardsNamed' : 'press.cardsYourMan',
+            Man_k: ev.playerName ? 'press.cardsNamed' : 'press.cardsYourManCap',
+          },
+        },
+        ev.playerId, [
+          opt({ morale: 0.8, board: -0.4, lk: 'press.cardsDefend', rk: 'press.cardsDefendR' }),
+          opt({ morale: -0.6, board: 0.6, lk: 'press.cardsAddress', rk: 'press.cardsAddressR' }),
+          opt({ morale: 0.4, board: -0.5, lk: 'press.cardsBlame', rk: 'press.cardsBlameR' }),
+        ], rng))
+    }
   }
 
   // the new owner has landed: the room wants your first words on him
@@ -1080,8 +1210,29 @@ export function generatePress(state: GameState, rng: Rng) {
     }
   }
 
-  if (candidates.length && rng() < 0.75) {
-    const chosen = candidates[Math.floor(rng() * candidates.length)]
+  // the hat as the old room had it: one question fewer when the true cards
+  // question is one the old room never drew, one more when the old room's
+  // cards question is no longer asked. The draws follow the old hat, so the
+  // stream is the old stream (QA audit MAJ-1). With pressFacts off neither
+  // flag is set and this is 1.9.22's hat: one draw when there are candidates.
+  const oldHat = candidates.length - (newCards ? 1 : 0) + (ghostCards ? 1 : 0)
+  // NOBODY IS ASKED ABOUT WHO HAS GONE (fan report, 2.0.0). Every room above
+  // reads the club's own list, so this should drop nothing; it is the one
+  // place that holds the rule for all of them (suitors, contracts, selection,
+  // form, the office's knocks), and it drops after the questions were built
+  // and numbered, so the dice and the id counter are the old room's. A
+  // question that takes its number from one dropped here still has one.
+  const built = candidates.slice()
+  for (let i = candidates.length - 1; R2.pressFacts && i >= 0; i--) {
+    const c = candidates[i]
+    if (c.playerId != null && typeof c.qv?.player === 'string' && c.qv.player !== '' && !pressPlayerHere(state, c.playerId, club.id)) candidates.splice(i, 1)
+  }
+  const roomRoll = oldHat ? rng() : noRoll(state, 1)
+  if (candidates.length && roomRoll < 0.75) {
+    const chosen = candidates[Math.floor((oldHat ? rng() : noRoll(state, 2)) * candidates.length)]
+    // a question that took no number borrows one from a question not asked
+    // (built, numbered and dropped, as the old room dropped it)
+    if (chosen.id === UNNUMBERED) chosen.id = built.find(c => c !== chosen && c.id !== UNNUMBERED)?.id ?? -state.nextId
     if (!reacted) state.press.push(chosen)
     // the office writes its memo when the man knocks, so that whatever the
     // manager says - or does not say - he is not back next week with the
@@ -1089,7 +1240,7 @@ export function generatePress(state: GameState, rng: Rng) {
     if (!reacted && chosen.topic && chosen.playerId != null) rememberAsk(state, chosen.playerId, chosen.topic)
     // keep press list bounded
     if (state.press.length > 40) state.press = state.press.slice(-40)
-  }
+  } else if (!candidates.length && oldHat && roomRoll < 0.75) rng() // the old room's pick
 
   // ONE ROOM, ONE QUESTION. A live screenshot showed two outlets asking the
   // word-for-word same question in the same week. Whatever pushed it twice,
@@ -1179,6 +1330,13 @@ export function answerPress(state: GameState, pressId: number, optionIndex: numb
   // and an academy decision about a lad who has since left or been promoted
   // by hand is withdrawn the same way
   if (opt.acad && !acadCallLive(state, item)) {
+    state.press = state.press.filter(q => q.id !== item.id)
+    return
+  }
+  // and a question about a man who has left the club since it was asked
+  // (sold, released or loaned out while it sat on the desk): the story has
+  // gone cold, so it is withdrawn, as the room shows it (fan report, 2.0.0)
+  if (pressSubjectGone(state, item)) {
     state.press = state.press.filter(q => q.id !== item.id)
     return
   }

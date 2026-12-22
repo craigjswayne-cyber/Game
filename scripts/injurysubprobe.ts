@@ -236,6 +236,13 @@ console.log('--- 5. nobody on the bench: nobody armed, a man down, play goes on'
     ok(!!li && li.coverId == null, 'the stoppage names no cover, so the sheet arms nobody and has nothing to wait for')
     ok(hit.stop.mine.short >= 1, 'the side plays on a man short')
     while (hit.stop.ctx.tick < 20) { hit.stop.ctx.awaiting = null; hit.stop.ctx.decision = null; stepTick(hit.stop.g, hit.stop.ctx) }
+    // A PENALTY AT THE DEATH HOLDS THE WHISTLE (1.9.19). The engine will not
+    // blow full time over an unanswered kick, by design (control.ts). Whether
+    // the last tick ends on one depends on how the world was dealt, and the
+    // thirteen men added in 1.9.19 dealt one: the probe failed on a match
+    // that was waiting to be answered, not stuck. It answers it, as a
+    // manager would.
+    if (hit.stop.ctx.decision) resolveDecision(hit.stop.g, hit.stop.ctx, 'posts')
     ok(hit.stop.ctx.seg === 3, 'and the match reaches full time')
   }
 }

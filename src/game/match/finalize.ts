@@ -1,6 +1,8 @@
 // The whistles and the final whistle: half time, full time, finalizeMatch,
 // forfeits and knockout records. Split out of matchEngine.ts, which
 // re-exports the public parts.
+import { noteClashPlayed } from '../philclash'
+import { possShare } from './stats'
 import type { Fixture, GameState, MatchEvent, Player } from '../model'
 import { addGrudge, fmtMoney } from '../model'
 import { updateNatRank } from '../natrank'
@@ -21,6 +23,8 @@ import type { SimResult } from './lines'
 import { type LiveCtx, pushLine, userDials } from './live'
 import { FW_POS, teamRatingTerm } from './energy'
 import { matchToll } from '../condition'
+import { bankCompStats } from './compstats'
+import { reportOpener, scorePath } from './scorepath'
 
 /**
  * Simulate the next 4-minute tick. Returns what the clock hit:
@@ -43,9 +47,8 @@ export function blowHalfTime(state: GameState, ctx: LiveCtx) {
     home: teamShort(state, ctx.fx.homeId), away: teamShort(state, ctx.fx.awayId),
     hs: ctx.home.score, ascore: ctx.away.score,
   })
-  const possTotal = ctx.home.poss + ctx.away.poss || 1
   pushLine(state, ctx, 40, 'SUB', null, 'comm.halfTimeNumbers', {
-    hposs: Math.round((ctx.home.poss / possTotal) * 100), aposs: Math.round((ctx.away.poss / possTotal) * 100),
+    hposs: Math.round(possShare(ctx, ctx.home) * 100), aposs: Math.round(possShare(ctx, ctx.away) * 100),
     htries: ctx.home.tries, atries: ctx.away.tries, hpens: ctx.home.pens, apens: ctx.away.pens,
   })
   if (ctx.userSideId) {
@@ -83,6 +86,13 @@ export function blowFullTime(state: GameState, ctx: LiveCtx) {
   finalizeMatch(state, ctx)
 }
 
+/** How far a man's own afternoon has to stand apart from the result before
+ *  the result weighs less on his mark (1.9.19; the reasoning is at the use). */
+const STANDOUT_FROM = 6.0
+const PASSENGER_FROM = 6.0
+const STANDOUT_SPAN = 1.0
+const STANDOUT_SHARE = 0.6
+
 function finalizeMatch(state: GameState, ctx: LiveCtx) {
   const { fx, home, away, rng, detail, derby, isUser } = ctx
   fx.played = true
@@ -95,6 +105,9 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
     hs: home.score, ascore: away.score,
   })
   if (detail) fx.events = ctx.events
+  // a match played under a philosophy clash teaches the squad the plan
+  // (release2 philClashFair, philclash.ts): counted once, here
+  for (const side of [home, away]) noteClashPlayed(state, state.clubs[side.teamId], fx.id, side.starters ? [...side.starters] : side.lineup)
 
   // Test rugby keeps score beyond the scoreboard: the world rankings move
   // (1.9.14, nattest.ts) and the coach's own Test keeps a ledger of it
@@ -187,7 +200,19 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
       // the set-piece verdict lands on the eight who contested it, and on the
       // replacements who came into that contest, but never on a back
       const pack = FW_POS.has(p.pos) ? packEdge : 0
-      const r = clamp(r0 + team + pack + spread, 1, 10)
+      // NOT EVERY MAN IN A BEATEN SIDE HAD A BAD GAME (player report, 3 Dec
+      // 2026: "All players get a match rating under 6. Surely not every
+      // single one of them had a bad game"). Measured over 841 defeats, every
+      // man was under 6.0 in 58% of them, and in 95% of those lost by 21 or
+      // more: the result term moved all twenty-three by the same amount and
+      // was bigger than the difference between them. The man who stood out
+      // in a defeat now carries up to 60% less of it, and the passenger in a
+      // win as much less of the credit. `own`, which feeds form and so
+      // selection, is untouched, as it was.
+      const mine = r0 + spread
+      const apart = team < 0 ? clamp((mine - STANDOUT_FROM) / STANDOUT_SPAN, 0, 1)
+        : team > 0 ? clamp((PASSENGER_FROM - mine) / STANDOUT_SPAN, 0, 1) : 0
+      const r = clamp(r0 + team * (1 - STANDOUT_SHARE * apart) + pack + spread, 1, 10)
       // NOT IN `own`, for the same reason the team term is not: `own` feeds
       // FORM, form drives the auto-picked XV, and the set-piece verdict is a
       // collective one. The first cut of this did put it in form and the effect
@@ -343,6 +368,9 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
     fx.motm = motmId
   }
   ctx.motmId = motmId
+  // what this match added to each man's season, filed under its competition
+  // (1.9.21, compstats.ts): the cup's boards read the cup
+  bankCompStats(state, ctx)
 
   // a debut worth the back page: a new face who scored, took MOTM or
   // simply played out of his skin gets his moment in print
@@ -392,6 +420,13 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
     state.in22 = { season: state.season, v: r.v + us.visits, p: r.p + us.pts, ov: r.ov + them.visits, op: r.op + them.pts, m: r.m + 1 }
   }
 
+  // the lines he heard, kept for the next match he watches (QA audit N3):
+  // this match's and the one before, newest last. Words only.
+  if (detail && isUser && ctx.events.length) {
+    const keys = [...new Set(ctx.events.map(e => e.k).filter((k): k is string => !!k && k.startsWith('comm.')))]
+    state.commHeard = [...(state.commHeard ?? []).slice(-1), keys]
+  }
+
   // the morning paper: a proper match report for every game you took charge of
   if (detail && isUser) {
     const usHome = ctx.userSideId === fx.homeId
@@ -419,13 +454,15 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
     // the same world. Every opener is handed both team names whether its own
     // wording uses them or not, because which one a translation reaches for is
     // the translation's business.
-    const say = (opts: string[]) => opts[Math.floor(rng() * opts.length)]
-    const openerK = margin >= 20 ? say(['news.mrRout1', 'news.mrRout2', 'news.mrRout3'])
-      : margin > 7 ? say(['news.mrComfort1', 'news.mrComfort2', 'news.mrComfort3'])
-      : margin > 0 ? say(['news.mrNarrow1', 'news.mrNarrow2', 'news.mrNarrow3'])
-      : margin === 0 ? say(['news.mrDraw1', 'news.mrDraw2', 'news.mrDraw3'])
-      : margin >= -7 ? say(['news.mrNearMiss1', 'news.mrNearMiss2', 'news.mrNearMiss3'])
-      : say(['news.mrBeaten1', 'news.mrBeaten2', 'news.mrBeaten3'])
+    //
+    // AND THE LINE IS TRUE OF THE MATCH (QA audit MAJ-2, 16 Dec 2026). It was
+    // chosen from the final margin alone, so a win from 8-0 down that was a
+    // point in it at 71' read "Ahead early, managed from there". The family
+    // now comes from the score path (scorepath.ts: a comeback, a lead thrown
+    // away, a late winner or loser, then the margin) and only a line whose
+    // claim holds is drawn. Still exactly one draw on rng, so the world's
+    // stream is the one it was.
+    const openerK = reportOpener(scorePath(ctx.events, usHome, home.score, away.score), rng())
 
     // The report is a column, so it is filed as a _ll list of fragment keys.
     // Where a slot can hold either a name or a word - the ground with no name,
@@ -557,7 +594,7 @@ export function settleForfeit(state: GameState, fx: Fixture, side: 'home' | 'awa
   return { events, motmId: null }
 }
 
-const KO_STAGE = new Set(['R16', 'QF', 'SF', 'BRZ', 'F', 'BAR'])
+const KO_STAGE = new Set(['R16', 'QF', 'SF', 'BRZ', 'F', 'BAR', 'ACC'])
 function koRecords(state: GameState, ctx: LiveCtx) {
   const fx = ctx.fx
   if (!fx.stage || !KO_STAGE.has(fx.stage)) return

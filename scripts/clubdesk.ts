@@ -14,7 +14,7 @@
 import { newGame } from '../src/game/newgame'
 import { processWeekAndAdvance } from '../src/game/season'
 import {
-  agreeFee, agreePreContract, callOffDeal, askingPrice, capBill, capWage, embargoed, executeTransfer, offerRenewalAt,
+  agreeFee, agreePreContract, askingPrice, capBill, capWage, embargoed, executeTransfer, offerRenewalAt,
   personalTermsDemand, seniorsOf, signOnTerms, squadFull, windowOpen, windowShut,
 } from '../src/game/ai'
 import { loanBuyOffer, loanIn, loanOutSummerGain, LOAN_FULL_WEEKS } from '../src/game/loans'
@@ -62,7 +62,7 @@ console.log('--- the transfer window binds the manager as it binds the AI')
   ok(shut.ok, `a bid in week 12 agrees the fee ("${shut.msg}")`)
   const terms = signOnTerms(g, p.id, askingPrice(g, p) * 3, personalTermsDemand(g, p) * 2, 0, false)
   ok(terms.ok && p.clubId !== g.userClubId && terms.msg.includes(tIn('en', 'date.mon0')), `and the terms agree a deal that waits for January ("${terms.msg.slice(0, 90)}")`)
-  callOffDeal(g, p.id)
+  g.pendingDeals = (g.pendingDeals ?? []).filter(d => d.playerId !== p.id)   // the probe clears its own deal; the manager cannot (1.9.20)
   g.week = 30
   ok(windowShut(g) === t('reply.windowShutSummer', openDate(g)), 'after the deadline the shut window names the summer')
   g.week = 25

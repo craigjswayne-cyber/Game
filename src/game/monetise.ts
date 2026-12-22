@@ -39,7 +39,7 @@
  *     stamp - is part of that career's story and travels with it, exactly like
  *     a signing it paid for.)
  */
-import { noteBuyFail, noteBuyTap, noteUse } from './usage'
+import { noteBuyCancel, noteBuyFail, noteBuyTap, noteUse } from './usage'
 
 /** Which build this is.
  *
@@ -1013,7 +1013,7 @@ export function revokeMissing(skus: readonly string[], session = SESSION, now = 
  *  pending payment is left uncounted until the store settles it elsewhere. */
 function noteBuy(sku: string, out: PurchaseOutcome): PurchaseOutcome {
   if (out === 'owned') noteUse('bought')
-  else if (out === 'cancelled') noteUse('buyCancel')
+  else if (out === 'cancelled') { noteUse('buyCancel'); noteBuyCancel(sku) }
   // which product, and the store's kind of "no" in fixed words (1.9.18):
   // the outcome, the shell's cause where it sent one, the bridge's code
   else if (out !== 'pending') noteBuyFail(sku, [out, billingCause(), billingCode()].filter(Boolean).join('/'))

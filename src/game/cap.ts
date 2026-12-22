@@ -1,5 +1,6 @@
+import { R2 } from './release2'
 import { windowOpen } from './window'
-import { userCap } from './grants'
+import { userCap, userWageBudget } from './grants'
 import { LEDGER_WEEKS, fmtMoney, fmtWage, type Club, type GameState, type Player } from './model'
 import { t } from './i18n'
 
@@ -59,8 +60,15 @@ import { t } from './i18n'
  * sport upward and never drops a club into breach for something it did not do.
  */
 
-/** A shade above the median club: most have room, the top of the league does not. */
-const CAP_OVER_MEDIAN = 1.16
+/** A shade above the median club: most have room, the top of the league does not.
+ *  1.145 from 1.16 (12 Dec 2026, owner): on the 2026-27 squads the Premiership's
+ *  biggest spender sat at 94% of a cap at 1.16, with room the rule says the top
+ *  of the league does not have (capprobe wants 95% or more). At 1.145 it is at
+ *  95%. A small economy shift: every division's median-rule cap is about 1.3%
+ *  lower, still floored so nobody opens in breach. 1.14 went further and left
+ *  13 of 123 clubs over the line after five seasons (capprobe's limit 12);
+ *  1.145 leaves 9 (6 at 1.16). */
+export const CAP_OVER_MEDIAN = 1.145
 
 /**
  * At world creation, the richest club in a division sits at most this far up its
@@ -237,12 +245,12 @@ export function swapMarquee(state: GameState, outId: number, inId: number): bool
  */
 /** Cap trimming never cuts a senior squad below this many. */
 const CAP_FLOOR = 23
-function trimToCap(state: GameState, club: Club) {
+export function trimToCap(state: GameState, club: Club, most = 3) {
   const cap = club.leagueId ? state.caps?.[club.leagueId] : null
   if (typeof cap !== 'number' || cap <= 0) return
   const marquee = new Set((club.marquee ?? []).slice(0, MARQUEE_SLOTS))
   let released = 0
-  while (released < 3 && capBill(state, club) > cap) {
+  while (released < most && capBill(state, club) > cap) {
     const seniors = club.players
       .map(id => state.players[id])
       // the men the bill counts (capBill, ai.ts): not the academy, not the two
@@ -257,7 +265,12 @@ function trimToCap(state: GameState, club: Club) {
     // fired: the only brake was the three-a-summer cap (CAP-01, 1.6.5)
     const seniorCount = club.players.filter(id => { const p = state.players[id]; return p && !(p.acad && !p.demoted) }).length
     if (seniorCount <= CAP_FLOOR || !seniors.length) break
-    const going = seniors[0]
+    // NOT THE STARS FIRST (release2 eliteFreeAgents; QA M6): the highest
+    // earner went whoever he was, which put men rated 85 to 92 into the pool
+    // every summer. A board under the cap lets the dearest man outside its
+    // best eight go, and a top man only when nobody else is left to cut.
+    const best8 = R2.eliteFreeAgents ? new Set(seniors.slice().sort((a, b) => b.ca - a.ca).slice(0, 8).map(p => p.id)) : null
+    const going = (best8 && seniors.find(p => !best8.has(p.id))) || seniors[0]
     club.players = club.players.filter(id => id !== going.id)
     club.tactic.lineup = club.tactic.lineup.map(id => (id === going.id ? null : id))
     if (club.captain === going.id) club.captain = null
@@ -417,6 +430,9 @@ export function capWage(_state: GameState, club: { marquee?: number[] }, p: Play
   // a hand-demoted senior still counts (v1.1.18): demotion moves a man to
   // the academy LIST, not out of the wage bill - or the button is a cap dodge
   if (p.acad && !p.demoted) return 0
+  // ...and an academy man lent between AI clubs is still an academy man
+  // (ailoans.ts: he plays as a senior at the borrower, flag held in loanAcad)
+  if (p.loanAcad) return 0
   // a medical joker's wage is outside the cap while he covers (joker.ts):
   // the club still pays him, the cap just does not count him
   if (p.joker != null) return 0
@@ -427,6 +443,22 @@ export function capWage(_state: GameState, club: { marquee?: number[] }, p: Play
   // and still counts in full.
   if (p.loanFrom) return Math.round(p.wage * (p.loanShare ?? 0.5))
   return p.wage
+}
+
+/**
+ * WAGE ROOM, COUNTED THE WAY THE RULE COUNTS IT (1.9.19, player report: "the
+ * weekly wage limit set by the board is in the red by 3.8k").
+ *
+ * Every check that can refuse a signing, a loan or a renewal measures the
+ * wage budget against capBill: seniors only, marquee men and medical jokers
+ * outside it. Four screens measured it against the whole payroll instead,
+ * academy and marquee wages included (the Finances headroom row, the
+ * Transfers chip, the desk's money line and the scout's shortlist), so a club
+ * could read thousands in the red while the rule still had room, and a
+ * manager who named a marquee man saw nothing move. One reading now.
+ */
+export function wageRoom(state: GameState, club: Club): number {
+  return userWageBudget(state, club) - capBill(state, club)
 }
 
 /** The wage bill that counts against the cap - marquee men sit outside it. */

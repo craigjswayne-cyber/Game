@@ -28,7 +28,7 @@ page.setDefaultTimeout(6000)
 await page.addInitScript(() => localStorage.setItem('rm-night', '1'))
 
 const openSettings = async () => {
-  await page.locator('.bottom-nav button[data-group]').nth(1).click()
+  await page.locator('.bottom-nav button[data-group]').first().click()
   await page.waitForSelector('.submenu')
   await page.waitForTimeout(300)
   await page.locator('.submenu-item', { hasText: 'Settings' }).click()
@@ -44,30 +44,24 @@ try {
   await page.goto(`${server.origin}/`)
   await page.waitForSelector('#root >> text=RUGBY')
 
-  // ---- 1. the wizard does not ask any more ----
-  say('\n--- 1. the wizard has one less question')
+  // ---- 1. the wizard asks, once (2.0.0) ----
+  say('\n--- 1. the profile step asks')
   await page.click('text=New Career')
   await page.waitForSelector('text=English Premier Division')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
-  ok(await page.locator('text=The Press Call You').count() === 0,
-    'the new-career wizard no longer asks how the press should refer to you')
+  ok(await page.locator('.pronoun-btn').count() === 2, 'the profile step asks how the press should refer to you')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 20000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')
 
-  // ---- 1b. and Home asks, once (1.9.12) ----
-  // Player report: "the app assumes I am male as a manager". A career started
-  // without the question opens on "he", so Home says so and offers the choice.
-  say('\n--- 1b. Home asks, because the wizard does not')
-  ok(await page.locator('.pronoun-card .pronoun-btn').count() === 2,
-    'a new career on a device that has never answered is asked on Home')
+  ok(await page.locator('.pronoun-card').count() === 0, 'and Home does not ask again')
 
   // ---- 2. Settings asks it, and the career opens on the device's answer ----
   say('\n--- 2. Settings asks it instead')
@@ -152,26 +146,6 @@ try {
   await page.evaluate(() => window.rugbyStore.getState().home())
   await page.waitForTimeout(300)
   ok(await page.locator('.pronoun-card').count() === 0, 'an answer given in Settings means Home does not ask')
-  // a save from before the card, on a device that never answered: Eilidh's
-  await page.evaluate(() => {
-    localStorage.removeItem('rm-mgr-gender')
-    const st = window.rugbyStore.getState()
-    delete st.game.pronounSet
-    st.game.mgrGender = undefined
-    st.touch()
-  })
-  await page.waitForTimeout(300)
-  ok(await page.locator('.pronoun-card').count() === 1, 'a career that never chose is asked')
-  await page.locator('.pronoun-card .pronoun-btn').nth(1).click()
-  await page.waitForTimeout(300)
-  const carded = await state()
-  ok(carded.saved === 'w' && carded.device === 'w', `tapping She on the card sets the save and the device (${carded.saved}/${carded.device})`)
-  ok(await page.locator('.pronoun-card').count() === 0, 'and the card goes')
-  await page.reload()
-  await page.waitForSelector('.bottom-nav', { timeout: 20000 })
-  await page.waitForTimeout(300)
-  ok(await page.locator('.pronoun-card').count() === 0, 'and stays gone after a reload')
-
   // ---- 6. a second career is asked again, men's game included (1.9.13) ----
   // Owner: "make sure the he/she shows for the mens manager too". The device
   // has answered She above; a new men's career opens on that answer and still
@@ -184,11 +158,7 @@ try {
   await page.waitForTimeout(300)
   const second = await page.evaluate(() => ({ g: window.rugbyStore.getState().game.gender ?? 'm', mgr: window.rugbyStore.getState().game.mgrGender }))
   ok(second.g === 'm' && second.mgr === 'w', `a new men's career opens on the device's last answer, She (${JSON.stringify(second)})`)
-  ok(await page.locator('.pronoun-card').count() === 1, 'and Home asks again in that career')
-  await page.locator('.pronoun-card .pronoun-btn').nth(0).click()
-  await page.waitForTimeout(300)
-  ok(await page.evaluate(() => window.rugbyStore.getState().game.mgrGender) === 'm', 'He answers it for this career')
-  ok(await page.locator('.pronoun-card').count() === 0, 'and the card goes')
+  ok(await page.locator('.pronoun-card').count() === 0, 'and Home does not ask: the New Career profile step does (2.0.0)')
 } catch (err) {
   say(`  FAIL  PROBE THREW: ${err.message.split('\n')[0]}`)
   fails++

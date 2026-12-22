@@ -120,6 +120,92 @@ First release.
 ```
 *(236 - and the French version is under `Nouveautés` in the French listing below)*
 
+### What's new (500 max) - v2.0.0, Play version code 85 (confirm 84 is accepted on the Console first)
+
+84 (1.9.21) is the last code submitted. 1.9.22 never shipped; its changes are in 2.0.0. Written 18 Dec 2026. The tactical reads and the Isles XV are deliberately not mentioned (owner, 11 Dec and 21 Nov).
+
+**en-GB, Play and App Store** (494)
+PHASE 2.0: watch your matches in a new 3D view, at grounds that grow with your club. Weather now follows the region and the season: rain, wind, frost and pitch inspections. Team talks show how the room took them, kicks at goal get harder from distance, and every training load has a real trade-off. AI clubs loan young players to each other. Office chats can lift a player or backfire, depending on character. The shop and hospitality boxes pay their way, and the board expects more as you win.
+
+**fr-FR, Play and App Store** (495)
+PHASE 2.0 : suivez vos matchs dans une nouvelle vue 3D, dans des stades qui grandissent avec votre club. La météo suit la région et la saison : pluie, vent, gel et inspections du terrain. Les causeries montrent la réaction du vestiaire, les tirs au but de loin sont plus durs et chaque charge d'entraînement a un vrai prix. Les clubs IA se prêtent leurs jeunes. Un entretien au bureau peut remotiver un joueur ou se retourner contre vous, selon son caractère. Boutique et loges rapportent enfin.
+
+**es-ES, Play and App Store** (486)
+PHASE 2.0: sigue tus partidos en una nueva vista 3D, en estadios que crecen con tu club. El tiempo sigue la región y la estación: lluvia, viento, heladas e inspecciones del campo. Las charlas muestran cómo reacciona el vestuario, los tiros a palos de lejos son más difíciles y cada carga de entrenamiento tiene su precio. Los clubes de la IA se ceden jóvenes. Una charla en el despacho puede animar a un jugador o salir mal, según su carácter. La tienda y los palcos por fin dan dinero.
+
+**it-IT, Play and App Store** (483)
+PHASE 2.0: segui le partite in una nuova vista 3D, in stadi che crescono con il tuo club. Il meteo segue la regione e la stagione: pioggia, vento, gelo e ispezioni del campo. I discorsi mostrano la reazione dello spogliatoio, i calci piazzati da lontano sono più difficili e ogni carico di allenamento ha un prezzo. I club IA si prestano i giovani. Un colloquio in ufficio può caricare un giocatore o ritorcersi contro, secondo il carattere. Negozio e tribune VIP finalmente rendono.
+
+**ja-JP, Play and App Store** (209)
+PHASE 2.0：新しい3Dビューで試合を観戦。スタジアムはクラブとともに成長します。天候は地域と季節に連動し、雨、風、霜、ピッチ検査も。チームトークへのロッカールームの反応が見え、遠い位置からのゴールキックはより難しく。トレーニング負荷にはそれぞれ代償があります。AIクラブ同士が若手をローン移籍。監督室での面談は選手の性格次第で奮起させることも、裏目に出ることも。ショップとホスピタリティ席がしっかり稼ぐように。
+
+**af, Play and App Store** (446)
+PHASE 2.0: kyk jou wedstryde in 'n nuwe 3D-aansig, by velde wat saam met jou klub groei. Die weer volg nou die streek en die seisoen: reën, wind, ryp en veldinspeksies. Spanpraatjies wys hoe die kleedkamer reageer, pale-skoppe van ver af is moeiliker en elke oefenlading het 'n prys. KI-klubs leen jong spelers aan mekaar. Kantoorgesprekke kan 'n speler opbou of terugslaan, na gelang van karakter. Die winkel en onthaalsuites betaal nou hul pad.
+
+### What's new (500 max) - v1.9.21, Play version code 84
+
+83 (1.9.20) was uploaded to both stores on 4 Dec 2026. Players' feedback of 6 to 11 Dec 2026 (rewritten 11 Dec to cover the whole release; the reads of the manager's habits are deliberately not mentioned, owner 11 Dec).
+
+**en-GB, Play and App Store** (468)
+From your feedback: your decisions now change what happens next in a match. Every card has a reason, red cards are back and a sin-binned side plays with 14. AI coaches change their plan during matches. Real 2026-27 squads for the Top 14, Premiership and URC, the real bonus-point rules, and Rugby World's Top 50 as the game's most valuable players. Fairer free agents, fatigue and morale, new youth names, and the board says when it will hear another building request.
+
+**fr-FR, Play and App Store** (499)
+D'après vos retours : vos décisions changent désormais la suite du match. Chaque carton a sa raison, les rouges reviennent et un carton jaune laisse l'équipe à 14. Les entraîneurs adverses changent de plan en cours de match. Effectifs 2026-27 réels du Top 14, de la Premiership et de l'URC, vrais points de bonus et le Top 50 de Rugby World en joueurs les plus chers. Agents libres, fatigue et moral plus justes, nouveaux noms de jeunes, et le conseil dit quand il réécoutera une demande de travaux.
+
+**es-ES, Play and App Store** (488)
+Con vuestros comentarios: tus decisiones cambian ahora lo que pasa después en el partido. Cada tarjeta tiene su motivo, vuelven las rojas y una amarilla deja al equipo con 14. Los entrenadores rivales cambian su plan durante el partido. Plantillas reales 2026-27 del Top 14, la Premiership y el URC, bonus reales y el Top 50 de Rugby World como los más caros. Agentes libres, fatiga y moral más justos, nuevos nombres de canteranos y la junta dice cuándo escuchará otra petición de obras.
+
+**it-IT, Play and App Store** (481)
+Dai vostri commenti: le tue decisioni ora cambiano quello che succede dopo in partita. Ogni cartellino ha un motivo, tornano i rossi e un giallo lascia la squadra in 14. Gli allenatori avversari cambiano piano durante la partita. Rose reali 2026-27 di Top 14, Premiership e URC, punti bonus reali e la Top 50 di Rugby World come giocatori più costosi. Svincolati, fatica e morale più equi, nuovi nomi per i giovani e il consiglio dice quando ascolterà un'altra richiesta di lavori.
+
+**ja-JP, Play and App Store** (216)
+皆さんの声から：あなたの采配が試合のその後の展開を変えるように。カードには必ず理由があり、レッドカードが復活し、シンビン中のチームは14人でプレー。相手監督は試合中に戦い方を変える。トップ14、プレミアシップ、URCの2026-27年の実際のスカッド、実際のボーナスポイント規定、ラグビーワールド誌のトップ50が最も高額な選手に。フリーエージェント、疲労、士気をより公平に、若手の名前を一新、取締役会は次の建設要請を聞く時期を表示。
+
+**af, Play and App Store** (493)
+Uit julle terugvoer: jou besluite verander nou wat volgende in 'n wedstryd gebeur. Elke kaart het 'n rede, rooi kaarte is terug en 'n geel kaart laat die span met 14. Teenstanders se afrigters verander hul plan tydens die wedstryd. Regte 2026-27-spanne vir die Top 14, Premiership en URC, die regte bonuspuntreëls en Rugby World se Top 50 as die duurste spelers. Regverdiger vrye agente, moegheid en moraal, nuwe name vir jong spelers, en die Raad sê wanneer hy weer 'n bouversoek sal aanhoor.
+
+### What's new (500 max) - v1.9.20, Play version code 83
+
+1.9.19 (code 82) was never uploaded (owner, 3 Dec 2026), so this is the text for everything in both.
+
+**en-GB, Play and App Store** (496)
+From your feedback: ask the board for a bigger wage budget. Key players no longer complain about games they could not have played. A player who stands out in a defeat gets a fair rating. The five attack styles are now evenly matched. Loans are capped at four and matched to your squad. Promotion and relegation in the women's leagues. Prize money by division. National coaches hire three assistants and get a monthly form report. New league: the Welsh Super Division, ten clubs with real players.
+
+**fr-FR, Play and App Store** (498)
+D'après vos retours : demandez au conseil un plus gros budget salarial. Les joueurs clés ne se plaignent plus de matchs qu'ils ne pouvaient pas jouer. Une note juste pour qui brille dans une défaite. Les cinq styles d'attaque se valent désormais. Quatre prêts au maximum, adaptés à votre effectif. Promotion et relégation chez les féminines. Primes selon la division. Les sélectionneurs nomment trois adjoints et reçoivent un point de forme mensuel. Nouveau : la Super Division galloise, dix clubs.
+
+**es-ES, Play and App Store** (496)
+Con vuestros comentarios: pide a la junta más presupuesto salarial. Los jugadores clave ya no se quejan por partidos que no podían jugar. Quien destaca en una derrota recibe una nota justa. Los cinco estilos de ataque están ahora igualados. Máximo de cuatro cedidos, ajustados a tu plantilla. Ascensos y descensos en las ligas femeninas. Premios según la división. Los seleccionadores nombran tres ayudantes y reciben un informe mensual de forma. Nueva liga: la Superdivisión galesa, diez clubes.
+
+**it-IT, Play and App Store** (491)
+Dai vostri commenti: chiedi al consiglio più budget ingaggi. I giocatori chiave non si lamentano più per partite che non potevano giocare. Chi si distingue in una sconfitta riceve un voto giusto. I cinque stili d'attacco ora si equivalgono. Massimo quattro prestiti, adatti alla tua rosa. Promozioni e retrocessioni nei campionati femminili. Premi in base alla divisione. I ct nominano tre assistenti e ricevono un rapporto mensile sulla forma. Nuovo: la Super Divisione gallese, dieci club.
+
+**ja-JP, Play and App Store** (235)
+皆さんの声から：取締役会に給与予算の増額を願い出られるように。主力選手が出場できなかった試合について不満を言う問題を修正。敗戦でも活躍した選手には正当な評価点が付く。5つのアタックスタイルの強さを揃えた。レンタルは同時に4人まで、自チームの実力に近い選手が対象に。女子リーグに昇格と降格を導入。賞金をディビジョンごとに調整。代表監督は3人のアシスタントを任命でき、毎月選手の近況報告が届く。新リーグ「ウェールズ・スーパーディビジョン」（実在選手を含む10クラブ）を追加。
+
+**af, Play and App Store** (496)
+Uit julle terugvoer: vra die Raad vir 'n groter salarisbegroting. Sleutelspelers kla nie meer oor wedstryde wat hulle nie kon speel nie. 'n Speler wat in 'n nederlaag uitblink, kry 'n regverdige punt. Die vyf aanvalstyle is nou gelyk. Hoogstens vier spelers op lening, naby jou groep se vlak. Bevordering en degradering in die vroueligas. Prysgeld volgens afdeling. Nasionale afrigters stel drie assistente aan en kry 'n maandelikse vormverslag. Nuwe liga: die Walliese Superafdeling, tien klubs.
+
+### What's new (500 max) - v1.9.19 (never uploaded; kept for the record), Play version code 82 (confirm 81 is accepted on the Console first)
+
+**en-GB, Play and App Store** (495)
+From your feedback: ask the board for a bigger wage budget. Key players no longer complain about games they could not have played. A player who stands out in a defeat gets a fair rating. Loans are capped at four and matched to your squad. Lower-league sides are no longer out-coached. Promotion and relegation in the women's leagues. Prize money by division. National coaches hire three assistants and get a monthly form report. New league: the Welsh Super Division, ten clubs with real players.
+
+**fr-FR, Play and App Store** (491)
+D'après vos retours : demandez au conseil un budget salarial plus important. Les joueurs clés ne se plaignent plus de matchs qu'ils ne pouvaient pas jouer. Un joueur qui brille dans une défaite reçoit une note juste. Quatre prêts au maximum, adaptés au niveau de votre effectif. Promotion et relégation dans les championnats féminins. Primes selon la division. Les sélectionneurs nomment trois adjoints et reçoivent un point de forme mensuel. Nouveau : la Super Division galloise, dix clubs.
+
+**es-ES, Play and App Store** (476)
+Con vuestros comentarios: pide a la junta más presupuesto salarial. Los jugadores clave ya no se quejan por partidos que no podían jugar. Quien destaca en una derrota recibe una nota justa. Máximo de cuatro cedidos, ajustados al nivel de tu plantilla. Ascensos y descensos en las ligas femeninas. Premios según la división. Los seleccionadores nombran tres ayudantes y reciben un informe mensual de forma. Nueva liga: la Superdivisión galesa, diez clubes con jugadores reales.
+
+**it-IT, Play and App Store** (489)
+Dai vostri commenti: chiedi al consiglio più budget ingaggi. I giocatori chiave non si lamentano più per partite che non potevano giocare. Chi si distingue in una sconfitta riceve un voto giusto. Massimo quattro prestiti, adatti al livello della tua rosa. Promozioni e retrocessioni nei campionati femminili. Premi in base alla divisione. I ct nominano tre assistenti e ricevono un rapporto mensile sulla forma. Nuovo campionato: la Super Divisione gallese, dieci club con giocatori reali.
+
+**ja-JP, Play and App Store** (216)
+皆さんの声から：取締役会に給与予算の増額を願い出られるように。主力選手が出場できなかった試合について不満を言う問題を修正。敗戦でも活躍した選手には正当な評価点が付く。レンタルは同時に4人まで、自チームの実力に近い選手が対象に。女子リーグに昇格と降格を導入。賞金をディビジョンごとに調整。代表監督は3人のアシスタントを任命でき、毎月選手の近況報告が届く。新リーグ「ウェールズ・スーパーディビジョン」（実在選手を含む10クラブ）を追加。
+
+**af, Play and App Store** (480)
+Uit julle terugvoer: vra die Raad vir 'n groter salarisbegroting. Sleutelspelers kla nie meer oor wedstryde wat hulle nie kon speel nie. 'n Speler wat in 'n nederlaag uitblink, kry 'n regverdige punt. Hoogstens vier spelers op lening, naby jou groep se vlak. Bevordering en degradering in die vroueligas. Prysgeld volgens afdeling. Nasionale afrigters stel drie assistente aan en kry 'n maandelikse vormverslag. Nuwe liga: die Walliese Superafdeling, tien klubs met regte spelers.
+
 ### What's new (500 max) - v1.9.18, Play version code 81 (confirm 80 is accepted on the Console first)
 
 **en-GB, Play and App Store** (468)
@@ -1789,7 +1875,7 @@ Clubs masculins et féminins
 ### Texte promotionnel (170)
 
 ```
-Libérez un joueur, il reviendra peut-être marquer contre vous. Gestion de rugby à XV : 171 clubs masculins et féminins, jouable hors ligne, sans compte.
+Libérez un joueur, il reviendra peut-être marquer contre vous. Gestion de rugby à XV : 187 clubs masculins et féminins, jouable hors ligne, sans compte.
 ```
 *(152)*
 
@@ -2019,7 +2105,7 @@ Clubes masculinos y femeninos
 ### Texto promocional (170)
 
 ```
-Da la baja a un jugador y puede que vuelva para marcarte un ensayo. Gestión de rugby XV a fondo: 171 clubes masculinos y femeninos, sin conexión y sin cuenta.
+Da la baja a un jugador y puede que vuelva para marcarte un ensayo. Gestión de rugby XV a fondo: 187 clubes masculinos y femeninos, sin conexión y sin cuenta.
 ```
 *(158)*
 
@@ -2110,7 +2196,7 @@ Club maschili e femminili
 ### Testo promozionale (170)
 
 ```
-Svincola un giocatore e magari tornerà a segnarti contro. Un manageriale di rugby a 15 profondo: 171 club tra maschile e femminile, giocabile offline, senza account.
+Svincola un giocatore e magari tornerà a segnarti contro. Un manageriale di rugby a 15 profondo: 187 club tra maschile e femminile, giocabile offline, senza account.
 ```
 *(165)*
 
@@ -2201,7 +2287,7 @@ PHASE: Rugby Manager
 ### プロモーションテキスト（170）
 
 ```
-放出した選手が、敵としてトライを決めに戻ってくるかもしれない。男女171クラブを収録した本格派のラグビー監督ゲーム。オフラインで遊べて、アカウントも不要です。
+放出した選手が、敵としてトライを決めに戻ってくるかもしれない。男女187クラブを収録した本格派のラグビー監督ゲーム。オフラインで遊べて、アカウントも不要です。
 ```
 *(79)*
 

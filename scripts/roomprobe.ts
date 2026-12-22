@@ -290,6 +290,11 @@ console.log('\n--- 7. the final week of an injury: rest, or bring him back early
   for (const q of g.press) if (!q.answered) q.answered = true
   const club = g.clubs[g.userClubId]
   const p = g.players[club.tactic.lineup[3]!]
+  // HE IS THE ONLY MAN A WEEK FROM FIT (1.9.19). The office brings one return
+  // a week, the best player first, and on a world re-dealt by new squad data
+  // a better man at the club was really injured and due back the same week:
+  // the scene went to him, rightly, and every check below read it as missing.
+  for (const id of club.players) { const q = g.players[id]; if (q && q.id !== p.id && q.injury?.until === g.week + 2) q.injury.until += 1 }
   p.injury = { desc: 'hamstring strain', dk: 'injury.hamstring', until: g.week + 2, weeks: 4 }
   p.stats.starts = Math.max(3, p.stats.starts)
   roomTidy(g)
@@ -372,11 +377,25 @@ console.log('\n--- 7b. a signing in his position: the starter wants assurances\n
       // name first (as this did) emptied the shirt, and the starter was
       // picked back into it at kick-off
       const si = sheet.indexOf(s.id)
-      if (si >= 0) {
+      if (si >= 0 && si < 15) {
         const ni = sheet.indexOf(n.id)
         if (ni >= 0) sheet[ni] = null
         sheet[si] = n.id
+      } else if (si >= 15) {
+        // AND OFF THE BENCH (1.9.20). Once the signing had the shirt the
+        // starter was named among the replacements, and the lines above then
+        // moved the signing down to his seat and left the shirt empty: he
+        // played twice from there on a re-dealt world and the promise was
+        // kept. Another fit senior takes the seat.
+        const named = new Set(sheet.filter((x): x is number => x != null))
+        const cover = P.clubs[P.userClubId].players.map(id => P.players[id])
+          .find(q => q && !q.acad && !q.injury && !q.natSquad && !named.has(q.id) && q.id !== s.id)
+        sheet[si] = cover ? cover.id : null
       }
+      // AND THE SIGNING STAYS FIT (1.9.20): on a re-dealt world he was hurt
+      // for three of the eight weeks, the sheet's own repair gave the shirt
+      // back to the starter, and the promise was kept by accident
+      P.players[n.id].injury = null
       for (const q of P.press) if (!q.answered) q.answered = true
       processWeekAndAdvance(P)
     }

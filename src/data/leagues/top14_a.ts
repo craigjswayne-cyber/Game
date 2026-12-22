@@ -12,7 +12,8 @@ export const TOP14_A: RawClub[] = [
       { name: 'Cyril Baille', pos: 'LP', age: 32, nat: 'FRA', q: 89, intl: true },
       { name: 'Rodrigue Neti', pos: 'LP', age: 30, nat: 'FRA', q: 78, intl: true },
       { name: "David Ainu'u", pos: 'LP', alt: ['TP'], age: 25, nat: 'USA', q: 75, intl: true },
-      { name: 'Julien Marchand', pos: 'HK', age: 30, nat: 'FRA', q: 86, intl: true },
+      // Rugby World Top 50 (24 Nov 2026) #49: q 86 to 87 (owner, 11 Dec)
+      { name: 'Julien Marchand', pos: 'HK', age: 30, nat: 'FRA', q: 87, intl: true },
       { name: 'Peato Mauvaka', pos: 'HK', age: 28, nat: 'FRA', q: 89, intl: true },
       { name: 'Guillaume Cramont', pos: 'HK', age: 26, nat: 'FRA', q: 71 },
       { name: 'Dorian Aldegheri', pos: 'TP', age: 32, nat: 'FRA', q: 81, intl: true },
@@ -21,7 +22,8 @@ export const TOP14_A: RawClub[] = [
       { name: 'Thibaud Flament', pos: 'LK', age: 28, nat: 'FRA', q: 88, intl: true },
       { name: 'Joshua Brennan', pos: 'LK', age: 24, nat: 'FRA', q: 75 },
       { name: 'Alexandre Roumat', pos: 'N8', alt: ['LK'], age: 28, nat: 'FRA', q: 83, intl: true },
-      { name: 'Jack Willis', pos: 'FL', age: 28, nat: 'ENG', q: 88, intl: true },
+      // Rugby World Top 50 (24 Nov 2026) #1: q 88 to 93 (owner, 11 Dec)
+      { name: 'Jack Willis', pos: 'FL', age: 28, nat: 'ENG', q: 93, intl: true },
       { name: 'François Cros', pos: 'FL', age: 31, nat: 'FRA', q: 86, intl: true },
       { name: 'Anthony Jelonch', pos: 'FL', alt: ['N8'], age: 29, nat: 'FRA', q: 85, intl: true },
       { name: 'Théo Ntamack', pos: 'N8', alt: ['FL'], age: 25, nat: 'FRA', q: 68 },
@@ -64,7 +66,8 @@ export const TOP14_A: RawClub[] = [
       { name: 'Bastien Vergnes-Taillefer', pos: 'FL', age: 28, nat: 'FRA', q: 72 },
       { name: 'Tevita Tatafu', pos: 'N8', age: 29, nat: 'TGA', q: 77, intl: true },
       { name: 'Marko Gazzotti', pos: 'N8', alt: ['FL'], age: 21, nat: 'FRA', q: 76, intl: true },
-      { name: 'Maxime Lucu', pos: 'SH', age: 32, nat: 'FRA', q: 85, gk: true, intl: true },
+      // Rugby World Top 50 (24 Nov 2026) #18: q 85 to 89 (owner, 11 Dec)
+      { name: 'Maxime Lucu', pos: 'SH', age: 32, nat: 'FRA', q: 89, gk: true, intl: true },
       { name: 'Yann Lesgourgues', pos: 'SH', age: 24, nat: 'FRA', q: 71 },
       { name: 'Matthieu Jalibert', pos: 'FH', age: 26, nat: 'FRA', q: 89, gk: true, intl: true },
       { name: 'Matéo Garcia', pos: 'FH', age: 22, nat: 'FRA', q: 63 },
@@ -170,7 +173,8 @@ export const TOP14_A: RawClub[] = [
       { name: 'David Ribbans', pos: 'LK', age: 30, nat: 'ENG', q: 78, intl: true },
       { name: "Brian Alainu'uese", pos: 'LK', age: 31, nat: 'SAM', q: 72, intl: true },
       { name: 'Matthias Halagahu', pos: 'LK', age: 22, nat: 'FRA', q: 69 },
-      { name: 'Charles Ollivon', pos: 'FL', alt: ['N8'], age: 32, nat: 'FRA', q: 86, intl: true },
+      // Rugby World Top 50 (24 Nov 2026) #46: q 86 to 87 (owner, 11 Dec)
+      { name: 'Charles Ollivon', pos: 'FL', alt: ['N8'], age: 32, nat: 'FRA', q: 87, intl: true },
       { name: 'Esteban Abadie', pos: 'FL', age: 28, nat: 'FRA', q: 76, intl: true },
       { name: 'Facundo Isa', pos: 'N8', age: 32, nat: 'ARG', q: 78, intl: true },
       { name: 'Selevasio Tolofua', pos: 'N8', alt: ['FL'], age: 28, nat: 'FRA', q: 73, intl: true },
@@ -180,7 +184,8 @@ export const TOP14_A: RawClub[] = [
       { name: 'Ihaia West', pos: 'FH', age: 33, nat: 'NZL', q: 72 },
       { name: "Duncan Paia'aua", pos: 'CE', age: 30, nat: 'AUS', q: 74 },
       { name: 'Mathis Ferté', pos: 'CE', alt: ['FB'], age: 21, nat: 'FRA', q: 67 },
-      { name: 'Jiuta Wainiqolo', pos: 'WG', age: 26, nat: 'FIJ', q: 84, intl: true },
+      // Rugby World Top 50 (24 Nov 2026) #35: q 84 to 87 (owner, 11 Dec)
+      { name: 'Jiuta Wainiqolo', pos: 'WG', age: 26, nat: 'FIJ', q: 87, intl: true },
       { name: 'Gabin Villière', pos: 'WG', age: 29, nat: 'FRA', q: 79, intl: true },
       { name: 'Gaël Dréan', pos: 'WG', age: 24, nat: 'FRA', q: 70 },
       { name: 'Melvyn Jaminet', pos: 'FB', age: 26, nat: 'FRA', q: 78, intl: true },

@@ -14,13 +14,14 @@
  *      opens the first goes through and the second falls through, with the
  *      reason in the inbox
  *   4. a bid accepted while shut is an agreed sale that completes on opening
- *   5. a deal can be called off, and an agreed deal survives a save reload
+ *   5. an agreed deal survives a save reload, and cannot be called off (1.9.20)
  *
  * Run: npx vite-node scripts/dealwindowprobe.ts
  */
 import { newGame } from '../src/game/newgame'
 import { processWeekAndAdvance } from '../src/game/season'
-import { agreeFee, askingPrice, callOffDeal, pendingDeal, personalTermsDemand, respondToOffer, signOnTerms, windowOpen } from '../src/game/ai'
+import { agreeFee, askingPrice, pendingDeal, personalTermsDemand, respondToOffer, signOnTerms, windowOpen } from '../src/game/ai'
+import * as aiModule from '../src/game/ai'
 import { migrate } from '../src/game/save'
 import type { GameState, Player } from '../src/game/model'
 import { ok, done } from './lib/probe'
@@ -67,15 +68,11 @@ g.offers.push({ id: g.nextId++, playerId: mine.id, fromClubId: bidder.id, toClub
 const sold = respondToOffer(g, g.offers[g.offers.length - 1].id, true)
 ok(pendingDeal(g, mine.id)?.kind === 'sell' && mine.clubId === user.id, `the sale is agreed and he stays until the window opens: "${sold.slice(0, 70)}"`)
 
-console.log('\n--- 5. called off, and kept across a save\n')
+console.log('\n--- 5. kept across a save, and no way out\n')
 const reloaded = migrate(structuredClone(g))
 ok((reloaded.pendingDeals ?? []).length === 3, `three agreed deals survive a save reload (${(reloaded.pendingDeals ?? []).length})`)
-const spare = targets.find(p => p.id !== a.id && p.id !== b.id && askingPrice(g, p) <= user.budget)!
-agreeFee(g, spare.id, askingPrice(g, spare))
-signOnTerms(g, spare.id, askingPrice(g, spare), Math.round(personalTermsDemand(g, spare) * 1.05), 0, false)
-const had = !!pendingDeal(g, spare.id)
-callOffDeal(g, spare.id)
-ok(had && !pendingDeal(g, spare.id), 'a deal can be called off')
+// 1.9.20, owner ruling of 4 Dec: an agreed transfer stands. The manager has no way to call one off.
+ok(!('callOffDeal' in aiModule), 'there is no way to call an agreed deal off')
 
 console.log('\n--- 3. the window opens\n')
 const before = new Set(g.news.map(n => n.id))

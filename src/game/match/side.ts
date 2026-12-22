@@ -2,12 +2,13 @@
 // Split out of matchEngine.ts, which re-exports the public parts.
 import type { Contest } from '../contest'
 import type { BenchSplit } from '../bench'
-import type { SideStyle } from '../styles'
+import type { AtkStyle, DefStyle, SideStyle } from '../styles'
+import type { AiAdapt } from './aiadapt'
 import type { Units } from './selection'
 import type { MoveInPlay } from './commentary'
 import type { DayUnit } from './day'
 import type { LiveCtx } from './live'
-import type { GameState } from '../model'
+import type { GameState, Weather } from '../model'
 
 /** In-match multipliers that must outlive a unit recompute. */
 export interface SideMods {
@@ -106,7 +107,53 @@ export function layer(side: SideCtx, k: keyof SideMods, m: number) {
   else side.units[k] *= m
 }
 
+/** the part of a side applyModifiers writes, kept for the sky's rebuilds (field.ts) */
+/** the fit of the men in the shirts to the styles, kept until either changes (setup.ts) */
+export interface StyFit { atk: AtkStyle; def: DefStyle; shirts: (number | null)[]; atkFit: number; defFit: number }
+
+export interface ModsSnap {
+  /** the inputs it was made from: the weather word and the match's own layers */
+  w: Weather | null; mods: SideMods; refPenF?: number; defOver?: SideCtx['defOver']; atkOver?: SideCtx['atkOver']
+  units: Units
+  goalBonus: number; tempoF: number; drainF: number; cardRisk: number; aggF: number; penRisk: number
+  styleMisfit?: number; ruckSecure?: number; ruckContest?: number; handsF?: number
+  sty?: SideStyle; styFit?: StyFit
+}
+
+/**
+ * WHAT A REBUILD NEED NOT WORK OUT AGAIN (2.0.0, perfprobe). A side's units are
+ * rebuilt in full every time its personnel change, about seven times a side a
+ * match, and each rebuild worked out every shirt's factors from scratch: the
+ * man's condition, form and sharpness, his match-day wobble (two hashes and a
+ * generator), his worth in that shirt, and the partnerships' familiarity
+ * (string keys into the chemistry table). None of those moves during a match:
+ * a man's condition, form and sharpness are written at full time, the
+ * chemistry at kick-off, before the first rebuild. So they are kept here, per
+ * (man, shirt) and per pair, and the rebuild multiplies the same numbers in
+ * the same order: the units are the same to the bit (resultsgolden,
+ * release2probe). Keyed on the team talk and the day's partnerships it was
+ * filled under, so a talk heard at half-time starts it afresh.
+ */
+export interface UnitsMemo {
+  talk: Map<number, number> | undefined
+  chemToday: Set<string> | undefined
+  /** per man and shirt (id * 16 + shirt): condition, form, sharpness, wobble, shirt factor */
+  shirt: Map<number, readonly [number, number, number, number, number]>
+  /** per pair (the lower id * 2^26 + the higher): matches started together, less today's */
+  chem: Map<number, number>
+}
+
 export interface SideCtx {
+  /** what a full rebuild worked out once and can read again this match
+   *  (selection.ts UnitsMemo, field.ts recomputeSideUnits) */
+  unitsMemo?: UnitsMemo
+  /** this side's coaching baseline (coaching.ts clubCoaching), read once a match */
+  coachF?: number
+  /** the raw units of the last full rebuild (field.ts), for the sky's own rebuilds */
+  baseUnits?: SideCtx['units']
+  /** what applyModifiers made of baseUnits, by the weather word and the
+   *  match's own layers (field.ts skyUnits); emptied on every full rebuild */
+  modsMemo?: ModsSnap[]
   teamId: string
   lineup: (number | null)[]
   units: Units
@@ -228,8 +275,24 @@ export interface SideCtx {
   repF?: number
   /** how many times a REACTIVE dugout has changed its picture (max 2) */
   reacted?: number
+  /** THE AI COACH'S PLAN IN THE MATCH (1.9.21, aiadapt.ts): what he has
+   *  changed and what he has seen. Absent until his first look, and on every
+   *  side the manager coaches. */
+  adapt?: AiAdapt
+  /** a defence the AI coach has switched to during the match, read by
+   *  applyModifiers over his own (aiadapt.ts counter) */
+  defOver?: DefStyle
+  /** an attack an AI underdog chose for this match against the favourite's defence (begin.ts underdogPlan) */
+  atkOver?: AtkStyle
+  /** how many kicks from hand the side puts in, against its dials (aiadapt.ts:
+   *  a side chasing the game kicks less, one protecting a lead more) */
+  kickF?: number
   /** an active Head Injury Assessment: who went off, who covers, verdict due */
   hia?: { pid: number; subId: number; failed: boolean; returnTick: number; upTo?: number; atTick?: number }
+  /** HIA stand-ins who went back to the bench when the assessed man passed
+   *  (1.9.21, player feedback). Law 3: a temporary replacement has not been
+   *  replaced, so he may still come on. Cleared when he does. */
+  hiaStood?: Set<number>
   /** THE LAST INJURY STOPPAGE, as the engine resolved it (owner, round 6):
    *  who went down, who the assistant sent on (null when nobody could go on)
    *  and where the stoppage's own lines end in ctx.events. The injury sheet
@@ -321,13 +384,15 @@ export interface SideCtx {
    *  Test side), which the style arithmetic reads as neutral. */
   sty?: SideStyle
   /** the style fits, kept against the shirts and styles they were scored on */
-  styFit?: { k: string; atkFit: number; defFit: number }
+  styFit?: StyFit
   /** turnovers this side's defence won through its style, and how many of
    *  its own ticks it lost the ball in (styleprobe reads both) */
   styTurnWon?: number
   /** the ball this side lost in its own ticks that came to nothing (the
    *  half-time read counts it) */
   styTurnLost?: number
+  /** of those, the balls lost at the goal-line siege (siege.ts) */
+  siegeTurnLost?: number
   /** its backs' sure hands (habits.ts): a multiplier on the chance a tick
    *  that comes to nothing is turned over, 1 for an average side */
   handsF?: number
@@ -337,6 +402,16 @@ export interface SideCtx {
   /** the tries this side has gone over for, stood or not, which keys the
    *  forward-pass hash; and how many the TMO ruled out or let stand for one */
   tryCalls?: number
+  /** the minute this side last kicked from hand inside the opposition 22
+   *  (kickplay.ts), so the TMO can ask about offside at the kick in a try's
+   *  build-up only when there was a kick (1.9.21) */
+  atkKickMin?: number
+  /** the corner calls this side has made this match, which keys the hash
+   *  that picks how each is played (scoring.ts cornerPlay, 1.9.21) */
+  cornerCalls?: number
+  /** the goal-line sieges this side has laid this match (siege.ts), which
+   *  keys each one's dice */
+  siegeN?: number
   fwdRuledOut?: number
   fwdStood?: number
   /** a man taken off under Law 3 while a front-rower sits a yellow, back on
@@ -501,4 +576,13 @@ export function personnelKey(side: SideCtx): number {
   let set = side.onPitch.size
   for (const id of side.onPitch) set = (set + Math.imul(id ^ (id >>> 7), 0x9e3779b1)) | 0
   return (h ^ Math.imul(set, 0x85ebca6b)) | 0
+}
+
+/** Has this man been replaced, so he may not come on again? Anyone who has
+ *  played has a rating, except an HIA stand-in sent back to the bench when the
+ *  man he covered passed his assessment (Law 3, temporary replacement: player
+ *  feedback 11 Dec, "if the player passes, the one who came on can't come
+ *  back on"). */
+export function usedUp(side: Pick<SideCtx, 'ratings' | 'hiaStood'>, id: number): boolean {
+  return side.ratings.has(id) && !side.hiaStood?.has(id)
 }

@@ -118,9 +118,16 @@ for (const seed of seeds) {
       // in the probe. (One rating per player per week: a club plays once a week, so
       // a second match in the same week would be missed here, and that is the one
       // known limit of this measurement.)
+      // ONLY GAMES IN THIS LEAGUE (18 Dec 2026): since AI clubs lend young men
+      // to each other (release2 aiLoans), a man can play part of a window for a
+      // league club and the rest on loan in another league. The award is this
+      // league's, so a game for a club outside it is not counted.
+      const lgNow = g.clubs[g.userClubId]?.leagueId
+      const tableNow = lgNow && g.comps[lgNow]?.type === 'league' ? new Set(g.comps[lgNow].table.map(r => r.teamId)) : null
       for (const p of Object.values(g.players)) {
         if (p.lastR == null) continue
         if (p.stats.apps <= (appsBefore.get(p.id) ?? 0)) continue
+        if (tableNow && (!p.clubId || !tableNow.has(p.clubId))) continue
         const e = win.get(p.id) ?? { sum: 0, apps: 0 }
         e.sum += p.lastR; e.apps += 1
         win.set(p.id, e)

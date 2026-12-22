@@ -50,7 +50,7 @@ try {
   await page.click('.filter-sheet .btn.ghost:has-text("Reset")')
   await page.waitForTimeout(200)
   ok(!(await page.locator('.fs-toggle:has-text("Within my budget") input').isChecked()), 'Reset clears it')
-  await page.selectOption('.filter-sheet select', 'loan')
+  await page.selectOption('#fs-deal', 'loan')
   await page.waitForTimeout(200)
   ok(await page.locator('.fs-toggle:has-text("Within my budget")').count() === 0, 'and it is not offered for loans')
 } catch (e) {

@@ -56,11 +56,26 @@ const g = newGame('northampton', 'Legs', 7)
   ok(Math.min(...after) >= 48,
     `no man leaves a friendly under 48% (${Math.round(Math.min(...after))})`)
   ok(Math.min(...after) < 100, 'but the run-out cost something - legs are real')
+  const newsBefore = g.news.length
   processWeekAndAdvance(g)
-  const next = xv.map(id => g.players[id]!.cond)
-  ok(Math.min(...next) >= 68,
-    `a week later the same XV is fit to pick (${Math.round(Math.min(...next))}%)`)
-  ok(xv.filter(id => g.players[id]!.cond < 62).length === 0,
+  // ILLNESS IS NOT TIREDNESS (owner, 13 Dec 2026, 11:41: "Test ignores ill
+  // players"). The training-ground bug (gossip.ts sicknessSweep, about 4.5% a
+  // week) takes 12 to 22 off two to four men. When it lands the week after
+  // the friendly it reads as legs that never came back, which is not what
+  // this section measures. The men it named are left out; the rest of the XV
+  // is held to the same bar as before.
+  const ill = new Set<string>()
+  for (const n of g.news.slice(newsBefore)) {
+    if (!/^news\.wBug\d$/.test(n.k ?? '')) continue
+    for (const name of String(n.v?.names ?? '').split(', ')) if (name) ill.add(name)
+  }
+  const lastName = (id: number) => g.players[id]!.name.split(' ').slice(-1)[0]
+  const well = xv.filter(id => !ill.has(lastName(id)))
+  if (ill.size) console.log(`  (the training-ground bug hit ${[...ill].join(', ')}; left out of the next two checks)`)
+  const next = well.map(id => g.players[id]!.cond)
+  ok(well.length >= 11 && Math.min(...next) >= 68,
+    `a week later the same XV is fit to pick (${Math.round(Math.min(...next))}%, ${well.length} of ${xv.length} not ill)`)
+  ok(well.filter(id => g.players[id]!.cond < 62).length === 0,
     'and nobody is sitting under the rotation flag')
 }
 

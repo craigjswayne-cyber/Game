@@ -93,6 +93,12 @@ export function handleContracts(state: GameState, rng: Rng, rooms: Map<string, n
     const w = club.players.map(id => state.players[id]).filter(p => p && !p.acad).map(p => p.wage).sort((a, b) => a - b)
     middles.set(club.id, w[Math.floor(w.length / 2)] ?? 0)
   }
+  // each AI club's best 23 seniors by rating: its first-team men
+  const keyMen = new Map<string, Set<number>>()
+  for (const club of Object.values(state.clubs)) {
+    keyMen.set(club.id, new Set(club.players.map(id => state.players[id]).filter(p => p && !p.acad)
+      .sort((a, b) => b.ca - a.ca || a.id - b.id).slice(0, 23).map(p => p.id)))
+  }
   for (const p of Object.values(state.players)) {
     if (p.clubId && p.contractEnds < state.season + 1) {
       const club = state.clubs[p.clubId]
@@ -101,7 +107,16 @@ export function handleContracts(state: GameState, rng: Rng, rooms: Map<string, n
       // that cannot pay keeps fewer of its dear men. The draw is unchanged.
       const rate = club && p.clubId !== state.userClubId ? aiPayRate(state, club, rooms.get(club.id)) : 1
       const dear = !!club && p.wage > (middles.get(club.id) ?? Infinity)
-      if (p.clubId !== state.userClubId && rng() < 0.5 * (dear ? rate : 1)) {
+      // A CLUB KEEPS ITS BEST (1.9.21, feedback 8 Dec: an England fly-half a
+      // free agent in season one). The coin was a half for everybody, so half
+      // the world's stars out of contract walked every summer, and a board
+      // that does not let its first-team men or its internationals go was the
+      // exception. A man in the club's best 23, or a current international,
+      // is now kept nine times in ten, a little less at a board that cannot
+      // pay. Same draw, same place: only the odds moved.
+      const key = !!club && (keyMen.get(club.id)?.has(p.id) || p.sq26 || (p.caps ?? 0) >= 5)
+      const odds = key ? 0.9 * Math.max(0.7, rate) : 0.5 * (dear ? rate : 1)
+      if (p.clubId !== state.userClubId && rng() < odds) {
         // quiet AI renewal
         p.contractEnds = state.season + 2
         p.wage = rate < 1 ? aiRenewalWage(p, rate) : playerWage(p.ca, p.age)

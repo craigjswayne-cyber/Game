@@ -19,7 +19,8 @@ export const PREM_B: RawClub[] = [
       { name: 'Will Hurd', pos: 'TP', age: 24, nat: 'SCO', q: 72 },
       { name: 'Tarek Haffar', pos: 'TP', age: 23, nat: 'ENG', q: 64 },
       { name: 'Archie van der Flier', pos: 'TP', age: 22, nat: 'IRE', q: 62 },
-      { name: 'Ollie Chessum', pos: 'LK', alt: ['FL'], age: 25, nat: 'ENG', q: 87, intl: true },
+      // Rugby World Top 50 (24 Nov 2026) #21: q 87 to 88 (owner, 11 Dec)
+      { name: 'Ollie Chessum', pos: 'LK', alt: ['FL'], age: 25, nat: 'ENG', q: 88, intl: true },
       { name: 'George Martin', pos: 'LK', alt: ['FL'], age: 24, nat: 'ENG', q: 85, intl: true },
       { name: 'Cameron Henderson', pos: 'LK', age: 25, nat: 'SCO', q: 73, intl: true },
       { name: 'Harry Wells', pos: 'LK', age: 32, nat: 'ENG', q: 71 },
@@ -199,7 +200,8 @@ export const PREM_B: RawClub[] = [
       { name: 'Theo McFarland', pos: 'FL', alt: ['LK'], age: 30, nat: 'SAM', q: 82, intl: true },
       { name: 'Andy Onyeama-Christie', pos: 'FL', age: 26, nat: 'SCO', q: 76, intl: true },
       { name: 'Ben Earl', pos: 'N8', alt: ['FL'], age: 27, nat: 'ENG', q: 90, intl: true },
-      { name: 'Tom Willis', pos: 'N8', age: 26, nat: 'ENG', q: 82, intl: true },
+      // Rugby World Top 50 (24 Nov 2026) #23: q 82 to 88 (owner, 11 Dec)
+      { name: 'Tom Willis', pos: 'N8', age: 26, nat: 'ENG', q: 88, intl: true },
       { name: 'Ivan van Zyl', pos: 'SH', age: 30, nat: 'RSA', q: 76, intl: true },
       { name: 'Gareth Simpson', pos: 'SH', age: 29, nat: 'ENG', q: 68 },
       { name: 'Charlie Bracken', pos: 'SH', age: 22, nat: 'ENG', q: 62 },

@@ -93,7 +93,11 @@ export function staffCandidates(state: GameState, role: StaffRole): StaffCandida
     const nat = NATS[Math.floor(rng() * NATS.length)]
     const wage = Math.round((STAFF_INFO[role].wage * tier * (0.85 + rng() * 0.4)) / 100) * 100
     const fee = Math.round((wage * (8 + tier * 6)) / 1000) * 1000
-    const wants = tier === 3 ? 74 + Math.floor(rng() * 8) : tier === 2 ? 60 + Math.floor(rng() * 8) : 0
+    // A level-two coach listens from reputation 50 (1.9.19; it was 60). At 60
+    // no Championship or Elite 2 club below the top few could ever hire one,
+    // so their managers were held to level one while the division's own
+    // coaching (match/coaching.ts) sits between one and two. Same draw.
+    const wants = tier === 3 ? 74 + Math.floor(rng() * 8) : tier === 2 ? 50 + Math.floor(rng() * 8) : 0
     const g = staffGender(rng, genderOf(state))
     out.push({
       name: regenName(rng, nat, undefined, g), g,

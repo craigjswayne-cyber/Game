@@ -5,8 +5,11 @@
 import type { Pos, RawClub, RawPlayer } from '../types'
 import { mulberry32 } from '../../game/rng'
 
-const JP_FIRST = ['Kenta', 'Yuto', 'Daiki', 'Ryota', 'Shota', 'Takeshi', 'Haruto', 'Kaito', 'Sora', 'Ren', 'Kazuki', 'Naoto', 'Shun', 'Taiga', 'Hayato', 'Riku', 'Yudai', 'Keita', 'Atsushi', 'Kotaro']
-const JP_LAST = ['Tanaka', 'Suzuki', 'Sato', 'Watanabe', 'Yamamoto', 'Nakamura', 'Kobayashi', 'Saito', 'Matsuda', 'Inoue', 'Fukuoka', 'Matsushima', 'Himeno', 'Sakate', 'Naikabula', 'Ogawa', 'Takahashi', 'Yamada', 'Hoshino', 'Kimura']
+const JP_FIRST = ['Kenta', 'Yuto', 'Daiki', 'Ryota', 'Shota', 'Takeshi', 'Haruto', 'Kaito', 'Sora', 'Ren', 'Kazuki', 'Naoto', 'Shun', 'Taiga', 'Hayato', 'Riku', 'Yudai', 'Keita', 'Atsushi', 'Kotaro',
+  // 1.9.21: twenty of each made the same men over and over (Yuto Yamada at two clubs' worth of shirts)
+  'Akihiro', 'Daisuke', 'Genki', 'Hikaru', 'Hiroki', 'Itsuki', 'Junya', 'Kazuya', 'Keisuke', 'Koki', 'Kota', 'Makoto', 'Masato', 'Naoya', 'Ryo', 'Satoshi', 'Shohei', 'Takumi', 'Tetsuya', 'Wataru', 'Yohei', 'Yosuke', 'Yuji', 'Kentaro']
+const JP_LAST = ['Tanaka', 'Suzuki', 'Sato', 'Watanabe', 'Yamamoto', 'Nakamura', 'Kobayashi', 'Saito', 'Matsuda', 'Inoue', 'Fukuoka', 'Matsushima', 'Himeno', 'Sakate', 'Naikabula', 'Ogawa', 'Takahashi', 'Yamada', 'Hoshino', 'Kimura',
+  'Aoki', 'Arai', 'Endo', 'Fujii', 'Goto', 'Hara', 'Hashimoto', 'Hayashi', 'Ikeda', 'Ishii', 'Ito', 'Kaneko', 'Kato', 'Kikuchi', 'Kondo', 'Kubo', 'Maeda', 'Miura', 'Mori', 'Murakami', 'Nagai', 'Nishimura', 'Okada', 'Ono', 'Sakai', 'Shimizu', 'Takeda', 'Ueda', 'Wada', 'Yoshida']
 const IMP_FIRST = ['Jed', 'Kurt', 'Shannon', 'Dylan', 'Brodie', 'Aidan', 'Marika', 'Tevita', 'Willem', 'Ruan', 'Sione', 'Josh']
 const IMP_LAST = ['Brown', 'Coleman', 'Frizell', 'Riley', 'McAlister', 'Burger', 'Vunipola', 'Nadolo', 'Kruger', 'Havieta', 'Thompson', 'Fakatava']
 
@@ -24,7 +27,8 @@ const STARS: Record<string, RawPlayer[]> = {
   canon: [{ name: 'Faf de Klerk', pos: 'SH', age: 33, nat: 'RSA', q: 87, intl: true }],
   sungoliath: [{ name: 'Cheslin Kolbe', pos: 'WG', age: 31, nat: 'RSA', q: 90, intl: true }],
   wildknights: [{ name: 'Damian de Allende', pos: 'CE', age: 33, nat: 'RSA', q: 88, intl: true }],
-  spears: [{ name: 'Malcolm Marx', pos: 'HK', age: 31, nat: 'RSA', q: 91, intl: true }],
+  // Rugby World Top 50 (24 Nov 2026) #2: q 91 to 92 (owner, 11 Dec)
+  spears: [{ name: 'Malcolm Marx', pos: 'HK', age: 31, nat: 'RSA', q: 92, intl: true }],
 }
 
 /** JAPAN'S REAL INTERNATIONALS (owner, 1.9.16: "use real names to fill teams
@@ -102,7 +106,14 @@ function genSquad(clubId: string, rep: number): RawPlayer[] {
     }
     usedNames.add(name)
     const age = 20 + Math.floor(rng() * 13)
-    let q = Math.round(rep - 8 + rng() * 15) + (isImport ? 5 : 0)
+    // A GENERATED MAN UNDER 25 IS RATED AS A YOUNG PRO (1.9.21). The rating
+    // read the club's reputation and nothing else, so a 20-year-old at the
+    // Wild Knights came out at 84 with a potential to match. A third of the
+    // world's best hundred youngsters were these men, which is why a scout's
+    // list of prospects read as Japanese names (Discord, 8 Dec 2026). Four
+    // points off a year under 25, the shape the real squads have; no extra
+    // draw, so every other number in the league is as it was.
+    let q = Math.round(rep - 8 + rng() * 15) + (isImport ? 5 : 0) - Math.max(0, 25 - age) * 4
     q = Math.max(48, Math.min(84, q))
     const gk = (pos === 'FH' || pos === 'FB') && gkGiven < 2 && rng() < 0.5
     if (gk) gkGiven++

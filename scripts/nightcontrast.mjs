@@ -197,13 +197,13 @@ async function look(label) {
 }
 
 const hub = async (item, label) => {
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click(`.submenu-item >> text=${item}`)
+  if (item === 'Team' || item === 'Tactics') await page.click(`.bottom-nav button[title="${item}"]`)
+  else { await page.click('.bottom-nav button[data-group="more"]'); await page.click(`.submenu-item >> text=${item}`) }
   await look(label)
 }
 const world = async (item, label) => {
-  await page.click('.bottom-nav button[title="World"]')
-  await page.click(`.submenu-item >> text=${item}`)
+  if (item === 'Team' || item === 'Tactics') await page.click(`.bottom-nav button[title="${item}"]`)
+  else { await page.click('.bottom-nav button[data-group="more"]'); await page.click(`.submenu-item >> text=${item}`) }
   await look(label)
 }
 
@@ -237,13 +237,13 @@ async function sweep(night, skin) {
       await page.waitForSelector('.club-tile')
       await look('club picker')
       await page.click('.tile >> text=Northampton')
-      await page.waitForSelector('text=Star Player')
+      await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
       await look('club brief')
       await page.click('.action-bar >> text=Confirm')
       await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Night Reader')
-      await page.click('.speech-tile >> text=Forward Dominance')
+      await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
       await page.click('.action-bar >> text=Confirm')
-      await page.click('text="Start Career"')
+      await page.click('text=/^Start career$/i') // sentence case since 2.0.0
       await page.waitForSelector('.tut-box', { timeout: 15000 })
       await look('tutorial')
       await page.click('.tut-close .btn')
@@ -257,15 +257,15 @@ async function sweep(night, skin) {
       await page.click('.tab-bar >> text=Contracts').catch(() => {})
       await look('squad: contracts')
       await hub('Team Report', 'team report')
-      await hub('Transfer Centre', 'transfers')
+      await hub('Transfer centre', 'transfers')  // sentence case since 2.0.0
       await hub('Finances', 'finances')
       await page.click('.tab-bar >> text=Cap & Squad')
       await look('finances: cap and squad')
       await page.click('.tab-bar >> text=The Board')
       await look('finances: the board')
       await hub('Training & Staff', 'training')
-      await hub('Medical Centre', 'medical')
-      await hub('Fixtures & Results', 'fixtures')
+      await hub('Medical centre', 'medical')  // sentence case since 2.0.0
+      await hub('Fixtures & results', 'fixtures')  // sentence case since 2.0.0
       await hub('Club Infrastructure', 'infrastructure')
       await hub('Club Information', 'club information')
       await world('Competitions', 'competitions')
@@ -322,7 +322,7 @@ async function sweep(night, skin) {
       // false claim of coverage is worse than an admitted gap.
       let reachedMatch = false
       for (let i = 0; i < 60; i++) {
-        if (await page.locator('text="Kick Off"').count()) { reachedMatch = true; break }
+        if (await page.locator('text="Kick off"').count()) { reachedMatch = true; break }  // sentence case since 2.0.0
         await page.evaluate(() => {
           const s = window.rugbyStore.getState()
           for (const n of s.game.news) n.read = true
@@ -336,17 +336,17 @@ async function sweep(night, skin) {
       }
       if (reachedMatch) {
         await look('match day: the tunnel')
-        await page.locator('text="Kick Off"').first().click()
+        await page.locator('text="Kick off"').first().click()  // sentence case since 2.0.0
         // two gates between the tunnel and the pitch, and missing either leaves
         // the scoreboard unrendered while the harness thinks it kicked off
         try {
           await page.locator('.talk-modal').waitFor({ timeout: 3000 })
           await look('match day: the team talk')
-          await page.click('.talk-modal .speech-tile >> text=Calm the nerves')
+          await page.click('.talk-modal .speech-tile >> text=Calm the nerves'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
         } catch { /* a talk was already given this week */ }
         try {
-          await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-          await page.click('text="Take the Field"')
+          await page.locator('text="Take the field"').waitFor({ timeout: 2500 })  // sentence case since 2.0.0
+          await page.click('text="Take the field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})  // sentence case since 2.0.0
         } catch { /* no ready check on a clean sheet */ }
         await page.waitForSelector('.scoreboard', { timeout: 15000 }).catch(() => {})
         await page.waitForTimeout(900)

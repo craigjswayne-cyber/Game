@@ -27,6 +27,9 @@
 // £0.85M a season over ten seasons). What changes is the SPREAD: a club with a
 // bloated bill and a small ground now bleeds, and a club that fills a big stadium
 // banks it. scripts/aiecon.ts holds both the median and the spread.
+import { R2 } from './release2'
+import { windowOpen } from './window'
+import { hashString } from './rng'
 import { seniorsOf } from './transferRules'
 import { MARQUEE_SLOTS } from './cap'
 import { demandCeiling, isMyClub, LEDGER_WEEKS, weeklyCentral, groundUpkeep, groundTrade, type Club, type GameState, type Player } from './model'
@@ -429,11 +432,24 @@ export function aiWeeklyFinance(state: GameState): void {
     const week = aiWeek(state, club, index)
     club.balance += week.net
     if (week.wages > 0 && club.balance < -DEBT_WEEKS * week.wages) {
-      shedWages(state, club)
+      if (shedNow(state, club, week.wages)) shedWages(state, club)
       const floor = -DEBT_FLOOR_WEEKS * week.wages
       if (club.balance < floor) club.balance = floor
     }
   }
+}
+
+/** WHEN A BOARD SHEDS (release2 pacificMoney; QA M4). It released a man
+ *  every week the club was past its debt line, any week of the year, so the
+ *  Chiefs let eight internationals go one a week from week 33. With the
+ *  switch: in a transfer window as before, and outside one only in real
+ *  crisis (past the debt floor's line, DEBT_FLOOR_WEEKS), at most one man
+ *  every four weeks. Off: every week, as before. */
+function shedNow(state: GameState, club: Club, wages: number): boolean {
+  if (!R2.pacificMoney) return true
+  if (windowOpen(state.week)) return true
+  if (club.balance >= -DEBT_FLOOR_WEEKS * wages * 0.9) return false
+  return (state.week + (hashString(club.id) % 4)) % 4 === 0
 }
 
 /**
@@ -456,7 +472,17 @@ export function shedWages(state: GameState, club: Club): Player | null {
     .map(id => state.players[id])
     .filter((p): p is Player => !!p && !p.acad && !p.youth && !marquee.has(p.id) && !p.loanFrom)
     .sort((a, b) => b.wage - a.wage)
-  const going = seniors[0]
+  // NOT AN INJURED MAN, AND NOT THE BEST FIRST (release2 pacificMoney; QA
+  // M4): the best-paid man went whoever he was, three Chiefs with ruptured
+  // Achilles among them. A board cutting costs lets the dearest man outside
+  // its best 23 go; one of the 23 only if nobody else is left, never a man
+  // in plaster.
+  let going = seniors[0]
+  if (R2.pacificMoney) {
+    const fit = seniors.filter(p => !p.injury)
+    const top23 = new Set(fit.slice().sort((a, b) => b.ca - a.ca).slice(0, 23).map(p => p.id))
+    going = fit.find(p => !top23.has(p.id)) ?? fit[0]
+  }
   if (!going) return null
   club.players = club.players.filter(id => id !== going.id)
   club.tactic.lineup = club.tactic.lineup.map(id => (id === going.id ? null : id))

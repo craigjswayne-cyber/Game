@@ -178,8 +178,13 @@ console.log('\n--- 5. dreams a club can actually finish')
   ok(!offered('w:bathw', 'w:champ').includes('double'),
     'the women\'s Championship is not offered a double it can never enter the cup for')
   ok(offered('w:saracens', 'w:pwr').includes('double'), 'the top flight still is')
-  ok(!offered('w:bathw', 'w:champ').includes('topflight'),
-    'nor promotion, in a world whose leagues are ringfenced')
+  // PROMOTION IS A DREAM THERE NOW (1.9.19): the women's second tiers were
+  // given a way up, so the dream a club there could never finish can be
+  // finished. A league with no road up is still not offered it.
+  ok(offered('w:bathw', 'w:champ').includes('topflight'),
+    'promotion is offered where the champion goes up (the women\'s Championship, 1.9.19)')
+  ok(!offered('pontypool', 'cymru').includes('topflight'),
+    'and not in a league nobody goes up from (the Welsh Super Division)')
   const g = newGame('leicester', 'Probe', 777)
   const dynasty = DREAMS.find(d => d.id === 'dynasty')!
   g.mgr.finishes = [0, 1, 2].map(season => ({ season, leagueId: 'prem', pos: 1, clubId: 'leicester' }))
@@ -251,7 +256,11 @@ console.log('\n--- 6. the wider world')
   ok(g.natRank.ENG === 80 && g.natRank.FRA === 80, 'a World Championship draw between equals moves nothing')
   g.natRank = { ENG: 80, FRA: 80 }
   updateNatRank(g, fx('aut', 20, 20))
-  ok(g.natRank.ENG < 80, 'a home draw between equals still costs the hosts')
+  // World Rugby removed the home weighting from 1 July 2026 (natrank.ts
+  // HOME_EDGE 0, 1.9.21): where a Test is played has no bearing on the
+  // exchange, so a home draw between equals now moves nothing, as at a World
+  // Championship. The old claim (it cost the hosts) was the pre-July rule.
+  ok(g.natRank.ENG === 80 && g.natRank.FRA === 80, 'a home draw between equals moves nothing either (no home weighting since July 2026)')
 }
 
 // ---- 7. the news: variety, not volume (1.8.1) -------------------------------

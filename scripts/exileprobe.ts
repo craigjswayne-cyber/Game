@@ -102,20 +102,27 @@ console.log('--- 1. once fired, the old club leaves the inbox')
 // ---- 2. and stops running their week for them ------------------------------
 console.log('--- 2. his staff go with the job')
 {
-  const g = fresh()
-  const oldId = g.userClubId
   // an out-of-work manager's physio, gym and academy coach must not keep
   // treating a squad he does not pick. The staff are HIS, not the club's.
-  g.staff = { ...g.staff, physio: 3, assistant: 3, academyCoach: 3 }
-  sackManager(g, 'news.sacked')
-  const hurt = g.clubs[oldId].players
-    .map(id => g.players[id]).filter((p): p is Player => !!p)[0]
-  hurt.cond = 40
-  const before = hurt.cond
-  processWeekAndAdvance(g)
-  // the club's own recovery still applies; the +9 a level-3 physio would add
-  // on top of it does not
-  ok(hurt.cond - before <= 25, `a sacked manager's physio is not treating their squad (${before} -> ${hurt.cond.toFixed(0)})`)
+  // PAIRED, NOT A FIXED CEILING (12 Dec 2026). The check was "no more than 25
+  // points back in a week", the club's own recovery plus nothing; on this
+  // world the man's own recovery is 26 (his age, his engine and the week's
+  // knocks, condition.ts recoveryShift), physio or none. So the same week is
+  // played twice, once with a level-3 physio and once with none: the sacked
+  // man's physio must add nothing.
+  const week = (physio: number) => {
+    const g = fresh()
+    const oldId = g.userClubId
+    g.staff = { ...g.staff, physio, assistant: 3, academyCoach: 3 }
+    sackManager(g, 'news.sacked')
+    const hurt = g.clubs[oldId].players
+      .map(id => g.players[id]).filter((p): p is Player => !!p)[0]
+    hurt.cond = 40
+    processWeekAndAdvance(g)
+    return hurt.cond
+  }
+  const none = week(0), three = week(3)
+  ok(three === none, `a sacked manager's physio is not treating their squad (40 -> ${three.toFixed(0)}, ${none.toFixed(0)} with no physio)`)
 }
 
 // ---- 3. three months before that board will see you again ------------------

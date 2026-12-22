@@ -14,7 +14,7 @@ import { identityOf } from '../../game/identity'
 import { t, localeTag, compLabel, getLang } from '../../game/i18n'
 import { boardRequests } from '../../game/boardroom'
 import { chairWish } from '../../game/chairman'
-import { askTheBoard } from '../../game/season'
+import { askTheBoard, requestWages } from '../../game/season'
 import { archetypeOf } from '../../game/oppcoach'
 import { reportAccuracy } from '../../game/oppreport'
 import { formTrend } from '../../game/formtraits'
@@ -321,6 +321,38 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                   )}
                 </div>
               ))}
+              {/* THE FIFTH DOOR (1.9.19, two player reports: "you can only
+                  request transfer funds"). Wages are the club's own money, so
+                  this one is decided on the books and not on the case
+                  (season/board.ts requestWages): it sits in the room, but
+                  outside the four asks and their cooldowns. */}
+              {(() => {
+                const askedW = game.wageAskedSeason === game.season
+                return (
+                  <div className="card" data-ask-wages style={{ margin: '0 0 6px', padding: '8px 10px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                      <div style={{ minWidth: 0 }}>
+                        <h3 style={{ fontSize: '0.875rem', margin: 0 }}>{t('board.ask_wages')}</h3>
+                        <div className="meta" style={{ fontSize: '0.6875rem' }}>{t('board.askDesc_wages')}</div>
+                        {askedW && boardMsg?.id !== 'wages' && (
+                          <div className="meta" style={{ fontSize: '0.6875rem', fontWeight: 700 }}>{t('board.blockWagesSeason')}</div>
+                        )}
+                      </div>
+                      {!askedW && (
+                        <button className="btn gold" style={{ padding: '5px 10px', fontSize: '0.75rem', minHeight: 44, flexShrink: 0 }}
+                          onClick={() => { setBoardMsg({ id: 'wages', text: requestWages(game) }); touch() }}>
+                          {t('board.knock')}
+                        </button>
+                      )}
+                    </div>
+                    {boardMsg?.id === 'wages' && (
+                      <div className="meta" style={{ fontSize: '0.75rem', fontWeight: 600, marginTop: 4, paddingTop: 4, borderTop: '1px solid var(--border)' }}>
+                        {boardMsg.text}
+                      </div>
+                    )}
+                  </div>
+                )
+              })()}
             </div>
           </>
         )

@@ -19,7 +19,10 @@ import { ok, done } from './lib/probe'
 
 
 const base = newGame('northampton', 'Quiet', 61)
-for (let w = 0; w < 13; w++) {
+// seventeen weeks, not thirteen (1.9.19): the three pre-season friendlies no
+// longer count as matches, so thirteen weeks is six matches where it was
+// nine, and a key man six short is the case this probe was written on
+for (let w = 0; w < 17; w++) {
   base.clubs[base.userClubId].boardConfidence = Math.max(base.clubs[base.userClubId].boardConfidence, 55)
   processWeekAndAdvance(base)
 }

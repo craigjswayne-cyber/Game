@@ -1,10 +1,11 @@
 import { healBackToAcademy } from './acadcall'
+import { COACHING_STYLES } from './tactics'
 import { healWageRoom } from './grants'
 import { healRetrains } from './retrain'
 import type { CareerRow, Club, FacilityId, GameState, Player } from './model'
 import { LEGEND_APPS, service } from './legends'
 import { migrateRivalBids } from './rivalbids'
-import { ATTR_KEYS, FACILITY_INFO, MAX_FACILITY, POS_ORDER, SEASON_WEEKS, WEEK_BASIS, emptyStats, finalVenue, foldCareer, initFacilities } from './model'
+import { ATTR_KEYS, FACILITY_INFO, MAX_FACILITY, POS_ORDER, SEASON_WEEKS, WEEK_BASIS, emptyStats, finalVenue, foldCareer, careerTable, initFacilities, logInjury } from './model'
 import { ensureCaptains } from './analysis'
 import { ACADEMY_MAX, ACADEMY_MIN, buildPlayer, deriveCaps, deriveHist, deriveTrait, peekPid, resetIds, playerWage } from './attributes'
 import { LEAGUE_DEFS, seedExClubs } from './newgame'
@@ -28,7 +29,9 @@ import { migrateMemory } from './memory'
 import { migrateTacLoop } from './oppreport'
 import { migrateEvidence } from './evidence'
 import { migrateHistory } from './history'
+import { tIn } from './i18n'
 import { migrateArc } from './arcbook'
+import { isEstateStyle } from './estatestyle'
 import { canReachCup } from './dream'
 import { KNOCK_MAX_WEEKS } from './knock'
 
@@ -131,6 +134,9 @@ export interface SaveMeta {
   club: string
   season: number
   week: number
+  /** the day of the week the career stood on (0 Monday .. 5 match day), so a
+   *  slot shows the game's own date (QA MIN-5); absent on a save from before */
+  day?: number
   savedAt: number
   managerName: string
 }
@@ -155,6 +161,7 @@ export async function saveGame(slot: string, state: GameState): Promise<void> {
       club: saveLabel(state),
       season: state.season,
       week: state.week,
+      day: state.day != null && state.day >= 0 && state.day <= 5 ? state.day : 0,
       savedAt: Date.now(),
       managerName: state.managerName,
     }
@@ -178,6 +185,13 @@ export async function saveGame(slot: string, state: GameState): Promise<void> {
     tx.objectStore(STORE).put({ meta, state }, slot)
     // the label on its own, so the Load screen never reads a career to list it
     tx.objectStore(STORE).put(meta, metaKey(slot))
+    // COMMITTED NOW, NOT WHEN THE TASK ENDS (2.0.0, reload fix). A transaction
+    // left to auto-commit is still open when this returns, and a page going
+    // away (pagehide on a reload, a WebView torn down) aborted it: the last
+    // change, flushed on the way out, never reached the disk. commit() hands
+    // the write to the database straight away. Older engines lack it and
+    // auto-commit as before.
+    try { tx.commit?.() } catch { /* already finishing */ }
     const held = performance.now() - t0
     if (import.meta.env?.DEV) {
       console.debug(`[save] ${slot}: put() held the main thread ${held.toFixed(0)} ms`)
@@ -643,6 +657,7 @@ function migrateCollections(s: GameState): void {
     mrc: ['Major Rugby Competition', 'MRC'],
     mrcc: ['MRC Cup', 'MRC Cup'],
     natl1: ['English National One', 'National 1'],
+    cymru: ['Welsh Super Division', 'Welsh Super'],
     cc: ['Continental Cup', 'Continental Cup'],
     chc: ['Continental Shield', 'Continental Shield'],
     wc: ['World Championship', 'Worlds'],
@@ -910,7 +925,22 @@ function migrateWorldRefs(s: GameState): void {
       p.careerOld = Array.isArray(p.careerOld) ? p.careerOld.filter(careerRow) : undefined
       if (!p.careerOld?.length) delete p.careerOld
     }
+    // THE SAVE'S SIZE (13 Dec, owner-approved: a ten-season save was
+    // 12,050,005 characters against perfprobe's 12,000,000). An older save's
+    // table is packed past its newest CAREER_FULL seasons (foldCareer) and
+    // its injury log past the newest INJ_FULL (logInjury); nothing is lost,
+    // the page reads both through careerTable and injuryRecord. A packed
+    // field that cannot be read is dropped rather than summed
+    if (p.careerPack != null) {
+      p.careerPack = Array.isArray(p.careerPack)
+        ? p.careerPack.filter(r => Array.isArray(r) && r.length === 5 && typeof r[1] === 'string' && [r[0], r[2], r[3], r[4]].every(Number.isFinite))
+        : undefined
+      if (!p.careerPack?.length) delete p.careerPack
+    }
+    if (p.injOld != null && (!Array.isArray(p.injOld) || p.injOld.length % 2 || !p.injOld.every(Number.isFinite))) delete p.injOld
+    if (p.injLog != null && !Array.isArray(p.injLog)) delete p.injLog
     foldCareer(p)
+    if (p.injLog?.length || p.injOld?.length) logInjury(p)
   }
   // the personal plans' second programme and tally (1.8.2): a plan entry that
   // is not an object, or a second programme that is not a programme (or is the
@@ -926,6 +956,32 @@ function migrateWorldRefs(s: GameState): void {
           return y
         })
       : []
+  }
+}
+
+/** LIGHTNING TAKEN OUT (2.0, owner 6 Dec 2026: "Pull that lightning
+ *  feature. Not needed."). A save from a 2.0 build that had it may hold a
+ *  fixture that was voided by a storm and rearranged, one whose score stood
+ *  after an abandonment, the inbox line that said so and the commentary of
+ *  the storm. The rearranged game stays where it is (it is simply a called-off
+ *  game now); the minute it stopped is forgotten, the inbox line gives the
+ *  weather as the reason and the storm's lines leave the match story. */
+const STORM_LINES = new Set(['comm.skyLightning', 'comm.skyResume', 'comm.skyAbandonVoid', 'comm.skyAbandonStands'])
+function migrateLightning(s: GameState): void {
+  for (const fx of s.fixtures ?? []) {
+    const old = fx as Omit<typeof fx, 'postponedWhy'> & { postponedWhy?: string; abandonedAt?: number }
+    if (old.postponedWhy === 'lightning') delete old.postponedWhy
+    delete old.abandonedAt
+    if (Array.isArray(fx.events)) fx.events = fx.events.filter(e => !STORM_LINES.has((e as { k?: string }).k ?? ''))
+  }
+  for (const n of s.news ?? []) {
+    // a 1.9.x storm postponement, gone with the lightning (6 Dec): spelt in two
+    // parts so the news check does not read it as a key the game still says
+    if (n.k === 'news.postponed' && n.v?.why_k === ['news', 'ppStorm'].join('.')) {
+      n.v = { ...n.v, why_k: 'news.ppWeather' }
+      n.subject = tIn('en', 'news.postponedSubj', n.v)
+      n.body = tIn('en', 'news.postponed', n.v)
+    }
   }
 }
 
@@ -950,6 +1006,9 @@ function migrateClubColours(s: GameState): void {
 
   for (const c of Object.values(s.clubs)) {
     if (!c || typeof c !== 'object') continue
+    // THE GROUND'S STYLE (2.0, estatestyle.ts): absent is the ground as built, and
+    // anything that is not one of the styles is dropped back to it
+    if (c.estateStyle != null && (!isEstateStyle(c.estateStyle) || c.estateStyle === 'standard')) delete c.estateStyle
     if (!Array.isArray(c.players)) c.players = []
     // a roster lists only men who say they play here: an id naming nobody, or
     // naming somebody whose club is now elsewhere (or nowhere, because the club
@@ -1058,7 +1117,7 @@ function migrateManagerAndNation(s: GameState): void {
   // 9.10's sent-home list: absent before it existed, and a damaged one is just dropped
   if (s.natSent != null && !Array.isArray(s.natSent)) delete s.natSent
   // the camp's focus (1.9.14): a malformed one is no focus, never a crash
-  if (s.natCamp != null && (typeof s.natCamp !== 'object' || !['fitness', 'setpiece', 'attack'].includes(s.natCamp.focus) ||
+  if (s.natCamp != null && (typeof s.natCamp !== 'object' || !['fitness', 'setpiece', 'attack', 'defence'].includes(s.natCamp.focus) ||
     ![s.natCamp.season, s.natCamp.start, s.natCamp.end].every(n => typeof n === 'number' && Number.isFinite(n)) || typeof s.natCamp.nat !== 'string')) delete s.natCamp
   // the Test game plan (1.9.14): a dial that is not a number reads as the
   // middle, a captain who is not a player is no captain
@@ -1089,8 +1148,25 @@ function migrateManagerAndNation(s: GameState): void {
     if (v != null && (typeof v !== 'object' || !Number.isFinite(v.conf))) delete s.natWin.review
   }
   if (s.natPrevSquad != null && !Array.isArray(s.natPrevSquad)) delete s.natPrevSquad
+  // the national coaching team (1.9.19): a damaged one is dropped, and the
+  // engine reads its absence as the union's usual standard
+  if (s.natStaff != null) {
+    const ns = s.natStaff as { nat?: unknown; posts?: unknown; changed?: unknown }
+    const okPost = (c: unknown) => !!c && typeof c === 'object' && typeof (c as { name?: unknown }).name === 'string' && [1, 2, 3].includes((c as { tier?: unknown }).tier as number)
+    if (typeof ns !== 'object' || typeof ns.nat !== 'string' || !ns.posts || typeof ns.posts !== 'object'
+      || !Object.entries(ns.posts as Record<string, unknown>).every(([k, c]) => ['fwd', 'atk', 'def'].includes(k) && okPost(c))) delete s.natStaff
+    else if (ns.changed != null && typeof ns.changed !== 'object') delete ns.changed
+  }
+  if (s.natFormAt != null && typeof s.natFormAt !== 'number') delete s.natFormAt
   if (s.natTerm != null && (typeof s.natTerm !== 'object' || typeof s.natTerm.nat !== 'string' || !Number.isFinite(s.natTerm.rank) || !Number.isFinite(s.natTerm.since))) delete s.natTerm
   if (s.natUnveil != null && (typeof s.natUnveil !== 'object' || typeof s.natUnveil.nat !== 'string')) delete s.natUnveil
+  // the philosophy and the plan (philclash.ts, M2): an unknown style is no
+  // style, and a damaged clash clock is no clock (the side starts afresh)
+  if (s.mgrStyle != null && (typeof s.mgrStyle !== 'string' || !COACHING_STYLES.some(st => st.id === s.mgrStyle))) delete s.mgrStyle
+  for (const c of Object.values(s.clubs ?? {}) as Club[]) {
+    if (c.clash != null && (typeof c.clash !== 'object' || typeof c.clash.sig !== 'string' || !Number.isFinite(c.clash.since))) delete c.clash
+    if (c.clash && c.clash.seen != null && !Array.isArray(c.clash.seen)) delete c.clash.seen
+  }
   // Pro challenges (1.9.14): damaged, the challenge is dropped, never a crash
   if (s.proChallenge != null && (typeof s.proChallenge !== 'object' || !['academy', 'shoestring', 'firesale'].includes(s.proChallenge.id) ||
     typeof s.proChallenge.clubId !== 'string' || !Number.isFinite(s.proChallenge.since) || !Number.isFinite(s.proChallenge.streak))) delete s.proChallenge
@@ -1218,7 +1294,7 @@ function migrateDialsAndRecords(s: GameState): void {
   // and a graduate yet to play is still where he graduated, or on loan from it
   for (const p of Object.values(s.players)) {
     if (!p?.homegrown || p.gradClub) continue
-    const first = Array.isArray(p.career) ? p.career[0] : undefined
+    const first = Array.isArray(p.career) ? careerTable(p)[0] : undefined
     const at = first?.clubId ?? p.loanFrom ?? p.clubId
     if (at) p.gradClub = at
     if (first && Number.isFinite(first.season)) p.gradS = first.season
@@ -1705,6 +1781,7 @@ export function migrate(s: GameState): GameState {
   migrateIdCounter(s)
   migrateWorldRefs(s)
   migrateClubColours(s)
+  migrateLightning(s)
   migrateStandings(s)
   migrateManagerAndNation(s)
   migrateDialsAndRecords(s)

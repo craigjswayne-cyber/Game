@@ -9,6 +9,7 @@ import { clamp, gauss, pick, shuffled, type Rng } from './rng'
 import { t, tIn, type Vars } from './i18n'
 import { nextTelling } from './tellings'
 import { JANUARY_SHUT, nextWeek, prevWeek, windowOpen as dealWeek } from './window'
+import { CONTENT_FEUDS_A_SEASON, SPARK_CONTENT, SPARK_SOUR, feudMood, moodSwitch } from './harmony'
 
 /** File a Wire story.
  *
@@ -160,7 +161,10 @@ function dressingRoomFallout(state: GameState, rng: Rng) {
       pb.morale = clamp(pb.morale + 0.8, 1, 10)
       wire(state, voice(state, 21, ['news.wPeace1', 'news.wPeace2', 'news.wPeace3']),
         { a: pa.name, b: pb.name, aLast: pa.name.split(' ').slice(-1)[0], bLast: pb.name.split(' ').slice(-1)[0] }, pa.id)
-    } else if (rng() < 0.25) {
+    } else if (rng() < 0.25 && (feudMood(pa.morale) || feudMood(pb.morale))) {
+      // (1.9.21, harmony.ts) "still frosty" only while one of them is still
+      // unhappy: a feud the room has moved past is not news. The draw is
+      // taken first, as before, so the week's stream does not move.
       pa.morale = clamp(pa.morale - 0.4, 1, 10)
       pb.morale = clamp(pb.morale - 0.4, 1, 10)
       wire(state, voice(state, 22, ['news.wFrosty1', 'news.wFrosty2', 'news.wFrosty3']),
@@ -169,33 +173,74 @@ function dressingRoomFallout(state: GameState, rng: Rng) {
   }
 
   // a new feud sparks
-  if (active.length >= 1 || rng() > 0.055) return
+  if (active.length >= 1) return
+  const u = rng()
   const squad = state.clubs[state.userClubId].players
-    .map(id => state.players[id]).filter((p): p is Player => !!p && !p.onLoan)
-  for (const [x, y] of rng() < 0.5 ? CLASHES : [...CLASHES].reverse()) {
-    const as = squad.filter(p => p.pers === x)
-    const bs = squad.filter(p => p.pers === y && !as.slice(0, 1).some(a => a.id === p.id))
-    if (as.length && bs.length) {
-      const a = pick(rng, as)
-      const b = pick(rng, bs.filter(p => p.id !== a.id))
-      if (!b) continue
-      active.push({ a: a.id, b: b.id, week: state.week })
-      a.morale = clamp(a.morale - 0.9, 1, 10)
-      b.morale = clamp(b.morale - 0.9, 1, 10)
-      // KEYS, not sentences. These are picked and dropped into the middle of
-      // the story, so passing the English through meant a French reader got
-      // "ont eu a disagreement that started at the gym" in the middle of an
-      // otherwise French paragraph. Same draw, same index, same line.
-      const flashK = pick(rng, [
-        'news.riftContact', 'news.riftDefRead', 'news.riftBustUp', 'news.riftGym',
-      ])
-      const flash = tIn('en', flashK)
-      wire(state, 'news.wRift',
-        { a: a.name, b: b.name, aLast: a.name.split(' ').slice(-1)[0], bLast: b.name.split(' ').slice(-1)[0],
-          flash, flash_k: flashK }, a.id)
-      break
-    }
+    .map(id => state.players[id]).filter((p): p is Player => !!p && !p.onLoan && !p.acad)
+  // THE EMAILS READ THE ROOM (1.9.21, harmony.ts; owner 11 Dec, "occasional"):
+  // two unhappy men who rub each other up the wrong way fall out far more
+  // often (SPARK_SOUR a week) than a content room does, but a content room
+  // still has the odd clash of characters or a fight for a shirt
+  // (SPARK_CONTENT a week, about one or two a season). Either way the story
+  // is a real rift the game then carries (harmony.ts squadHarmony) until it
+  // heals or the manager brokers peace.
+  const sour = (p: Player) => feudMood(p.morale)
+  const pairOf = (ok: (p: Player) => boolean, x: string, y: string) => {
+    const as = squad.filter(p => p.pers === x && ok(p))
+    const bs = squad.filter(p => p.pers === y && ok(p) && !as.slice(0, 1).some(a => a.id === p.id))
+    return as.length && bs.length ? { as, bs } : null
   }
+  const anySour = CLASHES.some(([x, y]) => pairOf(sour, x, y))
+  if (u > (!moodSwitch.on ? 0.055 : anySour ? SPARK_SOUR : SPARK_CONTENT)) return
+  const ok = anySour ? sour : () => true
+  let pair: [Player, Player] | null = null
+  for (const [x, y] of rng() < 0.5 ? CLASHES : [...CLASHES].reverse()) {
+    const c = pairOf(ok, x, y)
+    if (!c) continue
+    const a = pick(rng, c.as)
+    // in a content room the falling-out is most often over a shirt: a man
+    // after the same one, if there is one, is the other half (no extra draw)
+    const others = c.bs.filter(p => p.id !== a.id)
+    const rivals = anySour ? [] : others.filter(p => p.pos === a.pos)
+    const b = pick(rng, rivals.length ? rivals : others)
+    if (!b) continue
+    pair = [a, b]
+    break
+  }
+  if (!pair) return
+  // AT MOST TWO A SEASON IN A CONTENT ROOM (13 Dec, approved by the owner at
+  // 07:14, "Yes to all five"). SPARK_CONTENT 0.05 a week made about 2.2 new
+  // feuds a season in a content squad, and some worlds' dice ran to four or
+  // five in two seasons (moodbite: 4 of 16 worlds past its 5), more than the
+  // "occasional" the owner asked for on 11 Dec. The count rides in the save
+  // (a soft field, like the feuds themselves), so a reload replays the same
+  // weeks, and the check comes after every draw the spark takes, so the
+  // week's stream is the same whether or not the cap holds it back. A sour
+  // room (two unhappy men who clash) is not capped: that is the mood talking
+  const cap = state as GameState & { contentFeuds?: { s: number; n: number } }
+  const content = moodSwitch.on && !anySour
+  if (content) {
+    if (cap.contentFeuds?.s !== state.season) cap.contentFeuds = { s: state.season, n: 0 }
+    if (cap.contentFeuds.n >= CONTENT_FEUDS_A_SEASON) return
+    cap.contentFeuds.n++
+  }
+  const [a, b] = pair
+  active.push({ a: a.id, b: b.id, week: state.week })
+  a.morale = clamp(a.morale - 0.9, 1, 10)
+  b.morale = clamp(b.morale - 0.9, 1, 10)
+  // KEYS, not sentences. These are picked and dropped into the middle of
+  // the story, so passing the English through meant a French reader got
+  // "ont eu a disagreement that started at the gym" in the middle of an
+  // otherwise French paragraph. Same draw, same index, same line.
+  let flashK = pick(rng, [
+    'news.riftContact', 'news.riftDefRead', 'news.riftBustUp', 'news.riftGym',
+  ])
+  // two men after the same shirt fall out over the shirt (no draw)
+  if (!anySour && a.pos === b.pos) flashK = 'news.riftShirt'
+  const flash = tIn('en', flashK)
+  wire(state, 'news.wRift',
+    { a: a.name, b: b.name, aLast: a.name.split(' ').slice(-1)[0], bLast: b.name.split(' ').slice(-1)[0],
+      flash, flash_k: flashK }, a.id)
 }
 
 /** Tuesday-to-Thursday: the assistant's training report. */

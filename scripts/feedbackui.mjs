@@ -81,11 +81,11 @@ async function startCareer(page, url = ON) {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer Probe')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.locator('.tut-box').or(page.locator('.bottom-nav')).first().waitFor({ timeout: 20000 })
   if (await page.locator('.tut-box').count()) await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')
@@ -246,7 +246,7 @@ try {
     const report = await page.locator('.fb-card .fb-report').textContent()
     ok(/Help shape the game/.test(text) && /Nothing is sent unless you send it/.test(text), 'it says plainly what it is and that nothing is sent')
     ok(/FEEDBACK REPORT/.test(report) && /SCREENS OPENED/.test(report) && /NEVER OPENED/.test(report) && /ACTIONS/.test(report), 'the whole report is on screen')
-    ok(/platform\s+web/.test(report) && /weeks\s+\d\d\n/.test(report) && /finished\s+1 season\n/.test(report) && /device\s+phone/.test(report) && /game\s+men's/.test(report), 'with the device lines, a season of weeks and the season finished')
+    ok(/platform\s+web, phone/.test(report) && /weeks\s+\d\d\n/.test(report) && /finished\s+1 season\n/.test(report) && /game\s+men's/.test(report) && /\nsent\s+\d{4}-\d\d-\d\d\n/.test(report), 'with the device lines, the day it was sent, a season of weeks and the season finished')
     ok(!/Gaffer|Leicester|Tigers/.test(report), 'and no manager or club name in it')
     const href = await page.locator('.fb-card a.fb-btn').getAttribute('href')
     ok(href.startsWith('mailto:info@fwdsandbcks.com'), `Email is a mailto to the studio (${href.slice(0, 40)})`)
@@ -312,7 +312,7 @@ try {
     const p1 = await proCard(page, 4000)
     await page.waitForTimeout(2500)
     ok(p1 && await page.locator('.fb-card').count() === 0, 'a Pro reminder is due: the Pro card, and no feedback card with it')
-    if (p1) await page.locator('.pro-card button', { hasText: 'Continue Free' }).click()
+    if (p1) await page.locator('.pro-card button', { hasText: 'Continue free' }).click()  // sentence case since 2.0.0
     await page.waitForTimeout(250)
     ok(!(await fbCard(page, 3500)), 'nor once the Pro card is put away: same match flow')
     await page.evaluate(() => window.rugbyStore.getState().go('fixtures'))

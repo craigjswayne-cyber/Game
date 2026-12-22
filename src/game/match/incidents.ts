@@ -2,20 +2,21 @@
 // penalty try, intercepts, held-up tries, the TMO, scuffles) and the
 // contested set piece. Split out of matchEngine.ts.
 import type { GameState, Player, Pos } from '../model'
-import { XV_SLOTS } from '../model'
+import { XV_SLOTS, logInjury } from '../model'
 import { tIn } from '../i18n'
 import { clamp, type Rng } from '../rng'
 import { isForward } from '../bench'
 import { teamShort } from './selection'
 import { refFor } from './referee'
 import { backTowards, colour, describeRestart, inShirt, onField, said, upOf } from './commentary'
-import { concedePenalty, scoreTry } from './scoring'
+import { concedePenalty, heldUpOver, scoreTry } from './scoring'
 import { benchTank, isFrontRower } from './subs'
 import { incRng, withRng } from './day'
 import { giveRed, giveYellow, leadDamp, manFor } from './discipline'
 import { recomputeSideUnits } from './field'
+import { R2 } from '../release2'
 import { type SideCtx, evOf, evPts, zoneIdx } from './side'
-import { type LiveCtx, pushLine } from './live'
+import { type LiveCtx, pushLine, snapMomo } from './live'
 
 /**
  * THE REFEREE CHANGES HIS MIND (item 53). Late word from the touch judge, a
@@ -122,6 +123,8 @@ export function interceptTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp
   eo.lastTurn = tick
   opp.styTurnWon = (opp.styTurnWon ?? 0) + 1
   side.styTurnLost = (side.styTurnLost ?? 0) + 1
+  // picked off: the needle swings at once (1.9.21, live.ts snapMomo)
+  snapMomo(ctx, opp, 0.8)
   if (r() < pAway) {
     side.pressure = clamp(side.pressure * 0.55, 0, 100)
     ctx.evWhy = 'turn'
@@ -136,29 +139,91 @@ export function interceptTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp
 }
 
 /**
- * ---- HELD UP, AND THE GOAL-LINE DROP-OUT (items 19, 27) ----
+ * ---- THE BREAKAWAY (2.0.0, release2 openTries; owner, 21 Dec: "tries from a
+ * team's own half are possible too. There should be a breakaway and a race
+ * between players ... if it's a prop it's unlikely, if it's a winger then it
+ * should be a higher chance but it should happen occasionally") ----
  *
- * Over the line and the ball never touches the grass: a body underneath it,
- * an arm in the way. Since the 2022 law it restarts with a drop-out from the
- * defending side's own goal line, so being held up is a real defensive win:
- * the attack had the ball five metres out and now receives it near halfway.
+ * Off a tick that came to nothing, from a side's own half or the middle of the
+ * field: somebody beats the first man and there is grass in front of him. Who
+ * it is goes by position and pace (the back three and the centres; a forward
+ * only now and then), and the race is his pace against the quickest of their
+ * cover, over the metres left: a wing from halfway usually makes it, a prop
+ * from his own 22 is almost always run down. Caught, the ground is made and
+ * the attack is camped where it ended. On its own dice, as the intercept is:
+ * the main stream only moves on the try it becomes.
  */
-const HELD_UP_P = 0.24
+const BREAK_P = 0.045
+const BREAK_FROM = 62   // only from inside this far up: further on it is the tick's own try
+const BREAK_TRY = ['comm.tryBreak1', 'comm.tryBreak2', 'comm.tryBreak3', 'comm.tryBreak4']
+const BREAK_W: Partial<Record<Pos, number>> = { WG: 5, FB: 4, CE: 2.6, FH: 1.4, SH: 1.2, FL: 0.45, N8: 0.4, HK: 0.12, LK: 0.1, LP: 0.04, TP: 0.04 }
+export function breakawayTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp: SideCtx, min: number, tick: number, up: number): boolean {
+  if (!R2.openTries || up >= BREAK_FROM) return false
+  const r = incRng(ctx, tick, side, 0xB4EA)
+  // a side that moves the ball and has the legs out wide breaks more often
+  const mine = onField(state, side), theirs = onField(state, opp)
+  const pace = (ps: Player[], pos: Pos[]) => {
+    const xs = ps.filter(p => pos.includes(p.pos)).map(p => p.a.pac)
+    return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 12
+  }
+  const edge = clamp((pace(mine, ['WG', 'FB', 'CE']) - pace(theirs, ['WG', 'FB', 'CE'])) / 6, -1, 1)
+  const style = (state.clubs[side.teamId]?.tactic.style ?? 50) / 100
+  const p = BREAK_P * (0.9 + 0.2 * style) * (1 + 0.45 * edge) * leadDamp(side, opp)
+  if (r() >= p) return false
+  // who: position first, then pace (the square makes the quick men count)
+  const runner = mine.length
+    ? (() => {
+      const w = mine.map(m => (BREAK_W[m.pos] ?? 0.05) * Math.pow(Math.max(4, m.a.pac) / 12, 2))
+      let x = r() * w.reduce((a, b) => a + b, 0)
+      for (let i = 0; i < mine.length; i++) { x -= w[i]; if (x < 0) return mine[i] }
+      return mine[mine.length - 1]
+    })()
+    : null
+  if (!runner) return false
+  // the cover: their quickest man who can get across
+  const cover = theirs.filter(m => ['WG', 'FB', 'SH', 'CE'].includes(m.pos))
+  if (!theirs.length) return false
+  const chaser = (cover.length ? cover : theirs).reduce((a, b) => (b.a.pac > a.a.pac ? b : a))
+  const metres = Math.round(100 - up)
+  const pAway = clamp(0.6 + (runner.a.pac - chaser.a.pac) * 0.055 - (metres - 45) * 0.006, 0.04, 0.92)
+  side.ratings.set(runner.id, (side.ratings.get(runner.id) ?? 6) + 0.3)
+  snapMomo(ctx, side, 0.7)
+  if (r() < pAway) {
+    opp.pressure = clamp(opp.pressure * 0.55, 0, 100)
+    side.pressure = clamp(side.pressure + 42, 0, 100)
+    ctx.evWhy = 'break'
+    ctx.tryFrom = 'break'
+    withRng(ctx, r, () => scoreTry(state, ctx, side, min, said(ctx, BREAK_TRY), runner, { player: runner.name, m: metres }, true))
+    ctx.tryFrom = null
+    ctx.evWhy = null
+  } else {
+    // run down: the ground is his, and they are camped where he went to ground
+    backTowards(ctx, opp, Math.round(metres * (0.55 + r() * 0.3)))
+    side.pressure = clamp(side.pressure + 30, 0, 100)
+    pushLine(state, ctx, min, 'SUB', side, `comm.breakCaught${1 + (min % 3)}`, { player: runner.name, chaser: chaser.name, team: teamShort(state, side.teamId) }, runner.id)
+  }
+  return true
+}
+
+/**
+ * ---- HELD UP IN OPEN PLAY (items 19, 27) ----
+ *
+ * A carrier over the line and held up, and the goal-line drop-out (scoring.ts
+ * heldUpOver), when a tick close to the line came to nothing.
+ *
+ * 0.16 A TICK, NOT 0.24 (1.9.21, feedback of 11 Dec 2026: "completely
+ * remove the held up tries, they seem to be so badly distributed"). 0.24 made
+ * 0.41 a match in open play, and the corner's maul 0.13 more: one every other
+ * match. With the maul held up less (scoring.ts maulDrive) held-up tries of
+ * every kind now come about one in three matches (maulprobe). Still on its own
+ * dice, so the main stream does not move with it.
+ */
+const HELD_UP_P = 0.16
 export function heldUpTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp: SideCtx, min: number, tick: number, up: number): boolean {
   if (up < 86) return false
   const r = incRng(ctx, tick, side, 0x4E1D)
   if (r() >= HELD_UP_P) return false
-  const carrier = manFor(r, onField(state, side), { N8: 2, FL: 2, LK: 1.5, HK: 2, LP: 1, TP: 1, CE: 1.2, WG: 1 })
-  const stopper = manFor(r, onField(state, opp), { FL: 2, N8: 2, LK: 1.5, CE: 1.2, SH: 1, WG: 1, FB: 1 })
-  if (stopper) opp.ratings.set(stopper.id, (opp.ratings.get(stopper.id) ?? 6) + 0.15)
-  pushLine(state, ctx, min, 'SUB', opp, `comm.heldUp${1 + (min % 3)}`, {
-    team: teamShort(state, opp.teamId), opp: teamShort(state, side.teamId),
-    player: stopper?.name ?? teamShort(state, opp.teamId), carrier: carrier?.name ?? teamShort(state, side.teamId),
-  }, stopper?.id)
-  pushLine(state, ctx, min, 'SUB', opp, `comm.gldo${1 + (min % 2)}`, { team: teamShort(state, opp.teamId) })
-  backTowards(ctx, side, 45)
-  side.pressure = clamp(side.pressure * 0.6, 0, 100)
-  opp.pressure = clamp(opp.pressure + 15, 0, 100)
+  heldUpOver(state, ctx, side, opp, min, r)
   return true
 }
 
@@ -218,6 +283,8 @@ export function setPieceTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp:
  * man falling into the tackle, low danger). The penalty is kicked to touch.
  */
 const TMO_FOUL_P = 0.0062
+/** the share of foul-play reviews (not the ball on the ground) that end in red */
+const TMO_RED = 0.24
 export function tmoFoulTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp: SideCtx, min: number, tick: number) {
   const r = incRng(ctx, tick, side, 0x7F01)
   const agg = onField(state, opp).reduce((s, p) => s + p.a.agg, 0) / Math.max(1, opp.onPitch.size)
@@ -233,7 +300,13 @@ export function tmoFoulTick(state: GameState, ctx: LiveCtx, side: SideCtx, opp: 
   withRng(ctx, r, () => {
     pushLine(state, ctx, min, 'SUB', opp, `comm.tmoFoul_${kind}`, v, man.id)
     const verdict = r()
-    if (kind !== 'ballOnGround' && verdict < 0.05) {
+    // RED AT THE REAL GAME'S RATE (1.9.21, feedback of 8 Dec 2026: "there are
+    // no red cards"). Measured on 1.9.20: 0.058 reds a match, none of them
+    // from the TMO in 400 matches, where the Top 14 of 2026-27 gave 8 reds
+    // (and 6 twenty-minute reds) in 77 matches (lnr.fr), about 0.10. Foul
+    // play to the head with no mitigation is the modern red: 24% of these
+    // reviews, from 5%. The same draw; only where it lands moves.
+    if (kind !== 'ballOnGround' && verdict < TMO_RED) {
       giveRed(state, ctx, opp, man, min, 'comm.rcTmo')
     } else if (verdict < 0.6) {
       giveYellow(state, ctx, opp, man, min, kind === 'ballOnGround' ? 'comm.ycBallOnGround' : 'comm.ycTmo')
@@ -378,7 +451,7 @@ export function lateWithdrawal(state: GameState, ctx: LiveCtx, side: SideCtx) {
   side.since?.delete(out.id)
   side.since?.set(b.id, 0)
   out.injury = { desc: tIn('en', 'injury.warmup'), dk: 'injury.warmup', until: state.week + 1, weeks: 1 }
-  out.injLog = [...(out.injLog ?? []), { s: state.season, w: state.week, dk: 'injury.warmup', weeks: 1 }].slice(-20)
+  logInjury(out, { s: state.season, w: state.week, dk: 'injury.warmup', weeks: 1 })
   recomputeSideUnits(state, ctx, side)
   pushLine(state, ctx, 0, 'SUB', side, 'comm.lateWithdrawal', { team: teamShort(state, side.teamId), player: out.name, sub: b.name }, b.id)
 }
@@ -432,11 +505,21 @@ function spLegs(state: GameState, s: SideCtx): SpLegs {
   }
   return { fr: (nfr ? fr / nfr : 60) / 100, thr: (nthr ? thr / nthr : 60) / 100, jmp: (njmp ? jmp / njmp : 60) / 100 }
 }
+/** what each missing man takes off a side's scrum and lineout */
+const SP_SHORT = 0.06
 export function setPieceContest(state: GameState, ctx: LiveCtx, tick: number) {
   const { home, away } = ctx
   const ref = refFor(ctx.fx.id)
   const wet = ctx.weather === 'Rain' || ctx.weather === 'Snow' ? 1 : ctx.weather === 'Damp' ? 0.4 : 0
   const hl = spLegs(state, home), al = spLegs(state, away)
+  // A MAN DOWN IS A MAN DOWN AT THE SET PIECE TOO (1.9.21, feedback of 8 Dec
+  // 2026). The units keep a binned or sent-off man's shirt on purpose (numF
+  // charges him in open play, side.ts fieldLineup), so the scrum and the
+  // lineout never felt him gone: the eight still pack down with a back or a
+  // flanker in, and the lineout loses a jumper or a lifter. Each missing man
+  // takes SP_SHORT off the shove and off the throw and the contest. No draw.
+  const shortF = (s: SideCtx) => Math.max(0.6, 1 - SP_SHORT * (s.binned.size + s.sent + s.short))
+  const hs = shortF(home), as = shortF(away)
   home.spTryF = 1; home.spPens = 0; home.spScrums = 0; home.sp ??= { sw: 0, sl: 0, lw: 0, ll: 0, pen: 0 }
   away.spTryF = 1; away.spPens = 0; away.spScrums = 0; away.sp ??= { sw: 0, sl: 0, lw: 0, ll: 0, pen: 0 }
   // the home feed first, then the away: the order the dice were drawn in
@@ -454,8 +537,8 @@ export function setPieceContest(state: GameState, ctx: LiveCtx, tick: number) {
         // the front row's legs are 40% of the shove: a spent one against a
         // fresh one off the bench is a pack going backwards (packprobe)
         const fl = k ? al : hl, ol = k ? hl : al
-        const push = feed.units.scrum * (0.6 + 0.4 * fl.fr)
-        const resist = opp.units.scrum * (0.6 + 0.4 * ol.fr)
+        const push = feed.units.scrum * (0.6 + 0.4 * fl.fr) * (k ? as : hs)
+        const resist = opp.units.scrum * (0.6 + 0.4 * ol.fr) * (k ? hs : as)
         // read as a ratio, the way scrumEdge read the two packs: 1.1 is a
         // nudge (0.19), 1.3 a pack going forward (0.49), 2.0 a rout (0.88)
         const edge = Math.tanh(2 * Math.log(push / Math.max(0.01, resist)))
@@ -480,8 +563,8 @@ export function setPieceContest(state: GameState, ctx: LiveCtx, tick: number) {
     }
     // ---- the lineout ----
     if (r() < SP_LINEOUT_P) {
-      const throwQ = feed.units.lineout * (0.8 + 0.2 * (k ? al : hl).thr)
-      const contest = opp.units.lineout * (0.8 + 0.2 * (k ? hl : al).jmp)
+      const throwQ = feed.units.lineout * (0.8 + 0.2 * (k ? al : hl).thr) * (k ? as : hs)
+      const contest = opp.units.lineout * (0.8 + 0.2 * (k ? hl : al).jmp) * (k ? hs : as)
       const win = clamp(0.87 + 0.10 * Math.tanh(2 * Math.log(throwQ / Math.max(0.01, contest))) - 0.04 * wet, 0.6, 0.97)
       // the throw that is not straight is setPieceTick's; this is the contest
       if (r() > win) {

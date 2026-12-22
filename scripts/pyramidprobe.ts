@@ -17,7 +17,7 @@
 import { newGame, LEAGUE_DEFS } from '../src/game/newgame'
 import { processWeekAndAdvance, userFixtureThisWeek, weekRng } from '../src/game/season'
 import { simMatch } from '../src/game/matchEngine'
-import { SEASON_WEEKS } from '../src/game/model'
+import { SEASON_WEEKS, tieWinner } from '../src/game/model'
 import type { GameState } from '../src/game/model'
 
 let fails = 0
@@ -118,7 +118,10 @@ type Barrage = { winner: string; loser: string; winnerWasPrem: boolean }
 function readBarrage(g: GameState): Barrage | undefined {
   const bar = g.fixtures.find(f => f.compId === 'prem' && f.stage === 'BAR' && f.played)
   if (!bar) return undefined
-  const winner = bar.homeScore > bar.awayScore ? bar.homeId : bar.awayId
+  // the engine's own reading of a tie (1.9.20): a barrage that ends level is
+  // settled by tieWinner, and this probe read a draw as an away win. The
+  // re-weighted attack styles dealt it its first drawn barrage.
+  const winner = tieWinner(bar)
   return {
     winner,
     loser: winner === bar.homeId ? bar.awayId : bar.homeId,

@@ -231,42 +231,6 @@
   overflow: visible;
 }
 .momo-fill { position: absolute; inset: 0; border-radius: 4px; opacity: .5; }
-/* full-time stamp: one big honest moment at the whistle, then it clears */
-.ft-stamp {
-  /* THE TOP OF THE SCREEN, AND SHORTER (1.9.3). It sat in the middle for
-     2.8s with a second copy of the score under it, over the scoreboard and
-     "Continue to Results" (UI audit, 19 Oct 2026). Now it lands in the top
-     third, clears in 2s, and leaves the button and the score alone. */
-  position: fixed; left: 0; right: 0; top: 0; height: 46vh; height: 46dvh; z-index: 60;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  pointer-events: none;
-  animation: ftstamp 2s ease-out forwards;
-  /* a dark veil so the stamp never fights the pitch behind it */
-  background: radial-gradient(ellipse at center, rgba(6, 12, 24, .5) 0%, rgba(6, 12, 24, .26) 48%, rgba(6, 12, 24, 0) 74%);
-}
-.ft-stamp b {
-  /* sized to the phone, on one line: "MATCH NUL" at a flat 64px broke onto
-     two lines and ran off both edges of a 320 screen, and off a 412 one in
-     French (1.8.4 m12) */
-  font-family: var(--cond); font-size: min(64px, 13vw); font-weight: 900;
-  letter-spacing: min(6px, 1.4vw); transform: rotate(-6deg); white-space: nowrap;
-  padding: 4px min(26px, 5vw); border: 5px solid currentColor; border-radius: 10px;
-  background: rgba(255, 255, 255, .88);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, .35);
-}
-.ft-stamp span {
-  margin-top: 10px; font-family: var(--cond); font-size: 1.625rem; font-weight: 800;
-  color: var(--prop-ink); text-shadow: 0 2px 8px rgba(0, 0, 0, .6);
-}
-.ft-stamp.w b { color: var(--text-positive); }
-.ft-stamp.l b { color: var(--text-negative); }
-.ft-stamp.d b { color: var(--text-muted); }
-@keyframes ftstamp {
-  0% { opacity: 0; transform: scale(1.9); }
-  14% { opacity: 1; transform: scale(1); }
-  72% { opacity: 1; }
-  100% { opacity: 0; transform: scale(.98); }
-}
 
 /* last-10-minutes possession strip with the momentum needle riding it */
 .last10 {
@@ -331,6 +295,9 @@
 }
 .last10 .l10-pens { color: rgba(255, 255, 255, .7); font-weight: 600; white-space: nowrap; }
 .last10 .l10-pens b { font-family: var(--cond); font-size: 0.75rem; }
+.last10 .l10-pens b[data-warn] { padding: 0 4px; border-radius: 3px; }
+.last10 .l10-pens b[data-warn='gold'] { background: var(--gold-fill); color: var(--on-gold-fill); }
+.last10 .l10-pens b[data-warn='danger'] { background: var(--danger-fill); color: var(--on-danger); }
 .momo-needle {
   position: absolute; top: -2.5px; left: 0;
   width: 4px; height: 12px;
@@ -340,6 +307,23 @@
   border-radius: 2px;
   /* the movement is on .momo-track above; this only draws the needle */
   box-shadow: 0 1px 4px rgba(0, 0, 0, .4);
+}
+
+/* A JUMP IS A JUMP (1.9.21): a try, a turnover or a line break puts the
+   needle over at once rather than easing across in .9s */
+.last10 .momo-track.snap { transition-duration: .12s; }
+/* WHERE PLAY IS (1.9.21): a small white mark under the bar, the line's field
+   position, home try line at the left. Separate from the needle, which is
+   momentum, so nobody reads one for the other */
+.last10 .terr-track {
+  position: absolute; inset: 0; pointer-events: none;
+  transition: transform .6s cubic-bezier(.45, .05, .35, 1);
+}
+.terr-mark {
+  position: absolute; top: 9px; left: 0;
+  width: 0; height: 0; margin-left: -4px;
+  border-left: 4px solid transparent; border-right: 4px solid transparent;
+  border-bottom: 5px solid rgba(255, 255, 255, .9);
 }
 
 /* The tension band (v1.1.1): late AND close, and the scoreboard says so.
@@ -583,11 +567,6 @@
   font-family: var(--cond);
   font-weight: 700;
 }
-@media (prefers-reduced-motion: reduce) {
-  .ft-stamp { animation: rm-hold 2.8s linear forwards !important; }
-
-  @keyframes rm-hold { 0%, 86% { opacity: 1; } 100% { opacity: 0; } }
-}
 .mstart {
   font-family: var(--cond);
   font-size: 0.6875rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
@@ -741,6 +720,34 @@
 }
 @media (min-width: 560px) { .settings-sheet .ms-toggles { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 }
+/* THE WHOLE COMMENTARY AT FULL TIME (Live3D.tsx FullLog), a sheet of its own: the
+   lines scroll inside it, opened on the latest, the close button always in view */
+.m3d-log { display: flex; flex-direction: column; max-height: calc(88dvh / var(--zoom, 1)); overflow: hidden; }
+.m3d-log .m3d-log-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px; }
+.m3d-log .tick-event { color: var(--m3d-sheet-ink); }
+.m3d-log .tick-event .min { color: var(--m3d-sheet-go); }
+/* MATCH SETTINGS ON THE GROUND (Live3D.tsx): the same choices, in the touchline's glass
+   (world/match/touchline.css): the dark sheet, the small capital labels, the pills, the
+   chosen one in the green of the Play puck, each switch on its own tile */
+.modal.settings-sheet.m3d-set {
+  background: var(--m3d-sheet); color: var(--m3d-sheet-ink);
+  border: 1px solid rgba(240, 244, 242, .12); border-bottom: 0; border-radius: 18px 18px 0 0;
+  --text-primary: var(--m3d-sheet-ink); --text-secondary: var(--m3d-sheet-ink-2); --text-muted: var(--m3d-sheet-ink-2); --border: rgba(240, 244, 242, .12);
+}
+.m3d-set .grab { background: rgba(240, 244, 242, .3); }
+.m3d-set h3 { font-family: var(--display); font-weight: 700; font-size: 1.2rem !important; letter-spacing: .02em; color: var(--m3d-sheet-ink); }
+.m3d-set .set-label { font: 700 .74rem var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--m3d-sheet-ink-2); margin-top: 8px; }
+.m3d-set .ms-seg { gap: 8px; }
+.m3d-set .ms-seg .btn { min-height: 42px; height: 42px; padding: 0 12px; border-radius: 21px; border: 1px solid rgba(240, 244, 242, .16);
+  background: rgba(255, 255, 255, .06); color: var(--m3d-sheet-ink); font: 700 .95rem var(--display); letter-spacing: .02em; box-shadow: none; }
+.m3d-set .ms-seg .btn.gold { border: 2px solid var(--m3d-sheet-go); background: radial-gradient(circle at 50% 30%, var(--m3d-sheet-go-lit) 0%, var(--m3d-sheet-go-deep) 85%); color: var(--m3d-sheet-go-ink); }
+.m3d-set .ms-note { color: var(--m3d-sheet-ink-2); font-size: .8rem; margin: 2px 2px 4px; }
+.m3d-set .ms-toggles { border-top: 0; gap: 8px; }
+.m3d-set .toggle-row { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(240, 244, 242, .1); color: var(--m3d-sheet-ink); }
+.m3d-set .toggle-label { color: var(--m3d-sheet-ink); }
+.m3d-set .toggle-sub { color: var(--m3d-sheet-ink-2); }
+.m3d-set > .btn.gold.block { height: 48px; border-radius: 24px; border: 2px solid var(--m3d-sheet-go); background: radial-gradient(circle at 50% 30%, var(--m3d-sheet-go-lit) 0%, var(--m3d-sheet-go-deep) 85%);
+  color: var(--m3d-sheet-go-ink); font: 700 1.05rem var(--display); letter-spacing: .03em; box-shadow: none; margin-bottom: max(14px, env(safe-area-inset-bottom)); }
 @media (orientation: landscape) {
 
 /* THE MATCH ON A TABLET IN LANDSCAPE (1.8.0, iPad). The glass is wide, so the
@@ -884,3 +891,94 @@
 .scoreboard .sb-cards > div { display: flex; flex-wrap: wrap; gap: 2px 8px; min-width: 0; }
 .scoreboard .sb-cards > div:last-child { justify-content: flex-end; }
 .scoreboard .sb-card { white-space: nowrap; }
+
+/* ---- THE 2.0 MATCH SCREEN (Live3D.tsx, stage 6; 2.0.0) ----
+   The ground fills the screen, over the app's header and tabs as the match
+   always has; its own glass lives in a shadow root (world/match/game.ts), and
+   only the app's sheets sit over it: the match menu and the match settings
+   (the modal veil, z 50), and full time, which rises from the foot of the
+   screen once the sides have gone down the tunnel. */
+.m3d { position: fixed; inset: 0; z-index: 40; background: var(--canvas); }
+.m3d-host { position: absolute; inset: 0; }
+.m3d-ad { position: absolute; left: 0; right: 0; bottom: 0; height: 50px; z-index: 1; }
+.m3d-ft {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; max-height: 76%; overflow-y: auto;
+  padding: 10px 0 calc(16px + env(safe-area-inset-bottom));
+  background: rgba(26, 32, 30, .92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(255, 255, 255, .1); border-radius: 14px 14px 0 0;
+}
+[data-motion="on"] .m3d-ft { animation: m3d-up .3s cubic-bezier(.2, 0, 0, 1) backwards; }
+@keyframes m3d-up { from { transform: translateY(24px); opacity: 0; } }
+
+/* UPRIGHT ONLY (Craig, 12 Dec, G4; RotateGuard.tsx): a phone on its side gets this over the
+   whole match, either screen, which holds until the phone is upright again */
+.m3d-rotate { position: fixed; inset: 0; z-index: 90; display: grid; place-content: center; justify-items: center; gap: 10px;
+  padding: 24px; text-align: center; background: var(--canvas); color: var(--text-primary); }
+.m3d-rotate svg { color: var(--primary); margin-bottom: 4px; }
+.m3d-rotate b { font-weight: 700; font-size: 1.125rem; line-height: 1.25; }
+.m3d-rotate span { font-size: .9375rem; color: var(--text-secondary); max-width: 30ch; }
+/* 1.9.21's commentary under full time (release2 commentary1921, Live3D.tsx): the review
+   sits between the scoreboard and the commentary panel, which keeps the whole match's
+   commentary in view below it; each scrolls on its own */
+.m3d.c1921 .m3d-ft { bottom: var(--c1921-foot, 0px); max-height: none; top: var(--c1921-head, 24%); border-radius: 14px;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: 16px; }
+
+/* THE FIRST MATCH'S TIP (2.0.0, HlTip.tsx): once per device, where the highlight level
+   and Full commentary are. On the ground it floats under the scorebug in the
+   touchline's glass and the match plays on beneath it; on the classic screen it sits
+   in the flow above the scoreboard, as the slow-phone note does. It wraps at any width
+   and any text size, and with motion off it simply appears. */
+.hl-tip { color: var(--text-primary); padding: 10px 12px; border-radius: 12px; font-size: .875rem; line-height: 1.35; }
+.hl-tip b { display: block; font-weight: 700; font-size: .9375rem; margin-bottom: 2px; }
+.hl-tip p { margin: 0 0 8px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.hl-tip-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.hl-tip-btns .btn { min-height: 36px; padding: 6px 14px; }
+.hl-tip.classic { margin: 0 12px 8px; background: var(--surface-1); border: 1px solid var(--border); }
+.hl-tip.on3d { position: absolute; z-index: 3; left: 10px; right: 10px; top: calc(env(safe-area-inset-top) + 124px);
+  max-width: 440px; margin: 0 auto; max-height: 50vh; max-height: calc(50dvh / var(--zoom, 1)); overflow-y: auto;
+  background: rgba(26, 32, 30, .92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, .1); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion="on"] .hl-tip { animation: m3d-up .3s cubic-bezier(.2, 0, 0, 1) backwards; }
+}
+
+/* FULL TIME ON A TABLET ON ITS SIDE (2.0.0, FtWide.tsx; Craig, 21 Dec 23:15: "a big
+   full-time screen"): the match flow beside the player of the match, then the key
+   moments in two columns, over the 1.9.20 review. A phone never has .wide here. */
+.m3d-ft.wide { padding-left: 4px; padding-right: 4px; }
+.ft-story { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); grid-template-areas: "flow motm" "list list";
+  gap: 12px; margin: 4px 14px 12px; align-items: start; }
+.ft-story .card { margin: 0; }
+.ft-story h3 { font-size: .875rem; margin: 0 0 10px; }
+.ft-flow { grid-area: flow; align-self: stretch; }
+.ft-flow .flow.full .fl-plot { height: 120px; }
+.ft-motm { grid-area: motm; border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 16%, var(--surface-1)) 0%, var(--surface-1) 70%); }
+.ft-motm em { font: 700 .75rem var(--display); letter-spacing: .08em; text-transform: uppercase; font-style: normal; color: var(--gold); }
+.ft-motm-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin-top: 8px; }
+.ft-motm-who { display: grid; gap: 4px; min-width: 0; }
+.ft-motm-who b { font: 700 1.35rem/1.1 var(--display); overflow-wrap: anywhere; }
+.ft-motm-who span { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: .875rem; }
+.ft-motm-r { display: grid; justify-items: center; gap: 2px; font: 700 2rem/1 var(--display); color: var(--gold); font-variant-numeric: tabular-nums; }
+.ft-motm-r svg { width: 18px; height: 18px; }
+.ft-moments { grid-area: list; }
+.ft-moments ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; column-gap: 16px; row-gap: 6px; }
+.ftm { break-inside: avoid; display: grid; grid-template-columns: 2.6em 22px minmax(0, 1fr) auto; align-items: center; gap: 8px;
+  padding: 5px 10px; margin: 0; border-radius: 10px; background: rgba(255, 255, 255, .035); box-shadow: inset 3px 0 0 var(--c); }
+.ftm-min { font: 700 .875rem var(--display); color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.ftm-ico { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--c); color: var(--k, var(--on-hero)); font-style: normal; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12); }
+.ftm-ico svg { width: 14px; height: 14px; }
+.ftm.yc .ftm-ico, .ftm.rc .ftm-ico { width: 13px; height: 18px; border-radius: 3px; justify-self: center; }
+.ftm.yc .ftm-ico { background: var(--card-yellow); } .ftm.rc .ftm-ico { background: var(--card-red); }
+.ftm-txt { display: grid; min-width: 0; line-height: 1.2; }
+.ftm-txt b { font-weight: 700; font-size: .9375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ftm-txt small { font-size: .75rem; color: var(--text-secondary); }
+.ftm-score { font: 700 1rem var(--display); font-variant-numeric: tabular-nums; }
+.ftm.try .ftm-score { color: var(--text-primary); }
+[data-motion="on"] .ft-story > * { animation: m3d-up .4s cubic-bezier(.2, 0, 0, 1) backwards; }
+[data-motion="on"] .ft-story > :nth-child(3) { animation-delay: .08s; } [data-motion="on"] .ft-story > :nth-child(4) { animation-delay: .16s; }
+.m3d-ft.wide .review-grid [data-ratings] { margin-top: 12px !important; }
+/* a tablet upright: one column, the player of the match first */
+@media (orientation: portrait) {
+  .ft-story { grid-template-columns: minmax(0, 1fr); grid-template-areas: "motm" "flow" "list"; }
+}

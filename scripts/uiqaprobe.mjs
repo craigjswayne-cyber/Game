@@ -55,9 +55,9 @@ try {
   ok(edges.card > 0 && Math.abs(edges.card - edges.list) <= 2, `challenge cards end where the league list ends (${edges.card} vs ${edges.list})`)
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile'); await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player'); await page.click('.action-bar >> text=Confirm')
-  await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Probe'); await page.click('.speech-tile >> text=Forward Dominance')
-  await page.click('.action-bar >> text=Confirm'); await page.click('text="Start Career"')
+  await page.waitForSelector('text=Star player'); await page.click('.action-bar >> text=Confirm')  // sentence case since 2.0.0
+  await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Probe'); await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
+  await page.click('.action-bar >> text=Confirm'); await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 }); await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')
   // a few weeks, so the tables have a tenth place and the squads have form
@@ -78,10 +78,11 @@ try {
 
   // ---- league table: the rank never reaches the crest
   await go('tables')
-  const rank = await page.evaluate(() => [...document.querySelectorAll('.ltable tbody tr')].map(tr => {
+  // the 2.0 tables (release2 tablesV2) are .tv2-table, with the movement arrow between rank and crest
+  const rank = await page.evaluate(() => [...document.querySelectorAll('.tv2-table tbody tr, .ltable tbody tr')].map(tr => {
     const r = tr.children[0].getBoundingClientRect(), txt = tr.children[0]
     const range = document.createRange(); range.selectNodeContents(txt)
-    const crest = tr.children[1].firstElementChild?.getBoundingClientRect()
+    const crest = (tr.querySelector('.tv2-team > :first-child') ?? tr.children[1].firstElementChild)?.getBoundingClientRect()
     return { n: txt.textContent, textRight: range.getBoundingClientRect().right, cellRight: r.right, crestLeft: crest?.left ?? 9999 }
   }))
   const hit = rank.filter(x => x.textRight > x.crestLeft - 2)

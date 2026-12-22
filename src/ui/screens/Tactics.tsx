@@ -1,14 +1,17 @@
+import { surname } from '../../game/surname'
+import { GoalKickers } from './GoalKickers'
 import { AdSlot } from '../AdSlot'
 import { useEffect, useState } from 'react'
 import { useVisitState } from '../visitState'
 import { noteStep } from '../../game/firststeps'
 import { planSlots, useStore } from '../../store'
-import { XV_SLOTS, type Player } from '../../game/model'
+import { XV_SLOTS } from '../../game/model'
 import { DEF_SLIDER_INFO, PRESETS, SLIDER_INFO, ZONE_PLANS, defSliderReadout, sliderReadout, zonePlan, type ZoneId, BRK_SLIDER_INFO, brkSliderReadout } from '../../game/tactics'
 import { ROLE_BY_ID, rolesForSlot } from '../../game/roles'
-import { HelpTip, Jersey, PosBadge, SectionTitle } from '../components'
+import { HelpTip, PosBadge, SectionTitle } from '../components'
 import { analystClaim, analystForm, analystRead, prepLabel, unitLabel } from '../../game/analyst'
 import { assistantAdvice } from '../../game/analysis'
+import { clashWords } from '../../game/philclash'
 import { userFixtureThisWeek } from '../../game/season'
 import { counterTo, dialLine, philosophyOf } from '../../game/philosophy'
 import { repetitionFatigue } from '../../game/oppcoach'
@@ -24,7 +27,6 @@ import { OppReportCard, ResponsePlans, usePrepOpponent } from '../OppReport'
 import MovesSection from '../MovesSection'
 import StylesSection from '../StylesSection'
 import { atkName, defName, stylesOf } from '../../game/styles'
-import { rowNavTr } from '../rowNav'
 import { Veil } from '../Veil'
 import { acc, accLine } from '../accent'
 
@@ -97,7 +99,6 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
     try { sessionStorage.setItem(SP_SUB_KEY, v) } catch { /* the choice lasts this visit only */ }
   }
   const [roleSlot, setRoleSlot] = useState<number | null>(null)
-  const [kickSlot, setKickSlot] = useState<number | null>(null)
   /** what the last one-tap plan set, so a control whose sliders are three
    *  screenfuls away still answers the tap that pressed it */
   const [planMsg, setPlanMsg] = useState<string | null>(null)
@@ -266,7 +267,16 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
       )}
 
       {ttab === 'tactics' && <>
+        {/* THE PITCH (2.0.0, Craig, 22 Dec, signed off from a mock-up): the
+            fifteen where they stand on striped grass, a numbered disc and the
+            surname in full, no box behind it. The role's gold tag shows once
+            one is set. Same buttons, same order, same role sheet. */}
+        <div className="flat-pitch">
         <div className="form-pitch">
+          <svg className="fp-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M5 0V100M95 0V100M0 5H100M0 95H100M0 61H100" />
+            <path className="fp-dash" d="M0 27H100M0 73H100" />
+          </svg>
           {SPOTS.map(([x, y], i) => {
             const pid = tac.lineup[i]
             const p = pid != null ? game.players[pid] : null
@@ -274,22 +284,15 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
             return (
               <button key={i} className="form-chip"
                 style={{ '--fx': `${x}%`, '--fy': `${y}%` } as React.CSSProperties}
+                aria-label={`${XV_SLOTS[i].shirt} ${p ? p.name : t('tacticsScreen.emptySlot')}${role ? `, ${t(role.name)}` : ''}`}
                 onClick={() => setRoleSlot(i)}>
-                {/* THE MAN IN THE SHIRT, not a coloured block (owner, v1.8.2:
-                    "Can you use jerseys instead of blocks?"). The Jersey
-                    component already draws every club's real kit - hoops,
-                    quarters, sleeve trim - so the fifteen on this pitch are
-                    now wearing the jersey the club actually plays in, with
-                    the shirt number on the chest where a number belongs. */}
-                <span className="fc-kit">
-                  <Jersey club={club} size={38} />
-                  <span className="fc-num">{XV_SLOTS[i].shirt}</span>
-                </span>
-                <span className="fc-name">{p ? p.name.split(' ').slice(-1)[0] : '-'}</span>
-                <span className="fc-role">{role ? t(role.short) : XV_SLOTS[i].pos}</span>
+                <span className="fc-disc">{XV_SLOTS[i].shirt}</span>
+                <span className="fc-name">{p ? surname(p.name) : '-'}</span>
+                {role && <span className="fc-role">{t(role.short)}</span>}
               </button>
             )
           })}
+        </div>
         </div>
         <HelpTip text={t('tacticsScreen.rolesNote')} className="pad" />
         {/* under the roles, never beside a dial (owner, 1.9.17) */}
@@ -359,72 +362,10 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
       </>}
 
       {ttab === 'setp' && spSub === 'kicking' && <>
+        {/* the goal kickers are back here (2.0.0, Craig, 21 Dec 22:52), from the
+            Team screen's leadership card where they went on 11 Dec */}
         <SectionTitle>{t('tacticsScreen.goalKickers')}</SectionTitle>
-        {/* THE KICKERS READ LIKE THE LEADERSHIP CARD (owner, 1.8.1: "make the
-            goal kickers section tidier"). Two native selects of forty names
-            each, every option a sentence ("Name (FH) - goal kicking 17"), were
-            the last stack of dropdowns on the page. Each job is now a row that
-            says who holds it, and a tap opens the same sheet the captaincy
-            uses, the squad in goal-kicking order with a bar to read it by.
-            THE WHOLE SQUAD, not the fifteen (owner, v1.1.18: "you should be
-            able to pick anyone in the whole squad to be a back up kicker").
-            Naming a man who is not on the pitch is safe: the engine only
-            honours a named kicker it finds on the field and uninjured
-            (matchEngine: the named-kicker check requires onPitch), so
-            otherwise the assistant's best-boot pick stands, same as a blank
-            slot that day. */}
-        <div className="card">
-          {[0, 1].map(slot => {
-            const cur = (tac.kickers ?? [])[slot] ?? null
-            const p = cur != null ? game.players[cur] : undefined
-            return (
-              <button key={slot} className="lead-row lead-btn kick-btn" onClick={() => setKickSlot(slot)} aria-haspopup="dialog">
-                <span className="lead-tag">{slot + 1}</span>
-                <span className="fact-label">{t(slot === 0 ? 'tacticsScreen.first' : 'tacticsScreen.second')}</span>
-                <span className="lead-who">
-                  {p ? <>{p.name} <span className="muted">{p.pos} · {p.a.goa}</span></> : <span className="muted">{t('tacticsScreen.assistantPicks')}</span>}
-                </span>
-                <span className="lead-chev"><IcoChevron /></span>
-              </button>
-            )
-          })}
-          <div className="meta" style={{ marginTop: 5 }}>{t('tacticsScreen.kickerNote')}</div>
-        </div>
-        {kickSlot != null && (() => {
-          const setKicker = (v: number | null) => {
-            const ks = [...(tac.kickers ?? [null, null])]
-            ks[kickSlot] = v
-            tac.kickers = ks
-            setKickSlot(null)
-            touch()
-          }
-          const club = game.clubs[game.userClubId]
-          const squad = club.players.map(id => game.players[id])
-            .filter((p): p is Player => !!p && !p.onLoan)
-            .sort((a, b) => b.a.goa - a.a.goa)
-          const cur = (tac.kickers ?? [])[kickSlot] ?? null
-          const title = t(kickSlot === 0 ? 'tacticsScreen.first' : 'tacticsScreen.second')
-          return (
-            <Veil onClose={() => setKickSlot(null)} boxClassName="modal lead-sheet" role="dialog" label={title}>
-              <div className="grab" />
-              <SectionTitle sub={t('tacticsScreen.kickerSheetSub')}>{t('tacticsScreen.goalKickers')}: {title}</SectionTitle>
-              <div className="lead-list">
-                <table className="dtable"><tbody>
-                  {squad.map(p => (
-                    <tr key={p.id} className={p.id === cur ? 'sel' : undefined} {...rowNavTr(() => setKicker(p.id))}>
-                      <td><PosBadge pos={p.pos} /></td>
-                      <td className="name">{p.name}</td>
-                      <td className="lead-bar"><span style={{ width: `${p.a.goa * 5}%` }} /></td>
-                      <td className="num"><b>{p.a.goa}</b></td>
-                    </tr>
-                  ))}
-                </tbody></table>
-              </div>
-              <button className="btn ghost block" onClick={() => setKicker(null)}>{t('tacticsScreen.assistantPicks')}</button>
-            </Veil>
-          )
-        })()}
-
+        <GoalKickers />
         <SectionTitle>{t('tacticsScreen.exiting')}</SectionTitle>
         <div className="card">
           <div className="sp-grid">
@@ -702,6 +643,18 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
             data-plan-sub={id} onClick={() => setPlanSub(id)}>{t(label)}</button>
         ))}
       </div>}
+
+      {/* THE PHILOSOPHY AND THE PLAN (Craig, 12 Dec, M2; philclash.ts): when the plan
+          pulls against the philosophy chosen at the start, the assistant says so in
+          two plain sentences, until the squad are used to it */}
+      {ttab === 'plan' && (() => {
+        const w = clashWords(game, 'tactics')
+        return w ? (
+          <div className="card" data-clash role="status" style={{ marginTop: 4, ...acc('var(--gold)') }}>
+            <div className="meta"><b>{t('tacticsScreen.assistant')}</b> {w.join(' ')}</div>
+          </div>
+        ) : null
+      })()}
 
       {ttab === 'plan' && planSub === 'styles' && <>
         {/* TWO KINDS OF ATTACK, ONE LINE APART (owner, 1.8.3: "why am I

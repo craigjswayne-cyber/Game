@@ -5,10 +5,12 @@ import { proBlocksSigning } from '../prochallenge'
 import { assignPersonality, deriveAttrs, nextPid, playerValue, playerWage } from '../attributes'
 import { genderOf } from '../gender'
 import { absWeek, emptyStats, type Club, type GameState, type Player } from '../model'
-import { regenName, worldNames } from '../nations'
+import { clubSurnames, regenName, worldNames } from '../nations'
 import { clamp, pick, type Rng } from '../rng'
 import { YOUTH_POS } from './intake'
 import { forget } from './registry'
+import { R2 } from '../release2'
+import { POOL_TARGET } from '../fapool'
 
 /** Any club left short of bodies signs free agents (board-driven squad fillers).
  *
@@ -56,7 +58,7 @@ export function replenishSquads(state: GameState, rng: Rng, rooms: Map<string, n
         // not raise the senior count, so the loop would spin to its guard and
         // hand the club twenty-five schoolboys it did not need.
         const raw = {
-          name: regenName(rng, club.country, worldNames(state), genderOf(state)), pos: need,
+          name: regenName(rng, club.country, worldNames(state), genderOf(state), clubSurnames(state, club)), pos: need,
           age: 19 + Math.floor(rng() * 2), nat: club.country,
           q: clamp(40 + Math.floor(rng() * 12) + Math.floor(club.rep / 14), 38, 62),
           gk: (need === 'FH' || need === 'FB') && rng() < 0.3,
@@ -134,6 +136,8 @@ export function pruneFreeAgents(state: GameState) {
   const fas = Object.values(state.players)
     .filter(p => !p.clubId)
     .sort((a, b) => b.ca - a.ca)
-  for (const p of fas.slice(120)) forget(state, p)
-  for (const p of fas.slice(0, 120)) if (p.age >= 35) forget(state, p)
+  // a deeper pool with freeAgentPool (fapool.ts): its target, the best kept
+  const keep = R2.freeAgentPool ? POOL_TARGET[genderOf(state)] : 120
+  for (const p of fas.slice(keep)) forget(state, p)
+  for (const p of fas.slice(0, keep)) if (p.age >= 35) forget(state, p)
 }

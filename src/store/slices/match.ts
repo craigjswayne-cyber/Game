@@ -11,13 +11,14 @@ import {
 } from '../../game/matchEngine'
 import { clearResume, getResume, migrate, peekResumes, putResume } from '../../game/save'
 import {
-  notePlayedOut, playOut, recordReach, replayMatch, resumeFits, sameCareer, stampedRecord, stampedSave,
+  notePlayedOut, playOut, watchedToWhistle, recordReach, replayMatch, resumeFits, sameCareer, stampedRecord, stampedSave,
   type LiveStamp, type MatchCmdBody, type MatchResume,
 } from '../../game/resume'
 import { fileFindings } from '../../game/matchfindings'
 import { fileEvidence } from '../../game/evidence'
 import { noteUse } from '../../game/usage'
 import type { GetState, SetState, Store } from '../types'
+import { readMatchPrefs, setMatchTicker } from '../../ui/matchPrefs'
 
 /** Where in which match the last in-match tactics change was counted (usage.ts). */
 let lastLiveTactics = ''
@@ -94,12 +95,18 @@ export const matchSlice = (set: SetState, get: GetState) => ({
       // finishMatch does, once: the findings, the week turned, the record
       // dropped only when the finished career is on disk.
       const fromMin = out.ctx.events[out.ctx.events.length - 1]?.min ?? 0
+      // A MATCH WATCHED TO THE WHISTLE WAS WATCHED (QA audit N5, 16 Dec). Closed
+      // on the full-time review, the record replays to the whistle, and the
+      // inbox said the match was "left running at 80'" and the assistant "saw
+      // it out from there", with nothing left to see out. At full time, with no
+      // last kick waiting on the manager, there is no story to file.
+      const watched = watchedToWhistle(out.ctx)
       playOut(base, out.ctx)
       // a tie level at the whistle is settled there, as the live match does
       settleKnockout(base, out.ctx)
       fileFindings(base, out.ctx)
       fileEvidence(base, out.ctx)
-      notePlayedOut(base, out.fixture, fromMin)
+      if (!watched) notePlayedOut(base, out.fixture, fromMin)
       countForPro(base, out.fixture)
       base.newsFrom = base.nextId
       settleWeek(base, get)
@@ -365,7 +372,7 @@ export const matchSlice = (set: SetState, get: GetState) => ({
       // log, so the full commentary is there at full-time for anyone who wants
       // it - this only changes what the ticker stops on.
       const step = liveMatch.mode === 'highlights'
-        ? nextHighlight(ctx.events, cursor, liveMatch.fixture.homeId)
+        ? nextHighlight(ctx.events, cursor, liveMatch.fixture.homeId, readMatchPrefs().highlights)
         : cursor + 1
       // NO TICK FOR A REVEAL (1.9.1). The line was simulated already, so the
       // career has not changed: only the screens that read liveMatch need to
@@ -414,6 +421,54 @@ export const matchSlice = (set: SetState, get: GetState) => ({
     if (r === 'FT' && !ctx.decision) settleKnockout(game, ctx)
     set(s => s.liveMatch ? { liveMatch: { ...s.liveMatch } } : {})
     get().noteProgress()
+  },
+
+  /** ONE TICK OF THE ENGINE, FOR THE 2.0 MATCH SCREEN (world/match/game.ts).
+   *  The step advanceLive and simAhead take, stepTick once, held where they are
+   *  held (an interval, a kickable penalty, a man down and waiting, full time),
+   *  a tie level at the whistle settled as they settle it, and the progress
+   *  written for a resume. The 2.0 screen tells the match while the engine
+   *  stays a few lines ahead of it, as 1.9.20's ticker does, so it steps the
+   *  engine itself, a tick at a time, and reads each tick's tackles and
+   *  possession for its stats; the cursor is the story's (matchCursor). */
+  liveStep: () => {
+    const { game, liveMatch } = get()
+    if (!game || !liveMatch) return
+    const { ctx } = liveMatch
+    if (ctx.awaiting || ctx.seg === 3 || ctx.decision || ctx.injWait?.length) return
+    const r = stepTick(game, ctx)
+    if (r === 'FT' && !ctx.decision) settleKnockout(game, ctx)
+    get().noteProgress()
+  },
+
+  /**
+   * ---- PLAY ON TO THE STOPPAGE (1.9.21) ----
+   *
+   * Feedback of 8 Dec 2026: "if you make a change before, you already know who
+   * gets the yellow". The engine plays a tick (four minutes) at a time and the
+   * ticker reads it out a line at a time, so a pause in the middle of a tick
+   * left the rest of it played but unread. The squad sheet and the match
+   * panels read the engine: a card in the unread lines was already on the
+   * sheet, flag and all, and the man could not be taken off ("in the bin").
+   *
+   * Opening either now reads out the rest of what has been played first, as
+   * a referee plays on to the next stoppage, so every change is made with the
+   * engine and the commentary at the same minute, and everything after it is
+   * drawn after it (match/day.ts stirDice). One of his men going down stops it
+   * there, so the injury sheet opens as it always has.
+   */
+  toStoppage: () => {
+    const { liveMatch } = get()
+    if (!liveMatch) return 'ok'
+    const { ctx, cursor } = liveMatch
+    if (cursor >= ctx.events.length) return 'ok'
+    let to = ctx.events.length
+    for (let i = cursor; i < ctx.events.length; i++) {
+      const e = ctx.events[i]
+      if (e.type === 'INJ' && e.teamId === ctx.userSideId) { to = i + 1; break }
+    }
+    get().matchCursor(to, false)
+    return to < ctx.events.length || ctx.injWait?.length ? 'inj' : 'ok'
   },
 
   /** Fast-forward the rest of the current period (to HT, 60' or FT).
@@ -607,6 +662,9 @@ export const matchSlice = (set: SetState, get: GetState) => ({
     // standing answer for next week rather than a one-off. Written here, not
     // inside the set() updater, which must not change anything it is handed.
     if (game) game.viewPref = { ...(game.viewPref ?? {}), [liveMatch.fixture.compId]: mode }
+    // and this device's, for every match after it (Craig, 16 Dec: settings remembered
+    // each time a game is played; ui/matchPrefs.ts ticker)
+    setMatchTicker(mode)
     set(s => (s.liveMatch ? { liveMatch: { ...s.liveMatch, mode }, tick: s.tick + 1 } : {}))
     // viewPref is on GameState and is meant to be a STANDING answer - the
     // comment above says so - but nothing wrote it, so "remembered for the

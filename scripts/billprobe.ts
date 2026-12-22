@@ -171,10 +171,15 @@ const nextLeague = (g: GameState): Fixture => {
 
 // ---- the loudest wins, and it is the right one ----
 {
-  const g = newGame('northampton', 'Billing', 77)
+  // A WORLD WHOSE NINTH LEAGUE MATCH IS NOT A DERBY. A derby is billed above a
+  // run (it should be), and on seed 77 the fixture list now puts Leicester
+  // ninth, so the run was never the story. Same search as the opening check.
+  const leagueOf = (w: GameState) => w.fixtures.filter(f => (f.homeId === w.userClubId || f.awayId === w.userClubId) && f.compId === w.clubs[w.userClubId].leagueId)
+  let g = newGame('northampton', 'Billing', 77)
+  for (let seed = 77; seed < 95 && isDerby(leagueOf(g)[8].homeId, leagueOf(g)[8].awayId); seed++) g = newGame('northampton', 'Billing', seed)
   const club = g.clubs[g.userClubId]
   // a nice unbeaten run AND a boardroom crisis: the crisis is the story
-  const mine = g.fixtures.filter(f => (f.homeId === club.id || f.awayId === club.id) && f.compId === club.leagueId).slice(0, 8)
+  const mine = leagueOf(g).slice(0, 8)
   for (const f of mine) {
     f.played = true
     const home = f.homeId === club.id

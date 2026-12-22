@@ -15,13 +15,25 @@
 //     so the world's scoring does not move (bandcheck holds that)
 //
 // Run: npx vite-node scripts/packprobe.ts
-import { newGame } from '../src/game/newgame'
+import { newGame as newGame0 } from '../src/game/newgame'
+import { setRelease2 } from '../src/game/release2'
 import { beginMatch, playHalf, matchStats, sideEnergy } from '../src/game/matchEngine'
 import { mulberry32 } from '../src/game/rng'
 import type { GameState } from '../src/game/model'
 import { ok, done } from './lib/probe'
 
 const FR = new Set(['LP', 'HK', 'TP'])
+/** THE SQUADS START FIT, AS EVERY FRESH WORLD DID BEFORE M8 (step 3, 15 Dec).
+ *  This probe measures what a match takes out of the legs, from a new world's
+ *  squads. Since M8 (release2.ts fixStartCond, on from step 1) a new career's
+ *  squad comes back from the summer below full condition, so every side
+ *  started these forty matches with less in the tank and ended them more
+ *  tired (52.7 and 31.9 against 56.1 and 36.9, with or without the weather).
+ *  The worlds here are dealt without it: the drain is the thing measured. */
+function newGame(...a: Parameters<typeof newGame0>) {
+  const old = setRelease2({ fixStartCond: false })
+  try { return newGame0(...a) } finally { setRelease2(old) }
+}
 const N = 40
 
 type Tot = { scrums: number; lineouts: number; kept: number; fed: number; awayKept2: number; awayFed2: number; frE: number; frN: number; wgE: number; wgN: number; homeE: number; awayE: number }
@@ -82,8 +94,17 @@ ok(frE < wgE - 4, `the front row ends the match more tired than the wings (${frE
 // "+10% energy at half time"), with the second-half drain raised to keep the
 // match balance (energy.ts DRAIN_HT_K). A side that makes no changes now
 // ends fresher than it did, by design: 53.3 and 36.9 on the 2026-27 squads.
+// REBASELINED 12 Dec 2026 (1.9.21, the owner's match-engine rebalance of 12
+// Dec 09:21: the edge's power, game management, the sin bin and the upsets).
+// The side that makes no changes is the drain itself, and it has not moved
+// (36.6 against 36.9). The home side's figure is the drain plus the AI's
+// bench, and the rebalance changed the matches its bench reads: 6.3
+// replacements a match where the build before made 6.0, at the same minute
+// (59 against 59), so it ends fresher, 56.1 (55.7 the build before, already
+// 2.4 over the 1.9.2 figure). The home baseline moves to this build's figure;
+// the band is the same width and the drain's own figure is unchanged.
 const homeE = fresh.homeE / N, awayE = fresh.awayE / N
-ok(Math.abs(homeE - 53.3) <= 2.5 && Math.abs(awayE - 36.9) <= 2.5,
-  `a side tires as fast as it did, only different men (${homeE.toFixed(1)} and ${awayE.toFixed(1)} at full time, were 53.3 and 36.9)`)
+ok(Math.abs(homeE - 56.1) <= 2.5 && Math.abs(awayE - 36.9) <= 2.5,
+  `a side tires as fast as it did, only different men (${homeE.toFixed(1)} and ${awayE.toFixed(1)} at full time, were 56.1 and 36.9)`)
 
 done('PACK PROBE', 'the scrum and the lineout are contested, and the front row tires by its own work', { exit: true, blank: false })

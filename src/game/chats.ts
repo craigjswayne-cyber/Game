@@ -15,6 +15,8 @@ import {absWeek, logDecision } from './model'
 import { t, tIn } from './i18n'
 import { remember } from './memory'
 import { requestLocked } from './handshake'
+import { R2 } from './release2'
+import { hashString, mulberry32 } from './rng'
 
 const CAP_PER_WEEK = 2
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
@@ -45,6 +47,7 @@ const trust = (state: GameState, d: number) => {
 /** Praise his form. Returns the line he gives you back. */
 export function praisePlayer(state: GameState, p: Player): string {
   spend(state, p)
+  if (R2.chatsBite) return biteChat(state, p, 'praise')
   // praising a struggling hothead reads as sarcasm, and he says so
   if (p.pers === 'Temperamental' && p.form < 6.8) {
     p.morale = clamp(p.morale - 0.4, 1, 10)
@@ -68,6 +71,7 @@ export function praisePlayer(state: GameState, p: Player): string {
 /** A quiet word about his form. Returns the line he gives you back. */
 export function warnPlayer(state: GameState, p: Player): string {
   spend(state, p)
+  if (R2.chatsBite) return biteChat(state, p, 'warn')
   // warning a man doing his job insults him, and the room hears about it
   if (p.form >= 6.8) {
     p.morale = clamp(p.morale - 0.6, 1, 10)
@@ -110,6 +114,7 @@ export function warnPlayer(state: GameState, p: Player): string {
  */
 export function armRoundPlayer(state: GameState, p: Player): string {
   spend(state, p)
+  if (R2.chatsBite) return biteChat(state, p, 'arm')
   if (p.form >= 6.8) {
     p.morale = clamp(p.morale + 0.2, 1, 10)
     logDecision(state, 'dec.armRound', { player: p.name }, true)
@@ -129,6 +134,82 @@ export function armRoundPlayer(state: GameState, p: Player): string {
   p.form = clamp(p.form + 0.1, 1, 10)
   if (p.pers === 'Loyal' || p.pers === 'Leader') trust(state, 1)
   return t('reply.chatArmLifted')
+}
+
+/**
+ * ---- A CHAT THAT BITES (release2 chatsBite, owner 18 Dec) ----
+ *
+ * "Office chats should have a bigger impact but the outcome should be based
+ * off character and can be either positive or negative." The overnight test
+ * read every chat at under 0.1 of morale once the week had moved on, and the
+ * outcome was fixed by personality alone, so there was nothing to read.
+ *
+ * Now each chat lands well or badly. His character sets the odds (CHAT_ODDS),
+ * his form moves them (praise and an arm round sit better on a man in a bad
+ * run than a quiet word does on a man in form), and a roll on a hash of the
+ * seed, the man and the week decides it: the same chat in the same week
+ * always lands the same way, so reloading does not re-roll it, and no draw is
+ * taken from the shared stream. Landing well or badly moves his form (what he
+ * brings on Saturday) and his morale by enough to see (CHAT_FX), and his trust
+ * in the manager as before. Off: the fixed outcomes above, exactly.
+ */
+type ChatKind = 'praise' | 'warn' | 'arm'
+/** the chance a chat lands well, by character: [praise, quiet word, arm round] */
+export const CHAT_ODDS: Record<string, [number, number, number]> = {
+  Ambitious: [0.8, 0.6, 0.55],
+  Loyal: [0.85, 0.7, 0.8],
+  Professional: [0.75, 0.8, 0.65],
+  Leader: [0.8, 0.8, 0.6],
+  Mercenary: [0.5, 0.35, 0.4],
+  Temperamental: [0.55, 0.3, 0.8],
+}
+const DEFAULT_ODDS: [number, number, number] = [0.7, 0.55, 0.7]
+/** form decides whether the word fits: praise or a warning aimed at the wrong run */
+const IN_FORM = 6.8
+/** morale and form, landing well and landing badly */
+export const CHAT_FX: Record<ChatKind, { good: [number, number]; bad: [number, number] }> = {
+  praise: { good: [1.2, 0.4], bad: [-0.4, -0.6] },
+  warn: { good: [-0.2, 0.8], bad: [-1.5, -0.5] },
+  arm: { good: [1.2, 0.5], bad: [-0.6, -0.4] },
+}
+
+export function chatOdds(p: Player, kind: ChatKind): number {
+  const o = CHAT_ODDS[p.pers ?? ''] ?? DEFAULT_ODDS
+  let q = o[kind === 'praise' ? 0 : kind === 'warn' ? 1 : 2]
+  const inForm = p.form >= IN_FORM
+  if (kind === 'praise' && !inForm) q -= 0.25
+  if (kind === 'warn' && inForm) q -= 0.4
+  if (kind === 'arm' && inForm) q -= 0.2
+  return clamp(q, 0.05, 0.95)
+}
+
+function biteChat(state: GameState, p: Player, kind: ChatKind): string {
+  const now = absWeek(state.season, state.week)
+  const good = mulberry32(hashString(`${state.seed}|chat|${kind}|${p.id}|${now}`))() < chatOdds(p, kind)
+  const [dm, df] = CHAT_FX[kind][good ? 'good' : 'bad']
+  p.morale = clamp(p.morale + dm, 1, 10)
+  p.form = clamp(p.form + df, 1, 10)
+  trust(state, good ? 1 : kind === 'warn' ? -2 : -1)
+  const dec = kind === 'praise' ? 'dec.praised' : kind === 'warn' ? 'dec.quietWord' : 'dec.armRound'
+  logDecision(state, dec, { player: p.name }, good)
+  const pers = p.pers ?? ''
+  if (kind === 'praise') {
+    if (!good) return t(pers === 'Temperamental' || p.form < IN_FORM ? 'reply.chatPraiseSarcasm' : 'reply.chatPraiseHead')
+    switch (pers) {
+      case 'Loyal': return t('reply.chatPraiseLoyal')
+      case 'Professional': return t('reply.chatPraiseProfessional')
+      case 'Ambitious': return t('reply.chatPraiseAmbitious')
+      case 'Mercenary': return t('reply.chatPraiseMercenary')
+      case 'Leader': return t('reply.chatPraiseLeader')
+      default: return t('reply.chatPraiseDefault')
+    }
+  }
+  if (kind === 'warn') {
+    if (good) return t(pers === 'Ambitious' ? 'reply.chatWarnStung' : 'reply.chatWarnTakesIt')
+    return t(p.form + 0.5 >= IN_FORM ? 'reply.chatWarnInsulted' : pers === 'Mercenary' ? 'reply.chatWarnShrug' : 'reply.chatWarnSlams')
+  }
+  if (good) return t(pers === 'Temperamental' ? 'reply.chatArmTemper' : 'reply.chatArmLifted')
+  return t(pers === 'Mercenary' ? 'reply.chatArmShrug' : 'reply.chatArmSoft')
 }
 
 /**

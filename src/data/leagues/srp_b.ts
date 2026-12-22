@@ -63,7 +63,8 @@ export const SRP_B: RawClub[] = [
       { name: 'Josh Canham', pos: 'LK', age: 24, nat: 'AUS', q: 70 },
       { name: 'Angus Blyth', pos: 'LK', age: 27, nat: 'AUS', q: 67 },
       { name: 'Fraser McReight', pos: 'FL', age: 26, nat: 'AUS', q: 89, intl: true },
-      { name: 'Harry Wilson', pos: 'N8', age: 26, nat: 'AUS', q: 86, intl: true },
+      // Rugby World Top 50 (24 Nov 2026) #41: q 86 to 87 (owner, 11 Dec)
+      { name: 'Harry Wilson', pos: 'N8', age: 26, nat: 'AUS', q: 87, intl: true },
       { name: 'Liam Wright', pos: 'FL', age: 28, nat: 'AUS', q: 75, intl: true },
       { name: 'Seru Uru', pos: 'FL', alt: ['LK'], age: 27, nat: 'AUS', q: 73 },
       { name: 'Joe Brial', pos: 'N8', alt: ['FL'], age: 22, nat: 'AUS', q: 65 },

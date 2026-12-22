@@ -1,8 +1,10 @@
 // The match-day squad sheet and the assistant's read on how fresh the XV is.
 
-import { useEffect, useState } from 'react'
+import { R2 } from '../../../game/release2'
+import { usedUp } from '../../../game/match/side'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useStore } from '../../../store'
-import { MAX_SUBS, isFrontRower, needsFrontRower, type SideCtx, shirtNumber } from '../../../game/matchEngine'
+import { MAX_SUBS, isFrontRower, needsFrontRower, type SideCtx, shirtNumber, uncontestedNote } from '../../../game/matchEngine'
 import { fieldLineup } from '../../../game/match/side'
 import { XV_SLOTS, type Player, type Pos } from '../../../game/model'
 import { BRIEF_BY_ID, briefForSeat } from '../../../game/bench'
@@ -16,7 +18,7 @@ import { Veil } from '../../Veil'
 export function usableChanges(game: { players: Record<number, Player> }, side: SideCtx, subsUsed: number): number {
   const fit = side.lineup.slice(15).filter(id => {
     const p = id != null ? game.players[id] : null
-    return !!p && !p.injury && !side.onPitch.has(p.id) && !side.ratings.has(p.id)
+    return !!p && !p.injury && !side.onPitch.has(p.id) && !usedUp(side, p.id)
   }).length
   return Math.max(0, Math.min(MAX_SUBS - subsUsed, fit))
 }
@@ -102,7 +104,7 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
 
   const fresh = mine.lineup.slice(15)
     .map(id => (id != null ? game.players[id] : null))
-    .filter((p): p is Player => !!p && !p.injury && !mine.onPitch.has(p.id) && !mine.ratings.has(p.id))
+    .filter((p): p is Player => !!p && !p.injury && !mine.onPitch.has(p.id) && !usedUp(mine, p.id))
   // with the bench spent, a replaced front-rower may come back on for an
   // injured front-rower (Law 3.35), so he is a choice too
   const waitP = waitId != null && waiting() ? game.players[waitId] : null
@@ -147,6 +149,8 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
   const frOnly = off ? needsFrontRower(game, mine, off.id, isFreeSwap ? off.id : undefined) : false
   const blocked = (p: Player) => frOnly && !isFrontRower(p)
   const hurtP = hurtId != null ? game.players[hurtId] : null
+  // (release2.ts matchRules off: 1.9.22's one line, whoever ran out)
+  const unc = !hurtP ? null : R2.matchRules ? uncontestedNote(game, ctx, mine) : ctx.uncontested ? { k: 'matchday.injUncontested' } : null
   const isWait = waitP != null && offId === waitP.id
   const doSub = (inP: Player) => {
     if (offId == null || blocked(inP)) return
@@ -175,6 +179,19 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
   // a forced stop is satisfied by any change, including keeping the assistant's
   // man - tapping him again is a decision, it is just the same decision
   const settled = waitId != null ? !waiting() : !mustDecide || decided || !freeLeft
+  // WHEN THE MATCH WAITS ON A REPLACEMENT (QA MIN-1): the bench is under the XV, below
+  // the fold of a phone, so the sheet opens scrolled to it, under the sticky brief
+  // that names the man coming off
+  const benchCol = useRef<HTMLDivElement>(null)
+  const openWait = useRef(isWait)
+  useLayoutEffect(() => {
+    const col = benchCol.current
+    const box = col?.closest<HTMLElement>('.modal')
+    if (!openWait.current || !col || !box) return
+    const top = box.querySelector<HTMLElement>('.sheet-top')?.offsetHeight ?? 0
+    const y = col.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop
+    box.scrollTop = Math.max(0, y - top - 8)
+  }, [])
   return (
     <Veil portal onClose={() => { if (settled) close() }} boxClassName="modal squad-sheet">
       <div className="grab" />
@@ -193,23 +210,28 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
       <div className="sheet-top">
         <div className="sheet-head">
           <h3>{title ?? t('matchday.matchDaySquad')}</h3>
-          <span className="meta">{t('matchday.changesLeft', { n: left })}</span>
+          {/* the count in the bar's own words, "Replacements 8/8" (owner, 20 Dec): on
+              this screen the bar is hidden while the sheet is up, so the sheet carries it */}
+          <span className="meta" data-subs-left={left}>⇄ {t('mstatus.subs', { left, max: MAX_SUBS })}</span>
         </div>
         {/* who is hurt, named in his own line rather than buried in a
             paragraph of instructions */}
-        {hurtName && (
+        {/* the title names him ("Callum Chick is injured"), so this line
+            only says how badly, and the hint only says what to do: three lines
+            had all said he was off (owner, 19 Dec) */}
+        {hurtName && hurtDesc && (
           <div className="sheet-casualty">
-            <Glyph name="medical" /> <b>{hurtName}</b>{t('matchday.casualty')}{hurtDesc ? t('matchday.casualtyDesc', { desc: hurtDesc }) : ''}
+            <Glyph name="medical" /> <span>{hurtDesc}</span>
           </div>
         )}
-        {hurtP && ctx.uncontested && (
-          <div className="meta sheet-hint" style={{ fontWeight: 700 }}>{t('matchday.injUncontested')}</div>
+        {hurtP && unc && (
+          <div className="meta sheet-hint" style={{ fontWeight: 700 }}>{t(unc.k, unc.v)}</div>
         )}
         <div className="meta sheet-hint">
           {note ? <>{note}{' '}</> : null}
           {hurtP && !coverOn && bench.length === 0 ? t('matchday.injNoCover')
             : isFreeSwap && off ? t('matchday.hintFree', { player: off.name })
-            : isWait && off ? t('matchday.hintWait', { player: off.name })
+            : isWait && off ? t('matchday.hintInjured')
             : off ? t('matchday.hintArmed', { player: off.name })
             : left <= 0 ? t('matchday.hintNoneLeft')
             : t('matchday.hintTap')}
@@ -298,7 +320,7 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
             )
           })}
         </div>
-        <div className="sheet-col">
+        <div className="sheet-col" ref={benchCol}>
           <div className="fact-label">{shirtPos ? t('matchday.benchCover', { pos: posName(shirtPos) }) : t('matchday.bench')}</div>
           {/* the front row is the one shirt with a rule on it, said where the
               choice is made rather than discovered as a refusal */}
@@ -343,9 +365,11 @@ export function SquadSheet({ onClose, freeCoverId, waitId, title, note, hurtName
           setOffId(null)
         }}>{t('matchday.takeBackAll')}</button>
       )}
-      {mustDecide && !settled && (
+      {/* waiting for an injured man's shirt, the hint at the top already
+          says it: no second red line under the bench */}
+      {mustDecide && !settled && !waitP && (
         <div className="meta sheet-log" style={{ color: 'var(--danger)', fontWeight: 700 }}>
-          {t(waitP ? 'matchday.mustDecideWait' : 'matchday.mustDecide')}
+          {t('matchday.mustDecide')}
         </div>
       )}
       <div className="btn-row" style={{ marginTop: 8 }}>

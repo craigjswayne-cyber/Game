@@ -129,21 +129,20 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Density')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForTimeout(400)
   await measure('home')
 
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"')
+  await page.click('.bottom-nav button[title="Team"]')
   await page.waitForSelector('.dtable')
-  await page.click('.tab-bar >> text=General Info')
+  await page.click('.tab-bar >> text=Info')
   await page.waitForTimeout(300)
   await measure('squad')
   await page.click('.dtable tbody tr >> nth=0')
@@ -151,8 +150,7 @@ try {
   await measure('player: profile')
   await page.click('.back-btn')
 
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Tactics')
+  await page.click('.bottom-nav button[title="Tactics"]')
   await page.waitForSelector('.tab-bar')
   await measure('tactics: roles')
   for (const [tab, label] of [['Prep', 'match prep'], ['Game Plan', 'game plan']]) {
@@ -160,26 +158,26 @@ try {
     await measure(`tactics: ${label}`)
   }
   // THE GAME PLAN TAB, IN TWO (1.8.2): the styles view opens and is measured
-  // above; the dials behind Fine Tune are a page of their own
+  // above; the dials behind Fine tune are a page of their own
   await page.click('[data-plan-sub="tune"]')
   await measure('tactics: game plan fine tune')
   await page.click('[data-plan-sub="styles"]')
 
   for (const [item, label] of [
-    ['Team Report', 'team report'], ['Medical Centre', 'medical centre'],
-    ['Fixtures & Results', 'fixtures'], ['Finances', 'finances'],
-    ['Transfer Centre', 'transfers'],
+    ['Team Report', 'team report'], ['Medical centre', 'medical centre'],  // sentence case since 2.0.0
+    ['Fixtures & results', 'fixtures'], ['Finances', 'finances'],  // sentence case since 2.0.0
+    ['Transfer centre', 'transfers'],  // sentence case since 2.0.0
     ['Training & Staff', 'training'], ['Club Infrastructure', 'infrastructure'],
     ['Club Information', 'club information'],
   ]) {
-    await page.click('.bottom-nav button[title="Hub"]')
+    await page.click('.bottom-nav button[data-group="more"]')
     await page.click(`.submenu-item >> text=${item}`)
     await measure(label)
   }
 
   // the press room sits under Manager, not the hub
   for (const [item, label] of [['Press Room', 'press room']]) {
-    await page.click('.bottom-nav button[title="Manager"]')
+    await page.click('.bottom-nav button[data-group="more"]')
     await page.click(`.submenu-item >> text=${item}`)
     await measure(label)
   }
@@ -190,7 +188,7 @@ try {
     ['Scouting Agency', 'scouting agency'], ['Competitions', 'competitions'],
     ['International Rugby', 'international rugby'], ['Roll of Honour', 'roll of honour'],
   ]) {
-    await page.click('.bottom-nav button[title="World"]')
+    await page.click('.bottom-nav button[data-group="more"]')
     await page.click(`.submenu-item >> text=${item}`)
     await measure(label)
   }

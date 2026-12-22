@@ -28,12 +28,12 @@ async function career(page) {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Temper Tester')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForTimeout(600)
@@ -44,6 +44,7 @@ async function openPlayer(page, id) {
   await page.evaluate(pid => { const s = window.rugbyStore.getState(); s.go('player', pid) }, id)
   await page.waitForTimeout(700)
   // the temper card only: the 1.9.0 Character card wears its look (traitcard tests that one)
+  await page.locator('.pp-tabs button', { hasText: 'Notes' }).click().catch(() => {})
   return page.evaluate(() => document.querySelector('.temper-card:not(.char-card)')?.innerText ?? null)
 }
 
@@ -126,7 +127,9 @@ for (const [w, h] of [[412, 915], [360, 800]]) {
       await page.screenshot({ path: `${OUT}/respect-${w}.png` })
     }
     const lineText = (await line.count()) ? await line.first().innerText() : null
-    ok(!!lineText && /They respect you now/.test(lineText) && /lineout/.test(lineText), `${w}px: the opposite number card against ${opp}: "${lineText}"`)
+    // 2c (Craig, 17 Dec): the pre-game drops the opposite number card, so the
+    // respect line is not shown before kick-off at all any more
+    ok(lineText == null, `${w}px: no opposite number card before ${opp} (2c, 17 Dec)`)
   } catch (e) {
     ok(false, `${w}px walk broke: ${String(e).slice(0, 200)}`)
   }

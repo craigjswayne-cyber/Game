@@ -187,6 +187,17 @@ export function pickObjectives(state: GameState): string[] {
   }
   // the walk above can collide on small pools; fill from the front
   for (const o of pool) if (out.length < 3 && !out.includes(o.id)) out.push(o.id)
+  // A DIFFERENT HAND EVERY SEASON (1.9.19). The walk moves on with the season,
+  // but the pool changes size as objectives stop and start applying, and the
+  // two can cancel: a world re-dealt by a new league gave one manager derby,
+  // tries and youth twice running. If the hand is last season's, the last
+  // card is changed for the first in the pool he was not dealt. A new game
+  // has no last season, so nothing about a first hand moves.
+  const last = state.objectives ?? []
+  if (last.length === out.length && out.every(id => last.includes(id))) {
+    const fresh = pool.find(o => !out.includes(o.id))
+    if (fresh) out[out.length - 1] = fresh.id
+  }
   return out
 }
 

@@ -3,7 +3,8 @@
 // try of the season, an unbeaten season and a scripted challenge won.
 import { W } from '../gender'
 import { tIn } from '../i18n'
-import { seasonLabel, XV_SLOTS, type GameState } from '../model'
+import { seasonLabel, XV_SLOTS, type GameState, type Player } from '../model'
+import { compStatsOf } from '../match/compstats'
 import { CHALLENGES } from '../newgame'
 import { runTeamOfTheYear } from '../yearend'
 import { ordinal } from './format'
@@ -13,8 +14,12 @@ export function seasonAwards(state: GameState) {
   const leaguePlayers = Object.values(state.players).filter(p =>
     p.clubId && state.clubs[p.clubId]?.leagueId === userLeague && p.stats.apps >= 8)
   if (!leaguePlayers.length) return
-  const topPoints = [...leaguePlayers].sort((a, b) => b.stats.points - a.stats.points)[0]
-  const topTries = [...leaguePlayers].sort((a, b) => b.stats.tries - a.stats.tries)[0]
+  // THE LEAGUE'S SCORERS ARE THE LEAGUE'S (1.9.21, compstats.ts): their
+  // tries and points in the league alone, not the season's in every
+  // competition
+  const inLeague = (p: Player) => compStatsOf(state, p, userLeague)
+  const topPoints = [...leaguePlayers].sort((a, b) => inLeague(b).points - inLeague(a).points)[0]
+  const topTries = [...leaguePlayers].sort((a, b) => inLeague(b).tries - inLeague(a).tries)[0]
   const potm = [...leaguePlayers].sort((a, b) =>
     b.stats.ratingSum / Math.max(1, b.stats.apps) - a.stats.ratingSum / Math.max(1, a.stats.apps))[0]
 
@@ -39,8 +44,8 @@ export function seasonAwards(state: GameState) {
     subject: `The ${seasonLabel(state.season)} Annual - awards & records`,
     body: [
       `Player of the Season: ${potm.name} (${state.clubs[potm.clubId!]?.short}) - avg rating ${(potm.stats.ratingSum / Math.max(1, potm.stats.apps)).toFixed(2)}`,
-      `Top Points Scorer: ${topPoints.name} - ${topPoints.stats.points} points`,
-      `Top Try Scorer: ${topTries.name} - ${topTries.stats.tries} tries`,
+      `Top Points Scorer: ${topPoints.name} - ${inLeague(topPoints).points} points`,
+      `Top Try Scorer: ${topTries.name} - ${inLeague(topTries).tries} tries`,
       biggest ? `Biggest win: ${state.clubs[biggest.homeId]?.short} ${biggest.homeScore}-${biggest.awayScore} ${state.clubs[biggest.awayId]?.short}` : '',
       bestAtt?.att ? `Best attendance: ${bestAtt.att.toLocaleString()} at ${state.clubs[bestAtt.homeId]?.stadium}` : '',
       '',
@@ -54,8 +59,8 @@ export function seasonAwards(state: GameState) {
       season: seasonLabel(state.season),
       rows_ll: JSON.stringify([
         { k: 'news.annPotm', name: potm.name, club: state.clubs[potm.clubId!]?.short ?? '', avg: (potm.stats.ratingSum / Math.max(1, potm.stats.apps)).toFixed(2) },
-        { k: 'news.annPoints', name: topPoints.name, n: topPoints.stats.points },
-        { k: 'news.annTries', name: topTries.name, n: topTries.stats.tries },
+        { k: 'news.annPoints', name: topPoints.name, n: inLeague(topPoints).points },
+        { k: 'news.annTries', name: topTries.name, n: inLeague(topTries).tries },
         ...(biggest ? [{ k: 'news.annBiggest', home: state.clubs[biggest.homeId]?.short ?? '', hs: biggest.homeScore, as: biggest.awayScore, away: state.clubs[biggest.awayId]?.short ?? '' }] : []),
         ...(bestAtt?.att ? [{ k: 'news.annAtt', n: bestAtt.att, stadium: state.clubs[bestAtt.homeId]?.stadium ?? '' }] : []),
       ]),

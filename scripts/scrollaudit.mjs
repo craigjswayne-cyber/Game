@@ -7,7 +7,11 @@ import { startPreview } from './lib/preview.mjs'
 const server = await startPreview(0, 2500)
 
 const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM ?? '/opt/pw-browsers/chromium' })
-const page = await browser.newPage({ viewport: { width: 844, height: 390 } })
+// 2.0.0 LOCKS PHONES TO PORTRAIT (owner, 15 Dec; scaffold.sh in both shells): the
+// 844x390 phone held sideways this audit measured can no longer happen, and the
+// only landscape left is an iPad's, so that is the size measured.
+const VW = Number(process.env.SCROLL_W ?? 1024), VH = Number(process.env.SCROLL_H ?? 768)
+const page = await browser.newPage({ viewport: { width: VW, height: VH } })
 // ONE WORLD, EVERY RUN (1.8.2 QA). The career the wizard starts took its seed
 // from Math.random, so each run measured a different world, and a page whose
 // depth is its content measured a different man: the scouted player at another
@@ -31,6 +35,20 @@ await page.addInitScript(() => {
 
 const rows = []
 
+// A TABLET ON ITS SIDE HAS NO BOTTOM NAV (2.0.0 tablet model, ed285a55): the
+// 1024x768 this audit measures is a tablet, and its doors are in the side nav,
+// every group open. A phone size (SCROLL_W) still goes through the bottom nav.
+const door = async (group, text) => {
+  if (await page.locator('.side-nav').isVisible().catch(() => false)) {
+    await page.click(`.side-nav .side-group[data-group="${group}"] .side-item >> ${text}`)
+  } else if (/^text="?(Team|Tactics)"?$/.test(text)) {
+    await page.click(`.bottom-nav button[title="${text.replace(/^text=|"/g, '')}"]`)
+  } else {
+    await page.click(`.bottom-nav button[data-group="more"]`)
+    await page.click(`.submenu-item >> ${text}`)
+  }
+}
+
 const measure = async (name) => {
   await page.waitForTimeout(350)
   const m = await page.evaluate(() => {
@@ -48,34 +66,33 @@ try {
   await page.click('[data-league="prem"]')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await measure('wizard: club pick')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Audit Gaffer')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await measure('wizard: manager')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   // The club is "Leicester RFC" since the IP rename; matching on the
   // prefix rather than the full name so the next rename does not kill
   // three harnesses in one go.
-  await page.waitForSelector('text=Welcome to Leicester', { timeout: 15000 })
+  await page.waitForSelector('.continue-btn', { timeout: 15000 })
   await measure('home')
 
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"')
+  await door('hub', 'text="Team"')
   await page.waitForSelector('.xv-split')
   await measure('team: selection')
-  await page.click('.tab-bar >> text=General Info')
+  await page.click('.tab-bar >> text=Info')
   await page.waitForTimeout(300)
   await measure('squad')
   await page.click('.dtable tbody tr >> nth=0')
   await page.waitForSelector('text=Attributes')
   await measure('player: profile')
   await page.click('.tab-bar >> text=Attributes')
-  await page.waitForSelector('text=Set Piece & Contact')
+  await page.waitForSelector('text=Set piece & contact')  // sentence case since 2.0.0
   await measure('player: attributes')
   await page.click('.back-btn')
 
@@ -92,8 +109,7 @@ try {
   await page.waitForSelector('.scout-report')
   await measure('player: scouted, another club')
 
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Tactics')
+  await door('hub', 'text=Tactics')
   await page.waitForSelector('.tab-bar')
   await measure('tactics: roles')
   for (const [tab, label] of [['Bench', 'bench'], ['Prep', 'match prep'], ['Game Plan', 'game plan']]) {
@@ -101,7 +117,7 @@ try {
     await measure(`tactics: ${label}`)
   }
   // THE GAME PLAN TAB, IN TWO (1.8.2): the styles view opens and is measured
-  // above; the dials behind Fine Tune are a page of their own
+  // above; the dials behind Fine tune are a page of their own
   await page.click('[data-plan-sub="tune"]')
   await measure('tactics: game plan fine tune')
   await page.click('[data-plan-sub="styles"]')
@@ -125,17 +141,16 @@ try {
 
   const clubItems = [
     ['Team Report', 'team report'],
-    ['Medical Centre', 'medical centre'],
-    ['Fixtures & Results', 'fixtures'],
+    ['Medical centre', 'medical centre'],  // sentence case since 2.0.0
+    ['Fixtures & results', 'fixtures'],  // sentence case since 2.0.0
     ['Finances', 'finances'],
-    ['Transfer Centre', 'transfers'],
+    ['Transfer centre', 'transfers'],  // sentence case since 2.0.0
     ['Training & Staff', 'training'],
     ['Club Infrastructure', 'infrastructure'],
     ['Club Information', 'club information'],
   ]
   for (const [item, label] of clubItems) {
-    await page.click('.bottom-nav button[title="Hub"]')
-    await page.click(`.submenu-item >> text=${item}`)
+    await door('hub', `text=${item}`)
     await measure(label)
     // Training carries the development list (see LISTS below), so the page as
     // a whole is a list; what it shows BEFORE the list is fixed and is still
@@ -152,16 +167,14 @@ try {
     }
   }
 
-  await page.click('.bottom-nav button[title="Manager"]')
-  await page.click(".submenu-item >> text=The Manager's Handbook")
+  await door('manager', "text=The Manager's Handbook")
   await page.waitForSelector('text=the eighty minutes and the hour before it')
   await measure('handbook')
 
   // the press room belongs to the manager, not to the team sheet: he is the
   // one in front of the cameras. The job centre is a World item (round 4).
   for (const [item, label] of [['Press Room', 'press room']]) {
-    await page.click('.bottom-nav button[title="Manager"]')
-    await page.click(`.submenu-item >> text=${item}`)
+    await door('manager', `text=${item}`)
     await measure(label)
   }
 
@@ -176,8 +189,7 @@ try {
     ['Roll of Honour', 'roll of honour'],
   ]
   for (const [item, label] of worldItems) {
-    await page.click('.bottom-nav button[title="World"]')
-    await page.click(`.submenu-item >> text=${item}`)
+    await door('world', `text=${item}`)
     await measure(label)
   }
 

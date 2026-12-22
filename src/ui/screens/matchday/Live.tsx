@@ -1,32 +1,39 @@
 // The match as it is played: the ticker, the pitch, the controls and the sheets.
 
+import { acc } from '../../accent'
+import { R2 } from '../../../game/release2'
 import { TestVerdict } from '../../TestVerdict'
 import { isTest, ONE_SCORE, TENSE_FROM } from '../../../game/match/tension'
 import { natKit } from '../../../data/natcolours'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../../../store'
 import { teamShort, refFor, MAX_SUBS, shirtNumber } from '../../../game/matchEngine'
-import { eventText, injuryDesc, tieWinner, type MatchEvent } from '../../../game/model'
-import { isKnockoutTie } from '../../../game/season'
+import { eventText, injuryDesc, type MatchEvent } from '../../../game/model'
 import { t, localeTag, compLabel } from '../../../game/i18n'
 import { MatchFindings } from '../../OppReport'
 import { CrestT, Toggle } from '../../components'
 import { stageName } from '../Home'
 import { matchSfx, soundOn, toggleSound } from '../../audio'
 import { TalkReactions } from '../../TalkReactions'
+import { RotateNotice, usePhoneTurned } from './RotateGuard'
 import { MatchPanels } from '../../MatchPanels'
 import { useTablet } from '../../tablet'
-import { readMatchPrefs, writeMatchPrefs, type MatchPrefs } from '../../matchPrefs'
+import { readMatchPrefs, writeMatchPrefs, setMatchScreen, SLOW_NOTE, type MatchPrefs } from '../../matchPrefs'
+import { canDraw } from '../../../world/device'
 import { AdSlot } from '../../AdSlot'
 import { HighlightClip, buildClip, nextMoment, tokenColor, type ClipSpec } from '../../HighlightClip'
+import { defLineFor, siegeLineFor } from '../../highlight/defline'
+import { HlTip } from './HlTip'
+import { offShirts } from '../../highlight/build'
 import { sortTable } from '../../../game/schedule'
 import { kitColours, kitInk, pageSpares } from '../../kit'
 import { IcoFastForward, IcoPause, IcoPeople, IcoPlay } from '../../icons'
 import { Glyph } from '../../glyphs'
 import { MatchAnnouncer } from '../../MatchAnnouncer'
-import { DecisionPanel, HalfTimeWord } from './Panels'
+import { DecisionPanel } from './Panels'
 import { RatingsPanel } from './Ratings'
 import { ScoreCard } from './ScoreCard'
+import { shortNamer } from '../../../game/surname'
 import { SquadSheet, usableChanges } from './SquadSheet'
 import { LiveStats, StatsPanel } from './Stats'
 import { TouchlinePanel } from './Touchline'
@@ -34,6 +41,7 @@ import { MatchVerdict } from './Verdict'
 import { FEED_ROWS, useFeedGlide } from './feedGlide'
 import { WEATHER_ICON, weatherWord } from './weather'
 import { Veil } from '../../Veil'
+import { isStoppage } from '../../../game/stoppage'
 
 // ------------------------------------------------------------------
 // Live match
@@ -128,7 +136,9 @@ export function Live() {
   const [preSeen, setPreSeen] = useState(false)
   const tablet = useTablet()
   const [prefs, setPrefs] = useState(readMatchPrefs)
-  const setPref = (p: Partial<MatchPrefs>) => setPrefs(o => { const n = { ...o, ...p }; writeMatchPrefs(n); return n })
+  // written over what is stored, not over this screen's copy: a choice made elsewhere since
+  // it opened (the ticker, the screen) must not be put back (settingspersist.mjs)
+  const setPref = (p: Partial<MatchPrefs>) => setPrefs(o => { writeMatchPrefs({ ...readMatchPrefs(), ...p }); return { ...o, ...p } })
   const speedIdx = prefs.speed
   const setSpeedIdx = (i: number) => setPref({ speed: i === 0 || i === 2 ? i : 1 })
   const tickerRef = useRef<HTMLDivElement>(null)
@@ -150,6 +160,19 @@ export function Live() {
       msg={live.preTalkMsg} onClose={() => setPreSeen(true)} />
   ) : null
 
+  // UPRIGHT ONLY (G4, RotateGuard.tsx): turned on its side, the match stops where it is
+  // and the notice covers it; Play carries on once the phone is upright again
+  const turned = usePhoneTurned(R2.match3d)
+  const [slowNote, setSlowNote] = useState(() => {
+    try { return R2.match3d && sessionStorage.getItem(SLOW_NOTE) === '1' } catch { return false }
+  })
+  // said once: cleared as it is shown (an effect, so a strict-mode double render keeps it)
+  useEffect(() => { if (slowNote) try { sessionStorage.removeItem(SLOW_NOTE) } catch { /* private mode */ } }, [slowNote])
+  useEffect(() => {
+    const lm = useStore.getState().liveMatch
+    if (turned && lm?.playing) matchCursor(lm.cursor, false)
+  }, [turned]) // the turn alone, on purpose
+
   // coming back from another app can strand the heartbeat - kick it awake
   useEffect(() => {
     const wake = () => {
@@ -162,7 +185,7 @@ export function Live() {
 
   // whistles & haptics on key events (skip when fast-forwarding)
   useEffect(() => {
-    if (last && speedIdx < 2 && playing) matchSfx(last.fx === 'NOTRY' ? 'NOTRY' : last.type)
+    if (last && speedIdx < 2 && playing) matchSfx(last.fx === 'NOTRY' ? 'NOTRY' : last.type, R2.match3d ? !ctx.userSideId || last.teamId === ctx.userSideId : undefined)
   }, [cursor])
 
   // A serious injury stops the clock and opens the match-day squad (feedback
@@ -359,7 +382,11 @@ export function Live() {
     const spec = buildClip(events, nx.at, nx.kind, fixture.homeId, shirtOf,
       { home: [hc[0], hc[1] ?? white], away: [ac[0], ac[1] ?? white] },
       { try: t('hl.try'), review: t('hl.review'), notry: t('hl.notry'), good: t('hl.good'), wide: t('hl.wide'),
-        turnover: t('hl.turnover'), saved: t('hl.saved'), heldup: t('hl.heldup') },
+        turnover: t('hl.turnover'), saved: t('hl.saved'), heldup: t('hl.heldup'),
+        // the defence's moments (release2 defHighlights): their banner and their own line
+        intercept: t('hl.intercept'), knockon: t('hl.knockon'), defLine: defLineFor(t, id => teamShort(game, id)),
+        // the goal-line siege (release2 goalSiege): its banners and its line with the count
+        touch: t('hl.touch'), jackal: t('hl.jackal'), siegePen: t('hl.siegePen'), siegeLine: siegeLineFor(t, id => teamShort(game, id)) },
       pid => (pid != null ? game.players[pid]?.name : undefined),
       (home, shirt) => { const id = (home ? ctx.home : ctx.away).lineup[shirt - 1]; return id != null ? game.players[id]?.a.pac : undefined },
       // how each side attacks and defends, for the clip's shapes (1.8.2): the
@@ -376,6 +403,11 @@ export function Live() {
         const id = sd.lineup[shirt - 1]
         return id != null ? shirtNumber(sd, id) : undefined
       })
+    // fourteen on the pitch while a man is in the bin (1.9.21): the men off
+    // at this line, each side, read off the lines as the scoreboard reads them
+    const attTeam = spec.attackHome ? fixture.homeId : fixture.awayId
+    spec.attOff = offShirts(events, nx.at, attTeam, shirtOf)
+    spec.defOff = offShirts(events, nx.at, attTeam === fixture.homeId ? fixture.awayId : fixture.homeId, shirtOf)
     // the clip starts with its build-up, so the commentary never jumps: the
     // ticker reads on until it reaches the first line of it (in Key Moments,
     // which skips lines anyway, it is brought straight there)
@@ -425,6 +457,37 @@ export function Live() {
     if (thenSkip) skipToBreak()
   }
   const paused = !playing && !done && !atHalfTime && !atBreak
+
+  // ---- REPLACEMENTS AT A STOPPAGE (Craig, 15 Dec 22:35: "Substitutions should wait
+  // for a stoppage in play. You shouldn't be able to make a sub while the pitch is
+  // shown"; release2 subsAtStoppage). The ball is dead at an interval, a call, the
+  // whistle, or on a line that stops the game (game/stoppage.ts) with no moment on
+  // the pitch: there the sheet opens at once, as in 1.9.21. Anywhere else a tap on
+  // Squad is an ask (subAsk: the line it was made on): the match plays on, and once a
+  // line that stops the game has been read and the ticker has caught up with what
+  // the engine has played, it pauses there and the bench opens, so no line is
+  // skipped and nothing is known early.
+  const [subAsk, setSubAsk] = useState<number | null>(null)
+  const stopNow = atInterval || atDecision || done || (!clip && (cursor <= 0 || isStoppage(events[cursor - 1])))
+  /** the 1.9.21 way in: the lines already played read out first (store toStoppage), then the sheet */
+  const openSquad = () => {
+    // play on to the stoppage first (1.9.21, store toStoppage): the
+    // sheet then shows nothing the commentary has not said yet
+    const at = useStore.getState().toStoppage()
+    const now = useStore.getState().liveMatch?.cursor ?? cursor
+    if (now !== cursor) setClip(null)
+    matchCursor(now, false)
+    setSettings(false)
+    setDrawer(false)
+    if (at === 'ok') setSheet(true)
+  }
+  const askReady = subAsk != null && !clip && !sheet && !injury
+    && (atInterval || atDecision || done || (caughtUp && events.slice(subAsk, cursor).some(isStoppage)))
+  useEffect(() => {
+    if (!askReady) return
+    setSubAsk(null)
+    if (!done) openSquad()
+  }, [askReady])
   // THE LINE WEARS THE KIT (owner, 27 Sep 2026: "The commentary lines on the
   // in game should be the colour of who is being talked about"). A line about
   // a side is filled with that side's first colour, its text in whichever of
@@ -467,6 +530,15 @@ export function Live() {
   return (
     <div className={`live-wrap${prefs.bigText ? ' big-text' : ''}`}>
       <MatchAnnouncer game={game} shown={shown} homeId={fixture.homeId} awayId={fixture.awayId} />
+      {/* the 3D ground handed this match over because the phone could not keep up (Live3D) */}
+      {/* the first match's tip: where Key, Extended and Full commentary are (2.0.0) */}
+      {!done && <HlTip where="classic" onShow={() => { setDrawer(false); setSettings(true) }} />}
+      {slowNote && (
+        <button type="button" className="card" data-slow-note onClick={() => setSlowNote(false)}
+          style={{ display: 'block', width: 'calc(100% - 24px)', textAlign: 'left', fontSize: '0.8125rem', ...acc('var(--gold)') }}>
+          {t('world.mSlowFallback')}
+        </button>
+      )}
       <div className="scoreboard" style={{ '--home-c': kits.home[0], '--away-c': kits.away[0] } as React.CSSProperties}>
         <div className="teams">
           <div className="tname"><CrestT g={game} teamId={fixture.homeId} size={26} />{teamShort(game, fixture.homeId)}<span className="clubbar" style={{ background: kits.home[0] }} /></div>
@@ -488,11 +560,16 @@ export function Live() {
             bin and for how many more minutes, and who has been sent off. Read
             off the lines already shown, so it never runs ahead of the feed. */}
         {(() => {
+          // initial and surname where two on the pitch share one (QA MIN-4)
+          const short = shortNamer([
+            ...[...ctx.home.lineup, ...ctx.away.lineup].map(id => (id != null ? game.players[id]?.name ?? '' : '')),
+            ...shown.map(e => (e.playerId != null ? game.players[e.playerId]?.name ?? e.playerName ?? '' : e.playerName ?? '')),
+          ])
           const cards = (teamId: string) => {
             const out: { id: number; who: string; red: boolean; left: number }[] = []
             for (const e of shown) {
               if (e.teamId !== teamId || e.playerId == null || (e.type !== 'YC' && e.type !== 'RC')) continue
-              const who = (game.players[e.playerId]?.name ?? e.playerName ?? '').split(' ').slice(-1)[0]
+              const who = short(game.players[e.playerId]?.name ?? e.playerName ?? '')
               const i = out.findIndex(c => c.id === e.playerId)
               if (i >= 0) out.splice(i, 1)
               if (e.type === 'RC') out.push({ id: e.playerId, who, red: true, left: 0 })
@@ -526,16 +603,31 @@ export function Live() {
           // warning count, invisible to anybody who taps the sun icon - and
           // --danger has the same disease in both modes (1.0-1.8:1). Found
           // by nightcontrast the first run after it learned to name names.
-          const penC = (n: number) => n >= binAt ? 'var(--danger-fill)' : n === binAt - 1 ? 'var(--gold-fill)' : undefined
+          // a warning is a chip, fill and its own ink: bare gold or red text on a
+          // club's scoreboard colour fell under AA (nightcontrast, heritage red)
+          const penC = (n: number) => n >= binAt ? 'danger' : n === binAt - 1 ? 'gold' : undefined
+          // THE NEEDLE IS MOMENTUM, READ OFF THE LINES SHOWN (1.9.21, feedback
+          // of 4 Dec 2026). It read ctx.momo, which is the engine's, up to a
+          // tick ahead of the ticker and eased once a tick, so a turnover and
+          // a try at the other end in the same four minutes never moved it,
+          // and players took it for how close they were to the line. Each line
+          // now carries the needle where it moved (MatchEvent.mo), a try, a
+          // turnover or a break jumps it (moSnap: no easing), and the white
+          // mark is where play is (the line's fld, 0 the home line).
+          let moAt = shown.length - 1
+          while (moAt >= 0 && shown[moAt].mo == null) moAt--
+          const mo = moAt >= 0 ? shown[moAt].mo! : 0
+          const snap = moAt >= 0 && !!shown[moAt].moSnap && moAt >= shown.length - 2
+          const fld = last?.fld
           return (
             <div className="last10">
               <span className="l10-pens" title={t('matchday.pensTitle')}>
-                <Glyph name="warning" /> <b style={{ color: penC(ctx.home.consPens) }}>{ctx.home.consPens}</b>
+                <Glyph name="warning" /> <b data-warn={penC(ctx.home.consPens)}>{ctx.home.consPens}</b>
               </span>
               {/* the flanking numbers are penalties conceded, and a phone cannot
                   hover a tooltip to find that out - so the label says it */}
-              <span className="l10-label">{t(live ? 'matchday.penPossLabel' : 'matchday.penAwaiting')}</span>
-              <div className="l10-bar" title={t('matchday.ballTitle')} style={live ? undefined : { opacity: .35 }}>
+              <span className="l10-label">{t(live ? 'matchday.penPossMomoLabel' : 'matchday.penAwaiting')}</span>
+              <div className="l10-bar" title={t('matchday.momoTitle')} data-momo={mo} style={live ? undefined : { opacity: .35 }}>
                 {/* away is the whole bar; home is drawn over it and scaled. See
                     .l10-fills in theme.css for why this is not a flex row any
                     more - a scaled box does not push its sibling, and transform
@@ -544,12 +636,17 @@ export function Live() {
                   <div className="l10-away" style={{ background: kits.away[0] }} />
                   <div className="l10-home" style={{ transform: `scaleX(${share})`, background: kits.home[0] }} />
                 </div>
-                <div className="momo-track" style={{ transform: `translateX(${50 + ctx.momo * 44}%)` }}>
+                <div className={`momo-track${snap ? ' snap' : ''}`} style={{ transform: `translateX(${50 + mo * 44}%)` }}>
                   <div className="momo-needle" />
                 </div>
+                {live && fld != null && (
+                  <div className="terr-track" style={{ transform: `translateX(${Math.max(2, Math.min(98, fld))}%)` }}>
+                    <div className="terr-mark" />
+                  </div>
+                )}
               </div>
               <span className="l10-pens" title={t('matchday.pensTitle')}>
-                <b style={{ color: penC(ctx.away.consPens) }}>{ctx.away.consPens}</b> <Glyph name="warning" />
+                <b data-warn={penC(ctx.away.consPens)}>{ctx.away.consPens}</b> <Glyph name="warning" />
               </span>
             </div>
           )
@@ -620,33 +717,6 @@ export function Live() {
         </div>
       )}
 
-      {/* NOT WHILE THE TIE IS STILL LEVEL. The stamp reads the score off the
-          event under the cursor, and in a knockout the engine's own full time
-          lands BEFORE sudden death has been played - so a tie stamped DRAWN at
-          19-19, then flipped to a 22-19 win a moment later. The owner watched
-          exactly that against Loughborough and went away believing the game had
-          changed a result behind his back. Level and still to be settled means
-          no verdict yet; the stamp waits for the extra-time event. */}
-      {done && ctx.userSideId && !(isKnockoutTie(fixture) && hs === as && !fixture.decider) && (() => {
-        const isHome = ctx.userSideId === fixture.homeId
-        const us = isHome ? hs : as
-        const them = isHome ? as : hs
-        // LEVEL AFTER EXTRA TIME (1.8.16): the score stays level and the try
-        // count or the kicks decided it, so the verdict reads the decider
-        const dec = us === them && fixture.decider && fixture.homeScore === fixture.awayScore ? fixture.decider : null
-        const won = dec ? tieWinner(fixture) === ctx.userSideId : us > them
-        const lost = dec ? !won : us < them
-        const kind = won ? 'w' : lost ? 'l' : 'd'
-        return (
-          <div className={`ft-stamp ${kind}`} key={`stamp-${fixture.id}`}>
-            <b>{t(won ? 'matchday.victory' : lost ? 'matchday.defeat' : 'matchday.drawn')}</b>
-            {/* the score is on the scoreboard already: only a tie-break says
-                anything the board does not (1.9.3) */}
-            {dec && <span>{hs} - {as} {t(dec.by === 'tries' ? 'matchday.onTries' : 'matchday.onKicks')}</span>}
-          </div>
-        )
-      })()}
-
       {/* THE CONTROLS SIT UNDER THE PITCH (owner, v1.1.16: "4 buttons in match
           mode - should be directly underneath the pitch at the top").
           They used to be the last child of .live-wrap during live play, with
@@ -705,21 +775,39 @@ export function Live() {
             pressing it wants. Tactics still live behind the same panel via the
             drawer button on the squad sheet. */}
         {!done && ctx.seg < 3 && (
-          <button className={`btn ctl-ico ${sheet ? 'gold' : 'ghost'}`} data-ctl="squad"
-            title={t('matchday.squadTitle')}
-            aria-label={t('matchday.squadTitle')}
+          <button className={`btn ctl-ico ${sheet || subAsk != null ? 'gold' : 'ghost'}`} data-ctl="squad"
+            data-wait={subAsk != null ? '' : undefined}
+            title={t(subAsk != null ? 'mstatus.subsWaitAria' : 'matchday.squadTitle')}
+            aria-label={t(subAsk != null ? 'mstatus.subsWaitAria' : 'matchday.squadTitle')}
             onClick={() => {
-              matchCursor(cursor, false)
-              setSettings(false)
-              setDrawer(false)
-              setSheet(true)
+              // AT THE NEXT STOPPAGE (release2 subsAtStoppage): in play, the tap asks
+              // for the bench and the match plays on to the next stop; a second tap
+              // takes the ask back
+              if (R2.subsAtStoppage && !stopNow) {
+                setSettings(false); setDrawer(false)
+                if (subAsk != null) { setSubAsk(null); return }
+                setSubAsk(cursor)
+                if (!playing) matchCursor(cursor, true)
+                return
+              }
+              setSubAsk(null)
+              openSquad()
             }}><IcoPeople /></button>
         )}
         {/* the match menu (1.8.0): line-ups, the room, who did what, where
             it has been played, the 22 - paused while you read it */}
         <button className="btn ghost" data-ctl="menu"
           title={t('mpanel.open')} aria-label={t('mpanel.open')}
-          onClick={() => { matchCursor(cursor, false); setSettings(false); setDrawer(false); setMpanels(true) }}><Glyph name="chart" /></button>
+          onClick={() => {
+            // the same stoppage as the squad sheet (1.9.21): the panels read
+            // the engine, which must not be ahead of the commentary
+            const at = useStore.getState().toStoppage()
+            const now = useStore.getState().liveMatch?.cursor ?? cursor
+            if (now !== cursor) setClip(null)
+            matchCursor(now, false)
+            setSettings(false); setDrawer(false)
+            if (at === 'ok') setMpanels(true)
+          }}><Glyph name="chart" /></button>
         <button className={`btn ${settings ? 'gold' : 'ghost'}`} data-ctl="settings"
           title={t('matchday.settingsTitle')} aria-label={t('matchday.settingsTitle')}
           onClick={() => { setDrawer(false); setSettings(!settings) }}><Glyph name="settings" /></button>
@@ -733,7 +821,7 @@ export function Live() {
           {/* the touchline at a glance (1.8.0): replacements left and how you
               are kicking, the two things a manager changes mid-match */}
           <div className="match-status">
-            <span>⇄ {t('mstatus.subs', { left: usableChanges(game, ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away, ctx.subsUsed), max: MAX_SUBS })}</span>
+            <span data-subs-wait={subAsk != null ? '' : undefined}>⇄ {subAsk != null ? t('mstatus.subsWait') : t('mstatus.subs', { left: usableChanges(game, ctx.home.teamId === ctx.userSideId ? ctx.home : ctx.away, ctx.subsUsed), max: MAX_SUBS })}</span>
             <span>{t(KICK_STYLE_LABEL[game.clubs[ctx.userSideId ?? '']?.tactic.kickStyle ?? 'balanced'] ?? 'tacticsScreen.kickBalanced')}</span>
           </div>
           {/* THE FEED (round 5): a fixed box, newest line at the foot, the
@@ -807,7 +895,7 @@ export function Live() {
       )}
       {injury && (
         <SquadSheet
-          title={t(injury.hia ? 'matchday.hiaOff' : 'matchday.injOff', { player: injury.hurt })}
+          title={t(injury.hia ? 'matchday.hiaOff' : 'matchday.injTitle', { player: injury.hurt })}
           hurtName={injury.hurt}
           hurtDesc={injury.hia ? t('matchday.hiaDesc') : t('matchday.injDesc', { desc: injury.desc, n: injury.weeks })}
           hurtId={injury.hurtId}
@@ -846,11 +934,22 @@ export function Live() {
             <div className="set-label">{t('mset.highlights')}</div>
             <div className="btn-row ms-seg">
               <button className={`btn ${prefs.highlights === 'key' ? 'gold' : 'ghost'}`} style={{ flex: 1 }}
-                title={t('mset.hlKeySub')} onClick={() => setPref({ highlights: 'key' })}>{t('mset.hlKey')}</button>
+                title={t((R2.defHighlights ? 'mset.hlKeySubDef' : 'mset.hlKeySub'))} onClick={() => setPref({ highlights: 'key' })}>{t('mset.hlKey')}</button>
               <button className={`btn ${prefs.highlights === 'extended' ? 'gold' : 'ghost'}`} style={{ flex: 1 }}
-                title={t('mset.hlExtendedSub')} onClick={() => setPref({ highlights: 'extended' })}>{t('mset.hlExtended')}</button>
+                title={t((R2.defHighlights ? 'mset.hlExtendedSubDef' : 'mset.hlExtendedSub'))} onClick={() => setPref({ highlights: 'extended' })}>{t('mset.hlExtended')}</button>
             </div>
-            <div className="ms-note">{t(prefs.highlights === 'key' ? 'mset.hlKeySub' : 'mset.hlExtendedSub')}</div>
+            <div className="ms-note">{t(prefs.highlights === 'key' ? (R2.defHighlights ? 'mset.hlKeySubDef' : 'mset.hlKeySub') : (R2.defHighlights ? 'mset.hlExtendedSubDef' : 'mset.hlExtendedSub'))}</div>
+            {/* THE GROUND OR THIS SCREEN (2.0): offered only where the ground can be drawn,
+                and taken up from the line he has read (MatchDay.tsx swaps the two) */}
+            {R2.match3d && canDraw() && !done && <>
+              <div className="set-label">{t('world.mScreen')}</div>
+              <div className="btn-row ms-seg">
+                <button className="btn ghost" style={{ flex: 1 }} data-screen="3d"
+                  onClick={() => { setSettings(false); matchCursor(cursor, false); setMatchScreen('3d') }}>{t('world.mScreen3d')}</button>
+                <button className="btn gold" style={{ flex: 1 }} data-screen="classic">{t('world.mScreenClassic')}</button>
+              </div>
+              <div className="ms-note">{t('world.mScreenSub')}</div>
+            </>}
           </div>
           <div className="ms-toggles">
             {/* One switch, and it has to name everything it turns off. The
@@ -876,7 +975,7 @@ export function Live() {
         {(atHalfTime || atBreak) && (
           <ScoreCard label={t(atBreak ? 'matchday.breakSixty' : 'matchday.halfTime')} story />
         )}
-        {atHalfTime && <HalfTimeWord />}
+        {/* no assistant's word at half time (owner, 20 Dec): the story so far and the talk are enough */}
         {(atHalfTime || atBreak) && (
           <TouchlinePanel
             title={t(atBreak ? 'matchday.breakTitle' : 'matchday.halfTimeTitle')}
@@ -893,7 +992,6 @@ export function Live() {
             at kick-off. All of it is read from state already on this screen -
             no rng, no engine. */}
         {(atDecision || atHalfTime || atBreak) && (() => {
-          const scores = shown.filter(e => e.type === 'TRY' || e.type === 'PEN' || e.type === 'DG')
           const comp = game.comps[fixture.compId]
           const order = comp?.type === 'league' && comp.id === game.clubs[game.userClubId]?.leagueId
             ? sortTable(comp.table) : null
@@ -903,18 +1001,6 @@ export function Live() {
             : null
           return (
             <>
-              {/* at the intervals the broadcast card above has the scorers */}
-              {atDecision && <div className="card" style={{ margin: '8px 14px' }}>
-                <div className="fact-label">{t('matchday.storySoFar')}</div>
-                {scores.length === 0 && <div className="meta muted">{t('matchday.noScores')}</div>}
-                {scores.map((e, i) => (
-                  <div key={i} className="meta" style={{ display: 'flex', gap: 8 }}>
-                    <span className="muted" style={{ flex: '0 0 26px' }}>{Math.min(80, e.min)}'</span>
-                    <span style={{ flex: 1 }}>{e.playerId != null ? game.players[e.playerId]?.name ?? teamShort(game, e.teamId ?? '') : teamShort(game, e.teamId ?? '')}</span>
-                    <b>{e.homeScore}-{e.awayScore}</b>
-                  </div>
-                ))}
-              </div>}
               {slice && (
                 <div className="card" style={{ margin: '8px 14px' }}>
                   <div className="fact-label">{t('matchday.asItStood')}</div>
@@ -988,6 +1074,7 @@ export function Live() {
           feed under the pitch. A supporter never sees it at all. */}
       {clip && !panelActive && !tablet && !done && !atHalfTime && !atBreak && !atDecision
         && !sheet && !drawer && !settings && !injury && <AdSlot place="match-foot" />}
+      {turned && <RotateNotice />}
     </div>
   )
 }

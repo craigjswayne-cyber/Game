@@ -134,10 +134,10 @@ And before the first archive:
   `scaffold.sh` (the app has no encryption of its own; its only network
   traffic is AdMob over the system's HTTPS). The scaffold also installs the
   app icon and the dark launch screen and sets the version from package.json.
-* **Orientation**: portrait and landscape both allowed - which is what the
-  generated Info.plist already declares, and it matches the web manifest's
-  `"orientation": "any"`. Portrait is the tuned one; the game works either way
-  and locking it is what the release audit removed.
+* **Orientation**: iPhone is portrait only from 1.9.21; iPad keeps all four.
+  `scaffold.sh` rewrites the iPhone `UISupportedInterfaceOrientations` key on
+  every run. A player found the phone menus "very zoomed in" sideways, and the
+  owner has ruled the game stays portrait on phones (Android always was).
 * **Icon**: `storeart/ios/icon-1024.png`, produced by `scripts/storeart.mjs`,
   opaque as Apple requires.
 * **Screenshots**: `storeart/appstore/iphone63` (1206x2622, the required 6.3" slot), `storeart/appstore/iphone69` (1290x2796) and `storeart/appstore/ipad13` (2048x2732). The older `storeart/ios` set at 1290x2796 is rejected for the 6.3" slot.

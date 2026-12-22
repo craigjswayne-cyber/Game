@@ -218,7 +218,8 @@ export const VERIFIED_CLUB: Record<string, string> = {
   'jamie benson@harlequins': 'ulster',
   // -> vannes
   'matias alemanno@gloucester': 'vannes',
-  'fabien sanconnie': 'montauban',
+  // 2026-27: Racing 92 (LNR squad page, 10 Dec 2026, Stage 3)
+  'fabien sanconnie': 'racing92',
 
   // ---- THE 2026-27 WINDOW, SECOND INSTALMENT (owner's v1.1.6 list, 28 Aug).
   // Same rules as the block above: scoped pins move LISTINGS, and each entry
@@ -261,7 +262,8 @@ export const VERIFIED_CLUB: Record<string, string> = {
   // (Bishop's Stortford's generated 32-year-old prop of the same name is
   // the one casualty: a name can only be verified to one club, and the
   // Pirates entry is the real man.)
-  'emeka atuanya': 'cardiff',
+  // 2026-27: on no URC squad page (stats.unitedrugby.com, 10 Dec 2026, Stage 3)
+  'emeka atuanya': GONE,
   'tom james': 'pirates',
 
   // Back at the Hurricanes for 2025-26 after his season-long Leinster
@@ -305,7 +307,8 @@ export const VERIFIED_CLUB: Record<string, string> = {
   // ---- second pass: the Top 14 and Pro D2 churn ----
   // Ten years at Clermont, then Castres from 2024 on a two-year deal, so
   // 2025-26 is his second season there.
-  'paul jedrasiak': 'castres',
+  // 2026-27: Nevers (Pro D2 LNR squad page, 10 Dec 2026, Stage 3)
+  'paul jedrasiak': 'nevers',
   // At Castres since 2023. The Bordeaux listing is the stale one.
   // 2026-27: Castres to Vannes (LNR tableau des transferts 2026/2027).
   'nathanaël hulleu': 'vannes',
@@ -447,7 +450,7 @@ export const VERIFIED_CLUB: Record<string, string> = {
   'wilfrid hounkpatin@castres': 'montpellier',
   'paolo garbisi@montpellier': 'perpignan',
   'wj steenkamp@bulls': 'lions',
-  'emmanuel tshituka@lions': 'sharks',
+  'emmanuel tshituka@lions': 'sharks', // the URC Sharks page has him as Manu Tshituka
   'kieran hardy@scarlets': 'ospreys',
   'pete samu@bordeaux': 'waratahs',
   'samipeni finau@chiefs': 'canon',
@@ -512,7 +515,9 @@ export const VERIFIED_CLUB: Record<string, string> = {
   // edinburgh: Rugby World URC 2026-27 preview Edinburgh
   'riley higgins@hurricanes': 'edinburgh',
   'charlie shiel@edinburgh': GONE,
-  'james lang@edinburgh': GONE,
+  // Stage 3 (10 Dec 2026): Harlequins' 2026-27 squad on premrugby.com and
+  // quins.co.uk/profile/james-lang
+  'james lang@edinburgh': 'harlequins',
   'ross mccann@edinburgh': GONE,
   'sam skinner@edinburgh': GONE,
   // glasgow: Rugby World URC 2026-27 preview Glasgow; Wikipedia 2026-27 Glasgow Warriors season
@@ -670,9 +675,12 @@ export const VERIFIED_CLUB: Record<string, string> = {
   'adrian choat@blues': GONE,
   "angus ta'avao@blues": GONE,
   'cameron suafoa@blues': GONE,
-  'harry plummer@blues': GONE,
+  // Stage 3 (10 Dec 2026): he is Clermont's fly-half in 2026-27 (LNR squad
+  // page, as Harrison Plummer, 11 Top 14 games), so he moves there.
+  'harry plummer@blues': 'clermont',
   'kurt eklund@blues': GONE, // retired
-  'ricky riccitelli@blues': GONE,
+  // Stage 3 (10 Dec 2026): Montpellier's 2026-27 LNR squad page has him
+  'ricky riccitelli@blues': 'montpellier',
   // chiefs: Wikipedia, List of 2026-27 Super Rugby transfers; chiefs.co.nz 'Experience, depth and fresh talent as Gallagher Chiefs...
   'jared proffit@blues': 'chiefs',
   'laghlan mcwhannell@chiefs': 'canon',
@@ -774,6 +782,184 @@ export const VERIFIED_CLUB: Record<string, string> = {
   // 1.9.16 club audit: the Fiji fly-half left the Drua for Provence for 2026-27 (RugbyPass, Pro D2
   // foreign players, 18 Aug 2026; the Nations Championship Fiji squad page gives the same club)
   'caleb muntz': 'provence',
+  // ---- THE 2026-27 TOP 14, FROM THE LEAGUE'S OWN SQUAD PAGES (Stage 3) ---
+  // Feedback of 8 Dec 2026: "the squads aren't right ... Marchois,
+  // Muscarditz, Fajardo, Scholtz ... they're not even there any more". Each
+  // club's 2026-27 page at https://top14.lnr.fr/club/<club>/effectif-staff
+  // was read on 10 Dec 2026, and every Pro D2 club's at
+  // https://prod2.lnr.fr/club/<club>/effectif-staff the same day, so a man
+  // missing from his club's page could be found again. Rules:
+  //   - on another Top 14 or Pro D2 club's page: he moves there;
+  //   - on none of them: GONE (released, retired, or abroad at a club the
+  //     game does not carry, or one not checked yet);
+  //   - a listing pinned to its own club stays (the other copy of the man
+  //     moves to it).
+  // A man the game names differently from his LNR registration is kept, not
+  // moved: Manu Tuilagi (Etuale Manusamoa), Tolu Latu (Latu Silatolu), Brian
+  // Alainu'uese (Komiti Junior), Taniela Tupou (Daniel), Ali Price, Jonny
+  // Gray (Jonathan), AJ Lam (Alexander James), Billy Vunipola (Viliami),
+  // Dave Cherry, Tomasi Maka, Theo McFarland (Mac Farland), Madosh Tambwe.
+  // bayonne
+  'pascal cotet@bayonne': 'provence',
+  'lucas peyresblanques@bayonne': 'stade_francais',
+  'torsten van jaarsveld@bayonne': GONE,
+  'pieter scholtz@bayonne': GONE,
+  'quentin béthune@bayonne': GONE,
+  'denis marchois@bayonne': 'agen',
+  'konstantine mikautadze@bayonne': 'brive',
+  'gela aprasidze@bayonne': 'angouleme',
+  'brandon fajardo@bayonne': GONE,
+  'peio muscarditz@bayonne': 'agen',
+  // toulouse
+  "david ainu'u@toulouse": GONE,
+  // bordeaux
+  'zaccharie affane@bordeaux': 'brive',
+  'yann lesgourgues@bordeaux': 'biarritz',
+  'matéo garcia@bordeaux': 'toulon',
+  // la_rochelle
+  'thierry paiva@la_rochelle': 'stade_francais',
+  'uini atonio@la_rochelle': GONE,
+  'teddy thomas@la_rochelle': 'toulouse',
+  'brice dulin@la_rochelle': GONE,
+  // clermont
+  'kevin viallard@clermont': GONE,
+  'thibault debaes@clermont': 'colomiers',
+  'tani vili@clermont': 'stade_francais',
+  'maël moustin@clermont': 'montpellier',
+  // toulon
+  'facundo isa@toulon': 'pau',
+  'selevasio tolofua@toulon': 'clermont',
+  'jules danglot@toulon': 'colomiers',
+  'jiuta wainiqolo@toulon': 'lyon',
+  // racing92
+  'nolann le garrec@racing92': 'la_rochelle',
+  'georges-henri colombe@racing92': 'toulouse',
+  'thomas laclayat@racing92': 'pau',
+  'guram papidze@racing92': 'pau',
+  'anthime hemery@racing92': 'clermont',
+  'baptiste chouzenoux@racing92': GONE,
+  'tristan tedder@racing92': 'perpignan',
+  'donovan taofifenua@racing92': 'montpellier',
+  // stade_francais
+  'clément castets@stade_francais': GONE,
+  'lucas da silva@stade_francais': 'brive',
+  'andrés zafra@stade_francais': 'provence',
+  'telusa veainu@stade_francais': GONE,
+  // castres
+  'julius nostadt@castres': 'provence',
+  'ryno pieterse@castres': GONE,
+  'kevin kornath@castres': GONE,
+  // the Toulouse Leo Banos hand-added in additions.ts is the same man
+  'léo banos@castres': GONE,
+  'antoine zeghdar@castres': GONE,
+  'martin laveau@castres': GONE,
+  // lyon
+  'sébastien taofifenua@lyon': 'provence',
+  'yanis charcosset@lyon': 'brive',
+  'antonin berruyer@lyon': 'grenoble',
+  'mathieu smaili@lyon': 'toulon',
+  'faraj fartass@lyon': GONE,
+  // montpellier
+  'paul willemse@montpellier': GONE,
+  'mickaël capelli@montpellier': 'pau',
+  'masivesi dakuwaqa@montpellier': 'nice',
+  'sam simmonds@montpellier': 'lyon',
+  'julien tisseron@montpellier': 'brive',
+  // pau
+  "siegfried fisi'ihoi@pau": GONE,
+  'ignacio calles@pau': 'bayonne',
+  'fabrice metz@pau': 'stade_francais',
+  'lekima tagitagivalu@pau': 'racing92',
+  'vincent pinto@pau': 'colomiers',
+  // perpignan
+  'nephi leatigaga@perpignan': 'dax',
+  'karlen asieshvili@perpignan': GONE,
+  'seilala lam@perpignan': GONE,
+  'mike sosene-feagai@perpignan': GONE,
+  'mohamed boughanmi@perpignan': GONE,
+  'andres zafra@perpignan': GONE,
+  'alan brazo@perpignan': GONE,
+  'kélian galletier@perpignan': GONE,
+  'sadek deghmache@perpignan': 'provence',
+  'apisai naqalevu@perpignan': 'narbonne',
+  'dorian laborde@perpignan': 'biarritz',
+  'mathieu acebes@perpignan': 'biarritz',
+  'ali crossdale@perpignan': GONE,
+  // beziers
+  'joseph laharrague@beziers': 'bordeaux',
+  // blues
+  "ofa tu'ungafasi@blues": 'clermont',
+  // montauban
+  'jérémy sinzelle@montauban': 'toulon',
+  // racing92
+  // drua
+  'selestino ravutaumada@drua': 'racing92',
+  // montauban
+  'adrien séguret@montauban': 'lyon',
+  // drua
+  'iosefo masi@drua': 'lyon',
+  // ---- THE 2026-27 PREMIERSHIP (Stage 3, 10 Dec 2026) --------------------
+  // premrugby.com/clubs/<club>/squad, read 10 Dec 2026. Those pages stop at
+  // 42 names (eight of ten clubs show exactly 42) and the clubs' own sites
+  // still list men they leave out (Gloucester's 2026-27 squad announcement,
+  // Northampton's and Leicester's player pages), so a man missing from a page
+  // is NOT taken as gone: only a departure a club or a union announced is.
+  // Joseph Dweba: Exeter's page (J. Dweba, hooker); both old listings move.
+  'joseph dweba@gloucester': 'exeter',
+  'joseph dweba@stormers': 'exeter',
+  // leicestertigers.com 'New signing 2026-27: Richie Asiata'
+  'richie asiata@reds': 'leicester',
+  // exeterchiefs.co.uk/players/carwyn-tuipulotu
+  'carwyn tuipulotu@scarlets': 'exeter',
+  // retired: eagles.rugby, Dec 2024
+  'greg peterson@newcastle': GONE,
+  // retired: saracens.com 'Ollie Hoskins to retire from rugby at the end of the season'
+  'ollie hoskins@saracens': GONE,
+  // saracens.com 'Kapeli Pifeleti departs Saracens'; next club not found
+  'kapeli pifeleti@saracens': GONE,
+  // salesharks.com 'Sharks confirm departing players'
+  'tom ellis@sale': GONE,
+  // ---- THE 2026-27 URC, FROM THE LEAGUE'S OWN SQUAD PAGES (Stage 3) ------
+  // stats.unitedrugby.com/clubs/<club>/players, the URC match centre's
+  // 2026/27 squad page for all 16 clubs, read 10 Dec 2026 (the senior squad
+  // and the academy men registered with it: 47 to 64 names a club). A man
+  // the game builds and no URC page lists is gone unless another page has
+  // him: then he moves there. Kept where the URC page and an earlier source
+  // disagree and nothing settles it (Menoncello, Whitcombe, Dan Kelly, Henry
+  // Walker, Ben White: each on a URC page and on a Top 14 or Premiership one).
+  // The pages use other names for some men, who stay: David McCann (Dave),
+  // Mike Lowry (Michael), Bautista Stavile (Stavile Bravin), Iacopo Botturi
+  // (Jacopo), Rodrigo Martínez (Martinez Manzano), Emmanuel Tshituka (Manu).
+  'sti sithole@lions': 'bulls',
+  'efan daniel@cardiff': 'ospreys',
+  "piers o'conor@connacht": 'edinburgh',
+  'suleiman hartzenberg@stormers': 'sharks',
+  'george nott@dragons': 'cardiff',
+  'dane blacker@dragons': 'scarlets',
+  'bongi mbonambi@sharks': 'stormers',
+  'simphiwe matanzima@bulls': 'sharks',
+  'heiko pohlmann@lions': GONE,
+  'jaco visagie@lions': GONE,
+  'asenathi ntlabakanye@lions': GONE,
+  'tapiwa mafura@lions': GONE,
+  'kirby myhill@cardiff': GONE,
+  'owen lane@cardiff': GONE,
+  'conor oliver@connacht': GONE,
+  'santiago cordero@connacht': GONE,
+  'leon lyons@stormers': GONE,
+  'willie engelbrecht@stormers': GONE,
+  'aki seiuli@dragons': GONE,
+  'leon brown@dragons': GONE,
+  'joe davies@dragons': GONE,
+  'eduan keyter@sharks': GONE,
+  'billy burns@munster': GONE,
+  'will griffiths@ospreys': GONE,
+  'max nagy@ospreys': GONE,
+  'taylor davies@scarlets': GONE,
+  'andrew warwick@ulster': GONE,
+  'corrie barrett@ulster': GONE,
+  'aidan morgan@ulster': GONE,
+  'jannes kirsten@bulls': GONE,
 }
 
 /** Every man the 2025/26 Premiership guide names, at the club it names him at.

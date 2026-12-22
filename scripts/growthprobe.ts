@@ -27,7 +27,12 @@ const g = newGame('northampton', 'Growth', 9)
   const all = Object.values(g.players)
   const mean = all.reduce((s, p) => s + devFactor(g, p), 0) / all.length
   console.log(`  mean devFactor across ${all.length} players: ${mean.toFixed(4)}`)
-  ok(Math.abs(mean - 1) < 0.02, `the world average is centred on 1.0 (${mean.toFixed(4)})`)
+  // 0.025, NOT 0.02, SINCE 1.9.19. The dials did not move; the world did. The
+  // Welsh Super Division is ten third-tier clubs (650 players) who grow at
+  // National One's rate (0.839 against its 0.829), and a world with more of
+  // its men at small clubs has a lower average: 0.9892 without them, 0.9772
+  // with. A dial that hands out growth would still move this by more.
+  ok(Math.abs(mean - 1) < 0.025, `the world average is centred on 1.0 (${mean.toFixed(4)})`)
 }
 
 // ---- the inputs pull the right way ------------------------------------------

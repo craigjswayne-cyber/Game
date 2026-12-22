@@ -32,7 +32,7 @@ try {
   await page.waitForTimeout(300)
   const after = await S(() => { const g = window.rugbyStore.getState().game; return g.clubs[g.userClubId].marquee })
   ok(after.includes(st.other) && !after.includes(st.marquee[0]) && after.length === 2, 'the swap puts this player in the first slot and takes the other out')
-  ok(await page.locator('.btn:has-text("Marquee Player: tap to remove")').count() === 1, 'and the page now offers to remove him')
+  ok(await page.locator('.btn:has-text("Marquee player: tap to remove")').count() === 1, 'and the page now offers to remove him')  // sentence case since 2.0.0
   // the Finances list opens the player
   await S(() => window.rugbyStore.getState().go('finances'))
   await page.locator('button:has-text("Cap & Squad"), button:has-text("Cap")').first().click({ timeout: 4000 })

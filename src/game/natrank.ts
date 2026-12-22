@@ -59,32 +59,61 @@ export function seedNatRank(state: GameState) {
   for (const code of UNRANKED) delete state.natRank[code]
 }
 
+/**
+ * ---- THE POINTS EXCHANGE, AS WORLD RUGBY RUNS IT FROM 1 JULY 2026 ----
+ *
+ * World Rugby's own explanation (world.rugby/rankings/explanation, read 10 Dec
+ * 2026): whatever one side gains the other loses; the exchange rests on the
+ * result, the gap between the two ratings and the margin; a win by more than
+ * 15 points is weighted (x1.5); a Rugby World Cup match is doubled; and no
+ * single match can move a side more than a fixed amount, which is the rating
+ * gap counted at no more than 10 (so a core change of 0 to 2).
+ *
+ * HOME ADVANTAGE IS GONE. Until 30 June 2026 the home side was treated as
+ * three points better than its rating. From 1 July 2026 World Rugby removed
+ * that weighting: where a Test is played has no bearing on the exchange
+ * (RugbyPass, "Major change introduced to world rankings in time for Nations
+ * Championship", June 2026; lassen.co.nz's rating calculator notes the same
+ * date). The game's first season is 2026-27, so it plays under the new rule.
+ * Until 1.9.21 the game still added the three points everywhere but the
+ * World Championship.
+ *
+ * Checked against the official table: World Rugby's rankings API
+ * (api.wr-rims-prod.pulselive.com/rugby/v3/rankings/mru?date=2026-11-16) gives
+ * every side's points before and after the weekend of 13-15 November 2026,
+ * and its match feed the scores. tests/natrank.test.ts replays those twelve
+ * Tests through rankExchange and lands on the published points to 0.01.
+ *
+ * Returns the points the HOME side gains (negative: it loses them). `homeEdge`
+ * is the old three-point allowance, kept as an argument so the test can also
+ * reproduce World Rugby's own worked example from the old rules.
+ */
+export const HOME_EDGE = 0
+export function rankExchange(home: number, away: number, homeScore: number, awayScore: number, worldCup: boolean, homeEdge = HOME_EDGE): number {
+  const gap = Math.max(-10, Math.min(10, home + homeEdge - away))
+  let core: number
+  if (homeScore > awayScore) core = 1 - gap / 10
+  else if (homeScore < awayScore) core = -(1 + gap / 10)
+  else core = -gap / 10
+  let k = Math.abs(homeScore - awayScore) > 15 ? 1.5 : 1
+  // World Rugby doubles EVERY World Cup match, pool games included, and
+  // weights nothing else up (QA, 1.9.15)
+  if (worldCup) k *= 2
+  return core * k
+}
+
 /** Exchange rating points after a Test match. */
 export function updateNatRank(state: GameState, fx: Fixture) {
   if (UNRANKED.has(fx.homeId) || UNRANKED.has(fx.awayId)) return
   const r = (state.natRank ??= {})
   r[fx.homeId] ??= seedOf(fx.homeId, genderOf(state))
   r[fx.awayId] ??= seedOf(fx.awayId, genderOf(state))
-  // +3 for home soil, except at a World Championship: the whole tournament is
-  // played in one host country, so the "home" side of the fixture list is a
-  // name on a draw sheet, and World Rugby takes the allowance off there too
-  const soil = fx.compId === 'wc' ? 0 : 3
-  const d = Math.max(-10, Math.min(10, r[fx.homeId] + soil - r[fx.awayId]))
-  let pts: number
-  if (fx.homeScore > fx.awayScore) pts = 1 - d / 10
-  else if (fx.homeScore < fx.awayScore) pts = -(1 + d / 10)
-  else pts = -d / 10
-  let k = Math.abs(fx.homeScore - fx.awayScore) > 15 ? 1.5 : 1
-  // World Rugby doubles EVERY World Cup match, pool games included, and
-  // weights nothing else up: this doubled only the knockouts, and took a
-  // summer Test's '1st Test' label for a knockout (x1.5) (QA, 1.9.15)
-  if (fx.compId === 'wc') k *= 2
   // An exchange: what one side gains the other loses. The 40 to 100 bounds
   // used to be applied to each side AFTER the exchange, so a side at the
   // ceiling took nothing while its opponent still lost the full amount, and
   // points left the system. The exchange itself is capped now, at whatever
   // the side nearer its bound can take.
-  const raw = Math.round(pts * k * 100) / 100
+  const raw = Math.round(rankExchange(r[fx.homeId], r[fx.awayId], fx.homeScore, fx.awayScore, fx.compId === 'wc') * 100) / 100
   const delta = raw > 0
     ? Math.max(0, Math.min(raw, 100 - r[fx.homeId], r[fx.awayId] - 40))
     : Math.min(0, Math.max(raw, 40 - r[fx.homeId], r[fx.awayId] - 100))

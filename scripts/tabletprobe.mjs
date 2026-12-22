@@ -39,15 +39,15 @@ async function career(page) {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Tablet')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
-  await page.waitForSelector('.bottom-nav', { timeout: 15000 })
+  await page.waitForSelector('.bottom-nav, .side-nav', { timeout: 15000 })
 }
 const overflow = page => page.evaluate(() => {
   const sc = document.querySelector('.content')
@@ -92,7 +92,8 @@ try {
     }))
     ok(shell.tablet, 'tablet mode is on')
     ok(Math.abs(shell.w - d.w) <= 2, `the app fills the width (${shell.w} of ${d.w})`)
-    ok(shell.zoom > 1.1, `the type steps up (zoom ${shell.zoom})`)
+    // 2.0.0: the management screens take a gentler 1.1 so the room goes to the side nav and the panes
+    ok(shell.zoom >= 1.1, `the type steps up (zoom ${shell.zoom})`)
     const cols = await page.evaluate(() => {
       const g = document.querySelector('.card-grid')
       return g ? getComputedStyle(g).gridTemplateColumns.split(' ').length : 0
@@ -117,7 +118,8 @@ try {
     ok((await overflow(page)).length === 0, `Home: nothing past the right edge ${JSON.stringify(await overflow(page))}`)
     await page.screenshot({ path: `shots/tablet-${d.name}-home.png` })
 
-    await page.click('.bottom-nav button[title="News"]')
+    // 2.0.0: on its side the doors are in the side nav, upright on the bottom bar
+    await page.click('.side-nav button[title="News"]:visible, .bottom-nav button[title="News"]:visible')
     await page.waitForSelector('.reader', { timeout: 8000 })
     const inbox = await page.evaluate(() => {
       const l = document.querySelector('.inbox-list'), r = document.querySelector('.reader')
@@ -136,9 +138,10 @@ try {
     ok((await overflow(page)).length === 0, `inbox: nothing past the right edge ${JSON.stringify(await overflow(page))}`)
     await page.screenshot({ path: `shots/tablet-${d.name}-inbox.png` })
 
-    for (const [item, sel, tag] of [['"Team"', '.xv-split', 'team'], ['Transfer Centre', '.filter-line', 'transfers']]) {
-      await page.click('.bottom-nav button[title="Hub"]')
-      await page.click(`.submenu-item >> text=${item}`)
+    for (const [item, sel, tag] of [['"Team"', '.xv-split', 'team'], ['Transfer centre', '.filter-line', 'transfers']]) {  // sentence case since 2.0.0
+      if (await page.locator('.side-nav').count()) await page.click(`.side-item >> text=${item}`)
+      else if (item === '"Team"') await page.click('.bottom-nav button[title="Team"]')
+      else { await page.click('.bottom-nav button[data-group="more"]'); await page.click(`.submenu-item >> text=${item}`) }
       await page.waitForSelector(sel, { timeout: 8000 })
       await page.waitForTimeout(200)
       ok((await overflow(page)).length === 0, `${tag}: nothing past the right edge ${JSON.stringify(await overflow(page))}`)
@@ -164,16 +167,17 @@ try {
     }
     if (d.name === 'ipad-air' || d.name === 'ipad-pro' || d.name === 'ipad-pro-land') {
       // the match itself: the pitch takes the width, and nothing hangs off it
-      await page.click('.bottom-nav button[title="Home"]').catch(() => {})
+      // the side nav on its side (2.0.0), the bottom bar upright
+      await page.click('.side-nav button[title="Home"]:visible, .bottom-nav button[title="Home"]:visible', { timeout: 5000 }).catch(() => {})
       for (let tap = 0; tap < 8; tap++) {
-        if (await page.locator('text="Kick Off"').count()) break
+        if (await page.locator('text="Kick off"').count()) break  // sentence case since 2.0.0
         await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
         await page.waitForTimeout(450)
       }
-      await page.locator('text="Kick Off"').first().click()
+      await page.locator('text="Kick off"').first().click()  // sentence case since 2.0.0
       await page.locator('.talk-modal').waitFor({ timeout: 5000 })
-      await page.click('.talk-modal .speech-tile >> nth=0')
-      try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"') } catch { /* clean sheet */ }
+      await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
+      try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch { /* clean sheet */ }  // sentence case since 2.0.0
       await page.waitForSelector('.scoreboard', { timeout: 20000 })
       // TABLET ROUND (owner, 9 Oct 2026): "you can't see the commentary when it
       // shows the team and their mood unless you press Got it". The room's
@@ -190,8 +194,8 @@ try {
       if (room.react) await tapPast(page, '.talk-react .tr-head .btn')
       await page.waitForTimeout(4000)
       // a touchline call takes the pitch's place, as on a phone: answer it
-      for (let k = 0; k < 3 && await page.locator('text=Take the Points').count(); k++) {
-        await tapPast(page, 'text=Take the Points')
+      for (let k = 0; k < 3 && await page.locator('text=Take the points').count(); k++) {  // sentence case since 2.0.0
+        await tapPast(page, 'text=Take the points')  // sentence case since 2.0.0
         await page.waitForTimeout(2500)
       }
       // 1.8.0: no always-on pitch. The tablet deck is the stage between
@@ -218,7 +222,8 @@ try {
       // at random: answer it first, as on the phone (lib/sheet.mjs)
       await answerSheet(page)
       await tapPast(page, '.speed-controls [data-ctl="squad"]')
-      await page.waitForSelector('.squad-sheet', { timeout: 5000 })
+      // in play the bench opens at the next stoppage (2.0.0, release2 subsAtStoppage)
+      await page.waitForSelector('.squad-sheet', { timeout: 60000 })
       await page.waitForTimeout(500)
       const sh = await page.evaluate(() => { const b = document.querySelector('.squad-sheet').getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom) } })
       ok(sh.top >= 0 && sh.bottom <= d.h + 1, `match: the squad sheet fits the glass, top to bottom (${JSON.stringify(sh)} of ${d.h})`)
@@ -229,27 +234,24 @@ try {
     await page.close()
   }
 
-  // a seven-inch tablet upright, 600px across: under the tablet line, so the
-  // phone layout and no zoom, but no bars down the sides either
-  {
-    const page = await browser.newPage({ viewport: { width: 600, height: 960 }, hasTouch: true, isMobile: true })
-    await page.goto(`${server.origin}/`)
-    await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-    const s = await page.evaluate(() => ({ tablet: document.querySelector('.app')?.classList.contains('tablet'), zoom: parseFloat(document.documentElement.style.zoom) || 1, w: Math.round(document.querySelector('.app').getBoundingClientRect().width) }))
-    ok(!s.tablet && s.zoom === 1 && s.w >= 598, `small tablet 600x960: the phone layout, filling the glass (tablet ${s.tablet}, zoom ${s.zoom}, ${s.w}px)`)
-    await page.close()
-  }
-  for (const [name, opts] of [
-    ['phone 412 touch', { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true }],
-    ['phone 430 no touch', { viewport: { width: 430, height: 932 } }],
-    ['phone on its side 915x412 touch', { viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true }],
-    ['desktop 1280x800 mouse', { viewport: { width: 1280, height: 800 } }],
+  // 2.0.0, THE TABLET IS ITS OWN MODEL (ui/tablet.ts): a screen whose short side is
+  // 600px or more is a tablet, either way up and whatever it points with, so the
+  // seven-inch tablet and a desktop window that size now get the tablet; a phone,
+  // upright or on its side, never does. ?tablet=1 and ?tablet=0 override it.
+  for (const [name, opts, want, q] of [
+    ['small tablet 600x960 touch', { viewport: { width: 600, height: 960 }, hasTouch: true, isMobile: true }, true, ''],
+    ['desktop 1280x800 mouse', { viewport: { width: 1280, height: 800 } }, true, ''],
+    ['phone 412 touch', { viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true }, false, ''],
+    ['phone 430 no touch', { viewport: { width: 430, height: 932 } }, false, ''],
+    ['phone on its side 915x412 touch', { viewport: { width: 915, height: 412 }, hasTouch: true, isMobile: true }, false, ''],
+    ['desktop 1280x800 with ?tablet=0', { viewport: { width: 1280, height: 800 } }, false, '?tablet=0'],
+    ['phone 412 with ?tablet=1', { viewport: { width: 412, height: 915 } }, true, '?tablet=1'],
   ]) {
     const page = await browser.newPage(opts)
-    await page.goto(`${server.origin}/`)
+    await page.goto(`${server.origin}/${q}`)
     await page.waitForSelector('text=RUGBY', { timeout: 15000 })
-    const s = await page.evaluate(() => ({ tablet: document.querySelector('.app')?.classList.contains('tablet'), zoom: parseFloat(document.documentElement.style.zoom) || 1 }))
-    ok(!s.tablet && s.zoom === 1, `${name}: left as it was (tablet ${s.tablet}, zoom ${s.zoom})`)
+    const s = await page.evaluate(() => ({ html: document.documentElement.classList.contains('tablet'), tablet: document.querySelector('.app')?.classList.contains('tablet'), zoom: parseFloat(document.documentElement.style.zoom) || 1, w: Math.round(document.querySelector('.app').getBoundingClientRect().width) }))
+    ok(s.html === want && !!s.tablet === want && (want ? s.zoom >= 1.1 : s.zoom === 1), `${name}: ${want ? 'the tablet' : 'the phone'} (html.tablet ${s.html}, .app.tablet ${s.tablet}, zoom ${s.zoom})`)
     await page.close()
   }
 } catch (e) {

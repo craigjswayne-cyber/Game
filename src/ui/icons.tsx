@@ -182,3 +182,9 @@ export const IcoTick = () => (
 export const IcoOpen = () => (
   <svg viewBox="0 0 24 24" {...S} aria-hidden><rect x="4.5" y="4.5" width="15" height="15" rx="2.5" /></svg>
 )
+
+export const IcoMore = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor">
+    <circle cx="5" cy="12" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="19" cy="12" r="1.9" />
+  </svg>
+)

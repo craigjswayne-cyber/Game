@@ -1,11 +1,16 @@
 // The bake: every clip simulated once at 60 steps a second, then read back.
 
+import { R2 } from '../../game/release2'
 import { MOVE_BY_ID } from '../../game/moves'
 import { HOLD, flightFor, defenceShape, trackAt, tracksFor, type K, type TrackFrom } from '../clipPlays'
 import { PAD } from './draw'
 import { bez, bezAlong, bezLen, clamp, lerp, type Pt, smooth } from './geometry'
 import { ATT, backAcross, type Chase, CHASE, DEF, FORWARD_CARRIERS, LINEOUT_ORDER, LINEOUT_Y, openSide, PODS, SCRUM_FORM, STYLE_PODS, TACKLERS, trackFrame } from './plays'
-import type { ClipSpec } from './types'
+import { attacksRight, type ClipSpec } from './types'
+import { goalFlight, goalFlightTime } from './goalkick'
+
+/** half the gap between the uprights as the flat pitch draws them (draw.ts: 31 to 39) */
+const DRAWN_POST_HALF = 4
 
 // ---------------------------------------------------------------- the bake
 
@@ -135,9 +140,12 @@ type Phase =
   | { k: 'done'; who: number; dur: number }
 
 function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: boolean }): Baked {
-  const d = c.attackHome ? 1 : -1
-  const U = (u: number) => c.attackHome ? u : 100 - u
-  const uOf = (x: number) => c.attackHome ? x : 100 - x
+  // the way the side with the ball runs on the picture: towards x = 100 or x = 0,
+  // turned round at half time (types.ts attacksRight)
+  const right = attacksRight(c)
+  const d = right ? 1 : -1
+  const U = (u: number) => right ? u : 100 - u
+  const uOf = (x: number) => right ? x : 100 - x
   // a man's whole dot inside the dead-ball line, not only his middle
   const fieldX = (x: number) => clamp(x, -PAD + 1.4, 100 + PAD - 1.4)
   const fieldY = (y: number) => clamp(y, 1, 69)
@@ -214,7 +222,7 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
   // ---- the bodies
   const ball = { x: 0, y: 0, lift: 0 }
   const start: Pt = c.kind === 'kick' ? c.finish
-    : c.style === 'intercept' ? { x: U(50), y: c.beats[0].y }
+    : c.style === 'intercept' || c.style === 'break' ? { x: U(c.pickAt ?? 50), y: c.beats[0].y }
     : c.style === 'charge' ? { x: U(90), y: c.beats[0].y }
     : c.beats[0]
   ball.x = start.x; ball.y = start.y
@@ -233,13 +241,13 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
   })
   const def = Array.from({ length: 15 }, (_, i) => {
     const p = c.kind === 'kick' && c.drop ? dropAt(i, 2)
-      : c.kind === 'kick' ? { x: fieldX((c.attackHome ? 100 : 0) + d * 3), y: fieldY(22 + (i % 8) * 3.6) }
+      : c.kind === 'kick' ? (R2.match3d ? { x: fieldX(U(100) + d * (i < 8 ? 3 : 5.5)), y: fieldY((i % 8) < 4 ? 15 + (i % 4) * 3.6 : 44 + (i % 4) * 3.6) } : { x: fieldX(U(100) + d * 3), y: fieldY(22 + (i % 8) * 3.6) })
       : theirs ? shapeAtt(i, start, -d) : shapeDef(i, start, d)
     return new Body(p.x, p.y)
   })
   // THE REFEREE, a few metres behind the play on the open side
   const refSpot = (): Pt => c.kind === 'kick'
-    ? { x: fieldX((c.attackHome ? 100 : 0) - d * 4), y: 45 }
+    ? { x: fieldX(U(100) - d * 4), y: 45 }
     // a charge-down: he follows the ball in from the field side, to see it
     // grounded, rather than waiting on the dead-ball line
     : c.style === 'charge' ? { x: fieldX(ownLine(ball.x - d * 6, ball, d)), y: fieldY(ball.y + (ball.y < 35 ? 8 : -8)) }
@@ -334,6 +342,29 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
       if (f % KEEP === 0) snap(t)
       frameNo = f
       if (t > endAt() + 0.5 || f > FPS * 40 || halt) break
+    }
+    // THE MEN WHO STOP HIM ARE TACKLERS (18 Dec 2026, hlprobe). An attack
+    // the defence stops at the line (a goal-line siege held up, bundled into
+    // touch or turned over) ends with defenders arriving on the carrier, and
+    // the last of them were not named among the contact, so the drawing read
+    // as men running through him. Any defender who reaches the carrier in the
+    // last second and a half of a stopped attack's run is one of its tacklers.
+    // (2.0.0: and on a try's run, any defender who gets to the scorer is one
+    // who went for him and missed: with tries from anywhere the cover comes
+    // from every side, hlprobe)
+    const tryRun = R2.openTries && c.kind === 'try' && run
+    if ((c.kind === 'attack' && c.ending && run) || tryRun) {
+      const from = Math.max(0, Math.floor(((tryRun ? run![0] : run![1] - 1.5)) * REC_FPS)), to = Math.min(nFrames - 1, Math.ceil(run![1] * REC_FPS))
+      for (let fr = from; fr <= to; fr++) {
+        let who = -1
+        for (let s = 0; s < 15; s++) if (rec.carry[fr * 30 + s] > 0.5) { who = s; break }
+        if (who < 0) continue
+        const cx = rec.att[fr * 30 + who * 2], cy = rec.att[fr * 30 + who * 2 + 1]
+        for (let s = 0; s < 15; s++) {
+          if (contact.includes(s)) continue
+          if (Math.hypot(rec.def[fr * 30 + s * 2] - cx, rec.def[fr * 30 + s * 2 + 1] - cy) < 1.0) contact.push(s)
+        }
+      }
     }
     return {
       tl: { reveals, land, banner, end, run, contact, kicks }, n: nFrames,
@@ -439,25 +470,43 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
 
   // =========================================================== a kick at goal
   if (c.kind === 'kick') {
-    const posts = { x: c.attackHome ? 100 : 0, y: 35 + (c.kickGood ? 0 : (c.finish.y < 35 ? -1 : 1) * 5.2) }
-    const flight = Math.max(1.5, Math.hypot(posts.x - c.finish.x, posts.y - c.finish.y) / 24)
+    // THE SAME FLIGHT AS THE 3D PITCH (goalkick.ts goalFlight, owner 6 Dec
+    // 2026): a good kick crosses the line between the uprights and over the
+    // bar and comes down in the in-goal; a miss passes outside an upright,
+    // dips under the bar, or comes off a post, as the engine's line says.
+    // The flat pitch draws its uprights at 31 and 39 (draw.ts), so a post is
+    // hit where it is drawn there.
+    const kEnd = c.kickEnd ?? (c.kickGood ? 'good' : 'wide')
+    const right = d > 0
+    // 1.9.22's straight lob at the posts (release2.ts match3d off)
+    const posts = { x: right ? 100 : 0, y: 35 + (c.kickGood ? 0 : (c.finish.y < 35 ? -1 : 1) * 5.2) }
+    const flight = R2.match3d ? goalFlightTime(c.finish, right, kEnd, c.endLine, DRAWN_POST_HALF)
+      : Math.max(1.5, Math.hypot(posts.x - c.finish.x, posts.y - c.finish.y) / 24)
     land = 0.9 + flight; banner = land - 0.1; end = land + 1.7
     kicks.push(0.9)
     const kicker = c.finish.carrier - 1
     att[kicker].x = c.finish.x - d * 1.2; att[kicker].y = c.finish.y
     carrier = kicker
     return record(() => end, (t) => {
-      const k = smooth((t - 0.9) / flight)
-      ball.x = lerp(c.finish.x, posts.x, k); ball.y = lerp(c.finish.y, posts.y, k)
-      ball.lift = k > 0 && k < 1 ? Math.sin(Math.PI * k) * 9 : 0
+      if (R2.match3d) {
+        const f = t < 0.9 ? { x: c.finish.x, y: c.finish.y, lift: 0 } : goalFlight(c.finish, right, kEnd, c.endLine, t - 0.9, DRAWN_POST_HALF)
+        ball.x = f.x; ball.y = f.y; ball.lift = f.lift
+      } else {
+        const k = smooth((t - 0.9) / flight)
+        ball.x = lerp(c.finish.x, posts.x, k); ball.y = lerp(c.finish.y, posts.y, k)
+        ball.lift = k > 0 && k < 1 ? Math.sin(Math.PI * k) * 9 : 0
+      }
       carrier = t < 0.9 ? kicker : -1
       for (let i = 0; i < 15; i++) {
         if (i === kicker) { const kx = t < 0.9 ? c.finish.x - d * 1.2 : c.finish.x + d * 2; att[i].steer(kx, c.finish.y, 6, 10) }
         else if (c.drop) { const p = shapeAtt(i, ruckAt, d); att[i].steer(p.x, p.y, 3, A_PLAYER) }
         else { const p = { x: fieldX(c.finish.x - d * (8 + (i % 5) * 2.5)), y: fieldY(10 + i * 3.6) }; att[i].steer(p.x, p.y, V_PLAYER, A_PLAYER) }
         // a drop goal: they come up hard until it is struck, then turn to watch
+        // the defence waits behind its line either side of the posts, never
+        // under them, so the ball's path through them is clear to see
         const q = c.drop ? dropAt(i, t < 0.9 ? -2 : 0)
-          : { x: fieldX((c.attackHome ? 100 : 0) + d * 3), y: fieldY(22 + (i % 8) * 3.6) }
+          : R2.match3d ? { x: fieldX(U(100) + d * (i < 8 ? 3 : 5.5)), y: fieldY((i % 8) < 4 ? 15 + (i % 4) * 3.6 : 44 + (i % 4) * 3.6) }
+          : { x: fieldX(U(100) + d * 3), y: fieldY(22 + (i % 8) * 3.6) }
         def[i].steer(q.x, q.y, c.drop ? (t < 0.9 ? 7 : 2) : V_PLAYER, A_PLAYER)
       }
     })
@@ -520,7 +569,9 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
           if (land > 0) ball.lift = 0.7
         } else {
           if (land <= 0 && uOf(ball.x) >= 101.2) grounded(t)
-          if (land > 0) ball.lift = 0
+          // a maul the TMO rules out as held up (1.9.21): the ball never
+          // touches the grass, and the verdict says so
+          if (land > 0) ball.lift = c.heldOver ? 0.7 : 0
         }
       }
       for (let i = 0; i < 8; i++) {
@@ -546,7 +597,11 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
   // =========================================================== an intercept
   // Owner: "include interception tries". They have the ball on halfway; the
   // pass is read and taken, and it is a race to the line.
-  if (c.style === 'intercept') {
+  // A BREAKAWAY (2.0.0, openTries): the same race as the intercept, but from
+  // their own ruck: the 9 gives it to the runner, who goes through the gap
+  // and the cover chases him the length of the field
+  const solo = c.style === 'break'
+  if (c.style === 'intercept' || solo) {
     const who = clamp(c.finish.carrier >= 9 ? c.finish.carrier : 13, 9, 15) - 1
     const passer = 9, target = 11   // their 10 to their 12
     const SET = 0.6
@@ -554,12 +609,16 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
     let from: Pt = { ...ball }, go: Pt = { ...ball }
     readOut(0.1, 0.5)
     let path: Pt = { x: 0, y: 0 }
-    let hunt = new Set<number>(), back = new Set<number>()
+    let hunt = new Set<number>(), back = new Set<number>(), deep = new Set<number>()
     const beaten: { i: number; dove: number }[] = []
     return record(endAfter, (t) => {
       carrier = -1
       if (t < SET) { /* the ruck */ }
-      else if (!p2) {
+      else if (!p2 && solo) {
+        // the 9 to the runner, who is coming onto it at pace
+        t2 = t; from = { x: ball.x, y: ball.y }
+        p2 = clamp(Math.hypot(att[who].x - ball.x, att[who].y - ball.y) / 18, 0.4, 1.0)
+      } else if (!p2) {
         // their 9 to their 10, who takes a stride and moves it on
         const r = def[passer]
         if (!p1) p1 = clamp(Math.hypot(r.x - start.x, r.y - start.y) / 17, 0.3, 0.8)
@@ -599,6 +658,9 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
           const near = (bs: Body[]) => bs.map((b, i) => ({ i, dd: Math.hypot(b.x - go.x, b.y - go.y) })).sort((a, b) => a.dd - b.dd).map(r => r.i)
           // the nearest two chase; four all converging read as a swarm
           hunt = new Set(near(def).filter(i => !beaten.some(x => x.i === i)).slice(0, 2))
+          // a breakaway: the line he went through turns and chases; only their
+          // two deepest men are left to come across and cover
+          if (solo) deep = new Set(def.map((b, i) => ({ i, a: (b.x - go.x) * d })).sort((a, b) => b.a - a.a).slice(0, 2).map(r => r.i))
           back = new Set(near(att).filter(i => i !== who).slice(0, 2))
           run = [caught, caught + T]
           grounded(caught + T)
@@ -614,7 +676,14 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
       // before the catch: they attack, we defend; after it: we run, they chase
       const route = caught ? sampled(tau => bezAlong(go, path, c.finish, runK(t - caught + tau, T, 0.5))) : () => ball
       for (let i = 0; i < 15; i++) {
-        if (!caught) {
+        if (!caught && solo) {
+          // their line set; ours in shape, the runner coming onto the ball
+          const a = i === who ? { x: fieldX(ball.x - d * 3), y: lerp(att[i].y, ball.y, 0.25) } : shapeAtt(i, ball, d)
+          if (i === who) att[i].touch = true
+          att[i].steer(a.x, a.y, i === who ? V_PLAYER : V_SHIFT, A_PLAYER)
+          const q = shapeDef(i, ball, d)
+          def[i].steer(q.x, q.y, V_SHIFT, A_PLAYER)
+        } else if (!caught) {
           // the man who reads it shoots out of the line at their 12, and once
           // their 10 has it, into the lane the pass must go down, behind him
           const lane = carrier === 15 + passer || p2 > 0
@@ -643,10 +712,12 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
           // comes across; behind him the nearest two hunt him and the rest
           // scramble after him (1.8.2, CHASE: they used to drift back to
           // their line, and the rest jog home, which read as running away)
-          const ahead = (def[i].x - att[who].x) * d > 0.3
+          const ahead = (def[i].x - att[who].x) * d > 0.3 && (!solo || deep.has(i))
           const pk = paceK(c.defPace?.[i])
           if (ahead && t - caught < CHASE.react) { def[i].steer(def[i].x, def[i].y, 3, A_PLAYER); continue }
-          const v = Math.min(V_CAP, (ahead ? CHASE.coverV : hunt.has(i) ? CHASE.huntV : CHASE.scrambleV) * pk, ahead ? Infinity : outpaced(route))
+          // (in a breakaway the beaten line strings out behind him, the forwards last)
+          const string = solo && !ahead && !hunt.has(i) ? (i < 8 ? 0.55 : 0.7) + (i % 4) * 0.05 : 1
+          const v = Math.min(V_CAP, (ahead ? CHASE.coverV : hunt.has(i) ? CHASE.huntV : CHASE.scrambleV) * pk * string, ahead ? Infinity : outpaced(route))
           let q = chaseTo(def[i], i, route, v, ahead ? CHASE.coverLead : CHASE.lead)
           // (across, never back, as the cover in a break: see below)
           if (ahead) {
@@ -1143,6 +1214,11 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
     const ph = phases[p], k = t - ps
     // the next man to take a pass, drifting into place for it
     const next = phases.slice(p + 1).find(x => x.k === 'pass') as Extract<Phase, { k: 'pass' }> | undefined
+    // STRAIGHT CARRIES (2.0.0, Craig, 20 Dec 2026: "still sideways running"): the
+    // pass covers the ground across, so the man taking it stands in line with
+    // where his carry goes in, and runs at the line, not along it
+    const nextRun = next ? phases[phases.indexOf(next) + 1] : undefined
+    const carryTo = nextRun && nextRun.k === 'run' && nextRun.end === 'ruck' ? nextRun.to : null
     const kickNext = phases.slice(p).find(x => x.k === 'kick') as Extract<Phase, { k: 'kick' }> | undefined
     const ruckAt = ph.k === 'ruck' || ph.k === 'dig' ? ph.q : ph.k === 'run' && ph.end === 'ruck' ? ph.to : null
     const finishing = ph.k === 'run' && (ph.end === 'score' || ph.end === 'held')
@@ -1202,7 +1278,10 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
       const shirt = i + 1
       let tgt = shapeAtt(i, ball, d)
       let vm = i >= 8 ? V_SHAPE_BACK : V_SHAPE_FWD
-      if (next && next.who === shirt && ruckAt && ph.k !== 'pass') tgt = receiveSpot(ruckAt, shirt)
+      if (next && next.who === shirt && ruckAt && ph.k !== 'pass') {
+        tgt = receiveSpot(ruckAt, shirt)
+        if (carryTo) tgt = { x: tgt.x, y: fieldY(lerp(tgt.y, clamp(carryTo.y, ruckAt.y - 14, ruckAt.y + 14), 0.95)) }
+      }
       // outside the man with the ball, a step behind, running onto it
       if (next && next.who === shirt && ph.k === 'run' && ph.end === 'feed') { tgt = { x: fieldX(ball.x - d * 3.5), y: fieldY(ball.y + side * 5) }; vm = sprint(att, i, c.attPace) }
       if (ph.k === 'pass' && ph.who === shirt) { const r = att[i]; tgt = { x: r.x + d * 2, y: r.y }; vm = V_PLAYER }

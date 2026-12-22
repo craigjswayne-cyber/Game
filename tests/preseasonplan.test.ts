@@ -20,6 +20,10 @@ describe('the season plan', () => {
 
   it('closes at the first league match, opens after the last game for next season, and carries over', () => {
     const g = newGame('leicester', 'Plan', 3)
+    // the board is held off: this walk never picks a side, and on a re-dealt
+    // world (1.9.19) the manager was sacked in the last week, which shuts the
+    // plan for a reason this test is not about
+    g.boardGrace = 999_999
     const s0 = g.season
     const mine = () => g.fixtures.filter(f => (f.homeId === g.userClubId || f.awayId === g.userClubId) && f.compId !== 'fr')
     const leaguePlayed = () => mine().some(f => f.compId === g.clubs[g.userClubId].leagueId && f.played)
@@ -37,7 +41,12 @@ describe('the season plan', () => {
       expect(planOpen(g)).toBe(true)
       expect(planSeason(g)).toBe(s0 + 1)
       setPreseasonPlan(g, 'backs', 'attack')
-      while (g.season === s0 && guard++ < 120) { expect(planOpen(g)).toBe(true); processWeekAndAdvance(g) }
+      // open all summer, except while a tie added after the last round is
+      // still to play (a bottom club's promotion/relegation play-off shuts
+      // it until played, as planOpen's spec says: 1.9.21's 12 Dec engine
+      // has Leicester finish bottom on this seed, and the window then shut
+      // for the play-off week)
+      while (g.season === s0 && guard++ < 120) { expect(planOpen(g)).toBe(!mine().some(f => !f.played)); processWeekAndAdvance(g) }
     }
     // the new pre-season: still open, and a summer plan counts for it
     expect(g.season).toBe(s0 + 1)

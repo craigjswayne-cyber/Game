@@ -29,6 +29,11 @@ export interface Attrs {
   wor: number // work rate
 }
 
+/** The counts a competition's own boards read (Player.cstats, 1.9.21): the
+ *  same names as SeasonStats, so a season is the sum of its competitions. */
+export type CompStats = Pick<SeasonStats, 'apps' | 'starts' | 'tries' | 'points' | 'cons' | 'pens' | 'drops' | 'yc' | 'rc' | 'ratingSum' | 'motm' | 'mins'>
+  & Pick<SeasonStats, 'conA' | 'penA' | 'tkl' | 'tklM' | 'con0' | 'pen0' | 'tkl0'>
+
 export interface SeasonStats {
   apps: number
   /** A League (academy) appearances, kept apart from the senior count (AWARD-01). */
@@ -180,6 +185,15 @@ export interface Player {
   value: number
   // career
   stats: SeasonStats
+  /** THE SEASON BY COMPETITION (1.9.21, feedback of 8 Dec 2026: "if LBB has
+   *  scored 30 tries in the Top 14 ... he has 30 in the Champions Cup stats
+   *  too"). Each match's share of `stats`, banked under its competition at
+   *  the final whistle (match/compstats.ts), so the competitions sum to the
+   *  season. Each is the figures in compstats.ts CS_KEYS order, a list rather
+   *  than an object to keep thousands of them small in the save. Absent until
+   *  his first match on 1.9.21; the season before it is then filed under his
+   *  league. Wiped with `stats` at the summer. Read with compStatsOf. */
+  cstats?: Record<string, number[]>
   career: CareerRow[]
   /** The seasons career no longer lists, summed per club (1.8.3). career keeps
    *  the newest CAREER_ROWS seasons for the table on his page; a row folded
@@ -187,6 +201,13 @@ export interface Player {
    *  it (careerRows). Absent until a career outgrows the table; a row cut
    *  before 1.8.3 is gone and nothing can bring it back. */
   careerOld?: CareerRow[]
+  /** The table's older seasons, packed (13 Dec, owner-approved: a ten-season
+   *  save was over its 12,000,000-character limit). career keeps the newest
+   *  CAREER_FULL seasons as rows; the seasons before them, up to
+   *  CAREER_ROWS in all, are here as [season, clubId, apps, tries, points],
+   *  oldest first, and the page still shows every one (careerTable). Absent
+   *  until a man has more than CAREER_FULL seasons. */
+  careerPack?: [number, string, number, number, number][]
   transferListed: boolean
   /** Put up for sale in his AI club's summer clear-out (rivalbids.ts
    *  aiSummerMarket): taken back off the list when the window shuts. */
@@ -207,6 +228,9 @@ export interface Player {
   /** Named in his union's real autumn 2026 squad (data/intl2026.ts): the
    *  federations pick these men first in the opening season (1.9.16). */
   sq26?: boolean
+  /** His place in Rugby World's Top 50 of 2026 (1 to 50), set in a new men's
+   *  world: his price has a floor that fades over four seasons (stars.ts). */
+  star?: number
   /** Isles XV tours made - the honour of a career.
    *
    *  THE FIELD KEEPS ITS OLD NAME ON PURPOSE. It is written into every save
@@ -261,8 +285,15 @@ export interface Player {
   /** Every injury he has had in this career, oldest first (v1.2.7): the
    *  season and week it happened, the complaint's key and the weeks it cost.
    *  A fragile man and an unlucky one look identical with only the current
-   *  injury stored. Capped at twenty entries. */
+   *  injury stored. Capped at twenty entries, with injOld (injuryRecord).
+   *  Since 13 Dec only the newest INJ_FULL and this season's are kept whole
+   *  here: the page names the last three, and nothing reads the complaint
+   *  or the week of an older one. */
   injLog?: { s: number; w: number; dk: string; weeks: number }[]
+  /** The older injuries of the twenty, packed flat as season, weeks, season,
+   *  weeks..., oldest first (13 Dec, owner-approved, the save's size). Every
+   *  count, total and per-season sum still reads them (injuryRecord). */
+  injOld?: number[]
   lastWk?: number
   /** the last week of this season he could not be picked: injured, away
    *  with his country, suspended or out on loan (1.9.13, training.ts). The
@@ -351,6 +382,9 @@ export interface Player {
   poty?: number
   /** in the academy squad - hidden from first-team auto-selection until promoted */
   acad?: boolean
+  /** release2 freeAgentPool (fapool.ts): the absolute week he was first seen
+   *  without a club; a long-unsigned journeyman retires from it */
+  faSince?: number
   /** The season he joined an academy, as an intake scholar (1.8.1). The summer
    *  decision reads it: a first-year is signed or released at the end of his
    *  first season. Absent on anybody who arrived before it was stamped. */
@@ -394,6 +428,11 @@ export interface Player {
   loanCa?: number
   /** parent club when this player is on loan AT the user's club */
   loanFrom?: string | null
+  /** an academy man lent between AI clubs (ailoans.ts): he plays as a senior
+   *  at the borrower and goes back into his academy when he comes home */
+  loanAcad?: boolean
+  /** ...and was on the academy's youth list (youth) before he went */
+  loanYouth?: boolean
   /** absolute week (season * SEASON_WEEKS + week) a loan-in ends early;
    *  absent = the end of the season, as every loan was before v1.2.8 */
   loanUntil?: number
@@ -461,6 +500,14 @@ export interface Player {
 }
 
 export interface Club {
+  /** the clash between this side's plan and its philosophy that it is
+   *  getting used to, and the absolute week it began (philclash.ts) */
+  clash?: {
+    sig: string; since: number
+    /** release2 philClashFair: matches played under it, the absolute week of
+     *  the last, its season, the fixture last counted, and who has played it */
+    n?: number; last?: number; season?: number; fx?: number; seen?: number[]
+  }
   id: string
   name: string
   short: string
@@ -537,12 +584,32 @@ export interface Club {
    *  they belong to (a new coach in the meantime keeps his own), `r` how much
    *  respect, `unit` the weakness it goes after. Absent on most weeks and on
    *  every save written before it. */
-  vsUser?: { ph: string; base: Pick<Tactic, 'style' | 'tempo' | 'kicking' | 'aggression' | 'defLine' | 'defWidth' | 'kickStyle' | 'ruckContest'>; r: number; unit?: string }
+  vsUser?: { ph: string; base: Pick<Tactic, 'style' | 'tempo' | 'kicking' | 'aggression' | 'defLine' | 'defWidth' | 'kickStyle' | 'ruckContest' | 'ruckCommit'>; r: number; unit?: string
+    /** the defence picked to stop the manager's habitual attack (1.9.21,
+     *  oppcoach.ts counterStyle), and the attack it is meant to stop */
+    def?: string; vs?: string
+    /** how well this coach has read the manager's attack, 0..1 (1.9.21,
+     *  owner 11 Dec, oppcoach.ts habitRead): the counter's strength and the
+     *  attack's lost edge both scale with it */
+    k?: number
+    /** the attack picked to beat the manager's habitual defence, and how
+     *  well each of the rest of his game has been read (1.9.21, owner 11 Dec
+     *  10:41, oppcoach.ts facetRead): the call read and the read, 0..1 */
+    atk?: string
+    reads?: Partial<Record<'def' | 'kick' | 'pen' | 'key', { s: string; k: number }>> }
   /** set-piece routines: how well drilled, and how well known */
   playbook?: Playbook
   /** bricks and mortar: levels 0-5 per facility, set from the club's standing */
   facilities?: Partial<Record<FacilityId, number>>
+  /** HOW THE GROUND IS BUILT (2.0, The Estate in your club's style, estatestyle.ts):
+   *  brick, timber or concrete for the clubhouse, the estate's buildings, the gate
+   *  and the stands. Looks only: nothing the engine, the books or the board reads.
+   *  Absent: the ground as built (standard), which every save before it reads as. */
+  estateStyle?: EstateStyle
 }
+
+/** the architecture a club's ground is built in (estatestyle.ts) */
+export type EstateStyle = 'standard' | 'brick' | 'timber' | 'concrete'
 
 export interface Tactic {
   style: number      // 0 forwards-oriented .. 100 expansive
@@ -689,6 +756,9 @@ export interface Fixture {
   homeTries: number
   awayTries: number
   events?: MatchEvent[] // only kept for user matches
+  /** the manager's answers to kickable penalties in this match (1.9.21,
+   *  scoring.ts decide): the tape oppcoach.ts reads his penalty habit from */
+  penCalls?: { posts?: number; corner?: number; tap?: number }
   att?: number
   stage?: string // 'QF' | 'SF' | 'F' | 'BAR' etc for knockouts
   /** A knockout tie still level after extra time (1.8.16): settled on tries
@@ -718,6 +788,12 @@ export interface Fixture {
    *  place: set at creation by finalVenue(), it overrides the stadium line,
    *  the gate and home advantage */
   venue?: FinalVenue
+  /** CALLED OFF AND REARRANGED (2.0, postpone.ts): the week the fixture was
+   *  first meant to be played in. Set once, the first time it moves, so a game
+   *  called off twice still remembers its original Saturday. */
+  postponedFrom?: number
+  /** why it moved: a frozen pitch or a waterlogged one */
+  postponedWhy?: 'frozen' | 'waterlogged'
 }
 
 /** A neutral showpiece ground for a final. */
@@ -776,6 +852,13 @@ export interface MatchEvent {
    *  play there instead of guessing it from momentum. Absent on events written
    *  by an older build. */
   fld?: number
+  /** THE MOMENTUM NEEDLE AT THIS LINE, -1 (away) to 1 (home), written only on
+   *  a line where it moved (1.9.21, match/live.ts): the needle reads the last
+   *  one shown, so it moves with the commentary and never ahead of it.
+   *  `moSnap` marks a jump (a try, a turnover, a line break): the needle goes
+   *  there at once instead of easing. Words and pictures only. */
+  mo?: number
+  moSnap?: true
   playerId?: number
   playerName?: string
   /** The line as it was CALLED, in English, always - and not display text.
@@ -1283,6 +1366,12 @@ export interface GameState {
    *  books.ts). Optional: an older save opens its books the first week it plays. */
   books?: import('../books').SeasonBooks
   booksPrev?: import('../books').SeasonBooks
+  /** The coaching philosophy chosen on the new-career screen (a
+   *  tactics.ts COACHING_STYLES id), the manager's for the whole career.
+   *  A game plan that pulls against it confuses the side until it is used
+   *  to it (philclash.ts, Craig 12 Dec). Absent on an older save, which
+   *  plays exactly as before. */
+  mgrStyle?: string
   /** what the dressing room makes of you, 0-100. Optional so old saves load. */
   mgrTrust?: number
   /** the manager's backstory, chosen at career creation (18B) */
@@ -1372,7 +1461,15 @@ export interface GameState {
   /** Position retraining (1.9.10, retrain.ts): a man learning a new shirt.
    *  It takes a personal-plan place for its weeks; `odds` and `weeks` are set
    *  when it starts, `start` is an absolute week, `asked` whether he wanted it. */
-  retrains?: { id: number; to: Pos; start: number; weeks: number; odds: number; asked: boolean }[]
+  retrains?: {
+    id: number; to: Pos; start: number; weeks: number; odds: number; asked: boolean
+    /** retrainMix (2.0.0): the absolute week he asked to stop, while the manager has not answered */
+    ask?: number
+    /** retrainMix: he asked to stop and the manager pushed him on */
+    pushed?: boolean
+    /** retrainMix: a slow learner, given four more weeks once */
+    slow?: boolean
+  }[]
   /** A retrain that failed, so the same shirt is not tried again this season. */
   retrainFails?: { id: number; to: Pos; season: number }[]
   /** The squad's training load (1.9.10): light, normal or hard. Absent is normal. */
@@ -1450,6 +1547,11 @@ export interface GameState {
   analyst?: import('../analyst').AnalystRead | null
   /** how often following his read has paid off */
   analystRecord?: { right: number; wrong: number }
+  /** THE COMMENTARY HE HAS HEARD LATELY (QA audit N3, 16 Dec 2026): the
+   *  commentary keys of the manager's last two watched matches, newest last,
+   *  so the next one reaches for lines he has not just heard (match/live.ts
+   *  heard). Words only; an older save without it starts empty. */
+  commHeard?: string[][]
   /** the Matchday game plan already applied to this fixture, and how many of
    *  its reads, so the button cannot stack the same nudges twice (1.8.1) */
   planApplied?: { fx: number; n: number }
@@ -1530,6 +1632,9 @@ export interface GameState {
    *  once a season win or lose (engine-owned since v1.1.4; it was an untyped
    *  flag the Finances screen kept on the save) */
   fundsAskedSeason?: number
+  /** season the manager last asked the board for a bigger wage budget: once
+   *  a season, yes or no, and separate from the funds ask (1.9.19) */
+  wageAskedSeason?: number
   /** the manager's total match count (w+d+l) when Full Fitness last applied -
    *  the retreat refuses to book twice without a game played in between
    *  (v1.1.5; replaced the 3-a-season cap) */
@@ -1798,7 +1903,31 @@ export interface GameState {
    *  matches' dial settings, oldest first. Written once per settled user club
    *  match, ring-buffered at five, and read by opposing analysts - a manager
    *  who plays the same way every week is a manager who can be planned for. */
-  tendency?: { season: number; week: number; style: number; tempo: number; kicking: number; aggression: number; defLine: number; defWidth: number }[]
+  tendency?: { season: number; week: number; style: number; tempo: number; kicking: number; aggression: number; defLine: number; defWidth: number
+    /** the attacking and defensive styles played, and the result (1.9.21,
+     *  oppcoach.ts counterStyle): absent on entries written before them */
+    atk?: string; def?: string; res?: 'W' | 'D' | 'L'
+    /** the dials were the counter to that opponent's philosophy (release2
+     *  counterCost, oppcoach.ts counterRead): absent before 2.0.0 */
+    ctr?: boolean }[]
+  /** THE HABIT (1.9.21, oppcoach.ts counterStyle): the attacking style of the
+   *  manager's last club match, how many club matches in a row he has played
+   *  it, and how many of those he won. A change of attack starts it again,
+   *  and so does a new season (`season`, the one it was counted in). */
+  atkRun?: { s: string; n: number; w: number; season?: number }
+  /** THE TAPE ON EACH ATTACK (1.9.21, owner 11 Dec, oppcoach.ts habitRead):
+   *  this season's club matches by attacking style: how many, how many won,
+   *  the summed points margin, and the clubs that faced it (a coach who met
+   *  it saw it up close). A new season starts it empty. */
+  atkSeason?: { season: number; by: Record<string, { n: number; w: number; pd: number; vs: string[] }> }
+  /** THE REST OF THE TAPE (1.9.21, owner 11 Dec 10:41, oppcoach.ts facetRead):
+   *  the same season's evidence as atkSeason for the rest of the manager's
+   *  game: his defence, his kicking game, his penalty choice and the man he
+   *  picks at 10. Per facet the current run (the call and how many club
+   *  matches running) and the tape on each call. A new season starts it
+   *  empty. Never shown (owner, 11 Dec 10:47). */
+  gameTape?: { season: number
+    f: Partial<Record<'def' | 'kick' | 'pen' | 'key', { run: { s: string; n: number }; by: Record<string, { n: number; w: number; pd: number; vs: string[] }> }>> }
   /** THE DISCIPLINE LEDGER (pillar 1): open dressing-room incidents. An
    *  incident is flagged when it happens and moves through handled, festering
    *  or challenged depending on how - and by WHOM - it is dealt with. Pruned
@@ -1819,6 +1948,8 @@ export interface GameState {
   /** absolute week the availability counter last ticked (see settleGameTime),
    *  so a double-called settle cannot count one match twice */
   availWeek?: number
+  /** this season's friendlies are out of every p.avail (gametime.ts, 1.9.19) */
+  availNoFr?: boolean
   /** THE ANNUAL (user: "there should be a forced page that says 'ready for a
    *  new season?'"). Stamped by the rollover with the season just finished;
    *  the UI routes Continue to the Annual page until its button clears it.
@@ -2019,7 +2150,7 @@ export interface GameState {
   natSent?: number[]
   /** THE CAMP'S FOCUS (1.9.14, natcamp.ts): what the national side works on
    *  in the window it was chosen for, which the window's own weeks bound. */
-  natCamp?: { nat: string; season: number; start: number; end: number; focus: 'fitness' | 'setpiece' | 'attack' } | null
+  natCamp?: { nat: string; season: number; start: number; end: number; focus: 'fitness' | 'setpiece' | 'attack' | 'defence' } | null
   /** THE TEST GAME PLAN (1.9.14, natcamp.ts): the national side's four dials
    *  and its captain, set on the Test preview and from the touchline. Every
    *  dial at 50 and no captain is exactly the engine before it existed. */
@@ -2057,6 +2188,13 @@ export interface GameState {
   } | null
   /** the squad the last window ended with: who is a recall, who was left out */
   natPrevSquad?: number[]
+  /** season*100+week of the last form book sent to a national coach
+   *  (natform.ts, 1.9.19): one letter a week at most */
+  natFormAt?: number
+  /** the national side's three assistants (natstaff.ts, 1.9.19). Absent until
+   *  a national coach first opens his coaching team: the engine reads a
+   *  missing one as the union's usual standard. */
+  natStaff?: import('../natstaff').NatStaff
   /** A nation whose coach left mid-window: the federation tops its camp up
    *  to the floor for its Tests (QA, 1.9.14). Cleared when the window closes. */
   natOrphan?: string | null

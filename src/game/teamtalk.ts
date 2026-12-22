@@ -1,6 +1,8 @@
 import type { GameState, Personality, Player } from './model'
 import { bigMatchTemper } from './attributes'
 import { mulberry32 } from './rng'
+import { moodSwitch } from './harmony'
+import { R2 } from './release2'
 
 /**
  * ---- READING THE ROOM (owner, round 4) ----
@@ -76,7 +78,24 @@ export interface TalkSetting {
   big: boolean
   /** half time only: our score minus theirs */
   margin?: number
+  /** a friendly (release2 talkReact): nothing riding on it, nobody nervous */
+  friendly?: boolean
 }
+
+/** THE TALK SCALED DOWN AGAIN (13 Dec, approved by the owner at 07:14, "Yes
+ *  to all five"). The cap and both slopes below are multiplied by this,
+ *  together, so the room is read exactly as before. At 1 the best talk
+ *  against the worst swung an even game by 20.2 to 20.9pp of wins
+ *  (teamtalkprobe, band 8 to 20); the owner asked for 20pp or less, with the
+ *  talk's worth in decisionprobe allowed down to about 4.2 points a match
+ *  (its floor 4.5 to 4.0).
+ *
+ *  0.88 WITH TRIES FROM ANYWHERE (2.0.0, release2 openTries). Fewer random
+ *  charge-down tries left the better-prepared side's edge plainer, and the
+ *  talk's worth rose from 6.9 to 7.6 points a match (decisionprobe, band 4 to
+ *  7). Scaled back to where it was (0.82 measured 6.9 to 7.0). */
+const TALK_SCALE = R2.openTries ? 0.82 : 0.95
+const TALK_UNDERDOG_DOWN_K = 3.0
 
 /** Per-man multiplier ceiling, either way, in an even game.
  *
@@ -87,19 +106,42 @@ export interface TalkSetting {
  *  and the stakes grow with the opposition (TALK_UNDERDOG_*): in front of a
  *  stronger side a wrong word costs up to 1.75x what it does in an even game,
  *  and the right one is worth up to 1.4x, because that is where an upset is
- *  made. Favourites keep the even-game scale. */
-export const TALK_CAP = 0.12
+ *  made. Favourites keep the even-game scale.
+ *
+ *  AND FOUR FIFTHS OF THAT (1.9.21, owner 12 Dec: "team talk is too strong").
+ *  With squad strength counting more the best talk against the worst was
+ *  worth 9.7 points a match (decisionprobe), more than any tactic or
+ *  selection call. Cap and slopes are scaled by 0.8 together (12% to 9.6%,
+ *  0.2 and 0.15 to 0.16 and 0.12): the room is read exactly as before, and a
+ *  well-judged talk is worth about 5 to 6 points. */
+export const TALK_CAP = TALK_SCALE * 0.096
 /** reaction -> multiplier slope: a reaction of +1 is worth +TALK_K_UP, one
  *  of -1 costs TALK_K_DOWN. The engine gives back less for a lift than it
  *  takes for a slump (measured, scripts/teamtalkprobe.ts), so the upside is
  *  set a little steeper to keep a well-judged talk worth having. */
-const TALK_K_UP = 0.2
-const TALK_K_DOWN = 0.15
-/** extra stake per unit of underdog (exp -1 is a heavy underdog) */
-const TALK_UNDERDOG_DOWN = 0.75
+const TALK_K_UP = TALK_SCALE * 0.16
+const TALK_K_DOWN = TALK_SCALE * 0.12
+/** extra stake per unit of underdog (exp -1 is a heavy underdog).
+ *
+ *  THE DOWNSIDE 0.75 TO TALK_UNDERDOG_DOWN_K (13 Dec, approved by the owner at
+ *  07:14, "Yes to all five"). The owner's 1.9.2 rule is that a bad talk
+ *  against a good side heavily impacts the team, and underdogs have more
+ *  riding on the dressing room. With the edge's power at 2.8 a side already
+ *  likely to lose has less win rate left to lose, so at 0.75 a wrong talk
+ *  cost an underdog 6.5pp of wins against an even side's 13.1pp
+ *  (teamtalkprobe). The stake is raised until it costs the underdog at least
+ *  what it costs an even side, and the stakes bound (TALK_CAP_MAX) widens
+ *  with it. The upside is unchanged. */
+/** 2.0 (release2 talkReact): the 2.0 match spreads results less on the same
+ *  edge, and the underdog's wrong talk fell back under the even side's
+ *  (10.6pp against 11.8pp, teamtalkprobe, 18 Dec), so its stake goes up again
+ *  to keep the owner's rule */
+const TALK_UNDERDOG_DOWN_2 = 3.6
+const underdogDown = (): number => (R2.talkReact ? TALK_UNDERDOG_DOWN_2 : TALK_UNDERDOG_DOWN_K)
 const TALK_UNDERDOG_UP = 0.4
-/** The largest multiplier swing any talk can reach, either way. */
-export const TALK_CAP_MAX = TALK_CAP * (1 + TALK_UNDERDOG_DOWN)
+/** The largest multiplier swing any talk can reach, either way (the bigger
+ *  of the two stakes, so the bound holds with the switch either way). */
+export const TALK_CAP_MAX = TALK_CAP * (1 + Math.max(TALK_UNDERDOG_DOWN_K, TALK_UNDERDOG_DOWN_2))
 /** how much of the pre-match reaction is still in the legs after the break */
 export const PRE_CARRY = 0.5
 /** where an unspoken-to room sits, below settled, before kick-off and at the break */
@@ -131,7 +173,10 @@ const HT_FLAT = 0.15
 const SILENCE_WINDOW = 5
 const SILENCE_FORGIVEN = 2
 const SILENCE_BELIEF = 0.08
-const SILENCE_R = 0.035
+// 0.03 from 0.035 (12 Dec 2026, owner): with the edge's power at 2.8 a habit
+// of silence cost an even side 8.6pp of wins, more than the probe's 8 for "a
+// slow leak, not a cliff" (teamtalkprobe)
+const SILENCE_R = 0.03
 
 /** Silences among the last SILENCE_WINDOW rooms in a log. */
 function silenceCount(log: string | undefined): number {
@@ -146,11 +191,27 @@ export function logPreTalk(log: string | undefined, spoke: boolean): string {
   return ((log ?? '') + (spoke ? 'T' : 'N')).slice(-SILENCE_WINDOW)
 }
 
-export function talkSetting(myOverall: number, oppOverall: number, home: boolean, big: boolean, margin?: number): TalkSetting {
+export function talkSetting(myOverall: number, oppOverall: number, home: boolean, big: boolean, margin?: number, friendly?: boolean): TalkSetting {
   const ratio = oppOverall > 0 ? myOverall / oppOverall : 1
   const exp = Math.max(-1, Math.min(1, (ratio - 1) * 7 + (home ? 0.12 : -0.12)))
-  return { exp, home, big, margin }
+  // only with the switch on, so a setting off reads exactly as 1.9.22's
+  return friendly && R2.talkReact ? { exp, home, big, margin, friendly: true } : { exp, home, big, margin }
 }
+
+/** A FRIENDLY (Craig, 17 Dec: "They probably shouldn't be nervous for a
+ *  friendly"). Nothing rides on it, so the room sits half as far from settled
+ *  as it would for a league game and never below the edge of nervous; a side
+ *  can still be a little too relaxed against weak opposition. */
+const FRIENDLY_DAMP = 0.5
+const FRIENDLY_FLOOR = -0.25
+/** CALM THAT CALMS (Craig, 17 Dec: "i hit calm the nerves and nothing
+ *  changes"). Calm drew a man 42% of the way back to settled before his
+ *  character and the room's trust, which left about half the nervous men
+ *  in a league room reading Unmoved and the room's verdict "mixed" two
+ *  times in three. Below settled it now draws him 65% of the way; above
+ *  settled (a complacent man) it is as before. It still cannot push a man
+ *  past settled far enough to hurt. */
+const CALM_BELOW = 0.65
 
 const clampN = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 /** -1..1, fixed for this man and this fixture */
@@ -191,6 +252,7 @@ export function baseState(state: GameState, p: Player, s: TalkSetting, fxId: num
   c *= VOLATILITY[p.pers] ?? 1
   if (p.age >= 31) c *= 0.85
   c += 0.24 * wobble(state.seed, fxId, p.id, s.margin == null ? 0 : 7)
+  if (s.friendly) return clampN(c * FRIENDLY_DAMP, FRIENDLY_FLOOR, 1.4)
   return clampN(c, -1.4, 1.4)
 }
 
@@ -204,7 +266,7 @@ function push(tone: Tone, c: number, s: TalkSetting, p: Player): { d: number; cr
   const winning = (s.margin ?? 0) > 0
   switch (tone) {
     // settles everybody a little, both ways, and can never push past settled
-    case 'calm': return { d: -0.42 * c, credibility: 0 }
+    case 'calm': return { d: (c < 0 && R2.talkReact ? -CALM_BELOW : -0.42) * c, credibility: 0 }
     case 'faith': return { d: 0.36 * (p.pers === 'Loyal' ? 1.25 : p.pers === 'Mercenary' ? 0.6 : 1), credibility: 0 }
     case 'praise': return { d: winning ? 0.42 : 0.2, credibility: winning ? 0 : -0.18 }
     // raising the stakes: the cure for complacency, poison for nerves. The
@@ -340,15 +402,28 @@ export function talkFactor(r: number, exp = 0): number {
     const k = 1 + TALK_UNDERDOG_UP * dog
     return 1 + clampN(r * TALK_K_UP * k, 0, TALK_CAP * k)
   }
-  const k = 1 + TALK_UNDERDOG_DOWN * dog
+  const k = 1 + underdogDown() * dog
   return 1 - clampN(-r * TALK_K_DOWN * k, 0, TALK_CAP * k)
 }
 
 /** How the room took it, overall: what the summary line says. */
-export function roomVerdict(reads: TalkRead[]): 'good' | 'mixed' | 'bad' {
+export function roomVerdict(reads: TalkRead[]): 'good' | 'mixed' | 'bad' | 'settled' {
   if (!reads.length) return 'mixed'
   const m = reads.reduce((a, x) => a + x.r, 0) / reads.length
-  return m >= 0.12 ? 'good' : m <= -0.08 ? 'bad' : 'mixed'
+  if (!R2.talkReact) return m >= 0.12 ? 'good' : m <= -0.08 ? 'bad' : 'mixed'
+  // A REACTION YOU CAN READ (talkReact, Craig 17 Dec: "Positive and
+  // negative"). The room is judged by who moved, not only the average: a talk
+  // that lifted a third of the room and rattled almost nobody landed, even if
+  // the settled men had nothing to be moved towards; one that rattled close to
+  // half of them missed
+  const up = reads.filter(x => x.dir > 0).length / reads.length
+  const down = reads.filter(x => x.dir < 0).length / reads.length
+  if (m <= -0.08 || down >= 0.45) return 'bad'
+  if (m >= 0.12 || (up >= 0.35 && down <= 0.1)) return 'good'
+  // nobody moved either way because nobody needed moving (a settled room, a
+  // friendly): say so, rather than "it lands with some and not with others"
+  if (up <= 0.1 && down <= 0.1 && reads.filter(x => x.k === 'tt.rReady').length / reads.length >= 0.6) return 'settled'
+  return 'mixed'
 }
 
 /** The share of the room tipped over the edge. */
@@ -369,5 +444,10 @@ export function bestTone<T extends Tone>(tones: readonly T[], state: GameState, 
 
 /** Morale a man takes home from how the talk landed (and how the day went). */
 export function talkMorale(r: number, won: boolean): number {
+  // A HARSH WORD IS REMEMBERED (1.9.21, owner 1 Dec: unhappy players bite
+  // harder). A talk that landed well still lifts a man by at most 0.4, a
+  // win more than a defeat; one that went down badly now costs up to 0.8,
+  // and a defeat on top of it makes it worse, not better
+  if (r < 0 && moodSwitch.on) return clampN(r * (won ? 0.7 : 0.9), -0.8, 0)
   return clampN(r * (won ? 0.7 : 0.45), -0.4, 0.4)
 }

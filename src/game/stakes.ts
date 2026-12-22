@@ -103,7 +103,8 @@ export function matchStakes(state: GameState, fx: Fixture): string | null {
       const round = state.fixtures.filter(f => f.compId === comp.id && !f.stage && !f.played && f.week === fx.week)
       const most = (r: typeof mine) => r.pts + round.reduce((n, f) =>
         f.homeId !== r.teamId && f.awayId !== r.teamId ? n
-          : n + ((f.homeId === uid || f.awayId === uid) ? 2 : 5), 0)
+          : n + (f.id === fx.id ? 2 : 5), 0)   // (only this game is the one we are told we win:
+      // a rearranged midweek game puts a second of ours in the same week, 2.0.0)
       const others = table.filter(r => r.teamId !== uid)
       // the place a win makes certain, and the best a win could make it
       const surePos = 1 + others.filter(r => most(r) >= after).length

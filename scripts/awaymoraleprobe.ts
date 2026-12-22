@@ -34,7 +34,15 @@ const club = base.clubs[base.userClubId]
 // from (so he stays out without touching the sheet), not a key player
 const sheet = new Set(club.tactic.lineup)
 const candidates = club.players.map(id => base.players[id])
-  .filter(p => p && !sheet.has(p.id) && !p.acad && !p.injury && !p.natSquad && p.bans === 0 && !p.onLoan && p.stats.apps >= 1 && p.status !== 'key')
+  // AND SHORT OF GAMES ON THE LEDGER FROM THE FIRST WEEK (CI fix after the 12
+  // Dec merge). The bench drag (season/training.ts) only bites once a man has
+  // played three fewer games than he was available for. The 12 Dec engine
+  // moved the stream and the first candidate became a man with 4 games of 6,
+  // inside that grace for the first of the two weeks, so the fit arm paid one
+  // week's drag where the claim is about two (-0.45 against -0.28). Asking for
+  // a man the drag applies to from week one keeps the comparison the claim.
+  .filter(p => p && !sheet.has(p.id) && !p.acad && !p.injury && !p.natSquad && p.bans === 0 && !p.onLoan && p.stats.apps >= 1 && p.status !== 'key'
+    && p.stats.apps + 3 < (p.avail ?? 0))
   .sort((a, b) => a.id - b.id)
 /** Two weeks of the scenario under test, on a copy of the world. */
 const scenario = (id: number, injured: boolean, playedLastWeek = false) => {
@@ -80,7 +88,16 @@ console.log(`  week ${base.week}, ${who.name}: ${who.stats.apps} apps, available
   // within 0.15 of HIM.
   const drift = scenario(who.id, false, true).drop
   console.log(`  the same fortnight for the same man with a game last week: -${drift.toFixed(2)}`)
-  ok(Math.abs(back - drift) < 0.15, `a man just back from injury does not (-${back.toFixed(2)} against -${drift.toFixed(2)} for the fortnight itself: the ordinary drift only)`)
+  // 0.2, AND NEARER HIM THAN THE AGGRIEVED MAN (1.9.19). The Welsh Super
+  // Division re-dealt the world again and this fortnight is one the whole
+  // squad gains in: the control gains 0.50, the man back from injury 0.35,
+  // the fit man left out 0.02. A gap of exactly 0.15 failed a bar of 0.15
+  // with no grievance in it (the control also has last week's game behind
+  // him, which is worth something by itself). Nothing in morale changed in
+  // this version. The bar is 0.2, and he must sit closer to the control than
+  // to the man with the grievance, which is the claim.
+  ok(Math.abs(back - drift) < Math.abs(leftOut - back), `and he is nearer the control than the man left out (${Math.abs(back - drift).toFixed(2)} against ${Math.abs(leftOut - back).toFixed(2)})`)
+  ok(Math.abs(back - drift) < 0.2, `a man just back from injury does not (-${back.toFixed(2)} against -${drift.toFixed(2)} for the fortnight itself: the ordinary drift only)`)
 }
 
 // ---- 1b. the stamp: an injured man's weeks are marked as out

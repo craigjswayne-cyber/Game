@@ -84,7 +84,22 @@ export function finalVenue(state: GameState, compId: string): FinalVenue | null 
 // 1.6.5 on the owner's decision (runtime brief, section 2): relegation from
 // the English top flight is deliberate game design. The Championship
 // relegates to National One and the French Elite 14 swaps with Elite 2.
-export const RELEGATES = ['prem', 'champ', 'top14']
+// THE WOMEN'S GAME GOES UP AND DOWN TOO (1.9.19, owner: "Yes relegation and
+// promotion do this for the womens leagues too"). It was closed at every
+// level, after the real English licence league; a player who won the English
+// Women's Championship and stayed in it asked whether promotion was in the
+// game, and the owner's answer is that it is. The English Women's Premier
+// Division and the French Women's Division 1 each lose their bottom club to
+// the champion of the tier below, automatically (the one-match play-off is
+// the men's English trapdoor only).
+export const RELEGATES = ['prem', 'champ', 'top14', 'w:pwr', 'w:e1']
+
+/** Second tiers nobody goes up from. EMPTY: the first cut of 1.9.19 listed the
+ *  two women's second tiers here, to say on their tables that they were
+ *  closed, and the owner opened them before it was built. The list, the table's note and the
+ *  rollover's story stay for a league that is closed by design, should the
+ *  game ever carry one. */
+export const CLOSED_SECOND: string[] = []
 
 /** The pyramid by tier: 1 the top flights, 2 the second divisions, 3 National
  *  League One. Loan gravity reads it - how far down a move is decides who
@@ -94,7 +109,14 @@ export const LEAGUE_TIER: Record<string, number> = {
   // so no club in it is offered a promotion dream it can never win
   prem: 1, top14: 1, urc: 1, srp: 1, jl1: 1, mrc: 1,
   champ: 2, prod2: 2,
+  // second divisions with a way up, like the two above (1.9.19): a club here
+  // can dream of the top flight (dream.ts) and a win here weighs what a
+  // Championship win weighs
+  'w:champ': 2, 'w:e2': 2,
   natl1: 3,
+  // the Welsh Super Division (1.9.19): National One's money and loan gravity.
+  // It has nowhere to go up to: NO_ROAD_UP below keeps the dreams honest.
+  cymru: 3,
   // THE WOMEN'S TOP FLIGHTS ARE TOP FLIGHTS (1.9.4 audit). They were missing,
   // so leagueTier read every women's league as a second division: a club with
   // a big ground or two titles in the Premier was a 'fallen' giant to its own
@@ -105,6 +127,11 @@ export const LEAGUE_TIER: Record<string, number> = {
   'w:pwr': 1, 'w:pac': 1, 'w:e1': 1, 'w:celt': 1,
 }
 export const leagueTier = (leagueId?: string | null): number => LEAGUE_TIER[leagueId ?? ''] ?? 2
+
+/** Leagues below the top tier with no promotion out of them. The regions sit
+ *  above the Welsh Super Division and nobody is promoted into them, so a club
+ *  there is never offered a climb it cannot make (dream.ts). */
+export const NO_ROAD_UP = ['cymru']
 
 /** Who went through: the side with more points, or for a tie level after
  *  extra time, the side the try count or the kicks sent through (1.8.16). */

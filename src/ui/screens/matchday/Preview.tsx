@@ -5,12 +5,12 @@ import { useStore } from '../../../store'
 import { analystArmed } from '../../../game/rewarded'
 import { rewardedAvailable } from '../../../game/monetise'
 import {
-  teamShort, teamUnits, paperOverall, rosterOf, assistantJudgement, autoSelect, availablePlayers, refFor, refNotes, homeCrowdLean, frontRowCover,
+  teamShort, teamUnits, paperOverall, rosterOf, assistantJudgement, autoSelect, availablePlayers, refFor, frontRowCover,
   repairSheet,
 } from '../../../game/matchEngine'
-import { MIDWEEK_OFF, CHEM_SLOTS, XV_SLOTS, careerRows, chemKey, chemTier, fixtureDate, fixtureDayOff, grudgeBetween, inRedZone, type Player, type Pos } from '../../../game/model'
-import { BRIEF_BY_ID, SPLIT_BY_ID, benchSeats, briefForSeat, splitFor } from '../../../game/bench'
-import { matchConditions, surfKey, surfaceNote, surfaceOf, wxEffectKey } from '../../../game/conditions'
+import { MIDWEEK_OFF, XV_SLOTS, careerRows, fixtureDate, fixtureDayOff, grudgeBetween, inRedZone, type Player, type Pos } from '../../../game/model'
+import { SPLIT_BY_ID, benchSeats, splitFor } from '../../../game/bench'
+import { matchConditions, surfKey, surfaceOf } from '../../../game/conditions'
 import { effAt } from '../../../game/attributes'
 import { fuzzedCa } from '../../../game/scout'
 import type { SliderKey } from '../../../game/tactics'
@@ -19,11 +19,13 @@ import { subjectVar } from '../../../game/gender'
 import { CrestT, Jersey, PosBadge, SectionTitle, Stars, RewardedButton, spotNote, availabilityTag } from '../../components'
 import { stageName } from '../Home'
 import { MoodTable } from '../../MoodTable'
-import { talkSetting } from '../../../game/teamtalk'
+import { roomVerdict, talkSetting, type TalkRead } from '../../../game/teamtalk'
+import { heardBeforeKickOff } from '../../../game/match/heard'
+import { R2 } from '../../../game/release2'
+import { TalkReactions } from '../../TalkReactions'
 import { isDerby } from '../../../game/rivalries'
 import { derbyName } from '../../../game/rivalries'
 import { matchStakes } from '../../../game/stakes'
-import { dialLine, philosophyOf } from '../../../game/philosophy'
 import { venueEffect } from '../../../game/venue'
 import { sortTable } from '../../../game/schedule'
 import { Glyph } from '../../glyphs'
@@ -32,6 +34,7 @@ import { SPEECHES, type SpeechId, ViewPicker } from './prematch'
 import { WEATHER_ICON, weatherWord } from './weather'
 import { Veil } from '../../Veil'
 import { acc, accLine } from '../../accent'
+import { setMatchTicker, watchView } from '../../matchPrefs'
 
 /**
  * ---- THE BRIEFING IS A PAGE, NOT A DOSSIER (1.9.16) ----
@@ -77,6 +80,13 @@ export function Preview({ fxId }: { fxId: number }) {
    */
   const [talkOpen, setTalkOpen] = useState(false)
   const [talkDone, setTalkDone] = useState(false)
+  /** HOW THEY TOOK IT, BEFORE THE TUNNEL (release2 talkReact, Craig 17 Dec:
+   *  "There should be a reaction to each team talk. Positive and negative").
+   *  The room's reaction is shown the moment the talk is given, read the way
+   *  the engine will read it at kick-off (the same setting as the moods
+   *  above, teamtalkreactprobe checks they agree), and the tone cannot be
+   *  changed once it is heard: no peeking at every tone's reaction. */
+  const [reacted, setReacted] = useState<{ sp: SpeechId; reads: TalkRead[] } | null>(null)
 
   const fx = game.fixtures.find(f => f.id === fxId)!
   const comp = game.comps[fx.compId]
@@ -97,7 +107,7 @@ export function Preview({ fxId }: { fxId: number }) {
   // the engine reads at kick-off, so the moods are the ones that answer
   const room = {
     s: talkSetting(paperOverall(game, game.userClubId, tac.lineup), paperOverall(game, opp, oppLineup),
-      isHome, !!fx.stage || isDerby(fx.homeId, fx.awayId)),
+      isHome, !!fx.stage || isDerby(fx.homeId, fx.awayId), undefined, fx.compId === 'fr'),
     fxId: fx.id,
   }
 
@@ -407,15 +417,29 @@ export function Preview({ fxId }: { fxId: number }) {
   /** How this one gets watched (F5). Remembered per competition, because the
    *  answer for a Premier Division Saturday is rarely the answer for a pre-season
    *  friendly, and being asked afresh forty times a season is its own tax. */
-  const view = game.viewPref?.[fx.compId] ?? 'full'
+  // full or big moments is this device's (matchPrefs ticker, Craig 16 Dec: remembered
+  // every match); Instant result stays the career's, per competition
+  const view = watchView(game.viewPref, fx.compId)
   const setView = (v: 'full' | 'highlights' | 'instant') => {
     game.viewPref = { ...(game.viewPref ?? {}), [fx.compId]: v }
+    if (v !== 'instant') setMatchTicker(v)
     touch()
+  }
+  /** out of the dressing room: the reaction first (talkReact), then the match */
+  const launch = (sp: SpeechId | null, heard = false) => {
+    if (R2.talkReact && sp && !heard) {
+      setTalkOpen(false)
+      // the room as kick-off will open it, on the sheet as it is now (the
+      // ready check may have just fixed it): what is shown is what is played
+      setReacted({ sp, reads: heardBeforeKickOff(game, fx, sp) })
+      return
+    }
+    if (view === 'instant') instantResult(sp ?? undefined, true)
+    else kickOff(sp ?? undefined, view)
   }
   const goDownTheTunnel = (sp: SpeechId | null) => {
     if (warnings.length) { setConfirm(true); return }
-    if (view === 'instant') instantResult(sp ?? undefined, true)
-    else kickOff(sp ?? undefined, view)
+    launch(sp)
   }
   const tryKickOff = () => {
     if (!talkDone && !speech) { setTalkOpen(true); return }
@@ -546,10 +570,9 @@ export function Preview({ fxId }: { fxId: number }) {
               onClick={() => {
                 if (hasBad && fixedLineup) { tac.lineup = fixedLineup; touch() }
                 setConfirm(false)
-                if (view === 'instant') instantResult(speech ?? undefined, true)
-                else kickOff(speech ?? undefined, view)
+                launch(speech)
               }}>
-              {hasBad && fixedLineup ? t('matchday.fixItPrefix') : ''}{t(view === 'instant' ? 'matchday.letHimTakeIt' : 'matchday.takeField')}
+              {(() => { const go = t(view === 'instant' ? 'matchday.letHimTakeIt' : 'matchday.takeField'); return hasBad && fixedLineup ? t('matchday.fixItPrefix') + go.charAt(0).toLocaleLowerCase() + go.slice(1) : go })() /* sentence case: "Fix it & take the field" */}
             </button>
           </div>
         </div>
@@ -693,9 +716,6 @@ export function Preview({ fxId }: { fxId: number }) {
           const oppClub = game.clubs[opp]
           const meetings = game.fixtures.filter(f => f.played &&
             ((f.homeId === opp && f.awayId === game.userClubId) || (f.homeId === game.userClubId && f.awayId === opp)))
-          const QUOTES = [
-            'matchday.quote1', 'matchday.quote2', 'matchday.quote3', 'matchday.quote4', 'matchday.quote5',
-          ]
           return (
             <>
               {game.matchPrep && (
@@ -789,70 +809,21 @@ export function Preview({ fxId }: { fxId: number }) {
                 </div>
               )}
               {(() => {
-                // His actual opinions, not a bucket label. This used to read
-                // "a stickler" or "firm but fair", which told you nothing you
-                // could pick a back row around.
+                // THE CONDITIONS, KEPT SIMPLE (Craig, 2.0.0: "referee in conditions
+                // should just have a name, not detail about him. Keep it simple about
+                // conditions too"): who has the whistle, the sky and the ground, a
+                // word each. The referee's habits still shape the match engine.
                 const ref = refFor(fx.id)
-                const notes = refNotes(ref)
-                // the ground's, not the referee's (matchEngine.homeCrowdLean)
-                if (homeCrowdLean(game, fx) >= 0.03) notes.push(t('matchday.refCrowd', { team: teamShort(game, fx.homeId) }))
-                // THE CONDITIONS (1.8.2 depth): the man with the whistle, the
-                // sky and the ground, on one card, each read off the fixture
                 const surface = surfaceOf(game, fx)
                 return (
                   <details className="card brief-fold" data-conditions={`${forecast}/${surface}`}>
                     <BriefSum label={t('matchday.theConditions')} hint={`${ref.name} · ${weatherWord(forecast)} · ${t(surfKey(surface))}`} />
-                    <div className="meta" style={{ marginBottom: 4 }}>
-                      <b>{ref.name}</b>{t('matchday.refAppointed')}
-                    </div>
-                    {notes.map((n, i) => <div key={i} className="meta">· {n}</div>)}
-                    {notes.length === 0 && <div className="meta">{t('matchday.refNothing')}</div>}
-                    <div className="meta">· <Glyph name={WEATHER_ICON[forecast]} /> <b>{weatherWord(forecast)}.</b> {t(wxEffectKey(forecast))}</div>
-                    <div className="meta">· <b>{t(surfKey(surface))}.</b> {t(surfaceNote(surface))}</div>
+                    <div className="meta">{t('matchday.refLabel')}: <b>{ref.name}</b></div>
+                    <div className="meta"><Glyph name={WEATHER_ICON[forecast]} /> <b>{weatherWord(forecast)}</b></div>
+                    <div className="meta"><b>{t(surfKey(surface))}</b></div>
                   </details>
                 )
               })()}
-              {oppClub?.coach && (
-                // open when he has changed his plan for you: that is news, not background
-                <details className="card brief-fold" open={!!oppClub.vsUser}>
-                  <BriefSum label={t('matchday.oppositeNumber')} hint={`${oppClub.coach}${philosophyOf(oppClub) ? ` · ${t(philosophyOf(oppClub)!.name)}` : ''}`} />
-                  <div className="meta">
-                    <b>{oppClub.coach}</b>
-                    {t('matchday.oppCoachLine', { club: oppClub.short, quote: t(QUOTES[(fx.id + game.week) % QUOTES.length]) })}
-                  </div>
-                  {/* F23: what he actually asks of them. How a side plays is
-                      public knowledge - you can watch them - so the philosophy
-                      and the dials are always here. Where it leaves them open is
-                      analysis, and analysis needs a briefing suite. */}
-                  {(() => {
-                    const ph = philosophyOf(oppClub)
-                    if (!ph) return null
-                    const suite = game.clubs[game.userClubId]?.facilities?.briefing ?? 0
-                    return (
-                      <>
-                        <div className="meta" style={{ marginTop: 4 }}>
-                          <b>{t(ph.name)}.</b> {t(ph.blurb)}
-                        </div>
-                        <div className="meta muted">{dialLine(oppClub.tactic)}</div>
-                        {/* THEY RESPECT YOU NOW (1.8.0, E9): the dials above are
-                            already this week's plan for you (oppcoach.ts
-                            setUpForUser); this says why, and what it goes after */}
-                        {oppClub.vsUser && (
-                          <div className="meta respect-line">
-                            <b>{t('matchday.respectLine')}</b>
-                            {oppClub.vsUser.unit && <> {t(`matchday.respectAt_${oppClub.vsUser.unit}`)}</>}
-                          </div>
-                        )}
-                        {suite >= 1 && (
-                          <div className="meta" style={{ marginTop: 4 }}>
-                            <b>{t('matchday.theAngle')}</b> {t(ph.soft)}
-                          </div>
-                        )}
-                      </>
-                    )
-                  })()}
-                </details>
-              )}
               {(() => {
                 const bowing = oppLineup
                   .map(id => id != null ? game.players[id] : null)
@@ -908,31 +879,6 @@ export function Preview({ fxId }: { fxId: number }) {
                   </div>
                 )
               })()}
-              {(() => {
-                // The bench plan, in words, before you go out (F4). The split is
-                // set on the Tactics bench page; this is where you find out what
-                // you actually named without counting shirts.
-                const def = SPLIT_BY_ID[splitFor(club)]
-                const briefed = seats
-                  .map((_, i) => ({ i, b: briefForSeat(club, i), id: tac.lineup[15 + i] }))
-                  .filter(x => x.b !== 'orders' && x.id != null)
-                return (
-                  <details className="card brief-fold">
-                    <BriefSum label={t('matchday.finishers')} hint={t(def.name)} />
-                    <div className="meta" style={{ marginBottom: briefed.length ? 4 : 0 }}>
-                      <b>{t(def.name)}.</b> {t(def.desc)}
-                    </div>
-                    {briefed.map(x => (
-                      <div key={x.i} className="meta">
-                        · {game.players[x.id!]?.name}: {t(BRIEF_BY_ID[x.b].name).toLowerCase()}
-                      </div>
-                    ))}
-                    {briefed.length === 0 && (
-                      <div className="meta">{t('matchday.finishersNone')}</div>
-                    )}
-                  </details>
-                )
-              })()}
               {/* F27: the trip itself. Only when WE are the ones travelling - the
                   home side has no journey to be briefed about - and only when
                   there is something worth saying, which noteFor decides. */}
@@ -977,36 +923,6 @@ export function Preview({ fxId }: { fxId: number }) {
                   </details>
                 )
               })()}
-            </>
-          )
-        })()}
-        {(() => {
-          const label: Record<number, string> = {
-            0: t('matchday.partFrontRow'), 3: t('matchday.partLocks'),
-            8: t('matchday.partHalfbacks'), 11: t('matchday.partCentres'),
-          }
-          const rows = CHEM_SLOTS.filter(([i]) => label[i]).map(([i, j]) => {
-            const a = tac.lineup[i] != null ? game.players[tac.lineup[i]!] : null
-            const b = tac.lineup[j] != null ? game.players[tac.lineup[j]!] : null
-            if (!a || !b) return null
-            const g = game.chem?.[chemKey(a.id, b.id)] ?? 0
-            return { key: label[i], a, b, g, tier: chemTier(g) }
-          }).filter(Boolean) as { key: string; a: Player; b: Player; g: number; tier: string }[]
-          if (!rows.length) return null
-          const surname = (n: string) => n.split(' ').slice(-1)[0]
-          return (
-            <>
-              <details className="card brief-fold">
-                <BriefSum label={t('matchday.partnerships')} hint={rows.map(r => r.tier).filter((x, i, a) => a.indexOf(x) === i).join(' · ')} />
-                {rows.map(r => (
-                  <div key={r.key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '4px 0', borderBottom: '1px solid var(--border)', fontSize: '0.8125rem' }}>
-                    <span><span style={{ color: 'var(--text-muted)', fontFamily: 'var(--cond)', textTransform: 'uppercase', letterSpacing: .5, fontSize: '0.6875rem' }}>{r.key}</span> · {surname(r.a.name)} & {surname(r.b.name)}</span>
-                    <span style={{ color: r.g >= 25 ? 'var(--text-positive)' : r.g < 5 ? 'var(--text-negative)' : 'var(--text-secondary)', fontWeight: 600 }}>
-                      {t('matchday.partTogether', { n: r.g, tier: r.tier })}
-                    </span>
-                  </div>
-                ))}
-              </details>
             </>
           )
         })()}
@@ -1079,6 +995,20 @@ export function Preview({ fxId }: { fxId: number }) {
       </main>
       {picker()}
       {readyModal()}
+      {reacted && (
+        <Veil onClose={() => { setReacted(null); launch(reacted.sp, true) }} boxClassName="modal talk-heard">
+          <div className="grab" />
+          <div style={{ padding: '0 12px 10px' }} data-talk-verdict={roomVerdict(reacted.reads)}>
+            <SectionTitle>{t(SPEECHES.find(s => s.id === reacted.sp)?.name ?? '')}</SectionTitle>
+            <div className={`talk-verdict ${roomVerdict(reacted.reads)}`}>{t(`tt.verdict_${roomVerdict(reacted.reads)}`)}</div>
+            <TalkReactions game={game} reads={reacted.reads} lineup={tac.lineup} />
+            <button className="btn gold block" style={{ marginTop: 8, fontSize: '1rem' }}
+              onClick={() => { const sp = reacted.sp; setReacted(null); launch(sp, true) }}>
+              {t(view === 'instant' ? 'matchday.instantResult' : view === 'highlights' ? 'matchday.kickOffHighlights' : 'matchday.kickOff')}
+            </button>
+          </div>
+        </Veil>
+      )}
       {talkOpen && (
         <Veil onClose={() => setTalkOpen(false)} boxClassName="modal talk-modal">
           <div className="grab" />
