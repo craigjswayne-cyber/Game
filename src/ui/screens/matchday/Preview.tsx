@@ -572,7 +572,7 @@ export function Preview({ fxId }: { fxId: number }) {
                 setConfirm(false)
                 launch(speech)
               }}>
-              {hasBad && fixedLineup ? t('matchday.fixItPrefix') : ''}{t(view === 'instant' ? 'matchday.letHimTakeIt' : 'matchday.takeField')}
+              {(() => { const go = t(view === 'instant' ? 'matchday.letHimTakeIt' : 'matchday.takeField'); return hasBad && fixedLineup ? t('matchday.fixItPrefix') + go.charAt(0).toLocaleLowerCase() + go.slice(1) : go })() /* sentence case: "Fix it & take the field" */}
             </button>
           </div>
         </div>

@@ -70,7 +70,7 @@ try {
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Flash')
   await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i')  // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 30000 })
   await page.click('.tut-close .btn')
   // a few days in, so the save is a career rather than a fresh start

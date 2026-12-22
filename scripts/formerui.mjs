@@ -98,8 +98,8 @@ try {
   await page.locator('text="Take the field"').waitFor({ timeout: 2500 })  // sentence case since 2.0.0
     .then(() => page.click('text="Take the field"')).catch(() => {})  // sentence case since 2.0.0
   // selling Pollock left a hole in the XV: the gate offers to repair the sheet
-  await page.locator('text="Fix It & Take the field"').waitFor({ timeout: 2500 })  // sentence case since 2.0.0
-    .then(() => page.click('text="Fix It & Take the field"')).catch(() => {})  // sentence case since 2.0.0
+  await page.locator('text="Fix it & take the field"').waitFor({ timeout: 2500 })  // sentence case since 2.0.0
+    .then(() => page.click('text="Fix it & take the field"')).catch(() => {})  // sentence case since 2.0.0
   // the room's reaction before kick-off (2.0.0, release2 talkReact)
   await page.locator('.talk-heard .btn.gold').click({ timeout: 4000 }).catch(() => {})
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
