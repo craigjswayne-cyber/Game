@@ -14,7 +14,7 @@
  *
  * SOONER (Dec 2026, owner): after six weeks Google Play had 10 ratings from
  * about 270 players, because most players never reach match 8. The first ask
- * now comes after 3 matches; the later gaps are unchanged.
+ * now comes after 5 matches; the later gaps are unchanged.
  *
  * Device-level, like the Pro funnel (rm-pro) and the usage counts (rm-use):
  * never in the save, so a second career does not reset it.
@@ -32,7 +32,7 @@
  */
 export const REVIEW_KEY = 'rm-rev'
 /** competitive matches finished on this device before the first ask */
-export const REVIEW_AFTER = 3
+export const REVIEW_AFTER = 5
 /** where 1.9.3's bare '1' flag was set: the first ask used to come at 8 */
 const LEGACY_FIRST_ASK = 8
 /** matches between one ask and the next, after the first */
