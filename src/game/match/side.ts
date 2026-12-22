@@ -120,7 +120,35 @@ export interface ModsSnap {
   sty?: SideStyle; styFit?: StyFit
 }
 
+/**
+ * WHAT A REBUILD NEED NOT WORK OUT AGAIN (2.0.0, perfprobe). A side's units are
+ * rebuilt in full every time its personnel change, about seven times a side a
+ * match, and each rebuild worked out every shirt's factors from scratch: the
+ * man's condition, form and sharpness, his match-day wobble (two hashes and a
+ * generator), his worth in that shirt, and the partnerships' familiarity
+ * (string keys into the chemistry table). None of those moves during a match:
+ * a man's condition, form and sharpness are written at full time, the
+ * chemistry at kick-off, before the first rebuild. So they are kept here, per
+ * (man, shirt) and per pair, and the rebuild multiplies the same numbers in
+ * the same order: the units are the same to the bit (resultsgolden,
+ * release2probe). Keyed on the team talk and the day's partnerships it was
+ * filled under, so a talk heard at half-time starts it afresh.
+ */
+export interface UnitsMemo {
+  talk: Map<number, number> | undefined
+  chemToday: Set<string> | undefined
+  /** per man and shirt (id * 16 + shirt): condition, form, sharpness, wobble, shirt factor */
+  shirt: Map<number, readonly [number, number, number, number, number]>
+  /** per pair (the lower id * 2^26 + the higher): matches started together, less today's */
+  chem: Map<number, number>
+}
+
 export interface SideCtx {
+  /** what a full rebuild worked out once and can read again this match
+   *  (selection.ts UnitsMemo, field.ts recomputeSideUnits) */
+  unitsMemo?: UnitsMemo
+  /** this side's coaching baseline (coaching.ts clubCoaching), read once a match */
+  coachF?: number
   /** the raw units of the last full rebuild (field.ts), for the sky's own rebuilds */
   baseUnits?: SideCtx['units']
   /** what applyModifiers made of baseUnits, by the weather word and the

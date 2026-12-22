@@ -261,13 +261,18 @@ export function styleFitRel(id: AtkStyle | DefStyle, at: (shirt: number, a: keyo
   return styleFitsRel([id], at)[0]
 }
 
+const ALL_STYLES: readonly (AtkStyle | DefStyle)[] = [...ATK_STYLES, ...DEF_STYLES]
+
 /** styleFitRel for several styles off one scoring of the XV: the mean is the
  *  same for every style, so the engine's attack and defence fits share it. */
 export function styleFitsRel(ids: (AtkStyle | DefStyle)[], at: (shirt: number, a: keyof Attrs) => number | null): number[] {
-  const all = [...ATK_STYLES, ...DEF_STYLES]
-  const raw = Object.fromEntries(all.map(s => [s, styleFit(s, at)])) as Record<string, number>
-  const mean = all.reduce((t, s) => t + raw[s], 0) / all.length
-  return ids.map(id => clamp(raw[id] - mean, -1, 1))
+  // the same sums in the same order as a record of all ten and a reduce over
+  // it, without building either on every rebuild (2.0.0, perfprobe)
+  const raw: number[] = []
+  let t = 0
+  for (const s of ALL_STYLES) { const f = styleFit(s, at); raw.push(f); t = t + f }
+  const mean = t / ALL_STYLES.length
+  return ids.map(id => clamp(raw[ALL_STYLES.indexOf(id)] - mean, -1, 1))
 }
 
 

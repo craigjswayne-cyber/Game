@@ -436,7 +436,9 @@ export function applyModifiers(state: GameState, side: SideCtx, weather: Weather
   // staff nor anybody else's, a few per cent weaker than every other side.
   if (side.teamId !== state.userClubId || state.unemployed) {
     // flat within a league, scaled by the division (coaching.ts, 1.9.19)
-    const coach = clubCoaching(state, side.teamId)
+    // once a match (side.coachF): reputations and divisions do not move while
+    // it is played, and the division's median was sorted afresh on every rebuild
+    const coach = side.coachF ??= clubCoaching(state, side.teamId)
     // the manager's own national side reads its three assistants (natstaff.ts,
     // 1.9.19): 1 for every other side, and 1 for his until he changes one
     const nf = (post: 'fwd' | 'atk' | 'def') => natCoachFactor(state, side.teamId, post)
