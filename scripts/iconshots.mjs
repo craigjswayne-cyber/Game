@@ -126,7 +126,7 @@ async function walk(width, night) {
   await check('supporter', () => go('supporter'))
   await check('squad-general', async () => { await go('squad'); await page.waitForTimeout(300); await page.click('.tab-bar >> text=General') })
   await check('squad-gametime', async () => {
-    await page.click('.tab-bar >> text=Game Time')
+    await page.click('.tab-bar >> text=Stats'); await page.click('[data-stats="gametime"]')
     await page.waitForTimeout(200)
   })
   await check('transfers', () => go('transfers'))

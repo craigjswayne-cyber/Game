@@ -43,7 +43,7 @@ const startCareer = async (page) => {
 }
 
 const openSaves = async (page) => {
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Save / Load Game')
   await page.waitForSelector('text=Save Slots')
 }

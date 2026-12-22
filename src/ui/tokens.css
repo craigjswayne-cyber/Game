@@ -26,6 +26,16 @@
 /* ---------------- night (default) ---------------- */
 :root,
 .app.night {
+  /* the Roles pitch (2.0.0) */
+  --grass-a: #14472c;
+  --grass-b: #17502f;
+  --grass-line: rgba(255, 255, 255, .28);
+  --disc-fill: #e8ede9;
+  --disc-edge: #ffffff;
+  --disc-ink: #101513;
+  --flat-canvas: #0d1110; --flat-head: #1a201e; --mh-gold: #f7da9a;
+  --pp-a: #0b6032; --pp-b: #08170f; --on-pp: #ffffff; --pp-num: #e9bd66;
+
   color-scheme: dark;
 
   /* the referee's cards, the same on every skin and in daylight (the match

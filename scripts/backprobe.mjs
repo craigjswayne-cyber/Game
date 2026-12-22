@@ -51,7 +51,7 @@ const state = () => page.evaluate(() => {
 
 /** The Hub submenu is how a manager reaches a desk screen. */
 const openHub = async (item) => {
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.waitForSelector('.submenu', { timeout: 8000 })
   await page.click(`.submenu-item >> text="${item}"`)
   await page.waitForTimeout(600)
@@ -81,7 +81,8 @@ try {
   ok(home.hasGame && home.onApp, `a career opens on ${home.screen}`)
 
   // ---- one screen deep, and back again ------------------------------------
-  await openHub('Team')
+  await page.click('.bottom-nav button[title="Team"]')
+  await page.waitForTimeout(600)
   const deep = await state()
   ok(deep.depth > home.depth, `a tap goes one deeper (${home.screen} ${home.depth} -> ${deep.screen} ${deep.depth})`)
   ok(deep.armed, 'and history holds a spare entry for the press that follows')
@@ -125,7 +126,7 @@ try {
   // "when you press back on the bottom buttons it takes you out of the game.
   // Not back a page." Hub, Manager and World open a menu over Home rather than
   // a page, so Back from Home with one open had nothing to go back to.
-  for (const group of ['hub', 'manager', 'world']) {
+  for (const group of ['more']) {
     await page.click(`.bottom-nav [data-group=${group}]`)
     await page.waitForTimeout(300)
     const open = await page.locator('.submenu').count()

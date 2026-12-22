@@ -136,7 +136,7 @@ try {
   check(true, 'and the close button does')
 
   // ---------- A2 part two: it can be opened again ----------
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.waitForSelector('.submenu')
   await page.click('.submenu-item >> text=How to play')
   await page.waitForSelector('.tut-box', { timeout: 5000 })
@@ -175,8 +175,7 @@ try {
   })
   check(!covered, 'and nothing full-screen is sitting on top of the game')
   await shot('03-portrait')
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"')
+  await page.click('.bottom-nav button[title="Team"]')
   await page.waitForSelector('.dtable', { timeout: 8000 })
   check(true, 'and the game answers taps in portrait straight away')
   await shot('04-portrait-playing')
@@ -324,7 +323,7 @@ try {
   // Continue goes to the dressing room rather than writing a save, and this is
   // the second place a failed write used to disappear (Saves.doSave awaited
   // saveGame with no catch, so it showed neither a success nor an error).
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.waitForSelector('.submenu')
   await page.click('.submenu-item >> text=Save / Load Game')
   await page.waitForSelector('text=Save Slots', { timeout: 8000 })
@@ -355,8 +354,8 @@ try {
   check(sacked === 'ok', `the manager can be put out of work for the test (${sacked})`)
   await page.click('.bottom-nav button[title="Home"]').catch(() => {})
   await page.waitForTimeout(300)
-  check(await page.locator('.bottom-nav button[title="Hub"]').count() === 0,
-    'the Hub button goes, because there is no squad behind it')
+  check(await page.locator('.bottom-nav button[title="Team"]').count() === 0,
+    'the Team button goes, because there is no squad behind it')
   check(await page.locator('.bottom-nav button[title="Jobs"]').count() === 1,
     'and a Jobs button takes its place')
   const homeInk = (await page.textContent('.content').catch(() => '')) ?? ''
@@ -367,7 +366,7 @@ try {
   await page.waitForTimeout(300)
   const jobInk = (await page.textContent('.content').catch(() => '')) ?? ''
   check(jobInk.trim().length > 12, `the Job Centre renders (${jobInk.trim().length} chars)`)
-  for (const group of ['Manager', 'World']) {
+  for (const group of ['More']) {
     await page.click(`.bottom-nav button[title="${group}"]`).catch(() => {})
     const items = await page.locator('.submenu-item').count()
     check(items > 0, `${group} still opens with ${items} item(s) for a manager with no club`)

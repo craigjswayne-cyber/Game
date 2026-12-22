@@ -291,10 +291,10 @@ export default function Squad() {
             on General Info. */}
         {/* Depth has moved to the Team Report (owner, round 4), where the
             other squad-wide reading lives */}
-        {(['selection', 'general', 'stats', 'gametime', 'contracts'] as View[]).map(v => (
-          <button key={v} className={view === v ? 'active' : ''} onClick={() => setView(v)}>
+        {(['selection', 'general', 'stats', 'contracts'] as View[]).map(v => (
+          <button key={v} className={view === v || (v === 'stats' && view === 'gametime') ? 'active' : ''} onClick={() => setView(v)}>
             {t(v === 'selection' ? 'squad.tabSelection' : v === 'general' ? 'squad.tabGeneral'
-              : v === 'stats' ? 'squad.tabStats' : v === 'gametime' ? 'squad.tabGameTime' : 'squad.tabContracts')}
+              : v === 'stats' ? 'squad.tabStats' : 'squad.tabContracts')}
           </button>
         ))}
         {/* The squad summary used to sit here, sharing the tab row's spare
@@ -311,7 +311,8 @@ export default function Squad() {
           taken. This is the same count every signing reads (seniorsOf). */}
       {(() => {
         const club = game.clubs[game.userClubId]
-        if (!club) return null
+        // not over the team sheet, which opens on the XV (2.0.0)
+        if (!club || view === 'selection') return null
         const n = seniorsOf(game, club)
         return (
           <div className="meta" data-senior-places={n} style={{ padding: '6px 12px 0', fontWeight: 600, color: n >= SQUAD_LIMIT ? 'var(--gold)' : undefined }}>
@@ -321,6 +322,11 @@ export default function Squad() {
       })()}
       {/* the chips filter the tables; the team sheet pane has no use for them */}
       {view !== 'selection' && <div className="filter-row">
+        {/* game time is the second half of Stats since 2.0.0 */}
+        {(view === 'stats' || view === 'gametime') && (['stats', 'gametime'] as const).map(k => (
+          <button key={k} className="preset-chip" data-stats={k} style={view === k ? undefined : { background: 'var(--surface-2)', color: 'var(--text-secondary)' }}
+            onClick={() => setView(k)}>{t(k === 'stats' ? 'squad.chipMatches' : 'squad.tabGameTime')}</button>
+        ))}
         {/* Forwards and Backs are gone (user: "you can remove forwards and backs
             as a sort here"): the list is ordered by shirt number, so 1 to 8 are
             already the forwards and 9 to 15 the backs. The chips filtered a

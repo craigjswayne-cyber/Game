@@ -76,13 +76,12 @@ try {
   // The club is "Leicester RFC" since the IP rename; matching on the
   // prefix rather than the full name so the next rename does not kill
   // three harnesses in one go.
-  await page.waitForSelector('text=Welcome to Leicester', { timeout: 15000 })
+  await page.waitForSelector('.continue-btn', { timeout: 15000 })
   await shot('05-home')
 
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"')
+  await page.click('.bottom-nav button[title="Team"]')
   await page.waitForSelector('.dtable')
-  await page.click('.tab-bar >> text=General Info')
+  await page.click('.tab-bar >> text=Info')
   await page.waitForTimeout(300)
   await shot('06-squad')
 
@@ -119,7 +118,7 @@ try {
   await page.click('.back-btn')
 
   // transfers (lives under the Club submenu)
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Transfer Centre')
   await page.waitForTimeout(600)
   await shot('06c-transfers')
@@ -133,24 +132,25 @@ try {
   await page.waitForTimeout(300)
   await shot('06c2-transfers-filtered')
   // commissioned scouting lives on the Scouting tab
-  await page.click('.xfer-scouting') // the Scouting tab is a door to the one Scouting page now (page audit, 21 Dec)
+  await page.click('.bottom-nav button[data-group="more"]')
+  await page.click('.submenu-item >> text=Scouting') // the Scouting tab is a door to the one Scouting page now (page audit, 21 Dec)
   await page.waitForSelector('.section-title >> text=Scouting') // the heading is t('transfers.commissionedSearch'), which reads "Scouting" now
   await shot('06c3-commission')
 
   // tables
-  await page.click('.bottom-nav button[title="World"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Competitions')
   await page.waitForSelector('.dtable')
   await shot('06d-tables')
 
   // press room
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Press Room')
   await page.waitForTimeout(400)
   await shot('06e-press')
 
   // training: the facilities boardroom flow
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Training & Staff')
   await page.waitForSelector('.tab-bar')
   await shot('06f-training')
@@ -166,8 +166,7 @@ try {
   await shot('06g-mentoring')
 
   // the team sheet: forwards left, backs right in landscape
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"').catch(() => {})
+  await page.click('.bottom-nav button[title="Team"]').catch(() => {})
   try {
     await page.waitForSelector('.xv-split', { timeout: 4000 })
     await shot('06g2-team-sheet')
@@ -202,7 +201,7 @@ try {
   } catch { /* no fixture this week */ }
 
   // the academy section: squad, A League table, fixtures (feedback 10G)
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Academy')
   await page.waitForSelector('text=The Scholars')
   await shot('06h2-academy-squad')
@@ -234,7 +233,7 @@ try {
   }
 
   // club infrastructure: the estate on one page
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Club Infrastructure')
   await page.waitForSelector('text=Facilities')
   await shot('06i-infrastructure')
@@ -243,7 +242,7 @@ try {
   await shot('06j-infra-ask')
 
   // the handbook: every system explained, with a search box
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click(".submenu-item >> text=The Manager's Handbook")
   await page.waitForSelector('text=the eighty minutes and the hour before it')
   await page.locator('.news-item').first().click()

@@ -74,6 +74,15 @@ function opensAt(state: GameState): { season: number; week: number } {
   return { season: state.season, week: nextOpening(state.week) === 'january' ? JANUARY_OPEN : SUMMER_OPEN }
 }
 
+/** Days from this day of the week to the Saturday the open window shuts on,
+ *  or, when it is shut, to the Monday the next one opens. */
+export function windowDays(state: GameState, day: number): number {
+  const open = windowOpen(state.week)
+  const to = open ? shutAt(state) : opensAt(state)
+  const at = (season: number, week: number, d: number) => seasonStart(season) + ((week - 1) * 7 + (d - 5)) * 86400000
+  return Math.max(0, Math.round((at(to.season, to.week, open ? 5 : 0) - at(state.season, state.week, day)) / 86400000))
+}
+
 /** The shut date for the chip and the refusals, in the reader's language. */
 export function shutDate(state: GameState): Record<string, string> {
   const s = shutAt(state)

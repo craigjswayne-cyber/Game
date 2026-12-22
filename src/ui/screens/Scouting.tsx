@@ -266,7 +266,7 @@ export function ScoutSheet({ playerId, onClose }: { playerId: number; onClose: (
 }
 
 /** The men on the shortlist, as the same rows. */
-function ShortlistRows({ onOpen }: { onOpen: (id: number) => void }) {
+export function ShortlistRows({ onOpen }: { onOpen: (id: number) => void }) {
   const game = useStore(s => s.game)!
   const men = game.shortlist.map(id => game.players[id]).filter(Boolean)
   if (!men.length) return null

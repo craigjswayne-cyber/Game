@@ -307,7 +307,7 @@ try {
   let sackAnswers = 0
 
   // every screen the rail can reach, checked periodically
-  const HUB = ['Team', 'Tactics', 'Fixtures & Results', 'Finances', 'Transfer Centre',
+  const HUB = ['Fixtures & Results', 'Finances', 'Transfer Centre',
     'Medical Centre', 'Academy', 'Training & Staff', 'Club Infrastructure', 'Team Report']
   // the Job Centre moved from Manager to World in round 4
   const MANAGER = ['Manager Profile', 'Press Room', 'Manager Legacy', "The Manager's Handbook", 'Save / Load Game']
@@ -319,7 +319,7 @@ try {
     // Hub button for a Jobs button - correctly, because there is no squad to
     // look at any more. The sweep did not know that and reported all ten Hub
     // screens as unreachable. Read the rail instead of assuming a club.
-    const employed = await page.locator('.bottom-nav button[title="Hub"]').count() > 0
+    const employed = await page.locator('.bottom-nav button[title="Team"]').count() > 0
     if (!employed) {
       console.log(`  .. ${tag}: out of work, sweeping the rail a sacked manager actually has`)
       screenVisits++
@@ -330,8 +330,8 @@ try {
       if (jv.contentLen < 12) flaw('BLANK', `the Jobs screen rendered ${jv.contentLen} characters with no club`, tag)
     }
     const groups = employed
-      ? [['Hub', HUB], ['Manager', MANAGER], ['World', WORLD]]
-      : [['Manager', MANAGER], ['World', WORLD]]
+      ? [['More', HUB], ['More', MANAGER], ['More', WORLD]]
+      : [['More', MANAGER], ['More', WORLD]]
     for (const [group, items] of groups) {
       for (const item of items) {
         lastBeat = Date.now()
@@ -680,7 +680,7 @@ try {
   }
 
   // ---- the save survives a round trip after all that
-  await page.click('.bottom-nav button[title="Manager"]').catch(() => {})
+  await page.click('.bottom-nav button[data-group="more"]').catch(() => {})
   await page.click('.submenu-item >> text=Save / Load Game').catch(() => {})
   await page.waitForTimeout(400)
   const sv = await look()

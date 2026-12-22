@@ -27,6 +27,7 @@
   "importHintGo": "Laai 'n vorige kopie terug"
  },
  "nav": {
+  "more": "Meer",
   "sideLabel": "Spelkieslys",
   "news": "Nuus",
   "home": "Tuis",
@@ -76,6 +77,8 @@
   "wire": "Nuus"
  },
  "groups": {
+  "youAndGame": "Jy en die spel",
+  "club": "Klub",
   "scouting": "Talentsoek",
   "about": "Oor & regsinligting",
   "academy": "Akademie",
@@ -418,11 +421,24 @@
   "handoverTitle": "Die Play Store-app maak veranderings",
   "handoverBody": "Die volgende opdatering maak hiervan 'n volledige app, en jou loopbane sal nie vanself oorskuif nie. Stoor hulle nou: Stoor, dan voer hulle uit, en hou die lêer. Die nuwe weergawe het invoer op sy titelskerm.",
   "handoverLater": "Later",
-  "handoverGo": "Stoor dit nou"
+  "handoverGo": "Stoor dit nou",
+  "needsYou": "Wag vir jou",
+  "actRead": "Lees",
+  "actOpen": "Maak oop",
+  "actPick": "Kies",
+  "fsStep": "Voorseisoen, stap {n} van {of}",
+  "matchPrep": "Wedstrydvoorbereiding",
+  "inDays": "oor {n} dae",
+  "today": "vandag",
+  "tomorrow": "môre",
+  "wageRoomWk": "Loonruimte /wk",
+  "sideHome": "Tuis",
+  "sideAway": "Weg",
+  "neutral": "Neutraal"
  },
  "squad": {
   "tabSelection": "Keuse",
-  "tabGeneral": "Algemene Inligting",
+  "tabGeneral": "Inligting",
   "tabStats": "Statistiek",
   "tabGameTime": "Speeltyd",
   "tabContracts": "Kontrakte",
@@ -488,12 +504,13 @@
   "statusRotationDesc_f": "In en uit die span, en sy weet dit. Omtrent elke tweede week.",
   "statusSquadDesc_f": "Dekking en 'n bankbaadjie. 'n Kwart van die wedstryde hou haar gelukkig.",
   "statusProspectDesc_f": "Leer nog haar ambag. 'n Handvol optredes per seisoen is vordering.",
-  "statusFringeDesc_f": "Sy is vertel waar sy staan. Sy verwag niks nie en wil dalk weg."
+  "statusFringeDesc_f": "Sy is vertel waar sy staan. Sy verwag niks nie en wil dalk weg.",
+  "chipMatches": "Wedstryde"
  },
  "selection": {
   "startingXV": "Begin-XV",
   "bestXV": "Beste XV",
-  "tapTwo": "tik twee om te ruil",
+  "tapTwo": "Tik twee spelers om te ruil",
   "moving": "skuif {player}",
   "emptySlot": "leë plek",
   "tapToSelect": "- tik om te kies -",
@@ -547,7 +564,9 @@
   "pfAttack": "Dryf die Aanval",
   "pfCulture": "Stel die Standaarde",
   "pickAnybody_f": "Kies enigiemand: die trui bepaal haar posisie",
-  "untouched_w": "Jou assistent het hierdie span gekies en sal dit nie bywerk nie. Verander een trui en dis jou span."
+  "untouched_w": "Jou assistent het hierdie span gekies en sal dit nie bywerk nie. Verander een trui en dis jou span.",
+  "colRtg": "Gradering",
+  "colFit": "Fiks"
  },
  "fixtures": {
   "tapReport": "Tik op 'n gespeelde wedstryd om die verslag hier te lees",
@@ -729,7 +748,10 @@
   "v2B_cards": "Meeste kaarte",
   "v2B_teamTries": "Meeste spandrieë",
   "v2B_defence": "Beste verdediging",
-  "v2Sub_rating": {"one": "Minstens {n} wedstryd", "other": "Minstens {n} wedstryde"},
+  "v2Sub_rating": {
+   "one": "Minstens {n} wedstryd",
+   "other": "Minstens {n} wedstryde"
+  },
   "v2NoStats": "Die leiers verskyn ná die eerste rondte.",
   "v2Fixtures": "Wedstryde en uitslae",
   "v2CutPlayoffsAcc": "Uitspeelrondes, wenner gaan op, naaswenner na die relegasie-uitspeelwedstryd"
@@ -1155,8 +1177,14 @@
   "spPredictable": "Hulle roep week na week dieselfde bewegings. Hul vaste spel kan gelees word.",
   "keyMen": "Die manne wat saak maak: {names}.",
   "keyMen_f": "Die speelsters wat saak maak: {names}.",
-  "legendTheirs": {"one": "{player}, 'n {club}-legende met {n} wedstryd vir ons, is in hul groep.", "other": "{player}, 'n {club}-legende met {n} wedstryde vir ons, is in hul groep."},
-  "legendStaff": {"one": "{player}, 'n {club}-legende met {n} wedstryd vir ons, is deel van hul afrigtingspan.", "other": "{player}, 'n {club}-legende met {n} wedstryde vir ons, is deel van hul afrigtingspan."},
+  "legendTheirs": {
+   "one": "{player}, 'n {club}-legende met {n} wedstryd vir ons, is in hul groep.",
+   "other": "{player}, 'n {club}-legende met {n} wedstryde vir ons, is in hul groep."
+  },
+  "legendStaff": {
+   "one": "{player}, 'n {club}-legende met {n} wedstryd vir ons, is deel van hul afrigtingspan.",
+   "other": "{player}, 'n {club}-legende met {n} wedstryde vir ons, is deel van hul afrigtingspan."
+  },
   "coach_stubborn": "Hul afrigtingspan speel hul eie spel, wie ook al voor hulle staan.",
   "coach_analyst": "Hul afrigtingspan bestudeer ons onlangse wedstryde en berei voor teen ons gewoontes.",
   "coach_reactive": "Hul afrigtingspan verander dinge van die kantlyn af sodra die wedstryd aan die gang is.",
@@ -1885,7 +1913,13 @@
   "planAside": "Dit sit die plan ({plan}) eenkant: dit word op die eerste helfte beoordeel.",
   "planAsideEarly": "Dit sit die plan ({plan}) eenkant voordat dit 'n helfte gehad het, so dit kan nie beoordeel word nie.",
   "momoTitleMatch": "Die balk is besit tot dusver. Die goue naald is momentum: wie die oorhand gehad het die afgelope paar minute, en dit spring by 'n drie, 'n omkeer of 'n lyndeurbraak. Die wit merk wys waar die spel op die veld is.",
-  "injUncontestedOpp": "Skrums word van nou af nie betwis nie: {team} het niemand oor wat vir die voorry opgelei is nie. Jou eie bank is nie die rede nie."
+  "injUncontestedOpp": "Skrums word van nou af nie betwis nie: {team} het niemand oor wat vir die voorry opgelei is nie. Jou eie bank is nie die rede nie.",
+  "kickConOne": "{n} verv.",
+  "kickCon": "{n} verv.",
+  "kickPenOne": "{n} strafskop",
+  "kickPen": "{n} strafskoppe",
+  "kickDgOne": "{n} skepskop",
+  "kickDg": "{n} skepskoppe"
  },
  "camp": {
   "tab": "Land",
@@ -1901,7 +1935,10 @@
   "f_defenceDesc": "Stewiger in die verdediging, effens minder in die aanval.",
   "set": "Gekies vir hierdie venster. Jy kan dit enige tyd voor die toets verander.",
   "none": "Niks gekies nie: die span volg die unie se gewone roetine.",
-  "opensIn": {"one": "Die volgende kamp open oor {n} dag. Kies dan waarop gefokus word.", "other": "Die volgende kamp open oor {n} dae. Kies dan waarop gefokus word."},
+  "opensIn": {
+   "one": "Die volgende kamp open oor {n} dag. Kies dan waarop gefokus word.",
+   "other": "Die volgende kamp open oor {n} dae. Kies dan waarop gefokus word."
+  },
   "noneLeft": "Geen kampe meer hierdie seisoen nie.",
   "staffTitle": "{nat}-afrigtingspan",
   "staffSub": "Drie assistente, deur die unie betaal. 'n Beter kenteken lig daardie deel van die span se spel in elke toets. Een verandering per pos elke seisoen.",
@@ -1967,12 +2004,21 @@
   "title": "Die toets, verby die telling",
   "ranking": "Wêreldranglys",
   "rankNo": "Nr. {n}",
-  "rankUp": {"one": "{n} plek op", "other": "{n} plekke op"},
-  "rankDown": {"one": "{n} plek af", "other": "{n} plekke af"},
+  "rankUp": {
+   "one": "{n} plek op",
+   "other": "{n} plekke op"
+  },
+  "rankDown": {
+   "one": "{n} plek af",
+   "other": "{n} plekke af"
+  },
   "rankSame": "geen verandering",
   "pts": "{pts} pte",
   "union": "Unie se vertroue",
-  "debuts": {"one": "Toetsdebuut: {names}.", "other": "Toetsdebute: {names}."},
+  "debuts": {
+   "one": "Toetsdebuut: {names}.",
+   "other": "Toetsdebute: {names}."
+  },
   "capMilestone": "{name}: {n} toetse."
  },
  "natwin": {
@@ -2301,7 +2347,10 @@
   "retrainTitle": "Heropleiding",
   "retrainSub": "'n nuwe posisie is nooit seker nie",
   "retrainAs": "Heroplei as",
-  "retrainStart": {"one": "Begin ({n} week)", "other": "Begin ({n} weke)"},
+  "retrainStart": {
+   "one": "Begin ({n} week)",
+   "other": "Begin ({n} weke)"
+  },
   "retrainStop": "Stop",
   "retrainProgress": "Leer {pos_k}: week {done} van {of}",
   "retrainNone": "Niemand word heroplei nie.",
@@ -2347,7 +2396,6 @@
   "planRule_f": "Enige speler in die senior span. 'n Speler op 'n plan werk haar eie program in plaas van die span-sessie: die ooreenstemmende spesialis-afrigter en die Oefenperk laat dit meer gereeld byt, spelers van 23 en jonger neem die meeste op, en een wat onder haar potensiaal is, kry elke somer 'n graderingspunt by. {cap} plekke: twee, plus een vir elke vlak van jou assistent se kenteken, plus een as jy as afrigter begin het, plus een vir elke vlak van die Oefenperk bo 3.",
   "searchName": "Soek op naam",
   "unitAll": "Almal",
-  "unitFwd": "Voorspelers",
   "unitBack": "Agterspelers",
   "noMatch": "Niemand pas by daardie soektog nie.",
   "roomLots": "Baie ruimte om te groei",
@@ -2442,8 +2490,8 @@
   "mentorsNone": "Niemand in die span is {age} of ouer nie.",
   "leadershipN": "Leierskap {n}",
   "capsN": {
-    "one": "{n} toets",
-    "other": "{n} toetse"
+   "one": "{n} toets",
+   "other": "{n} toetse"
   },
   "hasOneKid": "Mentor reeds een: albei sal teen driekwart spoed leer.",
   "mentorHasTwo": "Mentor reeds twee, die meeste wat enigiemand kan neem.",
@@ -2579,7 +2627,13 @@
   "loanCostLine_f": "Jou deel van haar salaris: {wage}/wk",
   "scoutsReportSub_w": "haar oordeel. Tik op 'n naam vir meer",
   "loanMarketSub2": "{n} beskikbaar. Nou op lening: {have} van {max}",
-  "loanAskTag": "(nie aangebied nie)"
+  "loanAskTag": "(nie aangebied nie)",
+  "wageRoomWk": "Loonruimte /wk",
+  "daysLeft": "Dae oor",
+  "daysToOpen": "Dae tot oop",
+  "shortlistEmpty": "Nog niemand op die kortlys nie. Voeg van sy profiel af by.",
+  "buy": "Koop",
+  "loan": "Leen"
  },
  "objectives": {
   "youth": "Gee die akademie kans: 6+ beginplekke",
@@ -2709,7 +2763,10 @@
   "balWeekShort": "Wk {w}",
   "balSinceStart": "{delta} sedert die seisoen begin het",
   "balAria": "Kontant in die bank per week: {start} aan die begin, {end} in week {w}, laagste {low}.",
-  "balRed": {"one": "Hierdie seisoen {n} week in die rooi", "other": "Hierdie seisoen {n} weke in die rooi"},
+  "balRed": {
+   "one": "Hierdie seisoen {n} week in die rooi",
+   "other": "Hierdie seisoen {n} weke in die rooi"
+  },
   "capNoCap": "Geen perk in hierdie afdeling nie",
   "capEmbargo": "Oordragverbod: twee jaar agtereenvolgens oor die perk",
   "capOver": "{amount}/wk oor die perk",
@@ -2814,7 +2871,20 @@
   "treasuryRedNow": "Die rekeninge gaan {red} in die rooi. Die raad sal nie daarvan hou nie.",
   "treasuryRedSoon": "Binne agt weke is die rekeninge sowat {red} in die rooi. Die raad sal nie daarvan hou nie.",
   "treasuryMoveAnyway": "Skuif {amount} in elk geval",
-  "treasuryMovedRed": "{step} geskuif. Oordragbegroting {budget}. Die raad het opgemerk dat die rekeninge {red} in die rooi gaan."
+  "treasuryMovedRed": "{step} geskuif. Oordragbegroting {budget}. Die raad het opgemerk dat die rekeninge {red} in die rooi gaan.",
+  "quietLoses": "’n Week sonder tuiswedstryd verloor",
+  "quietMakes": "’n Week sonder tuiswedstryd verdien",
+  "moneyIn": "Inkomste per week",
+  "moneyOut": "Uitgawes",
+  "wagesSpare": "{amount} per week oor vir lone",
+  "wagesOver": "{amount} per week bo die loonbegroting",
+  "marqueeFree": "Sterspelers tel nie",
+  "mfDeals": "Borgskappe",
+  "mfTv": "Uitsaai",
+  "mfShop": "Winkel",
+  "mfWages": "Spelerlone",
+  "mfUpkeep": "Instandhouding",
+  "mfStaff": "Personeel"
  },
  "club": {
   "tabClub": "Die klub",
@@ -3252,7 +3322,10 @@
   "submitBid": "Dien bod in",
   "signFreeAgent": "Teken vrye agent",
   "faLength": "Lengte van die kontrak",
-  "faYears": {"one": "{n} seisoen", "other": "{n} seisoene"},
+  "faYears": {
+   "one": "{n} seisoen",
+   "other": "{n} seisoene"
+  },
   "faAsks": "Vra {wage}/wk",
   "faSignAsking": "Teken teen die gevraagde loon ({wage}/wk)",
   "moraleSuperb": "Uitstekend",
@@ -3458,7 +3531,10 @@
   "hintWhistle_f": "Skeidsregters vind haar meer as die meeste by die afbreekpunt.",
   "hintLine": "Kan uit posisie betrap word wanneer die verdediging gerek word.",
   "hintWind": "Lees die wind op die skopbeker beter as die meeste. 'n Winderige dag pla hom minder.",
-  "hintWind_f": "Lees die wind op die skopbeker beter as die meeste. 'n Winderige dag pla haar minder."
+  "hintWind_f": "Lees die wind op die skopbeker beter as die meeste. 'n Winderige dag pla haar minder.",
+  "tabNotes": "Notas",
+  "talksShort": "Gesprekke",
+  "allAttrs": "Alles"
  },
  "challenges": {
   "sapiac": "Sauvez Sapiac",
@@ -3891,7 +3967,10 @@
   "infCrowdVal": "sowat {n} op 'n goeie dag",
   "infNow": "Nou",
   "infNext": "Volgende",
-  "infCostWeeks": {"one": "{cost} · {n} week", "other": "{cost} · {n} weke"},
+  "infCostWeeks": {
+   "one": "{cost} · {n} week",
+   "other": "{cost} · {n} weke"
+  },
   "infNothing": "Niks noemenswaardig nie",
   "infOurEstate": "Ons terrein",
   "infRankLine": "{sum}/{max} · {ord} van {n} in die liga",
@@ -4128,14 +4207,20 @@
   "sbFirstHalf": "Eerste helfte",
   "sbSecondHalf": "Tweede helfte",
   "closeOne": "1 punt verskil",
-  "closePoints": {"one": "{n} punt verskil", "other": "{n} punte verskil"},
+  "closePoints": {
+   "one": "{n} punt verskil",
+   "other": "{n} punte verskil"
+  },
   "leadLevel": "Gelykop",
   "leadNow": "{team} lei",
   "kickDrop": "Skepdoel",
   "kickCon": "Doelskop",
   "kickPen": "Strafskop",
   "tightCall": "Noue beslissing",
-  "finaleOn": {"one": "Albei spanne gaan vir die oorwinning: laaste minuut", "other": "Albei spanne gaan vir die oorwinning: nog {n} minute"},
+  "finaleOn": {
+   "one": "Albei spanne gaan vir die oorwinning: laaste minuut",
+   "other": "Albei spanne gaan vir die oorwinning: nog {n} minute"
+  },
   "skipFinale": "Spannende einde. Tik weer op Slaan oor om na die eindfluitjie te gaan",
   "halfTime": "Rustyd",
   "halfTimeShort": "RT",
@@ -4304,12 +4389,27 @@
   "whyManager": "{manager} het die een vir die ander verlaat",
   "whyHistory": "te veel wedstryde wat saak gemaak het",
   "legendAppsSubj": "'n Klublegende: {player}",
-  "legendApps": {"one": "{player} het {apps} wedstryd vir {club} gespeel, en die ondersteunersvereniging het dit amptelik gemaak: klublegende.", "other": "{player} het {apps} wedstryde vir {club} gespeel, en die ondersteunersvereniging het dit amptelik gemaak: klublegende."},
+  "legendApps": {
+   "one": "{player} het {apps} wedstryd vir {club} gespeel, en die ondersteunersvereniging het dit amptelik gemaak: klublegende.",
+   "other": "{player} het {apps} wedstryde vir {club} gespeel, en die ondersteunersvereniging het dit amptelik gemaak: klublegende."
+  },
   "legendRecordSubj": "'n Klublegende: {player}",
-  "legendRecord": {"one": "'n Klubrekord: {apps} wedstryd in die trui. {player} gaan in die klub se boek van legendes in.", "other": "'n Klubrekord: {apps} wedstryde in die trui. {player} gaan in die klub se boek van legendes in."},
-  "statApps": {"one": "wedstryd", "other": "wedstryde"},
-  "statTries": {"one": "drie", "other": "drieë"},
-  "statPts": {"one": "punt", "other": "punte"},
+  "legendRecord": {
+   "one": "'n Klubrekord: {apps} wedstryd in die trui. {player} gaan in die klub se boek van legendes in.",
+   "other": "'n Klubrekord: {apps} wedstryde in die trui. {player} gaan in die klub se boek van legendes in."
+  },
+  "statApps": {
+   "one": "wedstryd",
+   "other": "wedstryde"
+  },
+  "statTries": {
+   "one": "drie",
+   "other": "drieë"
+  },
+  "statPts": {
+   "one": "punt",
+   "other": "punte"
+  },
   "recApps": "wedstryde",
   "recTries": "drieë",
   "recPts": "punte",
@@ -4341,15 +4441,24 @@
   "stakeReturn_hostile": "Jou ou klub, {club}: jy het hulle vir 'n ander pos gelos, en hulle het nie vergeet nie.",
   "stakeReturn_jeer": "Jou ou klub, {club}: die mense wat jou afgedank het, sal kyk.",
   "legendBackSubj": "'n Legende keer terug: {player}",
-  "legendBack": {"one": "{player}, {apps} wedstryd in jou kleure en een van die klub se legendes, is hierdie week in die {club}-groep. Die skare sal die naam toejuig, en dan wil hulle dit geklop sien.", "other": "{player}, {apps} wedstryde in jou kleure en een van die klub se legendes, is hierdie week in die {club}-groep. Die skare sal die naam toejuig, en dan wil hulle dit geklop sien."},
+  "legendBack": {
+   "one": "{player}, {apps} wedstryd in jou kleure en een van die klub se legendes, is hierdie week in die {club}-groep. Die skare sal die naam toejuig, en dan wil hulle dit geklop sien.",
+   "other": "{player}, {apps} wedstryde in jou kleure en een van die klub se legendes, is hierdie week in die {club}-groep. Die skare sal die naam toejuig, en dan wil hulle dit geklop sien."
+  },
   "legendCoachSubj": "'n Legende op die ander bank",
-  "legendCoach": {"one": "{player}, {apps} wedstryd vir hierdie klub en een van sy legendes, is nou deel van die {club}-afrigtingspan. Verwag 'n warm verwelkoming vir die naam en 'n spelplan wat hierdie klub deur en deur ken.", "other": "{player}, {apps} wedstryde vir hierdie klub en een van sy legendes, is nou deel van die {club}-afrigtingspan. Verwag 'n warm verwelkoming vir die naam en 'n spelplan wat hierdie klub deur en deur ken."},
+  "legendCoach": {
+   "one": "{player}, {apps} wedstryd vir hierdie klub en een van sy legendes, is nou deel van die {club}-afrigtingspan. Verwag 'n warm verwelkoming vir die naam en 'n spelplan wat hierdie klub deur en deur ken.",
+   "other": "{player}, {apps} wedstryde vir hierdie klub en een van sy legendes, is nou deel van die {club}-afrigtingspan. Verwag 'n warm verwelkoming vir die naam en 'n spelplan wat hierdie klub deur en deur ken."
+  },
   "anTitle": "Kampioene van die {comp}.",
   "anCup": "{comp}-wenners.",
   "anUp": "Bevorder na die {comp}.",
   "anDown": "Uit die {comp} gedruip.",
   "anBigWin": "'n {us}-{them}-loesing vir {opp}.",
-  "anFarewell": {"one": "{player} het ná {apps} wedstryd afgetree.", "other": "{player} het ná {apps} wedstryde afgetree."},
+  "anFarewell": {
+   "one": "{player} het ná {apps} wedstryd afgetree.",
+   "other": "{player} het ná {apps} wedstryde afgetree."
+  },
   "anLegend": "{player} het 'n klublegende geword.",
   "anRecord": "{player} het die klub se rekord vir {rec_k} gebreek.",
   "anLgRecord": "{player} het 'n nuwe {comp}-seisoenrekord vir {rec_k} opgestel.",
@@ -5108,11 +5217,20 @@
  "news": {
   "scoutRecSubj": "{scout_k} oor {player}: {grade_k}",
   "scoutRec": "{player}, {age}, {pos_k} {at_k}.\n\n\"{body_k}{growth_k}\"",
-  "scoutRecsSubj": {"one": "{scout_k}: 'n uitspraak oor nog {n} naam", "other": "{scout_k}: uitsprake oor nog {n} name"},
+  "scoutRecsSubj": {
+   "one": "{scout_k}: 'n uitspraak oor nog {n} naam",
+   "other": "{scout_k}: uitsprake oor nog {n} name"
+  },
   "scoutRecs": "Nog name, met die talentsoekers se uitspraak oor elkeen:\n\n{rows_ll}",
   "scoutRecRow": "{player}, {age}, {pos_k} {at_k}: {grade_k}.",
-  "scoutMonthlyRecSubj": {"one": "Woord van {scout}: nog {n} week", "other": "Woord van {scout}: nog {n} weke"},
-  "scoutMonthlyRec": {"one": "{weeksIn} weke op die pad. Opdrag: {brief_k} {where_k}.\n\nNuwe naam: {player}, {age}, {pos_k} {at_k}. Eerste uitspraak: {grade_k}. Name tot dusver: {found}. Verslag oor {n} week.", "other": "{weeksIn} weke op die pad. Opdrag: {brief_k} {where_k}.\n\nNuwe naam: {player}, {age}, {pos_k} {at_k}. Eerste uitspraak: {grade_k}. Name tot dusver: {found}. Verslag oor {n} weke."},
+  "scoutMonthlyRecSubj": {
+   "one": "Woord van {scout}: nog {n} week",
+   "other": "Woord van {scout}: nog {n} weke"
+  },
+  "scoutMonthlyRec": {
+   "one": "{weeksIn} weke op die pad. Opdrag: {brief_k} {where_k}.\n\nNuwe naam: {player}, {age}, {pos_k} {at_k}. Eerste uitspraak: {grade_k}. Name tot dusver: {found}. Verslag oor {n} week.",
+   "other": "{weeksIn} weke op die pad. Opdrag: {brief_k} {where_k}.\n\nNuwe naam: {player}, {age}, {pos_k} {at_k}. Eerste uitspraak: {grade_k}. Name tot dusver: {found}. Verslag oor {n} weke."
+  },
   "atNoClub": "sonder 'n klub",
   "koHatTrickSubj": "Driekuns in die {comp} {stage_k}: {player}",
   "koHatTrick": "{player} het 'n driekuns vir {team} in die {comp} {stage_k} gedruk. Uitkloprugby deel nie baie daarvan uit nie.",
@@ -5308,9 +5426,15 @@
    "other": "{who} is terug by oefening"
   },
   "backInTraining": "Weer beskikbaar vir keuse: {men_l}.",
-  "backInTrainingV2Subj": {"one": "{who} weer gesond verklaar", "other": "{who} weer gesond verklaar"},
+  "backInTrainingV2Subj": {
+   "one": "{who} weer gesond verklaar",
+   "other": "{who} weer gesond verklaar"
+  },
   "backInTrainingV2": "Die fisio's het groen lig gegee: {men_l}.",
-  "backInTrainingV3Subj": {"one": "{who} terug by volle oefening", "other": "{who} terug by volle oefening"},
+  "backInTrainingV3Subj": {
+   "one": "{who} terug by volle oefening",
+   "other": "{who} terug by volle oefening"
+  },
   "backInTrainingV3": "Hierdie week terug by die hoofgroep: {men_l}.",
   "rustyMan": {
    "one": "{name} ({pos}), roesterig vir {n} week",
@@ -5702,12 +5826,12 @@
   "crisisCover": "Die fisio se bord lees somber by {unit_k}: {fit} fiks uit {all} op die boeke.{out_k}\nJou assistent het leendekking gereed as jy dit wil hê: {cover}.",
   "depthShortSubj": "Kort by {pos_k}",
   "depthShort": {
-    "one": "Ons is af tot {n} fikse speler by {pos_k}.",
-    "other": "Ons is af tot {n} fikse spelers by {pos_k}."
+   "one": "Ons is af tot {n} fikse speler by {pos_k}.",
+   "other": "Ons is af tot {n} fikse spelers by {pos_k}."
   },
   "depthShort_f": {
-    "one": "Ons is af tot {n} fikse speelster by {pos_k}.",
-    "other": "Ons is af tot {n} fikse speelsters by {pos_k}."
+   "one": "Ons is af tot {n} fikse speelster by {pos_k}.",
+   "other": "Ons is af tot {n} fikse speelsters by {pos_k}."
   },
   "depthShortNoneSubj": "Niemand fiks by {pos_k} nie",
   "depthShortNone": "Ons het niemand fiks by {pos_k} nie.",
@@ -6313,7 +6437,10 @@
   "natFormHurt": "BESEER",
   "natFormPush": "KLOP AAN DIE DEUR",
   "natFormRow": "{player} ({pos}, {club}): vorm {form}",
-  "natFormHurtRow": {"one": "{player} ({pos}, {club}): terug oor {n} week", "other": "{player} ({pos}, {club}): terug oor {n} weke"},
+  "natFormHurtRow": {
+   "one": "{player} ({pos}, {club}): terug oor {n} week",
+   "other": "{player} ({pos}, {club}): terug oor {n} weke"
+  },
   "closedChampionsSubj": "Kampioene, en ons bly hier",
   "closedChampions": "{club} is kampioene. Daar is geen bevordering uit hierdie liga nie: elke liga in die vrouespel is gesluit, en 'n klub kom deur 'n lisensie in die topvlak, nie deur die afdeling daaronder te wen nie. Die titel, die prysgeld en 'n sterker hand by die Raad is wat die seisoen werd was. Dieselfde klubs begin volgende seisoen weer.",
   "barKept": "{kept} wen die degradasie-uitspeelwedstryd {hi}-{lo} en behou hul plek in die Premier-afdeling. {stay} bly onder",
@@ -6555,9 +6682,15 @@
   "capFineSubj": "Salarisperk: die klub word beboet",
   "capFine": "{club} het die seisoen {over}/wk oor die {cap}/wk-salarisperk geëindig. Die liga beboet die klub {fine} en gee kennis: oortree dit weer volgende seisoen en die straf is 'n oordragverbod. Twee spelers kan as hoofspelers aangewys word en uit die berekening gehou word, en akademiespelers het nooit getel nie.",
   "capWarnSubj": "Salarisperk: {over}/wk oor",
-  "capWarn": {"one": "Die loonrekening is {over}/wk oor die {cap}/wk-salarisperk, en die liga oudit dit oor {n} week. 'n Eerste oortreding is 'n boete van omtrent {fine}; 'n tweede agtereenvolgens 'n oordragverbod. Verkoop, laat gaan of leen spelers uit om onder te kom, of benoem twee vlagskipspelers terwyl die venster oop is.", "other": "Die loonrekening is {over}/wk oor die {cap}/wk-salarisperk, en die liga oudit dit oor {n} weke. 'n Eerste oortreding is 'n boete van omtrent {fine}; 'n tweede agtereenvolgens 'n oordragverbod. Verkoop, laat gaan of leen spelers uit om onder te kom, of benoem twee vlagskipspelers terwyl die venster oop is."},
+  "capWarn": {
+   "one": "Die loonrekening is {over}/wk oor die {cap}/wk-salarisperk, en die liga oudit dit oor {n} week. 'n Eerste oortreding is 'n boete van omtrent {fine}; 'n tweede agtereenvolgens 'n oordragverbod. Verkoop, laat gaan of leen spelers uit om onder te kom, of benoem twee vlagskipspelers terwyl die venster oop is.",
+   "other": "Die loonrekening is {over}/wk oor die {cap}/wk-salarisperk, en die liga oudit dit oor {n} weke. 'n Eerste oortreding is 'n boete van omtrent {fine}; 'n tweede agtereenvolgens 'n oordragverbod. Verkoop, laat gaan of leen spelers uit om onder te kom, of benoem twee vlagskipspelers terwyl die venster oop is."
+  },
   "capWarnEmbargoSubj": "Salarisperk: 'n oordragverbod kom",
-  "capWarnEmbargo": {"one": "Die loonrekening is {over}/wk oor die {cap}/wk-salarisperk, en die liga oudit dit oor {n} week. Die klub het dit verlede seisoen oortree: 'n tweede oortreding is 'n boete van omtrent {fine} en 'n oordragverbod volgende seisoen. Verkoop, laat gaan of leen spelers uit om onder te kom, of benoem twee vlagskipspelers terwyl die venster oop is.", "other": "Die loonrekening is {over}/wk oor die {cap}/wk-salarisperk, en die liga oudit dit oor {n} weke. Die klub het dit verlede seisoen oortree: 'n tweede oortreding is 'n boete van omtrent {fine} en 'n oordragverbod volgende seisoen. Verkoop, laat gaan of leen spelers uit om onder te kom, of benoem twee vlagskipspelers terwyl die venster oop is."},
+  "capWarnEmbargo": {
+   "one": "Die loonrekening is {over}/wk oor die {cap}/wk-salarisperk, en die liga oudit dit oor {n} week. Die klub het dit verlede seisoen oortree: 'n tweede oortreding is 'n boete van omtrent {fine} en 'n oordragverbod volgende seisoen. Verkoop, laat gaan of leen spelers uit om onder te kom, of benoem twee vlagskipspelers terwyl die venster oop is.",
+   "other": "Die loonrekening is {over}/wk oor die {cap}/wk-salarisperk, en die liga oudit dit oor {n} weke. Die klub het dit verlede seisoen oortree: 'n tweede oortreding is 'n boete van omtrent {fine} en 'n oordragverbod volgende seisoen. Verkoop, laat gaan of leen spelers uit om onder te kom, of benoem twee vlagskipspelers terwyl die venster oop is."
+  },
   "deputationSubj": "Die senior spelers vra vir 'n vergadering",
   "deputation": "'n Groep senior spelers kom die kantoor binne en maak die deur toe. Beleefd, maar reguit. {a} en {b} is gelos om te dryf, en hulle wil weet wie in beheer is. Handel albei in die {room_k} af en wen Saterdag, en dan behoort dit die einde daarvan te wees.",
   "deputationNamedSubj": "{player} vra vir 'n vergadering",
@@ -7397,7 +7530,10 @@
   "moraleLow": "{player} is stil by oefening en geniet nie die rugby nie. 'n Hupstoot in die kantoor sal nie skade doen nie.",
   "formSlumpSubj": "{player} se vorm daal",
   "formSlump": "{player} se laaste paar wedstrydpunte gaan die verkeerde kant toe. Tyd vir 'n woordjie, 'n ruskans, of albei.",
-  "trainInjury_f": {"one": "{player} het die oefenveld verlaat terwyl sy dit vashou: {injury_k}. Die fisio wil 'n week daaraan hê, so sy mis die volgende een.", "other": "{player} het die oefenveld verlaat terwyl sy dit vashou: {injury_k}. Die fisio skryf haar vir sowat {n} weke af, so sy is tot dan uit jou planne."},
+  "trainInjury_f": {
+   "one": "{player} het die oefenveld verlaat terwyl sy dit vashou: {injury_k}. Die fisio wil 'n week daaraan hê, so sy mis die volgende een.",
+   "other": "{player} het die oefenveld verlaat terwyl sy dit vashou: {injury_k}. Die fisio skryf haar vir sowat {n} weke af, so sy is tot dan uit jou planne."
+  },
   "trainInjury": {
    "one": "{player} het die oefenveld verlaat terwyl hy dit vashou: {injury_k}. Die fisio wil 'n week daaraan hê, so hy mis die volgende een.",
    "other": "{player} het die oefenveld verlaat terwyl hy dit vashou: {injury_k}. Die fisio skryf hom vir sowat {n} weke af, so hy is tot dan uit jou planne."
@@ -8516,17 +8652,32 @@
   "recallNotYours": "Hy is nie joune om terug te roep nie.",
   "recallNotYours_f": "Sy is nie joune om terug te roep nie.",
   "recallNotOut": "{player} is nie uitgeleen nie.",
-  "recallTooSoon": { "one": "{player} het pas daar aangekom. Die ontvangklub wil 'n paar wedstryde uit hom kry voordat jy van plan verander. Gee dit nog {n} week.", "other": "{player} het pas daar aangekom. Die ontvangklub wil 'n paar wedstryde uit hom kry voordat jy van plan verander. Gee dit nog {n} weke." },
+  "recallTooSoon": {
+   "one": "{player} het pas daar aangekom. Die ontvangklub wil 'n paar wedstryde uit hom kry voordat jy van plan verander. Gee dit nog {n} week.",
+   "other": "{player} het pas daar aangekom. Die ontvangklub wil 'n paar wedstryde uit hom kry voordat jy van plan verander. Gee dit nog {n} weke."
+  },
   "loanSentBack": "Die leen is verby. {player} gaan vandag terug na {club}.",
-  "sendBackTooSoon": {"one": "{club} het {player} geleen om te speel, nie vir een week nie. Gee dit nog {n} week voordat jy die leen beëindig.", "other": "{club} het {player} geleen om te speel, nie vir een week nie. Gee dit nog {n} weke voordat jy die leen beëindig."},
-  "recallTooSoon_f": { "one": "{player} het pas daar aangekom. Die ontvangklub wil 'n paar wedstryde uit haar kry voordat jy van plan verander. Gee dit nog {n} week.", "other": "{player} het pas daar aangekom. Die ontvangklub wil 'n paar wedstryde uit haar kry voordat jy van plan verander. Gee dit nog {n} weke." },
+  "sendBackTooSoon": {
+   "one": "{club} het {player} geleen om te speel, nie vir een week nie. Gee dit nog {n} week voordat jy die leen beëindig.",
+   "other": "{club} het {player} geleen om te speel, nie vir een week nie. Gee dit nog {n} weke voordat jy die leen beëindig."
+  },
+  "recallTooSoon_f": {
+   "one": "{player} het pas daar aangekom. Die ontvangklub wil 'n paar wedstryde uit haar kry voordat jy van plan verander. Gee dit nog {n} week.",
+   "other": "{player} het pas daar aangekom. Die ontvangklub wil 'n paar wedstryde uit haar kry voordat jy van plan verander. Gee dit nog {n} weke."
+  },
   "recallDone": "{player} meld môreoggend vir oefening aan.",
   "riftSettled": "Daardie twis is al bygelê.",
   "riftTried": "Jy het hulle reeds hierdie week ingeroep. Gee dit sewe dae.",
   "riftHealed": "Hande geskud. {a} en {b} sal saam speel.",
   "riftFailed": "{a} wou nie hande skud nie, en die hele groep weet jy het probeer.",
-  "facApprovedShared": { "one": "Goedgekeur. Die Raad sit {board} in en die klub {club}. Sowat {n} week se bouwerk.", "other": "Goedgekeur. Die Raad sit {board} in en die klub {club}. Sowat {n} weke se bouwerk." },
-  "facApprovedOwn": { "one": "Goedgekeur. {club} vrygestel. Sowat {n} week se bouwerk.", "other": "Goedgekeur. {club} vrygestel. Sowat {n} weke se bouwerk." },
+  "facApprovedShared": {
+   "one": "Goedgekeur. Die Raad sit {board} in en die klub {club}. Sowat {n} week se bouwerk.",
+   "other": "Goedgekeur. Die Raad sit {board} in en die klub {club}. Sowat {n} weke se bouwerk."
+  },
+  "facApprovedOwn": {
+   "one": "Goedgekeur. {club} vrygestel. Sowat {n} week se bouwerk.",
+   "other": "Goedgekeur. {club} vrygestel. Sowat {n} weke se bouwerk."
+  },
   "noSuchPlayer": "Geen sodanige speler nie.",
   "alreadyInTestSquad": "{player} is al in 'n toetsspan.",
   "notQualified": "{player} kwalifiseer nie vir hierdie span nie.",
@@ -8675,7 +8826,10 @@
   "signTodayAt": "{name} se kamp sê nee, maar hulle sal vandag teken vir {counter}/wk.",
   "proAcademy": "Net die akademie: niemand kom van buite in nie. Jou akademie is die enigste pad.",
   "proNoFunds": "Nie tydens hierdie Pro-uitdaging nie: die begroting is die begroting.",
-  "signsFreeFor": {"one": "{name} teken as vrye agent: {wage}/wk vir {n} seisoen.", "other": "{name} teken as vrye agent: {wage}/wk vir {n} seisoene."},
+  "signsFreeFor": {
+   "one": "{name} teken as vrye agent: {wage}/wk vir {n} seisoen.",
+   "other": "{name} teken as vrye agent: {wage}/wk vir {n} seisoene."
+  },
   "jokerKept": "{name} teken 'n volle kontrak: {wage}/week tot die somer van {year}.",
   "signsUntil": "{name} teken tot {year} ({wage}/wk).",
   "inkWetTerms_f": "{club} trek die ooreenkoms van die tafel af: {name} het pas eers aangekom, en sy gaan nêrens heen nie.",
@@ -10569,12 +10723,30 @@
   "erasTitle": "Eras",
   "erasSub": "Wanneer 'n pos eindig, en elke vyf seisoene",
   "eraSoFar": "tot dusver",
-  "builtSeasons": {"one": "{n} seisoen", "other": "{n} seisoene"},
-  "builtCups": {"one": "{n} trofee", "other": "{n} trofeë"},
-  "builtUp": {"one": "{n} bevordering", "other": "{n} bevorderings"},
-  "builtDown": {"one": "{n} relegasie", "other": "{n} relegasies"},
-  "builtGrads": {"one": "{n} akademiedebuut", "other": "{n} akademiedebute"},
-  "builtCapped": {"one": "{n} internasionaal", "other": "{n} internasionale"},
+  "builtSeasons": {
+   "one": "{n} seisoen",
+   "other": "{n} seisoene"
+  },
+  "builtCups": {
+   "one": "{n} trofee",
+   "other": "{n} trofeë"
+  },
+  "builtUp": {
+   "one": "{n} bevordering",
+   "other": "{n} bevorderings"
+  },
+  "builtDown": {
+   "one": "{n} relegasie",
+   "other": "{n} relegasies"
+  },
+  "builtGrads": {
+   "one": "{n} akademiedebuut",
+   "other": "{n} akademiedebute"
+  },
+  "builtCapped": {
+   "one": "{n} internasionaal",
+   "other": "{n} internasionale"
+  },
   "builtFee": "Grootste bedrag: {fee} ({player})",
   "eraIntl": "Internasionale spelers uit die akademie",
   "eraPlayer": "Grootste speler",
@@ -10841,10 +11013,16 @@
   "verdict_settled": "Niks om reg te maak nie: die kleedkamer was reeds kalm en gereed."
  },
  "story": {
-  "grad": {"one": "Deur jou akademie by {club} in {season}: {n} wedstryd sedertdien.", "other": "Deur jou akademie by {club} in {season}: {n} wedstryde sedertdien."},
+  "grad": {
+   "one": "Deur jou akademie by {club} in {season}: {n} wedstryd sedertdien.",
+   "other": "Deur jou akademie by {club} in {season}: {n} wedstryde sedertdien."
+  },
   "gradNew": "Deur jou akademie by {club} in {season}.",
   "gradTest": "Deur jou akademie by {club} in {season}, en daarna Toetsrugby.",
-  "record": {"one": "Jou rekordaanwins, {fee} in {season}: {n} wedstryd sedertdien.", "other": "Jou rekordaanwins, {fee} in {season}: {n} wedstryde sedertdien."},
+  "record": {
+   "one": "Jou rekordaanwins, {fee} in {season}: {n} wedstryd sedertdien.",
+   "other": "Jou rekordaanwins, {fee} in {season}: {n} wedstryde sedertdien."
+  },
   "recordGone": "Jou rekordaanwins, {fee} in {season}.",
   "captain": "Jou kaptein by {club}.",
   "legend": "'n {club}-legende sedert {season}.",
@@ -10869,7 +11047,10 @@
  "tp": {
   "era": "Keerpunte",
   "season": "Die keerpunt",
-  "run": {"one": "{n} wedstryd op 'n ry onoorwonne, die langste reeks van jou loopbaan.", "other": "{n} wedstryde op 'n ry onoorwonne, die langste reeks van jou loopbaan."},
+  "run": {
+   "one": "{n} wedstryd op 'n ry onoorwonne, die langste reeks van jou loopbaan.",
+   "other": "{n} wedstryde op 'n ry onoorwonne, die langste reeks van jou loopbaan."
+  },
   "low": "{us}-{them} teen {opp} verloor, die swaarste nederlaag van die era. Die volgende seisoen was beter.",
   "signing": "{player} vir {fee} gekontrakteer, die grootste bedrag van die era."
  },

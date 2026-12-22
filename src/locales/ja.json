@@ -27,6 +27,7 @@
   "importHintGo": "バックアップを取り込む"
  },
  "nav": {
+  "more": "その他",
   "sideLabel": "ゲームメニュー",
   "news": "ニュース",
   "home": "ホーム",
@@ -76,6 +77,8 @@
   "wire": "ニュース"
  },
  "groups": {
+  "youAndGame": "監督とゲーム",
+  "club": "クラブ",
   "scouting": "スカウト",
   "about": "アプリ情報・法的事項",
   "academy": "アカデミー",
@@ -419,11 +422,24 @@
   "handoverTitle": "Playストアのアプリが変わります",
   "handoverBody": "次の更新で完全なアプリになりますが、キャリアは自動では引き継がれません。今バックアップしてください：セーブ → エクスポートで、ファイルを保管。新しいバージョンのタイトル画面にインポートがあります。",
   "handoverLater": "あとで",
-  "handoverGo": "今バックアップ"
+  "handoverGo": "今バックアップ",
+  "needsYou": "対応が必要",
+  "actRead": "読む",
+  "actOpen": "開く",
+  "actPick": "選ぶ",
+  "fsStep": "プレシーズン {n}/{of}",
+  "matchPrep": "試合準備",
+  "inDays": "あと{n}日",
+  "today": "今日",
+  "tomorrow": "明日",
+  "wageRoomWk": "給与余力／週",
+  "sideHome": "ホーム",
+  "sideAway": "アウェー",
+  "neutral": "中立"
  },
  "squad": {
   "tabSelection": "選考",
-  "tabGeneral": "基本情報",
+  "tabGeneral": "情報",
   "tabStats": "スタッツ",
   "tabGameTime": "出場時間",
   "tabContracts": "契約",
@@ -482,12 +498,13 @@
   "depthAway": "不在",
   "depthOnLoan": "ローン中",
   "depthFit": "出場可{n}人",
-  "depthNobody": "このポジションを務められる選手がいません。"
+  "depthNobody": "このポジションを務められる選手がいません。",
+  "chipMatches": "試合"
  },
  "selection": {
   "startingXV": "先発XV",
   "bestXV": "ベストXV",
-  "tapTwo": "2人タップで入れ替え",
+  "tapTwo": "2人をタップして入れ替え",
   "moving": "{player}を移動中",
   "emptySlot": "空き枠",
   "tapToSelect": "- タップして選択 -",
@@ -539,7 +556,9 @@
   "pfPack": "FW陣の束ね役",
   "pfDefence": "守備ラインの指揮",
   "pfAttack": "攻撃の司令塔",
-  "pfCulture": "規律の番人"
+  "pfCulture": "規律の番人",
+  "colRtg": "評価",
+  "colFit": "体調"
  },
  "fixtures": {
   "tapReport": "終了した試合をタップすると、ここでレポートを読めます",
@@ -719,7 +738,10 @@
   "v2B_cards": "カード最多",
   "v2B_teamTries": "チームトライ数トップ",
   "v2B_defence": "最少失点",
-  "v2Sub_rating": {"one": "{n}試合以上", "other": "{n}試合以上"},
+  "v2Sub_rating": {
+   "one": "{n}試合以上",
+   "other": "{n}試合以上"
+  },
   "v2NoStats": "第1節の後にリーダーが表示されます。",
   "v2Fixtures": "日程と結果",
   "v2CutPlayoffsAcc": "プレーオフ（勝者が昇格、準優勝は入れ替え戦へ）"
@@ -1141,8 +1163,14 @@
   "spCalls": "セットプレー：ラインアウトは主に{lo}、スクラムは主に{sc}。",
   "spPredictable": "毎週同じサインを使っている。セットプレーは読める。",
   "keyMen": "キーマン：{names}。",
-  "legendTheirs": {"one": "{club}のレジェンド、{player}（在籍時{n}試合）が相手のメンバーにいる。", "other": "{club}のレジェンド、{player}（在籍時{n}試合）が相手のメンバーにいる。"},
-  "legendStaff": {"one": "{club}のレジェンド、{player}（在籍時{n}試合）が相手のコーチ陣にいる。", "other": "{club}のレジェンド、{player}（在籍時{n}試合）が相手のコーチ陣にいる。"},
+  "legendTheirs": {
+   "one": "{club}のレジェンド、{player}（在籍時{n}試合）が相手のメンバーにいる。",
+   "other": "{club}のレジェンド、{player}（在籍時{n}試合）が相手のメンバーにいる。"
+  },
+  "legendStaff": {
+   "one": "{club}のレジェンド、{player}（在籍時{n}試合）が相手のコーチ陣にいる。",
+   "other": "{club}のレジェンド、{player}（在籍時{n}試合）が相手のコーチ陣にいる。"
+  },
   "coach_stubborn": "相手ベンチは相手が誰でも自分たちの試合をする。",
   "coach_analyst": "相手ベンチはこちらの直近の試合を研究し、我々の癖に合わせて準備してくる。",
   "coach_reactive": "相手ベンチは試合が始まるとタッチラインから手を打ってくる。",
@@ -1847,7 +1875,13 @@
   "planAside": "これでプラン（{plan}）は脇に置かれる。評価は前半で行う。",
   "planAsideEarly": "これでプラン（{plan}）はハーフを戦う前に脇に置かれるため、評価できない。",
   "momoTitleMatch": "バーはここまでのボール保持率。金色の針は流れ（ここ数分どちらが優勢か）を示し、トライ、ターンオーバー、ラインブレイクで一気に動く。白い印は今プレーしている位置。",
-  "injUncontestedOpp": "ここからはノンコンテストスクラムだ。{team}にフロントローをこなせる選手がもう残っていない。こちらのベンチのせいではない。"
+  "injUncontestedOpp": "ここからはノンコンテストスクラムだ。{team}にフロントローをこなせる選手がもう残っていない。こちらのベンチのせいではない。",
+  "kickConOne": "G{n}本",
+  "kickCon": "G{n}本",
+  "kickPenOne": "PG{n}本",
+  "kickPen": "PG{n}本",
+  "kickDgOne": "DG{n}本",
+  "kickDg": "DG{n}本"
  },
  "camp": {
   "tab": "代表",
@@ -1863,7 +1897,10 @@
   "f_defenceDesc": "ディフェンスが堅くなるが、アタックはやや落ちる。",
   "set": "この期間のテーマに決定。テストマッチまではいつでも変更できる。",
   "none": "未選択：チームは協会のいつもの練習で臨む。",
-  "opensIn": {"one": "次の合宿まであと{n}日。テーマはそのときに選ぼう。", "other": "次の合宿まであと{n}日。テーマはそのときに選ぼう。"},
+  "opensIn": {
+   "one": "次の合宿まであと{n}日。テーマはそのときに選ぼう。",
+   "other": "次の合宿まであと{n}日。テーマはそのときに選ぼう。"
+  },
   "noneLeft": "今季の合宿はもうない。",
   "staffTitle": "{nat}代表コーチ陣",
   "staffSub": "協会が雇う3人のアシスタント。バッジが上がるほど、その分野がテストマッチのたびに強くなる。交代は各ポスト、シーズンに一度。",
@@ -1929,12 +1966,21 @@
   "title": "スコアの先にあるもの",
   "ranking": "世界ランキング",
   "rankNo": "{n}位",
-  "rankUp": {"one": "{n}つ上昇", "other": "{n}つ上昇"},
-  "rankDown": {"one": "{n}つ下降", "other": "{n}つ下降"},
+  "rankUp": {
+   "one": "{n}つ上昇",
+   "other": "{n}つ上昇"
+  },
+  "rankDown": {
+   "one": "{n}つ下降",
+   "other": "{n}つ下降"
+  },
   "rankSame": "変動なし",
   "pts": "{pts}pt",
   "union": "協会の信頼度",
-  "debuts": {"one": "初キャップ：{names}。", "other": "初キャップ：{names}。"},
+  "debuts": {
+   "one": "初キャップ：{names}。",
+   "other": "初キャップ：{names}。"
+  },
   "capMilestone": "{name}が{n}キャップに到達。"
  },
  "natwin": {
@@ -2250,7 +2296,10 @@
   "retrainTitle": "コンバート",
   "retrainSub": "新ポジションの習得は保証されない",
   "retrainAs": "コンバート先",
-  "retrainStart": {"one": "開始（{n}週間）", "other": "開始（{n}週間）"},
+  "retrainStart": {
+   "one": "開始（{n}週間）",
+   "other": "開始（{n}週間）"
+  },
   "retrainStop": "中止",
   "retrainProgress": "{pos_k}を習得中：{of}週中{done}週目",
   "retrainNone": "コンバート中の選手はいない。",
@@ -2294,7 +2343,6 @@
   "planRule": "トップチームの選手なら誰でも。プラン中の選手はスカッド練習の代わりに自分のプログラムをこなす。分野の合う専門コーチとトレーニングパドックで効きやすくなり、23歳以下が最もよく吸収し、ポテンシャルに届いていない選手は毎年夏に能力値が1上がる。枠は{cap}つ：基本の2つに、アシスタントのバッジ1段階ごとに1つ、コーチ出身の監督ならさらに1つ、トレーニングパドックがレベル3を超えるごとに1つ。",
   "searchName": "名前で検索",
   "unitAll": "すべて",
-  "unitFwd": "フォワード",
   "unitBack": "バックス",
   "noMatch": "該当する選手はいない。",
   "roomLots": "伸びしろが大きい",
@@ -2386,8 +2434,8 @@
   "mentorsNone": "スカッドに{age}歳以上の選手がいない。",
   "leadershipN": "リーダーシップ{n}",
   "capsN": {
-    "one": "{n}キャップ",
-    "other": "{n}キャップ"
+   "one": "{n}キャップ",
+   "other": "{n}キャップ"
   },
   "hasOneKid": "すでに1人を担当中：2人とも4分の3のペースで学ぶことになる。",
   "mentorHasTwo": "すでに2人を担当中で、これが上限。",
@@ -2511,7 +2559,13 @@
   "loanDone": "完了",
   "scoutsReportSub_w": "彼女の見立て。名前をタップで詳細",
   "loanMarketSub2": "{n}人が対象。レンタル中：{have}/{max}人",
-  "loanAskTag": "（未提示）"
+  "loanAskTag": "（未提示）",
+  "wageRoomWk": "週給の余裕",
+  "daysLeft": "残り日数",
+  "daysToOpen": "開幕まで",
+  "shortlistEmpty": "ショートリストは空です。選手ページから追加できます。",
+  "buy": "獲得",
+  "loan": "ローン"
  },
  "objectives": {
   "youth": "アカデミー登用：アカデミー出身で6先発以上",
@@ -2641,7 +2695,10 @@
   "balWeekShort": "{w}週",
   "balSinceStart": "開幕から{delta}",
   "balAria": "週ごとの手元資金：開幕時{start}、第{w}週{end}、最低{low}。",
-  "balRed": {"one": "今季は{n}週で赤字", "other": "今季は{n}週で赤字"},
+  "balRed": {
+   "one": "今季は{n}週で赤字",
+   "other": "今季は{n}週で赤字"
+  },
   "capNoCap": "このディビジョンにキャップなし",
   "capEmbargo": "移籍禁止処分：2年連続のキャップ超過",
   "capOver": "キャップ超過{amount}/週",
@@ -2744,7 +2801,20 @@
   "treasuryRedNow": "口座が{red}の赤字になる。取締役会は良い顔をしない。",
   "treasuryRedSoon": "8週間以内に約{red}の赤字になる。取締役会は良い顔をしない。",
   "treasuryMoveAnyway": "それでも{amount}を移す",
-  "treasuryMovedRed": "{step}を移した。移籍予算は{budget}。取締役会は口座が{red}の赤字に向かうことを把握した。"
+  "treasuryMovedRed": "{step}を移した。移籍予算は{budget}。取締役会は口座が{red}の赤字に向かうことを把握した。",
+  "quietLoses": "ホーム戦のない週の赤字",
+  "quietMakes": "ホーム戦のない週の黒字",
+  "moneyIn": "毎週の収入",
+  "moneyOut": "支出",
+  "wagesSpare": "週給にあと{amount}の余裕",
+  "wagesOver": "週給予算を{amount}超過",
+  "marqueeFree": "マーキー選手は対象外",
+  "mfDeals": "スポンサー",
+  "mfTv": "放映権料",
+  "mfShop": "ショップ",
+  "mfWages": "選手の週給",
+  "mfUpkeep": "維持費",
+  "mfStaff": "スタッフ"
  },
  "club": {
   "tabClub": "クラブ",
@@ -3176,7 +3246,10 @@
   "submitBid": "入札する",
   "signFreeAgent": "フリー選手と契約",
   "faLength": "契約年数",
-  "faYears": {"one": "{n}シーズン", "other": "{n}シーズン"},
+  "faYears": {
+   "one": "{n}シーズン",
+   "other": "{n}シーズン"
+  },
   "faAsks": "要求 週給{wage}",
   "faSignAsking": "要求額で契約（週給{wage}）",
   "moraleSuperb": "絶好調",
@@ -3308,7 +3381,10 @@
   "hintHeavy": "ピッチが重いほど良いプレーをする。",
   "hintWhistle": "ブレイクダウンで他の選手よりレフリーに笛を吹かれやすい。",
   "hintLine": "ディフェンスが横に広げられると、持ち場を外れてしまうことがある。",
-  "hintWind": "キックティーで風を読むのが誰よりもうまい。風の強い日でも影響を受けにくい。"
+  "hintWind": "キックティーで風を読むのが誰よりもうまい。風の強い日でも影響を受けにくい。",
+  "tabNotes": "メモ",
+  "talksShort": "交渉",
+  "allAttrs": "すべて"
  },
  "challenges": {
   "sapiac": "Sauvez Sapiac",
@@ -3731,7 +3807,10 @@
   "infCrowdVal": "好カードで約{n}人",
   "infNow": "現在",
   "infNext": "次",
-  "infCostWeeks": {"one": "{cost} · {n}週間", "other": "{cost} · {n}週間"},
+  "infCostWeeks": {
+   "one": "{cost} · {n}週間",
+   "other": "{cost} · {n}週間"
+  },
   "infNothing": "特筆すべきものなし",
   "infOurEstate": "自クラブの施設",
   "infRankLine": "{sum}/{max} · リーグ{n}クラブ中{ord}",
@@ -3966,14 +4045,20 @@
   "sbFirstHalf": "前半",
   "sbSecondHalf": "後半",
   "closeOne": "1点差",
-  "closePoints": {"one": "{n}点差", "other": "{n}点差"},
+  "closePoints": {
+   "one": "{n}点差",
+   "other": "{n}点差"
+  },
   "leadLevel": "同点",
   "leadNow": "{team}がリード",
   "kickDrop": "ドロップゴール",
   "kickCon": "コンバージョン",
   "kickPen": "ペナルティゴール",
   "tightCall": "際どい判定",
-  "finaleOn": {"one": "両チームが勝ちに行く：残り1分", "other": "両チームが勝ちに行く：残り{n}分"},
+  "finaleOn": {
+   "one": "両チームが勝ちに行く：残り1分",
+   "other": "両チームが勝ちに行く：残り{n}分"
+  },
   "skipFinale": "接戦の終盤です。もう一度スキップを押すと試合終了まで進みます",
   "halfTime": "ハーフタイム",
   "halfTimeShort": "HT",
@@ -4142,12 +4227,27 @@
   "whyManager": "{manager}が一方を去り、もう一方へ移ったこと",
   "whyHistory": "意味のある対戦を重ねすぎたこと",
   "legendAppsSubj": "クラブのレジェンド：{player}",
-  "legendApps": {"one": "{player}が{club}で{apps}試合出場。サポーターズトラストが正式に認めた。クラブのレジェンドだ。", "other": "{player}が{club}で{apps}試合出場。サポーターズトラストが正式に認めた。クラブのレジェンドだ。"},
+  "legendApps": {
+   "one": "{player}が{club}で{apps}試合出場。サポーターズトラストが正式に認めた。クラブのレジェンドだ。",
+   "other": "{player}が{club}で{apps}試合出場。サポーターズトラストが正式に認めた。クラブのレジェンドだ。"
+  },
   "legendRecordSubj": "クラブのレジェンド：{player}",
-  "legendRecord": {"one": "クラブ記録：このジャージで{apps}試合。{player}がクラブのレジェンド名簿に加わる。", "other": "クラブ記録：このジャージで{apps}試合。{player}がクラブのレジェンド名簿に加わる。"},
-  "statApps": {"one": "試合", "other": "試合"},
-  "statTries": {"one": "トライ", "other": "トライ"},
-  "statPts": {"one": "得点", "other": "得点"},
+  "legendRecord": {
+   "one": "クラブ記録：このジャージで{apps}試合。{player}がクラブのレジェンド名簿に加わる。",
+   "other": "クラブ記録：このジャージで{apps}試合。{player}がクラブのレジェンド名簿に加わる。"
+  },
+  "statApps": {
+   "one": "試合",
+   "other": "試合"
+  },
+  "statTries": {
+   "one": "トライ",
+   "other": "トライ"
+  },
+  "statPts": {
+   "one": "得点",
+   "other": "得点"
+  },
   "recApps": "最多出場",
   "recTries": "最多トライ",
   "recPts": "最多得点",
@@ -4179,15 +4279,24 @@
   "stakeReturn_hostile": "古巣{club}：別の職のために去ったあなたを、彼らは忘れていない。",
   "stakeReturn_jeer": "古巣{club}：あなたを解任した者たちが見ている。",
   "legendBackSubj": "レジェンドの帰還：{player}",
-  "legendBack": {"one": "あなたのクラブで{apps}試合に出場したレジェンド、{player}が今週{club}のメンバーに入っている。観客はその名に拍手を送り、そして打ち負かしたいと願うだろう。", "other": "あなたのクラブで{apps}試合に出場したレジェンド、{player}が今週{club}のメンバーに入っている。観客はその名に拍手を送り、そして打ち負かしたいと願うだろう。"},
+  "legendBack": {
+   "one": "あなたのクラブで{apps}試合に出場したレジェンド、{player}が今週{club}のメンバーに入っている。観客はその名に拍手を送り、そして打ち負かしたいと願うだろう。",
+   "other": "あなたのクラブで{apps}試合に出場したレジェンド、{player}が今週{club}のメンバーに入っている。観客はその名に拍手を送り、そして打ち負かしたいと願うだろう。"
+  },
   "legendCoachSubj": "相手ベンチにレジェンド",
-  "legendCoach": {"one": "このクラブで{apps}試合に出場したレジェンド、{player}は今や{club}のコーチ陣の一員だ。その名には温かい歓迎が、そしてこのクラブを知り尽くしたゲームプランが待っている。", "other": "このクラブで{apps}試合に出場したレジェンド、{player}は今や{club}のコーチ陣の一員だ。その名には温かい歓迎が、そしてこのクラブを知り尽くしたゲームプランが待っている。"},
+  "legendCoach": {
+   "one": "このクラブで{apps}試合に出場したレジェンド、{player}は今や{club}のコーチ陣の一員だ。その名には温かい歓迎が、そしてこのクラブを知り尽くしたゲームプランが待っている。",
+   "other": "このクラブで{apps}試合に出場したレジェンド、{player}は今や{club}のコーチ陣の一員だ。その名には温かい歓迎が、そしてこのクラブを知り尽くしたゲームプランが待っている。"
+  },
   "anTitle": "{comp}優勝。",
   "anCup": "{comp}制覇。",
   "anUp": "{comp}へ昇格。",
   "anDown": "{comp}から降格。",
   "anBigWin": "{opp}を{us}対{them}で粉砕。",
-  "anFarewell": {"one": "{player}が{apps}試合出場で引退。", "other": "{player}が{apps}試合出場で引退。"},
+  "anFarewell": {
+   "one": "{player}が{apps}試合出場で引退。",
+   "other": "{player}が{apps}試合出場で引退。"
+  },
   "anLegend": "{player}がクラブのレジェンドに。",
   "anRecord": "{player}がクラブの{rec_k}記録を更新。",
   "anLgRecord": "{player}が{comp}のシーズン{rec_k}記録を樹立。",
@@ -4922,11 +5031,20 @@
  "news": {
   "scoutRecSubj": "{scout_k}の評価：{player}は「{grade_k}」",
   "scoutRec": "{player}、{age}歳、{at_k}の{pos_k}。\n\n「{body_k}{growth_k}」",
-  "scoutRecsSubj": {"one": "{scout_k}の評価：ほか{n}名", "other": "{scout_k}の評価：ほか{n}名"},
+  "scoutRecsSubj": {
+   "one": "{scout_k}の評価：ほか{n}名",
+   "other": "{scout_k}の評価：ほか{n}名"
+  },
   "scoutRecs": "ほかの候補と、それぞれへのスカウト部門の評価：\n\n{rows_ll}",
   "scoutRecRow": "{player}、{age}歳、{at_k}の{pos_k}：{grade_k}。",
-  "scoutMonthlyRecSubj": {"one": "{scout}より一報：残り{n}週間", "other": "{scout}より一報：残り{n}週間"},
-  "scoutMonthlyRec": {"one": "遠征{weeksIn}週目。任務：{brief_k}（{where_k}）。\n\n新たな名前：{player}、{age}歳、{at_k}の{pos_k}。第一印象：{grade_k}。これまでの名前：{found}人。報告書まで残り{n}週間。", "other": "遠征{weeksIn}週目。任務：{brief_k}（{where_k}）。\n\n新たな名前：{player}、{age}歳、{at_k}の{pos_k}。第一印象：{grade_k}。これまでの名前：{found}人。報告書まで残り{n}週間。"},
+  "scoutMonthlyRecSubj": {
+   "one": "{scout}より一報：残り{n}週間",
+   "other": "{scout}より一報：残り{n}週間"
+  },
+  "scoutMonthlyRec": {
+   "one": "遠征{weeksIn}週目。任務：{brief_k}（{where_k}）。\n\n新たな名前：{player}、{age}歳、{at_k}の{pos_k}。第一印象：{grade_k}。これまでの名前：{found}人。報告書まで残り{n}週間。",
+   "other": "遠征{weeksIn}週目。任務：{brief_k}（{where_k}）。\n\n新たな名前：{player}、{age}歳、{at_k}の{pos_k}。第一印象：{grade_k}。これまでの名前：{found}人。報告書まで残り{n}週間。"
+  },
   "atNoClub": "無所属",
   "koHatTrickSubj": "{comp}{stage_k}でハットトリック：{player}",
   "koHatTrick": "{player}が{comp}{stage_k}で{team}の一員としてハットトリックを達成した。ノックアウトラグビーでこれほどの活躍はそう見られない。",
@@ -5117,9 +5235,15 @@
    "other": "{who}が練習に復帰"
   },
   "backInTraining": "再び選考可能：{men_l}。",
-  "backInTrainingV2Subj": {"one": "{who}にメディカルの許可", "other": "{who}人にメディカルの許可"},
+  "backInTrainingV2Subj": {
+   "one": "{who}にメディカルの許可",
+   "other": "{who}人にメディカルの許可"
+  },
   "backInTrainingV2": "メディカルスタッフの許可が出た：{men_l}。",
-  "backInTrainingV3Subj": {"one": "{who}が全体練習に合流", "other": "{who}人が全体練習に合流"},
+  "backInTrainingV3Subj": {
+   "one": "{who}が全体練習に合流",
+   "other": "{who}人が全体練習に合流"
+  },
   "backInTrainingV3": "今週から全体練習に合流：{men_l}。",
   "rustyMan": {
    "one": "{name}（{pos}）、本調子まであと{n}週",
@@ -5508,8 +5632,8 @@
   "crisisCover": "フィジオのボードに並ぶ{unit_k}の数字は暗い。登録{all}人のうち稼働は{fit}人。{out_k}\nアシスタントは、必要ならローンでの補強を用意している：{cover}。",
   "depthShortSubj": "{pos_k}が手薄",
   "depthShort": {
-    "one": "{pos_k}で出られるのは{n}人だけになった。",
-    "other": "{pos_k}で出られるのは{n}人だけになった。"
+   "one": "{pos_k}で出られるのは{n}人だけになった。",
+   "other": "{pos_k}で出られるのは{n}人だけになった。"
   },
   "depthShortNoneSubj": "{pos_k}に出られる選手がいない",
   "depthShortNone": "{pos_k}で出られる選手がいなくなった。",
@@ -5557,7 +5681,10 @@
    "one": "世界王者がこのクラブにいる",
    "other": "世界王者がこのクラブにいる"
   },
-  "wcHomeA_f": {"one": "{nationCap_k}が世界の頂点に立ち、{names}はその優勝スコッドの一員だった。ジャージは額に収まる。彼女は世界王者として練習場に帰ってくる。", "other": "{nationCap_k}が世界の頂点に立ち、{names}はその優勝スコッドの一員だった。ジャージは額に収まる。彼女たちは世界王者として練習場に帰ってくる。"},
+  "wcHomeA_f": {
+   "one": "{nationCap_k}が世界の頂点に立ち、{names}はその優勝スコッドの一員だった。ジャージは額に収まる。彼女は世界王者として練習場に帰ってくる。",
+   "other": "{nationCap_k}が世界の頂点に立ち、{names}はその優勝スコッドの一員だった。ジャージは額に収まる。彼女たちは世界王者として練習場に帰ってくる。"
+  },
   "wcHomeA": {
    "one": "{nationCap_k}が世界の頂点に立ち、{names}はその優勝スコッドの一員だった。ジャージは額に収まる。彼は世界王者として練習場に帰ってくる。",
    "other": "{nationCap_k}が世界の頂点に立ち、{names}はその優勝スコッドの一員だった。ジャージは額に収まる。彼らは世界王者として練習場に帰ってくる。"
@@ -6113,7 +6240,10 @@
   "natFormHurt": "負傷中",
   "natFormPush": "代表入りを狙う",
   "natFormRow": "{player}（{pos}、{club}）：調子 {form}",
-  "natFormHurtRow": {"one": "{player}（{pos}、{club}）：復帰まで{n}週", "other": "{player}（{pos}、{club}）：復帰まで{n}週"},
+  "natFormHurtRow": {
+   "one": "{player}（{pos}、{club}）：復帰まで{n}週",
+   "other": "{player}（{pos}、{club}）：復帰まで{n}週"
+  },
   "closedChampionsSubj": "優勝、そして同じ場所へ",
   "closedChampions": "{club}が優勝した。このリーグからの昇格はない。女子ラグビーではどのリーグも閉じていて、トップリーグに入る道は下部リーグの優勝ではなくライセンスだ。タイトルと賞金、そして取締役会に対する発言力。それがこのシーズンの値打ちだった。来シーズンも同じクラブで始まる。",
   "barKept": "{kept}が入替戦を{hi}-{lo}で制し、プレミアディビジョン残留。{stay}は昇格ならず",
@@ -6354,9 +6484,15 @@
   "capFineSubj": "サラリーキャップ：クラブに罰金",
   "capFine": "{club}はサラリーキャップ{cap}/週を{over}/週超過してシーズンを終えた。リーグは{fine}の罰金を科し、警告を添えた：来季また違反すれば移籍禁止処分だ。マーキー指定した2人は計算から外せるし、アカデミー選手はもともと数に入らない。",
   "capWarnSubj": "サラリーキャップ：週{over}超過",
-  "capWarn": {"one": "人件費が週{cap}のサラリーキャップを週{over}上回っている。リーグの監査は{n}週間後だ。初めての違反は約{fine}の罰金、2年連続なら補強禁止になる。売却、放出、レンタルで上限内に収めるか、移籍期間中にマーキー選手を2人指定しよう。", "other": "人件費が週{cap}のサラリーキャップを週{over}上回っている。リーグの監査は{n}週間後だ。初めての違反は約{fine}の罰金、2年連続なら補強禁止になる。売却、放出、レンタルで上限内に収めるか、移籍期間中にマーキー選手を2人指定しよう。"},
+  "capWarn": {
+   "one": "人件費が週{cap}のサラリーキャップを週{over}上回っている。リーグの監査は{n}週間後だ。初めての違反は約{fine}の罰金、2年連続なら補強禁止になる。売却、放出、レンタルで上限内に収めるか、移籍期間中にマーキー選手を2人指定しよう。",
+   "other": "人件費が週{cap}のサラリーキャップを週{over}上回っている。リーグの監査は{n}週間後だ。初めての違反は約{fine}の罰金、2年連続なら補強禁止になる。売却、放出、レンタルで上限内に収めるか、移籍期間中にマーキー選手を2人指定しよう。"
+  },
   "capWarnEmbargoSubj": "サラリーキャップ：補強禁止が迫る",
-  "capWarnEmbargo": {"one": "人件費が週{cap}のサラリーキャップを週{over}上回っている。リーグの監査は{n}週間後だ。クラブは昨季も違反しており、2度目の違反は約{fine}の罰金と来季の補強禁止になる。売却、放出、レンタルで上限内に収めるか、移籍期間中にマーキー選手を2人指定しよう。", "other": "人件費が週{cap}のサラリーキャップを週{over}上回っている。リーグの監査は{n}週間後だ。クラブは昨季も違反しており、2度目の違反は約{fine}の罰金と来季の補強禁止になる。売却、放出、レンタルで上限内に収めるか、移籍期間中にマーキー選手を2人指定しよう。"},
+  "capWarnEmbargo": {
+   "one": "人件費が週{cap}のサラリーキャップを週{over}上回っている。リーグの監査は{n}週間後だ。クラブは昨季も違反しており、2度目の違反は約{fine}の罰金と来季の補強禁止になる。売却、放出、レンタルで上限内に収めるか、移籍期間中にマーキー選手を2人指定しよう。",
+   "other": "人件費が週{cap}のサラリーキャップを週{over}上回っている。リーグの監査は{n}週間後だ。クラブは昨季も違反しており、2度目の違反は約{fine}の罰金と来季の補強禁止になる。売却、放出、レンタルで上限内に収めるか、移籍期間中にマーキー選手を2人指定しよう。"
+  },
   "deputationSubj": "主力たちが面談を求めている",
   "deputation": "主力数人が事務所に入ってきて、ドアを閉めた。丁寧だが、率直だ。{a}と{b}の件が放置されたままで、誰が仕切っているのかを知りたいという。{room_k}で両方に手を打ち、土曜に勝てば、それで収まるはずだ。",
   "deputationNamedSubj": "{player}が面談を求めている",
@@ -6383,10 +6519,22 @@
    "other": "任務{weeksIn}週目。「{verdict_k}引き続き探します。すべてまとめるまで、あと{n}週ほどです」\n\n視察はこれで完了。推定の幅ではなく、実際の能力が分かった。"
   },
   "postcardKeen": "{player}はこれで2度確認しましたが、名前を懸けて推せます。{age}歳、{at_k}の{pos_k}。教えて身につくものではない部分を持っています。",
-  "scoutMonthlySubj": {"one": "{scout}より一報：残り{n}週間", "other": "{scout}より一報：残り{n}週間"},
-  "scoutMonthly": {"one": "遠征{weeksIn}週目。任務：{brief_k}（{where_k}）。\n\n新たな名前：{player}、{age}歳、{at_k}の{pos_k}。これまでの名前：{found}人。報告書まで残り{n}週間。", "other": "遠征{weeksIn}週目。任務：{brief_k}（{where_k}）。\n\n新たな名前：{player}、{age}歳、{at_k}の{pos_k}。これまでの名前：{found}人。報告書まで残り{n}週間。"},
-  "scoutMonthlyNoneSubj": {"one": "{scout}より一報：残り{n}週間", "other": "{scout}より一報：残り{n}週間"},
-  "scoutMonthlyNone": {"one": "遠征{weeksIn}週目。任務：{brief_k}（{where_k}）。\n\n今月は新たな名前なし。これまでの名前：{found}人。報告書まで残り{n}週間。", "other": "遠征{weeksIn}週目。任務：{brief_k}（{where_k}）。\n\n今月は新たな名前なし。これまでの名前：{found}人。報告書まで残り{n}週間。"},
+  "scoutMonthlySubj": {
+   "one": "{scout}より一報：残り{n}週間",
+   "other": "{scout}より一報：残り{n}週間"
+  },
+  "scoutMonthly": {
+   "one": "遠征{weeksIn}週目。任務：{brief_k}（{where_k}）。\n\n新たな名前：{player}、{age}歳、{at_k}の{pos_k}。これまでの名前：{found}人。報告書まで残り{n}週間。",
+   "other": "遠征{weeksIn}週目。任務：{brief_k}（{where_k}）。\n\n新たな名前：{player}、{age}歳、{at_k}の{pos_k}。これまでの名前：{found}人。報告書まで残り{n}週間。"
+  },
+  "scoutMonthlyNoneSubj": {
+   "one": "{scout}より一報：残り{n}週間",
+   "other": "{scout}より一報：残り{n}週間"
+  },
+  "scoutMonthlyNone": {
+   "one": "遠征{weeksIn}週目。任務：{brief_k}（{where_k}）。\n\n今月は新たな名前なし。これまでの名前：{found}人。報告書まで残り{n}週間。",
+   "other": "遠征{weeksIn}週目。任務：{brief_k}（{where_k}）。\n\n今月は新たな名前なし。これまでの名前：{found}人。報告書まで残り{n}週間。"
+  },
   "postcardMaybe": "{player}はお耳に入れておく価値があります。{age}歳、{at_k}の{pos_k}。彼ひとりで答えになる選手ではありませんが、切り捨てる気にもなれません。",
   "scoutReportSubj": {
    "one": "{scout_k}が報告書を提出：候補{n}名",
@@ -8079,16 +8227,28 @@
   "loanSent": "{player}は今シーズン、レンタルに出る。戻りは来夏だ。",
   "recallNotYours": "君の選手ではないので、呼び戻せない。",
   "recallNotOut": "{player}はレンタルに出ていない。",
-  "recallTooSoon": { "one": "{player}は向こうに着いたばかりだ。君の気が変わる前に、受け入れ先は何試合か使いたいと言っている。あと{n}週間待とう。", "other": "{player}は向こうに着いたばかりだ。君の気が変わる前に、受け入れ先は何試合か使いたいと言っている。あと{n}週間待とう。" },
+  "recallTooSoon": {
+   "one": "{player}は向こうに着いたばかりだ。君の気が変わる前に、受け入れ先は何試合か使いたいと言っている。あと{n}週間待とう。",
+   "other": "{player}は向こうに着いたばかりだ。君の気が変わる前に、受け入れ先は何試合か使いたいと言っている。あと{n}週間待とう。"
+  },
   "loanSentBack": "ローンは終了。{player}は今日{club}へ戻る。",
-  "sendBackTooSoon": {"one": "{club}が{player}を貸したのは試合に出すためで、1週間のためではない。打ち切るまで、あと{n}週間待とう。", "other": "{club}が{player}を貸したのは試合に出すためで、1週間のためではない。打ち切るまで、あと{n}週間待とう。"},
+  "sendBackTooSoon": {
+   "one": "{club}が{player}を貸したのは試合に出すためで、1週間のためではない。打ち切るまで、あと{n}週間待とう。",
+   "other": "{club}が{player}を貸したのは試合に出すためで、1週間のためではない。打ち切るまで、あと{n}週間待とう。"
+  },
   "recallDone": "{player}は明朝、練習に合流する。",
   "riftSettled": "その確執はもう収まっている。",
   "riftTried": "今週はもう二人を呼んだ。七日待とう。",
   "riftHealed": "握手。{a}と{b}は同じチームで戦える。",
   "riftFailed": "{a}は握手を拒んだ。君が仲裁を試みたことは、スカッドの全員が知っている。",
-  "facApprovedShared": { "one": "承認。取締役会が{board}、クラブが{club}を拠出する。工期はおよそ{n}週間。", "other": "承認。取締役会が{board}、クラブが{club}を拠出する。工期はおよそ{n}週間。" },
-  "facApprovedOwn": { "one": "承認。{club}を支出する。工期はおよそ{n}週間。", "other": "承認。{club}を支出する。工期はおよそ{n}週間。" },
+  "facApprovedShared": {
+   "one": "承認。取締役会が{board}、クラブが{club}を拠出する。工期はおよそ{n}週間。",
+   "other": "承認。取締役会が{board}、クラブが{club}を拠出する。工期はおよそ{n}週間。"
+  },
+  "facApprovedOwn": {
+   "one": "承認。{club}を支出する。工期はおよそ{n}週間。",
+   "other": "承認。{club}を支出する。工期はおよそ{n}週間。"
+  },
   "noSuchPlayer": "そんな選手は存在しない。",
   "alreadyInTestSquad": "{player}はすでにテストマッチのスカッドに入っている。",
   "notQualified": "{player}にはこのスカッドの参加資格がない。",
@@ -8236,7 +8396,10 @@
   "signTodayAt": "{name}の陣営はノーと言った。ただし週{counter}なら今日にでもサインする。",
   "proAcademy": "アカデミーのみ：外部からは誰も加入できない。アカデミーだけが頼りだ。",
   "proNoFunds": "このProチャレンジ中は使えない：予算は予算だ。",
-  "signsFreeFor": {"one": "{name}がフリーで加入：週給{wage}、{n}シーズン契約。", "other": "{name}がフリーで加入：週給{wage}、{n}シーズン契約。"},
+  "signsFreeFor": {
+   "one": "{name}がフリーで加入：週給{wage}、{n}シーズン契約。",
+   "other": "{name}がフリーで加入：週給{wage}、{n}シーズン契約。"
+  },
   "jokerKept": "{name}が正式契約にサイン：週{wage}、{year}年夏まで。",
   "signsUntil": "{name}が{year}年まで契約（週{wage}）。",
   "overCap_f": "この条件では、サラリーキャップ（週{cap}）を週{over}超過してしまう。枠を空けるか、彼女をマーキー選手に指名しよう。",
@@ -10041,12 +10204,30 @@
   "erasTitle": "時代",
   "erasSub": "職を去るとき、そして5シーズンごとに語られる",
   "eraSoFar": "進行中",
-  "builtSeasons": {"one": "{n}シーズン", "other": "{n}シーズン"},
-  "builtCups": {"one": "タイトル{n}個", "other": "タイトル{n}個"},
-  "builtUp": {"one": "昇格{n}回", "other": "昇格{n}回"},
-  "builtDown": {"one": "降格{n}回", "other": "降格{n}回"},
-  "builtGrads": {"one": "アカデミー出身デビュー{n}人", "other": "アカデミー出身デビュー{n}人"},
-  "builtCapped": {"one": "代表{n}人", "other": "代表{n}人"},
+  "builtSeasons": {
+   "one": "{n}シーズン",
+   "other": "{n}シーズン"
+  },
+  "builtCups": {
+   "one": "タイトル{n}個",
+   "other": "タイトル{n}個"
+  },
+  "builtUp": {
+   "one": "昇格{n}回",
+   "other": "昇格{n}回"
+  },
+  "builtDown": {
+   "one": "降格{n}回",
+   "other": "降格{n}回"
+  },
+  "builtGrads": {
+   "one": "アカデミー出身デビュー{n}人",
+   "other": "アカデミー出身デビュー{n}人"
+  },
+  "builtCapped": {
+   "one": "代表{n}人",
+   "other": "代表{n}人"
+  },
   "builtFee": "最高額補強：{fee}（{player}）",
   "eraIntl": "アカデミー出身の代表選手",
   "eraPlayer": "最高の選手",
@@ -10311,10 +10492,16 @@
   "verdict_settled": "直すことはない。ロッカールームはすでに落ち着いて準備万端だ。"
  },
  "story": {
-  "grad": {"one": "{season}に{club}のアカデミーから昇格。以来{n}試合出場。", "other": "{season}に{club}のアカデミーから昇格。以来{n}試合出場。"},
+  "grad": {
+   "one": "{season}に{club}のアカデミーから昇格。以来{n}試合出場。",
+   "other": "{season}に{club}のアカデミーから昇格。以来{n}試合出場。"
+  },
   "gradNew": "{season}に{club}のアカデミーから昇格。",
   "gradTest": "{season}に{club}のアカデミーから昇格し、代表選手に。",
-  "record": {"one": "{season}に{fee}で獲得した、あなたの最高額補強。以来{n}試合出場。", "other": "{season}に{fee}で獲得した、あなたの最高額補強。以来{n}試合出場。"},
+  "record": {
+   "one": "{season}に{fee}で獲得した、あなたの最高額補強。以来{n}試合出場。",
+   "other": "{season}に{fee}で獲得した、あなたの最高額補強。以来{n}試合出場。"
+  },
   "recordGone": "{season}に{fee}で獲得した、あなたの最高額補強。",
   "captain": "{club}のキャプテン。",
   "legend": "{season}から{club}のレジェンド。",
@@ -10339,7 +10526,10 @@
  "tp": {
   "era": "転機",
   "season": "このシーズンの転機",
-  "run": {"one": "{n}試合連続無敗。キャリア最長記録。", "other": "{n}試合連続無敗。キャリア最長記録。"},
+  "run": {
+   "one": "{n}試合連続無敗。キャリア最長記録。",
+   "other": "{n}試合連続無敗。キャリア最長記録。"
+  },
   "low": "{opp}に{us}-{them}で敗戦。この時代で最悪の敗戦。翌シーズンは上向いた。",
   "signing": "{player}を{fee}で獲得。この時代の最高額。"
  },

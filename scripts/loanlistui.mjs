@@ -34,7 +34,7 @@ try {
   await page.waitForTimeout(400)
   // Deal: Loan, in the filter sheet
   await page.locator('.filter-btn').first().click()
-  await page.locator('.filter-sheet select').first().selectOption('loan')
+  await page.locator('#fs-deal').selectOption('loan')
   await page.locator('.modal-veil').first().click({ position: { x: 5, y: 5 } })
   await page.waitForTimeout(300)
   const before = await rows(page)

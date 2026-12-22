@@ -164,7 +164,9 @@ export default function SelectionPane() {
   const slotRow = (slot: number) => {
     const p = slotPlayer(slot)
     const problem = p && (p.injury || p.bans > 0 || p.natSquad || p.clubId !== club.id)
-    return { ...rowNavTr(() => tapSlot(slot)), className: `${problem ? 'prob-row' : ''}${sel === slot ? ' held-row' : ''}` || undefined }
+    const pos = slotPos(slot)
+    const unit = ['LP', 'HK', 'TP', 'LK'].includes(pos) ? 'u-five' : ['FL', 'N8'].includes(pos) ? 'u-row' : ['SH', 'FH'].includes(pos) ? 'u-half' : 'u-back'
+    return { ...rowNavTr(() => tapSlot(slot)), className: `${unit}${problem ? ' prob-row' : ''}${sel === slot ? ' held-row' : ''}` }
   }
   const slotTable = (slots: number[]) => (
     <DataTable<number> noHead cols={SLOT_COLS} rows={slots} rowKey={s => s} rowProps={slotRow} />
@@ -323,7 +325,7 @@ export default function SelectionPane() {
   }
 
   return (
-    <>
+    <div className="sheet-d2">
       {/* One line, all of it (user: "starting xv and best xv should be all on
           one line"). The heading, the hint and the auto-pick share the row;
           .sub stays on one line and ellipsises. */}
@@ -364,6 +366,10 @@ export default function SelectionPane() {
           widths in each - so from the 10 shirt down everything stepped right.
           table-layout: fixed with the same colgroup in both makes them one
           grid; the name column takes what is left. */}
+      <div className="xv-cols" aria-hidden="true">
+        <span>#</span><span>{t('squad.colPos')}</span><span />
+        <span>{t('squad.colAbl')}</span><span>{t('selection.colRtg')}</span><span>{t('selection.colFit')}</span>
+      </div>
       <div className="xv-split xv-fixed">
         {slotTable(XV_SLOTS.slice(0, 8).map((_, i) => i))}
         {slotTable(XV_SLOTS.slice(8).map((_, i) => 8 + i))}
@@ -382,34 +388,25 @@ export default function SelectionPane() {
           {t('selection.tiredHint', { n: tiredXV })}
         </div>
       )}
-      {/* an unclaimed sheet is the assistant's, and the manager deserves to be
-          told so BEFORE match day - the moment he touches a shirt this line
-          goes away, because the sheet is his from then on */}
-      {!tac.userPicked && (
-        <div className="muted" style={{ padding: '4px 14px 0' }}>
-          {/* with a season plan he does update it, every week (seasonplan.ts) */}
-          {game.seasonPlan ? t('selection.untouchedPlan')
-            : t('selection.untouched', { g: game.staffPeople?.assistant?.g ?? 'm' })}
-        </div>
-      )}
       {/* the bench and the armband sit side by side in landscape: stacked,
           they were a screenful of scrolling below a team sheet that already
           filled the screen. Portrait keeps them in order. */}
       <div className="sel-split">
       <div>
-      {/* the way to the rest of the squad rides on this heading, so a shut list
-          costs the sheet no height at all (a line of its own put the page at
-          3.07 screenfuls against the scroll audit's three) */}
-      <SectionTitle right={rest.length > 0 ? (
-        <button className="btn ghost tiny" data-rest-toggle aria-expanded={restOpen} onClick={toggleRest}>
-          {restOpen ? t('selection.restHide') : t('selection.restShow', { n: rest.length })}
-        </button>
-      ) : undefined}>{t('selection.replacements')}</SectionTitle>
+      {/* a gold line is all that parts the bench from the XV (2.0.0) */}
+      <div className="xv-bench" />
       <div className="xv-split xv-fixed">
         {slotTable(seats.slice(0, 4).map((_, i) => 15 + i))}
         {slotTable(seats.slice(4).map((_, i) => 19 + i))}
       </div>
       <LoanKey show={tac.lineup.some(id => id != null && !!game.players[id]?.loanFrom)} />
+      {rest.length > 0 && (
+        <div className="xv-more">
+          <button className="btn ghost tiny" data-rest-toggle aria-expanded={restOpen} onClick={toggleRest}>
+            {restOpen ? t('selection.restHide') : t('selection.restShow', { n: rest.length })}
+          </button>
+        </div>
+      )}
       </div>
       <div>
       <SectionTitle sub={t('selection.leadershipSub')}>{t('selection.leadership')}</SectionTitle>
@@ -475,7 +472,6 @@ export default function SelectionPane() {
       <SeasonPlanCard />
       {picker()}
       {roleSheetEl()}
-      
-    </>
+    </div>
   )
 }

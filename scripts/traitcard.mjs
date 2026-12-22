@@ -48,6 +48,7 @@ try {
   ok(!!own, `your squad has a man with a signature trait${own ? ` (${own.trait})` : ''}`)
   if (own) {
     await openPlayer(page, own.id)
+    await page.locator('.pp-tabs button', { hasText: 'Notes' }).click()
     const card = page.locator('[data-testid="char-card"]')
     ok(await card.count() === 1, 'his profile carries the character card')
     const trait = (await page.locator('[data-testid="char-trait"]').innerText().catch(() => '')).trim()
@@ -92,7 +93,7 @@ try {
   ok(!!opp, `another club has a man with a trait to test the gate on${opp ? ` (${opp.trait}, ${opp.pers})` : ''}`)
   if (opp) {
     await openPlayer(page, opp.id)
-    await page.click('.tab-bar >> text=Profile')
+    await page.click('.pp-tabs >> text=Notes')
     await page.waitForTimeout(200)
     const text = await page.locator('[data-testid="char-card"]').innerText().catch(() => '')
     ok(text.length > 0, 'his page still has the card, saying what is not known')
@@ -106,11 +107,13 @@ try {
     // ---- 4. a detailed report shows the trait; the personality waits for the full file
     await page.evaluate(pid => { window.rugbyStore.getState().game.players[pid].sc = 60 }, opp.id)
     await openPlayer(page, opp.id)
+    await page.locator('.pp-tabs button', { hasText: 'Notes' }).click()
     const t2 = await page.locator('[data-testid="char-card"]').innerText().catch(() => '')
     ok(t2.includes(opp.trait) && await page.locator('[data-testid="char-pers-hidden"]').count() === 1,
       'at a detailed report the trait is named and the personality is still hidden')
     await page.evaluate(pid => { window.rugbyStore.getState().game.players[pid].sc = 95 }, opp.id)
     await openPlayer(page, opp.id)
+    await page.locator('.pp-tabs button', { hasText: 'Notes' }).click()
     const t3 = await page.locator('[data-testid="char-card"]').innerText().catch(() => '')
     ok(t3.includes(opp.trait) && t3.includes(opp.pers), 'with the full file both are named')
   }

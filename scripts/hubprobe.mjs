@@ -38,10 +38,11 @@ page.setDefaultTimeout(4000)
 
 // Scouting sits directly under Training & Staff (owner, 1.8.17: "make it a
 // page underneath training and staff")
+// 2.0.0: Team and Tactics have their own bar buttons; the club's pages sit in
+// the Club section of the More sheet, in the order managers reach for them.
 const WANT = [
-  'Team', 'Team Report', 'Tactics', 'Academy', 'Training & Staff', 'Scouting',
-  'Medical Centre', 'Fixtures & Results', 'Finances', 'Transfer Centre',
-  'Club Infrastructure', 'Club Information',
+  'Fixtures & Results', 'Transfer Centre', 'Finances', 'Training & Staff', 'Medical Centre',
+  'Scouting', 'Academy', 'Club Infrastructure', 'Club Information', 'Team Report',
 ]
 
 try {
@@ -63,9 +64,9 @@ try {
   await page.waitForSelector('.bottom-nav', { timeout: 20000 })
 
   // ---- the Hub menu, in the user's order ----------------------------------
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.waitForSelector('.submenu-item', { timeout: 10000 })
-  const items = await page.evaluate(() => [...document.querySelectorAll('.submenu-item')]
+  const items = await page.evaluate(() => [...document.querySelectorAll('.more-group[data-group="club"] .submenu-item')]
     .map(el => (el.textContent ?? '').replace(/\s+/g, ' ').replace(/[0-9]+$|9\+$/, '').trim()))
   // The label sits after the icon glyph and a badge count can trail it, so the
   // rendered text is matched against the expected names rather than compared
@@ -81,35 +82,12 @@ try {
   ok(!labels.some(l => /Squad/.test(l)), 'nothing is called Squad any more')
   ok(!labels.some(l => /A League/.test(l)), 'and the Academy item does not mention the A League')
 
-  // ---- before the first match, three of the eleven are marked -------------
-  //
-  // Eleven equal rows and no order of business, found in the studio audit. Its
-  // own suggestion was to HIDE the bottom of the list until week four, which is
-  // wrong: pre-season is when a manager wants the Transfer Centre most. So the
-  // list stays whole and three rows are marked.
-  //
-  // The window is NOT a week count. It was, and the user was still being told
-  // "before your first match, these three are the job" in week 3 with matches
-  // played, because Continue walks day by day and three weeks of a pre-season is
-  // several games. The note now clears the moment he has managed one, which is
-  // what its own sentence promises - and that half is asserted after the match
-  // below, because this walk plays one anyway.
+  ok(await page.locator('.bottom-nav button[title="Team"]').count() === 1 && await page.locator('.bottom-nav button[title="Tactics"]').count() === 1, 'Team and Tactics are on the bar')
   {
-    const marked = await page.evaluate(() => [...document.querySelectorAll('.submenu-item')]
-      .filter(el => el.querySelector('.mstart'))
-      .map(el => (el.textContent ?? '').replace(/\s+/g, ' ').replace('start here', '').trim()))
-    say(`  marked as the first jobs: ${marked.join(', ') || '(none)'}`)
-    ok(marked.length === 3, `exactly three rows are marked (found ${marked.length})`)
-    for (const want of ['Tactics', 'Team', 'Training & Staff']) {
-      ok(marked.some(m => m.includes(want)), `${want} is one of them`)
-    }
-    ok(!marked.some(m => /Team Report/.test(m)), 'and Team Report is not, despite sharing a word with Team')
-    ok(await page.locator('.submenu-note').count() === 1, 'with one line above the list saying what the marks mean')
-    // a badge on the longest label is the case that overflows
     const over = await page.evaluate(() => [...document.querySelectorAll('.submenu-item')]
       .filter(el => el.scrollWidth > el.clientWidth + 1)
       .map(el => (el.textContent ?? '').replace(/\s+/g, ' ').trim()))
-    ok(over.length === 0, `no row is pushed past its own width by the mark${over.length ? ': ' + over.join(', ') : ''}`)
+    ok(over.length === 0, `no item is pushed past its own width${over.length ? ': ' + over.join(', ') : ''}`)
   }
 
   // ---- a real match, to full time -----------------------------------------
@@ -229,7 +207,7 @@ try {
   // than no probe.
   await page.click('text=Continue to Results').catch(() => {})
   await page.waitForTimeout(600)
-  await page.click('.bottom-nav button[title="Hub"]').catch(() => {})
+  await page.click('.bottom-nav button[data-group="more"]').catch(() => {})
   await page.waitForSelector('.submenu-item', { timeout: 10000 })
   const badgeOf = () => page.evaluate(() => {
     const row = [...document.querySelectorAll('.submenu-item')]
@@ -243,7 +221,7 @@ try {
   } else {
     await page.click('.submenu-item >> text=Medical Centre')
     await page.waitForTimeout(700)
-    await page.click('.bottom-nav button[title="Hub"]')
+    await page.click('.bottom-nav button[data-group="more"]')
     await page.waitForSelector('.submenu-item', { timeout: 10000 })
     const after = await badgeOf()
     ok(after === 0, `the injury badge read ${before} and clears after viewing the page (now ${after})`)

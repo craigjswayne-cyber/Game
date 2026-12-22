@@ -57,7 +57,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 412, height: 915 } })
   await career(page, `${server.origin}/?motion=1`)
   ok(await page.evaluate(() => document.documentElement.dataset.motion === 'on'), 'the layer is on with ?motion=1')
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   // screens load on demand (1.9.1), so the new screen can arrive a beat after
   // the tap: listen for the animations as they start rather than sampling the
   // running set once, which missed a rise that had not begun yet

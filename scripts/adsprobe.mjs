@@ -228,7 +228,7 @@ try {
 
     // the real slide-out club menu, opened the way a player opens it. On
     // 5 Sep this one was missed and the advert sat over its bottom rows.
-    await page.locator('.bottom-nav button').nth(2).click()
+    await page.locator('.bottom-nav button[data-group="more"]').click()
     await page.waitForSelector('.submenu-veil')
     await settle(page, 400)
     ok((await lastBanner(page)) === 'hideBanner' && (await inset(page)) === '50px', 'the slide-out club menu is not sat on by the advert (and the room is held)')
@@ -289,8 +289,8 @@ try {
       const moved = a.filter((x, i) => x !== b[i])
       ok(a.length === b.length && moved.length === 0, `${what}: ${a.length} boxes, none moved in the next second${moved.length ? ` (moved: ${moved.slice(0, 3).join(' ; ')})` : ''}`)
     }
-    for (const [n, name] of [[2, 'Hub'], [3, 'Manager'], [4, 'World']]) {
-      await page.locator('.bottom-nav button').nth(n).click()
+    for (const [n, name] of [[4, 'More']]) {
+      await page.locator('.bottom-nav button[data-group="more"]').click()
       await page.waitForSelector('.submenu-item')
       await still(`the ${name} menu`)
       ok((await lastBanner(page)) === 'hideBanner', `and the banner stepped aside for the ${name} menu`)

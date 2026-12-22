@@ -50,7 +50,7 @@ try {
   await go(p, 'tables'); await p.waitForTimeout(400)
   const ct = await tabs(p)
   ok(!ct.some(x => /^(manager|jobs)$/i.test(x.trim())), `Competitions has no Manager or Jobs tab (${ct.join(', ')})`)
-  await p.locator('.bottom-nav button[data-group="world"]').click()
+  await p.locator('.bottom-nav button[data-group="more"]').click()
   await p.waitForSelector('.submenu')
   await p.waitForTimeout(600) // let the sheet finish sliding in before the picture
   const wi = await p.locator('.submenu-item').allInnerTexts()
@@ -59,7 +59,7 @@ try {
   await p.locator('.submenu-item', { hasText: 'Job' }).click()
   await p.waitForTimeout(400)
   ok(await p.evaluate(() => document.querySelector('main.content').dataset.screen) === 'jobs', 'World > Jobs opens the job centre')
-  await p.locator('.bottom-nav button[data-group="manager"]').click()
+  await p.locator('.bottom-nav button[data-group="more"]').click()
   await p.waitForSelector('.submenu')
   const mi = await p.locator('.submenu-item').allInnerTexts()
   ok(mi.some(x => /legacy/i.test(x)), 'Legacy is still on the manager menu')

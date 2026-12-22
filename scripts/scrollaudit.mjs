@@ -41,8 +41,10 @@ const rows = []
 const door = async (group, text) => {
   if (await page.locator('.side-nav').isVisible().catch(() => false)) {
     await page.click(`.side-nav .side-group[data-group="${group}"] .side-item >> ${text}`)
+  } else if (/^text="?(Team|Tactics)"?$/.test(text)) {
+    await page.click(`.bottom-nav button[title="${text.replace(/^text=|"/g, '')}"]`)
   } else {
-    await page.click(`.bottom-nav button[title="${group[0].toUpperCase()}${group.slice(1)}"]`)
+    await page.click(`.bottom-nav button[data-group="more"]`)
     await page.click(`.submenu-item >> ${text}`)
   }
 }
@@ -77,13 +79,13 @@ try {
   // The club is "Leicester RFC" since the IP rename; matching on the
   // prefix rather than the full name so the next rename does not kill
   // three harnesses in one go.
-  await page.waitForSelector('text=Welcome to Leicester', { timeout: 15000 })
+  await page.waitForSelector('.continue-btn', { timeout: 15000 })
   await measure('home')
 
   await door('hub', 'text="Team"')
   await page.waitForSelector('.xv-split')
   await measure('team: selection')
-  await page.click('.tab-bar >> text=General Info')
+  await page.click('.tab-bar >> text=Info')
   await page.waitForTimeout(300)
   await measure('squad')
   await page.click('.dtable tbody tr >> nth=0')

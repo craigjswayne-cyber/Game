@@ -304,7 +304,8 @@ try {
   // to 26px, with headings that are already abbreviations in English. "Sél" for
   // "Pkd" and "CJ" for "YC" have to fit the same columns, and a heading that
   // wraps costs a row on every one of 42 players.
-  await page.locator('.submenu-item', { hasText: 'Équipe' }).first().click()
+  await page.locator('.submenu-veil').click({ position: { x: 5, y: 5 } })
+  await page.locator('.bottom-nav button[title="Équipe"]').click()
   await page.waitForSelector('.tab-bar')
   const tabs = await page.locator('.tab-bar button').allInnerTexts()
   say(`  squad tabs in French: ${tabs.join(' | ')}`)
@@ -348,10 +349,7 @@ try {
   await page.evaluate(() => localStorage.setItem('rm-lang', 'en'))
   await page.reload()
   await page.waitForSelector('.bottom-nav', { timeout: 15000 })
-  await page.locator('.bottom-nav button[data-group]').first().click()
-  await page.waitForSelector('.submenu')
-  await page.waitForTimeout(400)
-  await page.locator('.submenu-item', { hasText: 'Team' }).first().click()
+  await page.click('.bottom-nav button[title="Team"]')
   await page.waitForSelector('.tab-bar')
   const enCols = await squadHeadings()
   say(`  general columns (en): ${enCols.text.join(' | ')}`)
@@ -392,10 +390,7 @@ try {
   // label tables. Those are the ones that silently stay English, because the
   // screen renders whatever the table holds and no screen-level sweep can see
   // it. So this walks the tabs and looks at what the tables produced.
-  await page.locator('.bottom-nav button[data-group]').first().click()
-  await page.waitForSelector('.submenu')
-  await page.waitForTimeout(400)
-  await page.locator('.submenu-item', { hasText: 'Tactique' }).first().click()
+  await page.click('.bottom-nav button[title="Tactique"]')
   await page.waitForSelector('.tab-bar')
   const tTabs = await page.locator('.tab-bar button').allInnerTexts()
   say(`  tactics tabs: ${tTabs.join(' | ')}`)
@@ -612,7 +607,7 @@ try {
       await page.waitForTimeout(700)
     }
     ok(await page.locator('.bottom-nav').count() > 0, 'the match hands back to the rest of the game')
-    await page.locator('.bottom-nav button[data-group]').nth(1).click()
+    await page.locator('.bottom-nav button[data-group]').first().click()
     await page.waitForSelector('.submenu')
     await page.waitForTimeout(500)
     const about = page.locator('.submenu-item', { hasText: 'propos' })

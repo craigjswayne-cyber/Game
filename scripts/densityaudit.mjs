@@ -140,10 +140,9 @@ try {
   await page.waitForTimeout(400)
   await measure('home')
 
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"')
+  await page.click('.bottom-nav button[title="Team"]')
   await page.waitForSelector('.dtable')
-  await page.click('.tab-bar >> text=General Info')
+  await page.click('.tab-bar >> text=Info')
   await page.waitForTimeout(300)
   await measure('squad')
   await page.click('.dtable tbody tr >> nth=0')
@@ -151,8 +150,7 @@ try {
   await measure('player: profile')
   await page.click('.back-btn')
 
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Tactics')
+  await page.click('.bottom-nav button[title="Tactics"]')
   await page.waitForSelector('.tab-bar')
   await measure('tactics: roles')
   for (const [tab, label] of [['Prep', 'match prep'], ['Game Plan', 'game plan']]) {
@@ -172,14 +170,14 @@ try {
     ['Training & Staff', 'training'], ['Club Infrastructure', 'infrastructure'],
     ['Club Information', 'club information'],
   ]) {
-    await page.click('.bottom-nav button[title="Hub"]')
+    await page.click('.bottom-nav button[data-group="more"]')
     await page.click(`.submenu-item >> text=${item}`)
     await measure(label)
   }
 
   // the press room sits under Manager, not the hub
   for (const [item, label] of [['Press Room', 'press room']]) {
-    await page.click('.bottom-nav button[title="Manager"]')
+    await page.click('.bottom-nav button[data-group="more"]')
     await page.click(`.submenu-item >> text=${item}`)
     await measure(label)
   }
@@ -190,7 +188,7 @@ try {
     ['Scouting Agency', 'scouting agency'], ['Competitions', 'competitions'],
     ['International Rugby', 'international rugby'], ['Roll of Honour', 'roll of honour'],
   ]) {
-    await page.click('.bottom-nav button[title="World"]')
+    await page.click('.bottom-nav button[data-group="more"]')
     await page.click(`.submenu-item >> text=${item}`)
     await measure(label)
   }

@@ -226,11 +226,11 @@ html.tablet .home-side {
 html.tablet .app:not(.no-rail) .dtable tr[role="button"]:active, html.tablet .app:not(.no-rail) .dtable tr[tabindex]:active { background: color-mix(in srgb, var(--primary) 14%, transparent); }
 
 /* ---------------- Roles: the board fills the room ---------------- */
-html.tablet .roles-board .form-pitch { height: max(420px, calc(100dvh / var(--zoom, 1) - 270px)); }
-html.tablet .roles-board .form-chip .fc-kit svg { width: 52px; }
-html.tablet .roles-board .form-chip .fc-name { max-width: 120px; font-size: 0.8125rem; }
+html.tablet .flat-pitch .form-pitch { height: max(420px, calc(100dvh / var(--zoom, 1) - 270px)); }
+html.tablet .flat-pitch .form-chip .fc-disc { width: 36px; height: 36px; }
+html.tablet .flat-pitch .form-chip .fc-name { max-width: 120px; font-size: 0.8125rem; }
 @media (orientation: portrait) {
-  html.tablet .roles-board .form-pitch { height: max(560px, calc(100dvh / var(--zoom, 1) - 330px)); }
+  html.tablet .flat-pitch .form-pitch { height: max(560px, calc(100dvh / var(--zoom, 1) - 330px)); }
 }
 .fx-table { border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
 

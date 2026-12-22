@@ -70,18 +70,17 @@ for (const night of [true, false]) {
     await page.waitForSelector('.bottom-nav')
 
     // 4. Escape closes the hub menu
-    await page.click('.bottom-nav button[title="Hub"]')
+    await page.click('.bottom-nav button[data-group="more"]')
     await page.waitForSelector('.submenu-veil')
     await page.keyboard.press('Escape')
     await page.waitForTimeout(200)
     ok(await page.locator('.submenu-veil').count() === 0, `${theme}: Escape closes the hub menu`)
 
     // 1. a squad row from the keyboard
-    await page.click('.bottom-nav button[title="Hub"]')
-    await page.click('.submenu-item >> text="Team"')
+    await page.click('.bottom-nav button[title="Team"]')
     // the Team screen opens on Selection, whose rows pick a shirt; the
     // General Info list is the one whose rows open a player
-    await page.click('.tab-bar >> text=General Info')
+    await page.click('.tab-bar >> text=Info')
     await page.waitForSelector('.dtable tbody tr[data-row-nav]')
     const rows = await page.locator('.dtable tbody tr[data-row-nav][tabindex="0"]').count()
     ok(rows >= 15, `${theme}: squad rows are rows a keyboard opens, in the tab order (${rows})`)
@@ -112,7 +111,7 @@ for (const night of [true, false]) {
     await page.waitForTimeout(300)
     ok(await screen(page) === 'player', `${theme}: Enter on the row opens the player (${await screen(page)})`)
     await page.evaluate(() => window.rugbyStore.getState().go('squad'))
-    await page.click('.tab-bar >> text=General Info')
+    await page.click('.tab-bar >> text=Info')
     await page.waitForSelector('.dtable th.th-sort')
 
     // 2. a sortable header from the keyboard

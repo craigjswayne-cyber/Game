@@ -89,7 +89,7 @@ try {
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav', { timeout: 20000 })
 
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Training & Staff')
   await page.click('.tab-bar >> text=Staff')
   await page.waitForSelector('button:has-text("Market"), button:has-text("Candidates")', { timeout: 10000 })

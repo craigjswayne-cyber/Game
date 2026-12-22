@@ -140,7 +140,8 @@ try {
 
     for (const [item, sel, tag] of [['"Team"', '.xv-split', 'team'], ['Transfer Centre', '.filter-line', 'transfers']]) {
       if (await page.locator('.side-nav').count()) await page.click(`.side-item >> text=${item}`)
-      else { await page.click('.bottom-nav button[title="Hub"]'); await page.click(`.submenu-item >> text=${item}`) }
+      else if (item === '"Team"') await page.click('.bottom-nav button[title="Team"]')
+      else { await page.click('.bottom-nav button[data-group="more"]'); await page.click(`.submenu-item >> text=${item}`) }
       await page.waitForSelector(sel, { timeout: 8000 })
       await page.waitForTimeout(200)
       ok((await overflow(page)).length === 0, `${tag}: nothing past the right edge ${JSON.stringify(await overflow(page))}`)

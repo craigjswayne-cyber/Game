@@ -51,7 +51,7 @@ try {
 
   // ---- 1.9.7: Team > General Info carries the ability column ----
   await go('squad')
-  await page.click('main.content .tab-bar button:has-text("General Info")')
+  await page.click('main.content .tab-bar button:has-text("Info")')
   await page.waitForSelector('main.content thead')
   const heads = await page.$$eval('main.content thead th', hs => hs.map(h => h.textContent.trim()))
   ok(heads.includes('Abl'), `General Info has the ability column (${heads.join(' | ')})`)

@@ -1,3 +1,4 @@
+import { surname } from '../../game/surname'
 import { GoalKickers } from './GoalKickers'
 import { AdSlot } from '../AdSlot'
 import { useEffect, useState } from 'react'
@@ -7,7 +8,7 @@ import { planSlots, useStore } from '../../store'
 import { XV_SLOTS } from '../../game/model'
 import { DEF_SLIDER_INFO, PRESETS, SLIDER_INFO, ZONE_PLANS, defSliderReadout, sliderReadout, zonePlan, type ZoneId, BRK_SLIDER_INFO, brkSliderReadout } from '../../game/tactics'
 import { ROLE_BY_ID, rolesForSlot } from '../../game/roles'
-import { HelpTip, Jersey, PosBadge, SectionTitle } from '../components'
+import { HelpTip, PosBadge, SectionTitle } from '../components'
 import { analystClaim, analystForm, analystRead, prepLabel, unitLabel } from '../../game/analyst'
 import { assistantAdvice } from '../../game/analysis'
 import { clashWords } from '../../game/philclash'
@@ -266,18 +267,16 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
       )}
 
       {ttab === 'tactics' && <>
-        {/* THE DREAM TEAM BOARD (2.0.0, Craig, 21 Dec: "present the roles page
-            more like the attached image but with phase colours"): the magazine
-            team sheet the Team of the Week already wears, club over title on
-            the PHASE strips, the shirts on striped grass, each surname under
-            its shirt and the role in the gold box where the magazine had the
-            price. Same buttons, same order, same role sheet behind them. */}
-        <div className="dt-board roles-board">
-        <div className="dt-head">
-          <span className="dt-league">{club.name}</span>
-          <span className="dt-title">{t('tacticsScreen.tabRoles')}</span>
-        </div>
+        {/* THE PITCH (2.0.0, Craig, 22 Dec, signed off from a mock-up): the
+            fifteen where they stand on striped grass, a numbered disc and the
+            surname in full, no box behind it. The role's gold tag shows once
+            one is set. Same buttons, same order, same role sheet. */}
+        <div className="flat-pitch">
         <div className="form-pitch">
+          <svg className="fp-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M5 0V100M95 0V100M0 5H100M0 95H100M0 61H100" />
+            <path className="fp-dash" d="M0 27H100M0 73H100" />
+          </svg>
           {SPOTS.map(([x, y], i) => {
             const pid = tac.lineup[i]
             const p = pid != null ? game.players[pid] : null
@@ -285,19 +284,11 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
             return (
               <button key={i} className="form-chip"
                 style={{ '--fx': `${x}%`, '--fy': `${y}%` } as React.CSSProperties}
+                aria-label={`${XV_SLOTS[i].shirt} ${p ? p.name : t('tacticsScreen.emptySlot')}${role ? `, ${t(role.name)}` : ''}`}
                 onClick={() => setRoleSlot(i)}>
-                {/* THE MAN IN THE SHIRT, not a coloured block (owner, v1.8.2:
-                    "Can you use jerseys instead of blocks?"). The Jersey
-                    component already draws every club's real kit - hoops,
-                    quarters, sleeve trim - so the fifteen on this pitch are
-                    now wearing the jersey the club actually plays in, with
-                    the shirt number on the chest where a number belongs. */}
-                <span className="fc-kit">
-                  <Jersey club={club} size={38} />
-                  <span className="fc-num">{XV_SLOTS[i].shirt}</span>
-                </span>
-                <span className="fc-name">{p ? p.name.split(' ').slice(-1)[0] : '-'}</span>
-                <span className="fc-role">{role ? t(role.short) : XV_SLOTS[i].pos}</span>
+                <span className="fc-disc">{XV_SLOTS[i].shirt}</span>
+                <span className="fc-name">{p ? surname(p.name) : '-'}</span>
+                {role && <span className="fc-role">{t(role.short)}</span>}
               </button>
             )
           })}

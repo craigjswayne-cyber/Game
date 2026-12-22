@@ -122,11 +122,9 @@ try {
       g.pendingDeals = [{ id: g.nextId++, kind: 'sell', playerId: pid, clubId: 'ebbwvale', myClubId: g.userClubId, fee: 20000, season: g.season, week: g.week }]
       S.touch(); S.go('transfers')
     })
-    // the Deals tab by name: the audit took Scouting out of the Transfer Centre (52629702), so it is the second tab now
-    await c.locator('.tab-bar button', { hasText: /^Deals/ }).first().click()
     await c.waitForSelector('[data-agreed-waiting]', { timeout: 8000 })
-    ok((await c.locator('[data-agreed-waiting]').innerText()).includes('Ebbw'), `${width}: the Deals tab lists the agreed sale and where he is going`)
-    ok(await over(c) <= 0, `${width}: the Deals tab is no wider than the screen`)
+    ok((await c.locator('[data-agreed-waiting]').innerText()).includes('Ebbw'), `${width}: the Market tab lists the agreed sale and where he is going`)
+    ok(await over(c) <= 0, `${width}: the Market tab is no wider than the screen`)
     await c.close()
   }
 } catch (e) {

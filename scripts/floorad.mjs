@@ -65,7 +65,7 @@ try {
     ok(g.scrollW <= g.vw, 'no sideways scroll')
   }
 
-  await page.click('.bottom-nav >> text=Manager')
+  await page.click('.bottom-nav >> text=More')
   await page.waitForTimeout(300)
   await page.locator('text=Press Room').first().click()
   await page.waitForTimeout(500)
@@ -76,7 +76,7 @@ try {
     : 'a quiet press room mounts a banner (press-foot)')
 
   // every Finances tab
-  await page.click('.bottom-nav >> text=Hub')
+  await page.click('.bottom-nav >> text=More')
   await page.waitForTimeout(300)
   await page.locator('text=Finances').first().click()
   await page.waitForTimeout(400)

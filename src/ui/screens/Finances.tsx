@@ -53,8 +53,6 @@ export default function Finances() {
   const [askMsg, setAskMsg] = useState<string | null>(null)
   // five earners by default: ten rows was a screenful on a phone (scrollaudit)
   const [allEarners, setAllEarners] = useState(false)
-  // the ledger opens on its bottom line; the six lines behind it are a tap away
-  const [ledgerOpen, setLedgerOpen] = useState(false)
   // the balance sheet shows this season's books, or last season's closed ones
   const [sheetWhich, setSheetWhich] = useState<'now' | 'prev'>('now')
   const [relMsg, setRelMsg] = useState<string | null>(null)
@@ -164,10 +162,55 @@ export default function Finances() {
           chart, treasury and earners measured 4.15 screenfuls at 844x390);
           display:contents in portrait, where it is one list top to bottom */}
       <div className="fin-cols"><div className="fin-col">
-      <div className="card bs-cash">
-        <div className="fact-label">{t('finances.cashInBank')}</div>
-        <div className={`bs-cash-amt${club.balance < 0 ? ' neg' : ''}`}>{fmtMoney(club.balance)}</div>
-      </div>
+      {/* ---- THE TOP OF THE PAGE (2.0.0): the bank, what a quiet week does to
+          it, where the money comes from and goes, and the room for wages. The
+          full sheet follows underneath. ---- */}
+      {(() => {
+        const staff = staffWageBill(game)
+        const upkeep = operatingCost(game)
+        const central = weeklyCentral(club)
+        const deals = commercialWeekly(game)
+        const shopLvl = facLevel(game, 'shop')
+        const shop = shopLvl > 0 ? Math.round(shopLvl * 9_000 * (0.6 + (game.fanMood ?? 60) / 100)) : 0
+        const ins: [string, number][] = [['finances.mfDeals', deals], ['finances.mfTv', central], ['finances.mfShop', shop]]
+        const outs: [string, number][] = [['finances.mfWages', wages], ['finances.mfUpkeep', upkeep], ['finances.mfStaff', staff]]
+        const totalIn = deals + central + shop, totalOut = wages + upkeep + staff
+        const net = totalIn - totalOut
+        const top = Math.max(1, ...[...ins, ...outs].map(x => x[1]))
+        const bars = (xs: [string, number][], tone: string) => xs.filter(x => x[1] > 0).map(([k, v]) => (
+          <div className="mf-row" key={k}>
+            <span>{t(k)}</span>
+            <i className="mf-track"><i className={`mf-bar ${tone}`} style={{ width: `${Math.max(3, v / top * 100)}%` }} /></i>
+            <b>{fmtMoney(v)}</b>
+          </div>
+        ))
+        const room = Number.isFinite(userWageBudget(game, club)) ? wageRoom(game, club) : null
+        return (
+          <>
+            <div className="card bs-cash fin-hero">
+              <div className="fact-label">{t('finances.cashInBank')}</div>
+              <div className={`bs-cash-amt${club.balance < 0 ? ' neg' : ''}`}>{fmtMoney(club.balance)}</div>
+              <div className="fin-week">{t(net < 0 ? 'finances.quietLoses' : 'finances.quietMakes')} <b className={net < 0 ? 'bs-neg' : 'bs-pos'}>{fmtMoney(Math.abs(net))}</b></div>
+              <BalanceChart game={game} />
+            </div>
+            <div className="card fin-flow">
+              <div className="mf-head"><b>{t('finances.moneyIn')}</b><b className="bs-pos">{fmtMoney(totalIn)}</b></div>
+              {bars(ins, 'in')}
+              <div className="mf-head"><b>{t('finances.moneyOut')}</b><b className="bs-neg">{fmtMoney(totalOut)}</b></div>
+              {bars(outs, 'out')}
+            </div>
+            {room != null && (
+              <button className="need-row fin-room" onClick={() => setFtab('cap')}>
+                <span className="need-text">
+                  <b>{t(room < 0 ? 'finances.wagesOver' : 'finances.wagesSpare', { amount: fmtWage(Math.abs(room)) })}</b>
+                  {capPosition(game, club.id).cap != null && <span>{t('finances.marqueeFree')}</span>}
+                </span>
+                <span className="need-go">›</span>
+              </button>
+            )}
+          </>
+        )
+      })()}
       {(() => {
         const wb = userWageBudget(game, club)
         const cap = capPosition(game, club.id)
@@ -274,53 +317,6 @@ export default function Finances() {
         )
       })()}
       </div><div className="fin-col">
-      {/* ---- the week ahead ----
-          Every line below is read from the same functions the weekly
-          settlement uses - see weeklyFinance in season.ts - so the bottom line
-          here is the number that will hit the balance on Continue, not an
-          estimate of it, less the one line nobody can know in advance: a home
-          week's gate, which depends on the crowd on the day. The total says
-          so in words ("before gate receipts"). */}
-      <SectionTitle sub={t('finances.weeklyLedgerSub')}>{t('finances.weeklyLedger')}</SectionTitle>
-      <div className="card bs">
-        {(() => {
-          const staff = staffWageBill(game)
-          const upkeep = operatingCost(game)
-          const central = weeklyCentral(club)
-          const deals = commercialWeekly(game)
-          const shopLvl = facLevel(game, 'shop')
-          const shop = shopLvl > 0 ? Math.round(shopLvl * 9_000 * (0.6 + (game.fanMood ?? 60) / 100)) : 0
-          const net = central + deals + shop - wages - staff - upkeep
-          const line = (label: string, amount: number, note?: string) => (
-            <div className="ledger-row" key={label}>
-              <span className="lg-what">{label}{note ? <span className="muted"> {note}</span> : null}</span>
-              <span className="lg-amt">{amount < 0 ? '−' : ''}{fmtMoney(Math.abs(amount))}</span>
-            </div>
-          )
-          return (
-            <>
-              {ledgerOpen && <>
-                {line(t('finances.lgCommercialDeals'), deals, t('finances.lgSlotsSold', { n: SLOTS.filter(x => { const d = game.deals?.[x.id]; return !!d && d.until >= game.season }).length }))}
-                {line(t('finances.lgBroadcast'), central)}
-                {shop > 0 && line(t('finances.lgShop'), shop, t('finances.lgShopLevel', { n: shopLvl }))}
-                {line(t('finances.lgWages'), -wages, t('finances.lgMen', { n: club.players.length }))}
-                {line(t('finances.lgStaff'), -staff)}
-                {line(t('finances.lgUpkeep'), -upkeep)}
-              </>}
-              <div className="ledger-row bs-strong">
-                <span className="lg-what">{t('finances.lgTotal')}</span>
-                <span className={`lg-amt ${net < 0 ? 'bs-neg' : 'bs-pos'}`}>{net < 0 ? '−' : '+'}{fmtMoney(Math.abs(net))}</span>
-              </div>
-              <div className="meta" style={{ marginTop: 6 }}>{t(net >= 0 ? 'finances.paysItsWay' : 'finances.losesMoney')}</div>
-              {/* a full-width row, not an inline chip: the tap floor is 44px (tapsize, geosweep) */}
-              <button className="btn ghost block" style={{ marginTop: 6 }} onClick={() => setLedgerOpen(v => !v)}>
-                {t(ledgerOpen ? 'finances.hideLedgerLines' : 'finances.showLedgerLines')}
-              </button>
-            </>
-          )
-        })()}
-      </div>
-      <BalanceChart game={game} />
       {/* THE TREASURY (user: "should be able to transfer balance into
           transfer money"). The button and the engine read one predicate
           (releaseBlock), so when the move is off the button says why - the
@@ -942,8 +938,7 @@ function BalanceChart({ game }: { game: GameState }) {
 
   return (
     <>
-      <SectionTitle>{t('finances.seasonBalance')}</SectionTitle>
-      <div className="card bal">
+      <div className="card bal" aria-label={t('finances.seasonBalance')}>
         <div className="bal-head">
           <div>
             <div className="bal-cap">{cap}</div>

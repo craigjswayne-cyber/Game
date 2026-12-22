@@ -56,6 +56,7 @@ export default function NewGame() {
   const [clubId, setClubId] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [styleId, setStyleId] = useState('balanced')
+  const [mgr, setMgr] = useState(() => readMgrGender())
   const [challengeId, setChallengeId] = useState<string | null>(null)
   // a Pro challenge laid over the club picked next (1.9.14, prochallenge.ts)
   const [proId, setProId] = useState<ProChallengeId | null>(null)
@@ -184,9 +185,10 @@ export default function NewGame() {
     // The origin tiles (18B's "Your Story") were cut at the user's request:
     // "this feature isnt too much of interest". Every career takes the
     // engine's default coach background.
-    // The pronoun is not asked here any more (v1.5.3): Settings owns it, and
-    // start() takes the device's last answer when nothing is passed.
-    start(club.id, normaliseName(name.trim()), challengeId ?? undefined, undefined, undefined, undefined, seed)
+    // The pronoun is asked on the profile step again (2.0.0), in place of the
+    // card Home used to show, and stamped on the career as answered.
+    start(club.id, normaliseName(name.trim()), challengeId ?? undefined, undefined, undefined, mgr, seed)
+    useStore.getState().setMgrGender(mgr)
     // the Pro challenge goes on before anything else is saved
     // and the letters that quote the board's aim say the aim the sale leaves (QA MAJ-3)
     if (proId) { const g0 = useStore.getState().game; if (g0) { startProChallenge(g0, proId); restampOpeningAim(g0) } }
@@ -432,6 +434,17 @@ export default function NewGame() {
                   const el = e.target
                   setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 250)
                 }} />
+              {/* asked here, once, since 2.0.0: it was a card on Home */}
+              <label className="fact-label" style={{ marginTop: 10, display: 'block' }}>{t('settings.pronoun')}</label>
+              <div className="meta">{t('home.pronounLine')}</div>
+              <div className="btn-row" style={{ marginTop: 8 }} role="group" aria-label={t('settings.pronoun')}>
+                {(['m', 'w'] as const).map(g => (
+                  <button key={g} type="button" className={`btn ghost pronoun-btn${mgr === g ? ' sel' : ''}`} style={{ flex: 1 }}
+                    aria-pressed={mgr === g} onClick={() => setMgr(g)}>
+                    {t(g === 'w' ? 'settings.pronounShe' : 'settings.pronounHe')}
+                  </button>
+                ))}
+              </div>
               <label className="fact-label" style={{ marginTop: 10, display: 'block' }}>{t('wizard.club')}</label>
               <div className="meta">{club.name} · {compLabel(league?.name)}</div>
             </div>

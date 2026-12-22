@@ -58,7 +58,7 @@ try {
   // gets clicked - never the rail again while the veil is up.
   const openJobs = async () => {
     // a World item since round 4 (it was on the manager's menu)
-    await page.click('.bottom-nav button[title="World"]')
+    await page.click('.bottom-nav button[data-group="more"]')
     await page.waitForSelector('.submenu', { timeout: 5000 })
     await page.click('.submenu >> text=Job Centre')
     await page.waitForSelector('text=Vacancies', { timeout: 5000 })

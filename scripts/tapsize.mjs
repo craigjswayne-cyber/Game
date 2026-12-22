@@ -158,13 +158,11 @@ try {
   await check('Inbox reader')
 
   // and the densest screens
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"')
+  await page.click('.bottom-nav button[title="Team"]')
   await page.waitForSelector('.dtable')
   await check('Team')
 
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Tactics')
+  await page.click('.bottom-nav button[title="Tactics"]')
   await page.waitForSelector('.tab-bar')
   await check('Tactics')
   // and its Set Piece tab, where the attacking moves' chips live (1.8.1).
@@ -193,7 +191,7 @@ try {
     await page.keyboard.press('Escape')
   }
 
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Finances')
   await page.waitForTimeout(400)
   await check('Finances')

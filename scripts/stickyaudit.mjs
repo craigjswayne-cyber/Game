@@ -104,17 +104,17 @@ const check = async (name) => {
 }
 
 const club = async (item, label) => {
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click(`.submenu-item >> text=${item}`)
   await check(label)
 }
 const world = async (item, label) => {
-  await page.click('.bottom-nav button[title="World"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click(`.submenu-item >> text=${item}`)
   await check(label)
 }
 const manager = async (item, label) => {
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click(`.submenu-item >> text=${item}`)
   await check(label)
 }
@@ -136,10 +136,9 @@ try {
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
 
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"')
+  await page.click('.bottom-nav button[title="Team"]')
   await page.waitForSelector('.dtable')
-  await page.click('.tab-bar >> text=General Info')
+  await page.click('.tab-bar >> text=Info')
   await page.waitForTimeout(300)
   await check('squad')
   await page.click('.dtable tbody tr >> nth=0')
@@ -151,8 +150,7 @@ try {
   }
   await page.click('.back-btn')
 
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Tactics')
+  await page.click('.bottom-nav button[title="Tactics"]')
   await page.waitForSelector('.tab-bar')
   await check('tactics roles')
 
@@ -163,7 +161,7 @@ try {
     await check(`team report: ${t.toLowerCase()}`)
   }
   await club('Transfer Centre', 'transfers: market')
-  for (const t of ['Deals']) { // Scouting left the Transfer Centre for its own page (page audit, 21 Dec)
+  for (const t of ['Shortlist']) { // Scouting left the Transfer Centre for its own page (page audit, 21 Dec)
     await page.click(`.tab-bar >> text=${t}`)
     await check(`transfers: ${t.toLowerCase()}`)
   }

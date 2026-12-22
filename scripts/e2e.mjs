@@ -189,10 +189,9 @@ try {
   await shot('03-inbox')
 
   // Squad
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"')
+  await page.click('.bottom-nav button[title="Team"]')
   await page.waitForSelector('.dtable')
-  await page.click('.tab-bar >> text=General Info')
+  await page.click('.tab-bar >> text=Info')
   await page.waitForTimeout(300)
   await shot('04-squad')
 
@@ -206,8 +205,7 @@ try {
 
   // Team opens on the team sheet now (25B: "Selection should be the team
   // section"), and the how-we-play screen is plain Tactics.
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"')
+  await page.click('.bottom-nav button[title="Team"]')
   await page.waitForSelector('text=Starting XV')
   await shot('06-selection')
   if (await page.locator('text=In-Form XV').count()) throw new Error('In-Form XV button is back')
@@ -221,8 +219,7 @@ try {
     ok(s.picked >= 15, `Best XV filled the team sheet (${s.picked} shirts named)`)
   }
   await page.waitForTimeout(200)
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Tactics')
+  await page.click('.bottom-nav button[title="Tactics"]')
   await page.waitForSelector('.form-pitch')
   await shot('06-tactics')
   await page.click('.tab-bar >> text=Game Plan')
@@ -282,7 +279,7 @@ try {
   }
 
   // Club submenu -> Team Report
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.waitForSelector('.submenu')
   await shot('06b-club-menu')
   await page.click('.submenu-item >> text=Team Report')
@@ -292,19 +289,19 @@ try {
   await shot('06c-team-report')
 
   // Club submenu -> Medical Centre
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Medical Centre')
   await page.waitForSelector('text=Treatment Room')
   await shot('06d-medical')
 
   // Club submenu -> Club Information (dressing room mood board)
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Club Information')
   await page.waitForSelector('text=Dressing Room')
   await shot('06e-club-info')
 
   // World submenu -> Competitions
-  await page.click('.bottom-nav button[title="World"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.waitForSelector('.submenu')
   await page.click('.submenu-item >> text=Competitions')
   await page.waitForSelector('.dtable')
@@ -318,13 +315,13 @@ try {
   await shot('07b-news')
 
   // Manager submenu -> Profile
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Manager Profile')
   await page.waitForSelector('text=Coaching Specialities')
   await shot('07c-profile')
 
   // Manager submenu -> Save/Load
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Save / Load Game')
   await page.waitForSelector('text=Save Slots')
   await page.click('button.slot-act >> text=/^Save$/ >> nth=0')
@@ -332,13 +329,12 @@ try {
   await shot('07d-saves')
 
   // Club submenu -> Transfers
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Transfer Centre')
-  await page.waitForSelector('text=Scout The Market')
+  await page.waitForSelector('.xfer-d2')
   await shot('08-transfers')
-  await page.click('.tab-bar >> text=Deals')
-  await page.waitForSelector('text=Contract Situations')
-  await shot('08b-deals')
+  await page.click('.tab-bar >> text=Shortlist')
+  await shot('08b-shortlist')
   await page.click('.tab-bar >> text=Market')
 
   // ---- Continue walks the week a day at a time ----
@@ -458,27 +454,27 @@ try {
   }
 
   // Team of the Week (magazine dream team)
-  await page.click('.bottom-nav button[title="World"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Team of the Week')
   await page.waitForSelector('text=DREAM TEAM')
   await shot('12b-dreamteam')
 
   // Scouting Agency world rankings
-  await page.click('.bottom-nav button[title="World"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Scouting Agency')
   await page.waitForSelector('text=Senior Rankings: World')
   await page.click('.tab-bar >> text=Wonderkids')
   await page.waitForSelector('text=Wonderkid Watch: World')
   await shot('12c-agency')
   // the Test rankings live with International Rugby now (1.8.2)
-  await page.click('.bottom-nav button[title="World"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=International Rugby')
   await page.click('.tab-bar >> text=Test Nations')
   await page.waitForSelector('text=Test Rankings: World')
   await shot('12d-nations')
 
   // press room via Club submenu
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Press Room')
   await page.waitForTimeout(400)
   await shot('13-press')
@@ -496,7 +492,7 @@ try {
 
   // ---- and the title screen is still reachable on purpose, which is the only
   // way to start a second career now that a refresh no longer gets you there
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Main Menu')
   await page.waitForSelector('text=Load Career', { timeout: 15000 })
   await page.click('text=Load Career')
@@ -508,7 +504,7 @@ try {
   // then the pre-match hub, the manager, and the wider world
   const rail = await page.evaluate(() =>
     [...document.querySelectorAll('.bottom-nav button')].map(b => b.getAttribute('title')))
-  const wantHead = ['News', 'Home', 'Hub', 'Manager', 'World']
+  const wantHead = ['News', 'Home', 'Team', 'Tactics', 'More']
   const railOk = wantHead.every((t, i) => rail[i] === t)
   console.log(`rail order: ${rail.join(' > ')}`)
   if (!railOk) throw new Error(`rail order wrong: expected ${wantHead.join(', ')}`)
@@ -520,7 +516,7 @@ try {
   // comparing the two can only ever catch overflow, never a snug fit - and with
   // white-space: nowrap there is no overflow to catch. One line of this text is
   // about 22px; a wrap would be 40-plus.
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Main Menu')
   await page.waitForSelector('.continue-tile', { timeout: 15000 })
   const ct = await page.evaluate(() => {

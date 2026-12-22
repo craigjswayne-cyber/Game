@@ -5,19 +5,20 @@ import { useVisitState } from '../visitState'
 import { useStore } from '../../store'
 import { ATTR_KEYS, clubCode, fmtMoney, fmtWage, POS_ORDER, contractYear, type Attrs, type Player, type Pos } from '../../game/model'
 import { fineAttr } from '../../game/attributes'
-import { counterIncomingOffer, freeAgentDemand, freeAgentTerm, renewalDemand, respondToOffer, windowOpen } from '../../game/ai'
+import { counterIncomingOffer, freeAgentDemand, freeAgentTerm, respondToOffer, windowOpen } from '../../game/ai'
 import { R2 } from '../../game/release2'
 import { askingPrice } from '../../game/transferRules'
-import { isDeadlineWeek, openDate, shutDate } from '../../game/window'
-import { LOAN_LENGTHS, LOAN_SHARES, loanHasOption, loanIn, loanMarket, loanTargets, loansIn, MAX_LOANS_IN, type LoanLength } from '../../game/loans'
+import { openDate, windowDays } from '../../game/window'
+import { today } from '../../game/days'
+import { ShortlistRows } from './Scouting'
+import { LOAN_LENGTHS, LOAN_SHARES, loanHasOption, loanIn, loanMarket, loanTargets, type LoanLength } from '../../game/loans'
 import { noteUse } from '../../game/usage'
 import { attrRange, knowledge, persKnown, reportStage, searchKey, seenValue, shownCa } from '../../game/scout'
-import { FormPill, Mark, Nat, PosBadge, SectionTitle, Stars, TwoStep } from '../components'
+import { Mark, Nat, PosBadge, SectionTitle, Stars, TwoStep } from '../components'
 import { attrName, persName, posName, traitName, t, compLabel } from '../../game/i18n'
 import { userWageBudget } from '../../game/grants'
 import { wageRoom } from '../../game/cap'
 import { transferInterest } from '../../game/interest'
-import { Glyph } from '../glyphs'
 import { rowNav, rowNavTr } from '../rowNav'
 import { DataTable, type Col, type SortState } from '../DataTable'
 import { Veil } from '../Veil'
@@ -117,12 +118,10 @@ export default function Transfers() {
   const [msg, setMsg] = useState<{ key: string; text: string } | null>(null)
   // Market, Scouting and Deals. Shortlist became Scouting and Loans moved into
   // the market's filters (owner, 27 Sep 2026)
-  const [xtabRaw, setXtab] = useVisitState<'market' | 'deals'>('xtab', 'market')
-  // SCOUTING IS ONE PAGE (owner, 21 Dec: "Scouting for example should be
-  // together"). The Transfer Centre had a Scouting tab that was a cut-down
-  // copy of the Hub's Scouting page; it is a door to that page now. A visit
-  // remembered on the old tab opens on the market.
-  const xtab: 'market' | 'deals' = xtabRaw === 'deals' ? 'deals' : 'market'
+  const [xtabRaw, setXtab] = useVisitState<string>('xtab', 'market')
+  // TWO TABS (2.0.0): Market and Shortlist. A visit remembered on a tab that
+  // is gone opens on the market.
+  const xtab: 'market' | 'shortlist' = xtabRaw === 'shortlist' ? 'shortlist' : 'market'
   const [page, setPage] = useVisitState('page', 0)
   const PER_PAGE = 10
 
@@ -172,26 +171,25 @@ export default function Transfers() {
       cell: p => { const [lo, hi] = attrRange(game, p, k); return lo === hi ? lo : `${lo}-${hi}` },
     })),
   ]
+  // TWO LINES A ROW (2.0.0): flag and club sit under the name, so the list
+  // fits a phone with room to breathe
   const GENERAL_COLS: Col<Player>[] = [
     posCol,
-    nameCol(p => <>
-      {deal === 'transfer' && p.transferListed && <> <Mark name="tag" color="var(--gold)" title={t('player.transferListed')} /></>}
-      {deal === 'loan' && !listedLoans.has(p.id) ? <span className="muted"> {t('transfers.loanAskTag')}</span> : ''}
-    </>),
+    {
+      id: 'name', head: t('squad.colName'), className: 'name', sort: 'name', ascFirst: true,
+      td: p => ({ title: p.name }),
+      cell: p => <>
+        <span className="xf-name">{initialName(p.name)}
+          {deal === 'transfer' && p.transferListed && <> <Mark name="tag" color="var(--gold)" title={t('player.transferListed')} /></>}
+          {deal === 'loan' && !listedLoans.has(p.id) ? <span className="muted"> {t('transfers.loanAskTag')}</span> : ''}
+        </span>
+        <span className="xf-sub"><Nat code={p.nat} /> {p.clubId ? clubCode(game.clubs[p.clubId]?.short ?? '') : '-'}</span>
+      </>,
+    },
     { id: 'age', head: t('squad.colAge'), align: 'right', sort: 'age', ascFirst: true, cell: p => p.age },
-    { id: 'nat', head: t('squad.colNat'), cell: p => <Nat code={p.nat} /> },
-    // THREE LETTERS (owner, v1.1.17: "make the teams initials or first three
-    // letters of their name be used... so you dont have to scroll right at
-    // all"). clubCode is what the crest draws and the touchline paints; the
-    // search box above still matches the full name.
-    { id: 'club', head: t('transfers.colClub'), td: () => ({ className: 'muted' }), cell: p => (p.clubId ? clubCode(game.clubs[p.clubId]?.short ?? '') : '-') }, // a dash, not the words "Free agent" (1.9.16): they made this the widest column and pushed Value off a phone
-    { id: 'ca', head: t('transfers.colAbility'), sort: 'ca', cell: p => { const ca = shownCa(game, p); return <><Stars ca={ca} />{ca != null && knowledge(game, p) < 95 && !hasSupporter() && <span className="muted">?</span>}</> } },
-    { id: 'form', head: t('transfers.colForm'), align: 'right', sort: 'form', narrowHide: true, cell: p => <FormPill v={p.form} /> },
-    // NO WAGE ASK ON THE LIST (2.0.0, Craig, 21 Dec 2026: "Remove wage ask from
-    // the default transfer list, takes up space and makes it cramped - this
-    // should be a filter"). A free agent has no fee, so his value cell is a
-    // dash and the free agents list has no value column; what he asks is a
-    // filter there, and the figure itself is for the talks.
+    { id: 'ca', head: t('transfers.colAbility'), align: 'right', sort: 'ca', cell: p => { const ca = shownCa(game, p); return <><Stars ca={ca} />{ca != null && knowledge(game, p) < 95 && !hasSupporter() && <span className="muted">?</span>}</> } },
+    // NO WAGE ASK ON THE LIST (2.0.0, Craig, 21 Dec 2026). A free agent has no
+    // fee, so his value cell is a dash; what he asks is a filter.
     ...(league === 'FA' && R2.fixFreeAgent ? [] : [{
       id: 'value', head: t('squad.colValue'), align: 'right', sort: 'value',
       cell: (p: Player) => (faPriced(p) ? <span className="muted">-</span> : fmtMoney(seenValue(game, p))),
@@ -268,41 +266,29 @@ export default function Transfers() {
     ? (setLoanDeal({ id, length: 'season', share: 0.5 }), setMsg(null))
     : go('player', id)
 
+  const room = Number.isFinite(userWageBudget(game, user)) ? fmtWage(Math.max(0, wageRoom(game, user))) : t('finances.noLimit')
+  const open = windowOpen(game.week)
   return (
-    <>
-      <div className="chips" style={{
-        position: 'sticky', top: 0, zIndex: 5, margin: 0, padding: '10px 14px 8px',
-        background: 'color-mix(in srgb, var(--canvas) 92%, transparent)', backdropFilter: 'blur(6px)',
-        borderBottom: '1px solid var(--border)',
-      }}>
-        {/* the window beside the budget (2.0.0, Craig, 21 Dec 22:52: "Window open
-            should be on the same line as budget"), the wage room after them */}
-        <span className="chip">{t('transfers.budget')} <b>{fmtMoney(user.budget)}</b></span>
-        <span className="chip" style={{
-          color: windowOpen(game.week) ? 'var(--text-positive)' : 'var(--text-muted)',
-          fontWeight: 700,
-        }}>
-          {!windowOpen(game.week) ? t('transfers.windowClosed', openDate(game))
-            : t(isDeadlineWeek(game.week) ? 'transfers.deadlineWindow' : 'transfers.windowOpen', shutDate(game))}
-        </span>
-        <span className="chip">{t('transfers.wageRoom')} <b>{Number.isFinite(userWageBudget(game, user)) ? `${fmtWage(Math.max(0, wageRoom(game, user)))}${t('common.perWeek')}` : t('finances.noLimit')}</b></span>
+    <div className="xfer-d2">
+      <div className="stat-three">
+        <div><b className="gold">{fmtMoney(user.budget)}</b><span>{t('transfers.budget')}</span></div>
+        <div><b>{room}</b><span>{t('transfers.wageRoomWk')}</span></div>
+        <div title={open ? undefined : t('transfers.windowClosed', openDate(game))}>
+          <b className={open ? 'good' : ''}>{windowDays(game, today(game))}</b><span>{t(open ? 'transfers.daysLeft' : 'transfers.daysToOpen')}</span>
+        </div>
       </div>
 
       <div className="tab-bar">
         <button className={xtab === 'market' ? 'active' : ''} onClick={() => setXtab('market')}>{t('transfers.tabMarket')}</button>
-        <button className={xtab === 'deals' ? 'active' : ''} onClick={() => setXtab('deals')}>{t('transfers.tabDeals')}</button>
+        <button className={xtab === 'shortlist' ? 'active' : ''} onClick={() => setXtab('shortlist')}>{t('transfers.shortlist')}</button>
       </div>
-      <button className="btn ghost block xfer-scouting" onClick={() => go('scouting')}>
-        <Glyph name="scout" /> {t('transfers.openScouting')} ›
-      </button>
 
-      {xtab === 'deals' && (() => {
-        const committed = new Set((game.preContracts ?? []).map(pc => pc.playerId))
-        const expiring = user.players
-          .map(id => game.players[id])
-          .filter(Boolean)
-          .filter(p => p.contractEnds <= game.season || (p.wantsDeal ?? 0) > 0)
-          .sort((a, b) => b.ca - a.ca)
+      {xtab === 'shortlist' && (game.shortlist.length
+        ? <ShortlistRows onOpen={id => go('player', id)} />
+        : <div className="muted" style={{ padding: 14 }}>{t('transfers.shortlistEmpty')}</div>)}
+
+      {/* agreed deals waiting on the window, shown only when there are some */}
+      {xtab === 'market' && (() => {
         const waiting = (game.pendingDeals ?? [])
           .filter(d => d.myClubId === game.userClubId && game.players[d.playerId])
           .map(d => ({ d, p: game.players[d.playerId] }))
@@ -312,43 +298,6 @@ export default function Transfers() {
           .filter(Boolean)
         return (
           <>
-            <SectionTitle sub={t('transfers.contractSituationsSub')}>{t('transfers.contractSituations')}</SectionTitle>
-            {expiring.length === 0 && (
-              <div className="muted" style={{ padding: 14 }}>
-                {t('transfers.nothingUrgent')}
-              </div>
-            )}
-            {expiring.map(p => {
-              const gazumped = committed.has(p.id)
-              const demand = renewalDemand(p)
-              return (
-                <div key={p.id} className="row-item" {...rowNav(() => go('player', p.id))}
-                  style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', borderBottom: '1px solid var(--border)', cursor: 'pointer' }}>
-                  <PosBadge pos={p.pos} />
-                  {/* THE NAME GIVES WAY, NOT THE VERDICT. "signed elsewhere"
-                      is the whole point of the row and it was free to wrap to
-                      two lines behind a long name on a narrow phone. */}
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</div>
-                    <div className="muted" style={{ fontSize: '0.75rem' }}>
-                      {t('transfers.dealLine', { age: p.age, wage: fmtWage(p.wage), demand: fmtWage(demand), morale: p.morale.toFixed(0) })}
-                    </div>
-                  </div>
-                  {p.retiring
-                    ? <span className="chip" style={{ borderColor: 'var(--danger)', color: 'var(--danger)', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 }}>{t('transfers.retiring')}</span>
-                    : gazumped
-                    ? <span className="chip" style={{ borderColor: 'var(--danger)', color: 'var(--danger)', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 }}>{t('transfers.signedElsewhere')}</span>
-                    : (p.wantsDeal ?? 0) > 0
-                      ? <span className="chip" style={{ borderColor: 'var(--gold)', fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 }}>{t('transfers.wantsADeal')}</span>
-                      : <span className="chip" style={{ fontWeight: 700, whiteSpace: 'nowrap', flexShrink: 0 }}>{t('transfers.expiring')}</span>}
-                </div>
-              )
-            })}
-            {expiring.length > 0 && (
-              <div className="muted" style={{ padding: '8px 14px', fontSize: '0.75rem' }}>
-                {t('transfers.renewNote')}
-              </div>
-            )}
             {/* AGREED AND WAITING ON THE WINDOW (1.9.19): a sale agreed while it
                 is shut leaves the man in the squad until it opens, and this
                 was the screen a manager looked on to find out why */}
@@ -391,7 +340,6 @@ export default function Transfers() {
           </>
         )
       })()}
-
 
       {xtab === 'market' && offers.length > 0 && (
         <>
@@ -488,48 +436,29 @@ export default function Transfers() {
       })()}
 
       {xtab === 'market' && <>
-      {/* "120 found (best 120)" said the cap twice and paid for it in width:
-          the device matrix clipped "tap to bid" clean off at 360px. Once. */}
-      <SectionTitle sub={deal === 'loan'
-        ? t('transfers.loanMarketSub2', { n: results.length, have: loansIn(game, user), max: MAX_LOANS_IN })
-        : t('transfers.marketSub', { n: results.length === 120 ? t('transfers.best120') : results.length })}>
-        {t(deal === 'loan' ? 'transfers.loanMarket' : 'transfers.scoutTheMarket')}
-      </SectionTitle>
-      {/* NO EVERYONE / FREE AGENTS SWITCH (Craig, 17 Dec): the list is everyone,
-          free agents included; "Free agents only" is a filter in the sheet. */}
-      {/* ---- six filters, two tidy rows, nothing bigger than it needs to be ----
-          These controls were three different sizes: a flex-grow search box, a
-          116px select whose label "All positions" did not fit inside it, and
-          four equal-flex controls below. Different heights and a clipped label
-          read as boxes overlapping each other (user: "the filters below scout
-          the market are to big in box size that they overlap"). Both rows are
-          .filter-line now, so every control is the same height and divides its
-          row equally, and every resting label is the filter's own name - short
-          enough to fit, and it reads as a placeholder, which is what an unset
-          filter is. */}
-      {/* ---- ONE ROW, THEN A SHEET (1.8.0) ----
-          Owner, 26 Sep 2026, circling the four rows of dropdowns and chips:
-          "tidy this section up. Make it so its a filter and you select what
-          you want to see". The name search stays on the page because it is
-          the one thing typed every time; every other filter lives in a sheet
-          behind one button that says how many are on, and the columns are a
-          single View menu. */}
       <div className="filter-line">
         <input className="inline-input" placeholder={t('transfers.nameOrClub')} aria-label={t('transfers.nameOrClub')} value={query}
           onChange={e => { setQuery(e.target.value); setPage(0) }}
-          style={{ flex: '2 1 0' }} />
+          style={{ flex: '1 1 0' }} />
         <button className={`inline-input filter-btn${activeFilters ? ' on' : ''}`} onClick={() => setFiltersOpen(true)}>
           {activeFilters ? t('search.filtersOn', { n: activeFilters }) : t('search.filters')}
         </button>
-        <select className="inline-input" aria-label={t('search.view')} value={view} onChange={e => setView(e.target.value as SearchView)}>
-          {SEARCH_VIEWS.map(v => <option key={v} value={v}>{t(`search.view_${v}`)}</option>)}
-        </select>
+      </div>
+      <div className="deal-two">
+        {(['transfer', 'loan'] as const).map(k => (
+          <button key={k} data-deal={k} aria-pressed={deal === k} className={deal === k ? 'on' : ''}
+            onClick={() => { setDeal(k); setPage(0) }}>{t(k === 'transfer' ? 'transfers.buy' : 'transfers.loan')}</button>
+        ))}
       </div>
       {filtersOpen && (
         <Veil onClose={() => setFiltersOpen(false)} boxClassName="modal filter-sheet">
           <div className="grab" />
           <h3>{t('search.filters')}</h3>
           <div className="fs-grid">
+            <label htmlFor="fs-view">{t('search.view')}</label>
+            <select id="fs-view" className="inline-input" value={view} onChange={e => setView(e.target.value as SearchView)}>
+              {SEARCH_VIEWS.map(v => <option key={v} value={v}>{t(`search.view_${v}`)}</option>)}
+            </select>
             <label htmlFor="fs-deal">{t('search.deal')}</label>
             <select id="fs-deal" className="inline-input" value={deal} onChange={e => { setDeal(e.target.value as 'transfer' | 'loan'); setPage(0) }}>
               <option value="transfer">{t('search.dealTransfer')}</option>
@@ -657,6 +586,6 @@ export default function Transfers() {
       </>}
       <AdSlot place="transfers-foot" />
       <div className="spacer" />
-    </>
+    </div>
   )
 }

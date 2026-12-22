@@ -75,7 +75,7 @@ try {
   })
   ok(hurtNames.length === 4, `four men are in the treatment room (${hurtNames.join(', ')})`)
 
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Medical Centre')
   await page.waitForSelector('text=Treatment Room')
   const before = await page.locator('main').innerText()

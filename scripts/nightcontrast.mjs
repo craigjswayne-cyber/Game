@@ -197,13 +197,13 @@ async function look(label) {
 }
 
 const hub = async (item, label) => {
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click(`.submenu-item >> text=${item}`)
+  if (item === 'Team' || item === 'Tactics') await page.click(`.bottom-nav button[title="${item}"]`)
+  else { await page.click('.bottom-nav button[data-group="more"]'); await page.click(`.submenu-item >> text=${item}`) }
   await look(label)
 }
 const world = async (item, label) => {
-  await page.click('.bottom-nav button[title="World"]')
-  await page.click(`.submenu-item >> text=${item}`)
+  if (item === 'Team' || item === 'Tactics') await page.click(`.bottom-nav button[title="${item}"]`)
+  else { await page.click('.bottom-nav button[data-group="more"]'); await page.click(`.submenu-item >> text=${item}`) }
   await look(label)
 }
 

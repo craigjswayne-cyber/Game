@@ -145,8 +145,7 @@ try {
 
   // ---- 2. an empty team sheet, then kick off ------------------------------
   await step('empty sheet', async () => {
-  await tap('.bottom-nav button[title="Hub"]')
-  await tap('.submenu-item >> text="Team"')
+  await tap('.bottom-nav button[title="Team"]')
   await page.waitForSelector('.xv-split', { timeout: 8000 })
   // tap a slot twice to open the picker, then Clear Slot, for every XV row
   let cleared = 0
@@ -207,7 +206,7 @@ try {
 
   // ---- 5. saves --------------------------------------------------------
   await step('saves', async () => {
-  await tap('.bottom-nav button[title="Manager"]')
+  await tap('.bottom-nav button[data-group="more"]')
   await tap('.submenu-item >> text=Save / Load Game')
   await page.waitForTimeout(900)
   const slots = await page.locator('.card button, .btn').count()
@@ -222,7 +221,7 @@ try {
 
   // ---- 6 and 7. money and contracts, with hostile numbers ----------------
   await step('money', async () => {
-  await tap('.bottom-nav button[title="Hub"]')
+  await tap('.bottom-nav button[data-group="more"]')
   await tap('.submenu-item >> text=Transfer Centre')
   await page.waitForTimeout(900)
   // The Transfers screen's own tab is deals and expiring contracts, not a market
@@ -269,16 +268,15 @@ try {
   }
 
   // and the same treatment on one of your OWN men, where the wage box lives
-  await tap('.bottom-nav button[title="Hub"]')
-  await tap('.submenu-item >> text="Team"')
+  await tap('.bottom-nav button[title="Team"]')
   await page.waitForTimeout(700)
-  await tap('.tab-bar >> text=General Info')
+  await tap('.tab-bar >> text=Info')
   await page.waitForTimeout(400)
   const mine = page.locator('.dtable tbody tr').first()
   if (await mine.count()) {
     await mine.click().catch(() => {})
     await page.waitForTimeout(600)
-    const talks = page.locator('.btn', { hasText: 'Open Contract Talks' })
+    const talks = page.locator('.pp-talks')
     if (await talks.count()) {
       await talks.first().click().catch(() => {})
       await page.waitForTimeout(500)
@@ -307,13 +305,13 @@ try {
   // ---- 8. every screen, twice, both orientations -------------------------
   await step('navigation', async () => {
   const MENUS = [
-    ['Hub', ['Tactics', 'Team', 'Team Report', 'Training & Staff', 'Medical Centre',
+    ['More', ['Team Report', 'Training & Staff', 'Medical Centre',
       'Fixtures & Results', 'Finances', 'Transfer Centre', 'Academy',
       'Club Infrastructure', 'Club Information']],
-    ['Manager', ['Manager Profile', 'Press Room', 'Manager Legacy',
+    ['More', ['Manager Profile', 'Press Room', 'Manager Legacy',
       "The Manager's Handbook", 'Save / Load Game']],
     // the Job Centre is a World item since round 4
-    ['World', ['Job Centre']],
+    ['More', ['Job Centre']],
   ]
   for (const size of [{ width: 412, height: 732 }, { width: 844, height: 390 }]) {
     await page.setViewportSize(size)

@@ -27,6 +27,7 @@
   "importHintGo": "Import a backup"
  },
  "nav": {
+  "more": "More",
   "sideLabel": "Game menu",
   "news": "News",
   "home": "Home",
@@ -76,6 +77,8 @@
   "wire": "News"
  },
  "groups": {
+  "youAndGame": "You and game",
+  "club": "Club",
   "scouting": "Scouting",
   "about": "About & legal",
   "academy": "Academy",
@@ -418,11 +421,24 @@
   "handoverTitle": "The Play Store app is changing",
   "handoverBody": "The next update turns this into a full app, and your careers will not move across on their own. Back them up now: Saves, then Export, and keep the file. The new version has Import on its title screen.",
   "handoverLater": "Later",
-  "handoverGo": "Back up now"
+  "handoverGo": "Back up now",
+  "needsYou": "Needs you",
+  "actRead": "Read",
+  "actOpen": "Open",
+  "actPick": "Pick",
+  "fsStep": "Pre-season, step {n} of {of}",
+  "matchPrep": "Match prep",
+  "inDays": "in {n} days",
+  "today": "today",
+  "tomorrow": "tomorrow",
+  "wageRoomWk": "Wage room /wk",
+  "sideHome": "Home",
+  "sideAway": "Away",
+  "neutral": "Neutral"
  },
  "squad": {
   "tabSelection": "Selection",
-  "tabGeneral": "General info",
+  "tabGeneral": "Info",
   "tabStats": "Stats",
   "tabGameTime": "Game time",
   "tabContracts": "Contracts",
@@ -488,12 +504,13 @@
   "statusRotationDesc_f": "In and out of the side, and she knows it. Roughly every other week.",
   "statusSquadDesc_f": "Cover and a bench shirt. A quarter of the matches keeps her happy.",
   "statusProspectDesc_f": "Learning her trade. A handful of appearances a season is progress.",
-  "statusFringeDesc_f": "She has been told where she stands. She expects nothing and may want out."
+  "statusFringeDesc_f": "She has been told where she stands. She expects nothing and may want out.",
+  "chipMatches": "Matches"
  },
  "selection": {
   "startingXV": "Starting XV",
   "bestXV": "Best XV",
-  "tapTwo": "tap two to swap",
+  "tapTwo": "Tap two players to swap",
   "moving": "moving {player}",
   "emptySlot": "empty slot",
   "tapToSelect": "- tap to select -",
@@ -548,7 +565,9 @@
   "pfAttack": "Runs the Attack",
   "pfCulture": "Sets the Standards",
   "pickAnybody_f": "Pick anybody: the shirt takes her position",
-  "untouched_w": "Your assistant picked this side and won't update it. Change a shirt and it's your team."
+  "untouched_w": "Your assistant picked this side and won't update it. Change a shirt and it's your team.",
+  "colRtg": "Rtg",
+  "colFit": "Fit"
  },
  "fixtures": {
   "tapReport": "Tap a played match to read its report here",
@@ -731,7 +750,10 @@
   "v2B_cards": "Most cards",
   "v2B_teamTries": "Most team tries",
   "v2B_defence": "Best defence",
-  "v2Sub_rating": {"one": "At least {n} game", "other": "At least {n} games"},
+  "v2Sub_rating": {
+   "one": "At least {n} game",
+   "other": "At least {n} games"
+  },
   "v2NoStats": "The leaders appear after the first round.",
   "v2Fixtures": "Fixtures and results",
   "v2CutPlayoffsAcc": "Play-offs, winner goes up, runner-up to the relegation play-off"
@@ -1157,8 +1179,14 @@
   "spPredictable": "They call the same moves week after week. Their set piece can be read.",
   "keyMen": "The men who matter: {names}.",
   "keyMen_f": "The women who matter: {names}.",
-  "legendTheirs": {"one": "{player}, a {club} legend with {n} appearance for us, is in their squad.", "other": "{player}, a {club} legend with {n} appearances for us, is in their squad."},
-  "legendStaff": {"one": "{player}, a {club} legend with {n} appearance for us, is on their coaching staff.", "other": "{player}, a {club} legend with {n} appearances for us, is on their coaching staff."},
+  "legendTheirs": {
+   "one": "{player}, a {club} legend with {n} appearance for us, is in their squad.",
+   "other": "{player}, a {club} legend with {n} appearances for us, is in their squad."
+  },
+  "legendStaff": {
+   "one": "{player}, a {club} legend with {n} appearance for us, is on their coaching staff.",
+   "other": "{player}, a {club} legend with {n} appearances for us, is on their coaching staff."
+  },
   "coach_stubborn": "Their dugout plays its own game whoever is in front of it.",
   "coach_analyst": "Their dugout studies our recent matches and sets up against our habits.",
   "coach_reactive": "Their dugout changes things from the touchline once the match is on.",
@@ -1887,7 +1915,13 @@
   "planAside": "This sets the plan ({plan}) aside: it will be judged on the first half.",
   "planAsideEarly": "This sets the plan ({plan}) aside before it has had a half, so it cannot be judged.",
   "momoTitleMatch": "The bar is possession so far. The gold needle is momentum: who has had the better of the last few minutes, and it jumps on a try, a turnover or a line break. The white mark is where play is on the pitch.",
-  "injUncontestedOpp": "Scrums are uncontested from here: {team} have nobody left trained for the front row. Your own bench is not the reason."
+  "injUncontestedOpp": "Scrums are uncontested from here: {team} have nobody left trained for the front row. Your own bench is not the reason.",
+  "kickConOne": "{n} con",
+  "kickCon": "{n} cons",
+  "kickPenOne": "{n} pen",
+  "kickPen": "{n} pens",
+  "kickDgOne": "{n} drop goal",
+  "kickDg": "{n} drop goals"
  },
  "camp": {
   "tab": "Country",
@@ -1903,7 +1937,10 @@
   "f_defenceDesc": "Tighter in defence, a little less in attack.",
   "set": "Set for this window. You can change it any time before the Test.",
   "none": "Nothing chosen yet: the side turns up on the union's usual routine.",
-  "opensIn": {"one": "The next camp opens in {n} day. Choose its focus then.", "other": "The next camp opens in {n} days. Choose its focus then."},
+  "opensIn": {
+   "one": "The next camp opens in {n} day. Choose its focus then.",
+   "other": "The next camp opens in {n} days. Choose its focus then."
+  },
   "noneLeft": "No more camps this season.",
   "staffTitle": "{nat} coaching team",
   "staffSub": "Three assistants, paid for by the union. A better badge lifts that part of the side's game in every Test. One change a post each season.",
@@ -1969,12 +2006,21 @@
   "title": "The Test, beyond the score",
   "ranking": "World ranking",
   "rankNo": "No. {n}",
-  "rankUp": {"one": "up {n} place", "other": "up {n} places"},
-  "rankDown": {"one": "down {n} place", "other": "down {n} places"},
+  "rankUp": {
+   "one": "up {n} place",
+   "other": "up {n} places"
+  },
+  "rankDown": {
+   "one": "down {n} place",
+   "other": "down {n} places"
+  },
   "rankSame": "no change",
   "pts": "{pts} pts",
   "union": "Union confidence",
-  "debuts": {"one": "First cap: {names}.", "other": "First caps: {names}."},
+  "debuts": {
+   "one": "First cap: {names}.",
+   "other": "First caps: {names}."
+  },
   "capMilestone": "{name} won a {n}th cap."
  },
  "natwin": {
@@ -2303,7 +2349,10 @@
   "retrainTitle": "Retraining",
   "retrainSub": "a new position is never a sure thing",
   "retrainAs": "Retrain as",
-  "retrainStart": {"one": "Start ({n} week)", "other": "Start ({n} weeks)"},
+  "retrainStart": {
+   "one": "Start ({n} week)",
+   "other": "Start ({n} weeks)"
+  },
   "retrainStop": "Stop",
   "retrainProgress": "Learning {pos_k}: week {done} of {of}",
   "retrainNone": "Nobody is retraining.",
@@ -2349,7 +2398,6 @@
   "planRule_f": "Any senior-squad player. A planned player works her own programme instead of the squad session: the matching specialist coach and the Training Paddock make it bite more often, players of 23 and under take in the most, and one below her potential gains a rating point each summer. {cap} places: two, plus one for each level of your assistant's badge, plus one if you came up as a coach, plus one for each level of the Training Paddock above 3.",
   "searchName": "Search by name",
   "unitAll": "All",
-  "unitFwd": "Forwards",
   "unitBack": "Backs",
   "noMatch": "Nobody matches that search.",
   "roomLots": "Plenty of room to grow",
@@ -2444,8 +2492,8 @@
   "mentorsNone": "Nobody in the squad is {age} or over.",
   "leadershipN": "Leadership {n}",
   "capsN": {
-    "one": "{n} cap",
-    "other": "{n} caps"
+   "one": "{n} cap",
+   "other": "{n} caps"
   },
   "hasOneKid": "Already mentors one: both would learn at three-quarter speed.",
   "mentorHasTwo": "Already mentors two, the most anyone can take.",
@@ -2581,7 +2629,13 @@
   "loanCostLine_f": "Your share of her wage: {wage}/wk",
   "scoutsReportSub_w": "her verdict. Tap a name for more",
   "loanMarketSub2": "{n} available. On loan now: {have} of {max}",
-  "loanAskTag": "(not offered)"
+  "loanAskTag": "(not offered)",
+  "wageRoomWk": "Wage room /wk",
+  "daysLeft": "Days left",
+  "daysToOpen": "Days to opening",
+  "shortlistEmpty": "Nobody on the shortlist yet. Add a player from his profile.",
+  "buy": "Buy",
+  "loan": "Loan"
  },
  "objectives": {
   "youth": "Blood the academy: 6+ academy starts",
@@ -2711,7 +2765,10 @@
   "balWeekShort": "Wk {w}",
   "balSinceStart": "{delta} since the season began",
   "balAria": "Cash in the bank by week: {start} at the start, {end} in week {w}, lowest {low}.",
-  "balRed": {"one": "In the red for {n} week this season", "other": "In the red for {n} weeks this season"},
+  "balRed": {
+   "one": "In the red for {n} week this season",
+   "other": "In the red for {n} weeks this season"
+  },
   "capNoCap": "No cap in this division",
   "capEmbargo": "Transfer embargo: over the cap two years running",
   "capOver": "{amount}/wk over the cap",
@@ -2816,7 +2873,20 @@
   "treasuryRedNow": "This takes the accounts {red} into the red. The board will not like it.",
   "treasuryRedSoon": "Within eight weeks the accounts are about {red} in the red. The board will not like it.",
   "treasuryMoveAnyway": "Move {amount} anyway",
-  "treasuryMovedRed": "{step} moved. Transfer budget {budget}. The board have noted the accounts heading {red} into the red."
+  "treasuryMovedRed": "{step} moved. Transfer budget {budget}. The board have noted the accounts heading {red} into the red.",
+  "quietLoses": "A week with no home match loses",
+  "quietMakes": "A week with no home match makes",
+  "moneyIn": "Money in each week",
+  "moneyOut": "Money out",
+  "wagesSpare": "{amount} a week spare for wages",
+  "wagesOver": "{amount} a week over the wage budget",
+  "marqueeFree": "Marquee players don’t count",
+  "mfDeals": "Commercial deals",
+  "mfTv": "Broadcast",
+  "mfShop": "Club shop",
+  "mfWages": "Player wages",
+  "mfUpkeep": "Upkeep",
+  "mfStaff": "Staff"
  },
  "club": {
   "tabClub": "The club",
@@ -3254,7 +3324,10 @@
   "submitBid": "Submit Bid",
   "signFreeAgent": "Sign Free Agent",
   "faLength": "Length of the deal",
-  "faYears": {"one": "{n} season", "other": "{n} seasons"},
+  "faYears": {
+   "one": "{n} season",
+   "other": "{n} seasons"
+  },
   "faAsks": "Asks {wage}/wk",
   "faSignAsking": "Sign at the asking wage ({wage}/wk)",
   "moraleSuperb": "Superb",
@@ -3453,7 +3526,10 @@
   "hintWhistle_f": "Referees find her at the breakdown more often than most.",
   "hintLine": "Can be caught out of position when the defence is stretched.",
   "hintWind": "Reads the wind at the tee better than most. A blowing day bothers him less.",
-  "hintWind_f": "Reads the wind at the tee better than most. A blowing day bothers her less."
+  "hintWind_f": "Reads the wind at the tee better than most. A blowing day bothers her less.",
+  "tabNotes": "Notes",
+  "talksShort": "Talks",
+  "allAttrs": "All"
  },
  "challenges": {
   "sapiac": "Sauvez Sapiac",
@@ -3886,7 +3962,10 @@
   "infCrowdVal": "about {n} on a good day",
   "infNow": "Now",
   "infNext": "Next",
-  "infCostWeeks": {"one": "{cost} · {n} week", "other": "{cost} · {n} weeks"},
+  "infCostWeeks": {
+   "one": "{cost} · {n} week",
+   "other": "{cost} · {n} weeks"
+  },
   "infNothing": "Nothing to speak of",
   "infOurEstate": "Our estate",
   "infRankLine": "{sum}/{max} · {ord} of {n} in the league",
@@ -4123,14 +4202,20 @@
   "sbFirstHalf": "First half",
   "sbSecondHalf": "Second half",
   "closeOne": "1 point in it",
-  "closePoints": {"one": "{n} point in it", "other": "{n} points in it"},
+  "closePoints": {
+   "one": "{n} point in it",
+   "other": "{n} points in it"
+  },
   "leadLevel": "All square",
   "leadNow": "{team} lead",
   "kickDrop": "Drop goal",
   "kickCon": "Conversion",
   "kickPen": "Penalty",
   "tightCall": "Tight call",
-  "finaleOn": {"one": "Both sides going for it: last minute", "other": "Both sides going for it: {n} minutes left"},
+  "finaleOn": {
+   "one": "Both sides going for it: last minute",
+   "other": "Both sides going for it: {n} minutes left"
+  },
   "skipFinale": "Close finish. Tap Skip again to go to full time",
   "halfTime": "Half time",
   "halfTimeShort": "HT",
@@ -4299,12 +4384,27 @@
   "whyManager": "{manager} walked out of one for the other",
   "whyHistory": "too many meetings that mattered",
   "legendAppsSubj": "A club legend: {player}",
-  "legendApps": {"one": "{player} has made {apps} appearance for {club}, and the supporters' trust have made it official: club legend.", "other": "{player} has made {apps} appearances for {club}, and the supporters' trust have made it official: club legend."},
+  "legendApps": {
+   "one": "{player} has made {apps} appearance for {club}, and the supporters' trust have made it official: club legend.",
+   "other": "{player} has made {apps} appearances for {club}, and the supporters' trust have made it official: club legend."
+  },
   "legendRecordSubj": "A club legend: {player}",
-  "legendRecord": {"one": "A club record: {apps} appearance in the shirt. {player} goes into the club's book of legends.", "other": "A club record: {apps} appearances in the shirt. {player} goes into the club's book of legends."},
-  "statApps": {"one": "appearance", "other": "appearances"},
-  "statTries": {"one": "try", "other": "tries"},
-  "statPts": {"one": "point", "other": "points"},
+  "legendRecord": {
+   "one": "A club record: {apps} appearance in the shirt. {player} goes into the club's book of legends.",
+   "other": "A club record: {apps} appearances in the shirt. {player} goes into the club's book of legends."
+  },
+  "statApps": {
+   "one": "appearance",
+   "other": "appearances"
+  },
+  "statTries": {
+   "one": "try",
+   "other": "tries"
+  },
+  "statPts": {
+   "one": "point",
+   "other": "points"
+  },
   "recApps": "appearances",
   "recTries": "tries",
   "recPts": "points",
@@ -4336,15 +4436,24 @@
   "stakeReturn_hostile": "Your old club {club}: you left them for another job, and they have not forgotten.",
   "stakeReturn_jeer": "Your old club {club}: the people who sacked you will be watching.",
   "legendBackSubj": "A legend returns: {player}",
-  "legendBack": {"one": "{player}, {apps} appearance in your colours and one of the club's legends, is in the {club} squad this week. The crowd will applaud the name, and then want it beaten.", "other": "{player}, {apps} appearances in your colours and one of the club's legends, is in the {club} squad this week. The crowd will applaud the name, and then want it beaten."},
+  "legendBack": {
+   "one": "{player}, {apps} appearance in your colours and one of the club's legends, is in the {club} squad this week. The crowd will applaud the name, and then want it beaten.",
+   "other": "{player}, {apps} appearances in your colours and one of the club's legends, is in the {club} squad this week. The crowd will applaud the name, and then want it beaten."
+  },
   "legendCoachSubj": "A legend on the other bench",
-  "legendCoach": {"one": "{player}, {apps} appearance for this club and one of its legends, is on the {club} coaching staff now. Expect a warm welcome for the name and a game plan that knows this club inside out.", "other": "{player}, {apps} appearances for this club and one of its legends, is on the {club} coaching staff now. Expect a warm welcome for the name and a game plan that knows this club inside out."},
+  "legendCoach": {
+   "one": "{player}, {apps} appearance for this club and one of its legends, is on the {club} coaching staff now. Expect a warm welcome for the name and a game plan that knows this club inside out.",
+   "other": "{player}, {apps} appearances for this club and one of its legends, is on the {club} coaching staff now. Expect a warm welcome for the name and a game plan that knows this club inside out."
+  },
   "anTitle": "Champions of the {comp}.",
   "anCup": "{comp} winners.",
   "anUp": "Promoted to the {comp}.",
   "anDown": "Relegated from the {comp}.",
   "anBigWin": "A {us}-{them} thrashing of {opp}.",
-  "anFarewell": {"one": "{player} retired after {apps} appearance.", "other": "{player} retired after {apps} appearances."},
+  "anFarewell": {
+   "one": "{player} retired after {apps} appearance.",
+   "other": "{player} retired after {apps} appearances."
+  },
   "anLegend": "{player} became a club legend.",
   "anRecord": "{player} broke the club {rec_k} record.",
   "anLgRecord": "{player} set a new {comp} season {rec_k} record.",
@@ -5101,11 +5210,20 @@
  "news": {
   "scoutRecSubj": "{scout_k} on {player}: {grade_k}",
   "scoutRec": "{player}, {age}, {pos_k} {at_k}.\n\n\"{body_k}{growth_k}\"",
-  "scoutRecsSubj": {"one": "{scout_k}: a verdict on {n} more name", "other": "{scout_k}: verdicts on {n} more names"},
+  "scoutRecsSubj": {
+   "one": "{scout_k}: a verdict on {n} more name",
+   "other": "{scout_k}: verdicts on {n} more names"
+  },
   "scoutRecs": "More names, with the department's verdict on each:\n\n{rows_ll}",
   "scoutRecRow": "{player}, {age}, {pos_k} {at_k}: {grade_k}.",
-  "scoutMonthlyRecSubj": {"one": "Word from {scout}: {n} week to go", "other": "Word from {scout}: {n} weeks to go"},
-  "scoutMonthlyRec": {"one": "{weeksIn} weeks on the road. Brief: {brief_k} {where_k}.\n\nNew name: {player}, {age}, {pos_k} {at_k}. First verdict: {grade_k}. Names so far: {found}. Report in {n} week.", "other": "{weeksIn} weeks on the road. Brief: {brief_k} {where_k}.\n\nNew name: {player}, {age}, {pos_k} {at_k}. First verdict: {grade_k}. Names so far: {found}. Report in {n} weeks."},
+  "scoutMonthlyRecSubj": {
+   "one": "Word from {scout}: {n} week to go",
+   "other": "Word from {scout}: {n} weeks to go"
+  },
+  "scoutMonthlyRec": {
+   "one": "{weeksIn} weeks on the road. Brief: {brief_k} {where_k}.\n\nNew name: {player}, {age}, {pos_k} {at_k}. First verdict: {grade_k}. Names so far: {found}. Report in {n} week.",
+   "other": "{weeksIn} weeks on the road. Brief: {brief_k} {where_k}.\n\nNew name: {player}, {age}, {pos_k} {at_k}. First verdict: {grade_k}. Names so far: {found}. Report in {n} weeks."
+  },
   "atNoClub": "without a club",
   "dealOff": "The window is open, but the deal for {name} has fallen through. {why}",
   "koHatTrickSubj": "Hat-trick in the {comp} {stage_k}: {player}",
@@ -5301,9 +5419,15 @@
    "other": "{who} back in training"
   },
   "backInTraining": "Available for selection again: {men_l}.",
-  "backInTrainingV2Subj": {"one": "{who} is fit again", "other": "{who} fit again"},
+  "backInTrainingV2Subj": {
+   "one": "{who} is fit again",
+   "other": "{who} fit again"
+  },
   "backInTrainingV2": "The physios have signed off: {men_l}.",
-  "backInTrainingV3Subj": {"one": "{who} returns to full training", "other": "{who} return to full training"},
+  "backInTrainingV3Subj": {
+   "one": "{who} returns to full training",
+   "other": "{who} return to full training"
+  },
   "backInTrainingV3": "Back with the main group this week: {men_l}.",
   "rustyMan": {
    "one": "{name} ({pos}), rusty for {n} week",
@@ -5693,8 +5817,8 @@
   "crisisCover": "The physio's board makes grim reading at {unit_k}: {fit} fit of {all} on the books.{out_k}\nYour assistant has loan cover lined up if you want it: {cover}.",
   "depthShortSubj": "Short at {pos_k}",
   "depthShort": {
-    "one": "We're down to {n} fit at {pos_k}.",
-    "other": "We're down to {n} fit at {pos_k}."
+   "one": "We're down to {n} fit at {pos_k}.",
+   "other": "We're down to {n} fit at {pos_k}."
   },
   "depthShortNoneSubj": "Nobody fit at {pos_k}",
   "depthShortNone": "We have nobody fit at {pos_k}.",
@@ -6300,7 +6424,10 @@
   "natFormHurt": "INJURED",
   "natFormPush": "PUSHING FOR A PLACE",
   "natFormRow": "{player} ({pos}, {club}): form {form}",
-  "natFormHurtRow": {"one": "{player} ({pos}, {club}): back in {n} week", "other": "{player} ({pos}, {club}): back in {n} weeks"},
+  "natFormHurtRow": {
+   "one": "{player} ({pos}, {club}): back in {n} week",
+   "other": "{player} ({pos}, {club}): back in {n} weeks"
+  },
   "closedChampionsSubj": "Champions, and staying put",
   "closedChampions": "{club} are champions. There is no promotion from this league: every league in the women's game is closed, and a club reaches the top flight by licence, not by winning the division below. The title, the prize money and a stronger hand with the board are what the season was worth. The same clubs start again next season.",
   "barKept": "{kept} win the relegation play-off {hi}-{lo} and keep their Premier Division place. {stay} stay down",
@@ -6541,9 +6668,15 @@
   "capFineSubj": "Salary cap: the club is fined",
   "capFine": "{club} finished the season {over}/wk over the {cap}/wk salary cap. The league fine the club {fine} and put it on notice: breach it again next season and the punishment is a transfer embargo. Two players can be named marquee and taken out of the calculation, and academy players never counted.",
   "capWarnSubj": "Salary cap: {over}/wk over",
-  "capWarn": {"one": "The wage bill is {over}/wk over the {cap}/wk salary cap, and the league audits it in {n} week. A first breach is a fine of about {fine}; a second in a row is a transfer embargo. Sell, release or loan out to get under, or name two marquee men while the window is open.", "other": "The wage bill is {over}/wk over the {cap}/wk salary cap, and the league audits it in {n} weeks. A first breach is a fine of about {fine}; a second in a row is a transfer embargo. Sell, release or loan out to get under, or name two marquee men while the window is open."},
+  "capWarn": {
+   "one": "The wage bill is {over}/wk over the {cap}/wk salary cap, and the league audits it in {n} week. A first breach is a fine of about {fine}; a second in a row is a transfer embargo. Sell, release or loan out to get under, or name two marquee men while the window is open.",
+   "other": "The wage bill is {over}/wk over the {cap}/wk salary cap, and the league audits it in {n} weeks. A first breach is a fine of about {fine}; a second in a row is a transfer embargo. Sell, release or loan out to get under, or name two marquee men while the window is open."
+  },
   "capWarnEmbargoSubj": "Salary cap: an embargo is coming",
-  "capWarnEmbargo": {"one": "The wage bill is {over}/wk over the {cap}/wk salary cap, and the league audits it in {n} week. The club breached it last season: a second breach is a fine of about {fine} and a transfer embargo for next season. Sell, release or loan out to get under, or name two marquee men while the window is open.", "other": "The wage bill is {over}/wk over the {cap}/wk salary cap, and the league audits it in {n} weeks. The club breached it last season: a second breach is a fine of about {fine} and a transfer embargo for next season. Sell, release or loan out to get under, or name two marquee men while the window is open."},
+  "capWarnEmbargo": {
+   "one": "The wage bill is {over}/wk over the {cap}/wk salary cap, and the league audits it in {n} week. The club breached it last season: a second breach is a fine of about {fine} and a transfer embargo for next season. Sell, release or loan out to get under, or name two marquee men while the window is open.",
+   "other": "The wage bill is {over}/wk over the {cap}/wk salary cap, and the league audits it in {n} weeks. The club breached it last season: a second breach is a fine of about {fine} and a transfer embargo for next season. Sell, release or loan out to get under, or name two marquee men while the window is open."
+  },
   "deputationSubj": "The senior players ask for a meeting",
   "deputation": "A group of senior players come into the office and shut the door. Polite, but blunt. {a} and {b} have been left to drift, and they want to know who is in charge. Deal with both in the {room_k} and win on Saturday, and that should be the end of it.",
   "deputationNamedSubj": "{player} asks for a meeting",
@@ -7363,7 +7496,10 @@
   "moraleLow": "{player} has gone quiet around the training ground and is not enjoying the rugby. An arm round the shoulder in the office would not go amiss.",
   "formSlumpSubj": "{player}'s form is dipping",
   "formSlump": "{player}'s last few match ratings have been heading the wrong way. Time for a quiet word, a rest, or both.",
-  "trainInjury_f": {"one": "{player} came off the training paddock holding it: {injury_k}. The physio wants a week on it, so she misses the next one.", "other": "{player} came off the training paddock holding it: {injury_k}. The physio has her down for about {n} weeks, so she is out of your reckoning until then."},
+  "trainInjury_f": {
+   "one": "{player} came off the training paddock holding it: {injury_k}. The physio wants a week on it, so she misses the next one.",
+   "other": "{player} came off the training paddock holding it: {injury_k}. The physio has her down for about {n} weeks, so she is out of your reckoning until then."
+  },
   "trainInjury": {
    "one": "{player} came off the training paddock holding it: {injury_k}. The physio wants a week on it, so he misses the next one.",
    "other": "{player} came off the training paddock holding it: {injury_k}. The physio has him down for about {n} weeks, so he is out of your reckoning until then."
@@ -8480,17 +8616,32 @@
   "recallNotYours": "He is not yours to recall.",
   "recallNotYours_f": "She is not yours to recall.",
   "recallNotOut": "{player} is not out on loan.",
-  "recallTooSoon": { "one": "{player} has only just got there. The feeder club want a few games out of him before you change your mind. Give it {n} more week.", "other": "{player} has only just got there. The feeder club want a few games out of him before you change your mind. Give it {n} more weeks." },
+  "recallTooSoon": {
+   "one": "{player} has only just got there. The feeder club want a few games out of him before you change your mind. Give it {n} more week.",
+   "other": "{player} has only just got there. The feeder club want a few games out of him before you change your mind. Give it {n} more weeks."
+  },
   "loanSentBack": "The loan is over. {player} goes back to {club} today.",
-  "sendBackTooSoon": {"one": "{club} lent {player} to play, not for a week. Give it {n} more week before ending the loan.", "other": "{club} lent {player} to play, not for a week. Give it {n} more weeks before ending the loan."},
-  "recallTooSoon_f": { "one": "{player} has only just got there. The feeder club want a few games out of her before you change your mind. Give it {n} more week.", "other": "{player} has only just got there. The feeder club want a few games out of her before you change your mind. Give it {n} more weeks." },
+  "sendBackTooSoon": {
+   "one": "{club} lent {player} to play, not for a week. Give it {n} more week before ending the loan.",
+   "other": "{club} lent {player} to play, not for a week. Give it {n} more weeks before ending the loan."
+  },
+  "recallTooSoon_f": {
+   "one": "{player} has only just got there. The feeder club want a few games out of her before you change your mind. Give it {n} more week.",
+   "other": "{player} has only just got there. The feeder club want a few games out of her before you change your mind. Give it {n} more weeks."
+  },
   "recallDone": "{player} reports back to training in the morning.",
   "riftSettled": "That rift has already settled.",
   "riftTried": "You had them in this week already. Give it seven days.",
   "riftHealed": "Handshakes. {a} and {b} will play together.",
   "riftFailed": "{a} would not shake on it, and the whole squad knows you tried.",
-  "facApprovedShared": { "one": "Approved. The board put up {board} and the club {club}. About {n} week to build.", "other": "Approved. The board put up {board} and the club {club}. About {n} weeks to build." },
-  "facApprovedOwn": { "one": "Approved. {club} released. About {n} week to build.", "other": "Approved. {club} released. About {n} weeks to build." },
+  "facApprovedShared": {
+   "one": "Approved. The board put up {board} and the club {club}. About {n} week to build.",
+   "other": "Approved. The board put up {board} and the club {club}. About {n} weeks to build."
+  },
+  "facApprovedOwn": {
+   "one": "Approved. {club} released. About {n} week to build.",
+   "other": "Approved. {club} released. About {n} weeks to build."
+  },
   "noSuchPlayer": "No such player.",
   "alreadyInTestSquad": "{player} is already in a Test squad.",
   "notQualified": "{player} is not qualified for this squad.",
@@ -8639,7 +8790,10 @@
   "signTodayAt": "{name}'s camp say no, but they'd sign today at {counter}/wk.",
   "proAcademy": "Academy Only: no player comes in from outside. Your academy is the only way.",
   "proNoFunds": "Not during this Pro challenge: the purse is the purse.",
-  "signsFreeFor": {"one": "{name} signs on a free transfer: {wage}/wk for {n} season.", "other": "{name} signs on a free transfer: {wage}/wk for {n} seasons."},
+  "signsFreeFor": {
+   "one": "{name} signs on a free transfer: {wage}/wk for {n} season.",
+   "other": "{name} signs on a free transfer: {wage}/wk for {n} seasons."
+  },
   "jokerKept": "{name} signs a full contract: {wage}/wk until the summer of {year}.",
   "signsUntil": "{name} signs until {year} ({wage}/wk).",
   "overCap_f": "Those terms would put the club {over}/wk over the {cap}/wk salary cap. Free up room, or name her a marquee player.",
@@ -10527,12 +10681,30 @@
   "erasTitle": "Eras",
   "erasSub": "Told when a job ends, and every fifth season",
   "eraSoFar": "so far",
-  "builtSeasons": {"one": "{n} season", "other": "{n} seasons"},
-  "builtCups": {"one": "{n} trophy", "other": "{n} trophies"},
-  "builtUp": {"one": "{n} promotion", "other": "{n} promotions"},
-  "builtDown": {"one": "{n} relegation", "other": "{n} relegations"},
-  "builtGrads": {"one": "{n} academy debut", "other": "{n} academy debuts"},
-  "builtCapped": {"one": "{n} capped", "other": "{n} capped"},
+  "builtSeasons": {
+   "one": "{n} season",
+   "other": "{n} seasons"
+  },
+  "builtCups": {
+   "one": "{n} trophy",
+   "other": "{n} trophies"
+  },
+  "builtUp": {
+   "one": "{n} promotion",
+   "other": "{n} promotions"
+  },
+  "builtDown": {
+   "one": "{n} relegation",
+   "other": "{n} relegations"
+  },
+  "builtGrads": {
+   "one": "{n} academy debut",
+   "other": "{n} academy debuts"
+  },
+  "builtCapped": {
+   "one": "{n} capped",
+   "other": "{n} capped"
+  },
   "builtFee": "Biggest fee: {fee} ({player})",
   "eraIntl": "Academy internationals",
   "eraPlayer": "Greatest player",
@@ -10797,10 +10969,16 @@
   "verdict_settled": "Nothing to fix: the room was already settled and ready to go."
  },
  "story": {
-  "grad": {"one": "Came through your academy at {club} in {season}: {n} appearance since.", "other": "Came through your academy at {club} in {season}: {n} appearances since."},
+  "grad": {
+   "one": "Came through your academy at {club} in {season}: {n} appearance since.",
+   "other": "Came through your academy at {club} in {season}: {n} appearances since."
+  },
   "gradNew": "Came through your academy at {club} in {season}.",
   "gradTest": "Came through your academy at {club} in {season}, and on to Test rugby.",
-  "record": {"one": "Your record signing, {fee} in {season}: {n} appearance since.", "other": "Your record signing, {fee} in {season}: {n} appearances since."},
+  "record": {
+   "one": "Your record signing, {fee} in {season}: {n} appearance since.",
+   "other": "Your record signing, {fee} in {season}: {n} appearances since."
+  },
   "recordGone": "Your record signing, {fee} in {season}.",
   "captain": "Your captain at {club}.",
   "legend": "A {club} legend since {season}.",
@@ -10825,7 +11003,10 @@
  "tp": {
   "era": "Turning points",
   "season": "The turning point",
-  "run": {"one": "Unbeaten in {n} match in a row, the longest run of your career.", "other": "Unbeaten in {n} matches in a row, the longest run of your career."},
+  "run": {
+   "one": "Unbeaten in {n} match in a row, the longest run of your career.",
+   "other": "Unbeaten in {n} matches in a row, the longest run of your career."
+  },
   "low": "Lost {us}-{them} to {opp}, the worst defeat of the era. The next season was better.",
   "signing": "Signed {player} for {fee}, the biggest fee of the era."
  },

@@ -156,24 +156,25 @@ async function sweep(label, { night, systemScheme }) {
     // Since 1.9.14 the ledger holds no field either (its status opens a sheet
     // of buttons), so it too is measured for the record and reports none.
     for (const [where, menu, item, ...then] of [
-      ['the leadership card and selection', 'Hub', 'Team'],
-      ['the game-time ledger', 'Hub', 'Team', '.tab-bar >> text=Game Time'],
-      ['the mentoring picker', 'Hub', 'Training & Staff'],
-      ['the medical search', 'Hub', 'Medical Centre'],
-      ['the transfer filters', 'Hub', 'Transfer Centre'],
-      ['the handbook search', 'Manager', "The Manager's Handbook"],
+      ['the leadership card and selection', '', 'Team'],
+      ['the game-time ledger', '', 'Team', '.tab-bar >> text=Stats', '[data-stats="gametime"]'],
+      ['the mentoring picker', 'More', 'Training & Staff'],
+      ['the medical search', 'More', 'Medical Centre'],
+      ['the transfer filters', 'More', 'Transfer Centre'],
+      ['the handbook search', 'More', "The Manager's Handbook"],
     ]) {
-      await page.click(`.bottom-nav button[title="${menu}"]`)
-      await page.waitForSelector('.submenu-item', { timeout: 8000 })
-      await page.click(`.submenu-item >> text=${item}`)
+      if (menu) {
+        await page.click(`.bottom-nav button[title="${menu}"]`)
+        await page.waitForSelector('.submenu-item', { timeout: 8000 })
+        await page.click(`.submenu-item >> text=${item}`)
+      } else await page.click(`.bottom-nav button[title="${item}"]`)
       await page.waitForTimeout(600)
       for (const sel of then) { await page.click(sel); await page.waitForTimeout(300) }
       report(where, await measure())
     }
 
     // and the tactics dropdowns, a tab across from Selection
-    await page.click('.bottom-nav button[title="Hub"]')
-    await page.click('.submenu-item >> text=Tactics')
+    await page.click('.bottom-nav button[title="Tactics"]')
     await page.waitForSelector('.tab-bar', { timeout: 8000 })
     for (const tab of ['Roles', 'Set Piece']) {
       if (!(await page.locator(`.tab-bar >> text=${tab}`).count())) continue
@@ -190,7 +191,8 @@ async function sweep(label, { night, systemScheme }) {
     // fields: the manager's name, the mentoring search, the transfer filters'
     // two and the handbook search. Losing any one of those screens drops below.
     console.log(`  ${measured} controls measured across the sweep`)
-    ok(measured >= 5, `the sweep reached the game's fields (${measured} measured, floor 5)`)
+    // four since 2.0.0: the Transfer Centre's View menu moved into its filter sheet
+    ok(measured >= 4, `the sweep reached the game's fields (${measured} measured, floor 4)`)
   } finally {
     await page.close()
   }

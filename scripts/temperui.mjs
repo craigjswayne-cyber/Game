@@ -44,6 +44,7 @@ async function openPlayer(page, id) {
   await page.evaluate(pid => { const s = window.rugbyStore.getState(); s.go('player', pid) }, id)
   await page.waitForTimeout(700)
   // the temper card only: the 1.9.0 Character card wears its look (traitcard tests that one)
+  await page.locator('.pp-tabs button', { hasText: 'Notes' }).click().catch(() => {})
   return page.evaluate(() => document.querySelector('.temper-card:not(.char-card)')?.innerText ?? null)
 }
 

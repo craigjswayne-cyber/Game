@@ -245,7 +245,7 @@ for (const c of CONFIGS) {
   }
   // the bottom-nav menus
   await go('home')
-  for (const g of ['hub', 'manager', 'world']) {
+  for (const g of ['more']) {
     try {
       await page.click(`.bottom-nav button[data-group=${g}]`)
       await page.waitForSelector('.submenu-item', { timeout: 3000 })

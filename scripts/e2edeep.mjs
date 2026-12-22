@@ -82,25 +82,25 @@ try {
   await page.click('.back-btn')
 
   // club information: era records, dressing room, record books after 12 years
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Club Information')
   await page.waitForSelector('text=DRESSING ROOM', { timeout: 10000 })
   await shotScrolled('deep-03-club')
 
   // world: test rankings with movement, roll of honour, hall of fame
-  await page.click('.bottom-nav button[title="World"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=International Rugby')
   await page.click('.tab-bar >> text=Test Nations')
   await page.waitForSelector('text=Test Rankings: World', { timeout: 10000 })
   await shotScrolled('deep-04-nations')
-  await page.click('.bottom-nav button[title="World"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Roll of Honour')
   await page.waitForTimeout(600)
   await shotScrolled('deep-05-history')
 
   // manager: profile with 12 seasons of trophies and badges
   // the systems built in the 8-batch, seen in a twelve-season career
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Club Infrastructure')
   await page.waitForSelector('text=Facilities', { timeout: 10000 })
   await shot('deep-06-infrastructure')
@@ -108,26 +108,27 @@ try {
   await page.waitForSelector('text=League Estates')
   await shot('deep-06b-league-estates')
 
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Training & Staff')
   await page.click('.tab-bar >> text=Staff')
   await page.waitForSelector('text=Backroom Staff', { timeout: 10000 })
   await shot('deep-07-staff')
 
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Transfer Centre')
-  await page.click('.xfer-scouting') // the Scouting tab is a door to the one Scouting page now (page audit, 21 Dec)
+  await page.click('.bottom-nav button[data-group="more"]')
+  await page.click('.submenu-item >> text=Scouting') // the Scouting tab is a door to the one Scouting page now (page audit, 21 Dec)
   await page.waitForSelector('.section-title >> text=Scouting', { timeout: 10000 }) // the heading is t('transfers.commissionedSearch'), which reads "Scouting" now
   await shot('deep-08-scout-report')
 
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Manager Profile')
   await page.waitForTimeout(600)
   // FP surface: the challenge (live or conquered) must show on the profile
   await page.waitForSelector('text=Sauvez Sapiac', { timeout: 10000 })
   // Finances with a season's worth of history: the chips and the balance graph
   // should share a row in landscape, which week one can never show
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Finances')
   // a board decision waiting opens the page on The Board tab (ffdbde4 moved
   // money asks to the board), and the deep save always has one pending, so
@@ -135,7 +136,7 @@ try {
   await page.click('.tab-bar >> text=Finances')
   await page.waitForSelector('text=Top Earners', { timeout: 10000 })
   await shot('deep-10-finances')
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Manager Profile')
   await page.waitForTimeout(600)
 
@@ -147,7 +148,7 @@ try {
     await shot('deep-09-decisions')
   }
   await shotScrolled('deep-06-profile')
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Manager Legacy')
   await page.waitForTimeout(600)
   await shotScrolled('deep-07-legacy')

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { genderOf } from '../../game/gender'
 import { isDeadlineWeek } from '../../game/window'
 import { useStore } from '../../store'
@@ -14,9 +14,9 @@ import { OBJECTIVE_DEFS } from '../../game/objectives'
 import { dreamNote, dreamPct, dreamState, dreamTitle } from '../../game/dream'
 import { matchStakes, seasonTentpoles } from '../../game/stakes'
 import { huntLine } from '../../game/living'
-import { CrestT, SectionTitle } from '../components'
+import { SectionTitle } from '../components'
 import { InboxList } from './Inbox'
-import { formGuide, grudgeBetween, grudgeReason, fxDate, type Fixture, type GameState } from '../../game/model'
+import { fixtureDayOff, fmtMoney, fmtWage, formGuide, grudgeBetween, grudgeReason, fxDate, type Fixture, type GameState } from '../../game/model'
 import { natRankOrder } from '../../game/natrank'
 import { ord, t, compLabel } from '../../game/i18n'
 import { AdSlot } from '../AdSlot'
@@ -32,6 +32,10 @@ import { acc } from '../accent'
 import { FirstSteps } from '../FirstSteps'
 import { HomeSide } from '../HomeSide'
 import { useTablet } from '../tablet'
+import { MatchHero } from '../MatchHero'
+import { userWageBudget } from '../../game/grants'
+import { wageRoom } from '../../game/cap'
+import { today } from '../../game/days'
 
 
 /**
@@ -121,6 +125,8 @@ export default function Home() {
   // further down. Now the Test takes the hero and the club match is one line
   // under it, saying who has it.
   const testFx = natFixtureThisWeek(game)
+  // days to kick-off, from the day Continue has reached
+  const daysToGo = fx ? Math.max(0, (fx.week - game.week) * 7 + 5 + (fx.midweek ? -3 : fixtureDayOff(fx.id)) - today(game)) : 0
 
   // hub widgets: form pips, the board and the fans. The pips sort by week
   // inside formGuide - see its comment for the W W W W W screenshot this
@@ -129,31 +135,7 @@ export default function Home() {
   const recent = formGuide(game, club.id)
 
   const desk = buildDesk(game)
-  // shown on the first Home this device opens, and marked seen as it is
-  // shown, so the next visit is the dashboard alone
-  const [firstHint] = useState(() => !dismissed('rm-first-hint'))
-  useEffect(() => { if (firstHint) dismiss('rm-first-hint') }, [firstHint])
   const hook = weekHook(game, fx)
-  // ASKED, NOT ASSUMED (1.9.12). Player report from a women's career: "the
-  // app assumes I am male as a manager". The choice has lived in Settings
-  // since v1.5.3 and still does, but a career started on "he" without being
-  // asked, and nothing said the setting was there. So Home asks once, until
-  // either button is pressed here or in Settings. A save that has never had
-  // it chosen, on a device that has never answered, is asked - which takes
-  // in a career already under way from before this card existed.
-  //
-  // EVERY CAREER, NOT EVERY DEVICE (1.9.13, owner: "make sure the he/she
-  // shows for the mens manager too as they can be male/female if a women
-  // manages a mens team"). The card also stood down once the DEVICE had ever
-  // answered, so a woman who chose She in one career, or a tester who tried
-  // the women's game first, was never asked in the next one: the new men's
-  // career just took the last answer. The manager is a fact about the career,
-  // so each career asks once, the device's last answer already on as the
-  // default. It changes only how the game talks about and to the manager:
-  // a men's world is still men (i18n.ts, the `_w` axis, subjectprobe.ts).
-  const askPronoun = !game.pronounSet
-  const setMgrGender = useStore(s => s.setMgrGender)
-
   // the country desk tile, shared with the out-of-work Home: a national coach
   // between clubs still has Tests to run (1.9.14)
   const countryTile = game.natTeam && (() => {
@@ -247,33 +229,6 @@ export default function Home() {
 
   const body = (
     <>
-      {/* THE FIRST THREE WEEKS TELL YOU WHAT THE GAME IS.
-          Found in the studio audit: nothing teaches the core loop. The tutorial
-          is one dismissible panel, and a new manager lands on a dashboard of
-          board confidence, fan mood, objectives, money and mail with no way to
-          know which of it is a job and which is a readout. One line, for three
-          weeks of a first season, then it is gone for good. */}
-      {/* ONCE (1.9.2, owner: "show once then move hints to a question
-          mark"): the first Home a device sees, then never again (FirstHint) */}
-      {askPronoun && (
-        <div className="card pronoun-card" role="group" aria-label={t('settings.pronoun')}>
-          <b>{t('settings.pronoun')}</b>
-          <div className="meta" style={{ marginTop: 2 }}>{t('home.pronounLine')}</div>
-          <div className="btn-row" style={{ marginTop: 8 }}>
-            {(['m', 'w'] as const).map(g => (
-              <button key={g} className="btn ghost pronoun-btn" style={{ flex: 1 }}
-                onClick={() => setMgrGender(g)}>
-                {t(g === 'w' ? 'settings.pronounShe' : 'settings.pronounHe')}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      {game.season === 0 && game.mgr.m === 0 && firstHint && (
-        <div className="first-hint">
-          <b>{t('home.hintBold')}</b> {t('home.hintRest')}
-        </div>
-      )}
       {/* THE DESK (1.8.2, game/desk.ts): what holds the week first, then the
           match, then one line each on the rest of the club, then Continue.
 
@@ -285,7 +240,12 @@ export default function Home() {
           other card is a compact tile in the status grid below it, each still
           a button to the door it always opened, and the gold edge is kept for
           the hero while something waits on him (Desk.tsx). */}
-      <DeskCard desk={desk} hero match={testFx ? (
+      <DeskCard desk={desk} hero step={<FirstSteps />} shelf={tillOpen() && (
+        <button className="card store-card" onClick={() => go('supporter')}>
+          <div className="store-word">{t('home.storeLabel')}</div>
+          <div className="store-sub">{t('home.storeSub')} ›</div>
+        </button>
+      )} match={testFx ? (
         <div className="desk-match" data-desk-test {...rowNav(() => go('country'))} style={{ borderLeftColor: 'var(--gold)' }}>
           <div className="desk-mhead">
             <div className="meta" style={{ textTransform: 'uppercase', letterSpacing: 1, fontSize: '0.6875rem' }}>
@@ -306,52 +266,28 @@ export default function Home() {
           )}
         </div>
       ) : fx ? (
-        <div className="desk-match" {...rowNav(() => go(assistants ? 'country' : 'squad'))} style={{
-          borderLeftColor: assistants ? 'var(--border-strong)' : game.clubs[fx.homeId === club.id ? fx.awayId : fx.homeId]?.colors[0] ?? 'var(--gold)',
-        }}>
-          <div className="desk-mhead">
-            <div className="meta" style={{ textTransform: 'uppercase', letterSpacing: 1, fontSize: '0.6875rem' }}>
-              {t(assistants ? 'home.assistantMatch' : 'home.nextMatch')} · {compLabel(comp?.name) ?? (fx.compId === 'fr' ? t('common.clubFriendly') : '')}{fx.stage ? ` · ${stageName(fx.stage)}` : ''}
-            </div>
-            {/* the run the club is on, which had a card of its own with the hook */}
-            {hook.streak && <span className="chip" style={{ fontWeight: 700, color: hook.winless ? 'var(--text-negative)' : undefined }}>{hook.streak}</span>}
-          </div>
-          {/* a class, not an inline font-size: inline wins over any media query,
-              so portrait could not shrink this and "Northampton v La Rochelle"
-              lost 20px off the end of the opponent's name at 412px */}
-          <h3 className="fx-line">
-            <CrestT g={game} teamId={fx.homeId} size={20} />{teamShort(game, fx.homeId)} {t('common.v')} <CrestT g={game} teamId={fx.awayId} size={20} />{teamShort(game, fx.awayId)}
-          </h3>
-          <div className="meta">
-            {fx.venue?.name ?? game.clubs[fx.homeId]?.stadium ?? t('common.neutralVenue')} · {fxDate(game.season, fx)}
-            {fx.venue ? t('home.atNeutral') : fx.homeId === club.id ? t('home.atHome') : t('home.atAway')}
-          </div>
-          {/* why this week matters, which had that card too */}
-          {hook.hook && <div className="desk-hook"><b>{hook.hook}</b></div>}
-          {/* WHAT THIS MATCH MEANS. The engine has always known - the table
-              maths, the boardroom, the grudge, the man one try short of fifty -
-              and never said it at the one moment it lands. One line, the loudest
-              true thing, and nothing at all when there is nothing to say. */}
-          {isThisWeek && (() => {
-            const bill = matchStakes(game, fx)
-            return bill ? (
-              <div className="desk-stakes">{bill}</div>
-            ) : null
-          })()}
-          {/* the analyst's one line on them, this week only (oppreport.ts) */}
-          {desk.match?.analyst && (
-            <div className="meta desk-analyst">{deskText(desk.match.analyst)}</div>
-          )}
-          {(assistants || !isThisWeek) && (
-            <div className="muted" style={{ marginTop: 6 }}>
-              {assistants ? t('home.assistantTakesIt') : t('home.noMatchWeek')}
-            </div>
-          )}
-        </div>
+        <MatchHero
+          door={rowNav(() => go(assistants ? 'country' : 'squad'))}
+          kicker={[assistants ? t('home.assistantMatch') : '', fxDate(game.season, fx), compLabel(comp?.name) ?? (fx.compId === 'fr' ? t('common.clubFriendly') : ''), fx.stage ? stageName(fx.stage) : ''].filter(Boolean).join(' · ')}
+          home={{ club: game.clubs[fx.homeId], name: teamShort(game, fx.homeId), where: t(fx.venue ? 'home.neutral' : 'home.sideHome') }}
+          away={{ club: game.clubs[fx.awayId], name: teamShort(game, fx.awayId), where: t(fx.venue ? 'home.neutral' : 'home.sideAway') }}
+          line={`${fx.venue?.name ?? game.clubs[fx.homeId]?.stadium ?? t('common.neutralVenue')} · ${daysToGo === 0 ? t('home.today') : daysToGo === 1 ? t('home.tomorrow') : t('home.inDays', { n: daysToGo })}`}
+          button={t('home.matchPrep')} />
       ) : <BlankWeek hook={hook} />} />
-      {/* the first season's checklist, under the week's business and above
-          the readouts, until it is done or skipped (firststeps.ts) */}
-      <FirstSteps />
+      <div className="home-three">
+        <button className="home-tile" data-tile="budget" onClick={() => go('finances')}>
+          <b className="ht-v gold">{fmtMoney(club.budget)}</b>
+          <span className="ht-s">{t('transfers.budget')}</span>
+        </button>
+        <button className="home-tile" data-tile="wageroom" onClick={() => go('finances')}>
+          <b className="ht-v">{Number.isFinite(userWageBudget(game, club)) ? fmtWage(Math.max(0, wageRoom(game, club))) : t('finances.noLimit')}</b>
+          <span className="ht-s">{t('home.wageRoomWk')}</span>
+        </button>
+        <button className="hub-widget home-tile" data-w="board" onClick={() => go('report')}>
+          <b className="ht-v">{Math.round(club.boardConfidence)}</b>
+          <label className="ht-s">{t('home.wBoard')}</label>
+        </button>
+      </div>
       <div className="card-grid home-tiles" ref={tilesRef}>
       {/* The Championship panel, in whichever game this career is in: the id and
           the window both differ between the two, and naming the men's flat meant
@@ -394,24 +330,22 @@ export default function Home() {
           Test, the world ranking, the union's confidence - and on a Test week
           the card says plainly that this Saturday is your country's, with the
           assistant minding any club fixture. */}
+      {/* what this week means, which the match card carried until 2.0.0 */}
+      {!testFx && fx && (() => {
+        const bill = isThisWeek ? matchStakes(game, fx) : null
+        const note = assistants ? t('home.assistantTakesIt') : !isThisWeek ? t('home.noMatchWeek') : null
+        if (!hook.hook && !hook.streak && !bill && !desk.match?.analyst && !note) return null
+        return (
+          <button className="home-tile wide" data-tile="match" onClick={() => go('fixtures')}>
+            <span className="ht-l">{t('home.nextMatch')}{hook.streak ? ` · ${hook.streak}` : ''}</span>
+            {hook.hook && <span className="ht-s desk-hook"><b>{hook.hook}</b></span>}
+            {bill && <span className="ht-s desk-stakes">{bill}</span>}
+            {desk.match?.analyst && <span className="ht-s desk-analyst">{deskText(desk.match.analyst)}</span>}
+            {note && <span className="ht-s">{note}</span>}
+          </button>
+        )
+      })()}
       {countryTile}
-      {/* THE STORE, above the Dream because that is where the owner asked for
-          it (27 Aug) and because the Dream is the only other card on this
-          screen that is about the save rather than about this week. Everything
-          else here is a job: the fixture, the deadlines, the objectives, the
-          press. A shelf is not a job, so it does not get a badge, it never
-          counts anything, and it sits at the top precisely so it can be
-          ignored on the way past rather than met three taps down inside
-          Finances when somebody finally goes looking.
-
-          The row is tillOpen() like every purchase surface in the game, so the
-          web build renders nothing at all here - the card cannot appear on a
-          page with no bridge, which is the promise storeprobe holds. */}
-      {/* The word, and one line under it. It was the word alone (owner,
-          v1.1.4: 'just "STORE", nothing else') until a friend of his could not
-          find it (v1.2.5: "this needs to be more obvious - and an 'Upgrade
-          your team' next to store"). The line says what the shelf is FOR, in
-          the player's language; the store itself still does the explaining. */}
       {/* THE OLD PLAY APP IS BEING REPLACED (v1.2.9). Its saves live in
           Chrome and the new app cannot see them, so anyone the site can tell
           is inside the old wrapper is asked, once, to back up before they
@@ -425,12 +359,6 @@ export default function Home() {
             <button className="btn gold" style={{ flex: 1.6 }} onClick={() => go('saves')}>{t('home.handoverGo')}</button>
           </div>
         </div>
-      )}
-      {tillOpen() && (
-        <button className="card store-card" onClick={() => go('supporter')}>
-          <div className="store-word">{t('home.storeLabel')}</div>
-          <div className="store-sub">{t('home.storeSub')} ›</div>
-        </button>
       )}
       {/* THE DESK'S ROWS, ONE TILE EACH (1.9.0): the season, the money, the
           tactics, the dressing room, the youngsters and the thread still to
@@ -449,13 +377,6 @@ export default function Home() {
           ))}
         </b>
         <span className="ht-s">{recent.length ? t('home.lastMatches', { n: recent.length }) : t('home.seasonAheadShort')}</span>
-      </button>
-      <button className="hub-widget home-tile" data-w="board" onClick={() => go('report')}>
-        <label className="ht-l">{t('home.wBoard')}</label>
-        {/* rule 4: a key number renders in text-primary - colour belongs on
-            the delta beside it, never on the figure itself */}
-        <b className="ht-v">{Math.round(club.boardConfidence)}%</b>
-        <span className="ht-s">{t('home.confidence')}</span>
       </button>
       <button className="hub-widget home-tile" data-w="fans" onClick={() => go('club', club.id)}>
         <label className="ht-l">{t('home.wFans')}</label>

@@ -50,7 +50,7 @@ try {
   await page.waitForSelector('.bottom-nav', { timeout: 20000 })
 
   // a player at another club, so the bid flow is offered at all
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Transfer Centre')
   await page.waitForSelector('.dtable .name', { timeout: 10000 })
   await page.click('.dtable tr .name')
