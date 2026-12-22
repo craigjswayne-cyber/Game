@@ -4130,6 +4130,8 @@
   "kickCon": "Conversion",
   "kickPen": "Penalty",
   "tightCall": "Tight call",
+  "finaleOn": {"one": "Both sides going for it: last minute", "other": "Both sides going for it: {n} minutes left"},
+  "skipFinale": "Close finish. Tap Skip again to go to full time",
   "halfTime": "Half time",
   "halfTimeShort": "HT",
   "buildAttack": "{team} on the attack",

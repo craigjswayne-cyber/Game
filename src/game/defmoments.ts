@@ -21,9 +21,9 @@
  *   knockon    a knock-on that ends an attack in the opposition 22 or over
  *              the line. Not every knock-on: only one that costs a chance.
  *
- * Key shows the biggest: held up (as before), and a try-saver, an interception
- * or a turnover in the last ten minutes of a close match. Extended shows all of
- * them, the knock-ons only there.
+ * Key shows the biggest: held up (as before), and a try-saver, an interception,
+ * a turnover or a knock-on in the last ten minutes of a close match (the
+ * knock-on from 21 Dec, world/match/finale.ts). Extended shows all of them.
  *
  * Every rule looks at most two lines past the moment, the same reach as the
  * attack's own highlight, so the 3D page (which builds a moment two lines short
@@ -143,16 +143,16 @@ export function defMomentAt(events: MatchEvent[], i: number, homeId: string): De
 }
 
 /** the last ten minutes within a converted try (as highlight/build.ts lateAndClose) */
-function lateClose(events: MatchEvent[], i: number): boolean {
+export function lateClose(events: MatchEvent[], i: number): boolean {
   const e = events[i], before = events[i - 1] ?? e
   return !!e && e.min >= 70 && Math.abs(before.homeScore - before.awayScore) <= 7
 }
 
 /** Does this moment come on at Key? Held up always; a try-saver, an
- *  interception or a turnover late in a close match; a knock-on never. */
+ *  interception, a turnover or (Craig, 21 Dec: "knock ons and such build the
+ *  excitement") a knock-on that costs a chance, late in a close match. */
 export function isBigDef(events: MatchEvent[], i: number, m: DefMoment): boolean {
   if (m.kind === 'heldup') return true
-  if (m.kind === 'knockon') return false
   return lateClose(events, i)
 }
 
@@ -224,9 +224,11 @@ export function siegeMomentAt(events: MatchEvent[], i: number, _homeId: string):
   return { out, n, defId, atkId, player: e.playerName ?? (e.v?.player as string | undefined), playerId: e.playerId }
 }
 
-/** Does this siege come on at Key? Held up always; a stop after four or more phases. */
-export function isBigSiege(m: SiegeMoment): boolean {
-  if (m.out === 'heldup' || m.out === 'try') return true
+/** Does this siege come on at Key? Held up always; a stop after four or more
+ *  phases; and in a tight finish (`late`: the last ten minutes within seven,
+ *  world/match/finale.ts) every one, the line held or lost. */
+export function isBigSiege(m: SiegeMoment, late = false): boolean {
+  if (m.out === 'heldup' || m.out === 'try' || late) return true
   return m.n >= 4 && (m.out === 'touch' || m.out === 'turn' || m.out === 'jackal')
 }
 

@@ -5,7 +5,7 @@
 // probe plays about 200 watched step3 matches (the favprobe worlds, AI league
 // fixtures, every line written) and reports, per match:
 //   - the defence's moments the pitch shows at Extended and at Key
-//   - the costly knock-ons (Extended only)
+//   - the costly knock-ons (Extended, and at Key in a tight finish from 21 Dec)
 // with the bars Craig set so highlights do not drag: about 1 to 3 a match at
 // Extended, 0 to 1 at Key.
 //
@@ -19,7 +19,7 @@ import { newGame } from '../src/game/newgame'
 import { simMatch } from '../src/game/matchEngine'
 import { rosterOf } from '../src/game/match/selection'
 import { mulberry32 } from '../src/game/rng'
-import { momentAt } from '../src/ui/HighlightClip'
+import { momentAt, lateAndClose } from '../src/ui/HighlightClip'
 import { defMomentAt, type DefKind } from '../src/game/defmoments'
 import { isHighlight } from '../src/game/highlights'
 import type { Fixture, GameState, MatchEvent } from '../src/game/model'
@@ -96,7 +96,7 @@ for (const m of on) {
     if (e) clipsExtAfter++
     if (!dm) continue
     if (e) { ext++; kinds[dm.kind]++; if (dm.kind === 'knockon') knock++ }
-    if (k) { key++; kindsKey[dm.kind]++; if (dm.kind === 'knockon') knockAtKey++ }
+    if (k) { key++; kindsKey[dm.kind]++; if (dm.kind === 'knockon' && !lateAndClose(m.events, i)) knockAtKey++ }
     if (isHighlight(m.events, i, m.homeId, 'extended')) tExt++
     if (isHighlight(m.events, i, m.homeId, 'key')) tKey++
   }
@@ -120,6 +120,6 @@ console.log(`    Big moments ticker stops on them: Extended ${avg(per.tickerExt)
 console.log(`    every clip at Extended: ${(clipsExtBefore / n).toFixed(2)} a match with the switch off, ${(clipsExtAfter / n).toFixed(2)} on`)
 ok(avg(per.ext) >= 1 && avg(per.ext) <= 3, `Extended shows about 1 to 3 of the defence's moments a match (${avg(per.ext).toFixed(2)})`)
 ok(avg(per.key) <= 1, `Key shows at most about one a match (${avg(per.key).toFixed(2)})`)
-ok(knockAtKey === 0, 'a knock-on never comes on at Key')
+ok(knockAtKey === 0, 'a knock-on comes on at Key only in a tight finish (Craig, 21 Dec: world/match/finale.ts)')
 ok(per.knock.every(x => x <= 3), 'never more than three knock-ons in a match')
 done('DEFENCE HIGHLIGHTS', 'the defence\'s moments come on at about the rate asked for, and change no result')

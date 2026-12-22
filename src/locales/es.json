@@ -4164,6 +4164,8 @@
   "kickCon": "Conversión",
   "kickPen": "Golpe de castigo",
   "tightCall": "Decisión ajustada",
+  "finaleOn": {"one": "Los dos equipos van a por todas: último minuto", "other": "Los dos equipos van a por todas: quedan {n} minutos"},
+  "skipFinale": "Final ajustado. Toca Saltar otra vez para ir al final del partido",
   "halfTime": "Descanso",
   "halfTimeShort": "DES",
   "buildAttack": "{team} al ataque",

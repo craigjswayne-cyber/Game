@@ -23,7 +23,7 @@
  */
 import { R2 } from './release2'
 import type { MatchEvent } from './model'
-import { defMomentAt, isBigDef, isBigSiege, siegeMomentAt } from './defmoments'
+import { defMomentAt, isBigDef, isBigSiege, lateClose, siegeMomentAt } from './defmoments'
 
 const ALWAYS = new Set<MatchEvent['type']>(['TRY', 'PEN', 'DG', 'YC', 'RC', 'HT', 'BRK', 'FT'])
 const USUAL = new Set<MatchEvent['type']>(['CON', 'INJ'])
@@ -59,13 +59,16 @@ export function isHighlight(events: MatchEvent[], i: number, homeId: string, lev
   // at Key when it was held up or stopped after four or more phases
   if (R2.goalSiege) {
     const sm = siegeMomentAt(events, i, homeId)
-    if (sm) return level === 'extended' || isBigSiege(sm)
+    if (sm) return level === 'extended' || isBigSiege(sm, lateClose(events, i))
   }
   // THE DEFENCE'S MOMENTS (2.0.0, defmoments.ts): a try saved, the ball won
   // back in the 22, a pass picked off, a knock-on that cost a chance
   if (R2.defHighlights) {
     const dm = defMomentAt(events, i, homeId)
     if (dm && (level === 'extended' || isBigDef(events, i, dm))) return true
+    // and a drop goal that misses in a tight finish (Craig, 21 Dec: "drop goal
+    // attempts"), as the pitch already shows it (highlight/build.ts isKick)
+    if (/^comm\.dropMiss\d/.test(e.k ?? '') && lateClose(events, i)) return true
   }
   if (tension !== 'close') return false
   // the build-up: the line before a try (a penalty goal's build-up is the

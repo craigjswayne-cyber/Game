@@ -66,6 +66,7 @@ import { defLineFor, siegeLineFor } from '../../ui/highlight/defline'
 import { refFor } from '../../game/match/referee'
 import { shortNamer } from '../../game/surname'
 import { isStoppage } from '../../game/stoppage'
+import { finalePace, FINALE_LINE, momentHold, skipStop, SKIP_CONFIRM_MS } from './finale'
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
@@ -973,12 +974,23 @@ function showLines(upTo: number) {
  *  bigger clock, and the crowd up on its feet, in the last ten minutes of a
  *  game within seven points; gone when it is not (or after full time) */
 let roarBurst = 0
+/** the tight finish has been called this time round (finale.ts) */
+let finaleCalled = false
 function showClose(upTo: number) {
   const on = tenseAt(upTo)
   $('.scorebug').classList.toggle('tense', on)
   const [h, a] = scoreTo(upTo), m = Math.abs(h - a)
   $('.sb-close').textContent = !on ? '' : m === 0 ? tr('world.closeLevel') : m === 1 ? tr('world.closeOne') : tr('world.closePoints', { n: m })
   view.setRoar(on ? 0.45 : 0)
+  // THE FINISH IS CALLED AS IT STARTS (Craig, 21 Dec: "both teams trying to win
+  // it"): once, with the minutes left, and the crowd gets up
+  if (on && !finaleCalled && mode === 'story') {
+    finaleCalled = true
+    const min = events[upTo]?.min ?? 70
+    showTag(tr('world.finaleOn', { n: Math.max(1, 80 - min) }), min)
+    roarBurst = Math.max(roarBurst, 1.6)
+    note('finale', { line: upTo })
+  }
 }
 
 // ---- the moment: big type, confetti, a floating gain ----
@@ -1102,8 +1114,8 @@ function givenOf(i: number): number {
 }
 /** where the pitch hands back: a breath after the moment is given */
 const endOf = (i: number) => { const c = clips[i]; return c.spec.kind === 'attack' && !stops[i] ? c.len : Math.min(c.len, givenOf(i) + (c.spec.kind === 'kick' ? 0.75 : 1.6)) }
-/** the pause on the last frame before the story carries on (1.9.21 has none) */
-const HOLD = 0.3
+/** the pause on the last frame before the story carries on (1.9.21 has none):
+ *  0.3 s, longer in a tight finish (finale.ts momentHold) */
 const keyNow = () => !!o.keyMoments?.()
 /** how many times key moments has passed over quiet lines (for the probes) */
 let keySkips = 0
@@ -1120,6 +1132,13 @@ function nextKey(i: number, end: number): number {
 }
 const tag = $('.tag')
 let tagTimer = 0
+/** a word on the tag under the scoreboard: the finish called, Skip asking (finale.ts) */
+function showTag(text: string, min: number) {
+  tag.innerHTML = `<b>${min}'</b><span>${esc(text)}</span>`
+  tag.classList.add('is-tight')
+  tag.classList.remove('in'); void tag.offsetWidth; tag.classList.add('in')
+  if (!MOTION) { window.clearTimeout(tagTimer); tagTimer = window.setTimeout(() => tag.classList.remove('in'), 2600) }
+}
 const KIND_WORD: Record<string, string> = { TRY: 'world.mAttack', CON: 'world.kickCon', PEN: 'world.mPenKick', DG: 'world.kickDrop' }
 /** the first line the story had not told when moment i came up (its build-up is told
  *  in step with the picture from there, G5) */
@@ -1371,15 +1390,17 @@ function callMoment(i: number) {
     const sb = $('.sb-score')
     sb.classList.remove('pulse', 'pulse-lead'); void sb.offsetWidth; sb.classList.add('pulse')
   }
-  // the crowd: a roar for a score or a stop when it is close and late
-  if (tenseAt(c.at) && (pointsOf(e) || st)) roarBurst = lead != null ? 3.2 : 2.2
+  // the crowd: a roar for a score or a stop when it is close and late, and up on
+  // its feet for every other moment of a tight finish (a kick missed, a knock-on)
+  if (tenseAt(c.at)) roarBurst = lead != null ? 3.2 : pointsOf(e) || st ? 2.2 : 1.4
 }
 function tick(now: number) {
   // a frame asked for before the screen was let go (the match switched to the classic
   // screen, or left) runs after dispose has emptied the root: it has nothing to draw
   if (!alive) return
   const realDt = Math.min(0.1, (now - lastNow) / 1000)
-  const dt = realDt * speedOf(); lastNow = now
+  // A TIGHT FINISH IS TOLD NO QUICKER THAN NORMAL, Fast too (finale.ts)
+  const dt = realDt * finalePace(speedOf(), mode === 'clip' ? tenseAt(clips[ci]?.at ?? -1) : tenseAt(storyAt)); lastNow = now
   driveSky(minuteNow(), realDt)
   if (roarBurst > 0) { roarBurst -= dt; view.setRoar(roarBurst > 0 ? 1 : tenseAt(Math.max(0, shownTo)) ? 0.45 : 0) }
   if (!held) askAtStop()
@@ -1393,7 +1414,7 @@ function tick(now: number) {
     } else if (mode === 'story') {
       acc += dt
       // the closing minutes of a close game are told a little slower, each line given its moment
-      if (acc >= lineHold(storyAt - 1) * (tenseAt(storyAt) ? 1.45 : 1)) {
+      if (acc >= lineHold(storyAt - 1) * (tenseAt(storyAt) ? FINALE_LINE : 1)) {
         acc = 0
         // the engine plays on as far as the story needs (runner.ts)
         // (six lines ahead: a try's build-up is up to three lines before it, and its moment
@@ -1453,7 +1474,7 @@ function tick(now: number) {
           callMoment(ci)
         }
         if (t >= end) {
-          t = end; hold = HOLD
+          t = end; hold = momentHold(tenseAt(c.at))
           showLines(c.at)
         } else if (t > 0.05 && t < given) showLines(revealTo(ci, t))
         // (a stop's own line arrives with its band, not before)
@@ -1549,19 +1570,37 @@ playBtn.addEventListener('click', () => { if (touch?.onPlay()) return; setPaused
 // skipToBreak). Kickable penalties on the way are the assistant's (posts), as
 // they were there; his own man going down still stops it, as that pick is his.
 // A timed half-time hold cuts to the second-half kick-off.
+// NOT PAST A TIGHT FINISH UNLESS HE MEANS IT (Craig, 21 Dec, finale.ts): Skip
+// stops where the last ten minutes within seven start, the kicks at goal in
+// them left to the manager, and inside the finish a first tap asks and a second
+// within a few seconds goes on to full time.
+let skipArmed = -Infinity
 root.querySelector('[data-act=speed]')!.addEventListener('click', () => {
   if (walk?.skip() || touch?.busy()) return
   if (htHold > 0) { if (!htWait) endHalfTime(); return }
   if (mode !== 'story' && mode !== 'clip') return
-  for (let guard = 0; guard < 400; guard++) {
+  const from = mode === 'clip' ? Math.min(storyAt, clips[ci]?.at ?? storyAt) : storyAt
+  const inFinale = from > 0 && tenseAt(from - 1)
+  if (inFinale && performance.now() - skipArmed > SKIP_CONFIRM_MS) {
+    skipArmed = performance.now()
+    showTag(tr('world.skipFinale'), events[from - 1]?.min ?? 0)
+    note('skipArm', { line: from })
+    return
+  }
+  skipArmed = -Infinity
+  const ahead = () => !inFinale && skipStop(from, events.length, tenseAt) < events.length
+  for (let guard = 0; guard < 4000 && !ahead(); guard++) {
     const s = runner.stop()
     if (s === 'decision') { runner.decide('posts'); continue }
     if (s) break
-    playOn(events.length + 20)
+    playOn(events.length + 1)
   }
   buildClips()
   if (mode === 'clip') enterStory()
-  storyAt = events.length; ci = clips.length
+  const to = inFinale ? events.length : skipStop(from, events.length, tenseAt)
+  storyAt = to
+  const c = clips.findIndex(x => x.at >= to)
+  ci = to >= events.length || c < 0 ? clips.length : c
   restarted = restarted || secondHalfAt(events[storyAt - 1]?.min ?? 0)
   story(storyAt - 1)
 })
@@ -1667,7 +1706,7 @@ walk = createWalkout({
   lineups: o.startLineups, finals: { home: ctx.home.lineup, away: ctx.away.lineup },
   // read as the match is played: the engine makes each map at the side's first change
   onAt: { get home() { return ctx.home.onAt }, get away() { return ctx.away.onAt } },
-  enterStory, onLoop: () => { clearHalfTime(); ci = 0; storyAt = 0; shownTo = -1; restarted = false },
+  enterStory, onLoop: () => { clearHalfTime(); ci = 0; storyAt = 0; shownTo = -1; restarted = false; finaleCalled = false },
   onFullTime: o.onFullTime,
 })
 if (!q.has('minute') && !o.from) walk.start()

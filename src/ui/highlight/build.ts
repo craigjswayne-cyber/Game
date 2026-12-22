@@ -154,7 +154,7 @@ export function momentAt(events: MatchEvent[], i: number, homeId: string, level:
   if (R2.goalSiege) {
     if (isSiegePhase(e)) return null
     const sm = siegeMomentAt(events, i, homeId)
-    if (sm) return level === 'extended' || isBigSiege(sm) ? 'attack' : null
+    if (sm) return level === 'extended' || isBigSiege(sm, lateAndClose(events, i)) ? 'attack' : null
   }
   // THE DEFENCE'S MOMENTS (2.0.0, game/defmoments.ts): played as the attack
   // that was stopped, ending in the tackle or the ball lost. Extended shows

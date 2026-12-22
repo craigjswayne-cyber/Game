@@ -4177,6 +4177,8 @@
   "kickCon": "Trasformazione",
   "kickPen": "Calcio piazzato",
   "tightCall": "Decisione al limite",
+  "finaleOn": {"one": "Entrambe le squadre ci provano: ultimo minuto", "other": "Entrambe le squadre ci provano: mancano {n} minuti"},
+  "skipFinale": "Finale tirato. Tocca di nuovo Salta per andare al fischio finale",
   "halfTime": "Intervallo",
   "halfTimeShort": "INT",
   "buildAttack": "{team} all’attacco",
