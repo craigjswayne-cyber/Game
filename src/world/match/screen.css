@@ -622,3 +622,47 @@ html.still .story > .notice { animation: none; }
 :where(html.wide) .sb-cards { font-size: .75rem; }
 :where(html.wide) .sb-cards.h { justify-content: flex-end; }
 :where(html.wide) .sb-cards:empty { display: none; }
+
+/* ---- THE TABLET AS ITS OWN GAME (2.0.0, Craig, 21 Dec 23:15: "treat the iPad/tablets
+   as its own separate model ... maximise the space ... make it really fun"). Only on a
+   tablet on its side (html.wide, :host(.wide) in the game); a phone upright has none of
+   it, and its screen is as it was. ---- */
+.flowbar, .tmo { display: none; }
+/* THE MATCH FLOW (flow.ts) hangs from the top bar under the score like a broadcast's
+   tab, over the stand, never the grass: who has had the upper hand and every score
+   and card where it happened */
+:where(html.wide) .flowbar { display: block; position: absolute; z-index: 5; left: 50%; top: calc(max(8px, env(safe-area-inset-top)) + 68px); transform: translateX(-50%);
+  width: min(600px, 52%); height: 52px; padding: 7px 16px; border-radius: 0 0 14px 14px;
+  background: rgba(14, 18, 17, .94); border: 1px solid rgba(255, 255, 255, .08); border-top: 0; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); pointer-events: none; }
+:where(html.wide) .flowbar:empty { display: none; }
+:where(html.wide) .flowbar .flow, :where(html.wide) .flowbar .fl-plot { height: 100%; min-height: 0; }
+:where(html.wide) .match:has(> .tl:not([hidden])) .flowbar { visibility: hidden; }
+/* THE TMO'S LOOK: a plate under the flow while the grounding is checked */
+:where(html.wide) .tmo { display: grid; justify-items: center; position: absolute; z-index: 6; left: 0; right: 0; top: calc(max(8px, env(safe-area-inset-top)) + 128px); pointer-events: none; }
+.tmo-plate { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-radius: 12px; background: rgba(14, 18, 17, .9);
+  border: 1px solid rgba(255, 255, 255, .12); box-shadow: 0 10px 28px rgba(0, 0, 0, .4); animation: tmoIn .35s cubic-bezier(.2, .9, .1, 1) both; }
+.tmo-plate b { font: 700 1.35rem/1 var(--display); letter-spacing: .18em; color: #fff; }
+.tmo-dot { width: 12px; height: 12px; border-radius: 50%; background: #e5484d; box-shadow: 0 0 0 0 rgba(229, 72, 77, .6); animation: tmoDot 1s ease-out infinite; }
+.tmo-bars { display: flex; gap: 3px; align-items: flex-end; height: 18px; }
+.tmo-bars i { width: 4px; border-radius: 2px; background: rgba(255, 255, 255, .75); animation: tmoBar .9s ease-in-out infinite; }
+.tmo-bars i:nth-child(2) { animation-delay: .15s; } .tmo-bars i:nth-child(3) { animation-delay: .3s; }
+@keyframes tmoIn { from { opacity: 0; transform: translateY(-10px) scale(.96) } }
+@keyframes tmoDot { to { box-shadow: 0 0 0 10px rgba(229, 72, 77, 0) } }
+@keyframes tmoBar { 0%, 100% { height: 5px } 50% { height: 18px } }
+/* A BIG MOMENT: the top bar takes the scoring side's colour along its foot and the
+   edge of the screen glows with it for a breath (screen.ts bigMoment) */
+:where(html.wide) .match.bm::after { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  box-shadow: inset 0 0 0 3px var(--bm), inset 0 0 120px color-mix(in srgb, var(--bm) 40%, transparent); animation: bmEdge 2.4s ease forwards; }
+:where(html.wide) .match.bm-kick::after, :where(html.wide) .match.bm-card::after { box-shadow: inset 0 0 0 2px var(--bm), inset 0 0 70px color-mix(in srgb, var(--bm) 28%, transparent); }
+:where(html.wide) .match.bm .scorebug { box-shadow: inset 0 -3px 0 var(--bm), 0 6px 30px color-mix(in srgb, var(--bm) 35%, transparent); transition: box-shadow .3s ease; }
+@keyframes bmEdge { 0% { opacity: 0 } 12% { opacity: 1 } 70% { opacity: .8 } 100% { opacity: 0 } }
+/* the try's band, bigger: the moment the tablet is for */
+:where(html.wide) .sting.ours:not(.stop):not(.kick):not(.cardband) { min-height: 92px; }
+:where(html.wide) .sting.ours:not(.stop):not(.kick):not(.cardband) b { font-size: 2.7rem; letter-spacing: .2em; }
+:where(html.wide) .sting.ours:not(.stop):not(.kick):not(.cardband) span { font-size: 1.1rem; }
+:where(html.wide) .match:has(.sting.ours:not(.stop):not(.kick):not(.cardband)) .moment { width: min(640px, 56%); }
+/* a card's band: the card itself where the crest would be */
+.sting.cardband .crest { align-self: stretch; display: grid; place-items: center; padding: 0 18px; }
+.card-big { display: block; width: 24px; height: 34px; border-radius: 4px; transform: rotate(-8deg); box-shadow: 0 3px 8px rgba(0, 0, 0, .35); }
+.sting.yc .card-big { background: #f2c94c; } .sting.rc .card-big { background: #e5484d; }
+:where(html.wide) .sting.cardband b { font-size: 1.7rem; letter-spacing: .04em; animation-name: trackSoft; }

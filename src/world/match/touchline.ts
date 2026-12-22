@@ -142,6 +142,9 @@ export interface TouchlineDeps {
    *  (release2 subsAtStoppage), so in open play it is an ask and the bench opens
    *  only once the ball is dead. Absent: the bench at once, as 1.9.21. */
   askSquad?: () => void
+  /** THE MATCH FLOW (2.0.0, flow.ts): the strip, possession and tackles so far, as a
+   *  panel for the sheets on a tablet on its side */
+  flow?: () => string
 }
 export interface Touchline {
   /** the story has told everything played: open whatever the match is waiting on */
@@ -427,6 +430,8 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     team += `<button type="button" class="tl-wide" data-act="squad"${ctx.subsUsed >= MAX_SUBS ? ' disabled' : ''}>${glyph('team')}${esc(t(ctx.subsUsed >= MAX_SUBS ? 'matchday.allChangesUsed' : 'matchday.makeReplacements'))}</button>`
     team += eyeHtml(mine)
     if (which !== 'paused') team += tableHtml()
+    // on a tablet on its side, how the match has gone so far, under the changes
+    if (isWide() && which !== 'paused' && d.flow) team += `<em class="tl-label">${esc(t('world.flowLabel'))}</em>${d.flow()}`
     // SPLIT ON A TABLET ON ITS SIDE (2.0.0, Craig, 21 Dec 19:14: "team on left,
     // tactics on the right"): the story, the talk and the changes on the left, the
     // plans and dials on the right

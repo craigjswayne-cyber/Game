@@ -4174,7 +4174,10 @@
   "svOverBody": "This deletes the career of {manager} at {club} ({season}). It cannot be undone.",
   "svOverTitle": "Save over {slot}?",
   "stopTouch": "Into touch",
-  "stopJackal": "Penalty won"
+  "stopJackal": "Penalty won",
+  "flowLabel": "Match flow",
+  "ftMoments": "Key moments",
+  "ftMotm": "Player of the match"
  },
  "facilities": {
   "pitch": "Game pitch",

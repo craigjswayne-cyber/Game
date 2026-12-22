@@ -4275,7 +4275,10 @@
     "svOverBody": "Cela efface la carrière de {manager} à {club} ({season}). C'est définitif.",
     "svOverTitle": "Écraser {slot} ?",
     "stopTouch": "En touche",
-    "stopJackal": "Pénalité obtenue"
+    "stopJackal": "Pénalité obtenue",
+    "flowLabel": "Physionomie du match",
+    "ftMoments": "Moments clés",
+    "ftMotm": "Homme du match"
   },
   "facilities": {
     "pitch": "Terrain de match",
