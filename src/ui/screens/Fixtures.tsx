@@ -11,11 +11,13 @@ import { rowNav } from '../rowNav'
 import { Veil } from '../Veil'
 import SeasonStats from './SeasonStats'
 import { AdSlot } from '../AdSlot'
+import { useTabletLand } from '../tablet'
 
 export default function Fixtures({ initial }: { initial?: string } = {}) {
   const game = useStore(s => s.game)!
   const touch = useStore(s => s.touch)
   const [replayId, setReplayId] = useState<number | null>(null)
+  const split = useTabletLand()
   /** the week the friendly panel is offering games in, and the reply to the last invite */
   const [frWeek, setFrWeek] = useState<number | null>(null)
   const [frMsg, setFrMsg] = useState<string | null>(null)
@@ -82,63 +84,10 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
     </div>
   )
 
-  return (
+  // THE TABLET ON ITS SIDE (2.0.0): the list on the left, this weekend and the
+  // report of the match tapped on the right, in place of the sheet
+  const fixturesList = (
     <>
-      <div className="tab-bar">
-        <button className={page === 'fixtures' ? 'active' : ''} onClick={() => setPage('fixtures')}>{t('fixtures.tabFixtures')}</button>
-        <button className={page === 'table' ? 'active' : ''} onClick={() => setPage('table')}>{t('fixtures.tabTable')}</button>
-        {/* THE SEASON'S STATS (1.9.13, owner: "in its own section maybe in a
-            tab to the right of fixtures, league table"): game/leaders.ts */}
-        <button className={page === 'stats' ? 'active' : ''} onClick={() => setPage('stats')}>{t('fixtures.tabStats')}</button>
-      </div>
-      {page === 'stats' ? (
-        <>
-          <SectionTitle>{compLabel(game.comps[statsId]?.name) ?? t('tables.seasonStats')}</SectionTitle>
-          {chips}
-          <SeasonStats compId={statsId} />
-          {/* FREE PLAYERS ONLY, AT THE FOOT (owner, 1.9.13: the bottom of the
-              Stats tab, the league table and the fixtures list). Read-only
-              pages, below the last row, never between a tap and its answer. */}
-          <AdSlot place="stats-foot" />
-          <div className="spacer" />
-        </>
-      ) : page === 'table' ? (
-        <>
-          <SectionTitle sub={tableComp?.champion
-            ? t('fixtures.champions', { club: teamShort(game, tableComp.champion) })
-            : tableComp?.table.some(r => r.p > 0)
-              ? t('fixtures.roundsPlayed', { n: Math.max(...tableComp.table.map(r => r.p)) })
-              : t('fixtures.noGamesYet')}>
-            {compLabel(tableComp?.name) ?? t('fixtures.leagueTable')}
-          </SectionTitle>
-          {chips}
-          {tableComp && tableId
-            ? <LeagueTable compId={tableId} />
-            : <div className="card"><div className="muted" style={{ padding: 12 }}>
-                {t('fixtures.knockoutNoTable')}
-              </div></div>}
-          <AdSlot place="table-foot" />
-          <div className="spacer" />
-        </>
-      ) : (
-        <>
-      {weekend.length > 0 && (
-        <div className="card" style={{ padding: '10px 0' }}>
-          <h3 style={{ textAlign: 'center', fontFamily: 'var(--cond)', letterSpacing: 3, fontSize: '1rem' }}>{t('fixtures.thisWeekend')}</h3>
-          <div className="meta" style={{ textAlign: 'center', marginBottom: 4 }}>{weekendDate} · {compLabel(game.comps[leagueId!]?.short)}</div>
-          {weekend.map(f => (
-            /* YOUR game is marked by tinting the row and bolding YOUR name, and the V
-               stays in the middle like every other row (user: "highlight the team
-               name in a colour and keep the v in the middle"). The YOUR MATCH pill
-               replaced the V, so your row was the one row with no v in it. */
-            <div key={f.id} className={`wknd-row${f.homeId === me || f.awayId === me ? ' yours' : ''}`}>
-              <span className={`side${f.homeId === me ? ' mine' : ''}`}>{game.clubs[f.homeId] && <Jersey club={game.clubs[f.homeId]} size={36} />} <ClubLink g={game} clubId={f.homeId}>{teamShort(game, f.homeId)}</ClubLink></span>
-              <span className="vs">{t('fixtures.vs')}</span>
-              <span className={`side right${f.awayId === me ? ' mine' : ''}`}><ClubLink g={game} clubId={f.awayId}>{teamShort(game, f.awayId)}</ClubLink> {game.clubs[f.awayId] && <Jersey club={game.clubs[f.awayId]} size={36} />}</span>
-            </div>
-          ))}
-        </div>
-      )}
       <SectionTitle sub={t('fixtures.playedOf', { played: mine.filter(f => f.played).length, total: mine.length })}>{t('fixtures.seasonFixtures')}</SectionTitle>
       {chips}
       <div className="tblwrap"><table className="dtable">
@@ -236,12 +185,27 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
           </>
         )
       })()}
-          <AdSlot place="fixtures-foot" />
-        </>
-      )}
-      {replay && (
-        <Veil onClose={() => setReplayId(null)}>
-          <div className="grab" />
+    </>
+  )
+  const weekendCard = weekend.length > 0 && (
+        <div className="card" style={{ padding: '10px 0' }}>
+          <h3 style={{ textAlign: 'center', fontFamily: 'var(--cond)', letterSpacing: 3, fontSize: '1rem' }}>{t('fixtures.thisWeekend')}</h3>
+          <div className="meta" style={{ textAlign: 'center', marginBottom: 4 }}>{weekendDate} · {compLabel(game.comps[leagueId!]?.short)}</div>
+          {weekend.map(f => (
+            /* YOUR game is marked by tinting the row and bolding YOUR name, and the V
+               stays in the middle like every other row (user: "highlight the team
+               name in a colour and keep the v in the middle"). The YOUR MATCH pill
+               replaced the V, so your row was the one row with no v in it. */
+            <div key={f.id} className={`wknd-row${f.homeId === me || f.awayId === me ? ' yours' : ''}`}>
+              <span className={`side${f.homeId === me ? ' mine' : ''}`}>{game.clubs[f.homeId] && <Jersey club={game.clubs[f.homeId]} size={36} />} <ClubLink g={game} clubId={f.homeId}>{teamShort(game, f.homeId)}</ClubLink></span>
+              <span className="vs">{t('fixtures.vs')}</span>
+              <span className={`side right${f.awayId === me ? ' mine' : ''}`}><ClubLink g={game} clubId={f.awayId}>{teamShort(game, f.awayId)}</ClubLink> {game.clubs[f.awayId] && <Jersey club={game.clubs[f.awayId]} size={36} />}</span>
+            </div>
+          ))}
+        </div>
+      )
+  const replayBody = replay ? (
+        <>
           <SectionTitle sub={`${fxDate(game.season, replay)}${replay.att ? t('fixtures.replaySub', { att: replay.att, venue: replay.venue?.name ?? game.clubs[replay.homeId]?.stadium ?? t('fixtures.neutralVenueLower') }) : ''}`}>
             {teamShort(game, replay.homeId)} {replay.homeScore} – {replay.awayScore} {teamShort(game, replay.awayId)}
           </SectionTitle>
@@ -253,6 +217,76 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
               </div>
             ))}
           </div>
+        </>
+  ) : null
+
+  return (
+    <>
+      <div className="tab-bar">
+        <button className={page === 'fixtures' ? 'active' : ''} onClick={() => setPage('fixtures')}>{t('fixtures.tabFixtures')}</button>
+        <button className={page === 'table' ? 'active' : ''} onClick={() => setPage('table')}>{t('fixtures.tabTable')}</button>
+        {/* THE SEASON'S STATS (1.9.13, owner: "in its own section maybe in a
+            tab to the right of fixtures, league table"): game/leaders.ts */}
+        <button className={page === 'stats' ? 'active' : ''} onClick={() => setPage('stats')}>{t('fixtures.tabStats')}</button>
+      </div>
+      {page === 'stats' ? (
+        <>
+          <SectionTitle>{compLabel(game.comps[statsId]?.name) ?? t('tables.seasonStats')}</SectionTitle>
+          {chips}
+          <SeasonStats compId={statsId} />
+          {/* FREE PLAYERS ONLY, AT THE FOOT (owner, 1.9.13: the bottom of the
+              Stats tab, the league table and the fixtures list). Read-only
+              pages, below the last row, never between a tap and its answer. */}
+          <AdSlot place="stats-foot" />
+          <div className="spacer" />
+        </>
+      ) : page === 'table' ? (
+        <>
+          <SectionTitle sub={tableComp?.champion
+            ? t('fixtures.champions', { club: teamShort(game, tableComp.champion) })
+            : tableComp?.table.some(r => r.p > 0)
+              ? t('fixtures.roundsPlayed', { n: Math.max(...tableComp.table.map(r => r.p)) })
+              : t('fixtures.noGamesYet')}>
+            {compLabel(tableComp?.name) ?? t('fixtures.leagueTable')}
+          </SectionTitle>
+          {chips}
+          {tableComp && tableId
+            ? <LeagueTable compId={tableId} />
+            : <div className="card"><div className="muted" style={{ padding: 12 }}>
+                {t('fixtures.knockoutNoTable')}
+              </div></div>}
+          <AdSlot place="table-foot" />
+          <div className="spacer" />
+        </>
+      ) : (
+        <>
+      {split ? (
+        <div className="fx-split">
+          <div className="fx-main">
+      {fixturesList}
+          <AdSlot place="fixtures-foot" />
+          </div>
+          <aside className="fx-side">
+            {weekendCard}
+            <div className="card fx-report">
+              {replay ? replayBody : <div className="muted fx-hint">{t('fixtures.tapReport')}</div>}
+            </div>
+            {tableComp?.table?.length ? <div className="fx-table"><LeagueTable compId={tableId!} /></div> : null}
+          </aside>
+        </div>
+      ) : (
+        <>
+      {weekendCard}
+      {fixturesList}
+          <AdSlot place="fixtures-foot" />
+        </>
+      )}
+        </>
+      )}
+      {replay && !split && (
+        <Veil onClose={() => setReplayId(null)}>
+          <div className="grab" />
+          {replayBody}
         </Veil>
       )}
       <div className="spacer" />

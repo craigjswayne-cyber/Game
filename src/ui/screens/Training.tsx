@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useStore } from '../../store'
 import { STAFF_INFO, fmtMoney, fmtWage, injuryDesc, type TrainLoad, type TrainingFocus, weeksBetween100 } from '../../game/model'
-import { activeRetrains, loadOf, oddsWord, retrainProgress, stopRetrain } from '../../game/retrain'
+import { activeRetrains, askedToStop, loadOf, oddsWord, pushOnRetrain, retrainProgress, stopRetrain } from '../../game/retrain'
 import { noteUse } from '../../game/usage'
 import { BADGE_COL, EXAM_PASS_PCT, badgeLabel, appointBlock, appointStaff, backroomFund, courseBlock, courseFee, sackCost, sackStaff, sendToCourse, staffCandidates, staffInterest, type StaffRole } from '../../game/staff'
 import DevelopmentPanel from './DevelopmentPanel'
@@ -56,7 +56,9 @@ function RetrainPanel() {
             <div key={r.id} className="card retrain-row">
               <b>{p.name}</b>
               <div className="meta">{t('training.retrainProgress', { pos_k: `pos.${r.to}`, done, of })} · {t(oddsWord(r.odds))}</div>
+              {askedToStop(r) && <div className="meta">{t('training.retrainAsked', { player: p.name })}</div>}
               <button className="btn ghost" onClick={() => { stopRetrain(game, r.id); touch() }}>{t('training.retrainStop')}</button>
+              {askedToStop(r) && <button className="btn ghost" onClick={() => { pushOnRetrain(game, r.id); touch() }}>{t('training.retrainPushOn')}</button>}
             </div>
           )
         })}

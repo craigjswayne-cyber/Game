@@ -181,7 +181,7 @@ try {
   ok(h1 === other.name, `the masthead reads "${h1}" (${other.name})`)
   await go(page, 'club')
   await page.waitForTimeout(200)
-  ok((await page.locator('.masthead h1').textContent()).trim() === 'Club', 'your own club keeps its title')
+  ok((await page.locator('.masthead h1').textContent()).trim() === 'Club Information', 'your own club keeps its title') // the masthead now matches the Hub menu's word (page audit, 21 Dec)
 
   say('\n--- the World rankings movement column')
   // the snapshot the arrows compare against, as season.ts republishes it:

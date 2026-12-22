@@ -5,6 +5,8 @@ import { CareerOver } from './CareerOver'
 import { NatUnveiling } from './NatOccasion'
 import { preloadAllArt, preloadCampus } from './artPreload'
 import { effectiveSkin, useStore, type Screen } from '../store'
+import type { NavEntry } from '../store/types'
+import { setSplitPlayer } from '../store/slices/nav'
 import { celebrationHeadline, celebrationSub, seasonLabel } from '../game/model'
 import { nationName } from '../game/nations'
 import { t } from '../game/i18n'
@@ -33,7 +35,8 @@ import { Intro } from './Intro'
 import { ReviewAsk } from './ReviewAsk'
 import { ProPrompt } from './ProPrompt'
 import { FeedbackPrompt } from './FeedbackPrompt'
-import { bigTablet, useTablet } from './tablet'
+import { bigTablet, useTablet, useTabletLand } from './tablet'
+import { CrestT } from './components'
 import { COMMUNITY_URL } from '../game/community'
 import { TurningVeil } from './TurningVeil'
 import { VisitContext, noteScroll, scrollFor } from './visitState'
@@ -137,7 +140,6 @@ const Annual = lazyScreen(() => import('./screens/Annual'))
 const DreamTeam = lazyScreen(() => import('./screens/DreamTeam'))
 const WeekResults = lazyScreen(() => import('./screens/WeekResults'))
 const SeasonReview = lazyScreen(() => import('./screens/SeasonReview'))
-const Agency = lazyScreen(() => import('./screens/Agency'))
 const Country = lazyScreen(() => import('./screens/Country'), true)
 const Infrastructure = lazyScreen(() => import('./screens/Infrastructure'), true)
 const Academy = lazyScreen(() => import('./screens/Academy'), true)
@@ -379,7 +381,10 @@ function Overlays() {
  *  has a fine pointer, so neither moves. Upright, the pointer is not asked
  *  (1.8.1, see TABLET_Q): a portrait screen that wide is a tablet whatever it
  *  points with. */
-function useTextScale(tablet: boolean) {
+/*  2.0.0 (Craig, 21 Dec: "maximise the space"): the management screens on a
+ *  tablet take a gentler step, 1.1, so the room the step was eating goes to
+ *  the side nav and the split panes; a match keeps the step it was tuned at. */
+function useTextScale(tablet: boolean, match = false) {
   const scale = useStore(s => s.textScale)
   const [big, setBig] = useState(bigTablet)
   useEffect(() => {
@@ -387,7 +392,7 @@ function useTextScale(tablet: boolean) {
     window.addEventListener('resize', f)
     return () => window.removeEventListener('resize', f)
   }, [])
-  const z = tablet ? scale * (big ? 1.25 : 1.15) : scale
+  const z = tablet ? scale * (match ? (big ? 1.25 : 1.15) : 1.1) : scale
   useEffect(() => {
     try {
       const st = document.documentElement.style
@@ -571,20 +576,26 @@ export default function App() {
   const turning = useStore(s => s.turning)
   const [menu, setMenu] = useState<null | 'hub' | 'world' | 'manager'>(null)
   const tablet = useTablet()
-  useTextScale(tablet)
+  const tabletLand = useTabletLand()
+  useTextScale(tablet, nav[nav.length - 1]?.screen === 'matchday')
   useCampusArt()
   useResume()
 
   const cur = nav[nav.length - 1]
+  // THE SPLIT (2.0.0, tablet on its side): a player opened from a list opens
+  // beside it, the list staying where it was; Back closes the pane
+  const master = tabletLand ? splitMaster(nav) : null
+  setSplitPlayer(!!master)
   useHardwareBack(nav.length, cur.screen, menu !== null, () => setMenu(null))
   // BACK LANDS WHERE YOU WERE IN THE LIST (visitState.ts): a visit that was
   // scrolled is put back at that point when Back returns to it; a new visit
   // is left as it always was
   const mainRef = useRef<HTMLElement | null>(null)
   useLayoutEffect(() => {
+    if (master) return
     const top = scrollFor(cur)
     if (mainRef.current && top != null) mainRef.current.scrollTop = top
-  }, [cur])
+  }, [cur, master])
   // A TAB OPENS AT ITS TOP (2.0.0, Craig, 21 Dec 22:52: "When you hit any tab on any
   // page within the game it should start at the top of that tab, not half way
   // down"): a tap on any tab bar's button, or a segmented control's, takes the
@@ -600,7 +611,7 @@ export default function App() {
     return () => el.removeEventListener('click', onTap)
   }, [])
   // a zoom or a dragged page belongs to the screen it happened on (pageReset.ts)
-  useEffect(() => { resetPage() }, [cur.screen, cur.param])
+  useEffect(() => { resetPage() }, [master ? master.screen : cur.screen, master ? master.param : cur.param])
   // and a zoom a text box brought goes when the typing stops (pageReset.ts)
   useEffect(() => watchTypingZoom(), [])
   // a skin is a third class on the same root: tokens.css declares the skin
@@ -719,20 +730,23 @@ export default function App() {
   // Somebody else's club wears ITS name (1.8.1, UI sweep): the page for
   // Leicester said "Club" across the top, which read as your own club's page
   // with the wrong squad in it. Your own club keeps the dictionary title.
-  const otherClub = cur.screen === 'club' && typeof cur.param === 'string' && cur.param !== game.userClubId
-    ? game.clubs[cur.param] : undefined
-  const mastheadTitle = cur.screen === 'home' || (cur.screen === 'supporter' && !tillOpen())
+  // the list's title while a player sits beside it (the pane has his name)
+  const hd = master ?? cur
+  const otherClub = hd.screen === 'club' && typeof hd.param === 'string' && hd.param !== game.userClubId
+    ? game.clubs[hd.param] : undefined
+  const mastheadTitle = hd.screen === 'home' || (hd.screen === 'supporter' && !tillOpen())
     // a national coach with no club wears the nation, not "Unemployed" (QA, 1.9.15)
     ? (game.unemployed ? (game.natTeam ? (onTour ? nationName('LIO') : nationName(game.natTeam)) : t('titles.unemployed')) : club.name)
     : otherClub ? otherClub.name
     // the season review's own header was a second masthead under this one
-    : cur.screen === 'seasonreview' && game.review ? t('legacy.srTitle', { label: seasonLabel(game.review.season) })
-    : TITLES.includes(cur.screen) ? t(`titles.${cur.screen}`)
+    : hd.screen === 'seasonreview' && game.review ? t('legacy.srTitle', { label: seasonLabel(game.review.season) })
+    // the old Scouting Agency route is the Scouting page's rankings tab
+    : TITLES.includes(hd.screen) ? t(`titles.${hd.screen === 'agency' ? 'scouting' : hd.screen}`)
     // the Academy was the one screen off the Hub with a blank masthead (UI QA,
     // 1.8.0): it borrows the menu's own word rather than a new key per language
-    : cur.screen === 'academy' ? t('groups.academy') : ''
+    : hd.screen === 'academy' ? t('groups.academy') : ''
 
-  const screen = () => {
+  const screen = (cur: NavEntry) => {
     switch (cur.screen) {
       case 'home': return <Home />
       case 'inbox': return <Inbox />
@@ -744,7 +758,8 @@ export default function App() {
       case 'tables': return <Tables initial={cur.param as string | undefined} />
       case 'transfers': return <Transfers />
       case 'training': return <Training />
-      case 'scouting': return <Scouting initial={typeof cur.param === 'number' ? cur.param : undefined} />
+      case 'scouting': return <Scouting initial={typeof cur.param === 'number' ? cur.param : undefined}
+        tab={cur.param === 'seniors' || cur.param === 'kids' ? cur.param : undefined} />
       case 'finances': return <Finances />
       case 'club': return <ClubScreen clubId={(cur.param as string) ?? game.userClubId} />
       case 'press': return <Press />
@@ -771,7 +786,9 @@ export default function App() {
       case 'dreamteam': return <DreamTeam />
       case 'results': return <WeekResults param={cur.param as string} />
       case 'seasonreview': return <SeasonReview />
-      case 'agency': return <Agency />
+      // the Scouting Agency's rankings are a tab of the one Scouting page now;
+      // the old route still opens there (DayRoom, saved navigation, probes)
+      case 'agency': return <Scouting tab="seniors" />
       case 'country': return <Country />
       case 'infra': return <Infrastructure />
       case 'academy': return <Academy />
@@ -883,7 +900,8 @@ export default function App() {
         ...(game.natTeam ? [{ ico: <Glyph name="country" />, label: t('groups.country'), screen: 'country' as const }] : []),
         { ico: <Glyph name="nations" />, label: t('groups.nations'), screen: 'nations' },
         { ico: <Glyph name="dreamteam" />, label: t('groups.dreamteam'), screen: 'dreamteam' },
-        { ico: <Glyph name="agency" />, label: t('groups.agency'), screen: 'agency' },
+        // the rankings are a tab of the one Scouting page (owner, 21 Dec)
+        { ico: <Glyph name="agency" />, label: t('groups.agency'), screen: 'scouting', action: () => go('scouting', 'seniors') },
         { ico: <Glyph name="history" />, label: t('groups.history'), screen: 'history' },
       ],
     },
@@ -913,7 +931,17 @@ export default function App() {
   )
 
   return (
-    <div className={appClass} style={clubVars}>
+    <div className={`${appClass}${tabletLand ? ' side' : ''}${master ? ' has-detail' : ''}`} style={clubVars}>
+      {tabletLand && (
+        <SideNav club={club} game={game} cur={master ?? cur} menus={MENUS} firstWeeks={firstWeeks}
+          primary={<>
+            {navBtn('inbox', <IcoInbox />, t('nav.news'), unread)}
+            {navBtn('home', <IcoHome />, t('nav.home'))}
+            {game.unemployed && !game.natTeam && navBtn('jobs', <IcoClipboard />, t('nav.jobs'), openJobs)}
+            {game.natTeam && navBtn('country', <IcoGlobe />, t('nav.country'), campToDo)}
+          </>}
+          groups={game.unemployed ? ['manager', 'world'] : ['hub', 'manager', 'world']} />
+      )}
       <header className="masthead">
         <div className="masthead-row">
           {nav.length > 1
@@ -972,12 +1000,18 @@ export default function App() {
           </div>
         </div>
       </header>
-      <main className="content" data-screen={cur.screen} ref={mainRef} onScroll={e => noteScroll(cur, e.currentTarget.scrollTop)}>
-        <VisitContext.Provider value={cur}><Suspense fallback={null}>{screen()}</Suspense></VisitContext.Provider>
+      <main className="content" data-screen={(master ?? cur).screen} ref={mainRef} onScroll={e => noteScroll(master ?? cur, e.currentTarget.scrollTop)}>
+        <VisitContext.Provider value={master ?? cur}><Suspense fallback={null}>{screen(master ?? cur)}</Suspense></VisitContext.Provider>
         {/* every page of the career carries a banner for a manager who is not
             Pro (owner, 1.9.17); a page with its own slot keeps its own */}
-        <FloorAd screen={cur.screen} main={mainRef} />
+        <FloorAd screen={(master ?? cur).screen} main={mainRef} />
       </main>
+      {master && (
+        <aside className="content detail-pane" data-screen={cur.screen} key={`d${String(cur.param)}`}>
+          <button className="detail-close" onClick={back} aria-label={t('common.backLabel')}>×</button>
+          <VisitContext.Provider value={cur}><Suspense fallback={null}>{screen(cur)}</Suspense></VisitContext.Provider>
+        </aside>
+      )}
       <nav className="bottom-nav">
         {/* The order the user asked for, top to bottom: news, home, the hub,
             the manager. World comes last because it is the only group that is
@@ -1073,4 +1107,62 @@ function showable(colors: [string, string] | string[]): string {
     return (parseInt(h.slice(0, 2), 16) * 299 + parseInt(h.slice(2, 4), 16) * 587 + parseInt(h.slice(4, 6), 16) * 114) / 1000
   }
   return luma(colors[0]) < 40 && colors[1] && luma(colors[1]) > luma(colors[0]) ? colors[1] : colors[0]
+}
+
+/* ---- THE TABLET SHELL (2.0.0) ---- */
+
+/** the screens a player is opened from that keep their list beside him */
+const SPLIT_FROM = new Set<Screen>(['squad', 'transfers', 'scouting', 'club', 'academy', 'medical', 'report', 'agency', 'dreamteam'])
+/** the list a player pane opens beside: the entry under the run of player
+ *  pages at the top of the trail, if that entry is a list */
+function splitMaster(nav: NavEntry[]): NavEntry | null {
+  const top = nav[nav.length - 1]
+  if (top?.screen !== 'player') return null
+  let i = nav.length - 1
+  while (i > 0 && nav[i].screen === 'player') i--
+  return SPLIT_FROM.has(nav[i].screen) ? nav[i] : null
+}
+
+/** THE SIDE NAV, a tablet on its side: every door with its name, the groups
+ *  open, nothing behind a second tap. The same MENUS the phone's sheets list,
+ *  so a door added there arrives here too. */
+function SideNav({ club, game, cur, menus, primary, groups, firstWeeks }: {
+  club: { id: string; name: string; short: string }
+  game: { managerName: string; userClubId: string }
+  cur: NavEntry
+  menus: Record<'hub' | 'world' | 'manager', { title: string; items: MenuItem[] }>
+  primary: ReactNode
+  groups: ('hub' | 'world' | 'manager')[]
+  firstWeeks: boolean
+}) {
+  const g = useStore(s => s.game)!
+  const { go, home } = useStore.getState()
+  const on = (it: MenuItem) => !it.href && !it.action && it.screen === cur.screen
+    && (it.screen !== 'club' || cur.param === undefined || cur.param === game.userClubId)
+  return (
+    <nav className="side-nav" aria-label={t('nav.sideLabel')}>
+      <button className="side-brand" onClick={() => home()}>
+        <CrestT g={g} teamId={club.id} size={34} mr={0} />
+        <span className="sb-txt"><b>{club.short}</b><span>{game.managerName}</span></span>
+      </button>
+      <div className="side-primary">{primary}</div>
+      {groups.map(id => (
+        <section key={id} className="side-group" data-group={id}>
+          <div className="side-head">{menus[id].title}</div>
+          {menus[id].items.map(it => it.href ? (
+            <a key={it.label} className="side-item" href={it.href} target="_blank" rel="noopener noreferrer">
+              <span className="mico">{it.ico}</span><span className="slbl">{it.label}</span>
+            </a>
+          ) : (
+            <button key={it.label} className={`side-item${on(it) ? ' on' : ''}`} aria-current={on(it) ? 'page' : undefined}
+              onClick={() => { if (it.action) it.action(); else go(it.screen) }}>
+              <span className="mico">{it.ico}</span><span className="slbl">{it.label}</span>
+              {id === 'hub' && firstWeeks && FIRST_JOBS.has(it.screen) ? <span className="mstart">{t('groups.startHere')}</span> : null}
+              {it.badge ? <span className="mbadge">{it.badge > 9 ? '9+' : it.badge}</span> : null}
+            </button>
+          ))}
+        </section>
+      ))}
+    </nav>
+  )
 }

@@ -133,7 +133,7 @@ try {
   await page.waitForTimeout(300)
   await shot('06c2-transfers-filtered')
   // commissioned scouting lives on the Scouting tab
-  await page.click('.tab-bar >> text=Scouting')
+  await page.click('.xfer-scouting') // the Scouting tab is a door to the one Scouting page now (page audit, 21 Dec)
   await page.waitForSelector('.section-title >> text=Scouting') // the heading is t('transfers.commissionedSearch'), which reads "Scouting" now
   await shot('06c3-commission')
 

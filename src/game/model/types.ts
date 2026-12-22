@@ -1461,7 +1461,15 @@ export interface GameState {
   /** Position retraining (1.9.10, retrain.ts): a man learning a new shirt.
    *  It takes a personal-plan place for its weeks; `odds` and `weeks` are set
    *  when it starts, `start` is an absolute week, `asked` whether he wanted it. */
-  retrains?: { id: number; to: Pos; start: number; weeks: number; odds: number; asked: boolean }[]
+  retrains?: {
+    id: number; to: Pos; start: number; weeks: number; odds: number; asked: boolean
+    /** retrainMix (2.0.0): the absolute week he asked to stop, while the manager has not answered */
+    ask?: number
+    /** retrainMix: he asked to stop and the manager pushed him on */
+    pushed?: boolean
+    /** retrainMix: a slow learner, given four more weeks once */
+    slow?: boolean
+  }[]
   /** A retrain that failed, so the same shirt is not tried again this season. */
   retrainFails?: { id: number; to: Pos; season: number }[]
   /** The squad's training load (1.9.10): light, normal or hard. Absent is normal. */
