@@ -28,6 +28,11 @@
 .app.night {
   color-scheme: dark;
 
+  /* the referee's cards, the same on every skin and in daylight (the match
+     screen's chip colours): a card is that colour whatever the page is */
+  --card-yellow: #f6c935;
+  --card-red: #e0403a;
+
   /* surfaces: the five-step neutral ramp IS the elevation system */
   --canvas: #1a201e;
   --surface-1: #242b29;
