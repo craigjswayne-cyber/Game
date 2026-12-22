@@ -94,6 +94,7 @@ const STYLE: Record<string, ClipStyle> = {
   'comm.try3': 'overlap', 'comm.try5': 'overlap', 'comm.try6': 'overlap', 'comm.try9': 'overlap', 'comm.try11': 'overlap',
   'comm.try12': 'overlap', 'comm.try16': 'overlap', 'comm.try17': 'overlap', 'comm.try19': 'overlap', 'comm.try21': 'overlap',
   'comm.try22': 'overlap', 'comm.try24': 'overlap', 'comm.try26': 'overlap',
+  'comm.try27': 'overlap', 'comm.try28': 'overlap', 'comm.try29': 'phases', 'comm.try30': 'phases',
 }
 /** tacklers beaten on the way: "bumps off three tacklers", "a monstrous fend",
  *  "sits the last man down"; "untouched" and "nobody within five metres" none */
