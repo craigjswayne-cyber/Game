@@ -62,6 +62,12 @@ export interface Store {
    *  match in progress (1.8.2). Nothing may kick off, or turn the week, until
    *  that answer is in: the match already under way is the one to finish. */
   resuming: boolean
+  /** True from the first line of the boot until a reload's career is back in
+   *  memory, or known not to be coming (2.0.0, reload fix). While it is, the
+   *  app draws the boot splash and nothing a thumb can press: the title used
+   *  to draw first and the restore landed over it, so a tap on New career in
+   *  that gap lost the career that was on its way back. */
+  restoring: boolean
   /** the record that lets a live match survive a reload (game/resume.ts) */
   matchRec: MatchResume | null
   /** unread stories queued for the full-screen Wire flow after Continue */

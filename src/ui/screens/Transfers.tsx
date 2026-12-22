@@ -13,7 +13,7 @@ import { today } from '../../game/days'
 import { ShortlistRows } from './Scouting'
 import { LOAN_LENGTHS, LOAN_SHARES, loanHasOption, loanIn, loanMarket, loanTargets, type LoanLength } from '../../game/loans'
 import { noteUse } from '../../game/usage'
-import { attrRange, knowledge, persKnown, reportStage, searchKey, seenValue, shownCa } from '../../game/scout'
+import { attrRange, knowledge, persKnown, reportStage, searchKey as scoutKey, seenValue, shownCa } from '../../game/scout'
 import { Mark, Nat, PosBadge, SectionTitle, Stars, TwoStep } from '../components'
 import { attrName, persName, posName, traitName, t, compLabel } from '../../game/i18n'
 import { userWageBudget } from '../../game/grants'
@@ -54,6 +54,30 @@ const ATTR_GROUPS: [string, (keyof Attrs)[]][] = [
  *  them (model Personality, attributes.ts deriveTrait). */
 const PERSONALITIES = ['Professional', 'Loyal', 'Ambitious', 'Mercenary', 'Temperamental', 'Leader'] as const
 const TRAIT_NAMES = ['The Step', 'Offload King', 'Siege Gun', 'Metronome', 'Jackal', 'Enforcer', 'Big-Game Player', 'Hot Head'] as const
+
+/**
+ * THE LIST IS KEPT BETWEEN VISITS (2.0.0, snappy pass). useMemo lives and dies
+ * with the screen, so every visit filtered and sorted every player in the world
+ * again before the first row could draw, even with nothing changed since the
+ * last one: 126 ms at a 4x CPU throttle before the r2 screens moved into the
+ * background preload, 314 ms after. The last answer is kept here with what it
+ * was worked out from (the career, its week, day and story count, the store's
+ * tick, which every change in place bumps, and every filter), and handed back
+ * when all of them are the same. Anything different works it out as before.
+ */
+type Kept<T> = { deps: unknown[] | null; value: T | null }
+const KEPT = {
+  results: { deps: null, value: null } as Kept<Player[]>,
+  loans: { deps: null, value: null } as Kept<Set<number>>,
+  loanIds: { deps: null, value: null } as Kept<Set<number>>,
+}
+function keptAcross<T>(k: Kept<T>, deps: unknown[], make: () => T): T {
+  if (k.deps && k.value !== null && k.deps.length === deps.length && k.deps.every((d, i) => Object.is(d, deps[i]))) return k.value
+  const value = make()
+  k.deps = deps
+  k.value = value
+  return value
+}
 
 export default function Transfers() {
   const game = useStore(s => s.game)!
@@ -137,9 +161,11 @@ export default function Transfers() {
   // changed in place, so a loan struck on this screen left `game` and
   // `game.week` exactly as they were and both lists below kept serving the
   // man who had just signed, until the week turned or the screen was left.
-  const listedLoans = useMemo(() => new Set(loanTargets(game).map(p => p.id)), [game, game.week, tick])
-  const loanIds = useMemo(() => deal === 'loan' ? new Set(loanMarket(game, search).map(p => p.id)) : null,
-    [game, game.week, tick, deal, search])
+  const listedLoans = useMemo(() => keptAcross(KEPT.loans, [game, game.week, game.day, game.nextId, tick],
+    () => new Set(loanTargets(game).map(p => p.id))), [game, game.week, tick])
+  const loanIds = useMemo(() => deal === 'loan'
+    ? keptAcross(KEPT.loanIds, [game, game.week, game.day, game.nextId, tick, search], () => new Set(loanMarket(game, search).map(p => p.id)))
+    : null, [game, game.week, tick, deal, search])
   const offers = game.offers.filter(o => o.status === 'pending' && o.forUser)
 
   const msortState: SortState = {
@@ -196,7 +222,8 @@ export default function Transfers() {
     } as Col<Player>]),
   ]
 
-  const results = useMemo(() => {
+  const results = useMemo(() => keptAcross(KEPT.results, [game, game.players, game.clubs, pos, search, maxVal, maxAsk, maxAge, league, listedOnly, keenOnly,
+    withInjured, expiringOnly, affordOnly, attrKeys.join(','), attrMin, persF, traitF, msort, mdesc, game.week, game.day, game.nextId, tick, deal, loanIds], () => {
     const q = search.trim().toLowerCase()
     let list = Object.values(game.players).filter(p => p.clubId !== game.userClubId)
     // the engine's market (loans.loanMarket), not a second opinion of it
@@ -228,7 +255,20 @@ export default function Transfers() {
     // "it should be hard to find good free players"). His wage ask is drawn from
     // his true ability, so on Value and Ability he sits after every row the
     // scouts can read, by name, whichever way the column is turned.
-    const hiddenFa = (p: Player) => !p.clubId && shownCa(game, p) == null
+    // each man's sort keys worked out once, not on every comparison: the
+    // same pure reads, so the same order (2.0.0, repeat visits)
+    const hidMemo = new Map<number, boolean>()
+    const hiddenFa = (p: Player) => {
+      let h = hidMemo.get(p.id)
+      if (h === undefined) { h = !p.clubId && shownCa(game, p) == null; hidMemo.set(p.id, h) }
+      return h
+    }
+    const keyMemo = new Map<number, number>()
+    const searchKey = (st: typeof game, p: Player, k: 'ca' | 'value') => {
+      let v = keyMemo.get(p.id)
+      if (v === undefined) { v = scoutKey(st, p, k); keyMemo.set(p.id, v) }
+      return v
+    }
     list.sort((a, b) => {
       if (msort === 'value' || msort === 'ca') {
         const ha = hiddenFa(a), hb = hiddenFa(b)
@@ -255,7 +295,7 @@ export default function Transfers() {
       }
     })
     return list.slice(0, 120)
-  }, [game, game.players, game.clubs, pos, search, maxVal, maxAsk, maxAge, league, listedOnly, keenOnly, withInjured, expiringOnly, affordOnly, attrKeys, attrMin, persF, traitF, msort, mdesc, game.week, tick, deal, loanIds])
+  }), [game, game.players, game.clubs, pos, search, maxVal, maxAsk, maxAge, league, listedOnly, keenOnly, withInjured, expiringOnly, affordOnly, attrKeys, attrMin, persF, traitF, msort, mdesc, game.week, tick, deal, loanIds])
   const activeFilters = [deal === 'loan', pos !== 'ALL', league !== 'ALL', league === 'FA' && R2.fixFreeAgent ? maxAsk > 0 : maxVal > 0, maxAge > 0, attrKeys.length > 0,
     persF !== 'ALL', traitF !== 'ALL', listedOnly, keenOnly, expiringOnly, affordOnly && deal === 'transfer', !withInjured].filter(Boolean).length
   const pages = Math.max(1, Math.ceil(results.length / PER_PAGE))

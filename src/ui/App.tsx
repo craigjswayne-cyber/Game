@@ -421,19 +421,23 @@ function useCampusArt() {
   }, [hasGame])
 }
 
-/** A reload lands you back where you were, not on the title screen.
- *
- *  Runs once, and only from a cold start with no game in memory, so it can never
- *  interrupt a session in progress. Strict mode double-invokes effects in
- *  development, which the in-memory guard also covers. */
-let resumeTried = false
-function useResume() {
-  useEffect(() => {
-    if (resumeTried) return
-    resumeTried = true
-    if (useStore.getState().game) return
-    void useStore.getState().resume()
-  }, [])
+/* A reload lands you back where you were, not on the title screen. The restore
+ * is started in main.tsx, before the first render, rather than in an effect
+ * here after the title had already drawn (2.0.0, reload fix): see
+ * store.restoring and BootHold below. */
+
+/** THE BOOT SPLASH, HELD WHILE A RELOAD BRINGS ITS CAREER BACK (2.0.0).
+ *  The same frame index.html paints before the script, copied from the page
+ *  before React replaces it, so the hold reads as the load it is part of and
+ *  carries the right brand. Nothing in it can be pressed. */
+const BOOT_HTML = (() => {
+  try { return document.getElementById('root')?.innerHTML ?? '' } catch { return '' }
+})()
+function BootHold({ appClass }: { appClass: string }) {
+  return (
+    <div className={`${appClass} no-rail boot-hold`} aria-busy="true"
+      dangerouslySetInnerHTML={{ __html: BOOT_HTML.includes('boot-splash') ? BOOT_HTML : '<div class="boot-splash"></div>' }} />
+  )
 }
 
 /**
@@ -581,7 +585,7 @@ export default function App() {
   const tabletLand = useTabletLand()
   useTextScale(tablet, nav[nav.length - 1]?.screen === 'matchday')
   useCampusArt()
-  useResume()
+  const restoring = useStore(s => s.restoring)
 
   const cur = nav[nav.length - 1]
   // THE SPLIT (2.0.0, tablet on its side): a player opened from a list opens
@@ -660,6 +664,8 @@ export default function App() {
     if (DESK.has(cur.screen)) home()
   }, [game?.unemployed, game?.natTeam, game, cur.screen, home])
 
+  // nothing to press until a reload's career is back, or known not to be coming
+  if (restoring) return <BootHold appClass={appClass} />
   if (cur.screen === 'menu') return <div className={`${appClass} no-rail`}><Menu /><Overlays /></div>
   // the paid door beside New Career (1.9.16): the same screen name, a different wizard
   if (cur.screen === 'newgame' && cur.param === 'intl') return <div className={`${appClass} no-rail`}><IntlStart /><Overlays /></div>
