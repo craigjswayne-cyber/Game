@@ -74,7 +74,7 @@ try {
       if (g.natWin?.event && !g.natWin.event.answer) g.natWin.event.answer = 'b'
       window.rugbyStore.setState({ lastAdvanceAt: 0 }); st.continueWeek() })
     await page.waitForTimeout(350)
-    for (const b of ['On to the Week', 'Next Story', 'Matchday']) if (await page.locator(`text="${b}"`).count()) { await page.click(`text="${b}"`).catch(() => {}); await page.waitForTimeout(250) }
+    for (const b of ['On to the week', 'Next story', 'Matchday']) if (await page.locator(`text="${b}"`).count()) { await page.click(`text="${b}"`).catch(() => {}); await page.waitForTimeout(250) }  // sentence case since 2.0.0
   }
   ok(await page.locator('text=YOUR TEST XV').count() > 0, 'the Test sheet opens for a coach with no club')
   const rows = page.locator('table.dtable').first().locator('tr')

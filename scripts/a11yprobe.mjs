@@ -55,14 +55,14 @@ for (const night of [true, false]) {
     await page.click('text=English Premier Division')
     await page.waitForSelector('.club-tile')
     await page.click('.tile >> text=Northampton')
-    await page.waitForSelector('text=Star Player')
+    await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
     await page.click('.action-bar >> text=Confirm')
     const nameSel = 'input[placeholder="e.g. A. Gaffer"]'
     await page.waitForSelector(nameSel)
     let bare = await unnamed(page)
     ok(bare.length === 0, `${theme}: the manager-name step names every field${bare.length ? ': ' + bare[0] : ''}`)
     await page.fill(nameSel, 'Key Board')
-    await page.click('.speech-tile >> text=Forward Dominance')
+    await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
     await page.click('.action-bar >> text=Confirm')
     await page.click('text=/^Start career$/i') // sentence case since 2.0.0
     await page.waitForSelector('.tut-box', { timeout: 15000 })

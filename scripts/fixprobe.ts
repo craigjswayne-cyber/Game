@@ -37,7 +37,7 @@ const ok = (c: boolean, what: string) => {
 // moment to check the thing is really called that.
 const CONTROLS = [
   'Selection', 'Tactics', 'Roles tab', 'Set Piece', 'Bench', 'Prep', 'Game Plan',
-  'Match-Day Squad', 'Style', 'Tempo', 'Kicking', 'Physicality',
+  'Match-day squad', 'Style', 'Tempo', 'Kicking', 'Physicality',  // sentence case since 2.0.0
   'leadership group', 'preset', 'Club Infrastructure',
   // the goal kickers moved to the Team screen's Leadership section beside the
   // captain on 11 Dec 2026 (Selection.tsx, player feedback "put kicking order

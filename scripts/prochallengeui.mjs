@@ -36,7 +36,7 @@ try {
   ok(true, 'the profile step shows the challenge accepted')
   await shot('banner')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Pro Test')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForTimeout(1500)

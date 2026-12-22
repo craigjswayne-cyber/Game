@@ -32,7 +32,7 @@ const startCareer = async (page) => {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
@@ -112,13 +112,13 @@ try {
     await openSaves(page)
     ok(await page.locator('.btn.gold', { hasText: 'Send a copy' }).count() === 0,
       'no share button is offered where the browser cannot take a file')
-    ok(await page.locator('.btn', { hasText: 'Export Career' }).count() === 1,
+    ok(await page.locator('.btn', { hasText: 'Export career' }).count() === 1,  // sentence case since 2.0.0
       'and Export is still there, which is the fallback that always works')
 
     // and Export really produces a file
     const [download] = await Promise.all([
       page.waitForEvent('download', { timeout: 8000 }).catch(() => null),
-      page.locator('.btn', { hasText: 'Export Career' }).click(),
+      page.locator('.btn', { hasText: 'Export career' }).click(),  // sentence case since 2.0.0
     ])
     ok(!!download, 'Export writes a file to the device')
     if (download) ok(/^phase-rugby-.*\.json$/.test(download.suggestedFilename()),

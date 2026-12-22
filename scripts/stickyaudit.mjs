@@ -30,7 +30,7 @@ await page.addInitScript(() => localStorage.setItem('rm-night', '1'))
 let fails = 0
 let wrappers = 0
 
-/** The dressing room opens when Kick Off is pressed (feedback 9-1), so this
+/** The dressing room opens when Kick off is pressed (feedback 9-1), so this
  *  should never fire on a plain screen walk - but it stays as a guard, and the
  *  button text is now the one the modal actually has. The old version looked for
  *  'Say nothing for now', which the modal has never said, and the click was
@@ -127,10 +127,10 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Sticky Audit')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
@@ -160,16 +160,16 @@ try {
     await page.click(`.tab-bar >> text=${t}`)
     await check(`team report: ${t.toLowerCase()}`)
   }
-  await club('Transfer Centre', 'transfers: market')
-  for (const t of ['Shortlist']) { // Scouting left the Transfer Centre for its own page (page audit, 21 Dec)
+  await club('Transfer centre', 'transfers: market')  // sentence case since 2.0.0
+  for (const t of ['Shortlist']) { // Scouting left the Transfer centre for its own page (page audit, 21 Dec)
     await page.click(`.tab-bar >> text=${t}`)
     await check(`transfers: ${t.toLowerCase()}`)
   }
 
   for (const [item, label] of [
     ['Training & Staff', 'training'],
-    ['Medical Centre', 'medical'],
-    ['Fixtures & Results', 'fixtures'],
+    ['Medical centre', 'medical'],  // sentence case since 2.0.0
+    ['Fixtures & results', 'fixtures'],  // sentence case since 2.0.0
     ['Finances', 'finances'],
     ['Club Infrastructure', 'infrastructure'],
     ['Club Information', 'club information'],
@@ -193,31 +193,31 @@ try {
   // Continue walks the week a day at a time now, so getting to kick-off is a few
   // taps through the day bulletins
   for (let tap = 0; tap < 8; tap++) {
-    if (await page.locator('text=Kick Off').count()) break
+    if (await page.locator('text=Kick off').count()) break  // sentence case since 2.0.0
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(450)
   }
-  await page.waitForSelector('text=Kick Off', { timeout: 20000 })
+  await page.waitForSelector('text=Kick off', { timeout: 20000 })  // sentence case since 2.0.0
   await clearTalk()
   await check('match day')
-  await page.locator('text="Kick Off"').first().click()
-  // Kick Off opens the dressing room; the speech carries on down the tunnel
+  await page.locator('text="Kick off"').first().click()  // sentence case since 2.0.0
+  // Kick off opens the dressing room; the speech carries on down the tunnel
   try {
     await page.locator('.talk-modal').waitFor({ timeout: 3000 })
     await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   } catch { /* no dressing room */ }
   try {
-    await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
+    await page.locator('text="Take the field"').waitFor({ timeout: 2500 })  // sentence case since 2.0.0
+    await page.click('text="Take the field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})  // sentence case since 2.0.0
   } catch { /* a clean team sheet skips the ready-check */ }
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
-  for (const next of ['Start Second Half', 'Play the Final Quarter']) {
+  for (const next of ['Start second half', 'Play the final quarter']) {  // sentence case since 2.0.0
     await skipTo(page, next.slice(2))
     await tapPast(page, `text=${next}`)
     await page.waitForTimeout(300)
   }
-  await skipTo(page, 'Continue to Results')
-  await page.click('text=Continue to Results')
+  await skipTo(page, 'Continue to results')  // sentence case since 2.0.0
+  await page.click('text=Continue to results')  // sentence case since 2.0.0
   await page.waitForSelector("text=This Week's Results", { timeout: 15000 })
   await check('week results')
 } catch (e) {

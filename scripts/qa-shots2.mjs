@@ -32,7 +32,7 @@ try {
   // tactics: match prep
   await page.click('text=Roles')
   await page.waitForSelector('text=Match Preparation', { timeout: 8000 })
-  await page.click('text=Set-Piece Work')
+  await page.click('text=Set-piece work')  // sentence case since 2.0.0
   await page.waitForTimeout(400)
   await shot('t1-matchprep')
   // tables: challenge cup + national 1 tabs

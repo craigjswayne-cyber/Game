@@ -67,6 +67,10 @@ const PROPER = new Set([
   'compName.mrc',
   // the union's own name, which World Rugby uses in every language (1.9.15)
   'nation.HKG', 'nationThe.HKG', 'nationCap.HKG',
+  // sentence case since 2.0.0: rugby's English loanwords, which the Spanish and
+  // Italian keep as the coaches say them, and which differed from the English
+  // only by its old Title Case
+  'roles.box_kicker', 'roles.crash', 'moves.mv_crash', 'tacticsScreen.exitBox',
 ])
 
 // ---------------------------------------------------------------------------

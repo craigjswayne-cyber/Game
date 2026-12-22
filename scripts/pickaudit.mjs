@@ -101,7 +101,7 @@ try {
 
   await page.click('.action-bar >> text=Confirm')
   await page.waitForSelector('.speech-tile')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.waitForTimeout(300)
   await check('coaching philosophy tile', '.speech-tile')
 

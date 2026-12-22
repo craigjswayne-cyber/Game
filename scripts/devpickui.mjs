@@ -40,7 +40,7 @@ let fails = 0
 const ok = (c, what) => { console.log(`${c ? '  ok  ' : 'FAIL  '}${what}`); if (!c) fails++ }
 const G = fn => page.evaluate(fn)
 // development focus places: development.focusSlots. Five, plus one for each
-// Training Paddock level above 2 from 1.9.18, so it is read off this club's
+// Training paddock level above 2 from 1.9.18, so it is read off this club's
 // own paddock once the career is running (it was a flat five, and three before)
 let CAP = 5
 const noSideScroll = async label => {
@@ -54,8 +54,8 @@ try {
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
   await page.click('text=New Career'); await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile'); await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player'); await page.click('.action-bar >> text=Confirm')
-  await page.fill('input[placeholder="e.g. A. Gaffer"]', 'S'); await page.click('.speech-tile >> text=Forward Dominance')
+  await page.waitForSelector('text=Star player'); await page.click('.action-bar >> text=Confirm')  // sentence case since 2.0.0
+  await page.fill('input[placeholder="e.g. A. Gaffer"]', 'S'); await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm'); await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 }); await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav', { timeout: 15000 })

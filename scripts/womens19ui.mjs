@@ -38,7 +38,7 @@ try {
   await page.click("text=English Women's Premier Division")
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Loughboro')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Womens Tester')
   await page.click('.action-bar >> text=Confirm')

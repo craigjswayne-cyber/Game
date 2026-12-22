@@ -28,7 +28,7 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Stakes')
   await page.click('.action-bar >> text=Confirm')
@@ -38,14 +38,14 @@ try {
 
   // week 1 is a friendly: a friendly has no stakes and the card must know it
   for (let tap = 0; tap < 10; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break  // sentence case since 2.0.0
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(400)
   }
-  await page.waitForSelector('text="Kick Off"', { timeout: 20000 })
+  await page.waitForSelector('text="Kick off"', { timeout: 20000 })  // sentence case since 2.0.0
   await page.click('.tab-bar >> text=Briefing')
   await page.waitForTimeout(250)
-  ok((await page.locator('text=The Stakes').count()) === 0, 'a friendly preview stays quiet about stakes')
+  ok((await page.locator('text=The stakes').count()) === 0, 'a friendly preview stays quiet about stakes')  // sentence case since 2.0.0
 
   // stage a league Saturday with a table worth reading: friendlies played,
   // week jumped to the first league round, table rows given real numbers
@@ -73,18 +73,18 @@ try {
   // the preview reads the week's fixture from state, so the staged league
   // Saturday re-renders in place - MatchDay is full-screen, there is no rail
   await page.waitForTimeout(600)
-  await page.waitForSelector('text="Kick Off"', { timeout: 20000 })
+  await page.waitForSelector('text="Kick off"', { timeout: 20000 })  // sentence case since 2.0.0
   await page.click('.tab-bar >> text=Briefing')
   await page.waitForTimeout(250)
-  const stakes = page.locator('text=The Stakes')
+  const stakes = page.locator('text=The stakes')  // sentence case since 2.0.0
   ok(await stakes.count() > 0, 'a league preview names the stakes')
-  const card = await page.locator('.card', { hasText: 'The Stakes' }).innerText()
+  const card = await page.locator('.card', { hasText: 'The stakes' }).innerText()  // sentence case since 2.0.0
   say(`  the card reads: "${card.replace(/\s+/g, ' ').slice(0, 140)}"`)
   ok(/\d+ points/.test(card), 'with the real points total')
   ok(/above by \d+|clear of/.test(card), 'and the gap to the side above (or the cushion below)')
 
   // kick off and run to the interval: the stoppage tells the story
-  await page.locator('text="Kick Off"').first().click()
+  await page.locator('text="Kick off"').first().click()  // sentence case since 2.0.0
   const talk = page.locator('.talk-modal .speech-tile')
   await talk.first().waitFor({ timeout: 5000 })
   await talk.first().click()
@@ -93,8 +93,8 @@ try {
   if (await gold.count()) await gold.click()
   let story = false
   for (let i = 0; i < 80; i++) {
-    if (await page.locator('text=The Story So Far').count()) { story = true; break }
-    // the room's reaction to the talk (release2 talkReact) waits for its Kick Off
+    if (await page.locator('text=The story so far').count()) { story = true; break }  // sentence case since 2.0.0
+    // the room's reaction to the talk (release2 talkReact) waits for its Kick off
     const heard = page.locator('.talk-heard .btn.gold')
     if (await heard.count()) { await heard.first().click().catch(() => {}); await page.waitForTimeout(300); continue }
     // a touchline call pauses the skip: take the points and move on
@@ -104,9 +104,9 @@ try {
     if (await skip.count()) { await skip.first().click().catch(() => {}) }
     await page.waitForTimeout(400)
   }
-  ok(story, 'a stoppage shows The Story So Far')
+  ok(story, 'a stoppage shows The story so far')  // sentence case since 2.0.0
   if (story) {
-    ok(await page.locator('text=As It Stood At Kick-Off').count() > 0,
+    ok(await page.locator('text=As it stood at kick-off').count() > 0,  // sentence case since 2.0.0
       'and a league afternoon shows the table around you')
   }
 } catch (e) {

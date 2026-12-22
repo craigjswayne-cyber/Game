@@ -117,7 +117,7 @@ async function startCareer(page) {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
@@ -208,7 +208,7 @@ try {
           ok(/later from the Store/.test(text), 'and says Pro can be bought later from the Store')
           const b = await page.locator('.pro-card .pro-btn').evaluateAll(els => els.map(e => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height, t: e.textContent } }))
           ok(b.length === 2 && b.every(x => x.h >= 40) && Math.abs(b[0].w - b[1].w) < 1,
-            `Become Pro and Continue Free are the same size, both 40px or more (${b.map(x => `${x.t} ${Math.round(x.w)}x${Math.round(x.h)}`).join(', ')})`)
+            `Become Pro and Continue free are the same size, both 40px or more (${b.map(x => `${x.t} ${Math.round(x.w)}x${Math.round(x.h)}`).join(', ')})`)  // sentence case since 2.0.0
         }
         if (k === 'offer') {
           ok(/ONE-TIME OFFER/.test(text) && /£1\.19/.test(text) && /40% OFF/.test(text) && /Usually £1\.99/.test(text),
@@ -216,8 +216,8 @@ try {
           ok(await page.locator('.pro-card').getAttribute('data-sku') === 'phase.supporter.intro', 'and it sells the intro product')
         }
         if (k === 'reminder') ok(!/ONE-TIME/.test(text) && /£1\.99/.test(text), 'a reminder is the light card at the normal price')
-        await tap(page, 'Continue Free')
-        ok(await page.locator('.pro-card').count() === 0, `Continue Free closes the ${k} card in one tap`)
+        await tap(page, 'Continue free')  // sentence case since 2.0.0
+        ok(await page.locator('.pro-card').count() === 0, `Continue free closes the ${k} card in one tap`)  // sentence case since 2.0.0
         // one card per flow: nothing else on this Home
         ok(await card(page, 1500) === null, `nothing follows the ${k} card in the same flow`)
       }
@@ -330,7 +330,7 @@ try {
     await tap(page, 'Become Pro')
     await page.waitForSelector('.pro-card >> text=Nothing was charged')
     ok(!(await ent(page)).length && !(await page.evaluate(() => window.rugbyStore.getState().supporter)), 'cancelled: nothing granted')
-    await tap(page, 'Continue Free')
+    await tap(page, 'Continue free')  // sentence case since 2.0.0
     let c = await playOne(page)
     while (c === 'fr') c = await playOne(page)
     // a purchase message was on screen moments ago: the card defers...
@@ -344,8 +344,8 @@ try {
     await tap(page, 'Become Pro')
     await page.waitForSelector('.pro-card .pro-msg')
     ok(!(await ent(page)).length, 'pending: stays free until the store confirms')
-    await tap(page, 'Continue Free')
-    ok((await ledger(page)).firstOfferDeclined, 'Continue Free after it declines the offer')
+    await tap(page, 'Continue free')  // sentence case since 2.0.0
+    ok((await ledger(page)).firstOfferDeclined, 'Continue free after it declines the offer')  // sentence case since 2.0.0
     ok(errs.length === 0, `no page errors${errs.length ? ': ' + errs[0] : ''}`)
     await ctx.close()
   }
@@ -373,7 +373,7 @@ try {
     const text = await cardText(page)
     ok(/£1\.99/.test(text) && !/ONE-TIME|OFF|Usually/.test(text), 'at the normal price, with no one-time or discount wording')
     ok(await page.locator('.pro-card').getAttribute('data-sku') === 'phase.supporter', 'selling the normal product')
-    await tap(page, 'Continue Free')
+    await tap(page, 'Continue free')  // sentence case since 2.0.0
     const f = await ledger(page)
     ok(!f.firstOfferShown && !f.firstOfferDeclined && f.offerDueAt === 11, 'and the one-time offer is not spent')
     await ctx.close()

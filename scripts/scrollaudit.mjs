@@ -66,11 +66,11 @@ try {
   await page.click('[data-league="prem"]')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await measure('wizard: club pick')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Audit Gaffer')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await measure('wizard: manager')
   await page.click('.action-bar >> text=Confirm')
   await page.click('text=/^Start career$/i') // sentence case since 2.0.0
@@ -92,7 +92,7 @@ try {
   await page.waitForSelector('text=Attributes')
   await measure('player: profile')
   await page.click('.tab-bar >> text=Attributes')
-  await page.waitForSelector('text=Set Piece & Contact')
+  await page.waitForSelector('text=Set piece & contact')  // sentence case since 2.0.0
   await measure('player: attributes')
   await page.click('.back-btn')
 
@@ -117,7 +117,7 @@ try {
     await measure(`tactics: ${label}`)
   }
   // THE GAME PLAN TAB, IN TWO (1.8.2): the styles view opens and is measured
-  // above; the dials behind Fine Tune are a page of their own
+  // above; the dials behind Fine tune are a page of their own
   await page.click('[data-plan-sub="tune"]')
   await measure('tactics: game plan fine tune')
   await page.click('[data-plan-sub="styles"]')
@@ -141,10 +141,10 @@ try {
 
   const clubItems = [
     ['Team Report', 'team report'],
-    ['Medical Centre', 'medical centre'],
-    ['Fixtures & Results', 'fixtures'],
+    ['Medical centre', 'medical centre'],  // sentence case since 2.0.0
+    ['Fixtures & results', 'fixtures'],  // sentence case since 2.0.0
     ['Finances', 'finances'],
-    ['Transfer Centre', 'transfers'],
+    ['Transfer centre', 'transfers'],  // sentence case since 2.0.0
     ['Training & Staff', 'training'],
     ['Club Infrastructure', 'infrastructure'],
     ['Club Information', 'club information'],

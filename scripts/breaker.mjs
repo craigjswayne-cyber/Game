@@ -110,7 +110,7 @@ try {
     await tap('text=English Premier Division', 2)
     await page.waitForSelector('.club-tile', { timeout: 8000 })
     await tap('.tile >> text=Northampton', 2)
-    await page.waitForSelector('text=Star Player', { timeout: 8000 })
+    await page.waitForSelector('text=Star player', { timeout: 8000 })  // sentence case since 2.0.0
     await tap('.action-bar >> text=Confirm', 3)          // spam confirm
 
     await page.waitForSelector(NAME_SEL, { timeout: 8000 })
@@ -130,7 +130,7 @@ try {
       await page.waitForTimeout(300)
     }
     await fillIf(NAME_SEL, 'The Breaker')
-    await tap('.speech-tile >> text=Forward Dominance', 2)
+    await tap('.speech-tile >> text=Forward dominance', 2)  // sentence case since 2.0.0
     await tap('.action-bar >> text=Confirm', 2)
     await tap('text=/^Start career$/i', 3)
     await page.waitForSelector('.tut-box', { timeout: 25000 })
@@ -147,14 +147,14 @@ try {
   await step('empty sheet', async () => {
   await tap('.bottom-nav button[title="Team"]')
   await page.waitForSelector('.xv-split', { timeout: 8000 })
-  // tap a slot twice to open the picker, then Clear Slot, for every XV row
+  // tap a slot twice to open the picker, then Clear slot, for every XV row
   let cleared = 0
   for (let i = 0; i < 15; i++) {
     const row = page.locator('.xv-split .dtable tbody tr').nth(i)
     if (!(await row.count())) continue
     await row.click({ timeout: 1200 }).catch(() => {})
     await row.click({ timeout: 1200 }).catch(() => {})
-    const clear = page.locator('.modal .btn >> text=Clear Slot')
+    const clear = page.locator('.modal .btn >> text=Clear slot')  // sentence case since 2.0.0
     if (await clear.count()) { await clear.first().click().catch(() => {}); cleared++ }
     else await page.keyboard.press('Escape').catch(() => {})
   }
@@ -167,17 +167,17 @@ try {
   await tap('.bottom-nav button[title="Home"]')
   for (let i = 0; i < 30; i++) await tap('.continue-btn')
   ok(await alive(), 'the app survived thirty taps on Continue')
-  atKick = await page.locator('text="Kick Off"').count() > 0
+  atKick = await page.locator('text="Kick off"').count() > 0  // sentence case since 2.0.0
   note(`reached kick-off: ${atKick}`)
   })
 
   // ---- 4. into a match, then reload it out from under itself --------------
   await step('mid-match reload', async () => {
   if (atKick) {
-    await tap('text="Kick Off"')
+    await tap('text="Kick off"')  // sentence case since 2.0.0
     await page.locator('.talk-modal').waitFor({ timeout: 6000 }).catch(() => {})
     await tap('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
-    await tap('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
+    await tap('text="Take the field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})  // sentence case since 2.0.0
     await page.waitForSelector('.scoreboard', { timeout: 20000 }).catch(() => {})
     // let a few minutes run, then reload
     await tap('.speed-controls .btn >> nth=0')
@@ -222,7 +222,7 @@ try {
   // ---- 6 and 7. money and contracts, with hostile numbers ----------------
   await step('money', async () => {
   await tap('.bottom-nav button[data-group="more"]')
-  await tap('.submenu-item >> text=Transfer Centre')
+  await tap('.submenu-item >> text=Transfer centre')  // sentence case since 2.0.0
   await page.waitForTimeout(900)
   // The Transfers screen's own tab is deals and expiring contracts, not a market
   // of buyable men: the first .dtable row there led nowhere, which is why the
@@ -241,7 +241,7 @@ try {
     // harness congratulating itself for doing nothing: on a rival's player page
     // the fee and wage boxes only exist once a bid is under way, and on your own
     // man only once contract talks are open. So open them first.
-    for (const label of ['Offer asking price', 'Open Contract Talks', 'Make an Offer', 'Bid']) {
+    for (const label of ['Offer asking price', 'Open contract talks', 'Make an Offer', 'Bid']) {  // sentence case since 2.0.0
       const b = page.locator('.btn', { hasText: label })
       if (await b.count()) { await b.first().click({ timeout: 1500 }).catch(() => {}); await page.waitForTimeout(600) }
     }
@@ -305,8 +305,8 @@ try {
   // ---- 8. every screen, twice, both orientations -------------------------
   await step('navigation', async () => {
   const MENUS = [
-    ['More', ['Team Report', 'Training & Staff', 'Medical Centre',
-      'Fixtures & Results', 'Finances', 'Transfer Centre', 'Academy',
+    ['More', ['Team Report', 'Training & Staff', 'Medical centre',  // sentence case since 2.0.0
+      'Fixtures & results', 'Finances', 'Transfer centre', 'Academy',  // sentence case since 2.0.0
       'Club Infrastructure', 'Club Information']],
     ['More', ['Manager Profile', 'Press Room', 'Manager Legacy',
       "The Manager's Handbook", 'Save / Load Game']],

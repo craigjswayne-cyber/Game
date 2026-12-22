@@ -42,8 +42,8 @@ async function career(page) {
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
   await page.click('text=New Career'); await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile'); await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player'); await page.click('.action-bar >> text=Confirm')
-  await page.fill('input[placeholder="e.g. A. Gaffer"]', 'S'); await page.click('.speech-tile >> text=Forward Dominance')
+  await page.waitForSelector('text=Star player'); await page.click('.action-bar >> text=Confirm')  // sentence case since 2.0.0
+  await page.fill('input[placeholder="e.g. A. Gaffer"]', 'S'); await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm'); await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 }); await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav', { timeout: 15000 })
@@ -124,7 +124,7 @@ async function playbook(page, label) {
   ok(grp[0]?.moves.join() === 'mv_1331,mv_242,mv_backdoor' && grp[2]?.moves.join() === 'mv_maulswitch'
     && grp[3]?.moves.join() === 'mv_tap,mv_tapspread,mv_tapgo' && grp[1]?.moves.length === 14,
     `${label}: shapes, strikes, the maul switch alone as a red-zone call, the tap plays as penalty plays`)
-  // EVERY SLOT TAKES A TAP (round 6, owner: "I can't tap Open-Play Call"):
+  // EVERY SLOT TAKES A TAP (round 6, owner: "I can't tap Open-play call"):
   // the slots were disabled while empty. Five of them now, none disabled; an
   // empty one shows the moves that fit it, and the one picked goes straight in
   const calls = await page.$$eval('.mv-callchip', bs => bs.map(b => `${b.dataset.call}${b.disabled ? '-' : '+'}`).join())
@@ -134,7 +134,7 @@ async function playbook(page, label) {
   ok(await page.locator('.mv-card .mv-group').count() === 0, `${label}: a tapped empty slot shows its moves as one list, no headings`)
   ok(await page.locator('.mv-callchip[data-call="shape"][aria-pressed="true"]').count() === 1
     && await page.locator('.mv-want[data-want="shape"]').count() === 1 && shapeList === 'mv_1331,mv_242,mv_backdoor',
-    `${label}: tapping the empty Open-Play Call shows the moves that fit it (${shapeList})`)
+    `${label}: tapping the empty Open-play call shows the moves that fit it (${shapeList})`)  // sentence case since 2.0.0
   if (process.env.OWNER_SHOTS) await page.screenshot({ path: `${process.env.OWNER_SHOTS}/${label}-openplay-slot-tapped.png` })
   await page.click('.mv-card [data-move="mv_242"]')
   ok(await page.locator('.mv-preview[data-pick="mv_242"]').count() === 1 && await page.locator('.mv-card [data-act="put"][data-slot="shape"]').count() === 1,

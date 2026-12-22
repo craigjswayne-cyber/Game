@@ -42,7 +42,7 @@ const ok = (c, what) => { console.log(`${c ? '  ok  ' : 'FAIL  '}${what}`); if (
 
 const settle = async () => {
   try {
-    await page.locator('.btn').filter({ hasText: 'Take the Points' }).first().click({ timeout: 1200 })
+    await page.locator('.btn').filter({ hasText: 'Take the points' }).first().click({ timeout: 1200 })  // sentence case since 2.0.0
     await page.waitForTimeout(300)
     return true
   } catch { return false }
@@ -73,8 +73,8 @@ try {
   await page.click('text=New Career')
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile'); await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player'); await page.click('.action-bar >> text=Confirm')
-  await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Tele'); await page.click('.speech-tile >> text=Forward Dominance')
+  await page.waitForSelector('text=Star player'); await page.click('.action-bar >> text=Confirm')  // sentence case since 2.0.0
+  await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Tele'); await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm'); await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 }); await page.click('.tut-close .btn')
   await page.waitForTimeout(400)
@@ -121,12 +121,12 @@ try {
 
   // ---- TO THE MATCH
   for (let tap = 0; tap < 8; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break  // sentence case since 2.0.0
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(450)
   }
-  await page.locator('text="Kick Off"').first().click()
+  await page.locator('text="Kick off"').first().click()  // sentence case since 2.0.0
   await page.locator('.talk-modal').waitFor({ timeout: 5000 }); await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
-  try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch {}
+  try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch {}  // sentence case since 2.0.0
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
 
   // skip to half time, so the bars have drained and the bench has moved
@@ -155,7 +155,7 @@ try {
   // a half-time with the panel still revealing its last lines: let the
   // cursor reach the break so the screen is still
   for (let w = 0; w < 60; w++) {
-    if (await page.locator('text=Start Second Half').count()) break
+    if (await page.locator('text=Start second half').count()) break  // sentence case since 2.0.0
     await settle(); await clearInjury(); await page.waitForTimeout(500)
   }
   ok(ht, 'the match reached half time')

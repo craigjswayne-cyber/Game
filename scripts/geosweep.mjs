@@ -94,10 +94,10 @@ try {
     await page.click('text=English Premier Division')
     await page.waitForSelector('.club-tile', { timeout: 15000 })
     await page.click('.tile >> text=Northampton')
-    await page.waitForSelector('text=Star Player', { timeout: 15000 })
+    await page.waitForSelector('text=Star player', { timeout: 15000 })  // sentence case since 2.0.0
     await page.click('.action-bar >> text=Confirm')
     await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Audit')
-    await page.click('.speech-tile >> text=Forward Dominance')
+    await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
     await page.click('.action-bar >> text=Confirm')
     await page.click('text=/^Start career$/i') // sentence case since 2.0.0
     await page.waitForSelector('.tut-box', { timeout: 15000 })
@@ -108,7 +108,7 @@ try {
     // and an inbox with a fortnight of mail in it is the hard one. Walk forward
     // to the edge of the first match and stop, so no live-match state leaks in.
     for (let tap = 0; tap < 12; tap++) {
-      if (await page.locator('text="Kick Off"').count()) break
+      if (await page.locator('text="Kick off"').count()) break  // sentence case since 2.0.0
       const cont = page.locator('.continue-btn')
       if (!(await cont.count())) break
       await cont.first().click().catch(() => {})

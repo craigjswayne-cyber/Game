@@ -5,12 +5,12 @@
 // listed the injured man, promised he would be auto-replaced at kick-off, and
 // let you wave the team through blind. Now a bad warning blocks the tunnel -
 // the one button that proceeds APPLIES the assistant's re-pick to the actual
-// team sheet first, so the change is made in front of you, and Not Yet goes
+// team sheet first, so the change is made in front of you, and Not yet goes
 // back to fix it by hand.
 //
 // The walk: start a career, injure the starting loosehead through the store
 // handle (match morning, no natural walk can stage this on demand), press
-// Kick Off, and hold the modal to account:
+// Kick off, and hold the modal to account:
 //
 //   it says the team cannot kick off as it is (plain words since round 23 -
 //     the old line was "an unfit shirt cannot be sent out")
@@ -37,10 +37,10 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gate')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
@@ -48,11 +48,11 @@ try {
 
   // walk to match day
   for (let tap = 0; tap < 10; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break  // sentence case since 2.0.0
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(450)
   }
-  await page.waitForSelector('text="Kick Off"', { timeout: 20000 })
+  await page.waitForSelector('text="Kick off"', { timeout: 20000 })  // sentence case since 2.0.0
 
   // match morning: the starting loosehead pulls up in the warm-up - and so
   // does a man on the bench, because the gate has to hold for all 23 (round
@@ -80,7 +80,7 @@ try {
   })
   say(`  injured the starting loosehead: ${hurt.name}, and on the bench: ${hurt.benchName}; loaned out from the bench: ${hurt.loanName}`)
 
-  await page.locator('text="Kick Off"').first().click()
+  await page.locator('text="Kick off"').first().click()  // sentence case since 2.0.0
   await page.locator('.talk-modal').waitFor({ timeout: 5000 })
   await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   await page.locator('.modal .btn.gold').waitFor({ timeout: 5000 })

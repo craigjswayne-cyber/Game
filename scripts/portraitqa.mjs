@@ -177,10 +177,10 @@ try {
     return t
   }
   await trailAt('after picking a club')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Portrait')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   const finalTrail = await trailAt('on the summary')
   ok(finalTrail.some(c => /Northampton/i.test(c.text)),
@@ -199,17 +199,17 @@ try {
   await report('tactics: pitch')
 
   await page.click('.bottom-nav button[data-group="more"]')
-  await page.click('.submenu-item >> text=Fixtures & Results')
+  await page.click('.submenu-item >> text=Fixtures & results')  // sentence case since 2.0.0
   await page.waitForTimeout(500)
   await report('fixtures')
 
   // ---- THE LOUDEST BUTTON ON THE SCREEN, WHEREVER IT IS DRAWN --------------
   //
-  // Owner, v1.1.13, of Match Day: "kick off is still left?" - and it was.
+  // Owner, v1.1.13, of Match day: "kick off is still left?" - and it was.
   //
   // Portrait wraps the masthead onto two rows, and the rules that stretch the
   // control across row two only ever reached the APP masthead, whose moon and
-  // Continue sit inside a .mast-ctl group. Match Day builds its own masthead
+  // Continue sit inside a .mast-ctl group. Match day builds its own masthead
   // with the button as a direct child of the row, so it wrapped at its natural
   // width and sat hard against the left edge while every other screen's
   // Continue ran the full width. Two screens, one control, two places for the
@@ -249,7 +249,7 @@ try {
   // most likely thing to be truncated on 412px. Measured like any other page.
   let sawBulletin = false
   for (let tap = 0; tap < 8 && !sawBulletin; tap++) {
-    if (await page.locator('text=Kick Off').count()) break
+    if (await page.locator('text=Kick off').count()) break  // sentence case since 2.0.0
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(450)
     const head = await page.evaluate(() => {
@@ -297,7 +297,7 @@ try {
 
   // ---- the transfer filters on one line
   await page.click('.bottom-nav button[data-group="more"]')
-  await page.click('.submenu-item >> text=Transfer Centre')
+  await page.click('.submenu-item >> text=Transfer centre')  // sentence case since 2.0.0
   await page.waitForSelector('.filter-line', { timeout: 8000 })
   const fr = await page.evaluate(() => {
     const rows = [...document.querySelectorAll('.filter-line')].map(row => {
@@ -408,7 +408,7 @@ try {
 
   // ---- the score column has one axis
   await page.click('.bottom-nav button[data-group="more"]')
-  await page.click('.submenu-item >> text=Fixtures & Results')
+  await page.click('.submenu-item >> text=Fixtures & results')  // sentence case since 2.0.0
   await page.waitForTimeout(400)
   const sc = await page.evaluate(() => {
     const d = [...document.querySelectorAll('.rs-d')]

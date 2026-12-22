@@ -147,7 +147,7 @@ const startCareer = async (page) => {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
@@ -505,7 +505,7 @@ try {
 
   // ---- 5e. an advert that lands after its slot has gone -------------------
   // Owner, 1.8.8: a banner over the foot of the full-time screen, over
-  // "Continue to Results". The match slot is up only under a highlight; one
+  // "Continue to results". The match slot is up only under a highlight; one
   // asked for in the last highlight of a match can finish loading after the
   // final whistle has taken the slot down. It must be put away again, and the
   // page must not make room for it.

@@ -115,7 +115,7 @@ try {
   await shot('deep-07-staff')
 
   await page.click('.bottom-nav button[data-group="more"]')
-  await page.click('.submenu-item >> text=Transfer Centre')
+  await page.click('.submenu-item >> text=Transfer centre')  // sentence case since 2.0.0
   await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Scouting') // the Scouting tab is a door to the one Scouting page now (page audit, 21 Dec)
   await page.waitForSelector('.section-title >> text=Scouting', { timeout: 10000 }) // the heading is t('transfers.commissionedSearch'), which reads "Scouting" now

@@ -100,10 +100,10 @@ async function newCareer(name) {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', name)
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.click('text=/^Start career$/i') // sentence case since 2.0.0
 }
@@ -226,7 +226,7 @@ try {
   for (let i = 0; i < 60 && idle < 8; i++) {
     const label = (await page.textContent('.continue-btn').catch(() => '')) ?? ''
     if (/Matchday/i.test(label)) { reachedMatch = true; break }
-    const reader = page.locator('button', { hasText: /Next Story|On to the Week/ }).first()
+    const reader = page.locator('button', { hasText: /Next story|On to the week/ }).first()  // sentence case since 2.0.0
     const before = await weekNow()
     if (await reader.count()) await reader.click().catch(() => {})
     else await page.click('.continue-btn').catch(() => {})
@@ -237,7 +237,7 @@ try {
   const weekBefore = await weekNow()
   await page.click('.continue-btn')          // into the pre-match hub
   await page.waitForTimeout(350)
-  await page.click('.continue-btn')          // Kick Off: opens the dressing room
+  await page.click('.continue-btn')          // Kick off: opens the dressing room
   await page.waitForSelector('.talk-modal', { timeout: 8000 })
   // hand it to the assistant so the match resolves in one go
   const chip = page.locator('.preset-chip', { hasText: 'Assistant' }).first()
@@ -260,7 +260,7 @@ try {
   // the ready check only appears when the sheet has warnings on it; same trick
   const twin2 = await page.evaluate(() => {
     const b = [...document.querySelectorAll('button')]
-      .find(x => /Let Him Take It|Take the Field/.test(x.innerText))
+      .find(x => /Let him take it|Take the field/.test(x.innerText))  // sentence case since 2.0.0
     if (!b) return 'no ready check'
     b.click()
     b.click()
@@ -281,7 +281,7 @@ try {
   console.log(`  .. the room's reaction: ${twinHeard}`)
   await page.waitForTimeout(1200)
   // FROM 1.8.15 INSTANT RESULT STOPS AT THE FULL-TIME CARD, and the week turns
-  // on Continue to Results - the same twin tap, on the button that turns it
+  // on Continue to results - the same twin tap, on the button that turns it
   const twin3 = await page.evaluate(() => {
     const b = document.querySelector('.ft-continue')
     if (!b) return 'no full-time card'
