@@ -2,7 +2,7 @@
 
 Version 2.0.0, Play versionCode 85. Baseline: 1.9.21, code 84, the last release (origin/main 26820ae carries it and the fixes made on main since; they ship in 2.0.0). The next release after 1.9.21 is 2.0.0, submitted on Thursday 17 Dec as step3 plus the 15 Dec fixes below (Craig, 15 Dec 22:36). iOS: MARKETING_VERSION 2.0.0 comes from package.json; set the build number in Xcode one higher than the 1.9.21 upload (there is no field for it in the repository).
 
-2.0.0 is 1.9.21 (main 26820ae) as it looks and plays, plus a few parts of the 2.0 work. Everything else from 2.0 (the menu redesign, the office, move packs, the board's target ladder) stays parked on v2.0-conditions.
+2.0.0 is 1.9.21 (main 26820ae) as it looks and plays, plus a few parts of the 2.0 work. Nothing else from 2.0 is in this release.
 
 ## Store listing
 
@@ -21,10 +21,10 @@ Version 2.0.0, Play versionCode 85. Baseline: 1.9.21, code 84, the last release 
 
 Nothing has been uploaded; the 17 Dec submission did not happen. Proposed dates: transcriptions by 29 Dec, code freeze 8 Jan, submit 12 Jan 2027.
 
-- [ ] Store review ask after 3 competitive matches instead of 8 (PR #122).
+- [ ] Store review ask after 5 competitive matches instead of 8 (PR #122).
 - [ ] Smoother moves.
 - [ ] More variety in the moves (rerun balance checks).
-- [ ] Commentary written from match transcriptions, six languages (docs/commentary-bank.md; waiting on transcriptions).
+- [ ] Commentary written from match transcriptions, six languages (PR #152).
 - [ ] Deeper player knowledge from rugbypy, used offline for ratings and attributes (check the data's source and terms first).
 - [ ] Release notes: add the 22 Dec redesign and the items above.
 - [ ] New store screenshots and listing text.
@@ -127,7 +127,7 @@ Proof: `npx vite-node scripts/release2probe.ts`. With every switch off the seede
 
 ### Left on v2.0-conditions (not in 2.0.0)
 
-The 2.0 menu redesign (Home, Tactics, Transfers, Finances, Staff, Training, kit, type, boxes); the office; move packs; the board's target ladder; the analyst's hedged hint; Team of the week by round; surname particles in the menus (the match uses them); Saracens' black and gold; the estate style chooser (a Pro Manager perk in 2.0, flag off in 2.0.0; Craig wants it free, with the grounds work, see below); the help centre.
+The 2.0 menu redesign (Home, Tactics, Transfers, Finances, Staff, Training, kit, type, boxes); Team of the week by round; surname particles in the menus (the match uses them); Saracens' black and gold; the estate style chooser (a Pro Manager perk in 2.0, flag off in 2.0.0; Craig wants it free, with the grounds work, see below).
 
 ## Results (the match rules move them on purpose)
 
