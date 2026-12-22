@@ -330,7 +330,9 @@ try {
     await p2.waitForTimeout(400)
     const junk = JSON.stringify({ clubs: { X: { id: 'X' } }, players: { 1: { id: 1 } }, userClubId: 'ZZZ', week: 3, comps: {} })
     await p2.setInputFiles('input[type=file]', { name: 'junk.json', mimeType: 'application/json', buffer: Buffer.from(junk) })
-    await p2.waitForTimeout(800)
+    // WAIT FOR THE WORDS, NOT THE CLOCK (22 Dec): the file is read and checked
+    // asynchronously, and a fixed 800ms flaked under load on plain v2.0-lite
+    await p2.locator('.content', { hasText: /not a PHASE: Rugby Manager save/ }).waitFor({ timeout: 15000 }).catch(() => {})
     const txt = await p2.locator('.content').innerText()
     ok(/not a PHASE: Rugby Manager save/.test(txt), 'the import says it is not a save')
     const slots = await p2.evaluate(async () => {
