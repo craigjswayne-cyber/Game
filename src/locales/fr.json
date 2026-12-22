@@ -4231,6 +4231,8 @@
     "kickCon": "Transformation",
     "kickPen": "Pénalité",
     "tightCall": "Décision serrée",
+    "finaleOn": {"one": "Les deux équipes jettent tout : dernière minute", "other": "Les deux équipes jettent tout : encore {n} minutes"},
+    "skipFinale": "Fin de match serrée. Touchez encore Passer pour aller au coup de sifflet final",
     "halfTime": "Mi-temps",
     "halfTimeShort": "MT",
     "buildAttack": "{team} à l’attaque",

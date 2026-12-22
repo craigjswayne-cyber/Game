@@ -4135,6 +4135,8 @@
   "kickCon": "Doelskop",
   "kickPen": "Strafskop",
   "tightCall": "Noue beslissing",
+  "finaleOn": {"one": "Albei spanne gaan vir die oorwinning: laaste minuut", "other": "Albei spanne gaan vir die oorwinning: nog {n} minute"},
+  "skipFinale": "Spannende einde. Tik weer op Slaan oor om na die eindfluitjie te gaan",
   "halfTime": "Rustyd",
   "halfTimeShort": "RT",
   "buildAttack": "{team} val aan",
