@@ -15,7 +15,20 @@ Version 2.0.0, Play versionCode 85. Baseline: 1.9.21, code 84, the last release 
 - Approve the probe harness changes: packprobe, adaptprobe and decisionprobe dealt their worlds as before M8; fatiguecap at 1,000 matches a row (600 quick), same bound.
 - Keep M8 (random starting fitness) and M2 (the philosophy clash).
 - Keep the ground style chooser free (see "The ground style chooser" below: with the grounds work).
-- Planned for the first update after launch (2.0.1): more variety in the moves, smoother moves, and more commentary written from match transcriptions Craig will send (plumbing ready: docs/commentary-bank.md).
+- Superseded 22 Dec: the items planned for 2.0.1 are now in 2.0.0 (see the to-do list below).
+
+## 2.0.0 to-do list (Craig, 22 Dec: everything in 2.0.0)
+
+Nothing has been uploaded; the 17 Dec submission did not happen. Proposed dates: transcriptions by 29 Dec, code freeze 8 Jan, submit 12 Jan 2027.
+
+- [ ] Store review ask after 3 competitive matches instead of 8 (PR #122).
+- [ ] Smoother moves.
+- [ ] More variety in the moves (rerun balance checks).
+- [ ] Commentary written from match transcriptions, six languages (docs/commentary-bank.md; waiting on transcriptions).
+- [ ] Deeper player knowledge from rugbypy, used offline for ratings and attributes (check the data's source and terms first).
+- [ ] Release notes: add the 22 Dec redesign and the items above.
+- [ ] New store screenshots and listing text.
+- [ ] Real phone tests, including purchases, restore and adverts.
 
 ## Release notes (for the stores)
 

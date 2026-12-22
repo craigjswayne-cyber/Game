@@ -1,6 +1,6 @@
-# The commentary bank (prep for 2.0.1)
+# The commentary bank (for 2.0.0)
 
-Craig will send transcriptions of recent rugby matches. This is how lines written from them get into the game: where the commentary lives, the moment tags that can take new lines, what a line can say, the sheet to fill in and the script that checks and adds it. Nothing here adds a line yet: the first new lines are for 2.0.1.
+Craig will send transcriptions of recent rugby matches. This is how lines written from them get into the game: where the commentary lives, the moment tags that can take new lines, what a line can say, the sheet to fill in and the script that checks and adds it. Nothing here adds a line yet: the first new lines are for 2.0.0 (Craig, 22 Dec).
 
 ## Copyright: our own words
 
