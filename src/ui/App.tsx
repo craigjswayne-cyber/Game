@@ -98,11 +98,13 @@ function preloadScreens(): void {
     const job = queue.shift()
     if (!job) return
     job()
-    if (idle) idle(next, { timeout: 3000 })
-    else setTimeout(next, 200)
+    // a breath between files, so a tap or a file read in between is never
+    // queued behind two of them
+    setTimeout(() => { if (idle) idle(next, { timeout: 4000 }); else next() }, 250)
   }
-  // after the first screen has settled, not in the middle of drawing it
-  setTimeout(() => { if (idle) idle(next, { timeout: 3000 }); else next() }, 1200)
+  // well after the first screen has settled, not in the middle of drawing it
+  // or of the first taps on it
+  setTimeout(() => { if (idle) idle(next, { timeout: 4000 }); else next() }, 3000)
 }
 
 /* SCREENS ON DEMAND (1.9.1). Every screen used to be in the boot chunk, so a
