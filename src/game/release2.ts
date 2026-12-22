@@ -228,6 +228,17 @@
  *                  one below, and the boxes cost a seat a level to run
  *                  (model/facilities.ts SHOP_WEEK, HOSP_LIFT). Off: 9,000 a
  *                  level, 4% a level and 2,800 a level, as 1.9.22.
+ *   retrainMix     learning a new position goes several ways (owner, 21 Dec:
+ *                  "they should always try but with some being successful but
+ *                  also others being terrible and giving up"): a quick study
+ *                  lands early, a slow one needs a few more weeks, and a man
+ *                  who is struggling asks to stop, which the manager grants or
+ *                  overrules. How far the move is reads off the positions
+ *                  themselves (retrain.ts MOVE): neighbours are realistic, a
+ *                  prop at fly-half is not possible, and forwards and backs
+ *                  swap only round the back row, centres and wings. The
+ *                  manager's club only; every roll is a hash, not the season
+ *                  rng. Off: 1.9.22's three reaches and one roll at the end.
  *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
@@ -287,6 +298,7 @@ export interface Release2 {
   estateValue: boolean
   moodBite: boolean
   openTries: boolean
+  retrainMix: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -339,6 +351,7 @@ export const RELEASE2_PRESETS = {
     estateValue: true,
     moodBite: true,
     openTries: true,
+    retrainMix: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -376,6 +389,7 @@ export const RELEASE2_PRESETS = {
     estateValue: false,
     moodBite: false,
     openTries: false,
+    retrainMix: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -413,6 +427,7 @@ export const RELEASE2_PRESETS = {
     estateValue: false,
     moodBite: false,
     openTries: false,
+    retrainMix: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -450,6 +465,7 @@ export const RELEASE2_PRESETS = {
     estateValue: true,
     moodBite: true,
     openTries: true,
+    retrainMix: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -487,6 +503,7 @@ export const RELEASE2_PRESETS = {
     estateValue: false,
     moodBite: false,
     openTries: false,
+    retrainMix: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

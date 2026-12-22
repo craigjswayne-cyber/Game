@@ -4,6 +4,12 @@ import { inInbox, markRead } from '../../game/days'
 import { countScreen } from '../../game/usage'
 import type { GetState, SetState, Store } from '../types'
 
+/** THE TABLET'S PLAYER PANE (2.0.0, App.tsx splitMaster): while a player is
+ *  open beside a list, the next player tapped REPLACES him in the pane, so Back
+ *  closes the pane rather than walking back through every man looked at. */
+let splitPlayer = false
+export const setSplitPlayer = (on: boolean) => { splitPlayer = on }
+
 export const navSlice = (set: SetState, get: GetState) => ({
   nav: [{ screen: 'menu' }],
   wireQueue: [],
@@ -75,7 +81,9 @@ export const navSlice = (set: SetState, get: GetState) => ({
     return { inboxId: left.length ? left.sort((a, b) => b.id - a.id)[0].id : null, tick: s.tick + 1 }
   }); void get().persist() },
 
-  go: (screen, param) => set(s => { const nav = [...s.nav, { screen, param }]; noteWhere(s.saveSlot, nav); noteScreen(screen, param); return { nav } }),
+  go: (screen, param) => set(s => { const top = s.nav[s.nav.length - 1]
+    const nav = splitPlayer && screen === 'player' && top?.screen === 'player'
+      ? [...s.nav.slice(0, -1), { screen, param }] : [...s.nav, { screen, param }]; noteWhere(s.saveSlot, nav); noteScreen(screen, param); return { nav } }),
   back: () => set(s => {
     const nav = s.nav.length > 1 ? s.nav.slice(0, -1) : s.nav
     noteWhere(s.saveSlot, nav)

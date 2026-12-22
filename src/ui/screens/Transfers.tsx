@@ -17,7 +17,7 @@ import { attrName, persName, posName, traitName, t, compLabel } from '../../game
 import { userWageBudget } from '../../game/grants'
 import { wageRoom } from '../../game/cap'
 import { transferInterest } from '../../game/interest'
-import { ScoutingBody } from './Scouting'
+import { Glyph } from '../glyphs'
 import { rowNav, rowNavTr } from '../rowNav'
 import { DataTable, type Col, type SortState } from '../DataTable'
 import { Veil } from '../Veil'
@@ -117,7 +117,12 @@ export default function Transfers() {
   const [msg, setMsg] = useState<{ key: string; text: string } | null>(null)
   // Market, Scouting and Deals. Shortlist became Scouting and Loans moved into
   // the market's filters (owner, 27 Sep 2026)
-  const [xtab, setXtab] = useVisitState<'market' | 'scouting' | 'deals'>('xtab', 'market')
+  const [xtabRaw, setXtab] = useVisitState<'market' | 'deals'>('xtab', 'market')
+  // SCOUTING IS ONE PAGE (owner, 21 Dec: "Scouting for example should be
+  // together"). The Transfer Centre had a Scouting tab that was a cut-down
+  // copy of the Hub's Scouting page; it is a door to that page now. A visit
+  // remembered on the old tab opens on the market.
+  const xtab: 'market' | 'deals' = xtabRaw === 'deals' ? 'deals' : 'market'
   const [page, setPage] = useVisitState('page', 0)
   const PER_PAGE = 10
 
@@ -270,8 +275,9 @@ export default function Transfers() {
         background: 'color-mix(in srgb, var(--canvas) 92%, transparent)', backdropFilter: 'blur(6px)',
         borderBottom: '1px solid var(--border)',
       }}>
+        {/* the window beside the budget (2.0.0, Craig, 21 Dec 22:52: "Window open
+            should be on the same line as budget"), the wage room after them */}
         <span className="chip">{t('transfers.budget')} <b>{fmtMoney(user.budget)}</b></span>
-        <span className="chip">{t('transfers.wageRoom')} <b>{Number.isFinite(userWageBudget(game, user)) ? `${fmtWage(Math.max(0, wageRoom(game, user)))}${t('common.perWeek')}` : t('finances.noLimit')}</b></span>
         <span className="chip" style={{
           color: windowOpen(game.week) ? 'var(--text-positive)' : 'var(--text-muted)',
           fontWeight: 700,
@@ -279,13 +285,16 @@ export default function Transfers() {
           {!windowOpen(game.week) ? t('transfers.windowClosed', openDate(game))
             : t(isDeadlineWeek(game.week) ? 'transfers.deadlineWindow' : 'transfers.windowOpen', shutDate(game))}
         </span>
+        <span className="chip">{t('transfers.wageRoom')} <b>{Number.isFinite(userWageBudget(game, user)) ? `${fmtWage(Math.max(0, wageRoom(game, user)))}${t('common.perWeek')}` : t('finances.noLimit')}</b></span>
       </div>
 
       <div className="tab-bar">
         <button className={xtab === 'market' ? 'active' : ''} onClick={() => setXtab('market')}>{t('transfers.tabMarket')}</button>
-        <button className={xtab === 'scouting' ? 'active' : ''} onClick={() => setXtab('scouting')}>{t('transfers.tabScouting')}</button>
         <button className={xtab === 'deals' ? 'active' : ''} onClick={() => setXtab('deals')}>{t('transfers.tabDeals')}</button>
       </div>
+      <button className="btn ghost block xfer-scouting" onClick={() => go('scouting')}>
+        <Glyph name="scout" /> {t('transfers.openScouting')} ›
+      </button>
 
       {xtab === 'deals' && (() => {
         const committed = new Set((game.preContracts ?? []).map(pc => pc.playerId))
@@ -383,11 +392,6 @@ export default function Transfers() {
         )
       })()}
 
-      {/* THE SCOUTING TAB IS THE SCOUTING PAGE (owner: "It should have a
-          list and you click in for a scout report"). One body, Scouting.tsx,
-          with the verdicts cut to a short preview here and the whole list on
-          the Hub's own Scouting page. */}
-      {xtab === 'scouting' && <ScoutingBody preview />}
 
       {xtab === 'market' && offers.length > 0 && (
         <>

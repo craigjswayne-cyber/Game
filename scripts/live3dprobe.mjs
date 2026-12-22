@@ -253,8 +253,12 @@ async function playMatch(page, n, want) {
     else missed = 0
     if (want.pens && b.pens.some(x => x > 0) && !st.clip) { await shot(page, 'm-02-pens'); want.pens = false }
     if (st.clip && want.moment) { await page.waitForTimeout(500); await shot(page, '02-moment'); want.moment = false }
-    // between the moments the story is skipped on to the next one, as the skip puck does
-    if (st.story && !st.tense && ++story % 3 === 0) await page.evaluate(() => document.querySelector('[data-m3d]')?.shadowRoot?.querySelector('[data-act="speed"]')?.click())
+    // between the moments the story is skipped on, as the skip puck does. SKIP
+    // GOES TO THE NEXT BREAK since 21 Dec (screen.ts, f074fb19) and answers every
+    // kickable penalty on the way as the assistant's (posts), so it waits until
+    // this match has stopped for one call: pressed earlier, a fast runner skipped
+    // every call of every match and the probe read "0 calls" (Gate, 22 Dec)
+    if (st.story && !st.tense && saw.pens > 0 && ++story % 3 === 0) await page.evaluate(() => document.querySelector('[data-m3d]')?.shadowRoot?.querySelector('[data-act="speed"]')?.click())
     const at = await M(page, 'at')
     if (at === lastAt) { if (++still > 120) { ok(false, `match ${n}: the story stalled at line ${at} (${await M(page, 'stop')})`); break } } else { still = 0; lastAt = at }
     await page.waitForTimeout(250)

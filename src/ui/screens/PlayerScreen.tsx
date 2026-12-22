@@ -15,7 +15,7 @@ import { natQualifies } from '../../game/nations'
 import { nationName } from '../../game/nations'
 import { Flag } from '../flags'
 import { effAt, firstProWage } from '../../game/attributes'
-import { oddsWord, retrainBlock, retrainOdds, retrainOf, retrainProgress, retrainTargets, retrainWeeks, startRetrain, stopRetrain } from '../../game/retrain'
+import { askedToStop, oddsWord, pushOnRetrain, retrainBlock, retrainOdds, retrainOf, retrainProgress, retrainTargets, retrainWeeks, startRetrain, stopRetrain } from '../../game/retrain'
 import { fuzzedCa, knowledge, shownCa, paRange, persKnown, reportStage, seenValue, wonderkidKnown } from '../../game/scout'
 import { benchNote, temperRead } from '../../game/temperament'
 import { formTrend, traitHints } from '../../game/formtraits'
@@ -1359,7 +1359,8 @@ function RetrainBox({ p }: { p: Player }) {
   const game = useStore(s => s.game)!
   const touch = useStore(s => s.touch)
   const targets = retrainTargets(p)
-  const [to, setTo] = useState<Pos>(targets[0] ?? p.pos)
+  // open on a shirt he could actually learn (retrainMix blocks the big jumps)
+  const [to, setTo] = useState<Pos>(targets.find(pos => retrainOdds(game, p, pos, false) > 0) ?? targets[0] ?? p.pos)
   const cur = retrainOf(game, p.id)
   if (cur) {
     const { done, of } = retrainProgress(game, cur)
@@ -1367,7 +1368,9 @@ function RetrainBox({ p }: { p: Player }) {
       <div className="card retrain-row">
         <b>{t('training.retrainTitle')}</b>
         <div className="meta">{t('training.retrainProgress', { pos_k: `pos.${cur.to}`, done, of })} · {t(oddsWord(cur.odds))}</div>
+        {askedToStop(cur) && <div className="meta">{t('training.retrainAsked', { player: p.name })}</div>}
         <button className="btn ghost" onClick={() => { stopRetrain(game, p.id); touch() }}>{t('training.retrainStop')}</button>
+        {askedToStop(cur) && <button className="btn ghost" onClick={() => { pushOnRetrain(game, p.id); touch() }}>{t('training.retrainPushOn')}</button>}
       </div>
     )
   }

@@ -97,9 +97,12 @@ try {
 
   say('\n--- the goal kickers open a sheet')
   {
-    // the kickers are on the Team screen's leadership card, with the captain,
-    // since 11 Dec 2026 (they were on Tactics, Set Piece, Kicking from 1.8.2)
-    await go(page, 'squad')
+    // the kickers are on Tactics, Set Piece, Kicking again (2.0.0; the Team
+    // screen's leadership card had them from 11 Dec 2026)
+    await go(page, 'tactics')
+    await page.waitForSelector('.tab-bar')
+    await page.locator('.tab-bar button').nth(1).click()
+    await page.locator('[data-sp-sub="kicking"]').click()
     await page.waitForSelector('button.kick-btn')
     const btns = page.locator('button.kick-btn')
     ok(await btns.count() === 2, `two kicker rows (${await btns.count()})`)
@@ -178,7 +181,7 @@ try {
   ok(h1 === other.name, `the masthead reads "${h1}" (${other.name})`)
   await go(page, 'club')
   await page.waitForTimeout(200)
-  ok((await page.locator('.masthead h1').textContent()).trim() === 'Club', 'your own club keeps its title')
+  ok((await page.locator('.masthead h1').textContent()).trim() === 'Club Information', 'your own club keeps its title') // the masthead now matches the Hub menu's word (page audit, 21 Dec)
 
   say('\n--- the World rankings movement column')
   // the snapshot the arrows compare against, as season.ts republishes it:
@@ -327,7 +330,9 @@ try {
     await p2.waitForTimeout(400)
     const junk = JSON.stringify({ clubs: { X: { id: 'X' } }, players: { 1: { id: 1 } }, userClubId: 'ZZZ', week: 3, comps: {} })
     await p2.setInputFiles('input[type=file]', { name: 'junk.json', mimeType: 'application/json', buffer: Buffer.from(junk) })
-    await p2.waitForTimeout(800)
+    // WAIT FOR THE WORDS, NOT THE CLOCK (22 Dec): the file is read and checked
+    // asynchronously, and a fixed 800ms flaked under load on plain v2.0-lite
+    await p2.locator('.content', { hasText: /not a PHASE: Rugby Manager save/ }).waitFor({ timeout: 15000 }).catch(() => {})
     const txt = await p2.locator('.content').innerText()
     ok(/not a PHASE: Rugby Manager save/.test(txt), 'the import says it is not a save')
     const slots = await p2.evaluate(async () => {

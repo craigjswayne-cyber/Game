@@ -203,12 +203,23 @@ export function StickyControls({ children }: { children: ReactNode }) {
     const el = ref.current
     if (!el) return
     const root = document.documentElement
-    const publish = () => root.style.setProperty('--stickyh', `${el.offsetHeight}px`)
-    publish()
-    if (typeof ResizeObserver === 'undefined') return
+    // WRITTEN ONLY WHEN IT CHANGES, AND LEFT IN PLACE (2.0.0, snappy pass). A
+    // custom property on <html> restyles the whole page, and this one was
+    // removed on every way out and set again on every way in, so each visit
+    // to the Team page paid a second full style and layout pass before its
+    // first paint. Only .sticky-controls ~ .tblwrap reads it, so a value left
+    // behind by the last page is read by nothing until the next block
+    // publishes its own height, in the same frame, before anything is drawn.
+    const publish = () => {
+      const h = `${el.offsetHeight}px`
+      if (root.style.getPropertyValue('--stickyh') !== h) root.style.setProperty('--stickyh', h)
+    }
+    // the observer's first report comes after layout and before paint, so the
+    // height is read once, from the layout the frame does anyway
+    if (typeof ResizeObserver === 'undefined') { publish(); return }
     const ro = new ResizeObserver(publish)
     ro.observe(el)
-    return () => { ro.disconnect(); root.style.removeProperty('--stickyh') }
+    return () => ro.disconnect()
   }, [])
   return <div className="sticky-controls" ref={ref}>{children}</div>
 }

@@ -1,6 +1,6 @@
 import type { CompStats, GameState, Player } from './model'
 import { kickRecord, tackleRecord, type KickLine } from './model'
-import { compStatsOf } from './match/compstats'
+import { compStatsOf, playedInComp } from './match/compstats'
 
 /**
  * ---- THE SEASON'S STATS ----
@@ -91,8 +91,8 @@ export function seasonBoards(state: GameState, compId: string): SeasonBoards {
 export function compPool(state: GameState, compId: string): Entry[] {
   const out: Entry[] = []
   for (const p of Object.values(state.players)) {
-    const s = compStatsOf(state, p, compId)
-    if (s.apps > 0) out.push({ p, s })
+    if (!playedInComp(state, p, compId)) continue
+    out.push({ p, s: compStatsOf(state, p, compId) })
   }
   return out
 }

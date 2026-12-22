@@ -41,6 +41,9 @@ async function bridgeCtx({ owns = [], cancel = [] } = {}) {
   return ctx
 }
 
+/** wait until fn (in the page) is true, or give up after ms and let the check say what it found */
+const settle = (page, fn, arg, ms = 15000) => page.waitForFunction(fn, arg, { timeout: ms, polling: 100 }).catch(() => {})
+
 const storage = (page) => page.evaluate(() => ({
   ent: localStorage.getItem('rm-ent'), credits: localStorage.getItem('rm-credits'),
 }))
@@ -57,7 +60,13 @@ async function startCareerInner(page) {
   await page.goto(URL)
   // a device with a career reopens it; the title is one step back
   await page.locator('text=New Career').or(page.locator('.bottom-nav')).first().waitFor()
-  if (await page.locator('.bottom-nav').count()) await page.evaluate(() => window.rugbyStore.getState().toTitle())
+  // A RELOAD IN THE SAME TAB RESUMES THE CAREER, AFTER THE TITLE HAS DRAWN
+  // (store.resume reads the save asynchronously). The title's New Career showed
+  // first and the career landed over it a beat later, so the tap below met Home
+  // (3 of 3 on v2.0-lite 2781b464 under load). Wait for the resume to land
+  // while its bookmark (rm-where) says one is coming.
+  await page.waitForFunction(() => !!window.rugbyStore?.getState().game || !localStorage.getItem('rm-where'), null, { timeout: 15000 }).catch(() => {})
+  await page.evaluate(() => { const st = window.rugbyStore.getState(); if (st.game) st.toTitle() })
   await page.waitForSelector('text=RUGBY')
   await page.click('text=New Career')
   await page.waitForSelector('text=English Premier Division')
@@ -106,13 +115,15 @@ try {
 
   console.log('--- buy, cancel, and a consumable the career cannot use yet')
   await page.locator('.card', { hasText: 'Pro Manager' }).locator('.btn.gold').click()
-  await page.waitForTimeout(700)
+  // WAIT FOR THE STATE, NOT THE CLOCK (22 Dec): the fixed sleeps here timed out
+  // the Gate on a loaded runner; each step now waits for what it wrote
+  await settle(page, () => (localStorage.getItem('rm-ent') ?? '').split(',').includes('phase.supporter'))
   await page.locator('.card', { hasText: 'Remove the salary cap' }).locator('.btn.gold').click()
   await page.waitForTimeout(700)
   const charterRow = await page.locator('.card', { hasText: 'Remove the salary cap' }).innerText()
   ok(!/Yours/.test(charterRow), 'a cancelled Charter row stays buyable')
   await page.locator('.card', { hasText: 'Full Fitness' }).locator('.btn.gold').first().click()
-  await page.waitForTimeout(1200)
+  await settle(page, () => { try { return (JSON.parse(localStorage.getItem('rm-credits') ?? '{}')['phase.heal'] ?? 0) > 0 } catch { return false } })
   const healRow = await page.locator('.card', { hasText: 'Full Fitness' }).innerText()
   console.log(`  heal row after buying with nobody to heal: ${healRow.replace(/\s+/g, ' ').slice(0, 160)}`)
   let s = await storage(page)
@@ -153,7 +164,7 @@ try {
   await go(page, 'saves')
   await page.waitForSelector('input[type=file]', { state: 'attached' })
   await page.setInputFiles('input[type=file]', file)
-  await page.waitForTimeout(1500)
+  await settle(page, () => window.rugbyStore.getState().saveSlot === 'imported')
   const slot = await page.evaluate(() => window.rugbyStore.getState().saveSlot)
   ok(slot === 'imported', `the import opened in the imported slot (${slot})`)
   s = await storage(page)
@@ -182,7 +193,8 @@ try {
   const before = credit(await storage(page), 'phase.heal')
   const healBtn = page.locator('.card', { hasText: 'Full Fitness' }).locator('.btn.gold').first()
   await healBtn.click()
-  await page.waitForTimeout(1200)
+  await settle(page, ([id, b]) => !window.rugbyStore.getState().game.players[id].injury
+    || (JSON.parse(localStorage.getItem('rm-credits') ?? '{}')['phase.heal'] ?? 0) !== b, [applied, before], 6000)
   const after = credit(await storage(page), 'phase.heal')
   const healed = await page.evaluate((id) => { const g = window.rugbyStore.getState().game; return !g.players[id].injury }, applied)
   console.log(`  credit ${before} -> ${after}, player healed: ${healed}; row: ${(await page.locator('.card', { hasText: 'Full Fitness' }).innerText()).replace(/\s+/g, ' ').slice(0, 120)}`)
@@ -196,7 +208,7 @@ try {
     const p2 = await ctx2.newPage()
     await p2.goto(URL)
     await p2.waitForSelector('text=RUGBY')
-    await p2.waitForTimeout(1500)
+    await settle(p2, () => (localStorage.getItem('rm-ent') ?? '').split(',').includes('phase.estate'))
     const s2 = await storage(p2)
     console.log(`  storage after boot: ${JSON.stringify(s2)}`)
     ok(entHas(s2, 'phase.supporter') && entHas(s2, 'phase.estate'), 'both non-consumables come back from the store at boot')

@@ -24,6 +24,7 @@ import { SLOW_NOTE } from '../../matchPrefs'
 import { R2 } from '../../../game/release2'
 import { Comm1921 } from './Comm1921'
 import { HlTip } from './HlTip'
+import { FtStory, useWide } from './FtWide'
 
 /**
  * THE MATCH IN THE GROUND (2.0 stage 6). The screen the test page built
@@ -49,6 +50,8 @@ export function Live3D({ onFail }: { onFail: () => void }) {
   const live = useStore(s => s.liveMatch)!
   useStore(s => s.tick)
   const host = useRef<HTMLDivElement>(null)
+  // a tablet on its side (the screen's own flag): full time gets the story of the match too
+  const wide = useWide(host)
   const screen = useRef<MatchScreen | null>(null)
   const [fullTime, setFullTime] = useState(false)
   const [menu, setMenu] = useState(false)
@@ -289,28 +292,31 @@ export function Live3D({ onFail }: { onFail: () => void }) {
 
       {/* FULL TIME: the side has gone down the tunnel; the 1.9.20 review, and the way on first */}
       {fullTime && (
-        <div className="m3d-ft" role="region" aria-label={t('matchday.fullTime')}>
+        <div className={`m3d-ft${wide ? ' wide' : ''}`} role="region" aria-label={t('matchday.fullTime')}>
           <ScoreCard label={t('matchday.fullTime')} count />
           <button className="btn gold block ft-continue" onClick={() => useStore.getState().finishMatch()}>
             {t('matchday.continueToResults')}
           </button>
+          {/* a tablet on its side: the flow, the player of the match and the key moments,
+              and the ratings beside the stats rather than behind a button */}
+          {wide && <FtStory />}
           <div className="review-grid">
             <div>
               <TestVerdict fxId={fixture.id} />
               <MatchVerdict />
               <MatchFindings />
             </div>
-            <div><StatsPanel /></div>
+            <div><StatsPanel />{wide && <RatingsPanel />}</div>
           </div>
           <div className="btn-row" style={{ margin: '4px 14px' }}>
-            <button className="btn ghost" onClick={() => setShowRatings(!showRatings)}>
+            {!wide && <button className="btn ghost" onClick={() => setShowRatings(!showRatings)}>
               {t(showRatings ? 'matchday.hideRatings' : 'matchday.showRatings')}
-            </button>
+            </button>}
             <button className="btn ghost" data-ft-log onClick={() => setShowLog(true)}>
               {t('matchday.showCommentary', { n: ctx.events.filter(e => eventText(e)).length })}
             </button>
           </div>
-          {showRatings && <RatingsPanel />}
+          {showRatings && !wide && <RatingsPanel />}
         </div>
       )}
       {/* THE WHOLE COMMENTARY, ON A TAP (Craig, 16 Dec 08:37): a sheet that scrolls,

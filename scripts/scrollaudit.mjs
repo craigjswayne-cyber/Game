@@ -35,6 +35,18 @@ await page.addInitScript(() => {
 
 const rows = []
 
+// A TABLET ON ITS SIDE HAS NO BOTTOM NAV (2.0.0 tablet model, ed285a55): the
+// 1024x768 this audit measures is a tablet, and its doors are in the side nav,
+// every group open. A phone size (SCROLL_W) still goes through the bottom nav.
+const door = async (group, text) => {
+  if (await page.locator('.side-nav').isVisible().catch(() => false)) {
+    await page.click(`.side-nav .side-group[data-group="${group}"] .side-item >> ${text}`)
+  } else {
+    await page.click(`.bottom-nav button[title="${group[0].toUpperCase()}${group.slice(1)}"]`)
+    await page.click(`.submenu-item >> ${text}`)
+  }
+}
+
 const measure = async (name) => {
   await page.waitForTimeout(350)
   const m = await page.evaluate(() => {
@@ -68,8 +80,7 @@ try {
   await page.waitForSelector('text=Welcome to Leicester', { timeout: 15000 })
   await measure('home')
 
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"')
+  await door('hub', 'text="Team"')
   await page.waitForSelector('.xv-split')
   await measure('team: selection')
   await page.click('.tab-bar >> text=General Info')
@@ -96,8 +107,7 @@ try {
   await page.waitForSelector('.scout-report')
   await measure('player: scouted, another club')
 
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Tactics')
+  await door('hub', 'text=Tactics')
   await page.waitForSelector('.tab-bar')
   await measure('tactics: roles')
   for (const [tab, label] of [['Bench', 'bench'], ['Prep', 'match prep'], ['Game Plan', 'game plan']]) {
@@ -138,8 +148,7 @@ try {
     ['Club Information', 'club information'],
   ]
   for (const [item, label] of clubItems) {
-    await page.click('.bottom-nav button[title="Hub"]')
-    await page.click(`.submenu-item >> text=${item}`)
+    await door('hub', `text=${item}`)
     await measure(label)
     // Training carries the development list (see LISTS below), so the page as
     // a whole is a list; what it shows BEFORE the list is fixed and is still
@@ -156,16 +165,14 @@ try {
     }
   }
 
-  await page.click('.bottom-nav button[title="Manager"]')
-  await page.click(".submenu-item >> text=The Manager's Handbook")
+  await door('manager', "text=The Manager's Handbook")
   await page.waitForSelector('text=the eighty minutes and the hour before it')
   await measure('handbook')
 
   // the press room belongs to the manager, not to the team sheet: he is the
   // one in front of the cameras. The job centre is a World item (round 4).
   for (const [item, label] of [['Press Room', 'press room']]) {
-    await page.click('.bottom-nav button[title="Manager"]')
-    await page.click(`.submenu-item >> text=${item}`)
+    await door('manager', `text=${item}`)
     await measure(label)
   }
 
@@ -180,8 +187,7 @@ try {
     ['Roll of Honour', 'roll of honour'],
   ]
   for (const [item, label] of worldItems) {
-    await page.click('.bottom-nav button[title="World"]')
-    await page.click(`.submenu-item >> text=${item}`)
+    await door('world', `text=${item}`)
     await measure(label)
   }
 

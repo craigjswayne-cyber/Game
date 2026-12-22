@@ -84,7 +84,7 @@ try {
   // ---- Team keeps its tab, its place in the list, and shows the rating ----
   await home()
   await go('squad')
-  await page.click('main.content button >> text="General Info"')
+  await page.click('main.content button >> text=/^General info$/i')
   await page.waitForSelector(firstRow)
   const heads = await page.$$eval('main.content thead th', hs => hs.map(h => h.textContent.trim().toLowerCase()))
   ok(heads.includes('abl'), `General Info has an ability column (${heads.join(', ')})`)
@@ -102,7 +102,7 @@ try {
   await back()
   await page.waitForTimeout(400)
   const active = await page.$eval('main.content button.active', b => b.textContent.trim()).catch(() => '')
-  ok(active === 'General Info', `Back returns to General Info, not the team sheet (on "${active}")`)
+  ok(/^General info$/i.test(active), `Back returns to General Info, not the team sheet (on "${active}")`)
   const now = await page.$eval('main.content', el => el.scrollTop)
   ok(was > 0 && Math.abs(now - was) < 4, `and to the same place in the list (${now} of ${was})`)
   // Team opened from the menu while Team is showing: the same component, a
@@ -114,7 +114,7 @@ try {
   await back()
   await page.waitForTimeout(400)
   const again = await page.$eval('main.content button.active', b => b.textContent.trim()).catch(() => '')
-  ok(again === 'General Info', `and Back from it returns to General Info (on "${again}")`)
+  ok(/^General info$/i.test(again), `and Back from it returns to General Info (on "${again}")`)
 
   // ---- Team Report keeps its tab (player report, 1.9.7: Depth) ----
   await home()

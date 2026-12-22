@@ -1,3 +1,4 @@
+import { GoalKickers } from './GoalKickers'
 import { AdSlot } from '../AdSlot'
 import { useEffect, useState } from 'react'
 import { useVisitState } from '../visitState'
@@ -265,6 +266,17 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
       )}
 
       {ttab === 'tactics' && <>
+        {/* THE DREAM TEAM BOARD (2.0.0, Craig, 21 Dec: "present the roles page
+            more like the attached image but with phase colours"): the magazine
+            team sheet the Team of the Week already wears, club over title on
+            the PHASE strips, the shirts on striped grass, each surname under
+            its shirt and the role in the gold box where the magazine had the
+            price. Same buttons, same order, same role sheet behind them. */}
+        <div className="dt-board roles-board">
+        <div className="dt-head">
+          <span className="dt-league">{club.name}</span>
+          <span className="dt-title">{t('tacticsScreen.tabRoles')}</span>
+        </div>
         <div className="form-pitch">
           {SPOTS.map(([x, y], i) => {
             const pid = tac.lineup[i]
@@ -289,6 +301,7 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
               </button>
             )
           })}
+        </div>
         </div>
         <HelpTip text={t('tacticsScreen.rolesNote')} className="pad" />
         {/* under the roles, never beside a dial (owner, 1.9.17) */}
@@ -358,10 +371,10 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
       </>}
 
       {ttab === 'setp' && spSub === 'kicking' && <>
-        {/* The goal kickers left this view for the leadership card on the
-            Team screen (player feedback, 11 Dec 2026: "put kicking order in
-            the team responsibilities bit with the captain"), as the same two
-            rows and the same sheet (screens/Selection.tsx). */}
+        {/* the goal kickers are back here (2.0.0, Craig, 21 Dec 22:52), from the
+            Team screen's leadership card where they went on 11 Dec */}
+        <SectionTitle>{t('tacticsScreen.goalKickers')}</SectionTitle>
+        <GoalKickers />
         <SectionTitle>{t('tacticsScreen.exiting')}</SectionTitle>
         <div className="card">
           <div className="sp-grid">

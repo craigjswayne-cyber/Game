@@ -2,13 +2,17 @@
 // retrain in positions occasionally or the manager can advise this. But it
 // isn't always successful. Forwards / backs should rarely train in the
 // opposite positions.")
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { newGame } from '../src/game/newgame'
 import { absWeek, type GameState, type Player, type Pos } from '../src/game/model'
 import {
-  FORWARDS, LOAD, freePlaces, healRetrains, reachOf, retrainBlock, retrainOdds, retrainOf, retrainWeeks,
-  settleRetrains, startRetrain,
+  FORWARDS, LOAD, askedToStop, freePlaces, healRetrains, moveOf, pushOnRetrain, reachOf, retrainBlock, retrainOdds, retrainOf, retrainWeeks,
+  settleRetrains, startRetrain, stopRetrain,
 } from '../src/game/retrain'
+import { R2, setRelease2 } from '../src/game/release2'
+
+const MIX = R2.retrainMix
+afterEach(() => { setRelease2({ retrainMix: MIX }) })
 import { planCap } from '../src/game/season/training'
 import { setPlan } from '../src/game/development'
 import { answerPress } from '../src/game/media'
@@ -74,7 +78,7 @@ describe('a retrain in the department', () => {
     for (const p of seniors.filter(x => x.id !== flanker.id).slice(0, planCap(g))) setPlan(g, p.id, 'attack')
     expect(freePlaces(g)).toBe(0)
     const other = seniors.find(p => p.id !== flanker.id && !(g.plans ?? []).some(x => x.id === p.id))!
-    const to = (['FB', 'WG', 'TP'] as Pos[]).find(x => x !== other.pos && !other.alt.includes(x))!
+    const to = (['FB', 'WG', 'TP', 'LP', 'SH'] as Pos[]).find(x => x !== other.pos && !other.alt.includes(x) && moveOf(other.pos, x) !== 'blocked')!
     expect(retrainBlock(g, other, to)).toBe('training.retrainWhyFull')
     // and a man retraining cannot also be put on a plan
     expect(setPlan(g, flanker.id, 'defence')).toBe(false)
@@ -85,7 +89,8 @@ describe('a retrain in the department', () => {
     startRetrain(g, flanker.id, 'N8', false)
     expect(flanker.morale).toBeCloseTo(5.5)
   })
-  it('lands at the end: the shirt is his, or it is not and cannot be tried again this season', () => {
+  it('lands at the end: the shirt is his, or it is not and cannot be tried again this season (1.9.22, retrainMix off)', () => {
+    setRelease2({ retrainMix: false })
     let won = 0, lost = 0
     for (let seed = 1; seed <= 40 && (won === 0 || lost === 0); seed++) {
       const { g, flanker } = setup()
@@ -154,5 +159,75 @@ describe('a damaged save', () => {
     expect(g.trainLoad).toBeUndefined()
     expect(g.trainLog).toBeUndefined()
     expect(() => migrate(g)).not.toThrow()
+  })
+})
+
+describe('mixed results (release2 retrainMix)', () => {
+  /** wind the clock on a week at a time, settling each week, until it ends or he asks to stop */
+  function run(g: GameState, id: number, max = 30): void {
+    for (let i = 0; i < max && retrainOf(g, id) && !askedToStop(retrainOf(g, id)!); i++) { g.week++; settleRetrains(g) }
+  }
+  it('a prop at fly-half is blocked with its reason; the odd flanker may try the centre', () => {
+    setRelease2({ retrainMix: true })
+    const { g, seniors, flanker } = setup()
+    const prop = seniors.find(p => p.pos === 'TP' || p.pos === 'LP')!
+    expect(retrainBlock(g, prop, 'FH')).toBe('training.retrainWhyTooFar')
+    expect(retrainOdds(g, prop, 'FH', true)).toBe(0)
+    expect(startRetrain(g, prop.id, 'FH', true)).toBe(false)
+    expect(moveOf('FL', 'CE')).toBe('cross')
+    expect(retrainBlock(g, flanker, 'CE')).toBeNull()
+    expect(retrainOdds(g, flanker, 'CE', true)).toBeLessThanOrEqual(0.12)
+  })
+  it('a man who struggles asks to stop; let go, the shirt is done for the season', () => {
+    setRelease2({ retrainMix: true })
+    let seen = false
+    for (let seed = 1; seed <= 80 && !seen; seed++) {
+      const { g, flanker } = setup()
+      g.seed = seed
+      startRetrain(g, flanker.id, 'TP', true)
+      run(g, flanker.id)
+      const r = retrainOf(g, flanker.id)
+      if (!r || !askedToStop(r)) continue
+      seen = true
+      expect(g.news.at(-1)?.k).toBe('news.retrainAsk')
+      stopRetrain(g, flanker.id)
+      expect(retrainOf(g, flanker.id)).toBeNull()
+      expect(retrainBlock(g, flanker, 'TP')).toBe('training.retrainWhyFailed')
+    }
+    expect(seen).toBe(true)
+  })
+  it('pushed on, he carries on, and ignored he walks away', () => {
+    setRelease2({ retrainMix: true })
+    let pushed = false, walked = false
+    for (let seed = 1; seed <= 120 && !(pushed && walked); seed++) {
+      const { g, flanker } = setup()
+      g.seed = seed
+      startRetrain(g, flanker.id, 'TP', true)
+      run(g, flanker.id)
+      const r = retrainOf(g, flanker.id)
+      if (!r || !askedToStop(r)) continue
+      if (seed % 2) {
+        expect(pushOnRetrain(g, flanker.id)).toBe(true)
+        expect(askedToStop(retrainOf(g, flanker.id)!)).toBe(false)
+        run(g, flanker.id, 40)
+        expect(retrainOf(g, flanker.id)).toBeNull()
+        expect(['news.retrainLate', 'news.retrainFail']).toContain(g.news.at(-1)?.k)
+        pushed = true
+      } else {
+        g.week += 2; settleRetrains(g)
+        expect(retrainOf(g, flanker.id)).toBeNull()
+        expect(g.news.at(-1)?.k).toBe('news.retrainQuit')
+        walked = true
+      }
+    }
+    expect(pushed && walked).toBe(true)
+  })
+  it('a save keeps his request to stop', () => {
+    const { g, flanker } = setup()
+    ;(g as unknown as Record<string, unknown>).retrains = [{ id: flanker.id, to: 'N8', start: 10, weeks: 8, odds: 0.7, asked: true, ask: 14, pushed: 'yes', slow: true }]
+    healRetrains(g)
+    expect(g.retrains![0].ask).toBe(14)
+    expect(g.retrains![0].pushed).toBeUndefined()
+    expect(g.retrains![0].slow).toBe(true)
   })
 })

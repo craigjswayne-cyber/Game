@@ -54,6 +54,7 @@ import { Glyph } from '../../ui/glyphs'
 import { goalFlight, goalFlightTime, POST_HALF } from '../../ui/highlight/goalkick'
 import { bakeOf } from '../../ui/highlight/bake'
 import { hiddenSlots, offShirts } from '../../ui/highlight/build'
+import { flowHtml, FLOW_CSS } from './flow'
 import { createWalkout, previewIntl, pointsOf, type Walkout } from './walkout'
 import { NAT_KIT_FALLBACK, NAT_KIT_FALLBACK_OPP, natKit } from '../../data/natcolours'
 import type { LiveCtx } from '../../game/matchEngine'
@@ -66,6 +67,7 @@ import { defLineFor, siegeLineFor } from '../../ui/highlight/defline'
 import { refFor } from '../../game/match/referee'
 import { shortNamer } from '../../game/surname'
 import { isStoppage } from '../../game/stoppage'
+import { finalePace, FINALE_LINE, momentHold, skipStop, SKIP_CONFIRM_MS } from './finale'
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 
@@ -432,6 +434,8 @@ root.innerHTML = `
     <div class="sb-poss"><span class="sb-pen hp" title="${tr('matchday.pensTitle')}"><i aria-hidden="true">${ICONS.warning}</i><b>0</b></span><span class="h"></span><span class="sb-bar" title="${tr('matchday.momoTitleMatch')}"><i><b></b></i><u class="sb-needle" aria-hidden="true"></u><s class="sb-terr" aria-hidden="true"></s></span><span class="a"></span><span class="sb-pen ap" title="${tr('matchday.pensTitle')}"><b>0</b><i aria-hidden="true">${ICONS.warning}</i></span></div>
     <div class="sb-label">${tr('matchday.penPossMomoLabel')}</div>
   </div>
+  <div class="flowbar" aria-hidden="true"></div>
+  <div class="tmo" aria-live="polite"></div>
   <div class="spacer"></div>
   <div class="side">
   <div class="story glass" aria-live="polite">
@@ -468,6 +472,10 @@ if (TIMELINE) $('.match').classList.add('timeline')
 if (LITE) $('.match').classList.add('lite')
 if (o.ad === null) $('.match').classList.add('no-ad')
 const [hName, aName] = [$('.sb-team.home span'), $('.sb-team.away span')]
+root.insertAdjacentHTML('beforeend', `<style>${FLOW_CSS}</style>`)
+const FLOW_WORDS = { try: tr('world.bandTry'), pen: tr('world.kickPen'), drop: tr('world.kickDrop'), yc: tr('world.cardYellow'), rc: tr('world.cardRed'), label: tr('world.flowLabel') }
+/** the last line the flow strip has drawn (flow.ts: marks after it pop in) */
+let flowAt = -1
 hName.textContent = sideName(mfx.homeId); aName.textContent = sideName(mfx.awayId)
 {
   // the replacements left and the badge are the touchline's (touchline.ts status)
@@ -753,7 +761,7 @@ const fit = () => {
   const w = Math.round(box.width), h = Math.round(box.height)
   if (w < MIN_FIT || h < MIN_FIT) return
   const wide = wideFor(w, h)
-  if (wide !== wideNow) { wideNow = wide; o.flags.classList.toggle('wide', wide) }
+  if (wide !== wideNow) { wideNow = wide; o.flags.classList.toggle('wide', wide); flowAt = -1; later(() => showFlow(shownTo), 0) }
   fitNames()
   const sb = $('.scorebug').getBoundingClientRect()
   const top = Math.round(sb.bottom - box.top + 6)
@@ -951,6 +959,8 @@ function passTo(upTo: number) {
 }
 function showLines(upTo: number) {
   if (upTo <= shownTo) return
+  // a card as it is told, on a tablet: its own band (the phone has the line alone)
+  if (wideNow && shownTo >= 0 && upTo - shownTo <= 6) for (let k = shownTo + 1; k <= upTo; k++) if (events[k]?.type === 'YC' || events[k]?.type === 'RC') cardBand(events[k])
   shownTo = upTo
   passTo(upTo)
   const [h, a] = scoreTo(upTo)
@@ -963,22 +973,56 @@ function showLines(upTo: number) {
   showClose(upTo)
   showCards(upTo)
   showDiscipline(upTo)
+  showFlow(upTo)
   // the ground's screens say exactly what the scorebug says
   view.setScore(hName.textContent ?? '', aName.textContent ?? '', h, a, events[upTo]?.min ?? 0)
   // a hiding: the losing side's supporters drift home from the hour (crowd.ts)
   view.setCrowdDrain(crowdDrain(h, a, events[upTo]?.min ?? 0))
 }
 
+/** THE MATCH FLOW UNDER THE TOP BAR (2.0.0, tablet on its side; flow.ts): who has had
+ *  the upper hand so far, and every score and card where it happened. Drawn only
+ *  when wide: a phone upright never has it (screen.css keeps it hidden there). */
+const flowSides = () => [{ id: mfx.homeId, colour: SC.home, name: hName.textContent ?? '' }, { id: mfx.awayId, colour: SC.away, name: aName.textContent ?? '' }] as const
+function showFlow(upTo: number) {
+  if (!wideNow || upTo < 0) return
+  const [h, a] = flowSides()
+  $('.flowbar').innerHTML = flowHtml(events, upTo, h, a, FLOW_WORDS, false, flowAt)
+  flowAt = upTo
+}
+/** the flow as a panel for the touchline sheets: the strip with its minutes and the sides,
+ *  and possession and tackles as they stand (touchline.ts, half time and the hour) */
+function flowPanel(): string {
+  const upTo = Math.max(0, shownTo)
+  const [h, a] = flowSides()
+  const [ph, pa] = possessionTo(upTo), [th, ta] = tacklesTo(upTo)
+  const row = (label: string, x: number, y: number, pct = false) => {
+    const tot = x + y || 1
+    return `<div class="fp-row"><b>${x}${pct ? '%' : ''}</b><span>${esc(label)}</span><b>${y}${pct ? '%' : ''}</b><i style="--h:${h.colour};--a:${a.colour};--w:${((x / tot) * 100).toFixed(1)}%"></i></div>`
+  }
+  return `<div class="fp">${flowHtml(events, upTo, h, a, FLOW_WORDS, true)}<div class="fp-rows">${row(tr('matchday.stPossession'), ph, pa, true)}${row(tr('matchday.stTackles'), th, ta)}</div></div>`
+}
 /** THE CLOSE FINISH ON THE SCOREBUG: "3 points in it" (or all square) beside a
  *  bigger clock, and the crowd up on its feet, in the last ten minutes of a
  *  game within seven points; gone when it is not (or after full time) */
 let roarBurst = 0
+/** the tight finish has been called this time round (finale.ts) */
+let finaleCalled = false
 function showClose(upTo: number) {
   const on = tenseAt(upTo)
   $('.scorebug').classList.toggle('tense', on)
   const [h, a] = scoreTo(upTo), m = Math.abs(h - a)
   $('.sb-close').textContent = !on ? '' : m === 0 ? tr('world.closeLevel') : m === 1 ? tr('world.closeOne') : tr('world.closePoints', { n: m })
   view.setRoar(on ? 0.45 : 0)
+  // THE FINISH IS CALLED AS IT STARTS (Craig, 21 Dec: "both teams trying to win
+  // it"): once, with the minutes left, and the crowd gets up
+  if (on && !finaleCalled && mode === 'story') {
+    finaleCalled = true
+    const min = events[upTo]?.min ?? 70
+    showTag(tr('world.finaleOn', { n: Math.max(1, 80 - min) }), min)
+    roarBurst = Math.max(roarBurst, 1.6)
+    note('finale', { line: upTo })
+  }
 }
 
 // ---- the moment: big type, confetti, a floating gain ----
@@ -1010,6 +1054,18 @@ function celebrate(word: string, ours = true, who?: { name?: string; min?: numbe
   sb.classList.remove('pulse', 'pulse-lead'); void sb.offsetWidth; sb.classList.add(who?.lead ? 'pulse-lead' : 'pulse')
   // it clears itself when its own exit ends (not on a wall-clock timer)
   sting.addEventListener('animationend', e => { if ((e as AnimationEvent).animationName === 'stingOut') moment.innerHTML = '' })
+}
+/** A CARD ON A TABLET (2.0.0): the band in the card's colour, the man and the minute;
+ *  never over a try's or a kick's band still up */
+function cardBand(e: MatchEvent) {
+  if (moment.firstElementChild) return
+  const home = e.teamId === mfx.homeId
+  const ours = ctx.userSideId ? e.teamId === ctx.userSideId : home === (fx.homeId === g.userClubId)
+  moment.innerHTML = `<div class="sting cardband ${e.type === 'YC' ? 'yc' : 'rc'} ${ours ? 'ours' : 'theirs'}"><i class="crest"><i class="card-big" aria-hidden="true"></i></i><div class="txt"><b>${esc(tr(e.type === 'YC' ? 'world.cardYellow' : 'world.cardRed'))}</b>${e.playerName ? `<span>${esc(e.playerName)} · ${e.min}'</span>` : ''}</div><i class="sheen"></i></div>`
+  bigMoment(e.type === 'YC' ? 'yc' : 'rc', home)
+  const sting = moment.firstElementChild!
+  if (!MOTION) { later(() => { if (moment.contains(sting)) moment.innerHTML = '' }, 2200); return }
+  sting.addEventListener('animationend', ev => { if ((ev as AnimationEvent).animationName === 'stingOut') moment.innerHTML = '' })
 }
 /** A TRY STOPPED IS NOT A TRY (owner, 6 Dec 2026: "try-saving tackle must not come up
  *  like a try"): no band, no score lift, no sheen. A short notice up by the scoreboard,
@@ -1102,8 +1158,8 @@ function givenOf(i: number): number {
 }
 /** where the pitch hands back: a breath after the moment is given */
 const endOf = (i: number) => { const c = clips[i]; return c.spec.kind === 'attack' && !stops[i] ? c.len : Math.min(c.len, givenOf(i) + (c.spec.kind === 'kick' ? 0.75 : 1.6)) }
-/** the pause on the last frame before the story carries on (1.9.21 has none) */
-const HOLD = 0.3
+/** the pause on the last frame before the story carries on (1.9.21 has none):
+ *  0.3 s, longer in a tight finish (finale.ts momentHold) */
 const keyNow = () => !!o.keyMoments?.()
 /** how many times key moments has passed over quiet lines (for the probes) */
 let keySkips = 0
@@ -1120,6 +1176,13 @@ function nextKey(i: number, end: number): number {
 }
 const tag = $('.tag')
 let tagTimer = 0
+/** a word on the tag under the scoreboard: the finish called, Skip asking (finale.ts) */
+function showTag(text: string, min: number) {
+  tag.innerHTML = `<b>${min}'</b><span>${esc(text)}</span>`
+  tag.classList.add('is-tight')
+  tag.classList.remove('in'); void tag.offsetWidth; tag.classList.add('in')
+  if (!MOTION) { window.clearTimeout(tagTimer); tagTimer = window.setTimeout(() => tag.classList.remove('in'), 2600) }
+}
 const KIND_WORD: Record<string, string> = { TRY: 'world.mAttack', CON: 'world.kickCon', PEN: 'world.mPenKick', DG: 'world.kickDrop' }
 /** the first line the story had not told when moment i came up (its build-up is told
  *  in step with the picture from there, G5) */
@@ -1173,6 +1236,7 @@ function enterClip(i: number, from = clips[i].at) {
   if (!MOTION) { window.clearTimeout(tagTimer); tagTimer = window.setTimeout(() => tag.classList.remove('in'), 2600) }
 }
 function enterStory() {
+  showTmo(false)
   mode = 'story'; acc = STEP
   // THE BAND OR THE NOTICE FINISHES OVER THE GROUND FIRST (owner, 19 Dec: "No
   // try, held up" and the try band were drawn on top of the stats heading,
@@ -1340,6 +1404,28 @@ function endHalfTime() {
   clearHalfTime()
   walk?.secondHalf()
 }
+/** THE TMO'S LOOK, ON A TABLET (2.0.0): while the officials check a grounding the
+ *  top of the pitch says so, a broadcast plate with a pulse, from the moment the
+ *  ball is down until the call. The call itself is the band, as ever. */
+let tmoClip = -1, tmoAt = 0, tmoOn = false
+const tmoFrom = (i: number) => { if (tmoClip !== i) { tmoClip = i; tmoAt = clipTimeline(clips[i].spec).land } return tmoAt }
+function showTmo(on: boolean) {
+  if (on === tmoOn) return
+  tmoOn = on
+  const el = $('.tmo')
+  el.innerHTML = on ? `<div class="tmo-plate"><i class="tmo-dot"></i><b>${esc(labels.review)}</b><span class="tmo-bars"><i></i><i></i><i></i></span></div>` : ''
+}
+/** A BIG MOMENT ON A TABLET (2.0.0): the top bar lights in the scoring side's colour
+ *  and the light runs across under it; a card does the same in yellow or red. The
+ *  band itself is the phone's; this is only the frame round it. */
+function bigMoment(kind: 'try' | 'kick' | 'yc' | 'rc', home: boolean) {
+  if (!wideNow || !MOTION) return
+  const m = $('.match')
+  m.style.setProperty('--bm', kind === 'yc' ? '#f2c94c' : kind === 'rc' ? '#e5484d' : SC[home ? 'home' : 'away'])
+  m.classList.remove('bm', 'bm-try', 'bm-kick', 'bm-card'); void m.offsetWidth
+  m.classList.add('bm', kind === 'try' ? 'bm-try' : kind === 'kick' ? 'bm-kick' : 'bm-card')
+  later(() => m.classList.remove('bm', 'bm-try', 'bm-kick', 'bm-card'), 2600)
+}
 let celebrated = -1
 /** the moment is given: its lines, its score and its band */
 function callMoment(i: number) {
@@ -1349,9 +1435,11 @@ function callMoment(i: number) {
   const ourHome = ctx.userSideId ? ctx.userSideId === mfx.homeId : fx.homeId === g.userClubId
   const lead = leadChange(c.at)
   if (c.spec.kind === 'try') {
+    showTmo(false); bigMoment('try', c.spec.attackHome)
     celebrate(tr('world.bandTry').toLocaleUpperCase(), c.spec.attackHome === ourHome, { name: e?.playerName ?? undefined, min: e?.min, home: c.spec.attackHome,
       note: lead != null ? leadNote(lead) : undefined, lead: lead != null })
   } else if (st) {
+    showTmo(false)
     stopNotice(st, e?.min ?? 0)
     // and the commentary reacts to it: a tackle that saved a try says so (the engine's
     // own line for it is a plain tackle, or none at all)
@@ -1365,21 +1453,24 @@ function callMoment(i: number) {
     // a late kick that changes who leads gets its band too
     celebrate(tr(e.type === 'DG' ? 'world.kickDrop' : e.type === 'CON' ? 'world.kickCon' : 'world.kickPen'), c.spec.attackHome === ourHome,
       { name: e?.playerName ?? undefined, min: e?.min, home: c.spec.attackHome, note: leadNote(lead), kind: 'kick', lead: true })
+    bigMoment('kick', c.spec.attackHome)
   }
   else if (c.spec.kind === 'kick' && pointsOf(e) && MOTION) {
     // a kick that goes over: the score lifts as the ball crosses, the line says who
     const sb = $('.sb-score')
     sb.classList.remove('pulse', 'pulse-lead'); void sb.offsetWidth; sb.classList.add('pulse')
   }
-  // the crowd: a roar for a score or a stop when it is close and late
-  if (tenseAt(c.at) && (pointsOf(e) || st)) roarBurst = lead != null ? 3.2 : 2.2
+  // the crowd: a roar for a score or a stop when it is close and late, and up on
+  // its feet for every other moment of a tight finish (a kick missed, a knock-on)
+  if (tenseAt(c.at)) roarBurst = lead != null ? 3.2 : pointsOf(e) || st ? 2.2 : 1.4
 }
 function tick(now: number) {
   // a frame asked for before the screen was let go (the match switched to the classic
   // screen, or left) runs after dispose has emptied the root: it has nothing to draw
   if (!alive) return
   const realDt = Math.min(0.1, (now - lastNow) / 1000)
-  const dt = realDt * speedOf(); lastNow = now
+  // A TIGHT FINISH IS TOLD NO QUICKER THAN NORMAL, Fast too (finale.ts)
+  const dt = realDt * finalePace(speedOf(), mode === 'clip' ? tenseAt(clips[ci]?.at ?? -1) : tenseAt(storyAt)); lastNow = now
   driveSky(minuteNow(), realDt)
   if (roarBurst > 0) { roarBurst -= dt; view.setRoar(roarBurst > 0 ? 1 : tenseAt(Math.max(0, shownTo)) ? 0.45 : 0) }
   if (!held) askAtStop()
@@ -1393,7 +1484,7 @@ function tick(now: number) {
     } else if (mode === 'story') {
       acc += dt
       // the closing minutes of a close game are told a little slower, each line given its moment
-      if (acc >= lineHold(storyAt - 1) * (tenseAt(storyAt) ? 1.45 : 1)) {
+      if (acc >= lineHold(storyAt - 1) * (tenseAt(storyAt) ? FINALE_LINE : 1)) {
         acc = 0
         // the engine plays on as far as the story needs (runner.ts)
         // (six lines ahead: a try's build-up is up to three lines before it, and its moment
@@ -1448,12 +1539,13 @@ function tick(now: number) {
         // and the line go up as the ball is put down, or after the TMO's look
         // where there is one (the clip's banner time), not when the clip ends
         const given = givenOf(ci), end = endOf(ci)
+        showTmo(wideNow && c.spec.reviewLine != null && t >= tmoFrom(ci) && t < given)
         if (t >= given && celebrated !== ci) {
           celebrated = ci
           callMoment(ci)
         }
         if (t >= end) {
-          t = end; hold = HOLD
+          t = end; hold = momentHold(tenseAt(c.at))
           showLines(c.at)
         } else if (t > 0.05 && t < given) showLines(revealTo(ci, t))
         // (a stop's own line arrives with its band, not before)
@@ -1549,19 +1641,37 @@ playBtn.addEventListener('click', () => { if (touch?.onPlay()) return; setPaused
 // skipToBreak). Kickable penalties on the way are the assistant's (posts), as
 // they were there; his own man going down still stops it, as that pick is his.
 // A timed half-time hold cuts to the second-half kick-off.
+// NOT PAST A TIGHT FINISH UNLESS HE MEANS IT (Craig, 21 Dec, finale.ts): Skip
+// stops where the last ten minutes within seven start, the kicks at goal in
+// them left to the manager, and inside the finish a first tap asks and a second
+// within a few seconds goes on to full time.
+let skipArmed = -Infinity
 root.querySelector('[data-act=speed]')!.addEventListener('click', () => {
   if (walk?.skip() || touch?.busy()) return
   if (htHold > 0) { if (!htWait) endHalfTime(); return }
   if (mode !== 'story' && mode !== 'clip') return
-  for (let guard = 0; guard < 400; guard++) {
+  const from = mode === 'clip' ? Math.min(storyAt, clips[ci]?.at ?? storyAt) : storyAt
+  const inFinale = from > 0 && tenseAt(from - 1)
+  if (inFinale && performance.now() - skipArmed > SKIP_CONFIRM_MS) {
+    skipArmed = performance.now()
+    showTag(tr('world.skipFinale'), events[from - 1]?.min ?? 0)
+    note('skipArm', { line: from })
+    return
+  }
+  skipArmed = -Infinity
+  const ahead = () => !inFinale && skipStop(from, events.length, tenseAt) < events.length
+  for (let guard = 0; guard < 4000 && !ahead(); guard++) {
     const s = runner.stop()
     if (s === 'decision') { runner.decide('posts'); continue }
     if (s) break
-    playOn(events.length + 20)
+    playOn(events.length + 1)
   }
   buildClips()
   if (mode === 'clip') enterStory()
-  storyAt = events.length; ci = clips.length
+  const to = inFinale ? events.length : skipStop(from, events.length, tenseAt)
+  storyAt = to
+  const c = clips.findIndex(x => x.at >= to)
+  ci = to >= events.length || c < 0 ? clips.length : c
   restarted = restarted || secondHalfAt(events[storyAt - 1]?.min ?? 0)
   story(storyAt - 1)
 })
@@ -1569,7 +1679,7 @@ root.querySelector('[data-act=speed]')!.addEventListener('click', () => {
 let touch: Touchline | undefined = undefined
 /** a replacement asked for in play, waiting on the next stoppage (below) */
 let subAsk = false
-touch = createTouchline({ g, runner, actions: o.actions, match: $('.match'), pause: setPaused, changed: () => { buildClips(); touch?.status() }, waiting: () => subAsk, askSquad: o.subsAtStoppage ? () => squadTap(true) : undefined })
+touch = createTouchline({ g, runner, actions: o.actions, match: $('.match'), pause: setPaused, changed: () => { buildClips(); touch?.status() }, waiting: () => subAsk, askSquad: o.subsAtStoppage ? () => squadTap(true) : undefined, flow: flowPanel })
 // the match menu: the game's own (line-ups, the room, who did what)
 /** PLAY ON TO THE STOPPAGE (1.9.21, store toStoppage; feedback of 8 Dec 2026:
  *  "if you make a change before, you already know who gets the yellow"). The
@@ -1667,7 +1777,7 @@ walk = createWalkout({
   lineups: o.startLineups, finals: { home: ctx.home.lineup, away: ctx.away.lineup },
   // read as the match is played: the engine makes each map at the side's first change
   onAt: { get home() { return ctx.home.onAt }, get away() { return ctx.away.onAt } },
-  enterStory, onLoop: () => { clearHalfTime(); ci = 0; storyAt = 0; shownTo = -1; restarted = false },
+  enterStory, onLoop: () => { clearHalfTime(); ci = 0; storyAt = 0; shownTo = -1; restarted = false; finaleCalled = false },
   onFullTime: o.onFullTime,
 })
 if (!q.has('minute') && !o.from) walk.start()

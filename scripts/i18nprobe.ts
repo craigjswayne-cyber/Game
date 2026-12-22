@@ -228,7 +228,9 @@ for (const { code, label } of LANGS) {
     ['wizard.starPlayer', 'Star Player'],
     ['selection.bestXV', 'Best XV'],
     ['tacticsScreen.tabPrep', 'Prep'],
-    ['tacticsScreen.tabPlan', 'Game Plan'],
+    // sentence case since the page audit (21 Dec): every harness selects these
+    // with text= or has-text, which ignore case, so the pin follows the case
+    ['tacticsScreen.tabPlan', 'Game plan'],
     ['groups.tactics', 'Tactics'],
     // match day, which half the harnesses have to walk through to reach a
     // second season: the tunnel, the touchline and the way back out
@@ -246,7 +248,7 @@ for (const { code, label } of LANGS) {
     ['matchday.spdFast', 'Fast'],
     ['matchday.stakes', 'The Stakes'],
     ['matchday.storySoFar', 'The Story So Far'],
-    ['dayroom.treatmentRoom', 'Treatment Room'],
+    ['dayroom.treatmentRoom', 'Treatment room'], // sentence case (page audit, 21 Dec)
   ]
   for (const [k, want] of PINNED) {
     ok(tIn('en', k) === want, `en.${k} is still "${want}" (browser harnesses select on it)`)
