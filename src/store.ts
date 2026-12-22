@@ -43,6 +43,12 @@ if (typeof document !== 'undefined' && typeof window !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') saveQueue.flushSync()
   })
+  // and the two later doors (2.0.0): Chromium's 'freeze', which an Android
+  // WebView can reach without a fresh hidden event, and the 'pause' a native
+  // shell fires on the document where it has one. flushSync is a no-op when
+  // nothing is marked, so hearing the same exit three times costs nothing.
+  document.addEventListener('freeze', () => saveQueue.flushSync())
+  document.addEventListener('pause', () => saveQueue.flushSync())
 }
 
 // The language lives in the i18n module; the store mirrors it so React
