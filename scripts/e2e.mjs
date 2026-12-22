@@ -152,7 +152,7 @@ try {
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Test Gaffer')
   await page.click('.speech-tile >> text=Forward Dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   // the box swallows its own taps now, so a click on the veil's centre lands on
   // the box and does nothing. Use the button a real thumb would use.

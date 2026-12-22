@@ -41,7 +41,7 @@ try {
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Subs')
   await page.click('.speech-tile >> text=Forward Dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
 
@@ -526,7 +526,7 @@ try {
   await page.waitForTimeout(900)
   const resumed = await page.evaluate(() => (document.querySelector('.minute')?.textContent ?? '').trim())
   console.log(`  after pressing Play: "${resumed.slice(0, 40)}"`)
-  ok(!/Half-Time/.test(resumed), 'Play restarted the match rather than doing nothing')
+  ok(!/Half-time/i.test(resumed), 'Play restarted the match rather than doing nothing')
   // Not asserting the panel has gone: this probe set the speed to Fast earlier,
   // so within a second of restarting the game can legitimately reach a kickable
   // penalty or the 60' break, both of which put a panel back up. Leaving

@@ -443,8 +443,9 @@ try {
   say(`  first dial: "${sliderText.replace(/\s+/g, ' ').trim().slice(0, 90)}"`)
   ok(!/Forwards \/ pick-and-go|Expansive \/ wide/i.test(sliderText), 'the dials are French')
   const planText = await page.locator('.content').innerText()
-  const engleft = ['All-Out Attack', 'Shut Up Shop', 'Keep It Tight', 'Kick the Corners', 'With the Ball', 'Without the Ball']
-    .filter(w => planText.includes(w))
+  // sentence case since 2.0.0: the English plan names matched without case
+  const engleft = ['All-out attack', 'Shut up shop', 'Keep it tight', 'Kick the corners', 'With the ball', 'Without the ball']
+    .filter(w => planText.toLowerCase().includes(w.toLowerCase()))
   ok(engleft.length === 0, `no English game plan left${engleft.length ? ': ' + engleft.join(', ') : ''}`)
 
   // ---- the day room and match day, the two longest screens in the game -----

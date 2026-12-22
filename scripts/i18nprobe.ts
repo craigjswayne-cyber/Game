@@ -214,16 +214,18 @@ for (const { code, label } of LANGS) {
 // timeout and no clue why - so the handful the harnesses depend on are pinned.
 {
   const PINNED: [string, string][] = [
-    ['menu.newCareer', 'New Career'],
-    ['menu.loadCareer', 'Load Career'],
+    // sentence case since 2.0.0 (owner rule, 6 Dec): text= and has-text ignore
+    // case, and the harnesses that matched these exactly now match without case
+    ['menu.newCareer', 'New career'],
+    ['menu.loadCareer', 'Load career'],
     ['nav.home', 'Home'],
     ['titles.squad', 'Team'],
-    ['groups.handbook', "The Manager's Handbook"],
-    ['groups.bug', 'Report a Bug'],
+    ['groups.handbook', "The manager's handbook"],
+    ['groups.bug', 'Report a bug'],
     // the new-career wizard, which every browser harness walks through before
     // it can measure anything at all
     ['wizard.confirm', 'Confirm'],
-    ['wizard.startCareer', 'Start Career'],
+    ['wizard.startCareer', 'Start career'],
     ['wizard.namePlaceholder', 'e.g. A. Gaffer'],
     ['wizard.starPlayer', 'Star Player'],
     ['selection.bestXV', 'Best XV'],

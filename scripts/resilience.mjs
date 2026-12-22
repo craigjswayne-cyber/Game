@@ -105,7 +105,7 @@ async function newCareer(name) {
   await page.fill('input[placeholder="e.g. A. Gaffer"]', name)
   await page.click('.speech-tile >> text=Forward Dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
 }
 
 try {
@@ -435,8 +435,8 @@ try {
   check(await page.locator('.continue-tile').count() === 1,
     'opening the game cold stops on the title screen, with Continue offered')
   const titleInk = (await page.textContent('.title-screen').catch(() => '')) ?? ''
-  check(/New Career/.test(titleInk), 'and New Career is on it')
-  check(/Load Career/.test(titleInk), 'and Load Career is on it')
+  check(/New career/i.test(titleInk), 'and New career is on it') // sentence case since 2.0.0 (owner rule, 6 Dec): matched without case
+  check(/Load career/i.test(titleInk), 'and Load career is on it')
   check(await page.locator('.bottom-nav').count() === 0,
     'and it has NOT walked into the save on its own')
   // and Continue is genuinely one tap back in

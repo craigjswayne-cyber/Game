@@ -64,7 +64,7 @@ async function sweep(label, height, stopAt, width = 412) {
     await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Reach')
     await page.click('.speech-tile >> text=Forward Dominance')
     await page.click('.action-bar >> text=Confirm')
-    await page.click('text="Start Career"')
+    await page.click('text=/^Start career$/i') // sentence case since 2.0.0
     await page.waitForSelector('.tut-box', { timeout: 15000 })
     await page.click('.tut-close .btn')
 
@@ -112,7 +112,7 @@ async function sweep(label, height, stopAt, width = 412) {
         const panel = page.locator('.ticker.panel-area .card h3')
         if (await panel.count()) {
           const t = (await panel.first().textContent()) ?? ''
-          if (want === 'HT' && /Half-Time/.test(t)) return true
+          if (want === 'HT' && /Half-time/i.test(t)) return true
           if (want === 'BRK' && /break in play/.test(t)) return true
           // the wrong panel: resume and keep going
           const resume = page.locator('.ticker.panel-area .btn.gold')

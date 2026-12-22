@@ -85,8 +85,10 @@ html.tablet .app.side > .content.detail-pane { grid-area: detail; }
   text-decoration: none;
   position: relative;
 }
-.side-item .mico { width: 22px; display: inline-flex; justify-content: center; color: var(--text-muted); font-size: 1.125rem; }
-.side-item .slbl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side-item .mico { flex: none; width: 22px; display: inline-flex; justify-content: center; color: var(--text-muted); font-size: 1.125rem; }
+/* a long label takes a second line rather than an ellipsis (2.0.0 audit:
+   "Training & …" beside its START HERE tag, "Entraîn…" in French) */
+.side-item .slbl { flex: 1; min-width: min-content; margin: 3px 0; line-height: 1.2; }
 .side-item.on { background: color-mix(in srgb, var(--text-primary) 10%, transparent); }
 .side-item.on::before {
   content: ''; position: absolute; left: -10px; top: 8px; bottom: 8px; width: 4px;
@@ -99,7 +101,12 @@ html.tablet .app.side > .content.detail-pane { grid-area: detail; }
   min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px;
   display: inline-flex; align-items: center; justify-content: center;
 }
-.side-item .mstart { flex: none; white-space: nowrap; font-size: 0.625rem; padding: 2px 5px; }
+/* the START HERE tag gives way first and may take two lines of its own, so a
+   long label beside it (French "Entraînement et staff") keeps its words whole */
+.side-item .mstart { flex: 0 1 auto; min-width: min-content; text-align: center; line-height: 1.15; font-size: 0.625rem; padding: 2px 5px; }
+/* Japanese breaks anywhere, so min-content alone would leave the tag whole and
+   the label three lines deep: the tag folds onto two lines of its own instead */
+html:lang(ja) .side-item .mstart { max-width: 5.8em; }
 @media (hover: hover) {
   .side-item:hover, .side-primary button:hover { background: color-mix(in srgb, var(--text-primary) 6%, transparent); }
 }
@@ -239,6 +246,11 @@ html.tablet .xv-split .dtable td.name { max-width: 240px; }
 /* beside a player pane the sheet is one list again, at full width */
 html.tablet .app.has-detail .xv-split { display: block; padding-right: 0; }
 html.tablet .app.has-detail .xv-split .dtable td.name { max-width: none; }
+/* the scout's brief beside a player pane: three selects in a half-width
+   column cut "Best available" to "Best av…" (2.0.0 audit), so the aim takes
+   its own row and age and fee share the next */
+html.tablet .app.has-detail .scout-spec { grid-template-columns: 1fr 1fr; }
+html.tablet .app.has-detail .scout-spec > :first-child { grid-column: 1 / -1; }
 
 /* ---------------- tables: the whole table ---------------- */
 .lt-wide .lt-form { white-space: nowrap; }

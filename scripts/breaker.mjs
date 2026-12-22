@@ -132,7 +132,7 @@ try {
     await fillIf(NAME_SEL, 'The Breaker')
     await tap('.speech-tile >> text=Forward Dominance', 2)
     await tap('.action-bar >> text=Confirm', 2)
-    await tap('text="Start Career"', 3)
+    await tap('text=/^Start career$/i', 3)
     await page.waitForSelector('.tut-box', { timeout: 25000 })
     // the injected markup must be text, not markup: one script tag is Vite's
     const injected = await page.evaluate(() =>
@@ -189,7 +189,7 @@ try {
     const after = await page.evaluate(() => ({
       alive: !!document.querySelector('.app'),
       onMatch: !!document.querySelector('.scoreboard'),
-      onTitle: (document.body.textContent ?? '').includes('New Career'),
+      onTitle: (document.body.textContent ?? '').toLowerCase().includes('new career'), // sentence case since 2.0.0: matched without case
       hasContinue: !!document.querySelector('.continue-btn'),
       text: (document.body.textContent ?? '').replace(/\s+/g, ' ').slice(0, 120),
     }))

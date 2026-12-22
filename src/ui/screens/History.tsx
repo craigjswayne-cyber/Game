@@ -4,6 +4,7 @@ import { teamShort } from '../../game/matchEngine'
 import { seasonLabel } from '../../game/model'
 import { SectionTitle } from '../components'
 import { t, compLabel } from '../../game/i18n'
+import { NC_POOLS } from '../../game/schedule'
 
 // ephemeral competitions (rebuilt only in their years) vanish from the live
 // registry between editions, so the roll needs its own memory of their names
@@ -14,6 +15,15 @@ const GONE_BUT_NOT_FORGOTTEN: Record<string, string> = {
   aut: 'week.compAut',
   pnc: 'week.compPnc',
   nc: 'week.compNc',
+}
+
+/** the Nations Trophy crowns a champion in each pool, so its two lines on the
+ *  roll each name their pool (2.0.0); the pools are fixed, so a champion's
+ *  pool is known even in a season the competition is not in the registry */
+function poolOf(compId: string, champion: string): string | null {
+  if (compId !== 'nc') return null
+  const pi = NC_POOLS.findIndex(p => p.includes(champion))
+  return pi < 0 ? null : t(pi === 0 ? 'world.natNcPoolA' : 'world.natNcPoolB')
 }
 
 export default function History() {
@@ -36,7 +46,10 @@ export default function History() {
           {rows.map((h, i) => (
             <tr key={i}>
               <td>{seasonLabel(h.season)}</td>
-              <td>{compLabel(game.comps[h.compId]?.name) ?? (GONE_BUT_NOT_FORGOTTEN[h.compId] ? t(GONE_BUT_NOT_FORGOTTEN[h.compId]) : h.compId)}</td>
+              <td>
+                {compLabel(game.comps[h.compId]?.name) ?? (GONE_BUT_NOT_FORGOTTEN[h.compId] ? t(GONE_BUT_NOT_FORGOTTEN[h.compId]) : h.compId)}
+                {poolOf(h.compId, h.champion) && <span className="meta" style={{ display: 'block' }} data-pool>{poolOf(h.compId, h.champion)}</span>}
+              </td>
               <td className="name">{teamShort(game, h.champion)}</td>
             </tr>
           ))}

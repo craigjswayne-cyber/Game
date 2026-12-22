@@ -148,7 +148,7 @@ await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Sam Carter')
 await page.click('.speech-tile >> text=Forward Dominance')
 await page.click('.action-bar >> text=Confirm')
 await shot('412n-newgame-5', true); await note('412n-newgame-5')
-await page.click('text="Start Career"')
+await page.click('text=/^Start career$/i') // sentence case since 2.0.0
 await page.waitForSelector('.tut-box', { timeout: 15000 })
 await shot('412n-tutorial', false)
 await page.click('.tut-close .btn')

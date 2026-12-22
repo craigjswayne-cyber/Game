@@ -54,7 +54,7 @@ async function career(page, club = 'Leicester') {
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Save Tester')
   await page.click('.speech-tile >> text=Forward Dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav', { timeout: 15000 })
@@ -90,7 +90,7 @@ try {
     const rows = await page.locator('.submenu .submenu-item').evaluateAll(els => els.map(e => ({ tag: e.tagName, text: e.textContent.trim(), href: e.getAttribute('href') })))
     const i = rows.findIndex(r => /Discord/.test(r.text))
     ok(i > 0 && rows[i].tag === 'A' && rows[i].href === 'https://discord.gg/kJg5NdsRnq', `the manager's menu has it as a link (${rows[i]?.tag} ${rows[i]?.href})`)
-    ok(i > 0 && /Main Menu/.test(rows[i - 1].text), `directly under ${rows[i - 1]?.text}`)
+    ok(i > 0 && /Main menu/i.test(rows[i - 1].text), `directly under ${rows[i - 1]?.text}`)
     // the 2.0.0 More sheet is wide: close it with Escape, not a tap beside it
     await page.keyboard.press('Escape')
     await page.waitForSelector('.submenu-veil', { state: 'detached' })
@@ -182,7 +182,7 @@ try {
   ok(h1 === other.name, `the masthead reads "${h1}" (${other.name})`)
   await go(page, 'club')
   await page.waitForTimeout(200)
-  ok((await page.locator('.masthead h1').textContent()).trim() === 'Club Information', 'your own club keeps its title') // the masthead now matches the Hub menu's word (page audit, 21 Dec)
+  ok((await page.locator('.masthead h1').textContent()).trim() === 'Club information', 'your own club keeps its title') // sentence case since 2.0.0 // the masthead now matches the Hub menu's word (page audit, 21 Dec)
 
   say('\n--- the World rankings movement column')
   // the snapshot the arrows compare against, as season.ts republishes it:
