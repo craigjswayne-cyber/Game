@@ -1,4 +1,3 @@
-import { useVisitState } from '../visitState'
 import { useStore } from '../../store'
 import { clubCode, fmtMoney } from '../../game/model'
 import type { GameState } from '../../game/model'
@@ -39,20 +38,18 @@ export function MoveCell({ from, to, compared }: { from: number; to: number; com
   return <td className="rk-move" style={{ fontSize: '0.6875rem', whiteSpace: 'nowrap' }}>{mark}</td>
 }
 
-export default function Agency() {
+/** The rankings themselves. They are a tab of the Scouting page now (owner,
+ *  21 Dec: "Scouting for example should be together"); the World menu's
+ *  Scouting Agency door opens that page on this list. */
+export function AgencyList({ tab }: { tab: 'seniors' | 'kids' }) {
   const game = useStore(s => s.game)!
   const go = useStore(s => s.go)
-  const [tab, setTab] = useVisitState<'seniors' | 'kids'>('tab', 'seniors')
 
   const list = tab === 'seniors' ? agencySeniors(game) : agencyKids(game)
   const prev = tab === 'seniors' ? (game.agency?.seniors ?? []) : (game.agency?.kids ?? [])
 
   return (
     <>
-      <div className="tab-bar">
-        <button className={tab === 'seniors' ? 'active' : ''} onClick={() => setTab('seniors')}>{t('world.agWorldRankings')}</button>
-        <button className={tab === 'kids' ? 'active' : ''} onClick={() => setTab('kids')}>{t('world.agWonderkids')}</button>
-      </div>
       <SectionTitle sub={t(tab === 'seniors' ? 'world.agSeniorSub' : 'world.agKidSub')}>
         {t(tab === 'seniors' ? 'world.agSeniorTitle' : 'world.agKidTitle')}
       </SectionTitle>
@@ -90,7 +87,6 @@ export default function Agency() {
       <div className="meta" style={{ padding: '4px 16px', fontSize: '0.75rem' }}>
         {sinceLine(game)}{t('world.agFoot')}
       </div>
-      <div className="spacer" />
     </>
   )
 }

@@ -90,7 +90,7 @@ try {
       await overflowOn(p, `${lang} ${where}`, tabsOnly)
     }
     await at('agency', 'Senior Rankings')
-    await at('agency', 'Wonderkids', 1)
+    await at('agency', 'Wonderkids', 2) // the rankings are tabs 1 and 2 of the Scouting page now (page audit, 21 Dec)
     await at('dreamteam', 'Team of the Week')
     await at('tables', 'Competitions')
     await at('transfers', 'Transfer Centre')
