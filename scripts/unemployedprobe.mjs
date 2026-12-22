@@ -29,7 +29,7 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Door')
 
@@ -37,7 +37,7 @@ try {
   const storyTiles = await page.locator('text=Your Story').count()
   ok(storyTiles === 0, 'the New Career wizard no longer offers Your Story')
 
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
@@ -78,7 +78,7 @@ try {
   await page.evaluate(() => window.rugbyStore.getState().go('day'))
   await page.waitForTimeout(400)
   const dayText = await page.locator('.content').innerText()
-  ok(!/Treatment Room/i.test(dayText), 'the day room shows no old-club treatment room while unemployed')
+  ok(!/Treatment room/i.test(dayText), 'the day room shows no old-club treatment room while unemployed')  // sentence case since 2.0.0
   ok(/Between jobs/i.test(dayText), 'and says plainly why the desk furniture is gone')
 } catch (e) {
   say(`FAIL  ${e.message}`)

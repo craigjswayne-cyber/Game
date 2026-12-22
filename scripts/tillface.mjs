@@ -158,11 +158,11 @@ try {
   const next = await healRow.locator('.heal-next').innerText().catch(() => '')
   ok(/after your next match/i.test(next), `and it states when it returns ("${next.trim()}")`)
   ok(await healRow.locator('.btn.gold').first().isDisabled(), 'with its Buy button disabled rather than live and silent')
-  // and the Medical Centre door says the same thing instead of vanishing
+  // and the Medical centre door says the same thing instead of vanishing
   await page.evaluate(() => window.rugbyStore.getState().go('medical'))
   await page.waitForTimeout(500)
   const med = await page.locator('.content').innerText()
-  ok(/after your next match/i.test(med), 'the Medical Centre carries the same line instead of hiding the row')
+  ok(/after your next match/i.test(med), 'the Medical centre carries the same line instead of hiding the row')  // sentence case since 2.0.0
 
   ok(errs.length === 0, `no console errors${errs.length ? ': ' + errs[0] : ''}`)
   await page.close()

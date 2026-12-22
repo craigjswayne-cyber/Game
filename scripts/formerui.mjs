@@ -38,10 +38,10 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Former Probe')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 20000 })
@@ -75,11 +75,11 @@ try {
   await page.click('.bottom-nav button[title="Home"]').catch(() => {})
   await page.waitForSelector('.continue-btn', { timeout: 15000 })
   for (let tap = 0; tap < 40; tap++) {
-    if (await page.locator('text=Kick Off').count()) break
+    if (await page.locator('text=Kick off').count()) break  // sentence case since 2.0.0
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(400)
   }
-  ok(await page.locator('text=Kick Off').count() > 0, 'Continue walked to the matchday')
+  ok(await page.locator('text=Kick off').count() > 0, 'Continue walked to the matchday')  // sentence case since 2.0.0
   await page.evaluate(() => window.rugbyStore.getState().go('matchday'))
   await page.waitForTimeout(800)
   // the card is on the preview's briefing tab
@@ -92,14 +92,14 @@ try {
   ok(!(await page.evaluate(() => document.body.innerText)).includes('Old Boys'), 'and no Old Boys card')
 
   // ---- play it ------------------------------------------------------------------
-  await page.locator('button:has-text("Kick Off")').first().click().catch(() => {})
+  await page.locator('button:has-text("Kick off")').first().click().catch(() => {})  // sentence case since 2.0.0
   await page.locator('.talk-modal').waitFor({ timeout: 3000 })
     .then(() => page.click('.talk-modal .speech-tile >> text=Calm the nerves')).catch(() => {})
-  await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    .then(() => page.click('text="Take the Field"')).catch(() => {})
+  await page.locator('text="Take the field"').waitFor({ timeout: 2500 })  // sentence case since 2.0.0
+    .then(() => page.click('text="Take the field"')).catch(() => {})  // sentence case since 2.0.0
   // selling Pollock left a hole in the XV: the gate offers to repair the sheet
-  await page.locator('text="Fix It & Take the Field"').waitFor({ timeout: 2500 })
-    .then(() => page.click('text="Fix It & Take the Field"')).catch(() => {})
+  await page.locator('text="Fix It & Take the field"').waitFor({ timeout: 2500 })  // sentence case since 2.0.0
+    .then(() => page.click('text="Fix It & Take the field"')).catch(() => {})  // sentence case since 2.0.0
   // the room's reaction before kick-off (2.0.0, release2 talkReact)
   await page.locator('.talk-heard .btn.gold').click({ timeout: 4000 }).catch(() => {})
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
@@ -107,20 +107,20 @@ try {
     const s = await page.evaluate(() => {
       const body = document.body.textContent ?? ''
       return {
-        ft: !!document.querySelector('.ft-stamp') || body.includes('Continue to Results'),
+        ft: !!document.querySelector('.ft-stamp') || body.includes('Continue to results'),  // sentence case since 2.0.0
         call: body.includes('your call from the touchline'),
-        interval: /Start Second Half|Play the Final Quarter/.test(body),
+        interval: /Start second half|Play the final quarter/.test(body),  // sentence case since 2.0.0
       }
     })
     if (s.ft) break
-    if (s.call) await page.click('text=Take the Points').catch(() => {})
+    if (s.call) await page.click('text=Take the points').catch(() => {})  // sentence case since 2.0.0
     else if (s.interval) {
-      await tapPast(page, 'text="Start Second Half"')
-        .catch(() => tapPast(page, 'text="Play the Final Quarter"').catch(() => {}))
+      await tapPast(page, 'text="Start second half"')  // sentence case since 2.0.0
+        .catch(() => tapPast(page, 'text="Play the final quarter"').catch(() => {}))  // sentence case since 2.0.0
     } else await page.click('.speed-controls [data-ctl=skip]').catch(() => {})
     await page.waitForTimeout(250)
   }
-  const ft = await page.evaluate(() => !!document.querySelector('.ft-stamp') || (document.body.textContent ?? '').includes('Continue to Results'))
+  const ft = await page.evaluate(() => !!document.querySelector('.ft-stamp') || (document.body.textContent ?? '').includes('Continue to results'))  // sentence case since 2.0.0
   ok(ft, 'the match reached full time')
   const ftLine = await page.evaluate(() => (document.querySelector('[data-former-ft]')?.textContent ?? '').trim())
   if (ftLine) say(`  full time: ${ftLine}`)

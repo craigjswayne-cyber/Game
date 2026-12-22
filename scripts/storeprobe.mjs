@@ -124,7 +124,7 @@ const startCareer = async (page) => {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
@@ -162,7 +162,7 @@ try {
     const about = await page.locator('.content').innerText()
     ok(/Unofficial/i.test(about), 'the About page states the game is unofficial and unaffiliated')
     ok(/collects nothing/i.test(about), 'and that it collects nothing')
-    ok(!/The Store|Open the Store/i.test(about), 'with no store door, because there is no store behind it')
+    ok(!/The store|Open the store/i.test(about), 'with no store door, because there is no store behind it')  // sentence case since 2.0.0
     ok(await page.locator('a[href="./privacy.html"]').count() === 1, 'the privacy policy is one tap away')
 
     // v1.1.0: the Boardroom shelf exists only behind a bridge - the free web
@@ -198,9 +198,9 @@ try {
     page.on('pageerror', e => errs.push(e.message))
     await startCareer(page)
     await openAbout(page)
-    ok(await page.locator('.content').innerText().then(t => /The Store/i.test(t)),
+    ok(await page.locator('.content').innerText().then(t => /The store/i.test(t)),  // sentence case since 2.0.0
       'the About page grows a Store card')
-    await page.locator('.btn.gold', { hasText: 'Open the Store' }).click()
+    await page.locator('.btn.gold', { hasText: 'Open the store' }).click()  // sentence case since 2.0.0
     await screenShown(page, 'supporter')
     const till = await page.locator('.content').innerText()
     // THE STORE'S OWN PRICE MUST NOT REACH THE SHELF (v1.2.3).
@@ -220,7 +220,7 @@ try {
     ok(!/£2\.99/.test(till), "the store's own price is not printed on the shelf")
     ok(!/not named its prices|has not answered|answered for \d+ of|named no products|guide prices/i.test(till),
       'and the shelf says nothing about its health, because there is nothing wrong with it')
-    for (const row of ['Support the game', 'Full Fitness', 'Become an International Coach', 'Max Upgrade Facilities', 'Remove the salary cap', 'Board funding']) {
+    for (const row of ['Support the game', 'Full Fitness', 'Become an international coach', 'Max upgrade facilities', 'Remove the salary cap', 'Board funding']) {  // sentence case since 2.0.0
       ok(till.includes(row), `the ${row} row is on the shelf`)
     }
     // PRO MANAGER STAYS BUYABLE WITHOUT AN AD PROVIDER (1.8.1). It also
@@ -269,8 +269,8 @@ try {
     ok(await page.evaluate(() => !!globalThis.rmBilling), 'storekit.ts attached a bridge off the Capacitor global, with no rmBilling injected')
     ok(await page.evaluate(() => Object.keys(globalThis.Capacitor.Plugins)).then(k => k.includes('PhaseBilling')), 'by registering PhaseBilling, the same name the Java and Swift plugins carry')
     await openAbout(page)
-    ok(await page.locator('.content').innerText().then(t => /The Store/i.test(t)), 'so the About page grows a Store card')
-    await page.locator('.btn.gold', { hasText: 'Open the Store' }).click()
+    ok(await page.locator('.content').innerText().then(t => /The store/i.test(t)), 'so the About page grows a Store card')  // sentence case since 2.0.0
+    await page.locator('.btn.gold', { hasText: 'Open the store' }).click()  // sentence case since 2.0.0
     await screenShown(page, 'supporter')
     const till = await page.locator('.content').innerText()
     ok(till.includes('Support the game'), 'and the shelf is laid')
@@ -302,7 +302,7 @@ try {
     page.on('pageerror', e => errs.push(e.message))
     await startCareer(page)
     await openAbout(page)
-    await page.locator('.btn.gold', { hasText: 'Open the Store' }).click()
+    await page.locator('.btn.gold', { hasText: 'Open the store' }).click()  // sentence case since 2.0.0
     await screenShown(page, 'supporter')
     const row = page.locator('.card', { hasText: 'Support the game' }).first()
     const answer = async (a) => {
@@ -347,7 +347,7 @@ try {
     page.on('pageerror', e => errs.push(e.message))
     await startCareer(page)
     await openAbout(page)
-    await page.locator('.btn.gold', { hasText: 'Open the Store' }).click()
+    await page.locator('.btn.gold', { hasText: 'Open the store' }).click()  // sentence case since 2.0.0
     await screenShown(page, 'supporter')
 
     const jar = page.locator('.card', { hasText: 'Support the game' }).locator('.btn.gold')
@@ -383,7 +383,7 @@ try {
     page.on('pageerror', e => errs.push(e.message))
     await startCareer(page)
     await openAbout(page)
-    await page.locator('.btn.gold', { hasText: 'Open the Store' }).click()
+    await page.locator('.btn.gold', { hasText: 'Open the store' }).click()  // sentence case since 2.0.0
     await screenShown(page, 'supporter')
     ok(await page.locator('.content').innerText().then(t => /Pro Manager/i.test(t)),
       'with ads in the build, the removal is on the shelf')
@@ -417,7 +417,7 @@ try {
     await startCareer(page)
     await page.evaluate(() => window.rugbyStore.getState().go('supporter'))
     await page.waitForSelector('text=Board funding')
-    ok(await page.locator('text=The Sugar Daddy').count() === 1, 'the four resolutions render on the store shelf')
+    ok(await page.locator('text=The sugar daddy').count() === 1, 'the four resolutions render on the store shelf')  // sentence case since 2.0.0
 
     const before = await page.evaluate(() => {
       const g = window.rugbyStore.getState().game
@@ -428,7 +428,7 @@ try {
     const want = 10_000_000
     // the tier label sits two divs below its flex row, and the buy button is
     // that row's only gold button
-    await page.locator('text=Board Injection (Small)').locator('xpath=../..').locator('.btn.gold').click()
+    await page.locator('text=Board injection (small)').locator('xpath=../..').locator('.btn.gold').click()  // sentence case since 2.0.0
     await page.waitForSelector('text=The funds have landed')
     const after = await page.evaluate(() => {
       const g = window.rugbyStore.getState().game
@@ -463,7 +463,7 @@ try {
     await page.waitForTimeout(300)
     const rows = await page.evaluate(() => {
       const out = []
-      for (const label of ['Board Injection (Small)', 'Board Injection (Medium)', 'Board Injection (Large)', 'The Sugar Daddy']) {
+      for (const label of ['Board injection (small)', 'Board injection (medium)', 'Board injection (large)', 'The sugar daddy']) {  // sentence case since 2.0.0
         const el = [...document.querySelectorAll('div')].find(d => d.textContent.trim() === label)
         if (!el) continue
         const card = el.closest('.card')
@@ -506,7 +506,7 @@ try {
     })
     await page.waitForTimeout(300)
     const order = await page.evaluate(() => {
-      const done = ['Remove the salary cap', 'Max Upgrade Facilities', 'Board funding']
+      const done = ['Remove the salary cap', 'Max upgrade facilities', 'Board funding']  // sentence case since 2.0.0
       const live = ['Support the game', 'Full Fitness']
       const tops = [...document.querySelectorAll('.card')]
       const at = (label) => {
@@ -538,7 +538,7 @@ try {
     await page.waitForSelector('.tab-bar')
     await page.locator('.tab-bar button', { hasText: 'The Board' }).click()
     await page.waitForSelector('text=Board resolutions')
-    ok(await page.locator('text=Board Injection (Small)').count() === 0,
+    ok(await page.locator('text=Board injection (small)').count() === 0,  // sentence case since 2.0.0
       'the Boardroom sells no injections any more - the store does')
     await page.locator('.card', { hasText: 'Remove the salary cap' }).locator('.btn.gold').click()
     // BOUGHT IN A CAREER IS ON IN THAT CAREER (player report, 12 Dec, 1.9.21):
@@ -567,7 +567,7 @@ try {
     page.on('pageerror', e => errs.push(e.message))
     await startCareer(page)
     await openAbout(page)
-    await page.locator('.btn.gold', { hasText: 'Open the Store' }).click()
+    await page.locator('.btn.gold', { hasText: 'Open the store' }).click()  // sentence case since 2.0.0
     await screenShown(page, 'supporter')
     ok(await page.locator('text=In-Game Editor').count() === 0,
       'the shop shelf offers no Editor')
@@ -594,7 +594,7 @@ try {
     const page = await openPage({ billing: true, deaf: true })
     await startCareer(page)
     await openAbout(page)
-    await page.locator('.btn.gold', { hasText: 'Open the Store' }).click()
+    await page.locator('.btn.gold', { hasText: 'Open the store' }).click()  // sentence case since 2.0.0
     await screenShown(page, 'supporter')
     await page.waitForTimeout(400)
     const till = await page.locator('.content').innerText()
@@ -654,7 +654,7 @@ try {
     const page = await openPage({ billing: true, shelf })
     await startCareer(page)
     await openAbout(page)
-    await page.locator('.btn.gold', { hasText: 'Open the Store' }).click()
+    await page.locator('.btn.gold', { hasText: 'Open the store' }).click()  // sentence case since 2.0.0
     await screenShown(page, 'supporter')
     // the slow store runs the game's own twelve-second clock out
     if (answered) await page.waitForTimeout(400)
@@ -684,7 +684,7 @@ try {
     const page = await openPage({ billing: true, refuse: true })
     await startCareer(page)
     await openAbout(page)
-    await page.locator('.btn.gold', { hasText: 'Open the Store' }).click()
+    await page.locator('.btn.gold', { hasText: 'Open the store' }).click()  // sentence case since 2.0.0
     await screenShown(page, 'supporter')
     await page.locator('.btn.gold', { hasText: 'Buy' }).first().click()
     await until(page, () => /would not open a purchase/i.test(document.querySelector('.content')?.textContent ?? ''), null, 3000)

@@ -49,10 +49,10 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Test Sheet')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
@@ -105,8 +105,8 @@ try {
       return false
     })
     await page.waitForTimeout(40)
-    if (await page.locator('text=On to the Week').count()) { await page.click('text=On to the Week', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(80) }
-    else if (await page.locator('text="Next Story"').count()) { await page.click('text="Next Story"', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(60) }
+    if (await page.locator('text=On to the week').count()) { await page.click('text=On to the week', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(80) }  // sentence case since 2.0.0
+    else if (await page.locator('text="Next story"').count()) { await page.click('text="Next story"', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(60) }  // sentence case since 2.0.0
   }
   ok(reached, 'the walk reaches a Test week with the England job in hand')
 
@@ -133,9 +133,9 @@ try {
       st.touch()
     })
     if (await page.locator('text=YOUR TEST XV').count() &&
-        await page.locator('button', { hasText: /Kick Off/i }).count()) break
-    if (await page.locator('text=On to the Week').count()) { await page.click('text=On to the Week', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(150); continue }
-    if (await page.locator('text="Next Story"').count()) { await page.click('text="Next Story"', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(100); continue }
+        await page.locator('button', { hasText: /Kick off/i }).count()) break  // sentence case since 2.0.0
+    if (await page.locator('text=On to the week').count()) { await page.click('text=On to the week', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(150); continue }  // sentence case since 2.0.0
+    if (await page.locator('text="Next story"').count()) { await page.click('text="Next story"', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(100); continue }  // sentence case since 2.0.0
     if (await page.locator('button', { hasText: /^Reject$/ }).count()) { await page.locator('button', { hasText: /^Reject$/ }).first().click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(200); continue }
     if (await page.locator('text="Matchday"').count()) { await page.click('text="Matchday"', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(400); continue }
     if (await page.locator('text="Continue"').count()) { await page.click('text="Continue"', { timeout: 3000 }).catch(() => {}); await page.waitForTimeout(400); continue }
@@ -154,7 +154,7 @@ try {
 
   // the largest text size the game offers - a sheet runs out of room here first
   await page.evaluate(() => { document.documentElement.style.zoom = '1.3' })
-  await page.locator('button', { hasText: /Kick Off/i }).first().click()
+  await page.locator('button', { hasText: /Kick off/i }).first().click()  // sentence case since 2.0.0
   await page.waitForTimeout(700)
 
   const m = await page.evaluate(() => {
@@ -175,12 +175,12 @@ try {
       lastBtnBottom: fb ? Math.round(fb.bottom) : null,
     }
   })
-  ok(!!m, 'pressing Kick Off opens the confirm sheet')
+  ok(!!m, 'pressing Kick off opens the confirm sheet')  // sentence case since 2.0.0
   if (m) {
     ok(m.scrollH <= m.clientH + 1,
       `the sheet is not taller than itself - nothing hides below its own fold (${m.scrollH} content in ${m.clientH})`)
     ok(m.lastBtnBottom != null && m.lastBtnBottom <= m.vh + 1,
-      `Take the Field is on the screen without a scroll (bottom ${m.lastBtnBottom} of ${m.vh})`)
+      `Take the field is on the screen without a scroll (bottom ${m.lastBtnBottom} of ${m.vh})`)  // sentence case since 2.0.0
     // A GUTTER. Words touching the glass at x=0 is the other half of what the
     // owner saw, and it is invisible to every overflow test ever written.
     const flush = m.words.filter(w => w.left < 6 || w.right > m.vw - 6)

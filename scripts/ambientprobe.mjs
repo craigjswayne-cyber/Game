@@ -28,10 +28,10 @@ async function career(page, url) {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Motion')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
@@ -65,7 +65,7 @@ try {
     window.__anims = []
     document.addEventListener('animationstart', e => window.__anims.push(e.animationName))
   })
-  await page.click('.submenu-item >> text=Transfer Centre')
+  await page.click('.submenu-item >> text=Transfer centre')  // sentence case since 2.0.0
   await page.waitForFunction(() => window.__anims.includes('m-rise'), null, { timeout: 5000 }).catch(() => {})
   const names = await page.evaluate(() => [...new Set(window.__anims)])
   ok(names.includes('m-rise'), `a new screen rises into place (${names.join(', ')})`)

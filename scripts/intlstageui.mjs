@@ -91,7 +91,7 @@ try {
       for (const o of g.offers) if (o.status === 'pending' && o.forUser) o.status = 'rejected'
       window.rugbyStore.setState({ lastAdvanceAt: 0 }); st.continueWeek() })
     await page.waitForTimeout(350)
-    for (const b of ['On to the Week', 'Next Story', 'Matchday']) if (await page.locator(`text="${b}"`).count()) { await page.click(`text="${b}"`).catch(() => {}); await page.waitForTimeout(250) }
+    for (const b of ['On to the week', 'Next story', 'Matchday']) if (await page.locator(`text="${b}"`).count()) { await page.click(`text="${b}"`).catch(() => {}); await page.waitForTimeout(250) }  // sentence case since 2.0.0
   }
   ok(await page.locator('text=YOUR TEST XV').count() > 0, 'the Test preview opens')
   ok(await page.locator('[data-nat-band]').count() === 1, 'under the nation\'s band')
@@ -107,8 +107,8 @@ try {
 
   // ---- the walk-out ----
   await S(() => { const g = window.rugbyStore.getState().game; g.viewPref = { ...(g.viewPref ?? {}) } })
-  await page.locator('button', { hasText: /Kick Off/i }).first().click()
-  await page.locator('button:has-text("Take the Field")').click({ timeout: 4000 })
+  await page.locator('button', { hasText: /Kick off/i }).first().click()  // sentence case since 2.0.0
+  await page.locator('button:has-text("Take the field")').click({ timeout: 4000 })  // sentence case since 2.0.0
   await page.waitForSelector('[data-walkout="out"]', { timeout: 4000 })
   ok((await page.locator('[data-walkout] .wo-body p').first().textContent()).includes('leads England out'), 'the captain leads England out of the tunnel')
   await shot('walkout')

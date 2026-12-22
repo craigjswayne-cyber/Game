@@ -10,7 +10,7 @@
 // On a 393x852 phone:
 //   the title screen's box runs to the bottom edge, and no advert room is
 //     held on it (there is no slot there);
-//   at full time, Continue to Results sits ABOVE the match stats and inside
+//   at full time, Continue to results sits ABOVE the match stats and inside
 //     the viewport without scrolling;
 //   with --ad-inset forced to 60px (a banner's worth), the match column ends
 //     above it: scrolled to the end, no button, link or dropdown has any part
@@ -31,7 +31,7 @@ page.on('pageerror', e => errors.push(String(e.message ?? e)))
 await page.addInitScript(() => localStorage.setItem('rm-night', '1'))
 
 const answer = async () => {
-  for (const label of ['Take the Points', 'Kick for the Corner', 'Scrum']) {
+  for (const label of ['Take the points', 'Kick for the Corner', 'Scrum']) {  // sentence case since 2.0.0
     const b = page.locator(`button:has-text("${label}")`)
     if (await b.count()) { await b.first().click().catch(() => {}); await page.waitForTimeout(200); return true }
   }
@@ -60,24 +60,24 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'FT Probe')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   for (let tap = 0; tap < 12; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break  // sentence case since 2.0.0
     const rej = page.locator('.btn.danger >> text=Reject')
     if (await rej.count()) { await rej.first().click(); await page.waitForTimeout(200); continue }
     // a turning week covers the button for a moment: try again next tap
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(450)
   }
-  await page.locator('text="Kick Off"').first().click()
+  await page.locator('text="Kick off"').first().click()  // sentence case since 2.0.0
   try { await page.locator('.talk-modal').waitFor({ timeout: 3000 }); await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch {}
-  try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch {}
+  try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch {}  // sentence case since 2.0.0
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
 
   // ---- skip to full time ----
@@ -87,11 +87,11 @@ try {
     if (await page.locator('.sheet-col').first().isVisible().catch(() => false)) {
       await page.locator('.sheet-col >> nth=0').locator('.sheet-row:not([disabled])').first().click({ timeout: 3000 }).catch(() => {})
       await page.locator('.sheet-col >> nth=1').locator('.sheet-row:not([disabled])').first().click({ timeout: 3000 }).catch(() => {})
-      await page.locator('.btn', { hasText: /Back to the Match|Done|Close/ }).first().click({ timeout: 3000 }).catch(() => {})
+      await page.locator('.btn', { hasText: /Back to the match|Done|Close/ }).first().click({ timeout: 3000 }).catch(() => {})  // sentence case since 2.0.0
       continue
     }
     if (await answer()) continue
-    for (const label of ['Start Second Half', 'Play the Final Quarter']) {
+    for (const label of ['Start second half', 'Play the final quarter']) {  // sentence case since 2.0.0
       const b = page.locator(`text=${label}`)
       if (await b.count()) await b.first().click({ timeout: 3000 }).catch(() => {})
     }
@@ -107,10 +107,10 @@ try {
     const stats = document.querySelector('.review-grid')?.getBoundingClientRect()
     return { top: c.top, bottom: c.bottom, h: innerHeight, statsTop: stats?.top ?? null, text: document.querySelector('.ft-continue').textContent }
   })
-  ok(/^Continue to Results/.test(ft.text), `the full-time button reads Continue to Results ("${ft.text}")`)
+  ok(/^Continue to results/.test(ft.text), `the full-time button reads Continue to results ("${ft.text}")`)  // sentence case since 2.0.0
   ok(ft.statsTop != null && ft.bottom <= ft.statsTop, `and sits above the match stats (button foot ${Math.round(ft.bottom)}, stats from ${Math.round(ft.statsTop)})`)
   ok(ft.top >= 0 && ft.bottom <= ft.h, `on screen without scrolling (${Math.round(ft.top)}-${Math.round(ft.bottom)} of ${ft.h})`)
-  ok((await page.locator('button:has-text("Continue to Results")').count()) === 1, 'and there is exactly one of it')
+  ok((await page.locator('button:has-text("Continue to results")').count()) === 1, 'and there is exactly one of it')  // sentence case since 2.0.0
 
   // ---- a banner's worth of room at the foot ----
   const BAND = 60
@@ -147,7 +147,7 @@ try {
   // the button works
   await page.click('.ft-continue')
   await page.waitForTimeout(800)
-  ok(await page.evaluate(() => !document.querySelector('.ft-continue')), 'and Continue to Results carries on with the game')
+  ok(await page.evaluate(() => !document.querySelector('.ft-continue')), 'and Continue to results carries on with the game')  // sentence case since 2.0.0
 } catch (e) {
   ok(false, `walk broke: ${String(e.message ?? e).split('\n')[0]}`)
 }

@@ -22,9 +22,9 @@ const ok = (c, what) => { console.log(`${c ? '  ok  ' : ' FAIL '} ${what}`); if 
 const say = (s) => console.log(s)
 
 const SKINS = [
-  { key: 'midnight', label: 'Tactical Midnight', canvas: 'rgb(11, 19, 32)' },
-  { key: 'heritage', label: 'Heritage Gold', canvas: 'rgb(24, 24, 26)' },
-  { key: 'stealth', label: 'OLED Stealth', canvas: 'rgb(0, 0, 0)' },
+  { key: 'midnight', label: 'Tactical midnight', canvas: 'rgb(11, 19, 32)' },  // sentence case since 2.0.0
+  { key: 'heritage', label: 'Heritage gold', canvas: 'rgb(24, 24, 26)' },  // sentence case since 2.0.0
+  { key: 'stealth', label: 'OLED stealth', canvas: 'rgb(0, 0, 0)' },  // sentence case since 2.0.0
 ]
 
 /** The career walk, and the road to Settings - both needed twice now that
@@ -37,7 +37,7 @@ const start = async (page) => {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
@@ -90,7 +90,7 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
@@ -284,7 +284,7 @@ try {
     ok(!/skin-/.test((await free.locator('.app').first().getAttribute('class')) ?? ''),
       'a saved skin from before does not paint without the entitlement')
     ok((await free.locator('.skin-card').count()) === 4, 'all four are still shown, so there is something to want')
-    const locked = free.locator('.skin-card', { hasText: 'OLED Stealth' })
+    const locked = free.locator('.skin-card', { hasText: 'OLED stealth' })  // sentence case since 2.0.0
     ok(/PRO/.test(await locked.innerText()), 'the three carry a PRO mark')
     ok((await free.locator('.skin-swatches').count()) === 4, 'and their colours are still on show')
 

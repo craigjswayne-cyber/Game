@@ -402,7 +402,7 @@ try {
   const roleNames = await page.locator('.modal .club-pick .cname').allInnerTexts()
   say(`  role options: ${roleNames.join(' | ')}`)
   ok(roleNames.some(r => /naturel/i.test(r)), 'the role sheet is French')
-  ok(!roleNames.some(r => /^(Scrummager|Mobile Prop|Jackal|Playmaker)$/i.test(r)), 'and no role kept its English name')
+  ok(!roleNames.some(r => /^(Scrummager|Mobile prop|Jackal|Playmaker)$/i.test(r)), 'and no role kept its English name')  // sentence case since 2.0.0
   await page.locator('.modal-veil').click({ position: { x: 5, y: 5 } }).catch(() => {})
   await page.waitForTimeout(300)
 
@@ -411,21 +411,21 @@ try {
   await page.waitForSelector('.routine-grid')
   const routines = await page.locator('.routine-grid .speech-tile b').allInnerTexts()
   say(`  set-piece calls: ${routines.slice(0, 4).join(' | ')}`)
-  ok(!routines.some(r => /^(Front Ball|Middle Jump|Hold And Feed|Hard Shove)$/i.test(r)), 'the set-piece playbook is French')
+  ok(!routines.some(r => /^(Front ball|Middle jump|Hold and feed|Hard shove)$/i.test(r)), 'the set-piece playbook is French')  // sentence case since 2.0.0
 
   // the bench splits and finisher briefs, from game/bench.ts
   await page.locator('.tab-bar button', { hasText: 'Banc' }).click()
   await page.waitForSelector('.routine-grid')
   const splits = await page.locator('.routine-grid .speech-tile b').allInnerTexts()
   say(`  bench splits: ${splits.join(' | ')}`)
-  ok(!splits.some(x => /^(Five and Three|Six and Two|Four and Four)$/i.test(x)), 'the bench splits are French')
+  ok(!splits.some(x => /^(Five and three|Six and two|Four and four)$/i.test(x)), 'the bench splits are French')  // sentence case since 2.0.0
 
   // the week's preparation, from game/analyst.ts
   await page.locator('.tab-bar button', { hasText: 'Prépa' }).click()
   await page.waitForTimeout(300)
   const prepChips = await page.locator('.preset-chip').allInnerTexts()
   say(`  prep options: ${prepChips.join(' | ')}`)
-  ok(!prepChips.some(x => /Attacking Shapes|Defensive Drills|Conditioning|Recovery Week/i.test(x)), 'the preparation options are French')
+  ok(!prepChips.some(x => /Attacking shapes|Defensive drills|Conditioning|Recovery week/i.test(x)), 'the preparation options are French')  // sentence case since 2.0.0
 
   // the sliders and the opposition read, from game/tactics.ts and philosophy.ts
   await page.locator('.tab-bar button', { hasText: 'Plan de jeu' }).click()
@@ -433,7 +433,7 @@ try {
   await page.waitForSelector('[data-plan-sub="styles"]')
   {
     const styleText = await page.locator('.content').innerText()
-    const eng = ['Attack Style', 'Defence Style', 'Kick and Chase', 'Choke Tackle', 'Strong against', 'Your XV']
+    const eng = ['Attack Style', 'Defence Style', 'Kick and chase', 'Choke tackle', 'Strong against', 'Your XV']  // sentence case since 2.0.0
       .filter(w => styleText.includes(w))
     ok(eng.length === 0, `the attack and defence styles are French${eng.length ? ': ' + eng.join(', ') : ''}`)
   }
@@ -479,7 +479,7 @@ try {
     ok(/Lundi|Mardi|Mercredi|Jeudi|Vendredi|Samedi/i.test(head), 'the day is named in French')
     ok(/semaine/i.test(head), 'and so is the week line')  // the head is uppercased by CSS
     const dayText = await page.locator('.content, .day-head').first().innerText().catch(() => '')
-    const dayEng = ['The Review', 'The Morning Papers', 'On the wire', 'Treatment Room', 'The market',
+    const dayEng = ['The review', 'The morning papers', 'On the wire', 'Treatment room', 'The market',  // sentence case since 2.0.0
       'The boardroom', 'The training ground', 'Tomorrow', 'Continue']
       // whole words: the French Continue is "Continuer", which contains it
       .filter(w => new RegExp(`\\b${w}\\b`).test(dayText))
@@ -507,8 +507,8 @@ try {
     await page.locator('.tab-bar button', { hasText: 'Avant-match' }).click()
     await page.waitForTimeout(400)
     const brief = await page.locator('main.content').innerText()
-    const briefEng = ['The Stakes', 'The Whistle', 'The Finishers', 'Head to Head', "Assistant's Game Plan",
-      'The Opposite Number', 'Danger Man', 'The book on them', 'Partnerships', 'has the appointment']
+    const briefEng = ['The stakes', 'The Whistle', 'The finishers', 'Head to Head', "Assistant's game plan",  // sentence case since 2.0.0
+      'The opposite number', 'Danger man', 'The book on them', 'Partnerships', 'has the appointment']  // sentence case since 2.0.0
       .filter(w => brief.includes(w))
     ok(briefEng.length === 0, `no English left in the briefing${briefEng.length ? ': ' + briefEng.join(', ') : ''}`)
     ok(/Face à face|Mêlée|Touche/i.test(brief), 'and the head-to-head bars are French')
@@ -526,7 +526,7 @@ try {
     }
     if (await page.locator('.modal .btn.gold').count() && !(await page.locator('.live-wrap').count())) {
       const ready = await page.locator('.modal').innerText()
-      ok(!/Are you ready for the game\?|Not Yet|Take the Field/i.test(ready), 'the ready check is French')
+      ok(!/Are you ready for the game\?|Not yet|Take the field/i.test(ready), 'the ready check is French')  // sentence case since 2.0.0
       await page.locator('.modal .btn.gold').click()
       await page.waitForTimeout(600)
     }
@@ -585,8 +585,8 @@ try {
       // the full-time report, in French (the victory/defeat stamp went on 17 Dec)
       if (await page.locator('.ft-continue').count()) {
         const report = await page.locator('.panel-area').innerText()
-        const ftEng = ["Coach's Verdict", 'The Unit Battles', 'Star Player', 'Match Stats',
-          'Continue to Results', 'Player ratings', 'The Two Fixes', 'The Fix']
+        const ftEng = ["Coach's verdict", 'The unit battles', 'Star player', 'Match Stats',  // sentence case since 2.0.0
+          'Continue to results', 'Player ratings', 'The two fixes', 'The fix']  // sentence case since 2.0.0
           .filter(w => report.includes(w))
         ok(ftEng.length === 0, `no English left in the full-time report${ftEng.length ? ': ' + ftEng.join(', ') : ''}`)
       }

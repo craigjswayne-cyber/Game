@@ -36,10 +36,10 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Subs')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
@@ -49,17 +49,17 @@ try {
   // handful of taps rather than one. This probe still pressed it once and then
   // waited twenty seconds for a button that was several days away.
   for (let tap = 0; tap < 8; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break  // sentence case since 2.0.0
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(450)
   }
-  await page.waitForSelector('text="Kick Off"', { timeout: 20000 })
-  await page.locator('text="Kick Off"').first().click()
+  await page.waitForSelector('text="Kick off"', { timeout: 20000 })  // sentence case since 2.0.0
+  await page.locator('text="Kick off"').first().click()  // sentence case since 2.0.0
   await page.locator('.talk-modal').waitFor({ timeout: 5000 })
   await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   try {
-    await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
+    await page.locator('text="Take the field"').waitFor({ timeout: 2500 })  // sentence case since 2.0.0
+    await page.click('text="Take the field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})  // sentence case since 2.0.0
   } catch { /* clean sheet */ }
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
 
@@ -77,14 +77,14 @@ try {
 
   // ---- the settings sheet holds speed and sound
   await tapPast(page, '.speed-controls .btn >> nth=-1')  // settings is the last button on the row
-  await page.waitForSelector('text=Match Settings', { timeout: 5000 })
+  await page.waitForSelector('text=Match settings', { timeout: 5000 })  // sentence case since 2.0.0
   ok(await page.locator('text=Commentary speed').count() > 0, 'settings sheet has the speed control')
   ok(await page.locator('.modal .btn >> text=Fast').count() > 0, 'settings sheet has the Fast speed')
   await tapPast(page, '.modal .btn >> text=Fast')
   ok(await page.locator('.modal .btn.gold >> text=Fast').count() > 0, 'the chosen speed is marked')
-  await tapPast(page, '.modal >> text=Back to the Match')
+  await tapPast(page, '.modal >> text=Back to the match')  // sentence case since 2.0.0
   await page.waitForTimeout(300)
-  ok(await page.locator('text=Match Settings').count() === 0, 'settings sheet closes')
+  ok(await page.locator('text=Match settings').count() === 0, 'settings sheet closes')  // sentence case since 2.0.0
 
   // ---- half time: the squad sheet, several changes in one visit
   // Both Play and Skip are disabled while the match waits on a touchline call,
@@ -96,7 +96,7 @@ try {
   // seconds between answering the first and reaching the break.
   const settle = async () => {
     try {
-      await page.locator('.btn').filter({ hasText: 'Take the Points' }).first().click({ timeout: 1500 })
+      await page.locator('.btn').filter({ hasText: 'Take the points' }).first().click({ timeout: 1500 })  // sentence case since 2.0.0
       await page.waitForTimeout(300)
       return true
     } catch { return false }
@@ -148,7 +148,7 @@ try {
   // interval means leaveInterval(true): straight past the panel under test.
   const atHalfTime = async () =>
     await page.evaluate(() => window.rugbyStore.getState().liveMatch?.ctx?.awaiting === 'HT').catch(() => false) ||
-    await page.locator('text=Start Second Half').count() > 0
+    await page.locator('text=Start second half').count() > 0  // sentence case since 2.0.0
   let skipped = false
   for (let attempt = 0; attempt < 40 && !skipped; attempt++) {
     // Already there? Then do not press Skip. At an interval Skip means
@@ -222,7 +222,7 @@ try {
     // starved under whole-suite load. In the second case the match is sitting
     // AT half-time right now, and Play at a break means leaveInterval(true) -
     // restart and run on to the next one. That is precisely how this probe
-    // ended a run at seg 3, done, "Continue to Results": a skip that had
+    // ended a run at seg 3, done, "Continue to results": a skip that had
     // worked, a confirmation that timed out, and this fallback walking the
     // match through half-time, through the 60' break and out the far side.
     //
@@ -245,7 +245,7 @@ try {
     const state = await page.evaluate(() => ({
       controls: [...document.querySelectorAll('.speed-controls .btn')]
         .map(b => `${b.getAttribute('aria-label') ?? ''}${b.disabled ? '(off)' : ''}`),
-      panels: ['Start Second Half', 'Take the Points', 'Full Time', 'Match Review', 'Continue to Results']
+      panels: ['Start second half', 'Take the points', 'Full time', 'Match Review', 'Continue to results']  // sentence case since 2.0.0
         .filter(t => document.body.innerText.includes(t)),
       veil: document.querySelector('.modal-veil h3')?.textContent ?? null,
     }))
@@ -278,7 +278,7 @@ try {
       return {
         seg: lm?.ctx.seg, playing: lm?.playing, done: lm?.done,
         awaiting: lm?.ctx.awaiting ?? null, decision: !!lm?.ctx.decision,
-        panels: ['Start Second Half', 'Play the Final Quarter', 'Take the Points', 'Continue to Results']
+        panels: ['Start second half', 'Play the final quarter', 'Take the points', 'Continue to results']  // sentence case since 2.0.0
           .filter(t => document.body.innerText.includes(t)),
       }
     })
@@ -288,11 +288,11 @@ try {
   // suite (a dozen probes sharing the box) 8s timed out once while the same
   // run passed three-for-three alone. Every sibling wait on a match
   // milestone in this file already allows 20s; this one was the outlier.
-  await page.waitForSelector('text=Start Second Half', { timeout: 20000 })
-  ok(await page.locator('text=Match-Day Squad').count() > 0, 'half-time offers the match-day squad')
+  await page.waitForSelector('text=Start second half', { timeout: 20000 })  // sentence case since 2.0.0
+  ok(await page.locator('text=Match-day squad').count() > 0, 'half-time offers the match-day squad')  // sentence case since 2.0.0
   ok(await page.locator('select').count() === 0, 'the quick-sub dropdowns are gone')
 
-  await tapPast(page, 'text=Match-Day Squad')
+  await tapPast(page, 'text=Match-day squad')  // sentence case since 2.0.0
   await page.waitForSelector('.squad-sheet', { timeout: 5000 })
   const rows = await page.locator('.sheet-col >> nth=0').locator('.sheet-row').count()
   ok(rows === 15, `the XV is listed in full (${rows} rows)`)
@@ -521,7 +521,7 @@ try {
   // still at half-time: the control row must say what it will do, and do it
   const playCap = (await page.locator('.speed-controls .btn').first().getAttribute('aria-label') ?? '').trim()
   console.log(`  half-time play button is named "${playCap}"`)
-  ok(/Second Half/.test(playCap), 'at half-time the play button names the restart')
+  ok(/Second half/.test(playCap), 'at half-time the play button names the restart')  // sentence case since 2.0.0
   ok(await press(page.locator('.speed-controls .btn').first()), 'the play button could be pressed, answering any touchline call first')
   await page.waitForTimeout(900)
   const resumed = await page.evaluate(() => (document.querySelector('.minute')?.textContent ?? '').trim())
@@ -536,7 +536,7 @@ try {
   if (/60' Break/.test(resumed)) {
     const brkCap = (await page.locator('.speed-controls .btn').first().getAttribute('aria-label') ?? '').trim()
     console.log(`  60' break play button is named "${brkCap}"`)
-    ok(/Final Quarter/.test(brkCap), "at the 60' break the play button names the restart")
+    ok(/Final quarter/.test(brkCap), "at the 60' break the play button names the restart")  // sentence case since 2.0.0
     ok(await press(page.locator('.speed-controls .btn').first()), 'the play button could be pressed, answering any touchline call first')
     await page.waitForTimeout(900)
     const after60 = await page.evaluate(() => (document.querySelector('.minute')?.textContent ?? '').trim())

@@ -81,7 +81,7 @@ async function startCareer(page, url = ON) {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer Probe')
   await page.click('.action-bar >> text=Confirm')
@@ -312,7 +312,7 @@ try {
     const p1 = await proCard(page, 4000)
     await page.waitForTimeout(2500)
     ok(p1 && await page.locator('.fb-card').count() === 0, 'a Pro reminder is due: the Pro card, and no feedback card with it')
-    if (p1) await page.locator('.pro-card button', { hasText: 'Continue Free' }).click()
+    if (p1) await page.locator('.pro-card button', { hasText: 'Continue free' }).click()  // sentence case since 2.0.0
     await page.waitForTimeout(250)
     ok(!(await fbCard(page, 3500)), 'nor once the Pro card is put away: same match flow')
     await page.evaluate(() => window.rugbyStore.getState().go('fixtures'))
