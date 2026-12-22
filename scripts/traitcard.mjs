@@ -23,6 +23,9 @@ const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM 
 mkdirSync('shots/traitcard', { recursive: true })
 const EN = JSON.parse(readFileSync(new URL('../src/locales/en.json', import.meta.url), 'utf8'))
 
+// the card shows the names from the language file (sentence case), not the keys
+const shown = p => p && { ...p, traitName: EN.traits[p.trait], persName: EN.pers[p.pers] }
+
 const openPlayer = async (page, id) => {
   await page.evaluate(pid => { const S = window.rugbyStore.getState(); S.touch(); S.go('player', pid) }, id)
   await page.waitForSelector('.tab-bar', { timeout: 6000 })
@@ -52,12 +55,12 @@ try {
     const card = page.locator('[data-testid="char-card"]')
     ok(await card.count() === 1, 'his profile carries the character card')
     const trait = (await page.locator('[data-testid="char-trait"]').innerText().catch(() => '')).trim()
-    ok(trait.startsWith(own.trait), `the trait is named: "${trait.slice(0, 70)}"`)
+    ok(trait.startsWith(EN.traits[own.trait]), `the trait is named: "${trait.slice(0, 70)}"`)
     // the description follows the name, and is a sentence rather than a key
-    const desc = trait.slice(own.trait.length).replace(/^\s*·\s*/, '')
+    const desc = trait.slice(EN.traits[own.trait].length).replace(/^\s*·\s*/, '')
     ok(desc === EN.traitFx[own.trait], `with one line on what it does: "${desc.slice(0, 70)}"`)
     const pers = (await page.locator('[data-testid="char-pers"]').innerText().catch(() => '')).trim()
-    ok(pers === `${own.pers} · ${EN.persFx[own.pers]}`, `and his personality, with what it means: "${pers.slice(0, 70)}"`)
+    ok(pers === `${EN.pers[own.pers]} · ${EN.persFx[own.pers]}`, `and his personality, with what it means: "${pers.slice(0, 70)}"`)
     await page.screenshot({ path: 'shots/traitcard/profile-412.png', fullPage: true })
 
     // ---- 2. four honest groups, and each figure is his attribute out of a
@@ -99,7 +102,7 @@ try {
     ok(text.length > 0, 'his page still has the card, saying what is not known')
     ok(await page.locator('[data-testid="char-trait-hidden"]').count() === 1 && await page.locator('[data-testid="char-pers-hidden"]').count() === 1,
       'both the trait and the personality read as not known yet')
-    ok(!text.includes(opp.trait) && !text.includes(opp.pers), `neither "${opp.trait}" nor "${opp.pers}" is on the card`)
+    ok(!text.includes(shown(opp).traitName) && !text.includes(shown(opp).persName), `neither "${opp.trait}" nor "${opp.pers}" is on the card`)
     const body = await page.locator('body').innerText()
     ok(!body.includes(EN.traitFx[opp.trait]) && !body.includes(EN.persFx[opp.pers]), 'and nothing else on the page describes them either')
     await page.screenshot({ path: 'shots/traitcard/unscouted-412.png', fullPage: true })
@@ -109,13 +112,13 @@ try {
     await openPlayer(page, opp.id)
     await page.locator('.pp-tabs button', { hasText: 'Notes' }).click()
     const t2 = await page.locator('[data-testid="char-card"]').innerText().catch(() => '')
-    ok(t2.includes(opp.trait) && await page.locator('[data-testid="char-pers-hidden"]').count() === 1,
+    ok(t2.includes(shown(opp).traitName) && await page.locator('[data-testid="char-pers-hidden"]').count() === 1,
       'at a detailed report the trait is named and the personality is still hidden')
     await page.evaluate(pid => { window.rugbyStore.getState().game.players[pid].sc = 95 }, opp.id)
     await openPlayer(page, opp.id)
     await page.locator('.pp-tabs button', { hasText: 'Notes' }).click()
     const t3 = await page.locator('[data-testid="char-card"]').innerText().catch(() => '')
-    ok(t3.includes(opp.trait) && t3.includes(opp.pers), 'with the full file both are named')
+    ok(t3.includes(shown(opp).traitName) && t3.includes(shown(opp).persName), 'with the full file both are named')
   }
   await page.close()
 } catch (e) {
