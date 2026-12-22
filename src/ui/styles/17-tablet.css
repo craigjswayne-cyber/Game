@@ -177,8 +177,8 @@ html.tablet .home-side {
   display: inline-flex; align-items: center; justify-content: center;
   background: var(--surface-3, rgba(255, 255, 255, .1)); color: var(--text-primary);
 }
-.hs-fW { background: var(--text-positive); color: var(--on-primary, #062); }
-.hs-fL { background: var(--text-negative); color: #fff; }
+.hs-fW { background: var(--text-positive); color: var(--on-primary); }
+.hs-fL { background: var(--text-negative); color: var(--on-hero); }
 .hs-rows { display: flex; flex-direction: column; }
 .hs-row {
   display: grid; grid-template-columns: 22px 18px minmax(0, 1fr) 26px 40px 32px;
@@ -281,4 +281,10 @@ html.tablet .app:not(.no-rail) .dtable tbody tr { transition: background-color .
 @media (orientation: portrait) and (max-width: 760px) {
   html.tablet .home-split { display: block; padding-right: 0; }
   html.tablet .home-side { position: static; display: grid; grid-template-columns: 1fr 1fr; padding: 12px 14px; }
+}
+/* a 768 upright tablet (devicematrix): the side table's short name was cut by
+   17px, so the points difference column gives way there */
+@media (max-width: 800px) {
+  html.tablet .hs-row { grid-template-columns: 20px 16px minmax(0, 1fr) 24px 30px; gap: 4px; }
+  html.tablet .hs-row > :nth-child(5) { display: none; }
 }

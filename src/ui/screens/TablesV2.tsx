@@ -186,7 +186,10 @@ function SideScroll({ children }: { children: ReactNode }) {
       const moved = el.scrollLeft > 2
       // the fade sits just inside the pinned points column (QA MIN-2)
       const pin = el.querySelector<HTMLElement>('thead th:last-child')?.offsetWidth ?? 0
-      el.parentElement?.style.setProperty('--tv2-pin', `${pin}px`)
+      // only when it moves: a write restyles the table, so an unchanged
+      // width written on every read paid for a second layout (snappy pass)
+      const box = el.parentElement
+      if (box && box.style.getPropertyValue('--tv2-pin') !== `${pin}px`) box.style.setProperty('--tv2-pin', `${pin}px`)
       setEdge(e => (e.more === more && e.moved === moved ? e : { more, moved }))
     }
     read()

@@ -3973,6 +3973,8 @@
   "kickCon": "コンバージョン",
   "kickPen": "ペナルティゴール",
   "tightCall": "際どい判定",
+  "finaleOn": {"one": "両チームが勝ちに行く：残り1分", "other": "両チームが勝ちに行く：残り{n}分"},
+  "skipFinale": "接戦の終盤です。もう一度スキップを押すと試合終了まで進みます",
   "halfTime": "ハーフタイム",
   "halfTimeShort": "HT",
   "buildAttack": "{team}が攻撃",

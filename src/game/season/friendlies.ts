@@ -1,6 +1,6 @@
 // Friendlies: the idle-week run-out and the midweek development game.
 // Split out of season.ts, which re-exports the public parts.
-import type { GameState, Player } from '../model'
+import type { Fixture, GameState, Player } from '../model'
 // FRIENDLY_DAY below is the Wednesday index this hands to dayDate
 import { dayDate, type DayIndex } from '../days'
 import { fixtureDayOff, leagueTier, SEASON_WEEKS } from '../model'
@@ -84,10 +84,11 @@ function leagueDayThatWeek(state: GameState, week: number, clubId: string): numb
  * play a midweek friendly for exactly the reason you can - it is Wednesday, and
  * their Saturday is still three days away.
  */
-function midweekOk(state: GameState, week: number, clubId: string): boolean {
-  const here = leagueDayThatWeek(state, week, clubId)
+function midweekOk(state: GameState, week: number, clubId: string,
+  dayOf: (week: number, clubId: string) => number | null = (w, c) => leagueDayThatWeek(state, w, c)): boolean {
+  const here = dayOf(week, clubId)
   if (here != null && here - FRIENDLY_DAY < 3) return false
-  const prev = leagueDayThatWeek(state, week - 1, clubId)
+  const prev = dayOf(week - 1, clubId)
   if (prev != null && (7 + FRIENDLY_DAY) - prev < 3) return false
   return true
 }
@@ -119,12 +120,31 @@ export function friendlySuggestions(state: GameState, week: number): string[] {
   const user = state.clubs[state.userClubId]
   if (!user) return []
   const myTier = leagueTier(user.leagueId)
+  // ONE PASS OVER THE FIXTURES, NOT ONE PER CLUB (2.0.0, snappy pass). Every
+  // club in the world searched the whole fixture list three times, which was
+  // most of the cost of opening Fixtures & Results. The index keeps the first
+  // fixture in list order for each club and week, which is what find() gave,
+  // so the same clubs pass and the same three are drawn.
+  const first = new Map<string, Fixture>()
+  const friendly = new Set<string>()
+  for (const f of state.fixtures) {
+    if (f.week === week && f.compId === 'fr') { friendly.add(f.homeId); friendly.add(f.awayId) }
+    if ((f.week !== week && f.week !== week - 1) || f.compId === 'fr') continue
+    for (const id of [f.homeId, f.awayId]) {
+      const k = `${f.week}|${id}`
+      if (!first.has(k)) first.set(k, f)
+    }
+  }
+  const dayOf = (w: number, clubId: string): number | null => {
+    const fx = first.get(`${w}|${clubId}`)
+    return fx ? 5 + fixtureDayOff(fx.id) : null
+  }
   const pool = Object.values(state.clubs)
     .filter(c => {
       if (c.id === user.id) return false
       // the same Wednesday has to work for him, and he cannot already have one
-      if (!midweekOk(state, week, c.id)) return false
-      if (state.fixtures.some(f => f.compId === 'fr' && f.week === week && (f.homeId === c.id || f.awayId === c.id))) return false
+      if (!midweekOk(state, week, c.id, dayOf)) return false
+      if (friendly.has(c.id)) return false
       const lower = leagueTier(c.leagueId) > myTier
       const abroad = c.country !== user.country
       return lower || abroad

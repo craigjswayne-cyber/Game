@@ -49,7 +49,7 @@ export function FtStory() {
   const ctx = live.ctx
   const homeId = live.fixture.homeId, awayId = live.fixture.awayId
   const kits = kitColours(pageSpares(tokenColor), sideKit(game, homeId), sideKit(game, awayId))
-  const colour = (id: string) => (sideKit(game, id) ? (id === homeId ? kits.home : kits.away)[0] : '#8a948f')
+  const colour = (id: string) => (sideKit(game, id) ? (id === homeId ? kits.home : kits.away)[0] : tokenColor('--text-muted'))
   const events = ctx.events
   const words = { try: t('world.bandTry'), pen: t('world.kickPen'), drop: t('world.kickDrop'), yc: t('world.cardYellow'), rc: t('world.cardRed'), label: t('world.flowLabel') }
   const flow = flowHtml(events, events.length - 1,
