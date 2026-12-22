@@ -91,8 +91,9 @@ try {
     const i = rows.findIndex(r => /Discord/.test(r.text))
     ok(i > 0 && rows[i].tag === 'A' && rows[i].href === 'https://discord.gg/kJg5NdsRnq', `the manager's menu has it as a link (${rows[i]?.tag} ${rows[i]?.href})`)
     ok(i > 0 && /Main Menu/.test(rows[i - 1].text), `directly under ${rows[i - 1]?.text}`)
-    await page.mouse.click(400, 450)
-    await page.waitForTimeout(200)
+    // the 2.0.0 More sheet is wide: close it with Escape, not a tap beside it
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('.submenu-veil', { state: 'detached' })
   }
 
   say('\n--- the goal kickers open a sheet')

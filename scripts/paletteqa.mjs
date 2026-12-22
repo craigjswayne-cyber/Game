@@ -44,7 +44,8 @@ try {
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
   const t = await readTokens(page)
   ok(t.night, 'a fresh install opens under the floodlights (night default)')
-  ok(t.canvas === '#1a201e', `night canvas #1a201e (saw ${t.canvas})`)
+  // 2.0.0: the default skin at night sits on the flat, darker canvas
+  ok(t.canvas === '#0d1110', `night canvas #0d1110 (saw ${t.canvas})`)
   ok(t.s1 === '#242b29', `night surface-1 #242b29 (saw ${t.s1})`)
   ok(t.border === '#333c3a', `night border #333c3a (saw ${t.border})`)
   ok(t.tp === '#f0f4f2' && t.ts === '#b3bdb9' && t.tm === '#a5afa9',
@@ -82,15 +83,16 @@ try {
       const c = getComputedStyle(b).backgroundColor
       return c === 'rgb(52, 192, 111)'
     })
-    const board = [...document.querySelectorAll('.hub-widget')].find(w => w.textContent.includes('confidence'))
+    const board = document.querySelector('.hub-widget[data-w="board"]')
     return {
       masthead: bg('.masthead'), nav: bg('.bottom-nav'), continueBtn: bg('.continue-btn'),
       filledPrimaryCount: filledPrimary.length,
       boardNumber: board ? getComputedStyle(board.querySelector('b')).color : null,
     }
   })
-  ok(!!chrome.masthead && chrome.masthead.image.includes('22, 82, 58'),
-    'the club header wears the hero gradient')
+  // 2.0.0: the header is flat at night, the colour is on the match card
+  ok(!!chrome.masthead && chrome.masthead.image === 'none' && chrome.masthead.color === hex('1a201e'),
+    `the club header is flat (saw ${chrome.masthead?.color} ${chrome.masthead?.image})`)
   ok(!!chrome.nav && !chrome.nav.image.includes('22, 82, 58') && !chrome.nav.image.includes('52, 192, 111'),
     'the bottom nav does not - the gradient is rationed to its two homes')
   ok(!!chrome.continueBtn && chrome.continueBtn.color === hex('34c06f') && chrome.continueBtn.ink === hex('070d0a'),
