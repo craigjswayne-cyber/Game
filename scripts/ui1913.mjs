@@ -47,7 +47,7 @@ try {
   await go('dreamteam')
   await page.waitForTimeout(300)
   ok(await page.locator('main.content button:has-text("Season stats")').count() === 1, 'the Team of the Week has a Season stats button')
-  ok(!/Top Tacklers/.test(await text()), 'and no longer carries the leaderboards itself')
+  ok(!/Top tacklers/.test(await text()), 'and no longer carries the leaderboards itself')  // sentence case since 2.0.0
 
   // ---- Week Results: his own result's Player of the Match (2.0.0, Craig, 21 Dec:
   // only the match you manage, not every match) ----

@@ -114,15 +114,15 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Colour Gaffer')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
-  await page.waitForSelector('text=Welcome to Northampton', { timeout: 15000 })
+  await page.waitForSelector('.continue-btn', { timeout: 15000 })
   step('measuring home')
   rows.push(['home', await both(page)])
 
@@ -141,8 +141,11 @@ try {
     ['Tactics', 'tactics', '.tab-bar'],
     ['Club Information', 'club', 'text=DRESSING ROOM'],
   ]) {
-    await page.click('.bottom-nav button[title="Hub"]')
-    await page.click(`.submenu-item >> text=${item}`)
+    if (item === 'Team' || item === 'Tactics') await page.click(`.bottom-nav button[title="${item}"]`)
+    else {
+      await page.click('.bottom-nav button[data-group="more"]')
+      await page.click(`.submenu-item >> text=${item}`)
+    }
     await page.waitForSelector(anchor, { timeout: 12000 })
     await page.waitForTimeout(400)
     step(`measuring ${label}`)

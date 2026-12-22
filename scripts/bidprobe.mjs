@@ -39,19 +39,19 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Bid Probe')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 20000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav', { timeout: 20000 })
 
   // a player at another club, so the bid flow is offered at all
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Transfer Centre')
+  await page.click('.bottom-nav button[data-group="more"]')
+  await page.click('.submenu-item >> text=Transfer centre')  // sentence case since 2.0.0
   await page.waitForSelector('.dtable .name', { timeout: 10000 })
   await page.click('.dtable tr .name')
   await page.waitForSelector('text=Haggle a different fee', { timeout: 10000 })

@@ -57,12 +57,12 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Desk Probe')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 20000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.continue-btn', { timeout: 20000 })
@@ -141,7 +141,7 @@ try {
     // rather than serving one story per tap, so the reader's own button is
     // what makes progress while it is up
     if (s.screen === 'wire') {
-      await page.locator('button', { hasText: /Next Story|On to the Week/ }).first().click().catch(() => {})
+      await page.locator('button', { hasText: /Next story|On to the week/ }).first().click().catch(() => {})  // sentence case since 2.0.0
       await page.waitForTimeout(220)
       continue
     }

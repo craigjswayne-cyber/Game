@@ -32,8 +32,12 @@ try {
   await go(p, 'squad'); await p.waitForTimeout(400)
   const st = await tabs(p)
   ok(!st.some(x => /depth/i.test(x)), `Team tabs have no Depth (${st.join(', ')})`)
-  for (const [name, label] of [['gametime', 'Game Time'], ['contracts', 'Contracts']]) {
-    await p.locator('.content .tab-bar button', { hasText: label }).click()
+  // 2.0.0 design: game time is a view inside Stats, not a tab of its own
+  for (const [name, label] of [['gametime', 'Game time'], ['contracts', 'Contracts']]) {
+    if (name === 'gametime') {
+      await p.locator('.content .tab-bar button', { hasText: 'Stats' }).click()
+      await p.locator('[data-stats="gametime"]').click()
+    } else await p.locator('.content .tab-bar button', { hasText: label }).click()
     await p.waitForTimeout(400)
     await toBottom(p); await p.waitForTimeout(200)
     const foot = await p.evaluate(() => [...document.querySelectorAll('main.content > .meta')].map(e => e.textContent))
@@ -50,7 +54,7 @@ try {
   await go(p, 'tables'); await p.waitForTimeout(400)
   const ct = await tabs(p)
   ok(!ct.some(x => /^(manager|jobs)$/i.test(x.trim())), `Competitions has no Manager or Jobs tab (${ct.join(', ')})`)
-  await p.locator('.bottom-nav button[data-group="world"]').click()
+  await p.locator('.bottom-nav button[data-group="more"]').click()
   await p.waitForSelector('.submenu')
   await p.waitForTimeout(600) // let the sheet finish sliding in before the picture
   const wi = await p.locator('.submenu-item').allInnerTexts()
@@ -59,7 +63,7 @@ try {
   await p.locator('.submenu-item', { hasText: 'Job' }).click()
   await p.waitForTimeout(400)
   ok(await p.evaluate(() => document.querySelector('main.content').dataset.screen) === 'jobs', 'World > Jobs opens the job centre')
-  await p.locator('.bottom-nav button[data-group="manager"]').click()
+  await p.locator('.bottom-nav button[data-group="more"]').click()
   await p.waitForSelector('.submenu')
   const mi = await p.locator('.submenu-item').allInnerTexts()
   ok(mi.some(x => /legacy/i.test(x)), 'Legacy is still on the manager menu')

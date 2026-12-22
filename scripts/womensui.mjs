@@ -114,11 +114,11 @@ try {
 
   // a club whose name only exists in the women's world's version of the league
   await page.click('.tile >> text=Loughboro')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 20000 })
   await page.click('.tut-box >> text=Got it').catch(() => {})
   ok(true, 'a women\'s career reaches the home screen')
@@ -137,7 +137,7 @@ try {
     if (await cont.count() === 0) break
     await cont.first().click()
     await page.waitForTimeout(220)
-    if (await page.locator('text=Kick Off').count() > 0) break
+    if (await page.locator('text=Kick off').count() > 0) break  // sentence case since 2.0.0
   }
   ok(errs.length === 0, `no page error walking a women's career${errs.length ? `: ${errs.slice(0, 3).join(' | ')}` : ''}`)
 } catch (e) {

@@ -61,7 +61,7 @@ try {
   ok(f && f.hit && f.inView, `"${f?.label}" is on screen and is what a tap lands on`)
 
   // Deal: Loan, then close the sheet with a tap on the veil
-  await page.locator('.filter-sheet select').first().selectOption('loan')
+  await page.locator('#fs-deal').selectOption('loan')
   await page.locator('.modal-veil').first().click({ position: { x: 5, y: 5 } })
   await page.waitForTimeout(300)
 

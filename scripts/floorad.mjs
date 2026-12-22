@@ -31,12 +31,12 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Floor Test')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
 
@@ -65,7 +65,7 @@ try {
     ok(g.scrollW <= g.vw, 'no sideways scroll')
   }
 
-  await page.click('.bottom-nav >> text=Manager')
+  await page.click('.bottom-nav >> text=More')
   await page.waitForTimeout(300)
   await page.locator('text=Press Room').first().click()
   await page.waitForTimeout(500)
@@ -76,7 +76,7 @@ try {
     : 'a quiet press room mounts a banner (press-foot)')
 
   // every Finances tab
-  await page.click('.bottom-nav >> text=Hub')
+  await page.click('.bottom-nav >> text=More')
   await page.waitForTimeout(300)
   await page.locator('text=Finances').first().click()
   await page.waitForTimeout(400)

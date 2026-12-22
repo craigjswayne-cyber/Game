@@ -28,7 +28,7 @@ const Chev = () => <span className="chev"><IcoChevron /></span>
 
 /** A decision: answered here when the press room would answer it the same
  *  way, a question with its buttons; anything else is a door. */
-function Decision({ d, open }: { d: DeskDecision; open: boolean }) {
+function Decision({ d, open, row }: { d: DeskDecision; open: boolean; row?: boolean }) {
   const game = useStore(s => s.game)!
   const answer = useStore(s => s.answerPressOption)
   const to = useGo()
@@ -50,13 +50,15 @@ function Decision({ d, open }: { d: DeskDecision; open: boolean }) {
   }
   const story = d.newsId != null ? game.news.find(n => n.id === d.newsId) : undefined
   return (
-    <button className="desk-link" data-kind={d.kind} onClick={() => to(d.go)}>
-      <span>
+    <button className={`desk-link${row ? ' need-row' : ''}`} data-kind={d.kind} onClick={() => to(d.go)}>
+      <span className={row ? 'need-text' : undefined}>
         {deskText(d.line)}
         {/* the headline the tap opens, as the old inbox cue showed it */}
-        {story && <span className="desk-headline">{newsSubject(story)}</span>}
+        {row && d.kind === 'mail'
+          ? <span className="desk-headline">{t('home.inbox')}</span>
+          : story && <span className="desk-headline">{newsSubject(story)}</span>}
       </span>
-      <Chev />
+      {row ? <span className="need-go">{t(d.kind === 'mail' ? 'home.actRead' : 'home.actOpen')} ›</span> : <Chev />}
     </button>
   )
 }
@@ -102,7 +104,13 @@ export const deskRows = (desk: Desk): DeskRow[] => desk.thread ? [...desk.rows, 
  * and the gold edge goes on the hero only while something is waiting on the
  * manager, because that is the one thing on Home that genuinely needs him.
  */
-export function DeskCard({ desk, match, hero }: { desk: Desk; match: ReactNode; hero?: boolean }) {
+export function DeskCard({ desk, match, hero, step, shelf }: {
+  desk: Desk; match: ReactNode; hero?: boolean
+  /** the first season's next step, a row under the decisions */
+  step?: ReactNode
+  /** the Store banner, which is never pushed off the first screen */
+  shelf?: ReactNode
+}) {
   const list = desk.decisions
   // two on show: the one Continue stops on first, and the first question
   // that can be answered here (or simply the next one). The count in the
@@ -110,6 +118,24 @@ export function DeskCard({ desk, match, hero }: { desk: Desk; match: ReactNode; 
   const answerable = list.find(d => d.pressId != null)
   const shown = list.length && answerable && answerable !== list[0] ? [list[0], answerable] : list.slice(0, 2)
   const open = shown.findIndex(d => d.pressId != null)
+  // ---- THE 2.0.0 HOME (Craig, 22 Dec) ----
+  // The match card, then "Needs you" as rows of one size, then the Store. Two
+  // rows at most, so the Store is on the first screen; a question answered
+  // here is taller than a row, so the Store goes above it that week.
+  if (hero) {
+    const asked = open >= 0
+    const some = !!step || shown.length > 0
+    return (
+      <div className={`desk-card home-hero d2${list.length ? ' attn' : ''}`} data-desk data-home-hero="">
+        {match}
+        {asked && shelf}
+        {some && <div className="needs-head">{t('home.needsYou')}</div>}
+        {(step ? shown.slice(0, asked ? 2 : 1) : shown).map((d, i) => <Decision key={`${d.kind}-${d.pressId ?? i}`} d={d} open={i === open} row />)}
+        {step}
+        {!asked && shelf}
+      </div>
+    )
+  }
   const rows = hero ? [] : deskRows(desk)
   return (
     <div className={`card desk-card${hero ? ' home-hero' : ''}${hero && list.length ? ' attn' : ''}`} data-desk data-home-hero={hero ? '' : undefined}>

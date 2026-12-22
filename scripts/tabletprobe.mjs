@@ -39,12 +39,12 @@ async function career(page) {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Tablet')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav, .side-nav', { timeout: 15000 })
@@ -138,9 +138,10 @@ try {
     ok((await overflow(page)).length === 0, `inbox: nothing past the right edge ${JSON.stringify(await overflow(page))}`)
     await page.screenshot({ path: `shots/tablet-${d.name}-inbox.png` })
 
-    for (const [item, sel, tag] of [['"Team"', '.xv-split', 'team'], ['Transfer Centre', '.filter-line', 'transfers']]) {
+    for (const [item, sel, tag] of [['"Team"', '.xv-split', 'team'], ['Transfer centre', '.filter-line', 'transfers']]) {  // sentence case since 2.0.0
       if (await page.locator('.side-nav').count()) await page.click(`.side-item >> text=${item}`)
-      else { await page.click('.bottom-nav button[title="Hub"]'); await page.click(`.submenu-item >> text=${item}`) }
+      else if (item === '"Team"') await page.click('.bottom-nav button[title="Team"]')
+      else { await page.click('.bottom-nav button[data-group="more"]'); await page.click(`.submenu-item >> text=${item}`) }
       await page.waitForSelector(sel, { timeout: 8000 })
       await page.waitForTimeout(200)
       ok((await overflow(page)).length === 0, `${tag}: nothing past the right edge ${JSON.stringify(await overflow(page))}`)
@@ -169,14 +170,14 @@ try {
       // the side nav on its side (2.0.0), the bottom bar upright
       await page.click('.side-nav button[title="Home"]:visible, .bottom-nav button[title="Home"]:visible', { timeout: 5000 }).catch(() => {})
       for (let tap = 0; tap < 8; tap++) {
-        if (await page.locator('text="Kick Off"').count()) break
+        if (await page.locator('text="Kick off"').count()) break  // sentence case since 2.0.0
         await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
         await page.waitForTimeout(450)
       }
-      await page.locator('text="Kick Off"').first().click()
+      await page.locator('text="Kick off"').first().click()  // sentence case since 2.0.0
       await page.locator('.talk-modal').waitFor({ timeout: 5000 })
       await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
-      try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch { /* clean sheet */ }
+      try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch { /* clean sheet */ }  // sentence case since 2.0.0
       await page.waitForSelector('.scoreboard', { timeout: 20000 })
       // TABLET ROUND (owner, 9 Oct 2026): "you can't see the commentary when it
       // shows the team and their mood unless you press Got it". The room's
@@ -193,8 +194,8 @@ try {
       if (room.react) await tapPast(page, '.talk-react .tr-head .btn')
       await page.waitForTimeout(4000)
       // a touchline call takes the pitch's place, as on a phone: answer it
-      for (let k = 0; k < 3 && await page.locator('text=Take the Points').count(); k++) {
-        await tapPast(page, 'text=Take the Points')
+      for (let k = 0; k < 3 && await page.locator('text=Take the points').count(); k++) {  // sentence case since 2.0.0
+        await tapPast(page, 'text=Take the points')  // sentence case since 2.0.0
         await page.waitForTimeout(2500)
       }
       // 1.8.0: no always-on pitch. The tablet deck is the stage between

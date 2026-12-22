@@ -49,12 +49,12 @@ async function career(page, club = 'Leicester') {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click(`.tile >> text=${club}`)
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Save Tester')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav', { timeout: 15000 })
@@ -85,14 +85,15 @@ try {
     ok(await home.getAttribute('href') === 'https://discord.gg/kJg5NdsRnq' && await home.getAttribute('target') === '_blank'
       && /noopener/.test(await home.getAttribute('rel') ?? ''), 'a plain link to the invite, opened in a new tab')
     ok(await home.locator('svg').count() === 1 && /Join us on Discord/.test(await home.innerText()), 'with an icon and the words, no emoji')
-    await page.click('.bottom-nav button[data-group="manager"]')
+    await page.click('.bottom-nav button[data-group="more"]')
     await page.waitForSelector('.submenu')
     const rows = await page.locator('.submenu .submenu-item').evaluateAll(els => els.map(e => ({ tag: e.tagName, text: e.textContent.trim(), href: e.getAttribute('href') })))
     const i = rows.findIndex(r => /Discord/.test(r.text))
     ok(i > 0 && rows[i].tag === 'A' && rows[i].href === 'https://discord.gg/kJg5NdsRnq', `the manager's menu has it as a link (${rows[i]?.tag} ${rows[i]?.href})`)
-    ok(i > 0 && /Main Menu/.test(rows[i - 1].text), `directly under ${rows[i - 1]?.text}`)
-    await page.mouse.click(400, 450)
-    await page.waitForTimeout(200)
+    ok(i > 0 && /Main menu/i.test(rows[i - 1].text), `directly under ${rows[i - 1]?.text}`)
+    // the 2.0.0 More sheet is wide: close it with Escape, not a tap beside it
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('.submenu-veil', { state: 'detached' })
   }
 
   say('\n--- the goal kickers open a sheet')
@@ -181,7 +182,7 @@ try {
   ok(h1 === other.name, `the masthead reads "${h1}" (${other.name})`)
   await go(page, 'club')
   await page.waitForTimeout(200)
-  ok((await page.locator('.masthead h1').textContent()).trim() === 'Club Information', 'your own club keeps its title') // the masthead now matches the Hub menu's word (page audit, 21 Dec)
+  ok((await page.locator('.masthead h1').textContent()).trim() === 'Club information', 'your own club keeps its title') // sentence case since 2.0.0 // the masthead now matches the Hub menu's word (page audit, 21 Dec)
 
   say('\n--- the World rankings movement column')
   // the snapshot the arrows compare against, as season.ts republishes it:
@@ -230,11 +231,11 @@ try {
 
   say('\n--- the game plan, applied once')
   for (let tap = 0; tap < 10; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break  // sentence case since 2.0.0
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(450)
   }
-  const onMd = await page.locator('text="Kick Off"').count() > 0
+  const onMd = await page.locator('text="Kick off"').count() > 0  // sentence case since 2.0.0
   ok(onMd, 'Continue walks to the match day')
   const brief = page.locator('.tab-bar button', { hasText: 'Brief' })
   if (await brief.count()) await brief.first().click()
@@ -259,7 +260,7 @@ try {
   }
 
   say('\n--- nothing written mid-match')
-  await page.click('text="Kick Off"')
+  await page.click('text="Kick off"')  // sentence case since 2.0.0
   await page.locator('.talk-modal').waitFor({ timeout: 5000 })
   {
     const modal = await page.locator('.talk-modal').innerText()
@@ -267,7 +268,7 @@ try {
       'the pre-match choice says "Full commentary" and promises no minute-by-minute watching')
   }
   await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
-  try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch { /* clean sheet */ }
+  try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch { /* clean sheet */ }  // sentence case since 2.0.0
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   await page.waitForTimeout(3000)
   const inMatch = await stats(page)
@@ -317,7 +318,7 @@ try {
   await page.waitForTimeout(800)
   const end = await page.evaluate(() => { const st = window.rugbyStore.getState(); return { live: !!st.liveMatch, rec: !!st.matchRec, top: st.nav.at(-1)?.screen } })
   ok(!end.live && !end.rec, `the match was played out on load, nothing left half-played (${JSON.stringify(end)})`)
-  ok(await page.locator('text="Kick Off"').count() === 0, 'no Kick Off: the match is not offered a second time')
+  ok(await page.locator('text="Kick off"').count() === 0, 'no Kick off: the match is not offered a second time')  // sentence case since 2.0.0
 
   ok(errors.length === 0, `no page errors (${errors.join(' | ')})`)
   await page.close()

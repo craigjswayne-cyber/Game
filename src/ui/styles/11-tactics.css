@@ -400,39 +400,3 @@
 .dial-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); align-items: start; }
 .dial-row { min-height: 44px; }
 
-/* ---- The roles board (2.0.0): the Team of the Week's magazine sheet ---- */
-.roles-board { margin: 8px 12px; }
-.roles-board .dt-head span { text-transform: uppercase; }
-.roles-board .dt-head .dt-title { font-size: 1.25rem; }
-.roles-board .form-pitch {
-  margin: 4px 10px 12px;
-  background-color: var(--pitch-a);
-  background-image:
-    linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(0, 0, 0, .12)),
-    repeating-linear-gradient(180deg, var(--pitch-a) 0 43px, var(--pitch-b) 43px 86px);
-  background-size: auto;
-  border: 2px solid rgba(255, 255, 255, .55);
-  box-shadow: none;
-}
-.roles-board .form-chip .fc-kit svg { width: 44px; height: auto; }
-.roles-board .form-chip .fc-name {
-  background: none; box-shadow: none; padding: 0 2px; margin-top: 1px;
-  font-family: var(--cond); font-weight: 800; letter-spacing: .4px;
-  text-transform: uppercase; color: var(--on-hero);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, .85), 0 0 4px rgba(0, 0, 0, .5);
-}
-.roles-board .form-chip .fc-role {
-  color: var(--on-gold-fill); padding: 1px 8px; line-height: 13px; border-radius: 3px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
-}
-@media (orientation: landscape) { .roles-board .form-chip .fc-kit svg { width: 38px; } }
-.roles-board .form-pitch { height: 470px; }
-.roles-board .form-chip .fc-name { max-width: 92px; }
-@media (orientation: landscape) and (min-width: 640px) { .roles-board .form-pitch { height: 300px; } }
-/* the 8 and the 9 sit close on the spots; on the board's bigger shirts the
-   N8 tag touched the 9's collar, so the scrum-half steps back a little */
-@media (orientation: portrait) { .roles-board .form-chip:nth-child(9) { top: calc(var(--fy) + 16px); } }
-/* 320 ACROSS (the smallest phone geosweep holds us to): the 44px shirts made each
-   chip 72px tall, and the 12's chip came down over the fly-half's middle, so the
-   10 was a 43px target. Smaller shirts there give the 10 its 44px back. */
-@media (orientation: portrait) and (max-width: 359px) { .roles-board .form-chip .fc-kit svg { width: 28px; } }

@@ -31,14 +31,14 @@ try {
   await page.click('.tile >> text=Leicester')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Board Gaffer')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
-  await page.waitForSelector('text=Welcome to Leicester', { timeout: 15000 })
+  await page.waitForSelector('.continue-btn', { timeout: 15000 })
 
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Club Information')
   await page.waitForSelector('text=The Boardroom', { timeout: 15000 })
   ok(true, 'the boardroom is on Club Information')

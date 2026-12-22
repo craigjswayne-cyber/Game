@@ -73,11 +73,11 @@ async function startCareerInner(page) {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   // the tutorial is a first-run thing: a second career goes straight to Home
   await page.locator('.tut-box').or(page.locator('.bottom-nav')).first().waitFor({ timeout: 15000 })
   if (await page.locator('.tut-box').count()) await page.click('.tut-close .btn')

@@ -214,18 +214,20 @@ for (const { code, label } of LANGS) {
 // timeout and no clue why - so the handful the harnesses depend on are pinned.
 {
   const PINNED: [string, string][] = [
-    ['menu.newCareer', 'New Career'],
-    ['menu.loadCareer', 'Load Career'],
+    // sentence case since 2.0.0 (owner rule, 6 Dec): text= and has-text ignore
+    // case, and the harnesses that matched these exactly now match without case
+    ['menu.newCareer', 'New career'],
+    ['menu.loadCareer', 'Load career'],
     ['nav.home', 'Home'],
     ['titles.squad', 'Team'],
-    ['groups.handbook', "The Manager's Handbook"],
-    ['groups.bug', 'Report a Bug'],
+    ['groups.handbook', "The manager's handbook"],
+    ['groups.bug', 'Report a bug'],
     // the new-career wizard, which every browser harness walks through before
     // it can measure anything at all
     ['wizard.confirm', 'Confirm'],
-    ['wizard.startCareer', 'Start Career'],
+    ['wizard.startCareer', 'Start career'],
     ['wizard.namePlaceholder', 'e.g. A. Gaffer'],
-    ['wizard.starPlayer', 'Star Player'],
+    ['wizard.starPlayer', 'Star player'],  // sentence case since 2.0.0
     ['selection.bestXV', 'Best XV'],
     ['tacticsScreen.tabPrep', 'Prep'],
     // sentence case since the page audit (21 Dec): every harness selects these
@@ -234,20 +236,20 @@ for (const { code, label } of LANGS) {
     ['groups.tactics', 'Tactics'],
     // match day, which half the harnesses have to walk through to reach a
     // second season: the tunnel, the touchline and the way back out
-    ['matchday.kickOff', 'Kick Off'],
-    ['matchday.takeField', 'Take the Field'],
+    ['matchday.kickOff', 'Kick off'],  // sentence case since 2.0.0
+    ['matchday.takeField', 'Take the field'],  // sentence case since 2.0.0
     ['matchday.spCalm', 'Calm the nerves'],
     ['matchday.sayNothing', 'Say nothing. Straight out.'],
-    ['matchday.startSecondHalf', 'Start Second Half'],
-    ['matchday.playFinalQuarter', 'Play the Final Quarter'],
-    ['matchday.continueToResults', 'Continue to Results'],
-    ['matchday.matchDaySquad', 'Match-Day Squad'],
-    ['matchday.optPosts', 'Take the Points'],
-    ['matchday.quickPlans', 'Quick Game Plans'],
-    ['matchday.matchSettings', 'Match Settings'],
+    ['matchday.startSecondHalf', 'Start second half'],  // sentence case since 2.0.0
+    ['matchday.playFinalQuarter', 'Play the final quarter'],  // sentence case since 2.0.0
+    ['matchday.continueToResults', 'Continue to results'],  // sentence case since 2.0.0
+    ['matchday.matchDaySquad', 'Match-day squad'],  // sentence case since 2.0.0
+    ['matchday.optPosts', 'Take the points'],  // sentence case since 2.0.0
+    ['matchday.quickPlans', 'Quick game plans'],  // sentence case since 2.0.0
+    ['matchday.matchSettings', 'Match settings'],  // sentence case since 2.0.0
     ['matchday.spdFast', 'Fast'],
-    ['matchday.stakes', 'The Stakes'],
-    ['matchday.storySoFar', 'The Story So Far'],
+    ['matchday.stakes', 'The stakes'],  // sentence case since 2.0.0
+    ['matchday.storySoFar', 'The story so far'],  // sentence case since 2.0.0
     ['dayroom.treatmentRoom', 'Treatment room'], // sentence case (page audit, 21 Dec)
   ]
   for (const [k, want] of PINNED) {

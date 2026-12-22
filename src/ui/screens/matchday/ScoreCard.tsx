@@ -48,13 +48,12 @@ export function ScoreCard({ label, story = false, count = false }: { label: stri
         kicks.set(who, k)
       }
     }
-    return (
-      <div className="sc-scorers">
-        {[...tries].map(([who, mins]) => <div key={`t${who}`}><Glyph name="ball" /> {who} <span className="muted">{mins.map(m => `${m}'`).join(' ')}</span></div>)}
-        {[...kicks].map(([who, k]) => <div key={`k${who}`}><Glyph name="posts" /> {who} <span className="muted">({[k.c && `${k.c}c`, k.p && `${k.p}p`, k.dg && `${k.dg}dg`].filter(Boolean).join(', ')})</span></div>)}
-      </div>
-    )
+    return { tries, kicks }
   }
+  const sides = [['home', scorers(fixture.homeId)], ['away', scorers(fixture.awayId)]] as const
+  /** "3 cons, 1 pen": the kicks in words */
+  const tally = (k: { c: number; p: number; dg: number }) => ([['Con', k.c], ['Pen', k.p], ['Dg', k.dg]] as const)
+    .filter(([, n]) => n > 0).map(([w, n]) => t(n === 1 ? `matchday.kick${w}One` : `matchday.kick${w}`, { n })).join(', ')
   return (
     <div className="card score-card">
       <div className="sc-head">{label}</div>
@@ -70,9 +69,17 @@ export function ScoreCard({ label, story = false, count = false }: { label: stri
       {/* at a stoppage this IS the story so far (audit 20E), and says so */}
       {story && <div className="fact-label sc-story">{t('matchday.storySoFar')}</div>}
       <div className="sc-lists">
-        {scorers(fixture.homeId)}
-        {scorers(fixture.awayId)}
+        {sides.map(([side, x]) => (
+          <div className="sc-scorers" key={side}>
+            {[...x.tries].map(([who, mins]) => <div key={who}><Glyph name="ball" /> {who} <span className="muted">{mins.map(m => `${m}'`).join(' ')}</span></div>)}
+          </div>
+        ))}
       </div>
+      {/* THE KICKERS GET A LINE OF THEIR OWN (2.0.0): half a card broke a long
+          name over two lines; the full width holds it on one */}
+      {sides.flatMap(([side, x]) => [...x.kicks].map(([who, k]) => (
+        <div className={`sc-kicker ${side}`} key={side + who}><Glyph name="posts" /> {who} <span className="muted">{tally(k)}</span></div>
+      )))}
     </div>
   )
 }

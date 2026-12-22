@@ -22,9 +22,9 @@ const ok = (c, what) => { console.log(`${c ? '  ok  ' : ' FAIL '} ${what}`); if 
 const say = (s) => console.log(s)
 
 const SKINS = [
-  { key: 'midnight', label: 'Tactical Midnight', canvas: 'rgb(11, 19, 32)' },
-  { key: 'heritage', label: 'Heritage Gold', canvas: 'rgb(24, 24, 26)' },
-  { key: 'stealth', label: 'OLED Stealth', canvas: 'rgb(0, 0, 0)' },
+  { key: 'midnight', label: 'Tactical midnight', canvas: 'rgb(11, 19, 32)' },  // sentence case since 2.0.0
+  { key: 'heritage', label: 'Heritage gold', canvas: 'rgb(24, 24, 26)' },  // sentence case since 2.0.0
+  { key: 'stealth', label: 'OLED stealth', canvas: 'rgb(0, 0, 0)' },  // sentence case since 2.0.0
 ]
 
 /** The career walk, and the road to Settings - both needed twice now that
@@ -37,11 +37,11 @@ const start = async (page) => {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')
@@ -49,10 +49,7 @@ const start = async (page) => {
 /** The club menu's Tactics page, where the saved game plans live. */
 const openTactics = async (page) => {
   // the group buttons carry a marker: hub is the first, manager the second
-  await page.locator('.bottom-nav button[data-group]').nth(0).click()
-  await page.waitForSelector('.submenu')
-  await page.waitForTimeout(300)
-  await page.locator('.submenu-item', { hasText: 'Tactics' }).click()
+  await page.click('.bottom-nav button[title="Tactics"]')
   await page.waitForSelector('.tab-bar')
   // the saved plans live on the Plan tab, not the one the screen opens on
   await page.locator('.tab-bar button', { hasText: 'Plan' }).click()
@@ -63,7 +60,7 @@ const openTactics = async (page) => {
 }
 
 const openSettings = async (page) => {
-  await page.locator('.bottom-nav button[data-group]').nth(1).click()
+  await page.locator('.bottom-nav button[data-group]').first().click()
   await page.waitForSelector('.submenu')
   await page.waitForTimeout(300)
   await page.locator('.submenu-item', { hasText: 'Settings' }).click()
@@ -93,18 +90,18 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')
 
   // ---- 1. the door, where it was asked for ----
   say('\n--- 1. Settings is in the manager menu, above Report a Bug')
-  await page.locator('.bottom-nav button[data-group]').nth(1).click()
+  await page.locator('.bottom-nav button[data-group]').first().click()
   await page.waitForSelector('.submenu')
   await page.waitForTimeout(400)
   const items = await page.locator('.submenu-item').allInnerTexts()
@@ -163,7 +160,7 @@ try {
   ok((after ?? '').includes('skin-stealth'), 'the chosen skin is still on after a reload')
   // a reload lands on Home since 1.8.2 (owner): walk back to Settings
   if (await page.locator('.skin-card').count() === 0) {
-    await page.locator('.bottom-nav button[data-group]').nth(1).click()
+    await page.locator('.bottom-nav button[data-group]').first().click()
     await page.waitForSelector('.submenu')
     await page.locator('.submenu-item', { hasText: 'Settings' }).click()
     await page.waitForSelector('.skin-card')
@@ -224,7 +221,7 @@ try {
 
   // ---- 5. and it can be taken back off ----
   say('\n--- 5. the built-in palette is one tap away again')
-  await page.locator('.bottom-nav button[data-group]').nth(1).click()
+  await page.locator('.bottom-nav button[data-group]').first().click()
   await page.waitForSelector('.submenu')
   await page.waitForTimeout(300)
   await page.locator('.submenu-item', { hasText: 'Settings' }).click()
@@ -287,7 +284,7 @@ try {
     ok(!/skin-/.test((await free.locator('.app').first().getAttribute('class')) ?? ''),
       'a saved skin from before does not paint without the entitlement')
     ok((await free.locator('.skin-card').count()) === 4, 'all four are still shown, so there is something to want')
-    const locked = free.locator('.skin-card', { hasText: 'OLED Stealth' })
+    const locked = free.locator('.skin-card', { hasText: 'OLED stealth' })  // sentence case since 2.0.0
     ok(/PRO/.test(await locked.innerText()), 'the three carry a PRO mark')
     ok((await free.locator('.skin-swatches').count()) === 4, 'and their colours are still on show')
 

@@ -38,11 +38,11 @@ try {
   await page.click("text=English Women's Premier Division")
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Loughboro')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Womens Tester')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 20000 })
   await page.click('.tut-box >> text=Got it').catch(() => {})
   await page.click('.tut-close .btn').catch(() => {})
@@ -51,7 +51,7 @@ try {
 
   // ---- 1.9.7: Team > General Info carries the ability column ----
   await go('squad')
-  await page.click('main.content .tab-bar button:has-text("General Info")')
+  await page.click('main.content .tab-bar button:has-text("Info")')
   await page.waitForSelector('main.content thead')
   const heads = await page.$$eval('main.content thead th', hs => hs.map(h => h.textContent.trim()))
   ok(heads.includes('Abl'), `General Info has the ability column (${heads.join(' | ')})`)

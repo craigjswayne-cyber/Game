@@ -140,15 +140,15 @@ await page.click('text=English Premier Division')
 await page.waitForSelector('.club-tile')
 await shot('412n-newgame-2', true); await note('412n-newgame-2')
 await page.click('.tile >> text=Northampton')
-await page.waitForSelector('text=Star Player')
+await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
 await shot('412n-newgame-3', true); await note('412n-newgame-3')
 await page.click('.action-bar >> text=Confirm')
 await shot('412n-newgame-4', true); await note('412n-newgame-4')
 await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Sam Carter')
-await page.click('.speech-tile >> text=Forward Dominance')
+await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
 await page.click('.action-bar >> text=Confirm')
 await shot('412n-newgame-5', true); await note('412n-newgame-5')
-await page.click('text="Start Career"')
+await page.click('text=/^Start career$/i') // sentence case since 2.0.0
 await page.waitForSelector('.tut-box', { timeout: 15000 })
 await shot('412n-tutorial', false)
 await page.click('.tut-close .btn')
@@ -245,7 +245,7 @@ for (const c of CONFIGS) {
   }
   // the bottom-nav menus
   await go('home')
-  for (const g of ['hub', 'manager', 'world']) {
+  for (const g of ['more']) {
     try {
       await page.click(`.bottom-nav button[data-group=${g}]`)
       await page.waitForSelector('.submenu-item', { timeout: 3000 })
@@ -263,11 +263,11 @@ for (const c of CONFIGS) {
     try {
       await go('matchday')
       await page.evaluate(() => { window.rugbyStore.setState({ lastAdvanceAt: 0 }) })
-      const ko = page.locator('text="Kick Off"').first()
+      const ko = page.locator('text="Kick off"').first()  // sentence case since 2.0.0
       if (await ko.count()) {
         await ko.click()
         if (await page.locator('.talk-modal').count()) { await shot(`${c.id}-talk-modal`, false); await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) }
-        try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch {}
+        try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch {}  // sentence case since 2.0.0
         await page.waitForSelector('.scoreboard', { timeout: 15000 })
         await page.waitForTimeout(2500)
         await shot(`${c.id}-live`, false); await note(`${c.id}-live`)

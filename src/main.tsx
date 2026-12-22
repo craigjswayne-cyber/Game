@@ -117,6 +117,15 @@ void ensureLang(getLang()).finally(() => {
   // the week settles in slices in the game, so the screen paints through it
   // (store.settleWeekAsync); the probes, run in node, settle in one go
   settleInSlices(true)
+  // A RELOAD DECIDES BEFORE THE FIRST RENDER (2.0.0, reload fix). The restore
+  // used to start in an effect after the title had drawn, and land over it a
+  // beat later: a tap on New career in that beat lost the career on its way
+  // back. resume() raises store.restoring before it reads the disk, so the
+  // first frame React draws is already the boot splash (App), and the title
+  // only ever comes up once there is no career coming. Started after the
+  // dictionary, as it always was, so a migration that writes a line writes it
+  // in the manager's language.
+  void useStore.getState().resume()
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <ErrorBoundary>

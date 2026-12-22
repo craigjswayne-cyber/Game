@@ -17,7 +17,7 @@ import { natFixtureThisWeek } from '../game/season'
 import { TOUR_WEEKS } from '../game/schedule'
 import { islesCoach } from '../game/isles'
 import { tillOpen } from '../game/monetise'
-import { IcoClipboard, IcoGlobe, IcoHome, IcoInbox, IcoPress, IcoTrophy } from './icons'
+import { IcoClipboard, IcoGlobe, IcoHome, IcoInbox, IcoMore } from './icons'
 import { Glyph } from './glyphs'
 import Menu from './screens/Menu'
 import NewGame from './screens/NewGame'
@@ -421,19 +421,23 @@ function useCampusArt() {
   }, [hasGame])
 }
 
-/** A reload lands you back where you were, not on the title screen.
- *
- *  Runs once, and only from a cold start with no game in memory, so it can never
- *  interrupt a session in progress. Strict mode double-invokes effects in
- *  development, which the in-memory guard also covers. */
-let resumeTried = false
-function useResume() {
-  useEffect(() => {
-    if (resumeTried) return
-    resumeTried = true
-    if (useStore.getState().game) return
-    void useStore.getState().resume()
-  }, [])
+/* A reload lands you back where you were, not on the title screen. The restore
+ * is started in main.tsx, before the first render, rather than in an effect
+ * here after the title had already drawn (2.0.0, reload fix): see
+ * store.restoring and BootHold below. */
+
+/** THE BOOT SPLASH, HELD WHILE A RELOAD BRINGS ITS CAREER BACK (2.0.0).
+ *  The same frame index.html paints before the script, copied from the page
+ *  before React replaces it, so the hold reads as the load it is part of and
+ *  carries the right brand. Nothing in it can be pressed. */
+const BOOT_HTML = (() => {
+  try { return document.getElementById('root')?.innerHTML ?? '' } catch { return '' }
+})()
+function BootHold({ appClass }: { appClass: string }) {
+  return (
+    <div className={`${appClass} no-rail boot-hold`} aria-busy="true"
+      dangerouslySetInnerHTML={{ __html: BOOT_HTML.includes('boot-splash') ? BOOT_HTML : '<div class="boot-splash"></div>' }} />
+  )
 }
 
 /**
@@ -576,12 +580,12 @@ export default function App() {
   useStore(s => s.tick)
   const { back, go, home, continueTap, openInbox } = useStore.getState()
   const turning = useStore(s => s.turning)
-  const [menu, setMenu] = useState<null | 'hub' | 'world' | 'manager'>(null)
+  const [menu, setMenu] = useState<null | 'more'>(null)
   const tablet = useTablet()
   const tabletLand = useTabletLand()
   useTextScale(tablet, nav[nav.length - 1]?.screen === 'matchday')
   useCampusArt()
-  useResume()
+  const restoring = useStore(s => s.restoring)
 
   const cur = nav[nav.length - 1]
   // THE SPLIT (2.0.0, tablet on its side): a player opened from a list opens
@@ -660,6 +664,8 @@ export default function App() {
     if (DESK.has(cur.screen)) home()
   }, [game?.unemployed, game?.natTeam, game, cur.screen, home])
 
+  // nothing to press until a reload's career is back, or known not to be coming
+  if (restoring) return <BootHold appClass={appClass} />
   if (cur.screen === 'menu') return <div className={`${appClass} no-rail`}><Menu /><Overlays /></div>
   // the paid door beside New Career (1.9.16): the same screen name, a different wizard
   if (cur.screen === 'newgame' && cur.param === 'intl') return <div className={`${appClass} no-rail`}><IntlStart /><Overlays /></div>
@@ -923,14 +929,22 @@ export default function App() {
     </button>
   )
 
-  const groupBtn = (id: 'hub' | 'world' | 'manager', ico: ReactNode, label: string, badge?: number) => (
-    <button className={menu === id ? 'active' : ''} title={label} aria-label={label} data-group={id}
-      aria-haspopup="menu" aria-expanded={menu === id}
-      onClick={() => setMenu(menu === id ? null : id)}>
-      <span className="ico nbadge">{ico}{badge ? <span className="dot">{badge > 9 ? '9+' : badge}</span> : null}</span>
-      <span className="nlbl">{label}</span>
-    </button>
-  )
+  /* THE MORE SHEET (2.0.0): the same MENUS rows the tablet's side nav lists,
+     regrouped by screen. Team and Tactics are on the bar itself. */
+  const all = [...(game.unemployed ? [] : MENUS.hub.items), ...MENUS.world.items, ...MENUS.manager.items]
+  const pick = (order: Screen[]) => order.flatMap(sc => all.filter(it => it.screen === sc && !it.href))
+  const club_ = pick(['fixtures', 'transfers', 'finances', 'training', 'medical', 'scouting', 'academy', 'infra', 'club', 'report', 'supporter'])
+    .filter(it => !MENUS.world.items.includes(it))
+  const world_ = pick(['tables', 'nations', 'country', 'jobs', 'dreamteam', 'history'])
+  const agency = MENUS.world.items.find(it => it.screen === 'scouting')
+  if (agency) world_.splice(-1, 0, agency)
+  const you_ = MENUS.manager.items
+  const moreGroups = [
+    { id: 'club', title: t('groups.club'), items: club_ },
+    { id: 'world', title: t('groups.world'), items: world_ },
+    { id: 'manager', title: t('groups.youAndGame'), items: you_ },
+  ].filter(x => x.items.length)
+  const moreBadge = (game.unemployed ? 0 : offersOpen + injuredCount + boardOpen) + pressOpen + openJobs
 
   return (
     <div className={`${appClass}${tabletLand ? ' side' : ''}${master ? ' has-detail' : ''}`} style={clubVars}>
@@ -1015,85 +1029,45 @@ export default function App() {
         </aside>
       )}
       <nav className="bottom-nav">
-        {/* The order the user asked for, top to bottom: news, home, the hub,
-            the manager. World comes last because it is the only group that is
-            about somebody else's club. */}
+        {/* 2.0.0 (Craig, 22 Dec): News, Home, Team, Tactics, More. The two
+            screens a manager opens every week have their own button and
+            everything else is one sheet. A Test job still adds its button. */}
         {navBtn('inbox', <IcoInbox />, t('nav.news'), unread)}
         {navBtn('home', <IcoHome />, t('nav.home'))}
-        {game.unemployed ? (
-          <>
-            {/* openJobs, not vacancies.length: the same fix the Manager group badge
-                got in 14B, and it matters more now that turning a job down takes it
-                off the pile. A badge counting jobs that are no longer in the list is
-                a red dot with nothing behind it. */}
-            {/* a national coach between club jobs has a job: the Job Centre
-                is under World, not a button of its own (owner, 1.9.15) */}
-            {!game.natTeam && navBtn('jobs', <IcoClipboard />, t('nav.jobs'), openJobs)}
-            {/* a nation-only coach still holds a job: the Country button is
-                for the Test job, club or no club (QA, 1.9.14) */}
-            {game.natTeam && navBtn('country', <IcoGlobe />, t('nav.country'), campToDo)}
-            {groupBtn('manager', <IcoPress />, t('nav.manager'))}
-            {groupBtn('world', <IcoTrophy />, t('nav.world'), game.natTeam ? openJobs : 0)}
-          </>
-        ) : (
-          <>
-            {groupBtn('hub', <IcoClipboard />, t('nav.hub'), offersOpen + injuredCount + boardOpen)}
-            {/* THE COUNTRY DESK IS A JOB, SO IT IS A BUTTON (owner: "i thought
-                we were adding international coach as a new button on the
-                bottom when in charge? and remove when not? needs to be more of
-                an option and clearer"). It appears the moment a Test job is
-                held and disappears with it - a national side is the pinnacle
-                of the career and it was three taps down inside a submenu. The
-                badge is the one thing on that screen that is a job this week:
-                an open camp with names still to call. */}
-            {game.natTeam && navBtn('country', <IcoGlobe />, t('nav.country'), campToDo)}
-            {/* Vacancies the manager can still do something about, matching the Job
-                Centre item's own count. Raw vacancies.length lit this dot because
-                somebody somewhere had been sacked, and nothing he could do would
-                clear it: the same bug the Job Centre item already fixed for itself,
-                still living in the group badge above it. Reported as "says there is
-                a notification but doesn't show anything". The count rides on
-                World now, where the Jobs item lives (round 4). */}
-            {groupBtn('manager', <IcoPress />, t('nav.manager'), pressOpen)}
-            {groupBtn('world', <IcoTrophy />, t('nav.world'), openJobs)}
-          </>
-        )}
+        {game.unemployed && !game.natTeam && navBtn('jobs', <IcoClipboard />, t('nav.jobs'), openJobs)}
+        {game.natTeam && navBtn('country', <IcoGlobe />, t('nav.country'), campToDo)}
+        {!game.unemployed && navBtn('squad', <Glyph name="team" />, t('groups.team'))}
+        {!game.unemployed && navBtn('tactics', <Glyph name="tactics" />, t('groups.tactics'))}
+        <button className={menu === 'more' ? 'active' : ''} title={t('nav.more')} aria-label={t('nav.more')} data-group="more"
+          aria-haspopup="menu" aria-expanded={menu === 'more'}
+          onClick={() => setMenu(menu === 'more' ? null : 'more')}>
+          <span className="ico nbadge"><IcoMore />{moreBadge ? <span className="dot">{moreBadge > 9 ? '9+' : moreBadge}</span> : null}</span>
+          <span className="nlbl">{t('nav.more')}</span>
+        </button>
       </nav>
 
       {menu && (
-        <Veil onClose={() => setMenu(null)} className="submenu-veil" boxClassName="submenu">
-          <div className="submenu-head">{MENUS[menu].title}</div>
-          {/* ELEVEN ITEMS AND NO ORDER OF BUSINESS.
-              The audit's read was that a new manager opens the Hub, finds
-              eleven destinations and no clue which of them is a job this week.
-              Its suggestion was to hide the bottom of the list until week four,
-              and that is the wrong fix: pre-season is exactly when a manager
-              wants the Transfer Centre, and a menu that grows behind your back
-              is worse than a long one. So nothing is taken away. Three items
-              are marked instead, for the same three weeks as the Home hint, and
-              then the marks go. */}
-          {menu === 'hub' && firstWeeks && (
-            <div className="submenu-note">{t('groups.firstJobs')}</div>
-          )}
-          {/* ONE PLAIN LIST (1.9.3, owner): the 1.9.2 section headings made the
-              menus look messy, so every menu is a single list with its icons */}
-          {MENUS[menu].items.map(it => (
-            it.href ? (
-            <a key={it.label} className="submenu-item" href={it.href} target="_blank" rel="noopener noreferrer"
-              onClick={() => setMenu(null)}>
-              <span className="mico">{it.ico}</span>
-              <span style={{ flex: 1, textAlign: 'left' }}>{it.label}</span>
-            </a>
-          ) : (
-            <button key={it.label} className="submenu-item"
-              onClick={() => { setMenu(null); if (it.action) it.action(); else go(it.screen) }}>
-              <span className="mico">{it.ico}</span>
-              <span style={{ flex: 1, textAlign: 'left' }}>{it.label}</span>
-              {menu === 'hub' && firstWeeks && FIRST_JOBS.has(it.screen)
-                ? <span className="mstart">{t('groups.startHere')}</span> : null}
-              {it.badge ? <span className="mbadge">{it.badge > 9 ? '9+' : it.badge}</span> : null}
-            </button>
-          )))}
+        <Veil onClose={() => setMenu(null)} className="submenu-veil more-veil" boxClassName="submenu more-sheet">
+          <div className="more-grip" aria-hidden="true" />
+          {moreGroups.map(grp => (
+            <section key={grp.id} className="more-group" data-group={grp.id}>
+              <h2 className="more-head">{grp.title}</h2>
+              <div className="more-grid">
+                {grp.items.map(it => it.href ? (
+                  <a key={it.label} className="submenu-item" href={it.href} target="_blank" rel="noopener noreferrer"
+                    onClick={() => setMenu(null)}>
+                    <span className="mico">{it.ico}</span><span className="mlbl">{it.label}</span>
+                  </a>
+                ) : (
+                  <button key={it.label} className="submenu-item"
+                    onClick={() => { setMenu(null); if (it.action) it.action(); else go(it.screen) }}>
+                    <span className="mico">{it.ico}</span><span className="mlbl">{it.label}</span>
+                    {it.badge ? <span className="mbadge">{it.badge > 9 ? '9+' : it.badge}</span> : null}
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
         </Veil>
       )}
       <Overlays />

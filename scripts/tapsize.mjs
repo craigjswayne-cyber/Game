@@ -140,12 +140,12 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Tap Size')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box')
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')
@@ -158,13 +158,11 @@ try {
   await check('Inbox reader')
 
   // and the densest screens
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"')
+  await page.click('.bottom-nav button[title="Team"]')
   await page.waitForSelector('.dtable')
   await check('Team')
 
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Tactics')
+  await page.click('.bottom-nav button[title="Tactics"]')
   await page.waitForSelector('.tab-bar')
   await check('Tactics')
   // and its Set Piece tab, where the attacking moves' chips live (1.8.1).
@@ -193,13 +191,13 @@ try {
     await page.keyboard.press('Escape')
   }
 
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Finances')
   await page.waitForTimeout(400)
   await check('Finances')
 
   // THE TREATMENT ROOM WITH SOMEBODY IN IT (release audit 1.7.1). The walk
-  // above reaches no screen where the Medical Centre's row controls exist -
+  // above reaches no screen where the Medical centre's row controls exist -
   // nobody is hurt in week one - so the specialist, the physio favour, "play
   // through it", "sign a medical joker" and "rest instead" had never once been
   // measured, and all of them were ~20px tall in a wrapping row. Seeded here:

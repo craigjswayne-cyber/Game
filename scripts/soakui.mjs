@@ -273,12 +273,12 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile', { timeout: 15000 })
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player', { timeout: 15000 })
+  await page.waitForSelector('text=Star player', { timeout: 15000 })  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Soak Tester')
   await page.click('.speech-tile >> nth=0')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 20000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav', { timeout: 20000 })
@@ -307,8 +307,8 @@ try {
   let sackAnswers = 0
 
   // every screen the rail can reach, checked periodically
-  const HUB = ['Team', 'Tactics', 'Fixtures & Results', 'Finances', 'Transfer Centre',
-    'Medical Centre', 'Academy', 'Training & Staff', 'Club Infrastructure', 'Team Report']
+  const HUB = ['Fixtures & results', 'Finances', 'Transfer centre',  // sentence case since 2.0.0
+    'Medical centre', 'Academy', 'Training & Staff', 'Club Infrastructure', 'Team Report']  // sentence case since 2.0.0
   // the Job Centre moved from Manager to World in round 4
   const MANAGER = ['Manager Profile', 'Press Room', 'Manager Legacy', "The Manager's Handbook", 'Save / Load Game']
   const WORLD = ['Competitions', 'Job Centre', 'International Rugby', 'Team of the Week', 'Scouting Agency', 'Roll of Honour']
@@ -319,7 +319,7 @@ try {
     // Hub button for a Jobs button - correctly, because there is no squad to
     // look at any more. The sweep did not know that and reported all ten Hub
     // screens as unreachable. Read the rail instead of assuming a club.
-    const employed = await page.locator('.bottom-nav button[title="Hub"]').count() > 0
+    const employed = await page.locator('.bottom-nav button[title="Team"]').count() > 0
     if (!employed) {
       console.log(`  .. ${tag}: out of work, sweeping the rail a sacked manager actually has`)
       screenVisits++
@@ -330,8 +330,8 @@ try {
       if (jv.contentLen < 12) flaw('BLANK', `the Jobs screen rendered ${jv.contentLen} characters with no club`, tag)
     }
     const groups = employed
-      ? [['Hub', HUB], ['Manager', MANAGER], ['World', WORLD]]
-      : [['Manager', MANAGER], ['World', WORLD]]
+      ? [['More', HUB], ['More', MANAGER], ['More', WORLD]]
+      : [['More', MANAGER], ['More', WORLD]]
     for (const [group, items] of groups) {
       for (const item of items) {
         lastBeat = Date.now()
@@ -417,7 +417,7 @@ try {
     // A sacked manager gets a veil over every screen: three things to say to
     // the cameras, then the reply and a button to close it. The driver knew no
     // .sack-veil, so the first career of 1.7.1 that was sacked mid-round-up
-    // sat tapping "Back to the Dressing Room" underneath it until the watchdog
+    // sat tapping "Back to the dressing room" underneath it until the watchdog
     // photographed it. A player answers in one tap and closes in a second; so
     // does this, rotating the answer (never random: see the press room below).
     if (v.sack) {
@@ -451,14 +451,14 @@ try {
 
     const has = t => v.buttons.some(b => b.includes(t))
 
-    // ---- the match. Assistant + Instant Result: five seasons of full
+    // ---- the match. Assistant + Instant result: five seasons of full
     // commentary is forty thousand ticks and this is about the WORKFLOW.
-    if (has('Kick Off') || has('Instant Result')) {
+    if (has('Kick off') || has('Instant result')) {  // sentence case since 2.0.0
       // The big button opens the dressing room; the how-will-you-watch chips
       // live INSIDE it, not on the preview. Getting that order wrong is how the
       // first run of this harness sat through a hundred seconds of full
       // commentary and reported the match as frozen.
-      const go = page.locator('button', { hasText: /Instant Result|Kick Off/ }).first()
+      const go = page.locator('button', { hasText: /Instant result|Kick off/ }).first()  // sentence case since 2.0.0
       await go.click().catch(() => {})
       await page.waitForTimeout(250)
       await pickAssistant()
@@ -466,7 +466,7 @@ try {
       if (await tl.count()) { await tl.click().catch(() => {}); await page.waitForTimeout(250) }
       // and the ready check, which carries its own copy of the chips
       await pickAssistant()
-      for (const label of ['Let Him Take It', 'Take the Field']) {
+      for (const label of ['Let him take it', 'Take the field']) {  // sentence case since 2.0.0
         const b = page.locator('button', { hasText: label }).first()
         if (await b.count()) { await b.click().catch(() => {}); await page.waitForTimeout(200); break }
       }
@@ -478,16 +478,16 @@ try {
     }
 
     // ---- the screens that gate the week
-    if (has('Continue to Results')) {
-      await page.click('text=Continue to Results').catch(() => {})
+    if (has('Continue to results')) {  // sentence case since 2.0.0
+      await page.click('text=Continue to results').catch(() => {})  // sentence case since 2.0.0
       await page.waitForTimeout(300); continue
     }
-    if (has('Back to the Dressing Room')) {
-      await page.click('text=Back to the Dressing Room').catch(() => {})
+    if (has('Back to the dressing room')) {  // sentence case since 2.0.0
+      await page.click('text=Back to the dressing room').catch(() => {})  // sentence case since 2.0.0
       await page.waitForTimeout(250); continue
     }
-    if (has('Next Story')) { await page.click('text=Next Story').catch(() => {}); await page.waitForTimeout(120); continue }
-    if (has('On to the Week')) { await page.click('text=On to the Week').catch(() => {}); await page.waitForTimeout(180); continue }
+    if (has('Next story')) { await page.click('text=Next story').catch(() => {}); await page.waitForTimeout(120); continue }  // sentence case since 2.0.0
+    if (has('On to the week')) { await page.click('text=On to the week').catch(() => {}); await page.waitForTimeout(180); continue }  // sentence case since 2.0.0
     if (has('Skip the rest')) { await page.click('text=Skip the rest').catch(() => {}); await page.waitForTimeout(180); continue }
 
     // ---- A QUESTION ON SCREEN IS ANSWERED BEFORE ANYTHING ELSE.
@@ -560,7 +560,7 @@ try {
           const wv = await look()
           if (!await audit(wv, 'wire from a bulletin')) break
           for (let i = 0; i < 4; i++) {
-            const nx = page.locator('button', { hasText: /Next Story|On to the Week/ }).first()
+            const nx = page.locator('button', { hasText: /Next story|On to the week/ }).first()  // sentence case since 2.0.0
             if (!await nx.count()) break
             await nx.click().catch(() => {})
             await page.waitForTimeout(120)
@@ -575,7 +575,7 @@ try {
     // button either, because the ticker is running. That is not a dead end, so
     // let it run - but on its own patience counter, because the week cannot
     // move while a match is on and the ordinary stuck detector would cry wolf.
-    if (v.live && !has('Continue to Results') && !has('Team Talk')) {
+    if (v.live && !has('Continue to results') && !has('Team talk')) {  // sentence case since 2.0.0
       livePatience++
       if (livePatience > 250) {
         flaw('FROZEN', `a live match sat for ${livePatience} looks without reaching an interval or full time`,
@@ -680,7 +680,7 @@ try {
   }
 
   // ---- the save survives a round trip after all that
-  await page.click('.bottom-nav button[title="Manager"]').catch(() => {})
+  await page.click('.bottom-nav button[data-group="more"]').catch(() => {})
   await page.click('.submenu-item >> text=Save / Load Game').catch(() => {})
   await page.waitForTimeout(400)
   const sv = await look()

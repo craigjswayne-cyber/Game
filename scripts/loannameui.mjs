@@ -38,12 +38,12 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Loan Probe')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')
@@ -89,12 +89,17 @@ try {
     }
   }, [LOANER, CAPTAIN])
 
-  const TABS = ['General Info', 'Stats', 'Game Time', 'Contracts']
+  const TABS = ['Info', 'Stats', 'Game Time', 'Contracts']
   const setApp = (add, remove) => page.evaluate(([a, r]) => { const el = document.querySelector('.app'); r.forEach(x => el.classList.remove(x)); a.forEach(x => el.classList.add(x)) }, [add, remove])
   for (const w of [320, 360, 412]) {
     await page.setViewportSize({ width: w, height: 800 })
     for (const tab of TABS) {
-      await page.click(`.tab-bar button:has-text("${tab}")`)
+      if (tab === 'Game Time') { await page.click('.tab-bar button:has-text("Stats")'); await page.click('[data-stats="gametime"]') }
+      else {
+        await page.click(`.tab-bar button:has-text("${tab}")`)
+        const all = page.locator('[data-stats="season"]')
+        if (tab === 'Stats' && await all.count()) await all.click()
+      }
       await page.waitForTimeout(150)
       const r = await read()
       const where = `${w}px ${tab}`
@@ -104,8 +109,8 @@ try {
       ok(r.ringIn && r.capIn, `${where}: the fitness ring and (C) stay inside the cell`)
       ok(r.key === 'Highlighted names are on loan' && r.keyVisible, `${where}: the key under the table explains it ("${r.key}")`)
       ok(r.over <= 0, `${where}: no sideways scroll (${r.over})`)
-      if (process.env.SHOT && tab === 'General Info') await page.screenshot({ path: `${process.env.SHOT}/loan-${w}.png` })
-      if (w === 320 && tab === 'General Info') {
+      if (process.env.SHOT && tab === 'Info') await page.screenshot({ path: `${process.env.SHOT}/loan-${w}.png` })
+      if (w === 320 && tab === 'Info') {
         ok(r.loanCut === true, 'a long name gives way to an ellipsis at 320px rather than a second line')
         ok(r.srText.includes('on loan'), `and a screen reader still hears "${r.srText.trim()}"`)
       }
@@ -113,7 +118,7 @@ try {
   }
   // the colour is distinct in every palette the game can wear
   await page.setViewportSize({ width: 393, height: 852 })
-  await page.click('.tab-bar button:has-text("General Info")')
+  await page.click('.tab-bar button:has-text("Info")')
   for (const [name, add] of [['day', ['day']], ['midnight', ['skin-midnight']], ['heritage', ['skin-heritage']], ['stealth', ['skin-stealth']], ['midnight day', ['skin-midnight', 'day']], ['heritage day', ['skin-heritage', 'day']], ['stealth day', ['skin-stealth', 'day']]]) {
     await setApp(add, add.includes('day') ? ['night'] : [])
     await page.waitForTimeout(80)

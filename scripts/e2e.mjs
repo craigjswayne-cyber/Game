@@ -62,13 +62,13 @@ let offersAnswered = 0
 
 const clearWire = async () => {
   for (let i = 0; i < 40; i++) {
-    if (await page.locator('text=On to the Week').count()) {
-      await page.click('text=On to the Week')
+    if (await page.locator('text=On to the week').count()) {  // sentence case since 2.0.0
+      await page.click('text=On to the week')  // sentence case since 2.0.0
       await page.waitForTimeout(250)
       return
     }
-    if (await page.locator('text="Next Story"').count()) {
-      await page.click('text="Next Story"')
+    if (await page.locator('text="Next story"').count()) {  // sentence case since 2.0.0
+      await page.click('text="Next story"')  // sentence case since 2.0.0
       await page.waitForTimeout(120)
       continue
     }
@@ -78,8 +78,8 @@ const clearWire = async () => {
 
 /** Play a full interactive match from the preview screen. */
 async function playMatch(speech = 'Calm the nerves') {
-  await page.locator('text="Kick Off"').first().click()
-  // Kick Off opens the dressing room first now (feedback 9-1: "the team talk
+  await page.locator('text="Kick off"').first().click()  // sentence case since 2.0.0
+  // Kick off opens the dressing room first now (feedback 9-1: "the team talk
   // should come as you press kick off"), and choosing a speech in there is what
   // carries on down the tunnel.
   try {
@@ -88,17 +88,17 @@ async function playMatch(speech = 'Calm the nerves') {
   } catch { /* no dressing room - a talk was already given */ }
   // a clean team sheet skips the ready-check modal entirely
   try {
-    await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
+    await page.locator('text="Take the field"').waitFor({ timeout: 2500 })  // sentence case since 2.0.0
+    await page.click('text="Take the field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})  // sentence case since 2.0.0
   } catch { /* no modal - straight to the tunnel */ }
   await page.waitForSelector('.scoreboard', { timeout: 15000 })
-  await skipTo('Start Second Half')
-  await tapPast(page, 'text="Start Second Half"')
+  await skipTo('Start second half')  // sentence case since 2.0.0
+  await tapPast(page, 'text="Start second half"')  // sentence case since 2.0.0
   await page.waitForTimeout(300)
-  await skipTo('Play the Final Quarter')
-  await tapPast(page, 'text="Play the Final Quarter"')
+  await skipTo('Play the final quarter')  // sentence case since 2.0.0
+  await tapPast(page, 'text="Play the final quarter"')  // sentence case since 2.0.0
   await page.waitForTimeout(300)
-  await skipTo('Continue to Results')
+  await skipTo('Continue to results')  // sentence case since 2.0.0
 }
 
 /**
@@ -115,9 +115,9 @@ async function skipTo(label) {
       // arm a man who is on, then take a bench option, then close the sheet
       await page.locator('.sheet-col >> nth=0').locator('.sheet-row:not([disabled])').first().click({ timeout: 3000 }).catch(() => {})
       await page.locator('.sheet-col >> nth=1').locator('.sheet-row:not([disabled])').first().click({ timeout: 3000 }).catch(() => {})
-      await page.locator('.btn', { hasText: /Back to the Match|Done|Close/ }).first().click({ timeout: 3000 }).catch(() => {})
-    } else if (await page.locator('.btn', { hasText: 'Take the Points' }).first().isVisible().catch(() => false)) {
-      await page.locator('.btn', { hasText: 'Take the Points' }).first().click().catch(() => {})
+      await page.locator('.btn', { hasText: /Back to the match|Done|Close/ }).first().click({ timeout: 3000 }).catch(() => {})  // sentence case since 2.0.0
+    } else if (await page.locator('.btn', { hasText: 'Take the points' }).first().isVisible().catch(() => false)) {  // sentence case since 2.0.0
+      await page.locator('.btn', { hasText: 'Take the points' }).first().click().catch(() => {})  // sentence case since 2.0.0
     } else {
       await page.click('.speed-controls [data-ctl=skip]', { timeout: 2000 }).catch(() => {})
     }
@@ -146,13 +146,13 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await shot('02-newgame')
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Test Gaffer')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   // the box swallows its own taps now, so a click on the veil's centre lands on
   // the box and does nothing. Use the button a real thumb would use.
@@ -189,10 +189,9 @@ try {
   await shot('03-inbox')
 
   // Squad
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"')
+  await page.click('.bottom-nav button[title="Team"]')
   await page.waitForSelector('.dtable')
-  await page.click('.tab-bar >> text=General Info')
+  await page.click('.tab-bar >> text=Info')
   await page.waitForTimeout(300)
   await shot('04-squad')
 
@@ -200,14 +199,13 @@ try {
   await page.click('.dtable tbody tr >> nth=0')
   await page.waitForSelector('.tab-bar')
   await page.click('.tab-bar >> text=Attributes')
-  await page.waitForSelector('text=Set Piece & Contact')
+  await page.waitForSelector('text=Set piece & contact')  // sentence case since 2.0.0
   await shot('05-player')
   await page.click('.back-btn')
 
   // Team opens on the team sheet now (25B: "Selection should be the team
   // section"), and the how-we-play screen is plain Tactics.
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"')
+  await page.click('.bottom-nav button[title="Team"]')
   await page.waitForSelector('text=Starting XV')
   await shot('06-selection')
   if (await page.locator('text=In-Form XV').count()) throw new Error('In-Form XV button is back')
@@ -221,14 +219,13 @@ try {
     ok(s.picked >= 15, `Best XV filled the team sheet (${s.picked} shirts named)`)
   }
   await page.waitForTimeout(200)
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Tactics')
+  await page.click('.bottom-nav button[title="Tactics"]')
   await page.waitForSelector('.form-pitch')
   await shot('06-tactics')
   await page.click('.tab-bar >> text=Game Plan')
   // THE GAME PLAN OPENS ON THE STYLES (1.8.2): five attacks and five
   // defences, drawn. Picking one must stick, and the dials it set must be on
-  // the Fine Tune view, which is where Quick Game Plans now live.
+  // the Fine tune view, which is where Quick game plans now live.
   await page.waitForSelector('[data-plan-sub="styles"]')
   await page.click('[data-style="width"]')
   await page.click('[data-style="blitz"]')
@@ -239,7 +236,7 @@ try {
     ok(card.join() === 'width,blitz', `each picker explains the style it has picked (${card.join(', ')})`)
   }
   await page.click('[data-plan-sub="tune"]')
-  await page.waitForSelector('text=Quick Game Plans')
+  await page.waitForSelector('text=Quick game plans')  // sentence case since 2.0.0
   await shot('06b-game-plan-tune')
   await page.click('[data-plan-sub="styles"]')
   await shot('06c-game-plan-styles')
@@ -282,7 +279,7 @@ try {
   }
 
   // Club submenu -> Team Report
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.waitForSelector('.submenu')
   await shot('06b-club-menu')
   await page.click('.submenu-item >> text=Team Report')
@@ -291,20 +288,20 @@ try {
   await page.waitForSelector('text=Age Profile')
   await shot('06c-team-report')
 
-  // Club submenu -> Medical Centre
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Medical Centre')
-  await page.waitForSelector('text=Treatment Room')
+  // Club submenu -> Medical centre
+  await page.click('.bottom-nav button[data-group="more"]')
+  await page.click('.submenu-item >> text=Medical centre')  // sentence case since 2.0.0
+  await page.waitForSelector('text=Treatment room')  // sentence case since 2.0.0
   await shot('06d-medical')
 
   // Club submenu -> Club Information (dressing room mood board)
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Club Information')
   await page.waitForSelector('text=Dressing Room')
   await shot('06e-club-info')
 
   // World submenu -> Competitions
-  await page.click('.bottom-nav button[title="World"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.waitForSelector('.submenu')
   await page.click('.submenu-item >> text=Competitions')
   await page.waitForSelector('.dtable')
@@ -318,13 +315,13 @@ try {
   await shot('07b-news')
 
   // Manager submenu -> Profile
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Manager Profile')
   await page.waitForSelector('text=Coaching Specialities')
   await shot('07c-profile')
 
   // Manager submenu -> Save/Load
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Save / Load Game')
   await page.waitForSelector('text=Save Slots')
   await page.click('button.slot-act >> text=/^Save$/ >> nth=0')
@@ -332,13 +329,12 @@ try {
   await shot('07d-saves')
 
   // Club submenu -> Transfers
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Transfer Centre')
-  await page.waitForSelector('text=Scout The Market')
+  await page.click('.bottom-nav button[data-group="more"]')
+  await page.click('.submenu-item >> text=Transfer centre')  // sentence case since 2.0.0
+  await page.waitForSelector('.xfer-d2')
   await shot('08-transfers')
-  await page.click('.tab-bar >> text=Deals')
-  await page.waitForSelector('text=Contract Situations')
-  await shot('08b-deals')
+  await page.click('.tab-bar >> text=Shortlist')
+  await shot('08b-shortlist')
   await page.click('.tab-bar >> text=Market')
 
   // ---- Continue walks the week a day at a time ----
@@ -353,20 +349,20 @@ try {
     await clearOffers()
     const day = await page.evaluate(() => document.querySelector('.day-head .dh-day')?.textContent ?? null)
     if (day) { bulletins.push(day); continue }
-    if (await page.locator('text=Kick Off').count()) break
+    if (await page.locator('text=Kick off').count()) break  // sentence case since 2.0.0
     // not a bulletin and not the match: something else took the screen
     if (label === 'Matchday') break
   }
   console.log(`walked to kick-off through: ${bulletins.length ? bulletins.join(' > ') : '(no bulletins)'}`)
   if (!bulletins.length) throw new Error('Continue reached the match without a single day bulletin')
   if (new Set(bulletins).size !== bulletins.length) throw new Error(`a day repeated itself: ${bulletins.join(', ')}`)
-  await page.waitForSelector('text=Kick Off', { timeout: 15000 })
+  await page.waitForSelector('text=Kick off', { timeout: 15000 })  // sentence case since 2.0.0
   await shot('09-matchday-preview')
   await playMatch()
   await shot('10-fulltime')
-  await page.click('text=Continue to Results')
+  await page.click('text=Continue to results')  // sentence case since 2.0.0
   await page.waitForSelector('text=This Week\'s Results', { timeout: 10000 })
-  await page.click('text=Back to the Dressing Room')
+  await page.click('text=Back to the dressing room')  // sentence case since 2.0.0
   await page.waitForTimeout(300)
   await shot('11-wire-story')
   await clearOffers()
@@ -403,12 +399,12 @@ try {
     await page.waitForTimeout(500)
     await clearOffers()
     await clearWire()
-    const kick = page.locator('text="Kick Off"')
+    const kick = page.locator('text="Kick off"')  // sentence case since 2.0.0
     if (await kick.count()) {
       await playMatch()
-      await page.click('text=Continue to Results')
+      await page.click('text=Continue to results')  // sentence case since 2.0.0
       await page.waitForSelector("text=This Week's Results", { timeout: 10000 })
-      await page.click('text=Back to the Dressing Room')
+      await page.click('text=Back to the dressing room')  // sentence case since 2.0.0
       await page.waitForTimeout(300)
       await clearOffers()
     await clearWire()
@@ -458,27 +454,27 @@ try {
   }
 
   // Team of the Week (magazine dream team)
-  await page.click('.bottom-nav button[title="World"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Team of the Week')
   await page.waitForSelector('text=DREAM TEAM')
   await shot('12b-dreamteam')
 
   // Scouting Agency world rankings
-  await page.click('.bottom-nav button[title="World"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Scouting Agency')
   await page.waitForSelector('text=Senior Rankings: World')
   await page.click('.tab-bar >> text=Wonderkids')
   await page.waitForSelector('text=Wonderkid Watch: World')
   await shot('12c-agency')
   // the Test rankings live with International Rugby now (1.8.2)
-  await page.click('.bottom-nav button[title="World"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=International Rugby')
   await page.click('.tab-bar >> text=Test Nations')
   await page.waitForSelector('text=Test Rankings: World')
   await shot('12d-nations')
 
   // press room via Club submenu
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Press Room')
   await page.waitForTimeout(400)
   await shot('13-press')
@@ -496,7 +492,7 @@ try {
 
   // ---- and the title screen is still reachable on purpose, which is the only
   // way to start a second career now that a refresh no longer gets you there
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Main Menu')
   await page.waitForSelector('text=Load Career', { timeout: 15000 })
   await page.click('text=Load Career')
@@ -508,7 +504,7 @@ try {
   // then the pre-match hub, the manager, and the wider world
   const rail = await page.evaluate(() =>
     [...document.querySelectorAll('.bottom-nav button')].map(b => b.getAttribute('title')))
-  const wantHead = ['News', 'Home', 'Hub', 'Manager', 'World']
+  const wantHead = ['News', 'Home', 'Team', 'Tactics', 'More']
   const railOk = wantHead.every((t, i) => rail[i] === t)
   console.log(`rail order: ${rail.join(' > ')}`)
   if (!railOk) throw new Error(`rail order wrong: expected ${wantHead.join(', ')}`)
@@ -520,7 +516,7 @@ try {
   // comparing the two can only ever catch overflow, never a snug fit - and with
   // white-space: nowrap there is no overflow to catch. One line of this text is
   // about 22px; a wrap would be 40-plus.
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.click('.submenu-item >> text=Main Menu')
   await page.waitForSelector('.continue-tile', { timeout: 15000 })
   const ct = await page.evaluate(() => {

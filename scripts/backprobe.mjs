@@ -51,7 +51,7 @@ const state = () => page.evaluate(() => {
 
 /** The Hub submenu is how a manager reaches a desk screen. */
 const openHub = async (item) => {
-  await page.click('.bottom-nav button[title="Hub"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.waitForSelector('.submenu', { timeout: 8000 })
   await page.click(`.submenu-item >> text="${item}"`)
   await page.waitForTimeout(600)
@@ -67,12 +67,12 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Back Tester')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForTimeout(600)
@@ -81,7 +81,8 @@ try {
   ok(home.hasGame && home.onApp, `a career opens on ${home.screen}`)
 
   // ---- one screen deep, and back again ------------------------------------
-  await openHub('Team')
+  await page.click('.bottom-nav button[title="Team"]')
+  await page.waitForTimeout(600)
   const deep = await state()
   ok(deep.depth > home.depth, `a tap goes one deeper (${home.screen} ${home.depth} -> ${deep.screen} ${deep.depth})`)
   ok(deep.armed, 'and history holds a spare entry for the press that follows')
@@ -125,7 +126,7 @@ try {
   // "when you press back on the bottom buttons it takes you out of the game.
   // Not back a page." Hub, Manager and World open a menu over Home rather than
   // a page, so Back from Home with one open had nothing to go back to.
-  for (const group of ['hub', 'manager', 'world']) {
+  for (const group of ['more']) {
     await page.click(`.bottom-nav [data-group=${group}]`)
     await page.waitForTimeout(300)
     const open = await page.locator('.submenu').count()
@@ -199,15 +200,15 @@ try {
   // the walk into a match, taken from reloadprobe, which has driven it for
   // longer than this probe has existed
   for (let tap = 0; tap < 12; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break  // sentence case since 2.0.0
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(500)
   }
-  await page.waitForSelector('text="Kick Off"', { timeout: 20000 })
-  await page.locator('text="Kick Off"').first().click()
+  await page.waitForSelector('text="Kick off"', { timeout: 20000 })  // sentence case since 2.0.0
+  await page.locator('text="Kick off"').first().click()  // sentence case since 2.0.0
   await page.locator('.talk-modal').waitFor({ timeout: 6000 }).catch(() => {})
   await page.click('.talk-modal .speech-tile >> nth=1').catch(() => {}); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
-  await page.locator('text="Take the Field"').click({ timeout: 3000 }).catch(() => {}); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
+  await page.locator('text="Take the field"').click({ timeout: 3000 }).catch(() => {}); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})  // sentence case since 2.0.0
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   await page.waitForTimeout(2500)
 

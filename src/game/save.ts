@@ -185,6 +185,13 @@ export async function saveGame(slot: string, state: GameState): Promise<void> {
     tx.objectStore(STORE).put({ meta, state }, slot)
     // the label on its own, so the Load screen never reads a career to list it
     tx.objectStore(STORE).put(meta, metaKey(slot))
+    // COMMITTED NOW, NOT WHEN THE TASK ENDS (2.0.0, reload fix). A transaction
+    // left to auto-commit is still open when this returns, and a page going
+    // away (pagehide on a reload, a WebView torn down) aborted it: the last
+    // change, flushed on the way out, never reached the disk. commit() hands
+    // the write to the database straight away. Older engines lack it and
+    // auto-commit as before.
+    try { tx.commit?.() } catch { /* already finishing */ }
     const held = performance.now() - t0
     if (import.meta.env?.DEV) {
       console.debug(`[save] ${slot}: put() held the main thread ${held.toFixed(0)} ms`)

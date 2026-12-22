@@ -14,7 +14,13 @@ import type { LiveCtx } from './live'
 export function recomputeSideUnits(state: GameState, ctx: LiveCtx, side: SideCtx) {
   // same fixture, same day: the match-day wobble a recompute rebuilds is the
   // one kick-off dealt, because it is keyed on (seed, fixture, player)
-  side.units = teamUnits(state, fieldLineup(side), { fxId: ctx.fx.id, big: !!ctx.fx.stage || ctx.derby, chemToday: ctx.chemToday, talk: side.talkF })
+  // what this match has already worked out for these men (side.ts UnitsMemo),
+  // started afresh when the talk or the day's partnerships it read are not these
+  let memo = side.unitsMemo
+  if (!memo || memo.talk !== side.talkF || memo.chemToday !== ctx.chemToday) {
+    memo = side.unitsMemo = { talk: side.talkF, chemToday: ctx.chemToday, shirt: new Map(), chem: new Map() }
+  }
+  side.units = teamUnits(state, fieldLineup(side), { fxId: ctx.fx.id, big: !!ctx.fx.stage || ctx.derby, chemToday: ctx.chemToday, talk: side.talkF, memo })
   // kept for the sky's own rebuilds (skyUnits): the men, their talk and their
   // plan are what they were at this build until the next full one
   side.baseUnits = { ...side.units }

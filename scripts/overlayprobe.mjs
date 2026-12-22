@@ -4,7 +4,7 @@
 // animation. Smooth and show tries properly, then just commentary only ...
 // maybe show stats when nothing interesting happens??" So the always-on pitch
 // and the switches that decorated it (overlays, condition rings) are gone, and
-// Match Settings holds what is left, on a seeded match:
+// Match settings holds what is left, on a seeded match:
 //
 //   between highlights the stage is the live stats, every row there
 //   Highlights: Key Moments (tries and TMO calls) or Extended (plus kicks at
@@ -33,14 +33,14 @@ const kickOff = async () => {
   await page.waitForSelector('text=RUGBY', { timeout: 15000 })
   await page.click('text=New Career'); await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile'); await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player'); await page.click('.action-bar >> text=Confirm')
-  await page.fill('input[placeholder="e.g. A. Gaffer"]', 'S'); await page.click('.speech-tile >> text=Forward Dominance')
-  await page.click('.action-bar >> text=Confirm'); await page.click('text="Start Career"')
+  await page.waitForSelector('text=Star player'); await page.click('.action-bar >> text=Confirm')  // sentence case since 2.0.0
+  await page.fill('input[placeholder="e.g. A. Gaffer"]', 'S'); await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
+  await page.click('.action-bar >> text=Confirm'); await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 }); await page.click('.tut-close .btn')
-  for (let tap = 0; tap < 8; tap++) { if (await page.locator('text="Kick Off"').count()) break; await page.click('.continue-btn'); await page.waitForTimeout(450) }
-  await page.locator('text="Kick Off"').first().click()
+  for (let tap = 0; tap < 8; tap++) { if (await page.locator('text="Kick off"').count()) break; await page.click('.continue-btn'); await page.waitForTimeout(450) }  // sentence case since 2.0.0
+  await page.locator('text="Kick off"').first().click()  // sentence case since 2.0.0
   await page.locator('.talk-modal').waitFor({ timeout: 5000 }); await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
-  try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch {}
+  try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch {}  // sentence case since 2.0.0
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
 }
 await kickOff()
@@ -55,7 +55,7 @@ const tap = async sel => {
 // an injury sheet (the assistant has already sent a man on) or a touchline
 // call can stop the clock in a seeded match: clear it and carry on
 const clear = async () => {
-  if (await page.locator('text=Take the Points').count()) await tapPast(page, 'text=Take the Points')
+  if (await page.locator('text=Take the points').count()) await tapPast(page, 'text=Take the points')  // sentence case since 2.0.0
   // the injury sheet: tapping the man the assistant sent on keeps him
   if (await page.locator('.sheet-row.armed').count()) { await page.locator('.sheet-row.armed').first().click(); await page.waitForTimeout(150) }
   const sheet = page.locator('.modal-veil .btn.gold:enabled').first()
@@ -111,10 +111,10 @@ try {
     `the choices are remembered on this device, and nothing else is (${JSON.stringify(saved)})`)
   await tapPast(page, '.settings-sheet > .btn.gold.block')
   await page.waitForTimeout(300)
-  ok(await page.evaluate(() => !document.querySelector('.settings-sheet')), 'closing Match Settings goes back to the match')
+  ok(await page.evaluate(() => !document.querySelector('.settings-sheet')), 'closing Match settings goes back to the match')  // sentence case since 2.0.0
   // the pace survives the app being closed and a new career: everything but
   // the match settings is wiped, the app reloads, a new career kicks off, and
-  // Match Settings still says Fast
+  // Match settings still says Fast
   await page.evaluate(() => { const keep = localStorage.getItem('phase.matchPrefs'); localStorage.clear(); localStorage.setItem('phase.matchPrefs', keep); indexedDB.databases?.().then(ds => ds.forEach(d => indexedDB.deleteDatabase(d.name))) })
   await page.waitForTimeout(300)
   await kickOff()
@@ -137,5 +137,5 @@ try {
   fails++
 }
 await browser.close(); server.stop()
-console.log(fails ? `\nOVERLAY PROBE FAILED (${fails})` : '\nOVERLAY PROBE PASSED: Match Settings does what it says and remembers it')
+console.log(fails ? `\nOVERLAY PROBE FAILED (${fails})` : '\nOVERLAY PROBE PASSED: Match settings does what it says and remembers it')  // sentence case since 2.0.0
 process.exit(fails ? 1 : 0)

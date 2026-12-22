@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useVisitState } from '../visitState'
-import { useNarrowPhone } from '../tablet'
+import { useNarrowPhone, useTablet } from '../tablet'
 import { useStore } from '../../store'
 import { NatSquad } from './Country'
 import { NatCampaign } from '../NatCampaign'
@@ -79,6 +79,10 @@ export default function Squad() {
   const [side, setSide] = useVisitState<'club' | 'country'>('side', 'club')
 
   const narrow = useNarrowPhone()
+  // the tablet's room (2.0.0 audit): a Japanese value (£1500万) and its trend
+  // arrow ran 4px past the glass, and the French MAT heading lost 4px; the
+  // phone keeps the widths it was measured at
+  const tablet = useTablet()
   const club = game.clubs[game.userClubId]
   const stars = useMemo(() => starPlayerIds(game, club.id), [game, club.id, game.week])
   // the ledger's denominator, computed once for the whole table (F18)
@@ -180,7 +184,7 @@ export default function Squad() {
       // players average rating gone up when they haven't played")
       { id: 'avr', head: t('squad.colAvR'), width: 42, align: 'right', sort: 'avr', cell: p => { const a = avrOf(p); return a ? a.toFixed(2) : '-' } },
       {
-        id: 'value', head: t('squad.colValue'), width: 64, align: 'right', sort: 'value',
+        id: 'value', head: t('squad.colValue'), width: tablet ? 76 : 64, align: 'right', sort: 'value',
         td: () => ({ style: { fontWeight: 700 } }),
         // the arrow FOLLOWS the figure (owner, v1.1.18) and has a slot on
         // every row, empty or not, so the figures line up (owner, 1.9.4)
@@ -219,7 +223,7 @@ export default function Squad() {
         td: p => ({ className: 'gt-told', onClick: e => { e.stopPropagation(); setPickFor(p.id) } }),
         cell: p => <span className="gt-status">{t(statusKey(statusOf(game, club, p)))}<span className="gt-caret" aria-hidden>▾</span></span>,
       },
-      { id: 'apps', head: t('squad.colAp'), width: 30, align: 'right', sort: 'apps', td: () => ({ style: { fontWeight: 700 } }), cell: p => ledgerOf(p).actual },
+      { id: 'apps', head: t('squad.colAp'), width: tablet ? 38 : 30, align: 'right', sort: 'apps', td: () => ({ style: { fontWeight: 700 } }), cell: p => ledgerOf(p).actual },
       // 50, NOT 34 (owner, 1.9.5): the Afrikaans VERWAG and Italian ATTESE are
       // the words, so the column fits them rather than the words being cut
       { id: 'due', head: t('squad.colDue'), width: 50, align: 'right', td: p => ({ style: { color: ledgerOf(p).gap < -2 ? 'var(--danger)' : undefined } }), cell: p => ledgerOf(p).expected },
@@ -291,10 +295,10 @@ export default function Squad() {
             on General Info. */}
         {/* Depth has moved to the Team Report (owner, round 4), where the
             other squad-wide reading lives */}
-        {(['selection', 'general', 'stats', 'gametime', 'contracts'] as View[]).map(v => (
-          <button key={v} className={view === v ? 'active' : ''} onClick={() => setView(v)}>
+        {(['selection', 'general', 'stats', 'contracts'] as View[]).map(v => (
+          <button key={v} className={view === v || (v === 'stats' && view === 'gametime') ? 'active' : ''} onClick={() => setView(v)}>
             {t(v === 'selection' ? 'squad.tabSelection' : v === 'general' ? 'squad.tabGeneral'
-              : v === 'stats' ? 'squad.tabStats' : v === 'gametime' ? 'squad.tabGameTime' : 'squad.tabContracts')}
+              : v === 'stats' ? 'squad.tabStats' : 'squad.tabContracts')}
           </button>
         ))}
         {/* The squad summary used to sit here, sharing the tab row's spare
@@ -311,7 +315,8 @@ export default function Squad() {
           taken. This is the same count every signing reads (seniorsOf). */}
       {(() => {
         const club = game.clubs[game.userClubId]
-        if (!club) return null
+        // not over the team sheet, which opens on the XV (2.0.0)
+        if (!club || view === 'selection') return null
         const n = seniorsOf(game, club)
         return (
           <div className="meta" data-senior-places={n} style={{ padding: '6px 12px 0', fontWeight: 600, color: n >= SQUAD_LIMIT ? 'var(--gold)' : undefined }}>
@@ -321,6 +326,11 @@ export default function Squad() {
       })()}
       {/* the chips filter the tables; the team sheet pane has no use for them */}
       {view !== 'selection' && <div className="filter-row">
+        {/* game time is the second half of Stats since 2.0.0 */}
+        {(view === 'stats' || view === 'gametime') && (['stats', 'gametime'] as const).map(k => (
+          <button key={k} className="preset-chip" data-stats={k} style={view === k ? undefined : { background: 'var(--surface-2)', color: 'var(--text-secondary)' }}
+            onClick={() => setView(k)}>{t(k === 'stats' ? 'squad.chipMatches' : 'squad.tabGameTime')}</button>
+        ))}
         {/* Forwards and Backs are gone (user: "you can remove forwards and backs
             as a sort here"): the list is ordered by shirt number, so 1 to 8 are
             already the forwards and 9 to 15 the backs. The chips filtered a

@@ -42,7 +42,7 @@ const audit = async (sel) => page.evaluate(([sel, W]) => {
   }
 }, [sel, W])
 
-/** a fresh career on `pg`, walked to the Kick Off button */
+/** a fresh career on `pg`, walked to the Kick off button */
 const toKickOff = async (pg, name) => {
   await pg.goto(`${server.origin}/`)
   await pg.waitForSelector('text=RUGBY', { timeout: 15000 })
@@ -51,20 +51,20 @@ const toKickOff = async (pg, name) => {
   await pg.click('text=English Premier Division')
   await pg.waitForSelector('.club-tile')
   await pg.click('.tile >> text=Northampton')
-  await pg.waitForSelector('text=Star Player')
+  await pg.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await pg.click('.action-bar >> text=Confirm')
   await pg.fill('input[placeholder="e.g. A. Gaffer"]', name)
-  await pg.click('.speech-tile >> text=Forward Dominance')
+  await pg.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await pg.click('.action-bar >> text=Confirm')
-  await pg.click('text="Start Career"')
+  await pg.click('text=/^Start career$/i') // sentence case since 2.0.0
   await pg.waitForSelector('.tut-box', { timeout: 15000 })
   await pg.click('.tut-close .btn')
   for (let tap = 0; tap < 8; tap++) {
-    if (await pg.locator('text="Kick Off"').count()) break
+    if (await pg.locator('text="Kick off"').count()) break  // sentence case since 2.0.0
     await pg.click('.continue-btn')
     await pg.waitForTimeout(450)
   }
-  await pg.waitForSelector('text="Kick Off"', { timeout: 20000 })
+  await pg.waitForSelector('text="Kick off"', { timeout: 20000 })  // sentence case since 2.0.0
 }
 
 try {
@@ -75,21 +75,21 @@ try {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Talker')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   for (let tap = 0; tap < 8; tap++) {
-    if (await page.locator('text="Kick Off"').count()) break
+    if (await page.locator('text="Kick off"').count()) break  // sentence case since 2.0.0
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(450)
   }
-  await page.waitForSelector('text="Kick Off"', { timeout: 20000 })
-  await page.locator('text="Kick Off"').first().click()
+  await page.waitForSelector('text="Kick off"', { timeout: 20000 })  // sentence case since 2.0.0
+  await page.locator('text="Kick off"').first().click()  // sentence case since 2.0.0
 
   // ---- 1. the room before the talk
   await page.locator('.talk-modal').waitFor({ timeout: 5000 })
@@ -108,8 +108,8 @@ try {
   // ---- 2. give it, and see how every man took it
   await page.click('.talk-modal .speech-tile >> text=I believe in you'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
   try {
-    await page.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
+    await page.locator('text="Take the field"').waitFor({ timeout: 2500 })  // sentence case since 2.0.0
+    await page.click('text="Take the field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})  // sentence case since 2.0.0
   } catch { /* clean sheet */ }
   await page.waitForSelector('.scoreboard', { timeout: 20000 })
   await page.evaluate(() => {
@@ -149,8 +149,8 @@ try {
     }
     await page.waitForTimeout(250)
   }
-  await page.waitForSelector('text=Start Second Half', { timeout: 15000 })
-  const htBtns = page.locator('.panel-area .card >> .fact-label:has-text("Team Talk") + div button')
+  await page.waitForSelector('text=Start second half', { timeout: 15000 })  // sentence case since 2.0.0
+  const htBtns = page.locator('.panel-area .card >> .fact-label:has-text("Team talk") + div button')  // sentence case since 2.0.0
   const labels = await htBtns.allInnerTexts()
   console.log(`  half-time tones: ${labels.join(' | ')}`)
   ok(labels.length === 6, `six half-time tones (${labels.length})`)
@@ -186,12 +186,12 @@ try {
     const fx = g.fixtures.filter(f => !f.played && (f.homeId === uc || f.awayId === uc)).sort((a, b) => a.week - b.week)[0]
     if (fx && fx.compId === 'fr') fx.compId = g.clubs[uc].leagueId
   })
-  await p2.locator('text="Kick Off"').first().click()
+  await p2.locator('text="Kick off"').first().click()  // sentence case since 2.0.0
   await p2.locator('.talk-modal').waitFor({ timeout: 5000 })
   await p2.click('.talk-modal >> text=Say nothing. Straight out.')
   try {
-    await p2.locator('text="Take the Field"').waitFor({ timeout: 2500 })
-    await p2.click('text="Take the Field"')
+    await p2.locator('text="Take the field"').waitFor({ timeout: 2500 })  // sentence case since 2.0.0
+    await p2.click('text="Take the field"')  // sentence case since 2.0.0
   } catch { /* clean sheet */ }
   await p2.waitForSelector('.scoreboard', { timeout: 20000 })
   await p2.evaluate(() => {

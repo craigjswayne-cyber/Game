@@ -100,12 +100,12 @@ async function newCareer(name) {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Northampton')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', name)
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
 }
 
 try {
@@ -136,7 +136,7 @@ try {
   check(true, 'and the close button does')
 
   // ---------- A2 part two: it can be opened again ----------
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.waitForSelector('.submenu')
   await page.click('.submenu-item >> text=How to play')
   await page.waitForSelector('.tut-box', { timeout: 5000 })
@@ -175,8 +175,7 @@ try {
   })
   check(!covered, 'and nothing full-screen is sitting on top of the game')
   await shot('03-portrait')
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"')
+  await page.click('.bottom-nav button[title="Team"]')
   await page.waitForSelector('.dtable', { timeout: 8000 })
   check(true, 'and the game answers taps in portrait straight away')
   await shot('04-portrait-playing')
@@ -227,7 +226,7 @@ try {
   for (let i = 0; i < 60 && idle < 8; i++) {
     const label = (await page.textContent('.continue-btn').catch(() => '')) ?? ''
     if (/Matchday/i.test(label)) { reachedMatch = true; break }
-    const reader = page.locator('button', { hasText: /Next Story|On to the Week/ }).first()
+    const reader = page.locator('button', { hasText: /Next story|On to the week/ }).first()  // sentence case since 2.0.0
     const before = await weekNow()
     if (await reader.count()) await reader.click().catch(() => {})
     else await page.click('.continue-btn').catch(() => {})
@@ -238,7 +237,7 @@ try {
   const weekBefore = await weekNow()
   await page.click('.continue-btn')          // into the pre-match hub
   await page.waitForTimeout(350)
-  await page.click('.continue-btn')          // Kick Off: opens the dressing room
+  await page.click('.continue-btn')          // Kick off: opens the dressing room
   await page.waitForSelector('.talk-modal', { timeout: 8000 })
   // hand it to the assistant so the match resolves in one go
   const chip = page.locator('.preset-chip', { hasText: 'Assistant' }).first()
@@ -261,7 +260,7 @@ try {
   // the ready check only appears when the sheet has warnings on it; same trick
   const twin2 = await page.evaluate(() => {
     const b = [...document.querySelectorAll('button')]
-      .find(x => /Let Him Take It|Take the Field/.test(x.innerText))
+      .find(x => /Let him take it|Take the field/.test(x.innerText))  // sentence case since 2.0.0
     if (!b) return 'no ready check'
     b.click()
     b.click()
@@ -282,7 +281,7 @@ try {
   console.log(`  .. the room's reaction: ${twinHeard}`)
   await page.waitForTimeout(1200)
   // FROM 1.8.15 INSTANT RESULT STOPS AT THE FULL-TIME CARD, and the week turns
-  // on Continue to Results - the same twin tap, on the button that turns it
+  // on Continue to results - the same twin tap, on the button that turns it
   const twin3 = await page.evaluate(() => {
     const b = document.querySelector('.ft-continue')
     if (!b) return 'no full-time card'
@@ -324,7 +323,7 @@ try {
   // Continue goes to the dressing room rather than writing a save, and this is
   // the second place a failed write used to disappear (Saves.doSave awaited
   // saveGame with no catch, so it showed neither a success nor an error).
-  await page.click('.bottom-nav button[title="Manager"]')
+  await page.click('.bottom-nav button[data-group="more"]')
   await page.waitForSelector('.submenu')
   await page.click('.submenu-item >> text=Save / Load Game')
   await page.waitForSelector('text=Save Slots', { timeout: 8000 })
@@ -355,8 +354,8 @@ try {
   check(sacked === 'ok', `the manager can be put out of work for the test (${sacked})`)
   await page.click('.bottom-nav button[title="Home"]').catch(() => {})
   await page.waitForTimeout(300)
-  check(await page.locator('.bottom-nav button[title="Hub"]').count() === 0,
-    'the Hub button goes, because there is no squad behind it')
+  check(await page.locator('.bottom-nav button[title="Team"]').count() === 0,
+    'the Team button goes, because there is no squad behind it')
   check(await page.locator('.bottom-nav button[title="Jobs"]').count() === 1,
     'and a Jobs button takes its place')
   const homeInk = (await page.textContent('.content').catch(() => '')) ?? ''
@@ -367,7 +366,7 @@ try {
   await page.waitForTimeout(300)
   const jobInk = (await page.textContent('.content').catch(() => '')) ?? ''
   check(jobInk.trim().length > 12, `the Job Centre renders (${jobInk.trim().length} chars)`)
-  for (const group of ['Manager', 'World']) {
+  for (const group of ['More']) {
     await page.click(`.bottom-nav button[title="${group}"]`).catch(() => {})
     const items = await page.locator('.submenu-item').count()
     check(items > 0, `${group} still opens with ${items} item(s) for a manager with no club`)
@@ -436,8 +435,8 @@ try {
   check(await page.locator('.continue-tile').count() === 1,
     'opening the game cold stops on the title screen, with Continue offered')
   const titleInk = (await page.textContent('.title-screen').catch(() => '')) ?? ''
-  check(/New Career/.test(titleInk), 'and New Career is on it')
-  check(/Load Career/.test(titleInk), 'and Load Career is on it')
+  check(/New career/i.test(titleInk), 'and New career is on it') // sentence case since 2.0.0 (owner rule, 6 Dec): matched without case
+  check(/Load career/i.test(titleInk), 'and Load career is on it')
   check(await page.locator('.bottom-nav').count() === 0,
     'and it has NOT walked into the save on its own')
   // and Continue is genuinely one tap back in

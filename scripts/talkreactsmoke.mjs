@@ -21,14 +21,14 @@ try {
   await page.waitForSelector('.club-tile'); await page.click('.tile >> text=Northampton')
   await page.waitForSelector('text=Star player'); await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'S'); await page.click('.speech-tile >> text=Forward dominance')
-  await page.click('.action-bar >> text=Confirm'); await page.click('text=/^Start career$/i')
+  await page.click('.action-bar >> text=Confirm'); await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 }); await page.click('.tut-close .btn')
-  for (let i = 0; i < 12 && !(await page.locator('text="Kick Off"').count()); i++) {
-    for (const t of ['text=On to the Week', 'text="Next Story"', '.tut-close .btn']) if (await page.locator(t).count()) await page.click(t).catch(() => {})
+  for (let i = 0; i < 12 && !(await page.locator('text="Kick off"').count()); i++) {  // sentence case since 2.0.0
+    for (const t of ['text=On to the week', 'text="Next story"', '.tut-close .btn']) if (await page.locator(t).count()) await page.click(t).catch(() => {})  // sentence case since 2.0.0
     await page.click('.continue-btn', { timeout: 4000 }).catch(() => {})
     await page.waitForTimeout(500)
   }
-  await page.locator('text="Kick Off"').first().click()
+  await page.locator('text="Kick off"').first().click()  // sentence case since 2.0.0
   await page.locator('.talk-modal').waitFor({ timeout: 5000 })
   const friendly = await page.evaluate(() => { const s = window.rugbyStore.getState(); const g = s.game; const fx = g.fixtures.find(f => !f.played && f.week === g.week && (f.homeId === g.userClubId || f.awayId === g.userClubId)); return fx?.compId === 'fr' })
   await page.click('.talk-modal .mood-fold summary').catch(() => {})
@@ -37,7 +37,7 @@ try {
   if (friendly) ok(moods.length > 0 && !moods.some(m => /nervous|confidence/i.test(m)), `a friendly: nobody nervous (${moods.length} men: ${[...new Set(moods)].join(', ')})`)
   if (dir) await page.screenshot({ path: `${dir}/talk-1-room.png` })
   await page.click('.talk-modal .speech-tile >> text=Calm the nerves')
-  await page.locator('text="Take the Field"').click({ timeout: 2500 }).catch(() => {})
+  await page.locator('text="Take the field"').click({ timeout: 2500 }).catch(() => {})  // sentence case since 2.0.0
   await page.locator('.talk-heard').waitFor({ timeout: 8000 })
   const r = await page.evaluate(() => ({
     verdict: document.querySelector('.talk-heard .talk-verdict')?.textContent ?? '',

@@ -100,32 +100,30 @@ const run = async (size) => {
     await page.click('text=English Premier Division')
     await page.waitForSelector('.club-tile')
     await page.click('.tile >> text=Northampton')
-    await page.waitForSelector('text=Star Player')
+    await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
     await check('wizard: club')
     await page.click('.action-bar >> text=Confirm')
     await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Overlap')
     await check('wizard: manager')
-    await page.click('.speech-tile >> text=Forward Dominance')
+    await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
     await page.click('.action-bar >> text=Confirm')
     await check('wizard: summary')
-    await page.click('text="Start Career"')
+    await page.click('text=/^Start career$/i') // sentence case since 2.0.0
     await page.waitForSelector('.tut-box', { timeout: 15000 })
     await page.click('.tut-close .btn')
     await page.waitForTimeout(400)
     await check('home')
-    await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"')
+  await page.click('.bottom-nav button[title="Team"]')
     await page.waitForSelector('.xv-split')
     await check('team: selection')
-    await page.click('.tab-bar >> text=General Info')
+    await page.click('.tab-bar >> text=Info')
     await page.waitForTimeout(300)
     await check('squad')
-    await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Tactics')
+    await page.click('.bottom-nav button[title="Tactics"]')
     await page.waitForSelector('.form-pitch')
     await check('tactics: roles')
     for (const [item, label] of [['Team Report', 'team report'], ['Finances', 'finances'], ['Club Infrastructure', 'infrastructure']]) {
-      await page.click('.bottom-nav button[title="Hub"]')
+      await page.click('.bottom-nav button[data-group="more"]')
       await page.click(`.submenu-item >> text=${item}`)
       await check(label)
     }
@@ -134,12 +132,12 @@ const run = async (size) => {
     // seconds for a button several days out, which is why all three sizes
     // stopped short of the two match-day views.
     for (let tap = 0; tap < 10; tap++) {
-      if (await page.locator('text="Kick Off"').count()) break
+      if (await page.locator('text="Kick off"').count()) break  // sentence case since 2.0.0
       if (!(await page.locator('.continue-btn').count())) break
       await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
       await page.waitForTimeout(450)
     }
-    await page.waitForSelector('text=Kick Off', { timeout: 20000 })
+    await page.waitForSelector('text=Kick off', { timeout: 20000 })  // sentence case since 2.0.0
     await check('match day')       // with the dressing room open, as it arrives
     await clearTalk()
     await check('match day: team sheet')

@@ -227,7 +227,19 @@ export const saveQueue = (() => {
      *  lets the platform finish it. */
     flushSync() {
       if (timer) { clearTimeout(timer); timer = null }
-      if (dirty || inFlight) void run()
+      if (!dirty) return
+      if (!inFlight) { void run(); return }
+      // A WRITE ALREADY GOING (2.0.0, reload fix). run() would wait for it in
+      // JavaScript and only then start the write carrying the last change, a
+      // task or two later, by which time a phone putting the app away may have
+      // frozen the page. The database already keeps order for us: readwrite
+      // transactions on the same store commit in the order they were created,
+      // so this one is created now, while the page may still run, and lands
+      // after the one in flight. write() takes the dirty mark with it.
+      const prior = inFlight
+      const mine = Promise.all([prior, write()]).then(() => {})
+      inFlight = mine
+      void mine.finally(() => { if (inFlight === mine) inFlight = null })
     },
   }
 })()

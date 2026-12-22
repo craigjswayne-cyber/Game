@@ -10,6 +10,7 @@ import { nationName } from '../nations'
 import { mulberry32 } from '../rng'
 import { seatsFor, splitFor, type BenchSplit } from '../bench'
 import { frontRowCover } from './referee'
+import type { UnitsMemo } from './side'
 import { clubCoaching } from './coaching'
 
 /**
@@ -315,7 +316,10 @@ const avg = (ns: number[]) => ns.length ? ns.reduce((a, b) => a + b, 0) / ns.len
  *  engine's calibration stands */
 const UNIT_NORM = { breakdown: 0.98818, attack: 1.02380, defence: 1.05597 }
 
-export function teamUnits(state: GameState, lineup: (number | null)[], day?: { fxId: number; big: boolean; chemToday?: Set<string>; talk?: Map<number, number> }): Units {
+export function teamUnits(state: GameState, lineup: (number | null)[], day?: { fxId: number; big: boolean; chemToday?: Set<string>; talk?: Map<number, number>; memo?: UnitsMemo }): Units {
+  // a live rebuild's memo (side.ts UnitsMemo): only ever handed in for the
+  // talk and the day it was filled under (field.ts recomputeSideUnits)
+  const memo = day?.memo
   const xv = lineup.slice(0, 15).map(id => (id != null ? state.players[id] : null))
   const P = (i: number) => xv[i]
   // THE MATCH-DAY WOBBLE (25D-2). With `day` set - only ever by the live sim,
@@ -379,6 +383,10 @@ export function teamUnits(state: GameState, lineup: (number | null)[], day?: { f
   for (let i = 0; i < 15; i++) {
     const p = P(i)
     if (!p) continue
+    gapC[i] = gaps.includes(i)
+    const mk = p.id * 16 + i
+    const kept = memo?.shirt.get(mk)
+    if (kept) { fitC[i] = kept[0]; frmC[i] = kept[1]; shpC[i] = kept[2]; dfC[i] = kept[3]; posC[i] = kept[4]; continue }
     // CONDITION COSTS LESS OF A MAN'S CRAFT (1.8.14). At 0.75 + 0.25 a squad at
     // 80% condition lost 21 points of win rate on this term and the energy
     // tank together - more than tactics, morale and staff combined, which made
@@ -396,7 +404,7 @@ export function teamUnits(state: GameState, lineup: (number | null)[], day?: { f
     shpC[i] = 0.945 + 0.055 * ((p.sharp ?? 70) / 100)
     dfC[i] = df(p)
     posC[i] = posF(p, i)
-    gapC[i] = gaps.includes(i)
+    memo?.shirt.set(mk, [fitC[i], frmC[i], shpC[i], dfC[i], posC[i]])
   }
   const at = (i: number, k: keyof Player['a'], spec = false) => {
     const p = P(i)
@@ -436,8 +444,13 @@ export function teamUnits(state: GameState, lineup: (number | null)[], day?: { f
     const games = (i: number, j: number) => {
       const a = lineup[i], b = lineup[j]
       if (a == null || b == null) return 0
+      const nk = a < b ? a * 67108864 + b : b * 67108864 + a
+      const kept = memo?.chem.get(nk)
+      if (kept !== undefined) return kept
       const k = chemKey(a, b)
-      return (state.chem![k] ?? 0) - (day?.chemToday?.has(k) ? 1 : 0)
+      const n = (state.chem![k] ?? 0) - (day?.chemToday?.has(k) ? 1 : 0)
+      memo?.chem.set(nk, n)
+      return n
     }
     const f = (g: number) => (g >= 50 ? 0.03 : g >= 25 ? 0.02 : g >= 10 ? 0.01 : 0)
     scrum *= 1 + (f(games(0, 1)) + f(games(1, 2))) / 2

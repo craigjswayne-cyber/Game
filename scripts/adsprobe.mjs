@@ -147,11 +147,11 @@ const startCareer = async (page) => {
   await page.click('text=English Premier Division')
   await page.waitForSelector('.club-tile')
   await page.click('.tile >> text=Leicester')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')
@@ -228,7 +228,7 @@ try {
 
     // the real slide-out club menu, opened the way a player opens it. On
     // 5 Sep this one was missed and the advert sat over its bottom rows.
-    await page.locator('.bottom-nav button').nth(2).click()
+    await page.locator('.bottom-nav button[data-group="more"]').click()
     await page.waitForSelector('.submenu-veil')
     await settle(page, 400)
     ok((await lastBanner(page)) === 'hideBanner' && (await inset(page)) === '50px', 'the slide-out club menu is not sat on by the advert (and the room is held)')
@@ -289,8 +289,8 @@ try {
       const moved = a.filter((x, i) => x !== b[i])
       ok(a.length === b.length && moved.length === 0, `${what}: ${a.length} boxes, none moved in the next second${moved.length ? ` (moved: ${moved.slice(0, 3).join(' ; ')})` : ''}`)
     }
-    for (const [n, name] of [[2, 'Hub'], [3, 'Manager'], [4, 'World']]) {
-      await page.locator('.bottom-nav button').nth(n).click()
+    for (const [n, name] of [[4, 'More']]) {
+      await page.locator('.bottom-nav button[data-group="more"]').click()
       await page.waitForSelector('.submenu-item')
       await still(`the ${name} menu`)
       ok((await lastBanner(page)) === 'hideBanner', `and the banner stepped aside for the ${name} menu`)
@@ -505,7 +505,7 @@ try {
 
   // ---- 5e. an advert that lands after its slot has gone -------------------
   // Owner, 1.8.8: a banner over the foot of the full-time screen, over
-  // "Continue to Results". The match slot is up only under a highlight; one
+  // "Continue to results". The match slot is up only under a highlight; one
   // asked for in the last highlight of a match can finish loading after the
   // final whistle has taken the slot down. It must be put away again, and the
   // page must not make room for it.

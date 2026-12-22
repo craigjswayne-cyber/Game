@@ -101,18 +101,17 @@ try {
 
   await page.click('.action-bar >> text=Confirm')
   await page.waitForSelector('.speech-tile')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.waitForTimeout(300)
   await check('coaching philosophy tile', '.speech-tile')
 
   // the live dressing room uses the same family, so it comes along for free
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Pick')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Tactics')
+  await page.click('.bottom-nav button[title="Tactics"]')
   await page.waitForSelector('.tab-bar')
   await page.waitForTimeout(400)
   const tabs = await compare(page, '.tab-bar button')

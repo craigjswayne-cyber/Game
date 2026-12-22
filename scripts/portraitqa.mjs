@@ -177,43 +177,39 @@ try {
     return t
   }
   await trailAt('after picking a club')
-  await page.waitForSelector('text=Star Player')
+  await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Portrait')
-  await page.click('.speech-tile >> text=Forward Dominance')
+  await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
   await page.click('.action-bar >> text=Confirm')
   const finalTrail = await trailAt('on the summary')
   ok(finalTrail.some(c => /Northampton/i.test(c.text)),
     `the club is named in full on the last step (${finalTrail.map(c => c.text).join(' | ')})`)
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav', { timeout: 15000 })
   await report('home')
 
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.waitForSelector('.submenu-item', { timeout: 8000 })
-  await report('hub menu')
-  await page.click('.submenu-item >> text="Team"')
+  await page.click('.bottom-nav button[title="Team"]')
   await page.waitForSelector('.xv-split', { timeout: 8000 })
   await report('team: selection')
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Tactics')
+  await page.click('.bottom-nav button[title="Tactics"]')
   await page.waitForSelector('.form-pitch', { timeout: 8000 })
   await report('tactics: pitch')
 
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Fixtures & Results')
+  await page.click('.bottom-nav button[data-group="more"]')
+  await page.click('.submenu-item >> text=Fixtures & results')  // sentence case since 2.0.0
   await page.waitForTimeout(500)
   await report('fixtures')
 
   // ---- THE LOUDEST BUTTON ON THE SCREEN, WHEREVER IT IS DRAWN --------------
   //
-  // Owner, v1.1.13, of Match Day: "kick off is still left?" - and it was.
+  // Owner, v1.1.13, of Match day: "kick off is still left?" - and it was.
   //
   // Portrait wraps the masthead onto two rows, and the rules that stretch the
   // control across row two only ever reached the APP masthead, whose moon and
-  // Continue sit inside a .mast-ctl group. Match Day builds its own masthead
+  // Continue sit inside a .mast-ctl group. Match day builds its own masthead
   // with the button as a direct child of the row, so it wrapped at its natural
   // width and sat hard against the left edge while every other screen's
   // Continue ran the full width. Two screens, one control, two places for the
@@ -253,7 +249,7 @@ try {
   // most likely thing to be truncated on 412px. Measured like any other page.
   let sawBulletin = false
   for (let tap = 0; tap < 8 && !sawBulletin; tap++) {
-    if (await page.locator('text=Kick Off').count()) break
+    if (await page.locator('text=Kick off').count()) break  // sentence case since 2.0.0
     await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
     await page.waitForTimeout(450)
     const head = await page.evaluate(() => {
@@ -300,8 +296,8 @@ try {
   ok(mh.h <= 118, `the whole masthead is two rows, not four (${mh.h}px)`)
 
   // ---- the transfer filters on one line
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Transfer Centre')
+  await page.click('.bottom-nav button[data-group="more"]')
+  await page.click('.submenu-item >> text=Transfer centre')  // sentence case since 2.0.0
   await page.waitForSelector('.filter-line', { timeout: 8000 })
   const fr = await page.evaluate(() => {
     const rows = [...document.querySelectorAll('.filter-line')].map(row => {
@@ -324,6 +320,7 @@ try {
     ok(row.spread <= 2, `all on one line (${row.spread}px spread)`)
     ok(row.clipped.length === 0, `no filter label is clipped by its own box${row.clipped.length ? ` [${row.clipped.join(', ')}]` : ''}`)
   }
+  // TWO since 2.0.0: the View menu moved into the filter sheet.
   // ONE ROW OF 3 since 1.8.0. It was 2 then 5 from v1.1.14, when the
   // Interested filter joined the second row; then the owner circled the four
   // rows of filters and view chips: "tidy this section up. Make it so its a
@@ -331,7 +328,7 @@ try {
   // button and the View menu stay; everything else is in the sheet, checked
   // below. The count is pinned so a control cannot creep back onto the page
   // without somebody checking it still fits.
-  ok(fr.length === 1 && fr[0].n === 3, `one row of filters, 3 controls (${fr.map(r => r.n).join('+')})`)
+  ok(fr.length === 1 && fr[0].n === 2, `one row of filters, 2 controls (${fr.map(r => r.n).join('+')})`)
   await page.click('.filter-btn')
   await page.waitForSelector('.filter-sheet', { timeout: 4000 })
   const sheet = await page.evaluate(() => {
@@ -360,13 +357,13 @@ try {
   // names so not at the top - same for stats, game time, contracts"). Measured
   // as a rule rather than a screenshot: no heading may sit below the first row
   // of the body, on any of the five views.
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text="Team"')
+  await page.click('.bottom-nav button[title="Team"]')
   await page.waitForSelector('.tab-bar', { timeout: 8000 })
   // 'Selection' is the team sheet pane (25B) - it has no thead, so the
   // heading law skips it and the four tables carry the check
-  for (const view of ['Selection', 'General Info', 'Stats', 'Game Time', 'Contracts']) {
-    await page.click(`.tab-bar >> text=${view}`)
+  for (const view of ['Selection', 'Info', 'Stats', 'Game Time', 'Contracts']) {
+    if (view === 'Game Time') { await page.click('.tab-bar >> text=Stats'); await page.click('[data-stats="gametime"]') }
+    else await page.click(`.tab-bar >> text=${view}`)
     await page.waitForTimeout(300)
     const t = await page.evaluate(() => {
       const th = document.querySelector('.dtable thead th')
@@ -410,8 +407,8 @@ try {
   await report('squad: contracts')
 
   // ---- the score column has one axis
-  await page.click('.bottom-nav button[title="Hub"]')
-  await page.click('.submenu-item >> text=Fixtures & Results')
+  await page.click('.bottom-nav button[data-group="more"]')
+  await page.click('.submenu-item >> text=Fixtures & results')  // sentence case since 2.0.0
   await page.waitForTimeout(400)
   const sc = await page.evaluate(() => {
     const d = [...document.querySelectorAll('.rs-d')]

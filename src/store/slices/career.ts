@@ -14,9 +14,13 @@ import { loadGame, putResume } from '../../game/save'
 import { noteUse } from '../../game/usage'
 import type { GetState, NavEntry, SetState, Store } from '../types'
 
+/** how long a reload waits for its career before the title is offered instead */
+const RESTORE_WAIT_MS = 10_000
+
 export const careerSlice = (set: SetState, get: GetState) => ({
   game: null,
   tick: 0,
+  restoring: false,
   saveSlot: 'slot1',
 
   saveFail: 0,
@@ -155,13 +159,27 @@ export const careerSlice = (set: SetState, get: GetState) => ({
     if (!sameSession()) return false
     const where = readWhere()
     if (!where) return false
+    // DECIDED BEFORE ANYTHING CAN BE PRESSED (2.0.0, reload fix). main.tsx
+    // calls this at boot, before the first render, so the flag is up before React draws
+    // anything, and App shows the boot splash, not the title, until it drops.
+    // A database that never answers (an iOS WebView can leave an open()
+    // hanging) gives up after RESTORE_WAIT_MS: the title comes up, its
+    // Continue still opens the career, and a read that lands later is dropped
+    // rather than thrown over whatever the manager has started since.
+    set({ restoring: true })
+    let late = false
+    const timer = setTimeout(() => { late = true; set({ restoring: false }) }, RESTORE_WAIT_MS)
     const g = await loadGame(where.slot).catch(() => null)
-    if (!g) return false
+    clearTimeout(timer)
+    if (late || !g || get().game) {
+      if (!late) set({ restoring: false })
+      return false
+    }
     // ON HOME, like every other way in (round 5): the bookmark now only says
     // which career, not which screen
     const nav: NavEntry[] = [{ screen: 'home' }]
     noteWhere(where.slot, nav)
-    set({ game: g, saveSlot: where.slot, nav, tick: get().tick + 1, resuming: true })
+    set({ game: g, saveSlot: where.slot, nav, tick: get().tick + 1, resuming: true, restoring: false })
     // AND THE MATCH HE WAS WATCHING. A refresh mid-match used to drop the manager
     // back into the week with the game gone; the record written at kick-off lets it
     // be played back to the same minute (game/resume.ts).

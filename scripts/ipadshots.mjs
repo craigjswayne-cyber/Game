@@ -27,12 +27,12 @@ await page.click('text=New Career')
 await page.click('text=English Premier Division')
 await page.waitForSelector('.club-tile')
 await page.click('.tile >> text=Northampton')
-await page.waitForSelector('text=Star Player')
+await page.waitForSelector('text=Star player')  // sentence case since 2.0.0
 await page.click('.action-bar >> text=Confirm')
 await page.fill('input[placeholder="e.g. A. Gaffer"]', 'A. Manager')
-await page.click('.speech-tile >> text=Forward Dominance')
+await page.click('.speech-tile >> text=Forward dominance')  // sentence case since 2.0.0
 await page.click('.action-bar >> text=Confirm')
-await page.click('text="Start Career"')
+await page.click('text=/^Start career$/i') // sentence case since 2.0.0
 await page.waitForSelector('.tut-box', { timeout: 15000 })
 await page.click('.tut-close .btn')
 await page.waitForSelector('.bottom-nav', { timeout: 15000 })
@@ -40,27 +40,26 @@ await shot('home')
 await page.click('.bottom-nav button[title="News"]')
 await page.waitForSelector('.reader')
 await shot('inbox')
-await page.click('.bottom-nav button[title="Hub"]')
-await page.click('.submenu-item >> text="Team"')
+await page.click('.bottom-nav button[title="Team"]')
 await page.waitForSelector('.xv-split')
 await shot('team')
-await page.click('.bottom-nav button[title="Hub"]')
-await page.click('.submenu-item >> text=Transfer Centre')
+await page.click('.bottom-nav button[data-group="more"]')
+await page.click('.submenu-item >> text=Transfer centre')  // sentence case since 2.0.0
 await page.waitForSelector('.filter-line')
 await shot('transfers')
 await page.click('.bottom-nav button[title="Home"]').catch(() => {})
 for (let tap = 0; tap < 8; tap++) {
-  if (await page.locator('text="Kick Off"').count()) break
+  if (await page.locator('text="Kick off"').count()) break  // sentence case since 2.0.0
   await page.click('.continue-btn', { timeout: 5000 }).catch(() => {})
   await page.waitForTimeout(450)
 }
-await page.locator('text="Kick Off"').first().click()
+await page.locator('text="Kick off"').first().click()  // sentence case since 2.0.0
 await page.locator('.talk-modal').waitFor({ timeout: 5000 })
 await page.click('.talk-modal .speech-tile >> nth=0'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {})
-try { await page.locator('text="Take the Field"').waitFor({ timeout: 2500 }); await page.click('text="Take the Field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch { /* clean sheet */ }
+try { await page.locator('text="Take the field"').waitFor({ timeout: 2500 }); await page.click('text="Take the field"'); await page.locator('.talk-heard .btn.gold').click({ timeout: 1500 }).catch(() => {}) } catch { /* clean sheet */ }  // sentence case since 2.0.0
 await page.waitForSelector('.scoreboard', { timeout: 20000 })
 await page.waitForTimeout(9000)
-for (let k = 0; k < 3 && await page.locator('text=Take the Points').count(); k++) { await page.click('text=Take the Points'); await page.waitForTimeout(2500) }
+for (let k = 0; k < 3 && await page.locator('text=Take the points').count(); k++) { await page.click('text=Take the points'); await page.waitForTimeout(2500) }  // sentence case since 2.0.0
 await shot('match')
 
 await browser.close()
