@@ -40,9 +40,10 @@ page.setDefaultTimeout(4000)
 // page underneath training and staff")
 // 2.0.0: Team and Tactics have their own bar buttons; the club's pages sit in
 // the Club section of the More sheet, in the order managers reach for them.
+// sentence case since 2.0.0
 const WANT = [
-  'Fixtures & Results', 'Transfer Centre', 'Finances', 'Training & Staff', 'Medical Centre',
-  'Scouting', 'Academy', 'Club Infrastructure', 'Club Information', 'Team Report',
+  'Fixtures & results', 'Transfer centre', 'Finances', 'Training & staff', 'Medical centre',
+  'Scouting', 'Academy', 'Club infrastructure', 'Club information', 'Team report',
 ]
 
 try {
