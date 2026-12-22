@@ -115,7 +115,7 @@ console.log(`    Extended  ${avg(per.ext).toFixed(2)} a match  (matches with 0..
 console.log(`              by kind: ${Object.entries(kinds).map(([k, v]) => `${k} ${(v / n).toFixed(2)}`).join(', ')}`)
 console.log(`    Key       ${avg(per.key).toFixed(2)} a match  (matches with 0..6+: ${dist(per.key)})`)
 console.log(`              by kind: ${Object.entries(kindsKey).map(([k, v]) => `${k} ${(v / n).toFixed(2)}`).join(', ')}`)
-console.log(`    costly knock-ons (Extended only) ${avg(per.knock).toFixed(2)} a match, ${per.knock.reduce((s, x) => s + x, 0)} in all`)
+console.log(`    costly knock-ons (Extended; Key only in a tight finish) ${avg(per.knock).toFixed(2)} a match, ${per.knock.reduce((s, x) => s + x, 0)} in all`)
 console.log(`    Big moments ticker stops on them: Extended ${avg(per.tickerExt).toFixed(2)}, Key ${avg(per.tickerKey).toFixed(2)} a match`)
 console.log(`    every clip at Extended: ${(clipsExtBefore / n).toFixed(2)} a match with the switch off, ${(clipsExtAfter / n).toFixed(2)} on`)
 ok(avg(per.ext) >= 1 && avg(per.ext) <= 3, `Extended shows about 1 to 3 of the defence's moments a match (${avg(per.ext).toFixed(2)})`)

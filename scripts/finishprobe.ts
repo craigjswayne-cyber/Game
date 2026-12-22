@@ -112,4 +112,4 @@ ok(momentHold(true) > momentHold(false), `each moment in the finish holds ${mome
   ok(skipStop(12, 20, tense) === 20, 'and from inside it goes on (after the second tap)')
   ok(skipStop(3, 8, tense) === 8, 'and with no finish ahead goes to the break')
 }
-done()
+done('FINISH PROBE', '2.0 tells a tight finish at least as fully as 1.9.22, and slower on every speed')
