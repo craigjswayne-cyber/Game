@@ -432,3 +432,7 @@
 /* the 8 and the 9 sit close on the spots; on the board's bigger shirts the
    N8 tag touched the 9's collar, so the scrum-half steps back a little */
 @media (orientation: portrait) { .roles-board .form-chip:nth-child(9) { top: calc(var(--fy) + 16px); } }
+/* 320 ACROSS (the smallest phone geosweep holds us to): the 44px shirts made each
+   chip 72px tall, and the 12's chip came down over the fly-half's middle, so the
+   10 was a 43px target. Smaller shirts there give the 10 its 44px back. */
+@media (orientation: portrait) and (max-width: 359px) { .roles-board .form-chip .fc-kit svg { width: 28px; } }
