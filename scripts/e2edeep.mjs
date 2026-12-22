@@ -116,7 +116,7 @@ try {
 
   await page.click('.bottom-nav button[title="Hub"]')
   await page.click('.submenu-item >> text=Transfer Centre')
-  await page.click('.tab-bar >> text=Scouting')
+  await page.click('.xfer-scouting') // the Scouting tab is a door to the one Scouting page now (page audit, 21 Dec)
   await page.waitForSelector('.section-title >> text=Scouting', { timeout: 10000 }) // the heading is t('transfers.commissionedSearch'), which reads "Scouting" now
   await shot('deep-08-scout-report')
 

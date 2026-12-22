@@ -180,3 +180,13 @@ html.still .tl, html.still .tl-nudge, html.still .tl.nudge { animation: none; }
 :where(html.wide) .tl { padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
 :where(html.wide) .tl-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
 :where(html.wide) .tl-side { display: grid; gap: 8px; min-width: 0; align-content: start; }
+
+/* THE MATCH FLOW ON THE SHEETS (2.0.0, tablet on its side; flow.ts, screen.ts flowPanel):
+   the strip with its minutes and the sides, then possession and tackles so far */
+.fp { display: grid; gap: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px solid var(--glass-line); }
+.fp-rows { display: grid; gap: 8px; }
+.fp-row { display: grid; grid-template-columns: 3.2em 1fr 3.2em; align-items: center; row-gap: 4px; font-size: .875rem; }
+.fp-row b { font: 700 1rem var(--display); font-variant-numeric: tabular-nums; }
+.fp-row b:last-of-type { text-align: right; }
+.fp-row span { text-align: center; font: 700 .6875rem var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); }
+.fp-row i { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--h) var(--w), var(--a) var(--w)); }

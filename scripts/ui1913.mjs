@@ -149,7 +149,7 @@ try {
   await go('fixtures', 'stats')
   await page.waitForTimeout(400)
   const st22 = await text()
-  ok(/Your Season in the 22/.test(st22) && /2\.5/.test(st22) && /1\.6/.test(st22), 'the Stats tab shows your season in the 22 against your opponents')
+  ok(/Your season in the 22/i.test(st22) && /2\.5/.test(st22) && /1\.6/.test(st22), 'the Stats tab shows your season in the 22 against your opponents')
 
   // 5. the physio's report
   await game(() => {
