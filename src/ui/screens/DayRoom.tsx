@@ -345,7 +345,7 @@ function WednesdayBlocks() {
                 {topKid.clubId ? <span className="muted"> ({teamShort(game, topKid.clubId)})</span> : null}
               </div>
             )}
-            <button className="btn ghost block" style={{ marginTop: 8 }} onClick={() => go('agency')}>
+            <button className="btn ghost block" style={{ marginTop: 8 }} onClick={() => go('scouting', 'seniors')}>
               {t('dayroom.agencyBtn')}
             </button>
           </div>

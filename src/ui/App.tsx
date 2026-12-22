@@ -97,7 +97,6 @@ const Annual = lazyScreen(() => import('./screens/Annual'))
 const DreamTeam = lazyScreen(() => import('./screens/DreamTeam'))
 const WeekResults = lazyScreen(() => import('./screens/WeekResults'))
 const SeasonReview = lazyScreen(() => import('./screens/SeasonReview'))
-const Agency = lazyScreen(() => import('./screens/Agency'))
 const Country = lazyScreen(() => import('./screens/Country'))
 const Infrastructure = lazyScreen(() => import('./screens/Infrastructure'))
 const Academy = lazyScreen(() => import('./screens/Academy'))
@@ -686,7 +685,8 @@ export default function App() {
     : otherClub ? otherClub.name
     // the season review's own header was a second masthead under this one
     : cur.screen === 'seasonreview' && game.review ? t('legacy.srTitle', { label: seasonLabel(game.review.season) })
-    : TITLES.includes(cur.screen) ? t(`titles.${cur.screen}`)
+    // the old Scouting Agency route is the Scouting page's rankings tab
+    : TITLES.includes(cur.screen) ? t(`titles.${cur.screen === 'agency' ? 'scouting' : cur.screen}`)
     // the Academy was the one screen off the Hub with a blank masthead (UI QA,
     // 1.8.0): it borrows the menu's own word rather than a new key per language
     : cur.screen === 'academy' ? t('groups.academy') : ''
@@ -703,7 +703,8 @@ export default function App() {
       case 'tables': return <Tables initial={cur.param as string | undefined} />
       case 'transfers': return <Transfers />
       case 'training': return <Training />
-      case 'scouting': return <Scouting initial={typeof cur.param === 'number' ? cur.param : undefined} />
+      case 'scouting': return <Scouting initial={typeof cur.param === 'number' ? cur.param : undefined}
+        tab={cur.param === 'seniors' || cur.param === 'kids' ? cur.param : undefined} />
       case 'finances': return <Finances />
       case 'club': return <ClubScreen clubId={(cur.param as string) ?? game.userClubId} />
       case 'press': return <Press />
@@ -730,7 +731,9 @@ export default function App() {
       case 'dreamteam': return <DreamTeam />
       case 'results': return <WeekResults param={cur.param as string} />
       case 'seasonreview': return <SeasonReview />
-      case 'agency': return <Agency />
+      // the Scouting Agency's rankings are a tab of the one Scouting page now;
+      // the old route still opens there (DayRoom, saved navigation, probes)
+      case 'agency': return <Scouting tab="seniors" />
       case 'country': return <Country />
       case 'infra': return <Infrastructure />
       case 'academy': return <Academy />
@@ -842,7 +845,8 @@ export default function App() {
         ...(game.natTeam ? [{ ico: <Glyph name="country" />, label: t('groups.country'), screen: 'country' as const }] : []),
         { ico: <Glyph name="nations" />, label: t('groups.nations'), screen: 'nations' },
         { ico: <Glyph name="dreamteam" />, label: t('groups.dreamteam'), screen: 'dreamteam' },
-        { ico: <Glyph name="agency" />, label: t('groups.agency'), screen: 'agency' },
+        // the rankings are a tab of the one Scouting page (owner, 21 Dec)
+        { ico: <Glyph name="agency" />, label: t('groups.agency'), screen: 'scouting', action: () => go('scouting', 'seniors') },
         { ico: <Glyph name="history" />, label: t('groups.history'), screen: 'history' },
       ],
     },
