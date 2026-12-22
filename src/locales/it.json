@@ -2728,7 +2728,7 @@
   "offerMeta": "{weekly}/sett. · {years} · {pct}% del mercato",
   "oneSeason": "1 stagione",
   "seasons": "{n} stagioni",
-  "salaryCap": "Salary cap",
+  "salaryCap": "Tetto salariale",
   "salaryCapSub": "Il tetto della divisione e il margine rimasto",
   "noCap": "Questa divisione non applica un salary cap. Il tuo budget ingaggi è l'unico tetto.",
   "capOf": " su {cap}/sett.",
