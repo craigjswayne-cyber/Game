@@ -124,13 +124,19 @@ async function walk(width, night) {
   await check('infra', () => go('infra'))
   await check('infra-list', () => down(900))
   await check('supporter', () => go('supporter'))
-  await check('squad-general', async () => { await go('squad'); await page.waitForTimeout(300); await page.click('.tab-bar >> text=General') })
+  await check('squad-general', async () => { await go('squad'); await page.waitForTimeout(300); await page.click('.tab-bar >> text=Info') }) // 2.0.0 design: General is Info
   await check('squad-gametime', async () => {
     await page.click('.tab-bar >> text=Stats'); await page.click('[data-stats="gametime"]')
     await page.waitForTimeout(200)
   })
   await check('transfers', () => go('transfers'))
-  await check('transfers-contract', () => page.locator('select:has(option[value="contract"])').selectOption('contract'))
+  // 2.0.0 design: the view picker lives in the filters sheet
+  await check('transfers-contract', async () => {
+    await page.click('.filter-btn')
+    await page.locator('#fs-view').selectOption('contract')
+    await page.locator('.submenu-veil, .veil').first().click({ position: { x: 5, y: 5 } }).catch(() => page.keyboard.press('Escape'))
+    await page.waitForTimeout(250)
+  })
   await check('player', () => go('player', ids.mine))
   await check('player-theirs', () => go('player', ids.theirs))
   await check('settings', () => go('settings'))

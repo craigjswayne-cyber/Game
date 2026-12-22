@@ -32,8 +32,12 @@ try {
   await go(p, 'squad'); await p.waitForTimeout(400)
   const st = await tabs(p)
   ok(!st.some(x => /depth/i.test(x)), `Team tabs have no Depth (${st.join(', ')})`)
-  for (const [name, label] of [['gametime', 'Game Time'], ['contracts', 'Contracts']]) {
-    await p.locator('.content .tab-bar button', { hasText: label }).click()
+  // 2.0.0 design: game time is a view inside Stats, not a tab of its own
+  for (const [name, label] of [['gametime', 'Game time'], ['contracts', 'Contracts']]) {
+    if (name === 'gametime') {
+      await p.locator('.content .tab-bar button', { hasText: 'Stats' }).click()
+      await p.locator('[data-stats="gametime"]').click()
+    } else await p.locator('.content .tab-bar button', { hasText: label }).click()
     await p.waitForTimeout(400)
     await toBottom(p); await p.waitForTimeout(200)
     const foot = await p.evaluate(() => [...document.querySelectorAll('main.content > .meta')].map(e => e.textContent))
