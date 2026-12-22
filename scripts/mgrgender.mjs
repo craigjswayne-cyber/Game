@@ -56,7 +56,7 @@ try {
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Gaffer')
   ok(await page.locator('.pronoun-btn').count() === 2, 'the profile step asks how the press should refer to you')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 20000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav')

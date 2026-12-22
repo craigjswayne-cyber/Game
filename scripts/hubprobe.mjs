@@ -58,7 +58,7 @@ try {
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Hub Probe')
   await page.click('.speech-tile >> text=Forward Dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 20000 })
   await page.click('.tut-close .btn')
   await page.waitForSelector('.bottom-nav', { timeout: 20000 })
@@ -211,7 +211,7 @@ try {
   await page.waitForSelector('.submenu-item', { timeout: 10000 })
   const badgeOf = () => page.evaluate(() => {
     const row = [...document.querySelectorAll('.submenu-item')]
-      .find(el => (el.textContent ?? '').includes('Medical Centre'))
+      .find(el => (el.textContent ?? '').toLowerCase().includes('medical centre')) // sentence case since 2.0.0 (owner rule, 6 Dec): matched without case
     const b = row?.querySelector('.mbadge')
     return b ? Number((b.textContent ?? '0').trim()) || 0 : 0
   })

@@ -174,7 +174,7 @@ try {
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Reload')
   await page.click('.speech-tile >> text=Forward Dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 25000 })
   await page.click('.tut-close .btn')
 

@@ -50,7 +50,7 @@ async function wizard(page, id) {
   await page.fill('#mgr-name', 'Pro Phone')
   await page.click('.speech-tile >> text=/offloading game/i')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text=/^Start career$/i')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForTimeout(1500)
   await page.locator('.tut-close .btn').click({ timeout: 4000 }).catch(() => {})
 }

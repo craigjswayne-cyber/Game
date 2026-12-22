@@ -59,7 +59,7 @@ async function newCareer(page, q = Q) {
   await page.waitForSelector('.club-tile'); await page.click('.tile >> text=Northampton')
   await page.waitForSelector('text=Star player'); await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'S'); await page.click('.speech-tile >> text=Forward dominance')
-  await page.click('.action-bar >> text=Confirm'); await page.click('text=/^Start career$/i')
+  await page.click('.action-bar >> text=Confirm'); await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 }); await page.click('.tut-close .btn')
 }
 async function toKickOff(page) {
@@ -388,7 +388,7 @@ try {
     await tp.waitForSelector('.club-tile'); await tp.click('.tile >> text=Leicester')
     await tp.waitForSelector('text=Star player'); await tp.click('.action-bar >> text=Confirm')
     await tp.fill('input[placeholder="e.g. A. Gaffer"]', 'T'); await tp.click('.speech-tile >> text=Forward dominance')
-    await tp.click('.action-bar >> text=Confirm'); await tp.click('text=/^Start career$/i')
+    await tp.click('.action-bar >> text=Confirm'); await tp.click('text=/^Start career$/i') // sentence case since 2.0.0
     await tp.waitForSelector('.tut-box', { timeout: 15000 }); await tp.click('.tut-close .btn')
     // the England job by hand, and the weeks walked to a Test (scripts/testsheet.mjs)
     await tp.evaluate(() => { const g = window.rugbyStore.getState().game; g.natTeam = 'ENG'; g.natConfidence = 60; g.natRecord = { m: 0, w: 0, d: 0, l: 0 }; window.rugbyStore.getState().touch() })

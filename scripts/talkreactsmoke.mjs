@@ -21,7 +21,7 @@ try {
   await page.waitForSelector('.club-tile'); await page.click('.tile >> text=Northampton')
   await page.waitForSelector('text=Star player'); await page.click('.action-bar >> text=Confirm')
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'S'); await page.click('.speech-tile >> text=Forward dominance')
-  await page.click('.action-bar >> text=Confirm'); await page.click('text=/^Start career$/i')
+  await page.click('.action-bar >> text=Confirm'); await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box', { timeout: 15000 }); await page.click('.tut-close .btn')
   for (let i = 0; i < 12 && !(await page.locator('text="Kick Off"').count()); i++) {
     for (const t of ['text=On to the Week', 'text="Next Story"', '.tut-close .btn']) if (await page.locator(t).count()) await page.click(t).catch(() => {})

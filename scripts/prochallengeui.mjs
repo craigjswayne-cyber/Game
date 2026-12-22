@@ -38,7 +38,7 @@ try {
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Pro Test')
   await page.click('.speech-tile >> text=Forward Dominance')
   await page.click('.action-bar >> text=Confirm')
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForTimeout(1500)
   await page.locator('.tut-close .btn').click({ timeout: 4000 }).catch(() => {})
   const st = await page.evaluate(() => { const g = window.rugbyStore.getState().game; return { pro: g.proChallenge, letter: g.news.some(n => n.k === 'news.proStartSold'), club: g.userClubId } })
@@ -57,7 +57,7 @@ try {
   // as what a tap would land on, not as what the DOM contains.
   ok(await page.locator('[data-career-over]').count() === 0, 'Main menu takes the card down')
   const top = await page.evaluate(() => {
-    const el = [...document.querySelectorAll('button, .btn, a')].find(e => /New Career/.test(e.textContent ?? ''))
+    const el = [...document.querySelectorAll('button, .btn, a')].find(e => /New career/i.test(e.textContent ?? ''))
     if (!el) return 'none'
     const r = el.getBoundingClientRect()
     const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)

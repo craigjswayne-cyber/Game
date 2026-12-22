@@ -52,7 +52,7 @@ async function run(port) {
   await page.fill('input[placeholder="e.g. A. Gaffer"]', 'Perf')
   await page.click('.action-bar >> text=Confirm')
   t = Date.now()
-  await page.click('text="Start Career"')
+  await page.click('text=/^Start career$/i') // sentence case since 2.0.0
   await page.waitForSelector('.tut-box')
   out.career = Date.now() - t
   await page.click('.tut-close .btn')
