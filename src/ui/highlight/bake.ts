@@ -1026,6 +1026,12 @@ function bake(c: ClipSpec, opts?: { biteAt?: number; biteDef?: number; scout?: b
       if (p) setAtt[s - 1] = p
     }
     for (const s of backs) setAtt[s - 1] = trackStart(s) ?? setAtt[s - 1] ?? TP(-8, 10)
+    // A SHORT LINEOUT: a forward the move stands out of the line waits ten
+    // metres back, and so does the man opposite him (they may not put more
+    // in the line than we do)
+    if (setKind === 'lineout') for (const i of LINEOUT_ORDER) {
+      if ((x0 - setAtt[i].x) * d > 9) setDef[i] = { x: fieldX(x0 + d * 10.5), y: setAtt[i].y }
+    }
     // the defending backs: behind their hindmost foot at a scrum, ten
     // metres back at a lineout or a tap, each opposite his man
     const gap = setKind === 'scrum' ? SCRUM_FORM[7][0] + DS.scrumGap : 10

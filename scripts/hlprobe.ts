@@ -461,7 +461,11 @@ console.log('\n--- set pieces, backlines and moves (1.8.2)\n')
     } else if (set.kind === 'lineout') {
       lineouts++
       const touch = mark.y < 35 ? 0 : 70, inFrom = (p: { y: number }) => Math.abs(p.y - touch)
-      const line = (ps: typeof f.att) => [0, 2, 3, 4, 5, 6, 7].map(i => ps[i])
+      // a five-man lineout stands the 6 and the 8 (shirt index 5 and 7) out
+      // of the line, and the law puts them ten metres back, both sides
+      const out = s.move === 'mv_fiveman' ? [5, 7] : []
+      const line = (ps: typeof f.att) => [0, 2, 3, 4, 5, 6, 7].filter(i => !out.includes(i)).map(i => ps[i])
+      if (out.some(i => ahead(f.att[i]) > -9 || ahead(f.def[i]) < 9)) flag('lineout', s, 'a man out of a short lineout is inside ten metres')
       for (const [ps, sign] of [[line(f.att), -1], [line(f.def), 1]] as const) {
         if (ps.some(p => inFrom(p) < 4.5 || inFrom(p) > 15.5)) flag('lineout', s, 'a forward is outside the five and fifteen metre lines')
         if (ps.some(p => ahead(p) * sign < 0.2 || ahead(p) * sign > 1.2)) flag('lineout', s, 'the lines are not a metre apart')
