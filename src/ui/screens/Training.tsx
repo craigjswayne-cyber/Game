@@ -144,8 +144,9 @@ export default function Training() {
             onClick={() => { if (game.training !== f.id) noteUse('training'); game.training = f.id; touch() }}>
             <span style={{ fontSize: '1rem' }}>{game.training === f.id ? '●' : '○'}</span>
             {/* the line under its name, both on one left edge (Craig, 23 Dec: alignment) */}
-            <span className="cname" style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>{t(f.name)}
-              <span className="muted" style={{ display: 'block', fontWeight: 400, fontSize: '0.6875rem' }}>{t(tb(f.desc))}</span>
+            <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+              <span className="cname" style={{ display: 'block' }}>{t(f.name)}</span>
+              <span className="muted" style={{ display: 'block', fontSize: '0.6875rem' }}>{t(tb(f.desc))}</span>
             </span>
           </button>
         ))}
@@ -157,8 +158,9 @@ export default function Training() {
           <button key={l.id} className={`club-pick${loadOf(game) === l.id ? ' sel' : ''}`} style={{ margin: 0 }}
             onClick={() => { if (loadOf(game) !== l.id) noteUse('training'); game.trainLoad = l.id; touch() }}>
             <span style={{ fontSize: '1rem' }}>{loadOf(game) === l.id ? '●' : '○'}</span>
-            <span className="cname" style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>{t(l.name)}
-              <span className="muted" style={{ display: 'block', fontWeight: 400, fontSize: '0.6875rem' }}>{t(tb(l.desc))}</span>
+            <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+              <span className="cname" style={{ display: 'block' }}>{t(l.name)}</span>
+              <span className="muted" style={{ display: 'block', fontSize: '0.6875rem' }}>{t(tb(l.desc))}</span>
             </span>
           </button>
         ))}
