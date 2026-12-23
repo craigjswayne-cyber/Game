@@ -243,6 +243,45 @@ export const MOVES: Move[] = [
     needs: [{ shirts: [10], attrs: ['kic'] }, { shirts: [12, 13], attrs: ['pac', 'agi'] }],
     beats: ['rush'], weak: ['drift'], peak: 0.14, tell: 0.9, tempo: 1.0, risk: 1.2,
   }),
+  // ---- SIX MORE (2.0.0, owner request: more variety). Named off the common
+  // coaching vocabulary; the running lines are our own. Between them each of
+  // the four defensive traits is again beaten exactly as often as it beats.
+  // The miss pass: the 10 throws past the 12, whose line holds the man
+  // opposite, and the 13 has the ball in space.
+  mv('mv_miss', 'strike', ['lineout', 'scrum'], {
+    needs: [{ shirts: [10], attrs: ['pas'] }, { shirts: [13], attrs: ['pac', 'agi'] }],
+    beats: ['narrow'], weak: ['rush'], peak: 0.14, tell: 1.1, tempo: 1.0, risk: 1.0,
+  }),
+  // Miss and pivot: the miss to the 13, who turns and slips it back inside
+  // to the full-back arriving late.
+  mv('mv_misspivot', 'strike', ['lineout', 'scrum'], {
+    needs: [{ shirts: [10], attrs: ['pas', 'vis'] }, { shirts: [13], attrs: ['agi'] }, { shirts: [15], attrs: ['pac'] }],
+    beats: ['rush'], weak: ['drift'], peak: 0.17, tell: 0.8, tempo: 1.0, risk: 1.2,
+  }),
+  // The dummy switch: the 12 cuts underneath as if to take the scissors, the
+  // 10 keeps it and the 13 has it outside a line that turned in.
+  mv('mv_dummyswitch', 'strike', ['lineout', 'scrum'], {
+    needs: [{ shirts: [10], attrs: ['han', 'dec'] }, { shirts: [12], attrs: ['agi'] }, { shirts: [13], attrs: ['pac'] }],
+    beats: ['drift'], weak: ['narrow'], peak: 0.15, tell: 0.9, tempo: 1.0, risk: 1.0,
+  }),
+  // Pick and go off the scrum: the 8 up and into them with the openside on
+  // his shoulder, and the short pop at contact.
+  mv('mv_pickgo', 'strike', ['scrum'], {
+    needs: [{ shirts: [8], attrs: ['str', 'han'] }, { shirts: [7], attrs: ['pac'] }],
+    beats: ['wide'], weak: ['drift'], peak: 0.12, tell: 1.2, tempo: 1.02, risk: 0.6,
+  }),
+  // The five-man lineout: two forwards stand in the backline, and the 8 runs
+  // off the 10 into the space they leave.
+  mv('mv_fiveman', 'strike', ['lineout'], {
+    needs: [{ shirts: [2, 4], attrs: ['lin'] }, { shirts: [8], attrs: ['han', 'pac'] }],
+    beats: ['narrow'], weak: ['wide'], peak: 0.16, tell: 0.9, tempo: 1.02, risk: 0.9,
+  }),
+  // The front loop: the man at the front of the line comes round behind the
+  // 9 and takes it going forward in midfield.
+  mv('mv_frontloop', 'strike', ['lineout'], {
+    needs: [{ shirts: [4, 5], attrs: ['lin'] }, { shirts: [1], attrs: ['str', 'han'] }],
+    beats: ['drift'], weak: ['narrow'], peak: 0.14, tell: 0.9, tempo: 1.0, risk: 0.9,
+  }),
 ]
 
 export const MOVE_BY_ID: Record<string, Move> = Object.fromEntries(MOVES.map(m => [m.id, m]))
@@ -599,6 +638,7 @@ export const MOVE_MAKER: Record<string, number> = {
   mv_1331: 9, mv_242: 10, mv_backdoor: 10, mv_crash: 12, mv_switch: 10, mv_loop: 10,
   mv_decoy: 10, mv_blind: 9, mv_inside: 10, mv_strike13: 13,
   mv_wingin: 10, mv_width: 10, mv_peel: 2, mv_maulswitch: 2, mv_tap: 9, mv_crashswing: 12,
+  mv_miss: 10, mv_misspivot: 13, mv_dummyswitch: 10, mv_pickgo: 8, mv_fiveman: 8, mv_frontloop: 1,
   mv_loop9: 9, mv_crosskick: 10, mv_grubber: 10, mv_tapspread: 10, mv_tapgo: 8,
 }
 
