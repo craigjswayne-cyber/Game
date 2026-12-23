@@ -1,5 +1,5 @@
 import { useStore } from '../store'
-import { t, compLabel } from '../game/i18n'
+import { t, compLabel, localeTag } from '../game/i18n'
 import { nationName } from '../game/nations'
 import { NAT_SQUAD_FLOOR, natEligible } from '../game/country'
 import { announceSquad, answerCampEvent, canAnnounce, natWinNow, type CampAnswer } from '../game/natwin'
@@ -143,7 +143,7 @@ export function NatCampaign() {
                     <div key={i} className="nc-post">
                       <div className="nc-post-who">{t(po.who)}</div>
                       <div className="nc-post-text">{po.text}</div>
-                      <div className="nc-post-likes">{t('natwin.socLikes', { n: likes(po.seed).toLocaleString() })}</div>
+                      <div className="nc-post-likes">{t('natwin.socLikes', { n: likes(po.seed).toLocaleString(localeTag()) })}</div>
                     </div>
                   ))}
                 </div>
