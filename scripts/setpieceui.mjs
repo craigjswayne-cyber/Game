@@ -120,9 +120,9 @@ async function playbook(page, label) {
   ok(grp.map(g => g.id).join() === 'shape,strike,red,pen' && grp.every(g => g.head && g.moves.length),
     `${label}: the moves sit under four headings (${grp.map(g => `${g.head} ${g.moves.length}`).join(' / ')})`)
   const every = grp.flatMap(g => g.moves)
-  ok(every.length === 21 && new Set(every).size === 21, `${label}: all 21 moves, each once (${every.length}, ${new Set(every).size} different)`)
+  ok(every.length === 27 && new Set(every).size === 27, `${label}: all 27 moves, each once (${every.length}, ${new Set(every).size} different)`)
   ok(grp[0]?.moves.join() === 'mv_1331,mv_242,mv_backdoor' && grp[2]?.moves.join() === 'mv_maulswitch'
-    && grp[3]?.moves.join() === 'mv_tap,mv_tapspread,mv_tapgo' && grp[1]?.moves.length === 14,
+    && grp[3]?.moves.join() === 'mv_tap,mv_tapspread,mv_tapgo' && grp[1]?.moves.length === 20,
     `${label}: shapes, strikes, the maul switch alone as a red-zone call, the tap plays as penalty plays`)
   // EVERY SLOT TAKES A TAP (round 6, owner: "I can't tap Open-play call"):
   // the slots were disabled while empty. Five of them now, none disabled; an
@@ -163,7 +163,7 @@ async function playbook(page, label) {
   tc0 = await tac(page)
   ok(!tc0.movePen && !tc0.moveShape, `${label}: and Remove empties them again`)
   await page.click('.mv-callchip[data-call="main"]'); await page.click('.mv-card [data-act="all"]')
-  ok(await page.locator('.mv-want').count() === 0 && await page.locator('.mv-chips:not(.mv-mix) [data-move]').count() === 21
+  ok(await page.locator('.mv-want').count() === 0 && await page.locator('.mv-chips:not(.mv-mix) [data-move]').count() === 27
     && await page.locator('.mv-card .mv-group').count() === 4,
     `${label}: Show all puts every move back, in its groups`)
   await page.click('.mv-card [data-move="mv_loop"]')

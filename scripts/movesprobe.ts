@@ -49,7 +49,7 @@ const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.le
 
 // ------------------------------------------------------------------ 1
 console.log('--- 1. the library\n')
-ok(MOVES.length >= 8 && MOVES.length <= 22, `${MOVES.length} moves (8 to 22; 1.8.2 added the study's new families, round 6 the penalty slot's two)`)
+ok(MOVES.length >= 8 && MOVES.length <= 28, `${MOVES.length} moves (8 to 28; 1.8.2 added the study's new families, round 6 the penalty slot's two, 2.0.0 six more)`)
 const shapes = MOVES.filter(m => m.group === 'shape'), strikes = MOVES.filter(m => m.group === 'strike')
 ok(shapes.length >= 3 && strikes.length >= 6, `${shapes.length} phase-play shapes and ${strikes.length} strike moves`)
 ok(strikes.some(m => m.from.includes('lineout')) && strikes.some(m => m.from.includes('scrum')) && shapes.every(m => m.from.join() === 'open'),
@@ -320,6 +320,9 @@ console.log('\n--- 5. in the clips\n')
     mv_crosskick: [9, 10, 14], mv_grubber: [9, 10, 14],
     // (round 6: the tap and spread, out the back of the forwards to the 10)
     mv_tapspread: [9, 10, 12, 14], mv_tapgo: [9, 8],
+    // (2.0.0, the six more)
+    mv_miss: [9, 10, 13, 14], mv_misspivot: [9, 10, 13, 15, 14], mv_dummyswitch: [9, 10, 13, 14], mv_pickgo: [8, 7, 14],
+    mv_fiveman: [9, 10, 8, 14], mv_frontloop: [4, 9, 1, 14],
   }
   let played = 0
   const wrong: string[] = []

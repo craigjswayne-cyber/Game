@@ -471,7 +471,8 @@ const Ruck = ({ x, y }: { x: number; y: number }) => <>
 
 /** Every move the library has a picture for; a probe holds the two lists together. */
 export const MOVE_DIAGRAMS = ['mv_1331', 'mv_242', 'mv_backdoor', 'mv_crash', 'mv_switch', 'mv_loop', 'mv_decoy', 'mv_blind', 'mv_inside', 'mv_strike13',
-  'mv_wingin', 'mv_width', 'mv_peel', 'mv_maulswitch', 'mv_tap', 'mv_crashswing', 'mv_loop9', 'mv_crosskick', 'mv_grubber', 'mv_tapspread', 'mv_tapgo']
+  'mv_wingin', 'mv_width', 'mv_peel', 'mv_maulswitch', 'mv_tap', 'mv_crashswing', 'mv_loop9', 'mv_crosskick', 'mv_grubber', 'mv_tapspread', 'mv_tapgo',
+  'mv_miss', 'mv_misspivot', 'mv_dummyswitch', 'mv_pickgo', 'mv_fiveman', 'mv_frontloop']
 
 export function MoveDiagram({ id }: { id: string }) {
   const [x9, y9] = BK.n9, [x10, y10] = BK.n10, [x12, y12] = BK.n12, [x13, y13] = BK.n13
@@ -483,6 +484,59 @@ export function MoveDiagram({ id }: { id: string }) {
         <Move x1={x10 - 1} y1={y10 + 3} x2={x12 + 2} y2={y12 - 2} dash ball="pass" w={1.1} head={2.4} />
         <Key x={x12} y={y12} />
         <Move x1={x12 + 3} y1={y12} x2={64} y2={y12 - 3} w={2.6} head={4} />
+      </Frame>
+    case 'mv_miss':
+      return <Frame><SetPiece kind="scrum" /><Backs />{theirs}
+        <Move x1={x9 - 2} y1={y9 + 2} x2={x10 + 2} y2={y10 - 2} dash ball="pass" w={1.1} head={2.4} />
+        {/* past the 12, who runs at his man, to the 13 */}
+        <Move x1={x10 - 2} y1={y10 + 3} x2={x13 + 2} y2={y13 - 2} bend={5} dash ball="pass" w={1.1} head={2.4} />
+        <Move x1={x12 + 3} y1={y12} x2={56} y2={47} w={1.4} faint />
+        <Move x1={x13 + 3} y1={y13} x2={78} y2={56} bend={-3} w={2.4} head={4} />
+        <Key x={x13} y={y13} />
+      </Frame>
+    case 'mv_misspivot':
+      return <Frame><SetPiece kind="lineout" /><Backs />{theirs}
+        <Move x1={x9 - 2} y1={y9 + 2} x2={x10 + 2} y2={y10 - 2} dash ball="pass" w={1.1} head={2.4} />
+        <Move x1={x10 - 2} y1={y10 + 3} x2={x13 + 2} y2={y13 - 2} bend={5} dash ball="pass" w={1.1} head={2.4} />
+        <Move x1={x13 + 3} y1={y13 - 1} x2={43} y2={52} w={1.5} />
+        <Move x1={43} y1={52} x2={40} y2={58} dash ball="pass" w={1.1} head={2.2} />
+        <Move x1={BK.n15[0] + 2} y1={BK.n15[1] - 2} x2={76} y2={47} bend={8} w={2.2} head={3.8} />
+        <Move x1={x12 + 3} y1={y12} x2={56} y2={42} w={1.4} faint />
+        <Key x={BK.n15[0]} y={BK.n15[1]} />
+      </Frame>
+    case 'mv_dummyswitch':
+      return <Frame><SetPiece kind="scrum" /><Backs />{theirs}
+        <Move x1={x9 - 2} y1={y9 + 2} x2={x10 + 2} y2={y10 - 2} dash ball="pass" w={1.1} head={2.4} />
+        <Move x1={x10 + 2} y1={y10 + 2} x2={40} y2={52} bend={3} w={1.5} />
+        <Move x1={x12 + 3} y1={y12} x2={62} y2={38} bend={-8} w={1.4} faint />
+        <Move x1={40} y1={52} x2={x13 + 4} y2={y13} dash ball="pass" w={1.1} head={2.2} />
+        <Move x1={x13 + 3} y1={y13} x2={78} y2={58} bend={-4} w={2.2} head={3.8} />
+        <Key x={x13} y={y13} />
+      </Frame>
+    case 'mv_pickgo':
+      return <Frame><SetPiece kind="scrum" top={14} /><Backs />{theirs}
+        <Move x1={33} y1={34} x2={52} y2={42} bend={-4} w={2.6} head={4} />
+        <Move x1={36} y1={40} x2={49} y2={49} w={1.6} />
+        <Move x1={52} y1={42} x2={50} y2={48} dash ball="pass" w={1.1} head={2.2} />
+        <Move x1={50} y1={49} x2={74} y2={46} w={2.2} head={3.8} />
+        <Key x={32} y={33} />
+      </Frame>
+    case 'mv_fiveman':
+      return <Frame><SetPiece kind="lineout" /><Backs />{theirs}
+        <Us x={26} y={44} r={2.6} />
+        <Move x1={x9 - 2} y1={y9 + 2} x2={x10 + 2} y2={y10 - 2} dash ball="pass" w={1.1} head={2.4} />
+        <Move x1={x10 - 1} y1={y10 + 3} x2={26} y2={43} dash ball="pass" w={1.1} head={2.2} />
+        <Move x1={29} y1={44} x2={74} y2={46} bend={-3} w={2.6} head={4} />
+        <Move x1={x12 + 3} y1={y12 + 2} x2={56} y2={58} w={1.4} faint />
+        <Key x={26} y={44} />
+      </Frame>
+    case 'mv_frontloop':
+      return <Frame><SetPiece kind="lineout" /><Backs />{theirs}
+        <path d={`M43 8 C 30 10, 22 26, 31 38`} style={RUN} />
+        <Move x1={x9 - 2} y1={y9 - 2} x2={31} y2={37} dash ball="pass" w={1.1} head={2.2} />
+        <Move x1={31} y1={38} x2={76} y2={36} bend={3} w={2.6} head={4} />
+        <Move x1={x10 + 2} y1={y10 + 2} x2={54} y2={52} w={1.4} faint />
+        <Key x={43} y={8} />
       </Frame>
     case 'mv_switch':
       return <Frame><SetPiece kind="scrum" /><Backs />{theirs}
