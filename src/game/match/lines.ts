@@ -35,6 +35,10 @@ export const TRY_LINES = [
   'comm.try24',
   'comm.try25',
   'comm.try26',
+  'comm.try27',
+  'comm.try28',
+  'comm.try29',
+  'comm.try30',
 ]
 /** try lines only a forward finishes (the maul, the pick-and-go), and the
  *  ones only a back does (outpacing, chips, the wraparound) */
@@ -94,6 +98,8 @@ export const TRY_LINES_WET = [
   'comm.tryWet3',
   'comm.tryWet4',
   'comm.tryWet5',
+  'comm.tryWet6',
+  'comm.tryWet7',
 ]
 export const TRY_LINES_DERBY = [
   'comm.tryDerby1',
@@ -114,6 +120,8 @@ export const PEN_LINES = [
   'comm.pen9',
   'comm.pen10',
   'comm.pen11',
+  'comm.pen12',
+  'comm.pen13',
 ]
 /** the lines that claim range, and the plain line each becomes for a kicker without it */
 export const PEN_LONG: Record<string, string> = { 'comm.pen4': 'comm.pen1', 'comm.pen6': 'comm.pen2', 'comm.pen9': 'comm.pen3' }
@@ -133,6 +141,8 @@ export const CON_LINES = [
   'comm.con6',
   'comm.con7',
   'comm.con8',
+  'comm.con9',
+  'comm.con10',
 ]
 /** try lines that put the ball under the posts, and conversion lines that
  *  put the kicker on the touchline: the two never follow each other. Since
@@ -196,6 +206,10 @@ export const FLAVOR_WET = [
   'comm.flavWet4',
   'comm.flavWet5',
   'comm.flavWet6',
+  'comm.flavWet7',
+  'comm.flavWet8',
+  'comm.flavWet9',
+  'comm.flavWet10',
 ]
 /** the light moments (1.7.4, owner: "need more humour in the game"): a dog on
  *  the pitch, a lost boot, a seagull that will not move. Rare, about one in
@@ -206,6 +220,9 @@ export const FLAVOR_WIND = [
   'comm.flavWind2',
   'comm.flavWind3',
   'comm.flavWind4',
+  'comm.flavWind5',
+  'comm.flavWind6',
+  'comm.flavWind7',
 ]
 export const FLAVOR_DERBY = [
   'comm.flavDerby1',
@@ -245,34 +262,57 @@ export const PBP_DEEP = ['comm.pbpDeep1', 'comm.pbpDeep2', 'comm.pbpDeep3', 'com
 export const PBP_MID = [
   'comm.pbpMid1', 'comm.pbpMid2', 'comm.pbpMid3', 'comm.pbpMid4', 'comm.pbpMid5', 'comm.pbpMid6',
   'comm.pbpMid7', 'comm.pbpMid8', 'comm.pbpMid9', 'comm.pbpMid10', 'comm.pbpMid11', 'comm.pbpMid12',
+  'comm.pbpMid13',
+  'comm.pbpMid14',
+  'comm.pbpMid15',
+  'comm.pbpMid16',
 ]
 /** close to their line */
 export const PBP_RED = [
   'comm.pbpRed1', 'comm.pbpRed2', 'comm.pbpRed3', 'comm.pbpRed4', 'comm.pbpRed5',
   'comm.pbpRed6', 'comm.pbpRed7', 'comm.pbpRed8', 'comm.pbpRed9', 'comm.pbpRed10',
+  'comm.pbpRed11',
+  'comm.pbpRed12',
+  'comm.pbpRed13',
+  'comm.pbpRed14',
 ]
 /** the breakdown, anywhere */
 export const PBP_RUCK = [
   'comm.pbpRuck1', 'comm.pbpRuck2', 'comm.pbpRuck3', 'comm.pbpRuck4', 'comm.pbpRuck5',
   'comm.pbpRuck6', 'comm.pbpRuck7', 'comm.pbpRuck8', 'comm.pbpRuck9', 'comm.pbpRuck10',
+  'comm.pbpRuck11',
+  'comm.pbpRuck12',
+  'comm.pbpRuck13',
 ]
 /** a count of phases: {n} is the phase count, a word choice like the rest */
-export const PBP_PHASES = ['comm.pbpPhases1', 'comm.pbpPhases2', 'comm.pbpPhases3', 'comm.pbpPhases4', 'comm.pbpPhases5', 'comm.pbpPhases6']
+export const PBP_PHASES = ['comm.pbpPhases1', 'comm.pbpPhases2', 'comm.pbpPhases3', 'comm.pbpPhases4', 'comm.pbpPhases5', 'comm.pbpPhases6', 'comm.pbpPhases7', 'comm.pbpPhases8']
 /** the side without the ball, as a unit */
 export const DEF_SET = [
   'comm.defSet1', 'comm.defSet2', 'comm.defSet3', 'comm.defSet4', 'comm.defSet5',
   'comm.defSet6', 'comm.defSet7', 'comm.defSet8', 'comm.defSet9', 'comm.defSet10',
+  'comm.defSet11',
+  'comm.defSet12',
+  'comm.defSet13',
+  'comm.defSet14',
 ]
 /** a named tackler: always a man the tackle count already has making hits */
-export const DEF_HIT = ['comm.defHit1', 'comm.defHit2', 'comm.defHit3', 'comm.defHit4', 'comm.defHit5', 'comm.defHit6', 'comm.defHit7', 'comm.defHit8']
+export const DEF_HIT = ['comm.defHit1', 'comm.defHit2', 'comm.defHit3', 'comm.defHit4', 'comm.defHit5', 'comm.defHit6', 'comm.defHit7', 'comm.defHit8', 'comm.defHit9', 'comm.defHit10', 'comm.defHit11', 'comm.defHit12']
 /** the set piece the match sheet derives (matchStats): words, no count moves */
 export const SP_LINEOUT = [
   'comm.lineout1', 'comm.lineout2', 'comm.lineout3', 'comm.lineout4', 'comm.lineout5',
   'comm.lineout6', 'comm.lineout7', 'comm.lineout8', 'comm.lineout9', 'comm.lineout10',
+  'comm.lineout11',
+  'comm.lineout12',
+  'comm.lineout13',
+  'comm.lineout14',
 ]
 export const SP_SCRUM = [
   'comm.scrum1', 'comm.scrum2', 'comm.scrum3', 'comm.scrum4', 'comm.scrum5',
   'comm.scrum6', 'comm.scrum7', 'comm.scrum8', 'comm.scrum9', 'comm.scrum10',
+  'comm.scrum11',
+  'comm.scrum12',
+  'comm.scrum13',
+  'comm.scrum14',
 ]
 /** UNCONTESTED SCRUMS HAVE NO CONTEST (release QA after 1.8.16): a match the
  *  referee had made uncontested at kick-off still had the scrum going
@@ -287,26 +327,28 @@ export const SCRUM_CONTEST_FLAV = new Set(['comm.flav4', 'comm.flav21'])
 export const RESTART = [
   'comm.restart1', 'comm.restart2', 'comm.restart3', 'comm.restart4', 'comm.restart5',
   'comm.restart6', 'comm.restart7', 'comm.restart8', 'comm.restart9', 'comm.restart10',
+  'comm.restart11',
+  'comm.restart12',
 ]
 /** where the game is being played, now and then */
 export const TERR_CAMPED = ['comm.terrCamped1', 'comm.terrCamped2', 'comm.terrCamped3', 'comm.terrCamped4', 'comm.terrCamped5']
 export const TERR_MIDDLE = ['comm.terrMiddle1', 'comm.terrMiddle2', 'comm.terrMiddle3', 'comm.terrMiddle4', 'comm.terrMiddle5']
 /** the last ten minutes, read off the scoreboard as it stands */
-export const LATE_CHASE = ['comm.lateChase1', 'comm.lateChase2', 'comm.lateChase3', 'comm.lateChase4']
-export const LATE_HOLD = ['comm.lateHold1', 'comm.lateHold2', 'comm.lateHold3', 'comm.lateHold4']
-export const LATE_LEVEL = ['comm.lateLevel1', 'comm.lateLevel2', 'comm.lateLevel3']
+export const LATE_CHASE = ['comm.lateChase1', 'comm.lateChase2', 'comm.lateChase3', 'comm.lateChase4', 'comm.lateChase5', 'comm.lateChase6', 'comm.lateChase7']
+export const LATE_HOLD = ['comm.lateHold1', 'comm.lateHold2', 'comm.lateHold3', 'comm.lateHold4', 'comm.lateHold5', 'comm.lateHold6', 'comm.lateHold7']
+export const LATE_LEVEL = ['comm.lateLevel1', 'comm.lateLevel2', 'comm.lateLevel3', 'comm.lateLevel4', 'comm.lateLevel5', 'comm.lateLevel6']
 /** a greasy ball, when it is raining */
-export const PBP_WET = ['comm.pbpWet1', 'comm.pbpWet2', 'comm.pbpWet3', 'comm.pbpWet4', 'comm.pbpWet5']
+export const PBP_WET = ['comm.pbpWet1', 'comm.pbpWet2', 'comm.pbpWet3', 'comm.pbpWet4', 'comm.pbpWet5', 'comm.pbpWet6', 'comm.pbpWet7', 'comm.pbpWet8', 'comm.pbpWet9']
 
 /** KICKS FROM HAND (1.8.0), each one a kick the engine counted (kicksFromHand) */
 export const KICK_EXIT = ['comm.kickExit1', 'comm.kickExit2', 'comm.kickExit3', 'comm.kickExit4', 'comm.kickExit5', 'comm.kickExit6', 'comm.kickExit7']
-export const KICK_BOX = ['comm.kickBox1', 'comm.kickBox2', 'comm.kickBox3', 'comm.kickBox4', 'comm.kickBox5', 'comm.kickBox6', 'comm.kickBox7']
-export const KICK_TOUCH = ['comm.kickTouch1', 'comm.kickTouch2', 'comm.kickTouch3', 'comm.kickTouch4', 'comm.kickTouch5', 'comm.kickTouch6']
+export const KICK_BOX = ['comm.kickBox1', 'comm.kickBox2', 'comm.kickBox3', 'comm.kickBox4', 'comm.kickBox5', 'comm.kickBox6', 'comm.kickBox7', 'comm.kickBox8', 'comm.kickBox9', 'comm.kickBox10']
+export const KICK_TOUCH = ['comm.kickTouch1', 'comm.kickTouch2', 'comm.kickTouch3', 'comm.kickTouch4', 'comm.kickTouch5', 'comm.kickTouch6', 'comm.kickTouch7', 'comm.kickTouch8']
 export const KICK_LONG = ['comm.kickLong1', 'comm.kickLong2', 'comm.kickLong3', 'comm.kickLong4', 'comm.kickLong5', 'comm.kickLong6']
-export const KICK_UP = ['comm.kickUp1', 'comm.kickUp2', 'comm.kickUp3', 'comm.kickUp4', 'comm.kickUp5', 'comm.kickUp6']
+export const KICK_UP = ['comm.kickUp1', 'comm.kickUp2', 'comm.kickUp3', 'comm.kickUp4', 'comm.kickUp5', 'comm.kickUp6', 'comm.kickUp7', 'comm.kickUp8']
 export const KICK_PIN = ['comm.kickPin1', 'comm.kickPin2', 'comm.kickPin3', 'comm.kickPin4', 'comm.kickPin5', 'comm.kickPin6']
 /** the other side's answer to a kick, named for the man who fields it */
-export const KICK_FIELD = ['comm.kickField1', 'comm.kickField2', 'comm.kickField3', 'comm.kickField4', 'comm.kickField5', 'comm.kickField6', 'comm.kickField7']
+export const KICK_FIELD = ['comm.kickField1', 'comm.kickField2', 'comm.kickField3', 'comm.kickField4', 'comm.kickField5', 'comm.kickField6', 'comm.kickField7', 'comm.kickField8', 'comm.kickField9', 'comm.kickField10']
 
 /** CHARGE-DOWNS (1.8.0): the block, the try that can come of it, and the
  *  four other ways the ball can land */
