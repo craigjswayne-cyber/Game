@@ -25,7 +25,6 @@ Nothing has been uploaded; the 17 Dec submission did not happen. Proposed dates:
 - [ ] Smoother moves.
 - [ ] More variety in the moves (rerun balance checks).
 - [ ] Commentary written from match transcriptions, six languages (PR #152).
-- [ ] Deeper player knowledge from rugbypy, used offline for ratings and attributes (check the data's source and terms first).
 - [ ] Release notes: add the 22 Dec redesign and the items above.
 - [ ] New store screenshots and listing text.
 - [ ] Real phone tests, including purchases, restore and adverts.
