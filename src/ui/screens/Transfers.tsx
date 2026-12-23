@@ -197,8 +197,8 @@ export default function Transfers() {
       cell: p => { const [lo, hi] = attrRange(game, p, k); return lo === hi ? lo : `${lo}-${hi}` },
     })),
   ]
-  // TWO LINES A ROW (2.0.0): flag and club sit under the name, so the list
-  // fits a phone with room to breathe
+  // FLAG AND CLUB BESIDE THE AGE (Craig, 23 Dec: "club and country are next to
+  // age not under name"): one narrow column of their own, the name on its line
   const GENERAL_COLS: Col<Player>[] = [
     posCol,
     {
@@ -209,9 +209,9 @@ export default function Transfers() {
           {deal === 'transfer' && p.transferListed && <> <Mark name="tag" color="var(--gold)" title={t('player.transferListed')} /></>}
           {deal === 'loan' && !listedLoans.has(p.id) ? <span className="muted"> {t('transfers.loanAskTag')}</span> : ''}
         </span>
-        <span className="xf-sub"><Nat code={p.nat} /> {p.clubId ? clubCode(game.clubs[p.clubId]?.short ?? '') : '-'}</span>
       </>,
     },
+    { id: 'club', head: t('player.colClub'), cell: p => <span className="xf-club"><Nat code={p.nat} /> {p.clubId ? clubCode(game.clubs[p.clubId]?.short ?? '') : '-'}</span> },
     { id: 'age', head: t('squad.colAge'), align: 'right', sort: 'age', ascFirst: true, cell: p => p.age },
     { id: 'ca', head: t('transfers.colAbility'), align: 'right', sort: 'ca', cell: p => { const ca = shownCa(game, p); return <><Stars ca={ca} />{ca != null && knowledge(game, p) < 95 && !hasSupporter() && <span className="muted">?</span>}</> } },
     // NO WAGE ASK ON THE LIST (2.0.0, Craig, 21 Dec 2026). A free agent has no

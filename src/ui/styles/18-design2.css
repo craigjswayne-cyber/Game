@@ -13,19 +13,15 @@
 @keyframes more-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 .more-grip { width: 40px; height: 4px; border-radius: 2px; background: var(--border-strong); margin: 0 auto 6px; }
 .more-head {
-  margin: 0; padding: 10px 0 8px;
-  font-family: var(--sans); font-size: 0.875rem; font-weight: 700; color: var(--text-primary);
+  margin: 0; padding: 12px 0 4px;
+  font-family: var(--sans); font-size: 0.875rem; font-weight: 700; color: var(--text-muted);
 }
-.more-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.more-sheet .submenu-item {
-  position: relative; flex-direction: column; justify-content: center; gap: 5px;
-  min-height: 62px; padding: 6px 2px; border: 0; border-radius: 12px;
-  background: var(--surface-2); text-align: center;
-  font-size: 0.6875rem; line-height: 1.2;
-}
+/* A LIST, NOT BLOCKS (Craig, 23 Dec: "a list like 1.9.21s style"): one row a
+   screen, the glyph, the words, the count at the end; .submenu-item's own look */
+.more-grid { display: flex; flex-direction: column; }
+.more-sheet .submenu-item { width: 100%; min-height: 48px; padding-left: 0; padding-right: 0; }
 .more-sheet .submenu-item .mico { color: var(--primary); }
-.more-sheet .mlbl { display: block; max-width: 100%; overflow-wrap: anywhere; hyphens: auto; }
-.more-sheet .mbadge { position: absolute; top: 4px; right: 4px; }
+.more-sheet .mlbl { flex: 1; min-width: 0; text-align: left; overflow-wrap: anywhere; }
 
 /* ================= Roles: the pitch ================= */
 .flat-pitch { margin: 8px 16px 12px; }
@@ -74,7 +70,7 @@
 .d2 .need-go, .fin-room .need-go { color: var(--primary); font-weight: 700; font-size: 0.8125rem; }
 .d2 .desk-q { border: 0; border-radius: 12px; background: var(--surface-1); padding: 0 12px; }
 .d2 .store-card { margin: 0; }
-.home-three { display: flex; gap: 10px; margin: 12px 14px 0; }
+.home-three { display: flex; gap: 10px; margin: 12px 14px 10px; }
 .home-three > * { flex: 1; min-width: 0; margin: 0; padding: 12px 14px; border-radius: 12px; border: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
 .home-three .ht-v { font-family: var(--display); font-size: 1.25rem; font-weight: 700; line-height: 1.1; }
 .home-three .ht-v.gold { color: var(--gold); }
@@ -128,8 +124,8 @@
 .deal-two button.on { background: color-mix(in srgb, var(--primary) 12%, var(--surface-1)); color: color-mix(in srgb, var(--primary) 62%, var(--text-primary)); }
 .desk-match.match-hero { color: var(--on-hero); }
 .xfer-d2 .deal-two { margin-bottom: 10px; }
-.xfer-d2 .xf-name, .xfer-d2 .xf-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.xfer-d2 .xf-sub { font-weight: 400; font-size: 0.75rem; color: var(--text-muted); }
+.xfer-d2 .xf-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xfer-d2 .xf-club { white-space: nowrap; font-size: 0.75rem; color: var(--text-muted); }
 .xfer-d2 .dtable .pos-badge { background: none; border: 0; padding: 0; color: var(--text-muted); }
 .xfer-d2 .dtable .ovr { background: none; border-color: transparent; color: var(--text-primary); padding: 0; font-weight: 700; }
 .xfer-d2 .dtable tr td:last-child { color: var(--gold); font-weight: 700; }
@@ -193,3 +189,31 @@
 .score-card .sc-kicker.away { text-align: right; }
 .pronoun-btn.sel { border: 1.5px solid var(--primary); color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, var(--surface-1)); }
 .app.tablet .card-grid.home-tiles > .dash-panel.tall + .dash-panel + .dash-panel:last-child { grid-column: span 2; }
+
+/* ================= The replacements page ================= */
+/* THE WHOLE SCREEN, NOT A CARD (Craig, 23 Dec: "clicking the subs button should
+   open the full subs page"): the squad sheet showed five rows between the
+   scoreboard and the controls */
+@media (orientation: portrait) {
+  .modal-veil > .modal.squad-sheet {
+    width: 100%; max-width: none; margin: 0; border: 0; border-radius: 0;
+    height: 100vh; height: calc(100dvh / var(--zoom, 1));
+    max-height: 100vh; max-height: calc(100dvh / var(--zoom, 1));
+    padding-top: var(--safe-area-inset-top);
+    padding-bottom: calc(var(--safe-area-inset-bottom) + var(--ad-inset, 0px) + 8px);
+  }
+  .modal-veil > .modal.squad-sheet .sheet-body { flex: 1 1 auto; }
+}
+
+/* ================= One 14px edge ================= */
+/* ALIGNMENT (Craig, 23 Dec): headings and cards sit 14px in, so a full-width
+   table's first and last columns do too, and a card's buttons do not take a
+   second margin inside the card's own padding */
+@media (orientation: portrait) {
+  main.content .tblwrap table.dtable tr > :first-child { padding-left: 14px; }
+  main.content .tblwrap table.dtable tr > :last-child { padding-right: 14px; }
+  main.content .card .tblwrap table.dtable tr > :first-child { padding-left: 4px; }
+  main.content .card .tblwrap table.dtable tr > :last-child { padding-right: 4px; }
+  main.content > .card > .btn.block, main.content > .card > .btn-row { margin-left: 0; margin-right: 0; width: 100%; }
+  main.content > .card.fb-row > :is(h3, h4, b, .section-title) { padding-left: 0; margin-left: 0; }
+}
