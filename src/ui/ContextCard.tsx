@@ -2,6 +2,7 @@ import { useStore } from '../store'
 import type { NewsItem } from '../game/model'
 import { posName, t } from '../game/i18n'
 import { nationName } from '../game/nations'
+import { isBoardroom } from '../game/media'
 import { CrestT } from './components'
 
 /**
@@ -71,10 +72,15 @@ export function ContextCard({ n }: { n: NewsItem }) {
 export function ResponseNeeded() {
   const game = useStore(s => s.game)!
   const go = useStore(s => s.go)
-  const waiting = game.press.filter(q => !q.answered).length
+  // THE BOARD'S QUESTIONS ARE ANSWERED ON FINANCES (media.isBoardroom), and the
+  // press room hides them: counting them in and opening the press room landed
+  // on an empty page (Craig, 23 Dec). With only the board waiting, go there.
+  const open = game.press.filter(q => !q.answered)
+  const press = open.filter(q => !isBoardroom(q)).length
+  const waiting = press || open.length
   if (!waiting) return null
   return (
-    <button className="btn gold tiny resp-needed" onClick={() => go('press')}>
+    <button className="btn gold tiny resp-needed" onClick={() => go(press ? 'press' : 'finances')}>
       {t('ctx.responseNeeded', { n: waiting })}
     </button>
   )
