@@ -55,6 +55,7 @@ import { clamp, mulberry32 } from './rng'
 import { attrOdds, attrRoll } from './ageing'
 import { gameTimeReview, settleGameTime } from './gametime'
 import { depthWatch } from './depthwatch'
+import { squadWatch } from './squadwatch'
 import { rebuildSeason, rollIntakeClass } from './rollover'
 import { setUpForUser } from './oppcoach'
 import { drillWeek } from './playbook'
@@ -2642,6 +2643,7 @@ If you go, your assistant takes your national side for the duration. Nobody prep
   flushMemoryNews(state) // memory.ts stories held through the settle take their ids now
   flushBondNews(state) // and the dressing room's (bonds.ts)
   flushIdentityNews(state) // and identity.ts's, the same way (heldnews.ts)
+  squadWatch(state) // once a season, a squad left to slide (squadwatch.ts)
   arcWeek(state) // the career arc: rival coaches, ambitions, and its held stories (arc.ts)
 
   // (derby build-up now lives in the pre-advance block above, with the
