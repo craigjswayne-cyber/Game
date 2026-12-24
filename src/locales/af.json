@@ -1928,8 +1928,8 @@
   "kickCon": "{n} verv.",
   "kickPenOne": "{n} strafskop",
   "kickPen": "{n} strafskoppe",
-  "kickDgOne": "{n} skepskop",
-  "kickDg": "{n} skepskoppe"
+  "kickDgOne": "{n} skepdoel",
+  "kickDg": "{n} skepdoele"
  },
  "camp": {
   "tab": "Land",
