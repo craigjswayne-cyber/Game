@@ -472,15 +472,12 @@ function BootHold({ appClass }: { appClass: string }) {
  * the nav ourselves, and we lay another one down. The stack stays the game's business and history never has to agree
  * with it about anything except "is there somewhere to go back to".
  *
- * THE MATCH IS THE EXCEPTION, and not for the reason this comment first gave.
- * kickOff PUSHES matchday onto the stack (store.ts:901), so a match started
- * from the day room sits three or four deep and Back pops out of it like any
- * other screen, which is fine. The depth-1 case is resumeLive (store.ts:680):
- * after a reload recovers a match in progress, nav is replaced by a single
- * matchday entry. That is the worst moment to close the app - the manager has
- * just got his match back - so matchday stays armed whatever the depth, and at
- * depth 1 Back does nothing rather than exiting. The screen has its own ways
- * out. Found by backprobe, which asserted the kickOff story and failed.
+ * THE MATCH IS THE EXCEPTION (2.0.1, B-2). While a match is live, Back does
+ * nothing and App draws the match screen whatever the nav says. It used to pop
+ * off a match like any other screen, leaving the whole club editable behind it:
+ * a tester released the fly-half from Home and he went on kicking goals. The
+ * match screen has its own ways out, and full time's button settles it. The
+ * spare entry is still laid again, so the press does not close the app.
  */
 function useHardwareBack(depth: number, screen: Screen, menuOpen: boolean, closeMenu: () => void) {
   // module-scope would leak between tests; a ref keeps it to this mount
@@ -511,6 +508,9 @@ function useHardwareBack(depth: number, screen: Screen, menuOpen: boolean, close
       // had nothing to go back to and closed the app.
       // the feedback report card is put away like Not now
       if (s.feedback) s.closeFeedback()
+      // a live match stays on screen; the title is the one page that can stand
+      // over it, and it stays put below
+      else if (s.liveMatch && s.nav[s.nav.length - 1]?.screen !== 'menu') { /* stay */ }
       else if (menuRef.current) closeRef.current()
       else if (s.nav.length > 1) s.back()
       // THE TITLE STAYS PUT. App renders the title too (nav [menu], with or
@@ -583,7 +583,9 @@ export default function App() {
   const [menu, setMenu] = useState<null | 'more'>(null)
   const tablet = useTablet()
   const tabletLand = useTabletLand()
-  useTextScale(tablet, nav[nav.length - 1]?.screen === 'matchday')
+  // a live match holds the screen until full time settles it (useHardwareBack)
+  const live = useStore(s => !!s.liveMatch)
+  useTextScale(tablet, live || nav[nav.length - 1]?.screen === 'matchday')
   useCampusArt()
   const restoring = useStore(s => s.restoring)
 
@@ -672,7 +674,7 @@ export default function App() {
   if (cur.screen === 'newgame') return <div className={`${appClass} no-rail`}><NewGame /><Overlays /></div>
   if (!game) return <div className={`${appClass} no-rail`}><Menu /><Overlays /></div>
 
-  if (cur.screen === 'matchday') {
+  if (cur.screen === 'matchday' || live) {
     const mdClub = game.clubs[game.userClubId]
     return (
       <div className={`${appClass} no-rail`} style={mdClub ? { '--club1': mdClub.colors[0], '--club2': mdClub.colors[1] } as CSSProperties : undefined}>
