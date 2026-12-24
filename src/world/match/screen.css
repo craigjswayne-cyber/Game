@@ -622,6 +622,11 @@ html.still .story > .notice { animation: none; }
 :where(html.wide) .sb-cards { font-size: .75rem; }
 :where(html.wide) .sb-cards.h { justify-content: flex-end; }
 :where(html.wide) .sb-cards:empty { display: none; }
+/* The bar is laid over the grid, so the row under it starts at the top of the
+   screen: the walk-out's captions and the tag clear the bar themselves (2.0.1,
+   S-1: "Northampton get us under way" sat over the two team names) */
+:where(html.wide) .match .wo-chip, :where(html.wide) .match .wo-cap { margin-top: calc(env(safe-area-inset-top) + 96px); }
+:where(html.wide) .match .tag { top: calc(env(safe-area-inset-top) + 96px); }
 
 /* ---- THE TABLET AS ITS OWN GAME (2.0.0, Craig, 21 Dec 23:15: "treat the iPad/tablets
    as its own separate model ... maximise the space ... make it really fun"). Only on a
