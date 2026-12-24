@@ -114,6 +114,11 @@ html.xslim .xv-split.xv-fixed .dtable td.xv-form > * { display: none; }
 /* B-6: the Home panels took half a narrow screen each, and the opponent's
    name had 36px of it */
 html.slim .card-grid.home-tiles > .dash-panel { grid-column: 1 / -1; }
+/* B-7: this weekend's card ran off the side. The kit sits over the name. */
+html.slim .wknd-row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px; padding: 7px 6px; }
+html.slim .wknd-row .side { flex-direction: column; justify-content: center; gap: 2px; min-width: 0; text-align: center; font-size: 0.75rem; overflow-wrap: anywhere; }
+/* the away kit comes after the name in the markup: lift it above, as home's is */
+html.slim .wknd-row .side.right { flex-direction: column-reverse; }
 /* B-6: these two cut off the part that was the information */
 .med-staff { white-space: normal; }
 .dtable td.name.lead-line { white-space: normal; }
