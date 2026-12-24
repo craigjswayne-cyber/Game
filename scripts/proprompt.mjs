@@ -211,8 +211,8 @@ try {
             `Become Pro and Continue free are the same size, both 40px or more (${b.map(x => `${x.t} ${Math.round(x.w)}x${Math.round(x.h)}`).join(', ')})`)  // sentence case since 2.0.0
         }
         if (k === 'offer') {
-          ok(/ONE-TIME OFFER/.test(text) && /£1\.19/.test(text) && /40% OFF/.test(text) && /Usually £1\.99/.test(text),
-            'the offer is labelled one-time, at the store\'s intro price, 40% OFF (true for £1.19 on £1.99)')
+          ok(/LOWER PRICE/.test(text) && !/ONE-TIME/.test(text) && /£1\.19/.test(text) && /40% OFF/.test(text) && /Usually £1\.99/.test(text),
+            'the offer is labelled lower price, at the store\'s intro price, 40% OFF (true for £1.19 on £1.99)')
           ok(await page.locator('.pro-card').getAttribute('data-sku') === 'phase.supporter.intro', 'and it sells the intro product')
         }
         if (k === 'reminder') ok(!/ONE-TIME/.test(text) && /£1\.99/.test(text), 'a reminder is the light card at the normal price')
@@ -371,7 +371,7 @@ try {
     await startCareer(page)
     ok(await card(page) === 'offer', 'the offer slot still shows a card')
     const text = await cardText(page)
-    ok(/£1\.99/.test(text) && !/ONE-TIME|OFF|Usually/.test(text), 'at the normal price, with no one-time or discount wording')
+    ok(/£1\.99/.test(text) && !/LOWER PRICE|ONE-TIME|OFF|Usually/.test(text), 'at the normal price, with no one-time or discount wording')
     ok(await page.locator('.pro-card').getAttribute('data-sku') === 'phase.supporter', 'selling the normal product')
     await tap(page, 'Continue free')  // sentence case since 2.0.0
     const f = await ledger(page)
