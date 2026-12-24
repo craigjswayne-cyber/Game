@@ -168,6 +168,8 @@ export const matchSlice = (set: SetState, get: GetState) => ({
     else {
       noteUse('instant')
       if (preTalk) noteUse('talk')
+      // the review card holds the week until Continue: see saveQueue.writeCopy
+      const owed = review && saveQueue.owed() ? structuredClone(g) : null
       const ctx = beginMatch(g, fx, matchRng(g), true, userTeamId)
       // the assistant has the match, so the assistant makes the changes
       ctx.assistantSubs = true
@@ -190,6 +192,7 @@ export const matchSlice = (set: SetState, get: GetState) => ({
           },
           tick: s.tick + 1,
         }))
+        if (owed) void saveQueue.writeCopy(get().saveSlot, owed)
         return
       }
       // the tactical loop's findings, before the week turns (#181)
@@ -272,6 +275,8 @@ export const matchSlice = (set: SetState, get: GetState) => ({
     // structuredClone, not a JSON round trip (1.9.1): the same copy IndexedDB
     // would make, at a fraction of the main-thread time on a 7MB career
     const pre = structuredClone(g)
+    // a week not yet on disk goes down with the match record below
+    const owed = saveQueue.owed()
     const ctx = beginMatch(g, fx, matchRng(g), true, userTeamId)
     // he is watching, so his injuries wait for his pick (1.9.1)
     ctx.manualInj = true
@@ -301,7 +306,12 @@ export const matchSlice = (set: SetState, get: GetState) => ({
     // screen is up; the record written then is the latest one, so a line the
     // ticker has already noted is not overwritten by the kick-off copy.
     const slot = get().saveSlot
-    const writePre = () => { const latest = get().matchRec; if (latest) void putResume(slot, latest, true).catch(() => {}) }
+    const writePre = () => {
+      const latest = get().matchRec
+      if (!latest) return
+      if (owed) void saveQueue.writeCopy(slot, pre)
+      void putResume(slot, latest, true).catch(() => {})
+    }
     if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => setTimeout(writePre, 0))
     else writePre()
   },
