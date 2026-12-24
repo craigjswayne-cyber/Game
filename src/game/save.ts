@@ -540,6 +540,58 @@ function hasReservedIds(s: GameState): boolean {
   return false
 }
 
+/**
+ * ---- FIELDS OF THE WRONG KIND (2.0.1, A-6) ----
+ * An edited or damaged file could pass the import gate and throw weeks later,
+ * on the first code that walked one of these. Nothing the game writes reaches
+ * any branch here: what cannot be read is dropped, so that whatever seeds the
+ * field on an old save seeds it again, or rebuilt where the save says how.
+ */
+function guardShapes(s: GameState): void {
+  const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+  const g = s as unknown as Record<string, unknown>
+  const drop = (o: Record<string, unknown>, k: string, ok: (v: unknown) => boolean) => {
+    if (o[k] != null && !ok(o[k])) delete o[k]
+  }
+  drop(g, 'staffPeople', isMap)
+  drop(g, 'natRank', isMap)
+  drop(g, 'feuds', Array.isArray)
+  drop(g, 'tendency', Array.isArray)
+  drop(g, 'identity', v => isMap(v) && isMap(v.v) && Array.isArray(v.labels))
+  drop(g, 'agency', v => isMap(v) && Array.isArray(v.seniors) && Array.isArray(v.kids) && isMap(v.best))
+  if (isMap(s.mgr)) {
+    const m = s.mgr as unknown as Record<string, unknown>
+    for (const k of ['trophies', 'finishes']) if (!Array.isArray(m[k])) m[k] = []
+    for (const k of ['m', 'w', 'd', 'l', 'signings', 'spent']) if (!Number.isFinite(m[k])) m[k] = 0
+  }
+  const players = isMap(s.players) ? Object.values(s.players) : []
+  for (const p of players) {
+    if (!isMap(p)) continue
+    drop(p, 'ratings', Array.isArray)
+    drop(p, 'cstats', isMap)
+  }
+  if (!isMap(s.clubs)) return
+  for (const [id, c] of Object.entries(s.clubs)) {
+    if (!isMap(c)) continue
+    if (typeof c.id !== 'string') c.id = id
+    if (!Array.isArray(c.players)) c.players = players.filter(p => p?.clubId === id).map(p => p.id)
+    drop(c as unknown as Record<string, unknown>, 'playbook', v => isMap(v) && isMap(v.drilled) && isMap(v.used))
+  }
+  if (!isMap(s.comps)) return
+  for (const comp of Object.values(s.comps)) {
+    if (!isMap(comp)) continue
+    if (!Array.isArray(comp.teamIds)) {
+      comp.teamIds = comp.type === 'league'
+        ? Object.values(s.clubs).filter(c => c?.leagueId === comp.id).map(c => c.id)
+        : Array.isArray(comp.table) ? comp.table.map(r => r?.teamId).filter(x => typeof x === 'string') : []
+    }
+    // empty rows: migrateStandings replays the results into a league's
+    if (!Array.isArray(comp.table)) {
+      comp.table = comp.teamIds.map(teamId => ({ teamId, p: 0, w: 0, d: 0, l: 0, pf: 0, pa: 0, tf: 0, ta: 0, bp: 0, pts: 0 }))
+    }
+  }
+}
+
 function migrateWeekBasis(s: GameState): void {
   // ---- the week basis, before anything reads a stamp ----
   // Runs once in the life of a save and is marked done, so a career loaded
@@ -1782,6 +1834,7 @@ export function migrate(s: GameState): GameState {
   // not a save (hasReservedIds): handed back untouched, before any step can
   // look an id up, for isPlayable to refuse
   if (hasReservedIds(s)) return s
+  guardShapes(s)
   migrateWeekBasis(s)
   migrateCollections(s)
   // 1.9.6: a lad of the club's own academy sent down before the rule came in
