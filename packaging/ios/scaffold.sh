@@ -308,6 +308,19 @@ node -e '
     fs.writeFileSync(pl, p)
   }
   console.log("    export compliance: ITSAppUsesNonExemptEncryption = NO")
+  // THE SIX LANGUAGES, DECLARED. The strings live in the web bundle, so there
+  // are no .lproj folders for Apple to read, and the App Store listed English
+  // only. Keep in step with LANGS in src/game/i18n.ts. Rewritten on every run.
+  p = fs.readFileSync(pl, "utf8")
+  const locs = "<key>CFBundleLocalizations</key>\n\t<array>\n" + ["en", "fr", "es", "it", "ja", "af"].map(l => "\t\t<string>" + l + "</string>\n").join("") + "\t</array>"
+  const had = /<key>CFBundleLocalizations<\/key>\s*<array>[\s\S]*?<\/array>/
+  if (had.test(p)) p = p.replace(had, locs)
+  else {
+    const j = p.lastIndexOf("</dict>")
+    p = p.slice(0, j) + "\t" + locs + "\n" + p.slice(j)
+  }
+  fs.writeFileSync(pl, p)
+  console.log("    languages declared: en, fr, es, it, ja, af")
   // iPhone is portrait only (1.9.21). A player turned his phone sideways and
   // found every menu "very zoomed in": the phone layout is built for
   // portrait, and the owner has ruled the game stays portrait on phones.

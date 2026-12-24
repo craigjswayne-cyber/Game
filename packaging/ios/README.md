@@ -240,8 +240,8 @@ Type column before creating anything.
 
 | Product ID | Type | Name | Price |
 |---|---|---|---|
-| `phase.uncapped` | Non-consumable | Remove the Wage Cap | £9.99 |
-| `phase.estate` | Non-consumable | Max your team facilities | £9.99 |
+| `phase.uncapped` | Non-consumable | Remove the salary cap | £9.99 |
+| `phase.estate` | Non-consumable | Max upgrade facilities | £9.99 |
 | `phase.pinnacle` | Non-consumable | Become an International Coach | £4.99 |
 | `phase.license` | **Consumable** | Support the game | £0.99 |
 | `phase.inject.s` | Consumable | Small Cash Injection | £0.99 |

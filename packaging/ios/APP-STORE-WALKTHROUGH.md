@@ -302,8 +302,8 @@ Your app → *Monetization* → *In-App Purchases* → **+**.
 
 | Product ID | Type | Name | Price |
 |---|---|---|---|
-| `phase.uncapped` | Non-consumable | Remove the Wage Cap | £4.99 |
-| `phase.estate` | Non-consumable | Max your team facilities | £4.99 |
+| `phase.uncapped` | Non-consumable | Remove the salary cap | £4.99 |
+| `phase.estate` | Non-consumable | Max upgrade facilities | £4.99 |
 | `phase.pinnacle` | Non-consumable | Become an International Coach | £3.99 |
 | `phase.license` | **Consumable** | Support the game | £0.99 |
 | `phase.inject.s` | Consumable | Small Cash Injection | £0.99 |

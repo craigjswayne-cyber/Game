@@ -63,7 +63,7 @@ export default function MentoringPanel() {
   const seniors = kid ? squad.filter(canMentor)
     .map(s => ({ s, link: posLink(s, kid), teaches: mentorTeaches(s, kid), no: pairBlock(game, s, kid) }))
     .sort((a, b) => (a.no ? 1 : 0) - (b.no ? 1 : 0) || LINK_ORDER[a.link] - LINK_ORDER[b.link] || leadOf(b.s) - leadOf(a.s)) : []
-  const attrList = (ks: (keyof Attrs)[]) => ks.map(k => attrName(k)).join(', ')
+  const attrList = (ks: (keyof Attrs)[]) => ks.map(k => attrName(k)).join(t('common.listSep'))
 
   return (
     <>

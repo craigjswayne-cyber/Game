@@ -1,7 +1,7 @@
 {
   "name": "PHASE: Rugby Manager",
   "short_name": "PHASE",
-  "description": "A rugby union management game. Pick a club, pick a side, live with it.",
+  "description": "Eighty minutes. No excuses. A rugby union management game.",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",

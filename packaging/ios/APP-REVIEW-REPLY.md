@@ -67,16 +67,16 @@ this kind, and it provides many seasons of play with no connection required.
 
 **3. Setting up and using the app.** No login, credentials or sample files are
 needed. Launch the app, tap New Game, choose a nation and a club, and the career
-begins. Continue advances time; Match Day and Kick Off play a fixture; Squad,
-Tactics, Training, Transfers, Finances and Board are reached from the Home
-menu. The Store (also on the Home menu) lists the optional in-app purchases.
+begins. Continue advances time; Matchday and Kick off play a fixture. News,
+Home, Team, Tactics and More are on the bar at the bottom; everything else,
+including the Store with its optional in-app purchases, is under More.
 Settings holds language, text size, day/night and colour skins. About & legal
 holds the privacy policy and the unofficial-status statement.
 
 **4. External services.** Two, besides Apple's own. Apple In-App Purchase
 through StoreKit handles the optional purchases configured alongside this
-submission. Google AdMob serves advertising: small banners at the foot of some
-screens and optional "watch an advert" buttons the player chooses to press.
+submission. Google AdMob serves advertising: a banner at the foot of most career
+screens, including the match screen, and optional "watch an advert" buttons the player chooses to press.
 Consent is gathered through Google's UMP form before any advert is requested,
 and App Tracking Transparency is requested before the advertising identifier is
 used. There are no data providers, no authentication service, no third-party
@@ -94,12 +94,11 @@ content.
 **6. Regulated industry and third-party material.** The app is not in a
 regulated industry. It contains no licensed or protected third-party material:
 no official club badges, kits, logos, photographs, competition names or sponsor
-marks of any real organisation. Club names are real; competitions, grounds and
-sponsors are renamed or invented. Player names are real, used solely to identify people in a sporting
-database, as a newspaper or an almanac does; the app is clearly labelled as
-unofficial and independent on the title screen, in About & legal and in the
-privacy policy, and a contact address for removal requests is published in
-all three places.
+marks of any real organisation. PHASE: Rugby Manager is an unofficial,
+independent game. It is not affiliated with, endorsed by or licensed by any
+player, club, league or governing body. Player and referee names are used only
+to identify people in a sporting database, and a contact address for removal
+requests is published in the privacy policy.
 
 ---
 
