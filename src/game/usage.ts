@@ -8,8 +8,8 @@
  *
  *   - the game keeps a handful of COUNTERS on the device: screens opened, by
  *     screen name only, and a short fixed list of actions;
- *   - after the first in-game month a card offers the player a report built
- *     from them, shows him the whole of it, and it leaves the device only if
+ *   - after the third match, and again as a career grows, a card offers the
+ *     player a report built from them, shows him the whole of it, and it leaves the device only if
  *     he sends it himself (his mail app, or the clipboard for Discord).
  *
  * NOTHING IDENTIFYING IS COUNTED. Screen names, never their params (a param
@@ -30,6 +30,12 @@
  * has barely opened the game, so the report was mostly NEVER OPENED. Owner,
  * 1.9.0: "push the feedback report til the first season is completed so we
  * have enough data." It is offered automatically once, ever, on this device.
+ *
+ * AFTER THE THIRD MATCH TOO (2.0.1, I-1): most players never reach the end of
+ * a season, so their reports never came. A device that has not yet been shown
+ * the card is offered it once after three matches, and still asked at the
+ * season milestones. The same card, the same rule: nothing leaves the phone
+ * unless the player sends it from his own mail app.
  */
 import type { GameState } from './model'
 import { leagueTier } from './model'
@@ -338,14 +344,22 @@ export function dueMilestone(u: Usage): number | null {
   return top != null && !u.offeredFor.includes(top) ? top : null
 }
 
-/** Is the automatic card due? After seasons 1, 3, 5, 10 and 20, each once. */
-export const feedbackDue = (u: Usage): boolean => dueMilestone(u) != null
+/** Matches played before the first offer (I-1). */
+export const EARLY_MATCHES = 3
+/** The early offer: never shown the card, no season finished yet. */
+const earlyDue = (u: Usage): boolean => !u.offered && u.finished === 0 && u.matches >= EARLY_MATCHES
+
+/** Is the automatic card due? Once after the third match, then after seasons
+ *  1, 3, 5, 10 and 20, each once. */
+export const feedbackDue = (u: Usage): boolean => earlyDue(u) || dueMilestone(u) != null
 
 export const withOffered = (u: Usage): Usage => {
   const m = dueMilestone(u)
   const reached = FEEDBACK_AT.filter(x => u.finished >= x)
   return {
-    ...u, offered: true, offeredAt: u.offered ? u.offeredAt : u.matches,
+    // the mark moves for every automatic offer, so no Pro card shares its flow;
+    // opening it again by hand with nothing due leaves it where it was
+    ...u, offered: true, offeredAt: u.offered && !feedbackDue(u) ? u.offeredAt : u.matches,
     // seen now: every milestone reached so far is answered, so the menu's own
     // way in does not leave an automatic card queued behind it
     offeredFor: [...new Set([...u.offeredFor, ...(m != null ? [m] : []), ...reached])],

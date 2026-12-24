@@ -170,11 +170,18 @@ try {
     // and this is about the card, not survival (annualprobe does the same).
     const drive = await page.evaluate(async () => {
       const s = window.rugbyStore
-      let weeks = 0, last = ''
+      let weeks = 0, last = '', early = 0, earlyAt = 0
       for (let guard = 0; guard < 20000; guard++) {
-        if (document.querySelector('.fb-card')) return { card: true, weeks }
+        // the third-match offer (I-1) is put away as a player would; a second
+        // card inside the season is a fault
+        if (document.querySelector('.fb-card')) {
+          if (early) return { card: true, weeks, early, earlyAt }
+          early++; earlyAt = JSON.parse(localStorage.getItem('rm-use')).matches
+          s.getState().closeFeedback()
+          await new Promise(r => setTimeout(r, 300))
+        }
         const st = s.getState(), g = st.game
-        if (g.annual) return { card: false, weeks, unemployed: !!g.unemployed }
+        if (g.annual) return { card: false, weeks, early, earlyAt, unemployed: !!g.unemployed }
         const club = g.clubs?.[g.userClubId]
         if (club && !g.unemployed) club.boardConfidence = Math.max(club.boardConfidence ?? 50, 70)
         for (const o of g.offers) if (o.status === 'pending' && o.forUser) o.status = 'rejected'
@@ -188,11 +195,12 @@ try {
         // a beat now and then, so the card's own timers get to run on Home
         await new Promise(r => setTimeout(r, guard % 25 === 0 ? 1300 : 2))
       }
-      return { card: false, weeks, stuck: true }
+      return { card: false, weeks, early, earlyAt, stuck: true }
     })
-    ok(!drive.card && !drive.stuck && !drive.unemployed, `no card through a whole season (${drive.weeks} weeks${drive.card ? ', the card opened mid-season' : ''}${drive.stuck ? ', the drive stalled' : ''})`)
+    ok(drive.early === 1 && drive.earlyAt >= 3, `offered once after the third match (${drive.early} card, at ${drive.earlyAt} matches)`)
+    ok(!drive.card && !drive.stuck && !drive.unemployed, `no second card through a whole season (${drive.weeks} weeks${drive.card ? ', the card opened mid-season' : ''}${drive.stuck ? ', the drive stalled' : ''})`)
     const u0 = await use(page)
-    ok(u0.finished === 1 && u0.offered === false, `the review's Monday counted the season finished (${u0.finished}), not yet offered`)
+    ok(u0.finished === 1 && u0.offeredFor.length === 0, `the review's Monday counted the season finished (${u0.finished}), its own offer not yet made`)
     // the review is up and the card waits behind it
     const start2 = page.locator('button', { hasText: 'Ready for a new season?' })
     await until(page, () => [...document.querySelectorAll('main button')].some(b => /Ready for a new season\?/.test(b.textContent)), null, 10000)
