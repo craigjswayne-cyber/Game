@@ -1,5 +1,7 @@
 # Press release: PHASE: Rugby Manager 1.9.10
 
+**Out of date: do not send.** It describes 1.9.10 on Android only. A 2.0 release for both stores still needs writing.
+
 Written 4 Nov 2026. Covers 1.9.7 to 1.9.10. Gender neutral on purpose: every
 change below is in both the men's and the women's game, and the text says
 "players" and "they" throughout. Keep it that way in any edit.

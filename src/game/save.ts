@@ -11,12 +11,12 @@ import { ACADEMY_MAX, ACADEMY_MIN, buildPlayer, deriveCaps, deriveHist, deriveTr
 import { LEAGUE_DEFS, seedExClubs } from './newgame'
 import { genderOf, staffGender, type Gender } from './gender'
 import { autoSelect } from './matchEngine'
-import { NATIONS, keptRetiredNames, nationNameIn, regenName, worldNames } from './nations'
+import { NATIONS, keptRetiredNames, RETIRED_NAMES_KEPT, nationNameIn, regenName, worldNames } from './nations'
 import { rebuildTable } from './season'
 import { hashString, mulberry32 } from './rng'
 import { seedNatRank } from './natrank'
 import { seedPhilosophies } from './philosophy'
-import { applyStadiumName, seedDeals } from './commercial'
+import { applyStadiumName, repairCarriedDeals, seedDeals } from './commercial'
 import { seedStaffPeople } from './staff'
 import { migrateRift } from './staffrift'
 import { ensureAcademyLeague, topUpAcademy } from './academy'
@@ -538,6 +538,58 @@ function hasReservedIds(s: GameState): boolean {
     }
   }
   return false
+}
+
+/**
+ * ---- FIELDS OF THE WRONG KIND (2.0.1, A-6) ----
+ * An edited or damaged file could pass the import gate and throw weeks later,
+ * on the first code that walked one of these. Nothing the game writes reaches
+ * any branch here: what cannot be read is dropped, so that whatever seeds the
+ * field on an old save seeds it again, or rebuilt where the save says how.
+ */
+function guardShapes(s: GameState): void {
+  const isMap = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+  const g = s as unknown as Record<string, unknown>
+  const drop = (o: Record<string, unknown>, k: string, ok: (v: unknown) => boolean) => {
+    if (o[k] != null && !ok(o[k])) delete o[k]
+  }
+  drop(g, 'staffPeople', isMap)
+  drop(g, 'natRank', isMap)
+  drop(g, 'feuds', Array.isArray)
+  drop(g, 'tendency', Array.isArray)
+  drop(g, 'identity', v => isMap(v) && isMap(v.v) && Array.isArray(v.labels))
+  drop(g, 'agency', v => isMap(v) && Array.isArray(v.seniors) && Array.isArray(v.kids) && isMap(v.best))
+  if (isMap(s.mgr)) {
+    const m = s.mgr as unknown as Record<string, unknown>
+    for (const k of ['trophies', 'finishes']) if (!Array.isArray(m[k])) m[k] = []
+    for (const k of ['m', 'w', 'd', 'l', 'signings', 'spent']) if (!Number.isFinite(m[k])) m[k] = 0
+  }
+  const players = isMap(s.players) ? Object.values(s.players) : []
+  for (const p of players) {
+    if (!isMap(p)) continue
+    drop(p, 'ratings', Array.isArray)
+    drop(p, 'cstats', isMap)
+  }
+  if (!isMap(s.clubs)) return
+  for (const [id, c] of Object.entries(s.clubs)) {
+    if (!isMap(c)) continue
+    if (typeof c.id !== 'string') c.id = id
+    if (!Array.isArray(c.players)) c.players = players.filter(p => p?.clubId === id).map(p => p.id)
+    drop(c as unknown as Record<string, unknown>, 'playbook', v => isMap(v) && isMap(v.drilled) && isMap(v.used))
+  }
+  if (!isMap(s.comps)) return
+  for (const comp of Object.values(s.comps)) {
+    if (!isMap(comp)) continue
+    if (!Array.isArray(comp.teamIds)) {
+      comp.teamIds = comp.type === 'league'
+        ? Object.values(s.clubs).filter(c => c?.leagueId === comp.id).map(c => c.id)
+        : Array.isArray(comp.table) ? comp.table.map(r => r?.teamId).filter(x => typeof x === 'string') : []
+    }
+    // empty rows: migrateStandings replays the results into a league's
+    if (!Array.isArray(comp.table)) {
+      comp.table = comp.teamIds.map(teamId => ({ teamId, p: 0, w: 0, d: 0, l: 0, pf: 0, pa: 0, tf: 0, ta: 0, bp: 0, pts: 0 }))
+    }
+  }
 }
 
 function migrateWeekBasis(s: GameState): void {
@@ -1280,7 +1332,12 @@ function migrateDialsAndRecords(s: GameState): void {
   // newest, as the rollover now does (nations.ts keptRetiredNames, 1.8.3). On a
   // save made since, the summer already trimmed it and this changes nothing,
   // so a reload rebuilds the registry the running game had.
-  s.retiredNames = keptRetiredNames((list(s.retiredNames) as string[]).filter(n => typeof n === 'string'))
+  // NOT A LIST JUST OVER THE CAP (2.0.1, A-5): retirements out of the free
+  // agent pool between summers take a running game a few names past it, and
+  // trimming those on load made the reloaded career a different one. The next
+  // summer trims them in both.
+  const gone = (list(s.retiredNames) as string[]).filter(n => typeof n === 'string')
+  s.retiredNames = gone.length > RETIRED_NAMES_KEPT + 1000 ? keptRetiredNames(gone) : gone
   s.takenNames = list(s.takenNames) as typeof s.takenNames
   s.courtedAt ??= 0
   s.courtedBy ??= null
@@ -1294,6 +1351,10 @@ function migrateDialsAndRecords(s: GameState): void {
   // and a graduate yet to play is still where he graduated, or on loan from it
   for (const p of Object.values(s.players)) {
     if (!p?.homegrown || p.gradClub) continue
+    // graduated with no club to name (2.0.1, A-4): every graduation writes the
+    // year and the club together, so a year alone is a lad who had none, and
+    // wherever he has signed since is not his academy
+    if (p.gradS != null) { p.homegrown = false; delete p.gradS; continue }
     const first = Array.isArray(p.career) ? careerTable(p)[0] : undefined
     const at = first?.clubId ?? p.loanFrom ?? p.clubId
     if (at) p.gradClub = at
@@ -1529,6 +1590,9 @@ function migrateWorldGrowth(s: GameState): void {
   // deals that are not a record are seeded again, as a save from before them is
   if (s.deals != null && (typeof s.deals !== 'object' || Array.isArray(s.deals))) delete s.deals
   seedDeals(s)
+  // deals a job move carried to the next club (2.0.1, A-1/A-2), before the
+  // gates below are painted from them
+  repairCarriedDeals(s, LEAGUE_DEFS(genderOf(s)).flatMap(d => d.clubs).find(c => c.id === s.userClubId)?.stadium)
 
   // THE GATES MATCH THE DEAL (user: "the naming rights for the stadium have
   // been sold in game - why is it not updating in game?"). A live naming
@@ -1770,6 +1834,7 @@ export function migrate(s: GameState): GameState {
   // not a save (hasReservedIds): handed back untouched, before any step can
   // look an id up, for isPlayable to refuse
   if (hasReservedIds(s)) return s
+  guardShapes(s)
   migrateWeekBasis(s)
   migrateCollections(s)
   // 1.9.6: a lad of the club's own academy sent down before the rule came in

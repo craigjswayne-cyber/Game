@@ -50,8 +50,8 @@ type Dict = Record<string, unknown>
  *  be absent. EVERY OTHER LANGUAGE IS ITS OWN CHUNK, fetched when chosen:
  *  five static dictionaries took the bundle from 1.65MB to 2.8MB, which is a
  *  Japanese dictionary shipped to every French phone. Vite splits each
- *  import() below into a hashed asset; the service worker caches it on first
- *  fetch, so the chosen language works offline from then on. */
+ *  import() below into a hashed asset; the web build's service worker caches
+ *  all of them at install, so every language works offline. */
 const DICTS: Partial<Record<Lang, Dict>> = { en: en as Dict }
 const LOADERS: Record<Lang, () => Promise<{ default: unknown }>> = {
   en: () => Promise.resolve({ default: en }),

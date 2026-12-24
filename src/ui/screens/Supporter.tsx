@@ -227,8 +227,14 @@ export default function Supporter() {
 
   const applyHealNow = async () => {
     if (!inCareer) { say(HEAL_SKU, t('store.needCareer')); return }
-    await bankReceipts(HEAL_SKU)
-    if (creditCount(HEAL_SKU) < 1) { setHealPending(false); say(HEAL_SKU, t('store.creditGone')); return }
+    const held = await bankReceipts(HEAL_SKU)
+    if (creditCount(HEAL_SKU) < 1) {
+      // still on the account: paid for and not yet spent, which is not the
+      // same as gone (2.0.1, B-9)
+      setHealPending(held > 0)
+      say(HEAL_SKU, t(held > 0 ? 'store.creditWaiting' : 'store.creditGone'))
+      return
+    }
     const spent = await spendCredit(HEAL_SKU, healSquad)
     if (spent === 'none') { setHealPending(false); say(HEAL_SKU, t('store.creditGone')) }
     else if (spent === 'storage') { setHealPending(true); say(HEAL_SKU, t('store.creditNotSpent')) }
@@ -262,8 +268,12 @@ export default function Supporter() {
   const landInjection = async (tier: InjectTier) => {
     if (!inCareer || !game) { say(INJECT_SKUS[tier], t('store.needCareer')); return }
     const sku = INJECT_SKUS[tier]
-    await bankReceipts(sku)
-    if (creditCount(sku) < 1) { setPendingInj(p => p.filter(x => x !== tier)); say(sku, t('store.creditGone')); return }
+    const held = await bankReceipts(sku)
+    if (creditCount(sku) < 1) {
+      setPendingInj(p => (held < 1 ? p.filter(x => x !== tier) : p.includes(tier) ? p : [...p, tier]))
+      say(sku, t(held > 0 ? 'store.creditWaiting' : 'store.creditGone'))
+      return
+    }
     const amount = fmtMoney(injectionCash(game, tier))
     const spent = await spendCredit(sku, () => boardInject(tier))
     if (spent === 'none') { setPendingInj(p => p.filter(x => x !== tier)); say(sku, t('store.creditGone')) }
@@ -298,6 +308,9 @@ export default function Supporter() {
       // banked it, and the jar could be tipped a second time for free. Free
       // is the harmless end of that bug. See buyGround for the other end.
       if (owed !== 'credit') await bankReceipts(SUPPORT_SKU)
+      // the receipt did not spend: there is no Apply button for the jar, the
+      // sweep picks it up (B-9)
+      if (creditCount(SUPPORT_SKU) < 1) { say(SUPPORT_SKU, t('till.owedHeld')); return }
       // the thank-you is the grant; the credit is burned saying it
       let n = 0
       const spent = await spendCredit(SUPPORT_SKU, () => { n = recordSupport(); return true })

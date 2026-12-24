@@ -34,3 +34,20 @@ export function normaliseName(s: string, tag: string = localeTag()): string {
     // O'Brien, D'Arcy: one letter before the apostrophe at the start of a part
     .replace(/(^|[\s-])(\p{L})(['’])(\p{L})/gu, (_, sep: string, a: string, ap: string, b: string) => sep + a + ap + b.toLocaleUpperCase(tag))
 }
+
+/** The longest manager name the game takes (2.0.1, B-4). */
+export const MANAGER_NAME_MAX = 32
+
+// what draws nothing or turns the text round: control and format characters
+// (zero-width space, the direction overrides) and the Hangul fillers. Kept: the
+// two joiners (emoji families, Persian) and the tag letters that spell the
+// England, Scotland and Wales flags.
+const UNSEEN = /(?![\u200C\u200D\u{E0020}-\u{E007F}])[\p{Cc}\p{Cf}\u115F\u1160\u3164\uFFA0]/gu
+
+/** A manager name fit to store (2.0.1, B-4/B-5): no invisible or direction
+ *  characters, no run of spaces, no longer than the cap, and empty when nothing
+ *  in it would be seen. */
+export function cleanName(s: string): string {
+  const out = [...s.replace(UNSEEN, '').replace(/\s+/g, ' ').trim()].slice(0, MANAGER_NAME_MAX).join('').trim()
+  return /[\p{L}\p{N}\p{P}\p{S}]/u.test(out) ? out : ''
+}

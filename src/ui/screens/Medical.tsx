@@ -348,7 +348,7 @@ function PhysioReportCard() {
             <div key={x.p.id} className="physio-row" {...rowNav(() => go('player', x.p.id))}>
               <span className={`med-pill ${x.tier === 'high' ? 'long' : 'mid'}`}>{t(x.tier === 'high' ? 'medical.riskHigh' : 'medical.riskRaised')}</span>
               <span className="med-name">{x.p.name}</span>
-              <span className="meta muted">{x.why.map(w => t(`medical.why_${w}`)).join(', ')}</span>
+              <span className="meta muted">{x.why.map(w => t(`medical.why_${w}`)).join(t('common.listSep'))}</span>
             </div>
           ))}
         </div>

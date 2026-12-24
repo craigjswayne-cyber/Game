@@ -21,9 +21,9 @@ export function forget(state: GameState, p: Player) {
  *  retiredNames keeps the newest RETIRED_NAMES_KEPT departures. Its one reader
  *  is the registry, and what the registry needs from it is that a name does
  *  not come back the summer after its man left; kept whole it was the
- *  biggest list in a long save (1.8.3). Every forget() happens earlier in
- *  the rollover than this, so between summers the list never runs past the
- *  cap and migrate's trim of an old save is a no-op on a new one.
+ *  biggest list in a long save (1.8.3). Free agent retirements between
+ *  summers can take the list a little past the cap, so migrate only trims
+ *  one that is far past it (an old save).
  *
  *  Both lists are what a reload rebuilds the registry from, so the running
  *  game drops its cached registry here and rebuilds from the same lists:

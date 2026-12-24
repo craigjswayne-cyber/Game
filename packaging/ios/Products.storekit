@@ -23,13 +23,13 @@
       "internalID": "1002",
       "localizations": [
         {
-          "description": "New ownership arrives with lawyers: the wage cap no longer applies to your club. Permanent for the save that signs it.",
-          "displayName": "Remove the Wage Cap",
+          "description": "New ownership arrives with lawyers: the salary cap no longer applies to your club. Permanent for the save that signs it.",
+          "displayName": "Remove the salary cap",
           "locale": "en_GB"
         }
       ],
       "productID": "phase.uncapped",
-      "referenceName": "Remove the Wage Cap",
+      "referenceName": "Remove the salary cap",
       "type": "NonConsumable"
     },
     {
@@ -39,12 +39,12 @@
       "localizations": [
         {
           "description": "Every one of your club's nine facilities raised to its maximum, at once. Once per save.",
-          "displayName": "Max your team facilities",
+          "displayName": "Max upgrade facilities",
           "locale": "en_GB"
         }
       ],
       "productID": "phase.estate",
-      "referenceName": "Max your team facilities",
+      "referenceName": "Max upgrade facilities",
       "type": "NonConsumable"
     },
     {
@@ -173,13 +173,13 @@
       "internalID": "1012",
       "localizations": [
         {
-          "description": "Pro Manager at a one-time lower price: no adverts and three skins only Pro managers get. Nothing about the rugby changes.",
-          "displayName": "Pro Manager (one-time offer)",
+          "description": "Pro Manager at a lower price: no adverts and three skins only Pro managers get. Nothing about the rugby changes.",
+          "displayName": "Pro Manager (offer price)",
           "locale": "en_GB"
         }
       ],
       "productID": "phase.supporter.intro",
-      "referenceName": "Pro Manager (one-time offer)",
+      "referenceName": "Pro Manager (offer price)",
       "type": "NonConsumable"
     }
   ],

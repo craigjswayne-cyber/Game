@@ -173,6 +173,27 @@ export const saveQueue = (() => {
       inFlight = mine
       void mine.finally(() => { if (inFlight === mine) inFlight = null })
     },
+    /** Is anything marked still on its way to the disk? */
+    owed() { return dirty || inFlight !== null },
+    /**
+     * KICK-OFF OUTRAN THE SAVE (2.0.1, A-3). A week turned a moment ago is
+     * still waiting on the idle timer, and once the match is in the store
+     * every write is refused, so closing the game mid-match lost the week and
+     * the match with it. The caller hands over a copy taken before the engine
+     * touched anything, and that is written now, after any write in flight.
+     */
+    writeCopy(slot: string, copy: GameState): Promise<void> {
+      if (timer) { clearTimeout(timer); timer = null }
+      dirty = false
+      const prior = inFlight
+      const mine = (async () => {
+        if (prior) await prior
+        await write({ ...storeApi().getState(), saveSlot: slot, game: copy, liveMatch: null, matchRec: null })
+      })()
+      inFlight = mine
+      void mine.finally(() => { if (inFlight === mine) inFlight = null })
+      return mine
+    },
     /** The career in memory is being thrown away for its save (revertToDisk):
      *  nothing it marked is written, on its way out or after. */
     discard() {

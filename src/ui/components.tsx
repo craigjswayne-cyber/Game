@@ -375,6 +375,14 @@ export function availabilityTag(p: Player, week: number): { txt: string; color: 
   return null
 }
 
+/** The given name on its own, so a very narrow table can show the surname
+ *  alone (2.0.1, B-1). It stays in the text for a screen reader. */
+function NameParts({ name }: { name: string }) {
+  const at = name.indexOf(' ')
+  if (at < 0) return <>{name}</>
+  return <><span className="nm-given">{name.slice(0, at + 1)}</span>{name.slice(at + 1)}</>
+}
+
 /** A player's name, in the loan colour when he is here on loan (1.8.9). The
  *  colour is a token (--loan) set for every theme and skin; the status stays
  *  in the text for a screen reader. `className` lets a table make it the one
@@ -383,7 +391,7 @@ export function LoanName({ p, className = '', style }: { p: Player; className?: 
   const loan = !!p.loanFrom
   return (
     <span className={`${className}${loan ? ' nm-loan' : ''}`.trim() || undefined} style={style}>
-      {p.name}{loan && <span className="sr-only"> ({t('common.onLoanSr')})</span>}
+      <NameParts name={p.name} />{loan && <span className="sr-only"> ({t('common.onLoanSr')})</span>}
     </span>
   )
 }

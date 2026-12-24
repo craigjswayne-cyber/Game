@@ -695,6 +695,9 @@
   --primary-pressed: #18181B;
   --primary-tint: #E8E8EC;
   --on-primary: #FFFFFF;
+  /* the Continue button on the dark masthead (02-shell.css, I-6) */
+  --mast-go: #FFFFFF;
+  --mast-go-ink: #0A0A0B;
 
   --gold: #6B5010;
   --gold-fill: #C8A05A;

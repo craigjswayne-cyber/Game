@@ -71,8 +71,10 @@ function swCacheName() {
       if (src == null) throw new Error(`sw-cache-name: no sw.js in ${outDir}`)
       const name = `rugby-manager-${buildTag().replace(/[^\w.]+/g, '-')}`
       // every script and stylesheet the game is built from, so a screen never
-      // opened online still opens offline; not the other languages' dictionaries
-      // (fr-, es-, ...), which a player fetches only on switching to one.
+      // opened online still opens offline. AND EVERY LANGUAGE (2.0.1,
+      // B-10/B-11): fetched only on first use, a language switched to offline
+      // did nothing, and a French phone's first offline relaunch, or the first
+      // after an update, came up in English. About 4.3 MB, 1.4 MB over the wire.
       // AND THE FONTS (1.9.4). A face is fetched the first time a screen uses
       // it, and the title screen's faces are fetched before the worker has
       // taken the page, so they were never in its cache, and an update's new
@@ -102,7 +104,8 @@ function swCacheName() {
       const boot = [...world].find(f => /^index-/.test(f))
       if (boot) throw new Error(`sw-cache-name: ${boot} loads three.js at boot`)
       const assets = files
-        .filter(f => /\.(js|css|woff2)$/.test(f) && !/^[a-z]{2}-/.test(f) && !world.has(f))
+        // and the title screen logo, which was a broken picture offline
+        .filter(f => (/\.(js|css|woff2)$/.test(f) || /^phase-logo.*\.webp$/.test(f)) && !world.has(f))
         .map(f => `./assets/${f}`)
       await writeFile(file, src
         .replace(/const CACHE = '[^']*'/, `const CACHE = '${name}'`)

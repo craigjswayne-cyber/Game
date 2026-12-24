@@ -182,8 +182,7 @@ try {
   //
   // There are two ways to be on the match screen and they are NOT the same
   // shape. kickOff pushes matchday onto the stack (store.ts:901), so a match
-  // started from the day room sits three or four deep and Back pops out of it
-  // like any other screen. resumeLive REPLACES the stack with a single matchday
+  // started from the day room sits three or four deep. resumeLive REPLACES the stack with a single matchday
   // entry (store.ts:680), which is what a reload into a match in progress
   // leaves behind - and that is depth 1, where the ordinary rule would let Back
   // through to the shell and close the app.
@@ -215,6 +214,18 @@ try {
   const kicked = await state()
   ok(kicked.screen === 'matchday', `a match is running (${kicked.screen}, depth ${kicked.depth})`)
   ok(kicked.armed, `and it arms the spare entry at depth ${kicked.depth} like any other screen`)
+
+  // ---- Back does not leave a live match (2.0.1, B-2) --------------------
+  await page.goBack()
+  await page.waitForTimeout(500)
+  const held = await state()
+  ok(held.screen === 'matchday' && held.armed && await page.locator('.scoreboard').count() > 0,
+    `Back stays in the match (${held.screen}, depth ${held.depth})`)
+  // and no other route draws a club page over it
+  await page.evaluate(() => window.rugbyStore.getState().home())
+  await page.waitForTimeout(500)
+  ok(await page.locator('.scoreboard').count() > 0 && await page.locator('.bottom-nav').count() === 0,
+    'going Home by any route still shows the match, with no club bar')
 
   // ---- a reload into a live match (round 5) ----
   //
