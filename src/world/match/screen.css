@@ -408,7 +408,7 @@ html.still .line, html.still .card, html.still .sb-needle, html.still .sb-terr {
 
 
 /* THE ROOM AFTER THE PRE-MATCH TALK (1.9.20 TalkReactions), in the stats' place */
-.st-react { display: flex; flex-direction: column; gap: 6px; max-height: 58%; min-height: 0; padding-bottom: 6px; border-bottom: 1px solid var(--glass-line); }
+.st-react { display: flex; flex-direction: column; flex-shrink: 0; gap: 6px; max-height: 58%; min-height: 0; padding-bottom: 6px; border-bottom: 1px solid var(--glass-line); }
 .st-react[hidden] { display: none; }
 .sr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .sr-head div { display: grid; gap: 2px; }
