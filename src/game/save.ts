@@ -11,7 +11,7 @@ import { ACADEMY_MAX, ACADEMY_MIN, buildPlayer, deriveCaps, deriveHist, deriveTr
 import { LEAGUE_DEFS, seedExClubs } from './newgame'
 import { genderOf, staffGender, type Gender } from './gender'
 import { autoSelect } from './matchEngine'
-import { NATIONS, keptRetiredNames, nationNameIn, regenName, worldNames } from './nations'
+import { NATIONS, keptRetiredNames, RETIRED_NAMES_KEPT, nationNameIn, regenName, worldNames } from './nations'
 import { rebuildTable } from './season'
 import { hashString, mulberry32 } from './rng'
 import { seedNatRank } from './natrank'
@@ -1280,7 +1280,12 @@ function migrateDialsAndRecords(s: GameState): void {
   // newest, as the rollover now does (nations.ts keptRetiredNames, 1.8.3). On a
   // save made since, the summer already trimmed it and this changes nothing,
   // so a reload rebuilds the registry the running game had.
-  s.retiredNames = keptRetiredNames((list(s.retiredNames) as string[]).filter(n => typeof n === 'string'))
+  // NOT A LIST JUST OVER THE CAP (2.0.1, A-5): retirements out of the free
+  // agent pool between summers take a running game a few names past it, and
+  // trimming those on load made the reloaded career a different one. The next
+  // summer trims them in both.
+  const gone = (list(s.retiredNames) as string[]).filter(n => typeof n === 'string')
+  s.retiredNames = gone.length > RETIRED_NAMES_KEPT + 1000 ? keptRetiredNames(gone) : gone
   s.takenNames = list(s.takenNames) as typeof s.takenNames
   s.courtedAt ??= 0
   s.courtedBy ??= null
