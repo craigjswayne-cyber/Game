@@ -35,7 +35,7 @@ export default function StylesSection({ game, club, touch }: { game: GameState; 
   }
   const needs = (id: AtkStyle | DefStyle) => STYLE_NEEDS[id].map(n => t('moves.needPart', {
     shirts: n.shirts.join('/'),
-    attrs: n.attrs.map(a => t(`attrs.${a}`)).join(', '),
+    attrs: n.attrs.map(a => t(`attrs.${a}`)).join(t('common.listSep')),
   })).join(' · ')
   const fitLine = (fit: number) => (
     <span className={`d${fit < -0.1 ? ' mv-warn' : ''}`} data-style-fit={fit.toFixed(2)}>
@@ -71,9 +71,9 @@ export default function StylesSection({ game, club, touch }: { game: GameState; 
         <span className="st-tag">{t(`styles.atk_${atk}Tag`)}</span>
         <span className="d">{t(`styles.atk_${atk}Desc`)}</span>
         <span className="d">
-          {t('styles.beats', { list: ab.beats.map(d => t(defName(d))).join(', ') })}
+          {t('styles.beats', { list: ab.beats.map(d => t(defName(d))).join(t('common.listSep')) })}
           {' · '}
-          {t('styles.weak', { list: ab.weak.map(d => t(defName(d))).join(', ') })}
+          {t('styles.weak', { list: ab.weak.map(d => t(defName(d))).join(t('common.listSep')) })}
         </span>
         <span className="d">{t('styles.needs', { list: needs(atk) })}</span>
         {fitLine(atkFit)}
@@ -119,9 +119,9 @@ export default function StylesSection({ game, club, touch }: { game: GameState; 
         <span className="st-tag">{t(`styles.def_${def}Tag`)}</span>
         <span className="d">{t(`styles.def_${def}Desc`)}</span>
         <span className="d">
-          {t('styles.beats', { list: db.beats.map(a => t(atkName(a))).join(', ') })}
+          {t('styles.beats', { list: db.beats.map(a => t(atkName(a))).join(t('common.listSep')) })}
           {' · '}
-          {t('styles.weak', { list: db.weak.map(a => t(atkName(a))).join(', ') })}
+          {t('styles.weak', { list: db.weak.map(a => t(atkName(a))).join(t('common.listSep')) })}
         </span>
         <span className="d">{t('styles.needs', { list: needs(def) })}</span>
         {fitLine(defFit)}

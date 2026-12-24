@@ -171,6 +171,7 @@
   "startCareer": "Empezar carrera"
  },
  "common": {
+  "listSep": ", ",
   "howThisWorks": "Cómo funciona",
   "a": "V",
   "banTag": "SANC {n}",

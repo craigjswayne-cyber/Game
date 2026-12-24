@@ -172,6 +172,7 @@
     "starPlayer_f": "Joueuse vedette"
   },
   "common": {
+    "listSep": ", ",
     "howThisWorks": "Comment ça marche",
     "a": "E",
     "banTag": "SUSP {n}",
