@@ -296,7 +296,16 @@ try {
     return keys.filter(k => !String(k).includes('::')).length
   })
   ok(count0 > 0 && still >= 1, `one tap on the cross deleted nothing (${still} saved)`)
-  ok(/Sure/.test(await cross.textContent()), 'and it now asks "Sure?"')
+  ok(await page.locator('[data-sv-yes]').count() === 1, 'and it now asks on its own sheet')
+  // the second half of a double tap lands on a sheet that is still deaf (B-12)
+  await page.click('[data-sv-no]')
+  await page.waitForTimeout(300)
+  await cross.click()
+  await page.locator('[data-sv-yes]').click()
+  ok(await page.locator('[data-sv-yes]').count() === 1, 'a tap on Delete the instant it opens does nothing')
+  await page.waitForTimeout(500)
+  await page.click('[data-sv-no]')
+  ok(await page.locator('[data-sv-yes]').count() === 0, 'and Cancel puts it away')
 
   // 1.8.2, tester note 1.4: closing the game on a losing match and reopening
   // it threw the match away and offered it again. The match left running

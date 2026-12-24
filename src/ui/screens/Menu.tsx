@@ -5,6 +5,7 @@ import { listSaves, loadGame, deleteSave, peekResumes, type SaveMeta } from '../
 import type { LiveStamp } from '../../game/resume'
 import { seasonLabel } from '../../game/model'
 import { LANGS, t } from '../../game/i18n'
+import { DeleteConfirm } from './Saves'
 import { BrandMark, StudioMark } from '../components'
 import logoArt from '../phase-logo.webp'
 import { R2 } from '../../game/release2'
@@ -142,18 +143,18 @@ export default function Menu() {
               <div style={{ fontSize: '0.6875rem', opacity: .8 }}>{t('menu.savedAt', { season: seasonLabel(s.season), week: s.week })}</div>
               {liveFor(s) && <div style={{ fontSize: '0.6875rem', opacity: .8 }}>{t('menu.matchLive', { opp: liveFor(s)! })}</div>}
             </button>
-            {/* TWO TAPS TO DELETE A CAREER (1.8.1), as on Game Status. One tap
-                on a cross beside the Load button threw a whole career away,
-                and on a phone that cross is a thumb's width from the career
-                you meant to open. The first tap arms it and says so. */}
-            {confirmDel === s.slot
-              ? <button className="btn danger" style={{ padding: '0 12px' }}
-                  onClick={() => { setConfirmDel(null); void deleteSave(s.slot).then(() => listSaves().then(setSaves)) }}>{t('world.svSure')}</button>
-              : <button className="btn danger" style={{ padding: '0 12px' }} aria-label={t('world.svDelete')} title={t('world.svDelete')}
-                  onClick={() => setConfirmDel(s.slot)}>✕</button>}
+            {/* a cross beside the Load button, a thumb's width from the career
+                you meant to open: it only asks (DeleteConfirm, B-12) */}
+            <button className="btn danger" style={{ padding: '0 12px' }} aria-label={t('world.svDelete')} title={t('world.svDelete')}
+              onClick={() => setConfirmDel(s.slot)}>✕</button>
           </div>
         ))}
       </div>
+      {confirmDel && (() => {
+        const meta = saves.find(s => s.slot === confirmDel)
+        return meta ? <DeleteConfirm slot={confirmDel} meta={meta} onNo={() => setConfirmDel(null)}
+          onYes={() => { setConfirmDel(null); void deleteSave(meta.slot).then(() => listSaves().then(setSaves)) }} /> : null
+      })()}
       {/* Language stays on the title screen so it can be answered BEFORE a
           career exists - a French speaker should never have to start one in
           English to find the switch. Text size used to sit above it and no
