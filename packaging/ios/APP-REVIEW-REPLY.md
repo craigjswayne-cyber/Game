@@ -67,16 +67,16 @@ this kind, and it provides many seasons of play with no connection required.
 
 **3. Setting up and using the app.** No login, credentials or sample files are
 needed. Launch the app, tap New Game, choose a nation and a club, and the career
-begins. Continue advances time; Match Day and Kick Off play a fixture; Squad,
-Tactics, Training, Transfers, Finances and Board are reached from the Home
-menu. The Store (also on the Home menu) lists the optional in-app purchases.
+begins. Continue advances time; Matchday and Kick off play a fixture. News,
+Home, Team, Tactics and More are on the bar at the bottom; everything else,
+including the Store with its optional in-app purchases, is under More.
 Settings holds language, text size, day/night and colour skins. About & legal
 holds the privacy policy and the unofficial-status statement.
 
 **4. External services.** Two, besides Apple's own. Apple In-App Purchase
 through StoreKit handles the optional purchases configured alongside this
-submission. Google AdMob serves advertising: small banners at the foot of some
-screens and optional "watch an advert" buttons the player chooses to press.
+submission. Google AdMob serves advertising: a banner at the foot of most career
+screens, including the match screen, and optional "watch an advert" buttons the player chooses to press.
 Consent is gathered through Google's UMP form before any advert is requested,
 and App Tracking Transparency is requested before the advertising identifier is
 used. There are no data providers, no authentication service, no third-party
