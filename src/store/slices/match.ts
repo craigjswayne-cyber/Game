@@ -27,6 +27,8 @@ export const matchSlice = (set: SetState, get: GetState) => ({
   liveMatch: null,
   matchRec: null,
   resuming: false,
+  playedOut: null,
+  clearPlayedOut: () => set({ playedOut: null }),
 
   /**
    * Finish a match that was in progress when the page went away.
@@ -113,6 +115,13 @@ export const matchSlice = (set: SetState, get: GetState) => ({
       set(s => ({ game: base, matchRec: own, liveMatch: null, resuming: false, tick: s.tick + 1 }))
       get().dropResume()
       landOnNextWeek(base, set, get, [], true)
+      // Home says how it ended, not only the inbox (I-5); a match watched to
+      // the whistle needs no telling
+      if (!watched) set({ playedOut: {
+        seed: base.seed, season: base.season, week: base.week,
+        home: out.fixture.homeId, away: out.fixture.awayId,
+        hs: out.fixture.homeScore ?? 0, as: out.fixture.awayScore ?? 0,
+      } })
       return true
     }
     return false

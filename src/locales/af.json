@@ -417,6 +417,7 @@
   "actPick": "Kies",
   "fsStep": "Voorseisoen, stap {n} van {of}",
   "matchPrep": "Wedstrydvoorbereiding",
+  "playedOutTitle": "Jou onvoltooide wedstryd is klaar gespeel",
   "inDays": {
    "one": "oor {n} dag",
    "other": "oor {n} dae"

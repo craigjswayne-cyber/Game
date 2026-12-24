@@ -420,6 +420,7 @@
   "actPick": "Scegli",
   "fsStep": "Precampionato, passo {n} di {of}",
   "matchPrep": "Prepara la partita",
+  "playedOutTitle": "La tua partita in sospeso è stata portata a termine",
   "inDays": {
    "one": "tra {n} giorno",
    "other": "tra {n} giorni"

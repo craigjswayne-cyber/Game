@@ -129,7 +129,7 @@ export const careerSlice = (set: SetState, get: GetState) => ({
     // it again. Opening a career now looks for the match first, in this slot,
     // in any other slot the career was copied to, and inside the save itself.
     // another career is not the one a failed settle held (weekFailed)
-    set({ game: g, saveSlot: slot, nav, tick: get().tick + 1, matchRec: null, liveMatch: null, resuming: true, weekFailed: 0 })
+    set({ game: g, saveSlot: slot, nav, tick: get().tick + 1, matchRec: null, liveMatch: null, resuming: true, weekFailed: 0, playedOut: null })
     void get().resumeLiveMatch().catch(() => false).finally(() => {
       if (get().game === g || get().liveMatch) set({ resuming: false })
     })

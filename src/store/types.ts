@@ -70,6 +70,10 @@ export interface Store {
   restoring: boolean
   /** the record that lets a live match survive a reload (game/resume.ts) */
   matchRec: MatchResume | null
+  /** the result of a match finished on the way back in, for Home to show once
+   *  (2.0.1, I-5). Memory only, and only for the week it landed on. */
+  playedOut: { seed: number; season: number; week: number; home: string; away: string; hs: number; as: number } | null
+  clearPlayedOut: () => void
   /** unread stories queued for the full-screen Wire flow after Continue */
   wireQueue: number[]
   night: boolean

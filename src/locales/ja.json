@@ -418,6 +418,7 @@
   "actPick": "選ぶ",
   "fsStep": "プレシーズン {n}/{of}",
   "matchPrep": "試合準備",
+  "playedOutTitle": "中断していた試合が終了しました",
   "inDays": {
    "one": "あと{n}日",
    "other": "あと{n}日"

@@ -417,6 +417,7 @@
   "actPick": "Pick",
   "fsStep": "Pre-season, step {n} of {of}",
   "matchPrep": "Match prep",
+  "playedOutTitle": "Your unfinished match has been played out",
   "inDays": {
    "one": "in {n} day",
    "other": "in {n} days"

@@ -422,6 +422,7 @@
   "actPick": "Elegir",
   "fsStep": "Pretemporada, paso {n} de {of}",
   "matchPrep": "Preparar partido",
+  "playedOutTitle": "Tu partido sin terminar ya se ha jugado",
   "inDays": {
    "one": "en {n} día",
    "other": "en {n} días"

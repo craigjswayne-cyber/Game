@@ -425,6 +425,7 @@
     "actPick": "Choisir",
     "fsStep": "Présaison, étape {n} sur {of}",
     "matchPrep": "Préparer le match",
+    "playedOutTitle": "Votre match inachevé a été joué jusqu'au bout",
     "inDays": {
       "one": "dans {n} jour",
       "other": "dans {n} jours"
