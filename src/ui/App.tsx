@@ -395,6 +395,21 @@ function useTextScale(tablet: boolean, match = false) {
     return () => window.removeEventListener('resize', f)
   }, [])
   const z = tablet ? scale * (match ? (big ? 1.25 : 1.15) : 1.1) : scale
+  // THE WIDTH THE LAYOUT ACTUALLY HAS (2.0.1, B-1/B-7). A media query reads the
+  // screen, not the screen divided by the zoom, so a 360px phone at the largest
+  // text lays out in 277px and no query says so. The root carries it as a class:
+  // slim under 330, xslim under 300.
+  useEffect(() => {
+    const f = () => {
+      const w = window.innerWidth / z
+      const cl = document.documentElement.classList
+      cl.toggle('slim', w < 330)
+      cl.toggle('xslim', w < 300)
+    }
+    f()
+    window.addEventListener('resize', f)
+    return () => window.removeEventListener('resize', f)
+  }, [z])
   useEffect(() => {
     try {
       const st = document.documentElement.style

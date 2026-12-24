@@ -93,6 +93,24 @@
 .sheet-d2 .xv-cols span { text-align: right; }
 .sheet-d2 .xv-cols span:nth-child(2) { text-align: left; padding-left: 6px; }
 .sheet-d2 .xv-split { margin: 0 12px; }
+/* A NARROW PHONE, OR ANY PHONE AT THE LARGEST TEXT (2.0.1, B-1): names showed
+   as one letter. Surname only, and under 300px the rating column gives up its
+   room too (it is on the player's page and the Stats tab). html.slim and
+   html.xslim are set by App.tsx from the width left after the text size. */
+html.slim .xv-split .nm-given { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html.slim .xv-split .dtable td.name { position: relative; }
+html.slim .sheet-d2 .xv-cols { grid-template-columns: 25px 30px 1fr 32px 50px 42px; }
+html.slim .sheet-d2 .xv-split { margin: 0 8px; }
+html.slim .xv-split.xv-fixed .dtable col.c-num { width: 22px; }
+html.slim .xv-split.xv-fixed .dtable col.c-pos { width: 30px; }
+html.slim .xv-split.xv-fixed .dtable col.c-stars { width: 32px; }
+html.slim .xv-split.xv-fixed .dtable col.c-cond { width: 42px; }
+html.slim .xv-split.xv-fixed .dtable td { padding-left: 3px; padding-right: 2px; }
+html.xslim .sheet-d2 .xv-cols { grid-template-columns: 25px 30px 1fr 32px 0 42px; }
+html.xslim .sheet-d2 .xv-cols .xv-form { visibility: hidden; overflow: hidden; }
+html.xslim .xv-split.xv-fixed .dtable col.c-form { width: 0.1px; }
+html.xslim .xv-split.xv-fixed .dtable td.xv-form { padding: 0; overflow: hidden; }
+html.xslim .xv-split.xv-fixed .dtable td.xv-form > * { display: none; }
 .sheet-d2 .xv-split .dtable tr td:first-child { border-left: 3px solid var(--primary); }
 .sheet-d2 .xv-split .dtable tr.u-row td:first-child { border-left-color: color-mix(in srgb, var(--primary) 50%, var(--info)); }
 .sheet-d2 .xv-split .dtable tr.u-half td:first-child { border-left-color: var(--gold); }
