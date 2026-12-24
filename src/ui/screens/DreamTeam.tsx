@@ -88,7 +88,7 @@ function OnesToWatch({ leagueId }: { leagueId: string }) {
             {/* the age rides with the position, as on the mentoring list: a
                 bare number in the first column, under three ranked boards,
                 read as a fourth ranking (UI QA, 1.8.0) */}
-            <td className="name">{p.name}
+            <td className="name lead-line">{p.name}
               <span className="muted"> ({p.pos} · {p.age} · {p.clubId ? <ClubLink g={game} clubId={p.clubId}>{teamShort(game, p.clubId)}</ClubLink> : t('world.dtFreeAgent')})</span>
             </td>
             <td className="num muted">{p.nat}</td>
@@ -96,7 +96,7 @@ function OnesToWatch({ leagueId }: { leagueId: string }) {
         ))}
         {leads.map(p => (
           <tr key={`lead${p.id}`} data-lead="1">
-            <td className="name muted">{t('news.watchLead', leadRow(game, p))}</td>
+            <td className="name muted lead-line">{t('news.watchLead', leadRow(game, p))}</td>
             <td />
           </tr>
         ))}

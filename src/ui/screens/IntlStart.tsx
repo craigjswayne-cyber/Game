@@ -9,7 +9,7 @@ import { seasonLabel } from '../../game/model'
 import { Flag } from '../flags'
 import { endingText } from '../purchase'
 import { SLOTS as SAVE_SLOTS, slotName } from './Saves'
-import { normaliseName } from '../nameCase'
+import { cleanName, MANAGER_NAME_MAX, normaliseName } from '../nameCase'
 
 /**
  * ---- START AS AN INTERNATIONAL COACH (1.9.16, game/intlstart.ts) ----
@@ -50,10 +50,10 @@ export default function IntlStart() {
   const pickSlots = [...SAVE_SLOTS, ...(saves ?? []).map(sv => sv.slot).filter(sl => !SAVE_SLOTS.includes(sl))]
   const targetSlot = saves == null ? null : freeSlot ?? pickSlot
 
-  const needed = !nat ? t('intl.needNation') : !name.trim() ? t('wizard.needName') : !targetSlot ? t('wizard.needSlot') : null
+  const needed = !nat ? t('intl.needNation') : !cleanName(name) ? t('wizard.needName') : !targetSlot ? t('wizard.needSlot') : null
 
   const go = async () => {
-    if (!nat || !name.trim() || !targetSlot || busy) return
+    if (!nat || !cleanName(name) || !targetSlot || busy) return
     setMsg(null)
     if (!owned) {
       setBusy(true)
@@ -63,7 +63,7 @@ export default function IntlStart() {
       setOwned(true)
     }
     useStore.getState().setSlot(targetSlot)
-    if (!startIntl(nat, normaliseName(name.trim()))) setMsg(t('intl.failed'))
+    if (!startIntl(nat, normaliseName(cleanName(name)))) setMsg(t('intl.failed'))
   }
 
   return (
@@ -108,7 +108,7 @@ export default function IntlStart() {
 
         <div className="card">
           <label className="fact-label" htmlFor="intl-name">{t('wizard.yourName')}</label>
-          <input id="intl-name" className="inline-input" placeholder={t('wizard.namePlaceholder')} autoCapitalize="words" autoComplete="off"
+          <input id="intl-name" className="inline-input" placeholder={t('wizard.namePlaceholder')} autoCapitalize="words" autoComplete="off" maxLength={MANAGER_NAME_MAX}
             // typed as the keyboard types it, put right on blur and at the start (nameCase.ts)
             value={name} onChange={e => setName(e.target.value)} onBlur={() => setName(n => normaliseName(n))} style={{ width: '100%', boxSizing: 'border-box' }} />
         </div>

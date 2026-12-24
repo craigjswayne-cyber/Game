@@ -158,7 +158,7 @@ export default function SelectionPane() {
       </>) },
     },
     { id: 'stars', className: 'xv-ab', cell: slot => { const p = slotPlayer(slot); return p && <Stars ca={effAt(p, slotPos(slot))} /> } },
-    { id: 'form', cell: slot => { const p = slotPlayer(slot); return p && <FormPill v={p.form} trend={formTrend(p)} /> } },
+    { id: 'form', className: 'xv-form', cell: slot => { const p = slotPlayer(slot); return p && <FormPill v={p.form} trend={formTrend(p)} /> } },
     { id: 'cond', align: 'right', cell: slot => { const p = slotPlayer(slot); return p ? <CondPct v={p.cond} /> : '' } },
   ]
   const slotRow = (slot: number) => {
@@ -270,7 +270,7 @@ export default function SelectionPane() {
     { id: 'pos', cell: p => <PosBadge pos={p.pos} /> },
     { id: 'name', className: 'name', cell: p => <><LoanName p={p} /> <AvailTag p={p} g={game} /></> },
     { id: 'stars', className: 'xv-ab', cell: p => <Stars ca={p.ca} /> },
-    { id: 'form', cell: p => <FormPill v={p.form} trend={formTrend(p)} /> },
+    { id: 'form', className: 'xv-form', cell: p => <FormPill v={p.form} trend={formTrend(p)} /> },
     { id: 'cond', align: 'right', cell: p => <CondPct v={p.cond} /> },
   ]
   const restRow = (p: Player) => canPlay.has(p.id)
@@ -368,7 +368,7 @@ export default function SelectionPane() {
           grid; the name column takes what is left. */}
       <div className="xv-cols" aria-hidden="true">
         <span>#</span><span>{t('squad.colPos')}</span><span />
-        <span>{t('squad.colAbl')}</span><span>{t('selection.colRtg')}</span><span>{t('selection.colFit')}</span>
+        <span>{t('squad.colAbl')}</span><span className="xv-form">{t('selection.colRtg')}</span><span>{t('selection.colFit')}</span>
       </div>
       <div className="xv-split xv-fixed">
         {slotTable(XV_SLOTS.slice(0, 8).map((_, i) => i))}

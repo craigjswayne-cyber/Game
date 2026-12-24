@@ -93,6 +93,40 @@
 .sheet-d2 .xv-cols span { text-align: right; }
 .sheet-d2 .xv-cols span:nth-child(2) { text-align: left; padding-left: 6px; }
 .sheet-d2 .xv-split { margin: 0 12px; }
+/* A NARROW PHONE, OR ANY PHONE AT THE LARGEST TEXT (2.0.1, B-1): names showed
+   as one letter. Surname only, and under 300px the rating column gives up its
+   room too (it is on the player's page and the Stats tab). html.slim and
+   html.xslim are set by App.tsx from the width left after the text size. */
+html.slim .xv-split .nm-given { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html.slim .xv-split .dtable td.name { position: relative; }
+html.slim .sheet-d2 .xv-cols { grid-template-columns: 25px 30px 1fr 32px 50px 42px; }
+html.slim .sheet-d2 .xv-split { margin: 0 8px; }
+html.slim .xv-split.xv-fixed .dtable col.c-num { width: 22px; }
+html.slim .xv-split.xv-fixed .dtable col.c-pos { width: 30px; }
+html.slim .xv-split.xv-fixed .dtable col.c-stars { width: 32px; }
+html.slim .xv-split.xv-fixed .dtable col.c-cond { width: 42px; }
+html.slim .xv-split.xv-fixed .dtable td { padding-left: 3px; padding-right: 2px; }
+html.xslim .sheet-d2 .xv-cols { grid-template-columns: 25px 30px 1fr 32px 0 42px; }
+html.xslim .sheet-d2 .xv-cols .xv-form { visibility: hidden; overflow: hidden; }
+html.xslim .xv-split.xv-fixed .dtable col.c-form { width: 0.1px; }
+html.xslim .xv-split.xv-fixed .dtable td.xv-form { padding: 0; overflow: hidden; }
+html.xslim .xv-split.xv-fixed .dtable td.xv-form > * { display: none; }
+/* B-6: the Home panels took half a narrow screen each, and the opponent's
+   name had 36px of it */
+html.slim .card-grid.home-tiles > .dash-panel { grid-column: 1 / -1; }
+/* B-7: this weekend's card ran off the side. The kit sits over the name. */
+html.slim .wknd-row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px; padding: 7px 6px; }
+html.slim .wknd-row .side { flex-direction: column; justify-content: center; gap: 2px; min-width: 0; text-align: center; font-size: 0.75rem; overflow-wrap: anywhere; }
+/* the away kit comes after the name in the markup: lift it above, as home's is */
+html.slim .wknd-row .side.right { flex-direction: column-reverse; }
+/* B-4: a long unbroken manager name (careers made before the cap) ran off the
+   summary, the profile, the save slots and the stories that name him */
+.meta, .ct-line, .card h3, .fact-grid span, .sb-txt, .news-split, .inbox-list .body { overflow-wrap: anywhere; }
+.fact-grid > div { min-width: 0; }
+/* B-6: these two cut off the part that was the information */
+.med-staff { white-space: normal; }
+.dtable td.name.lead-line { white-space: normal; }
+.dt-name { white-space: normal; overflow-wrap: anywhere; text-align: center; line-height: 1.15; }
 .sheet-d2 .xv-split .dtable tr td:first-child { border-left: 3px solid var(--primary); }
 .sheet-d2 .xv-split .dtable tr.u-row td:first-child { border-left-color: color-mix(in srgb, var(--primary) 50%, var(--info)); }
 .sheet-d2 .xv-split .dtable tr.u-half td:first-child { border-left-color: var(--gold); }
