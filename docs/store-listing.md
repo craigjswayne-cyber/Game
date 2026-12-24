@@ -100,7 +100,7 @@ Eighty minutes. No excuses.
 
 Version 2.0: watch your matches in 3D at your own club's ground. Rain, wind, mud and frost change how games play, and a frozen pitch can call one off. Breakaways and interceptions can happen from deep. On a tablet, see the whole pitch from above. Skip to half time, 60 minutes or full time, make changes at the next stoppage, and enjoy a new look. 2.0.1 fixes saves, sponsors, the Back button, large text and wording.
 ```
-*(376)*
+*(446)*
 
 ### Tags
 
@@ -247,7 +247,7 @@ Quatre-vingts minutes. Aucune excuse.
 
 Version 2.0 : suivez vos matchs en 3D dans le stade de votre club. Pluie, vent, boue et gel changent le jeu, et un terrain gelé peut faire reporter la rencontre. Échappées et interceptions peuvent partir de loin. Sur tablette, voyez tout le terrain d'en haut. Passez à la mi-temps, à la 60e minute ou au coup de sifflet final, remplacez au prochain arrêt de jeu et découvrez un nouveau look. La 2.0.1 corrige sauvegardes, sponsors, bouton Retour, gros texte et traductions.
 ```
-*(430)*
+*(512)*
 
 ### Nom (30 max)
 
@@ -351,7 +351,7 @@ Ochenta minutos. Sin excusas.
 
 Versión 2.0: mira tus partidos en 3D en el estadio de tu club. Lluvia, viento, barro y heladas cambian el juego, y un campo helado puede suspender un partido. Las escapadas e intercepciones pueden salir desde lejos. En tableta, ve todo el campo desde arriba. Salta al descanso, al minuto 60 o al final, haz cambios en la próxima parada del juego y estrena nueva imagen. La 2.0.1 corrige partidas guardadas, patrocinios, botón Atrás, texto grande y traducciones.
 ```
-*(400)*
+*(492)*
 
 ### Nombre (30 max)
 
@@ -455,7 +455,7 @@ Ottanta minuti. Nessuna scusa.
 
 Versione 2.0: guarda le partite in 3D nello stadio del tuo club. Pioggia, vento, fango e gelo cambiano il gioco, e un campo gelato può far rinviare una partita. Break e intercetti possono partire da lontano. Sul tablet, vedi tutto il campo dall'alto. Salta all'intervallo, al 60' o al fischio finale, fai i cambi alla prima interruzione e scopri il nuovo look. La 2.0.1 corregge salvataggi, sponsor, tasto Indietro, testo grande e traduzioni.
 ```
-*(392)*
+*(474)*
 
 ### Nome (30 max)
 
@@ -559,7 +559,7 @@ PHASE: Rugby Managerは非公式の独立系ゲームです。いかなる選手
 
 バージョン2.0：自分のクラブのスタジアムで、試合を3D観戦。雨、風、ぬかるみ、霜が試合を左右し、凍ったピッチでは試合が延期になることも。自陣深くからの独走やインターセプトも起こります。タブレットではピッチ全体を上から表示。ハーフタイム、60分、試合終了までスキップでき、交代は次のプレーの切れ目で実行。デザインも新しくなりました。2.0.1では、セーブ、スポンサー、戻るボタン、大きい文字表示、翻訳を修正しました。
 ```
-*(180)*
+*(222)*
 
 ### 名前 (30 max)
 
@@ -665,7 +665,7 @@ Tagtig minute. Geen verskonings.
 
 Weergawe 2.0: kyk jou wedstryde in 3D by jou eie klub se veld. Reën, wind, modder en ryp verander die spel, en 'n bevrore veld kan 'n wedstryd laat uitstel. Wegbreuke en onderskeppings kan van diep af kom. Op 'n tablet sien jy die hele veld van bo. Spring na rustyd, 60 minute of voltyd, maak vervangings by die volgende onderbreking en geniet die nuwe voorkoms. 2.0.1 maak gestoorde speletjies, borge, die Terug-knoppie, groot teks en bewoording reg.
 ```
-*(396)*
+*(485)*
 
 ---
 
