@@ -1294,6 +1294,10 @@ function migrateDialsAndRecords(s: GameState): void {
   // and a graduate yet to play is still where he graduated, or on loan from it
   for (const p of Object.values(s.players)) {
     if (!p?.homegrown || p.gradClub) continue
+    // graduated with no club to name (2.0.1, A-4): every graduation writes the
+    // year and the club together, so a year alone is a lad who had none, and
+    // wherever he has signed since is not his academy
+    if (p.gradS != null) { p.homegrown = false; delete p.gradS; continue }
     const first = Array.isArray(p.career) ? careerTable(p)[0] : undefined
     const at = first?.clubId ?? p.loanFrom ?? p.clubId
     if (at) p.gradClub = at
