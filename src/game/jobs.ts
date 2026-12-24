@@ -19,6 +19,7 @@ import { mgrTraits, traitLine, type Trait } from './repute'
 import { jobProfile, type JobProfile } from './chairman'
 import { fileHeldNews } from './heldnews'
 import { openingWageBudget } from './grants'
+import { newClubDeals } from './commercial'
 
 /**
  * ---- THE THREE MONTHS AFTER THEY SACK YOU ----
@@ -549,6 +550,8 @@ function takeJob(state: GameState, clubId: string): string {
     state.fundsAskedSeason = undefined // the funds ask resets with the desk
     state.wageAskedSeason = undefined // and so does the wage ask (1.9.19)
     state.dealEndedSeason = undefined // and a new commercial department may end a deal of its own
+    // and the sponsors are the club's, not the manager's (commercial.ts)
+    if (oldClubId !== clubId) newClubDeals(state)
     // a new club, a new backroom: the department here is what it is
     state.staffSalt = (state.staffSalt ?? 0) + 1
     inheritStaff(state)

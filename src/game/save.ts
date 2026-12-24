@@ -16,7 +16,7 @@ import { rebuildTable } from './season'
 import { hashString, mulberry32 } from './rng'
 import { seedNatRank } from './natrank'
 import { seedPhilosophies } from './philosophy'
-import { applyStadiumName, seedDeals } from './commercial'
+import { applyStadiumName, repairCarriedDeals, seedDeals } from './commercial'
 import { seedStaffPeople } from './staff'
 import { migrateRift } from './staffrift'
 import { ensureAcademyLeague, topUpAcademy } from './academy'
@@ -1529,6 +1529,9 @@ function migrateWorldGrowth(s: GameState): void {
   // deals that are not a record are seeded again, as a save from before them is
   if (s.deals != null && (typeof s.deals !== 'object' || Array.isArray(s.deals))) delete s.deals
   seedDeals(s)
+  // deals a job move carried to the next club (2.0.1, A-1/A-2), before the
+  // gates below are painted from them
+  repairCarriedDeals(s, LEAGUE_DEFS(genderOf(s)).flatMap(d => d.clubs).find(c => c.id === s.userClubId)?.stadium)
 
   // THE GATES MATCH THE DEAL (user: "the naming rights for the stadium have
   // been sold in game - why is it not updating in game?"). A live naming
