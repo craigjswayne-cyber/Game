@@ -1899,6 +1899,8 @@ export interface GameState {
   /** season*100+week each terrace-pulse subject last fired - a stamp, not a
    *  news scan, because the trimmed log forgets its own cooldown evidence */
   pulseAt?: Record<string, number>
+  /** where the squad stood at the assistant's last yearly look (squadwatch.ts) */
+  squadMark?: { clubId: string; season: number; avg: number; signings: number; tier: number }
   /** THE TENDENCY WINDOW (four pillars, pillar 2): the user's last five club
    *  matches' dial settings, oldest first. Written once per settled user club
    *  match, ring-buffered at five, and read by opposing analysts - a manager

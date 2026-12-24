@@ -119,7 +119,7 @@ export function landOnNextWeek(
   // a week is counted once however it was reached
   countWeek(`${g.seed}:${g.season}:${g.week}`)
   // and the season it closed, when this Monday opens the end-of-season review:
-  // the feedback card waits for a finished season (usage.feedbackDue)
+  // the feedback card is offered again on a finished season (usage.feedbackDue)
   if (g.annual) countFinished(`${g.seed}:${g.annual.season}`)
   const step = firstStepOfWeek(g)
   g.day = step.kind === 'day' ? step.day : step.kind === 'match' ? (matchDayIndex(g) ?? 0) : 0

@@ -85,6 +85,9 @@ export default function Home() {
   // serves the queue through openInbox, oldest first, as the old cue did.
   const touch = useStore(s => s.touch)
   const go = useStore(s => s.go)
+  // a match played out on the way back in (2.0.1, I-5)
+  const played = useStore(s => s.playedOut)
+  const clearPlayed = useStore(s => s.clearPlayedOut)
   // ---- Home no longer eats a story on the way past ----
   //
   // There used to be an `openId` state here whose initialiser marked the oldest
@@ -208,9 +211,18 @@ export default function Home() {
         )
       })()
 
+  const resultCard = played && played.seed === game.seed && played.season === game.season && played.week === game.week && (
+    <div className="card" data-played-out style={{ ...acc('var(--gold)') }}>
+      <div className="meta">{t('home.playedOutTitle')}</div>
+      <h3>{teamShort(game, played.home)} {played.hs}-{played.as} {teamShort(game, played.away)}</h3>
+      <button className="btn ghost" onClick={clearPlayed}>{t('tt.gotIt')}</button>
+    </div>
+  )
+
   if (game.unemployed) {
     return (
       <>
+        {resultCard}
         <button className="card" style={{ ...acc('var(--gold)') }}
           onClick={() => go('jobs')}>
           <h3>{t('home.jobCentre')}</h3>
@@ -229,6 +241,7 @@ export default function Home() {
 
   const body = (
     <>
+      {resultCard}
       {/* THE DESK (1.8.2, game/desk.ts): what holds the week first, then the
           match, then one line each on the rest of the club, then Continue.
 

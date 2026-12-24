@@ -1,6 +1,6 @@
 // The pre-match screen for a club fixture.
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useStore } from '../../../store'
 import { analystArmed } from '../../../game/rewarded'
 import { rewardedAvailable } from '../../../game/monetise'
@@ -57,6 +57,8 @@ function BriefSum({ label, hint }: { label: string; hint: string }) {
   )
 }
 
+const HEARD_SETTLE_MS = 400
+
 export function Preview({ fxId }: { fxId: number }) {
   const game = useStore(s => s.game)!
   useStore(s => s.tick)
@@ -87,6 +89,15 @@ export function Preview({ fxId }: { fxId: number }) {
    *  above, teamtalkreactprobe checks they agree), and the tone cannot be
    *  changed once it is heard: no peeking at every tone's reaction. */
   const [reacted, setReacted] = useState<{ sp: SpeechId; reads: TalkRead[] } | null>(null)
+  // the room's answer opens under the thumb that sent the talk, so the second
+  // half of a double tap must not kick off before it is read (2.0.1, B-13)
+  const [heardSettled, setHeardSettled] = useState(false)
+  useEffect(() => {
+    setHeardSettled(false)
+    if (!reacted) return
+    const id = setTimeout(() => setHeardSettled(true), HEARD_SETTLE_MS)
+    return () => clearTimeout(id)
+  }, [reacted])
 
   const fx = game.fixtures.find(f => f.id === fxId)!
   const comp = game.comps[fx.compId]
@@ -999,14 +1010,16 @@ export function Preview({ fxId }: { fxId: number }) {
       {picker()}
       {readyModal()}
       {reacted && (
-        <Veil onClose={() => { setReacted(null); launch(reacted.sp, true) }} boxClassName="modal talk-heard">
+        <Veil onClose={() => { setReacted(null); launch(reacted.sp, true) }} boxClassName="modal talk-heard" settleMs={HEARD_SETTLE_MS}>
           <div className="grab" />
           <div style={{ padding: '0 12px 10px' }} data-talk-verdict={roomVerdict(reacted.reads)}>
             <SectionTitle>{t(SPEECHES.find(s => s.id === reacted.sp)?.name ?? '')}</SectionTitle>
             <div className={`talk-verdict ${roomVerdict(reacted.reads)}`}>{t(`tt.verdict_${roomVerdict(reacted.reads)}`)}</div>
             <TalkReactions game={game} reads={reacted.reads} lineup={tac.lineup} />
-            <button className="btn gold block" style={{ marginTop: 8, fontSize: '1rem' }}
-              onClick={() => { const sp = reacted.sp; setReacted(null); launch(sp, true) }}>
+            {/* aria-disabled, not disabled: deaf for the moment without
+                flashing grey */}
+            <button className="btn gold block" style={{ marginTop: 8, fontSize: '1rem' }} aria-disabled={!heardSettled}
+              onClick={() => { if (!heardSettled) return; const sp = reacted.sp; setReacted(null); launch(sp, true) }}>
               {t(view === 'instant' ? 'matchday.instantResult' : view === 'highlights' ? 'matchday.kickOffHighlights' : 'matchday.kickOff')}
             </button>
           </div>

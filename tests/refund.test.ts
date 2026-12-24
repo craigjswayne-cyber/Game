@@ -255,3 +255,18 @@ describe('5. the paid edition is its own receipt', () => {
     expect(src).toMatch(/export function revokeMissing[\s\S]{0,200}if \(edition\(\) !== 'free'\) return false/)
   })
 })
+
+// 2.0.1 (B-9): the screens tell "waiting to be applied" from "nothing left" by
+// this number, so it has to be there when a consume fails
+describe('a consume that does not land', () => {
+  it('leaves the receipt counted as held, and banks nothing', async () => {
+    g.rmBilling = {
+      buy: async () => 'owned' as const,
+      owned: async () => [M.HEAL_SKU],
+      ownedState: async () => ({ ok: true, skus: [M.HEAL_SKU] }),
+      consume: async () => ({ ok: false, code: 2 }),
+    }
+    expect(await M.bankReceipts(M.HEAL_SKU)).toBe(1)
+    expect(M.creditCount(M.HEAL_SKU)).toBe(0)
+  })
+})

@@ -60,8 +60,13 @@ export default function FullFitness({ compact }: { compact?: boolean }) {
   const spent = !healReady(game) && !pending
 
   const apply = async () => {
-    await bankReceipts(HEAL_SKU)
-    if (creditCount(HEAL_SKU) < 1) { setPending(false); setMsg(t('store.creditGone')); return }
+    const held = await bankReceipts(HEAL_SKU)
+    if (creditCount(HEAL_SKU) < 1) {
+      // still on the account: waiting to be spent, not refunded (2.0.1, B-9)
+      setPending(held > 0)
+      setMsg(t(held > 0 ? 'store.creditWaiting' : 'store.creditGone'))
+      return
+    }
     const spent = await spendCredit(HEAL_SKU, healSquad)
     if (spent === 'none') { setPending(false); setMsg(t('store.creditGone')); return }
     if (spent === 'storage') { setPending(true); setMsg(t('store.creditNotSpent')); return }

@@ -65,6 +65,35 @@ export function OverwriteConfirm({ slot, meta, onYes, onNo }: {
   )
 }
 
+/**
+ * THE SECOND STEP OF A DELETE (2.0.1, B-12). The button used to arm itself in
+ * place ("Sure?"), so a double tap on Delete deleted the career. A sheet that
+ * names it, with its buttons deaf for a moment as it opens.
+ */
+export function DeleteConfirm({ slot, meta, onYes, onNo }: {
+  slot: string; meta: SaveMeta; onYes: () => void; onNo: () => void
+}) {
+  const opened = useRef(Date.now())
+  const settled = (go: () => void) => () => { if (Date.now() - opened.current >= DELETE_SETTLE_MS) go() }
+  const title = t('world.svDelTitle', { slot: slotName(slot) })
+  return (
+    <Veil onClose={onNo} role="dialog" label={title} settleMs={DELETE_SETTLE_MS}>
+      <div className="grab" />
+      <div className="sv-over" style={{ padding: '0 18px 4px' }}>
+        <h3 style={{ fontSize: '1.125rem', margin: '2px 0 8px', overflowWrap: 'anywhere' }}>{title}</h3>
+        <div className="meta" data-sv-warn={slot} style={{ overflowWrap: 'anywhere' }}>
+          {t('world.svDelBody', { manager: meta.managerName, club: meta.club, season: seasonLabel(meta.season) })}
+        </div>
+      </div>
+      <div className="btn-row sv-over-btns">
+        <button type="button" className="btn ghost" data-sv-no onClick={settled(onNo)}>{t('player.cancel')}</button>
+        <button type="button" className="btn danger" data-sv-yes onClick={settled(onYes)}>{t('world.svDelYes')}</button>
+      </div>
+    </Veil>
+  )
+}
+const DELETE_SETTLE_MS = 400
+
 /** Game Status: multi-slot save & load, FM style. */
 export default function Saves() {
   const game = useStore(s => s.game)!
@@ -297,9 +326,7 @@ export default function Saves() {
                     only until the next autosave wrote it back, so the button
                     promised something it could not do. Load another first. */}
                 {meta && !isCurrent && (
-                  confirmDel === slot
-                    ? <button className="btn danger slot-act" style={{ fontSize: '0.75rem', padding: '7px 8px' }} onClick={() => void doDelete(slot)}>{t('world.svSure')}</button>
-                    : <button className="btn ghost slot-act" style={{ fontSize: '0.75rem', padding: '7px 14px', color: 'var(--text-negative)' }} onClick={() => setConfirmDel(slot)}>{t('world.svDelete')}</button>
+                  <button className="btn ghost slot-act" style={{ fontSize: '0.75rem', padding: '7px 14px', color: 'var(--text-negative)' }} onClick={() => setConfirmDel(slot)}>{t('world.svDelete')}</button>
                 )}
               </div>
             </div>
@@ -346,6 +373,12 @@ export default function Saves() {
         </>
       )}
       <div className="spacer" />
+      {confirmDel && (() => {
+        const meta = saves.find(sv => sv.slot === confirmDel)
+        if (!meta) return null
+        return <DeleteConfirm slot={confirmDel} meta={meta} onNo={() => setConfirmDel(null)}
+          onYes={() => void doDelete(confirmDel)} />
+      })()}
       {askOver && (() => {
         const meta = saves.find(sv => sv.slot === askOver)
         if (!meta) return null

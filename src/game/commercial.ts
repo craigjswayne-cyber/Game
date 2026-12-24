@@ -535,28 +535,115 @@ export function seedDeals(state: GameState) {
     return
   }
   state.deals = {}
-  for (const [i, slot] of SLOTS.entries()) {
-    const h = hash(state.seed, `inherit|${slot.id}|${club.id}`)
-    const names = NAMES[slot.id]
-    // THE INHERITED NAMING SPONSOR IS WHOEVER IS ALREADY OVER THE GATES.
-    // Half the data's grounds ship with their real sponsor in the name
-    // ("cinch Stadium at Franklin's Gardens"), and inventing a second
-    // sponsor for a slot the name says is sold would put the deal card and
-    // the gates in permanent disagreement (user: "the naming rights for the
-    // stadium have been sold in game - why is it not updating?"). A ground
-    // with no sponsor in its name keeps its traditional name and the
-    // fictional inheritor - renaming Sandy Park on day one would be worse.
-    const dataSponsor = slot.id === 'naming'
-      ? (/^(.*?) Stadium at /.exec(club.stadium) ?? /^(.*?) at /.exec(club.stadium))?.[1] ?? null
-      : null
-    state.deals[slot.id] = {
-      slot: slot.id, sponsor: dataSponsor ?? names[h % names.length],
-      weekly: marketRate(club.rep, slot.id), clause: 'none',
-      from: state.season,
-      // staggered, so all three do not fall due in the same summer
-      until: state.season + 1 + ((h + i) % 3),
-      repAt: club.rep,
-      ...(slot.id === 'naming' && !dataSponsor ? { keepName: true } : {}),
+  for (const slot of SLOTS) seedSlot(state, slot.id)
+}
+
+/** What a club's own slot is inherited with: the sponsor, and whether the
+ *  ground keeps its traditional name. */
+function inheritedSponsor(state: GameState, slot: SlotId, clubId: string, stadium: string) {
+  const i = SLOTS.findIndex(x => x.id === slot)
+  const h = hash(state.seed, `inherit|${slot}|${clubId}`)
+  const names = NAMES[slot]
+  // THE INHERITED NAMING SPONSOR IS WHOEVER IS ALREADY OVER THE GATES.
+  // Half the data's grounds ship with their real sponsor in the name
+  // ("cinch Stadium at Franklin's Gardens"), and inventing a second
+  // sponsor for a slot the name says is sold would put the deal card and
+  // the gates in permanent disagreement (user: "the naming rights for the
+  // stadium have been sold in game - why is it not updating?"). A ground
+  // with no sponsor in its name keeps its traditional name and the
+  // fictional inheritor - renaming Sandy Park on day one would be worse.
+  const dataSponsor = slot === 'naming'
+    ? (/^(.*?) Stadium at /.exec(stadium) ?? /^(.*?) at /.exec(stadium))?.[1] ?? null
+    : null
+  return {
+    sponsor: dataSponsor ?? names[h % names.length],
+    keepName: slot === 'naming' && !dataSponsor,
+    // staggered, so all three do not fall due in the same summer
+    years: 1 + ((h + i) % 3),
+  }
+}
+
+function seedSlot(state: GameState, slot: SlotId) {
+  const club = state.clubs[state.userClubId]
+  const inh = inheritedSponsor(state, slot, club.id, club.stadium)
+  ;(state.deals ??= {})[slot] = {
+    slot, sponsor: inh.sponsor,
+    weekly: marketRate(club.rep, slot), clause: 'none',
+    from: state.season,
+    until: state.season + inh.years,
+    repAt: club.rep,
+    ...(inh.keepName ? { keepName: true } : {}),
+  }
+}
+
+/**
+ * A NEW CLUB HAS ITS OWN SPONSORS (2.0.1, A-1). Deals, talks and the summer
+ * sponsor questions belong to the club, not to the manager: they used to
+ * travel with him, so a man resigning from Bath was paid Bath's fees at
+ * Ealing. jobs.ts takeJob, once userClubId is the new club.
+ */
+export function newClubDeals(state: GameState) {
+  delete state.deals
+  delete state.talks
+  delete state.dealReroll
+  state.dealEndedSeason = undefined
+  state.press = state.press.filter(p => p.answered || !p.options.some(o => o.deal))
+  seedDeals(state)
+}
+
+/**
+ * THE SAVES THAT ALREADY CARRIED THEM OVER (2.0.1, A-1/A-2). A deal carries
+ * no club id, so a live deal is only replaced where the save itself shows it
+ * was struck for another club:
+ *
+ *  - nothing is touched unless the history book has this job open AND a
+ *    closed job at another club;
+ *  - a department stopgap is named from (slot, season, club), so one whose
+ *    name is not this club's was taken for another;
+ *  - a deal dated before this job began, in no earlier spell at this club;
+ *  - a deal dated the season he arrived, only if this job's own decision
+ *    ledger has no signing of it and it is what a previous club inherited, or
+ *    the inbox story of its signing names a previous club.
+ *
+ * `ground` is the club's ground as the data ships it, put back when the
+ * carried naming sponsor had been painted over the gates.
+ */
+export function repairCarriedDeals(state: GameState, ground?: string) {
+  const deals = state.deals
+  const club = state.clubs[state.userClubId]
+  if (!deals || !club || state.unemployed) return
+  const tenures = state.hist?.tenures ?? []
+  const open = tenures.find(x => x.clubId === club.id && x.to == null)
+  const others = tenures.filter(x => x.clubId !== club.id)
+  if (!open || !others.length) return
+  const spells = tenures.filter(x => x.clubId === club.id && x !== open)
+  const careerStart = Math.min(...tenures.map(x => x.from))
+  const theirs = new Set(others.map(x => state.clubs[x.clubId]?.short))
+
+  for (const { id: slot } of SLOTS) {
+    const d = deals[slot]
+    if (!d || d.until < state.season) continue
+    let foreign = false
+    if (d.auto) {
+      foreign = d.sponsor !== NAMES[slot][hash(state.seed, `auto|${slot}|${d.from}|${club.id}`) % NAMES[slot].length]
+    } else if (d.from < open.from) {
+      foreign = !spells.some(x => d.from >= x.from && d.from <= (x.to ?? d.from))
+    } else if (d.from === open.from) {
+      const signedHere = (state.decisions ?? []).some(x =>
+        x.k === 'dec.signedSponsor' && x.season === d.from && x.v?.sponsor === d.sponsor)
+      const inheritedElsewhere = d.from === careerStart && !d.perf
+        && d.sponsor !== inheritedSponsor(state, slot, club.id, ground ?? club.stadium).sponsor
+        && others.some(x => d.sponsor === inheritedSponsor(state, slot, x.clubId, state.clubs[x.clubId]?.stadium ?? '').sponsor)
+      const signedElsewhere = state.news.some(n =>
+        !!n.k?.startsWith('news.sponsorSigned') && n.season === d.from
+        && n.v?.sponsor === d.sponsor && theirs.has(String(n.v?.short)))
+      foreign = !signedHere && (inheritedElsewhere || signedElsewhere)
     }
+    if (!foreign) continue
+    if (slot === 'naming' && club.stadium.startsWith(`${d.sponsor} Stadium at `)) {
+      club.stadium = ground ?? club.stadiumBase ?? club.stadium
+      delete club.stadiumBase
+    }
+    seedSlot(state, slot)
   }
 }

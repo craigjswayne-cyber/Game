@@ -188,7 +188,9 @@ console.log('--- the first season')
     if (w % 2 === 0) countMatch(`4242:0:${w}`, '4242:0')
     due.push(feedbackDue(readUsage()))
   }
-  ok(!due.some(Boolean), `not due across a season's worth of weeks (${readUsage().weeks} weeks, ${readUsage().matches} matches)`)
+  // since 2.0.1 (I-1): not before the third match, then due until it is shown
+  ok(due.indexOf(true) === 4 && due.slice(4).every(Boolean), `due from the third match (week index ${due.indexOf(true)}, ${readUsage().matches} matches)`)
+  ok(writeUsage(withOffered(readUsage())) && !feedbackDue(readUsage()) && readUsage().offeredAt === 20, 'shown once, and not again before the season ends')
   // the season is finished: its review opens over the new Monday
   countWeek('4242:1:1'); countFinished('4242:0')
   countWeek('4242:1:1'); countFinished('4242:0') // reloaded on the review: counted once
@@ -211,7 +213,8 @@ console.log('--- the first season')
   for (let w = 2; w <= 6; w++) countWeek(`1:0:${w}`)
   ok(!feedbackDue(readUsage()), 'a month in is not yet a season')
   // a ledger from before 1.9.0, a month in and never offered: it now waits
-  ok(!feedbackDue(parseUsage(JSON.stringify({ v: 1, weeks: 6, matches: 3, offered: false }))), 'an old ledger a month in waits for the season too')
+  ok(feedbackDue(parseUsage(JSON.stringify({ v: 1, weeks: 6, matches: 3, offered: false }))), 'an old ledger three matches in is asked (I-1)')
+  ok(!feedbackDue(parseUsage(JSON.stringify({ v: 1, weeks: 4, matches: 2, offered: false }))), 'two matches in is not yet')
   const st = storeSource()
   const low = st.slice(st.indexOf('function landOnNextWeek('), st.indexOf('function landOnNextWeek(') + 1100)
   ok(/countWeek\(`\$\{g\.seed\}:\$\{g\.season\}:\$\{g\.week\}`\)/.test(low), 'every way a week ends counts it (landOnNextWeek)')
