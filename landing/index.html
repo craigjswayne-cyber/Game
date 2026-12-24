@@ -8,10 +8,6 @@
 <title>PHASE: Rugby Manager</title>
 <meta name="description" content="Eighty minutes. No excuses. PHASE: Rugby Manager 2.0 puts every match in your club's own 3D ground. A deep rugby union manager that plays offline, on your phone, with 187 clubs in sixteen leagues across the men's and women's game.">
 <link rel="canonical" href="https://phaserugbymanager.com/">
-<!-- the hero picture is a CSS background and the font is named in CSS, so
-     the browser found both late: asked for here, they arrive with the page.
-     2.0.0: the coach's office has two cuts, the whole room for a phone and the
-     window for a wide screen, and each width preloads only its own -->
 <link rel="preload" as="image" href="./img/hero-2.webp" type="image/webp" media="(max-width: 759px)" fetchpriority="high">
 <link rel="preload" as="image" href="./img/hero-2-wide.webp" type="image/webp" media="(min-width: 760px)" fetchpriority="high">
 <link rel="preload" as="font" href="./barlow-semi-condensed-latin-700-normal.woff2" type="font/woff2" crossorigin>
@@ -35,62 +31,8 @@
 <meta name="twitter:description" content="Eighty minutes. No excuses. A deep rugby union manager that plays offline, on your phone.">
 <meta name="twitter:image" content="https://phaserugbymanager.com/img/og-2.jpg">
 <meta name="twitter:image:alt" content="The PHASE: Rugby Manager logo over a coach's office at night, looking out on a floodlit stadium.">
-<!-- the share card is a 1200x630 JPEG (1.9.3) because WebP is not shown by
-     every app a link is pasted into; the TikTok and Instagram accounts are
-     the rel="me" links in the footer -->
 
-<!--
-  The landing page, and NOT the game.
-
-  phaserugbymanager.com used to open straight into the game. That was fine when
-  the game only existed on the web; it stopped being fine the moment there were
-  two paid apps to send people to, because the browser build carries no adverts
-  and no shop and therefore earns nothing. Owner, 9 Sep 2026: "my website
-  homepage is currently the game - I just want it to be a landing page."
-
-  THE GAME IS NOT PUBLISHED HERE AT ALL. Not at /, not at /play/, not anywhere.
-  The first cut of this moved it to /play/ and linked to it politely from the
-  bottom of the page; the owner's answer to that was "i dont want people to be
-  able to play in browser", and a link you do not advertise is still a URL that
-  a bookmark and a guess both reach. So the Pages deploy stopped shipping the
-  game to the web entirely, and the only PHASE there is now is the one in a
-  store. See .github/workflows/pages.yml, which no longer copies dist/ anywhere.
-
-  Three things still had to survive that and all three did:
-
-    * /privacy.html - the URL given to BOTH Apple and Google on the live
-      listings. Moving it would have broken a submitted store field, which is
-      the sort of thing nobody notices until a review comes back.
-    * /google59479af58f8cd344.html - Search Console ownership. It verifies the
-      root, so it has to stay at the root.
-    * privacy.html and the verification file are the only two pages left on this
-      domain besides this one, which is the whole point.
-
-  WHAT THIS DOES COST: a career started in a browser lives in that browser's
-  localStorage, and with nothing served to open it, its owner cannot reach it or
-  export it. That is a real loss for anyone who played on the web, and it was
-  raised before the change rather than after. The store builds import a save file,
-  so the rescue - if it is ever wanted - is to serve the game once more with a
-  notice telling people to use Saves > Export first.
-
-  This file is deliberately standalone: no build step, no framework, no external
-  request of any kind. It is copied to the site root by .github/workflows/pages.yml,
-  which now publishes nothing else but public/. Keep it that way - a landing page
-  that needs the app's toolchain to render is a landing page that breaks when the
-  app does, and this one is the only shop window there is.
-
-  The palette is a frozen copy of the night tokens in src/ui/tokens.css. It
-  cannot read that file (no build step), so scripts/landingprobe.ts asserts the
-  two stay in step.
-
-  2.0.0 (22 Dec): the new logo (src/ui/phase-logo.webp) and the coach's office
-  title art (src/ui/title-bg.webp) in the hero, a "New in 2.0" section and a
-  strip of 2.0.0 screenshots, phone and tablet. The strip scrolls sideways with
-  CSS alone; there is still no script on this page.
--->
 <style>
-/* the game's faces (1.9.4): Barlow Semi Condensed Bold for the name,
-   Barlow for everything else, latin only and beside the page */
 @font-face {
   font-family: 'Barlow Semi Condensed';
   font-style: normal;
@@ -146,11 +88,6 @@ a { color: var(--primary); }
 
 .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
 
-/* ---------------- hero (2.0.0) ----------------
-   The coach's office at night. On a phone the whole room stands behind the
-   page as it does on the game's title screen: the logo on the sky above the
-   posts, the words and buttons over the desk where the scrim is heaviest. On a
-   wide screen the window alone, cut from the same picture. */
 .hero {
   position: relative;
   min-height: min(100svh, 900px);
@@ -234,7 +171,6 @@ h1.logo img { width: 100%; height: auto; filter: drop-shadow(0 8px 24px rgba(0, 
   text-decoration: none;
 }
 
-/* ---------------- sections ---------------- */
 section { padding: clamp(48px, 8vw, 88px) 0 0; }
 .kicker {
   font-size: 12px;
@@ -281,7 +217,6 @@ h2 {
 }
 .news p { margin-top: 8px; color: var(--text-secondary); font-size: 15.5px; }
 
-/* the screenshot strips: CSS scroll snap, no script */
 .strip {
   margin-top: 26px;
   display: flex;
@@ -302,8 +237,6 @@ h2 {
 .strip.phone img { width: clamp(200px, 56vw, 250px); height: auto; }
 .strip.tablet img { width: clamp(300px, 84vw, 620px); height: auto; border-radius: 14px; }
 .strip figcaption { margin-top: 10px; font-size: 13.5px; color: var(--text-muted); text-align: center; }
-/* on a wide screen the six phones fit in a row and the four tablets in two,
-   so nothing scrolls sideways where a mouse cannot easily follow */
 @media (min-width: 1100px) {
   .strip { justify-content: center; overflow: visible; padding: 4px 20px 0; }
   .strip.phone img { width: 168px; }
@@ -343,7 +276,6 @@ h2 {
   line-height: 1.08;
 }
 
-/* ---------------- store buttons ---------------- */
 .stores {
   display: flex;
   flex-wrap: wrap;
@@ -438,7 +370,7 @@ footer a:hover { color: var(--primary); }
       </article>
       <article>
         <h3>Retraining that can go either way</h3>
-        <p>Move a player to a new position and the coaches give you the odds. It might be the making of him, or it might not.</p>
+        <p>Move a player to a new position and the coaches give you the odds. It might be the making of them, or it might not.</p>
       </article>
       <article>
         <h3>Breakaway and interception tries</h3>
@@ -486,7 +418,7 @@ footer a:hover { color: var(--primary); }
 
 <section class="cta">
   <div class="wrap">
-    <p class="tagline">Your club. Your legacy. Your time.</p>
+    <p class="tagline">Eighty minutes. No excuses.</p>
     <div class="stores">
     <a class="store live" href="https://play.google.com/store/apps/details?id=com.phaserugbymanager.app&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dstore_button%26utm_campaign%3Dlanding">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 1.8a1.4 1.4 0 0 0-.5 1.1v18.2c0 .45.18.85.5 1.1l10-10.2-10-10.2Zm11.1 9.1 2.9-3-9.5-5.4 6.6 8.4Zm0 2.2-6.6 8.4 9.5-5.4-2.9-3Zm4.3-2.2-2.4-1.4-3 3.1 3 3.1 2.4-1.4c.9-.5.9-2.4 0-2.9v-.5Z"/></svg>
@@ -512,6 +444,7 @@ footer a:hover { color: var(--primary); }
       An unofficial, independent game, not affiliated with, endorsed by or licensed by any player, club, league or governing body.</span>
     <nav>
       <a href="./privacy.html">Privacy</a>
+      <a href="./support.html">Support</a>
       <a href="https://discord.gg/kJg5NdsRnq">Discord</a>
       <a href="https://www.tiktok.com/@phaserugbymanager" rel="me">TikTok</a>
       <a href="https://www.instagram.com/phaserugbymanager/" rel="me">Instagram</a>
