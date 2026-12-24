@@ -94,12 +94,11 @@ content.
 **6. Regulated industry and third-party material.** The app is not in a
 regulated industry. It contains no licensed or protected third-party material:
 no official club badges, kits, logos, photographs, competition names or sponsor
-marks of any real organisation. Club names are real; competitions, grounds and
-sponsors are renamed or invented. Player names are real, used solely to identify people in a sporting
-database, as a newspaper or an almanac does; the app is clearly labelled as
-unofficial and independent on the title screen, in About & legal and in the
-privacy policy, and a contact address for removal requests is published in
-all three places.
+marks of any real organisation. PHASE: Rugby Manager is an unofficial,
+independent game. It is not affiliated with, endorsed by or licensed by any
+player, club, league or governing body. Player and referee names are used only
+to identify people in a sporting database, and a contact address for removal
+requests is published in the privacy policy.
 
 ---
 
