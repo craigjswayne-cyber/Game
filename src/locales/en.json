@@ -9820,7 +9820,7 @@
   "charterLine": "No wage ceiling, ever again, on the save that turns it on.",
   "funding": "Board funding",
   "fundingLine": "Four board resolutions, £10m to £130m, each with a season of cap-exempt wages.",
-  "fineprint": "One-off payments, handled by the app store. Nothing here plays the matches, and the game still sends nothing about you anywhere.",
+  "fineprint": "One-off payments, handled by the app store. Nothing here plays the matches.",
   "tillSilent": "The store is connected but has not answered yet. Buying may still work: the store's own sheet opens before anything is charged. If this build has just arrived, give it a minute.",
   "tillEmpty": "The store answered, but it has nothing on sale to this account yet, so nothing here can be bought for now. Nothing has been charged.",
   "tillPartial": "The store answered for {live} of {asked} products. The others may not be on sale to this account yet.",
