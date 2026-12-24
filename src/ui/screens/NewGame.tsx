@@ -18,7 +18,7 @@ import { PRO_CHALLENGE_IDS, PRO_SEASONS, startProChallenge, type ProChallengeId 
 import { OverwriteConfirm, SLOTS as SAVE_SLOTS, slotName } from './Saves'
 import { rowNav } from '../rowNav'
 import { acc } from '../accent'
-import { normaliseName } from '../nameCase'
+import { cleanName, MANAGER_NAME_MAX, normaliseName } from '../nameCase'
 
 // Guided setup: STEP x OF 4, breadcrumbs, tile grids,
 // a club detail panel, and a persistent bottom action bar.
@@ -158,7 +158,7 @@ export default function NewGame() {
     setStep(2)
   }
 
-  const canNext = step === 0 ? leagueIdx != null : step === 1 ? clubId != null : step === 2 ? name.trim().length > 0 : targetSlot != null
+  const canNext = step === 0 ? leagueIdx != null : step === 1 ? clubId != null : step === 2 ? cleanName(name).length > 0 : targetSlot != null
 
   /* A GREYED BUTTON HAS TO SAY WHAT IT WANTS.
    *
@@ -187,7 +187,7 @@ export default function NewGame() {
     // engine's default coach background.
     // The pronoun is asked on the profile step again (2.0.0), in place of the
     // card Home used to show, and stamped on the career as answered.
-    start(club.id, normaliseName(name.trim()), challengeId ?? undefined, undefined, undefined, mgr, seed)
+    start(club.id, normaliseName(cleanName(name)), challengeId ?? undefined, undefined, undefined, mgr, seed)
     useStore.getState().setMgrGender(mgr)
     // the Pro challenge goes on before anything else is saved
     // and the letters that quote the board's aim say the aim the sale leaves (QA MAJ-3)
@@ -253,7 +253,7 @@ export default function NewGame() {
           const trail = [
             league ? { label: compLabel(league.short), at: 0 } : null,
             club ? { label: club.short, at: 1 } : null,
-            name.trim() ? { label: name.trim(), at: 2 } : null,
+            cleanName(name) ? { label: cleanName(name), at: 2 } : null,
           ].filter((x): x is { label: string; at: number } => !!x)
           if (!trail.length) return null
           return (
@@ -422,7 +422,7 @@ export default function NewGame() {
             <div className="card">
               <label className="fact-label" htmlFor="mgr-name">{t('wizard.yourName')}</label>
               <input id="mgr-name" className="inline-input" placeholder={t('wizard.namePlaceholder')}
-                autoCapitalize="words" autoComplete="off"
+                autoCapitalize="words" autoComplete="off" maxLength={MANAGER_NAME_MAX}
                 // the keyboard capitalises while typing; the name is put right
                 // when the field loses focus and again when the career starts
                 // (nameCase.ts: rewriting the value on every keystroke kept a
@@ -491,7 +491,7 @@ export default function NewGame() {
                 <Crest club={club} size={22} mr={8} />{club.name}
               </div>
               <div className="fact-grid">
-                <div><label>{t('wizard.manager')}</label><span>{name.trim()}</span></div>
+                <div><label>{t('wizard.manager')}</label><span>{cleanName(name)}</span></div>
                 <div><label>{t('wizard.competition')}</label><span>{compLabel(league.name)}</span></div>
                 <div><label>{t('wizard.philosophyShort')}</label><span>{t(COACHING_STYLES.find(s => s.id === styleId)?.name ?? '')}</span></div>
                 <div><label>{t('wizard.season')}</label><span>{seasonLabel(0)}</span></div>

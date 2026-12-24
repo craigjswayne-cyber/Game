@@ -119,6 +119,10 @@ html.slim .wknd-row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 html.slim .wknd-row .side { flex-direction: column; justify-content: center; gap: 2px; min-width: 0; text-align: center; font-size: 0.75rem; overflow-wrap: anywhere; }
 /* the away kit comes after the name in the markup: lift it above, as home's is */
 html.slim .wknd-row .side.right { flex-direction: column-reverse; }
+/* B-4: a long unbroken manager name (careers made before the cap) ran off the
+   summary, the profile, the save slots and the stories that name him */
+.meta, .ct-line, .card h3, .fact-grid span, .sb-txt, .news-split, .inbox-list .body { overflow-wrap: anywhere; }
+.fact-grid > div { min-width: 0; }
 /* B-6: these two cut off the part that was the information */
 .med-staff { white-space: normal; }
 .dtable td.name.lead-line { white-space: normal; }
