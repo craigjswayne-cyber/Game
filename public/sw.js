@@ -7,8 +7,7 @@ const CACHE = 'rugby-manager-v110'
 // 1.9.1 most screens are chunks fetched the first time they open, and a
 // screen never opened online was missing offline, where it had always been
 // there: they are all fetched at install now, as they were when they shipped
-// in one file. The dictionaries for other languages stay on demand, as they
-// have been since 1.2.0.
+// in one file. The other languages' dictionaries are in it too (2.0.1).
 const PRECACHE = []
 
 self.addEventListener('install', (e) => {
