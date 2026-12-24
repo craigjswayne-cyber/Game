@@ -8385,7 +8385,7 @@
     "lineout9": "{team} joue court en touche, {player} capte.",
     "lineout10": "Ballon propre en touche pour {team}. {player} le transmet au demi de mêlée.",
     "lineout11": "{team} annonce au fond, et {player} vient le capter proprement.",
-    "lineout12": "Lancer propre pour {team}, et {player} capte sans opposition dans l'alignement.",
+    "lineout12": "Beau soutien des lifteurs de {team}, et {player} capte sans opposition.",
     "lineout13": "Le lancer trouve {player}, et {team} peut lancer son attaque.",
     "lineout14": "{opp} fait sauter un joueur, mais {team} conserve grâce à {player}.",
     "scrum1": "Mêlée pour {team}. Stabilisée, et le ballon sort.",
