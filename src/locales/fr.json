@@ -6640,7 +6640,7 @@
     "invincibles": "{n} matchs officiels et pas une seule défaite. Toutes les équipes que ce club alignera désormais seront comparées à celle-ci. {manager} a bâti l'équipe que personne ne pouvait battre.",
     "theLionsTour": "la tournée des Îles",
     "backItUpSubj": "{season} est dans les livres : faites une sauvegarde",
-    "backItUp": "Votre carrière est enregistrée dans ce navigateur et nulle part ailleurs. Une carrière exportée dans un fichier survit à tout ce que fera le navigateur. À faire à la fin de chaque saison.",
+    "backItUp": "Votre carrière est enregistrée sur cet appareil et nulle part ailleurs. Une carrière exportée dans un fichier survit à tout ce qui peut arriver à l'appareil. À faire à la fin de chaque saison.",
     "preVoidSubj": "Pré-contrat annulé : {player}",
     "preVoid": "{player} a été vendu avant l'expiration de son contrat, et ce transfert annule le pré-contrat qu'il avait signé avec vous. Votre recrue estivale s'envole. Les juristes disent qu'il n'y a rien à faire.",
     "transferDoneSubj": "{player} rejoint {to}",

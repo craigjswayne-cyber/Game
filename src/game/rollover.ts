@@ -347,8 +347,8 @@ export function rebuildSeason(state: GameState) {
   state.news.push({
     id: state.nextId++, week: 1, season: state.season, type: 'general', read: false,
     subject: `${seasonLabel(state.season - 1)} is in the books: back it up`,
-    body: `A whole season done, and it lives in this browser and nowhere else. `
-      + `An exported career file survives whatever the browser does. Worth one every rollover.`,
+    body: `A whole season done, and it lives on this device and nowhere else. `
+      + `An exported career file survives whatever happens to it. Worth one every rollover.`,
     k: 'news.backItUp', v: { season: seasonLabel(state.season - 1) },
   })
 
