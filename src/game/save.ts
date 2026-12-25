@@ -1173,6 +1173,16 @@ function migrateManagerAndNation(s: GameState): void {
   // the camp's focus (1.9.14): a malformed one is no focus, never a crash
   if (s.natCamp != null && (typeof s.natCamp !== 'object' || !['fitness', 'setpiece', 'attack', 'defence'].includes(s.natCamp.focus) ||
     ![s.natCamp.season, s.natCamp.start, s.natCamp.end].every(n => typeof n === 'number' && Number.isFinite(n)) || typeof s.natCamp.nat !== 'string')) delete s.natCamp
+  // the camp's training load (2.0.2): a damaged one is dropped, and a damaged week of it
+  if (s.natLoad != null) {
+    const c = s.natLoad
+    if (typeof c !== 'object' || typeof c.nat !== 'string' || !c.weeks || typeof c.weeks !== 'object' || Array.isArray(c.weeks) ||
+      ![c.season, c.start, c.end].every(n => typeof n === 'number' && Number.isFinite(n)) || c.end - c.start > 60) delete s.natLoad
+    else for (const [k, e] of Object.entries(c.weeks as Record<string, { load?: unknown; tired?: unknown } | null>)) {
+      if (!e || typeof e !== 'object' || (e.load !== 'light' && e.load !== 'hard')) delete c.weeks[k as unknown as number]
+      else if (e.tired !== undefined && e.tired !== true) delete e.tired
+    }
+  }
   // the Test game plan (1.9.14): a dial that is not a number reads as the
   // middle, a captain who is not a player is no captain
   if (s.natPlan != null) {

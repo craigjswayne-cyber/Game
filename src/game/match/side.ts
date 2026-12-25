@@ -269,6 +269,8 @@ export interface SideCtx {
   tempoF: number
   /** energy-drain multiplier from match preparation (fitness week) */
   drainF: number
+  /** injury-roll multiplier for a national side overtrained in camp (natcamp.ts) */
+  campInjF?: number
   /** the AI coach's one in-match tactical shift has been made */
   shifted?: boolean
   /** repetition-fatigue petrol multiplier, set once at mkSide - survives the
