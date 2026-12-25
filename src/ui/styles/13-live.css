@@ -243,7 +243,7 @@
   /* a long label gives way before the away count does: the French one pushed
      that count off a 320px screen and the match page scrolled sideways. It
      wraps onto a second line rather than being cut at "MOMEN..." */
-  min-width: 0; line-height: 1.2; text-align: center; overflow-wrap: anywhere;
+  min-width: 0; line-height: 1.2; text-align: center; overflow-wrap: break-word;
 }
 .last10 .l10-bar {
   /* at least a readable strip: at 320px the label took all but 10px (1.9.15) */
