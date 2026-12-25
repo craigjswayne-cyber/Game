@@ -67,6 +67,7 @@ import { FOCUS_MAX_AGE, focusIds } from './development'
 import { weekGrowth } from './devproject'
 import { devNewsWeek, previewRead, trimDevFirst } from './devnews'
 import { refreshVacancies, sackManager } from './jobs'
+import { finalWarningWeek, warnedInTime } from './finalwarn'
 import { historyPreview } from './history'
 import { arcWeek } from './arc'
 import { playAcademyWeek } from './academy'
@@ -1534,7 +1535,8 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
   // board pressure: warnings, then the sack
   if (!state.unemployed) {
     const club = state.clubs[state.userClubId]
-    if (club.boardConfidence <= 10 && club.boardConfidence > 3 && state.week % 3 === 0) {
+    if (R2.finalWarn203) finalWarningWeek(state)
+    else if (club.boardConfidence <= 10 && club.boardConfidence > 3 && state.week % 3 === 0) {
       state.news.push({
         id: state.nextId++, week: state.week, season: state.season, type: 'board', read: false,
         subject: 'FINAL WARNING from the board',
@@ -1586,7 +1588,8 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
     const paidIn = R2.boardReview && (state.injectedThisSeason ?? 0) > 0
     const topFour = R2.boardReview && (state.mgr?.finishes ?? []).some(f =>
       f.season === state.season - 1 && f.clubId === club.id && f.pos <= 4 && f.leagueId === club.leagueId)
-    if (club.boardConfidence <= 3 && state.week > 8 && !reprieved && !honeymoon && !paidIn && !topFour && state.boardFloorWeeks >= 3 + 3 * silver) {
+    if (club.boardConfidence <= 3 && state.week > 8 && !reprieved && !honeymoon && !paidIn && !topFour && state.boardFloorWeeks >= 3 + 3 * silver &&
+        (!R2.finalWarn203 || warnedInTime(state))) {
       // the mechanics live in sackManager (jobs.ts) - shared with the
       // pushed-once-too-often dismissal of the board-request escalation
       sackManager(state, 'news.sacked')

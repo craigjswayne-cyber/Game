@@ -24,6 +24,7 @@
 import type { GameState } from './model'
 import { leagueTier } from './model'
 import { sackManager } from './jobs'
+import { warnedInTime } from './finalwarn'
 import { R2 } from './release2'
 
 /** relegated with confidence under this ends the job at the summer review */
@@ -50,6 +51,8 @@ export function reviewAfter(state: GameState, ctx: ReviewCtx | null): boolean {
   if ((state.mgr?.trophies ?? []).some(x => x.clubId === club.id && x.season >= state.season - 1)) return false
   const down = leagueTier(club.leagueId) > leagueTier(ctx.leagueId)
   if (!down || club.boardConfidence >= DOWN_CONF) return false
+  // and never without the final warning and time to act on it (finalwarn.ts)
+  if (R2.finalWarn203 && !warnedInTime(state)) return false
   sackManager(state, 'news.sackedReview', { why_k: 'news.reviewWhyDown' })
   return true
 }
