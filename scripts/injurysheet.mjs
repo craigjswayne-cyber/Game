@@ -341,6 +341,14 @@ try {
   await page.waitForTimeout(250)
   ok(await page.locator('.sheet-casualty').count() > 0, 'a tap outside the sheet does not close it')
   await page.screenshot({ path: `${OUT}/injury-wait.png` })
+  // and the bench is on the screen without a scroll (2.0.2: it opened on the XV)
+  ok(await page.evaluate(() => {
+    const row = document.querySelectorAll('.squad-sheet .sheet-col')[1]?.querySelector('.sheet-row')
+    const body = document.querySelector('.squad-sheet .sheet-body')
+    if (!row || !body) return false
+    const r = row.getBoundingClientRect(), b = body.getBoundingClientRect()
+    return r.top >= b.top - 1 && r.bottom <= b.bottom + 1
+  }), 'the first bench man is on the screen as the sheet opens')
   const wrows = page.locator('.squad-sheet .sheet-col').nth(1).locator('.sheet-row:not([disabled])')
   ok(await wrows.count() > 0, 'there are men on the bench to choose from')
   const wName = await wrows.last().locator('.sh-name').innerText()

@@ -1942,8 +1942,10 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
   for (const fx of state.fixtures.filter(f => f.week === state.week && f.played)) {
     playedTeams.add(fx.homeId); playedTeams.add(fx.awayId)
   }
+  // not the week it was given: he was carded in that week's match
+  const banNow = state.season * 100 + state.week
   for (const p of Object.values(state.players)) {
-    if (p.bans > 0 && p.clubId && playedTeams.has(p.clubId)) p.bans--
+    if (p.bans > 0 && p.banWk !== banNow && p.clubId && playedTeams.has(p.clubId)) p.bans--
   }
 
   // the recruitment meeting (audit 20B): at the top of each window the

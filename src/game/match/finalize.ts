@@ -4,7 +4,7 @@
 import { noteClashPlayed } from '../philclash'
 import { possShare } from './stats'
 import type { Fixture, GameState, MatchEvent, Player } from '../model'
-import { addGrudge, fmtMoney } from '../model'
+import { addGrudge, fmtMoney, tieWinner } from '../model'
 import { updateNatRank } from '../natrank'
 import { closeTestLedger, noteTestCap, openTestLedger } from '../nattest'
 import { talkMorale } from '../teamtalk'
@@ -328,17 +328,19 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
         p.sharp = clamp(p.sharp + 12, 0, 100)
         // suspensions news + totting-up for the user's squad
         if (p.clubId === state.userClubId) {
-          if (p.bans > 0 && side.yellowUntil.has(pid) === false && p.stats.rc > 0 && ctx.events.some(e => e.type === 'RC' && e.playerId === pid)) {
+          // a second yellow is a red too, when it carries a ban
+          if (p.bans > 0 && ctx.events.some(e => e.type === 'RC' && e.playerId === pid)) {
             state.news.push({
               id: state.nextId++, week: state.week, season: state.season, type: 'injury', read: false,
-              subject: `${p.name} suspended ${p.bans} matches`,
-              body: `The disciplinary panel has banned ${p.name} for ${p.bans} matches following his red card. He will be unavailable until the ban is served.`,
+              subject: `${p.name} suspended ${p.bans} ${p.bans === 1 ? 'match' : 'matches'}`,
+              body: `The disciplinary panel has banned ${p.name} for ${p.bans} ${p.bans === 1 ? 'match' : 'matches'} following his red card. He will be unavailable until the ban is served.`,
               k: 'news.suspended', v: { player: p.name, n: p.bans },
               playerId: p.id,
             })
           }
           if (p.stats.yc > 0 && p.stats.yc % 4 === 0 && ctx.events.some(e => e.type === 'YC' && e.playerId === pid)) {
             p.bans += 1
+            p.banWk = state.season * 100 + state.week
             state.news.push({
               id: state.nextId++, week: state.week, season: state.season, type: 'injury', read: false,
               subject: `${p.name} banned - totting up`,
@@ -536,6 +538,35 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
         }
       }
     }
+  }
+}
+
+/** A knockout tie that was level at 80 has now been settled (store/live.ts
+ *  settleKnockout). The final whistle wrote the report and every man's morale
+ *  as for a draw: the report takes the final score and says how it was
+ *  decided, and the side that went through takes a winner's morale. */
+export function tieSettled(state: GameState, ctx: LiveCtx, how: { k: string; [x: string]: string | number }) {
+  const { fx, home, away, derby } = ctx
+  const winner = tieWinner(fx)
+  const side = winner === home.teamId ? home : away
+  if (state.clubs[side.teamId]) {
+    for (const pid of side.ratings.keys()) {
+      const p = state.players[pid]
+      if (!p) continue
+      const swing = (p.pers === 'Temperamental' ? 2 : 1) * (derby ? 1.6 : 1)
+      const tr = side.talkR?.get(pid)
+      p.morale = clamp(p.morale + 0.9 * swing + (tr ? talkMorale(tr, true) - talkMorale(tr, false) : 0), 1, 10)
+    }
+  }
+  const names = { home: teamShort(state, fx.homeId), away: teamShort(state, fx.awayId) }
+  const report = state.news.find(n => n.k === 'news.matchReport' && n.season === state.season && n.week === state.week
+    && n.v?.home === names.home && n.v?.away === names.away)
+  if (report?.v) {
+    const lines = JSON.parse(String(report.v.lines_ll)) as object[]
+    lines[0] = how
+    report.v = { ...report.v, hs: fx.homeScore, ascore: fx.awayScore, lines_ll: JSON.stringify(lines) }
+    report.subject = tIn('en', 'news.matchReportSubj', report.v)
+    report.body = tIn('en', 'news.matchReport', report.v)
   }
 }
 

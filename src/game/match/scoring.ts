@@ -897,7 +897,7 @@ export function concedePenalty(state: GameState, ctx: LiveCtx, opp: SideCtx, min
       opp.yellowUntil.set(p.id, binUntil(ctx, min))
       opp.onPitch.delete(p.id)
       opp.binned.add(p.id)
-      p.stats.yc += 1
+      if (onRecord(state, ctx, opp)) p.stats.yc += 1
       opp.ratings.set(p.id, (opp.ratings.get(p.id) ?? 6) - 0.7)
       pushLine(state, ctx, min, 'YC', opp, 'comm.ycRepeated',
         { n: opp.consPens, team: teamShort(state, opp.teamId), player: p.name }, p.id)

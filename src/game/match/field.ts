@@ -185,7 +185,8 @@ export function goalKicker(state: GameState, side: SideCtx): Player | null {
     if (id != null && side.onPitch.has(id) && !state.players[id]?.injury) return state.players[id] ?? null
   }
   let best: Player | null = null
-  let goal = 5
+  // from 0, not a floor: somebody on the pitch always takes it, and is credited
+  let goal = 0
   for (const id of side.onPitch) {
     const p = state.players[id]
     if (p && !p.injury && p.a.goa > goal) { goal = p.a.goa; best = p }

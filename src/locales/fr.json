@@ -7071,7 +7071,10 @@
     "firstCap": "{player} a décroché sa première sélection avec {nationThe_k} cette semaine. Quelqu'un au club cherche déjà un cadre.",
     "capMilestoneSubj": "{player} : {n} sélections",
     "capMilestone": "{player} a fêté sa {n_o} sélection avec {nationThe_k} cette semaine. Maillot spécial, et une haie d'honneur à son retour à l'entraînement.",
-    "suspendedSubj": "{player} suspendu {n} matchs",
+    "suspendedSubj": {
+     "one": "{player} suspendu {n} match",
+     "other": "{player} suspendu {n} matchs"
+    },
     "suspended": {
       "one": "La commission de discipline a suspendu {player} pour {n} match après son carton rouge. Il sera indisponible jusqu'à ce que la sanction soit purgée.",
       "other": "La commission de discipline a suspendu {player} pour {n} matchs après son carton rouge. Il sera indisponible jusqu'à ce que la sanction soit purgée."
