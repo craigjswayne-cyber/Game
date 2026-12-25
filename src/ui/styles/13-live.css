@@ -659,9 +659,12 @@
 }
 .mp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .mp-head b { font-family: var(--cond); font-size: 1rem; letter-spacing: 1px; text-transform: uppercase; }
-.mp-dots { display: flex; justify-content: center; gap: 6px; }
-.mp-dots button { width: 9px; height: 9px; min-width: 0; padding: 0; border-radius: 2px; border: none; background: var(--border-strong); }
-.mp-dots button.on { background: var(--text-primary); }
+/* a 9px dot in a 32px target; the margins give the extra height back, so the
+   panel under it keeps its room */
+.mp-dots { display: flex; justify-content: center; position: relative; z-index: 1; margin: -8px 0; }
+.mp-dots button { width: 32px; height: 32px; min-width: 0; min-height: 0; padding: 0; border: none; background: none; display: flex; align-items: center; justify-content: center; }
+.mp-dots button::before { content: ''; width: 9px; height: 9px; border-radius: 2px; background: var(--border-strong); }
+.mp-dots button.on::before { background: var(--text-primary); }
 .mp-body { overflow: auto; min-height: 0; flex: 1; }
 .mp-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 @media (min-width: 640px) { .mp-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
