@@ -55,6 +55,9 @@
 .tl-dial span { font: 700 .75rem var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--text-2); cursor: pointer; }
 .tl-dial b { font: 700 .9rem var(--display); text-align: right; font-variant-numeric: tabular-nums; }
 .tl-dial input { width: 100%; accent-color: var(--green); }
+.tl-ends { grid-column: 2; display: flex; justify-content: space-between; gap: 10px; font: 600 .6875rem/1.25 var(--display); color: var(--text-2); }
+.tl-ends i { font-style: normal; }
+.tl-ends i:last-child { text-align: right; }
 .tl-dial.ring { box-shadow: 0 0 0 2px var(--gold); }
 .tl-explain { font-size: .9rem; color: var(--text-2); }
 .tl-wide { display: flex; align-items: center; justify-content: center; gap: 8px; height: 42px; border-radius: 12px; border: 1px solid rgba(240,244,242,.16);

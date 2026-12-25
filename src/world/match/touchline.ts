@@ -393,6 +393,7 @@ export function createTouchline(d: TouchlineDeps): Touchline {
   // ---- HALF TIME, THE HOUR, A PAUSE (Touchline.tsx TouchlinePanel) ----
   /** what a dial row says when its name is tapped */
   let explain = ''
+  const endsHtml = (s: typeof SLIDER_INFO[number]) => `<small class="tl-ends"><i>${esc(t(s.lo))}</i><i>${esc(t(s.hi))}</i></small>`
   /** THE SIDE'S TACTICS on a sheet: a Test's four dials, or the club's quick plans and dials */
   const tacticsHtml = () => {
     const club = g.clubs[g.userClubId], mine = mineOf()
@@ -400,12 +401,12 @@ export function createTouchline(d: TouchlineDeps): Touchline {
     // A TEST HAS A TOUCHLINE TOO (Touchline.tsx, 1.9.14): the national plan's four dials
     const plan = !isClubMatch() && g.natTeam && mine?.teamId === g.natTeam ? natPlanOf(g) : null
     if (plan) {
-      html += `<em class="tl-label">${esc(t('testday.plan'))} <span>${esc(t('matchday.tapAName'))}</span></em><div class="tl-dials">${NAT_DIALS.map(k => { const s = SLIDER_INFO.find(x => x.key === k)!; return `<label class="tl-dial" data-dial="${k}" data-nat-dial="${k}"><span data-explain="${k}">${esc(t(s.label))}</span><input type="range" min="0" max="100" value="${plan[k]}" aria-label="${esc(t(s.label))}" aria-valuetext="${plan[k]}: ${esc(sliderReadout(k, plan[k]))}"><b>${plan[k]}</b></label>` }).join('')}</div>`
+      html += `<em class="tl-label">${esc(t('testday.plan'))} <span>${esc(t('matchday.tapAName'))}</span></em><div class="tl-dials">${NAT_DIALS.map(k => { const s = SLIDER_INFO.find(x => x.key === k)!; return `<label class="tl-dial" data-dial="${k}" data-nat-dial="${k}"><span data-explain="${k}">${esc(t(s.label))}</span><input type="range" min="0" max="100" value="${plan[k]}" aria-label="${esc(t(s.label))}" aria-valuetext="${plan[k]}: ${esc(sliderReadout(k, plan[k]))}"><b>${plan[k]}</b>${endsHtml(s)}</label>` }).join('')}</div>`
       html += `<p class="tl-explain"${explain ? '' : ' hidden'}>${esc(explain)}</p>`
     }
     if (isClubMatch() && club) {
       html += `<em class="tl-label">${esc(t('matchday.quickPlans'))}</em><div class="tl-chips tl-plans">${PRESETS.map(p => `<button type="button" class="tl-chip" data-preset="${p.id}" title="${esc(t(p.desc))}"><i>${glyph(p.icon)}</i>${esc(t(p.name))}</button>`).join('')}</div>`
-      html += `<em class="tl-label">${esc(t('matchday.inMatchTactics'))} <span>${esc(t('matchday.tapAName'))}</span></em><div class="tl-dials">${SLIDER_INFO.map(s => `<label class="tl-dial" data-dial="${s.key}"><span data-explain="${s.key}">${esc(t(s.label))}</span><input type="range" min="0" max="100" value="${club.tactic[s.key]}" aria-label="${esc(t(s.label))}" aria-valuetext="${club.tactic[s.key]}: ${esc(sliderReadout(s.key, club.tactic[s.key]))}"><b>${club.tactic[s.key]}</b></label>`).join('')}</div>`
+      html += `<em class="tl-label">${esc(t('matchday.inMatchTactics'))} <span>${esc(t('matchday.tapAName'))}</span></em><div class="tl-dials">${SLIDER_INFO.map(s => `<label class="tl-dial" data-dial="${s.key}"><span data-explain="${s.key}">${esc(t(s.label))}</span><input type="range" min="0" max="100" value="${club.tactic[s.key]}" aria-label="${esc(t(s.label))}" aria-valuetext="${club.tactic[s.key]}: ${esc(sliderReadout(s.key, club.tactic[s.key]))}"><b>${club.tactic[s.key]}</b>${endsHtml(s)}</label>`).join('')}</div>`
       html += `<p class="tl-explain"${explain ? '' : ' hidden'}>${esc(explain)}</p>`
     }
     return html

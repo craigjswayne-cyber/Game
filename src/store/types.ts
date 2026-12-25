@@ -114,6 +114,10 @@ export interface Store {
   openFeedback: () => void
   closeFeedback: () => void
   closeTut: () => void
+  /** the Handbook tab a shortcut asked for; the Handbook reads it once */
+  handbookAsk: 'words' | null
+  openRugbyWords: () => void
+  takeHandbookAsk: () => void
   /** Consecutive failed writes to IndexedDB, and why the last one failed.
    *
    *  Every persist() call site is fire-and-forget, so a rejected write used to

@@ -4440,7 +4440,7 @@
     "tut2b": "2. Composez votre équipe.",
     "tut2": " Touchez {team} en bas : vous arrivez sur la feuille de match. Touchez deux joueurs pour les échanger, ou appuyez sur {bestXV} et laissez votre adjoint composer, puis changez ce qui ne vous plaît pas. Vous avez quinze titulaires et huit remplaçants.",
     "tut3b": "3. Jouez le match.",
-    "tut3": " Appuyez sur {kickOff}. Vous dites d'abord quelques mots aux joueurs : choisissez celui qui vous semble juste, il n'y a pas de mauvaise réponse. Pendant le match vous pouvez faire entrer des remplaçants ou changer de plan. Quand vous obtenez une pénalité près de leur ligne, vous choisissez : viser les poteaux pour trois points, ou aller dans le coin et tenter l'essai.",
+    "tut3": " Appuyez sur {kickOff}. Vous dites d'abord quelques mots aux joueurs : choisissez celui qui vous semble juste, il n'y a pas de mauvaise réponse. Pendant le match vous pouvez faire entrer des remplaçants ou changer de plan. Quand vous obtenez une pénalité près de leur ligne, vous choisissez : viser les poteaux pour trois points, ou taper en touche près de l'en-but et pousser pour l'essai (cinq points).",
     "tut4b": "4. Rien n'est caché.",
     "tut4": " Chaque chiffre de ce jeu a une page qui l'explique, en clair, dans {handbook} (touchez Plus, en bas à droite). Il y a une recherche. Si quelque chose vous perd, c'est là-dedans.",
     "tut5b": "5. Pouvez-vous finir sans défaite ?",
@@ -4466,7 +4466,8 @@
     "acStrength_f": "Force de l'équipe {n}. L'entraîneur fait tourner, pour que chaque jeune joue : ce sont les minutes qui transforment l'une d'elles en joueuse professionnelle.",
     "tut1_f": " Il indique {continue} en haut de l'écran. Appuyez et un jour passe. Appuyez encore et encore et vous traversez la semaine (qui est blessée, ce que veut la presse, qui est à vendre) jusqu'au samedi, où le bouton indique {matchday}.",
     "tut2_f": " Touchez {team} en bas : vous arrivez sur la feuille de match. Touchez deux joueuses pour les échanger, ou appuyez sur {bestXV} et laissez votre adjoint composer, puis changez ce qui ne vous plaît pas. Vous avez quinze titulaires et huit remplaçantes.",
-    "tut3_f": " Appuyez sur {kickOff}. Vous dites d'abord quelques mots aux joueuses : choisissez celui qui vous semble juste, il n'y a pas de mauvaise réponse. Pendant le match vous pouvez faire entrer des remplaçantes ou changer de plan. Quand vous obtenez une pénalité près de leur ligne, vous choisissez : viser les poteaux pour trois points, ou aller dans le coin et tenter l'essai."
+    "tut3_f": " Appuyez sur {kickOff}. Vous dites d'abord quelques mots aux joueuses : choisissez celui qui vous semble juste, il n'y a pas de mauvaise réponse. Pendant le match vous pouvez faire entrer des remplaçantes ou changer de plan. Quand vous obtenez une pénalité près de leur ligne, vous choisissez : viser les poteaux pour trois points, ou aller dans le coin et tenter l'essai.",
+    "tutNewToRugby": "Nouveau au rugby ? Commencez ici"
   },
   "hist": {
     "rivalBornSubj": "Une rivalité est née : {club}",
@@ -5100,7 +5101,11 @@
     "q42_f": "Qu'est-ce que le budget salarial, et qu'est-ce qu'une joueuse hors plafond ?",
     "q44_f": "Pourquoi je ne vois pas le potentiel d'une joueuse ?",
     "q48_f": "Puis-je prêter des joueuses ?",
-    "q49_f": "Puis-je parler moi-même à une joueuse ?"
+    "q49_f": "Puis-je parler moi-même à une joueuse ?",
+    "q109": "À quoi servent Style, Tempo, Jeu au pied et Engagement en match ?",
+    "a109": "Ce sont les quatre curseurs du bord du terrain, avec un mot à chaque bout. Style va des avants qui avancent au près (ramasser le ballon au ruck et foncer) au jeu écarté vers les arrières. Tempo va d'un jeu lent et structuré à un rythme élevé. Jeu au pied va du ballon gardé en main au coup de pied long pour gagner du terrain. Engagement va du jeu propre au jeu à la limite, qui gagne plus de collisions mais risque pénalités et cartons. Au milieu, le curseur est équilibré. L'équipe réagit pendant que vous le déplacez, et toucher un nom dit ce que vaut le réglage actuel.",
+    "q110": "Que veulent dire les lettres sur la feuille d'équipe ?",
+    "a110": "Ce sont les postes. LP Pilier gauche, HK Talonneur, TP Pilier droit, LK Deuxième ligne, FL Troisième ligne aile, N8 Numéro 8, SH Demi de mêlée, FH Ouvreur, CE Centre, WG Ailier, FB Arrière. Les six premiers sont les avants, les autres les arrières."
   },
   "coachfix": {
     "attHeadNone": "{poss}% du ballon et aucun essai.",
@@ -10091,7 +10096,9 @@
     "intro": "Générique d'ouverture",
     "haptics": "Vibrations",
     "hapticsLine": "Le téléphone vibre sur les essais, les coups de pied, les cartons et le coup de sifflet final",
-    "introLine": "L'intro de cinq secondes au lancement du jeu. Touchez l'écran pour la passer."
+    "introLine": "L'intro de cinq secondes au lancement du jeu. Touchez l'écran pour la passer.",
+    "sound": "Son",
+    "soundLine": "Coups de sifflet et générique d'ouverture. Coupé, le téléphone ne vibre plus non plus."
   },
   "sack": {
     "breaking": "Flash info",

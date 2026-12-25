@@ -82,6 +82,13 @@ export const settingsSlice = (set: SetState, get: GetState) => ({
   claimSupporter: () => set(s => ({ supporter: hasSupporter(), tick: s.tick + 1 })),
 
   tut: false,
+  handbookAsk: null,
+  openRugbyWords: () => {
+    get().closeTut()
+    set({ handbookAsk: 'words' })
+    get().go('handbook')
+  },
+  takeHandbookAsk: () => set({ handbookAsk: null }),
   openTut: () => set({ tut: true }),
   feedback: false,
   openFeedback: () => set({ feedback: true }),

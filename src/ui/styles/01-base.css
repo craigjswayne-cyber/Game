@@ -434,3 +434,8 @@ h3 {
    .slider-row the extra sits over the label and the readout, neither of
    which is a control, so the row keeps its height. */
 input[type=range] { height: 44px; }
+
+/* the position codes, spelled out under a team sheet */
+.pos-key { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 6px 16px 8px; font-size: 0.75rem; line-height: 1.4; color: var(--text-muted); }
+.pos-key span { max-width: 100%; }
+.pos-key b { font-family: var(--cond); color: var(--text-primary); }
