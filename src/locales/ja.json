@@ -560,7 +560,10 @@
   "allComps": "全大会",
   "leagueTable": "リーグ順位表",
   "champions": "王者：{club}",
-  "roundsPlayed": "{n}節消化",
+  "roundsPlayed": {
+   "one": "{n}節消化",
+   "other": "{n}節消化"
+  },
   "noGamesYet": "まだ試合なし",
   "knockoutNoTable": "この大会はノックアウト方式なので、見せられる順位表がない。上でリーグを選ぼう。",
   "thisWeekend": "今週末",
@@ -3129,7 +3132,10 @@
   "thisSeason": "今シーズン",
   "avgRating": "平均評点{n}",
   "apps": "出場",
-  "appsStarts": "（先発{n}）",
+  "appsStarts": {
+   "one": "（先発{n}）",
+   "other": "（先発{n}）"
+  },
   "tries": "トライ",
   "points": "得点",
   "cons": "ゴール",
@@ -5575,7 +5581,10 @@
   "capsSubj": "{home_k} {hs}-{as} {away_k}：あなたの選手たちの出来",
   "caps": "{rows_ll}",
   "capsMoreSubj": "{home_k} {hs}-{as} {away_k}：あなたの選手たちの出来",
-  "capsMore": "{rows_ll}\nほかにも{n}人のあなたの選手が無事に戦い終えた。",
+  "capsMore": {
+   "one": "{rows_ll}\nほかにも{n}人のあなたの選手が無事に戦い終えた。",
+   "other": "{rows_ll}\nほかにも{n}人のあなたの選手が無事に戦い終えた。"
+  },
   "capLine": "**{player}**（{nat_k}）{rating}。{word_k}。",
   "capRan": "試合を支配した",
   "capExcellent": "出色の出来",
@@ -6680,7 +6689,10 @@
   "firstCap": "{player}が今週、{nationThe_k}代表として初のテストキャップを獲得した。クラブの誰かがもう額縁を探している。",
   "capMilestoneSubj": "{player}：テストキャップ{n}",
   "capMilestone": "{player}が今週、{nationThe_k}代表で{n_o}のキャップに到達した。特別ジャージが贈られ、練習に戻るとガード・オブ・オナーが待っていた。",
-  "suspendedSubj": "{player}、{n}試合の出場停止",
+  "suspendedSubj": {
+   "one": "{player}、{n}試合の出場停止",
+   "other": "{player}、{n}試合の出場停止"
+  },
   "suspended": {
    "one": "規律委員会はレッドカードを受けた{player}に{n}試合の出場停止処分を科した。処分明けまで起用できない。",
    "other": "規律委員会はレッドカードを受けた{player}に{n}試合の出場停止処分を科した。処分明けまで起用できない。"
@@ -6938,7 +6950,10 @@
   "campRoundV3Subj": "代表招集組{n}人の報告",
   "campRoundV3": "今週末はテストマッチ{tests}試合、うちの選手{n}人が関わった。各代表スタッフの評価は以下の通り。\n\n{blocks_ll}",
   "campBlock": "{home_k} {hs}-{as} {away_k}。{best} {rating}、{word_k}{rest_k}",
-  "campBlockRest": "（この試合にはほかにうちの{n}人が出場）",
+  "campBlockRest": {
+   "one": "（この試合にはほかにうちの{n}人が出場）",
+   "other": "（この試合にはほかにうちの{n}人が出場）"
+  },
   "debtPressureSubj": "当座貸越",
   "debtOpened": "クラブの口座は{amount}の赤字だ。取締役会は立て直しの計画を求めており、今後も求め続けるだろう。",
   "debtPressure": {

@@ -578,7 +578,10 @@
   "allComps": "Tutte le comp.",
   "leagueTable": "Classifica",
   "champions": "Campioni: {club}",
-  "roundsPlayed": "{n} giornate giocate",
+  "roundsPlayed": {
+   "one": "{n} giornata giocata",
+   "other": "{n} giornate giocate"
+  },
   "noGamesYet": "ancora nessuna partita",
   "knockoutNoTable": "Questa competizione è a eliminazione diretta, quindi non c'è classifica da mostrare. Scegli un campionato qui sopra.",
   "thisWeekend": "QUESTO WEEKEND",
@@ -3259,7 +3262,10 @@
   "thisSeason": "Questa stagione",
   "avgRating": "media voto {n}",
   "apps": "Pres.",
-  "appsStarts": "({n} da titolare)",
+  "appsStarts": {
+   "one": "({n} da titolare)",
+   "other": "({n} da titolare)"
+  },
   "tries": "Mete",
   "points": "Punti",
   "cons": "Trasf.",
@@ -5873,7 +5879,10 @@
   "capsSubj": "{home_k} {hs}-{as} {away_k}: come sono andati i tuoi",
   "caps": "{rows_ll}",
   "capsMoreSubj": "{home_k} {hs}-{as} {away_k}: come sono andati i tuoi",
-  "capsMore": "{rows_ll}\nE altri {n} dei tuoi ne sono usciti senza un graffio.",
+  "capsMore": {
+   "one": "{rows_ll}\nE un altro dei tuoi ne è uscito senza un graffio.",
+   "other": "{rows_ll}\nE altri {n} dei tuoi ne sono usciti senza un graffio."
+  },
   "capLine": "**{player}** ({nat_k}) {rating}, {word_k}.",
   "capRan": "ha dettato legge",
   "capExcellent": "eccellente",
@@ -7036,7 +7045,10 @@
   "firstCap": "{player} ha conquistato questa settimana il suo primo cap con {nationThe_k}. Al club qualcuno sta già cercando una cornice.",
   "capMilestoneSubj": "{player}: {n} cap in nazionale",
   "capMilestone": "{player} ha festeggiato questa settimana il suo {n_o} cap con {nationThe_k}. Maglia celebrativa, e il corridoio d'onore al rientro in allenamento.",
-  "suspendedSubj": "{player} squalificato per {n} giornate",
+  "suspendedSubj": {
+   "one": "{player} squalificato per {n} giornata",
+   "other": "{player} squalificato per {n} giornate"
+  },
   "suspended": {
    "one": "La commissione disciplinare ha squalificato {player} per {n} giornata dopo il cartellino rosso. Sarà indisponibile finché non avrà scontato la squalifica.",
    "other": "La commissione disciplinare ha squalificato {player} per {n} giornate dopo il cartellino rosso. Sarà indisponibile finché non avrà scontato la squalifica."
@@ -7301,7 +7313,10 @@
   "campRoundV3": "{tests} Test questo weekend con {n} dei tuoi giocatori coinvolti. Ecco cosa ne pensano gli staff delle nazionali.\n\n{blocks_ll}",
   "campRoundV3_f": "{tests} Test questo weekend con {n} delle tue giocatrici coinvolte. Ecco cosa ne pensano gli staff delle nazionali.\n\n{blocks_ll}",
   "campBlock": "{home_k} {hs}-{as} {away_k}: {best} {rating}, {word_k}{rest_k}",
-  "campBlockRest": " ({n} altri dei tuoi in quella partita)",
+  "campBlockRest": {
+   "one": " (un altro dei tuoi in quella partita)",
+   "other": " ({n} altri dei tuoi in quella partita)"
+  },
   "debtPressureSubj": "Lo scoperto",
   "debtOpened": "Il club è in rosso di {amount}. Il consiglio ha chiesto un piano per rientrare, e continuerà a chiederlo.",
   "debtPressure": {

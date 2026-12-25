@@ -567,7 +567,10 @@
   "allComps": "Alle komps",
   "leagueTable": "Ligapuntestand",
   "champions": "Kampioene: {club}",
-  "roundsPlayed": "{n} rondes gespeel",
+  "roundsPlayed": {
+   "one": "{n} ronde gespeel",
+   "other": "{n} rondes gespeel"
+  },
   "noGamesYet": "nog geen wedstryde gespeel nie",
   "knockoutNoTable": "Hierdie kompetisie is 'n uitklopkompetisie, so daar is geen puntestand om te wys nie. Kies 'n liga hierbo.",
   "thisWeekend": "HIERDIE NAWEEK",
@@ -3203,7 +3206,10 @@
   "thisSeason": "Hierdie seisoen",
   "avgRating": "gem. punt {n}",
   "apps": "Optredes",
-  "appsStarts": "({n} begin)",
+  "appsStarts": {
+   "one": "({n} begin)",
+   "other": "({n} begin)"
+  },
   "tries": "Drieë",
   "points": "Punte",
   "cons": "Doelskoppe",
@@ -5766,7 +5772,10 @@
   "capsSubj": "{home_k} {hs}-{as} {away_k}: hoe jou spelers gevaar het",
   "caps": "{rows_ll}",
   "capsMoreSubj": "{home_k} {hs}-{as} {away_k}: hoe jou spelers gevaar het",
-  "capsMore": "{rows_ll}\nEn nog {n} van joune het dit sonder probleme deurgekom.",
+  "capsMore": {
+   "one": "{rows_ll}\nEn nog {n} van joune het dit sonder probleme deurgekom.",
+   "other": "{rows_ll}\nEn nog {n} van joune het dit sonder probleme deurgekom."
+  },
   "capLine": "**{player}** ({nat_k}) {rating}: {word_k}.",
   "capRan": "het die spel oorheers",
   "capExcellent": "uitstekend",
@@ -6876,7 +6885,10 @@
   "firstCap": "{player} het hierdie week sy eerste toetsbaadjie vir {nationThe_k} verwerf. Iemand by die klub soek al na 'n raam.",
   "capMilestoneSubj": "{player}: {n} toetswedstryde",
   "capMilestone": "{player} het hierdie week sy {n_o} toets vir {nationThe_k} gespeel. 'n Spesiale trui, en 'n erewag toe hy terug by oefening kom.",
-  "suspendedSubj": "{player} geskors vir {n} wedstryde",
+  "suspendedSubj": {
+   "one": "{player} geskors vir {n} wedstryd",
+   "other": "{player} geskors vir {n} wedstryde"
+  },
   "suspended": {
    "one": "Die dissiplinêre paneel het {player} vir {n} wedstryd geskors ná sy rooi kaart. Hy sal onbeskikbaar wees totdat die skorsing uitgedien is.",
    "other": "Die dissiplinêre paneel het {player} vir {n} wedstryde geskors ná sy rooi kaart. Hy sal onbeskikbaar wees totdat die skorsing uitgedien is."
@@ -7133,7 +7145,10 @@
   "campRoundV3Subj": "Op toetsdiens: die verslae oor jou {n}",
   "campRoundV3": "{tests} toetse hierdie naweek met {n} van jou spelers betrokke. Dit is wat die nasionale spanne se personeel van hulle gedink het.\n\n{blocks_ll}",
   "campBlock": "{home_k} {hs}-{as} {away_k}: {best} {rating}, {word_k}{rest_k}",
-  "campBlockRest": " ({n} meer van joune in daardie een)",
+  "campBlockRest": {
+   "one": " ({n} meer van joune in daardie een)",
+   "other": " ({n} meer van joune in daardie een)"
+  },
   "debtPressureSubj": "Die oortrokke rekening",
   "debtOpened": "Die klub is met {amount} oortrek. Die Raad het 'n plan gevra om dit reg te stel, en hulle sal aanhou vra.",
   "debtPressure": {

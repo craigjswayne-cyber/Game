@@ -568,7 +568,10 @@
   "allComps": "All comps",
   "leagueTable": "League table",
   "champions": "Champions: {club}",
-  "roundsPlayed": "{n} rounds played",
+  "roundsPlayed": {
+   "one": "{n} round played",
+   "other": "{n} rounds played"
+  },
   "noGamesYet": "no games played yet",
   "knockoutNoTable": "This competition is a knockout, so there is no table to show. Pick a league above.",
   "thisWeekend": "THIS WEEKEND",
@@ -3205,7 +3208,10 @@
   "thisSeason": "This season",
   "avgRating": "avg rating {n}",
   "apps": "Apps",
-  "appsStarts": "({n} starts)",
+  "appsStarts": {
+   "one": "({n} start)",
+   "other": "({n} starts)"
+  },
   "tries": "Tries",
   "points": "Points",
   "cons": "Cons",
@@ -5757,7 +5763,10 @@
   "capsSubj": "{home_k} {hs}-{as} {away_k}: how your players got on",
   "caps": "{rows_ll}",
   "capsMoreSubj": "{home_k} {hs}-{as} {away_k}: how your players got on",
-  "capsMore": "{rows_ll}\nAnd {n} more of yours came through it fine.",
+  "capsMore": {
+   "one": "{rows_ll}\nAnd {n} more of yours came through it fine.",
+   "other": "{rows_ll}\nAnd {n} more of yours came through it fine."
+  },
   "capLine": "**{player}** ({nat_k}) {rating}, {word_k}.",
   "capRan": "ran the game",
   "capExcellent": "excellent",
@@ -6861,7 +6870,10 @@
   "firstCap": "{player} won a first Test cap for {nationThe_k} this week. Somebody at the club is already looking for a frame.",
   "capMilestoneSubj": "{player}: {n} Test caps",
   "capMilestone": "{player} brought up his {n_o} cap for {nationThe_k} this week. Special jersey, and a guard of honour when he got back to training.",
-  "suspendedSubj": "{player} suspended {n} matches",
+  "suspendedSubj": {
+   "one": "{player} suspended {n} match",
+   "other": "{player} suspended {n} matches"
+  },
   "suspended": {
    "one": "The disciplinary panel has banned {player} for {n} match following his red card. He will be unavailable until the ban is served.",
    "other": "The disciplinary panel has banned {player} for {n} matches following his red card. He will be unavailable until the ban is served."
@@ -7118,7 +7130,10 @@
   "campRoundV3Subj": "On Test duty: the reports on your {n}",
   "campRoundV3": "{tests} Tests this weekend with {n} of your players involved. Here is what the federation staff made of them.\n\n{blocks_ll}",
   "campBlock": "{home_k} {hs}-{as} {away_k}: {best} {rating}, {word_k}{rest_k}",
-  "campBlockRest": " ({n} more of yours in that one)",
+  "campBlockRest": {
+   "one": " ({n} more of yours in that one)",
+   "other": " ({n} more of yours in that one)"
+  },
   "debtPressureSubj": "The overdraft",
   "debtOpened": "The club is overdrawn by {amount}. The board have asked for a plan to get it back, and they will keep asking.",
   "debtPressure": {

@@ -580,7 +580,10 @@
   "allComps": "Todas",
   "leagueTable": "Clasificación",
   "champions": "Campeón: {club}",
-  "roundsPlayed": "{n} jornadas disputadas",
+  "roundsPlayed": {
+   "one": "{n} jornada disputada",
+   "other": "{n} jornadas disputadas"
+  },
   "noGamesYet": "aún no se ha jugado",
   "knockoutNoTable": "Esta competición es por eliminatorias, así que no hay clasificación que mostrar. Elige una liga arriba.",
   "thisWeekend": "ESTE FIN DE SEMANA",
@@ -3254,7 +3257,10 @@
   "thisSeason": "Esta temporada",
   "avgRating": "nota media {n}",
   "apps": "PJ",
-  "appsStarts": "({n} de titular)",
+  "appsStarts": {
+   "one": "({n} de titular)",
+   "other": "({n} de titular)"
+  },
   "tries": "Ensayos",
   "points": "Puntos",
   "cons": "Transf.",
@@ -5837,7 +5843,10 @@
   "capsSubj": "{home_k} {hs}-{as} {away_k}: así les fue a los tuyos",
   "caps": "{rows_ll}",
   "capsMoreSubj": "{home_k} {hs}-{as} {away_k}: así les fue a los tuyos",
-  "capsMore": "{rows_ll}\nY otros {n} de los tuyos salieron bien parados.",
+  "capsMore": {
+   "one": "{rows_ll}\nY otro de los tuyos salió bien parado.",
+   "other": "{rows_ll}\nY otros {n} de los tuyos salieron bien parados."
+  },
   "capLine": "**{player}** ({nat_k}) {rating}: {word_k}.",
   "capRan": "dirigió el partido",
   "capExcellent": "excelente",
@@ -6986,7 +6995,10 @@
   "firstCap": "{player} se estrenó esta semana como internacional con {nationThe_k}. En el club ya hay alguien buscando un marco.",
   "capMilestoneSubj": "{player}: {n} internacionalidades",
   "capMilestone": "{player} sumó esta semana su {n_o} internacionalidad con {nationThe_k}. Camiseta conmemorativa, y pasillo de honor a la vuelta al entrenamiento.",
-  "suspendedSubj": "{player}, sancionado {n} partidos",
+  "suspendedSubj": {
+   "one": "{player}, sancionado {n} partido",
+   "other": "{player}, sancionado {n} partidos"
+  },
   "suspended": {
    "one": "El comité de disciplina ha sancionado a {player} con {n} partido por su tarjeta roja. No estará disponible hasta cumplir la sanción.",
    "other": "El comité de disciplina ha sancionado a {player} con {n} partidos por su tarjeta roja. No estará disponible hasta cumplir la sanción."
@@ -7252,7 +7264,10 @@
   "campRoundV3": "{tests} tests este fin de semana con {n} de tus jugadores en liza. Esto es lo que opinó el cuerpo técnico de cada selección.\n\n{blocks_ll}",
   "campRoundV3_f": "{tests} tests este fin de semana con {n} de tus jugadoras en liza. Esto es lo que opinó el cuerpo técnico de cada selección.\n\n{blocks_ll}",
   "campBlock": "{home_k} {hs}-{as} {away_k}: {best} {rating}, {word_k}{rest_k}",
-  "campBlockRest": " ({n} más de los tuyos en ese partido)",
+  "campBlockRest": {
+   "one": " ({n} más de los tuyos en ese partido)",
+   "other": " ({n} más de los tuyos en ese partido)"
+  },
   "debtPressureSubj": "El descubierto",
   "debtOpened": "El club está en descubierto por {amount}. La junta ha pedido un plan para recuperarlo, y lo seguirá pidiendo.",
   "debtPressure": {

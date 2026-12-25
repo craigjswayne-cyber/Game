@@ -583,7 +583,10 @@
     "allComps": "Toutes comp.",
     "leagueTable": "Classement",
     "champions": "Champions : {club}",
-    "roundsPlayed": "{n} journées jouées",
+    "roundsPlayed": {
+      "one": "{n} journée jouée",
+      "other": "{n} journées jouées"
+    },
     "noGamesYet": "aucun match joué",
     "knockoutNoTable": "Cette compétition se joue à élimination directe, il n'y a donc pas de classement. Choisissez un championnat ci-dessus.",
     "thisWeekend": "CE WEEK-END",
@@ -3279,7 +3282,10 @@
     "thisSeason": "Cette saison",
     "avgRating": "note moyenne {n}",
     "apps": "Matchs",
-    "appsStarts": "({n} titularisations)",
+    "appsStarts": {
+      "one": "({n} titularisation)",
+      "other": "({n} titularisations)"
+    },
     "tries": "Essais",
     "points": "Points",
     "cons": "Transf.",
@@ -5913,7 +5919,10 @@
     "capsSubj": "{home_k} {hs}-{as} {away_k} : comment vos joueurs s'en sont sortis",
     "caps": "{rows_ll}",
     "capsMoreSubj": "{home_k} {hs}-{as} {away_k} : comment vos joueurs s'en sont sortis",
-    "capsMore": "{rows_ll}\nEt {n} autres des vôtres s'en sont sortis sans encombre.",
+    "capsMore": {
+      "one": "{rows_ll}\nEt {n} autre des vôtres s'en est sorti sans encombre.",
+      "other": "{rows_ll}\nEt {n} autres des vôtres s'en sont sortis sans encombre."
+    },
     "capLine": "**{player}** ({nat_k}) {rating} : {word_k}.",
     "capRan": "a dirigé le match",
     "capExcellent": "excellent",
@@ -7071,7 +7080,10 @@
     "firstCap": "{player} a décroché sa première sélection avec {nationThe_k} cette semaine. Quelqu'un au club cherche déjà un cadre.",
     "capMilestoneSubj": "{player} : {n} sélections",
     "capMilestone": "{player} a fêté sa {n_o} sélection avec {nationThe_k} cette semaine. Maillot spécial, et une haie d'honneur à son retour à l'entraînement.",
-    "suspendedSubj": "{player} suspendu {n} matchs",
+    "suspendedSubj": {
+      "one": "{player} suspendu {n} match",
+      "other": "{player} suspendu {n} matchs"
+    },
     "suspended": {
       "one": "La commission de discipline a suspendu {player} pour {n} match après son carton rouge. Il sera indisponible jusqu'à ce que la sanction soit purgée.",
       "other": "La commission de discipline a suspendu {player} pour {n} matchs après son carton rouge. Il sera indisponible jusqu'à ce que la sanction soit purgée."
@@ -7332,7 +7344,10 @@
     "campRoundV3": "{tests} Tests ce week-end avec {n} de vos joueurs engagés. Voici ce qu'en a pensé l'encadrement des sélections.\n\n{blocks_ll}",
     "campRoundV3_f": "{tests} Tests ce week-end avec {n} de vos joueuses engagées. Voici ce qu'en a pensé l'encadrement des sélections.\n\n{blocks_ll}",
     "campBlock": "{home_k} {hs}-{as} {away_k} : {best} {rating}, {word_k}{rest_k}",
-    "campBlockRest": " ({n} autres des vôtres dans celui-ci)",
+    "campBlockRest": {
+      "one": " ({n} autre des vôtres dans celui-ci)",
+      "other": " ({n} autres des vôtres dans celui-ci)"
+    },
     "debtPressureSubj": "Le découvert",
     "debtOpened": "Le club est à découvert de {amount}. Le conseil réclame un plan pour revenir à l'équilibre, et il le réclamera encore.",
     "debtPressure": {
