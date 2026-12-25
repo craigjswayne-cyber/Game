@@ -1,8 +1,10 @@
-// Friendly and Test cards stay off the club season tally, as tries do.
+// Friendly and Test cards stay off the club season tally, as tries do; and the
+// conversion always has a man to take it.
 import { describe, expect, it } from 'vitest'
 import { newGame } from '../src/game/newgame'
 import { beginMatch, stepTick } from '../src/game/matchEngine'
 import { giveRed, giveYellow } from '../src/game/match/discipline'
+import { goalKicker } from '../src/game/match/field'
 import { mulberry32 } from '../src/game/rng'
 
 function match(friendly: boolean) {
@@ -25,4 +27,14 @@ describe('cards on the season tally', () => {
       expect([a.stats.yc - had[0], b.stats.rc - had[1]]).toEqual(friendly ? [0, 0] : [1, 1])
     })
   }
+})
+
+describe('the goal kicker', () => {
+  it('is a named man even when nobody can kick', () => {
+    const m = match(false)
+    for (const id of m.side.onPitch) m.g.players[id].a.goa = 3
+    m.side.units.kickerId = null as never
+    m.g.clubs[m.side.teamId].tactic.kickers = []
+    expect(goalKicker(m.g, m.side)).not.toBeNull()
+  })
 })
