@@ -525,3 +525,5 @@ a.btn.home-community {
   [data-motion="on"] .answer-pulse { animation: answer-pulse .6s ease-in-out 2; }
 }
 @keyframes answer-pulse { 50% { outline-color: transparent; } }
+/* an armed two-tap chip says so in the same red as an armed button */
+.chip.armed, .preset-chip.armed { background: var(--danger); color: var(--on-danger); }
