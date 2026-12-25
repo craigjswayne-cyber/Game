@@ -457,6 +457,10 @@ export function Live() {
     if (thenSkip) skipToBreak()
   }
   const paused = !playing && !done && !atHalfTime && !atBreak
+  // when the interval opened: an impatient second tap on Skip lands on the same
+  // button a moment later, and would skip half time and the half after it
+  const intervalAt = useRef(0)
+  useEffect(() => { if (atInterval) intervalAt.current = performance.now() }, [atInterval])
 
   // ---- REPLACEMENTS AT A STOPPAGE (Craig, 15 Dec 22:35: "Substitutions should wait
   // for a stoppage in play. You shouldn't be able to make a sub while the pitch is
@@ -764,8 +768,8 @@ export function Live() {
               setSettings(false)
               // out of the interval first, or there is nothing to skip through
               setClip(null)
-              if (atInterval) leaveInterval(true)
-              else skipToBreak()
+              if (!atInterval) skipToBreak()
+              else if (performance.now() - intervalAt.current > 600) leaveInterval(true)
             }}><IcoFastForward /></button>
         )}
         {/* Squad, not "Touchline" (user: "rather than touchline ... have it as
