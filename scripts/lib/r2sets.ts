@@ -15,8 +15,9 @@ export const BALANCE_PASS_OFF: Partial<Release2> = { talkReact: false, climateTa
 /** the 2.0.2 match fixes that move a seeded career (A-01, A-06, A-08) */
 export const FIX_202_OFF: Partial<Release2> = { matchFix202: false }
 
-/** the 2.0.3 fix that moves a career (QA D-02: the final warning) */
-export const FIX_203_OFF: Partial<Release2> = { finalWarn203: false }
+/** the 2.0.3 fixes that move a seeded career or match: the final warning
+ *  (QA D-02), which press question is asked (W1) and some match lines (W3, W4) */
+export const FIX_203_OFF: Partial<Release2> = { finalWarn203: false, writingFix203: false }
 
 /** every switch added to step 3 on 16 Dec that moves a result: the audit's
  *  simulation fixes, the goal-line siege and the press room's facts (MAJ-1,

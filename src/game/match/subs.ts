@@ -1,5 +1,6 @@
 // The bench: replacements, front-row law, finishers, briefs and injury
 // cover. Split out of matchEngine.ts, which re-exports the public parts.
+import { R2 } from '../release2'
 import type { GameState, Player, Pos } from '../model'
 import { XV_SLOTS } from '../model'
 import { effAt } from '../attributes'
@@ -527,6 +528,15 @@ export function applyBrief(state: GameState, side: SideCtx, inId: number): strin
   }
 }
 
+/** What is read out for a brief. "Run the clock down" is for a side in front
+ *  with the hour gone; before that, or level or behind, he is on to control the
+ *  territory (W4, writingFix203). Words only: the brief itself is the same. */
+export function briefSaid(ctx: LiveCtx, side: SideCtx, brief: string | null, min: number): string | null {
+  if (!R2.writingFix203 || brief !== 'comm.briefManage') return brief
+  const opp = side === ctx.home ? ctx.away : ctx.home
+  return min < 60 || side.score <= opp.score ? 'comm.briefControl' : brief
+}
+
 /** The bill for a man in the wrong half of the team, and it has to be paid on
  *  both sides of the ledger.
  *
@@ -597,7 +607,7 @@ export function sendOnForInjury(state: GameState, ctx: LiveCtx, side: SideCtx, p
     if (back) {
       pushLine(state, ctx, min, 'SUB', side, 'comm.frontRowReturns', { player: sub.name }, sub.id)
     } else {
-      const brief = applyBrief(state, side, sub.id)
+      const brief = briefSaid(ctx, side, applyBrief(state, side, sub.id), min)
       pushLine(state, ctx, min, 'SUB', side, 'comm.subComesOn',
         { player: sub.name, brief_k: brief ?? 'common.nothing' }, sub.id)
     }

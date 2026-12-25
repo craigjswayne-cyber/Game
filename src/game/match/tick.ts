@@ -13,7 +13,7 @@ import { MATCH_K, styleTerr, styleTick, TURN_BASE, TURN_M } from '../styles'
 import { injuryF, styleWx } from '../conditions'
 import { teamShort } from './selection'
 import { refFor } from './referee'
-import { backTowards, describeDefence, describeMoveCall, describeMoveOutcome, describePlay, describeState, describeStyle, describeTurnover, moveInPlay, moveTryOf, styleSalt, upOf } from './commentary'
+import { backTowards, describeDefence, describeMoveCall, describeMoveOutcome, describePlay, describeState, dropPhaseLine, describeStyle, describeTurnover, moveInPlay, moveTryOf, styleSalt, upOf } from './commentary'
 import { dropChance, dropGoalAttempt, kicksFromHand } from './kickplay'
 import { aiPenaltyCall, concedePenalty, kickToCorner, resolveDecision, scoreTry, tapAndGo } from './scoring'
 import { aiAutoSubs, applyFinishers, benchTank, checkFrontRow, frontRowCoverEnds, injuryCoverFor, liveFrontRowCover, pickBenchSub, sendOnForInjury } from './subs'
@@ -616,7 +616,9 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
     // siege gives the attack come out of the penalty window. Off, or not
     // close enough: the roll reads exactly as it always did.
     const sp = up >= SIEGE.up && siegeOn() ? siegePlan(ctx, side, opp, min, pTry, 'open', 1 - penWindow - dropChance(ctx, side, opp, up, tick)) : null
-    const sg = sp && r >= sp.d && r < sp.d + sp.s ? runSiege(state, ctx, side, opp, min, 'open') : null
+    const besieged = !!sp && r >= sp.d && r < sp.d + sp.s
+    if (besieged) dropPhaseLine(ctx, side)
+    const sg = besieged ? runSiege(state, ctx, side, opp, min, 'open') : null
     let kind: 'try' | 'pen' | 'drop' | 'none' | 'siege'
     if (sg) kind = sg.out === 'try' ? 'try' : sg.out === 'pen' ? 'pen' : 'siege'
     else {

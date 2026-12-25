@@ -1895,6 +1895,9 @@ export interface GameState {
    *  press room has already asked about, so a won trophy is toasted exactly
    *  once and a double weekend is toasted as a double. */
   silverwareAsk?: number
+  /** the once-a-season press questions already asked, as "season|question|player"
+   *  (media.ts). Kept apart from `press`, which is swept after two weeks */
+  pressAsked?: string[]
   /** absolute week the test-window exodus question last ran. It has no
    *  playerId, so the office memo never cooled it and a long window could
    *  ask twice in a fortnight with the same three buttons. */

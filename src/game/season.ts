@@ -663,7 +663,10 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
         const apps = careerRows(p).reduce((s, c) => s + c.apps, 0) + p.stats.apps
         const tries = careerRows(p).reduce((s, c) => s + c.tries, 0) + p.stats.tries
         return {
-          k: tries ? 'news.cvTries' : 'news.cv',
+          // the figures are only what was played since the save began, so a
+          // great of the game read "1 appearance" (QA W6): left out until
+          // there are enough of them to say something
+          k: apps < 50 ? 'news.cvBare' : tries ? 'news.cvTries' : 'news.cv',
           name: p.name, age: p.age, club: state.clubs[p.clubId!]?.name ?? '', apps, tries,
           // A young man's CV can read "1 appearance", so the nouns come from
           // the shared count fragments rather than the sentence.
