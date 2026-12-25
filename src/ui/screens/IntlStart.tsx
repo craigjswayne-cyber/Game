@@ -7,7 +7,7 @@ import { nationName } from '../../game/nations'
 import { seasonLabel } from '../../game/model'
 import { Flag } from '../flags'
 import { endingText } from '../purchase'
-import { SLOTS as SAVE_SLOTS, SavesUnread, slotName, useSaveList } from './Saves'
+import { OverwriteConfirm, SLOTS as SAVE_SLOTS, SavesUnread, slotName, useSaveList } from './Saves'
 import { cleanName, MANAGER_NAME_MAX, normaliseName } from '../nameCase'
 
 /**
@@ -38,6 +38,8 @@ export default function IntlStart() {
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
   const { saves, failed: savesFailed, refresh } = useSaveList()
+  // a used slot asks first, as New career does (2.0.2, C1-01)
+  const [askOver, setAskOver] = useState(false)
   const [pickSlot, setPickSlot] = useState<string | null>(null)
 
   const nations = startNations(newGender)
@@ -53,6 +55,9 @@ export default function IntlStart() {
   const go = async () => {
     if (!nat || !cleanName(name) || !targetSlot || busy) return
     setMsg(null)
+    // asked before the money is taken, not after
+    if (usedSlots.has(targetSlot) && !askOver) { setAskOver(true); return }
+    setAskOver(false)
     if (!owned) {
       setBusy(true)
       const out = await buyOwnable(PINNACLE_SKU)
@@ -141,6 +146,10 @@ export default function IntlStart() {
           {busy ? t('till.asking') : t(owned ? 'intl.start' : 'intl.buyStart')}
         </button>
       </div>
+      {askOver && targetSlot && (() => {
+        const meta = (saves ?? []).find(sv => sv.slot === targetSlot)
+        return meta ? <OverwriteConfirm slot={targetSlot} meta={meta} onNo={() => setAskOver(false)} onYes={() => void go()} /> : null
+      })()}
     </>
   )
 }
