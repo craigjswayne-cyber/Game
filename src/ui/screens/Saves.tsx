@@ -123,7 +123,7 @@ export function SavesUnread({ onRetry }: { onRetry: () => void }) {
 export default function Saves() {
   const game = useStore(s => s.game)!
   const saveSlot = useStore(s => s.saveSlot)
-  const { setGame, setSlot } = useStore.getState()
+  const { setGame } = useStore.getState()
   const { saves: listed, failed, refresh } = useSaveList()
   const saves = listed ?? []
   const [msg, setMsg] = useState<string | null>(null)
@@ -157,7 +157,8 @@ export default function Saves() {
       setMsg(t('world.svCouldNotSave', { slot: slotName(slot), why }))
       return
     }
-    setSlot(slot)
+    // A COPY STAYS A COPY (2.0.2, P-10): autosave keeps writing the slot it
+    // was on. It used to follow the copy, and the next match wrote over it.
     setMsg(t('world.svSavedTo', { slot: slotName(slot) }))
     refresh()
   }
