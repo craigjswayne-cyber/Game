@@ -28,7 +28,7 @@ describe('B2-01: a man on loan between AI clubs', () => {
 
 describe('B2-02: nobody starts over the salary cap', () => {
   it.each(['toulouse', 'w:bristol'])('%s', id => {
-    const g = newGame(id, 'Cap', 1)
+    const g = id.startsWith('w:') ? newGame(id, 'Cap', 1, undefined, 'coach', 'w') : newGame(id, 'Cap', 1)
     for (const c of Object.values(g.clubs)) {
       const cap = c.leagueId ? g.caps?.[c.leagueId] : undefined
       if (typeof cap === 'number') expect(capBill(g, c), c.id).toBeLessThanOrEqual(cap)
@@ -51,5 +51,15 @@ describe('B2-03: a borrowed man is not asked about a new contract', () => {
       asked += g.press.filter(q => q.topic === 'deal' || /standoffQ|baroDealQ|dealQ/.test(q.qk ?? '')).length
     }
     expect(asked).toBe(0)
+  })
+})
+
+describe("B2-04, B2-08: the women's world has no doubled names", () => {
+  it('one Bridie O’Gorman and one Lisa Neumann', () => {
+    const g = newGame('w:bristol', 'Names', 3, undefined, 'coach', 'w')
+    const plain = (x: string) => x.replace(/[’'`]/g, '')
+    const count = (n: string) => Object.values(g.players).filter(p => plain(p.name) === n).length
+    expect(count('Bridie OGorman')).toBe(1)
+    expect(count('Lisa Neumann')).toBe(1)
   })
 })
