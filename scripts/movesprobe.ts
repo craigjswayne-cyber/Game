@@ -443,16 +443,18 @@ console.log('\n--- 6. old saves\n')
 // ------------------------------------------------------------------ 7
 console.log('\n--- 7. the league still plays rugby\n')
 {
-  // two of bandcheck's worlds, a season each with every AI club calling
-  // moves: the bands are bandcheck's own (it asserts them over four worlds
-  // pooled; fewer worlds are noisier, so this is a tripwire, not the
-  // measurement). One world until 1.8.14, when seed 777 alone read 50.9% home
-  // wins against a floor of 51 while 778-780 read 53.1-53.3: a single world's
-  // home rate swings about two points, so two are pooled.
+  // bandcheck's eight worlds, a season each with every AI club calling moves,
+  // against bandcheck's own bands. Two worlds (777, 778) until 2.0.2, and two
+  // cannot read the points floor: over 32 worlds main scores 48.05 +- 0.09
+  // and 2.0.2 48.04 +- 0.10 against a floor of 48, and 7 and 6 of the 16
+  // two-world pairs read under it. The mean sits ON the floor, so eight worlds
+  // are still a tripwire with little room, not proof of headroom.
   const played: Fixture[] = []
   let named = 0
-  for (const seed of [777, 778]) {
-    const g = newGame('toulouse', 'Moves Bands', seed)
+  const worlds: [string, number][] = [['toulouse', 777], ['northampton', 9], ['leinster', 4242], ['crusaders', 31337],
+    ['saracens', 11], ['munster', 23], ['clermont', 404], ['blues', 606]]
+  for (const [club, seed] of worlds) {
+    const g = newGame(club, 'Moves Bands', seed)
     while (g.week < 36) {
       const fx = userFixtureThisWeek(g)
       if (fx) simMatch(g, fx, weekRng(g), false)
