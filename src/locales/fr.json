@@ -8651,7 +8651,7 @@
     "siegeTurn1": "TURNOVER ! {player} récupère le ballon sur la ligne. {n} temps de jeu, et {team} tient.",
     "siegeTurn2": "{player} arrache le ballon ! {team} a survécu à {n} temps de jeu.",
     "siegeTurn3": "Turnover ! {player} maintient le ballon debout et {team} le récupère après {n} temps de jeu.",
-    "siegeJackal1": "PÉNALITÉ pour {team} ! {player} grappe le ballon sur la ligne et le siège prend fin après {n} temps de jeu.",
+    "siegeJackal1": "PÉNALITÉ pour {team} ! {player} gratte le ballon sur la ligne et le siège prend fin après {n} temps de jeu.",
     "siegeJackal2": "Grattage ! {player} obtient la pénalité sur sa propre ligne. {n} temps de jeu, et {team} se libère.",
     "siegeJackal3": "{player} bondit sur le ruck : maintien au sol, pénalité pour {team}. {n} temps de jeu de défense récompensés."
   },
