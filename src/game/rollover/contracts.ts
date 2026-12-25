@@ -22,6 +22,7 @@ export function handleContracts(state: GameState, rng: Rng, rooms: Map<string, n
     if (from) rememberDeparture(state, p, 'let-go', from.id, to.id) // memory.ts: only the user's club
     if (from) {
       from.players = from.players.filter(id => id !== p.id)
+      if (from.marquee) from.marquee = from.marquee.filter(id => id !== p.id)
       from.tactic.lineup = from.tactic.lineup.map(id => (id === p.id ? null : id))
       if (from.captain === p.id) from.captain = null
       if (from.vice === p.id) from.vice = null
@@ -147,6 +148,7 @@ export function handleContracts(state: GameState, rng: Rng, rooms: Map<string, n
         continue
       }
       club.players = club.players.filter(id => id !== p.id)
+      if (club.marquee) club.marquee = club.marquee.filter(id => id !== p.id)
       if (mine) { freed.push(p); rememberDeparture(state, p, 'let-go', state.userClubId) }
       p.clubId = null
       p.transferListed = false
