@@ -164,7 +164,7 @@ const me = g.clubs[CLUB]
 const opps = Object.values(g.clubs).filter(c => c.leagueId === me.leagueId && c.id !== CLUB).sort((a, b) => (a.id < b.id ? -1 : 1))
 for (const c of [me, ...opps]) {
   const pool = c.players.map(x => g.players[x]).filter((p): p is Player => !!p && !p.acad && !p.injury && !p.onLoan)
-  c.tactic.lineup = autoSelect(g, pool, c.tactic.split)
+  c.tactic.lineup = autoSelect(g, pool, c.tactic.bench)
 }
 me.tactic.userPicked = true
 me.tactic.penaltyCall = 'ask'

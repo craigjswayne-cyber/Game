@@ -59,7 +59,7 @@ function row(qa: number, ca: number, qb: number, cb: number): number {
     reset(h, hc); reset(a, ac)
     for (const c of [h, a]) {
       const pool = g.clubs[c].players.map(x => g.players[x]).filter((p): p is Player => !!p && !p.acad)
-      g.clubs[c].tactic.lineup = autoSelect(g, pool, g.clubs[c].tactic.split)
+      g.clubs[c].tactic.lineup = autoSelect(g, pool, g.clubs[c].tactic.bench)
     }
     const fx = { id: 900000 + i, week: g.week, homeId: h, awayId: a, compId: 'prem', played: false } as unknown as Fixture
     simMatch(g, fx, mulberry32(1000 + i), false)

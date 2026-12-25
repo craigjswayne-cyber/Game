@@ -203,7 +203,7 @@ console.log('\nCHAOS 3: the empty bench, and a bench of the walking wounded\n')
   // bench eight men, then break all eight before kick-off
   for (const id of honest.slice(15)) {
     const p = id != null ? g.players[id] : null
-    if (p) p.injury = { type: 'Hamstring', weeks: 6 }
+    if (p) p.injury = { desc: 'Hamstring', until: g.week + 6, weeks: 6 }
   }
   club.tactic.lineup = honest
   club.tactic.userPicked = true
@@ -220,7 +220,7 @@ console.log('\nCHAOS 4: a position wiped out - every prop and every fly-half bro
   const club = g.clubs[g.userClubId]
   for (const id of club.players) {
     const p = g.players[id]
-    if (p && (p.pos === 'LP' || p.pos === 'TP' || p.pos === 'FH')) p.injury = { type: 'Knee', weeks: 10 }
+    if (p && (p.pos === 'LP' || p.pos === 'TP' || p.pos === 'FH')) p.injury = { desc: 'Knee', until: g.week + 10, weeks: 10 }
   }
   guard('lineupFor with no fit props or fly-halves', () => {
     const lu = lineupFor(g, g.userClubId)

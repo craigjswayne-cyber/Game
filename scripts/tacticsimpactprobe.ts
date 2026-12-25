@@ -47,7 +47,7 @@ function best(state: GameState): (number | null)[] | null {
   const club = state.clubs[state.userClubId]
   const pool = club.players.map(id => state.players[id])
     .filter((p): p is Player => !!p && !p.injury && p.bans === 0 && !p.onLoan && !p.natSquad)
-  return pool.length < 23 ? null : autoSelect(state, pool, club.tactic?.split)
+  return pool.length < 23 ? null : autoSelect(state, pool, club.tactic.bench)
 }
 
 function season(seed: number, mode: Mode) {
