@@ -8,7 +8,7 @@ import { planSlots, useStore } from '../../store'
 import { XV_SLOTS } from '../../game/model'
 import { DEF_SLIDER_INFO, PRESETS, SLIDER_INFO, ZONE_PLANS, defSliderReadout, sliderReadout, zonePlan, type ZoneId, BRK_SLIDER_INFO, brkSliderReadout } from '../../game/tactics'
 import { ROLE_BY_ID, rolesForSlot } from '../../game/roles'
-import { HelpTip, PosBadge, SectionTitle } from '../components'
+import { HelpTip, PosBadge, SectionTitle, TwoStep } from '../components'
 import { analystClaim, analystForm, analystRead, prepLabel, unitLabel } from '../../game/analyst'
 import { assistantAdvice } from '../../game/analysis'
 import { clashWords } from '../../game/philclash'
@@ -727,8 +727,9 @@ export default function Tactics({ initial }: { initial?: string } = {}) {
                   onClick={() => { Object.assign(tac, JSON.parse(JSON.stringify(slot.values))); setPlanMsg(dialLine(tac)); touch() }}>
                   <Glyph name="tactics" /> {t('tacticsScreen.planLoad', { n: slot.name })}
                 </button>
-                <button className="preset-chip plan-over" title={t('tacticsScreen.planOverTitle', { n: slot.name })} aria-label={t('tacticsScreen.planOverTitle', { n: slot.name })}
-                  onClick={snapshot}>⟳</button>
+                <TwoStep className="preset-chip plan-over" title={t('tacticsScreen.planOverTitle', { n: slot.name })}
+                  label={<span aria-label={t('tacticsScreen.planOverTitle', { n: slot.name })} role="img">⟳</span>}
+                  confirm={t('tacticsScreen.planOverConfirm', { n: slot.name })} onConfirm={snapshot} />
               </span>
             )
           })}
