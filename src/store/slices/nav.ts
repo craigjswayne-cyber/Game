@@ -84,7 +84,8 @@ export const navSlice = (set: SetState, get: GetState) => ({
   go: (screen, param) => set(s => { const top = s.nav[s.nav.length - 1]
     // the page already showing is not opened again: a second tap on a bar button
     // stacked copies, and Back then seemed to do nothing
-    if (top?.screen === screen && top.param === param) return {}
+    // It is replaced instead, so it opens fresh (its first tab), as it always did
+    if (top?.screen === screen && top.param === param) return { nav: [...s.nav.slice(0, -1), { screen, param }] }
     const nav = splitPlayer && screen === 'player' && top?.screen === 'player'
       ? [...s.nav.slice(0, -1), { screen, param }] : [...s.nav, { screen, param }]; noteWhere(s.saveSlot, nav); noteScreen(screen, param); return { nav } }),
   back: () => set(s => {

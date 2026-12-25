@@ -85,6 +85,8 @@ async function playMatch(speech = 'Calm the nerves') {
   try {
     await page.locator('.talk-modal').waitFor({ timeout: 3000 })
     await page.click(`.talk-modal .speech-tile >> text=${speech}`)
+    // with a clean sheet the room's answer comes straight up (2.0.2, C1-03)
+    await page.locator('.talk-heard .btn.gold').click({ timeout: 4000 }).catch(() => {})
   } catch { /* no dressing room - a talk was already given */ }
   // a clean team sheet skips the ready-check modal entirely
   try {
