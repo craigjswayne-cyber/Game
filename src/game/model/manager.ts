@@ -114,6 +114,7 @@ export function closeNatTenure(state: GameState) {
   state.natWin = null
   state.natPlan = null
   state.natCamp = null
+  state.natLoad = null
   state.natEra = null
   state.natTerm = null
   state.natUnveil = null

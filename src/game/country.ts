@@ -13,7 +13,8 @@ import { clamp } from './rng'
 import { activeWindows } from './season'
 import { NAT_SQUAD_FLOOR, clubQuotaLeft, conflictedClub, federationList, homeBased, nationName, nationVars } from './nations'
 import { t } from './i18n'
-import { CAMP_FOCI, type CampFocus } from './natcamp'
+import { CAMP_FOCI, CAMP_LOADS, squadTired, type CampFocus, type CampLoad } from './natcamp'
+import { R2 } from './release2'
 import { clubManLeftOut, natWinNow } from './natwin'
 import { islesCoach } from './isles'
 
@@ -306,5 +307,29 @@ export function setCampFocus(state: GameState, focus: CampFocus): boolean {
   const w = campWindow(state)
   if (!w || !CAMP_FOCI.includes(focus)) return false
   state.natCamp = { nat: deskNat(state)!, season: state.season, start: w.start, end: w.end, focus }
+  return true
+}
+
+/** The men the camp's tiredness is read off: the named squad, or before it is
+ *  named the best thirty he could name. */
+export function campSquadTired(state: GameState): boolean {
+  const nat = deskNat(state)
+  if (!nat) return false
+  let men = (state.natSquads[nat] ?? []).map(id => state.players[id]).filter((p): p is Player => !!p && !p.injury)
+  if (men.length < 15) men = natEligible(state).slice(0, 30)
+  return squadTired(men)
+}
+
+/** Set this week's training load (2.0.2, natcamp.ts). False outside a camp. */
+export function setCampLoad(state: GameState, load: CampLoad): boolean {
+  const w = campWindow(state)
+  if (!R2.campLoad202 || !w || !CAMP_LOADS.includes(load)) return false
+  const nat = deskNat(state)!
+  let c = state.natLoad
+  if (!c || c.nat !== nat || c.season !== state.season || c.start !== w.start) {
+    c = state.natLoad = { nat, season: state.season, start: w.start, end: w.end, weeks: {} }
+  }
+  if (load === 'normal') delete c.weeks[state.week]
+  else c.weeks[state.week] = load === 'hard' && campSquadTired(state) ? { load, tired: true } : { load }
   return true
 }

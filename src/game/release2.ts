@@ -262,6 +262,15 @@
  *                  of a siege; W4 "run the clock down" only from the hour and
  *                  in front. Off: 2.0.2's.
  *
+ *  THE CAMP'S TRAINING LOAD (Craig, 25 Dec, 2.0.2), on in step3 and full:
+ *   campLoad202    a light, normal or hard week for each week of a national
+ *                  camp (natcamp.ts): hard is sharper but tires sooner, light
+ *                  is fresher but a touch rusty (sharp again after a hard
+ *                  week), and too many hard weeks, or a hard one for a squad
+ *                  that arrived tired, leave the side flat and likelier to be
+ *                  hurt. Normal, the default, is exactly the game without it.
+ *                  Off: no choice on screen and a saved one is not read.
+ *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
  * a chosen philosophy is kept and simply not charged). The migrations in
@@ -324,6 +333,7 @@ export interface Release2 {
   matchFix202: boolean
   finalWarn203: boolean
   writingFix203: boolean
+  campLoad202: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -379,7 +389,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: true,
     matchFix202: true,
     finalWarn203: true,
-    writingFix203: true,
+    writingFix203: true, campLoad202: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -420,7 +430,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: false,
     matchFix202: false,
     finalWarn203: false,
-    writingFix203: false,
+    writingFix203: false, campLoad202: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -461,7 +471,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: false,
     matchFix202: false,
     finalWarn203: false,
-    writingFix203: false,
+    writingFix203: false, campLoad202: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -502,7 +512,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: true,
     matchFix202: true,
     finalWarn203: true,
-    writingFix203: true,
+    writingFix203: true, campLoad202: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -543,7 +553,7 @@ export const RELEASE2_PRESETS = {
     retrainMix: false,
     matchFix202: false,
     finalWarn203: false,
-    writingFix203: false,
+    writingFix203: false, campLoad202: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS
