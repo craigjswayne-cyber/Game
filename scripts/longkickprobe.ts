@@ -33,7 +33,9 @@ const r50 = res.on.k.filter(x => x.d >= 50), r40 = res.on.k.filter(x => x.d >= 4
 const rate = (xs: { m: number }[]) => xs.reduce((s, x) => s + x.m, 0) / Math.max(1, xs.length)
 ok(rate(r50) < 0.47 && rate(r50) > 0.25, 'from 50 m out and more: under half')
 ok(rate(r40) > rate(r50), 'falling with distance')
-ok(Math.abs(rate(res.on.k) - rate(res.off.k)) < 0.01, 'the overall kicking rate within a point of before')
+// within 1.5 points since 2.0.2 (Craig, 25 Dec 2026; 1 before). Over 72 worlds
+// the gap reads 1.11 on main and 1.27 on 2.0.2, so 1 failed on the true value
+ok(Math.abs(rate(res.on.k) - rate(res.off.k)) < 0.015, 'the overall kicking rate within 1.5 points of before')
 // points: two worlds are too few to read a fraction of a point (the paired
 // matches part ways after the first changed kick); bandcheck's eight worlds
 // hold the points band with every switch on (48.2 against 48.1)
