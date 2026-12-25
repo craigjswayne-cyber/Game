@@ -31,11 +31,16 @@ await page.addInitScript(() => localStorage.setItem('rm-night', '1'))
 // probe and pushed the whole run past fifteen minutes, which is how a useful
 // audit becomes one nobody waits for. Same data, gathered once.
 const MEASURE = () => {
-  // rgb() / rgba() only - that is what getComputedStyle returns
+  // rgb() / rgba(), and color(srgb ...), which is what getComputedStyle returns
+  // for a color-mix(): without it a mixed accent (the lit nav, 2.0.2 C2-07) was
+  // painted on screen and counted nowhere
   const parse = (s) => {
-    const m = /rgba?\(([^)]+)\)/.exec(s || '')
+    const mix = /color\(srgb ([^)]+)\)/.exec(s || '')
+    const m = mix ?? /rgba?\(([^)]+)\)/.exec(s || '')
     if (!m) return null
-    const [r, g, b, a] = m[1].split(',').map(x => parseFloat(x))
+    const [r, g, b, a] = mix
+      ? m[1].split(/[ /]+/).filter(Boolean).map((x, i) => parseFloat(x) * (i < 3 ? 255 : 1))
+      : m[1].split(',').map(x => parseFloat(x))
     if (a != null && a < 0.35) return null // barely painted
     return [r, g, b]
   }
