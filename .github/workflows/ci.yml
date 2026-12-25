@@ -45,9 +45,11 @@ permissions:
   contents: read
 
 # a second push to the same branch cancels the first: nobody needs the gate on
-# a commit that has already been replaced
+# a commit that has already been replaced. THE EVENT IS IN THE GROUP (2.0.2):
+# the nightly and a push to main shared one, so whichever started second
+# cancelled the first, and a cancelled push run never deploys (pages.yml)
 concurrency:
-  group: gate-${{ github.ref }}
+  group: gate-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
