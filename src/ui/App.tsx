@@ -42,6 +42,7 @@ import { TurningVeil } from './TurningVeil'
 import { VisitContext, noteScroll, scrollFor, topOnTab } from './visitState'
 import { Veil } from './Veil'
 import { resetPage, watchTypingZoom } from './pageReset'
+import { dismissTopOverlay, screenTookBack } from './backStack'
 import { PortraitGuard } from './screens/matchday/RotateGuard'
 
 /* A SCREEN WHOSE FILE IS GONE RELOADS THE GAME ONCE (1.9.1 re-audit). After
@@ -523,10 +524,15 @@ function useHardwareBack(depth: number, screen: Screen, menuOpen: boolean, close
       // had nothing to go back to and closed the app.
       // the feedback report card is put away like Not now
       if (s.feedback) s.closeFeedback()
+      // an open sheet or card closes first; over one that must be answered,
+      // nothing moves (backStack.ts)
+      else if (dismissTopOverlay() !== 'none') { /* dealt with */ }
       // a live match stays on screen; the title is the one page that can stand
       // over it, and it stays put below
       else if (s.liveMatch && s.nav[s.nav.length - 1]?.screen !== 'menu') { /* stay */ }
       else if (menuRef.current) closeRef.current()
+      // the new career wizard steps back one step rather than being thrown away
+      else if (screenTookBack()) { /* dealt with */ }
       else if (s.nav.length > 1) s.back()
       // THE TITLE STAYS PUT. App renders the title too (nav [menu], with or
       // without a career loaded), so this listener is live there; without
