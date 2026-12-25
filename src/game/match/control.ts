@@ -11,7 +11,7 @@ import { hashString } from '../rng'
 import { briefForSeat } from '../bench'
 import { MAX_SUBS, paperOverall, teamShort } from './selection'
 import { resolveDecision } from './scoring'
-import { COVER_ATT, COVER_DEF, applyBrief, benchTank, forcedSwitchCost, frontRowGap, isFrontRower, needsFrontRower, pickBenchSub, sendOnForInjury } from './subs'
+import { COVER_ATT, COVER_DEF, applyBrief, briefSaid, benchTank, forcedSwitchCost, frontRowGap, isFrontRower, needsFrontRower, pickBenchSub, sendOnForInjury } from './subs'
 import { simTick } from './tick'
 import { blowFullTime, blowHalfTime } from './finalize'
 import { cameOn, fieldChanged, recomputeSideUnits } from './field'
@@ -340,7 +340,7 @@ export function makeSubstitution(state: GameState, ctx: LiveCtx, outId: number, 
   // the brief he was given, and the bill if the shirt does not fit him (F4)
   const briefsBefore = mine.briefsUsed ?? 0
   const coverBefore = !!mine.coverBlown
-  const brief = applyBrief(state, mine, inId)
+  const brief = briefSaid(ctx, mine, applyBrief(state, mine, inId), min)
   forcedSwitchCost(state, ctx, mine, outId, pin, min)
   // nobody trained was left for the front-row shirt: uncontested from here
   if (slotOut <= 2 && !isFrontRower(pin)) frontRowGap(state, ctx, mine, min, pout)
@@ -456,7 +456,7 @@ export function swapInjuryCover(state: GameState, ctx: LiveCtx, onId: number, in
     layer(mine, 'attack', 1 / COVER_ATT)
     layer(mine, 'defence', 1 / COVER_DEF)
   }
-  const brief = applyBrief(state, mine, inId)
+  const brief = briefSaid(ctx, mine, applyBrief(state, mine, inId), min)
   forcedSwitchCost(state, ctx, mine, onId, pin, min)
   // nobody trained was left for a front-row shirt: uncontested from here
   if (slotOn <= 2 && !isFrontRower(pin)) frontRowGap(state, ctx, mine, min, inj ? state.players[inj.hurtId] : pon)

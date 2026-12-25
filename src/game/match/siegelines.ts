@@ -8,7 +8,7 @@ export type SiegeOut = 'try' | 'heldup' | 'knock' | 'touch' | 'turn' | 'jackal' 
  *  defmoments.ts): a phase, its start and how it ended */
 export const SIEGE_PHASE = /^comm\.siege(Pick|Carry|Wide|Wave|Start|Tap|Retap)\d$/
 export const SIEGE_END = /^comm\.siege(Held|Knock|Touch|Turn|Jackal|Pen)\d$/
-export const SIEGE_TRY = /^comm\.trySiege(Wide)?\d$/
+export const SIEGE_TRY = /^comm\.trySiege(Wide|Short)?\d$/
 /** what a siege's ending line says it was */
 export function siegeEndOf(k: string | undefined): Exclude<SiegeOut, 'try'> | null {
   const m = /^comm\.siege(Held|Knock|Touch|Turn|Jackal|Pen)\d$/.exec(k ?? '')

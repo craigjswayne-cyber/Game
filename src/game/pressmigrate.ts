@@ -42,6 +42,8 @@ const LEGACY_EN: ReadonlyArray<readonly [string, string]> = [
   ["press.leakQ1_f", "We're hearing {player} has been dropped for Saturday - before you've told her. Who's talking in your dressing room?"],
   ["press.homeQ2", "There is a story going round that {player} is struggling to settle - new country, new league, and {home_k} a long way off. Anything in it?"],
   ['press.campHeat', 'Warm-weather camp ({cost})'],
+  // 2.0.3: "It is The West Country Derby week"
+  ['press.derbyQ2', 'It is {derby} week and nobody round here talks of anything else. {opp_k} reckon the pressure sits with you. Does it?'],
   // these stopped calling every club's home "the town" (owner: language
   // relevant to location)
   ['press.campQ2', "Three options are circled on the staff-room whiteboard for the spare pre-season week: the heat camp, the town, or the sponsor's roadshow. The department heads are waiting on you."],

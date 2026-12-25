@@ -105,6 +105,21 @@ const TRY_LATE = ['comm.tryLate1', 'comm.tryLate2', 'comm.tryLate3']
 const TRY_BENCH = ['comm.tryBench1', 'comm.tryBench2']
 const TRY_BRACE = ['comm.tryBrace1', 'comm.tryBrace2']
 
+/** THE RANDOM PHASE COUNT GOES WHEN A SIEGE STARTS (W3, writingFix203): the
+ *  same tick's "Phase 9, and still no way through" read on into a siege that
+ *  counts from phase 2. Taken out before the siege writes; the dice it drew
+ *  stay drawn, and a needle move it carried passes to the next line. */
+export function dropPhaseLine(ctx: LiveCtx, side: SideCtx) {
+  const p = ctx.phaseLine
+  if (!R2.writingFix203 || !p?.e || p.tick !== ctx.tick || p.teamId !== side.teamId) return
+  const i = ctx.events.indexOf(p.e)
+  if (i < 0) return
+  ctx.events.splice(i, 1)
+  if (p.e.mo != null) ctx.moShown = undefined
+  if (p.e.moSnap) ctx.moSnap = true
+  ctx.phaseLine = undefined
+}
+
 /** The try's words, chosen on the commentary's dice from what the try meant. */
 export function tryLine(ctx: LiveCtx, side: SideCtx, pool: readonly string[], scorer: Player, min: number): string {
   const opp = side === ctx.home ? ctx.away : ctx.home
@@ -221,6 +236,7 @@ export function describePlay(state: GameState, ctx: LiveCtx, side: SideCtx, opp:
     if (p) colour(state, ctx, side, said(ctx, PBP_RUCK), { team, opp: oppT, player: p.name }, p.id)
   } else if (bd < 0.21) {
     colour(state, ctx, side, said(ctx, PBP_PHASES), { team, opp: oppT, n: 3 + Math.floor(ctx.crng() * 9) })
+    ctx.phaseLine = { tick: ctx.tick, teamId: side.teamId, e: ctx.events[ctx.events.length - 1] }
   }
   if ((ctx.weather === 'Rain' || ctx.weather === 'Snow') && ctx.crng() < 0.07) {
     const p = sayWho(state, ctx, side, [8, 9, 11, 12, 13, 14])
