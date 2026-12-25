@@ -5,6 +5,8 @@ import { agreeFee, signOnTerms } from '../src/game/ai'
 import { aiLoans } from '../src/game/ailoans'
 import { migrate } from '../src/game/save'
 import { capBill } from '../src/game/cap'
+import { mulberry32 } from '../src/game/rng'
+import { generatePress } from '../src/game/media'
 
 describe('B2-01: a man on loan between AI clubs', () => {
   it('cannot be bought from the borrower', () => {
@@ -31,5 +33,23 @@ describe('B2-02: nobody starts over the salary cap', () => {
       const cap = c.leagueId ? g.caps?.[c.leagueId] : undefined
       if (typeof cap === 'number') expect(capBill(g, c), c.id).toBeLessThanOrEqual(cap)
     }
+  })
+})
+
+describe('B2-03: a borrowed man is not asked about a new contract', () => {
+  it('no contract question or promise about a loan-in', () => {
+    const g = newGame('bath', 'Loanee', 5)
+    g.week = 30
+    for (const p of g.clubs.bath.players.map(id => g.players[id])) {
+      Object.assign(p, { loanFrom: 'bristol', age: 33, contractEnds: g.season, stats: { ...p.stats, apps: 6 } })
+    }
+    let asked = 0
+    for (let seed = 1; seed <= 150; seed++) {
+      g.press = []
+      g.asked = {}
+      generatePress(g, mulberry32(seed))
+      asked += g.press.filter(q => q.topic === 'deal' || /standoffQ|baroDealQ|dealQ/.test(q.qk ?? '')).length
+    }
+    expect(asked).toBe(0)
   })
 })
