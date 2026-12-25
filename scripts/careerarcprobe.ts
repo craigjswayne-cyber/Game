@@ -50,8 +50,9 @@ import { proteges } from '../src/game/records'
 import { ok, done } from './lib/probe'
 
 const queued = (g: GameState, k: string) => [...g.news, ...(g.arc?.queue ?? [])].filter(n => n.k === k)
+let fxId = 9_000_000 // counted, not rolled: a probe must run the same twice
 const fx = (g: GameState, oppId: string, us: number, them: number, stage?: string): Fixture => ({
-  id: 9_000_000 + Math.floor(Math.random() * 1e6), compId: g.clubs[g.userClubId].leagueId, week: g.week,
+  id: fxId++, compId: g.clubs[g.userClubId].leagueId, week: g.week,
   homeId: g.userClubId, awayId: oppId, homeScore: us, awayScore: them, played: true, stage,
 } as unknown as Fixture)
 const keepBoard = (g: GameState) => {
