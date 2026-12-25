@@ -2024,6 +2024,9 @@ export async function deleteSave(slot: string): Promise<void> {
     tx.objectStore(STORE).delete(metaKey(slot))
     tx.objectStore(STORE).delete(bakKey(slot))
     tx.objectStore(STORE).delete(corruptKey(slot))
+    // the 7MB half of any match left in progress goes too (2.0.2, HSMS-05).
+    // The short record stays: a copy exported mid-match is still held to it.
+    tx.objectStore(STORE).delete(preKey(slot))
     backedUp.delete(slot)
     tx.oncomplete = () => { resolve() }
     tx.onerror = () => { reject(tx.error) }
