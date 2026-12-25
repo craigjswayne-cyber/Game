@@ -5980,6 +5980,8 @@
   "guardTail100": "Die afrigters hoop op nog baie meer.",
   "finalWarningSubj": "LAASTE WAARSKUWING van die Raad",
   "finalWarning": "Die voorsitter het dit duidelik gemaak. As die uitslae nie gou draai nie, gaan die klub 'n nuwe rugbydirekteur soek.",
+  "finalWarningNoticeSubj": "LAASTE WAARSKUWING van die Raad",
+  "finalWarningNotice": "Die voorsitter het dit duidelik gemaak: dit is jou laaste waarskuwing. Jy het minstens drie weke voordat die Raad oor jou pos besluit. As die uitslae teen dan nie gedraai het nie, of die klub degradeer, gaan die klub 'n nuwe rugbydirekteur soek.",
   "sackedSubj": "AFGEDANK: {club} en {manager} gaan uitmekaar",
   "sacked": "'n Wrede manier om te gaan. {era} Jou reputasie gaan saam met jou. Hou die Werksentrum dop: sukkelende rade maak elke paar weke veranderinge, en een van hulle sal 'n kans op jou vat.",
   "noForm": "geen noemenswaardige vorm nie",

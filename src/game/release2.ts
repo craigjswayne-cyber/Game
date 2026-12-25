@@ -249,6 +249,10 @@
  *                  penalty, however poor his boot. Off: 2.0.1's, to the bit
  *                  (release2probe and textblindgolden).
  *
+ *  THE 2.0.3 BALANCE FIX (QA D-02, 25 Dec), on in step3 and full:
+ *   finalWarn203   no manager is sacked on results without a final warning at
+ *                  least three weeks before (finalwarn.ts). Off: 2.0.2's.
+ *
  * SAVES. Nothing here changes what a save can hold: a career played with a
  * switch on loads and plays on with it off (a rearranged game is still played,
  * a chosen philosophy is kept and simply not charged). The migrations in
@@ -309,6 +313,7 @@ export interface Release2 {
   openTries: boolean
   retrainMix: boolean
   matchFix202: boolean
+  finalWarn203: boolean
 }
 
 /** THE PRESETS (Craig's stepwise launch week, 15 Dec). `full` is 2.0.0 as built:
@@ -363,6 +368,7 @@ export const RELEASE2_PRESETS = {
     openTries: true,
     retrainMix: true,
     matchFix202: true,
+    finalWarn203: true,
   },
   step1: {
     match3d: false, commentary1921: false, matchRules: false, weatherTune: false, grounds3d: false, groundStyle: false, facilityRules: false,
@@ -402,6 +408,7 @@ export const RELEASE2_PRESETS = {
     openTries: false,
     retrainMix: false,
     matchFix202: false,
+    finalWarn203: false,
   },
   step2: {
     match3d: true, commentary1921: true, matchRules: false, weatherTune: false, grounds3d: true, groundStyle: false, facilityRules: true,
@@ -441,6 +448,7 @@ export const RELEASE2_PRESETS = {
     openTries: false,
     retrainMix: false,
     matchFix202: false,
+    finalWarn203: false,
   },
   step3: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: true, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -480,6 +488,7 @@ export const RELEASE2_PRESETS = {
     openTries: true,
     retrainMix: true,
     matchFix202: true,
+    finalWarn203: true,
   },
   step3raw: {
     match3d: true, commentary1921: true, matchRules: true, weatherTune: false, grounds3d: true, groundStyle: true, facilityRules: true,
@@ -519,6 +528,7 @@ export const RELEASE2_PRESETS = {
     openTries: false,
     retrainMix: false,
     matchFix202: false,
+    finalWarn203: false,
   },
 } as const satisfies Record<string, Release2>
 export type Release2Preset = keyof typeof RELEASE2_PRESETS

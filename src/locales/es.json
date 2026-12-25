@@ -6053,6 +6053,8 @@
   "guardTail100": "Los técnicos esperan que vengan muchos más.",
   "finalWarningSubj": "ÚLTIMO AVISO de la junta",
   "finalWarning": "El presidente lo ha dejado claro. Si los resultados no cambian pronto, el club buscará un nuevo director deportivo.",
+  "finalWarningNoticeSubj": "ÚLTIMO AVISO de la junta",
+  "finalWarningNotice": "El presidente lo ha dejado claro: este es tu último aviso. Tienes al menos tres semanas antes de que la junta decida sobre tu puesto. Si para entonces los resultados no han cambiado, o el club desciende, buscará un nuevo director deportivo.",
   "sackedSubj": "DESPEDIDO: {club} y {manager} separan sus caminos",
   "sacked": "Una salida brutal. {era} Tu reputación viaja contigo. Vigila la bolsa de trabajo: las juntas en apuros hacen cambios cada pocas semanas, y alguna se arriesgará contigo.",
   "noForm": "sin racha que contar",

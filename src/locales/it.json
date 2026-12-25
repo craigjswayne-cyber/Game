@@ -6089,6 +6089,8 @@
   "guardTail100": "Gli allenatori sperano che ne arrivino molte altre.",
   "finalWarningSubj": "ULTIMO AVVERTIMENTO dal consiglio",
   "finalWarning": "Il presidente è stato chiaro. Se i risultati non cambiano in fretta, il club cercherà un nuovo direttore tecnico.",
+  "finalWarningNoticeSubj": "ULTIMO AVVERTIMENTO dal consiglio",
+  "finalWarningNotice": "Il presidente è stato chiaro: questo è l'ultimo avvertimento. Hai almeno tre settimane prima che il consiglio decida sul tuo posto. Se per allora i risultati non saranno cambiati, o se il club retrocede, cercherà un nuovo direttore tecnico.",
   "sackedSubj": "ESONERATO: {club} e {manager} si separano",
   "sacked": "Un modo brutale di andarsene. {era} La reputazione viene con te. Tieni d'occhio il Centro per l'Impiego: i club in crisi cambiano guida ogni poche settimane, e prima o poi qualcuno scommetterà su di te.",
   "noForm": "una forma tutta da dimostrare",

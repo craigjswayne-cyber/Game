@@ -2093,6 +2093,8 @@ export interface GameState {
   /** weeks in a row the board has sat at its floor (confidence 3 or under);
    *  a sacking on results needs three (season.ts) */
   boardFloorWeeks?: number
+  /** the board's final warning still standing (finalwarn.ts) */
+  finalWarn?: { club: string; season: number; week: number }
   /** club ids where the user has earned legend status - once, forever */
   legendOf?: string[]
   /** The manager's own age. A career has a length (career.ts): the clock is

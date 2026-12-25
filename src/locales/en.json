@@ -5967,6 +5967,8 @@
   "guardTail100": "The coaches are hoping for plenty more.",
   "finalWarningSubj": "FINAL WARNING from the board",
   "finalWarning": "The chairman has made it plain. If results do not turn round quickly, the club will look for a new director of rugby.",
+  "finalWarningNoticeSubj": "FINAL WARNING from the board",
+  "finalWarningNotice": "The chairman has made it plain: this is your final warning. You have at least three weeks before the board decides on your job. If results have not turned by then, or the club goes down, the club will look for a new director of rugby.",
   "sackedSubj": "SACKED: {club} part company with {manager}",
   "sacked": "A brutal way to go. {era} Your reputation goes with you. Keep an eye on the Job Centre: struggling boards make changes every few weeks, and one of them will take a chance on you.",
   "noForm": "no form to speak of",
