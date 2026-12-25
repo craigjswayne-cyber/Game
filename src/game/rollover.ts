@@ -295,6 +295,9 @@ export function rebuildSeason(state: GameState) {
       returnLoanIn(state, p, rng, 1)
     }
   }
+  // and the surplus again: a borrowed man coming home can put his own club
+  // past the 46 the trim above had just met
+  trimAiSquads(state)
   state.objectives = pickObjectives(state)
   // the achievement ledger belongs to the objectives it tracked
   state.objDone = []
