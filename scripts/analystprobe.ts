@@ -1,10 +1,58 @@
 // Probe: the analyst's read - accuracy scales with the suite and the assistant,
 // following a sound read helps on the day, and it is never a guarantee.
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { newGame } from '../src/game/newgame'
 import { processWeekAndAdvance, userFixtureThisWeek } from '../src/game/season'
 import { simMatch } from '../src/game/matchEngine'
 import { weekRng } from '../src/game/season'
 import { analystRead, analystSkill, rollIsRight, settleAnalyst } from '../src/game/analyst'
+
+// ---- block 4's seasons, run in a child process (see below) ----
+function playSeasons(lo: number, hi: number): number[] {
+  const out: number[] = []
+  for (let seed = lo; seed <= hi; seed++) {
+    const margin: Record<string, number> = {}
+    for (const follow of ['follow', 'ignore']) {
+      const w = newGame('leicester', 'Edge', seed * 31)
+      const wc = w.clubs[w.userClubId]
+      wc.facilities = { ...(wc.facilities ?? {}), briefing: 5 }
+      w.staff.assistant = 3
+      let total = 0
+      for (let i = 0; i < 34; i++) {
+        const f = userFixtureThisWeek(w)
+        if (f) {
+          const opp = f.homeId === w.userClubId ? f.awayId : f.homeId
+          const r = analystRead(w, opp)
+          w.matchPrep = follow === 'follow' && r?.right ? r.prep : 'fitness'
+          simMatch(w, f, weekRng(w), false)
+          const mine = f.homeId === w.userClubId ? f.homeScore : f.awayScore
+          const theirs = f.homeId === w.userClubId ? f.awayScore : f.homeScore
+          total += mine - theirs
+          if (r) settleAnalyst(w, opp)
+        }
+        processWeekAndAdvance(w)
+      }
+      margin[follow] = total
+    }
+    out.push(margin.follow - margin.ignore)
+  }
+  return out
+}
+async function seasonsInChild(lo: number, hi: number): Promise<number[]> {
+  const { stdout } = await promisify(execFile)('npx',
+    ['vite-node', 'scripts/analystprobe.ts', 'seasons', String(lo), String(hi)],
+    { maxBuffer: 1 << 24 })
+  const line = stdout.split('\n').find(l => l.startsWith('SEASONS '))
+  const got: number[] = line ? JSON.parse(line.slice(8)) : []
+  if (got.length !== hi - lo + 1) throw new Error(`seeds ${lo}-${hi}: ${got.length} seasons came back`)
+  return got
+}
+if (process.argv.includes('seasons')) {
+  const [lo, hi] = process.argv.slice(process.argv.indexOf('seasons') + 1).map(Number)
+  console.log('SEASONS ' + JSON.stringify(playSeasons(lo, hi)))
+  process.exit(0)
+}
 
 let fails = 0
 const bad = (m: string) => { fails++; console.error('FAIL: ' + m) }
@@ -152,32 +200,12 @@ if (recRight + recWrong !== n) bad(`record counted ${recRight + recWrong} of ${n
   // same code with the old bench read +42.4 (16 of 24); seeds 25-48 read
   // +26.5 and +21.4 either way. Nothing had moved but the panel: at 24
   // seasons the count is still close to a coin flip, so the sample doubles.
-  for (let seed = 1; seed <= 48; seed++) {
-    const margin: Record<string, number> = {}
-    for (const follow of ['follow', 'ignore']) {
-      const w = newGame('leicester', 'Edge', seed * 31)
-      const wc = w.clubs[w.userClubId]
-      wc.facilities = { ...(wc.facilities ?? {}), briefing: 5 }
-      w.staff.assistant = 3
-      let total = 0
-      for (let i = 0; i < 34; i++) {
-        const f = userFixtureThisWeek(w)
-        if (f) {
-          const opp = f.homeId === w.userClubId ? f.awayId : f.homeId
-          const r = analystRead(w, opp)
-          w.matchPrep = follow === 'follow' && r?.right ? r.prep : 'fitness'
-          simMatch(w, f, weekRng(w), false)
-          const mine = f.homeId === w.userClubId ? f.homeScore : f.awayScore
-          const theirs = f.homeId === w.userClubId ? f.awayScore : f.homeScore
-          total += mine - theirs
-          if (r) settleAnalyst(w, opp)
-        }
-        processWeekAndAdvance(w)
-      }
-      margin[follow] = total
-    }
-    seasons.push(margin.follow - margin.ignore)
-  }
+  // NINETY-SIX SEASONS since 2.0.2 (seeds 1 to 96; 48 before). At 48 the mean's
+  // standard error is about 14 against an edge of about 20: seeds 1-48 read
+  // +7.8 on main and -3.7 on 2.0.2, seeds 49-96 +17.7 and +55.3, so over 96
+  // main reads +12.8 and 2.0.2 +25.8 (+- 10). Each season stands alone, so
+  // they are split over two child processes to keep the probe inside its time.
+  seasons.push(...(await Promise.all([[1, 48], [49, 96]].map(([lo, hi]) => seasonsInChild(lo, hi)))).flat())
   const mean = seasons.reduce((a, b) => a + b, 0) / seasons.length
   const better = seasons.filter(d => d > 0).length
   console.log(`season margin, following sound reads minus ignoring them: mean ${mean.toFixed(1)} ` +
@@ -193,7 +221,7 @@ if (recRight + recWrong !== n) bad(`record counted ${recRight + recWrong} of ${n
   // 74 of 144 over both. With the true share near 51%, "more than half of 48"
   // fails about as often as it passes, and a read worth nothing would pass it
   // as often too. The mean above is the claim; the count only guards against
-  // a read that costs seasons: fewer than 35% ahead (under 17 of 48) is about
+  // a read that costs seasons: fewer than 35% ahead (under 34 of 96) is about
   // one run in a hundred at the share 144 seasons measured.
   if (better < seasons.length * 0.35) bad(`following sound reads won only ${better} of ${seasons.length} seasons`)
 }
