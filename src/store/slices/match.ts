@@ -16,6 +16,7 @@ import {
 } from '../../game/resume'
 import { fileFindings } from '../../game/matchfindings'
 import { fileEvidence } from '../../game/evidence'
+import { natPlanOf } from '../../game/natcamp'
 import { noteUse } from '../../game/usage'
 import type { GetState, SetState, Store } from '../types'
 import { readMatchPrefs, setMatchTicker } from '../../ui/matchPrefs'
@@ -638,8 +639,11 @@ export const matchSlice = (set: SetState, get: GetState) => ({
     const { game, liveMatch } = get()
     if (!game || !liveMatch || liveMatch.ctx.seg >= 3) return
     // a Test's dials are the national plan's (1.9.14): rebuild the side from
-    // them, and leave the club's command log alone
+    // them, and are recorded as the plan's own command, or a match played out
+    // from the record would be played to the old plan
     if (liveMatch.ctx.userSideId !== game.userClubId) {
+      const p = natPlanOf(game)
+      if (p) get().noteCmd({ kind: 'natplan', style: p.style, tempo: p.tempo, kicking: p.kicking, aggression: p.aggression })
       applyTacticsChange(game, liveMatch.ctx)
       set(s => ({ tick: s.tick + 1 }))
       return

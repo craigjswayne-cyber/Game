@@ -633,7 +633,7 @@ export function applyTacticsChange(state: GameState, ctx: LiveCtx) {
   recomputeSideUnits(state, ctx, mine)
   // the club's dials are a recorded command (store liveTactics, resume.ts
   // 'dials'), so they stir the dice the same way live and on a reload; a
-  // Test's plan is not recorded, and stirring for it would part the two
+  // Test's plan ('natplan') changes the side but does not stir
   const tac = ctx.userSideId === state.userClubId ? state.clubs[state.userClubId]?.tactic : undefined
   if (tac) stirDice(ctx, `dials|${tac.style}|${tac.tempo}|${tac.kicking}|${tac.aggression}`)
 }
