@@ -1380,8 +1380,9 @@ function fillPerson(s: GameState, p: Player, reprice: boolean): void {
   p.loanFrom ??= null
   // a man bought while another AI club had him on loan kept the loan on him,
   // and would have gone "home" at the rollover. The manager's own loan-ins
-  // carry loanCa or loanOpt; a loan between AI clubs carries neither.
-  if (p.loanFrom && p.clubId === s.userClubId && p.loanShare === 0.5 && p.loanUntil == null && p.loanCa == null && p.loanOpt == null) {
+  // carry loanCa or loanOpt; a loan between AI clubs carries neither. joinedAt
+  // (the purchase stamp) keeps very old loan-ins, older than loanCa, as loans.
+  if (p.loanFrom && p.clubId === s.userClubId && p.loanShare === 0.5 && p.loanUntil == null && p.loanCa == null && p.loanOpt == null && p.joinedAt != null) {
     p.loanFrom = null
     p.loanShare = p.loanAcad = p.loanYouth = undefined
   }

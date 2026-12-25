@@ -28,8 +28,12 @@ describe('B2-01: a man on loan between AI clubs', () => {
   it('a save where he was already bought keeps him', () => {
     const g = newGame('bath', 'Loanee', 5)
     const p = g.players[g.clubs.bath.players[0]]
-    p.loanFrom = 'bristol'; p.loanShare = 0.5
-    expect(migrate(g).players[p.id].loanFrom).toBeNull()
+    p.loanFrom = 'bristol'; p.loanShare = 0.5; p.joinedAt = 1 // a purchase stamps joinedAt
+    const old = g.players[g.clubs.bath.players[1]]
+    old.loanFrom = 'bristol'; old.loanShare = 0.5; old.joinedAt = undefined // a loan-in older than loanCa
+    const m = migrate(g)
+    expect(m.players[p.id].loanFrom).toBeNull()
+    expect(m.players[old.id].loanFrom).toBe('bristol')
   })
 })
 
