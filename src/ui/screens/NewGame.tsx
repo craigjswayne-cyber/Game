@@ -310,7 +310,7 @@ export default function NewGame() {
             <div style={{ padding: '0 14px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 6 }}>
               {defs.map((d, i) => (
                 <button key={d.id} data-league={d.id} className={`club-pick${leagueIdx === i ? ' sel' : ''}`} style={{ margin: 0 }}
-                  onClick={() => { setLeagueIdx(i); setClubId(null); setStep(1) }}>
+                  onClick={() => { setLeagueIdx(i); setClubId(null); setChallengeId(null); setStep(1) }}>
                   <span style={{ fontSize: '1rem', color: 'var(--gold)' }}><Glyph name="trophy" /></span>
                   <span className="cname">{compLabel(d.name)}</span>
                   <span className="muted">{t('wizard.clubCount', { n: d.clubs.length })}</span>
@@ -379,7 +379,7 @@ export default function NewGame() {
               {[...league.clubs].sort((a, b) => b.rep - a.rep).map(c => (
                 <button key={c.id} className={`tile club-tile${clubId === c.id ? ' sel' : ''}`}
                   style={{ '--c1': c.colors[0], '--c2': c.colors[1] } as React.CSSProperties}
-                  onClick={() => setClubId(c.id)}>
+                  onClick={() => { setClubId(c.id); if (c.id !== challenge?.clubId) setChallengeId(null) }}>
                   <Crest club={c} size={34} mr={0} />
                   <b>{c.short}</b>
                 </button>
