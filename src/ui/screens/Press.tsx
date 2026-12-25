@@ -12,6 +12,7 @@ import type { GameState, PressItem } from '../../game/model'
 import { t } from '../../game/i18n'
 import { OptionLabel } from '../OptionLabel'
 import { prose, speech } from '../../game/quotes'
+import AcadCapNote from '../AcadCapNote'
 
 /* THE QUESTIONS AND THE ANSWERS STAY AS THEY WERE ASKED. A press item is written
    into the save the week it is put to you, and the reaction is filed beside the
@@ -82,6 +83,7 @@ export default function Press() {
               {t('world.prView', { player: game.players[item.playerId].name })}
             </button>
           )}
+          <div style={{ padding: '0 14px' }}><AcadCapNote item={item} /></div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '0 14px 14px' }}>
             {item.options.map((o, i) => (
               <button key={i} className="btn ghost" style={{ textAlign: 'left' }}
