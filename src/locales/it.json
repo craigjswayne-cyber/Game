@@ -3757,6 +3757,10 @@
   "balanceLabel": "Saldo ",
   "betweenJobs": "Senza panchina",
   "betweenJobsBody": "Niente campo d'allenamento, niente lista del fisioterapista, niente conferenze stampa. Tutto questo arriva con un club. Il Centro per l'Impiego ha le panchine libere, e i giornali ti diranno cosa ti stai perdendo.",
+  "natOnly": "Solo nazionale",
+  "natOnlyBody": "Alleni la nazionale e nessun club, quindi qui non ci sono allenamenti di club, mercato o lista del fisioterapista. La tua rosa, i raduni e i test sono in Nazionale. Se vuoi anche un club, il Centro per l'Impiego ha le panchine libere.",
+  "natOnlyTheme": "Impegni con la nazionale",
+  "natOnlySub": "Nessun club da gestire, quindi niente affari di club",
   "bids": {
    "one": "Un'offerta per i tuoi giocatori attende risposta.",
    "other": "{n} offerte per i tuoi giocatori attendono risposta."

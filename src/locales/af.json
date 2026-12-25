@@ -3726,6 +3726,10 @@
   "balanceLabel": "Balans ",
   "betweenJobs": "Sonder 'n pos",
   "betweenJobsBody": "Geen oefenveld, geen fisio se lys, geen pers om te woord te staan nie. Dit kom alles saam met 'n klub. Die Werksentrum het die vakatures, en die koerante sal jou vertel wat jy mis.",
+  "natOnly": "Slegs die land",
+  "natOnlyBody": "Jy rig jou land af en geen klub nie, so hier is geen klubopleiding, oordragmark of fisio se lys nie. Jou span, kampe en toetse is onder Land. As jy ook 'n klub wil hê, het die Werksentrum die vakatures.",
+  "natOnlyTheme": "Landsdiens",
+  "natOnlySub": "Geen klub om te bestuur nie, dus geen klubsake nie",
   "bids": {
    "one": "Een bod op jou spelers wag op 'n antwoord.",
    "other": "{n} bodde op jou spelers wag op 'n antwoord."

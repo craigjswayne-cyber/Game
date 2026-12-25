@@ -3721,6 +3721,10 @@
   "balanceLabel": "Balance ",
   "betweenJobs": "Between jobs",
   "betweenJobsBody": "Without a club there is no training ground, no physio's list and no press to face. The Job Centre has the vacancies, and the papers will tell you what you're missing.",
+  "natOnly": "Country only",
+  "natOnlyBody": "You manage your country and no club, so there is no club training, transfer market or physio's list here. Your squad, camps and Tests are under Country. If you want a club as well, the Job Centre has the vacancies.",
+  "natOnlyTheme": "International duty",
+  "natOnlySub": "No club to run, so no club business",
   "bids": {
    "one": "One bid on your players needs answering.",
    "other": "{n} bids on your players need answering."

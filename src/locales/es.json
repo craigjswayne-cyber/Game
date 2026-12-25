@@ -3746,6 +3746,10 @@
   "balanceLabel": "Saldo ",
   "betweenJobs": "Sin banquillo",
   "betweenJobsBody": "Ni campo de entrenamiento, ni parte del fisio, ni prensa a la que dar la cara. Todo eso viene con un club. Las vacantes están en la Oficina de Empleo, y los periódicos te contarán lo que te estás perdiendo.",
+  "natOnly": "Solo selección",
+  "natOnlyBody": "Diriges a tu selección y a ningún club, así que aquí no hay entrenamientos de club, mercado de fichajes ni parte del fisio. Tu plantilla, las concentraciones y los test están en Selección. Si además quieres un club, las vacantes están en la Oficina de Empleo.",
+  "natOnlyTheme": "Con la selección",
+  "natOnlySub": "Sin club que dirigir, no hay asuntos de club",
   "bids": {
    "one": "Una oferta por tus jugadores espera respuesta.",
    "other": "{n} ofertas por tus jugadores esperan respuesta."

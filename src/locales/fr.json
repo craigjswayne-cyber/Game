@@ -3804,6 +3804,10 @@
     "balanceLabel": "Trésorerie ",
     "betweenJobs": "Sans club",
     "betweenJobsBody": "Pas de terrain d'entraînement, pas de liste du kiné, pas de presse à affronter. Tout ça vient avec un club. La Bourse aux postes a les postes vacants, et les journaux vous diront ce que vous ratez.",
+    "natOnly": "Sélection seule",
+    "natOnlyBody": "Vous dirigez votre sélection et aucun club : pas d'entraînement de club, de marché des transferts ni de liste du kiné ici. Votre groupe, les stages et les tests sont dans Pays. Si vous voulez aussi un club, la Bourse aux postes a les postes vacants.",
+    "natOnlyTheme": "Avec la sélection",
+    "natOnlySub": "Pas de club à diriger, donc pas d'affaires de club",
     "bids": {
       "one": "Une offre sur vos joueurs attend une réponse.",
       "other": "{n} offres sur vos joueurs attendent une réponse."
