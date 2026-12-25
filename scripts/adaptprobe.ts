@@ -110,7 +110,7 @@ function run(clubId: string, seed: number, mode: Mode, arms: ArmId[]) {
   const reads: number[] = [], facets: number[] = []
   for (const c of [me, ...opps]) {
     const pool = c.players.map(x => g.players[x]).filter((p): p is Player => !!p && !p.acad && !p.injury && !p.onLoan)
-    c.tactic.lineup = autoSelect(g, pool, c.tactic.split)
+    c.tactic.lineup = autoSelect(g, pool, c.tactic.bench)
   }
   me.tactic.userPicked = true
   const base = structuredClone(g)
@@ -174,7 +174,7 @@ function ceiling(clubId: string, seed: number) {
   const opps = Object.values(g.clubs).filter(c => c.leagueId === me.leagueId && c.id !== clubId && c.philosophy)
   for (const c of [me, ...opps]) {
     const pool = c.players.map(x => g.players[x]).filter((p): p is Player => !!p && !p.acad && !p.injury && !p.onLoan)
-    c.tactic.lineup = autoSelect(g, pool, c.tactic.split)
+    c.tactic.lineup = autoSelect(g, pool, c.tactic.bench)
   }
   me.tactic.userPicked = true
   plan(me.tactic, 'fixed', 0)

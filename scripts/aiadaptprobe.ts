@@ -138,7 +138,7 @@ for (const [club, seed] of WORLDS) {
   const league = Object.values(g0.clubs).filter(c => c.leagueId === me.leagueId).sort((a, b) => (a.id < b.id ? -1 : 1))
   for (const c of league) {
     const pool = c.players.map(x => g0.players[x]).filter((p): p is Player => !!p && !p.acad && !p.injury && !p.onLoan)
-    c.tactic.lineup = autoSelect(g0, pool, c.tactic.split)
+    c.tactic.lineup = autoSelect(g0, pool, c.tactic.bench)
   }
   me.tactic.userPicked = true
   g0.week = 3

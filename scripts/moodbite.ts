@@ -50,7 +50,7 @@ function pitch(on: boolean) {
   const opps = Object.values(g.clubs).filter(c => c.leagueId === me.leagueId && c.id !== CLUB)
   for (const c of [me, ...opps]) {
     const pool = c.players.map(x => g.players[x]).filter((p): p is Player => !!p && !p.acad && !p.injury && !p.onLoan)
-    c.tactic.lineup = autoSelect(g, pool, c.tactic.split)
+    c.tactic.lineup = autoSelect(g, pool, c.tactic.bench)
   }
   me.tactic.userPicked = true
   const base = structuredClone(g)
@@ -137,7 +137,7 @@ function emails(on: boolean, pinned: number | null, seed: number) {
     const seniors = club.players.map(id => g.players[id]).filter((p): p is Player => !!p && !p.acad)
     if (pinned != null) for (const p of seniors) p.morale = pinned
     const pool = seniors.filter(p => !p.injury && p.bans === 0 && !p.natSquad && !p.onLoan)
-    if (pool.length >= 23) { club.tactic.lineup = autoSelect(g, pool, club.tactic.split); club.tactic.userPicked = true }
+    if (pool.length >= 23) { club.tactic.lineup = autoSelect(g, pool, club.tactic.bench); club.tactic.userPicked = true }
     const mood = new Map(seniors.map(p => [p.id, p.morale]))
     type F = { a: number; b: number }
     const feudsOf = () => ((g as GameState & { feuds?: F[] }).feuds ?? []).map(f => `${f.a}|${f.b}`)

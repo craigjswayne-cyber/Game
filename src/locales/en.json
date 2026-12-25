@@ -199,6 +199,8 @@
   "ord2": "nd",
   "ord3": "rd",
   "ordN": "th",
+  "ord1F": "st",
+  "ordNF": "th",
   "partyOn": "Tap anywhere. The party carries on without you.",
   "perWeek": "/wk",
   "saveFailBody": "Nothing since your last good save has been stored on this phone. It is usually a full phone: free up some space, then press Try again.",
@@ -569,7 +571,10 @@
   "allComps": "All comps",
   "leagueTable": "League table",
   "champions": "Champions: {club}",
-  "roundsPlayed": "{n} rounds played",
+  "roundsPlayed": {
+   "one": "{n} round played",
+   "other": "{n} rounds played"
+  },
   "noGamesYet": "no games played yet",
   "knockoutNoTable": "This competition is a knockout, so there is no table to show. Pick a league above.",
   "thisWeekend": "THIS WEEKEND",
@@ -1492,7 +1497,7 @@
   "matchSettings": "Match settings",
   "mdTitle": "Match day",
   "moving": "{player}: tap a position",
-  "msApps": "{ord} career appearance today",
+  "msApps": "{n_o} career appearance today",
   "msPts": "closing on {mark} career points",
   "msTry": "try number {n} of his career would bring up {mark}",
   "mustDecide": "Play is stopped until somebody takes his shirt. Tap the man you want on, or tap the assistant's pick again to keep him.",
@@ -3209,7 +3214,10 @@
   "thisSeason": "This season",
   "avgRating": "avg rating {n}",
   "apps": "Apps",
-  "appsStarts": "({n} starts)",
+  "appsStarts": {
+   "one": "({n} start)",
+   "other": "({n} starts)"
+  },
   "tries": "Tries",
   "points": "Points",
   "cons": "Cons",
@@ -4530,7 +4538,7 @@
   "hzMatches": "{n} matches in the dugout",
   "hzMore": "{n} more",
   "hzFirstTitle": "A first league title",
-  "hzNthTitle": "A {n} league title",
+  "hzNthTitle": "A {n_o} league title",
   "hzNothingYet": "nothing yet",
   "hzSoFar": "{n} so far",
   "hzDecade": "A decade in charge",
@@ -5769,7 +5777,10 @@
   "capsSubj": "{home_k} {hs}-{as} {away_k}: how your players got on",
   "caps": "{rows_ll}",
   "capsMoreSubj": "{home_k} {hs}-{as} {away_k}: how your players got on",
-  "capsMore": "{rows_ll}\nAnd {n} more of yours came through it fine.",
+  "capsMore": {
+   "one": "{rows_ll}\nAnd {n} more of yours came through it fine.",
+   "other": "{rows_ll}\nAnd {n} more of yours came through it fine."
+  },
   "capLine": "**{player}** ({nat_k}) {rating}, {word_k}.",
   "capRan": "ran the game",
   "capExcellent": "excellent",
@@ -7133,7 +7144,10 @@
   "campRoundV3Subj": "On Test duty: the reports on your {n}",
   "campRoundV3": "{tests} Tests this weekend with {n} of your players involved. Here is what the federation staff made of them.\n\n{blocks_ll}",
   "campBlock": "{home_k} {hs}-{as} {away_k}: {best} {rating}, {word_k}{rest_k}",
-  "campBlockRest": " ({n} more of yours in that one)",
+  "campBlockRest": {
+   "one": " ({n} more of yours in that one)",
+   "other": " ({n} more of yours in that one)"
+  },
   "debtPressureSubj": "The overdraft",
   "debtOpened": "The club is overdrawn by {amount}. The board have asked for a plan to get it back, and they will keep asking.",
   "debtPressure": {
@@ -11125,7 +11139,8 @@
   "rowTitle": "Feedback report",
   "rowLine": "What you have used so far, ready to send if you choose.",
   "rowBtn": "Send feedback report",
-  "reportLabel": "Your report"
+  "reportLabel": "Your report",
+  "trimmed": "[trimmed for e-mail - use Copy for the full report]"
  },
  "tele": {
   "showSide": "Show {team}",

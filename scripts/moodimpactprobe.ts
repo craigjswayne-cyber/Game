@@ -50,7 +50,7 @@ function season(seed: number, mode: Mode) {
   const low = new Set<number>(), asked = new Set<number>()
   while (g.week < SEASON_WEEKS && guard++ < SEASON_WEEKS + 5) {
     const pool = seniors().filter(p => !p.injury && p.bans === 0 && !p.natSquad)
-    if (mode !== 'auto' && pool.length >= 23) { club.tactic.lineup = autoSelect(g, pool, club.tactic?.split); club.tactic.userPicked = true }
+    if (mode !== 'auto' && pool.length >= 23) { club.tactic.lineup = autoSelect(g, pool, club.tactic.bench); club.tactic.userPicked = true }
     const pin = PIN[mode]
     if (pin != null) for (const p of seniors()) p.morale = pin
     processWeekAndAdvance(g)

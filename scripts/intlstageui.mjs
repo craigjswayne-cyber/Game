@@ -66,7 +66,9 @@ try {
   // ---- camp opens ----
   const wk = await walk('return !!g.natWin && g.week >= g.natWin.start && (g.natSquads[g.natTeam] || []).length >= 32')
   ok(wk > 0, `the walk reaches camp (week ${wk})`)
-  await S(() => { const st = window.rugbyStore.getState(); st.go('country'); st.touch() }); await page.waitForTimeout(500)
+  await S(() => { const st = window.rugbyStore.getState(); st.go('country'); st.touch() })
+  // wait for the card itself, not a fixed sleep: a loaded runner takes longer
+  await page.waitForSelector('[data-nc-target]', { timeout: 15000 }).catch(() => {})
   ok(await page.locator('[data-nat-campaign] [data-step]').count() === 5, 'the campaign card shows the window\'s five steps')
   ok(await page.locator('[data-nc-target]').count() === 1, 'and the union\'s target')
   ok(await page.locator('[data-nat-era]').count() === 1, 'the era card is on Club & Country')
@@ -141,7 +143,11 @@ try {
   ok(await page.locator('[data-test-verdict]').count() >= 1, 'the full time has the Test card')
   ok(await page.locator('[data-tv-rank]').count() >= 1, 'with the ranking move')
   await page.locator('[data-test-verdict]').first().scrollIntoViewIfNeeded(); await shot('verdict')
-  await S(() => { const st = window.rugbyStore.getState(); st.go('country'); st.touch() }); await page.waitForTimeout(500)
+  // a live match holds the screen (2.0.1), so settle it before leaving
+  await S(async () => { await window.rugbyStore.getState().finishMatch() })
+  await page.waitForFunction(() => !window.rugbyStore.getState().liveMatch, null, { timeout: 30000 })
+  await S(() => { const st = window.rugbyStore.getState(); st.go('country'); st.touch() })
+  await page.waitForSelector('[data-nat-era]', { timeout: 10000 })
   await page.locator('[data-nat-era]').scrollIntoViewIfNeeded(); await shot('era')
   // the record itself is booked when the week settles; the era is kept at the whistle
   const era = await S(() => { const g = window.rugbyStore.getState().game; return { L: g.natLastTest, era: g.natEra } })

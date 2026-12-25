@@ -166,7 +166,7 @@ export function FeedbackPrompt() {
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrolling block of text has to take focus so a keyboard can scroll it (WCAG 2.1.1) */}
         <pre ref={pre} className="fb-report" tabIndex={0} aria-label={t('feedback.reportLabel')}>{report}</pre>
         <div className="fb-btns">
-          <a className="btn gold fb-btn" href={mailtoUrl(report, FEEDBACK_SUBJECT, '[trimmed for e-mail - use Copy for the full report]')}>
+          <a className="btn gold fb-btn" href={mailtoUrl(report, FEEDBACK_SUBJECT, t('feedback.trimmed'))}>
             {t('feedback.email')}
           </a>
           <button className="btn fb-btn" onClick={() => { void doCopy() }}>{t('feedback.copy')}</button>

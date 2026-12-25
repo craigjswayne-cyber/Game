@@ -74,7 +74,7 @@ for (const seed of [12345, 777, 4242, 9001, 31337, 2718, 1618, 4141, 5150, 8080]
     // need careers that run)
     const c = g.clubs[g.userClubId]
     const pool = c.players.map(id => g.players[id]).filter(p => p && !p.injury && p.bans === 0 && !p.onLoan && !p.natSquad && !p.acad)
-    if (!g.unemployed && pool.length >= 23) { c.tactic.lineup = autoSelect(g, pool as any, c.tactic?.split); c.tactic.userPicked = true }
+    if (!g.unemployed && pool.length >= 23) { c.tactic.lineup = autoSelect(g, pool as any, c.tactic.bench); c.tactic.userPicked = true }
     try { processWeekAndAdvance(g) } catch { break }
   }
   if (!g.unemployed) full++

@@ -6,7 +6,7 @@ import { simMatch } from '../src/game/matchEngine'
 import { answerPress } from '../src/game/media'
 import { cottonWool, specialistConsult } from '../src/game/medical'
 import { ROLE_BY_ID, rolesForSlot } from '../src/game/roles'
-import { FACILITY_INFO, MAX_FACILITY, SEASON_WEEKS, STAND_BUILD_WEEKS, demandCeiling, oldBoyApps, stamp100, weeksBetween100, type FacilityId, type GameState } from '../src/game/model'
+import { FACILITY_INFO, MAX_FACILITY, SEASON_WEEKS, demandCeiling, groundBuildWeeks, oldBoyApps, stamp100, weeksBetween100, type FacilityId, type GameState } from '../src/game/model'
 import { appointStaff, sendToCourse, type StaffRole } from '../src/game/staff'
 import { commissionScout } from '../src/game/commission'
 import { analystRead } from '../src/game/analyst'
@@ -225,7 +225,8 @@ function audit(g: GameState, tag: string) {
     const b = g.stadiumBuild
     if (!(b.seats > 0)) bad(`${tag} stand build for ${b.seats} seats`)
     if (!(b.cost > 0)) bad(`${tag} stand build costing ${b.cost}`)
-    if (weeksBetween100(b.done, stamp100(g)) > STAND_BUILD_WEEKS) bad(`${tag} stand build finishes too far out (${b.done})`)
+    // the longest stand is the top stage's build (the level clamps there)
+    if (weeksBetween100(b.done, stamp100(g)) > groundBuildWeeks(Number.MAX_SAFE_INTEGER)) bad(`${tag} stand build finishes too far out (${b.done})`)
     if (g.facilityBuild) bad(`${tag} a stand and a facility on site at once`)
   }
   // every club in the world carries an estate, and no level ever goes rogue
