@@ -42,6 +42,7 @@ import { TurningVeil } from './TurningVeil'
 import { VisitContext, noteScroll, scrollFor, topOnTab } from './visitState'
 import { Veil } from './Veil'
 import { resetPage, watchTypingZoom } from './pageReset'
+import { holdIsHere, showAnswer } from './answerHere'
 import { dismissTopOverlay, screenTookBack } from './backStack'
 import { PortraitGuard } from './screens/matchday/RotateGuard'
 
@@ -1015,10 +1016,13 @@ export default function App() {
               // order and the labels live in game/desk.ts continueHold, which
               // the desk's own Continue reads too
               const desk = continueHold(game)
+              // already on the desk it names: the tap shows the choices (answerHere.ts)
+              const here = !!desk && holdIsHere(desk.kind, cur.screen)
               return (
-                <button className="continue-btn" onClick={continueTap} disabled={turning} aria-busy={turning}
+                <button className="continue-btn" onClick={here ? showAnswer : continueTap} disabled={turning} aria-busy={turning}
                   title={desk ? t('common.deskWaits') : undefined}>
-                  {turning ? t('common.turningWeek') : desk ? desk.label : t(step.kind === 'match' ? 'common.matchdayBtn' : 'common.continueBtn')}
+                  {turning ? t('common.turningWeek') : here && desk.kind !== 'squad' ? t('dayroom.answerBelow')
+                    : desk ? desk.label : t(step.kind === 'match' ? 'common.matchdayBtn' : 'common.continueBtn')}
                 </button>
               )
             })()}
