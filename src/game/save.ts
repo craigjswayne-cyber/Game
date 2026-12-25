@@ -624,6 +624,8 @@ function migrateCollections(s: GameState): void {
   // in English, and answered questions are history the room never sweeps - so
   // they are read back out of the stored sentences here, once, on the way in
   migratePress(s.press)
+  // the once-a-season press record (media.ts): absent in an older save
+  if (s.pressAsked != null) s.pressAsked = asList<unknown>(s.pressAsked).filter((k): k is string => typeof k === 'string')
   s.offers = asList(s.offers)
   s.fixtures = asList(s.fixtures)
   // RENAMED KEYS (v1.2.5). A story is stored as a key, so renaming one in the
