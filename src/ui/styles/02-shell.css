@@ -191,11 +191,13 @@
   transition: color .15s ease, background-color .2s ease;
 }
 .bottom-nav button.active {
-  /* the accent, part way to the page's own ink: bare it was 3.7 to 4.4 to one
-     on the lit pill in two of the skins */
-  color: color-mix(in srgb, var(--primary) 75%, var(--text-primary));
+  color: var(--primary);
   background: color-mix(in srgb, var(--text-primary) 10%, transparent);
 }
+/* the label only: the accent, part way to the page's own ink, because bare it
+   was 3.7 to 4.4 to one on the lit pill in two of the skins. The icon keeps the
+   accent itself (a graphic needs 3 to one) */
+.bottom-nav button.active .nlbl { color: color-mix(in srgb, var(--primary) 75%, var(--text-primary)); }
 .bottom-nav .nlbl {
   display: block; max-width: 100%; line-height: 1.15;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
