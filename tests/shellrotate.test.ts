@@ -7,7 +7,7 @@ import { rotateSheet } from '../src/ui/screens/matchday/rotate'
 // C1-06: resting men costs their shirts, not the whole twenty-three
 describe('rotateSheet', () => {
   it('changes only the resting men', () => {
-    const g = newGame('leicester', 'Tester', undefined, 7)
+    const g = newGame('leicester', 'Tester', 7)
     const club = g.clubs[g.userClubId]
     const sheet = repairSheet(g, club, club.tactic.lineup, splitFor(club))
     const rest = new Set([sheet[0]!, sheet[9]!])
