@@ -10,6 +10,7 @@ import { clauseActive } from '../src/game/commercial'
 import { handleContracts } from '../src/game/rollover/contracts'
 import { youthIntake } from '../src/game/rollover/intake'
 import { invinciblesCheck } from '../src/game/rollover/awards'
+import { triedThisWeek } from '../src/game/gossip'
 import { generatePress } from '../src/game/media'
 
 describe('B2-01: a man on loan between AI clubs', () => {
@@ -131,5 +132,14 @@ describe('P-01: a sacked manager has no Invincibles', () => {
     g.fixtures = Array.from({ length: 20 }, (_, i) => ({ id: i, compId: 'prem', week: i + 1, homeId: 'bath', awayId: 'bristol', played: true, homeScore: 30, awayScore: 3 }) as never)
     invinciblesCheck(g)
     expect(g.celebration ?? null).toBeNull()
+  })
+})
+
+describe('C1-05: a rift talked over last season', () => {
+  it('can be talked over again', () => {
+    const g = newGame('bath', 'Rift', 31)
+    expect(triedThisWeek({ ...g, week: 6, season: 1 }, { tried: 40, triedS: 0 })).toBe(false)
+    expect(triedThisWeek({ ...g, week: 40, season: 1 }, { tried: 40, triedS: 0 })).toBe(false)
+    expect(triedThisWeek({ ...g, week: 40, season: 1 }, { tried: 40, triedS: 1 })).toBe(true)
   })
 })

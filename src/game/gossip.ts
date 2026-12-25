@@ -67,6 +67,8 @@ interface Feud {
   week: number
   /** the week the manager last tried to broker peace, if he has */
   tried?: number
+  /** and in which season: week 40 of last year is not this week */
+  triedS?: number
 }
 
 /** Active feuds ride along in state via a soft field. */
@@ -104,6 +106,12 @@ export function reconcileChance(state: GameState, f: Feud): number {
   return clamp(0.5 + mood + standing + rep + easy - hard - stale, 0.12, 0.88)
 }
 
+/** Has the manager already had them in this week? (A save written before
+ *  triedS reads as this season, which only ever blocks the same week.) */
+export function triedThisWeek(state: GameState, f: { tried?: number; triedS?: number }): boolean {
+  return f.tried === state.week && (f.triedS ?? state.season) === state.season
+}
+
 /** Get the two of them in a room. Returns what happened, in words.
  *
  *  One attempt a week: a manager who calls the same meeting every day is a
@@ -115,10 +123,11 @@ export function reconcileFeud(state: GameState, index: number, rng: Rng): { ok: 
   const a = state.players[f.a]
   const b = state.players[f.b]
   if (!a || !b) return { ok: false, msg: t('reply.riftSettled') }
-  if (f.tried != null && state.week - f.tried < 1) {
+  if (triedThisWeek(state, f)) {
     return { ok: false, msg: t('reply.riftTried') }
   }
   f.tried = state.week
+  f.triedS = state.season
   const p = reconcileChance(state, f)
   if (rng() < p) {
     const i = list.indexOf(f)
