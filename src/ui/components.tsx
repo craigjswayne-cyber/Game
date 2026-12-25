@@ -4,7 +4,7 @@ import { clubCode, type GameState, type Player } from '../game/model'
 import { Flag } from './flags'
 import { kitCycle, kitHoops, kitPattern, kitQuarters, kitSleeves, kitTrim, type KitPattern } from '../game/kits'
 import { hasHoopRow } from '../game/kits'
-import { t } from '../game/i18n'
+import { posName, t } from '../game/i18n'
 import { condBand } from '../game/condition'
 import { Glyph } from './glyphs'
 import { rewardedCapped, showRewarded, type RewardedPlace } from '../game/monetise'
@@ -227,8 +227,20 @@ export function StickyControls({ children }: { children: ReactNode }) {
 const FORWARD = new Set(['LP', 'HK', 'TP', 'LK', 'FL', 'N8'])
 
 export function PosBadge({ pos }: { pos: string }) {
-  return <span className={`pos-badge${FORWARD.has(pos) ? '' : ' back'}`}>{pos}</span>
+  const name = posName(pos)
+  return <span className={`pos-badge${FORWARD.has(pos) ? '' : ' back'}`} role="img" aria-label={name} title={name}>{pos}</span>
 }
+
+/** The codes on a team sheet, spelled out under it. A list that wraps, so the
+ *  long names (French, Afrikaans, Japanese) never widen a phone. */
+export function PosKey() {
+  return (
+    <div className="pos-key" data-pos-key>
+      {POS_CODES.map(p => <span key={p}><b>{p}</b> {posName(p)}</span>)}
+    </div>
+  )
+}
+const POS_CODES = ['LP', 'HK', 'TP', 'LK', 'FL', 'N8', 'SH', 'FH', 'CE', 'WG', 'FB']
 
 /** THE FORM TREND (1.8.2, game/formtraits.ts formTrend): rising, steady or
  *  falling over his last ten marks. Owner: "put a green up arrow / red arrow

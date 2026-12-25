@@ -4340,7 +4340,7 @@
   "tut2b": "2. Pick your team.",
   "tut2": " Tap {team} at the bottom and you land on the team sheet. Tap two players to swap them, or press {bestXV} and let your assistant draft one, then change anything you disagree with. You have fifteen starters and eight replacements.",
   "tut3b": "3. Play the match.",
-  "tut3": " Press {kickOff}. You say a few words to the players first. Pick whichever one feels right: there is no wrong answer. During the game you can bring on replacements or change how you play. When you win a penalty near their line, you choose: kick at the posts for three points, or go to the corner and try for a try.",
+  "tut3": " Press {kickOff}. You say a few words to the players first. Pick whichever one feels right: there is no wrong answer. During the game you can bring on replacements or change how you play. When you win a penalty near their line, you choose: kick at the posts for three points, or kick to the corner and push for a try (five points).",
   "tut4b": "4. Nothing is hidden.",
   "tut4": " Every number in this game has a page explaining it, in plain English, in {handbook} (tap More, at the bottom right). It has a search box. If something confuses you, it is in there.",
   "tut5b": "5. Can you go unbeaten?",
@@ -4363,7 +4363,8 @@
   "crashNote": "Report this attaches that message, the build and the screens you came through, so you do not have to copy anything down.",
   "acLeagueName": "{comp} A League",
   "trStarSub_f": "★ = the women opponents fear",
-  "acTableNote_f": "There is no trophy, promotion or relegation. The table only tells you whether the women coming through are beating the women coming through everywhere else."
+  "acTableNote_f": "There is no trophy, promotion or relegation. The table only tells you whether the women coming through are beating the women coming through everywhere else.",
+  "tutNewToRugby": "New to rugby? Start here"
  },
  "hist": {
   "rivalBornSubj": "A rivalry is born: {club}",
@@ -4960,7 +4961,11 @@
   "a98_f": "The scrum-half feeds the ball out of every ruck and scrum, so she touches it more than anyone on the pitch. The fly-half decides what happens next: pass, kick or run. Usually the goal kicker too.",
   "a99_f": "The two wings and the full-back: the last line of defence and usually the quickest women in the side. They field kicks, chase them, and finish most of the tries.",
   "a102_f": "A yellow card sends a player to the sin bin for ten minutes and you play a woman short. A red card removes her for the rest of the match. Both cost far more than the penalty that caused them.",
-  "a103_f": "A Head Injury Assessment. A player who takes a blow to the head leaves the field to be checked; she returns only if she passes, and the game will not let her back if she does not."
+  "a103_f": "A Head Injury Assessment. A player who takes a blow to the head leaves the field to be checked; she returns only if she passes, and the game will not let her back if she does not.",
+  "q109": "What do Style, Tempo, Kicking and Physicality do in a match?",
+  "a109": "They are the four sliders on the touchline, and each has a word at both ends. Style runs from your forwards driving close (picking the ball up at the breakdown and going) to passing it wide to your backs. Tempo runs from slow and structured to fast. Kicking runs from keeping the ball in hand to kicking it downfield to gain ground. Physicality runs from staying clean to pushing the limits, which wins more collisions and risks penalties and cards. In the middle a slider is balanced. They move your side as you drag them, and tapping a name says what the current setting means.",
+  "q110": "What do the letters on a team sheet mean?",
+  "a110": "They are positions. LP Loosehead prop, HK Hooker, TP Tighthead prop, LK Lock, FL Flanker, N8 Number 8, SH Scrum-half, FH Fly-half, CE Centre, WG Wing, FB Full-back. The first six are the forwards, the rest are the backs."
  },
  "coachfix": {
   "attHeadNone": "{poss}% of the ball and no tries.",
@@ -9933,7 +9938,9 @@
   "intro": "Opening titles",
   "haptics": "Haptics",
   "hapticsLine": "The phone buzzes on tries, kicks, cards and the final whistle",
-  "introLine": "The five-second intro when the game starts. A tap skips it."
+  "introLine": "The five-second intro when the game starts. A tap skips it.",
+  "sound": "Sound",
+  "soundLine": "Match whistles and the opening titles. Off also stops the phone buzzing."
  },
  "sack": {
   "breaking": "Breaking news",

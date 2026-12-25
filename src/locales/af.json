@@ -4345,7 +4345,7 @@
   "tut2b": "2. Kies jou span.",
   "tut2": " Tik op {team} onderaan en jy beland op die spanlys. Tik op twee spelers om hulle te ruil, of druk {bestXV} en laat jou assistent een opstel, en verander dan wat jy nie mee saamstem nie. Jy het vyftien beginspelers en agt reserwes.",
   "tut3b": "3. Speel die wedstryd.",
-  "tut3": " Druk {kickOff}. Jy sê eers 'n paar woorde vir die spelers: kies watter een ook al reg voel, want daar is geen verkeerde antwoord nie. Tydens die wedstryd kan jy reserwes inbring of verander hoe jy speel. Wanneer jy 'n strafskop naby hulle doellyn wen, kies jy: skop na die pale vir drie punte, of gaan na die hoek en probeer vir 'n drie.",
+  "tut3": " Druk {kickOff}. Jy sê eers 'n paar woorde vir die spelers: kies watter een ook al reg voel, want daar is geen verkeerde antwoord nie. Tydens die wedstryd kan jy reserwes inbring of verander hoe jy speel. Wanneer jy 'n strafskop naby hulle doellyn wen, kies jy: skop na die pale vir drie punte, of skop na die hoek en beur vir 'n drie (vyf punte).",
   "tut4b": "4. Niks is weggesteek nie.",
   "tut4": " Elke syfer in hierdie spel het 'n bladsy wat dit in gewone Afrikaans verduidelik, in {handbook} (tik op Meer, onder regs). Dit het 'n soekblokkie. As iets jou verwar, is dit daar.",
   "tut5b": "5. Kan jy onoorwonne bly?",
@@ -4368,7 +4368,8 @@
   "crashNote": "Rapporteer dit heg daardie boodskap, die bouweergawe en die skerms waardeur jy gekom het aan. Jy hoef niks af te skryf nie.",
   "acLeagueName": "{comp} A-liga",
   "trStarSub_f": "★ = die spelers vir wie teenstanders bang is",
-  "acTableNote_f": "Geen trofee, geen bevordering, geen degradering nie. Die puntestand sê jou net of die speelsters wat deurkom die speelsters klop wat oral elders deurkom."
+  "acTableNote_f": "Geen trofee, geen bevordering, geen degradering nie. Die puntestand sê jou net of die speelsters wat deurkom die speelsters klop wat oral elders deurkom.",
+  "tutNewToRugby": "Nuut by rugby? Begin hier"
  },
  "hist": {
   "rivalBornSubj": "'n Wedywering is gebore: {club}",
@@ -4966,7 +4967,11 @@
   "a98_f": "Die skrumskakel voer die bal uit elke losskrum en skrum, so sy raak dit meer as enigiemand anders op die veld. Die losskakel besluit wat volgende gebeur: aangee, skop of hardloop. Gewoonlik ook die doelskopper.",
   "a99_f": "Die twee vleuels en die heelagter: die laaste verdedigingslinie en gewoonlik die vinnigste speelsters in die span. Hulle vang skoppe, jaag dit, en maak die meeste van die drieë klaar.",
   "a102_f": "'n Geel kaart stuur 'n speler vir tien minute na die sondebank, en jy speel 'n speelster kort. 'n Rooi kaart verwyder haar vir die res van die wedstryd. Altwee kos veel meer as die strafskop wat dit veroorsaak het.",
-  "a103_f": "'n Kopbeseringstoets (HIA). 'n Speler wat 'n hou teen die kop kry, verlaat die veld om nagegaan te word; sy keer slegs terug as sy dit slaag, en die spel sal haar nie terug toelaat as sy nie slaag nie."
+  "a103_f": "'n Kopbeseringstoets (HIA). 'n Speler wat 'n hou teen die kop kry, verlaat die veld om nagegaan te word; sy keer slegs terug as sy dit slaag, en die spel sal haar nie terug toelaat as sy nie slaag nie.",
+  "q109": "Wat doen Styl, Tempo, Skopspel en Fisiekheid in 'n wedstryd?",
+  "a109": "Dit is die vier skuiwers langs die veld, elk met 'n woord aan albei kante. Styl loop van jou voorspelers wat naby dryf (die bal by die losskrum optel en gaan) tot die bal wyd na jou agterlyn. Tempo loop van stadig en gestruktureer tot vinnig. Skopspel loop van die bal in die hand hou tot ver skop om grond te wen. Fisiekheid loop van skoon speel tot die grense rek, wat meer botsings wen maar strafskoppe en kaarte waag. In die middel is 'n skuiwer gebalanseerd. Jou span verander terwyl jy dit sleep, en tik op 'n naam om te sien wat die huidige stelling beteken.",
+  "q110": "Wat beteken die letters op 'n spanblad?",
+  "a110": "Dit is posisies. LP Loskopstut, HK Haker, TP Vaskopstut, LK Slot, FL Flank, N8 Agsteman, SH Skrumskakel, FH Losskakel, CE Senter, WG Vleuel, FB Heelagter. Die eerste ses is die voorspelers, die res die agterlyn."
  },
  "coachfix": {
   "attHeadNone": "{poss}% van die bal en geen drieë nie.",
@@ -9975,7 +9980,9 @@
   "intro": "Openingstitels",
   "haptics": "Vibrasie",
   "hapticsLine": "Die foon vibreer by drieë, skoppe, kaarte en die eindfluitjie",
-  "introLine": "Die inleiding van vyf sekondes wanneer die spel begin. 'n Tik slaan dit oor."
+  "introLine": "Die inleiding van vyf sekondes wanneer die spel begin. 'n Tik slaan dit oor.",
+  "sound": "Klank",
+  "soundLine": "Wedstrydfluitjies en die openingstitels. As dit af is, vibreer die foon ook nie."
  },
  "sack": {
   "breaking": "Blitsnuus",

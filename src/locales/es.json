@@ -4374,7 +4374,7 @@
   "tut2b": "2. Elige tu equipo.",
   "tut2": " Toca {team}, abajo: llegas a la hoja de equipo. Toca dos jugadores para intercambiarlos, o pulsa {bestXV} y deja que tu ayudante haga un borrador. Luego corrige lo que haya hecho mal. Tienes quince titulares y ocho suplentes.",
   "tut3b": "3. Juega el partido.",
-  "tut3": " Pulsa {kickOff}. Antes dices unas palabras a los jugadores: elige la que te suene bien, no hay respuesta incorrecta. Durante el partido puedes dar entrada a suplentes o cambiar la forma de jugar. Cuando ganas un golpe de castigo cerca de su línea, tú decides: a palos a por tres puntos, o a la esquina a buscar el ensayo.",
+  "tut3": " Pulsa {kickOff}. Antes dices unas palabras a los jugadores: elige la que te suene bien, no hay respuesta incorrecta. Durante el partido puedes dar entrada a suplentes o cambiar la forma de jugar. Cuando ganas un golpe de castigo cerca de su línea, tú decides: a palos a por tres puntos, o patear a la esquina y empujar hasta el ensayo (cinco puntos).",
   "tut4b": "4. Aquí no se esconde nada.",
   "tut4": " Cada número de este juego tiene una página que lo explica, sin jerga, en el {handbook} (toca Más, abajo a la derecha). Tiene buscador. Si algo te confunde, ahí está.",
   "tut5b": "5. ¿Puedes acabar sin perder?",
@@ -4400,7 +4400,8 @@
   "acStrength_f": "Fuerza del equipo: {n}. El entrenador rota el equipo para que todas las canteranas jueguen: los minutos son lo que convierte a una de ellas en jugadora del primer equipo.",
   "tut1_f": " Pone {continue} en la parte de arriba de la pantalla. Púlsalo y pasa un día. Púlsalo una y otra vez y recorres la semana (quién está lesionada, qué quiere la prensa, quién está en venta) hasta el sábado, cuando el botón pasa a decir {matchday}.",
   "tut2_f": " Toca {team}, abajo: llegas a la hoja de equipo. Toca dos jugadoras para intercambiarlas, o pulsa {bestXV} y deja que tu ayudante haga un borrador. Luego corrige lo que haya hecho mal. Tienes quince titulares y ocho suplentes.",
-  "tut3_f": " Pulsa {kickOff}. Antes dices unas palabras a las jugadoras: elige la que te suene bien, no hay respuesta incorrecta. Durante el partido puedes dar entrada a suplentes o cambiar la forma de jugar. Cuando ganas un golpe de castigo cerca de su línea, tú decides: a palos a por tres puntos, o a la esquina a buscar el ensayo."
+  "tut3_f": " Pulsa {kickOff}. Antes dices unas palabras a las jugadoras: elige la que te suene bien, no hay respuesta incorrecta. Durante el partido puedes dar entrada a suplentes o cambiar la forma de jugar. Cuando ganas un golpe de castigo cerca de su línea, tú decides: a palos a por tres puntos, o a la esquina a buscar el ensayo.",
+  "tutNewToRugby": "¿Nuevo en el rugby? Empieza aquí"
  },
  "hist": {
   "rivalBornSubj": "Nace una rivalidad: {club}",
@@ -5027,7 +5028,11 @@
   "q42_f": "¿Qué es el presupuesto salarial, y qué es una jugadora franquicia?",
   "q44_f": "¿Por qué no puedo ver el potencial de una jugadora?",
   "q48_f": "¿Puedo ceder jugadoras?",
-  "q49_f": "¿Puedo hablar yo mismo con una jugadora?"
+  "q49_f": "¿Puedo hablar yo mismo con una jugadora?",
+  "q109": "¿Para qué sirven Estilo, Ritmo, Juego al pie y Físico en un partido?",
+  "a109": "Son los cuatro mandos de la banda, cada uno con una palabra en cada extremo. Estilo va de los delanteros avanzando en corto (recoger el balón en el ruck y entrar) a abrirlo hacia los tres cuartos. Ritmo va de lento y estructurado a rápido. Juego al pie va de tener el balón en la mano a patearlo lejos para ganar terreno. Físico va del juego limpio a jugar al límite, que gana más choques y arriesga golpes de castigo y tarjetas. En el centro el mando está equilibrado. Tu equipo cambia mientras lo arrastras, y al tocar un nombre se explica el ajuste actual.",
+  "q110": "¿Qué significan las letras de la alineación?",
+  "a110": "Son las posiciones. LP Pilar izquierdo, HK Talonador, TP Pilar derecho, LK Segunda línea, FL Flanker, N8 Número 8, SH Medio melé, FH Apertura, CE Centro, WG Ala, FB Zaguero. Las seis primeras son los delanteros; las demás, los tres cuartos."
  },
  "coachfix": {
   "attHeadNone": "{poss}% de posesión y ningún ensayo.",
@@ -9859,7 +9864,9 @@
   "intro": "Cabecera de inicio",
   "haptics": "Vibración",
   "hapticsLine": "El teléfono vibra con los ensayos, las patadas, las tarjetas y el pitido final",
-  "introLine": "La intro de cinco segundos al abrir el juego. Un toque la salta."
+  "introLine": "La intro de cinco segundos al abrir el juego. Un toque la salta.",
+  "sound": "Sonido",
+  "soundLine": "Silbatos del partido y cabecera inicial. Apagado, el teléfono tampoco vibra."
  },
  "sack": {
   "breaking": "Última hora",

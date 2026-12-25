@@ -5,7 +5,7 @@ import { fmtMoney, XV_SLOTS, type Player } from '../../game/model'
 import { effAt } from '../../game/attributes'
 import { assistantAdvice, squadValue, starPlayerIds } from '../../game/analysis'
 import { leaguePos } from '../../game/schedule'
-import { PosBadge, SectionTitle, Stars } from '../components'
+import { PosBadge, PosKey, SectionTitle, Stars } from '../components'
 import { t } from '../../game/i18n'
 import MentoringPanel from './MentoringPanel'
 import DepthPane from './DepthChart'
@@ -126,6 +126,7 @@ export default function TeamReport({ initial }: { initial?: string }) {
           </tr>
         ))}
       </tbody></table></div>
+      <PosKey />
       </>}
       {/* the floor of every Team Report tab carries a banner (owner, 1.9.17) */}
       <AdSlot place="report-foot" />

@@ -75,9 +75,12 @@ export function NatPlanDials({ compact = false, onChange }: { compact?: boolean;
         return (
           <div key={k} className="dial-row" data-nat-dial={k} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '2px 0' }}>
             <span style={{ width: 78, fontSize: '0.6875rem', color: 'var(--text-muted)', fontFamily: 'var(--cond)', textTransform: 'uppercase', letterSpacing: .5 }}>{t(info.label)}</span>
-            <input type="range" min={0} max={100} value={plan[k]} style={{ flex: 1, accentColor: 'var(--primary)' }}
-              aria-label={t(info.label)} aria-valuetext={`${plan[k]}: ${sliderReadout(k, plan[k])}`}
-              onChange={e => { plan[k] = Number(e.target.value); setExplain(`${t(info.label)}: ${sliderReadout(k, plan[k])}`); onChange?.(); touch() }} />
+            <div className="dial-track">
+              <input type="range" min={0} max={100} value={plan[k]} style={{ width: '100%', accentColor: 'var(--primary)' }}
+                aria-label={t(info.label)} aria-valuetext={`${plan[k]}: ${sliderReadout(k, plan[k])}`}
+                onChange={e => { plan[k] = Number(e.target.value); setExplain(`${t(info.label)}: ${sliderReadout(k, plan[k])}`); onChange?.(); touch() }} />
+              <div className="dial-ends"><span>{t(info.lo)}</span><span>{t(info.hi)}</span></div>
+            </div>
           </div>
         )
       })}

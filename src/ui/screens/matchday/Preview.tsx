@@ -16,7 +16,7 @@ import { fuzzedCa } from '../../../game/scout'
 import type { SliderKey } from '../../../game/tactics'
 import { ord, posName, t, compLabel } from '../../../game/i18n'
 import { subjectVar } from '../../../game/gender'
-import { CrestT, Jersey, PosBadge, SectionTitle, Stars, RewardedButton, spotNote, availabilityTag } from '../../components'
+import { CrestT, Jersey, PosBadge, PosKey, SectionTitle, Stars, RewardedButton, spotNote, availabilityTag } from '../../components'
 import { stageName } from '../Home'
 import { MoodTable } from '../../MoodTable'
 import { roomVerdict, talkSetting, type TalkRead } from '../../../game/teamtalk'
@@ -975,6 +975,7 @@ export function Preview({ fxId }: { fxId: number }) {
           <table className="dtable codefirst xvsheet"><tbody>{XV_SLOTS.slice(0, 8).map((_, i) => renderSlot(i))}</tbody></table>
           <table className="dtable codefirst xvsheet"><tbody>{XV_SLOTS.slice(8).map((_, i) => renderSlot(8 + i))}</tbody></table>
         </div>
+        <PosKey />
         <SectionTitle sub={t(SPLIT_BY_ID[splitFor(club)]?.name ?? '').toLowerCase()}>{t('selection.replacements')}</SectionTitle>
         <div className="xv-split">
           <table className="dtable codefirst xvsheet"><tbody>{seats.slice(0, 4).map((_, i) => renderSlot(15 + i))}</tbody></table>

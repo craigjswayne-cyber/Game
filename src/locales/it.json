@@ -4387,7 +4387,7 @@
   "tut2b": "2. Scegli la squadra.",
   "tut2": " Tocca {team} in basso: sei sulla distinta. Tocca due giocatori per scambiarli, oppure premi {bestXV} e lascia che il tuo vice ne butti giù una, poi cambia quello che non ti convince. Hai quindici titolari e otto riserve.",
   "tut3b": "3. Gioca la partita.",
-  "tut3": " Premi {kickOff}. Prima dici due parole ai giocatori: scegli quella che ti suona giusta, non esiste una risposta sbagliata. Durante la gara puoi mandare dentro le riserve o cambiare il modo di giocare. Quando conquisti una punizione vicino alla loro linea, decidi tu: piazzato in mezzo ai pali per tre punti, o touche all'angolo a caccia della meta.",
+  "tut3": " Premi {kickOff}. Prima dici due parole ai giocatori: scegli quella che ti suona giusta, non esiste una risposta sbagliata. Durante la gara puoi mandare dentro le riserve o cambiare il modo di giocare. Quando conquisti una punizione vicino alla loro linea, decidi tu: piazzato in mezzo ai pali per tre punti, o calcio in touche all'angolo e spinta verso la meta (cinque punti).",
   "tut4b": "4. Niente è nascosto.",
   "tut4": " Ogni numero di questo gioco ha una pagina che lo spiega, in parole semplici, dentro {handbook} (tocca Altro, in basso a destra). C'è una casella di ricerca. Se qualcosa ti confonde, lì lo trovi.",
   "tut5b": "5. Riesci a non perdere mai?",
@@ -4415,7 +4415,8 @@
   "acTableNote_f": "Niente trofei, niente promozioni, niente retrocessioni. La classifica ti dice solo se le ragazze che stai crescendo battono quelle che crescono tutti gli altri.",
   "tut1_f": " In cima allo schermo c'è scritto {continue}. Premilo e passa un giorno. Premilo ancora e ancora e attraversi la settimana (chi è infortunata, cosa vuole la stampa, chi è in vendita) fino a sabato, quando il pulsante dice {matchday}.",
   "tut2_f": " Tocca {team} in basso: sei sulla distinta. Tocca due giocatrici per scambiarle, oppure premi {bestXV} e lascia che il tuo vice ne butti giù una, poi cambia quello che non ti convince. Hai quindici titolari e otto riserve.",
-  "tut3_f": " Premi {kickOff}. Prima dici due parole alle giocatrici: scegli quella che ti suona giusta, non esiste una risposta sbagliata. Durante la gara puoi mandare dentro le riserve o cambiare il modo di giocare. Quando conquisti una punizione vicino alla loro linea, decidi tu: piazzato in mezzo ai pali per tre punti, o touche all'angolo a caccia della meta."
+  "tut3_f": " Premi {kickOff}. Prima dici due parole alle giocatrici: scegli quella che ti suona giusta, non esiste una risposta sbagliata. Durante la gara puoi mandare dentro le riserve o cambiare il modo di giocare. Quando conquisti una punizione vicino alla loro linea, decidi tu: piazzato in mezzo ai pali per tre punti, o touche all'angolo a caccia della meta.",
+  "tutNewToRugby": "Nuovo al rugby? Inizia da qui"
  },
  "hist": {
   "rivalBornSubj": "Nasce una rivalità: {club}",
@@ -5053,7 +5054,11 @@
   "q42_f": "Cos'è il budget ingaggi, e cos'è una giocatrice marquee?",
   "q44_f": "Perché non vedo il potenziale di una giocatrice?",
   "q48_f": "Posso cedere giocatrici in prestito?",
-  "q49_f": "Posso parlare io stesso con una giocatrice?"
+  "q49_f": "Posso parlare io stesso con una giocatrice?",
+  "q109": "A cosa servono Stile, Ritmo, Gioco al piede e Fisicità in partita?",
+  "a109": "Sono i quattro cursori da bordo campo, con una parola a ogni estremità. Stile va dagli avanti che avanzano stretti (raccogliere il pallone dal raggruppamento e ripartire) al pallone allargato verso i trequarti. Ritmo va da lento e strutturato a veloce. Gioco al piede va dal tenere la palla in mano al calciarla lontano per guadagnare terreno. Fisicità va dal gioco pulito al gioco al limite, che vince più impatti ma rischia punizioni e cartellini. Al centro il cursore è equilibrato. La squadra cambia mentre lo trascini, e toccando un nome leggi cosa fa l'impostazione attuale.",
+  "q110": "Cosa significano le sigle nella formazione?",
+  "a110": "Sono i ruoli. LP Pilone sinistro, HK Tallonatore, TP Pilone destro, LK Seconda linea, FL Flanker, N8 Numero 8, SH Mediano di mischia, FH Mediano d'apertura, CE Centro, WG Ala, FB Estremo. I primi sei sono gli avanti, gli altri i trequarti."
  },
  "coachfix": {
   "attHeadNone": "{poss}% di possesso e nessuna meta.",
@@ -9933,7 +9938,9 @@
   "intro": "Sigla iniziale",
   "haptics": "Vibrazione",
   "hapticsLine": "Il telefono vibra a mete, calci, cartellini e fischio finale",
-  "introLine": "L'intro di cinque secondi all'avvio del gioco. Un tocco la salta."
+  "introLine": "L'intro di cinque secondi all'avvio del gioco. Un tocco la salta.",
+  "sound": "Audio",
+  "soundLine": "Fischietto in partita e sigla iniziale. Spento, il telefono non vibra nemmeno."
  },
  "sack": {
   "breaking": "Ultim'ora",
