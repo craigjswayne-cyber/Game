@@ -185,6 +185,8 @@ export const matchSlice = (set: SetState, get: GetState) => ({
       const preTalkMsg = openDressingRoom(g, ctx, preTalk)
       playHalf(g, ctx)
       playHalf(g, ctx)
+      // a tie level at the whistle is settled before anybody reads the result
+      settleKnockout(g, ctx)
       // STRAIGHT TO THE WHISTLE, NOT PAST IT (1.8.15). From the match screen
       // the assistant's result used to turn the week at once and land on the
       // round-up, so a manager who never watched never saw why it went the

@@ -4,7 +4,7 @@
 import { noteClashPlayed } from '../philclash'
 import { possShare } from './stats'
 import type { Fixture, GameState, MatchEvent, Player } from '../model'
-import { addGrudge, fmtMoney } from '../model'
+import { addGrudge, fmtMoney, tieWinner } from '../model'
 import { updateNatRank } from '../natrank'
 import { closeTestLedger, noteTestCap, openTestLedger } from '../nattest'
 import { talkMorale } from '../teamtalk'
@@ -538,6 +538,35 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
         }
       }
     }
+  }
+}
+
+/** A knockout tie that was level at 80 has now been settled (store/live.ts
+ *  settleKnockout). The final whistle wrote the report and every man's morale
+ *  as for a draw: the report takes the final score and says how it was
+ *  decided, and the side that went through takes a winner's morale. */
+export function tieSettled(state: GameState, ctx: LiveCtx, how: { k: string; [x: string]: string | number }) {
+  const { fx, home, away, derby } = ctx
+  const winner = tieWinner(fx)
+  const side = winner === home.teamId ? home : away
+  if (state.clubs[side.teamId]) {
+    for (const pid of side.ratings.keys()) {
+      const p = state.players[pid]
+      if (!p) continue
+      const swing = (p.pers === 'Temperamental' ? 2 : 1) * (derby ? 1.6 : 1)
+      const tr = side.talkR?.get(pid)
+      p.morale = clamp(p.morale + 0.9 * swing + (tr ? talkMorale(tr, true) - talkMorale(tr, false) : 0), 1, 10)
+    }
+  }
+  const names = { home: teamShort(state, fx.homeId), away: teamShort(state, fx.awayId) }
+  const report = state.news.find(n => n.k === 'news.matchReport' && n.season === state.season && n.week === state.week
+    && n.v?.home === names.home && n.v?.away === names.away)
+  if (report?.v) {
+    const lines = JSON.parse(String(report.v.lines_ll)) as object[]
+    lines[0] = how
+    report.v = { ...report.v, hs: fx.homeScore, ascore: fx.awayScore, lines_ll: JSON.stringify(lines) }
+    report.subject = tIn('en', 'news.matchReportSubj', report.v)
+    report.body = tIn('en', 'news.matchReport', report.v)
   }
 }
 

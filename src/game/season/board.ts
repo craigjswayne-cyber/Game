@@ -431,14 +431,17 @@ export function boardReaction(state: GameState, fx: Fixture, delegated = false) 
   // holds a favourite's board level at about a 65% win rate. Where the win
   // was already worth more (an underdog's), nothing changes.
   const lossMag = Math.max(0.8, 2.5 - diff * 2)
-  const mag = us > them ? Math.max(0.8, 2.5 + diff * 2, 0.55 * lossMag) : lossMag
+  // a tie won on tries or kicks leaves the score level: the board, the room
+  // and the terraces read who went through, the record books keep the draw
+  const res = us !== them ? Math.sign(us - them) : fx.decider ? (fx.decider.winner === club.id ? 1 : -1) : 0
+  const mag = res > 0 ? Math.max(0.8, 2.5 + diff * 2, 0.55 * lossMag) : lossMag
   // THE STANCE (25C, user: "the manager should set the expectations... if the
   // manager is losing then pressure should build"). Aim high at the season
   // launch and every result is measured against your own words: wins earn a
   // little more credit, defeats cost noticeably more - the asymmetry IS the
   // pressure the manager signed up for. Heads-down mutes the needle both
   // ways. Unset (never asked, old save, AI career) is exactly the old maths.
-  const stanceF = state.stance === 'high' ? (us > them ? 1.15 : 1.3)
+  const stanceF = state.stance === 'high' ? (res > 0 ? 1.15 : 1.3)
     : state.stance === 'safe' ? 0.85 : 1
   // PATIENCE SCALES WITH STATURE (wave 2): the whole swing, win or loss, is
   // louder at a big club and quieter at a small one - boardPatience(rep) is
@@ -455,8 +458,8 @@ export function boardReaction(state: GameState, fx: Fixture, delegated = false) 
   // THE SEASON PLAN (1.8.2, seasonplan.ts): the competition the manager put
   // first is watched harder, the one he put last more gently. 1 with no plan.
   const prioF = boardPriorityF(state, fx.compId)
-  if (us > them) club.boardConfidence = clamp(club.boardConfidence + mag * derbyF * ownerF * stanceF * patienceF * prioF, 0, 100)
-  else if (us < them) club.boardConfidence = clamp(club.boardConfidence - mag * derbyF * ownerF * stanceF * patienceF * prioF, 0, 100)
+  if (res > 0) club.boardConfidence = clamp(club.boardConfidence + mag * derbyF * ownerF * stanceF * patienceF * prioF, 0, 100)
+  else if (res < 0) club.boardConfidence = clamp(club.boardConfidence - mag * derbyF * ownerF * stanceF * patienceF * prioF, 0, 100)
 
   // THE BOARD KNOWS WHO PICKED THE SIDE (1.8.17, owner: "everything should be
   // green", on autopilotprobe). A big club's board reads its results, and it
@@ -519,7 +522,7 @@ export function boardReaction(state: GameState, fx: Fixture, delegated = false) 
   // the room already has: about half a season of winning moves a new man from
   // doubted to accepted, and full conviction takes two or three good years.
   const believe = clamp(1.25 - squadTrust(state) / 100, 0.3, 1)
-  const trustMag = us > them
+  const trustMag = res > 0
     ? (1.5 + Math.max(0, diff) * 1.6 + Math.min(2, streak * 0.25)) * believe
     : -(1.5 + Math.max(0, -diff) * 1.2 + Math.min(2, slump * 0.25))
   state.mgrTrust = clamp(squadTrust(state) + trustMag * derbyF, 0, 100)
@@ -609,7 +612,7 @@ export function boardReaction(state: GameState, fx: Fixture, delegated = false) 
   // Northampton turned into a spiral (an idle manager sacked in six first
   // seasons of eight, three on 1.8.13).
   const big = state.clubs[state.userClubId].rep >= 80
-  let mood = before + (us > them ? 4 * heat : us < them ? -(5 * heat + (isHome ? 1.5 : 0)) : big ? -2 : -1)
+  let mood = before + (res > 0 ? 4 * heat : res < 0 ? -(5 * heat + (isHome ? 1.5 : 0)) : big ? -2 : -1)
   mood += (55 - mood) * 0.03 // everything fades toward "fine"
   setFans(state, mood, 'results')
   const after = state.fanMood ?? 60
