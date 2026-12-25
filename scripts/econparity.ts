@@ -106,9 +106,11 @@ const budgets = (g: GameState) => Object.values(g.clubs).filter(c => leagueTier(
   // £2.7m to £2.6m and the ratio from 1.35 to 1.40, on the line, with the
   // board change reverted as well (so not the board). Seeds 100 to 102 read
   // 1.30, 1.38 and 1.37. The claim is about the economy, not one season's
-  // results, so each world's step is the mean over seeds 99 to 101; the band
-  // is where it was.
-  const SEEDS = [99, 100, 101]
+  // results, so each world's step is a mean over seeds; the band is where it
+  // was. TEN SEEDS since 2.0.2 (99 to 108; three before): over 30 seeds main
+  // reads 1.347 and 2.0.2 1.351, but three-seed groups run from 1.29 to 1.40,
+  // on the ceiling, and a change that only reshuffles the worlds tipped it.
+  const SEEDS = Array.from({ length: 10 }, (_, i) => 99 + i)
   const step = (w: 'm' | 'w') => SEEDS.reduce((a, sd) => a + step1(w, sd), 0) / SEEDS.length
   const step1 = (w: 'm' | 'w', seed: number) => {
     const g = world(w, seed)
