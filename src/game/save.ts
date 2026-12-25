@@ -1947,6 +1947,18 @@ const metaKey = (slot: string) => `${slot}::meta`
  * label is written so the next listing is cheap.
  */
 export async function listSaves(): Promise<SaveMeta[]> {
+  // A LIST THAT CANNOT BE READ IS NOT AN EMPTY ONE (2.0.2, HSMS-02): this
+  // rejects, and the connection that failed is dropped so a retry opens a
+  // fresh one (WebKit's "connection to Indexed Database server lost").
+  try {
+    return await readList()
+  } catch (e) {
+    dbOpen = null
+    throw e
+  }
+}
+
+async function readList(): Promise<SaveMeta[]> {
   const db = await openDb()
   const keys = await new Promise<string[]>((resolve, reject) => {
     const req = db.transaction(STORE, 'readonly').objectStore(STORE).getAllKeys()

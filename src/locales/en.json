@@ -4085,6 +4085,7 @@
   "svSlotImported": "Imported career",
   "svSlotImportedN": "Imported career {n}",
   "svUnreadable": "Could not read that file. Is it a PHASE: Rugby Manager save?",
+  "svListFail": "Your saved careers could not be read, so nothing has been changed. Try again, or close the game and open it again.",
   "jbOffered": "{club} want you. The offer is on this page, and it is yours to take or turn down.",
   "jbOfferHead": "{club} have offered you the job",
   "jbOfferBody": "{club}, {stadium}, with a transfer budget of {budget}. Turn it down and they will appoint somebody else.",

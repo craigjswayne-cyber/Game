@@ -4,11 +4,10 @@ import { t } from '../../game/i18n'
 import { PINNACLE_SKU, buyOwnable, hasEntitlement, saveSlotLimit } from '../../game/monetise'
 import { startNations } from '../../game/intlstart'
 import { nationName } from '../../game/nations'
-import { listSaves, type SaveMeta } from '../../game/save'
 import { seasonLabel } from '../../game/model'
 import { Flag } from '../flags'
 import { endingText } from '../purchase'
-import { SLOTS as SAVE_SLOTS, slotName } from './Saves'
+import { SLOTS as SAVE_SLOTS, SavesUnread, slotName, useSaveList } from './Saves'
 import { cleanName, MANAGER_NAME_MAX, normaliseName } from '../nameCase'
 
 /**
@@ -38,9 +37,8 @@ export default function IntlStart() {
   const [owned, setOwned] = useState(() => hasEntitlement(PINNACLE_SKU))
   const [busy, setBusy] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
-  const [saves, setSaves] = useState<SaveMeta[] | null>(null)
+  const { saves, failed: savesFailed, refresh } = useSaveList()
   const [pickSlot, setPickSlot] = useState<string | null>(null)
-  useEffect(() => { void listSaves().then(setSaves).catch(() => setSaves([])) }, [])
 
   const nations = startNations(newGender)
   const usedSlots = new Set((saves ?? []).map(sv => sv.slot))
@@ -50,7 +48,7 @@ export default function IntlStart() {
   const pickSlots = [...SAVE_SLOTS, ...(saves ?? []).map(sv => sv.slot).filter(sl => !SAVE_SLOTS.includes(sl))]
   const targetSlot = saves == null ? null : freeSlot ?? pickSlot
 
-  const needed = !nat ? t('intl.needNation') : !cleanName(name) ? t('wizard.needName') : !targetSlot ? t('wizard.needSlot') : null
+  const needed = !nat ? t('intl.needNation') : !cleanName(name) ? t('wizard.needName') : !targetSlot ? (savesFailed ? t('world.svListFail') : t('wizard.needSlot')) : null
 
   const go = async () => {
     if (!nat || !cleanName(name) || !targetSlot || busy) return
@@ -113,6 +111,7 @@ export default function IntlStart() {
             value={name} onChange={e => setName(e.target.value)} onBlur={() => setName(n => normaliseName(n))} style={{ width: '100%', boxSizing: 'border-box' }} />
         </div>
 
+        {savesFailed && <SavesUnread onRetry={() => void refresh()} />}
         {saves != null && (freeSlot ? (
           <div className="meta muted" style={{ margin: '0 14px 8px' }}>{t('wizard.savesTo', { slot: slotName(freeSlot) })}</div>
         ) : (
