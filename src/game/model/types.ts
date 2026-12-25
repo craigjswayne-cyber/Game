@@ -175,6 +175,9 @@ export interface Player {
   sharp: number     // 0-100 match sharpness
   injury: Injury | null
   bans: number      // matches suspended
+  /** the week the last ban was given (season * 100 + week): that week's own
+   *  match is the one he was carded in, so it serves none of it */
+  banWk?: number
   natSquad: boolean // currently called up
   /** Generated for a thin nation's Test pool, with no club: kept in that
    *  nation's pool for the next window rather than generated afresh (1.9.15). */

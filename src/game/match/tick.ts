@@ -885,6 +885,7 @@ export function simTick(state: GameState, ctx: LiveCtx, tick: number) {
           side.onPitch.delete(p.id)
           p.stats.rc += 1
           p.bans += 2 + Math.floor(rng() * 2)
+          p.banWk = state.season * 100 + state.week
           side.ratings.set(p.id, (side.ratings.get(p.id) ?? 6) - 2)
           // what he did, then the card (1.9.21, discipline.ts cardCause)
           const rk = cardCause(state, ctx, side, opp, p, min, true)

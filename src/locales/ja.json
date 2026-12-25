@@ -6680,7 +6680,10 @@
   "firstCap": "{player}が今週、{nationThe_k}代表として初のテストキャップを獲得した。クラブの誰かがもう額縁を探している。",
   "capMilestoneSubj": "{player}：テストキャップ{n}",
   "capMilestone": "{player}が今週、{nationThe_k}代表で{n_o}のキャップに到達した。特別ジャージが贈られ、練習に戻るとガード・オブ・オナーが待っていた。",
-  "suspendedSubj": "{player}、{n}試合の出場停止",
+  "suspendedSubj": {
+   "one": "{player}、{n}試合の出場停止",
+   "other": "{player}、{n}試合の出場停止"
+  },
   "suspended": {
    "one": "規律委員会はレッドカードを受けた{player}に{n}試合の出場停止処分を科した。処分明けまで起用できない。",
    "other": "規律委員会はレッドカードを受けた{player}に{n}試合の出場停止処分を科した。処分明けまで起用できない。"

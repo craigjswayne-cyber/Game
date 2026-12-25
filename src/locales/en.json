@@ -6861,7 +6861,10 @@
   "firstCap": "{player} won a first Test cap for {nationThe_k} this week. Somebody at the club is already looking for a frame.",
   "capMilestoneSubj": "{player}: {n} Test caps",
   "capMilestone": "{player} brought up his {n_o} cap for {nationThe_k} this week. Special jersey, and a guard of honour when he got back to training.",
-  "suspendedSubj": "{player} suspended {n} matches",
+  "suspendedSubj": {
+   "one": "{player} suspended {n} match",
+   "other": "{player} suspended {n} matches"
+  },
   "suspended": {
    "one": "The disciplinary panel has banned {player} for {n} match following his red card. He will be unavailable until the ban is served.",
    "other": "The disciplinary panel has banned {player} for {n} matches following his red card. He will be unavailable until the ban is served."

@@ -6986,7 +6986,10 @@
   "firstCap": "{player} se estrenó esta semana como internacional con {nationThe_k}. En el club ya hay alguien buscando un marco.",
   "capMilestoneSubj": "{player}: {n} internacionalidades",
   "capMilestone": "{player} sumó esta semana su {n_o} internacionalidad con {nationThe_k}. Camiseta conmemorativa, y pasillo de honor a la vuelta al entrenamiento.",
-  "suspendedSubj": "{player}, sancionado {n} partidos",
+  "suspendedSubj": {
+   "one": "{player}, sancionado {n} partido",
+   "other": "{player}, sancionado {n} partidos"
+  },
   "suspended": {
    "one": "El comité de disciplina ha sancionado a {player} con {n} partido por su tarjeta roja. No estará disponible hasta cumplir la sanción.",
    "other": "El comité de disciplina ha sancionado a {player} con {n} partidos por su tarjeta roja. No estará disponible hasta cumplir la sanción."

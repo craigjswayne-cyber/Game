@@ -34,7 +34,8 @@ export function giveYellow(state: GameState, ctx: LiveCtx, side: SideCtx, p: Pla
     side.sent += 1
     side.onPitch.delete(p.id)
     p.stats.rc += 1
-    p.bans += (p.id + min) % 2
+    const ban = (p.id + min) % 2
+    if (ban) { p.bans += ban; p.banWk = state.season * 100 + state.week }
     side.ratings.set(p.id, (side.ratings.get(p.id) ?? 6) - 2)
     pushLine(state, ctx, min, 'RC', side, 'comm.secondYellow', { player: p.name, team: teamShort(state, side.teamId) }, p.id)
     checkFrontRow(state, ctx, side, min, p, 'red')
@@ -60,6 +61,7 @@ export function giveRed(state: GameState, ctx: LiveCtx, side: SideCtx, p: Player
   side.onPitch.delete(p.id)
   p.stats.rc += 1
   p.bans += 2 + Math.floor(ctx.rng() * 2)
+  p.banWk = state.season * 100 + state.week
   side.ratings.set(p.id, (side.ratings.get(p.id) ?? 6) - 2)
   pushLine(state, ctx, min, 'RC', side, key, { player: p.name, team: teamShort(state, side.teamId), ...(v ?? {}) }, p.id)
   checkFrontRow(state, ctx, side, min, p, 'red')

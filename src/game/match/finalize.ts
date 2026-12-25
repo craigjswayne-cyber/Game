@@ -328,17 +328,19 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
         p.sharp = clamp(p.sharp + 12, 0, 100)
         // suspensions news + totting-up for the user's squad
         if (p.clubId === state.userClubId) {
-          if (p.bans > 0 && side.yellowUntil.has(pid) === false && p.stats.rc > 0 && ctx.events.some(e => e.type === 'RC' && e.playerId === pid)) {
+          // a second yellow is a red too, when it carries a ban
+          if (p.bans > 0 && ctx.events.some(e => e.type === 'RC' && e.playerId === pid)) {
             state.news.push({
               id: state.nextId++, week: state.week, season: state.season, type: 'injury', read: false,
-              subject: `${p.name} suspended ${p.bans} matches`,
-              body: `The disciplinary panel has banned ${p.name} for ${p.bans} matches following his red card. He will be unavailable until the ban is served.`,
+              subject: `${p.name} suspended ${p.bans} ${p.bans === 1 ? 'match' : 'matches'}`,
+              body: `The disciplinary panel has banned ${p.name} for ${p.bans} ${p.bans === 1 ? 'match' : 'matches'} following his red card. He will be unavailable until the ban is served.`,
               k: 'news.suspended', v: { player: p.name, n: p.bans },
               playerId: p.id,
             })
           }
           if (p.stats.yc > 0 && p.stats.yc % 4 === 0 && ctx.events.some(e => e.type === 'YC' && e.playerId === pid)) {
             p.bans += 1
+            p.banWk = state.season * 100 + state.week
             state.news.push({
               id: state.nextId++, week: state.week, season: state.season, type: 'injury', read: false,
               subject: `${p.name} banned - totting up`,

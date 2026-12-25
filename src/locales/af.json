@@ -6876,7 +6876,10 @@
   "firstCap": "{player} het hierdie week sy eerste toetsbaadjie vir {nationThe_k} verwerf. Iemand by die klub soek al na 'n raam.",
   "capMilestoneSubj": "{player}: {n} toetswedstryde",
   "capMilestone": "{player} het hierdie week sy {n_o} toets vir {nationThe_k} gespeel. 'n Spesiale trui, en 'n erewag toe hy terug by oefening kom.",
-  "suspendedSubj": "{player} geskors vir {n} wedstryde",
+  "suspendedSubj": {
+   "one": "{player} geskors vir {n} wedstryd",
+   "other": "{player} geskors vir {n} wedstryde"
+  },
   "suspended": {
    "one": "Die dissiplinêre paneel het {player} vir {n} wedstryd geskors ná sy rooi kaart. Hy sal onbeskikbaar wees totdat die skorsing uitgedien is.",
    "other": "Die dissiplinêre paneel het {player} vir {n} wedstryde geskors ná sy rooi kaart. Hy sal onbeskikbaar wees totdat die skorsing uitgedien is."
