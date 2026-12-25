@@ -11198,7 +11198,8 @@
   "rowTitle": "Resoconto d'uso",
   "rowLine": "Ciò che hai usato finora, pronto da inviare se vuoi.",
   "rowBtn": "Invia il resoconto d'uso",
-  "reportLabel": "Il tuo resoconto"
+  "reportLabel": "Il tuo resoconto",
+  "trimmed": "[accorciato per l'e-mail: usa Copia per il rapporto completo]"
  },
  "tele": {
   "showSide": "Mostra {team}",

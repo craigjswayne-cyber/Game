@@ -11171,7 +11171,8 @@
   "rowTitle": "Gebruiksverslag",
   "rowLine": "Wat jy tot dusver gebruik het, gereed om te stuur as jy wil.",
   "rowBtn": "Stuur gebruiksverslag",
-  "reportLabel": "Jou verslag"
+  "reportLabel": "Jou verslag",
+  "trimmed": "[verkort vir e-pos - gebruik Kopieer vir die volle verslag]"
  },
  "tele": {
   "showSide": "Wys {team}",

@@ -11127,7 +11127,8 @@
   "rowTitle": "Feedback report",
   "rowLine": "What you have used so far, ready to send if you choose.",
   "rowBtn": "Send feedback report",
-  "reportLabel": "Your report"
+  "reportLabel": "Your report",
+  "trimmed": "[trimmed for e-mail - use Copy for the full report]"
  },
  "tele": {
   "showSide": "Show {team}",

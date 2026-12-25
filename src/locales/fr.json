@@ -11382,7 +11382,8 @@
     "rowTitle": "Rapport d'utilisation",
     "rowLine": "Ce que vous avez utilisé jusqu'ici, prêt à envoyer si vous le souhaitez.",
     "rowBtn": "Envoyer le rapport d'utilisation",
-    "reportLabel": "Votre rapport"
+    "reportLabel": "Votre rapport",
+    "trimmed": "[raccourci pour l'e-mail : utilisez Copier pour le rapport complet]"
   },
   "tele": {
     "showSide": "Afficher {team}",
