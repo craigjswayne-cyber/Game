@@ -17,6 +17,7 @@ import { PRO_CHALLENGE_IDS, PRO_SEASONS, startProChallenge, type ProChallengeId 
 import { OverwriteConfirm, SLOTS as SAVE_SLOTS, SavesUnread, slotName, useSaveList } from './Saves'
 import { rowNav } from '../rowNav'
 import { acc } from '../accent'
+import { endingText } from '../purchase'
 import { cleanName, MANAGER_NAME_MAX, normaliseName } from '../nameCase'
 
 // Guided setup: STEP x OF 4, breadcrumbs, tile grids,
@@ -61,11 +62,18 @@ export default function NewGame() {
   const [proId, setProId] = useState<ProChallengeId | null>(null)
   const [isPro, setIsPro] = useState(() => proChallengesOpen())
   const [proMsg, setProMsg] = useState<string | null>(null)
+  const [buying, setBuying] = useState(false)
   const pickPro = async (id: ProChallengeId) => {
+    if (buying) return
     setProMsg(null)
     if (!isPro) {
+      setBuying(true)
+      setProMsg(t('till.asking'))
       const out = await buyOwnable(SUPPORTER_SKU)
-      if (out !== 'owned') { setProMsg(t('pro.notBought')); return }
+      setBuying(false)
+      // the store's own reason, unless he simply backed out (2.0.2, C1-13)
+      if (out !== 'owned') { setProMsg(out === 'cancelled' ? t('pro.notBought') : endingText(out)); return }
+      setProMsg(null)
       setIsPro(true)
       claimSupporter()
     }
@@ -338,7 +346,7 @@ export default function NewGame() {
             <div style={{ padding: '0 14px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 6 }} data-pro-challenges>
               {PRO_CHALLENGE_IDS.map(id => (
                 <button key={id} type="button" className={`card challenge-card pro-card${proId === id ? ' sel' : ''}`} style={{ margin: 0 }} data-pro={id}
-                  aria-pressed={proId === id} onClick={() => { void pickPro(id) }}>
+                  aria-pressed={proId === id} disabled={buying} aria-busy={buying} onClick={() => { void pickPro(id) }}>
                   <span style={{ flex: 1, textAlign: 'left', minWidth: 0 }}>
                     <b style={{ display: 'block', fontFamily: 'var(--serif)', fontSize: '0.875rem', color: 'var(--text-primary)' }}>{t(`pro.${id}`)}{!isPro && <span className="pro-badge">PRO</span>}</b>
                     <span className="meta" style={{ display: 'block', fontSize: '0.75rem' }}>{t(`pro.${id}Desc`, { n: PRO_SEASONS[id] })}</span>
