@@ -1378,6 +1378,13 @@ function fillPerson(s: GameState, p: Player, reprice: boolean): void {
   p.ca0 ??= p.ca
   p.rust ??= 0
   p.loanFrom ??= null
+  // a man bought while another AI club had him on loan kept the loan on him,
+  // and would have gone "home" at the rollover. The manager's own loan-ins
+  // carry loanCa or loanOpt; a loan between AI clubs carries neither.
+  if (p.loanFrom && p.clubId === s.userClubId && p.loanShare === 0.5 && p.loanUntil == null && p.loanCa == null && p.loanOpt == null) {
+    p.loanFrom = null
+    p.loanShare = p.loanAcad = p.loanYouth = undefined
+  }
   p.acad ??= false
   p.stats.mins ??= 0
   // the Player of the Month window (SeasonStats.mSum). Starting an old save at

@@ -451,6 +451,9 @@ export function agreeFee(state: GameState, playerId: number, fee: number): { ok:
   const user = state.clubs[state.userClubId]
   if (!p || !p.clubId) return { ok: false, msg: t('reply.playerUnavailable') }
   if (p.clubId === user.id) return { ok: false, msg: t('reply.alreadyYours') }
+  // a man on loan is not the borrower's to sell: the fee went to them and he
+  // still went home to his own club at the rollover
+  if (p.loanFrom) return { ok: false, msg: t('reply.onLoanParent') }
   { const no = hoardNo(state, p); if (no) return no }
   // OUTSIDE THE WINDOW A FEE CAN STILL BE AGREED (1.8.15): the move waits for
   // the window, and the money with it (signOnTerms, settlePendingDeals)
@@ -559,6 +562,7 @@ export function signOnTerms(state: GameState, playerId: number, fee: number, wag
   const p = state.players[playerId]
   const user = state.clubs[state.userClubId]
   if (!p || !p.clubId) return { ok: false, msg: t('reply.playerUnavailable') }
+  if (p.loanFrom) return { ok: false, msg: t('reply.onLoanParent') } // as in agreeFee
   // A SHUT WINDOW DEFERS THE MOVE, IT DOES NOT REFUSE IT (1.8.15). Every
   // check below still runs today; the terms are kept, and the deal completes
   // on the Monday the window opens if it can still be afforded then
