@@ -26,6 +26,21 @@ function bagFor(entry: NavEntry | null): Map<string, unknown> | null {
   return bag
 }
 
+/** the keys a visit holds at something other than their starting value */
+const changed = new WeakMap<NavEntry, Set<string>>()
+
+/** record one value of a visit against the one it opens with */
+export function noteVisit(entry: NavEntry, key: string, differs: boolean) {
+  let keys = changed.get(entry)
+  if (!keys) { keys = new Set(); changed.set(entry, keys) }
+  if (differs) keys.add(key)
+  else keys.delete(key)
+}
+
+/** has the reader changed this visit (a tab, a filter, a sort)? Then opening the
+ *  screen afresh is a new visit and Back has this one to return to (nav.go) */
+export const visitChanged = (entry: NavEntry): boolean => !!changed.get(entry)?.size
+
 /** useState that survives a trip to another screen and Back. `key` is unique
  *  within the screen.
  *
@@ -47,7 +62,11 @@ export function useVisitState<T>(key: string, initial: T): [T, Dispatch<SetState
   const set = useCallback<Dispatch<SetStateAction<T>>>(a => setHeld(h => ({
     entry: h.entry, v: typeof a === 'function' ? (a as (x: T) => T)(h.v) : a,
   })), [])
-  useEffect(() => { if (held.entry === entry) bag?.set(key, held.v) }, [bag, key, held, entry])
+  useEffect(() => {
+    if (!entry || held.entry !== entry) return
+    bag?.set(key, held.v)
+    noteVisit(entry, key, held.v !== initial)
+  }, [bag, key, held, entry, initial])
   return [v, set]
 }
 

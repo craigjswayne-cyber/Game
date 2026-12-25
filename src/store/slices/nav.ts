@@ -1,5 +1,6 @@
 import { noteScreen } from '../../game/bugreport'
 import { noteWhere, WHERE_KEY } from '../nav'
+import { visitChanged } from '../../ui/visitState'
 import { inInbox, markRead } from '../../game/days'
 import { countScreen } from '../../game/usage'
 import type { GetState, SetState, Store } from '../types'
@@ -84,8 +85,10 @@ export const navSlice = (set: SetState, get: GetState) => ({
   go: (screen, param) => set(s => { const top = s.nav[s.nav.length - 1]
     // the page already showing is not opened again: a second tap on a bar button
     // stacked copies, and Back then seemed to do nothing
-    // It is replaced instead, so it opens fresh (its first tab), as it always did
-    if (top?.screen === screen && top.param === param) return { nav: [...s.nav.slice(0, -1), { screen, param }] }
+    // It is replaced instead, so it opens fresh (its first tab), as it always did.
+    // Unless he changed something on it (General Info on Team): then the fresh
+    // page is a new visit, and Back returns to what he had
+    if (top?.screen === screen && top.param === param && !visitChanged(top)) return { nav: [...s.nav.slice(0, -1), { screen, param }] }
     const nav = splitPlayer && screen === 'player' && top?.screen === 'player'
       ? [...s.nav.slice(0, -1), { screen, param }] : [...s.nav, { screen, param }]; noteWhere(s.saveSlot, nav); noteScreen(screen, param); return { nav } }),
   back: () => set(s => {
