@@ -226,7 +226,7 @@ function lookup(dict: Dict | undefined, key: string): unknown {
  * So which rule to use is itself a property of the language and lives in the
  * dictionary: _meta.ordByDigit is set for English and empty for French.
  */
-function ordSuffix(n: number, lang: Lang = current): string {
+function ordSuffix(n: number, lang: Lang = current, fem = false): string {
   const d = DICTS[lang] ?? DICTS.en!
   const byDigit = !!lookup(d, '_meta.ordByDigit')
   const abs = Math.abs(n)
@@ -244,7 +244,10 @@ function ordSuffix(n: number, lang: Lang = current): string {
   } else if (abs === 1) {
     key = 'common.ord1'
   }
-  const s = lookup(DICTS[lang], key) ?? lookup(DICTS.en, key)
+  // A FEMININE NOUN takes its own ending where the language has one (ord1F,
+  // ordNF: 5.ª temporada, 5ª stagione, 1re place); ord2 and ord3 are English
+  // only and fall through to the plain key
+  const s = (fem ? lookup(DICTS[lang], `${key}F`) : undefined) ?? lookup(DICTS[lang], key) ?? lookup(DICTS.en, key)
   return typeof s === 'string' ? s : ''
 }
 
@@ -345,7 +348,11 @@ function fill(text: string, vars?: Vars, lang: Lang = current): string {
         }
       } catch { /* a mangled fragment falls through to the stored English */ }
     }
-    const v = vars[name] ?? (name.endsWith('_ll')
+    // {x_of} is {x_o} beside a feminine noun and {x_on} is the same number
+    // with no ending at all (a Japanese count is not a rank, 位). Both read the
+    // value the story filed as x_o, so saves from before need nothing new.
+    const form = /_o[fn]$/.test(name) ? name.slice(-1) : ''
+    const v = vars[name] ?? (form ? vars[name.slice(0, -1)] : undefined) ?? (name.endsWith('_ll')
       ? (vars[name.slice(0, -1)] != null ? vars[name.slice(0, -1)] : vars[name.slice(0, -3)])
       : undefined)
     if (v == null) return whole
@@ -387,9 +394,10 @@ function fill(text: string, vars?: Vars, lang: Lang = current): string {
     // formatted before the story is filed - the reader's language decides it.
     // Dropping the suffix entirely was the first attempt and it made the
     // English worse ("League: 4"), which is not a trade this change may make.
-    if (name.endsWith('_o')) {
+    if (form === 'n') return String(v)
+    if (name.endsWith('_o') || form === 'f') {
       const num = Number(v)
-      if (Number.isFinite(num)) return `${num}${ordSuffix(num, lang)}`
+      if (Number.isFinite(num)) return `${num}${ordSuffix(num, lang, form === 'f')}`
     }
     // _ll joins one to a line instead - a power-rankings table, a squad list,
     // anything that is a column rather than a sentence. Checked FIRST, because

@@ -30,7 +30,8 @@ const EN = load('en')
 const PH = /\{(\w+)\}/g
 // a nation's three forms (nationVars) are one slot: each language picks the
 // one its grammar needs (1.9.15, as scripts/i18nprobe.ts)
-const phs = (s: string) => [...s.matchAll(PH)].map(m => (/^nation(The|Cap)?_k$/.test(m[1]) ? 'nation_k' : m[1])).sort().join(',')
+// {x_of} and {x_on} are the {x_o} slot too: a feminine ending, or none
+const phs = (s: string) => [...s.matchAll(PH)].map(m => (/^nation(The|Cap)?_k$/.test(m[1]) ? 'nation_k' : m[1].replace(/_o[fn]$/, '_o'))).sort().join(',')
 const isPlural = (v: unknown): v is Record<string, string> =>
   !!v && typeof v === 'object' && 'other' in (v as object) && Object.values(v as object).every(x => typeof x === 'string')
 
