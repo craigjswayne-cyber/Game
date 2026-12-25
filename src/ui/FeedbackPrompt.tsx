@@ -38,7 +38,7 @@ import { Glyph } from './glyphs'
  */
 
 const SAFE: ReadonlySet<Screen> = new Set<Screen>(['home', 'day'])
-const OVERLAYS = '.modal-veil, .tut-veil, .celebrate-veil, .sack-veil, .submenu-veil, .intro, .pro-veil, .career-over'
+const OVERLAYS = '.modal-veil, .tut-veil, .celebrate-veil, .sack-veil, .submenu-veil, .intro, .pro-veil, .career-over, .nat-unveil'
 const AFTER_PURCHASE_MS = 30_000
 
 function autoAllowed(): boolean {

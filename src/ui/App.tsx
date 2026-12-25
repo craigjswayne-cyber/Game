@@ -39,9 +39,11 @@ import { bigTablet, useTablet, useTabletLand } from './tablet'
 import { CrestT } from './components'
 import { COMMUNITY_URL } from '../game/community'
 import { TurningVeil } from './TurningVeil'
-import { VisitContext, noteScroll, scrollFor } from './visitState'
+import { VisitContext, noteScroll, scrollFor, topOnTab } from './visitState'
 import { Veil } from './Veil'
 import { resetPage, watchTypingZoom } from './pageReset'
+import { holdIsHere, showAnswer } from './answerHere'
+import { dismissTopOverlay, screenTookBack } from './backStack'
 import { PortraitGuard } from './screens/matchday/RotateGuard'
 
 /* A SCREEN WHOSE FILE IS GONE RELOADS THE GAME ONCE (1.9.1 re-audit). After
@@ -178,7 +180,7 @@ function SaveWarning() {
   const msg = useStore(s => s.saveFailMsg)
   if (!fails) return null
   return (
-    <div className="save-warn">
+    <div className="save-warn" role="alert">
       <div>
         <b>{fails > 1 ? t('common.saveFailedN', { n: fails }) : t('common.saveFailed')}</b>{' '}
         {t('common.saveFailBody')} {msg ? <span className="save-warn-why">{msg}</span> : null}
@@ -539,10 +541,15 @@ function useHardwareBack(depth: number, screen: Screen, menuOpen: boolean, close
       // had nothing to go back to and closed the app.
       // the feedback report card is put away like Not now
       if (s.feedback) s.closeFeedback()
+      // an open sheet or card closes first; over one that must be answered,
+      // nothing moves (backStack.ts)
+      else if (dismissTopOverlay() !== 'none') { /* dealt with */ }
       // a live match stays on screen; the title is the one page that can stand
       // over it, and it stays put below
       else if (s.liveMatch && s.nav[s.nav.length - 1]?.screen !== 'menu') { /* stay */ }
       else if (menuRef.current) closeRef.current()
+      // the new career wizard steps back one step rather than being thrown away
+      else if (screenTookBack()) { /* dealt with */ }
       else if (s.nav.length > 1) s.back()
       // THE TITLE STAYS PUT. App renders the title too (nav [menu], with or
       // without a career loaded), so this listener is live there; without
@@ -635,20 +642,6 @@ export default function App() {
     const top = scrollFor(cur)
     if (mainRef.current && top != null) mainRef.current.scrollTop = top
   }, [cur, master])
-  // A TAB OPENS AT ITS TOP (2.0.0, Craig, 21 Dec 22:52: "When you hit any tab on any
-  // page within the game it should start at the top of that tab, not half way
-  // down"): a tap on any tab bar's button, or a segmented control's, takes the
-  // page back to its top, so the new tab is read from its first line
-  useEffect(() => {
-    const el = mainRef.current
-    if (!el) return
-    const onTap = (e: Event) => {
-      const b = (e.target as HTMLElement | null)?.closest('.tab-bar button, [role="tab"]')
-      if (b && el.contains(b)) requestAnimationFrame(() => { el.scrollTop = 0 })
-    }
-    el.addEventListener('click', onTap)
-    return () => el.removeEventListener('click', onTap)
-  }, [])
   // a zoom or a dragged page belongs to the screen it happened on (pageReset.ts)
   useEffect(() => { resetPage() }, [master ? master.screen : cur.screen, master ? master.param : cur.param])
   // and a zoom a text box brought goes when the typing stops (pageReset.ts)
@@ -1039,24 +1032,32 @@ export default function App() {
               // order and the labels live in game/desk.ts continueHold, which
               // the desk's own Continue reads too
               const desk = continueHold(game)
+              // already on the desk it names: the tap shows the choices (answerHere.ts)
+              const here = !!desk && holdIsHere(desk.kind, cur.screen)
               return (
-                <button className="continue-btn" onClick={continueTap} disabled={turning} aria-busy={turning}
+                <button className="continue-btn" onClick={here ? showAnswer : continueTap} disabled={turning} aria-busy={turning}
                   title={desk ? t('common.deskWaits') : undefined}>
-                  {turning ? t('common.turningWeek') : desk ? desk.label : t(step.kind === 'match' ? 'common.matchdayBtn' : 'common.continueBtn')}
+                  {turning ? t('common.turningWeek') : here && desk.kind !== 'squad' ? t('dayroom.answerBelow')
+                    : desk ? desk.label : t(step.kind === 'match' ? 'common.matchdayBtn' : 'common.continueBtn')}
                 </button>
               )
             })()}
           </div>
         </div>
       </header>
-      <main className="content" data-screen={(master ?? cur).screen} ref={mainRef} onScroll={e => noteScroll(master ?? cur, e.currentTarget.scrollTop)}>
+      {/* A TAB OPENS AT ITS TOP (2.0.0, Craig, 21 Dec 22:52: "When you hit any tab on any
+          page within the game it should start at the top of that tab, not half way
+          down"), topOnTab */}
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- not a control: it hears the tabs' own clicks, which the keyboard sends too */}
+      <main className="content" data-screen={(master ?? cur).screen} ref={mainRef} onClick={topOnTab} onScroll={e => noteScroll(master ?? cur, e.currentTarget.scrollTop)}>
         <VisitContext.Provider value={master ?? cur}><Suspense fallback={null}>{screen(master ?? cur)}</Suspense></VisitContext.Provider>
         {/* every page of the career carries a banner for a manager who is not
             Pro (owner, 1.9.17); a page with its own slot keeps its own */}
         <FloorAd screen={(master ?? cur).screen} main={mainRef} />
       </main>
       {master && (
-        <aside className="content detail-pane" data-screen={cur.screen} key={`d${String(cur.param)}`}>
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- as above
+        <aside className="content detail-pane" data-screen={cur.screen} key={`d${String(cur.param)}`} onClick={topOnTab}>
           <button className="detail-close" onClick={back} aria-label={t('common.backLabel')}>×</button>
           <VisitContext.Provider value={cur}><Suspense fallback={null}>{screen(cur)}</Suspense></VisitContext.Provider>
         </aside>
@@ -1080,7 +1081,7 @@ export default function App() {
       </nav>
 
       {menu && (
-        <Veil onClose={() => setMenu(null)} className="submenu-veil more-veil" boxClassName="submenu more-sheet">
+        <Veil onClose={() => setMenu(null)} className="submenu-veil more-veil" boxClassName="submenu more-sheet" label={t('nav.more')}>
           <div className="more-grip" aria-hidden="true" />
           {moreGroups.map(grp => (
             <section key={grp.id} className="more-group" data-group={grp.id}>

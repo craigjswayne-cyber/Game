@@ -16,6 +16,7 @@ import { SUPPORTER_SKU, buyOwnable, proChallengesOpen, saveSlotLimit } from '../
 import { PRO_CHALLENGE_IDS, PRO_SEASONS, startProChallenge, type ProChallengeId } from '../../game/prochallenge'
 import { OverwriteConfirm, SLOTS as SAVE_SLOTS, SavesUnread, slotName, useSaveList } from './Saves'
 import { rowNav } from '../rowNav'
+import { setBackHandler } from '../backStack'
 import { acc } from '../accent'
 import { endingText } from '../purchase'
 import { cleanName, MANAGER_NAME_MAX, normaliseName } from '../nameCase'
@@ -221,6 +222,12 @@ export default function NewGame() {
     if (challengeId && step === 2) { setChallengeId(null); setClubId(null); setLeagueIdx(null); setStep(0); return }
     setStep(step - 1)
   }
+  // the phone's Back is this wizard's own back arrow until its first step
+  useEffect(() => setBackHandler(() => {
+    if (step === 0) return false
+    prev()
+    return true
+  }))
 
   const squad = club ? squads.get(club.id) ?? club.players : []
   const starPlayer = [...squad].sort((a, b) => b.q - a.q)[0] ?? null
@@ -309,7 +316,7 @@ export default function NewGame() {
             <div style={{ padding: '0 14px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 6 }}>
               {defs.map((d, i) => (
                 <button key={d.id} data-league={d.id} className={`club-pick${leagueIdx === i ? ' sel' : ''}`} style={{ margin: 0 }}
-                  onClick={() => { setLeagueIdx(i); setClubId(null); setStep(1) }}>
+                  onClick={() => { setLeagueIdx(i); setClubId(null); setChallengeId(null); setStep(1) }}>
                   <span style={{ fontSize: '1rem', color: 'var(--gold)' }}><Glyph name="trophy" /></span>
                   <span className="cname">{compLabel(d.name)}</span>
                   <span className="muted">{t('wizard.clubCount', { n: d.clubs.length })}</span>
@@ -378,7 +385,7 @@ export default function NewGame() {
               {[...league.clubs].sort((a, b) => b.rep - a.rep).map(c => (
                 <button key={c.id} className={`tile club-tile${clubId === c.id ? ' sel' : ''}`}
                   style={{ '--c1': c.colors[0], '--c2': c.colors[1] } as React.CSSProperties}
-                  onClick={() => setClubId(c.id)}>
+                  onClick={() => { setClubId(c.id); if (c.id !== challenge?.clubId) setChallengeId(null) }}>
                   <Crest club={c} size={34} mr={0} />
                   <b>{c.short}</b>
                 </button>

@@ -21,6 +21,8 @@ import { stageName } from '../Home'
 import { MoodTable } from '../../MoodTable'
 import { roomVerdict, talkSetting, type TalkRead } from '../../../game/teamtalk'
 import { heardBeforeKickOff } from '../../../game/match/heard'
+import { needsReadyCheck } from './readyCheck'
+import { rotateSheet } from './rotate'
 import { R2 } from '../../../game/release2'
 import { TalkReactions } from '../../TalkReactions'
 import { isDerby } from '../../../game/rivalries'
@@ -185,7 +187,7 @@ export function Preview({ fxId }: { fxId: number }) {
     'INTL DUTY': t('matchday.probINTL'), GONE: t('matchday.probGONE'),
     LOAN: t('matchday.probLOAN'), LEAVE: t('matchday.probLEAVE'),
   }
-  const warnings: { level: 'bad' | 'warn' | 'note'; text: string }[] = []
+  const warnings: { level: 'bad' | 'warn' | 'note'; text: string; quiet?: boolean }[] = []
   for (let i = 0; i < 15; i++) {
     const pid = tac.lineup[i]
     const p = pid != null ? game.players[pid] : null
@@ -275,7 +277,7 @@ export function Preview({ fxId }: { fxId: number }) {
     f.week === game.week - 1 && f.played && (f.homeId === game.userClubId || f.awayId === game.userClubId))
   const gapDays = lastPlayed ? 7 + fixtureDayOff(fx.id) - fixtureDayOff(lastPlayed.id) : 7
   if (gapDays <= 5) warnings.push({ level: 'warn', text: t('matchday.warnTurnaround', { n: gapDays }) })
-  if (!speech) warnings.push({ level: 'note', text: t('matchday.warnNoSpeech') })
+  if (!speech) warnings.push({ level: 'note', text: t('matchday.warnNoSpeech'), quiet: true })
   // a start promised in the press room (handshake.ts): a competitive match
   // without him in the XV is the promise broken
   if (fx.compId !== 'fr' && !fx.devSide) {
@@ -330,9 +332,7 @@ export function Preview({ fxId }: { fxId: number }) {
   const rotReason = (p: Player) => inRedZone(p) ? t('matchday.rotRedZone') : t('matchday.rotFit', { pct: Math.round(p.cond) })
   const rotateXV = () => {
     const rest = new Set(rotFlagged.map(p => p.id))
-    const pool = availablePlayers(game, club.players).filter(p => !rest.has(p.id))
-    // the one-tap rotation is the assistant's draft too - same imperfect eye
-    const fresh = autoSelect(game, pool, undefined, assistantJudgement(game))
+    const fresh = rotateSheet(game, club, tac.lineup, rest)
     for (let i = 0; i < 23; i++) tac.lineup[i] = fresh[i]
     touch()
   }
@@ -449,7 +449,7 @@ export function Preview({ fxId }: { fxId: number }) {
     else kickOff(sp ?? undefined, view)
   }
   const goDownTheTunnel = (sp: SpeechId | null) => {
-    if (warnings.length) { setConfirm(true); return }
+    if (needsReadyCheck(warnings)) { setConfirm(true); return }
     launch(sp)
   }
   const tryKickOff = () => {

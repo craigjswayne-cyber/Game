@@ -55,3 +55,13 @@ export function useVisitState<T>(key: string, initial: T): [T, Dispatch<SetState
 const scrolls = new WeakMap<NavEntry, number>()
 export function noteScroll(entry: NavEntry, top: number) { scrolls.set(entry, top) }
 export function scrollFor(entry: NavEntry): number | undefined { return scrolls.get(entry) }
+
+/** A TAB OPENS AT ITS TOP: a click on a tab bar's button, or a segmented
+ *  control's, takes the column it sits in back to its first line. A React
+ *  onClick on the column, because a listener added in an effect never met a
+ *  column that was not there yet (the boot splash and the title draw none). */
+export function topOnTab(e: { target: unknown; currentTarget: { scrollTop: number; contains(n: never): boolean } }): void {
+  const box = e.currentTarget
+  const b = (e.target as { closest?: (s: string) => unknown } | null)?.closest?.('.tab-bar button, [role="tab"]')
+  if (b && box.contains(b as never)) requestAnimationFrame(() => { box.scrollTop = 0 })
+}

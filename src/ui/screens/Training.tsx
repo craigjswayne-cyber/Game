@@ -344,9 +344,17 @@ function StaffPanel() {
                     <span className="meta" style={{ fontSize: '0.6875rem', color: keen === 'keen' ? 'var(--text-positive)' : keen === 'persuadable' ? 'var(--border-strong)' : 'var(--text-negative)', fontWeight: 700, flexShrink: 0 }}>
                       {t(keen === 'keen' ? 'training.keen' : keen === 'persuadable' ? 'training.listening' : 'training.notInterested')}
                     </span>
-                    <button className="btn" style={{ padding: '4px 9px', fontSize: '0.6875rem', flexShrink: 0 }}
-                      disabled={!!no} title={no?.long}
-                      onClick={() => { setMsg({ role, text: appointStaff(game, role, i) }); setOpen(null); touch() }}>{t('training.appoint')}</button>
+                    {(() => {
+                      const hire = () => { setMsg({ role, text: appointStaff(game, role, i) }); setOpen(null); touch() }
+                      const look = { padding: '4px 9px', fontSize: '0.6875rem', flexShrink: 0 }
+                      // over a sitting man it takes two taps, and the second says who leaves
+                      return p ? (
+                        <TwoStep className="btn" style={look} disabled={!!no} title={no?.long}
+                          label={t('training.appoint')} confirm={t('training.appointConfirm', { name: p.name })} onConfirm={hire} />
+                      ) : (
+                        <button className="btn" style={look} disabled={!!no} title={no?.long} onClick={hire}>{t('training.appoint')}</button>
+                      )
+                    })()}
                   </div>
                 )
               })}

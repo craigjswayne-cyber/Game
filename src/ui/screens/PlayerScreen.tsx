@@ -7,7 +7,7 @@ import AttrGrid, { bestInShirt } from '../AttrGrid'
 import { ATTR_KEYS, POS_ORDER, SEASON_WEEKS, careerRows, careerTable, injuryRecord, kickRecord, fmtMoney, fmtWage, shownMoney, injuryDesc, type Attrs, type GameState, type Player, type Pos, type TrainingFocus, contractYear, seasonLabel } from '../../game/model'
 import { liveRivalBid } from '../../game/rivalbids'
 import { keepJoker, keepJokerTerms } from '../../game/joker'
-import { agreeFee, agreePreContract, askingPrice, buyTerm, buyTermsDemand, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
+import { agreeFee, agreePreContract, preContractWage, askingPrice, buyTerm, buyTermsDemand, floorPrice, pendingDeal, sellerWillingness, offerRenewalAt, renewalDemand, renewalDemandFor, renewalTerm, offerFreeAgent, freeAgentDemand, freeAgentTerm, FREE_TERMS, signOnTerms } from '../../game/ai'
 import { openDate } from '../../game/window'
 import { InjuryMark, PosBadge, SectionTitle, Stars, TwoStep, RewardedButton, spotNote } from '../components'
 import { deskNat, natBarOf, natCallUp, natDrop, natWindow } from '../../game/country'
@@ -1178,11 +1178,11 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
             : termsFee != null || pendingDeal(game, p.id) ? null : !bidding
             ? <>
               {p.contractEnds <= game.season && game.week >= 25 && !(game.preContracts ?? []).some(x => x.playerId === p.id) && (
-                <button className="btn gold block" onClick={() => {
-                  setMsg(agreePreContract(game, p.id).msg); touch()
-                }}>
-                  {t('player.agreePreContract')}
-                </button>
+                // two taps, the wage on both: it binds, and nothing cancels it
+                <TwoStep className="btn gold block"
+                  label={`${t('player.agreePreContract')} · ${t('player.preContractWage', { wage: fmtWage(preContractWage(p)) })}`}
+                  confirm={t('player.preContractConfirm', { wage: fmtWage(preContractWage(p)) })}
+                  onConfirm={() => { setMsg(agreePreContract(game, p.id).msg); touch() }} />
               )}
               {/* NOT A BUTTON THAT CANNOT WORK (1.8.15): over the budget it
                   used to stay live and answer with a refusal; now it is

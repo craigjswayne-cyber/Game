@@ -116,7 +116,7 @@ export default function Offers({ focus }: { focus?: number }) {
             </div>
           )}
 
-          <div className="btn-row" style={{ marginTop: 10 }}>
+          <div className="btn-row" style={{ marginTop: 10 }} data-answer>
             <TwoStep className="btn gold" label={t('world.ofAccept', { fee: fmtMoney(o.fee) })} confirm={t('common.confirmSell')}
               onConfirm={() => answer(o.id, () => respondToOffer(game, o.id, true))} />
             <button className="btn ghost" disabled={!!o.countered}

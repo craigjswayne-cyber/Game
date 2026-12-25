@@ -62,7 +62,7 @@ export default function Press() {
         <div className="muted" style={{ padding: 14 }}>{t(game.unemployed && game.natTeam ? 'world.prQuietNat' : 'world.prQuiet')}</div>
       )}
       {open.map(item => (
-        <div key={item.id}>
+        <div key={item.id} data-answer>
           <div className="press-outlet">
             {item.outlet === OFFICE_OUTLET ? t('world.prOffice') : t('world.prAsks', { outlet: item.outlet })}
           </div>

@@ -191,7 +191,9 @@
   transition: color .15s ease, background-color .2s ease;
 }
 .bottom-nav button.active {
-  color: var(--primary);
+  /* the accent, part way to the page's own ink: bare it was 3.7 to 4.4 to one
+     on the lit pill in two of the skins */
+  color: color-mix(in srgb, var(--primary) 75%, var(--text-primary));
   background: color-mix(in srgb, var(--text-primary) 10%, transparent);
 }
 .bottom-nav .nlbl {

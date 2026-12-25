@@ -210,16 +210,16 @@
 }
 .spec-tile {
   display: flex; flex-direction: column; gap: 3px;
-  background: var(--surface-1);
-  border: 1.5px solid var(--border);
+  /* locked reads as locked by its empty dashed box and grey, not by fading:
+     at 55 percent the description was 2.3 to 3 to one */
+  border: 1.5px dashed var(--border-strong);
   border-radius: 9px;
   padding: 10px 11px;
-  opacity: .55;
   filter: grayscale(.8);
-
 }
-.spec-tile.on { opacity: 1; filter: none; border-color: var(--row-selected-border); }
-.spec-tile b { font-size: 0.8125rem; color: var(--text-primary); font-family: var(--sans); }
+.spec-tile.on { background: var(--surface-1); border-style: solid; filter: none; border-color: var(--row-selected-border); }
+.spec-tile b { font-size: 0.8125rem; color: var(--text-secondary); font-family: var(--sans); }
+.spec-tile.on b { color: var(--text-primary); }
 
 /* ================= Momentum bar & captain armband ================= */
 .momo-bar {
@@ -239,10 +239,11 @@
 }
 .last10 .l10-label {
   font-family: var(--cond); letter-spacing: 1.2px; font-weight: 700;
-  color: rgba(255, 255, 255, .55); white-space: nowrap;
+  color: rgba(255, 255, 255, .55);
   /* a long label gives way before the away count does: the French one pushed
-     that count off a 320px screen and the match page scrolled sideways */
-  min-width: 0; overflow: hidden; text-overflow: ellipsis;
+     that count off a 320px screen and the match page scrolled sideways. It
+     wraps onto a second line rather than being cut at "MOMEN..." */
+  min-width: 0; line-height: 1.2; text-align: center; overflow-wrap: break-word;
 }
 .last10 .l10-bar {
   /* at least a readable strip: at 320px the label took all but 10px (1.9.15) */
@@ -466,9 +467,9 @@
 }
 .comm-line.cur { min-height: 54px; background: var(--surface-1); border-left-color: var(--border-strong); color: var(--text-primary); }
 .comm-line.cur.fresh { animation: comm-in .22s cubic-bezier(.25, .1, .25, 1) backwards; }
-.comm-line.old { opacity: .62; }
-.comm-line.old.a2 { opacity: .42; }
-.comm-line.old.a3 { opacity: .28; }
+/* older lines step back by colour, not by fading: at 62 to 28 percent they
+   read at 1.5 to 4.4 to one. The muted ink keeps 4.5 in every skin. */
+.comm-line.old { color: var(--text-muted); }
 /* a score is bold whether it is the current line or an old one: the weight
    (and the size) belong to the line, not to being current, or a line would
    re-wrap the moment it was demoted */
@@ -659,9 +660,12 @@
 }
 .mp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .mp-head b { font-family: var(--cond); font-size: 1rem; letter-spacing: 1px; text-transform: uppercase; }
-.mp-dots { display: flex; justify-content: center; gap: 6px; }
-.mp-dots button { width: 9px; height: 9px; min-width: 0; padding: 0; border-radius: 2px; border: none; background: var(--border-strong); }
-.mp-dots button.on { background: var(--text-primary); }
+/* a 9px dot in a 32px target; the margins give the extra height back, so the
+   panel under it keeps its room */
+.mp-dots { display: flex; justify-content: center; position: relative; z-index: 1; margin: -8px 0; }
+.mp-dots button { width: 32px; height: 32px; min-width: 0; min-height: 0; padding: 0; border: none; background: none; display: flex; align-items: center; justify-content: center; }
+.mp-dots button::before { content: ''; width: 9px; height: 9px; border-radius: 2px; background: var(--border-strong); }
+.mp-dots button.on::before { background: var(--text-primary); }
 .mp-body { overflow: auto; min-height: 0; flex: 1; }
 .mp-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 @media (min-width: 640px) { .mp-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -938,6 +942,10 @@
   max-width: 440px; margin: 0 auto; max-height: 50vh; max-height: calc(50dvh / var(--zoom, 1)); overflow-y: auto;
   background: rgba(26, 32, 30, .92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, .1); }
+/* the glass is dark in day mode too, so its words are light in every mode */
+.hl-tip.on3d { color: #fff; }
+.hl-tip.on3d p { color: rgba(255, 255, 255, .82); }
+.hl-tip.on3d .btn.ghost { color: #fff; border-color: rgba(255, 255, 255, .45); background: transparent; }
 @media (prefers-reduced-motion: no-preference) {
   [data-motion="on"] .hl-tip { animation: m3d-up .3s cubic-bezier(.2, 0, 0, 1) backwards; }
 }

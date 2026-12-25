@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useStore } from '../../store'
 import { teamShort } from '../../game/matchEngine'
 import { MIDWEEK_OFF, fixtureDate, fixtureDayOff, fxDate, tieWinner, weekDate, type Fixture, type MatchEvent } from '../../game/model'
-import { ClubLink, CrestT, Jersey, SectionTitle } from '../components'
+import { ClubLink, CrestT, Jersey, SectionTitle, TwoStep } from '../components'
 import LeagueTable from '../LeagueTable'
 import { stageShort } from './Home'
 import { t, compLabel } from '../../game/i18n'
@@ -171,10 +171,9 @@ export default function Fixtures({ initial }: { initial?: string } = {}) {
                         {/* a real tap target: geosweep holds every button to 44px
                             and this one shipped at 28, which on a phone is a
                             button you miss rather than a button you press */}
-                        <button className="btn ghost" style={{ fontSize: '0.75rem', padding: '12px 14px', minHeight: 44 }}
-                          onClick={() => { setFrMsg(arrangeMidweekFriendly(game, id, wk)); touch() }}>
-                          {t('fixtures.friendlyPlay')}
-                        </button>
+                        <TwoStep className="btn ghost" style={{ fontSize: '0.75rem', padding: '12px 14px', minHeight: 44 }}
+                          label={t('fixtures.friendlyPlay')} confirm={t('fixtures.friendlyConfirm')}
+                          onConfirm={() => { setFrMsg(arrangeMidweekFriendly(game, id, wk)); touch() }} />
                       </td>
                     </tr>
                   ))}

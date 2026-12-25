@@ -377,7 +377,7 @@ export function NatSquad() {
               filling it is one gesture rather than a scroll through two
               thousand qualified names. */}
           <SectionTitle sub={t('legacy.coShapeSub')}>{t('legacy.coShape')}</SectionTitle>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, padding: '0 14px 8px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, padding: '0 14px 8px' }} data-answer>
             <button className="chip" onClick={() => setPosFilter('ALL')}
               style={{ fontWeight: posFilter === 'ALL' ? 800 : 600, borderColor: posFilter === 'ALL' ? 'var(--gold)' : undefined }}>
               {t('legacy.coFilterAll')}

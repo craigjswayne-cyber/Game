@@ -20,7 +20,7 @@ import { nativePlatform } from '../game/shell'
  * has no store to rate it in. Automated browsers never get it.
  */
 const SAFE: ReadonlySet<Screen> = new Set<Screen>(['home', 'day'])
-const OVERLAYS = '.modal-veil, .tut-veil, .celebrate-veil, .sack-veil, .submenu-veil, .intro, .pro-veil, .fb-veil, .career-over'
+const OVERLAYS = '.modal-veil, .tut-veil, .celebrate-veil, .sack-veil, .submenu-veil, .intro, .pro-veil, .fb-veil, .career-over, .nat-unveil'
 const AFTER_PURCHASE_MS = 30_000
 
 let asking = false

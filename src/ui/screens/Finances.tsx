@@ -137,7 +137,7 @@ export default function Finances() {
         <button className={ftab === 'money' ? 'active' : ''} onClick={() => setFtab('money')}>{t('finances.tabFinances')}</button>
         <button className={ftab === 'deals' ? 'active' : ''} onClick={() => setFtab('deals')}>{t('finances.tabCommercial')}</button>
         <button className={ftab === 'cap' ? 'active' : ''} onClick={() => setFtab('cap')}>{t('finances.tabCapSquad')}</button>
-        <button className={ftab === 'board' ? 'active' : ''} onClick={() => setFtab('board')}>{t('finances.tabBoard')}</button>
+        <button className={ftab === 'board' ? 'active' : ''} data-answer-tab onClick={() => setFtab('board')}>{t('finances.tabBoard')}</button>
       </div>
       {/* The other tabs keep a one-line summary of the money; the Finances tab
           carries the full sheet below instead, so it does not say it twice. */}
@@ -1013,7 +1013,7 @@ function BoardDecisions() {
     <>
       <SectionTitle>{t('finances.boardDecisions')}</SectionTitle>
       {open.map(item => (
-        <div key={item.id} className="card">
+        <div key={item.id} className="card" data-answer>
           <div className="press-q" style={{ padding: 0, marginBottom: 10 }}>{prose(pressQuestion(item))}</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {item.options.map((o, i) => (
