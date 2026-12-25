@@ -211,7 +211,7 @@ export function agePlayers(state: GameState, rng: Rng, rooms?: Map<string, numbe
     if (p.demoted) continue
     if (isMyClub(state, p.clubId)) {
       if (p.age >= 21) {
-        const c = state.clubs[p.clubId]
+        const c = state.clubs[p.clubId!]
         if (c) c.players = c.players.filter(id => id !== p.id)
         p.acad = false
         rememberDeparture(state, p, 'let-go', state.userClubId) // memory.ts
