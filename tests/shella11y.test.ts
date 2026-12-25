@@ -24,3 +24,36 @@ describe('overlay lists', () => {
     }
   })
 })
+
+// C2-09: the overlays that are not ".modal" are dialogs too and take focus
+describe('installDialogA11y', () => {
+  it('dresses every overlay box', async () => {
+    const { installDialogA11y } = await import('../src/ui/a11y')
+    let seen: (r: unknown[]) => void = () => {}
+    class El {
+      attrs: Record<string, string> = {}
+      focused = false
+      button = { focus: () => { this.focused = true } }
+      constructor(public cls: string) {}
+      matches(sel: string) { return sel.split(',').some(s => s.trim() === `.${this.cls}`) }
+      querySelectorAll() { return [] as El[] }
+      querySelector(sel: string) { return sel.startsWith('h1') ? { textContent: 'Heading' } : this.button }
+      hasAttribute(k: string) { return k in this.attrs }
+      getAttribute(k: string) { return this.attrs[k] ?? null }
+      setAttribute(k: string, v: string) { this.attrs[k] = v }
+    }
+    vi.stubGlobal('Element', El)
+    vi.stubGlobal('HTMLElement', El)
+    vi.stubGlobal('document', { body: {}, activeElement: null, addEventListener: () => {} })
+    vi.stubGlobal('MutationObserver', class { constructor(f: typeof seen) { seen = f } observe() {} })
+    installDialogA11y()
+    for (const cls of ['modal', 'tut-box', 'more-sheet', 'celebrate-box', 'sack-box']) {
+      const el = new El(cls)
+      seen([{ addedNodes: [el], removedNodes: [] }])
+      expect(el.attrs.role, cls).toBe('dialog')
+      expect(el.attrs['aria-label'], cls).toBe('Heading')
+      expect(el.focused, cls).toBe(true)
+    }
+    vi.unstubAllGlobals()
+  })
+})

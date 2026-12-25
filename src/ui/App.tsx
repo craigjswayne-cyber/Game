@@ -1065,7 +1065,7 @@ export default function App() {
       </nav>
 
       {menu && (
-        <Veil onClose={() => setMenu(null)} className="submenu-veil more-veil" boxClassName="submenu more-sheet">
+        <Veil onClose={() => setMenu(null)} className="submenu-veil more-veil" boxClassName="submenu more-sheet" label={t('nav.more')}>
           <div className="more-grip" aria-hidden="true" />
           {moreGroups.map(grp => (
             <section key={grp.id} className="more-group" data-group={grp.id}>
