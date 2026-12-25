@@ -6,6 +6,7 @@ import { clamp, mulberry32 } from '../rng'
 import { specialistGaps, teamShort, teamUnits } from './selection'
 import { colour } from './commentary'
 import { type ModsSnap, type SideCtx, fieldLineup, personnelKey } from './side'
+import { R2 } from '../release2'
 import { applyModifiers } from './setup'
 import { applySky } from './sky'
 import type { LiveCtx } from './live'
@@ -186,7 +187,7 @@ export function goalKicker(state: GameState, side: SideCtx): Player | null {
   }
   let best: Player | null = null
   // from 0, not a floor: somebody on the pitch always takes it, and is credited
-  let goal = 0
+  let goal = R2.matchFix202 ? 0 : 5
   for (const id of side.onPitch) {
     const p = state.players[id]
     if (p && !p.injury && p.a.goa > goal) { goal = p.a.goa; best = p }

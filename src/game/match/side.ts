@@ -8,7 +8,8 @@ import type { Units } from './selection'
 import type { MoveInPlay } from './commentary'
 import type { DayUnit } from './day'
 import type { LiveCtx } from './live'
-import type { GameState, Weather } from '../model'
+import type { GameState, Player, Weather } from '../model'
+import { R2 } from '../release2'
 
 /** In-match multipliers that must outlive a unit recompute. */
 export interface SideMods {
@@ -513,6 +514,18 @@ export function evPts(ctx: LiveCtx, side: SideCtx, n: number, cause?: EvCause) {
  */
 export function onRecord(state: GameState, ctx: LiveCtx, side: SideCtx): boolean {
   return ctx.fx.compId !== 'fr' && !!state.clubs[side.teamId]
+}
+
+/** the week a ban was given, so that week's match serves none of it (A-01,
+ *  release2 matchFix202) */
+export function markBan(state: GameState, p: Player) {
+  if (R2.matchFix202) p.banWk = state.season * 100 + state.week
+}
+
+/** whether a card goes on a man's season tally (A-06, release2 matchFix202):
+ *  off, every card does, as before */
+export function cardOnRecord(state: GameState, ctx: LiveCtx, side: SideCtx): boolean {
+  return !R2.matchFix202 || onRecord(state, ctx, side)
 }
 
 /** One tick's worth of evidence for the side with the ball, read off what

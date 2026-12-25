@@ -18,7 +18,8 @@ import { availablePlayers, teamShort } from './selection'
 import { minutesPlayed } from './field'
 import { visitsTo22 } from './stats'
 import { noteTryRun } from '../alerts'
-import type { SideCtx } from './side'
+import { type SideCtx, markBan } from './side'
+import { R2 } from '../release2'
 import type { SimResult } from './lines'
 import { type LiveCtx, pushLine, userDials } from './live'
 import { FW_POS, teamRatingTerm } from './energy'
@@ -329,7 +330,9 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
         // suspensions news + totting-up for the user's squad
         if (p.clubId === state.userClubId) {
           // a second yellow is a red too, when it carries a ban
-          if (p.bans > 0 && ctx.events.some(e => e.type === 'RC' && e.playerId === pid)) {
+          // (before matchFix202: only a straight red, and a man with a red on record)
+          const secondYellow = !R2.matchFix202 && (side.yellowUntil.has(pid) || p.stats.rc <= 0)
+          if (p.bans > 0 && !secondYellow && ctx.events.some(e => e.type === 'RC' && e.playerId === pid)) {
             state.news.push({
               id: state.nextId++, week: state.week, season: state.season, type: 'injury', read: false,
               subject: `${p.name} suspended ${p.bans} ${p.bans === 1 ? 'match' : 'matches'}`,
@@ -340,7 +343,7 @@ function finalizeMatch(state: GameState, ctx: LiveCtx) {
           }
           if (p.stats.yc > 0 && p.stats.yc % 4 === 0 && ctx.events.some(e => e.type === 'YC' && e.playerId === pid)) {
             p.bans += 1
-            p.banWk = state.season * 100 + state.week
+            markBan(state, p)
             state.news.push({
               id: state.nextId++, week: state.week, season: state.season, type: 'injury', read: false,
               subject: `${p.name} banned - totting up`,
