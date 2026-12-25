@@ -95,7 +95,8 @@ try {
   const before = await readSettings()
   await page.click('[data-lite-opt="on"]')
   await page.click('[data-set="motion"] [role="switch"]')
-  const flip = async label => page.locator('[role="switch"]', { hasText: label }).first().click()
+  // by the switch's own name: Sound's description also says "opening titles"
+  const flip = async label => page.locator('[role="switch"]', { has: page.locator('.toggle-label', { hasText: label }) }).first().click()
   await flip('Haptics')
   await flip('Opening titles').catch(() => {})
   await page.locator('button', { hasText: /^(Daylight|Floodlights on)$/ }).first().click().catch(() => {})
@@ -131,7 +132,10 @@ try {
   // ---- a reload ----
   await leaveMatch()
   const afterReload = await readSettings()
-  ok(JSON.stringify(afterReload) === JSON.stringify(chosenSettings), `after a reload the Settings screen is as chosen (${JSON.stringify(afterReload)})`)
+  // Settings' Sound and the match's "Sound and buzz" are one switch (2.0.3),
+  // and it was turned off on the gear sheet
+  const kept = { ...chosenSettings, switches: chosenSettings.switches.map(s => s.replace('Sound=true', 'Sound=false')) }
+  ok(JSON.stringify(afterReload) === JSON.stringify(kept), `after a reload the Settings screen is as chosen (${JSON.stringify(afterReload)})`)
   await shot('settings-after-reload')
 
   // ---- another career ----
@@ -139,7 +143,7 @@ try {
   await page.waitForTimeout(800)
   if (await page.locator('.tut-close .btn').count()) await page.click('.tut-close .btn').catch(() => {})
   const otherSave = await readSettings()
-  ok(JSON.stringify(otherSave) === JSON.stringify(chosenSettings), `another career keeps the Settings screen's choices (${JSON.stringify(otherSave)})`)
+  ok(JSON.stringify(otherSave) === JSON.stringify(kept), `another career keeps the Settings screen's choices (${JSON.stringify(otherSave)})`)
   await toKickOff()
   await page.waitForSelector('[data-m3d]', { timeout: 30000 })
   await openGear()
