@@ -14,3 +14,13 @@ describe('labelled marks', () => {
     expect(renderToStaticMarkup(createElement(FormPill, { v: 7 }))).not.toContain('role=')
   })
 })
+
+// C2-12: no card opens behind the national unveiling
+describe('overlay lists', () => {
+  it('all three wait for the unveiling', async () => {
+    const { readFileSync } = await import('node:fs')
+    for (const f of ['ProPrompt', 'FeedbackPrompt', 'ReviewAsk']) {
+      expect(readFileSync(`src/ui/${f}.tsx`, 'utf8'), f).toMatch(/const OVERLAYS = '[^']*\.nat-unveil/)
+    }
+  })
+})

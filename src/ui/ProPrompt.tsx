@@ -38,7 +38,7 @@ import { Glyph } from './glyphs'
 /** Where a card may appear: the desk and the day room. */
 const SAFE: ReadonlySet<Screen> = new Set<Screen>(['home', 'day'])
 /** Anything already floating over the screen. The card never stacks on one. */
-const OVERLAYS = '.modal-veil, .tut-veil, .celebrate-veil, .sack-veil, .submenu-veil, .intro, .fb-veil, .career-over'
+const OVERLAYS = '.modal-veil, .tut-veil, .celebrate-veil, .sack-veil, .submenu-veil, .intro, .fb-veil, .career-over, .nat-unveil'
 /** How long after a purchase ends before a card may follow it: long enough
  *  that the line the purchase printed has been read and left behind. */
 const AFTER_PURCHASE_MS = 30_000
