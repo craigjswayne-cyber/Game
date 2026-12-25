@@ -4215,6 +4215,7 @@
   "mScreenClassic": "Classica",
   "mScreenSub": "Lo stadio disegna il campo del tuo club. Classica è il campo piatto in 2D, più leggera sui telefoni datati.",
   "mSlowFallback": "Lo stadio in 3D andava lento su questo telefono, quindi la partita continua nella vista classica. Puoi tornare al 3D nelle impostazioni della partita.",
+  "mDrawFallback": "Non è stato possibile mostrare lo stadio in 3D, quindi questa partita è sulla schermata classica.",
   "rotateTitle": "Rimetti il telefono in verticale",
   "rotateBody": "La partita è in pausa fino ad allora.",
   "matchStats": "Statistiche",

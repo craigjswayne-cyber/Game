@@ -4174,6 +4174,7 @@
   "mScreenClassic": "Klassiek",
   "mScreenSub": "Die stadion teken jou klub se eie veld. Klassiek is die plat 2D-veld, ligter op ouer fone.",
   "mSlowFallback": "Die 3D-stadion het stadig op hierdie foon geloop, so die wedstryd gaan voort in die klassieke aansig. Jy kan in Wedstrydinstellings terugskakel.",
+  "mDrawFallback": "Die 3D-veld kon nie gewys word nie, so hierdie wedstryd is op die klassieke skerm.",
   "rotateTitle": "Draai jou foon regop",
   "rotateBody": "Die wedstryd wag totdat jy dit doen.",
   "matchStats": "Wedstrydstatistiek",

@@ -82,7 +82,11 @@ export function Live3D({ onFail }: { onFail: () => void }) {
   /** the screen is being let go (its own context loss is not a failure) */
   const leaving = useRef(false)
   const failRef = useRef(onFail)
-  failRef.current = onFail
+  // the classic screen says why it is showing (2.0.2, D-04)
+  failRef.current = () => {
+    try { sessionStorage.setItem(SLOW_NOTE, '2') } catch { /* private mode: no note */ }
+    onFail()
+  }
   const ad = adsAllowed('match-foot') && !!adBridge()
   // UPRIGHT ONLY (G4): on its side the match holds behind the notice
   const turned = usePhoneTurned()

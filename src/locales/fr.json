@@ -4267,6 +4267,7 @@
     "mScreenClassic": "Classique",
     "mScreenSub": "Le stade dessine l'enceinte de votre club. Classique est le terrain à plat en 2D, plus léger pour les téléphones anciens.",
     "mSlowFallback": "Le stade en 3D tournait lentement sur ce téléphone : le match continue donc en vue classique. Vous pouvez revenir à la 3D dans les réglages du match.",
+    "mDrawFallback": "Le stade en 3D n'a pas pu s'afficher : ce match se joue sur l'écran classique.",
     "rotateTitle": "Remettez votre téléphone à la verticale",
     "rotateBody": "Le match est en pause en attendant.",
     "matchStats": "Statistiques",

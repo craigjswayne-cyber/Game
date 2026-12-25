@@ -4169,6 +4169,7 @@
   "mScreenClassic": "Classic",
   "mScreenSub": "The ground draws your club's own stadium. Classic is the flat 2D pitch, lighter on older phones.",
   "mSlowFallback": "The 3D ground was running slowly on this phone, so the match carries on in the classic view. You can switch back in Match settings.",
+  "mDrawFallback": "The 3D ground could not be shown, so this match is on the classic screen.",
   "rotateTitle": "Turn your phone upright",
   "rotateBody": "The match is paused until you do.",
   "matchStats": "Match stats",
