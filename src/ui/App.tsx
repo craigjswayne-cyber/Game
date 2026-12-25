@@ -39,7 +39,7 @@ import { bigTablet, useTablet, useTabletLand } from './tablet'
 import { CrestT } from './components'
 import { COMMUNITY_URL } from '../game/community'
 import { TurningVeil } from './TurningVeil'
-import { VisitContext, noteScroll, scrollFor } from './visitState'
+import { VisitContext, noteScroll, scrollFor, topOnTab } from './visitState'
 import { Veil } from './Veil'
 import { resetPage, watchTypingZoom } from './pageReset'
 import { PortraitGuard } from './screens/matchday/RotateGuard'
@@ -619,20 +619,6 @@ export default function App() {
     const top = scrollFor(cur)
     if (mainRef.current && top != null) mainRef.current.scrollTop = top
   }, [cur, master])
-  // A TAB OPENS AT ITS TOP (2.0.0, Craig, 21 Dec 22:52: "When you hit any tab on any
-  // page within the game it should start at the top of that tab, not half way
-  // down"): a tap on any tab bar's button, or a segmented control's, takes the
-  // page back to its top, so the new tab is read from its first line
-  useEffect(() => {
-    const el = mainRef.current
-    if (!el) return
-    const onTap = (e: Event) => {
-      const b = (e.target as HTMLElement | null)?.closest('.tab-bar button, [role="tab"]')
-      if (b && el.contains(b)) requestAnimationFrame(() => { el.scrollTop = 0 })
-    }
-    el.addEventListener('click', onTap)
-    return () => el.removeEventListener('click', onTap)
-  }, [])
   // a zoom or a dragged page belongs to the screen it happened on (pageReset.ts)
   useEffect(() => { resetPage() }, [master ? master.screen : cur.screen, master ? master.param : cur.param])
   // and a zoom a text box brought goes when the typing stops (pageReset.ts)
@@ -1033,14 +1019,19 @@ export default function App() {
           </div>
         </div>
       </header>
-      <main className="content" data-screen={(master ?? cur).screen} ref={mainRef} onScroll={e => noteScroll(master ?? cur, e.currentTarget.scrollTop)}>
+      {/* A TAB OPENS AT ITS TOP (2.0.0, Craig, 21 Dec 22:52: "When you hit any tab on any
+          page within the game it should start at the top of that tab, not half way
+          down"), topOnTab */}
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- not a control: it hears the tabs' own clicks, which the keyboard sends too */}
+      <main className="content" data-screen={(master ?? cur).screen} ref={mainRef} onClick={topOnTab} onScroll={e => noteScroll(master ?? cur, e.currentTarget.scrollTop)}>
         <VisitContext.Provider value={master ?? cur}><Suspense fallback={null}>{screen(master ?? cur)}</Suspense></VisitContext.Provider>
         {/* every page of the career carries a banner for a manager who is not
             Pro (owner, 1.9.17); a page with its own slot keeps its own */}
         <FloorAd screen={(master ?? cur).screen} main={mainRef} />
       </main>
       {master && (
-        <aside className="content detail-pane" data-screen={cur.screen} key={`d${String(cur.param)}`}>
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- as above
+        <aside className="content detail-pane" data-screen={cur.screen} key={`d${String(cur.param)}`} onClick={topOnTab}>
           <button className="detail-close" onClick={back} aria-label={t('common.backLabel')}>×</button>
           <VisitContext.Provider value={cur}><Suspense fallback={null}>{screen(cur)}</Suspense></VisitContext.Provider>
         </aside>
