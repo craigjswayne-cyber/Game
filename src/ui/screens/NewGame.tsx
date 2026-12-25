@@ -17,6 +17,7 @@ import { SUPPORTER_SKU, buyOwnable, proChallengesOpen, saveSlotLimit } from '../
 import { PRO_CHALLENGE_IDS, PRO_SEASONS, startProChallenge, type ProChallengeId } from '../../game/prochallenge'
 import { OverwriteConfirm, SLOTS as SAVE_SLOTS, slotName } from './Saves'
 import { rowNav } from '../rowNav'
+import { setBackHandler } from '../backStack'
 import { acc } from '../accent'
 import { cleanName, MANAGER_NAME_MAX, normaliseName } from '../nameCase'
 
@@ -215,6 +216,12 @@ export default function NewGame() {
     if (challengeId && step === 2) { setChallengeId(null); setClubId(null); setLeagueIdx(null); setStep(0); return }
     setStep(step - 1)
   }
+  // the phone's Back is this wizard's own back arrow until its first step
+  useEffect(() => setBackHandler(() => {
+    if (step === 0) return false
+    prev()
+    return true
+  }))
 
   const squad = club ? squads.get(club.id) ?? club.players : []
   const starPlayer = [...squad].sort((a, b) => b.q - a.q)[0] ?? null
