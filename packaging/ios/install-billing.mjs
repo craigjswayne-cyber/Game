@@ -75,6 +75,24 @@ if (s.includes('PhaseBilling.swift in Sources')) {
   console.log('    added PhaseBilling.swift, PhaseBilling.m and Products.storekit to the App target')
 }
 
+// THE PRIVACY MANIFEST (2.0.2, HSMS-07), into Copy Bundle Resources. Left alone
+// if the project already names one, however it got there.
+if (s.includes('PrivacyInfo.xcprivacy')) {
+  console.log('    the privacy manifest is already in the project')
+} else {
+  const ref = 'DEADBEEF0000000000000005', build = 'DEADBEEF0000000000000015'
+  const after = (re, lines) => {
+    const m = s.match(re)
+    if (!m) { console.error('!! could not add PrivacyInfo.xcprivacy - add it to the App target by hand'); process.exit(1) }
+    s = s.replace(m[1], () => m[1] + lines)
+  }
+  after(/(\/\* Begin PBXBuildFile section \*\/\n)/, `\t\t${build} /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = ${ref} /* PrivacyInfo.xcprivacy */; };\n`)
+  after(/(\/\* Begin PBXFileReference section \*\/\n)/, `\t\t${ref} /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };\n`)
+  after(/(\/\* App \*\/ = \{\n\t\t\tisa = PBXGroup;\n\t\t\tchildren = \(\n)/, `\t\t\t\t${ref} /* PrivacyInfo.xcprivacy */,\n`)
+  after(/(isa = PBXResourcesBuildPhase;\n\t\t\tbuildActionMask = 2147483647;\n\t\t\tfiles = \(\n)/, `\t\t\t\t${build} /* PrivacyInfo.xcprivacy in Resources */,\n`)
+  console.log('    added PrivacyInfo.xcprivacy to the App target')
+}
+
 // the bridging header, in every build configuration that names the app bundle
 // (whatever the bundle id: it moved for the work account in 1.9.5)
 if (s.includes('SWIFT_OBJC_BRIDGING_HEADER')) {
@@ -100,7 +118,7 @@ if (opens !== closes || parens !== 0) {
   console.error(`!! the project file no longer balances (${opens} { vs ${closes} }, ${parens} unclosed parens) - restore it with: npx cap add ios`)
   process.exit(1)
 }
-for (const need of ['PhaseBilling.swift in Sources', 'PhaseBilling.m in Sources', 'Products.storekit in Resources', 'SWIFT_OBJC_BRIDGING_HEADER']) {
+for (const need of ['PhaseBilling.swift in Sources', 'PhaseBilling.m in Sources', 'Products.storekit in Resources', 'PrivacyInfo.xcprivacy', 'SWIFT_OBJC_BRIDGING_HEADER']) {
   if (!check.includes(need)) { console.error(`!! ${need} did not take`); process.exit(1) }
 }
 console.log('    the App target now compiles the purchase bridge')

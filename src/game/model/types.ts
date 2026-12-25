@@ -1292,6 +1292,9 @@ export interface PendingDeal {
 }
 
 export interface GameState {
+  /** Stamps of the last few paid credits spent in this career, so a spend the
+   *  app was killed during can be checked (2.0.2, HSMS-09; ui/purchase.ts). */
+  spends?: number[]
   seed: number
   /** Which game this career is in: the men's world or the women's.
    *

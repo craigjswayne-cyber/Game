@@ -168,6 +168,13 @@ public class PhaseBilling extends Plugin implements PurchasesUpdatedListener {
             }
             @Override public void onBillingServiceDisconnected() {
                 Log.w(TAG, "billing service disconnected; will reconnect on the next call");
+                // if this arrives instead of the setup answer, nothing else
+                // would ever clear `connecting` and every later call would
+                // queue for good (2.0.2, HSMS-11)
+                List<Ready> run;
+                synchronized (waiting) { connecting = false; run = new ArrayList<>(waiting); waiting.clear(); }
+                if (!run.isEmpty()) setupCode = BillingClient.BillingResponseCode.SERVICE_UNAVAILABLE;
+                for (Ready w : run) w.run(false);
             }
         });
     }

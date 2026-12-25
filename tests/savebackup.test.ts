@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { newGame } from '../src/game/newgame'
-import { _rawKeysForProbe, _rawPutForProbe, deleteSave, listSaves, loadGame, saveGame } from '../src/game/save'
+import { _rawKeysForProbe, _rawPutForProbe, deleteSave, listSaves, loadGame, putResume, saveGame } from '../src/game/save'
 
 describe('save backup', () => {
   it('keeps a spare copy from the first save of the session', async () => {
@@ -31,5 +31,13 @@ describe('save backup', () => {
     await deleteSave('bslot')
     const keys = await _rawKeysForProbe()
     expect(keys.filter(k => k.startsWith('bslot'))).toEqual([])
+  })
+
+  it('deleting a save drops the big half of a match in progress and keeps the small record', async () => {
+    await putResume('lslot', { v: 1, pre: { big: true }, cmds: [] }, true)
+    await deleteSave('lslot')
+    const keys = await _rawKeysForProbe()
+    expect(keys).not.toContain('lslot::live.pre')
+    expect(keys).toContain('lslot::live')
   })
 })

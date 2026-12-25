@@ -246,6 +246,9 @@
         // the UMP SDK says whether this player must be able to reopen their
         // choices (EEA, UK); the game shows a Settings button only then
         privacyRequired = !!(info && info.privacyOptionsRequirementStatus === 'REQUIRED')
+        consentAsked = true
+        // remembered, so the button stays for somebody who has since bought Pro
+        try { localStorage.setItem('rm-adpriv', privacyRequired ? '1' : '0') } catch (e) {}
         if (info && !info.canRequestAds && info.isConsentFormAvailable) {
           try {
             info = await openConsentForm(ad)
@@ -305,6 +308,8 @@
   var q = Promise.resolve()
   function enqueue(job) { q = q.then(job, job).catch(function () {}); return q }
   var privacyRequired = false
+  try { privacyRequired = localStorage.getItem('rm-adpriv') === '1' } catch (e) {}
+  var consentAsked = false
   var wantedEl = null, wantedPlace = null, created = null /* place the live banner was made for */, visible = false
   // the height of the last banner that really drew, while it is worth holding
   // room for (see holding); 0 once a banner failed or the bridge gave up
@@ -347,7 +352,10 @@
     '.celebrate-veil',  // the trophy moment
     '.sack-veil',       // the sack
     '.ft-stamp',        // full time
-    '.crash'            // the crash screen
+    '.crash',           // the crash screen
+    '.nat-unveil',      // the national coach's unveiling (2.0.2, HSMS-01)
+    '.career-over',     // the end of a career
+    '.intro'            // the opening titles
   ].join(', ')
   function veiled() { return !!document.querySelector(VEILS) }
 
@@ -558,8 +566,11 @@
     showPrivacyOptions: async function () {
       var ad = plugin()
       if (!ad || typeof ad.showPrivacyOptionsForm !== 'function') return false
-      try { await ad.showPrivacyOptionsForm(); log('privacy options form shown'); return true }
-      catch (e) { log('privacy options form failed:', e && e.message || e); return false }
+      try {
+        // Google's SDK wants the consent info first in each launch
+        if (!consentAsked) { await ad.requestConsentInfo(); consentAsked = true }
+        await ad.showPrivacyOptionsForm(); log('privacy options form shown'); return true
+      } catch (e) { log('privacy options form failed:', e && e.message || e); return false }
     },
     // for the probe and for a debugging session on a device: never read by the game
     __state: function () { return { created: created, visible: visible, wanted: wantedPlace, spotsToday: spotsToday(), cap: REWARDED_CAP, lastFail: lastFail, why: why } }
@@ -573,7 +584,17 @@
   // seconds, and asks for consent as soon as it can; Google's form only
   // appears when consent is actually needed, so a returning player sees
   // nothing. The rewarded spot is fetched once that has answered.
-  var waited = 0
+  // PRO SEES NO ADVERT, SO NOTHING IS ASKED (2.0.2, HSMS-03). No consent
+  // form, no tracking prompt, no SDK for somebody who has bought Pro. The game
+  // never mounts a banner or calls for a spot for him, so launch is the only
+  // place to stop; a refunded Pro is asked at his first advert.
+  function isPro() {
+    try {
+      var owned = (localStorage.getItem('rm-ent') || '').split(',')
+      return owned.indexOf('phase.supporter') >= 0 || owned.indexOf('phase.supporter.intro') >= 0 || owned.indexOf('supporter') >= 0
+    } catch (e) { return false }
+  }
+  var waited = 0, restoreWaited = 0
   function atLaunch() {
     if (typeof C.registerPlugin !== 'function' && !(C.Plugins && C.Plugins.AdMob)) {
       waited += 500
@@ -581,6 +602,10 @@
       else log('the plugin never became reachable at launch - consent waits for the first advert')
       return
     }
+    // A REINSTALL: the receipt comes back from the store, not from this phone,
+    // so wait for the game's restore (main.tsx), ten seconds at most
+    if (w.__phaseRestore === 'pending' && restoreWaited < 10000) { restoreWaited += 500; setTimeout(atLaunch, 500); return }
+    if (isPro()) { log('Pro - no consent form and no adverts'); why = 'Pro - no adverts'; return }
     // no spot fetched on a day the cap is already reached (adsprobe)
     ready().then(function (okd) { if (okd && ids.rewarded && spotsToday() < REWARDED_CAP) prime() })
   }

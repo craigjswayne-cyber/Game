@@ -1927,17 +1927,30 @@ export function readImport(txt: string): GameState | null {
   return isPlayable(g) ? g : null
 }
 
+/** What a slot gave back (2.0.2, HSMS-04): the career, or why there is none.
+ *  'spare' is an earlier copy opened in place of a damaged save. */
+export type Opened =
+  | { from: 'main'; game: GameState }
+  | { from: 'spare'; game: GameState; spareAt: number }
+  | { from: 'damaged' | 'empty'; game: null }
+
 export async function loadGame(slot: string): Promise<GameState | null> {
+  return (await openSave(slot)).game
+}
+
+export async function openSave(slot: string): Promise<Opened> {
   const db = await openDb()
   const rec = await readKey(db, slot)
-  if (!rec) return null
+  if (!rec) return { from: 'empty', game: null }
   const healed = heal(rec)
-  if (healed) return healed
+  if (healed) return { from: 'main', game: healed }
   // a file too damaged even to heal no longer just reads as an empty slot
   // (1.9.3): it is set aside, and the session's spare copy is tried instead
   await setAside(db, slot, rec)
   const bak = await readKey(db, bakKey(slot)).catch(() => null)
-  return bak ? heal(bak) : null
+  const spare = bak ? heal(bak) : null
+  if (!spare) return { from: 'damaged', game: null }
+  return { from: 'spare', game: spare, spareAt: (bak as { savedAt?: number }).savedAt ?? 0 }
 }
 
 /** Where a slot's label lives beside it (1.9.1, listSaves). */
@@ -1954,6 +1967,18 @@ const metaKey = (slot: string) => `${slot}::meta`
  * label is written so the next listing is cheap.
  */
 export async function listSaves(): Promise<SaveMeta[]> {
+  // A LIST THAT CANNOT BE READ IS NOT AN EMPTY ONE (2.0.2, HSMS-02): this
+  // rejects, and the connection that failed is dropped so a retry opens a
+  // fresh one (WebKit's "connection to Indexed Database server lost").
+  try {
+    return await readList()
+  } catch (e) {
+    dbOpen = null
+    throw e
+  }
+}
+
+async function readList(): Promise<SaveMeta[]> {
   const db = await openDb()
   const keys = await new Promise<string[]>((resolve, reject) => {
     const req = db.transaction(STORE, 'readonly').objectStore(STORE).getAllKeys()
@@ -2006,6 +2031,9 @@ export async function deleteSave(slot: string): Promise<void> {
     tx.objectStore(STORE).delete(metaKey(slot))
     tx.objectStore(STORE).delete(bakKey(slot))
     tx.objectStore(STORE).delete(corruptKey(slot))
+    // the 7MB half of any match left in progress goes too (2.0.2, HSMS-05).
+    // The short record stays: a copy exported mid-match is still held to it.
+    tx.objectStore(STORE).delete(preKey(slot))
     backedUp.delete(slot)
     tx.oncomplete = () => { resolve() }
     tx.onerror = () => { reject(tx.error) }

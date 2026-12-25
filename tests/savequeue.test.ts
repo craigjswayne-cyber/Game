@@ -24,6 +24,7 @@ vi.mock('../src/game/save', async (importOriginal) => {
 })
 
 import { useStore } from '../src/store'
+import { saveQueue } from '../src/store/saveQueue'
 import { loadGame, saveGame } from '../src/game/save'
 import { newGame } from '../src/game/newgame'
 
@@ -120,5 +121,19 @@ describe('save queue', () => {
     expect(await st.getState().persistNow()).toBe(true)
     expect(st.getState().saveFail).toBe(0)
     expect((await loadGame(SLOT))?.managerName).toBe('Full disk')
+  })
+
+  it('a failed write is tried again when the app goes to the background', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    writes.mockRejectedValueOnce(new Error('QuotaExceededError'))
+    st.getState().game!.managerName = 'Retry on the way out'
+    st.getState().touch()
+    expect(await st.getState().persistNow()).toBe(false)
+    spy.mockRestore()
+    writes.mockClear()
+    saveQueue.flushSync()
+    await idle(100)
+    expect(writes).toHaveBeenCalledTimes(1)
+    expect((await loadGame(SLOT))?.managerName).toBe('Retry on the way out')
   })
 })
