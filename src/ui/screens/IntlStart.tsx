@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useStore } from '../../store'
 import { t } from '../../game/i18n'
 import { PINNACLE_SKU, buyOwnable, hasEntitlement, saveSlotLimit } from '../../game/monetise'

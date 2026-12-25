@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { R2 } from '../../game/release2'
 import { useStore } from '../../store'
-import { deleteSave, listSaves, loadGame, readImport, saveGame, type SaveMeta } from '../../game/save'
+import { deleteSave, listSaves, openSave, readImport, saveGame, type SaveMeta } from '../../game/save'
 import { seasonLabel, weekDate } from '../../game/model'
 import { dayDate, type DayIndex } from '../../game/days'
 import { SectionTitle } from '../components'
@@ -119,6 +119,21 @@ export function SavesUnread({ onRetry }: { onRetry: () => void }) {
   )
 }
 
+/** Open a slot from a Load button. Answers with the line to show when there is
+ *  nothing to open (2.0.2, HSMS-04: it used to be a dead tap). */
+export async function openSlot(slot: string, keepPlace = false): Promise<string | null> {
+  try {
+    const o = await openSave(slot)
+    if (!o.game) return t(o.from === 'damaged' ? 'world.svDamaged' : 'world.svListFail')
+    useStore.getState().setGame(o.game, slot, keepPlace)
+    if (o.from === 'spare') useStore.setState({ spareFrom: o.spareAt })
+    return null
+  } catch (e) {
+    console.error('save could not be read', e)
+    return t('world.svListFail')
+  }
+}
+
 /** Game Status: multi-slot save & load, FM style. */
 export default function Saves() {
   const game = useStore(s => s.game)!
@@ -164,11 +179,7 @@ export default function Saves() {
   }
 
   const doLoad = async (slot: string) => {
-    const g = await loadGame(slot)
-    if (g) {
-      setGame(g, slot)
-      setMsg(null)
-    }
+    setMsg(await openSlot(slot))
   }
 
   const doDelete = async (slot: string) => {

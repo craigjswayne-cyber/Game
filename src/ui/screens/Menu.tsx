@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useStore } from '../../store'
 import { PINNACLE_SKU, hasEntitlement, tillOpen } from '../../game/monetise'
-import { loadGame, deleteSave, peekResumes, type SaveMeta } from '../../game/save'
+import { deleteSave, peekResumes, type SaveMeta } from '../../game/save'
 import type { LiveStamp } from '../../game/resume'
 import { seasonLabel } from '../../game/model'
 import { LANGS, t } from '../../game/i18n'
-import { DeleteConfirm, SavesUnread, useSaveList } from './Saves'
+import { DeleteConfirm, SavesUnread, openSlot, useSaveList } from './Saves'
 import { BrandMark, StudioMark } from '../components'
 import logoArt from '../phase-logo.webp'
 import { R2 } from '../../game/release2'
@@ -13,7 +13,6 @@ import { dismiss, dismissed, isAndroidShell } from '../../game/shell'
 
 export default function Menu() {
   const go = useStore(s => s.go)
-  const setGame = useStore(s => s.setGame)
   const lang = useStore(s => s.lang)
   const supporter = useStore(s => s.supporter)
   const setLang = useStore(s => s.setLang)
@@ -21,6 +20,7 @@ export default function Menu() {
   const saves = listed ?? []
   const [showLoad, setShowLoad] = useState(false)
   const [, redraw] = useState(0)
+  const [loadMsg, setLoadMsg] = useState<string | null>(null)
   const [confirmDel, setConfirmDel] = useState<string | null>(null)
 
   // THE MATCH STILL GOING (1.8.2). A career left mid-match has that match
@@ -33,8 +33,7 @@ export default function Menu() {
     && l.rec.season === m.season && l.rec.week === m.week && !!l.rec.opp)?.rec.opp
 
   const load = async (slot: string, keepPlace = false) => {
-    const g = await loadGame(slot)
-    if (g) setGame(g, slot, keepPlace)
+    setLoadMsg(await openSlot(slot, keepPlace))
   }
 
   return (
@@ -65,6 +64,7 @@ export default function Menu() {
       <hr className="rules" />
       <div className="menu-btns">
         {failed && <SavesUnread onRetry={() => void refresh()} />}
+        {loadMsg && <div className="card" role="alert" data-sv-loadmsg><div className="meta" style={{ fontWeight: 600 }}>{loadMsg}</div></div>}
         {(() => {
           // One tap back into the most recent save, landing on the screen it was
           // left on. Opening the game asks this question rather than answering it:

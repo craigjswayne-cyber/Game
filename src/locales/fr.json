@@ -4184,6 +4184,8 @@
     "svSlotImportedN": "Carrière importée {n}",
     "svUnreadable": "Impossible de lire ce fichier. Est-ce bien une sauvegarde PHASE : Rugby Manager ?",
     "svListFail": "Impossible de lire vos carrières sauvegardées : rien n'a été modifié. Réessayez, ou fermez le jeu et rouvrez-le.",
+    "svDamaged": "Cette sauvegarde est endommagée et n'a pas pu être ouverte. Elle n'a pas été supprimée.",
+    "svSpare": "La dernière sauvegarde était endommagée : une copie plus ancienne, enregistrée le {when}, a été ouverte.",
     "jbOffered": "{club} vous veut. L'offre est sur cette page : à vous de l'accepter ou de la refuser.",
     "jbOfferHead": "{club} vous propose le poste",
     "jbOfferBody": "{club}, {stadium}, avec un budget transferts de {budget}. Refusez et ils nommeront quelqu'un d'autre.",

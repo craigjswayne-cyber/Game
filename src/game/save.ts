@@ -1920,17 +1920,30 @@ export function readImport(txt: string): GameState | null {
   return isPlayable(g) ? g : null
 }
 
+/** What a slot gave back (2.0.2, HSMS-04): the career, or why there is none.
+ *  'spare' is an earlier copy opened in place of a damaged save. */
+export type Opened =
+  | { from: 'main'; game: GameState }
+  | { from: 'spare'; game: GameState; spareAt: number }
+  | { from: 'damaged' | 'empty'; game: null }
+
 export async function loadGame(slot: string): Promise<GameState | null> {
+  return (await openSave(slot)).game
+}
+
+export async function openSave(slot: string): Promise<Opened> {
   const db = await openDb()
   const rec = await readKey(db, slot)
-  if (!rec) return null
+  if (!rec) return { from: 'empty', game: null }
   const healed = heal(rec)
-  if (healed) return healed
+  if (healed) return { from: 'main', game: healed }
   // a file too damaged even to heal no longer just reads as an empty slot
   // (1.9.3): it is set aside, and the session's spare copy is tried instead
   await setAside(db, slot, rec)
   const bak = await readKey(db, bakKey(slot)).catch(() => null)
-  return bak ? heal(bak) : null
+  const spare = bak ? heal(bak) : null
+  if (!spare) return { from: 'damaged', game: null }
+  return { from: 'spare', game: spare, spareAt: (bak as { savedAt?: number }).savedAt ?? 0 }
 }
 
 /** Where a slot's label lives beside it (1.9.1, listSaves). */

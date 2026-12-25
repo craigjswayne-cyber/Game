@@ -9,7 +9,7 @@ import type { NavEntry } from '../store/types'
 import { setSplitPlayer } from '../store/slices/nav'
 import { celebrationHeadline, celebrationSub, seasonLabel } from '../game/model'
 import { nationName } from '../game/nations'
-import { t } from '../game/i18n'
+import { localeTag, t } from '../game/i18n'
 import { dayLine, inInbox, nextStep } from '../game/days'
 import { continueHold } from '../game/desk'
 import { natSquadHold } from '../game/country'
@@ -191,6 +191,21 @@ function SaveWarning() {
   )
 }
 
+/** A damaged save was opened from its earlier copy: say so, once, rather
+ *  than let an older week pass for the latest (2.0.2, HSMS-04). */
+function SpareNote() {
+  const at = useStore(s => s.spareFrom)
+  if (at == null) return null
+  return (
+    <div className="save-warn" role="alert" data-sv-spare>
+      <div>{t('world.svSpare', { when: at ? new Date(at).toLocaleString(localeTag()) : '?' })}</div>
+      <div className="save-warn-btns">
+        <button className="btn tiny ghost" onClick={() => useStore.setState({ spareFrom: null })}>{t('common.hide')}</button>
+      </div>
+    </div>
+  )
+}
+
 /** A week that threw on the way through (store.settleWeek): the career has
  *  been put back to its last save, or, if that failed too, it is being held
  *  unsaved so nothing half-turned overwrites anything. */
@@ -330,6 +345,7 @@ function Overlays() {
   return (
     <>
       <SaveWarning />
+      <SpareNote />
       <WeekWarning />
       <TurningVeil />
       <Tutorial />

@@ -4091,6 +4091,8 @@
   "svSlotImportedN": "Ingevoerde loopbaan {n}",
   "svUnreadable": "Kon nie daardie lêer lees nie. Is dit 'n PHASE: Rugby Manager-stoorlêer?",
   "svListFail": "Jou gestoorde loopbane kon nie gelees word nie, so niks is verander nie. Probeer weer, of maak die speletjie toe en weer oop.",
+  "svDamaged": "Hierdie stoorlêer is beskadig en kon nie oopgemaak word nie. Dit is nie uitgevee nie.",
+  "svSpare": "Die jongste stoorlêer was beskadig, so 'n vroeëre kopie wat op {when} gestoor is, is oopgemaak.",
   "jbOffered": "{club} wil jou hê. Die aanbod is op hierdie bladsy, en dis joune om te vat of van die hand te wys.",
   "jbOfferHead": "{club} bied jou die pos aan",
   "jbOfferBody": "{club}, {stadium}, met 'n oordragbegroting van {budget}. Wys dit van die hand en hulle stel iemand anders aan.",

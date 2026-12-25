@@ -4120,6 +4120,8 @@
   "svSlotImportedN": "Carrera importada {n}",
   "svUnreadable": "No se pudo leer ese archivo. ¿Seguro que es una partida de PHASE: Rugby Manager?",
   "svListFail": "No se han podido leer tus carreras guardadas, así que no se ha cambiado nada. Inténtalo de nuevo o cierra el juego y vuelve a abrirlo.",
+  "svDamaged": "Esta partida guardada está dañada y no se ha podido abrir. No se ha borrado.",
+  "svSpare": "La última partida guardada estaba dañada, así que se ha abierto una copia anterior guardada el {when}.",
   "jbOffered": "{club} te quiere. La oferta está en esta página: tuya es la decisión de aceptarla o rechazarla.",
   "jbOfferHead": "{club} te ha ofrecido el puesto",
   "jbOfferBody": "{club}, {stadium}, con un presupuesto de fichajes de {budget}. Recházalo y nombrarán a otro.",
