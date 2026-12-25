@@ -220,6 +220,9 @@ export function frontRowCoverEnds(state: GameState, ctx: LiveCtx, s: SideCtx, id
   // or the side would have one more on the pitch than its cards allow.
   const cover = s.lineup[r.shirt]
   const coverSitting = r.swap && cover != null && cover !== id && s.binned.has(cover)
+  // THE COVER HAS BEEN SENT OFF: the carded man takes the shirt, and the man
+  // who made way stays off, or the side would have one more than its cards allow
+  const coverGone = r.swap && cover != null && cover !== id && !!s.sentOff?.has(cover)
   if (r.swap && p && !p.injury) {
     const cur = s.lineup[r.shirt]
     const seat = s.lineup.indexOf(id)
@@ -237,11 +240,12 @@ export function frontRowCoverEnds(state: GameState, ctx: LiveCtx, s: SideCtx, id
     // a later card on the same shirt is settled by this return: its man
     // off is still owed his place, but the shirt is spoken for
     for (const o of list) if (o.shirt === r.shirt) o.swap = false
-    pushLine(state, ctx, min, 'SUB', s, 'comm.frontRowBinBack',
+    if (coverGone) pushLine(state, ctx, min, 'SUB', s, 'comm.binBack', { player: p.name, team: teamShort(state, s.teamId) }, id)
+    else pushLine(state, ctx, min, 'SUB', s, 'comm.frontRowBinBack',
       { team: teamShort(state, s.teamId), lost: p.name, on: cur != null ? state.players[cur]?.name ?? '' : '', player: nom?.name ?? '' }, id)
   }
   if (coverSitting) list.push({ binned: cover!, on: cover!, off: r.off, shirt: r.shirt, swap: false })
-  else if (nom && !nom.injury && s.lineup.slice(0, 15).includes(nom.id) && !s.binned.has(nom.id)) s.onPitch.add(nom.id)
+  else if (!coverGone && nom && !nom.injury && s.lineup.slice(0, 15).includes(nom.id) && !s.binned.has(nom.id)) s.onPitch.add(nom.id)
   return true
 }
 
@@ -275,7 +279,10 @@ export function frontRowCoverEnds(state: GameState, ctx: LiveCtx, s: SideCtx, id
  * foul play, so no injury qualifies for it.
  */
 export function checkFrontRow(state: GameState, ctx: LiveCtx, side: SideCtx, min: number, lost: Player, cause: 'red' | 'yellow' | 'injury' | 'hia', replaced = true) {
-  if (ctx.uncontested || !isFrontRower(lost)) return
+  if (!isFrontRower(lost)) return
+  // a sent-off front-rower never comes back, whoever stands in the shirt
+  if (cause === 'red') (side.sentOff ??= new Set()).add(lost.id)
+  if (ctx.uncontested) return
   // a card with the cover on the bench: the cover comes on and another man
   // makes way (frontRowCardCover); a front row still whole on the pitch
   // needs nothing; and only when neither holds is it uncontested
