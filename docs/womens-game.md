@@ -155,7 +155,7 @@ squads, and 4,211 in the built world once the academy and the squad fill are in.
 | League | Players | Real | Generated | Source |
 |---|---|---|---|---|
 | PWR | 399 | 399 | 0 | owner's spreadsheet, plus 7 from Bristol's own 2026/27 list (1.9.14; 5 sheet players there open as free agents) and 17 from the clubs' 2026-27 lists (1.9.16) |
-| Pacific (Aupiki + Super W) | 279 | 279 | 0 | owner's screenshots |
+| Pacific (Aupiki + Super W) | 278 | 278 | 0 | owner's screenshots |
 | Celtic Challenge | 185 | 185 | 0 | competition team pages |
 | Élite 1 | 354 | 297 | 57 | FFR workbook + three club pages (3 duplicate rows removed 18 Oct 2026) |
 | Élite 2 | 300 | 116 | 184 | FFR workbook (one club of ten) |
@@ -206,7 +206,7 @@ career. A pre-v1.5 save keeps its season number and gains a year on its label.
   real towns and grounds under the same renaming rules as the men's database
   (`docs/ip-rename-map.md`)
 - `src/data/leagues/w_pac.ts` — the women's Pacific Championship: Super Rugby
-  Aupiki and Super W in one nine-club table, 279 real players from the owner's
+  Aupiki and Super W in one nine-club table, 278 real players from the owner's
   screenshots. Eight players contracted in PWR are dropped from it, because a
   southern professional really does play both winters and a game season is not
   two hemispheres'
