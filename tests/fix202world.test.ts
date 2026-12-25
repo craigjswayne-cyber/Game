@@ -6,6 +6,7 @@ import { aiLoans } from '../src/game/ailoans'
 import { migrate } from '../src/game/save'
 import { capBill } from '../src/game/cap'
 import { mulberry32 } from '../src/game/rng'
+import { clauseActive } from '../src/game/commercial'
 import { generatePress } from '../src/game/media'
 
 describe('B2-01: a man on loan between AI clubs', () => {
@@ -78,5 +79,15 @@ describe('B2-05: a gazumped man does not always join the same club', () => {
     const all = [...got.values()].reduce((a, b) => a + b, 0)
     expect(Math.max(...got.values()) / all).toBeLessThan(0.2)
     expect(got.size).toBeGreaterThan(15)
+  })
+})
+
+describe('B2-06: silverware clauses', () => {
+  it('do not pay for a cup won at another club', () => {
+    const g = newGame('bath', 'Sponsor', 7)
+    g.mgr.trophies = [{ compId: 'prem', season: g.season, clubId: 'bristol' }]
+    expect(clauseActive(g, 'silverware')).toBe(false)
+    g.mgr.trophies = [{ compId: 'prem', season: g.season, clubId: 'bath' }]
+    expect(clauseActive(g, 'silverware')).toBe(true)
   })
 })
