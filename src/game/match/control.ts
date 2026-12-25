@@ -609,6 +609,13 @@ export function swapShirts(state: GameState, ctx: LiveCtx, aId: number, bId: num
   if (!mine.onPitch.has(aId) || !mine.onPitch.has(bId)) return t('touch.bothOnPitch')
   mine.lineup[ai] = bId
   mine.lineup[bi] = aId
+  // a front-row cover moved to another shirt is still the man who leaves when
+  // the bin ends (subs.ts frontRowCoverEnds)
+  for (const r of mine.frCover ?? []) {
+    if (r.shirt !== ai && r.shirt !== bi) continue
+    r.home ??= r.shirt
+    r.shirt = r.shirt === ai ? bi : ai
+  }
   // a switch after an undo would otherwise resurrect a stale record
   ctx.lastSub = null
   ctx.subStack = []

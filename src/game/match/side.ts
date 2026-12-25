@@ -422,8 +422,9 @@ export interface SideCtx {
    *  `off` makes way for him. When the binned man's ten minutes end he takes
    *  his shirt back, the replacement goes to the bench and `off` returns.
    *  `swap` false once another man's return has settled the shirt: only
-   *  `off` is owed his place back. */
-  frCover?: { binned: number; on: number; off: number; shirt: number; swap: boolean }[]
+   *  `off` is owed his place back. `home` is the front-row shirt, once the
+   *  manager has moved the cover out of it (swapShirts). */
+  frCover?: { binned: number; on: number; off: number; shirt: number; swap: boolean; home?: number }[]
   /** the men sent off who sit in a replacement's seat, because the
    *  replacement took the front-row shirt (frontRowCardCover): never cover */
   sentOff?: Set<number>

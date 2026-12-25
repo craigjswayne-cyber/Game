@@ -2,7 +2,7 @@
 // the head count and the man who leaves are right whatever happened to him.
 import { describe, expect, it } from 'vitest'
 import { newGame } from '../src/game/newgame'
-import { beginMatch, resolveDecision, stepTick } from '../src/game/matchEngine'
+import { beginMatch, resolveDecision, stepTick, swapShirts } from '../src/game/matchEngine'
 import { giveRed, giveYellow } from '../src/game/match/discipline'
 import { mulberry32 } from '../src/game/rng'
 
@@ -48,5 +48,14 @@ describe('front-row cover while the carded man sits', () => {
     expect(m.s.onPitch.size).toBe(15 - m.s.sent - m.s.short)
     expect(m.s.onPitch.has(m.hk.id)).toBe(true)
     expect(m.s.onPitch.has(m.nom)).toBe(false)
+  })
+
+  it('cover swapped with the winger: the cover leaves, not the winger', () => {
+    const m = run(x => { swapShirts(x.g, x.ctx, x.cover, x.wing) })
+    expect(m.s.onPitch.has(m.wing)).toBe(true)
+    expect(m.s.onPitch.has(m.cover)).toBe(false)
+    expect(m.s.onPitch.has(m.nom)).toBe(true)
+    expect(m.s.lineup[1]).toBe(m.hk.id)
+    expect(m.s.lineup[10]).toBe(m.wing)
   })
 })

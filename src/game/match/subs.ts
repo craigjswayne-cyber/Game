@@ -213,6 +213,14 @@ export function frontRowCoverEnds(state: GameState, ctx: LiveCtx, s: SideCtx, id
   list.splice(i, 1)
   const p = state.players[id]
   const nom = state.players[r.off]
+  // the manager moved the cover to another shirt (swapShirts): put the two men
+  // back first, so it is the cover who leaves and not whoever took his shirt
+  if (r.home != null && r.home !== r.shirt) {
+    const a = s.lineup[r.home]
+    s.lineup[r.home] = s.lineup[r.shirt]
+    s.lineup[r.shirt] = a
+    r.shirt = r.home
+  }
   // THE COVER IS IN THE BIN HIMSELF: the replacement hooker took a card of
   // his own while he wore the shirt (frontrowcardprobe, after 1.8.16 gave the
   // TMO and the professional foul cards of their own). The man who made way
