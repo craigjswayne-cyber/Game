@@ -20,7 +20,7 @@ export function badgeOf(rep: number): { name: string; icon: string; color: strin
   if (rep >= 85) return { name: t('profile.badgePlatinum'), icon: 'badge', color: 'var(--info)', next: null, at: null }
   if (rep >= 70) return { name: t('profile.badgeGold'), icon: 'badge', color: 'var(--gold)', next: t('profile.nextPlatinum'), at: 85 }
   if (rep >= 55) return { name: t('profile.badgeSilver'), icon: 'badge', color: 'var(--text-secondary)', next: t('profile.nextGold'), at: 70 }
-  return { name: t('profile.badgeBronze'), icon: 'badge', color: 'var(--prop-tee-edge)', next: t('profile.nextSilver'), at: 55 }
+  return { name: t('profile.badgeBronze'), icon: 'badge', color: 'color-mix(in srgb, var(--prop-tee-edge) 65%, var(--text-primary))', next: t('profile.nextSilver'), at: 55 }
 }
 
 interface Speciality {

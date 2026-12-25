@@ -210,16 +210,16 @@
 }
 .spec-tile {
   display: flex; flex-direction: column; gap: 3px;
-  background: var(--surface-1);
-  border: 1.5px solid var(--border);
+  /* locked reads as locked by its empty dashed box and grey, not by fading:
+     at 55 percent the description was 2.3 to 3 to one */
+  border: 1.5px dashed var(--border-strong);
   border-radius: 9px;
   padding: 10px 11px;
-  opacity: .55;
   filter: grayscale(.8);
-
 }
-.spec-tile.on { opacity: 1; filter: none; border-color: var(--row-selected-border); }
-.spec-tile b { font-size: 0.8125rem; color: var(--text-primary); font-family: var(--sans); }
+.spec-tile.on { background: var(--surface-1); border-style: solid; filter: none; border-color: var(--row-selected-border); }
+.spec-tile b { font-size: 0.8125rem; color: var(--text-secondary); font-family: var(--sans); }
+.spec-tile.on b { color: var(--text-primary); }
 
 /* ================= Momentum bar & captain armband ================= */
 .momo-bar {
