@@ -59,6 +59,7 @@ export default function About() {
       <div className="card">
         <div className="fact-label">{t('about.unofficialLabel')}</div>
         <div className="meta">{t('about.unofficialBody')}</div>
+        <div className="meta" style={{ marginTop: 6 }}>{t('about.madeUp')}</div>
       </div>
 
       {/* the news partner (owner, 1.8.7): Ruck is the named source over the
