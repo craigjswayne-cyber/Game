@@ -466,9 +466,9 @@
 }
 .comm-line.cur { min-height: 54px; background: var(--surface-1); border-left-color: var(--border-strong); color: var(--text-primary); }
 .comm-line.cur.fresh { animation: comm-in .22s cubic-bezier(.25, .1, .25, 1) backwards; }
-.comm-line.old { opacity: .62; }
-.comm-line.old.a2 { opacity: .42; }
-.comm-line.old.a3 { opacity: .28; }
+/* older lines step back by colour, not by fading: at 62 to 28 percent they
+   read at 1.5 to 4.4 to one. The muted ink keeps 4.5 in every skin. */
+.comm-line.old { color: var(--text-muted); }
 /* a score is bold whether it is the current line or an old one: the weight
    (and the size) belong to the line, not to being current, or a line would
    re-wrap the moment it was demoted */
