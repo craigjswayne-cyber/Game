@@ -4,6 +4,7 @@ import { newGame } from '../src/game/newgame'
 import { agreeFee, signOnTerms } from '../src/game/ai'
 import { aiLoans } from '../src/game/ailoans'
 import { migrate } from '../src/game/save'
+import { capBill } from '../src/game/cap'
 
 describe('B2-01: a man on loan between AI clubs', () => {
   it('cannot be bought from the borrower', () => {
@@ -20,5 +21,15 @@ describe('B2-01: a man on loan between AI clubs', () => {
     const p = g.players[g.clubs.bath.players[0]]
     p.loanFrom = 'bristol'; p.loanShare = 0.5
     expect(migrate(g).players[p.id].loanFrom).toBeNull()
+  })
+})
+
+describe('B2-02: nobody starts over the salary cap', () => {
+  it.each(['toulouse', 'w:bristol'])('%s', id => {
+    const g = newGame(id, 'Cap', 1)
+    for (const c of Object.values(g.clubs)) {
+      const cap = c.leagueId ? g.caps?.[c.leagueId] : undefined
+      if (typeof cap === 'number') expect(capBill(g, c), c.id).toBeLessThanOrEqual(cap)
+    }
   })
 })
