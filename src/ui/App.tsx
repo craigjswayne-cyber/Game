@@ -180,7 +180,7 @@ function SaveWarning() {
   const msg = useStore(s => s.saveFailMsg)
   if (!fails) return null
   return (
-    <div className="save-warn">
+    <div className="save-warn" role="alert">
       <div>
         <b>{fails > 1 ? t('common.saveFailedN', { n: fails }) : t('common.saveFailed')}</b>{' '}
         {t('common.saveFailBody')} {msg ? <span className="save-warn-why">{msg}</span> : null}
