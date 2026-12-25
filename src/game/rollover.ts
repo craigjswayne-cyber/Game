@@ -331,7 +331,7 @@ export function rebuildSeason(state: GameState) {
   // one button starts the campaign. Engine careers never read it.
   if (!state.unemployed) state.annual = { season: state.season - 1 }
 
-  state.news.push({
+  if (!state.unemployed) state.news.push({
     id: state.nextId++, week: 1, season: state.season, type: 'board', read: false,
     subject: `The ${seasonLabel(state.season)} season begins`,
     body: `Pre-season is over. Your transfer budget has been set at ${fmtMoney(state.clubs[state.userClubId].budget)}. Bring us silverware.`,

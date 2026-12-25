@@ -5,7 +5,7 @@ import { assignPersonality, deriveAttrs, nextPid, playerValue } from '../attribu
 import { intakePicks } from '../devnews'
 import { genderOf } from '../gender'
 import { identityIntakeBonus } from '../identity'
-import { emptyStats, facLevel, type GameState, type Player, type Pos } from '../model'
+import { isMyClub, emptyStats, facLevel, type GameState, type Player, type Pos } from '../model'
 import { clubSurnames, nationByCode, regenName, worldNames } from '../nations'
 import { clamp, pick, type Rng } from '../rng'
 import { scoutPa } from '../scout'
@@ -68,7 +68,8 @@ const paStars = (pa: number) => pa >= 88 ? 5 : pa >= 80 ? 4 : pa >= 71 ? 3 : pa 
 export function youthIntake(state: GameState, rng: Rng) {
   // the user's class was fixed at the week-30 preview - deliver it verbatim,
   // with the report card the plain arrival note never was
-  const userClub = state.clubs[state.userClubId]
+  const userClub = isMyClub(state, state.userClubId) ? state.clubs[state.userClubId] : undefined
+  if (!userClub) state.intakeClass = null
   if (userClub) {
     const spec = state.intakeClass?.length ? state.intakeClass : rollIntakeClass(state, rng)
     const report: string[] = []
@@ -141,7 +142,7 @@ export function youthIntake(state: GameState, rng: Rng) {
   }
 
   for (const club of Object.values(state.clubs)) {
-    if (club.id === state.userClubId) continue
+    if (isMyClub(state, club.id)) continue
     const n = 2 + Math.floor(rng() * 3)
     for (let i = 0; i < n; i++) {
       const pos = pick(rng, YOUTH_POS)

@@ -5,7 +5,7 @@ import { aiPayRate } from '../aiecon'
 import { playerWage } from '../attributes'
 import { endSeasonJokers } from '../joker'
 import { rememberDeparture } from '../memory'
-import { absWeek, contractYear, fmtMoney, type Club, type GameState, type Player } from '../model'
+import { isMyClub, absWeek, contractYear, fmtMoney, type Club, type GameState, type Player } from '../model'
 import { clamp, type Rng } from '../rng'
 
 export function handleContracts(state: GameState, rng: Rng, rooms: Map<string, number>) {
@@ -41,12 +41,12 @@ export function handleContracts(state: GameState, rng: Rng, rooms: Map<string, n
     // paid it: he arrived on his old club's wage, and the arrival story
     // printed that instead. A save from before the figure was stored reads the
     // same quote again rather than leaving him on the old number.
-    if (to.id === state.userClubId) p.wage = pc.wage ?? preContractWage(p)
+    if (isMyClub(state, to.id)) p.wage = pc.wage ?? preContractWage(p)
     p.morale = clamp(p.morale + 1, 1, 10)
     p.transferListed = false
     p.debutPending = 'signing'
-    if (to.id === state.userClubId) { p.sc = 100; state.mgr.signings += 1 }
-    if (to.id === state.userClubId || from?.id === state.userClubId) {
+    if (isMyClub(state, to.id)) { p.sc = 100; state.mgr.signings += 1 }
+    if (isMyClub(state, to.id) || isMyClub(state, from?.id)) {
       freeMoves.push({ p, to, from })
     }
   }
@@ -105,7 +105,9 @@ export function handleContracts(state: GameState, rng: Rng, rooms: Map<string, n
       // the quiet AI renewal is on the same terms as the in-season one
       // (ai.ts aiRenewals, 1.8.3): at the rate the club can pay, and a board
       // that cannot pay keeps fewer of its dear men. The draw is unchanged.
-      const rate = club && p.clubId !== state.userClubId ? aiPayRate(state, club, rooms.get(club.id)) : 1
+      // out of work, the old club is run like any other (isMyClub)
+      const mine = isMyClub(state, p.clubId)
+      const rate = club && !mine ? aiPayRate(state, club, rooms.get(club.id)) : 1
       const dear = !!club && p.wage > (middles.get(club.id) ?? Infinity)
       // A CLUB KEEPS ITS BEST (1.9.21, feedback 8 Dec: an England fly-half a
       // free agent in season one). The coin was a half for everybody, so half
@@ -116,7 +118,7 @@ export function handleContracts(state: GameState, rng: Rng, rooms: Map<string, n
       // pay. Same draw, same place: only the odds moved.
       const key = !!club && (keyMen.get(club.id)?.has(p.id) || p.sq26 || (p.caps ?? 0) >= 5)
       const odds = key ? 0.9 * Math.max(0.7, rate) : 0.5 * (dear ? rate : 1)
-      if (p.clubId !== state.userClubId && rng() < odds) {
+      if (!mine && rng() < odds) {
         // quiet AI renewal
         p.contractEnds = state.season + 2
         p.wage = rate < 1 ? aiRenewalWage(p, rate) : playerWage(p.ca, p.age)
@@ -137,7 +139,7 @@ export function handleContracts(state: GameState, rng: Rng, rooms: Map<string, n
       // Who stays is still not random: it is the settled and unlisted, and the
       // happier he is the likelier he rolls. A man on the list or with his head
       // down was always leaving and still does.
-      const settled = p.clubId === state.userClubId && !p.transferListed && p.morale >= 3.5
+      const settled = mine && !p.transferListed && p.morale >= 3.5
       if (settled && rng() < 0.32 + Math.min(0.18, (p.morale - 3.5) * 0.04)) {
         p.contractEnds = state.season + 1
         p.wage = playerWage(p.ca, p.age)
@@ -145,7 +147,7 @@ export function handleContracts(state: GameState, rng: Rng, rooms: Map<string, n
         continue
       }
       club.players = club.players.filter(id => id !== p.id)
-      if (p.clubId === state.userClubId) { freed.push(p); rememberDeparture(state, p, 'let-go', state.userClubId) }
+      if (mine) { freed.push(p); rememberDeparture(state, p, 'let-go', state.userClubId) }
       p.clubId = null
       p.transferListed = false
     }

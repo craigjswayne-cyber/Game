@@ -8,7 +8,7 @@ import { COE_MEAN, learning, tempoF } from '../devproject'
 import { genderOf } from '../gender'
 import { rememberDeparture } from '../memory'
 import { mentorBond, mentorBoost, pairWeeks } from '../mentoring'
-import { BASE_YEAR, careerRows, emptyStats, fmtMoney, type GameState, type Player } from '../model'
+import { isMyClub, BASE_YEAR, careerRows, emptyStats, fmtMoney, type GameState, type Player } from '../model'
 import { clubSurnames, regenName, worldNames } from '../nations'
 import { clamp, mulberry32, type Rng } from '../rng'
 import { activePlan } from '../season/training'
@@ -209,7 +209,7 @@ export function agePlayers(state: GameState, rng: Rng, rooms?: Map<string, numbe
     // a hand-demoted senior is not an academy prospect: the sweep below would
     // release him at 21+ for nothing, or "graduate" him onto a repriced deal
     if (p.demoted) continue
-    if (p.clubId === state.userClubId) {
+    if (isMyClub(state, p.clubId)) {
       if (p.age >= 21) {
         const c = state.clubs[p.clubId]
         if (c) c.players = c.players.filter(id => id !== p.id)
@@ -276,7 +276,7 @@ export function agePlayers(state: GameState, rng: Rng, rooms?: Map<string, numbe
     })
   }
 
-  const userRetirees = retirees.filter(p => p.clubId === state.userClubId)
+  const userRetirees = retirees.filter(p => isMyClub(state, p.clubId))
   // the induction class arrives together, so it is announced together: four
   // separate plaque notices were four of the fourteen items in a final week
   // that already carries the season review, the awards and the play-offs
@@ -313,7 +313,7 @@ export function agePlayers(state: GameState, rng: Rng, rooms?: Map<string, numbe
   }
   if (inductees.length) {
     const line = (i: typeof inductees[0]) => `${i.p.name} (${i.p.pos}, ${i.apps} apps, ${i.tries} tries, ${i.pts} pts)`
-    const mine = inductees.filter(i => i.p.clubId === state.userClubId)
+    const mine = inductees.filter(i => isMyClub(state, i.p.clubId))
     const one = inductees.length === 1
     state.news.push({
       id: state.nextId++, week: state.week, season: state.season, type: 'award', read: false,
@@ -376,12 +376,12 @@ export function agePlayers(state: GameState, rng: Rng, rooms?: Map<string, numbe
         wage: 650, contractEnds: state.season + 3,
         value: 0, stats: emptyStats(), career: [], transferListed: false, youth: true, acad: true,
         pers: assignPersonality(rng, a),
-        sc: clubId === state.userClubId ? 100 : 15,
+        sc: isMyClub(state, clubId) ? 100 : 15,
       }
       heir.value = playerValue(heir.ca, heir.age, heir.pa, heir.pos, undefined, undefined, heir.caps)
       state.players[heir.id] = heir
       club.players.push(heir.id)
-      if (clubId === state.userClubId) {
+      if (isMyClub(state, clubId)) {
         heirBuzz.push({ heir, last: p.name.split(' ').slice(-1)[0], player: p.name })
       }
     }

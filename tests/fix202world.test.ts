@@ -7,6 +7,9 @@ import { migrate } from '../src/game/save'
 import { capBill } from '../src/game/cap'
 import { mulberry32 } from '../src/game/rng'
 import { clauseActive } from '../src/game/commercial'
+import { handleContracts } from '../src/game/rollover/contracts'
+import { youthIntake } from '../src/game/rollover/intake'
+import { invinciblesCheck } from '../src/game/rollover/awards'
 import { generatePress } from '../src/game/media'
 
 describe('B2-01: a man on loan between AI clubs', () => {
@@ -89,5 +92,44 @@ describe('B2-06: silverware clauses', () => {
     expect(clauseActive(g, 'silverware')).toBe(false)
     g.mgr.trophies = [{ compId: 'prem', season: g.season, clubId: 'bath' }]
     expect(clauseActive(g, 'silverware')).toBe(true)
+  })
+})
+
+describe('CAR-01, CAR-02: out of work, the old club is run like any other', () => {
+  it('keeps its stars and sends no paperwork', () => {
+    const g = newGame('bath', 'Sacked', 31)
+    g.unemployed = true
+    const best = g.clubs.bath.players.map(id => g.players[id]).filter(p => !p.acad).sort((a, b) => b.ca - a.ca).slice(0, 10)
+    for (const p of best) p.contractEnds = g.season
+    const before = g.news.length
+    handleContracts(g, () => 0.6, new Map())
+    youthIntake(g, mulberry32(1))
+    for (const p of best) expect(p.clubId, p.name).toBe('bath')
+    expect(g.news.slice(before).map(n => n.k)).not.toEqual(expect.arrayContaining(['news.contractsExpired']))
+    expect(g.news.slice(before).map(n => n.k)).not.toContain('news.intakeDay')
+  })
+})
+
+describe('CAR-03: a marquee man who leaves on a free gives his slot back', () => {
+  it('at the rollover, and on load for a career already stuck', () => {
+    const g = newGame('bath', 'Marquee', 31)
+    const p = g.players[g.clubs.bath.marquee![0]]
+    p.contractEnds = g.season
+    p.morale = 1
+    handleContracts(g, () => 0.99, new Map())
+    expect(p.clubId).not.toBe('bath')
+    expect(g.clubs.bath.marquee).not.toContain(p.id)
+    g.clubs.bath.marquee = [p.id]
+    expect(migrate(g).clubs.bath.marquee).toEqual([])
+  })
+})
+
+describe('P-01: a sacked manager has no Invincibles', () => {
+  it('for the club that sacked him', () => {
+    const g = newGame('bath', 'Sacked', 31)
+    g.unemployed = true
+    g.fixtures = Array.from({ length: 20 }, (_, i) => ({ id: i, compId: 'prem', week: i + 1, homeId: 'bath', awayId: 'bristol', played: true, homeScore: 30, awayScore: 3 }) as never)
+    invinciblesCheck(g)
+    expect(g.celebration ?? null).toBeNull()
   })
 })
