@@ -69,11 +69,16 @@ try {
  * rather than law. StoreKit is tried after the Play handshake has settled,
  * which also gives Capacitor's own runtime a tick to register its plugins.
  */
+// the advert bridge (packaging/shell) waits on this before asking anything, so a
+// reinstalled Pro is known first (2.0.2, HSMS-03)
+const shellFlags = globalThis as { __phaseRestore?: 'pending' | 'done' }
+shellFlags.__phaseRestore = 'pending'
 void attachPlayBilling()
   .then(attached => attached || attachStoreKit())
   .then(() => { watchPurchases(); return restore() })
   .then(changed => { if (changed) useStore.getState().claimSupporter() })
   .catch(() => { /* no store, no bridge, nothing to restore */ })
+  .finally(() => { shellFlags.__phaseRestore = 'done' })
 
 /**
  * PURCHASES THAT LAND WHILE THE GAME IS OPEN (1.8.18).
