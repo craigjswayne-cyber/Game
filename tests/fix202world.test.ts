@@ -11,6 +11,8 @@ import { handleContracts } from '../src/game/rollover/contracts'
 import { youthIntake } from '../src/game/rollover/intake'
 import { invinciblesCheck } from '../src/game/rollover/awards'
 import { triedThisWeek } from '../src/game/gossip'
+import { rebuildSeason } from '../src/game/rollover'
+import { seniorsOf } from '../src/game/transferRules'
 import { generatePress } from '../src/game/media'
 
 describe('B2-01: a man on loan between AI clubs', () => {
@@ -141,5 +143,32 @@ describe('C1-05: a rift talked over last season', () => {
     expect(triedThisWeek({ ...g, week: 6, season: 1 }, { tried: 40, triedS: 0 })).toBe(false)
     expect(triedThisWeek({ ...g, week: 40, season: 1 }, { tried: 40, triedS: 0 })).toBe(false)
     expect(triedThisWeek({ ...g, week: 40, season: 1 }, { tried: 40, triedS: 1 })).toBe(true)
+  })
+})
+
+describe('G-04: a loan coming home does not leave an AI club over 46', () => {
+  it('trims after the loans return', () => {
+    const g = newGame('bath', 'Limit', 3)
+    const c = g.clubs.bristol
+    // forty-six seniors at home and one more five more out on loan
+    for (const other of Object.values(g.clubs)) {
+      if (other.id === 'bristol' || other.id === 'bath') continue
+      while (seniorsOf(g, c) < 51) {
+        const id = other.players.find(i => !g.players[i].acad && g.players[i].age > 24)
+        if (id == null || seniorsOf(g, other) <= 30) break
+        other.players = other.players.filter(i => i !== id)
+        c.players.push(id)
+        Object.assign(g.players[id], { clubId: 'bristol', contractEnds: g.season + 4 })
+      }
+    }
+    for (const i of c.players) if (!g.players[i].acad) Object.assign(g.players[i], { age: 24, contractEnds: g.season + 4 })
+    expect(seniorsOf(g, c)).toBe(51)
+    for (const lent of c.players.filter(i => !g.players[i].acad).slice(0, 5).map(i => g.players[i])) {
+      c.players = c.players.filter(i => i !== lent.id)
+      g.clubs.hartpury.players.push(lent.id)
+      Object.assign(lent, { clubId: 'hartpury', loanFrom: 'bristol' })
+    }
+    rebuildSeason(g)
+    expect(seniorsOf(g, c)).toBeLessThanOrEqual(46)
   })
 })
