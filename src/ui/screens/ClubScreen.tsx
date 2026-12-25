@@ -6,7 +6,7 @@ import { CHEM_SLOTS, careerRows, chemKey, chemTier, fmtMoney, grudgeReason, POS_
 import { Crest, FormPill, Jersey, Nat, PosBadge, SectionTitle, Stars } from '../components'
 import { nationName } from '../../game/nations'
 import { squadValue, starPlayerIds } from '../../game/analysis'
-import { activeFeuds, reconcileChance, reconcileFeud } from '../../game/gossip'
+import { activeFeuds, reconcileChance, reconcileFeud, triedThisWeek } from '../../game/gossip'
 import { mulberry32 } from '../../game/rng'
 import { knowledge, seenValue, shownCa } from '../../game/scout'
 import { dialLine, philosophyOf } from '../../game/philosophy'
@@ -478,7 +478,7 @@ export default function ClubScreen({ clubId }: { clubId: string }) {
                       const b = game.players[f.b]
                       if (!a || !b) return null
                       const pct = Math.round(reconcileChance(game, f) * 100)
-                      const asked = f.tried != null && game.week - f.tried < 1
+                      const asked = triedThisWeek(game, f)
                       return (
                         <div key={`${f.a}_${f.b}`} className="rift-row">
                           <div className="meta">

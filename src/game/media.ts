@@ -440,7 +440,7 @@ export function generatePress(state: GameState, rng: Rng) {
 
   // 2. THE CONTRACT STAND-OFF - a starter in his last season, past the winter
   if (state.week >= 20) {
-    const p = squad.find(q => q.contractEnds === state.season && xvIds.includes(q.id) && !q.onLoan && !askedThisSeason('press.standoffQ', q.id))
+    const p = squad.find(q => q.contractEnds === state.season && xvIds.includes(q.id) && !q.onLoan && !q.loanFrom && !askedThisSeason('press.standoffQ', q.id))
     if (p) {
       candidates.push(mk(state,
         { k: voice(32 + p.id, ['press.standoffQ1', 'press.standoffQ2']), v: { player: p.name } },
@@ -964,7 +964,7 @@ export function generatePress(state: GameState, rng: Rng) {
       const run = trailingRun(userResults(state)).n
       const pool: (() => PressItem | null)[] = []
       // a starter whose deal is up this season or next
-      const deal = squad.find(q => xvIds.includes(q.id) && !q.onLoan && q.contractEnds <= state.season + 1)
+      const deal = squad.find(q => xvIds.includes(q.id) && !q.onLoan && !q.loanFrom && q.contractEnds <= state.season + 1)
       if (deal) pool.push(() => mk(state,
         { k: voice(51 + deal.id, ['press.baroDealQ1', 'press.baroDealQ2']), v: { player: deal.name } },
         deal.id, [
@@ -1089,7 +1089,7 @@ export function generatePress(state: GameState, rng: Rng) {
 
   // a veteran on an expiring deal wants to know what happens next
   const fading = squad.filter(p => p.age >= 32 && p.contractEnds <= state.season &&
-    p.stats.apps >= 4 && !p.onLoan && !committed.has(p.id) &&
+    p.stats.apps >= 4 && !p.onLoan && !p.loanFrom && !committed.has(p.id) &&
     !askedRecently(state, p.id, 'deal') && state.week >= 20 && state.week <= 38)
   if (fading.length && rng() < 0.35) {
     const p = pick(rng, fading)

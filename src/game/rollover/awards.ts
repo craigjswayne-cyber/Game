@@ -279,7 +279,8 @@ export function challengeCheck(state: GameState) {
  *  a half-imported save cannot claim it. Exported for scripts/unbeatenprobe. */
 export function invinciblesCheck(state: GameState) {
   const club = state.clubs[state.userClubId]
-  if (!club) return
+  // sacked, userClubId still names the old club: its season is not his
+  if (!club || state.unemployed) return
   const mine = state.fixtures.filter(f =>
     f.played && f.compId !== 'fr' && (f.homeId === club.id || f.awayId === club.id))
   if (mine.length < 15) return

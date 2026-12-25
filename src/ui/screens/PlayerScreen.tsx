@@ -512,6 +512,7 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
         {p.acad && <span className="chip" style={{ color: 'var(--info)', fontWeight: 700 }}>{t('player.academySquad')}</span>}
         {p.natSquad && <span className="chip">{t('player.onIntlDuty')}</span>}
         {/* where he is, not only that he is away (1.9.17, a player's report) */}
+        {!mine && p.loanFrom && game.clubs[p.loanFrom] && <span className="chip" style={{ color: 'var(--gold)' }}>{t('player.onLoanFrom', { club: game.clubs[p.loanFrom].short })}</span>}
         {p.onLoan && <span className="chip" style={{ color: 'var(--gold)' }}>{p.loanClub && game.clubs[p.loanClub] ? t('player.onLoanAt', { club: game.clubs[p.loanClub].short }) : t('player.awayOnLoan')}</span>}
         {p.transferListed && <span className="chip" style={{ color: 'var(--gold)' }}>{t('player.transferListed')}</span>}
       </div>
@@ -1173,7 +1174,8 @@ export default function PlayerScreen({ playerId }: { playerId: number }) {
               }} />
           )}
           {/* once a fee is agreed the table is about terms, not the fee */}
-          {termsFee != null || pendingDeal(game, p.id) ? null : !bidding
+          {p.loanFrom ? <div className="meta muted" style={{ margin: '6px 14px' }}>{t('reply.onLoanParent')}</div>
+            : termsFee != null || pendingDeal(game, p.id) ? null : !bidding
             ? <>
               {p.contractEnds <= game.season && game.week >= 25 && !(game.preContracts ?? []).some(x => x.playerId === p.id) && (
                 <button className="btn gold block" onClick={() => {

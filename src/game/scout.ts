@@ -306,7 +306,7 @@ export function recruitmentMeeting(state: GameState): void {
   const picks: { p: Player; need: Need; fee: number }[] = []
   for (const need of needs.slice(0, 3)) {
     const cand = Object.values(state.players)
-      .filter(p => p.clubId && p.clubId !== club.id && !p.acad && p.pos === need.pos &&
+      .filter(p => p.clubId && p.clubId !== club.id && !p.acad && !p.loanFrom && p.pos === need.pos &&
         p.age <= 31 && !p.retiring && !picks.some(x => x.p.id === p.id))
       // the fee his club would actually ask (askingPrice): `value * 1.15`
       // quoted a key man at two thirds of the real price, so the memo

@@ -469,7 +469,9 @@ function* weekSteps(state: GameState): Generator<void, void, void> {
       // who signed a pre-contract elsewhere made his own choice: no promise
       // survives his signature on someone else's paper
       if (pl.season !== state.season || !p || p.clubId !== state.userClubId || state.unemployed ||
-        (state.preContracts ?? []).some(pc => pc.playerId === p.id)) continue
+        (state.preContracts ?? []).some(pc => pc.playerId === p.id) ||
+        // a new deal is not yours to give a borrowed man (an older save's promise)
+        (pl.kind === 'deal' && p.loanFrom)) continue
       // a start is owed at the next match played (handshake.ts)
       if (pl.kind === 'start') { if (settleStartPledge(state, pl, p)) remain.push(pl); continue }
       // due past the last playing week: rollover carries it into the new season

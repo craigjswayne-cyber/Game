@@ -343,7 +343,8 @@ export function clauseActive(state: GameState, clause: ClauseId): boolean {
         !!state.fixtures.some(f => f.compId === 'cc' && (f.homeId === club.id || f.awayId === club.id))
     case 'silverware':
       // a trophy in the last two seasons of the record book
-      return (state.mgr?.trophies ?? []).some(t => (state.season - (t.season ?? -99)) <= 1)
+      // this club's cups only: one won at the last job pays no bonus here
+      return (state.mgr?.trophies ?? []).some(t => (t.clubId ?? club.id) === club.id && (state.season - (t.season ?? -99)) <= 1)
     case 'crowds': {
       // league and cup gates: a friendly draws 38% interest by design and
       // would drag a sold-out season under the line (the same filter every

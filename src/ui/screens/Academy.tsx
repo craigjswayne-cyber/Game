@@ -84,7 +84,9 @@ export default function Academy() {
             left the title an inset block (owner, 1.9.4: "this is messy") */}
         <h3>{t('report.acTitle', { club: club.short })}</h3>
         <div className="meta">
-          {t('report.acRegistered', { n: squad.length, max: ACADEMY_SIZE })}
+          {/* a club whose own young players take it past the generated 27 is not
+              "33 of 27": there is no limit being broken, so none is quoted */}
+          {t(squad.length > ACADEMY_SIZE ? 'report.acRegisteredOver' : 'report.acRegistered', { n: squad.length, max: ACADEMY_SIZE })}
           {coach ? t('report.acCoachRuns', { name: coach }) : t(level > 0 ? 'report.acCoachGeneric' : 'report.acNoCoach')}
           {l ? (pos > 0 ? t('report.acLeaguePos', { league: acadLeagueName(game, l), pos: ord(pos) }) : t('report.acLeagueNoPos', { league: acadLeagueName(game, l) })) : ''}
         </div>

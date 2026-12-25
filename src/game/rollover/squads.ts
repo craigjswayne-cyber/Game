@@ -4,7 +4,7 @@ import { aiPayRate } from '../aiecon'
 import { proBlocksSigning } from '../prochallenge'
 import { assignPersonality, deriveAttrs, nextPid, playerValue, playerWage } from '../attributes'
 import { genderOf } from '../gender'
-import { absWeek, emptyStats, type Club, type GameState, type Player } from '../model'
+import { isMyClub, absWeek, emptyStats, type Club, type GameState, type Player } from '../model'
 import { clubSurnames, regenName, worldNames } from '../nations'
 import { clamp, pick, type Rng } from '../rng'
 import { YOUTH_POS } from './intake'
@@ -46,7 +46,7 @@ export function replenishSquads(state: GameState, rng: Rng, rooms: Map<string, n
       // ACADEMY ONLY (prochallenge.ts): the board does not sign a free agent
       // for the manager's club either; it promotes a young pro, below
       // (QA, 1.9.14: four seniors arrived this way in one summer)
-      const own = club.id === state.userClubId && proBlocksSigning(state)
+      const own = isMyClub(state, club.id) && proBlocksSigning(state)
       const fa = own ? undefined : pool.find(p => fits(p) && (p.pos === need || p.alt.includes(need)))
         ?? (own ? undefined : pool.find(fits))
         ?? (own ? undefined : pool.find(p => p.pos === need || p.alt.includes(need)))
@@ -70,7 +70,7 @@ export function replenishSquads(state: GameState, rng: Rng, rooms: Map<string, n
           q0: raw.q, intl: false, gk: !!raw.gk, form: 6, morale: 7, cond: 100, sharp: 55,
           injury: null, bans: 0, natSquad: false, wage: 600, contractEnds: state.season + 3,
           value: 0, stats: emptyStats(), career: [], transferListed: false, youth: true,
-          pers: assignPersonality(rng, a2), sc: club.id === state.userClubId ? 100 : 15,
+          pers: assignPersonality(rng, a2), sc: isMyClub(state, club.id) ? 100 : 15,
         }
         kid.value = playerValue(kid.ca, kid.age, kid.pa, kid.pos, undefined, undefined, kid.caps)
         state.players[kid.id] = kid
@@ -87,7 +87,7 @@ export function replenishSquads(state: GameState, rng: Rng, rooms: Map<string, n
       fa.contractEnds = state.season + 1
       fa.morale = 7
       club.players.push(fa.id)
-      if (club.id === state.userClubId) {
+      if (isMyClub(state, club.id)) {
         state.news.push({
           id: state.nextId++, week: 1, season: state.season, type: 'transfer', read: false,
           subject: `Board signing: ${fa.name}`,
@@ -114,7 +114,7 @@ export function trimAiSquads(state: GameState) {
   const seniorCount = (club: Club) =>
     club.players.reduce((n, id) => n + (state.players[id] && !state.players[id].acad ? 1 : 0), 0)
   for (const club of Object.values(state.clubs)) {
-    if (club.id === state.userClubId || seniorCount(club) <= 46) continue
+    if (isMyClub(state, club.id) || seniorCount(club) <= 46) continue
     const releasable = club.players
       .map(id => state.players[id])
       .filter((p): p is Player => !!p && !p.acad && p.age >= 21 && !p.onLoan && !p.loanFrom)

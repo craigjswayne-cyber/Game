@@ -1378,6 +1378,13 @@ function fillPerson(s: GameState, p: Player, reprice: boolean): void {
   p.ca0 ??= p.ca
   p.rust ??= 0
   p.loanFrom ??= null
+  // a man bought while another AI club had him on loan kept the loan on him,
+  // and would have gone "home" at the rollover. The manager's own loan-ins
+  // carry loanCa or loanOpt; a loan between AI clubs carries neither.
+  if (p.loanFrom && p.clubId === s.userClubId && p.loanShare === 0.5 && p.loanUntil == null && p.loanCa == null && p.loanOpt == null) {
+    p.loanFrom = null
+    p.loanShare = p.loanAcad = p.loanYouth = undefined
+  }
   p.acad ??= false
   p.stats.mins ??= 0
   // the Player of the Month window (SeasonStats.mSum). Starting an old save at
@@ -1424,7 +1431,7 @@ function migrateClubsAndPeople(s: GameState): Set<string> {
   const between = new Set(s.vacancies.map(v => v?.clubId))
   // clubs whose leaders this save already records (see ensureCaptains below)
   const settled = new Set<string>()
-  for (const c of Object.values(s.clubs)) { if (c.captain !== undefined && c.vice !== undefined) settled.add(c.id); c.captain ??= null; c.vice ??= null; c.legends = list(c.legends) as typeof c.legends; c.marquee = list(c.marquee) as typeof c.marquee; c.tactic.roles = list(c.tactic.roles) as typeof c.tactic.roles; if (c.id !== s.userClubId && !between.has(c.id)) c.coach ??= 'The Head Coach' }
+  for (const c of Object.values(s.clubs)) { if (c.captain !== undefined && c.vice !== undefined) settled.add(c.id); c.captain ??= null; c.vice ??= null; c.legends = list(c.legends) as typeof c.legends; c.marquee = (list(c.marquee) as number[]).filter(id => s.players[id]?.clubId === c.id); c.tactic.roles = list(c.tactic.roles) as typeof c.tactic.roles; if (c.id !== s.userClubId && !between.has(c.id)) c.coach ??= 'The Head Coach' }
   /**
    * WHO THE STAFF ARE, on a save written before the game asked.
    *
