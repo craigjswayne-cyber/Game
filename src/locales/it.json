@@ -4339,6 +4339,7 @@
   "acNoClub": "Niente club, niente Academy.",
   "acTitle": "Academy {club}",
   "acRegistered": "{n} iscritti su {max} · ",
+  "acRegisteredOver": "{n} iscritti · ",
   "acCoachRuns": "la dirige {name}",
   "acCoachGeneric": "La dirige il tuo allenatore dell'Academy",
   "acNoCoach": "Non la dirige nessuno: il posto è vacante",

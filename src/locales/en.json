@@ -4292,6 +4292,7 @@
   "acNoClub": "No club, no academy.",
   "acTitle": "{club} Academy",
   "acRegistered": "{n} of {max} registered · ",
+  "acRegisteredOver": "{n} registered · ",
   "acCoachRuns": "{name} runs it",
   "acCoachGeneric": "Your academy coach runs it",
   "acNoCoach": "Nobody runs it: the post is vacant",

@@ -4392,6 +4392,7 @@
     "acNoClub": "Pas de club, pas de centre de formation.",
     "acTitle": "Centre de formation de {club}",
     "acRegistered": "{n} sur {max} inscrits · ",
+    "acRegisteredOver": "{n} inscrits · ",
     "acCoachRuns": "{name} le dirige",
     "acCoachGeneric": "Votre entraîneur de la formation le dirige",
     "acNoCoach": "Personne ne le dirige, le poste est vacant",

@@ -4138,6 +4138,7 @@
   "acNoClub": "クラブがなければ、アカデミーもない。",
   "acTitle": "{club}アカデミー",
   "acRegistered": "登録{n}/{max}人 · ",
+  "acRegisteredOver": "登録{n}人 · ",
   "acCoachRuns": "指揮は{name}",
   "acCoachGeneric": "指揮はアカデミーコーチ",
   "acNoCoach": "指揮官不在。ポストは空席",

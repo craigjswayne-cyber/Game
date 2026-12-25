@@ -4325,6 +4325,7 @@
   "acNoClub": "Sin club no hay cantera.",
   "acTitle": "Cantera de {club}",
   "acRegistered": "{n} de {max} inscritos · ",
+  "acRegisteredOver": "{n} inscritos · ",
   "acCoachRuns": "la dirige {name}",
   "acCoachGeneric": "La dirige tu entrenador de cantera",
   "acNoCoach": "No la dirige nadie: el puesto está vacante",

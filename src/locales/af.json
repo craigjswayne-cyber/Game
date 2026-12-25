@@ -4297,6 +4297,7 @@
   "acNoClub": "Geen klub, geen akademie.",
   "acTitle": "{club}-akademie",
   "acRegistered": "{n} van {max} geregistreer · ",
+  "acRegisteredOver": "{n} geregistreer · ",
   "acCoachRuns": "{name} bestuur dit",
   "acCoachGeneric": "Jou akademie-afrigter bestuur dit",
   "acNoCoach": "Niemand bestuur dit nie: die pos is vakant",
