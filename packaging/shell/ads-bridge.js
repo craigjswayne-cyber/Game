@@ -246,6 +246,9 @@
         // the UMP SDK says whether this player must be able to reopen their
         // choices (EEA, UK); the game shows a Settings button only then
         privacyRequired = !!(info && info.privacyOptionsRequirementStatus === 'REQUIRED')
+        consentAsked = true
+        // remembered, so the button stays for somebody who has since bought Pro
+        try { localStorage.setItem('rm-adpriv', privacyRequired ? '1' : '0') } catch (e) {}
         if (info && !info.canRequestAds && info.isConsentFormAvailable) {
           try {
             info = await openConsentForm(ad)
