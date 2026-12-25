@@ -286,9 +286,17 @@ function render(entry: unknown, vars: Vars | undefined, lang: Lang): string | nu
   return null
 }
 
+/** FRENCH ELIDES before a vowel: "de Antoine" is d'Antoine, "que Élodie" is
+ *  qu'Élodie. The sentence cannot know the name, so it is settled here, once
+ *  the value is in. H and Y are left alone: aspirate or not is per name. The
+ *  letter before is captured, not looked behind for: older iOS has no
+ *  lookbehind and would refuse the whole script. */
+const ELIDE = /(^|[^\p{L}])([Dd]|[Qq]u)e \{(\w+)\}/gu
+const VOWEL_FIRST = /^[aàâeéèêëiîïoôuûùœ]/i
+
 function fill(text: string, vars?: Vars, lang: Lang = current): string {
   if (!vars) return text
-  return text.replace(/\{(\w+)\}/g, (whole, name: string) => {
+  const value = (whole: string, name: string): string => {
     // AN ENGLISH POSSESSIVE STAYS IN ENGLISH (1.7.4). The gossip column stores
     // shortPoss as "Bath's" (model.poss), and every other language was
     // printing it as it came: "le nouveau maillot Bath's", "Bath'sの". Each
@@ -298,7 +306,7 @@ function fill(text: string, vars?: Vars, lang: Lang = current): string {
     // ("di {shortPoss}", "{shortPoss}の").
     if (name === 'shortPoss' && lang !== 'en' && vars.short != null) {
       const club = String(vars.short)
-      return lang === 'fr' ? `de ${club}` : lang === 'af' ? `${club} se` : club
+      return lang === 'fr' ? (VOWEL_FIRST.test(club) ? `d'${club}` : `de ${club}`) : lang === 'af' ? `${club} se` : club
     }
     // A LIST OF COMPETITIONS, marked by _cl: a JSON array of English names,
     // each put into the reader's language and joined the way that language
@@ -423,7 +431,12 @@ function fill(text: string, vars?: Vars, lang: Lang = current): string {
     // release QA after 1.8.16).
     if ((name === 'year' || name === 'until') && typeof v === 'number') return String(v)
     return typeof v === 'number' ? v.toLocaleString(NUMBER_LOCALE[lang]) : String(v)
+  }
+  const elided = lang !== 'fr' ? text : text.replace(ELIDE, (_m, before: string, stem: string, name: string) => {
+    const v = value(`{${name}}`, name)
+    return `${before}${stem}${VOWEL_FIRST.test(v) ? "'" : 'e '}${v}`
   })
+  return elided.replace(/\{(\w+)\}/g, value)
 }
 
 /**
