@@ -13,6 +13,7 @@ import { attachPlayBilling } from './game/playbilling'
 import { attachStoreKit } from './game/storekit'
 import { bridge, restore } from './game/monetise'
 import { settleInSlices, useStore } from './store'
+import { recoverSpends } from './ui/purchase'
 import { ensureLang, getLang, t } from './game/i18n'
 import './ui/tokens.css'
 import './ui/theme.css'
@@ -131,6 +132,8 @@ void ensureLang(getLang()).finally(() => {
   // dictionary, as it always was, so a migration that writes a line writes it
   // in the manager's language.
   void useStore.getState().resume()
+  // a paid credit spent as the app was killed is given back (2.0.2, HSMS-09)
+  void recoverSpends()
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
       <ErrorBoundary>

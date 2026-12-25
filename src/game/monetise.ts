@@ -209,12 +209,13 @@ export function creditAdd(sku: string, n = 1): boolean {
   c[sku] = (Number.isFinite(c[sku]) && c[sku] > 0 ? Math.floor(c[sku]) : 0) + n
   return writeCredits(c)
 }
-export function creditTake(sku: string): boolean {
+export function creditTake(sku: string, mark?: string): boolean {
   const c = readCredits()
   const have = Number.isFinite(c[sku]) && c[sku] > 0 ? Math.floor(c[sku]) : 0
   if (have < 1) return false
   if (have === 1) delete c[sku]
   else c[sku] = have - 1
+  if (mark) c[mark] = 1
   // A DRAW THAT DID NOT PERSIST IS NOT A DRAW. If the write fails the credit
   // is still on this device, so reporting success here would let the caller
   // grant the effect and then find the same credit waiting to be granted
@@ -222,6 +223,36 @@ export function creditTake(sku: string): boolean {
   // game a product it was paid for once and gave away twice.
   if (!writeCredits(c)) return false
   return true
+}
+
+/**
+ * ---- A SPEND NOT YET SEEN ON DISK (2.0.2, HSMS-09) ----
+ *
+ * A credit leaves the ledger at once; its effect reaches the disk only when
+ * the career write finishes, and a phone that killed the app in between lost
+ * both. So the draw leaves a mark, in the same write, naming the slot and a
+ * stamp the career is given with the effect. The mark goes once the write has
+ * landed; one still here at the next launch is settled against the save
+ * (ui/purchase.recoverSpends).
+ */
+const SPENT_PREFIX = '@spent|'
+export const spendMark = (sku: string, slot: string, stamp: number) => `${SPENT_PREFIX}${slot}|${sku}|${stamp}`
+
+export function spendMarks(): { mark: string; slot: string; sku: string; stamp: number }[] {
+  return Object.keys(readCredits()).filter(k => k.startsWith(SPENT_PREFIX)).map(mark => {
+    const [slot, sku, stamp] = mark.slice(SPENT_PREFIX.length).split('|')
+    return { mark, slot, sku, stamp: Number(stamp) }
+  })
+}
+
+/** Drop a mark and, if the effect never landed, give the credit back, in one
+ *  write so it cannot be given twice. */
+export function spendSettle(mark: string, sku: string, refund: boolean): boolean {
+  const c = readCredits()
+  if (!(mark in c)) return false
+  delete c[mark]
+  if (refund) c[sku] = (Number.isFinite(c[sku]) && c[sku] > 0 ? Math.floor(c[sku]) : 0) + 1
+  return writeCredits(c)
 }
 
 /**
