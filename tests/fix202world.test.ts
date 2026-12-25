@@ -1,7 +1,7 @@
 /** 2.0.2 world and career fixes (QA wave 3). */
 import { describe, expect, it } from 'vitest'
 import { newGame } from '../src/game/newgame'
-import { agreeFee, signOnTerms } from '../src/game/ai'
+import { agreeFee, aiPreContractPoach, signOnTerms } from '../src/game/ai'
 import { aiLoans } from '../src/game/ailoans'
 import { migrate } from '../src/game/save'
 import { capBill } from '../src/game/cap'
@@ -61,5 +61,22 @@ describe("B2-04, B2-08: the women's world has no doubled names", () => {
     const count = (n: string) => Object.values(g.players).filter(p => plain(p.name) === n).length
     expect(count('Bridie OGorman')).toBe(1)
     expect(count('Lisa Neumann')).toBe(1)
+  })
+})
+
+describe('B2-05: a gazumped man does not always join the same club', () => {
+  it('spreads over many suitors', () => {
+    const g = newGame('bath', 'Poach', 7)
+    g.week = 30
+    const got = new Map<string, number>()
+    for (let seed = 1; seed <= 1500; seed++) {
+      g.preContracts = []
+      for (const id of g.clubs.bath.players) Object.assign(g.players[id], { contractEnds: g.season, leaveWarn: { s: g.season } })
+      aiPreContractPoach(g, mulberry32(seed))
+      for (const pc of g.preContracts) got.set(pc.toClubId, (got.get(pc.toClubId) ?? 0) + 1)
+    }
+    const all = [...got.values()].reduce((a, b) => a + b, 0)
+    expect(Math.max(...got.values()) / all).toBeLessThan(0.2)
+    expect(got.size).toBeGreaterThan(15)
   })
 })

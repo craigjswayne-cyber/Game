@@ -10,7 +10,7 @@ import { aiPayRate, aiWageRooms } from './aiecon'
 import { rivalsOf } from './rivalries'
 import { interestPremium, transferInterest } from './interest'
 import { playerWage } from './attributes'
-import { clamp, mulberry32, pick, type Rng } from './rng'
+import { clamp, hashString, mulberry32, pick, type Rng } from './rng'
 import { book } from './books'
 import { agentTermsLift, talkPremium, unsettledFee, unsettledTerms } from './recruit'
 import { chooseBetween, liveRivalBid, openRivalBid, rivalBidLine, rivalBidWon } from './rivalbids'
@@ -1012,7 +1012,11 @@ export function aiPreContractPoach(state: GameState, rng: Rng) {
   const p = pick(rng, exposed)
   const suitors = Object.values(state.clubs).filter(c =>
     c.id !== user.id && c.rep >= user.rep - 10 && rng() < 0.5)
-  const to = suitors[0]
+  // one of them, not always the first in the list (that was Bristol, career
+  // after career), and one with a shirt for him. A hash, not a draw, so the
+  // world's random stream is where it was
+  const open = suitors.filter(c => !embargoed(state, c.id) && seniorsOf(state, c) < SQUAD_LIMIT)
+  const to = open[hashString(`gazump|${state.seed}|${state.season}|${p.id}`) % (open.length || 1)]
   if (!to) return
   // NOBODY LEAVES WITHOUT A WORD (1.9.14, leaving.ts). A rival only takes a
   // man who has told you he is thinking of going. Checked after every draw
