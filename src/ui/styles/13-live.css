@@ -943,9 +943,9 @@
   background: rgba(26, 32, 30, .92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, .1); }
 /* the glass is dark in day mode too, so its words are light in every mode */
-.hl-tip.on3d { color: #fff; }
+.hl-tip.on3d { color: var(--on-glass); }
 .hl-tip.on3d p { color: rgba(255, 255, 255, .82); }
-.hl-tip.on3d .btn.ghost { color: #fff; border-color: rgba(255, 255, 255, .45); background: transparent; }
+.hl-tip.on3d .btn.ghost { color: var(--on-glass); border-color: rgba(255, 255, 255, .45); background: transparent; }
 @media (prefers-reduced-motion: no-preference) {
   [data-motion="on"] .hl-tip { animation: m3d-up .3s cubic-bezier(.2, 0, 0, 1) backwards; }
 }
